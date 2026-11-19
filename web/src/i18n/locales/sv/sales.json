@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Sätt upp din första researchagent",
-    "text": "Börja med något du redan har: ett kalkylblad med företag i Dokument. En researchagent läser det, kontrollerar varje företag på webben, sparar det den hittade i CRM:et och skriver ett första meddelande till varje företag som är värt att kontakta. Meddelandena väntar på en person i utkorgen.",
+    "text": "Börja med något du redan har: ett spreadsheet med företag i Dokument. En researchagent läser det, kontrollerar varje företag på webben, sparar det den hittade i CRM:et och skriver ett första meddelande till varje företag som är värt att kontakta. Meddelandena väntar på en person i utkorgen.",
     "steps": [
       "Skapa en delad agent och berätta uppdraget: researcha, registrera, förbered, skicka aldrig.",
       "Dela mappen med din lista och ditt erbjudande med agenten, och låt den söka på webben.",

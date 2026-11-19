@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
         "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells",
-        "documentsRead": "Espais de coneixement, documents i fulls de càlcul",
+        "documentsRead": "Espais de coneixement, documents i spreadsheets",
         "documentsWrite": "Redactar-los i editar-los, i demanar publicar-ne un",
         "clientsRead": "La safata de clients, els contactes, les llistes de contactes, els butlletins i els formularis de contacte",
         "clientsWrite": "Notes, prendre, assignar i tancar converses, llistes de contactes i preparar butlletins",

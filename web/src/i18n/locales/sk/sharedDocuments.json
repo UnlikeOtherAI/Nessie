@@ -1,12 +1,12 @@
 {
-  "intro": "Väčšina tímov drží svoje znalosti naraz na štyroch miestach: zdieľaný disk, wiki, ktoré nikto neaktualizuje, tabuľky posielané e-mailom a schránka toho, kto napísal poslednú verziu. Agenti nemôžu pomôcť s dokumentmi, ktoré nenájdu. V Nessie sú plány, poznámky, tabuľky a súbory, z ktorých váš tím pracuje, na jednom mieste, a vaši agenti v nich pracujú vedľa vás — s rovnakým prístupom ako všetci ostatní.",
+  "intro": "Väčšina tímov drží svoje znalosti naraz na štyroch miestach: zdieľaný disk, wiki, ktoré nikto neaktualizuje, spreadsety posielané e-mailom a schránka toho, kto napísal poslednú verziu. Agenti nemôžu pomôcť s dokumentmi, ktoré nenájdu. V Nessie sú plány, poznámky, spreadsheety a súbory, z ktorých váš tím pracuje, na jednom mieste, a vaši agenti v nich pracujú vedľa vás — s rovnakým prístupom ako všetci ostatní.",
   "figures": {
     "tree": {
       "alt": "Dokumenty Nessie so stromom priečinkov vľavo a otvoreným dokumentom Plán spustenia vpravo.",
       "caption": "Jarné spustenie reťazca kaviarní: plán, recepty, ponuky dodávateľov, náklady na menu a fotky v jednom priečinku."
     },
     "spreadsheet": {
-      "alt": "Tabuľka v Nessie s aplikovaným filtrom a pásom pre verziu uloženú predtým, než agent zmazal riadky.",
+      "alt": "Spreadsheet v Nessie s aplikovaným filtrom a pásom pre verziu uloženú predtým, než agent zmazal riadky.",
       "caption": "Agent zmazal tri riadky. Nessie najprv uložila verziu a hovorí to."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Jedno miesto pre to, čo váš tím zapisuje",
       "text": [
-        "Každá osoba má <strong>Moje dokumenty</strong>. Každý projekt má vlastný priečinok, vnútri projektu aj v Dokumentoch. Priestory obsahujú to, čo zdieľa skupina, napríklad zásady celej firmy. Nahrajte čokoľvek — PDF, kancelárske súbory, fotky, archívy — alebo pište priamo v Nessie: dokumenty, tabuľky, ktoré viacero ľudí upravuje naraz, a klikateľné wireframy. Prehliadajte všetko v stĺpcoch, v strome alebo v zozname, na počítači alebo na telefóne."
+        "Každá osoba má <strong>Moje dokumenty</strong>. Každý projekt má vlastný priečinok, vnútri projektu aj v Dokumentoch. Priestory obsahujú to, čo zdieľa skupina, napríklad zásady celej firmy. Nahrajte čokoľvek — PDF, kancelárske súbory, fotky, archívy — alebo pište priamo v Nessie: dokumenty, spreadsheety, ktoré viacero ľudí upravuje naraz, a klikateľné wireframy. Prehliadajte všetko v stĺpcoch, v strome alebo v zozname, na počítači alebo na telefóne."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Opýtajte sa a nájde dokument.</strong> Agent vyhľadá dokumenty, ktoré smie čítať, a odpovedá z nich.",
         "<strong>Sledujte, ako píše.</strong> Keď agent píše správu, vidíte, ako text prichádza. Kedykoľvek ho zastavte a nič sa neuloží.",
         "<strong>Asistent vedľa každého dokumentu.</strong> Stlačte <strong>Asistent</strong> na ľubovoľnom otvorenom dokumente a požiadajte o zmenu; agent upraví stránku, na ktorú sa pozeráte.",
-        "<strong>Živé tabuľky.</strong> Agent vypĺňa alebo upratuje tabuľku, zatiaľ čo vy sledujete, ako sa bunky menia, a každý vidí, kto je v nej."
+        "<strong>Živé spreadsheety.</strong> Agent vypĺňa alebo upratuje spreadsheet, zatiaľ čo vy sledujete, ako sa bunky menia, a každý vidí, kto je v ňom."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Koncepty agentov čakajú na vás.</strong> To, čo agent navrhne, je označené na kontrolu. Vidíte zmeny, žiadate ďalšie v komentári, alebo zverejníte.",
-        "<strong>Každá zmena je verzia.</strong> Vráťte sa k ľubovoľnej staršej verzii, či už ju urobila osoba, alebo agent. Tabuľky si pred čímkoľvek deštruktívnym jednu uložia samy.",
+        "<strong>Každá zmena je verzia.</strong> Vráťte sa k ľubovoľnej staršej verzii, či už ju urobila osoba, alebo agent. Spreadsheety si pred čímkoľvek deštruktívnym jednu uložia samy.",
         "<strong>Mazanie sa pýta dvakrát</strong>, keď by odstránilo priečinok plný práce pre všetkých."
       ]
     },
@@ -63,7 +63,7 @@
         "Kliknite na zhrnutie pravým tlačidlom, vyberte <strong>Zdieľanie…</strong> a zdieľajte ho s kolegom."
       ],
       "after": [
-        "Každý krok je vysvetlený v sprievodcoch: <documents>Dokumenty</documents>, <spreadsheets>Tabuľky</spreadsheets> a <folderSync>Synchronizácia dokumentov do vášho počítača</folderSync>."
+        "Každý krok je vysvetlený v sprievodcoch: <documents>Dokumenty</documents>, <spreadsheets>Spreadsheety</spreadsheets> a <folderSync>Synchronizácia dokumentov do vášho počítača</folderSync>."
       ]
     }
   },

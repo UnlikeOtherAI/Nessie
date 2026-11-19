@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenter, samtaler og dashbord",
     "items": [
-      "<strong>Dokumenter</strong> er prosjektets eget dokumentområde: notater, regneark, filer og mapper. Alle som kan åpne prosjektet, kan lese dem, og agenter som jobber med prosjektets saker, kan bruke dem.",
+      "<strong>Dokumenter</strong> er prosjektets eget dokumentområde: notater, spreadsheets, filer og mapper. Alle som kan åpne prosjektet, kan lese dem, og agenter som jobber med prosjektets saker, kan bruke dem.",
       "<strong>Kanaler</strong> på oversikten åpner prosjektets travleste samtale. For å legge til en, gå til <strong>Kanaler</strong> i hovednavigasjonen, åpne menyen på prosjektets rad og velg <strong>Legg til kanal i prosjekt</strong>.",
       "<strong>Dashbord</strong> viser live tall fra tjenestene prosjektet kobler til. Start et fra et <strong>Tomt dashbord</strong>, eller beskriv hva du vil ha med <strong>Spør Dashboard Designer</strong>; se <dashboards>Dashbord</dashboards>."
     ]

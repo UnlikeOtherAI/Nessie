@@ -1,19 +1,19 @@
 {
-  "intro": "Foile de calcul din Nessie trăiesc în Documente, lângă tot ce scrie echipa dvs. Mai multe persoane și agenți pot lucra simultan în aceeași foaie de calcul, fiecare modificare este în timp real, iar versiunile se salvează automat, astfel încât o greșeală nu este niciodată definitivă.",
+  "intro": "Spreadsheet-urile din Nessie trăiesc în Documente, lângă tot ce scrie echipa dvs. Mai multe persoane și agenți pot lucra simultan în același spreadsheet, fiecare modificare este în timp real, iar versiunile se salvează automat, astfel încât o greșeală nu este niciodată definitivă.",
   "sections": {
     "find": {
       "title": "Unde o găsiți",
       "items": [
-        "Deschideți <strong>Documente</strong> din bara din stânga, mergeți într-un dosar și deschideți o foaie de calcul. Foile de calcul au o pictogramă de grilă.",
+        "Deschideți <strong>Documente</strong> din bara din stânga, mergeți într-un dosar și deschideți un spreadsheet. Spreadsheet-urile au o pictogramă de grilă.",
         "Într-un proiect, deschideți <strong>Documente</strong> din meniul proiectului.",
-        "Bara de jos a unei foi de calcul deschise conține acțiunile ei: sortare, filtrare, căutare, <strong>Salvează versiunea</strong>, <strong>Istoric</strong>, <strong>Exportă</strong> și <strong>Fullscreen</strong>."
+        "Bara de jos a unui spreadsheet deschis conține acțiunile lui: sortare, filtrare, căutare, <strong>Salvează versiunea</strong>, <strong>Istoric</strong>, <strong>Exportă</strong> și <strong>Fullscreen</strong>."
       ]
     },
     "create": {
-      "title": "Creați o foaie de calcul",
+      "title": "Creați un spreadsheet",
       "steps": [
         "Deschideți dosarul în care trebuie să ajungă.",
-        "Apăsați <strong>Nou</strong> → <strong>Foaie de calcul</strong>.",
+        "Apăsați <strong>Nou</strong> → <strong>Spreadsheet</strong>.",
         "Scrieți un <strong>Titlu</strong> și apăsați <strong>Creați</strong>. Se deschide grila goală."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Aduceți un fișier Excel sau CSV",
       "steps": [
         "Deschideți dosarul și alegeți <strong>Nou</strong> → <strong>Încărcați…</strong>, sau trageți fișierul pe dosar.",
-        "Alegeți un fișier .xlsx, .csv sau .tsv. Devine o foaie de calcul pe care o puteți edita aici.",
+        "Alegeți un fișier .xlsx, .csv sau .tsv. Devine un spreadsheet pe care îl puteți edita aici.",
         "Citiți nota de la finalul importului: <strong>Imported with nothing dropped.</strong>, sau o listă cu orice nu poate duce această versiune."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Lucrați în grilă",
       "items": [
-        "<strong>Formule și formatare.</strong> Formulele, formatele numerelor, fonturile, culorile, bordurile, rândurile și coloanele înghețate și mai multe foi într-o singură foaie de calcul funcționează. <strong>Format</strong> arată sau ascunde bara de formatare.",
+        "<strong>Formule și formatare.</strong> Formulele, formatele numerelor, fonturile, culorile, bordurile, rândurile și coloanele înghețate și mai multe foi într-un singur spreadsheet funcționează. <strong>Format</strong> arată sau ascunde bara de formatare.",
         "<strong>Sortare.</strong> Selectați un interval și apăsați <strong>Sortare…</strong>. Sortați după una sau mai multe coloane și bifați <strong>Data has header row</strong> ca titlurile să rămână sus.",
         "<strong>Filtru.</strong> <strong>Filtru</strong> adaugă un filtru la fiecare coloană. Filtrați după valorile bifate sau după o condiție, precum <strong>Mai mare decât</strong> sau <strong>Textul conține</strong>. Banda de deasupra grilei listează filtrele folosite; <strong>Clear all</strong> le elimină.",
         "<strong>Find &amp; replace.</strong> Căutați în această foaie, în toate foile sau într-un interval, cu opțiuni de potrivire a majusculelor, a celulelor întregi, de căutare în interiorul formulelor sau de folosire a expresiilor regulate.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Lucrați împreună în ea",
       "text": [
-        "Toți cei care au foaia de calcul deschisă văd modificările celorlalți pe măsură ce au loc și văd, în partea de sus, cine se află în ea. Dacă conexiunea dvs. se întrerupe, puteți continua să tastați: modificările așteaptă și sunt trimise când reveniți online."
+        "Toți cei care au spreadsheetul deschis văd modificările celorlalți pe măsură ce au loc și văd, în partea de sus, cine se află în el. Dacă conexiunea dvs. se întrerupe, puteți continua să tastați: modificările așteaptă și sunt trimise când reveniți online."
       ]
     },
     "versions": {
       "title": "Versiuni și revenirea la ele",
       "text": [
-        "O foaie de calcul nu are ciornă și nici Publică: ce tastați se salvează imediat. Versiunile sunt plasa dvs. de siguranță."
+        "Un spreadsheet nu are ciornă și nici Publică: ce tastați se salvează imediat. Versiunile sunt plasa dvs. de siguranță."
       ],
       "items": [
         "<strong>Salvează versiunea</strong> salvează o versiune cu nume la care vă puteți întoarce.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agenți în foile de calcul",
+      "title": "Agenți în spreadsheet-uri",
       "text": [
-        "Cereți unui agent, într-o conversație, să completeze, să pună în ordine sau să verifice o foaie de calcul. Lucrează în aceeași foaie de calcul live pe care o aveți deschisă, așa că urmăriți celulele schimbându-se. Modificările unui agent nu așteaptă aprobare: versiunile automate sunt cele care vă permit să le anulați, iar banner-ul vă spune ce agent a făcut ce."
+        "Cereți unui agent, într-o conversație, să completeze, să pună în ordine sau să verifice un spreadsheet. Lucrează în același spreadsheet live pe care îl aveți deschis, așa că urmăriți celulele schimbându-se. Modificările unui agent nu așteaptă aprobare: versiunile automate sunt cele care vă permit să le anulați, iar banner-ul vă spune ce agent a făcut ce."
       ]
     },
     "good": {
       "title": "Bine de știut",
       "items": [
         "Celulele îmbinate dintr-un fișier importat se păstrează în fișier, dar nu apar ca îmbinate. Validarea datelor, comentariile de celulă, graficele, imaginile și tabelele pivot nu sunt încă acceptate.",
-        "O foaie de calcul urmează accesul dosarului în care se află, ca orice alt document. Vedeți <documents>Cine poate vedea ce</documents>.",
-        "O modificare a unei foi de calcul nu trezește un agent care urmărește dosarul pentru schimbări."
+        "Un spreadsheet urmează accesul dosarului în care se află, ca orice alt document. Vedeți <documents>Cine poate vedea ce</documents>.",
+        "O modificare a unui spreadsheet nu trezește un agent care urmărește dosarul pentru schimbări."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "O foaie de calcul cu un filtru pe coloana Proprietar, un banner de versiune automată, bara de formatare și bara de acțiuni.",
+      "alt": "Un spreadsheet cu un filtru pe coloana Proprietar, un banner de versiune automată, bara de formatare și bara de acțiuni.",
       "caption": "Un filtru în uz și banner-ul pentru o versiune pe care Nessie a salvat-o înainte ca un agent să șteargă rânduri."
     },
     "phone": {
-      "alt": "Aceeași foaie de calcul pe telefon.",
-      "caption": "Foile de calcul funcționează și pe telefoane."
+      "alt": "Același spreadsheet pe telefon.",
+      "caption": "Spreadsheet-urile funcționează și pe telefoane."
     }
   }
 }

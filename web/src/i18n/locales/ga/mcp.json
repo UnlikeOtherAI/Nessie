@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Tionscadail, clár agus ticéid, lena dtuairimí, comhaid, lipéid, cineálacha agus liostaí seiceála",
         "boardsWrite": "Ticéid a chruthú, a chur in eagar agus a bhogadh, agus gach rud orthu",
-        "documentsRead": "Spásanna eolais, doiciméid agus scarbhileoga",
+        "documentsRead": "Spásanna eolais, doiciméid agus spreadsheets",
         "documentsWrite": "Iad a dhréachtú agus a chur in eagar, agus iarraidh ar cheann a fhoilsiú",
         "clientsRead": "Bosca isteach na gcustaiméirí, teagmhálaithe, liostaí teagmhálaithe, nuachlitreacha agus foirmeacha teagmhála",
         "clientsWrite": "Nótaí, comhráite a ghlacadh, a shannadh agus a dhúnadh, liostaí teagmhálaithe, agus nuachlitreacha a ullmhú",

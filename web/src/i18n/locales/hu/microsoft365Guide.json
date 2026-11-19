@@ -38,7 +38,7 @@
     "items": [
       "<strong>Outlook Calendar</strong>: listázhatják és olvashatják eseményeit, láthatják, mikor foglalt, eseményeket hozhatnak létre, módosíthatnak és mondhatnak le, és válaszolhatnak a meghívásokra.",
       "<strong>Microsoft Teams</strong>: listázhatják csevegéseit, csapatait és csatornáit, olvashatják legutóbbi üzeneteiket, és üzenetet küldhetnek egy csevegésbe vagy csatornára. Személyes asszisztense Teams-értekezlet hivatkozását is létrehozhatja, vagy hívást indíthat vele.",
-      "<strong>OneDrive</strong>: kereshetnek a OneDrive-ján, listázhatják a mappáit, és elolvashatnak egy dokumentumot, PDF-et, táblázatot vagy szövegfájlt.",
+      "<strong>OneDrive</strong>: kereshetnek a OneDrive-ján, listázhatják a mappáit, és elolvashatnak egy dokumentumot, PDF-et, spreadsheetet vagy szövegfájlt.",
       "<strong>SharePoint</strong>: megtalálhatják a webhelyeket, amelyeket megnyithat, listázhatják dokumentumtáraikat, és olvashatják a fájljaikat.",
       "<strong>Microsoft Excel</strong>: olvashatnak cellákat egy munkafüzetben, sorokat adhatnak hozzá, és cellákat módosíthatnak."
     ]

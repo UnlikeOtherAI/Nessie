@@ -46,6 +46,12 @@ export type NewFileTypeContext = {
    * as `openSpreadsheetCreate`.
    */
   openSpreadsheetImport?: (parentPageId: string | null) => void
+  /**
+   * Opens "New table". A table is not a page in a folder: it lives in Docs ›
+   * Tables, so the folder the person stands in is not where it lands, and the
+   * dialog says who can see it instead. Absent where Tables are off.
+   */
+  openTableCreate?: () => void
 }
 
 export type NewFileType = {
@@ -85,6 +91,15 @@ export const NEW_FILE_TYPES: NewFileType[] = [
     inFolderLabel: 'New spreadsheet',
     invoke: ({ openSpreadsheetCreate, parentPageId }) => openSpreadsheetCreate?.(parentPageId),
     label: 'Spreadsheet',
+  },
+  {
+    available: ({ openTableCreate }) => Boolean(openTableCreate),
+    description: 'A list with a column for each fact',
+    icon: 'rows',
+    id: 'table',
+    inFolderLabel: 'New table',
+    invoke: ({ openTableCreate }) => openTableCreate?.(),
+    label: 'Table',
   },
   {
     available: ({ openWireframeCreate }) => Boolean(openWireframeCreate),
@@ -149,6 +164,8 @@ const newFileTypeLabel = (
       return finderText(where === 'in-folder' ? 'newDocument' : 'document', where === 'in-folder' ? 'New document' : 'Document')
     case 'spreadsheet':
       return finderText(where === 'in-folder' ? 'newSpreadsheet' : 'spreadsheet', where === 'in-folder' ? 'New spreadsheet' : 'Spreadsheet')
+    case 'table':
+      return finderText(where === 'in-folder' ? 'newTable' : 'table', where === 'in-folder' ? 'New table' : 'Table')
     case 'spreadsheet-import':
       return finderText(where === 'in-folder' ? 'importSpreadsheet' : 'spreadsheetFromFile', where === 'in-folder' ? 'Import spreadsheet…' : 'Spreadsheet from a file…')
     case 'upload':

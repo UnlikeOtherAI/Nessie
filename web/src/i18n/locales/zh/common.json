@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "共享文档",
-          "summary": "人与智能体共同处理的文档、电子表格和文件。"
+          "summary": "人与智能体共同处理的文档、spreadsheet 和文件。"
         },
         "development": {
           "label": "软件开发",

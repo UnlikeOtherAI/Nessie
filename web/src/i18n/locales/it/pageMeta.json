@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Documenti",
-        "summary": "Scrivi, condividi e sincronizza documenti e fogli di calcolo con persone e agenti."
+        "summary": "Scrivi, condividi e sincronizza documenti e spreadsheet con persone e agenti."
       },
       "clients": {
         "label": "Clienti e vendite",
@@ -178,9 +178,9 @@
       "summary": "Organizza, scrivi, condividi e rivedi documenti e file, con persone e agenti che lavorano insieme."
     },
     "spreadsheets": {
-      "navLabel": "Fogli di calcolo",
-      "title": "Fogli di calcolo",
-      "summary": "Crea, importa, modifica ed esporta fogli di calcolo su cui persone e agenti lavorano contemporaneamente."
+      "navLabel": "Spreadsheet",
+      "title": "Spreadsheet",
+      "summary": "Crea, importa, modifica ed esporta spreadsheet su cui persone e agenti lavorano contemporaneamente."
     },
     "tablesGuide": {
       "navLabel": "Tabelle",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Documenti condivisi",
       "title": "Documenti condivisi su cui possono lavorare i tuoi agenti",
-      "summary": "Un unico posto per documenti, fogli di calcolo e file del team, dove gli agenti leggono e scrivono con te secondo le stesse regole di accesso."
+      "summary": "Un unico posto per documenti, spreadsheet e file del team, dove gli agenti leggono e scrivono con te secondo le stesse regole di accesso."
     },
     "development": {
       "navLabel": "Sviluppo software",

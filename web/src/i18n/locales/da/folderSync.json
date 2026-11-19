@@ -35,10 +35,10 @@
         "<strong>Mapper</strong> vises som mapper, én for hvert område og projekt, du kan læse, med dine egne dokumenter under Mine dokumenter.",
         "<strong>Uploadede filer</strong> beholder deres oprindelige format og synkroniseres begge veje, når du kan redigere dem.",
         "<strong>Dokumenter</strong> bliver Markdown-filer (.md) og synkroniseres begge veje. Et dokument med formatering, en Markdown-fil ikke kan rumme, er skrivebeskyttet på computeren.",
-        "<strong>Regneark</strong> bliver .xlsx-filer med deres seneste gemte version og er skrivebeskyttede på computeren. Redigér dem i Nessie."
+        "<strong>Spreadsheets</strong> bliver .xlsx-filer med deres seneste gemte version og er skrivebeskyttede på computeren. Redigér dem i Nessie."
       ],
       "after": [
-        "Kopieres ikke: agenters egne dokumenter, dokumenter delt med dig enkeltvis, arkiverede dokumenter, links og genveje og filer over 5 GB. Et helt nyt regneark vises, når dets første version er gemt."
+        "Kopieres ikke: agenters egne dokumenter, dokumenter delt med dig enkeltvis, arkiverede dokumenter, links og genveje og filer over 5 GB. Et helt nyt spreadsheet vises, når dets første version er gemt."
       ]
     },
     "decide": {

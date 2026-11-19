@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenti, pogovori in nadzorne plošče",
     "items": [
-      "<strong>Dokumenti</strong> so lastni prostor dokumentov projekta: zapiski, preglednice, datoteke in mape. Vsak, ki lahko odpre projekt, jih lahko bere, agenti, ki delajo na nalogah projekta, pa jih lahko uporabljajo.",
+      "<strong>Dokumenti</strong> so lastni prostor dokumentov projekta: zapiski, spreadsheeti, datoteke in mape. Vsak, ki lahko odpre projekt, jih lahko bere, agenti, ki delajo na nalogah projekta, pa jih lahko uporabljajo.",
       "<strong>Kanali</strong> na pregledu odprejo najbolj zaseden pogovor projekta. Če želite dodati enega, pojdite na <strong>Kanali</strong> v glavni navigaciji, odprite meni vrstice projekta in izberite <strong>Dodaj kanal projektu</strong>.",
       "<strong>Nadzorne plošče</strong> prikazujejo žive številke iz storitev, ki jih projekt poveže. Začnete lahko z <strong>Prazno nadzorno ploščo</strong> ali z opisom, kaj želite videti, z <strong>Vprašaj Oblikovalca nadzornih plošč</strong>; glejte <dashboards>Nadzorne plošče</dashboards>."
     ]

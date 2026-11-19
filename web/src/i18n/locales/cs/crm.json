@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Jeden záznam pro každého zákazníka",
-    "text": "Lidé a firmy s jejich poli, e-mailovými adresami a čísly, fází životního cyklu a každou konverzací na záznamu. Každý, kdo vám napíše, se sám stane kontaktem; ostatní přidejte ručně, z tabulky nebo z kontaktů na LinkedInu. Agenti čtou a aktualizují tytéž záznamy jako osoba, pro kterou pracují, takže lead nalezený výzkumem a dotaz zodpovězený na webu skončí na jednom záznamu.",
+    "text": "Lidé a firmy s jejich poli, e-mailovými adresami a čísly, fází životního cyklu a každou konverzací na záznamu. Každý, kdo vám napíše, se sám stane kontaktem; ostatní přidejte ručně, ze spreadsheetu nebo z kontaktů na LinkedInu. Agenti čtou a aktualizují tytéž záznamy jako osoba, pro kterou pracují, takže lead nalezený výzkumem a dotaz zodpovězený na webu skončí na jednom záznamu.",
     "guide": "Jak importovat, vést seznamy a čistit duplicity: <guide>Kontakty a CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Otevřete <strong>Klienty</strong> a stiskněte <strong>Vyzkoušet Klienty zdarma na měsíc</strong>.",
       "V <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> přidejte <channels>chat na webu, nebo svou Facebook Page</channels>.",
       "Přiřaďte agenta ke kanálu a zvolte <strong>Koncepty ke schválení</strong>, abyste viděli každou odpověď, než odejde.",
-      "<crm>Importujte své kontakty</crm> z tabulky a stálé zákazníky zařaďte do seznamu.",
+      "<crm>Importujte své kontakty</crm> ze spreadsheetu a stálé zákazníky zařaďte do seznamu.",
       "Pošlete tomuto seznamu první <outreach>zprávu pro oslovení</outreach>, nebo <newsletters>newsletter</newsletters>."
     ]
   },

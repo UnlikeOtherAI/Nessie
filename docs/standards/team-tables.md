@@ -1,9 +1,9 @@
 # Tables: a database per team
 
 Tables are a team's lists with typed columns, kept in a Postgres database that
-belongs to that team alone. People edit them in the **Tables** section
-(`/tables`); agents and paired programs use the `table_*` and
-`nessie_table_*` tools. This standard is what must stay true when anyone
+belongs to that team alone. People edit them in Docs › **Tables**
+(`/knowledge-base/tables`, and a project's in that project's Docs); agents
+and paired programs use the `table_*` and `nessie_table_*` tools. This standard is what must stay true when anyone
 changes this area. The design and its history are
 [the plan](../plans/2026-11-17-team-databases/overview.md).
 
@@ -18,7 +18,64 @@ Where the code lives:
 | Routes | `api/src/routes/tables/**`, `api/src/services/tables/**` |
 | Agent tools | `packages/runtime/src/builtin-table-tools.ts`, `worker/src/run/pa-tools/table-*.ts`, `worker/src/run/table-tool-dispatch.ts` |
 | MCP mirrors | `api/src/mcp/tools/tables.ts` |
-| Interface | `admin/src/components/features/tables/**`, `admin/src/navigation/tables-surfaces.ts` |
+| Interface | `admin/src/components/features/tables/**`, `admin/src/navigation/tables-surfaces.ts`, the Docs doorways in `admin/src/components/features/knowledge/finder/**` |
+
+## Where people find tables
+
+Tables are part of Docs; there is no rail section for them
+([interface](../plans/2026-11-17-team-databases/interface.md#where-it-lives)).
+
+- **The team's list** is `/knowledge-base/tables`, a page of Docs opened from
+  the **Tables** row in the Docs browser (`FinderRootColumn`,
+  `buildDocumentsTreeModel`). **New** → **Table** in Docs' New menu and in a
+  folder's right-click menu (`new-file-types.ts`) opens New table there; the
+  table is not kept in the folder.
+- **A project's list** is `/projects/:projectId/docs/tables`, opened from the
+  **Tables** row at the top of the project's Docs. It is the same
+  `TablesHome`, narrowed to the project's tables on the client. That is the
+  explicit filter the project asks for, inside what the reader may already
+  read (`tableAccess`); it widens nothing. A table made or imported there
+  starts as the project's (`initialProjectId`, the import's audience).
+- **The address decides the list.** `useTablesPaths` reads the pathname: a
+  table opened from a project's list keeps the project's address, so its
+  rows, its import and its Back stay in the project. A copied link and a
+  conversation card name `tablePagePath`, the team address. Recently deleted
+  is the team's from either list.
+- **Every Tables screen passes `onBack`**, so a wide layout draws Back to the
+  list too: with no rail row, it is the only way back.
+
+Tests: `admin/test/tables-navigation.test.ts` (no rail section; the team's
+and a project's surfaces and their Backs; the addresses a screen's links use;
+the Docs row only with Tables on), `admin/test/finder-menu.test.ts` (New →
+Table in the registry and a folder's background menu).
+
+## Editing in the grid
+
+A cell's save never makes the person wait for the server
+(`admin/src/components/features/tables/grid/`):
+
+- **The value is drawn at once.** `useOptimisticCells` lays this tab's
+  changed cells over the rows it read (`cell-overlay.ts`); a cell leaves the
+  overlay once a read carries its row at the version its save answered with,
+  or at once when the save was refused. A version conflict shows the other
+  person's value, as before, with **Use mine**.
+- **Saves go out in order.** `useRowWrites` sends every row write one at a
+  time and remembers the version each row's accepted write answered with, so
+  a second edit of a row names it and is not refused as someone else's.
+- **One read after a run of writes.** The grid's writes use
+  `useWriteTableRows(tableId, { refresh: false })`; the rows, detail, history
+  and list are read again once the last queued write has settled
+  (`refreshAfterRowWrites`). Every row write carries the mutation key
+  `tableKeys.write(tableId)`: a `table.changed` heard while one is in flight
+  waits for that read, and the tab's own write coming back (`seq`) reads
+  nothing.
+- **A refusal reopens the cell** with what was typed and the reason; while
+  another cell is being edited it is a toast instead.
+- **A Yes/No cell** always draws its box, centred, empty for No and for a
+  cell never set.
+
+Tests: `admin/test/tables-grid-overlay.test.ts` (the overlay's rules),
+`admin/test/tables-grid-cells.test.ts`.
 
 ## One database per team, made on first use
 
@@ -379,8 +436,9 @@ with no content; a refused version names who changed the row),
 ## The off switch
 
 `NESSIE_TEAM_DATA=off` turns Tables off on a deployment. `GET /api/auth/me`
-answers `features.tables: false` and the admin hides the section, its
-doorways and its routes (`useTablesEnabled`). Every `/api/tables` route
+answers `features.tables: false` and the admin hides the Tables rows in
+Docs, New → Table and every other doorway, and the Tables addresses answer
+the shared not-found page (`useTablesEnabled`). Every `/api/tables` route
 answers `not_available` before anything opens a team database. The agent
 tools go too: a run is offered none of the `table_*` builtins (they are in
 its withheld set, `resolveWithheldRunToolIds`, so they never reach its

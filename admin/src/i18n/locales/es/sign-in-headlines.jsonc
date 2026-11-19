@@ -11,7 +11,7 @@
   "Entre reunión y reunión también pueden pasar cosas buenas.", // 07
   "La lista de tareas se está poniendo demasiado cómoda.", // 08: Personifies the task list using a natural Spanish construction; follows the revised comfortable-list joke.
   "Avances. Sin reunión de seguimiento.", // 09
-  "Hagámoslo. La hoja de cálculo puede esperar.", // 10: Uses a collaborative invitation and lets the reporting wait, rather than a bossy imperative.
+  "Hagámoslo. El spreadsheet puede esperar.", // 10: Uses a collaborative invitation and lets the reporting wait, rather than a bossy imperative.
   "Un nuevo comienzo. Sin reunión de arranque.", // 11
   "Tu idea está lista. La sala de reuniones es opcional.", // 12
   "Saquemos esto de la categoría «lo hablamos luego».", // 13
@@ -42,7 +42,7 @@
   "Tu idea merece más que una reacción de pulgar arriba.", // 38
   "Hagamos de «casi terminado» un estado temporal.", // 39
   "Trabajo que avanza. Incluso sin «ponernos al día».", // 40: Ponernos al día is the local catch-up expression; a literal touching-base image would lose the office meaning.
-  "En algún lugar, una hoja de cálculo está a punto de simplificarse.", // 41
+  "En algún lugar, un spreadsheet está a punto de simplificarse.", // 41
   "Buen trabajo. Sin tanto bombo.", // 42: Uses the idiomatic sin tanto bombo for understated praise rather than the formal, musical fanfarria.
   "Empecemos antes de que alguien convoque la reunión previa.", // 43: Replaces workshop with the familiar office absurdity of holding a meeting before the actual meeting. Keep this deliberate local substitute.
   "Tomemos una decisión que sobreviva a la próxima reunión.", // 44

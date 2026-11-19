@@ -4,23 +4,23 @@
     "find": {
       "title": "Var hittar du den",
       "items": [
-        "Öppna <strong>Tabeller</strong> i sidofältet till vänster, mellan Dokument och Admin. I mobilen finns den under <strong>Mer</strong>.",
-        "I Dokument har en öppen kalkylbladsfil, CSV-fil eller Excel-fil <strong>Gör en tabell av det här</strong> bland sina åtgärder. Den öppnar importen med den filen vald.",
+        "Öppna <strong>Dokument</strong> och välj <strong>Tabeller</strong> i den första kolumnen. En projekts egna tabeller finns i projektet: öppna dess <strong>Dokument</strong> och välj <strong>Tabeller</strong> överst.",
+        "I Dokument har ett öppet spreadsheet, CSV-fil eller Excel-fil <strong>Gör en tabell av det här</strong> bland sina åtgärder. Den öppnar importen med den filen vald.",
         "När en agent skapar eller ändrar en tabell i ett samtal lägger den upp ett kort med <strong>Öppna tabell</strong>."
       ]
     },
     "choose": {
-      "title": "En tabell eller ett kalkylblad",
+      "title": "En tabell eller ett spreadsheet",
       "text": [
-        "Använd en tabell för en lista som du filtrerar, räknar i eller uppdaterar rad för rad, och för allt som en agent håller uppdaterat mellan körningarna. Använd ett <spreadsheets>kalkylblad</spreadsheets> för formler, formatering och fri layout. Ett kalkylblad kan göras om till en tabell, och en tabell kan exporteras till Excel."
+        "Använd en tabell för en lista som du filtrerar, räknar i eller uppdaterar rad för rad, och för allt som en agent håller uppdaterat mellan körningarna. Använd ett <spreadsheets>spreadsheet</spreadsheets> för formler, formatering och fri layout. Ett spreadsheet kan göras om till en tabell, och en tabell kan exporteras till Excel."
       ]
     },
     "create": {
       "title": "Skapa en tabell",
       "steps": [
-        "Öppna <strong>Tabeller</strong> och tryck på <strong>Ny tabell</strong>. Första gången trycker du på <strong>Starta en tom tabell</strong>.",
+        "I <strong>Dokument</strong> väljer du <strong>Ny</strong> → <strong>Tabell</strong>, eller öppnar du <strong>Tabeller</strong> och trycker på <strong>Ny tabell</strong>. När det inte finns några tabeller ännu är knappen <strong>Starta en tom tabell</strong>, eller <strong>Skapa din första tabell</strong> i ett projekt.",
         "Skriv ett <strong>Namn</strong>, och under <strong>Vad är en rad?</strong> skriver du vad varje rad är, till exempel ”Ett område vi kan sälja till”. Agenterna läser detta först.",
-        "Under <strong>Vem kan se och ändra den</strong> behåller du <strong>Hela teamet</strong> eller väljer <strong>Bara ett projekt</strong>.",
+        "Under <strong>Vem kan se och ändra den</strong> behåller du <strong>Hela teamet</strong> eller väljer <strong>Bara ett projekt</strong>. En tabell som startas i ett projekts dokument hör till det projektet, om du inte ändrar det här.",
         "Tryck på <strong>Skapa tabell</strong>. Tabellen öppnas med tre kolumner som du kan byta namn på eller ta bort: Namn, Anteckningar och Klar."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Importera ett kalkylblad eller en CSV-fil",
+      "title": "Importera ett spreadsheet eller en CSV-fil",
       "steps": [
-        "Öppna <strong>Tabeller</strong> och tryck på <strong>Importera</strong>, eller använd <strong>Gör en tabell av det här</strong> på en fil i Dokument.",
+        "Öppna <strong>Tabeller</strong> i Dokument och tryck på <strong>Importera</strong>, eller använd <strong>Gör en tabell av det här</strong> på en fil i Dokument.",
         "Under <strong>Var finns listan?</strong> väljer du <strong>Ladda upp en fil</strong> för en CSV- eller Excel-fil, eller <strong>Välj från Dokument</strong>. För en Excel-fil med flera blad väljer du ett under <strong>Vilket blad?</strong>.",
         "Under <strong>Kontrollera kolumnerna</strong> går du igenom varje kolumn: om den ska tas med, dess namn och typ, med tre exempelvärden. Nessie föreslår en typ utifrån värdena och förklarar varför, till exempel ”Alla värden är datum, så de kan sorteras efter datum.” Ändra det som är fel. <strong>Inkludera alla</strong>, <strong>Inkludera inga</strong> och <strong>Hitta en kolumn</strong> hjälper till med breda filer. Om filen saknar rubrikrad stänger du av <strong>Första raden är rubrikerna</strong>. Den första raden importeras då som en rad, och kolumnerna heter Kolumn 1, Kolumn 2 och så vidare tills du byter namn på dem.",
         "Ange <strong>Tabellnamn</strong>, välj vem som kan se och ändra den och tryck på <strong>Importera</strong>.",
@@ -127,7 +127,7 @@
         "En tabell rymmer upp till 250 000 rader och 300 kolumner, och ett team upp till 200 tabeller. Personen som kör din Nessie kan ändra dessa gränser.",
         "Det finns inga formler och inga kopplingar mellan rader i olika tabeller. Den enda uppslagningen mellan tabeller är filtret <strong>finns i en annan tabells kolumn</strong>.",
         "”Den här veckan”, ”förra månaden” och ”de senaste 30 dagarna” räknas i UTC.",
-        "Ett kalkylblad som importeras från Dokument läses i sin senast sparade version.",
+        "Ett spreadsheet som importeras från Dokument läses i sin senast sparade version.",
         "En tabell fungerar i telefonen som en lista: sök, öppna en rad för att redigera dess fält, eller välj <strong>Visa som tabell</strong> för hela rutnätet.",
         "Om den som driver ert Nessie stänger av Tabeller försvinner avsnittet Tabeller, och likaså tabellverktygen för agenter och anslutna AI-program."
       ]

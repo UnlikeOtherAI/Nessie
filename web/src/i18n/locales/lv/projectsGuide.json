@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenti, sarunas un informācijas paneļi",
     "items": [
-      "<strong>Dokumenti</strong> ir paša projekta dokumentu telpa: piezīmes, izklājlapas, faili un mapes. Ikviens, kas var atvērt projektu, tos var lasīt, un aģenti, kas strādā pie projekta uzdevumiem, var tos izmantot.",
+      "<strong>Dokumenti</strong> ir paša projekta dokumentu telpa: piezīmes, spreadsheets, faili un mapes. Ikviens, kas var atvērt projektu, tos var lasīt, un aģenti, kas strādā pie projekta uzdevumiem, var tos izmantot.",
       "<strong>Kanāli</strong> pārskatā atver projekta visaktīvāko sarunu. Lai pievienotu vienu, dodieties uz <strong>Kanāli</strong> galvenajā navigācijā, atveriet izvēlni projekta rindā un izvēlieties <strong>Pievienot kanālu projektam</strong>.",
       "<strong>Informācijas paneļi</strong> rāda tiešraides skaitļus no pakalpojumiem, ko projekts savieno. Sāciet vienu no <strong>Tukšs informācijas panelis</strong>, vai aprakstiet, ko vēlaties, ar <strong>Jautāt Informācijas paneļu dizaineram</strong>; skatiet <dashboards>Informācijas paneļi</dashboards>."
     ]

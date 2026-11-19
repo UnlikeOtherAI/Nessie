@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, conversations et tableaux de bord",
     "items": [
-      "<strong>Docs</strong> est l’espace de documents propre au projet : notes, tableurs, fichiers et dossiers. Toute personne qui peut ouvrir le projet peut les lire, et les agents qui travaillent sur les tickets du projet peuvent les utiliser.",
+      "<strong>Docs</strong> est l’espace de documents propre au projet : notes, spreadsheets, fichiers et dossiers. Toute personne qui peut ouvrir le projet peut les lire, et les agents qui travaillent sur les tickets du projet peuvent les utiliser.",
       "<strong>Canaux</strong> dans la vue d’ensemble ouvre la conversation la plus active du projet. Pour en ajouter une, rendez-vous dans <strong>Canaux</strong> de la navigation principale, ouvrez le menu sur la ligne du projet et choisissez <strong>Ajouter un canal au projet</strong>.",
       "<strong>Tableaux de bord</strong> affiche des chiffres en direct provenant des services que le projet relie. Démarrez-en un à partir d’un <strong>Tableau de bord vierge</strong>, ou décrivez ce que vous voulez avec <strong>Demander à Dashboard Designer</strong> ; voir <dashboards>Tableaux de bord</dashboards>."
     ]

@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumen, percakapan, dan dasbor",
     "items": [
-      "<strong>Dokumen</strong> adalah ruang dokumen proyek itu sendiri: catatan, lembar kerja, berkas, dan folder. Siapa pun yang dapat membuka proyek dapat membacanya, dan agen yang mengerjakan tiket proyek dapat menggunakannya.",
+      "<strong>Dokumen</strong> adalah ruang dokumen proyek itu sendiri: catatan, spreadsheet, berkas, dan folder. Siapa pun yang dapat membuka proyek dapat membacanya, dan agen yang mengerjakan tiket proyek dapat menggunakannya.",
       "<strong>Saluran</strong> di ikhtisar membuka percakapan proyek yang paling sibuk. Untuk menambahkan satu, buka <strong>Saluran</strong> di navigasi utama, buka menu pada baris proyek, lalu pilih <strong>Tambahkan saluran ke proyek</strong>.",
       "<strong>Dasbor</strong> menampilkan angka langsung dari layanan yang dihubungkan proyek. Mulai dari <strong>Dasbor kosong</strong>, atau jelaskan apa yang Anda inginkan dengan <strong>Tanyakan kepada Perancang Dasbor</strong>; lihat <dashboards>Dasbor</dashboards>."
     ]

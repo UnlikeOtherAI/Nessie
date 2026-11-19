@@ -1,12 +1,12 @@
 {
-  "intro": "La maggior parte dei team conserva la propria conoscenza in quattro posti contemporaneamente: un drive condiviso, una wiki che nessuno aggiorna, fogli di calcolo che girano via email e la casella di posta di chi ha scritto l’ultima versione. Gli agenti non possono aiutare con documenti che non riescono a trovare. In Nessie, i piani, le note, i fogli di calcolo e i file su cui lavora il tuo team vivono in un unico posto, e i tuoi agenti vi lavorano accanto a te — con lo stesso accesso di tutti gli altri.",
+  "intro": "La maggior parte dei team conserva la propria conoscenza in quattro posti contemporaneamente: un drive condiviso, una wiki che nessuno aggiorna, spreadsheet che girano via email e la casella di posta di chi ha scritto l’ultima versione. Gli agenti non possono aiutare con documenti che non riescono a trovare. In Nessie, i piani, le note, gli spreadsheet e i file su cui lavora il tuo team vivono in un unico posto, e i tuoi agenti vi lavorano accanto a te — con lo stesso accesso di tutti gli altri.",
   "figures": {
     "tree": {
       "alt": "Documenti di Nessie con un albero di cartelle a sinistra e il documento Piano di lancio aperto a destra.",
       "caption": "Il lancio primaverile di una catena di caffè: piano, ricette, preventivi dei fornitori, costi dei menu e foto in un’unica cartella."
     },
     "spreadsheet": {
-      "alt": "Un foglio di calcolo in Nessie con un filtro applicato e un banner per una versione salvata prima che un agente eliminasse delle righe.",
+      "alt": "Uno spreadsheet in Nessie con un filtro applicato e un banner per una versione salvata prima che un agente eliminasse delle righe.",
       "caption": "Un agente ha eliminato tre righe. Nessie ha prima salvato una versione, e lo dice."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Un unico posto per ciò che il tuo team mette per iscritto",
       "text": [
-        "Ogni persona ha <strong>I miei Documenti</strong>. Ogni progetto ha una propria cartella, dentro il progetto e in Documenti. Gli spazi contengono ciò che un gruppo condivide, come le politiche dell’intera azienda. Carica qualsiasi cosa — PDF, file di Office, foto, archivi — oppure scrivi in Nessie: documenti, fogli di calcolo che più persone modificano insieme, e wireframe cliccabili. Sfoglia tutto in colonne, in un albero o in un elenco, sul computer o sul telefono."
+        "Ogni persona ha <strong>I miei Documenti</strong>. Ogni progetto ha una propria cartella, dentro il progetto e in Documenti. Gli spazi contengono ciò che un gruppo condivide, come le politiche dell’intera azienda. Carica qualsiasi cosa — PDF, file di Office, foto, archivi — oppure scrivi in Nessie: documenti, spreadsheet che più persone modificano insieme, e wireframe cliccabili. Sfoglia tutto in colonne, in un albero o in un elenco, sul computer o sul telefono."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Chiedi, e lo trova.</strong> Un agente cerca tra i documenti che gli è permesso leggere e risponde in base a essi.",
         "<strong>Guardalo scrivere.</strong> Quando un agente scrive un rapporto, vedi il testo arrivare mentre lo scrive. Fermalo in qualsiasi momento e non viene salvato nulla.",
         "<strong>Un assistente accanto a ogni documento.</strong> Premi <strong>Assistente</strong> su qualsiasi documento aperto e chiedi una modifica; l’agente modifica la pagina che stai guardando.",
-        "<strong>Fogli di calcolo in tempo reale.</strong> Un agente compila o sistema un foglio di calcolo mentre guardi cambiare le celle, e tutti vedono chi c’è dentro."
+        "<strong>Spreadsheet in tempo reale.</strong> Un agente compila o sistema uno spreadsheet mentre guardi cambiare le celle, e tutti vedono chi c’è dentro."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Le bozze degli agenti attendono te.</strong> Ciò che un agente redige viene contrassegnato per la revisione. Vedi le modifiche, ne chiedi altre in un commento, oppure pubblichi.",
-        "<strong>Ogni modifica è una versione.</strong> Torna a qualsiasi versione precedente, fatta da una persona o da un agente. I fogli di calcolo salvano da soli una versione prima di qualsiasi operazione distruttiva.",
+        "<strong>Ogni modifica è una versione.</strong> Torna a qualsiasi versione precedente, fatta da una persona o da un agente. Gli spreadsheet salvano da soli una versione prima di qualsiasi operazione distruttiva.",
         "<strong>Eliminare chiede due volte</strong> quando rimuoverebbe per tutti una cartella piena di lavoro."
       ]
     },
@@ -63,7 +63,7 @@
         "Fai clic destro sul riepilogo, scegli <strong>Condivisione…</strong> e condividilo con un collega."
       ],
       "after": [
-        "Ogni passaggio è spiegato nelle guide: <documents>Documenti</documents>, <spreadsheets>Fogli di calcolo</spreadsheets> e <folderSync>Sincronizzare i documenti sul tuo computer</folderSync>."
+        "Ogni passaggio è spiegato nelle guide: <documents>Documenti</documents>, <spreadsheets>Spreadsheet</spreadsheets> e <folderSync>Sincronizzare i documenti sul tuo computer</folderSync>."
       ]
     }
   },

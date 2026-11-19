@@ -14,27 +14,54 @@ end.
 
 ## Where it lives
 
-- **Home.** A rail section **Tables**, between Knowledge and Admin, at
-  `/tables`. Section id `tables`, in `NAV_ITEMS`, the phone tab bar's More
-  list and the native tab sync like every section. Icon: a grid of three
-  columns and three rows with a header band.
-- **Surfaces** (`admin/src/navigation/tables-surfaces.ts`): `/tables` root
-  (depth 0); `/tables/import` and `/tables/deleted` details (depth 1);
-  `/tables/:tableId` detail (depth 1, `fillsViewport`, identity
-  `table:<id>`); `/tables/:tableId/rows/:rowId` (depth 2, the row page a
-  phone uses). Back from a table says **Back to Tables**.
+Tables are part of Docs, not a rail section of their own (changed on
+19 November 2026, when Ondrej asked for a table to be one of the things Docs
+holds rather than a separate destination).
+
+- **Home.** The team's list is a page of Docs at `/knowledge-base/tables`,
+  reached from a **Tables** row in the Docs browser's first column (and the
+  Tree view's top group), right after **My Documents**. Back from it says
+  **Back to Docs**.
+- **A project's tables.** A project's Docs carries a **Tables** row at the
+  top of its first column (Columns view) and of the project's Docs rows in
+  the Projects menu (Tree view). It opens `/projects/:projectId/docs/tables`,
+  the same list narrowed to that project's tables, pushed over the project's
+  Docs. With none, the list says "This project has no tables yet." with
+  **Create your first table** and **Import a spreadsheet or CSV**; a table
+  made there starts as the project's.
+- **Surfaces** (`admin/src/navigation/tables-surfaces.ts`). In Docs (section
+  `knowledge`): the list (depth 1); `import`, `deleted` and a table (depth 2,
+  identity `table:<id>`); a row (depth 3, the row page a phone uses). In a
+  project (section `projects`): the list (depth 2), its import and a table
+  (depth 3), a row (depth 4). Back from a table says **Back to Tables** and
+  returns to the list it was opened from. Every Tables screen shows its Back
+  on a wide layout too, because no rail row leads back to the list.
+- **One table, two addresses.** A table opened from a project's list keeps
+  the project's address, so its row pages, its import and its Back stay in
+  the project (`useTablesPaths`, read from the address). A copied link and a
+  conversation card always name the team address
+  (`/knowledge-base/tables/:tableId`). Recently deleted is the team's, from
+  either list.
 - **Doorways.**
-  1. In a conversation: the table card an agent's work posts, with **Open
+  1. In Docs: the **Tables** row, and **New** → **Table** in the toolbar's
+     New menu and in a folder's right-click menu. A table is not kept in the
+     folder. The dialog starts on a project when it was opened from that
+     project's Docs, its Documents folder or a folder opened to that one
+     project (`metadata.projectDocuments` or `visibility: 'project'`; every
+     space carries a project id, so the id alone says nothing), else on the
+     whole team, and the table opens once it is made.
+  2. In a conversation: the table card an agent's work posts, with **Open
      table**.
-  2. In Documents: a spreadsheet's and a CSV or Excel file's More menu has
+  3. In Documents: a spreadsheet's and a CSV or Excel file's More menu has
      **Make a table from this**, which opens the import at its second step.
-  3. For an agent: the `tables` operating guide says a spreadsheet too
+  4. For an agent: the `tables` operating guide says a spreadsheet too
      large to read in one call is better imported as a table. (There is no
      such refusal for a person: the 10,000-cell limit is the agent tools'.)
-  4. In an agent's tools (Agents › the agent › Advanced › Access): the
+  5. In an agent's tools (Agents › the agent › Advanced › Access): the
      Tables group, switched like any other.
-- With `NESSIE_TEAM_DATA=off` the section, the doorways and the tools are
-  all absent.
+- With `NESSIE_TEAM_DATA=off` the Tables rows, New → Table, the doorways and
+  the tools are all absent, and the Tables addresses answer the shared
+  not-found page.
 
 ## 1. Tables (the list), `/tables`
 
@@ -192,9 +219,21 @@ header row and row-number column, white in every theme, dark ones included
   number field, a checkbox that toggles on Space, a date picker, the
   choices as a list. Copy and paste work for one cell and for a block of
   cells into existing rows. A save is one `update` with the row's version.
+- **Saving does not wait for the server.** Enter, Tab or leaving the field
+  closes the editor and moves on at once, and a Yes/No box flips the moment
+  it is pressed; the grid draws the new value and the save goes out behind
+  it. Saves go out one at a time, in the order they were made, so a second
+  edit of the same row names the version the first one answered with. The
+  rows are read again once, after the last save of a run has settled, and a
+  live change heard while saves are still going out waits for that read.
+- **A Yes/No cell** is a box in the middle of the cell, across and down:
+  ticked for Yes, empty for No and for a cell never set.
 - **A value that does not fit** keeps the editor open with one line under
   it: "That isn't a number.", "Choose one of the choices.", "Another row
-  already has this value.", "This column can't be empty."
+  already has this value.", "This column can't be empty." One the server
+  refuses after the editor has closed goes back to what the row holds and
+  opens that cell again with the reason; while the person is typing in
+  another cell, the reason is a toast instead.
 - **Someone else changed the row first**: the cell takes the new value and
   a toast says "Scout changed this row a moment ago. It now shows the
   latest." The person's own text is offered back in the toast as **Use

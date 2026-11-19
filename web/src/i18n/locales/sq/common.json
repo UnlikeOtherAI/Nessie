@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Dokumentet e përbashkëta",
-          "summary": "Dokumente, fletë llogaritëse dhe skedarë me të cilët punojnë njerëzit dhe agjentët bashkë."
+          "summary": "Dokumente, spreadsheet-e dhe skedarë me të cilët punojnë njerëzit dhe agjentët bashkë."
         },
         "development": {
           "label": "Zhvillim softueri",

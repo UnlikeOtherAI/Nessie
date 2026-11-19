@@ -11,7 +11,7 @@
   "firstTime": {
     "title": "Gardez les listes de votre équipe dans des tableaux",
     "body": "Un tableau est une liste avec une colonne pour chaque information : clients, établissements, stock, candidats. Vous et vos agents pouvez le filtrer, le compter et le tenir à jour, quelle que soit sa longueur.",
-    "import": "Importer une feuille de calcul ou un CSV",
+    "import": "Importer un spreadsheet ou un CSV",
     "empty": "Commencer un tableau vide",
     "canDoTitle": "Ce que vous pouvez en faire",
     "canDo": {
@@ -19,6 +19,10 @@
       "agents": "Les agents ajoutent ce qu’ils trouvent et cochent ce qu’ils ont fait.",
       "export": "L’exporter vers Excel quand vous en avez besoin."
     }
+  },
+  "projectEmpty": {
+    "body": "Ce projet n'a encore aucun tableau.",
+    "create": "Créer le premier tableau"
   },
   "preparing": {
     "title": "Préparation des tableaux pour votre équipe…",
@@ -54,8 +58,8 @@
       "body": "Une liste avec une colonne pour chaque information, que vous et vos agents filtrez, comptez et tenez à jour."
     },
     "spreadsheets": {
-      "title": "Tableaux et feuilles de calcul",
-      "body": "Utilisez un tableau pour une liste que vous filtrez, comptez ou mettez à jour ligne par ligne. Utilisez une feuille de calcul pour les formules et la mise en page. Une feuille de calcul peut devenir un tableau, et un tableau peut être exporté vers Excel."
+      "title": "Tableaux et spreadsheets",
+      "body": "Utilisez un tableau pour une liste que vous filtrez, comptez ou mettez à jour ligne par ligne. Utilisez un spreadsheet pour les formules et la mise en page. Un spreadsheet peut devenir un tableau, et un tableau peut être exporté vers Excel."
     },
     "who": {
       "title": "Qui peut utiliser un tableau",

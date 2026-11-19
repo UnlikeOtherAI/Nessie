@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "项目、看板和工单，连同其评论、文件、标签、类型和清单",
         "boardsWrite": "创建、编辑和移动工单，以及工单上的所有内容",
-        "documentsRead": "知识库空间、文档和电子表格",
+        "documentsRead": "知识库空间、文档和 spreadsheet",
         "documentsWrite": "起草和编辑它们，并请求发布其中一份",
         "clientsRead": "客户收件箱、联系人、联系人列表、新闻简报和联系表单",
         "clientsWrite": "备注、接手、指派和关闭对话，联系人列表，以及准备新闻简报",

@@ -22,7 +22,7 @@
       },
       {
         "term": "A forrás a Dokumentumokban",
-        "meaning": "Az a mappa, amely a cégek listáját tartalmazza, megosztva az ügynökkel a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt, plusz a <strong>Tudásbázis</strong> és a <strong>Táblázatok</strong> eszközök az olvasásához."
+        "meaning": "Az a mappa, amely a cégek listáját tartalmazza, megosztva az ügynökkel a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt, plusz a <strong>Tudásbázis</strong> és a <strong>Spreadsheetek</strong> eszközök az olvasásához."
       },
       {
         "term": "Kutatóeszközök",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "A cégek listája a Dokumentumokban: egy táblázat soronként egy céggel, és ideális esetben minden sorhoz egy állandó azonosítóval. Lásd: <spreadsheets>Táblázatok</spreadsheets>.",
+      "A cégek listája a Dokumentumokban: egy spreadsheet soronként egy céggel, és ideális esetben minden sorhoz egy állandó azonosítóval. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
       "Egy rövid dokumentum, amely megmondja, mit ad el, és mit állíthat: termékek, mit tesznek, és mit ne ígérjen. Az ügynök üzeneteinek nem szabad olyat állítaniuk, ami benne nincs.",
       "A csapat CRM-je. Lásd: <crm>Kapcsolatok és a CRM</crm>.",
       "Egy e-mail-csatorna vagy telefonszám a Clients-ben, ahonnan az üzenetek kimennek. Lásd: <channels>Ügyfélcsatornák</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Nyissa meg a <strong>Dokumentumok</strong> részt, és azt a mappát, amely a listát és az ajánlati dokumentumát tartalmazza.",
       "Nyissa meg a <strong>Megosztás és beállítások</strong> részt. A <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt válassza ki az ügynököt, és várja meg, amíg a <strong>Mentés…</strong> felirat eltűnik.",
-      "Az ügynök <strong>Hozzáférés</strong> lapján ellenőrizze, hogy a <strong>Tudásbázis</strong> és a <strong>Táblázatok</strong> eszközök be vannak-e kapcsolva. Nélkülük az ügynök nem nyithatja meg az általa kapott mappát."
+      "Az ügynök <strong>Hozzáférés</strong> lapján ellenőrizze, hogy a <strong>Tudásbázis</strong> és a <strong>Spreadsheetek</strong> eszközök be vannak-e kapcsolva. Nélkülük az ügynök nem nyithatja meg az általa kapott mappát."
     ],
     "after": [
       "Csak azt a mappát ossza meg, amelyre a munkának szüksége van, ne az egész teret. Az ügynök csak azt látja, amit Ön megoszt vele."
@@ -199,7 +199,7 @@
       "<strong>A kapcsolatok oda tartoznak, ahol megtalálták.</strong> Egy helyszín nyilvános postafiókja vagy foglalási száma a helyszíné, nem a tulajdonosé: a vállalkozás nyilvántartásában tartsa, ne egy személy nyilvántartásán. Kitalált címek nincsenek.",
       "<strong>Azt írjon annak, aki a címet olvassa.</strong> Ha senki sem tudja, ki olvassa a helyszín postafiókját, a helyszínnek címezze, ne egy megnevezett személynek.",
       "<strong>A dátumoknak azt kell jelenteniük, amit mondanak.</strong> Egy cég bejegyzésének dátuma nem az a dátum, amikor a tulajdonosa átvette ezt a helyszínt.",
-      "<strong>Most működik, most ellenőrizve.</strong> Egy táblázat állapota régi hír; egy aktuális étlap vagy nyitvatartás bizonyíték.",
+      "<strong>Most működik, most ellenőrizve.</strong> Egy spreadsheet állapota régi hír; egy aktuális étlap vagy nyitvatartás bizonyíték.",
       "<strong>Minden tényhez van forrás:</strong> a cím, az olvasás dátuma és az, hogy az ügynök mennyire biztos. Azt is feljegyzik, amit nem talált meg.",
       "<strong>A visszautasított cégek megmaradnak.</strong> Bezárt, duplikált vagy hatókörön kívüli cégek esetén a kutatás és az indok a CRM-ben marad.",
       "<strong>A nyilvántartásokat létrehozás előtt keresik meg</strong> név, cím és cégszám alapján.",

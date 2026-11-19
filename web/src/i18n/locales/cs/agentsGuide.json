@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Smažte agenta",
-    "text": "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> v týmu agenta. Můžete mazat své vlastní agenty; vlastníci a správci organizace mohou mazat i sdílené agenty. Použijte tlačítko smazání v řádku, nebo otevřete agenta → <strong>Pokročilé</strong> → <strong>Smazat tohoto agenta</strong>. Potvrzení nabízí <strong>Stáhnout ZIP</strong>, abyste si nejprve mohli uchovat jeho dokumenty. ZIP obsahuje nahrané soubory, text dokumentů, tabulky a složky, až 500 položek a 60 MiB obsahu souborů. Neúspěšné stažení ponechá agenta a jeho dokumenty na místě. Zvolte <strong>Smazat agenta</strong>, aby se odstranil agent a jeho složky dokumentů, smazaly jeho spouštěče a zrušily probíhající běhy. Minulé zprávy a odkazy zůstávají pod <strong>Vyřazeným agentem</strong>."
+    "text": "Otevřete <strong>Admin</strong> → <strong>Agenti</strong> v týmu agenta. Můžete mazat své vlastní agenty; vlastníci a správci organizace mohou mazat i sdílené agenty. Použijte tlačítko smazání v řádku, nebo otevřete agenta → <strong>Pokročilé</strong> → <strong>Smazat tohoto agenta</strong>. Potvrzení nabízí <strong>Stáhnout ZIP</strong>, abyste si nejprve mohli uchovat jeho dokumenty. ZIP obsahuje nahrané soubory, text dokumentů, spreadsheety a složky, až 500 položek a 60 MiB obsahu souborů. Neúspěšné stažení ponechá agenta a jeho dokumenty na místě. Zvolte <strong>Smazat agenta</strong>, aby se odstranil agent a jeho složky dokumentů, smazaly jeho spouštěče a zrušily probíhající běhy. Minulé zprávy a odkazy zůstávají pod <strong>Vyřazeným agentem</strong>."
   },
   "words": {
     "title": "Co znamenají pojmy",

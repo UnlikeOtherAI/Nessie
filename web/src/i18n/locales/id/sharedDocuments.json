@@ -1,5 +1,5 @@
 {
-  "intro": "Kebanyakan tim menyimpan pengetahuannya di empat tempat sekaligus: drive bersama, wiki yang tidak pernah diperbarui siapa pun, spreadsheet yang dikirim berkeliling lewat email, dan kotak masuk siapa pun yang menulis versi terakhir. Agen tidak dapat membantu dengan dokumen yang tidak dapat mereka temukan. Di Nessie, rencana, catatan, lembar kerja, dan berkas yang digunakan tim Anda berada di satu tempat, dan agen Anda bekerja di dalamnya di samping Anda — dengan akses yang sama seperti semua orang.",
+  "intro": "Kebanyakan tim menyimpan pengetahuannya di empat tempat sekaligus: drive bersama, wiki yang tidak pernah diperbarui siapa pun, spreadsheet yang dikirim berkeliling lewat email, dan kotak masuk siapa pun yang menulis versi terakhir. Agen tidak dapat membantu dengan dokumen yang tidak dapat mereka temukan. Di Nessie, rencana, catatan, spreadsheet, dan berkas yang digunakan tim Anda berada di satu tempat, dan agen Anda bekerja di dalamnya di samping Anda — dengan akses yang sama seperti semua orang.",
   "figures": {
     "tree": {
       "alt": "Dokumen Nessie dengan pohon folder di sebelah kiri dan dokumen Launch plan terbuka di sebelah kanan.",
@@ -18,7 +18,7 @@
     "one": {
       "title": "Satu tempat untuk apa yang dicatat tim Anda",
       "text": [
-        "Setiap orang memiliki <strong>Dokumen Saya</strong>. Setiap proyek memiliki folder sendiri, di dalam proyek dan di Dokumen. Ruang menyimpan apa yang dibagikan sekelompok orang, seperti kebijakan seluruh perusahaan. Unggah apa saja — PDF, berkas Office, foto, arsip — atau tulis langsung di Nessie: dokumen, lembar kerja yang disunting beberapa orang sekaligus, dan wireframe yang dapat diklik. Telusuri semuanya dalam kolom, pohon, atau daftar, di komputer atau ponsel Anda."
+        "Setiap orang memiliki <strong>Dokumen Saya</strong>. Setiap proyek memiliki folder sendiri, di dalam proyek dan di Dokumen. Ruang menyimpan apa yang dibagikan sekelompok orang, seperti kebijakan seluruh perusahaan. Unggah apa saja — PDF, berkas Office, foto, arsip — atau tulis langsung di Nessie: dokumen, spreadsheet yang disunting beberapa orang sekaligus, dan wireframe yang dapat diklik. Telusuri semuanya dalam kolom, pohon, atau daftar, di komputer atau ponsel Anda."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Tanyakan, dan ia menemukan dokumennya.</strong> Agen mencari dokumen yang diizinkan untuk dibacanya dan menjawab berdasarkan dokumen itu.",
         "<strong>Saksikan ia menulis.</strong> Ketika agen menulis laporan, Anda melihat teksnya muncul saat ditulis. Hentikan kapan saja dan tidak ada yang disimpan.",
         "<strong>Asisten di samping setiap dokumen.</strong> Tekan <strong>Asisten</strong> pada dokumen mana pun yang terbuka dan minta perubahan; agen menyunting halaman yang sedang Anda lihat.",
-        "<strong>Lembar kerja langsung.</strong> Agen mengisi atau merapikan lembar kerja sementara Anda melihat sel-selnya berubah, dan semua orang melihat siapa yang sedang ada di dalamnya."
+        "<strong>Spreadsheet langsung.</strong> Agen mengisi atau merapikan spreadsheet sementara Anda melihat sel-selnya berubah, dan semua orang melihat siapa yang sedang ada di dalamnya."
       ]
     },
     "control": {
@@ -63,7 +63,7 @@
         "Klik kanan ringkasan, pilih <strong>Berbagi…</strong>, dan bagikan kepada rekan kerja."
       ],
       "after": [
-        "Setiap langkah dijelaskan dalam panduan: <documents>Dokumen</documents>, <spreadsheets>Lembar kerja</spreadsheets>, dan <folderSync>Sinkronkan dokumen ke komputer Anda</folderSync>."
+        "Setiap langkah dijelaskan dalam panduan: <documents>Dokumen</documents>, <spreadsheets>Spreadsheet</spreadsheets>, dan <folderSync>Sinkronkan dokumen ke komputer Anda</folderSync>."
       ]
     }
   },

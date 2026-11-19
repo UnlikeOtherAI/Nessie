@@ -1,19 +1,19 @@
 {
-  "intro": "Lembar kerja di Nessie berada di Dokumen, di samping semua yang ditulis tim Anda. Beberapa orang dan agen dapat bekerja di lembar kerja yang sama sekaligus, setiap perubahan langsung terlihat, dan versi dibuat untuk Anda sehingga kesalahan tidak pernah bersifat final.",
+  "intro": "Spreadsheet di Nessie berada di Dokumen, di samping semua yang ditulis tim Anda. Beberapa orang dan agen dapat bekerja di spreadsheet yang sama sekaligus, setiap perubahan langsung terlihat, dan versi dibuat untuk Anda sehingga kesalahan tidak pernah bersifat final.",
   "sections": {
     "find": {
       "title": "Di mana menemukannya",
       "items": [
-        "Buka <strong>Dokumen</strong> di bilah kiri, masuk ke sebuah folder, dan buka lembar kerja. Lembar kerja memiliki ikon kisi.",
+        "Buka <strong>Dokumen</strong> di bilah kiri, masuk ke sebuah folder, dan buka spreadsheet. Spreadsheet memiliki ikon kisi.",
         "Di sebuah proyek, buka <strong>Dokumen</strong> di menu proyek.",
-        "Bilah di bagian bawah lembar kerja yang terbuka memuat tindakannya: urutkan, filter, cari, <strong>Simpan versi</strong>, <strong>Riwayat</strong>, <strong>Ekspor</strong>, dan <strong>Layar penuh</strong>."
+        "Bilah di bagian bawah spreadsheet yang terbuka memuat tindakannya: urutkan, filter, cari, <strong>Simpan versi</strong>, <strong>Riwayat</strong>, <strong>Ekspor</strong>, dan <strong>Layar penuh</strong>."
       ]
     },
     "create": {
-      "title": "Buat lembar kerja",
+      "title": "Buat spreadsheet",
       "steps": [
         "Buka folder tempat lembar kerja itu seharusnya berada.",
-        "Tekan <strong>Baru</strong> → <strong>Lembar kerja</strong>.",
+        "Tekan <strong>Baru</strong> → <strong>Spreadsheet</strong>.",
         "Ketik <strong>Judul</strong> dan tekan <strong>Buat</strong>. Kisi kosong terbuka."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Bawa berkas Excel atau CSV",
       "steps": [
         "Buka folder dan pilih <strong>Baru</strong> → <strong>Unggah…</strong>, atau seret berkas ke folder.",
-        "Pilih berkas .xlsx, .csv, atau .tsv. Ia menjadi lembar kerja yang dapat Anda sunting di sini.",
+        "Pilih berkas .xlsx, .csv, atau .tsv. Ia menjadi spreadsheet yang dapat Anda sunting di sini.",
         "Baca catatan ketika impor selesai: <strong>Diimpor tanpa ada yang hilang.</strong>, atau daftar apa pun yang tidak dapat dibawa versi ini."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Bekerja di kisi",
       "items": [
-        "<strong>Rumus dan pemformatan.</strong> Rumus, format angka, font, warna, batas, baris dan kolom yang dibekukan, serta beberapa lembar dalam satu lembar kerja semuanya berfungsi. <strong>Format</strong> menampilkan atau menyembunyikan bilah alat pemformatan.",
+        "<strong>Rumus dan pemformatan.</strong> Rumus, format angka, font, warna, batas, baris dan kolom yang dibekukan, serta beberapa lembar dalam satu spreadsheet semuanya berfungsi. <strong>Format</strong> menampilkan atau menyembunyikan bilah alat pemformatan.",
         "<strong>Urutkan.</strong> Pilih rentang dan tekan <strong>Urutkan…</strong>. Urutkan menurut satu atau lebih kolom, dan centang <strong>Data memiliki baris judul</strong> untuk menjaga judul tetap di atas.",
         "<strong>Filter.</strong> <strong>Filter</strong> menambahkan filter ke setiap kolom. Filter menurut nilai yang Anda centang, atau menurut kondisi seperti <strong>Lebih besar dari</strong> atau <strong>Teks berisi</strong>. Deretan di atas kisi mencantumkan filter yang sedang dipakai; <strong>Hapus semua</strong> menghapusnya.",
         "<strong>Temukan &amp; ganti.</strong> Cari di lembar ini, di semua lembar, atau dalam rentang, dengan opsi untuk mencocokkan huruf besar-kecil, mencocokkan seluruh sel, mencari di dalam rumus, atau menggunakan ekspresi reguler.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Bekerja bersama di dalamnya",
       "text": [
-        "Semua orang yang membuka lembar kerja melihat perubahan satu sama lain saat terjadi, dan melihat siapa yang ada di dalamnya di bagian atas. Jika koneksi Anda terputus, Anda tetap dapat mengetik: suntingan Anda menunggu dan dikirim ketika Anda kembali daring."
+        "Semua orang yang membuka spreadsheet melihat perubahan satu sama lain saat terjadi, dan melihat siapa yang ada di dalamnya di bagian atas. Jika koneksi Anda terputus, Anda tetap dapat mengetik: suntingan Anda menunggu dan dikirim ketika Anda kembali daring."
       ]
     },
     "versions": {
       "title": "Versi dan kembali ke sebelumnya",
       "text": [
-        "Sebuah lembar kerja tidak memiliki draf dan tidak ada Terbitkan: apa yang Anda ketik langsung tersimpan. Versi adalah jaring pengaman Anda."
+        "Sebuah spreadsheet tidak memiliki draf dan tidak ada Terbitkan: apa yang Anda ketik langsung tersimpan. Versi adalah jaring pengaman Anda."
       ],
       "items": [
         "<strong>Simpan versi</strong> menyimpan versi bernama yang dapat Anda kembali ke sana.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agen dalam lembar kerja",
+      "title": "Agen dalam spreadsheet",
       "text": [
-        "Minta agen dalam percakapan untuk mengisi, merapikan, atau memeriksa lembar kerja. Ia bekerja di lembar kerja langsung yang sama dengan yang Anda buka, sehingga Anda melihat sel-selnya berubah. Suntingan agen tidak ditahan untuk persetujuan: versi otomatislah yang memungkinkan Anda membatalkannya, dan spanduk memberi tahu agen mana yang melakukan apa."
+        "Minta agen dalam percakapan untuk mengisi, merapikan, atau memeriksa spreadsheet. Ia bekerja di spreadsheet langsung yang sama dengan yang Anda buka, sehingga Anda melihat sel-selnya berubah. Suntingan agen tidak ditahan untuk persetujuan: versi otomatislah yang memungkinkan Anda membatalkannya, dan spanduk memberi tahu agen mana yang melakukan apa."
       ]
     },
     "good": {
       "title": "Perlu diketahui",
       "items": [
         "Sel yang digabung dari berkas yang diimpor tetap disimpan dalam berkas tetapi tidak ditampilkan sebagai digabung. Validasi data, komentar sel, bagan, gambar, dan tabel pivot belum didukung.",
-        "Sebuah lembar kerja mengikuti akses folder tempat ia berada, seperti dokumen lainnya. Lihat <documents>Siapa yang dapat melihat apa</documents>.",
-        "Perubahan pada lembar kerja tidak membangunkan agen yang memantau folder untuk perubahan."
+        "Sebuah spreadsheet mengikuti akses folder tempat ia berada, seperti dokumen lainnya. Lihat <documents>Siapa yang dapat melihat apa</documents>.",
+        "Perubahan pada spreadsheet tidak membangunkan agen yang memantau folder untuk perubahan."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Sebuah lembar kerja dengan filter pada kolom Owner, spanduk versi otomatis, bilah alat pemformatan, dan bilah tindakan.",
+      "alt": "Sebuah spreadsheet dengan filter pada kolom Owner, spanduk versi otomatis, bilah alat pemformatan, dan bilah tindakan.",
       "caption": "Sebuah filter sedang dipakai, dan spanduk untuk versi yang dibuat Nessie sebelum seorang agen menghapus baris."
     },
     "phone": {
-      "alt": "Lembar kerja yang sama di ponsel.",
-      "caption": "Lembar kerja juga berfungsi di ponsel."
+      "alt": "Spreadsheet yang sama di ponsel.",
+      "caption": "Spreadsheet juga berfungsi di ponsel."
     }
   }
 }

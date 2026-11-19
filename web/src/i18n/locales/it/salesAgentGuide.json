@@ -22,7 +22,7 @@
       },
       {
         "term": "La fonte nei Docs",
-        "meaning": "La cartella che contiene la tua lista di aziende, condivisa con l’agente in <strong>Agenti con accesso</strong>, più gli strumenti <strong>Knowledge base</strong> e <strong>Fogli di calcolo</strong> per leggerla."
+        "meaning": "La cartella che contiene la tua lista di aziende, condivisa con l’agente in <strong>Agenti con accesso</strong>, più gli strumenti <strong>Knowledge base</strong> e <strong>Spreadsheet</strong> per leggerla."
       },
       {
         "term": "Strumenti di ricerca",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Prima di iniziare",
     "items": [
-      "La tua lista di aziende nei Docs: un foglio di calcolo con una riga per azienda e, idealmente, un ID stabile per ogni riga. Vedi <spreadsheets>Fogli di calcolo</spreadsheets>.",
+      "La tua lista di aziende nei Docs: uno spreadsheet con una riga per azienda e, idealmente, un ID stabile per ogni riga. Vedi <spreadsheets>Spreadsheet</spreadsheets>.",
       "Un breve documento che dice cosa vendi e cosa puoi affermare: prodotti, cosa fanno e cosa non promettere. I messaggi dell’agente non devono dire nulla che non vi sia scritto.",
       "Il CRM del team. Vedi <crm>Contatti e CRM</crm>.",
       "Un canale email o un numero di telefono in Clienti da cui partiranno i messaggi. Vedi <channels>Canali con i clienti</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Apri <strong>Docs</strong> e la cartella che contiene la lista e il documento della tua offerta.",
       "Apri <strong>Condivisione e impostazioni</strong>. Sotto <strong>Agenti con accesso</strong>, seleziona l’agente e attendi che scompaia <strong>Salvataggio…</strong>.",
-      "Nella scheda <strong>Accesso</strong> dell’agente, verifica che gli strumenti <strong>Knowledge base</strong> e <strong>Fogli di calcolo</strong> siano attivi. Senza di essi l’agente non può aprire la cartella che gli è stata data."
+      "Nella scheda <strong>Accesso</strong> dell’agente, verifica che gli strumenti <strong>Knowledge base</strong> e <strong>Spreadsheet</strong> siano attivi. Senza di essi l’agente non può aprire la cartella che gli è stata data."
     ],
     "after": [
       "Condividi solo la cartella che il lavoro richiede, non un intero spazio. L’agente vede solo ciò che gli condividi."
@@ -199,7 +199,7 @@
       "<strong>I contatti appartengono al luogo in cui sono stati trovati.</strong> La casella pubblica o il numero di prenotazione di un locale è del locale, non del suo proprietario: tienilo con l’attività, non nella scheda di una persona. Niente indirizzi indovinati.",
       "<strong>Scrivi a chi legge l’indirizzo.</strong> Se nessuno sa chi legge la casella del locale, indirizza il messaggio al locale, non a una persona con nome.",
       "<strong>Le date significano ciò che dicono.</strong> La data di registrazione di un’azienda non è la data in cui il suo proprietario ha rilevato questo locale.",
-      "<strong>Attivo adesso, verificato adesso.</strong> Lo stato in un foglio di calcolo è una notizia vecchia; un menu attuale o un orario di apertura sono prove.",
+      "<strong>Attivo adesso, verificato adesso.</strong> Lo stato in uno spreadsheet è una notizia vecchia; un menu attuale o un orario di apertura sono prove.",
       "<strong>Ogni dato ha una fonte:</strong> l’indirizzo, la data in cui è stato letto e quanto è sicuro l’agente. Anche ciò che non è riuscito a trovare viene annotato.",
       "<strong>Le aziende scartate vengono conservate.</strong> Chiuse, duplicate o fuori ambito, la ricerca e il motivo restano nel CRM.",
       "<strong>Le schede si cercano prima di crearle</strong>, per nome, indirizzo e numero di iscrizione.",

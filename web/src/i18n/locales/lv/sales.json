@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Iestatiet savu pirmo izpētes aģentu",
-    "text": "Sāciet ar kaut ko, kas jums jau ir: izklājlapu ar uzņēmumiem Dokumentos. Izpētes aģents to nolasa, pārbauda katru uzņēmumu tīmeklī, glabā atrasto CRM un raksta pirmo ziņu katram, kas ir vērts sazināties. Ziņas gaida personu Izejošajās ziņās.",
+    "text": "Sāciet ar kaut ko, kas jums jau ir: spreadsheet ar uzņēmumiem Dokumentos. Izpētes aģents to nolasa, pārbauda katru uzņēmumu tīmeklī, glabā atrasto CRM un raksta pirmo ziņu katram, kas ir vērts sazināties. Ziņas gaida personu Izejošajās ziņās.",
     "steps": [
       "Izveidojiet koplietotu aģentu un pasakiet tam darbu: izpētīt, ierakstīt, sagatavot, nekad nesūtīt.",
       "Kopīgojiet mapi ar savu sarakstu un savu piedāvājumu ar aģentu un ļaujiet tam meklēt tīmeklī.",

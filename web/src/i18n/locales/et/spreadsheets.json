@@ -1,19 +1,19 @@
 {
-  "intro": "Nessie tabelid elavad Dokumentides, kõigi muude meeskonna kirjutatavate asjade kõrval. Mitu inimest ja agenti saavad sama tabeli kallal korraga töötada, iga muudatus on kohe nähtav ja versioonid võetakse sinu eest, nii et viga ei ole kunagi lõplik.",
+  "intro": "Nessie spreadsheetid elavad Dokumentides, kõigi muude meeskonna kirjutatavate asjade kõrval. Mitu inimest ja agenti saavad sama spreadsheeti kallal korraga töötada, iga muudatus on kohe nähtav ja versioonid võetakse sinu eest, nii et viga ei ole kunagi lõplik.",
   "sections": {
     "find": {
       "title": "Kust seda leida",
       "items": [
-        "Ava põhinavigatsioonis <strong>Dokumendid</strong>, mine kausta ja ava tabel. Tabelitel on ruudustiku ikoon.",
+        "Ava põhinavigatsioonis <strong>Dokumendid</strong>, mine kausta ja ava spreadsheet. Spreadsheetidel on ruudustiku ikoon.",
         "Projektis ava projekti menüüst <strong>Dokumendid</strong>.",
-        "Avatud tabeli allservas olev riba sisaldab selle toiminguid: sorteerimine, filter, otsing, <strong>Salvesta versioon</strong>, <strong>Ajalugu</strong>, <strong>Ekspordi</strong> ja <strong>Täisekraan</strong>."
+        "Avatud spreadsheeti allservas olev riba sisaldab selle toiminguid: sorteerimine, filter, otsing, <strong>Salvesta versioon</strong>, <strong>Ajalugu</strong>, <strong>Ekspordi</strong> ja <strong>Täisekraan</strong>."
       ]
     },
     "create": {
-      "title": "Loo tabel",
+      "title": "Loo spreadsheet",
       "steps": [
         "Ava kaust, kuhu see peaks minema.",
-        "Vajuta <strong>Uus</strong> → <strong>Tabel</strong>.",
+        "Vajuta <strong>Uus</strong> → <strong>Spreadsheet</strong>.",
         "Kirjuta <strong>Pealkiri</strong> ja vajuta <strong>Loo</strong>. Avaneb tühi ruudustik."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Too sisse Exceli või CSV fail",
       "steps": [
         "Ava kaust ja vali <strong>Uus</strong> → <strong>Laadi üles…</strong> või lohista fail kausta.",
-        "Vali .xlsx, .csv või .tsv fail. See muutub tabeliks, mida saad siin muuta.",
+        "Vali .xlsx, .csv või .tsv fail. See muutub spreadsheetiks, mida saad siin muuta.",
         "Loe märkust, kui import lõpeb: <strong>Imporditud, midagi ei jäänud välja.</strong> või loend kõigest, mida see versioon ei suuda kanda."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Tööta ruudustikus",
       "items": [
-        "<strong>Valemid ja vormindus.</strong> Valemid, arvuvormingud, fondid, värvid, ääred, külmutatud read ja veerud ning mitu lehte ühes tabelis töötavad kõik. <strong>Vorming</strong> näitab või peidab vormindustööriistariba.",
+        "<strong>Valemid ja vormindus.</strong> Valemid, arvuvormingud, fondid, värvid, ääred, külmutatud read ja veerud ning mitu lehte ühes spreadsheetis töötavad kõik. <strong>Vorming</strong> näitab või peidab vormindustööriistariba.",
         "<strong>Sorteeri.</strong> Vali vahemik ja vajuta <strong>Sorteeri…</strong>. Sorteeri ühe või mitme veeru järgi ning märgi <strong>Andmetel on päisereal</strong>, et pealkirjad jääksid üles.",
         "<strong>Filter.</strong> <strong>Filter</strong> lisab filtri igale veerule. Filtreeri märgitud väärtuste või tingimuse järgi, näiteks <strong>Suurem kui</strong> või <strong>Tekst sisaldab</strong>. Ruudustikust ülal olev riba loetleb kasutusel olevad filtrid; <strong>Tühjenda kõik</strong> eemaldab need.",
         "<strong>Otsi ja asenda.</strong> Otsi seda lehte, kõiki lehti või vahemikku, valikutega sobitada suurtäht, sobitada terved lahtrid, otsida valemite seest või kasutada regulaarseid avaldisi.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Tööta koos",
       "text": [
-        "Kõik, kellel tabel on avatud, näevad teiste muudatusi nende toimumise ajal ja näevad ülal, kes seal on. Kui ühendus katkeb, võid jätkata kirjutamist: sinu muudatused ootavad ja saadetakse, kui oled taas võrgus."
+        "Kõik, kellel spreadsheet on avatud, näevad teiste muudatusi nende toimumise ajal ja näevad ülal, kes seal on. Kui ühendus katkeb, võid jätkata kirjutamist: sinu muudatused ootavad ja saadetakse, kui oled taas võrgus."
       ]
     },
     "versions": {
       "title": "Versioonid ja tagasipööramine",
       "text": [
-        "Tabelil ei ole mustandit ega Avalda nuppu: see, mida kirjutad, salvestatakse kohe. Versioonid on sinu turvavõrk."
+        "Spreadsheetil ei ole mustandit ega Avalda nuppu: see, mida kirjutad, salvestatakse kohe. Versioonid on sinu turvavõrk."
       ],
       "items": [
         "<strong>Salvesta versioon</strong> salvestab nimega versiooni, mille juurde saad tagasi pöörduda.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agendid tabelites",
+      "title": "Agendid spreadsheetides",
       "text": [
-        "Palu agendil vestluses tabelit täita, korrastada või kontrollida. Ta töötab samas elavas tabelis, mis sul on avatud, nii et näed lahtrite muutumist. Agendi muudatusi ei hoita kinnituse ootel: automaatsed versioonid on see, mis lubavad need tagasi võtta, ja riba ütleb, milline agent mida tegi."
+        "Palu agendil vestluses spreadsheeti täita, korrastada või kontrollida. Ta töötab samas elavas spreadsheetis, mis sul on avatud, nii et näed lahtrite muutumist. Agendi muudatusi ei hoita kinnituse ootel: automaatsed versioonid on see, mis lubavad need tagasi võtta, ja riba ütleb, milline agent mida tegi."
       ]
     },
     "good": {
       "title": "Hea teada",
       "items": [
         "Imporditud failist pärinevad ühendatud lahtrid säilivad failis, kuid neid ei näidata ühendatutena. Andmete valideerimine, lahtrite kommentaarid, diagrammid, pildid ja pivot-tabelid pole veel toetatud.",
-        "Tabel järgib sama ligipääsu kausta, kus ta asub, nagu iga muu dokument. Vaata <documents>Kes mida näeb</documents>.",
-        "Tabeli muudatus ei ärata agenti, mis valvab kausta muudatusi."
+        "Spreadsheet järgib sama ligipääsu kausta, kus ta asub, nagu iga muu dokument. Vaata <documents>Kes mida näeb</documents>.",
+        "Spreadsheeti muudatus ei ärata agenti, mis valvab kausta muudatusi."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Tabel, kus veerus Owner on filter, automaatse versiooni riba, vormindustööriistariba ja toimingurida.",
+      "alt": "Spreadsheet, kus veerus Owner on filter, automaatse versiooni riba, vormindustööriistariba ja toimingurida.",
       "caption": "Kasutusel olev filter ja riba versiooni kohta, mille Nessie salvestas enne, kui agent kustutas read."
     },
     "phone": {
-      "alt": "Sama tabel telefonis.",
-      "caption": "Tabelid töötavad ka telefonides."
+      "alt": "Sama spreadsheet telefonis.",
+      "caption": "Spreadsheetid töötavad ka telefonides."
     }
   }
 }

@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokument, konversationer och instrumentpaneler",
     "items": [
-      "<strong>Dokument</strong> är projektets egna dokumentutrymme: anteckningar, kalkylblad, filer och mappar. Alla som kan öppna projektet kan läsa dem, och agenter som arbetar med projektets ärenden kan använda dem.",
+      "<strong>Dokument</strong> är projektets egna dokumentutrymme: anteckningar, spreadsheets, filer och mappar. Alla som kan öppna projektet kan läsa dem, och agenter som arbetar med projektets ärenden kan använda dem.",
       "<strong>Kanaler</strong> på översikten öppnar projektets mest aktiva konversation. För att lägga till en, gå till <strong>Kanaler</strong> i huvudnavigeringen, öppna menyn på projektets rad och välj <strong>Lägg till kanal i projektet</strong>.",
       "<strong>Instrumentpaneler</strong> visar live-siffror från tjänsterna projektet ansluter. Starta en från en <strong>Tom instrumentpanel</strong>, eller beskriv vad du vill med <strong>Fråga Dashboard Designer</strong>; se <dashboards>Instrumentpaneler</dashboards>."
     ]

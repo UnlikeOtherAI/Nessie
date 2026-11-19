@@ -781,8 +781,8 @@
         "description": "Lire et modifier des fichiers et pièces jointes."
       },
       "spreadsheets": {
-        "label": "Feuilles de calcul",
-        "description": "Modifier cellules, formules, feuilles, tris et filtres."
+        "label": "Spreadsheets",
+        "description": "Modifier des spreadsheets : cellules, formules, feuilles, tris et filtres."
       },
       "tables": {
         "label": "Tables de données",

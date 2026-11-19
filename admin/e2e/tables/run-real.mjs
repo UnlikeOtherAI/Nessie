@@ -67,7 +67,7 @@ const signIn = async (api) => {
 
 /** Upload a CSV on the import screen and import it as it is proposed, the first row as headings or not. */
 const importCsv = async (page, { name, csv, headings, rows }) => {
-  await page.goto(`${ADMIN_URL}/tables/import`)
+  await page.goto(`${ADMIN_URL}/knowledge-base/tables/import`)
   await page.locator('input[type="file"]').setInputFiles({ name, mimeType: 'text/csv', buffer: Buffer.from(csv) })
   await see(page, 'Check the columns')
   if (!headings) {
@@ -124,7 +124,7 @@ const journey = async (page, token, steps) => {
       where: { kind: 'predicate', field: 'column_1', op: 'eq', value: 'Venue 1001' } } })
     assert.equal(first.total, 1, 'Venue 1001, the file\'s first row, is in the table')
   })
-  const open = () => page.goto(`${ADMIN_URL}/tables/${venues.id}`)
+  const open = () => page.goto(`${ADMIN_URL}/knowledge-base/tables/${venues.id}`)
   await step('filter', async () => {
     assert.equal(venues?.rowCount, ROWS)
     await open()
@@ -176,7 +176,7 @@ const journey = async (page, token, steps) => {
     await page.getByRole('button', { name: 'Delete 1 row' }).click()
     await see(page, '1 row deleted.')
     await see(page, `${(ROWS - 1).toLocaleString('en-GB')} rows`)
-    await page.goto(`${ADMIN_URL}/tables/${venues.id}`)
+    await page.goto(`${ADMIN_URL}/knowledge-base/tables/${venues.id}`)
     await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'History' }).click()
     await page.getByTestId('history-entry').filter({ hasText: 'deleted 1 row' })

@@ -1,5 +1,5 @@
 {
-  "intro": "Is sna Doiciméid a choinníonn d’fhoireann an méid a scríobhann sí síos: pleananna, nótaí, scarbhileoga, wireframes agus gach comhad a uaslódálann tú. Oibríonn daoine agus gníomhairí sna doiciméid chéanna, leis na rialacha rochtana céanna, agus coinnítear gach athrú mar leagan a bhfuil tú in ann filleadh air.",
+  "intro": "Is sna Doiciméid a choinníonn d’fhoireann an méid a scríobhann sí síos: pleananna, nótaí, spreadsheets, wireframes agus gach comhad a uaslódálann tú. Oibríonn daoine agus gníomhairí sna doiciméid chéanna, leis na rialacha rochtana céanna, agus coinnítear gach athrú mar leagan a bhfuil tú in ann filleadh air.",
   "sections": {
     "find": {
       "title": "Cá bhfaighear é",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Is déanaí, Roinnte liom, Mo Dhoiciméid, Gníomhairí agus spásanna",
+      "title": "Is déanaí, Roinnte liom, Mo Dhoiciméid, Tablaí, Gníomhairí agus spásanna",
       "items": [
         "<strong>Is déanaí</strong> — an rud a chuir tú féin agus d’fhoireann in eagar is déanaí, is nuaí ar dtús.",
         "<strong>Roinnte liom</strong> — doiciméid a roinn daoine eile leat go díreach. Comhaireann an uimhir in aice leis iad.",
         "<strong>Mo Dhoiciméid</strong> — do dhoiciméid féin. Ní fheiceann ach tú iad, agus duine ar bith a roinneann tú leo.",
+        "<strong>Tablaí</strong> — liostaí d’fhoirne le colún do gach fíric, scartha ó na fillteáin. Féach <tables>tablaí</tables>.",
         "<strong>Tionscadail</strong> — fillteán amháin do gach tionscadal a bhfuil tú ann. Feiceann gach duine sa tionscadal é. Is féidir le húinéirí agus riarthóirí na heagraíochta fillteáin tionscadail san fhoireann roghnaithe a léamh freisin gan dul isteach sa tionscadal.",
         "<strong>Gníomhairí</strong> — na doiciméid a choinníonn gach gníomhaire. Is féidir le daoine a fheiceann an gníomhaire iad a léamh.",
         "<strong>Spásanna</strong> — fillteáin roinnte do ghrúpa daoine, mar shampla ceann don chuideachta ar fad."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Cruthaigh doiciméad, scarbhileog nó wireframe",
+      "title": "Cruthaigh doiciméad, spreadsheet, tábla nó wireframe",
       "steps": [
         "Oscail an fillteán ar cheart dó dul ann.",
-        "Brúigh <strong>Nua</strong> agus roghnaigh <strong>Fillteán</strong>, <strong>Doiciméad</strong>, <strong>Scarbhileog</strong>, <strong>Wireframe</strong> nó <strong>Uaslódáil…</strong>.",
-        "Clóscríobh teideal. Osclaíonn doiciméad nua san eagarthóir; osclaíonn scarbhileog nó wireframe réidh le húsáid."
+        "Brúigh <strong>Nua</strong> agus roghnaigh <strong>Fillteán</strong>, <strong>Doiciméad</strong>, <strong>Spreadsheet</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> nó <strong>Uaslódáil…</strong>.",
+        "Clóscríobh teideal. Osclaíonn doiciméad nua san eagarthóir; osclaíonn spreadsheet nó wireframe réidh le húsáid."
       ],
       "after": [
-        "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do gach ceann acu freisin."
+        "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do na cinn a théann isteach ann freisin.",
+        "Ní choinnítear tábla sa fhillteán: osclaítear i <strong>Tablaí</strong> é, agus baineann tábla a dhéantar i bhfillteán tionscadail leis an tionscadal sin."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Réamhamhairc.</strong> Osclaítear PDFanna, íomhánna, físeáin, fuaim agus comhaid téacs in Documents. Osclaítear comhaid Office eile, leabhair agus comhaid fhada mar réamhamharc téacs inchuardaithe; íoslódáil an comhad lena leagan amach bunaidh.",
         "<strong>Doiciméid Word.</strong> Uaslódáil comhad .docx chun a théacs agus a bhunstruchtúr a iompórtáil isteach i ndoiciméad Nessie is féidir leat a chur in eagar. D’fhéadfadh an fhormáidiú a bheith éagsúil. Beidh an bunchomhad fós ar fáil le híoslódáil tar éis duit an doiciméad a chur in eagar.",
-        "<strong>Comhaid scarbhileoige.</strong> Déantar scarbhileog a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Scarbhileoga</spreadsheets>.",
+        "<strong>Comhaid spreadsheet.</strong> Déantar spreadsheet a bhfuil tú in ann a chur in eagar anseo de chomhad .xlsx, .csv nó .tsv a uaslódáiltear. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Comhaid téacs.</strong> Is féidir comhaid Markdown, HTML agus téacs simplí a chur in eagar ina n-áit le <strong>Cuir Markdown in eagar</strong>, <strong>Cuir HTML in eagar</strong> nó <strong>Cuir comhad téacs in eagar</strong>.",
         "<strong>Leagan nua de chomhad.</strong> Roghnaigh <strong>Uaslódáil leagan nua…</strong> ó roghchlár an chomhaid. Fanann na leaganacha níos sine ina stair.",
         "<strong>Cartlanna.</strong> Taispeánann comhad .zip nó cartlann eile a ábhar le <strong>Féach ar ábhar na cartlainne</strong>. Cuireann <strong>Díchartlannaigh</strong> iad i bhfillteán nua in aice leis."
@@ -180,7 +182,7 @@
         "Brúigh <strong>Íoslódáil ZIP</strong>, <strong>Bog go…</strong> nó <strong>Scrios</strong>."
       ],
       "after": [
-        "Coinníonn ZIP suas le 500 mír agus 60 MiB. Tagann fillteáin leis gach rud laistigh díobh is féidir leat a fheiceáil. Tagann doiciméid mar Markdown nó HTML, scarbhileoga mar .xlsx, wireframes mar .wf.zip agus comhaid mar a uaslódáladh iad. Má theipeann ar mhír amháin a bhogadh nó a scriosadh, fanann na cinn eile déanta agus is féidir leat an chuid eile a athrialú."
+        "Coinníonn ZIP suas le 500 mír agus 60 MiB. Tagann fillteáin leis gach rud laistigh díobh is féidir leat a fheiceáil. Tagann doiciméid mar Markdown nó HTML, spreadsheets mar .xlsx, wireframes mar .wf.zip agus comhaid mar a uaslódáladh iad. Má theipeann ar mhír amháin a bhogadh nó a scriosadh, fanann na cinn eile déanta agus is féidir leat an chuid eile a athrialú."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Docs tionscadail",
       "text": [
-        "Tá fillteán doiciméad dá chuid féin ag gach tionscadal, léirithe sa tionscadal faoi <strong>Docs</strong> agus sna Doiciméid faoi <strong>Tionscadail</strong>. Is an fillteán céanna é sna dá áit. Is féidir le gach duine sa tionscadal léamh agus scríobh ann, agus mar sin is féidir leis na gníomhairí a oibríonn sa tionscadal iad a léamh freisin."
+        "Tá fillteán doiciméad dá chuid féin ag gach tionscadal, léirithe sa tionscadal faoi <strong>Docs</strong> agus sna Doiciméid faoi <strong>Tionscadail</strong>. Is an fillteán céanna é sna dá áit. Is féidir le gach duine sa tionscadal léamh agus scríobh ann, agus mar sin is féidir leis na gníomhairí a oibríonn sa tionscadal iad a léamh freisin. Léiríonn <strong>Tablaí</strong>, ag barr an fhillteáin, na tablaí a bhaineann leis an tionscadal."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Féach cé atá i ndoiciméad",
       "text": [
-        "Nuair a bhíonn an doiciméad nó an scarbhileog céanna oscailte ag daoine eile — daoine nó gníomhairí — léirítear a bpictiúir ag barr, agus marcáiltear a n-áit sa téacs. Bog an luch os cionn pictiúir chun a fheiceáil cá bhfuil siad."
+        "Nuair a bhíonn an doiciméad nó an spreadsheet céanna oscailte ag daoine eile — daoine nó gníomhairí — léirítear a bpictiúir ag barr, agus marcáiltear a n-áit sa téacs. Bog an luch os cionn pictiúir chun a fheiceáil cá bhfuil siad."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Scríobh <strong>Treoracha</strong> an ghníomhaire agus sábháil."
       ],
       "after": [
-        "Taispeánann an doiciméad ansin <strong>Seolta chuig</strong> an gníomhaire le haghaidh athbhreithnithe, agus <strong>Athbhreithnithe ag</strong> é nuair a bhreathnaíonn sé air; oscailtear an snáithe athbhreithnithe le <strong>Oscail snáithe athbhreithnithe</strong> ina roghchlár. Cuireann tú ar sos nó athraíonn tú é i <strong>Riarachán</strong> → <strong>Uathoibriúcháin</strong>. Ní dhúisíonn an gníomhaire riamh ar a chuid eagarthóireachtaí féin, agus ní dhúisíonn scarbhileoga é."
+        "Taispeánann an doiciméad ansin <strong>Seolta chuig</strong> an gníomhaire le haghaidh athbhreithnithe, agus <strong>Athbhreithnithe ag</strong> é nuair a bhreathnaíonn sé air; oscailtear an snáithe athbhreithnithe le <strong>Oscail snáithe athbhreithnithe</strong> ina roghchlár. Cuireann tú ar sos nó athraíonn tú é i <strong>Riarachán</strong> → <strong>Uathoibriúcháin</strong>. Ní dhúisíonn an gníomhaire riamh ar a chuid eagarthóireachtaí féin, agus ní dhúisíonn spreadsheets é."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Cruthaigh spás: ainm, cé a fheiceann é agus cé na gníomhairí a oibreoidh ann."
     },
     "newMenu": {
-      "alt": "Roghchlár Nua: Fillteán, Doiciméad, Scarbhileog, Wireframe agus Uaslódáil.",
-      "caption": "Nua cuireann fillteán, doiciméad, scarbhileog nó wireframe leis, nó uaslódálann comhaid."
+      "alt": "Roghchlár Nua: Fillteán, Doiciméad, Spreadsheet, Wireframe agus Uaslódáil.",
+      "caption": "Nua cuireann fillteán, doiciméad, spreadsheet nó wireframe leis, nó uaslódálann comhaid."
     },
     "archive": {
       "alt": "Ábhar cartlainne liostaithe i dialóg, le cnaipe Díchartlannaigh.",

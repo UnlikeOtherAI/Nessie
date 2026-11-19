@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentáre</strong>: píšte do poľa dole a vyberte <strong>Odoslať</strong>. <strong>Priložiť</strong> pridá súbor, buď ako dokument, alebo ako prílohu. Svoje vlastné komentáre môžete upraviť alebo vymazať z ich ponuky.",
       "<strong>Prílohy</strong>: <strong>Nahrať súbor</strong>, alebo pretiahnite súbory do zoznamu. Odstránenie súboru ho označí ako odstránený, s vaším menom a voliteľným dôvodom; dá sa stále stiahnuť.",
-      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nová tabuľka</strong>, ktoré patria k tiketu.",
+      "<strong>Dokumenty</strong>: prepojte dokument alebo priečinok z Dokumentov projektu, nahrajte súbor alebo spustite <strong>Nová poznámka</strong> či <strong>Nový spreadsheet</strong>, ktoré patria k tiketu.",
       "<strong>Štítky</strong>: vyberte existujúce, alebo napíšte nový názov a vytvorte ho. <strong>Spravovať štítky…</strong> otvorí nastavenia štítkov nástenky."
     ]
   },

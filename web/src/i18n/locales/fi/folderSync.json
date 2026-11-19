@@ -35,10 +35,10 @@
         "<strong>Kansiot</strong> näkyvät kansioina, yksi jokaista tilaa ja projektia kohden, jonka voit lukea; omat dokumenttisi ovat kohdassa Omat dokumentit.",
         "<strong>Ladatut tiedostot</strong> säilyttävät alkuperäisen muotonsa ja synkronoituvat molempiin suuntiin, kun voit muokata niitä.",
         "<strong>Dokumentit</strong> muuttuvat Markdown (.md) -tiedostoiksi ja synkronoituvat molempiin suuntiin. Dokumentti, jossa on muotoilua, jota Markdown-tiedosto ei voi sisältää, on koneella vain luettavissa.",
-        "<strong>Taulukot</strong> muuttuvat .xlsx-tiedostoiksi viimeisimmästä tallennetusta versiostaan ja ovat koneella vain luettavissa. Muokkaa niitä Nessiessä."
+        "<strong>Spreadsheetit</strong> muuttuvat .xlsx-tiedostoiksi viimeisimmästä tallennetusta versiostaan ja ovat koneella vain luettavissa. Muokkaa niitä Nessiessä."
       ],
       "after": [
-        "Ei kopioida: agenttien omat dokumentit, yksitellen sinulle jaetut dokumentit, arkistoidut dokumentit, linkit ja pikakuvakkeet sekä yli 5 GB:n tiedostot. Juuri luotu taulukko ilmestyy, kun sen ensimmäinen versio on tallennettu."
+        "Ei kopioida: agenttien omat dokumentit, yksitellen sinulle jaetut dokumentit, arkistoidut dokumentit, linkit ja pikakuvakkeet sekä yli 5 GB:n tiedostot. Juuri luotu spreadsheet ilmestyy, kun sen ensimmäinen versio on tallennettu."
       ]
     },
     "decide": {

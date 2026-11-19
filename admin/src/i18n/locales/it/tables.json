@@ -11,7 +11,7 @@
   "firstTime": {
     "title": "Tieni gli elenchi del tuo team in tabelle",
     "body": "Una tabella è un elenco con una colonna per ogni informazione: clienti, locali, magazzino, candidati. Tu e i tuoi agenti potete filtrarla, contarla e tenerla aggiornata, per quanto lunga diventi.",
-    "import": "Importa un foglio di calcolo o un CSV",
+    "import": "Importa uno spreadsheet o un CSV",
     "empty": "Inizia una tabella vuota",
     "canDoTitle": "Cosa puoi farci",
     "canDo": {
@@ -19,6 +19,10 @@
       "agents": "Gli agenti aggiungono ciò che trovano e spuntano ciò che hanno fatto.",
       "export": "Esportarla in Excel ogni volta che ti serve."
     }
+  },
+  "projectEmpty": {
+    "body": "Questo progetto non ha ancora tabelle.",
+    "create": "Crea la prima tabella"
   },
   "preparing": {
     "title": "Stiamo preparando le Tabelle per il tuo team…",
@@ -54,8 +58,8 @@
       "body": "Un elenco con una colonna per ogni informazione, che tu e i tuoi agenti filtrate, contate e tenete aggiornato."
     },
     "spreadsheets": {
-      "title": "Tabelle e fogli di calcolo",
-      "body": "Usa una tabella per un elenco che filtri, conti o aggiorni riga per riga. Usa un foglio di calcolo per formule e impaginazione. Un foglio di calcolo può diventare una tabella, e una tabella può essere esportata in Excel."
+      "title": "Tabelle e spreadsheet",
+      "body": "Usa una tabella per un elenco che filtri, conti o aggiorni riga per riga. Usa uno spreadsheet per formule e impaginazione. Uno spreadsheet può diventare una tabella, e una tabella può essere esportata in Excel."
     },
     "who": {
       "title": "Chi può usare una tabella",

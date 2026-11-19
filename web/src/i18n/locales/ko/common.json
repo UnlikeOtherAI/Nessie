@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "공유 문서",
-          "summary": "사람과 에이전트가 함께 작업하는 문서, 스프레드시트, 파일입니다."
+          "summary": "사람과 에이전트가 함께 작업하는 문서, spreadsheet, 파일입니다."
         },
         "development": {
           "label": "소프트웨어 개발",

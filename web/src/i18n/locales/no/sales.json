@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Sett opp din første researchagent",
-    "text": "Start med noe du allerede har: et regneark med selskaper i Dokumenter. En researchagent leser det, sjekker hvert selskap på nettet, beholder det den fant i CRM-et, og skriver en første melding til hver som er verdt å kontakte. Meldingene venter på en person i Utboksen.",
+    "text": "Start med noe du allerede har: et spreadsheet med selskaper i Dokumenter. En researchagent leser det, sjekker hvert selskap på nettet, beholder det den fant i CRM-et, og skriver en første melding til hver som er verdt å kontakte. Meldingene venter på en person i Utboksen.",
     "steps": [
       "Opprett en delt agent og si til den hva jobben er: research, registrer, forbered, send aldri.",
       "Del mappen med listen din og tilbudet ditt med agenten, og la den søke på nettet.",

@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Jedan zapis za svakog kupca",
-    "text": "Osobe i firme, sa svojim poljima, imejl adresama i brojevima, fazom u životnom ciklusu i svakim razgovorom na zapisu. Svako ko vam piše postaje kontakt sam od sebe; ostale dodajte ručno, iz tabele ili iz svojih LinkedIn veza. Agenti čitaju i menjaju iste zapise kao osoba za koju rade, pa potencijalni kupac koga pronađe istraživanje i pitanje na koje je odgovoreno na sajtu završe na istom zapisu.",
+    "text": "Osobe i firme, sa svojim poljima, imejl adresama i brojevima, fazom u životnom ciklusu i svakim razgovorom na zapisu. Svako ko vam piše postaje kontakt sam od sebe; ostale dodajte ručno, iz spreadsheeta ili iz svojih LinkedIn veza. Agenti čitaju i menjaju iste zapise kao osoba za koju rade, pa potencijalni kupac koga pronađe istraživanje i pitanje na koje je odgovoreno na sajtu završe na istom zapisu.",
     "guide": "Kako uvesti, voditi liste i srediti duplikate: <guide>Kontakti i CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Otvorite <strong>Klijenti</strong> i pritisnite <strong>Isprobajte Klijente besplatno mesec dana</strong>.",
       "Pod <strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong>, dodajte <channels>razgovor na sajtu ili svoju Facebook stranicu</channels>.",
       "Postavite agenta na kanal i izaberite <strong>Nacrti na odobrenje</strong>, pa vidite svaki odgovor pre nego što ode.",
-      "<crm>Uvezite svoje kontakte</crm> iz tabele i stalne goste stavite u listu.",
+      "<crm>Uvezite svoje kontakte</crm> iz spreadsheeta i stalne goste stavite u listu.",
       "Pošaljite toj listi prvu <outreach>masovnu poruku</outreach> ili <newsletters>bilten</newsletters>."
     ]
   },

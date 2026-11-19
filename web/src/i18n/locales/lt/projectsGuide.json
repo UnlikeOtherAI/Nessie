@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumentai, pokalbiai ir skydeliai",
     "items": [
-      "<strong>Docs</strong> yra paties projekto dokumentų erdvė: pastabos, skaičiuoklės, failai ir aplankai. Visi, kas gali atidaryti projektą, gali juos skaityti, o agentai, dirbantys su projekto užduotimis, gali juos naudoti.",
+      "<strong>Docs</strong> yra paties projekto dokumentų erdvė: pastabos, spreadsheets, failai ir aplankai. Visi, kas gali atidaryti projektą, gali juos skaityti, o agentai, dirbantys su projekto užduotimis, gali juos naudoti.",
       "<strong>Kanalai</strong> apžvalgoje atveria užimčiausią projekto pokalbį. Norėdami pridėti vieną, eikite į <strong>Kanalai</strong> pagrindinėje navigacijoje, atidarykite meniu projekto eilutėje ir pasirinkite <strong>Pridėti kanalą prie projekto</strong>.",
       "<strong>Skydeliai</strong> rodo gyvus skaičius iš paslaugų, kurias prijungia projektas. Pradėkite nuo <strong>Tuščio skydelio</strong> arba aprašykite, ko norite, su <strong>Klausti Skydelių kūrėjo</strong>; žr. <dashboards>Skydeliai</dashboards>."
     ]

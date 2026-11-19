@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { TABLES_PATH } from '../paths'
+import { useTablesPaths } from '../paths'
 
 /**
  * A table page that could not be read: the same pattern as the grid's own
@@ -10,6 +10,7 @@ import { TABLES_PATH } from '../paths'
  */
 export const TableOpenFailed = ({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) => {
   const { t } = useTranslation('tables')
+  const paths = useTablesPaths()
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-[color:var(--tx2)]"
       data-testid="table-open-failed">
@@ -19,7 +20,7 @@ export const TableOpenFailed = ({ onRetry, retrying }: { onRetry: () => void; re
         onClick={onRetry} type="button">
         {t('page.openFailed.retry')}
       </button>
-      <Link className="text-sm font-medium text-[color:var(--accent)]" to={TABLES_PATH}>
+      <Link className="text-sm font-medium text-[color:var(--accent)]" to={paths.list}>
         {t('page.openFailed.back')}
       </Link>
     </div>

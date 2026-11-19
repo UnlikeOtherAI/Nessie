@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentari</strong>: pišite u okvir na dnu i odaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao privitak. Vlastite komentare možete urediti ili obrisati iz njihova izbornika.",
       "<strong>Prilozi</strong>: <strong>Učitaj datoteku</strong> ili ispustite datoteke na popis. Uklanjanje datoteke je označava kao uklonjenu, uz vaše ime i izborni razlog; i dalje se može preuzeti.",
-      "<strong>Dokumenti</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>Nova bilješka</strong> ili <strong>Nova tablica</strong> koji pripada zadatku.",
+      "<strong>Dokumenti</strong>: poveži dokument ili mapu iz Docs projekta, učitajte datoteku ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada zadatku.",
       "<strong>Oznake</strong>: odaberite postojeće ili upišite novi naziv i stvorite ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka ploče."
     ]
   },

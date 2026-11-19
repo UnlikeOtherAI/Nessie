@@ -150,7 +150,7 @@
     "openGroup": "Afficher les lignes de ce groupe"
   },
   "states": {
-    "noRows": "<strong>Pas encore de lignes.</strong> Ajoutez la première, ou importez un tableur.",
+    "noRows": "<strong>Pas encore de lignes.</strong> Ajoutez la première, ou importez un spreadsheet.",
     "addRow": "Ajouter une ligne",
     "importRows": "Importer des lignes",
     "noMatch": "<strong>Aucune ligne ne correspond à ce filtre.</strong>",

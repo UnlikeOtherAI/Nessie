@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Megosztott dokumentumok",
-          "summary": "Dokumentumok, táblázatok és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
+          "summary": "Dokumentumok, spreadsheetek és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
         },
         "development": {
           "label": "Szoftverfejlesztés",

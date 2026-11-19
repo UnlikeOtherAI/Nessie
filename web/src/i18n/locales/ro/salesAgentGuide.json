@@ -22,7 +22,7 @@
       },
       {
         "term": "Sursa din Documente",
-        "meaning": "Dosarul care conține lista dvs. de firme, partajat cu agentul sub <strong>Agenți cu acces</strong>, plus instrumentele sale <strong>Baza de cunoștințe</strong> și <strong>Foi de calcul</strong> pentru a-l citi."
+        "meaning": "Dosarul care conține lista dvs. de firme, partajat cu agentul sub <strong>Agenți cu acces</strong>, plus instrumentele sale <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> pentru a-l citi."
       },
       {
         "term": "Instrumentele de cercetare",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Lista dvs. de firme din Documente: o foaie de calcul cu un rând pentru fiecare firmă și, idealmente, un ID stabil pentru fiecare rând. Vedeți <spreadsheets>Foi de calcul</spreadsheets>.",
+      "Lista dvs. de firme din Documente: un spreadsheet cu un rând pentru fiecare firmă și, idealmente, un ID stabil pentru fiecare rând. Vedeți <spreadsheets>Spreadsheet-uri</spreadsheets>.",
       "Un document scurt care spune ce vindeți și ce puteți afirma: produsele, ce fac și ce să nu promiteți. Mesajele agentului nu trebuie să spună nimic care nu se află în el.",
       "CRM-ul echipei. Vedeți <crm>Contacte și CRM</crm>.",
       "Un canal de e-mail sau un număr de telefon în Clienți, de pe care vor pleca mesajele. Vedeți <channels>Canalele cu clienții</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Deschideți <strong>Documente</strong> și dosarul care conține lista și documentul dvs. cu oferta.",
       "Deschideți <strong>Partajare și setări</strong>. Sub <strong>Agenți cu acces</strong>, selectați agentul și așteptați până dispare <strong>Se salvează…</strong>.",
-      "Pe fila <strong>Acces</strong> a agentului, verificați că instrumentele <strong>Baza de cunoștințe</strong> și <strong>Foi de calcul</strong> sunt pornite. Fără ele, agentul nu poate deschide dosarul pe care i l-ați dat."
+      "Pe fila <strong>Acces</strong> a agentului, verificați că instrumentele <strong>Baza de cunoștințe</strong> și <strong>Spreadsheets</strong> sunt pornite. Fără ele, agentul nu poate deschide dosarul pe care i l-ați dat."
     ],
     "after": [
       "Partajați doar dosarul pe care îl cere sarcina, nu un spațiu întreg. Agentul vede doar ce partajați cu el."
@@ -199,7 +199,7 @@
       "<strong>Contactele aparțin locului în care au fost găsite.</strong> Căsuța publică sau numărul de rezervări al unui loc aparține locului, nu proprietarului său: păstrați-le la firmă, nu pe fișa unei persoane. Fără adrese ghicite.",
       "<strong>Scrieți celui care citește adresa.</strong> Dacă nimeni nu știe cine citește căsuța locului, adresați-vă locului, nu unei persoane numite.",
       "<strong>Datele înseamnă ce spun.</strong> Data la care a fost înregistrată o firmă nu este data la care proprietarul ei a preluat acest loc.",
-      "<strong>Funcționează acum, verificat acum.</strong> Statusul dintr-o foaie de calcul este veche; un meniu actual sau un program de funcționare sunt dovezi.",
+      "<strong>Funcționează acum, verificat acum.</strong> Statusul dintr-un spreadsheet este vechi; un meniu actual sau un program de funcționare sunt dovezi.",
       "<strong>Fiecare fapt are o sursă:</strong> adresa, data citirii și cât de sigur este agentul. Ce nu a putut găsi este notat și el.",
       "<strong>Firmele respinse sunt păstrate.</strong> Închise, duplicate sau în afara sferei, cercetarea și motivul rămân în CRM.",
       "<strong>Fișele sunt căutate înainte să fie create,</strong> după nume, adresă și numărul de înregistrare.",

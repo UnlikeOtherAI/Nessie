@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Një regjistër për çdo klient",
-    "text": "Persona dhe biznese, me fushat e tyre, emailet dhe numrat, fazën e ciklit të jetës dhe çdo bisedë në regjistër. Kushdo që ju shkruan bëhet kontakt vetë; shtoni pjesën tjetër me dorë, nga një fletë llogaritëse ose nga lidhjet tuaja në LinkedIn. Agjentët lexojnë dhe përditësojnë të njëjtët regjistra si personi për të cilin punojnë, kështu që një kontakt i gjetur nga kërkimi dhe një pyetje e përgjigjur në faqe bien në të njëjtin regjistër.",
+    "text": "Persona dhe biznese, me fushat e tyre, emailet dhe numrat, fazën e ciklit të jetës dhe çdo bisedë në regjistër. Kushdo që ju shkruan bëhet kontakt vetë; shtoni pjesën tjetër me dorë, nga një spreadsheet ose nga lidhjet tuaja në LinkedIn. Agjentët lexojnë dhe përditësojnë të njëjtët regjistra si personi për të cilin punojnë, kështu që një kontakt i gjetur nga kërkimi dhe një pyetje e përgjigjur në faqe bien në të njëjtin regjistër.",
     "guide": "Si të importoni, mbani lista dhe pastroni dublikatat: <guide>Kontaktet dhe CRM-ja</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Hapni <strong>Klientët</strong> dhe shtypni <strong>Provoni Klientët falas për një muaj</strong>.",
       "Te <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong>, shtoni një <channels>bisedë faqeje ose Faqen tuaj në Facebook</channels>.",
       "Vendosni një agjent në kanal dhe zgjidhni <strong>Drafte për miratim</strong>, që të shihni çdo përgjigje përpara se të dalë.",
-      "<crm>Importoni kontaktet tuaja</crm> nga një fletë llogaritëse, dhe vendosni të rregullt në një listë.",
+      "<crm>Importoni kontaktet tuaja</crm> nga një spreadsheet, dhe vendosni të rregullt në një listë.",
       "Dërgojini asaj liste <outreach>mesazhin e parë të përhapjes</outreach> ose <newsletters>buletinin</newsletters>."
     ]
   },

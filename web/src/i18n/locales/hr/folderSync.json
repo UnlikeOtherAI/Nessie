@@ -35,10 +35,10 @@
         "<strong>Mape</strong> se pojavljuju kao mape, po jedna za svaki prostor i projekt koji možete čitati, a vaši vlastiti dokumenti su pod Moji dokumenti.",
         "<strong>Učitane datoteke</strong> zadržavaju svoj izvorni format i sinkroniziraju se u oba smjera kad ih možete uređivati.",
         "<strong>Dokumenti</strong> postaju datoteke Markdown (.md) i sinkroniziraju se u oba smjera. Dokument s oblikovanjem koje datoteka Markdown ne može sadržavati na računalu je samo za čitanje.",
-        "<strong>Tablice</strong> postaju datoteke .xlsx svoje zadnje spremljene verzije i na računalu su samo za čitanje. Uređujte ih u Nessieju."
+        "<strong>Spreadsheeti</strong> postaju datoteke .xlsx svoje zadnje spremljene verzije i na računalu su samo za čitanje. Uređujte ih u Nessieju."
       ],
       "after": [
-        "Ne kopira se: vlastiti dokumenti agenata, dokumenti podijeljeni s vama pojedinačno, arhivirani dokumenti, poveznice i prečaci te datoteke veće od 5 GB. Tablica koja je tek stvorena pojavljuje se kad se spremi njezina prva verzija."
+        "Ne kopira se: vlastiti dokumenti agenata, dokumenti podijeljeni s vama pojedinačno, arhivirani dokumenti, poveznice i prečaci te datoteke veće od 5 GB. Spreadsheet koji je tek stvoren pojavljuje se kad se spremi njegova prva verzija."
       ]
     },
     "decide": {

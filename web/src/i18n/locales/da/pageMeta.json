@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumenter",
-        "summary": "Skriv, del og synkronisér dokumenter og regneark med personer og agenter."
+        "summary": "Skriv, del og synkronisér dokumenter og spreadsheets med personer og agenter."
       },
       "clients": {
         "label": "Kunder og salg",
@@ -178,9 +178,9 @@
       "summary": "Organisér, skriv, del og gennemgå dokumenter og filer sammen med dine kolleger og agenter."
     },
     "spreadsheets": {
-      "navLabel": "Regneark",
-      "title": "Regneark",
-      "summary": "Opret, importér, redigér og eksportér regneark, som personer og agenter kan arbejde i samtidig."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Opret, importér, redigér og eksportér spreadsheets, som personer og agenter kan arbejde i samtidig."
     },
     "tablesGuide": {
       "navLabel": "Tabeller",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Delte dokumenter",
       "title": "Delte dokumenter, som dine agenter kan arbejde i",
-      "summary": "Saml teamets dokumenter, regneark og filer ét sted, hvor agenter læser og skriver sammen med dig efter de samme adgangsregler."
+      "summary": "Saml teamets dokumenter, spreadsheets og filer ét sted, hvor agenter læser og skriver sammen med dig efter de samme adgangsregler."
     },
     "development": {
       "navLabel": "Softwareudvikling",

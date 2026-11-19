@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, Unterhaltungen und Dashboards",
     "items": [
-      "<strong>Docs</strong> ist der eigene Dokumentenbereich des Projekts: Notizen, Tabellen, Dateien und Ordner. Jeder, der das Projekt öffnen kann, kann sie lesen, und Agenten, die an den Tickets des Projekts arbeiten, können sie nutzen.",
+      "<strong>Docs</strong> ist der eigene Dokumentenbereich des Projekts: Notizen, Spreadsheets, Dateien und Ordner. Jeder, der das Projekt öffnen kann, kann sie lesen, und Agenten, die an den Tickets des Projekts arbeiten, können sie nutzen.",
       "<strong>Kanäle</strong> auf der Übersicht öffnet die meistgenutzte Unterhaltung des Projekts. Um einen hinzuzufügen, gehen Sie in der Hauptnavigation zu <strong>Kanäle</strong>, öffnen das Menü in der Zeile des Projekts und wählen <strong>Kanal zum Projekt hinzufügen</strong>.",
       "<strong>Dashboards</strong> zeigt Live-Kennzahlen aus den Diensten, die das Projekt verbindet. Starten Sie eines über ein <strong>Leeres Dashboard</strong> oder beschreiben Sie mit <strong>Dashboard Designer fragen</strong>, was Sie möchten; siehe <dashboards>Dashboards</dashboards>."
     ]

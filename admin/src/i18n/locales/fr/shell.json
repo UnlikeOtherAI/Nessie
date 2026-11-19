@@ -53,6 +53,7 @@
       "backBoards": "Retour aux tableaux",
       "backBoard": "Retour au tableau",
       "backDashboards": "Retour aux tableaux de bord",
+      "backDocs": "Retour aux documents",
       "backDev": "Retour à Dev",
       "backAgent": "Retour à l’agent",
       "taskSets": "Ensembles de tâches",
@@ -91,8 +92,7 @@
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires",
-    "finance": "Finances",
-    "tables": "Tableaux"
+    "finance": "Finances"
   },
   "focus": {
     "turnOff": "Désactiver le mode concentration",

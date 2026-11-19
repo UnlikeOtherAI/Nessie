@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Jagatud dokumendid",
-          "summary": "Dokumendid, tabelid ja failid, millega inimesed ja agendid koos töötavad."
+          "summary": "Dokumendid, spreadsheetid ja failid, millega inimesed ja agendid koos töötavad."
         },
         "development": {
           "label": "Tarkvaraarendus",

@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, razgovori i nadzorne ploče",
     "items": [
-      "<strong>Dokumenti</strong> je vlastiti prostor dokumenata projekta: bilješke, tablice, datoteke i mape. Svatko tko može otvoriti projekt može ih čitati, a agenti koji rade na zadacima projekta mogu ih koristiti.",
+      "<strong>Dokumenti</strong> je vlastiti prostor dokumenata projekta: bilješke, spreadsheeti, datoteke i mape. Svatko tko može otvoriti projekt može ih čitati, a agenti koji rade na zadacima projekta mogu ih koristiti.",
       "<strong>Kanali</strong> na pregledu otvara najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite izbornik na retku projekta i odaberite <strong>Dodaj kanal projektu</strong>.",
       "<strong>Nadzorne ploče</strong> prikazuje brojke uživo iz servisa koje projekt povezuje. Pokrenite jednu iz <strong>Prazna nadzorna ploča</strong> ili opišite što želite pomoću <strong>Pitaj Dashboard Designera</strong>; pogledajte <dashboards>Nadzorne ploče</dashboards>."
     ]

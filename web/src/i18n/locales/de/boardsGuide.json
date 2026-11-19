@@ -114,7 +114,7 @@
     "items": [
       "<strong>Kommentare</strong>: Schreiben Sie in das Feld unten und wählen Sie <strong>Veröffentlichen</strong>. <strong>Anhängen</strong> fügt eine Datei hinzu, entweder als Dokument oder als Anhang. Ihre eigenen Kommentare lassen sich über ihr Menü bearbeiten oder löschen.",
       "<strong>Anhänge</strong>: <strong>Datei hochladen</strong>, oder ziehen Sie Dateien auf die Liste. Das Entfernen einer Datei markiert sie als entfernt, mit Ihrem Namen und einem optionalen Grund; sie kann weiterhin heruntergeladen werden.",
-      "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder eine <strong>Neue Tabelle</strong>, die zum Ticket gehört.",
+      "<strong>Dokumente</strong>: Verknüpfen Sie ein Dokument oder einen Ordner aus den Dokumenten des Projekts, laden Sie eine Datei hoch oder starten Sie eine <strong>Neue Notiz</strong> oder ein <strong>Neues Spreadsheet</strong>, das zum Ticket gehört.",
       "<strong>Labels</strong>: Wählen Sie vorhandene aus oder tippen Sie einen neuen Namen und legen Sie ihn an. <strong>Labels verwalten…</strong> öffnet die Label-Einstellungen des Boards."
     ]
   },

@@ -178,8 +178,8 @@
       "summary": "Organizza, ikteb, aqsam u rrevedi dokumenti u fajls, bin-nies u l-aġenti jaħdmu fihom flimkien."
     },
     "spreadsheets": {
-      "navLabel": "Fuljetti",
-      "title": "Fuljetti",
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
       "summary": "Oħloq, importa, editja u esporta spreadsheets li n-nies u l-aġenti jaħdmu fihom fl-istess ħin."
     },
     "tablesGuide": {
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Dokumenti kondiviżi",
       "title": "Dokumenti kondiviżi li l-aġenti tiegħek jistgħu jaħdmu fihom",
-      "summary": "Post wieħed għad-dokumenti, l-ispreadsheets u l-fajls tat-tim tiegħek, fejn l-aġenti jaqraw u jiktbu miegħek taħt l-istess regoli ta’ aċċess."
+      "summary": "Post wieħed għad-dokumenti, is-spreadsheets u l-fajls tat-tim tiegħek, fejn l-aġenti jaqraw u jiktbu miegħek taħt l-istess regoli ta’ aċċess."
     },
     "development": {
       "navLabel": "Żvilupp tas-softwer",

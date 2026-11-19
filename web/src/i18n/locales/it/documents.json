@@ -1,5 +1,5 @@
 {
-  "intro": "Documenti è dove il tuo team conserva ciò che scrive: piani, note, fogli di calcolo, wireframe e ogni file caricato. Persone e agenti lavorano negli stessi documenti, con le stesse regole di accesso, e ogni modifica viene conservata come versione a cui puoi tornare.",
+  "intro": "Documenti è dove il tuo team conserva ciò che scrive: piani, note, spreadsheet, wireframe e ogni file caricato. Persone e agenti lavorano negli stessi documenti, con le stesse regole di accesso, e ogni modifica viene conservata come versione a cui puoi tornare.",
   "sections": {
     "find": {
       "title": "Dove trovarlo",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recenti, Condivisi con me, I miei Documenti, Agenti e spazi",
+      "title": "Recenti, Condivisi con me, I miei Documenti, Tabelle, Agenti e spazi",
       "items": [
         "<strong>Recenti</strong> — ciò che tu e il tuo team avete modificato più di recente, dal più nuovo.",
         "<strong>Condivisi con me</strong> — documenti che altre persone hanno condiviso direttamente con te. Il numero accanto li conta.",
         "<strong>I miei Documenti</strong> — i tuoi documenti. Li vedi solo tu, e chiunque tu li condivida.",
+        "<strong>Tabelle</strong> — gli elenchi del tuo team con una colonna per ogni dato, separati dalle cartelle. Vedi <tables>tabelle</tables>.",
         "<strong>Progetti</strong> — una cartella per ciascun progetto a cui partecipi. Tutti nel progetto la vedono. I proprietari e gli amministratori dell’organizzazione possono anche leggere le cartelle dei progetti del team selezionato senza aderire al progetto.",
         "<strong>Agenti</strong> — i documenti che ciascun agente conserva. Chi può vedere l’agente può leggerli.",
         "<strong>Spazi</strong> — cartelle condivise per un gruppo di persone, come una per l’intera azienda."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Creare un documento, un foglio di calcolo o un wireframe",
+      "title": "Creare un documento, uno spreadsheet, una tabella o un wireframe",
       "steps": [
         "Apri la cartella in cui deve andare.",
-        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Foglio di calcolo</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
-        "Digita un titolo. Un nuovo documento si apre nell’editor; un foglio di calcolo o un wireframe si apre pronto all’uso."
+        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabella</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
+        "Digita un titolo. Un nuovo documento si apre nell’editor; uno spreadsheet o un wireframe si apre pronto all’uso."
       ],
       "after": [
-        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per ciascuna di esse."
+        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno.",
+        "Una tabella non viene salvata nella cartella: si apre in <strong>Tabelle</strong>, e quella creata nella cartella di un progetto appartiene a quel progetto."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Anteprime.</strong> PDF, immagini, video, audio e file di testo si aprono in Documenti. Gli altri file Office, i libri e i file lunghi si aprono come anteprima testuale consultabile; scarica il file per vederne il layout originale.",
         "<strong>Documenti Word.</strong> Carica un file .docx per importarne il testo e la struttura di base in un documento Nessie modificabile. La formattazione può variare. Il file originale resta disponibile per il download anche dopo aver modificato il documento.",
-        "<strong>File di fogli di calcolo.</strong> Un file .xlsx, .csv o .tsv caricato diventa un foglio di calcolo che puoi modificare qui. Vedi <spreadsheets>Fogli di calcolo</spreadsheets>.",
+        "<strong>File di spreadsheet.</strong> Un file .xlsx, .csv o .tsv caricato diventa uno spreadsheet che puoi modificare qui. Vedi <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>File di testo.</strong> I file Markdown, HTML e di testo semplice si possono modificare sul posto con <strong>Modifica Markdown</strong>, <strong>Modifica HTML</strong> o <strong>Modifica file di testo</strong>.",
         "<strong>Una nuova versione di un file.</strong> Scegli <strong>Carica nuova versione…</strong> dal menu del file. Le versioni precedenti restano nella sua cronologia.",
         "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Visualizza contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto."
@@ -180,7 +182,7 @@
         "Premi <strong>Scarica ZIP</strong>, <strong>Sposta in…</strong> o <strong>Elimina</strong>."
       ],
       "after": [
-        "Uno ZIP contiene fino a 500 elementi e 60 MiB. Le cartelle arrivano con tutto ciò che contengono e che puoi vedere. I documenti arrivano come Markdown o HTML, i fogli di calcolo come .xlsx, i wireframe come .wf.zip e i file come sono stati caricati. Se un elemento non riesce a essere spostato o eliminato, gli altri restano fatti e puoi riprovare con il resto."
+        "Uno ZIP contiene fino a 500 elementi e 60 MiB. Le cartelle arrivano con tutto ciò che contengono e che puoi vedere. I documenti arrivano come Markdown o HTML, gli spreadsheet come .xlsx, i wireframe come .wf.zip e i file come sono stati caricati. Se un elemento non riesce a essere spostato o eliminato, gli altri restano fatti e puoi riprovare con il resto."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "I Docs di un progetto",
       "text": [
-        "Ogni progetto ha la propria cartella di documenti, mostrata nel progetto sotto <strong>Docs</strong> e in Documenti sotto <strong>Progetti</strong>. È la stessa cartella nei due posti. Tutti nel progetto possono leggere e scrivere al suo interno, e così anche gli agenti che lavorano nel progetto."
+        "Ogni progetto ha la propria cartella di documenti, mostrata nel progetto sotto <strong>Docs</strong> e in Documenti sotto <strong>Progetti</strong>. È la stessa cartella nei due posti. Tutti nel progetto possono leggere e scrivere al suo interno, e così anche gli agenti che lavorano nel progetto. <strong>Tabelle</strong>, in cima, elenca le tabelle che appartengono al progetto."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Vedere chi c’è in un documento",
       "text": [
-        "Quando altri — persone o agenti — hanno aperto lo stesso documento o foglio di calcolo, le loro immagini compaiono in cima, e la loro posizione nel testo è evidenziata. Passa sopra un’immagine per vedere dove si trovano."
+        "Quando altri — persone o agenti — hanno aperto lo stesso documento o spreadsheet, le loro immagini compaiono in cima, e la loro posizione nel testo è evidenziata. Passa sopra un’immagine per vedere dove si trovano."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Scrivi le <strong>Istruzioni</strong> dell’agente e salva."
       ],
       "after": [
-        "Il documento mostra poi <strong>Inviato a</strong> l’agente per la revisione, e <strong>Revisionato da</strong> quando l’ha esaminato; <strong>Apri discussione di revisione</strong> nel suo menu apre la conversazione. Lo metti in pausa o lo modifichi in <strong>Admin</strong> → <strong>Automazioni</strong>. L’agente non si risveglia mai per le proprie modifiche, e i fogli di calcolo non lo risvegliano."
+        "Il documento mostra poi <strong>Inviato a</strong> l’agente per la revisione, e <strong>Revisionato da</strong> quando l’ha esaminato; <strong>Apri discussione di revisione</strong> nel suo menu apre la conversazione. Lo metti in pausa o lo modifichi in <strong>Admin</strong> → <strong>Automazioni</strong>. L’agente non si risveglia mai per le proprie modifiche, e gli spreadsheet non lo risvegliano."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Crea spazio: un nome, chi può vederlo e quali agenti possono lavorarci dentro."
     },
     "newMenu": {
-      "alt": "Il menu Nuovo: Cartella, Documento, Foglio di calcolo, Wireframe e Carica.",
-      "caption": "Nuovo aggiunge una cartella, un documento, un foglio di calcolo o un wireframe, oppure carica file."
+      "alt": "Il menu Nuovo: Cartella, Documento, Spreadsheet, Wireframe e Carica.",
+      "caption": "Nuovo aggiunge una cartella, un documento, uno spreadsheet o un wireframe, oppure carica file."
     },
     "archive": {
       "alt": "Il contenuto di un archivio elencato in una finestra, con un pulsante Estrai.",

@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Dokumen bersama",
-          "summary": "Dokumen, lembar kerja, dan berkas yang dikerjakan orang dan agen bersama-sama."
+          "summary": "Dokumen, spreadsheet, dan berkas yang dikerjakan orang dan agen bersama-sama."
         },
         "development": {
           "label": "Pengembangan perangkat lunak",

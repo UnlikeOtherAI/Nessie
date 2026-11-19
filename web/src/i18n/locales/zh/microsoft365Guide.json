@@ -38,7 +38,7 @@
     "items": [
       "<strong>Outlook Calendar</strong>：列出并读取你的日程，查看你何时忙碌，创建、更改和取消日程，并回复邀请。",
       "<strong>Microsoft Teams</strong>：列出你的聊天、团队和频道，读取最近的消息，并在聊天或频道中发送消息。你的个人助理还可以创建 Teams 会议链接，或用它发起通话。",
-      "<strong>OneDrive</strong>：搜索你的 OneDrive，列出文件夹，读取文档、PDF、电子表格或文本文件。",
+      "<strong>OneDrive</strong>：搜索你的 OneDrive，列出文件夹，读取文档、PDF、spreadsheet 或文本文件。",
       "<strong>SharePoint</strong>：找到你能打开的网站，列出其文档库，并读取其中的文件。",
       "<strong>Microsoft Excel</strong>：读取工作簿中的单元格，添加行，修改单元格。"
     ]

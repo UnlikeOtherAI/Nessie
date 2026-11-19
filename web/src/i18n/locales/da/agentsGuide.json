@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Slet en agent",
-    "text": "Åbn <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan slette dine egne agenter; organisationsejere og administratorer kan også slette delte agenter. Brug rækkens slet-knap, eller åbn agenten → <strong>Avanceret</strong> → <strong>Slet denne agent</strong>. Bekræftelsen tilbyder <strong>Download ZIP</strong>, så du kan gemme dens dokumenter først. ZIP-filen indeholder uploadede filer, dokumenttekst, regneark og mapper, op til 500 elementer og 60 MiB filindhold. En mislykket download lader agenten og dens dokumenter stå. Vælg <strong>Slet agent</strong> for at fjerne agenten og dens dokumentmapper, slette dens triggere og annullere de aktuelle kørsler. Tidligere beskeder og referencer forbliver under <strong>Pensioneret agent</strong>."
+    "text": "Åbn <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan slette dine egne agenter; organisationsejere og administratorer kan også slette delte agenter. Brug rækkens slet-knap, eller åbn agenten → <strong>Avanceret</strong> → <strong>Slet denne agent</strong>. Bekræftelsen tilbyder <strong>Download ZIP</strong>, så du kan gemme dens dokumenter først. ZIP-filen indeholder uploadede filer, dokumenttekst, spreadsheets og mapper, op til 500 elementer og 60 MiB filindhold. En mislykket download lader agenten og dens dokumenter stå. Vælg <strong>Slet agent</strong> for at fjerne agenten og dens dokumentmapper, slette dens triggere og annullere de aktuelle kørsler. Tidligere beskeder og referencer forbliver under <strong>Pensioneret agent</strong>."
   },
   "words": {
     "title": "Hvad ordene betyder",

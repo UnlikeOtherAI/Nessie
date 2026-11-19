@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Belgeler",
-        "summary": "Belgeleri ve elektronik tabloları insanlar ve ajanlarla yazın, paylaşın ve eşitleyin."
+        "summary": "Belgeleri ve spreadsheet’leri insanlar ve ajanlarla yazın, paylaşın ve eşitleyin."
       },
       "clients": {
         "label": "Müşteriler ve satış",
@@ -178,9 +178,9 @@
       "summary": "İnsanlar ve ajanlar birlikte çalışırken belgeleri ve dosyaları düzenleyin, yazın, paylaşın ve gözden geçirin."
     },
     "spreadsheets": {
-      "navLabel": "Elektronik tablolar",
-      "title": "Elektronik tablolar",
-      "summary": "İnsanların ve ajanların aynı anda çalışabileceği tablolar oluşturun, içe aktarın, düzenleyin ve dışa aktarın."
+      "navLabel": "Spreadsheet’ler",
+      "title": "Spreadsheet’ler",
+      "summary": "İnsanların ve ajanların aynı anda çalışabileceği spreadsheet’ler oluşturun, içe aktarın, düzenleyin ve dışa aktarın."
     },
     "folderSync": {
       "navLabel": "Belgeleri bilgisayarınızla eşitleme",
@@ -190,7 +190,7 @@
     "sharedDocuments": {
       "navLabel": "Paylaşılan belgeler",
       "title": "Ajanlarınızın çalışabileceği paylaşılan belgeler",
-      "summary": "Aynı erişim kuralları altında ajanların yanınızda okuyup yazabildiği ekip belgeleri, tabloları ve dosyaları için tek yer."
+      "summary": "Aynı erişim kuralları altında ajanların yanınızda okuyup yazabildiği ekip belgeleri, spreadsheet’leri ve dosyaları için tek yer."
     },
     "development": {
       "navLabel": "Yazılım geliştirme",

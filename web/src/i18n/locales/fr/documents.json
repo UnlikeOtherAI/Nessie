@@ -1,5 +1,5 @@
 {
-  "intro": "Documents est l’endroit où votre équipe conserve ce qu’elle consigne par écrit : plans, notes, tableurs, maquettes filaires et chaque fichier que vous téléversez. Personnes et agents travaillent dans les mêmes documents, avec les mêmes règles d’accès, et chaque modification est conservée sous forme de version à laquelle vous pouvez revenir.",
+  "intro": "Documents est l’endroit où votre équipe conserve ce qu’elle consigne par écrit : plans, notes, spreadsheets, maquettes filaires et chaque fichier que vous téléversez. Personnes et agents travaillent dans les mêmes documents, avec les mêmes règles d’accès, et chaque modification est conservée sous forme de version à laquelle vous pouvez revenir.",
   "sections": {
     "find": {
       "title": "Où le trouver",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Récents, Partagés avec moi, Mes Documents, Agents et espaces",
+      "title": "Récents, Partagés avec moi, Mes Documents, Tableaux, Agents et espaces",
       "items": [
         "<strong>Récents</strong> — ce que vous et votre équipe avez modifié le plus récemment, du plus nouveau au plus ancien.",
         "<strong>Partagés avec moi</strong> — les documents que d’autres personnes ont partagés directement avec vous. Le nombre à côté les compte.",
         "<strong>Mes Documents</strong> — vos propres documents. Vous seul les voyez, ainsi que les personnes avec lesquelles vous les partagez.",
+        "<strong>Tableaux</strong> — les listes de votre équipe, avec une colonne pour chaque information, séparées des dossiers. Voir <tables>tableaux</tables>.",
         "<strong>Projets</strong> — un dossier pour chaque projet auquel vous appartenez. Tous les membres du projet le voient. Les propriétaires et administrateurs de l’organisation peuvent aussi lire les dossiers des projets de l’équipe sélectionnée sans rejoindre le projet.",
         "<strong>Agents</strong> — les documents que conserve chaque agent. Les personnes qui peuvent voir l’agent peuvent les lire.",
         "<strong>Espaces</strong> — des dossiers partagés pour un groupe de personnes, par exemple un pour toute l’entreprise."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Créer un document, un tableur ou une maquette",
+      "title": "Créer un document, un spreadsheet, un tableau ou une maquette",
       "steps": [
         "Ouvrez le dossier où il doit aller.",
-        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Tableur</strong>, <strong>Maquette</strong> ou <strong>Téléverser…</strong>.",
-        "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un tableur ou une maquette s’ouvre prêt à l’emploi."
+        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tableau</strong>, <strong>Maquette</strong> ou <strong>Téléverser…</strong>.",
+        "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un spreadsheet ou une maquette s’ouvre prêt à l’emploi."
       ],
       "after": [
-        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi un bouton pour chacun d’eux."
+        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent.",
+        "Un tableau n’est pas conservé dans le dossier : il s’ouvre dans <strong>Tableaux</strong>, et celui créé dans le dossier d’un projet appartient à ce projet."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Aperçus.</strong> Les PDF, images, vidéos, fichiers audio et fichiers texte s’ouvrent dans Documents. Les autres fichiers Office, les livres et les fichiers longs s’ouvrent dans un aperçu texte lisible et consultable ; téléchargez le fichier pour retrouver sa mise en page d’origine.",
         "<strong>Documents Word.</strong> Importez un fichier .docx pour reprendre son texte et sa structure de base dans un document Nessie modifiable. La mise en forme peut différer. Le fichier d’origine reste téléchargeable, même après la modification du document.",
-        "<strong>Fichiers de tableur.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un tableur modifiable ici. Voir <spreadsheets>Tableurs</spreadsheets>.",
+        "<strong>Fichiers de spreadsheet.</strong> Un fichier .xlsx, .csv ou .tsv téléversé devient un spreadsheet modifiable ici. Voir <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fichiers texte.</strong> Les fichiers Markdown, HTML et texte brut peuvent être modifiés sur place avec <strong>Modifier le Markdown</strong>, <strong>Modifier le HTML</strong> ou <strong>Modifier le fichier texte</strong>.",
         "<strong>Une nouvelle version d’un fichier.</strong> Choisissez <strong>Téléverser une nouvelle version…</strong> depuis le menu du fichier. Les versions précédentes restent dans son historique.",
         "<strong>Archives.</strong> Un fichier .zip ou une autre archive affiche son contenu avec <strong>Afficher le contenu de l’archive</strong>. <strong>Extraire</strong> les place dans un nouveau dossier à côté."
@@ -180,7 +182,7 @@
         "Appuyez sur <strong>Télécharger le ZIP</strong>, <strong>Déplacer vers…</strong> ou <strong>Supprimer</strong>."
       ],
       "after": [
-        "Un ZIP contient jusqu’à 500 éléments et 60 Mio. Les dossiers sont fournis avec tout ce que vous pouvez voir à l’intérieur. Les documents arrivent en Markdown ou en HTML, les tableurs en .xlsx, les maquettes en .wf.zip et les fichiers tels qu’ils ont été téléversés. Si un élément ne peut pas être déplacé ou supprimé, les autres restent traités et vous pouvez réessayer pour le reste."
+        "Un ZIP contient jusqu’à 500 éléments et 60 Mio. Les dossiers sont fournis avec tout ce que vous pouvez voir à l’intérieur. Les documents arrivent en Markdown ou en HTML, les spreadsheets en .xlsx, les maquettes en .wf.zip et les fichiers tels qu’ils ont été téléversés. Si un élément ne peut pas être déplacé ou supprimé, les autres restent traités et vous pouvez réessayer pour le reste."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Les Docs d’un projet",
       "text": [
-        "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet."
+        "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet. <strong>Tableaux</strong>, en haut, liste les tableaux qui appartiennent au projet."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Voir qui est dans un document",
       "text": [
-        "Lorsque d’autres personnes — ou des agents — ont ouvert le même document ou le même tableur, leurs photos apparaissent en haut, et leur position dans le texte est signalée. Survolez une photo pour voir où ils se trouvent."
+        "Lorsque d’autres personnes — ou des agents — ont ouvert le même document ou le même spreadsheet, leurs photos apparaissent en haut, et leur position dans le texte est signalée. Survolez une photo pour voir où ils se trouvent."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Rédigez les <strong>Instructions</strong> de l’agent et enregistrez."
       ],
       "after": [
-        "Le document affiche alors <strong>Envoyé à</strong> l’agent pour relecture, puis <strong>Relu par</strong> lorsqu’il l’a examiné ; <strong>Ouvrir le fil de relecture</strong> dans son menu ouvre la conversation. Vous pouvez la suspendre ou la modifier dans <strong>Admin</strong> → <strong>Automatisations</strong>. L’agent ne se réveille jamais à cause de ses propres modifications, et les tableurs ne le réveillent pas."
+        "Le document affiche alors <strong>Envoyé à</strong> l’agent pour relecture, puis <strong>Relu par</strong> lorsqu’il l’a examiné ; <strong>Ouvrir le fil de relecture</strong> dans son menu ouvre la conversation. Vous pouvez la suspendre ou la modifier dans <strong>Admin</strong> → <strong>Automatisations</strong>. L’agent ne se réveille jamais à cause de ses propres modifications, et les spreadsheets ne le réveillent pas."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Créer un espace : un nom, qui peut le voir et quels agents peuvent y travailler."
     },
     "newMenu": {
-      "alt": "Le menu Nouveau : Dossier, Document, Tableur, Maquette et Téléverser.",
-      "caption": "Nouveau ajoute un dossier, un document, un tableur ou une maquette, ou téléverse des fichiers."
+      "alt": "Le menu Nouveau : Dossier, Document, Spreadsheet, Maquette et Téléverser.",
+      "caption": "Nouveau ajoute un dossier, un document, un spreadsheet ou une maquette, ou téléverse des fichiers."
     },
     "archive": {
       "alt": "Le contenu d’une archive listé dans une fenêtre, avec un bouton Extraire.",

@@ -1,5 +1,5 @@
 {
-  "intro": "Skjöl er þar sem teymið þitt geymir það sem það skrifar niður: áætlanir, minnispunkta, töflureikna, vírramma og allar skrár sem þú hleður upp. Fólk og umboðsmenn vinna í sömu skjölunum, með sömu aðgangsreglum, og sérhver breyting er geymd sem útgáfa sem þú getur farið aftur til.",
+  "intro": "Skjöl er þar sem teymið þitt geymir það sem það skrifar niður: áætlanir, minnispunkta, spreadsheet, vírramma og allar skrár sem þú hleður upp. Fólk og umboðsmenn vinna í sömu skjölunum, með sömu aðgangsreglum, og sérhver breyting er geymd sem útgáfa sem þú getur farið aftur til.",
   "sections": {
     "find": {
       "title": "Hvar þetta er",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Nýjast, Deilt með mér, Skjölin mín, Umboðsmenn og svæði",
+      "title": "Nýjast, Deilt með mér, Skjölin mín, Gagnatöflur, Umboðsmenn og svæði",
       "items": [
         "<strong>Nýjast</strong> — það sem þú og teymið þitt breyttuð síðast, það nýjasta fyrst.",
         "<strong>Deilt með mér</strong> — skjöl sem annað fólk deildi beint með þér. Talan við hliðina telur þau.",
         "<strong>Skjölin mín</strong> — þín eigin skjöl. Aðeins þú sérð þau, og þeir sem þú deilir þeim með.",
+        "<strong>Gagnatöflur</strong> — listar teymisins með dálki fyrir hverja staðreynd, aðskildir frá möppunum. Sjá <tables>gagnatöflur</tables>.",
         "<strong>Verkefni</strong> — ein mappa fyrir hvert verkefni sem þú ert í. Allir í verkefninu sjá hana. Eigendur og stjórnendur stofnunarinnar geta einnig lesið verkefnamöppur í völdu teymi án þess að ganga í verkefnið.",
         "<strong>Umboðsmenn</strong> — skjölin sem hver umboðsmaður geymir. Fólk sem getur séð umboðsmanninn getur lesið þau.",
         "<strong>Svæði</strong> — sameiginlegar möppur fyrir hóp fólks, svo sem eina fyrir allt fyrirtækið."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Búðu til skjal, töflureikni eða vírramma",
+      "title": "Búðu til skjal, spreadsheet, töflu eða vírramma",
       "steps": [
         "Opnaðu möppuna þar sem það á að vera.",
-        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Töflureikni</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
-        "Skrifaðu titil. Nýtt skjal opnast í ritlinum; töflureikni eða vírrammi opnast tilbúinn til notkunar."
+        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Spreadsheet</strong>, <strong>Tafla</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
+        "Skrifaðu titil. Nýtt skjal opnast í ritlinum; spreadsheet eða vírrammi opnast tilbúinn til notkunar."
       ],
       "after": [
-        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir hvern þeirra."
+        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir þá valkosti sem eiga heima í henni.",
+        "Tafla er ekki geymd í möppunni: hún opnast í <strong>Gagnatöflur</strong>, og tafla búin til í möppu verkefnis tilheyrir því verkefni."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Forskoðanir.</strong> PDF-skjöl, myndir, myndbönd, hljóð og textaskrár opnast í Skjölum. Aðrar Office-skrár, bækur og langar skrár opnast sem leitanleg textaforskoðun; sæktu skrána til að sjá upprunalegt útlit hennar.",
         "<strong>Word-skjöl.</strong> Hladdu upp .docx-skrá til að flytja texta hennar og grunnskipan inn í breytanlegt Nessie-skjal. Snið getur verið frábrugðið. Upprunalega skráin er áfram tiltæk til niðurhals, jafnvel eftir að skjalinu hefur verið breytt.",
-        "<strong>Töflureiknaskrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður töflureikni sem þú getur breytt hér. Sjá <spreadsheets>Töflureikna</spreadsheets>.",
+        "<strong>Spreadsheet-skrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður spreadsheet sem þú getur breytt hér. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Textaskrár.</strong> Markdown-, HTML- og venjulegar textaskrár er hægt að breyta á staðnum með <strong>Breyta Markdown</strong>, <strong>Breyta HTML</strong> eða <strong>Breyta textaskrá</strong>.",
         "<strong>Ný útgáfa af skrá.</strong> Veldu <strong>Hlaða upp nýrri útgáfu…</strong> úr valmynd skrárinnar. Eldri útgáfurnar haldast í sögu hennar.",
         "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>Skoða innihald safnskrár</strong>. <strong>Taka úr safni</strong> setur það í nýja möppu við hliðina á henni."
@@ -180,7 +182,7 @@
         "Ýttu á <strong>Sækja ZIP</strong>, <strong>Færa í…</strong> eða <strong>Eyða</strong>."
       ],
       "after": [
-        "ZIP-skrá tekur allt að 500 atriði og 60 MiB. Möppur fylgja með öllu því sem þú getur séð í þeim. Skjöl koma sem Markdown eða HTML, töflureiknar sem .xlsx, vírrammar sem .wf.zip og skrár eins og þær voru hlaðnar upp. Ef eitt atriði mistekst að færast eða eyðast haldast hin unnin og þú getur reynt aftur við hin."
+        "ZIP-skrá tekur allt að 500 atriði og 60 MiB. Möppur fylgja með öllu því sem þú getur séð í þeim. Skjöl koma sem Markdown eða HTML, spreadsheet sem .xlsx, vírrammar sem .wf.zip og skrár eins og þær voru hlaðnar upp. Ef eitt atriði mistekst að færast eða eyðast haldast hin unnin og þú getur reynt aftur við hin."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Skjöl verkefnis",
       "text": [
-        "Sérhvert verkefni hefur sína eigin möppu skjala, sem birtist í verkefninu undir <strong>Skjöl</strong> og í Skjölum undir <strong>Verkefni</strong>. Það er sama mappan á báðum stöðum. Allir í verkefninu geta lesið og skrifað í hana, og það geta umboðsmennirnir sem vinna í verkefninu líka."
+        "Sérhvert verkefni hefur sína eigin möppu skjala, sem birtist í verkefninu undir <strong>Skjöl</strong> og í Skjölum undir <strong>Verkefni</strong>. Það er sama mappan á báðum stöðum. Allir í verkefninu geta lesið og skrifað í hana, og það geta umboðsmennirnir sem vinna í verkefninu líka. <strong>Gagnatöflur</strong> efst listar þær töflur sem tilheyra verkefninu."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Sjáðu hver er í skjali",
       "text": [
-        "Þegar aðrir — fólk eða umboðsmenn — hafa sama skjal eða töflureikni opið birtast myndir þeirra efst, og staða þeirra í textanum er merkt. Færðu músina yfir mynd til að sjá hvar þau eru."
+        "Þegar aðrir — fólk eða umboðsmenn — hafa sama skjal eða spreadsheet opið birtast myndir þeirra efst, og staða þeirra í textanum er merkt. Færðu músina yfir mynd til að sjá hvar þau eru."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Skrifaðu <strong>Fyrirmæli</strong> umboðsmannsins og vistaðu."
       ],
       "after": [
-        "Skjalið sýnir þá <strong>Sent til</strong> umboðsmannsins til yfirferðar, og <strong>Yfirfarið af</strong> þegar hann hefur litið á það; <strong>Opna yfirferðarþráð</strong> í valmynd þess opnar samtalið. Þú gerir hlé á því eða breytir því í <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Umboðsmaðurinn vaknar aldrei við eigin breytingar, og töflureiknar vekja hann ekki."
+        "Skjalið sýnir þá <strong>Sent til</strong> umboðsmannsins til yfirferðar, og <strong>Yfirfarið af</strong> þegar hann hefur litið á það; <strong>Opna yfirferðarþráð</strong> í valmynd þess opnar samtalið. Þú gerir hlé á því eða breytir því í <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Umboðsmaðurinn vaknar aldrei við eigin breytingar, og spreadsheet vekja hann ekki."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Búa til svæði: heiti, hver getur séð það og hvaða umboðsmenn geta unnið í því."
     },
     "newMenu": {
-      "alt": "Nýtt-valmyndin: Mappa, Skjal, Töflureiknir, Vírrammi og Hlaða upp.",
-      "caption": "Nýtt bætir við möppu, skjali, töflureikni eða vírramma, eða hleður upp skrám."
+      "alt": "Nýtt-valmyndin: Mappa, Skjal, Spreadsheet, Vírrammi og Hlaða upp.",
+      "caption": "Nýtt bætir við möppu, skjali, spreadsheet eða vírramma, eða hleður upp skrám."
     },
     "archive": {
       "alt": "Innihald safnskrár skráð í glugga, með hnappinum Taka úr safni.",

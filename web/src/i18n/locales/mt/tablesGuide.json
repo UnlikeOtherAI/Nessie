@@ -4,7 +4,7 @@
     "find": {
       "title": "Fejn issibu",
       "items": [
-        "Iftaħ <strong>Tabelli</strong> fil-kolonna tax-xellug, bejn Dokumenti u Amministrazzjoni. Fuq it-telefon tinsab taħt <strong>Aktar</strong>.",
+        "Iftaħ <strong>Dokumenti</strong> u agħżel <strong>Tabelli</strong> fl-ewwel kolonna. It-tabelli ta’ proġett stess jinsabu f’dak il-proġett: iftaħ id-<strong>Dokumenti</strong> tiegħu u agħżel <strong>Tabelli</strong> fil-quċċata.",
         "F'Dokumenti, spreadsheet, CSV jew fajl Excel miftuħ għandu <strong>Oħloq tabella minn dan</strong> fl-azzjonijiet tiegħu. Jiftaħ l-importazzjoni bil-fajl magħżul.",
         "Meta aġent joħloq jew ibiddel tabella f'konverżazzjoni, jippubblika karta b'<strong>Iftaħ it-tabella</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Oħloq tabella",
       "steps": [
-        "Iftaħ <strong>Tabelli</strong> u agħfas <strong>Tabella ġdida</strong>. L-ewwel darba, agħfas <strong>Ibda tabella vojta</strong>.",
+        "F’<strong>Dokumenti</strong> agħżel <strong>Ġdid</strong> → <strong>Tabella</strong>, jew iftaħ <strong>Tabelli</strong> u agħfas <strong>Tabella ġdida</strong>. Meta ma jkunx hemm xejn, il-buttuna hija <strong>Ibda tabella vojta</strong>, u f’proġett <strong>Oħloq l-ewwel tabella</strong>.",
         "Ikteb <strong>Isem</strong>, u taħt <strong>X'inhi ringiela waħda?</strong> għid x'inhi kull ringiela, pereżempju “Post wieħed li nistgħu nbigħu lilu”. L-aġenti jaqraw dan l-ewwel.",
-        "Taħt <strong>Min jista' jara u jibdel?</strong> żomm <strong>Tim kollu</strong> jew agħżel <strong>Proġett wieħed biss</strong>.",
+        "Taħt <strong>Min jista’ jara u jibdel?</strong> żomm <strong>Tim kollu</strong> jew agħżel <strong>Proġett wieħed biss</strong>. Tabella mibdija fid-Dokumenti ta’ proġett tappartjeni lil dak il-proġett sakemm ma tbiddilhiex hawn.",
         "Agħfas <strong>Oħloq tabella</strong>. It-tabella tinfetaħ b'tliet kolonni li tista' tbiddel l-isem jew tneħħi: Isem, Noti u Lest."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importa spreadsheet jew CSV",
       "steps": [
-        "Iftaħ <strong>Tabelli</strong> u agħfas <strong>Importa</strong>, jew uża <strong>Oħloq tabella minn dan</strong> fuq fajl f'Dokumenti.",
+        "Iftaħ <strong>Tabelli</strong> fid-Dokumenti u agħfas <strong>Importa</strong>, jew uża <strong>Oħloq tabella minn dan</strong> fuq fajl fid-Dokumenti.",
         "Taħt <strong>Fejn hi l-lista?</strong>, agħżel <strong>Tella' fajl</strong> għal fajl CSV jew Excel, jew <strong>Agħżel minn Dokumenti</strong>. Għal fajl Excel b'diversi sheets, agħżel wieħed taħt <strong>Liema sheet?</strong>.",
         "Taħt <strong>Iċċekkja l-kolonni</strong>, ara kull kolonna: jekk għandhiex tidħol, l-isem tagħha u t-tip tagħha, b'tliet valuri ta' kampjun. Nessie jissuġġerixxi tip mill-valuri u jgħid għaliex, pereżempju “Il-valuri kollha huma dati, għalhekk jistgħu jiġu ordnati skont id-data.” Ibdel dak li mhuwiex korrett. <strong>Inkludi kollha</strong>, <strong>Ma tinkludi xejn</strong> u <strong>Sib kolonna</strong> jgħinu f'fajls wiesgħa. Jekk il-fajl m'għandux ringiela tat-titli, itfi <strong>L-ewwel ringiela fiha t-titli</strong>. L-ewwel ringiela mbagħad tiġi importata bħala ringiela, u l-kolonni jissejħu Kolonna 1, Kolonna 2 u hekk 'il quddiem sakemm tibdlilhom isimhom.",
         "Agħti l-<strong>Isem tat-tabella</strong>, agħżel min jista' jarah u jbiddlu, u agħfas <strong>Importa</strong>.",

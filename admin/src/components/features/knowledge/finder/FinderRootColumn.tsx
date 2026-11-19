@@ -13,6 +13,9 @@ import { QueryState } from '../../../shared/QueryState'
 import { RowList, type RowDragHandlers } from '../../../shared/RowList'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { FinderRow } from './FinderRow'
+import { TablesIcon } from '../../tables/TablesIcon'
+import { TABLES_PATH } from '../../tables/paths'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 import type {
   FinderBackgroundMenuProps,
@@ -23,8 +26,8 @@ import type {
  * The root column (browser-ui.md §3): the first column of the browser, and
  * what replaced the navy `KnowledgeSidebarNav`.
  *
- * Latest, Shared with me, My Documents, projects and one Agents doorway form
- * the first group; shared folders and product views follow as separate groups.
+ * Latest, Shared with me, My Documents, Tables, projects and one Agents
+ * doorway form the first group; shared folders and product views follow as separate groups.
  * A group with nothing in it omits itself *and* its separator — an empty
  * group with a rule over it is a heading for nothing.
  */
@@ -33,6 +36,8 @@ export type FinderRootRow =
   | { kind: 'agents'; id: 'virtual:agents' }
   | { kind: 'latest'; id: 'virtual:latest' }
   | { kind: 'shared-with-me'; id: 'virtual:shared'; count: number }
+  /** The team's tables: a page of Docs of its own, not a folder (docs/standards/team-tables.md). */
+  | { kind: 'tables'; id: 'virtual:tables' }
   | { kind: 'space'; id: string; space: KnowledgeRootSpace; role: 'personal' | 'project' | 'agent' | 'shared' }
   | {
       kind: 'product-view'
@@ -55,7 +60,10 @@ export type FinderRootGroup = {
 }
 
 /** The order the overview's root model fixes, as data the column just draws. */
-export const finderRootGroups = (root: KnowledgeRoot | undefined): FinderRootGroup[] => {
+export const finderRootGroups = (
+  root: KnowledgeRoot | undefined,
+  { tables = false }: { tables?: boolean } = {},
+): FinderRootGroup[] => {
   if (!root) return []
   // One continuous first group: the hairline that used to split "Shared with
   // me" from "My Documents" separated a person from their own folders, which
@@ -64,6 +72,8 @@ export const finderRootGroups = (root: KnowledgeRoot | undefined): FinderRootGro
     { id: 'virtual:latest', kind: 'latest' },
     { count: root.sharedWithMeCount, id: 'virtual:shared', kind: 'shared-with-me' },
     { id: root.myDocuments.spaceId, kind: 'space', role: 'personal', space: root.myDocuments },
+    // Absent where the deployment has Tables off (`features.tables`).
+    ...(tables ? [{ id: 'virtual:tables', kind: 'tables' } satisfies FinderRootRow] : []),
     ...root.projects.map((project): FinderRootRow => ({
       id: project.space.spaceId,
       kind: 'space',
@@ -127,8 +137,9 @@ export const FinderRootColumn = ({
   const { token } = useAuthSession()
   const { documentsSections } = useProductSurfaces()
   const prewarm = usePrewarm()
+  const tables = useTablesEnabled()
 
-  const groups = finderRootGroups(root)
+  const groups = finderRootGroups(root, { tables })
   // Dashboards is deliberately absent. It carried an interim row here while
   // its only doorway was the navy sidebar this redesign deleted; it is now a
   // project section (`/projects/:projectId/dashboards`) and the global
@@ -154,6 +165,7 @@ export const FinderRootColumn = ({
       case 'agents': return '/knowledge-base/agents'
       case 'latest': return '/knowledge-base/latest'
       case 'shared-with-me': return '/knowledge-base/shared-with-me'
+      case 'tables': return TABLES_PATH
       case 'space': return `/knowledge-base/spaces/${encodeURIComponent(row.space.spaceId)}`
       case 'product-view': return `/knowledge-base/views/${encodeURIComponent(row.view)}`
       default: return null
@@ -223,6 +235,16 @@ export const FinderRootColumn = ({
             trailing={row.count > 0
               ? <Pill size="sm" tone="accent">{row.count}</Pill>
               : undefined}
+          />
+        )
+      case 'tables':
+        return (
+          <FinderRow
+            {...shared}
+            key={row.id}
+            kind="virtual"
+            leading={<TablesIcon className="h-4 w-4 text-[color:var(--tx3)]" />}
+            title={t('tables')}
           />
         )
       case 'space': {

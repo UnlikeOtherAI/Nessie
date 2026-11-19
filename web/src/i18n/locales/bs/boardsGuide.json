@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentari</strong>: pišite u polje pri dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao prilog. Vaše vlastite komentare možete urediti ili obrisati iz njihovog menija.",
       "<strong>Prilozi</strong>: <strong>Otpremi datoteku</strong>, ili prevucite datoteke na spisak. Uklanjanje datoteke označava je kao uklonjenu, s vašim imenom i opcionalnim razlogom; i dalje se može preuzeti.",
-      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite datoteku, ili pokrenite <strong>Nova bilješka</strong> ili <strong>Nova tabela</strong> koja pripada tiketu.",
+      "<strong>Dokumenti</strong>: povežite dokument ili fasciklu iz Dokumenata projekta, otpremite datoteku, ili pokrenite <strong>Nova bilješka</strong> ili <strong>Novi spreadsheet</strong> koji pripada tiketu.",
       "<strong>Oznake</strong>: izaberite postojeće, ili ukucajte novi naziv i kreirajte ga. <strong>Upravljaj oznakama…</strong> otvara postavke oznaka table."
     ]
   },

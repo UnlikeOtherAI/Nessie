@@ -35,10 +35,10 @@
         "Le <strong>cartelle</strong> compaiono come cartelle, una per ogni spazio e progetto che puoi leggere, con i tuoi documenti sotto I miei Documenti.",
         "I <strong>file caricati</strong> conservano il formato originale e si sincronizzano nei due sensi quando puoi modificarli.",
         "I <strong>documenti</strong> diventano file Markdown (.md) e si sincronizzano nei due sensi. Un documento con una formattazione che un file Markdown non può contenere è in sola lettura sul computer.",
-        "I <strong>fogli di calcolo</strong> diventano file .xlsx della loro ultima versione salvata, e sono in sola lettura sul computer. Modificali in Nessie."
+        "Gli <strong>spreadsheet</strong> diventano file .xlsx della loro ultima versione salvata, e sono in sola lettura sul computer. Modificali in Nessie."
       ],
       "after": [
-        "Non vengono copiati: i documenti propri degli agenti, i documenti condivisi con te uno per uno, i documenti archiviati, i link e le scorciatoie, e i file oltre 5 GB. Un foglio di calcolo appena creato compare quando viene salvata la sua prima versione."
+        "Non vengono copiati: i documenti propri degli agenti, i documenti condivisi con te uno per uno, i documenti archiviati, i link e le scorciatoie, e i file oltre 5 GB. Uno spreadsheet appena creato compare quando viene salvata la sua prima versione."
       ]
     },
     "decide": {

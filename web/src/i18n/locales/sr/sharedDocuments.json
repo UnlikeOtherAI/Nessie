@@ -1,12 +1,12 @@
 {
-  "intro": "Većina timova čuva znanje na četiri mesta odjednom: zajedničkom disku, vikiju koji niko ne ažurira, tabelama koje se šalju imejlom i sandučetu onoga ko je napisao poslednju verziju. Agenti ne mogu da pomognu s dokumentima koje ne mogu da nađu. U Nessie-ju planovi, beleške, tabele i fajlovi s kojima vaš tim radi žive na jednom mestu, a vaši agenti rade u njima uz vas — sa istim pristupom kao svi ostali.",
+  "intro": "Većina timova čuva znanje na četiri mesta odjednom: zajedničkom disku, vikiju koji niko ne ažurira, spreadsheete koje se šalju imejlom i sandučetu onoga ko je napisao poslednju verziju. Agenti ne mogu da pomognu s dokumentima koje ne mogu da nađu. U Nessie-ju planovi, beleške, spreadsheeti i fajlovi s kojima vaš tim radi žive na jednom mestu, a vaši agenti rade u njima uz vas — sa istim pristupom kao svi ostali.",
   "figures": {
     "tree": {
       "alt": "Nessie Dokumenti sa stablom fascikli levo i otvorenim dokumentom Plan lansiranja desno.",
       "caption": "Prolećno lansiranje lanca kafića: plan, recepti, ponude dobavljača, troškovi jelovnika i fotografije u jednoj fascikli."
     },
     "spreadsheet": {
-      "alt": "Tabela u Nessie-ju sa primenjenim filterom i obaveštenjem o verziji sačuvanoj pre nego što je agent obrisao redove.",
+      "alt": "Spreadsheet u Nessie-ju sa primenjenim filterom i obaveštenjem o verziji sačuvanoj pre nego što je agent obrisao redove.",
       "caption": "Agent je obrisao tri reda. Nessie je prvo sačuvao verziju i to kaže."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Jedno mesto za ono što vaš tim zapisuje",
       "text": [
-        "Svaka osoba ima <strong>Moje dokumente</strong>. Svaki projekat ima sopstvenu fasciklu, unutar projekta i u Dokumentima. Prostori drže ono što grupa deli, na primer pravila cele firme. Otpremite šta god želite — PDF-ove, Office fajlove, fotografije, arhive — ili pišite u Nessie-ju: dokumente, tabele koje više ljudi menja istovremeno i klikabilne wireframe-ove. Sve pregledajte u kolonama, stablu ili listi, na računaru ili na telefonu."
+        "Svaka osoba ima <strong>Moje dokumente</strong>. Svaki projekat ima sopstvenu fasciklu, unutar projekta i u Dokumentima. Prostori drže ono što grupa deli, na primer pravila cele firme. Otpremite šta god želite — PDF-ove, Office fajlove, fotografije, arhive — ili pišite u Nessie-ju: dokumente, spreadsheete koje više ljudi menja istovremeno i klikabilne wireframe-ove. Sve pregledajte u kolonama, stablu ili listi, na računaru ili na telefonu."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Pitajte, pa on pronalazi dokument.</strong> Agent pretražuje dokumente koje sme da čita i odgovara iz njih.",
         "<strong>Gledajte kako piše.</strong> Kada agent napiše izveštaj, tekst vidite dok stiže. Zaustavite ga u bilo kom trenutku i ništa se ne čuva.",
         "<strong>Asistent uz svaki dokument.</strong> Pritisnite <strong>Asistent</strong> na bilo kom otvorenom dokumentu i zamolite za izmenu; agent menja stranicu koju gledate.",
-        "<strong>Žive tabele.</strong> Agent popunjava ili sređuje tabelu dok vi gledate kako se ćelije menjaju, i svi vide ko je u njoj."
+        "<strong>Živi spreadsheeti.</strong> Agent popunjava ili sređuje spreadsheet dok vi gledate kako se ćelije menjaju, i svi vide ko je u njemu."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Nacrti agenata čekaju vas.</strong> Ono što agent napiše obeleženo je za pregled. Vidite izmene, tražite druge u komentaru ili objavite.",
-        "<strong>Svaka izmena je verzija.</strong> Vratite se na bilo koju raniju verziju, bilo da ju je napravila osoba ili agent. Tabele same čuvaju verziju pre bilo koje destruktivne radnje.",
+        "<strong>Svaka izmena je verzija.</strong> Vratite se na bilo koju raniju verziju, bilo da ju je napravila osoba ili agent. Spreadsheeti same čuvaju verziju pre bilo koje destruktivne radnje.",
         "<strong>Brisanje traži potvrdu dva puta</strong> kada bi obrisalo fasciklu punu posla za sve."
       ]
     },
@@ -63,7 +63,7 @@
         "Desnim klikom na rezime izaberite <strong>Deljenje…</strong> i podelite ga sa kolegom."
       ],
       "after": [
-        "Svaki korak objašnjen je u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Tabele</spreadsheets> i <folderSync>Sinhronizacija dokumenata sa računarom</folderSync>."
+        "Svaki korak objašnjen je u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Spreadsheeti</spreadsheets> i <folderSync>Sinhronizacija dokumenata sa računarom</folderSync>."
       ]
     }
   },

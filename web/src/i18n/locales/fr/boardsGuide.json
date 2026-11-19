@@ -114,7 +114,7 @@
     "items": [
       "<strong>Commentaires</strong> : écrivez dans la zone en bas et choisissez <strong>Publier</strong>. <strong>Joindre</strong> ajoute un fichier, soit comme document, soit comme pièce jointe. Vos propres commentaires peuvent être modifiés ou supprimés depuis leur menu.",
       "<strong>Pièces jointes</strong> : <strong>Téléverser un fichier</strong>, ou déposez des fichiers sur la liste. Retirer un fichier le marque comme retiré, avec votre nom et un motif facultatif ; il reste téléchargeable.",
-      "<strong>Documents</strong> : liez un document ou un dossier depuis les Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau tableur</strong> rattaché au ticket.",
+      "<strong>Documents</strong> : liez un document ou un dossier depuis les Documents du projet, téléversez un fichier, ou créez une <strong>Nouvelle note</strong> ou un <strong>Nouveau spreadsheet</strong> rattaché au ticket.",
       "<strong>Libellés</strong> : choisissez des libellés existants, ou saisissez un nouveau nom et créez-le. <strong>Gérer les libellés…</strong> ouvre les réglages de libellés du tableau."
     ]
   },

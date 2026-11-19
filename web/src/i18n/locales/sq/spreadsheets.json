@@ -1,19 +1,19 @@
 {
-  "intro": "Fletët llogaritëse në Nessie jetojnë te Dokumentet, pranë gjithçkaje tjetër që shkruan ekipi juaj. Disa persona dhe agjentë mund të punojnë njëkohësisht në të njëjtën fletë llogaritëse, çdo ndryshim është i drejtpërdrejtë, dhe versionet merren për ju, kështu që një gabim nuk është kurrë i pandryshueshëm.",
+  "intro": "Spreadsheet-et në Nessie jetojnë te Dokumentet, pranë gjithçkaje tjetër që shkruan ekipi juaj. Disa persona dhe agjentë mund të punojnë njëkohësisht në të njëjtin spreadsheet, çdo ndryshim është i drejtpërdrejtë, dhe versionet merren për ju, kështu që një gabim nuk është kurrë i pandryshueshëm.",
   "sections": {
     "find": {
       "title": "Ku ta gjeni",
       "items": [
-        "Hapni <strong>Dokumentet</strong> te shiriti i majtë, shkoni te një dosje dhe hapni një fletë llogaritëse. Fletët llogaritëse kanë ikonën e rrjetës.",
+        "Hapni <strong>Dokumentet</strong> te shiriti i majtë, shkoni te një dosje dhe hapni një spreadsheet. Spreadsheet-et kanë ikonën e rrjetës.",
         "Në një projekt, hapni <strong>Dokumentet</strong> te menuja e projektit.",
-        "Shiriti në fund të një fletë llogaritëse të hapur mban veprimet e saj: rendit, filtro, kërko, <strong>Ruaj versionin</strong>, <strong>Historiku</strong>, <strong>Eksporto</strong> dhe <strong>Ekran i plotë</strong>."
+        "Shiriti në fund të spreadsheet-it të hapur mban veprimet e saj: rendit, filtro, kërko, <strong>Ruaj versionin</strong>, <strong>Historiku</strong>, <strong>Eksporto</strong> dhe <strong>Ekran i plotë</strong>."
       ]
     },
     "create": {
-      "title": "Krijoni një fletë llogaritëse",
+      "title": "Krijoni një spreadsheet",
       "steps": [
         "Hapni dosjen ku duhet të shkojë.",
-        "Shtypni <strong>Të re</strong> → <strong>Fletë llogaritëse</strong>.",
+        "Shtypni <strong>Të re</strong> → <strong>Spreadsheet</strong>.",
         "Shkruani një <strong>Titull</strong> dhe shtypni <strong>Krijo</strong>. Hapet rrjeta e zbrazët."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Sillni një skedar Excel ose CSV",
       "steps": [
         "Hapni dosjen dhe zgjidhni <strong>Të re</strong> → <strong>Ngarko…</strong>, ose tërhiqni skedarin mbi dosje.",
-        "Zgjidhni një skedar .xlsx, .csv ose .tsv. Bëhet një fletë llogaritëse që mund ta redaktoni këtu.",
+        "Zgjidhni një skedar .xlsx, .csv ose .tsv. Bëhet një spreadsheet që mund ta redaktoni këtu.",
         "Lexoni shënimin kur mbaron importi: <strong>U importua pa humbur asgjë.</strong>, ose një listë me çdo gjë që kjo version nuk mund ta mbajë."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Punoni në rrjetë",
       "items": [
-        "<strong>Formulat dhe formatimi.</strong> Formulat, formatet e numrave, shkronjat, ngjyrat, kufijtë, rreshtat dhe kolonat e ngrira, dhe disa fletë në një fletë llogaritëse, funksionojnë të gjitha. <strong>Formati</strong> shfaq ose fsheh shiritin e formatimit.",
+        "<strong>Formulat dhe formatimi.</strong> Formulat, formatet e numrave, shkronjat, ngjyrat, kufijtë, rreshtat dhe kolonat e ngrira, dhe disa fletë në një spreadsheet, funksionojnë të gjitha. <strong>Formati</strong> shfaq ose fsheh shiritin e formatimit.",
         "<strong>Rendit.</strong> Zgjidhni një varg dhe shtypni <strong>Rendit…</strong>. Rendit sipas një ose më shumë kolonash, dhe shënoni <strong>Të dhënat kanë rresht titulli</strong> për të mbajtur titujt lart.",
         "<strong>Filtro.</strong> <strong>Filtro</strong> shton një filtër në çdo kolonë. Filtro sipas vlerave që shënoni, ose sipas një kushti si <strong>Më i madh se</strong> ose <strong>Teksti përmban</strong>. Shiriti mbi rrjetë liston filtrat në përdorim; <strong>Pastro të gjitha</strong> i heq ata.",
         "<strong>Gjej &amp; zëvendëso.</strong> Kërko në këtë fletë, në të gjitha fletët ose në një varg, me opsione për përputhje të shkronjave, përputhje të qelizave të plota, kërkim brenda formulave ose përdorim shprehjesh të rregullta.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Punoni bashkë",
       "text": [
-        "Kushdo me fletën llogaritëse të hapur sheh ndryshimet e njëri-tjetrit ndërsa ndodhin, dhe sheh kush është në të, në krye. Nëse lidhja juaj prishet, mund të vazhdoni të shkruani: redaktimet tuaja presin dhe dërgohen kur jeni sërish në linjë."
+        "Kushdo me spreadsheet-in të hapur sheh ndryshimet e njëri-tjetrit ndërsa ndodhin, dhe sheh kush është në të, në krye. Nëse lidhja juaj prishet, mund të vazhdoni të shkruani: redaktimet tuaja presin dhe dërgohen kur jeni sërish në linjë."
       ]
     },
     "versions": {
       "title": "Versionet dhe kthimi prapa",
       "text": [
-        "Një fletë llogaritëse nuk ka draft dhe nuk ka Publiko: çfarë shkruani ruhet menjëherë. Versionet janë rrjeta juaj e sigurisë."
+        "Një spreadsheet nuk ka draft dhe nuk ka Publiko: çfarë shkruani ruhet menjëherë. Versionet janë rrjeta juaj e sigurisë."
       ],
       "items": [
         "<strong>Ruaj versionin</strong> ruan një version me emër ku mund të ktheheni.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agjentët në fletët llogaritëse",
+      "title": "Agjentët në spreadsheet-et",
       "text": [
-        "Kërkojini një agjenti në një bisedë të plotësojë, rregullojë ose kontrollojë një fletë llogaritëse. Ai punon në të njëjtën fletë llogaritëse të drejtpërdrejtë që keni hapur, kështu që shihni qelizat të ndryshojnë. Redaktimet e një agjenti nuk mbahen për miratim: versionet automatike janë ato që ju lejojnë t’i zhbëni, dhe banderola ju thotë cili agjent bëri çfarë."
+        "Kërkojini një agjenti në një bisedë të plotësojë, rregullojë ose kontrollojë një spreadsheet. Ai punon në të njëjtin spreadsheet të drejtpërdrejtë që keni hapur, kështu që shihni qelizat të ndryshojnë. Redaktimet e një agjenti nuk mbahen për miratim: versionet automatike janë ato që ju lejojnë t’i zhbëni, dhe banderola ju thotë cili agjent bëri çfarë."
       ]
     },
     "good": {
       "title": "Dobi për të ditur",
       "items": [
         "Qelizat e bashkuara nga një skedar i importuar mbahen në skedar, por nuk shfaqen si të bashkuara. Validimi i të dhënave, komentet e qelizave, grafikët, imazhet dhe tabelat pivot nuk mbështeten ende.",
-        "Një fletë llogaritëse ndjek qasjen e dosjes ku ndodhet, si çdo dokument tjetër. Shihni <documents>Kush mund të shohë çfarë</documents>.",
-        "Një ndryshim në një fletë llogaritëse nuk zgjon një agjent që ndjek dosjen për ndryshime."
+        "Një spreadsheet ndjek qasjen e dosjes ku ndodhet, si çdo dokument tjetër. Shihni <documents>Kush mund të shohë çfarë</documents>.",
+        "Një ndryshim në një spreadsheet nuk zgjon një agjent që ndjek dosjen për ndryshime."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Një fletë llogaritëse me një filtër në kolonën Pronari, një banderolë version automatik, shiritin e formatimit dhe shiritin e veprimeve.",
+      "alt": "Një spreadsheet me një filtër në kolonën Pronari, një banderolë version automatik, shiritin e formatimit dhe shiritin e veprimeve.",
       "caption": "Një filtër në përdorim, dhe banderola për një version që Nessie e mori përpara se një agjent të fshinte rreshta."
     },
     "phone": {
-      "alt": "E njëjta fletë llogaritëse në telefon.",
-      "caption": "Fletët llogaritëse funksionojnë edhe në telefona."
+      "alt": "I njëjti spreadsheet në telefon.",
+      "caption": "Spreadsheet-et funksionojnë edhe në telefona."
     }
   }
 }

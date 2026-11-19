@@ -4,23 +4,23 @@
     "find": {
       "title": "Onde a encontrar",
       "items": [
-        "Abra as <strong>Tabelas</strong> na barra da esquerda, entre Docs e Admin. No telemóvel, está em <strong>Mais</strong>.",
-        "Nos Docs, uma folha de cálculo, um ficheiro CSV ou Excel aberto tem <strong>Criar tabela a partir disto</strong> nas suas ações. Abre a importação com esse ficheiro já escolhido.",
+        "Abra os <strong>Docs</strong> e escolha <strong>Tabelas</strong> na primeira coluna. As tabelas de um projeto estão nesse projeto: abra lá os <strong>Docs</strong> e escolha <strong>Tabelas</strong> no topo.",
+        "Nos Docs, um spreadsheet, um ficheiro CSV ou Excel aberto tem <strong>Criar tabela a partir disto</strong> nas suas ações. Abre a importação com esse ficheiro já escolhido.",
         "Quando um agente cria ou altera uma tabela numa conversa, publica um cartão com <strong>Abrir tabela</strong>."
       ]
     },
     "choose": {
-      "title": "Uma tabela ou uma folha de cálculo",
+      "title": "Uma tabela ou um spreadsheet",
       "text": [
-        "Use uma tabela para uma lista que filtra, conta ou atualiza linha a linha, e para tudo o que um agente mantém atualizado entre execuções. Use uma <spreadsheets>folha de cálculo</spreadsheets> para fórmulas, formatação e layout livre. Uma folha de cálculo pode ser transformada em tabela, e uma tabela pode ser exportada para o Excel."
+        "Use uma tabela para uma lista que filtra, conta ou atualiza linha a linha, e para tudo o que um agente mantém atualizado entre execuções. Use um <spreadsheets>spreadsheet</spreadsheets> para fórmulas, formatação e layout livre. Um spreadsheet pode ser transformado em tabela, e uma tabela pode ser exportada para o Excel."
       ]
     },
     "create": {
       "title": "Criar uma tabela",
       "steps": [
-        "Abra as <strong>Tabelas</strong> e carregue em <strong>Nova tabela</strong>. Da primeira vez, carregue em <strong>Começar uma tabela vazia</strong>.",
+        "Em <strong>Docs</strong>, escolha <strong>Novo</strong> → <strong>Tabela</strong>, ou abra as <strong>Tabelas</strong> e carregue em <strong>Nova tabela</strong>. Quando ainda não há nenhuma, o botão é <strong>Começar uma tabela vazia</strong>, ou <strong>Crie a sua primeira tabela</strong> num projeto.",
         "Escreva um <strong>Nome</strong> e, em <strong>O que é uma linha?</strong>, diga o que é cada linha, por exemplo «Um local a que podemos vender». Os agentes leem isto primeiro.",
-        "Em <strong>Quem pode ver e alterar</strong>, mantenha <strong>Equipa inteira</strong> ou escolha <strong>Apenas um projeto</strong>.",
+        "Em <strong>Quem pode ver e alterar</strong>, mantenha <strong>Equipa inteira</strong> ou escolha <strong>Apenas um projeto</strong>. Uma tabela iniciada nos Docs de um projeto pertence a esse projeto, a menos que a altere aqui.",
         "Carregue em <strong>Criar tabela</strong>. A tabela abre com três colunas que pode mudar de nome ou remover: Nome, Notas e Feito."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Importar uma folha de cálculo ou CSV",
+      "title": "Importar um spreadsheet ou CSV",
       "steps": [
-        "Abra as <strong>Tabelas</strong> e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
+        "Abra as <strong>Tabelas</strong> nos Docs e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
         "Em <strong>Onde está a lista?</strong>, escolha <strong>Carregar ficheiro</strong> para um ficheiro CSV ou Excel, ou <strong>Escolher dos Documentos</strong>. Para um ficheiro Excel com várias folhas, escolha uma em <strong>Qual folha?</strong>.",
         "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome.",
         "Indique o <strong>Nome da tabela</strong>, escolha quem a pode ver e alterar, e carregue em <strong>Importar</strong>.",
@@ -127,7 +127,7 @@
         "Uma tabela pode ter até 250 000 linhas e 300 colunas, e uma equipa até 200 tabelas. A pessoa que gere o seu Nessie pode alterar estes limites.",
         "Não há fórmulas nem ligações entre linhas de tabelas diferentes. A única pesquisa entre tabelas é o filtro <strong>está numa coluna de outra tabela</strong>.",
         "«Esta semana», «o mês passado» e «nos últimos 30 dias» são calculados em UTC.",
-        "Uma folha de cálculo importada dos Docs é lida na última versão guardada.",
+        "Um spreadsheet importado dos Docs é lido na última versão guardada.",
         "Uma tabela funciona nos telemóveis como uma lista: pesquise, abra uma linha para editar os seus campos, ou escolha <strong>Mostrar como tabela</strong> para a grelha completa.",
         "Se quem gere o seu Nessie desativar as Tabelas, a secção Tabelas desaparece, tal como as ferramentas de tabelas dos agentes e dos programas de IA ligados."
       ]

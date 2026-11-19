@@ -265,12 +265,17 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/dev/dashboard', element: lazyElement(DevDashboardPage, 'detail') },
       { path: '/dev', element: lazyElement(DevHomePage, 'list') },
       { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
-      // Tables: the team's lists (navigation/tables-surfaces.ts).
-      { path: '/tables', element: lazyElement(TablesPage, 'list') },
-      { path: '/tables/import', element: lazyElement(TablesImportPage, 'detail') },
-      { path: '/tables/deleted', element: lazyElement(TablesDeletedPage, 'list') },
-      { path: '/tables/:tableId', element: lazyElement(TablePage, 'detail') },
-      { path: '/tables/:tableId/rows/:rowId', element: lazyElement(TableRowPage, 'detail') },
+      // Tables, a page of Docs: the team's at /knowledge-base/tables, a
+      // project's in that project's Docs (navigation/tables-surfaces.ts).
+      { path: '/knowledge-base/tables', element: lazyElement(TablesPage, 'list') },
+      { path: '/knowledge-base/tables/import', element: lazyElement(TablesImportPage, 'detail') },
+      { path: '/knowledge-base/tables/deleted', element: lazyElement(TablesDeletedPage, 'list') },
+      { path: '/knowledge-base/tables/:tableId', element: lazyElement(TablePage, 'detail') },
+      { path: '/knowledge-base/tables/:tableId/rows/:rowId', element: lazyElement(TableRowPage, 'detail') },
+      { path: '/projects/:projectId/docs/tables', element: lazyElement(TablesPage, 'list') },
+      { path: '/projects/:projectId/docs/tables/import', element: lazyElement(TablesImportPage, 'detail') },
+      { path: '/projects/:projectId/docs/tables/:tableId', element: lazyElement(TablePage, 'detail') },
+      { path: '/projects/:projectId/docs/tables/:tableId/rows/:rowId', element: lazyElement(TableRowPage, 'detail') },
       {
         path: '/projects/directory',
         element: lazyElement(ProjectDirectoryPage, 'list'),

@@ -56,6 +56,9 @@ import { useFinderLevels } from './useFinderLevels'
 import { useFinderRootNavigation } from './useFinderRootNavigation'
 import { finderRouteColumns, isKnowledgeAgentsRoute } from './finder-route-columns'
 import type { DocumentsFinderProps } from './documents-finder-types'
+import { useNewTableDialog } from '../../tables/dialogs/useNewTableDialog'
+import { projectTablesPath, tablesPathsFor } from '../../tables/paths'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 export const DocumentsFinder = ({
   canManageSpace,
@@ -164,6 +167,16 @@ export const DocumentsFinder = ({
   const [bulkOpen, setBulkOpen] = useState(false)
   useEffect(() => setBulkOpen(false), [selectedSpaceId, activeParentPageId])
   const spaceCanWrite = knowledge.selectedSpace?.canWrite ?? false
+  // A table lives in Docs › Tables; one made from a project's Docs, or from a
+  // folder that is a project's, starts as that project's. Every space carries
+  // a project id (personal ones too), so the id alone names no audience.
+  const tablesOn = useTablesEnabled()
+  const scopeProjectId = scope.kind === 'project' ? scope.projectId : null
+  const selected = knowledge.selectedSpace
+  const folderProjectId = selected?.metadata?.projectDocuments === true || selected?.visibility === 'project'
+    ? selected.projectId ?? null : null
+  const newTable = useNewTableDialog({ projectId: scopeProjectId ?? folderProjectId,
+    tablePath: tablesPathsFor(scopeProjectId).table })
   const { actions, closeNewFolder, creatingFolderIn, openNewFolderIn } = useFinderToolbar({
     activeKey,
     activeParentPageId,
@@ -177,6 +190,7 @@ export const DocumentsFinder = ({
     onCreateRootFolder,
     onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
+    onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onOpenSettings: () => onOpenSettings(
       activeParentPageId ? pageById(activeParentPageId) : undefined,
     ),
@@ -216,6 +230,7 @@ export const DocumentsFinder = ({
     onCreateRootFolder,
     onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
+    onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
     onNewFolderIn: (parentPageId) => openNewFolderIn(
       parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
@@ -320,7 +335,9 @@ export const DocumentsFinder = ({
       : buildFinderFolderColumns({ knowledge, levels, rowsIn, single, orgScope, actions,
         agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
         creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
-        submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes })),
+        submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes,
+        onOpenTables: scopeProjectId && tablesOn
+          ? () => void navigate(projectTablesPath(scopeProjectId)) : undefined })),
   ]
   const columnSlots: FinderColumnSlot[] = [
     ...(orgScope ? ['root' as const] : []),
@@ -434,6 +451,7 @@ export const DocumentsFinder = ({
       {treeView || listView ? <>{menus.dialogs}{bulkDialog}</> : null}
       {treeView || listView ? archiveDialog : null}
       {transfers.prompt}
+      {newTable.dialog}
     </div>
   )
 }

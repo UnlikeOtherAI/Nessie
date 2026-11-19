@@ -1,12 +1,12 @@
 {
-  "intro": "Večina ekip hrani svoje znanje na štirih mestih hkrati: v skupnem disku, wikiju, ki ga nihče ne posodablja, preglednicah, ki se pošiljajo po e-pošti, in nabiralniku tistega, ki je napisal zadnjo različico. Agenti ne morejo pomagati pri dokumentih, ki jih ne najdejo. V Nessie so načrti, zapiski, preglednice in datoteke, s katerimi dela vaša ekipa, na enem mestu, vaši agenti pa delajo v njih ob vas – z enakim dostopom kot vsi ostali.",
+  "intro": "Večina ekip hrani svoje znanje na štirih mestih hkrati: v skupnem disku, wikiju, ki ga nihče ne posodablja, spreadsheetih, ki se pošiljajo po e-pošti, in nabiralniku tistega, ki je napisal zadnjo različico. Agenti ne morejo pomagati pri dokumentih, ki jih ne najdejo. V Nessie so načrti, zapiski, spreadsheeti in datoteke, s katerimi dela vaša ekipa, na enem mestu, vaši agenti pa delajo v njih ob vas – z enakim dostopom kot vsi ostali.",
   "figures": {
     "tree": {
       "alt": "Dokumenti Nessie z drevesom map na levi in odprtim dokumentom Načrt lansiranja na desni.",
       "caption": "Pomladno lansiranje verige kavarn: načrt, recepti, ponudbe dobaviteljev, stroški jedilnika in fotografije v eni mapi."
     },
     "spreadsheet": {
-      "alt": "Preglednica v Nessie z uporabljenim filtrom in pasico za različico, shranjeno, preden je agent izbrisal vrstice.",
+      "alt": "Spreadsheet v Nessie z uporabljenim filtrom in pasico za različico, shranjeno, preden je agent izbrisal vrstice.",
       "caption": "Agent je izbrisal tri vrstice. Nessie je najprej shranil različico in to pove."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Eno mesto za to, kar vaša ekipa zapiše",
       "text": [
-        "Vsaka oseba ima <strong>Moje dokumente</strong>. Vsak projekt ima svojo mapo, znotraj projekta in v Dokumentih. Prostori hranijo tisto, kar skupina deli, na primer pravilnike celotnega podjetja. Naložite karkoli – PDF-je, datoteke Office, fotografije, arhive – ali pišite v Nessie: dokumente, preglednice, ki jih hkrati ureja več ljudi, in klikabilna ogrodja. Vse brskajte v stolpcih, drevesu ali seznamu, na računalniku ali telefonu."
+        "Vsaka oseba ima <strong>Moje dokumente</strong>. Vsak projekt ima svojo mapo, znotraj projekta in v Dokumentih. Prostori hranijo tisto, kar skupina deli, na primer pravilnike celotnega podjetja. Naložite karkoli – PDF-je, datoteke Office, fotografije, arhive – ali pišite v Nessie: dokumente, spreadsheete, ki jih hkrati ureja več ljudi, in klikabilna ogrodja. Vse brskajte v stolpcih, drevesu ali seznamu, na računalniku ali telefonu."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Vprašajte, in najde dokument.</strong> Agent preiskuje dokumente, ki jih sme brati, in odgovarja iz njih.",
         "<strong>Opazujte, kako piše.</strong> Ko agent napiše poročilo, vidite, kako besedilo prihaja, medtem ko piše. Ustavite ga kadarkoli in nič se ne shrani.",
         "<strong>Pomočnik ob vsakem dokumentu.</strong> Pritisnite <strong>Pomočnik</strong> na katerem koli odprtem dokumentu in prosite za spremembo; agent ureja stran, ki si jo ogledujete.",
-        "<strong>Žive preglednice.</strong> Agent izpolnjuje ali ureja preglednico, medtem ko vi gledate, kako se celice spreminjajo, in vsi vidijo, kdo je v njej."
+        "<strong>Žive spreadsheeti.</strong> Agent izpolnjuje ali ureja spreadsheet, medtem ko vi gledate, kako se celice spreminjajo, in vsi vidijo, kdo je v njem."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Osnutki agentov čakajo na vas.</strong> Kar agent napiše kot osnutek, je označeno za pregled. Vidite spremembe, zahtevate druge v komentarju ali objavite.",
-        "<strong>Vsaka sprememba je različica.</strong> Vrnite se na katero koli prejšnjo različico, naredil jo je človek ali agent. Preglednice same shranijo eno, preden se zgodi karkoli uničujočega.",
+        "<strong>Vsaka sprememba je različica.</strong> Vrnite se na katero koli prejšnjo različico, naredil jo je človek ali agent. Spreadsheeti same shranijo eno, preden se zgodi karkoli uničujočega.",
         "<strong>Brisanje vpraša dvakrat,</strong> kadar bi za vse odstranilo mapo polno dela."
       ]
     },
@@ -63,7 +63,7 @@
         "Z desnim klikom kliknite povzetek, izberite <strong>Deljenje…</strong> in ga delite s sodelavcem."
       ],
       "after": [
-        "Vsak korak je razložen v vodnikih: <documents>Dokumenti</documents>, <spreadsheets>Preglednice</spreadsheets> in <folderSync>Sinhronizacija dokumentov z računalnikom</folderSync>."
+        "Vsak korak je razložen v vodnikih: <documents>Dokumenti</documents>, <spreadsheets>Spreadsheeti</spreadsheets> in <folderSync>Sinhronizacija dokumentov z računalnikom</folderSync>."
       ]
     }
   },

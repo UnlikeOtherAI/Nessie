@@ -39,7 +39,8 @@ export {
   useUpdateColumn, useUpdateTable,
 } from './api-tables'
 export {
-  useDeleteTableView, useSaveTableView, useTableHistory, useTableQuery, useTableQueryDraft, useTableRecordPages,
+  refreshAfterRowWrites, useDeleteTableView, useSaveTableView, useTableHistory, useTableQuery, useTableQueryDraft,
+  useTableRecordPages,
   useTableViews, useUpdateTableView, useWriteTableRows,
 } from './api-rows'
 export { exportTable, useExportTable, usePreviewTableImport, useStartTableImport, useTableImport } from './api-transfer'

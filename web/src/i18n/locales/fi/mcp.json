@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
         "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä",
-        "documentsRead": "Tietämystilat, dokumentit ja taulukot",
+        "documentsRead": "Tietämystilat, dokumentit ja spreadsheetit",
         "documentsWrite": "Niiden luonnostelu ja muokkaus sekä julkaisun pyytäminen",
         "clientsRead": "Asiakkaiden postilaatikko, kontaktit, kontaktilistat, uutiskirjeet ja yhteydenottolomakkeet",
         "clientsWrite": "Muistiinpanot, keskustelujen ottaminen, osoittaminen ja sulkeminen, kontaktilistat ja uutiskirjeiden valmistelu",

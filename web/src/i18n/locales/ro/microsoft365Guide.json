@@ -38,7 +38,7 @@
     "items": [
       "<strong>Outlook Calendar</strong>: listează și citesc evenimentele, văd când sunteți ocupat, creează, modifică și anulează evenimente și răspund la invitații.",
       "<strong>Microsoft Teams</strong>: listează chaturile, echipele și canalele, citesc mesajele recente și trimit un mesaj într-un chat sau într-un canal. Asistentul personal poate crea și un link de întâlnire Teams sau poate începe un apel cu el.",
-      "<strong>OneDrive</strong>: caută în OneDrive, listează folderele și citesc un document, un PDF, o foaie de calcul sau un fișier text.",
+      "<strong>OneDrive</strong>: caută în OneDrive, listează folderele și citesc un document, un PDF, un spreadsheet sau un fișier text.",
       "<strong>SharePoint</strong>: găsesc site-urile pe care le puteți deschide, listează bibliotecile lor de documente și citesc fișierele.",
       "<strong>Microsoft Excel</strong>: citesc celulele dintr-un registru, adaugă rânduri și modifică celule."
     ]

@@ -11,7 +11,7 @@
   "firstTime": {
     "title": "Mějte seznamy svého týmu v tabulkách",
     "body": "Tabulka je seznam se sloupcem pro každý údaj: zákazníci, provozovny, zásoby, uchazeči. Vy i vaši agenti ji můžete filtrovat, počítat a udržovat aktuální, ať je jakkoli dlouhá.",
-    "import": "Importovat tabulku nebo CSV",
+    "import": "Importovat spreadsheet nebo CSV",
     "empty": "Začít prázdnou tabulkou",
     "canDoTitle": "Co s ní můžete dělat",
     "canDo": {
@@ -19,6 +19,10 @@
       "agents": "Agenti doplňují, co najdou, a odškrtávají, co udělali.",
       "export": "Kdykoli ji vyexportovat do Excelu."
     }
+  },
+  "projectEmpty": {
+    "body": "Tento projekt zatím nemá žádné tabulky.",
+    "create": "Vytvořit první tabulku"
   },
   "preparing": {
     "title": "Připravujeme Tabulky pro váš tým…",
@@ -55,8 +59,8 @@
       "body": "Seznam se sloupcem pro každý údaj, který vy i vaši agenti filtrujete, počítáte a udržujete aktuální."
     },
     "spreadsheets": {
-      "title": "Tabulky a sešity",
-      "body": "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku. Sešit použijte pro vzorce a rozvržení. Sešit lze převést na tabulku a tabulku vyexportovat do Excelu."
+      "title": "Tabulky a spreadsheety",
+      "body": "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku. Spreadsheet použijte pro vzorce a rozvržení. Spreadsheet lze převést na tabulku a tabulku vyexportovat do Excelu."
     },
     "who": {
       "title": "Kdo může tabulku používat",

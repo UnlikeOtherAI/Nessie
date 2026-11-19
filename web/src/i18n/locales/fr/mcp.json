@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projets, tableaux et tickets, avec leurs commentaires, fichiers, libellés, types et listes de contrôle",
         "boardsWrite": "Création, modification et déplacement de tickets, et tout ce qu’ils contiennent",
-        "documentsRead": "Espaces de connaissances, documents et tableurs",
+        "documentsRead": "Espaces de connaissances, documents et spreadsheets",
         "documentsWrite": "Rédaction et modification de ceux-ci, et demande de publication d’un document",
         "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les newsletters et les formulaires de contact",
         "clientsWrite": "Notes, prise en charge, attribution et clôture des conversations, listes de contacts et préparation des newsletters",

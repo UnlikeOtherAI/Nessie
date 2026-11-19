@@ -1,19 +1,19 @@
 {
-  "intro": "Les tableurs de Nessie se trouvent dans Documents, à côté de tout ce que votre équipe rédige. Plusieurs personnes et agents peuvent travailler simultanément dans le même tableur, chaque modification est visible en direct, et des versions sont prises pour vous afin qu’une erreur ne soit jamais définitive.",
+  "intro": "Les spreadsheets de Nessie se trouvent dans Documents, à côté de tout ce que votre équipe rédige. Plusieurs personnes et agents peuvent travailler simultanément dans le même spreadsheet, chaque modification est visible en direct, et des versions sont prises pour vous afin qu’une erreur ne soit jamais définitive.",
   "sections": {
     "find": {
       "title": "Où le trouver",
       "items": [
-        "Ouvrez <strong>Docs</strong> dans la barre de gauche, rendez-vous dans un dossier et ouvrez un tableur. Les tableurs portent une icône de grille.",
+        "Ouvrez <strong>Docs</strong> dans la barre de gauche, rendez-vous dans un dossier et ouvrez un spreadsheet. Les spreadsheets portent une icône de grille.",
         "Dans un projet, ouvrez <strong>Docs</strong> dans le menu du projet.",
-        "La barre en bas d’un tableur ouvert regroupe ses actions : trier, filtrer, rechercher, <strong>Enregistrer une version</strong>, <strong>Historique</strong>, <strong>Exporter</strong> et <strong>Plein écran</strong>."
+        "La barre en bas d’un spreadsheet ouvert regroupe ses actions : trier, filtrer, rechercher, <strong>Enregistrer une version</strong>, <strong>Historique</strong>, <strong>Exporter</strong> et <strong>Plein écran</strong>."
       ]
     },
     "create": {
-      "title": "Créer un tableur",
+      "title": "Créer un spreadsheet",
       "steps": [
         "Ouvrez le dossier où il doit aller.",
-        "Appuyez sur <strong>Nouveau</strong> → <strong>Tableur</strong>.",
+        "Appuyez sur <strong>Nouveau</strong> → <strong>Spreadsheet</strong>.",
         "Saisissez un <strong>Titre</strong> et appuyez sur <strong>Créer</strong>. La grille vide s’ouvre."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Importer un fichier Excel ou CSV",
       "steps": [
         "Ouvrez le dossier et choisissez <strong>Nouveau</strong> → <strong>Téléverser…</strong>, ou faites glisser le fichier sur le dossier.",
-        "Choisissez un fichier .xlsx, .csv ou .tsv. Il devient un tableur modifiable ici.",
+        "Choisissez un fichier .xlsx, .csv ou .tsv. Il devient un spreadsheet modifiable ici.",
         "Lisez la note lorsque l’importation se termine : <strong>Importé sans rien perdre.</strong>, ou une liste de ce que cette version ne peut pas reprendre."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Travailler dans la grille",
       "items": [
-        "<strong>Formules et mise en forme.</strong> Les formules, les formats de nombres, les polices, les couleurs, les bordures, les lignes et colonnes figées, ainsi que plusieurs feuilles dans un même tableur, fonctionnent toutes. <strong>Format</strong> affiche ou masque la barre d’outils de mise en forme.",
+        "<strong>Formules et mise en forme.</strong> Les formules, les formats de nombres, les polices, les couleurs, les bordures, les lignes et colonnes figées, ainsi que plusieurs feuilles dans un même spreadsheet, fonctionnent toutes. <strong>Format</strong> affiche ou masque la barre d’outils de mise en forme.",
         "<strong>Trier.</strong> Sélectionnez une plage et appuyez sur <strong>Trier…</strong>. Triez selon une ou plusieurs colonnes, et cochez <strong>Les données ont une ligne d’en-tête</strong> pour conserver les intitulés en haut.",
         "<strong>Filtrer.</strong> <strong>Filtrer</strong> ajoute un filtre à chaque colonne. Filtrez par les valeurs que vous cochez, ou selon une condition comme <strong>Supérieur à</strong> ou <strong>Le texte contient</strong>. La bande au-dessus de la grille liste les filtres utilisés ; <strong>Tout effacer</strong> les supprime.",
         "<strong>Rechercher &amp; remplacer.</strong> Recherchez dans cette feuille, dans toutes les feuilles ou dans une plage, avec des options pour respecter la casse, faire correspondre des cellules entières, rechercher dans les formules ou utiliser des expressions régulières.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Travailler ensemble",
       "text": [
-        "Toute personne qui a le tableur ouvert voit les modifications des autres au moment où elles se produisent, et voit en haut qui y travaille. Si votre connexion est coupée, vous pouvez continuer à saisir : vos modifications attendent, puis sont envoyées dès que vous êtes de nouveau en ligne."
+        "Toute personne qui a le spreadsheet ouvert voit les modifications des autres au moment où elles se produisent, et voit en haut qui y travaille. Si votre connexion est coupée, vous pouvez continuer à saisir : vos modifications attendent, puis sont envoyées dès que vous êtes de nouveau en ligne."
       ]
     },
     "versions": {
       "title": "Versions et retour en arrière",
       "text": [
-        "Un tableur n’a ni brouillon ni bouton Publier : ce que vous saisissez est enregistré immédiatement. Les versions sont votre filet de sécurité."
+        "Un spreadsheet n’a ni brouillon ni bouton Publier : ce que vous saisissez est enregistré immédiatement. Les versions sont votre filet de sécurité."
       ],
       "items": [
         "<strong>Enregistrer une version</strong> conserve une version nommée à laquelle vous pouvez revenir.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Les agents dans les tableurs",
+      "title": "Les agents dans les spreadsheets",
       "text": [
-        "Demandez à un agent, dans une conversation, de compléter, de mettre en ordre ou de vérifier un tableur. Il travaille dans le même tableur en direct que celui que vous avez ouvert, de sorte que vous voyez les cellules changer. Les modifications d’un agent ne sont pas mises en attente d’approbation : ce sont les versions automatiques qui vous permettent de les annuler, et la bannière vous indique quel agent a fait quoi."
+        "Demandez à un agent, dans une conversation, de compléter, de mettre en ordre ou de vérifier un spreadsheet. Il travaille dans le même spreadsheet en direct que celui que vous avez ouvert, de sorte que vous voyez les cellules changer. Les modifications d’un agent ne sont pas mises en attente d’approbation : ce sont les versions automatiques qui vous permettent de les annuler, et la bannière vous indique quel agent a fait quoi."
       ]
     },
     "good": {
       "title": "Bon à savoir",
       "items": [
         "Les cellules fusionnées d’un fichier importé sont conservées dans le fichier, mais ne sont pas affichées comme fusionnées. La validation des données, les commentaires de cellules, les graphiques, les images et les tableaux croisés dynamiques ne sont pas encore pris en charge.",
-        "Un tableur suit les accès du dossier dans lequel il se trouve, comme tout autre document. Voir <documents>Qui peut voir quoi</documents>.",
-        "Une modification d’un tableur ne réveille pas un agent qui surveille les changements du dossier."
+        "Un spreadsheet suit les accès du dossier dans lequel il se trouve, comme tout autre document. Voir <documents>Qui peut voir quoi</documents>.",
+        "Une modification d’un spreadsheet ne réveille pas un agent qui surveille les changements du dossier."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Un tableur avec un filtre sur la colonne Propriétaire, une bannière de version automatique, la barre de mise en forme et la barre d’actions.",
+      "alt": "Un spreadsheet avec un filtre sur la colonne Propriétaire, une bannière de version automatique, la barre de mise en forme et la barre d’actions.",
       "caption": "Un filtre en cours d’utilisation, et la bannière d’une version prise par Nessie avant qu’un agent ne supprime des lignes."
     },
     "phone": {
-      "alt": "Le même tableur sur un téléphone.",
-      "caption": "Les tableurs fonctionnent aussi sur les téléphones."
+      "alt": "Le même spreadsheet sur un téléphone.",
+      "caption": "Les spreadsheets fonctionnent aussi sur les téléphones."
     }
   }
 }

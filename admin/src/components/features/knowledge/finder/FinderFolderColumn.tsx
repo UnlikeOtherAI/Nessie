@@ -32,6 +32,7 @@ import {
   type FinderSelectionEvent,
 } from './finder-selection'
 import { NewFolderRow } from './NewFolderRow'
+import { TablesIcon } from '../../tables/TablesIcon'
 import type { useFinderDrag } from './useFinderDrag'
 import { useFinderKeyboard } from './useFinderKeyboard'
 import type { FinderMenus } from './FinderContextMenus'
@@ -287,6 +288,8 @@ type FinderFolderHostProps = {
   selection: FinderSelection
   /** Project scope only: the project's other root folders, above its own rows. */
   siblingSpaces: KnowledgeSpaceRecord[]
+  /** Project scope only: the project's Tables, the first of those rows. */
+  onOpenTables?: () => void
   spaceId: string
   /** The Finder's one upload queue: where a drop on this column goes. */
   uploads?: UploadQueue
@@ -323,6 +326,7 @@ export const FinderFolderHost = ({
   rows,
   selection,
   siblingSpaces,
+  onOpenTables,
   spaceId,
 }: FinderFolderHostProps) => {
   const { t } = useTranslation('knowledgeFinder')
@@ -376,9 +380,14 @@ export const FinderFolderHost = ({
       emptyLabel={canWrite ? t('emptyWritable', { newAction: t('new') }) : t('empty')}
       emptyContent={emptyContent}
       query={query}
-      leadingRows={siblingSpaces.length > 0
+      leadingRows={siblingSpaces.length > 0 || onOpenTables
         ? (
           <RowList label={t('otherProjectFolders')} role="listbox" variant="finder">
+            {onOpenTables ? (
+              <FinderRow chevron columnActive={false} id="virtual:tables" kind="virtual"
+                leading={<TablesIcon className="h-4 w-4 text-[color:var(--tx3)]" />} onOpen={onOpenTables}
+                tabIndex={-1} title={t('tables')} variant="root" />
+            ) : null}
             {/* A sibling root folder is one of the only two places a *different*
                 root can be dropped on, so it is a cross-root transfer target
                 (transfer.md §1); the other is the root column. */}

@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Nastavite svojega prvega agenta za raziskave",
-    "text": "Začnite z nečim, kar že imate: preglednico podjetij v Dokumentih. Agent za raziskave jo prebere, vsako podjetje preveri na spletu, shrani, kar najde, v CRM in vsakemu vrednemu stika napiše prvo sporočilo. Sporočila čakajo na osebo v Odhodnem nabiralniku.",
+    "text": "Začnite z nečim, kar že imate: spreadsheet podjetij v Dokumentih. Agent za raziskave ga prebere, vsako podjetje preveri na spletu, shrani, kar najde, v CRM in vsakemu vrednemu stika napiše prvo sporočilo. Sporočila čakajo na osebo v Odhodnem nabiralniku.",
     "steps": [
       "Ustvarite skupnega agenta in mu povejte nalogo: raziskuj, beleži, pripravi, nikoli ne pošiljaj.",
       "Mapo z vašim seznamom in vašo ponudbo delite z agentom ter mu dovolite iskanje po spletu.",

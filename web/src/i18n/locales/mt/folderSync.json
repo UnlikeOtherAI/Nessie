@@ -35,7 +35,7 @@
         "<strong>Folders</strong> jidhru bħala folders, wieħed għal kull spazju u proġett li tista’ taqra, bid-dokumenti tiegħek stess taħt Id-dokumenti tiegħi.",
         "<strong>Fajls mgħobbija</strong> iżommu l-format oriġinali tagħhom, u jsinkronizzaw it-tnejn li huma meta tista’ teditjahom.",
         "<strong>Dokumenti</strong> isiru fajls Markdown (.md) u jsinkronizzaw it-tnejn. Dokument b’formattar li fajl Markdown ma jistax iżommu jkun read-only fuq il-kompjuter.",
-        "<strong>Fuljetti</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata tagħhom, u huma ta’ qari biss fuq il-kompjuter. Editjahom f’Nessie."
+        "<strong>Spreadsheets</strong> isiru fajls .xlsx tal-aħħar verżjoni salvata tagħhom, u huma ta’ qari biss fuq il-kompjuter. Editjahom f’Nessie."
       ],
       "after": [
         "Mhux ikkupjati: id-dokumenti tal-aġenti stess, dokumenti maqsuma miegħek wieħed wieħed, dokumenti arkivjati, links u shortcuts, u fajls akbar minn 5 GB. Spreadsheet ġdid jidher ladarba tiġi ssejvjata l-ewwel verżjoni tiegħu."

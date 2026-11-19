@@ -1,19 +1,19 @@
 {
-  "intro": "Tá scarbhileoga in Nessie sna Doiciméid, in aice leis gach rud eile a scríobhann d’fhoireann. Is féidir le roinnt daoine agus gníomhairí oibriú sa scarbhileog chéanna ag an am céanna, tá gach athrú beo, agus déantar leaganacha duit ionas nach mbíonn botún críochnaithe riamh.",
+  "intro": "Tá spreadsheets in Nessie sna Doiciméid, in aice leis gach rud eile a scríobhann d’fhoireann. Is féidir le roinnt daoine agus gníomhairí oibriú sa spreadsheet céanna ag an am céanna, tá gach athrú beo, agus déantar leaganacha duit ionas nach mbíonn botún críochnaithe riamh.",
   "sections": {
     "find": {
       "title": "Cá bhfaighear é",
       "items": [
-        "Oscail <strong>Docs</strong> sa chliathán ar thaobh na láimhe clé, téigh go fillteán agus oscail scarbhileog. Tá deilbhín grid ar scarbhileoga.",
+        "Oscail <strong>Docs</strong> sa chliathán ar thaobh na láimhe clé, téigh go fillteán agus oscail spreadsheet. Tá deilbhín grid ar spreadsheets.",
         "I dtionscadal, oscail <strong>Docs</strong> i roghchlár an tionscadail.",
-        "Coinníonn an barra ag bun scarbhileoige oscailte a gníomhartha: sórtáil, scagadh, aimsigh, <strong>Sábháil leagan</strong>, <strong>Stair</strong>, <strong>Easpórtáil</strong> agus <strong>Lánscáileán</strong>."
+        "Coinníonn an barra ag bun spreadsheet oscailte a gníomhartha: sórtáil, scagadh, aimsigh, <strong>Sábháil leagan</strong>, <strong>Stair</strong>, <strong>Easpórtáil</strong> agus <strong>Lánscáileán</strong>."
       ]
     },
     "create": {
-      "title": "Cruthaigh scarbhileog",
+      "title": "Cruthaigh spreadsheet",
       "steps": [
         "Oscail an fillteán ar cheart dó dul ann.",
-        "Brúigh <strong>Nua</strong> → <strong>Scarbhileog</strong>.",
+        "Brúigh <strong>Nua</strong> → <strong>Spreadsheet</strong>.",
         "Clóscríobh <strong>Teideal</strong> agus brúigh <strong>Cruthaigh</strong>. Osclaítear an greille folamh."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Tabhair isteach comhad Excel nó CSV",
       "steps": [
         "Oscail an fillteán agus roghnaigh <strong>Nua</strong> → <strong>Uaslódáil…</strong>, nó tarraing an comhad ar an bhfillteán.",
-        "Roghnaigh comhad .xlsx, .csv nó .tsv. Is scarbhileog é a bhfuil tú in ann a chur in eagar anseo.",
+        "Roghnaigh comhad .xlsx, .csv nó .tsv. Is spreadsheet é a bhfuil tú in ann a chur in eagar anseo.",
         "Léigh an nóta nuair a chríochnaíonn an iompórtáil: <strong>Iompórtáilte gan rud ar bith a chaill.</strong>, nó liosta de rud ar bith nach féidir leis an leagan seo a iompar."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Oibrigh sa ghreille",
       "items": [
-        "<strong>Foirmlí agus formáidiú.</strong> Oibríonn foirmlí, formáidí uimhreacha, clónna, dathanna, teorainneacha, sraitheanna agus colúin reoite, agus roinnt leathanach i scarbhileog amháin. Taispeánann nó folaíonn <strong>Formáid</strong> barra uirlisí an fhormáidithe.",
+        "<strong>Foirmlí agus formáidiú.</strong> Oibríonn foirmlí, formáidí uimhreacha, clónna, dathanna, teorainneacha, sraitheanna agus colúin reoite, agus roinnt leathanach i spreadsheet amháin. Taispeánann nó folaíonn <strong>Formáid</strong> barra uirlisí an fhormáidithe.",
         "<strong>Sórtáil.</strong> Roghnaigh raon agus brúigh <strong>Sórtáil…</strong>. Sórtáil de réir colún amháin nó níos mó, agus tic <strong>Tá sraith ceannteideal ag na sonraí</strong> chun na ceannteidil a choinneáil ag barr.",
         "<strong>Scagaire.</strong> Cuireann <strong>Scagaire</strong> scagaire le gach colún. Scag de réir na luachanna a thic tú, nó de réir coinníll mar <strong>Níos mó ná</strong> nó <strong>Téacs ina bhfuil</strong>. Liostálann an stiall os cionn na greille na scagairí in úsáid; baineann <strong>Glan uile</strong> iad.",
         "<strong>Aimsigh &amp; cuir in ionad.</strong> Cuardaigh an bileog seo, gach bileog nó raon, le roghanna chun cás a mheaitseáil, cealla iomlána a mheaitseáil, cuardach laistigh de fhoirmlí nó úsáid abairtí rialta.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Oibrigh ann le chéile",
       "text": [
-        "Feiceann gach duine a bhfuil an scarbhileog oscailte aige athruithe a chéile de réir mar a tharlaíonn siad, agus feiceann sé cé atá ann ag barr. Má théann do nasc as, is féidir leat leanúint de bheith ag clóscríobh: fanann do chuid eagarthóireachtaí agus seoltar iad nuair a bhíonn tú ar líne arís."
+        "Feiceann gach duine a bhfuil an spreadsheet oscailte aige athruithe a chéile de réir mar a tharlaíonn siad, agus feiceann sé cé atá ann ag barr. Má théann do nasc as, is féidir leat leanúint de bheith ag clóscríobh: fanann do chuid eagarthóireachtaí agus seoltar iad nuair a bhíonn tú ar líne arís."
       ]
     },
     "versions": {
       "title": "Leaganacha agus dul ar ais",
       "text": [
-        "Níl dréacht ag scarbhileog agus níl Foilsigh aici: sábháiltear an méid a chlóscríobhann tú díreach. Is é líonra sábháilteachta na leaganacha atá agat."
+        "Níl dréacht ag spreadsheet agus níl Foilsigh aige: sábháiltear an méid a chlóscríobhann tú díreach. Is é líonra sábháilteachta na leaganacha atá agat."
       ],
       "items": [
         "<strong>Sábháil leagan</strong> sábhálann leagan ainmnithe ar féidir leat filleadh air.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Gníomhairí i scarbhileoga",
+      "title": "Gníomhairí i spreadsheets",
       "text": [
-        "Iarr ar ghníomhaire i gcomhrá scarbhileog a líonadh, a ghlanadh nó a sheiceáil. Oibríonn sé sa scarbhileog bheo chéanna atá oscailte agat, ionas go bhfeiceann tú na cealla ag athrú. Ní choinnítear eagarthóireachtaí gníomhaire le haghaidh ceadaithe: is iad na leaganacha uathoibríocha a ligeann duit iad a chúlghairm, agus insíonn an meabhrán duit cén gníomhaire a rinne cad."
+        "Iarr ar ghníomhaire i gcomhrá spreadsheet a líonadh, a ghlanadh nó a sheiceáil. Oibríonn sé sa spreadsheet beo céanna atá oscailte agat, ionas go bhfeiceann tú na cealla ag athrú. Ní choinnítear eagarthóireachtaí gníomhaire le haghaidh ceadaithe: is iad na leaganacha uathoibríocha a ligeann duit iad a chúlghairm, agus insíonn an meabhrán duit cén gníomhaire a rinne cad."
       ]
     },
     "good": {
       "title": "Go maith le fios",
       "items": [
         "Coinnítear cealla cumaisc ó chomhad iompórtáilte sa chomhad ach ní thaispeántar mar chumaisc iad. Níl tacaíocht ar fáil fós do bhailíochtú sonraí, do thuairimí cille, do chairteanna, d’íomhánna nó do thábla pivot.",
-        "Leanann scarbhileog rochtain an fhillteáin ina bhfuil sí, mar aon doiciméad eile. Féach <documents>Cé a fheiceann cad</documents>.",
-        "Ní dhúisíonn athrú ar scarbhileog gníomhaire a bhreathnaíonn ar athruithe ar an bhfillteán."
+        "Leanann spreadsheet rochtain an fhillteáin ina bhfuil sé, mar aon doiciméad eile. Féach <documents>Cé a fheiceann cad</documents>.",
+        "Ní dhúisíonn athrú ar spreadsheet gníomhaire a bhreathnaíonn ar athruithe ar an bhfillteán."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Scarbhileog le scagaire ar cholún an Úinéara, meabhrán leagan uathoibríoch, barra uirlisí an fhormáidithe agus barra na ngníomhartha.",
+      "alt": "Spreadsheet le scagaire ar cholún an Úinéara, meabhrán leagan uathoibríoch, barra uirlisí an fhormáidithe agus barra na ngníomhartha.",
       "caption": "Scagaire in úsáid, agus an meabhrán do leagan a thóg Nessie sular scrios gníomhaire sraitheanna."
     },
     "phone": {
-      "alt": "An scarbhileog chéanna ar ghuthán.",
-      "caption": "Oibríonn scarbhileoga ar ghuthanna freisin."
+      "alt": "An spreadsheet céanna ar ghuthán.",
+      "caption": "Oibríonn spreadsheets ar ghuthanna freisin."
     }
   }
 }

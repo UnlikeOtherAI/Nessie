@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Configurați primul dvs. agent de cercetare",
-    "text": "Începeți cu ceva ce aveți deja: o foaie de calcul cu firme, în Documente. Un agent de cercetare o citește, verifică fiecare firmă pe web, păstrează ce a găsit în CRM și scrie un prim mesaj pentru fiecare firmă care merită contactată. Mesajele așteaptă o persoană în Cutia de ieșire.",
+    "text": "Începeți cu ceva ce aveți deja: un spreadsheet cu firme, în Documente. Un agent de cercetare îl citește, verifică fiecare firmă pe web, păstrează ce a găsit în CRM și scrie un prim mesaj pentru fiecare firmă care merită contactată. Mesajele așteaptă o persoană în Cutia de ieșire.",
     "steps": [
       "Creați un agent partajat și spuneți-i sarcina: cercetează, înregistrează, pregătește, niciodată nu trimite.",
       "Partajați dosarul cu lista dvs. și oferta dvs. cu agentul și lăsați-l să caute pe web.",

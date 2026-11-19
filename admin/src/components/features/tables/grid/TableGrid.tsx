@@ -26,6 +26,7 @@ import { useGridController } from './useGridController'
 import { useGridLayout } from './useGridLayout'
 import { useAddRowRequest, type GridRows } from './useGridRows'
 import { useOpenView } from './useOpenView'
+import { useOptimisticCells } from './useOptimisticCells'
 import { useRowWrites } from './useRowWrites'
 import { useCellFlash, type TableLive } from '../query/live/useTableLiveChanges'
 
@@ -58,11 +59,14 @@ export const TableGrid = ({
     return allColumns.filter((column) => !hidden.has(column.key))
   }, [allColumns, state.parts.hidden])
   const layout = useGridLayout(detail, view)
-  const widths = columns.map(layout.widthOf)
+  // One array for as long as the widths hold, so a row redraws only when its own cells change.
+  const widthsKey = columns.map(layout.widthOf).join(',')
+  const widths = useMemo(() => widthsKey ? widthsKey.split(',').map(Number) : [], [widthsKey])
   const writes = useRowWrites(detail)
+  const cells = useOptimisticCells(data.rows, writes)
   const rename = useUpdateColumn(detail.table.id)
   const reorder = useReorderColumns(detail.table.id)
-  const { rows } = data
+  const { rows } = cells
   const scrollRef = useRef<HTMLDivElement>(null)
   const [selection, setSelection] = useState<RowSelection>(NO_SELECTION)
   const [menu, setMenu] = useState<{ column: GridColumn; anchor: RefObject<HTMLElement | null> } | null>(null)
@@ -90,7 +94,7 @@ export const TableGrid = ({
     if (left < element.scrollLeft + fixed) element.scrollLeft = left - fixed
     else if (right > element.scrollLeft + element.clientWidth) element.scrollLeft = right - element.clientWidth
   }
-  const controller = useGridController({ canEdit, columns, locale, reveal, rows, writes, yesNo })
+  const controller = useGridController({ canEdit, columns, locale, reveal, rows, save: cells.save, writes, yesNo })
 
   // A row just added: once it is among the rows, the cursor goes into its first cell.
   useEffect(() => {

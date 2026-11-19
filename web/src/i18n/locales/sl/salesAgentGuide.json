@@ -22,7 +22,7 @@
       },
       {
         "term": "Vir v Dokumentih",
-        "meaning": "Mapa, ki hrani vaš seznam podjetij, deljena z agentom pod <strong>Agenti z dostopom</strong>, skupaj z njegovima orodjema <strong>Baza znanja</strong> in <strong>Preglednice</strong> za branje."
+        "meaning": "Mapa, ki hrani vaš seznam podjetij, deljena z agentom pod <strong>Agenti z dostopom</strong>, skupaj z njegovima orodjema <strong>Baza znanja</strong> in <strong>Spreadsheeti</strong> za branje."
       },
       {
         "term": "Orodja za raziskave",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Preden začnete",
     "items": [
-      "Vaš seznam podjetij v Dokumentih: preglednica z eno vrstico na podjetje in idealno stabilnim ID-jem za vsako vrstico. Glejte <spreadsheets>Preglednice</spreadsheets>.",
+      "Vaš seznam podjetij v Dokumentih: spreadsheet z eno vrstico na podjetje in idealno stabilnim ID-jem za vsako vrstico. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
       "Kratek dokument, ki pove, kaj prodajate in kaj smete trditi: izdelki, kaj počnejo in česa ne obljubljati. Sporočila agenta ne smejo navajati ničesar, česar ni v njem.",
       "CRM vaše ekipe. Glejte <crm>Stiki in CRM</crm>.",
       "Kanal e-pošte ali telefonska številka v Clients, s katerih bodo odšla sporočila. Glejte <channels>Kanali za stranke</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Odprite <strong>Dokumenti</strong> in mapo, ki hrani seznam in vaš dokument s ponudbo.",
       "Odprite <strong>Deljenje in nastavitve</strong>. Pod <strong>Agenti z dostopom</strong> izberite agenta in počakajte, da izgine <strong>Shranjujem…</strong>.",
-      "Na zavihku <strong>Dostop</strong> agenta preverite, ali sta orodji <strong>Baza znanja</strong> in <strong>Preglednice</strong> vklopljeni. Brez njiju agent ne more odpreti mape, ki mu je bila dana."
+      "Na zavihku <strong>Dostop</strong> agenta preverite, ali sta orodji <strong>Baza znanja</strong> in <strong>Spreadsheeti</strong> vklopljeni. Brez njiju agent ne more odpreti mape, ki mu je bila dana."
     ],
     "after": [
       "Delite samo eno mapo, ki jo naloga potrebuje, ne celotnega prostora. Agent vidi samo tisto, kar mu delite."
@@ -199,7 +199,7 @@
       "<strong>Stiki pripadajo tja, kjer so bili najdeni.</strong> Javni nabiralnik ali številka za rezervacije lokala pripada lokalu, ne njegovemu lastniku: hranite jo pri podjetju, ne na osebnem zapisu. Brez ugibanih naslovov.",
       "<strong>Pišite tistemu, ki bere naslov.</strong> Če nihče ne ve, kdo bere nabiralnik lokala, naslovite lokal, ne imenovane osebe.",
       "<strong>Datumi pomenijo to, kar pravijo.</strong> Datum registracije podjetja ni datum, ko je njegov lastnik prevzel ta lokal.",
-      "<strong>Zdaj posluje, zdaj preverjeno.</strong> Stanje v preglednici je staro; trenutni jedilnik ali delovni čas sta dokaz.",
+      "<strong>Zdaj posluje, zdaj preverjeno.</strong> Stanje v spreadsheetu je staro; trenutni jedilnik ali delovni čas sta dokaz.",
       "<strong>Vsako dejstvo ima vir:</strong> naslov, datum branja in kako prepričan je agent. Zapisano je tudi, česa ni mogel najti.",
       "<strong>Zavrnjena podjetja se ohranijo.</strong> Zaprto, podvojeno ali zunaj obsega – raziskava in razlog ostaneta v CRM-ju.",
       "<strong>Zapisi se iščejo, preden se ustvarijo,</strong> po imenu, naslovu in matični številki podjetja.",

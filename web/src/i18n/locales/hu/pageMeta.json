@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumentumok",
-        "summary": "Írjon, ossza meg és szinkronizáljon dokumentumokat és táblázatokat emberekkel és ügynökökkel."
+        "summary": "Írjon, ossza meg és szinkronizáljon dokumentumokat és spreadsheeteket emberekkel és ügynökökkel."
       },
       "clients": {
         "label": "Ügyfelek és értékesítés",
@@ -178,9 +178,9 @@
       "summary": "Rendezzen, írjon, osszon meg és tekintsen át dokumentumokat és fájlokat, amelyeken emberek és ügynökök együtt dolgoznak."
     },
     "spreadsheets": {
-      "navLabel": "Táblázatok",
-      "title": "Táblázatok",
-      "summary": "Hozzon létre, importáljon, szerkesszen és exportáljon táblázatokat, amelyeken emberek és ügynökök egyszerre dolgoznak."
+      "navLabel": "Spreadsheetek",
+      "title": "Spreadsheetek",
+      "summary": "Hozzon létre, importáljon, szerkesszen és exportáljon spreadsheeteket, amelyeken emberek és ügynökök egyszerre dolgoznak."
     },
     "tablesGuide": {
       "navLabel": "Adattáblák",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Megosztott dokumentumok",
       "title": "Megosztott dokumentumok, amelyeken az ügynökei is dolgozhatnak",
-      "summary": "Egy hely a csapat dokumentumainak, táblázatainak és fájljainak, ahol az ügynökök Ön mellett, ugyanazon hozzáférési szabályok szerint olvasnak és írnak."
+      "summary": "Egy hely a csapat dokumentumainak, spreadsheetjeinek és fájljainak, ahol az ügynökök Ön mellett, ugyanazon hozzáférési szabályok szerint olvasnak és írnak."
     },
     "development": {
       "navLabel": "Szoftverfejlesztés",

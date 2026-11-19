@@ -38,7 +38,7 @@
     "items": [
       "<strong>Outlook Calendar</strong> : lister et lire vos événements, voir quand vous êtes occupé, créer, modifier et annuler des événements, et répondre aux invitations.",
       "<strong>Microsoft Teams</strong> : lister vos conversations, équipes et canaux, lire leurs messages récents et envoyer un message dans une conversation ou un canal. Votre assistant personnel peut aussi créer un lien de réunion Teams ou lancer un appel avec.",
-      "<strong>OneDrive</strong> : rechercher dans votre OneDrive, lister ses dossiers et lire un document, un PDF, une feuille de calcul ou un fichier texte.",
+      "<strong>OneDrive</strong> : rechercher dans votre OneDrive, lister ses dossiers et lire un document, un PDF, un spreadsheet ou un fichier texte.",
       "<strong>SharePoint</strong> : trouver les sites que vous pouvez ouvrir, lister leurs bibliothèques de documents et lire leurs fichiers.",
       "<strong>Microsoft Excel</strong> : lire des cellules d’un classeur, ajouter des lignes et modifier des cellules."
     ]

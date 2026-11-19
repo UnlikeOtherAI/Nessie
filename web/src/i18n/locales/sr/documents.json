@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti su mesto na kome vaš tim čuva ono što zapisuje: planove, beleške, tabele, wireframe-ove i svaki fajl koji otpremite. Ljudi i agenti rade u istim dokumentima, sa istim pravilima pristupa, a svaka izmena se čuva kao verzija na koju se možete vratiti.",
+  "intro": "Dokumenti su mesto na kome vaš tim čuva ono što zapisuje: planove, beleške, spreadsheete, wireframe-ove i svaki fajl koji otpremite. Ljudi i agenti rade u istim dokumentima, sa istim pravilima pristupa, a svaka izmena se čuva kao verzija na koju se možete vratiti.",
   "sections": {
     "find": {
       "title": "Gde ga pronaći",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Najnovije, Podeljeno sa mnom, Moji dokumenti, Agenti i prostori",
+      "title": "Najnovije, Podeljeno sa mnom, Moji dokumenti, Tabele, Agenti i prostori",
       "items": [
         "<strong>Najnovije</strong> — ono što ste vi i vaš tim najskorije menjali, najnovije prvo.",
         "<strong>Podeljeno sa mnom</strong> — dokumenti koje su drugi direktno podelili sa vama. Broj pored toga broji ih.",
         "<strong>Moji dokumenti</strong> — vaši sopstveni dokumenti. Vidite ih samo vi i osobe s kojima ih delite.",
+        "<strong>Tabele</strong> — spiskovi vašeg tima sa kolonom za svaku činjenicu, odvojeni od fascikli. Pogledajte <tables>tabele</tables>.",
         "<strong>Projekti</strong> — jedna fascikla za svaki projekat u kome ste. Svi u projektu je vide. Власници и администратори организације могу да читају и фасцикле пројеката у изабраном тиму без придруживања пројекту.",
         "<strong>Agenti</strong> — dokumenti koje svaki agent čuva. Ljudi koji mogu da vide agenta mogu da ih čitaju.",
         "<strong>Prostori</strong> — deljene fascikle za grupu ljudi, na primer jednu za celu firmu."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Napravite dokument, tabelu ili wireframe",
+      "title": "Napravite dokument, spreadsheet, tabelu ili wireframe",
       "steps": [
         "Otvorite fasciklu u koju treba da ide.",
-        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
-        "Ukucajte naslov. Novi dokument se otvara u uređivaču; tabela ili wireframe se otvara spreman za upotrebu."
+        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
+        "Ukucajte naslov. Novi dokument se otvara u uređivaču; spreadsheet ili wireframe se otvara spreman za upotrebu."
       ],
       "after": [
-        "Desni klik na prazan deo fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za svaki od njih."
+        "Desni klik na prazan deo fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju.",
+        "Tabela se ne čuva u fascikli: otvara se u odeljku <strong>Tabele</strong>, a ona napravljena u fascikli projekta pripada tom projektu."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Pregledi.</strong> PDF-ovi, slike, video, zvuk i tekstualne datoteke otvaraju se u Dokumentima. Ostale Office datoteke, knjige i duge datoteke otvaraju se kao čitljiv tekstualni pregled koji možete pretraživati; preuzmite datoteku za njen izvorni raspored.",
         "<strong>Word dokumenti.</strong> Otpremite .docx datoteku da biste njen tekst i osnovnu strukturu uvezli u Nessie dokument koji možete uređivati. Formatiranje se može razlikovati. Originalna datoteka ostaje dostupna za preuzimanje i nakon uređivanja dokumenta.",
-        "<strong>Fajlovi tabela.</strong> Otpremljen .xlsx, .csv ili .tsv fajl postaje tabela koju ovde možete menjati. Pogledajte <spreadsheets>Tabele</spreadsheets>.",
+        "<strong>Fajlovi spreadsheeta.</strong> Otpremljen .xlsx, .csv ili .tsv fajl postaje spreadsheet koji ovde možete menjati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Tekstualni fajlovi.</strong> Markdown, HTML i obični tekstualni fajlovi mogu se menjati na mestu sa <strong>Izmeni Markdown</strong>, <strong>Izmeni HTML</strong> ili <strong>Izmeni tekstualni fajl</strong>.",
         "<strong>Nova verzija fajla.</strong> Izaberite <strong>Otpremi novu verziju…</strong> iz menija fajla. Starije verzije ostaju u njegovoj istoriji.",
         "<strong>Arhive.</strong> Fajl .zip ili druga arhiva prikazuje svoj sadržaj sa <strong>Prikaži sadržaj arhive</strong>. <strong>Raspakuj</strong> ih smešta u novu fasciklu pored nje."
@@ -180,7 +182,7 @@
         "Pritisnite <strong>Preuzmi ZIP</strong>, <strong>Premesti u…</strong> ili <strong>Obriši</strong>."
       ],
       "after": [
-        "ZIP sadrži do 500 stavki i 60 MiB. Fascikle dolaze sa svim što u njima možete da vidite. Dokumenti dolaze kao Markdown ili HTML, tabele kao .xlsx, wireframe-ovi kao .wf.zip, a fajlovi onako kako su otpremljeni. Ako jedna stavka ne uspe da se premesti ili obriše, ostale ostaju završene, pa možete ponoviti ostale."
+        "ZIP sadrži do 500 stavki i 60 MiB. Fascikle dolaze sa svim što u njima možete da vidite. Dokumenti dolaze kao Markdown ili HTML, spreadsheeti kao .xlsx, wireframe-ovi kao .wf.zip, a fajlovi onako kako su otpremljeni. Ako jedna stavka ne uspe da se premesti ili obriše, ostale ostaju završene, pa možete ponoviti ostale."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Docs projekta",
       "text": [
-        "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Docs</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mesta. Svi u projektu mogu da čitaju i pišu u njoj, kao i agenti koji rade u projektu."
+        "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Docs</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mesta. Svi u projektu mogu da čitaju i pišu u njoj, kao i agenti koji rade u projektu. <strong>Tabele</strong>, na vrhu, prikazuju tabele koje pripadaju projektu."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Pogledajte ko je u dokumentu",
       "text": [
-        "Kada drugi — ljudi ili agenti — imaju otvoren isti dokument ili tabelu, njihove slike se pojavljuju pri vrhu, a njihovo mesto u tekstu je označeno. Pređite mišem preko slike da vidite gde su."
+        "Kada drugi — ljudi ili agenti — imaju otvoren isti dokument ili spreadsheet, njihove slike se pojavljuju pri vrhu, a njihovo mesto u tekstu je označeno. Pređite mišem preko slike da vidite gde su."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Napišite agentova <strong>Uputstva</strong> i sačuvajte."
       ],
       "after": [
-        "Dokument tada prikazuje <strong>Poslato</strong> agentu na pregled, a <strong>Pregledao</strong> kada ga pogleda; <strong>Otvori nit pregleda</strong> u njegovom meniju otvara razgovor. Pauzirate ili menjate ga u <strong>Admin</strong> → <strong>Automatizacije</strong>. Agent se nikada ne budi zbog sopstvenih izmena, a tabele ga ne bude."
+        "Dokument tada prikazuje <strong>Poslato</strong> agentu na pregled, a <strong>Pregledao</strong> kada ga pogleda; <strong>Otvori nit pregleda</strong> u njegovom meniju otvara razgovor. Pauzirate ili menjate ga u <strong>Admin</strong> → <strong>Automatizacije</strong>. Agent se nikada ne budi zbog sopstvenih izmena, a spreadsheeti ga ne bude."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Napravite prostor: naziv, ko ga može videti i koji agenti mogu u njemu da rade."
     },
     "newMenu": {
-      "alt": "Meni Novo: Fascikla, Dokument, Tabela, Wireframe i Otpremi.",
-      "caption": "Novo dodaje fasciklu, dokument, tabelu ili wireframe, ili otprema fajlove."
+      "alt": "Meni Novo: Fascikla, Dokument, Spreadsheet, Wireframe i Otpremi.",
+      "caption": "Novo dodaje fasciklu, dokument, spreadsheet ili wireframe, ili otprema fajlove."
     },
     "archive": {
       "alt": "Sadržaj arhive naveden u dijalogu, sa dugmetom Raspakuj.",

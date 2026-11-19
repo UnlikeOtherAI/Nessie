@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "프로젝트, 보드, 티켓과 그 댓글, 파일, 레이블, 유형, 체크리스트",
         "boardsWrite": "티켓의 생성, 편집, 이동과 그 위의 모든 것",
-        "documentsRead": "지식 공간, 문서, 스프레드시트",
+        "documentsRead": "지식 공간, 문서, spreadsheet",
         "documentsWrite": "그 문서의 초안 작성과 편집, 그리고 하나의 게시 요청",
         "clientsRead": "고객 받은편지함, 연락처, 연락처 목록, 뉴스레터, 연락처 양식",
         "clientsWrite": "메모, 대화의 맡기, 배정, 닫기, 연락처 목록, 뉴스레터 준비",

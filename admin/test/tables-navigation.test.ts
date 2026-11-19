@@ -2,48 +2,72 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { NAV_ITEMS } from '../src/navigation/nav-items'
-import { nativeScreenForShell } from '../src/navigation/native-screen-compat'
-import { nativeTabsForShell } from '../src/navigation/native-tabs-compat'
 import { surfaceParent, surfaceScreen } from '../src/navigation/surface-lookup'
 import { matchSurface } from '../src/navigation/surfaces'
+import { finderRootGroups } from '../src/components/features/knowledge/finder/FinderRootColumn'
+import { projectSectionIdFromPathname } from '../src/navigation/project-sections'
+import {
+  tablePagePath, tablesPathsFor, tablesProjectIdFromPathname, TEAM_TABLES_PATHS,
+} from '../src/components/features/tables/paths'
 
 const TABLE = '0f1e2d3c-4b5a-4968-8776-655443322110'
+const PROJECT = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
 
-test('Tables sits between Knowledge and Admin in the rail', () => {
-  const ids = NAV_ITEMS.map((item) => item.id)
-  assert.equal(ids.indexOf('tables'), ids.indexOf('knowledge') + 1)
-  assert.equal(ids.indexOf('admin'), ids.indexOf('tables') + 1)
-  const tables = NAV_ITEMS.find((item) => item.id === 'tables')!
-  assert.equal(tables.to, '/tables')
-  for (const path of ['/tables', '/tables/deleted', `/tables/${TABLE}`, `/tables/${TABLE}/rows/r1`]) {
-    assert.equal(tables.isActive(path), true, path)
+test('Tables is not a rail section: it lives in Docs', () => {
+  assert.equal(NAV_ITEMS.some((item) => (item.id as string) === 'tables'), false)
+  const docs = NAV_ITEMS.find((item) => item.id === 'knowledge')!
+  for (const path of ['/knowledge-base/tables', '/knowledge-base/tables/deleted', `/knowledge-base/tables/${TABLE}`,
+    `/knowledge-base/tables/${TABLE}/rows/r1`]) {
+    assert.equal(docs.isActive(path), true, path)
+    assert.equal(matchSurface(path)?.surface.section, 'knowledge', path)
   }
-  assert.equal(tables.isActive('/tablesque'), false)
 })
 
-test('the list is the root, a table one push deep, a row two, and each Back says where it goes', () => {
-  assert.equal(matchSurface('/tables')?.surface.type, 'root')
-  for (const path of ['/tables/import', '/tables/deleted', `/tables/${TABLE}`]) {
-    assert.equal(surfaceScreen(path)?.depth, 1, path)
-    assert.deepEqual(surfaceParent(path), { label: 'Back to Tables', pathname: '/tables' })
+test('the team list is a page of Docs, a table one push deeper, a row two, and each Back says where it goes', () => {
+  assert.equal(surfaceScreen('/knowledge-base/tables')?.depth, 1)
+  assert.deepEqual(surfaceParent('/knowledge-base/tables'), { label: 'Back to Docs', pathname: '/knowledge-base' })
+  for (const path of ['/knowledge-base/tables/import', '/knowledge-base/tables/deleted', `/knowledge-base/tables/${TABLE}`]) {
+    assert.equal(surfaceScreen(path)?.depth, 2, path)
+    assert.deepEqual(surfaceParent(path), { label: 'Back to Tables', pathname: '/knowledge-base/tables' })
   }
-  assert.equal(surfaceScreen(`/tables/${TABLE}/rows/r1`)?.depth, 2)
-  assert.deepEqual(surfaceParent(`/tables/${TABLE}/rows/r1`), { label: 'Back to table', pathname: `/tables/${TABLE}` })
-  assert.equal(matchSurface(`/tables/${TABLE}`)?.surface.fillsViewport, true)
+  assert.equal(surfaceScreen(`/knowledge-base/tables/${TABLE}/rows/r1`)?.depth, 3)
+  assert.deepEqual(surfaceParent(`/knowledge-base/tables/${TABLE}/rows/r1`),
+    { label: 'Back to table', pathname: `/knowledge-base/tables/${TABLE}` })
+  assert.equal(matchSurface(`/knowledge-base/tables/${TABLE}`)?.surface.fillsViewport, true)
 })
 
-test('an installed shell is sent only the tabs it was built with, so a new section cannot cost it its order', () => {
-  const items = [{ id: 'channels' }, { id: 'tables' }, { id: `project:${TABLE}`, section: 'projects' }, { id: 'admin' }]
-  assert.deepEqual(nativeTabsForShell(items, ['channels', 'projects', 'admin']).map((item) => item.id),
-    ['channels', `project:${TABLE}`, 'admin'])
-  assert.equal(nativeTabsForShell(items, ['channels', 'projects', 'admin', 'tables']).length, 4)
-  assert.equal(nativeTabsForShell(items, undefined).length, 4)
+test("a project's tables are pushed over its Docs and stay in the project", () => {
+  const list = `/projects/${PROJECT}/docs/tables`
+  assert.equal(matchSurface(list)?.surface.section, 'projects')
+  assert.equal(projectSectionIdFromPathname(list), 'docs')
+  assert.deepEqual(surfaceParent(list), { label: 'Back to Docs', pathname: `/projects/${PROJECT}/docs` })
+  for (const path of [`${list}/import`, `${list}/${TABLE}`]) {
+    assert.equal(matchSurface(path)?.surface.section, 'projects', path)
+    assert.deepEqual(surfaceParent(path), { label: 'Back to Tables', pathname: list })
+  }
+  assert.deepEqual(surfaceParent(`${list}/${TABLE}/rows/r1`), { label: 'Back to table', pathname: `${list}/${TABLE}` })
 })
 
-test('a shell built before Tables keeps the tab the person came from', () => {
-  const screen = { depth: 1, hasBack: true, path: `/tables/${TABLE}`, screenType: 'detail' as const,
-    section: 'tables' as const, title: 'Venues' }
-  assert.deepEqual(nativeScreenForShell(screen, 'knowledge', ['channels', 'knowledge']),
-    { ...screen, section: 'knowledge' })
-  assert.equal(nativeScreenForShell(screen, 'knowledge', ['channels', 'tables']), screen)
+test('the screen decides which list its links go back to', () => {
+  assert.equal(tablesProjectIdFromPathname(`/knowledge-base/tables/${TABLE}`), null)
+  assert.equal(tablesProjectIdFromPathname(`/projects/${PROJECT}/docs/tables/${TABLE}`), PROJECT)
+  assert.equal(tablesProjectIdFromPathname(`/projects/${PROJECT}/docs`), null)
+  const project = tablesPathsFor(PROJECT)
+  assert.equal(project.list, `/projects/${PROJECT}/docs/tables`)
+  assert.equal(project.table(TABLE), `/projects/${PROJECT}/docs/tables/${TABLE}`)
+  assert.equal(project.row(TABLE, 'r1'), `/projects/${PROJECT}/docs/tables/${TABLE}/rows/r1`)
+  assert.equal(project.importInto(TABLE), `/projects/${PROJECT}/docs/tables/import?into=${TABLE}`)
+  // Recently deleted is the team's wherever it is opened from, and a link always names the team address.
+  assert.equal(project.deleted, TEAM_TABLES_PATHS.deleted)
+  assert.equal(tablePagePath(TABLE), `/knowledge-base/tables/${TABLE}`)
+})
+
+test("Docs' first column offers Tables only where the deployment has them on", () => {
+  const root = {
+    agentHomes: [], agentHomesTruncated: false, myDocuments: { spaceId: 'mine' }, projects: [], shared: [],
+    sharedTruncated: false, sharedWithMeCount: 0,
+  } as unknown as Parameters<typeof finderRootGroups>[0]
+  const ids = (tables: boolean) => finderRootGroups(root, { tables })[0]!.rows.map((row) => row.id)
+  assert.deepEqual(ids(true), ['virtual:latest', 'virtual:shared', 'mine', 'virtual:tables', 'virtual:agents'])
+  assert.deepEqual(ids(false), ['virtual:latest', 'virtual:shared', 'mine', 'virtual:agents'])
 })

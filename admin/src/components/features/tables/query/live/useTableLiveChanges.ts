@@ -6,8 +6,9 @@ import { useAuthSession } from '../../../../../providers/auth-session-context'
 import { tableKeys, useTableHistory } from '../../api'
 import { AGENT_LINE_MS, changedCells, FLASH_MS, flashes, updatingAgent } from './live-changes'
 
-// `table.changed` for the open table: the rows on screen are read again, the
-// cells that changed flash once, and while an agent's writes are arriving the
+// `table.changed` for the open table: the rows on screen are read again (not
+// for this tab's own write, which the grid already shows), the cells that
+// changed flash once, and while an agent's writes are arriving the
 // grid says so. The event carries only the table and the history entry it
 // appended; every refetch is the person's own entitled read.
 // docs/plans/2026-11-17-team-databases/interface.md → "Live changes"
@@ -41,12 +42,17 @@ export const useTableLiveChanges = (tableId: string): TableLive => {
       onState: () => undefined,
       onMessage: (message) => {
         if (message.type !== 'event' || message.event !== 'table.changed' || message.data.tableId !== tableId) return
-        void client.invalidateQueries({ queryKey: tableKeys.rows(tableId) })
-        void client.invalidateQueries({ queryKey: tableKeys.detail(tableId) })
-        void client.invalidateQueries({ queryKey: tableKeys.history(tableId) })
+        // The person's own write coming back: the grid already shows it, and reads once its writes settle.
+        if (ownWrite(client, message.data.seq)) return
         const at = Date.now()
         setNow(at)
         setHeard({ seq: message.data.seq, at })
+        // While this tab's writes are still going out, a read now could land before them and undo what the
+        // grid shows; the read they make once they have settled brings this change too.
+        if (client.isMutating({ mutationKey: tableKeys.write(tableId) }) > 0) return
+        void client.invalidateQueries({ queryKey: tableKeys.rows(tableId) })
+        void client.invalidateQueries({ queryKey: tableKeys.detail(tableId) })
+        void client.invalidateQueries({ queryKey: tableKeys.history(tableId) })
       },
     }).unsubscribe
   }, [client, organizationId, tableId, token])

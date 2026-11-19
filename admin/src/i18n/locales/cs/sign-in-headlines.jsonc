@@ -11,7 +11,7 @@
   "I mezi poradami se dá něco dobrého stihnout.", // 07: Uses stihnout to make the small window between meetings feel natural in Czech, rather than a literal things-happen formulation.
   "Ten seznam úkolů už se tu nějak zabydlel.", // 08: Uses the Czech image of something settling in. Preserves the revised comfortable-list joke without sounding like an error notice.
   "Pokrok. Bez porady o pokroku.", // 09
-  "Nejdřív hotovo. Pak tabulka.", // 10: Shortens the make-it-happen imperative into a dry contrast between finishing work and recording it.
+  "Nejdřív hotovo. Pak spreadsheet.", // 10: Shortens the make-it-happen imperative into a dry contrast between finishing work and recording it.
   "Nový začátek. Bez úvodní porady.", // 11
   "Tvůj nápad je připravený. Zasedačka je volitelná.", // 12
   "Přesuňme to z kolonky „probereme později“.", // 13
@@ -42,7 +42,7 @@
   "Tvůj nápad si zaslouží víc než palec nahoru.", // 38
   "Ať je „skoro hotovo“ jen dočasný stav.", // 39
   "Práce jde dopředu. I bez porady „jen na sladění“.", // 40: Replaces touching base with a Czech workplace euphemism for an alignment meeting; a literal contact/base metaphor would not work.
-  "Někde se právě schyluje ke zjednodušení tabulky.", // 41
+  "Někde se právě schyluje ke zjednodušení spreadsheetu.", // 41
   "Hotovo. Bez zbytečného haló.", // 42: Uses idiomatic Czech haló for unnecessary fuss. Keeps the understated praise instead of literal musical fanfares.
   "Začněme, než někdo založí pracovní skupinu.", // 43: Uses a familiar bureaucratic working-group joke instead of the English workshop reference. This local replacement is intentional.
   "Udělejme rozhodnutí, které přežije příští poradu.", // 44

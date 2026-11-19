@@ -22,7 +22,7 @@
       },
       {
         "term": "Kilden i Dokumenter",
-        "meaning": "Mappen som inneholder listen over selskaper, delt med agenten under <strong>Agenter med tilgang</strong>, pluss verktøyene <strong>Kunnskapsbase</strong> og <strong>Regneark</strong> for å lese den."
+        "meaning": "Mappen som inneholder listen over selskaper, delt med agenten under <strong>Agenter med tilgang</strong>, pluss verktøyene <strong>Kunnskapsbase</strong> og <strong>Spreadsheets</strong> for å lese den."
       },
       {
         "term": "Researchverktøy",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Før du begynner",
     "items": [
-      "Listen over selskaper i Dokumenter: et regneark med én rad per selskap og, ideelt sett, en stabil ID for hver rad. Se <spreadsheets>Regneark</spreadsheets>.",
+      "Listen over selskaper i Dokumenter: et spreadsheet med én rad per selskap og, ideelt sett, en stabil ID for hver rad. Se <spreadsheets>Spreadsheets</spreadsheets>.",
       "Et kort dokument som sier hva du selger og hva du kan hevde: produkter, hva de gjør, og hva du ikke skal love. Agentens meldinger skal ikke si noe som ikke står der.",
       "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
       "En e-postkanal eller et telefonnummer i Clients som meldingene skal sendes fra. Se <channels>Kundekanaler</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Åpne <strong>Dokumenter</strong> og mappen som inneholder listen og tilbuddokumentet ditt.",
       "Åpne <strong>Deling &amp; innstillinger</strong>. Under <strong>Agenter med tilgang</strong> velger du agenten og venter til <strong>Lagrer …</strong> forsvinner.",
-      "På agentens fane <strong>Tilgang</strong> kontrollerer du at verktøyene <strong>Kunnskapsbase</strong> og <strong>Regneark</strong> er på. Uten dem kan ikke agenten åpne mappen den fikk."
+      "På agentens fane <strong>Tilgang</strong> kontrollerer du at verktøyene <strong>Kunnskapsbase</strong> og <strong>Spreadsheets</strong> er på. Uten dem kan ikke agenten åpne mappen den fikk."
     ],
     "after": [
       "Del den ene mappen jobben trenger, ikke et helt område. Agenten ser bare det du deler med den."
@@ -199,7 +199,7 @@
       "<strong>Kontakter hører til der de ble funnet.</strong> Et lokals offentlige innboks eller bestillingsnummer tilhører lokalet, ikke eieren: hold det sammen med virksomheten, ikke på en persons post. Ingen gjettede adresser.",
       "<strong>Skriv til den som leser adressen.</strong> Hvis ingen vet hvem som leser lokalets innboks, adresser du lokalet, ikke en navngitt person.",
       "<strong>Datoer betyr det de sier.</strong> Datoen et selskap ble registrert, er ikke datoen eieren overtok dette lokalet.",
-      "<strong>Åpent nå, sjekket nå.</strong> Et regnearks status er gammel nyhet; en oppdatert meny eller åpningstider er bevis.",
+      "<strong>Åpent nå, sjekket nå.</strong> Statusen i et spreadsheet er gammel nyhet; en oppdatert meny eller åpningstider er bevis.",
       "<strong>Hvert faktum har en kilde:</strong> adressen, datoen den ble lest, og hvor sikker agenten er. Det den ikke fant, skrives også ned.",
       "<strong>Avviste selskaper beholdes.</strong> Nedlagt, duplikat eller utenfor omfanget: researchen og begrunnelsen blir i CRM-et.",
       "<strong>Poster søkes opp før de opprettes,</strong> etter navn, adresse og organisasjonsnummer.",

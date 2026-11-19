@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Obrišite agenta",
-    "text": "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> u timu agenta. Možete brisati svoje agente; vlasnici i administratori organizacije mogu brisati i dijeljene agente. Upotrijebite gumb za brisanje u retku ili otvorite agenta → <strong>Napredno</strong> → <strong>Obriši ovog agenta</strong>. Potvrda nudi <strong>Preuzmi ZIP</strong> da prvo sačuvate njegove dokumente. ZIP sadrži učitane datoteke, tekst dokumenata, tablice i mape, do 500 stavki i 60 MiB sadržaja datoteka. Neuspješno preuzimanje ostavlja agenta i njegove dokumente na mjestu. Odaberite <strong>Obriši agenta</strong> da uklonite agenta i njegove mape dokumenata, obrišete njegove okidače i otkažete tekuća pokretanja. Prošle poruke i reference ostaju pod <strong>Umirovljeni agent</strong>."
+    "text": "Otvorite <strong>Administracija</strong> → <strong>Agenti</strong> u timu agenta. Možete brisati svoje agente; vlasnici i administratori organizacije mogu brisati i dijeljene agente. Upotrijebite gumb za brisanje u retku ili otvorite agenta → <strong>Napredno</strong> → <strong>Obriši ovog agenta</strong>. Potvrda nudi <strong>Preuzmi ZIP</strong> da prvo sačuvate njegove dokumente. ZIP sadrži učitane datoteke, tekst dokumenata, spreadsheeti i mape, do 500 stavki i 60 MiB sadržaja datoteka. Neuspješno preuzimanje ostavlja agenta i njegove dokumente na mjestu. Odaberite <strong>Obriši agenta</strong> da uklonite agenta i njegove mape dokumenata, obrišete njegove okidače i otkažete tekuća pokretanja. Prošle poruke i reference ostaju pod <strong>Umirovljeni agent</strong>."
   },
   "words": {
     "title": "Što znače pojmovi",
