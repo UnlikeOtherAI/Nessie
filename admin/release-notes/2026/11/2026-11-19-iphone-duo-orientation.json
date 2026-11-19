@@ -3,6 +3,7 @@
   "title": "Open Nessie with new launch artwork and rotate it on iPhone Duo",
   "changes": [
     "Ribbon artwork appears as Nessie starts on phones and tablets.",
-    "Nessie follows portrait and landscape on the open iPhone Duo. The outer display stays in portrait."
+    "Nessie follows portrait and landscape on the open iPhone Duo. The outer display stays in portrait.",
+    "Every available destination is in the side rail on both iPhone Duo displays."
   ]
 }

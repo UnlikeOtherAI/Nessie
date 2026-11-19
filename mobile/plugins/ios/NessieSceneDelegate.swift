@@ -1,3 +1,4 @@
+import NessieImmersive
 import NessieKelpieHost
 
 // A single React root owns the main document and UOA session across scene reconnections.
@@ -52,6 +53,7 @@ final class NessieSceneDelegate: UIResponder, UIWindowSceneDelegate {
     if let hingeInteraction { window.removeInteraction(hingeInteraction) }
     hingeInteraction = nil
     isInnerDisplay = false
+    NessieImmersiveModule.setDuoWindow(nil)
     NessieKelpieIOSHost.shared.disconnectMain(window)
     window.isHidden = true
     self.window = nil
@@ -62,6 +64,7 @@ final class NessieSceneDelegate: UIResponder, UIWindowSceneDelegate {
     // Only a phone scene with an open hinge can use the inner-display mask.
     let interaction = UIHingeInteraction { [weak self, weak window] _, update in
       guard let self, let window else { return }
+      NessieImmersiveModule.setDuoWindow(update.hinge == nil ? nil : window)
       let isInnerDisplay = update.hinge?.status == .partiallyOpen || update.hinge?.status == .fullyOpen
       guard self.isInnerDisplay != isInnerDisplay else { return }
       self.isInnerDisplay = isInnerDisplay
