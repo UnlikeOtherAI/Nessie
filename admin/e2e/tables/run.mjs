@@ -44,11 +44,13 @@ const SCREENS = [
     'permission'] },
   // A project's Docs › Tables: only that project's tables, its name under the title, and Back to its Docs.
   { name: 'list-project', query: 'list=returning&project=events', words: ['Applicants', 'Riverside events'],
-    absent: ['Venues', 'Suppliers', 'Stock'], wideWords: ['Back to Docs', 'New table'] },
+    absent: ['Venues', 'Suppliers', 'Stock'], wideWords: ['New table'],
+    wideSelectors: ['button[aria-label="Back to Docs"]'] },
   { name: 'list-project-empty', query: 'list=first&project=public', words: ['This project has no tables yet.',
     'Create your first table', 'Import a spreadsheet or CSV'], absent: ["Keep your team's lists in tables"] },
   { name: 'new-table-project', query: 'list=first&project=public&open=Create your first table',
-    words: ['Who can see and change it', 'Create table'], chosen: [['Project', 'Public sector']] },
+    // The required field's name carries its marker, so it is found by how it starts.
+    words: ['Who can see and change it', 'Create table'], chosen: [[/^Project/, 'Public sector']] },
   { name: 'list-help', query: 'list=returning', words: ['What a table is', 'Tables and spreadsheets', 'Who can use a table',
     'Working with an agent', 'Where it is kept',
     'Whatever an agent deletes is kept for 30 days and can be restored, as when a person deletes it.'],
