@@ -331,7 +331,8 @@ export const DocumentsFinder = ({
         agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
         creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
         submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes,
-        onOpenTables: scopeProjectId && tablesOn ? () => void navigate(projectTablesPath(scopeProjectId)) : undefined })),
+        onOpenTables: scopeProjectId && tablesOn
+          ? () => void navigate(projectTablesPath(scopeProjectId)) : undefined })),
   ]
   const columnSlots: FinderColumnSlot[] = [
     ...(orgScope ? ['root' as const] : []),

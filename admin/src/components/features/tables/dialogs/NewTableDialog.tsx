@@ -32,7 +32,9 @@ export const starterColumns = (name: string, notes: string, done: string): Table
  * New table: a name, what one row is (what an agent reads first), and who
  * can see and change it. docs/plans/2026-11-17-team-databases/interface.md → "New table"
  */
-export const NewTableDialog = ({ error, initialProjectId = null, onClose, onCreate, open, pending }: NewTableDialogProps) => {
+export const NewTableDialog = ({
+  error, initialProjectId = null, onClose, onCreate, open, pending,
+}: NewTableDialogProps) => {
   const { t } = useTranslation('tables')
   const { t: common } = useTranslation('common')
   const nameRef = useRef<HTMLInputElement>(null)
