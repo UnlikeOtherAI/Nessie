@@ -14,7 +14,7 @@ test('legacy server connector refuses before even reading a credential, includin
   assert.throws(() => registry.getConfigured(config), expected)
   assert.throws(() => createResponsesConnector(config, {
     provider: 'codex-subscription', baseUrl: 'https://unreachable.invalid', defaultModel: 'legacy',
-    displayName: 'legacy', reasoningSummary: true,
+    displayName: 'legacy', nonStrictTools: false, reasoningSummary: true,
   }), expected)
   assert.ok(registry.listRegistered().includes('grok-subscription'))
 })

@@ -6,6 +6,7 @@ export const createGrokConnector = (config: ModelProviderConfig): ProviderConnec
     baseUrl: 'https://api.x.ai/v1',
     defaultModel: 'grok-4',
     displayName: 'Grok',
+    nonStrictTools: false,
     provider: 'grok-subscription',
     reasoningSummary: false,
   })
