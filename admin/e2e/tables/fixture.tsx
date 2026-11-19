@@ -41,6 +41,7 @@ import '../../src/providers/notifications.css'
  *   view=<id>              with page=table: a saved view is open (mock-data.ts → VIEW_ID)
  *   bin=some|empty         what Recently deleted holds
  *   full=1                 with page=table: Venues holds as many rows as a table may
+ *   latency=<ms>           every answer waits this long, as a distant server does
  *   rows=ok|error          with page=table: the grid's rows read, or "That took too long"
  *   write=ok|conflict|duplicate|invalid
  *                          what a cell's save meets: saved, someone else changed
@@ -92,6 +93,7 @@ const switches: TablesFixtureSwitches = {
   table: pick('table', ['ok', 'deleted', 'missing', 'error'] as const, 'ok'),
   bin: pick('bin', ['some', 'empty'] as const, 'some'),
   full: params.get('full') === '1',
+  latency: Math.max(0, Number(params.get('latency') ?? 0) || 0),
   grid: {
     rows: pick('rows', ['ok', 'error'] as const, 'ok'),
     write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid'] as const, 'ok'),

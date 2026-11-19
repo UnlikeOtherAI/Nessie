@@ -4,7 +4,7 @@
     "find": {
       "title": "Unde o găsiți",
       "items": [
-        "Deschideți <strong>Tabele</strong> din bara din stânga, între Documente și Admin. Pe telefon, este sub <strong>Mai multe</strong>.",
+        "Deschideți <strong>Documente</strong> și alegeți <strong>Tabele</strong> din prima coloană. Tabelele unui proiect sunt în acel proiect: deschideți <strong>Documente</strong> din proiect și alegeți <strong>Tabele</strong> din partea de sus.",
         "În Documente, o foaie de calcul, un fișier CSV sau Excel deschis are <strong>Creați un tabel din acesta</strong> printre acțiuni. Deschide importul cu fișierul acela ales.",
         "Când un agent creează sau modifică o tabelă într-o conversație, postează un card cu <strong>Deschide tabela</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Creați o tabelă",
       "steps": [
-        "Deschideți <strong>Tabele</strong> și apăsați <strong>Tabelă nouă</strong>. Prima dată, apăsați <strong>Începeți o tabelă goală</strong>.",
+        "În <strong>Documente</strong>, alegeți <strong>Nou</strong> → <strong>Tabelă</strong>, sau deschideți <strong>Tabele</strong> și apăsați <strong>Tabelă nouă</strong>. Când nu există încă niciuna, butonul este <strong>Începeți o tabelă goală</strong>, sau <strong>Creați prima tabelă</strong> într-un proiect.",
         "Scrieți un <strong>Nume</strong> și, sub <strong>Ce este un rând?</strong>, spuneți ce este fiecare rând, de exemplu „Un loc unde am putea vinde”. Agenții citesc asta primii.",
-        "Sub <strong>Cine poate vedea și modifica</strong>, păstrați <strong>Toată echipa</strong> sau alegeți <strong>Doar un proiect</strong>.",
+        "Sub <strong>Cine poate vedea și modifica</strong>, păstrați <strong>Toată echipa</strong> sau alegeți <strong>Doar un proiect</strong>. O tabelă începută în Documentele unui proiect aparține acelui proiect, dacă nu o schimbați aici.",
         "Apăsați <strong>Creați tabela</strong>. Tabela se deschide cu trei coloane pe care le puteți redenumi sau șterge: Nume, Note și Gata."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importați o foaie de calcul sau un CSV",
       "steps": [
-        "Deschideți <strong>Tabele</strong> și apăsați <strong>Importă</strong>, sau folosiți <strong>Creați un tabel din acesta</strong> pentru un fișier din Documente.",
+        "Deschideți <strong>Tabele</strong> din Documente și apăsați <strong>Importă</strong>, sau folosiți <strong>Creați un tabel din acesta</strong> pentru un fișier din Documente.",
         "Sub <strong>Unde este lista?</strong>, alegeți <strong>Încărcați un fișier</strong> pentru un fișier CSV sau Excel, ori <strong>Alegeți din Documente</strong>. Pentru un fișier Excel cu mai multe foi, alegeți una sub <strong>Ce foaie?</strong>.",
         "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late. Dacă fișierul nu are un rând de antete, dezactivați <strong>Primul rând conține antetele</strong>. Primul rând este atunci importat ca rând, iar coloanele se numesc Coloana 1, Coloana 2 și așa mai departe, până le redenumiți.",
         "Dați <strong>Numele tabelei</strong>, alegeți cine o poate vedea și modifica, și apăsați <strong>Importă</strong>.",

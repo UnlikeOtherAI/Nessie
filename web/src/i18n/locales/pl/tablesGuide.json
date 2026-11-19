@@ -4,7 +4,7 @@
     "find": {
       "title": "Gdzie to znaleźć",
       "items": [
-        "Otwórz <strong>Tabele</strong> w lewym pasku, między Dokumentami a Admin. Na telefonie znajdziesz je w menu <strong>Więcej</strong>.",
+        "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>.",
         "W Dokumentach otwarty arkusz, plik CSV lub Excel ma w swoich działaniach <strong>Zrób z tego tabelę</strong>. Otwiera on import z wybranym plikiem.",
         "Gdy agent utworzy lub zmieni tabelę w rozmowie, opublikuje kartę z przyciskiem <strong>Otwórz tabelę</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Utwórz tabelę",
       "steps": [
-        "Otwórz <strong>Tabele</strong> i naciśnij <strong>Nowa tabela</strong>. Za pierwszym razem naciśnij <strong>Zacznij od pustej tabeli</strong>.",
+        "W <strong>Dokumentach</strong> wybierz <strong>Nowy</strong> → <strong>Tabela</strong>, albo otwórz <strong>Tabele</strong> i naciśnij <strong>Nowa tabela</strong>. Gdy jeszcze żadnej nie ma, przycisk nazywa się <strong>Zacznij od pustej tabeli</strong>, a w projekcie <strong>Utwórz pierwszą tabelę</strong>.",
         "Wpisz nazwę w polu <strong>Nazwa</strong>, a pod <strong>Czym jest jeden wiersz?</strong> opisz, czym jest każdy wiersz, na przykład „Jeden lokal, któremu moglibyśmy sprzedać”. Agenci czytają to najpierw.",
-        "Pod <strong>Kto może ją widzieć i zmieniać</strong> zostaw <strong>Cały zespół</strong> albo wybierz <strong>Tylko jeden projekt</strong>.",
+        "Pod <strong>Kto może ją widzieć i zmieniać</strong> zostaw <strong>Cały zespół</strong> albo wybierz <strong>Tylko jeden projekt</strong>. Tabela rozpoczęta w Dokumentach projektu należy do tego projektu, chyba że zmienisz to tutaj.",
         "Naciśnij <strong>Utwórz tabelę</strong>. Tabela otworzy się z trzema kolumnami, które możesz zmienić nazwę lub usunąć: Nazwa, Notatki i Gotowe."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Zaimportuj arkusz lub CSV",
       "steps": [
-        "Otwórz <strong>Tabele</strong> i naciśnij <strong>Importuj</strong> albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
+        "Otwórz <strong>Tabele</strong> w Dokumentach i naciśnij <strong>Importuj</strong>, albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
         "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
         "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw.",
         "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij <strong>Importuj</strong>.",

@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recientes, Compartidos conmigo, Mis documentos, Agentes y espacios",
+      "title": "Recientes, Compartidos conmigo, Mis documentos, Tablas, Agentes y espacios",
       "items": [
         "<strong>Recientes</strong> — lo que tú y tu equipo editasteis más recientemente, lo más nuevo primero.",
         "<strong>Compartidos conmigo</strong> — documentos que otras personas compartieron directamente contigo. El número a su lado los cuenta.",
         "<strong>Mis documentos</strong> — tus propios documentos. Solo los ves tú, y quienes tú decidas.",
+        "<strong>Tablas</strong> — las listas de tu equipo con una columna para cada dato, separadas de las carpetas. Consulta <tables>tablas</tables>.",
         "<strong>Proyectos</strong> — una carpeta por cada proyecto en el que estás. La ve todo el proyecto. Los propietarios y administradores de la organización también pueden leer las carpetas de los proyectos del equipo seleccionado sin unirse al proyecto.",
         "<strong>Agentes</strong> — los documentos que guarda cada agente. Las personas que pueden ver al agente pueden leerlos.",
         "<strong>Espacios</strong> — carpetas compartidas para un grupo de personas, como una para toda la empresa."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Crea un documento, una hoja de cálculo o un wireframe",
+      "title": "Crea un documento, una hoja de cálculo, una tabla o un wireframe",
       "steps": [
         "Abre la carpeta donde debe ir.",
-        "Pulsa <strong>Nuevo</strong> y elige <strong>Carpeta</strong>, <strong>Documento</strong>, <strong>Hoja de cálculo</strong>, <strong>Wireframe</strong> o <strong>Subir…</strong>.",
+        "Pulsa <strong>Nuevo</strong> y elige <strong>Carpeta</strong>, <strong>Documento</strong>, <strong>Hoja de cálculo</strong>, <strong>Tabla</strong>, <strong>Wireframe</strong> o <strong>Subir…</strong>.",
         "Escribe un título. Un documento nuevo se abre en el editor; una hoja de cálculo o un wireframe se abren listos para usar."
       ],
       "after": [
-        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para cada una de ellas."
+        "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella.",
+        "Una tabla no se guarda en la carpeta: se abre en <strong>Tablas</strong>, y la que se crea en la carpeta de un proyecto pertenece a ese proyecto."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Los documentos de un proyecto",
       "text": [
-        "Cada proyecto tiene su propia carpeta de documentos, que se muestra en el proyecto bajo <strong>Documentos</strong> y en Documentos bajo <strong>Proyectos</strong>. Es la misma carpeta en ambos sitios. Todos los del proyecto pueden leer y escribir en ella, y también los agentes que trabajan en el proyecto."
+        "Cada proyecto tiene su propia carpeta de documentos, que se muestra en el proyecto bajo <strong>Documentos</strong> y en Documentos bajo <strong>Proyectos</strong>. Es la misma carpeta en ambos sitios. Todos los del proyecto pueden leer y escribir en ella, y también los agentes que trabajan en el proyecto. <strong>Tablas</strong>, en la parte superior, enumera las tablas que pertenecen al proyecto."
       ]
     },
     "agents": {

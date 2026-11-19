@@ -4,7 +4,7 @@
     "find": {
       "title": "Wo Sie sie finden",
       "items": [
-        "Öffnen Sie <strong>Tabellen</strong> in der linken Leiste, zwischen Docs und Admin. Auf dem Telefon finden Sie sie unter <strong>Mehr</strong>.",
+        "Öffnen Sie <strong>Docs</strong> und wählen Sie in dessen erster Spalte <strong>Tabellen</strong>. Die Tabellen eines Projekts finden Sie in diesem Projekt: Öffnen Sie dessen <strong>Docs</strong> und wählen Sie oben <strong>Tabellen</strong>.",
         "In Docs hat eine geöffnete Tabellenkalkulation, CSV- oder Excel-Datei unter ihren Aktionen <strong>Daraus eine Tabelle machen</strong>. Damit öffnet sich der Import mit dieser Datei.",
         "Wenn ein Agent in einer Unterhaltung eine Tabelle anlegt oder ändert, schreibt er eine Karte mit <strong>Tabelle öffnen</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Eine Tabelle anlegen",
       "steps": [
-        "Öffnen Sie <strong>Tabellen</strong> und drücken Sie <strong>Neue Tabelle</strong>. Beim ersten Mal drücken Sie <strong>Mit einer leeren Tabelle beginnen</strong>.",
+        "Wählen Sie in <strong>Docs</strong> <strong>Neu</strong> → <strong>Tabelle</strong>, oder öffnen Sie <strong>Tabellen</strong> und drücken Sie <strong>Neue Tabelle</strong>. Wenn noch keine vorhanden sind, lautet die Schaltfläche <strong>Mit einer leeren Tabelle beginnen</strong> oder in einem Projekt <strong>Erste Tabelle erstellen</strong>.",
         "Geben Sie unter <strong>Name</strong> eine Bezeichnung ein, und unter <strong>Was ist eine Zeile?</strong> sagen Sie, was jede Zeile ist, zum Beispiel „Ein Standort, an den wir verkaufen könnten“. Agenten lesen das zuerst.",
-        "Belassen Sie unter <strong>Wer sie sehen und ändern kann</strong> <strong>Ganzes Team</strong> oder wählen Sie <strong>Nur ein Projekt</strong>.",
+        "Belassen Sie unter <strong>Wer sie sehen und ändern kann</strong> <strong>Ganzes Team</strong> oder wählen Sie <strong>Nur ein Projekt</strong>. Eine Tabelle, die in den Docs eines Projekts angelegt wird, gehört zu diesem Projekt, sofern Sie das hier nicht ändern.",
         "Drücken Sie <strong>Tabelle erstellen</strong>. Die Tabelle öffnet sich mit drei Spalten, die Sie umbenennen oder entfernen können: Name, Notizen und Erledigt."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Eine Tabellenkalkulation oder CSV importieren",
       "steps": [
-        "Öffnen Sie <strong>Tabellen</strong> und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
+        "Öffnen Sie <strong>Tabellen</strong> in Docs und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
         "Wählen Sie unter <strong>Wo ist die Liste?</strong> bei einer CSV- oder Excel-Datei <strong>Eine Datei hochladen</strong> oder <strong>Aus Dokumenten wählen</strong>. Bei einer Excel-Datei mit mehreren Blättern wählen Sie unter <strong>Welches Blatt?</strong> eines aus.",
         "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien. Hat die Datei keine Kopfzeile, schalten Sie <strong>Die erste Zeile enthält die Spaltennamen</strong> aus. Die erste Zeile wird dann als Zeile importiert, und die Spalten heißen Spalte 1, Spalte 2 und so weiter, bis Sie sie umbenennen.",
         "Geben Sie den <strong>Name der Tabelle</strong> an, wählen Sie, wer sie sehen und ändern kann, und drücken Sie <strong>Importieren</strong>.",

@@ -4,7 +4,7 @@
     "find": {
       "title": "Hol találja",
       "items": [
-        "Nyissa meg az <strong>Adattáblák</strong> részt a bal oldali sávban, a Dokumentumok és az Adminisztráció között. Telefonon a <strong>Továbbiak</strong> alatt található.",
+        "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az első oszlopában az <strong>Adattáblák</strong> lehetőséget. Egy projekt saját adattáblái abban a projektben vannak: nyissa meg annak a <strong>Dokumentumok</strong> részét, és a tetején válassza az <strong>Adattáblák</strong> lehetőséget.",
         "A Dokumentumokban egy megnyitott táblázat, CSV- vagy Excel-fájl műveletei között ott van a <strong>Tábla készítése ebből</strong>. Ez az importálást megnyitja, a fájllal már kiválasztva.",
         "Amikor egy ügynök beszélgetésben tábla létrehoz vagy módosít, <strong>Tábla megnyitása</strong> gombbal ellátott kártyát küld."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Tábla létrehozása",
       "steps": [
-        "Nyissa meg az <strong>Adattáblák</strong> részt, és nyomja meg az <strong>Új tábla</strong> gombot. Első alkalommal nyomja meg a <strong>Üres tábla indítása</strong> gombot.",
+        "A <strong>Dokumentumok</strong> részben válassza az <strong>Új</strong> → <strong>Tábla</strong> lehetőséget, vagy nyissa meg az <strong>Adattáblák</strong> részt, és nyomja meg az <strong>Új tábla</strong> gombot. Ha még nincs egy sem, a gomb neve <strong>Üres tábla indítása</strong>, projektben pedig <strong>Első tábla létrehozása</strong>.",
         "Írja be a <strong>Nevet</strong>, és a <strong>Mi egy sor?</strong> mezőbe írja le, mi egy sor, például „Egy helyszín, akinek eladhatunk”. Az ügynökök ezt olvassák el először.",
-        "A <strong>Ki láthatja és módosíthatja</strong> alatt hagyja az <strong>Az egész csapat</strong> beállítást, vagy válassza a <strong>Csak egy projekt</strong> lehetőséget.",
+        "A <strong>Ki láthatja és módosíthatja</strong> alatt hagyja az <strong>Az egész csapat</strong> beállítást, vagy válassza a <strong>Csak egy projekt</strong> lehetőséget. Egy projekt Dokumentumokban indított tábla ahhoz a projekthez tartozik, hacsak itt meg nem változtatja.",
         "Nyomja meg a <strong>Tábla létrehozása</strong> gombot. A tábla három oszloppal nyílik meg, amelyeket átnevezhet vagy eltávolíthat: Név, Jegyzetek és Kész."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Táblázat vagy CSV importálása",
       "steps": [
-        "Nyissa meg az <strong>Adattáblák</strong> részt, és nyomja meg az <strong>Importálás</strong> gombot, vagy használja a <strong>Tábla készítése ebből</strong> lehetőséget egy fájlon a Dokumentumokban.",
+        "Nyissa meg az <strong>Adattáblák</strong> részt a Dokumentumokban, és nyomja meg az <strong>Importálás</strong> gombot, vagy használja a <strong>Tábla készítése ebből</strong> lehetőséget egy fájlon a Dokumentumokban.",
         "A <strong>Hol van a lista?</strong> alatt válassza a <strong>Fájl feltöltése</strong> lehetőséget CSV- vagy Excel-fájlhoz, vagy a <strong>Választás a Dokumentumokból</strong> lehetőséget. Több munkalapos Excel-fájlnál a <strong>Melyik munkalap?</strong> alatt válasszon egyet.",
         "A <strong>Oszlopok ellenőrzése</strong> alatt nézze át az egyes oszlopokat: belevegye-e, a nevét és a típusát, három mintaértékkel. A Nessie az értékekből típust javasol, és megmondja, miért, például „Minden érték dátum, így dátum szerint rendezhető.” Módosítson mindent, ami nem helyes. A széles fájloknál a <strong>Mind belevétele</strong>, az <strong>Egyik sem</strong> és az <strong>Oszlop keresése</strong> segít. Ha a fájlban nincs fejlécsor, kapcsolja ki az <strong>Az első sor a fejléc</strong> kapcsolót. Ekkor az első sor is sorként kerül be, az oszlopok neve pedig Oszlop 1, Oszlop 2 és így tovább, amíg át nem nevezi őket.",
         "Adja meg a <strong>Tábla neve</strong> mezőt, válassza ki, ki láthatja és módosíthatja, majd nyomja meg az <strong>Importálás</strong> gombot.",

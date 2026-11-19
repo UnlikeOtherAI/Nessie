@@ -4,7 +4,7 @@
     "find": {
       "title": "Kde ju nájdete",
       "items": [
-        "Na ľavom paneli otvorte <strong>Tabuľky</strong>, medzi Dokumentmi a Admin. Na telefóne je pod <strong>Viac</strong>.",
+        "Otvorte <strong>Dokumenty</strong> a v ich prvom stĺpci vyberte <strong>Tabuľky</strong>. Tabuľky projektu sú v samotnom projekte: otvorte jeho <strong>Dokumenty</strong> a navrchu vyberte <strong>Tabuľky</strong>.",
         "V Dokumentoch má otvorená tabuľka, súbor CSV alebo Excel medzi akciami <strong>Vytvoriť z toho tabuľku</strong>. Otvorí sa import s vybraným súborom.",
         "Keď agent v konverzácii vytvorí alebo zmení tabuľku, zverejní kartu s tlačidlom <strong>Otvoriť tabuľku</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Vytvorte tabuľku",
       "steps": [
-        "Otvorte <strong>Tabuľky</strong> a stlačte <strong>Nová tabuľka</strong>. Prvýkrát stlačte <strong>Začať prázdnou tabuľkou</strong>.",
+        "V <strong>Dokumentoch</strong> vyberte <strong>Nové</strong> → <strong>Tabuľku</strong>, alebo otvorte <strong>Tabuľky</strong> a stlačte <strong>Nová tabuľka</strong>. Keď ešte nie sú žiadne, tlačidlo je <strong>Začať prázdnou tabuľkou</strong>, alebo v projekte <strong>Vytvoriť prvú tabuľku</strong>.",
         "Napíšte <strong>Názov</strong> a pod <strong>Čo je jeden riadok?</strong> uveďte, čo je každý riadok, napríklad „Jedna prevádzka, ktorej by sme mohli predávať“. Agenti to čítajú ako prvé.",
-        "Pod <strong>Kto ju môže vidieť a meniť</strong> ponechajte <strong>Celý tím</strong>, alebo zvoľte <strong>Len jeden projekt</strong>.",
+        "Pod <strong>Kto ju môže vidieť a meniť</strong> ponechajte <strong>Celý tím</strong>, alebo zvoľte <strong>Len jeden projekt</strong>. Tabuľka vytvorená v Dokumentoch projektu patrí tomuto projektu, ak to tu nezmeníte.",
         "Stlačte <strong>Vytvoriť tabuľku</strong>. Tabuľka sa otvorí s tromi stĺpcami, ktoré môžete premenovať alebo odstrániť: Názov, Poznámky a Hotovo."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importujte tabuľkový súbor alebo CSV",
       "steps": [
-        "Otvorte <strong>Tabuľky</strong> a stlačte <strong>Importovať</strong>, alebo použite <strong>Vytvoriť z toho tabuľku</strong> pri súbore v Dokumentoch.",
+        "Otvorte <strong>Tabuľky</strong> v Dokumentoch a stlačte <strong>Importovať</strong>, alebo použite <strong>Vytvoriť z toho tabuľku</strong> pri súbore v Dokumentoch.",
         "Pod <strong>Kde je zoznam?</strong> zvoľte <strong>Nahrať súbor</strong> pri CSV alebo Exceli, alebo <strong>Vybrať z Dokumentov</strong>. Pri Exceli s viacerými hárkami vyberte jeden pod <strong>Ktorý hárok?</strong>.",
         "Pod <strong>Skontrolujte stĺpce</strong> prejdite každý stĺpec: či ho zahrnúť, jeho názov a typ, s tromi ukážkovými hodnotami. Nessie navrhne typ podľa hodnôt a uvedie dôvod, napríklad „Všetky hodnoty sú dátumy, takže sa dá triediť podľa dátumu.“ Zmeňte, čo je zle. <strong>Zahrnúť všetky</strong>, <strong>Nezahrnúť žiadne</strong> a <strong>Nájsť stĺpec</strong> pomáhajú pri širokých súboroch. Ak súbor nemá riadok s hlavičkami, vypnite <strong>Prvý riadok obsahuje hlavičky</strong>. Prvý riadok sa potom naimportuje ako riadok a stĺpce sa volajú Stĺpec 1, Stĺpec 2 a tak ďalej, kým ich nepremenujete.",
         "Zadajte <strong>Názov tabuľky</strong>, zvoľte, kto ju môže vidieť a meniť, a stlačte <strong>Importovať</strong>.",

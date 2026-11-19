@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Ostatnie, Udostępnione mi, Moje dokumenty, Agenci i przestrzenie",
+      "title": "Ostatnie, Udostępnione mi, Moje dokumenty, Tabele, Agenci i przestrzenie",
       "items": [
         "<strong>Ostatnie</strong> — to, co ty i twój zespół edytowaliście najnowszego, od najnowszego.",
         "<strong>Udostępnione mi</strong> — dokumenty, które inne osoby udostępniły ci bezpośrednio. Obok liczba je zlicza.",
         "<strong>Moje dokumenty</strong> — twoje własne dokumenty. Widzisz je tylko ty i osoby, którym je udostępnisz.",
+        "<strong>Tabele</strong> — listy twojego zespołu z kolumną na każdą informację, trzymane osobno od folderów. Zobacz <tables>tabele</tables>.",
         "<strong>Projekty</strong> — jeden folder dla każdego projektu, w którym jesteś. Widzi go każdy członek projektu. Właściciele i administratorzy organizacji mogą też czytać foldery projektów w wybranym zespole bez dołączania do projektu.",
         "<strong>Agenci</strong> — dokumenty, które prowadzi każdy agent. Osoby, które widzą agenta, mogą je czytać.",
         "<strong>Przestrzenie</strong> — wspólne foldery dla grupy osób, na przykład jeden dla całej firmy."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Utwórz dokument, arkusz lub makietę",
+      "title": "Utwórz dokument, arkusz, tabelę lub makietę",
       "steps": [
         "Otwórz folder, w którym ma się znaleźć.",
-        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Arkusz</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
+        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Arkusz</strong>, <strong>Tabela</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
         "Wpisz tytuł. Nowy dokument otwiera się w edytorze; arkusz lub makieta otwiera się gotowa do użycia."
       ],
       "after": [
-        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla każdego z nich."
+        "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują.",
+        "Tabela nie jest przechowywana w folderze: otwiera się w <strong>Tabelach</strong>, a tabela utworzona w folderze projektu należy do tego projektu."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Dokumenty projektu",
       "text": [
-        "Każdy projekt ma własny folder dokumentów, widoczny w projekcie pod <strong>Dokumenty</strong> oraz w Dokumentach pod <strong>Projekty</strong>. To ten sam folder w obu miejscach. Każdy członek projektu może w nim czytać i pisać, tak samo jak agenci pracujący w projekcie."
+        "Każdy projekt ma własny folder dokumentów, widoczny w projekcie pod <strong>Dokumenty</strong> oraz w Dokumentach pod <strong>Projekty</strong>. To ten sam folder w obu miejscach. Każdy członek projektu może w nim czytać i pisać, tak samo jak agenci pracujący w projekcie. <strong>Tabele</strong> na górze pokazują tabele należące do projektu."
       ]
     },
     "agents": {

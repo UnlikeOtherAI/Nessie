@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Récents, Partagés avec moi, Mes Documents, Agents et espaces",
+      "title": "Récents, Partagés avec moi, Mes Documents, Tableaux, Agents et espaces",
       "items": [
         "<strong>Récents</strong> — ce que vous et votre équipe avez modifié le plus récemment, du plus nouveau au plus ancien.",
         "<strong>Partagés avec moi</strong> — les documents que d’autres personnes ont partagés directement avec vous. Le nombre à côté les compte.",
         "<strong>Mes Documents</strong> — vos propres documents. Vous seul les voyez, ainsi que les personnes avec lesquelles vous les partagez.",
+        "<strong>Tableaux</strong> — les listes de votre équipe, avec une colonne pour chaque information, séparées des dossiers. Voir <tables>tableaux</tables>.",
         "<strong>Projets</strong> — un dossier pour chaque projet auquel vous appartenez. Tous les membres du projet le voient. Les propriétaires et administrateurs de l’organisation peuvent aussi lire les dossiers des projets de l’équipe sélectionnée sans rejoindre le projet.",
         "<strong>Agents</strong> — les documents que conserve chaque agent. Les personnes qui peuvent voir l’agent peuvent les lire.",
         "<strong>Espaces</strong> — des dossiers partagés pour un groupe de personnes, par exemple un pour toute l’entreprise."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Créer un document, un tableur ou une maquette",
+      "title": "Créer un document, un tableur, un tableau ou une maquette",
       "steps": [
         "Ouvrez le dossier où il doit aller.",
-        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Tableur</strong>, <strong>Maquette</strong> ou <strong>Téléverser…</strong>.",
+        "Appuyez sur <strong>Nouveau</strong> et choisissez <strong>Dossier</strong>, <strong>Document</strong>, <strong>Tableur</strong>, <strong>Tableau</strong>, <strong>Maquette</strong> ou <strong>Téléverser…</strong>.",
         "Saisissez un titre. Un nouveau document s’ouvre dans l’éditeur ; un tableur ou une maquette s’ouvre prêt à l’emploi."
       ],
       "after": [
-        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi un bouton pour chacun d’eux."
+        "Un clic droit sur une zone vide d’un dossier propose les mêmes choix. Un dossier vide affiche aussi des boutons pour les types qui s’y ajoutent.",
+        "Un tableau n’est pas conservé dans le dossier : il s’ouvre dans <strong>Tableaux</strong>, et celui créé dans le dossier d’un projet appartient à ce projet."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Les Docs d’un projet",
       "text": [
-        "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet."
+        "Chaque projet dispose de son propre dossier de documents, affiché dans le projet sous <strong>Docs</strong>, et dans Documents sous <strong>Projets</strong>. C’est le même dossier aux deux endroits. Tous les membres du projet peuvent y lire et écrire, de même que les agents qui travaillent dans le projet. <strong>Tableaux</strong>, en haut, liste les tableaux qui appartiennent au projet."
       ]
     },
     "agents": {

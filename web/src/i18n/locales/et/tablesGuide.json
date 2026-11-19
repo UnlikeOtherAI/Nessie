@@ -4,7 +4,7 @@
     "find": {
       "title": "Kust seda leida",
       "items": [
-        "Ava vasakust servast <strong>Andmetabelid</strong>, Dokumentide ja Admini vahelt. Telefonis on need menüüs <strong>Veel</strong>.",
+        "Ava <strong>Dokumendid</strong> ja vali esimeses veerus <strong>Andmetabelid</strong>. Projekti enda andmetabelid on selles projektis: ava selle <strong>Dokumendid</strong> ja vali üleval <strong>Andmetabelid</strong>.",
         "Dokumentides on avatud arvutustabelil või CSV- või Exceli failil toimingute hulgas <strong>Tee sellest andmetabel</strong>. See avab impordi koos valitud failiga.",
         "Kui agent teeb vestluses andmetabeli või muudab seda, postitab ta kaardi nupuga <strong>Ava andmetabel</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Tee andmetabel",
       "steps": [
-        "Ava <strong>Andmetabelid</strong> ja vajuta <strong>Uus andmetabel</strong>. Esimest korda vajuta <strong>Alusta tühja andmetabelit</strong>.",
+        "Ava <strong>Dokumendid</strong>, vali <strong>Uus</strong> → <strong>Tabel</strong>, või ava <strong>Andmetabelid</strong> ja vajuta <strong>Uus andmetabel</strong>. Kui neid veel pole, on nupp <strong>Alusta tühja andmetabelit</strong> või projektis <strong>Loo esimene andmetabel</strong>.",
         "Kirjuta <strong>Nimi</strong> ja väljale <strong>Mis on üks rida?</strong> kirjelda, mida iga rida tähendab, näiteks „Üks koht, kuhu võiksime müüa“. Agendid loevad seda esimesena.",
-        "Jaotises <strong>Kes näeb ja muudab seda</strong> jäta <strong>Kogu meeskond</strong> või vali <strong>Ainult üks projekt</strong>.",
+        "Jaotises <strong>Kes näeb ja muudab seda</strong> jäta <strong>Kogu meeskond</strong> või vali <strong>Ainult üks projekt</strong>. Projekti Dokumentides alustatud andmetabel kuulub sellele projektile, kui sa seda siin ei muuda.",
         "Vajuta <strong>Loo andmetabel</strong>. Tabel avaneb kolme veeruga, mida saad ümber nimetada või eemaldada: Nimi, Märkmed ja Tehtud."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Arvutustabeli või CSV importimine",
       "steps": [
-        "Ava <strong>Andmetabelid</strong> ja vajuta <strong>Impordi</strong>, või kasuta Dokumentides failil nuppu <strong>Tee sellest andmetabel</strong>.",
+        "Ava Dokumentides <strong>Andmetabelid</strong> ja vajuta <strong>Impordi</strong>, või kasuta Dokumentides failil nuppu <strong>Tee sellest andmetabel</strong>.",
         "Jaotises <strong>Kus on loend?</strong> vali CSV- või Exceli faili jaoks <strong>Laadi fail üles</strong> või <strong>Vali dokumentidest</strong>. Mitme lehega Exceli faili puhul vali üks jaotises <strong>Milline leht?</strong>.",
         "Jaotises <strong>Kontrolli veerge</strong> vaata iga veergu: kas see lisada, selle nimi ja tüüp, koos kolme näidisväärtusega. Nessie soovitab väärtuste põhjal tüübi ja selgitab miks, näiteks „Kõik väärtused on kuupäevad, nii et neid saab kuupäeva järgi sortida“. Muuda valesti olevat. <strong>Lisa kõik</strong>, <strong>Ära lisa ühtegi</strong> ja <strong>Leia veerg</strong> aitavad laiade failidega. Kui failil pole päiserida, lülita välja <strong>Esimene rida on päised</strong>. Siis imporditakse esimene rida reana ja veergude nimed on Veerg 1, Veerg 2 ja nii edasi, kuni need ümber nimetad.",
         "Sisesta <strong>Andmetabeli nimi</strong>, vali, kes seda näha ja muuta saab, ning vajuta <strong>Impordi</strong>.",

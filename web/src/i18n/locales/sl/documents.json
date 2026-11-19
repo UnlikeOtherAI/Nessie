@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Nedavno, Deljeno z mano, Moji dokumenti, Agenti in prostori",
+      "title": "Nedavno, Deljeno z mano, Moji dokumenti, Tabele, Agenti in prostori",
       "items": [
         "<strong>Nedavno</strong> – kar ste vi in vaša ekipa nazadnje urejali, najprej najnovejše.",
         "<strong>Deljeno z mano</strong> – dokumenti, ki so jih drugi neposredno delili z vami. Število ob njem jih šteje.",
         "<strong>Moji dokumenti</strong> – vaši lastni dokumenti. Vidite jih samo vi in kdorkoli, s komer jih delite.",
+        "<strong>Tabele</strong> — seznami vaše ekipe s stolpcem za vsak podatek, ločeni od map. Glejte <tables>tabele</tables>.",
         "<strong>Projekti</strong> – ena mapa za vsak projekt, v katerem ste. Vsi v projektu jo vidijo. Lastniki in skrbniki organizacije lahko berejo tudi mape projektov v izbrani ekipi, ne da bi se pridružili projektu.",
         "<strong>Agenti</strong> – dokumenti, ki jih hrani vsak agent. Ljudje, ki lahko vidijo agenta, jih lahko berejo.",
         "<strong>Prostori</strong> – skupne mape za skupino ljudi, na primer za celotno podjetje."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Ustvarite dokument, preglednico ali ogrodje",
+      "title": "Ustvarite dokument, preglednico, tabelo ali ogrodje",
       "steps": [
         "Odprite mapo, v katero naj gre.",
-        "Pritisnite <strong>Novo</strong> in izberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Preglednica</strong>, <strong>Ogrodje</strong> ali <strong>Naloži…</strong>.",
+        "Pritisnite <strong>Novo</strong> in izberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Preglednica</strong>, <strong>Tabela</strong>, <strong>Ogrodje</strong> ali <strong>Naloži…</strong>.",
         "Vnesite naslov. Nov dokument se odpre v urejevalniku; preglednica ali ogrodje se odpreta, pripravljena za uporabo."
       ],
       "after": [
-        "Z desnim klikom na prazen del mape dobite iste možnosti. Prazna mapa prikaže tudi gumbe za vsako od njih."
+        "Z desnim klikom na prazen del mape dobite iste možnosti. Prazna mapa prikaže tudi gumbe za tiste, ki spadajo vanjo.",
+        "Tabela se ne shrani v mapo: odpre se v razdelku <strong>Tabele</strong>, tista, ustvarjena v mapi projekta, pa pripada temu projektu."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Dokumenti projekta",
       "text": [
-        "Vsak projekt ima svojo mapo dokumentov, prikazano v projektu pod <strong>Dokumenti</strong> in v Dokumentih pod <strong>Projekti</strong>. Na obeh mestih je ista mapa. Vsi v projektu lahko berejo in pišejo vanjo, prav tako agenti, ki delajo v projektu."
+        "Vsak projekt ima svojo mapo dokumentov, prikazano v projektu pod <strong>Dokumenti</strong> in v Dokumentih pod <strong>Projekti</strong>. Na obeh mestih je ista mapa. Vsi v projektu lahko berejo in pišejo vanjo, prav tako agenti, ki delajo v projektu. <strong>Tabele</strong>, na vrhu, prikazujejo tabele, ki pripadajo projektu."
       ]
     },
     "agents": {

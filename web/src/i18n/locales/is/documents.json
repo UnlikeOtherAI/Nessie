@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Nýjast, Deilt með mér, Skjölin mín, Umboðsmenn og svæði",
+      "title": "Nýjast, Deilt með mér, Skjölin mín, Gagnatöflur, Umboðsmenn og svæði",
       "items": [
         "<strong>Nýjast</strong> — það sem þú og teymið þitt breyttuð síðast, það nýjasta fyrst.",
         "<strong>Deilt með mér</strong> — skjöl sem annað fólk deildi beint með þér. Talan við hliðina telur þau.",
         "<strong>Skjölin mín</strong> — þín eigin skjöl. Aðeins þú sérð þau, og þeir sem þú deilir þeim með.",
+        "<strong>Gagnatöflur</strong> — listar teymisins með dálki fyrir hverja staðreynd, aðskildir frá möppunum. Sjá <tables>gagnatöflur</tables>.",
         "<strong>Verkefni</strong> — ein mappa fyrir hvert verkefni sem þú ert í. Allir í verkefninu sjá hana. Eigendur og stjórnendur stofnunarinnar geta einnig lesið verkefnamöppur í völdu teymi án þess að ganga í verkefnið.",
         "<strong>Umboðsmenn</strong> — skjölin sem hver umboðsmaður geymir. Fólk sem getur séð umboðsmanninn getur lesið þau.",
         "<strong>Svæði</strong> — sameiginlegar möppur fyrir hóp fólks, svo sem eina fyrir allt fyrirtækið."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Búðu til skjal, töflureikni eða vírramma",
+      "title": "Búðu til skjal, töflureikni, töflu eða vírramma",
       "steps": [
         "Opnaðu möppuna þar sem það á að vera.",
-        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Töflureikni</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
+        "Ýttu á <strong>Nýtt</strong> og veldu <strong>Mappa</strong>, <strong>Skjal</strong>, <strong>Töflureikni</strong>, <strong>Tafla</strong>, <strong>Vírramma</strong> eða <strong>Hlaða upp…</strong>.",
         "Skrifaðu titil. Nýtt skjal opnast í ritlinum; töflureikni eða vírrammi opnast tilbúinn til notkunar."
       ],
       "after": [
-        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir hvern þeirra."
+        "Hægri-smellur á tóman hluta möppu býður sömu valkosti. Tóm mappa sýnir líka hnappa fyrir þá valkosti sem eiga heima í henni.",
+        "Tafla er ekki geymd í möppunni: hún opnast í <strong>Gagnatöflur</strong>, og tafla búin til í möppu verkefnis tilheyrir því verkefni."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Skjöl verkefnis",
       "text": [
-        "Sérhvert verkefni hefur sína eigin möppu skjala, sem birtist í verkefninu undir <strong>Skjöl</strong> og í Skjölum undir <strong>Verkefni</strong>. Það er sama mappan á báðum stöðum. Allir í verkefninu geta lesið og skrifað í hana, og það geta umboðsmennirnir sem vinna í verkefninu líka."
+        "Sérhvert verkefni hefur sína eigin möppu skjala, sem birtist í verkefninu undir <strong>Skjöl</strong> og í Skjölum undir <strong>Verkefni</strong>. Það er sama mappan á báðum stöðum. Allir í verkefninu geta lesið og skrifað í hana, og það geta umboðsmennirnir sem vinna í verkefninu líka. <strong>Gagnatöflur</strong> efst listar þær töflur sem tilheyra verkefninu."
       ]
     },
     "agents": {

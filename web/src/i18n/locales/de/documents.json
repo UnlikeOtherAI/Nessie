@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Zuletzt, Mit mir geteilt, Meine Dokumente, Agenten und Bereiche",
+      "title": "Zuletzt, Mit mir geteilt, Meine Dokumente, Tabellen, Agenten und Bereiche",
       "items": [
         "<strong>Zuletzt</strong> – was Sie und Ihr Team zuletzt bearbeitet haben, das Neueste zuerst.",
         "<strong>Mit mir geteilt</strong> – Dokumente, die andere direkt mit Ihnen geteilt haben. Die Zahl daneben zählt sie.",
         "<strong>Meine Dokumente</strong> – Ihre eigenen Dokumente. Nur Sie sehen sie und jede Person, mit der Sie sie teilen.",
+        "<strong>Tabellen</strong> – Listen Ihres Teams mit einer Spalte für jede Angabe, getrennt von den Ordnern. Siehe <tables>Tabellen</tables>.",
         "<strong>Projekte</strong> – ein Ordner für jedes Projekt, in dem Sie sind. Alle im Projekt sehen ihn. Inhaber und Administratoren der Organisation können Projektordner im ausgewählten Team auch lesen, ohne dem Projekt beizutreten.",
         "<strong>Agenten</strong> – die Dokumente, die jeder Agent führt. Personen, die den Agenten sehen können, dürfen sie lesen.",
         "<strong>Bereiche</strong> – gemeinsame Ordner für eine Gruppe von Personen, etwa einen für das ganze Unternehmen."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Ein Dokument, eine Tabelle oder einen Wireframe anlegen",
+      "title": "Ein Dokument, eine Kalkulationstabelle, eine Tabelle oder einen Wireframe anlegen",
       "steps": [
         "Öffnen Sie den Ordner, in dem es liegen soll.",
-        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Tabelle</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
+        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Kalkulationstabelle</strong>, <strong>Tabelle</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
         "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; eine Tabelle oder ein Wireframe öffnet sich einsatzbereit."
       ],
       "after": [
-        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für jede davon."
+        "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören.",
+        "Eine Tabelle wird nicht im Ordner gespeichert: Sie öffnet sich unter <strong>Tabellen</strong>, und eine im Ordner eines Projekts angelegte Tabelle gehört zu diesem Projekt."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Die Docs eines Projekts",
       "text": [
-        "Jedes Projekt hat seinen eigenen Dokumentenordner, der im Projekt unter <strong>Docs</strong> und in Dokumente unter <strong>Projekte</strong> erscheint. An beiden Orten ist es derselbe Ordner. Alle im Projekt können darin lesen und schreiben, und ebenso die Agenten, die im Projekt arbeiten."
+        "Jedes Projekt hat seinen eigenen Dokumentenordner, der im Projekt unter <strong>Docs</strong> und in Dokumente unter <strong>Projekte</strong> erscheint. An beiden Orten ist es derselbe Ordner. Alle im Projekt können darin lesen und schreiben, und ebenso die Agenten, die im Projekt arbeiten. <strong>Tabellen</strong> oben im Ordner listet die Tabellen auf, die zum Projekt gehören."
       ]
     },
     "agents": {

@@ -55,6 +55,7 @@ const tags = linkTags({
   connect: '/docs/connect',
   folderSync: '/docs/folder-sync',
   spreadsheets: '/docs/spreadsheets',
+  tables: '/docs/tables',
 })
 
 export const DocumentsPage = () => {

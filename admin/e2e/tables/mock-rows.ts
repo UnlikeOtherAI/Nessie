@@ -170,6 +170,11 @@ export const installGridApi = (switches: GridFixtureSwitches, initial: TableRow[
           const code = switches.write === 'duplicate' ? 'duplicate_value' : 'invalid_value'
           return { id: row.id, status: 'refused' as const, version: row.version, error: refusal(code) }
         }
+        // As the server does: a write naming a version the row has moved on from is someone else's change first.
+        if (change.ifVersion !== undefined && change.ifVersion !== row.version) {
+          return { id: row.id, status: 'refused' as const, version: row.version, error: refusal('version_conflict'),
+            current: structuredClone(row) }
+        }
         row.values = { ...row.values, ...change.values }
         row.version += 1
         return { id: row.id, status: 'accepted' as const, version: row.version, error: null }

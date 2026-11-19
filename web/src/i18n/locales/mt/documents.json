@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "L-aħħar, Maqsum miegħi, Id-dokumenti tiegħi, Aġenti u spazji",
+      "title": "L-aħħar, Maqsum miegħi, Id-dokumenti tiegħi, Tabelli, Aġenti u spazji",
       "items": [
         "<strong>L-aħħar</strong> — dak li int u t-tim editjaw l-aktar reċentement, l-aktar ġdid l-ewwel.",
         "<strong>Maqsum miegħi</strong> — dokumenti li nies oħra qasmu miegħek direttament. In-numru ħdejha jgħodd dawn.",
         "<strong>Id-dokumenti tiegħi</strong> — id-dokumenti tiegħek stess. Int biss tarahom, u kull min taqsam magħhom.",
+        "<strong>Tabelli</strong> — listi tat-tim tiegħek b’kolonna għal kull fatt, miżmuma separatament mill-folders. Ara <tables>tabelli</tables>.",
         "<strong>Proġetti</strong> — folder wieħed għal kull proġett li int fih. Kulmin fil-proġett jarah. Is-sidien u l-amministraturi tal-organizzazzjoni jistgħu wkoll jaqraw il-folders tal-proġetti fit-tim magħżul mingħajr ma jingħaqdu mal-proġett.",
         "<strong>Aġenti</strong> — id-dokumenti li kull aġent iżomm. In-nies li jistgħu jaraw l-aġent jistgħu jaqrawhom.",
         "<strong>Spazji</strong> — folders kondiviżi għal grupp ta’ nies, bħal wieħed għall-kumpanija kollha."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Oħloq dokument, spreadsheet jew wireframe",
+      "title": "Oħloq dokument, spreadsheet, tabella jew wireframe",
       "steps": [
         "Iftaħ il-folder fejn għandu jmur.",
-        "Agħfas <strong>Ġdid</strong> u agħżel <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> jew <strong>Tella’ fajl…</strong>.",
+        "Agħfas <strong>Ġdid</strong> u agħżel <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabella</strong>, <strong>Wireframe</strong> jew <strong>Tella’ fajl…</strong>.",
         "Ikteb titlu. Dokument ġdid jinfetaħ fl-editur; spreadsheet jew wireframe jinfetaħ lest biex tużah."
       ],
       "after": [
-        "Ikklikkja bil-lemin fuq parti vojta ta’ folder joffri l-istess għażliet. Folder vojt juri wkoll buttuni għal kull waħda minnhom."
+        "Ikklikkja bil-lemin fuq parti vojta ta’ folder joffri l-istess għażliet. Folder vojt juri wkoll buttuni għal dawk li jmorru fih.",
+        "Tabella ma tinżammx fil-folder: tinfetaħ f’<strong>Tabelli</strong>, u tabella magħmula f’folder ta’ proġett tappartjeni lil dak il-proġett."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Docs ta’ proġett",
       "text": [
-        "Kull proġett għandu l-folder tiegħu tad-dokumenti, muri fil-proġett taħt <strong>Dokumenti</strong> u f’Dokumenti taħt <strong>Proġetti</strong>. Huwa l-istess folder fiż-żewġ postijiet. Kulmin fil-proġett jista’ jaqra u jikteb fih, u hekk ukoll l-aġenti li jaħdmu fil-proġett."
+        "Kull proġett għandu l-folder tiegħu tad-dokumenti, muri fil-proġett taħt <strong>Dokumenti</strong> u f’Dokumenti taħt <strong>Proġetti</strong>. Huwa l-istess folder fiż-żewġ postijiet. Kulmin fil-proġett jista’ jaqra u jikteb fih, u hekk ukoll l-aġenti li jaħdmu fil-proġett. <strong>Tabelli</strong> fil-quċċata jelenkaw it-tabelli li jappartjenu lill-proġett."
       ]
     },
     "agents": {

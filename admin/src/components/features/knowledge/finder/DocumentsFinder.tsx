@@ -226,6 +226,7 @@ export const DocumentsFinder = ({
     onCreateRootFolder,
     onCreateWireframe: spaceCanWrite ? wireframes.openCreate : undefined,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
+    onCreateTable: tablesOn ? newTable.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
     onNewFolderIn: (parentPageId) => openNewFolderIn(
       parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,

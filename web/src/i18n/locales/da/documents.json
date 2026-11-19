@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Seneste, Delt med mig, Mine dokumenter, Agenter og områder",
+      "title": "Seneste, Delt med mig, Mine dokumenter, Tabeller, Agenter og områder",
       "items": [
         "<strong>Seneste</strong> — det, du og dit team redigerede senest, nyeste først.",
         "<strong>Delt med mig</strong> — dokumenter, andre har delt direkte med dig. Tallet ved siden af tæller dem.",
         "<strong>Mine dokumenter</strong> — dine egne dokumenter. Kun du ser dem, og de, du deler dem med.",
+        "<strong>Tabeller</strong> — dit teams lister med en kolonne for hver oplysning, adskilt fra mapperne. Se <tables>tabeller</tables>.",
         "<strong>Projekter</strong> — én mappe for hvert projekt, du er i. Alle i projektet ser den. Organisationens ejere og administratorer kan også læse projektmapper i det valgte team uden at deltage i projektet.",
         "<strong>Agenter</strong> — de dokumenter hver agent gemmer. Personer, der kan se agenten, kan læse dem.",
         "<strong>Områder</strong> — delte mapper for en gruppe personer, fx én for hele virksomheden."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Opret et dokument, regneark eller wireframe",
+      "title": "Opret et dokument, regneark, en tabel eller wireframe",
       "steps": [
         "Åbn mappen, hvor det skal ligge.",
-        "Tryk på <strong>Ny</strong>, og vælg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Regneark</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
+        "Tryk på <strong>Ny</strong>, og vælg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Regneark</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
         "Skriv en titel. Et nyt dokument åbner i editoren; et regneark eller wireframe åbner klar til brug."
       ],
       "after": [
-        "Højreklik på en tom del af en mappe giver de samme valg. En tom mappe viser også knapper til hver af dem."
+        "Højreklik på en tom del af en mappe giver de samme valg. En tom mappe viser også knapper til dem, der hører til i den.",
+        "En tabel gemmes ikke i mappen: den åbnes i <strong>Tabeller</strong>, og en tabel, der oprettes i et projekts mappe, hører til det projekt."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Et projekts Docs",
       "text": [
-        "Hvert projekt har sin egen mappe med dokumenter, vist i projektet under <strong>Docs</strong> og i Dokumenter under <strong>Projekter</strong>. Det er den samme mappe begge steder. Alle i projektet kan læse og skrive i den, og det samme gælder de agenter, der arbejder i projektet."
+        "Hvert projekt har sin egen mappe med dokumenter, vist i projektet under <strong>Docs</strong> og i Dokumenter under <strong>Projekter</strong>. Det er den samme mappe begge steder. Alle i projektet kan læse og skrive i den, og det samme gælder de agenter, der arbejder i projektet. <strong>Tabeller</strong> øverst lister de tabeller, der hører til projektet."
       ]
     },
     "agents": {

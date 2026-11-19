@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recenti, Condivisi con me, I miei Documenti, Agenti e spazi",
+      "title": "Recenti, Condivisi con me, I miei Documenti, Tabelle, Agenti e spazi",
       "items": [
         "<strong>Recenti</strong> — ciò che tu e il tuo team avete modificato più di recente, dal più nuovo.",
         "<strong>Condivisi con me</strong> — documenti che altre persone hanno condiviso direttamente con te. Il numero accanto li conta.",
         "<strong>I miei Documenti</strong> — i tuoi documenti. Li vedi solo tu, e chiunque tu li condivida.",
+        "<strong>Tabelle</strong> — gli elenchi del tuo team con una colonna per ogni dato, separati dalle cartelle. Vedi <tables>tabelle</tables>.",
         "<strong>Progetti</strong> — una cartella per ciascun progetto a cui partecipi. Tutti nel progetto la vedono. I proprietari e gli amministratori dell’organizzazione possono anche leggere le cartelle dei progetti del team selezionato senza aderire al progetto.",
         "<strong>Agenti</strong> — i documenti che ciascun agente conserva. Chi può vedere l’agente può leggerli.",
         "<strong>Spazi</strong> — cartelle condivise per un gruppo di persone, come una per l’intera azienda."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Creare un documento, un foglio di calcolo o un wireframe",
+      "title": "Creare un documento, un foglio di calcolo, una tabella o un wireframe",
       "steps": [
         "Apri la cartella in cui deve andare.",
-        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Foglio di calcolo</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
+        "Premi <strong>Nuovo</strong> e scegli <strong>Cartella</strong>, <strong>Documento</strong>, <strong>Foglio di calcolo</strong>, <strong>Tabella</strong>, <strong>Wireframe</strong> oppure <strong>Carica…</strong>.",
         "Digita un titolo. Un nuovo documento si apre nell’editor; un foglio di calcolo o un wireframe si apre pronto all’uso."
       ],
       "after": [
-        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per ciascuna di esse."
+        "Un clic destro su una parte vuota di una cartella offre le stesse scelte. Una cartella vuota mostra anche i pulsanti per quelle che vi vanno.",
+        "Una tabella non viene salvata nella cartella: si apre in <strong>Tabelle</strong>, e quella creata nella cartella di un progetto appartiene a quel progetto."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "I Docs di un progetto",
       "text": [
-        "Ogni progetto ha la propria cartella di documenti, mostrata nel progetto sotto <strong>Docs</strong> e in Documenti sotto <strong>Progetti</strong>. È la stessa cartella nei due posti. Tutti nel progetto possono leggere e scrivere al suo interno, e così anche gli agenti che lavorano nel progetto."
+        "Ogni progetto ha la propria cartella di documenti, mostrata nel progetto sotto <strong>Docs</strong> e in Documenti sotto <strong>Progetti</strong>. È la stessa cartella nei due posti. Tutti nel progetto possono leggere e scrivere al suo interno, e così anche gli agenti che lavorano nel progetto. <strong>Tabelle</strong>, in cima, elenca le tabelle che appartengono al progetto."
       ]
     },
     "agents": {

@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Laatste, Gedeeld met mij, Mijn documenten, Agents en ruimten",
+      "title": "Laatste, Gedeeld met mij, Mijn documenten, Tabellen, Agents en ruimten",
       "items": [
         "<strong>Laatste</strong> — wat jij en je team het meest recent hebben bewerkt, het nieuwste eerst.",
         "<strong>Gedeeld met mij</strong> — documenten die anderen rechtstreeks met jou hebben gedeeld. Het getal ernaast telt ze.",
         "<strong>Mijn documenten</strong> — je eigen documenten. Alleen jij ziet ze, en iedereen met wie je ze deelt.",
+        "<strong>Tabellen</strong> — de lijsten van je team met een kolom voor elk gegeven, apart van de mappen bewaard. Zie <tables>tabellen</tables>.",
         "<strong>Projecten</strong> — één map voor elk project waarin je zit. Iedereen in het project ziet hem. Eigenaren en beheerders van de organisatie kunnen ook projectmappen in het geselecteerde team lezen zonder lid te worden van het project.",
         "<strong>Agents</strong> — de documenten die elke agent bijhoudt. Mensen die de agent kunnen zien, kunnen ze lezen.",
         "<strong>Ruimten</strong> — gedeelde mappen voor een groep mensen, zoals één voor het hele bedrijf."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Een document, spreadsheet of wireframe maken",
+      "title": "Een document, spreadsheet, tabel of wireframe maken",
       "steps": [
         "Open de map waar het moet komen.",
-        "Druk op <strong>Nieuw</strong> en kies <strong>Map</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> of <strong>Uploaden…</strong>.",
+        "Druk op <strong>Nieuw</strong> en kies <strong>Map</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong> of <strong>Uploaden…</strong>.",
         "Typ een titel. Een nieuw document opent in de editor; een spreadsheet of wireframe opent klaar om te gebruiken."
       ],
       "after": [
-        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor elk ervan."
+        "Met de rechtermuisknop op een leeg deel van een map krijg je dezelfde keuzes. Een lege map toont ook knoppen voor de keuzes die erin horen.",
+        "Een tabel wordt niet in de map bewaard: hij opent in <strong>Tabellen</strong>, en een tabel die in de map van een project is gemaakt, hoort bij dat project."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "De Docs van een project",
       "text": [
-        "Elk project heeft een eigen map met documenten, getoond in het project onder <strong>Docs</strong> en in Documenten onder <strong>Projecten</strong>. Het is dezelfde map op beide plekken. Iedereen in het project kan erin lezen en schrijven, en de agents die in het project werken ook."
+        "Elk project heeft een eigen map met documenten, getoond in het project onder <strong>Docs</strong> en in Documenten onder <strong>Projecten</strong>. Het is dezelfde map op beide plekken. Iedereen in het project kan erin lezen en schrijven, en de agents die in het project werken ook. <strong>Tabellen</strong> bovenaan toont de tabellen die bij het project horen."
       ]
     },
     "agents": {

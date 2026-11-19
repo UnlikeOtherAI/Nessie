@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Terbaru, Dibagikan kepada saya, Dokumen Saya, Agen, dan ruang",
+      "title": "Terbaru, Dibagikan kepada saya, Dokumen Saya, Tabel, Agen, dan ruang",
       "items": [
         "<strong>Terbaru</strong> — yang paling baru Anda dan tim Anda sunting, yang terbaru di atas.",
         "<strong>Dibagikan kepada saya</strong> — dokumen yang dibagikan orang lain langsung kepada Anda. Angka di sampingnya menghitungnya.",
         "<strong>Dokumen Saya</strong> — dokumen Anda sendiri. Hanya Anda dan orang yang Anda bagikan kepadanya yang melihatnya.",
+        "<strong>Tabel</strong> — daftar tim Anda dengan kolom untuk setiap fakta, terpisah dari folder. Lihat <tables>tabel</tables>.",
         "<strong>Proyek</strong> — satu folder untuk setiap proyek yang Anda ikuti. Setiap orang di proyek melihatnya. Pemilik dan admin organisasi juga dapat membaca folder proyek di tim yang dipilih tanpa bergabung dengan proyek.",
         "<strong>Agen</strong> — dokumen yang disimpan setiap agen. Orang yang dapat melihat agen tersebut dapat membacanya.",
         "<strong>Ruang</strong> — folder bersama untuk sekelompok orang, misalnya satu untuk seluruh perusahaan."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Buat dokumen, lembar kerja, atau wireframe",
+      "title": "Buat dokumen, lembar kerja, tabel, atau wireframe",
       "steps": [
         "Buka folder tempat dokumen itu seharusnya berada.",
-        "Tekan <strong>Baru</strong> dan pilih <strong>Folder</strong>, <strong>Dokumen</strong>, <strong>Lembar kerja</strong>, <strong>Wireframe</strong>, atau <strong>Unggah…</strong>.",
+        "Tekan <strong>Baru</strong> dan pilih <strong>Folder</strong>, <strong>Dokumen</strong>, <strong>Lembar kerja</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong>, atau <strong>Unggah…</strong>.",
         "Ketik judul. Dokumen baru terbuka di editor; lembar kerja atau wireframe terbuka dan siap digunakan."
       ],
       "after": [
-        "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk masing-masing."
+        "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya.",
+        "Tabel tidak disimpan di folder: tabel dibuka di <strong>Tabel</strong>, dan tabel yang dibuat di folder proyek menjadi milik proyek itu."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Dokumen sebuah proyek",
       "text": [
-        "Setiap proyek memiliki folder dokumennya sendiri, yang ditampilkan dalam proyek di bawah <strong>Dokumen</strong> dan di Dokumen di bawah <strong>Proyek</strong>. Itu folder yang sama di kedua tempat. Setiap orang di proyek dapat membaca dan menulis di dalamnya, begitu juga agen yang bekerja dalam proyek."
+        "Setiap proyek memiliki folder dokumennya sendiri, yang ditampilkan dalam proyek di bawah <strong>Dokumen</strong> dan di Dokumen di bawah <strong>Proyek</strong>. Itu folder yang sama di kedua tempat. Setiap orang di proyek dapat membaca dan menulis di dalamnya, begitu juga agen yang bekerja dalam proyek. <strong>Tabel</strong> di bagian atasnya mencantumkan tabel yang menjadi milik proyek."
       ]
     },
     "agents": {

@@ -4,7 +4,7 @@
     "find": {
       "title": "Kur to atrast",
       "items": [
-        "Atveriet <strong>Tabulas</strong> kreisajā joslā starp Dokumenti un Admin. Tālrunī tā atrodas sadaļā <strong>Vairāk</strong>.",
+        "Atveriet <strong>Dokumenti</strong> un pirmajā kolonnā izvēlieties <strong>Tabulas</strong>. Projekta tabulas atrodas pašā projektā: atveriet tā <strong>Dokumenti</strong> un augšā izvēlieties <strong>Tabulas</strong>.",
         "Dokumentos atvērtai izklājlapai, CSV vai Excel failam darbībās ir <strong>Izveidot tabulu no šī</strong>. Tā atver importu ar izvēlēto failu.",
         "Kad aģents sarunā izveido vai maina tabulu, tas publicē kartīti ar <strong>Atvērt tabulu</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Izveidojiet tabulu",
       "steps": [
-        "Atveriet <strong>Tabulas</strong> un nospiediet <strong>Jauna tabula</strong>. Pirmajā reizē nospiediet <strong>Sākt tukšu tabulu</strong>.",
+        "Sadaļā <strong>Dokumenti</strong> izvēlieties <strong>Jauns</strong> → <strong>Tabula</strong>, vai atveriet <strong>Tabulas</strong> un nospiediet <strong>Jauna tabula</strong>. Kad tabulu vēl nav, poga ir <strong>Sākt tukšu tabulu</strong>, bet projektā – <strong>Izveidot pirmo tabulu</strong>.",
         "Ierakstiet <strong>Nosaukumu</strong> un zem <strong>Kas ir viena rinda?</strong> norādiet, kas ir katra rinda, piemēram, „Viena norises vieta, kurai varam pārdot“. Aģenti šo lasa vispirms.",
-        "Zem <strong>Kas var redzēt un mainīt</strong> atstājiet <strong>Visa komanda</strong> vai izvēlieties <strong>Tikai viens projekts</strong>.",
+        "Zem <strong>Kas var redzēt un mainīt</strong> atstājiet <strong>Visa komanda</strong> vai izvēlieties <strong>Tikai viens projekts</strong>. Tabula, kas sākta projekta dokumentos, pieder šim projektam, ja vien to šeit nemaināt.",
         "Nospiediet <strong>Izveidot tabulu</strong>. Tabula atveras ar trim kolonnām, kuras varat pārdēvēt vai noņemt: Nosaukums, Piezīmes un Pabeigts."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importējiet izklājlapu vai CSV",
       "steps": [
-        "Atveriet <strong>Tabulas</strong> un nospiediet <strong>Importēt</strong>, vai izmantojiet <strong>Izveidot tabulu no šī</strong> failam Dokumentos.",
+        "Atveriet <strong>Tabulas</strong> sadaļā Dokumenti un nospiediet <strong>Importēt</strong>, vai izmantojiet <strong>Izveidot tabulu no šī</strong> failam sadaļā Dokumenti.",
         "Zem <strong>Kur ir saraksts?</strong> izvēlieties <strong>Augšupielādēt failu</strong> CSV vai Excel failam vai <strong>Izvēlēties no Dokumentiem</strong>. Excel failam ar vairākām lapām zem <strong>Kura lapa?</strong> izvēlieties vienu.",
         "Zem <strong>Pārbaudiet kolonnas</strong> apskatiet katru kolonnu: vai to iekļaut, tās nosaukumu un tipu, ar trim paraugvērtībām. Nessie pēc vērtībām iesaka tipu un paskaidro, kāpēc, piemēram: „Visas vērtības ir datumi, tāpēc to var kārtot pēc datuma.“ Labojiet to, kas nav pareizi. <strong>Iekļaut visas</strong>, <strong>Neiekļaut nevienu</strong> un <strong>Atrast kolonnu</strong> palīdz plašiem failiem. Ja failam nav virsrakstu rindas, izslēdziet <strong>Pirmā rinda ir virsraksti</strong>. Tad pirmā rinda tiek importēta kā rinda, un kolonnas sauc Kolonna 1, Kolonna 2 un tā tālāk, līdz tās pārdēvējat.",
         "Ievadiet <strong>Tabulas nosaukumu</strong>, izvēlieties, kas to var redzēt un mainīt, un nospiediet <strong>Importēt</strong>.",

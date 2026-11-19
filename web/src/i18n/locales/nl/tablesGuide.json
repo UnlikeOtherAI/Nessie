@@ -4,7 +4,7 @@
     "find": {
       "title": "Waar je hem vindt",
       "items": [
-        "Open <strong>Tabellen</strong> in de linkerbalk, tussen Docs en Admin. Op een telefoon staat hij onder <strong>Meer</strong>.",
+        "Open <strong>Docs</strong> en kies <strong>Tabellen</strong> in de eerste kolom. De tabellen van een project staan in dat project: open daar de <strong>Docs</strong> en kies bovenaan <strong>Tabellen</strong>.",
         "In Docs heeft een geopende spreadsheet, CSV- of Excel-bestand onder de acties <strong>Maak hiervan een tabel</strong>. Dat opent de import met dat bestand al gekozen.",
         "Wanneer een agent in een gesprek een tabel maakt of wijzigt, plaatst hij een kaart met <strong>Tabel openen</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Een tabel maken",
       "steps": [
-        "Open <strong>Tabellen</strong> en druk op <strong>Nieuwe tabel</strong>. De eerste keer druk je op <strong>Een lege tabel starten</strong>.",
+        "Kies in <strong>Docs</strong> <strong>Nieuw</strong> → <strong>Tabel</strong>, of open <strong>Tabellen</strong> en druk op <strong>Nieuwe tabel</strong>. Zijn er nog geen, dan heet de knop <strong>Een lege tabel starten</strong>, of <strong>Maak je eerste tabel</strong> in een project.",
         "Typ een <strong>Naam</strong> en zeg onder <strong>Wat is één rij?</strong> wat elke rij is, bijvoorbeeld “Eén locatie waaraan we kunnen verkopen”. Agents lezen dit eerst.",
-        "Laat onder <strong>Wie kan het zien en wijzigen</strong> <strong>Hele team</strong> staan, of kies <strong>Alleen één project</strong>.",
+        "Laat onder <strong>Wie kan het zien en wijzigen</strong> <strong>Hele team</strong> staan, of kies <strong>Alleen één project</strong>. Een tabel die je in de Docs van een project start, hoort bij dat project, tenzij je het hier wijzigt.",
         "Druk op <strong>Tabel maken</strong>. De tabel opent met drie kolommen die je kunt hernoemen of verwijderen: Naam, Notities en Klaar."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Een spreadsheet of CSV importeren",
       "steps": [
-        "Open <strong>Tabellen</strong> en druk op <strong>Importeren</strong>, of gebruik <strong>Maak hiervan een tabel</strong> bij een bestand in Docs.",
+        "Open <strong>Tabellen</strong> in Docs en druk op <strong>Importeren</strong>, of gebruik <strong>Maak hiervan een tabel</strong> bij een bestand in Docs.",
         "Kies onder <strong>Waar staat de lijst?</strong> <strong>Bestand uploaden</strong> voor een CSV- of Excel-bestand, of <strong>Kies uit Documenten</strong>. Voor een Excel-bestand met meerdere werkbladen kies je één onder <strong>Welk werkblad?</strong>.",
         "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden. Heeft het bestand geen kopregel, zet dan <strong>De eerste rij bevat de kolomnamen</strong> uit. De eerste rij wordt dan als rij geïmporteerd en de kolommen heten Kolom 1, Kolom 2 enzovoort tot je ze hernoemt.",
         "Geef de <strong>Tabelnaam</strong>, kies wie hem kan zien en wijzigen, en druk op <strong>Importeren</strong>.",

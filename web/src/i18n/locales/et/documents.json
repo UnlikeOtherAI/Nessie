@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Viimased, Minuga jagatud, Minu dokumendid, Agendid ja ruumid",
+      "title": "Viimased, Minuga jagatud, Minu dokumendid, Andmetabelid, Agendid ja ruumid",
       "items": [
         "<strong>Viimased</strong> — mida sina ja su meeskond viimati muutsite, uusim esimesena.",
         "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need.",
         "<strong>Minu dokumendid</strong> — sinu enda dokumendid. Näed neid ainult sina ja need, kellega sa neid jagad.",
+        "<strong>Andmetabelid</strong> — sinu meeskonna loendid, kus on iga fakti jaoks oma veerg, ja need on kaustadest eraldi. Vaata <tables>andmetabeleid</tables>.",
         "<strong>Projektid</strong> — üks kaust iga projekti kohta, kus oled. Kõik projektis näevad seda. Organisatsiooni omanikud ja administraatorid saavad lugeda ka valitud meeskonna projektikaustu ilma projektiga liitumata.",
         "<strong>Agendid</strong> — dokumendid, mida iga agent hoiab. Inimesed, kes agenti näevad, saavad neid lugeda.",
         "<strong>Ruumid</strong> — jagatud kaustad inimeste grupile, näiteks üks kogu ettevõttele."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Loo dokument, tabel või vaateraam",
+      "title": "Loo dokument, tabel, andmetabel või vaateraam",
       "steps": [
         "Ava kaust, kuhu see peaks minema.",
-        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Tabel</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
+        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Tabel</strong>, <strong>Andmetabel</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
         "Kirjuta pealkiri. Uus dokument avaneb redaktoris; tabel või vaateraam avaneb kasutamiseks valmis."
       ],
       "after": [
-        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende kõigi nuppe."
+        "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad.",
+        "Andmetabelit ei hoita kaustas: see avaneb jaotises <strong>Andmetabelid</strong> ja projekti kaustas tehtud andmetabel kuulub sellele projektile."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Projekti dokumendid",
       "text": [
-        "Igal projektil on oma dokumentide kaust, mida näidatakse projektis jaotises <strong>Dokumendid</strong> ja Dokumentides jaotises <strong>Projektid</strong>. Mõlemal pool on sama kaust. Kõik projektis võivad selles lugeda ja kirjutada, samuti projektis töötavad agendid."
+        "Igal projektil on oma dokumentide kaust, mida näidatakse projektis jaotises <strong>Dokumendid</strong> ja Dokumentides jaotises <strong>Projektid</strong>. Mõlemal pool on sama kaust. Kõik projektis võivad selles lugeda ja kirjutada, samuti projektis töötavad agendid. <strong>Andmetabelid</strong> selle ülaosas loetleb projekti kuuluvad andmetabelid."
       ]
     },
     "agents": {

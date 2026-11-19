@@ -4,7 +4,7 @@
     "find": {
       "title": "Kje jo najdete",
       "items": [
-        "V levi vrstici odprite <strong>Tabele</strong>, med Dokumenti in Admin. Na telefonu je pod <strong>Več</strong>.",
+        "V levi vrstici odprite <strong>Dokumenti</strong> in v prvem stolpcu izberite <strong>Tabele</strong>. Tabele projekta so v samem projektu: odprite njegove <strong>Dokumenti</strong> in zgoraj izberite <strong>Tabele</strong>.",
         "V Dokumentih ima odprta preglednica, datoteka CSV ali Excel med dejanji <strong>Iz tega naredi tabelo</strong>. Odpre se uvoz z izbrano datoteko.",
         "Ko agent v pogovoru ustvari ali spremeni tabelo, objavi kartico z gumbom <strong>Odpri tabelo</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Ustvarite tabelo",
       "steps": [
-        "Odprite <strong>Tabele</strong> in pritisnite <strong>Nova tabela</strong>. Prvič pritisnite <strong>Začni s prazno tabelo</strong>.",
+        "V <strong>Dokumentih</strong> izberite <strong>Novo</strong> → <strong>Tabela</strong> ali odprite <strong>Tabele</strong> in pritisnite <strong>Nova tabela</strong>. Ko še ni nobene, se gumb glasi <strong>Začni s prazno tabelo</strong>, v projektu pa <strong>Ustvari prvo tabelo</strong>.",
         "Vpišite <strong>Ime</strong>, pod <strong>Kaj je ena vrstica?</strong> pa povejte, kaj je vsaka vrstica, na primer „Ena lokacija, ki bi ji lahko prodajali“. Agenti to preberejo najprej.",
-        "Pod <strong>Kdo jo lahko vidi in spreminja</strong> pustite <strong>Celotna ekipa</strong> ali izberite <strong>Samo en projekt</strong>.",
+        "Pod <strong>Kdo jo lahko vidi in spreminja</strong> pustite <strong>Celotna ekipa</strong> ali izberite <strong>Samo en projekt</strong>. Tabela, ustvarjena v Dokumentih projekta, pripada temu projektu, razen če tega tukaj ne spremenite.",
         "Pritisnite <strong>Ustvari tabelo</strong>. Tabela se odpre s tremi stolpci, ki jih lahko preimenujete ali odstranite: Ime, Opombe in Opravljeno."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Uvozite preglednico ali CSV",
       "steps": [
-        "Odprite <strong>Tabele</strong> in pritisnite <strong>Uvozi</strong> ali uporabite <strong>Iz tega naredi tabelo</strong> pri datoteki v Dokumentih.",
+        "Odprite <strong>Tabele</strong> v Dokumentih in pritisnite <strong>Uvozi</strong>, ali uporabite <strong>Iz tega naredi tabelo</strong> pri datoteki v Dokumentih.",
         "Pod <strong>Kje je seznam?</strong> izberite <strong>Naloži datoteko</strong> za CSV ali Excel ali <strong>Izberi iz Dokumentov</strong>. Pri Excelu z več listi izberite enega pod <strong>Kateri list?</strong>.",
         "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete.",
         "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite <strong>Uvozi</strong>.",

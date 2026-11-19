@@ -27,7 +27,8 @@ export const GridCellView = ({ column, locale, value, yesNo }: GridCellViewProps
     // A ticked or empty box, as a spreadsheet's checkbox column draws it.
     if (value === true) {
       return (
-        <span className={`${BOX} bg-[color:var(--sheet-cursor)] text-[color:var(--on-accent)]`} title={yesNo.yes}>
+        <span className={`${BOX} bg-[color:var(--sheet-cursor)] text-[color:var(--on-accent)]`}
+          data-testid="yes-no-box" title={yesNo.yes}>
           <Icon name="check" size="xs" title={yesNo.yes} />
         </span>
       )
@@ -36,7 +37,7 @@ export const GridCellView = ({ column, locale, value, yesNo }: GridCellViewProps
     return (
       <span aria-hidden={set ? undefined : true} aria-label={set ? yesNo.no : undefined}
         className={`${BOX} border-[1.5px] border-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-bg)]`}
-        role={set ? 'img' : undefined} title={set ? yesNo.no : undefined} />
+        data-testid="yes-no-box" role={set ? 'img' : undefined} title={set ? yesNo.no : undefined} />
     )
   }
   if (value === null || value === undefined || value === '') return null

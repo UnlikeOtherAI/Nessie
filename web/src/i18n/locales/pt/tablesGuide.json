@@ -4,7 +4,7 @@
     "find": {
       "title": "Onde a encontrar",
       "items": [
-        "Abra as <strong>Tabelas</strong> na barra da esquerda, entre Docs e Admin. No telemóvel, está em <strong>Mais</strong>.",
+        "Abra os <strong>Docs</strong> e escolha <strong>Tabelas</strong> na primeira coluna. As tabelas de um projeto estão nesse projeto: abra lá os <strong>Docs</strong> e escolha <strong>Tabelas</strong> no topo.",
         "Nos Docs, uma folha de cálculo, um ficheiro CSV ou Excel aberto tem <strong>Criar tabela a partir disto</strong> nas suas ações. Abre a importação com esse ficheiro já escolhido.",
         "Quando um agente cria ou altera uma tabela numa conversa, publica um cartão com <strong>Abrir tabela</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Criar uma tabela",
       "steps": [
-        "Abra as <strong>Tabelas</strong> e carregue em <strong>Nova tabela</strong>. Da primeira vez, carregue em <strong>Começar uma tabela vazia</strong>.",
+        "Em <strong>Docs</strong>, escolha <strong>Novo</strong> → <strong>Tabela</strong>, ou abra as <strong>Tabelas</strong> e carregue em <strong>Nova tabela</strong>. Quando ainda não há nenhuma, o botão é <strong>Começar uma tabela vazia</strong>, ou <strong>Crie a sua primeira tabela</strong> num projeto.",
         "Escreva um <strong>Nome</strong> e, em <strong>O que é uma linha?</strong>, diga o que é cada linha, por exemplo «Um local a que podemos vender». Os agentes leem isto primeiro.",
-        "Em <strong>Quem pode ver e alterar</strong>, mantenha <strong>Equipa inteira</strong> ou escolha <strong>Apenas um projeto</strong>.",
+        "Em <strong>Quem pode ver e alterar</strong>, mantenha <strong>Equipa inteira</strong> ou escolha <strong>Apenas um projeto</strong>. Uma tabela iniciada nos Docs de um projeto pertence a esse projeto, a menos que a altere aqui.",
         "Carregue em <strong>Criar tabela</strong>. A tabela abre com três colunas que pode mudar de nome ou remover: Nome, Notas e Feito."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importar uma folha de cálculo ou CSV",
       "steps": [
-        "Abra as <strong>Tabelas</strong> e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
+        "Abra as <strong>Tabelas</strong> nos Docs e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
         "Em <strong>Onde está a lista?</strong>, escolha <strong>Carregar ficheiro</strong> para um ficheiro CSV ou Excel, ou <strong>Escolher dos Documentos</strong>. Para um ficheiro Excel com várias folhas, escolha uma em <strong>Qual folha?</strong>.",
         "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome.",
         "Indique o <strong>Nome da tabela</strong>, escolha quem a pode ver e alterar, e carregue em <strong>Importar</strong>.",

@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recentes, Partilhados comigo, Os meus documentos, Agentes e espaços",
+      "title": "Recentes, Partilhados comigo, Os meus documentos, Tabelas, Agentes e espaços",
       "items": [
         "<strong>Recentes</strong> — o que você e a sua equipa editaram mais recentemente, do mais novo para o mais antigo.",
         "<strong>Partilhados comigo</strong> — documentos que outras pessoas partilharam diretamente consigo. O número ao lado conta-os.",
         "<strong>Os meus documentos</strong> — os seus próprios documentos. Só você os vê, e quem você indicar.",
+        "<strong>Tabelas</strong> — as listas da sua equipa, com uma coluna para cada dado, guardadas separadamente das pastas. Veja <tables>tabelas</tables>.",
         "<strong>Projetos</strong> — uma pasta para cada projeto em que está. Todos no projeto a veem. Os proprietários e administradores da organização também podem ler as pastas dos projetos da equipa selecionada sem aderir ao projeto.",
         "<strong>Agentes</strong> — os documentos que cada agente guarda. Quem pode ver o agente pode lê-los.",
         "<strong>Espaços</strong> — pastas partilhadas de um grupo de pessoas, como uma para a empresa inteira."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Criar um documento, folha de cálculo ou wireframe",
+      "title": "Criar um documento, folha de cálculo, tabela ou wireframe",
       "steps": [
         "Abra a pasta onde deve ficar.",
-        "Carregue em <strong>Novo</strong> e escolha <strong>Pasta</strong>, <strong>Documento</strong>, <strong>Folha de cálculo</strong>, <strong>Wireframe</strong> ou <strong>Carregar…</strong>.",
+        "Carregue em <strong>Novo</strong> e escolha <strong>Pasta</strong>, <strong>Documento</strong>, <strong>Folha de cálculo</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ou <strong>Carregar…</strong>.",
         "Escreva um título. Um novo documento abre-se no editor; uma folha de cálculo ou um wireframe abre-se pronto a usar."
       ],
       "after": [
-        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para cada uma delas."
+        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela.",
+        "Uma tabela não fica guardada na pasta: abre-se em <strong>Tabelas</strong>, e uma tabela criada na pasta de um projeto pertence a esse projeto."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Os Docs de um projeto",
       "text": [
-        "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projetos</strong>. É a mesma pasta nos dois sítios. Todos no projeto podem ler e escrever nela, e também os agentes que trabalham no projeto."
+        "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projetos</strong>. É a mesma pasta nos dois sítios. Todos no projeto podem ler e escrever nela, e também os agentes que trabalham no projeto. Em cima, as <strong>Tabelas</strong> listam as tabelas que pertencem ao projeto."
       ]
     },
     "agents": {

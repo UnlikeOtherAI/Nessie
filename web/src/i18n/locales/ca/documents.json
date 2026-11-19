@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recents, Compartits amb mi, Els meus documents, Agents i espais",
+      "title": "Recents, Compartits amb mi, Els meus documents, Taules, Agents i espais",
       "items": [
         "<strong>Recents</strong> — el que tu i el teu equip heu editat més recentment, el més nou primer.",
         "<strong>Compartits amb mi</strong> — documents que altres persones han compartit directament amb tu. El número al costat els compta.",
         "<strong>Els meus documents</strong> — els teus propis documents. Només els veus tu, i qui tu vulguis que els vegi.",
+        "<strong>Taules</strong> — les llistes del vostre equip amb una columna per a cada dada, separades de les carpetes. Vegeu les <tables>taules</tables>.",
         "<strong>Projectes</strong> — una carpeta per a cada projecte del qual formes part. La veu tothom del projecte. Els propietaris i administradors de l’organització també poden llegir les carpetes dels projectes de l’equip seleccionat sense unir-se al projecte.",
         "<strong>Agents</strong> — els documents que guarda cada agent. Les persones que poden veure l'agent els poden llegir.",
         "<strong>Espais</strong> — carpetes compartides per a un grup de persones, com una per a tota l'empresa."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Crea un document, un full de càlcul o una maqueta",
+      "title": "Crea un document, un full de càlcul, una taula o una maqueta",
       "steps": [
         "Obre la carpeta on ha d'anar.",
-        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Full de càlcul</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
+        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Full de càlcul</strong>, <strong>Taula</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
         "Escriu un títol. Un document nou s'obre a l'editor; un full de càlcul o una maqueta s'obre a punt per fer-los servir."
       ],
       "after": [
-        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a cadascuna d'elles."
+        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a les que hi van.",
+        "Una taula no es guarda a la carpeta: s'obre a <strong>Taules</strong>, i la que es fa a la carpeta d'un projecte pertany a aquest projecte."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Els Docs d'un projecte",
       "text": [
-        "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte."
+        "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte. <strong>Taules</strong>, a dalt, enumera les taules que pertanyen al projecte."
       ]
     },
     "agents": {
