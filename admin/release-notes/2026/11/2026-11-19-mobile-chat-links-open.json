@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Links in chat open in the phone app again",
+  "changes": [
+    "Tapping a link to another website in the iPhone, iPad or Android app now opens it in the in-app browser. Before, the tap did nothing.",
+    "Links that open in a new window take the same route, and meeting links still open in Google Meet, Teams or Jitsi. This needs the updated mobile app."
+  ]
+}
