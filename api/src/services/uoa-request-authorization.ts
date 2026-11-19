@@ -96,7 +96,8 @@ export const createHeldUoaRequestAuthorization = (
   return async (organizationId: string, identity: UoaSessionIdentity | undefined): Promise<UoaRequestAuthorization> => {
     if (!identity) return authorize(organizationId, identity)
     try {
-      return await held.read(liveCacheKey(organizationId, identity, identity.organizationId), organizationId, async () => {
+      const key = liveCacheKey(organizationId, identity, identity.organizationId)
+      return await held.read(key, organizationId, async () => {
         const answer = await authorize(organizationId, identity)
         if (answer.status !== 'allowed') throw new NotHeld(answer)
         return answer
