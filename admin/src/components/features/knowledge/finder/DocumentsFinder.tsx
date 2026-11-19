@@ -168,10 +168,14 @@ export const DocumentsFinder = ({
   useEffect(() => setBulkOpen(false), [selectedSpaceId, activeParentPageId])
   const spaceCanWrite = knowledge.selectedSpace?.canWrite ?? false
   // A table lives in Docs › Tables; one made from a project's Docs, or from a
-  // project's folder, starts as that project's.
+  // folder that is a project's, starts as that project's. Every space carries
+  // a project id (personal ones too), so the id alone names no audience.
   const tablesOn = useTablesEnabled()
   const scopeProjectId = scope.kind === 'project' ? scope.projectId : null
-  const newTable = useNewTableDialog({ projectId: scopeProjectId ?? knowledge.selectedSpace?.projectId ?? null,
+  const selected = knowledge.selectedSpace
+  const folderProjectId = selected?.metadata?.projectDocuments === true || selected?.visibility === 'project'
+    ? selected.projectId ?? null : null
+  const newTable = useNewTableDialog({ projectId: scopeProjectId ?? folderProjectId,
     tablePath: tablesPathsFor(scopeProjectId).table })
   const { actions, closeNewFolder, creatingFolderIn, openNewFolderIn } = useFinderToolbar({
     activeKey,
