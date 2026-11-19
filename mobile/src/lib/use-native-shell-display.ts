@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AppState, Dimensions, Platform, useWindowDimensions } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { setNativeFullScreen } from '../../modules/nessie-immersive'
+import { getDuoLayout, observeDuoWindow, setNativeFullScreen } from '../../modules/nessie-immersive'
+import { APP_VARIANT } from '../app-variant'
 import { useIosKeyboardOverlap } from './ios-keyboard-overlap'
 import { useAndroidKeyboardOpen } from './android-keyboard'
 import type { NativeShellInfo } from './native-shell'
@@ -17,6 +18,12 @@ const USE_EXPO_ORIENTATION = IS_ANDROID
 export const useNativeShellDisplay = () => {
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
+  const [duoLayout, setDuoLayout] = useState(getDuoLayout)
+  useEffect(() => {
+    const sync = () => setDuoLayout(getDuoLayout())
+    sync()
+    return observeDuoWindow(sync)
+  }, [windowWidth, windowHeight, insets.left, insets.right, insets.top, insets.bottom])
   // Android tablet classification uses the physical display so split-screen
   // tablets retain their sidebar.
   const screenDimensions = Dimensions.get('screen')
@@ -74,6 +81,7 @@ export const useNativeShellDisplay = () => {
 
   return {
     androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
+    duoLayout: APP_VARIANT.id === 'nessie' ? duoLayout : null,
     largePhoneLandscape, nativeFormFactor, screenDimensions, tablet, windowHeight, windowWidth,
   }
 }

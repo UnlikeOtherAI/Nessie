@@ -104,7 +104,8 @@ const Shell = (): React.JSX.Element => {
   const webRef = useRef<WebView>(null)
   const blurTargetRef = useRef<View>(null)
   const display = useNativeShellDisplay()
-  const { insets, nativeFormFactor } = display
+  const { duoLayout, insets, nativeFormFactor } = display
+  const sideTabs = duoLayout !== null
   const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
   const [navigationTabs, setNavigationTabs] = useState(TABS)
   const [currentPath, setCurrentPath] = useState<string | null>(null)
@@ -215,6 +216,7 @@ const Shell = (): React.JSX.Element => {
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
       formFactor: nativeFormFactor,
+      sideTabs,
       pendingPushPath,
       platform: Platform.OS,
       voiceCall: isNativeVoiceCallAvailable(),
@@ -223,7 +225,7 @@ const Shell = (): React.JSX.Element => {
       authCallbackUrl: AUTH_CALLBACK_URL,
       app: APP_VARIANT.id,
     }))
-  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
+  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript, sideTabs])
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
     : (() => {
@@ -462,6 +464,7 @@ const Shell = (): React.JSX.Element => {
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}
           formFactor={nativeFormFactor}
+          sideTabs={sideTabs}
           initialPushPathResolved={initialPushPathResolved}
           nativeAppForeground={nativeAppForeground}
           onCacheFailure={bootRecovery.noteLoadFailure}

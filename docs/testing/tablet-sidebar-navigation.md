@@ -69,6 +69,13 @@ Use an ordinary iPhone and an iPad to check the phone portrait lock and iPad
 rotation. For sign-in evidence, use the welcome screen or the empty sign-in
 form. Use synthetic data for captures showing signed-in chrome.
 
+On the Duo, verify all available destinations appear in the side rail
+on the cover and inner displays. Open a channel through the rail, then
+check the team switcher, project disclosure, creation control and chat
+composer clear the corners, status indicators and rail. Check that folding,
+unfolding and rotating preserve the selected destination without leaving
+an empty tab-bar strip at the bottom.
+
 Use a loopback origin for native fixtures: Safari requires a secure context for
 `crypto.randomUUID`. Forward the fixture to the Mac with SSH `-R` and use
 `http://127.0.0.1:<port>`; Android uses `adb reverse`. Keep immutable archived
