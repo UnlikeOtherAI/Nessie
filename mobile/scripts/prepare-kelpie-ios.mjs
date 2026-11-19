@@ -17,7 +17,8 @@ if (process.env.EAS_BUILD_PLATFORM === 'ios') {
     fileURLToPath(new URL('../../native/kelpie/.swiftlint.yml', import.meta.url))], { stdio: 'inherit' })
   if (lint.status !== 0) throw new Error('Nessie Kelpie Swift lint failed')
   const sdk = run('xcrun', ['--sdk', 'iphoneos', '--show-sdk-version'])
-  if (sdk.status !== 0 || Number.parseInt(sdk.stdout, 10) < 27) {
-    throw new Error('Use the pinned Xcode 27 EAS image for Nessie scene support')
+  const [major, minor = 0] = (sdk.stdout ?? '').trim().split('.').map(Number)
+  if (sdk.status !== 0 || !(major > 27 || (major === 27 && minor >= 1))) {
+    throw new Error('Use an iOS 27.1 or later SDK for Nessie scene and iPhone Duo support')
   }
 }

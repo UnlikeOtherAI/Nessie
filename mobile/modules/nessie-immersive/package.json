@@ -1,7 +1,7 @@
 {
   "name": "nessie-immersive",
   "version": "0.1.0",
-  "description": "Draws Nessie full screen on Android, with the system bars hidden.",
+  "description": "Provides Android full screen and iPhone Duo window geometry.",
   "main": "index.ts",
   "private": true,
   "license": "UNLICENSED",

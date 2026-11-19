@@ -92,9 +92,11 @@
     "accounting": "Il-kontabilità tal-infiq ta’ Nessie stess — ir-reġistru tat-tokens għal kull organizzazzjoni u l-kontroll tal-baġit — ma tinbidilx skont l-endpoint magħżul u taħdem bl-istess mod kemm jekk tkun ikkonfigurata attribuzzjoni ffirmata għal kull talba kif ukoll jekk le."
   },
   "signIn": {
+    "mobileLaunch": "Meta tiftaħ Nessie fuq telefon jew tablet, tidher illustrazzjoni bi żigarelli waqt li l-app tkun qed tibda.",
     "heading": "Dħul",
     "intro": "Nessie tawtentika lin-nies permezz ta’ UnlikeOtherAI, li tamministra wkoll l-istruttura tal-organizzazzjonijiet u tat-timijiet. Il-paġna tal-login tal-amministrazzjoni turi buttuna waħda “Idħol / Irreġistra”. Jekk Nessie titolbok tidħol meta tiftaħ l-app fuq il-mowbajl, uża l-kont li diġà għandek.",
     "flow": "L-integrazzjoni tuża fluss config-JWT minflok OIDC standard: l-API sservi dokument ta’ konfigurazzjoni ffirmat RS256 f’<code>GET /api/auth/sso/config</code> u l-JWKS korrispondenti f’<code>GET /.well-known/jwks.json</code>, it-tnejn fuq il-host tal-API. Is-setup isir darba: iġġenera keypair RSA-2048 u stabbilixxi <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> u <code>UOA_CONTACT_EMAIL</code>; ikklikkja l-buttuna darba biex tintbagħat talba għall-integrazzjoni; wara l-approvazzjoni tintbagħat link ta’ darba fl-indirizz ta’ kuntatt li jkun fiha s-sigriet tal-klijent; issettja <code>UOA_CLIENT_SECRET</code> u erġa’ ibda l-API. Il-<code>kid</code> irid ikun uniku għal kull dominju.",
+    "iphoneDuo": "Fuq iPhone Duo, iftaħ u dawwar it-telefown biex tuża Nessie f’pożizzjoni vertikali jew orizzontali. L-iskrin ta’ barra jibqa’ f’pożizzjoni vertikali. Il-bar tal-ġenb turi t-taqsimiet kollha disponibbli fuq iż-żewġ skrins.",
     "switchHeading": "Tibdil tat-tim",
     "switchSteps": "Agħżel l-ikona tat-tim f’Nessie, imbagħad agħżel tim mil-lista.",
     "switchRecovery": "Jekk jidher żball fil-konnessjoni, stenna u erġa’ pprova tiftaħ it-tim. Idħol mill-ġdid biss meta Nessie jitloblek. Jekk it-tim ma jkunx disponibbli, itlob lill-amministratur tal-organizzazzjoni tiegħek biex jiċċekkja l-aċċess tiegħek."

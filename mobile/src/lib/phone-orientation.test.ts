@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  isLargeLandscapeWindow,
   isLandscape,
   LARGE_DISPLAY_MIN_SHORT_EDGE_DP,
   supportsLargeDisplayRotation,
@@ -35,4 +36,11 @@ test('tablet and unfolded inner displays can rotate, including at the short-edge
 test('landscape is strictly wider than it is tall', () => {
   assert.equal(isLandscape({ height: 430, width: 956 }), true)
   assert.equal(isLandscape({ height: 956, width: 440 }), false)
+})
+
+test('split phone chrome needs a large landscape window', () => {
+  assert.equal(isLargeLandscapeWindow({ height: 669, width: 951 }), true)
+  assert.equal(isLargeLandscapeWindow({ height: 951, width: 669 }), false)
+  assert.equal(isLargeLandscapeWindow({ height: 466, width: 678 }), false)
+  assert.equal(isLargeLandscapeWindow({ height: 669, width: 475 }), false)
 })

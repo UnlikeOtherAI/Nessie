@@ -62,7 +62,7 @@ export const INJECTED = `
     var iosPhoneTabBarOverlayCss = isIosPhone
       ? [
           ':root { --nessie-native-phone-tabbar-clearance: ' +
-            (${IPHONE_TAB_BAR_HEIGHT} + nativeBottomInset) +
+            ((shell.sideTabs ? 0 : ${IPHONE_TAB_BAR_HEIGHT}) + nativeBottomInset) +
             'px; }',
           // Pages without a contextual list may need this outer scroll owner.
           // Its spacer covers horizontal layouts (such as the project board)
