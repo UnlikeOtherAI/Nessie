@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Rotate Nessie on the iPhone Duo inner display",
+  "changes": ["Nessie follows portrait and landscape on the open iPhone Duo. The outer display stays in portrait."]
+}

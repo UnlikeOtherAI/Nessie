@@ -58,6 +58,17 @@ that ignores rotation cannot produce a false pass or mislabeled screenshot. Use
 `testCaptureBase` only to record matching base screenshots. Keep all of these
 UI checks local; none belong in CI.
 
+On iPhone Duo with iOS 27.1 or later, the main UIKit scene uses hinge updates
+to admit landscape while the inner display is in use. On an existing Duo in
+Device Hub, open Nessie upright, unfold it, rotate it and verify the content
+turns with the inner display. Fold it while turned and verify the outer
+display uses portrait. Reopen it and verify the same screen is still present.
+The split phone chrome uses the window size so it can appear on the inner
+display even when React Native still reports the outer screen dimensions.
+Use an ordinary iPhone and an iPad to check the phone portrait lock and iPad
+rotation. For sign-in evidence, use the welcome screen or the empty sign-in
+form. Use synthetic data for captures showing signed-in chrome.
+
 Use a loopback origin for native fixtures: Safari requires a secure context for
 `crypto.randomUUID`. Forward the fixture to the Mac with SSH `-R` and use
 `http://127.0.0.1:<port>`; Android uses `adb reverse`. Keep immutable archived

@@ -95,6 +95,7 @@
     "heading": "로그인",
     "intro": "Nessie는 조직과 팀 구조도 관리하는 UnlikeOtherAI를 통해 사용자를 인증합니다. 관리 화면의 로그인 페이지에는 “Login / Register” 버튼 하나가 표시됩니다. 휴대폰에서 Nessie를 열 때 로그인을 요청하면 기존 계정으로 로그인하세요.",
     "flow": "이 연동은 표준 OIDC가 아닌 config-JWT 흐름입니다. API 호스트에서 서명된 RS256 구성 문서를 <code>GET /api/auth/sso/config</code>로, 이에 대응하는 JWKS를 <code>GET /.well-known/jwks.json</code>으로 제공합니다. 설정은 한 번만 하면 됩니다. RSA-2048 키 쌍을 생성하고 <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code>, <code>UOA_CONTACT_EMAIL</code>을 설정하세요. 버튼을 한 번 클릭하면 연동 요청이 생성됩니다. 요청이 승인되면 클라이언트 비밀이 담긴 일회용 링크가 연락처 주소로 전송됩니다. 이후 <code>UOA_CLIENT_SECRET</code>을 설정하고 API를 다시 시작하세요. <code>kid</code>는 도메인마다 고유해야 합니다.",
+    "iphoneDuo": "iPhone Duo를 펼치고 돌리면 Nessie를 세로 또는 가로 방향으로 사용할 수 있습니다. 외부 디스플레이는 세로 방향을 유지합니다.",
     "switchHeading": "팀 전환",
     "switchSteps": "Nessie에서 팀 아이콘을 선택한 다음 목록에서 팀을 선택하세요.",
     "switchRecovery": "연결 오류가 나타나면 잠시 기다렸다가 팀을 다시 열어 보세요. Nessie에서 요청할 때만 다시 로그인하세요. 팀을 이용할 수 없으면 조직 관리자에게 접근 권한을 확인해 달라고 요청하세요."
