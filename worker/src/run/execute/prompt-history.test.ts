@@ -104,9 +104,29 @@ test('checkpoint notes are injected after the conversation, before the request',
   const requestIndex = messages.findIndex((message) => message.content === 'keep going')
 
   assert.equal(conversationIndex, 1, 'the conversation comes straight after the system prompt')
-  assert.equal(messages[noteIndex]?.role, 'system')
+  assert.equal(messages[noteIndex]?.role, 'user')
   assert.ok(noteIndex > conversationIndex, 'notes must follow the conversation window')
   assert.ok(noteIndex < requestIndex, 'and precede the request they are about')
+})
+
+test('stored details retain their source in the raw provider input', () => {
+  const memory = 'The preferred report format is a table.'
+  const scope = 'Prepare the report for the Wednesday review.'
+  const name = 'Wednesday review workstation'
+  const messages = buildModelPrompt([], makeContext('Aria'), 'Draft the report.', memory, {
+    executorReach: { kind: 'operations', executorLabel: name, toolNames: ['list_files'] },
+    outcomeJobs: {
+      jobId: 'job-id', agreedScope: scope, hasStart: false, hasOpen: false, hasDiscover: false,
+      hasDesign: false, hasPropose: false, hasPresent: false, hasArtifact: false, hasAccessBlock: false,
+      hasFinish: false, hasStop: false, hasSaveTeam: false,
+    },
+  })
+  for (const value of [memory, scope, name]) {
+    const sources = messages.filter(message => message.content?.includes(value))
+    assert.equal(sources.length, 1)
+    assert.equal(sources[0]?.role, 'user')
+  }
+  assert.equal(messages.at(-1)?.content, 'Draft the report.')
 })
 
 test('a later run opens with the bytes the earlier run opened with', () => {
@@ -330,7 +350,7 @@ test('machine-reach facts ride behind the clock and never touch the anchor or it
     const factsIndex = messages.findIndex((message) =>
       /machine tools this turn|programs on the person's machine/.test(message.content ?? ''))
     const conversationIndex = messages.findIndex((message) => message.content === 'open the site again')
-    assert.equal(messages[factsIndex]?.role, 'system', executorReach.kind)
+    assert.equal(messages[factsIndex]?.role, 'user', executorReach.kind)
     assert.equal(factsIndex, timeIndex + 1, 'the facts come straight after the clock')
     assert.ok(factsIndex < conversationIndex, 'and before the request they are about')
   }
