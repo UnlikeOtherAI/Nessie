@@ -30,8 +30,7 @@ const NATIVE_INSTALLATION_STORAGE_KEY = 'nessie.voice.native-installation-id'
 
 export type VoiceApi = ReturnType<typeof createVoiceApi>
 
-export const createVoiceApi = (apiClient: ApiClient) => {
-  const context = readTeamContentContext()
+export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentContext()) => {
   const installationKey = scopedContentStorageKey(INSTALLATION_STORAGE_KEY, context)
   const nativeInstallationKey = scopedContentStorageKey(NATIVE_INSTALLATION_STORAGE_KEY, context)
   return ({
