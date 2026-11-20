@@ -27,6 +27,7 @@
         "<strong>Liosta</strong> — fillteán amháin ag an am, leis an dáta athraithe, an méid agus cineál gach mír."
       ],
       "after": [
+        "Chun doiciméad a oscailt ó chrann na ndoiciméad nó ó roghchlár <strong>Docs</strong> tionscadail, cliceáil nó tapáil é uair amháin.",
         "<strong>Sórtáil</strong> ordaíonn fillteán de réir ainm, dáta athraithe, dáta cruthaithe, méide nó cineáil. Comhaireann an stiall ag an mbun an méid atá sa fhillteán agus taispeánann sé cé mhéad de stóras d’eagraíochta atá in úsáid."
       ]
     },

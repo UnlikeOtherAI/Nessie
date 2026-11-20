@@ -20,7 +20,7 @@ import { WireframeFileBranch } from '../wireframe/WireframeFileBranch'
 import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
 import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
-import { documentsTreeIcon, found, namedWith, pressedWith, type Kind } from './documents-tree-rows'
+import { documentsTreeIcon, found, namedWith, openOnTreePress } from './documents-tree-rows'
 import { NewFolderRow } from './NewFolderRow'
 import { TablesIcon } from '../../tables/TablesIcon'
 import { pageExpansionId } from './useDocumentsTreeExpansion'
@@ -33,8 +33,6 @@ export type DocumentsTreeInput = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
-  /** Inside the desktop shell, where a document opens on the second tap. */
-  desktop: boolean
   expandedPageIds: ReadonlySet<string>
   /**
    * The Finder's one menu, on a document or folder row: the same items a
@@ -86,7 +84,6 @@ export type DocumentsTreePagesInput = Pick<
   | 'browseTo'
   | 'createFolderColumnKey'
   | 'createFolderPending'
-  | 'desktop'
   | 'expandedPageIds'
   | 'menus'
   | 'onCancelFolder'
@@ -110,7 +107,6 @@ export type DocumentsTreePagesInput = Pick<
  */
 export const documentsTreePages = (input: DocumentsTreePagesInput) => {
   const { selectedPageId, t } = input
-  const pressed = pressedWith(input.desktop)
   const named = namedWith(t)
 
   const newFolder = (columnKey: string): SidebarMenuItem[] =>
@@ -132,7 +128,6 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
     ...newFolder(columnKey),
     ...input.rowsIn(parentPath.at(-1) ?? null).map((page): SidebarMenuRow => {
       const path = [...parentPath, page.id]
-      const kind: Kind = page.kind
       // A folder a new folder is being named in holds that field, empty or not.
       const holds = page.kind === 'package' || input.createFolderColumnKey === `folder:${page.id}` || input.rowsIn(page.id).length > 0
       const open = holds && input.expandedPageIds.has(page.id)
@@ -148,14 +143,14 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
         : {}
       return {
         ...rowMenu,
-        data: found(page.id, kind, 'item'),
+        data: found(page.id, page.kind, 'item'),
         emphasis: page.kind === 'folder' ? 'strong' : undefined,
         id: `page:${page.id}`,
         kind: 'row',
         label: documentDisplayName(page.title, page.kind),
         labelNode: <FilenameLabel text={documentDisplayName(page.title, page.kind)} />,
         leading: { icon: documentsTreeIcon(page) },
-        onSelect: pressed(kind, () => {
+        onSelect: openOnTreePress(() => {
           if (holds) {
             input.onTogglePage(page.id)
             if (page.id === selectedPageId) return
@@ -223,7 +218,6 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
     return { ...frame, groups: [{ id: 'top', items: state }] }
   }
 
-  const pressed = pressedWith(input.desktop)
   const named = namedWith(t)
   const pages = documentsTreePages({ ...input, selectedPageId })
 
@@ -249,7 +243,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
     kind: 'row',
     label,
     leading: { icon },
-    onSelect: pressed('virtual', () => input.onOpenRoot(row)),
+    onSelect: openOnTreePress(() => input.onOpenRoot(row)),
     selection: row.id === activeRootRowId ? 'current' : undefined,
   })
 
@@ -295,7 +289,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       label,
       labelNode: <FilenameLabel text={label} />,
       leading,
-      onSelect: pressed('space', open),
+      onSelect: openOnTreePress(open),
       selection: held(row.id === activeRootRowId),
     }
   }
@@ -325,7 +319,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       labelNode: <FilenameLabel text={label} />,
       emphasis: 'strong',
       leading: <AgentAvatar agentId={agentId} size={picture} token={token} />,
-      onSelect: pressed('space', open),
+      onSelect: openOnTreePress(open),
       selection: held(selected),
     }]
   })
@@ -461,7 +455,6 @@ export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): Sid
   const [only] = spaces
   if (only && spaces.length === 1) return documentsOf(only.id)
 
-  const pressed = pressedWith(input.desktop)
   const named = namedWith(t)
   return {
     items: spaces.map((space): SidebarMenuRow => {
@@ -482,7 +475,7 @@ export const buildProjectDocumentsChildren = (input: ProjectDocumentsInput): Sid
         label: space.name,
         labelNode: <FilenameLabel text={space.name} />,
         leading: { icon: 'layers' },
-        onSelect: pressed('space', open),
+        onSelect: openOnTreePress(open),
         selection: space.id === selectedSpaceId ? (selectedPageId ? 'ancestor' : 'current') : undefined,
       }
     }),

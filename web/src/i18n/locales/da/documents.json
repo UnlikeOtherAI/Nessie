@@ -27,6 +27,7 @@
         "<strong>Liste</strong> — én mappe ad gangen, med dato for ændring, størrelse og type for hvert element."
       ],
       "after": [
+        "Klik eller tryk én gang på et dokument for at åbne det fra dokumenttræet eller et projekts <strong>Docs</strong>-menu.",
         "<strong>Sortér</strong> ordner en mappe efter navn, dato for ændring, dato for oprettelse, størrelse eller type. Stribben nederst tæller, hvad der er i mappen, og viser, hvor meget af din organisations lager der bruges."
       ]
     },

@@ -27,6 +27,7 @@
         "<strong>Listă</strong> — câte un dosar, cu data modificării, dimensiunea și tipul fiecărui element."
       ],
       "after": [
+        "Pentru a deschide un document din arborele de documente sau din meniul <strong>Documente</strong> al unui proiect, faceți clic sau atingeți documentul o singură dată.",
         "<strong>Sortează</strong> ordonează un dosar după nume, data modificării, data creării, dimensiune sau tip. Banda de jos numără ce se află în dosar și arată cât din spațiul de stocare al organizației dvs. este folosit."
       ]
     },

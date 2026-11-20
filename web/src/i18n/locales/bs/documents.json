@@ -27,6 +27,7 @@
         "<strong>Spisak</strong> — jedna fascikla po jedna, s datumom izmjene, veličinom i vrstom svake stavke."
       ],
       "after": [
+        "Da otvorite dokument iz stabla dokumenata ili iz menija <strong>Dokumenti</strong> u projektu, kliknite ili dodirnite dokument jednom.",
         "<strong>Sortiraj</strong> poredi fasciklu po nazivu, datumu izmjene, datumu kreiranja, veličini ili vrsti. Traka pri dnu broji šta je u fascikli i pokazuje koliki dio prostora za pohranu vaše organizacije je zauzet."
       ]
     },
