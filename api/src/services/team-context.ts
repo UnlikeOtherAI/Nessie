@@ -1,3 +1,4 @@
+import type { TeamInterface } from '@nessie/schemas'
 import { requireUoaRoleClaims } from './uoa-roles.js'
 import type { MemberRole, Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -96,6 +97,9 @@ export type TeamIdentityInput = {
     targetOrganizationId: string,
   ) => Promise<void>
   team?: ExternalAuthTeam
+  teamEntryInterface?: TeamInterface
+  startingSetLanguage?: string
+  startingSetFamilyName?: string
   // Stable UOA subject (`sub`). Present on the UOA provider path only —
   // principal resolution then keys on it (team-principal.ts); generic
   // OIDC providers omit it and keep email keying unchanged.
@@ -324,6 +328,9 @@ const resolveTeamContextForIdentity = async (
       avatarUrl: input.avatarUrl,
       channelId: resolved.target.channelId,
       claims: resolved.target.claims,
+      teamEntryInterface: input.teamEntryInterface,
+      startingSetLanguage: input.startingSetLanguage,
+      startingSetFamilyName: input.startingSetFamilyName,
       displayName: input.displayName,
       email,
       externalOrgId,

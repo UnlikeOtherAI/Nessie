@@ -55,6 +55,7 @@ export const SsoConfigQuerySchema = z.object({
   // The family's look, written only by a sign-in that finishes on the family
   // address or in the family app (`signInInterfaceOf`).
   interface: z.literal('family').optional(),
+  teamInterface: z.enum(['family', 'work']).optional(),
 })
 
 export const BootstrapModeResponseSchema = z.object({

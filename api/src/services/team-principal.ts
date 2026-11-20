@@ -1,5 +1,6 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
-import { projectOrganizationWideMemberships } from '@nessie/team-admin'
+import type { TeamInterface } from '@nessie/schemas'
+import { applyTeamInterface, projectOrganizationWideMemberships, readTeamInterface } from '@nessie/team-admin'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
@@ -177,6 +178,9 @@ export const ensureTeamPrincipal = async (
   input: PrincipalIdentityInput & {
     channelId: string | null
     claims: UoaRoleClaims
+    teamEntryInterface?: TeamInterface
+    startingSetLanguage?: string
+    startingSetFamilyName?: string
     /**
      * The UOA organisation id when `organizationId` is a per-UOA-org
      * Organization (the 1:1 model). Pins the verified binding under its advisory lock.
@@ -217,6 +221,10 @@ export const ensureTeamPrincipal = async (
     orgRole: verifiedRoles?.orgRole ?? 'member',
     teamRole: input.teamRole,
   })
+  if (input.uoaSub && input.teamEntryInterface === 'family' && await readTeamInterface(transaction, input.teamId) !== 'family') {
+    await applyTeamInterface(transaction, { teamId: input.teamId, teamInterface: 'family',
+      updatedByUserId: user.id, language: input.startingSetLanguage, familyName: input.startingSetFamilyName })
+  }
   if (input.uoaSub) {
     // A freshly materialized organization has no policy rules, and the engine
     // denies by default — seed the same defaults the bootstrap org gets, once,

@@ -3,14 +3,12 @@ import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
 } from '../components/features/billing/BillingAccessNotice'
 import { alertsBadgeCount } from '../facades/billing/access-view'
-import { RedirectRoute } from '../navigation/RedirectRoute'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../lib/opening-team'
-import { FAMILY_SIGN_UP_PATH } from '../lib/family-sign-up'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
@@ -25,7 +23,7 @@ import { DashboardRealtimeProvider } from '../components/features/dashboards/Das
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
 import { isDesktopApp } from '../lib/desktop';
 import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
-import { NativeWorkTeamEntry } from './admin-shell/NativeWorkTeamEntry';
+import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout,
   useNativeAndroidApp,
@@ -134,10 +132,9 @@ export const AdminShellLayout = () => {
   // A remembered session can arrive from the other app. Resolve the correct
   // team before mounting its navigation, team queries or content.
   const appInterface = nativeTeamInterface();
-  if (!family && appInterface === 'family') {
-    return <RedirectRoute to={FAMILY_SIGN_UP_PATH} />;
+  if (appInterface && appInterface !== (family ? 'family' : 'work')) {
+    return <NativeTeamEntry key={appInterface} me={me} teamInterface={appInterface} />;
   }
-  if (family && appInterface === 'work') return <NativeWorkTeamEntry me={me} />;
 
   return (
     <SectionFeatureGate><HostedBrowserEntry>

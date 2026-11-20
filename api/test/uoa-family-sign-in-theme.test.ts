@@ -132,6 +132,29 @@ test('the code exchange names the same family config the authorize call did', as
   })
 })
 
+test('app entry signs one exact callback and requires the matching team-scope receipt', async () => {
+  await withFamilyAddress(async () => {
+    for (const [redirectUri, scope] of [[FAMILY_APP, 'family'], [DESKTOP_REDIRECT_URL, 'work']] as const) {
+      const settings = loadUoaSettings()
+      const configUrl = configOf(buildUoaAuthorizeUrl({ codeChallenge: 'c', redirectUri }))
+      assert.equal(configUrl.searchParams.get('teamInterface'), scope)
+      const config = decodeJwtPayload(buildConfigJwt(settings, undefined, undefined, scope, scope))
+      assert.deepEqual(config.redirect_urls, [redirectUri])
+      assert.equal((config.login_flow as Record<string, unknown>).team_interface, scope)
+      assert.equal(ensureStoredConfigUrl(settings, configUrl.toString()), configUrl.toString())
+      const expected = 'https://1.1.1.1/auth/token?config_url=' + encodeURIComponent(configUrl.toString())
+      const exchange = () => exchangeUoaSession({ code: 'code', codeVerifier: 'verifier', redirectUri },
+        { resolveHost: async () => ['93.184.216.34'] })
+      await withTokenResponse({}, async () => assert.rejects(exchange, /did not confirm the requested app team scope/), expected)
+      await withTokenResponse({}, async () => {
+        assert.equal((await exchange()).teamEntryInterface, scope)
+      }, expected, { team_interface: scope })
+    }
+    const web = configOf(buildUoaAuthorizeUrl({ codeChallenge: 'c', redirectUri: FAMILY_SIGN_IN }))
+    assert.equal(web.searchParams.has('teamInterface'), false)
+  })
+})
+
 test('a stored family config renews; any other interface value, or two, is refused', async () => {
   await withFamilyAddress(() => {
     const settings = loadUoaSettings()
