@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Återställ åtkomst",
     "text": [
+      "På telefonen visas påminnelsen om den kostnadsfria provperioden högst upp i navigeringsmenyn.",
       "När något behöver göras visas en påminnelse under det övre fältet. Faktureringsansvariga ser betalningsuppgifter och tidsfrister; andra medlemmar ombeds kontakta organisationens administratör. Efter tidsfristen kan ingen i organisationen använda Nessie förrän platserna är betalda. Fakturering och utloggning är fortfarande tillgängliga. Betala, kontrollera igen och upprepa din ursprungliga åtgärd.",
       "Även när åtkomsten är pausad kan du öppna eller ladda om teamets adress för att nå meddelandet och Krediter och fakturering."
     ]
