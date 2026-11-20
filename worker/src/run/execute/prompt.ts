@@ -70,6 +70,9 @@ const coreInstructionBlock = (context: RunContext): string => {
   ].filter(Boolean).join('\n\n')
 }
 
+const runFactsMessage = (content: string): ProviderMessage =>
+  coverProviderInputComponent({ role: 'user', content }, 'generated_utility', undefined, 'run_facts')
+
 // A turn's text as the model sees it: what was written, plus the inventory of
 // any files that came with it. The note is what makes an image-only message a
 // message at all, and what tells the model which attachments it can reach with
@@ -322,9 +325,7 @@ export const buildModelPrompt = (
   const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
     ? turns.pop() : undefined
   messages.push(...turns)
-  if (options.outcomeJobs?.agreedScope) messages.push(coverProviderInputComponent({
-    role: 'user', content: options.outcomeJobs.agreedScope,
-  }, 'run_facts'))
+  if (options.outcomeJobs?.agreedScope) messages.push(runFactsMessage(options.outcomeJobs.agreedScope))
 
   // One block, or one per memory when the agent edits its own working view
   // and keeps or drops each (`renderMemoryBlocks`).
@@ -377,7 +378,7 @@ export const buildModelPrompt = (
 
   const formOfAddress = formOfAddressInstruction(options.formOfAddress)
   if (formOfAddress) {
-    messages.push(coverProviderInputComponent({ content: formOfAddress, role: 'user' }, 'run_facts'))
+    messages.push(runFactsMessage(formOfAddress))
   }
 
   // Machine reach rides behind the clock: a carried lease moves its window on
@@ -385,7 +386,7 @@ export const buildModelPrompt = (
   // must never enter the anchor, or every follow-up would miss the cache.
   const executorReach = buildExecutorReachBlock(options.executorReach ?? null)
   if (executorReach) {
-    messages.push(coverProviderInputComponent({ content: executorReach, role: 'user' }, 'run_facts'))
+    messages.push(runFactsMessage(executorReach))
   }
   if (options.replyPlan) {
     messages.push(coverProviderInputComponent(

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { buildPromptCacheKey, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { buildModelPrompt } from './prompt.js'
+import { providerInputAdapterOf, providerInputOriginOf } from './provenanced-provider-input.js'
 import type { StoredConversationMessage } from './types.js'
 import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
@@ -125,6 +126,8 @@ test('stored details retain their source in the raw provider input', () => {
     const sources = messages.filter(message => message.content?.includes(value))
     assert.equal(sources.length, 1)
     assert.equal(sources[0]?.role, 'user')
+    assert.equal(providerInputAdapterOf(sources[0]!), value === memory ? 'memory' : 'generated_utility')
+    assert.equal(providerInputOriginOf(sources[0]!), value === memory ? 'memory' : 'run_facts')
   }
   assert.equal(messages.at(-1)?.content, 'Draft the report.')
 })

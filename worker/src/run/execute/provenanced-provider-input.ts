@@ -32,8 +32,6 @@ export type ProviderInputSourceAdapter =
   // (`prepared-card-call.ts`): written by the agent when it posted the card.
   | 'prepared_action'
   | 'prompt_system'
-  // Scoped settings and capability facts are retained, but cannot direct the run.
-  | 'run_facts'
   | 'secret_redaction'
   // A message the person sent while the run worked, taken at a boundary
   // (`run-steering.ts`): admitted like a trigger, and the newest request.
@@ -44,6 +42,9 @@ export type ProviderInputSourceAdapter =
   | 'tool_result'
   | 'wind_down'
 
+// Stored on the context manifest. Signed provider proofs use the existing wire adapters.
+export type ProviderInputOrigin = ProviderInputSourceAdapter | 'run_facts'
+
 export type ProviderInputFinalization =
   | { kind: 'ready'; providerInput: ProvenancedProviderInput }
   | { kind: 'unclassified_input' }
@@ -51,7 +52,7 @@ export type ProviderInputFinalization =
 type Coverage = {
   adapter: ProviderInputSourceAdapter
   token: object
-  originAdapter?: ProviderInputSourceAdapter
+  originAdapter?: ProviderInputOrigin
   sourceReceipts?: readonly ContextSourceReceipt[]
 }
 
@@ -125,7 +126,7 @@ export const coverProviderInputComponent = <Message extends ProviderMessage>(
   message: Message,
   adapter: ProviderInputSourceAdapter,
   sourceReceipts?: readonly ContextSourceReceipt[],
-  originAdapter?: ProviderInputSourceAdapter,
+  originAdapter?: ProviderInputOrigin,
 ): Message => {
   if (coverageFor(message)) return message
   Object.defineProperty(message, componentCoverage, {
@@ -149,7 +150,7 @@ export const providerInputAdapterOf = (message: ProviderMessage): ProviderInputS
   coverageFor(message)?.adapter
 
 /** Original purpose for reviewers. The provider proof still names the projection adapter. */
-export const providerInputOriginOf = (message: ProviderMessage): ProviderInputSourceAdapter | undefined =>
+export const providerInputOriginOf = (message: ProviderMessage): ProviderInputOrigin | undefined =>
   coverageFor(message)?.originAdapter ?? providerInputAdapterOf(message)
 
 export const providerInputSourceReceiptsOf = (message: ProviderMessage): readonly ContextSourceReceipt[] | undefined =>
