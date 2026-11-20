@@ -194,7 +194,7 @@ const runDesignerChat = async (
     usage: { record: () => {} },
   } as unknown as ModelClient
 
-  const { reply } = createFakeReply()
+  const { chunks, reply } = createFakeReply()
 
   await streamDesignerChat(
     reply,
@@ -212,7 +212,7 @@ const runDesignerChat = async (
 
   const systemMessage = capturedMessages.find((m) => m.role === 'system')
   assert.ok(systemMessage, 'a system message was sent to the model')
-  return { calls, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
+  return { calls, chunks, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
 }
 
 test('streamDesignerChat forwards the supplied page context as form context', async () => {
@@ -317,48 +317,43 @@ test('a complete ordinary tool selection continues as one draft update', async (
   assert.equal(calls, 3)
 })
 
-test('an invalid complete selection stops before the form can partially apply it', async () => {
-  const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
-    fakeToolResponse('set_tool_selection', { toolIds: ['not-in-the-catalogue'] }, 'selection'),
+test('only accepted edits reach the form, including when the model finishes without prose', async () => {
+  const { chunks, messagesSent } = await runDesignerChat({ messages: [], formState: baseFormState }, [
+    fakeToolResponse('agent_create', {}, 'unavailable'),
+    fakeToolResponse('set_system_prompt', { content: 5 }, 'malformed'),
+    fakeToolResponse('toggle_tool', { enabled: false, toolId: 'web_search' }, 'too-early'),
+    fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['toggle_tool', 'set_tool_selection', 'set_model'] }, 'load'),
+    fakeToolResponse('set_tool_selection', { toolIds: ['web_search', 'not-in-the-catalogue'] }, 'invalid-selection'),
+    fakeToolResponse('set_model', { model: 'missing', provider: 'unlisted' }, 'invalid-model'),
+    fakeToolResponse('toggle_tool', { enabled: false, toolId: 'web_search' }, 'toggle'),
+    fakeToolResponse('set_name', { name: 'Fern Clerk' }, 'name'),
     fakeDoneResponse(),
   ])
-  assert.equal(calls, 1)
-})
-
-test('an unknown tool stops the Designer loop instead of being acknowledged as a draft update', async () => {
-  const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
-    fakeToolResponse('invent_access', {}, 'unknown'), fakeDoneResponse(),
+  const answers = messagesSent.filter((message) => message.role === 'tool').map((message) => message.content)
+  assert.match(answers[0] ?? '', /unavailable here/)
+  assert.match(answers[1] ?? '', /required arguments/)
+  assert.match(answers[2] ?? '', /not loaded/)
+  assert.match(answers[4] ?? '', /ordinary tool keys/)
+  assert.match(answers[5] ?? '', /available-models guide/)
+  const formEvents = chunks.filter((chunk) => chunk.startsWith('event: tool_call.'))
+  assert.equal(formEvents.length, 4)
+  assert.deepEqual(formEvents.filter((chunk) => chunk.startsWith('event: tool_call.done'))
+    .map((chunk) => JSON.parse(chunk.split('data: ')[1]!).args), [
+    { enabled: false, toolId: 'web_search' }, { name: 'Fern Clerk' },
   ])
-  assert.equal(calls, 1)
+  assert.ok(!chunks.some((chunk) => chunk.startsWith('event: error')))
 })
 
-test('an unloaded form tool is rejected, then can be loaded and retried without early form events', async () => {
-  const bodies: Array<Record<string, unknown>> = []
-  const responses = [
-    fakeToolResponse('set_name', { name: 'Too early' }, 'unloaded'),
+test('a read-only page cannot load draft controls or emit edits', async () => {
+  const { chunks } = await runDesignerChat({
+    messages: [], formState: baseFormState,
+    pageContext: { actions: [], title: 'Overview', description: 'Read only.' },
+  }, [
     fakeToolResponse('tool_catalog', { action: 'load', operationIds: ['set_name'] }, 'load'),
-    fakeToolResponse('set_name', { name: 'Scout' }, 'loaded'),
-    fakeDoneResponse(),
-  ]
-  const modelClient = {
-    chatModel: 'test-chat-model',
-    fetchCompletion: async (body: Record<string, unknown>) => {
-      bodies.push(body)
-      return responses.shift() ?? fakeDoneResponse()
-    },
-    usage: { record: () => {} },
-  } as unknown as ModelClient
-  const { chunks, reply } = createFakeReply()
-  await streamDesignerChat(reply, { formState: baseFormState, messages: [] }, modelClient,
-    { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null,
-      modelProvider: 'openai', prisma: fakePrisma() }, {})
-  assert.equal(bodies.length, 4)
-  const rejection = (bodies[1]!['messages'] as Array<{ content?: string }>).find((item) =>
-    item.content?.includes('not loaded'))
-  assert.ok(rejection, 'the model sees how to recover')
-  const formEvents = chunks.filter((chunk) => /event: tool_call\.(start|delta|done)/.test(chunk))
-  assert.ok(formEvents.every((chunk) => !chunk.includes('unloaded')))
-  assert.ok(formEvents.some((chunk) => chunk.includes('loaded')))
+    fakeToolResponse('set_name', { name: 'Fern Clerk' }, 'name'), fakeDoneResponse(),
+  ])
+  assert.ok(!chunks.some((chunk) => chunk.startsWith('event: tool_call.')))
+  assert.ok(chunks.some((chunk) => chunk.startsWith('event: error')))
 })
 
 test('a full bounded Designer loop reports that its explanation is unfinished', async () => {

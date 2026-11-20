@@ -11,10 +11,11 @@ export const createDesignerToolCatalog = (input: {
   catalogue: AgentToolCatalog
   executors: GlobalAgentExecutorFacts[] | null
   models: AgentModelOption[] | undefined
+  readOnly?: boolean
   webSearchAvailable: boolean
 }): ToolCatalog => {
   const operations: CatalogOperation[] = DESIGNER_TOOLS
-    .filter((tool) => input.webSearchAvailable || tool.function.name !== 'web_search')
+    .filter((tool) => tool.function.name === 'web_search' ? input.webSearchAvailable : !input.readOnly)
     .map((tool) => ({
       capabilityId: tool.function.name === 'web_search' ? 'research' : 'draft-controls',
       capabilityLabel: tool.function.name === 'web_search' ? 'Research' : 'Draft controls',
@@ -63,7 +64,13 @@ export const createDesignerToolCatalog = (input: {
         + `reviewed operations: ${executor.operationKeys?.join(', ') ?? 'not readable'}.`,
     })),
   }]
-  return new ToolCatalog(operations, undefined, guides)
+  const catalog = new ToolCatalog(operations, undefined, guides)
+  if (!input.readOnly) {
+    // These three fields are the work of the open form. Other operations and
+    // reference guides stay available on demand through this same catalogue.
+    catalog.execute({ action: 'load', operationIds: ['set_name', 'set_role', 'set_system_prompt'] })
+  }
+  return catalog
 }
 
 /** The OpenAI-compatible wire shape contains only this boundary's exact descriptors. */
