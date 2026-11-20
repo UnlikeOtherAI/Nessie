@@ -59,6 +59,9 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
   await assert.rejects(f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(), first.id,
     { expectedRevision: 0, message: { ...message, cc: 'invalid' } })), refusal('OUTBOX_RECIPIENTS_INVALID'))
   await save(message)
+  await assert.rejects(f.prisma.outboxItem.update({ where: { id: first.id }, data: {
+    status: 'sending', sendKey: randomUUID(),
+  } }), /outbox_email_addressing_claim/u, 'a claim from an older worker cannot send revised addressing')
   const immediate = await f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(), first.id,
     { expectedRevision: 1, message: { body: message.body, subject: message.subject } }))
 

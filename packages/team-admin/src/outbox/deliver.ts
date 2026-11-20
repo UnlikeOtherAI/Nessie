@@ -76,7 +76,8 @@ export const claimOutboxItemForSend = async (
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, ...addressing,
-    ...(recipients ? { emailTo: recipients.to.join(', '), emailCc: recipients.cc.join(', ') } : {}),
+    ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
+      emailCc: recipients.cc.join(', ') } : {}),
     body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
     status: 'sending', subject: words.subject } })
@@ -93,6 +94,7 @@ export const claimScheduledOutboxSend = async (
     || !row.scheduledFor || row.scheduledFor.getTime() > input.now.getTime()) return null
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id: row.id }, data: { claimedAt: input.now, sendKey,
+    emailAddressingClaimKey: row.channel === 'email' ? sendKey : undefined,
     sendingByUserId: row.scheduledByUserId, status: 'sending' } })
   return {
     ...claimOf(row, sendKey, { body: row.body, subject: row.subject }, row.scheduledByUserId, row.scheduledFor),

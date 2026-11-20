@@ -17572,6 +17572,8 @@ model OutboxItem {
   /// Null To falls back to the address the agent prepared.
   emailTo               String? @map("email_to")
   emailCc               String? @map("email_cc")
+  /// The send key of a claim that understood the reviewed email addressing.
+  emailAddressingClaimKey String? @map("email_addressing_claim_key") @db.Uuid
   reason            String
   findings          Json      @default("[]") @db.JsonB
   evidence          Json      @default("[]") @db.JsonB
