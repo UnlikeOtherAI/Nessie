@@ -87,7 +87,7 @@ dbTest('scoped PostgreSQL rotation preserves run and worker recovery after the p
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Fixture' } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id, name: 'Scheduler' } })
   const channel = await prisma.channel.create({ data: {
-    organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Schedule',
+    organizationId: org.id, projectId: project.id, teamId: team.id, label: 'Schedule', slug: 'schedule',
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const run = () => prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
