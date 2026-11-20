@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Kun Kanavat-valikossa näkyy, ettei keskusteluja vielä ole, avaa avustaja valitsemalla Uusi keskustelu ja kirjoita ensimmäinen viestisi.",
     "title": "Aloita keskustelu",
     "steps": [
       "Avaa agentti valikosta tai paina sen sivulla <strong>Avaa keskustelu</strong>.",

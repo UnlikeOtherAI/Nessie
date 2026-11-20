@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Als het menu Kanalen aangeeft dat er nog geen gesprekken zijn, kies je Nieuw gesprek om de assistent te openen en je eerste bericht te schrijven.",
     "title": "Een gesprek starten",
     "steps": [
       "Open de agent via het menu, of druk op <strong>Gesprek openen</strong> op zijn pagina.",
