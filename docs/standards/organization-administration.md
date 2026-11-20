@@ -14,9 +14,10 @@ API management routes use `requireOrgAdmin`, after authentication resolves the
 live membership. In UOA-bound tenants this is the exact original subject,
 organisation, selected team and custody reference admitted by the application-owned
 human-authority factory. Writes and upgrades are admitted freshly; a GET/HEAD may
-use the factory's decision until UOA's `recheck_by`, at most sixty seconds
+use the factory's decision until UOA's `recheck_by`, at most thirty minutes
 ([session assurance](uoa-session-assurance.md#http-request-admission)), so a demoted
-admin can keep reading admin pages for that long but cannot change anything. The
+admin can keep reading admin pages until UOA's change signal reaches Nessie
+(at most thirty minutes without one) but cannot change anything. The
 observed role is attached to its private receipt, and a fresh admission replaces the
 held decision, so queued-source caching cannot retain an old role after a write
 observes demotion. Local membership copies grant nothing. Current canonical

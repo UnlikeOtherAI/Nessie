@@ -21,7 +21,8 @@ export const registerBillingAccessHook = (app: FastifyInstance, prisma: PrismaCl
     const tenantHandoff = request.method === 'POST' && request.routeOptions.url === '/api/auth/tenant-handoff'
     if (reply.sent || route.public || tenantHandoff || (request.method === 'GET' && route.billingRecovery)
       || route.sessionAuthority === 'organization' || route.sessionAuthority === 'billing'
-      || !actor?.actionContext.uoaIdentity) return
+      // A heartbeat records presence; it is not work a billing hold pauses, so it asks UOA nothing.
+      || route.presenceOnly || !actor?.actionContext.uoaIdentity) return
     let allowed: boolean
     try {
       allowed = await access.isAllowed(actor)

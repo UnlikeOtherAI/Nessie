@@ -18,6 +18,7 @@ import { createActorContextFromClaims } from './auth.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
   authorizeUoaRequest,
+  createHeldUoaRequestAuthorization,
 } from './uoa-request-authorization.js'
 import { attachRequestUoaRead } from './request-uoa-read.js'
 import { mapUoaMemberRole } from './uoa-roles.js'
@@ -70,12 +71,12 @@ export const getAuthorizationToken = (request: FastifyRequest): string | null =>
  * A UOA-bound selected team is admitted by one human-authority decision, which
  * also supplies the live organisation role, team roles and team membership.
  *
- * A read (`reusable`: GET/HEAD without an Upgrade) may rely on a decision this
- * instance already holds until UOA's own `recheck_by`, at most sixty seconds,
- * so a person UOA revoked can keep reading for that long. Every other request
- * asks UOA afresh, as do grants elsewhere. Local revocation never waits: the
- * session, token version and encrypted custody row are checked on every
- * request, and a UOA revocation signal drops the reusable decisions.
+ * A read (`reusable`: see `reusableRequest`) may rely on a decision this
+ * instance already holds until UOA's own `recheck_by`, at most thirty minutes.
+ * Every other request asks UOA afresh, as do grants elsewhere. Local revocation
+ * never waits: the session, token version and encrypted custody row are checked
+ * on every request, and a UOA change signal (a revocation or a directory event,
+ * broadcast to every process) drops the reusable decisions.
  *
  * A read's scope captures the admission's own `/org/me` answer when it had to
  * ask, and is handed to the admitted actor so the handler's reads share it.
@@ -103,12 +104,23 @@ const admitUoaSelectedTeam = async (
 }
 
 /**
+ * A read (GET/HEAD without an Upgrade), or a route that only records the
+ * caller's own presence (`presenceOnly`), may rely on a held UOA
+ * decision. Every other request asks UOA afresh.
+ */
+const reusableRequest = (request: FastifyRequest): boolean =>
+  !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD'
+    || request.routeOptions.config?.presenceOnly === true)
+
+/**
  * Admits one human API request. The dependency boundary keeps token parsing,
  * revocation, local membership, and UOA's live proof together without making
  * server construction or route tests boot a Fastify application.
  */
 export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
   const authorize = deps.authorizeUoaRequest ?? authorizeUoaRequest
+  // A read may rely on an allowed organisation answer for up to thirty minutes; a write asks afresh.
+  const authorizeRead = createHeldUoaRequestAuthorization(authorize)
 
   return async (
     request: FastifyRequest,
@@ -183,7 +195,9 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       const selectedTenant = actorContext.tenant
       // Organisation-only recovery: no selected-team carrier and no reusable read scope.
       actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
-      const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
+      const reuseAuthorization = !billingAuthority && reusableRequest(request)
+      const authorization = await (reuseAuthorization ? authorizeRead : authorize)(
+        organization.externalOrgId, verification.claims.uoaIdentity)
       if (authorization.status === 'unavailable') {
         return reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
       }
@@ -203,8 +217,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
     } else if (organization.externalOrgId) {
       if (!deps.humanAuthority) return reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
-      const admitted = await admitUoaSelectedTeam(deps.humanAuthority, actorContext,
-        !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD'))
+      const admitted = await admitUoaSelectedTeam(deps.humanAuthority, actorContext, reusableRequest(request))
       if (!admitted.ok) return reject(admitted.status, admitted.code, admitted.message)
       actorContext = admitted.actorContext
     } else if (deps.humanAuthority && actorContext.tenant.teamId) {

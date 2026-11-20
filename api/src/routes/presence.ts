@@ -55,7 +55,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
   })
 
   // Liveness + activity heartbeat from the signed-in client.
-  app.post('/api/presence/heartbeat', async (request, reply) => {
+  app.post('/api/presence/heartbeat', { config: { presenceOnly: true } }, async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 
@@ -68,7 +68,7 @@ export const registerPresenceRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
   // A short-lived per-session page signal for push suppression. The payload is
   // structured (channel or ops page), never a caller-controlled URL.
-  app.post('/api/push-surfaces/heartbeat', async (request, reply) => {
+  app.post('/api/push-surfaces/heartbeat', { config: { presenceOnly: true } }, async (request, reply) => {
     const actor = actorFromRequest(request, reply)
     if (!actor) return reply
 

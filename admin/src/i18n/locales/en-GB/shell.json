@@ -419,6 +419,7 @@
     "currentTeam": "your current team",
     "base": "Couldn’t switch to {{target}}. You’re still in {{current}}.",
     "verification": "This team requires another sign-in verification.",
+    "serviceUnavailable": "The sign-in service didn’t answer. Try again in a moment.",
     "conflict": "Another session update finished first. Try again.",
     "signInUoa": "Sign in with your sign-in provider to open it.",
     "unlinked": "It is not linked to your sign-in provider, so it cannot be opened — signing in again will not help. An administrator has to recreate it there."
