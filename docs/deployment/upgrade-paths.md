@@ -48,6 +48,41 @@ database sitting on an older schema, not a fresh dev database:
   `task_events`, `runs`, `audit_logs`; on a large install those lock the
   table for the duration of the build, so review them before release.
 
+### Sealed crash checkpoints
+
+The checkpoint format changes on the first save by an upgraded worker or
+the first rewrite by the upgraded at-rest rotation command. Older workers
+can read inline JSON and gzip, but cannot resume a sealed checkpoint. This
+cutover applies to standalone workers and API processes with embedded workers.
+
+1. Stop new run claims and drain or stop every old worker, including embedded
+   workers. Keep their persisted checkpoints so an upgraded worker can resume
+   each run in place.
+2. Start only checkpoint-aware workers with the same active at-rest root and
+   retained keys. They can resume legacy JSON, legacy gzip and sealed state.
+3. Run the release's [at-rest rotation command](configuration.md#at-rest-encryption-rotation).
+   Before retiring a root, require a successful full pass reporting both
+   `run_checkpoints` and `run_worker_contexts` with zero conflicts, alongside
+   the other stores. A missing key or unreadable archive requires recovery
+   before retirement.
+
+For a binary rollback across this boundary, stop all checkpoint writers,
+including any rotation job. Check the database while they remain stopped:
+
+```sql
+SELECT
+  (SELECT count(*) FROM run_checkpoints
+   WHERE substring(crash_state_archive FROM 1 FOR 18) = convert_to(E'NessieCheckpoint1\n', 'UTF8')) AS sealed_runs,
+  (SELECT count(*) FROM run_worker_contexts
+   WHERE substring(crash_archive FROM 1 FOR 18) = convert_to(E'NessieCheckpoint1\n', 'UTF8')) AS sealed_workers;
+```
+
+Both counts must be zero to start a worker that predates sealing. If either
+count is positive, recover with a checkpoint-aware binary and its retained
+keys. Let runs resume and finish through their normal lifecycle. Deleting
+state to make the counts zero can replay completed tool calls. Other rollback
+constraints, including credential-authority retirement, still apply.
+
 ### A failed migration parks every deploy after it
 
 `prisma migrate deploy` stops at the first failed migration and refuses every
