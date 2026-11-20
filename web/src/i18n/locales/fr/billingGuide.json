@@ -22,8 +22,8 @@
   "recovery": {
     "title": "Rétablir l’accès",
     "text": [
-      "Sur téléphone, le rappel de l’essai gratuit s’affiche en haut du menu de navigation.",
-      "Lorsqu’une action est nécessaire, un rappel s’affiche sous la barre supérieure. Les responsables de facturation voient les détails de paiement et les échéances ; les autres membres sont invités à contacter l’administrateur de leur organisation. Après l’échéance, personne dans l’organisation ne peut utiliser Nessie tant que les places ne sont pas payées. Crédits et facturation et la déconnexion restent disponibles. Payez, vérifiez à nouveau, puis recommencez votre action initiale.",
+      "Ouvrez Alertes depuis le menu du compte ou la cloche pour consulter les rappels de l’essai gratuit, les échéances de paiement et les alertes sur les crédits.",
+      "Les responsables de facturation voient les détails de paiement et les échéances ; les autres membres sont invités à contacter l’administrateur de leur organisation. Après l’échéance, personne dans l’organisation ne peut utiliser Nessie tant que les places ne sont pas payées. Crédits et facturation et la déconnexion restent disponibles. Payez, vérifiez à nouveau, puis recommencez votre action initiale.",
       "Même lorsque l’accès est suspendu, ouvrir ou actualiser l’adresse de votre équipe permet d’accéder à l’avis et à Crédits et facturation."
     ]
   }

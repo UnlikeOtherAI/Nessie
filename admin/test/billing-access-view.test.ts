@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { BillingAccess } from '@nessie/schemas'
-import { billingAccessDismissalKey, billingAccessView } from '../src/components/features/billing/billing-access-view.js'
+import { billingAccessDismissalKey, billingAccessView } from '../src/facades/billing/access-view.js'
 
 type Reason = NonNullable<BillingAccess['manager_reason']>
 const state = (manager: boolean, status: BillingAccess['access']['status'], credits: boolean,

@@ -76,10 +76,12 @@ invitation or paid action. Every notice names one state and, for a billing
 manager, carries the one action that resolves it; nothing opens a dialog.
 
 - **While access continues** (free trial, a failed renewal inside its grace,
-  empty credits) one reminder sits below the screen bar and the work stays in
-  reach. A billing manager can dismiss the trial and empty-credits reminders:
-  the trial reminder returns the next day, the credits one the next time credits
-  run out. A payment deadline stays in front of the manager who can meet it.
+  empty credits), the active reminder sits in Alerts, reachable from the bell
+  and account menu. An active reminder keeps the Alerts indicator visible when
+  the inbox has no unread rows. A billing manager can dismiss the trial and
+  empty-credits reminders. The trial reminder returns the next day, the credits
+  one the next time credits run out. A manager's payment deadline stays active
+  until the payment state changes.
 - **Once access is held** the page itself is replaced by the reason and the way
   back: a billing manager's button to Credits and billing, a member's Check
   again, and Sign out for both. Credits and billing keeps its own content with
@@ -138,9 +140,12 @@ authority. This read never charges a card or reserves credit.
 
 Nessie reads that projection at `/api/billing/access`; its API admission hook
 checks ordinary authenticated requests, including delegated human credentials.
-The shell owns the reminder below the screen bar and the page that replaces the
-work during a hold (`BillingAccessNotice`, `BillingAccessHold`); one view model,
-`billing-access-view.ts`, maps UOA's answer to a title, a sentence and an action.
+The shell owns the live reminder state and the page that replaces the work
+during a hold. `BillingAccessAlert` renders the live reminder in the Alerts page
+and bell, and `facades/billing/access-view.ts` maps UOA's answer to a title, body
+and optional action. When a durable billing notification repeats information
+in the current reminder, Alerts shows the current wording once. Its durable
+record keeps its own read state.
 Credits and billing is their recovery destination. The shell keeps only that
 recovery page and sign-out reachable while ordinary access is held. Identity and
 organisation API routes remain reachable for recovery and switching to another

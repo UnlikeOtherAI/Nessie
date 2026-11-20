@@ -22,8 +22,8 @@
   "recovery": {
     "title": "Recuperar el acceso",
     "text": [
-      "En el teléfono, el recordatorio de la prueba gratuita aparece en la parte superior del menú de navegación.",
-      "Cuando se necesita actuar, aparece un recordatorio debajo de la barra superior. Los responsables de facturación ven los detalles de pago y los plazos; a los demás miembros se les pide que contacten con el administrador de su organización. Tras la fecha límite, nadie en la organización puede usar Nessie hasta pagar las plazas. Créditos y facturación y Cerrar sesión siguen disponibles. Completa el pago, comprueba de nuevo y repite tu acción original.",
+      "Abre Alertas desde el menú de la cuenta o la campana para ver los recordatorios de la prueba, los plazos de pago y los avisos sobre créditos.",
+      "Los responsables de facturación ven los detalles de pago y los plazos; a los demás miembros se les pide que contacten con el administrador de su organización. Tras la fecha límite, nadie en la organización puede usar Nessie hasta pagar las plazas. Créditos y facturación y Cerrar sesión siguen disponibles. Completa el pago, comprueba de nuevo y repite tu acción original.",
       "Aunque el acceso esté suspendido, al abrir o recargar la dirección del equipo podrás acceder al aviso y a Créditos y facturación."
     ]
   }
