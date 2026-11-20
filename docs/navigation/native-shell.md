@@ -741,8 +741,9 @@ directly by the admin and website images at `/.well-known/`; the apex hosts
 the wildcard association. The [hosted link parser](../../packages/schemas/src/native-hosted-link.ts)
 keeps the WebView on its configured origin and strips the app or team prefix.
 Before a team link opens, `/api/hosts/team` checks membership with the
-current session. A link for another held team goes through the normal UOA
-team switch before the router opens its destination.
+current session. For a link to another team, Nessie first uses the current
+sign-in to open that team. If UOA asks the person to sign in again, the app
+retains the link and opens its destination after sign-in.
 
 Gmail, Microsoft and Slack consent always finish at the API first. An updated
 iOS app receives `nessie://consent/callback` (or the family equivalent) in

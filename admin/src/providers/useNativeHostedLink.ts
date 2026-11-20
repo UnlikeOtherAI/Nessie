@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
 import { createSessionReadClient, renewExpiredBearer } from '../lib/api-client'
+import { startTeamSwitchReauthorization } from '../lib/external-auth'
 import { nativeConsentApp } from '../lib/native-consent-return'
 import { tenantTeamQuery } from '../lib/team-path'
 import type { TenantTeam } from '../lib/tenant-host'
+import { classifyTeamSwitchFailure } from '../lib/team-switch-recovery'
 import { tenantTeamSwitchNeeded } from '../lib/tenant-team-switch'
 import { useAuthSession } from './AuthSessionProvider'
 
@@ -22,7 +24,7 @@ export const useNativeHostedLink = (navigate: (path: string) => void, unavailabl
   }, [])
   const {
     admission, me, readCurrentAccountSlot, readCurrentSessionScope, readCurrentUserId,
-    refreshAccessToken, sessionMode, sessionState, startupSettled, switchUoaTeam, token,
+    recoveryExchange, refreshAccessToken, sessionMode, sessionState, startupSettled, token,
   } = auth
 
   useEffect(() => {
@@ -42,8 +44,21 @@ export const useNativeHostedLink = (navigate: (path: string) => void, unavailabl
         if (!stillRequested() || scope !== readCurrentSessionScope()) return
         if (!team) { unavailable(); return }
         if (tenantTeamSwitchNeeded(me, team)) {
-          const applied = await switchUoaTeam({ organizationId: team.externalOrgId, teamId: team.externalTeamId })
-          if (tenantTeamSwitchNeeded(applied.me, team)) { if (stillRequested()) unavailable(); return }
+          const targetTeam = { organizationId: team.externalOrgId, teamId: team.externalTeamId }
+          try {
+            const applied = await recoveryExchange({ teamSession: true }, targetTeam, me.user.id)
+            if (tenantTeamSwitchNeeded(applied.me, team)) { if (stillRequested()) unavailable(); return }
+          } catch (error) {
+            const providerId = me.auth.providerId
+            if (!providerId || classifyTeamSwitchFailure(error) !== 'reauthorize') throw error
+            const isCurrent = () => stillRequested() && scope === readCurrentSessionScope()
+            if (!isCurrent()) return
+            const theme = getComputedStyle(document.documentElement).colorScheme === 'light' ? 'daylight' : 'midnight'
+            await startTeamSwitchReauthorization({
+              providerId, sourceUserId: me.user.id, targetTeam, theme, isCurrent, successPath: link.path,
+            })
+            return
+          }
         }
       }
       if (stillRequested()) navigate(link.path)
@@ -54,7 +69,7 @@ export const useNativeHostedLink = (navigate: (path: string) => void, unavailabl
       setPending(latest.current)
     })
   }, [admission, me, navigate, pending, readCurrentAccountSlot, readCurrentSessionScope, readCurrentUserId,
-    refreshAccessToken, sessionMode, sessionState, startupSettled, switchUoaTeam, token, unavailable])
+    recoveryExchange, refreshAccessToken, sessionMode, sessionState, startupSettled, token, unavailable])
 
   return receive
 }
