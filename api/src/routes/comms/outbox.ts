@@ -12,6 +12,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
+  SelectedTeamManagementError,
   listOutboxItems,
   OutboxError,
   outboxRequestView,
@@ -24,6 +25,7 @@ import {
   type OutboxScope,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { outboxTrackingSettings } from '../../services/comms/outbox-tracking.js'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
@@ -64,11 +66,33 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     return { organizationId: scope.organizationId, teamId, userId: scope.actorUserId }
   }
   const fail = (reply: FastifyReply, error: unknown): FastifyReply => {
+    if (error instanceof SelectedTeamManagementError) {
+      return sendApiError(reply, error.status, error.code, 'Team access unavailable')
+    }
     if (error instanceof OutboxError) {
       return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
     }
     throw error
   }
+
+  app.get(`${ROOT}/tracking`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    if (!actor) return reply
+    try {
+      if (!await scopeFor(actor, reply)) return reply
+      return createApiResponse(await outboxTrackingSettings(deps, actor))
+    } catch (error) { return fail(reply, error) }
+  })
+
+  app.patch(`${ROOT}/tracking`, async (request, reply) => {
+    const actor = mutatorFor(request, reply)
+    const body = actor && parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
+    if (!actor || !body) return reply
+    try {
+      if (!await scopeFor(actor, reply)) return reply
+      return createApiResponse(await outboxTrackingSettings(deps, actor, body.enabled))
+    } catch (error) { return fail(reply, error) }
+  })
 
   app.get(`${ROOT}/summary`, async (request, reply) => {
     const actor = actorFor(request, reply)

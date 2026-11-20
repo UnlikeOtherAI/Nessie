@@ -14,7 +14,7 @@ import {
 } from './comms-reply-admission.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
-import { isStoredBodyOf, signOutgoingMail } from './email-signature.js'
+import { isStoredBodyOf, signOutgoingMail, withOpenPixel } from './email-signature.js'
 
 export class CommsMailboxReplyError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -43,6 +43,7 @@ export type CommsMailboxReplyInput = {
   authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   files?: readonly CommsReplyFile[]
   /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
+  openPixelUrl?: string
   listUnsubscribe?: { url: string }
 }
 
@@ -150,7 +151,8 @@ const sendCommsMailboxMessage = async (
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
       mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
-      html: signed.html, inlineImages: signed.inlineImages,
+      html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html,
+      inlineImages: signed.inlineImages,
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,

@@ -76,6 +76,7 @@
       "Pritisnite <strong>Pošalji imejl</strong> ili <strong>Pošalji tekst</strong>, ili <strong>Zakaži…</strong> da pošaljete kasnije. Otvara se sledeća poruka."
     ],
     "after": [
+      "Праћење отварања је подразумевано укључено. Искључите га поред наслова поруке за једну е-поруку или у подешавањима клијената за цео тим. У послатим порукама види се време учитавања слике. Апликација за пошту може да је учита аутоматски.",
       "Nije u redu? <strong>Vrati agentu…</strong> traži da se napiše ponovo, uz vašu belešku, što može da važi za svaku poruku iz istog zahteva. <strong>Preskoči</strong> odlaže jednu na stranu; <strong>Pregledaj ponovo</strong> je vraća.",
       "Da podesite agenta koji istražuje listu firmi i priprema poruku za svaku, pogledajte <salesAgent>Podešavanje agenta za prodajno istraživanje</salesAgent>.",
       "Odlaznu poštu može da čita svako u timu. Za slanje poruke potrebna je osoba koja odgovara na njenom kanalu. Za uređivanje, preskakanje i vraćanje potrebno je isto ili da ste vi zamolili agenta za poruke. Svi ostali vide svaku poruku sa redom <strong>Ove poruke možete da čitate. Da ih menja i šalje može neko ko odgovara na ovom kanalu.</strong>",

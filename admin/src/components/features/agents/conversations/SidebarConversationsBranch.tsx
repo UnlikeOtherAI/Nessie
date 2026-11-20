@@ -41,10 +41,9 @@ export type SidebarConversationsParams = {
  * never more than fifteen (`initialTreeReveal`), and when more exist a
  * **Load more** row adds ten to whatever is shown, as often as it is pressed.
  *
- * Until the DM holds a conversation the list is "New conversation" alone, and
- * that row leads to the DM's home rather than opening an empty thread: the
- * home is where a first conversation starts, with its suggestions to start
- * from. Standing on the home already, the press goes nowhere.
+ * Until the DM holds a conversation the list shows "No conversations yet".
+ * "New conversation" opens the DM's home and its suggestions for a first
+ * message. Standing on the home already, the press goes nowhere.
  *
  * It is mounted while the row is open, so the list is asked for when the
  * reader opens it and not before, and what was pressed to reveal is forgotten
@@ -74,9 +73,10 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     pageSize: SIDEBAR_TREE_PAGE_SIZE,
     channelId,
   })
-  // Only a settled, empty answer counts: while it is unknown, or if it failed,
-  // the row starts a conversation as it always has.
-  const nothingYet = list.query.isSuccess && list.query.data.length === 0
+  // A refetch error still has the last successful page, which can be empty.
+  // Only an error with no previous answer leaves the history unknown.
+  const nothingYet = (list.query.isSuccess || list.query.isRefetchError)
+    && list.query.data.length === 0 && !list.query.hasNextPage
   const loadingMore = list.query.isFetchingNextPage
 
   const startConversation = async () => {
@@ -150,14 +150,20 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   ]
 
   if (list.query.isPending) return children({ items: fixedItems, label: t('list.loading'), status: 'loading' })
-  if (list.query.isError && list.query.data.length === 0) return children({
+  if (list.query.isLoadingError) return children({
     items: fixedItems, message: t('list.loadFailed'), onRetry: () => void list.query.refetch(),
     retryLabel: t('list.tryAgain'), status: 'error',
   })
 
   const items: SidebarMenuItem[] = [
     ...fixedItems,
-    ...(list.query.isError ? [{
+    ...(nothingYet && list.loaded === 0 ? [{
+      id: 'empty',
+      kind: 'note' as const,
+      text: t('list.empty'),
+      tone: 'quiet' as const,
+    }] : []),
+    ...(list.query.isError && !nothingYet ? [{
       action: { label: t('list.tryAgain'), onPress: () => void list.query.refetch() },
       id: 'load-failed',
       kind: 'note' as const,

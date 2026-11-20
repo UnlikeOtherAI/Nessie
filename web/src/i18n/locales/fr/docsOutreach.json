@@ -76,6 +76,7 @@
       "Appuyez sur <strong>Envoyer l’e-mail</strong> ou <strong>Envoyer le SMS</strong>, ou sur <strong>Planifier…</strong> pour l’envoyer plus tard. Le message suivant s’ouvre."
     ],
     "after": [
+      "Le suivi des ouvertures est activé par défaut. Désactivez-le à côté du titre du message pour un e-mail ou dans les paramètres Clients pour toute l’équipe. Les messages envoyés indiquent quand l’image a été chargée. La messagerie peut la charger automatiquement.",
       "Ce n’est pas juste ? <strong>Renvoyer à l’agent…</strong> demande une réécriture avec votre note, qui peut s’appliquer à tous les messages issus de la même demande. <strong>Ignorer</strong> en met un de côté ; <strong>Revérifier</strong> le fait revenir.",
       "Pour configurer un agent qui recherche une liste d’entreprises et prépare un message pour chacune, voir <salesAgent>Configurer un agent de recherche commerciale</salesAgent>.",
       "Toute l’équipe peut lire la Boîte d’envoi. Envoyer un message demande une personne qui répond sur son canal. Modifier, ignorer et renvoyer demandent la même chose, ou d’être la personne qui a demandé les messages à l’agent. Toute autre personne voit chaque message avec la ligne <strong>Vous pouvez lire ces messages. Une personne qui répond sur ce canal peut les modifier et les envoyer.</strong>",

@@ -76,6 +76,7 @@
       "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
     ],
     "after": [
+      "Avausten seuranta on oletuksena käytössä. Poista se käytöstä yhden viestin otsikon vierestä tai koko tiimiltä asiakasasetuksissa. Lähetetyissä näkyy kuvan latausaika. Sähköpostiohjelma voi ladata kuvan automaattisesti.",
       "Eikö se ole oikein? <strong>Lähetä takaisin agentille…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi, ja se voi koskea jokaista saman pyynnön viestiä. <strong>Ohita</strong> asettaa yhden sivuun; <strong>Tarkista uudelleen</strong> tuo sen takaisin.",
       "Agentin pystyttämiseksi, joka tutkii yritysluettelon ja valmistelee viestin jokaiselle, katso <salesAgent>Pystytä myyntitutkimusagentti</salesAgent>.",
       "Kaikki tiimissä voivat lukea Lähtevät. Viestin lähettäminen vaatii henkilön, joka vastaa sen kanavalle. Muokkaaminen, ohittaminen ja takaisin lähettäminen vaativat saman, tai että olet se, joka pyysi agentilta viestit. Kaikki muut näkevät jokaisen viestin rivillä <strong>Voit lukea nämä viestit. Joku, joka vastaa tälle kanavalle, voi muuttaa ja lähettää ne.</strong>",

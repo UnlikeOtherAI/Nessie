@@ -27,6 +27,7 @@ export const AgentConversationsPage = () => {
       <RichItems items={copy.where.items} />
 
       <h2 id="start">{copy.start.title}</h2>
+      <p>{copy.start.emptyMenu}</p>
       <RichSteps items={copy.start.steps} />
 
       <h2 id="channels">{copy.channels.title}</h2>

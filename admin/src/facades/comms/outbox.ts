@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import {
   OutboxItemListSchema,
   OutboxItemSchema,
+  OutboxTrackingSettingsSchema,
   OutboxRequestSchema,
   OutboxSummarySchema,
   type OutboxItem,
@@ -21,6 +22,22 @@ import { customerCommsKeys } from './keys'
  * and every answer is one of these mutations.
  */
 const ROOT = '/api/comms/outbox'
+export const useOutboxTrackingSettings = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const key = [...customerCommsKeys.outbox, 'tracking']
+  const query = useQuery({ queryKey: key, queryFn: async () =>
+    OutboxTrackingSettingsSchema.parse(await api.get(ROOT + '/tracking')) })
+  const update = useMutation({ mutationFn: async (enabled: boolean) =>
+    OutboxTrackingSettingsSchema.parse(await api.patch(ROOT + '/tracking', { enabled })),
+    onSuccess: async (saved) => {
+      client.setQueryData(key, saved)
+      await client.invalidateQueries({ queryKey: customerCommsKeys.outbox })
+    },
+  })
+  return { query, update }
+}
+
 const itemPath = (id: string) => `${ROOT}/items/${encodeURIComponent(id)}`
 
 /** A message being sent changes by the second; everything else as agents prepare, by the half minute. */

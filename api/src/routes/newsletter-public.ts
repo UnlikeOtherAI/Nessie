@@ -65,6 +65,22 @@ const multipartField = (body: Buffer, contentType: string, name: string): string
   return null
 }
 
+export const registerOutboxPixelRoute = (app: FastifyInstance, prisma: RouteDeps['prisma']): void => {
+  app.get<{ Params: { token: string } }>('/api/outbox/open/:token', {
+    config: { public: true }, exposeHeadRoute: false, logLevel: 'silent',
+  }, async (request, reply) => {
+    const token = request.params.token
+    if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(token)) {
+      const since = new Date(Date.now() - 90 * 86_400_000)
+      await prisma.outboxItem.updateMany({ where: { pixelToken: token, firstOpenedAt: null,
+        request: { team: { outboxTrackingEnabled: true } },
+        OR: [{ status: 'sent', sentAt: { gt: since } }, { status: 'sending', claimedAt: { gt: since } }],
+      }, data: { firstOpenedAt: new Date() } })
+    }
+    return reply.type('image/gif').header('cache-control', 'no-store').send(PIXEL)
+  })
+}
+
 export const registerNewsletterPublicRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
@@ -77,6 +93,8 @@ export const registerNewsletterPublicRoutes = (
   const recipientOf = (token: string): string | null => verifyNewsletterRecipientToken(token, authSecret)
   // An outreach email's way out is this page and route too, under its `o:` token (docs/standards/outreach.md).
   const outreachOf = (token: string): string | null => verifyOutreachRecipientToken(token, authSecret)
+
+  registerOutboxPixelRoute(app, prisma)
 
   app.get<{ Params: { file: string } }>(
     '/api/newsletter/o/:file',

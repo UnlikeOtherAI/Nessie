@@ -194,6 +194,11 @@ const escapeHtml = (value: string): string => value
  */
 export type SignedOutgoingMail = { text: string; html?: string; inlineImages?: SignatureInlineImage[] }
 
+export const withOpenPixel = (mail: SignedOutgoingMail, url: string): string => {
+  const html = mail.html ?? '<div>' + escapeHtml(mail.text).replace(/\r?\n/g, '<br>') + '</div>'
+  return html + '<img src="' + escapeHtml(url) + '" width="1" height="1" alt="">'
+}
+
 export const appendEmailSignature = (
   body: string,
   signature: RenderedEmailSignature | null,

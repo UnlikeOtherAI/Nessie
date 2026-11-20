@@ -76,6 +76,7 @@
       "Trykk på <strong>Send e-post</strong> eller <strong>Send tekst</strong>, eller <strong>Planlegg…</strong> for å sende den senere. Neste melding åpnes."
     ],
     "after": [
+      "Sporing av åpninger er på som standard. Slå den av ved meldingsoverskriften for én e-post eller i kundeinnstillingene for hele teamet. Under Sendt ser du når bildet ble lastet. E-postprogrammer kan laste det automatisk.",
       "Ikke riktig? <strong>Send tilbake til agent…</strong> ber om en omskriving med notatet ditt, som kan gjelde for hver melding fra samme forespørsel. <strong>Hopp over</strong> legger en til side; <strong>Gjennomgå igjen</strong> henter den tilbake.",
       "For å sette opp en agent som researcher en liste med selskaper og forbereder en melding til hvert, se <salesAgent>Sett opp en salgsresearch-agent</salesAgent>.",
       "Alle på teamet kan lese Utboksen. Å sende en melding krever en person som besvarer kanalen. Å redigere, hoppe over og sende tilbake krever det samme, eller at du var den som ba agenten om meldingene. Alle andre ser hver melding med linjen <strong>Du kan lese disse meldingene. Noen som besvarer denne kanalen, kan endre og sende dem.</strong>",

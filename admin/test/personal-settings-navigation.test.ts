@@ -61,7 +61,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
     '/admin/advanced/health', '/admin/advanced/tool-feedback', '/admin/advanced/agent-templates',
     '/admin/advanced/agent-store-review', '/admin/advanced/safeguarding',
     '/admin/advanced/push', '/admin/advanced/debug', '/admin/advanced/browsers',
-    '/comms/accounts', '/comms/saved-replies', '/comms/translation-settings',
+    '/comms/accounts', '/comms/saved-replies', '/comms/email-tracking', '/comms/translation-settings',
   ]
   const paths = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.path))
   assert.equal(new Set(paths).size, paths.length, 'every destination has one menu doorway')

@@ -76,6 +76,7 @@
       "Apăsați <strong>Trimite e-mail</strong> sau <strong>Trimite mesaj text</strong>, sau <strong>Programați…</strong> ca să-l trimiteți mai târziu. Se deschide mesajul următor."
     ],
     "after": [
+      "Urmărirea deschiderilor este activată implicit. Dezactivați-o lângă titlul mesajului pentru un e-mail sau în setările pentru clienți pentru întreaga echipă. În mesajele trimise apare ora încărcării imaginii. Aplicația de e-mail o poate încărca automat.",
       "Nu este bine? <strong>Trimiteți înapoi agentului…</strong> cere o rescriere cu nota dumneavoastră, care poate fi aplicată fiecărui mesaj din aceeași cerere. <strong>Omite</strong> pune deoparte unul; <strong>Revizuiți din nou</strong> îl readuce.",
       "Pentru a configura un agent care cercetează o listă de firme și pregătește un mesaj pentru fiecare, vedeți <salesAgent>Configurați un agent de cercetare pentru vânzări</salesAgent>.",
       "Toată echipa poate citi Cutia de ieșire. Pentru a trimite un mesaj este nevoie de o persoană care răspunde pe canalul lui. Pentru a edita, a sări peste un mesaj și a-l trimite înapoi este nevoie de același lucru sau de a fi persoana care a cerut mesajele agentului. Oricine altcineva vede fiecare mesaj cu linia <strong>Puteți citi aceste mesaje. Cine răspunde pe acest canal le poate modifica și trimite.</strong>",
