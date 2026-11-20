@@ -5,7 +5,7 @@ import {
   type AppSetupCardPresenter, type ConnectionFieldValues,
 } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
@@ -69,6 +69,7 @@ export const AppSetupCard = ({
   const submitClient = useSubmitAppConnectionClient()
   const chooseResource = useChooseAppConnectionResource()
   const openRoute = useOpenRoute()
+  const { pathname, search, hash } = useLocation()
   const [secretFailed, setSecretFailed] = useState(false)
   // Kept beyond the mutation's reset, so a refused address is named beside its field.
   const [secretRefusal, setSecretRefusal] = useState<unknown>(null)
@@ -101,7 +102,7 @@ export const AppSetupCard = ({
       card={request.data}
       connectingCatalogEntryId={begin.isPending ? begin.variables?.catalogEntryId : undefined}
       onConnect={connect}
-      onOpenIntegration={(path) => { void openRoute(path) }}
+      onOpenIntegration={(path) => { void openRoute(path, { state: { consentReturnPath: `${pathname}${search}${hash}` } }) }}
       actionPending={recoveryAction.isPending || submitClient.isPending || chooseResource.isPending}
       actionError={
         begin.isError || recoveryAction.isError || secretFailed || submitClient.isError || chooseResource.isError

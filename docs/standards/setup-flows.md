@@ -141,7 +141,15 @@ app's folder or inside it; credentials in the address are refused and a
 fragment is dropped. Anything else is `400 RETURN_ADDRESS_REFUSED` before a
 flow starts, so the callback is never an open redirect. The kept address rides
 in the flow's server-held state row; the callback adds the outcome's query to
-it. A work address the person meets anyway (an alert's
+it. An installed app can instead pass its app identity and a random return
+state. The provider still returns to the API's HTTPS callback. The API hands
+only the outcome and that state to the app. The app finds the destination it
+saved for the signed-in person and selected team. A successful grant opened
+from a conversation returns there. A cancelled or failed grant returns to the
+screen where it started, so the person can try again. See
+[native links and consent](../navigation/native-shell.md#native-links-and-account-consent).
+
+A work address the person meets anyway (an alert's
 `/settings/accounts?tab=mail`) opens Me in a family
 ([navigation → Family shell](../navigation/overview.md#family-shell)).
 

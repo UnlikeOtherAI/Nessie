@@ -5,6 +5,68 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const authorizationUrl = 'https://accounts.google.com/o/oauth2/v2/auth?state=fixture'
 
+export const runNativeConversationReturn = async ({ browser, html }) => {
+  for (const platform of ['ios', 'android']) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
+    try {
+      await context.addInitScript((platform) => {
+        localStorage.setItem('nessie.admin.token', 'google-permissions-fixture')
+        window.__nessieNativeAdminOrigin = location.origin
+        window.__nessieNativeShell = { app: 'nessie', consentReturn: true, platform }
+        window.ReactNativeWebView = { postMessage: (value) => {
+          const message = JSON.parse(value)
+          if (message.type === 'nessie:external-auth') sessionStorage.setItem('fixture-launch', value)
+        } }
+      }, platform)
+      await context.route('**/api/auth/me', (route) => route.fulfill({ json: { data: {
+        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+        context: { bootstrapMode: false, channelId: null, organizationId: 'demo', projectId: null, teamId: 'design' },
+        session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
+        user: { id: 'alex', displayName: 'Alex', email: 'alex@example.test', roleIds: ['member'] },
+      } } }))
+      await context.route(/\/(?:chat|settings)\//, (route) => route.request().isNavigationRequest()
+        ? route.fulfill({ body: html, contentType: 'text/html' }) : route.continue())
+      const page = await context.newPage()
+      page.setDefaultTimeout(30_000)
+      const session = page.waitForResponse('**/api/auth/me')
+      await page.goto(`${ADMIN_URL}/chat/google-cards?message=original`, { waitUntil: 'domcontentloaded' })
+      await session
+      await page.getByRole('link', { name: 'Connect Google' }).click()
+      await page.getByRole('button', { name: 'Grant all permissions' }).click()
+      const launched = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('fixture-launch')))
+      await page.waitForFunction(() => sessionStorage.getItem('fixture-launch'))
+      const initial = await launched()
+      const request = await page.evaluate(() => JSON.parse(sessionStorage.getItem('google-fixture-request')))
+      assert.deepEqual(request.nativeReturn, {
+        app: 'nessie', transport: platform === 'ios' ? 'session' : 'browser', state: initial.state,
+      })
+      assert.equal(initial.url, authorizationUrl)
+      assert.equal(initial.callbackUrl, 'nessie://consent/callback')
+      const deliver = (url) => page.evaluate((url) => window.__nessieExternalAuthCallback(url), url)
+      await deliver(`${initial.callbackUrl}?connected=microsoft&state=${initial.state}`)
+      assert.ok(page.url().endsWith('/settings/google'))
+      await deliver(`${initial.callbackUrl}?error=access_denied&state=${initial.state}`)
+      await page.waitForURL('**/settings/google')
+      await page.getByText('Connection was not completed.', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Grant all permissions' }).click()
+      await page.waitForFunction((state) =>
+        JSON.parse(sessionStorage.getItem('fixture-launch')).state !== state, initial.state)
+      const retry = await launched()
+      // The WebView can be restarted by the OS while the browser is open.
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.waitForFunction(() => typeof window.__nessieExternalAuthCallback === 'function')
+      await deliver(`${retry.callbackUrl}?connected=google&state=${retry.state}`)
+      await page.waitForURL('**/chat/google-cards?message=original')
+      await page.getByRole('link', { name: 'Connect Google' }).waitFor()
+      await deliver(`${retry.callbackUrl}?error=access_denied&state=${retry.state}`)
+      assert.ok(page.url().endsWith('/chat/google-cards?message=original'))
+      console.log(`Google ${platform} consent returned to the conversation after cancelling, retrying and reloading.`)
+    } finally {
+      await context.close()
+    }
+  }
+}
+
 /** Real Google surfaces with the installed shell's bridge and foreground contract. */
 export const runNativeGoogleJourneys = async ({ browser, html, screenshots }) => {
   for (const [device, viewport] of [

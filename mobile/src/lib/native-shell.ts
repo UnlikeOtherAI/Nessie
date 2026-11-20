@@ -58,7 +58,7 @@ window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}
   JSON.stringify(info.bottomInset)
 }, tabletToolbar: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet')}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
   JSON.stringify(info.voiceCall)
-}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
+}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, consentReturn: true, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
 window.__nessieNativeAppForeground = true;
 ${info.appIcon ? `window.__nessieNativeAppIcon = ${JSON.stringify(info.appIcon)};` : ''}
 window.__nessiePushSurfaceClientId = ${JSON.stringify(info.clientId)};

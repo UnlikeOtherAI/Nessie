@@ -9,7 +9,7 @@ import type {
   MailboxTransportSecurity,
 } from '../../../lib/api-client'
 import { connectionAnchorId } from '../../../lib/connection-anchor'
-import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
+import { useCommsProviders } from '../../../facades/connections/hooks'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useConnectMailbox, useDiscoverMailbox } from '../../../facades/mailbox-connections/hooks'
 import {
@@ -135,8 +135,7 @@ export const useMailboxConnection = ({
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
-  const startComms = useStartCommsConnection()
-  const googleAuthorization = useAuthorizeCommsConnection()
+  const authorization = useAuthorizeCommsConnection()
   const commsProviders = useCommsProviders()
   const [open, setOpenState] = useState(startOpen)
   const setOpen = useCallback((next: boolean) => {
@@ -286,15 +285,14 @@ export const useMailboxConnection = ({
     clearFeedback()
     try {
       if (provider === 'google') {
-        await googleAuthorization.authorize({
+        await authorization.authorize({
           provider,
           capabilities: ['gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify'],
           ...(loginHint && isUsableEmailAddress(loginHint) ? { loginHint } : {}),
         })
         return
       }
-      const result = await startComms.mutateAsync({ provider, ...(loginHint ? { loginHint } : {}) })
-      window.location.assign(result.authorizeUrl)
+      await authorization.authorize({ provider, ...(loginHint ? { loginHint } : {}) })
     } catch (cause) {
       setScreen('start')
       failWith(cause, t('setup.connectionRetry'))
@@ -500,7 +498,7 @@ export const useMailboxConnection = ({
   return {
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
-    isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || googleAuthorization.isPending,
+    isDiscovering, isSubmittingDiscovery: isSubmittingDiscovery || authorization.isPending,
     legToFix, notice, open, providerAvailability,
     returnToAddress, revealExisting, screen, set, setHelpOpen, setNotice, setOpen,
     showManual, t, technicalDetails

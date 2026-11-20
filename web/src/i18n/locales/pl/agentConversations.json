@@ -118,7 +118,7 @@
       "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia.",
       "Gdy agent nie może czegoś otworzyć, bo potrzebne jest konto, na przykład linku do pliku w prywatnym repozytorium, proponuje połączenie na karcie. Wybierz aplikację i zaloguj się bezpośrednio na karcie; tylko ty możesz z niej skorzystać. Jeśli twoja prośba wymaga tego połączenia, agent kontynuuje, gdy tylko zacznie ono działać.",
       "Karta proponuje aplikacje stworzone lub sprawdzone przez Nessie, własne aplikacje twojej organizacji i aplikacje, które już połączyłeś. Aplikacja niesprawdzona przez Nessie jest proponowana tylko wtedy, gdy publikuje ją sam twórca usługi, a agent mówi ci, że Nessie jej nie sprawdzała.",
-      "Gmail, Google Calendar, Google Meet i Outlook Mail są też w <strong>Aplikacjach</strong>, a agent może je zaproponować w tej karcie. <strong>Połącz</strong> otwiera w Nessie stronę Google Workspace lub Microsoft 365, na której się logujesz. Agent w tym czasie nie czeka: powiedz mu, gdy konto zostanie połączone, a będzie kontynuował."
+      "Gmail, Google Calendar, Google Meet i Outlook Mail są też w <strong>Aplikacjach</strong>, a agent może je zaproponować w tej karcie. <strong>Połącz</strong> otwiera w Nessie stronę Google Workspace lub Microsoft 365, na której się logujesz. Po połączeniu konta aplikacja Nessie przeniesie Cię z powrotem do rozmowy, w której rozpoczęto łączenie. Agent w tym czasie nie czeka: powiedz mu, gdy konto zostanie połączone, a będzie kontynuował."
     ]
   },
   "files": {

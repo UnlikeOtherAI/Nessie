@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { MeResponse } from '@nessie/schemas'
-import { tenantTeamSwitchNeeded } from '../src/layouts/tenant/tenant-team-switch.js'
+import { tenantTeamSwitchNeeded } from '../src/lib/tenant-team-switch.js'
 
 const me = (activeTeamId: string, providerType = 'uoa'): MeResponse => ({
   auth: { providerId: 'uoa', providerType, autoRedirectToSso: false },

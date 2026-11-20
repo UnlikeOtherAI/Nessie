@@ -118,7 +118,7 @@
       "Quando um site ou um serviço precisa de uma palavra-passe ou de um código, o agente publica um cartão de entrada segura. O que escrever segue diretamente para onde é necessário; o agente nunca o vê e nunca aparece na conversa.",
       "Quando um agente não consegue abrir algo porque é preciso uma conta, como uma ligação para um ficheiro num repositório privado, propõe a ligação num cartão. Escolha a aplicação e inicie sessão dentro do próprio cartão; só você o pode usar. Se o seu pedido precisar dessa ligação, o agente continua assim que ela funcionar.",
       "O cartão sugere aplicações criadas ou revistas pela Nessie, as aplicações da sua própria organização e as que já ligou. Uma aplicação que a Nessie não reviu só é sugerida quando é publicada pelo próprio criador do serviço, e o agente indica-lhe que a Nessie não a reviu.",
-      "Gmail, Google Calendar, Google Meet e Outlook Mail também estão em <strong>Aplicações</strong>, e um agente pode sugeri-las neste cartão. <strong>Ligar</strong> abre na Nessie a página do Google Workspace ou do Microsoft 365, onde inicia sessão. Entretanto, o agente não espera: diga-lhe quando a conta estiver ligada e ele continua."
+      "Gmail, Google Calendar, Google Meet e Outlook Mail também estão em <strong>Aplicações</strong>, e um agente pode sugeri-las neste cartão. <strong>Ligar</strong> abre na Nessie a página do Google Workspace ou do Microsoft 365, onde inicia sessão. Depois de ligar a conta, a aplicação Nessie leva-te de volta à conversa onde começaste. Entretanto, o agente não espera: diga-lhe quando a conta estiver ligada e ele continua."
     ]
   },
   "files": {

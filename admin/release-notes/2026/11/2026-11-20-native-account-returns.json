@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Return to Nessie after connecting an account",
+  "changes": [
+    "Finish Gmail, Microsoft or Slack consent in the system browser and return to Nessie. If a conversation asked you to connect the account, Nessie opens that conversation again after it connects.",
+    "Open supported Nessie conversation, project and other team links in the installed app on iPhone, iPad, Android and Mac."
+  ]
+}

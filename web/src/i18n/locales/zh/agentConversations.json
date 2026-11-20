@@ -118,7 +118,7 @@
       "当某个网站或服务需要密码或验证码时，智能体会发布一张安全输入卡片。你输入的内容会直接送达需要它的地方；智能体看不到它，它也绝不会出现在对话中。",
       "当智能体因为需要账户而无法打开某样东西时，例如私有仓库中某个文件的链接，它会在一张卡片中提供连接。请在卡片中选择应用并直接登录；只有你可以使用这张卡片。如果你的请求需要这个连接，连接可用后智能体会继续处理。",
       "卡片会推荐 Nessie 制作或审核过的应用、你所在组织自己的应用，以及你已经连接的应用。Nessie 未审核的应用只有在由该服务的开发方自己发布时才会被推荐，并且智能体会告诉你 Nessie 没有审核过它。",
-      "Gmail、Google Calendar、Google Meet 和 Outlook Mail 也在<strong>应用</strong>中，智能体可以在这张卡片里推荐它们。<strong>连接</strong>会在 Nessie 中打开 Google Workspace 或 Microsoft 365 页面，你在那里登录。在此期间智能体不会等待：账户连接好后告诉它，它就会继续。"
+      "Gmail、Google Calendar、Google Meet 和 Outlook Mail 也在<strong>应用</strong>中，智能体可以在这张卡片里推荐它们。<strong>连接</strong>会在 Nessie 中打开 Google Workspace 或 Microsoft 365 页面，你在那里登录。在此期间智能体不会等待：账户连接好后告诉它，它就会继续。关联账号后，Nessie 应用会带你回到发起关联的对话。"
     ]
   },
   "files": {

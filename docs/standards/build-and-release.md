@@ -63,6 +63,10 @@ retains `NESSIE_DESKTOP_APPSTORE_PROFILE`. The shared preflight is
 `native/dictation/scripts/prepare-apple-profile.mjs`. Missing or incompatible
 profiles stop packaging. Cargo compile-only checks and non-Apple bundles do not
 run this preflight.
+Nessie desktop profiles also authorize Associated Domains for
+`app.nessie.works` and `*.nessie.works`. Enable Associated Domains on the
+work iOS App ID and the two desktop distribution App IDs, then refresh their
+profiles before packaging builds with [native links](../navigation/native-shell.md#native-links-and-account-consent).
 The direct Mac release workflow decodes the protected
 `MACOS_DESKTOP_ICLOUD_PROFILE_BASE64` secret into a runner-only profile.
 The desktop passes its own entitlements to the shared inside-out signer;
