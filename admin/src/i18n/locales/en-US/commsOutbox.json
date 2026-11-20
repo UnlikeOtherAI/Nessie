@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Email tracking",
+    "label": "Track opens",
+    "policy": "On by default for Outbox email. Turning this off erases recorded opens and deactivates existing pixels. Emails sent while it is off carry no pixel.",
+    "teamOff": "Off in Clients settings",
+    "serverOff": "This server needs a public HTTPS address to track opens.",
+    "adminOnly": "Team admins can change this setting.",
+    "sent": "Sent · delivery unconfirmed",
+    "failed_address": "Bounced · invalid address",
+    "failed_temporary": "Bounced · retries ended",
+    "failed_full": "Bounced · mailbox full",
+    "failed_policy": "Rejected by mail policy",
+    "failed": "Bounced",
+    "delayed": "Delivery delayed",
+    "delivered": "Delivery confirmed",
+    "relayed": "Relayed",
+    "expanded": "Forwarded to multiple recipients",
+    "delivery_unknown": "Send outcome unknown",
+    "loaded": "Image loaded {{time}}",
+    "pending": "No image load recorded",
+    "off": "Tracking off"
+  },
   "title": "Outbox",
   "views": {
     "to_review": "To review",
@@ -39,6 +61,7 @@
     "via": "{{channel}} · prepared by {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "From",
     "title": "Why this message",
     "to": "To",
@@ -60,6 +83,8 @@
     "openExternal": "{{title}} (opens in a new tab)"
   },
   "message": {
+    "addressList": "Comma-separated email addresses",
+    "invalidAddresses": "Enter valid email addresses separated by commas.",
     "label": "The message to send",
     "title": "Message",
     "subject": "Subject",
@@ -130,6 +155,7 @@
   "schedule": {
     "title": "Schedule send",
     "lead": "Choose when the message to {{name}} goes. It is sent as you, with the words as they are now.",
+    "emailLead": "Choose when to send the message to {{name}}. It will be sent from {{from}} with its current content.",
     "when": "Send at",
     "help": "Times are in {{zone}}.",
     "past": "Choose a time in the future.",

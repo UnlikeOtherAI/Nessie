@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Wenn im Menü „Kanäle“ noch keine Unterhaltungen angezeigt werden, öffnen Sie den Assistenten über „Neue Unterhaltung“ und schreiben Ihre erste Nachricht.",
     "title": "Eine Unterhaltung beginnen",
     "steps": [
       "Öffnen Sie den Agenten im Menü oder drücken Sie auf seiner Seite <strong>Unterhaltung öffnen</strong>.",

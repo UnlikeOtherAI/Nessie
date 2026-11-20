@@ -289,11 +289,18 @@ test('one team lists no Teams heading, and no account no Accounts heading', () =
   )
 })
 
-test('Mailboxes is a last section of its own, drawn only for a reader with a mailbox', () => {
-  const groups = (mailboxes: ClientsMenuInput['mailboxes']) => build({ mailboxes }).groups.map((entry) => entry.id)
-  assert.ok(!groups([]).includes('mailboxes'))
-  assert.ok(!groups(undefined).includes('mailboxes'))
-  assert.equal(groups([{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }]).at(-1), 'mailboxes')
+test('An empty mailbox list makes the first connection visible and actionable', () => {
+  let presses = 0
+  const model = build({ mailboxes: [], onConnectMailbox: () => { presses += 1 } })
+  assert.equal(model.groups.at(-1)?.id, 'mailboxes')
+  const header = group(model, 'mailboxes').header
+  assert.equal(header?.collapsible, false)
+  assert.equal(header?.action, undefined)
+  const [first] = rows(model, 'mailboxes')
+  assert.deepEqual(rows(model, 'mailboxes').map((row) => row.label), ['Connect your first mailbox'])
+  first?.onSelect?.({} as React.MouseEvent<HTMLElement>)
+  assert.equal(presses, 1)
+  assert.ok(!build({ mailboxes: undefined }).groups.some((entry) => entry.id === 'mailboxes'))
 })
 
 test('Mailboxes opens on All, then each mailbox with its service mark; one that cannot be read says why', () => {

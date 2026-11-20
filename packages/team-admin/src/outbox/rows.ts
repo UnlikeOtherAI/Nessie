@@ -17,8 +17,8 @@ export const outboxReadableWhere = (scope: OutboxTeamScope): Prisma.OutboxItemWh
 /**
  * Who answers an item without sending it — edits, skips, takes back, cancels a
  * schedule or sends it back: anyone with a responder or manager grant on the
- * account it leaves from, and the person whose request it answers. Sending
- * and scheduling also need the grant, checked live.
+ * account it was prepared on, and the person whose request it answers.
+ * Sending and scheduling need a live grant on the chosen sender.
  */
 export const outboxAnswerableWhere = (scope: OutboxScope): Prisma.OutboxItemWhereInput => ({
   organizationId: scope.organizationId,
@@ -39,7 +39,8 @@ export const outboxAgentReadableWhere = (
   organizationId: scope.organizationId,
   teamId: scope.teamId,
   OR: [
-    { endpointId: { in: [...scope.endpointIds] } },
+    { emailSenderEndpointId: { in: [...scope.endpointIds] } },
+    { emailSenderEndpointId: null, endpointId: { in: [...scope.endpointIds] } },
     { request: { agentId: scope.agentId } },
   ],
 })
@@ -60,6 +61,7 @@ export const outboxListWhere = (
 export const outboxItemInclude = {
   request: {
     select: {
+      team: { select: { outboxTrackingEnabled: true } },
       id: true, title: true, agentId: true, requestedByUserId: true, threadId: true, cardMessageId: true,
       agent: { select: { id: true, name: true } },
     },
@@ -100,7 +102,8 @@ export const outboxSendableEndpoints = async (
 ): Promise<ReadonlySet<string>> => {
   if (endpointIds.length === 0) return new Set()
   const grants = await db.commsEndpointGrant.findMany({
-    where: { userId: scope.userId, endpointId: { in: [...new Set(endpointIds)] },
+    where: { userId: scope.userId, role: { in: ['responder', 'manager'] },
+      endpointId: { in: [...new Set(endpointIds)] },
       endpoint: { organizationId: scope.organizationId, teamId: scope.teamId, status: 'active' } },
     select: { endpointId: true },
   })

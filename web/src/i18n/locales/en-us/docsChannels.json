@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> lists every channel, with <strong>Add channel</strong> at the top.",
       "In the Clients menu, each channel has its own row under <strong>Inbox</strong> › <strong>Accounts</strong>.",
-      "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>."
+      "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>. Open your own address under Email addresses to manage its settings. Only organization owners and admins can manage team email addresses and phone numbers."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook and Instagram allow a reply within 24 hours of the customer's last message.",
       "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
       "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
-      "Mailboxes you connect as yourself, with <strong>Connect a mailbox</strong> under <strong>Mailboxes</strong>, are your own mail. They are not a team channel."
+      "Mailboxes you connect as yourself, with <strong>Connect a mailbox</strong> under <strong>Mailboxes</strong>, are your own mail. They are not a team channel. If the list is empty, choose <strong>Connect your first mailbox</strong>."
     ]
   }
 }

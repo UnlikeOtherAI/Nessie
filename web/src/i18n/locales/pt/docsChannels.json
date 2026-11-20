@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canais</strong> lista todos os canais, com <strong>Adicionar canal</strong> no topo.",
       "No menu de Clientes, cada canal tem a sua própria linha em <strong>Caixa de entrada</strong> › <strong>Contas</strong>.",
-      "Os números de telemóvel estão em <strong>Admin</strong> › <strong>Números de telefone</strong>, e os endereços de email partilhados em <strong>Admin</strong> › <strong>Endereços de email</strong>."
+      "Os números de telemóvel estão em <strong>Admin</strong> › <strong>Números de telefone</strong>, e os endereços de email partilhados em <strong>Admin</strong> › <strong>Endereços de email</strong>. Abra o seu endereço na lista de endereços de e-mail para gerir as definições. Só os proprietários e administradores da organização podem gerir os endereços de e-mail da equipa e os números de telefone."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "O Facebook e o Instagram permitem uma resposta até 24 horas depois da última mensagem do cliente.",
       "Um agente do chat do site lê apenas as pastas que escolheu, seja o que for que possa ver noutro lado.",
       "Um agente envia no máximo 8 respostas automáticas por hora e 30 por dia para uma mesma conversa.",
-      "As caixas de correio que liga em seu nome, com <strong>Ligar uma caixa de correio</strong> em <strong>Caixas de correio</strong>, são o seu próprio correio. Não são um canal da equipa."
+      "As caixas de correio que liga em seu nome, com <strong>Ligar uma caixa de correio</strong> em <strong>Caixas de correio</strong>, são o seu próprio correio. Não são um canal da equipa. Se a lista estiver vazia, escolha <strong>Ligar a sua primeira caixa de correio</strong>."
     ]
   }
 }

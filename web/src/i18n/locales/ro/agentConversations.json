@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Când meniul Canale arată că nu există încă nicio conversație, alege Conversație nouă pentru a deschide asistentul și a scrie primul mesaj.",
     "title": "Începeți o conversație",
     "steps": [
       "Deschideți agentul din meniu sau apăsați <strong>Deschide conversația</strong> pe pagina lui.",

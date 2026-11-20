@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Ko v meniju Kanali piše, da še ni pogovorov, izberite Nov pogovor, da odprete pomočnika in napišete prvo sporočilo.",
     "title": "Začnite pogovor",
     "steps": [
       "Odprite agenta iz menija ali pritisnite <strong>Odpri pogovor</strong> na njegovi strani.",

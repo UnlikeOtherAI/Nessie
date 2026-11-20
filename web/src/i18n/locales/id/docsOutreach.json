@@ -72,10 +72,12 @@
       "Agen memposting kartu yang menyebutkan berapa banyak yang disiapkannya. Tekan <strong>Tinjau di Kotak Keluar</strong>, atau buka <strong>Klien</strong> › <strong>Kotak Keluar</strong> › <strong>Untuk ditinjau</strong>.",
       "Buka sebuah pesan. Pesannya ditampilkan lebih dulu, dengan siapa penerimanya dan siapa pengirimnya. Di bawahnya, <strong>Mengapa pesan ini</strong> menampilkan alasan agen memilih mereka, apa yang ditemukannya, dan buktinya.",
       "Sudah selesai dengan sebagian alasan? Tekan judulnya untuk melipatnya. Ia tetap terlipat untuk setiap pesan yang Anda buka di perangkat ini; tekan lagi untuk membukanya.",
+      "Untuk email, di kolom <strong>Dari</strong> pilih kotak surat terhubung yang boleh Anda gunakan untuk mengirim atas nama tim. Edit atau tambahkan alamat di <strong>Kepada</strong>, lalu tekan <strong>Cc</strong> untuk mengirim salinan kepada orang lain. Pisahkan alamat dengan koma.",
       "Sunting subjek atau teks jika Anda mau. <strong>Batalkan suntingan saya</strong> mengembalikan versi agen.",
       "Tekan <strong>Kirim email</strong> atau <strong>Kirim pesan teks</strong>, atau <strong>Jadwalkan…</strong> untuk mengirimnya nanti. Pesan berikutnya terbuka."
     ],
     "after": [
+      "Pelacakan pembukaan aktif secara bawaan. Matikan di samping judul pesan untuk satu email atau di pengaturan klien untuk seluruh tim. Di pesan terkirim, Anda dapat melihat kapan gambar dimuat. Aplikasi email dapat memuat gambar secara otomatis.",
       "Tidak sesuai? <strong>Kirim kembali ke agen…</strong> meminta penulisan ulang dengan catatan Anda, yang dapat berlaku untuk setiap pesan dari permintaan yang sama. <strong>Lewati</strong> menyisihkan satu pesan; <strong>Tinjau lagi</strong> mengembalikannya.",
       "Untuk mengatur agen yang meneliti daftar perusahaan dan menyiapkan pesan untuk masing-masing, lihat <salesAgent>Atur agen riset penjualan</salesAgent>.",
       "Semua orang di tim dapat membaca Kotak Keluar. Mengirim pesan membutuhkan orang yang menjawab di salurannya. Mengedit, melewati, dan mengirim kembali membutuhkan hal yang sama, atau menjadi orang yang meminta pesan itu dari agen. Orang lain melihat setiap pesan dengan baris <strong>Anda dapat membaca pesan ini. Orang yang menjawab di saluran ini dapat mengubah dan mengirimnya.</strong>",

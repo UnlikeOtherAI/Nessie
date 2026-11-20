@@ -10,7 +10,7 @@
     "items": [
       "<strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kanavat</strong> listaa kaikki kanavat, ja <strong>Lisää kanava</strong> on yläreunassa.",
       "Clients-valikossa jokaisella kanavalla on oma rivinsä kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong>.",
-      "Matkapuhelinnumerot ovat kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> ja jaetut sähköpostiosoitteet kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>."
+      "Matkapuhelinnumerot ovat kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong> ja jaetut sähköpostiosoitteet kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Hallitse asetuksia avaamalla oma osoitteesi sähköpostiosoitteiden luettelosta. Vain organisaation omistajat ja ylläpitäjät voivat hallita tiimin sähköpostiosoitteita ja puhelinnumeroita."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook ja Instagram sallivat vastauksen 24 tunnin sisällä asiakkaan viimeisimmästä viestistä.",
       "Verkkosivun chat-agentti lukee vain valitsemasi kansiot, vaikka se näkisi muuta muualla.",
       "Agentti lähettää enintään 8 automaattista vastausta tunnissa ja 30 päivässä yhteen keskusteluun.",
-      "Postilaatikot, jotka yhdistät itsesi nimissä kohdassa <strong>Postilaatikot</strong> <strong>Yhdistä postilaatikko</strong> -painikkeella, ovat omaa postiasi. Ne eivät ole tiimin kanava."
+      "Postilaatikot, jotka yhdistät itsesi nimissä kohdassa <strong>Postilaatikot</strong> <strong>Yhdistä postilaatikko</strong> -painikkeella, ovat omaa postiasi. Ne eivät ole tiimin kanava. Jos luettelo on tyhjä, valitse <strong>Yhdistä ensimmäinen postilaatikkosi</strong>."
     ]
   }
 }

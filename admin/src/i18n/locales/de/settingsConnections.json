@@ -918,14 +918,16 @@
       "signature": "Firmensignatur"
     },
     "add": "Adresse hinzufügen",
+    "connectPersonal": "Persönliches Postfach verbinden",
     "back": "Zurück zu E-Mail-Adressen",
-    "empty": "Noch keine E-Mail-Adressen. Verbinden Sie ein Postfach in Ihren Einstellungen oder fügen Sie eine Teamadresse hinzu.",
-    "adminRequired": "Nur Organisationsinhaber und Admins können E-Mail-Adressen hinzufügen. Frag eine dieser Personen, wenn dein Team eine braucht.",
+    "empty": "Noch keine E-Mail-Adressen. Verbinde dein persönliches Postfach oder füge eine Teamadresse hinzu.",
+    "adminRequired": "Nur Inhaber und Admins der Organisation können Team-E-Mail-Adressen hinzufügen.",
     "chooseTeam": "Wähle zuerst ein Team: Eine E-Mail-Adresse gehört zu dem Team, in dem du gerade arbeitest.",
     "loading": "E-Mail-Adressen werden geladen…",
     "loadError": "E-Mail-Adressen konnten nicht geladen werden.",
     "helpTitle": "So funktioniert es",
     "help": "Ihre verbundenen E-Mail-Konten und die gemeinsamen Adressen dieses Teams. Persönliche E-Mails bleiben privat. Agenten benötigen bestehenden Zugriff; die Zuordnung ändert keine Sendeberechtigungen.",
+    "personalHelp": "Verbinde dein eigenes Postfach und öffne seine Adresse, um die Einstellungen zu ändern. Deine persönlichen E-Mails bleiben privat.",
     "wizard": {
       "agentsTitle": "Welche Agents dürfen sie nutzen?",
       "agentsLead": "Wähle aus, wer in {{address}} arbeitet. Jede E-Mail, die ein Agent von dort sendet, wartet auf deine Freigabe.",

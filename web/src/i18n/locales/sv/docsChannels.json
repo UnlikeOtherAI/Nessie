@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> listar varje kanal, med <strong>Lägg till kanal</strong> överst.",
       "I Clients-menyn har varje kanal sin egen rad under <strong>Inkorg</strong> › <strong>Konton</strong>.",
-      "Mobilnummer finns under <strong>Admin</strong> › <strong>Telefonnummer</strong>, och delade e-postadresser under <strong>Admin</strong> › <strong>E-postadresser</strong>."
+      "Mobilnummer finns under <strong>Admin</strong> › <strong>Telefonnummer</strong>, och delade e-postadresser under <strong>Admin</strong> › <strong>E-postadresser</strong>. Öppna din egen adress i listan över e-postadresser för att hantera inställningarna. Bara organisationens ägare och administratörer kan hantera teamets e-postadresser och telefonnummer."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook och Instagram tillåter ett svar inom 24 timmar från kundens senaste meddelande.",
       "En agent i webbplatschatten läser bara de mappar du valt, oavsett vad den annars kan se på andra ställen.",
       "En agent skickar högst 8 automatiska svar per timme och 30 per dygn till en och samma konversation.",
-      "Postlådor du ansluter som dig själv, med <strong>Anslut en postlåda</strong> under <strong>Postlådor</strong>, är din egen post. De är inte en teamkanal."
+      "Postlådor du ansluter som dig själv, med <strong>Anslut en postlåda</strong> under <strong>Postlådor</strong>, är din egen post. De är inte en teamkanal. Om listan är tom väljer du <strong>Anslut din första postlåda</strong>."
     ]
   }
 }

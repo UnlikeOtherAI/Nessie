@@ -72,10 +72,12 @@
       "Umboðsmaðurinn birtir spjald sem segir hversu mörg hann útbjó. Ýttu á <strong>Yfirfara í Útsendingarhólfinu</strong>, eða opnaðu <strong>Viðskiptavini</strong> › <strong>Útsendingarhólf</strong> › <strong>Til yfirferðar</strong>.",
       "Opnaðu skilaboð. Skilaboðin koma fyrst, með hverjum þau eru send til og frá hverjum. Fyrir neðan sýnir <strong>Af hverju þessi skilaboð</strong> hvers vegna umboðsmaðurinn valdi þau, hvað hann fann og gögnin.",
       "Viltu fella saman einn hluta rökstuðningsins? Ýttu á fyrirsögn hans til að fella hann saman. Hann helst saman fyrir hver skilaboð sem þú opnar á þessu tæki; ýttu aftur til að opna hann.",
+      "Í tölvupósti skaltu velja tengt pósthólf undir <strong>Frá</strong> sem þú hefur heimild til að senda úr fyrir teymið. Breyttu eða bættu við netföngum undir <strong>Til</strong> og ýttu á <strong>Afrit</strong> til að senda öðrum afrit. Aðskildu netföng með kommum.",
       "Breyttu efnislínunni eða textanum ef þú vilt. <strong>Afturkalla mínar breytingar</strong> setur útgáfu umboðsmannsins aftur.",
       "Ýttu á <strong>Senda tölvupóst</strong> eða <strong>Senda textaskilaboð</strong>, eða <strong>Tímasetja…</strong> til að senda það síðar. Næstu skilaboð opnast."
     ],
     "after": [
+      "Sjálfgefið er kveikt á rakningu opnana. Slökktu á henni við fyrirsögn skeytisins fyrir einn tölvupóst eða í stillingum viðskiptavina fyrir teymið. Í sendum pósti sést hvenær myndin var sótt. Póstforrit geta sótt hana sjálfkrafa.",
       "Ekki rétt? <strong>Senda aftur til umboðsmanns…</strong> biður um endurskrifun með athugasemd þinni, sem getur átt við öll skilaboð úr sömu beiðni. <strong>Sleppa</strong> leggur eitt til hliðar; <strong>Yfirfara aftur</strong> færir það til baka.",
       "Til að setja upp umboðsmann sem rannsakar lista fyrirtækja og útbýr skilaboð fyrir hvert þeirra, sjá <salesAgent>Settu upp söluumboðsmann fyrir rannsóknir</salesAgent>.",
       "Allir í teyminu geta lesið Útsendingarhólfið. Til að senda skilaboð þarf manneskju sem svarar á rás þeirra. Til að breyta, sleppa og senda til baka þarf það sama, eða að þú sért sá sem bað umboðsmanninn um skilaboðin. Allir aðrir sjá hver skilaboð með línunni <strong>Þú getur lesið þessi skilaboð. Sá sem svarar þessari rás getur breytt þeim og sent þau.</strong>",

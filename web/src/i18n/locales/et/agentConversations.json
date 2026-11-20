@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Kui menüüs Kanalid pole veel vestlusi, vali Uus vestlus, et avada assistent ja kirjutada oma esimene sõnum.",
     "title": "Alusta vestlust",
     "steps": [
       "Ava agent menüüst või vajuta agendi lehel <strong>Ava vestlus</strong>.",

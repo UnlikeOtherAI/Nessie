@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> listet jeden Kanal auf, oben mit <strong>Kanal hinzufügen</strong>.",
       "Im Menü Clients hat jeder Kanal unter <strong>Posteingang</strong> › <strong>Konten</strong> seine eigene Zeile.",
-      "Mobilnummern finden Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong>, gemeinsame E-Mail-Adressen unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>."
+      "Mobilnummern finden Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong>, gemeinsame E-Mail-Adressen unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Öffnen Sie in der Liste der E-Mail-Adressen Ihre eigene Adresse, um ihre Einstellungen zu ändern. Nur Inhaber und Admins der Organisation können Team-E-Mail-Adressen und Telefonnummern verwalten."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook und Instagram erlauben eine Antwort innerhalb von 24 Stunden nach der letzten Nachricht des Kunden.",
       "Ein Agent des Website-Chats liest nur die Ordner, die Sie gewählt haben, was er anderswo auch sehen dürfte.",
       "Ein Agent sendet höchstens 8 automatische Antworten pro Stunde und 30 pro Tag an eine Unterhaltung.",
-      "Postfächer, die Sie selbst verbinden – mit <strong>Postfach verbinden</strong> unter <strong>Postfächer</strong> –, sind Ihre eigene Post. Sie sind kein Team-Kanal."
+      "Postfächer, die Sie selbst verbinden – mit <strong>Postfach verbinden</strong> unter <strong>Postfächer</strong> –, sind Ihre eigene Post. Sie sind kein Team-Kanal. Wenn die Liste leer ist, wählen Sie <strong>Erstes Postfach verbinden</strong>."
     ]
   }
 }

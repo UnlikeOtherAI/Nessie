@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Monitoraggio email",
+    "label": "Registra aperture",
+    "policy": "Attivo per impostazione predefinita per le email in uscita. Disattivandolo si cancellano le aperture registrate e si disattivano i pixel esistenti. Finché è disattivato, le email vengono inviate senza pixel.",
+    "teamOff": "Disattivato nelle impostazioni clienti",
+    "serverOff": "Per registrare le aperture il server deve avere un indirizzo HTTPS pubblico.",
+    "adminOnly": "Gli amministratori del team possono modificare questa impostazione.",
+    "sent": "Inviata · consegna non confermata",
+    "failed_address": "Mancato recapito · indirizzo non valido",
+    "failed_temporary": "Mancato recapito · tentativi esauriti",
+    "failed_full": "Mancato recapito · casella piena",
+    "failed_policy": "Rifiutata dai criteri di posta",
+    "failed": "Recapitata al mittente per mancata consegna",
+    "delayed": "Consegna ritardata",
+    "delivered": "Consegna confermata",
+    "relayed": "Inoltrata al server successivo",
+    "expanded": "Inoltrata a più destinatari",
+    "delivery_unknown": "Esito invio sconosciuto",
+    "loaded": "Immagine caricata {{time}}",
+    "pending": "Nessun caricamento registrato",
+    "off": "Monitoraggio disattivato"
+  },
   "title": "Posta in uscita",
   "views": {
     "to_review": "Da controllare",
@@ -39,6 +61,7 @@
     "via": "{{channel}} · preparato da {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "Da",
     "title": "Perché questo messaggio",
     "to": "A",
@@ -60,6 +83,8 @@
     "openExternal": "{{title}} (si apre in una nuova scheda)"
   },
   "message": {
+    "addressList": "Indirizzi email separati da virgole",
+    "invalidAddresses": "Inserisci indirizzi email validi separati da virgole.",
     "label": "Il messaggio da inviare",
     "title": "Messaggio",
     "subject": "Oggetto",
@@ -130,6 +155,7 @@
   "schedule": {
     "title": "Programma invio",
     "lead": "Scegli quando parte il messaggio per {{name}}. Viene inviato a tuo nome, con il testo così com’è ora.",
+    "emailLead": "Scegli quando inviare il messaggio a {{name}}. Verrà inviato da {{from}} con il contenuto attuale.",
     "when": "Invia il",
     "help": "Gli orari sono in {{zone}}.",
     "past": "Scegli un momento nel futuro.",

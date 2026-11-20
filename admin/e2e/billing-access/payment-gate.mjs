@@ -40,20 +40,36 @@ const states = [
   { name: 'member-trial', manager: false, allowed: true, status: 'transition', credits: true, quiet: true },
   { name: 'check-failed', manager: true, allowed: true, status: 'paid', credits: true, quiet: true, outage: true },
 ]
+const appStoreTrial = { ...states[0], name: 'app-store-trial', extra: null,
+  body: 'You can’t pay in this app. To keep using Nessie, open it in a web browser and pay there.', action: 'View billing' }
+const viewports = [
+  { name: 'ios', width: 390, height: 844,
+    states: [appStoreTrial, { ...appStoreTrial, name: 'app-store-trial-focus', focus: true }] },
+  { name: 'desktop', width: 1280, height: 900, states },
+  { name: 'phone', width: 390, height: 844, states },
+]
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
   assert.match(await (await fetch(ADMIN_URL)).text(), /@vite\/client/)
   browser = await launchBrowser()
-  for (const viewport of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone', width: 390, height: 844 }]) {
-    for (const state of states) {
+  for (const { name: device, states: cases, ...viewport } of viewports) {
+    for (const state of cases) {
       const context = await browser.newContext({ viewport, locale: 'en-GB', hasTouch: viewport.width < 1024 })
       await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'payment-gate-fixture'))
       if (state.appStore) await context.addInitScript(() => { window.__nessieAppStore = true })
+      if (device === 'ios') await context.addInitScript(() => {
+        window.ReactNativeWebView = { postMessage: () => {} }
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
+      })
       const shell = createSidebarMenuFixtures({ session: me => ({ ...me,
-        auth: { ...me.auth, providerId: 'uoa', providerType: 'uoa' } }) })
+        auth: { ...me.auth, providerId: 'uoa', providerType: 'uoa' },
+        user: { ...me.user, preferences: { ...me.user.preferences, focusModeEnabled: state.focus === true } },
+      }) })
       let recovered = false, unavailable = state.outage === true, writes = 0
-      const deadline = new Date(Date.now() + 86400_000).toISOString()
+      const tomorrow = new Date(Date.now() + 86400_000)
+      tomorrow.setUTCHours(15, 12, 0, 0)
+      const deadline = tomorrow.toISOString()
       await context.route('**/api/**', async route => {
         const request = route.request(), path = new URL(request.url()).pathname
         if (path.startsWith('/api/billing/') && request.method() !== 'GET') writes += 1
@@ -74,7 +90,7 @@ try {
       const work = page.locator('[data-phone-navigation-viewport]')
       const banner = page.getByTestId('billing-access-notice')
       const hold = page.getByTestId('billing-access-hold')
-      const shot = name => page.screenshot({ path: resolve(output, `${viewport.name}-${state.name}${name}.png`) })
+      const shot = name => page.screenshot({ path: resolve(output, `${device}-${state.name}${name}.png`) })
       const billing = page.getByRole('heading', { name: 'Credits and billing', exact: true })
       try {
         await page.goto(`${ADMIN_URL}/channels`, { timeout: 300_000 })
@@ -101,13 +117,23 @@ try {
             assert.equal(await banner.getByRole('button').count(), 1, 'A member is offered no billing action')
             if (!state.credit) assert.doesNotMatch(await banner.innerText(), FINANCIAL)
           }
+          if (state.focus) await page.locator('.admin-frame.focus-mode').waitFor()
           await shot('')
+          if (device !== 'desktop' && state.status === 'transition') {
+            const menu = page.locator('.phone-contextual-root > aside:visible')
+            await menu.waitFor()
+            const colours = locator => locator.evaluate(element => {
+              const { backgroundColor, color } = getComputedStyle(element)
+              return { backgroundColor, color }
+            })
+            assert.deepEqual(await colours(banner), await colours(menu), 'The trial reminder uses the menu palette')
+          }
           if (state.manager) {
             await banner.getByRole('button', { name: state.action, exact: true }).click()
             await billing.waitFor()
             assert.equal(await banner.getByRole('button', { name: state.action, exact: true }).count(), 0,
               'The billing page does not offer a way to itself')
-            if (viewport.name === 'phone') {
+            if (device === 'phone') {
               const anchor = page.locator('[data-shell-notice-anchor]')
               await anchor.getByTestId('billing-access-notice').waitFor()
               assert.equal(await anchor.count(), 1, 'Retained screens do not duplicate the reminder')
@@ -165,9 +191,9 @@ try {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         assert.equal(writes, 0, 'A reminder, retry or reload never submits a payment')
         assert.deepEqual(errors, [])
-        console.log(`PASS ${viewport.name} ${state.name}`)
+        console.log(`PASS ${device} ${state.name}`)
       } catch (error) {
-        console.error({ state: state.name, viewport: viewport.name, url: page.url(), errors,
+        console.error({ state: state.name, viewport: device, url: page.url(), errors,
           text: (await page.locator('body').innerText()).slice(0, 2500) })
         throw error
       } finally { await context.close() }

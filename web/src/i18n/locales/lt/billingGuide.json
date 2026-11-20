@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Prieigos atkūrimas",
     "text": [
+      "Telefone nemokamo bandomojo laikotarpio priminimas rodomas naršymo meniu viršuje.",
       "Kai reikia veiksmų, po viršutine juosta rodomas priminimas. Atsiskaitymų tvarkytojai mato mokėjimo duomenis ir terminus; kiti nariai prašomi kreiptis į organizacijos administratorių. Pasibaigus terminui niekas organizacijoje negali naudoti Nessie, kol vietos neapmokėtos. Atsiskaitymai ir atsijungimas lieka pasiekiami. Sumokėkite, patikrinkite dar kartą ir pakartokite pradinį veiksmą.",
       "Net kai prieiga sustabdyta, atidarius ar iš naujo įkėlus komandos adresą galima pasiekti pranešimą ir Kreditai ir atsiskaitymas."
     ]

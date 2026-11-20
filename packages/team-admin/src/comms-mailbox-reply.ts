@@ -14,7 +14,7 @@ import {
 } from './comms-reply-admission.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
-import { isStoredBodyOf, signOutgoingMail } from './email-signature.js'
+import { isStoredBodyOf, signOutgoingMail, withOpenPixel } from './email-signature.js'
 
 export class CommsMailboxReplyError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -43,6 +43,7 @@ export type CommsMailboxReplyInput = {
   authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   files?: readonly CommsReplyFile[]
   /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
+  openPixelUrl?: string
   listUnsubscribe?: { url: string }
 }
 
@@ -52,7 +53,9 @@ const changed = () => new CommsMailboxReplyError(409, 'CONVERSATION_CHANGED', 'A
 /** One email reply, sharing the human and agent claim, SMTP admission and uncertain-delivery recovery. */
 const sendCommsMailboxMessage = async (
   prisma: PrismaClient,
-  input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId'> & { inReplyToMessageId: string | null },
+  input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId'> & {
+    inReplyToMessageId: string | null; additionalTo?: string[]; cc?: string[]
+  },
   deps: ConnectedMailDeps,
 ) => {
   const files = input.files ?? []
@@ -63,6 +66,9 @@ const sendCommsMailboxMessage = async (
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
       || !isStoredBodyOf(previous.body, input.body) || previous.replyToMessageId !== input.inReplyToMessageId
       || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
+      || (input.inReplyToMessageId === null && (
+        JSON.stringify(previous.additionalToAddresses ?? []) !== JSON.stringify(input.additionalTo ?? [])
+        || JSON.stringify(previous.ccAddresses ?? []) !== JSON.stringify(input.cc ?? [])))
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
@@ -148,9 +154,12 @@ const sendCommsMailboxMessage = async (
   try {
     result = await dispatchMailboxSendAction(prisma, {
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
-      mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
+      mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress, ...(input.additionalTo ?? [])],
+        ...(input.cc?.length ? { cc: input.cc } : {}),
+        subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
-      html: signed.html, inlineImages: signed.inlineImages,
+      html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html,
+      inlineImages: signed.inlineImages,
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
@@ -192,4 +201,6 @@ export const sendCommsMailboxReply = (prisma: PrismaClient, input: CommsMailboxR
 export const sendCommsMailboxFirstMessage = (prisma: PrismaClient,
   input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId' | 'coveredMessageIds' | 'replyCoverage' | 'author'> & {
     author: { kind: 'person'; userId: string }
+    additionalTo?: string[]
+    cc?: string[]
   }, deps: ConnectedMailDeps) => sendCommsMailboxMessage(prisma, { ...input, inReplyToMessageId: null }, deps)

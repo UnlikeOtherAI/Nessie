@@ -3102,6 +3102,7 @@ model ProjectMember {
 }
 
 model Team {
+  outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
   teamDatabase TeamDatabase?
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -15367,6 +15368,8 @@ model CommsMessage {
   attachmentSummary  Json?             @map("attachment_summary") @db.JsonB
   /// MIME Cc headers on shared email; source transport evidence for review.
   ccAddresses        Json?             @map("cc_addresses") @db.JsonB
+  /// Additional To addresses on a first email; the stream keeps the primary address.
+  additionalToAddresses String[]       @default([]) @map("additional_to_addresses")
   /// The customer unsent it.
   providerDeletedAt  DateTime?         @map("provider_deleted_at")
   noReplyNeededAt    DateTime?         @map("no_reply_needed_at")
@@ -17549,6 +17552,10 @@ model OutboxRequest {
 /// schedule, send back or skip. Sent through the channel's own first-message
 /// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
 model OutboxItem {
+  trackOpens        Boolean   @default(true) @map("track_opens")
+  pixelToken        String?   @unique @map("pixel_token") @db.Uuid
+  firstOpenedAt     DateTime? @map("first_opened_at")
+  deliveryReport    String?   @map("delivery_report")
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
   teamId            String    @map("team_id") @db.Uuid
@@ -17564,6 +17571,14 @@ model OutboxItem {
   recipientName     String    @map("recipient_name")
   recipientBusiness String?   @map("recipient_business")
   recipientRole     String?   @map("recipient_role")
+  /// Reviewer-selected mailbox. Keep its id if deleted so delivery fails closed.
+  emailSenderEndpointId String? @map("email_sender_endpoint_id") @db.Uuid
+  emailSenderAddress    String? @map("email_sender_address")
+  /// Null To falls back to the address the agent prepared.
+  emailTo               String? @map("email_to")
+  emailCc               String? @map("email_cc")
+  /// The send key of a claim that understood the reviewed email addressing.
+  emailAddressingClaimKey String? @map("email_addressing_claim_key") @db.Uuid
   reason            String
   findings          Json      @default("[]") @db.JsonB
   evidence          Json      @default("[]") @db.JsonB

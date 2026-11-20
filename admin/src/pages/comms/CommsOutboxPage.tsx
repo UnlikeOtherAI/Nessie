@@ -6,10 +6,11 @@ import { useLocation, useParams } from 'react-router-dom'
 import { CommsEndpointSignature } from '../../components/features/comms/CommsEndpointSignature'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
 import {
-  nextOutboxItem, outboxCriteria, outboxItemPath, outboxPath,
+  nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
   type OutboxItem, type OutboxRequest,
 } from '../../components/features/comms/outbox/outbox-model'
 import { useOutboxDrafts } from '../../components/features/comms/outbox/useOutboxDrafts'
+import { useCommsEndpoints } from '../../facades/comms/hooks'
 import {
   useOutboxItem, useOutboxItems, useOutboxSummary, useRestoreOutboxItem, useScheduleOutboxItem,
   useSendBackOutboxItem, useSendOutboxItem, useSkipOutboxItem, useUnscheduleOutboxItem,
@@ -24,6 +25,7 @@ const problemKey = (error: unknown): string => {
     case 'OUTBOX_SEND_FAILED': return typeof details.failure === 'string' ? `failure.${details.failure}` : 'problem.generic'
     case 'OUTBOX_REVISION_CONFLICT': return 'problem.conflict'
     case 'OUTBOX_SENDER_UNAVAILABLE': return 'problem.sender'
+    case 'OUTBOX_RECIPIENTS_INVALID': return 'message.invalidAddresses'
     case 'OUTBOX_NOT_AUTHORIZED': return 'problem.notAuthorized'
     case 'OUTBOX_SCHEDULE_IN_PAST': return 'schedule.past'
     case 'OUTBOX_SCHEDULE_TOO_FAR': return 'schedule.tooFar'
@@ -80,6 +82,8 @@ export const CommsOutboxPage = () => {
   const drafts = useOutboxDrafts(refuse)
   const items = [...listed, ...(opened.data && !listed.some((item) => item.id === opened.data.id)
     ? [opened.data] : [])].map(drafts.withDraft)
+  const endpoints = useCommsEndpoints(items.some((item) => item.id === itemId && item.channel === 'email'))
+  const senders = endpoints.data?.endpoints.filter((endpoint) => endpoint.provider === 'email' && endpoint.canReply)
 
   const advance = (id: string): OutboxItem | null => {
     const next = nextOutboxItem(items, criteria, id)
@@ -103,8 +107,6 @@ export const CommsOutboxPage = () => {
       setBusy(null)
     }
   }
-  const name = (item: OutboxItem) => item.recipient.business ?? item.recipient.name
-
   return (
     <OutboxScreen
       actionsFor={(item) => ({
@@ -119,7 +121,7 @@ export const CommsOutboxPage = () => {
         onSend: () => void answer(item, ({ message, revision }) => send.mutateAsync({ expectedRevision: revision,
           id: item.id, message }), () => {
           const next = advance(item.id)
-          setJustSent(next ? { forId: next.id, name: name(item) } : null)
+          setJustSent(next ? { forId: next.id, name: outboxDeliveryName(item) } : null)
         }),
         onSendBack: (note, everyWaiting) => answer(item, ({ revision }) => sendBack.mutateAsync({ everyWaiting,
           expectedRevision: revision, id: item.id, note }), () => {
@@ -149,9 +151,11 @@ export const CommsOutboxPage = () => {
       problem={problem && problem.id === itemId ? t(problem.key) : undefined}
       requests={requestsOf(items, summary.data?.requests ?? [])}
       selectedId={itemId}
+      senders={senders}
       // The person pressing Send signs the email, through the account's mailbox.
-      signatureFor={(item) => item.channel === 'email'
-        ? <CommsEndpointSignature address={item.from} endpointId={item.endpointId} /> : null}
+      signatureFor={(item) => item.channel === 'email' ? <CommsEndpointSignature
+        address={outboxSelectedSender(item, senders)?.address ?? item.from}
+        endpointId={item.message.senderEndpointId ?? item.endpointId} /> : null}
       totalCount={summary.data ? Object.values(summary.data.counts).reduce((sum, count) => sum + count, 0) : undefined}
       truncated={list.data?.truncated === true}
     />

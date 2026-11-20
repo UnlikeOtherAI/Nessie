@@ -72,10 +72,12 @@
       "Aģents ievieto kartīti, kas saka, cik ziņas sagatavoja. Nospiediet <strong>Pārskatīt izejošajās ziņās</strong> vai atveriet <strong>Klienti</strong> › <strong>Izejošās ziņas</strong> › <strong>Jāpārskata</strong>.",
       "Atveriet ziņu. Ziņa ir pirmā, ar to, kam tā adresēta un no kā tā nāk. Zemāk <strong>Kāpēc šī ziņa</strong> parāda, kāpēc aģents izvēlējās šos cilvēkus, ko tas atrada un pierādījumus.",
       "Pabeidzis ar daļu no pamatojuma? Nospiediet tās virsrakstu, lai to salocītu. Tas paliek salocīts katrai ziņai, ko atverat šajā ierīcē; nospiediet vēlreiz, lai to atvērtu.",
+      "E-pastā laukā <strong>No</strong> izvēlies pievienotu pastkasti, no kuras drīksti sūtīt komandas vārdā. Laukā <strong>Kam</strong> labo vai pievieno adreses un nospied <strong>Kopija</strong>, lai nosūtītu kopiju citiem. Adreses atdali ar komatiem.",
       "Rediģējiet tematu vai tekstu, ja vēlaties. <strong>Atsaukt manus labojumus</strong> atjauno aģenta versiju.",
       "Nospiediet <strong>Sūtīt e-pastu</strong> vai <strong>Sūtīt īsziņu</strong>, vai <strong>Ieplānot…</strong>, lai nosūtītu vēlāk. Atveras nākamā ziņa."
     ],
     "after": [
+      "Atvēršanas izsekošana pēc noklusējuma ir ieslēgta. Vienai vēstulei to izslēdziet blakus ziņojuma virsrakstam, bet komandai – klientu iestatījumos. Nosūtītajās vēstulēs redzams attēla ielādes laiks. Pasta lietotne to var ielādēt automātiski.",
       "Nav pareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> lūdz pārrakstīt ar jūsu piezīmi, un tā var attiekties uz katru ziņu no tā paša pieprasījuma. <strong>Izlaist</strong> atliek vienu malā; <strong>Pārskatīt vēlreiz</strong> to atgriež.",
       "Lai iestatītu aģentu, kas pēta uzņēmumu sarakstu un sagatavo ziņu katram, skatiet <salesAgent>Iestatīt pārdošanas izpētes aģentu</salesAgent>.",
       "Izejošās ziņas var lasīt ikviens komandā. Lai nosūtītu ziņu, vajadzīgs cilvēks, kas atbild tās kanālā. Lai rediģētu, izlaistu un nosūtītu atpakaļ, vajadzīgs tas pats vai jābūt tam, kas lūdza aģentam ziņas. Pārējie katru ziņu redz ar rindu <strong>Jūs varat lasīt šīs ziņas. Mainīt un sūtīt tās var tas, kas atbild šajā kanālā.</strong>",

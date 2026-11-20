@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "När menyn Kanaler visar att det inte finns några konversationer än väljer du Ny konversation för att öppna assistenten och skriva ditt första meddelande.",
     "title": "Starta en konversation",
     "steps": [
       "Öppna agenten från menyn, eller tryck på <strong>Öppna konversation</strong> på dess sida.",

@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Nuair a deir roghchlár na gCainéal nach bhfuil comhrá ar bith ann fós, roghnaigh Comhrá nua chun an cúntóir a oscailt agus do chéad teachtaireacht a scríobh.",
     "title": "Tosaigh comhrá",
     "steps": [
       "Oscail an gníomhaire ón roghchlár, nó brúigh <strong>Oscail comhrá</strong> ar a leathanach.",

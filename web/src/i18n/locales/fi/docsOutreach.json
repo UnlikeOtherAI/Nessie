@@ -72,10 +72,12 @@
       "Agentti lähettää kortin, joka kertoo, kuinka monta se valmisteli. Paina <strong>Tarkista Lähtevissä</strong> tai avaa <strong>Clients</strong> › <strong>Lähtevät</strong> › <strong>Tarkistettavana</strong>.",
       "Avaa viesti. Viesti tulee ensin, ja siinä kerrotaan, kenelle se on menossa ja keneltä. Sen alla <strong>Miksi tämä viesti</strong> näyttää, miksi agentti valitsi heidät, mitä se löysi ja todisteet.",
       "Oletko valmis jonkin perustelun osan kanssa? Paina sen otsikkoa taittaaksesi sen. Se pysyy taitettuna jokaisessa tällä laitteella avaamassasi viestissä; paina uudelleen avataksesi sen.",
+      "Valitse sähköpostin <strong>Lähettäjä</strong>-kentässä yhdistetty postilaatikko, josta saat lähettää viestejä tiimin puolesta. Muokkaa tai lisää osoitteita <strong>Vastaanottaja</strong>-kentässä ja lähetä kopio muille valitsemalla <strong>Kopio</strong>. Erota osoitteet pilkuilla.",
       "Muokkaa aihetta tai tekstiä halutessasi. <strong>Peru muokkaukseni</strong> palauttaa agentin version.",
       "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
     ],
     "after": [
+      "Avausten seuranta on oletuksena käytössä. Poista se käytöstä yhden viestin otsikon vierestä tai koko tiimiltä asiakasasetuksissa. Lähetetyissä näkyy kuvan latausaika. Sähköpostiohjelma voi ladata kuvan automaattisesti.",
       "Eikö se ole oikein? <strong>Lähetä takaisin agentille…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi, ja se voi koskea jokaista saman pyynnön viestiä. <strong>Ohita</strong> asettaa yhden sivuun; <strong>Tarkista uudelleen</strong> tuo sen takaisin.",
       "Agentin pystyttämiseksi, joka tutkii yritysluettelon ja valmistelee viestin jokaiselle, katso <salesAgent>Pystytä myyntitutkimusagentti</salesAgent>.",
       "Kaikki tiimissä voivat lukea Lähtevät. Viestin lähettäminen vaatii henkilön, joka vastaa sen kanavalle. Muokkaaminen, ohittaminen ja takaisin lähettäminen vaativat saman, tai että olet se, joka pyysi agentilta viestit. Kaikki muut näkevät jokaisen viestin rivillä <strong>Voit lukea nämä viestit. Joku, joka vastaa tälle kanavalle, voi muuttaa ja lähettää ne.</strong>",

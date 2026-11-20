@@ -72,10 +72,12 @@
       "O agente publica um cartão a dizer quantas preparou. Carregue em <strong>Rever na Caixa de saída</strong>, ou abra <strong>Clientes</strong> › <strong>Caixa de saída</strong> › <strong>Para rever</strong>.",
       "Abra uma mensagem. A mensagem aparece primeiro, com o destinatário e o remetente. Por baixo, <strong>Porque esta mensagem</strong> mostra porque é que o agente escolheu essas pessoas, o que encontrou e as provas.",
       "Terminou com uma parte do raciocínio? Carregue no seu título para a dobrar. Fica dobrada em todas as mensagens que abrir neste dispositivo; carregue de novo para a abrir.",
+      "Num e-mail, escolha em <strong>De</strong> uma caixa de correio ligada a partir da qual pode enviar mensagens. Edite ou adicione endereços em <strong>Para</strong> e prima <strong>Cc</strong> para enviar uma cópia a outras pessoas. Separe os endereços com vírgulas.",
       "Edite o assunto ou o texto, se quiser. <strong>Desfazer as minhas edições</strong> repõe a versão do agente.",
       "Carregue em <strong>Enviar email</strong> ou <strong>Enviar texto</strong>, ou em <strong>Agendar…</strong> para enviar mais tarde. Abre-se a mensagem seguinte."
     ],
     "after": [
+      "O acompanhamento de aberturas está ativo por predefinição. Desative-o junto ao título da mensagem para um email ou nas definições de clientes para toda a equipa. Nas mensagens enviadas vê quando a imagem foi carregada. A aplicação de email pode carregá-la automaticamente.",
       "Não está bem? <strong>Devolver ao agente…</strong> pede uma nova redação com a sua nota, que pode aplicar-se a todas as mensagens do mesmo pedido. <strong>Ignorar</strong> põe uma de parte; <strong>Rever de novo</strong> traz-a de volta.",
       "Para configurar um agente que pesquisa uma lista de empresas e prepara uma mensagem para cada uma, veja <salesAgent>Configurar um agente de pesquisa comercial</salesAgent>.",
       "Toda a equipa pode ler a Caixa de saída. Enviar uma mensagem exige uma pessoa que responda no canal dela. Editar, ignorar e devolver exigem o mesmo, ou ser a pessoa que pediu as mensagens ao agente. Qualquer outra pessoa vê cada mensagem com a linha <strong>Pode ler estas mensagens. Quem responde neste canal pode alterá-las e enviá-las.</strong>",

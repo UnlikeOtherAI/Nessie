@@ -3,10 +3,12 @@ import {
   OutboxFailureSchema,
   OutboxFindingSchema,
   OutboxItemStatusSchema,
+  OutboxItemSchema,
   type OutboxItem,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { outboxTrackingDisabledBy } from './pixel-origin.js'
 import type { OutboxItemRow } from './rows.js'
 
 /**
@@ -45,13 +47,14 @@ export const outboxItemView = (
   input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
 ): OutboxItem => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
+  const trackingDisabledBy = outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
   const failure = OutboxFailureSchema.safeParse(row.failureCode)
   return {
     id: row.id,
     requestId: row.requestId,
     requestTitle: row.request.title,
-    endpointId: row.endpointId,
+    endpointId: row.emailSenderEndpointId ?? row.endpointId,
     channel,
     status: OutboxItemStatusSchema.parse(row.status),
     revision: row.revision,
@@ -63,12 +66,25 @@ export const outboxItemView = (
       seed: row.recipientAddress.trim().toLowerCase(),
     },
     agent: { id: row.request.agent.id, name: row.request.agent.name },
-    from: outboxFrom(row.endpoint),
+    from: row.emailSenderAddress ?? outboxFrom(row.endpoint),
     preparedAt: iso(row.createdAt),
     reason: row.reason,
     findings: Findings.safeParse(row.findings).data ?? [],
     evidence: Evidence.safeParse(row.evidence).data ?? [],
-    message: { ...(channel === 'email' ? { subject: row.subject ?? '' } : {}), body: row.body },
+    message: { body: row.body, ...(channel === 'email' ? {
+      subject: row.subject ?? '',
+      trackOpens: row.trackOpens,
+      ...(row.emailTo != null ? { to: row.emailTo } : {}),
+      ...(row.emailCc != null ? { cc: row.emailCc } : {}),
+      ...(row.emailSenderEndpointId ? { senderEndpointId: row.emailSenderEndpointId } : {}),
+    } : {}) },
+    ...(channel === 'email' ? {
+      trackingAllowed: !trackingDisabledBy,
+      trackingDisabledBy,
+      pixelIssued: Boolean(row.pixelToken),
+      ...(row.firstOpenedAt ? { firstOpenedAt: iso(row.firstOpenedAt) } : {}),
+      deliveryReport: OutboxItemSchema.shape.deliveryReport.parse(row.deliveryReport ?? undefined),
+    } : {}),
     agentMessage: { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },
     ...(row.suggestedSendAt ? { suggestedSendAt: iso(row.suggestedSendAt) } : {}),
     rewritten: row.rewrittenAt !== null,
@@ -78,7 +94,7 @@ export const outboxItemView = (
       ? { sent: { ...mark(row.sentAt, row.sentByUserId, input.names)!, conversationId: row.conversationId } } : {}),
     ...(row.status === 'skipped' ? { skipped: mark(row.skippedAt, row.skippedByUserId, input.names) } : {}),
     ...(failure.success && row.failedAt ? { failure: { at: iso(row.failedAt), code: failure.data } } : {}),
-    canSend: input.sendable.has(row.endpointId) && row.endpoint.status === 'active',
+    canSend: input.answerable.has(row.id) && input.sendable.has(row.emailSenderEndpointId ?? row.endpointId),
     canChange: input.answerable.has(row.id),
   }
 }

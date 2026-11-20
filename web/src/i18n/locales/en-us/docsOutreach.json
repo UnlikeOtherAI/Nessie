@@ -72,10 +72,12 @@
       "The agent posts a card saying how many it prepared. Press <strong>Review in the Outbox</strong>, or open <strong>Clients</strong> › <strong>Outbox</strong> › <strong>To review</strong>.",
       "Open a message. The message comes first, with who it is to and who it is from. Below it, <strong>Why this message</strong> shows why the agent chose them, what it found and the evidence.",
       "Done with a part of the reasoning? Press its heading to fold it. It stays folded for every message you open on this device; press it again to open it.",
+      "For an email, choose a connected mailbox you can send from in <strong>From</strong>. Edit or add addresses in <strong>To</strong> and press <strong>Cc</strong> to copy someone else. Separate addresses with commas.",
       "Edit the subject or text if you like. <strong>Undo my edits</strong> puts the agent's version back.",
       "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
     ],
     "after": [
+      "Open tracking starts on. Turn it off beside Message for one email, or under Admin → Clients → Email tracking for the team. Sent shows when the tracking image loaded. Mail apps can load images automatically.",
       "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note, which can apply to every message from the same request. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back.",
       "To set up an agent that researches a list of companies and prepares a message for each, see <salesAgent>Set up a sales research agent</salesAgent>.",
       "Everyone in the team can read the Outbox. Sending a message needs a person who answers on its channel. Editing, skipping and sending back need the same, or being the person who asked the agent for the messages. Anyone else sees each message with the line <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",

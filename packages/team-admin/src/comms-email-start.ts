@@ -11,6 +11,8 @@ export type CommsEmailStartInput = {
   teamId: string
   endpointId: string
   to: string
+  additionalTo?: string[]
+  cc?: string[]
   subject: string
   body: string
   idempotencyKey: string
@@ -18,6 +20,7 @@ export type CommsEmailStartInput = {
   /** The caller's own standing on the channel, asked again under the send's locks. */
   authorize: () => Promise<boolean>
   files?: readonly CommsReplyFile[]
+  openPixelUrl?: string
   /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
   listUnsubscribe?: { url: string }
 }
@@ -25,10 +28,10 @@ export type CommsEmailStartInput = {
 /**
  * A person writes to a customer first from the selected team's email channel:
  * the mailbox reply's own claim, SMTP admission and uncertain-delivery
- * recovery, opening a conversation held by that person. The route and the
- * outreach worker both send through it; each supplies how the person's
- * standing is asked, since a request has a live session and a queued batch
- * has the person's captured authority (docs/standards/outreach.md →
+ * recovery, opening a conversation held by that person. The Inbox, Outbox and
+ * Outreach supply how the person's standing is checked. An interactive request
+ * has a live session and a queued send has the person's captured authority
+ * (docs/standards/outreach.md →
  * "Delivery").
  */
 export const startCommsEmailConversation = async (

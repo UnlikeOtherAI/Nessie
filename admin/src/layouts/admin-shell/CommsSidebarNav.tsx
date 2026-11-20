@@ -112,7 +112,6 @@ export const CommsSidebarNav = () => {
   // The Outbox section is always drawn: its home says what it is for before any agent has prepared a message.
   const outbox = useOutboxSummary()
   const { t: outboxT } = useTranslation('commsOutbox')
-  // The Mailboxes section is drawn for a reader with a mailbox of their own.
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
 

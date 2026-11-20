@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Gendan adgang",
     "text": [
+      "På en telefon vises påmindelsen om den gratis prøveperiode øverst i navigationsmenuen.",
       "Når handling er nødvendig, vises en påmindelse under den øverste bjælke. Faktureringsansvarlige ser betalingsoplysninger og frister; andre medlemmer bliver bedt om at kontakte organisationens administrator. Efter fristen kan ingen i organisationen bruge Nessie, før pladserne er betalt. Fakturering og log ud er stadig tilgængelige. Betal, kontrollér igen, og gentag din oprindelige handling.",
       "Selv når adgangen er sat på pause, kan du åbne eller genindlæse teamets adresse for at nå meddelelsen og Kreditter og fakturering."
     ]

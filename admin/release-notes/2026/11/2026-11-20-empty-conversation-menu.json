@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "title": "See when an assistant has no conversations yet",
+  "changes": ["The Channels menu shows when an assistant has no conversations yet. If that confirmed empty list fails to refresh, New conversation still takes you to the assistant's home."],
+  "pullRequest": 1826
+}

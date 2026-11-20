@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Kur menyja Kanalet tregon se nuk ka ende biseda, zgjidh Bisedë e re për të hapur asistentin dhe për të shkruar mesazhin e parë.",
     "title": "Filloni një bisedë",
     "steps": [
       "Hapni agjentin nga menuja, ose shtypni <strong>Hap bisedën</strong> në faqen e tij.",
