@@ -22,8 +22,8 @@
   "recovery": {
     "title": "Palauta käyttöoikeus",
     "text": [
-      "Puhelimessa maksuttoman kokeilujakson muistutus näkyy navigointivalikon yläosassa.",
-      "Kun toimia tarvitaan, yläpalkin alle tulee muistutus. Laskutuksesta vastaavat näkevät maksutiedot ja määräajat; muita jäseniä pyydetään ottamaan yhteyttä organisaation ylläpitäjään. Määräajan jälkeen kukaan organisaatiossa ei voi käyttää Nessietä, ennen kuin paikat on maksettu. Laskutus ja uloskirjautuminen ovat yhä käytettävissä. Maksa, tarkista uudelleen ja toista alkuperäinen toiminto.",
+      "Avaa Hälytykset tilivalikosta tai kellokuvakkeesta, niin näet kokeilujakson muistutukset, maksujen määräajat ja krediittivaroitukset.",
+      "Laskutuksesta vastaavat näkevät maksutiedot ja määräajat; muita jäseniä pyydetään ottamaan yhteyttä organisaation ylläpitäjään. Määräajan jälkeen kukaan organisaatiossa ei voi käyttää Nessietä, ennen kuin paikat on maksettu. Laskutus ja uloskirjautuminen ovat yhä käytettävissä. Maksa, tarkista uudelleen ja toista alkuperäinen toiminto.",
       "Vaikka pääsy on keskeytetty, tiimin osoitteen avaaminen tai päivittäminen vie ilmoitukseen ja Krediitit ja laskutus -sivulle."
     ]
   }

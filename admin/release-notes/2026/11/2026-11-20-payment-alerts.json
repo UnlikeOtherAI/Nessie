@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Find payment reminders in Alerts",
+  "changes": [
+    "Open Alerts from the bell or account menu to see free trial reminders, payment deadlines and credit warnings. Open billing or dismiss a reminder when the corresponding button is available."
+  ]
+}
