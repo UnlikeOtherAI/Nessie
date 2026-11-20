@@ -81,6 +81,9 @@ Sentry source maps upload during the admin build using a BuildKit-mounted
 `NESSIE_SENTRY_AUTH_TOKEN`; hidden maps are removed after upload. Native
 release jobs upload their debug files separately. See
 [error reporting](error-reporting.md).
+The hosted admin image builds with Node 24, matching the regular CI build.
+Node 22 exhausted the 5 GiB Vite heap while rendering the production bundle
+with hidden source maps.
 The admin nginx `connect-src` allows only the UnlikeOtherAI project's exact EU
 Sentry ingestion origin. Keep it aligned with the DSN when rotating the project;
 after deployment, send a synthetic browser error and confirm Sentry

@@ -4,7 +4,9 @@
 # in production the admin runs on organisation origins and shared apex login and talks to
 # the API cross-origin (api.nessie.works), so the base URL
 # must be absolute. The API's CORS allowlist must include the admin origin.
-FROM node:22-slim AS builder
+# Match the Node 24 CI build. With hidden Sentry maps, Node 22 exhausted Vite's
+# 5 GiB heap while rendering the same production bundle.
+FROM node:24-slim AS builder
 
 WORKDIR /app
 
