@@ -13,12 +13,14 @@ export const completeExternalAuth = async (
   authorizeUrl: string,
   callbackUrl: string,
   state?: string,
+  requireCallbackState = false,
 ): Promise<ExternalAuthTerminalResult> => {
   try {
     return mapExternalAuthSessionResult(
       await WebBrowser.openAuthSessionAsync(authorizeUrl, callbackUrl),
       callbackUrl,
       state,
+      requireCallbackState,
     )
   } catch {
     return externalAuthErrorResult(callbackUrl, state)

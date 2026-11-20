@@ -1,6 +1,6 @@
 import type { MeResponse } from '@nessie/schemas'
 
-import type { TenantTeam } from '../../facades/team/tenant-host'
+import type { TenantTeam } from './tenant-host'
 
 /**
  * Whether the session still has to be moved onto the team the hostname names.

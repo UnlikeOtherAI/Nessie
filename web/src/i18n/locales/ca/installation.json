@@ -98,7 +98,7 @@
     "flow": "La integració utilitza un flux de JWT de configuració, no pas l’OIDC estàndard: l’API serveix un document de configuració signat amb RS256 a <code>GET /api/auth/sso/config</code> i les claus JWKS corresponents a <code>GET /.well-known/jwks.json</code>, tots dos a l’host de l’API. La configuració es fa una sola vegada: genera un parell de claus RSA-2048 i defineix <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> i <code>UOA_CONTACT_EMAIL</code>; prem el botó una vegada per enviar una sol·licitud d’integració; un cop aprovada, s’envia a l’adreça de contacte un enllaç d’un sol ús amb el secret del client; defineix <code>UOA_CLIENT_SECRET</code> i reinicia l’API. El valor <code>kid</code> ha de ser únic per a cada domini.",
     "iphoneDuo": "A l’iPhone Duo, obre el telèfon i gira’l per fer servir Nessie en vertical o en horitzontal. La pantalla exterior es manté en vertical. La barra lateral mostra totes les destinacions disponibles a les dues pantalles.",
     "switchHeading": "Canviar d’equip",
-    "switchSteps": "Selecciona la icona de l’equip a Nessie i tria un equip de la llista.",
+    "switchSteps": "Selecciona la icona de l’equip a Nessie i tria un equip de la llista. Quan canvies d’equip, Nessie fa servir la sessió actual. Si l’equip requereix tornar a iniciar sessió, Nessie obre la pàgina d’inici de sessió.",
     "switchRecovery": "Si apareix un error de connexió, espera i torna a provar d’obrir l’equip. Torna a iniciar sessió només quan Nessie t’ho demani. Si l’equip no està disponible, demana a l’administrador de l’organització que revisi el teu accés."
   },
   "domain": {

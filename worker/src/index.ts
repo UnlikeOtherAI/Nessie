@@ -21,6 +21,7 @@ import {
   PgQueueProvider,
   PgRealtimeTransport,
   recordInferenceUsage,
+  subscribeUoaRealtimeInvalidations,
   type LocalInferenceFrameChannel,
   type QueueSubscription,
 } from '@nessie/runtime'
@@ -146,6 +147,7 @@ export const startWorker = async (
   // `nessie_queue` notifications rather than polling.
   const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
+  if (standalone) subscribeUoaRealtimeInvalidations(pgListener, realtimeTransport.notificationChannel)
   // Same chokepoint the api builds (api/src/index.ts) — the worker only ever
   // reads bytes back out (knowledge.extract), it never stores/deletes, but the
   // guardrail is "route all blob file work through FileService", not "only

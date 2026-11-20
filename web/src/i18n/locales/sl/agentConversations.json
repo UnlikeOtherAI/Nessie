@@ -119,7 +119,7 @@
       "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru.",
       "Kadar agent nečesa ne more odpreti, ker je za to potreben račun, na primer povezave do datoteke v zasebnem repozitoriju, ponudi povezavo v kartici. Izberite aplikacijo in se prijavite kar v kartici; uporabljate jo lahko samo vi. Če vaša zahteva potrebuje to povezavo, agent nadaljuje, takoj ko ta deluje.",
       "Kartica predlaga aplikacije, ki jih izdeluje ali pregleduje Nessie, lastne aplikacije vaše organizacije in aplikacije, ki ste jih že povezali. Aplikacija, ki je Nessie ne pregleduje, je predlagana le, kadar jo objavi sam izdelovalec storitve, agent pa vam pove, da je Nessie ni pregledal.",
-      "Gmail, Google Calendar, Google Meet in Outlook Mail so tudi v <strong>Aplikacijah</strong>, agent pa jih lahko predlaga v tej kartici. <strong>Poveži</strong> v Nessie odpre stran Google Workspace ali Microsoft 365, kjer se prijavite. Agent medtem ne čaka: povejte mu, ko je račun povezan, in nadaljuje."
+      "Gmail, Google Calendar, Google Meet in Outlook Mail so tudi v <strong>Aplikacijah</strong>, agent pa jih lahko predlaga v tej kartici. <strong>Poveži</strong> v Nessie odpre stran Google Workspace ali Microsoft 365, kjer se prijavite. Ko povežete račun, vas aplikacija Nessie vrne v pogovor, v katerem ste začeli. Agent medtem ne čaka: povejte mu, ko je račun povezan, in nadaljuje."
     ]
   },
   "files": {

@@ -119,7 +119,7 @@
       "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan.",
       "Ketika agen tidak bisa membuka sesuatu karena memerlukan akun, misalnya tautan ke file di repositori pribadi, agen menawarkan koneksi dalam sebuah kartu. Pilih aplikasinya dan masuk langsung di dalam kartu; hanya Anda yang bisa menggunakannya. Jika permintaan Anda memerlukan koneksi itu, agen melanjutkan begitu koneksi berfungsi.",
       "Kartu menyarankan aplikasi buatan Nessie atau yang sudah ditinjau Nessie, aplikasi milik organisasi Anda sendiri, dan aplikasi yang sudah Anda hubungkan. Aplikasi yang belum ditinjau Nessie hanya disarankan jika diterbitkan langsung oleh pembuat layanannya, dan agen memberi tahu Anda bahwa Nessie belum meninjaunya.",
-      "Gmail, Google Calendar, Google Meet, dan Outlook Mail juga ada di <strong>Aplikasi</strong>, dan agen dapat menyarankannya di kartu ini. <strong>Hubungkan</strong> membuka halaman Google Workspace atau Microsoft 365 di Nessie, tempat Anda masuk. Agen tidak menunggu selama itu: beri tahu agen saat akun sudah terhubung, lalu agen melanjutkan."
+      "Gmail, Google Calendar, Google Meet, dan Outlook Mail juga ada di <strong>Aplikasi</strong>, dan agen dapat menyarankannya di kartu ini. <strong>Hubungkan</strong> membuka halaman Google Workspace atau Microsoft 365 di Nessie, tempat Anda masuk. Setelah akun terhubung, aplikasi Nessie membawa Anda kembali ke percakapan tempat Anda memulai. Agen tidak menunggu selama itu: beri tahu agen saat akun sudah terhubung, lalu agen melanjutkan."
     ]
   },
   "files": {

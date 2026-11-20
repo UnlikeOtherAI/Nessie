@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { createUoaAssuranceResolver, resolveUoaAssuranceReference } from '../src/uoa-assurance-custody.js'
 import { encryptWithKeyRing, toEncryptionKeyRing } from '../src/secret-crypto.js'
-import { validateUoaAssurance } from '../src/uoa-assurance-validation.js'
+import { UOA_DECISION_MAX_AGE_MS, validateUoaAssurance } from '../src/uoa-assurance-validation.js'
 import { createUoaSubjectAssertion } from '../src/uoa-delegated-identity.js'
 
 const key = 'isolated-test-encryption-key-with-sufficient-length'
@@ -101,4 +101,29 @@ test('separate app resolvers cannot replace each other or admit missing injectio
   assert.equal(await resolveUoaAssuranceReference(identity, first), 'confidential-upstream-reference')
   await assert.rejects(resolveUoaAssuranceReference({ ...identity, clientDomain: 'different.example' }, first),
     /UOA_ASSURANCE_REQUIRED/)
+})
+
+test('a UOA recheck deadline is kept up to thirty minutes and never beyond', async () => {
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const settings = { authBaseUrl: 'https://auth.example', clientSecret: 'secret',
+    configUrl: 'https://nessie.example/config', kid: 'test',
+    privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
+    sourceDomain: 'nessie.example', assuranceResolver: resolverFor({ ...record,
+      expiresAt: new Date(Date.now() + 4 * 60 * 60_000) }) }
+  const answer = (recheckBy: number) => ({ resolveHost: async () => ['93.184.216.34'],
+    fetchImpl: async () => new Response(JSON.stringify({ ok: true, active: true, assurance_id: 'upstream-assurance',
+      expires_at: new Date(Date.now() + 4 * 60 * 60_000).toISOString(),
+      recheck_by: new Date(recheckBy).toISOString(), policy_generation: 2, method: 'sso' }), { status: 200 }) })
+  const twentyMinutes = Date.now() + 20 * 60_000
+  const kept = await validateUoaAssurance(settings, identity, answer(twentyMinutes))
+  assert.equal(kept.status, 'allowed')
+  if (kept.status === 'allowed') assert.equal(kept.recheckBy.getTime(), new Date(twentyMinutes).getTime())
+  const before = Date.now()
+  const capped = await validateUoaAssurance(settings, identity, answer(Date.now() + 2 * 60 * 60_000))
+  assert.equal(capped.status, 'allowed')
+  if (capped.status === 'allowed') {
+    assert.ok(capped.recheckBy.getTime() <= Date.now() + UOA_DECISION_MAX_AGE_MS)
+    assert.ok(capped.recheckBy.getTime() >= before + UOA_DECISION_MAX_AGE_MS)
+  }
+  assert.equal(UOA_DECISION_MAX_AGE_MS, 30 * 60_000)
 })

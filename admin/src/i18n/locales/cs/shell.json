@@ -420,6 +420,7 @@
     "currentTeam": "váš současný tým",
     "base": "Nepodařilo se přepnout na {{target}}. Stále máte otevřený tým {{current}}.",
     "verification": "Tento tým vyžaduje další ověření při přihlášení.",
+    "serviceUnavailable": "Přihlašovací služba neodpověděla. Zkuste to za chvíli znovu.",
     "conflict": "Jiná aktualizace relace se dokončila dříve. Zkuste to znovu.",
     "signInUoa": "Chcete-li tým otevřít, přihlaste se u svého poskytovatele přihlášení.",
     "unlinked": "Tým není propojen s vaším poskytovatelem přihlášení, takže ho nelze otevřít. Opětovné přihlášení nepomůže. Správce ho musí znovu vytvořit tam."

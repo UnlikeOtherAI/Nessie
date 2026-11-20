@@ -82,6 +82,7 @@ FROM nginx:alpine
 RUN apk add --no-cache util-linux
 
 COPY infrastructure/docker/admin-nginx.conf /etc/nginx/conf.d/default.conf
+COPY infrastructure/docker/native-links/ /etc/nginx/native-links/
 COPY --from=builder /app/admin/dist /usr/share/nginx/html
 COPY --from=builder /app/admin/dist/.nessie-native-admin /opt/nessie-admin-release
 COPY --chmod=755 infrastructure/docker/publish-admin-archive.sh /docker-entrypoint.d/45-publish-admin-archive.sh

@@ -4,6 +4,9 @@ import { QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { SessionQueryClientProvider } from './session-query-client'
 import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
+import { NATIVE_CONSENT_REFRESH_EVENT, takeNativeConsentRefresh } from '../lib/native-consent-return'
+import { accountKeys } from '../facades/accounts/keys'
+import { commsKeys } from '../facades/connections/keys'
 import { useAuthSession } from './AuthSessionProvider'
 import { createTeamQueryState } from './team-query-state'
 import { readCacheScope } from './read-cache-policy'
@@ -25,9 +28,17 @@ export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
     context.signal.addEventListener('abort', retire, { once: true })
     cache.start()
     window.addEventListener('pagehide', cache.flush)
+    const refreshConnections = () => {
+      if (!isCurrentTeamContent(context) || !takeNativeConsentRefresh(context)) return
+      void client.invalidateQueries({ queryKey: commsKeys.connections })
+      void client.invalidateQueries({ queryKey: accountKeys.all })
+    }
+    window.addEventListener(NATIVE_CONSENT_REFRESH_EVENT, refreshConnections)
+    refreshConnections()
     return () => {
       context.signal.removeEventListener('abort', retire)
       window.removeEventListener('pagehide', cache.flush)
+      window.removeEventListener(NATIVE_CONSENT_REFRESH_EVENT, refreshConnections)
       cache.stop()
       void client.cancelQueries()
       // StrictMode replays this effect after render-time hydration. Discarding

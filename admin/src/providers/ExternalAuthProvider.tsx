@@ -22,6 +22,8 @@ import { useTenantHost } from '../facades/team/tenant-host'
 import { useEntryDeparture } from './EntryStageProvider'
 import { isNativeShell } from '../lib/tenant-navigation'
 import { forgetTenantReturn, readTenantReturn } from '../lib/tenant-return'
+import { finishNativeConsent, isNativeConsentReturn, nativeConsentApp, requestNativeConsentRefresh } from '../lib/native-consent-return'
+import { useNativeHostedLink } from './useNativeHostedLink'
 import {
   ExternalAuthNavigationContext,
   type ExternalAuthNavigation,
@@ -37,13 +39,17 @@ type NoticeKey = Exclude<ExternalAuthCompletionResult, { outcome: 'completed' }>
 export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   const { addAccount, login, recoveryExchange, sessionState } = useAuthSession()
   const { t } = useTranslation('auth')
+  const { t: shellText } = useTranslation('shell')
   const [notice, setNotice] = useState<NoticeKey | null>(null)
-  const navigateRef = useRef<((path: string) => void) | null>(null)
-  const pendingNavigationRef = useRef<string | null>(null)
-  const navigateWhenReady = useCallback((path: string): void => {
-    if (navigateRef.current) navigateRef.current(path)
-    else pendingNavigationRef.current = path
+  const [linkUnavailable, setLinkUnavailable] = useState(false)
+  const navigateRef = useRef<((path: string, state?: unknown) => void) | null>(null)
+  const pendingNavigationRef = useRef<{ path: string; state?: unknown } | null>(null)
+  const navigateWhenReady = useCallback((path: string, state?: unknown): void => {
+    if (navigateRef.current) navigateRef.current(path, state)
+    else pendingNavigationRef.current = { path, state }
   }, [])
+  const showLinkUnavailable = useCallback(() => setLinkUnavailable(true), [])
+  const receiveHostedLink = useNativeHostedLink(navigateWhenReady, showLinkUnavailable)
   const sessionStateRef = useRef(sessionState)
   sessionStateRef.current = sessionState
   const sessionWaiters = useRef<Array<(state: AuthSessionState) => void>>([])
@@ -133,13 +139,13 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     })
   }, [depart, navigateWhenReady])
 
-  const registerNavigate = useCallback((navigate: (path: string) => void): (() => void) => {
+  const registerNavigate = useCallback((navigate: (path: string, state?: unknown) => void): (() => void) => {
     navigateRef.current = navigate
     // Applying a session can temporarily remove the router while appearance
     // resolves. Its completed callback still owns a destination on remount.
     const pending = pendingNavigationRef.current
     pendingNavigationRef.current = null
-    if (pending) navigate(pending)
+    if (pending) navigate(pending.path, pending.state)
     hub.setReady(true)
     const native = window as NativeCallbackWindow
     native.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:external-auth-ready' }))
@@ -156,6 +162,18 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     })
   }, [hub])
 
+  const handleNativeUrl = useCallback(async (url: string): Promise<void> => {
+    if (receiveHostedLink(url)) return
+    if (!isNativeConsentReturn(url, nativeConsentApp())) return hub.handleNativeUrl(url)
+    if (sessionStateRef.current === 'loading') {
+      await new Promise<AuthSessionState>((resolve) => sessionWaiters.current.push(resolve))
+    }
+    const result = finishNativeConsent(url)
+    if (!result) return
+    if (result.connected) requestNativeConsentRefresh()
+    navigateWhenReady(result.path, result.retryReturnPath ? { consentReturnPath: result.retryReturnPath } : undefined)
+  }, [hub, navigateWhenReady, receiveHostedLink])
+
   const value = useMemo<ExternalAuthNavigation>(
     () => ({ handleWebLocation, registerNavigate }),
     [handleWebLocation, registerNavigate],
@@ -164,7 +182,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     if (isReactNativeWebView()) {
       const target = window as NativeCallbackWindow
-      target.__nessieExternalAuthCallback = hub.handleNativeUrl
+      target.__nessieExternalAuthCallback = handleNativeUrl
       target.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'nessie:external-auth-ready' }))
     }
 
@@ -173,13 +191,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
     if (isDesktopApp()) {
       void (async () => {
         const { getCurrent, onOpenUrl } = await import('@tauri-apps/plugin-deep-link')
-        const currentUrls = await getCurrent()
-        if (disposed) return
-        currentUrls?.forEach((url) => void hub.handleNativeUrl(url).catch(() => undefined))
         unlisten = await onOpenUrl((urls) => {
-          urls.forEach((url) => void hub.handleNativeUrl(url).catch(() => undefined))
+          urls.forEach((url) => void handleNativeUrl(url).catch(() => undefined))
         })
-        if (disposed) unlisten()
+        if (disposed) { unlisten(); return }
+        const currentUrls = await getCurrent()
+        if (!disposed) currentUrls?.forEach((url) => void handleNativeUrl(url).catch(() => undefined))
       })().catch(() => {
         if (!disposed) setNotice('failed')
       })
@@ -189,22 +206,23 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       disposed = true
       unlisten?.()
       const target = window as NativeCallbackWindow
-      if (target.__nessieExternalAuthCallback === hub.handleNativeUrl) {
+      if (target.__nessieExternalAuthCallback === handleNativeUrl) {
         delete target.__nessieExternalAuthCallback
       }
     }
-  }, [hub])
+  }, [handleNativeUrl])
 
   useEffect(() => {
-    if (!notice) return undefined
-    const timer = setTimeout(() => setNotice(null), 8_000)
+    if (!notice && !linkUnavailable) return undefined
+    const timer = setTimeout(() => { setNotice(null); setLinkUnavailable(false) }, 8_000)
     return () => clearTimeout(timer)
-  }, [notice])
+  }, [linkUnavailable, notice])
 
   return (
     <ExternalAuthNavigationContext.Provider value={value}>
       {children}
-      {notice ? <ExternalAuthNotice message={t(`externalAuth.${notice}`)} /> : null}
+      {notice ? <ExternalAuthNotice message={t(`externalAuth.${notice}`)} />
+        : linkUnavailable ? <ExternalAuthNotice message={shellText('tenantPortal.addressUnavailable')} /> : null}
     </ExternalAuthNavigationContext.Provider>
   )
 }

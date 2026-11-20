@@ -26,6 +26,8 @@ export type NativeShellInfo = {
   screenSections?: string[]
   /** Whether this shell reports OS acceptance for hosted authorization URLs. */
   connectorAuthorizationAcknowledgement?: boolean
+  /** This shell can finish account consent in its system authentication session. */
+  consentReturn?: boolean
   /** Bounded byte export to the operating system save/share sheet. */
   fileExport?: boolean
   linkShare?: boolean

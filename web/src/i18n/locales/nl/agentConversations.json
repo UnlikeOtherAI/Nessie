@@ -119,7 +119,7 @@
       "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
       "Als een agent iets niet kan openen omdat er een account voor nodig is, zoals een link naar een bestand in een privérepository, biedt hij de koppeling aan in een kaart. Kies de app en meld je direct in de kaart aan; alleen jij kunt hem gebruiken. Heeft je verzoek die koppeling nodig, dan gaat de agent verder zodra die werkt.",
       "De kaart stelt apps voor die Nessie heeft gemaakt of beoordeeld, de eigen apps van je organisatie en apps die je al hebt gekoppeld. Een app die Nessie niet heeft beoordeeld, wordt alleen voorgesteld als de maker van de dienst hem zelf publiceert, en de agent vertelt je dat Nessie hem niet heeft beoordeeld.",
-      "Gmail, Google Calendar, Google Meet en Outlook Mail staan ook bij <strong>Apps</strong>, en een agent kan ze in deze kaart voorstellen. <strong>Koppelen</strong> opent in Nessie de pagina van Google Workspace of Microsoft 365, waar je inlogt. De agent wacht intussen niet: laat hem weten wanneer het account gekoppeld is, dan gaat hij verder."
+      "Gmail, Google Calendar, Google Meet en Outlook Mail staan ook bij <strong>Apps</strong>, en een agent kan ze in deze kaart voorstellen. <strong>Koppelen</strong> opent in Nessie de pagina van Google Workspace of Microsoft 365, waar je inlogt. Nadat je het account hebt gekoppeld, brengt de Nessie-app je terug naar het gesprek waarin je begon. De agent wacht intussen niet: laat hem weten wanneer het account gekoppeld is, dan gaat hij verder."
     ]
   },
   "files": {

@@ -12,7 +12,9 @@ import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import { SettingsSidebarNav } from '../../src/layouts/admin-shell/SettingsSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { ExternalAuthProvider } from '../../src/providers/ExternalAuthProvider'
+import { ExternalAuthRouterBridge } from '../../src/bridges/ExternalAuthRouterBridge'
 import '../../src/styles.css'
 
 const account: AccountRecord = {
@@ -99,6 +101,8 @@ const ChatCards = () => <div className="grid max-w-2xl gap-4 p-6">
 const Fixture = () => {
   useTrackLocationKey()
   const location = useLocation()
+  const { sessionState } = useAuthSession()
+  if (sessionState !== 'authenticated') return null
   return <div className="flex h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
     <div className={location.pathname === '/admin' ? 'w-full' : 'hidden w-60 shrink-0 md:block'}>
       {location.pathname.startsWith('/admin') ? <AdminSidebarNav
@@ -106,7 +110,7 @@ const Fixture = () => {
         pathname={location.pathname}
       /> : <SettingsSidebarNav pathname={location.pathname} />}
     </div>
-    <main className="min-w-0 flex-1"><Routes>
+    <main className="min-w-0 flex-1"><ExternalAuthRouterBridge /><Routes>
       <Route path="/chat/google-cards" element={<ChatCards />} />
       <Route path="/admin" element={null} />
       <Route path="/admin/agents" element={null} />
@@ -126,6 +130,6 @@ const root = document.getElementById('root')
 if (!root) throw Error('Missing fixture root')
 createRoot(root).render(<QueryClientProvider client={queryClient}>
   <AuthSessionProvider><ApiClientProvider client={client}>
-    <BrowserRouter><Fixture /></BrowserRouter>
+    <ExternalAuthProvider><BrowserRouter><Fixture /></BrowserRouter></ExternalAuthProvider>
   </ApiClientProvider></AuthSessionProvider>
 </QueryClientProvider>)

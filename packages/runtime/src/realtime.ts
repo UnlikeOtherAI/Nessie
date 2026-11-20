@@ -629,6 +629,11 @@ export class PgRealtimeTransport {
     await notifyRealtime(this.pool, this.channel, { kind: 'auth', scopes: [], sessionId })
   }
 
+  /** Every process drops its held UOA decisions for one UOA organisation, or all of them for `null`. */
+  async publishUoaChange(organizationId: string | null): Promise<void> {
+    await notifyRealtime(this.pool, this.channel, { kind: 'uoa', scopes: [], uoa: { organizationId } })
+  }
+
   listRealtimeEventsAfter(input: {
     afterEventId: bigint
     channelIds: string[]

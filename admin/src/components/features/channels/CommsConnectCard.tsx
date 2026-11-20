@@ -1,12 +1,11 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsProvider } from '../../../lib/api-client'
-import {
-  useCommsConnections,
-  useStartCommsConnection,
-} from '../../../facades/connections/hooks'
+import { useCommsConnections } from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { IdentityTile } from '../../primitives/IdentityTile'
 
 /**
@@ -14,9 +13,7 @@ import { IdentityTile } from '../../primitives/IdentityTile'
  * `{ card: { kind: 'comms_connect', providers: [...] } }`, posted by the
  * Personal Assistant's `comms_connect_card` tool. Each provider row shows a
  * connected state (green check + identity) when the caller already has an
- * active connection, or a Connect button that starts the OAuth flow and opens
- * the provider authorize URL in a new tab. Microsoft is shown disabled until
- * provider authorization in a new tab.
+ * active connection, or a Connect button that starts the provider's setup.
  */
 
 const PROVIDER_META: Record<
@@ -64,9 +61,10 @@ const CheckIcon = () => (
 const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
   const { t } = useTranslation('channels')
   const navigate = useOpenRoute()
+  const { pathname, search, hash } = useLocation()
   const meta = PROVIDER_META[provider]
   const { data } = useCommsConnections()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [error, setError] = useState<string | null>(null)
 
   const connection = data?.connections.find(
@@ -75,13 +73,12 @@ const ProviderRow = ({ provider }: { provider: CommsProvider }) => {
 
   const onConnect = async () => {
     if (provider === 'google') {
-      void navigate('/settings/google')
+      void navigate('/settings/google', { state: { consentReturnPath: `${pathname}${search}${hash}` } })
       return
     }
     setError(null)
     try {
-      const result = await start.mutateAsync(provider)
-      window.open(result.authorizeUrl, '_blank', 'noopener,noreferrer')
+      await start.authorize({ provider })
     } catch {
       setError(t('commsConnect.startError'))
     }

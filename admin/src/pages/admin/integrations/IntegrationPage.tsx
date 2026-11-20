@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
 import { EmptyState } from '../../../components/shared/EmptyState'
@@ -70,6 +70,7 @@ export const IntegrationPage = () => {
   const navigate = useOpenRoute()
   const { t } = useTranslation('settingsConnections')
   const { slug } = useParams<{ slug?: string }>()
+  const { state } = useLocation()
   const integration = integrationFor(slug)
   const isManager = useIsOrganizationAdmin()
   const mine = useAccounts('me', integration !== null && HAS_ACCOUNTS(integration))
@@ -116,6 +117,7 @@ export const IntegrationPage = () => {
               empty={<EmptyState>{t('integrations.noAccounts', { service: integrationName })}</EmptyState>}
               label={t('integrations.accountsLabel', { service: integrationName })}
               loading={mine.isLoading}
+              routeState={state}
             />
           </Section>
         ) : null}

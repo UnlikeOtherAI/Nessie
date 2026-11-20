@@ -4,6 +4,13 @@ import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
 import { requestUoaOrganization, UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps } from './uoa-org-request.js'
 
+/**
+ * The longest a UOA answer about a person may be reused: UOA's own `recheck_by`
+ * ceiling. Local revocation still refuses at once (custody is read on every use),
+ * and a UOA change signal drops held answers in every process.
+ */
+export const UOA_DECISION_MAX_AGE_MS = 30 * 60_000
+
 export type UoaAssuranceDecision =
   | { status: 'allowed'; assuranceId: string; expiresAt: Date; recheckBy: Date;
     policyGeneration: number; method: 'independent' | 'sso' | 'recovery'; connectionId?: string }
@@ -28,7 +35,7 @@ const readAssuranceAnswer = (row: Record<string, unknown> | undefined, now: numb
   }
   return { status: 'allowed', assuranceId: row.assurance_id, expiresAt,
     // A caller cannot turn an authoritative deadline into a sliding cache TTL.
-    recheckBy: new Date(Math.min(recheckBy.getTime(), now + 60_000)),
+    recheckBy: new Date(Math.min(recheckBy.getTime(), now + UOA_DECISION_MAX_AGE_MS)),
     policyGeneration: Number(row.policy_generation), method: row.method as 'independent' | 'sso' | 'recovery',
     ...(typeof row.connection_id === 'string' ? { connectionId: row.connection_id } : {}),
   }
