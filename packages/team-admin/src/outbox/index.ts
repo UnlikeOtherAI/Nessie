@@ -1,5 +1,6 @@
 export * from './answers.js'
 export * from './deliver.js'
+export { listOutboxEmailSenders, outboxSenderIdFor } from './email-addressing.js'
 export * from './errors.js'
 export * from './message.js'
 export { outboxTrackingDisabledBy } from './pixel-origin.js'

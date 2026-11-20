@@ -61,6 +61,7 @@
     "via": "{{channel}} · preparado por {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "De",
     "title": "Por qué este mensaje",
     "to": "Para",
@@ -82,6 +83,8 @@
     "openExternal": "{{title}} (se abre en una pestaña nueva)"
   },
   "message": {
+    "addressList": "Direcciones de correo separadas por comas",
+    "invalidAddresses": "Introduce direcciones de correo válidas separadas por comas.",
     "label": "El mensaje que se enviará",
     "title": "Mensaje",
     "subject": "Asunto",
@@ -152,6 +155,7 @@
   "schedule": {
     "title": "Programar envío",
     "lead": "Elige cuándo sale el mensaje para {{name}}. Se envía en tu nombre, con el texto tal como está ahora.",
+    "emailLead": "Elige cuándo enviar el mensaje a {{name}}. Se enviará desde {{from}} con su contenido actual.",
     "when": "Enviar el",
     "help": "Las horas están en {{zone}}.",
     "past": "Elige un momento en el futuro.",
