@@ -137,6 +137,7 @@
   "schedule": {
     "title": "Naplánovat odeslání",
     "lead": "Vyberte, kdy má zpráva pro {{name}} odejít. Odejde vaším jménem a v tom znění, jaké má teď.",
+    "emailLead": "Vyberte, kdy má zpráva pro {{name}} odejít. Odejde z adresy {{from}} v aktuálním znění.",
     "when": "Odeslat v",
     "help": "Časy jsou v pásmu {{zone}}.",
     "past": "Vyberte čas v budoucnosti.",

@@ -133,6 +133,7 @@
   "schedule": {
     "title": "Schedule send",
     "lead": "Choose when the message to {{name}} goes. It is sent as you, with the words as they are now.",
+    "emailLead": "Choose when to send the message to {{name}}. It will be sent from {{from}} with its current content.",
     "when": "Send at",
     "help": "Times are in {{zone}}.",
     "past": "Choose a time in the future.",

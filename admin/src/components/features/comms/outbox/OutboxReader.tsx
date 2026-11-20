@@ -210,6 +210,7 @@ export const OutboxReader = ({
       {dialog === 'schedule' ? (
         <OutboxScheduleDialog
           busy={busy}
+          from={email ? sender?.address ?? item.from : undefined}
           initial={suggested}
           name={outboxDeliveryName(item)}
           now={now}
