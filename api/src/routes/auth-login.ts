@@ -10,14 +10,12 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import {
   buildMeResponse,
-  createActorContextFromClaims,
   LOCAL_AUTH_PROVIDER_ID,
   resolveConfiguredAuthProvider,
 } from '../services/auth.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import { confirmUoaDirectServiceAccess, UoaBillingError } from '../services/uoa-billing-client.js'
 import { readUoaLocale, writeUoaLocale } from '../services/uoa-session.js'
@@ -405,20 +403,11 @@ export const registerAuthLoginRoute = (
           uoaIdentity: uoaSessionIdentity,
           userId: context.userId,
         })
-        const actorContext = createActorContextFromClaims(session.claims)
         await ensureSystemAgentsForMember(
           prisma,
           { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
           (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
         )
-        await attemptPersonalAssistantAvatar({
-          actorContext,
-          config: deps.config.model,
-          fileService: deps.fileService,
-          ledgerIdentity: deps.ledgerIdentity,
-          organizationId: context.organizationId,
-          prisma,
-        })
         const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
           userId: sessionUser.id, familyId,

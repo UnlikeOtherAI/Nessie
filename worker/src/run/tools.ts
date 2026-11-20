@@ -1,4 +1,6 @@
 import { dispatchFileTool } from './file-tool-dispatch.js'
+import { AGENT_PORTRAIT_CARD_TOOL } from '@nessie/schemas'
+import { runAgentPortraitOfferTool } from './pa-tools/agent-portrait-offer.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import {
   MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
@@ -202,6 +204,8 @@ const executeBuiltinToolUncorrected = async (
   switch (toolName) {
     case 'card_post':
       return wrapTool(inputSummary, () => runCardPostTool(context, args))
+    case AGENT_PORTRAIT_CARD_TOOL:
+      return wrapTool(inputSummary, () => runAgentPortraitOfferTool(context, args))
     // Default-on for every agent that can talk, exactly like `card_post`: what
     // a viewer sees is decided per viewer by the card's own read, and the
     // handler bounds which conversations may be pointed at.

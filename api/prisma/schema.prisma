@@ -1411,6 +1411,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  personalAssistantPortraits PersonalAssistantPortrait[]
   secretRevealVerifications SecretRevealVerification[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -1784,6 +1785,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  personalAssistantPortraits PersonalAssistantPortrait[]
   teamDatabases TeamDatabase[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   sessionSecretSaveClaims SessionSecretSaveClaim[]
@@ -5519,6 +5521,8 @@ model AgentCard {
   /// Server-authored unavailable-model recovery binding; never model supplied.
   mailCompose       Json?           @map("mail_compose")
   modelReplacement  Json?           @map("model_replacement")
+  /// Only the portrait offer tool can bind a target to a card.
+  portraitRequest   Json?           @map("portrait_request")
   /// Server-only marker: a generic card can never release a Clients answer.
   clientsQuestionCard Boolean      @default(false) @map("clients_question_card")
   clientsQuestion CommsQuestion?
@@ -11025,6 +11029,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  personalAssistantPortrait PersonalAssistantPortrait?
   documentExtractions DocumentExtraction[]
   emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
@@ -11122,6 +11127,22 @@ model Attachment {
   @@index([organizationId, createdAt])
   @@unique([executorCommandId, contentDigest])
   @@map("attachments")
+}
+
+/// The appearance of the shared Personal Assistant for one person.
+model PersonalAssistantPortrait {
+  organizationId  String @map("organization_id") @db.Uuid
+  userId          String @map("user_id") @db.Uuid
+  attachmentId    String @unique @map("attachment_id") @db.Uuid
+  backgroundColor String @map("background_color")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+  @@map("personal_assistant_portraits")
 }
 
 // Derived, version-pinned text. These rows never grant access to their source;

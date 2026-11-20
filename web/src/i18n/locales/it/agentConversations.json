@@ -111,6 +111,10 @@
     "figureAlt": "Una scheda dell’Agent Designer che propone un agente commerciale, con Accetta, Modifica e Rifiuta",
     "figureCaption": "Una scheda è la domanda e la risposta nello stesso posto."
   },
+  "appearance": {
+    "title": "Cambiare l’aspetto di un agente",
+    "text": "Chiedi all’agente in una conversazione di cambiare il suo avatar. Scegli uno stile per generare un ritratto oppure mantieni l’icona predefinita. Solo tu puoi vedere il ritratto del tuo assistente personale."
+  },
   "cards": {
     "title": "Schede e inserimento sicuro",
     "items": [

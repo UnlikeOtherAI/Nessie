@@ -109,6 +109,7 @@
     "helpBody": "Na kartách najdete pokyny, přístup a nastavení agenta. Pokud smíte agenta upravovat, změny se ukládají automaticky. S úpravami vám může pomoci Návrhář agentů, pokud je dostupný."
   },
   "builtIn": {
+    "personalAppearance": "Pokud chcete změnit vzhled osobního asistenta, požádejte ho o to v konverzaci.",
     "description": "Tohoto agenta spravuje Nessie, takže jeho nastavení tady změnit nejde. Můžete si vybrat model, který používá ve vašich vlastních konverzacích.",
     "provided": "Poskytuje Nessie",
     "homeConversation": "Vaše konverzace s ním je soukromá a agent v ní pracuje s vašimi oprávněními."

@@ -111,6 +111,10 @@
     "figureAlt": "Agento kūrėjo kortelė, siūlanti pardavimų agentą, su mygtukais Priimti, Redaguoti ir Atmesti",
     "figureCaption": "Kortelė — klausimas ir atsakymas vienoje vietoje."
   },
+  "appearance": {
+    "title": "Agento išvaizdos keitimas",
+    "text": "Pokalbyje paprašykite agento pakeisti savo avatarą. Pasirinkite stilių portretui sukurti arba palikite numatytąją piktogramą. Savo asmeninio asistento portretą matote tik jūs."
+  },
   "cards": {
     "title": "Kortelės ir saugus įvedimas",
     "items": [

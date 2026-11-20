@@ -111,6 +111,10 @@
     "figureAlt": "Kartu dari Perancang Agen yang mengusulkan agen penjualan, dengan Terima, Edit, dan Tolak",
     "figureCaption": "Kartu adalah pertanyaan dan jawabannya dalam satu tempat."
   },
+  "appearance": {
+    "title": "Mengubah tampilan agen",
+    "text": "Minta agen dalam percakapan untuk mengubah avatarnya. Pilih gaya untuk membuat potret atau pertahankan ikon bawaan. Hanya Anda yang dapat melihat potret asisten pribadi Anda."
+  },
   "cards": {
     "title": "Kartu dan entri aman",
     "items": [

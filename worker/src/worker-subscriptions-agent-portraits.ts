@@ -1,7 +1,8 @@
-import { AGENT_PORTRAIT_DRAW_TOPIC } from '@nessie/schemas'
+import { AGENT_PORTRAIT_DRAW_TOPIC, AgentPortraitCardDrawJobPayloadSchema } from '@nessie/schemas'
 import { executePortraitDrawJob } from '@nessie/team-admin'
 
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
+import { drawConfirmedPortrait } from './control/agent-portrait-card.js'
 
 /**
  * Agent portraits drawn or copied in the background
@@ -12,12 +13,15 @@ import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
  */
 export const registerWorkerAgentPortraitSubscriptions = (
   deps: Pick<WorkerCoreSubscriptionDeps,
-    'abortSignal' | 'config' | 'fileService' | 'ledgerIdentity' | 'prisma' | 'subscribe'>,
+    'abortSignal' | 'config' | 'fileService' | 'ledgerIdentity' | 'prisma' | 'subscribe'
+    | 'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'realtimeTransport'>,
 ): void => {
   const { abortSignal, config, fileService, ledgerIdentity, prisma, subscribe } = deps
   subscribe(
     AGENT_PORTRAIT_DRAW_TOPIC,
     async (job) => {
+      const portraitCard = AgentPortraitCardDrawJobPayloadSchema.safeParse(job.payload)
+      if (portraitCard.success) return drawConfirmedPortrait(deps, portraitCard.data.billing, portraitCard.data.target)
       await executePortraitDrawJob(
         { files: fileService, ledgerIdentity, modelConfig: config.model, prisma },
         job,

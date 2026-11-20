@@ -330,6 +330,7 @@
     "test:e2e:models-policy": "node e2e/models-home/policy-read.mjs",
     "test:e2e:models-home": "node e2e/models-home/run.mjs",
     "test:e2e:agent-portraits": "node e2e/agent-portraits/run.mjs",
+    "test:e2e:portrait-card": "node e2e/finance-cards/portrait-run.mjs",
     "test:e2e:models-scroll": "node e2e/models-home/scroll.mjs",
     "test:e2e:agent-setup": "node e2e/agent-setup/run.mjs",
     "test:e2e:context-strategy": "node e2e/agent-setup/run.mjs --context-only",

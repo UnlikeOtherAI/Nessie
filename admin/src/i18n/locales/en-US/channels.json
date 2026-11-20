@@ -528,6 +528,57 @@
       "actionError": "Could not update the call."
     },
     "agentCard": {
+      "portrait": {
+        "selfQuestion": "What would you like me to look like?",
+        "agentQuestion": "What should {{name}} look like?",
+        "style": "Choose a style",
+        "locked": "Your organization or team sets this portrait style.",
+        "gender": "Gender",
+        "hairColour": "Hair color",
+        "skinColour": "Skin color",
+        "noPreference": "No preference",
+        "details": "Anything specific? (optional)",
+        "detailsExample": "For example, round glasses or a green sweater",
+        "characterExample": "For example, a little lake monster",
+        "generate": "Generate avatar",
+        "useDefault": "Use default",
+        "styles": {
+          "photo": "Real person",
+          "illustrated": "Illustrated person",
+          "character": "Character",
+          "abstract": "Abstract",
+          "house": "House style"
+        },
+        "outcome": {
+          "pending": "Generating your avatar…",
+          "saved": "Avatar saved.",
+          "default": "The default icon is in use.",
+          "failed": "Couldn’t generate the avatar. Ask the agent to try again.",
+          "superseded": "A newer avatar choice replaced this one."
+        },
+        "options": {
+          "woman": "Woman",
+          "man": "Man",
+          "nonBinary": "Nonbinary",
+          "black": "Black",
+          "darkBrown": "Dark brown",
+          "lightBrown": "Light brown",
+          "blond": "Blond",
+          "auburn": "Auburn",
+          "red": "Red",
+          "grey": "Gray",
+          "white": "White",
+          "noHair": "No hair",
+          "other": "Another color",
+          "veryLight": "Very light",
+          "light": "Light",
+          "lightMedium": "Light-medium",
+          "medium": "Medium",
+          "mediumDark": "Medium-dark",
+          "dark": "Dark",
+          "deep": "Deep"
+        }
+      },
       "choose": "Choose…",
       "chooseOne": "Choose one",
       "chooseAny": "Choose any that apply",

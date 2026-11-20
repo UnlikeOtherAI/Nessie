@@ -109,6 +109,7 @@
     "helpBody": "Die Registerkarten zeigen die Anweisungen, den Zugriff und die Einstellungen des Agenten. Wenn Sie den Agenten bearbeiten dürfen, werden Änderungen automatisch gespeichert. Der Agenten-Designer kann Sie dabei unterstützen, wenn er verfügbar ist."
   },
   "builtIn": {
+    "personalAppearance": "Wenn dein persönlicher Assistent anders aussehen soll, bitte ihn im Gespräch darum.",
     "description": "Nessie pflegt diesen Agenten, daher lässt sich seine Einrichtung hier nicht ändern. Sie können das Modell wählen, das er in Ihren eigenen Unterhaltungen verwendet.",
     "provided": "Von Nessie bereitgestellt",
     "homeConversation": "Ihre Unterhaltung mit ihm ist privat, und er arbeitet dort mit Ihren Berechtigungen."

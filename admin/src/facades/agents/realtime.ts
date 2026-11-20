@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AgentStatusResponse } from '@nessie/schemas'
-import type { AgentRecord } from '../../lib/api-client'
+import type { AgentRecord, PersonalAssistantStateResponse } from '../../lib/api-client'
 import { specialistTeamKeys } from '../specialist-teams/keys'
 import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
@@ -11,6 +11,7 @@ import { invalidateApprovalRealtime } from '../approvals/realtime'
 import { knowledgeKeys } from '../knowledge/keys'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
+import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
@@ -177,6 +178,11 @@ export const useAgentRealtime = (input: {
     // conversation. Re-read the entitled agent records before leaving that
     // stale doorway on another signed-in person's screen.
     if (message.event === 'agent.updated') {
+      const assistant = queryClient.getQueryData<PersonalAssistantStateResponse | null>(personalAssistantKeys.all)
+      if (assistant?.agent?.id === message.data.agentId) {
+        void queryClient.invalidateQueries({ queryKey: personalAssistantKeys.all })
+        return
+      }
       void queryClient.invalidateQueries({ queryKey: agentKeys.retiredIdentities })
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces })
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.rootNavigation })

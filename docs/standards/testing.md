@@ -78,6 +78,19 @@ Automated main CI still carries unverified changes from its trusted ancestor,
 and scheduled audits or unavailable history retain full verification. These
 automated policies do not expand an agent's local task scope.
 
+## Agent conversation verification
+
+For every PR that changes what an agent does, says, or displays, manually test
+the changed behaviour on the PR revision. Open the affected agent through its
+normal entry point in Nessie, send a message a person would write, and check that
+a running model returns the expected reply, rendered card, or action. Complete
+any interaction the response asks for and verify its result in the app.
+
+Record the revision, environment, prompt, and observed result in the PR. Name
+any external service replaced by a fixture. Automated checks and fixtures
+supplement the live conversation. If the conversation cannot be tested or the
+response is wrong, report the blocker or failure and leave the PR in draft.
+
 ## How tests are invoked
 
 Campaign suites, provider argument capture, structural scoring, skill behavior,

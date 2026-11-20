@@ -84,8 +84,6 @@ export const loadPersonalAssistantStateRecord = async (
         where: { id: channel.agentBindings[0].agentId },
         select: {
           agentKind: true,
-          avatarAttachmentId: true,
-          avatarBackgroundColor: true,
           bindings: {
             where: { channelId: channel.id },
             orderBy: { createdAt: 'asc' },
@@ -138,6 +136,10 @@ export const loadPersonalAssistantStateRecord = async (
   // so its recency has to be loaded here too — every emission of a channel
   // record carries lastMessageAt.
   const lastMessageAt = (await loadLastMessageAtByThread(prisma, [thread.id])).get(thread.id)
+  const portrait = agent ? await prisma.personalAssistantPortrait.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
+    select: { attachmentId: true, backgroundColor: true },
+  }) : null
   const latestRun = agent?.runs[0]
   const latestToolCall = latestRun?.toolCalls[0]
   const latestMessage = agent?.messages[0]
@@ -176,8 +178,8 @@ export const loadPersonalAssistantStateRecord = async (
           parentAgentId: null,
           provider: agent.provider ?? undefined,
           model: agent.model ?? undefined,
-          avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
-          avatarBackgroundColor: agent.avatarBackgroundColor ?? undefined,
+          avatarAttachmentId: portrait?.attachmentId,
+          avatarBackgroundColor: portrait?.backgroundColor,
           createdAt: agent.createdAt.toISOString(),
           updatedAt: agent.updatedAt.toISOString(),
           channelIds: agent.bindings.map((binding) => parseChannelId(binding.channelId)),

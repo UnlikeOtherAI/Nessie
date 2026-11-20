@@ -528,6 +528,57 @@
       "actionError": "Impossible de modifier l’appel."
     },
     "agentCard": {
+      "portrait": {
+        "selfQuestion": "À quoi veux-tu que je ressemble ?",
+        "agentQuestion": "À quoi devrait ressembler {{name}} ?",
+        "style": "Choisir un style",
+        "locked": "Ton organisation ou ton équipe définit ce style de portrait.",
+        "gender": "Genre",
+        "hairColour": "Couleur des cheveux",
+        "skinColour": "Teint",
+        "noPreference": "Sans préférence",
+        "details": "Des précisions ? (facultatif)",
+        "detailsExample": "Par exemple, des lunettes rondes ou un pull vert",
+        "characterExample": "Par exemple, un petit monstre du lac",
+        "generate": "Générer un avatar",
+        "useDefault": "Utiliser le choix par défaut",
+        "styles": {
+          "photo": "Personne réaliste",
+          "illustrated": "Personne illustrée",
+          "character": "Personnage",
+          "abstract": "Abstrait",
+          "house": "Style imposé"
+        },
+        "outcome": {
+          "pending": "Création de ton avatar…",
+          "saved": "Avatar enregistré.",
+          "default": "L’icône par défaut est utilisée.",
+          "failed": "Impossible de générer l’avatar. Demande à l’agent de réessayer.",
+          "superseded": "Un choix plus récent a remplacé celui-ci."
+        },
+        "options": {
+          "woman": "Femme",
+          "man": "Homme",
+          "nonBinary": "Personne non binaire",
+          "black": "Noir",
+          "darkBrown": "Brun foncé",
+          "lightBrown": "Châtain clair",
+          "blond": "Blond",
+          "auburn": "Auburn",
+          "red": "Roux",
+          "grey": "Gris",
+          "white": "Blanc",
+          "noHair": "Sans cheveux",
+          "other": "Une autre couleur",
+          "veryLight": "Très clair",
+          "light": "Clair",
+          "lightMedium": "Moyen clair",
+          "medium": "Moyen",
+          "mediumDark": "Moyen foncé",
+          "dark": "Foncé",
+          "deep": "Très foncé"
+        }
+      },
       "choose": "Choisir…",
       "chooseOne": "Choisissez une option",
       "chooseAny": "Choisissez toutes celles qui conviennent",

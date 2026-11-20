@@ -59,6 +59,7 @@ const blockLines = (block: AgentCardBlock): string[] => {
           `${choiceOptionLetter(index)}) ${option.label}${option.description ? ` — ${option.description}` : ''}`),
       ]
     case 'input':
+    case 'portrait':
     case 'secret':
       return []
     default: {

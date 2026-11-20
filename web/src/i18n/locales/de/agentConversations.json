@@ -111,6 +111,10 @@
     "figureAlt": "Eine Karte des Agent Designers, die einen Vertriebsagenten vorschlägt, mit Annehmen, Bearbeiten und Ablehnen",
     "figureCaption": "Eine Karte ist Frage und Antwort zugleich, an einem Ort."
   },
+  "appearance": {
+    "title": "Das Aussehen eines Agenten ändern",
+    "text": "Bitte den Agenten in einem Gespräch, seinen Avatar zu ändern. Wähle einen Stil, um ein Porträt zu erstellen, oder behalte das Standardsymbol. Nur du siehst das Porträt deines persönlichen Assistenten."
+  },
   "cards": {
     "title": "Karten und sichere Eingabe",
     "items": [

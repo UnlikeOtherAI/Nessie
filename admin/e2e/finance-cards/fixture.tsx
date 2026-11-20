@@ -10,7 +10,7 @@ import { BrowserHandoffBar, useBrowserHandoff } from '../../src/components/featu
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { TodoProgressCardView } from '../../src/components/features/channels/TodoProgressCard'
 import '../../src/styles.css'
-import { cards, completedTodo, HANDOFF, handoffCards, permissionReviewCard, runningTodo } from './cards'
+import { cards, completedTodo, HANDOFF, handoffCards, permissionReviewCard, portraitCards, runningTodo } from './cards'
 
 /**
  * The finance agent's chat surfaces, drawn by the product's own components
@@ -39,10 +39,13 @@ window.__financePosts = []
 window.__financeCalls = []
 
 const served = new Map<string, AgentCardPresenter>(
-  [...Object.values(cards), ...Object.values(handoffCards), permissionReviewCard].map((card) => [card.cardId, card]),
+  [...Object.values(cards), ...Object.values(handoffCards), ...Object.values(portraitCards), permissionReviewCard]
+    .map((card) => [card.cardId, card]),
 )
 
-const delivery = new URLSearchParams(location.search).get('delivery')
+const params = new URLSearchParams(location.search)
+const delivery = params.get('delivery')
+const finishPortrait = params.get('portraitOutcome') === 'failed' ? 'failed' : 'saved'
 if (delivery) served.set(cards.customerQuestion.cardId, AgentCardPresenterSchema.parse({
   ...cards.customerQuestion, clientsQuestionDelivery: delivery, status: 'resolved', action: 'none',
   resolution: { actionKey: 'share_answer', actionLabel: 'Share answer', at: '2026-10-14T15:03:00Z',
@@ -80,6 +83,7 @@ const client = {
     served.set(cardId, {
       ...card,
       action: 'none',
+      ...(card.portrait ? { portrait: { ...card.portrait, outcome: body.actionKey === 'default' ? 'default' : 'pending' } } : {}),
       resolution: {
         actionKey: body.actionKey,
         actionLabel: card.actions.find((action) => action.key === body.actionKey)?.label ?? body.actionKey,
@@ -93,6 +97,14 @@ const client = {
       },
       status: 'resolved',
     })
+    if (card.portrait && body.actionKey === 'generate') {
+      window.setTimeout(() => {
+        const confirmed = served.get(cardId)
+        if (confirmed?.portrait) {
+          served.set(cardId, { ...confirmed, portrait: { ...confirmed.portrait, outcome: finishPortrait } })
+        }
+      }, 500)
+    }
     return { cardId, responseMessageId: 'message-1', status: 'resolved' }
   },
   put: async () => ({ ok: true }),
@@ -157,6 +169,8 @@ if (new URLSearchParams(location.search).get('scenario') === 'conversation-ui') 
             <WhereAmI />
             {new URLSearchParams(location.search).get('scenario') === 'permission-review' ? (
               <Case card={permissionReviewCard} name="permission-review" />
+            ) : params.get('scenario') === 'portrait' ? (
+              <Case card={portraitCards.portrait} name="portrait" />
             ) : new URLSearchParams(location.search).get('scenario') === 'clients-question' ? (
               <Case card={cards.customerQuestion} name="customer-question" />
             ) : <>

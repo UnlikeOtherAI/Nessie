@@ -1,4 +1,5 @@
 import type { PresentedAgentCardBlock } from '@nessie/schemas'
+import { AgentCardPortrait } from './AgentCardPortrait'
 import { AgentCardSummaryBlock } from '../../shared/AgentCardSummaryBlock'
 import { useId } from 'react'
 import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
@@ -253,6 +254,10 @@ export const AgentCardBlocks = ({
     {blocks.map((block, index) => {
       if (block.type === 'diagram') {
         return <AgentCardDiagramBlock diagram={block} key={`diagram-${index}`} />
+      }
+      if (block.type === 'portrait') {
+        return <AgentCardPortrait block={block} disabled={disabled} key="portrait" onChange={onValueChange}
+          settled={settled} values={values} />
       }
       if (
         block.type === 'text'
