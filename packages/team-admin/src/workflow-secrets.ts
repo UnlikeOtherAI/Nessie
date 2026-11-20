@@ -186,11 +186,13 @@ export const redactWorkflowSecretValues = (
     return value.map((entry) => redactWorkflowSecretValues(entry, refs))
   }
   if (isPlainObject(value)) {
+    const tainted = [...refs]
     return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [
-        key,
-        redactWorkflowSecretValues(entry, refs),
-      ]),
+      // A tool can return a map indexed by a credential. Omit those fields so
+      // masking two keys can never overwrite an unrelated field with the same label.
+      Object.entries(value)
+        .filter(([key]) => !tainted.some(ref => key.includes(ref)))
+        .map(([key, entry]) => [key, redactWorkflowSecretValues(entry, refs)]),
     )
   }
   return value

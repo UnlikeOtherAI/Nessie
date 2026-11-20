@@ -123,6 +123,16 @@ runDatabaseTest('stepSamples record + serve', async (t) => {
     )
   })
 
+  await t.test('samples require the original team and a retained run', async () => {
+    const otherTeam = randomUUID()
+    await prisma.workflowInstallation.update({ where: { id: installation.id }, data: { teamId: otherTeam } })
+    assert.equal(await getWorkflowTemplateStepSamples(prisma, org.id, otherTeam, template.id), null)
+    await prisma.workflowInstallation.update({ where: { id: installation.id }, data: { teamId } })
+    assert.ok(await getWorkflowTemplateStepSamples(prisma, org.id, teamId, template.id))
+    await prisma.workflowRun.delete({ where: { id: run.id } })
+    assert.equal(await getWorkflowTemplateStepSamples(prisma, org.id, teamId, template.id), null)
+  })
+
   await t.test('samples are deleted with the template', async () => {
     const row = await prisma.workflowInstallation.findUniqueOrThrow({
       where: { id: installation.id },
@@ -149,7 +159,7 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
     // tool that echoed a binding it received pre-redaction.
     const result = await recordWorkflowStepSamples(prisma, org.id, teamId, {
       stepOutputs: {
-        fetch: { result: { token: SECRET_REF, channel: '#ops' } },
+        fetch: { result: { token: SECRET_REF, channel: '#ops', [`account/${SECRET_REF}`]: 'private' } },
       },
       workflowInstallationId: installation.id,
       workflowRunId: run.id,
@@ -179,7 +189,8 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
       data: {
         stepSamples: {
           capturedAt: new Date().toISOString(),
-          steps: { fetch: { token: SECRET_REF } },
+          steps: { fetch: { description: `Saved account ${SECRET_REF}` } },
+          teamId,
           templateVersion: 1,
           workflowInstallationId: installation.id,
           workflowRunId: run.id,
@@ -211,6 +222,7 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
         stepSamples: {
           capturedAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
           steps: { fetch: { old: true } },
+          teamId,
           templateVersion: 1,
           workflowInstallationId: installation.id,
           workflowRunId: run.id,
