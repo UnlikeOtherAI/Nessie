@@ -300,11 +300,10 @@ const main = async (): Promise<void> => {
     // What the killed worker left behind. This is the scenario phase 3.1 was
     // written for: without a crash checkpoint the successor has nothing but the
     // prompt, and re-executes every tool the dead worker already ran.
-    const checkpointAtKill = await pool.query<{ recorded: number }>(
-      `SELECT COALESCE(jsonb_array_length(
-                jsonb_path_query_array(crash_state, '$.toolResults.keyvalue()')), 0) AS recorded
-         FROM run_checkpoints WHERE run_id = $1::uuid AND crash_state IS NOT NULL`, [runId],
-    )
+    const { loadCrashCheckpoint } = await import('../src/run/execute/crash-checkpoint.js')
+    const checkpointAtKill = await loadCrashCheckpoint(prisma, runId, {
+      activeVersion: ENCRYPTION_KEY_VERSION, keys: JSON.parse(ENCRYPTION_KEY_RING) as Record<string, string>,
+    })
     // The abandoned job keeps its five-minute lease, held by a dead process.
     // Production waits that out; the smoke expires it to re-claim in-window.
     await pool.query(
@@ -324,9 +323,9 @@ const main = async (): Promise<void> => {
       `${contents.length} agent message(s) after ${claims.rows[0]?.attempt ?? 0} claim(s),`
       + ` run ${status}, killed worker-${executor + 1}`)
     check('(d) the killed worker left a crash checkpoint to resume from',
-      (checkpointAtKill.rowCount ?? 0) === 1,
-      `${checkpointAtKill.rowCount ?? 0} crash checkpoint row(s) at kill,`
-      + ` ${checkpointAtKill.rows[0]?.recorded ?? 0} tool result(s) recorded`)
+      checkpointAtKill !== null,
+      `${checkpointAtKill ? 1 : 0} crash checkpoint row(s) at kill,`
+      + ` ${Object.keys(checkpointAtKill?.toolResults ?? {}).length} tool result(s) recorded`)
 
     const stranded = await pool.query(
       `SELECT r.id FROM runs r

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { initialGoalBudget } from '@nessie/team-admin'
 import { currentExecutorToken } from './lifecycle.js'
 import { createInvocationFixture, fixtureSql } from './run-invocation.fixture.js'
-import { encodeCrashState, decodeCrashArchive } from './crash-state-codec.js'
+import { encodeCrashState, decodeCrashState, checkpointPurpose } from './crash-state-codec.js'
 import type { LoopResumeState } from '../loop-resume.js'
 
 /** The authorization fixture still must prove its transcript write before progression. */
@@ -11,8 +11,8 @@ export const createContextCheckpointFixture = (runId: string) => {
   let state: Awaited<ReturnType<typeof encodeCrashState>> | null = null
   const write = async (value: LoopResumeState) => {
     if (!currentExecutorToken(runId)) return false
-    state = await encodeCrashState(value)
-    const restored = state.archive ? await decodeCrashArchive(state.archive) : JSON.parse(state.json!) as unknown
+    state = await encodeCrashState(value, checkpointPurpose(runId), 'fixture checkpoint root')
+    const restored = await decodeCrashState(null, state, checkpointPurpose(runId), 'fixture checkpoint root')
     assert.deepEqual(restored, JSON.parse(JSON.stringify(value)), 'checkpoint retains the admitted transcript')
     return true
   }

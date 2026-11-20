@@ -1,6 +1,7 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
 import {
   canReadSpace,
+  isSpaceInViewerTeam,
   listPageShares,
   mapPage,
   pageInclude,
@@ -229,14 +230,14 @@ export const registerKnowledgeShareRoutes = (
       return null
     }
     const space = await provider.getSpace(organizationId, page.spaceId)
-    // Personal documents are the only pages a person may hand to another
-    // person. Whose personal documents they are decides who may act, below;
-    // that a project's or a shared folder's page is not shareable at all is
-    // decided here, and is the same answer for everybody.
-    const personal = space !== null
-      && space.metadata !== null
+    const viewer = await buildViewer(actorContext)
+    if (!space || !isSpaceInViewerTeam(space, viewer)) {
+      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+      return null
+    }
+    const personal = space.metadata !== null
       && space.metadata.personal === true
-    if (!space || !personal) {
+    if (!personal) {
       sendApiError(
         reply,
         403,
@@ -245,7 +246,6 @@ export const registerKnowledgeShareRoutes = (
       )
       return null
     }
-    const viewer = await buildViewer(actorContext)
     return {
       page,
       spaceId: space.id,
@@ -453,24 +453,12 @@ export const registerKnowledgeShareRoutes = (
       return reply
     }
     const { organizationId } = actorContext.tenant
-    // A grantee declining a share ("Remove from Shared with me") is not an act
-    // in the owner's space, so it resolves before the personal-space check that
-    // would refuse them.
     const leaving = granteeUserId === actorContext.actor.actorId
-    let spaceId: string | null = null
-    if (!leaving) {
-      const target = await loadShareTarget(actorContext, pageId, reply)
-      if (!target) return reply
-      if (!target.mayManage) {
-        sendApiError(
-          reply,
-          403,
-          'POLICY_DENIED',
-          'Only the owner of this document can change who has access',
-        )
-        return reply
-      }
-      spaceId = target.spaceId
+    const target = await loadShareTarget(actorContext, pageId, reply)
+    if (!target) return reply
+    if (!leaving && !target.mayManage) {
+      sendApiError(reply, 403, 'POLICY_DENIED', 'Only the owner of this document can change who has access')
+      return reply
     }
     const removed = await removePageShare(prisma, { organizationId, pageId, granteeUserId })
     if (!removed) {
@@ -490,7 +478,7 @@ export const registerKnowledgeShareRoutes = (
       outcome: 'success',
       metadata: {
         granteeUserId,
-        spaceId: spaceId ?? removed.spaceId,
+        spaceId: removed.spaceId,
         by: leaving ? 'grantee' : 'sharer',
       },
       ...requestIds(request),

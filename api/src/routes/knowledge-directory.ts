@@ -57,7 +57,7 @@ export const registerKnowledgeDirectoryRoutes = (
     const [project, paths, share] = await Promise.all([
       prisma.project.findFirst({ where: { id: space.projectId, organizationId: actor.tenant.organizationId },
         select: { name: true } }),
-      pageAncestorPaths(prisma, { organizationId: actor.tenant.organizationId, pageIds: [page.id] }),
+      pageAncestorPaths(prisma, { organizationId: actor.tenant.organizationId, pageIds: [page.id], viewer }),
       viewer.userId ? prisma.knowledgePageShare.findUnique({ where: {
         pageId_granteeUserId: { pageId: page.id, granteeUserId: viewer.userId },
       } }) : null,
@@ -69,7 +69,8 @@ export const registerKnowledgeDirectoryRoutes = (
       mime: page.mime ?? null, sizeBytes: page.sizeBytes ?? null, createdBy: page.createdBy,
       createdAt: page.createdAt, updatedAt: page.updatedAt,
       indexing: page.indexing ?? { state: 'not_applicable' }, home }
-    return createApiResponse(KnowledgeDirectoryPageSchema.parse({ page: attachPageEnvelope(page, decision), home,
+    const visiblePage = { ...page, parentPageId: home.parentPath.at(-1)?.id ?? null }
+    return createApiResponse(KnowledgeDirectoryPageSchema.parse({ page: attachPageEnvelope(visiblePage, decision), home,
       listInSpace: canReadSpace(space, viewer),
       shared: share ? { ...virtual, access: share.access, sharedAt: share.createdAt.toISOString(),
         sharedByUserId: share.grantedByUserId } : null }))

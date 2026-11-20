@@ -119,7 +119,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
     const spacesById = new Map(spaces.map((space) => [space.id, space]))
     const paths = await pageAncestorPaths(prisma, {
       organizationId,
-      pageIds: [...pages.keys()],
+      pageIds: [...readable], viewer,
     })
     const indexing = await indexingStatesFor(prisma, [...pages.values()].map((record) => ({
       id: record.id,
