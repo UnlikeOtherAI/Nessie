@@ -15,12 +15,13 @@ const tomorrowMorning = (now: number): string => {
 }
 
 /**
- * When a message should go, in the reader's own zone. The words are fixed as
- * they stand when it is scheduled, and it goes as the person scheduling it;
- * until then it waits in Scheduled, where it can be sent now or taken back.
+ * When a message should go, in the reader's own zone. The message waits in
+ * Scheduled, where it can be sent now or taken back.
  */
-export const OutboxScheduleDialog = ({ busy, initial, name, now, onClose, onSchedule, problem }: {
+export const OutboxScheduleDialog = ({ busy, from, initial, name, now, onClose, onSchedule, problem }: {
   busy: boolean
+  /** The From address when the message is an email. */
+  from?: string
   /** The agent's suggested time, when it is still ahead. */
   initial: string | null
   /** Who it goes to. */
@@ -42,7 +43,7 @@ export const OutboxScheduleDialog = ({ busy, initial, name, now, onClose, onSche
   }
   return (
     <Dialog
-      description={t('schedule.lead', { name })}
+      description={from ? t('schedule.emailLead', { name, from }) : t('schedule.lead', { name })}
       dismissDisabled={busy}
       footer={(
         <FormActions>

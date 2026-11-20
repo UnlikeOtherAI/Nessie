@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Meta l-menu tal-Kanali juri li għad m’hemmx konverżazzjonijiet, agħżel Konverżazzjoni ġdida biex tiftaħ l-assistent u tikteb l-ewwel messaġġ tiegħek.",
     "title": "Ibda konversazzjoni",
     "steps": [
       "Iftaħ l-aġent mill-menu, jew agħfas <strong>Iftaħ konversazzjoni</strong> fuq il-paġna tiegħu.",

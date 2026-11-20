@@ -72,10 +72,12 @@
       "Agent zverejní kartu, ktorá hovorí, koľko ich pripravil. Stlačte <strong>Skontrolovať v Odchádzajúcich</strong>, alebo otvorte <strong>Clients</strong> › <strong>Odchádzajúce</strong> › <strong>Na kontrolu</strong>.",
       "Otvorte správu. Správa je prvá, s tým, komu je určená a od koho je. Pod ňou <strong>Prečo táto správa</strong> ukazuje, prečo ich agent vybral, čo zistil a dôkazy.",
       "Hotoví s časťou úvah? Stlačte jej nadpis, aby sa zložila. Zostáva zložená pri každej správe, ktorú na tomto zariadení otvoríte; stlačte ho znova, aby sa otvoril.",
+      "V e-maile vyberte v poli <strong>Od</strong> pripojenú schránku, z ktorej môžete odosielať. V poli <strong>Komu</strong> upravte alebo pridajte adresy a stlačením tlačidla <strong>Kópia</strong> pridajte príjemcov kópie. Adresy oddeľujte čiarkami.",
       "Ak chcete, upravte predmet alebo text. <strong>Vrátiť moje úpravy</strong> obnoví verziu agenta.",
       "Stlačte <strong>Odoslať e-mail</strong> alebo <strong>Odoslať text</strong>, alebo <strong>Naplánovať…</strong>, ak ju chcete odoslať neskôr. Otvorí sa ďalšia správa."
     ],
     "after": [
+      "Sledovanie otvorení je predvolene zapnuté. Pre jeden e-mail ho vypnite vedľa nadpisu správy, pre celý tím v nastaveniach klientov. V odoslaných správach vidno čas načítania obrázka. Poštová aplikácia ho môže načítať automaticky.",
       "Nie je to správne? <strong>Poslať späť agentovi…</strong> požiada o prepísanie s vašou poznámkou, ktorá môže platiť pre každú správu z tej istej žiadosti. <strong>Preskočiť</strong> jednu odloží bokom; <strong>Skontrolovať znova</strong> ju vráti.",
       "Ak chcete nastaviť agenta, ktorý skúma zoznam firiem a pre každú pripraví správu, pozri <salesAgent>Nastavenie agenta pre obchodný výskum</salesAgent>.",
       "Odchádzajúce môže čítať každý v tíme. Odoslanie správy vyžaduje človeka, ktorý na jej kanáli odpovedá. Úpravy, preskočenie a poslanie späť vyžadujú to isté, alebo to, že ste agenta o správy požiadali vy. Ostatní vidia každú správu s riadkom <strong>Tieto správy môžete čítať. Meniť a odosielať ich môže niekto, kto na tomto kanáli odpovedá.</strong>",

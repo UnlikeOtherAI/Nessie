@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Kanallar menüsünde henüz konuşma olmadığı belirtiliyorsa asistanı açıp ilk mesajınızı yazmak için Yeni konuşma’yı seçin.",
     "title": "Bir sohbet başlatın",
     "steps": [
       "Ajanı menüden açın ya da sayfasındaki <strong>Sohbeti aç</strong> düğmesine basın.",

@@ -72,10 +72,12 @@
       "Az ügynök kártyát tesz közzé, amely megmondja, hány üzenetet készített. Nyomja meg az <strong>Átnézés a Kimenő üzenetekben</strong> gombot, vagy nyissa meg a <strong>Clients</strong> › <strong>Kimenő üzenetek</strong> › <strong>Átnézésre vár</strong> menüpontot.",
       "Nyisson meg egy üzenetet. Az üzenet áll elöl, azzal, kinek szól és kitől származik. Alatta a <strong>Miért ez az üzenet</strong> megmutatja, miért ezeket a személyeket választotta az ügynök, mit talált, és a bizonyítékot.",
       "Végzett az érvelés egy részével? Nyomja meg annak címsorát, hogy összecsukja. Ez minden olyan üzenetnél összecsukva marad, amelyet ezen az eszközön megnyit; újra megnyomva kinyitható.",
+      "E-mailnél a <strong>Feladó</strong> mezőben válassz olyan csatlakoztatott postafiókot, amelyből küldhetsz a csapat nevében. A <strong>Címzett</strong> mezőben módosíthatsz vagy hozzáadhatsz címeket, a <strong>Másolat</strong> gombbal pedig másoknak is küldhetsz másolatot. A címeket vesszővel válaszd el.",
       "Ha szeretné, szerkessze a tárgyat vagy a szöveget. A <strong>Módosításaim visszavonása</strong> visszaállítja az ügynök változatát.",
       "Nyomja meg az <strong>E-mail küldése</strong> vagy az <strong>SMS küldése</strong> gombot, vagy az <strong>Ütemezés…</strong> gombot, hogy később menjen ki. A következő üzenet nyílik meg."
     ],
     "after": [
+      "A megnyitáskövetés alapból be van kapcsolva. Egy levélnél az üzenet címe mellett, a csapatnál az ügyfélbeállításokban kapcsolhatja ki. Az elküldött leveleknél látható a kép betöltésének ideje. A levelezőprogram automatikusan is betöltheti.",
       "Nem jó? A <strong>Visszaküldés az ügynöknek…</strong> átírást kér az Ön megjegyzésével, amely ugyanabból a kérésből származó minden üzenetre vonatkozhat. A <strong>Kihagyás</strong> félretesz egyet; az <strong>Újra átnézés</strong> visszahozza.",
       "Ha olyan ügynököt állítana be, amely cégek listáját kutatja és mindegyikhez üzenetet készít, lásd: <salesAgent>Értékesítési kutató ügynök beállítása</salesAgent>.",
       "A Kimenő üzeneteket a csapat minden tagja olvashatja. Üzenet küldéséhez olyan személy kell, aki válaszol a csatornán. A szerkesztéshez, kihagyáshoz és visszaküldéshez ugyanez kell, vagy hogy Ön legyen az, aki az üzeneteket kérte az ügynöktől. Mindenki más minden üzenetet ezzel a sorral lát: <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",

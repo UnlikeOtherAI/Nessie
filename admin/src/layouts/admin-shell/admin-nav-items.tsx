@@ -269,6 +269,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
       { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
+      { path: '/comms/email-tracking', label: 'Email tracking', leading: { icon: 'message' } },
       { path: '/comms/translation-settings', label: 'Languages & translation', leading: { icon: 'message' } },
     ],
   },
@@ -284,14 +285,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    // The selected team's shared email addresses, beside its phone numbers and for the same people:
-    // added through one guided flow, then given to the agents that work in them. A team's address is
-    // the team's, so the list is the selected team's and never another's.
+    // Anyone can open their own email settings. Team addresses are managed
+    // by organisation owners and admins for the selected team.
     id: 'emailAddresses',
     heading: 'Email addresses',
     leading: { icon: 'mail' },
     items: [
-      { path: '/admin/email-addresses', label: 'Email addresses', leading: { icon: 'mail' }, visibleTo: ownerOrAdmin },
+      { path: '/admin/email-addresses', label: 'Email addresses', leading: { icon: 'mail' } },
     ],
   },
   {
@@ -405,6 +405,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   [SUPER_USERS_PATH]: 'superUsers',
   '/comms/accounts': 'clientChannels',
   '/comms/saved-replies': 'savedReplies',
+  '/comms/email-tracking': 'clientTracking',
   '/comms/translation-settings': 'clientTranslation',
   '/admin/agents': 'agents',
   '/admin/site-agents': 'siteAgents',

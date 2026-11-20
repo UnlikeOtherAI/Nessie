@@ -63,8 +63,8 @@ try {
         chevrons: header.querySelectorAll('.sidebar-menu-chevron').length,
         uppercase: getComputedStyle(header.querySelector('[data-menu-part="label"]')).textTransform,
       })))
-      // Inbox, Newsletter, Contacts, Businesses and the reader's Mailboxes.
-      assert(headerStyle.length === 5 && headerStyle.every((header) => header.chevrons === 1
+      // Outbox, Inbox, Newsletter, Outreach, Contacts, Businesses and Mailboxes.
+      assert(headerStyle.length === 7 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
       for (const destination of [dashboard]) {
@@ -161,6 +161,24 @@ try {
       await page.keyboard.press('Escape')
       await connect.waitFor({ state: 'detached' })
       await verifyMailboxOrder({ context, page, menu, shots, width })
+      const mailboxSection = menu.getByRole('button', { name: 'Mailboxes', exact: true })
+      await mailboxSection.click()
+      const emptyMail = (route) => route.fulfill({
+        contentType: 'application/json', body: JSON.stringify({ data: [] }),
+      })
+      await context.route('**/api/mail/accounts', emptyMail)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      const firstMailbox = menu.getByRole('button', { name: 'Connect your first mailbox', exact: true })
+      await firstMailbox.click()
+      await connect.waitFor()
+      await page.keyboard.press('Escape')
+      await connect.waitFor({ state: 'detached' })
+      assert(await firstMailbox.isVisible(), 'Dismissing setup hid the first mailbox action')
+      await context.unroute('**/api/mail/accounts', emptyMail)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      assert(await mailboxSection.getAttribute('aria-expanded') === 'false', 'Setup changed the saved section state')
+      await mailboxSection.click()
+      await menu.getByRole('button', { name: 'Connect a mailbox', exact: true }).waitFor()
       for (const name of ['Channels', 'Saved replies', 'Customer records']) {
         assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
       }
@@ -252,7 +270,7 @@ try {
       await menu.waitFor()
       await page.goto(`${adminUrl}/admin`, { waitUntil: 'domcontentloaded' })
       // Admin's menu is flat content homes: Clients is one row, whose home is
-      // Channels, with Saved replies and Customer records as that page's
+      // Channels, with Saved replies and Languages & translation as that page's
       // section links (admin-nav-items.tsx).
       const adminMenu = page.getByRole('navigation', { name: 'Admin', exact: true })
       const adminClients = adminMenu.getByRole('link', { name: 'Clients', exact: true })
@@ -260,14 +278,14 @@ try {
       assert(await adminClients.getAttribute('href') === '/comms/accounts', 'Admin Clients has the wrong home')
       await adminClients.click()
       await page.waitForURL((url) => url.pathname === '/comms/accounts')
-      for (const [name, path] of [['Saved replies', '/comms/saved-replies'], ['Customer records', '/comms/crm-settings']]) {
+      for (const [name, path] of [['Saved replies', '/comms/saved-replies'], ['Languages & translation', '/comms/translation-settings']]) {
         const destination = page.getByRole('main').getByRole('link', { name, exact: true })
         await destination.waitFor()
         assert(await destination.getAttribute('href') === path, `${name} has the wrong destination`)
       }
       await page.screenshot({ path: join(shots, `admin-clients-${width}.png`), fullPage: true })
       // Cold settings links seed Admin beneath the phone detail and select Admin on wider layouts.
-      for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
+      for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/translation-settings']) {
         await page.goto(`${adminUrl}${path}`, { waitUntil: 'domcontentloaded' })
         await page.reload({ waitUntil: 'domcontentloaded' })
         if (width >= 768) {

@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Þegar valmyndin Rásir sýnir að engin samtöl séu enn til skaltu velja Nýtt samtal til að opna aðstoðarmanninn og skrifa fyrstu skilaboðin þín.",
     "title": "Hefja samtal",
     "steps": [
       "Opnaðu umboðsmanninn úr valmyndinni, eða ýttu á <strong>Opna samtal</strong> á síðu hans.",

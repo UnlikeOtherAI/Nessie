@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Seguimiento de correos",
+    "label": "Registrar aperturas",
+    "policy": "Activado de forma predeterminada para el correo saliente. Al desactivarlo se borran las aperturas registradas y se desactivan los píxeles existentes. Mientras esté desactivado, los correos se enviarán sin píxel.",
+    "teamOff": "Desactivado en los ajustes de clientes",
+    "serverOff": "Este servidor necesita una dirección HTTPS pública para registrar aperturas.",
+    "adminOnly": "Los administradores del equipo pueden cambiar este ajuste.",
+    "sent": "Enviado · entrega sin confirmar",
+    "failed_address": "Devuelto · dirección no válida",
+    "failed_temporary": "Devuelto · reintentos agotados",
+    "failed_full": "Devuelto · buzón lleno",
+    "failed_policy": "Rechazado por la política de correo",
+    "failed": "Devuelto",
+    "delayed": "Entrega retrasada",
+    "delivered": "Entrega confirmada",
+    "relayed": "Retransmitido",
+    "expanded": "Reenviado a varios destinatarios",
+    "delivery_unknown": "Resultado del envío desconocido",
+    "loaded": "Imagen cargada {{time}}",
+    "pending": "Sin cargas de imagen registradas",
+    "off": "Seguimiento desactivado"
+  },
   "title": "Bandeja de salida",
   "views": {
     "to_review": "Por revisar",
@@ -39,6 +61,7 @@
     "via": "{{channel}} · preparado por {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "De",
     "title": "Por qué este mensaje",
     "to": "Para",
@@ -60,6 +83,8 @@
     "openExternal": "{{title}} (se abre en una pestaña nueva)"
   },
   "message": {
+    "addressList": "Direcciones de correo separadas por comas",
+    "invalidAddresses": "Introduce direcciones de correo válidas separadas por comas.",
     "label": "El mensaje que se enviará",
     "title": "Mensaje",
     "subject": "Asunto",
@@ -130,6 +155,7 @@
   "schedule": {
     "title": "Programar envío",
     "lead": "Elige cuándo sale el mensaje para {{name}}. Se envía en tu nombre, con el texto tal como está ahora.",
+    "emailLead": "Elige cuándo enviar el mensaje a {{name}}. Se enviará desde {{from}} con su contenido actual.",
     "when": "Enviar el",
     "help": "Las horas están en {{zone}}.",
     "past": "Elige un momento en el futuro.",

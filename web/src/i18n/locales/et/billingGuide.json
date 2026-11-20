@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Juurdepääsu taastamine",
     "text": [
+      "Telefonis kuvatakse tasuta prooviperioodi meeldetuletus navigeerimismenüü ülaosas.",
       "Kui on vaja tegutseda, kuvatakse ülariba all meeldetuletus. Arvelduse haldajad näevad makseandmeid ja tähtaegu; teistel liikmetel palutakse võtta ühendust organisatsiooni administraatoriga. Pärast tähtaega ei saa keegi organisatsioonis Nessiet kasutada, kuni kohad on tasutud. Arveldus ja väljalogimine jäävad avatuks. Tasuge, kontrollige uuesti ja korrake algset toimingut.",
       "Ka peatatud juurdepääsu korral saab meeskonna aadressi avades või uuesti laadides teate ning krediidi ja arvelduse lehele."
     ]

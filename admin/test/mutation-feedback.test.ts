@@ -72,6 +72,8 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'dialog.',
   'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
     'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
+  'pages/comms/CommsTrackingSettingsPage.tsx':
+    'A refused tracking change renders update.isError as an inline alert beneath the switch (problem.generic).',
   'components/features/person-settings/FormOfAddressField.tsx':
     'Save renders save.isError as an inline alert under the field (labels.saveFailed), on Settings › Profile and Me.',
   'components/features/person-settings/PersonColourChoice.tsx':

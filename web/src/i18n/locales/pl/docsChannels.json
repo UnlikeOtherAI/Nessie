@@ -10,7 +10,7 @@
     "items": [
       "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> wymienia każdy kanał; <strong>Dodaj kanał</strong> jest na górze.",
       "W menu Clients każdy kanał ma własny wiersz w <strong>Skrzynka</strong> › <strong>Konta</strong>.",
-      "Numery komórkowe znajdują się w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, a wspólne adresy e-mail w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>."
+      "Numery komórkowe znajdują się w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, a wspólne adresy e-mail w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Otwórz swój adres na liście adresów e-mail, aby zarządzać jego ustawieniami. Tylko właściciele i administratorzy organizacji mogą zarządzać adresami e-mail zespołu i numerami telefonów."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta.",
       "Agent czatu na stronie czyta tylko wybrane przez ciebie foldery, cokolwiek innego mógłby widzieć gdzie indziej.",
       "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
-      "Skrzynki, które połączysz jako ty, przez <strong>Połącz skrzynkę</strong> w sekcji <strong>Skrzynki</strong>, to twoja prywatna poczta. Nie są kanałem zespołu."
+      "Skrzynki, które połączysz jako ty, przez <strong>Połącz skrzynkę</strong> w sekcji <strong>Skrzynki</strong>, to twoja prywatna poczta. Nie są kanałem zespołu. Jeśli lista jest pusta, wybierz <strong>Połącz swoją pierwszą skrzynkę</strong>."
     ]
   }
 }

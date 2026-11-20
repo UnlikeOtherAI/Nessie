@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "E-Mail-Tracking",
+    "label": "Öffnungen erfassen",
+    "policy": "Für E-Mails im Postausgang standardmäßig aktiviert. Ausschalten löscht erfasste Öffnungen und deaktiviert vorhandene Pixel. Solange die Einstellung aus ist, werden E-Mails ohne Pixel gesendet.",
+    "teamOff": "In den Kundeneinstellungen ausgeschaltet",
+    "serverOff": "Dieser Server benötigt eine öffentliche HTTPS-Adresse, um Öffnungen zu erfassen.",
+    "adminOnly": "Teamadmins können diese Einstellung ändern.",
+    "sent": "Gesendet · Zustellung unbestätigt",
+    "failed_address": "Unzustellbar · ungültige Adresse",
+    "failed_temporary": "Unzustellbar · Zustellversuche beendet",
+    "failed_full": "Unzustellbar · Postfach voll",
+    "failed_policy": "Durch Mailrichtlinie abgelehnt",
+    "failed": "Unzustellbar",
+    "delayed": "Zustellung verzögert",
+    "delivered": "Zustellung bestätigt",
+    "relayed": "Weitergeleitet",
+    "expanded": "An mehrere Empfänger weitergeleitet",
+    "delivery_unknown": "Versandergebnis unbekannt",
+    "loaded": "Bild geladen {{time}}",
+    "pending": "Kein Bildabruf erfasst",
+    "off": "Tracking aus"
+  },
   "title": "Postausgang",
   "views": {
     "to_review": "Zu prüfen",
@@ -39,6 +61,7 @@
     "via": "{{channel}} · vorbereitet von {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "Von",
     "title": "Warum diese Nachricht",
     "to": "An",
@@ -60,6 +83,8 @@
     "openExternal": "{{title}} (öffnet in einem neuen Tab)"
   },
   "message": {
+    "addressList": "E-Mail-Adressen durch Kommas getrennt",
+    "invalidAddresses": "Gib gültige E-Mail-Adressen ein und trenne sie durch Kommas.",
     "label": "Die zu sendende Nachricht",
     "title": "Nachricht",
     "subject": "Betreff",
@@ -130,6 +155,7 @@
   "schedule": {
     "title": "Senden planen",
     "lead": "Wählen Sie, wann die Nachricht an {{name}} hinausgeht. Sie wird in Ihrem Namen gesendet, mit dem Text, wie er jetzt ist.",
+    "emailLead": "Wählen Sie, wann die Nachricht an {{name}} gesendet werden soll. Sie wird von {{from}} mit dem aktuellen Inhalt gesendet.",
     "when": "Senden um",
     "help": "Zeiten gelten in {{zone}}.",
     "past": "Wählen Sie einen Zeitpunkt in der Zukunft.",

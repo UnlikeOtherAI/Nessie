@@ -246,6 +246,9 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         id: ids.mailbox, label: 'New support', address: 'new@example.com', teamId: ids.team,
       }],
     })
+    if (pathname === '/api/comms/translation/settings' && method === 'GET') return json(route, {
+      teamId: ids.team, enabled: false, modelTier: null, revision: 1, canManage: true, availableTiers: [],
+    })
     if (pathname === '/api/comms/endpoints' && method === 'POST') {
       enrolled = { ...endpoint, id: ids.mailbox, label: 'New support', address: 'new@example.com',
         mailboxConnectionId: ids.mailbox, status: 'read_only', canReply: false,

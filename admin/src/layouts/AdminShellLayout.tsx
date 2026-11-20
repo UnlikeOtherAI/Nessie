@@ -415,6 +415,7 @@ const AuthenticatedAdminShellLayout = () => {
                   )}
 
                   <BillingAccessNotice query={billingAccess} onBilling={shell.pathname.startsWith('/admin/billing')}
+                    inNavigationMenu={phoneRootUsesListAsPage}
                     bannerTarget={hideTopBar && !nativeShell ? noticeTarget : null} />
                   <div className="admin-shell">
                     {!mobileLayout && (

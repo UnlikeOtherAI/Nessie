@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Recuperar o acesso",
     "text": [
+      "No telemóvel, o lembrete do período de avaliação gratuito aparece no topo do menu de navegação.",
       "Quando é preciso agir, aparece um lembrete abaixo da barra superior. Os gestores de faturação veem os detalhes e os prazos de pagamento; os restantes membros devem contactar o administrador da organização. Após o prazo, ninguém na organização pode usar a Nessie até os lugares serem pagos. A faturação e o fim de sessão continuam disponíveis. Pague, verifique novamente e repita a ação original.",
       "Mesmo com o acesso suspenso, abrir ou recarregar o endereço da equipa permite aceder ao aviso e a Créditos e faturação."
     ]

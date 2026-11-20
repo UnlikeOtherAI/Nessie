@@ -699,6 +699,7 @@ when one changes, the same turn updates it, not this section.
 - **An outreach batch is one message on one Clients channel, approved once and sent as one conversation message
   per recipient; an unknown outcome is never resent.** Read [`docs/standards/outreach.md`](docs/standards/outreach.md) first; its local headless journey is `test:e2e:outreach`.
 - **The Outbox holds one agent-prepared message per person; preparing sends nothing, and only a person's Send or schedule sends.** Read [`docs/standards/clients-outbox.md`](docs/standards/clients-outbox.md) before writing code here.
+- Outbox tracking tools require `clients_read` to read the team setting and `clients_write` to change it or a draft. Changing the team setting also requires team management access. Changing a draft requires edit access and its current revision. Turning tracking off for the team retires its issued pixels and deletes recorded opens. See [Outbox email tracking](docs/standards/clients-outbox.md#tracking-outbox-email).
 - **A contact form is a signup form's machinery with its own submissions, and its list requires consent.**
   Read [`docs/standards/contact-forms.md`](docs/standards/contact-forms.md)
   before writing code here.

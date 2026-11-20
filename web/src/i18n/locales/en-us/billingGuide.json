@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Restore access",
     "text": [
+      "On a phone, look for the free trial reminder at the top of the navigation menu.",
       "When action is needed, a reminder appears below the screen bar. Billing managers see payment details and deadlines; other members are asked to contact their organization administrator. After the seat deadline, nobody in the organization can use Nessie until the seats are paid. Credits and billing and Sign out remain available. Complete payment, check again, then retry your original action.",
       "Opening or reloading your team address still lets you reach the access notice and Credits and billing while access is paused."
     ]

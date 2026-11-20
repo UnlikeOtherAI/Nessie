@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "When the Channels menu says “No conversations yet”, choose “New conversation” to open the assistant and write your first message.",
     "title": "Start a conversation",
     "steps": [
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",

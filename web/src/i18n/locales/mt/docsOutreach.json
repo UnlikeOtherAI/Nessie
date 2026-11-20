@@ -72,10 +72,12 @@
       "L-aġent jippubblika kartuna li tgħid kemm ħejja. Agħfas <strong>Irrevedi fl-Outbox</strong>, jew iftaħ <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Biex tirrevedi</strong>.",
       "Iftaħ messaġġ. Il-messaġġ jiġi l-ewwel, b’min hu għalih u min jibagħtu. Taħtu, <strong>Għala dan il-messaġġ</strong> juri għaliex l-aġent għażel lilhom, x’sab u l-evidenza.",
       "Lest b’parti mir-raġunament? Agħfas l-intestatura tagħha biex tagħlaqha. Tibqa’ magħluqa għal kull messaġġ li tiftaħ fuq dan it-tagħmir; agħfasha għal darb’oħra biex tiftaħha.",
+      "F’email, agħżel f’<strong>Minn</strong> kaxxa tal-posta konnessa li għandek permess tibgħat minnha. Ibdel jew żid indirizzi f’<strong>Sa</strong> u agħfas <strong>Cc</strong> biex tibgħat kopja lil ħaddieħor. Ifred l-indirizzi bil-virgoli.",
       "Editja s-suġġett jew it-test jekk trid. <strong>Erġa’ lura l-modifiki tiegħi</strong> iqiegħed lura l-verżjoni tal-aġent.",
       "Agħfas <strong>Ibgħat email</strong> jew <strong>Ibgħat test</strong>, jew <strong>Skeda…</strong> biex tibgħatu aktar tard. Il-messaġġ li jmiss jinfetaħ."
     ],
     "after": [
+      "It-traċċar tal-ftuħ ikun mixgħul awtomatikament. Itfih ħdejn it-titlu tal-messaġġ għal email waħda jew fis-settings tal-klijenti għat-tim kollu. Fil-messaġġi mibgħuta tara meta ttellgħet l-immaġni. L-app tal-posta tista’ ttellagħha awtomatikament.",
       "Mhux sewwa? <strong>Ibgħat lura lill-aġent…</strong> jitlob kitba mill-ġdid bin-nota tiegħek, li tista’ tapplika għal kull messaġġ mill-istess talba. <strong>Aqbeż</strong> iqiegħed wieħed fil-ġenb; <strong>Irrevedi mill-ġdid</strong> iġibu lura.",
       "Biex tistabbilixxi aġent li jirriċerka lista ta’ kumpaniji u jħejji messaġġ għal kull waħda, ara <salesAgent>Waqqaf aġent għar-riċerka tal-bejgħ</salesAgent>.",
       "Kulħadd fit-tim jista’ jaqra l-Outbox. Biex tibgħat messaġġ teħtieġ persuna li twieġeb fuq il-kanal tiegħu. Biex teditja, taqbeż u tibgħat lura jinħtieġ l-istess, jew li tkun il-persuna li talbet il-messaġġi lill-aġent. Kull persuna oħra tara kull messaġġ bil-linja <strong>Tista’ taqra dawn il-messaġġi. Min iwieġeb fuq dan il-kanal jista’ jibdelhom u jibgħathom.</strong>",

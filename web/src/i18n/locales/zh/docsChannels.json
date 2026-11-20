@@ -10,7 +10,7 @@
     "items": [
       "<strong>管理后台</strong> › <strong>客户</strong> › <strong>渠道</strong>列出所有渠道，顶部有<strong>添加渠道</strong>。",
       "在“客户”菜单中，每个渠道在<strong>收件箱</strong> › <strong>账户</strong>下都有自己的一行。",
-      "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮箱地址位于<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下。"
+      "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮箱地址位于<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下。 打开电子邮件地址列表中的个人地址，即可管理其设置。只有组织所有者和管理员可以管理团队电子邮件地址和电话号码。"
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook 和 Instagram 只允许在客户最后一条消息之后的 24 小时内回复。",
       "网站聊天智能体只读取你选定的文件夹，无论它在其他地方还可能看到什么。",
       "一个智能体对同一段对话每小时最多发送 8 条自动回复，每天最多 30 条。",
-      "你以自己的身份连接的邮箱（在<strong>邮箱</strong>下使用<strong>连接邮箱</strong>）属于你个人的邮件，并非团队渠道。"
+      "你以自己的身份连接的邮箱（在<strong>邮箱</strong>下使用<strong>连接邮箱</strong>）属于你个人的邮件，并非团队渠道。 如果列表为空，请选择<strong>连接你的第一个邮箱</strong>。"
     ]
   }
 }

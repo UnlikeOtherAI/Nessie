@@ -16,6 +16,7 @@ import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
+import { recordOutboxDeliveryReport } from './outbox/delivery-report.js'
 import { recordNewsletterDeliveryReport } from './newsletter-send-bounce.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 import { queueCommsMessageScreening } from './comms-records.js'
@@ -348,6 +349,8 @@ export const syncCommsMailboxEndpoint = async (
           // A newsletter that came back is settled on its recipient, once: here,
           // where the notification is first stored (docs/standards/newsletter.md).
           if (kind === 'inbound' && message.deliveryReport) {
+            await recordOutboxDeliveryReport(tx, { connectionId: accountId, endpointId: endpoint.id,
+              teamId: endpoint.teamId, report: message.deliveryReport })
             await recordNewsletterDeliveryReport(tx, {
               organizationId: input.organizationId, report: message.deliveryReport, teamId: endpoint.teamId,
             })

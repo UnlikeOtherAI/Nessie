@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klien</strong> › <strong>Saluran</strong> mencantumkan setiap saluran, dengan <strong>Tambah saluran</strong> di bagian atas.",
       "Di menu Klien, setiap saluran memiliki barisnya sendiri di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>.",
-      "Nomor seluler berada di <strong>Admin</strong> › <strong>Nomor telepon</strong>, dan alamat email bersama di <strong>Admin</strong> › <strong>Alamat email</strong>."
+      "Nomor seluler berada di <strong>Admin</strong> › <strong>Nomor telepon</strong>, dan alamat email bersama di <strong>Admin</strong> › <strong>Alamat email</strong>. Buka alamat Anda sendiri di daftar alamat email untuk mengelola pengaturannya. Hanya pemilik dan admin organisasi yang dapat mengelola alamat email tim dan nomor telepon."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook dan Instagram mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan.",
       "Agen obrolan situs web hanya membaca folder yang Anda pilih, apa pun lainnya yang mungkin dilihatnya di tempat lain.",
       "Agen mengirim paling banyak 8 balasan otomatis per jam dan 30 per hari ke satu percakapan.",
-      "Kotak surat yang Anda hubungkan atas nama diri sendiri, dengan <strong>Hubungkan kotak surat</strong> di bawah <strong>Kotak surat</strong>, adalah surat pribadi Anda. Kotak surat itu bukan saluran tim."
+      "Kotak surat yang Anda hubungkan atas nama diri sendiri, dengan <strong>Hubungkan kotak surat</strong> di bawah <strong>Kotak surat</strong>, adalah surat pribadi Anda. Kotak surat itu bukan saluran tim. Jika daftar masih kosong, pilih <strong>Hubungkan kotak surat pertama Anda</strong>."
     ]
   }
 }

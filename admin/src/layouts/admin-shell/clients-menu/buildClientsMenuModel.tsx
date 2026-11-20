@@ -172,9 +172,9 @@ export type ClientsMenuInput = {
 
 /**
  * Clients' work destinations; configuration lives in Admin's Clients group.
- * A row is drawn only where it opens onto something: Mailboxes once the
- * reader has a mailbox of their own, one row each, Merge suggestions while
- * there is one to answer, Locations under the Businesses they belong to
+ * Mailboxes offers the first connection or opens the reader's mailboxes.
+ * Merge suggestions appear while there is one to answer, and Locations
+ * sit under the Businesses they belong to
  * (dashboard.md §3).
  */
 export const buildClientsMenuModel = ({
@@ -320,6 +320,7 @@ export const buildClientsMenuModel = ({
       ) : undefined,
     }
   })
+  const hasMailboxes = mailboxRows.length > 0
 
   // Contacts' own lists: the people, one team's lifecycle stages of them, the
   // contacts still to be put in the CRM, the team's lists, and the merge
@@ -499,17 +500,18 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
-    // A mailbox read as oneself is a door only for somebody who has one; for
-    // everyone else the section would open onto "nothing is connected".
-    ...(mailboxRows.length > 0
+    // An empty list offers setup once the read succeeds. Keep that action
+    // visible even if the reader previously collapsed their mailbox list.
+    ...(mailboxes
       ? [{
           header: {
-            action: {
+            action: hasMailboxes ? {
               icon: 'plus' as const,
               id: 'connect-mailbox',
               label: t.comms('navigation.connectMailbox'),
               onPress: onConnectMailbox,
-            },
+            } : undefined,
+            collapsible: hasMailboxes,
             label: t.comms('navigation.mailboxes'),
           },
           id: 'mailboxes',
@@ -523,10 +525,16 @@ export const buildClientsMenuModel = ({
                 t.comms('menu.reorderPosition', { label, position, total: count }),
               cancelled: (label: string) => t.comms('menu.reorderCancelled', { label }),
             } : undefined,
-            items: [
+            items: hasMailboxes ? [
               page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
               ...mailboxRows,
-            ],
+            ] : [{
+              id: 'mailboxes:connect-first',
+              kind: 'row' as const,
+              label: t.comms('navigation.connectFirstMailbox'),
+              leading: { icon: 'plus' as const },
+              onSelect: onConnectMailbox,
+            }],
             status: 'ready' as const,
           },
         }]

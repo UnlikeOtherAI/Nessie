@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Jika menu Kanal menunjukkan bahwa belum ada percakapan, pilih Percakapan baru untuk membuka asisten dan menulis pesan pertama Anda.",
     "title": "Mulai percakapan",
     "steps": [
       "Buka agen dari menu, atau tekan <strong>Buka percakapan</strong> di halamannya.",

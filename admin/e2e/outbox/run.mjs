@@ -50,7 +50,7 @@ const SCREENS = [
 ]
 
 const widths = (process.env.OUTBOX_WIDTHS ?? '1280,390').split(',').map(Number)
-const admin = await startAdmin({ reuseExisting: true })
+const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_OUTBOX_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 const errors = []
 const OTHER_SUBJECT = 'A word from another reviewer' // e2e/outbox/mock-api.ts → OTHER_SUBJECT
@@ -67,7 +67,7 @@ const assertFolds = async (tab, width, expected, when) => {
 }
 const assertMessageFirst = async (tab, width) => {
   const top = async (locator) => (await locator.boundingBox())?.y ?? Number.NaN
-  const to = await top(tab.locator('main').getByText('sarah@crown-anchor.example').first())
+  const to = await top(tab.getByRole('textbox', { name: 'To', exact: true }))
   const subject = await top(tab.getByRole('textbox', { name: 'Subject' }))
   const reasoning = await top(tab.locator('main').getByRole('heading', { name: 'Why this message' }))
   if (!(to < subject && subject < reasoning)) {
@@ -92,6 +92,19 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, false)
     }
 
+    const opens = tab.getByRole('switch', { name: 'Track opens' })
+    await tab.goto(FIXTURE + '?' + page('/comms/email-tracking'))
+    await opens.waitFor()
+    if (!await opens.isChecked()) throw new Error('Team tracking should start on')
+    await shoot(tab, 'tracking-settings-' + width + '.png', false)
+    await opens.click()
+    await tab.waitForFunction(() => document.querySelector('[role=switch]')?.getAttribute('aria-checked') === 'false')
+    await tab.goto(FIXTURE + '?' + page(item('red-lion')))
+    await opens.waitFor()
+    if (!await opens.isChecked()) throw new Error('Email tracking should start on')
+    await opens.click()
+    if (await opens.isChecked()) throw new Error('Email tracking stayed on')
+
     // The message comes first, then the reasoning; a part folded on one message stays folded on the next one
     // and after a reload, and opens again from the same row.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
@@ -105,13 +118,13 @@ try {
     await shoot(tab, `folds-collapsed-${width}.png`, false)
     if (width >= 768) await tab.locator('main').getByText('The Red Lion').first().click()
     else await tab.goto(`${FIXTURE}?${page(item('red-lion'))}`)
-    await see(tab, 'priya@redlion.example')
+    await tab.getByRole('textbox', { name: 'To', exact: true }).waitFor()
     await assertFolds(tab, width, ['reason', 'evidence'], 'on the next message')
     // The fixture's address names the message it opens, and a click in the list moves only the app's own route,
     // so the wide layout reloads the Red Lion from its own address.
     if (width >= 768) await tab.goto(`${FIXTURE}?${page(item('red-lion'))}`)
     else await tab.reload()
-    await see(tab, 'priya@redlion.example')
+    await tab.getByRole('textbox', { name: 'To', exact: true }).waitFor()
     await assertFolds(tab, width, ['reason', 'evidence'], 'after a reload')
     await foldRow(tab, 'findings').click()
     await assertFolds(tab, width, ['reason', 'findings', 'evidence'], 'after opening it again')
@@ -131,9 +144,30 @@ try {
     await subject.fill('A guest ale from three miles up the road')
     await see(tab, 'You edited this message.')
     await shoot(tab, `edited-${width}.png`, false)
-    await tab.getByRole('button', { name: 'Send email', exact: true }).click()
-    await see(tab, 'Sent to The Crown & Anchor. Now showing')
+    const to = tab.getByRole('textbox', { name: 'To', exact: true })
+    const cc = tab.getByRole('textbox', { name: 'Cc', exact: true })
+    const sendEmail = tab.getByRole('button', { name: 'Send email', exact: true })
+    const from = tab.getByRole('combobox', { name: 'From' })
+    await from.selectOption({ label: 'orders@rush.example' })
+    if (await from.getByRole('option', { name: 'read-only@rush.example' }).count()) {
+      throw new Error('A mailbox without sending access appeared in From')
+    }
+    if (await cc.count()) throw new Error('Cc was revealed before pressing its button')
+    await tab.getByRole('button', { name: 'Cc', exact: true }).click()
+    await cc.fill('invalid')
+    await see(tab, 'Enter valid email addresses')
+    if (await sendEmail.isEnabled()) throw new Error('Send was enabled with an invalid Cc')
+    await cc.fill('owner@crown-anchor.example')
+    await to.fill('manager@crown-anchor.example, team@crown-anchor.example')
+    await sendEmail.click()
+    await see(tab, 'Sent to manager@crown-anchor.example, team@crown-anchor.example.')
     await shoot(tab, `after-send-${width}.png`, false)
+    if (width >= 768) {
+      await tab.getByRole('link', { name: /^Sent/u }).click()
+      await tab.locator('main').getByText('The Crown & Anchor').first().click()
+      await see(tab, 'owner@crown-anchor.example')
+      await see(tab, 'orders@rush.example')
+    }
 
     // Scheduling asks when, says when it goes, and the message waits in Scheduled until then.
     await tab.goto(`${FIXTURE}?${page(item('plough'))}`)
@@ -150,6 +184,20 @@ try {
       await see(tab, 'scheduled by Alex Example')
       await tab.getByRole('button', { name: 'Cancel schedule' }).waitFor()
     }
+
+    await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
+    await see(tab, 'Why Rush Sales chose them')
+    await opens.click()
+    await from.selectOption({ label: 'orders@rush.example' })
+    await to.fill('manager@crown-anchor.example')
+    await tab.getByRole('button', { name: 'Cc', exact: true }).click()
+    await cc.fill('owner@crown-anchor.example')
+    if (await opens.isChecked()) throw new Error('Addressing edits switched open tracking back on')
+    await tab.getByRole('button', { name: 'Schedule…' }).click()
+    await tab.getByRole('dialog').getByText(/sent from orders@rush\.example/u).waitFor()
+    await tab.getByRole('dialog').getByText(/^Goes to manager@crown-anchor.example/u).waitFor()
+    await tab.getByRole('dialog').getByRole('button', { name: 'Schedule', exact: true }).click()
+    await tab.getByRole('dialog').waitFor({ state: 'detached' })
 
     // A send that did not leave stays on the message and says why.
     await tab.goto(`${FIXTURE}?${page(item('plough'), 'state=held')}`)

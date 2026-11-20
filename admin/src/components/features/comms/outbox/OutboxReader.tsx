@@ -11,7 +11,10 @@ import { OutboxMessageEditor } from './OutboxMessageEditor'
 import { OutboxReasoning } from './OutboxReasoning'
 import { OutboxScheduleDialog } from './OutboxScheduleDialog'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
-import { outboxConversationPath, outboxSuggestedTime, type OutboxItem, type OutboxMessage } from './outbox-model'
+import {
+  outboxAddressFields, outboxConversationPath, outboxDeliveryName, outboxSelectedSender, outboxSuggestedTime,
+  type OutboxEmailSender, type OutboxItem, type OutboxMessage,
+} from './outbox-model'
 
 /** Send names its channel, so nobody presses it thinking a text is an email. */
 const SEND_LABEL = { email: 'actions.sendEmail', sms: 'actions.sendSms' } as const
@@ -37,7 +40,7 @@ export type OutboxReaderActions = {
  * and can be sent now or taken back; an answered one says what happened.
  */
 export const OutboxReader = ({
-  actions, busy = false, item, justSent, now, othersWaiting, problem, signature,
+  actions, busy = false, item, justSent, now, othersWaiting, problem, senders, signature,
 }: {
   /** The company signature the email will leave with, drawn under its body while it waits. */
   signature?: ReactNode
@@ -51,6 +54,7 @@ export const OutboxReader = ({
   othersWaiting: number
   /** Why the last answer was refused. */
   problem?: string
+  senders?: readonly OutboxEmailSender[]
 }) => {
   const { t, i18n } = useTranslation('commsOutbox')
   const { t: comms } = useTranslation('comms')
@@ -60,6 +64,11 @@ export const OutboxReader = ({
   const someone = (by: string | null) => by ?? t('notice.someone')
   const title = item.recipient.business ?? item.recipient.name
   const waiting = item.status === 'to_review'
+  const email = item.channel === 'email'
+  const sender = email ? outboxSelectedSender(item, senders) : undefined
+  const canSend = email && senders ? Boolean(sender) : item.canSend
+  const addressing = waiting && email ? outboxAddressFields(item) : undefined
+  const invalidAddresses = addressing?.invalidTo || addressing?.invalidCc
   // What the reader may do comes from the server per item; a control they cannot use is not drawn.
   const answering = (waiting || item.status === 'scheduled') && item.canChange
   const suggested = waiting ? outboxSuggestedTime(item, now) : null
@@ -144,11 +153,12 @@ export const OutboxReader = ({
               </span>
             </Notice>
           ) : null}
-          {answering && !item.canSend ? (
+          {answering && !canSend ? (
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
         <OutboxMessageEditor editable={waiting && item.canChange && !busy} item={item} onChange={actions.onChange}
+          senders={senders}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
@@ -172,14 +182,16 @@ export const OutboxReader = ({
             </button>
           )}
           <span className="flex-1" />
-          {item.canSend && waiting ? (
-            <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => setDialog('schedule')}
+          {canSend && waiting ? (
+            <button className="admin-button admin-button-secondary" disabled={busy || invalidAddresses}
+              onClick={() => setDialog('schedule')}
               type="button">
               {t('actions.schedule')}
             </button>
           ) : null}
-          {item.canSend ? (
-            <button className="admin-button admin-button-primary" disabled={busy} onClick={actions.onSend} type="button">
+          {canSend ? (
+            <button className="admin-button admin-button-primary" disabled={busy || invalidAddresses}
+              onClick={actions.onSend} type="button">
               {item.status === 'scheduled' ? t('actions.sendNow') : t(SEND_LABEL[item.channel])}
             </button>
           ) : null}
@@ -198,8 +210,9 @@ export const OutboxReader = ({
       {dialog === 'schedule' ? (
         <OutboxScheduleDialog
           busy={busy}
+          from={email ? sender?.address ?? item.from : undefined}
           initial={suggested}
-          name={title}
+          name={outboxDeliveryName(item)}
           now={now}
           onClose={() => setDialog(null)}
           onSchedule={(sendAt) => void answer(() => actions.onSchedule(sendAt))}

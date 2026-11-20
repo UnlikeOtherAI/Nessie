@@ -10,7 +10,7 @@
     "items": [
       "<strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Rásir</strong> listar allar rásir, með <strong>Bæta við rás</strong> efst.",
       "Í valmynd Viðskiptavina er hver rás með sína eigin línu undir <strong>Pósthólf</strong> › <strong>Reikningar</strong>.",
-      "Farsímanúmer eru undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>, og sameiginleg netföng undir <strong>Stjórnun</strong> › <strong>Netföng</strong>."
+      "Farsímanúmer eru undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>, og sameiginleg netföng undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Opnaðu þitt eigið netfang á listanum yfir netföng til að breyta stillingum þess. Aðeins eigendur og stjórnendur fyrirtækisins geta stýrt netföngum teymisins og símanúmerum."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook og Instagram leyfa svar innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins.",
       "Umboðsmaður spjalls á vefsíðu les aðeins möppurnar sem þú valdir, hvað sem annað hann kann að sjá annars staðar.",
       "Umboðsmaður sendir í mesta lagi 8 sjálfvirk svör á klukkustund og 30 á dag í eitt samtal.",
-      "Pósthólf sem þú tengir sem sjálfan þig, með <strong>Tengja pósthólf</strong> undir <strong>Pósthólf</strong>, eru þinn eigin póstur. Þau eru ekki rás teymisins."
+      "Pósthólf sem þú tengir sem sjálfan þig, með <strong>Tengja pósthólf</strong> undir <strong>Pósthólf</strong>, eru þinn eigin póstur. Þau eru ekki rás teymisins. Ef listinn er tómur skaltu velja <strong>Tengja fyrsta pósthólfið þitt</strong>."
     ]
   }
 }

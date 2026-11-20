@@ -8,6 +8,8 @@ import {
   CommsSourceAuthorityError,
   CustomerProviderError,
   NewsletterError,
+  OutboxError,
+  SelectedTeamManagementError,
   OutreachError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
@@ -21,6 +23,7 @@ import { createContactServiceDeps, type ContactServiceDeps } from '../services/c
 import { ContactActionError } from '../services/comms/contacts/errors.js'
 import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import { CommsReplyFailure } from '../services/comms/reply.js'
+import type { OutboxDeps } from '../services/comms/outbox.js'
 import { CommsSmsSendFailure } from '../services/comms/sms-send.js'
 import { createCommsEndpointServiceAccess } from '../services/comms/endpoint-services.js'
 import {
@@ -31,6 +34,7 @@ import { OutreachForbiddenError } from '../services/comms/outreach/authority.js'
 import type { OutreachServices } from '../services/comms/outreach/services.js'
 import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
+import { outboxTrackingSettings } from '../services/comms/outbox-tracking.js'
 import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
 
 /**
@@ -45,6 +49,8 @@ import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.j
  * (docs/standards/clients-meta-channels.md).
  */
 export type McpClientsRuntime = {
+  trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
+    Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
   contacts: ContactServiceDeps
   outreach: OutreachServices
@@ -53,6 +59,7 @@ export type McpClientsRuntime = {
   endpointAgents?: CommsEndpointAgentAccess
   whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
+  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory'>
   send: {
     encryptionSecret: RouteDeps['encryptionKeyRing']
     fileService: FileService
@@ -68,6 +75,7 @@ export const createMcpClientsRuntime = (
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
     logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
+  trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
@@ -76,6 +84,7 @@ export const createMcpClientsRuntime = (
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
   modelClient: deps.sharedModelClient ?? null,
+  outbox: { uoaAssuranceResolver: deps.uoaAssuranceResolver, uoaIdentityDirectory: deps.uoaIdentityDirectory },
   outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),
   services: createCommsEndpointServiceAccess(deps),
   endpointAgents: createCommsEndpointAgentAccess(deps),
@@ -116,7 +125,12 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
  * show, never an internal error string. Anything else is rethrown and
  * reported by the server as a logged failure.
  */
-export const clientsRefusal = (error: unknown): { code: string; error: string } => {
+type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
+
+export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof OutboxError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
@@ -125,6 +139,7 @@ export const clientsRefusal = (error: unknown): { code: string; error: string } 
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError
+    || error instanceof OutboxError || error instanceof SelectedTeamManagementError
     || error instanceof CommsTranslationError
     || error instanceof CommsEndpointServiceError
     || error instanceof CommsEndpointAgentError
@@ -142,7 +157,7 @@ export const clientsRefusal = (error: unknown): { code: string; error: string } 
 }
 
 /** Run a Clients call, answering a named refusal as a result. */
-export const clientsCall = async <T>(work: () => Promise<T>): Promise<T | { code: string; error: string }> => {
+export const clientsCall = async <T>(work: () => Promise<T>): Promise<T | ClientsRefusal> => {
   try {
     return await work()
   } catch (error) {

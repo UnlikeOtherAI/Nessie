@@ -918,14 +918,16 @@
       "signature": "Signature d'entreprise"
     },
     "add": "Ajouter une adresse",
+    "connectPersonal": "Connecter une boîte mail personnelle",
     "back": "Retour aux adresses e-mail",
-    "empty": "Aucune adresse e-mail. Connectez une boîte dans vos paramètres ou ajoutez une adresse de votre équipe.",
-    "adminRequired": "Seuls les propriétaires et les administrateurs de l’organisation peuvent ajouter des adresses e-mail. Demandez à l’un d’eux si votre équipe en a besoin.",
+    "empty": "Aucune adresse e-mail pour le moment. Connectez une boîte mail personnelle ou ajoutez une adresse d’équipe.",
+    "adminRequired": "Seuls les propriétaires et les administrateurs de l’organisation peuvent ajouter des adresses e-mail d’équipe.",
     "chooseTeam": "Choisissez d’abord une équipe : une adresse e-mail appartient à l’équipe dans laquelle vous travaillez.",
     "loading": "Chargement des adresses e-mail…",
     "loadError": "Impossible de charger les adresses e-mail.",
     "helpTitle": "Fonctionnement",
     "help": "Vos comptes de messagerie connectés et les adresses partagées de cette équipe. Les messages personnels restent privés. Les agents doivent déjà avoir accès ; le routage ne modifie pas les droits d’envoi.",
+    "personalHelp": "Connectez votre propre boîte mail et ouvrez son adresse pour accéder à ses réglages. Votre courrier personnel reste privé.",
     "wizard": {
       "agentsTitle": "Quels agents peuvent l’utiliser ?",
       "agentsLead": "Choisissez qui travaille dans {{address}}. Chaque e-mail qu’un agent envoie depuis cette adresse attend votre approbation.",

@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Keď sa v ponuke Kanály zobrazí, že zatiaľ nemáte žiadne konverzácie, vyberte Nová konverzácia. Otvorí sa asistent, ktorému môžete napísať prvú správu.",
     "title": "Začnite konverzáciu",
     "steps": [
       "Otvorte agenta z menu alebo stlačte <strong>Otvoriť konverzáciu</strong> na jeho stránke.",

@@ -72,10 +72,12 @@
       "Agent zveřejní kartu s tím, kolik zpráv připravil. Stiskněte <strong>Zkontrolovat v K odeslání</strong>, nebo otevřete <strong>Klienti</strong> › <strong>K odeslání</strong> › <strong>K posouzení</strong>.",
       "Otevřete zprávu. Nejdřív je samotná zpráva, s tím, komu je určena a od koho. Pod ní <strong>Proč tato zpráva</strong> ukazuje, proč ji agent vybral, co zjistil a jaké má důkazy.",
       "Máte hotovo s částí úvah? Stiskněte její nadpis a sbalte ji. Zůstane sbalená u každé zprávy, kterou na tomto zařízení otevřete; stisknutím ji znovu rozbalíte.",
+      "U e-mailu vyberte v poli <strong>Od</strong> připojenou schránku, ze které můžete za tým odesílat. V poli <strong>Komu</strong> upravte nebo přidejte adresy a tlačítkem <strong>Kopie</strong> přidejte příjemce kopie. Adresy oddělujte čárkami.",
       "Upravte předmět nebo text, pokud chcete. <strong>Vrátit mé úpravy</strong> obnoví verzi agenta.",
       "Stiskněte <strong>Odeslat e-mail</strong> nebo <strong>Odeslat text</strong>, nebo <strong>Naplánovat…</strong>, abyste ji odeslali později. Otevře se další zpráva."
     ],
     "after": [
+      "Sledování otevření je zapnuté. Pro jeden e-mail ho vypnete vedle nadpisu Zpráva, pro celý tým v nastavení klientů. U odeslané zprávy uvidíte čas načtení obrázku. Poštovní aplikace ho může načíst automaticky.",
       "Není to správně? <strong>Poslat zpět agentovi…</strong> požádá o přepsání s vaší poznámkou, která se může vztahovat na každou zprávu ze stejného požadavku. <strong>Přeskočit</strong> ji odloží; <strong>Zkontrolovat znovu</strong> ji vrátí zpět.",
       "Chcete-li nastavit agenta, který zkoumá seznam firem a pro každou připraví zprávu, viz <salesAgent>Nastavení obchodního výzkumného agenta</salesAgent>.",
       "K odeslání může číst každý v týmu. Odeslání zprávy vyžaduje člověka, který na jejím kanálu odpovídá. Úpravy, přeskočení a poslání zpět vyžadují totéž, nebo to, že jste agenta o zprávy požádali vy. Ostatní vidí každou zprávu s řádkem <strong>Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá.</strong>",

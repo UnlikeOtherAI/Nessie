@@ -72,10 +72,12 @@
       "El agente publica una tarjeta que indica cuántos preparó. Pulsa <strong>Revisar en la Bandeja de salida</strong>, o abre <strong>Clientes</strong> › <strong>Bandeja de salida</strong> › <strong>Por revisar</strong>.",
       "Abre un mensaje. Primero aparece el mensaje, con a quién va y quién lo envía. Debajo, <strong>Por qué este mensaje</strong> muestra por qué el agente los eligió, lo que encontró y las pruebas.",
       "¿Terminaste con una parte del razonamiento? Pulsa su encabezado para plegarla. Permanece plegada para cada mensaje que abras en este dispositivo; púlsala de nuevo para desplegarla.",
+      "En un correo, elige en <strong>De</strong> un buzón conectado desde el que tengas permiso para enviar. Edita o añade direcciones en <strong>Para</strong> y pulsa <strong>Cc</strong> para enviar una copia a otras personas. Separa las direcciones con comas.",
       "Edita el asunto o el texto si quieres. <strong>Deshacer mis cambios</strong> devuelve la versión del agente.",
       "Pulsa <strong>Enviar correo</strong> o <strong>Enviar texto</strong>, o <strong>Programar…</strong> para enviarlo más tarde. Se abre el siguiente mensaje."
     ],
     "after": [
+      "El seguimiento de aperturas está activado. Desactívalo junto al título del mensaje para un correo o en los ajustes de clientes para todo el equipo. En Enviados verás cuándo se cargó la imagen. Las aplicaciones de correo pueden cargarla automáticamente.",
       "¿No está bien? <strong>Devolver al agente…</strong> pide una nueva redacción con tu nota, que puede aplicarse a todos los mensajes de la misma solicitud. <strong>Omitir</strong> lo deja a un lado; <strong>Revisar de nuevo</strong> lo devuelve.",
       "Para configurar un agente que investiga una lista de empresas y prepara un mensaje para cada una, consulta <salesAgent>Configurar un agente de investigación de ventas</salesAgent>.",
       "Todo el equipo puede leer la Bandeja de salida. Enviar un mensaje requiere una persona que responda en su canal. Editar, omitir y devolver requieren lo mismo, o ser la persona que pidió los mensajes al agente. Cualquier otra persona ve cada mensaje con la línea <strong>Puedes leer estos mensajes. Quien responde en este canal puede cambiarlos y enviarlos.</strong>",

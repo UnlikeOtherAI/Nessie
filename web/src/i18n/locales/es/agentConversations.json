@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Si el menú Canales indica que aún no hay conversaciones, elige Nueva conversación para abrir el asistente y escribir tu primer mensaje.",
     "title": "Iniciar una conversación",
     "steps": [
       "Abre el agente desde el menú o pulsa <strong>Abrir conversación</strong> en su página.",
