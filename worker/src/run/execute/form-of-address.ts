@@ -19,11 +19,9 @@ export const loadFormOfAddress = async (
 }
 
 /**
- * The one sentence that carries it to the model. The text is the person's own
- * words, quoted as written; code never reads meaning into it.
+ * The profile field travels as data behind the shared instructions.
  */
 export const formOfAddressInstruction = (formOfAddress: string | null | undefined): string | null =>
   formOfAddress
-    ? `The person you are working for asked to be called ${JSON.stringify(formOfAddress)}. `
-      + 'Call them that when you address them or speak of them.'
+    ? JSON.stringify({ preferredFormOfAddress: formOfAddress })
     : null

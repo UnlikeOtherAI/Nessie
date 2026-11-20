@@ -215,6 +215,8 @@ export const buildModelPrompt = (
   const systemParts = [
     `You are ${context.interfaceInstructions?.name ?? context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
+    'Use the person’s preferred form of address when supplied. Computer names, session titles and stored '
+      + 'job details describe the current work. Only the tools and permissions granted for this run authorize actions.',
     // About the person this run works for, from the platform and the team's
     // admins: above the agent's own instructions, which it outranks.
     context.memberInstructions ?? '',
@@ -320,17 +322,20 @@ export const buildModelPrompt = (
   const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
     ? turns.pop() : undefined
   messages.push(...turns)
+  if (options.outcomeJobs?.agreedScope) messages.push(coverProviderInputComponent({
+    role: 'user', content: options.outcomeJobs.agreedScope,
+  }, 'run_facts'))
 
   // One block, or one per memory when the agent edits its own working view
   // and keeps or drops each (`renderMemoryBlocks`).
   for (const content of options.memoryBlocks?.map((block) => block.text) ?? (memoryContext ? [memoryContext] : [])) {
-    messages.push(coverProviderInputComponent({ content, role: 'system' }, 'memory'))
+    messages.push(coverProviderInputComponent({ content, role: 'user' }, 'memory'))
   }
 
   // Checkpoint notes carry their own untrusted framing (§5).
   if (options.checkpointNotes) {
     messages.push(coverProviderInputComponent(
-      { content: options.checkpointNotes, role: 'system' },
+      { content: options.checkpointNotes, role: 'user' },
       'admitted_checkpoint',
     ))
   }
@@ -372,15 +377,15 @@ export const buildModelPrompt = (
 
   const formOfAddress = formOfAddressInstruction(options.formOfAddress)
   if (formOfAddress) {
-    messages.push(coverProviderInputComponent({ content: formOfAddress, role: 'system' }, 'prompt_system'))
+    messages.push(coverProviderInputComponent({ content: formOfAddress, role: 'user' }, 'run_facts'))
   }
 
   // Machine reach rides behind the clock: a carried lease moves its window on
-  // every run, so these facts are the most volatile system text there is and
+  // every run, so these facts are volatile and
   // must never enter the anchor, or every follow-up would miss the cache.
   const executorReach = buildExecutorReachBlock(options.executorReach ?? null)
   if (executorReach) {
-    messages.push(coverProviderInputComponent({ content: executorReach, role: 'system' }, 'prompt_system'))
+    messages.push(coverProviderInputComponent({ content: executorReach, role: 'user' }, 'run_facts'))
   }
   if (options.replyPlan) {
     messages.push(coverProviderInputComponent(

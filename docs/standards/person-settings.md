@@ -69,8 +69,8 @@ in both.
 When a run is set up for a person (the human whose authority it carries,
 `actorContext.actor` of type `user`), `loadFormOfAddress`
 (`worker/src/run/execute/form-of-address.ts`) reads their row in the run's
-organisation, beside recall. `buildModelPrompt` adds one system sentence,
-`formOfAddressInstruction`, quoting the text as written. It sits behind the
+organisation, beside recall. `buildModelPrompt` sends the value as a structured
+profile field in a user-role message. It sits behind the
 clock, never in the cached anchor, because a shared agent works for many
 people. A run acting for no person adds nothing. Code never reads meaning into
 the text; it only bounds its shape. It is the person's own words about

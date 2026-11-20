@@ -105,7 +105,7 @@ const isReviewEvidence = (message: ProviderMessage): boolean => {
   if (adapter === undefined) return message.role !== 'system'
   // Conversation can be a system-role email transcript. Opaque admitted crash
   // checkpoints must also survive: their original per-turn adapters are gone.
-  return adapter !== 'prompt_system' && adapter !== 'memory'
+  return adapter !== 'prompt_system' && adapter !== 'memory' && adapter !== 'run_facts'
     && adapter !== 'global_catalogue' && adapter !== 'wind_down' && adapter !== 'loop_instruction'
 }
 

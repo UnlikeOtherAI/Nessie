@@ -34,7 +34,7 @@ for (const formOfAddress of ['Mrs Carter', 'Paní Nováková', 'tomíček', 'Too
     const addressed = buildModelPrompt([], makeContext('Digit'), request, null, { now, formOfAddress })
     const found = mentions(addressed, JSON.stringify(formOfAddress))
     assert.equal(found.length, 1, 'exactly one message carries it')
-    assert.equal(found[0]!.role, 'system')
+    assert.equal(found[0]!.role, 'user')
     assert.equal(found[0]!.content, formOfAddressInstruction(formOfAddress))
     // The anchor is the same for every person a shared agent works for.
     assert.deepEqual(addressed[0], plain[0])
@@ -45,7 +45,7 @@ for (const formOfAddress of ['Mrs Carter', 'Paní Nováková', 'tomíček', 'Too
 
 test('a person who set nothing adds nothing to the prompt', () => {
   const messages = buildModelPrompt([], makeContext('Digit'), 'Hello', null, { now, formOfAddress: null })
-  assert.equal(mentions(messages, 'asked to be called').length, 0)
+  assert.equal(mentions(messages, 'preferredFormOfAddress').length, 0)
   assert.equal(formOfAddressInstruction(''), null)
 })
 

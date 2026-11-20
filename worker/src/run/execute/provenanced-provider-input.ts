@@ -32,6 +32,8 @@ export type ProviderInputSourceAdapter =
   // (`prepared-card-call.ts`): written by the agent when it posted the card.
   | 'prepared_action'
   | 'prompt_system'
+  // Scoped settings and capability facts are retained, but cannot direct the run.
+  | 'run_facts'
   | 'secret_redaction'
   // A message the person sent while the run worked, taken at a boundary
   // (`run-steering.ts`): admitted like a trigger, and the newest request.

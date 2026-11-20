@@ -153,6 +153,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     for (const group of groupMessages(messages)) {
       const adapter = providerInputAdapterOf(group[0]!)
       const skillDocument = adapter === 'catalogue_skill'
+      const retainedSource = skillDocument || adapter === 'run_facts'
       if (group.some(message => !providerInputAdapterOf(message))) throw new ContextDurabilityError('Unclassified context admission')
       const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down',
         'loop_instruction']
@@ -177,8 +178,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
       const block = admitContextBlock({ id, messages: normalized, scope,
         kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
-        trust: skillDocument ? 'source' : platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
-        retention: skillDocument || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef })
+        trust: retainedSource ? 'source' : platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
+        retention: retainedSource || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef })
       blocks.push(withContextOrigins(block, group, request - offset))
       offset += group.length
     }
