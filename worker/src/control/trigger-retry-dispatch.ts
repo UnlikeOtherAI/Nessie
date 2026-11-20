@@ -3,6 +3,7 @@ import { type PrismaClient } from '@prisma/client'
 import { INTERNAL_EVENT_DELIVERY_SOURCE, type AgentTriggerType } from '@nessie/schemas'
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
+import { isSettledScheduledOccurrence } from './scheduled-occurrence.js'
 import { queueTriggerRun } from './trigger-run.js'
 import { dispatchWebhookTrigger } from './trigger-webhook.js'
 import { readSentryWebhookSettings } from '@nessie/schemas'
@@ -64,15 +65,10 @@ export const reattemptTriggerDelivery = async (
   // its already-persisted delivery is retrying. That delivery predates the
   // pause, so it remains owed. Other disabled/error/paused triggers stop
   // retries as before, including an operator pause that retains nextRunAt.
-  const terminalScheduledOccurrence =
-    trigger?.enabled
-    && trigger.status === 'paused'
-    && trigger.nextRunAt === null
-    && (trigger.type === 'scheduled' || trigger.type === 'interval')
   if (
     !trigger
     || !trigger.enabled
-    || (trigger.status !== 'active' && !terminalScheduledOccurrence)
+    || (trigger.status !== 'active' && !isSettledScheduledOccurrence(trigger, input))
   ) {
     await prisma.agentTriggerDelivery.update({
       where: { id: input.reuseDeliveryId },

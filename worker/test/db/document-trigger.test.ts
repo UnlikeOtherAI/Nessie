@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { drainPendingThreadMessages } from '@nessie/db'
 import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
 import {
   AuthorizedActionContextSchema,
@@ -11,6 +12,8 @@ import {
   TicketWorkThreadEventSchema,
 } from '@nessie/schemas'
 
+import { revalidateQueuedRunAdmission } from '../../src/run/execute/queued-run-admission.js'
+import { loadRunContext } from '../../src/run/execute/run-context.js'
 import { runDatabaseTest } from './support.js'
 import {
   agentScope,
@@ -88,7 +91,8 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
   assert.equal(thread.title, 'Review: Login spec', 'every reader of the channel may read the page, so its title is said')
   const rows = await threadRows(prisma, thread.id)
   assert.deepEqual(rows.map((row) => row.kind), ['document_woken'])
-  assert.match(rows[0]!.content, /^Woken: a person edited the document "Login spec" \(v3, its first version you are told of\)$/)
+  assert.match(rows[0]!.content,
+    /^Woken: a person edited the document "Login spec" \(v3, its first version you are told of\)$/)
 
   // The run acts as the agent, with nobody behind it.
   const run = await prisma.run.findFirstOrThrow({ where: { threadId: thread.id } })
@@ -118,6 +122,41 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
   assert.match((await kickoffOf(prisma, secondRun.id)).content,
     new RegExp(`kb_page_diff\\(pageId="${page.id}", fromVersionId="${v3}", toVersionId="${v4}"\\)`))
   assert.ok(v1)
+})
+
+runDatabaseTest('direct and pended page reviews re-admit the delivery before inference', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const d = await seedDocumentTrigger(prisma, s)
+  const seen = new Set<string>()
+  const page = await d.provider.createPage({ ...d.scope, title: 'Review notes', body: '<p>First edit.</p>' })
+  await drainDocumentJobs(prisma, s, seen)
+  const first = await prisma.run.findFirstOrThrow({ where: { triggerId: d.documentTriggerId } })
+  const admit = async (runId: string) => {
+    const payload = await runJobFor(prisma, runId)
+    const context = await loadRunContext(prisma, payload)
+    assert.ok(context)
+    return revalidateQueuedRunAdmission(prisma, context, payload)
+  }
+  assert.equal(await admit(first.id), 'admitted')
+
+  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Second edit.</p>' })
+  await drainDocumentJobs(prisma, s, seen)
+  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Third edit.</p>' })
+  await drainDocumentJobs(prisma, s, seen)
+  await prisma.agentTrigger.update({ where: { id: d.documentTriggerId }, data: { enabled: false, status: 'paused' } })
+  assert.equal(await admit(first.id), 'cancelled')
+  await finishRuns(prisma, first.threadId)
+  const next = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: first.threadId })
+  assert.ok(next)
+  assert.equal(await admit(next), 'cancelled')
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: first.threadId } }), 1,
+    'the other review retains its own delivery')
+  await prisma.agentTrigger.update({ where: { id: d.documentTriggerId }, data: { enabled: true, status: 'active' } })
+  assert.equal(await admit(next), 'admitted')
+  await prisma.knowledgePage.update({ where: { id: page.id }, data: { sensitivityTier: 'restricted' } })
+  assert.equal(await admit(next), 'cancelled', 'access to this page has changed while waiting')
 })
 
 runDatabaseTest('the agent\'s own saves never wake it, and move the marker past them', async (t) => {
