@@ -5,6 +5,7 @@ import type { AgentToolCatalog } from '@nessie/team-admin'
 import { createDesignerToolCatalog } from '../src/services/designer-tool-catalog.js'
 
 import {
+  buildDesignerFormContext,
   buildDesignerSystemPrompt,
   DESIGNER_QUICK_SETUP_DIRECTIVE,
   DESIGNER_TOOLS,
@@ -79,10 +80,6 @@ const prompt = (
   overrides: Partial<Parameters<typeof buildDesignerSystemPrompt>[0]> = {},
 ): string =>
   buildDesignerSystemPrompt({
-    availableModels: models,
-    catalogue,
-    executors: null,
-    formState: formState(),
     organizationId,
     webSearchAvailable: true,
     ...overrides,
@@ -119,7 +116,7 @@ test('an unavailable catalogue tells the model to leave the field alone', () => 
 })
 
 test('the prompt states the selected model so it is not reset needlessly', () => {
-  const rendered = prompt({
+  const rendered = buildDesignerFormContext({
     formState: formState({ model: 'kimi-k2', provider: 'kimi' }),
   })
 
@@ -127,7 +124,7 @@ test('the prompt states the selected model so it is not reset needlessly', () =>
 })
 
 test('an empty model reads as the blocker it is', () => {
-  assert.match(prompt(), /- Model: \(none selected/)
+  assert.match(buildDesignerFormContext({ formState: formState() }), /- Model: \(none selected/)
 })
 
 test('the sidebar never claims it created an agent', () => {
@@ -157,7 +154,8 @@ test('set_model is declared, and takes both fields together', () => {
 })
 
 test('the current designer page limits the assistant to controls a person can reach', () => {
-  const rendered = prompt({
+  const rendered = buildDesignerFormContext({
+    formState: formState(),
     pageContext: {
       title: 'Tools',
       description: 'Review and change this agent’s tool access.',
@@ -172,7 +170,7 @@ test('the current designer page limits the assistant to controls a person can re
     /Controls available on this page: enable or disable tools, then save the changes/,
   )
   assert.match(
-    rendered,
+    prompt(),
     /Only call a control-changing tool when[\s\S]*current page lists that/,
   )
 })
@@ -199,7 +197,8 @@ test('the quick-setup directive asks for the whole draft, the cheapest capable m
   assert.match(directive, /Set a short name and a role, and write the agent's instructions/)
   assert.match(directive, /lowest offered model that can do the work/)
   assert.match(directive, /cheapest first/)
-  assert.match(directive, /web_search, web_fetch and http_fetch on only if the work needs public or current information/)
+  assert.match(directive,
+    /web_search, web_fetch and http_fetch on only if the work needs public or current information/)
   assert.match(directive, /Change no other tool/)
   assert.match(directive, /at most two sentences what you chose and why/)
 })

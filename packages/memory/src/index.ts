@@ -14,7 +14,6 @@ export {
   consolidateRunMemories,
   selectConsolidationCandidates,
   type ConsolidatedRunMemory,
-  type AgentPreferenceWrite,
   type ConsolidationMemoryCandidate,
   type ConsolidationConfig,
   type ConsolidateRunMemoriesInput,

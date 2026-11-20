@@ -21,6 +21,7 @@ import {
 } from './chat-tool-loop.js'
 import { isWebSearchConfigured } from './web-search.js'
 import {
+  buildDesignerFormContext,
   buildDesignerSystemPrompt,
   type DesignerChatInput,
 } from './designer-prompt.js'
@@ -161,18 +162,14 @@ export const streamDesignerChat = async (
     {
       role: 'system',
       content: buildDesignerSystemPrompt({
-        availableModels: input.availableModels,
-        catalogue,
-        executors,
-        formState: input.formState,
         organizationId: usageContext.actorContext.tenant.organizationId,
-        ...(input.pageContext ? { pageContext: input.pageContext } : {}),
         ...(input.quickSetup ? { quickSetup: true } : {}),
         webSearchAvailable: isWebSearchConfigured(
           usageContext.ledgerIdentity,
         ),
       }),
     },
+    { role: 'user', content: buildDesignerFormContext(input) },
     ...input.messages.map((m) => ({
       role: m.role as 'assistant' | 'user',
       content: m.content,

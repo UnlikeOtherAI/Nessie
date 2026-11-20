@@ -97,12 +97,12 @@ const BASE_INSTRUCTION = [
   'Preconditions say when to refuse; Recovery says when to stop. Generalised text must keep the same complete sections.',
   'For a preference, subject says whether it is about the person or about how the agent works;',
   'a person\'s cardSlot is form_of_address, language, tone or answer_format when it is one of those, else null;',
-  'an agent preference\'s agentDocument is personality for working style, instructions for standing instructions.',
+  'Preferences are recall data. Leave agentDocument null.',
 ]
 
 const CANDIDATE_SCHEMA = {
   about: 'string',
-  agentDocument: 'personality | instructions | null',
+  agentDocument: 'null',
   cardSlot: 'form_of_address | language | tone | answer_format | null',
   content: 'string',
   descriptor: 'string for procedure/template/example',

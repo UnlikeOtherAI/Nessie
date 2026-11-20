@@ -32,8 +32,8 @@ test('standard compaction keeps historical notes before the request and working 
   const tool = block('tool', [{ role: 'assistant', content: null,
     toolCalls: [{ toolCallId: 'call', toolName: 'read', arguments: {} }] },
   { role: 'tool', toolCallId: 'call', content: 'result' }])
-  const original = manifest([block('older', user('history '.repeat(1500))),
-    block('recent', user('recent history')), current, tool])
+  const recent = { ...block('recent', user('recent history')), originAdapters: ['memory'] }
+  const original = manifest([block('older', user('history '.repeat(1500))), recent, current, tool])
   const result = await compactWorkingContext(original, 400, async () => 'Historical state.')
   const noteIndex = result.findIndex(item => item.messages.some(message => message.content?.includes('Historical state.')))
   assert(noteIndex >= 0, 'the historical span receives a retained compaction note')
@@ -42,6 +42,7 @@ test('standard compaction keeps historical notes before the request and working 
     'derived compaction retains the protected context admitted by its utility invocation')
   assert(result.findIndex(item => item.id === current.id) < result.findIndex(item => item.id === tool.id))
   assert.deepEqual(result.find(item => item.id === tool.id), tool)
+  assert.deepEqual(result.find(item => item.id === recent.id), recent)
   assert.deepEqual(result.filter(item => item.retention === 'protected'), [current])
 })
 

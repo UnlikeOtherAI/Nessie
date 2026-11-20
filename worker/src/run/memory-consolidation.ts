@@ -1,6 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  type AgentPreferenceWrite,
   consolidateRunMemories,
   deriveMemoryConsolidationInferenceOrigin,
   gateCandidateExtraction,
@@ -24,7 +23,6 @@ import {
   type RunMemoryConsolidateJobPayload,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '../queue.js'
-import { createAgentPreferenceWriter } from './agent-preference-document.js'
 import {
   agentMemoryEnabled,
   runMemoryPerson,
@@ -89,8 +87,6 @@ export const enqueueRunMemoryConsolidation = async (
 export const executeRunMemoryConsolidationJob = async (
   deps: {
     personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
-    /** The agent-document writer; the real one by default. */
-    applyAgentPreference?: AgentPreferenceWrite
     candidateExtractor?: ConsolidationCandidateExtractor
     captureConfig: CaptureConfig
     /** The memory service, built once per process; none when absent. */
@@ -159,8 +155,6 @@ export const executeRunMemoryConsolidationJob = async (
       (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
         teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
         .map(person => [person.userId, person.displayName])) } : {}),
-    applyAgentPreference: deps.applyAgentPreference
-      ?? createAgentPreferenceWriter({ origin: parsed.origin, prisma: deps.prisma }),
     extractCandidates,
     admitAs: person ? parsed.source.userId : null,
   })

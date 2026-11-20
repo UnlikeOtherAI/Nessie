@@ -13,7 +13,7 @@ import type { DesignerChatInput } from '../src/services/designer-prompt.js'
 
 // This suite guards the wiring between the route/service input and
 // `buildDesignerSystemPrompt`: `streamDesignerChat` must forward every field
-// of `DesignerChatInput` — including `pageContext` — into the system prompt
+// of `DesignerChatInput` — including `pageContext` — as form context
 // it sends to the model. `pageContext` was previously dropped on the call,
 // so the "only act on controls this page offers" rule was enforced
 // client-side only.
@@ -181,7 +181,7 @@ const runDesignerChat = async (
   input: DesignerChatInput,
   responses: Response[] = [fakeDoneResponse()],
   prismaOverrides: { failExecutors?: boolean; withExecutors?: boolean } = {},
-): Promise<{ calls: number; systemPromptSent: string; messagesSent: Array<{ content: string | null; role: string }> }> => {
+) => {
   let capturedMessages: Array<{ content: string | null; role: string }> = []
   let calls = 0
   const modelClient = {
@@ -215,8 +215,8 @@ const runDesignerChat = async (
   return { calls, systemPromptSent: systemMessage!.content ?? '', messagesSent: capturedMessages }
 }
 
-test('streamDesignerChat forwards the supplied page context into the system prompt', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+test('streamDesignerChat forwards the supplied page context as form context', async () => {
+  const { systemPromptSent, messagesSent } = await runDesignerChat({
     messages: [],
     formState: baseFormState,
     pageContext: {
@@ -226,9 +226,11 @@ test('streamDesignerChat forwards the supplied page context into the system prom
     },
   })
 
-  assert.match(systemPromptSent, /- Tools: Review and change this agent’s tool access\./)
+  assert.doesNotMatch(systemPromptSent, /Review and change this agent’s tool access/)
+  const data = messagesSent.find(message => message.role === 'user')?.content ?? ''
+  assert.match(data, /- Tools: Review and change this agent’s tool access\./)
   assert.match(
-    systemPromptSent,
+    data,
     /Controls available on this page: enable or disable tools, then save the changes/,
   )
 })
@@ -272,24 +274,24 @@ test('an unconfigured Ledger makes the prompt say search is unavailable', async 
 })
 
 test('streamDesignerChat falls back to the default page description when none is supplied', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+  const { messagesSent } = await runDesignerChat({
     messages: [],
     formState: baseFormState,
   })
 
-  assert.match(systemPromptSent, /- Agent configuration: Edit this agent’s configuration\./)
+  assert.match(messagesSent[1]?.content ?? '', /- Agent configuration: Edit this agent’s configuration\./)
   assert.match(
-    systemPromptSent,
+    messagesSent[1]?.content ?? '',
     /Controls available on this page: set name, role, instructions, model, and tool access/,
   )
 })
 
 test('an explicit page context with no actions stays read-only', async () => {
-  const { systemPromptSent } = await runDesignerChat({
+  const { messagesSent } = await runDesignerChat({
     messages: [], formState: baseFormState,
     pageContext: { actions: [], description: 'Review only.', title: 'Overview' },
   })
-  assert.match(systemPromptSent, /Controls available on this page: none/)
+  assert.match(messagesSent[1]?.content ?? '', /Controls available on this page: none/)
 })
 
 test('sequential draft updates continue through the bounded Designer loop', async () => {
@@ -500,7 +502,7 @@ test('quickSetup adds the Simple setup directive to this turn’s instructions o
   })
   assert.match(quick.systemPromptSent, /Simple setup, for this turn/)
   assert.match(quick.systemPromptSent, /lowest offered model that can do the work/)
-  assert.deepEqual(quick.messagesSent.filter((message) => message.role !== 'system'),
+  assert.deepEqual(quick.messagesSent.slice(2),
     [{ content: description, role: 'user' }])
 
   for (const input of [

@@ -39,7 +39,7 @@ const candidate = (overrides: Partial<ConsolidationMemoryCandidate>): Consolidat
 })
 
 const filed = (input: ConsolidationMemoryCandidate) => {
-  const write = planMemoryWrites(input, { messages, run, shared: true }).writes[0]!
+  const write = planMemoryWrites(input, messages).writes[0]!
   return { write, metadata: memoryMetadata(write, audienceOf(write, run, TEAM),
     { admitAs: null, run, runId: run.run_id, supersedes: null, taskId: 'task' }) }
 }
@@ -65,4 +65,11 @@ test('nobody is named when several people said it, or when it is not about its s
   // A preference about how the agent works is about the agent, whoever stated it.
   assert.equal(filed(candidate({ kind: 'preference', memoryCategory: 'preference', subject: 'agent' }))
     .metadata['subject_user_id'], undefined)
+})
+
+test('a proposed standing instruction with both human and agent citations stays in private recall', () => {
+  const { write } = filed(candidate({ subject: 'agent', kind: 'preference', agentDocument: 'instructions',
+    content: 'Use the weekly format.', sourceMessageIds: ['m-sam', 'm-agent'] }))
+  assert.deepEqual(write.target, { kind: 'person', cardSlot: null, userId: SAM })
+  assert.equal(write.text, 'Use the weekly format.')
 })
