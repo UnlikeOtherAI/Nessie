@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Przywracanie dostępu",
     "text": [
+      "Na telefonie przypomnienie o bezpłatnym okresie próbnym pojawia się u góry menu nawigacyjnego.",
       "Gdy trzeba coś zrobić, pod górnym paskiem pojawia się przypomnienie. Osoby zarządzające rozliczeniami widzą szczegóły płatności i terminy; pozostali członkowie są proszeni o kontakt z administratorem organizacji. Po terminie nikt w organizacji nie może korzystać z Nessie, dopóki miejsca nie zostaną opłacone. Rozliczenia i wylogowanie pozostają dostępne. Zapłać, sprawdź ponownie i powtórz pierwotną czynność.",
       "Nawet gdy dostęp jest wstrzymany, otwarcie lub odświeżenie adresu zespołu pozwala dotrzeć do powiadomienia oraz Kredytów i rozliczeń."
     ]

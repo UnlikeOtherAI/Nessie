@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Recuperar l’accés",
     "text": [
+      "Al telèfon, el recordatori de la prova gratuïta apareix a la part superior del menú de navegació.",
       "Quan cal actuar, apareix un recordatori sota la barra superior. Els responsables de facturació veuen els detalls i terminis de pagament; els altres membres han de contactar amb l’administrador de l’organització. Després del termini, ningú de l’organització pot fer servir Nessie fins que es paguin les places. La facturació i la sortida de la sessió continuen disponibles. Paga, comprova-ho de nou i repeteix l’acció original.",
       "Encara que l’accés estigui suspès, obrir o recarregar l’adreça de l’equip permet accedir a l’avís i a Crèdits i facturació."
     ]

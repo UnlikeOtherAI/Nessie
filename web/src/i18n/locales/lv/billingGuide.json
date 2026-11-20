@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Piekļuves atjaunošana",
     "text": [
+      "Tālrunī atgādinājums par bezmaksas izmēģinājuma periodu tiek rādīts navigācijas izvēlnes augšdaļā.",
       "Ja vajadzīga rīcība, zem augšējās joslas tiek rādīts atgādinājums. Norēķinu pārvaldnieki redz maksājumu datus un termiņus; citi dalībnieki tiek aicināti sazināties ar organizācijas administratoru. Pēc termiņa neviens organizācijā nevar izmantot Nessie, kamēr vietas nav apmaksātas. Norēķini un izrakstīšanās paliek pieejami. Samaksājiet, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību.",
       "Arī apturētas piekļuves laikā, atverot vai pārlādējot komandas adresi, var piekļūt paziņojumam un sadaļai Kredīti un norēķini."
     ]

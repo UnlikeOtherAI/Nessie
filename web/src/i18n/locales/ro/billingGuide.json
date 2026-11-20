@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Restabilirea accesului",
     "text": [
+      "Pe telefon, mementoul pentru perioada de încercare gratuită apare în partea de sus a meniului de navigare.",
       "Când trebuie să acționezi, apare un memento sub bara de sus. Responsabilii de facturare văd detaliile și termenele de plată; ceilalți membri sunt îndrumați către administratorul organizației. După termen, nimeni din organizație nu poate folosi Nessie până la plata locurilor. Facturarea și deconectarea rămân disponibile. Plătește, verifică din nou și repetă acțiunea inițială.",
       "Chiar dacă accesul este suspendat, deschiderea sau reîncărcarea adresei echipei permite accesul la notificare și la Credite și facturare."
     ]
