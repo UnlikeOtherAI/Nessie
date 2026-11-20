@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 
-import { rotateDurableAtRestSecrets } from '../services/at-rest-secret-rotation.js'
+import { AtRestSecretRotationError, rotateDurableAtRestSecrets } from '../services/at-rest-secret-rotation.js'
 
 const parseBatchSize = (args: readonly string[]): number | undefined => {
   if (args.length === 0) return undefined
@@ -40,7 +40,8 @@ const main = async (): Promise<0 | 1 | 2> => {
     console.log(JSON.stringify(result))
     return exitCodeFor(result)
   } catch (error) {
-    console.error('At-rest secret rotation failed:', error)
+    // Prisma errors and parser causes can include the input passed to a store.
+    console.error('At-rest secret rotation failed:', error instanceof AtRestSecretRotationError ? error.message : error)
     return 1
   } finally {
     if (prisma) await disconnectPrismaClient()
