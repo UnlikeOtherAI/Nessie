@@ -14,7 +14,6 @@ const project = (overrides: Partial<ProjectDocumentsInput> = {}, calls: Calls = 
     browseTo: record('browse'),
     createFolderColumnKey: null,
     createFolderPending: false,
-    desktop: false,
     expandedPageIds: new Set(['contracts']),
     onCancelFolder: record('cancelFolder'),
     onCloseSpace: record('closeSpace'),

@@ -27,6 +27,7 @@
         "<strong>Popis</strong> — jedna mapa u isto vrijeme, s datumom izmjene, veličinom i vrstom svake stavke."
       ],
       "after": [
+        "Za otvaranje dokumenta iz stabla dokumenata ili iz izbornika <strong>Dokumenti</strong> u projektu kliknite ili dodirnite dokument jednom.",
         "<strong>Sortiraj</strong> slaže mapu po nazivu, datumu izmjene, datumu stvaranja, veličini ili vrsti. Traka na dnu broji što je u mapi i prikazuje koliko je pohrane vaše organizacije iskorišteno."
       ]
     },

@@ -187,25 +187,23 @@ test('pressing a folder opens and closes it on the way to opening it', () => {
   assert.deepEqual(calls, [['browse', ['empty']]])
 })
 
-test('a document opens on the press that selects it, and on the second in the desktop shell', () => {
+test('a document in the tree opens once on the first click or from the keyboard', () => {
   const calls: Calls = []
-  const document = (desktop: boolean) =>
-    named(rowsOf(listed(named(group(build({ desktop }, calls), 'top'), 'space:mine').children)), 'page:notes')
+  const document = named(rowsOf(listed(named(group(build({}, calls), 'top'), 'space:mine').children)), 'page:notes')
   const opened = () => calls.filter(([name]) => name === 'openDocument').length
 
-  press(document(false))
+  press(document)
   assert.equal(opened(), 1)
   // The second click of a double-click must not open it again.
-  press(document(false), { detail: 2 })
+  press(document, { detail: 2 })
   assert.equal(opened(), 1)
   // A click that extends a selection opens nothing.
-  press(document(false), { metaKey: true })
-  press(document(false), { shiftKey: true })
+  press(document, { ctrlKey: true })
+  press(document, { metaKey: true })
+  press(document, { shiftKey: true })
   assert.equal(opened(), 1)
 
-  press(document(true))
-  assert.equal(opened(), 1, 'the first tap in the desktop shell opens nothing')
-  press(document(true), { detail: 2 })
+  press(document, { detail: 0 })
   assert.equal(opened(), 2)
   assert.deepEqual(calls.at(-1)?.[2], ['notes'])
 })

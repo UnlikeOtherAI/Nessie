@@ -27,6 +27,7 @@
         "<strong>Lista</strong> — jeden folder naraz, z datą modyfikacji, rozmiarem i rodzajem każdej pozycji."
       ],
       "after": [
+        "Aby otworzyć dokument z drzewa dokumentów lub z menu <strong>Dokumenty</strong> projektu, kliknij lub dotknij go raz.",
         "<strong>Sortuj</strong> porządkuje folder według nazwy, daty modyfikacji, daty utworzenia, rozmiaru albo rodzaju. Pasek na dole liczy, co jest w folderze, i pokazuje, ile miejsca na dane zajmuje twoja organizacja."
       ]
     },

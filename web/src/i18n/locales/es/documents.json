@@ -27,6 +27,7 @@
         "<strong>Lista</strong> — una carpeta cada vez, con la fecha de modificación, el tamaño y el tipo de cada elemento."
       ],
       "after": [
+        "Para abrir un documento desde el árbol de documentos o el menú <strong>Documentos</strong> de un proyecto, haz clic o tócalo una vez.",
         "<strong>Ordenar</strong> ordena una carpeta por nombre, fecha de modificación, fecha de creación, tamaño o tipo. La franja inferior cuenta lo que hay en la carpeta y muestra cuánto del almacenamiento de tu organización está en uso."
       ]
     },

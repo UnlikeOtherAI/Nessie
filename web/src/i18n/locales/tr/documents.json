@@ -27,6 +27,7 @@
         "<strong>Liste</strong> — bir seferde bir klasör; her öğenin değiştirilme tarihi, boyutu ve türüyle birlikte."
       ],
       "after": [
+        "Belge ağacından veya bir projenin <strong>Belgeler</strong> menüsünden belge açmak için belgeye bir kez tıklayın ya da dokunun.",
         "<strong>Sırala</strong>, bir klasörü ada, değiştirilme tarihine, oluşturulma tarihine, boyuta ya da türe göre sıralar. Alttaki şerit, klasördeki öğeleri sayar ve kuruluşunuzun depolamasının ne kadarının kullanıldığını gösterir."
       ]
     },

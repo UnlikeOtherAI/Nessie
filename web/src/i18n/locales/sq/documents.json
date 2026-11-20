@@ -27,6 +27,7 @@
         "<strong>Lista</strong> — një dosje për herë, me datën e ndryshimit, madhësinë dhe llojin e çdo elementi."
       ],
       "after": [
+        "Për të hapur një dokument nga pema e dokumenteve ose nga menyja <strong>Dokumentet</strong> e një projekti, klikojeni ose prekeni një herë.",
         "<strong>Rendit</strong> e rendit një dosje sipas emrit, datës së ndryshimit, datës së krijimit, madhësisë ose llojit. Shiriti në fund numëron çfarë ka në dosje dhe tregon sa nga hapësira e organizatës suaj është përdorur."
       ]
     },

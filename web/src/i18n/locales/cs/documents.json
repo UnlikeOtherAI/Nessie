@@ -27,6 +27,7 @@
         "<strong>Seznam</strong> — jedna složka najednou, s datem změny, velikostí a typem každé položky."
       ],
       "after": [
+        "Dokument ve stromu dokumentů nebo v nabídce <strong>Dokumenty</strong> projektu otevřete jedním kliknutím nebo klepnutím.",
         "<strong>Řazení</strong> seřadí složku podle názvu, data změny, data vytvoření, velikosti nebo typu. Pruh dole počítá, co je ve složce, a ukazuje, kolik úložiště vaší organizace se využívá."
       ]
     },

@@ -64,7 +64,6 @@ export const build = (overrides: Partial<DocumentsTreeInput> = {}, calls: Calls 
     browseTo: record('browse'),
     createFolderColumnKey: null,
     createFolderPending: false,
-    desktop: false,
     expandedPageIds: new Set(['contracts', '2026']),
     onCancelFolder: record('cancelFolder'),
     onCloseSpace: record('closeSpace'),

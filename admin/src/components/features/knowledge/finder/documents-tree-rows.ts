@@ -4,7 +4,7 @@ import type { SidebarMenuRow } from '../../../shared/sidebar-menu'
 import type { TFunction } from 'i18next'
 import type { MouseEvent } from 'react'
 import { familyForFilename } from '../../../shared/file-icons'
-import { finderClickOpens, finderRowOpenGesture, type FinderRowProps } from './FinderRow'
+import { finderClickOpens, type FinderRowProps } from './FinderRow'
 
 export type Kind = NonNullable<FinderRowProps['kind']>
 
@@ -16,11 +16,8 @@ export const documentsTreeIcon = (page: Pick<KnowledgePageRecord, 'kind' | 'titl
   return 'fileText'
 }
 
-// Every click selects; which click *opens* is the row's gesture, and a click
-// that extends a selection opens nothing (`finderClickOpens`).
-export const pressedWith = (desktop: boolean) => (kind: Kind, open: () => void) => (event: MouseEvent<HTMLElement>) => {
-  if (finderClickOpens(event, finderRowOpenGesture(kind, desktop),
-    (event.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch')) open()
+export const openOnTreePress = (open: () => void) => (event: MouseEvent<HTMLElement>) => {
+  if (finderClickOpens(event, 'single', (event.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch')) open()
 }
 
 export const found = (id: string, kind: Kind, variant: 'item' | 'root'): SidebarMenuRow['data'] => ({

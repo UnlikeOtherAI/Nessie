@@ -27,6 +27,7 @@
         "<strong>Seznam</strong> – ena mapa naenkrat, z datumom spremembe, velikostjo in vrsto vsakega elementa."
       ],
       "after": [
+        "Za odpiranje dokumenta iz drevesa dokumentov ali iz menija <strong>Dokumenti</strong> v projektu enkrat kliknite ali tapnite dokument.",
         "<strong>Razvrsti</strong> uredi mapo po imenu, datumu spremembe, datumu ustvarjanja, velikosti ali vrsti. Vrstica na dnu šteje, kaj je v mapi, in prikaže, koliko shrambe vaše organizacije je uporabljene."
       ]
     },
