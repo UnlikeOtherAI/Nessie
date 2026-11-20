@@ -12,6 +12,13 @@ const rooms = agents.map((agent) => ({
   ...channels[0], id: agent.channelIds[0], defaultThreadId: uuid(agents.indexOf(agent) + 21),
   label: agent.name, slug: null, type: 'dm', visibility: 'private', scope: undefined, lastMessageAt: at,
 }))
+export const emptyAssistant = {
+  ...agents.at(-1), name: 'Personal Assistant', agentKind: 'personal_assistant', systemManaged: true,
+}
+const assistantRoom = {
+  ...rooms.at(-1), label: emptyAssistant.name, systemChannelType: 'personal_assistant', lastMessageAt: null,
+}
+export const assistantThreadId = assistantRoom.defaultThreadId
 export const conversation = (agent, index) => ({
   id: uuid(100 + agents.indexOf(agent) * 100 + index), agentId: agent.id,
   title: `${agent.name} conversation ${index + 1}`, titleIsDefault: false, isGeneral: false,
@@ -23,7 +30,7 @@ export const conversation = (agent, index) => ({
 })
 
 /** Real app and HTTP adapters; all data is synthetic and all delays are controlled here. */
-export const channelMenuFixture = (options) => {
+export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options } = {}) => {
   const base = createReadCacheFixtures(options)
   let release
   let held = new Promise((done) => { release = done })
@@ -37,8 +44,18 @@ export const channelMenuFixture = (options) => {
     const url = new URL(route.request().url())
     const path = url.pathname
     const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/agents' || path === '/api/agents/all') return json(agents)
-    if (path === '/api/channels') return json([...channels, ...rooms])
+    if (path === '/api/agents' || path === '/api/agents/all') {
+      return json(includeEmptyAssistant ? [...agents.slice(0, -1), emptyAssistant] : agents)
+    }
+    if (path === '/api/channels') {
+      return json([...channels, ...(includeEmptyAssistant ? [...rooms.slice(0, -1), assistantRoom] : rooms)])
+    }
+    if (includeEmptyAssistant && path === '/api/personal-assistant') {
+      return json({ agent: emptyAssistant, channel: assistantRoom })
+    }
+    if (includeEmptyAssistant && path === `/api/channels/${assistantRoom.id}`) {
+      return json({ access: 'full', channel: assistantRoom, viewerIsMember: true })
+    }
     if (path === '/api/favorites') return json([])
     if (path === `/api/agents/${agents[0].id}/availability`) {
       availabilityRequests.push(path)
@@ -57,10 +74,11 @@ export const channelMenuFixture = (options) => {
       const agent = agents.find((row) => row.id === summary[1])
       const offset = Number(url.searchParams.get('cursor') ?? 0)
       const limit = Number(url.searchParams.get('limit') ?? 25)
-      const data = !agent ? [] : Array.from({ length: 20 }, (_, i) => ({
+      const count = agent && (!includeEmptyAssistant || agent.id !== emptyAssistant.id) ? 20 : 0
+      const data = Array.from({ length: count }, (_, i) => ({
         ...conversation(agent, i), ...(revision && i === 0 ? { title: `${agent.name} updated conversation` } : {}),
       })).slice(offset, offset + limit)
-      const hasMore = offset + limit < 20
+      const hasMore = offset + limit < count
       return route.fulfill({ json: { data, meta: {
         hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null,
       } } })
