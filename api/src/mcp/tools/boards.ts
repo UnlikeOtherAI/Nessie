@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 import {
   findBoard,
-  listBoards,
+  readExistingBoards,
   listBoardTaskTypes,
   type ProjectTaskRecord,
   publishTaskUpdated,
@@ -226,7 +226,7 @@ export const boardTools = (): McpToolDefinition[] => [
       if (!project) {
         return { error: PROJECT_NOT_REACHABLE }
       }
-      return { boards: await listBoards(context.prisma, project) }
+      return { boards: await readExistingBoards(context.prisma, project) }
     },
   },
   {

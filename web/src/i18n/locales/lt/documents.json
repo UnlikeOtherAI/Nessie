@@ -82,6 +82,7 @@
         "Paspauskite <strong>Skelbti</strong>, kai jis paruoštas kitiems, arba palikite kaip juodraštį. Paspauskite <strong>Atlikta</strong>, kad baigtumėte redaguoti."
       ],
       "items": [
+        "Įprastus dokumentus galite skelbti savo agento skiltyje „Dokumentai“ pagal organizacijos patvirtinimo taisykles.",
         "<strong>Juodraščiai.</strong> Dokumentas, pažymėtas <strong>Juodraštis</strong>, dar nepaskelbtas. Paieška jį randa tik tada, kai jis paskelbtas.",
         "<strong>Žymos.</strong> Rašykite žymas po tekstu; kablelis ar tarpas paverčia kiekvieną į žymą, pagal kurią galima rasti dokumentus.",
         "<strong>Nuorodos tarp dokumentų.</strong> Įveskite <strong>[[</strong> ir kito dokumento pavadinimo pradžią, kad susietumėte jį. Jei jo dar nėra, „Nessie“ siūlo jį sukurti. Dokumentas išvardija dokumentus, kurie į jį veda, skiltyje <strong>Nuoroda iš</strong>.",
