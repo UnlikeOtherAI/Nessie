@@ -34,7 +34,9 @@ export type WorkflowStepSamplesStore = {
 
 const byteLength = (value: string): number => Buffer.byteLength(value, 'utf8')
 
-export const parseWorkflowStepSamples = (value: unknown): WorkflowStepSamplesStore | null => {
+const parseWorkflowStepSamples = (
+  value: unknown, teamId: string, installationId: string,
+): WorkflowStepSamplesStore | null => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return null
   }
@@ -42,7 +44,8 @@ export const parseWorkflowStepSamples = (value: unknown): WorkflowStepSamplesSto
   const steps = record['steps']
   if (
     typeof record['templateVersion'] !== 'number' ||
-    typeof record['workflowInstallationId'] !== 'string' ||
+    record['teamId'] !== teamId ||
+    record['workflowInstallationId'] !== installationId ||
     typeof record['workflowRunId'] !== 'string' ||
     typeof record['capturedAt'] !== 'string' ||
     !steps ||
@@ -59,7 +62,7 @@ export const parseWorkflowStepSamples = (value: unknown): WorkflowStepSamplesSto
   }
   return {
     templateVersion: record['templateVersion'],
-    workflowInstallationId: record['workflowInstallationId'],
+    workflowInstallationId: installationId,
     workflowRunId: record['workflowRunId'],
     capturedAt: record['capturedAt'],
     steps: steps as Record<string, unknown>,
@@ -78,17 +81,22 @@ export const getWorkflowTemplateStepSamples = async (
       samplesCapturedAt: { gte: new Date(Date.now() - WORKFLOW_STEP_SAMPLES_RETENTION_MS) },
     },
     orderBy: [{ samplesCapturedAt: 'desc' }, { id: 'asc' }],
-    select: { stepSamples: true },
+    select: { id: true, stepSamples: true, resolvedBindings: true },
   })
-  const parsed = parseWorkflowStepSamples(installation?.stepSamples)
-  if (!parsed) {
-    return null
-  }
+  if (!installation) return null
+  const parsed = parseWorkflowStepSamples(installation.stepSamples, teamId, installation.id)
+  if (!parsed) return null
+  const run = await prisma.workflowRun.findFirst({
+    where: { id: parsed.workflowRunId, organizationId, installationId: installation.id, status: 'completed',
+      installation: { workflowTemplateId, ...workflowInstallationInTeamWhere(teamId) } },
+    select: { id: true },
+  })
+  if (!run) return null
   return {
     ...parsed,
     steps: redactWorkflowSecretValues(
       parsed.steps,
-      collectWorkflowTaintedRefs(parsed.steps),
+      collectWorkflowTaintedRefs([installation.resolvedBindings, parsed.steps]),
     ) as Record<string, unknown>,
   }
 }
@@ -129,7 +137,8 @@ export const recordWorkflowStepSamples = async (
   if (!installation) throw new WorkflowStepSamplesError('INSTALLATION_NOT_FOUND')
 
   const taintedRefs = collectWorkflowTaintedRefs(installation.resolvedBindings)
-  const store: WorkflowStepSamplesStore = {
+  const store: WorkflowStepSamplesStore & { teamId: string } = {
+    teamId,
     templateVersion: installation.workflowTemplateVersion,
     workflowInstallationId: input.workflowInstallationId,
     workflowRunId: input.workflowRunId,
