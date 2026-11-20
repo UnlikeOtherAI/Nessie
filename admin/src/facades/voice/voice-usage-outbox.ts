@@ -95,15 +95,28 @@ export type UsageDrainDeps = {
  * A later report from the same call cannot silently leap over a failure;
  * an unrelated call can still deliver its own reports.
  */
-export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamContentContext()): Promise<void> => {
-  const blockedSessions = new Set<string>()
-  for (const report of pendingUsageReports(context)) {
-    if (!isCurrentTeamContent(context)) return
-    if (blockedSessions.has(report.voiceSessionId)) continue
-    if (report.deliveryState === 'failed') {
-      blockedSessions.add(report.voiceSessionId)
-      continue
-    }
+const usageDrains = new Map<string, Promise<void>>()
+
+export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamContentContext(),
+  onlySession?: string): Promise<void> => {
+  const sessions = new Set(pendingUsageReports(context).map(report => report.voiceSessionId))
+  for (const sessionId of sessions) {
+    if (onlySession && sessionId !== onlySession) continue
+    const key = JSON.stringify([context.generation, sessionId])
+    // Re-read after the preceding sender. A turn may have queued its final report while it was running.
+    const previous = usageDrains.get(key)
+    const drain = (previous ?? Promise.resolve()).catch(() => undefined)
+      .then(() => drainSessionUsage(deps, context, sessionId))
+    usageDrains.set(key, drain)
+    try { await drain } finally { if (usageDrains.get(key) === drain) usageDrains.delete(key) }
+  }
+}
+
+const drainSessionUsage = async (
+  deps: UsageDrainDeps, context: TeamContentContext, sessionId: string,
+): Promise<void> => {
+  for (const report of pendingUsageReports(context).filter(entry => entry.voiceSessionId === sessionId)) {
+    if (!isCurrentTeamContent(context) || (report.deliveryState === 'failed' && report.failureStatus !== 409)) return
     try {
       const acknowledgement = await deps.send(report)
       if (!acknowledgement || !Number.isSafeInteger(acknowledgement.acceptedSequence)
@@ -116,15 +129,15 @@ export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamC
       removeUsageReport(report.voiceSessionId, report.sequence, context)
     } catch (error) {
       if (!isCurrentTeamContent(context)) return
-      blockedSessions.add(report.voiceSessionId)
       const status = (error as { status?: unknown } | null)?.status
       if (typeof status === 'number' && status >= 400 && status < 500
-        && status !== 408 && status !== 429) {
+        && status !== 408 && status !== 409 && status !== 429) {
         write(read(context).map((entry) => entry.voiceSessionId === report.voiceSessionId
           && entry.sequence === report.sequence
           ? { ...entry, deliveryState: 'failed' as const, failureStatus: status }
           : entry), context)
       }
+      return
     }
   }
 }
@@ -180,6 +193,21 @@ export const clearTranscript = (voiceSessionId: string, context = readTeamConten
 
 export const pendingTranscripts = (context = readTeamContentContext()): PendingTranscript[] => readTranscripts(context)
 
+// A live tab checkpoints after every turn. Another tab can recover that checkpoint
+// when the owner closes, but only the owner knows when the conversation is finished.
+const transcriptOwners = new Set<string>()
+const transcriptLockName = (context: TeamContentContext, sessionId: string) =>
+  JSON.stringify(['nessie.voice.transcript', context.key, sessionId])
+
+export const holdLiveTranscript = (context: TeamContentContext, sessionId: string): (() => void) => {
+  const name = transcriptLockName(context, sessionId)
+  transcriptOwners.add(name)
+  let release!: () => void
+  const done = new Promise<void>(resolve => { release = resolve })
+  void globalThis.navigator?.locks?.request(name, () => done).catch(() => undefined)
+  return () => { transcriptOwners.delete(name); release() }
+}
+
 /**
  * Submits buffered call records.
  *
@@ -188,21 +216,33 @@ export const pendingTranscripts = (context = readTeamContentContext()): PendingT
  */
 export const drainTranscriptOutbox = async (deps: {
   send: (entry: PendingTranscript) => Promise<void>
-}, context = readTeamContentContext()): Promise<void> => {
-  for (const entry of readTranscripts(context)) {
+}, context = readTeamContentContext(), finalEntry?: PendingTranscript): Promise<void> => {
+  for (const entry of finalEntry ? [finalEntry] : readTranscripts(context)) {
     if (!isCurrentTeamContent(context)) return
-    try {
-      await deps.send(entry)
-      if (!isCurrentTeamContent(context)) return
-      clearTranscript(entry.voiceSessionId, context)
-    } catch (error) {
-      if (!isCurrentTeamContent(context)) return
-      const status = (error as { status?: unknown } | null)?.status
-      if (typeof status === 'number' && status >= 400 && status < 500) {
+    const name = transcriptLockName(context, entry.voiceSessionId)
+    if (transcriptOwners.has(name)) continue
+    const submit = async () => {
+      if (!isCurrentTeamContent(context) || pendingUsageReports(context)
+        .some(report => report.voiceSessionId === entry.voiceSessionId)) return
+      const latest = finalEntry ?? readTranscripts(context).find(saved => saved.voiceSessionId === entry.voiceSessionId)
+      if (!latest) return
+      try {
+        await deps.send(latest)
+        if (!isCurrentTeamContent(context)) return
         clearTranscript(entry.voiceSessionId, context)
-        continue
+      } catch (error) {
+        if (!isCurrentTeamContent(context)) return
+        const { status, code } = (error ?? {}) as { status?: number; code?: string }
+        if (code === 'VOICE_TRANSCRIPT_ALREADY_RECORDED' || (typeof status === 'number'
+          && status >= 400 && status < 500 && ![408, 409, 429].includes(status))) {
+          clearTranscript(entry.voiceSessionId, context)
+        }
       }
-      return
+    }
+    if (globalThis.navigator?.locks) {
+      await navigator.locks.request(name, { ifAvailable: !finalEntry }, async lock => { if (lock) await submit() })
+    } else {
+      await submit()
     }
   }
 }

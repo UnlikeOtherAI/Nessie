@@ -17,7 +17,7 @@ import { createThreadMessage, messageEmbeddingForSender } from '../services/mess
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { listThreadMessages } from '../services/message-read-model.js'
-import { findThreadForUser } from '../services/message-read-state.js'
+import { requireVoiceThreadWriteAccess } from '../services/voice/voice-record-access.js'
 import { requireActiveSession } from '../services/voice/voice-session.js'
 import { sendVoiceError } from './voice-route-errors.js'
 
@@ -83,19 +83,7 @@ export const registerVoiceConversationRoutes = (
       // The call's own thread, never a thread the client named — and read
       // through the ordinary visibility check, so a person who lost access to
       // the channel mid-call cannot still post into it.
-      const thread = await findThreadForUser(
-        prisma,
-        session.threadId,
-        actorContext.actor.actorId,
-        actorContext.tenant.organizationId,
-        selectedTeamIdOf(actorContext.tenant),
-        actorContext.actionContext.uoaIdentity,
-      actorContext.actionContext.uoaTeamRoles,
-      actorContext,
-      )
-      if (!thread) {
-        return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
-      }
+      const thread = await requireVoiceThreadWriteAccess(prisma, actorContext, session, 'user')
 
       // The same containment boundary a typed message crosses. A credential
       // read aloud is unlikely and this is cheap; the point is that the voice

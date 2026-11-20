@@ -26,8 +26,8 @@ export {
 
 type NessieVoiceCallNativeModule = {
   startCall: (provisioning: NativeVoiceCallProvisioning) => Promise<void>
-  endCall: () => Promise<void>
-  setMuted: (muted: boolean) => Promise<void>
+  endCall: (ownerKey: string) => Promise<void>
+  setMuted: (muted: boolean, ownerKey: string) => Promise<void>
   getActiveCallState: () => NativeVoiceCallState
   addListener: (
     event: 'onCallState',
@@ -47,12 +47,12 @@ export const startNativeVoiceCall = async (
   await nativeModule.startCall(provisioning)
 }
 
-export const endNativeVoiceCall = async (): Promise<void> => {
-  await nativeModule?.endCall()
+export const endNativeVoiceCall = async (ownerKey: string): Promise<void> => {
+  await nativeModule?.endCall(ownerKey)
 }
 
-export const setNativeVoiceCallMuted = async (muted: boolean): Promise<void> => {
-  await nativeModule?.setMuted(muted)
+export const setNativeVoiceCallMuted = async (muted: boolean, ownerKey: string): Promise<void> => {
+  await nativeModule?.setMuted(muted, ownerKey)
 }
 
 /**

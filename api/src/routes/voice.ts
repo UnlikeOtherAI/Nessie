@@ -1,3 +1,6 @@
+import { readAgentCoreForPerson } from '../services/agent-core-read.js'
+import { createKnowledgeAccess } from './knowledge-base-access.js'
+import { voiceAgentCore } from '../services/voice/voice-agent-core.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -184,6 +187,9 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         userId: actorContext.actor.actorId,
       })
 
+      const core = await voiceAgentCore(target.agent, () => readAgentCoreForPerson(
+        deps, createKnowledgeAccess(deps), actorContext, target.agent.id,
+      ))
       const started = await startVoiceSession(prisma, {
         actorContext,
         agentId: target.agent.id,
@@ -226,12 +232,12 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               agentSystemManaged: target.agent.systemManaged,
               conversationType: target.channel.type,
               conversationVisibility: target.channel.visibility,
-              agentSpeakingStyle: target.agent.speakingStyle ?? null,
-              agentSystemPrompt: target.agent.systemPrompt ?? null,
+              ...core,
               toolNames: voiceToolNames(),
-              userDisplayName: people.get(actorContext.actor.actorId) ?? null,
             }),
-            seedTurns,
+            seedTurns: people.get(actorContext.actor.actorId)
+              ? [{ role: 'user', text: JSON.stringify({ participantDisplayName: people.get(actorContext.actor.actorId) }) }, ...seedTurns]
+              : seedTurns,
             functionDeclarations: catalog.functionDeclarations,
             catalogRevision: catalog.revision,
             catalogSequence: catalog.sequence,

@@ -10,6 +10,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerVoiceConversationRoutes } from '../src/routes/voice-conversation.js'
+import { requireVoiceThreadWriteAccess } from '../src/services/voice/voice-record-access.js'
 import { runVoiceToolCall } from '../src/services/voice/voice-tools.js'
 
 /**
@@ -200,6 +201,25 @@ const queuedKinds = async (prisma: PrismaClient, threadId: string): Promise<stri
   `
   return rows.map((row) => row.idempotency_key.split(':')[0]!).sort()
 }
+
+dbTest('saving a call requires its original selected team and an open conversation', async () => {
+  const seeded = await seed('voice-record-access')
+  try {
+    const { prisma } = seeded
+    const session = await prisma.voiceSession.findUniqueOrThrow({ where: { id: seeded.sessionId } })
+    const sibling = await prisma.team.create({ data: { projectId: seeded.projectId, name: 'Sibling team' } })
+    await prisma.teamMember.create({ data: { teamId: sibling.id, userId: seeded.userId } })
+    const original = actorContextFor(seeded)
+    const other = actorContextFor({ ...seeded, teamId: sibling.id })
+    const authorize = (actor: AuthorizedActionContext) => requireVoiceThreadWriteAccess(prisma, actor, session, 'assistant')
+    assert.equal((await authorize(original)).id, seeded.threadId)
+    await assert.rejects(authorize(other), { code: 'VOICE_SESSION_NOT_FOUND' })
+    await prisma.channel.update({ where: { id: seeded.channelId }, data: { archivedAt: new Date() } })
+    await assert.rejects(authorize(original), { code: 'VOICE_SESSION_NOT_FOUND' })
+  } finally {
+    await teardown(seeded)
+  }
+})
 
 dbTest('a hand-off posts as the person and starts the run a typed message would', async () => {
   const seeded = await seed('voice-pa-send')

@@ -1,8 +1,11 @@
+import { readTelephoneAgentCore } from './telephone-agent-core.js'
+import type { TelephoneAdmission } from './uoa-telephone-service.js'
+import { voiceAgentCore } from '../voice-agent-core.js'
 import { personalGuestTelephoneInstructions } from './telephone-guest-calendar.js'
 import WebSocket from 'ws'
 import { recordPhoneAssistantText } from './phone-call-transcript.js'
 import type { PrismaClient } from '@prisma/client'
-import type { LedgerIdentityService } from '@nessie/runtime'
+import type { FileService, LedgerIdentityService } from '@nessie/runtime'
 import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
@@ -18,24 +21,30 @@ import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
  * remain available to verified guests; no telephone caller receives a browser session.
  */
 export const openPaidPhoneAudio = (input: {
-  prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
+  files: FileService; prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
 }): OpenPhoneAudioConversation => async ({ call, sendAudio, clearAudio, markAudio }) => {
   const { prisma, sms, identity } = input
   if (!call.providerCallSid || call.modelProvider !== 'openai' || !call.modelId || !call.voiceId
     || call.billingState !== 'reserved') throw new Error('Telephone model admission missing')
   const { grant, allocation } = await phoneBillingGrant(prisma, call)
   const agent = await prisma.agent.findFirst({ where: { id: call.agentId!, organizationId: call.organizationId,
-    deletedAt: null }, select: { name: true, systemPrompt: true, agentKind: true,
+    deletedAt: null }, select: { id: true, name: true, systemPrompt: true, agentKind: true,
       visibility: true, systemManaged: true, speakingStyle: true } })
   if (!agent) throw new Error('Telephone agent unavailable')
+  let memberAdmission: Extract<TelephoneAdmission, { status: 'admitted' }> | undefined
   if (call.direction === 'inbound') {
     const admission = await uoaTelephoneService().callAdmission({ organizationId: call.organizationId,
       teamId: call.teamId, callId: call.id, number: call.fromNumber,
       ownerSubject: allocation.personalOwnerSub })
     if (admission.status !== 'admitted' || admission.subject !== call.callerSubject
       || admission.tokenVersion !== call.callerTokenVersion) throw new Error('Telephone caller revoked')
+    memberAdmission = admission
   }
   const context = await loadTelephoneCallerContext(prisma, call)
+  const viewer = context.viewerUserId
+  const memberCore = viewer && memberAdmission
+    ? await voiceAgentCore(agent, () => readTelephoneAgentCore(prisma, input.files, memberAdmission!, viewer, agent.id))
+    : null
   const tools = telephoneToolDeclarations(context, call)
   const operation = await prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
     organizationId: call.organizationId, key: call.id,
@@ -59,11 +68,11 @@ export const openPaidPhoneAudio = (input: {
   let authorityTimer: ReturnType<typeof setInterval> | undefined
   const bridge = await createLedgerTelephoneBridge({ socket,
     session: { sessionId: call.id, callId: call.id, model: call.modelId, voice: call.voiceId,
-      instructions: context.viewerUserId && call.direction === 'inbound'
-        ? buildVoiceSystemInstruction({ agentName: agent.name, agentSystemPrompt: agent.systemPrompt,
+      instructions: memberCore
+        ? buildVoiceSystemInstruction({ agentName: agent.name, ...memberCore,
           agentKind: agent.agentKind, agentVisibility: agent.visibility,
-          agentSystemManaged: agent.systemManaged, agentSpeakingStyle: agent.speakingStyle,
-          toolNames: tools.map(tool => tool.name), userDisplayName: null,
+          agentSystemManaged: agent.systemManaged,
+          toolNames: tools.map(tool => tool.name),
           conversationType: 'dm', conversationVisibility: 'private' })
         : [
           `You are ${agent.name}, speaking with a person on a telephone. Introduce yourself briefly.`,
