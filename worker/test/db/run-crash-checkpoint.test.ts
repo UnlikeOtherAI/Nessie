@@ -382,6 +382,9 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
   let dispatches = 0
   const attempts: number[] = []
   const startedAt = Date.now()
+  // A failed assertion inside the queue handler is retried by the provider.
+  // Stop the subscriber even if every attempt fails before it can stop itself.
+  const deadline = setTimeout(() => subscription?.stop(), 15_000)
   try {
     await prisma.queueJob.create({
       data: { maxAttempts: 3, payload: {}, topic },
@@ -435,6 +438,7 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
       'completed',
     )
   } finally {
+    clearTimeout(deadline)
     subscription?.stop()
     await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
     await cleanup(prisma, fixture)
