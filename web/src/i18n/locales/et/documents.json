@@ -27,6 +27,7 @@
         "<strong>Loend</strong> — üks kaust korraga, iga kirje muutmiskuupäeva, suuruse ja liigiga."
       ],
       "after": [
+        "Dokumendi avamiseks klõpsa või puuduta seda üks kord dokumendipuus või projekti menüüs <strong>Dokumendid</strong>.",
         "<strong>Sorteeri</strong> järjestab kausta nime, muutmiskuupäeva, loomiskuupäeva, suuruse või liigi järgi. Allservas olev riba loendab, mis kaustas on, ja näitab, kui palju on sinu organisatsiooni mahust kasutusel."
       ]
     },

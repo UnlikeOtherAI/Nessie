@@ -27,6 +27,7 @@
         "<strong>Liste</strong> — un dossier à la fois, avec la date de modification, la taille et le type de chaque élément."
       ],
       "after": [
+        "Dans l’arborescence des documents ou le menu <strong>Docs</strong> d’un projet, cliquez une fois sur un document ou touchez-le une fois pour l’ouvrir.",
         "<strong>Trier</strong> ordonne un dossier par nom, date de modification, date de création, taille ou type. La bande en bas compte les éléments du dossier et indique la part de l’espace de stockage de votre organisation qui est utilisée."
       ]
     },

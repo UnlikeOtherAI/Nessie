@@ -27,6 +27,7 @@
         "<strong>Lista</strong> — uma pasta de cada vez, com a data de alteração, o tamanho e o tipo de cada item."
       ],
       "after": [
+        "Para abrir um documento na árvore de documentos ou no menu <strong>Docs</strong> de um projeto, clique ou toque nele uma vez.",
         "<strong>Ordenar</strong> ordena uma pasta por nome, data de alteração, data de criação, tamanho ou tipo. A faixa em baixo conta o que está na pasta e mostra quanto do armazenamento da sua organização está em uso."
       ]
     },

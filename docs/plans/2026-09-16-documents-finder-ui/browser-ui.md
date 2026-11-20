@@ -446,7 +446,7 @@ Selection model (`finder-selection.ts`, pure, unit-tested):
   toggles, Shift-click selects the range from the anchor in the current sort
   order. Cmd/Ctrl-A selects the column. Escape clears the selection (and
   closes an open menu first, through the overlay's own Escape).
-- **On the desktop shell a document takes two taps, and opens a window.** The
+- **In the desktop Columns and List views a document takes two taps.** The
   first tap selects and nothing else; the second one (`detail` 2, and only
   `detail` 2 — a third click must not open a second window) opens the document
   in an OS window of its own, on `/documents/<spaceId>/<pageId>`. The modifier
@@ -459,6 +459,9 @@ Selection model (`finder-selection.ts`, pure, unit-tested):
   what macOS Finder's own columns view does. It is also desktop-only: a
   browser tab and the mobile WebView have no window to make, and keep one-tap
   open into the pane.
+
+  In the Documents tree and a project's Docs menu, one press opens the
+  document on every platform. The desktop shell uses the same window action.
 
   The gesture is one click handler reading `detail`, never a `dblclick`
   listener beside it — that listener fires *after* the click handler has
