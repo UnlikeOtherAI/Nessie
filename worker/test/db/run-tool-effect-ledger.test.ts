@@ -158,7 +158,8 @@ const stopWhenScheduleRecorded = async (
   const { loadCrashCheckpoint } = await import('../../src/run/execute/crash-checkpoint.js')
   const deadline = Date.now() + 30_000
   while (Date.now() < deadline) {
-    const checkpoint = await loadCrashCheckpoint(harnessed.pipeline.prisma, runId)
+    const { prisma, deps } = harnessed.pipeline
+    const checkpoint = await loadCrashCheckpoint(prisma, runId, deps.atRestEncryptionKeyRing)
     if (checkpoint?.toolResults[SCHEDULE_CALL_ID]) {
       abort.abort()
       return
