@@ -93,6 +93,7 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 export const installOutboxApi = (seed: readonly OutboxItem[],
   options: { changed?: boolean; held?: boolean; unsaved?: boolean } = {}): void => {
   let items = seed.map((item) => ({ ...item }))
+  let enabled = true
   let changedByOther = false
   const at = () => new Date().toISOString()
   const find = (id: string): OutboxItem => {
@@ -112,6 +113,11 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
 
   const routes: Array<{ method: string; pattern: RegExp; handle: (match: RegExpMatchArray, body: unknown,
     query: URLSearchParams) => unknown }> = [
+    { method: 'GET', pattern: /^\/tracking$/, handle: () => ({ enabled, canManage: true }) },
+    { method: 'PATCH', pattern: /^\/tracking$/, handle: (_, body) => {
+      enabled = (body as { enabled: boolean }).enabled
+      return { enabled, canManage: true }
+    } },
     { method: 'GET', pattern: /^\/summary$/, handle: () => ({
       counts: countsOf(items),
       requests: REQUESTS.map((request) => ({ agentName: request.agentName, id: request.id, title: request.title,

@@ -3102,6 +3102,7 @@ model ProjectMember {
 }
 
 model Team {
+  outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
   teamDatabase TeamDatabase?
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -17549,6 +17550,10 @@ model OutboxRequest {
 /// schedule, send back or skip. Sent through the channel's own first-message
 /// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
 model OutboxItem {
+  trackOpens        Boolean   @default(true) @map("track_opens")
+  pixelToken        String?   @unique @map("pixel_token") @db.Uuid
+  firstOpenedAt     DateTime? @map("first_opened_at")
+  deliveryReport    String?   @map("delivery_report")
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
   teamId            String    @map("team_id") @db.Uuid

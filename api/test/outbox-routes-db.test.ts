@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { registerOutboxPixelRoute } from '../src/routes/newsletter-public.js'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { buildNessieMcpServer } from '../src/mcp/server.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { outboxTrackingSettings } from '../src/services/comms/outbox-tracking.js'
 import Fastify from 'fastify'
 import {
   OutboxItemListSchema,
@@ -10,7 +17,7 @@ import {
   OutboxSummarySchema,
   type OutboxItem,
 } from '@nessie/schemas'
-import { createLivePersonDisplayResolver, prepareOutboxItems } from '@nessie/team-admin'
+import { claimOutboxItemForSend, createLivePersonDisplayResolver, prepareOutboxItems } from '@nessie/team-admin'
 
 import { registerCommsOutboxRoutes } from '../src/routes/comms/outbox.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -52,6 +59,7 @@ const world = async (t: test.TestContext) => {
     realtimeHub: { publishWs: async (_scopes: unknown, event: unknown) => { published.push(event) } },
   } as unknown as RouteDeps
   registerCommsOutboxRoutes(app, deps, null)
+  registerOutboxPixelRoute(app, prisma)
   t.after(async () => {
     await app.close()
     const items = await prisma.outboxItem.findMany({ where: { organizationId: seed.organizationId },
@@ -77,7 +85,7 @@ const world = async (t: test.TestContext) => {
     headers: { origin: ORIGIN }, payload })
   const item = async (id: string): Promise<OutboxItem> =>
     OutboxItemSchema.parse((await get(`${ROOT}/items/${id}`)).json().data)
-  return { agent, as: (userId: string) => { current = actorFor(seed.organizationId, userId) }, get, item, prepare,
+  return { agent, deps, as: (userId: string) => { current = actorFor(seed.organizationId, userId) }, get, item, prepare,
     prisma, published, seed, send }
 }
 
@@ -171,3 +179,52 @@ databaseTest('a note sent back is the person’s own message under the card, wak
     const offered = (wake.payload as { channelAgents: Array<{ id: string }> }).channelAgents.map((entry) => entry.id)
     assert.deepEqual(offered, [w.agent.id], 'only the agent that prepared them is woken')
   })
+
+databaseTest('MCP and HTTP share tracking permissions, revision checks and permanent pixel revocation', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['pixel@example.test'])
+  const id = prepared.created[0]!.id
+  const actor = actorFor(w.seed.organizationId, w.seed.manager.id)
+  const context = { actorContext: actor, prisma: w.prisma, scopes: ['clients_read', 'clients_write'],
+    clients: { outreach: {}, trackingSettings: (a: typeof actor, enabled?: boolean) =>
+      outboxTrackingSettings(w.deps, a, enabled) } } as unknown as McpToolContext
+  const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
+  const client = new Client({ name: 'outbox-tracking-test', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  await server.connect(service)
+  await client.connect(caller)
+  t.after(async () => { await client.close(); await server.close() })
+  const tools = await client.listTools()
+  assert.ok(tools.tools.some((tool) => tool.name === 'nessie_clients_outbox_tracking_set'))
+  const call = async (suffix: string, input: Record<string, unknown>) => {
+    const result = await client.callTool({ name: 'nessie_clients_outbox_' + suffix, arguments: input })
+    return JSON.parse((result.content as { text: string }[])[0]!.text)
+  }
+  assert.deepEqual(await call('tracking_get', {}), { enabled: true, canManage: false })
+  assert.equal((await w.send('PATCH', ROOT + '/tracking', { enabled: false })).statusCode, 403)
+  assert.deepEqual(await call('message_tracking_set', { itemId: id, expectedRevision: 0, enabled: false }),
+    { itemId: id, revision: 1, trackOpens: false, enabled: false })
+  assert.equal((await w.item(id)).message.trackOpens, false)
+  assert.equal((await call('message_tracking_set', { itemId: id, expectedRevision: 0, enabled: true }) as
+    { code: string }).code, 'OUTBOX_REVISION_CONFLICT')
+  await w.prisma.teamMember.updateMany({ where: { teamId: w.seed.teamA, userId: w.seed.manager.id },
+    data: { role: 'admin' } })
+  const token = randomUUID()
+  const draft = await w.item(id)
+  await w.prisma.$transaction((tx) => claimOutboxItemForSend(tx, { organizationId: w.seed.organizationId,
+    teamId: w.seed.teamA, userId: w.seed.manager.id }, id, { expectedRevision: draft.revision,
+    message: { ...draft.message, trackOpens: true } }))
+  await w.prisma.outboxItem.update({ where: { id }, data: { pixelToken: token } })
+  const pixel = '/api/outbox/open/' + token
+  const [a, b] = await Promise.all([w.get(pixel), w.get(pixel)])
+  assert.equal(a.statusCode, 200)
+  assert.deepEqual(a.rawPayload, b.rawPayload)
+  assert.ok((await w.item(id)).firstOpenedAt)
+  assert.deepEqual(await call('tracking_set', { enabled: false }), { enabled: false, canManage: true })
+  const off = await w.item(id)
+  assert.equal(off.pixelIssued, false)
+  assert.equal(off.firstOpenedAt, undefined)
+  assert.equal((await w.send('PATCH', ROOT + '/tracking', { enabled: true })).statusCode, 200)
+  assert.deepEqual((await w.get(pixel)).rawPayload, a.rawPayload)
+  assert.equal((await w.item(id)).firstOpenedAt, undefined)
+})

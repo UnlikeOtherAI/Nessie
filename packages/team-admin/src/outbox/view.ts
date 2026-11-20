@@ -3,10 +3,12 @@ import {
   OutboxFailureSchema,
   OutboxFindingSchema,
   OutboxItemStatusSchema,
+  OutboxItemSchema,
   type OutboxItem,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { outboxTrackingDisabledBy } from './pixel-origin.js'
 import type { OutboxItemRow } from './rows.js'
 
 /**
@@ -45,6 +47,7 @@ export const outboxItemView = (
   input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
 ): OutboxItem => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
+  const trackingDisabledBy = outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
   const failure = OutboxFailureSchema.safeParse(row.failureCode)
   return {
@@ -68,7 +71,15 @@ export const outboxItemView = (
     reason: row.reason,
     findings: Findings.safeParse(row.findings).data ?? [],
     evidence: Evidence.safeParse(row.evidence).data ?? [],
-    message: { ...(channel === 'email' ? { subject: row.subject ?? '' } : {}), body: row.body },
+    message: { body: row.body,
+      ...(channel === 'email' ? { subject: row.subject ?? '', trackOpens: row.trackOpens } : {}) },
+    ...(channel === 'email' ? {
+      trackingAllowed: !trackingDisabledBy,
+      trackingDisabledBy,
+      pixelIssued: Boolean(row.pixelToken),
+      ...(row.firstOpenedAt ? { firstOpenedAt: iso(row.firstOpenedAt) } : {}),
+      deliveryReport: OutboxItemSchema.shape.deliveryReport.parse(row.deliveryReport ?? undefined),
+    } : {}),
     agentMessage: { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },
     ...(row.suggestedSendAt ? { suggestedSendAt: iso(row.suggestedSendAt) } : {}),
     rewritten: row.rewrittenAt !== null,

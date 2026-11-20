@@ -60,6 +60,7 @@ export const outboxListWhere = (
 export const outboxItemInclude = {
   request: {
     select: {
+      team: { select: { outboxTrackingEnabled: true } },
       id: true, title: true, agentId: true, requestedByUserId: true, threadId: true, cardMessageId: true,
       agent: { select: { id: true, name: true } },
     },

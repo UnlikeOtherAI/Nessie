@@ -86,6 +86,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/comms/crm-settings",
   "/comms/saved-replies",
   "/comms/translation-settings",
+  "/comms/email-tracking",
   "/comms/newsletter",
   "/comms/newsletter/campaigns/:campaignId",
   "/comms/newsletter/campaigns/:campaignId/content",
