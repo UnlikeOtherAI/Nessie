@@ -792,6 +792,28 @@ hosted UI and uses the existing system file input.
 Focused bridge and local browser checks are in
 [mobile document actions](../testing/mobile-document-actions.md).
 
+### Links that leave Nessie
+
+`mobile/src/lib/webview-link-navigation.ts` is the one place the shell decides
+where a WebView navigation goes, for a top-level tap and for a new-window
+request (`target="_blank"`, `window.open`) alike — the WebView's `onOpenWindow`
+routes through it, because without that handler iOS reloaded the link into the
+admin WebView (where the guard dropped it) and Android loaded it into an
+invisible window, so a chat link did nothing.
+`webViewNavigationDisposition` in `call-external-url.ts` decides:
+
+- the admin origin stays in the shell (a new window loads in place);
+- Google Meet, Teams and the configured Jitsi origin go to the OS, so the
+  meeting app takes them;
+- any other `http:`/`https:` address opens in the in-app browser
+  (`expo-web-browser`: SFSafariViewController on iOS, Custom Tabs on Android),
+  over the shell and with none of its cookies;
+- every other scheme, and page-created `blob:`/`data:`/`filesystem:` documents,
+  is blocked. Sub-frames are left alone.
+
+This needs an updated mobile build; the unit checks are
+`call-external-url.test.ts` and `webview-link-navigation.test.ts`.
+
 ### Embedded Kelpie browser
 
 The complete browser belongs to the pinned Kelpie SDK. The hosted admin's

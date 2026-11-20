@@ -35,6 +35,7 @@ type Props = {
   onLoadEnd: () => void
   onLoadStart: (url: string) => void
   onMessage: (event: WebViewMessageEvent) => void
+  onOpenWindow: (targetUrl: string) => void
   onRenderProcessGone: () => void
   onShouldStartLoadWithRequest: (request: ShouldStartLoadRequest) => boolean
   pendingPushPath: string | null
@@ -62,6 +63,7 @@ export const MobileAdminWebView = ({
   onLoadEnd,
   onLoadStart,
   onMessage,
+  onOpenWindow,
   onRenderProcessGone,
   onShouldStartLoadWithRequest,
   pendingPushPath,
@@ -140,6 +142,10 @@ export const MobileAdminWebView = ({
         else if (phase === 'failed') { cachePhase.current = 'failed'; onCacheFailure() }
         else { cachePhase.current = 'ready'; endLoad() }
       }}
+      // Without a handler iOS loads a `target="_blank"` link into this
+      // WebView, where the navigation guard dropped it, so a chat link did
+      // nothing. The shell routes it like any other tap.
+      onOpenWindow={(event) => onOpenWindow(event.nativeEvent.targetUrl)}
       onRenderProcessGone={onRenderProcessGone}
       onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
       originWhitelist={['*']}

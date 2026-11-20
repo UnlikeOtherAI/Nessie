@@ -10,8 +10,9 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import * as WebBrowser from 'expo-web-browser'
 import WebView from 'react-native-webview'
-import type { ShouldStartLoadRequest, WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes'
+import type { WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes'
 import {
   getAppIcon,
   isAppIconSwitchAvailable,
@@ -36,7 +37,7 @@ import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
-import { openAllowedCallExternalUrl, webViewNavigationDisposition } from './src/lib/call-external-url'
+import { openAllowedCallExternalUrl } from './src/lib/call-external-url'
 import { openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
 import { startDevInspector } from './src/lib/dev-inspector'
 import {
@@ -47,6 +48,7 @@ import {
   isNativeAuthCallbackUrl,
 } from './src/lib/external-auth-delivery'
 import { completeExternalAuth } from './src/lib/external-auth-session'
+import { createWebViewLinkNavigation } from './src/lib/webview-link-navigation'
 import { adminDocumentUrl } from './src/lib/variant-identity'
 import { triggerHaptic } from './src/lib/haptics'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
@@ -434,22 +436,13 @@ const Shell = (): React.JSX.Element => {
     setIndex,
   })
 
-  const onShouldStartLoadWithRequest = (request: ShouldStartLoadRequest): boolean => {
-    const disposition = webViewNavigationDisposition(request, {
-      adminUrl: ADMIN_URL,
-      jitsiDomain: CALL_JITSI_DOMAIN,
-    })
-    if (disposition === 'externalize') {
-      openAllowedCallExternalUrl(
-        request.url,
-        { jitsiDomain: CALL_JITSI_DOMAIN },
-        (targetUrl) => Linking.openURL(targetUrl),
-      )
-    } else if (disposition === 'block') {
-      console.warn('[mobile] blocked top-level WebView navigation outside Nessie')
-    }
-    return disposition === 'allow'
-  }
+  const linkNavigation = createWebViewLinkNavigation({
+    adminUrl: ADMIN_URL,
+    jitsiDomain: CALL_JITSI_DOMAIN,
+    openSystemUrl: (targetUrl) => Linking.openURL(targetUrl),
+    openInAppBrowser: (targetUrl) => WebBrowser.openBrowserAsync(targetUrl),
+    loadInShell: (targetUrl) => runScript(`window.location.assign(${JSON.stringify(targetUrl)})`),
+  })
 
   return (
     <NativeShellFrame navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
@@ -498,7 +491,8 @@ const Shell = (): React.JSX.Element => {
             reportShellFailure(new Error('WebView process terminated'), 'webview.process')
             kelpie.retire(); bootRecovery.remountWebView()
           }}
-          onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
+          onOpenWindow={linkNavigation.onOpenWindow}
+          onShouldStartLoadWithRequest={linkNavigation.onShouldStartLoadWithRequest}
           pendingPushPath={pendingPushPath}
           platform={Platform.OS}
           pushSurfaceClientId={pushSurfaceClientId.current}
