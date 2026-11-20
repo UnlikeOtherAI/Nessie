@@ -1,6 +1,7 @@
 import { ConnectedMailComposeInputSchema, OutboxListQuerySchema, OutboxViewSchema } from '@nessie/schemas'
 import {
-  listOutboxEmailSenders, listOutboxItems, OutboxError, updateOutboxItemMessage, type OutboxScope,
+  listOutboxEmailSenders, listOutboxItems, loadOutboxItem, OutboxError, outboxTrackingDisabledBy,
+  updateOutboxItemMessage, type OutboxScope,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -9,6 +10,7 @@ import {
   outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow,
 } from '../../services/comms/outbox.js'
 import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
+import { withOutreach } from './clients-outreach-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
@@ -16,8 +18,8 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
  * Clients › Outbox, for a program working as the person: one list of the
  * selected team's prepared messages, through the person's own list function
  * (`listOutboxItems`) and item view, so it holds what Clients › Outbox shows
- * them. Email addressing edits and sends use the same revision and mailbox
- * checks as the review screen.
+ * them. Addressing, tracking and delivery use the same permissions and draft
+ * revisions as the review screen.
  */
 const emailItem = {
   itemId: z.string().uuid().describe('The draft id from nessie_clients_outbox_list.'),
@@ -54,6 +56,40 @@ const withEmail = async <T>(
 }
 
 export const clientsOutboxTools = (): McpToolDefinition[] => [
+  {
+    name: 'nessie_clients_outbox_tracking_get', title: 'Read Outbox tracking settings', effect: 'read',
+    description: 'Read the selected team’s email open tracking switch and whether you may change it.',
+    inputSchema: {},
+    run: (context) => withOutreach(context, 'clients_read', async (clients) =>
+      clients.trackingSettings?.(context.actorContext) ?? CLIENTS_UNAVAILABLE),
+  },
+  {
+    name: 'nessie_clients_outbox_tracking_set', title: 'Change Outbox tracking settings', effect: 'delete',
+    description: 'Set email open tracking for the selected team. Disabling deletes existing open records and '
+      + 'retires issued pixels. Requires team administrator access.',
+    inputSchema: { enabled: z.boolean() },
+    run: (context, input) => withOutreach(context, 'clients_write', async (clients) =>
+      clients.trackingSettings?.(context.actorContext, z.boolean().parse(input.enabled)) ?? CLIENTS_UNAVAILABLE),
+  },
+  {
+    name: 'nessie_clients_outbox_message_tracking_set', title: 'Set tracking on a prepared email', effect: 'write',
+    description: 'Change the open tracking choice on one email waiting for review. Requires its current revision. '
+      + 'The team switch still controls whether a pixel can be sent.',
+    inputSchema: { itemId: z.string().uuid(), expectedRevision: z.number().int().nonnegative(), enabled: z.boolean() },
+    run: (context, input) => withOutreach(context, 'clients_write', async (_, scope) => {
+      const itemId = z.string().uuid().parse(input.itemId)
+      const expectedRevision = z.number().int().nonnegative().parse(input.expectedRevision)
+      const trackOpens = z.boolean().parse(input.enabled)
+      return context.prisma.$transaction(async (tx) => {
+        const row = await loadOutboxItem(tx, scope, itemId)
+        if (row.channel !== 'email') throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'Tracking is for email')
+        await updateOutboxItemMessage(tx, scope, itemId, { expectedRevision,
+          message: { body: row.body, subject: row.subject ?? '', trackOpens } })
+        return { itemId, revision: expectedRevision + 1, trackOpens,
+          enabled: trackOpens && !outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled) }
+      })
+    }),
+  },
   {
     name: 'nessie_clients_outbox_list', title: 'List Outbox messages', effect: 'read',
     description: 'List one Clients › Outbox list in the selected team: to_review (the default), scheduled, '

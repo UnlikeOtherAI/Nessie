@@ -19,6 +19,7 @@ import {
   settleOutboxSend,
   settleStaleOutboxClaims,
 } from '../src/outbox/deliver.js'
+import { recordOutboxDeliveryReport } from '../src/outbox/delivery-report.js'
 import { OutboxError } from '../src/outbox/errors.js'
 import { reviseOutboxItems } from '../src/outbox/prepare.js'
 import { listOutboxItems, outboxRequestView, outboxSummary } from '../src/outbox/reads.js'
@@ -51,7 +52,7 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
   const later = prepared.created.find(({ address }) => address === 'later@example.test')
   assert.ok(first && later)
   const message = { body: 'Hello!', subject: 'Tasting', senderEndpointId: sender.id,
-    to: 'Sarah@example.test, jo@example.test', cc: 'copy@example.test' }
+    to: 'Sarah@example.test, jo@example.test', cc: 'copy@example.test', trackOpens: false }
   const save = (draft: typeof message) => f.prisma.$transaction((tx) => updateOutboxItemMessage(tx, f.scope(),
     first.id, { expectedRevision: 0, message: draft }))
   await assert.rejects(save(message), refusal('OUTBOX_SENDER_UNAVAILABLE'))
@@ -88,6 +89,8 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
   const saved = await loadOutboxItem(f.prisma, f.scope(), first.id)
   assert.equal(saved.recipientAddress, 'original@example.test')
   assert.equal(saved.emailTo, 'sarah@example.test, jo@example.test')
+  assert.equal(saved.trackOpens, false)
+  assert.equal((await loadOutboxItem(f.prisma, f.scope(), later.id)).trackOpens, false)
 })
 
 /** A conversation and the message a sender would have written under the key, in the given delivery state. */
@@ -309,3 +312,33 @@ test('a scheduled send with a passing fault waits; a stopped process’s claim i
     const list = await listOutboxItems(f.prisma, f.scope(), { view: 'scheduled' })
     assert.deepEqual(list.rows.map((item) => item.id), [passing!])
   })
+
+test('a structured report matches its mailbox attempt and recipient even before send settlement', async (t) => {
+  const f = await outboxFixture(t)
+  const mail = f.message('pub@example.test')
+  const prepared = await f.prepare([mail])
+  const id = prepared.created[0]!.id
+  const claim = await f.prisma.$transaction((tx) => claimOutboxItemForSend(tx, f.scope(), id,
+    { expectedRevision: 0, message: { body: mail.body, subject: mail.subject } }))
+  const box = await f.prisma.mailboxConnection.create({ data: { address: f.email.address, imapHost: 'imap.example',
+    imapPort: 993, label: 'Desk', organizationId: f.organization.id, smtpHost: 'smtp.example', smtpPort: 587,
+    status: 'active', teamId: f.team.id, username: f.email.address } })
+  const originalMessageId = claim.sendKey + '@example.test'
+  await f.prisma.mailboxSendAction.create({ data: { id: claim.sendKey, organizationId: f.organization.id,
+    ownerUserId: f.reviewer.id, connectionId: box.id, clientRequestId: claim.sendKey,
+    contentFingerprint: 'fixture', messageId: originalMessageId } })
+  const report = async (action: string, status: string, recipient = 'PUB@EXAMPLE.TEST',
+    messageId = originalMessageId) => {
+    await f.prisma.$transaction((tx) => recordOutboxDeliveryReport(tx, { connectionId: box.id,
+      endpointId: f.email.id, teamId: f.team.id, report: { action, status, finalRecipient: recipient,
+        originalMessageId: messageId, diagnostic: null } }))
+    return (await f.prisma.outboxItem.findUniqueOrThrow({ where: { id } })).deliveryReport
+  }
+  assert.equal(await report('failed', '5.1.1', 'forward@example.test'), null)
+  assert.equal(await report('failed', '5.1.1', mail.to.address, 'different@example.test'), null)
+  assert.equal(await report('failed', '2.0.0'), null)
+  assert.equal(await report('delayed', '4.2.2'), 'delayed')
+  assert.equal(await report('delivered', '2.0.0'), 'delivered')
+  assert.equal(await report('failed', '5.1.1'), 'failed_address')
+  assert.equal(await report('delayed', '4.2.2'), 'failed_address')
+})

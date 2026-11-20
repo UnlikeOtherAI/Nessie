@@ -77,6 +77,7 @@
       "Tekan <strong>Kirim email</strong> atau <strong>Kirim pesan teks</strong>, atau <strong>Jadwalkan…</strong> untuk mengirimnya nanti. Pesan berikutnya terbuka."
     ],
     "after": [
+      "Pelacakan pembukaan aktif secara bawaan. Matikan di samping judul pesan untuk satu email atau di pengaturan klien untuk seluruh tim. Di pesan terkirim, Anda dapat melihat kapan gambar dimuat. Aplikasi email dapat memuat gambar secara otomatis.",
       "Tidak sesuai? <strong>Kirim kembali ke agen…</strong> meminta penulisan ulang dengan catatan Anda, yang dapat berlaku untuk setiap pesan dari permintaan yang sama. <strong>Lewati</strong> menyisihkan satu pesan; <strong>Tinjau lagi</strong> mengembalikannya.",
       "Untuk mengatur agen yang meneliti daftar perusahaan dan menyiapkan pesan untuk masing-masing, lihat <salesAgent>Atur agen riset penjualan</salesAgent>.",
       "Semua orang di tim dapat membaca Kotak Keluar. Mengirim pesan membutuhkan orang yang menjawab di salurannya. Mengedit, melewati, dan mengirim kembali membutuhkan hal yang sama, atau menjadi orang yang meminta pesan itu dari agen. Orang lain melihat setiap pesan dengan baris <strong>Anda dapat membaca pesan ini. Orang yang menjawab di saluran ini dapat mengubah dan mengirimnya.</strong>",

@@ -77,6 +77,7 @@
       "Tryk på <strong>Send mail</strong> eller <strong>Send sms</strong>, eller <strong>Planlæg…</strong> for at sende den senere. Den næste besked åbner."
     ],
     "after": [
+      "Sporing af åbninger er slået til. Slå den fra ved beskedens overskrift for én mail eller i kundeindstillingerne for hele teamet. Under Sendt vises tidspunktet for billedets indlæsning. Mailprogrammet kan hente det automatisk.",
       "Ikke rigtigt? <strong>Send tilbage til agent…</strong> beder om en omskrivning med din note, som kan gælde for hver besked fra den samme anmodning. <strong>Spring over</strong> lægger en til side; <strong>Gennemgå igen</strong> henter den tilbage.",
       "For at opsætte en agent, der researcher en liste af virksomheder og forbereder en besked til hver, se <salesAgent>Opsæt en salgsresearch-agent</salesAgent>.",
       "Alle i teamet kan læse Udbakken. At sende en besked kræver en person, der besvarer dens kanal. At redigere, springe over og sende tilbage kræver det samme, eller at du er den, der bad agenten om beskederne. Alle andre ser hver besked med linjen <strong>Du kan læse disse beskeder. Én, der besvarer denne kanal, kan ændre og sende dem.</strong>",

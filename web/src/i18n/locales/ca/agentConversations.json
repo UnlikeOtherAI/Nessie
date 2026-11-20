@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Quan el menú Canals indiqui que encara no hi ha converses, tria Conversa nova per obrir l’assistent i escriure el teu primer missatge.",
     "title": "Inicia una conversa",
     "steps": [
       "Obre l'agent des del menú o prem <strong>Obre la conversa</strong> a la seva pàgina.",

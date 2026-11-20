@@ -143,6 +143,7 @@ export type OutboxFinding = z.infer<typeof OutboxFindingSchema>
 
 /** Recipient fields are kept as typed until the reviewer sends or schedules. */
 export const OutboxMessageSchema = z.object({
+  trackOpens: z.boolean().optional(),
   subject: z.string().max(OUTBOX_LIMITS.subjectCharacters).optional(),
   body: z.string().max(OUTBOX_LIMITS.emailBodyCharacters),
   senderEndpointId: z.string().uuid().optional(),
@@ -159,7 +160,15 @@ export const parseOutboxEmailAddresses = (value: string, field: 'to' | 'cc') => 
 /** A person named on an item, by the people directory at read time; null when it cannot say. */
 const PersonMarkSchema = z.object({ at: z.string().datetime(), by: z.string().nullable() }).strict()
 
+export const OutboxTrackingSettingsSchema = z.object({ enabled: z.boolean(), canManage: z.boolean() }).strict()
+
 export const OutboxItemSchema = z.object({
+  trackingDisabledBy: z.enum(['team', 'server']).optional(),
+  trackingAllowed: z.boolean().optional(),
+  pixelIssued: z.boolean().optional(),
+  firstOpenedAt: z.string().datetime().optional(),
+  deliveryReport: z.enum(['failed', 'failed_address', 'failed_temporary', 'failed_full',
+    'failed_policy', 'delayed', 'delivered', 'relayed', 'expanded', 'delivery_unknown']).optional(),
   id: z.string().uuid(),
   requestId: z.string().uuid(),
   /** What the person asked for: "Pubs within ten miles". */

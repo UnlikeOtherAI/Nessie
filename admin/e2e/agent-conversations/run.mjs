@@ -593,20 +593,23 @@ const main = async () => {
     // under its row in the sidebar, which the cases below read.
     await setNavigationStyle('tree')
 
-    // The Personal Assistant's DM before anything is said in it: its tree is
-    // "New conversation" alone. The assistant is system-managed, which the
+    // The Personal Assistant's DM before anything is said in it has an empty
+    // tree and a New conversation action. The assistant is system-managed, which the
     // agent entitlement refuses, so its own list must still find it here.
     const assistantListed = desktop.waitForResponse((response) => {
       const url = new URL(response.url())
-      return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversations`
+      return url.pathname === `/api/agents/${fixture.assistant.agentId}/conversation-summaries`
         && url.searchParams.get('channelId') === fixture.assistant.channelId
         && url.searchParams.get('limit') === '15'
     }, { timeout: 60_000 })
     await goto(desktop, `/channels/${fixture.assistant.channelId}`)
     await desktop.getByTestId('agent-session-home').last().waitFor({ timeout: 60_000 })
-    assert.equal((await assistantListed).status(), 200,
+    const assistantResponse = await assistantListed
+    assert.equal(assistantResponse.status(), 200,
       'the assistant DM’s own list answers, empty, rather than not finding the assistant')
+    assert.deepEqual((await assistantResponse.json()).data, [])
     const assistantTree = desktop.locator(`#sidebar-agent-sessions-${fixture.assistant.agentId}`)
+    await assistantTree.getByText('No conversations yet', { exact: true }).waitFor()
     await assistantTree.getByRole('button', { name: /^New conversation with / }).waitFor({ timeout: 30_000 })
     assert.equal(await assistantTree.getByRole('alert').count(), 0, 'and its tree reports no failure')
     assert.equal(await assistantTree.getByTestId('agent-session-sidebar-row').count(), 0,

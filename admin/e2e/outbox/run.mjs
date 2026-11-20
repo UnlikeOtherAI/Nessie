@@ -92,6 +92,19 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, false)
     }
 
+    const opens = tab.getByRole('switch', { name: 'Track opens' })
+    await tab.goto(FIXTURE + '?' + page('/comms/email-tracking'))
+    await opens.waitFor()
+    if (!await opens.isChecked()) throw new Error('Team tracking should start on')
+    await shoot(tab, 'tracking-settings-' + width + '.png', false)
+    await opens.click()
+    await tab.waitForFunction(() => document.querySelector('[role=switch]')?.getAttribute('aria-checked') === 'false')
+    await tab.goto(FIXTURE + '?' + page(item('red-lion')))
+    await opens.waitFor()
+    if (!await opens.isChecked()) throw new Error('Email tracking should start on')
+    await opens.click()
+    if (await opens.isChecked()) throw new Error('Email tracking stayed on')
+
     // The message comes first, then the reasoning; a part folded on one message stays folded on the next one
     // and after a reload, and opens again from the same row.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
@@ -174,10 +187,12 @@ try {
 
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
     await see(tab, 'Why Rush Sales chose them')
+    await opens.click()
     await from.selectOption({ label: 'orders@rush.example' })
     await to.fill('manager@crown-anchor.example')
     await tab.getByRole('button', { name: 'Cc', exact: true }).click()
     await cc.fill('owner@crown-anchor.example')
+    if (await opens.isChecked()) throw new Error('Addressing edits switched open tracking back on')
     await tab.getByRole('button', { name: 'Schedule…' }).click()
     await tab.getByRole('dialog').getByText(/sent from orders@rush\.example/u).waitFor()
     await tab.getByRole('dialog').getByText(/^Goes to manager@crown-anchor.example/u).waitFor()

@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Kada u meniju Kanali piše da još nema razgovora, odaberite Novi razgovor da otvorite asistenta i napišete prvu poruku.",
     "title": "Započnite razgovor",
     "steps": [
       "Otvorite agenta iz menija ili pritisnite <strong>Otvori razgovor</strong> na njegovoj stranici.",

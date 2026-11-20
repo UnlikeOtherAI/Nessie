@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Sledování e-mailů",
+    "label": "Sledovat otevření",
+    "policy": "Pro e-maily k odeslání je sledování standardně zapnuté. Vypnutím smažete záznamy o otevření a deaktivujete dosavadní pixely. Dokud je sledování vypnuté, e-maily se odesílají bez pixelu.",
+    "teamOff": "Vypnuto v nastavení klientů",
+    "serverOff": "Ke sledování otevření potřebuje tento server veřejnou adresu HTTPS.",
+    "adminOnly": "Toto nastavení mohou měnit správci týmu.",
+    "sent": "Odesláno · doručení nepotvrzeno",
+    "failed_address": "Nedoručeno · neplatná adresa",
+    "failed_temporary": "Nedoručeno · další pokusy ukončeny",
+    "failed_full": "Nedoručeno · plná schránka",
+    "failed_policy": "Odmítnuto pravidly pošty",
+    "failed": "Nedoručeno",
+    "delayed": "Doručení se zpozdilo",
+    "delivered": "Doručení potvrzeno",
+    "relayed": "Předáno dalšímu serveru",
+    "expanded": "Přeposláno více příjemcům",
+    "delivery_unknown": "Výsledek odeslání neznámý",
+    "loaded": "Obrázek načten {{time}}",
+    "pending": "Načtení obrázku nezaznamenáno",
+    "off": "Sledování vypnuto"
+  },
   "title": "K odeslání",
   "views": {
     "to_review": "Ke kontrole",

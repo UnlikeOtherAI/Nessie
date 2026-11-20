@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Suivi des e-mails",
+    "label": "Suivre les ouvertures",
+    "policy": "Activé par défaut pour les e-mails à envoyer. La désactivation efface les ouvertures enregistrées et désactive les pixels existants. Les e-mails envoyés pendant ce temps ne contiennent aucun pixel.",
+    "teamOff": "Désactivé dans les paramètres Clients",
+    "serverOff": "Ce serveur a besoin d’une adresse HTTPS publique pour suivre les ouvertures.",
+    "adminOnly": "Les administrateurs de l’équipe peuvent modifier ce réglage.",
+    "sent": "Envoyé · livraison non confirmée",
+    "failed_address": "Échec · adresse invalide",
+    "failed_temporary": "Échec · tentatives terminées",
+    "failed_full": "Échec · boîte pleine",
+    "failed_policy": "Refusé par la politique de messagerie",
+    "failed": "Échec de livraison",
+    "delayed": "Livraison retardée",
+    "delivered": "Livraison confirmée",
+    "relayed": "Relayé",
+    "expanded": "Transféré à plusieurs destinataires",
+    "delivery_unknown": "Résultat de l’envoi inconnu",
+    "loaded": "Image chargée {{time}}",
+    "pending": "Aucun chargement d’image enregistré",
+    "off": "Suivi désactivé"
+  },
   "title": "Boîte d'envoi",
   "views": {
     "to_review": "À vérifier",
