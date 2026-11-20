@@ -6,6 +6,11 @@
 	<string>23B7GTLBN7.com.unlikeotherai.nessie.desktop</string>
 	<key>com.apple.developer.team-identifier</key>
 	<string>23B7GTLBN7</string>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:app.nessie.works</string>
+		<string>applinks:*.nessie.works</string>
+	</array>
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
 	<key>com.apple.developer.icloud-container-identifiers</key>

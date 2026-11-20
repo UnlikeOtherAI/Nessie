@@ -30,6 +30,7 @@ type AccountsListProps = {
   loading?: boolean
   /** Where a row opens, for a home that keeps its own accounts beneath it (Email addresses). */
   pathFor?: (account: AccountRecord) => string
+  routeState?: unknown
 }
 
 const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] => [
@@ -84,7 +85,7 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
 ]
 
 export const AccountsList = ({
-  accounts, empty, label, loading = false, pathFor = accountPagePath,
+  accounts, empty, label, loading = false, pathFor = accountPagePath, routeState,
 }: AccountsListProps) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useOpenRoute()
@@ -97,7 +98,7 @@ export const AccountsList = ({
       label={label}
       layout="fixed"
       loading={loading}
-      onRowClick={(account) => void navigate(settingsPath(pathFor(account)))}
+      onRowClick={(account) => void navigate(settingsPath(pathFor(account)), { state: routeState })}
       rowActionLabel={(account) => t('accountsPresentation.openAccount', { name: account.label })}
       rowKey={(account) => account.id}
       rows={accounts}

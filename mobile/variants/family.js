@@ -15,7 +15,7 @@ module.exports = {
   androidPackage: 'works.nessie.family',
   // The family app's own iOS build number; the shared marketing version stays
   // mobile/app.json's. Build 25 was the first device install.
-  iosBuildNumber: '26',
+  iosBuildNumber: '27',
   // EAS project @unlikeotherai/nessie-family, created by `eas init`.
   easProjectId: 'e7c17896-1da4-4af8-8f39-49ae765c63fd',
   // Recorded now, applied with the link routing in tranche N7.
