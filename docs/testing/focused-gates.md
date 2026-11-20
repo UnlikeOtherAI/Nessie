@@ -9,6 +9,8 @@ Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-pr
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
 it runs real compiler canaries without invoking package lifecycle hooks.
 
+Run `pnpm exec turbo run test:agent-data-boundaries --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/memory --concurrency=1` with a migrated, isolated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring. It checks stored prompt provenance, voice and stream access, document sharing, audit output, and checkpoint recovery and rotation. Run `test:selected-team-records` on the API for workflow samples, plans, locks, favorites and mailbox writes.
+
 Selected-team executor session and legacy management metadata:
 [authority checks and the separate computer-grant write boundary](executor-session-authority.md).
 
