@@ -155,7 +155,7 @@ runDatabaseTest('a rolled-back arrival is read once after a worker drains during
     releaseOldInference()
   }
   assert.deepEqual(await messageChunks(h.prisma, started.runId), [], 'no chunk outlives the rolled-back append')
-  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  const crashState = await h.loadCrashCheckpoint(started.runId)
   assert.ok(crashState && !JSON.stringify(crashState.messages).includes(BOB))
   assert.ok(!crashState.conversationWatermark?.read.some(row => row.id === bobReply),
     'a rolled-back arrival is not marked read in the checkpoint')
@@ -202,7 +202,7 @@ runDatabaseTest('a worker killed while appending reads the arrival once, after t
     (error: unknown) => error instanceof h.RunDrainedError,
   )
   assert.deepEqual(await messageChunks(h.prisma, started.runId), [], 'no chunk outlives the rolled-back append')
-  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  const crashState = await h.loadCrashCheckpoint(started.runId)
   assert.ok(crashState && !JSON.stringify(crashState.messages).includes(BOB))
   assert.equal(crashState.iterations, 1, 'drain keeps the settled iteration before the rolled-back arrival')
   assert.equal(h.requests.length, 1, 'the draining attempt never starts a second inference')

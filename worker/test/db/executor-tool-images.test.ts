@@ -103,9 +103,9 @@ runDatabaseTest('a kept screenshot reaches the prompt through its attachment, an
     const written = await persistCrashCheckpoint(prisma, {
       agentId: world.agentId, organizationId: world.organizationId, rootMessageId: null,
       runId: world.runId, taskId: task.id, threadId: world.threadId,
-    }, executorToken, resumeState(transcript))
+    }, executorToken, resumeState(transcript), ATTACHMENT_SECRET)
     assert.equal(written, 1)
-    const resumed = await loadCrashCheckpoint(prisma, world.runId)
+    const resumed = await loadCrashCheckpoint(prisma, world.runId, ATTACHMENT_SECRET)
     assert.ok(resumed)
     const attachment = await world.fileService.openStream(stored.id, world.organizationId)
     assert.ok(attachment)
