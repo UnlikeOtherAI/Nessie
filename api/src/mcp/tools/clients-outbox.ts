@@ -119,12 +119,12 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'clients_send')
       const clients = context.clients
       if (!clients?.outbox) return CLIENTS_UNAVAILABLE
+      const { outbox, send } = clients
       const { itemId, expectedRevision, sendAt } = sendEmail.parse(input)
       return withEmail(context, itemId, async ({ item, personDisplays, scope }) => {
         const { actorContext, prisma } = context
-        const deps = { ...clients.outbox, personDisplays, prisma, sms: null,
-          authSecret: clients.send.threadTokenSecret, encryptionKeyRing: clients.send.encryptionSecret,
-          fileService: clients.send.fileService }
+        const deps = { ...outbox, personDisplays, prisma, sms: null,
+          authSecret: send.threadTokenSecret, encryptionKeyRing: send.encryptionSecret, fileService: send.fileService }
         const reviewed = { expectedRevision, message: item.message }
         const result = sendAt
           ? await scheduleOutboxItemSend(deps, actorContext, scope, itemId, { ...reviewed, sendAt })
