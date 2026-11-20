@@ -73,15 +73,15 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
     { itemId: later.id, now: sendAt, scheduleId }))
   assert.ok(scheduled)
 
-  const sent: Parameters<NonNullable<ConnectedMailDeps['sendMailbox']>>[1][] = []
+  const sent: Array<{ fromAddress: string; to: string[]; cc?: string[] }> = []
   const email: ConnectedMailDeps = { encryptionSecret, threadTokenSecret: 'outbox-test',
-    sendMailbox: async (_endpoints, mail) => { sent.push(mail) } }
+    sendMailbox: async (endpoints, { to, cc }) => { sent.push({ fromAddress: endpoints.address, to, cc }) } }
   for (const claim of [immediate, scheduled]) {
     const answer = await sendOutboxClaim(f.prisma, claim, { authorize: async () => true, email, sms: null })
     assert.deepEqual(answer, { kind: 'sent' })
     assert.equal((await settleOutboxSend(f.prisma, claim, answer)).status, 'sent')
   }
-  assert.deepEqual(sent.map(({ fromAddress, to, cc }) => ({ fromAddress, to, cc })), Array.from({ length: 2 }, () => ({
+  assert.deepEqual(sent, Array.from({ length: 2 }, () => ({
     fromAddress: mailbox.address, to: ['sarah@example.test', 'jo@example.test'], cc: ['copy@example.test'],
   })))
   const saved = await loadOutboxItem(f.prisma, f.scope(), first.id)
