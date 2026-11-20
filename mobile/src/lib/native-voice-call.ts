@@ -1,4 +1,5 @@
 import type { NativeVoiceCallProvisioning, NativeVoiceCallState } from '../../modules/nessie-voice-call'
+import { IDLE_NATIVE_VOICE_CALL_STATE } from '../../modules/nessie-voice-call/src/types'
 import type { NativeShellMessage } from './native-shell-message'
 
 /**
@@ -52,6 +53,13 @@ export const isVoiceCallControlMessage = (
  * of which the page can observe on its own.
  */
 export type VoicePage = { ownerKey: string; generation: string }
+
+/** A refusal can arrive before native has a call to publish. A live call owned
+ * by the same caller still takes precedence over a rejected duplicate start. */
+export const nativeVoiceStartRefused = (ownerKey: string, active: NativeVoiceCallState): NativeVoiceCallState =>
+  active.ownerKey === ownerKey && active.phase !== 'idle' ? active : {
+    ...IDLE_NATIVE_VOICE_CALL_STATE, ownerKey, phase: 'failed', error: 'call_start_failed',
+  }
 
 export const nativeVoiceCallStateScript = (state: NativeVoiceCallState, page: VoicePage, origin: string): string => {
   // Filter before serializing. A queued injection must also check its receiving document.
