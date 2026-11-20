@@ -33,7 +33,8 @@ const main = async (): Promise<void> => {
   mock.module('@nessie/runtime', {
     namedExports: {
       ...runtime,
-      resolveVettedAddresses: async (hostname: string, options?: Parameters<typeof runtime.resolveVettedAddresses>[1]) =>
+      resolveVettedAddresses: async (hostname: string,
+        options?: Parameters<typeof runtime.resolveVettedAddresses>[1]) =>
         hostname === MAIL_HOST || hostname === MISMATCH_HOST
           ? ['127.0.0.1']
           : runtime.resolveVettedAddresses(hostname, options),
@@ -51,7 +52,12 @@ const main = async (): Promise<void> => {
       return server
     })()
     : null
-  const [{ cleanupScope, seedRun, seedScope, startMockPipeline }, { createMailboxConnection, MailboxAccessError, resolveMailboxForToolCall, setMailboxAgentAccess }, { dialTls, readMailboxMessage, sendFromMailbox, searchMailbox }, { resolveApprovalRequest }] = await Promise.all([
+  const [
+    { cleanupScope, seedRun, seedScope, startMockPipeline },
+    { createMailboxConnection, MailboxAccessError, resolveMailboxForToolCall, setMailboxAgentAccess },
+    { dialTls, readMailboxMessage, sendFromMailbox, searchMailbox },
+    { resolveApprovalRequest },
+  ] = await Promise.all([
     import('./pipeline.js'),
     import('@nessie/team-admin'),
     import('@nessie/agent-mail'),
@@ -92,7 +98,7 @@ const main = async (): Promise<void> => {
       imapHost: MAIL_HOST, imapPort: 13993, imapSecurity: 'tls', label: 'E2E personal mailbox',
       organizationId: scope.organizationId, password: MAIL_PASSWORD, scope: 'user',
       smtpHost: MAIL_HOST, smtpPort: 13465, smtpSecurity: 'tls', username: 'agent',
-    }, { encryptionSecret: process.env.NESSIE_AUTH_SECRET! })
+    }, { encryptionSecret: pipeline.deps.atRestEncryptionKeyRing })
     await setMailboxAgentAccess(pipeline.prisma, {
       agentId: agent.id, allowed: true, connectionId: connection.id,
       grantedByUserId: scope.userId, organizationId: scope.organizationId,

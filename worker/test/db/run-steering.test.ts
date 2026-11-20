@@ -131,7 +131,7 @@ runDatabaseTest('T2: a worker killed between taking the message and checkpointin
   assert.equal(h.requests.length, 1)
   assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
   assert.deepEqual(await steeredEvents(h.prisma, started.taskId), [])
-  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  const crashState = await h.loadCrashCheckpoint(started.runId)
   assert.ok(crashState, 'the successor has a checkpoint to resume from')
   assert.ok(!JSON.stringify(crashState.messages).includes(STEER))
 
@@ -179,7 +179,7 @@ runDatabaseTest('T2: a drained worker resumes its claimed message after the in-f
     (error: unknown) => error instanceof h.RunDrainedError,
   )
   assert.deepEqual(await waiting(h.prisma, room), [], 'the claim committed')
-  const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
+  const crashState = await h.loadCrashCheckpoint(started.runId)
   assert.ok(crashState && JSON.stringify(crashState.messages).includes(STEER), 'and its turn is durable')
 
   const budget = async () => (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId },

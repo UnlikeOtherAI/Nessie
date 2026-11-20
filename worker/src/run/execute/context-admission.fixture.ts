@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { fixtureAtRestKeyRing } from '../at-rest-key-ring.fixture.js'
 import { initialGoalBudget } from '@nessie/team-admin'
 import { currentExecutorToken } from './lifecycle.js'
 import { createInvocationFixture, fixtureSql } from './run-invocation.fixture.js'
@@ -11,8 +12,8 @@ export const createContextCheckpointFixture = (runId: string) => {
   let state: Awaited<ReturnType<typeof encodeCrashState>> | null = null
   const write = async (value: LoopResumeState) => {
     if (!currentExecutorToken(runId)) return false
-    state = await encodeCrashState(value, checkpointPurpose(runId), 'fixture checkpoint root')
-    const restored = await decodeCrashState(null, state, checkpointPurpose(runId), 'fixture checkpoint root')
+    state = await encodeCrashState(value, checkpointPurpose(runId), fixtureAtRestKeyRing)
+    const restored = await decodeCrashState(null, state, checkpointPurpose(runId), fixtureAtRestKeyRing)
     assert.deepEqual(restored, JSON.parse(JSON.stringify(value)), 'checkpoint retains the admitted transcript')
     return true
   }
