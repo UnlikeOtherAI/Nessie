@@ -528,6 +528,57 @@
       "actionError": "Impossibile modificare la chiamata."
     },
     "agentCard": {
+      "portrait": {
+        "selfQuestion": "Che aspetto vorresti che avessi?",
+        "agentQuestion": "Che aspetto dovrebbe avere {{name}}?",
+        "style": "Scegli uno stile",
+        "locked": "La tua organizzazione o il tuo team stabilisce questo stile per i ritratti.",
+        "gender": "Genere",
+        "hairColour": "Colore dei capelli",
+        "skinColour": "Tonalità della pelle",
+        "noPreference": "Nessuna preferenza",
+        "details": "Qualche dettaglio? (facoltativo)",
+        "detailsExample": "Per esempio, occhiali tondi o un maglione verde",
+        "characterExample": "Per esempio, un piccolo mostro del lago",
+        "generate": "Genera avatar",
+        "useDefault": "Usa quello predefinito",
+        "styles": {
+          "photo": "Persona realistica",
+          "illustrated": "Persona illustrata",
+          "character": "Personaggio",
+          "abstract": "Astratto",
+          "house": "Stile stabilito"
+        },
+        "outcome": {
+          "pending": "Generazione dell’avatar…",
+          "saved": "Avatar salvato.",
+          "default": "È in uso l’icona predefinita.",
+          "failed": "Impossibile generare l’avatar. Chiedi all’agente di riprovare.",
+          "superseded": "Una scelta più recente ha sostituito questo avatar."
+        },
+        "options": {
+          "woman": "Donna",
+          "man": "Uomo",
+          "nonBinary": "Persona non binaria",
+          "black": "Nero",
+          "darkBrown": "Castano scuro",
+          "lightBrown": "Castano chiaro",
+          "blond": "Biondo",
+          "auburn": "Castano ramato",
+          "red": "Rosso",
+          "grey": "Grigio",
+          "white": "Bianco",
+          "noHair": "Senza capelli",
+          "other": "Un altro colore",
+          "veryLight": "Molto chiara",
+          "light": "Chiara",
+          "lightMedium": "Medio chiara",
+          "medium": "Media",
+          "mediumDark": "Medio scura",
+          "dark": "Scura",
+          "deep": "Molto scura"
+        }
+      },
       "choose": "Scegli…",
       "chooseOne": "Scegli un'opzione",
       "chooseAny": "Scegli tutte quelle pertinenti",

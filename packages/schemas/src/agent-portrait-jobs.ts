@@ -17,13 +17,25 @@ import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-conte
  */
 export const AGENT_PORTRAIT_DRAW_TOPIC = 'agent_portraits.draw'
 
-export const AgentPortraitDrawJobPayloadSchema = z.object({
-  billing: z.object({
-    organizationId: z.string().uuid(),
-    teamId: z.string().uuid(),
-    userId: z.string().uuid(),
-    uoaIdentity: UoaSessionIdentitySchema.optional(),
+const billing = z.object({
+  organizationId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  userId: z.string().uuid(),
+  uoaIdentity: UoaSessionIdentitySchema.optional(),
+}).strict()
+
+export const AgentPortraitCardDrawJobPayloadSchema = z.object({
+  billing,
+  target: z.object({
+    kind: z.literal('card'),
+    cardId: z.string().uuid(),
+    origin: z.record(z.unknown()),
   }).strict(),
+}).strict()
+export type AgentPortraitCardDrawJobPayload = z.infer<typeof AgentPortraitCardDrawJobPayloadSchema>
+
+export const AgentPortraitDrawJobPayloadSchema = z.object({
+  billing,
   target: z.discriminatedUnion('kind', [
     z.object({
       kind: z.literal('agent'),

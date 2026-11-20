@@ -111,6 +111,10 @@
     "figureAlt": "Kartica Oblikovalca agentov, ki predlaga prodajnega agenta, z gumbi Sprejmi, Uredi in Zavrni",
     "figureCaption": "Kartica združuje vprašanje in odgovor na enem mestu."
   },
+  "appearance": {
+    "title": "Spreminjanje videza agenta",
+    "text": "V pogovoru prosite agenta, naj spremeni svoj avatar. Izberite slog za ustvarjanje portreta ali obdržite privzeto ikono. Portret osebnega pomočnika vidite samo vi."
+  },
   "cards": {
     "title": "Kartice in varen vnos",
     "items": [

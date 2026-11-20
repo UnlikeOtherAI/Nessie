@@ -1,4 +1,4 @@
-import { parseAgentId } from '@nessie/schemas'
+import { AgentPortraitCardRequestSchema, parseAgentId, parseOrganizationId, parseUserId } from '@nessie/schemas'
 import { agentRealtimeScopes } from '@nessie/db'
 import { forgetMessageThoughts } from "@nessie/memory";
 import { type AuthorizedActionContext, parseThreadId } from "@nessie/schemas";
@@ -60,6 +60,17 @@ export const announceAgentCardResponse = async (
   },
 ): Promise<void> => {
   const { actorContext, card } = input;
+  const portrait = AgentPortraitCardRequestSchema.safeParse(card.portraitRequest).data
+  if (portrait && input.actionKey === 'default') {
+    await afterCommit('avatar reset publish', card.id, async () => deps.realtimeHub.publishWs(
+      portrait.personal ? [{
+        kind: 'user', organizationId: parseOrganizationId(card.organizationId), userId: parseUserId(input.userId),
+      }] : await agentRealtimeScopes(deps.prisma, {
+        agentId: portrait.targetAgentId, organizationId: card.organizationId,
+      }),
+      { event: 'agent.updated', data: { agentId: parseAgentId(portrait.targetAgentId) } },
+    ))
+  }
   if (card.modelReplacement) {
     await afterCommit("agent.updated publish", card.id, async () => deps.realtimeHub.publishWs(
       await agentRealtimeScopes(deps.prisma, {

@@ -111,6 +111,10 @@
     "figureAlt": "Et kort fra Agent Designer som foreslår en salgsagent, med Godta, Rediger og Avslå",
     "figureCaption": "Et kort er spørsmålet og svaret på ett sted."
   },
+  "appearance": {
+    "title": "Endre utseendet til en agent",
+    "text": "Be agenten i en samtale om å bytte avatar. Velg en stil for å lage et portrett, eller behold standardikonet. Bare du kan se portrettet til din personlige assistent."
+  },
   "cards": {
     "title": "Kort og sikker inntasting",
     "items": [

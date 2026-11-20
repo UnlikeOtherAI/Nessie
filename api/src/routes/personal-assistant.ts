@@ -6,13 +6,11 @@ import { DeletePersonalAssistantPresenceBodySchema } from '../contracts/team.js'
 import { PersonalAssistantBootstrapResponseSchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { ensurePersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensurePersonalAssistantBootstrap } from '../services/personal-assistant.js'
 import {
   addPersonalAssistantPresence,
   removePersonalAssistantPresence,
 } from '../services/personal-assistant-presence.js'
-import { sendAgentAvatarGenerationError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -36,25 +34,11 @@ export const registerPersonalAssistantRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
 
-    let bootstrap: Awaited<ReturnType<typeof ensurePersonalAssistantBootstrap>>
-    try {
-      bootstrap = await ensurePersonalAssistantBootstrap(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant),
-        userId: actorContext.actor.actorId,
-      })
-      await ensurePersonalAssistantAvatar({
-        actorContext,
-        config: deps.config.model,
-        fileService: deps.fileService,
-        ledgerIdentity: deps.ledgerIdentity,
-        organizationId: actorContext.tenant.organizationId,
-        prisma,
-      })
-    } catch (error) {
-      if (sendAgentAvatarGenerationError(reply, error)) return reply
-      throw error
-    }
+    const bootstrap = await ensurePersonalAssistantBootstrap(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
     const state = await loadPersonalAssistantState(actorContext)
     if (!state?.agent || !state.channel || !state.thread) {
       sendApiError(

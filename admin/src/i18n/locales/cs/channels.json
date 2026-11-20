@@ -530,6 +530,57 @@
       "actionError": "Hovor se nepodařilo upravit."
     },
     "agentCard": {
+      "portrait": {
+        "selfQuestion": "Jak byste chtěli, abych vypadal?",
+        "agentQuestion": "Jak má vypadat {{name}}?",
+        "style": "Vyberte styl",
+        "locked": "Styl portrétu určuje vaše organizace nebo tým.",
+        "gender": "Gender",
+        "hairColour": "Barva vlasů",
+        "skinColour": "Odstín pleti",
+        "noPreference": "Bez preference",
+        "details": "Něco konkrétního? (volitelné)",
+        "detailsExample": "Například kulaté brýle nebo zelený svetr",
+        "characterExample": "Například malá jezerní příšerka",
+        "generate": "Vygenerovat avatar",
+        "useDefault": "Použít výchozí",
+        "styles": {
+          "photo": "Skutečná osoba",
+          "illustrated": "Ilustrovaná osoba",
+          "character": "Postava",
+          "abstract": "Abstrakce",
+          "house": "Jednotný styl"
+        },
+        "outcome": {
+          "pending": "Generuje se avatar…",
+          "saved": "Avatar je uložený.",
+          "default": "Používá se výchozí ikona.",
+          "failed": "Avatar se nepodařilo vygenerovat. Požádejte agenta, ať to zkusí znovu.",
+          "superseded": "Tuto volbu nahradila novější volba avataru."
+        },
+        "options": {
+          "woman": "Žena",
+          "man": "Muž",
+          "nonBinary": "Nebinární osoba",
+          "black": "Černá",
+          "darkBrown": "Tmavě hnědá",
+          "lightBrown": "Světle hnědá",
+          "blond": "Blond",
+          "auburn": "Kaštanová",
+          "red": "Zrzavá",
+          "grey": "Šedá",
+          "white": "Bílá",
+          "noHair": "Bez vlasů",
+          "other": "Jiná barva",
+          "veryLight": "Velmi světlý",
+          "light": "Světlý",
+          "lightMedium": "Středně světlý",
+          "medium": "Střední",
+          "mediumDark": "Středně tmavý",
+          "dark": "Tmavý",
+          "deep": "Velmi tmavý"
+        }
+      },
       "choose": "Vyberte…",
       "chooseOne": "Vyberte jednu možnost",
       "chooseAny": "Vyberte vše, co platí",

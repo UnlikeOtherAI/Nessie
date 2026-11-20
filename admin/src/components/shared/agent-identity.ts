@@ -13,6 +13,8 @@ export type AgentIdentity = {
   id: string
   name: string
   role?: string
+  /** A shared-room presence belongs to this person, even when it uses the same agent id. */
+  personalAssistantPrincipalId?: string
 }
 
 /**

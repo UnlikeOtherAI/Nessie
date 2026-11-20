@@ -35,6 +35,7 @@ import { ChatCardShell } from '../../shared/ChatCardShell'
 import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
 import { clientsQuestionCardLabels } from './clients-question-card'
 import { visibleAgentCardMailFields } from './agent-card-mail-fields'
+import { portraitCardActiveValues } from './AgentCardPortrait'
 
 const statusKey: Record<AgentCardPresenter['status'], string> = {
   cancelled: 'child.agentCard.cancelled',
@@ -212,7 +213,7 @@ export const AgentCardMessage = ({
           ? {
               ownAnswers: typed,
               secrets: collectsValues ? {} : secrets,
-              values: answered.values,
+              values: card.portrait ? portraitCardActiveValues(answered.values) : answered.values,
             }
           : {}),
       },
@@ -308,11 +309,18 @@ export const AgentCardMessage = ({
         <div className="min-w-0 flex-1">
           <div className="agent-card-title-row">
             <h3 className="agent-card-title">
-              {card.title}
+              {card.portrait
+                ? card.portrait.self ? t('child.agentCard.portrait.selfQuestion')
+                  : card.portrait.targetName
+                    ? t('child.agentCard.portrait.agentQuestion', { name: card.portrait.targetName })
+                    : card.title
+                : card.title}
             </h3>
-            <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
-              {t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])}
-            </Pill>
+            {!card.portrait || card.status === 'expired' || card.status === 'cancelled' ? (
+              <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
+                {t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])}
+              </Pill>
+            ) : null}
           </div>
           {card.subtitle ? (
             <p className="agent-card-subtitle">{card.subtitle}</p>
@@ -383,9 +391,11 @@ export const AgentCardMessage = ({
               ) : null}
               {card.actions.filter((action) => !(quickChoice && action === submitAction)).map((action) => (
               <button
-                className={actionClass(card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style)}
+                className={`${actionClass(card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style)}${card.portrait ? ' min-h-11' : ''}`}
                 data-testid={`agent-card-action-${action.key}`}
-                disabled={respond.isPending || (action.submits && !choicesAnswered)}
+                disabled={respond.isPending || (action.submits && (
+                  !choicesAnswered || (!!card.portrait && !effectiveValues.portraitStyle)
+                ))}
                 key={action.key}
                 onClick={(event) => {
                   event.stopPropagation()
@@ -393,7 +403,9 @@ export const AgentCardMessage = ({
                 }}
                 type="button"
               >
-                {action.label}
+                {card.portrait
+                  ? action.submits ? t('child.agentCard.portrait.generate') : t('child.agentCard.portrait.useDefault')
+                  : action.label}
               </button>
               ))}
             </>
@@ -404,6 +416,10 @@ export const AgentCardMessage = ({
                 : t('child.agentCard.waitingForAnswer')}
             </span>
           )
+        ) : card.portrait?.outcome ? (
+          <span className="text-xs text-[color:var(--tx2)]" role="status">
+            {t(`child.agentCard.portrait.outcome.${card.portrait.outcome}`)}
+          </span>
         ) : card.chatAnswer ? (
           // Who answered in words, and when. Their message is the answer.
           <span className="text-xs text-[color:var(--tx2)]">

@@ -111,6 +111,10 @@
     "figureAlt": "Un card din Agent Designer care propune un agent de vânzări, cu Acceptă, Editează și Refuză",
     "figureCaption": "Un card este întrebarea și răspunsul, laolaltă."
   },
+  "appearance": {
+    "title": "Schimbarea aspectului unui agent",
+    "text": "Cere-i agentului în conversație să își schimbe avatarul. Alege un stil pentru a genera un portret sau păstrează pictograma implicită. Doar tu poți vedea portretul asistentului tău personal."
+  },
   "cards": {
     "title": "Carduri și introducere securizată",
     "items": [

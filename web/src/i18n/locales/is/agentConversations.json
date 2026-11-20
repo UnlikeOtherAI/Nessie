@@ -111,6 +111,10 @@
     "figureAlt": "Spjald frá Umboðsmannahönnuðinum sem leggur til sölumann, með Samþykkja, Breyta og Hafna",
     "figureCaption": "Spjald er spurningin og svarið á einum stað."
   },
+  "appearance": {
+    "title": "Breyta útliti fulltrúa",
+    "text": "Biddu fulltrúann í samtali að breyta auðkennismynd sinni. Veldu stíl til að búa til andlitsmynd eða haltu sjálfgefna tákninu. Aðeins þú sérð mynd persónulega aðstoðarmannsins þíns."
+  },
   "cards": {
     "title": "Spjöld og örugg innsláttur",
     "items": [

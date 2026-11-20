@@ -111,6 +111,10 @@
     "figureAlt": "Agent Designerin kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Hyväksy, Muokkaa ja Hylkää",
     "figureCaption": "Kortti on kysymys ja vastaus samassa paikassa."
   },
+  "appearance": {
+    "title": "Agentin ulkoasun vaihtaminen",
+    "text": "Pyydä agenttia keskustelussa vaihtamaan avatarinsa. Valitse tyyli muotokuvan luomista varten tai pidä oletuskuvake. Vain sinä näet henkilökohtaisen avustajasi muotokuvan."
+  },
   "cards": {
     "title": "Kortit ja suojattu syöttö",
     "items": [

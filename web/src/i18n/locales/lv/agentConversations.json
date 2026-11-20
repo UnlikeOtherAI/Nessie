@@ -111,6 +111,10 @@
     "figureAlt": "Kartīte no Aģentu dizainera, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemt, Rediģēt un Noraidīt",
     "figureCaption": "Kartīte ir jautājums un atbilde vienuviet."
   },
+  "appearance": {
+    "title": "Aģenta izskata maiņa",
+    "text": "Sarunā palūdziet aģentam mainīt savu avatāru. Izvēlieties stilu, lai izveidotu portretu, vai saglabājiet noklusējuma ikonu. Sava personīgā asistenta portretu redzat tikai jūs."
+  },
   "cards": {
     "title": "Kartītes un drošā ievade",
     "items": [

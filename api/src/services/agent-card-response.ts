@@ -51,6 +51,8 @@ import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-
 import { ResumeRollback } from '@nessie/team-admin'
 import type { RouteDeps } from "../routes/types.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
+import { AgentPortraitCardRequestSchema } from '@nessie/schemas'
+import { PortraitCardUnavailable, preparePortraitCardResponse } from './agent-card-portrait.js'
 type ResponseDeps = Pick<
   RouteDeps,
   | "encryptionKeyRing"
@@ -277,6 +279,22 @@ export const respondToAgentCard = async (
     userId,
     values: input.values ?? {},
   });
+  const portraitRequest = AgentPortraitCardRequestSchema.safeParse(prepared.card.portraitRequest);
+  let applyPortrait: Awaited<ReturnType<typeof preparePortraitCardResponse>> | undefined;
+  if (portraitRequest.success) {
+    try {
+      applyPortrait = await preparePortraitCardResponse({
+        prisma: deps.prisma, card: prepared.card, request: portraitRequest.data,
+        actionKey: prepared.actionKey, actor: input.actorContext, assuranceResolver: deps.uoaAssuranceResolver,
+      });
+    } catch (error) {
+      if (error instanceof PortraitCardUnavailable || error instanceof AgentEditAuthorityError) {
+        throw new AgentCardResponseError(409, 'PORTRAIT_CARD_UNAVAILABLE', 'This portrait choice is no longer available. Ask for the current options.');
+      }
+      throw error;
+    }
+    prepared.content = prepared.actionKey === 'default' ? 'Use the default avatar.' : 'Generate a new avatar.';
+  }
   if (isMailComposeCancel(prepared.card, prepared.actionKey)) {
     if (!await cancelMailComposeCard(deps, prepared.card, input.actorContext)) {
       throw new AgentCardResponseError(409, 'CARD_NOT_OPEN', 'This email form is no longer open.')
@@ -352,6 +370,7 @@ export const respondToAgentCard = async (
         status: "resolved",
       });
       if (!claimed) throw new ResumeRollback("run_not_waiting");
+      await applyPortrait?.(tx);
       await replaceModel?.(tx);
       if (executorAccessAnswer) await applyExecutorAccessAnswer(tx, input.actorContext, prepared.card);
       const secretOutcomes = await storeAgentCardSecrets(tx, {
@@ -401,7 +420,7 @@ export const respondToAgentCard = async (
       // the card's agent through the one structural orchestrator path.
       if (shareQuestion) {
         await shareQuestion(tx, String(prepared.values.answer));
-      } else if (!(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
+      } else if (!applyPortrait && !(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
         await enqueueOrchestrateDecide(
           tx,
           buildCardOrchestrationPayload({
@@ -446,6 +465,8 @@ export const respondToAgentCard = async (
         "CARD_NOT_OPEN",
         "This card has already been answered or is no longer open.",
       );
+    if (error instanceof PortraitCardUnavailable)
+      throw new AgentCardResponseError(409, 'PORTRAIT_CARD_UNAVAILABLE', 'This portrait choice is no longer available. Ask for the current options.');
     throw error;
   }
   // Committed: the card is resolved, its reply written, its run resumed. What

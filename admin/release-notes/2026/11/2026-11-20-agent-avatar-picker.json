@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose an agent’s avatar in chat",
+  "changes": [
+    "Ask an agent to change its appearance, then choose a style and generate an avatar or use the default icon.",
+    "Everyone can choose a private portrait for their own Personal Assistant."
+  ]
+}

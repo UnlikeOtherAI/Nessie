@@ -109,6 +109,7 @@
     "helpBody": "Le schede mostrano istruzioni, accesso e impostazioni dell’agente. Se puoi modificarlo, le modifiche vengono salvate automaticamente. Il Designer di agenti può aiutarti quando è disponibile."
   },
   "builtIn": {
+    "personalAppearance": "Per cambiare l’aspetto del tuo assistente personale, chiediglielo nella vostra conversazione.",
     "description": "Nessie gestisce questo agente, quindi la sua configurazione non si può modificare qui. Puoi scegliere il modello che usa nelle tue conversazioni.",
     "provided": "Fornito da Nessie",
     "homeConversation": "La tua conversazione con lui è privata, e lì lavora con le tue autorizzazioni."

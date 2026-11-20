@@ -111,6 +111,10 @@
     "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
     "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."
   },
+  "appearance": {
+    "title": "Skift en agents udseende",
+    "text": "Bed agenten om at skifte avatar i en samtale. Vælg en stil for at generere et portræt, eller behold standardikonet. Kun du kan se din personlige assistents portræt."
+  },
   "cards": {
     "title": "Kort og sikker indtastning",
     "items": [

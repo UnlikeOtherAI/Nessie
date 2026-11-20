@@ -16,6 +16,7 @@ import {
 import { AgentCardServiceSchema } from './agent-card-service.js'
 import { AgentCardSecretDestinationSchema } from './agent-card-secret.js'
 import { AgentCardDiagramSchema } from './agent-card-diagram.js'
+import { AgentPortraitBlockSchema } from './agent-portrait-card.js'
 
 export { BROWSER_SIGN_IN_MAX_SITES, BrowserSignInSiteSchema, BrowserSignInDoorwaySchema,
   BrowserSignInStateSchema, BrowserLoginCardPresenterSchema, BrowserSignInCardRecordSchema,
@@ -254,6 +255,7 @@ export const AgentCardBlockSchema = z.union([
   ChipsBlockSchema,
   DetailsBlockSchema,
   AgentCardDiagramSchema,
+  AgentPortraitBlockSchema,
   ImageBlockSchema,
   LinkBlockSchema,
   InputBlockSchema,
@@ -373,7 +375,8 @@ export type PreparedCardExecution = z.infer<typeof PreparedCardExecutionSchema>
 
 export const CardPostToolInputSchema = z
   .object({
-    card: AgentCardSpecSchema,
+    card: AgentCardSpecSchema.refine((card) => card.blocks.every((block) => block.type !== 'portrait'),
+      'Portrait forms are created by agent_portrait_offer.'),
     respondents: AgentCardRespondentsSchema.optional(),
     wait: z.boolean().optional(),
     prepared: PreparedCardActionsSchema.optional(),
@@ -432,6 +435,7 @@ export const PresentedAgentCardBlockSchema = z.union([
   ChipsBlockSchema,
   DetailsBlockSchema,
   AgentCardDiagramSchema,
+  AgentPortraitBlockSchema,
   PresentedImageBlockSchema,
   LinkBlockSchema,
   InputBlockSchema,

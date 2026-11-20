@@ -111,6 +111,10 @@
     "figureAlt": "Kartica Agent Designera s prijedlogom agenta za prodaju, s gumbima Prihvati, Uredi i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mjestu."
   },
+  "appearance": {
+    "title": "Promjena izgleda agenta",
+    "text": "Zamolite agenta u razgovoru da promijeni avatar. Odaberite stil za izradu portreta ili zadržite zadanu ikonu. Samo vi vidite portret svog osobnog asistenta."
+  },
   "cards": {
     "title": "Kartice i sigurni unos",
     "items": [

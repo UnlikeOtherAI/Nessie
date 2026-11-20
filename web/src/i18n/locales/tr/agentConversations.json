@@ -111,6 +111,10 @@
     "figureAlt": "Agent Designer’dan bir satış ajanı önerisi içeren bir kart; Kabul et, Düzenle ve Reddet seçenekleriyle",
     "figureCaption": "Bir kart, soru ve yanıt tek bir yerde."
   },
+  "appearance": {
+    "title": "Bir aracının görünümünü değiştirme",
+    "text": "Sohbette aracıdan avatarını değiştirmesini isteyin. Portre oluşturmak için bir stil seçin veya varsayılan simgeyi koruyun. Kişisel asistanınızın portresini yalnızca siz görebilirsiniz."
+  },
   "cards": {
     "title": "Kartlar ve güvenli giriş",
     "items": [

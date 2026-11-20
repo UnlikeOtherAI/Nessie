@@ -111,6 +111,10 @@
     "figureAlt": "Una tarjeta del Diseñador de agentes que propone un agente de ventas, con Aceptar, Editar y Rechazar",
     "figureCaption": "Una tarjeta es la pregunta y la respuesta en un mismo lugar."
   },
+  "appearance": {
+    "title": "Cambiar el aspecto de un agente",
+    "text": "Pide al agente en una conversación que cambie su avatar. Elige un estilo para generar un retrato o conserva el icono predeterminado. Solo tú puedes ver el retrato de tu asistente personal."
+  },
   "cards": {
     "title": "Tarjetas y entrada segura",
     "items": [

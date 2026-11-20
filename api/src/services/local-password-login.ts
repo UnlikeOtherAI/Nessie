@@ -10,7 +10,6 @@ import {
   buildMeResponse,
   createActorContextFromClaims,
 } from './auth.js'
-import { attemptPersonalAssistantAvatar } from './personal-assistant-avatar.js'
 import { RefreshTokenIssuanceError } from './refresh-token.js'
 import { ensureSystemAgentsForMember } from './system-agents-bootstrap.js'
 import { loadSessionUserByEmail } from './users.js'
@@ -83,14 +82,6 @@ export const authenticateLocalPassword = async (
     },
     (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
   )
-  await attemptPersonalAssistantAvatar({
-    actorContext,
-    config: deps.config.model,
-    fileService: deps.fileService,
-    ledgerIdentity: deps.ledgerIdentity,
-    organizationId: actorContext.tenant.organizationId,
-    prisma: deps.prisma,
-  })
   try {
     await issueRefreshCookie(request, reply, {
       userId: user.id,

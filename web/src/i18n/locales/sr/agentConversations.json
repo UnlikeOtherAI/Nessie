@@ -111,6 +111,10 @@
     "figureAlt": "Kartica iz Dizajnera agenata koja predlaže agenta za prodaju, sa dugmadima Prihvati, Izmeni i Odbij",
     "figureCaption": "Kartica je pitanje i odgovor na jednom mestu."
   },
+  "appearance": {
+    "title": "Promena izgleda agenta",
+    "text": "Zamolite agenta u razgovoru da promeni avatar. Izaberite stil za izradu portreta ili zadržite podrazumevanu ikonu. Samo vi vidite portret svog ličnog asistenta."
+  },
   "cards": {
     "title": "Kartice i bezbedan unos",
     "items": [
