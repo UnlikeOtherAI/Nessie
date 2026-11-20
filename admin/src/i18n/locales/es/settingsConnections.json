@@ -918,14 +918,16 @@
       "signature": "Firma de la empresa"
     },
     "add": "Añadir dirección",
+    "connectPersonal": "Conectar correo personal",
     "back": "Volver a direcciones de correo",
-    "empty": "Todavía no hay direcciones. Conecta un buzón en tus ajustes o añade una dirección de tu equipo.",
-    "adminRequired": "Solo los propietarios y administradores de la organización pueden añadir direcciones de correo. Pide a uno de ellos que lo haga si tu equipo la necesita.",
+    "empty": "Aún no hay direcciones de correo. Conecta tu correo personal o añade una dirección de equipo.",
+    "adminRequired": "Solo los propietarios y administradores de la organización pueden añadir direcciones de correo del equipo.",
     "chooseTeam": "Elige primero un equipo: una dirección de correo pertenece al equipo en el que estás trabajando.",
     "loading": "Cargando direcciones de correo…",
     "loadError": "No se pudieron cargar las direcciones de correo.",
     "helpTitle": "Cómo funciona",
     "help": "Tus cuentas de correo conectadas y las direcciones compartidas de este equipo. El correo personal sigue siendo privado. Los agentes necesitan acceso previo y la asignación no cambia los permisos de envío.",
+    "personalHelp": "Conecta tu propio buzón y abre su dirección para gestionar los ajustes. Tu correo personal es privado.",
     "wizard": {
       "agentsTitle": "¿Qué agentes pueden usarla?",
       "agentsLead": "Elige quién trabaja en {{address}}. Cada correo que un agente envíe desde ella espera tu aprobación.",

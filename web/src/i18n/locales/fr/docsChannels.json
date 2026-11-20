@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong> liste chaque canal, avec <strong>Ajouter un canal</strong> en haut.",
       "Dans le menu Clients, chaque canal a sa propre ligne sous <strong>Boîte de réception</strong> › <strong>Comptes</strong>.",
-      "Les numéros de téléphone mobiles se trouvent sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>, et les adresses e-mail partagées sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>."
+      "Les numéros de téléphone mobiles se trouvent sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>, et les adresses e-mail partagées sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>. Ouvrez votre adresse dans la liste des adresses e-mail pour en gérer les réglages. Seuls les propriétaires et les administrateurs de l’organisation peuvent gérer les adresses e-mail de l’équipe et les numéros de téléphone."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook et Instagram n’autorisent une réponse que dans les 24 heures suivant le dernier message du client.",
       "Un agent de chat de site web ne lit que les dossiers que vous avez choisis, quoi qu’il puisse voir ailleurs.",
       "Un agent envoie au plus 8 réponses automatiques par heure et 30 par jour à une même conversation.",
-      "Les boîtes que vous reliez en votre nom, avec <strong>Connecter une boîte</strong> sous <strong>Boîtes</strong>, sont votre propre courrier. Ce ne sont pas des canaux d’équipe."
+      "Les boîtes que vous reliez en votre nom, avec <strong>Connecter une boîte mail</strong> sous <strong>Boîtes mail</strong>, sont votre propre courrier. Ce ne sont pas des canaux d’équipe. Si la liste est vide, choisissez <strong>Connecter votre première boîte mail</strong>."
     ]
   }
 }

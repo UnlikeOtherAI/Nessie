@@ -918,14 +918,16 @@
       "signature": "Company signature"
     },
     "add": "Add address",
+    "connectPersonal": "Connect personal email",
     "back": "Back to Email addresses",
-    "empty": "No email addresses yet. Connect a mailbox in your settings or add an address your team uses.",
-    "adminRequired": "Only organisation owners and admins can add email addresses. Ask one of them if your team needs one.",
+    "empty": "No email addresses yet. Connect personal email or add a team address.",
+    "adminRequired": "Only organisation owners and admins can add team email addresses.",
     "chooseTeam": "Choose a team first: an email address belongs to the team you are working in.",
     "loading": "Loading email addresses…",
     "loadError": "Could not load email addresses.",
     "helpTitle": "How it works",
     "help": "Your connected mail accounts and this team’s shared addresses. Personal mail remains private. Agents need existing access, and routing never changes permission to send.",
+    "personalHelp": "Connect your own mailbox and open its address to manage its settings. Your personal mail is private.",
     "wizard": {
       "agentsTitle": "Which agents can use it?",
       "agentsLead": "Choose who works in {{address}}. Every email an agent sends from it waits for your approval.",

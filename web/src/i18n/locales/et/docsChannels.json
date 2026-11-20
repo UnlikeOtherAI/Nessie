@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> loetleb kõik kanalid, ülaosas <strong>Lisa kanal</strong>.",
       "Klientide menüüs on igal kanalil oma rida jaotises <strong>Postkast</strong> › <strong>Kontod</strong>.",
-      "Mobiilinumbrid asuvad jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>."
+      "Mobiilinumbrid asuvad jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Sätete haldamiseks ava meiliaadresside loendis oma aadress. Tiimi meiliaadresse ja telefoninumbreid saavad hallata ainult organisatsiooni omanikud ja administraatorid."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit.",
       "Veebivestluse agent loeb ainult kaustu, mille valisid, olenemata sellest, mida ta mujal näha võib.",
       "Agent saadab ühele vestlusele kuni 8 automaatset vastust tunnis ja 30 päevas.",
-      "Postkastid, mille ühendad iseendana, vajutades jaotises <strong>Postkastid</strong> nuppu <strong>Ühenda postkast</strong>, on sinu isiklik post. Need ei ole meeskonna kanal."
+      "Postkastid, mille ühendad iseendana, vajutades jaotises <strong>Postkastid</strong> nuppu <strong>Ühenda postkast</strong>, on sinu isiklik post. Need ei ole meeskonna kanal. Kui loend on tühi, vali <strong>Ühenda oma esimene postkast</strong>."
     ]
   }
 }

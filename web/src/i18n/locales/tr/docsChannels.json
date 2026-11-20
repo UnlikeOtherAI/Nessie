@@ -10,7 +10,7 @@
     "items": [
       "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kanallar</strong> her kanalı listeler; üstte <strong>Kanal ekle</strong> bulunur.",
       "Clients menüsünde her kanalın kendi satırı, <strong>Gelen kutusu</strong> › <strong>Hesaplar</strong> altındadır.",
-      "Cep numaraları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında, paylaşılan e-posta adresleri ise <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altındadır."
+      "Cep numaraları <strong>Yönetici</strong> › <strong>Telefon numaraları</strong> altında, paylaşılan e-posta adresleri ise <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altındadır. Ayarlarını yönetmek için e-posta adresleri listesinden kendi adresini aç. Ekip e-posta adreslerini ve telefon numaralarını yalnızca kuruluş sahipleri ve yöneticileri yönetebilir."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook ve Instagram, müşterinin son mesajından sonraki 24 saat içinde yanıt verilmesine izin verir.",
       "Bir web sitesi sohbet ajanı, başka yerlerde ne görebilirse görsün, yalnızca sizin seçtiğiniz klasörleri okur.",
       "Bir ajan, tek bir sohbete saatte en fazla 8 ve günde 30 otomatik yanıt gönderir.",
-      "<strong>Posta kutuları</strong> altındaki <strong>Posta kutusu bağla</strong> ile kendi adınıza bağladığınız posta kutuları, kendi postalarınızdır. Bir ekip kanalı değildir."
+      "<strong>Posta kutuları</strong> altındaki <strong>Posta kutusu bağla</strong> ile kendi adınıza bağladığınız posta kutuları, kendi postalarınızdır. Bir ekip kanalı değildir. Liste boşsa <strong>İlk posta kutunu bağla</strong> seçeneğini seç."
     ]
   }
 }

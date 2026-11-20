@@ -918,14 +918,16 @@
       "signature": "Firemní podpis"
     },
     "add": "Přidat adresu",
+    "connectPersonal": "Připojit osobní e-mail",
     "back": "Zpět na e-mailové adresy",
-    "empty": "Zatím žádné e-mailové adresy. Připojte schránku v nastavení nebo přidejte adresu svého týmu.",
-    "adminRequired": "E-mailové adresy mohou přidávat pouze vlastníci a správci organizace. Pokud ji váš tým potřebuje, požádejte některého z nich.",
+    "empty": "Zatím tu nejsou žádné e-mailové adresy. Připojte osobní e-mail nebo přidejte týmovou adresu.",
+    "adminRequired": "Týmové e-mailové adresy mohou přidávat pouze vlastníci a správci organizace.",
     "chooseTeam": "Nejdřív vyberte tým: e-mailová adresa patří týmu, ve kterém právě pracujete.",
     "loading": "Načítání e-mailových adres…",
     "loadError": "E-mailové adresy se nepodařilo načíst.",
     "helpTitle": "Jak to funguje",
     "help": "Vaše připojené e-mailové účty a sdílené adresy tohoto týmu. Osobní pošta zůstává soukromá. Agenti potřebují stávající přístup a směrování nemění oprávnění k odesílání.",
+    "personalHelp": "Připojte vlastní schránku a otevřete její adresu, pokud chcete upravit nastavení. Vaše osobní pošta je soukromá.",
     "wizard": {
       "agentsTitle": "Kteří agenti ji mohou používat?",
       "agentsLead": "Vyberte, kdo bude pracovat v {{address}}. Každý e-mail, který z ní agent odešle, čeká na vaše schválení.",

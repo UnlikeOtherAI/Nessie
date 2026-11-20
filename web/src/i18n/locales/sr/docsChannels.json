@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klijenti</strong> › <strong>Kanali</strong> navodi svaki kanal, sa <strong>Dodaj kanal</strong> na vrhu.",
       "U meniju Klijenti, svaki kanal ima sopstveni red pod <strong>Inbox</strong> › <strong>Nalozi</strong>.",
-      "Brojevi mobilnih telefona su pod <strong>Admin</strong> › <strong>Brojevi telefona</strong>, a zajedničke imejl adrese pod <strong>Admin</strong> › <strong>Imejl adrese</strong>."
+      "Brojevi mobilnih telefona su pod <strong>Admin</strong> › <strong>Brojevi telefona</strong>, a zajedničke imejl adrese pod <strong>Admin</strong> › <strong>Imejl adrese</strong>. Otvorite svoju adresu na listi adresa e-pošte da biste uredili njena podešavanja. Samo vlasnici i administratori organizacije mogu da upravljaju adresama e-pošte tima i brojevima telefona."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook i Instagram dozvoljavaju odgovor u roku od 24 sata od poslednje poruke kupca.",
       "Agent za razgovor na sajtu čita samo fascikle koje ste izabrali, bez obzira na to šta drugde može da vidi.",
       "Agent šalje najviše 8 automatskih odgovora na sat i 30 dnevno jednom razgovoru.",
-      "Sandučad koja povežete kao sebe, sa <strong>Poveži sanduče</strong> pod <strong>Sandučići</strong>, vaša su lična pošta. Nisu kanal tima."
+      "Sandučad koja povežete kao sebe, sa <strong>Poveži sanduče</strong> pod <strong>Sandučići</strong>, vaša su lična pošta. Nisu kanal tima. Ako je lista prazna, izaberite <strong>Poveži svoje prvo sanduče</strong>."
     ]
   }
 }
