@@ -6,7 +6,7 @@ import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
+import { installGoogleFixtureSession, runNativeConversationReturn, runNativeGoogleJourneys } from './native.mjs'
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/google-permissions')
 await mkdir(screenshots, { recursive: true })
@@ -14,12 +14,12 @@ const admin = await startAdmin({ reuseExisting: false })
 const html = await (await fetch(`${ADMIN_URL}/e2e/google-permissions/index.html`)).text()
 const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, locale: 'en-GB' })
+await installGoogleFixtureSession(context)
 const errors = []
 const page = await context.newPage()
 page.setDefaultTimeout(60000)
 page.setDefaultNavigationTimeout(180000)
 page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
-await context.route('**/api/auth/**', (route) => route.fulfill({ status: 401 }))
 for (const pattern of ['**/settings/**', '**/admin/**', '**/chat/**']) {
   await context.route(pattern, (route) => route.request().isNavigationRequest()
     ? route.fulfill({ body: html, contentType: 'text/html' }) : route.continue())
@@ -86,8 +86,8 @@ try {
   assert.equal(await appsHome.count(), 0)
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
   assert.equal(await page.getByRole('switch').count(), GOOGLE_CAPABILITIES.length)
-  assert.deepEqual(await productIcons('fieldset'), expectedProducts)
-  assert.deepEqual(await page.locator('fieldset svg[data-google-product]').first().boundingBox()
+  assert.deepEqual(await productIcons('.settings-group'), expectedProducts)
+  assert.deepEqual(await page.locator('.settings-group svg[data-google-product]').first().boundingBox()
     .then((box) => [box?.width, box?.height]), [20, 20])
   await page.locator('svg[data-icon="google"]').waitFor()
   await page.screenshot({ path: resolve(screenshots, 'google-desktop.png'), fullPage: true })
