@@ -100,6 +100,8 @@ a scheduled send (worker) (`packages/team-admin/src/outbox/deliver.ts`):
 1. **Claim.** Under the item's lock, the words and email addressing become the item's, a fresh
    `sendKey` is written and the item moves to `sending`
    (`claimOutboxItemForSend`, `claimScheduledOutboxSend`).
+   The claim records the same key in `emailAddressingClaimKey` for email. The
+   database rejects claims that would send reviewed addressing with older code.
 2. **Send** through the channel's own first-message sender with the key as its
   idempotency key, so the key becomes the `CommsMessage.clientRequestId`
    (`sendOutboxClaim`). Email is `startCommsEmailConversation`. It sends one
