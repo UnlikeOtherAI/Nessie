@@ -14,6 +14,8 @@ existing conversation invalidation family and distinct from the rich room list.
 Cold lists use the shared loading state; initial failures use its retry state.
 The fixed New conversation action stays available in both. Successful rows
 remain mounted during a background refresh, including a transient failure.
+An empty response shows “No conversations yet”, including after a failed
+background refresh. New conversation opens the agent’s home in this state.
 
 ## Request authority
 
@@ -55,10 +57,11 @@ tests remain non-UI and run through Turbo.
 
 Run `pnpm --filter @nessie/admin test:e2e:channel-menu-loading` locally and
 headlessly on the assigned worktree ports. It starts its own Vite server and
-uses the actual app with a controlled HTTP/WebSocket boundary, five expanded
-agents and twenty conversations per agent. It checks cold held reads,
-error/retry, stable rows during a realtime-triggered held refresh, More and
-conversation opening at 1280×800 and 390×844. `CHANNEL_MENU_EVIDENCE_DIR`
+uses the actual app with a controlled HTTP/WebSocket boundary, four agents
+with twenty conversations each and a Personal Assistant with none. It checks
+cold held reads, error/retry, an empty list surviving a failed refresh,
+stable rows during a held refresh, More and conversation opening at
+1280×800 and 390×844. `CHANNEL_MENU_EVIDENCE_DIR`
 selects the screenshot/result directory. The fixtures contain no production
 content or credentials.
 

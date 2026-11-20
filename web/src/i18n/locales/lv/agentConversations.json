@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Ja izvēlnē Kanāli norādīts, ka sarunu vēl nav, izvēlieties Jauna saruna, lai atvērtu asistentu un uzrakstītu pirmo ziņojumu.",
     "title": "Sāciet sarunu",
     "steps": [
       "Atveriet aģentu no izvēlnes vai nospiediet <strong>Atvērt sarunu</strong> tā lapā.",

@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Når menuen Kanaler viser, at der endnu ikke er nogen samtaler, skal du vælge Ny samtale for at åbne assistenten og skrive din første besked.",
     "title": "Start en samtale",
     "steps": [
       "Åbn agenten fra menuen, eller tryk på <strong>Åbn samtale</strong> på dens side.",

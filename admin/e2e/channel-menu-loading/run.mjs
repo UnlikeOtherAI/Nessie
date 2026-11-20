@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { agents, channelMenuFixture, conversation } from './fixtures.mjs'
+import { agents, assistantThreadId, channelMenuFixture, conversation, emptyAssistant } from './fixtures.mjs'
 
 const output = process.env.CHANNEL_MENU_EVIDENCE_DIR
   ?? resolve(REPO_ROOT, 'e2e/screenshots/channel-menu-loading')
@@ -14,7 +14,7 @@ const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
-    const fixture = channelMenuFixture()
+    const fixture = channelMenuFixture({ includeEmptyAssistant: true })
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'channel-menu-fixture' })
     const { page, errors } = await context.newPage()
     await page.addInitScript((ids) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
@@ -31,6 +31,7 @@ try {
       })
     })
     const screenshot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
+    const emptyBranch = page.locator(`#sidebar-agent-sessions-${emptyAssistant.id}`)
     try {
       const began = Date.now()
       await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -46,6 +47,8 @@ try {
       fixture.fail()
       fixture.release()
       await page.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).first().waitFor()
+      await emptyBranch.getByRole('alert').waitFor()
+      assert.equal(await emptyBranch.getByText('No conversations yet', { exact: true }).count(), 0)
       await screenshot('error-retry')
       fixture.recover()
       if (name === 'desktop') {
@@ -60,7 +63,8 @@ try {
       await page.getByText('CTO conversation 2', { exact: true }).waitFor()
       await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()
       await page.getByText('CTO conversation 3', { exact: true }).waitFor()
-      await page.getByText('Colleague 5 conversation 1', { exact: true }).waitFor()
+      const noConversations = emptyBranch.getByText('No conversations yet', { exact: true })
+      await noConversations.waitFor()
       assert.ok(fixture.availabilityRequests.length > 0,
         'the local agent polled its separate availability projection')
       const deniedAvailability = page.waitForResponse((response) =>
@@ -115,6 +119,24 @@ try {
       await page.getByTestId('agent-session-sidebar-row').filter({ hasText: 'CTO updated conversation' }).waitFor()
       await page.waitForTimeout(500)
       await screenshot('back-to-menu')
+
+      // A transient failure on this branch's next read should preserve the
+      // empty answer, just as the held refresh preserved the CTO's rows.
+      let attempts = 0
+      const nextPoll = page.waitForRequest((request) =>
+        new URL(request.url()).pathname === `/api/agents/${emptyAssistant.id}/conversation-summaries`
+          && ++attempts === 3, { timeout: 45_000 })
+      fixture.fail()
+      activitySocket.send(JSON.stringify({ type: 'event', event: 'conversation.updated', ts: new Date().toISOString(),
+        data: { agentId: emptyAssistant.id, channelId: emptyAssistant.channelIds[0], threadId: assistantThreadId } }))
+      // This poll only starts after both refresh attempts failed and the
+      // query settled in its error state.
+      await nextPoll
+      await screenshot('empty-after-failed-refresh')
+      assert.ok(await noConversations.isVisible())
+      assert.equal(await emptyBranch.getByRole('alert').count(), 0)
+      await emptyBranch.getByRole('button', { name: 'New conversation with Personal Assistant', exact: true }).click()
+      await page.waitForURL(`**/channels/${emptyAssistant.channelIds[0]}`)
       assert.deepEqual(errors, [])
       results.push({ viewport: name, passed: true, settledMsIncludingIntentionalFailure: settledMs,
         requests: fixture.requests, limits: 'Synthetic HTTP boundary; saved summary restoration is owned by MENU-D.' })
