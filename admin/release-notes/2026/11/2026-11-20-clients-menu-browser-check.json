@@ -2,7 +2,6 @@
   "schema": 1,
   "title": "Verify Clients settings navigation in browser tests",
   "changes": [
-    "The Clients menu browser test now loads Languages & translation with fixture settings.",
-    "The production admin image builds with Node 24 to keep source map generation within its memory budget."
+    "The Clients menu browser test now loads Languages & translation with fixture settings."
   ]
 }
