@@ -179,6 +179,7 @@ try {
     await tab.getByRole('button', { name: 'Cc', exact: true }).click()
     await cc.fill('owner@crown-anchor.example')
     await tab.getByRole('button', { name: 'Schedule…' }).click()
+    await tab.getByRole('dialog').getByText(/sent from orders@rush\.example/u).waitFor()
     await tab.getByRole('dialog').getByText(/^Goes to manager@crown-anchor.example/u).waitFor()
     await tab.getByRole('dialog').getByRole('button', { name: 'Schedule', exact: true }).click()
     await tab.getByRole('dialog').waitFor({ state: 'detached' })

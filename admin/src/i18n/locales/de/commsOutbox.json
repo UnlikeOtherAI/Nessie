@@ -133,6 +133,7 @@
   "schedule": {
     "title": "Senden planen",
     "lead": "Wählen Sie, wann die Nachricht an {{name}} hinausgeht. Sie wird in Ihrem Namen gesendet, mit dem Text, wie er jetzt ist.",
+    "emailLead": "Wählen Sie, wann die Nachricht an {{name}} gesendet werden soll. Sie wird von {{from}} mit dem aktuellen Inhalt gesendet.",
     "when": "Senden um",
     "help": "Zeiten gelten in {{zone}}.",
     "past": "Wählen Sie einen Zeitpunkt in der Zukunft.",

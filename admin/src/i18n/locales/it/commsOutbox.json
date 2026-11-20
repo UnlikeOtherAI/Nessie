@@ -133,6 +133,7 @@
   "schedule": {
     "title": "Programma invio",
     "lead": "Scegli quando parte il messaggio per {{name}}. Viene inviato a tuo nome, con il testo così com’è ora.",
+    "emailLead": "Scegli quando inviare il messaggio a {{name}}. Verrà inviato da {{from}} con il contenuto attuale.",
     "when": "Invia il",
     "help": "Gli orari sono in {{zone}}.",
     "past": "Scegli un momento nel futuro.",
