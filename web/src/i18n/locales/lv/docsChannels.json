@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanāli</strong> uzskaita katru kanālu ar <strong>Pievienot kanālu</strong> augšā.",
       "Klientu izvēlnē katram kanālam ir sava rinda zem <strong>Iesūtne</strong> › <strong>Konti</strong>.",
-      "Mobilie numuri atrodas zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong>, bet koplietotās e-pasta adreses — zem <strong>Admin</strong> › <strong>E-pasta adreses</strong>."
+      "Mobilie numuri atrodas zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong>, bet koplietotās e-pasta adreses — zem <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Lai pārvaldītu iestatījumus, e-pasta adrešu sarakstā atveriet savu adresi. Komandas e-pasta adreses un tālruņa numurus var pārvaldīt tikai organizācijas īpašnieki un administratori."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook un Instagram ļauj atbildēt 24 stundu laikā pēc klienta pēdējās ziņas.",
       "Tīmekļa vietnes tērzēšanas aģents lasa tikai mapes, ko izvēlējāties, lai gan citur tas varētu redzēt vairāk.",
       "Aģents nosūta ne vairāk kā 8 automātiskas atbildes stundā un 30 dienā vienai sarunai.",
-      "Pastkastes, ko pievienojat kā sevi, ar <strong>Savienot pastkasti</strong> sadaļā <strong>Pastkastes</strong>, ir jūsu pašu pasts. Tās nav komandas kanāls."
+      "Pastkastes, ko pievienojat kā sevi, ar <strong>Savienot pastkasti</strong> sadaļā <strong>Pastkastes</strong>, ir jūsu pašu pasts. Tās nav komandas kanāls. Ja saraksts ir tukšs, izvēlieties <strong>Savienot pirmo pastkasti</strong>."
     ]
   }
 }

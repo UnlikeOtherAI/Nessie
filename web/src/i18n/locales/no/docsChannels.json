@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> lister hver kanal, med <strong>Legg til kanal</strong> øverst.",
       "I Clients-menyen har hver kanal sin egen rad under <strong>Innboks</strong> › <strong>Kontoer</strong>.",
-      "Mobilnumre finner du under <strong>Admin</strong> › <strong>Telefonnumre</strong>, og delte e-postadresser under <strong>Admin</strong> › <strong>E-postadresser</strong>."
+      "Mobilnumre finner du under <strong>Admin</strong> › <strong>Telefonnumre</strong>, og delte e-postadresser under <strong>Admin</strong> › <strong>E-postadresser</strong>. Åpne din egen adresse i listen over e-postadresser for å administrere innstillingene. Bare organisasjonens eiere og administratorer kan administrere teamets e-postadresser og telefonnumre."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook og Instagram tillater et svar innen 24 timer etter kundens siste melding.",
       "En agent for chat på nettsiden leser bare mappene du valgte, uansett hva den ellers kan se andre steder.",
       "En agent sender høyst 8 automatiske svar i timen og 30 per dag til én samtale.",
-      "Postbokser du kobler til som deg selv, med <strong>Koble til en postboks</strong> under <strong>Postbokser</strong>, er din egen post. De er ikke en teamkanal."
+      "Postbokser du kobler til som deg selv, med <strong>Koble til en postboks</strong> under <strong>Postbokser</strong>, er din egen post. De er ikke en teamkanal. Hvis listen er tom, velger du <strong>Koble til din første postboks</strong>."
     ]
   }
 }

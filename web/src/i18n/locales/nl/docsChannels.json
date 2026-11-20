@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanalen</strong> toont elk kanaal, met <strong>Kanaal toevoegen</strong> bovenaan.",
       "In het menu Clients heeft elk kanaal een eigen rij onder <strong>Inbox</strong> › <strong>Accounts</strong>.",
-      "Mobiele nummers staan onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>, en gedeelde e-mailadressen onder <strong>Admin</strong> › <strong>E-mailadressen</strong>."
+      "Mobiele nummers staan onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>, en gedeelde e-mailadressen onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Open je eigen adres in de lijst met e-mailadressen om de instellingen te beheren. Alleen eigenaren en beheerders van de organisatie kunnen e-mailadressen van het team en telefoonnummers beheren."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook en Instagram staan een antwoord alleen toe binnen 24 uur na het laatste bericht van de klant.",
       "Een agent van de websitechat leest alleen de mappen die jij hebt gekozen, wat hij elders ook mag zien.",
       "Een agent verstuurt hooguit 8 automatische antwoorden per uur en 30 per dag naar één gesprek.",
-      "Postbussen die je als jezelf koppelt, met <strong>Een postbus koppelen</strong> onder <strong>Postbussen</strong>, zijn je eigen post. Het zijn geen teamkanalen."
+      "Postbussen die je als jezelf koppelt, met <strong>Een postbus koppelen</strong> onder <strong>Postbussen</strong>, zijn je eigen post. Het zijn geen teamkanalen. Als de lijst leeg is, kies je <strong>Je eerste postbus koppelen</strong>."
     ]
   }
 }

@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong> elenca ogni canale, con <strong>Aggiungi canale</strong> in cima.",
       "Nel menu Clienti, ogni canale ha la sua riga sotto <strong>Inbox</strong> › <strong>Account</strong>.",
-      "I numeri di cellulare si trovano in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, e gli indirizzi email condivisi in <strong>Admin</strong> › <strong>Indirizzi email</strong>."
+      "I numeri di cellulare si trovano in <strong>Admin</strong> › <strong>Numeri di telefono</strong>, e gli indirizzi email condivisi in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Apri il tuo indirizzo nell’elenco degli indirizzi email per gestirne le impostazioni. Solo i proprietari e gli amministratori dell’organizzazione possono gestire gli indirizzi email del team e i numeri di telefono."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook e Instagram consentono una risposta entro 24 ore dall’ultimo messaggio del cliente.",
       "Un agente della chat del sito legge solo le cartelle che hai scelto, qualunque cosa possa vedere altrove.",
       "Un agente invia al massimo 8 risposte automatiche all’ora e 30 al giorno a una stessa conversazione.",
-      "Le caselle che colleghi come te stesso, con <strong>Collega una casella</strong> in <strong>Caselle</strong>, sono la tua posta personale. Non sono un canale del team."
+      "Le caselle che colleghi come te stesso, con <strong>Collega una casella</strong> in <strong>Caselle di posta</strong>, sono la tua posta personale. Non sono un canale del team. Se l’elenco è vuoto, scegli <strong>Collega la tua prima casella</strong>."
     ]
   }
 }

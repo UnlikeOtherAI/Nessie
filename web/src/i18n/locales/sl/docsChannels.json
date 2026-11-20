@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanali</strong> prikazuje vsak kanal, na vrhu pa je <strong>Dodaj kanal</strong>.",
       "V meniju Clients ima vsak kanal svojo vrstico pod <strong>Nabiralnik</strong> › <strong>Računi</strong>.",
-      "Mobilne številke so pod <strong>Admin</strong> › <strong>Telefonske številke</strong>, skupni e-poštni naslovi pa pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>."
+      "Mobilne številke so pod <strong>Admin</strong> › <strong>Telefonske številke</strong>, skupni e-poštni naslovi pa pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Na seznamu e-poštnih naslovov odprite svoj naslov, da uredite njegove nastavitve. E-poštne naslove ekipe in telefonske številke lahko upravljajo samo lastniki in skrbniki organizacije."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook in Instagram dovolita odgovor v 24 urah po zadnjem sporočilu stranke.",
       "Agent klepeta na spletnem mestu bere samo mape, ki ste jih izbrali, ne glede na to, kaj lahko vidi drugje.",
       "Agent pošlje največ 8 samodejnih odgovorov na uro in 30 na dan enemu pogovoru.",
-      "Poštni predali, ki jih povežete kot sebe, prek <strong>Poveži poštni predal</strong> pod <strong>Poštni predali</strong>, so vaša lastna pošta. Niso kanal ekipe."
+      "Poštni predali, ki jih povežete kot sebe, prek <strong>Poveži poštni predal</strong> pod <strong>Poštni predali</strong>, so vaša lastna pošta. Niso kanal ekipe. Če je seznam prazen, izberite <strong>Poveži prvi poštni predal</strong>."
     ]
   }
 }

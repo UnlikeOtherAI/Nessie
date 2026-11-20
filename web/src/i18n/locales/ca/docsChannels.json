@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong> enumera tots els canals, amb <strong>Afegeix un canal</strong> a la part superior.",
       "Al menú de Clients, cada canal té la seva pròpia fila sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>.",
-      "Els números de mòbil són a <strong>Admin</strong> › <strong>Números de telèfon</strong>, i les adreces de correu compartides a <strong>Admin</strong> › <strong>Adreces de correu</strong>."
+      "Els números de mòbil són a <strong>Admin</strong> › <strong>Números de telèfon</strong>, i les adreces de correu compartides a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Obre la teva adreça a la llista d’adreces electròniques per gestionar-ne la configuració. Només els propietaris i administradors de l’organització poden gestionar les adreces electròniques de l’equip i els números de telèfon."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook i Instagram permeten respondre dins de les 24 hores posteriors al darrer missatge del client.",
       "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
       "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
-      "Les bústies que connectes com a tu mateix, amb <strong>Connecta una bústia</strong> a <strong>Bústies</strong>, són el teu propi correu. No són un canal d'equip."
+      "Les bústies que connectes com a tu mateix, amb <strong>Connecta una bústia</strong> a <strong>Bústies</strong>, són el teu propi correu. No són un canal d'equip. Si la llista és buida, tria <strong>Connecta la teva primera bústia</strong>."
     ]
   }
 }

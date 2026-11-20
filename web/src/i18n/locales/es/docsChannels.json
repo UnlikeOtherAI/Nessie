@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canales</strong> enumera todos los canales, con <strong>Añadir canal</strong> en la parte superior.",
       "En el menú de Clientes, cada canal tiene su propia fila bajo <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>.",
-      "Los números de móvil están en <strong>Admin</strong> › <strong>Números de teléfono</strong>, y las direcciones de correo compartidas en <strong>Admin</strong> › <strong>Direcciones de correo</strong>."
+      "Los números de móvil están en <strong>Admin</strong> › <strong>Números de teléfono</strong>, y las direcciones de correo compartidas en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Abre tu dirección en la lista de direcciones de correo para gestionar sus ajustes. Solo los propietarios y administradores de la organización pueden gestionar las direcciones de correo del equipo y los números de teléfono."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook e Instagram permiten responder solo dentro de las 24 horas siguientes al último mensaje del cliente.",
       "Un agente del chat de la web solo lee las carpetas que elegiste, sea cual sea el resto a lo que pueda acceder en otro lugar.",
       "Un agente envía como máximo 8 respuestas automáticas por hora y 30 al día a una misma conversación.",
-      "Los buzones que conectas como tú mismo, con <strong>Conectar un buzón</strong> en <strong>Buzones</strong>, son tu propio correo. No son un canal del equipo."
+      "Los buzones que conectas como tú mismo, con <strong>Conectar un buzón</strong> en <strong>Buzones</strong>, son tu propio correo. No son un canal del equipo. Si la lista está vacía, elige <strong>Conecta tu primer buzón</strong>."
     ]
   }
 }

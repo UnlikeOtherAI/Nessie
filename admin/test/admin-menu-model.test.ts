@@ -109,14 +109,14 @@ test('Phone numbers is its own Admin row for the people who manage them, lit on 
     .some((item) => item.path === '/admin/phone-numbers'), false)
 })
 
-test('Email addresses sits beside Phone numbers for the same people, lit on every page beneath it', () => {
+test('Email addresses is visible to members and admins, lit on every page beneath it', () => {
   const homes = (viewer: AdminNavViewer, pathname = '/admin/agents') =>
     rows(group(admin({ viewer, pathname }), 'admin-homes'))
   const emailAddresses = homes(owner).find((held) => held.to === '/admin/email-addresses')
   assert.deepEqual([emailAddresses?.id, emailAddresses?.label, emailAddresses?.leading],
     ['admin-home-emailAddresses', 'Email addresses', { icon: 'mail' }])
   assert.ok(homes({ ...member, isAdmin: true }).some((held) => held.to === '/admin/email-addresses'))
-  assert.equal(homes(member).some((held) => held.to === '/admin/email-addresses'), false)
+  assert.ok(homes(member).some((held) => held.to === '/admin/email-addresses'))
   for (const pathname of ['/admin/email-addresses', '/admin/email-addresses/new',
     '/admin/email-addresses/mailbox:m1']) {
     assert.deepEqual(homes(owner, pathname).filter((held) => held.selection === 'current').map((held) => held.id),
