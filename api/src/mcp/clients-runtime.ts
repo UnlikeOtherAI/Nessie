@@ -8,6 +8,8 @@ import {
   CommsSourceAuthorityError,
   CustomerProviderError,
   NewsletterError,
+  OutboxError,
+  SelectedTeamManagementError,
   OutreachError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
@@ -31,6 +33,7 @@ import { OutreachForbiddenError } from '../services/comms/outreach/authority.js'
 import type { OutreachServices } from '../services/comms/outreach/services.js'
 import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
+import { outboxTrackingSettings } from '../services/comms/outbox-tracking.js'
 import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
 
 /**
@@ -45,6 +48,8 @@ import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.j
  * (docs/standards/clients-meta-channels.md).
  */
 export type McpClientsRuntime = {
+  trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
+    Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
   contacts: ContactServiceDeps
   outreach: OutreachServices
@@ -68,6 +73,7 @@ export const createMcpClientsRuntime = (
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
     logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
+  trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
@@ -125,6 +131,7 @@ export const clientsRefusal = (error: unknown): { code: string; error: string } 
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError
+    || error instanceof OutboxError || error instanceof SelectedTeamManagementError
     || error instanceof CommsTranslationError
     || error instanceof CommsEndpointServiceError
     || error instanceof CommsEndpointAgentError

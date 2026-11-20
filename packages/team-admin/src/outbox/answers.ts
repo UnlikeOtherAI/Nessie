@@ -28,7 +28,8 @@ export const updateOutboxItemMessage = async (
   requireStatus(row, ['to_review'])
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(channelOf(row), input.message)
-  await tx.outboxItem.update({ where: { id }, data: { body: words.body, revision: { increment: 1 },
+  await tx.outboxItem.update({ where: { id }, data: {
+    trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
     subject: words.subject } })
 }
 

@@ -31,6 +31,7 @@ import {
   CommsProfileModelPage,
   CommsRecordDetailPage,
   CommsSavedRepliesPage,
+  CommsTrackingSettingsPage,
   CommsTranslationSettingsPage,
 } from './router-lazy-pages'
 
@@ -65,6 +66,7 @@ export const createClientsRoutes = (
   { path: '/comms/fields/:kind', element: lazyElement(CommsCrmFieldsPage, 'detail') },
   { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
   { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
+  { path: '/comms/email-tracking', element: lazyElement(CommsTrackingSettingsPage, 'detail') },
   { path: '/comms/translation-settings', element: lazyElement(CommsTranslationSettingsPage, 'detail') },
   { path: '/comms/newsletter', element: lazyElement(CommsNewsletterPage, 'detail') },
   { path: '/comms/newsletter/campaigns/:campaignId', element: lazyElement(CommsNewsletterCampaignPage, 'detail') },

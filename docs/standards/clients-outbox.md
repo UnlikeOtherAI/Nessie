@@ -128,6 +128,23 @@ worker). Send now answers the item, or `OUTBOX_SEND_FAILED` with
 `details.failure` when nothing left. WhatsApp is not an Outbox channel: there
 is no one-to-one WhatsApp sender, so `OUTBOX_CHANNELS` is email and SMS.
 
+## Tracking Outbox email
+
+The switch beside Message saves with the draft revision and defaults on. Admin → Clients → Email tracking
+controls the whole selected team. Turning it off retires issued pixel tokens and deletes recorded image
+loads. A later enable applies to future sends. Sending requires a configured HTTPS public API origin
+to include the image. An unsigned plain-text message gains an HTML alternative only when tracked.
+The public GET records the first load within 90 days. A mail proxy, a forwarded copy or the sender's
+own Sent folder can fetch the image. A structured mailbox delivery report can arrive independently and survives switching opens off.
+Recovery settles from the existing message. A replay whose pixel or origin has changed cannot replace
+a fingerprinted send or resend it on a guess.
+
+Paired MCP clients use `nessie_clients_outbox_tracking_get` with `clients_read`.
+`nessie_clients_outbox_tracking_set` requires `clients_write` and live team management authority.
+`nessie_clients_outbox_message_tracking_set` needs `clients_write`, the item's revision and the
+same permission as editing the draft. `nessie_clients_outbox_list` includes the message preference,
+effective availability, first image load and any matched delivery report.
+
 ## Scheduling
 
 Schedule… asks for a time in the reader's zone, at most 90 days ahead. The

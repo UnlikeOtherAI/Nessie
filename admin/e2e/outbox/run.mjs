@@ -92,6 +92,19 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, false)
     }
 
+    const opens = tab.getByRole('switch', { name: 'Track opens' })
+    await tab.goto(FIXTURE + '?' + page('/comms/email-tracking'))
+    await opens.waitFor()
+    if (!await opens.isChecked()) throw new Error('Team tracking should start on')
+    await shoot(tab, 'tracking-settings-' + width + '.png', false)
+    await opens.click()
+    await tab.waitForFunction(() => document.querySelector('[role=switch]')?.getAttribute('aria-checked') === 'false')
+    await tab.goto(FIXTURE + '?' + page(item('red-lion')))
+    await opens.waitFor()
+    if (!await opens.isChecked()) throw new Error('Email tracking should start on')
+    await opens.click()
+    if (await opens.isChecked()) throw new Error('Email tracking stayed on')
+
     // The message comes first, then the reasoning; a part folded on one message stays folded on the next one
     // and after a reload, and opens again from the same row.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
