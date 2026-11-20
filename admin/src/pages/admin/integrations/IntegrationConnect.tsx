@@ -8,7 +8,8 @@ import { MemoryConnectionPanel } from '../../../components/features/memory/Memor
 import { FormError } from '../../../components/shared/FormActions'
 import { Section } from '../../../components/shared/PageBody'
 import { PROVIDER_LABEL, useBoardSourceProviders, useStartConnection } from '../../../facades/board-sources/hooks'
-import { useCommsProviders, useStartCommsConnection } from '../../../facades/connections/hooks'
+import { useCommsProviders } from '../../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { LocalOllamaSection } from '../../../components/features/local-inference/LocalOllamaSection'
 import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
@@ -24,7 +25,7 @@ import { MicrosoftIntegration } from './MicrosoftIntegration'
 const SlackSignIn = () => {
   const { t } = useTranslation('settingsConnections')
   const providers = useCommsProviders()
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [error, setError] = useState<string | null>(null)
   const provider = 'slack'
   const name = 'Slack'
@@ -42,10 +43,7 @@ const SlackSignIn = () => {
             disabled={start.isPending || !available}
             onClick={() => {
               setError(null)
-              start.mutate(provider, {
-                onError: () => setError(t('integrations.connectFailed', { service: name })),
-                onSuccess: (result) => window.location.assign(result.authorizeUrl),
-              })
+              void start.authorize({ provider }).catch(() => setError(t('integrations.connectFailed', { service: name })))
             }}
             type="button"
           >

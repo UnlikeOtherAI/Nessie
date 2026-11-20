@@ -119,7 +119,7 @@
       "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa.",
       "Kun agentti ei voi avata jotakin, koska siihen tarvitaan tili, esimerkiksi linkkiä yksityisen repositorion tiedostoon, se tarjoaa yhteyttä kortilla. Valitse sovellus ja kirjaudu sisään suoraan kortilla; vain sinä voit käyttää sitä. Jos pyyntösi tarvitsee tämän yhteyden, agentti jatkaa heti, kun yhteys toimii.",
       "Kortti ehdottaa sovelluksia, jotka Nessie on tehnyt tai tarkistanut, organisaatiosi omia sovelluksia ja sovelluksia, jotka olet jo yhdistänyt. Sovellusta, jota Nessie ei ole tarkistanut, ehdotetaan vain, kun palvelun oma tekijä julkaisee sen, ja agentti kertoo sinulle, ettei Nessie ole tarkistanut sitä.",
-      "Gmail, Google Calendar, Google Meet ja Outlook Mail löytyvät myös kohdasta <strong>Sovellukset</strong>, ja agentti voi ehdottaa niitä tässä kortissa. <strong>Yhdistä</strong> avaa Nessiessä Google Workspacen tai Microsoft 365:n sivun, jolla kirjaudut sisään. Agentti ei odota sillä välin: kerro sille, kun tili on yhdistetty, niin se jatkaa."
+      "Gmail, Google Calendar, Google Meet ja Outlook Mail löytyvät myös kohdasta <strong>Sovellukset</strong>, ja agentti voi ehdottaa niitä tässä kortissa. <strong>Yhdistä</strong> avaa Nessiessä Google Workspacen tai Microsoft 365:n sivun, jolla kirjaudut sisään. Kun olet yhdistänyt tilin, Nessie-sovellus palauttaa sinut keskusteluun, josta aloitit. Agentti ei odota sillä välin: kerro sille, kun tili on yhdistetty, niin se jatkaa."
     ]
   },
   "files": {

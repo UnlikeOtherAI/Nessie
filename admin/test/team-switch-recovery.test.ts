@@ -133,3 +133,19 @@ test('all proof-gap codes reauthorize before reconciliation', async () => {
     assert.equal(calls, 0, code)
   }
 })
+
+test('a sign-in service that did not answer is named, not blamed on the switch', async () => {
+  for (const code of ['TEAM_SWITCH_UNAVAILABLE', 'UOA_AUTHORIZATION_UNAVAILABLE']) {
+    const result = await recoverTeamSwitchFailure({
+      currentTeam: source,
+      error: new AuthSessionApiError('unavailable', code, 503),
+      reconcileSession: async () => payload(source),
+      targetTeam: target,
+    })
+    assert.equal(result.outcome, 'failed')
+    if (result.outcome === 'failed') {
+      assert.match(result.message, /still in Alpha/)
+      assert.match(result.message, /sign-in service didn’t answer/)
+    }
+  }
+})

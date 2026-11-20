@@ -1,4 +1,6 @@
 import { NativeDictation } from './src/components/NativeDictation'
+import { nativeConsentCallbackUrl } from '@nessie/schemas/team-interface'
+import { parseNativeHostedLink } from '@nessie/schemas/native-hosted-link'
 import { reportShellFailure } from './src/lib/error-reporting'
 import { createNativeLinkSharer, linkShareRequestId, linkShareResultScript, nativeLinkShareContent, parseLinkShareMessage } from './src/lib/native-link-share'
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
@@ -38,7 +40,7 @@ import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
 import { openAllowedCallExternalUrl } from './src/lib/call-external-url'
-import { openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
+import { isConnectorAuthorizationUrl, openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
 import { startDevInspector } from './src/lib/dev-inspector'
 import {
   createNativeExternalAuthDeliveryQueue,
@@ -100,6 +102,8 @@ import { useNativeShellDisplay } from './src/lib/use-native-shell-display'
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
 const NATIVE_PUSH_TOKEN_EVENT = 'nessie:native-push-token'
+const LINK_APP = APP_VARIANT.id === 'family' ? 'family' : 'nessie'
+const CONSENT_CALLBACK_URL = nativeConsentCallbackUrl(LINK_APP)
 const Shell = (): React.JSX.Element => {
   const { copy: nativeCopy, ready: nativeLocaleReady, receive: receiveNativeLocale } = useNativeLocale()
   useDirectAndroidUpdate(nativeCopy, nativeLocaleReady)
@@ -328,7 +332,8 @@ const Shell = (): React.JSX.Element => {
   // session also returned is harmless.
   useEffect(() => {
     const receive = (url: string | null): void => {
-      if (!url || !isNativeAuthCallbackUrl(url, AUTH_CALLBACK_URL)) return
+      if (!url || !(isNativeAuthCallbackUrl(url, AUTH_CALLBACK_URL)
+        || isNativeAuthCallbackUrl(url, CONSENT_CALLBACK_URL) || parseNativeHostedLink(url, LINK_APP))) return
       externalAuthDeliveries.current.enqueue(url)
       flushExternalAuthDelivery()
     }
@@ -338,6 +343,14 @@ const Shell = (): React.JSX.Element => {
   }, [flushExternalAuthDelivery])
 
   const runExternalAuth = async (authorizeUrl: string, state?: string, requestedCallback?: unknown): Promise<void> => {
+    if (requestedCallback === CONSENT_CALLBACK_URL) {
+      const terminal = isConnectorAuthorizationUrl(authorizeUrl)
+        ? await completeExternalAuth(authorizeUrl, CONSENT_CALLBACK_URL, state, true)
+        : externalAuthErrorResult(CONSENT_CALLBACK_URL, state)
+      externalAuthDeliveries.current.enqueue(terminal.callbackUrl)
+      flushExternalAuthDelivery()
+      return
+    }
     const callbackUrl = externalAuthSessionCallbackUrl(requestedCallback, AUTH_CALLBACK_URL)
     const terminal = callbackUrl
       ? await completeExternalAuth(authorizeUrl, callbackUrl, state)
@@ -354,6 +367,8 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (msg.type === 'nessie:external-auth' && msg.callbackUrl === CONSENT_CALLBACK_URL
+      && !isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
     if (kelpie.receive(msg, event.nativeEvent.url)) return
     const shareId = linkShareRequestId(msg, event.nativeEvent.url, ADMIN_URL)
     if (shareId) {

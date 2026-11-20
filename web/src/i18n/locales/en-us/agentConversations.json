@@ -119,7 +119,7 @@
       "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation.",
       "When an agent cannot open something because it needs an account, such as a link to a file in a private repository, it offers the connection in a card. Choose the app and sign in inside the card; only you can use it. If your request needs that connection, the agent carries on once it works.",
       "The card suggests apps Nessie made or reviewed, your organization’s own apps and apps you have already connected. An app Nessie has not reviewed is suggested only when the maker of the service publishes it, and the agent tells you that Nessie has not reviewed it.",
-      "Gmail, Google Calendar, Google Meet and Outlook Mail are on <strong>Apps</strong> too, and an agent can suggest them in this card. <strong>Connect</strong> opens the Google Workspace or Microsoft 365 page in Nessie, where you sign in. The agent does not wait while you do: tell it when the account is connected and it carries on."
+      "Gmail, Google Calendar, Google Meet and Outlook Mail are on <strong>Apps</strong> too, and an agent can suggest them in this card. <strong>Connect</strong> opens the Google Workspace or Microsoft 365 page in Nessie, where you sign in. After you connect the account, the Nessie app takes you back to the conversation you started from. The agent does not wait while you do: tell it when the account is connected and it carries on."
     ]
   },
   "files": {

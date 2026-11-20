@@ -119,7 +119,7 @@
       "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu.",
       "Þegar umboðsmaður getur ekki opnað eitthvað af því að til þess þarf aðgang, til dæmis tengil á skrá í lokuðu safni, býður hann tenginguna á spjaldi. Veldu forritið og skráðu þig inn beint á spjaldinu; aðeins þú getur notað það. Ef beiðnin þín þarf þessa tengingu heldur umboðsmaðurinn áfram um leið og hún virkar.",
       "Spjaldið stingur upp á forritum sem Nessie hefur gert eða yfirfarið, eigin forritum fyrirtækisins þíns og forritum sem þú hefur þegar tengt. Forriti sem Nessie hefur ekki yfirfarið er aðeins stungið upp á þegar framleiðandi þjónustunnar gefur það sjálfur út, og umboðsmaðurinn segir þér að Nessie hafi ekki yfirfarið það.",
-      "Gmail, Google Calendar, Google Meet og Outlook Mail eru líka undir <strong>Forrit</strong> og umboðsmaður getur stungið upp á þeim á þessu spjaldi. <strong>Tengja</strong> opnar síðu Google Workspace eða Microsoft 365 í Nessie, þar sem þú skráir þig inn. Umboðsmaðurinn bíður ekki á meðan: segðu honum þegar reikningurinn er tengdur og hann heldur áfram."
+      "Gmail, Google Calendar, Google Meet og Outlook Mail eru líka undir <strong>Forrit</strong> og umboðsmaður getur stungið upp á þeim á þessu spjaldi. <strong>Tengja</strong> opnar síðu Google Workspace eða Microsoft 365 í Nessie, þar sem þú skráir þig inn. Þegar reikningurinn hefur verið tengdur ferðu aftur í samtalið sem þú byrjaðir í í Nessie-forritinu. Umboðsmaðurinn bíður ekki á meðan: segðu honum þegar reikningurinn er tengdur og hann heldur áfram."
     ]
   },
   "files": {

@@ -60,6 +60,7 @@ test('without a variant the Nessie app keeps its own identity', () => {
   assert.equal(nessie.icon, './assets/icon.png')
   assert.equal(nessie.ios.bundleIdentifier, 'com.unlikeotherai.nessie')
   assert.equal(nessie.android.package, 'com.unlikeotherai.nessie')
+  assert.deepEqual(nessie.ios.associatedDomains, ['applinks:app.nessie.works', 'applinks:*.nessie.works'])
   assert.deepEqual(nessie.locales, appJson.expo.locales)
   assert.deepEqual(nessie.extra, appJson.expo.extra)
   assert.equal(nessie.extra.nessieVariant, undefined)
@@ -74,9 +75,10 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.equal(family.slug, 'nessie-family')
   assert.equal(family.scheme, 'nessie-family')
   assert.equal(family.ios.bundleIdentifier, 'works.nessie.family')
-  assert.equal(family.ios.buildNumber, '26')
+  assert.equal(family.ios.buildNumber, '27')
   assert.equal(nessie.ios.buildNumber, appJson.expo.ios.buildNumber, 'the family build number never moves Nessie\'s')
   assert.equal(family.android.package, 'works.nessie.family')
+  assert.deepEqual(family.ios.associatedDomains, ['applinks:family.nessie.works'])
   assert.deepEqual(family.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)),
     nessie.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)))
   assert.deepEqual(pluginOptions(family, 'expo-splash-screen'), {

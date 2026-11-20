@@ -71,22 +71,21 @@ export type ExpectedTeamTarget = {
 }
 
 // An authenticated team-switch reauthorization: the external-auth code
-// exchange plus the exact external team the renewed session must land
-// on. The API rejects the exchange before any local mutation or Set-Cookie
-// when the provider's active org/team differ.
+// exchange, or (`teamSession`) UOA issuing the target's session from the
+// sign-in this session already holds, plus the exact external team the
+// renewed session must land on. The API rejects the exchange before any local
+// mutation or Set-Cookie when the provider's active org/team differ.
 export type RecoverTeamSessionInput = {
-  code: string
-  codeVerifier: string
   expectedTeam: ExpectedTeamTarget
   // Team recovery is UOA-only: the expectedTeam discriminant is
   // defined against the identity provider's own active selection.
   providerId: 'uoa'
-  redirectUri: string
-  organizationId?: string
-  theme?: string
   browserHandoff?: { targetUrl: string }
   activeTeamHandoff?: true
-}
+} & (
+  | { code: string; codeVerifier: string; redirectUri: string; organizationId?: string; theme?: string }
+  | { teamSession: true }
+)
 
 // Persists the bearer token across reloads. On web this is backed by
 // `localStorage`; on React Native the host injects an equivalent.

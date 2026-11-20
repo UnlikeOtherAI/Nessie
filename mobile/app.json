@@ -12,7 +12,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.unlikeotherai.nessie",
       "appleTeamId": "23B7GTLBN7",
-      "buildNumber": "26",
+      "buildNumber": "27",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
@@ -57,7 +57,7 @@
     "android": {
       "package": "com.unlikeotherai.nessie",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 7,
+      "versionCode": 8,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

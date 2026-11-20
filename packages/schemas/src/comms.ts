@@ -257,6 +257,13 @@ export type CommsConnectionListResponse = z.infer<
   typeof CommsConnectionListResponseSchema
 >
 
+export const NativeCommsReturnSchema = z.object({
+  app: z.enum(['nessie', 'family']),
+  transport: z.enum(['session', 'browser']),
+  state: z.string().uuid(),
+}).strict()
+export type NativeCommsReturn = z.infer<typeof NativeCommsReturnSchema>
+
 /**
  * Optional body for `POST /api/comms/connections/:provider/start`. An empty
  * body keeps the pre-catalog behaviour: the provider's default capability set.
@@ -285,6 +292,7 @@ export const CommsConnectionStartRequestSchema = z.object({
    * folder). The route refuses anything else with `RETURN_ADDRESS_REFUSED`.
    */
   returnTo: z.string().url().max(2048).optional(),
+  nativeReturn: NativeCommsReturnSchema.optional(),
 }).strict()
 export type CommsConnectionStartRequest = z.infer<
   typeof CommsConnectionStartRequestSchema

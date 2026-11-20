@@ -7,9 +7,11 @@ import {
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
   CommsProvidersResponseSchema,
+  NativeCommsReturnSchema,
   captureActorAuthorityReference,
   type AuthorizedActionContext,
   type CommsProvider,
+  type NativeCommsReturn,
 } from '@nessie/schemas'
 import {
   ConnectorNotRegisteredError,
@@ -33,6 +35,7 @@ import {
 } from './oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
 import { acceptedReturnUrl, consentReturnUrl, teamAppAddresses } from './return-address.js'
+import { sendNativeConsentReturn } from './native-consent-return.js'
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
 
@@ -69,6 +72,7 @@ type CommsOAuthStatePayload = {
   capabilities?: string[]
   /** An address of the team's own app to come back to (`return-address.ts`), checked at `/start`. */
   returnTo?: string | null
+  nativeReturn?: NativeCommsReturn
 }
 
 /** Provider adapters expose only structural, safe error markers to this route. */
@@ -109,8 +113,12 @@ export const registerCommsOAuthRoutes = (
     reply: FastifyReply,
     params: Record<string, string>,
     returnTo?: string | null,
+    nativeReturn?: NativeCommsReturn,
+    language?: string,
   ): FastifyReply => {
-    reply.redirect(consentReturnUrl(config, returnTo, params))
+    const webUrl = consentReturnUrl(config, returnTo, params)
+    if (nativeReturn) return sendNativeConsentReturn(reply, nativeReturn, params, webUrl, language)
+    reply.redirect(webUrl)
     return reply
   }
 
@@ -311,6 +319,7 @@ export const registerCommsOAuthRoutes = (
       expectedAccountId: target?.providerAccountId ?? null,
       ...(capabilities ? { capabilities } : {}),
       ...(returnTo ? { returnTo } : {}),
+      ...(body.nativeReturn ? { nativeReturn: body.nativeReturn } : {}),
     }
     await prisma.commsOAuthState.create({
       data: {
@@ -367,20 +376,23 @@ export const registerCommsOAuthRoutes = (
       const stateRow = query.state
         ? await prisma.commsOAuthState.findUnique({ where: { token: query.state } })
         : null
-      const returnTo = (stateRow?.payload as CommsOAuthStatePayload | null)?.returnTo ?? null
+      const saved = stateRow?.provider === provider ? stateRow.payload as CommsOAuthStatePayload | null : null
+      const nativeReturn = NativeCommsReturnSchema.safeParse(saved?.nativeReturn).data
+      const finish = (params: Record<string, string>): FastifyReply =>
+        redirectToConnections(reply, params, saved?.returnTo, nativeReturn, request.headers['accept-language'])
       if (query.error) {
-        return redirectToConnections(reply, {
+        return finish({
           error: callbackQueryErrorCode(query.error),
           provider,
-        }, returnTo)
+        })
       }
       if (!query.code || !query.state) {
-        return redirectToConnections(reply, { error: 'invalid_callback', provider }, returnTo)
+        return finish({ error: 'invalid_callback', provider })
       }
 
       // Atomic single-use consume: only the first unexpired, unconsumed claim
       // wins, so a replayed callback cannot exchange the code twice.
-      const consumed = stateRow
+      const consumed = stateRow?.provider === provider
         ? await prisma.commsOAuthState.updateMany({
             where: {
               token: query.state,
@@ -391,19 +403,19 @@ export const registerCommsOAuthRoutes = (
           })
         : { count: 0 }
       if (!stateRow || stateRow.provider !== provider || consumed.count !== 1) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider }, returnTo)
+        return finish({ error: 'state_invalid', provider })
       }
 
       const payload = (stateRow.payload ?? {}) as CommsOAuthStatePayload
       if (!payload.teamId) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider }, returnTo)
+        return finish({ error: 'state_invalid', provider })
       }
       const original = await prepareSavedActorAuthority(prisma, {
         origin: payload.authorizationOrigin, organizationId: stateRow.organizationId,
         teamId: payload.teamId, userId: stateRow.userId,
       }, deps.humanAuthority)
       if (original.decision.status !== 'allowed') {
-        return redirectToConnections(reply, { error: 'reauthorization_required', provider }, returnTo)
+        return finish({ error: 'reauthorization_required', provider })
       }
       const redirectUri =
         payload.redirectUri
@@ -414,10 +426,10 @@ export const registerCommsOAuthRoutes = (
         connector = resolveConnector(provider)
       } catch (error) {
         if (error instanceof ConnectorNotRegisteredError) {
-          return redirectToConnections(reply, {
+          return finish({
             error: 'connector_unavailable',
             provider,
-          }, returnTo)
+          })
         }
         throw error
       }
@@ -440,10 +452,10 @@ export const registerCommsOAuthRoutes = (
           && result.providerAccountId
           && result.providerAccountId !== payload.expectedAccountId
         ) {
-          return redirectToConnections(reply, {
+          return finish({
             error: 'account_mismatch',
             provider,
-          }, returnTo)
+          })
         }
 
         const connectionId = await persistConnectedAccount(prisma, {
@@ -471,16 +483,16 @@ export const registerCommsOAuthRoutes = (
           metadata: { provider },
           requestId: request.id,
         })
-        return redirectToConnections(reply, { connected: provider }, returnTo)
+        return finish({ connected: provider })
       } catch (error) {
         request.log.error(
           { err: error, provider },
           'comms OAuth connect failed',
         )
-        return redirectToConnections(reply, {
+        return finish({
           error: callbackErrorCode(error),
           provider,
-        }, returnTo)
+        })
       }
     },
   )

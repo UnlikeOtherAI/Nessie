@@ -119,7 +119,7 @@
       "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez.",
       "Bir ajan, özel bir depodaki bir dosyanın bağlantısı gibi, hesap gerektirdiği için bir şeyi açamadığında, bağlantıyı bir kartta önerir. Uygulamayı seçin ve doğrudan kartın içinde oturum açın; kartı yalnızca siz kullanabilirsiniz. İsteğiniz bu bağlantıya ihtiyaç duyuyorsa ajan, bağlantı çalışır çalışmaz devam eder.",
       "Kart; Nessie’nin yaptığı ya da incelediği uygulamaları, kuruluşunuzun kendi uygulamalarını ve zaten bağladığınız uygulamaları önerir. Nessie’nin incelemediği bir uygulama yalnızca hizmeti yapan şirketin kendisi yayımladığında önerilir ve ajan size Nessie’nin onu incelemediğini söyler.",
-      "Gmail, Google Calendar, Google Meet ve Outlook Mail de <strong>Uygulamalar</strong> bölümünde yer alır ve ajan bunları bu kartta önerebilir. <strong>Bağla</strong>, Nessie’de oturum açtığınız Google Workspace veya Microsoft 365 sayfasını açar. Ajan bu sırada beklemez: hesap bağlandığında ona söyleyin, ajan devam eder."
+      "Gmail, Google Calendar, Google Meet ve Outlook Mail de <strong>Uygulamalar</strong> bölümünde yer alır ve ajan bunları bu kartta önerebilir. <strong>Bağla</strong>, Nessie’de oturum açtığınız Google Workspace veya Microsoft 365 sayfasını açar. Hesabı bağladıktan sonra Nessie uygulaması sizi başladığınız konuşmaya geri götürür. Ajan bu sırada beklemez: hesap bağlandığında ona söyleyin, ajan devam eder."
     ]
   },
   "files": {

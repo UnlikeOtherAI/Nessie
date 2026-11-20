@@ -14,7 +14,10 @@ databaseTest('signed intake persists original-byte delivery once and refuses a c
   const domain = `intake-${randomUUID()}.example`
   const secret = 'a-dedicated-test-consumer-secret-of-at-least-forty-three-bytes'
   registerRawBodyJsonParser(app)
-  registerUoaRevocationRoutes(app, { prisma }, { UOA_DOMAIN: domain,
+  const changed: Array<string | null> = []
+  registerUoaRevocationRoutes(app, { prisma, realtimeHub: { publishUoaChange: async (organizationId) => {
+    changed.push(organizationId)
+  } } }, { UOA_DOMAIN: domain,
     UOA_REVOCATION_KEYS: JSON.stringify({ current: secret }) })
   t.after(async () => {
     await app.close()
@@ -41,6 +44,8 @@ databaseTest('signed intake persists original-byte delivery once and refuses a c
     assert.deepEqual(accepted.json(), { ok: true, version: 1, event_id: event.id })
   }
   assert.equal(await prisma.uoaRevocationReceipt.count({ where: { clientDomain: domain } }), 1)
+  // A person-wide event names no organisation: every process drops every held decision.
+  assert.deepEqual(changed, [null, null])
   const conflict = JSON.stringify({ version: 1, audience: domain, event: { ...event, user_id: 'another-person' } })
   const refused = await app.inject({ method: 'POST', url: '/api/auth/uoa/revocations',
     payload: conflict, headers: headersFor(conflict) })

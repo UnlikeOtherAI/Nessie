@@ -147,7 +147,10 @@ organisation API routes remain reachable for recovery and switching to another
 organisation; invitation and supplier boundaries retain their own payment
 checks. Read-only shell bootstrap routes (`GET /api/hosts/team`, `/api/hosts/address`,
 `/api/teams` and `/api/themes`) declare `billingRecovery: true` so a cold team
-address and appearance can resolve before the hold page mounts. The browser can
+address and appearance can resolve before the hold page mounts. Presence heartbeats
+(`presenceOnly: true`: `/api/presence/heartbeat`, `/api/push-surfaces/heartbeat`)
+record only that the person is here; they are not paused work and make no UOA
+billing read. The browser can
 also POST to `/api/auth/tenant-handoff` to carry its existing session from shared
 sign-in to the team's address. The handoff verifies the bearer, refresh cookie
 and live access to the target. A denied asynchronous pre-handler returns its

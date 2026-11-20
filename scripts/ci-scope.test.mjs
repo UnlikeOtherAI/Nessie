@@ -280,6 +280,13 @@ test('admin archive and numbering entrypoints rebuild only the admin image', () 
   }
 });
 
+test('changing a native link association rebuilds its hosting images', () => {
+  const scope = scopesForFiles(['infrastructure/docker/native-links/work-assetlinks.json']);
+  assert.equal(scope.image_admin, true);
+  assert.equal(scope.image_web, true);
+  for (const key of ['image_app', 'desktop', 'windows_native']) assert.equal(scope[key], false, key);
+});
+
 test('main scope uses a successful ancestor of its own workflow, leaving failed changes in the diff', () => {
   const run = (id, extra = {}) => ({ id, conclusion: 'success', event: 'push', head_branch: 'main',
     path: '.github/workflows/ci.yml', head_repository: { full_name: 'UnlikeOtherAI/Nessie' },

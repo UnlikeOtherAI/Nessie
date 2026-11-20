@@ -27,8 +27,10 @@ import {
   rejectTeamIdentity,
   rejectTeamRecovery,
   rejectTeamTarget,
+  exchangeRecoveryTeamSession,
   verifyRecoveryBearer,
 } from './auth-login-recovery.js'
+import { UoaTeamSessionError } from '../services/uoa-team-session.js'
 import {
   assertUoaRecoveryAccountLink,
   claimUoaRecoveryAccountLink,
@@ -88,17 +90,18 @@ export const registerAuthLoginRoute = (
     // password login, a local provider, an incomplete exchange — is refused
     // at the top, before any password verification or upstream path runs.
     let recoveryClaims: SessionTokenClaims | null = null
+    if (body.teamSession && !body.expectedTeam) {
+      rejectTeamRecovery(reply)
+      return reply
+    }
     if (body.expectedTeam) {
       if (body.locale) {
         rejectTeamRecovery(reply)
         return reply
       }
-      const isUoaExchange = Boolean(
-        body.providerId === 'uoa'
-        && body.code
-        && body.codeVerifier
-        && body.redirectUri
-      )
+      const isUoaExchange = body.providerId === 'uoa' && (body.teamSession
+        ? !body.code && !body.codeVerifier && !body.redirectUri
+        : Boolean(body.code && body.codeVerifier && body.redirectUri))
       const provider = isUoaExchange
         ? resolveConfiguredAuthProvider(config, body.providerId as string)
         : null
@@ -139,7 +142,7 @@ export const registerAuthLoginRoute = (
     }
 
     if (body.providerId && body.providerId !== LOCAL_AUTH_PROVIDER_ID) {
-      if (!body.code || !body.codeVerifier || !body.redirectUri) {
+      if (!body.teamSession && (!body.code || !body.codeVerifier || !body.redirectUri)) {
         sendApiError(
           reply,
           400,
@@ -155,13 +158,18 @@ export const registerAuthLoginRoute = (
       }
 
       try {
-        const exchange = await exchangeExternalAuthCode(provider, {
-          code: body.code,
-          codeVerifier: body.codeVerifier,
-          redirectUri: body.redirectUri,
-          theme: body.theme,
-          organizationId: body.organizationId,
-        })
+        const exchange = body.teamSession && recoveryClaims && body.expectedTeam
+          ? await exchangeRecoveryTeamSession(request, deps, recoveryClaims, body.expectedTeam)
+          : body.code && body.codeVerifier && body.redirectUri
+            ? await exchangeExternalAuthCode(provider, {
+              code: body.code,
+              codeVerifier: body.codeVerifier,
+              redirectUri: body.redirectUri,
+              theme: body.theme,
+              organizationId: body.organizationId,
+            })
+            : null
+        if (!exchange) throw new Error('The sign-in exchange is incomplete.')
         const { identity } = exchange
         const uoaSession = provider.type === 'uoa' ? exchange.uoaSession : undefined
         if (body.organizationId
@@ -467,6 +475,11 @@ export const registerAuthLoginRoute = (
             claims: session.claims, familyId, sessionId: session.sessionId }),
         })
       } catch (error) {
+        if (error instanceof UoaTeamSessionError) {
+          // Only INTERACTION_REQUIRED and an ended sign-in send the person to the browser.
+          sendApiError(reply, error.status, error.code, 'The team could not be opened from this sign-in.')
+          return reply
+        }
         if (error instanceof UoaBillingError && error.statusCode !== 401) {
           const denied = error.code === 'UOA_BILLING_FORBIDDEN'
           sendApiError(

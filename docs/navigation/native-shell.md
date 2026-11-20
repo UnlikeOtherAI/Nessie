@@ -731,6 +731,34 @@ address's origin (`adminOwnsOrigin`); the family app loads
 `https://family.nessie.works/app` directly, because that host's root is the
 family website and the cache keeps its pointer and worker at the root.
 
+### Native links and account consent
+
+iOS, Android and the macOS wrapper associate work app paths at
+`app.nessie.works` and team paths at `<organisation>.nessie.works`. Nessie
+Family on iOS and Android associates its own pages under
+`family.nessie.works/app`. The corresponding association files are served
+directly by the admin and website images at `/.well-known/`; the apex hosts
+the wildcard association. The [hosted link parser](../../packages/schemas/src/native-hosted-link.ts)
+keeps the WebView on its configured origin and strips the app or team prefix.
+Before a team link opens, `/api/hosts/team` checks membership with the
+current session. For a link to another team, Nessie first uses the current
+sign-in to open that team. If UOA asks the person to sign in again, the app
+retains the link and opens its destination after sign-in.
+
+Gmail, Microsoft and Slack consent always finish at the API first. An updated
+iOS app receives `nessie://consent/callback` (or the family equivalent) in
+its authentication session. Android and the desktop wrappers can also use
+the browser's **Open Nessie** action when it requires a click. The callback
+carries an outcome and an expiring, one-use correlation value. It has no
+provider credential or route. The app opens the route held in its own
+team-scoped storage and re-reads the connection.
+
+Before publishing a native build, verify the signed Apple entitlement and
+that the Android distribution certificate is in the appropriate
+`assetlinks.json`. Use the app-signing certificate for Play installs. After
+deployment verify the website files return JSON without a redirect, then
+test links from another app with Nessie running, closed and signed out.
+
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
 `desktop/src-tauri/locales/<language>/native.json`. The mobile bridge publishes

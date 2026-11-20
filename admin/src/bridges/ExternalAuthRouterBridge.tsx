@@ -17,8 +17,8 @@ export const ExternalAuthRouterBridge = () => {
 
   useEffect(() => {
     if (!externalAuth) return undefined
-    const unregister = externalAuth.registerNavigate((path) => {
-      void navigate(path, { replace: true })
+    const unregister = externalAuth.registerNavigate((path, state) => {
+      void navigate(path, { replace: true, state })
     })
     return unregister
   }, [externalAuth, navigate])

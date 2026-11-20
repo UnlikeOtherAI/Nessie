@@ -119,7 +119,7 @@
       "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione.",
       "Quando un agente non riesce ad aprire qualcosa perché serve un account, ad esempio un link a un file in un repository privato, ti propone la connessione in una scheda. Scegli l’app e accedi direttamente nella scheda; solo tu puoi usarla. Se la tua richiesta ha bisogno di quella connessione, l’agente riprende appena funziona.",
       "La scheda suggerisce le app create o verificate da Nessie, le app proprie della tua organizzazione e quelle che hai già collegato. Un’app che Nessie non ha verificato viene suggerita solo quando la pubblica lo stesso produttore del servizio, e l’agente ti dice che Nessie non l’ha verificata.",
-      "Anche Gmail, Google Calendar, Google Meet e Outlook Mail sono in <strong>App</strong>, e un agente può suggerirle in questa scheda. <strong>Collega</strong> apre in Nessie la pagina di Google Workspace o di Microsoft 365, dove accedi. L’agente nel frattempo non aspetta: digli quando l’account è collegato e riprende."
+      "Anche Gmail, Google Calendar, Google Meet e Outlook Mail sono in <strong>App</strong>, e un agente può suggerirle in questa scheda. <strong>Collega</strong> apre in Nessie la pagina di Google Workspace o di Microsoft 365, dove accedi. Dopo aver collegato l’account, l’app Nessie ti riporta alla conversazione da cui hai iniziato. L’agente nel frattempo non aspetta: digli quando l’account è collegato e riprende."
     ]
   },
   "files": {

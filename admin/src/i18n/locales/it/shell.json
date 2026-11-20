@@ -420,6 +420,7 @@
     "currentTeam": "team attuale",
     "base": "Impossibile passare a {{target}}. Sei ancora nel {{current}}.",
     "verification": "Questo team richiede un’ulteriore verifica dell’accesso.",
+    "serviceUnavailable": "Il servizio di accesso non ha risposto. Riprova tra un momento.",
     "conflict": "Un altro aggiornamento della sessione è terminato prima. Riprova.",
     "signInUoa": "Accedi tramite il tuo provider di accesso per aprire il team.",
     "unlinked": "Questo team non è collegato al tuo provider di accesso e non può essere aperto. Accedere di nuovo non servirà. Un amministratore deve ricrearlo presso quel provider."

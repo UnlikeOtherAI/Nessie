@@ -60,6 +60,10 @@ export const INTERFACE_NATIVE_APP_SCHEMES: Readonly<Partial<Record<TeamInterface
 /** Where the system browser hands a native app's sign-in back: its own scheme. */
 export const nativeSignInCallbackUrl = (scheme: string): string => `${scheme}://auth/callback`
 
+/** Separate from sign-in so provider consent can never enter the session exchange. */
+export const nativeConsentCallbackUrl = (app: 'nessie' | 'family'): string =>
+  `${app === 'family' ? INTERFACE_NATIVE_APP_SCHEMES.family : 'nessie'}://consent/callback`
+
 /**
  * What `GET /api/hosts/resolve` adds for a host that is an interface's own
  * address: which interface lives there and the folder the app is served from.

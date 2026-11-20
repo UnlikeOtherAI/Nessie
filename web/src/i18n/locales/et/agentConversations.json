@@ -119,7 +119,7 @@
       "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse.",
       "Kui agent ei saa midagi avada, sest selleks on vaja kontot, näiteks linki failile privaatses hoidlas, pakub ta ühendust kaardil. Vali rakendus ja logi sisse otse kaardil; seda saad kasutada ainult sina. Kui sinu soov vajab seda ühendust, jätkab agent kohe, kui ühendus töötab.",
       "Kaart soovitab rakendusi, mille Nessie on teinud või üle vaadanud, sinu organisatsiooni enda rakendusi ja rakendusi, mille oled juba ühendanud. Rakendust, mida Nessie pole üle vaadanud, soovitatakse ainult siis, kui selle avaldab teenuse enda tegija, ja agent ütleb sulle, et Nessie pole seda üle vaadanud.",
-      "Gmail, Google Calendar, Google Meet ja Outlook Mail on ka jaotises <strong>Rakendused</strong> ning agent võib neid selles kaardis soovitada. <strong>Ühenda</strong> avab Nessies Google Workspace'i või Microsoft 365 lehe, kus sa sisse logid. Agent vahepeal ei oota: ütle talle, kui konto on ühendatud, ja ta jätkab."
+      "Gmail, Google Calendar, Google Meet ja Outlook Mail on ka jaotises <strong>Rakendused</strong> ning agent võib neid selles kaardis soovitada. <strong>Ühenda</strong> avab Nessies Google Workspace'i või Microsoft 365 lehe, kus sa sisse logid. Pärast konto ühendamist viib Nessie rakendus sind tagasi vestlusse, kust alustasid. Agent vahepeal ei oota: ütle talle, kui konto on ühendatud, ja ta jätkab."
     ]
   },
   "files": {

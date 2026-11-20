@@ -31,9 +31,10 @@ test('billing access binds exact subject, current response and the lifecycle act
 
 test('the API blocks ordinary session and delegated access while keeping recovery reachable', async () => {
   const app = Fastify()
-  let allowed = false, unavailable = false, handled = 0, now = Date.parse('2026-11-16T12:00:00Z')
+  let allowed = false, unavailable = false, handled = 0, reads = 0, now = Date.parse('2026-11-16T12:00:00Z')
   app.addHook('preHandler', async request => { request.actorContext = actorContext as never })
   registerBillingAccessHook(app, {} as never, { clock: () => now, readAccess: async () => {
+    reads += 1
     await new Promise(resolve => setTimeout(resolve, 5))
     if (unavailable) throw new Error('upstream unavailable')
     return { ...projection(), generated_at: new Date(now).toISOString(),
@@ -44,7 +45,11 @@ test('the API blocks ordinary session and delegated access while keeping recover
   app.get('/bootstrap', { config: { billingRecovery: true } }, async () => ({ reachable: true }))
   app.post('/bootstrap', { config: { billingRecovery: true } }, async () => { handled += 1; return {} })
   app.get('/identity', { config: { sessionAuthority: 'organization' } }, async () => ({ reachable: true }))
+  app.post('/heartbeat', { config: { presenceOnly: true } }, async () => ({ seen: true }))
   try {
+    // A heartbeat only records presence: it is not paused work and asks UOA nothing.
+    assert.equal((await app.inject({ method: 'POST', url: '/heartbeat' })).statusCode, 200)
+    assert.equal(reads, 0)
     assert.equal((await app.inject('/work')).statusCode, 402)
     assert.equal((await app.inject('/recovery')).statusCode, 200)
     assert.equal((await app.inject('/identity')).statusCode, 200)
