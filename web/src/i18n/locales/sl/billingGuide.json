@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Obnovitev dostopa",
     "text": [
+      "V telefonu je opomnik o brezplačnem preizkusnem obdobju na vrhu navigacijskega menija.",
       "Ko je potrebno ukrepanje, se pod zgornjo vrstico prikaže opomnik. Skrbniki obračunavanja vidijo podatke o plačilu in roke; drugi člani naj se obrnejo na skrbnika organizacije. Po roku nihče v organizaciji ne more uporabljati Nessie, dokler mesta niso plačana. Obračunavanje in odjava ostaneta dostopna. Plačajte, preverite znova in ponovite prvotno dejanje.",
       "Tudi pri začasno ustavljenem dostopu lahko z odpiranjem ali osvežitvijo naslova ekipe pridete do obvestila ter Kreditov in obračunavanja."
     ]
