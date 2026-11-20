@@ -37,7 +37,7 @@ try {
       await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
       assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
         'the actual browser document is served by this worktree Vite source server')
-      await page.getByRole('status').filter({ hasText: 'Loading…' }).first().waitFor()
+      await emptyBranch.getByRole('status', { name: 'Loading…' }).waitFor()
       await page.getByRole('button', { name: 'New conversation with CTO', exact: true }).waitFor()
       assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
       assert.ok(fixture.requests.length >= 5, 'all five expanded branches have independent lightweight reads')
@@ -125,7 +125,7 @@ try {
       let attempts = 0
       const nextPoll = page.waitForRequest((request) =>
         new URL(request.url()).pathname === `/api/agents/${emptyAssistant.id}/conversation-summaries`
-          && ++attempts === 3, { timeout: 45_000 })
+          && request.method() === 'GET' && ++attempts === 3, { timeout: 45_000 })
       fixture.fail()
       activitySocket.send(JSON.stringify({ type: 'event', event: 'conversation.updated', ts: new Date().toISOString(),
         data: { agentId: emptyAssistant.id, channelId: emptyAssistant.channelIds[0], threadId: assistantThreadId } }))
