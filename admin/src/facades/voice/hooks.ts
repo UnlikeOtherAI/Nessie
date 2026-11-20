@@ -1,3 +1,5 @@
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { assertCurrentTeamContent, isCurrentTeamContent, type TeamContentContext } from '../../lib/team-content-context'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -59,32 +61,36 @@ export const useVoiceCapability = ({ enabled = true }: { enabled?: boolean } = {
 
 export const useVoiceCall = () => {
   const apiClient = useApiClient()
-  const [state, setState] = useState<VoiceCallState>(IDLE)
-  const callRef = useRef<VoiceCall | null>(null)
+  const context = useTeamContentContext()
+  const [view, setView] = useState<{ context: TeamContentContext; state: VoiceCallState } | null>(null)
+  const state = view?.context === context ? view.state : IDLE
+  const callRef = useRef<{ context: TeamContentContext; call: VoiceCall } | null>(null)
   const queryClient = useQueryClient()
 
-  const api = useMemo(() => createVoiceApi(apiClient), [apiClient])
+  const api = useMemo(() => createVoiceApi(apiClient, context), [apiClient, context])
 
   const ensureCall = useCallback((): VoiceCall => {
-    if (!callRef.current) {
-      callRef.current = createVoiceCall({
+    if (callRef.current?.context !== context) {
+      callRef.current = { context, call: createVoiceCall({
         api,
-        onState: setState,
+        onState: state => setView({ context, state }),
         // The record is a message like any other; the feed has to be told.
         onRecordWritten: (threadId) => {
           void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
         },
-      })
+      }) }
     }
-    return callRef.current
-  }, [api, queryClient])
+    return callRef.current.call
+  }, [api, context, queryClient])
 
   useEffect(
     () => () => {
-      callRef.current?.dispose()
-      callRef.current = null
+      if (callRef.current?.context === context) {
+        callRef.current.call.dispose()
+        callRef.current = null
+      }
     },
-    [],
+    [context],
   )
 
   /**
@@ -96,28 +102,26 @@ export const useVoiceCall = () => {
    * call.
    */
   useEffect(() => {
-    void drainUsageOutbox({
-      send: (report) => api.reportUsage(report),
-    }).catch(() => undefined)
-    void drainTranscriptOutbox({
-      send: (entry) =>
-        api
-          .submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs)
-          .then(() => undefined),
-    }).catch(() => undefined)
-  }, [api, queryClient])
+    const replay = async () => {
+      await drainUsageOutbox({ send: (report) => api.reportUsage(report) }, context)
+      await drainTranscriptOutbox({ send: async (entry) => {
+        await api.submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs)
+      } }, context)
+    }
+    void replay().catch(() => undefined)
+  }, [api, context])
 
   const start = useCallback(async (target?: { agentId: string; threadId: string }) => {
     await ensureCall().start(target)
   }, [ensureCall])
 
   const end = useCallback(async () => {
-    await callRef.current?.end()
-  }, [])
+    if (callRef.current?.context === context) await callRef.current.call.end()
+  }, [context])
 
   const setMuted = useCallback((muted: boolean) => {
-    callRef.current?.setMuted(muted)
-  }, [])
+    if (callRef.current?.context === context) callRef.current.call.setMuted(muted)
+  }, [context])
 
   return {
     state,
@@ -140,17 +144,19 @@ export const useVoiceCall = () => {
 export const usePersonalAssistantCall = () => {
   const apiClient = useApiClient()
   const browser = useVoiceCall()
+  const context = useTeamContentContext()
   const nativeState = useNativeVoiceCallState()
   const [handOffError, setHandOffError] = useState<string | null>(null)
   const [browserTarget, setBrowserTarget] = useState(false)
   const native = isNativeVoiceCallShell()
 
-  const api = useMemo(() => createVoiceApi(apiClient), [apiClient])
+  const api = useMemo(() => createVoiceApi(apiClient, context), [apiClient, context])
 
   const startNative = useCallback(async () => {
     setHandOffError(null)
     try {
       const installationId = await api.ensureNativeInstallation('ios', 'iPhone')
+      assertCurrentTeamContent(context)
       const token = await api.mintDeviceToken(installationId)
       // The API origin, not the page's: the admin is served from `app.` and the
       // API from `api.`, and the native side has no relative base to resolve
@@ -162,11 +168,12 @@ export const usePersonalAssistantCall = () => {
         refreshAfter: token.refreshAfter,
         token: token.token,
         tokenExpiresAt: token.expiresAt,
-      })
+      }, context)
     } catch (error) {
+      if (!isCurrentTeamContent(context)) return
       setHandOffError(error instanceof Error ? error.message : 'The call could not be started.')
     }
-  }, [api])
+  }, [api, context])
 
   const nativeCallState = asVoiceCallState(nativeState)
   const state: VoiceCallState = handOffError
@@ -182,9 +189,9 @@ export const usePersonalAssistantCall = () => {
   }
 
   return {
-    end: async (): Promise<void> => endNativeCall(),
+    end: async (): Promise<void> => endNativeCall(context),
     isActive: state.phase !== 'idle' && state.phase !== 'failed',
-    setMuted: (muted: boolean): void => setNativeCallMuted(muted),
+    setMuted: (muted: boolean): void => setNativeCallMuted(muted, context),
     start: async (target?: { agentId: string; threadId: string }): Promise<void> => {
       if (target) {
         setBrowserTarget(true)

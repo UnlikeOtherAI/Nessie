@@ -88,7 +88,7 @@ struct VoiceAssistantRepliesResponse: Decodable {
 }
 
 /// One finalised transcript line, as submitted at call end.
-struct VoiceTranscriptLine: Encodable {
+struct VoiceTranscriptLine: Codable {
     /// `user` or `assistant`.
     let speaker: String
     let text: String

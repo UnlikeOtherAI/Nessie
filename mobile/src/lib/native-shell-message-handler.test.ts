@@ -177,6 +177,7 @@ test('nessie:search-overlay closing restores the last-known section\'s tab, not 
 })
 
 const VOICE_CALL_PROVISIONING = {
+  ownerKey: 'caller-A',
   agentName: 'Personal Assistant',
   apiBaseUrl: 'https://api.nessie.works',
   installationId: '8f2e6d9a-1c3b-4a5e-9f70-2b6c8d1e4a30',

@@ -1,10 +1,12 @@
+import { requireVoiceThreadWriteAccess } from '../services/voice/voice-record-access.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 
 import { SubmitVoiceTranscriptRequestSchema, type MessageRole } from '@nessie/schemas'
 
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { publishMessageNew } from '../services/message-delivery.js'
-import { requireRecordableSession } from '../services/voice/voice-session.js'
+import { requireRecordableSession, VoiceSessionError } from '../services/voice/voice-session.js'
 import {
   assertTranscriptPlausible,
   writeVoiceCallRecord,
@@ -48,19 +50,26 @@ export const registerVoiceCallRecordRoute = (
         sessionId,
         userId: actorContext.actor.actorId,
       })
+      const authorizeWrite = async () => {
+        await requireVoiceThreadWriteAccess(prisma, actorContext, session, 'assistant')
+      }
+      await authorizeWrite()
+      if (session.transcriptMessageId) {
+        throw new VoiceSessionError('VOICE_TRANSCRIPT_ALREADY_RECORDED', 'This call already has a record.', 409)
+      }
       assertTranscriptPlausible(session, body.lines)
 
-      const [agent, user] = await Promise.all([
+      const [agent, people] = await Promise.all([
         prisma.agent.findUnique({ where: { id: session.agentId },
           select: { name: true, agentKind: true } }),
-        prisma.user.findUnique({
-          where: { id: session.userId },
-          select: { displayName: true },
-        }),
+        organizationPersonNames(prisma, { organizationId: session.organizationId,
+          teamId: actorContext.tenant.teamId!, uoaIdentity: actorContext.actionContext.uoaIdentity },
+        deps.personDisplays)([session.userId]),
       ])
 
       const record = await writeVoiceCallRecord(prisma, {
         actorContext,
+        authorizeWrite,
         agentKind: agent?.agentKind ?? 'shared',
         agentName: agent?.name ?? 'Agent',
         durationMs: body.durationMs,
@@ -76,7 +85,7 @@ export const registerVoiceCallRecordRoute = (
         onTranscriptCleanupFailure: (err) =>
           request.log.error({ err }, 'voice transcript bytes could not be freed'),
         session,
-        userDisplayName: user?.displayName ?? 'You',
+        userDisplayName: people.get(session.userId) ?? 'You',
       })
 
       await publishCallRecord(deps, {

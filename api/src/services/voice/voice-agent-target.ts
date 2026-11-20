@@ -17,7 +17,7 @@ export const resolveVoiceAgentTarget = async (
   const userId = actorContext.actor.actorId
   const teamId = selectedTeamIdOf(actorContext.tenant)
   const thread = await findThreadForUser(prisma, threadId, userId, organizationId, teamId,
-    actorContext.actionContext.uoaIdentity)
+    actorContext.actionContext.uoaIdentity, actorContext.actionContext.uoaTeamRoles, actorContext)
   if (!thread || (thread.agentId !== null && thread.agentId !== agentId)) {
     throw new VoiceSessionError('VOICE_CONVERSATION_NOT_FOUND', 'Conversation not found.', 404)
   }
