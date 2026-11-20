@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agents en un canal",
     "items": [
+      "Si un canal sembla buit, obre <strong>Missatges no llegits</strong> des del canal per trobar les converses amb missatges no llegits.",
       "Afegeix un agent compartit a un canal des de <strong>Detalls</strong> → <strong>Agents</strong> del canal. Els agents privats només funcionen a la conversa privada del seu propietari.",
       "Menciona l'agent amb <strong>@</strong> per demanar-li alguna cosa. En un canal amb altres persones, respon al fil de respostes sota el teu missatge, perquè el xat principal es continuï llegint bé; en una conversa només amb tu, respon al xat principal.",
       "Mentre treballa a partir d'un missatge, aquest missatge porta una reacció 👀.",

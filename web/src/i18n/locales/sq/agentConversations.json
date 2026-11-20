@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agjentët në një kanal",
     "items": [
+      "Nëse një kanal duket bosh, hap <strong>Mesazhet e palexuara</strong> në kanal për të gjetur bisedat me mesazhe të palexuara.",
       "Shtoni një agjent të përbashkët në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>. Agjentët privatë punojnë vetëm në bisedën private të pronarit të tyre.",
       "Përmendeni agjentin me <strong>@</strong> për ta pyetur diçka. Në një kanal me njerëz të tjerë, ai përgjigjet në fijen e përgjigjes nën mesazhin tuaj, që biseda kryesore të mbetet e lexueshme; në një bisedë vetëm me ju, përgjigjet në bisedën kryesore.",
       "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀.",

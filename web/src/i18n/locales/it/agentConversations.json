@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenti in un canale",
     "items": [
+      "Se un canale sembra vuoto, apri <strong>Messaggi non letti</strong> dal canale per trovare le conversazioni con messaggi non letti.",
       "Aggiungi un agente condiviso a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale. Gli agenti privati lavorano solo nella conversazione privata del loro proprietario.",
       "Menziona l’agente con <strong>@</strong> per chiedergli qualcosa. In un canale con altre persone risponde nella discussione sotto il tuo messaggio, così la chat principale resta leggibile; in una conversazione con te soltanto, risponde nella chat principale.",
       "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀.",

@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agen dalam saluran",
     "items": [
+      "Jika kanal tampak kosong, buka <strong>Pesan belum dibaca</strong> dari kanal untuk menemukan percakapan dengan pesan yang belum dibaca.",
       "Tambahkan agen bersama ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran tersebut. Agen pribadi hanya bekerja dalam percakapan pribadi pemiliknya.",
       "Sebutkan agen dengan <strong>@</strong> untuk menanyakan sesuatu. Di saluran dengan orang lain, agen menjawab di utas balasan di bawah pesan Anda, sehingga obrolan utama tetap mudah dibaca; dalam percakapan yang hanya berisi Anda, agen menjawab di obrolan utama.",
       "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀.",

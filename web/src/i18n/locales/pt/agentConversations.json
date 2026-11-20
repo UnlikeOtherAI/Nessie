@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agentes num canal",
     "items": [
+      "Se um canal parecer vazio, abre <strong>Mensagens não lidas</strong> no canal para encontrares as conversas com mensagens não lidas.",
       "Adicione um agente partilhado a um canal em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal. Os agentes privados trabalham apenas na conversa privada do seu proprietário.",
       "Mencione o agente com <strong>@</strong> para lhe perguntar algo. Num canal com outras pessoas, responde no fio de respostas por baixo da sua mensagem, para que a conversa principal continue legível; numa conversa só consigo, responde na conversa principal.",
       "Enquanto trabalha a partir de uma mensagem, essa mensagem tem uma reação 👀.",

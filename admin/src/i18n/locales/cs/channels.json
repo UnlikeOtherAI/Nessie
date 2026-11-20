@@ -122,6 +122,7 @@
     "fromThread": "z vlákna"
   },
   "messageFeed": {
+    "unreadInConversations": "Nepřečtené zprávy z tohoto kanálu jsou v konverzacích.",
     "linkUnavailable": "Tato zpráva už vám není dostupná.",
     "linkLoadFailed": "Zprávu se nepodařilo načíst. Otevřete upozornění a zkuste to znovu.",
     "deleted": "Zpráva byla odstraněna",
