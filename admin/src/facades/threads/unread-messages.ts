@@ -6,14 +6,14 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 
 type UnreadMessageRecord = UnreadDirectMessageRecord & { href: string }
 
-export const useUnreadMessages = () => {
+export const useUnreadMessages = (channelId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<UnreadMessageRecord[]>({
-    queryKey: threadKeys.unreadMessages,
+    queryKey: channelId ? threadKeys.unreadMessagesInChannel(channelId) : threadKeys.unreadMessages,
     queryFn: async () => {
       const response = await apiClient.get<{ items: UnreadMessageRecord[] }>(
-        '/api/channels/unread',
+        channelId ? `/api/channels/unread?channelId=${encodeURIComponent(channelId)}` : '/api/channels/unread',
       )
       return response.items
     },

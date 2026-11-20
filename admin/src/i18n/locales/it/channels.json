@@ -122,6 +122,7 @@
     "fromThread": "da un thread"
   },
   "messageFeed": {
+    "unreadInConversations": "I messaggi non letti di questo canale si trovano nelle conversazioni.",
     "linkUnavailable": "Questo messaggio non è più disponibile per te.",
     "linkLoadFailed": "Impossibile caricare questo messaggio. Apri la notifica per riprovare.",
     "deleted": "Il messaggio è stato eliminato",

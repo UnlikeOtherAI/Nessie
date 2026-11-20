@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenti u kanalu",
     "items": [
+      "Ако канал изгледа празно, отворите <strong>Непрочитане поруке</strong> у каналу да бисте пронашли разговоре са непрочитаним порукама.",
       "Dodajte zajedničkog agenta u kanal preko <strong>Detalji</strong> → <strong>Agenti</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Pomenite agenta sa <strong>@</strong> da mu postavite pitanje. U kanalu sa drugim ljudima odgovara u niti odgovora ispod vaše poruke, pa glavni razgovor ostaje pregledan; u razgovoru samo sa vama, odgovara u glavnom razgovoru.",
       "Dok radi na poruci, ta poruka dobija reakciju 👀.",

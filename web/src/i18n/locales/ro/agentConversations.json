@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenți într-un canal",
     "items": [
+      "Dacă un canal pare gol, deschide <strong>Mesaje necitite</strong> din canal pentru a găsi conversațiile cu mesaje necitite.",
       "Adăugați un agent partajat într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului. Agenții privați lucrează doar în conversația privată a proprietarului lor.",
       "Menționați agentul cu <strong>@</strong> ca să-i cereți ceva. Într-un canal cu alte persoane, răspunde în firul de răspunsuri de sub mesajul dvs., ca discuția principală să rămână lizibilă; într-o conversație doar cu dvs., răspunde în discuția principală.",
       "Cât timp lucrează pornind de la un mesaj, acel mesaj primește o reacție 👀.",

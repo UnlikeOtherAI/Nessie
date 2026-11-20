@@ -11,6 +11,7 @@ export const threadKeys = {
   activity: (unreadOnly = false) =>
     ['threads', 'activity', { unreadOnly }] as const,
   unreadMessages: ['threads', 'unread-messages'] as const,
+  unreadMessagesInChannel: (channelId: string) => ['threads', 'unread-messages', channelId] as const,
   // One thread read as a conversation record — the read behind a conversation
   // card and the conversation header's title. Several cards pointing at the
   // same thread share this key, so a feed full of references polls once.

@@ -13,6 +13,7 @@ import { loadUnreadCountsByThread, messageReadStateJoins, unreadMessagePredicate
 
 import { buildChannelListWhere } from './channels.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
+import { listReadableChannelThreadIds } from './message-read-state.js'
 
 type UnreadMessageRow = {
   message_id: string
@@ -69,17 +70,20 @@ const findLatestUnreadMessageByThread = async (
 
 /**
  * Use the channel list's team and visibility filters and the same unread
- * cursors. The older DM endpoint still previews General only.
+ * cursors. The older DM endpoint still previews General only. Inside one
+ * room, each readable thread with unread messages gets its own doorway.
  */
 const listUnreadChannels = async (
   prisma: PrismaClient,
   input: UnreadMessageViewer,
   directOnly: boolean,
+  channelId?: string,
 ) => {
   const channels = await prisma.channel.findMany({
     where: {
       AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
       ...(directOnly ? { type: 'dm' as const } : {}),
+      ...(channelId ? { id: channelId } : {}),
     },
     orderBy: { createdAt: 'asc' },
     select: {
@@ -88,18 +92,23 @@ const listUnreadChannels = async (
       threads: { orderBy: { createdAt: 'asc' }, select: { agentId: true, id: true } },
     },
   })
-  const unreadByThread = await loadUnreadCountsByThread(
-    prisma,
-    channels.flatMap((channel) => channel.threads.map((thread) => thread.id)),
-    input.userId,
-  )
+  const threadIds = channelId && channels.length > 0
+    ? await listReadableChannelThreadIds(prisma, channelId, input) ?? []
+    : channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+  const unreadByThread = await loadUnreadCountsByThread(prisma, threadIds, input.userId)
   return channels.flatMap((channel) => {
     const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id
-    const unreadThreads = channel.threads.filter((thread) => (unreadByThread.get(thread.id) ?? 0) > 0)
+    const unreadThreads = channel.threads.flatMap(({ id }) => {
+      const count = unreadByThread.get(id) ?? 0
+      return count > 0 ? [{ id, count }] : []
+    })
+    if (channelId) return unreadThreads.map(({ id, count }) => ({
+      id: channel.id, label: channel.label, previewThreadIds: [id], unreadCount: count,
+    }))
     const previewThreadIds = directOnly
       ? unreadThreads.filter((thread) => thread.id === defaultThreadId).map((thread) => thread.id)
       : unreadThreads.map((thread) => thread.id)
-    const unreadCount = unreadThreads.reduce((total, thread) => total + (unreadByThread.get(thread.id) ?? 0), 0)
+    const unreadCount = unreadThreads.reduce((total, thread) => total + thread.count, 0)
     return previewThreadIds.length > 0
       ? [{ id: channel.id, label: channel.label, previewThreadIds, unreadCount }]
       : []
@@ -110,8 +119,9 @@ const listUnreadMessages = async (
   prisma: PrismaClient,
   input: UnreadMessageViewer,
   directOnly: boolean,
+  channelId?: string,
 ): Promise<UnreadMessageRecord[]> => {
-  const unreadChannels = await listUnreadChannels(prisma, input, directOnly)
+  const unreadChannels = await listUnreadChannels(prisma, input, directOnly, channelId)
   const latestMessageIdByThread = await findLatestUnreadMessageByThread(prisma, {
     threadIds: unreadChannels.flatMap((channel) => channel.previewThreadIds),
     userId: input.userId,
@@ -171,10 +181,22 @@ const listUnreadMessages = async (
     }),
   )
 
-  return items
+  const records = items
     .filter((item): item is { record: UnreadMessageRecord; sortAt: Date } => item !== null)
     .sort((left, right) => right.sortAt.getTime() - left.sortAt.getTime())
     .map((item) => item.record)
+  if (!channelId) return records
+
+  // Withheld previews share the room destination. Keep one room-level row
+  // without exposing the identities or number of the withheld threads.
+  const restricted = records.filter((record) => record.latestMessage.restricted)
+  const latestRestricted = restricted[0]
+  if (!latestRestricted) return records
+  const unreadCount = restricted.reduce((total, record) => total + record.unreadCount, 0)
+  return records.flatMap((record) => {
+    if (record === latestRestricted) return [{ ...record, unreadCount }]
+    return record.latestMessage.restricted ? [] : [record]
+  })
 }
 
 const unreadMessageHref = (
@@ -185,8 +207,8 @@ const unreadMessageHref = (
     threadId: message.threadId })
   : `/channels/${channelId}/threads/${message.threadId}`
 
-export const listUnreadChannelMessages = (prisma: PrismaClient, viewer: UnreadMessageViewer) =>
-  listUnreadMessages(prisma, viewer, false)
+export const listUnreadChannelMessages = (prisma: PrismaClient, viewer: UnreadMessageViewer, channelId?: string) =>
+  listUnreadMessages(prisma, viewer, false, channelId)
 
 export const listUnreadDirectMessages = async (
   prisma: PrismaClient,

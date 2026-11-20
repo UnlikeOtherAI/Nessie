@@ -122,6 +122,7 @@
     "fromThread": "aus einem Thread"
   },
   "messageFeed": {
+    "unreadInConversations": "Die ungelesenen Nachrichten dieses Kanals stehen in Unterhaltungen.",
     "linkUnavailable": "Diese Nachricht ist für dich nicht mehr verfügbar.",
     "linkLoadFailed": "Diese Nachricht konnte nicht geladen werden. Öffne die Benachrichtigung, um es erneut zu versuchen.",
     "deleted": "Nachricht wurde gelöscht",

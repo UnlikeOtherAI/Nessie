@@ -122,6 +122,7 @@
     "fromThread": "de un hilo"
   },
   "messageFeed": {
+    "unreadInConversations": "Los mensajes sin leer de este canal están en conversaciones.",
     "linkUnavailable": "Este mensaje ya no está disponible para ti.",
     "linkLoadFailed": "No se pudo cargar este mensaje. Abre la alerta para volver a intentarlo.",
     "deleted": "El mensaje se ha eliminado",

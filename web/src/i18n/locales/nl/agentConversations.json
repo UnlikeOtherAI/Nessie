@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agents in een kanaal",
     "items": [
+      "Lijkt een kanaal leeg, open dan <strong>Ongelezen berichten</strong> vanuit het kanaal om gesprekken met ongelezen berichten te vinden.",
       "Voeg een gedeelde agent aan een kanaal toe via <strong>Details</strong> → <strong>Agents</strong> van het kanaal. Privéagents werken alleen in het privégesprek van hun eigenaar.",
       "Noem de agent met <strong>@</strong> om hem iets te vragen. In een kanaal met andere mensen antwoordt hij in de reactiethread onder je bericht, zodat de hoofdchat leesbaar blijft; in een gesprek met alleen jou antwoordt hij in de hoofdchat.",
       "Terwijl hij aan de hand van een bericht werkt, krijgt dat bericht een 👀-reactie.",

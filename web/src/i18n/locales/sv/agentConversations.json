@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenter i en kanal",
     "items": [
+      "Om en kanal ser tom ut öppnar du <strong>Olästa meddelanden</strong> i kanalen för att hitta konversationer med olästa meddelanden.",
       "Lägg till en delad agent i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Privata agenter arbetar bara i deras ägares privata konversation.",
       "Nämn agenten med <strong>@</strong> för att fråga den något. I en kanal med andra personer svarar den i svarstråden under ditt meddelande, så att huvudchatten förblir lättläst; i en konversation med bara dig svarar den i huvudchatten.",
       "Medan den arbetar utifrån ett meddelande har det meddelandet en 👀-reaktion.",

@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenti v kanáli",
     "items": [
+      "Ak kanál vyzerá prázdny, otvorte v ňom <strong>Neprečítané správy</strong> a nájdete konverzácie s neprečítanými správami.",
       "Zdieľaného agenta pridáte do kanála z <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanála. Súkromní agenti pracujú iba v súkromnej konverzácii svojho vlastníka.",
       "Agenta označte <strong>@</strong>, keď sa ho chcete niečo opýtať. V kanáli s ďalšími ľuďmi odpovie vo vlákne pod vašou správou, takže hlavný chat zostane čitateľný; v konverzácii, kde ste len vy, odpovie v hlavnom chate.",
       "Kým agent pracuje na správe, táto správa má reakciu 👀.",

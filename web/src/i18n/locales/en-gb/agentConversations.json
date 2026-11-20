@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agents in a channel",
     "items": [
+      "If a channel looks empty, open <strong>Unread messages</strong> from the channel to find conversations with unread messages.",
       "Add a shared agent to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>. Private agents work only in their owner’s private conversation.",
       "Mention the agent with <strong>@</strong> to ask it something. In a channel with other people, it answers in the reply thread under your message, so the main chat stays readable; in a conversation with only you, it answers in the main chat.",
       "While it is working from a message, that message carries a 👀 reaction.",

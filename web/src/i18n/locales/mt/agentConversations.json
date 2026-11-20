@@ -27,6 +27,7 @@
   "channels": {
     "title": "Aġenti f’kanal",
     "items": [
+      "Jekk kanal jidher vojt, iftaħ <strong>Messaġġi mhux moqrija</strong> mill-kanal biex issib il-konversazzjonijiet b’messaġġi mhux moqrija.",
       "Iżid aġent kondiviż għal kanal mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal. L-aġenti privati jaħdmu biss fil-konversazzjoni privata tas-sid tagħhom.",
       "Issemmi l-aġent b’<strong>@</strong> biex tistaqsih xi ħaġa. F’kanal ma’ nies oħra, iwieġeb fil-thread tar-replies taħt il-messaġġ tiegħek, sabiex iċ-chat ewlieni jibqa’ jinqara; f’konversazzjoni ma’ tiegħek biss, iwieġeb fiċ-chat ewlieni.",
       "Waqt li jaħdem fuq messaġġ, dak il-messaġġ jieħu reazzjoni 👀.",

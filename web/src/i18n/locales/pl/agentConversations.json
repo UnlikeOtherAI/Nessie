@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenci na kanale",
     "items": [
+      "Jeśli kanał wygląda na pusty, otwórz w nim <strong>Nieprzeczytane wiadomości</strong>, aby znaleźć rozmowy z nieprzeczytanymi wiadomościami.",
       "Dodaj wspólnego agenta do kanału z sekcji <strong>Szczegóły</strong> → <strong>Agenci</strong> tego kanału. Prywatni agenci działają tylko w prywatnej rozmowie swojego właściciela.",
       "Wspomnij agenta przez <strong>@</strong>, aby go o coś zapytać. Na kanale z innymi osobami odpowiada w wątku pod twoją wiadomością, dzięki czemu główny czat pozostaje czytelny; w rozmowie tylko z tobą odpowiada w głównym czacie.",
       "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀.",
