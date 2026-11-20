@@ -38,3 +38,11 @@ export const ownsKnowledgeDocumentStage = (pathname: string): boolean =>
 /** An in-pane Back replaces the detail so browser Back cannot reopen it. */
 export const isKnowledgeAncestorPath = (current: readonly string[], next: readonly string[]): boolean =>
   next.length < current.length && next.every((id, index) => current[index] === id)
+
+/** Both item doorways can open a document without access to its home directory. */
+export const knowledgeItemTarget = (pathname: string): { pageId: string; spaceId: string } | undefined => {
+  const window = /^\/documents\/([^/]+)\/([^/]+)$/.exec(pathname)
+  const spaceId = window?.[1] ?? /^\/knowledge-base\/spaces\/([^/]+)\/items\//.exec(pathname)?.[1]
+  const pageId = window?.[2] ?? readKnowledgeDocumentPath(pathname)?.at(-1)
+  return spaceId && pageId ? { spaceId, pageId } : undefined
+}

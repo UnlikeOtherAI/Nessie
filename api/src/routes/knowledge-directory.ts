@@ -11,7 +11,7 @@ export const registerKnowledgeDirectoryRoutes = (
   app: FastifyInstance, deps: KnowledgeRouteDeps, access: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
   const { prisma, requireActorContext } = deps
-  const { provider, buildViewer, accessSpace, accessPageSpace, buildDisclosureViewer } = access
+  const { buildViewer, accessSpace, accessPageSpace, buildDisclosureViewer, pageShareAllows } = access
   const paramsSchema = z.object({ id: z.string().uuid() })
   app.get('/api/knowledge-base/directory/spaces/:id', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -51,16 +51,17 @@ export const registerKnowledgeDirectoryRoutes = (
     const [page] = await listNativePageSummaries(prisma, { organizationId: actor.tenant.organizationId,
       pageIds: [params.id], disclosureViewer: buildDisclosureViewer(viewer) ?? undefined })
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-    if (!(await accessPageSpace(actor, page, viewer, 'read', reply, true))) return reply
-    const space = await provider.getSpace(actor.tenant.organizationId, page.spaceId)
-    if (!space) return sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
-    const [project, paths, share] = await Promise.all([
+    const space = await accessPageSpace(actor, page, viewer, 'read', reply, true)
+    if (!space) return reply
+    const listInSpace = canReadSpace(space, viewer)
+    const [project, paths, share, canEditSharedPage] = await Promise.all([
       prisma.project.findFirst({ where: { id: space.projectId, organizationId: actor.tenant.organizationId },
         select: { name: true } }),
       pageAncestorPaths(prisma, { organizationId: actor.tenant.organizationId, pageIds: [page.id], viewer }),
       viewer.userId ? prisma.knowledgePageShare.findUnique({ where: {
         pageId_granteeUserId: { pageId: page.id, granteeUserId: viewer.userId },
       } }) : null,
+      !listInSpace && !page.publishedReadOnly && pageShareAllows(actor, page, viewer, 'write'),
     ])
     const home = buildKnowledgeHome({ spaceId: space.id, spaceName: space.name, spaceMetadata: space.metadata,
       ownerAgentId: space.ownerAgentId, projectId: space.projectId, projectName: project?.name ?? null },
@@ -71,7 +72,7 @@ export const registerKnowledgeDirectoryRoutes = (
       indexing: page.indexing ?? { state: 'not_applicable' }, home }
     const visiblePage = { ...page, parentPageId: home.parentPath.at(-1)?.id ?? null }
     return createApiResponse(KnowledgeDirectoryPageSchema.parse({ page: attachPageEnvelope(visiblePage, decision), home,
-      listInSpace: canReadSpace(space, viewer),
+      listInSpace, canEditSharedPage,
       shared: share ? { ...virtual, access: share.access, sharedAt: share.createdAt.toISOString(),
         sharedByUserId: share.grantedByUserId } : null }))
   })

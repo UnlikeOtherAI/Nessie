@@ -14,7 +14,7 @@ export const registerKnowledgePageReadRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessSpace, accessPageSpace, canReadVersion,
-    filterReadablePages, buildDisclosureViewer, readablePage } = access
+    filterReadablePages, buildDisclosureViewer, readablePage, projectPageParent } = access
 
   const listSpacePages = (summaries: boolean) => async (request: FastifyRequest, reply: FastifyReply) => {
     const actorContext = requireActorContext(request, reply)
@@ -39,8 +39,10 @@ export const registerKnowledgePageReadRoutes = (
       })
       if (shared) {
         const readable = summaries ? shared.pages : await filterReadablePages(viewer, shared.pages)
+        const visible = new Set(readable.map(page => page.id))
         return createApiResponse(
-          readable.map((page) => summaries
+          readable.map(page => ({ ...page, parentPageId: page.parentPageId && visible.has(page.parentPageId)
+            ? page.parentPageId : null })).map((page) => summaries
             ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
             : attachPageEnvelope(page, decision)),
           // `PaginationMeta` has no `truncated`, and widening it would change
@@ -165,10 +167,11 @@ export const registerKnowledgePageReadRoutes = (
     const page = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, page, viewer, 'read', reply, true))) return reply
+    const space = await accessPageSpace(actorContext, page, viewer, 'read', reply, true)
+    if (!space) return reply
     const projected = await readablePage(viewer, page)
     if (!projected) return sendApiError(reply, 403, 'POLICY_DENIED', 'Knowledge page content is not readable')
-    return createApiResponse(attachPageEnvelope(projected, decision))
+    return createApiResponse(attachPageEnvelope(await projectPageParent(projected, space, viewer), decision))
   })
 
   app.get('/api/knowledge-base/pages/:pageId/versions', async (request, reply) => {

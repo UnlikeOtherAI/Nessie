@@ -253,3 +253,17 @@ test('committed content stays successful after a failed display read and refresh
   assert.equal(cache.getQueryState(knowledgeKeys.versions(page.id))?.isInvalidated,true)
   assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated,false)
 }))
+
+test('a mounted shared document tracks the current item grant independently of the space list', () => {
+  const cache = new QueryClient()
+  const key = knowledgeKeys.itemAccess(page.id)
+  const share = { ...result, listInSpace: false, canEditSharedPage: false }
+  cache.setQueryData(key, share)
+  cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [])
+  cacheKnowledgePage(cache, page.id, { ...share, canEditSharedPage: true })
+  assert.equal(cache.getQueryData<KnowledgeDirectoryPage>(key)?.canEditSharedPage, true)
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.pageSummaries(page.spaceId)), [])
+  cacheKnowledgePage(cache, page.id, null)
+  assert.equal(cache.getQueryData(key), null)
+  cache.clear()
+})

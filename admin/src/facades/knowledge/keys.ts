@@ -46,6 +46,7 @@ export const knowledgeKeys = {
   // a rename or a share invalidates the page and reaches both.
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
   pageDirectory: (pageId: string) => ['knowledge-page', pageId, 'directory'] as const,
+  itemAccess: (id?: string) => ['knowledge-page', id ?? 'none', 'access'] as const,
   pageShares: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'shares'] as const,
   pages: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none'] as const,
   pageSummaries: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none', 'summaries'] as const,
