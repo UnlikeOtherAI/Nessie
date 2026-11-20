@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Publish your agent’s documents and open project boards",
+  "changes": [
+    "The person who owns an agent can publish ordinary documents in its Documents area, subject to organisation approval rules.",
+    "You can list boards in the public projects of your team. A project without boards shows an empty list."
+  ]
+}

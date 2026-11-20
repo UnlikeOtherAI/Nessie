@@ -82,6 +82,7 @@
         "Až bude hotový pro ostatní, stiskněte <strong>Zveřejnit</strong>, nebo ho ponechte jako koncept. Úpravy ukončíte tlačítkem <strong>Hotovo</strong>."
       ],
       "items": [
+        "Běžné dokumenty v části Dokumenty agenta, kterého vlastníte, můžete publikovat podle pravidel schvalování vaší organizace.",
         "<strong>Koncepty.</strong> Dokument označený <strong>Koncept</strong> ještě není zveřejněn. Hledání ho najde, až bude.",
         "<strong>Štítky.</strong> Štítky píšete pod text; čárka nebo mezera promění každý z nich v značku, podle které můžete dokumenty najít.",
         "<strong>Odkazy mezi dokumenty.</strong> Napište <strong>[[</strong> a začátek názvu a odkážete na jiný dokument. Pokud ještě neexistuje, Nessie nabídne jeho vytvoření. Dokument vypisuje dokumenty, které na něj odkazují, pod <strong>Odkazováno z</strong>.",

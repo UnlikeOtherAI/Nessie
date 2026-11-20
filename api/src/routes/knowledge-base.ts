@@ -5,7 +5,8 @@ import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKno
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
-import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
+import { checkPolicy } from '../services/policy.js';
+import { actorAuthorType, agentDocumentPublicationPolicy, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
 
@@ -219,10 +220,16 @@ export const registerKnowledgeBaseRoutes = (
     }
     const body = parseInput(PublishKnowledgePageBodySchema, request.body ?? {}, reply)
     if (!body) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'approve')
-    if (!decision) return reply
+    const policy = await checkPolicy(prisma, actorContext, 'knowledge_page', 'approve')
+    const canCheckAgentOwnership = policy.reasonCode === 'NO_MATCHING_ALLOW' && actorContext.actor.actorType === 'user'
+    if (!policy.allowed && !canCheckAgentOwnership) return access.denyAccess(reply, policy.reasonCode)
+
     const { pageId } = request.params as { pageId: string }
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
+    const decision = canCheckAgentOwnership && existingPage
+      ? await agentDocumentPublicationPolicy(deps, actorContext, provider, existingPage) ?? policy
+      : policy
+    if (!decision.allowed) return access.denyAccess(reply, decision.reasonCode)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
     // Publication is the owner's statement that a version is current. An editor
@@ -232,11 +239,19 @@ export const registerKnowledgeBaseRoutes = (
     if (!(await requireAgentCoreDocumentEditAuthority(deps, actorContext, pageId, reply))) return reply
     const ifMatch = readIfMatchRevision(request)
     if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
+    // An owner-specific publication decision applies to the page at its
+    // reviewed location. A concurrent move must prompt a fresh check.
+    if (canCheckAgentOwnership && ifMatch.kind === 'revision' && ifMatch.revision !== existingPage.revision) {
+      return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+        'This page changed since you started editing', existingPage.revision)
+    }
+    const expectedRevision = canCheckAgentOwnership ? existingPage.revision
+      : ifMatch.kind === 'revision' ? ifMatch.revision : undefined
     let page: KnowledgePageRecord | null
     try {
       page = await provider.publishPage({
         expectedVersionId: body.expectedVersionId,
-        ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
+        ...(expectedRevision !== undefined ? { expectedRevision } : {}),
         actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
         organizationId: actorContext.tenant.organizationId,
         pageId,

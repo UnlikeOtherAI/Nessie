@@ -12,6 +12,11 @@ The `20261106160000_remove_board_style` migration drops `boards.style` and
 It is registered as deploy-incompatible so deployment drains the previous API
 and worker replicas before dropping the column; see [redeploying](../deployment/redeploying.md).
 
+A team member who can fully read a public project can list its boards.
+Ticket lists apply their own entitlement and disclosure checks. Board changes
+require project modification authority. The active and archived lists return
+an empty array when there are no matching boards; reading creates no boards.
+
 ## Column editing and ordering
 
 Board settings → Columns owns column names, optional emoji and order. The

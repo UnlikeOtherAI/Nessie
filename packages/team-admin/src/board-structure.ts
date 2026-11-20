@@ -145,7 +145,7 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
  * prewarm and `ticket_board_read` all share.
  *
  * Strictly read-only: discovery must not seed a board while inspecting setup.
- * `listBoards` retains the UI's historical lazy seed around this shared read.
+ * Legacy callers that provision a board on first use still call `listBoards`.
  */
 export const readExistingBoards = async (
   prisma: PrismaClient,
@@ -166,7 +166,7 @@ export const readExistingBoards = async (
   return boards.map(mapBoard)
 }
 
-/** The UI read retains its historical lazy seed; discovery never calls it. */
+/** Compatibility for callers that provision a default board on first use. */
 export const listBoards = async (
   prisma: PrismaClient,
   project: { id: string; organizationId: string },

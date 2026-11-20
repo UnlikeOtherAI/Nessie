@@ -82,6 +82,7 @@
         "Tryk på <strong>Publicér</strong>, når det er klar til andre, eller behold det som kladde. Tryk på <strong>Færdig</strong> for at stoppe redigeringen."
       ],
       "items": [
+        "Du kan udgive almindelige dokumenter fra Dokumenter for en agent, du ejer, efter din organisations godkendelsesregler.",
         "<strong>Kladder.</strong> Et dokument markeret <strong>Kladde</strong> er ikke publiceret endnu. Søgning finder det først, når det er.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellemrum gør hver til et mærke, du kan finde dokumenter med.",
         "<strong>Links mellem dokumenter.</strong> Skriv <strong>[[</strong> og begyndelsen af en titel for at linke til et andet dokument. Findes det ikke endnu, tilbyder Nessie at oprette det. Et dokument lister de dokumenter, der linker til det, under <strong>Linket fra</strong>.",

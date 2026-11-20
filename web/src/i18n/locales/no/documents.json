@@ -82,6 +82,7 @@
         "Trykk på <strong>Publiser</strong> når det er klart for andre, eller behold det som et utkast. Trykk på <strong>Ferdig</strong> for å slutte å redigere."
       ],
       "items": [
+        "Du kan publisere vanlige dokumenter fra Dokumenter for en agent du eier, i tråd med organisasjonens godkjenningsregler.",
         "<strong>Utkast.</strong> Et dokument merket <strong>Utkast</strong> er ikke publisert ennå. Søk finner det først når det er publisert.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellomrom gjør hver til en merkelapp du kan finne dokumenter etter.",
         "<strong>Lenker mellom dokumenter.</strong> Skriv <strong>[[</strong> og begynnelsen på en tittel for å lenke til et annet dokument. Finnes det ikke ennå, tilbyr Nessie å opprette det. Et dokument lister dokumentene som lenker til det, under <strong>Lenket fra</strong>.",

@@ -82,6 +82,7 @@
         "Appuyez sur <strong>Publier</strong> lorsqu’il est prêt pour les autres, ou gardez-le en brouillon. Appuyez sur <strong>Terminé</strong> pour arrêter la modification."
       ],
       "items": [
+        "Tu peux publier des documents ordinaires depuis la section Documents d’un agent qui t’appartient, selon les règles d’approbation de ton organisation.",
         "<strong>Brouillons.</strong> Un document marqué <strong>Brouillon</strong> n’est pas encore publié. La recherche ne le trouve qu’une fois publié.",
         "<strong>Libellés.</strong> Saisissez des libellés sous le texte ; une virgule ou un espace transforme chacun en étiquette grâce à laquelle vous pouvez retrouver les documents.",
         "<strong>Liens entre documents.</strong> Tapez <strong>[[</strong> suivi du début d’un titre pour lier un autre document. S’il n’existe pas encore, Nessie propose de le créer. Un document liste les documents qui y renvoient sous <strong>Liens depuis</strong>.",

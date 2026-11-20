@@ -82,6 +82,7 @@
         "Shtypni <strong>Publiko</strong> kur është gati për të tjerët, ose mbajeni si draft. Shtypni <strong>Gati</strong> për të ndaluar redaktimin."
       ],
       "items": [
+        "Mund të publikosh dokumente të zakonshme nga seksioni Dokumentet i një agjenti që zotëron, sipas rregullave të miratimit të organizatës sate.",
         "<strong>Draftet.</strong> Një dokument i shënuar <strong>Draft</strong> nuk është publikuar ende. Kërkimi e gjen vetëm kur të jetë.",
         "<strong>Etiketat.</strong> Shkruani etiketat nën tekst; një presje ose hapësirë e kthen çdo etiketë në një shenjë me të cilën mund të gjeni dokumente.",
         "<strong>Lidhjet mes dokumenteve.</strong> Shkruani <strong>[[</strong> dhe fillimin e një titulli për të lidhur një dokument tjetër. Nëse nuk ekziston ende, Nessie ju ofron ta krijojë. Një dokument liston dokumentet që lidhen me të nën <strong>Lidhur nga</strong>.",
