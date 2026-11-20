@@ -16,7 +16,7 @@
     "title": "Beszélgetés indítása",
     "steps": [
       "Nyissa meg az ügynököt a menüből, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán.",
-      "Az ügynök nyitóoldalán van egy üzenetmező. Írja bele, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Számítógépen azonnal gépelhet, amint az oldal megnyílik; telefonon a mező a képernyő alján van.",
+      "Az ügynök nyitóoldalán van egy üzenetmező. Írja bele, amire szüksége van, ahogy egy munkatársnak írna, és csatoljon fájlokat, ha segítenek. Számítógépen azonnal gépelhet, amint az oldal megnyílik; telefonon a mező a képernyő alján van. Az iPhone-on a Safariban koppintson az üzenetmezőre. Megnyílik a billentyűzet, és az oldal nagyítása változatlan marad.",
       "Küldje el. Ez új beszélgetést indít, az üzenete lesz az első benne, és megnyílik. Minden beszélgetés megőrzi a saját kontextusát, ezért egy új témát célszerű így kezdeni.",
       "Vagy nyomjon meg egy kérdést a <strong>Kérdezzen</strong> alatt, hogy elsőként küldje el. Amíg nem beszélt az ügynökkel, egy kérdést kínál; utána a legutóbbi beszélgetéseiből kiválasztott hármat.",
       "Egy korábbi témához egy korábbi beszélgetést válasszon a listából. A listában az <strong>Új beszélgetés</strong> üres beszélgetést nyit.",
