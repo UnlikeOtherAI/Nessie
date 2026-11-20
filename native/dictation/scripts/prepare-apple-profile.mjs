@@ -13,8 +13,9 @@ const targets = {
   standalone: ['com.unlikeotherai.dictation.desktop', 'NESSIE_DICTATION_ICLOUD_PROFILE', 'native/dictation-app/apple'],
   appstore: ['com.unlikeotherai.nessie', 'NESSIE_DESKTOP_APPSTORE_PROFILE', 'desktop/src-tauri/appstore'],
 }
+const nessieAssociatedDomains = ['applinks:app.nessie.works', 'applinks:*.nessie.works']
 
-export function validateAppleProfile(metadata, { bundleIdentifier, teamIdentifier, now = Date.now() }) {
+export function validateAppleProfile(metadata, { bundleIdentifier, teamIdentifier, associatedDomains = [], now = Date.now() }) {
   if (metadata.platform !== 'OSX') throw new Error('The provisioning profile must authorize macOS.')
   if (metadata.teamIdentifier !== teamIdentifier || metadata.entitlementTeam !== teamIdentifier) {
     throw new Error('The provisioning profile belongs to a different Apple Developer team.')
@@ -31,6 +32,11 @@ export function validateAppleProfile(metadata, { bundleIdentifier, teamIdentifie
   ]) {
     if (!metadata[field]?.includes(value)) {
       throw new Error(`The provisioning profile does not authorize ${field}: ${value}.`)
+    }
+  }
+  for (const domain of associatedDomains) {
+    if (!metadata.associatedDomains?.some(allowed => allowed === '*' || allowed === domain)) {
+      throw new Error(`The provisioning profile does not authorize Associated Domains for ${domain}.`)
     }
   }
 }
@@ -69,6 +75,7 @@ async function decodeProfile(source) {
       ubiquityContainers: await list(entitlement + 'com.apple.developer.ubiquity-container-identifiers'),
       services: await list(entitlement + 'com.apple.developer.icloud-services'),
       environments,
+      associatedDomains: await list(entitlement + 'com.apple.developer.associated-domains'),
     }
   } finally {
     await rm(directory, { recursive: true, force: true })
@@ -95,7 +102,9 @@ export async function prepareAppleProfile(target) {
   // Remove stale output before validation: a failed preflight must not leave an old profile usable.
   await rm(destination, { force: true })
   const metadata = await decodeProfile(profile)
-  validateAppleProfile(metadata, { bundleIdentifier, teamIdentifier })
+  validateAppleProfile(metadata, {
+    bundleIdentifier, teamIdentifier, associatedDomains: target === 'standalone' ? [] : nessieAssociatedDomains,
+  })
   await mkdir(dirname(destination), { recursive: true })
   await copyFile(profile, destination)
 }

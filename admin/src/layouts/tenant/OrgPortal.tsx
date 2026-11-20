@@ -20,7 +20,7 @@ import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { useSharedTeamOpening } from '../admin-shell/TeamOpeningProvider'
 import type { TeamDeparture } from '../admin-shell/useTeamOpening'
 import { TenantBrandFrame, TenantEntrySignIn, TenantSignInButton } from './tenant-brand'
-import { tenantTeamSwitchNeeded } from './tenant-team-switch'
+import { tenantTeamSwitchNeeded } from '../../lib/tenant-team-switch'
 
 /**
  * A tenant's own front door, served at `<org>.<base domain>`.

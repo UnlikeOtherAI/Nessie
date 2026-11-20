@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import Fastify from 'fastify'
 
 import { CommsConnectionStartRequestSchema, TEAM_INTERFACE_SETTING_KEY } from '@nessie/schemas'
 
@@ -8,6 +9,7 @@ import {
   consentReturnUrl,
   teamAppAddresses,
 } from '../src/routes/comms/return-address.js'
+import { sendNativeConsentReturn } from '../src/routes/comms/native-consent-return.js'
 
 /**
  * Where a person lands after a provider's consent screen
@@ -106,3 +108,32 @@ test('the callback returns to the kept address with its outcome, else to Setting
   assert.equal(consentReturnUrl({ mode: 'hosted' }, null, { connected: 'microsoft' }),
     `${ADMIN}/settings/accounts?connected=microsoft`)
 })
+
+test('native consent returns only the correlated result, with a browser fallback on platforms that may require a tap',
+  async (t) => {
+    const api = Fastify()
+    t.after(() => api.close())
+    const state = '63dabc22-1111-4333-8999-6247329e8388'
+    const webUrl = 'https://app.nessie.works/settings/accounts?error=access_denied&provider=google'
+    assert.equal(CommsConnectionStartRequestSchema.safeParse({
+      nativeReturn: { app: 'third-party', transport: 'session', state },
+    }).success, false)
+    api.get('/ios', (_request, reply) => sendNativeConsentReturn(
+      reply, { app: 'family', transport: 'session', state }, { connected: 'google' }, webUrl,
+    ))
+    api.get('/browser', (request, reply) => sendNativeConsentReturn(
+      reply, { app: 'nessie', transport: 'browser', state }, { error: 'access_denied', provider: 'google' },
+      webUrl, request.headers['accept-language'],
+    ))
+    const ios = await api.inject('/ios')
+    assert.equal(ios.statusCode, 302)
+    assert.equal(ios.headers.location, `nessie-family://consent/callback?connected=google&state=${state}`)
+    assert.equal(ios.headers['cache-control'], 'no-store')
+
+    const browser = await api.inject({ url: '/browser', headers: { 'accept-language': 'cs-CZ' } })
+    assert.equal(browser.statusCode, 200)
+    assert.match(browser.body, /Otevřít Nessie/)
+    assert.ok(browser.body.includes(`nessie://consent/callback?error=access_denied&amp;provider=google&amp;state=${state}`))
+    assert.ok(browser.body.includes(webUrl.replace('&', '&amp;')))
+    assert.match(browser.headers['content-security-policy'] ?? '', /script-src 'sha256-/)
+  })

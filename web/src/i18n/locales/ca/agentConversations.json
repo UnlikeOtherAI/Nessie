@@ -118,7 +118,7 @@
       "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa.",
       "Quan un agent no pot obrir alguna cosa perquè cal un compte, com ara un enllaç a un fitxer d'un repositori privat, t'ofereix la connexió en una targeta. Tria l'aplicació i inicia la sessió dins de la targeta; només tu la pots fer servir. Si la teva petició necessita aquesta connexió, l'agent continua tan bon punt funciona.",
       "La targeta suggereix aplicacions creades o revisades per Nessie, les aplicacions pròpies de la teva organització i les que ja has connectat. Una aplicació que Nessie no ha revisat només se suggereix quan la publica el mateix creador del servei, i l'agent et diu que Nessie no l'ha revisada.",
-      "Gmail, Google Calendar, Google Meet i Outlook Mail també són a <strong>Aplicacions</strong>, i un agent te'ls pot suggerir en aquesta targeta. <strong>Connecta</strong> obre la pàgina de Google Workspace o de Microsoft 365 a Nessie, on inicies la sessió. L'agent no espera mentrestant: digues-li quan el compte estigui connectat i continuarà."
+      "Gmail, Google Calendar, Google Meet i Outlook Mail també són a <strong>Aplicacions</strong>, i un agent te'ls pot suggerir en aquesta targeta. <strong>Connecta</strong> obre la pàgina de Google Workspace o de Microsoft 365 a Nessie, on inicies la sessió. Després de connectar el compte, l’aplicació Nessie et torna a la conversa des d’on has començat. L'agent no espera mentrestant: digues-li quan el compte estigui connectat i continuarà."
     ]
   },
   "files": {

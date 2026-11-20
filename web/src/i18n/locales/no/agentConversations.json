@@ -118,7 +118,7 @@
       "Når en nettside eller en tjeneste trenger et passord eller en kode, legger agenten ut et kort for sikker inntasting. Det du skriver, går rett dit det trengs; agenten ser det aldri, og det vises aldri i samtalen.",
       "Når en agent ikke kan åpne noe fordi det krever en konto, for eksempel en lenke til en fil i et privat repository, tilbyr den tilkoblingen i et kort. Velg appen og logg inn direkte i kortet; bare du kan bruke det. Hvis forespørselen din trenger tilkoblingen, fortsetter agenten så snart den virker.",
       "Kortet foreslår apper som Nessie har laget eller gjennomgått, organisasjonens egne apper og apper du allerede har koblet til. En app som Nessie ikke har gjennomgått, foreslås bare når tjenestens egen utvikler publiserer den, og agenten forteller deg at Nessie ikke har gjennomgått den.",
-      "Gmail, Google Calendar, Google Meet og Outlook Mail finnes også under <strong>Apper</strong>, og en agent kan foreslå dem i dette kortet. <strong>Koble til</strong> åpner siden for Google Workspace eller Microsoft 365 i Nessie, der du logger på. Agenten venter ikke i mellomtiden: si fra når kontoen er koblet til, så fortsetter den."
+      "Gmail, Google Calendar, Google Meet og Outlook Mail finnes også under <strong>Apper</strong>, og en agent kan foreslå dem i dette kortet. <strong>Koble til</strong> åpner siden for Google Workspace eller Microsoft 365 i Nessie, der du logger på. Når du har koblet til kontoen, tar Nessie-appen deg tilbake til samtalen du startet fra. Agenten venter ikke i mellomtiden: si fra når kontoen er koblet til, så fortsetter den."
     ]
   },
   "files": {

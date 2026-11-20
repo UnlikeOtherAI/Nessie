@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   GoogleCapabilityIdSchema,
   GoogleScopeRequestRemedySchema,
@@ -66,6 +66,7 @@ export const ScopeRequestCard = ({
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t } = useTranslation(['channels', 'settingsConnections'])
+  const { pathname, search, hash } = useLocation()
   const google = readGoogleScopeRequest(metadata)
   const microsoft = google ? null : readMicrosoftScopeRequest(metadata)
   const request = google ?? microsoft
@@ -99,7 +100,8 @@ export const ScopeRequestCard = ({
         {t(`${copy}.description`, ns)}
       </p>
       <div className="mt-3">
-        <Link className="admin-button admin-button-primary" data-testid={`${provider}-scope-grant`} to={action.to}>
+        <Link className="admin-button admin-button-primary" data-testid={`${provider}-scope-grant`} to={action.to}
+          state={{ consentReturnPath: `${pathname}${search}${hash}` }}>
           {action.label}
         </Link>
       </div>
