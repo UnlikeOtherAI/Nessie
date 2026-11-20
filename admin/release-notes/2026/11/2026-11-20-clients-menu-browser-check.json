@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Verify Clients settings navigation in browser tests",
+  "changes": [
+    "The Clients menu browser test now loads Languages & translation with fixture settings."
+  ]
+}
