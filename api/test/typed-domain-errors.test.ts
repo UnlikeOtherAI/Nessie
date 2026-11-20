@@ -25,12 +25,12 @@ import { registerCapabilityRoutes } from '../src/routes/capabilities.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type Seed = { channelId: string; organizationId: string; threadId: string; userId: string }
+type Seed = { teamId: string; channelId: string; organizationId: string; threadId: string; userId: string }
 
 const actorFor = (s: Seed): AuthorizedActionContext => ({
   actionContext: { requestId: `typed-domain-errors-${randomUUID()}` },
   actor: { actorId: s.userId, actorType: 'user', roles: ['owner'] },
-  tenant: { organizationId: s.organizationId },
+  tenant: { organizationId: s.organizationId, teamId: s.teamId },
 })
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
@@ -56,6 +56,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { displayName: 'Owner', email: `owner-${randomUUID()}@example.com` },
   })
   return {
+    teamId: team.id,
     channelId: channel.id,
     organizationId: organization.id,
     threadId: thread.id,

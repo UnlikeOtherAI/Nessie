@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Keep workflow samples and favorites within the selected team",
+  "changes": [
+    "The workflow designer shows samples from a completed run in your selected team. Run the workflow again to refresh samples saved before this update.",
+    "Favorites now show people, agents and rooms you can access in the selected team."
+  ]
+}

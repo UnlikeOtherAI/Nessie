@@ -1,28 +1,5 @@
-/**
- * §5 `stepSamples`: the designer's persisted per-step output samples from
- * the last successful test run — a **sensitive-data store**, not a cache of
- * convenience. The rules the plan attaches to it:
- *
- * - **W0 redaction on write.** Successful tool outputs routinely contain
- *   customer data; nothing a tainted `secret_*` ref could survive in lands
- *   here (values pass `redactWorkflowSecretValues` before persistence).
- * - **Installation provenance.** The payload records the installation and
- *   run the samples came from, so a template copied across installations
- *   cannot present another installation's data as its own shape.
- * - **Size quota.** The whole serialized store is capped; a run whose
- *   samples exceed the quota is simply not persisted (the run detail still
- *   serves its redacted step artifacts — the designer loses only the
- *   across-reopen convenience, never data).
- * - **Retention.** Samples past the retention window are treated as absent
- *   on read and pruned on the next write; a designer session months later
- *   must re-run to see fresh shapes rather than read stale customer data.
- * - **Deleted with the template.** `workflow_templates.step_samples` is a
- *   column, so the template's cascade owns its lifecycle.
- * - **Entitlement-checked before being served.** The store is only ever
- *   read through `getWorkflowTemplateStepSamples`, which the route calls
- *   after `requireOrgAdmin` — the same entitlement as every other template
- *   read. Samples are never embedded in the generic template record.
- */
+/** The designer retains the last redacted test output per installation. */
+import { workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import {
   WORKFLOW_JMESPATH_OUTPUT_MAX_BYTES,
@@ -89,22 +66,21 @@ export const parseWorkflowStepSamples = (value: unknown): WorkflowStepSamplesSto
   }
 }
 
-/**
- * Served to the designer after the route's owner check — entitlement is the
- * route's, so the service takes the organization as the one scope it always
- * enforces. Samples are redacted AGAIN on the way out: a store written
- * before a binding became tainted must not resurrect the value.
- */
 export const getWorkflowTemplateStepSamples = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
   workflowTemplateId: string,
 ): Promise<WorkflowStepSamplesStore | null> => {
-  const template = await prisma.workflowTemplate.findFirst({
-    where: { id: workflowTemplateId, organizationId },
+  const installation = await prisma.workflowInstallation.findFirst({
+    where: {
+      workflowTemplateId, organizationId, ...workflowInstallationInTeamWhere(teamId),
+      samplesCapturedAt: { gte: new Date(Date.now() - WORKFLOW_STEP_SAMPLES_RETENTION_MS) },
+    },
+    orderBy: [{ samplesCapturedAt: 'desc' }, { id: 'asc' }],
     select: { stepSamples: true },
   })
-  const parsed = parseWorkflowStepSamples(template?.stepSamples)
+  const parsed = parseWorkflowStepSamples(installation?.stepSamples)
   if (!parsed) {
     return null
   }
@@ -131,6 +107,7 @@ export type RecordWorkflowStepSamplesResult =
 export const recordWorkflowStepSamples = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
   input: {
     stepOutputs: Record<string, unknown>
     workflowInstallationId: string
@@ -138,29 +115,22 @@ export const recordWorkflowStepSamples = async (
     workflowTemplateId: string
   },
 ): Promise<RecordWorkflowStepSamplesResult> => {
+  const scope = {
+    id: input.workflowInstallationId,
+    organizationId,
+    workflowTemplateId: input.workflowTemplateId,
+    ...workflowInstallationInTeamWhere(teamId),
+    runs: { some: { id: input.workflowRunId, organizationId, status: 'completed' as const } },
+  }
   const installation = await prisma.workflowInstallation.findFirst({
-    where: {
-      id: input.workflowInstallationId,
-      organizationId,
-      workflowTemplateId: input.workflowTemplateId,
-    },
-    select: { resolvedBindings: true },
+    where: scope,
+    select: { resolvedBindings: true, workflowTemplateVersion: true },
   })
-  if (!installation) {
-    throw new WorkflowStepSamplesError('INSTALLATION_NOT_FOUND')
-  }
-
-  const template = await prisma.workflowTemplate.findFirst({
-    where: { id: input.workflowTemplateId, organizationId },
-    select: { version: true },
-  })
-  if (!template) {
-    throw new WorkflowStepSamplesError('TEMPLATE_NOT_FOUND')
-  }
+  if (!installation) throw new WorkflowStepSamplesError('INSTALLATION_NOT_FOUND')
 
   const taintedRefs = collectWorkflowTaintedRefs(installation.resolvedBindings)
   const store: WorkflowStepSamplesStore = {
-    templateVersion: template.version,
+    templateVersion: installation.workflowTemplateVersion,
     workflowInstallationId: input.workflowInstallationId,
     workflowRunId: input.workflowRunId,
     capturedAt: new Date().toISOString(),
@@ -180,12 +150,12 @@ export const recordWorkflowStepSamples = async (
     return 'quota_exceeded'
   }
 
-  const updated = await prisma.workflowTemplate.updateMany({
-    where: { id: input.workflowTemplateId, organizationId },
-    data: { stepSamples: toInputJson(store) },
+  const updated = await prisma.workflowInstallation.updateMany({
+    where: scope,
+    data: { stepSamples: toInputJson(store), samplesCapturedAt: new Date(store.capturedAt) },
   })
   if (updated.count === 0) {
-    throw new WorkflowStepSamplesError('TEMPLATE_NOT_FOUND')
+    throw new WorkflowStepSamplesError('INSTALLATION_NOT_FOUND')
   }
   return 'recorded'
 }

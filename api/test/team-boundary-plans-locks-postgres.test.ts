@@ -4,7 +4,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 
-import { getPlan, listPlans } from '../src/services/plans.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { addPlanStep, createPlan, getPlan, listPlans } from '../src/services/plans.js'
 import { acquireResourceLock, listResourceLocks } from '../src/services/resource-locks.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -40,14 +41,27 @@ dbTest('plans and resource locks stay in their team, for an owner too', async ()
     assert.equal(await getPlan(prisma, organization.id, planB.id, owner.id, undefined, teamA), null,
       'Team B’s plan answers as missing')
 
+    const actor: AuthorizedActionContext = {
+      actionContext: { requestId: randomUUID() },
+      actor: { actorId: owner.id, actorType: 'user', roles: ['owner'] },
+      tenant: { organizationId: organization.id, teamId: teamA },
+    }
+    assert.equal(await addPlanStep(prisma, actor, planB.id, { title: 'Check', type: 'task' }), null)
+    assert.equal(await prisma.planStep.count({ where: { planId: planB.id } }), 0)
+    assert.ok(await addPlanStep(prisma, actor, planA.id, { title: 'Check', type: 'task' }))
+
     const agentB = await prisma.agent.create({ data: { name: 'B agent', organizationId: organization.id, teamId: teamB } })
+    assert.equal(await createPlan(prisma, actor, { goal: 'Check', agentId: agentB.id }), null)
     assert.equal(await acquireResourceLock(prisma, organization.id, {
       agentId: agentB.id, resourcePath: 'repo/main', teamId: teamA,
     }), 'agent_not_found', 'another team’s agent answers as a missing one')
+    assert.equal(await acquireResourceLock(prisma, organization.id, {
+      agentId: agentB.id, resourcePath: 'repo/main', teamId: teamB, planId: planA.id,
+    }), 'reference_not_found')
     const lock = await acquireResourceLock(prisma, organization.id, {
       agentId: agentB.id, resourcePath: 'repo/main', teamId: teamB,
     })
-    assert.ok(lock && lock !== 'agent_not_found')
+    assert.ok(lock && typeof lock === 'object')
     assert.deepEqual(await listResourceLocks(prisma, organization.id, { teamId: teamA }), [])
     // The same path in Team A is Team A's resource: Team B's lock does not block it.
     const agentA = await prisma.agent.create({ data: { name: 'A agent', organizationId: organization.id, teamId: teamA } })

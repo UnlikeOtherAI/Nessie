@@ -82,7 +82,7 @@
       "Egy ütemezett futtatás csak a kivételekről számol be. Ha nincs új információ, az ügynök úgy is befejezheti, hogy nem tesz közzé semmit.",
       "A Személyi asszisztensén lévő triggerek kizárólag Öné, és csak az Ön asszisztensével folytatott beszélgetésébe írnak.",
       "A beépített ügynököknek nincsenek saját triggereik; kérje ehelyett a Személyi asszisztensét vagy az egyik ügynökét.",
-      "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>.",
+      "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>. Futtassa a munkafolyamatot a szerkesztőben a kiválasztott csapat lépéseihez tartozó mintakimenetek frissítéséhez.",
       "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
     ]
   },

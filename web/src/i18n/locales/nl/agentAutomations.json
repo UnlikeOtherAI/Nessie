@@ -82,7 +82,7 @@
       "Een geplande run meldt alleen uitzonderingen. Als er niets nieuws is, kan de agent eindigen zonder iets te posten.",
       "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met die assistent.",
       "Ingebouwde agents hebben zelf geen triggers; vraag je Personal Assistant of een van je eigen agents.",
-      "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>.",
+      "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>. Voer de workflow uit in de editor om de voorbeelduitvoer van de stappen voor het geselecteerde team te vernieuwen.",
       "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
     ]
   },

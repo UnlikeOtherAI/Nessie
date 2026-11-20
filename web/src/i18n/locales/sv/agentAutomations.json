@@ -82,7 +82,7 @@
       "En schemalagd körning rapporterar bara avvikelser. När det inte finns något nytt kan agenten avsluta utan att posta något.",
       "Utlösare på din personliga assistent är bara dina och postar bara i din egen konversation med assistenten.",
       "Inbyggda agenter har inga egna utlösare; fråga din personliga assistent eller en av dina agenter i stället.",
-      "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>.",
+      "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Kör arbetsflödet i redigeraren för att uppdatera exemplen på stegens resultat för det valda teamet.",
       "För konversationer, godkännanden och att stoppa en körning, se <conversations>arbeta med en agent</conversations>."
     ]
   },

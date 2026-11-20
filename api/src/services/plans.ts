@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -176,7 +176,19 @@ export const createPlan = async (
     runId?: string
     summary?: string
   },
-): Promise<PlanRecord> => {
+): Promise<PlanRecord | null> => {
+  const organizationId = actorContext.tenant.organizationId
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  if (input.channelId && !await prisma.channel.count({
+    where: { organizationId, id: input.channelId, ...channelInTeamWhere(teamId) },
+  })) return null
+  if (input.agentId && !await prisma.agent.count({
+    where: { organizationId, id: input.agentId, ...agentWorkingInTeamWhere(teamId) },
+  })) return null
+  if (!await canUserReadRunDerivedRecord(prisma, {
+    organizationId, runId: input.runId ?? null, sourceActor: actorContext,
+    userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
+  })) return null
   const plan = await prisma.plan.create({
     data: {
       organizationId: actorContext.tenant.organizationId,
@@ -198,7 +210,7 @@ export const createPlan = async (
 
 export const addPlanStep = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actor: AuthorizedActionContext,
   planId: string,
   input: {
     artifacts?: Record<string, unknown>
@@ -217,14 +229,23 @@ export const addPlanStep = async (
       )
     `
 
+    const organizationId = actor.tenant.organizationId
+    const teamId = selectedTeamIdOf(actor.tenant)
     const plan = await tx.plan.findFirst({
       where: {
         id: planId,
         organizationId,
+        ...planInTeamWhere(teamId),
       },
-      select: { id: true },
+      select: { runId: true },
     })
-    if (!plan) {
+    if (input.assignedAgentId && !await tx.agent.count({
+      where: { id: input.assignedAgentId, organizationId, ...agentWorkingInTeamWhere(teamId) },
+    })) return null
+    if (!plan || !await canUserReadRunDerivedRecord(tx, {
+      organizationId, runId: plan.runId, sourceActor: actor,
+      userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
+    })) {
       return null
     }
 

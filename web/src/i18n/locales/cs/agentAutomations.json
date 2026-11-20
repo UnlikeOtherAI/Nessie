@@ -82,7 +82,7 @@
       "Naplánovaný běh hlásí jen výjimky. Pokud není nic nového, agent může skončit bez zveřejnění zprávy.",
       "Spouštěče u vašeho Osobního asistenta patří jen vám a zveřejňují pouze ve vaší konverzaci s ním.",
       "Vestavění agenti nemají vlastní spouštěče; požádejte místo toho svého Osobního asistenta nebo některého ze svých agentů.",
-      "Workflow a dávkové úlohy najdete vedle spouštěčů v <strong>Admin</strong> → <strong>Automatizace</strong>.",
+      "Workflow a dávkové úlohy najdete vedle spouštěčů v <strong>Admin</strong> → <strong>Automatizace</strong>. Spuštěním pracovního postupu v editoru obnovíte ukázkové výstupy kroků pro vybraný tým.",
       "Konverzace, schvalování a zastavení běhu popisuje <conversations>práce s agentem</conversations>."
     ]
   },

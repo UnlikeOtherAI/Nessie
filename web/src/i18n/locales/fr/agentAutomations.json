@@ -82,7 +82,7 @@
       "Une exécution planifiée rend compte par exception. Lorsqu’il n’y a rien de nouveau, l’agent peut terminer sans rien publier.",
       "Les déclencheurs de votre Assistant personnel ne sont qu’à vous et ne publient que dans votre propre conversation avec lui.",
       "Les agents intégrés ne possèdent aucun déclencheur ; demandez plutôt à votre Assistant personnel ou à l’un de vos agents.",
-      "Les flux de travail et les traitements par lots se trouvent à côté des déclencheurs, dans <strong>Admin</strong> → <strong>Automatisations</strong>.",
+      "Les flux de travail et les traitements par lots se trouvent à côté des déclencheurs, dans <strong>Admin</strong> → <strong>Automatisations</strong>. Exécutez le workflow dans l’éditeur pour actualiser les exemples de résultats des étapes pour l’équipe sélectionnée.",
       "Pour les conversations, les approbations et l’arrêt d’une exécution, voir <conversations>travailler avec un agent</conversations>."
     ]
   },
