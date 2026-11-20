@@ -2,11 +2,12 @@ import type { PrismaClient } from '@prisma/client'
 import { CommsMailboxReplyError, sendCommsMailboxFirstMessage,
   type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
 import type { ConnectedMailDeps } from './connected-mail.js'
-import { CommsEmailStartInputSchema } from '@nessie/schemas'
+import { CommsEmailStartInputSchema, ConnectedMailComposeInputSchema } from '@nessie/schemas'
 
 type StartInput = Omit<CommsMailboxReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
   | 'expectedRevision' | 'expectedSendFenceRevision' | 'coveredMessageIds' | 'replyCoverage' | 'author'> & {
-  endpointId: string; to: string; subject: string; author: { kind: 'person'; userId: string }
+  endpointId: string; teamId: string; to: string; additionalTo?: string[]; cc?: string[]
+  subject: string; author: { kind: 'person'; userId: string }
 }
 
 /** Open a human-authored email, retaining the exact send key and existing mailbox delivery authority. */
@@ -15,13 +16,16 @@ export const startCommsMailboxConversation = async (
 ) => {
   const validated = CommsEmailStartInputSchema.parse({ endpointId: input.endpointId, to: input.to,
     subject: input.subject, body: input.body, idempotencyKey: input.idempotencyKey })
-  input = { ...input, ...validated }
+  const to = ConnectedMailComposeInputSchema.shape.to.safeParse([validated.to, ...(input.additionalTo ?? [])])
+  const cc = ConnectedMailComposeInputSchema.shape.cc.safeParse(input.cc)
+  if (!to.success || !cc.success) throw new CommsMailboxReplyError(400, 'ADDRESS_INVALID', 'Invalid email recipient')
+  input = { ...input, ...validated, additionalTo: to.data.slice(1), cc: cc.data }
   if (!await input.authorize()) throw new CommsMailboxReplyError(403, 'FORBIDDEN', 'Sending is unavailable')
   const opened = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'comms-email-start:' + input.idempotencyKey}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
     const endpoint = await tx.commsEndpoint.findFirst({ where: { id: input.endpointId,
-      organizationId: input.organizationId, provider: 'email', status: 'active',
+      organizationId: input.organizationId, teamId: input.teamId, provider: 'email', status: 'active',
       mailboxConnection: { status: 'active' } }, select: { id: true, teamId: true, mailboxConnection: true } })
     if (!endpoint || endpoint.mailboxConnection?.teamId !== endpoint.teamId || !await input.authorize()) {
       throw new CommsMailboxReplyError(409, 'REPLY_UNAVAILABLE', 'Sending is unavailable')

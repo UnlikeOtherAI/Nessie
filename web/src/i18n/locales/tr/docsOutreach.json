@@ -72,6 +72,7 @@
       "Ajan kaç tane hazırladığını söyleyen bir kart gönderir. <strong>Outbox’ta incele</strong>’ye basın ya da <strong>Clients</strong> › <strong>Outbox</strong> › <strong>İncelenecek</strong>’i açın.",
       "Bir mesaj açın. Mesaj önce gelir; kime gittiği ve kimden geldiği ile birlikte. Altında <strong>Bu mesaj neden</strong>, ajanın bunları neden seçtiğini, neyi bulduğunu ve kanıtı gösterir.",
       "Akıl yürütmenin bir bölümünü bitirdiniz mi? Başlığına basarak katlayın. Bu cihazda açtığınız her mesaj için katlı kalır; yeniden açmak için tekrar basın.",
+      "Bir e-postada <strong>Kimden</strong> alanından gönderim yetkinizin olduğu bağlı bir posta kutusu seçin. <strong>Kime</strong> alanındaki adresleri düzenleyin veya yeni adresler ekleyin. Başkalarına kopya göndermek için <strong>Cc</strong> düğmesine basın. Adresleri virgülle ayırın.",
       "İsterseniz konuyu ya da metni düzenleyin. <strong>Düzenlemelerimi geri al</strong>, ajanın sürümünü geri koyar.",
       "<strong>E-posta gönder</strong> ya da <strong>Kısa mesaj gönder</strong>’e ya da daha sonra göndermek için <strong>Zamanla…</strong>’ya basın. Sonraki ileti açılır."
     ],

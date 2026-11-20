@@ -72,6 +72,7 @@
       "Der Agent veröffentlicht eine Karte, die sagt, wie viele er vorbereitet hat. Drücken Sie <strong>In der Outbox prüfen</strong> oder öffnen Sie <strong>Clients</strong> › <strong>Outbox</strong> › <strong>Zu prüfen</strong>.",
       "Öffnen Sie eine Nachricht. Zuerst kommt die Nachricht, mit Empfänger und Absender. Darunter zeigt <strong>Warum diese Nachricht</strong>, weshalb der Agent sie gewählt hat, was er gefunden hat und die Belege.",
       "Ist ein Teil der Begründung erledigt? Drücken Sie seine Überschrift, um ihn einzuklappen. Er bleibt für jede Nachricht eingeklappt, die Sie auf diesem Gerät öffnen; drücken Sie erneut, um ihn zu öffnen.",
+      "Wähle bei einer E-Mail unter <strong>Von</strong> ein verbundenes Postfach, über das du für dein Team senden darfst. Ändere oder ergänze Adressen unter <strong>An</strong> und klicke auf <strong>Cc</strong>, um weitere Personen in Kopie zu setzen. Trenne mehrere Adressen durch Kommas.",
       "Ändern Sie bei Bedarf Betreff oder Text. <strong>Meine Änderungen rückgängig machen</strong> stellt die Fassung des Agenten wieder her.",
       "Drücken Sie <strong>E-Mail senden</strong> oder <strong>Text senden</strong> oder <strong>Planen…</strong>, um sie später zu senden. Die nächste Nachricht öffnet sich."
     ],
