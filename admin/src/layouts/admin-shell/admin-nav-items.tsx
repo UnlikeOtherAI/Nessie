@@ -269,6 +269,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
       { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
+      { path: '/comms/email-tracking', label: 'Email tracking', leading: { icon: 'message' } },
       { path: '/comms/translation-settings', label: 'Languages & translation', leading: { icon: 'message' } },
     ],
   },
@@ -405,6 +406,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   [SUPER_USERS_PATH]: 'superUsers',
   '/comms/accounts': 'clientChannels',
   '/comms/saved-replies': 'savedReplies',
+  '/comms/email-tracking': 'clientTracking',
   '/comms/translation-settings': 'clientTranslation',
   '/admin/agents': 'agents',
   '/admin/site-agents': 'siteAgents',

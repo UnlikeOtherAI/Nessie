@@ -76,6 +76,7 @@
       "Tryck på <strong>Skicka e-post</strong> eller <strong>Skicka sms</strong>, eller <strong>Schemalägg…</strong> för att skicka det senare. Nästa meddelande öppnas."
     ],
     "after": [
+      "Öppningsspårning är på som standard. Stäng av den vid meddelandets rubrik för ett mejl eller i kundinställningarna för hela teamet. Under Skickat visas när bilden laddades. Mejlappar kan ladda den automatiskt.",
       "Inte rätt? <strong>Skicka tillbaka till agenten…</strong> begär en omskrivning med din anteckning, vilket kan gälla varje meddelande från samma begäran. <strong>Hoppa över</strong> lägger ett åt sidan; <strong>Granska igen</strong> hämtar tillbaka det.",
       "För att sätta upp en agent som undersöker en lista med företag och förbereder ett meddelande för varje, se <salesAgent>Sätt upp en säljresearchagent</salesAgent>.",
       "Alla i teamet kan läsa Utkorgen. Att skicka ett meddelande kräver en person som besvarar dess kanal. Att redigera, hoppa över och skicka tillbaka kräver samma sak, eller att du var den som bad agenten om meddelandena. Alla andra ser varje meddelande med raden <strong>Du kan läsa de här meddelandena. Någon som besvarar den här kanalen kan ändra och skicka dem.</strong>",
