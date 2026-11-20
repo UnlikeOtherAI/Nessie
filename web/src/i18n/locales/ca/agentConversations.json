@@ -16,7 +16,7 @@
     "title": "Inicia una conversa",
     "steps": [
       "Obre l'agent des del menú o prem <strong>Obre la conversa</strong> a la seva pàgina.",
-      "La pàgina d’inici de l’agent té un quadre de missatges. Escriu-hi el que necessites, com ho faries amb un company, i adjunta fitxers si t’ajuden. En un ordinador pots començar a escriure tan bon punt s’obre la pàgina; en un telèfon el quadre és a la part inferior de la pantalla.",
+      "La pàgina d’inici de l’agent té un quadre de missatges. Escriu-hi el que necessites, com ho faries amb un company, i adjunta fitxers si t’ajuden. En un ordinador pots començar a escriure tan bon punt s’obre la pàgina; en un telèfon el quadre és a la part inferior de la pantalla. Al Safari de l’iPhone, toca el camp del missatge per obrir el teclat. La pàgina manté el nivell de zoom actual.",
       "Envia-ho. Això inicia una conversa nova amb el teu missatge com a primer, i l’obre. Cada conversa conserva el seu propi context, de manera que un tema nou és millor començar-lo així.",
       "O prem una pregunta sota <strong>Prova de preguntar</strong> per enviar-la com a primer missatge. Fins que hagis parlat amb l’agent, ofereix una sola pregunta; després, tres extretes de les teves converses recents amb ell.",
       "Per continuar un tema anterior, tria la seva conversa de la llista. <strong>Conversa nova</strong> en aquesta llista n’obre una de buida.",

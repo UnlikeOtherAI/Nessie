@@ -16,7 +16,7 @@
     "title": "Start en samtale",
     "steps": [
       "Åpne agenten fra menyen, eller trykk på <strong>Åpne samtale</strong> på agentens side.",
-      "Agentens åpningsside har en meldingsboks. Skriv det du trenger i den, som til en kollega, og legg ved filer hvis de hjelper. På en datamaskin kan du begynne å skrive så snart siden åpnes; på en telefon er boksen nederst på skjermen.",
+      "Agentens åpningsside har en meldingsboks. Skriv det du trenger i den, som til en kollega, og legg ved filer hvis de hjelper. På en datamaskin kan du begynne å skrive så snart siden åpnes; på en telefon er boksen nederst på skjermen. I Safari på iPhone åpnes tastaturet når du trykker på meldingsfeltet. Siden beholder gjeldende zoomnivå.",
       "Send den. Da starter en ny samtale med meldingen din som første, og åpner den. Hver samtale beholder sin egen kontekst, så et nytt emne er best å starte slik.",
       "Eller trykk på et spørsmål under <strong>Prøv å spørre</strong> for å sende det som første melding. Inntil du har snakket med agenten, tilbyr den ett spørsmål; deretter tre, hentet fra dine nylige samtaler med den.",
       "For å fortsette et tidligere emne velger du samtalen fra listen i stedet. <strong>Ny samtale</strong> i den listen åpner en tom.",
