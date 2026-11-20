@@ -122,6 +122,7 @@
     "fromThread": "from a thread"
   },
   "messageFeed": {
+    "unreadInConversations": "This channel’s unread messages are in conversations.",
     "linkUnavailable": "This message is no longer available to you.",
     "linkLoadFailed": "Could not load this message. Open the alert to try again.",
     "deleted": "Message has been deleted",

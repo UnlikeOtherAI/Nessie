@@ -312,9 +312,11 @@ const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevC
 export const createSidebarMenuFixtures = ({
   groupDmWithAgent = false,
   navigationStyle = 'tree',
+  nonMemberChannelId,
   session = (account) => account,
   unreadByChannel = {},
   unreadMessages = [],
+  unreadConversations = [],
 } = {}) => {
   const calls = []
   const conversationQueries = []
@@ -358,8 +360,11 @@ export const createSidebarMenuFixtures = ({
     }
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channelList.map((channel) =>
-      unreadByChannel[channel.id] === undefined ? channel : { ...channel, unreadCount: unreadByChannel[channel.id] })
+    if (path === '/api/channels') return channelList.map((channel) => ({
+      ...channel,
+      unreadCount: unreadByChannel[channel.id] ?? channel.unreadCount,
+      viewerIsMember: channel.id === nonMemberChannelId ? false : channel.viewerIsMember,
+    }))
     if (path === '/api/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
@@ -380,7 +385,10 @@ export const createSidebarMenuFixtures = ({
       }
     }
     if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
-    if (path === '/api/channels/unread') return { items: unreadMessages }
+    if (path === '/api/channels/unread') {
+      const channelId = url.searchParams.get('channelId')
+      return { items: channelId ? unreadConversations.filter((item) => item.channelId === channelId) : unreadMessages }
+    }
     if (path === '/api/direct-messages/unread') return {
       items: unreadMessages.filter((item) => channelList.some((channel) =>
         channel.id === item.channelId && channel.type === 'dm')),
@@ -511,7 +519,14 @@ export const createSidebarMenuFixtures = ({
         meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
       } })
     }
-    if (path.endsWith('/messages')) return route.fulfill({ json: paged([]) })
+    if (path.endsWith('/messages')) {
+      const unread = unreadConversations.find((item) =>
+        path === `/api/threads/${item.href.split('/').at(-1)}/messages`)
+      return route.fulfill({ json: paged(unread ? [{
+        id: unread.href.split('/').at(-1), threadId: unread.href.split('/').at(-1),
+        role: 'assistant', agentId: ids.designer, attachmentCount: 0, ...unread.latestMessage,
+      }] : []) })
+    }
     // A project's Docs tab reads the project's own spaces, a page at a time.
     const projectId = url.searchParams.get('projectId')
     if (path === '/api/knowledge-base/spaces' && projectId) {

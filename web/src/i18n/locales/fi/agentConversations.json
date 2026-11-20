@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agentit kanavalla",
     "items": [
+      "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",
       "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
       "Mainitse agentti <strong>@</strong>-merkillä kysyäksesi sen jotakin. Kanavalla, jossa on muitakin ihmisiä, se vastaa viestisi alla olevassa viestiketjussa, jotta pääkeskustelu pysyy luettavana. Keskustelussa, jossa olet vain sinä, se vastaa pääkeskustelussa.",
       "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio.",

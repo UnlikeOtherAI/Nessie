@@ -27,6 +27,7 @@
   "channels": {
     "title": "Les agents dans un canal",
     "items": [
+      "Si un canal semble vide, ouvrez <strong>Messages non lus</strong> depuis le canal pour retrouver les conversations contenant des messages non lus.",
       "Ajoutez un agent partagé à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal. Les agents privés ne fonctionnent que dans la conversation privée de leur propriétaire.",
       "Mentionnez l’agent avec <strong>@</strong> pour lui poser une question. Dans un canal avec d’autres personnes, il répond dans le fil de réponses sous votre message, afin que la conversation principale reste lisible ; dans une conversation où vous êtes seul, il répond dans la conversation principale.",
       "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀.",
