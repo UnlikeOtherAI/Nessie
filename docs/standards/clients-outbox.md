@@ -31,8 +31,9 @@ and `OutboxItem`.
   (`requestedByUserId`), and its card (`cardMessageId`).
 - **Item**: one prepared message to one address (`OutboxItem`). It holds the
   agent's version (`agentSubject`, `agentBody`) and the words as they will go
-  (`subject`, `body`). A request never holds the same address twice
-  (`@@unique([requestId, recipientAddress])`).
+  (`subject`, `body`). A request never prepares the same original address
+  twice (`@@unique([requestId, recipientAddress])`). The reviewed email's To,
+  Cc and mailbox are stored alongside the original preparation.
 - **Evidence** is a reference: kind, title, detail and an `href` that is a
   Nessie path or an `https` address. Nothing is copied into the Outbox. The
   page it opens applies its own access.
@@ -68,10 +69,11 @@ same functions.
 
 - **Send and Schedule** need the reader's own responder or manager grant on
   the channel, live, through the Inbox's first-message check
-  (`maySendFromCommsEndpoint`). A reader without one sees "Only people who
-  answer on … can send this" in place of Send.
+  (`maySendFromCommsEndpoint`). For email, From lists the selected team's
+  connected mailboxes the reviewer can send from. If the current mailbox
+  is unavailable, a reviewer can select another one they can use.
 - **Edit, Skip, Review again, Cancel schedule and Send back** need a responder
-  or manager grant on the channel, or being the person whose request it
+  or manager grant on the channel the item was prepared on, or being the person whose request it
   answers (`outboxAnswerableWhere`, checked under the item's lock by
   `lockOutboxItem`). Anyone else who reads it is refused
   `OUTBOX_NOT_AUTHORIZED`.
@@ -95,12 +97,14 @@ same functions.
 One claim, one sender, one settlement, shared by a person's Send now (API) and
 a scheduled send (worker) (`packages/team-admin/src/outbox/deliver.ts`):
 
-1. **Claim.** Under the item's lock, the words become the item's, a fresh
+1. **Claim.** Under the item's lock, the words and email addressing become the item's, a fresh
    `sendKey` is written and the item moves to `sending`
    (`claimOutboxItemForSend`, `claimScheduledOutboxSend`).
 2. **Send** through the channel's own first-message sender with the key as its
-   idempotency key, so the key becomes the `CommsMessage.clientRequestId`
-   (`sendOutboxClaim`). Email is `startCommsEmailConversation`. A text is
+  idempotency key, so the key becomes the `CommsMessage.clientRequestId`
+   (`sendOutboxClaim`). Email is `startCommsEmailConversation`. It sends one
+   email to the reviewed To and Cc addresses, using the first To address
+   for the new conversation. A text is
    `sendCommsFirstSms`: a new conversation, or the one the number already has
    on the channel when its author holds it. Otherwise the item is `held` and
    nothing is sent. Outreach sends its texts through the same function.
@@ -134,7 +138,7 @@ Schedule… asks for a time in the reader's zone, at most 90 days ahead. The
 default is the agent's `sendAt` suggestion while it is ahead, else 09:00
 tomorrow (`OutboxScheduleDialog`). Scheduling (`scheduleOutboxItem`):
 
-- fixes the words as they stand;
+- fixes the words, sender and recipients as they stand;
 - checks the scheduler's grant on the channel;
 - captures their original authority once (`captureSavedActorAuthority` into
   `scheduleAuthority`);
@@ -284,16 +288,24 @@ authority. A read-only channel may hold prepared messages but cannot send them.
 | `POST items/:id/{unschedule,skip,restore}` | the answers that send nothing |
 | `POST items/:id/send-back` | the note, and `everyWaiting` |
 
-A paired program reads one list with `nessie_clients_outbox_list`
-(`clients_read`), through the same `listOutboxItems` and item view; no MCP
-tool answers an item.
-
-Every change is a person's, from a permitted browser origin
+Browser changes come from a permitted origin
 (`requireMailMutationRequest`), with `expectedRevision`. Refusals are
 `OutboxError` codes (`OUTBOX_ERROR_CODES`). People are named at read time by
 the people directory (`personDisplays`), never stored. Realtime is not used:
 the lists, the menu and the card poll every 30 seconds, and every four
 seconds while an item is being sent. Every answer refreshes them all.
+
+## MCP
+
+- `nessie_clients_outbox_list` gives the draft ID, current revision and saved addressing.
+- `nessie_clients_outbox_email_senders` lists mailboxes this person can send from in the selected team.
+- `nessie_clients_outbox_email_update` saves `endpointId`, `to` and `cc` on a waiting draft.
+  Omit a field to keep it. Pass an empty Cc list to clear it. Requires `clients_write`.
+- `nessie_clients_outbox_email_send` takes the reviewed revision and uses the saved addressing.
+  Give `sendAt` to schedule it. Requires `clients_send` and a current grant on the selected mailbox.
+
+The email tools share the Outbox's revision, team and sender checks. The send
+and schedule tool records the action under the MCP credential's audit identity.
 
 ## The admin
 

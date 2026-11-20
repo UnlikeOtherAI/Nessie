@@ -39,6 +39,7 @@
     "via": "{{channel}} · vorbereitet von {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "Von",
     "title": "Warum diese Nachricht",
     "to": "An",
@@ -60,6 +61,8 @@
     "openExternal": "{{title}} (öffnet in einem neuen Tab)"
   },
   "message": {
+    "addressList": "E-Mail-Adressen durch Kommas getrennt",
+    "invalidAddresses": "Gib gültige E-Mail-Adressen ein und trenne sie durch Kommas.",
     "label": "Die zu sendende Nachricht",
     "title": "Nachricht",
     "subject": "Betreff",

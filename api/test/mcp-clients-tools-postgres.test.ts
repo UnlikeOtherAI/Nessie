@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AgentAccessScope } from '@prisma/client'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { createLivePersonDisplayResolver, prepareOutboxItems } from '@nessie/team-admin'
 
 import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
@@ -36,6 +37,7 @@ const connect = async (fixture: OverviewFixture, scopes: AgentAccessScope[]) => 
       meta: null, sms: null, stages: commsStagesReaderFor(deps(fixture.prisma)),
     }),
     prisma: fixture.prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     scopes,
   } as unknown as McpToolContext
   const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
@@ -129,9 +131,70 @@ test('newsletters are prepared, never sent, from a program', () => {
   }
 })
 
+databaseTest('MCP can edit and schedule Outbox email with the selected team’s mailbox and recipients', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await createOverviewFixture(prisma)
+  const organizationId = fixture.org.id
+  const userId = fixture.me.id
+  const teamId = fixture.teamA.id
+  const sender = async (endpoint: typeof fixture.emailA, granted: boolean) => {
+    const mailbox = await prisma.mailboxConnection.create({ data: {
+      address: endpoint.address, organizationId, teamId: endpoint.teamId, label: endpoint.label,
+      username: endpoint.address, imapHost: 'imap.example.test', imapPort: 993,
+      smtpHost: 'smtp.example.test', smtpPort: 587, status: 'active',
+    } })
+    await prisma.commsEndpoint.update({ where: { id: endpoint.id },
+      data: { mailboxConnectionId: mailbox.id, status: 'active' } })
+    if (granted) await prisma.commsEndpointGrant.create({ data: {
+      endpointId: endpoint.id, grantedByUserId: userId, role: 'responder', userId,
+    } })
+  }
+  const original = await prisma.commsEndpoint.create({ data: {
+    address: 'original@example.test', externalAccountId: 'original', label: 'Original',
+    organizationId, provider: 'email', status: 'active', teamId,
+  } })
+  await sender(original, false)
+  await sender(fixture.emailA, true)
+  await sender(fixture.emailB, true)
+  const agent = await prisma.agent.create({ data: { name: 'Help', organizationId } })
+  const prepared = await prisma.$transaction((tx) => prepareOutboxItems(tx, {
+    agentId: agent.id, channel: 'email', endpointId: original.id, organizationId, teamId,
+    messages: [{ body: 'Hello', subject: 'Tasting', reason: 'Requested.', to: { address: 'original@example.test',
+      name: 'Sarah' } }], request: { title: 'Tasting' }, requestedByUserId: userId, now: new Date(),
+    runId: null, threadId: null,
+  }))
+  const itemId = prepared.created[0]!.id
+  const edit = await connect(fixture, ['clients_read', 'clients_write'])
+  const send = await connect(fixture, ['clients_read', 'clients_send'])
+  t.after(async () => {
+    await edit.close()
+    await send.close()
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `outbox-send:${itemId}:` } } })
+    await fixture.cleanup()
+    await prisma.$disconnect()
+  })
+  const accountList = await edit.call('nessie_clients_outbox_email_senders')
+  assert.deepEqual(accountList.payload.senders.map((entry: { id: string }) => entry.id), [fixture.emailA.id])
+  const args = { itemId, expectedRevision: 0, to: ['sarah@example.test', 'jo@example.test'], cc: ['copy@example.test'] }
+  const blocked = await edit.call('nessie_clients_outbox_email_update', { ...args, endpointId: fixture.emailB.id })
+  assert.equal(blocked.payload.code, 'OUTBOX_SENDER_UNAVAILABLE')
+  const saved = await edit.call('nessie_clients_outbox_email_update', { ...args, endpointId: fixture.emailA.id })
+  assert.equal(saved.isError, false, JSON.stringify(saved.payload))
+  assert.equal(saved.payload.from, fixture.emailA.address)
+  assert.equal(saved.payload.message.to, args.to.join(', '))
+  assert.equal(saved.payload.message.cc, args.cc[0])
+  const reviewed = {
+    itemId, expectedRevision: saved.payload.revision, sendAt: new Date(Date.now() + 60_000).toISOString(),
+  }
+  assert.equal((await edit.call('nessie_clients_outbox_email_send', reviewed)).payload.scope, 'clients_send')
+  const scheduled = await send.call('nessie_clients_outbox_email_send', reviewed)
+  assert.equal(scheduled.isError, false, JSON.stringify(scheduled.payload))
+  assert.equal(scheduled.payload.status, 'scheduled')
+  assert.equal(scheduled.payload.message.cc, args.cc[0])
+})
+
 test('every message to a customer needs clients_send, and nothing else does', async () => {
-  // Every tool, run with every scope but that one: exactly the three ways of
-  // messaging a customer or continuing an outgoing batch stop on it. Other tools fail later on the empty context.
+  // Run every tool without clients_send. Other tools fail later on the empty context.
   const held = (['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read',
     'clients_write'] as AgentAccessScope[])
   const needSend: string[] = []
@@ -143,7 +206,8 @@ test('every message to a customer needs clients_send, and nothing else does', as
     }
   }
   assert.deepEqual(needSend.sort(),
-    ['nessie_clients_email_start', 'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
+    ['nessie_clients_email_start', 'nessie_clients_outbox_email_send',
+      'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
       'nessie_clients_reply_send', 'nessie_clients_sms_start'])
 })
 

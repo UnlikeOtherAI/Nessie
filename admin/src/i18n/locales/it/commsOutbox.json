@@ -39,6 +39,7 @@
     "via": "{{channel}} · preparato da {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "Da",
     "title": "Perché questo messaggio",
     "to": "A",
@@ -60,6 +61,8 @@
     "openExternal": "{{title}} (si apre in una nuova scheda)"
   },
   "message": {
+    "addressList": "Indirizzi email separati da virgole",
+    "invalidAddresses": "Inserisci indirizzi email validi separati da virgole.",
     "label": "Il messaggio da inviare",
     "title": "Messaggio",
     "subject": "Oggetto",

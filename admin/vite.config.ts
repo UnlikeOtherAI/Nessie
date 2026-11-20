@@ -153,6 +153,7 @@ export default defineConfig(({ command, mode }) => {
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
   const includeCrmPersonFixture = process.env.NESSIE_CRM_PERSON_E2E_FIXTURE === '1'
   const includeAgentEmailFixture = env.NESSIE_AGENT_EMAIL_E2E_FIXTURE === '1'
+  const includeOutboxFixture = env.NESSIE_OUTBOX_E2E_FIXTURE === '1'
   const includeEmailSignaturesFixture = env.NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE === '1'
   const includeAttachmentViewerFixture = env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
@@ -204,6 +205,7 @@ export default defineConfig(({ command, mode }) => {
   },
   ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
+  ...(includeOutboxFixture ? { optimizeDeps: { entries: ['e2e/outbox/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
   ...(includeUiCatalogFixture ? { optimizeDeps: { entries: ['e2e/ui-catalog/index.html'] } } : {}),
   ...(includeLocalOllamaAgentsFixture ? { optimizeDeps: { entries: ['e2e/local-ollama-agents/index.html'] } } : {}),
@@ -387,7 +389,8 @@ export default defineConfig(({ command, mode }) => {
   } : {}),
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
-    ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
+    ...(includeOutboxFixture || includeAgentEmailFixture || includeAttachmentViewerFixture
+      || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture
       || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
