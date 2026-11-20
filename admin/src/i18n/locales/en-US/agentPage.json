@@ -109,6 +109,7 @@
     "helpBody": "Use the tabs to read the agent’s instructions, access, and settings. Where you can edit the agent, changes save automatically. Design Assistant can help with those changes when it is available."
   },
   "builtIn": {
+    "personalAppearance": "To change how your Personal Assistant looks, ask in your conversation with it.",
     "description": "Nessie maintains this agent, so its setup cannot be changed here. You can choose the model it uses in your own conversations.",
     "provided": "Provided by Nessie",
     "homeConversation": "Your conversation with it is private to you, and it works there with your permissions."

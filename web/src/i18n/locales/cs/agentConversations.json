@@ -111,6 +111,10 @@
     "figureAlt": "Karta od Agent Designeru navrhující obchodního agenta s volbami Přijmout, Upravit a Odmítnout",
     "figureCaption": "Karta je otázka i odpověď na jednom místě."
   },
+  "appearance": {
+    "title": "Změna vzhledu agenta",
+    "text": "Požádejte agenta v konverzaci, aby si změnil avatar. Vyberte styl a vygenerujte portrét, nebo ponechte výchozí ikonu. Portrét svého osobního asistenta vidíte jen vy."
+  },
   "cards": {
     "title": "Karty a bezpečné zadání",
     "items": [

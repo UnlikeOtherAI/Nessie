@@ -109,6 +109,7 @@
     "helpBody": "Les onglets présentent les instructions, les accès et les paramètres de l’agent. Si vous pouvez le modifier, les changements sont enregistrés automatiquement. Le Concepteur d’agents peut vous aider lorsqu’il est disponible."
   },
   "builtIn": {
+    "personalAppearance": "Pour changer l’apparence de ton assistant personnel, demande-le-lui dans votre conversation.",
     "description": "Nessie maintient cet agent ; sa configuration ne peut donc pas être modifiée ici. Vous pouvez choisir le modèle qu’il utilise dans vos propres conversations.",
     "provided": "Fourni par Nessie",
     "homeConversation": "Votre conversation avec lui est privée, et il y travaille avec vos autorisations."

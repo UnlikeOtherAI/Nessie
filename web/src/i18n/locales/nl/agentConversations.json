@@ -111,6 +111,10 @@
     "figureAlt": "Een kaart van de Agent Designer met een voorstel voor een verkoopagent, met Accepteren, Bewerken en Weigeren",
     "figureCaption": "Een kaart is de vraag en het antwoord op één plek."
   },
+  "appearance": {
+    "title": "Het uiterlijk van een agent wijzigen",
+    "text": "Vraag de agent in een gesprek om zijn avatar te wijzigen. Kies een stijl om een portret te maken of behoud het standaardpictogram. Alleen jij ziet het portret van je persoonlijke assistent."
+  },
   "cards": {
     "title": "Kaarten en veilige invoer",
     "items": [

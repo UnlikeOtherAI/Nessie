@@ -53,6 +53,18 @@ export const permissionReviewCard = base('Review automatic replies', {
     href: '/admin/automations/triggers/60000000-0000-4000-8000-000000000710' }],
 })
 
+export const portraitCards = {
+  portrait: base('What would you like me to look like?', {
+    agentName: 'Personal Assistant',
+    blocks: [{ type: 'portrait', locked: false, styles: ['photo', 'illustrated', 'character', 'abstract'] }],
+    actions: [
+      { key: 'default', label: 'Use default', style: 'secondary', submits: false },
+      { key: 'generate', label: 'Generate avatar', style: 'primary', submits: true },
+    ],
+    portrait: { self: true, targetName: 'Personal Assistant' },
+  }),
+}
+
 const treatment: AgentCardChoiceBlock = {
   key: 'treatment',
   label: 'How should I treat purchases from Screwfix?',

@@ -1,4 +1,5 @@
-import { CardPostToolInputSchema, CardPostToolOutputSchema } from '@nessie/schemas'
+import { AGENT_PORTRAIT_CARD_TOOL, AgentPortraitOfferInputSchema,
+  CardPostToolInputSchema, CardPostToolOutputSchema } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -181,4 +182,24 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
   outputSchema: CardPostToolOutputSchema,
 }
 
-export const CARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [CARD_POST_TOOL_DEFINITION]
+export const CARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  CARD_POST_TOOL_DEFINITION,
+  {
+    id: AGENT_PORTRAIT_CARD_TOOL,
+    category: 'conversation',
+    summary: 'Offer a portrait style picker when someone asks to change an agent’s appearance.',
+    label: 'Offer portrait styles',
+    description: 'Only call after a person explicitly asks to change your portrait or another agent’s portrait. '
+      + 'Omit agentId for your own appearance, or supply the verified id of the agent they named. '
+      + 'The card lets them pick a style, describe its details and confirm generation, or use the default icon. '
+      + 'Never infer their choices. The card is the reply. Let it handle generation and saving after the press.',
+    parameters: {
+      type: 'object',
+      properties: { agentId: { type: 'string', description: 'The agent whose appearance they asked to change.' } },
+      required: [],
+    },
+    safe: false,
+    inputSchema: AgentPortraitOfferInputSchema,
+    outputSchema: CardPostToolOutputSchema,
+  },
+]

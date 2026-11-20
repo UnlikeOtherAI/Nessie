@@ -111,6 +111,10 @@
     "figureAlt": "Um cartão do Designer de Agentes a propor um agente de vendas, com Aceitar, Editar e Recusar",
     "figureCaption": "Um cartão é a pergunta e a resposta no mesmo lugar."
   },
+  "appearance": {
+    "title": "Alterar a aparência de um agente",
+    "text": "Pede ao agente, numa conversa, que altere o avatar. Escolhe um estilo para gerar um retrato ou mantém o ícone predefinido. Só tu podes ver o retrato do teu assistente pessoal."
+  },
   "cards": {
     "title": "Cartões e entrada segura",
     "items": [

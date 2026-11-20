@@ -111,6 +111,10 @@
     "figureAlt": "Karta od Projektanta agentów proponująca agenta sprzedaży, z przyciskami Przyjmij, Edytuj i Odrzuć",
     "figureCaption": "Karta to pytanie i odpowiedź w jednym miejscu."
   },
+  "appearance": {
+    "title": "Zmiana wyglądu agenta",
+    "text": "Poproś agenta w rozmowie o zmianę awatara. Wybierz styl, aby wygenerować portret, lub zachowaj domyślną ikonę. Tylko Ty widzisz portret swojego osobistego asystenta."
+  },
   "cards": {
     "title": "Karty i bezpieczne wprowadzanie danych",
     "items": [

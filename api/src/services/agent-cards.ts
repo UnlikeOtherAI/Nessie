@@ -8,6 +8,8 @@ import {
   MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
+  AgentPortraitCardRequestSchema,
+  portraitCardJobKey,
   AuthorizedActionContextSchema,
   BrowserSignInCardRecordSchema,
   parseChannelId,
@@ -93,6 +95,7 @@ export const loadReadableCard = async (
       browserLogin: true,
       modelReplacement: true,
       mailCompose: true,
+      portraitRequest: true,
       clientsQuestionCard: true,
       resumeState: true,
       resolvedActionKey: true,
@@ -184,6 +187,12 @@ export const presentAgentCard = async (
     ? { ...parsed.data, blocks: parsed.data.blocks.filter((block) => block.type !== 'input') }
     : parsed.data
   const status = effectiveStatus(card)
+  const portrait = AgentPortraitCardRequestSchema.safeParse(card.portraitRequest).data
+  const portraitJob = portrait?.outcome === 'pending' ? await prisma.queueJob.findUnique({
+    where: { idempotencyKey: portraitCardJobKey(card.id) }, select: { status: true },
+  }) : null
+  const portraitOutcome = portrait?.outcome === 'pending' && (!portraitJob || portraitJob.status === 'dead')
+    ? 'failed' : portrait?.outcome
 
   // The one "is this still actionable?" decision, made here so the client
   // never has to fold status, expiry and respondent membership itself.
@@ -255,6 +264,10 @@ export const presentAgentCard = async (
     : null
 
   return {
+    ...(portrait ? { portrait: {
+      self: portrait.self, targetName: isRespondent ? portrait.targetName : '',
+      ...(portraitOutcome && (!portrait.personal || isRespondent) ? { outcome: portraitOutcome } : {}),
+    } } : {}),
     ...(card.clientsQuestionCard ? { clientsQuestion: true,
       clientsQuestionDelivery: await clientsQuestionDelivery(prisma, card.id) } : {}),
     ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
@@ -302,7 +315,7 @@ export const presentAgentCard = async (
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
             ),
-            values,
+            values: portrait && !isRespondent ? {} : values,
           }
         : null,
     service: spec.service

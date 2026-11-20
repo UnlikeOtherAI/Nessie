@@ -22,7 +22,7 @@ const worksAsReaderAtHome = (agent: Pick<AgentRecord, 'delegationMode' | 'dmAddr
  * do there only what they can.
  */
 export const BuiltInAgentNote = ({ agent }: {
-  agent?: Pick<AgentRecord, 'delegationMode' | 'dmAddressable'>
+  agent?: Pick<AgentRecord, 'agentKind' | 'delegationMode' | 'dmAddressable'>
 }) => {
   const { t } = useTranslation('agentPage')
   return (
@@ -30,6 +30,7 @@ export const BuiltInAgentNote = ({ agent }: {
     <span className="font-medium text-[color:var(--tx)]">{t('builtIn.provided')}.</span>{' '}
     {t('builtIn.description')}
     {agent && worksAsReaderAtHome(agent) ? ` ${t('builtIn.homeConversation')}` : null}
+    {agent?.agentKind === 'personal_assistant' ? ` ${t('builtIn.personalAppearance')}` : null}
   </Notice>
   )
 }

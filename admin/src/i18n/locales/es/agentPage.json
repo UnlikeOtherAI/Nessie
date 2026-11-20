@@ -109,6 +109,7 @@
     "helpBody": "Las pestañas muestran las instrucciones, el acceso y la configuración del agente. Si tienes permiso para editarlo, los cambios se guardan automáticamente. El Diseñador de agentes puede ayudarte con estos cambios cuando esté disponible."
   },
   "builtIn": {
+    "personalAppearance": "Para cambiar el aspecto de tu asistente personal, pídeselo en vuestra conversación.",
     "description": "Nessie mantiene este agente, por lo que su configuración no se puede cambiar aquí. Puedes elegir el modelo que usa en tus propias conversaciones.",
     "provided": "Proporcionado por Nessie",
     "homeConversation": "Tu conversación con él es privada, y en ella trabaja con tus permisos."

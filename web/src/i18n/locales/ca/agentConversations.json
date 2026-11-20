@@ -111,6 +111,10 @@
     "figureAlt": "Una targeta de l'Agent Dissenyador que proposa un agent de vendes, amb Accepta, Edita i Refusa",
     "figureCaption": "Una targeta és la pregunta i la resposta en un sol lloc."
   },
+  "appearance": {
+    "title": "Canviar l’aspecte d’un agent",
+    "text": "Demana a l’agent en una conversa que canviï el seu avatar. Tria un estil per generar un retrat o conserva la icona predeterminada. Només tu pots veure el retrat del teu assistent personal."
+  },
   "cards": {
     "title": "Targetes i entrada segura",
     "items": [

@@ -111,6 +111,10 @@
     "figureAlt": "Kartuna mill-Disinjatur tal-Aġenti li tipproponi aġent tal-bejgħ, b’Aċċetta, Editja u Ċaħad",
     "figureCaption": "Kartuna hija l-mistoqsija u t-tweġiba fl-istess post."
   },
+  "appearance": {
+    "title": "Ibdel id-dehra ta’ aġent",
+    "text": "Itlob lill-aġent f’konverżazzjoni biex ibiddel l-avatar tiegħu. Agħżel stil biex tiġġenera ritratt jew żomm l-ikona awtomatika. Int biss tista’ tara r-ritratt tal-assistent personali tiegħek."
+  },
   "cards": {
     "title": "Kartuni u dħul sikur",
     "items": [

@@ -111,6 +111,10 @@
     "figureAlt": "A card from the Agent Designer proposing a sales agent, with Accept, Edit and Decline",
     "figureCaption": "A card is the question and the answer in one place."
   },
+  "appearance": {
+    "title": "Change an agent’s appearance",
+    "text": "Ask the agent in a conversation to change its avatar. Choose a style to generate a portrait, or keep the default icon. Only you can see your Personal Assistant’s portrait."
+  },
   "cards": {
     "title": "Cards and secure entry",
     "items": [

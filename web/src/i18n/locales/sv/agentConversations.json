@@ -111,6 +111,10 @@
     "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
     "figureCaption": "Ett kort är frågan och svaret på samma ställe."
   },
+  "appearance": {
+    "title": "Ändra en agents utseende",
+    "text": "Be agenten i en konversation att ändra sin avatar. Välj en stil för att skapa ett porträtt eller behåll standardikonen. Bara du kan se porträttet av din personliga assistent."
+  },
   "cards": {
     "title": "Kort och säker inmatning",
     "items": [
