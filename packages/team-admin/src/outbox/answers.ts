@@ -30,7 +30,8 @@ export const updateOutboxItemMessage = async (
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(channelOf(row), input.message)
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
-  await tx.outboxItem.update({ where: { id }, data: { ...addressing, body: words.body, revision: { increment: 1 },
+  await tx.outboxItem.update({ where: { id }, data: { ...addressing,
+    trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
     subject: words.subject } })
 }
 

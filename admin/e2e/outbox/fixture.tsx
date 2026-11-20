@@ -14,6 +14,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { buildClientsMenuModel } from '../../src/layouts/admin-shell/clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-menu/useClientsMenuExpansion'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { CommsTrackingSettingsPage } from '../../src/pages/comms/CommsTrackingSettingsPage'
 import { CommsOutboxPage } from '../../src/pages/comms/CommsOutboxPage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
@@ -75,6 +76,7 @@ const Doorway = ({ children }: { children: ReactNode }) => (
 
 const Fixture = () => (
   <Routes>
+    <Route element={<Shell><CommsTrackingSettingsPage /></Shell>} path="/comms/email-tracking" />
     <Route element={<Shell><CommsOutboxPage /></Shell>} path={OUTBOX_PATH} />
     <Route element={<Shell><CommsOutboxPage /></Shell>} path={`${OUTBOX_PATH}/:itemId`} />
     <Route element={<Shell><Doorway><OutboxRequestCard metadata={{ outboxRequestRef: { requestId: ID.pubs,

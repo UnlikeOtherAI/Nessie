@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { OUTBOX_LIMITS, type OutboxChannel, type OutboxFailure, type OutboxMessage } from '@nessie/schemas'
 
+import { outboxPixelOrigin } from './pixel-origin.js'
 import { startCommsEmailConversation } from '../comms-email-start.js'
 import { CommsMailboxReplyError } from '../comms-mailbox-reply.js'
 import { sendCommsFirstSms } from '../comms-sms-start.js'
@@ -78,7 +79,7 @@ export const claimOutboxItemForSend = async (
   await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, ...addressing,
     ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
       emailCc: recipients.cc.join(', ') } : {}),
-    body: words.body, claimedAt: new Date(),
+    trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
     status: 'sending', subject: words.subject } })
   return { ...claimOf(row, sendKey, words, scope.userId, null), endpointId, recipients }
@@ -122,6 +123,25 @@ export type OutboxSendAnswer =
 const refusalCode = (error: unknown): string =>
   error instanceof SmsDomainError || error instanceof CommsMailboxReplyError ? error.code : 'SENDER_FAULT'
 
+/** Serialize issuance with the team switch, so disabling also retires every earlier token. */
+const issueOutboxPixel = async (prisma: PrismaClient, claim: OutboxSendClaim): Promise<string | undefined> => {
+  const origin = outboxPixelOrigin()
+  if (!origin) return undefined
+  const token = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM teams WHERE id = ${claim.teamId}::uuid FOR SHARE`)
+    const row = await tx.outboxItem.findFirst({ where: { id: claim.itemId, sendKey: claim.sendKey, status: 'sending',
+      trackOpens: true, request: { team: { outboxTrackingEnabled: true } } }, select: { pixelToken: true } })
+    if (!row || row.pixelToken) return row?.pixelToken
+    const token = randomUUID()
+    const issued = await tx.outboxItem.updateMany({ where: { id: claim.itemId, sendKey: claim.sendKey,
+      status: 'sending', pixelToken: null }, data: { pixelToken: token } })
+    if (issued.count) return token
+    return (await tx.outboxItem.findFirst({ where: { id: claim.itemId, sendKey: claim.sendKey },
+      select: { pixelToken: true } }))?.pixelToken
+  })
+  return token ? new URL('/api/outbox/open/' + token, origin).href : undefined
+}
+
 export const sendOutboxClaim = async (
   prisma: PrismaClient, claim: OutboxSendClaim, senders: OutboxSenders,
 ): Promise<OutboxSendAnswer> => {
@@ -138,7 +158,8 @@ export const sendOutboxClaim = async (
       return sent.kind === 'held' ? { kind: 'held' } : { kind: 'sent' }
     }
     if (!senders.email) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
-    await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body,
+    const openPixelUrl = await issueOutboxPixel(prisma, claim)
+    await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
       additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
@@ -188,6 +209,9 @@ export const settleOutboxSend = async (
     select: { conversationId: true, deliveryState: true, id: true } })
   const guard = { id: claim.itemId, sendKey: claim.sendKey, status: 'sending' }
   if (message && message.deliveryState !== 'failed') {
+    if (message.deliveryState === 'delivery_unknown') await prisma.outboxItem.updateMany({
+      where: { ...guard, deliveryReport: null }, data: { deliveryReport: 'delivery_unknown' },
+    })
     const moved = await prisma.outboxItem.updateMany({ where: guard, data: { ...OUTBOX_UNSCHEDULED, claimedAt: null,
       conversationId: message.conversationId, failedAt: null, failureCode: null, messageId: message.id,
       revision: { increment: 1 }, sentAt: now, sentByUserId: claim.byUserId, status: 'sent' } })
@@ -197,7 +221,8 @@ export const settleOutboxSend = async (
   const retry = claim.scheduledFor !== null && answer.kind === 'refused' && PASSING.has(answer.code)
     && now.getTime() - claim.scheduledFor.getTime() < OUTBOX_LIMITS.scheduleGiveUpMs
   const moved = await prisma.outboxItem.updateMany({ where: guard, data: {
-    claimedAt: null, failedAt: now, failureCode: failure, revision: { increment: 1 }, sendKey: null,
+    pixelToken: null, firstOpenedAt: null, claimedAt: null, failedAt: now, failureCode: failure,
+    revision: { increment: 1 }, sendKey: null,
     sendingByUserId: null, ...(retry ? { status: 'scheduled' } : { ...OUTBOX_UNSCHEDULED, status: 'to_review' }),
   } })
   return moved.count === 1 ? { failure, status: retry ? 'scheduled' : 'to_review' } : { status: 'stale' }

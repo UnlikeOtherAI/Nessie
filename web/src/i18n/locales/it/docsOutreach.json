@@ -77,6 +77,7 @@
       "Premi <strong>Invia email</strong> o <strong>Invia testo</strong>, oppure <strong>Pianifica…</strong> per inviarlo più tardi. Si apre il messaggio successivo."
     ],
     "after": [
+      "Il monitoraggio delle aperture è attivo. Disattivalo accanto al titolo del messaggio per una singola email o nelle impostazioni dei clienti per tutto il team. Nella posta inviata compare l’ora di caricamento dell’immagine. Le app di posta possono caricarla automaticamente.",
       "Non ti convince? <strong>Rimanda all’agente…</strong> chiede una riscrittura con la tua nota, che può valere per ogni messaggio della stessa richiesta. <strong>Salta</strong> ne mette uno da parte; <strong>Rivedi di nuovo</strong> lo riporta.",
       "Per configurare un agente che studia un elenco di aziende e prepara un messaggio per ciascuna, vedi <salesAgent>Configurare un agente di ricerca commerciale</salesAgent>.",
       "Tutto il team può leggere l’Outbox. Per inviare un messaggio serve una persona che risponde sul suo canale. Per modificare, saltare e rimandare serve lo stesso, oppure essere la persona che ha chiesto i messaggi all’agente. Chiunque altro vede ogni messaggio con la riga <strong>Puoi leggere questi messaggi. Chi risponde su questo canale può modificarli e inviarli.</strong>",

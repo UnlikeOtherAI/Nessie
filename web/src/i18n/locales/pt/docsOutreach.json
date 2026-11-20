@@ -77,6 +77,7 @@
       "Carregue em <strong>Enviar email</strong> ou <strong>Enviar texto</strong>, ou em <strong>Agendar…</strong> para enviar mais tarde. Abre-se a mensagem seguinte."
     ],
     "after": [
+      "O acompanhamento de aberturas está ativo por predefinição. Desative-o junto ao título da mensagem para um email ou nas definições de clientes para toda a equipa. Nas mensagens enviadas vê quando a imagem foi carregada. A aplicação de email pode carregá-la automaticamente.",
       "Não está bem? <strong>Devolver ao agente…</strong> pede uma nova redação com a sua nota, que pode aplicar-se a todas as mensagens do mesmo pedido. <strong>Ignorar</strong> põe uma de parte; <strong>Rever de novo</strong> traz-a de volta.",
       "Para configurar um agente que pesquisa uma lista de empresas e prepara uma mensagem para cada uma, veja <salesAgent>Configurar um agente de pesquisa comercial</salesAgent>.",
       "Toda a equipa pode ler a Caixa de saída. Enviar uma mensagem exige uma pessoa que responda no canal dela. Editar, ignorar e devolver exigem o mesmo, ou ser a pessoa que pediu as mensagens ao agente. Qualquer outra pessoa vê cada mensagem com a linha <strong>Pode ler estas mensagens. Quem responde neste canal pode alterá-las e enviá-las.</strong>",

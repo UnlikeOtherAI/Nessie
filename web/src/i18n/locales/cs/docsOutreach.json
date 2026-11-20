@@ -77,6 +77,7 @@
       "Stiskněte <strong>Odeslat e-mail</strong> nebo <strong>Odeslat text</strong>, nebo <strong>Naplánovat…</strong>, abyste ji odeslali později. Otevře se další zpráva."
     ],
     "after": [
+      "Sledování otevření je zapnuté. Pro jeden e-mail ho vypnete vedle nadpisu Zpráva, pro celý tým v nastavení klientů. U odeslané zprávy uvidíte čas načtení obrázku. Poštovní aplikace ho může načíst automaticky.",
       "Není to správně? <strong>Poslat zpět agentovi…</strong> požádá o přepsání s vaší poznámkou, která se může vztahovat na každou zprávu ze stejného požadavku. <strong>Přeskočit</strong> ji odloží; <strong>Zkontrolovat znovu</strong> ji vrátí zpět.",
       "Chcete-li nastavit agenta, který zkoumá seznam firem a pro každou připraví zprávu, viz <salesAgent>Nastavení obchodního výzkumného agenta</salesAgent>.",
       "K odeslání může číst každý v týmu. Odeslání zprávy vyžaduje člověka, který na jejím kanálu odpovídá. Úpravy, přeskočení a poslání zpět vyžadují totéž, nebo to, že jste agenta o zprávy požádali vy. Ostatní vidí každou zprávu s řádkem <strong>Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá.</strong>",

@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Jeśli menu Kanały informuje, że nie ma jeszcze rozmów, wybierz Nowa rozmowa, aby otworzyć asystenta i napisać pierwszą wiadomość.",
     "title": "Rozpocznij rozmowę",
     "steps": [
       "Otwórz agenta z menu albo naciśnij <strong>Otwórz rozmowę</strong> na jego stronie.",

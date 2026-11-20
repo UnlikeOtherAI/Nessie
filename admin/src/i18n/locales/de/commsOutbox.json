@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "E-Mail-Tracking",
+    "label": "Öffnungen erfassen",
+    "policy": "Für E-Mails im Postausgang standardmäßig aktiviert. Ausschalten löscht erfasste Öffnungen und deaktiviert vorhandene Pixel. Solange die Einstellung aus ist, werden E-Mails ohne Pixel gesendet.",
+    "teamOff": "In den Kundeneinstellungen ausgeschaltet",
+    "serverOff": "Dieser Server benötigt eine öffentliche HTTPS-Adresse, um Öffnungen zu erfassen.",
+    "adminOnly": "Teamadmins können diese Einstellung ändern.",
+    "sent": "Gesendet · Zustellung unbestätigt",
+    "failed_address": "Unzustellbar · ungültige Adresse",
+    "failed_temporary": "Unzustellbar · Zustellversuche beendet",
+    "failed_full": "Unzustellbar · Postfach voll",
+    "failed_policy": "Durch Mailrichtlinie abgelehnt",
+    "failed": "Unzustellbar",
+    "delayed": "Zustellung verzögert",
+    "delivered": "Zustellung bestätigt",
+    "relayed": "Weitergeleitet",
+    "expanded": "An mehrere Empfänger weitergeleitet",
+    "delivery_unknown": "Versandergebnis unbekannt",
+    "loaded": "Bild geladen {{time}}",
+    "pending": "Kein Bildabruf erfasst",
+    "off": "Tracking aus"
+  },
   "title": "Postausgang",
   "views": {
     "to_review": "Zu prüfen",

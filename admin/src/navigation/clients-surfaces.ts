@@ -335,6 +335,16 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    fillsViewport: true,
+    depth: 1,
+    parent: 'origin',
+    parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
+    pattern: /^\/comms\/email-tracking$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
     depth: 3,
     identityOf: (match) => `comms-client:${match[1]}`,
     intent: { state: ['view', 'state', 'unreplied', 'endpoint', 'team', 'assignee', 'contact', 'search', 'review', 'link', 'sender'] },

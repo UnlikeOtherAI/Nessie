@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Email tracking",
+    "label": "Track opens",
+    "policy": "On by default for Outbox email. Turning this off erases recorded opens and deactivates existing pixels. Emails sent while it is off carry no pixel.",
+    "teamOff": "Off in Clients settings",
+    "serverOff": "This server needs a public HTTPS address to track opens.",
+    "adminOnly": "Team admins can change this setting.",
+    "sent": "Sent · delivery unconfirmed",
+    "failed_address": "Bounced · invalid address",
+    "failed_temporary": "Bounced · retries ended",
+    "failed_full": "Bounced · mailbox full",
+    "failed_policy": "Rejected by mail policy",
+    "failed": "Bounced",
+    "delayed": "Delivery delayed",
+    "delivered": "Delivery confirmed",
+    "relayed": "Relayed",
+    "expanded": "Forwarded to multiple recipients",
+    "delivery_unknown": "Send outcome unknown",
+    "loaded": "Image loaded {{time}}",
+    "pending": "No image load recorded",
+    "off": "Tracking off"
+  },
   "title": "Outbox",
   "views": {
     "to_review": "To review",

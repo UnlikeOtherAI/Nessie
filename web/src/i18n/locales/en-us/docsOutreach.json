@@ -77,6 +77,7 @@
       "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
     ],
     "after": [
+      "Open tracking starts on. Turn it off beside Message for one email, or under Admin → Clients → Email tracking for the team. Sent shows when the tracking image loaded. Mail apps can load images automatically.",
       "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note, which can apply to every message from the same request. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back.",
       "To set up an agent that researches a list of companies and prepares a message for each, see <salesAgent>Set up a sales research agent</salesAgent>.",
       "Everyone in the team can read the Outbox. Sending a message needs a person who answers on its channel. Editing, skipping and sending back need the same, or being the person who asked the agent for the messages. Anyone else sees each message with the line <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",

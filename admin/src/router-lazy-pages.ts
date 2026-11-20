@@ -82,6 +82,9 @@ export const CommsCrmSettingsPage = lazy(() =>
 export const CommsSavedRepliesPage = lazy(() =>
   import('./pages/comms/CommsSavedRepliesPage').then((m) => ({ default: m.CommsSavedRepliesPage })),
 )
+export const CommsTrackingSettingsPage = lazy(() =>
+  import('./pages/comms/CommsTrackingSettingsPage').then((m) => ({ default: m.CommsTrackingSettingsPage })),
+)
 export const CommsTranslationSettingsPage = lazy(() =>
   import('./pages/comms/CommsTranslationSettingsPage').then((m) => ({ default: m.CommsTranslationSettingsPage })),
 )

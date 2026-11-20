@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { OUTBOX_LIMITS } from '@nessie/schemas'
 
+import { Switch } from '../../../primitives/Switch'
 import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
@@ -48,7 +50,29 @@ export const OutboxMessageEditor = ({ editable, item, onChange, senders, signatu
             </button>
           </>
         ) : null}
+        {email && item.status === 'to_review' ? (
+          <span className="inline-flex items-center gap-2 text-sm text-[color:var(--tx2)]">
+            {t('tracking.label')}
+            <Switch checked={item.trackingAllowed !== false && item.message.trackOpens !== false}
+              disabled={!editable || item.trackingAllowed === false} label={t('tracking.label')}
+              onChange={(trackOpens) => onChange({ ...item.message, trackOpens })} />
+          </span>
+        ) : null}
+        {email && item.status === 'sent' ? (
+          <span className="text-xs text-[color:var(--tx2)]">
+            {t(`tracking.${item.deliveryReport ?? 'sent'}`)} · {item.firstOpenedAt
+              ? t('tracking.loaded', { time: new Date(item.firstOpenedAt).toLocaleString() })
+              : t(item.pixelIssued ? 'tracking.pending' : 'tracking.off')}
+          </span>
+        ) : null}
       </div>
+      {email && item.status === 'to_review' && item.trackingDisabledBy ? (
+        <p className="text-right text-xs text-[color:var(--tx3)]">
+          {item.trackingDisabledBy === 'team' ? <Link className="text-[color:var(--lnk)]" to="/comms/email-tracking">
+            {t('tracking.teamOff')}
+          </Link> : t('tracking.serverOff')}
+        </p>
+      ) : null}
       <div className="mt-2">
         {email ? (
           <OutboxEmail editable={editable} item={item} onChange={onChange} senders={senders}
