@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Povejte mu, kaj naj počne",
     "items": [
-      "<strong>Navodila</strong>, na zavihku <strong>O agentu</strong>, so mesto, kjer se začne vsak zagon. Povejte, za kaj je agent, kako naj dela in kdaj naj vpraša. Shranjena so kot dokument <code>AGENTS.md</code> agenta.",
+      "<strong>Navodila</strong>, na zavihku <strong>O agentu</strong>, so mesto, kjer se začne vsak zagon. Povejte, za kaj je agent, kako naj dela in kdaj naj vpraša. Shranjena so kot dokument <code>AGENTS.md</code> agenta. Nastavitve, ki jih agent spozna v pogovoru, ostanejo v njegovem pomnilniku. Njegova stalna navodila lahko uredite tukaj.",
       "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in način</strong>: kako agent govori z ljudmi (izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo) in glas, s katerim govori pri klicu. Njegov način dela je shranjen v <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov lasten prostor za dokumente. Tja dajte referenčno gradivo, agent pa ga prebere, ko dela. Dokument je lahko deljen ožje kot agent.",
       "Skrivnosti ne sodijo v navodila in dokumente: kdor lahko bere agentove dokumente, lahko bere tudi njih."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Njegov glas pri telefonu",
-    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Več možnosti</strong> → <strong>Glas pri telefonu</strong> izbere model in glas, s katerim agent govori med telefonskim klicem. Telefonske številke ekipe so nastavljene v Clients; glejte <crm>telefonske številke in komunikacijske kanale strank</crm>."
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Več možnosti</strong> → <strong>Glas pri telefonu</strong> izbere model in glas, s katerim agent govori med telefonskim klicem. Telefonske številke ekipe so nastavljene v Clients; glejte <crm>telefonske številke in komunikacijske kanale strank</crm>. Med klicem z gostom agent pozdravi klicatelja brez uporabe svojih zasebnih navodil."
   },
   "model": {
     "title": "Izberite njegov model",

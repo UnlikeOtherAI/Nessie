@@ -6,10 +6,12 @@
       "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
-      "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente.",
+      "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
       "En la página de un agente, <strong>Abrir conversación</strong>.",
-      "En un canal, escribe <strong>@</strong> y el nombre del agente."
+      "En un canal, escribe <strong>@</strong> y el nombre del agente.",
+      "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
+      "Tus favoritos muestran las personas, los agentes y las salas a los que tienes acceso en el equipo seleccionado."
     ]
   },
   "start": {

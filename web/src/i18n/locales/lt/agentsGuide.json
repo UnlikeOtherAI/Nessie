@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Pasakykite jam, ką daryti",
     "items": [
-      "<strong>Instrukcijos</strong>, skirtuke <strong>Apie</strong>, yra vieta, kur prasideda kiekvienas vykdymas. Nurodykite, kam agentas skirtas, kaip jis turi dirbti ir kada turi klausti. Jos išsaugomos kaip agento dokumentas <code>AGENTS.md</code>.",
+      "<strong>Instrukcijos</strong>, skirtuke <strong>Apie</strong>, yra vieta, kur prasideda kiekvienas vykdymas. Nurodykite, kam agentas skirtas, kaip jis turi dirbti ir kada turi klausti. Jos išsaugomos kaip agento dokumentas <code>AGENTS.md</code>. Per pokalbį sužinotos nuostatos lieka agento atmintyje. Čia galite redaguoti nuolatinius agento nurodymus.",
       "<strong>Daugiau parinkčių</strong> po instrukcijomis turi <strong>Balsas ir maniera</strong>: kaip agentas kalba su žmonėmis (pasirinkite stilių, pavyzdžiui <strong>Trumpai ir tiesiai</strong>, tada redaguokite formuluotę) ir balsą, kuriuo jis kalba skambučio metu. Jo darbo stilius saugomas <code>personality.md</code>.",
       "<strong>Išplėstinė</strong> → <strong>Dokumentai</strong> yra paties agento dokumentų erdvė. Čia dėkite nuorodinę medžiagą – ją agentas skaito dirbdamas. Dokumentą galima bendrinti siauriau nei patį agentą.",
       "Paslapčių neįrašykite į instrukcijas ir dokumentus: kiekvienas, kas gali skaityti agento dokumentus, gali juos perskaityti."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Jo balsas telefone",
-    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Balsas telefone</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambučio metu. Komandos telefono numerius nustatote skiltyje Klientai; žr. <crm>telefono numeriai ir klientų kanalai</crm>."
+    "text": "<strong>Apie</strong> → <strong>Modelis</strong> → <strong>Daugiau parinkčių</strong> → <strong>Balsas telefone</strong> pasirenka modelį ir balsą, kuriuo agentas kalba telefono skambučio metu. Komandos telefono numerius nustatote skiltyje Klientai; žr. <crm>telefono numeriai ir klientų kanalai</crm>. Per svečio skambutį agentas pasveikina skambinantįjį nesinaudodamas savo privačiais nurodymais."
   },
   "model": {
     "title": "Pasirinkite jo modelį",

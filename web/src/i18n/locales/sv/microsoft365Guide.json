@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie frågar innan något ändras",
     "text": [
-      "Att skapa en Outlook-händelse, skicka ett Teams-meddelande, skriva i en kanal, lägga till rader och ändra celler väntar var för sig på ditt godkännande. Kortet visar vad som skickas eller skrivs, och godkännandet kör exakt det. Om du avböjer, eller begäran går ut, skickas eller ändras ingenting."
+      "Att skapa en Outlook-händelse, skicka ett Teams-meddelande, skriva i en kanal, lägga till rader och ändra celler väntar var för sig på ditt godkännande. Kortet visar vad som skickas eller skrivs, och godkännandet kör exakt det. Om du avböjer, eller begäran går ut, skickas eller ändras ingenting. Kontrollera både teamet och kanalen på kortet innan du godkänner ett inlägg i en Teams-kanal."
     ]
   },
   "words": {

@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie vpraša, preden se karkoli spremeni",
     "text": [
-      "Ustvarjanje dogodka v Outlooku, pošiljanje sporočila v Teams, objava v kanalu, dodajanje vrstic in spreminjanje celic čakajo na vašo odobritev. Kartica pokaže, kaj bo poslano ali zapisano, odobritev pa izvede natanko to. Če zavrnete ali zahteva poteče, se nič ne pošlje in nič ne spremeni."
+      "Ustvarjanje dogodka v Outlooku, pošiljanje sporočila v Teams, objava v kanalu, dodajanje vrstic in spreminjanje celic čakajo na vašo odobritev. Kartica pokaže, kaj bo poslano ali zapisano, odobritev pa izvede natanko to. Če zavrnete ali zahteva poteče, se nič ne pošlje in nič ne spremeni. Preden odobrite objavo v kanalu Teams, na kartici preverite tako ekipo kot ciljni kanal."
     ]
   },
   "words": {

@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie demande avant tout changement",
     "text": [
-      "Créer un événement Outlook, envoyer un message Teams, publier dans un canal, ajouter des lignes et modifier des cellules attendent chacun votre approbation. La carte montre ce qui sera envoyé ou écrit, et l’approbation exécute exactement cela. Si vous refusez, ou si la demande expire, rien n’est envoyé ni modifié."
+      "Créer un événement Outlook, envoyer un message Teams, publier dans un canal, ajouter des lignes et modifier des cellules attendent chacun votre approbation. La carte montre ce qui sera envoyé ou écrit, et l’approbation exécute exactement cela. Si vous refusez, ou si la demande expire, rien n’est envoyé ni modifié. Avant d’approuver une publication dans un canal Teams, vérifiez sur la carte l’équipe et le canal de destination."
     ]
   },
   "words": {

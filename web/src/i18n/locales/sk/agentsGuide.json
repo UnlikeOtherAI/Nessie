@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Povedzte mu, čo má robiť",
     "items": [
-      "<strong>Pokyny</strong>, na karte <strong>Info</strong>, sú miesto, kde sa každý beh začína. Napíšte, na čo agent slúži, ako má pracovať a kedy sa má opýtať. Ukladajú sa ako dokument <code>AGENTS.md</code> agenta.",
+      "<strong>Pokyny</strong>, na karte <strong>Info</strong>, sú miesto, kde sa každý beh začína. Napíšte, na čo agent slúži, ako má pracovať a kedy sa má opýtať. Ukladajú sa ako dokument <code>AGENTS.md</code> agenta. Preferencie, ktoré agent spozná v rozhovore, zostávajú v pamäti. Jeho trvalé pokyny upravíte tu.",
       "<strong>Ďalšie možnosti</strong> pod pokynmi obsahujú <strong>Hlas a spôsob</strong>: ako agent hovorí s ľuďmi (vyberte štýl, napríklad <strong>Stručne a priamo</strong>, a potom upravte znenie) a hlas, ktorým hovorí počas hovoru. Jeho štýl práce sa uchováva v <code>personality.md</code>.",
       "<strong>Rozšírené</strong> → <strong>Dokumenty</strong> je vlastný dokumentový priestor agenta. Uložte tam referenčné materiály, a keď pracuje, prečíta si ich. Dokument možno zdieľať užšie než samotného agenta.",
       "Tajomstvá nepíšte do pokynov ani do dokumentov: ktokoľvek, kto môže čítať dokumenty agenta, môže čítať aj ich."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Jeho hlas v telefóne",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Ďalšie možnosti</strong> → <strong>Hlas pri telefonáte</strong> vyberá model a hlas, ktorým agent hovorí pri telefonáte. Telefónne čísla tímu sa nastavujú v Clients; pozri <crm>telefónne čísla a zákaznícke kanály</crm>."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Ďalšie možnosti</strong> → <strong>Hlas pri telefonáte</strong> vyberá model a hlas, ktorým agent hovorí pri telefonáte. Telefónne čísla tímu sa nastavujú v Clients; pozri <crm>telefónne čísla a zákaznícke kanály</crm>. Pri hovore s hosťom agent pozdraví volajúceho bez použitia svojich súkromných pokynov."
   },
   "model": {
     "title": "Vyberte jeho model",

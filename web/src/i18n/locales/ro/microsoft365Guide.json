@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie întreabă înainte să se schimbe ceva",
     "text": [
-      "Crearea unui eveniment Outlook, trimiterea unui mesaj în Teams, publicarea într-un canal, adăugarea de rânduri și modificarea celulelor așteaptă aprobarea dvs. Cardul arată ce va fi trimis sau scris, iar aprobarea execută exact acel lucru. Dacă refuzați sau cererea expiră, nimic nu este trimis sau modificat."
+      "Crearea unui eveniment Outlook, trimiterea unui mesaj în Teams, publicarea într-un canal, adăugarea de rânduri și modificarea celulelor așteaptă aprobarea dvs. Cardul arată ce va fi trimis sau scris, iar aprobarea execută exact acel lucru. Dacă refuzați sau cererea expiră, nimic nu este trimis sau modificat. Înainte de a aproba o postare pe un canal Teams, verificați pe card atât echipa, cât și canalul."
     ]
   },
   "words": {

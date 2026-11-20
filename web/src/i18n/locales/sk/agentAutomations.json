@@ -57,7 +57,7 @@
     "title": "Spustite, pozastavte alebo opravte spúšťač",
     "items": [
       "<strong>Spustiť teraz</strong> ho spustí hneď. Stlačte názov spúšťača a otvorí sa jeho stránka, kde sa beh zobrazí pod <strong>Posledné doručenia</strong>.",
-      "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení.",
+      "<strong>Pozastaviť</strong> ho zastaví, kým nestlačíte <strong>Obnoviť</strong>. <strong>Upraviť</strong> ho zmení. Po pozastavení spúšťača dokumentov sa čakajúce kontroly nespustia. Keď plán dosiahne nastavený koniec, posledné naplánované spustenie ešte môže prebehnúť.",
       "Plán nastavený na jednorazové spustenie sa po uplynutí svojho času presunie pod <strong>Hotovo</strong>: jeden riadok s tým, kedy bežal a ako skončil. Stlačením riadku ho otvoríte. Ak ho chcete spustiť znova, na jeho stránke stlačte <strong>Upraviť</strong> a zadajte nový čas; vráti sa medzi živé plány.",
       "Na karte <strong>Spúšťače</strong> agenta sa živé spúšťače vždy zobrazia všetky, nad tými hotovými. Zoznam hotových je stránkovaný; prepínajte strany dole. V <strong>Automatizáciách</strong> filter <strong>Hotovo</strong> ich zobrazí pre celý tím.",
       "<strong>Vymazať spúšťač</strong> ho natrvalo odstráni. Spúšťač, ktorý už niekedy bežal, nie je možné vymazať; pozastavte ho.",

@@ -6,10 +6,12 @@
       "Deschideți <strong>Mesaje necitite</strong> în <strong>Canale</strong> pentru a vedea mesajele incluse în numărul de pe filă.",
       "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
       "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
-      "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal.",
+      "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal. Cereți-i asistentului să caute o persoană în lista actuală a membrilor echipei.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
       "Pe pagina unui agent, <strong>Deschide conversația</strong>.",
-      "Într-un canal, scrieți <strong>@</strong> și numele agentului."
+      "Într-un canal, scrieți <strong>@</strong> și numele agentului.",
+      "Pentru a apela un agent, deschideți conversația cu el în echipa selectată și apăsați butonul de apel. Pentru a salva transcrierea, aveți nevoie de permisiunea de a publica în conversația respectivă.",
+      "În lista de favorite apar persoanele, agenții și sălile la care aveți acces în echipa selectată."
     ]
   },
   "start": {

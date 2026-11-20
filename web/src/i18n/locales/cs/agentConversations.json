@@ -6,10 +6,12 @@
       "V <strong>Kanálech</strong> otevřete <strong>Nepřečtené zprávy</strong> a uvidíte zprávy započítané do čísla na kartě.",
       "V <strong>Kanálech</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
-      "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem.",
+      "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
-      "V kanálu napište <strong>@</strong> a jméno agenta."
+      "V kanálu napište <strong>@</strong> a jméno agenta.",
+      "Chcete-li agentovi zavolat, otevřete ve vybraném týmu jeho konverzaci a stiskněte tlačítko hovoru. Přepis lze uložit, jen pokud můžete do této konverzace přispívat.",
+      "V oblíbených najdete lidi, agenty a místnosti, ke kterým máte ve vybraném týmu přístup."
     ]
   },
   "start": {

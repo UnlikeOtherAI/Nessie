@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie spør før noe endres",
     "text": [
-      "Å opprette en Outlook-hendelse, sende en Teams-melding, skrive i en kanal, legge til rader og endre celler venter hver for seg på godkjenningen din. Kortet viser hva som blir sendt eller skrevet, og godkjenningen gjør nøyaktig det. Avslår du, eller forespørselen utløper, blir ingenting sendt eller endret."
+      "Å opprette en Outlook-hendelse, sende en Teams-melding, skrive i en kanal, legge til rader og endre celler venter hver for seg på godkjenningen din. Kortet viser hva som blir sendt eller skrevet, og godkjenningen gjør nøyaktig det. Avslår du, eller forespørselen utløper, blir ingenting sendt eller endret. Sjekk både teamet og kanalen på kortet før du godkjenner et innlegg i en Teams-kanal."
     ]
   },
   "words": {

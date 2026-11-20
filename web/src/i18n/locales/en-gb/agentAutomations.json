@@ -57,7 +57,7 @@
     "title": "Run, pause or fix a trigger",
     "items": [
       "<strong>Run now</strong> starts it at once. Press the trigger’s name to open its page, where the run appears under <strong>Recent deliveries</strong>.",
-      "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it.",
+      "<strong>Pause</strong> stops it until you press <strong>Resume</strong>. <strong>Edit</strong> changes it. Pausing a document trigger stops queued reviews from starting. When a schedule ends at its set time, its last scheduled run can still go ahead.",
       "A schedule set to run once moves under <strong>Done</strong> when its time has passed: one line with when it ran and how it ended. Press the line to open it. To run it again, press <strong>Edit</strong> on its page and give it a new time; it goes back among the live schedules.",
       "On an agent’s <strong>Triggers</strong> tab the live triggers are always all shown, above the done ones. The done list is paged; change pages at the bottom. In <strong>Automations</strong>, the <strong>Done</strong> filter shows them for the whole team.",
       "<strong>Delete trigger</strong> removes it for good. A trigger that has already run cannot be deleted; pause it instead.",

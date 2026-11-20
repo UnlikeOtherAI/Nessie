@@ -156,7 +156,7 @@
         "Press <strong>Done</strong>. They see it straight away under <strong>Shared with me</strong>; nobody has to approve it."
       ],
       "after": [
-        "Someone who can edit your document still cannot share, move, publish or delete it. Their changes are saved as versions under their name, and you publish them. Sharing a folder shares everything in it, including what is added later. Shared documents do not appear in the other person’s search."
+        "Someone who can edit your document still cannot share, move, publish or delete it. Their changes are saved as versions under their name, and you publish them. Sharing a folder includes later additions. Manage sharing in the document’s team. Recipients see only the documents and folder names they have access to. Shared documents do not appear in the other person’s search."
       ]
     },
     "links": {

@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie kysyy ennen kuin mitään muutetaan",
     "text": [
-      "Outlook-tapahtuman luominen, Teams-viestin lähettäminen, kanavalle kirjoittaminen, rivien lisääminen ja solujen muuttaminen odottavat kukin hyväksyntääsi. Kortti näyttää, mitä lähetetään tai kirjoitetaan, ja hyväksyntä tekee juuri sen. Jos hylkäät pyynnön tai se vanhenee, mitään ei lähetetä eikä muuteta."
+      "Outlook-tapahtuman luominen, Teams-viestin lähettäminen, kanavalle kirjoittaminen, rivien lisääminen ja solujen muuttaminen odottavat kukin hyväksyntääsi. Kortti näyttää, mitä lähetetään tai kirjoitetaan, ja hyväksyntä tekee juuri sen. Jos hylkäät pyynnön tai se vanhenee, mitään ei lähetetä eikä muuteta. Tarkista kortista sekä tiimi että kanava ennen kuin hyväksyt julkaisun Teams-kanavalle."
     ]
   },
   "words": {

@@ -156,7 +156,7 @@
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podijeljeno sa mnom</strong>; nitko ga ne mora odobriti."
       ],
       "after": [
-        "Osoba koja može uređivati vaš dokument i dalje ne može dijeliti, premještati, objavljivati ili brisati ga. Njezine promjene spremaju se kao verzije pod njezinim imenom, a vi ih objavljujete. Dijeljenje mape dijeli sve u njoj, uključujući ono što se kasnije doda. Dijeljeni dokumenti ne pojavljuju se u pretrazi druge osobe."
+        "Osoba koja može uređivati vaš dokument i dalje ne može dijeliti, premještati, objavljivati ili brisati ga. Njezine promjene spremaju se kao verzije pod njezinim imenom, a vi ih objavljujete. Dijeljenje mape obuhvaća i naknadno dodani sadržaj. Dijeljenjem upravljajte u timu kojem dokument pripada. Primatelji vide samo dokumente i nazive mapa kojima imaju pristup. Dijeljeni dokumenti ne pojavljuju se u pretrazi druge osobe."
       ]
     },
     "links": {
