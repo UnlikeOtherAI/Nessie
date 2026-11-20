@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import { AGENT_AVATAR_BACKGROUND_COLORS, AgentPortraitCardRequestSchema, AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { drawConfirmedPortrait } from '../../src/control/agent-portrait-card.js'
@@ -9,7 +11,7 @@ import { runAgentPortraitOfferTool } from '../../src/run/pa-tools/agent-portrait
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { admitLocalActor, runDatabaseTest } from './support.js'
 
-runDatabaseTest('a confirmed private portrait saves once and a recovered dispatch never draws again', async (t) => {
+const expectSingleDraw = async (t: TestContext, personal: boolean) => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: 'Portrait card' } })
   const person = await prisma.user.create({ data: { email: `portrait-${randomUUID()}@example.test` } })
@@ -24,9 +26,12 @@ runDatabaseTest('a confirmed private portrait saves once and a recovered dispatc
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Portraits' } })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: person.id } })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: person.id } })
-  const agent = await prisma.agent.create({ data: {
+  const agent = await prisma.agent.create({ data: personal ? {
     organizationId: organization.id, name: 'Personal Assistant', agentKind: 'personal_assistant', systemManaged: true,
     delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only',
+  } : {
+    organizationId: organization.id, name: 'Garden Helper', teamId: team.id, projectId: project.id,
+    ownerUserId: person.id, visibility: 'private',
   } })
   const speakingAgent = await prisma.agent.create({ data: {
     organizationId: organization.id, name: 'Designer', teamId: team.id, projectId: project.id,
@@ -36,7 +41,7 @@ runDatabaseTest('a confirmed private portrait saves once and a recovered dispatc
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Conversation' } })
   const trigger = await prisma.message.create({ data: {
-    content: 'Can I choose a picture for my Personal Assistant?', userId: person.id, role: 'user',
+    content: `Can I choose a picture for ${agent.name}?`, userId: person.id, role: 'user',
     threadId: thread.id, metadata: { authorship: 'person' },
   } })
   const run = await prisma.run.create({ data: {
@@ -68,6 +73,7 @@ runDatabaseTest('a confirmed private portrait saves once and a recovered dispatc
   let drawings = 0
   const deps = {
     prisma, config: { model: {} }, ledgerIdentity: null,
+    humanAuthorityAdmission: createUoaHumanAdmission(prisma, { uoaConfigured: false }),
     realtimeTransport: { publishWs: async () => {} },
     generateAvatar: async (input: Parameters<NonNullable<Parameters<typeof drawConfirmedPortrait>[0]['generateAvatar']>>[0]) => {
       drawings += 1
@@ -91,15 +97,27 @@ runDatabaseTest('a confirmed private portrait saves once and a recovered dispatc
   await drawConfirmedPortrait(deps, billing, job)
   await drawConfirmedPortrait(deps, billing, job)
   assert.equal(drawings, 1)
-  const portrait = await prisma.personalAssistantPortrait.findUniqueOrThrow({
+  const portrait = await prisma.personalAssistantPortrait.findUnique({
     where: { organizationId_userId: { organizationId: organization.id, userId: person.id } },
   })
-  assert.equal(portrait.userId, person.id)
-  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).avatarAttachmentId, null)
+  const savedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })
+  if (personal) {
+    assert.equal(portrait?.userId, person.id)
+    assert.equal(savedAgent.avatarAttachmentId, null)
+  } else {
+    assert.equal(portrait, null)
+    assert.ok(savedAgent.avatarAttachmentId)
+  }
 
   await prisma.agentCard.update({ where: { id: card.id }, data: { portraitRequest: { ...request, started: true } } })
   await drawConfirmedPortrait(deps, billing, job)
   assert.equal(drawings, 1)
   const recovered = await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })
   assert.equal(AgentPortraitCardRequestSchema.parse(recovered.portraitRequest).outcome, 'failed')
-})
+}
+
+runDatabaseTest('a confirmed Personal Assistant portrait saves once and a recovered dispatch never draws again',
+  (t) => expectSingleDraw(t, true))
+
+runDatabaseTest('a confirmed portrait for a regular agent uses the local owner’s saved authority',
+  (t) => expectSingleDraw(t, false))
