@@ -918,14 +918,16 @@
       "signature": "Firma aziendale"
     },
     "add": "Aggiungi indirizzo",
+    "connectPersonal": "Collega email personale",
     "back": "Torna agli indirizzi email",
-    "empty": "Nessun indirizzo email. Collega una casella nelle impostazioni o aggiungi un indirizzo del tuo team.",
-    "adminRequired": "Solo i proprietari e gli amministratori dell’organizzazione possono aggiungere indirizzi email. Chiedi a uno di loro se il tuo team ne ha bisogno.",
+    "empty": "Non ci sono ancora indirizzi email. Collega la tua email personale o aggiungi un indirizzo del team.",
+    "adminRequired": "Solo i proprietari e gli amministratori dell’organizzazione possono aggiungere indirizzi email del team.",
     "chooseTeam": "Scegli prima un team: un indirizzo email appartiene al team in cui stai lavorando.",
     "loading": "Caricamento degli indirizzi email…",
     "loadError": "Impossibile caricare gli indirizzi email.",
     "helpTitle": "Come funziona",
     "help": "I tuoi account email collegati e gli indirizzi condivisi di questo team. La posta personale rimane privata. Gli agenti devono avere già accesso e l’instradamento non modifica i permessi di invio.",
+    "personalHelp": "Collega la tua casella e apri il suo indirizzo per gestirne le impostazioni. La tua posta personale è privata.",
     "wizard": {
       "agentsTitle": "Quali agenti possono usarlo?",
       "agentsLead": "Scegli chi lavora in {{address}}. Ogni email che un agente invia da questo indirizzo attende la tua approvazione.",

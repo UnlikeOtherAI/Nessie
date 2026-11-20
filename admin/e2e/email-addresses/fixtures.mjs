@@ -24,6 +24,7 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
     mailbox: '55555555-5555-4555-8555-555555555555',
   }
   const accountId = `mailbox:${ids.mailbox}`
+  const accountReads = []
   const grantWrites = []
   const enrolments = []
   const allowed = new Map([[ids.agentA, false], [ids.agentB, false]])
@@ -109,8 +110,11 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
 
   const team = {
     callProvider: 'jitsi',
+    callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
     createdAt: now,
+    externallyManaged: false,
     id: ids.team,
+    memberCount: 1,
     name: 'Support',
     projectId: ids.project,
     viewerIsMember: true,
@@ -136,8 +140,10 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
     }
     if (pathname === '/api/accounts' && method === 'GET') {
       const scope = url.searchParams.get('scope')
+      accountReads.push(scope)
       const connected = base.connectAttempts.length > 0
       if (scope === 'me' && native) return json({ accounts: nativeAccounts() })
+      if (!admin && scope !== 'me') return route.fulfill({ status: 403 })
       return json({ accounts: scope === `team:${ids.team}` && connected ? [mailboxAccount()] : [] })
     }
     const nativeAccount = native ? nativeAccounts().find((account) => pathname.startsWith(`/api/accounts/${account.id}`)) : null
@@ -181,5 +187,5 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
     return base.respond(route, request)
   }
 
-  return { ...base, enrolments, grantWrites, ids, respond }
+  return { ...base, accountReads, enrolments, grantWrites, ids, respond }
 }

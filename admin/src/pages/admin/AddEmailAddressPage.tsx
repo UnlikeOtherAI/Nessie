@@ -23,7 +23,7 @@ export const AddEmailAddressPage = () => {
     else void navigate(EMAIL_ADDRESSES_PATH, { replace: true })
   }
   return <>
-    <EmailAddressesPage />
+    <EmailAddressesPage addingTeamAddress />
     {canManage && teamId ? (
       <EmailAddressWizard
         onCancel={toList}

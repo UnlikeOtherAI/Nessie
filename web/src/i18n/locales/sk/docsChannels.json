@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanály</strong> vypisuje každý kanál s <strong>Pridať kanál</strong> v hornej časti.",
       "V ponuke Clients má každý kanál vlastný riadok pod <strong>Schránka</strong> › <strong>Účty</strong>.",
-      "Mobilné čísla sú pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> a zdieľané e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>."
+      "Mobilné čísla sú pod <strong>Admin</strong> › <strong>Telefónne čísla</strong> a zdieľané e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. V zozname e-mailových adries otvorte svoju adresu a upravte jej nastavenia. Tímové e-mailové adresy a telefónne čísla môžu spravovať iba vlastníci a správcovia organizácie."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook a Instagram umožňujú odpoveď do 24 hodín od poslednej správy zákazníka.",
       "Agent chatu na webe číta iba priečinky, ktoré ste vybrali, bez ohľadu na to, čo ešte môže vidieť inde.",
       "Agent odošle najviac 8 automatických odpovedí za hodinu a 30 za deň do jednej konverzácie.",
-      "Schránky, ktoré pripojíte ako seba, cez <strong>Pripojiť schránku</strong> pod <strong>Schránky</strong>, sú vaša vlastná pošta. Nie sú to kanál tímu."
+      "Schránky, ktoré pripojíte ako seba, cez <strong>Pripojiť schránku</strong> pod <strong>Schránky</strong>, sú vaša vlastná pošta. Nie sú to kanál tímu. Ak je zoznam prázdny, vyberte <strong>Pripojiť prvú schránku</strong>."
     ]
   }
 }

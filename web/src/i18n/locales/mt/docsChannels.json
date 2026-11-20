@@ -10,7 +10,7 @@
     "items": [
       "<strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Kanali</strong> jelenka kull kanal, b’<strong>Żid kanal</strong> fuq nett.",
       "Fil-menu tal-Clients, kull kanal għandu r-ringiela tiegħu taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>.",
-      "In-numri tal-mobile jinsabu taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong>, u l-indirizzi tal-email kondiviżi taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>."
+      "In-numri tal-mobile jinsabu taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong>, u l-indirizzi tal-email kondiviżi taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. Iftaħ l-indirizz tiegħek fil-lista tal-indirizzi tal-email biex timmaniġġja s-settings tiegħu. Is-sidien u l-amministraturi tal-organizzazzjoni biss jistgħu jimmaniġġjaw l-indirizzi tal-email tat-tim u n-numri tat-telefon."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook u Instagram jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent.",
       "Aġent tal-chat tal-websajt jaqra biss il-folders li għażilt, kwalunkwe ħaġa oħra jista’ jaraha f’postijiet oħra.",
       "Aġent jibgħat sa 8 tweġibiet awtomatiċi kull siegħa u 30 kuljum lil konversazzjoni waħda.",
-      "Kaxxi tal-posta li tikkonnetti bħalek innifsek, bi <strong>Ikkonnetti kaxxa tal-posta</strong> taħt <strong>Kaxxi tal-posta</strong>, huma l-posta tiegħek. Mhumiex kanal tat-tim."
+      "Kaxxi tal-posta li tikkonnetti bħalek innifsek, bi <strong>Ikkonnetti kaxxa tal-posta</strong> taħt <strong>Kaxxi tal-posta</strong>, huma l-posta tiegħek. Mhumiex kanal tat-tim. Jekk il-lista hija vojta, agħżel <strong>Ikkonnetti l-ewwel kaxxa tal-posta tiegħek</strong>."
     ]
   }
 }
