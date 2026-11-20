@@ -391,7 +391,7 @@ conversation note, claim and update routes and tools share
   it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`
   requires `clients_write`, permission to edit the waiting email and its current revision.
 - `nessie_clients_outbox_list` (`clients_read`) reads one Clients › Outbox list
-  for the selected team with the reviewed revision. `nessie_clients_outbox_email_senders`
+  for the selected team with the reviewed revision. `nessie_clients_outbox_email_senders_list`
   (`clients_read`) lists the mailboxes the caller can send from. Use
   `nessie_clients_outbox_email_update` (`clients_write`) to save From, To and Cc,
   then `nessie_clients_outbox_email_send` (`clients_send`) to send or schedule
