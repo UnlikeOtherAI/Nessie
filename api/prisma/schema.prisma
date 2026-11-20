@@ -5748,7 +5748,7 @@ model RunCheckpoint {
   // the row carries only crash state; a later budget stop or suspension
   // overwrites `reason`/`note` in place and the row becomes continuable.
   crashState         Json?                           @map("crash_state")
-  // Lossless gzip for states above the inline JSON budget; same row and fence.
+  // Sealed crash state. Older workers wrote inline JSON or a gzip archive.
   crashStateArchive  Bytes?                          @map("crash_state_archive")
   // The `runs.executor_token` held by the executor that wrote `crashState`.
   // Every write above is conditional on the run STILL carrying this token, so a
