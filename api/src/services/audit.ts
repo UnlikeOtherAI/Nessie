@@ -231,7 +231,7 @@ export const toAuditLogRecord = (entry: AuditLogRow) => ({
   resourceId: entry.resourceId,
   outcome: entry.outcome,
   reason: entry.reason,
-  metadata: entry.metadata as Record<string, unknown> | null,
+  metadata: redactValue(entry.metadata) as Record<string, unknown> | null,
   requestId: entry.requestId,
   ipAddress: entry.ipAddress,
   userAgent: entry.userAgent,

@@ -50,7 +50,9 @@ runDatabaseTest('a kept screenshot reaches the prompt through its attachment, an
       encryptionSecret: ATTACHMENT_SECRET, fileService: world.fileService,
     }, world.upload(commandId, screenshot))
     assert.ok(stored)
-    const { toolCallId } = await prisma.executorCommand.findUniqueOrThrow({ where: { id: commandId }, select: { toolCallId: true } })
+    const { toolCallId } = await prisma.executorCommand.findUniqueOrThrow({
+      where: { id: commandId }, select: { toolCallId: true },
+    })
 
     // The terminal result as the daemon left it: a reference and a marker, no bytes.
     const digest = digestOf(screenshot)
@@ -103,14 +105,15 @@ runDatabaseTest('a kept screenshot reaches the prompt through its attachment, an
       runId: world.runId, taskId: task.id, threadId: world.threadId,
     }, executorToken, resumeState(transcript))
     assert.equal(written, 1)
-    const raw = await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: world.runId }, select: { crashState: true } })
-    const storedBytes = await collectStream((await world.fileService.openStream(stored.id, world.organizationId))!.stream)
-    const encoded = JSON.stringify(raw.crashState)
+    const resumed = await loadCrashCheckpoint(prisma, world.runId)
+    assert.ok(resumed)
+    const attachment = await world.fileService.openStream(stored.id, world.organizationId)
+    assert.ok(attachment)
+    const storedBytes = await collectStream(attachment.stream)
+    const encoded = JSON.stringify(resumed)
     assert.equal(encoded.includes(storedBytes.toString('base64').slice(0, 200)), false, 'no image bytes in the checkpoint')
     assert.equal(encoded.includes(screenshot.toString('base64').slice(0, 200)), false)
     assert.ok(encoded.includes(stored.id), 'the reference is')
-    const resumed = await loadCrashCheckpoint(prisma, world.runId)
-    assert.ok(resumed)
     assert.ok(resumed.messages.some((message) => isToolImagesMessage(message)))
 
     // Rehydrated from FileService, for this run.
@@ -121,7 +124,8 @@ runDatabaseTest('a kept screenshot reaches the prompt through its attachment, an
     assert.deepEqual(last.role === 'user' ? last.images : null, [{ dataBase64: storedBytes.toString('base64'), mime: 'image/png' }])
 
     // A transcript carried into another run reads nothing.
-    const foreign = await renderPromptImages(resumed.messages, { ...source, runId: randomUUID() }, { supportsVision: true })
+    const foreign = await renderPromptImages(resumed.messages, { ...source, runId: randomUUID() },
+      { supportsVision: true })
     const foreignLast = foreign.at(-1)!
     assert.equal(foreignLast.role === 'user' ? foreignLast.images : null, undefined)
     assert.match(foreignLast.content ?? '', /\(could not be loaded\)$/)
