@@ -41,6 +41,7 @@
     "via": "{{channel}} · připravil agent {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Kopie",
     "from": "Od",
     "title": "Proč tato zpráva",
     "to": "Komu",
@@ -62,6 +63,8 @@
     "openExternal": "{{title}} (otevře se na nové kartě)"
   },
   "message": {
+    "addressList": "E-mailové adresy oddělené čárkami",
+    "invalidAddresses": "Zadejte platné e-mailové adresy oddělené čárkami.",
     "label": "Zpráva k odeslání",
     "title": "Zpráva",
     "subject": "Předmět",

@@ -39,6 +39,7 @@
     "via": "{{channel}} · preparado por {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "De",
     "title": "Por qué este mensaje",
     "to": "Para",
@@ -60,6 +61,8 @@
     "openExternal": "{{title}} (se abre en una pestaña nueva)"
   },
   "message": {
+    "addressList": "Direcciones de correo separadas por comas",
+    "invalidAddresses": "Introduce direcciones de correo válidas separadas por comas.",
     "label": "El mensaje que se enviará",
     "title": "Mensaje",
     "subject": "Asunto",

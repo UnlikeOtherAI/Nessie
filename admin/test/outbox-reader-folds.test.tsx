@@ -116,7 +116,12 @@ test('the message comes before the reasoning, addressed, with every part open', 
       assert.ok(index >= 0, `"${needle}" is on the page`)
       return index
     }
-    assert.ok(at('crown@pub.example') < at('Subject'), 'the recipient comes before the words')
+    const recipient = container.querySelector<HTMLInputElement>('input[id$="-to"]')
+    const subject = container.querySelector<HTMLInputElement>('input[id$="-subject"]')
+    assert.ok(recipient && subject)
+    assert.equal(recipient.value, 'crown@pub.example')
+    assert.ok(recipient.compareDocumentPosition(subject) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      'the recipient comes before the words')
     assert.ok(at('sales@rush.example') < at('Subject'))
     assert.ok(at('Subject') < at('Why this message'), 'the message comes before the reasoning')
     assert.ok(at('Why Rush Sales chose them') < at('What it found'))
@@ -154,7 +159,7 @@ test('a part folded on one message stays folded on the next and after a reload',
 
     await unmount(root)
     root = await mount(container, item('forge', 'Tom Hale'))
-    assert.match(container.textContent ?? '', /forge@pub\.example/u)
+    assert.equal(container.querySelector<HTMLInputElement>('input[id$="-to"]')?.value, 'forge@pub.example')
     assert.deepEqual(openFolds(container), ['reason', 'evidence'], 'the next message keeps the fold')
 
     const reopened = fold(container, 'findings')
