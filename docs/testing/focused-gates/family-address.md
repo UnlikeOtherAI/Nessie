@@ -40,6 +40,9 @@ pnpm --filter @nessie/admin test:e2e:family-address
   manifest is the family one and the service worker's scope is `/app/`; and
   somebody already signed in who opens a crafted sign-up link is shown the
   name and nothing is created.
+- The installed-shell fixture restores a work team in Nessie Family, retries a
+  failed switch to an existing family and opens Family Chat. Reloading with
+  that family selected makes no further switch.
 
 The UI test and the journey never run in CI. Neither covers a real UOA: the
 provider's account chooser, whether UOA asks a brand-new person to found an

@@ -380,6 +380,9 @@ bootstrap. Signed-in people still see the missing-page screen for broken links.
 On a hosted app address under `/app`, an installed shell can identify just
 its origin. The admin resolves that address before starting the router so a
 signed-out launch opens sign-in under the same folder.
+If Nessie Family restores a work team and the signed-in person already belongs
+to a family, it uses the family entry to select that family through UOA before
+opening the shell.
 The legacy host remains served for them and for cached clients. They do not
 follow browser team addresses or use browser cookie handoffs. Removing their
 origin requires a separate native release and IPC/deep-link verification.

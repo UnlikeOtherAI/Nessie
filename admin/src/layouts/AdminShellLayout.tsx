@@ -3,12 +3,14 @@ import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
 } from '../components/features/billing/BillingAccessNotice'
 import { alertsBadgeCount } from '../facades/billing/access-view'
+import { RedirectRoute } from '../navigation/RedirectRoute'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../lib/opening-team'
+import { FAMILY_SIGN_UP_PATH } from '../lib/family-sign-up'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
@@ -22,7 +24,7 @@ import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDraw
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
 import { isDesktopApp } from '../lib/desktop';
-import { isReactNativeWebView } from '../lib/native-shell';
+import { isReactNativeWebView, nativeInterfaceApp } from '../lib/native-shell';
 import {
   useMobileLayout,
   useNativeAndroidApp,
@@ -126,6 +128,13 @@ export const AdminShellLayout = () => {
     // A program's sign-in link is carried through /login and back
     // (navigation/sign-in-continuation.ts); every other arrival starts over.
     return <Navigate to="/login" replace state={signInContinuationState(location)} />;
+  }
+
+  // A restored session can still select a work team. Open a family the person
+  // already belongs to through the same authorised switch as the family entry.
+  if (!family && nativeInterfaceApp()?.interface === 'family'
+    && me.uoaTeams?.some((team) => team.interface === 'family')) {
+    return <RedirectRoute to={FAMILY_SIGN_UP_PATH} />;
   }
 
   return (
