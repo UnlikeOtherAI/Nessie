@@ -82,7 +82,7 @@
       "Eksekusi terjadwal melaporkan hanya saat ada pengecualian. Jika tidak ada hal baru, agen dapat selesai tanpa memposting.",
       "Pemicu pada Asisten Pribadi Anda hanya milik Anda dan hanya memposting dalam percakapan Anda sendiri dengannya.",
       "Agen bawaan tidak memiliki pemicu sendiri; mintalah Asisten Pribadi Anda atau salah satu agen Anda.",
-      "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>.",
+      "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Jalankan alur kerja di editor untuk memperbarui contoh keluaran tiap langkah bagi tim yang dipilih.",
       "Untuk percakapan, persetujuan, dan menghentikan eksekusi, lihat <conversations>bekerja dengan agen</conversations>."
     ]
   },

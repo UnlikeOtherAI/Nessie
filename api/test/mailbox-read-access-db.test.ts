@@ -5,7 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { canReadMailboxMessage } from '../src/services/mailbox-read-access.js'
-import { listMailboxMessages } from '../src/services/mailbox.js'
+import { createMailboxMessage, listMailboxMessages } from '../src/services/mailbox.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -54,6 +54,13 @@ databaseTest('queue history preserves source, team and agent privacy for organis
   assert.equal(await canReadMailboxMessage(prisma, {
     ...actor, tenant: { ...actor.tenant, teamId: randomUUID() },
   }, readable.id), false)
+  await assert.rejects(createMailboxMessage(prisma, actor, {
+    body: 'Retained note', threadId: sourceThread.id,
+  }), /Mailbox thread not found/)
+  const created = await createMailboxMessage(prisma, actor, {
+    body: 'Retained note', threadId: fixture.threadId,
+  })
+  assert.equal(created.channelId, fixture.channelId)
   await prisma.agent.update({
     where: { id: fixture.agentId }, data: { visibility: 'private', ownerUserId: fixture.insiderId },
   })

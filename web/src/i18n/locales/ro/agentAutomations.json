@@ -82,7 +82,7 @@
       "O rulare programată raportează doar excepțiile. Când nu există nimic nou, agentul poate termina fără să publice.",
       "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră și publică numai în conversația dvs. cu el.",
       "Agenții încorporați nu au declanșatoare proprii; cereți asistentului dvs. personal sau unuia dintre agenții dvs.",
-      "Fluxurile de lucru și joburile în lot se află alături de declanșatoare, în <strong>Admin</strong> → <strong>Automatizări</strong>.",
+      "Fluxurile de lucru și joburile în lot se află alături de declanșatoare, în <strong>Admin</strong> → <strong>Automatizări</strong>. Rulați fluxul de lucru în editor pentru a actualiza exemplele de rezultate ale pașilor pentru echipa selectată.",
       "Pentru conversații, aprobări și oprirea unei rulări, vedeți <conversations>lucrul cu un agent</conversations>."
     ]
   },

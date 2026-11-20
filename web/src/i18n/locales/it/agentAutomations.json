@@ -82,7 +82,7 @@
       "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
       "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
       "Gli agenti integrati non hanno trigger propri; chiedi al tuo Assistente personale o a uno dei tuoi agenti.",
-      "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>.",
+      "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>. Esegui il flusso di lavoro nell’editor per aggiornare gli esempi dei risultati dei passaggi per il team selezionato.",
       "Per conversazioni, approvazioni e l’interruzione di un’esecuzione, vedi <conversations>lavorare con un agente</conversations>."
     ]
   },

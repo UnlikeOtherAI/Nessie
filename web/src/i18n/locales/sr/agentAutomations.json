@@ -82,7 +82,7 @@
       "Zakazano izvršavanje javlja samo izuzetke. Kada nema ičega novog, agent može da završi bez objavljivanja.",
       "Okidači na vašem Ličnom asistentu samo su vaši i objavljuju samo u vašem razgovoru sa njim.",
       "Ugrađeni agenti nemaju sopstvene okidače; umesto toga pitajte svog Ličnog asistenta ili nekog od svojih agenata.",
-      "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>.",
+      "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>. Покрените ток рада у уређивачу да бисте освежили примере резултата корака за изабрани тим.",
       "Za razgovore, odobrenja i zaustavljanje izvršavanja pogledajte <conversations>rad sa agentom</conversations>."
     ]
   },

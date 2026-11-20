@@ -82,7 +82,7 @@
       "En planlagt kjøring rapporterer ved avvik. Når det ikke er noe nytt, kan agenten avslutte uten å legge ut noe.",
       "Utløsere på din Personlige assistent er bare dine, og legger bare ut meldinger i din egen samtale med den.",
       "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",
-      "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>.",
+      "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet.",
       "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
     ]
   },

@@ -82,7 +82,7 @@
       "Ajastatud käivitus annab aru erandi korral. Kui uut pole, võib agent lõpetada ilma sõnumit postitamata.",
       "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
       "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
-      "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>.",
+      "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Käivita töövoog redaktoris, et värskendada valitud tiimi töövoosammude näidisväljundeid.",
       "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
   },

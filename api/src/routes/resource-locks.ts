@@ -53,6 +53,9 @@ export const registerResourceLockRoutes = (app: FastifyInstance, deps: RouteDeps
     const lock = await acquireResourceLock(prisma, actorContext.tenant.organizationId, {
       ...body, teamId: selectedTeamIdOf(actorContext.tenant),
     })
+    if (lock === 'reference_not_found') {
+      return sendApiError(reply, 404, 'RESOURCE_LOCK_REFERENCE_NOT_FOUND', 'Lock reference not found')
+    }
     if (lock === 'agent_not_found') {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply

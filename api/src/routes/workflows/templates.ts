@@ -1,3 +1,4 @@
+import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -239,6 +240,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
     const samples = await getWorkflowTemplateStepSamples(
       prisma,
       actorContext.tenant.organizationId,
+      selectedTeamIdOf(actorContext.tenant),
       workflowTemplateId,
     )
     if (!samples) {
@@ -268,6 +270,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       const result = await recordWorkflowStepSamples(
         prisma,
         actorContext.tenant.organizationId,
+        selectedTeamIdOf(actorContext.tenant),
         {
           stepOutputs: body.stepOutputs,
           workflowInstallationId: body.workflowInstallationId,

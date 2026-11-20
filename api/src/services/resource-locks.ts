@@ -1,3 +1,4 @@
+import { validateWorkflowRunReferences, WorkflowReferenceError } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere } from '@nessie/db'
 import {
@@ -73,7 +74,7 @@ export const acquireResourceLock = async (
     /** The selected team: a lock is taken only for an agent working in it. */
     teamId: string
   },
-): Promise<ResourceLockRecord | null | 'agent_not_found'> => {
+): Promise<ResourceLockRecord | null | 'agent_not_found' | 'reference_not_found'> => {
   // Another team's agent answers exactly as a missing one.
   if (!await prisma.agent.count({
     where: { id: input.agentId, organizationId, ...agentWorkingInTeamWhere(input.teamId) },
@@ -91,6 +92,15 @@ export const acquireResourceLock = async (
         hashtext(${input.resourcePath})
       )
     `
+
+    try {
+      await validateWorkflowRunReferences(tx, organizationId, input.teamId, {
+        planId: input.planId, parentRunId: input.runId,
+      })
+    } catch (error) {
+      if (error instanceof WorkflowReferenceError) return 'reference_not_found' as const
+      throw error
+    }
 
     const conflictingLock = await tx.resourceLock.findFirst({
       where: {
@@ -128,6 +138,7 @@ export const acquireResourceLock = async (
     })
   })
 
+  if (lock === 'reference_not_found') return lock
   return lock ? mapResourceLock(lock) : null
 }
 

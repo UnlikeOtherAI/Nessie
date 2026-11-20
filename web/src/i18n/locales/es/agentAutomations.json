@@ -82,7 +82,7 @@
       "Una ejecución programada informa solo de las excepciones. Cuando no hay nada nuevo, el agente puede terminar sin publicar nada.",
       "Los disparadores de tu Personal Assistant son solo tuyos y publican únicamente en tu conversación con él.",
       "Los agentes integrados no tienen disparadores propios; pídeselos a tu Personal Assistant o a uno de tus agentes.",
-      "Los flujos de trabajo y los trabajos por lotes conviven con los disparadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>.",
+      "Los flujos de trabajo y los trabajos por lotes conviven con los disparadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>. Ejecuta el flujo de trabajo en el editor para actualizar los ejemplos de resultados de los pasos del equipo seleccionado.",
       "Para conversaciones, aprobaciones y detener una ejecución, consulta <conversations>trabajar con un agente</conversations>."
     ]
   },
