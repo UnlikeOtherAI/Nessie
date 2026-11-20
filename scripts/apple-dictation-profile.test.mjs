@@ -32,6 +32,14 @@ test('rejects profiles without every requested production iCloud capability', ()
   }
 })
 
+test('Nessie app profiles must also authorize each associated domain', () => {
+  const options = { ...request, associatedDomains: ['applinks:app.nessie.works', 'applinks:*.nessie.works'] }
+  assert.throws(() => validateAppleProfile(profile(), options), /Associated Domains/)
+  assert.throws(() => validateAppleProfile({ ...profile(), associatedDomains: ['applinks:app.nessie.works'] }, options),
+    /Associated Domains/)
+  assert.doesNotThrow(() => validateAppleProfile({ ...profile(), associatedDomains: ['*'] }, options))
+})
+
 test('all Mac distribution variants preflight and embed their own profile', async () => {
   for (const file of ['desktop/src-tauri/tauri.macos.conf.json', 'desktop/src-tauri/tauri.appstore.conf.json',
     'native/dictation-app/tauri.macos.conf.json']) {

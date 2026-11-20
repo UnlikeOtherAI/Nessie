@@ -13,6 +13,8 @@ import { SettingsSidebarNav } from '../../src/layouts/admin-shell/SettingsSideba
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { ExternalAuthProvider } from '../../src/providers/ExternalAuthProvider'
+import { ExternalAuthRouterBridge } from '../../src/bridges/ExternalAuthRouterBridge'
 import '../../src/styles.css'
 
 const account: AccountRecord = {
@@ -106,7 +108,7 @@ const Fixture = () => {
         pathname={location.pathname}
       /> : <SettingsSidebarNav pathname={location.pathname} />}
     </div>
-    <main className="min-w-0 flex-1"><Routes>
+    <main className="min-w-0 flex-1"><ExternalAuthRouterBridge /><Routes>
       <Route path="/chat/google-cards" element={<ChatCards />} />
       <Route path="/admin" element={null} />
       <Route path="/admin/agents" element={null} />
@@ -126,6 +128,6 @@ const root = document.getElementById('root')
 if (!root) throw Error('Missing fixture root')
 createRoot(root).render(<QueryClientProvider client={queryClient}>
   <AuthSessionProvider><ApiClientProvider client={client}>
-    <BrowserRouter><Fixture /></BrowserRouter>
+    <ExternalAuthProvider><BrowserRouter><Fixture /></BrowserRouter></ExternalAuthProvider>
   </ApiClientProvider></AuthSessionProvider>
 </QueryClientProvider>)

@@ -8,7 +8,7 @@ import type {
   CommsProvidersResponse,
   CommsResourceToggle,
 } from '../../lib/api-client'
-import type { CommsCapabilityId } from '@nessie/schemas'
+import type { CommsCapabilityId, CommsConnectionStartRequest } from '@nessie/schemas'
 import { commsKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -82,6 +82,7 @@ export const useCommsConnection = (id: string | null) => {
  */
 export type StartCommsConnectionInput = {
   provider: CommsProvider
+  nativeReturn?: CommsConnectionStartRequest['nativeReturn']
   /**
    * Come back to this address of the team's own app after consent instead of
    * Settings › Accounts (the server refuses any other address).
@@ -109,6 +110,7 @@ export const useStartCommsConnection = () => {
       if (normalized.connectionId) body.connectionId = normalized.connectionId
       if (normalized.loginHint) body.loginHint = normalized.loginHint
       if (normalized.returnTo) body.returnTo = normalized.returnTo
+      if (normalized.nativeReturn) body.nativeReturn = normalized.nativeReturn
       return apiClient.post<CommsConnectionStartResponse>(
         `/api/comms/connections/${normalized.provider}/start`,
         body,

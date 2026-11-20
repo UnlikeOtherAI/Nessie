@@ -32,6 +32,10 @@
       "types": "./src/remote-address.ts",
       "default": "./dist/remote-address.js"
     },
+    "./native-hosted-link": {
+      "types": "./src/native-hosted-link.ts",
+      "default": "./dist/native-hosted-link.js"
+    },
     "./team-interface": {
       "types": "./src/team-interface.ts",
       "default": "./dist/team-interface.js"

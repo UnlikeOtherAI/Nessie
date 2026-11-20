@@ -118,7 +118,7 @@
       "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí.",
       "Keď agent nemôže niečo otvoriť, pretože na to potrebuje účet, napríklad odkaz na súbor v súkromnom repozitári, ponúkne pripojenie v karte. Vyberte aplikáciu a prihláste sa priamo v karte; použiť ju môžete len vy. Ak vaša požiadavka toto pripojenie potrebuje, agent pokračuje, len čo začne fungovať.",
       "Karta navrhuje aplikácie vytvorené alebo skontrolované Nessie, vlastné aplikácie vašej organizácie a aplikácie, ktoré už máte pripojené. Aplikáciu, ktorú Nessie neskontrolovala, navrhne len vtedy, keď ju vydáva priamo tvorca danej služby, a agent vám povie, že ju Nessie neskontrolovala.",
-      "Gmail, Google Calendar, Google Meet a Outlook Mail nájdete aj v <strong>Aplikáciách</strong> a agent ich môže navrhnúť v tejto karte. <strong>Pripojiť</strong> otvorí v Nessie stránku Google Workspace alebo Microsoft 365, kde sa prihlásite. Agent medzitým nečaká: povedzte mu, keď bude účet pripojený, a bude pokračovať."
+      "Gmail, Google Calendar, Google Meet a Outlook Mail nájdete aj v <strong>Aplikáciách</strong> a agent ich môže navrhnúť v tejto karte. <strong>Pripojiť</strong> otvorí v Nessie stránku Google Workspace alebo Microsoft 365, kde sa prihlásite. Po pripojení účtu vás aplikácia Nessie vráti do konverzácie, z ktorej ste začali. Agent medzitým nečaká: povedzte mu, keď bude účet pripojený, a bude pokračovať."
     ]
   },
   "files": {

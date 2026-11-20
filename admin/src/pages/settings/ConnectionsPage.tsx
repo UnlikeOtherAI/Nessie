@@ -21,7 +21,7 @@ import type { PageHeaderAction } from '../../components/shared/ResponsivePageHea
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
 import { useAccounts } from '../../facades/accounts/hooks'
-import { useStartCommsConnection } from '../../facades/connections/hooks'
+import { useAuthorizeCommsConnection } from '../../facades/connections/authorization'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
@@ -76,7 +76,7 @@ const ConnectedAccounts = () => {
   const { t: settingsT } = useTranslation('settings')
   const { me } = useAuthSession()
   const accounts = useAccounts('me')
-  const start = useStartCommsConnection()
+  const start = useAuthorizeCommsConnection()
   const [tab, setTab] = useTabParam('tab', CONNECTION_TABS, DEFAULT_CONNECTION_TAB)
   const { notice, showNotice } = useConnectionLanding(tab, setTab)
 
@@ -88,8 +88,7 @@ const ConnectedAccounts = () => {
 
   const connectSlack = async () => {
     try {
-      const result = await start.mutateAsync('slack')
-      window.location.assign(result.authorizeUrl)
+      await start.authorize({ provider: 'slack' })
     } catch {
       showNotice({ message: t('page.slackConnectFailed'), tab: 'chat' })
     }

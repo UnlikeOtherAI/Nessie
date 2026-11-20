@@ -6,6 +6,11 @@
   <string>23B7GTLBN7.com.unlikeotherai.nessie</string>
   <key>com.apple.developer.team-identifier</key>
   <string>23B7GTLBN7</string>
+  <key>com.apple.developer.associated-domains</key>
+  <array>
+    <string>applinks:app.nessie.works</string>
+    <string>applinks:*.nessie.works</string>
+  </array>
   <key>com.apple.security.app-sandbox</key>
   <true/>
   <key>com.apple.security.network.client</key>

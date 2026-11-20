@@ -9,7 +9,7 @@ import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider
 import { startExternalSignIn } from '../../lib/external-auth'
 import { hasWebExternalAuthCallback } from '../../lib/external-auth-callback'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
-import { tenantTeamSwitchNeeded } from './tenant-team-switch'
+import { tenantTeamSwitchNeeded } from '../../lib/tenant-team-switch'
 import type { TenantTeam } from '../../facades/team/tenant-host'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {

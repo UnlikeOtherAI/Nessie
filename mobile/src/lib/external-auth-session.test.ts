@@ -58,6 +58,18 @@ test('the family app addresses every terminal result to its own scheme', () => {
   )
 })
 
+test('connector consent needs its own callback and the state actually returned by Nessie', () => {
+  const callback = 'nessie://consent/callback'
+  const complete = (url: string) => mapExternalAuthSessionResult({ type: 'success', url }, callback, 'expected', true)
+  const success = `${callback}?state=expected&connected=google`
+  assert.deepEqual(complete(success), { kind: 'callback', callbackUrl: success })
+  for (const url of [
+    `${callback}?connected=google`,
+    `${callback}?state=other&connected=google`,
+    `${CALLBACK}?state=expected&code=secret`,
+  ]) assert.equal(complete(url).kind, 'error')
+})
+
 test('the auth session waits for the return the page asked for, and only this app\'s own', () => {
   // A page older than per-app sign-in names none and asked the provider for Nessie's.
   assert.equal(externalAuthSessionCallbackUrl(undefined, FAMILY_CALLBACK), CALLBACK)
