@@ -5,12 +5,22 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const authorizationUrl = 'https://accounts.google.com/o/oauth2/v2/auth?state=fixture'
 
+export const installGoogleFixtureSession = async context => {
+  await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'google-permissions-fixture'))
+  await context.route('**/api/auth/me', (route) => route.fulfill({ json: { data: {
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    context: { bootstrapMode: false, channelId: null, organizationId: 'demo', projectId: null, teamId: 'design' },
+    session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
+    user: { id: 'alex', displayName: 'Alex', email: 'alex@example.test', roleIds: ['member'] },
+  } } }))
+}
+
 export const runNativeConversationReturn = async ({ browser, html }) => {
   for (const platform of ['ios', 'android']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
     try {
+      await installGoogleFixtureSession(context)
       await context.addInitScript((platform) => {
-        localStorage.setItem('nessie.admin.token', 'google-permissions-fixture')
         window.__nessieNativeAdminOrigin = location.origin
         window.__nessieNativeShell = { app: 'nessie', consentReturn: true, platform }
         window.ReactNativeWebView = { postMessage: (value) => {
@@ -18,12 +28,6 @@ export const runNativeConversationReturn = async ({ browser, html }) => {
           if (message.type === 'nessie:external-auth') sessionStorage.setItem('fixture-launch', value)
         } }
       }, platform)
-      await context.route('**/api/auth/me', (route) => route.fulfill({ json: { data: {
-        auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
-        context: { bootstrapMode: false, channelId: null, organizationId: 'demo', projectId: null, teamId: 'design' },
-        session: { issuedAt: '2026-10-12T00:00:00Z', sessionId: 'session' },
-        user: { id: 'alex', displayName: 'Alex', email: 'alex@example.test', roleIds: ['member'] },
-      } } }))
       await context.route(/\/(?:chat|settings)\//, (route) => route.request().isNavigationRequest()
         ? route.fulfill({ body: html, contentType: 'text/html' }) : route.continue())
       const page = await context.newPage()
@@ -75,6 +79,7 @@ export const runNativeGoogleJourneys = async ({ browser, html, screenshots }) =>
   ]) {
     const context = await browser.newContext({ viewport, hasTouch: true, locale: 'en-GB' })
     const errors = []
+    await installGoogleFixtureSession(context)
     await context.addInitScript(() => {
       window.ReactNativeWebView = { postMessage: (value) => {
         const message = JSON.parse(value)

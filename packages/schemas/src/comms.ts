@@ -257,10 +257,6 @@ export type CommsConnectionListResponse = z.infer<
   typeof CommsConnectionListResponseSchema
 >
 
-/**
- * Optional body for `POST /api/comms/connections/:provider/start`. An empty
- * body keeps the pre-catalog behaviour: the provider's default capability set.
- */
 export const NativeCommsReturnSchema = z.object({
   app: z.enum(['nessie', 'family']),
   transport: z.enum(['session', 'browser']),
@@ -268,6 +264,10 @@ export const NativeCommsReturnSchema = z.object({
 }).strict()
 export type NativeCommsReturn = z.infer<typeof NativeCommsReturnSchema>
 
+/**
+ * Optional body for `POST /api/comms/connections/:provider/start`. An empty
+ * body keeps the pre-catalog behaviour: the provider's default capability set.
+ */
 export const CommsConnectionStartRequestSchema = z.object({
   /**
    * Capability ids to request, from the provider's catalog: Google's or
