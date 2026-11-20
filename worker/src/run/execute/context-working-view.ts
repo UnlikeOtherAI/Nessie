@@ -70,7 +70,15 @@ export const compactWorkingContext = async (manifest: ContextManifest, allowance
       const compacted = span.allowance > 0 ? await runContextCompaction({ messages,
         targetTokens: span.allowance, generateNote }) : null
       const next = trimConversationToFit(compacted ?? messages, span.allowance)
+      const byFirstMessage = new Map(span.blocks.map(block => [block.messages[0], block]))
       for (const [index, group] of groupMessages(next).entries()) {
+        // Groups kept verbatim retain their source receipts and original purpose.
+        const original = byFirstMessage.get(group[0])
+        if (original && group.length === original.messages.length
+          && group.every((message, offset) => message.role !== 'system' && message === original.messages[offset])) {
+          blocks.push(original)
+          continue
+        }
         blocks.push(admitContextBlock({ id: `compact:${manifest.revision + 1}:${spanIndex}:${index}`,
           scope: manifest.scope, kind: 'working', retention: 'editable', trust: 'derived', sources,
           messages: group.map(message => message.role === 'system' ? { role: 'user',

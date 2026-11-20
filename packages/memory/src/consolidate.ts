@@ -25,7 +25,6 @@ import {
 import { attachConsolidationDisclosureSources } from './consolidation-disclosure-sources.js'
 import { parseAndVerifyMemoryConsolidationJobPayload } from './consolidation-origin.js'
 import {
-  appliedToAgentDocument,
   audienceOf,
   embedWrites,
   isSharedAgent,
@@ -64,7 +63,6 @@ export type ConsolidationRunContext = {
   trigger_message_id: string | null
   /** Who the agent belongs to: a private agent's memories stay with its owner. */
   agent_kind?: string | null
-  agent_owner_user_id?: string | null
   agent_visibility?: string | null
 }
 
@@ -96,23 +94,6 @@ export type ConsolidationMemoryCandidate = Omit<ExtractedConsolidationCandidate,
 /** Run statuses that file an episode without an extraction call. */
 const UNSUCCESSFUL_RUN_STATUSES = new Set(['failed', 'cancelled'])
 
-/**
- * A durable preference about how a private agent works, stated by its owner,
- * to merge into its `personality.md` or `AGENTS.md` as a new version through
- * the agent page's field authority. True when it landed; false leaves it the
- * person's own preference memory.
- */
-export type AgentPreferenceWrite = (input: {
-  about: string | null
-  agentId: string
-  document: 'instructions' | 'personality'
-  organizationId: string
-  runId: string
-  teamId: string
-  text: string
-  userId: string
-}) => Promise<boolean>
-
 export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
   threadTailLimit?: number
 }
@@ -121,8 +102,6 @@ export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
   /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
   learnedDocumentsEnabled?: boolean
-  /** The agent-document writer; without it an agent preference stays personal. */
-  applyAgentPreference?: AgentPreferenceWrite
   /**
    * The person whose delegation admits this run's memories to the memory
    * service, for an agent whose memory is on there: every memory filed is
@@ -211,8 +190,7 @@ const loadRunContext = async (
        team.project_id,
        channel_project.team_id AS owning_team_id,
        agent.agent_kind::text AS agent_kind,
-       agent.visibility::text AS agent_visibility,
-       agent.owner_user_id AS agent_owner_user_id
+       agent.visibility::text AS agent_visibility
      FROM runs AS r
      JOIN agents AS agent
        ON agent.id = r.agent_id
@@ -357,7 +335,7 @@ export const consolidateRunMemories = async (
   const writes: MemoryWrite[] = []
   let refusedWidenings = 0
   for (const candidate of candidates) {
-    const planned = planMemoryWrites(candidate, { messages, run, shared })
+    const planned = planMemoryWrites(candidate, messages)
     if (shared && candidate.classification && planned.widen) {
       const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
       const labels = [candidate.about ?? '', candidate.learning?.descriptor ?? '',
@@ -377,16 +355,11 @@ export const consolidateRunMemories = async (
   const embeddings = await embedWrites(config, origin, writes.map((write) => write.text))
   const captured: ConsolidatedRunMemory[] = []
   let duplicateCount = 0
-  let documentUpdates = 0
   let repeatsUpdated = 0
   let supersededCount = 0
   let teamShared = 0
 
   for (const [index, write] of writes.entries()) {
-    if (await appliedToAgentDocument(config.applyAgentPreference, write, { run, runId: payload.runId, teamId })) {
-      documentUpdates += 1
-      continue
-    }
     const audience = audienceOf(write, run, teamId)
     const embedding = embeddings[index] ?? null
     const merge = await decideMemoryMerge(config.pool, {
@@ -473,7 +446,7 @@ export const consolidateRunMemories = async (
     candidateCount: candidates.length,
     captured,
     classified: shared,
-    documentUpdates,
+    documentUpdates: 0,
     duplicateCount,
     refusedWidenings,
     repeatsUpdated,

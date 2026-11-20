@@ -44,11 +44,10 @@ const beck = agent('22222222-2222-2222-2222-222222222222', 'Beck')
 const systemPromptOf = (messages: ModelMessage[]): string =>
   messages.find((m) => m.role === 'system')?.content ?? ''
 
-// The following marker appears verbatim inside rule 3's text, so "is any agent
-// annotated?" must key off the agent-description form, which ends in a colon
-// (`[already participating in this thread]: <summary>`) rather than the rule's
-// prose. Positive per-agent checks use `"<Name>".*<marker>` on the same line.
-const ANNOTATION = /\[already participating in this thread\]:/
+const followingNames = (content: string): string[] => {
+  const { roster } = JSON.parse(content.split('\n')[0]!) as { roster: Array<{ name: string; following: boolean }> }
+  return roster.filter(agent => agent.following).map(agent => agent.name)
+}
 
 // ── selectFollowingAgentIds predicate ─────────────────────────────────────
 
@@ -256,7 +255,8 @@ test('a following agent is annotated so the model keeps it engaged', async () =>
   const model = makeModel(
     JSON.stringify({ action: 'reply', agentId: aria.id }),
     (messages) => {
-      captured = systemPromptOf(messages)
+      assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+      captured = messages.find(message => message.role === 'user')?.content ?? ''
     },
   )
   const decisions = await decideAgentEngagement(model, {
@@ -267,8 +267,7 @@ test('a following agent is annotated so the model keeps it engaged', async () =>
     followingAgentIds: [aria.id],
   })
   // Aria (following) is flagged; Beck (not following) is not.
-  assert.match(captured, /"Aria".*already participating in this thread/)
-  assert.doesNotMatch(captured, /"Beck".*already participating in this thread/)
+  assert.deepEqual(followingNames(captured), ['Aria'])
   assert.deepEqual(decisions, [{ action: 'reply', agentId: aria.id }])
 })
 
@@ -291,7 +290,8 @@ test('two following agents still yield at most one non-mention reply', async () 
   const model = makeModel(
     JSON.stringify({ action: 'reply', agentId: beck.id }),
     (messages) => {
-      captured = systemPromptOf(messages)
+      assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+      captured = messages.find(message => message.role === 'user')?.content ?? ''
     },
   )
   const decisions = await decideAgentEngagement(model, {
@@ -302,8 +302,7 @@ test('two following agents still yield at most one non-mention reply', async () 
     followingAgentIds: [aria.id, beck.id],
   })
   // Both are marked as participating, but the decision selects exactly one.
-  assert.match(captured, /"Aria".*already participating in this thread/)
-  assert.match(captured, /"Beck".*already participating in this thread/)
+  assert.deepEqual(followingNames(captured), ['Aria', 'Beck'])
   assert.equal(decisions.length, 1)
   assert.deepEqual(decisions, [{ action: 'reply', agentId: beck.id }])
 })
@@ -313,7 +312,8 @@ test('two following agents still yield at most one non-mention reply', async () 
 test('with no follow set the prompt carries no following annotation', async () => {
   let captured = ''
   const model = makeModel(JSON.stringify({ action: 'none' }), (messages) => {
-    captured = systemPromptOf(messages)
+    assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+    captured = messages.find(message => message.role === 'user')?.content ?? ''
   })
   await decideAgentEngagement(model, {
     agents: [aria],
@@ -323,13 +323,14 @@ test('with no follow set the prompt carries no following annotation', async () =
     // PA DMs pass no followingAgentIds; behavior must match the pre-feature path.
     followingAgentIds: [],
   })
-  assert.doesNotMatch(captured, ANNOTATION)
+  assert.deepEqual(followingNames(captured), [])
 })
 
 test('a follow id absent from the agent list is not annotated', async () => {
   let captured = ''
   const model = makeModel(JSON.stringify({ action: 'none' }), (messages) => {
-    captured = systemPromptOf(messages)
+    assert.doesNotMatch(systemPromptOf(messages), /Aria|Beck/)
+    captured = messages.find(message => message.role === 'user')?.content ?? ''
   })
   await decideAgentEngagement(model, {
     agents: [aria],
@@ -339,7 +340,7 @@ test('a follow id absent from the agent list is not annotated', async () => {
     // Beck follows the thread but is not a candidate here — must be ignored.
     followingAgentIds: [beck.id],
   })
-  assert.doesNotMatch(captured, ANNOTATION)
+  assert.deepEqual(followingNames(captured), [])
 })
 
 // ── Reply placement is judged by the model, never by inspecting the text ───
