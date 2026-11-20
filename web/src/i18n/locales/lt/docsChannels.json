@@ -10,7 +10,7 @@
     "items": [
       "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> išvardija kiekvieną kanalą, o viršuje — <strong>Pridėti kanalą</strong>.",
       "Klientų meniu kiekvienas kanalas turi savo eilutę po <strong>Gautieji</strong> › <strong>Paskyros</strong>.",
-      "Mobilieji numeriai yra <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, o bendri el. pašto adresai — <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>."
+      "Mobilieji numeriai yra <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, o bendri el. pašto adresai — <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Norėdami tvarkyti nustatymus, el. pašto adresų sąraše atidarykite savo adresą. Komandos el. pašto adresus ir telefono numerius gali tvarkyti tik organizacijos savininkai ir administratoriai."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook ir Instagram leidžia atsakyti per 24 valandas nuo paskutinės kliento žinutės.",
       "Svetainės pokalbio agentas skaito tik aplankus, kuriuos pasirinkote, kad ir ką galėtų matyti kitur.",
       "Agentas siunčia ne daugiau nei 8 automatinius atsakymus per valandą ir 30 per dieną vienam pokalbiui.",
-      "Pašto dėžutės, kurias prijungiate kaip save, pridedamos skiltyje <strong>Pašto dėžutės</strong> su <strong>Prijungti pašto dėžutę</strong>, yra jūsų asmeninis paštas. Jos nėra komandos kanalas."
+      "Pašto dėžutės, kurias prijungiate kaip save, pridedamos skiltyje <strong>Pašto dėžutės</strong> su <strong>Prijungti pašto dėžutę</strong>, yra jūsų asmeninis paštas. Jos nėra komandos kanalas. Jei sąrašas tuščias, pasirinkite <strong>Prijungti pirmąją pašto dėžutę</strong>."
     ]
   }
 }

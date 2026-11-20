@@ -285,14 +285,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    // The selected team's shared email addresses, beside its phone numbers and for the same people:
-    // added through one guided flow, then given to the agents that work in them. A team's address is
-    // the team's, so the list is the selected team's and never another's.
+    // Anyone can open their own email settings. Team addresses are managed
+    // by organisation owners and admins for the selected team.
     id: 'emailAddresses',
     heading: 'Email addresses',
     leading: { icon: 'mail' },
     items: [
-      { path: '/admin/email-addresses', label: 'Email addresses', leading: { icon: 'mail' }, visibleTo: ownerOrAdmin },
+      { path: '/admin/email-addresses', label: 'Email addresses', leading: { icon: 'mail' } },
     ],
   },
   {

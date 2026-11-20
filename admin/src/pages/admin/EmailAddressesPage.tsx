@@ -1,8 +1,10 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
+import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import {
   ADD_EMAIL_ADDRESS_PATH,
   emailAddressPath,
@@ -15,42 +17,61 @@ import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../co
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { teamAccountsScope, useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 const EMAIL_TABS = ['addresses', 'signature'] as const
+const PERSONAL_TABS = ['addresses'] as const
 
 /**
- * Admin › Email addresses: the selected team's shared addresses, beside its
- * phone numbers. A row is the team's mailbox account from the one accounts
- * read (`GET /api/accounts?scope=team:<id>`), opened on the one account page;
- * Add email address starts the guided flow. The list is the selected team's
- * because a team's address is the team's — the server connects one only for
- * the team the person is working in.
+ * Admin › Email addresses: personal accounts for everyone and the selected
+ * team's shared addresses for its administrators, using the same account page.
  */
-export const EmailAddressesPage = () => {
+export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAddress?: boolean }) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useOpenRoute()
+  const compactActions = useNavigationLayout() === 'single'
   const { me } = useAuthSession()
-  const canManage = useIsOrganizationAdmin()
+  const isAdmin = useIsOrganizationAdmin()
   const teamId = me?.context.teamId ?? null
+  const canManageTeam = isAdmin && Boolean(teamId)
   const teams = useTeams()
   const teamName = teams.data?.find((team) => team.id === teamId)?.name
-  const accounts = useAccounts(teamId ? teamAccountsScope(teamId) : '', canManage && Boolean(teamId))
-  const personal = useAccounts('me', canManage && Boolean(teamId))
-  const addresses = [...(accounts.data?.accounts ?? []), ...(personal.data?.accounts ?? [])]
+  const shared = useAccounts(teamId ? teamAccountsScope(teamId) : '', canManageTeam)
+  const personal = useAccounts('me')
+  const addresses = [...(canManageTeam ? shared.data?.accounts ?? [] : []), ...(personal.data?.accounts ?? [])]
     .filter((account) => account.purpose === 'mail' && (account.kind === 'mailbox' || account.kind === 'comms'))
   const inventory = {
-    isError: accounts.isError || personal.isError,
-    isLoading: accounts.isLoading || personal.isLoading,
-    refetch: () => Promise.all([accounts.refetch(), personal.refetch()]),
+    isError: personal.isError || (canManageTeam && shared.isError),
+    isLoading: personal.isLoading || (canManageTeam && shared.isLoading),
+    refetch: () => canManageTeam ? Promise.all([personal.refetch(), shared.refetch()]) : personal.refetch(),
   }
   const rail = useHelpRail('email-addresses')
-  const ready = canManage && Boolean(teamId)
-  const [tab, selectTab] = useTabParam('tab', EMAIL_TABS, 'addresses')
+  const [tab, selectTab] = useTabParam('tab', canManageTeam ? EMAIL_TABS : PERSONAL_TABS, 'addresses')
+  const [connectingPersonal, setConnectingPersonal] = useState(false)
+  const actions: PageHeaderAction[] = tab === 'addresses' ? [{
+    compact: compactActions,
+    icon: 'mail',
+    id: 'connect-personal-email',
+    label: t('emailAddresses.connectPersonal'),
+    onSelect: () => setConnectingPersonal(true),
+    primary: !canManageTeam,
+    priority: 1,
+  }] : []
+  if (canManageTeam && tab === 'addresses') actions.unshift({
+    compact: compactActions,
+    icon: 'plus',
+    id: 'add-email-address',
+    label: t('emailAddresses.add'),
+    onSelect: () => void navigate(ADD_EMAIL_ADDRESS_PATH),
+    primary: true,
+    priority: 2,
+  })
 
   return (
     <HelpRailLayout
@@ -58,25 +79,21 @@ export const EmailAddressesPage = () => {
       open={rail.open}
       rail={(
         <HelpRail id="email-addresses-help" onClose={() => rail.setOpen(false)}>
-          <HelpRailSection title={t('emailAddresses.helpTitle')}>{t('emailAddresses.help')}</HelpRailSection>
+          <HelpRailSection title={t('emailAddresses.helpTitle')}>
+            {t(canManageTeam ? 'emailAddresses.help' : 'emailAddresses.personalHelp')}
+          </HelpRailSection>
         </HelpRail>
       )}
       wide={rail.wide}
     >
       <ScreenHeader
-        actions={ready && tab === 'addresses' ? [{
-          id: 'add-email-address',
-          label: t('emailAddresses.add'),
-          onSelect: () => void navigate(ADD_EMAIL_ADDRESS_PATH),
-          primary: true,
-          priority: 1,
-        }] : []}
+        actions={actions}
         leading={<Icon name="mail" />}
-        subtitle={ready && teamName ? t('emailAddresses.subtitle', { team: teamName }) : undefined}
+        subtitle={canManageTeam && teamName ? t('emailAddresses.subtitle', { team: teamName }) : undefined}
         title={t('emailAddresses.title')}
       />
       <PageBody>
-        <div className="flex min-w-0 items-center justify-between gap-3">
+        {canManageTeam ? (
           <TabBar
             ariaLabel={t('emailAddresses.title')}
             items={[
@@ -86,10 +103,11 @@ export const EmailAddressesPage = () => {
             onChange={selectTab}
             value={tab}
           />
-        </div>
-        {!canManage ? <p>{t('emailAddresses.adminRequired')}</p>
-          : !teamId ? <p>{t('emailAddresses.chooseTeam')}</p>
-          : tab === 'signature' ? <CompanySignaturePanel />
+        ) : null}
+        {addingTeamAddress && !canManageTeam ? (
+          <p>{t(isAdmin ? 'emailAddresses.chooseTeam' : 'emailAddresses.adminRequired')}</p>
+        ) : null}
+        {tab === 'signature' ? <CompanySignaturePanel />
           : (
             <QueryState
               errorLabel={t('emailAddresses.loadError')}
@@ -99,7 +117,7 @@ export const EmailAddressesPage = () => {
               {() => (
                 <AccountsList
                   accounts={addresses}
-                  empty={<EmptyState>{t('emailAddresses.empty')}</EmptyState>}
+                  empty={<EmptyState>{t(canManageTeam ? 'emailAddresses.empty' : 'page.emailEmpty')}</EmptyState>}
                   label={t('emailAddresses.title')}
                   pathFor={emailAddressPath}
                 />
@@ -107,6 +125,7 @@ export const EmailAddressesPage = () => {
             </QueryState>
           )}
       </PageBody>
+      <ConnectMailboxDialog onClose={() => setConnectingPersonal(false)} open={connectingPersonal} />
     </HelpRailLayout>
   )
 }

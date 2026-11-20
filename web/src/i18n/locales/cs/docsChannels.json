@@ -10,7 +10,7 @@
     "items": [
       "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> vypisuje každý kanál a nahoře je <strong>Přidat kanál</strong>.",
       "V menu Klientů má každý kanál vlastní řádek pod <strong>Schránka</strong> › <strong>Účty</strong>.",
-      "Mobilní čísla jsou pod <strong>Admin</strong> › <strong>Telefonní čísla</strong> a sdílené e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>."
+      "Mobilní čísla jsou pod <strong>Admin</strong> › <strong>Telefonní čísla</strong> a sdílené e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. V seznamu e-mailových adres otevřete svou adresu a upravte její nastavení. Týmové e-mailové adresy a telefonní čísla mohou spravovat pouze vlastníci a správci organizace."
     ]
   },
   "before": {
@@ -151,7 +151,7 @@
       "Facebook a Instagram dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka.",
       "Agent chatu na webu čte jen složky, které jste zvolili, ať by mohl vidět cokoli jiného.",
       "Agent odešle nejvýše 8 automatických odpovědí za hodinu a 30 za den jedné konverzaci.",
-      "Schránky, které připojíte na svůj vlastní účet tlačítkem <strong>Připojit schránku</strong> v části <strong>Schránky</strong>, jsou vaše osobní pošta. Nejsou to týmový kanál."
+      "Schránky, které připojíte na svůj vlastní účet tlačítkem <strong>Připojit schránku</strong> v části <strong>Poštovní schránky</strong>, jsou vaše osobní pošta. Nejsou to týmový kanál. Pokud je seznam prázdný, zvolte <strong>Připojte první schránku</strong>."
     ]
   }
 }

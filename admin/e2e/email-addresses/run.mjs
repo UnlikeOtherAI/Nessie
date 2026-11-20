@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 import { createEmailAddressFixtures } from './fixtures.mjs'
-import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin } from '../connected-mail/servers.mjs'
+import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -98,6 +98,7 @@ const run = async () => {
   }
 
   try {
+    await warmAdmin(browser, '/admin/email-addresses')
     for (const viewport of ['desktop', 'phone']) {
       await check(`${viewport}: an empty list says what to do and adds the address through every step`, async () => {
         const fixture = createEmailAddressFixtures()
@@ -159,7 +160,7 @@ const run = async () => {
           await shot('07-native-inventory')
           await gmail.click()
           await page.waitForURL(/\/admin\/email-addresses\/comms:/)
-          await page.getByRole('combobox', { name: 'Inbox', exact: true }).waitFor()
+          await page.getByRole('button', { name: 'Whole mailbox', exact: true }).waitFor()
           await shot('08-native-settings')
         } finally { await close() }
       })
@@ -199,19 +200,51 @@ const run = async () => {
       }
     })
 
-    await check('a member is told who manages addresses and offered no way to add one', async () => {
-      const fixture = createEmailAddressFixtures({ admin: false })
-      const { close, page, shot } = await newPage(fixture)
-      try {
-        await openList(page)
-        await page.getByText('Only organisation owners and admins can add email addresses.', { exact: false }).waitFor()
-        assert(await page.getByRole('button', { name: 'Add address' }).count() === 0,
-          'a member was offered Add address')
-        await shot('06-member')
-      } finally {
-        await close()
-      }
-    })
+    for (const viewport of ['desktop', 'phone']) {
+      await check(`${viewport}: a member can open personal email settings from Admin`, async () => {
+        const fixture = createEmailAddressFixtures({ admin: false, native: true })
+        const { close, page, shot } = await newPage(fixture, viewport)
+        try {
+          await page.goto(`${adminUrl}/admin`, { timeout: FIRST_PAGE_TIMEOUT_MS })
+          const adminMenu = page.getByRole('navigation', { name: 'Admin', exact: true })
+          await adminMenu.getByRole('link', { name: 'Email addresses', exact: true }).click()
+          await page.waitForURL(/\/admin\/email-addresses$/)
+          const gmail = page.getByRole('button', { name: 'Open My Gmail', exact: true })
+          await gmail.waitFor()
+          const personal = page.getByRole('button', { name: 'Connect personal email', exact: true })
+          await personal.waitFor()
+          assert(await page.getByRole('heading', { name: 'Email addresses', exact: true }).first()
+            .evaluate((title) => title.scrollWidth <= title.clientWidth), 'The email settings title was clipped')
+          assert(await adminMenu.getByRole('link', { name: 'Phone numbers', exact: true }).count() === 0,
+            'Phone numbers appeared for a member')
+          assert(await page.getByRole('button', { name: 'Add address' }).count() === 0,
+            'A member saw the team setup action')
+          await shot('06-member')
+          await personal.click()
+          const chooser = page.getByRole('dialog', { name: 'Connect a mailbox' })
+          await chooser.waitFor()
+          await page.keyboard.press('Escape')
+          await chooser.waitFor({ state: 'detached' })
+
+          await gmail.click()
+          const folderActions = page.getByRole('button', { name: 'Whole mailbox', exact: true })
+          await folderActions.click()
+          await page.getByRole('menuitemradio', { name: 'No action' }).waitFor()
+          await page.goto(`${adminUrl}/admin/email-addresses?tab=signature`)
+          await gmail.waitFor()
+          assert(await page.getByRole('tab', { name: 'Company signature' }).count() === 0,
+            'A member could open the company signature')
+          await page.goto(`${adminUrl}/admin/email-addresses/new`)
+          await page.getByText('Only organisation owners and admins can add team email addresses.').waitFor()
+          assert(await page.getByRole('dialog', { name: 'Connect email' }).count() === 0,
+            'A member could open the team setup wizard by URL')
+          assert(fixture.accountReads.length > 0 && fixture.accountReads.every((scope) => scope === 'me'),
+            'A member requested account records outside their own scope')
+        } finally {
+          await close()
+        }
+      })
+    }
   } finally {
     await browser.close()
     await admin.stop()
