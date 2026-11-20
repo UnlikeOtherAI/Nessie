@@ -1,3 +1,5 @@
+import { isAuthSessionRevoked } from '../services/auth-session-registry.js'
+import { hasActiveUserSession } from '../services/refresh-session-management.js'
 import type { ServerResponse } from 'node:http'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -76,6 +78,7 @@ export const createRealtimeHub = async (input: {
   const entitlements = createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority)
   const {
     deliverNotification,
+    sessions, threadConnectionStillEntitled, canReadUserReplay, resetConnectionGates,
     documentConnections,
     subscribeDocumentEvents,
     threadSseConnections,
@@ -83,6 +86,13 @@ export const createRealtimeHub = async (input: {
     wsConnections,
   } = createWsNotificationDelivery({
     ...input,
+    isSessionActive: async (userId, sessionId) => {
+      const [active, revoked] = await Promise.all([
+        hasActiveUserSession(input.prisma, userId, sessionId),
+        isAuthSessionRevoked(input.prisma, sessionId),
+      ])
+      return active && !revoked
+    },
     invalidatePersonDisplays: async (scopes) => {
       const ids = [...new Set(scopes.flatMap(scope => scope.kind === 'team' ? [scope.organizationId] : []))]
       if (!ids.length) return
@@ -105,6 +115,8 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
+      sessions, canReadUserReplay, resetConnectionGates,
+      canReadThread: threadConnectionStillEntitled,
       canReadTeam: (connection) => connection.teamId
         ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
           selectedTeamId: connection.teamId, teamId: connection.teamId,
@@ -154,6 +166,7 @@ export const createRealtimeHub = async (input: {
     const parsedLastEventId = Number(lastEventId ?? '0')
     const connection: ThreadSseConnection = {
       kind: 'thread',
+      sessionId: typeof request === 'string' ? undefined : request.sessionId,
       channelId: null,
       lastSequence: Number.isFinite(parsedLastEventId) ? parsedLastEventId : 0,
       pending: [],
@@ -185,6 +198,7 @@ export const createRealtimeHub = async (input: {
   ): Promise<UserSseConnection> => {
     const connection: UserSseConnection = {
       kind: 'user',
+      sessionId: request.sessionId,
       channelIds: new Set(request.channelIds),
       hydrating: true,
       lastEventId: parseLastRealtimeEventId(lastEventId),
@@ -325,8 +339,10 @@ export const createRealtimeHub = async (input: {
      * already written the durable revocation and invalidated its own cache;
      * this only removes the other replicas' TTL wait.
      */
-    publishSessionRevocation: (sessionId: string): Promise<void> =>
-      transport.publishSessionRevocation(sessionId),
+    publishSessionRevocation: (sessionId: string): Promise<void> => {
+      sessions.revoke(sessionId)
+      return transport.publishSessionRevocation(sessionId)
+    },
     /** Tell every process to drop the UOA decisions it holds for one UOA organisation, or all for `null`. */
     publishUoaChange: (organizationId: string | null): Promise<void> =>
       transport.publishUoaChange(organizationId),

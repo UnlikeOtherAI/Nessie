@@ -24,6 +24,7 @@ export type SseResponseSink = {
 
 export type ThreadSseConnection = {
   kind: 'thread'
+  sessionId?: string
   lastSequence: number
   pending: Extract<RealtimeNotificationPayload, { kind: 'sse' }>[]
   response: SseResponseSink
@@ -46,6 +47,7 @@ export type ThreadSseConnection = {
 
 export type AddThreadSseConnectionInput = {
   kind: 'thread'
+  sessionId?: string
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
   /**
@@ -61,11 +63,12 @@ export type AddThreadSseConnectionInput = {
 
 export type UserSseConnection = {
   kind: 'user'
+  sessionId?: string
   channelIds: Set<string>
   hydrating: boolean
   lastEventId: bigint
   organizationId: string
-  pending: RealtimeReplayEvent[]
+  pending: (RealtimeReplayEvent & { scopes?: WsScope[] })[]
   response: SseResponseSink
   scopes: WsScope[]
   /**
@@ -109,6 +112,7 @@ export type WsConnection = {
 
 export type AddUserSseConnectionInput = {
   kind: 'user'
+  sessionId?: string
   channelIds: string[]
   organizationId: string
   scopes: WsScope[]

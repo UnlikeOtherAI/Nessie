@@ -133,13 +133,14 @@ const threadEvent = (threadId: string, sequence: number): ThreadStreamEvent => (
   ts: new Date().toISOString(),
 })
 
+const recipient = parseUserId(randomUUID())
 const userEvent = (id: bigint): RealtimeReplayEvent => ({
   channelId: null,
   createdAt: new Date(),
   eventType: 'alert.created',
   id,
   payload: { data: {}, event: 'alert.created', ts: new Date().toISOString(), type: 'event' },
-  recipientUserId: null,
+  recipientUserId: recipient,
 })
 
 const buildHub = async () =>
@@ -221,7 +222,7 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
           channelIds: [],
           organizationId: parseOrganizationId(randomUUID()),
           scopes: [],
-          userId: parseUserId(randomUUID()),
+          userId: recipient,
         },
         recorder.sink,
       )
@@ -296,7 +297,7 @@ test('a truncated user replay writes a gap frame that carries no id', async () =
           channelIds: [],
           organizationId: parseOrganizationId(randomUUID()),
           scopes: [],
-          userId: parseUserId(randomUUID()),
+          userId: recipient,
         },
         recorder.sink,
       )

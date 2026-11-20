@@ -31,7 +31,7 @@ const THREAD_ID = '00000000-0000-4000-8000-000000000004'
 const TEAM_ID = '00000000-0000-4000-8000-000000000005'
 
 const actorContext: AuthorizedActionContext = {
-  actionContext: { requestId: 'request-1' },
+  actionContext: { requestId: 'request-1', sessionId: '40000000-0000-4000-8000-000000000007' },
   actor: { actorId: USER_ID, actorType: 'user', roles: ['member'] },
   tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 } as unknown as AuthorizedActionContext
@@ -168,6 +168,7 @@ test(`a ${uoaIdentity ? 'UOA' : 'local'} member receives live replies until revo
       teamId: TEAM_ID,
       threadId: THREAD_ID,
       userId: USER_ID,
+      sessionId: actorContext.actionContext.sessionId,
       uoaIdentity,
     })
 
