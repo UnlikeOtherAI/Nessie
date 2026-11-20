@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Når Kanaler-menyen viser at det ikke finnes samtaler ennå, velger du Ny samtale for å åpne assistenten og skrive din første melding.",
     "title": "Start en samtale",
     "steps": [
       "Åpne agenten fra menyen, eller trykk på <strong>Åpne samtale</strong> på agentens side.",
