@@ -5,6 +5,7 @@ import { readTenantHandoffUrl } from '../../lib/browser-handoff'
 import { FAMILY_SETUP_PATH } from '../../lib/family-sign-up'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import type { InvitationTarget } from '../../lib/invitation-return'
+import { nativeTeamInterface } from '../../lib/native-shell'
 import { openingTeamIdentity } from '../../lib/opening-team'
 import { clearPendingExternalAuthMatching, matchesRetry,
   readPendingExternalAuth, rememberTeamAuthorizationRetry } from '../../lib/pkce'
@@ -35,8 +36,11 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
   // Somebody who has just joined a family starts at its setup: their own
   // email and calendar, or only Welcome for a child. The team's interface is
   // read from the person's own directory, never from the invitation link.
-  const landingPath = me?.uoaTeams?.some((team) => team.organizationId === organizationId
-    && team.teamId === teamId && team.interface === 'family') ? FAMILY_SETUP_PATH : undefined
+  const teamInterface = me?.uoaTeams?.find((team) => team.organizationId === organizationId
+    && team.teamId === teamId)?.interface
+  const appInterface = nativeTeamInterface()
+  const differentApp = Boolean(teamInterface && appInterface && teamInterface !== appInterface)
+  const landingPath = teamInterface === 'family' ? FAMILY_SETUP_PATH : undefined
 
   useEffect(() => {
     const leave = () => { invitationAttempt = null }
@@ -56,7 +60,7 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
   }, [])
 
   useEffect(() => {
-    if (!organizationId || !teamId || !userId || sessionState !== 'authenticated'
+    if (differentApp || !organizationId || !teamId || !userId || sessionState !== 'authenticated'
       || startupSettled === false || returnedFromHistory) return
     const slot = readCurrentAccountSlot()
     const href = window.location.href
@@ -104,9 +108,11 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
       abandoned = true
       if (window.location.href !== href && invitationAttempt === current) invitationAttempt = null
     }
-  }, [organizationId, teamId, userId, providerId, sessionState, startupSettled, retry, returnedFromHistory,
-    readCurrentAccountSlot, readCurrentUserId, switchUoaTeam, landInTeam, signInTheme, landingPath])
+  }, [differentApp, organizationId, teamId, userId, providerId, sessionState, startupSettled,
+    retry, returnedFromHistory, readCurrentAccountSlot, readCurrentUserId,
+    switchUoaTeam, landInTeam, signInTheme, landingPath])
 
+  if (differentApp) return <TeamEntryFailure />
   if (!target || failed) return <TeamEntryFailure onRetry={target ? () => {
     invitationAttempt = null
     setReturnedFromHistory(false)

@@ -42,7 +42,8 @@ pnpm --filter @nessie/admin test:e2e:family-address
   name and nothing is created.
 - The installed-shell fixture restores a work team in Nessie Family, retries a
   failed switch to an existing family and opens Family Chat. Reloading with
-  that family selected makes no further switch.
+  that family selected makes no further switch. It also checks both installed
+  apps with an account that only has teams for the other interface.
 
 The UI test and the journey never run in CI. Neither covers a real UOA: the
 provider's account chooser, whether UOA asks a brand-new person to found an
