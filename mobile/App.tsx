@@ -81,7 +81,7 @@ import type { NativeShellMessage } from './src/lib/native-shell-message'
 import { handleDictationMessage } from './src/lib/local-dictation'
 import { handleNativeShellMessage } from './src/lib/native-shell-message-handler'
 import { applyNativeTabIndexChange } from './src/lib/native-tab-index-change'
-import { nativeVoiceCallStateScript, type VoicePage } from './src/lib/native-voice-call'
+import { nativeVoiceCallStateScript, nativeVoiceStartRefused, type VoicePage } from './src/lib/native-voice-call'
 import { createNativeWebviewActions } from './src/lib/native-webview-actions'
 import {
   dismissNativeNotificationCards,
@@ -442,8 +442,15 @@ const Shell = (): React.JSX.Element => {
       runScript,
       setAppIcon: changeAppIcon,
       setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted, msg.ownerKey!).catch(() => undefined),
-      startNativeVoiceCall: (provisioning) => void startNativeVoiceCall({ ...provisioning, ownerKey: msg.ownerKey! })
-        .catch(() => undefined),
+      startNativeVoiceCall: (provisioning) => {
+        const page = voicePage.current
+        if (!page) return
+        void startNativeVoiceCall({ ...provisioning, ownerKey: page.ownerKey }).catch(() => {
+          // A late rejection belongs only to the document that placed this call.
+          const state = nativeVoiceStartRefused(page.ownerKey, getActiveNativeVoiceCallState())
+          runScript(nativeVoiceCallStateScript(state, page, new URL(ADMIN_URL).origin))
+        })
+      },
       screenActiveRef,
       setCurrentPath,
       setIndex,

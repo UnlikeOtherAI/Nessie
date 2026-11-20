@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   isVoiceCallControlMessage,
   isVoiceCallStartMessage,
+  nativeVoiceStartRefused,
   nativeVoiceCallStateScript,
   NATIVE_VOICE_CALL_STATE_EVENT,
 } from './native-voice-call'
@@ -53,6 +54,19 @@ test('another bridge message is not a call', () => {
 test('both in-call controls are recognised', () => {
   assert.equal(isVoiceCallControlMessage({ type: 'nessie:voice-call-end' }), true)
   assert.equal(isVoiceCallControlMessage({ type: 'nessie:voice-call-mute', muted: true }), true)
+})
+
+test('a refused start displays failure to the initiating caller and preserves their active call', () => {
+  const active = { ownerKey: 'caller-A', agentName: 'Private agent', assistantSpeaking: true,
+    error: null, liveAssistantText: 'Private text', muted: false, phase: 'live' as const, startedAt: 12 }
+  assert.equal(nativeVoiceStartRefused('caller-A', active), active)
+  const refused = nativeVoiceStartRefused('caller-B', active)
+  assert.equal(refused.phase, 'failed')
+  assert.ok(refused.error)
+  assert.equal(refused.ownerKey, 'caller-B')
+  assert.equal(refused.liveAssistantText, '')
+  assert.equal(refused.agentName, null)
+  assert.equal(nativeVoiceCallStateScript(refused, { ownerKey: 'caller-A', generation: 'later' }, 'https://admin.test'), '')
 })
 
 test('state is serialized only for the active caller and checked against the receiving document', () => {
