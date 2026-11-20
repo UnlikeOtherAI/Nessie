@@ -10,7 +10,6 @@ import { renderProcedureMarkdown } from '@remember-ninja/learning'
 
 import { fileServiceFor } from '../../src/run/file-service.js'
 import { createMemoryCandidateExtractor } from '../../src/run/memory-candidate-extraction.js'
-import { createAgentPreferenceWriter } from '../../src/run/agent-preference-document.js'
 import {
   buildRunMemoryConsolidationJobPayload,
   executeRunMemoryConsolidationJob,
@@ -191,15 +190,7 @@ const consolidate = async (
   answer: (input: ConsolidationExtractionInput) => unknown,
 ) => {
   const asked: ConsolidationExtractionInput[] = []
-  const writer = createAgentPreferenceWriter({ prisma,
-    origin: RunMemoryConsolidateJobPayloadSchema.parse(payload).origin })
   await executeRunMemoryConsolidationJob({
-    applyAgentPreference: async input => {
-      try { return await writer(input) } catch (error) {
-        console.error('Fixture preference write refused:', error instanceof Error ? error.message : String(error))
-        throw error
-      }
-    },
     candidateExtractor: async (input) => {
       asked.push(input)
       return answer(input)
@@ -410,7 +401,7 @@ const WORKING_PREFERENCE = (messageId: string) => ({
   }],
 })
 
-runDatabaseTest('a stated working preference becomes a personality.md version for the owner\'s private agent', async (t) => {
+runDatabaseTest('an inferred working preference stays private recall for its owner', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const { ids, payload } = await completedRun(prisma, s, {
       agentId: s.privateAgentId,
@@ -418,23 +409,16 @@ runDatabaseTest('a stated working preference becomes a personality.md version fo
       channelId: s.homeRoomId,
       turns: [{ from: s.ceoId, text: 'From now on always answer me in bullet points.' }, { from: null, text: 'Will do.' }],
     })
-    await consolidate(prisma, pool, payload, () => WORKING_PREFERENCE(ids[0]!))
-
+    const extracted = WORKING_PREFERENCE(ids[0]!)
+    extracted.candidates[0]!.sourceMessageIds.push(ids[1]!)
+    await consolidate(prisma, pool, payload, () => extracted)
     const core = await readCanonicalAgentCore(prisma, fileServiceFor(prisma), {
       agentId: s.privateAgentId, organizationId: s.organizationId,
     })
-    assert.ok(core, 'the core was written')
-    assert.match(core.speakingStyle, /^Plain and direct\./u, 'what was there is kept')
-    assert.match(core.speakingStyle, /\*\*answer format:\*\* Answer Petra in bullet points\./u)
-    const page = await prisma.agentCoreDocument.findFirstOrThrow({
-      where: { agentId: s.privateAgentId, role: 'working_rules' },
-      select: { page: { select: { versions: { select: { authorId: true, versionNumber: true } } } } },
-    })
-    assert.ok(page.page.versions.length >= 2, 'a new version, not an overwrite')
-    assert.ok(page.page.versions.every((version) => version.authorId === s.ceoId), 'applied as its owner')
-    // Applied to the document, it is not also kept as a loose preference memory.
+    assert.equal(core, null)
     const thoughts = await thoughtsOf(pool, s.organizationId)
-    assert.ok(!thoughts.some((thought) => thought.metadata?.['kind'] === 'preference'))
+    assert.ok(thoughts.some(row => row.content === extracted.candidates[0]!.content
+      && row.audience_type === 'user' && row.audience_id === s.ceoId))
   })
 })
 

@@ -341,11 +341,7 @@ export const prepareRunExecution = async (
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
       executorReach: admission.executorReach,
-      replyPlan: buildOneOnOnePlanBlock(
-        context.oneOnOnePlan,
-        conversation.find((turn) => turn.id === context.oneOnOnePlan?.earlier?.messageId)?.content
-          ?? null,
-      ),
+      replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       routing: {
         hasDelegate: resolvedToolIds.has('delegate'),

@@ -288,9 +288,12 @@ test('the to-do facts block is structural and never copies the conversation into
   })
   const system = systemContent(messages)
 
-  assert.match(system, /To-do facts:/)
-  assert.match(system, /templateId=template-1/)
-  assert.match(system, /progress=2\/4/)
+  assert.doesNotMatch(system, /Weekly check|This week/)
+  assert.match(system, /To-dos through/)
+  const inventory = messages.find(message => message.role === 'user' && message.content?.startsWith('To-do facts:'))?.content ?? ''
+  assert.match(inventory, /Weekly check/)
+  assert.match(inventory, /templateId=template-1/)
+  assert.match(inventory, /progress=2\/4/)
   assert.doesNotMatch(system, /à l'arrache/)
 })
 

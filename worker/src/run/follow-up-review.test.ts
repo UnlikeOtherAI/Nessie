@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { admitContextBlock, createContextManifest } from '@deep/agent'
+import { mapMessagesToResponses } from '@nessie/runtime/responses-input'
+import { projectProviderView, withContextOrigins } from './execute/context-message-origin.js'
 import type { InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
@@ -250,6 +253,8 @@ test('a repaired review can correct a false posting-tool refusal and finish the 
     runInference: async (messages) => {
       turns += 1
       if (turns === 1) return response('I cannot post without a sending tool.')
+      assert.equal(messages.at(-1)?.role, 'user')
+      assert.ok(!messages.some(message => message.role === 'system' && message.content.includes('Nessie delivers the answer automatically')))
       assert.match(messages.at(-1)?.content ?? '', /Nessie delivers the answer automatically/)
       return response('Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
     },
@@ -441,4 +446,39 @@ test('a conversation update is read as work, never as the person\'s newest reque
     assert.ok(evidence.workThisTurn.some((turn: { content: string | null }) => turn.content?.includes('faktura')))
     return response('{"needsFollowUp":false,"reason":"Licence count answered."}')
   }, transcript, '14 seats for the whole team.', [])
+})
+
+test('a restored working view preserves the request and review evidence through Responses serialization', async () => {
+  const scope = { principal: 'fixture', team: 'fixture', work: 'fixture' }
+  const sources = [{ id: 'fixture', version: '1', hash: 'fixture' }]
+  const source = [
+    coverProviderInputComponent({ role: 'system', content: 'Agent configuration.' } as const, 'prompt_system'),
+    coverProviderInputComponent({ role: 'user', content: 'March totals.' } as const, 'conversation'),
+    coverProviderInputComponent({ role: 'user', content: 'A remembered preference.' } as const, 'memory'),
+    coverProviderInputComponent({ role: 'user', content: 'April totals.' } as const, 'steering_message'),
+    coverProviderInputComponent({ role: 'user', content: 'A room update.' } as const, 'conversation_update'),
+  ]
+  const blocks = source.map((message, index) => withContextOrigins(admitContextBlock({
+    id: String(index), scope, sources, messages: [message],
+    trust: index === 0 ? 'platform' : 'user', retention: index === 0 ? 'protected' : 'editable',
+    kind: index === 0 ? 'instructions' : 'exchange',
+  }), [message], index === 1 ? 0 : -1))
+  const legacyMemory = admitContextBlock({ id: 'group:fixture:memory:previous', messages: [
+    { role: 'user', content: 'An older remembered preference.' },
+  ], scope, sources, trust: 'user', retention: 'editable', kind: 'exchange' })
+  const manifest = createContextManifest({ scope, revision: 1, strategy: 'standard', policyRevision: '1',
+    blocks: [legacyMemory, ...blocks] })
+  const restored = projectProviderView(JSON.parse(JSON.stringify(manifest)))
+  await reviewFollowUp(async (messages) => {
+    const wire = mapMessagesToResponses(messages, { vision: false })
+    assert.doesNotMatch(wire.instructions ?? '', /April totals|March totals|room update/)
+    assert.equal(wire.input.length, 1)
+    const item = wire.input[0]!
+    assert.ok('role' in item && item.role === 'user')
+    const evidence = JSON.parse(String(item.content[0]!.text))
+    assert.equal(evidence.latestRequest.content, 'April totals.')
+    assert.deepEqual(evidence.conversationBeforeRequest.map((m: ProviderMessage) => m.content), ['March totals.'])
+    assert.deepEqual(evidence.workThisTurn.map((m: ProviderMessage) => m.content), ['A room update.'])
+    return response('{"needsFollowUp":false,"reason":"April totals provided."}')
+  }, restored, 'April totals provided.', [])
 })

@@ -51,7 +51,7 @@ test('to-do facts use the pinned query caps and report every omitted durable fac
   const block = buildAgentTodoFactsBlock(facts)
 
   assert.ok(block)
-  assert.ok(block.includes('To-dos through `tool_catalog`'))
+  assert.ok(!block.includes('To-dos through `tool_catalog`'))
   assert.equal(facts.activeTemplates.length, AGENT_TODO_PROMPT_TEMPLATE_LIMIT)
   assert.equal(facts.openInstances.length, AGENT_TODO_PROMPT_INSTANCE_LIMIT)
   assert.deepEqual(facts.proposalDrafts, [])
