@@ -1,4 +1,4 @@
-import { AGENT_DESIGNER_BLUEPRINT } from '@nessie/team-admin'
+import { AGENT_DESIGNER_PERSONA } from '@nessie/team-admin'
 import type { z } from 'zod'
 
 import type { DesignerChatBodySchema } from '../contracts/designer.js'
@@ -119,7 +119,7 @@ export const DESIGNER_TOOLS = [
             type: 'string',
             description:
               'Tool policy key — must be one of the keys in the design'
-              + ' catalogue from the system prompt',
+              + ' catalogue',
           },
           enabled: { type: 'boolean' },
         },
@@ -174,7 +174,6 @@ export const DESIGNER_TOOLS = [
 ]
 
 export type DesignerPromptInput = {
-  organizationId: string
   /**
    * Simple setup's "Suggest a setup", as the client says it is — a mode the
    * screen is in, never read out of the message (`AGENTS.md` → "Natural-language
@@ -251,8 +250,14 @@ export const buildDesignerFormContext = (
 
 export const buildDesignerSystemPrompt = (input: DesignerPromptInput): string => {
   return [
-    // The persona, from the blueprint. Identical wording to the DM face.
-    AGENT_DESIGNER_BLUEPRINT.buildSystemPrompt({ organizationId: input.organizationId }),
+    // Share the home conversation’s design principles. Its tools cannot run in the sidebar.
+    AGENT_DESIGNER_PERSONA,
+    'You are in the Agent Designer form. You can edit this draft. The person saves it.',
+    'When asked to apply a design, call the form controls to fill it in. Confirm only changes',
+    'the controls accepted. When asked for advice, answer the question.',
+    'For a multi-agent setup, preview the proposed design as a Mermaid flowchart TD with',
+    'readable boxes and unknown connections labelled. Use Continue in chat for discovery',
+    'and approval of the full setup.',
     '',
     'The tool_catalog directory opens bounded guides for agent-tool-options, '
       + 'available-models and available-computers. Inspect the relevant guide '
@@ -268,8 +273,8 @@ export const buildDesignerSystemPrompt = (input: DesignerPromptInput): string =>
     '- A model is part of a working agent: if none is selected, call set_model',
     '  yourself. Leave an existing selection alone unless the user asks for a',
     '  different one.',
-    '- Always include a short text reply saying what you changed. Never respond',
-    '  with only tool calls.',
+    '- A text description leaves the draft untouched. When a change is requested, send',
+    '  the tool calls first. After you receive their results, tell the person what changed.',
     '- Talk to the person about the work this agent will do and the next',
     '  decision they need to make. Do not recite form fields, model/provider',
     '  identifiers or tool keys unless the person asks for those details.',
