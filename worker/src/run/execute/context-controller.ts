@@ -65,6 +65,13 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
 const projected = (manifest: ContextManifest): ProviderMessage[] => manifest.blocks
   .filter(block => block.retention !== 'archived').flatMap(block => block.messages)
 const messageHash = (messages: ProviderMessage[]): string => hashJsonValue(messages)
+// Inline workers receive their assigned task through loop_instruction. A user
+// role alone also carries email, recalled data and tool images.
+const isTaskTurn = (message: ProviderMessage): boolean => {
+  const adapter = providerInputAdapterOf(message)
+  return message.role === 'user' && (adapter === 'conversation' || adapter === 'direct_prompt'
+    || adapter === 'steering_message' || adapter === 'loop_instruction')
+}
 const distinctSources = (sources: ContextSource[]): ContextSource[] => [...new Map(sources.map(source =>
   [hashJsonValue({ id: source.id, version: source.version, hash: source.hash }), source])).values()]
 
@@ -142,11 +149,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const admitGroups = async (messages: ProviderMessage[], initial: boolean) => {
     const receipt = currentContextSourceReceipt(context)
     // An inline worker's task is protected too. Imported context and recalled data cannot select a request.
-    const request = initial ? messages.reduce((last, message, index) => {
-      const adapter = providerInputAdapterOf(message)
-      return message.role === 'user' && (adapter === 'conversation' || adapter === 'direct_prompt'
-        || adapter === 'steering_message' || adapter === 'loop_instruction') ? index : last
-    }, -1) : -1
+    const request = initial ? messages.reduce((last, message, index) =>
+      isTaskTurn(message) ? index : last, -1) : -1
     let offset = 0
     const blocks: ContextBlock[] = []
     const sourceReceipts = new Map<string, ContextSourceReceipt>()
@@ -178,7 +182,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
       const block = admitContextBlock({ id, messages: normalized, scope,
         kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
-        trust: retainedSource ? 'source' : platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
+        trust: platform ? 'platform' : isTaskTurn(group[0]!) ? 'user'
+          : retainedSource || normalized[0]?.role === 'user' ? 'source' : 'derived',
         retention: retainedSource || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef })
       blocks.push(withContextOrigins(block, group, request - offset))
       offset += group.length
