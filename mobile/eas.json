@@ -17,7 +17,6 @@
       "developmentClient": false,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_ADMIN_URL": "https://app.nessie.works",
         "EXPO_PUBLIC_RELEASE_CHANNEL": "direct"
       },
       "ios": {
