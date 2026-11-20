@@ -16,6 +16,9 @@ import { CONVERSATION_ID, ENDPOINT_ID, ID, REQUESTS, REVIEWER } from './mock-dat
 // The Sales account's mailbox and team, as the endpoints list names them.
 const MAILBOX_ID = '00000000-0000-4000-8000-0000000000f2'
 const TEAM_ID = '00000000-0000-4000-8000-0000000000f3'
+const OTHER_SENDER_ID = '00000000-0000-4000-8000-0000000000f4'
+const OTHER_SENDER = 'orders@rush.example'
+const READ_ONLY_SENDER_ID = '00000000-0000-4000-8000-0000000000f5'
 
 /**
  * The fixture's API: `fetch` answered in the browser, in the contract's own
@@ -63,13 +66,17 @@ const json = (data: unknown, status = 200): Response => new Response(JSON.string
  */
 const signatureRead = (path: string): unknown => {
   if (path === '/api/comms/endpoints') {
-    return { availableMailboxes: [], endpoints: [{
+    const sales = {
       activatedAt: '2026-11-01T09:00:00.000Z', address: 'sales@rush.example', canDisconnect: false, canManage: true,
       canManageAgents: false, canRead: true, canReply: true, canSync: true, commentsAllowed: false, connection: null,
       health: 'healthy', historyComplete: true, historyTruncated: false, id: ENDPOINT_ID, label: 'Sales',
       lastSyncAttemptAt: null, lastSyncedAt: null, mailboxConnectionId: MAILBOX_ID, provider: 'email',
       repliesEnabled: true, roomChannelId: null, status: 'active', syncHealthCode: 'healthy', teamId: TEAM_ID,
-    }] }
+    }
+    return { availableMailboxes: [], endpoints: [sales,
+      { ...sales, address: OTHER_SENDER, id: OTHER_SENDER_ID, label: 'Orders' },
+      { ...sales, address: 'read-only@rush.example', id: READ_ONLY_SENDER_ID, canReply: false },
+    ] }
   }
   if (path === '/api/email-signature') {
     return { canManage: false, fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }],
@@ -110,6 +117,10 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     if (!allowed.includes(item.status)) throw new Refusal(409, 'OUTBOX_NOT_ANSWERABLE')
     if (item.revision !== expected) throw new Refusal(409, 'OUTBOX_REVISION_CONFLICT')
   }
+  const withMessage = (item: OutboxItem, message: OutboxItem['message']): OutboxItem => ({
+    ...item, message,
+    ...(message.senderEndpointId === OTHER_SENDER_ID ? { from: OTHER_SENDER, endpointId: OTHER_SENDER_ID } : {}),
+  })
 
   const routes: Array<{ method: string; pattern: RegExp; handle: (match: RegExpMatchArray, body: unknown,
     query: URLSearchParams) => unknown }> = [
@@ -148,7 +159,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
         write(match[1]!, (item) => ({ ...item, message: { ...item.message, subject: OTHER_SUBJECT } }))
       }
       answerable(find(match[1]!), input.expectedRevision, ['to_review'])
-      return write(match[1]!, (item) => ({ ...item, message: input.message }))
+      return write(match[1]!, (item) => withMessage(item, input.message))
     } },
     { method: 'POST', pattern: /^\/items\/([^/]+)\/send$/, handle: (match, body) => {
       const input = parse(OutboxItemSendSchema, body, 'A send')
@@ -158,14 +169,15 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
           scheduled: undefined, status: 'to_review' }))
         throw new Refusal(409, 'OUTBOX_SEND_FAILED', { failure: 'held' })
       }
-      return write(match[1]!, (item) => ({ ...item, failure: undefined, message: input.message, scheduled: undefined,
+      return write(match[1]!, (item) => ({
+        ...withMessage(item, input.message), failure: undefined, scheduled: undefined,
         sent: { at: at(), by: REVIEWER, conversationId: CONVERSATION_ID }, status: 'sent' }))
     } },
     { method: 'POST', pattern: /^\/items\/([^/]+)\/schedule$/, handle: (match, body) => {
       const input = parse(OutboxItemScheduleSchema, body, 'A schedule')
       answerable(find(match[1]!), input.expectedRevision, ['to_review', 'scheduled'])
       if (Date.parse(input.sendAt) <= Date.now()) throw new Refusal(400, 'OUTBOX_SCHEDULE_IN_PAST')
-      return write(match[1]!, (item) => ({ ...item, failure: undefined, message: input.message,
+      return write(match[1]!, (item) => ({ ...withMessage(item, input.message), failure: undefined,
         scheduled: { at: input.sendAt, by: REVIEWER }, status: 'scheduled' }))
     } },
     { method: 'POST', pattern: /^\/items\/([^/]+)\/unschedule$/, handle: (match, body) => {

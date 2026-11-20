@@ -2,6 +2,8 @@ import {
   OUTBOX_PATH,
   OUTBOX_VIEWS,
   outboxViewOfStatus,
+  parseOutboxEmailAddresses,
+  type CommsEndpoint,
   type OutboxItem,
   type OutboxView,
 } from '@nessie/schemas'
@@ -23,6 +25,24 @@ export {
 
 /** What a person asked an agent for, as the list's request chip and row pill name it. */
 export type OutboxRequest = { agentName: string; id: string; title: string }
+export type OutboxEmailSender = Pick<CommsEndpoint, 'id' | 'address'>
+
+export const outboxSelectedSender = (item: OutboxItem, senders?: readonly OutboxEmailSender[]) =>
+  senders?.find(({ id }) => id === (item.message.senderEndpointId ?? item.endpointId))
+
+export const outboxAddressFields = (item: OutboxItem) => {
+  const to = item.message.to ?? item.recipient.address
+  const cc = item.message.cc ?? ''
+  return {
+    to, cc,
+    invalidTo: !parseOutboxEmailAddresses(to, 'to').success,
+    invalidCc: !parseOutboxEmailAddresses(cc, 'cc').success,
+  }
+}
+
+export const outboxDeliveryName = (item: OutboxItem): string =>
+  (item.channel === 'email' && item.message.to && item.message.to !== item.recipient.address ? item.message.to : null)
+    ?? item.recipient.business ?? item.recipient.name
 
 /** The Outbox's narrowing, all of it in the address. */
 export type OutboxCriteria = { request?: string; view: OutboxView }

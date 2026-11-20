@@ -12,6 +12,7 @@ import {
 } from '@nessie/schemas'
 
 import { OutboxError, type OutboxScope } from './errors.js'
+import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
 import { outboxMessageFor } from './message.js'
 import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
@@ -54,7 +55,10 @@ export const scheduleOutboxItem = async (
     throw new OutboxError('OUTBOX_SCHEDULE_TOO_FAR', 'A message can be scheduled at most 90 days ahead')
   }
   const words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', input.message)
-  if (!(await outboxSendableEndpoints(tx, scope, [row.endpointId])).has(row.endpointId)) {
+  const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
+  const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
+  const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
+  if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }
   const captured = await capture(tx, scope, input.actor)
@@ -63,6 +67,8 @@ export const scheduleOutboxItem = async (
   }
   const scheduleId = randomUUID()
   await tx.outboxItem.update({ where: { id }, data: {
+    ...addressing,
+    ...(recipients ? { emailTo: recipients.to.join(', '), emailCc: recipients.cc.join(', ') } : {}),
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, failedAt: null, failureCode: null,
     revision: { increment: 1 }, scheduleAuthority: captured.origin,
     scheduleId, scheduledByUserId: scope.userId, scheduledFor: input.sendAt, status: 'scheduled',

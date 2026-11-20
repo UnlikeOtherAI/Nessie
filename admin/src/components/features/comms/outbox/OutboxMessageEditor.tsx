@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { OUTBOX_LIMITS } from '@nessie/schemas'
 
 import { Switch } from '../../../primitives/Switch'
-import { Textarea } from '../../../shared/FormControls'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
 import { SectionLabel } from '../../../primitives/SectionLabel'
-import { messageEdited, SMS_SEGMENT, type OutboxItem, type OutboxMessage } from './outbox-model'
+import {
+  messageEdited, outboxAddressFields, outboxSelectedSender, SMS_SEGMENT,
+  type OutboxEmailSender, type OutboxItem, type OutboxMessage,
+} from './outbox-model'
 
 /**
  * The message itself, as it will leave. An email is the shared email composer
@@ -18,10 +22,11 @@ import { messageEdited, SMS_SEGMENT, type OutboxItem, type OutboxMessage } from 
  * anything first — and a changed message says so and offers the agent's
  * version back. Once answered it is read-only.
  */
-export const OutboxMessageEditor = ({ editable, item, onChange, signature }: {
+export const OutboxMessageEditor = ({ editable, item, onChange, senders, signature }: {
   editable: boolean
   item: OutboxItem
   onChange: (message: OutboxMessage) => void
+  senders?: readonly OutboxEmailSender[]
   /** The signature the person pressing Send signs with (`OutboxSignature`). */
   signature?: ReactNode
 }) => {
@@ -70,7 +75,8 @@ export const OutboxMessageEditor = ({ editable, item, onChange, signature }: {
       ) : null}
       <div className="mt-2">
         {email ? (
-          <OutboxEmail editable={editable} item={item} onChange={onChange} signature={signature} who={who} />
+          <OutboxEmail editable={editable} item={item} onChange={onChange} senders={senders}
+            signature={signature} who={who} />
         ) : (
           <OutboxText editable={editable} item={item} onChange={onChange} who={who} />
         )}
@@ -84,8 +90,19 @@ type PartProps = { editable: boolean; item: OutboxItem; onChange: (message: Outb
 const recipientLine = (item: OutboxItem, who: string) =>
   `${who}${item.recipient.business ? ` · ${item.recipient.business}` : ''}`
 
-const OutboxEmail = ({ editable, item, onChange, signature, who }: PartProps & { signature?: ReactNode }) => {
+const OutboxEmail = ({ editable, item, onChange, senders, signature, who }: PartProps & {
+  senders?: readonly OutboxEmailSender[]
+  signature?: ReactNode
+}) => {
   const { t } = useTranslation('commsOutbox')
+  const { to, cc, invalidTo, invalidCc } = outboxAddressFields(item)
+  const senderId = item.message.senderEndpointId ?? item.endpointId
+  const sender = outboxSelectedSender(item, senders)
+  const editAddress = (field: 'to' | 'cc') => (value: string) => onChange({ ...item.message, [field]: value })
+  const addressField = {
+    inputMode: 'email' as const, maxLength: OUTBOX_LIMITS.addressListCharacters, placeholder: t('message.addressList'),
+  }
+  const originalRecipient = to === item.recipient.address
   return (
     <EmailComposer
       body={{
@@ -93,9 +110,25 @@ const OutboxEmail = ({ editable, item, onChange, signature, who }: PartProps & {
         onChange: editable ? (body) => onChange({ ...item.message, body }) : undefined,
         value: item.message.body,
       }}
+      cc={editable || cc ? {
+        ...addressField, key: 'cc', label: t('brief.cc'), value: cc,
+        onChange: editable ? editAddress('cc') : undefined,
+        error: editable && invalidCc ? t('message.invalidAddresses') : undefined,
+      } : undefined}
       fields={[
-        { key: 'to', label: t('brief.to'), value: recipientLine(item, who), detail: item.recipient.address },
-        { key: 'from', label: t('brief.from'), value: item.from },
+        { ...addressField, key: 'to', label: t('brief.to'),
+          value: !editable && originalRecipient ? recipientLine(item, who) : to,
+          detail: !editable && originalRecipient ? item.recipient.address : undefined,
+          onChange: editable ? editAddress('to') : undefined,
+          error: editable && invalidTo ? t('message.invalidAddresses') : undefined },
+        { key: 'from', label: t('brief.from'), value: sender?.address ?? item.from,
+          control: editable && senders?.length ? (
+            <Select aria-label={t('brief.from')} className="email-composer-input email-composer-sender" value={senderId}
+              onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>
+              {!sender ? <option disabled value={senderId}>{item.from}</option> : null}
+              {senders.map(({ id, address }) => <option key={id} value={id}>{address}</option>)}
+            </Select>
+          ) : undefined },
         { key: 'subject', label: t('message.subject'), value: item.message.subject ?? '',
           onChange: editable ? (subject) => onChange({ ...item.message, subject }) : undefined },
       ]}

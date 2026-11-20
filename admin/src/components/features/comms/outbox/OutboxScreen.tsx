@@ -10,7 +10,9 @@ import {
 } from '../inbox-columns'
 import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
-import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest } from './outbox-model'
+import {
+  outboxItemsIn, type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
+} from './outbox-model'
 
 /**
  * Clients › Outbox: the list beside the open message where both fit, as the
@@ -20,7 +22,7 @@ import { outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest
  */
 export const OutboxScreen = ({
   actionsFor, busyId, criteria, items, justSent, loading = false, now, onBack, onClearRequest, problem, requests,
-  selectedId, signatureFor, totalCount, truncated = false,
+  selectedId, senders, signatureFor, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
   /** The company signature a waiting email will leave with, under its body. */
@@ -40,6 +42,7 @@ export const OutboxScreen = ({
   problem?: string
   requests: readonly OutboxRequest[]
   selectedId?: string
+  senders?: readonly OutboxEmailSender[]
   /** How many items the reader has in every list; none at all is the first-time Outbox. */
   totalCount?: number
   /** The list holds more than one read returns. */
@@ -98,6 +101,7 @@ export const OutboxScreen = ({
             now={now}
             othersWaiting={othersWaiting}
             problem={problem}
+            senders={senders}
             signature={signatureFor?.(selected)}
           />
         ) : adjacentReader && outboxItemsIn(items, criteria).length > 0 ? (

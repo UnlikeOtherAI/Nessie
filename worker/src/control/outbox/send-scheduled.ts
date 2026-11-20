@@ -78,11 +78,13 @@ export const sendScheduledOutboxItem = async (
 ): Promise<ScheduledOutboxOutcome> => {
   const now = deps.now?.() ?? new Date()
   const found = await deps.prisma.outboxItem.findUnique({ where: { id: job.itemId }, select: { endpointId: true,
+    emailSenderEndpointId: true,
     organizationId: true, scheduleAuthority: true, scheduleId: true, scheduledByUserId: true, scheduledFor: true,
     status: true, teamId: true } })
   if (!found || found.status !== 'scheduled' || found.scheduleId !== job.scheduleId || !found.scheduledByUserId
     || !found.scheduledFor || found.scheduledFor.getTime() > now.getTime()) return 'not_due'
-  const row: ScheduledRow = { ...found, scheduledByUserId: found.scheduledByUserId, scheduledFor: found.scheduledFor }
+  const row: ScheduledRow = { ...found, endpointId: found.emailSenderEndpointId ?? found.endpointId,
+    scheduledByUserId: found.scheduledByUserId, scheduledFor: found.scheduledFor }
   const authority = await (deps.prepareAuthority ?? prepareOutboxAuthority)(deps.prisma, row,
     deps.humanAuthorityAdmission)
   const standing = authority.decision.status

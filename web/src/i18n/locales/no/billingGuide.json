@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Gjenopprett tilgang",
     "text": [
+      "På telefon vises påminnelsen om den gratis prøveperioden øverst i navigasjonsmenyen.",
       "Når du må gjøre noe, vises en påminnelse under topplinjen. Faktureringsansvarlige ser betalingsdetaljer og frister; andre medlemmer blir bedt om å kontakte organisasjonens administrator. Etter fristen kan ingen i organisasjonen bruke Nessie før plassene er betalt. Fakturering og utlogging er fortsatt tilgjengelig. Betal, sjekk igjen og gjenta den opprinnelige handlingen.",
       "Selv når tilgangen er satt på pause, kan du åpne eller laste inn teamadressen på nytt for å nå varselet og Kreditter og fakturering."
     ]

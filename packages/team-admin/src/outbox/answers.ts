@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client'
 import type { OutboxItemSendBack, OutboxMessage } from '@nessie/schemas'
 
 import type { OutboxScope } from './errors.js'
+import { outboxEmailAddressingFor } from './email-addressing.js'
 import { outboxMessageFor } from './message.js'
 import {
   lockOutboxItem, outboxAnswerableWhere, requireOutboxRevision, requireOutboxStatus, type OutboxItemRow,
@@ -28,7 +29,8 @@ export const updateOutboxItemMessage = async (
   requireStatus(row, ['to_review'])
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(channelOf(row), input.message)
-  await tx.outboxItem.update({ where: { id }, data: {
+  const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
+  await tx.outboxItem.update({ where: { id }, data: { ...addressing,
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
     subject: words.subject } })
 }

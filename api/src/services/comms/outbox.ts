@@ -7,6 +7,7 @@ import {
   outboxItemPeople,
   outboxItemView,
   outboxSendableEndpoints,
+  outboxSenderIdFor,
   scheduleOutboxItem,
   sendOutboxClaim,
   settleOutboxSend,
@@ -51,7 +52,7 @@ export const outboxItemViews = async (
   rows: readonly OutboxItemRow[],
 ): Promise<OutboxItem[]> => {
   const [sendable, answerable, names] = await Promise.all([
-    outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => row.endpointId)),
+    outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => outboxSenderIdFor(row))),
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
   ])
@@ -65,13 +66,13 @@ export const readOutboxItem = async (
   (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
 
 /** The person may send from the item's channel now: the Inbox's own check for a first message. */
-const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, row: OutboxItemRow) => {
-  const endpoint = { id: row.endpointId, teamId: row.teamId }
-  if (row.endpoint.status !== 'active'
-    || !await maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory)) {
+const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,
+  row: OutboxItemRow, message: OutboxItemUpdate['message']) => {
+  const id = outboxSenderIdFor(row, message)
+  if (!(await outboxSendableEndpoints(deps.prisma, scope, [id])).has(id)
+    || !await maySendFromCommsEndpoint(deps.prisma, actor, { id, teamId: scope.teamId }, deps.uoaIdentityDirectory)) {
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }
-  return endpoint
 }
 
 /**
@@ -82,9 +83,10 @@ const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, r
 export const sendOutboxItemNow = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemUpdate,
 ): Promise<OutboxItem> => {
-  const endpoint = await requireSender(deps, actor, await loadOutboxItem(deps.prisma, scope, id))
+  await requireSender(deps, actor, scope, await loadOutboxItem(deps.prisma, scope, id), input.message)
   const claim = await deps.prisma.$transaction((tx) => claimOutboxItemForSend(tx, scope, id, input))
-  const authorize = () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory)
+  const authorize = () => maySendFromCommsEndpoint(deps.prisma, actor, { id: claim.endpointId, teamId: claim.teamId },
+    deps.uoaIdentityDirectory)
   const answer = await sendOutboxClaim(deps.prisma, claim, {
     authorize,
     email: deps.authSecret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
@@ -104,7 +106,7 @@ export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
   now: Date = new Date(),
 ): Promise<OutboxItem> => {
-  await requireSender(deps, actor, await loadOutboxItem(deps.prisma, scope, id))
+  await requireSender(deps, actor, scope, await loadOutboxItem(deps.prisma, scope, id), input.message)
   await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
     expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
   return readOutboxItem(deps, actor, scope, id)

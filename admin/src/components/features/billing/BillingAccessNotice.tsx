@@ -36,12 +36,14 @@ const useAccessCopy = (query: BillingAccessQuery, view: BillingAccessView) => {
   }
 }
 
-const AccessBanner = ({ query, view, onBilling, onDismiss }: {
-  query: BillingAccessQuery; view: BillingAccessView; onBilling: boolean; onDismiss: () => void
+const AccessBanner = ({ query, view, inNavigationMenu, onBilling, onDismiss }: {
+  query: BillingAccessQuery; view: BillingAccessView; inNavigationMenu: boolean
+  onBilling: boolean; onDismiss: () => void
 }) => {
   const openRoute = useOpenRoute()
   const copy = useAccessCopy(query, view)
-  return <Notice tone={view.tone} role="status" data-testid="billing-access-notice">
+  return <Notice tone={view.tone} role="status" data-testid="billing-access-notice"
+    className={inNavigationMenu && view.kind === 'trial' ? 'billing-trial-menu-notice' : undefined}>
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <p className="min-w-0 flex-1 basis-80"><strong className="block">{copy.title}</strong>{copy.body}</p>
       <div className="flex shrink-0 items-center gap-2">
@@ -55,8 +57,8 @@ const AccessBanner = ({ query, view, onBilling, onDismiss }: {
 }
 
 /** The shell's one billing reminder, below the screen bar. It never interrupts and never blocks. */
-export const BillingAccessNotice = ({ query, bannerTarget, onBilling }: {
-  query: BillingAccessQuery; bannerTarget?: HTMLElement | null; onBilling: boolean
+export const BillingAccessNotice = ({ query, bannerTarget, inNavigationMenu, onBilling }: {
+  query: BillingAccessQuery; bannerTarget?: HTMLElement | null; inNavigationMenu: boolean; onBilling: boolean
 }) => {
   const [dismissed, setDismissed] = useState(readDismissed)
   const state = query.required ? query.data : undefined
@@ -70,7 +72,7 @@ export const BillingAccessNotice = ({ query, bannerTarget, onBilling }: {
   }, [state, dismissed, key])
   // The page itself carries a hold, except on the billing page, which keeps its own content.
   if (!view || (view.kind === 'paused' && !onBilling) || (view.dismissible && dismissed === key)) return null
-  const banner = <AccessBanner query={query} view={view} onBilling={onBilling}
+  const banner = <AccessBanner query={query} view={view} inNavigationMenu={inNavigationMenu} onBilling={onBilling}
     onDismiss={() => { writeDismissed(key); setDismissed(key) }} />
   return bannerTarget ? createPortal(banner, bannerTarget) : banner
 }

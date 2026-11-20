@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose who sends and receives Outbox emails",
+  "changes": [
+    "Choose a connected mailbox in From, edit or add To addresses, and use Cc to copy other recipients before sending or scheduling.",
+    "MCP clients can list eligible mailboxes, edit Outbox email addressing, and send or schedule a reviewed draft with the appropriate permissions."
+  ]
+}

@@ -61,6 +61,7 @@
     "via": "{{channel}} · preparato da {{agent}} {{time}}"
   },
   "brief": {
+    "cc": "Cc",
     "from": "Da",
     "title": "Perché questo messaggio",
     "to": "A",
@@ -82,6 +83,8 @@
     "openExternal": "{{title}} (si apre in una nuova scheda)"
   },
   "message": {
+    "addressList": "Indirizzi email separati da virgole",
+    "invalidAddresses": "Inserisci indirizzi email validi separati da virgole.",
     "label": "Il messaggio da inviare",
     "title": "Messaggio",
     "subject": "Oggetto",
@@ -152,6 +155,7 @@
   "schedule": {
     "title": "Programma invio",
     "lead": "Scegli quando parte il messaggio per {{name}}. Viene inviato a tuo nome, con il testo così com’è ora.",
+    "emailLead": "Scegli quando inviare il messaggio a {{name}}. Verrà inviato da {{from}} con il contenuto attuale.",
     "when": "Invia il",
     "help": "Gli orari sono in {{zone}}.",
     "past": "Scegli un momento nel futuro.",

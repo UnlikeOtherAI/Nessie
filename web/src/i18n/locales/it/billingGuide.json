@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Ripristinare l’accesso",
     "text": [
+      "Sul telefono, il promemoria della prova gratuita compare in cima al menu di navigazione.",
       "Quando serve un intervento, compare un promemoria sotto la barra superiore. I responsabili della fatturazione vedono dettagli e scadenze dei pagamenti; agli altri membri viene chiesto di contattare l’amministratore dell’organizzazione. Dopo la scadenza, nessuno nell’organizzazione può usare Nessie finché i posti non sono pagati. Crediti e fatturazione ed Esci restano disponibili. Completa il pagamento, verifica di nuovo, poi ripeti l’azione originale.",
       "Anche quando l’accesso è sospeso, aprendo o ricaricando l’indirizzo del team puoi raggiungere l’avviso e Crediti e fatturazione."
     ]

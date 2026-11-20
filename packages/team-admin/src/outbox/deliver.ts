@@ -13,9 +13,10 @@ import type { SmsPrepaidAuthority } from '../sms-prepaid.js'
 import { smsReplyDependencies } from '../sms-reply-readiness.js'
 import type { CommsSmsRuntime } from '../sms-runtime.js'
 import { OUTBOX_UNSCHEDULED } from './answers.js'
-import type { OutboxScope } from './errors.js'
+import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
+import { OutboxError, type OutboxScope } from './errors.js'
 import { outboxMessageFor } from './message.js'
-import { lockOutboxItem, requireOutboxRevision, requireOutboxStatus } from './rows.js'
+import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
 /**
  * Sending one item (docs/standards/clients-outbox.md → "Sending"): a claim
@@ -39,6 +40,7 @@ export type OutboxSendClaim = {
   endpointId: string
   channel: OutboxChannel
   to: string
+  recipients?: ReturnType<typeof outboxEmailRecipients>
   subject: string | null
   body: string
   /** Who it is sent as: the person pressing Send, or the one who scheduled it. */
@@ -67,12 +69,20 @@ export const claimOutboxItemForSend = async (
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(row.channel === 'sms' ? 'sms' : 'email', input.message)
+  const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
+  const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
+  if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
+    throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
+  }
+  const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
   const sendKey = randomUUID()
-  await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED,
+  await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, ...addressing,
+    ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
+      emailCc: recipients.cc.join(', ') } : {}),
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
     status: 'sending', subject: words.subject } })
-  return claimOf(row, sendKey, words, scope.userId, null)
+  return { ...claimOf(row, sendKey, words, scope.userId, null), endpointId, recipients }
 }
 
 /** A scheduled item whose time has come, claimed only under the scheduling act its job carries. */
@@ -85,8 +95,13 @@ export const claimScheduledOutboxSend = async (
     || !row.scheduledFor || row.scheduledFor.getTime() > input.now.getTime()) return null
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id: row.id }, data: { claimedAt: input.now, sendKey,
+    emailAddressingClaimKey: row.channel === 'email' ? sendKey : undefined,
     sendingByUserId: row.scheduledByUserId, status: 'sending' } })
-  return claimOf(row, sendKey, { body: row.body, subject: row.subject }, row.scheduledByUserId, row.scheduledFor)
+  return {
+    ...claimOf(row, sendKey, { body: row.body, subject: row.subject }, row.scheduledByUserId, row.scheduledFor),
+    endpointId: row.emailSenderEndpointId ?? row.endpointId,
+    recipients: row.channel === 'email' ? outboxEmailRecipients(row, row.recipientAddress) : undefined,
+  }
 }
 
 export type OutboxSenders = {
@@ -146,7 +161,8 @@ export const sendOutboxClaim = async (
     const openPixelUrl = await issueOutboxPixel(prisma, claim)
     await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
-      subject: claim.subject ?? '', teamId: claim.teamId, to: claim.to }, senders.email)
+      subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
+      additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
     return { kind: 'sent' }
   } catch (error) {
     return { code: refusalCode(error), kind: 'refused' }

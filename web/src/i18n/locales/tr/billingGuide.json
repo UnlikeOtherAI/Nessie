@@ -22,6 +22,7 @@
   "recovery": {
     "title": "Erişimi geri açma",
     "text": [
+      "Telefonda ücretsiz deneme hatırlatıcısı gezinme menüsünün üst kısmında görünür.",
       "İşlem gerektiğinde üst çubuğun altında bir hatırlatma görünür. Faturalandırma yöneticileri ödeme ayrıntılarını ve son tarihleri görür; diğer üyeler kuruluş yöneticisine yönlendirilir. Son tarihten sonra koltuklar ödenene kadar kuruluştaki hiç kimse Nessie’yi kullanamaz. Faturalandırma ve çıkış kullanılabilir kalır. Ödemeyi tamamlayın, tekrar kontrol edin ve ilk işleminizi yeniden deneyin.",
       "Erişim duraklatılmış olsa bile ekip adresini açmak veya yeniden yüklemek bildirime ve Krediler ve faturalandırma bölümüne ulaşmanızı sağlar."
     ]

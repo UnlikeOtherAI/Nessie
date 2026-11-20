@@ -19,7 +19,9 @@ export type EmailComposerField = {
   /** A control the row holds instead of its text field — the sender picker. */
   control?: ReactNode
   inputType?: 'email' | 'text'
+  inputMode?: 'email'
   maxLength?: number
+  placeholder?: string
   required?: boolean
 }
 
@@ -56,11 +58,13 @@ export type EmailComposerBody = {
  * shorter than a real email and grows with it.
  */
 export const EmailComposer = ({
-  attachments, body, disabled = false, fields, signature, testId,
+  attachments, body, cc, disabled = false, fields, signature, testId,
 }: {
   /** Files going with the email, drawn inside the frame under the signature. */
   attachments?: ReactNode
   body: EmailComposerBody
+  /** An optional Cc row, revealed directly below To. */
+  cc?: EmailComposerField
   disabled?: boolean
   fields: readonly EmailComposerField[]
   /** The signature block (`ComposerSignature`), drawn under the body as it will be sent. */
@@ -68,13 +72,32 @@ export const EmailComposer = ({
   testId?: string
 }) => {
   const id = useId()
+  const [showCc, setShowCc] = useState(false)
+  const ccVisible = showCc || Boolean(cc?.value)
   const editable = Boolean(body.onChange)
   const format = body.format ?? 'rich'
   return (
     <div className="email-composer" data-settled={editable ? undefined : 'true'} data-testid={testId}>
-      {fields.map((field) => (
-        <ComposerRow disabled={disabled} field={field} id={`${id}-${field.key}`} key={field.key} />
-      ))}
+      {fields.map((field) => field.key === 'to' && cc ? (
+        <div key={field.key}>
+          <ComposerRow disabled={disabled} field={field} id={`${id}-to`}
+            labelAction={cc.onChange && !ccVisible ? (
+              <button aria-controls={`${id}-cc-row`} aria-expanded={false}
+                className="email-composer-cc-button" disabled={disabled}
+                onClick={() => {
+                  setShowCc(true)
+                  requestAnimationFrame(() => document.getElementById(`${id}-cc`)?.focus())
+                }}
+                type="button">{cc.label}</button>
+            ) : undefined} />
+          <div aria-hidden={!ccVisible} className="email-composer-cc" data-open={ccVisible}
+            id={`${id}-cc-row`} inert={!ccVisible}>
+            <div>
+              <ComposerRow disabled={disabled} field={cc} id={`${id}-cc`} />
+            </div>
+          </div>
+        </div>
+      ) : <ComposerRow disabled={disabled} field={field} id={`${id}-${field.key}`} key={field.key} />)}
       <div className="email-composer-body">
         {!editable ? (
           <div className="email-composer-read" aria-label={body.label} role="document">
@@ -125,10 +148,13 @@ const RichBody = ({ body, disabled }: { body: EmailComposerBody; disabled: boole
   )
 }
 
-const ComposerRow = ({ disabled, field, id }: { disabled: boolean; field: EmailComposerField; id: string }) => {
+const ComposerRow = ({ disabled, field, id, labelAction }: {
+  disabled: boolean; field: EmailComposerField; id: string; labelAction?: ReactNode
+}) => {
   const subject = field.key === 'subject'
   return (
-    <div className={`email-composer-row${subject ? ' email-composer-subject' : ''}`}
+    <div className={`email-composer-row${subject ? ' email-composer-subject' : ''}`
+      + (labelAction ? ' email-composer-row-with-action' : '')}
       data-invalid={field.error ? 'true' : undefined}>
       <label className="email-composer-label" htmlFor={field.onChange && !field.control ? id : undefined}>
         {field.label}{field.required && field.onChange ? <span aria-hidden="true"> *</span> : null}
@@ -141,8 +167,10 @@ const ComposerRow = ({ disabled, field, id }: { disabled: boolean; field: EmailC
             className="email-composer-input"
             disabled={disabled}
             id={id}
+            inputMode={field.inputMode}
             maxLength={field.maxLength}
             onChange={(event) => field.onChange?.(event.target.value)}
+            placeholder={field.placeholder}
             // Required is said, never enforced by the browser: each form validates when it is sent.
             aria-required={field.required || undefined}
             type={field.inputType ?? 'text'}
@@ -156,6 +184,7 @@ const ComposerRow = ({ disabled, field, id }: { disabled: boolean; field: EmailC
           {field.detail ? <span className="email-composer-value-detail">{field.detail}</span> : null}
         </span>
       )}
+      {labelAction}
     </div>
   )
 }
