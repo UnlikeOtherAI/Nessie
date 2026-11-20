@@ -678,6 +678,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
    phone-root or portalled menu is itself a palette scope, so include its aside
    directly; otherwise removing the Nessie chrome scope makes it snap. */
 .admin-frame > .admin-topbar,
+.admin-frame > .billing-trial-menu-notice,
 .admin-frame > .admin-shell,
 .admin-frame > .admin-shell > aside,
 .admin-frame > .admin-shell > .resizable-sidebar,
@@ -788,6 +789,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
    Surface portals inherit the root palette. Focus owns its own neutral palette. */
 :where([data-theme="nessie"], [data-theme="nebula"], [data-theme^="custom:"]) :is(
   .admin-frame > .admin-topbar,
+  .admin-frame > .billing-trial-menu-notice,
   .admin-frame > .admin-shell > aside,
   .admin-frame > .admin-shell > .resizable-sidebar,
   .mobile-tabbar,
@@ -849,6 +851,14 @@ a.announcement-strip-link:hover { text-decoration: underline; }
   color: var(--tx);
 }
 
+.billing-trial-menu-notice {
+  background-color: var(--sb);
+  color: var(--tx);
+  border-color: transparent;
+  border-bottom-color: var(--sep);
+  border-radius: 0;
+}
+
 .phone-contextual-root > header {
   background: var(--rail);
 }
@@ -893,7 +903,7 @@ a.announcement-strip-link:hover { text-decoration: underline; }
    shell mirrors focus mode onto the body for exactly this: a dialog opened in
    focus mode stays monochrome with the surface it came from rather than
    reverting to the theme's accents. */
-.focus-mode > .admin-shell,
+.focus-mode > :is(.admin-shell, .billing-trial-menu-notice),
 body.overlays-focus-mode > .admin-overlay-root {
   --rail: #ffffff;
   --sb: #ffffff;

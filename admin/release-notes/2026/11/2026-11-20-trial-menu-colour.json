@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Free trial reminder matches the phone menu",
+  "changes": ["The free trial reminder uses the same background and text colours as the navigation menu when it appears above the menu on a phone."]
+}
