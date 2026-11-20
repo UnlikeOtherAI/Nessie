@@ -156,7 +156,7 @@
         "Naciśnij <strong>Gotowe</strong>. Od razu zobaczy go w sekcji <strong>Udostępnione mi</strong>; nikt nie musi tego zatwierdzać."
       ],
       "after": [
-        "Ktoś, kto może edytować twój dokument, nadal nie może go udostępniać, przenosić, publikować ani usuwać. Jego zmiany zapisują się jako wersje na jego nazwisko, a ty je publikujesz. Udostępnienie folderu udostępnia wszystko w nim, łącznie z tym, co zostanie dodane później. Udostępnione dokumenty nie pojawiają się w wyszukiwarce drugiej osoby."
+        "Ktoś, kto może edytować twój dokument, nadal nie może go udostępniać, przenosić, publikować ani usuwać. Jego zmiany zapisują się jako wersje na jego nazwisko, a ty je publikujesz. Udostępnienie folderu obejmuje również elementy dodane później. Zarządzaj udostępnianiem w zespole, do którego należy dokument. Odbiorcy widzą tylko dokumenty i nazwy folderów, do których mają dostęp. Udostępnione dokumenty nie pojawiają się w wyszukiwarce drugiej osoby."
       ]
     },
     "links": {

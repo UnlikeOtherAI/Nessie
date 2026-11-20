@@ -6,10 +6,12 @@
       "Open <strong>Unread messages</strong> in <strong>Channels</strong> to see the messages counted on the Channels tab.",
       "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
-      "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation.",
+      "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
       "On an agent’s page, <strong>Open conversation</strong>.",
-      "In a channel, type <strong>@</strong> and the agent’s name."
+      "In a channel, type <strong>@</strong> and the agent’s name.",
+      "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
+      "Your favorites show the people, agents and rooms you can access in the selected team."
     ]
   },
   "start": {

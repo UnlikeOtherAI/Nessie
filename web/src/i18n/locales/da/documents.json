@@ -156,7 +156,7 @@
         "Tryk på <strong>Udført</strong>. De ser det med det samme under <strong>Delt med mig</strong>; ingen skal godkende det."
       ],
       "after": [
-        "Nogen, der kan redigere dit dokument, kan stadig ikke dele, flytte, publicere eller slette det. Deres ændringer gemmes som versioner under deres navn, og du publicerer dem. Deling af en mappe deler alt i den, også det, der tilføjes senere. Delte dokumenter vises ikke i den anden persons søgning."
+        "Nogen, der kan redigere dit dokument, kan stadig ikke dele, flytte, publicere eller slette det. Deres ændringer gemmes som versioner under deres navn, og du publicerer dem. Når du deler en mappe, omfatter delingen også senere tilføjelser. Administrer delingen i det team, som dokumentet tilhører. Modtagerne ser kun de dokumenter og mappenavne, de har adgang til. Delte dokumenter vises ikke i den anden persons søgning."
       ]
     },
     "links": {

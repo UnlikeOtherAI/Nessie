@@ -57,7 +57,7 @@
     "title": "Pokrenite, pauzirajte ili ispravite okidač",
     "items": [
       "<strong>Pokreni odmah</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gde se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>.",
-      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Izmeni</strong> menja njegova podešavanja.",
+      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Izmeni</strong> menja njegova podešavanja. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dostigne zadato vreme završetka, poslednji zakazani zadatak i dalje može da se izvrši.",
       "Raspored postavljen da se izvrši jednom prelazi pod <strong>Završeno</strong> kada prođe njegovo vreme: jedan red sa vremenom izvršavanja i ishodom. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Izmeni</strong> na njegovoj stranici i zadajte novo vreme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta, aktivni okidači su uvek svi prikazani, iznad završenih. Lista završenih je podeljena na stranice; menjate ih na dnu. Pod <strong>Automatizacije</strong>, filter <strong>Završeno</strong> ih prikazuje za ceo tim.",
       "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već izvršio ne može se obrisati; umesto toga pauzirajte ga.",

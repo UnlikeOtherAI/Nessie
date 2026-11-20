@@ -57,7 +57,7 @@
     "title": "Trigger ausführen, pausieren oder korrigieren",
     "items": [
       "<strong>Jetzt ausführen</strong> startet ihn sofort. Drücken Sie auf den Namen des Triggers, um seine Seite zu öffnen; dort erscheint der Lauf unter <strong>Letzte Zustellungen</strong>.",
-      "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn.",
+      "<strong>Pausieren</strong> stoppt ihn, bis Sie <strong>Fortsetzen</strong> drücken. <strong>Bearbeiten</strong> ändert ihn. Wenn Sie einen Dokumentauslöser pausieren, starten ausstehende Prüfungen nicht. Erreicht ein Zeitplan sein festgelegtes Ende, kann der letzte geplante Lauf noch stattfinden.",
       "Ein Zeitplan, der nur einmal laufen soll, wandert nach <strong>Erledigt</strong>, sobald sein Zeitpunkt vorbei ist: eine Zeile mit dem Zeitpunkt des Laufs und dem Ergebnis. Drücken Sie auf die Zeile, um sie zu öffnen. Um ihn erneut laufen zu lassen, drücken Sie auf seiner Seite <strong>Bearbeiten</strong> und geben Sie einen neuen Zeitpunkt an; er kehrt dann zu den aktiven Zeitplänen zurück.",
       "Auf dem Tab <strong>Trigger</strong> eines Agenten werden die aktiven Trigger immer vollständig oberhalb der erledigten angezeigt. Die Liste der erledigten Trigger ist seitenweise aufgeteilt; blättern Sie unten. Unter <strong>Automatisierungen</strong> zeigt der Filter <strong>Erledigt</strong> sie für das ganze Team.",
       "<strong>Trigger löschen</strong> entfernt ihn endgültig. Ein Trigger, der bereits gelaufen ist, lässt sich nicht löschen; pausieren Sie ihn stattdessen.",

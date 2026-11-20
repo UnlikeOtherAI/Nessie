@@ -156,7 +156,7 @@
         "Carregue em <strong>Concluído</strong>. Vê-o de imediato em <strong>Partilhados comigo</strong>; ninguém tem de o aprovar."
       ],
       "after": [
-        "Quem pode editar o seu documento ainda não o pode partilhar, mover, publicar ou eliminar. As alterações dessa pessoa ficam guardadas como versões com o nome dela, e é você que as publica. Partilhar uma pasta partilha tudo o que há nela, incluindo o que for acrescentado depois. Os documentos partilhados não aparecem na pesquisa da outra pessoa."
+        "Quem pode editar o seu documento ainda não o pode partilhar, mover, publicar ou eliminar. As alterações dessa pessoa ficam guardadas como versões com o nome dela, e é você que as publica. A partilha de uma pasta abrange também os elementos adicionados mais tarde. Faça a gestão da partilha na equipa do documento. Os destinatários veem apenas os documentos e os nomes das pastas a que têm acesso. Os documentos partilhados não aparecem na pesquisa da outra pessoa."
       ]
     },
     "links": {

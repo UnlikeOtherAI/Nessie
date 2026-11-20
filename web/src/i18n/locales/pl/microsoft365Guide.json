@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie pyta, zanim cokolwiek się zmieni",
     "text": [
-      "Utworzenie wydarzenia w Outlooku, wysłanie wiadomości w Teams, wpis w kanale, dodanie wierszy i zmiana komórek czekają na Twoje zatwierdzenie. Karta pokazuje, co zostanie wysłane lub zapisane, a zatwierdzenie wykonuje dokładnie to. Jeśli odmówisz lub prośba wygaśnie, nic nie zostanie wysłane ani zmienione."
+      "Utworzenie wydarzenia w Outlooku, wysłanie wiadomości w Teams, wpis w kanale, dodanie wierszy i zmiana komórek czekają na Twoje zatwierdzenie. Karta pokazuje, co zostanie wysłane lub zapisane, a zatwierdzenie wykonuje dokładnie to. Jeśli odmówisz lub prośba wygaśnie, nic nie zostanie wysłane ani zmienione. Przed zatwierdzeniem wpisu w kanale Teams sprawdź na karcie zarówno zespół, jak i kanał docelowy."
     ]
   },
   "words": {

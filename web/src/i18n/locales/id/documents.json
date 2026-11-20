@@ -156,7 +156,7 @@
         "Tekan <strong>Selesai</strong>. Mereka langsung melihatnya di <strong>Dibagikan kepada saya</strong>; tidak ada yang perlu menyetujuinya."
       ],
       "after": [
-        "Orang yang dapat menyunting dokumen Anda tetap tidak dapat membagikan, memindahkan, menerbitkan, atau menghapusnya. Perubahan mereka disimpan sebagai versi atas nama mereka, dan Anda yang menerbitkannya. Membagikan sebuah folder membagikan semua yang ada di dalamnya, termasuk yang ditambahkan kemudian. Dokumen yang dibagikan tidak muncul dalam pencarian orang lain."
+        "Orang yang dapat menyunting dokumen Anda tetap tidak dapat membagikan, memindahkan, menerbitkan, atau menghapusnya. Perubahan mereka disimpan sebagai versi atas nama mereka, dan Anda yang menerbitkannya. Berbagi folder juga mencakup konten yang ditambahkan kemudian. Kelola akses di tim pemilik dokumen. Penerima hanya dapat melihat dokumen dan nama folder yang boleh mereka akses. Dokumen yang dibagikan tidak muncul dalam pencarian orang lain."
       ]
     },
     "links": {

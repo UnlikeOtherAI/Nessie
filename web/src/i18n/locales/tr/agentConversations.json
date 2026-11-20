@@ -6,10 +6,12 @@
       "Sekmede sayılan iletileri görmek için <strong>Kanallar</strong> içinden <strong>Okunmamış iletiler</strong> bölümünü açın.",
       "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
       "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
-      "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir.",
+      "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir. Asistanınızdan ekibin güncel üye listesinde birini bulmasını isteyin.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
       "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
-      "Bir kanalda <strong>@</strong> yazın ve ajanın adını girin."
+      "Bir kanalda <strong>@</strong> yazın ve ajanın adını girin.",
+      "Bir ajanı aramak için seçili ekipte onunla olan sohbeti açıp arama düğmesine basın. Görüşmenin dökümünü kaydetmek için o sohbete mesaj gönderme izniniz olmalıdır.",
+      "Favorilerinizde seçili ekipte erişebildiğiniz kişiler, ajanlar ve odalar görünür."
     ]
   },
   "start": {

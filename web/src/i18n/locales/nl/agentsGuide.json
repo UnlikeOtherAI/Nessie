@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Vertel hem wat hij moet doen",
     "items": [
-      "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent.",
+      "<strong>Instructies</strong>, op het tabblad <strong>Info</strong>, zijn waar elke uitvoering begint. Zeg waar de agent voor is, hoe hij moet werken en wanneer hij moet vragen. Ze worden opgeslagen als het document <code>AGENTS.md</code> van de agent. Voorkeuren die de agent tijdens een gesprek leert, blijven in het geheugen. Je wijzigt de vaste instructies van de agent hier.",
       "<strong>Meer opties</strong> onder de instructies bevat <strong>Stem en toon</strong>: hoe de agent met mensen praat (kies een stijl zoals <strong>Kort en direct</strong> en pas daarna de formulering aan) en de stem waarmee hij spreekt in een gesprek. Zijn werkwijze staat in <code>personality.md</code>.",
       "<strong>Geavanceerd</strong> → <strong>Documenten</strong> is de eigen documentruimte van de agent. Zet er referentiemateriaal in en hij leest het wanneer hij werkt. Een document kan smaller worden gedeeld dan de agent zelf.",
       "Houd geheimen uit de instructies en documenten: iedereen die de documenten van de agent kan lezen, kan ze ook zien."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Zijn stem aan de telefoon",
-    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent in een telefoongesprek spreekt. De telefoonnummers van het team zelf worden ingesteld in Clients; zie <crm>telefoonnummers en klantkanalen</crm>."
+    "text": "<strong>Info</strong> → <strong>Model</strong> → <strong>Meer opties</strong> → <strong>Telefoonstem</strong> kiest het model en de stem waarmee de agent in een telefoongesprek spreekt. De telefoonnummers van het team zelf worden ingesteld in Clients; zie <crm>telefoonnummers en klantkanalen</crm>. Bij een gesprek met een gast begroet de agent de beller zonder zijn privé-instructies te gebruiken."
   },
   "model": {
     "title": "Kies zijn model",

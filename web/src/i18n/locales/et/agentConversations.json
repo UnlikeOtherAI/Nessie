@@ -6,10 +6,12 @@
       "Ava vaates <strong>Kanalid</strong> valik <strong>Lugemata sõnumid</strong>, et näha vahekaardi loendurisse arvestatud sõnumeid.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
-      "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus.",
+      "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus. Palu assistendil otsida inimest meeskonna praeguste liikmete nimekirjast.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
       "Agendi lehel <strong>Ava vestlus</strong>.",
-      "Kanalis kirjuta <strong>@</strong> ja agendi nimi."
+      "Kanalis kirjuta <strong>@</strong> ja agendi nimi.",
+      "Agendile helistamiseks ava valitud meeskonnas temaga vestlus ja vajuta helistamisnuppu. Kõne transkriptsiooni salvestamiseks peab sul olema õigus sellesse vestlusse kirjutada.",
+      "Lemmikutes näed inimesi, agente ja ruume, millele sul on valitud meeskonnas juurdepääs."
     ]
   },
   "start": {

@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Dire all’agente cosa fare",
     "items": [
-      "Le <strong>Istruzioni</strong>, nella scheda <strong>Informazioni</strong>, sono il punto da cui parte ogni esecuzione. Spiega a cosa serve l’agente, come deve lavorare e quando deve chiedere. Vengono salvate come documento <code>AGENTS.md</code> dell’agente.",
+      "Le <strong>Istruzioni</strong>, nella scheda <strong>Informazioni</strong>, sono il punto da cui parte ogni esecuzione. Spiega a cosa serve l’agente, come deve lavorare e quando deve chiedere. Vengono salvate come documento <code>AGENTS.md</code> dell’agente. Le preferenze apprese durante le conversazioni restano in memoria. Per cambiare le istruzioni permanenti dell’agente, modificale qui.",
       "<strong>Altre opzioni</strong> sotto le istruzioni contiene <strong>Voce e modo</strong>: come l’agente parla alle persone (scegli uno stile come <strong>Breve e diretto</strong>, poi modifica la formulazione) e la voce con cui parla durante una chiamata. Il suo stile di lavoro è conservato in <code>personality.md</code>.",
       "<strong>Avanzate</strong> → <strong>Documenti</strong> è lo spazio documentale personale dell’agente. Metti lì il materiale di riferimento: lo legge quando lavora. Un documento può essere condiviso in modo più ristretto dell’agente.",
       "Non inserire segreti nelle istruzioni né nei documenti: chiunque possa leggere i documenti dell’agente può leggerli."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "La sua voce al telefono",
-    "text": "<strong>Informazioni</strong> → <strong>Modello</strong> → <strong>Altre opzioni</strong> → <strong>Voce telefonica</strong> sceglie il modello e la voce con cui l’agente parla durante una chiamata telefonica. I numeri di telefono del team vengono configurati in Clienti; vedi <crm>numeri di telefono e canali con i clienti</crm>."
+    "text": "<strong>Informazioni</strong> → <strong>Modello</strong> → <strong>Altre opzioni</strong> → <strong>Voce telefonica</strong> sceglie il modello e la voce con cui l’agente parla durante una chiamata telefonica. I numeri di telefono del team vengono configurati in Clienti; vedi <crm>numeri di telefono e canali con i clienti</crm>. Nelle chiamate con gli ospiti, l’agente saluta chi chiama senza usare le proprie istruzioni private."
   },
   "model": {
     "title": "Scegliere il suo modello",

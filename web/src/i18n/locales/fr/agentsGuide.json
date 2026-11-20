@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Dites-lui quoi faire",
     "items": [
-      "Les <strong>Instructions</strong>, sur l’onglet <strong>À propos</strong>, sont le point de départ de chaque exécution. Indiquez à quoi sert l’agent, comment il doit travailler et quand il doit poser une question. Elles sont enregistrées comme le document <code>AGENTS.md</code> de l’agent.",
+      "Les <strong>Instructions</strong>, sur l’onglet <strong>À propos</strong>, sont le point de départ de chaque exécution. Indiquez à quoi sert l’agent, comment il doit travailler et quand il doit poser une question. Elles sont enregistrées comme le document <code>AGENTS.md</code> de l’agent. Les préférences apprises au fil des conversations restent en mémoire. Pour modifier les instructions permanentes de l’agent, éditez-les ici.",
       "<strong>Plus d’options</strong>, sous les instructions, contient <strong>Voix et manière</strong> : la façon dont l’agent s’adresse aux personnes (choisissez un style, par exemple <strong>Bref et direct</strong>, puis modifiez la formulation) et la voix qu’il utilise lors d’un appel. Son style de travail est conservé dans <code>personality.md</code>.",
       "<strong>Avancé</strong> → <strong>Documents</strong> est l’espace de documents propre à l’agent. Placez-y des ressources de référence : il les lit lorsqu’il travaille. Un document peut être partagé de façon plus restreinte que l’agent.",
       "Ne mettez jamais de secrets dans les instructions ni dans les documents : toute personne qui peut lire les documents de l’agent peut les lire."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Sa voix au téléphone",
-    "text": "<strong>À propos</strong> → <strong>Modèle</strong> → <strong>Plus d’options</strong> → <strong>Voix téléphonique</strong> choisit le modèle et la voix avec lesquels l’agent parle lors d’un appel téléphonique. Les numéros de téléphone de l’équipe se configurent dans Clients ; voir <crm>numéros de téléphone et canaux clients</crm>."
+    "text": "<strong>À propos</strong> → <strong>Modèle</strong> → <strong>Plus d’options</strong> → <strong>Voix téléphonique</strong> choisit le modèle et la voix avec lesquels l’agent parle lors d’un appel téléphonique. Les numéros de téléphone de l’équipe se configurent dans Clients ; voir <crm>numéros de téléphone et canaux clients</crm>. Lors d’un appel avec un invité, l’agent accueille son interlocuteur sans utiliser ses instructions privées."
   },
   "model": {
     "title": "Choisir son modèle",

@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Mondja meg neki, mit tegyen",
     "items": [
-      "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek.",
+      "Az <strong>Utasítások</strong>, a <strong>Névjegy</strong> lapon, adják minden futtatás kiindulópontját. Írja le, mire való az ügynök, hogyan dolgozzon, és mikor kérdezzen rá. Ezek az ügynök <code>AGENTS.md</code> dokumentumaként mentődnek. A beszélgetésekből megismert preferenciák az ügynök memóriájában maradnak. Az ügynök állandó utasításait itt szerkesztheti.",
       "Az utasítások alatti <strong>További beállítások</strong> tartalmazza a <strong>Hang és modor</strong> részt: ebből derül ki, hogyan beszél az ügynök az emberekkel (válasszon stílust, például a <strong>Tömör és egyenes</strong> lehetőséget, majd szerkessze a szöveget), és milyen hangon beszél hívásban. A munkastílusa a <code>personality.md</code> fájlban van.",
       "A <strong>Speciális</strong> → <strong>Dokumentumok</strong> az ügynök saját dokumentumtere. Ide tegye a referenciaanyagokat, és munka közben ezeket olvassa. Egy dokumentum szűkebb körben is megosztható, mint maga az ügynök.",
       "Ne tegyen titkokat az utasításokba és a dokumentumokba: bárki, aki olvassa az ügynök dokumentumait, elolvashatja azokat."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Hangja telefonon",
-    "text": "<strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> menüpontban választható ki az a modell és hang, amelyen az ügynök telefonhívás közben beszél. A csapat telefonszámait magukat a Clients-ben kell beállítani; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>."
+    "text": "<strong>Névjegy</strong> → <strong>Modell</strong> → <strong>További beállítások</strong> → <strong>Telefonos hang</strong> menüpontban választható ki az a modell és hang, amelyen az ügynök telefonhívás közben beszél. A csapat telefonszámait magukat a Clients-ben kell beállítani; lásd: <crm>telefonszámok és ügyfélcsatornák</crm>. Vendéggel folytatott híváskor az ügynök a privát utasításai használata nélkül üdvözli a hívót."
   },
   "model": {
     "title": "Válassza ki a modelljét",

@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Tell it what to do",
     "items": [
-      "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document.",
+      "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document. Preferences learned in conversation stay in memory. To change the agent’s standing instructions, edit them here.",
       "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
       "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
       "Keep secrets out of instructions and documents: anyone who can read the agent’s documents can read them."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Its voice on the phone",
-    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a phone call. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>."
+    "text": "<strong>About</strong> → <strong>Model</strong> → <strong>More options</strong> → <strong>Telephone voice</strong> chooses the model and voice the agent speaks with on a phone call. The team’s phone numbers themselves are set up in Clients; see <crm>phone numbers and customer channels</crm>. On guest calls, the agent greets the caller without using its private instructions."
   },
   "model": {
     "title": "Choose its model",

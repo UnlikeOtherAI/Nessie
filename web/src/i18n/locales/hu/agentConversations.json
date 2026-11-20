@@ -6,10 +6,12 @@
       "Nyissa meg az <strong>Olvasatlan üzenetek</strong> listát a <strong>Csatornák</strong> nézetben a fülön jelzett üzenetek megtekintéséhez.",
       "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
       "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
-      "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése.",
+      "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése. Kérje meg az asszisztensét, hogy keressen meg valakit a csapat aktuális taglistáján.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
-      "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét."
+      "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét.",
+      "Az ügynök felhívásához nyissa meg a vele folytatott beszélgetést a kiválasztott csapatban, és nyomja meg a hívás gombot. A leirat mentéséhez jogosultság szükséges ahhoz, hogy üzenetet küldjön ebbe a beszélgetésbe.",
+      "A kedvencek között azok a személyek, ügynökök és szobák jelennek meg, amelyekhez hozzáfér a kiválasztott csapatban."
     ]
   },
   "start": {
