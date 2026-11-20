@@ -110,6 +110,7 @@ export type { ThreadRunClaimOutcome } from './thread-run-claim.js'
 const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   'agent.peer_delegation',
   'sentry:issue',
+  'document_changed', // Each review re-admits its own trigger and page receipt.
   TASK_SET_DELIVERY_PURPOSE,
   MAILBOX_DELIVERY_PURPOSE,
   GLOBAL_AGENT_BRIEF_PURPOSE,

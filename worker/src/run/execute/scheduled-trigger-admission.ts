@@ -1,6 +1,8 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { resolveRunTriggerDelivery } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
+import { isSettledScheduledOccurrence } from '../../control/scheduled-occurrence.js'
 import { recordTriggerHealthFailure } from '../../control/trigger-health.js'
 import {
   assertTriggerRunAdmission,
@@ -38,6 +40,8 @@ export const revalidateScheduledTriggerRunAdmission = async (
       agentId: true,
       config: true,
       enabled: true,
+      id: true,
+      nextRunAt: true,
       status: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -46,7 +50,16 @@ export const revalidateScheduledTriggerRunAdmission = async (
   })
   if (!trigger) return 'cancelled'
   if (trigger.type !== 'scheduled' && trigger.type !== 'interval') return 'admitted'
-  if (!trigger.enabled || trigger.status !== 'active') return 'cancelled'
+  if (!trigger.enabled) return 'cancelled'
+  if (trigger.status !== 'active') {
+    const lineage = await resolveRunTriggerDelivery(prisma, { runId: context.run.id, agentId: context.agent.id,
+      organizationId: context.channel.organizationId, threadId: context.run.threadId })
+    const delivery = lineage?.triggerId === trigger.id ? await prisma.agentTriggerDelivery.findFirst({
+      where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
+      select: { source: true, dedupeKey: true, payload: true },
+    }) : null
+    if (!delivery || !isSettledScheduledOccurrence(trigger, delivery)) return 'cancelled'
+  }
 
   let admissionError: TriggerLaunchOriginError | null = null
   if (
