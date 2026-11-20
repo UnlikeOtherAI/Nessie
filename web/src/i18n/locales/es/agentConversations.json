@@ -16,7 +16,7 @@
     "title": "Iniciar una conversación",
     "steps": [
       "Abre el agente desde el menú o pulsa <strong>Abrir conversación</strong> en su página.",
-      "La página de inicio del agente tiene un cuadro de mensaje. Escribe en él lo que necesitas, como se lo escribirías a un compañero, y adjunta archivos si ayudan. En un ordenador puedes empezar a escribir en cuanto se abre la página; en un teléfono, el cuadro está en la parte inferior de la pantalla.",
+      "La página de inicio del agente tiene un cuadro de mensaje. Escribe en él lo que necesitas, como se lo escribirías a un compañero, y adjunta archivos si ayudan. En un ordenador puedes empezar a escribir en cuanto se abre la página; en un teléfono, el cuadro está en la parte inferior de la pantalla. En Safari para iPhone, toca el campo del mensaje para abrir el teclado. La página conserva el nivel de zoom.",
       "Envíalo. Eso inicia una conversación nueva con tu mensaje como primero y la abre. Cada conversación conserva su propio contexto, así que un tema nuevo conviene empezarlo así.",
       "O pulsa una pregunta bajo <strong>Prueba a preguntar</strong> para enviarla como tu primer mensaje. Hasta que hables con el agente, ofrece una pregunta; después, tres sacadas de tus conversaciones recientes con él.",
       "Para seguir con un tema anterior, elige su conversación de la lista. <strong>Nueva conversación</strong> en esa lista abre una vacía.",
