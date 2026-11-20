@@ -1,4 +1,5 @@
-import { isAdminRole } from '@nessie/schemas'
+import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { isAdminRole, parseProjectId } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   allKnowledgePageVersionsReadable,
@@ -145,6 +146,43 @@ export const requireKnowledgePolicy = async (
     return null
   }
   return decision
+}
+
+/** A person who owns a team agent can publish its ordinary notebook pages by default. */
+export const agentDocumentPublicationPolicy = async (
+  deps: KnowledgeRouteDeps,
+  actorContext: AuthorizedActionContext,
+  provider: KnowledgeProvider,
+  page: KnowledgePageRecord,
+): Promise<PolicyDecision | null> => {
+  if (actorContext.actor.actorType !== 'user') return null
+  const { prisma } = deps
+  const { organizationId } = actorContext.tenant
+  const space = await provider.getSpace(organizationId, page.spaceId)
+  if (!space?.ownerAgentId) return null
+  const ownerAgent = await prisma.agent.findFirst({
+    where: {
+      id: space.ownerAgentId,
+      organizationId,
+      ...agentInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
+      ownerUserId: actorContext.actor.actorId,
+      parentAgentId: null,
+      systemManaged: false,
+      deletedAt: null,
+    },
+    select: { id: true },
+  })
+  if (!ownerAgent || await isAgentCoreDocumentPage(prisma, page.id)) return null
+
+  // Include policies on the destination notebook's agent and storage project.
+  // A missing allow is the only outcome for which ownership supplies a default.
+  const decision = await checkPolicy(prisma, {
+    ...actorContext,
+    tenant: { ...actorContext.tenant, projectId: parseProjectId(page.projectId) },
+  }, 'knowledge_page', 'approve', { agentId: ownerAgent.id })
+  return decision.reasonCode === 'NO_MATCHING_ALLOW'
+    ? { allowed: true, policySource: 'agent_document_owner', reasonCode: 'ALLOWED' }
+    : decision
 }
 
 export const requireProjectId = (

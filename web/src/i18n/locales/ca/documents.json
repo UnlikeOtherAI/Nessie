@@ -82,6 +82,7 @@
         "Prem <strong>Publica</strong> quan estigui a punt perquè ho vegin els altres, o deixa'l com a esborrany. Prem <strong>Fet</strong> per deixar d'editar."
       ],
       "items": [
+        "Pots publicar documents normals des de l'apartat Documents d'un agent del qual ets propietari, d'acord amb les normes d'aprovació de la teva organització.",
         "<strong>Esborranys.</strong> Un document marcat com a <strong>Esborrany</strong> encara no està publicat. La cerca només el troba quan ho està.",
         "<strong>Etiquetes.</strong> Escriu etiquetes sota el text; una coma o un espai converteix cadascuna en una etiqueta amb què pots trobar documents.",
         "<strong>Enllaços entre documents.</strong> Escriu <strong>[[</strong> i l'inici d'un títol per enllaçar un altre document. Si encara no existeix, Nessie ofereix crear-lo. Un document enumera els documents que l'enllacen sota <strong>Enllaçat des de</strong>.",

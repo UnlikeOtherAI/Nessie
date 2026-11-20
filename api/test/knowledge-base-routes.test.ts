@@ -168,15 +168,27 @@ const makeProvider = (
 }
 
 const makeApp = (
-  effect: 'allow' | 'deny',
+  effect: 'allow' | 'deny' | 'owner-only',
   providerOverrides: Partial<KnowledgeProvider> = {},
   actorContextOverride: AuthorizedActionContext = actorContext,
   visibleAgentIds: string[] = [],
+  publication: {
+    agent?: { id: string; ownerUserId: string; teamId: string }
+    agentPolicy?: { effect: 'allow' | 'deny'; conditions: { requiresApproval: boolean } | null }
+    isCore?: boolean
+  } = {},
 ) => {
   const auditLogs: Array<Record<string, unknown>> = []
   const calls: string[] = []
   const prisma = {
-    $queryRaw: async () => (effect === 'allow' ? [policyRow('allow')] : [policyRow('deny')]),
+    $queryRaw: async (query: Prisma.Sql) => {
+      if (effect !== 'owner-only') return [policyRow(effect)]
+      const { agent, agentPolicy } = publication
+      if (agent && agentPolicy && query.values.includes(agent.id)) {
+        return [{ ...policyRow(agentPolicy.effect), ...agentPolicy, scope: 'agent', scopeId: agent.id }]
+      }
+      return [{ ...policyRow('allow'), actorId: 'owner' }]
+    },
     // The hash-chain audit writer takes a pg advisory lock + reads the chain tip.
     $executeRaw: async () => 0,
     $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
@@ -207,8 +219,17 @@ const makeApp = (
     teamMember: { findMany: async () => [] },
     // A page mutation first asks whether the page is an agent core document;
     // none of these fixture pages are.
-    agentCoreDocument: { findUnique: async () => null },
-    agent: { findMany: async () => visibleAgentIds.map((id) => ({ id })) },
+    agentCoreDocument: {
+      findUnique: async () => publication.isCore ? { agentId: publication.agent?.id, role: 'identity' } : null,
+    },
+    agent: {
+      findMany: async () => visibleAgentIds.map((id) => ({ id })),
+      findFirst: async ({ where }: { where: Prisma.AgentWhereInput }) => {
+        const agent = publication.agent
+        return agent && agent.id === where.id && agent.teamId === where.teamId
+          && agent.ownerUserId === where.ownerUserId ? { id: agent.id } : null
+      },
+    },
     agentBinding: {
       findMany: async () => [],
     },
@@ -460,6 +481,42 @@ test('human publication requires the displayed version and passes that exact ver
   assert.equal(pinned.statusCode, 200)
   assert.deepEqual(published, [expectedVersionId])
   await app.close()
+})
+
+test('a member can publish their agent’s ordinary document by default', async (t) => {
+  const agentId = '00000000-0000-4000-8000-000000000008'
+  const member = { ...actorContext, actor: { ...actorContext.actor, roles: ['member'] } }
+  const agent = { id: agentId, ownerUserId: userId, teamId }
+
+  for (const scenario of [
+    { name: 'owner', allowed: true, publication: { agent } },
+    { name: 'other notebook editor', allowed: false, publication: { agent: { ...agent, ownerUserId: versionId } } },
+    { name: 'owner with another team selected', allowed: false, publication: { agent: { ...agent, teamId: projectId } } },
+    { name: 'owner of a core document', allowed: false, publication: { agent, isCore: true } },
+    { name: 'explicit agent policy deny', allowed: false, publication: { agent,
+      agentPolicy: { effect: 'deny' as const, conditions: null } } },
+    { name: 'required approval', allowed: false, publication: { agent,
+      agentPolicy: { effect: 'allow' as const, conditions: { requiresApproval: true } } } },
+  ]) {
+    await t.test(scenario.name, async (subtest) => {
+      const versions: unknown[] = []
+      const { app } = makeApp('owner-only', {
+        getSpace: async () => makeSpace({ ownerAgentId: agentId }),
+        getPage: async () => makePage({ revision: 3 }),
+        publishPage: async (input) => {
+          versions.push([input.expectedVersionId, input.expectedRevision])
+          return makePage({ status: 'published', publishedVersionId: versionId })
+        },
+      }, member, [agentId], scenario.publication)
+      subtest.after(() => app.close())
+      const response = await app.inject({
+        method: 'POST', url: `/api/knowledge-base/pages/${pageId}/publish`,
+        payload: { expectedVersionId: versionId },
+      })
+      assert.equal(response.statusCode, scenario.allowed ? 200 : 403, response.body)
+      assert.deepEqual(versions, scenario.allowed ? [[versionId, 3]] : [])
+    })
+  }
 })
 
 test('knowledge publish rejects an agent actor before touching policy or the provider', async () => {

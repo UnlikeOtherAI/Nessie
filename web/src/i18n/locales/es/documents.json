@@ -82,6 +82,7 @@
         "Pulsa <strong>Publicar</strong> cuando esté listo para otros, o guárdalo como borrador. Pulsa <strong>Listo</strong> para dejar de editar."
       ],
       "items": [
+        "Puedes publicar documentos normales desde la sección Documentos de un agente de tu propiedad, según las reglas de aprobación de tu organización.",
         "<strong>Borradores.</strong> Un documento marcado como <strong>Borrador</strong> todavía no está publicado. La búsqueda solo lo encuentra cuando lo está.",
         "<strong>Etiquetas.</strong> Escribe etiquetas bajo el texto; una coma o un espacio convierte cada una en una marca con la que puedes encontrar documentos.",
         "<strong>Enlaces entre documentos.</strong> Escribe <strong>[[</strong> y el inicio de un título para enlazar otro documento. Si todavía no existe, Nessie ofrece crearlo. Un documento enumera los documentos que lo enlazan bajo <strong>Enlazado desde</strong>.",
