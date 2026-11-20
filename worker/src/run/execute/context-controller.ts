@@ -25,7 +25,7 @@ import {
   commitContextView, ContextDurabilityError, readContextEvidence, readContextView, retainContextEvidence,
   type StoredContextView, type ContextSourceReceipt,
 } from './context-state-store.js'
-import { coverProviderInputComponent, providerInputAdapterOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
+import { coverProviderInputComponent, providerInputAdapterOf, providerInputOriginOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { assertEmailReplyPredecessor } from './email-trigger-reply-confinement.js'
 import { MEMORY_GROUPS, memoryGroupId, recordKeptMemories } from './context-memory-blocks.js'
@@ -153,7 +153,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     for (const group of groupMessages(messages)) {
       const adapter = providerInputAdapterOf(group[0]!)
       const skillDocument = adapter === 'catalogue_skill'
-      const retainedSource = skillDocument || adapter === 'run_facts'
+      const retainedSource = skillDocument || providerInputOriginOf(group[0]!) === 'run_facts'
       if (group.some(message => !providerInputAdapterOf(message))) throw new ContextDurabilityError('Unclassified context admission')
       const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down',
         'loop_instruction']

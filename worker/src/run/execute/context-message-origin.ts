@@ -2,12 +2,12 @@ import type { ContextBlock, ContextManifest } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
 import { memoryOfGroup } from './context-memory-blocks.js'
 import { coverProviderInputComponent, providerInputOriginOf,
-  type ProviderInputSourceAdapter } from './provenanced-provider-input.js'
+  type ProviderInputOrigin } from './provenanced-provider-input.js'
 
 // Product metadata on the durable block, outside the wire messages and their hash.
-type AdmittedGroup = ContextBlock & { originAdapters?: ProviderInputSourceAdapter[] }
+type AdmittedGroup = ContextBlock & { originAdapters?: ProviderInputOrigin[] }
 
-const legacyOrigin = (block: ContextBlock): ProviderInputSourceAdapter => {
+const legacyOrigin = (block: ContextBlock): ProviderInputOrigin => {
   if (block.trust === 'platform') return 'prompt_system'
   if (memoryOfGroup(block.id)) return 'memory'
   return 'managed_view'
