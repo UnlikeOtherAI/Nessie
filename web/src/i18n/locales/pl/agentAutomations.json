@@ -57,7 +57,7 @@
     "title": "Uruchamianie, wstrzymywanie i naprawa wyzwalacza",
     "items": [
       "<strong>Uruchom teraz</strong> startuje go od razu. Naciśnij nazwę wyzwalacza, aby otworzyć jego stronę, na której uruchomienie pojawia się w sekcji <strong>Ostatnie dostarczenia</strong>.",
-      "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia.",
+      "<strong>Wstrzymaj</strong> zatrzymuje go, aż naciśniesz <strong>Wznów</strong>. <strong>Edytuj</strong> zmienia jego ustawienia. Wstrzymanie wyzwalacza dokumentu blokuje rozpoczęcie przeglądów oczekujących w kolejce. Gdy harmonogram dobiegnie końca w wyznaczonym terminie, ostatnie zaplanowane zadanie nadal może się wykonać.",
       "Harmonogram ustawiony na jednorazowe uruchomienie przechodzi do <strong>Zakończone</strong>, gdy minie jego czas: jedna linia z informacją, kiedy się wykonał i jak się zakończył. Naciśnij linię, aby ją otworzyć. Aby uruchomić go ponownie, naciśnij na jego stronie <strong>Edytuj</strong> i podaj nowy czas; wróci wtedy wśród aktywnych harmonogramów.",
       "Na karcie <strong>Wyzwalacze</strong> agenta aktywne wyzwalacze są zawsze wszystkie widoczne, nad zakończonymi. Lista zakończonych jest podzielona na strony; zmieniasz je na dole. W <strong>Automatyzacjach</strong> filtr <strong>Zakończone</strong> pokazuje je dla całego zespołu.",
       "<strong>Usuń wyzwalacz</strong> usuwa go na dobre. Wyzwalacza, który już się uruchomił, nie można usunąć — zamiast tego go wstrzymaj.",

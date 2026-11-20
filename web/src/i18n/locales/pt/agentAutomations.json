@@ -57,7 +57,7 @@
     "title": "Executar, pausar ou corrigir um gatilho",
     "items": [
       "<strong>Executar agora</strong> inicia-o de imediato. Carregue no nome do gatilho para abrir a sua página, onde a execução aparece em <strong>Entregas recentes</strong>.",
-      "<strong>Pausar</strong> para-o até carregar em <strong>Retomar</strong>. <strong>Editar</strong> altera-o.",
+      "<strong>Pausar</strong> para-o até carregar em <strong>Retomar</strong>. <strong>Editar</strong> altera-o. Ao colocar em pausa um acionador de documentos, as revisões em espera deixam de poder começar. Quando um agendamento chega ao fim previsto, a última execução agendada ainda pode ocorrer.",
       "Um agendamento definido para executar uma vez passa para <strong>Concluídos</strong> quando a hora tiver passado: uma linha com a hora em que correu e como terminou. Carregue na linha para a abrir. Para a executar de novo, carregue em <strong>Editar</strong> na página e indique uma nova hora; volta então a ficar entre os agendamentos ativos.",
       "No separador <strong>Gatilhos</strong> de um agente, os gatilhos ativos são sempre todos mostrados, acima dos concluídos. A lista de concluídos é paginada; mude de página na parte inferior. Em <strong>Automatizações</strong>, o filtro <strong>Concluídos</strong> mostra-os para toda a equipa.",
       "<strong>Eliminar gatilho</strong> remove-o de forma definitiva. Um gatilho que já executou não pode ser eliminado; pause-o em vez disso.",

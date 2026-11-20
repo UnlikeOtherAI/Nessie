@@ -6,10 +6,12 @@
       "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da vidite poruke obuhvaćene brojem na kartici.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Dugme plus je skriveno dok je meni otvoren.",
-      "<strong>Personalni asistent</strong> u lijevom meniju je razgovor s vašim vlastitim asistentom.",
+      "<strong>Personalni asistent</strong> u lijevom meniju je razgovor s vašim vlastitim asistentom. Zamolite asistenta da pronađe osobu na trenutnom spisku članova tima.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod svojim imenom u meniju. <strong>Novi razgovor</strong> počinje još jedan.",
       "Na stranici agenta, <strong>Otvori razgovor</strong>.",
-      "Na kanalu ukucajte <strong>@</strong> i ime agenta."
+      "Na kanalu ukucajte <strong>@</strong> i ime agenta.",
+      "Da biste pozvali agenta, otvorite razgovor s njim u odabranom timu i pritisnite dugme za poziv. Za spremanje transkripta potrebna je dozvola za pisanje u tom razgovoru.",
+      "Među omiljenim stavkama vidite osobe, agente i sobe kojima imate pristup u odabranom timu."
     ]
   },
   "start": {

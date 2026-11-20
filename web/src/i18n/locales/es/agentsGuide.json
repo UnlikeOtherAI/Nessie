@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Dile qué debe hacer",
     "items": [
-      "Las <strong>Instrucciones</strong>, en la pestaña <strong>Acerca de</strong>, son el punto de partida de cada ejecución. Indica para qué sirve el agente, cómo debe trabajar y cuándo debe preguntar. Se guardan como el documento <code>AGENTS.md</code> del agente.",
+      "Las <strong>Instrucciones</strong>, en la pestaña <strong>Acerca de</strong>, son el punto de partida de cada ejecución. Indica para qué sirve el agente, cómo debe trabajar y cuándo debe preguntar. Se guardan como el documento <code>AGENTS.md</code> del agente. Las preferencias que el agente aprende en una conversación se guardan en la memoria. Para cambiar sus instrucciones permanentes, edítalas aquí.",
       "<strong>Más opciones</strong>, bajo las instrucciones, contiene <strong>Voz y forma de hablar</strong>: cómo habla el agente con las personas (elige un estilo como <strong>Breve y directo</strong> y después edita la redacción) y la voz con la que habla en una llamada. Su estilo de trabajo se guarda en <code>personality.md</code>.",
       "<strong>Avanzado</strong> → <strong>Documentos</strong> es el espacio de documentos propio del agente. Guarda allí material de referencia y lo leerá cuando trabaje. Un documento puede compartirse de forma más restringida que el agente.",
       "No incluyas secretos en las instrucciones ni en los documentos: cualquiera que pueda leer los documentos del agente podrá verlos."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Su voz por teléfono",
-    "text": "<strong>Acerca de</strong> → <strong>Modelo</strong> → <strong>Más opciones</strong> → <strong>Voz telefónica</strong> elige el modelo y la voz con los que el agente habla en una llamada telefónica. Los números de teléfono del equipo se configuran en Clientes; consulta <crm>números de teléfono y canales de clientes</crm>."
+    "text": "<strong>Acerca de</strong> → <strong>Modelo</strong> → <strong>Más opciones</strong> → <strong>Voz telefónica</strong> elige el modelo y la voz con los que el agente habla en una llamada telefónica. Los números de teléfono del equipo se configuran en Clientes; consulta <crm>números de teléfono y canales de clientes</crm>. En las llamadas con invitados, el agente saluda a quien llama sin utilizar sus instrucciones privadas."
   },
   "model": {
     "title": "Elige su modelo",

@@ -137,7 +137,7 @@
   "instructions": {
     "title": "告诉它做什么",
     "items": [
-      "<strong>指令</strong>位于<strong>概览</strong>选项卡中，是每次运行的起点。说明智能体的用途、应如何工作，以及何时应当提问。它们会保存为该智能体的 <code>AGENTS.md</code> 文档。",
+      "<strong>指令</strong>位于<strong>概览</strong>选项卡中，是每次运行的起点。说明智能体的用途、应如何工作，以及何时应当提问。它们会保存为该智能体的 <code>AGENTS.md</code> 文档。智能体会把对话中了解到的偏好保存在记忆中。要更改它长期遵循的指令，请在此处编辑。",
       "指令下方的<strong>更多选项</strong>包含<strong>语气与风格</strong>：智能体与人交谈的方式（可选择如<strong>简洁直接</strong>之类的风格，然后再编辑措辞），以及它通话时所用的声音。它的工作风格保存在 <code>personality.md</code> 中。",
       "<strong>高级</strong> → <strong>文档</strong>是智能体自己的文档空间。将参考资料放在这里，它工作时就会读取。文档的共享范围可以比智能体本身更窄。",
       "请勿将机密信息放入指令和文档中：任何能阅读智能体文档的人都可以读取它们。"
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "它的电话语音",
-    "text": "<strong>概览</strong> → <strong>模型</strong> → <strong>更多选项</strong> → <strong>电话语音</strong>用于选择智能体在电话通话中使用的模型和声音。团队的电话号码本身在“客户”中设置；请参阅<crm>电话号码与客户渠道</crm>。"
+    "text": "<strong>概览</strong> → <strong>模型</strong> → <strong>更多选项</strong> → <strong>电话语音</strong>用于选择智能体在电话通话中使用的模型和声音。团队的电话号码本身在“客户”中设置；请参阅<crm>电话号码与客户渠道</crm>。与访客通话时，智能体会问候来电者，但不会使用自己的私有指令。"
   },
   "model": {
     "title": "选择它的模型",

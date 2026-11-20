@@ -46,7 +46,7 @@
   "approvals": {
     "title": "A Nessie kérdez, mielőtt bármi megváltozna",
     "text": [
-      "Az Outlook-esemény létrehozása, a Teams-üzenet küldése, a csatornára írás, a sorok hozzáadása és a cellák módosítása mind az Ön jóváhagyására vár. A kártya megmutatja, mi lesz elküldve vagy beírva, a jóváhagyás pedig pontosan ezt hajtja végre. Ha elutasítja, vagy a kérés lejár, semmi sem kerül elküldésre vagy módosításra."
+      "Az Outlook-esemény létrehozása, a Teams-üzenet küldése, a csatornára írás, a sorok hozzáadása és a cellák módosítása mind az Ön jóváhagyására vár. A kártya megmutatja, mi lesz elküldve vagy beírva, a jóváhagyás pedig pontosan ezt hajtja végre. Ha elutasítja, vagy a kérés lejár, semmi sem kerül elküldésre vagy módosításra. Mielőtt jóváhagy egy Teams-csatornába szánt bejegyzést, ellenőrizze a kártyán a csapatot és a csatornát is."
     ]
   },
   "words": {

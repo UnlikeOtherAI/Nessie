@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Għidlu x’għandu jagħmel",
     "items": [
-      "<strong>L-istruzzjonijiet</strong>, fit-tab <strong>Dwar</strong>, huma fejn tibda kull tmexxija. Għid x’inhu l-aġent għalih, kif għandu jaħdem u meta għandu jistaqsi. Jiġu ssejvjati bħala d-dokument <code>AGENTS.md</code> tal-aġent.",
+      "<strong>L-istruzzjonijiet</strong>, fit-tab <strong>Dwar</strong>, huma fejn tibda kull tmexxija. Għid x’inhu l-aġent għalih, kif għandu jaħdem u meta għandu jistaqsi. Jiġu ssejvjati bħala d-dokument <code>AGENTS.md</code> tal-aġent. Il-preferenzi li l-aġent jitgħallem mill-konversazzjonijiet jibqgħu fil-memorja tiegħu. Biex tibdel l-istruzzjonijiet permanenti tiegħu, editjahom hawn.",
       "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Leħen u mod</strong>: kif l-aġent jitkellem man-nies (agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem) u l-leħen li jitkellem bih f’sejħa. L-istil tax-xogħol tiegħu jinżamm f’<code>personality.md</code>.",
       "<strong>Avvanzat</strong> → <strong>Dokumenti</strong> huwa l-ispazju tad-dokumenti tal-aġent stess. Poġġi hemm materjal ta’ referenza, u jaqrah meta jaħdem. Dokument jista’ jiġi kondiviż b’mod iktar ristrett mill-aġent.",
       "Żomm is-sigrieti barra mill-istruzzjonijiet u mid-dokumenti: kull min jista’ jaqra d-dokumenti tal-aġent jista’ jaqrahom."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Leħnu fuq it-telefon",
-    "text": "<strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Leħen tat-telefon</strong> jagħżel il-mudell u l-leħen li bihom jitkellem l-aġent f’sejħa tat-telefon. In-numri tat-telefon tat-tim infushom jitwaqqfu f’Clients; ara <crm>numri tat-telefon u kanali tal-klijenti</crm>."
+    "text": "<strong>Dwar</strong> → <strong>Mudell</strong> → <strong>Aktar għażliet</strong> → <strong>Leħen tat-telefon</strong> jagħżel il-mudell u l-leħen li bihom jitkellem l-aġent f’sejħa tat-telefon. In-numri tat-telefon tat-tim infushom jitwaqqfu f’Clients; ara <crm>numri tat-telefon u kanali tal-klijenti</crm>. Waqt sejħa ma’ mistieden, l-aġent isellem lil min iċempel mingħajr ma juża l-istruzzjonijiet privati tiegħu."
   },
   "model": {
     "title": "Agħżel il-mudell tiegħu",

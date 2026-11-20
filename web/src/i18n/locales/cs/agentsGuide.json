@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Řekněte mu, co má dělat",
     "items": [
-      "<strong>Pokyny</strong> na kartě <strong>O agentovi</strong> jsou místo, kde začíná každý běh. Řekněte, k čemu agent slouží, jak má pracovat a kdy se má zeptat. Ukládají se jako dokument <code>AGENTS.md</code> agenta.",
+      "<strong>Pokyny</strong> na kartě <strong>O agentovi</strong> jsou místo, kde začíná každý běh. Řekněte, k čemu agent slouží, jak má pracovat a kdy se má zeptat. Ukládají se jako dokument <code>AGENTS.md</code> agenta. Preference, které agent pozná v konverzaci, zůstávají v paměti. Trvalé pokyny agenta změníte zde.",
       "<strong>Další možnosti</strong> pod pokyny obsahují <strong>Hlas a způsob</strong>: jak agent mluví s lidmi (zvolte styl, například <strong>Stručně a věcně</strong>, a pak upravte znění) a hlas, kterým mluví při hovoru. Jeho pracovní styl je uložen v <code>personality.md</code>.",
       "<strong>Pokročilé</strong> → <strong>Dokumenty</strong> je vlastní prostor agenta pro dokumenty. Ukládejte sem referenční materiál a on ho při práci čte. Dokument lze sdílet užším okruhem, než je agent sdílen.",
       "Tajné údaje nedávejte do pokynů ani do dokumentů: kdokoli, kdo může číst dokumenty agenta, je uvidí."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Jeho hlas v telefonu",
-    "text": "<strong>O agentovi</strong> → <strong>Model</strong> → <strong>Další možnosti</strong> → <strong>Telefonní hlas</strong> vybere model a hlas, kterým agent mluví při telefonním hovoru. Telefonní čísla týmu se nastavují v Clients; viz <crm>telefonní čísla a zákaznické kanály</crm>."
+    "text": "<strong>O agentovi</strong> → <strong>Model</strong> → <strong>Další možnosti</strong> → <strong>Telefonní hlas</strong> vybere model a hlas, kterým agent mluví při telefonním hovoru. Telefonní čísla týmu se nastavují v Clients; viz <crm>telefonní čísla a zákaznické kanály</crm>. Při hovoru s hostem agent pozdraví volajícího bez použití svých soukromých pokynů."
   },
   "model": {
     "title": "Zvolte jeho model",

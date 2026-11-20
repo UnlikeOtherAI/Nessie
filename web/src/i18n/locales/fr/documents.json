@@ -156,7 +156,7 @@
         "Appuyez sur <strong>Terminé</strong>. La personne le voit aussitôt sous <strong>Partagés avec moi</strong> ; personne n’a besoin de l’approuver."
       ],
       "after": [
-        "Une personne qui peut modifier votre document ne peut toujours pas le partager, le déplacer, le publier ni le supprimer. Ses modifications sont enregistrées comme versions à son nom, et c’est vous qui les publiez. Partager un dossier partage tout ce qu’il contient, y compris ce qui y sera ajouté plus tard. Les documents partagés n’apparaissent pas dans la recherche de l’autre personne."
+        "Une personne qui peut modifier votre document ne peut toujours pas le partager, le déplacer, le publier ni le supprimer. Ses modifications sont enregistrées comme versions à son nom, et c’est vous qui les publiez. Le partage d’un dossier inclut les ajouts ultérieurs. Gérez le partage dans l’équipe du document. Les destinataires voient uniquement les documents et les noms des dossiers auxquels ils ont accès. Les documents partagés n’apparaissent pas dans la recherche de l’autre personne."
       ]
     },
     "links": {

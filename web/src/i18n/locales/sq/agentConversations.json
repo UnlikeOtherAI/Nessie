@@ -6,10 +6,12 @@
       "Hapni <strong>Mesazhet e palexuara</strong> te <strong>Kanalet</strong> për të parë mesazhet që numërohen në skedë.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
-      "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal.",
+      "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
-      "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit."
+      "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit.",
+      "Për të telefonuar një agjent, hapni bisedën me të në ekipin e zgjedhur dhe shtypni butonin e telefonatës. Për të ruajtur transkriptin, duhet të keni leje të shkruani në atë bisedë.",
+      "Te të preferuarat shihni personat, agjentët dhe dhomat ku keni qasje në ekipin e zgjedhur."
     ]
   },
   "start": {

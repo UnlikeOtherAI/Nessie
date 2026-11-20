@@ -6,10 +6,12 @@
       "Open <strong>Ongelezen berichten</strong> in <strong>Kanalen</strong> om te zien welke berichten meetellen op het tabblad.",
       "In <strong>Kanalen</strong> toont elke ingeklapte sectie het totale aantal ongelezen items in die sectie.",
       "Tik in de mobiele app op <strong>Meer</strong> in de onderste navigatiebalk. De plusknop is verborgen zolang het menu open is.",
-      "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent.",
+      "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent. Vraag je assistent iemand op te zoeken in de actuele ledenlijst van het team.",
       "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>Nieuw gesprek</strong> start een nieuw gesprek.",
       "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
-      "In een kanaal typ je <strong>@</strong> en de naam van de agent."
+      "In een kanaal typ je <strong>@</strong> en de naam van de agent.",
+      "Om een agent te bellen, open je het gesprek met die agent in het geselecteerde team en gebruik je de belknop. Om het transcript op te slaan, moet je in dat gesprek berichten mogen plaatsen.",
+      "Je favorieten tonen de personen, agenten en ruimtes waartoe je in het geselecteerde team toegang hebt."
     ]
   },
   "start": {

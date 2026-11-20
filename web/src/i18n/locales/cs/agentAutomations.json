@@ -57,7 +57,7 @@
     "title": "Spusťte, pozastavte nebo opravte spouštěč",
     "items": [
       "<strong>Spustit nyní</strong> ho spustí hned. Stiskněte název spouštěče a otevře se jeho stránka, kde se běh zobrazí pod <strong>Poslední doručení</strong>.",
-      "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní.",
+      "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní. Když pozastavíte spouštěč změn dokumentů, čekající kontroly se nespustí. Když plán dosáhne nastaveného konce, jeho poslední naplánovaný běh může ještě proběhnout.",
       "Plán nastavený na jednorázové spuštění se po uplynutí času přesune pod <strong>Hotovo</strong>: jeden řádek s tím, kdy běžel a jak skončil. Stiskněte řádek a otevřete jej. Chcete-li jej spustit znovu, stiskněte na jeho stránce <strong>Upravit</strong> a nastavte nový čas; vrátí se mezi aktivní plány.",
       "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V <strong>Automatizacích</strong> filtr <strong>Hotovo</strong> zobrazí hotové pro celý tým.",
       "<strong>Smazat spouštěč</strong> jej natrvalo odstraní. Spouštěč, který už běžel, nelze smazat; místo toho jej pozastavte.",
