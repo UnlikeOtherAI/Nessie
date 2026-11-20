@@ -47,7 +47,8 @@ test('reviewed email addressing reaches the selected mailbox on send now and aft
     organizationId: f.organization.id, provider: 'email', status: 'active', teamId: f.team.id,
   } })
   const prepared = await f.prepare([f.message('original@example.test'), f.message('later@example.test')])
-  const [first, later] = prepared.created
+  const first = prepared.created.find(({ address }) => address === 'original@example.test')
+  const later = prepared.created.find(({ address }) => address === 'later@example.test')
   assert.ok(first && later)
   const message = { body: 'Hello!', subject: 'Tasting', senderEndpointId: sender.id,
     to: 'Sarah@example.test, jo@example.test', cc: 'copy@example.test' }
