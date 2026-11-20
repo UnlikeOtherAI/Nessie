@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Ha a Csatornák menü szerint még nincsenek beszélgetések, válaszd az Új beszélgetés lehetőséget az asszisztens megnyitásához és az első üzeneted megírásához.",
     "title": "Beszélgetés indítása",
     "steps": [
       "Nyissa meg az ügynököt a menüből, vagy nyomja meg a <strong>Beszélgetés megnyitása</strong> gombot az oldalán.",

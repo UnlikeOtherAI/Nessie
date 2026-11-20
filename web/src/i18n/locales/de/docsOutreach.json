@@ -76,6 +76,7 @@
       "Drücken Sie <strong>E-Mail senden</strong> oder <strong>Text senden</strong> oder <strong>Planen…</strong>, um sie später zu senden. Die nächste Nachricht öffnet sich."
     ],
     "after": [
+      "Öffnungen werden standardmäßig erfasst. Schalten Sie dies neben der Nachrichtenüberschrift für eine E-Mail oder in den Kundeneinstellungen für das Team aus. Unter Gesendet sehen Sie, wann das Bild geladen wurde. Mailprogramme können es automatisch laden.",
       "Nicht richtig? <strong>An Agenten zurücksenden…</strong> bittet um eine Neufassung mit Ihrer Notiz, die auf alle Nachrichten derselben Anfrage angewendet werden kann. <strong>Überspringen</strong> legt eine beiseite; <strong>Erneut prüfen</strong> holt sie zurück.",
       "Um einen Agenten einzurichten, der eine Liste von Unternehmen recherchiert und für jedes eine Nachricht vorbereitet, siehe <salesAgent>Einen Vertriebsrecherche-Agenten einrichten</salesAgent>.",
       "Jede Person im Team kann die Outbox lesen. Eine Nachricht zu senden verlangt eine Person, die auf ihrem Kanal antwortet. Bearbeiten, Überspringen und Zurücksenden verlangen dasselbe, oder dass Sie den Agenten um die Nachrichten gebeten haben. Alle anderen sehen jede Nachricht mit der Zeile <strong>Sie können diese Nachrichten lesen. Ändern und senden kann sie, wer auf diesem Kanal antwortet.</strong>",

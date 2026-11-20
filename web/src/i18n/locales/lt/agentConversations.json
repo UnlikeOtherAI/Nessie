@@ -13,6 +13,7 @@
     ]
   },
   "start": {
+    "emptyMenu": "Jei meniu „Kanalai“ rodoma, kad pokalbių dar nėra, pasirinkite „Naujas pokalbis“, kad atvertumėte asistentą ir parašytumėte pirmąją žinutę.",
     "title": "Pradėkite pokalbį",
     "steps": [
       "Atidarykite agentą iš meniu arba paspauskite <strong>Atidaryti pokalbį</strong> jo puslapyje.",
