@@ -1,4 +1,5 @@
 import {
+  applyUoaRealtimeInvalidation,
   parseLastRealtimeEventId,
   type RealtimeNotificationPayload,
   type RealtimeReplayEvent,
@@ -308,6 +309,14 @@ export const createWsNotificationDelivery = (input: {
     // 500-line cap.
     if (notification.kind === 'document') {
       await documentLane.deliverDocumentNotification(notification)
+      return
+    }
+
+    // A control message between processes, like `auth`: UOA changed something
+    // in this organisation, so held UOA decisions here are dropped now rather
+    // than reused until their deadline (up to thirty minutes).
+    if (notification.kind === 'uoa') {
+      applyUoaRealtimeInvalidation(notification.uoa?.organizationId)
       return
     }
 

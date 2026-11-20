@@ -419,6 +419,7 @@
     "currentTeam": "Ihrem aktuellen Team",
     "base": "Wechsel zu {{target}} fehlgeschlagen. Sie sind noch in {{current}}.",
     "verification": "Für dieses Team ist eine weitere Anmeldebestätigung erforderlich.",
+    "serviceUnavailable": "Der Anmeldedienst hat nicht geantwortet. Versuchen Sie es gleich noch einmal.",
     "conflict": "Eine andere Sitzungsaktualisierung wurde zuerst abgeschlossen. Versuchen Sie es erneut.",
     "signInUoa": "Melden Sie sich bei Ihrem Anmeldeanbieter an, um das Team zu öffnen.",
     "unlinked": "Dieses Team ist nicht mit Ihrem Anmeldeanbieter verknüpft und kann daher nicht geöffnet werden. Eine erneute Anmeldung hilft nicht. Ein Administrator muss es dort neu erstellen."

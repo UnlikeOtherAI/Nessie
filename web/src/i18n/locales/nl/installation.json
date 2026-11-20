@@ -98,7 +98,7 @@
     "flow": "De integratie gebruikt een config-JWT-proces in plaats van standaard OIDC. De API biedt een ondertekend RS256-configuratiedocument aan op <code>GET /api/auth/sso/config</code> en de bijbehorende JWKS op <code>GET /.well-known/jwks.json</code>, beide op de API-host. De eenmalige inrichting verloopt als volgt: genereer een RSA-2048-sleutelpaar en stel <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> en <code>UOA_CONTACT_EMAIL</code> in; klik eenmaal op de knop om een integratieverzoek aan te maken; laat dit goedkeuren, waarna een eenmalige link met het clientgeheim naar het contactadres wordt gestuurd; stel <code>UOA_CLIENT_SECRET</code> in en herstart de API. De <code>kid</code> moet per domein uniek zijn.",
     "iphoneDuo": "Klap je iPhone Duo open en draai de telefoon om Nessie staand of liggend te gebruiken. Het buitenste scherm blijft in de staande stand. Op beide schermen staan alle beschikbare onderdelen in de zijbalk.",
     "switchHeading": "Van team wisselen",
-    "switchSteps": "Selecteer het teampictogram in Nessie en kies een team uit de lijst.",
+    "switchSteps": "Selecteer het teampictogram in Nessie en kies een team uit de lijst. Als je van team wisselt, gebruikt Nessie je huidige sessie. Als je voor het team opnieuw moet inloggen, opent Nessie de inlogpagina.",
     "switchRecovery": "Wacht bij een verbindingsfout even en probeer het team opnieuw te openen. Meld u alleen opnieuw aan als Nessie daarom vraagt. Is het team niet beschikbaar, vraag dan de beheerder van uw organisatie om uw toegang te controleren."
   },
   "domain": {

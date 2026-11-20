@@ -96,10 +96,11 @@ test('UOA team rows switch inside Nessie while Add Team keeps hosted sign-in', (
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
   const select = readFileSync(`${sourceRoot}/layouts/admin-shell/useTeamSelect.ts`, 'utf8')
-  assert.match(
-    select,
-    /switchUoaTeam\(\{\s*organizationId: team\.organizationId,\s*teamId: team\.teamId,\s*browserHandoff: true,?\s*\}\)/,
-  )
+  // The exact team is opened from the sign-in this session holds, with no browser…
+  assert.match(select, /const target = \{ organizationId: team\.organizationId, teamId: team\.teamId \}/)
+  assert.match(select, /recoveryExchange\(\{ teamSession: true, activeTeamHandoff: true \},\s*target,/)
+  // …and the session's own UOA team is the ordinary rotation, still with its address handoff.
+  assert.match(select, /switchUoaTeam\(\{ \.\.\.target, browserHandoff: true \}\)/)
   assert.match(
     switcher,
     /startExternalSignIn\(providerId, signInTheme\)/,

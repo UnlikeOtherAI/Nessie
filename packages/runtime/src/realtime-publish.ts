@@ -122,6 +122,21 @@ export type RealtimeNotificationPayload =
       /** Always empty — the compatibility shim described above. */
       scopes: []
     }
+  | {
+      /**
+       * A control message between processes, never delivered to a client: UOA
+       * said something changed in one of its organisations (a directory event
+       * or a revocation receipt), so every process drops the UOA decisions it
+       * holds for that organisation (`invalidateUoaLiveCaches`) instead of
+       * reusing them until their own deadline. `null` names every
+       * organisation (a person-wide revocation). Inert to an older build by the
+       * `auth` construction: no `eventId`, no `message`, and empty `scopes`.
+       */
+      kind: 'uoa'
+      uoa: { organizationId: string | null }
+      /** Always empty — the compatibility shim described above. */
+      scopes: []
+    }
 
 /**
  * What actually travels over NOTIFY. A `*-ref` variant carries the row id in

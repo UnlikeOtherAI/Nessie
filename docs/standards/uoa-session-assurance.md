@@ -43,7 +43,8 @@ ordinary transport rotation alone does not promise indefinite sign-in.
 `validateUoaAssurance` performs a fresh authenticated
 `POST /org/assurance/validate` for the captured scope. It returns allowed, denied
 or unavailable; failures never reuse an allow. `recheckBy` remains an absolute
-UOA deadline, capped at sixty seconds from the read, and may not slide forward
+UOA deadline, capped at thirty minutes from the read (`UOA_DECISION_MAX_AGE_MS`,
+the same ceiling UOA itself applies), and may not slide forward
 without a new authoritative read. UOA's server-owned minimum assurance version
 refuses legacy assertions lacking proof; a Nessie setting cannot downgrade it.
 
@@ -199,7 +200,7 @@ boundary receives exact local organization, selected team and user IDs plus the
 original captured `UoaSessionIdentity`. It verifies stable `User.uoaSub` and
 organization/team bindings and checks local encrypted custody on every use.
 A bounded decision map retains only live role/team decisions and their absolute
-upstream deadline, capped at sixty seconds from the start of the authoritative
+upstream deadline, capped at thirty minutes from the start of the authoritative
 read. A hop never slides that deadline forward. Expired decisions require a new
 UOA assurance and membership read, asked concurrently; outages never reuse a
 prior allow. `prepare(scope, { fresh: true })` skips a held decision and
@@ -220,11 +221,20 @@ team are read together in one database round trip; their refusals are decided
 in that order, as before (`api/test/request-admission-round-trips.test.ts`).
 
 A GET or HEAD without an Upgrade header may then rely on a decision this
-instance already holds, until UOA's `recheck_by` (at most sixty seconds from
-the read). A person whom UOA revoked or demoted can keep **reading** for that
+instance already holds, until UOA's `recheck_by` (at most thirty minutes from
+the read). So may a write that only records the caller's own presence: a route
+marked `presenceOnly` (`/api/presence/heartbeat`,
+`/api/push-surfaces/heartbeat`) is admitted like a read and is never given an
+answer to render from. A person whom UOA revoked or demoted can keep **reading** for that
 long. It ends sooner on every replica when a revocation event revokes the
-custody row, and on the receiving instance when a revocation receipt, roster
-change or directory webhook calls `invalidateUoaLiveCaches`. Every other
+custody row (which revokes the session in the same transaction, so the
+uncached session check refuses at once), and on every process when a revocation
+receipt (pushed or pulled) or a directory webhook arrives: the receiving process
+calls `invalidateUoaLiveCaches` and broadcasts a `uoa` control message over the
+realtime NOTIFY channel (`PgRealtimeTransport.publishUoaChange`). Every API
+process and standalone worker drops its held decisions for that organisation,
+or all of them for a person-wide event. Reconnecting listeners drop all held
+decisions to cover events they missed. Every other
 method, every Upgrade, team switches, invitations, executor and credential
 grants and every caller that already passes `fresh: true` ask UOA afresh. Writes
 consume receipts from that fresh preparation. Inside the window a read makes no
@@ -237,8 +247,12 @@ read from, and a read admitted on it is handed a copy
 rests on instead of asking UOA again, so a page's reads inside the window share
 one `/org/me`. The copy goes with the decision on every invalidation above, and
 a write is never handed it. Organisation-only recovery routes
-(`sessionAuthority: 'organization'`) keep their own per-request `/org/me` read
-and no reusable scope. Admission builds no Me response; `GET /api/auth/me`
+(`sessionAuthority: 'organization'`) have no reusable scope. A GET/HEAD there,
+or a heartbeat, may rely on an allowed organisation answer held for the same
+thirty minutes per asker (`createHeldUoaRequestAuthorization`); a refusal or an
+outage is never held, the same change signals drop it, and every other method
+reads `/org/me` afresh. Billing routes verify the current organisation role and
+team membership with UOA on every request. Admission builds no Me response; `GET /api/auth/me`
 builds it on request.
 
 `prepare(scope)` returns the decision and an opaque receipt for allowed work.

@@ -6,6 +6,8 @@ import { loadUoaDelegatedIdentitySettings, pullUoaRevocations, recheckUoaRevocat
 /** Push and pull converge on the same durable receipts; use-time admission never waits for this sweep. */
 export const startUoaRevocationSweep = (deps: {
   prisma: PrismaClient; pool: SweepLockPool; abortSignal: AbortSignal; uoaAssuranceResolver?: UoaAssuranceResolver
+  /** Tells every API process to drop its held UOA decisions once a pull recorded new events. */
+  realtimeTransport?: { publishUoaChange(organizationId: string | null): Promise<void> }
 }): (() => void) => {
   const loadedSettings = loadUoaDelegatedIdentitySettings()
   const settings = loadedSettings ? { ...loadedSettings, assuranceResolver: deps.uoaAssuranceResolver } : null
@@ -16,7 +18,10 @@ export const startUoaRevocationSweep = (deps: {
     void withSweepLock(deps.pool, 'uoa-revocations', async () => {
       await pruneExpiredUoaAssurance(deps.prisma)
       if (!settings) return
-      await pullUoaRevocations(deps.prisma, settings)
+      if (await pullUoaRevocations(deps.prisma, settings)) {
+        // Announcement only: the receipts above are the record, and every use re-reads local custody.
+        await deps.realtimeTransport?.publishUoaChange(null).catch(() => undefined)
+      }
       const receipts = await deps.prisma.uoaRevocationReceipt.findMany({
         where: { clientDomain: settings.sourceDomain, appliedAt: null }, orderBy: { createdAt: 'asc' }, take: 2,
         select: { eventId: true },

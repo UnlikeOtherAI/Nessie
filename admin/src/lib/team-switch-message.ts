@@ -46,6 +46,9 @@ export const teamSwitchFailureMessage = (input: {
       translate: input.translate,
     })
   }
+  if (input.code === 'TEAM_SWITCH_UNAVAILABLE' || input.code === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+    return `${base} ${copy('teamSwitch.serviceUnavailable')}`
+  }
   if (input.code === 'TEAM_SWITCH_CONFLICT') {
     return `${base} ${copy('teamSwitch.conflict')}`
   }

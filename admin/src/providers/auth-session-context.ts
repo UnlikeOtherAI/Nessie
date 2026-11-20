@@ -60,10 +60,12 @@ export type AuthSessionContextValue = {
    * reauthorization. Unlike `login` this never applies the exchanged session
    * until the payload proves it is scoped to exactly `expectedTeam`; a
    * mismatch leaves the current session, token, and query cache untouched.
-   * Returns the applied payload.
+   * Returns the applied payload. `{ teamSession: true }` asks UOA for the
+   * target's session from the sign-in this session already holds, with no
+   * browser (`POST /api/auth/session`, `teamSession`).
    */
   recoveryExchange: (
-    input: ExternalLoginInput,
+    input: ExternalLoginInput | { teamSession: true; activeTeamHandoff?: true },
     expectedTeam: ExpectedTeamTarget,
     sourceUserId: string,
   ) => Promise<SessionPayload>

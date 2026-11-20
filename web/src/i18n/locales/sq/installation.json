@@ -98,7 +98,7 @@
     "flow": "Integrimi përdor një proces config-JWT dhe jo OIDC standard: API-ja shërben një dokument konfigurimi të nënshkruar me RS256 në <code>GET /api/auth/sso/config</code> dhe JWKS përkatës në <code>GET /.well-known/jwks.json</code>, të dy në hostin e API-së. Konfigurimi bëhet një herë: krijoni një çift çelësash RSA-2048 dhe caktoni <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> dhe <code>UOA_CONTACT_EMAIL</code>; klikoni butonin një herë për të krijuar kërkesën e integrimit; kërkoni miratimin e saj, i cili dërgon një lidhje njëpërdorimëshe me sekretin e klientit në adresën e kontaktit; caktoni <code>UOA_CLIENT_SECRET</code> dhe rinisni API-në. <code>kid</code> duhet të jetë unik për çdo domain.",
     "iphoneDuo": "Në iPhone Duo, hape dhe rrotulloje telefonin për ta përdorur Nessie në orientim vertikal ose horizontal. Ekrani i jashtëm mbetet në orientim vertikal. Në të dy ekranet, të gjitha seksionet e disponueshme shfaqen në shiritin anësor.",
     "switchHeading": "Ndërrimi i ekipit",
-    "switchSteps": "Zgjidhni ikonën e ekipit në Nessie, pastaj zgjidhni një ekip nga lista.",
+    "switchSteps": "Zgjidhni ikonën e ekipit në Nessie, pastaj zgjidhni një ekip nga lista. Kur ndërroni ekip, Nessie përdor sesionin aktual. Nëse ekipi kërkon hyrje të re, Nessie hap faqen e hyrjes.",
     "switchRecovery": "Nëse shfaqet një gabim lidhjeje, prisni dhe provoni ta hapni sërish ekipin. Hyni sërish vetëm kur Nessie jua kërkon. Nëse ekipi nuk është i disponueshëm, kërkojini administratorit të organizatës të kontrollojë qasjen tuaj."
   },
   "domain": {

@@ -32,13 +32,17 @@ test('directory intake publishes exact mapped teams with stable retry keys and n
     return [mappedTeam]
   } } } as unknown as PrismaClient
   const publishWs = async (...args: unknown[]) => { messages.push(args) }
+  const changed: Array<string | null> = []
+  const publishUoaChange = async (organizationId: string | null) => { changed.push(organizationId) }
   const event = { id: '00000000-0000-4000-8000-000000000001', version: 1 as const,
     type: 'person.changed' as const, occurredAt: new Date(now).toISOString(),
     domain: 'app.example.com', organizationId: 'org-uoa', teamId: 'team-uoa', subject: 'uoa-subject' }
-  const input = { event, domain: event.domain, prisma, realtime: { publishWs } }
+  const input = { event, domain: event.domain, prisma, realtime: { publishWs, publishUoaChange } }
   await acceptUoaDirectoryEvent(input)
   await acceptUoaDirectoryEvent(input)
   assert.equal(queries.length, 2)
+  // Every process is told to drop the decisions it holds for exactly this UOA organisation.
+  assert.deepEqual(changed, ['org-uoa', 'org-uoa'])
   assert.deepEqual(messages[0], messages[1])
   assert.deepEqual((messages[0] as unknown[])[1], { event: 'directory.updated',
     data: { kind: 'person', id: 'uoa-subject' }, ts: event.occurredAt,
@@ -53,7 +57,7 @@ test('directory intake does not disclose an unknown organization/team to other t
     type: 'person.changed', occurredAt: new Date(now).toISOString(), domain: 'app.example.com',
     organizationId: 'foreign-org', teamId: 'foreign-team', subject: 'subject' },
   prisma: { team: { findMany: async () => [] } } as unknown as PrismaClient,
-  realtime: { publishWs: async (...args: unknown[]) => { messages.push(args) } } })
+  realtime: { publishWs: async (...args: unknown[]) => { messages.push(args) }, publishUoaChange: async () => {} } })
   assert.equal(messages.length, 0)
 })
 
@@ -67,7 +71,8 @@ test('HTTP directory intake preserves signed formatting, refuses invalid deliver
   const messages: unknown[] = []
   registerUoaDirectoryWebhook(app, {
     prisma: { team: { findMany: async () => [mappedTeam] } } as unknown as PrismaClient,
-    realtimeHub: { publishWs: async (...args: unknown[]) => { messages.push(args) } } as never,
+    realtimeHub: { publishWs: async (...args: unknown[]) => { messages.push(args) },
+      publishUoaChange: async () => {} } as never,
   }, { secret, domain: 'app.example.com' })
   const payload = '{\n "id":"00000000-0000-4000-8000-000000000001", "version":1, "type":"person.changed",'
     + ' "occurredAt":"2026-10-22T12:00:00.000Z", "domain":"app.example.com",'
