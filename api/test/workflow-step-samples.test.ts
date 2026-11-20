@@ -17,6 +17,7 @@ import {
 // route layers the owner check on top).
 
 const SECRET_REF = 'secret_mcp_cafedeadbeef'
+const PREVIOUS_REF = `secret_mcp_${'a4'.repeat(16)}`
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -159,7 +160,10 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
     // tool that echoed a binding it received pre-redaction.
     const result = await recordWorkflowStepSamples(prisma, org.id, teamId, {
       stepOutputs: {
-        fetch: { result: { token: SECRET_REF, channel: '#ops', [`account/${SECRET_REF}`]: 'private' } },
+        fetch: { result: {
+          token: SECRET_REF, channel: '#ops', [`account/${SECRET_REF}`]: 'private',
+          description: `Previous account ${PREVIOUS_REF}`, [`account/${PREVIOUS_REF}`]: 'private',
+        } },
       },
       workflowInstallationId: installation.id,
       workflowRunId: run.id,
@@ -172,11 +176,13 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
       select: { stepSamples: true },
     })
     assert.equal(JSON.stringify(stored.stepSamples).includes(SECRET_REF), false)
+    assert.equal(JSON.stringify(stored.stepSamples).includes(PREVIOUS_REF), false)
     assert.equal(JSON.stringify(stored.stepSamples).includes(WORKFLOW_SECRET_REDACTION), true)
 
     const served = await getWorkflowTemplateStepSamples(prisma, org.id, teamId, template.id)
     assert.deepEqual(served?.steps, {
-      fetch: { result: { channel: '#ops', token: WORKFLOW_SECRET_REDACTION } },
+      fetch: { result: { channel: '#ops', token: WORKFLOW_SECRET_REDACTION,
+        description: `Previous account ${WORKFLOW_SECRET_REDACTION}` } },
     })
   })
 
@@ -189,7 +195,7 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
       data: {
         stepSamples: {
           capturedAt: new Date().toISOString(),
-          steps: { fetch: { description: `Saved account ${SECRET_REF}` } },
+          steps: { fetch: { description: `Saved accounts ${SECRET_REF}, ${PREVIOUS_REF}` } },
           teamId,
           templateVersion: 1,
           workflowInstallationId: installation.id,
@@ -200,7 +206,9 @@ runDatabaseTest('stepSamples W0 redaction and quota', async (t) => {
 
     const served = await getWorkflowTemplateStepSamples(prisma, org.id, teamId, template.id)
     assert.ok(served)
-    assert.equal(JSON.stringify(served.steps).includes(SECRET_REF), false)
+    assert.deepEqual(served.steps.fetch, {
+      description: `Saved accounts ${WORKFLOW_SECRET_REDACTION}, ${WORKFLOW_SECRET_REDACTION}`,
+    })
   })
 
   await t.test('the size quota refuses an oversize store', async () => {
