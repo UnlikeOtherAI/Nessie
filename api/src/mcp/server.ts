@@ -163,7 +163,7 @@ export const buildNessieMcpServer = (
         + 'nessie_clients_outreach_list, nessie_clients_template_list and nessie_clients_service_channels_list. '
         + 'Review a batch before sending its exact revision; sending or resuming needs clients_send. '
         + 'Find prepared emails in nessie_clients_outbox_list, choose a mailbox with '
-        + 'nessie_clients_outbox_email_senders and edit From, To and Cc with nessie_clients_outbox_email_update. '
+        + 'nessie_clients_outbox_email_senders_list and edit From, To and Cc with nessie_clients_outbox_email_update. '
         + 'The reviewed revision can be sent or scheduled with nessie_clients_outbox_email_send. '
         + 'Messaging a customer (nessie_clients_reply_send) needs its own permission. '
         + 'Agents are the team’s AI colleagues: nessie_agent_list reads them, nessie_agent_create and '

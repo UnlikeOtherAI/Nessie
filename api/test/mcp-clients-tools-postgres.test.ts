@@ -173,7 +173,7 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
     await fixture.cleanup()
     await prisma.$disconnect()
   })
-  const accountList = await edit.call('nessie_clients_outbox_email_senders')
+  const accountList = await edit.call('nessie_clients_outbox_email_senders_list')
   assert.deepEqual(accountList.payload.senders.map((entry: { id: string }) => entry.id), [fixture.emailA.id])
   const args = { itemId, expectedRevision: 0, to: ['sarah@example.test', 'jo@example.test'], cc: ['copy@example.test'] }
   const blocked = await edit.call('nessie_clients_outbox_email_update', { ...args, endpointId: fixture.emailB.id })

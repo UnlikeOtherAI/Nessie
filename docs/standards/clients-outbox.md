@@ -318,7 +318,7 @@ seconds while an item is being sent. Every answer refreshes them all.
 ## MCP
 
 - `nessie_clients_outbox_list` gives the draft ID, current revision and saved addressing.
-- `nessie_clients_outbox_email_senders` lists mailboxes this person can send from in the selected team.
+- `nessie_clients_outbox_email_senders_list` lists mailboxes this person can send from in the selected team.
 - `nessie_clients_outbox_email_update` saves `endpointId`, `to` and `cc` on a waiting draft.
   Omit a field to keep it. Pass an empty Cc list to clear it. Requires `clients_write`.
 - `nessie_clients_outbox_email_send` takes the reviewed revision and uses the saved addressing.

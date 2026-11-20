@@ -27,7 +27,7 @@ const emailItem = {
 }
 const updateEmail = z.object({
   ...emailItem,
-  endpointId: z.string().uuid().optional().describe('A mailbox id from nessie_clients_outbox_email_senders.'),
+  endpointId: z.string().uuid().optional().describe('A mailbox id from nessie_clients_outbox_email_senders_list.'),
   to: ConnectedMailComposeInputSchema.shape.to.optional().describe('Replace the To list. Omit to keep it.'),
   cc: ConnectedMailComposeInputSchema.shape.cc.describe('Replace Cc. Pass [] to clear it, or omit to keep it.'),
 })
@@ -117,7 +117,7 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
     },
   },
   {
-    name: 'nessie_clients_outbox_email_senders', title: 'List Outbox email senders', effect: 'read',
+    name: 'nessie_clients_outbox_email_senders_list', title: 'List Outbox email senders', effect: 'read',
     description: 'List connected email mailboxes you can send from in the selected team. '
       + 'Pass a mailbox id to nessie_clients_outbox_email_update to change the From address.',
     inputSchema: {},
