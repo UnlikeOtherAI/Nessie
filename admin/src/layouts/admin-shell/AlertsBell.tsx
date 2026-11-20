@@ -3,12 +3,15 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Popover } from '../../components/overlays/Popover'
+import { BillingAccessAlert } from '../../components/features/billing/BillingAccessNotice'
 import { AlertRow } from '../../components/shared/AlertRow'
 import { QueryState } from '../../components/shared/QueryState'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { notifyMutationError } from '../../providers/ToastProvider'
+import { useShellState } from '../../providers/ShellStateContext'
+import { alertsBadgeCount, billingReminderCovers } from '../../facades/billing/access-view'
 import {
   navigateToAlert,
   useAlertEvents,
@@ -54,12 +57,14 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const summary = useAttentionSummary()
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
+  const billingReminder = useShellState()?.billingReminder
   useAlertEvents()
 
-  const alerts = rows.data ?? []
+  const alerts = (rows.data ?? []).filter((alert) => !billingReminderCovers(billingReminder, alert))
   // The badge counts unread alerts, which is the attention summary's fact —
   // the list route answers the paged-list contract and carries only its page.
   const unreadCount = summary.data?.unreadCount ?? 0
+  const badgeCount = alertsBadgeCount(unreadCount, billingReminder)
 
   const openAlert = (alert: UserAlertRecord) => {
     setOpen(false)
@@ -87,9 +92,9 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
         type="button"
       >
         <Bell />
-        {unreadCount > 0 ? (
+        {badgeCount > 0 ? (
           <span className="absolute -right-1 -top-1">
-            <UnreadBadge muted={focusModeEnabled} value={unreadCount} />
+            <UnreadBadge muted={focusModeEnabled} value={badgeCount} />
           </span>
         ) : null}
       </button>
@@ -116,7 +121,14 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
             {t('alerts.markAllRead')}
           </button>
         </div>
-        <QueryState className="px-3 py-2" emptyLabel={t('alerts.empty')}
+        {billingReminder ? (
+          <div className="border-b border-[color:var(--sep)] px-2 py-3">
+            <BillingAccessAlert view={billingReminder.view} deadline={billingReminder.deadline}
+              onDismiss={billingReminder.view.dismissible ? billingReminder.dismiss : undefined}
+              onOpenBilling={() => setOpen(false)} />
+          </div>
+        ) : null}
+        <QueryState className="px-3 py-2" emptyLabel={billingReminder ? undefined : t('alerts.empty')}
           errorLabel={t('alerts.loadError')} isEmpty={alerts.length === 0}
           loadingLabel={t('alerts.loading')} query={rows}>
           {() => (

@@ -22,8 +22,8 @@
   "recovery": {
     "title": "Hozzáférés helyreállítása",
     "text": [
-      "Telefonon az ingyenes próbaidőszak emlékeztetője a navigációs menü tetején jelenik meg.",
-      "Ha teendő van, emlékeztető jelenik meg a felső sáv alatt. A számlázási kezelők látják a fizetési adatokat és határidőket; a többi tagot a szervezet adminisztrátorához irányítjuk. A határidő után a szervezetben senki sem használhatja a Nessie-t, amíg a helyeket ki nem fizetik. A számlázás és a kijelentkezés elérhető marad. Fizessen, ellenőrizze újra, majd ismételje meg az eredeti műveletet.",
+      "A próbaidőszak emlékeztetőit, a fizetési határidőket és a kreditekkel kapcsolatos figyelmeztetéseket a fiókmenüből vagy a csengő ikonról megnyitható Értesítésekben találja.",
+      "A számlázási kezelők látják a fizetési adatokat és határidőket; a többi tagot a szervezet adminisztrátorához irányítjuk. A határidő után a szervezetben senki sem használhatja a Nessie-t, amíg a helyeket ki nem fizetik. A számlázás és a kijelentkezés elérhető marad. Fizessen, ellenőrizze újra, majd ismételje meg az eredeti műveletet.",
       "Felfüggesztett hozzáférés esetén is elérhető az értesítés és a Kreditek és számlázás oldal a csapat címének megnyitásával vagy újratöltésével."
     ]
   }

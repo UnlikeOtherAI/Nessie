@@ -7,7 +7,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
-// One reminder below the screen bar while access continues, one page in place of the work once it is held,
+// One reminder in Alerts while access continues, one page in place of the work once it is held,
 // and neither when the check itself fails. No state opens a dialog, and none submits a payment.
 const output = process.env.BILLING_PAYMENT_GATE_PROOF_DIR ?? join(homedir(), '.nessie/testing/billing-payment-gate')
 await mkdir(output, { recursive: true })
@@ -83,18 +83,31 @@ try {
             ...(state.manager ? { manager_reason: recovered ? null : state.reason } : {}),
           } } })
         }
+        if (path === '/api/alerts') {
+          const overlapping = state.reason === 'card_expired' || state.reason === 'payment_action_required'
+          const current = {
+            id: '33333333-3333-4333-8333-000000000901', kind: 'billing_attention',
+            billingAttention: state.reason, readAt: null, createdAt: new Date().toISOString(),
+          }
+          const other = { ...current, id: '33333333-3333-4333-8333-000000000902', billingAttention: 'low_credits' }
+          const data = overlapping ? [current, other] : []
+          return route.fulfill({ json: { data, meta: { total: data.length,
+            hasMore: false, nextCursor: null, prevCursor: null } } })
+        }
         return shell.respond(route)
       })
       const page = await context.newPage(), errors = []
       page.on('pageerror', error => errors.push(String(error)))
       const work = page.locator('[data-phone-navigation-viewport]')
-      const banner = page.getByTestId('billing-access-notice')
+      const banner = page.locator('[data-testid="billing-access-notice"]:visible')
       const hold = page.getByTestId('billing-access-hold')
       const shot = name => page.screenshot({ path: resolve(output, `${device}-${state.name}${name}.png`) })
       const billing = page.getByRole('heading', { name: 'Credits and billing', exact: true })
+      const alertsUrl = `${ADMIN_URL}/alerts`
       try {
         await page.goto(`${ADMIN_URL}/channels`, { timeout: 300_000 })
         if (state.quiet) {
+          await page.goto(alertsUrl)
           await work.waitFor()
           await page.waitForTimeout(300)
           assert.equal(await banner.count() + await hold.count(), 0,
@@ -104,13 +117,33 @@ try {
           await work.waitFor()
           assert.equal(await banner.count() + await hold.count(), 0)
         } else if (state.allowed) {
+          await work.waitFor()
+          assert.equal(await banner.count(), 0, 'The sidebar has no separate billing card')
+          if (device === 'desktop') {
+            await page.locator('button[title="Alerts"]').click()
+            const bellMenu = page.getByRole('menu', { name: 'Alerts', exact: true })
+            await bellMenu.getByText(state.title, { exact: false }).waitFor()
+            await bellMenu.getByRole('button', { name: 'Show all', exact: true }).click()
+          } else {
+            if (device === 'ios') {
+              await page.waitForFunction(() => typeof window.__nessieToggleAccountMenu === 'function')
+              await page.evaluate(() => window.__nessieToggleAccountMenu())
+            } else {
+              await page.getByRole('button', { name: 'Account menu', exact: true }).click()
+            }
+            await page.getByRole('link', { name: /^Alerts/ }).click()
+          }
           await banner.getByText(state.title, { exact: false }).waitFor()
           await banner.getByText(state.body, { exact: false }).waitFor()
           if (state.extra) await banner.getByText(state.extra, { exact: false }).waitFor()
           await work.waitFor()
           assert.equal(await hold.count(), 0, 'Work continues beside a reminder')
-          assert.ok((await banner.boundingBox()).height <= (viewport.width < 1024 ? 220 : 110),
-            'The reminder leaves the page to the work')
+          assert.equal(await banner.count(), 1, 'Alerts shows one current billing reminder')
+          if (state.reason === 'card_expired' || state.reason === 'payment_action_required') {
+            const list = page.getByRole('list', { name: 'Alerts', exact: true })
+            await list.getByRole('button', { name: /credits.*low/i }).waitFor()
+            assert.equal(await list.locator('li').count(), 2, 'The matching stored alert is merged into the reminder')
+          }
           assert.equal(await banner.getByRole('button', { name: 'Dismiss', exact: true }).count(), Number(state.dismiss === true),
             'A payment deadline stays in front of the person who can meet it')
           if (!state.manager) {
@@ -119,31 +152,16 @@ try {
           }
           if (state.focus) await page.locator('.admin-frame.focus-mode').waitFor()
           await shot('')
-          if (device !== 'desktop' && state.status === 'transition') {
-            const menu = page.locator('.phone-contextual-root > aside:visible')
-            await menu.waitFor()
-            const colours = locator => locator.evaluate(element => {
-              const { backgroundColor, color } = getComputedStyle(element)
-              return { backgroundColor, color }
-            })
-            assert.deepEqual(await colours(banner), await colours(menu), 'The trial reminder uses the menu palette')
-          }
           if (state.manager) {
             await banner.getByRole('button', { name: state.action, exact: true }).click()
             await billing.waitFor()
             assert.equal(await banner.getByRole('button', { name: state.action, exact: true }).count(), 0,
               'The billing page does not offer a way to itself')
-            if (device === 'phone') {
-              const anchor = page.locator('[data-shell-notice-anchor]')
-              await anchor.getByTestId('billing-access-notice').waitFor()
-              assert.equal(await anchor.count(), 1, 'Retained screens do not duplicate the reminder')
-              const bar = await billing.locator('xpath=ancestor::header').boundingBox()
-              assert.ok((await banner.boundingBox()).y >= bar.y + bar.height, 'The phone reminder sits below the screen header')
-            }
+            if (state.dismiss) await page.goto(alertsUrl)
           }
           if (state.dismiss) {
             await banner.getByRole('button', { name: 'Dismiss', exact: true }).click()
-            await banner.waitFor({ state: 'detached' })
+            await banner.waitFor({ state: 'hidden' })
             await page.reload()
             await page.waitForTimeout(500)
             assert.equal(await banner.count(), 0, 'A dismissed reminder stays dismissed until its news changes')

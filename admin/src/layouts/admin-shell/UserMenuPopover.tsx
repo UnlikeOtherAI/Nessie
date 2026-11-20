@@ -5,10 +5,12 @@ import type { MeUser } from '@nessie/schemas'
 import { Popover } from '../../components/overlays/Popover'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
+import { alertsBadgeCount } from '../../facades/billing/access-view'
 import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { otherSignedInAccounts } from '../../lib/signed-in-accounts'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
+import { useShellState } from '../../providers/ShellStateContext'
 import { AccountsSection } from './user-menu/AccountsSection'
 import { PresenceControl } from './user-menu/PresenceControl'
 import { StatusSection } from './user-menu/StatusSection'
@@ -64,6 +66,7 @@ export const UserMenuPopover = ({
 }: UserMenuPopoverProps) => {
   const { focusModeEnabled } = useFocusMode()
   const unreadAlerts = useAttentionSummary().data?.unreadCount ?? 0
+  const alertsBadge = alertsBadgeCount(unreadAlerts, useShellState()?.billingReminder)
   const { language, setLanguage } = useLocalization()
   const { t } = useTranslation('accountMenu')
   const { t: tCommon } = useTranslation('common')
@@ -108,9 +111,10 @@ export const UserMenuPopover = ({
       <Link className="admin-account-menu-row" onClick={onClose} to="/alerts">
         <Bell aria-hidden="true" strokeWidth={2} />
         <span>{t('overhaul.alerts')}</span>
-        {unreadAlerts > 0 ? (
-          <span aria-label={t('overhaul.unreadAlerts', { count: unreadAlerts })} className="ml-auto">
-            <UnreadBadge muted={focusModeEnabled} value={unreadAlerts} />
+        {alertsBadge > 0 ? (
+          <span aria-hidden={unreadAlerts === 0 ? true : undefined} className="ml-auto"
+            aria-label={unreadAlerts > 0 ? t('overhaul.unreadAlerts', { count: unreadAlerts }) : undefined}>
+            <UnreadBadge muted={focusModeEnabled} value={alertsBadge} />
           </span>
         ) : null}
       </Link>
