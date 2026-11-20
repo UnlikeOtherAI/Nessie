@@ -235,7 +235,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   visibleActiveTab,
   workThread,
   } = props
-  const { t } = useTranslation('channels')
+  const { t } = useTranslation(['channels', 'inbox'])
   const {
     addReaction,
     cancelEdit,
@@ -267,6 +267,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // has room, the bottom edge everywhere else.
   const phoneLayout = usePhoneLayout()
   const homeShown = visibleActiveTab === 'messages' && Boolean(sessionHome)
+  const unreadChannelId = activeChannel?.type === 'standard' && !isConversationSurface
+    && activeThreadId === activeChannel.defaultThreadId && (activeChannel.unreadCount ?? 0) > 0
+    ? activeChannel.id : null
   const surfaceComposer = (
     <ConversationSurfaceComposer
       inline={homeShown && !phoneLayout}
@@ -391,7 +394,17 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                         identity={externalAgentIdentity}
                         onSelectStarter={(prompt) => void composer.sendText(prompt)}
                       />
-                    ) : emptyState
+                    ) : emptyState ?? (unreadChannelId ? (
+                      <div className="p-5">
+                        <div className="admin-card flex flex-wrap items-center gap-3 p-4 text-sm text-[color:var(--tx3)]">
+                          <span>{t('messageFeed.unreadInConversations')}</span>
+                          <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+                            onClick={() => props.onOpenRoute(`/unread-messages?channelId=${encodeURIComponent(unreadChannelId)}`)}>
+                            {t('inbox:unread.title')}
+                          </button>
+                        </div>
+                      </div>
+                    ) : undefined)
                   }
                   shareRestrictedMessage={async (messageId, input) => {
                     await shareRestricted.mutateAsync({ messageId, ...input })

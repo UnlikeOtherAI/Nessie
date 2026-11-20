@@ -122,6 +122,7 @@
     "fromThread": "depuis un fil"
   },
   "messageFeed": {
+    "unreadInConversations": "Les messages non lus de ce canal se trouvent dans des conversations.",
     "linkUnavailable": "Ce message ne vous est plus accessible.",
     "linkLoadFailed": "Impossible de charger ce message. Ouvrez la notification pour réessayer.",
     "deleted": "Le message a été supprimé",

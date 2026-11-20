@@ -27,6 +27,7 @@
   "channels": {
     "title": "Aģenti kanālā",
     "items": [
+      "Ja kanāls izskatās tukšs, atveriet tajā <strong>Nelasītie ziņojumi</strong>, lai atrastu sarunas ar nelasītiem ziņojumiem.",
       "Koplietotu aģentu kanālam pievienojiet no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>. Privātie aģenti darbojas tikai to īpašnieka privātajā sarunā.",
       "Pieminiet aģentu ar <strong>@</strong>, lai tam kaut ko jautātu. Kanālā ar citiem cilvēkiem tas atbild jūsu ziņas atbilžu pavedienā, lai galvenā saruna paliktu lasāma; sarunā tikai ar jums tas atbild galvenajā sarunā.",
       "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija.",

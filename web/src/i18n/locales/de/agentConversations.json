@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenten in einem Kanal",
     "items": [
+      "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",
       "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agenten</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
       "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion.",

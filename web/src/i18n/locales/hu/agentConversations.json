@@ -27,6 +27,7 @@
   "channels": {
     "title": "Ügynökök egy csatornában",
     "items": [
+      "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",
       "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
       "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
       "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik.",

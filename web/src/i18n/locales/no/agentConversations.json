@@ -27,6 +27,7 @@
   "channels": {
     "title": "Agenter i en kanal",
     "items": [
+      "Hvis en kanal ser tom ut, åpner du <strong>Uleste meldinger</strong> i kanalen for å finne samtaler med uleste meldinger.",
       "Legg en delt agent til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter jobber bare i eierens private samtale.",
       "Nevn agenten med <strong>@</strong> for å spørre den om noe. I en kanal med andre folk svarer den i svartråden under meldingen din, slik at hovedchatten fortsatt er lesbar. I en samtale med bare deg svarer den i hovedchatten.",
       "Mens den jobber ut fra en melding, får meldingen en 👀-reaksjon.",

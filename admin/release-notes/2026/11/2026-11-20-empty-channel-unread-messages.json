@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Open unread conversations from an empty channel",
+  "changes": ["If a channel has an unread badge and its Messages feed is empty, choose Unread messages in the channel to open the conversations that have unread messages."]
+}

@@ -1,6 +1,7 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 
 import { EmptyState } from '../components/shared/EmptyState'
 import { PageBody } from '../components/shared/PageBody'
@@ -26,7 +27,9 @@ const MessageIcon = () => (
 export const UnreadMessagesPage = () => {
   const { t, i18n } = useTranslation('inbox')
   const navigate = useOpenRoute()
-  const unreadMessages = useUnreadMessages()
+  const [searchParams] = useSearchParams()
+  const channelId = searchParams.get('channelId') || undefined
+  const unreadMessages = useUnreadMessages(channelId)
   const items = unreadMessages.data ?? []
   const previewFor = (item: {
     latestMessage: { content: string; deleted?: true; restricted?: true }
@@ -54,7 +57,7 @@ export const UnreadMessagesPage = () => {
               <RowList label={t('unread.title')}>
                 {items.map((item) => (
                   <Row
-                    key={item.channelId}
+                    key={channelId ? item.href : item.channelId}
                     leading={<MessageIcon />}
                     onClick={() => void navigate(item.href)}
                     subtitle={previewFor(item)}
