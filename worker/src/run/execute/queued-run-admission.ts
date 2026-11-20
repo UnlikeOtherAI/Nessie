@@ -2,6 +2,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
+import { revalidateDocumentReview } from './document-trigger-admission.js'
 import { revalidateEmailRunAdmission } from './email-run-admission.js'
 import { revalidateClientsReplyRunAdmission } from './clients-reply-admission.js'
 import { revalidateInternalEventRunAdmission } from './internal-event-run-setup.js'
@@ -23,6 +24,10 @@ export const revalidateQueuedRunAdmission = async (
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
   humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
+  if (await revalidateDocumentReview(prisma, {
+    runId: context.run.id, threadId: context.run.threadId, agentId: context.agent.id,
+    channelId: context.channel.id, organizationId: context.channel.organizationId,
+  }, payload.actorContext) === 'cancelled') return 'cancelled'
   if (await revalidateEmailRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
   if (await revalidateScheduledTriggerRunAdmission(prisma, context, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateClientsReplyRunAdmission(prisma, context, payload, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
