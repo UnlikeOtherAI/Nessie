@@ -111,6 +111,10 @@
     "figureAlt": "Cárta ó Dhearthóir na nGníomhairí a mholann gníomhaire díolacháin, le Glac leis, Cuir in eagar agus Diúltaigh",
     "figureCaption": "Is é cárta an cheist agus an fhreagra in aon áit amháin."
   },
+  "appearance": {
+    "title": "Cuma gníomhaire a athrú",
+    "text": "Iarr ar an ngníomhaire in comhrá a abhatar a athrú. Roghnaigh stíl chun portráid a ghiniúint nó coinnigh an deilbhín réamhshocraithe. Is tusa amháin a fheiceann portráid do chúntóra phearsanta."
+  },
   "cards": {
     "title": "Cártaí agus iontráil shábháilte",
     "items": [

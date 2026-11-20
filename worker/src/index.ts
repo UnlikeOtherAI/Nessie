@@ -359,7 +359,8 @@ export const startWorker = async (
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
   registerWorkerAgentPortraitSubscriptions({
-    abortSignal: abortController.signal, config, fileService, ledgerIdentity, prisma, subscribe,
+    abortSignal: abortController.signal, config, fileService, humanAuthorityAdmission, ledgerIdentity,
+    prisma, realtimeTransport, subscribe, uoaAssuranceResolver,
   })
   registerWorkerCatalogContentSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,

@@ -111,6 +111,10 @@
     "figureAlt": "Një kartelë nga Dizajnuesi i agjentëve që propozon një agjent shitjesh, me Prano, Redakto dhe Refuzo",
     "figureCaption": "Një kartelë është pyetja dhe përgjigjja në një vend."
   },
+  "appearance": {
+    "title": "Ndryshimi i pamjes së një agjenti",
+    "text": "Kërkoji agjentit në një bisedë të ndryshojë avatarin. Zgjidh një stil për të krijuar një portret ose mbaj ikonën e parazgjedhur. Vetëm ti mund ta shohësh portretin e asistentit tënd personal."
+  },
   "cards": {
     "title": "Kartelat dhe hyrja e sigurt",
     "items": [

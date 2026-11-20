@@ -15,6 +15,7 @@ export const useAgentCard = (cardId: string | undefined) => {
     placeholderData: undefined,
     queryFn: () => apiClient.get(`/api/agent-cards/${cardId}`),
     queryKey: agentCardKeys.card(cardId),
+    refetchInterval: (query) => query.state.data?.portrait?.outcome === 'pending' ? 3_000 : false,
   })
 }
 

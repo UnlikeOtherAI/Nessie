@@ -28,6 +28,7 @@ export const linkMessageAttachments = async (tx: Prisma.TransactionClient, input
       NOT: { id: { in: versions.flatMap((version) => version.attachmentId ? [version.attachmentId] : []) } },
       // A run's executor image retains the run's disclosure; it is not a staged upload.
       executorCommandId: null,
+      personalAssistantPortrait: { is: null },
       // A file sent to a Clients customer is that conversation's.
       commsMessageId: null,
     },

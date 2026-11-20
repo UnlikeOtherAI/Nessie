@@ -111,6 +111,10 @@
     "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
     "figureCaption": "A kártya egy helyen tartalmazza a kérdést és a választ."
   },
+  "appearance": {
+    "title": "Az ügynök megjelenésének módosítása",
+    "text": "A beszélgetésben kérd meg az ügynököt, hogy változtassa meg az avatárját. Válassz stílust a portré elkészítéséhez, vagy tartsd meg az alapértelmezett ikont. A személyi asszisztensed portréját csak te láthatod."
+  },
   "cards": {
     "title": "Kártyák és biztonságos bevitel",
     "items": [

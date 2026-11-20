@@ -1,6 +1,7 @@
 import {
   AGENT_CARD_DEFAULT_INPUT_MAX_CHARS,
   AGENT_CARD_OWN_ANSWER_MAX_CHARS,
+  AgentPortraitCardValuesSchema,
   choiceAllowsOwnAnswer,
   type AgentCardChoiceBlock,
   type AgentCardSpec,
@@ -134,6 +135,16 @@ export const validateAgentCardSubmission = (input: {
   }
 
   if (!action.submits && !action.collectsValues) return { ownAnswers: {}, secrets: {}, values: {} }
+
+  const portrait = input.spec.blocks.find((block) => block.type === 'portrait')
+  if (portrait) {
+    const parsed = AgentPortraitCardValuesSchema.safeParse(input.values)
+    if (!parsed.success || !portrait.styles.includes(parsed.data.portraitStyle)
+      || Object.keys(input.secrets).length || Object.keys(input.ownAnswers ?? {}).length) {
+      throw new AgentCardValueError('Choose an available portrait style and review its details.', ['portraitStyle'])
+    }
+    return { ownAnswers: {}, secrets: {}, values: Object.fromEntries(Object.entries(parsed.data)) }
+  }
 
   const inputBlocks = input.spec.blocks.flatMap((block) => (block.type === 'input' ? [block] : []))
   const choiceBlocks = input.spec.blocks.flatMap((block) => (block.type === 'choice' ? [block] : []))

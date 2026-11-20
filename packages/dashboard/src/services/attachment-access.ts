@@ -55,7 +55,7 @@ const isPublishedOrgAsset = async (
 ): Promise<boolean> => {
   const [userAvatars, agentAvatars, projectAvatars, orgLogos, feedback] = await Promise.all([
     prisma.user.count({ where: { avatarAttachmentId: attachmentId } }),
-    prisma.agent.count({ where: { avatarAttachmentId: attachmentId } }),
+    prisma.agent.count({ where: { avatarAttachmentId: attachmentId, agentKind: { not: 'personal_assistant' } } }),
     prisma.project.count({ where: { avatarAttachmentId: attachmentId } }),
     prisma.organization.count({
       where: { id: organizationId, logoAttachmentId: attachmentId },
@@ -267,12 +267,17 @@ const canAccessCommsCustomerPicture = async (
  * so it is never re-linked either. Each link path asks this beside
  * `canAccessAttachment`, which only answers whether the caller may read it.
  */
-export const isRelinkableAttachment = (
+export const isRelinkableAttachment = async (
   prisma: PrismaClient,
   attachment: { id: string; executorCommandId?: string | null; commsMessageId?: string | null },
-): Promise<boolean> => attachment.executorCommandId || attachment.commsMessageId
-  ? Promise.resolve(false)
-  : prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }).then((count) => count === 0)
+): Promise<boolean> => {
+  if (attachment.executorCommandId || attachment.commsMessageId) return false
+  const [toolImage, portrait] = await Promise.all([
+    prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }),
+    prisma.personalAssistantPortrait.count({ where: { attachmentId: attachment.id } }),
+  ])
+  return toolImage === 0 && portrait === 0
+}
 
 const isOrganizationAdmin = async (
   prisma: PrismaClient,

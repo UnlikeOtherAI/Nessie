@@ -4,6 +4,7 @@ import {
   MailComposeCardRecordSchema,
   type AgentCardSpec,
   type AgentModelReplacement,
+  type AgentPortraitCardRequest,
   type BrowserSignInCardRecord,
   type MailComposeCardRecord,
   type PreparedCardActions,
@@ -81,6 +82,8 @@ export const postAgentCard = async (
     modelReplacement?: AgentModelReplacement
     /** Canonical mail compose authority; generic card_post never supplies it. */
     mailCompose?: MailComposeCardRecord
+    /** The verified profile target. Model-authored cards never supply it. */
+    portraitRequest?: AgentPortraitCardRequest
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
     /** Domain-authorized cross-room card; never exposed to generic card_post. */
@@ -140,6 +143,7 @@ export const postAgentCard = async (
         ...(input.modelReplacement
           ? { modelReplacement: input.modelReplacement } : {}),
         ...(input.mailCompose ? { mailCompose: MailComposeCardRecordSchema.parse(input.mailCompose) } : {}),
+        ...(input.portraitRequest ? { portraitRequest: input.portraitRequest } : {}),
         runId: context.run.id,
         spec: input.card as unknown as Prisma.InputJsonValue,
         threadId: context.run.threadId,

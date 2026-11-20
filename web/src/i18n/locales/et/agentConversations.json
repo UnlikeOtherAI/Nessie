@@ -111,6 +111,10 @@
     "figureAlt": "Agendi kujundajalt kaart, mis pakub müügiagenti, valikutega Nõustu, Muuda ja Keeldu",
     "figureCaption": "Kaart on küsimus ja vastus ühes kohas."
   },
+  "appearance": {
+    "title": "Agendi välimuse muutmine",
+    "text": "Palu vestluses agendil oma avatari muuta. Portree loomiseks vali stiil või jäta alles vaikeikoon. Oma isikliku assistendi portreed näed ainult sina."
+  },
   "cards": {
     "title": "Kaardid ja turvaline sisestus",
     "items": [

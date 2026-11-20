@@ -528,6 +528,57 @@
       "actionError": "Der Anruf konnte nicht geändert werden."
     },
     "agentCard": {
+      "portrait": {
+        "selfQuestion": "Wie soll ich aussehen?",
+        "agentQuestion": "Wie soll {{name}} aussehen?",
+        "style": "Stil auswählen",
+        "locked": "Deine Organisation oder dein Team legt diesen Porträtstil fest.",
+        "gender": "Geschlecht",
+        "hairColour": "Haarfarbe",
+        "skinColour": "Hautton",
+        "noPreference": "Keine Präferenz",
+        "details": "Besondere Wünsche? (optional)",
+        "detailsExample": "Zum Beispiel eine runde Brille oder ein grüner Pullover",
+        "characterExample": "Zum Beispiel ein kleines Seemonster",
+        "generate": "Avatar erstellen",
+        "useDefault": "Standard verwenden",
+        "styles": {
+          "photo": "Realistische Person",
+          "illustrated": "Illustrierte Person",
+          "character": "Figur",
+          "abstract": "Abstrakt",
+          "house": "Vorgegebener Stil"
+        },
+        "outcome": {
+          "pending": "Avatar wird erstellt …",
+          "saved": "Avatar gespeichert.",
+          "default": "Das Standardsymbol wird verwendet.",
+          "failed": "Der Avatar konnte nicht erstellt werden. Bitte den Agenten um einen neuen Versuch.",
+          "superseded": "Eine neuere Auswahl hat diese ersetzt."
+        },
+        "options": {
+          "woman": "Frau",
+          "man": "Mann",
+          "nonBinary": "Nichtbinär",
+          "black": "Schwarz",
+          "darkBrown": "Dunkelbraun",
+          "lightBrown": "Hellbraun",
+          "blond": "Blond",
+          "auburn": "Kastanienbraun",
+          "red": "Rot",
+          "grey": "Grau",
+          "white": "Weiß",
+          "noHair": "Keine Haare",
+          "other": "Eine andere Farbe",
+          "veryLight": "Sehr hell",
+          "light": "Hell",
+          "lightMedium": "Mittelhell",
+          "medium": "Mittel",
+          "mediumDark": "Mitteldunkel",
+          "dark": "Dunkel",
+          "deep": "Sehr dunkel"
+        }
+      },
       "choose": "Auswählen…",
       "chooseOne": "Wähle eine Option",
       "chooseAny": "Wähle alle zutreffenden",

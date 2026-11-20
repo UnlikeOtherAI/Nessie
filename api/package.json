@@ -11,7 +11,7 @@
     "test:family-me": "node --test --test-concurrency=1 --import tsx test/scoped-settings-person.test.ts test/scoped-settings-calendar-visibility.test.ts test/team-calendar-week-db.test.ts test/task-assignee-colours-db.test.ts",
     "test:family-helper-tools": "node --test --test-concurrency=1 --import tsx test/nessie-recruit-access-db.test.ts test/team-calendar-week-db.test.ts",
     "test:family-setup": "node --test --test-concurrency=1 --import tsx test/uoa-family-sign-in-theme.test.ts test/uoa-auth.test.ts test/uoa-team-sign-in.test.ts test/uoa-organization-sign-in.test.ts test/scoped-settings-person.test.ts test/team-calendar-week-db.test.ts",
-    "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-generation.test.ts test/agent-avatar.test.ts",
+    "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-card-portrait.test.ts test/agent-avatar-generation.test.ts test/agent-avatar.test.ts",
     "test:official-connectors": "node --test --test-concurrency=1 --import tsx test/api-apps-store-postgres.test.ts test/app-connection-external-form.test.ts test/apps-odoo-connect-route.test.ts test/app-connection-continuation.test.ts test/app-connection-request-actions.test.ts test/app-connection-recovery.test.ts test/apps-own-client-route.test.ts",
     "test:credit-notice": "node --test --import tsx test/designer-error.test.ts",
     "test:agent-templates": "node --test --test-concurrency=1 --import tsx test/agent-templates-api.test.ts test/mcp-agent-tools-db.test.ts",

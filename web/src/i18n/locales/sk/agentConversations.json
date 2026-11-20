@@ -111,6 +111,10 @@
     "figureAlt": "Karta z Dizajnéra agentov navrhujúca predajného agenta, s tlačidlami Prijať, Upraviť a Odmietnuť",
     "figureCaption": "Karta je otázka aj odpoveď na jednom mieste."
   },
+  "appearance": {
+    "title": "Zmena vzhľadu agenta",
+    "text": "Požiadajte agenta v konverzácii, aby si zmenil avatar. Vyberte štýl na vytvorenie portrétu alebo si ponechajte predvolenú ikonu. Portrét svojho osobného asistenta vidíte iba vy."
+  },
   "cards": {
     "title": "Karty a bezpečné zadanie",
     "items": [

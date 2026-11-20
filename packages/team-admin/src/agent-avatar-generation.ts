@@ -4,6 +4,7 @@ import type { ModelConfig } from '@nessie/config'
 import {
   DEFAULT_AGENT_AVATAR_STYLE,
   type AgentAvatarStyle,
+  type AgentPortraitAppearance,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
@@ -18,6 +19,7 @@ import {
   type LedgerIdentityService,
   type ModelChatResult,
   type ModelMessage,
+  type StoreFileInput,
 } from '@nessie/runtime'
 import { z } from 'zod'
 
@@ -284,9 +286,11 @@ const requestImage = async (input: {
 export const generateAgentAvatar = async (input: {
   actorContext: AuthorizedActionContext
   agent: AgentAvatarDetails
+  appearance?: AgentPortraitAppearance
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl' | 'imagePurposeApiId'>
   fileService: Pick<FileService, 'store'>
   imageRequest?: ImageRequest
+  depiction?: 'character' | 'abstract'
   /**
    * How long the artwork itself may take. Callers that own the whole wait get
    * the default; the create seam shortens it, because there the picture is a
@@ -295,6 +299,9 @@ export const generateAgentAvatar = async (input: {
   imageTimeoutMs?: number
   // Free-text guidance the person typed for this generation.
   instructions?: string
+  /** Prepare an authorised, transactional binding after the image has arrived. */
+  prepareStore?: (image: Omit<GeneratedAgentAvatar, 'avatarAttachmentId'>) =>
+    Promise<Pick<StoreFileInput, 'onStored'>>
   ledgerIdentity: LedgerIdentityService | null
   /**
    * Where the picture is kept, when that is not the paying actor's own team:
@@ -338,6 +345,8 @@ export const generateAgentAvatar = async (input: {
       avatarPromptMessages({
         agent: input.agent,
         backgroundColor: avatarBackgroundColor,
+        ...(input.appearance ? { appearance: input.appearance } : {}),
+        ...(input.depiction ? { depiction: input.depiction } : {}),
         ...(input.instructions ? { instructions: input.instructions } : {}),
         style,
       }),
@@ -369,6 +378,7 @@ export const generateAgentAvatar = async (input: {
   })
 
   try {
+    const binding = await input.prepareStore?.({ avatarBackgroundColor, avatarStyle: style })
     const { attachment } = await input.fileService.store({
       attribution: input.storeIn?.attribution ?? imageUsage,
       body: Readable.from(image),
@@ -379,6 +389,7 @@ export const generateAgentAvatar = async (input: {
         ? { teamId: input.storeIn.teamId }
         : { projectId: input.actorContext.tenant.projectId, teamId: input.actorContext.tenant.teamId },
       uploaderId: input.actorContext.actor.actorId,
+      ...binding,
     })
     return { avatarAttachmentId: attachment.id, avatarBackgroundColor, avatarStyle: style }
   } catch (error) {

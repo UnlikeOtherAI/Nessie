@@ -204,6 +204,10 @@ this standard, not an exception to it.
   renderer and expansion, and retains all evidence in accessible and plaintext
   representations. It changes no setup or card authority. See
   [Agent Designer operating proposals](agent-design-proposals.md).
+- **A portrait form uses the card claim before drawing.** The server creates
+  the `portrait` block with the styles the person can choose and binds the
+  target. The press records the answer and applies the default or queues one
+  draw. The card itself reports the outcome. See [Agent portraits](agent-portraits.md#portraits-in-conversations).
 - **A card is one message, prose included.** `AgentCardSpec.message` is the
   agent's own covering note — the sentence it would otherwise have typed beside
   the card. It renders above the card's header inside the same bubble, with the

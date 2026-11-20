@@ -143,9 +143,9 @@ export const CurrentPersonalAssistantRow = ({
     <div className={rowClass} data-testid={`personal-assistant-presence-${presence.id}`}>
       <AgentAvatar
         agent={{
-          avatarAttachmentId: presence.avatarAttachmentId,
           id: presence.agentId,
           name: presence.displayName,
+          personalAssistantPrincipalId: presence.principalUserId,
           role: t('members.personalAssistant'),
         }}
         size="sm"

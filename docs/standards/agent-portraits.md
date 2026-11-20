@@ -28,6 +28,10 @@ Authoritative standard for how agent portraits are drawn, paid for and reused.
 
 ## The prompt
 
+The conversation picker passes explicit human appearance choices to the
+portrait prompt. Each choice replaces the corresponding random variation.
+Optional notes travel in the user message as descriptive data.
+
 `agent-avatar-prompt.ts` builds the writer's messages. Each preset fixes the
 kind of character and the technique; the agent's role and purpose choose the
 character and at most one small prop, understood by the model, never by a
@@ -69,6 +73,7 @@ calls; neither is written to Nessie's own token ledger.
 | A template's stock, drawn when it is published | The publishing superuser's selected team ([agent templates](agent-templates.md#pictures)) |
 | The one-off redraw of every agent | The super-admin's own selected team |
 | A stock copy into a hire, an install or a redraw | Nobody: it is a copy |
+| A portrait confirmed from chat | The selected team, attributed to the person who confirmed |
 
 Both the prompt writer and the image are attributed to the paying
 organisation and team (`agent-avatar-prompt`, `agent-avatar-image`). Storage
@@ -119,6 +124,25 @@ so a picture set meanwhile wins.
 - `GET|POST /api/super/agent-portraits/redraw` — a platform super-admin, freshly
   read. Every ordinary agent in its own team's style, including untracked
   portraits, plus every listed listing's missing stock.
+
+## Portraits in conversations
+
+After a person asks to change an agent’s appearance, `agent_portrait_offer`
+posts a card for that person. A locked style limits the styles offered, and
+the job checks that the lock still matches before it draws. **Generate
+avatar** records the choice and queues one job. **Use default** gives the
+agent its fallback icon and skips generation. Shared agent profiles follow
+their existing edit rules.
+
+Each member’s Personal Assistant starts with the fallback icon. The assistant
+is shared by the organisation and the selected portrait is a private product
+preference tied to the member. Sign-in and conversation setup do not draw an
+image.
+
+The press uses the ordinary agent card claim. Its job checks the requester’s
+current team and edit authority. The generated attachment and the portrait
+binding commit together. A newer confirmed choice takes precedence and a job
+recovered after an uncertain provider dispatch stops with a retry invitation.
 
 ## Verification
 

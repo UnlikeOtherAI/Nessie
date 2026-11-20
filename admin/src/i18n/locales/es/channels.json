@@ -528,6 +528,57 @@
       "actionError": "No se pudo modificar la llamada."
     },
     "agentCard": {
+      "portrait": {
+        "selfQuestion": "¿Qué aspecto te gustaría que tuviera?",
+        "agentQuestion": "¿Qué aspecto debería tener {{name}}?",
+        "style": "Elige un estilo",
+        "locked": "Tu organización o equipo fija este estilo de retrato.",
+        "gender": "Género",
+        "hairColour": "Color de pelo",
+        "skinColour": "Tono de piel",
+        "noPreference": "Sin preferencia",
+        "details": "¿Algún detalle concreto? (opcional)",
+        "detailsExample": "Por ejemplo, gafas redondas o un jersey verde",
+        "characterExample": "Por ejemplo, un pequeño monstruo del lago",
+        "generate": "Generar avatar",
+        "useDefault": "Usar el predeterminado",
+        "styles": {
+          "photo": "Persona realista",
+          "illustrated": "Persona ilustrada",
+          "character": "Personaje",
+          "abstract": "Abstracto",
+          "house": "Estilo establecido"
+        },
+        "outcome": {
+          "pending": "Generando tu avatar…",
+          "saved": "Avatar guardado.",
+          "default": "Se está usando el icono predeterminado.",
+          "failed": "No se pudo generar el avatar. Pide al agente que lo vuelva a intentar.",
+          "superseded": "Una elección de avatar más reciente sustituyó a esta."
+        },
+        "options": {
+          "woman": "Mujer",
+          "man": "Hombre",
+          "nonBinary": "Persona no binaria",
+          "black": "Negro",
+          "darkBrown": "Castaño oscuro",
+          "lightBrown": "Castaño claro",
+          "blond": "Rubio",
+          "auburn": "Castaño rojizo",
+          "red": "Pelirrojo",
+          "grey": "Gris",
+          "white": "Blanco",
+          "noHair": "Sin pelo",
+          "other": "Otro color",
+          "veryLight": "Muy claro",
+          "light": "Claro",
+          "lightMedium": "Medio claro",
+          "medium": "Medio",
+          "mediumDark": "Medio oscuro",
+          "dark": "Oscuro",
+          "deep": "Muy oscuro"
+        }
+      },
       "choose": "Elegir…",
       "chooseOne": "Elige una opción",
       "chooseAny": "Elige todas las que correspondan",

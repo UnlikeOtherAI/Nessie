@@ -111,6 +111,10 @@
     "figureAlt": "Une carte de l’Agent Designer proposant un agent commercial, avec les boutons Accepter, Modifier et Refuser",
     "figureCaption": "Une carte réunit la question et la réponse au même endroit."
   },
+  "appearance": {
+    "title": "Changer l’apparence d’un agent",
+    "text": "Demande à l’agent dans une conversation de changer son avatar. Choisis un style pour générer un portrait ou garde l’icône par défaut. Toi seul peux voir le portrait de ton assistant personnel."
+  },
   "cards": {
     "title": "Cartes et saisie sécurisée",
     "items": [

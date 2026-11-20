@@ -38,7 +38,6 @@ import {
 } from '../services/auth.js'
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
-import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import {
   buildConfigJwt,
@@ -321,14 +320,6 @@ export const registerAuthCoreRoutes = (
       },
       (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
     )
-    await attemptPersonalAssistantAvatar({
-      actorContext,
-      config: deps.config.model,
-      fileService: deps.fileService,
-      ledgerIdentity: deps.ledgerIdentity,
-      organizationId: actorContext.tenant.organizationId,
-      prisma,
-    })
     await issueRefreshCookie(request, reply, {
       userId: result.user.id,
       organizationId: session.claims.org,
