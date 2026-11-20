@@ -1,3 +1,4 @@
+import { threadTokenOf } from './thread-token.js'
 import { ChannelDecisionSnapshotSchema, ONE_ON_ONE_DECISION_FINGERPRINT } from '@nessie/schemas'
 
 import { isWordless } from './working-marker.js'
@@ -68,26 +69,8 @@ export const isMarkedDone = (
 export const earlierThreadRoot = (plan: OneOnOneReplyPlan | undefined): string | undefined =>
   plan?.earlier?.reference === 'thread' ? plan.earlier.messageId : undefined
 
-const EXCERPT_LENGTH = 160
-
-const excerptOf = (content: string): string => {
-  const flat = content.replace(/\s+/g, ' ').trim()
-  return flat.length <= EXCERPT_LENGTH ? flat : `${flat.slice(0, EXCERPT_LENGTH)}…`
-}
-
-/**
- * What the run is told about the plan. Where the reply lands is the platform's
- * job and already done; the model is told what the person's message goes back
- * to so it can answer about the right thing, and — for work — that no written
- * reply is owed.
- *
- * `earlierContent` is that message's text from the run's own admitted
- * transcript, so naming it reads nothing the run had not already read; it is
- * null when the message is older than the transcript or withheld from it.
- */
 export const buildOneOnOnePlanBlock = (
   plan: OneOnOneReplyPlan | undefined,
-  earlierContent: string | null,
 ): string | null => {
   if (!plan) return null
   const lines: string[] = []
@@ -104,8 +87,7 @@ export const buildOneOnOnePlanBlock = (
     )
   }
   if (plan.earlier) {
-    const quoted = earlierContent?.trim() ? `: “${excerptOf(earlierContent)}”` : ''
-    lines.push(`Their message goes back to an earlier message in this chat${quoted}.`)
+    lines.push(`Their message goes back to the earlier message in thread ${threadTokenOf(plan.earlier.messageId)}.`)
     lines.push({
       mention: 'Your reply goes in the main chat; refer to that earlier message in words where it helps.',
       link: 'Your reply goes in the main chat with a link to that earlier message beside it, '

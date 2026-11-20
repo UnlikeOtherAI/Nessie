@@ -90,7 +90,6 @@ export const measurePromptSections = (
     memoryBlocks?: readonly Pick<MemoryBlock, 'section' | 'text'>[] },
 ): PromptSectionLedger => {
   const ledger = new Map<string, Partial<Record<PromptSectionLabel, number>>>()
-  let anchorSeen = false
   for (const message of messages) {
     if (typeof message.content !== 'string') continue
     const adapter = providerInputAdapterOf(message)
@@ -102,9 +101,8 @@ export const measurePromptSections = (
     if (adapter === 'admitted_checkpoint') {
       ledger.set(message.content, { admitted_checkpoint: estimateMessageTokens(message) })
     }
-    if (adapter === 'prompt_system' && !anchorSeen) {
-      anchorSeen = true
-      if (input.todoFacts) ledger.set(message.content, { todo_facts: estimateTokens(input.todoFacts) })
+    if (adapter === 'generated_utility' && message.content === input.todoFacts) {
+      ledger.set(message.content, { todo_facts: estimateMessageTokens(message) })
     }
   }
   return ledger

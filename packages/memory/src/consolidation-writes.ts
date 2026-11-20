@@ -2,7 +2,6 @@ import type { MemoryCardSlot, RunMemoryConsolidateJobPayload } from '@nessie/sch
 
 import type { CaptureConfig, captureThought } from './capture.js'
 import type {
-  AgentPreferenceWrite,
   ConsolidationMemoryCandidate,
   ConsolidationRunContext,
   ConsolidationThreadMessage,
@@ -23,7 +22,6 @@ export type MemoryTarget =
   | { kind: 'source' }
   | { kind: 'team' }
   | { cardSlot: MemoryCardSlot | null; kind: 'person'; userId: string }
-  | { document: 'instructions' | 'personality'; kind: 'agent_document'; userId: string }
 
 export type MemoryWrite = {
   candidate: ConsolidationMemoryCandidate
@@ -56,38 +54,18 @@ const soleHumanAuthor = (
 }
 
 /**
- * Where a candidate is filed before any widening.
- *
- * A preference about how the agent works, stated by a private agent's owner,
- * goes to that agent's own documents (falling back to the owner's personal
- * memory); on a team agent a member's preference about how it treats them
- * stays that person's own, never the shared document. A preference about the
- * person is theirs, in its card slot when it fills one. Everything else stays
- * with its source room, and only a widenable kind may also go to the team.
+ * A preference with one human source stays in that person's recall. Ambiguous preferences stay with the room.
  */
 export const planMemoryWrites = (
   candidate: ConsolidationMemoryCandidate,
-  context: { messages: readonly ConsolidationThreadMessage[]; run: ConsolidationRunContext; shared: boolean },
+  messages: readonly ConsolidationThreadMessage[],
 ): { widen: boolean; writes: MemoryWrite[] } => {
   const person = candidate.subject === 'person' || candidate.kind === 'preference'
-    ? soleHumanAuthor(candidate, context.messages) : null
+    ? soleHumanAuthor(candidate, messages) : null
   const subjectUserId = candidate.subject === 'person' && person ? { subjectUserId: person } : {}
   const source: MemoryWrite = { candidate, ...subjectUserId, target: { kind: 'source' }, text: candidate.content }
   if (candidate.kind !== 'preference') return { widen: true, writes: [source] }
   if (!person) return { widen: false, writes: [source] }
-  if (candidate.subject === 'agent') {
-    const ownersOwnAgent = !context.shared && person === context.run.agent_owner_user_id
-    return {
-      widen: false,
-      writes: [{
-        candidate,
-        target: ownersOwnAgent
-          ? { document: candidate.agentDocument ?? 'personality', kind: 'agent_document', userId: person }
-          : { cardSlot: null, kind: 'person', userId: person },
-        text: candidate.content,
-      }],
-    }
-  }
   return {
     widen: false,
     writes: [{
@@ -120,8 +98,8 @@ export const audienceOf = (write: MemoryWrite, run: ConsolidationRunContext, tea
       capture: { audienceId: teamId, audienceType: 'team', ownerId: run.agent_id, ownerType: 'agent', visibility: 'team' },
     }
   }
-  if (target.kind === 'person' || target.kind === 'agent_document') {
-    const cardSlot = target.kind === 'person' ? target.cardSlot : null
+  if (target.kind === 'person') {
+    const cardSlot = target.cardSlot
     return {
       audienceId: target.userId,
       audienceType: 'user',
@@ -249,26 +227,3 @@ export const memoryMetadata = (
   source_task_id: input.taskId,
   source_thread_id: input.run.thread_id,
 })
-
-/**
- * Hand an owner's working preference to the agent-document writer. True when
- * it landed as a new document version; a refusal of any kind — authority, the
- * core budget, no writer — leaves it the person's own preference memory.
- */
-export const appliedToAgentDocument = async (
-  apply: AgentPreferenceWrite | undefined,
-  write: MemoryWrite,
-  input: { run: ConsolidationRunContext; runId: string; teamId: string },
-): Promise<boolean> => {
-  if (write.target.kind !== 'agent_document' || !apply) return false
-  return apply({
-    about: write.candidate.about,
-    agentId: input.run.agent_id,
-    document: write.target.document,
-    organizationId: input.run.organization_id,
-    runId: input.runId,
-    teamId: input.teamId,
-    text: write.text,
-    userId: write.target.userId,
-  }).catch(() => false)
-}

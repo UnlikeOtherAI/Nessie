@@ -42,18 +42,11 @@
     text goes to the team and the original stays with its source; refused, it
     stays with its source. Team-wide is the ceiling, and a widened memory
     carries no private conversation lineage.
-  - **Preferences.** A durable preference about how a private agent works,
-    stated by its owner (the one human author of the messages it cites), is
-    merged under `## Learned preferences` in its `personality.md` or
-    `AGENTS.md` as a new version through `writeCanonicalAgentCore`, which asks
-    `assertAgentFieldAuthority` first and refuses a core over its budget
-    (`worker/src/run/agent-preference-document.ts`); the line about the same
-    thing is replaced, never appended without end. On a team agent a member's
-    preference about how it treats them stays that person's own (`user:<id>`),
-    never the shared document, and so does any refused document write. A
-    preference about the person is theirs, keyed by its card slot (form of
-    address, language, tone, answer format) when it fills one, so a new value
-    replaces the old.
+  - **Preferences.** When the citations identify one person, their inferred working
+    preferences go into private recall. Otherwise the preference stays with the
+    source room. The owner can edit standing instructions and speaking style through the
+    agent's configuration page. Personal preferences use a card slot (form of address,
+    language, tone or answer format) when applicable, so a new value replaces the old.
   - **Repeats and corrections.** Before a memory is written its embedding is
     compared with the same audience's active memories, with no model call: at
     `DUPLICATE_SIMILARITY` (0.95) it is a repeat that refreshes the memory it

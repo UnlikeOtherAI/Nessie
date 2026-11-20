@@ -78,7 +78,6 @@ const QUESTION = [
 export const supervisionReviewBlock = (input: SupervisionReviewInput): string => `${QUESTION}\nFacts: ${JSON.stringify({
   supervisedMember: { ageBand: input.ageBand },
   supervisorGuidance: input.guidance,
-  alreadyRaised: input.alreadyRaised,
   uncheckedEarlier: input.uncheckedEarlier,
 })}`
 
