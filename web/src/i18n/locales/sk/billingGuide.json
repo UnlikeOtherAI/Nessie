@@ -22,8 +22,8 @@
   "recovery": {
     "title": "Obnovenie prístupu",
     "text": [
-      "Na telefóne sa pripomienka bezplatného skúšobného obdobia zobrazuje v hornej časti navigačnej ponuky.",
-      "Keď treba niečo vyriešiť, pod hornou lištou sa zobrazí pripomienka. Správcovia fakturácie vidia platobné údaje a termíny; ostatní členovia majú kontaktovať správcu organizácie. Po termíne nemôže Nessie používať nikto z organizácie, kým nie sú miesta zaplatené. Fakturácia a odhlásenie zostávajú dostupné. Dokončite platbu, znova overte stav a zopakujte pôvodnú akciu.",
+      "V ponuke účtu alebo cez ikonu zvončeka otvorte Upozornenia. Nájdete tam pripomienky skúšobného obdobia, termíny platieb a upozornenia na kredity.",
+      "Správcovia fakturácie vidia platobné údaje a termíny; ostatní členovia majú kontaktovať správcu organizácie. Po termíne nemôže Nessie používať nikto z organizácie, kým nie sú miesta zaplatené. Fakturácia a odhlásenie zostávajú dostupné. Dokončite platbu, znova overte stav a zopakujte pôvodnú akciu.",
       "Aj pri pozastavenom prístupe sa po otvorení alebo obnovení adresy tímu dostanete k upozorneniu a do sekcie Kredity a fakturácia."
     ]
   }

@@ -1,6 +1,7 @@
 import { createContext, useContext, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import type { PublishedShellItems } from '../navigation/screen-bar'
 import type { ShellActions } from '../lib/shell-actions'
+import type { BillingAccessReminder } from '../facades/billing/access-view'
 
 // Three former single-purpose contexts (account-menu visibility, the mobile
 // drawer's open callback, the shell's create/select actions) collapsed into
@@ -16,6 +17,7 @@ export type ShellState = ShellActions & {
   teamLabel: string
   controls: { team: ReactNode; account: ReactNode }
   setNoticeTarget?: Dispatch<SetStateAction<HTMLElement | null>>
+  billingReminder?: BillingAccessReminder
 }
 
 const ShellStateContext = createContext<ShellState | null>(null)

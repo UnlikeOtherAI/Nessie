@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { BillingAccessQuery } from '../../../facades/billing/access'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { Notice } from '../../primitives/Notice'
+import { AlertMessage } from '../../shared/AlertMessage'
 import { isAppStoreApp } from '../../../lib/app-store-app'
-import { billingAccessDismissalKey, billingAccessView, type BillingAccessView } from './billing-access-view'
+import {
+  billingAccessDismissalKey, billingAccessView, billingAttentionCoveredBy, type BillingAccessReminder,
+  type BillingAccessView,
+} from '../../../facades/billing/access-view'
 
 const DISMISSED_KEY = 'nessie.billing.access.dismissed'
 const readDismissed = (): string | null => {
@@ -18,12 +21,12 @@ const writeDismissed = (value: string | null): void => {
   } catch { /* A reminder that cannot be remembered as dismissed simply returns. */ }
 }
 
-const useAccessCopy = (query: BillingAccessQuery, view: BillingAccessView) => {
+const useAccessCopy = (accessDeadline: string | null, view: BillingAccessView) => {
   const { t, i18n } = useTranslation('billing')
   // The viewer's own zone, named: a deadline read by a spread-out team is otherwise ambiguous.
-  const deadline = query.data?.access.deadline ? new Intl.DateTimeFormat(i18n.language, {
+  const deadline = accessDeadline ? new Intl.DateTimeFormat(i18n.language, {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short',
-  }).format(new Date(query.data.access.deadline)) : ''
+  }).format(new Date(accessDeadline)) : ''
   // An App Store app takes no payments. Its manager reads where payment happens instead of an
   // instruction the app cannot carry out, and the button shows the plan.
   const appStore = view.action !== null && isAppStoreApp()
@@ -36,33 +39,30 @@ const useAccessCopy = (query: BillingAccessQuery, view: BillingAccessView) => {
   }
 }
 
-const AccessBanner = ({ query, view, inNavigationMenu, onBilling, onDismiss }: {
-  query: BillingAccessQuery; view: BillingAccessView; inNavigationMenu: boolean
-  onBilling: boolean; onDismiss: () => void
+export const BillingAccessAlert = ({ view, deadline, onDismiss, onOpenBilling }: {
+  view: BillingAccessView
+  deadline: string | null
+  onDismiss?: () => void
+  onOpenBilling?: () => void
 }) => {
   const openRoute = useOpenRoute()
-  const copy = useAccessCopy(query, view)
-  return <Notice tone={view.tone} role="status" data-testid="billing-access-notice"
-    className={inNavigationMenu && view.kind === 'trial' ? 'billing-trial-menu-notice' : undefined}>
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="min-w-0 flex-1 basis-80"><strong className="block">{copy.title}</strong>{copy.body}</p>
-      <div className="flex shrink-0 items-center gap-2">
-        {copy.action && !onBilling && <button type="button" className="admin-button admin-button-primary"
-          onClick={() => openRoute('/admin/billing')}>{copy.action}</button>}
-        {view.dismissible && <button type="button" className="admin-button admin-button-secondary"
-          onClick={onDismiss}>{copy.t('access.dismiss')}</button>}
-      </div>
-    </div>
-  </Notice>
+  const copy = useAccessCopy(deadline, view)
+  const showBilling = copy.action && view.kind !== 'paused'
+  return <div data-testid="billing-access-notice" role="status">
+    <AlertMessage title={copy.title} description={copy.body} unread actions={showBilling || onDismiss ? <>
+      {showBilling ? <button type="button" className="admin-button admin-button-primary"
+        onClick={() => { onOpenBilling?.(); void openRoute('/admin/billing') }}>{copy.action}</button> : null}
+      {onDismiss ? <button type="button" className="admin-button admin-button-secondary"
+        onClick={onDismiss}>{copy.t('access.dismiss')}</button> : null}
+    </> : undefined} />
+  </div>
 }
 
-/** The shell's one billing reminder, below the screen bar. It never interrupts and never blocks. */
-export const BillingAccessNotice = ({ query, bannerTarget, inNavigationMenu, onBilling }: {
-  query: BillingAccessQuery; bannerTarget?: HTMLElement | null; inNavigationMenu: boolean; onBilling: boolean
-}) => {
+/** One active reminder shared by the Alerts page, the bell and the shell's Alerts entry points. */
+export const useBillingAccessReminder = (query: BillingAccessQuery): BillingAccessReminder | undefined => {
   const [dismissed, setDismissed] = useState(readDismissed)
   const state = query.required ? query.data : undefined
-  const view = state ? billingAccessView(state) : null
+  const view = useMemo(() => state ? billingAccessView(state) : null, [state])
   const key = state && view ? billingAccessDismissalKey(state, view.kind, new Date()) : null
   useEffect(() => {
     // The stored dismissal belongs to the news it dismissed and goes when that news does.
@@ -70,10 +70,29 @@ export const BillingAccessNotice = ({ query, bannerTarget, inNavigationMenu, onB
     writeDismissed(null)
     setDismissed(null)
   }, [state, dismissed, key])
-  // The page itself carries a hold, except on the billing page, which keeps its own content.
-  if (!view || (view.kind === 'paused' && !onBilling) || (view.dismissible && dismissed === key)) return null
-  const banner = <AccessBanner query={query} view={view} inNavigationMenu={inNavigationMenu} onBilling={onBilling}
-    onDismiss={() => { writeDismissed(key); setDismissed(key) }} />
+  const dismiss = useCallback(() => { writeDismissed(key); setDismissed(key) }, [key])
+  return useMemo(() => {
+    if (!state || !view || view.kind === 'paused' || (view.dismissible && dismissed === key)) return undefined
+    const coveredAttention = billingAttentionCoveredBy(state, view)
+    // The App Store copy describes where to pay and does not include the extra credits sentence.
+    if (view.kind !== 'credits' && view.action && isAppStoreApp() && view.extra) {
+      return { view, deadline: state.access.deadline, coveredAttention: coveredAttention.filter(
+        (kind) => kind !== 'credits_exhausted',
+      ), dismiss }
+    }
+    return { view, deadline: state.access.deadline, coveredAttention, dismiss }
+  }, [dismiss, dismissed, key, state, view])
+}
+
+/** Held access keeps its explanation on Credits and billing, the recovery destination. */
+export const BillingAccessNotice = ({ query, bannerTarget }: {
+  query: BillingAccessQuery; bannerTarget?: HTMLElement | null
+}) => {
+  const view = query.held && query.data ? billingAccessView(query.data) : null
+  if (!view) return null
+  const banner = <div className="border-b border-[color:var(--sep)] bg-[color:var(--main)] px-3 py-2">
+    <BillingAccessAlert view={view} deadline={query.data?.access.deadline ?? null} />
+  </div>
   return bannerTarget ? createPortal(banner, bannerTarget) : banner
 }
 
@@ -87,7 +106,7 @@ const AccessHold = ({ query, view, onLogout }: {
   query: BillingAccessQuery; view: BillingAccessView; onLogout: () => void
 }) => {
   const openRoute = useOpenRoute()
-  const copy = useAccessCopy(query, view)
+  const copy = useAccessCopy(query.data?.access.deadline ?? null, view)
   return <section className="flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-y-auto p-[var(--page-gutter)]"
     data-testid="billing-access-hold" aria-labelledby="billing-access-hold-title">
     <div className="grid max-w-md justify-items-center gap-4 text-center">

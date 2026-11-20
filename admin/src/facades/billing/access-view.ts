@@ -1,13 +1,12 @@
-import type { BillingAccess } from '@nessie/schemas'
+import type { BillingAccess, BillingAttentionKind, UserAlertRecord } from '@nessie/schemas'
 
 /**
  * What one person needs to know about their organisation's access, as one
  * title, one sentence and at most one action. Keys are `billing:access.*`.
  */
 export type BillingAccessView = {
-  /** `paused` replaces the page; the rest are a banner above it. */
+  /** `paused` replaces the page; the rest are reminders in Alerts. */
   kind: 'trial' | 'deadline' | 'credits' | 'paused'
-  tone: 'info' | 'warning'
   title: string
   body: string
   /** A second sentence for a billing manager whose credits are also empty. */
@@ -19,7 +18,7 @@ export type BillingAccessView = {
 
 const view = (kind: BillingAccessView['kind'], title: string, body: string, action: string | null,
   extra: string | null = null): BillingAccessView => ({
-  kind, title, body, action, extra, tone: kind === 'trial' ? 'info' : 'warning',
+  kind, title, body, action, extra,
   // A payment deadline stays visible to the person who can meet it.
   dismissible: kind === 'trial' || kind === 'credits' || (kind === 'deadline' && action === null),
 })
@@ -57,3 +56,29 @@ export const billingAccessView = (state: BillingAccess): BillingAccessView | nul
 export const billingAccessDismissalKey = (state: BillingAccess, kind: BillingAccessView['kind'], now: Date): string =>
   [state.subject.organisation_id, state.subject.user_id, kind,
     kind === 'credits' ? '' : `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`].join(':')
+
+export type BillingAccessReminder = {
+  view: BillingAccessView
+  deadline: string | null
+  coveredAttention: readonly BillingAttentionKind[]
+  dismiss: () => void
+}
+
+export const billingReminderCovers = (reminder: BillingAccessReminder | undefined, alert: UserAlertRecord): boolean =>
+  alert.kind === 'billing_attention' && alert.billingAttention != null
+    && (reminder?.coveredAttention.includes(alert.billingAttention) ?? false)
+
+/** Keep an active billing action discoverable even when the durable inbox is read. */
+export const alertsBadgeCount = (unread: number, reminder: BillingAccessReminder | undefined): number =>
+  Math.max(unread, Number(Boolean(reminder)))
+
+/** Durable notifications that repeat information in the active reminder. */
+export const billingAttentionCoveredBy = (state: BillingAccess, view: BillingAccessView): BillingAttentionKind[] => {
+  const kinds: BillingAttentionKind[] = []
+  if (view.kind === 'credits' || view.extra === 'creditsAlso') kinds.push('credits_exhausted')
+  if (view.kind === 'deadline' && view.action) {
+    const reason = state.manager_reason
+    if (reason === 'card_expired' || reason === 'payment_action_required') kinds.push(reason)
+  }
+  return kinds
+}

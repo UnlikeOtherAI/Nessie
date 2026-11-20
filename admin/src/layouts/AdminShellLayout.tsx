@@ -1,5 +1,8 @@
 import { useBillingAccess } from '../facades/billing/access'
-import { BillingAccessHold, BillingAccessNotice } from '../components/features/billing/BillingAccessNotice'
+import {
+  BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
+} from '../components/features/billing/BillingAccessNotice'
+import { alertsBadgeCount } from '../facades/billing/access-view'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
@@ -155,6 +158,7 @@ export const AdminShellLayout = () => {
 // token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
   const billingAccess = useBillingAccess();
+  const billingReminder = useBillingAccessReminder(billingAccess);
   const [noticeTarget, setNoticeTarget] = useState<HTMLElement | null>(null);
   const sectionFeatures = useSectionFeatures();
   const { focusModeEnabled, toggleFocusMode, updating: focusUpdating } = useFocusMode();
@@ -176,6 +180,7 @@ const AuthenticatedAdminShellLayout = () => {
   useRecordRecentChannelVisits();
   useAppViewport();
   const attention = useAttentionSummary();
+  const alertsBadge = alertsBadgeCount(attention.data?.unreadCount ?? 0, billingReminder);
   const threadActivity = useThreadActivity();
   useThreadActivityEvents();
   // Mounted once for the whole shell: a `realtime.gap` frame says this
@@ -250,13 +255,13 @@ const AuthenticatedAdminShellLayout = () => {
       alerts: inboxT('alerts.title'), account: accountT('accountMenu'),
       focus: shellT(focusModeEnabled ? 'focus.turnOff' : 'focus.turnOn'),
     },
-    recents, unreadCount: attention.data?.unreadCount ?? 0, focusEnabled: focusModeEnabled, focusUpdating,
+    recents, unreadCount: alertsBadge, focusEnabled: focusModeEnabled, focusUpdating,
     onNavigate: navigate, onToggleFocus: toggleFocusMode,
     onAccount: () => (window as Window & { __nessieToggleAccountMenu?: () => void }).__nessieToggleAccountMenu?.(),
     onTeam: (left) => (window as Window & { __nessieToggleTeamMenu?: (left?: number) => void })
       .__nessieToggleTeamMenu?.(left === undefined ? undefined : Number(left)),
   }), [
-    accountT, attention.data?.unreadCount, focusModeEnabled, focusUpdating, inboxT,
+    accountT, alertsBadge, focusModeEnabled, focusUpdating, inboxT,
     navigate, recents, shellT, toggleFocusMode,
   ]);
   const teamLabel = teamsFromMe(me).find((team) => team.active || team.teamId === me?.context.teamId)?.label
@@ -271,6 +276,7 @@ const AuthenticatedAdminShellLayout = () => {
       shellItems,
       rootItemsEnabled: hideTopBar && phoneLayout && !tabletToolbar,
       setNoticeTarget: hideTopBar && !nativeShell ? setNoticeTarget : undefined,
+      billingReminder,
       teamLabel,
       controls: { team: <TeamSwitcher variant="mobile-header" />, account: <UserMenuTrigger className="inline-flex h-[var(--page-header-action-height)] w-[var(--page-header-action-height)] items-center justify-center" onLogout={shell.logoutAndRedirect} placement="topbar" /> },
     }),
@@ -281,6 +287,7 @@ const AuthenticatedAdminShellLayout = () => {
       shell.openMobileDrawer,
       shell.selectAgent,
       shellItems,
+      billingReminder,
       hideTopBar,
       nativeShell,
       phoneLayout,
@@ -414,9 +421,10 @@ const AuthenticatedAdminShellLayout = () => {
                     />
                   )}
 
-                  <BillingAccessNotice query={billingAccess} onBilling={shell.pathname.startsWith('/admin/billing')}
-                    inNavigationMenu={phoneRootUsesListAsPage}
-                    bannerTarget={hideTopBar && !nativeShell ? noticeTarget : null} />
+                  {billingAccess.held && shell.pathname.startsWith('/admin/billing') ? (
+                    <BillingAccessNotice query={billingAccess}
+                      bannerTarget={hideTopBar && !nativeShell ? noticeTarget : null} />
+                  ) : null}
                   <div className="admin-shell">
                     {!mobileLayout && (
                       <SidebarRail

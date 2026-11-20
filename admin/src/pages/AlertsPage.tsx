@@ -3,6 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AlertRow } from '../components/shared/AlertRow'
+import { BillingAccessAlert } from '../components/features/billing/BillingAccessNotice'
+import { billingReminderCovers } from '../facades/billing/access-view'
+import { useShellState } from '../providers/ShellStateContext'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
 import { QueryState } from '../components/shared/QueryState'
@@ -39,6 +42,10 @@ export const AlertsPage = () => {
   })
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
+  const billingReminder = useShellState()?.billingReminder
+  const storedAlerts = rows.query.isLoading || rows.query.isError ? [] : rows.items.filter(
+    (alert) => !billingReminderCovers(billingReminder, alert),
+  )
 
   const unreadCount = summary.data?.unreadCount ?? 0
   const headerActions: PageHeaderAction[] = [
@@ -74,42 +81,44 @@ export const AlertsPage = () => {
       <ScreenHeader actions={headerActions} title={t('alerts.title')} />
 
       <PageBody>
+        {billingReminder || storedAlerts.length > 0 ? (
+          <RowList label={t('alerts.title')}>
+            {billingReminder ? (
+              <li className="px-3 py-3">
+                <BillingAccessAlert view={billingReminder.view} deadline={billingReminder.deadline}
+                  onDismiss={billingReminder.view.dismissible ? billingReminder.dismiss : undefined} />
+              </li>
+            ) : null}
+            {storedAlerts.map((alert) => {
+              const invite = alert.metadata
+              const accepting = acceptInvitation.isPending
+                && acceptInvitation.variables?.inviteId === invite?.inviteId
+              const acceptError = acceptInvitation.isError
+                && acceptInvitation.variables?.inviteId === invite?.inviteId
+                ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
+                : null
+              return (
+                <li className="px-3 py-2.5" key={alert.id}>
+                  <AlertRow
+                    acceptError={acceptError}
+                    accepting={accepting}
+                    alert={alert}
+                    onAcceptInvitation={invite ? () => acceptInvitation.mutate(invite) : undefined}
+                    onOpen={() => openAlert(alert)}
+                  />
+                </li>
+              )
+            })}
+          </RowList>
+        ) : null}
         <QueryState
-          emptyLabel={unreadOnly ? t('alerts.noUnread') : t('alerts.empty')}
+          emptyLabel={billingReminder ? undefined : unreadOnly ? t('alerts.noUnread') : t('alerts.empty')}
           errorLabel={t('alerts.loadError')}
-          isEmpty={rows.items.length === 0}
+          isEmpty={storedAlerts.length === 0}
           loadingLabel={t('alerts.loading')}
           query={rows.query}
         >
-          {() => (
-            <>
-              <RowList label={t('alerts.title')}>
-                {rows.items.map((alert) => {
-                  const invite = alert.metadata
-                  const accepting = acceptInvitation.isPending
-                    && acceptInvitation.variables?.inviteId === invite?.inviteId
-                  const acceptError = acceptInvitation.isError
-                    && acceptInvitation.variables?.inviteId === invite?.inviteId
-                    ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
-                    : null
-                  return (
-                    <li className="px-3 py-2.5" key={alert.id}>
-                      <AlertRow
-                        acceptError={acceptError}
-                        accepting={accepting}
-                        alert={alert}
-                        onAcceptInvitation={invite
-                          ? () => acceptInvitation.mutate(invite)
-                          : undefined}
-                        onOpen={() => openAlert(alert)}
-                      />
-                    </li>
-                  )
-                })}
-              </RowList>
-
-            </>
-          )}
+          {() => null}
         </QueryState>
       </PageBody>
       <PageFooter><PaginationFooter {...rows} /></PageFooter>

@@ -3,6 +3,7 @@ import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import { useTranslation } from 'react-i18next'
 import { formatRelativeTime } from '../../i18n/formatters'
 import { smsCountryName } from '../../facades/sms/display'
+import { AlertMessage } from './AlertMessage'
 
 // Shared inner content of one alert row (unread dot, mention text, relative
 // timestamp). The wrapping container differs per surface: the top-bar bell
@@ -245,32 +246,9 @@ export const AlertRow = ({
   const description = describeAlert(alert, t, i18n.resolvedLanguage ?? i18n.language)
 
   return (
-    <div className={['flex w-full flex-wrap items-center gap-2', className ?? ''].join(' ')}>
-      <button
-        className="flex min-w-0 flex-1 items-center gap-2 text-left"
-        onClick={onOpen}
-        type="button"
-      >
-        <span
-          aria-hidden="true"
-          className={[
-            'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-            unread ? 'bg-[color:var(--accent)]' : '',
-          ].join(' ')}
-        />
-        <span
-          className={[
-            'min-w-0 flex-1',
-            unread ? 'font-semibold text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
-          ].join(' ')}
-        >
-          {description}
-        </span>
-        <span className="shrink-0 text-xs font-normal text-[color:var(--tx3)]">
-          {formatRelativeTime(alert.createdAt, i18n.resolvedLanguage ?? i18n.language)}
-        </span>
-      </button>
-      {invite && onAcceptInvitation ? (
+    <AlertMessage title={description} unread={unread} className={className} onOpen={onOpen}
+      timestamp={formatRelativeTime(alert.createdAt, i18n.resolvedLanguage ?? i18n.language)}
+      actions={invite && onAcceptInvitation ? (
         <button
           className="rounded-md bg-[color:var(--accent)] px-2 py-1 text-xs font-semibold text-[color:var(--on-accent)] disabled:opacity-60"
           disabled={accepting}
@@ -279,12 +257,12 @@ export const AlertRow = ({
         >
           {accepting ? t('alertRow.accepting') : t('alertRow.accept')}
         </button>
-      ) : null}
+      ) : null}>
       {acceptError ? (
         <span className="w-full text-xs text-[color:var(--danger-text)]" role="alert">
           {acceptError}
         </span>
       ) : null}
-    </div>
+    </AlertMessage>
   )
 }
