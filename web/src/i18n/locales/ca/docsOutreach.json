@@ -76,6 +76,7 @@
       "Prem <strong>Envia el correu</strong> o <strong>Envia el SMS</strong>, o <strong>Programa…</strong> per enviar-lo més tard. S'obre el següent missatge."
     ],
     "after": [
+      "El seguiment d’obertures està activat. Desactiva’l al costat del títol del missatge per a un correu o a la configuració de clients per a l’equip. Als enviats veuràs quan s’ha carregat la imatge. L’aplicació de correu pot carregar-la automàticament.",
       "No és correcte? <strong>Envia-ho de nou a l'agent…</strong> demana una reescriptura amb la teva nota, que pot aplicar-se a tots els missatges de la mateixa petició. <strong>Omet</strong> en deixa un de banda; <strong>Torna a revisar</strong> el torna a portar.",
       "Per configurar un agent que investiga una llista d'empreses i prepara un missatge per a cadascuna, consulta <salesAgent>Configura un agent de recerca de vendes</salesAgent>.",
       "Tot l'equip pot llegir la Safata de sortida. Enviar un missatge requereix una persona que respongui en el seu canal. Editar, ometre i tornar a enviar a l'agent requereixen el mateix, o ser la persona que va demanar els missatges a l'agent. Qualsevol altra persona veu cada missatge amb la línia <strong>Pots llegir aquests missatges. Qui respon en aquest canal els pot canviar i enviar.</strong>",

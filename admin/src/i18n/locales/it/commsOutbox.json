@@ -1,4 +1,26 @@
 {
+  "tracking": {
+    "title": "Monitoraggio email",
+    "label": "Registra aperture",
+    "policy": "Attivo per impostazione predefinita per le email in uscita. Disattivandolo si cancellano le aperture registrate e si disattivano i pixel esistenti. Finché è disattivato, le email vengono inviate senza pixel.",
+    "teamOff": "Disattivato nelle impostazioni clienti",
+    "serverOff": "Per registrare le aperture il server deve avere un indirizzo HTTPS pubblico.",
+    "adminOnly": "Gli amministratori del team possono modificare questa impostazione.",
+    "sent": "Inviata · consegna non confermata",
+    "failed_address": "Mancato recapito · indirizzo non valido",
+    "failed_temporary": "Mancato recapito · tentativi esauriti",
+    "failed_full": "Mancato recapito · casella piena",
+    "failed_policy": "Rifiutata dai criteri di posta",
+    "failed": "Recapitata al mittente per mancata consegna",
+    "delayed": "Consegna ritardata",
+    "delivered": "Consegna confermata",
+    "relayed": "Inoltrata al server successivo",
+    "expanded": "Inoltrata a più destinatari",
+    "delivery_unknown": "Esito invio sconosciuto",
+    "loaded": "Immagine caricata {{time}}",
+    "pending": "Nessun caricamento registrato",
+    "off": "Monitoraggio disattivato"
+  },
   "title": "Posta in uscita",
   "views": {
     "to_review": "Da controllare",

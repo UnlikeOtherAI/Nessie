@@ -19,6 +19,7 @@ export type CommsEmailStartInput = {
   authorize: () => Promise<boolean>
   files?: readonly CommsReplyFile[]
   /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
+  openPixelUrl?: string
   listUnsubscribe?: { url: string }
 }
 

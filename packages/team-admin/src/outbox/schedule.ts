@@ -63,7 +63,8 @@ export const scheduleOutboxItem = async (
   }
   const scheduleId = randomUUID()
   await tx.outboxItem.update({ where: { id }, data: {
-    body: words.body, failedAt: null, failureCode: null, revision: { increment: 1 }, scheduleAuthority: captured.origin,
+    trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, failedAt: null, failureCode: null,
+    revision: { increment: 1 }, scheduleAuthority: captured.origin,
     scheduleId, scheduledByUserId: scope.userId, scheduledFor: input.sendAt, status: 'scheduled',
     subject: words.subject,
   } })
