@@ -9,8 +9,6 @@ Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-pr
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
 it runs real compiler canaries without invoking package lifecycle hooks.
 
-Run `pnpm exec turbo run test:agent-data-boundaries --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/memory --concurrency=1` with a migrated, isolated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring. It checks stored prompt provenance, voice and stream access, document sharing, audit output, and checkpoint recovery and rotation. Run `test:selected-team-records` on the API for workflow samples, plans, locks, favorites and mailbox writes.
-
 Selected-team executor session and legacy management metadata:
 [authority checks and the separate computer-grant write boundary](executor-session-authority.md).
 
@@ -592,7 +590,7 @@ remembered selection and preserved source credential, explicit target switching,
 local-mode controls, shared renewal mapping and admin mutation replay fences.
 The existing real-app headless recovery flow remains local only; prove denied B
 is retired while A renewal is held/unavailable, then only fresh A can activate.
-See [selected-team recovery](selected-team-admission.md).
+See [selected-team recovery](selected-team-admission.md) and [saved agent data checks](selected-team-admission.md#saved-agent-data).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 
