@@ -34,7 +34,7 @@ const main = async () => {
   const { prisma } = pipeline
   const workerSecret = randomUUID()
   const apiDeps = { prisma, config: { integrations: { deepCrmMcpUrl: '' } },
-    encryptionKeyRing: 'ci-test-dedicated-encryption-root-material',
+    encryptionKeyRing: pipeline.deps.atRestEncryptionKeyRing,
     localInferenceRelay: { authorizesWorker: (header: unknown) => header === `Bearer ${workerSecret}` },
   } as never
   const prospectId = randomUUID()

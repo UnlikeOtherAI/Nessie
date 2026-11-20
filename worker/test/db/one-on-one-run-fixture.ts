@@ -244,7 +244,7 @@ export const startOneOnOneHarness = async () => {
 
   return {
     executeRunJob,
-    loadCrashCheckpoint,
+    loadCrashCheckpoint: (runId: string) => loadCrashCheckpoint(prisma, runId, pipeline.deps.atRestEncryptionKeyRing),
     pipeline,
     prisma,
     RunDrainedError,

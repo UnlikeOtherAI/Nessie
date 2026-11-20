@@ -22,6 +22,7 @@ import {
 import { PgQueueProvider, QueueRetryAfterError, createPgListener, type QueueSubscription } from '@nessie/runtime'
 import { FatalToolExecutionError } from '../../src/run/tool-execution-errors.js'
 import type { LoopResumeState } from '../../src/run/loop-resume.js'
+import { fixtureAtRestKeyRing as ring } from '../../src/run/at-rest-key-ring.fixture.js'
 import { runDatabaseTest } from './support.js'
 
 // Crash checkpoints (horizontal scaling, phase 3.1).
@@ -136,12 +137,12 @@ runDatabaseTest('a crash checkpoint is one row per run, overwritten in place', a
       assert.equal(claim.claimed && claim.priorStatus, 'pending', 'a fresh run is not a takeover')
 
       assert.equal(
-        await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(1)),
+        await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(1), ring),
         1,
         'the first boundary inserts the row',
       )
       assert.equal(
-        await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2)),
+        await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2), ring),
         1,
         'the next boundary overwrites it rather than adding a second',
       )
@@ -150,7 +151,7 @@ runDatabaseTest('a crash checkpoint is one row per run, overwritten in place', a
         await prisma.runCheckpoint.count({ where: { runId: fixture.runId } }),
         1,
       )
-      assert.equal((await loadCrashCheckpoint(prisma, fixture.runId))?.iterations, 2)
+      assert.equal((await loadCrashCheckpoint(prisma, fixture.runId, ring))?.iterations, 2)
     })
   } finally {
     await cleanup(prisma, fixture)
@@ -165,7 +166,7 @@ runDatabaseTest('a fenced-out executor\'s checkpoint write affects no rows', asy
     await withRunExecutorFence(fixture.runId, async () => {
       const loser = await claimRunForExecution(prisma, fixture.runId)
       assert.equal(loser.claimed, true)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), loser.token!, stateAt(1))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), loser.token!, stateAt(1), ring)
 
       // Another worker takes the run over, exactly as `claimRunForExecution`
       // would once this executor's heartbeat went stale.
@@ -176,12 +177,12 @@ runDatabaseTest('a fenced-out executor\'s checkpoint write affects no rows', asy
       )
 
       assert.equal(
-        await persistCrashCheckpoint(prisma, targetOf(fixture), loser.token!, stateAt(9)),
+        await persistCrashCheckpoint(prisma, targetOf(fixture), loser.token!, stateAt(9), ring),
         0,
         'the loser must not overwrite the winner\'s state',
       )
       assert.equal(
-        (await loadCrashCheckpoint(prisma, fixture.runId))?.iterations,
+        (await loadCrashCheckpoint(prisma, fixture.runId, ring))?.iterations,
         1,
         'the row still holds what the run had when it was still this executor\'s',
       )
@@ -198,8 +199,8 @@ runDatabaseTest('a terminal transition deletes the crash checkpoint', async () =
   try {
     await withRunExecutorFence(fixture.runId, async () => {
       const claim = await claimRunForExecution(prisma, fixture.runId)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(3))
-      assert.notEqual(await loadCrashCheckpoint(prisma, fixture.runId), null)
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(3), ring)
+      assert.notEqual(await loadCrashCheckpoint(prisma, fixture.runId, ring), null)
 
       await updateRunStatus(prisma, fixture.runId, 'completed', null)
 
@@ -221,7 +222,7 @@ runDatabaseTest('a takeover completion clears the previous executor checkpoint',
   try {
     await withRunExecutorFence(fixture.runId, async () => {
       const firstClaim = await claimRunForExecution(prisma, fixture.runId)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), firstClaim.token!, stateAt(3))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), firstClaim.token!, stateAt(3), ring)
     })
     await prisma.run.update({
       data: { executorHeartbeatAt: new Date(0) },
@@ -260,7 +261,7 @@ runDatabaseTest('a resume checkpoint survives the terminal transition that sheds
   try {
     await withRunExecutorFence(fixture.runId, async () => {
       const claim = await claimRunForExecution(prisma, fixture.runId)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(4))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(4), ring)
       // What a budget stop writes into the same row: from here it is somebody's
       // Continue button, not machine state.
       await prisma.runCheckpoint.update({
@@ -273,6 +274,7 @@ runDatabaseTest('a resume checkpoint survives the terminal transition that sheds
       const row = await prisma.runCheckpoint.findUnique({ where: { runId: fixture.runId } })
       assert.equal(row?.note, 'what I found so far', 'the resume affordance is not collateral')
       assert.equal(row?.crashState, null)
+      assert.equal(row?.crashStateArchive, null)
       assert.equal(row?.crashExecutorToken, null)
     })
   } finally {
@@ -287,7 +289,7 @@ runDatabaseTest('a drained run is immediately claimable by the next worker', asy
   try {
     await withRunExecutorFence(fixture.runId, async () => {
       const claim = await claimRunForExecution(prisma, fixture.runId)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2), ring)
       await handBackRunExecution(prisma, fixture.runId)
     })
 
@@ -309,7 +311,7 @@ runDatabaseTest('a drained run is immediately claimable by the next worker', asy
       'running',
       'and knows to look for a checkpoint rather than start from the prompt',
     )
-    assert.equal((await loadCrashCheckpoint(prisma, fixture.runId))?.iterations, 2)
+    assert.equal((await loadCrashCheckpoint(prisma, fixture.runId, ring))?.iterations, 2)
   } finally {
     await cleanup(prisma, fixture)
     await prisma.$disconnect()
@@ -393,7 +395,7 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
         assert.equal(claim.claimed, true)
         if (job.attempt === 1) {
           dispatches += 1
-          await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2))
+          await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2), ring)
           await prisma.runToolEffect.create({
             data: {
               result: { inputSummary: 'send once', output: 'sent', success: true },
@@ -410,7 +412,7 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
         }
 
         assert.equal(claim.priorStatus, 'running')
-        assert.equal((await loadCrashCheckpoint(prisma, fixture.runId))?.iterations, 2)
+        assert.equal((await loadCrashCheckpoint(prisma, fixture.runId, ring))?.iterations, 2)
         assert.equal(
           await prisma.runToolEffect.count({ where: { runId: fixture.runId } }),
           1,
@@ -447,7 +449,7 @@ runDatabaseTest('clearing is idempotent and leaves nothing behind', async () => 
   const fixture = await seed(prisma)
   try {
     await clearCrashCheckpointForUnheldRun(prisma, fixture.runId)
-    assert.equal(await loadCrashCheckpoint(prisma, fixture.runId), null)
+    assert.equal(await loadCrashCheckpoint(prisma, fixture.runId, ring), null)
   } finally {
     await cleanup(prisma, fixture)
     await prisma.$disconnect()
@@ -465,7 +467,7 @@ runDatabaseTest('a superseded executor cannot overwrite the holder\'s state mid-
     const loserToken = await withRunExecutorFence(fixture.runId, async () => {
       const claim = await claimRunForExecution(prisma, fixture.runId)
       assert.equal(claim.claimed, true)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(1))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(1), ring)
       return claim.token!
     })
 
@@ -491,13 +493,14 @@ runDatabaseTest('a superseded executor cannot overwrite the holder\'s state mid-
         targetOf(fixture),
         winnerToken,
         stateAt(7),
+        ring,
       )
       winnerWrote()
       await heldOpen
     }, { maxWait: 20_000, timeout: 60_000 })
 
     await written
-    const lateWrite = persistCrashCheckpoint(prisma, targetOf(fixture), loserToken, stateAt(9))
+    const lateWrite = persistCrashCheckpoint(prisma, targetOf(fixture), loserToken, stateAt(9), ring)
     // Long enough for that statement to reach the server and block; if it ran
     // only after the commit it would be fenced out by the plain WHERE and this
     // test would prove nothing.
@@ -507,7 +510,7 @@ runDatabaseTest('a superseded executor cannot overwrite the holder\'s state mid-
 
     assert.equal(await lateWrite, 0, 'the superseded executor writes no rows at all')
     assert.equal(
-      (await loadCrashCheckpoint(prisma, fixture.runId))?.iterations,
+      (await loadCrashCheckpoint(prisma, fixture.runId, ring))?.iterations,
       7,
       'the row still holds the state of the executor that actually owns the run',
     )
@@ -530,7 +533,7 @@ runDatabaseTest('a superseded executor cannot clear the holder\'s crash checkpoi
   try {
     const loserToken = await withRunExecutorFence(fixture.runId, async () => {
       const claim = await claimRunForExecution(prisma, fixture.runId)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(1))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(1), ring)
       return claim.token!
     })
 
@@ -539,7 +542,7 @@ runDatabaseTest('a superseded executor cannot clear the holder\'s crash checkpoi
       fixture.runId,
       winnerToken,
     )
-    await persistCrashCheckpoint(prisma, targetOf(fixture), winnerToken, stateAt(6))
+    await persistCrashCheckpoint(prisma, targetOf(fixture), winnerToken, stateAt(6), ring)
 
     // The superseded executor reaching a terminal status of its own: unfenced,
     // this erases live state and the next re-claim replays the run from the
@@ -547,7 +550,7 @@ runDatabaseTest('a superseded executor cannot clear the holder\'s crash checkpoi
     await clearCrashCheckpoint(prisma, fixture.runId, loserToken)
 
     assert.equal(
-      (await loadCrashCheckpoint(prisma, fixture.runId))?.iterations,
+      (await loadCrashCheckpoint(prisma, fixture.runId, ring))?.iterations,
       6,
       'the holder\'s checkpoint is untouched',
     )
@@ -571,7 +574,7 @@ runDatabaseTest('parking a run sheds crash state even though parking releases th
   try {
     await withRunExecutorFence(fixture.runId, async () => {
       const claim = await claimRunForExecution(prisma, fixture.runId)
-      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2))
+      await persistCrashCheckpoint(prisma, targetOf(fixture), claim.token!, stateAt(2), ring)
       // Suspension nulls `runs.executor_token` in the very statement that parks
       // the run, so the clear that follows cannot fence on the run row — it
       // fences on the state being this executor's own.

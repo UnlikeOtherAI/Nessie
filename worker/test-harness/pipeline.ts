@@ -5,7 +5,7 @@
 // reads loadConfig() at module load time, so the mock provider URL has to be
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
-import { loadConfig } from '@nessie/config'
+import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
 import {
   createLocalInferenceFrameRelay,
@@ -15,6 +15,7 @@ import {
   PgQueueProvider,
   PgRealtimeTransport,
   recordInferenceUsage,
+  type EncryptionKeyRingInput,
   type ModelUsageSink,
 } from '@nessie/runtime'
 import {
@@ -24,6 +25,7 @@ import {
 import type { PrismaClient } from '@prisma/client'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { localFixtureAdmission, prepareLocalFixtureActor } from './local-human-authority.js'
+import { fixtureAtRestKeyRing } from '../src/run/at-rest-key-ring.fixture.js'
 import { executeRunJob } from '../src/run/execute.js'
 import type { ExecutionDependencies } from '../src/run/execute/types.js'
 
@@ -184,7 +186,7 @@ export type MockPipeline = {
    * to control when an execution stops, which a queue subscriber cannot give
    * them.
    */
-  deps: ExecutionDependencies
+  deps: ExecutionDependencies & { atRestEncryptionKeyRing: EncryptionKeyRingInput }
   enqueueRun: (payload: RunExecuteJobPayload) => Promise<void>
   pool: ReturnType<typeof createPgPool>
   prisma: PrismaClient
@@ -227,7 +229,9 @@ export const startMockPipeline = async (
     ...(input.recordModelUsage ? { recordUsage } : {}),
   })
 
-  const deps: ExecutionDependencies = {
+  const deps: MockPipeline['deps'] = {
+    atRestEncryptionKeyRing: config.encryption.activeKeyVersion
+      ? resolveEncryptionKeyRing(config) : fixtureAtRestKeyRing,
     humanAuthorityAdmission: localFixtureAdmission(prisma),
     localInferenceFrames: createLocalInferenceFrameRelay(),
     modelClient,
