@@ -1,3 +1,4 @@
+import { rotateCheckpointSecrets } from './checkpoint-secret-rotation.js'
 import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
 import { rotateTeamDatabaseSecrets } from './team-database-secret-rotation.js'
 import { packedReplacement, rotatePages, countsFor,
@@ -427,6 +428,7 @@ export const rotateDurableAtRestSecrets = async (
     }, countsFor(result, 'kelpie_jobs'),
   )
 
+  await rotateCheckpointSecrets(prisma, encryption, result, { batchSize })
   await rotateTeamDatabaseSecrets(prisma, encryption, result, { batchSize })
   return result
 }

@@ -235,8 +235,8 @@ store: UOA refresh credentials, `mcp_oauth_secret` OAuth/MCP/push/browser and
 dashboard references, product webhook secrets, board-source credentials and
 webhook secrets, communications credentials, temporary Clients import staging,
 mailbox passwords, cloud-browser
-session capabilities, team database role passwords, and executor command
-payloads/results. It prints only a
+session capabilities, team database role passwords, executor command
+payloads/results, and crash-resume checkpoints for runs and inline workers. It prints only a
 per-store `{rotated, conflicts}` report, never plaintext or root material. A
 conflict exits `2`; authentication/configuration failure exits `1`. There is no
 dry run because the report is a verified result of authenticated conditional
@@ -247,6 +247,15 @@ before an expired batch is swept. Its authenticated purpose is
 `comms.customer-import.<batch id>`. The conditional ciphertext update preserves
 a concurrent preview write or cancellation; the 24-hour retention limit does
 not exempt staging from rotation before retiring a root.
+
+The `run_checkpoints` and `run_worker_contexts` counts cover every stored
+crash state. The command authenticates each sealed archive for its run and,
+for an inline worker, its worker key. It also seals legacy inline JSON and
+gzip archives. A concurrent save or clear wins and counts as a conflict.
+The command preserves continuation notes, execution fences and worker byte
+counts. Use the rotation command from the checkpoint-aware release and check
+that both counts appear before retiring a root. See the
+[worker cutover and rollback procedure](upgrade-paths.md#sealed-crash-checkpoints).
 
 Follow this exact sequence: deploy API and worker with the old and new roots in
 `NESSIE_ENCRYPTION_KEY_RING`, with
