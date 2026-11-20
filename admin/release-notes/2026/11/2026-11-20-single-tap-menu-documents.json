@@ -1,5 +1,6 @@
 {
   "schema": 1,
   "title": "Open documents from the tree with one tap",
-  "changes": ["Click or tap a document once to open it from the Documents tree or a project’s Docs menu in the desktop app."]
+  "changes": ["Click or tap a document once to open it from the Documents tree or a project’s Docs menu in the desktop app."],
+  "pullRequest": 1819
 }
