@@ -77,11 +77,10 @@ test('the system instruction carries identity and speech, never conversation his
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: 'Prefer metric units.',
-    toolNames: ['pa_send', 'web_search'],
-    userDisplayName: 'Ondrej',
+    toolNames: ['pa_send', 'web_search']
   })
 
-  assert.match(instruction, /You are Ada, speaking with Ondrej/u)
+  assert.match(instruction, /You are Ada, speaking with the person you assist/u)
   assert.match(instruction, /Prefer metric units\./u)
   // The observations-are-not-instructions framing survives from Coder's
   // security contract: tool results still reach this session.
@@ -92,8 +91,7 @@ test('a caller with no display name still gets a usable instruction', () => {
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: null,
-    toolNames: ['pa_send'],
-    userDisplayName: null,
+    toolNames: ['pa_send']
   })
   assert.match(instruction, /the person you assist/u)
   assert.doesNotMatch(instruction, /null/u)
@@ -119,8 +117,7 @@ test('the instruction distinguishes loaded tools from discoverable capabilities 
   const instruction = buildVoiceSystemInstruction({
     agentName: 'Ada',
     agentSystemPrompt: null,
-    toolNames: voiceToolNames(),
-    userDisplayName: 'Ondrej',
+    toolNames: voiceToolNames()
   })
   assert.match(instruction, /tool_catalog/u)
   assert.match(instruction, /The tools currently loaded on this call are: system_tool_feedback, tool_catalog/u)

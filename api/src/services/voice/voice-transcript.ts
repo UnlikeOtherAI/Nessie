@@ -160,6 +160,7 @@ export const renderCallSummary = (input: {
 }
 
 export type WriteCallRecordInput = {
+  authorizeWrite: () => Promise<void>
   actorContext: AuthorizedActionContext
   agentKind: AgentKind
   agentName: string
@@ -239,6 +240,7 @@ export const writeVoiceCallRecord = async (
   // resolve to null here, and the verbatim summary is written instead. The
   // call is over and unreproducible — losing its record to a failed
   // summarisation would be the worst possible trade.
+  await input.authorizeWrite()
   const compaction = await compactCallTranscript({
     agentName: input.agentName,
     lines: input.lines,
@@ -280,6 +282,7 @@ export const writeVoiceCallRecord = async (
   // Storing first inverts which way a failure falls. Nothing is committed, the
   // slot stays unclaimed, and the same submission simply works when it is sent
   // again.
+  if (hasTranscript) await input.authorizeWrite()
   const stored = hasTranscript
     ? await input.fileService.store({
       attribution,
@@ -308,6 +311,7 @@ export const writeVoiceCallRecord = async (
 
   let message: { id: string; role: MessageRole }
   try {
+    await input.authorizeWrite()
     message = await prisma.$transaction(async (tx) => {
       const created = await tx.message.create({
         data: {

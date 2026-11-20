@@ -3,7 +3,7 @@ import test from 'node:test'
 import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
 import {
   assertUsageOutboxReadable, drainTranscriptOutbox, drainUsageOutbox, enqueueUsageReport, pendingTranscripts,
-  pendingUsageReports, stashTranscript,
+  holdLiveTranscript, pendingUsageReports, stashTranscript,
 } from '../src/facades/voice/voice-usage-outbox'
 
 const identity = { apiOrigin: 'https://api.test', userId: 'human', organizationId: 'org', teamId: 'A' }
@@ -157,6 +157,43 @@ test('unacknowledged responses retain the exact queued report until real accepta
     }
     await drainUsageOutbox({ send: async () => ({ acceptedSequence: 2, complete: true }) })
     assert.deepEqual(pendingUsageReports(), [])
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('transcript replay waits for its own usage and retains retryable responses', async () => {
+  const values = new Map<string, string>()
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+  } } })
+  try {
+    activateTeamContent(identity)
+    const a = { voiceSessionId: 'A', durationMs: 1, lines: [{ speaker: 'user' as const, text: 'hello', atMs: 0 }] }
+    stashTranscript(a)
+    stashTranscript({ ...a, voiceSessionId: 'B' })
+    const release = holdLiveTranscript(readTeamContentContext(), 'A')
+    const sent: string[] = []
+    await drainTranscriptOutbox({ send: async entry => { sent.push(entry.voiceSessionId) } })
+    assert.deepEqual(sent, ['B'])
+    assert.deepEqual(pendingTranscripts(), [a])
+    release()
+    enqueueUsageReport({ voiceSessionId: 'A', sequence: 1, complete: true, model: 'voice', usage: null })
+    await drainUsageOutbox({ send: async () => { throw { status: 409 } } })
+    await drainTranscriptOutbox({ send: async entry => { sent.push(entry.voiceSessionId) } })
+    assert.deepEqual(sent, ['B'])
+    assert.equal(pendingUsageReports()[0]?.deliveryState, undefined)
+    await drainUsageOutbox({ send: async () => ({ acceptedSequence: 1, complete: true }) })
+    for (const status of [409, 429]) {
+      await drainTranscriptOutbox({ send: async () => { throw { status } } })
+      assert.deepEqual(pendingTranscripts(), [a])
+    }
+    await drainTranscriptOutbox({ send: async () => { throw { status: 409, code: 'VOICE_TRANSCRIPT_ALREADY_RECORDED' } } })
+    assert.deepEqual(pendingTranscripts(), [])
   } finally {
     retireTeamContent()
     if (previous) Object.defineProperty(globalThis, 'window', previous)

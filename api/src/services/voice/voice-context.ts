@@ -90,7 +90,6 @@ export const buildVoiceSystemInstruction = (input: {
   /** The agent's per-agent speaking style, or null when it has none. */
   agentSpeakingStyle?: string | null
   toolNames: string[]
-  userDisplayName: string | null
 }): string => {
   const catalog = input.toolNames.includes('tool_catalog') ? createVoiceToolCatalog()
     : { hasOperation: (name: string) => input.toolNames.includes(name) }
@@ -99,7 +98,7 @@ export const buildVoiceSystemInstruction = (input: {
     AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
     'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
       + 'never refuse a tool or end the call because of a duration or tool-count target.',
-    `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live voice call.`,
+    `You are ${input.agentName}, speaking with the person you assist on a live voice call.`,
     'You are talking, not writing. Lead with the answer in one or two spoken sentences, then stop.',
     'Never read markdown, punctuation marks, URLs, or identifiers aloud unless you are asked for them exactly.',
     'Speak the language the person speaks.',

@@ -112,6 +112,7 @@ const fakeFileService = (options: {
 }
 
 const write = async (input: {
+  refuseAt?: number
   claimCount?: number
   deleteFails?: boolean
   storeFails?: boolean
@@ -122,8 +123,10 @@ const write = async (input: {
     ...(input.storeFails === undefined ? {} : { storeFails: input.storeFails }),
   })
   const cleanupFailures: unknown[] = []
+  let checks = 0
   const run = writeVoiceCallRecord(prisma, {
     actorContext,
+    authorizeWrite: async () => { if (++checks === input.refuseAt) throw new Error('write access revoked') },
     agentKind: 'personal_assistant',
     agentName: 'Ada',
     durationMs: 8_000,
@@ -138,6 +141,17 @@ const write = async (input: {
   })
   return { cleanupFailures, fileTrace, run, trace }
 }
+
+test('revocation before compaction, storage or posting cannot leave a message or attachment', async () => {
+  for (const refuseAt of [1, 2, 3]) {
+    const { fileTrace, run, trace } = await write({ refuseAt })
+    await assert.rejects(run, /write access revoked/)
+    assert.deepEqual(trace.messagesCreated, [])
+    assert.equal(trace.claimAttempts, 0)
+    assert.equal(fileTrace.stored, refuseAt === 3 ? 1 : 0)
+    assert.deepEqual(fileTrace.deleted, refuseAt === 3 ? ['attachment-1'] : [])
+  }
+})
 
 test('a storage failure commits nothing, so the same submission still works', async () => {
   const { fileTrace, run, trace } = await write({ storeFails: true })
@@ -207,6 +221,7 @@ test('a call where nobody spoke stores nothing and still records', async () => {
 
   const result = await writeVoiceCallRecord(prisma, {
     actorContext,
+    authorizeWrite: async () => {},
     agentKind: 'personal_assistant',
     agentName: 'Ada',
     durationMs: 2_000,
@@ -300,7 +315,8 @@ dbTest('the record, its attachment and the storage ledger agree', async () => {
         tenant: { organizationId, projectId: project.id, teamId: team.id },
       } as unknown as AuthorizedActionContext,
       agentName: 'Ada',
-      agentKind: 'personal_assistant',
+      authorizeWrite: async () => {},
+      agentKind: 'personal_assistant' as const,
       durationMs: 8_000,
       fileService,
       lines,

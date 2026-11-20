@@ -21,9 +21,10 @@ import {
 } from './voice-audio'
 import {
   assertUsageOutboxReadable,
-  clearTranscript,
+  drainTranscriptOutbox,
   drainUsageOutbox,
   enqueueUsageReport,
+  holdLiveTranscript,
   stashTranscript,
 } from './voice-usage-outbox'
 import { collectTranscript, type TranscriptCollector } from './voice-transcript-collector'
@@ -44,6 +45,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   let capture: VoiceCapture | null = null
   let playback: VoicePlayback | null = null
   let credential: VoiceSessionCredential | null = null
+  let releaseTranscript: (() => void) | undefined
   let resumptionHandle: string | null = null
   let rotateTimer: ReturnType<typeof setTimeout> | null = null
   let pendingCatalogReload = false
@@ -78,6 +80,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   }
 
   const failCall = (message: string): void => {
+    releaseTranscript?.()
+    releaseTranscript = undefined
     publish({ phase: 'failed', error: message })
     void teardown()
   }
@@ -396,6 +400,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   const dispose = () => {
     disposed = true
     stashCurrentTranscript()
+    releaseTranscript?.()
+    releaseTranscript = undefined
     context.signal.removeEventListener('abort', dispose)
     void teardown()
   }
@@ -424,7 +430,10 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
         if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
         const installationId = await deps.api.ensureInstallation()
+        if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
         credential = await deps.api.startSession(installationId, target)
+        if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
+        releaseTranscript = holdLiveTranscript(context, credential.voiceSessionId)
         latestCatalogSequence = credential.catalogSequence
         publish({ agentName: credential.agentName })
         handoff = createAssistantHandoff({
@@ -436,6 +445,8 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
         await openSocket(credential.accessToken, credential.websocketUrl)
         scheduleRotation()
       } catch (error) {
+        releaseTranscript?.()
+        releaseTranscript = undefined
         await teardown()
         publish({
           phase: 'failed',
@@ -471,20 +482,22 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           }, context) } catch { /* Preserve unreadable existing storage. */ }
           if (!stored) publish({ phase: 'failed', error: 'Call usage could not be saved on this device. Free browser storage before retrying.' })
         }
+        const finalEntry = { voiceSessionId: active.voiceSessionId, lines,
+          durationMs: startedAt ? Date.now() - startedAt : 0 }
+        if (lines.length) stashTranscript(finalEntry, context)
+        releaseTranscript?.()
+        releaseTranscript = undefined
         await drainUsageOutbox({
           send: (report) => deps.api.reportUsage(report),
-        }, context).catch(() => undefined)
+        }, context, active.voiceSessionId).catch(() => undefined)
 
         try {
           if (lines.length > 0) {
-            await deps.api.submitTranscript(
-              active.voiceSessionId,
-              lines,
-              startedAt ? Date.now() - startedAt : 0,
-            )
-            clearTranscript(active.voiceSessionId, context)
-            if (isCurrentTeamContent(context)) deps.onRecordWritten?.(active.threadId)
-          } else {
+            await drainTranscriptOutbox({ send: async entry => {
+              await deps.api.submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs)
+              if (isCurrentTeamContent(context)) deps.onRecordWritten?.(active.threadId)
+            } }, context, finalEntry)
+          } else if (isCurrentTeamContent(context)) {
             await deps.api.endSession(active.voiceSessionId)
           }
         } catch {

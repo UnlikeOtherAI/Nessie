@@ -29,12 +29,12 @@ public class NessieVoiceCallModule: Module {
             try await VoiceCallController.shared.start(provisioning: provisioning)
         }
 
-        AsyncFunction("endCall") {
-            await VoiceCallController.shared.end()
+        AsyncFunction("endCall") { (ownerKey: String) in
+            await VoiceCallController.shared.end(ownerKey: ownerKey)
         }
 
-        AsyncFunction("setMuted") { (muted: Bool) in
-            await VoiceCallController.shared.setMuted(muted)
+        AsyncFunction("setMuted") { (muted: Bool, ownerKey: String) in
+            await VoiceCallController.shared.setMuted(muted, ownerKey: ownerKey)
         }
 
         /// Asked on mount, because a JS reload survives the call but not the

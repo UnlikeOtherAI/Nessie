@@ -1,6 +1,6 @@
 import Foundation
 
-private struct VoiceUsageEnvelope: Codable {
+struct VoiceUsageEnvelope: Codable {
     let voiceSessionId: String
     let ledgerSessionId: String
     let sequence: Int
@@ -17,7 +17,13 @@ private struct PendingVoiceUsage: Codable {
     let metadata: Data
 }
 
+private struct PendingCallRecord: Codable {
+    let lines: [VoiceTranscriptLine]
+    let durationMs: Int
+}
+
 private struct VoiceUsageStore: Codable {
+    var records: [String: PendingCallRecord]?
     var reports: [VoiceUsageEnvelope]
     var pending: PendingVoiceUsage?
     var sequences: [String: Int]
@@ -59,6 +65,10 @@ actor VoiceUsageRelay {
             }
         } else {
             store = VoiceUsageStore(reports: [], pending: nil, sequences: [:])
+        }
+        // Earlier versions classified every 409 as permanent.
+        for index in store.reports.indices where store.reports[index].failedStatus == 409 {
+            store.reports[index].failedStatus = nil
         }
         for report in store.reports {
             store.sequences[report.voiceSessionId] = max(
@@ -102,9 +112,13 @@ actor VoiceUsageRelay {
         await drain()
     }
 
-    func finish() async {
+    func finish(lines: [VoiceTranscriptLine] = [], durationMs: Int = 0) async {
         guard !finished && !persistenceFailed else { return }
         finished = true
+        if !lines.isEmpty {
+            if store.records == nil { store.records = [:] }
+            store.records?[voiceSessionId] = PendingCallRecord(lines: lines, durationMs: durationMs)
+        }
         if let last = store.pending {
             append(pending: last)
             store.pending = nil
@@ -142,7 +156,8 @@ actor VoiceUsageRelay {
         do {
             try FileManager.default.createDirectory(at: outboxURL.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
-            try JSONEncoder().encode(store).write(to: outboxURL, options: .atomic)
+            try JSONEncoder().encode(store).write(
+                to: outboxURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             persistenceFailed = false
             return true
         } catch {
@@ -164,14 +179,7 @@ actor VoiceUsageRelay {
               && $0.failedStatus == nil
         }) {
             do {
-                let usage = report.usage.flatMap {
-                    try? JSONSerialization.jsonObject(with: $0) as? [String: Any]
-                }
-                try await api.reportUsage(voiceSessionId: report.voiceSessionId,
-                                          sequence: report.sequence,
-                                          ledgerSessionId: report.ledgerSessionId,
-                                          model: report.model, usage: usage,
-                                          complete: report.complete)
+                try await api.reportUsage(report)
                 // Actor methods reenter during await. Remove exactly the
                 // acknowledged report; another record may have arrived.
                 if let index = store.reports.firstIndex(where: {
@@ -184,7 +192,7 @@ actor VoiceUsageRelay {
                 }
             } catch {
                 if case let NessieVoiceApiError.http(status, _, _) = error,
-                   (400..<500).contains(status), status != 408, status != 429,
+                   (400..<500).contains(status), status != 408, status != 409, status != 429,
                    let index = store.reports.firstIndex(where: {
                        $0.voiceSessionId == report.voiceSessionId
                          && $0.ledgerSessionId == report.ledgerSessionId
@@ -196,6 +204,16 @@ actor VoiceUsageRelay {
                 VoiceLog.failure("usage report \(report.sequence) pending delivery")
                 blockedSessions.insert(report.voiceSessionId)
             }
+        }
+        for (id, record) in store.records ?? [:] where !store.reports.contains(where: { $0.voiceSessionId == id }) {
+            do {
+                try await api.submitTranscript(voiceSessionId: id, lines: record.lines, durationMs: record.durationMs)
+            } catch NessieVoiceApiError.http(let status, let code, _) {
+                if code != "VOICE_TRANSCRIPT_ALREADY_RECORDED" &&
+                    (!(400..<500).contains(status) || [408, 409, 429].contains(status)) { continue }
+            } catch { continue }
+            store.records?.removeValue(forKey: id)
+            guard persist() else { return }
         }
     }
 
