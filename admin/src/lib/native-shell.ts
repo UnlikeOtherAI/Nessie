@@ -10,7 +10,7 @@
  */
 
 import {
-  INTERFACE_APP_BASE_PATH, INTERFACE_NATIVE_APP_SCHEMES, TeamInterfaceSchema, type InterfaceApp,
+  INTERFACE_APP_BASE_PATH, INTERFACE_NATIVE_APP_SCHEMES, TeamInterfaceSchema, type InterfaceApp, type TeamInterface,
 } from '@nessie/schemas/team-interface'
 
 import { readDesktopPlatform } from './desktop'
@@ -99,4 +99,10 @@ export const nativeInterfaceApp = (info: NativeShellInfo | null = readNativeShel
   const parsed = TeamInterfaceSchema.safeParse(info?.app)
   return parsed.success && INTERFACE_NATIVE_APP_SCHEMES[parsed.data]
     ? { interface: parsed.data, basePath: INTERFACE_APP_BASE_PATH } : null
+}
+
+/** The installed mobile app's team scope. Older shells never declared an app. */
+export const nativeTeamInterface = (info: NativeShellInfo | null = readNativeShellInfo()): TeamInterface | null => {
+  if (info?.app === 'nessie') return 'work'
+  return nativeInterfaceApp(info)?.interface ?? null
 }

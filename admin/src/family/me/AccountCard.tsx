@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import { TabBar } from '../../components/primitives/TabBar'
 import { TeamSwitcher } from '../../layouts/admin-shell/TeamSwitcher'
+import { nativeTeamInterface } from '../../lib/native-shell'
+import { teamsFromMe } from '../../lib/teams'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useLocalization } from '../../providers/LocalizationProvider'
@@ -40,18 +42,21 @@ export const LanguageCard = () => {
 }
 
 /**
- * Leaving: the existing team switch for a person who also belongs to a work
- * team, and Sign out, as on Settings › Profile.
+ * Account actions. The installed Family app can switch among families.
  */
 export const AccountCard = () => {
   const { t } = useTranslation('family-me')
   const { me, logout } = useAuthSession()
   const navigate = useOpenRoute()
+  const installedFamily = nativeTeamInterface() === 'family'
+  const canSwitch = installedFamily
+    ? teamsFromMe(me, 'family').length > 1 || me?.uoaPendingInvites?.some((invite) => invite.interface === 'family')
+    : belongsToWorkTeam(me)
   return (
     <FamilyCard className="fme-account-card" title={t('account.title')}>
-      {belongsToWorkTeam(me) ? (
+      {canSwitch ? (
         <div className="fme-switch">
-          <p className="fme-note">{t('account.switchHint')}</p>
+          {!installedFamily ? <p className="fme-note">{t('account.switchHint')}</p> : null}
           <TeamSwitcher variant="mobile-header" />
         </div>
       ) : null}

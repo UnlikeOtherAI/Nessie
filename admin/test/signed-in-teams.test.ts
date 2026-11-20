@@ -79,6 +79,22 @@ const local = account({
   user: { id: 'user-lab', email: 'ada@lab.example', displayName: 'Ada in the lab' } as SignedInAccount['user'],
 } as Partial<SignedInAccount> & Pick<SignedInAccount, 'user'>)
 
+test('a scoped team menu uses the same interface for every account', () => {
+  const familyMe = {
+    ...me, uoaTeams: me.uoaTeams?.map((team) => ({
+      ...team, interface: team.teamId === 'team-home' ? 'family' as const : 'work' as const,
+    })),
+  }
+  const mixedAccount = {
+    ...work, uoaTeams: work.uoaTeams?.map((team) => ({
+      ...team, interface: team.teamId === 'team-shared' ? 'family' as const : 'work' as const,
+    })),
+  }
+  assert.deepEqual(teamsAcrossAccounts(familyMe, [mixedAccount, local], 'family').map((team) => team.label), ['Home', 'Shared'])
+  assert.deepEqual(teamsAcrossAccounts(familyMe, [mixedAccount, local], 'work').map((team) => team.label),
+    ['Shared', 'Design', 'Bench', 'Field'])
+})
+
 test('every account\'s teams in one list, the current account\'s first and its own', () => {
   const teams = teamsAcrossAccounts(me, [
     // The current person, as the server lists them too: never twice.

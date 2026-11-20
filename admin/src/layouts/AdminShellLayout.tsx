@@ -24,7 +24,8 @@ import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDraw
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
 import { isDesktopApp } from '../lib/desktop';
-import { isReactNativeWebView, nativeInterfaceApp } from '../lib/native-shell';
+import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
+import { NativeWorkTeamEntry } from './admin-shell/NativeWorkTeamEntry';
 import {
   useMobileLayout,
   useNativeAndroidApp,
@@ -130,12 +131,13 @@ export const AdminShellLayout = () => {
     return <Navigate to="/login" replace state={signInContinuationState(location)} />;
   }
 
-  // A restored session can still select a work team. Open a family the person
-  // already belongs to through the same authorised switch as the family entry.
-  if (!family && nativeInterfaceApp()?.interface === 'family'
-    && me.uoaTeams?.some((team) => team.interface === 'family')) {
+  // A remembered session can arrive from the other app. Resolve the correct
+  // team before mounting its navigation, team queries or content.
+  const appInterface = nativeTeamInterface();
+  if (!family && appInterface === 'family') {
     return <RedirectRoute to={FAMILY_SIGN_UP_PATH} />;
   }
+  if (family && appInterface === 'work') return <NativeWorkTeamEntry me={me} />;
 
   return (
     <SectionFeatureGate><HostedBrowserEntry>

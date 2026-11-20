@@ -21,6 +21,7 @@ type TeamMenuProps = {
   anchorRef: RefObject<HTMLElement | null>
   placement?: PopoverPlacement
   nativeChrome?: boolean
+  allowFamily?: boolean
   teams: Team[]
   activeTeamId: string | null
   ssoProviderId: string | null
@@ -61,6 +62,7 @@ export const TeamMenu = ({
   anchorRef,
   placement = 'right',
   nativeChrome = false,
+  allowFamily = true,
   teams,
   activeTeamId,
   ssoProviderId,
@@ -107,7 +109,7 @@ export const TeamMenu = ({
             type="button"
           >
             <FontAwesomeIcon aria-hidden className="h-3 w-3" icon={faPlus} />
-            {t('teams.addTeam')}
+            {allowFamily ? t('teams.addTeam') : t('teams.createTeamTitle')}
           </button>
         ) : null}
       </div>

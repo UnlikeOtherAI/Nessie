@@ -2,7 +2,7 @@
   "schema": 1,
   "title": "Open Nessie Family on iPhone and iPad",
   "changes": [
-    "Nessie Family opens your family when the app restores a sign-in with a work team selected and you already belong to a family.",
+    "The installed Nessie Family app opens family teams. The installed Nessie app opens work teams. Each app’s team menu shows the teams and invitations for that app.",
     "Direct installs of Nessie Family use the Family address."
   ]
 }
