@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { agentRealtimeScopes, agentWorkingInTeamWhere } from '@nessie/db'
-import { prepareSavedActorAuthority } from '@nessie/runtime'
+import { prepareActorHumanAuthority, prepareSavedActorAuthority } from '@nessie/runtime'
 import {
   AgentPortraitCardRequestSchema, AgentPortraitCardValuesSchema, parseAgentId, parseChannelId,
   parseOrganizationId, parseThreadId, parseUserId, type AgentPortraitCardDrawJobPayload,
@@ -60,9 +60,17 @@ export const drawConfirmedPortrait = async (
     return
   }
 
-  const standing = () => prepareSavedActorAuthority(
-    prisma, { ...billing, origin: job.origin }, deps.humanAuthorityAdmission,
-  )
+  const standing = async () => {
+    const admission = deps.humanAuthorityAdmission
+    const saved = await prepareSavedActorAuthority(prisma, { ...billing, origin: job.origin }, admission)
+    if (request.personal || saved.decision.status !== 'allowed'
+      || saved.decision.entitlements.kind !== 'local' || !saved.actorContext) return saved
+
+    // The saved local reference has standing but has no receipt for ordinary agent edits.
+    if (!admission) return { ...saved, actorContext: undefined }
+    const current = await prepareActorHumanAuthority(admission, saved.actorContext)
+    return { ...saved, ...current, actorContext: current.actorContext }
+  }
   const authority = await standing()
   if (authority.decision.status === 'unavailable') throw new Error('Portrait requester authority is temporarily unavailable.')
   const actor = authority.actorContext
