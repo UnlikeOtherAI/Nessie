@@ -153,10 +153,15 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
   const seeded = await seed()
   const { app, as } = buildApp(seeded)
   try {
+    const privateHome = await as('owner', { method: 'POST',
+      url: `/api/knowledge-base/spaces/${seeded.personalSpaceId}/pages`,
+      payload: { title: 'Personal folder', kind: 'folder' } })
+    assert.equal(privateHome.statusCode, 201)
+    const privateHomeId = dataOf<{ id: string }>(privateHome).id
     const folder = await as('owner', {
       method: 'POST',
       url: `/api/knowledge-base/spaces/${seeded.personalSpaceId}/pages`,
-      payload: { title: 'Contracts', kind: 'folder' },
+      payload: { title: 'Contracts', kind: 'folder', parentPageId: privateHomeId },
     })
     assert.equal(folder.statusCode, 201)
     const folderId = dataOf<{ id: string }>(folder).id
@@ -190,6 +195,17 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     })
     assert.equal(share.statusCode, 201)
     assert.equal(dataOf<{ access: string }>(share).access, 'view')
+
+    const otherProject = await seeded.prisma.project.create({ data: {
+      name: 'Other team home', organizationId: seeded.organizationId,
+    } })
+    const otherTeam = await seeded.prisma.team.create({ data: { name: 'Other team', projectId: otherProject.id } })
+    await seeded.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: seeded.ownerId } })
+    const other = buildApp({ ...seeded, projectId: otherProject.id, teamId: otherTeam.id })
+    try {
+      const response = await other.as('owner', { method: 'GET', url: `/api/knowledge-base/pages/${folderId}/shares` })
+      assert.equal(response.statusCode, 404, response.body)
+    } finally { await other.app.close() }
 
     // A folder share covers its descendants, resolved by the walk…
     const granteeReads = await as('grantee', {
@@ -356,11 +372,17 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     })
     assert.equal(granteeInbox.statusCode, 200)
     const inboxRows = dataOf<{ id: string; kind: string; access: string; home: { spaceName: string } }[]>(granteeInbox)
+    assert.ok(!granteeInbox.body.includes(privateHomeId))
+    assert.ok(!granteeInbox.body.includes('Personal folder'))
     assert.equal(inboxRows.length, 1)
     assert.equal(inboxRows[0]?.id, folderId)
     assert.equal(inboxRows[0]?.kind, 'folder')
     assert.equal(inboxRows[0]?.access, 'edit')
     assert.equal(inboxRows[0]?.home.spaceName, 'My Docs')
+    const detail = await as('grantee', { method: 'GET', url: `/api/knowledge-base/directory/pages/${childId}` })
+    assert.equal(detail.statusCode, 200, detail.body)
+    assert.deepEqual(dataOf<{ home: { parentPath: unknown[] } }>(detail).home.parentPath,
+      [{ id: folderId, title: 'Contracts' }])
     const strangerInbox = await as('stranger', {
       method: 'GET',
       url: '/api/knowledge-base/shared-with-me',

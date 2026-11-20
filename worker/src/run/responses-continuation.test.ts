@@ -3,7 +3,7 @@ import test from 'node:test'
 import { ProviderMessageSchema } from '@nessie/schemas'
 import type { ProviderMessage } from '@nessie/runtime'
 import { redactMessageContent } from './message-redaction.js'
-import { encodeCrashState } from './execute/crash-state-codec.js'
+import { decodeCrashState, encodeCrashState } from './execute/crash-state-codec.js'
 
 const message = (): Extract<ProviderMessage, { role: 'assistant' }> => {
   const parsed = ProviderMessageSchema.parse({ role: 'assistant', content: 'Safe answer', toolCalls: [],
@@ -24,8 +24,8 @@ const message = (): Extract<ProviderMessage, { role: 'assistant' }> => {
 test('opaque provider state survives protected checkpoint serialization without becoming visible reasoning', async () => {
   const original = message()
   const safe = redactMessageContent(original)
-  const encoded = await encodeCrashState({ messages: [safe] })
-  const recovered = ProviderMessageSchema.parse((JSON.parse(encoded.json!) as { messages: unknown[] }).messages[0])
+  const encoded = await encodeCrashState({ messages: [safe] }, 'fixture.checkpoint', 'fixture root')
+  const recovered = ProviderMessageSchema.parse((await decodeCrashState(null, encoded, 'fixture.checkpoint', 'fixture root') as { messages: unknown[] }).messages[0])
   assert.deepEqual(recovered, original)
   assert.equal('reasoning' in recovered, false)
 })
@@ -55,4 +55,16 @@ test('already-redacted visible text cannot persist raw plaintext inside opaque a
       content: [{ type: 'output_text', text: 'api_key=abcdefghijklmnopqrstuv' }] },
   ])
   assert.throws(() => redactMessageContent(original), /RESPONSES_CONTINUATION_REDACTION_REQUIRED/)
+})
+
+test('a provider replay masks nested credential arguments while preserving ordinary inputs', () => {
+  const args = { accounts: [{ password: 'fixture value', clientId: 'my-client' }],
+    apiKey: { value: 'fixture value' }, secretRef: 'fixture-reference', maxTokens: 120 }
+  const message = redactMessageContent({ role: 'assistant', content: null,
+    toolCalls: [{ toolName: 'example', toolCallId: 'one', arguments: args }] })
+  assert.deepEqual(message.role === 'assistant' && message.toolCalls?.[0]?.arguments, {
+    accounts: [{ password: '[REDACTED]', clientId: 'my-client' }], apiKey: '[REDACTED]',
+    secretRef: 'fixture-reference', maxTokens: 120,
+  })
+  assert.equal(args.accounts[0]?.password, 'fixture value')
 })

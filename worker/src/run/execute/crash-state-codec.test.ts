@@ -1,36 +1,33 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { gzipSync } from 'node:zlib'
-import { decodeCrashArchive, encodeCrashState, MAX_CRASH_STATE_BYTES } from './crash-state-codec.js'
+import { checkpointPurpose, decodeCrashState, encodeCrashState, MAX_CRASH_STATE_BYTES } from './crash-state-codec.js'
 
-test('UTF-8 bytes select lossless archive encoding before the inline boundary', async () => {
-  const state = { messages: [{ content: '🦕'.repeat(1_000_001), role: 'user' }], toolResults: {} }
-  const encoded = await encodeCrashState(state)
-  assert.equal(encoded.json, null)
-  assert.ok(encoded.archive)
-  assert.deepEqual(await decodeCrashArchive(encoded.archive), state)
+const purpose = checkpointPurpose('example-run')
+const ring = { activeVersion: 'first', keys: { first: 'first fixture root' } }
+const state = { iterations: 8, messages: [{ role: 'assistant', reasoning: 'Prepare the form.' }],
+  pendingToolCalls: [{ arguments: { password: 'fixture form value' } }],
+  signatureCounts: { 'repeat:fixture form value': 2 } }
+
+test('checkpoint preserves exact pending calls and counters under retained deployment keys', async () => {
+  const archive = await encodeCrashState(state, purpose, ring)
+  assert.equal(archive.includes('fixture form value'), false)
+  const rotated = { activeVersion: 'next', keys: { ...ring.keys, next: 'next fixture root' } }
+  assert.deepEqual(await decodeCrashState(null, archive, purpose, rotated), state)
+  await assert.rejects(decodeCrashState(null, archive, checkpointPurpose('other-run'), ring))
+  await assert.rejects(decodeCrashState(null, archive, checkpointPurpose('example-run', 'child'), ring))
+  await assert.rejects(decodeCrashState(null, archive, purpose, { activeVersion: 'next', keys: { next: 'next root' } }))
 })
 
-test('small state remains readable JSON and replacing an archive clears its encoding', async () => {
-  const state = { messages: [{ content: 'hello', role: 'user' }], iterations: 8 }
-  const encoded = await encodeCrashState(state)
-  assert.equal(encoded.archive, null)
-  assert.deepEqual(JSON.parse(encoded.json!), state)
+test('legacy inline and compressed checkpoints retain their original retry state', async () => {
+  assert.deepEqual(await decodeCrashState(state, null, purpose), state)
+  assert.deepEqual(await decodeCrashState(null, gzipSync(JSON.stringify(state)), purpose), state)
 })
 
-test('a checkpoint preserves exact current tool reasoning beside historical context markers', async () => {
-  const state = { messages: [
-    { role: 'assistant', content: 'Earlier answer.', historicalContext: 'assistant' },
-    { role: 'assistant', content: null, reasoning: 'Call the form tool.',
-      toolCalls: [{ toolCallId: 'call_form', toolName: 'card_post', arguments: {} }] },
-    { role: 'tool', content: 'Form saved.', toolCallId: 'call_form' },
-  ] }
-  const encoded = await encodeCrashState(state)
-  assert.deepEqual(JSON.parse(encoded.json!), state)
-})
-
-test('state above the durable budget and corrupt archives fail explicitly', async () => {
-  await assert.rejects(encodeCrashState({ content: 'x'.repeat(MAX_CRASH_STATE_BYTES) }), /durable-state budget/)
-  await assert.rejects(decodeCrashArchive(Buffer.from('invalid gzip')))
-  await assert.rejects(decodeCrashArchive(gzipSync('invalid json')))
+test('large UTF-8 state round trips and size and corruption failures stay explicit', async () => {
+  const large = { content: '🦕'.repeat(1_000_001) }
+  assert.deepEqual(await decodeCrashState(null, await encodeCrashState(large, purpose, ring), purpose, ring), large)
+  await assert.rejects(encodeCrashState({ content: 'x'.repeat(MAX_CRASH_STATE_BYTES) }, purpose, ring), /durable-state budget/)
+  await assert.rejects(decodeCrashState(null, Buffer.from('invalid gzip'), purpose))
+  await assert.rejects(decodeCrashState(null, gzipSync('invalid json'), purpose))
 })
