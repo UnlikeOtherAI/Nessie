@@ -74,6 +74,7 @@ export const withTokenResponse = async <T>(
   claims: Record<string, unknown>,
   fn: () => Promise<T>,
   expectedUrl = 'https://1.1.1.1/auth/token?config_url=https%3A%2F%2Fapi.example.com%2Fapi%2Fauth%2Fsso%2Fconfig',
+  tokenFields: Record<string, unknown> = {},
 ): Promise<T> => {
   const previousFetch = globalThis.fetch
   globalThis.fetch = async (input, init) => {
@@ -153,6 +154,7 @@ export const withTokenResponse = async <T>(
     return new Response(
       JSON.stringify({
         access_token: jwtForClaims({ ...completeSessionClaims, ...claims }),
+        ...tokenFields,
         expires_in: 1_800,
         refresh_token: 'uoa-refresh-1',
         refresh_token_expires_in: 2_592_000,

@@ -50,6 +50,7 @@ export {
 } from '@nessie/team-admin'
 
 export const DESKTOP_REDIRECT_URL = 'nessie://auth/callback'
+export const TEAM_ENTRY_INTERFACE_PARAM = 'teamInterface'
 
 /**
  * The config URL a sign-in hands UOA. A family sign-in (`signInInterfaceOf`
@@ -62,11 +63,13 @@ export const themedConfigUrl = (
   theme?: SsoTheme,
   organizationId?: string,
   signInInterface: TeamInterface = 'work',
+  teamEntryInterface?: TeamInterface,
 ): string => {
   const configUrl = new URL(settings.configUrl)
   if (signInInterface === 'family') configUrl.searchParams.set(SIGN_IN_INTERFACE_PARAM, 'family')
   else if (theme) configUrl.searchParams.set('theme', theme)
   if (organizationId) configUrl.searchParams.set('organizationId', organizationId)
+  if (teamEntryInterface) configUrl.searchParams.set(TEAM_ENTRY_INTERFACE_PARAM, teamEntryInterface)
   return configUrl.toString()
 }
 
@@ -151,6 +154,9 @@ const isNativeAppRedirectUrl = (redirectUri: string): boolean =>
   redirectUri === DESKTOP_REDIRECT_URL || redirectUri === familyNativeSignInRedirectUrl()
 
 /** A sign-in may only ask for a registered redirect URL. */
+export const nativeTeamEntryInterface = (redirectUri: string): TeamInterface | undefined =>
+  isNativeAppRedirectUrl(redirectUri) ? signInInterfaceOf(redirectUri) : undefined
+
 export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: string): void => {
   if (!new Set(allowedRedirectUrls(settings)).has(redirectUri)) {
     throw new Error(`[uoa] redirect_url is not allowed: ${redirectUri}`)
@@ -172,12 +178,16 @@ export const buildConfigJwt = (
   theme?: SsoTheme,
   organizationId?: string,
   signInInterface: TeamInterface = 'work',
+  teamEntryInterface?: TeamInterface,
 ): string => {
+  const entryRedirect = teamEntryInterface === 'family' ? familyNativeSignInRedirectUrl()
+    : teamEntryInterface === 'work' ? DESKTOP_REDIRECT_URL : null
+  if (teamEntryInterface && !entryRedirect) throw new Error('[uoa] app sign-in is not configured')
   const header = base64UrlJson({ alg: 'RS256', kid: settings.kid, typ: 'JWT' })
   const teamSignIn = uoaTeamSignIn(settings)
   const payload = base64UrlJson({
     domain: settings.domain,
-    redirect_urls: allowedRedirectUrls(settings),
+    redirect_urls: entryRedirect ? [entryRedirect] : allowedRedirectUrls(settings),
     enabled_auth_methods: ['email_password', 'google', 'apple', 'github', 'linkedin', 'facebook', 'x'],
     language_config: 'en',
     session: {
@@ -186,7 +196,7 @@ export const buildConfigJwt = (
       short_refresh_token_ttl_hours: 7 * 24,
       long_refresh_token_ttl_days: 30,
     },
-    ui_theme: uoaUiTheme(settings, theme, signInInterface),
+    ui_theme: uoaUiTheme(settings, theme, teamEntryInterface ?? signInInterface),
     org_features: {
       enabled: true,
       // First organisation for a user with none.
@@ -194,7 +204,7 @@ export const buildConfigJwt = (
       // Further teams inside an organisation the user already runs, offered
       // in the SSO team chooser to ACTIVE org owners/admins. Without this,
       // anyone who already belongs to a team sees no create option.
-      allow_user_create_team: true,
+      allow_user_create_team: !teamEntryInterface,
       // Enable Nessie's `/org/*` roster and invitation surface. Interactive
       // membership writes still carry a short-lived signed subject assertion,
       // so UOA authorizes the actor's current capability for the exact target.
@@ -215,11 +225,12 @@ export const buildConfigJwt = (
     login_flow: {
       email_code_enabled: true,
       team_selection: 'auto',
-      invitation_return_target: true,
+      invitation_return_target: !teamEntryInterface,
+      ...(teamEntryInterface ? { team_interface: teamEntryInterface } : {}),
       ...(organizationId ? { organization_id: organizationId } : {}),
       // Deliver a team's code to the team's own address. A UOA that does not
       // know the claim ignores it and answers on the registered URL.
-      ...(teamSignIn
+      ...(!teamEntryInterface && teamSignIn
         ? { team_redirect: { redirect_url: teamSignIn.redirectUrl, template: teamSignIn.template } }
         : {}),
     },
@@ -270,7 +281,8 @@ export const buildUoaAuthorizeUrl = (input: {
   const url = new URL(`${settings.baseUrl}/auth`)
   // Enterprise intents pin the registered config exactly; presentation options cannot change it.
   url.searchParams.set('config_url', input.ssoIntent ? settings.configUrl
-    : themedConfigUrl(settings, input.theme, input.organizationId, signInInterfaceOf(input.redirectUri)))
+    : themedConfigUrl(settings, input.theme, input.organizationId, signInInterfaceOf(input.redirectUri),
+      nativeTeamEntryInterface(input.redirectUri)))
   url.searchParams.set('redirect_url', input.redirectUri)
   url.searchParams.set('code_challenge', input.codeChallenge)
   url.searchParams.set('code_challenge_method', 'S256')

@@ -3,6 +3,7 @@
   "title": "Open Nessie Family on iPhone and iPad",
   "changes": [
     "The installed Nessie Family app opens family teams. The installed Nessie app opens work teams. Each app’s team menu shows the teams and invitations for that app.",
+    "The Authenticator shows the teams for the app you opened. If you have none, create a family or a work team there.",
     "Direct installs of Nessie Family use the Family address."
   ]
 }

@@ -81,3 +81,14 @@ while its initial directory cursor query is pending. Exact-team directory hints
 received during that query are held until an authorized subscription replays
 from before the earliest captured id. Cursor failures close the socket for
 reconnect; completion never re-registers an already closed socket.
+
+## App sign-in team classification
+
+For signed native app entry configs, the Authenticator uses the sibling endpoint
+`POST /api/auth/uoa/team-interfaces` at the registered directory target. The same
+HMAC headers authenticate a version 1 `team.interfaces` body, containing the
+product domain and up to 40 exact `orgId` and `teamId` pairs. Nessie returns only
+those pairs and their product interface. Existing and pending product-created
+families remain family before and after local materialization. Deploy the
+Authenticator’s interface-aware release before enabling the matching Nessie
+sign-in configs.

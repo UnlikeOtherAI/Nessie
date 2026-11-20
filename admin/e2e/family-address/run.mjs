@@ -172,7 +172,7 @@ try {
       await page.goto(FAMILY_ORIGIN + '/app')
       const retry = page.getByRole('button', { name: 'Try again' })
       await retry.waitFor()
-      assert.equal(new URL(page.url()).pathname, '/app/login')
+      assert.equal(await page.locator('[data-family-shell]').count(), 0)
       await retry.click()
       const familyChat = page.getByRole('heading', { name: 'Chat', exact: true })
       try {
@@ -214,13 +214,17 @@ try {
       await workApp.goto(ADMIN_URL + '/channels')
       await workApp.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
       assert.equal(await workApp.locator('[data-family-shell]').count(), 0)
+      await workApp.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await workApp.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('intent') === 'add-account')
       await workApp.close()
 
       switched = false
       await page.evaluate((token) => localStorage.setItem('nessie.admin.token', token), jwt(workTeam.teamId))
       await page.goto(FAMILY_ORIGIN + '/app')
-      await page.getByRole('heading', { name: 'Create a family', exact: true }).waitFor()
-      assert.equal(await page.getByRole('button', { name: /for work/i }).count(), 0)
+      await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+      assert.equal(await page.locator('[data-family-shell]').count(), 0)
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await page.waitForURL((url) => url.pathname === '/app/login' && url.searchParams.get('intent') === 'add-account')
       assert.equal(switchAttempts, 3, 'No team switch when the account has only the other interface')
       console.log('PASS both installed apps keep other-interface-only accounts outside team content')
     } finally { await context.close() }
