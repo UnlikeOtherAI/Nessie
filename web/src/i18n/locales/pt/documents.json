@@ -82,6 +82,7 @@
         "Carregue em <strong>Publicar</strong> quando estiver pronto para os outros, ou mantenha-o como rascunho. Carregue em <strong>Concluído</strong> para deixar de editar."
       ],
       "items": [
+        "Podes publicar documentos normais na secção Documentos de um agente que te pertence, de acordo com as regras de aprovação da tua organização.",
         "<strong>Rascunhos.</strong> Um documento marcado como <strong>Rascunho</strong> ainda não está publicado. A pesquisa só o encontra depois de publicado.",
         "<strong>Etiquetas.</strong> Escreva etiquetas por baixo do texto; uma vírgula ou um espaço transforma cada uma numa marca pela qual pode encontrar documentos.",
         "<strong>Ligações entre documentos.</strong> Escreva <strong>[[</strong> e o início de um título para ligar outro documento. Se ainda não existir, o Nessie oferece-se para o criar. Um documento lista os documentos que o ligam em <strong>Ligado a partir de</strong>.",

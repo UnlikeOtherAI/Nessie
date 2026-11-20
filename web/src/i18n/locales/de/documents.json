@@ -82,6 +82,7 @@
         "Drücken Sie <strong>Veröffentlichen</strong>, wenn es für andere bereit ist, oder behalten Sie es als Entwurf. Drücken Sie <strong>Fertig</strong>, um das Bearbeiten zu beenden."
       ],
       "items": [
+        "Du kannst gewöhnliche Dokumente im Bereich Dokumente eines eigenen Agenten veröffentlichen. Dabei gelten die Freigaberegeln deiner Organisation.",
         "<strong>Entwürfe.</strong> Ein Dokument mit der Markierung <strong>Entwurf</strong> ist noch nicht veröffentlicht. Die Suche findet es erst, wenn es veröffentlicht ist.",
         "<strong>Labels.</strong> Tippen Sie Labels unter den Text; ein Komma oder Leerzeichen macht jedes zu einem Schlagwort, über das Sie Dokumente finden.",
         "<strong>Verknüpfungen zwischen Dokumenten.</strong> Tippen Sie <strong>[[</strong> und den Anfang eines Titels, um ein anderes Dokument zu verlinken. Gibt es es noch nicht, bietet Nessie an, es anzulegen. Ein Dokument listet unter <strong>Verlinkt von</strong> die Dokumente auf, die auf es verweisen.",

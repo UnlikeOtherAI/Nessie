@@ -82,6 +82,7 @@
         "Naciśnij <strong>Opublikuj</strong>, gdy dokument jest gotowy dla innych, albo zachowaj go jako szkic. Naciśnij <strong>Gotowe</strong>, aby przestać edytować."
       ],
       "items": [
+        "Możesz publikować zwykłe dokumenty z sekcji Dokumenty należącego do Ciebie agenta zgodnie z zasadami zatwierdzania w Twojej organizacji.",
         "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji.",
         "<strong>Etykiety.</strong> Wpisz etykiety pod tekstem; przecinek lub spacja zamienia każdą w znacznik, po którym znajdziesz dokumenty.",
         "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>.",

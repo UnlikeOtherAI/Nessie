@@ -9,6 +9,11 @@ under Advanced → Documents on that page and in the Knowledge Finder.
 What it learned is under Advanced → Memories on the agent profile in Admin →
 Agents, backed by the memory service; see [agent memories](agent-memories.md).
 
+A person who owns an agent can publish regular pages in its Documents when
+the selected team, notebook write entitlement and version disclosure all
+permit it. Explicit publication denies and required approvals apply. The
+separate authority for active instruction files still governs core documents.
+
 ## The durable shape
 
 Every ordinary root agent owns one private `<Agent> — Documents` Knowledge

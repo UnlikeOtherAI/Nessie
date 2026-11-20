@@ -82,6 +82,7 @@
         "Paina <strong>Julkaise</strong>, kun se on valmis muille, tai pidä se luonnoksena. Paina <strong>Valmis</strong> lopettaaksesi muokkaamisen."
       ],
       "items": [
+        "Voit julkaista tavallisia asiakirjoja omistamasi agentin Asiakirjat-osiossa organisaatiosi hyväksyntäsääntöjen mukaisesti.",
         "<strong>Luonnokset.</strong> Dokumentti, joka on merkitty <strong>Luonnos</strong>, ei ole vielä julkaistu. Haku löytää sen vasta, kun se on julkaistu.",
         "<strong>Tunnisteet.</strong> Kirjoita tunnisteet tekstin alle; pilkku tai välilyönti muuttaa jokaisen tageiksi, joilla dokumentteja voi etsiä.",
         "<strong>Linkit dokumenttien välillä.</strong> Kirjoita <strong>[[</strong> ja otsikon alku linkittääksesi toisen dokumentin. Jos sitä ei ole vielä olemassa, Nessie tarjoaa luomista. Dokumentti listaa dokumentit, jotka linkittävät siihen, kohdassa <strong>Linkitetty täältä</strong>.",

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import {
   BOARD_TASK_LIMIT,
@@ -23,7 +23,7 @@ import {
   deleteBoardColumn,
   findBoard,
   isBoardMutationError,
-  listBoards,
+  readExistingBoards,
   repaintProjectBoards,
   updateBoard,
   updateBoardColumn,
@@ -51,6 +51,19 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!(await isProjectAccessibleToActor(actorContext, projectId))) return null
     return prisma.project.findFirst({
       where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
+      select: { id: true, organizationId: true },
+    })
+  }
+
+  // Public project reads admit a team member to the board directory.
+  const loadProjectForBoardList = async (actorContext: AuthorizedActionContext, projectId: string) => {
+    const memberProject = await loadProject(actorContext, projectId)
+    if (memberProject || actorContext.actor.actorType !== 'user') return memberProject
+    const organizationId = actorContext.tenant.organizationId
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    return prisma.project.findFirst({
+      where: { id: projectId, organizationId, deletedAt: null, channelRoot: false,
+        visibility: 'public', AND: [projectInTeamWhere(teamId)] },
       select: { id: true, organizationId: true },
     })
   }
@@ -106,14 +119,14 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     if (!actorContext) return reply
 
     const { projectId } = request.params as { projectId: string }
-    const project = await loadProject(actorContext, projectId)
+    const project = await loadProjectForBoardList(actorContext, projectId)
     if (!project) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
     const query = parseInput(BoardListQuerySchema, request.query, reply)
     if (!query) return reply
-    const boards = await listBoards(prisma, project, query.archived === 'true')
+    const boards = await readExistingBoards(prisma, project, query.archived === 'true')
     return createApiResponse(BoardRecordSchema.array().parse(boards))
   })
 

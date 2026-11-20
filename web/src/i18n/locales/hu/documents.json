@@ -82,6 +82,7 @@
         "Ha készen áll mások számára, nyomja meg a <strong>Közzététel</strong> gombot, vagy tartsa piszkozatként. A szerkesztés befejezéséhez nyomja meg a <strong>Kész</strong> gombot."
       ],
       "items": [
+        "A saját ügynököd Dokumentumok részében a szervezeted jóváhagyási szabályai szerint tehetsz közzé hagyományos dokumentumokat.",
         "<strong>Piszkozatok.</strong> A <strong>Piszkozat</strong> jelöléssel ellátott dokumentum még nincs közzétéve. A keresés csak közzététel után találja meg.",
         "<strong>Címkék.</strong> A szöveg alatt írjon címkéket; vessző vagy szóköz mindegyiket olyan címkévé alakítja, amellyel dokumentumokat lehet keresni.",
         "<strong>Hivatkozások dokumentumok között.</strong> Írja be a <strong>[[</strong> jelet és egy cím kezdetét, hogy másik dokumentumra hivatkozzon. Ha az még nem létezik, a Nessie felajánlja a létrehozását. A dokumentum az <strong>Erre hivatkozik</strong> alatt sorolja fel azokat a dokumentumokat, amelyek hivatkoznak rá.",

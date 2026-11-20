@@ -16,13 +16,15 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   const app = Fastify()
   let canModify = false
   let canRead = true
+  let actorId = s.memberId
+  let teamId = s.teamId
   registerBoardRoutes(app, {
     prisma,
     // A board removed repaints the project's open boards; nothing listens here.
     realtimeHub: { publishWs: async () => {} },
     requireActorContext: () => ({
-      actor: { actorType: 'user', actorId: s.memberId, roles: ['member'] },
-      tenant: { organizationId: s.organizationId },
+      actor: { actorType: 'user', actorId, roles: ['member'] },
+      tenant: { organizationId: s.organizationId, teamId },
       actionContext: { requestId: 'board-lifecycle-test' },
     }),
     isProjectAccessibleToActor: async () => canRead,
@@ -47,7 +49,27 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   const archived = await app.inject({ method: 'GET', url: `/api/projects/${s.projectId}/boards?archived=true` })
   assert.deepEqual(archived.json().data.map((board: { id: string }) => board.id), [s.devBoard.id])
   assert.ok(archived.json().data[0].archivedAt)
+  const emptyProject = await prisma.project.create({
+    data: { name: 'No boards', organizationId: s.organizationId, teamId, visibility: 'public' },
+  })
+  const list = (projectId: string) => app.inject({ method: 'GET', url: `/api/projects/${projectId}/boards` })
+  canModify = false
   canRead = false
+  actorId = s.outsiderId
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'public' } })
+  const publicBoards = await list(s.projectId)
+  assert.equal(publicBoards.statusCode, 200, publicBoards.body)
+  assert.deepEqual(publicBoards.json().data.map((board: { id: string }) => board.id), [s.board.id])
+  const empty = await list(emptyProject.id)
+  assert.equal(empty.statusCode, 200, empty.body)
+  assert.deepEqual(empty.json().data, [])
+  assert.equal(await prisma.board.count({ where: { projectId: emptyProject.id } }), 0)
+
+  teamId = emptyProject.id
+  assert.equal((await list(s.projectId)).statusCode, 404)
+  teamId = s.teamId
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
+  assert.equal((await list(s.projectId)).statusCode, 404)
   assert.equal((await app.inject({
     method: 'GET', url: `/api/projects/${s.projectId}/boards?archived=true`,
   })).statusCode, 404)
