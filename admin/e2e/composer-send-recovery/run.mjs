@@ -36,6 +36,23 @@ try {
   // accepted message rather than adding a duplicate.
   await page.getByRole('button', { name: 'Existing chat' }).click()
   await page.getByRole('heading', { name: 'Existing chat' }).waitFor()
+  const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
+  const phoneFontSizes = await existingEditor.evaluate((editor) => {
+    const root = document.documentElement
+    const initialSize = root.style.fontSize
+    try {
+      return ['14px', '16px', '18px'].map((size) => {
+        root.style.fontSize = size
+        return getComputedStyle(editor).fontSize
+      })
+    } finally {
+      root.style.fontSize = initialSize
+    }
+  })
+  assert.deepEqual(phoneFontSizes, ['16px', '16px', '18px'],
+    'the composer starts at Safari’s focus-zoom threshold and follows larger text settings')
+  await existingEditor.tap()
+  assert.equal(await existingEditor.evaluate((editor) => document.activeElement === editor), true)
   // A persisted attempt is only a recovery option once delivery has actually
   // lost its outcome. Hold a healthy response beyond draft.flush and record
   // every rendered uncertainty notice, including transient paints.
@@ -52,7 +69,6 @@ try {
     })
     window.__sendStateObserver.observe(document.body, { childList: true, subtree: true, characterData: true })
   })
-  const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
   await page.evaluate(() => {
     window.__composerRecoveryFixture.holdHistory()
     window.__composerRecoveryFixture.refreshHistory('fixture-existing-thread')

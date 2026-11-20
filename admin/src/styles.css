@@ -5653,6 +5653,14 @@ form.fb-address {
     padding 160ms ease;
 }
 
+/* Safari zooms into focused text below 16px. Keep that floor on touch
+   devices so opening the keyboard preserves the page scale. */
+@media (any-pointer: coarse) {
+  .mention-editor {
+    font-size: max(16px, 1rem);
+  }
+}
+
 /* Collapsed: one line of text, optically centred in the composer's own bottom
    line, with room kept clear on the right for the microphone and Send pair. */
 .admin-compose[data-expanded='false'] .mention-editor {

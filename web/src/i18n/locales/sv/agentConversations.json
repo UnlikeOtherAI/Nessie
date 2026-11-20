@@ -16,7 +16,7 @@
     "title": "Starta en konversation",
     "steps": [
       "Öppna agenten från menyn, eller tryck på <strong>Öppna konversation</strong> på dess sida.",
-      "Agentens startsida har ett meddelandefält. Skriv vad du behöver där, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. På en dator kan du börja skriva så fort sidan öppnas; på en telefon finns fältet längst ner på skärmen.",
+      "Agentens startsida har ett meddelandefält. Skriv vad du behöver där, så som du skulle skriva till en kollega, och bifoga filer om de hjälper. På en dator kan du börja skriva så fort sidan öppnas; på en telefon finns fältet längst ner på skärmen. I Safari på iPhone öppnas tangentbordet när du trycker på meddelandefältet. Sidan behåller sin zoomnivå.",
       "Skicka det. Då startar en ny konversation med ditt meddelande som första, och den öppnas. Varje konversation behåller sitt eget sammanhang, så ett nytt ämne startar bäst på det sättet.",
       "Eller tryck på en fråga under <strong>Prova att fråga</strong> för att skicka den som ditt första meddelande. Tills du har pratat med agenten erbjuder den en fråga; därefter tre som tas från dina senaste konversationer med den.",
       "För att fortsätta ett tidigare ämne väljer du dess konversation från listan i stället. <strong>Ny konversation</strong> i listan öppnar en tom.",

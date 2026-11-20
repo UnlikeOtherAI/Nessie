@@ -16,7 +16,7 @@
     "title": "Démarrer une conversation",
     "steps": [
       "Ouvrez l’agent depuis le menu, ou appuyez sur <strong>Ouvrir la conversation</strong> sur sa page.",
-      "La page d’accueil de l’agent contient une zone de saisie. Décrivez ce dont vous avez besoin, comme à un collègue, et joignez des fichiers si cela aide. Sur un ordinateur, vous pouvez écrire dès l’ouverture de la page ; sur téléphone, la zone de saisie se trouve en bas de l’écran.",
+      "La page d’accueil de l’agent contient une zone de saisie. Décrivez ce dont vous avez besoin, comme à un collègue, et joignez des fichiers si cela aide. Sur un ordinateur, vous pouvez écrire dès l’ouverture de la page ; sur téléphone, la zone de saisie se trouve en bas de l’écran. Dans Safari sur iPhone, touchez le champ de message pour ouvrir le clavier. La page conserve son niveau de zoom.",
       "Envoyez-le. Cela démarre une nouvelle conversation dont votre message est le premier, et l’ouvre. Chaque conversation garde son propre contexte : mieux vaut donc démarrer ainsi un nouveau sujet.",
       "Ou appuyez sur une question sous <strong>Essayez de demander</strong> pour l’envoyer comme premier message. Tant que vous n’avez pas échangé avec l’agent, il propose une seule question ; ensuite, trois questions tirées de vos conversations récentes avec lui.",
       "Pour reprendre un sujet antérieur, choisissez sa conversation dans la liste. <strong>Nouvelle conversation</strong> dans cette liste ouvre une conversation vide.",

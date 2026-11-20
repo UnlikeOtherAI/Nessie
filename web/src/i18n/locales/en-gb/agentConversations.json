@@ -16,7 +16,7 @@
     "title": "Start a conversation",
     "steps": [
       "Open the agent from the menu, or press <strong>Open conversation</strong> on its page.",
-      "The agent’s opening page has a message box. Write what you need in it, as you would to a colleague, and attach files if they help. On a computer you can start typing as soon as the page opens; on a phone the box is at the bottom of the screen.",
+      "The agent’s opening page has a message box. Write what you need in it, as you would to a colleague, and attach files if they help. On a computer you can start typing as soon as the page opens; on a phone the box is at the bottom of the screen. In Safari on iPhone, tapping the message box opens the keyboard at the current page zoom.",
       "Send it. That starts a new conversation with your message as its first, and opens it. Each conversation keeps its own context, so a new subject is best started this way.",
       "Or press a question under <strong>Try asking</strong> to send it as your first message. Until you have talked to the agent it offers one question; after that, three drawn from your recent conversations with it.",
       "To carry on with an earlier subject, pick its conversation from the list instead. <strong>New conversation</strong> in that list opens an empty one.",
