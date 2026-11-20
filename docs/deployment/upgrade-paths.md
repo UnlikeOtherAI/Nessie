@@ -54,6 +54,9 @@ The checkpoint format changes on the first save by an upgraded worker or
 the first rewrite by the upgraded at-rest rotation command. Older workers
 can read inline JSON and gzip, but cannot resume a sealed checkpoint. This
 cutover applies to standalone workers and API processes with embedded workers.
+The hosted deploy drains the old API and worker replicas before applying
+`20261120170000_installation_step_samples`, the first migration in this
+release. For a manual deployment, use the same order.
 
 1. Stop new run claims and drain or stop every old worker, including embedded
    workers. Keep their persisted checkpoints so an upgraded worker can resume
