@@ -27,6 +27,7 @@
         "<strong>Lijst</strong> — één map tegelijk, met de datum van wijziging, de grootte en het soort van elk item."
       ],
       "after": [
+        "Klik of tik één keer op een document om het te openen vanuit de documentenboom of het <strong>Docs</strong>-menu van een project.",
         "<strong>Sorteren</strong> ordent een map op naam, datum van wijziging, datum van aanmaak, grootte of soort. De balk onderaan telt wat er in de map staat en toont hoeveel van de opslagruimte van je organisatie wordt gebruikt."
       ]
     },

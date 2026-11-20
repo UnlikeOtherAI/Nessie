@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { isDesktopApp } from '../../../../lib/desktop'
 import { isReactNativeWebView } from '../../../../lib/native-shell'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { SidebarMenu } from '../../../shared/sidebar-menu'
@@ -63,7 +62,6 @@ export const FinderTreeSidebar = ({
       expansion={expansion.controller}
       model={buildDocumentsTreeModel({
         ...shown,
-        desktop: isDesktopApp(),
         expandedPageIds: expansion.expandedPageIds,
         onCloseSpace: expansion.closeSpace,
         onReopenSpace: expansion.reopenSpace,

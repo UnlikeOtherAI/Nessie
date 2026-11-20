@@ -27,6 +27,7 @@
         "<strong>Zoznam</strong> — jeden priečinok naraz, s dátumom úpravy, veľkosťou a typom každej položky."
       ],
       "after": [
+        "Dokument v strome dokumentov alebo v ponuke <strong>Dokumenty</strong> projektu otvoríte jedným kliknutím alebo ťuknutím.",
         "<strong>Zoradiť</strong> radí priečinok podľa názvu, dátumu úpravy, dátumu vytvorenia, veľkosti alebo typu. Pás dole počíta, čo je v priečinku, a ukazuje, koľko z úložiska vašej organizácie je použité."
       ]
     },

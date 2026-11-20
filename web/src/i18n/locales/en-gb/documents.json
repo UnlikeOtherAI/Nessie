@@ -27,6 +27,7 @@
         "<strong>List</strong> — one folder at a time, with the date modified, size and kind of each item."
       ],
       "after": [
+        "In the Documents tree or a project’s <strong>Docs</strong> menu, click or tap a document once to open it.",
         "<strong>Sort</strong> orders a folder by name, date modified, date created, size or kind. The strip at the bottom counts what is in the folder and shows how much of your organisation’s storage is used."
       ]
     },

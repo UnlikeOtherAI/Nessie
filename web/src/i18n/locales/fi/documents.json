@@ -27,6 +27,7 @@
         "<strong>Lista</strong> — yksi kansio kerrallaan, ja jokaisen kohteen muokkauspäivä, koko ja tyyppi."
       ],
       "after": [
+        "Avaa dokumentti napsauttamalla tai napauttamalla sitä kerran dokumenttipuussa tai projektin <strong>Docs</strong>-valikossa.",
         "<strong>Lajittele</strong> järjestää kansion nimen, muokkauspäivän, luontipäivän, koon tai tyypin mukaan. Alareunan palkki laskee kansion sisällön ja näyttää, kuinka paljon organisaatiosi tallennustilaa on käytössä."
       ]
     },

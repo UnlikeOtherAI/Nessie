@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
-import { isDesktopApp } from '../../../../lib/desktop'
 import { useKnowledge } from '../KnowledgeProvider'
 import { buildProjectDocumentsChildren } from './buildDocumentsTreeModel'
 import type { FinderMenus } from './finder-menu-types'
@@ -57,7 +56,6 @@ export const ProjectDocumentsMenuPublisher = ({
   const tables = useTablesEnabled()
   const documents = buildProjectDocumentsChildren({
     ...shown,
-    desktop: isDesktopApp(),
     expandedPageIds: expansion.expandedPageIds,
     onCloseSpace: expansion.closeSpace,
     onRetryPages: () => void pagesQuery.refetch(),
