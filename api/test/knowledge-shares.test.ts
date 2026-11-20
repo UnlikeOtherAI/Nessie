@@ -188,6 +188,31 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
       assert.equal(denied.statusCode, 403, `${actor} must not read before a share`)
     }
 
+    const direct = await as('owner', { method: 'POST', url: `/api/knowledge-base/pages/${childId}/shares`,
+      payload: { granteeUserId: seeded.granteeId, access: 'view' } })
+    assert.equal(direct.statusCode, 201)
+    const exact = await as('grantee', { method: 'GET', url: `/api/knowledge-base/directory/pages/${childId}` })
+    assert.equal(exact.statusCode, 200, exact.body)
+    const row = dataOf<{ listInSpace: boolean; canEditSharedPage: boolean; home: { parentPath: unknown[] } }>(exact)
+    assert.equal(row.listInSpace, false)
+    assert.equal(row.canEditSharedPage, false)
+    assert.deepEqual(row.home.parentPath, [])
+    const read = await as('grantee', { method: 'GET', url: `/api/knowledge-base/pages/${childId}` })
+    assert.equal(read.statusCode, 200)
+    assert.match(read.body, /Terms/)
+    for (const privateId of [folderId, privateHomeId, siblingId]) {
+      assert.ok(!read.body.includes(privateId))
+      assert.ok(!exact.body.includes(privateId))
+      assert.equal((await as('grantee', { method: 'GET',
+        url: `/api/knowledge-base/pages/${privateId}` })).statusCode, 403)
+    }
+    const ownerRead = await as('owner', { method: 'GET', url: `/api/knowledge-base/pages/${childId}` })
+    assert.equal(dataOf<{ parentPageId: string }>(ownerRead).parentPageId, folderId)
+    assert.equal((await as('owner', { method: 'DELETE',
+      url: `/api/knowledge-base/pages/${childId}/shares/${seeded.granteeId}` })).statusCode, 204)
+    assert.equal((await as('grantee', { method: 'GET',
+      url: `/api/knowledge-base/directory/pages/${childId}` })).statusCode, 403)
+
     const share = await as('owner', {
       method: 'POST',
       url: `/api/knowledge-base/pages/${folderId}/shares`,
@@ -201,10 +226,15 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     } })
     const otherTeam = await seeded.prisma.team.create({ data: { name: 'Other team', projectId: otherProject.id } })
     await seeded.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: seeded.ownerId } })
+    await seeded.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: seeded.granteeId } })
     const other = buildApp({ ...seeded, projectId: otherProject.id, teamId: otherTeam.id })
     try {
       const response = await other.as('owner', { method: 'GET', url: `/api/knowledge-base/pages/${folderId}/shares` })
       assert.equal(response.statusCode, 404, response.body)
+      for (const path of ['pages', 'directory/pages']) {
+        assert.equal((await other.as('grantee', { method: 'GET',
+          url: `/api/knowledge-base/${path}/${childId}` })).statusCode, 404)
+      }
     } finally { await other.app.close() }
 
     // A folder share covers its descendants, resolved by the walk…
@@ -357,6 +387,7 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     const summaryUrl = `/api/knowledge-base/spaces/${seeded.personalSpaceId}/page-summaries?sharedRootPageId=${folderId}`
     const summarySubtree = await as('grantee', { method: 'GET', url: summaryUrl })
     assert.equal(summarySubtree.statusCode, 200, summarySubtree.body)
+    assert.ok(!summarySubtree.body.includes(privateHomeId))
     const summaryRows = dataOf<{ id: string; latestVersion: { body: string | null } | null }[]>(summarySubtree)
     assert.deepEqual(summaryRows.map(row => row.id).sort(), subtreeIds.sort())
     assert.ok(summaryRows.every(row => row.latestVersion?.body == null), 'shared rows are metadata-only')
