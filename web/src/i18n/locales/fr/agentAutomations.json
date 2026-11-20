@@ -57,7 +57,7 @@
     "title": "Lancer, suspendre ou corriger un déclencheur",
     "items": [
       "<strong>Lancer maintenant</strong> le démarre aussitôt ; appuyez sur le nom du déclencheur pour ouvrir sa page, où l’exécution apparaît sous <strong>Livraisons récentes</strong>.",
-      "<strong>Suspendre</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer.",
+      "<strong>Suspendre</strong> l’arrête jusqu’à ce que vous appuyiez sur <strong>Reprendre</strong>. <strong>Modifier</strong> permet de le changer. Si vous mettez en pause un déclencheur de document, les vérifications en attente ne démarrent pas. Lorsqu’une planification arrive à son terme, sa dernière exécution prévue peut encore avoir lieu.",
       "Une planification à exécution unique passe sous <strong>Terminés</strong> lorsque son heure est passée : une ligne indiquant quand elle s’est exécutée et comment elle s’est terminée. Appuyez sur la ligne pour l’ouvrir. Pour la relancer, appuyez sur <strong>Modifier</strong> sur sa page et donnez-lui une nouvelle heure ; elle reprend sa place parmi les planifications actives.",
       "Dans l’onglet <strong>Déclencheurs</strong> d’un agent, les déclencheurs actifs sont toujours tous affichés, au-dessus des terminés. La liste des terminés est paginée ; changez de page en bas. Dans <strong>Automatisations</strong>, le filtre <strong>Terminés</strong> les affiche pour toute l’équipe.",
       "<strong>Supprimer le déclencheur</strong> le retire définitivement. Un déclencheur déjà exécuté ne peut pas être supprimé ; suspendez-le plutôt.",

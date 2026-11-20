@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Kerro sille, mitä tehdä",
     "items": [
-      "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina.",
+      "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina. Keskustelussa opitut mieltymykset tallentuvat muistiin. Voit muuttaa agentin pysyviä ohjeita täällä.",
       "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
       "Pidä salaisuudet pois ohjeista ja dokumenteista: kuka tahansa, joka voi lukea agentin dokumentit, voi lukea ne."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Sen ääni puhelimessa",
-    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puheääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Tiimin puhelinnumerot itse asetetaan Clientsissa; katso <crm>puhelinnumerot ja asiakaskanavat</crm>."
+    "text": "<strong>Tietoja</strong> → <strong>Malli</strong> → <strong>Lisää asetuksia</strong> → <strong>Puheääni</strong> valitsee mallin ja äänen, jolla agentti puhuu puhelussa. Tiimin puhelinnumerot itse asetetaan Clientsissa; katso <crm>puhelinnumerot ja asiakaskanavat</crm>. Vieraan soittaessa agentti tervehtii soittajaa käyttämättä yksityisiä ohjeitaan."
   },
   "model": {
     "title": "Valitse sen malli",

@@ -156,7 +156,7 @@
         "Apăsați <strong>Gata</strong>. Îl văd imediat sub <strong>Partajate cu mine</strong>; nimeni nu trebuie să-l aprobe."
       ],
       "after": [
-        "Cineva care poate edita documentul dumneavoastră nu îl poate totuși partaja, muta, publica sau șterge. Modificările sale se salvează ca versiuni sub numele lui, iar dumneavoastră le publicați. Partajarea unui dosar partajează tot ce conține, inclusiv ce se adaugă ulterior. Documentele partajate nu apar în căutarea celeilalte persoane."
+        "Cineva care poate edita documentul dumneavoastră nu îl poate totuși partaja, muta, publica sau șterge. Modificările sale se salvează ca versiuni sub numele lui, iar dumneavoastră le publicați. Partajarea unui dosar include și conținutul adăugat ulterior. Gestionați partajarea în echipa căreia îi aparține documentul. Destinatarii văd doar documentele și numele dosarelor la care au acces. Documentele partajate nu apar în căutarea celeilalte persoane."
       ]
     },
     "links": {

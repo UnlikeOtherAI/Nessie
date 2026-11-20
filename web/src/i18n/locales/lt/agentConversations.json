@@ -6,10 +6,12 @@
       "Skiltyje <strong>Kanalai</strong> atidarykite <strong>Neskaityti pranešimai</strong>, kad pamatytumėte, kuriuos pranešimus rodo skirtuko skaitiklis.",
       "Skiltyje <strong>Kanalai</strong> prie kiekvienos suskleistos kategorijos rodomas bendras joje esančių neskaitytų elementų skaičius.",
       "Mobiliojoje programėlėje apatinėje naršymo juostoje bakstelėkite <strong>Daugiau</strong>. Kol meniu atidarytas, pliuso mygtukas paslėptas.",
-      "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis.",
+      "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis. Paprašykite asistento surasti žmogų dabartiniame komandos narių sąraše.",
       "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
       "Agento puslapyje — <strong>Atidaryti pokalbį</strong>.",
-      "Kanale įveskite <strong>@</strong> ir agento vardą."
+      "Kanale įveskite <strong>@</strong> ir agento vardą.",
+      "Norėdami paskambinti agentui, pasirinktoje komandoje atverkite pokalbį su juo ir paspauskite skambinimo mygtuką. Norėdami išsaugoti pokalbio išrašą, turite turėti teisę rašyti tame pokalbyje.",
+      "Parankiniuose matote žmones, agentus ir kambarius, prie kurių turite prieigą pasirinktoje komandoje."
     ]
   },
   "start": {

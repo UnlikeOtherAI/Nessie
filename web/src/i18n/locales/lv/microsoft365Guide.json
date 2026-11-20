@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie jautā, pirms kaut kas mainās",
     "text": [
-      "Outlook notikuma izveide, Teams ziņojuma nosūtīšana, publicēšana kanālā, rindu pievienošana un šūnu maiņa gaida jūsu apstiprinājumu. Kartē redzams, kas tiks nosūtīts vai ierakstīts, un apstiprinājums izpilda tieši to. Ja atteiksiet vai pieprasījumam beigsies termiņš, nekas netiks nosūtīts vai mainīts."
+      "Outlook notikuma izveide, Teams ziņojuma nosūtīšana, publicēšana kanālā, rindu pievienošana un šūnu maiņa gaida jūsu apstiprinājumu. Kartē redzams, kas tiks nosūtīts vai ierakstīts, un apstiprinājums izpilda tieši to. Ja atteiksiet vai pieprasījumam beigsies termiņš, nekas netiks nosūtīts vai mainīts. Pirms apstiprināt ziņu Teams kanālā, kartītē pārbaudiet gan komandu, gan kanālu."
     ]
   },
   "words": {

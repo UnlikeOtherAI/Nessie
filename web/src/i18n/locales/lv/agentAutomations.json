@@ -57,7 +57,7 @@
     "title": "Palaidiet, pauzējiet vai labojiet trigeri",
     "items": [
       "<strong>Palaist tagad</strong> sāk to uzreiz; izpilde parādās zem <strong>Pēdējās piegādes</strong>. Nospiediet trigera nosaukumu, lai atvērtu tā lapu, kur redzama izpilde.",
-      "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to.",
+      "<strong>Pauzēt</strong> aptur to līdz brīdim, kad nospiedīsiet <strong>Atsākt</strong>. <strong>Rediģēt</strong> maina to. Apturot dokumentu izmaiņu trigeri, rindā gaidošās pārbaudes nesākas. Kad pienāk grafika beigu laiks, pēdējā plānotā izpilde joprojām var notikt.",
       "Grafiks, kas iestatīts izpildīties vienreiz, pārvietojas uz <strong>Pabeigts</strong>, kad tā laiks ir pagājis: viena rindiņa ar to, kad tas tika izpildīts un kā beidzās. Nospiediet rindiņu, lai to atvērtu. Lai to palaistu vēlreiz, savā lapā nospiediet <strong>Rediģēt</strong> un iestatiet jaunu laiku; tad tas atgriežas starp aktīvajiem grafikiem.",
       "Aģenta cilnē <strong>Trigeri</strong> aktīvie trigeri vienmēr ir redzami visi, virs pabeigtajiem. Pabeigto sarakstu sadala lappusēs; lappuses mainiet apakšā. Sadaļā <strong>Automatizācija</strong> filtrs <strong>Pabeigts</strong> rāda tos visai komandai.",
       "<strong>Dzēst trigeri</strong> to neatgriezeniski noņem. Trigeri, kas jau ir izpildījušies, nevar dzēst; tā vietā pauzējiet to.",

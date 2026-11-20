@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Thuajini çfarë të bëjë",
     "items": [
-      "<strong>Udhëzimet</strong>, te skeda <strong>Rreth</strong>, janë ku nis çdo ekzekutim. Thoni për çfarë është agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti <code>AGENTS.md</code> i agjentit.",
+      "<strong>Udhëzimet</strong>, te skeda <strong>Rreth</strong>, janë ku nis çdo ekzekutim. Thoni për çfarë është agjenti, si duhet të punojë dhe kur duhet të pyesë. Ruhen si dokumenti <code>AGENTS.md</code> i agjentit. Parapëlqimet që agjenti mëson nga biseda mbeten në kujtesën e tij. Për të ndryshuar udhëzimet e përhershme të agjentit, redaktojini këtu.",
       "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
       "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve: kushdo që mund t’i lexojë dokumentet e agjentit mund t’i lexojë edhe ato."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Zëri i tij në telefon",
-    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri telefonik</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një telefonatë. Vetë numrat telefonikë të ekipit konfigurohen te Klientët; shihni <crm>numrat telefonikë dhe kanalet e klientëve</crm>."
+    "text": "<strong>Rreth</strong> → <strong>Modeli</strong> → <strong>Opsione të tjera</strong> → <strong>Zëri telefonik</strong> zgjedh modelin dhe zërin me të cilin agjenti flet në një telefonatë. Vetë numrat telefonikë të ekipit konfigurohen te Klientët; shihni <crm>numrat telefonikë dhe kanalet e klientëve</crm>. Në telefonatat me vizitorë, agjenti e përshëndet telefonuesin pa përdorur udhëzimet e veta private."
   },
   "model": {
     "title": "Zgjidhni modelin e tij",

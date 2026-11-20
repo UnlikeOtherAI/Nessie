@@ -57,7 +57,7 @@
     "title": "Kør, sæt på pause eller ret en trigger",
     "items": [
       "<strong>Kør nu</strong> starter den med det samme. Tryk på triggerens navn for at åbne dens side, hvor kørslen vises under <strong>Seneste leveringer</strong>.",
-      "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den.",
+      "<strong>Pause</strong> stopper den, indtil du trykker på <strong>Genoptag</strong>. <strong>Rediger</strong> ændrer den. Hvis du sætter en dokumentudløser på pause, starter gennemgange i køen ikke. Når en tidsplan når sit fastsatte sluttidspunkt, kan den sidste planlagte kørsel stadig finde sted.",
       "En plan, der er sat til at køre én gang, flyttes til <strong>Færdig</strong>, når tidspunktet er passeret: én linje med hvornår den kørte, og hvordan den endte. Tryk på linjen for at åbne den. Vil du køre den igen, så tryk på <strong>Rediger</strong> på dens side og angiv et nyt tidspunkt; den kommer så tilbage blandt de aktive planer.",
       "På en agents fane <strong>Triggere</strong> vises de aktive triggere altid alle, over de færdige. Listen over færdige er sideopdelt; skift side nederst. Under <strong>Automatiseringer</strong> viser filteret <strong>Færdig</strong> dem for hele teamet.",
       "<strong>Slet trigger</strong> fjerner den for altid. En trigger, der allerede har kørt, kan ikke slettes; sæt den på pause i stedet.",

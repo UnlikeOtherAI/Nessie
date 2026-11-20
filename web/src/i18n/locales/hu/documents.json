@@ -156,7 +156,7 @@
         "Nyomja meg a <strong>Kész</strong> gombot. Azonnal látják a <strong>Velem megosztva</strong> alatt; senkinek nem kell jóváhagynia."
       ],
       "after": [
-        "Aki szerkesztheti az Ön dokumentumát, azt sem tudja megosztani, áthelyezni, közzétenni vagy törölni. A módosításai verzióként mentődnek az ő nevén, és Ön teszi közzé őket. Egy mappa megosztása mindent megoszt, ami benne van, beleértve a később hozzáadottakat is. A megosztott dokumentumok nem jelennek meg a másik személy keresésében."
+        "Aki szerkesztheti az Ön dokumentumát, azt sem tudja megosztani, áthelyezni, közzétenni vagy törölni. A módosításai verzióként mentődnek az ő nevén, és Ön teszi közzé őket. A mappa megosztása a később hozzáadott elemekre is vonatkozik. A megosztást a dokumentumhoz tartozó csapatban kezelheti. A címzettek csak azokat a dokumentumokat és mappaneveket láthatják, amelyekhez hozzáférnek. A megosztott dokumentumok nem jelennek meg a másik személy keresésében."
       ]
     },
     "links": {

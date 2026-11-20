@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Beri tahu apa yang harus dikerjakan",
     "items": [
-      "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen.",
+      "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen. Preferensi yang dipelajari agen dari percakapan tersimpan dalam memori. Untuk mengubah instruksi tetap agen, edit instruksi tersebut di sini.",
       "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jauhkan rahasia dari instruksi dan dokumen: siapa pun yang dapat membaca dokumen agen dapat membacanya."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Suaranya di telepon",
-    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>."
+    "text": "<strong>Tentang</strong> → <strong>Model</strong> → <strong>Opsi lainnya</strong> → <strong>Suara telepon</strong> memilih model dan suara yang digunakan agen saat panggilan telepon. Nomor telepon tim sendiri disiapkan di Klien; lihat <crm>nomor telepon dan saluran pelanggan</crm>. Dalam panggilan dengan tamu, agen menyapa penelepon tanpa menggunakan instruksi pribadinya."
   },
   "model": {
     "title": "Pilih modelnya",

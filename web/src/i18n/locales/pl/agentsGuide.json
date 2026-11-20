@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Powiedz mu, co ma robić",
     "items": [
-      "<strong>Instrukcje</strong>, na karcie <strong>O agencie</strong>, to miejsce, od którego zaczyna się każde uruchomienie. Opisz, do czego agent służy, jak ma pracować i kiedy ma pytać. Są zapisywane jako dokument <code>AGENTS.md</code> agenta.",
+      "<strong>Instrukcje</strong>, na karcie <strong>O agencie</strong>, to miejsce, od którego zaczyna się każde uruchomienie. Opisz, do czego agent służy, jak ma pracować i kiedy ma pytać. Są zapisywane jako dokument <code>AGENTS.md</code> agenta. Preferencje poznane w rozmowie pozostają w pamięci agenta. Aby zmienić jego stałe instrukcje, edytuj je tutaj.",
       "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: jak agent rozmawia z ludźmi (wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem edytuj sformułowania) oraz głos, którym mówi podczas połączenia. Jego styl pracy przechowywany jest w <code>personality.md</code>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
       "Nie umieszczaj sekretów w instrukcjach ani dokumentach: każdy, kto może czytać dokumenty agenta, może je przeczytać."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Jego głos w telefonie",
-    "text": "<strong>O agencie</strong> → <strong>Model</strong> → <strong>Więcej opcji</strong> → <strong>Głos telefoniczny</strong> wybiera model i głos, którymi agent mówi podczas połączenia telefonicznego. Numery telefonów zespołu ustawia się w Clients; zob. <crm>numery telefonów i kanały kontaktu z klientami</crm>."
+    "text": "<strong>O agencie</strong> → <strong>Model</strong> → <strong>Więcej opcji</strong> → <strong>Głos telefoniczny</strong> wybiera model i głos, którymi agent mówi podczas połączenia telefonicznego. Numery telefonów zespołu ustawia się w Clients; zob. <crm>numery telefonów i kanały kontaktu z klientami</crm>. Podczas połączeń z gośćmi agent wita rozmówcę bez korzystania ze swoich prywatnych instrukcji."
   },
   "model": {
     "title": "Wybierz jego model",

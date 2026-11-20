@@ -6,10 +6,12 @@
       "Sadaļā <strong>Kanāli</strong> atveriet <strong>Nelasītie ziņojumi</strong>, lai redzētu ziņojumus, kas iekļauti cilnē norādītajā skaitā.",
       "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
       "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
-      "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna.",
+      "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna. Palūdziet asistentam atrast cilvēku pašreizējā komandas dalībnieku sarakstā.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
-      "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu."
+      "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu.",
+      "Lai piezvanītu aģentam, atlasītajā komandā atveriet sarunu ar to un nospiediet zvanīšanas pogu. Lai saglabātu sarunas atšifrējumu, jums ir vajadzīga atļauja rakstīt šajā sarunā.",
+      "Izlasē redzamas personas, aģenti un telpas, kurām jums ir piekļuve atlasītajā komandā."
     ]
   },
   "start": {

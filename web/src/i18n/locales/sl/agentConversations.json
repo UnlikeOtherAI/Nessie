@@ -6,10 +6,12 @@
       "V pogledu <strong>Kanali</strong> odprite <strong>Neprebrana sporočila</strong>, da si ogledate sporočila, zajeta v številki na zavihku.",
       "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
       "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
-      "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom.",
+      "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom. Pomočnika prosite, naj nekoga poišče na trenutnem seznamu članov ekipe.",
       "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
       "Na strani agenta: <strong>Odpri pogovor</strong>.",
-      "V kanalu vnesite <strong>@</strong> in ime agenta."
+      "V kanalu vnesite <strong>@</strong> in ime agenta.",
+      "Če želite poklicati agenta, v izbrani ekipi odprite pogovor z njim in pritisnite gumb za klic. Za shranjevanje prepisa potrebujete dovoljenje za objavljanje v tem pogovoru.",
+      "Med priljubljenimi so osebe, agenti in sobe, do katerih imate dostop v izbrani ekipi."
     ]
   },
   "start": {

@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie küsib enne, kui midagi muutub",
     "text": [
-      "Outlooki sündmuse loomine, Teamsi sõnumi saatmine, kanalisse postitamine, ridade lisamine ja lahtrite muutmine ootavad igaüks sinu kinnitust. Kaart näitab, mis saadetakse või kirjutatakse, ja kinnitamine teeb täpselt seda. Kui keeldud või taotlus aegub, ei saadeta ega muudeta midagi."
+      "Outlooki sündmuse loomine, Teamsi sõnumi saatmine, kanalisse postitamine, ridade lisamine ja lahtrite muutmine ootavad igaüks sinu kinnitust. Kaart näitab, mis saadetakse või kirjutatakse, ja kinnitamine teeb täpselt seda. Kui keeldud või taotlus aegub, ei saadeta ega muudeta midagi. Enne Teamsi kanalipostituse kinnitamist kontrolli kaardilt nii meeskonda kui ka kanalit."
     ]
   },
   "words": {

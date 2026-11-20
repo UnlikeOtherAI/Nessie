@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Pastāstiet tam, ko darīt",
     "items": [
-      "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>.",
+      "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>. Sarunā apgūtās vēlmes paliek aģenta atmiņā. Aģenta pastāvīgos norādījumus varat mainīt šeit.",
       "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Neieliekiet noslēpumus norādījumos un dokumentos: ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Tā balss tālrunī",
-    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Balss tālrunī</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Komandas tālruņu numurus pats iestata sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>."
+    "text": "<strong>Par</strong> → <strong>Modelis</strong> → <strong>Papildu opcijas</strong> → <strong>Balss tālrunī</strong> izvēlas modeli un balsi, ar kuru aģents runā tālruņa zvanā. Komandas tālruņu numurus pats iestata sadaļā Klienti; skatiet <crm>tālruņa numurus un klientu kanālus</crm>. Viesa zvana laikā aģents sveicina zvanītāju, neizmantojot savus privātos norādījumus."
   },
   "model": {
     "title": "Izvēlieties tā modeli",

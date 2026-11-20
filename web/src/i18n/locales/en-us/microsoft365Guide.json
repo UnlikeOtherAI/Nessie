@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie asks before anything changes",
     "text": [
-      "Creating an Outlook event, sending a Teams message, posting in a channel, adding rows and changing cells each wait for your approval. The card shows what will be sent or written, and approving runs exactly that. If you decline, or the request expires, nothing is sent or changed."
+      "Creating an Outlook event, sending a Teams message, posting in a channel, adding rows and changing cells each wait for your approval. The card shows what will be sent or written, and approving runs exactly that. If you decline, or the request expires, nothing is sent or changed. Before approving a Teams channel post, check both the team and the channel on the card."
     ]
   },
   "words": {

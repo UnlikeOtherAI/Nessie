@@ -57,7 +57,7 @@
     "title": "Jalankan, jeda, atau perbaiki pemicu",
     "items": [
       "<strong>Jalankan sekarang</strong> memulainya seketika. Tekan nama pemicu untuk membuka halamannya, tempat eksekusinya muncul di bawah <strong>Pengiriman terbaru</strong>.",
-      "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya.",
+      "<strong>Jeda</strong> menghentikannya sampai Anda menekan <strong>Lanjutkan</strong>. <strong>Edit</strong> mengubahnya. Jika Anda menjeda pemicu dokumen, peninjauan yang masih dalam antrean tidak akan dimulai. Saat jadwal mencapai waktu berakhirnya, tugas terakhir yang sudah dijadwalkan masih bisa berjalan.",
       "Jadwal yang diatur untuk berjalan sekali akan pindah ke <strong>Selesai</strong> setelah waktunya lewat: satu baris berisi waktu eksekusinya dan hasil akhirnya. Tekan barisnya untuk membukanya. Untuk menjalankannya lagi, tekan <strong>Edit</strong> di halamannya dan beri waktu baru; jadwal akan kembali ke daftar jadwal aktif.",
       "Di tab <strong>Pemicu</strong> agen, pemicu aktif selalu ditampilkan semuanya di atas pemicu yang sudah selesai. Daftar yang selesai dibagi per halaman; ganti halaman di bagian bawah. Di <strong>Otomatisasi</strong>, filter <strong>Selesai</strong> menampilkannya untuk seluruh tim.",
       "<strong>Hapus pemicu</strong> menghapusnya secara permanen. Pemicu yang sudah pernah berjalan tidak dapat dihapus; jeda saja.",

@@ -156,7 +156,7 @@
         "Tryck på <strong>Klar</strong>. De ser det direkt under <strong>Delat med mig</strong>; ingen behöver godkänna det."
       ],
       "after": [
-        "Någon som kan redigera ditt dokument kan ändå inte dela, flytta, publicera eller ta bort det. Deras ändringar sparas som versioner under deras namn, och du publicerar dem. Att dela en mapp delar allt i den, inklusive sådant som läggs till senare. Delade dokument syns inte i den andra personens sökning."
+        "Någon som kan redigera ditt dokument kan ändå inte dela, flytta, publicera eller ta bort det. Deras ändringar sparas som versioner under deras namn, och du publicerar dem. När du delar en mapp ingår även sådant som läggs till senare. Hantera delningen i dokumentets team. Mottagarna ser bara dokument och namn på mappar som de har åtkomst till. Delade dokument syns inte i den andra personens sökning."
       ]
     },
     "links": {

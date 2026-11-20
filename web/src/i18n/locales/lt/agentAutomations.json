@@ -57,7 +57,7 @@
     "title": "Paleiskite, sustabdykite ar ištaisykite paleidiklį",
     "items": [
       "<strong>Paleisti dabar</strong> paleidžia iš karto. Paspauskite paleidiklio pavadinimą, kad atidarytumėte jo puslapį; ten paleidimas rodomas skiltyje <strong>Naujausi pristatymai</strong>.",
-      "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį.",
+      "<strong>Pristabdyti</strong> sustabdo jį, kol nepaspausite <strong>Tęsti</strong>. <strong>Redaguoti</strong> keičia jį. Pristabdžius dokumento pakeitimų paleidiklį, eilėje laukiančios peržiūros nepradedamos. Pasibaigus nustatytam tvarkaraščio laikui, paskutinė suplanuota užduotis dar gali būti įvykdyta.",
       "Vienkartinis tvarkaraštis, kai jo laikas praėjo, perkeliamas į <strong>Atlikta</strong>: viena eilutė, kurioje nurodyta, kada jis vykdytas ir kaip baigėsi. Paspauskite eilutę, kad ją atidarytumėte. Norėdami paleisti jį dar kartą, puslapyje paspauskite <strong>Redaguoti</strong> ir nustatykite naują laiką; tada jis grįš tarp aktyvių tvarkaraščių.",
       "Agento skirtuke <strong>Paleidikliai</strong> aktyvūs paleidikliai visada rodomi visi, virš atliktų. Atliktų sąrašas skirstomas į puslapius, o puslapius keičiate apačioje. Skiltyje <strong>Automatizavimas</strong> filtras <strong>Atlikta</strong> parodo juos visai komandai.",
       "<strong>Ištrinti paleidiklį</strong> pašalina jį visam laikui. Paleidiklio, kuris jau yra paleistas, ištrinti negalima; vietoj to jį pristabdykite.",
