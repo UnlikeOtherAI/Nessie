@@ -77,6 +77,12 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
         return 0
       },
     },
+    personalAssistantPortrait: {
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(query.where.attachmentId, avatarAttachmentId)
+        return 0
+      },
+    },
     toolImageAttachmentRun: { findMany: async () => [] },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
