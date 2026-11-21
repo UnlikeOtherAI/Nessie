@@ -120,6 +120,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         accountSid: event.AccountSid, messageSid: event.MessageSid,
       }).map((media) => commsAttachmentKindOfMime(media?.contentType)))
       const created = await tx.commsMessage.createMany({ data: [{ streamId: stream.id, conversationId,
+        salesInboundKind: 'customer', salesParticipant: event.From, salesTransportAt: occurredAt,
         kind: 'inbound', body: event.Body, providerMessageId: event.MessageSid, occurredAt,
         ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
       }], skipDuplicates: true })

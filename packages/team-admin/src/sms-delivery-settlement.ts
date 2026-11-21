@@ -10,6 +10,7 @@ import { settleCommsReply } from './comms-reply-settlement.js'
 export const settleSmsProviderStatus = async (tx: Prisma.TransactionClient, input: {
   clientRequestId: string; accountSid: string; messageSid: string; status: string; errorCode?: string | null
   /** When the provider reported this status; a receipt is stamped with it. */
+  providerCreatedAt?: Date
   at?: Date
 }) => {
   const message = await tx.commsMessage.findUnique({ where: { clientRequestId: input.clientRequestId },
@@ -28,7 +29,15 @@ export const settleSmsProviderStatus = async (tx: Prisma.TransactionClient, inpu
   if (finalSuccess && !['delivered', 'read'].includes(input.status)) return
   // A late `delivered` never lowers a `read` the provider already reported.
   if (current.providerDeliveryStatus === 'read' && input.status === 'delivered') return
-  await tx.commsMessage.update({ where: { id: message.id }, data: { providerDeliveryStatus: input.status } })
+  // The provider SID acknowledges the accepted send even while Twilio queues it.
+  // A recovery callback can arrive before the HTTP response with the provider clock.
+  const acknowledged = ['accepted', 'queued', 'sending', 'sent', 'delivered', 'read'].includes(input.status)
+  const transportAt = input.providerCreatedAt ?? input.at ?? new Date()
+  await tx.commsMessage.update({ where: { id: message.id }, data: {
+    providerDeliveryStatus: input.status,
+    ...(acknowledged && (!current.salesTransportAt || transportAt < current.salesTransportAt)
+      ? { salesTransportAt: transportAt } : {}),
+  } })
   await settleCommsReply(tx, { clientRequestId: input.clientRequestId, providerMessageId: input.messageSid,
     deliveryState: failure ? 'failed' : ['sent', 'delivered', 'read'].includes(input.status) ? 'sent' : 'dispatching',
     confirmedDeliveryFailure: failure, deliveryErrorCode: failure ? input.errorCode ?? 'SMS_DELIVERY_FAILED' : null,
