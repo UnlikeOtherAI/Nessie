@@ -32,6 +32,7 @@ export const OutboxReasoning = ({ item }: { item: OutboxItem }) => {
       {children}
     </Disclosure>
   )
+  if (!item.agent) return null
   return (
     <section
       aria-labelledby={`outbox-reasoning-${item.id}`}

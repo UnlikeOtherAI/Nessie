@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
+import { OUTBOX_VIEWS } from '@nessie/schemas'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../../shared/ColumnEdgeResizer'
 import { EmptyState } from '../../../shared/EmptyState'
 import { FilterChipList } from '../FilterChipList'
 import { OutboxQueueRow } from './OutboxQueueRow'
 import {
-  outboxItemPath, outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest,
+  outboxItemPath, outboxItemsIn, outboxPath, type OutboxCriteria, type OutboxItem, type OutboxRequest, type OutboxView,
 } from './outbox-model'
 
 /**
@@ -32,6 +34,7 @@ export const OutboxQueue = ({
   truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
+  const navigate = useOpenRoute()
   const rows = outboxItemsIn(items, criteria)
   const request = requests.find((entry) => entry.id === criteria.request)
   // A request's name on every row says nothing once the list is that request.
@@ -44,7 +47,12 @@ export const OutboxQueue = ({
       style={resize ? { width: resize.width } : undefined}
     >
       <div className="comms-queue-header flex h-11 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-3">
-        <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>
+        {criteria.lifecycle ? <select aria-label={t('sales.all')} value={criteria.allStatuses ? '' : criteria.view}
+          onChange={event => void navigate(outboxPath({ ...criteria, view: (event.target.value || 'to_review') as OutboxView,
+            allStatuses: !event.target.value }))}>
+          <option value="">{t('sales.all')}</option>
+          {OUTBOX_VIEWS.filter(view => view !== 'skipped').map(view => <option key={view} value={view}>{t(`views.${view}`)}</option>)}
+        </select> : <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>}
         {rows.length > 0 ? (
           <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">
             {t('queue.count', { count: rows.length })}
@@ -68,7 +76,7 @@ export const OutboxQueue = ({
             item={item}
             key={item.id}
             now={now}
-            requestTitle={showRequest ? titles.get(item.requestId) : undefined}
+            requestTitle={showRequest && item.requestId ? titles.get(item.requestId) : undefined}
             selected={item.id === selectedId}
             to={outboxItemPath(item.id, criteria)}
           />

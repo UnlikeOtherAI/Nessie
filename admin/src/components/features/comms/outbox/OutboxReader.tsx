@@ -9,6 +9,7 @@ import { formatMoment } from '../newsletter/newsletter-format'
 import { providerName } from '../provider-names'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
 import { OutboxReasoning } from './OutboxReasoning'
+import { OutboxRevisionHistory } from './OutboxRevisionHistory'
 import { OutboxScheduleDialog } from './OutboxScheduleDialog'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
 import {
@@ -66,7 +67,7 @@ export const OutboxReader = ({
   const waiting = item.status === 'to_review'
   const email = item.channel === 'email'
   const sender = email ? outboxSelectedSender(item, senders) : undefined
-  const canSend = email && senders ? Boolean(sender) : item.canSend
+  const canSend = email && senders && item.agent ? Boolean(sender) : item.canSend
   const addressing = waiting && email ? outboxAddressFields(item) : undefined
   const invalidAddresses = addressing?.invalidTo || addressing?.invalidCc
   // What the reader may do comes from the server per item; a control they cannot use is not drawn.
@@ -83,7 +84,8 @@ export const OutboxReader = ({
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold text-[color:var(--tx)]">{title}</h2>
             <div className="truncate text-xs text-[color:var(--tx3)]">
-              {t('reader.via', { agent: item.agent.name, channel: providerName(comms, item.channel),
+              {item.agent ? t('reader.via', { agent: item.agent.name, channel: providerName(comms, item.channel),
+                time: when(item.preparedAt) }) : t('followup.prepared', { channel: providerName(comms, item.channel),
                 time: when(item.preparedAt) })}
             </div>
           </div>
@@ -96,21 +98,29 @@ export const OutboxReader = ({
             <Notice role="status" size="sm" tone="success">{t('notice.justSent', { name: justSent, next: title })}</Notice>
           ) : null}
           {problem && !dialog ? <Notice role="alert" size="sm" tone="danger">{problem}</Notice> : null}
+          {item.staleFollowupConversationId && (
+            <Notice size="sm" tone="info" role="status">
+              {t('followup.stale')}{' '}
+              <Link className="font-semibold underline" to={outboxConversationPath(item.staleFollowupConversationId)}>
+                {t('notice.openConversation')}
+              </Link>
+            </Notice>
+          )}
           {waiting && item.failure && !problem ? (
             <Notice size="sm" tone="danger">
               {t('notice.notSent', { time: when(item.failure.at) })} {t(`failure.${item.failure.code}`)}
             </Notice>
           ) : null}
-          {waiting && item.rewritten && item.sentBack ? (
+          {waiting && item.agent && item.rewritten && item.sentBack ? (
             <Notice size="sm" tone="info">
               {t('notice.rewritten', { agent: item.agent.name })}
               <span className="mt-1 block italic">“{item.sentBack.note}”</span>
             </Notice>
           ) : null}
-          {suggested ? (
+          {suggested && item.agent ? (
             <Notice size="sm" tone="info">{t('notice.suggested', { agent: item.agent.name, when: moment(suggested) })}</Notice>
           ) : null}
-          {item.status === 'with_agent' && item.sentBack ? (
+          {item.status === 'with_agent' && item.agent && item.sentBack ? (
             <Notice size="sm" tone="info">
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span>{t('notice.withAgent', { agent: item.agent.name, by: someone(item.sentBack.by),
@@ -160,6 +170,7 @@ export const OutboxReader = ({
         <OutboxMessageEditor editable={waiting && item.canChange && !busy} item={item} onChange={actions.onChange}
           senders={senders}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
+        {(item.contentVersion ?? 1) > 1 && <OutboxRevisionHistory key={item.id} item={item} />}
         <OutboxReasoning item={item} />
       </div>
       {answering ? (
@@ -170,10 +181,10 @@ export const OutboxReader = ({
                 {t('actions.skip')}
               </button>
               {/* The answer a reviewer reaches for when the words are nearly right: above Skip, below Send. */}
-              <button className="admin-button admin-button-tinted" disabled={busy} onClick={() => setDialog('sendBack')}
+              {item.agent && <button className="admin-button admin-button-tinted" disabled={busy} onClick={() => setDialog('sendBack')}
                 type="button">
                 {t('actions.sendBack')}
-              </button>
+              </button>}
             </>
           ) : (
             <button className="admin-button admin-button-secondary" disabled={busy} onClick={actions.onUnschedule}
@@ -183,21 +194,21 @@ export const OutboxReader = ({
           )}
           <span className="flex-1" />
           {canSend && waiting ? (
-            <button className="admin-button admin-button-secondary" disabled={busy || invalidAddresses}
+            <button className="admin-button admin-button-secondary" disabled={busy || invalidAddresses || Boolean(item.staleFollowupConversationId)}
               onClick={() => setDialog('schedule')}
               type="button">
               {t('actions.schedule')}
             </button>
           ) : null}
           {canSend ? (
-            <button className="admin-button admin-button-primary" disabled={busy || invalidAddresses}
+            <button className="admin-button admin-button-primary" disabled={busy || invalidAddresses || Boolean(item.staleFollowupConversationId)}
               onClick={actions.onSend} type="button">
               {item.status === 'scheduled' ? t('actions.sendNow') : t(SEND_LABEL[item.channel])}
             </button>
           ) : null}
         </div>
       ) : null}
-      {dialog === 'sendBack' ? (
+      {dialog === 'sendBack' && item.agent ? (
         <OutboxSendBackDialog
           agentName={item.agent.name}
           busy={busy}
@@ -207,7 +218,7 @@ export const OutboxReader = ({
           problem={problem}
         />
       ) : null}
-      {dialog === 'schedule' ? (
+      {dialog === 'schedule' && !item.staleFollowupConversationId ? (
         <OutboxScheduleDialog
           busy={busy}
           from={email ? sender?.address ?? item.from : undefined}

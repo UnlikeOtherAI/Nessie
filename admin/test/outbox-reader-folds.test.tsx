@@ -224,3 +224,105 @@ test('a reader who cannot change a message sees it, one line saying who can, and
     container.remove()
   }
 })
+
+test('a stale human follow-up links its conversation and has no agent or send actions', async t => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const conversationId = crypto.randomUUID()
+  const root = await mount(container, { ...item('forge', 'Tom Hale'), agent: null, agentMessage: null,
+    requestId: null, requestTitle: null, staleFollowupConversationId: conversationId })
+  try {
+    assert.equal(container.querySelector('a[href]')?.getAttribute('href'), `/comms/conversations/${conversationId}`)
+    assert.equal(container.querySelector('[data-testid="outbox-fold-reason"]'), null)
+    const buttons = [...container.querySelectorAll('button')]
+    assert.ok(!buttons.some(button => /send back|restore agent/i.test(button.textContent ?? '')))
+    assert.ok(buttons.some(button => /send email/i.test(button.textContent ?? '') && button.disabled))
+    assert.ok(buttons.some(button => /skip/i.test(button.textContent ?? '') && !button.disabled))
+  } finally {
+    await unmount(root)
+    container.remove()
+  }
+})
+
+for (const provider of ['email', 'sms'] as const) {
+  test(`Inbox prepares ${provider} replies after a context change and replays a lost response`, async t => {
+    t.after(installDom())
+    dom.window.localStorage.clear()
+    const { ApiClientProvider, ApiClientError } = await import('@nessie/client-core')
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+    const { useLocation } = await import('react-router-dom')
+    const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
+    const { CommsConversationComposer } = await import('../src/components/features/comms/CommsConversationComposer.js')
+    const { customerCommsKeys } = await import('../src/facades/comms/keys.js')
+    const { commsReplyWindowNone } = await import('@nessie/schemas')
+    const { activateTeamContent, retireTeamContent } = await import('../src/lib/team-content-context.js')
+    activateTeamContent({ apiOrigin: 'http://localhost', organizationId: 'org', teamId: 'team', userId: 'user' })
+    t.after(retireTeamContent)
+    const id = crypto.randomUUID()
+    const endpointId = crypto.randomUUID()
+    const streamId = crypto.randomUUID()
+    const inbound = crypto.randomUUID()
+    const prepared = crypto.randomUUID()
+    const requests: { path: string; body: Record<string, unknown> }[] = []
+    const api = { post: async (path: string, body: Record<string, unknown>) => {
+      requests.push({ path, body })
+      if (requests.length === 1) throw new ApiClientError('Changed', 'REPLY_CONTEXT_CHANGED', 409)
+      if (requests.length === 2) throw new Error('response lost')
+      return { id: prepared }
+    } }
+    const query = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, gcTime: Infinity, retry: false }, mutations: { gcTime: Infinity } } })
+    query.setQueryData(customerCommsKeys.endpoints(), { endpoints: [{ id: endpointId, canReply: true,
+      provider, label: 'Sales', teamId: '' }] })
+    const conversation = { id, endpointId, revision: 4, sendFenceRevision: 2, topic: 'Order',
+      permissions: { canReply: false, canNote: true }, streams: [{ id: streamId, endpointId, provider, outboxReplyAnchorId: inbound,
+        customerAddress: provider === 'sms' ? '+12025550111' : 'customer@example.com',
+        replyWindow: commsReplyWindowNone(), replyLimit: null }] }
+    const messages = [{ kind: 'inbound', id: crypto.randomUUID(), streamId, occurredAt: '2026-11-09T10:00:00.000Z', deletedByCustomer: true }]
+    const Route = () => h('output', null, useLocation().pathname)
+    const container = dom.window.document.createElement('div')
+    dom.window.document.body.appendChild(container)
+    const root = createRoot(container)
+    const render = () => act(async () => root.render(h(MemoryRouter, null, h(QueryClientProvider, { client: query },
+      h(AuthSessionContext.Provider, { value: { token: null } as never },
+        h(ApiClientProvider, { client: api as never }, h(Route),
+          h(CommsConversationComposer, { clientLanguagePolicy: null, conversation: conversation as never,
+            messages: messages as never })))))))
+    const button = (label: string) => [...container.querySelectorAll('button')].find(b => b.textContent === label)
+    try {
+      await render()
+      assert.equal(button('Prepare in Outbox'), undefined)
+      conversation.permissions.canReply = true
+      await render()
+      assert.equal(button('Prepare in Outbox')?.disabled, true)
+      const editor = container.querySelector('textarea')!
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(dom.window.HTMLTextAreaElement.prototype, 'value')!.set!.call(editor, 'Following up')
+        editor.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+      })
+      assert.equal(button('Prepare in Outbox')?.disabled, false)
+      await act(async () => button('Prepare in Outbox')!.click())
+      assert.equal(editor.value, 'Following up')
+      assert.equal(requests.length, 1)
+      assert.equal(requests[0]!.path, `/api/comms/conversations/${id}/outbox-drafts`)
+      assert.deepEqual(requests[0]!.body, { streamId, inReplyToMessageId: inbound, expectedRevision: 4,
+        expectedSendFenceRevision: 2, message: { body: 'Following up' }, idempotencyKey: requests[0]!.body.idempotencyKey })
+      assert.match(String(requests[0]!.body.idempotencyKey), /^[a-f0-9-]{36}$/)
+      assert.equal(editor.disabled, false)
+      assert.match(container.querySelector('[role="alert"]')?.textContent ?? '', /conversation changed/i)
+      conversation.revision++
+      await render()
+      await act(async () => button('Prepare in Outbox')!.click())
+      assert.equal(editor.value, 'Following up')
+      assert.equal(requests[1]!.body.expectedRevision, 5)
+      assert.notEqual(requests[0]!.body.idempotencyKey, requests[1]!.body.idempotencyKey)
+      await act(async () => button('Check prepared draft')!.click())
+      assert.deepEqual(requests[2], requests[1])
+      assert.equal(container.querySelector('output')?.textContent, `/comms/outbox/${prepared}`)
+    } finally {
+      await unmount(root)
+      query.clear()
+      container.remove()
+    }
+  })
+}

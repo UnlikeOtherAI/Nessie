@@ -3,6 +3,8 @@ import type {
   CommsConversationDetail, CommsConversationRecord, CommsConversationServiceRequest, CommsCrmSuggestion, CommsMessage,
 } from '@nessie/schemas'
 
+import { Link } from 'react-router-dom'
+import { outboxItemPath } from './outbox/outbox-model'
 import { Pill } from '../../primitives/Pill'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -44,6 +46,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, onCre
   translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
+  const { t: outbox } = useTranslation('commsOutbox')
   const { token } = useAuthSession()
   const first = messages[0]!
   const provider = conversation.streams.find((stream) => stream.id === first.streamId)?.provider
@@ -69,6 +72,11 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, onCre
         conversationId={conversation.id}
         translation={translation}
       />
+      {message.kind === 'outbound' && message.outboxItemId && (
+        <Link className="comms-text-button text-xs" to={outboxItemPath(message.outboxItemId, { view: 'sent' })}>
+          {outbox('followup.openSent')}
+        </Link>
+      )}
       {!readOnly && suggestionsByMessage?.get(message.id)?.length ? (
         <CommsCrmSuggestionCard contact={conversation.contact} conversationId={conversation.id}
           suggestions={suggestionsByMessage.get(message.id) ?? []} />

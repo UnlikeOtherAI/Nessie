@@ -58,7 +58,7 @@ export const OutboxScreen = ({
   const selected = items.find((item) => item.id === selectedId)
   const showQueue = !selected || adjacentReader
   const readerOnly = Boolean(selected && !adjacentReader)
-  const othersWaiting = selected
+  const othersWaiting = selected?.requestId
     ? outboxItemsIn(items, { view: 'to_review', request: selected.requestId }).filter((item) => item.id !== selected.id).length
     : 0
   return (
