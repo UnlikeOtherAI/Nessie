@@ -117,7 +117,7 @@
       "title": "Poništavanje i istorija",
       "items": [
         "Obrisani redovi, uklonjene kolone i obrisane tabele čuvaju se 30 dana i mogu da se vrate, bez obzira na to da li ih je obrisala osoba ili agent.",
-        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promenu, najnoviju prvu: ko je šta promenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>.",
+        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promenu, najnoviju prvu: ko je šta promenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>. Za starije promene koristite dugme na dnu istorije.",
         "<strong>Nedavno obrisano</strong>, ispod spiska Tabela kada ima nešto, navodi obrisane tabele sa <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i da pritisnu <strong>Obriši sve zauvek</strong>, što se ne može poništiti."
       ]
     },

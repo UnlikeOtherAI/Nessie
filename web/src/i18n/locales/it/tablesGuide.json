@@ -117,7 +117,7 @@
       "title": "Annulla e cronologia",
       "items": [
         "Le righe eliminate, le colonne rimosse e le tabelle cancellate vengono conservate per 30 giorni e possono essere ripristinate, che a eliminarle sia stata una persona o un agente.",
-        "<strong>Cronologia</strong>, nel menu <strong>Altro</strong> della tabella, elenca ogni modifica, la più recente per prima: chi ha cambiato cosa e quando. Una voce di righe eliminate o di colonna rimossa ha <strong>Ripristina</strong>.",
+        "<strong>Cronologia</strong>, nel menu <strong>Altro</strong> della tabella, elenca ogni modifica, la più recente per prima: chi ha cambiato cosa e quando. Una voce di righe eliminate o di colonna rimossa ha <strong>Ripristina</strong>. Per vedere le modifiche precedenti, usa il pulsante in fondo alla cronologia.",
         "<strong>Eliminate di recente</strong>, sotto l’elenco delle Tabelle quando contiene qualcosa, elenca le tabelle eliminate con <strong>Ripristina</strong>. I proprietari e gli amministratori dell’organizzazione possono anche scegliere <strong>Elimina tutto definitivamente</strong>, che non si può annullare."
       ]
     },

@@ -117,7 +117,7 @@
       "title": "Atsaukšana un vēsture",
       "items": [
         "Dzēstas rindas, noņemtas kolonnas un dzēstas tabulas tiek glabātas 30 dienas un var tikt atjaunotas neatkarīgi no tā, vai dzēsa persona vai aģents.",
-        "<strong>Vēsture</strong> tabulas izvēlnē <strong>Vairāk</strong> uzskaita katru izmaiņu, jaunāko augšā: kas ko mainīja un kad. Ierakstam par dzēstām rindām vai noņemtu kolonnu ir <strong>Atjaunot</strong>.",
+        "<strong>Vēsture</strong> tabulas izvēlnē <strong>Vairāk</strong> uzskaita katru izmaiņu, jaunāko augšā: kas ko mainīja un kad. Ierakstam par dzēstām rindām vai noņemtu kolonnu ir <strong>Atjaunot</strong>. Lai apskatītu senākas izmaiņas, izmantojiet pogu vēstures apakšā.",
         "<strong>Nesen dzēstās</strong>, zem tabulu saraksta, kad tur kaut kas ir, uzskaita dzēstās tabulas ar <strong>Atjaunot</strong>. Organizācijas īpašnieki un administratori var arī <strong>Dzēst visu uz visiem laikiem</strong>, un to nevar atsaukt."
       ]
     },

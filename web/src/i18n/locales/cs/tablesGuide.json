@@ -117,7 +117,7 @@
       "title": "Vrácení a historie",
       "items": [
         "Smazané řádky, odstraněné sloupce a smazané tabulky se uchovávají 30 dní a lze je obnovit, ať je smazal člověk, nebo agent.",
-        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>.",
+        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>. Starší změny načtete tlačítkem na konci historie.",
         "<strong>Nedávno smazané</strong> pod seznamem tabulek, pokud něco obsahuje, vypíše smazané tabulky s tlačítkem <strong>Obnovit</strong>. Vlastníci a správci organizace mohou také zvolit <strong>Smazat vše natrvalo</strong>, což nelze vrátit."
       ]
     },

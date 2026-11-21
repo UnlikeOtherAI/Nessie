@@ -117,7 +117,7 @@
       "title": "Ongedaan maken en geschiedenis",
       "items": [
         "Verwijderde rijen, verwijderde kolommen en verwijderde tabellen worden 30 dagen bewaard en kunnen worden hersteld, of een persoon of een agent ze heeft verwijderd.",
-        "<strong>Geschiedenis</strong>, in het menu <strong>Meer</strong> van de tabel, toont elke wijziging, nieuwste eerst: wie wat wanneer heeft gewijzigd. Een item voor verwijderde rijen of een verwijderde kolom heeft <strong>Herstellen</strong>.",
+        "<strong>Geschiedenis</strong>, in het menu <strong>Meer</strong> van de tabel, toont elke wijziging, nieuwste eerst: wie wat wanneer heeft gewijzigd. Een item voor verwijderde rijen of een verwijderde kolom heeft <strong>Herstellen</strong>. Gebruik de knop onderaan de geschiedenis om oudere wijzigingen te bekijken.",
         "<strong>Recent verwijderd</strong>, onder de lijst Tabellen wanneer die iets bevat, toont verwijderde tabellen met <strong>Herstellen</strong>. Eigenaren en beheerders van de organisatie kunnen ook <strong>Alles definitief verwijderen</strong>, en dat kan niet ongedaan worden gemaakt."
       ]
     },

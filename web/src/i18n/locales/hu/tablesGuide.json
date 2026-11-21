@@ -117,7 +117,7 @@
       "title": "Visszavonás és előzmények",
       "items": [
         "A törölt sorok, az eltávolított oszlopok és a törölt táblák 30 napig megmaradnak, és visszaállíthatók, függetlenül attól, hogy személy vagy ügynök törölte őket.",
-        "Az <strong>Előzmények</strong> a tábla <strong>Továbbiak</strong> menüjében minden változást felsorol, a legújabbal kezdve: ki mit és mikor módosított. A törölt sorokhoz vagy eltávolított oszlophoz tartozó bejegyzésnél van <strong>Visszaállítás</strong>.",
+        "Az <strong>Előzmények</strong> a tábla <strong>Továbbiak</strong> menüjében minden változást felsorol, a legújabbal kezdve: ki mit és mikor módosított. A törölt sorokhoz vagy eltávolított oszlophoz tartozó bejegyzésnél van <strong>Visszaállítás</strong>. A korábbi módosításokat az előzmények alján található gombbal töltheti be.",
         "A <strong>Nemrég törölt</strong> az Adattáblák listája alatt jelenik meg, ha van benne valami, és a törölt táblákat listázza <strong>Visszaállítás</strong> gombbal. A szervezet tulajdonosai és adminisztrátorai a <strong>Végleges törlés mindenhonnan</strong> lehetőséget is használhatják, amelyet nem lehet visszavonni."
       ]
     },

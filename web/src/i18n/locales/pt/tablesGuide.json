@@ -117,7 +117,7 @@
       "title": "Desfazer e histórico",
       "items": [
         "As linhas eliminadas, as colunas removidas e as tabelas eliminadas são guardadas durante 30 dias e podem ser restauradas, quer as tenha eliminado uma pessoa quer um agente.",
-        "<strong>Histórico</strong>, no menu <strong>Mais</strong> da tabela, lista cada alteração, da mais recente para a mais antiga: quem alterou o quê e quando. Uma entrada de linhas eliminadas ou de uma coluna removida tem <strong>Restaurar</strong>.",
+        "<strong>Histórico</strong>, no menu <strong>Mais</strong> da tabela, lista cada alteração, da mais recente para a mais antiga: quem alterou o quê e quando. Uma entrada de linhas eliminadas ou de uma coluna removida tem <strong>Restaurar</strong>. Para ver alterações anteriores, use o botão no final do histórico.",
         "<strong>Eliminadas recentemente</strong>, abaixo da lista de Tabelas quando tem algo, lista as tabelas eliminadas com <strong>Restaurar</strong>. Os proprietários e administradores da organização podem também <strong>Eliminar tudo para sempre</strong>, o que não pode ser anulado."
       ]
     },

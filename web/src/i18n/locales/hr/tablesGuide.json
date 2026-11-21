@@ -117,7 +117,7 @@
       "title": "Poništavanje i povijest",
       "items": [
         "Obrisani redci, uklonjeni stupci i obrisane tablice čuvaju se 30 dana i mogu se vratiti, bez obzira na to je li ih obrisala osoba ili agent.",
-        "<strong>Povijest</strong>, u izborniku <strong>Više</strong> tablice, navodi svaku promjenu, najnovije prvo: tko je što promijenio i kada. Zapis za obrisane retke ili uklonjeni stupac ima <strong>Vrati</strong>.",
+        "<strong>Povijest</strong>, u izborniku <strong>Više</strong> tablice, navodi svaku promjenu, najnovije prvo: tko je što promijenio i kada. Zapis za obrisane retke ili uklonjeni stupac ima <strong>Vrati</strong>. Za starije promjene upotrijebite gumb na dnu povijesti.",
         "<strong>Nedavno obrisano</strong>, ispod popisa tablica kada sadrži nešto, navodi obrisane tablice uz <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i <strong>Trajno obriši sve</strong>, što se ne može poništiti."
       ]
     },

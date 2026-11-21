@@ -117,7 +117,7 @@
       "title": "Undo and history",
       "items": [
         "Deleted rows, removed columns and deleted tables are kept for 30 days and can be restored, whether a person or an agent deleted them.",
-        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>.",
+        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>. For older entries, choose “Show earlier changes” at the bottom of History.",
         "<strong>Recently deleted</strong>, under the Tables list when it holds something, lists deleted tables with <strong>Restore</strong>. Organization owners and admins can also <strong>Delete all for good</strong>, which cannot be undone."
       ]
     },

@@ -117,7 +117,7 @@
       "title": "Anulare și istoric",
       "items": [
         "Rândurile șterse, coloanele eliminate și tabelele șterse sunt păstrate 30 de zile și pot fi restaurate, indiferent dacă le-a șters o persoană sau un agent.",
-        "<strong>Istoric</strong>, din meniul <strong>Mai multe</strong> al tabelei, enumeră fiecare modificare, cea mai nouă primă: cine ce a schimbat și când. O intrare pentru rânduri șterse sau o coloană eliminată are <strong>Restaurează</strong>.",
+        "<strong>Istoric</strong>, din meniul <strong>Mai multe</strong> al tabelei, enumeră fiecare modificare, cea mai nouă primă: cine ce a schimbat și când. O intrare pentru rânduri șterse sau o coloană eliminată are <strong>Restaurează</strong>. Pentru modificările mai vechi, folosește butonul de la sfârșitul istoricului.",
         "<strong>Șterse recent</strong>, sub lista Tabele când are ceva, enumeră tabelele șterse cu <strong>Restaurează</strong>. Proprietarii și administratorii organizației pot de asemenea să <strong>Șteargă definitiv tot</strong>, lucru care nu poate fi anulat."
       ]
     },

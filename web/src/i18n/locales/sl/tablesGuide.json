@@ -117,7 +117,7 @@
       "title": "Razveljavitev in zgodovina",
       "items": [
         "Izbrisane vrstice, odstranjeni stolpci in izbrisane tabele se hranijo 30 dni in jih je mogoče obnoviti, ne glede na to, ali jih je izbrisala oseba ali agent.",
-        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>.",
+        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>. Za prikaz starejših sprememb uporabite gumb na dnu zgodovine.",
         "<strong>Nedavno izbrisano</strong> pod seznamom Tabel, ko je tam kaj, izpiše izbrisane tabele z <strong>Obnovi</strong>. Lastniki in skrbniki organizacije lahko izberejo tudi <strong>Trajno izbriši vse</strong>, kar ni mogoče razveljaviti."
       ]
     },

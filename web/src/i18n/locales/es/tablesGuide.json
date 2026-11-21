@@ -117,7 +117,7 @@
       "title": "Deshacer e historial",
       "items": [
         "Las filas eliminadas, las columnas quitadas y las tablas borradas se guardan 30 días y se pueden restaurar, lo haya eliminado una persona o un agente.",
-        "<strong>Historial</strong>, en el menú <strong>Más</strong> de la tabla, lista cada cambio, del más reciente al más antiguo: quién cambió qué y cuándo. Una entrada de filas eliminadas o de una columna quitada tiene <strong>Restaurar</strong>.",
+        "<strong>Historial</strong>, en el menú <strong>Más</strong> de la tabla, lista cada cambio, del más reciente al más antiguo: quién cambió qué y cuándo. Una entrada de filas eliminadas o de una columna quitada tiene <strong>Restaurar</strong>. Para ver cambios anteriores, usa el botón que aparece al final del historial.",
         "<strong>Eliminadas recientemente</strong>, bajo la lista de Tablas cuando tiene algo, muestra las tablas eliminadas con <strong>Restaurar</strong>. Los propietarios y administradores de la organización también pueden <strong>Eliminar todo definitivamente</strong>, lo que no se puede deshacer."
       ]
     },

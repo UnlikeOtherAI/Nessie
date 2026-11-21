@@ -117,7 +117,7 @@
       "title": "Tagasivõtmine ja ajalugu",
       "items": [
         "Kustutatud read, eemaldatud veerud ja kustutatud andmetabelid hoitakse 30 päeva ning neid saab taastada, olenemata sellest, kas kustutas inimene või agent.",
-        "<strong>Ajalugu</strong> andmetabeli menüüs <strong>Veel</strong> loetleb iga muudatuse, uuemad enne: kes mida millal muutis. Kustutatud ridade või eemaldatud veeru kirjel on <strong>Taasta</strong>.",
+        "<strong>Ajalugu</strong> andmetabeli menüüs <strong>Veel</strong> loetleb iga muudatuse, uuemad enne: kes mida millal muutis. Kustutatud ridade või eemaldatud veeru kirjel on <strong>Taasta</strong>. Vanemate muudatuste vaatamiseks kasuta ajaloo lõpus olevat nuppu.",
         "<strong>Hiljuti kustutatud</strong>, andmetabelite loendi all, kui seal on midagi, loetleb kustutatud andmetabelid nupuga <strong>Taasta</strong>. Organisatsiooni omanikud ja administraatorid saavad ka <strong>Kustuta kõik lõplikult</strong>, mida ei saa tagasi võtta."
       ]
     },

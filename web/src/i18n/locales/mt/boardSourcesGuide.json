@@ -47,7 +47,7 @@
   "sync": {
     "title": "Żommu aġġornat",
     "text": [
-      "Kull sors jgħid kif jibqa’ aġġornat: <strong>Aġġornamenti ħajjin</strong>, <strong>Jiċċekkja kull</strong> ftit minuti, jew <strong>Sinkronizzazzjoni manwali biss</strong>. <strong>Sinkronizza issa</strong> iġib il-bidliet minnufih. Jekk xi ħaġa tmur ħażin, is-sors jgħid x’inhi u joffri s-soluzzjoni ħdejha: <strong>Erġa’ ikkonnettja</strong>, <strong>Ikkonnettja bħali</strong>, <strong>Editja l-mappa hawn taħt</strong> jew <strong>Erġa’ pprova issa</strong>. <strong>Ipawża</strong> u <strong>Kompli</strong> iwaqqfu u jerġgħu jibdew is-sinkronizzazzjoni."
+      "Kull sors jgħid kif jibqa’ aġġornat: <strong>Aġġornamenti ħajjin</strong>, <strong>Jiċċekkja kull</strong> ftit minuti, jew <strong>Sinkronizzazzjoni manwali biss</strong>. <strong>Sinkronizza issa</strong> iġib il-bidliet minnufih. Jekk xi ħaġa tmur ħażin, is-sors jgħid x’inhi u joffri s-soluzzjoni ħdejha: <strong>Erġa’ ikkonnettja</strong>, <strong>Ikkonnettja bħali</strong>, <strong>Editja l-mappa hawn taħt</strong> jew <strong>Erġa’ pprova issa</strong>. <strong>Ipawża</strong> u <strong>Kompli</strong> iwaqqfu u jerġgħu jibdew is-sinkronizzazzjoni. Jekk Jira jew Trello jillimita l-għadd ta’ talbiet għal xi żmien, Nessie jerġa’ jipprova awtomatikament. Jekk l-importazzjoni tal-karti ta’ Trello tieqaf, tkompli mill-aħħar paġna ssejvjata."
     ]
   },
   "watchers": {
