@@ -117,7 +117,7 @@
       "title": "Ångra och historik",
       "items": [
         "Borttagna rader, borttagna kolumner och borttagna tabeller sparas i 30 dagar och kan återställas, oavsett om en person eller en agent tog bort dem.",
-        "<strong>Historik</strong>, i tabellens meny <strong>Mer</strong>, listar varje ändring, nyast först: vem som ändrade vad och när. En post för borttagna rader eller en borttagen kolumn har <strong>Återställ</strong>.",
+        "<strong>Historik</strong>, i tabellens meny <strong>Mer</strong>, listar varje ändring, nyast först: vem som ändrade vad och när. En post för borttagna rader eller en borttagen kolumn har <strong>Återställ</strong>. Använd knappen längst ned i historiken för att se äldre ändringar.",
         "<strong>Nyligen borttaget</strong>, under listan med Tabeller när det finns något där, listar borttagna tabeller med <strong>Återställ</strong>. Organisationens ägare och administratörer kan också trycka på <strong>Ta bort allt för gott</strong>, vilket inte går att ångra."
       ]
     },

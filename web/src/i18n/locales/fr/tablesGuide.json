@@ -117,7 +117,7 @@
       "title": "Annulation et historique",
       "items": [
         "Les lignes supprimées, les colonnes retirées et les tableaux supprimés sont conservés 30 jours et peuvent être restaurés, qu’une personne ou un agent les ait supprimés.",
-        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>.",
+        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>. Pour voir les modifications plus anciennes, utilisez le bouton en bas de l’historique.",
         "<strong>Supprimés récemment</strong>, sous la liste des Tableaux quand elle contient quelque chose, liste les tableaux supprimés avec <strong>Restaurer</strong>. Les propriétaires et administrateurs de l’organisation peuvent aussi choisir <strong>Tout supprimer définitivement</strong>, ce qui est irréversible."
       ]
     },

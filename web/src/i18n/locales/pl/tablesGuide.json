@@ -117,7 +117,7 @@
       "title": "Cofanie i historia",
       "items": [
         "Usunięte wiersze, usunięte kolumny i skasowane tabele są przechowywane przez 30 dni i można je przywrócić, niezależnie od tego, czy usunęła je osoba, czy agent.",
-        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>.",
+        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>. Aby zobaczyć starsze zmiany, użyj przycisku na dole historii.",
         "<strong>Ostatnio usunięte</strong>, pod listą Tabel, gdy coś tam jest, wypisuje usunięte tabele z przyciskiem <strong>Przywróć</strong>. Właściciele i administratorzy organizacji mogą też użyć <strong>Usuń wszystko na dobre</strong>, czego nie da się cofnąć."
       ]
     },

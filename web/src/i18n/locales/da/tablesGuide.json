@@ -117,7 +117,7 @@
       "title": "Fortryd og historik",
       "items": [
         "Slettede rækker, fjernede kolonner og slettede tabeller gemmes i 30 dage og kan gendannes, uanset om en person eller en agent slettede dem.",
-        "<strong>Historik</strong>, i tabellens menu <strong>Mere</strong>, viser hver ændring, nyeste først: hvem der ændrede hvad, og hvornår. En post for slettede rækker eller en fjernet kolonne har <strong>Gendan</strong>.",
+        "<strong>Historik</strong>, i tabellens menu <strong>Mere</strong>, viser hver ændring, nyeste først: hvem der ændrede hvad, og hvornår. En post for slettede rækker eller en fjernet kolonne har <strong>Gendan</strong>. Brug knappen nederst i historikken for at se ældre ændringer.",
         "<strong>For nylig slettet</strong>, under listen over tabeller når den indeholder noget, viser slettede tabeller med <strong>Gendan</strong>. Organisationens ejere og administratorer kan også <strong>Slet alt for altid</strong>, hvilket ikke kan fortrydes."
       ]
     },

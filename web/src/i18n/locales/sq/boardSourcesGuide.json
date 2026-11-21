@@ -47,7 +47,7 @@
   "sync": {
     "title": "Mbajeni të përditësuar",
     "text": [
-      "Çdo burim thotë si mbahet i përditësuar: <strong>Përditësime të drejtpërdrejta</strong>, <strong>Kontrollon çdo</strong> disa minuta, ose <strong>Vetëm sinkronizim manual</strong>. <strong>Sinkronizo tani</strong> merr ndryshimet menjëherë. Nëse diçka shkon keq, burimi thotë çfarë dhe ofron rregullimin pranë vetes: <strong>Rilidhu</strong>, <strong>Lidhu si unë</strong>, <strong>Redakto përputhjen më poshtë</strong> ose <strong>Provo sërish tani</strong>. <strong>Pauzë</strong> dhe <strong>Vazhdo</strong> e ndalojnë dhe e rinisin sinkronizimin."
+      "Çdo burim thotë si mbahet i përditësuar: <strong>Përditësime të drejtpërdrejta</strong>, <strong>Kontrollon çdo</strong> disa minuta, ose <strong>Vetëm sinkronizim manual</strong>. <strong>Sinkronizo tani</strong> merr ndryshimet menjëherë. Nëse diçka shkon keq, burimi thotë çfarë dhe ofron rregullimin pranë vetes: <strong>Rilidhu</strong>, <strong>Lidhu si unë</strong>, <strong>Redakto përputhjen më poshtë</strong> ose <strong>Provo sërish tani</strong>. <strong>Pauzë</strong> dhe <strong>Vazhdo</strong> e ndalojnë dhe e rinisin sinkronizimin. Nëse Jira ose Trello kufizon përkohësisht numrin e kërkesave, Nessie provon përsëri automatikisht. Importimi i ndërprerë i kartave Trello vazhdon nga faqja e fundit e ruajtur."
     ]
   },
   "watchers": {

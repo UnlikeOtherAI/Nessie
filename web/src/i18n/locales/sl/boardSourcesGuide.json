@@ -47,7 +47,7 @@
   "sync": {
     "title": "Ohranjajte jo posodobljeno",
     "text": [
-      "Vsak vir pove, kako ostaja sveži: <strong>Posodobitve v živo</strong>, <strong>Preverja vsakih</strong> nekaj minut ali <strong>Samo ročna sinhronizacija</strong>. <strong>Sinhroniziraj zdaj</strong> takoj prinese spremembe. Če gre kaj narobe, vir pove, kaj, in ob tem ponudi popravek: <strong>Poveži znova</strong>, <strong>Poveži kot jaz</strong>, <strong>Uredi preslikavo spodaj</strong> ali <strong>Poskusi znova</strong>. <strong>Začasno ustavi</strong> in <strong>Nadaljuj</strong> sinhronizacijo ustavita oziroma znova zaženeta."
+      "Vsak vir pove, kako ostaja sveži: <strong>Posodobitve v živo</strong>, <strong>Preverja vsakih</strong> nekaj minut ali <strong>Samo ročna sinhronizacija</strong>. <strong>Sinhroniziraj zdaj</strong> takoj prinese spremembe. Če gre kaj narobe, vir pove, kaj, in ob tem ponudi popravek: <strong>Poveži znova</strong>, <strong>Poveži kot jaz</strong>, <strong>Uredi preslikavo spodaj</strong> ali <strong>Poskusi znova</strong>. <strong>Začasno ustavi</strong> in <strong>Nadaljuj</strong> sinhronizacijo ustavita oziroma znova zaženeta. Če Jira ali Trello začasno omeji število zahtev, Nessie samodejno poskusi znova. Prekinjen uvoz kartic Trello se nadaljuje od zadnje shranjene strani."
     ]
   },
   "watchers": {

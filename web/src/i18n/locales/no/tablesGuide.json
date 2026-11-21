@@ -117,7 +117,7 @@
       "title": "Angre og historikk",
       "items": [
         "Slettede rader, fjernede kolonner og slettede tabeller beholdes i 30 dager og kan gjenopprettes, enten en person eller en agent slettet dem.",
-        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>.",
+        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>. Bruk knappen nederst i historikken for å se eldre endringer.",
         "<strong>Nylig slettet</strong>, under listen Tabeller når den har noe, lister slettede tabeller med <strong>Gjenopprett</strong>. Eiere og administratorer i organisasjonen kan også <strong>Slett alt for godt</strong>, og det kan ikke angres."
       ]
     },

@@ -117,7 +117,7 @@
       "title": "Atšaukimas ir istorija",
       "items": [
         "Ištrintos eilutės, pašalinti stulpeliai ir ištrintos lentelės saugomos 30 dienų ir gali būti atkurti, nepriklausomai nuo to, ar ištrynė asmuo, ar agentas.",
-        "<strong>Istorija</strong> lentelės meniu <strong>Daugiau</strong> išvardija kiekvieną pakeitimą, naujausią pirmiau: kas ką pakeitė ir kada. Įrašas apie ištrintas eilutes ar pašalintą stulpelį turi <strong>Atkurti</strong>.",
+        "<strong>Istorija</strong> lentelės meniu <strong>Daugiau</strong> išvardija kiekvieną pakeitimą, naujausią pirmiau: kas ką pakeitė ir kada. Įrašas apie ištrintas eilutes ar pašalintą stulpelį turi <strong>Atkurti</strong>. Jei norite pamatyti senesnius pakeitimus, naudokite istorijos apačioje esantį mygtuką.",
         "<strong>Neseniai ištrinta</strong>, po lentelių sąrašu, kai ten kas nors yra, išvardija ištrintas lenteles su <strong>Atkurti</strong>. Organizacijos savininkai ir administratoriai gali taip pat <strong>Ištrinti visam laikui</strong>, o tai neatšaukiama."
       ]
     },

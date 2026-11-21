@@ -117,7 +117,7 @@
       "title": "Rückgängig und Verlauf",
       "items": [
         "Gelöschte Zeilen, entfernte Spalten und gelöschte Tabellen werden 30 Tage aufbewahrt und lassen sich wiederherstellen, egal ob eine Person oder ein Agent sie gelöscht hat.",
-        "<strong>Verlauf</strong> im Menü <strong>Mehr</strong> der Tabelle listet jede Änderung auf, die neueste zuerst: wer was wann geändert hat. Ein Eintrag für gelöschte Zeilen oder eine entfernte Spalte hat <strong>Wiederherstellen</strong>.",
+        "<strong>Verlauf</strong> im Menü <strong>Mehr</strong> der Tabelle listet jede Änderung auf, die neueste zuerst: wer was wann geändert hat. Ein Eintrag für gelöschte Zeilen oder eine entfernte Spalte hat <strong>Wiederherstellen</strong>. Über die Schaltfläche am Ende des Verlaufs lassen sich ältere Änderungen anzeigen.",
         "<strong>Kürzlich gelöscht</strong> unter der Tabellenliste, wenn dort etwas liegt, listet gelöschte Tabellen mit <strong>Wiederherstellen</strong> auf. Eigentümer und Admins einer Organisation können außerdem <strong>Alles endgültig löschen</strong> wählen, was nicht rückgängig gemacht werden kann."
       ]
     },

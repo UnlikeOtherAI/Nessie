@@ -117,7 +117,7 @@
       "title": "Kumoaminen ja historia",
       "items": [
         "Poistetut rivit, poistetut sarakkeet ja poistetut tietotaulut säilytetään 30 päivää, ja ne voi palauttaa riippumatta siitä, poisti ne henkilö vai agentti.",
-        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>.",
+        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>. Näet aiemmat muutokset historian lopussa olevasta painikkeesta.",
         "<strong>Äskettäin poistetut</strong> tietotaulujen luettelon alla, kun siellä on jotain, luettelee poistetut tietotaulut painikkeella <strong>Palauta</strong>. Organisaation omistajat ja ylläpitäjät voivat myös <strong>Poistaa kaiken lopullisesti</strong>, mitä ei voi perua."
       ]
     },

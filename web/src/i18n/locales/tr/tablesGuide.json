@@ -117,7 +117,7 @@
       "title": "Geri alma ve geçmiş",
       "items": [
         "Silinen satırlar, kaldırılan sütunlar ve silinen tablolar 30 gün saklanır ve geri yüklenebilir; bunları bir kişi ya da bir ajan silmiş olsun.",
-        "Tablonun <strong>Daha fazla</strong> menüsündeki <strong>Geçmiş</strong>, her değişikliği en yenisi üstte olacak şekilde listeler: kimin neyi ne zaman değiştirdiği. Silinen satırlar ya da kaldırılan bir sütun için olan girişte <strong>Geri yükle</strong> bulunur.",
+        "Tablonun <strong>Daha fazla</strong> menüsündeki <strong>Geçmiş</strong>, her değişikliği en yenisi üstte olacak şekilde listeler: kimin neyi ne zaman değiştirdiği. Silinen satırlar ya da kaldırılan bir sütun için olan girişte <strong>Geri yükle</strong> bulunur. Daha eski değişiklikleri görmek için geçmişin altındaki düğmeyi kullanın.",
         "Bir şey olduğunda Tablolar listesinin altındaki <strong>Yakında silinenler</strong>, <strong>Geri yükle</strong> ile silinen tabloları listeler. Kuruluşun sahipleri ve yöneticileri ayrıca geri alınamayan <strong>Hepsini kalıcı olarak sil</strong>’i kullanabilir."
       ]
     },

@@ -117,7 +117,7 @@
       "title": "Desfer i historial",
       "items": [
         "Les files esborrades, les columnes eliminades i les taules esborrades es guarden durant 30 dies i es poden restaurar, tant si les ha esborrat una persona com un agent.",
-        "<strong>Historial</strong>, al menú <strong>Més</strong> de la taula, llista cada canvi, el més nou primer: qui ha canviat què i quan. Una entrada de files esborrades o d'una columna eliminada té <strong>Restaura</strong>.",
+        "<strong>Historial</strong>, al menú <strong>Més</strong> de la taula, llista cada canvi, el més nou primer: qui ha canviat què i quan. Una entrada de files esborrades o d'una columna eliminada té <strong>Restaura</strong>. Per veure els canvis anteriors, feu servir el botó al peu de l’historial.",
         "<strong>Esborrat recentment</strong>, sota la llista de Taules quan té alguna cosa, llista les taules esborrades amb <strong>Restaura</strong>. Els propietaris i administradors de l'organització també poden <strong>Esborra-ho tot per sempre</strong>, cosa que no es pot desfer."
       ]
     },

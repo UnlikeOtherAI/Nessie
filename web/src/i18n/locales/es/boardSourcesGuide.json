@@ -47,7 +47,7 @@
   "sync": {
     "title": "Mantenlo actualizado",
     "text": [
-      "Cada fuente indica cómo se mantiene al día: <strong>Actualizaciones en directo</strong>, <strong>Comprueba cada</strong> pocos minutos, o <strong>Solo sincronización manual</strong>. <strong>Sincronizar ahora</strong> obtiene los cambios de inmediato. Si algo sale mal, la fuente indica qué ocurre y ofrece la solución junto a ella: <strong>Volver a conectar</strong>, <strong>Conectar como yo</strong>, <strong>Editar la asociación de abajo</strong> o <strong>Reintentar ahora</strong>. <strong>Pausar</strong> y <strong>Reanudar</strong> detienen y reinician la sincronización."
+      "Cada fuente indica cómo se mantiene al día: <strong>Actualizaciones en directo</strong>, <strong>Comprueba cada</strong> pocos minutos, o <strong>Solo sincronización manual</strong>. <strong>Sincronizar ahora</strong> obtiene los cambios de inmediato. Si algo sale mal, la fuente indica qué ocurre y ofrece la solución junto a ella: <strong>Volver a conectar</strong>, <strong>Conectar como yo</strong>, <strong>Editar la asociación de abajo</strong> o <strong>Reintentar ahora</strong>. <strong>Pausar</strong> y <strong>Reanudar</strong> detienen y reinician la sincronización. Si Jira o Trello limita temporalmente las solicitudes, Nessie vuelve a intentarlo automáticamente. Si se interrumpe la importación de tarjetas de Trello, se reanuda desde la última página guardada."
     ]
   },
   "watchers": {

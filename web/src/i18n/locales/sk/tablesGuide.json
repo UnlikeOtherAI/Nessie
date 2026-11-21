@@ -117,7 +117,7 @@
       "title": "Vrátenie a história",
       "items": [
         "Vymazané riadky, odstránené stĺpce a zmazané tabuľky sa uchovávajú 30 dní a dajú sa obnoviť, či ich vymazala osoba alebo agent.",
-        "<strong>História</strong> v ponuke <strong>Viac</strong> tabuľky vypíše každú zmenu, od najnovšej: kto čo zmenil a kedy. Záznam vymazaných riadkov alebo odstráneného stĺpca má <strong>Obnoviť</strong>.",
+        "<strong>História</strong> v ponuke <strong>Viac</strong> tabuľky vypíše každú zmenu, od najnovšej: kto čo zmenil a kedy. Záznam vymazaných riadkov alebo odstráneného stĺpca má <strong>Obnoviť</strong>. Staršie zmeny zobrazíte tlačidlom na konci histórie.",
         "<strong>Nedávno zmazané</strong> pod zoznamom Tabuliek, keď je tam niečo, vypíše zmazané tabuľky s <strong>Obnoviť</strong>. Vlastníci a správcovia organizácie môžu použiť aj <strong>Zmazať všetko natrvalo</strong>, čo sa nedá vrátiť."
       ]
     },

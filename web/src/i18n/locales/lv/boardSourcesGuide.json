@@ -47,7 +47,7 @@
   "sync": {
     "title": "Turiet to atjaunotu",
     "text": [
-      "Katrs avots norāda, kā tas paliek aktuāls: <strong>Tiešraides atjauninājumi</strong>, <strong>Pārbauda ik</strong> dažas minūtes vai <strong>Tikai manuāla sinhronizācija</strong>. <strong>Sinhronizēt tagad</strong> uzreiz iegūst izmaiņas. Ja kaut kas noiet greizi, avots pasaka, kas tieši, un blakus piedāvā labojumu: <strong>Savienot atkārtoti</strong>, <strong>Savienot ar mani</strong>, <strong>Rediģēt saskaņojumu zemāk</strong> vai <strong>Mēģināt vēlreiz tagad</strong>. <strong>Pauzēt</strong> un <strong>Atsākt</strong> aptur un atsāk sinhronizāciju."
+      "Katrs avots norāda, kā tas paliek aktuāls: <strong>Tiešraides atjauninājumi</strong>, <strong>Pārbauda ik</strong> dažas minūtes vai <strong>Tikai manuāla sinhronizācija</strong>. <strong>Sinhronizēt tagad</strong> uzreiz iegūst izmaiņas. Ja kaut kas noiet greizi, avots pasaka, kas tieši, un blakus piedāvā labojumu: <strong>Savienot atkārtoti</strong>, <strong>Savienot ar mani</strong>, <strong>Rediģēt saskaņojumu zemāk</strong> vai <strong>Mēģināt vēlreiz tagad</strong>. <strong>Pauzēt</strong> un <strong>Atsākt</strong> aptur un atsāk sinhronizāciju. Ja Jira vai Trello uz laiku ierobežo pieprasījumu skaitu, Nessie automātiski mēģina vēlreiz. Pārtraukta Trello kartīšu importēšana turpinās no pēdējās saglabātās lapas."
     ]
   },
   "watchers": {

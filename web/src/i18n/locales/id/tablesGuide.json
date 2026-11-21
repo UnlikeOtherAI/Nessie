@@ -117,7 +117,7 @@
       "title": "Urungkan dan riwayat",
       "items": [
         "Baris yang dihapus, kolom yang dihapus, dan tabel yang dihapus disimpan selama 30 hari dan dapat dipulihkan, baik yang menghapusnya orang maupun agen.",
-        "<strong>Riwayat</strong>, di menu <strong>Lainnya</strong> tabel, mencantumkan setiap perubahan, yang terbaru di atas: siapa mengubah apa dan kapan. Entri untuk baris yang dihapus atau kolom yang dihapus memiliki <strong>Pulihkan</strong>.",
+        "<strong>Riwayat</strong>, di menu <strong>Lainnya</strong> tabel, mencantumkan setiap perubahan, yang terbaru di atas: siapa mengubah apa dan kapan. Entri untuk baris yang dihapus atau kolom yang dihapus memiliki <strong>Pulihkan</strong>. Untuk melihat perubahan yang lebih lama, gunakan tombol di bagian bawah riwayat.",
         "<strong>Baru dihapus</strong>, di bawah daftar Tabel saat ada isinya, mencantumkan tabel yang dihapus dengan <strong>Pulihkan</strong>. Pemilik dan admin organisasi juga dapat <strong>Hapus semua secara permanen</strong>, yang tidak dapat dibatalkan."
       ]
     },
