@@ -63,6 +63,7 @@ import {
 } from './control/spreadsheet-sweeps.js'
 import {
   createNativeKnowledgeProvider,
+  purgeArchiveFileCleanups,
   createSpreadsheetModelCache,
   knowledgeEmbeddingJobKey,
   resolvePersistedKnowledgeOrigin,
@@ -197,6 +198,7 @@ export const registerContentIndexingSubscriptions = (
         ['system-tool-feedback', async () => {
           if (modelClient) await sweepSystemToolFeedbackEmbeddings(prisma, modelClient.embeddingModel)
         }],
+        ['archive-file-cleanup', () => purgeArchiveFileCleanups(prisma, fileService, { folderSync: false })],
         ['idle-compact', () => sweepIdleSpreadsheets(prisma)],
         ['prune', () => pruneSpreadsheetOpBatches(prisma)],
         ['engine-migrate', () => sweepStaleSpreadsheetEngines(prisma)],
