@@ -18,6 +18,7 @@
     }
   },
   "scripts": {
+    "test:email-media": "node --test --test-concurrency=1 --import tsx test/db/outbox-scheduled.test.ts",
     "test:executor-descriptors": "node --test --test-concurrency=1 --import tsx test/executor-mcp-descriptors.test.ts",
     "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/db/agent-portrait-card.test.ts",
     "test:sub-agent-templates": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/sub-agent-hire.test.ts test/db/sub-agent-hire-run.test.ts test/db/specialist-designer.test.ts test/tool-policy.test.ts",

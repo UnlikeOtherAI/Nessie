@@ -15369,6 +15369,8 @@ model CommsMessage {
   replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
+  /// Identifies the authored rich body after its public URLs are frozen in the text part.
+  emailBodyMediaKey  String? @map("email_body_media_key") @db.Char(64)
   /// The operator-language draft retained when `body` is a reviewed translation sent to the client.
   translationSourceBody     String? @map("translation_source_body")
   translationSourceLanguage String? @map("translation_source_language")
@@ -17605,6 +17607,9 @@ model OutboxItem {
   emailTo               String? @map("email_to")
   emailCc               String? @map("email_cc")
   /// The send key of a claim that understood the reviewed email addressing.
+  /// Set at admission. A worker must bind its claim to its fresh send key.
+  emailMediaRequired       Boolean @default(false) @map("email_media_required")
+  emailMediaClaimKey       String? @map("email_media_claim_key") @db.Uuid
   emailAddressingClaimKey String? @map("email_addressing_claim_key") @db.Uuid
   reason            String
   findings          Json      @default("[]") @db.JsonB

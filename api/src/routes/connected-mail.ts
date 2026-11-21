@@ -1,3 +1,5 @@
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia, sendEmailMediaError } from '../services/email-media.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   ConnectedMailMarkReadInputSchema,
@@ -122,6 +124,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     }
   }
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+    if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
     if (error instanceof EmailAttachmentError) {
       sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
       return reply
@@ -373,9 +376,12 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       const body = parseInput(ConnectedMailboxSendInputSchema, request.body, reply)
       if (!body) return reply
       const result = await sendConnectedMailboxMail(
-        prisma, resolved.mailActor, params.accountId, body, serviceDeps,
+        prisma, resolved.mailActor, params.accountId, body,
+        { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(prisma) },
         undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
           .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
+        () => prepareActorEmailMedia({ ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl },
+          resolved.context, body.body, true),
       )
       if (result.status === 'sent') await emitAuditEvent(prisma, {
         action: 'email.sent', actorContext: resolved.context, outcome: 'success',

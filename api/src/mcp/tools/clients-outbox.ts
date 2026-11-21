@@ -49,7 +49,8 @@ const withEmail = async <T>(
   return clientsCall(async () => {
     const scope = await newsletterScope(prisma, actorContext)
     if (!scope) return NOT_IN_CLIENTS
-    const item = await readOutboxItem({ personDisplays, prisma }, actorContext, scope, itemId)
+    const item = await readOutboxItem({ personDisplays, prisma,
+      emailDocumentLinks: context.clients?.outbox?.emailDocumentLinks }, actorContext, scope, itemId)
     if (item.channel !== 'email') throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'This draft is not an email')
     return run({ item, personDisplays, scope })
   })
@@ -111,8 +112,9 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
         if (!scope) return NOT_IN_CLIENTS
         const query = OutboxListQuerySchema.parse(input)
         const { rows, truncated } = await listOutboxItems(context.prisma, scope, query)
-        return { items: await outboxItemViews({ personDisplays, prisma: context.prisma }, context.actorContext, scope,
-          rows), truncated }
+        const items = await outboxItemViews({ personDisplays, prisma: context.prisma,
+          emailDocumentLinks: context.clients?.outbox?.emailDocumentLinks }, context.actorContext, scope, rows)
+        return { items, truncated }
       })
     },
   },
@@ -140,7 +142,8 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
           ...(to ? { to: to.join(', ') } : {}), ...(cc ? { cc: cc.join(', ') } : {}) }
         await context.prisma.$transaction((tx) => updateOutboxItemMessage(tx, scope, itemId,
           { expectedRevision, message }))
-        return readOutboxItem({ personDisplays, prisma: context.prisma }, context.actorContext, scope, itemId)
+        return readOutboxItem({ personDisplays, prisma: context.prisma,
+          emailDocumentLinks: context.clients?.outbox?.emailDocumentLinks }, context.actorContext, scope, itemId)
       })
     },
   },

@@ -1,3 +1,5 @@
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { sendEmailMediaError } from '../services/email-media.js'
 import type { FastifyInstance } from "fastify";
 import type { CredentialStore } from "@nessie/dashboard";
 import { AgentCardRespondBodySchema } from "@nessie/schemas";
@@ -102,6 +104,7 @@ export const registerAgentCardRoutes = (
       );
       return createApiResponse(result);
     } catch (error) {
+      if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
       if (error instanceof AgentCardResponseError) {
         sendApiError(
           reply,
