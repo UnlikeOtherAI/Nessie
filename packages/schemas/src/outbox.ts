@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ConnectedMailComposeInputSchema } from './connected-mail.js'
+import { SalesStageCountSchema } from './sales-lifecycle.js'
 
 /**
  * Clients › Outbox: the contract between the admin, the API, the worker and
@@ -177,6 +178,8 @@ export const OutboxItemSchema = z.object({
   channel: OutboxChannelSchema,
   status: OutboxItemStatusSchema,
   revision: z.number().int().nonnegative(),
+  contentVersion: z.number().int().positive().optional(),
+  lifecycle: z.string().optional(),
   recipient: z.object({
     address: z.string(),
     business: z.string().optional(),
@@ -243,6 +246,8 @@ export type OutboxRequest = z.infer<typeof OutboxRequestSchema>
 
 /** The Clients menu's Outbox section: each list's size and the requests with messages waiting. */
 export const OutboxSummarySchema = z.object({
+  lifecycle: z.array(SalesStageCountSchema).optional(),
+  inboxLifecycle: z.array(SalesStageCountSchema).optional(),
   counts: OutboxViewCountsSchema,
   requests: z.array(z.object({
     id: z.string().uuid(), title: z.string(), agentName: z.string(), waiting: count,
@@ -251,6 +256,7 @@ export const OutboxSummarySchema = z.object({
 export type OutboxSummary = z.infer<typeof OutboxSummarySchema>
 
 export const OutboxListQuerySchema = z.object({
+  lifecycle: z.string().min(1).max(64).optional(),
   view: OutboxViewSchema.optional(),
   request: z.string().uuid().optional(),
   /** The doorway from a conversation: the item it was sent from. */
@@ -260,9 +266,20 @@ export type OutboxListQuery = z.infer<typeof OutboxListQuerySchema>
 
 const revision = z.number().int().nonnegative()
 
-export const OutboxItemUpdateSchema = z.object({ expectedRevision: revision, message: OutboxMessageSchema }).strict()
-export const OutboxItemSendSchema = OutboxItemUpdateSchema
-export const OutboxItemScheduleSchema = OutboxItemUpdateSchema.extend({ sendAt: z.string().datetime() }).strict()
+export const OutboxVersionHeaderSchema = z.object({
+  version: z.number().int().positive(), savedAt: z.string().datetime().nullable(),
+  authorName: z.string().nullable().optional(),
+  authorKind: z.enum(['person', 'agent']).nullable(), authorId: z.string().uuid().nullable(),
+}).strict()
+export const OutboxVersionDetailSchema = OutboxVersionHeaderSchema.extend({
+  subject: z.string().nullable(), body: z.string(), to: z.string(), cc: z.string().nullable(),
+}).strict()
+export const OutboxVersionPageSchema = z.object({ versions: z.array(OutboxVersionHeaderSchema),
+  nextBefore: z.number().int().positive().nullable() }).strict()
+export const OutboxItemUpdateSchema = z.object({ expectedRevision: revision, message: OutboxMessageSchema,
+  editSession: z.string().uuid().optional(), idempotencyKey: z.string().uuid().optional() }).strict()
+export const OutboxItemSendSchema = OutboxItemUpdateSchema.omit({ idempotencyKey: true })
+export const OutboxItemScheduleSchema = OutboxItemSendSchema.extend({ sendAt: z.string().datetime() }).strict()
 export const OutboxItemRevisionSchema = z.object({ expectedRevision: revision }).strict()
 export const OutboxItemSendBackSchema = z.object({
   expectedRevision: revision,

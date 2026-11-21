@@ -1,7 +1,8 @@
+import { createHash } from 'node:crypto'
 import { Prisma } from '@prisma/client'
-import type { OutboxItemSendBack, OutboxMessage } from '@nessie/schemas'
+import type { OutboxItemSendBack, OutboxItemUpdate } from '@nessie/schemas'
 
-import type { OutboxScope } from './errors.js'
+import { OutboxError, type OutboxScope } from './errors.js'
 import { outboxEmailAddressingFor } from './email-addressing.js'
 import { outboxMessageFor } from './message.js'
 import {
@@ -9,7 +10,7 @@ import {
 } from './rows.js'
 
 /**
- * A person's answers that send nothing (docs/standards/clients-outbox.md →
+ * A person's answers that send nothing (docs/standards/clients-outbox.md Ã¢â€ â€™
  * "The lists"): change the words, skip, take back, unschedule, or send back
  * to the agent with a note. Each is made against the revision the person
  * saw, with the item held, and moves it by exactly one step.
@@ -23,16 +24,29 @@ const channelOf = (row: OutboxItemRow) => (row.channel === 'sms' ? 'sms' : 'emai
 
 /** The words a person changed while it waits for review; nothing else moves. */
 export const updateOutboxItemMessage = async (
-  tx: Tx, scope: OutboxScope, id: string, input: { expectedRevision: number; message: OutboxMessage },
+  tx: Tx, scope: OutboxScope, id: string, input: OutboxItemUpdate,
 ): Promise<void> => {
   const row = await lockOutboxItem(tx, scope, id)
+  const mutationKey = input.idempotencyKey ?? String(input.expectedRevision)
+  const message = input.message
+  const digest = createHash('sha256').update(JSON.stringify([input.expectedRevision, input.editSession,
+    message.subject, message.body, message.to, message.cc, message.senderEndpointId, message.trackOpens])).digest('hex')
+  const receiptKey = { itemId: id, actorId: scope.userId, mutationKey }
+  const receipt = await tx.outboxEditReceipt.findUnique({ where: { itemId_actorId_mutationKey: receiptKey } })
+  if (receipt) {
+    if (receipt.digest === digest) return
+    throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This edit key was used for another change',
+      { revision: row.revision })
+  }
   requireStatus(row, ['to_review'])
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(channelOf(row), input.message)
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
   await tx.outboxItem.update({ where: { id }, data: { ...addressing,
+    contentSession: input.editSession ?? null, contentAuthorId: scope.userId, contentAuthorKind: 'person',
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
     subject: words.subject } })
+  await tx.outboxEditReceipt.create({ data: { ...receiptKey, digest } })
 }
 
 export const skipOutboxItem = async (tx: Tx, scope: OutboxScope, id: string, expectedRevision: number) => {
