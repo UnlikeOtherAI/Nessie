@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Workflow recovery, board connections and table history",
+  "changes": [
+    "A workflow waits at a blocked step until you unblock it. Cancelling a run stops pending steps from launching an environment.",
+    "After a worker restart, workflows can resume from a completed environment launch and deliver their final status to the channel.",
+    "Connecting a board account returns you to the project where you started. Jira and Trello retry temporary service limits, and larger Trello imports can resume from the last saved page.",
+    "In a table’s History, Show earlier changes now picks up where the previous page ended.",
+    "The local CLI uses the API’s built-in worker and keeps uploaded files in the configured storage directory across checkouts."
+  ]
+}
