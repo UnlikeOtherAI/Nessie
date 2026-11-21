@@ -21,7 +21,7 @@ export type TeamSwitchDestination =
 
 export const isNativeShell = (): boolean => isDesktopApp() || isReactNativeWebView()
 
-const parseHost = (url: string | null): URL | null => {
+export const parseAbsoluteUrl = (url: string | null | undefined): URL | null => {
   if (!url) return null
   try {
     return new URL(url)
@@ -62,7 +62,7 @@ export const teamSwitchDestination = ({
   /** The team's own address from `/api/hosts/address`, or null. */
   teamUrl: string | null
 }): TeamSwitchDestination => {
-  const team = inNativeShell ? null : parseHost(teamUrl)
+  const team = inNativeShell ? null : parseAbsoluteUrl(teamUrl)
   if (team) {
     const destination = new URL(teamAddressPath(team, landingPath), team.origin).href
     if (team.host !== currentHost || team.pathname.replace(/\/$/, '') !== currentTeamPrefix) {
@@ -88,7 +88,7 @@ export const teamSwitchDestination = ({
   // opening another team's already-stored session there.
   if (!currentHostServesApp && !inNativeShell) return { kind: 'none' }
 
-  const canonical = parseHost(canonicalOrigin)
+  const canonical = parseAbsoluteUrl(canonicalOrigin)
   if (canonical) {
     return { kind: 'document', href: new URL(inNativeShell ? landingPath : '/', canonical.origin).href }
   }
@@ -149,8 +149,8 @@ export const nativeShellRecoveryHref = ({
   inNativeShell: boolean
 }): string | null => {
   if (!inNativeShell || !hostKind) return null
-  const canonical = parseHost(canonicalOrigin)
-  const current = parseHost(currentUrl)
+  const canonical = parseAbsoluteUrl(canonicalOrigin)
+  const current = parseAbsoluteUrl(currentUrl)
   if (!canonical || !current || canonical.host === current.host) return null
   const pathname = hostKind === 'organisation'
     ? `/${current.pathname.split('/').slice(2).join('/')}` : current.pathname

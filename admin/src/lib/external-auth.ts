@@ -4,6 +4,7 @@ import { appDocumentPath, appRoutePath, currentAppFolder, sharedBrowserOrigin, t
 import { createApiClient } from './api-client'
 import { loadStoredToken } from './storage'
 import { prepareTenantDocumentNavigation } from './tenant-session-handoff'
+import { parseAbsoluteUrl } from './tenant-navigation'
 import { TEAM_REAUTHORIZATION_INTENT } from './tenant-return'
 import type { PendingExternalAuthTarget } from '@nessie/client-core'
 import type { SignInTheme } from './theme-storage'
@@ -90,8 +91,9 @@ const teamArrivalOf = (options: ExternalSignInOptions): ExternalSignInOptions['t
   const offer = options.teamSignIn
   if (!offer || isDesktopApp() || isReactNativeWebView() || options.addAccount || options.targetTeam
     || options.ssoIntent || options.returnPath || options.teamHint || options.organizationId) return null
-  if (!URL.canParse(offer.redirectUri)) return null
-  const entry = new URL(offer.redirectUri).origin
+  const redirect = parseAbsoluteUrl(offer.redirectUri)
+  if (!redirect) return null
+  const entry = redirect.origin
   return entry === window.location.origin || (options.tenantEntry && entry === sharedBrowserOrigin()) ? offer : null
 }
 
