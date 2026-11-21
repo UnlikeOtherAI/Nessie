@@ -1,8 +1,18 @@
 import { Readable } from 'node:stream'
 
 import sharp from 'sharp'
-
 import { type GeneratedThumbnail, renderImageThumbnail } from './thumbnail.js'
+
+/** Read the display dimensions from the stored raster header. */
+export const readRasterDimensions = async (bytes: Buffer): Promise<{ width: number; height: number } | null> => {
+  try {
+    const { autoOrient, pageHeight } = await sharp(bytes).metadata()
+    return autoOrient.width && autoOrient.height
+      ? { width: autoOrient.width, height: pageHeight ?? autoOrient.height } : null
+  } catch {
+    return null
+  }
+}
 
 /**
  * Privacy stripping for uploaded images, applied at the FileService store

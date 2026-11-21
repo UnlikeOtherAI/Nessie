@@ -7,5 +7,6 @@ export const emailSignatureKeys = {
   all: ['email-signature'] as const,
   overview: ['email-signature', 'overview'] as const,
   values: (userId: string) => ['email-signature', 'values', userId] as const,
+  mailboxes: ['email-signature', 'mailbox'] as const,
   mailbox: (accountId: string) => ['email-signature', 'mailbox', accountId] as const,
 }
