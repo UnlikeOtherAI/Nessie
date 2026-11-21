@@ -33,6 +33,7 @@ const sections: GuideSection[] = [
     subsections: [
       { figures: [narrow('share', 'share', 912, 1048)], id: 'share-a-document', key: 'share' },
       { id: 'send-a-link', key: 'links' },
+      { id: 'share-a-document-by-link', key: 'publicLinks' },
     ] },
   { figures: [desktop('menu', 'context-menu', 1292, 1076)], id: 'rename-move-delete', key: 'organise' },
   { figures: [narrow('select', 'select', 1312, 1568)], id: 'select-several', key: 'bulk' },
