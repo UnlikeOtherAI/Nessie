@@ -11,7 +11,7 @@ import {
   readMailboxMailConversation,
 } from '@nessie/agent-mail'
 import type { sendFromMailbox } from '@nessie/agent-mail'
-import { safeFetch } from '@nessie/runtime'
+import { isLiveCommsTeamMember, safeFetch } from '@nessie/runtime'
 import {
   ConnectedMailConversationSchema,
   ConnectedMailPageSchema,
@@ -80,7 +80,14 @@ export type ConnectedMailDeps = {
  * The person reading and the team they stand in: a shared mailbox is read only
  * from its own team (docs/standards/team-model.md).
  */
-export type Actor = { organizationId: string; teamId: string; userId: string }
+export type Actor = {
+  organizationId: string
+  teamId: string
+  userId: string
+  gmailAgentId?: string
+  /** Current selected-team roles supplied by server request admission. */
+  uoaTeamRoles?: Record<string, string> | undefined
+}
 
 const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
@@ -117,15 +124,17 @@ export const mailboxForActor = async (
       id,
       organizationId: actor.organizationId,
       OR: [
-        { ownerUserId: actor.userId },
-        { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
-        ...(authorizeSharedMailboxRead ? [{ teamId: actor.teamId }] : []),
+        { ownerUserId: actor.userId, teamId: null },
+        { ownerUserId: null, teamId: actor.teamId },
       ],
     },
   })
   if (!row) throw new ConnectedMailError('NOT_FOUND')
-  if (authorizeSharedMailboxRead && row.teamId && !await authorizeSharedMailboxRead()) {
-    throw new ConnectedMailError('NOT_FOUND')
+  if (row.teamId) {
+    const canRead = authorizeSharedMailboxRead
+      ? await authorizeSharedMailboxRead()
+      : await isLiveCommsTeamMember(prisma, actor)
+    if (!canRead) throw new ConnectedMailError('NOT_FOUND')
   }
   if (row.status === 'needs_reauthorization') {
     throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -143,6 +152,7 @@ export const gmailCredential = async (
   try {
     return await loadUserGoogleCommsCredential(prisma, {
       capabilityId: 'gmail.read',
+      ...(actor.gmailAgentId ? { gmailAgentId: actor.gmailAgentId } : {}),
       connectionId,
       encryptionSecret: deps.encryptionSecret,
       organizationId: actor.organizationId,
@@ -161,6 +171,7 @@ export const listConnectedMailAccounts = async (
   actor: Actor,
   changed?: { id: string; source: ConnectedMailSource },
 ): Promise<ConnectedMailAccountRecord[]> => {
+  const canReadTeam = changed?.source !== 'gmail' && await isLiveCommsTeamMember(prisma, actor)
   const [gmail, mailboxes] = await Promise.all([
     changed?.source === 'mailbox' ? Promise.resolve([]) : prisma.commsConnection.findMany({
       where: {
@@ -169,6 +180,9 @@ export const listConnectedMailAccounts = async (
         ownerUserId: actor.userId,
         teamId: actor.teamId,
         provider: 'google',
+        ...(actor.gmailAgentId ? {
+          mailboxAgentAccess: { some: { agentId: actor.gmailAgentId, ownerUserId: actor.userId } },
+        } : {}),
         status: { not: 'disconnected' },
       },
       select: {
@@ -184,8 +198,8 @@ export const listConnectedMailAccounts = async (
         ...(changed ? { id: changed.id } : {}),
         organizationId: actor.organizationId,
         OR: [
-          { ownerUserId: actor.userId },
-          { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
+          { ownerUserId: actor.userId, teamId: null },
+          ...(canReadTeam ? [{ ownerUserId: null, teamId: actor.teamId }] : []),
         ],
       },
     }),
@@ -267,8 +281,10 @@ export const listConnectedMailThreads = async (
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
       const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, input)
+      await gmailCredential(prisma, actor, input.accountId, deps)
       return validatedPage({ ...page, items: mapThreads(page.items) })
     } catch (error) {
+      if (error instanceof ConnectedMailError) throw error
       if (error instanceof GmailApiError && error.status === 401) {
         await markCommsConnectionNeedsReauthorization(prisma, credential.id)
         throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -316,8 +332,10 @@ export const readConnectedMailConversation = async (
       const conversation = await readGmailMailThread(
         gmailFetch(deps), credential.credential.accessToken, input.threadId,
       )
+      await gmailCredential(prisma, actor, input.accountId, deps)
       return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
     } catch (error) {
+      if (error instanceof ConnectedMailError) throw error
       if (error instanceof GmailApiError && error.status === 401) {
         await markCommsConnectionNeedsReauthorization(prisma, credential.id)
         throw new ConnectedMailError('NEEDS_REAUTHORIZATION')

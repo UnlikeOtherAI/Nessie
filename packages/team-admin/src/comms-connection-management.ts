@@ -43,6 +43,7 @@ const ownedWhere = (input: {
   organizationId: input.organizationId,
   ownerUserId: input.userId,
   teamId: input.teamId,
+  transferredAt: null,
 })
 
 /** Every provider connection owned by this person in the selected team. */
@@ -147,25 +148,34 @@ export const disconnectOwnedCommsConnection = async (
     throw new CommsConnectionManagementError('CONNECTION_NOT_FOUND')
   }
 
-  if (connection.credential) {
-    try {
-      const connector = resolveConnector(connection.provider)
-      await connector.disconnect(
-        buildCommsConnectorContext(connection, input.encryptionSecret),
-      )
-    } catch (error) {
-      options.onProviderRevokeError?.(error)
+  await prisma.$transaction(async (tx) => {
+    if (connection.provider === 'google' && connection.providerAccountId) {
+      // Google stops the mailbox watch and revokes a grant across this OAuth client.
+      // Serialize with the callback that installs a new owner for the same Google subject.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${connection.providerAccountId}, 0))`
     }
-  }
-
-  await prisma.$transaction([
-    prisma.commsConnectionCredential.deleteMany({
-      where: { connectionId: connection.id },
-    }),
-    prisma.commsConnection.update({
-      data: { status: 'disconnected' },
-      where: { id: connection.id },
-    }),
-  ])
+    await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${connection.id}::uuid FOR UPDATE`
+    const current = await tx.commsConnection.findFirst({
+      where: { id: input.connectionId, ...ownedWhere(input) }, include: { credential: true },
+    })
+    if (!current) throw new CommsConnectionManagementError('CONNECTION_NOT_FOUND')
+    const sharedGoogleGrant = current.provider === 'google' && Boolean(await tx.commsConnection.count({ where: {
+      id: { not: current.id }, provider: 'google', status: { not: 'disconnected' }, credential: { isNot: null },
+      OR: [{ externalUserId: { equals: current.externalUserId, mode: 'insensitive' } },
+        ...(current.providerAccountId ? [{ providerAccountId: current.providerAccountId }] : [])],
+    } }))
+    if (current.credential && !sharedGoogleGrant) {
+      try {
+        await resolveConnector(current.provider).disconnect(buildCommsConnectorContext(current, input.encryptionSecret))
+      } catch (error) {
+        options.onProviderRevokeError?.(error)
+      }
+    }
+    await tx.gmailMailboxTransfer.deleteMany({ where: { sourceId: current.id } })
+    await tx.gmailMailboxAgentAccess.deleteMany({ where: { connectionId: current.id } })
+    await tx.commsConnectionCredential.deleteMany({ where: { connectionId: current.id } })
+    await tx.commsConnection.update({ data: { status: 'disconnected', authorizationRevision: { increment: 1 } },
+      where: { id: current.id } })
+  }, { timeout: 30_000 })
   return { connectionId: connection.id, provider: connection.provider }
 }

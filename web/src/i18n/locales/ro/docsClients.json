@@ -184,7 +184,8 @@
       "Administratorii conectează canalele; oricine din echipă poate răspunde, atribui și rezolva.",
       "Un agent trimite doar un număr limitat de răspunsuri automate pe oră și pe zi către o singură conversație, apoi se oprește și spune acest lucru.",
       "Facebook și Instagram permit un răspuns doar în 24 de ore de la ultimul mesaj al clientului. Caseta de răspuns vă spune când s-a închis această fereastră.",
-      "Cutiile poștale conectate în numele dumneavoastră se află sub <strong>Căsuțe de e-mail</strong> în același meniu. Sunt e-mailul dumneavoastră personal, nu căsuța de intrare a echipei."
+      "În Clienți, deschideți Mesaje primite → Conturi. Cutiile poștale personale apar lângă canalele echipei. Deschideți setările unei cutii poștale din meniul acesteia.",
+      "În setările căsuței poștale poți da acces unui anumit agent, poți transfera proprietatea altei persoane sau poți permite echipei să citească mesajele și atașamentele existente și viitoare. Noul proprietar al contului Gmail trebuie să se conecteze. Trimiterea din căsuța echipei se activează separat."
     ]
   }
 }

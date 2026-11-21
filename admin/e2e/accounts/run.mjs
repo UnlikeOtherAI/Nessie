@@ -6,7 +6,7 @@
 //
 // One account in each store (seed.mjs), then every screen the accounts read
 // model feeds, at 1280 and 390 px: each tab of Connected accounts, an account's
-// page of every kind with Agents with access, Check access and Used in, both
+// page of every kind with agent grants and account dependencies, both
 // scopes of Company connections and a company account's page, and the
 // Integrations pages. Each screen is asserted by what a person reads on it,
 // and a page error anywhere fails the run. Screenshots land in
@@ -22,7 +22,7 @@ import { resolve } from 'node:path'
 
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
-import { seedTeam } from '../navigation/lib/seed.mjs'
+import { call, seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { seedAccounts } from './seed.mjs'
 
@@ -84,14 +84,18 @@ const scrollToEnd = (page) => seen(page, 'What stops working if this account goe
 const has = async (page, text) => (await seen(page, text).count()) > 0
 
 const walkSettings = async (page, viewport, accounts) => {
-  await visit(page, '/settings/accounts', seen(page, accounts.labels.google))
+  await visit(page, '/settings/accounts', seen(page, accounts.labels.personal))
   check(await has(page, accounts.labels.personal), `${viewport}: Mail and calendar lists the other provider’s mailbox`)
-  check(await has(page, 'Google Workspace'), `${viewport}: a Google account is named by its service`)
+  const googleSettings = page.getByRole('link', { name: 'Manage Google services' })
+  await googleSettings.click()
+  await seen(page, accounts.labels.google).first().waitFor()
+  check(new URL(page.url()).pathname.endsWith('/settings/google'), `${viewport}: connected accounts links to the owner's Google accounts`)
+  await visit(page, '/settings/accounts', seen(page, accounts.labels.personal))
   await shot(page, viewport, '01-connected-accounts-mail')
   const tabs = [
     ['chat', seen(page, 'Stopped: sign in to Slack again.'), '02-chat'],
     ['tickets', seen(page, accounts.labels.jira), '03-tickets'],
-    ['browsers', seen(page, 'Your account'), '04-browsers'],
+    ['browsers', seen(page, 'View your connected browsers, cloud browser pricing and saved website sign-ins.'), '04-browsers'],
     ['ai', seen(page, accounts.labels.plan), '05-ai-plans'],
     ['apps', seen(page, 'Browse apps'), '06-apps'],
   ]
@@ -102,8 +106,8 @@ const walkSettings = async (page, viewport, accounts) => {
   check(true, `${viewport}: every Connected accounts tab lists its own accounts`)
 
   await visit(page, `/settings/accounts/comms:${accounts.ids.google}`, heading(page, accounts.labels.google))
-  check(await has(page, 'Permissions'), `${viewport}: a Google account keeps its Permissions`)
-  check(await has(page, 'Acting on your behalf'), `${viewport}: and its standing send permissions`)
+  await page.getByRole('heading', { exact: true, name: 'Permissions' }).waitFor()
+  check(!await has(page, 'Calendar assistance'), `${viewport}: a read-only Gmail grant has no standing calendar assistance`)
   check(
     (await page.getByRole('heading', { exact: true, name: 'Permissions' }).count()) === 1,
     `${viewport}: its Permissions are headed once`,
@@ -116,13 +120,7 @@ const walkSettings = async (page, viewport, accounts) => {
   await seen(page, 'Mailbox tools').first().waitFor({ timeout: 60_000 })
   check(await has(page, 'Used in'), `${viewport}: an account says what depends on it`)
   await shot(page, viewport, '08-mailbox-account')
-  await page.locator('[data-testid="check-access"] select').first().selectOption(accounts.agent.id)
-  const steps = page.getByRole('list', { name: 'Access steps' })
-  await steps.waitFor({ timeout: 60_000 })
-  check(await has(page, 'Stops here'), `${viewport}: Check access names the step that stops it`)
-  check(await has(page, 'Also stops it'), `${viewport}: and a later step that also fails says so`)
-  await steps.scrollIntoViewIfNeeded()
-  await shot(page, viewport, '09-check-access')
+  check(await page.getByTestId('check-access').count() === 0, `${viewport}: a local account owner cannot open the system administrator's access diagnostic`)
 
   await visit(page, `/settings/accounts/ai-plan:${accounts.ids.plan}`, heading(page, accounts.labels.plan))
   check(await has(page, 'Out of quota'), `${viewport}: an AI plan out of quota says so`)
@@ -130,10 +128,10 @@ const walkSettings = async (page, viewport, accounts) => {
 }
 
 const walkCompany = async (page, viewport, accounts) => {
-  // One page: the working team's accounts and the whole organisation's, in the one list.
-  await visit(page, '/admin/connections', seen(page, 'The company’s cloud browser account'))
-  check(true, `${viewport}: the company’s own account is listed`)
-  check(await has(page, accounts.labels.shared), `${viewport}: the team’s shared mailbox is listed beside it`)
+  await visit(page, '/admin/connections', seen(page, accounts.labels.shared))
+  check(await has(page, accounts.labels.shared), `${viewport}: the selected team’s shared mailbox is listed`)
+  check(!await has(page, 'The company’s cloud browser account'),
+    `${viewport}: instance browser credentials stay out of the team’s account list`)
   check(await page.getByRole('combobox', { name: /Scope|Whose/ }).count() === 0, `${viewport}: nothing chooses whose connections to show`)
   await shot(page, viewport, '11-company-connections')
   await visit(page, `/admin/connections/mailbox:${accounts.ids.shared}`, heading(page, accounts.labels.shared))
@@ -142,7 +140,7 @@ const walkCompany = async (page, viewport, accounts) => {
   await shot(page, viewport, '13-company-account')
 }
 
-const walkIntegrations = async (page, viewport) => {
+const walkIntegrations = async (page, viewport, accounts) => {
   const slugs = viewport === 'phone' ? PHONE_INTEGRATIONS : Object.keys(INTEGRATIONS)
   for (const slug of slugs) {
     await visit(page, `/admin/apps/integrations/${slug}`, heading(page, INTEGRATIONS[slug]))
@@ -153,9 +151,10 @@ const walkIntegrations = async (page, viewport) => {
     await shot(page, viewport, `14-integration-${slug}`)
   }
   await visit(page, '/admin/apps/integrations/google-workspace', heading(page, 'Google Workspace'))
-  for (const label of ['Read mail', 'Send mail', 'Calendar', 'Meet', 'Other email provider']) {
-    check(await has(page, label), `${viewport}: Google Workspace offers ${label}`)
-  }
+  await page.getByRole('link', { exact: true, name: 'Manage Google services' }).click()
+  await heading(page, 'Google').waitFor()
+  await seen(page, accounts.labels.google).first().waitFor()
+  check(true, `${viewport}: the integration opens the owner's Google account settings`)
 }
 
 const walk = async (browser, seed, accounts, viewport) => {
@@ -164,10 +163,12 @@ const walk = async (browser, seed, accounts, viewport) => {
   try {
     console.log(`\n${viewport}`)
     await page.goto(`${ADMIN_URL}/settings/accounts`, { waitUntil: 'domcontentloaded' })
-    await seen(page, accounts.labels.google).first().waitFor({ timeout: 120_000 })
+    await seen(page, accounts.labels.personal).first().waitFor({ timeout: 120_000 })
+    const capability = await call('/api/accounts/access-check-capability', { token: seed.token })
+    check(capability.allowed === false, `${viewport}: the server denies system administrator diagnostics to the local fixture user`)
     await walkSettings(page, viewport, accounts)
     await walkCompany(page, viewport, accounts)
-    await walkIntegrations(page, viewport)
+    await walkIntegrations(page, viewport, accounts)
     check(errors.length === 0, `${viewport}: no page errors${errors.length ? ` (${errors.join(' | ')})` : ''}`)
   } finally {
     await context.close()

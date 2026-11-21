@@ -184,7 +184,8 @@
       "Administratori povezuju kanale; svako u timu može da odgovara, dodeljuje i rešava.",
       "Agent šalje ograničen broj automatskih odgovora na sat i na dan jednom razgovoru, pa pauzira i to kaže.",
       "Facebook i Instagram dozvoljavaju odgovor samo u roku od 24 sata od poslednje poruke kupca. Polje za odgovor vam kaže kada je taj rok istekao.",
-      "Sandučad povezana kao vi nalaze se pod <strong>Sandučići</strong> u istom meniju. To je vaša lična pošta, a ne inbox tima."
+      "У одељку Клијенти отворите Примљено → Налози. Ваши лични поштански сандучићи приказују се поред канала тима. Подешавања сандучета отворите из његовог менија.",
+      "У подешавањима поштанског сандучета можете да дате приступ одређеном агенту, пренесете власништво на другу особу или дозволите тиму да чита постојеће и будуће поруке и прилоге. Нови власник Gmail налога мора да се пријави. Слање из тимског сандучета укључује се засебно."
     ]
   }
 }

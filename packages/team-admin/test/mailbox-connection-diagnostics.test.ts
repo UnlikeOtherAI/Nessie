@@ -218,6 +218,7 @@ const prismaStub = (captured: { where?: unknown }) => ({
       return []
     },
   },
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   teamMember: { findFirst: async () => ({ teamId: 'team-1' }) },
 }) as unknown as Parameters<typeof listManageableMailboxConnectionsForUser>[0]
 

@@ -1,6 +1,19 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
+import { GOOGLE_CAPABILITIES, capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
 import { MailboxConnectionError } from './mailbox-connections.js'
+
+/** A Google connection with an authorized Gmail capability can offer per-mailbox agent grants. */
+export const hasGmailMailboxScopes = (value: unknown): boolean => {
+  if (!Array.isArray(value)) return false
+  const scopes = value.filter((scope): scope is string => typeof scope === 'string')
+  return GOOGLE_CAPABILITIES.some(capability => capability.id.startsWith('gmail.')
+    && capabilityIsGranted(capability.id, scopes))
+}
 
 /** The org assistant delegates only the private mailbox owner's identity. */
 export const mailboxPersonalAssistantWhere = (ownerUserId: string): Prisma.AgentWhereInput => ({
@@ -14,23 +27,65 @@ export const setMailboxAgentAccess = async (
   input: {
     organizationId: string
     connectionId: string
+    source?: 'mailbox' | 'gmail'
     agentId: string
     grantedByUserId: string
+    teamId: string
+    actorContext?: AuthorizedActionContext
     allowed: boolean
   },
 ): Promise<void> => prisma.$transaction(async (tx) => {
-  // Ownership transfer uses this same lock before clearing the prior grants.
-  await tx.$queryRaw`SELECT id FROM mailbox_connections
-    WHERE id = ${input.connectionId}::uuid AND organization_id = ${input.organizationId}::uuid FOR UPDATE`
-  const connection = await tx.mailboxConnection.findFirst({
-    where: { id: input.connectionId, organizationId: input.organizationId },
-    select: { ownerUserId: true, teamId: true },
-  })
+  const gmail = input.source === 'gmail'
+  const select = { ownerUserId: true, teamId: true }
+  const where = { id: input.connectionId, organizationId: input.organizationId }
+  // Serialize with ownership changes and disconnects on the source row.
+  if (gmail) {
+    await tx.$queryRaw`SELECT id FROM comms_connections
+      WHERE id = ${input.connectionId}::uuid AND organization_id = ${input.organizationId}::uuid FOR UPDATE`
+  } else {
+    await tx.$queryRaw`SELECT id FROM mailbox_connections
+      WHERE id = ${input.connectionId}::uuid AND organization_id = ${input.organizationId}::uuid FOR UPDATE`
+  }
+  const connection = gmail
+    ? await tx.commsConnection.findFirst({ where: {
+      ...where, provider: 'google', ownerUserId: input.grantedByUserId,
+      teamId: input.teamId, status: { not: 'disconnected' },
+    }, select: { ...select, grantedScopes: true } })
+    : await tx.mailboxConnection.findFirst({ where, select })
   if (!connection) throw new MailboxConnectionError('connection_not_found', 'That mailbox was not found.')
+  if (gmail && input.allowed && (!('grantedScopes' in connection) || !hasGmailMailboxScopes(connection.grantedScopes))) {
+    throw new MailboxConnectionError('not_permitted', 'Connect Gmail before granting mailbox access.')
+  }
   if (connection.ownerUserId && connection.ownerUserId !== input.grantedByUserId) {
     throw new MailboxConnectionError('not_permitted', 'Only this mailbox’s owner can change its agent access.')
   }
+  if (connection.teamId && connection.teamId !== input.teamId) {
+    throw new MailboxConnectionError('connection_not_found', 'That mailbox was not found.')
+  }
+  const organization = await tx.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  const uoaMembershipVerified = Boolean(organization?.externalOrgId)
+  if (uoaMembershipVerified) {
+    const actor = input.actorContext
+    if (!actor || actor.actor.actorType !== 'user' || actor.actor.actorId !== input.grantedByUserId
+      || actor.tenant.organizationId !== input.organizationId || selectedTeamIdOf(actor.tenant) !== input.teamId) {
+      throw new MailboxConnectionError('not_permitted', 'Your current team access is required.')
+    }
+    const decision = await consumeActorHumanAuthority(tx, actor)
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !decision.entitlements.teamIds.includes(input.teamId)
+      || (!connection.ownerUserId && connection.teamId && !['owner', 'admin'].includes(decision.entitlements.organizationRole))) {
+      throw new MailboxConnectionError('not_permitted', 'Your current team access is required.')
+    }
+  }
   if (!input.allowed) {
+    if (gmail) {
+      await tx.gmailMailboxAgentAccess.deleteMany({ where: {
+        connectionId: input.connectionId, agentId: input.agentId, ownerUserId: input.grantedByUserId,
+      } })
+      return
+    }
     await tx.mailboxConnectionAgentAccess.deleteMany({
       where: { agentId: input.agentId, connectionId: input.connectionId, organizationId: input.organizationId },
     })
@@ -40,11 +95,22 @@ export const setMailboxAgentAccess = async (
     select: { id: true },
     where: {
       id: input.agentId, organizationId: input.organizationId, deletedAt: null,
-      OR: [{ systemManaged: false }, ...(connection.ownerUserId
+      OR: [buildVisibleAgentWhere({
+        organizationId: input.organizationId, teamId: input.teamId,
+        userId: input.grantedByUserId, uoaMembershipVerified,
+      }), ...(connection.ownerUserId
         ? [mailboxPersonalAssistantWhere(connection.ownerUserId)] : [])],
     },
   })
   if (!agent) throw new MailboxConnectionError('agent_not_found', 'That agent cannot use this mailbox.')
+  if (gmail) {
+    const pair = { connectionId: input.connectionId, agentId: input.agentId }
+    await tx.gmailMailboxAgentAccess.upsert({
+      create: { ...pair, ownerUserId: input.grantedByUserId }, update: {},
+      where: { connectionId_agentId: pair },
+    })
+    return
+  }
   await tx.mailboxConnectionAgentAccess.upsert({
     create: {
       agentId: input.agentId, connectionId: input.connectionId,

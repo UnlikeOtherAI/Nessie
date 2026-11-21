@@ -26,6 +26,7 @@ export const mailAutomationAgentAuthorized = async (
     const native = await prisma.commsConnection.findFirst({ where: {
       id: input.accountId, organizationId: input.organizationId, teamId: input.teamId,
       ownerUserId: input.ownerUserId, provider: 'google', status: 'active',
+      mailboxAgentAccess: { some: { agentId: input.agentId, ownerUserId: input.ownerUserId } },
     }, select: { grantedScopes: true, disabledCapabilities: true } })
     return Boolean(native && capabilityIsGranted('gmail.read', Array.isArray(native.grantedScopes)
       ? native.grantedScopes.filter((value): value is string => typeof value === 'string') : [])

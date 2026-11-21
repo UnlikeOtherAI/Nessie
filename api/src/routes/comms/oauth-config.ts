@@ -233,6 +233,7 @@ export type BuildAuthorizeUrlInput = {
    * new, and a re-prompt is a visible cost to the person, so callers opt in.
    */
   forceConsent?: boolean
+  separateGrant?: boolean
   /**
    * Pre-select the account being re-authorized, so adding a scope to one of
    * two linked accounts does not silently land on the other. Advisory only:
@@ -255,6 +256,7 @@ export const buildAuthorizeUrl = (input: BuildAuthorizeUrlInput): string => {
   for (const [key, value] of Object.entries(config.extraParams)) {
     params.set(key, value)
   }
+  if (input.separateGrant) params.delete('include_granted_scopes')
   if (input.forceConsent) {
     params.set('prompt', 'consent')
   }

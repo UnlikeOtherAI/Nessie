@@ -87,6 +87,7 @@ export const AT_REST_SECRET_PURPOSE = {
   executorSessionAnswer: 'executor.session-answer',
   kelpieJob: 'kelpie.job',
   mailboxCredential: 'mailbox.credential',
+  mailboxShare: 'mailbox.share-pending',
   localInferenceAttempt: 'local-inference.attempt',
   mcpCredential: 'mcp.credential',
   mcpOauth: 'mcp.oauth',

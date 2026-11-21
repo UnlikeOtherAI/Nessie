@@ -115,6 +115,7 @@ export type CommsIncrementalSweepJobPayload = z.infer<
  * key so replicas do not double-run the sweep.
  */
 export const CommsSubscriptionsRenewJobPayloadSchema = z.object({
+  connectionId: z.string().uuid().optional(),
   withinMs: z.number().int().positive().optional(),
 })
 export type CommsSubscriptionsRenewJobPayload = z.infer<
@@ -273,6 +274,8 @@ export const CommsConnectionStartRequestSchema = z.object({
    * Capability ids to request, from the provider's catalog: Google's or
    * Microsoft's. The route parses them against the one for its provider.
    */
+  /** Accepted only on a fresh Google sign-in by the named transfer recipient. */
+  mailboxTransferId: z.string().uuid().optional(),
   capabilities: z.union([GoogleCapabilityListSchema, MicrosoftCapabilityListSchema]).optional(),
   /**
    * The address the person entered before provider discovery. It is advisory

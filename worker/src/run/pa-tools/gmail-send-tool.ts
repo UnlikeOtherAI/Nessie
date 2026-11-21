@@ -1,10 +1,10 @@
+import { recordPrivateMailRead } from './mail-presentation-access.js'
 import { sendDraftForUser } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   explainGoogleFailure,
-  recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
 import { resolveRunTeamId } from './access.js'
@@ -36,7 +36,7 @@ export const runGmailDraftSendTool = async (
   if (!draft) {
     throw new Error('I cannot find that draft.')
   }
-  recordGoogleRead(context, draft.ownerUserId)
+  recordPrivateMailRead(context, draft.ownerUserId)
 
   const authorizeAgentSend = () => hasConsumedGmailSendApproval(context, args, userId)
   if (!await authorizeAgentSend()) {
@@ -58,6 +58,7 @@ export const runGmailDraftSendTool = async (
         teamId: resolveRunTeamId(context),
         userId,
         draftActionId: args.draftId,
+        gmailAgentId: context.agentId,
         ...(args.expectedFingerprint ? { expectedFingerprint: args.expectedFingerprint } : {}),
         authorizeAgentSend,
       },

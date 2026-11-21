@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import {
   CardPostToolInputSchema,
   CardPostToolOutputSchema,
@@ -149,7 +150,7 @@ const assertPreparedActions = (input: CardPostToolInput): void => {
 export const runCardPostTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
-  trusted?: { mailCompose: MailComposeCardRecord },
+  trusted?: { mailCompose: MailComposeCardRecord; authorizePost: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<ToolExecutionResult> => {
   const parsed = CardPostToolInputSchema.safeParse(input)
   if (!parsed.success) {
@@ -177,7 +178,7 @@ export const runCardPostTool = async (
     expiresAt,
     ...(args.prepared && Object.keys(args.prepared).length > 0 ? { preparedActions: args.prepared } : {}),
     respondentUserIds,
-    ...(trusted ? { mailCompose: trusted.mailCompose } : {}),
+    ...(trusted ? { mailCompose: trusted.mailCompose, authorizePost: trusted.authorizePost } : {}),
   })
 
   const output = CardPostToolOutputSchema.parse({

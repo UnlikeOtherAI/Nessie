@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { GoogleResponseTooLargeError, type GmailMessageDetail } from '@nessie/comms-google'
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { parseOrganizationId } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -20,7 +21,7 @@ const makeContext = (
   prisma: Record<string, unknown> = {},
   effectiveUserId: string | null = USER,
 ) => {
-  const consumed: Array<{ scopeId: string; scopeType: string }> = []
+  const consumed = createConsumedSourceSink()
   const context = {
     agentId: 'agent-1',
     agentKind: 'personal_assistant',
@@ -31,11 +32,25 @@ const makeContext = (
         roles: [],
       },
       actionContext: { effectiveUserId, purpose: 'chat', requestId: 'test' },
-      tenant: { organizationId: parseOrganizationId(ORGANIZATION) },
+      tenant: { organizationId: parseOrganizationId(ORGANIZATION), teamId: TEAM },
     },
     channel: { id: 'channel-1', organizationId: parseOrganizationId(ORGANIZATION), owningTeamId: TEAM },
-    consumedSources: { add: (source: { scopeId: string; scopeType: string }) => consumed.push(source) },
-    prisma,
+    consumedSources: consumed,
+    prisma: {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+      teamMember: { findUnique: async () => ({ id: TEAM }) },
+      organizationMember: { findFirst: async () => ({ id: USER }) },
+      commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
+        assert.deepEqual(query.where, { id: credential.id, organizationId: ORGANIZATION, teamId: TEAM,
+          ownerUserId: USER, provider: 'google', status: 'active',
+          mailboxAgentAccess: { some: { agentId: 'agent-1', ownerUserId: USER } } })
+        return { id: credential.id, ownerUserId: USER, disabledCapabilities: [],
+          grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'] }
+      } },
+      ...prisma,
+    },
     realtimeTransport: {},
     run: { id: 'run-1', messageId: 'message-1', threadId: 'thread-1' },
     toolCallId: null,
@@ -44,6 +59,7 @@ const makeContext = (
 }
 
 const credential = {
+  id: 'connection-1',
   credential: { accessToken: 'access-token' },
   externalUserId: 'person@example.com',
   ownerUserId: USER,
@@ -66,7 +82,7 @@ test('lists labels through gmail.read and records the mailbox owner', async () =
   const result = await runGmailLabelsListTool(context, {}, dependencies)
 
   assert.deepEqual(capabilities, ['gmail.read'])
-  assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+  assert.deepEqual(consumed.list(), [{ scopeId: USER, scopeType: 'user' }])
   assert.match(result.outputPreview, /Receipts/)
 })
 
@@ -99,7 +115,7 @@ test('applies labels and archives through one gmail.modify mutation', async () =
     removeLabelIds: ['Label_123', 'INBOX'],
     threadId: 'thread-123',
   }])
-  assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+  assert.deepEqual(consumed.list(), [{ scopeId: USER, scopeType: 'user' }])
   assert.equal(result.outputPreview, JSON.stringify({
     threadId: 'thread-123',
     applied: ['STARRED'],
@@ -155,13 +171,14 @@ test('refuses a gmail.read-only connection and requests gmail.modify', async () 
 
   assert.deepEqual(credentialQuery, {
     organizationId: ORGANIZATION,
+    mailboxAgentAccess: { some: { agentId: 'agent-1', ownerUserId: USER } },
     ownerUserId: USER,
     provider: 'google',
     status: { not: 'disconnected' },
     // Only an account connected in the run's team.
     teamId: TEAM,
   })
-  assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+  assert.deepEqual(consumed.list(), [{ scopeId: USER, scopeType: 'user' }])
 })
 
 test('does not expose unexpected Google failures as grant-card errors', async () => {
@@ -243,7 +260,7 @@ test('refuses an attachment over 25 MiB from its listed size, before fetching a 
   assert.equal(fetched, false)
   assert.deepEqual(capabilities, ['gmail.read'])
   // A read of the mailbox: its owner is stamped before anything was fetched.
-  assert.deepEqual(consumed, [{ scopeId: USER, scopeType: 'user' }])
+  assert.deepEqual(consumed.list(), [{ scopeId: USER, scopeType: 'user' }])
 })
 
 test('asks Gmail for at most 25 MiB, and says so when the response outgrows it', async () => {

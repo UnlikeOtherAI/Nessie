@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { captureCommsSourceAuthority } from './comms-source-authority.js'
 import {
   ImapError,
@@ -435,14 +436,27 @@ export const listMailboxConnectionsForUser = async (
   prisma: PrismaClient,
   input: { organizationId: string; actor: ActingMember },
 ): Promise<MailboxConnectionRecord[]> => {
-  const member = MANAGER_ROLES.has(input.actor.role) || Boolean(await prisma.teamMember.findFirst({
-    select: { teamId: true },
-    where: {
-      teamId: input.actor.teamId,
-      team: { project: { organizationId: input.organizationId } },
-      userId: input.actor.userId,
-    },
-  }))
+  const org = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  let member = false
+  if (org?.externalOrgId) {
+    const actor = input.actor.sourceActor
+    if (actor?.actor.actorId === input.actor.userId && actor.tenant.organizationId === input.organizationId
+      && actor.tenant.teamId === input.actor.teamId) {
+      const decision = await consumeActorHumanAuthority(prisma, actor)
+      member = decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+        && decision.entitlements.teamIds.includes(input.actor.teamId)
+    }
+  } else if (org) {
+    member = MANAGER_ROLES.has(input.actor.role) || Boolean(await prisma.teamMember.findFirst({
+      select: { teamId: true },
+      where: {
+        teamId: input.actor.teamId, team: { project: { organizationId: input.organizationId } },
+        userId: input.actor.userId,
+      },
+    }))
+  }
   const teamWhere: Prisma.MailboxConnectionWhereInput = member
     ? { teamId: input.actor.teamId }
     : { id: { in: [] } }

@@ -1,3 +1,4 @@
+import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
 import { createHash } from 'node:crypto'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
@@ -23,7 +24,6 @@ import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import {
   explainGoogleFailure,
-  recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
 import { resolveRunTeamId } from './access.js'
@@ -137,6 +137,7 @@ const credentialFor = async (
 ) => {
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
+      gmailAgentId: context.agentId,
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId(context),
       userId,
@@ -158,7 +159,7 @@ export const runGmailSearchTool = async (
   const credential = await credentialFor(context, 'gmail.read', userId)
   // Stamp the basis BEFORE the read returns: the obligation is on the read, and
   // a throw after a successful fetch would otherwise leave the run unrestricted.
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
 
   const threads = await searchGmailThreads(
     gmailFetch,
@@ -168,6 +169,7 @@ export const runGmailSearchTool = async (
       ...(args.maxResults ? { maxResults: args.maxResults } : {}),
     },
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const outputPreview = serializeMailboxResult(threads, {
     what: 'search result',
     delegateTask: `Search the mailbox for ${args.query ?? 'recent mail'} and `
@@ -194,12 +196,13 @@ export const runGmailThreadReadTool = async (
   const args = ThreadSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const messages = await getGmailThread(
     gmailFetch,
     credential.credential.accessToken,
     args.threadId,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const outputPreview = serializeMailboxResult(messages, {
     what: 'thread',
     delegateTask: `Read Gmail thread ${args.threadId} with gmail_thread_read `
@@ -227,12 +230,13 @@ export const runGmailMessageReadTool = async (
   const args = MessageSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const message = await getGmailMessage(
     gmailFetch,
     credential.credential.accessToken,
     args.messageId,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const outputPreview = serializeMailboxResult(message, {
     what: 'message',
     delegateTask: `Read Gmail message ${args.messageId} with `
@@ -263,32 +267,30 @@ export const postGmailDraftDoorway = async (
   context: BuiltinToolRuntimeContext,
   action: GmailDraftActionRecord,
 ): Promise<string | null> => {
-  recordGoogleRead(context, action.ownerUserId)
+  recordPrivateMailRead(context, action.ownerUserId)
   const runContext = context.runContext
   if (!runContext) return null
+  const pointer = { accountId: action.connectionId, draftId: action.id, mode: 'compose', source: 'gmail' } as const
+  const prepare = () => prepareMailPresentation(context, pointer)
+  const access = await prepare()
   if (runContext.mailAutomation) {
     runContext.mailAutomationNeedsAttention = true
-    runContext.deferredMailDoorway = {
-      accountId: action.connectionId, draftId: action.id, mode: 'compose', source: 'gmail',
-    }
+    runContext.deferredMailDoorway = { pointer, prepare }
     return null
   }
-  const message = await createAgentMessage(context.prisma, runContext, {
-    agentId: context.agentId,
-    content: 'Draft ready. Open Mail to review and send it.',
-    metadata: {
-      mailSurfaceDoorway: {
-        accountId: action.connectionId,
-        draftId: action.id,
-        mode: 'compose',
-        source: 'gmail',
-      },
-    },
-    role: 'assistant',
-    threadId: context.run.threadId,
-    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
+  const message = await context.prisma.$transaction(async tx => {
+    await access.authorizePost(tx)
+    const created = await createAgentMessage(tx, runContext, {
+      agentId: context.agentId,
+      content: 'Draft ready. Open Mail to review and send it.',
+      metadata: { mailSurfaceDoorway: pointer },
+      role: 'assistant',
+      threadId: context.run.threadId,
+      ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
+    })
+    await attachDraftMessage(tx, action.id, created.id)
+    return created
   })
-  await attachDraftMessage(context.prisma, action.id, message.id)
   const reply = runContext.replyRootMessageId
     ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
     : undefined
@@ -314,6 +316,7 @@ export const runGmailDraftCreateTool = async (
     const action = await composeDraftForUser(
       context.prisma,
       {
+        gmailAgentId: context.agentId,
         organizationId: context.channel.organizationId,
         idempotencyKey: gmailDraftCreateIdempotencyKey(context, args),
         teamId: resolveRunTeamId(context),
@@ -359,6 +362,7 @@ export const runGmailDraftUpdateTool = async (
     const action = await updateDraftForUser(
       context.prisma,
       {
+        gmailAgentId: context.agentId,
         organizationId: context.channel.organizationId,
         teamId: resolveRunTeamId(context),
         userId,

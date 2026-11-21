@@ -21,7 +21,8 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
   if (userId) {
     for (const capabilityId of new Set(tools.flatMap(tool => tool.googleCapability ? [tool.googleCapability] : []))) {
       try {
-        await selectUserGoogleConnection(prisma, { organizationId, teamId, userId, capabilityId,
+        await selectUserGoogleConnection(prisma, {
+          gmailAgentId: context.agent.id, organizationId, teamId, userId, capabilityId,
           requiredScopes: getGoogleCapability(capabilityId).scopes })
         return true
       } catch (error) {

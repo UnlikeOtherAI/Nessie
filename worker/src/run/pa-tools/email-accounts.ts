@@ -247,6 +247,7 @@ export const runEmailAccountAgentAccessTool = async (
     organizationId: member.organizationId,
   })
   await setMailboxAgentAccess(context.prisma, {
+    actorContext: member.actorContext, teamId: member.teamId,
     agentId,
     allowed: args.allowed,
     connectionId,

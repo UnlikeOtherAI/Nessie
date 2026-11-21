@@ -184,7 +184,8 @@
       "Administratoren verbinden Kanäle; jede Person im Team kann antworten, zuweisen und lösen.",
       "Ein Agent sendet pro Stunde und pro Tag nur eine begrenzte Anzahl automatischer Antworten an eine Unterhaltung, pausiert dann und sagt das.",
       "Facebook und Instagram erlauben eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Das Antwortfeld zeigt Ihnen, wann dieses Fenster geschlossen ist.",
-      "Postfächer, die Sie selbst verbunden haben, finden Sie unter <strong>Postfächer</strong> im selben Menü. Es ist Ihre eigene Post, nicht der Posteingang des Teams."
+      "Öffne unter Kunden den Posteingang und dann Konten. Deine persönlichen Postfächer stehen neben den Teamkanälen. Die Einstellungen eines Postfachs erreichst du über sein Menü.",
+      "In den Postfacheinstellungen kannst du einem bestimmten Agenten Zugriff geben, das Postfach einer anderen Person übertragen oder dem Team Zugriff auf bisherige und künftige Nachrichten und Anhänge geben. Wer ein Gmail-Postfach übernimmt, muss sich bei Google anmelden. Der Versand aus dem Teampostfach wird separat aktiviert."
     ]
   }
 }
