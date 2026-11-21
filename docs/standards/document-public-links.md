@@ -1,6 +1,6 @@
 # Documents shared by link
 
-The document's **Share by link** control creates a URL anyone can open without an account. Each document has one active link. **Stop sharing** revokes that token, and sharing again issues a new one. Treat the whole URL as a bearer credential.
+The **Anyone with the link can view** switch in a document's Share dialog creates a URL anyone can open without an account. Each document has one active link. Turning the switch off, or **Stop sharing** in the settings list, revokes that token, and turning it on again issues a new one. Treat the whole URL as a bearer credential.
 
 ## Authority and lifetime
 
@@ -27,7 +27,7 @@ Keep the token out of logs, telemetry and error reports. The API redacts it from
 
 ## Admin surfaces
 
-- In **Documents**, a row marked **Shared by link** opens the ordinary document. Its **Sharing…** dialog is the place to view or change public access, copy the public URL or stop sharing. The ordinary **Copy link** and **Share link** actions use the signed-in document address.
+- In **Documents**, a row marked **Shared by link** opens the ordinary document. Its **Sharing…** dialog, the same dialog from the Finder and from the open document's header, is the place to view or change public access and copy the public URL; turning the switch off stops sharing. The ordinary **Copy link** and **Share link** actions use the signed-in document address.
 - **Security › Document sharing** holds the organisation and team settings and lists the selected team's unrevoked links with who shared them and when. The list gives the reason a link is unavailable in `notOpening` (`policy`, `sensitivity` or `owner`). **Stop sharing** revokes the token from this list. The list response omits public URLs.
 - The management routes are `GET`, `POST` and `DELETE /api/knowledge-base/pages/:pageId/public-link` plus the administrator's `GET /api/knowledge-base/public-links`. The row badge uses `sharedByLink`. Composer sharing notices use the live [email media check](email-media.md#live-check-and-link-preview).
 

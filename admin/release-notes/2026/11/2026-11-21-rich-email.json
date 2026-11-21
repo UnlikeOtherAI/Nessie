@@ -5,7 +5,7 @@
     "Use Insert in Clients or connected mailbox compose to add a picture from your computer or Documents. You can give it a link.",
     "Add a video link or choose a video from Documents. The email shows a still with a play button that opens the video.",
     "Insert a document card in an email. Sending can turn on sharing by link if you have permission, and you can stop sharing in Documents.",
-    "Use Anyone with the link can view in a document’s Sharing dialog to give people access without an account. Owners and admins can review and revoke links in Security › Document sharing.",
+    "Turn on Anyone with the link can view in a document’s Share dialog to let people open it without an account; turn it off to stop the link working. Owners and admins see every shared document, and can stop any of them, in Security › Document sharing.",
     "Give your company signature a layout, logo, accent colour, divider, linked banner and small print. Use on every email address sets the company default, and individual addresses can make their own choice."
   ]
 }
