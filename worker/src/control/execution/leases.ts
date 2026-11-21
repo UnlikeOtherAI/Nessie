@@ -1,10 +1,6 @@
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueAbandonedMachineTermination } from './reclaim.js'
-import {
-  buildWorkflowInstanceOutput,
-  loadWorkflowInstanceState,
-  maybeContinueWorkflowForInstance,
-} from './workflow-continuation.js'
+import { reconcileAllocatedWorkflowStep } from './workflow-continuation.js'
 import type { ExecutionProvider } from './types.js'
 
 export const DEFAULT_LEASE_TTL_MS = 5 * 60_000
@@ -262,27 +258,13 @@ export const expireExecutionLeases = async (
       })
 
       if (result) {
-        const terminalInstance = await loadWorkflowInstanceState(prisma, lease.instanceId)
-        if (terminalInstance?.status === 'failed') {
-          await maybeContinueWorkflowForInstance(prisma, {
-            instance: terminalInstance,
-            output: buildWorkflowInstanceOutput({
-              errorMessage: terminalInstance.errorMessage,
-              instanceId: terminalInstance.id,
-              metadata: terminalInstance.metadata,
-              providerInstanceRef: terminalInstance.providerInstanceRef,
-              status: terminalInstance.status,
-            }),
-            success: false,
-            summary: terminalInstance.errorMessage ?? 'Execution environment lease expired.',
-          })
-        }
+        await reconcileAllocatedWorkflowStep(prisma, lease.instanceId)
         expiredCount += 1
       }
     } catch (error) {
       // Per lease, never per pass. The batch above is the *oldest* expired
       // leases, and a row that throws deterministically — an `enqueueQueueJob`
-      // that keeps failing, a `maybeContinueWorkflowForInstance` that throws on
+      // that keeps failing, a `reconcileAllocatedWorkflowStep` that throws on
       // a malformed workflow graph — leaves the predicate unchanged, so the next
       // pass reads the same batch and meets the same row first. Letting that
       // throw out of the loop would mean the sweep never gets past it: no lease

@@ -1,6 +1,5 @@
 import { Readable } from 'node:stream'
 
-import { Prisma } from '@prisma/client'
 import type { LedgerAttribution } from '@nessie/runtime'
 import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 import { canonicalHash, projectWorkbook } from '@nessie/spreadsheet'
@@ -62,7 +61,6 @@ export type SnapshotResult = {
 
 type RenderedWorkbook = {
   seq: number
-  batchesAtSnapshot: number
   bytes: Buffer
   xlsx: Buffer
   body: string
@@ -85,7 +83,6 @@ const renderAtHead = async (
     })
     return {
       seq: Number(head.headSeq),
-      batchesAtSnapshot: head.batchesSinceSnapshot,
       bytes: Buffer.from(workbook.model.toBytes()),
       // Synchronous in the binding, and ~4 s for a million cells — which is
       // why a large export belongs on the worker. At Nessie's caps this is
@@ -148,6 +145,7 @@ export const createSpreadsheetSnapshot = async (
       // Explicit null keeps a later snapshot caller from supplying authority
       // for earlier bytes whose head writer had no admitted identity.
       inferenceOrigin: rendered.inferenceOrigin ?? null,
+      spreadsheetSnapshotSeq: rendered.seq,
     })
   } catch (error) {
     // A committed version can outlive a lost acknowledgement. Only staged
@@ -180,21 +178,6 @@ export const createSpreadsheetSnapshot = async (
     rendered.bytes,
     true,
   ).catch(() => undefined)
-
-  await deps.prisma.$transaction(async (tx) => {
-    await lockSpreadsheetPage(tx as never, input.pageId)
-    // Batches that landed while the xlsx was being written still count as
-    // unsaved, so the decrement is by what was pending when the model was
-    // read rather than a reset to zero.
-    await tx.$executeRaw(Prisma.sql`
-      UPDATE spreadsheet_heads
-      SET snapshot_version_id = ${version.id}::uuid,
-          snapshot_seq = ${BigInt(rendered.seq)},
-          batches_since_snapshot = GREATEST(0, batches_since_snapshot - ${rendered.batchesAtSnapshot}),
-          updated_at = now()
-      WHERE page_id = ${input.pageId}::uuid
-    `)
-  })
 
   if (deps.publish) {
     await deps.publish('sheet.snapshot', {

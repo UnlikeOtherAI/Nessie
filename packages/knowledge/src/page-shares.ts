@@ -86,7 +86,7 @@ export const mapPageShare = (row: ShareRecord): KnowledgePageShareRow => ({
  * rather than bypassing it.
  */
 export const viewerHoldsPageShare = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   input: {
     organizationId: string
     actorType: 'user' | 'agent' | 'service'

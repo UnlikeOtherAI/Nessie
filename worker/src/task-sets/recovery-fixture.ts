@@ -21,7 +21,7 @@ export const seedTaskSetRecoveryFixture = async (t: TestContext) => {
     organizationId: organization.id, ownerUserId: user.id, name: 'Fixture',
   } })
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: user.id }, tenant: { organizationId: organization.id },
+    actor: { actorType: 'user', actorId: user.id }, tenant: { organizationId: organization.id, teamId: team.id },
     actionContext: { requestId: randomUUID(), effectiveUserId: user.id },
   })
   const sets: string[] = []

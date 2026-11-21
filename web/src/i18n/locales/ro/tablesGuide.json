@@ -34,7 +34,7 @@
         "Sub <strong>Unde este lista?</strong>, alegeți <strong>Încărcați un fișier</strong> pentru un fișier CSV sau Excel, ori <strong>Alegeți din Documente</strong>. Pentru un fișier Excel cu mai multe foi, alegeți una sub <strong>Ce foaie?</strong>.",
         "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late. Dacă fișierul nu are un rând de antete, dezactivați <strong>Primul rând conține antetele</strong>. Primul rând este atunci importat ca rând, iar coloanele se numesc Coloana 1, Coloana 2 și așa mai departe, până le redenumiți.",
         "Dați <strong>Numele tabelei</strong>, alegeți cine o poate vedea și modifica, și apăsați <strong>Importă</strong>.",
-        "Importul rulează în fundal. Puteți părăsi pagina; el continuă."
+        "Puteți părăsi pagina în timpul importului. Dacă pierdeți accesul la echipă, importul se oprește. Rândurile deja importate rămân în tabel."
       ],
       "after": [
         "Când se termină, Nessie spune câte rânduri au fost importate. Rândurile cu o valoare care nu încape în coloana lor sunt omise: <strong>Vezi motivul</strong> le enumeră pe fiecare cu motivul, iar <strong>Descarcă rândurile omise</strong> vi le dă ca fișier ca să le corectați.",
@@ -117,7 +117,7 @@
       "title": "Anulare și istoric",
       "items": [
         "Rândurile șterse, coloanele eliminate și tabelele șterse sunt păstrate 30 de zile și pot fi restaurate, indiferent dacă le-a șters o persoană sau un agent.",
-        "<strong>Istoric</strong>, din meniul <strong>Mai multe</strong> al tabelei, enumeră fiecare modificare, cea mai nouă primă: cine ce a schimbat și când. O intrare pentru rânduri șterse sau o coloană eliminată are <strong>Restaurează</strong>.",
+        "<strong>Istoric</strong>, din meniul <strong>Mai multe</strong> al tabelei, enumeră fiecare modificare, cea mai nouă primă: cine ce a schimbat și când. O intrare pentru rânduri șterse sau o coloană eliminată are <strong>Restaurează</strong>. Pentru modificările mai vechi, folosește butonul de la sfârșitul istoricului.",
         "<strong>Șterse recent</strong>, sub lista Tabele când are ceva, enumeră tabelele șterse cu <strong>Restaurează</strong>. Proprietarii și administratorii organizației pot de asemenea să <strong>Șteargă definitiv tot</strong>, lucru care nu poate fi anulat."
       ]
     },

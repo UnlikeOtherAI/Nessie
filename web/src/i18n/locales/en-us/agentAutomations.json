@@ -82,7 +82,8 @@
       "A scheduled run reports by exception. When there is nothing new, the agent may finish without posting.",
       "Triggers on your Personal Assistant are yours alone and post only in your own conversation with it.",
       "Built-in agents hold no triggers of their own; ask your Personal Assistant or one of your agents instead.",
-      "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>. Run the workflow in the designer to refresh the sample step outputs for your selected team.",
+      "Workflows and batch jobs live beside triggers in <strong>Admin</strong> → <strong>Automations</strong>. Run the workflow in the designer to refresh the sample step outputs for your selected team. Open a batch job in the team where you created it. The workflow catalog counts the installations you can see in the selected team.",
+      "If a workflow reaches a blocked step, it waits. An administrator can open the run and unblock or skip that step. Cancelling the run stops pending steps from starting.",
       "For conversations, approvals and stopping a run, see <conversations>working with an agent</conversations>."
     ]
   },

@@ -141,6 +141,7 @@ export const seedTeam = async (apiServer) => {
  */
 export const seedWorkflowFailureAlert = async (seed) => {
   const suffix = Date.now().toString(36)
+  const graph = { steps: [{ id: 'first', title: 'Read a value', type: 'tool', input: { toolName: 'state_get', key: 'sample' } }] }
   const readerEmail = `workflow-reader-${suffix}@example.com`
   const readerPassword = `workflow-reader-${suffix}-password`
   const reader = await call('/api/users', {
@@ -167,7 +168,7 @@ export const seedWorkflowFailureAlert = async (seed) => {
       data: {
         createdByActorId: me.user.id,
         createdByActorType: 'user',
-        graphJson: { steps: [] },
+        graphJson: graph,
         name: `Failed-run doorway ${suffix}`,
         organizationId: me.context.organizationId,
       },
@@ -183,6 +184,14 @@ export const seedWorkflowFailureAlert = async (seed) => {
         workflowTemplateVersion: 1,
       },
     })
+    const privateChannel = await prisma.channel.create({ data: {
+      organizationId: me.context.organizationId, projectId: seed.project.id, teamId: seed.team.id,
+      label: 'Private workflow', slug: `private-workflow-${suffix}`, visibility: 'private',
+    } })
+    const hidden = await prisma.workflowInstallation.create({ data: {
+      channelId: privateChannel.id, createdByActorId: me.user.id, createdByActorType: 'user',
+      organizationId: me.context.organizationId, workflowTemplateId: template.id, workflowTemplateVersion: 1,
+    } })
     const run = await prisma.workflowRun.create({
       data: {
         errorMessage: 'The workflow failed for navigation coverage.',
@@ -205,7 +214,15 @@ export const seedWorkflowFailureAlert = async (seed) => {
         workflowRunId: run.id,
       })),
     })
-    return { readerToken: readerSession.token, runId: run.id }
+    await prisma.workflowTemplate.createMany({ data: Array.from({ length: 11 }, (_, i) => ({
+      createdByActorId: me.user.id, createdByActorType: 'user', graphJson: graph,
+      name: `Catalog entry ${suffix} ${i}`, organizationId: me.context.organizationId,
+    })) })
+    const catalog = await request('/api/workflows?limit=10', { token: seed.token })
+    return {
+      installationId: installation.id, hiddenInstallationId: hidden.id, readerToken: readerSession.token, runId: run.id,
+      firstTemplate: catalog.data[0], nextCursor: catalog.meta.nextCursor,
+    }
   } finally {
     await prisma.$disconnect()
   }
