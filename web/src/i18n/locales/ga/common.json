@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Réitigh",
       "items": {
+        "newBusiness": {
+          "label": "Custaiméirí nua a bhuachan",
+          "summary": "Déanaimid faire ar gach tairiscint agus ar gach ceannaitheoir i do mhargadh; faigheann do dhíoltóirí cruinnithe in áirithe."
+        },
         "sales": {
           "label": "Roinn díolacháin",
           "summary": "Liostaí de chustaiméirí féideartha, an chéad teagmháil agus gach leanúint ar aghaidh ag gníomhairí; custaiméirí féideartha te chuig do dhaoine."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Réitigh",
+      "newBusiness": "Custaiméirí nua a bhuachan",
       "sales": "Roinn díolacháin",
       "crm": "CRM agus cainéil custaiméirí",
       "employees": "Fostaithe digiteacha",

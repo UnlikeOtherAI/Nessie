@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { canAccessAttachment } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
-import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
+import { attributionFromActorContext, readRasterDimensions, recordStorageTransferUsage, type FileService } from '@nessie/runtime'
 import {
   CreateSignatureFieldBodySchema,
   isAdminActor,
@@ -36,6 +36,8 @@ import {
 } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { readSignatureAddresses } from '../services/email-signature-addresses.js'
+import { accountViewer } from './accounts.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -60,6 +62,27 @@ const ERROR_STATUS: Record<EmailSignatureError['code'], number> = {
 const IMAGE_CACHE = 'public, max-age=86400'
 /** A signature picture is a logo, not a photo archive; buffering stays bounded. */
 const SIGNATURE_IMAGE_MAX_BYTES = 5 * 1024 * 1024
+
+const readSignatureImageDimensions = async (files: FileService,
+  attachment: { id: string; organizationId: string; mime: string; width: number | null; height: number | null }) => {
+  // An upload's animated decode can report the height of all frames stacked together.
+  const mayBeAnimated = /^image\/(gif|webp)(?:;|$)/i.test(attachment.mime)
+  if (!mayBeAnimated && attachment.width && attachment.height) {
+    return { width: attachment.width, height: attachment.height }
+  }
+  const opened = await files.openStream(attachment.id, attachment.organizationId,
+    { start: 0, end: SIGNATURE_IMAGE_MAX_BYTES - 1 })
+  if (!opened) return null
+  const chunks: Buffer[] = []
+  let length = 0
+  for await (const chunk of opened.stream) {
+    const bytes = Buffer.from(chunk)
+    length += bytes.length
+    if (length > SIGNATURE_IMAGE_MAX_BYTES) return null
+    chunks.push(bytes)
+  }
+  return readRasterDimensions(Buffer.concat(chunks, length))
+}
 
 export const registerEmailSignatureRoutes = (
   app: FastifyInstance,
@@ -96,7 +119,10 @@ export const registerEmailSignatureRoutes = (
     const actor = requirePerson(request, reply)
     if (!actor) return reply
     return createApiResponse(SignatureOverviewSchema.parse(await readSignatureOverview(prisma, {
-      canManage: isAdminActor(actor), organizationId: actor.tenant.organizationId })))
+      canManage: isAdminActor(actor), organizationId: actor.tenant.organizationId,
+      readAddresses: () => readSignatureAddresses(deps, actor, accountViewer(actor)),
+      onCoverageError: (error) => request.log.warn({ err: error }, '[email-signature] coverage unavailable'),
+      publicAssetUrl: deps.config.storage.publicAssetUrl })))
   })
 
   app.put('/api/email-signature/template', async (request, reply) => {
@@ -106,7 +132,7 @@ export const registerEmailSignatureRoutes = (
     if (!body) return reply
     // Saving publishes every picture the template shows, so each must be a
     // picture of this organisation that the saving admin may open themselves.
-    const ids = signatureTemplateAttachmentIds(body.bodyMarkdown)
+    const ids = signatureTemplateAttachmentIds(body.bodyMarkdown, body.design)
     const attachments = ids.length ? await prisma.attachment.findMany({ where: { id: { in: ids },
       organizationId: actor.tenant.organizationId } }) : []
     const unavailable: string[] = []
@@ -125,6 +151,11 @@ export const registerEmailSignatureRoutes = (
     }
     const organizationId = actor.tenant.organizationId
     const attribution = attributionFromActorContext(actor)
+    const dimensions = new Map<string, { width: number; height: number }>()
+    for (const attachment of attachments) {
+      const size = await readSignatureImageDimensions(fileService, attachment)
+      if (size) dimensions.set(attachment.id, size)
+    }
     const previousKeys = await readSignaturePublicKeys(prisma, organizationId)
     // Public copies are made — and read back anonymously — before the save, so a
     // saved template never links a copy a recipient cannot open. A store whose
@@ -170,7 +201,7 @@ export const registerEmailSignatureRoutes = (
       }
     }
     const saved = await saveSignatureTemplate(prisma, writer(actor),
-      { bodyMarkdown: body.bodyMarkdown, publishedAttachmentIds: ids, publicKeys })
+      { ...body, publishedAttachmentIds: ids, publicKeys, dimensions })
     await unpublishStaleSignaturePublicImages(prisma, fileService, { organizationId, attribution, previousKeys,
       onError: (publicKey, error) => request.log.error({ err: error, publicKey },
         '[email-signature] unpublish failed') })

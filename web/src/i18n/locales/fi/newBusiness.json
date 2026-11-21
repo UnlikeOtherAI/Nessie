@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Uusasiakashankinta",
+    "lines": [
+      "Löydämme tilaukset.",
+      "Myyjäsi voittavat ne."
+    ],
+    "cta": "Ota yhteyttä",
+    "how": "Katso, miten se toimii",
+    "proof": "Teemme jo B2B-myyntiä näin yhdelle Euroopan suurimmista autokonserneista."
+  },
+  "why": {
+    "kicker": "Miksi se toimii",
+    "title": "Se, mihin myyntitiimillä ei riitä aikaa.",
+    "text": "Hyvä myyjä pystyy seuraamaan kunnolla muutamaa kymmentä ostajaa. Agenttimme seuraavat kaikkia joka päivä, eivätkä koskaan unohda vastata.",
+    "points": {
+      "tenders": {
+        "title": "Jokainen tarjouspyyntö julkaisupäivänä",
+        "text": "Viranomaisten portaalit, kuntien verkkosivut, yritysten hankintasivut ja ammattilehdistö, missä maassa ja millä kielellä tahansa."
+      },
+      "buyers": {
+        "title": "Jokainen ostaja markkinallasi",
+        "text": "Ei otosta eikä ostettua listaa: jokainen yritys, joka voisi ostaa sinulta, sekä se, mitä se ostaa nyt ja keneltä."
+      },
+      "first": {
+        "title": "Ensimmäisenä vastaamassa",
+        "text": "Kun ostaja pyytää hintaa tai tarjouskilpailu avautuu, ensimmäinen vastaus luonnostellaan samana päivänä tiimisi tarkistettavaksi, joten voit vastata ensimmäisenä."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Näin se toimii",
+    "title": "Markkinasta tapaamiseen viidessä vaiheessa.",
+    "text": "Agentti on tekoälymyyjä, jolla on oma sähköpostiosoite ja puhelinnumero. Otamme agentit käyttöön ja pyöritämme niitä yhdessä myyntitiimisi kanssa.",
+    "steps": [
+      {
+        "title": "Sinä nimeät markkinan",
+        "text": "Kerro, mitä myyt ja kuka sitä ostaa. Valitsemme yhdessä maat, ostajat ja seurattavat tarjouspyyntöportaalit."
+      },
+      {
+        "title": "Agentit seuraavat sitä",
+        "text": "Joka päivä ne lukevat uudet tarjouspyynnöt, tiedustelut ja uutiset jokaiselta listallasi olevalta ostajalta."
+      },
+      {
+        "title": "Ne löytävät reitin sisään",
+        "text": "Jokaisesta mahdollisuudesta ne selvittävät, kuka päättää, mitä aiemmin on ostettu ja millä lähestymistavalla vastaus on todennäköisin."
+      },
+      {
+        "title": "Ne ottavat yhteyttä",
+        "text": "Sähköpostilla, tekstiviestillä ja sosiaalisessa mediassa, avaten hyväksymälläsi viestillä. Jokaiseen vastaukseen vastataan, ja jos vastausta ei tule, kirjoitetaan uudelleen."
+      },
+      {
+        "title": "Sinä saat tapaamisen",
+        "text": "Kun ostaja on valmis keskustelemaan, agentti varaa tapaamisen myyjällesi ja kirjoittaa tiivistelmän."
+      }
+    ],
+    "channels": {
+      "label": "Näin agentit tavoittavat ihmiset",
+      "email": "Sähköposti",
+      "text": "Tekstiviesti",
+      "social": "Sosiaalinen media",
+      "soon": "Tulossa pian",
+      "whatsapp": "WhatsApp",
+      "calls": "Puhelut"
+    },
+    "detail": "Agentit työskentelevät Nessiessä, työtilassa, jota ihmisesi jakavat niiden kanssa. <sales>Katso, miten myyntiosasto toimii Nessiessä</sales>."
+  },
+  "handover": {
+    "kicker": "Mitä myyjäsi saa",
+    "title": "”Minulla on sinulle lämmin liidi.”",
+    "text": "Ostaja on kiinnostunut ja tapaamista tarjotaan. Kaikki, mitä agentti on matkalla oppinut, on tiivistelmässä.",
+    "example": "Esimerkki",
+    "thread": {
+      "label": "Viesti, jonka myyjäsi saa",
+      "role": "Myyntiagentti",
+      "offer": "Minulla on sinulle lämmin liidi. Northway Group haluaa hinnan ensi vuoden tilaukselle, ja heidän hankintajohtajansa on suostunut tapaamiseen. Sopiiko maanantaina klo 10.00?",
+      "accept": "Kyllä. Varaa se.",
+      "booked": "Varattu ja kalenterissasi. Tiivistelmä on liitteenä.",
+      "chip": "Varattu: maanantaina klo 10.00"
+    },
+    "brief": {
+      "title": "Tapaamisen tiivistelmä",
+      "when": "Maanantaina klo 10.00",
+      "rows": [
+        {
+          "label": "Keitä tapaat",
+          "text": "Dana Whitfield, hankintajohtaja. Suuret tilaukset hyväksyy talousjohtaja."
+        },
+        {
+          "label": "Mitä he tarvitsevat",
+          "text": "Uuden toimittajan ensi vuoden tilaukselle. Nykyinen on toimittanut myöhässä kahdesti."
+        },
+        {
+          "label": "Mitä on sanottu",
+          "text": "Neljä sähköpostia ja kaksi tekstiviestiä kolmen viikon aikana. Hän kysyi kahdesti toimitusajoista."
+        },
+        {
+          "label": "Mitä odottaa",
+          "text": "Hinta nousee esiin, koska he maksavat nyt vähemmän. Toimitusvarmuudella voitat."
+        },
+        {
+          "label": "Mitä ottaa mukaan",
+          "text": "Toimitushistoriasi ja kaksi asiakasta, joille hän voi soittaa."
+        }
+      ],
+      "source": "Agentin kirjoittama koko keskustelun ja oman selvityksensä pohjalta."
+    },
+    "after": "Myyjäsi hoitaa sen osan, jonka vain ihminen voi hoitaa: tapaamisen."
+  },
+  "control": {
+    "kicker": "Pidät ohjat käsissäsi",
+    "title": "Mitään ei sanota nimissäsi ilman lupaasi.",
+    "text": "Agentit työskentelevät myyntitiimillesi paikassa, jossa ihmisesi näkevät kaiken, mitä ne tekevät.",
+    "points": [
+      "Hyväksyt lähestymistavan ja jokaisen tarjouksen ennen kuin se lähtee.",
+      "Jokainen agenttien lähettämä ja vastaanottama viesti on tiimisi nähtävissä.",
+      "Ostaja, joka pyytää ihmistä, saa sellaisen koko historian kanssa."
+    ]
+  },
+  "cases": {
+    "kicker": "Sinun yrityksessäsi",
+    "title": "Se toimii millä tahansa toimialalla.",
+    "text": "Agenttien täytyy tietää kaksi asiaa: mitä myyt ja kuka sitä ostaa. Joitakin esimerkkejä:",
+    "items": {
+      "tenders": {
+        "title": "Valmistaja, joka myy tarjouskilpailuilla",
+        "text": "Jokainen julkinen tarjouspyyntö valmistamillesi tuotteille kaikissa maissa, joihin toimitat, luettuna julkaisupäivänä."
+      },
+      "brewery": {
+        "title": "Panimo",
+        "text": "Jokainen maan pubi, baari ja ravintola, joka voisi tarjoilla olutta sinulta, löydetään, selvitetään ja sille tehdään tarjous."
+      },
+      "architects": {
+        "title": "Arkkitehtitoimisto",
+        "text": "Jokaista kuntaa ja 500:aa suurinta yritystä seurataan hankkeiden varalta, joihin voit tarjota."
+      },
+      "chemicals": {
+        "title": "Kemikaalien valmistaja",
+        "text": "Jokainen tehdas, joka käyttää valmistamaasi tuotetta, ja päivä, jolloin sen toimitussopimus uusitaan."
+      },
+      "metal": {
+        "title": "Paikallinen metallipaja",
+        "text": "Jokainen rakentaja, konepaja ja tehdas tunnin ajomatkan päässä, joka tarvitsee metallia leikattuna, taivutettuna tai hitsattuna."
+      },
+      "yours": {
+        "title": "Sinun yrityksesi",
+        "text": "Eikö omaasi ole listalla? Se toimii samoin kaikkialla, missä ostajasi ovat yrityksiä, kuntia tai julkisia toimijoita.",
+        "cta": "Ota yhteyttä"
+      }
+    }
+  },
+  "final": {
+    "title": "Mitä agentit löytäisivät sinulle?",
+    "text": "Kerro, mitä myyt ja kuka sitä ostaa. Näytämme, mitä ne seuraisivat ja mitä myyjäsi saisivat.",
+    "cta": "Ota yhteyttä",
+    "reply": "Tiimimme jäsen lukee jokaisen viestin ja vastaa sähköpostilla. Voit kirjoittaa myös osoitteeseen <email/>.",
+    "maker": "Nessieä rakentaa ja ylläpitää UnlikeOtherAI, eurooppalainen yritys. <eu>Missä tietosi sijaitsevat</eu>."
+  }
+}

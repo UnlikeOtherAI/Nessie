@@ -47,7 +47,7 @@
   "sync": {
     "title": "Keep it up to date",
     "text": [
-      "Each source says how it stays current: <strong>Live updates</strong>, <strong>Checks every</strong> few minutes, or <strong>Manual sync only</strong>. <strong>Sync now</strong> fetches changes at once. If something goes wrong, the source says what and offers the fix beside it: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> or <strong>Retry now</strong>. <strong>Pause</strong> and <strong>Resume</strong> stop and restart syncing."
+      "Each source says how it stays current: <strong>Live updates</strong>, <strong>Checks every</strong> few minutes, or <strong>Manual sync only</strong>. <strong>Sync now</strong> fetches changes at once. If something goes wrong, the source says what and offers the fix beside it: <strong>Reconnect</strong>, <strong>Connect as me</strong>, <strong>Edit the mapping below</strong> or <strong>Retry now</strong>. <strong>Pause</strong> and <strong>Resume</strong> stop and restart syncing. If Jira or Trello temporarily limits requests, Nessie retries automatically. An interrupted Trello card import resumes from the last saved page."
     ]
   },
   "watchers": {

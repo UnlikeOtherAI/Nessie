@@ -1,4 +1,6 @@
 import { Prisma } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
+import { resolveKnowledgeSpaceTeamId, writeAuditEntryInTransaction } from '@nessie/db'
 
 import { recordKnowledgeChanges, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor } from '../change-journal.js'
 import type { TransferSpaceScope } from './collect.js'
@@ -47,10 +49,36 @@ export type ApplyTransferMoveInput = {
   startPosition: number
   /** Who moved it, for the change journal; unattributed callers journal as `system`. */
   actor?: KnowledgeChangeActor
+  requestId?: string
 }
 
 const uuidArray = (ids: readonly string[]) =>
   Prisma.sql`ARRAY[${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}]`
+
+const revokeMovedLinks = async (tx: Prisma.TransactionClient, input: ApplyTransferMoveInput): Promise<void> => {
+  const { organizationId, targetSpace, pageIds } = input
+  const active = await tx.documentPublicLink.findMany({
+    where: { organizationId, pageId: { in: [...pageIds] }, revokedAt: null },
+    select: { id: true, teamId: true },
+  })
+  if (!active.length) return
+  const teamId = await resolveKnowledgeSpaceTeamId(tx, { organizationId, spaceId: targetSpace.id })
+  const ids = active.filter(link => link.teamId !== teamId).map(link => link.id)
+  if (!ids.length) return
+  const actor = input.actor ?? SYSTEM_KNOWLEDGE_CHANGE_ACTOR
+  const revoked = await tx.documentPublicLink.updateManyAndReturn({
+    where: { id: { in: ids }, revokedAt: null },
+    data: { revokedAt: new Date(), revokedById: actor.type === 'user' ? actor.id : null },
+    select: { teamId: true, pageId: true },
+  })
+  const requestId = input.requestId ?? randomUUID()
+  for (const link of revoked) {
+    await writeAuditEntryInTransaction(tx, { organizationId, teamId: link.teamId,
+      actorType: actor.type, actorId: actor.id, action: 'kb.page.public_link_revoked',
+      resourceType: 'knowledge_page', resourceId: link.pageId,
+      outcome: 'success', requestId, metadata: { reason: 'team_changed' } })
+  }
+}
 
 export const applyTransferMove = async (
   tx: Prisma.TransactionClient,
@@ -92,6 +120,7 @@ export const applyTransferMove = async (
     WHERE id = ANY(${pages})
       AND organization_id = ${input.organizationId}::uuid
   `)
+  await revokeMovedLinks(tx, input)
 
   // THE line. Same transaction as the statement above, always.
   const chunksMoved = await tx.$executeRaw(Prisma.sql`

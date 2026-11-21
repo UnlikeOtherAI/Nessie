@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Meraih pesanan baru",
+      "title": "Kami menemukan ordernya. Tim penjualan Anda memenangkannya.",
+      "summary": "Agen penjualan AI kami memantau setiap tender dan setiap pembeli di pasar Anda, menghubungi mereka, menindaklanjuti, dan menjadwalkan pertemuan. Tenaga penjualan Anda datang dengan brief yang lengkap."
+    },
     "sales": {
       "navLabel": "Tim penjualan",
       "title": "Tim penjualan Anda, dengan agen yang menangani pekerjaan awal",

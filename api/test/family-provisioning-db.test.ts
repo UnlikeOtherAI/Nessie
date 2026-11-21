@@ -29,12 +29,11 @@ const prisma = DATABASE ? new PrismaClient() : (null as unknown as PrismaClient)
 
 type Captured = { name?: string; slug?: string; owner_user_id?: string }
 
-const setup = async () => {
+const setup = async (lostResponse: 'owned' | 'wrong_owner' | 'wrong_address' | 'read_denied' | 'missing' | 'no_default' | 'rate_limited' | null = null) => {
   const suffix = randomUUID().slice(0, 8)
   const uoaSub = `uoa-sub-${suffix}`
-  const user = await prisma.user.create({ data: { displayName: 'Sarah', email: `family-${suffix}@example.test`, uoaSub } })
+  const user = await prisma.user.create({ data: { uoaSub } })
   const organization = await prisma.organization.create({ data: { name: `family-source-${suffix}` } })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
   const created: Captured[] = []
   const uoaFetch = async (url: URL, init?: { method?: string; body?: unknown }): Promise<Response> => {
     const json = (status: number, body: unknown) =>
@@ -42,8 +41,27 @@ const setup = async () => {
     if (url.pathname === '/org/organisations' && init?.method === 'POST') {
       const body = (typeof init.body === 'string' ? JSON.parse(init.body) : init.body) as Captured
       created.push(body)
+      if (lostResponse === 'rate_limited' && created.length === 1) return json(429, { error: 'RATE_LIMITED' })
+      if (lostResponse && lostResponse !== 'rate_limited') return json(502, { error: 'response lost' })
       const n = `${suffix}-${created.length}`
       return json(201, { id: `uoa-org-${n}`, defaultTeam: { id: `uoa-team-${n}` } })
+    }
+    const orgId = `org-${suffix}`
+    if (lostResponse && lostResponse !== 'missing' && created.length) {
+      if (url.pathname === '/domain/organisations/resolve') {
+        assert.equal(url.searchParams.get('org'), created[0]?.slug)
+        return json(200, { org_id: orgId, org_name: 'Family', org_slug: created[0]?.slug })
+      }
+      if (url.pathname === `/org/organisations/${orgId}` && lostResponse === 'read_denied') {
+        return json(403, { error: 'FORBIDDEN' })
+      }
+      if (url.pathname === `/org/organisations/${orgId}`) return json(200, {
+        id: orgId, domain: process.env.UOA_DOMAIN, slug: lostResponse === 'wrong_address' ? 'elsewhere' : created[0]?.slug,
+        ownerId: lostResponse === 'wrong_owner' ? 'another-subject' : uoaSub,
+      })
+      if (url.pathname === `/org/organisations/${orgId}/teams`) return json(200, {
+        data: [{ id: `team-${suffix}`, orgId, isDefault: lostResponse !== 'no_default' }],
+      })
     }
     return json(404, { ok: false, error: 'NOT_FOUND' })
   }
@@ -162,3 +180,29 @@ test('a family is born with its starting set, named in its creator’s language'
 })
 
 test.after(async () => { if (DATABASE) await prisma.$disconnect() })
+
+for (const evidence of ['owned', 'wrong_owner', 'wrong_address', 'read_denied', 'missing', 'no_default'] as const) {
+  test(`family create reconciles a lost response only with matching ownership: ${evidence}`, { skip: !DATABASE }, async t => {
+    const { app, post, created, suffix } = await setup(evidence)
+    t.after(() => app.close())
+    const intent = { name: 'Family', interface: 'family', idempotencyKey: 'uncertain-create' }
+    assert.equal((await post(intent)).statusCode, 502)
+    const retry = await post(intent)
+    assert.equal(retry.statusCode, evidence === 'owned' ? 200 : 502, retry.body)
+    if (evidence === 'owned') assert.equal(retry.json().data.externalTeamId, `team-${suffix}`)
+    assert.equal((await post({ ...intent, name: 'Another family' })).statusCode, 409)
+    assert.equal(created.length, 1)
+  })
+}
+
+test('a definite pre-create rate limit permits the same family request to succeed', { skip: !DATABASE }, async t => {
+  const { app, post, created } = await setup('rate_limited')
+  t.after(() => app.close())
+  const intent = { name: 'Family', interface: 'family', idempotencyKey: 'limited-create' }
+  assert.equal((await post(intent)).statusCode, 429)
+  const retry = await post(intent)
+  assert.equal(retry.statusCode, 200, retry.body)
+  assert.deepEqual((await post(intent)).json().data, retry.json().data)
+  assert.equal(created.length, 2)
+  assert.equal(created[1]?.slug, created[0]?.slug)
+})

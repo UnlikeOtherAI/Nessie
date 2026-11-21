@@ -34,7 +34,7 @@
         "Pod <strong>Gde je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku sa više listova izaberite jedan pod <strong>Koji list?</strong>.",
         "Pod <strong>Proverite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primera vrednosti. Nessie predlaže tip na osnovu vrednosti i kaže zašto, na primer „Sve vrednosti su datumi, pa može da se sortira po datumu“. Promenite sve što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključi nijednu</strong> i <strong>Nađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete.",
         "Unesite <strong>Naziv tabele</strong>, izaberite ko može da je vidi i menja, i pritisnite <strong>Uvezi</strong>.",
-        "Uvoz se izvršava u pozadini. Možete da napustite stranicu; on nastavlja."
+        "Možete da napustite stranicu dok uvoz traje. Ako izgubite pristup timu, uvoz se zaustavlja. Već uvezeni redovi ostaju u tabeli."
       ],
       "after": [
         "Kada se završi, Nessie kaže koliko je redova uvezeno. Redovi sa vrednošću koja nije stala u svoju kolonu se preskaču: <strong>Vidi zašto</strong> navodi svaki sa razlogom, a <strong>Preuzmi preskočene redove</strong> daje ih kao datoteku za ispravku.",
@@ -117,7 +117,7 @@
       "title": "Poništavanje i istorija",
       "items": [
         "Obrisani redovi, uklonjene kolone i obrisane tabele čuvaju se 30 dana i mogu da se vrate, bez obzira na to da li ih je obrisala osoba ili agent.",
-        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promenu, najnoviju prvu: ko je šta promenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>.",
+        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promenu, najnoviju prvu: ko je šta promenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>. Za starije promene koristite dugme na dnu istorije.",
         "<strong>Nedavno obrisano</strong>, ispod spiska Tabela kada ima nešto, navodi obrisane tabele sa <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i da pritisnu <strong>Obriši sve zauvek</strong>, što se ne može poništiti."
       ]
     },

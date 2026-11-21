@@ -337,7 +337,7 @@ export const sendHumanCommsReply = async (
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,
     }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
-      emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+      emailDocumentLinks: createApiEmailDocumentLinks(),
       emailMediaAuthority: emailPictureAuthorityForPerson(prisma, actor, endpoint.teamId) })
     return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {

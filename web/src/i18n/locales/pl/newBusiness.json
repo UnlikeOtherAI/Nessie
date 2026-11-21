@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nowi klienci",
+    "lines": [
+      "My znajdujemy zlecenia.",
+      "Twoi handlowcy je wygrywają."
+    ],
+    "cta": "Skontaktuj się z nami",
+    "how": "Zobacz, jak to działa",
+    "proof": "Już tak prowadzimy sprzedaż B2B dla jednej z największych grup samochodowych w Europie."
+  },
+  "why": {
+    "kicker": "Dlaczego to działa",
+    "title": "Na to żaden zespół sprzedaży nie ma czasu.",
+    "text": "Dobry handlowiec potrafi porządnie śledzić kilkudziesięciu kupców. Nasi agenci śledzą wszystkich, codziennie, i nigdy nie zapominają odpisać.",
+    "points": {
+      "tenders": {
+        "title": "Każdy przetarg w dniu publikacji",
+        "text": "Portale rządowe, strony urzędów, strony zakupowe firm i prasa branżowa, w każdym kraju i w każdym języku."
+      },
+      "buyers": {
+        "title": "Każdy kupiec na twoim rynku",
+        "text": "Nie próba i nie kupiona lista: każda firma, która mogłaby u ciebie kupować, z informacją, co kupuje dziś i od kogo."
+      },
+      "first": {
+        "title": "Pierwsi z odpowiedzią",
+        "text": "Gdy kupiec prosi o cenę albo otwiera się przetarg, pierwsza odpowiedź jest gotowa tego samego dnia i czeka na sprawdzenie przez twój zespół. Możesz więc odpowiedzieć jako pierwszy."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Jak to działa",
+    "title": "Od rynku do spotkania w pięciu krokach.",
+    "text": "Agent to sprzedawca AI z własnym adresem e-mail i numerem telefonu. My konfigurujemy agentów i prowadzimy ich razem z twoim zespołem sprzedaży.",
+    "steps": [
+      {
+        "title": "Ty wskazujesz rynek",
+        "text": "Powiedz nam, co sprzedajesz i kto to kupuje. Razem wybieramy kraje, kupców i portale przetargowe do obserwacji."
+      },
+      {
+        "title": "Agenci go obserwują",
+        "text": "Codziennie czytają nowe przetargi, zapytania i wiadomości od każdego kupca z twojej listy."
+      },
+      {
+        "title": "Znajdują drogę do kupca",
+        "text": "Przy każdej okazji ustalają, kto decyduje, co kupowano wcześniej i jakie podejście ma największe szanse na odpowiedź."
+      },
+      {
+        "title": "Nawiązują kontakt",
+        "text": "E-mailem, SMS-em i w mediach społecznościowych, zaczynając od wiadomości przez ciebie zatwierdzonej. Na każdą odpowiedź odpowiadają, a gdy nikt nie odpisuje, piszą ponownie."
+      },
+      {
+        "title": "Ty dostajesz spotkanie",
+        "text": "Gdy kupiec jest gotowy do rozmowy, agent umawia spotkanie z twoim handlowcem i pisze notatkę."
+      }
+    ],
+    "channels": {
+      "label": "Jak agenci docierają do ludzi",
+      "email": "E-mail",
+      "text": "SMS",
+      "social": "Media społecznościowe",
+      "soon": "Wkrótce",
+      "whatsapp": "WhatsApp",
+      "calls": "Rozmowy telefoniczne"
+    },
+    "detail": "Agenci pracują w Nessie, przestrzeni, którą twoi ludzie dzielą z nimi. <sales>Zobacz, jak działa dział sprzedaży w Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Co dostaje twój handlowiec",
+    "title": "„Mam dla ciebie ciepły lead.”",
+    "text": "Kupiec jest zainteresowany, a spotkanie zaproponowane. Wszystko, czego agent dowiedział się po drodze, jest w notatce.",
+    "example": "Przykład",
+    "thread": {
+      "label": "Wiadomość, którą dostaje twój handlowiec",
+      "role": "Agent sprzedaży",
+      "offer": "Mam dla ciebie ciepły lead. Northway Group chce wyceny zamówienia na przyszły rok, a ich dyrektorka ds. zakupów zgodziła się na spotkanie. Pasuje ci poniedziałek o 10:00?",
+      "accept": "Tak. Umów je.",
+      "booked": "Umówione i wpisane do twojego kalendarza. Notatka w załączniku.",
+      "chip": "Umówione: poniedziałek o 10:00"
+    },
+    "brief": {
+      "title": "Notatka przed spotkaniem",
+      "when": "Poniedziałek o 10:00",
+      "rows": [
+        {
+          "label": "Z kim się spotykasz",
+          "text": "Dana Whitfield, dyrektorka ds. zakupów. Duże zamówienia zatwierdza dyrektor finansowy."
+        },
+        {
+          "label": "Czego potrzebują",
+          "text": "Nowego dostawcy na zamówienie w przyszłym roku. Obecny dwukrotnie dostarczył towar z opóźnieniem."
+        },
+        {
+          "label": "Co już powiedziano",
+          "text": "Cztery e-maile i dwa SMS-y w ciągu trzech tygodni. Dwa razy pytała o terminy dostaw."
+        },
+        {
+          "label": "Czego się spodziewać",
+          "text": "Cena się pojawi, bo dziś płacą mniej. Wygrasz terminami dostaw."
+        },
+        {
+          "label": "Co zabrać",
+          "text": "Dane o twojej terminowości i dwóch klientów, do których może zadzwonić."
+        }
+      ],
+      "source": "Napisana przez agenta na podstawie całej rozmowy i jego własnych badań."
+    },
+    "after": "Twój handlowiec robi to, co potrafi tylko człowiek: spotkanie."
+  },
+  "control": {
+    "kicker": "Ty masz kontrolę",
+    "title": "Nic nie jest powiedziane w twoim imieniu bez twojej zgody.",
+    "text": "Agenci pracują dla twojego zespołu sprzedaży, w miejscu, w którym twoi ludzie widzą wszystko, co robią.",
+    "points": [
+      "Zatwierdzasz podejście i każdą ofertę, zanim wyjdzie.",
+      "Każda wiadomość wysłana i odebrana przez agentów jest zapisana dla twojego zespołu.",
+      "Kupiec, który prosi o człowieka, dostaje go, z całą historią."
+    ]
+  },
+  "cases": {
+    "kicker": "W twojej firmie",
+    "title": "To działa w każdej branży.",
+    "text": "Agenci muszą wiedzieć dwie rzeczy: co sprzedajesz i kto to kupuje. Kilka przykładów:",
+    "items": {
+      "tenders": {
+        "title": "Producent sprzedający w przetargach",
+        "text": "Każdy publiczny przetarg na to, co produkujesz, w każdym kraju, do którego dostarczasz, przeczytany w dniu publikacji."
+      },
+      "brewery": {
+        "title": "Browar",
+        "text": "Każdy pub, bar i restauracja w kraju, które mogłyby nalewać twoje piwo, zostaje znaleziona, zbadana i dostaje ofertę."
+      },
+      "architects": {
+        "title": "Pracownia architektoniczna",
+        "text": "Każdy urząd miasta lub gminy i 500 największych firm są obserwowane pod kątem projektów, w których możesz startować."
+      },
+      "chemicals": {
+        "title": "Producent chemikaliów",
+        "text": "Każda fabryka, która używa tego, co produkujesz, i data, kiedy kończy się jej umowa na dostawy."
+      },
+      "metal": {
+        "title": "Lokalny zakład obróbki metalu",
+        "text": "Każda firma budowlana, inżynieryjna i fabryka w promieniu godziny jazdy, która potrzebuje metalu ciętego, giętego lub spawanego."
+      },
+      "yours": {
+        "title": "Twoja firma",
+        "text": "Nie ma jej na liście? Działa to tak samo wszędzie tam, gdzie twoimi kupcami są firmy, urzędy lub instytucje publiczne.",
+        "cta": "Skontaktuj się z nami"
+      }
+    }
+  },
+  "final": {
+    "title": "Co agenci znaleźliby dla ciebie?",
+    "text": "Powiedz nam, co sprzedajesz i kto to kupuje. Pokażemy ci, co by obserwowali i co dostaliby twoi handlowcy.",
+    "cta": "Skontaktuj się z nami",
+    "reply": "Każdą wiadomość czyta człowiek z naszego zespołu i odpowiada e-mailem. Możesz też napisać na <email/>.",
+    "maker": "Nessie tworzy i prowadzi UnlikeOtherAI, europejska firma. <eu>Gdzie są twoje dane</eu>."
+  }
+}

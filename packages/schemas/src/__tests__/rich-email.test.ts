@@ -114,16 +114,22 @@ test('signature design validates defaults, dimensions, text and links', () => {
   }
 })
 
-test('signature template and overview still accept responses and requests from existing callers', () => {
-  const template = { bodyMarkdown: 'Regards', updatedAt: null }
-  assert.ok(SignatureOverviewSchema.safeParse({ template, fields: [], canManage: true }).success)
-  assert.ok(UpdateSignatureTemplateBodySchema.safeParse({ bodyMarkdown: template.bodyMarkdown }).success)
-  assert.ok(UpdateSignatureTemplateBodySchema.safeParse({
-    bodyMarkdown: template.bodyMarkdown, design: DEFAULT_SIGNATURE_DESIGN, applyToAll: false,
-  }).success)
-  assert.equal(SignatureOverviewSchema.safeParse({
-    template, fields: [], canManage: true, coverage: { addresses: 1, signing: -1 },
-  }).success, false)
+test('signature writes accept older bodies, and reads require the design, address default and nullable coverage', () => {
+  const write = { bodyMarkdown: 'Regards', design: null, applyToAll: false }
+  const overview = { template: { ...write, updatedAt: null }, fields: [], canManage: true,
+    coverage: { addresses: 1, signing: 0 } }
+  assert.deepEqual(UpdateSignatureTemplateBodySchema.parse(write), write)
+  assert.ok(UpdateSignatureTemplateBodySchema.safeParse({ ...write, design: DEFAULT_SIGNATURE_DESIGN }).success)
+  assert.deepEqual(UpdateSignatureTemplateBodySchema.parse({ bodyMarkdown: 'Regards' }), { bodyMarkdown: 'Regards' })
+  assert.deepEqual(SignatureOverviewSchema.parse(overview), overview)
+  assert.equal(SignatureOverviewSchema.parse({ ...overview, coverage: null }).coverage, null)
+  const withoutDesign = { ...overview, template: { ...overview.template, design: undefined } }
+  const withoutDefault = { ...overview, template: { ...overview.template, applyToAll: undefined } }
+  assert.equal(SignatureOverviewSchema.safeParse(withoutDesign).success, false)
+  assert.equal(SignatureOverviewSchema.safeParse(withoutDefault).success, false)
+  assert.equal(SignatureOverviewSchema.safeParse({ ...overview, coverage: undefined }).success, false)
+  const invalidCoverage = SignatureOverviewSchema.safeParse({ ...overview, coverage: { addresses: 1, signing: -1 } })
+  assert.equal(invalidCoverage.success, false)
 })
 
 test('public link reads and settings rows carry the sharing actor and time', () => {
@@ -139,8 +145,11 @@ test('public link reads and settings rows carry the sharing actor and time', () 
   assert.equal(DocumentPublicLinkReadSchema.safeParse({ link: null, canManage: false, blockedBy: 'unknown' }).success,
     false)
   const entry = { pageId, spaceId, title: 'Price list', createdAt: timestamp, createdByUserId: attachmentId }
-  assert.deepEqual(DocumentPublicLinkListItemSchema.parse(entry), entry)
-  assert.equal(DocumentPublicLinkListItemSchema.safeParse({ ...entry, spaceId: '' }).success, false)
+  for (const opens of [true, false]) {
+    const row = { ...entry, opens }
+    assert.deepEqual(DocumentPublicLinkListItemSchema.parse(row), row)
+  }
+  assert.equal(DocumentPublicLinkListItemSchema.safeParse({ ...entry, opens: true, spaceId: '' }).success, false)
   assert.equal(DocumentPublicLinksSettingSchema.parse(DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING), 'allowed')
   assert.equal(DocumentPublicLinksSettingSchema.parse('off'), 'off')
   assert.equal(DocumentPublicLinksSettingSchema.safeParse(true).success, false)

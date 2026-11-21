@@ -4,6 +4,7 @@ import {
   applyTransferMove,
   collectTransferAttachmentIds,
   collectTransferSubtree,
+  destinationScopeForSpace,
   evaluateTransferRefusals,
   isValidTransferParent,
   loadTransferSpaceScope,
@@ -18,7 +19,8 @@ import {
   type TransferSpaceScope,
 } from '@nessie/knowledge'
 import type { FileService, LedgerAttribution } from '@nessie/runtime'
-import { TRANSFER_SYNCHRONOUS_MAX_PAGES } from '@nessie/schemas'
+import { enqueueQueueJob } from '@nessie/db'
+import { captureActorAuthorityReference, KNOWLEDGE_TRANSFER_TOPIC, TRANSFER_SYNCHRONOUS_MAX_PAGES } from '@nessie/schemas'
 import type { AuditAction, AuthorizedActionContext } from '@nessie/schemas'
 
 /**
@@ -148,6 +150,13 @@ export const runTransferTransaction = async (
   // Above the bound this becomes a job: the roots are stamped so their rows
   // read "Moving…"/"Copying…" and refuse edits, and the route enqueues.
   if (nodes.length > TRANSFER_SYNCHRONOUS_MAX_PAGES) {
+    if (input.actorContext.actor.actorType !== 'user' && input.actorContext.actor.actorType !== 'agent') {
+      return { kind: 'refusal', status: 403, code: 'POLICY_DENIED', message: 'This transfer needs a person or agent.' }
+    }
+    const origin = captureActorAuthorityReference(input.actorContext)
+    origin.tenant.projectId = input.actorContext.tenant.projectId
+    const { channelId, agentId, toolId } = input.actorContext.actionContext
+    Object.assign(origin.actionContext, { channelId, agentId, toolId })
     await stampTransferOnRoots(tx, {
       organizationId: input.organizationId,
       rootIds,
@@ -157,6 +166,29 @@ export const runTransferTransaction = async (
         targetSpaceId: targetScope.id,
         startedAt: new Date().toISOString(),
       },
+    })
+    await enqueueQueueJob(tx, {
+      idempotencyKey: transferJobIdempotencyKey(input.transferId),
+      // One attempt: a failed transfer is reported and retried by the person
+      // from the tray, not silently re-run by the queue over rows a partial
+      // move has already changed.
+      maxAttempts: 1,
+      payload: {
+        organizationId: input.organizationId,
+        transferId: input.transferId,
+        operation: input.operation,
+        pageIds: input.pageIds,
+        target: { spaceId: targetScope.id, parentPageId: input.parentPageId, taskId: input.taskId },
+        authority: { sourceSpaceId: input.sourceSpace.id, origin,
+          targetAudience: destinationScopeForSpace(targetScope) },
+        actor: {
+          actorId: input.actorContext.actor.actorId,
+          actorType: input.actorContext.actor.actorType === 'agent' ? 'agent' : 'user',
+        },
+        acknowledgedAudience: true,
+        progress: { done: 0, total: nodes.length, error: null },
+      },
+      topic: KNOWLEDGE_TRANSFER_TOPIC,
     })
     return {
       kind: 'queued',
@@ -187,6 +219,9 @@ export const runTransferTransaction = async (
       rootIds,
       parentPageId: input.parentPageId,
       startPosition,
+      actor: { id: input.actorContext.actor.actorId,
+        type: input.actorContext.actor.actorType === 'service' ? 'system' : input.actorContext.actor.actorType },
+      requestId: input.actorContext.actionContext.requestId,
     })
     // In the same transaction as the rows and the chunk mirrors: the pair sums
     // to zero and takes no admission lock, so there is no reason for a move to

@@ -1,3 +1,4 @@
+import { emailDocumentLinks } from '@nessie/team-admin/document-public-links'
 import { readEmailPictureForPerson } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -16,7 +17,7 @@ type MediaDeps = Pick<RouteDeps, 'prisma' | 'fileService'> & {
 }
 
 /** Composition point for Documents' email link authority. */
-export const createApiEmailDocumentLinks = (_prisma: RouteDeps['prisma']): EmailDocumentLinks | undefined => undefined
+export const createApiEmailDocumentLinks = (): EmailDocumentLinks => emailDocumentLinks
 
 const personRequest = Symbol('person email request')
 export type EmailMediaPerson = Extract<EmailBodyMediaActor, { kind: 'person' }> & { [personRequest]: true }
@@ -44,7 +45,7 @@ export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedA
   const userId = actor.actor.actorId
   const result = await prepareEmailBodyMedia({
     db: deps.prisma, files: deps.fileService, publicAssetUrl: deps.publicAssetUrl,
-    documentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(deps.prisma),
+    documentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(),
     readPicture: readEmailPictureForPerson(deps.prisma, actor, teamId),
   }, { organizationId, teamId, body, actor: person ?? { kind: 'existing-links', userId } })
   if (!result.ok) throw new EmailMediaError(result.refusals)

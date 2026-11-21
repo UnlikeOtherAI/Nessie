@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -103,13 +102,12 @@ export const saveChatAttachmentToDocs = async (
   const capturedSource = isMarkdownAttachment(source) || isDocxAttachment(source)
     ? await readDocumentCopySource(fileService, source.id, organizationId,
       isDocxAttachment(source) ? DOCX_IMPORT_MAX_BYTES : MARKDOWN_IMPORT_MAX_BYTES) : null
-  const pageId = randomUUID()
   const result: { value?: KnowledgeCreationResult } = {}
   try {
     const copied = await fileService.copy(source.id, {
       organizationId, uploaderId: actor.actor.actorId,
       scope: { projectId: space.projectId, teamId: space.teamId, spaceId: space.id },
-      knowledgePageId: pageId, attribution: attributionFromActorContext(actor),
+      attribution: attributionFromActorContext(actor),
       onStored: async (tx, attachment) => {
         await tx.$queryRaw(Prisma.sql`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`)
         const current = await requireDestination(tx)
@@ -119,10 +117,12 @@ export const saveChatAttachmentToDocs = async (
             ? Readable.from(capturedSource) : null,
         }) : provider
         const created = await createKnowledgePageWithReceiptInTransaction(tx, copyProvider, actor, target.key, body, {
-          id: pageId, organizationId, projectId: current.projectId, spaceId: current.id,
+          organizationId, projectId: current.projectId, spaceId: current.id,
           parentPageId: target.parentPageId, kind: 'file', attachmentId: attachment.id, title: source.filename,
           authorId: actor.actor.actorId, authorType: 'user', createdBy: actor.actor.actorId,
         }, async (client, page: KnowledgePageRecord) => {
+          // This transaction owns both inserts. Link the copy once its new page exists.
+          await client.attachment.update({ where: { id: attachment.id }, data: { knowledgePageId: page.id } })
           await emitAuditEvent(client, { actorContext: actor, action: 'kb.page.created',
             resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
             metadata: { spaceId: current.id, sourceAttachmentId: source.id, kind: page.kind } })

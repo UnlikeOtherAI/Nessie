@@ -90,6 +90,8 @@ export {
   isSpaceInViewerTeam,
   loadSpaceViewer,
   pageSharedWithUser,
+  canShareKnowledgePageWithPerson,
+  isPersonalKnowledgeSpace,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
 } from './access.js'
@@ -328,6 +330,7 @@ export {
   allKnowledgePageVersionsReadable,
   readableKnowledgePage,
   readableKnowledgePageFromVersions,
+  projectReadableKnowledgePage,
 } from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
@@ -408,3 +411,5 @@ export { readWorkbookProgress, WORKBOOK_PROGRESS_FIELDS } from './workbook-progr
 export { getSpace as readNativeKnowledgeSpace } from './native-space-operations.js'
 
 export { DOCX_IMPORT_MAX_BYTES, DOCX_IMPORT_BODY_MAX_BYTES, isDocxAttachment } from './docx-import.js'
+
+export { purgeArchiveFileCleanups } from './archive-file-cleanup.js'

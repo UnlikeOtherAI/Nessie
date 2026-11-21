@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nove stranke",
+    "lines": [
+      "Mi poiščemo posle.",
+      "Vaši prodajniki jih sklenejo."
+    ],
+    "cta": "Pišite nam",
+    "how": "Kako deluje",
+    "proof": "Tako že vodimo B2B prodajo za eno največjih evropskih avtomobilskih skupin."
+  },
+  "why": {
+    "kicker": "Zakaj deluje",
+    "title": "Za kar nobena prodajna ekipa nima dovolj časa.",
+    "text": "Dober prodajnik zmore ustrezno spremljati nekaj deset kupcev. Naši agenti spremljajo vse, vsak dan, in nikoli ne pozabijo odgovoriti.",
+    "points": {
+      "tenders": {
+        "title": "Vsak razpis na dan objave",
+        "text": "Državni portali, spletne strani občin, nabavne strani podjetij in strokovni tisk, v kateri koli državi in jeziku."
+      },
+      "buyers": {
+        "title": "Vsak kupec na vašem trgu",
+        "text": "Ne vzorec in ne kupljen seznam: vsako podjetje, ki bi lahko kupovalo pri vas, s podatkom, kaj kupuje danes in pri kom."
+      },
+      "first": {
+        "title": "S prvim odgovorom",
+        "text": "Ko kupec zaprosi za ceno ali se odpre razpis, se še isti dan pripravi prvi odgovor, ki ga pregleda vaša ekipa. Tako lahko odgovorite prvi."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Kako deluje",
+    "title": "Od trga do sestanka v petih korakih.",
+    "text": "Agent je prodajnik z umetno inteligenco z lastnim e-poštnim naslovom in telefonsko številko. Agente nastavimo in jih vodimo skupaj z vašo prodajno ekipo.",
+    "steps": [
+      {
+        "title": "Vi določite trg",
+        "text": "Povejte nam, kaj prodajate in kdo to kupuje. Skupaj izberemo države, kupce in portale z razpisi, ki jih bomo spremljali."
+      },
+      {
+        "title": "Agenti ga spremljajo",
+        "text": "Vsak dan berejo nove razpise, povpraševanja in novice vsakega kupca z vašega seznama."
+      },
+      {
+        "title": "Poiščejo pot do kupca",
+        "text": "Pri vsaki priložnosti ugotovijo, kdo odloča, kaj so kupili prej in kateri pristop ima največ možnosti za odgovor."
+      },
+      {
+        "title": "Vzpostavijo stik",
+        "text": "Po e-pošti, SMS-ju in družbenih omrežjih, z uvodnim sporočilom, ki ste ga odobrili. Na vsak odgovor odgovorijo, tistim, ki molčijo, pišejo znova."
+      },
+      {
+        "title": "Vi dobite sestanek",
+        "text": "Ko je kupec pripravljen na pogovor, agent dogovori sestanek z vašim prodajnikom in napiše povzetek."
+      }
+    ],
+    "channels": {
+      "label": "Kako agenti dosežejo ljudi",
+      "email": "E-pošta",
+      "text": "SMS",
+      "social": "Družbena omrežja",
+      "soon": "Kmalu",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonski klici"
+    },
+    "detail": "Agenti delajo v Nessie, delovnem prostoru, ki si ga vaši ljudje delijo z njimi. <sales>Oglejte si, kako v Nessie deluje prodajni oddelek</sales>."
+  },
+  "handover": {
+    "kicker": "Kaj dobi vaš prodajnik",
+    "title": "„Imam za vas topel lead.“",
+    "text": "Kupec je zainteresiran in sestanek je predlagan. Vse, kar je agent izvedel na poti, je v povzetku.",
+    "example": "Primer",
+    "thread": {
+      "label": "Sporočilo, ki ga dobi vaš prodajnik",
+      "role": "Prodajni agent",
+      "offer": "Imam za vas topel lead. Northway Group želi ceno za naročilo prihodnjega leta, njihova direktorica nabave pa je pristala na sestanek. Vam ustreza ponedeljek ob 10.00?",
+      "accept": "Da. Uredite.",
+      "booked": "Dogovorjeno in vpisano v vaš koledar. Povzetek je v prilogi.",
+      "chip": "Dogovorjeno: ponedeljek ob 10.00"
+    },
+    "brief": {
+      "title": "Povzetek za sestanek",
+      "when": "Ponedeljek ob 10.00",
+      "rows": [
+        {
+          "label": "S kom se srečate",
+          "text": "Dana Whitfield, direktorica nabave. Velika naročila potrdi finančni direktor."
+        },
+        {
+          "label": "Kaj potrebujejo",
+          "text": "Novega dobavitelja za naročilo prihodnjega leta. Sedanji je dvakrat zamudil z dobavo."
+        },
+        {
+          "label": "Kaj je že bilo povedano",
+          "text": "Štiri e-poštna sporočila in dva SMS-a v treh tednih. Dvakrat je vprašala o dobavnih rokih."
+        },
+        {
+          "label": "Kaj pričakovati",
+          "text": "Beseda bo nanesla na ceno, ker danes plačujejo manj. Z dobavnimi roki lahko zmagate."
+        },
+        {
+          "label": "Kaj prinesti s seboj",
+          "text": "Pregled vaših dobav in dve stranki, ki ju lahko pokliče."
+        }
+      ],
+      "source": "Agent ga je napisal na podlagi celotnega pogovora in lastne raziskave."
+    },
+    "after": "Vaš prodajnik opravi del, ki ga zmore samo človek: sestanek."
+  },
+  "control": {
+    "kicker": "Vodenje ostane vaše",
+    "title": "V vašem imenu se ne reče nič brez vaše odobritve.",
+    "text": "Agenti delajo za vašo prodajno ekipo v okolju, kjer vaši ljudje vidijo vse, kar počnejo.",
+    "points": [
+      "Pristop in vsako ponudbo odobrite vi, preden odide.",
+      "Vsako sporočilo, ki ga agenti pošljejo ali prejmejo, je zabeleženo za vašo ekipo.",
+      "Kupec, ki zahteva človeka, ga dobi, skupaj s celotno zgodovino."
+    ]
+  },
+  "cases": {
+    "kicker": "V vašem podjetju",
+    "title": "Deluje v vsaki panogi.",
+    "text": "Agenti morajo vedeti dvoje: kaj prodajate in kdo to kupuje. Nekaj primerov:",
+    "items": {
+      "tenders": {
+        "title": "Proizvajalec, ki prodaja prek razpisov",
+        "text": "Vsak javni razpis za to, kar izdelujete, v vsaki državi, v katero dobavljate, je prebran na dan objave."
+      },
+      "brewery": {
+        "title": "Pivovarna",
+        "text": "Vsak pub, bar in restavracija v državi, ki bi lahko točila vaše pivo, je najden, raziskan in dobi ponudbo."
+      },
+      "architects": {
+        "title": "Arhitekturni studio",
+        "text": "Vsaka občina in 500 največjih podjetij se spremljajo zaradi projektov, na katere se lahko prijavite."
+      },
+      "chemicals": {
+        "title": "Proizvajalec kemikalij",
+        "text": "Vsaka tovarna, ki uporablja to, kar izdelujete, in datum, ko ji poteče dobavna pogodba."
+      },
+      "metal": {
+        "title": "Lokalna kovinarska delavnica",
+        "text": "Vsak gradbenik, strojegradbeno podjetje in tovarna v eni uri vožnje, ki potrebujejo kovino rezati, upogibati ali variti."
+      },
+      "yours": {
+        "title": "Vaše podjetje",
+        "text": "Vas ni na seznamu? Deluje enako povsod, kjer so vaši kupci podjetja, občine ali javni organi.",
+        "cta": "Pišite nam"
+      }
+    }
+  },
+  "final": {
+    "title": "Kaj bi agenti našli za vas?",
+    "text": "Povejte nam, kaj prodajate in kdo to kupuje. Pokazali vam bomo, kaj bi spremljali in kaj bi dobili vaši prodajniki.",
+    "cta": "Pišite nam",
+    "reply": "Vsako sporočilo prebere človek iz naše ekipe in odgovori po e-pošti. Pišete nam lahko tudi na <email/>.",
+    "maker": "Nessie gradi in vodi UnlikeOtherAI, evropsko podjetje. <eu>Kje so shranjeni vaši podatki</eu>."
+  }
+}

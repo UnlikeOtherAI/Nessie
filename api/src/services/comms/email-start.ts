@@ -36,6 +36,6 @@ export const startHumanEmailConversation = async (deps: {
     organizationId: actor.tenant.organizationId, author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory),
   }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
-    sendMailbox: deps.sendMailbox, emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+    sendMailbox: deps.sendMailbox, emailDocumentLinks: createApiEmailDocumentLinks(),
     emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, teamId) })
 }

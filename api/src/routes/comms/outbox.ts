@@ -22,6 +22,7 @@ import {
   unscheduleOutboxItem,
   updateOutboxItemMessage,
   type CommsSmsRuntime,
+  type ConnectedMailDeps,
   type OutboxScope,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -47,8 +48,9 @@ import type { RouteDeps } from '../types.js'
 const ROOT = '/api/comms/outbox'
 const IdParams = z.object({ id: z.string().uuid() }).strict()
 
-export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
-  const outboxDeps = { ...deps, sms, publicAssetUrl: deps.config?.storage?.publicAssetUrl }
+export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
+  transport?: Pick<ConnectedMailDeps, 'sendMailbox'>) => {
+  const outboxDeps = { ...deps, ...transport, sms, publicAssetUrl: deps.config?.storage?.publicAssetUrl }
   const actorFor = (request: FastifyRequest, reply: FastifyReply): AuthorizedActionContext | null => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null

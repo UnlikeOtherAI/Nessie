@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Novi kupci i narudžbe",
+      "title": "Mi pronalazimo poslove. Vaši prodavači ih osvajaju.",
+      "summary": "Naši AI prodajni agenti prate svaki natječaj i svakog kupca na vašem tržištu, kontaktiraju ih, ponovno se javljaju i dogovaraju sastanak. Vaš prodavač dolazi s potpunim sažetkom."
+    },
     "sales": {
       "navLabel": "Prodajni odjel",
       "title": "Vaš prodajni tim, uz agente koji obavljaju pripremni posao",

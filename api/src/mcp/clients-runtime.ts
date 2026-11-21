@@ -75,6 +75,11 @@ export type McpClientsRuntime = {
   stages: CommsStagesReader
 }
 
+const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 'describe'> => {
+  const { findActive, describe } = createApiEmailDocumentLinks()
+  return { findActive, describe }
+}
+
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
@@ -89,7 +94,7 @@ export const createMcpClientsRuntime = (
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
   modelClient: deps.sharedModelClient ?? null,
-  outbox: { emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+  outbox: { emailDocumentLinks: createMcpEmailDocumentLinks(),
     publicAssetUrl: deps.config?.storage?.publicAssetUrl,
     uoaAssuranceResolver: deps.uoaAssuranceResolver, uoaIdentityDirectory: deps.uoaIdentityDirectory },
   outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),

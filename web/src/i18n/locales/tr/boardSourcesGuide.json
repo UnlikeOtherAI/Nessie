@@ -47,7 +47,7 @@
   "sync": {
     "title": "Güncel tutun",
     "text": [
-      "Her kaynak nasıl güncel kaldığını söyler: <strong>Canlı güncellemeler</strong>, birkaç dakikada bir <strong>Şu aralıkla kontrol et</strong> ya da <strong>Yalnızca elle eşitleme</strong>. <strong>Şimdi eşitle</strong>, değişiklikleri hemen getirir. Bir şey ters giderse kaynak neyin olduğunu söyler ve yanında düzeltmeyi sunar: <strong>Yeniden bağlan</strong>, <strong>Beni olarak bağlan</strong>, <strong>Aşağıdaki eşlemeyi düzenle</strong> ya da <strong>Şimdi yeniden dene</strong>. <strong>Duraklat</strong> ve <strong>Sürdür</strong>, eşitlemeyi durdurur ve yeniden başlatır."
+      "Her kaynak nasıl güncel kaldığını söyler: <strong>Canlı güncellemeler</strong>, birkaç dakikada bir <strong>Şu aralıkla kontrol et</strong> ya da <strong>Yalnızca elle eşitleme</strong>. <strong>Şimdi eşitle</strong>, değişiklikleri hemen getirir. Bir şey ters giderse kaynak neyin olduğunu söyler ve yanında düzeltmeyi sunar: <strong>Yeniden bağlan</strong>, <strong>Beni olarak bağlan</strong>, <strong>Aşağıdaki eşlemeyi düzenle</strong> ya da <strong>Şimdi yeniden dene</strong>. <strong>Duraklat</strong> ve <strong>Sürdür</strong>, eşitlemeyi durdurur ve yeniden başlatır. Jira veya Trello istek sayısını geçici olarak sınırlarsa Nessie otomatik olarak yeniden dener. Trello kartlarının içe aktarımı kesilirse son kaydedilen sayfadan devam eder."
     ]
   },
   "watchers": {

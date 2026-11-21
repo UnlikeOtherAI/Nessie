@@ -47,7 +47,7 @@
   "sync": {
     "title": "Coinnigh go hathnuaite í",
     "text": [
-      "Insíonn gach foinse conas a fhanann sí cothrom le dáta: <strong>Nuashonruithe beo</strong>, <strong>Seiceálann gach</strong> cúpla nóiméad, nó <strong>Sioncrónú de láimh amháin</strong>. Faigheann <strong>Sync anois</strong> athruithe láithreach. Má théann rud éigin mícheart, insíonn an fhoinse cad é agus cuireann sí an deisiú in aice leis: <strong>Athnasc</strong>, <strong>Nasc mar mise</strong>, <strong>Cuir an mapáil thíos in eagar</strong> nó <strong>Bain triail arís anois</strong>. Cuireann <strong>Sos</strong> agus <strong>Atosaigh</strong> an sioncrónú ar stad agus tosaíonn arís é."
+      "Insíonn gach foinse conas a fhanann sí cothrom le dáta: <strong>Nuashonruithe beo</strong>, <strong>Seiceálann gach</strong> cúpla nóiméad, nó <strong>Sioncrónú de láimh amháin</strong>. Faigheann <strong>Sync anois</strong> athruithe láithreach. Má théann rud éigin mícheart, insíonn an fhoinse cad é agus cuireann sí an deisiú in aice leis: <strong>Athnasc</strong>, <strong>Nasc mar mise</strong>, <strong>Cuir an mapáil thíos in eagar</strong> nó <strong>Bain triail arís anois</strong>. Cuireann <strong>Sos</strong> agus <strong>Atosaigh</strong> an sioncrónú ar stad agus tosaíonn arís é. Má chuireann Jira nó Trello teorainn shealadach le hiarratais, déanann Nessie iarracht eile go huathoibríoch. Má chuirtear isteach ar iompórtáil cártaí Trello, leanann sí ar aghaidh ón leathanach deireanach a sábháladh."
     ]
   },
   "watchers": {

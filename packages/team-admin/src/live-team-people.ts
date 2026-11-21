@@ -1,3 +1,4 @@
+import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { isAdminRole, type TeamMemberRecord, type UoaSessionIdentity } from '@nessie/schemas'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
@@ -21,33 +22,38 @@ const readLiveTeamRoster = async (
   prisma: PrismaClient,
   input: TeamPeopleInput,
   deps: UoaRosterDeps,
+  forTickets = false,
 ): Promise<
-  | { kind: 'local'; people: Array<{ userId: string; organizationRole: string | null }> }
+  | { kind: 'local'; people: Array<{ userId: string; organizationRole: string | null; displayName: string | null }> }
   | { kind: 'uoa'; people: Array<TeamMemberRecord & { localUserId: string }> }
   | null
 > => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { externalTeamId: true,
+    select: { externalOrgId: true, externalTeamId: true,
       project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) return null
   const externalOrgId = team.project.organization.externalOrgId
   if (!externalOrgId) {
     const members = await prisma.teamMember.findMany({
-      where: { teamId: input.teamId, user: { organizationMembers: {
+      where: { teamId: input.teamId, user: { ...(forTickets ? { uoaSub: null } : {}), organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
       } } },
-      select: { user: { select: { id: true, organizationMembers: {
+      select: { user: { select: { id: true, displayName: true, organizationMembers: {
         where: { organizationId: input.organizationId, deactivatedAt: null }, select: { role: true },
       } } } },
     })
     return { kind: 'local', people: members.map((member) => ({
-      userId: member.user.id, organizationRole: member.user.organizationMembers[0]?.role ?? null,
+      userId: member.user.id, displayName: member.user.displayName,
+      organizationRole: member.user.organizationMembers[0]?.role ?? null,
     })) }
   }
   if (!team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI roster binding.')
+  }
+  if (forTickets && (team.externalOrgId !== externalOrgId || input.uoaIdentity?.teamId !== team.externalTeamId)) {
+    throw new UoaRosterIdentityError('The session does not match the selected team.')
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
   const subjectDeps = await withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
@@ -64,6 +70,13 @@ const readLiveTeamRoster = async (
         select: { id: true, uoaSub: true },
       })
       const ids = new Map(local.map((person) => [person.uoaSub, person.id]))
+      if (forTickets) {
+        for (const person of people) {
+          if (!person.orgRole || (person.status ?? 'ACTIVE') !== 'ACTIVE' || ids.has(person.uoaSub)) continue
+          const reference = await ensureUoaPrincipalReference(prisma, person.uoaSub)
+          ids.set(person.uoaSub, reference.id)
+        }
+      }
       return { kind: 'uoa', people: people.flatMap((person) => {
         const localUserId = ids.get(person.uoaSub)
         return localUserId ? [{ ...person, localUserId }] : []
@@ -75,6 +88,17 @@ const readLiveTeamRoster = async (
     cursor = next
   }
   throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete team roster.')
+}
+
+/** Ticket commands and the assistant's picker use the same current people. */
+export const listTicketRecipients = async (
+  prisma: PrismaClient, input: TeamPeopleInput, deps?: UoaRosterDeps,
+): Promise<Array<{ id: string; displayName: string | null }>> => {
+  const roster = await readLiveTeamRoster(prisma, input, deps ?? {}, true)
+  if (!roster) return []
+  if (roster.kind === 'local') return roster.people.map(({ userId, displayName }) => ({ id: userId, displayName }))
+  return roster.people.filter(person => person.orgRole && (person.status ?? 'ACTIVE') === 'ACTIVE')
+    .map(person => ({ id: person.localUserId, displayName: person.displayName ?? null }))
 }
 
 /** Current exact-team recipients, never a durable membership projection. */

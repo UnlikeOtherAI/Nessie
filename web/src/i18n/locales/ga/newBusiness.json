@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Custaiméirí nua",
+    "lines": [
+      "Faighimid an obair.",
+      "Buann do dhíoltóirí í."
+    ],
+    "cta": "Labhair linn",
+    "how": "Féach conas a oibríonn sé",
+    "proof": "Tá díolacháin B2B á reáchtáil againn cheana ar an mbealach seo do cheann de na grúpaí gluaisteán is mó san Eoraip."
+  },
+  "why": {
+    "kicker": "Cén fáth a n-oibríonn sé",
+    "title": "An rud nach bhfuil go leor ama ag aon fhoireann díolacháin dó.",
+    "text": "Is féidir le díoltóir maith cúpla scór ceannaitheoir a leanúint i gceart. Leanann ár ngníomhairí iad go léir, gach lá, agus ní dhéanann siad dearmad freagra a scríobh riamh.",
+    "points": {
+      "tenders": {
+        "title": "Gach tairiscint, an lá a fhoilsítear í",
+        "text": "Tairseacha rialtais, suíomhanna gréasáin comhairlí, leathanaigh soláthair cuideachtaí agus an preas trádála, in aon tír agus in aon teanga."
+      },
+      "buyers": {
+        "title": "Gach ceannaitheoir i do mhargadh",
+        "text": "Ní sampla ná liosta ceannaithe: gach cuideachta a d’fhéadfadh ceannach uait, agus an méid a cheannaíonn sí inniu agus ó cé."
+      },
+      "first": {
+        "title": "An chéad duine le freagra",
+        "text": "Nuair a iarrann ceannaitheoir praghas nó nuair a osclaítear tairiscint, dréachtaítear an chéad fhreagra an lá céanna le go seiceálfaidh d’fhoireann é, ionas gur féidir leat a bheith ar an gcéad duine a fhreagraíonn."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Conas a oibríonn sé",
+    "title": "Ó mhargadh go cruinniú, i gcúig chéim.",
+    "text": "Is díoltóir AI é gníomhaire a bhfuil seoladh ríomhphoist agus uimhir ghutháin dá chuid féin aige. Cuirimid na gníomhairí ar bun agus reáchtálaimid iad le d’fhoireann díolacháin.",
+    "steps": [
+      {
+        "title": "Ainmníonn tú an margadh",
+        "text": "Inis dúinn cad a dhíolann tú agus cé a cheannaíonn é. Le chéile roghnaímid na tíortha, na ceannaitheoirí agus na tairseacha tairisceana ar a ndéanfar faire."
+      },
+      {
+        "title": "Déanann na gníomhairí faire air",
+        "text": "Gach lá léann siad na tairiscintí nua, na fiosruithe agus an nuacht ó gach ceannaitheoir ar do liosta."
+      },
+      {
+        "title": "Aimsíonn siad an bealach isteach",
+        "text": "I gcás gach deise oibríonn siad amach cé a dhéanann an cinneadh, cad a ceannaíodh roimhe seo, agus an cur chuige is dóchúla a fhaighfidh freagra."
+      },
+      {
+        "title": "Téann siad i dteagmháil",
+        "text": "Trí ríomhphost, teachtaireacht téacs agus na meáin shóisialta, ag tosú le teachtaireacht a cheadaigh tú. Freagraítear gach teachtaireacht a thagann isteach, agus nuair nach dtagann freagra, scríobhtar arís."
+      },
+      {
+        "title": "Faigheann tú an cruinniú",
+        "text": "Nuair a bhíonn ceannaitheoir réidh le labhairt, cuireann an gníomhaire an cruinniú in áirithe le do dhíoltóir agus scríobhann sé an achoimre."
+      }
+    ],
+    "channels": {
+      "label": "Conas a shroicheann na gníomhairí daoine",
+      "email": "Ríomhphost",
+      "text": "Teachtaireacht téacs",
+      "social": "Meáin shóisialta",
+      "soon": "Ag teacht go luath",
+      "whatsapp": "WhatsApp",
+      "calls": "Glaonna gutháin"
+    },
+    "detail": "Oibríonn na gníomhairí in Nessie, an spás oibre a roinneann do dhaoine leo. <sales>Féach conas a oibríonn roinn díolacháin in Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "An méid a fhaigheann do dhíoltóir",
+    "title": "“Tá lead te agam duit.”",
+    "text": "Tá spéis ag an gceannaitheoir agus tairgtear an cruinniú. Tá gach rud a d’fhoghlaim an gníomhaire ar an mbealach san achoimre.",
+    "example": "Sampla",
+    "thread": {
+      "label": "An teachtaireacht a fhaigheann do dhíoltóir",
+      "role": "Gníomhaire díolacháin",
+      "offer": "Tá lead te agam duit. Tá Northway Group ag iarraidh praghas ar ordú na bliana seo chugainn, agus tá a stiúrthóir soláthair tar éis aontú le cruinniú. An bhfuil Dé Luain ag 10:00 ceart go leor?",
+      "accept": "Tá. Cuir in áirithe é.",
+      "booked": "In áirithe agus i do fhéilire. Tá an achoimre ceangailte.",
+      "chip": "In áirithe: Dé Luain ag 10:00"
+    },
+    "brief": {
+      "title": "Achoimre an chruinnithe",
+      "when": "Dé Luain ag 10:00",
+      "rows": [
+        {
+          "label": "Cé leis a bhfuil tú ag bualadh",
+          "text": "Dana Whitfield, stiúrthóir soláthair. Formheasann an stiúrthóir airgeadais ordaithe móra."
+        },
+        {
+          "label": "An méid atá uathu",
+          "text": "Soláthraí nua don ordú an bhliain seo chugainn. Tá an ceann reatha déanach faoi dhó."
+        },
+        {
+          "label": "An méid a dúradh",
+          "text": "Ceithre ríomhphost agus dhá théacs thar thrí seachtaine. D’fhiafraigh sí faoi dhó faoi amanna seachadta."
+        },
+        {
+          "label": "An méid atá le súil leis",
+          "text": "Tiocfaidh an praghas chun cinn, mar íocann siad níos lú inniu. Is i seachadadh a bhuann tú."
+        },
+        {
+          "label": "An méid atá le tabhairt leat",
+          "text": "Do thaifead seachadta agus beirt chustaiméirí a bhféadfadh sí glaoch orthu."
+        }
+      ],
+      "source": "Scríofa ag an ngníomhaire ón gcomhrá ar fad agus óna thaighde féin."
+    },
+    "after": "Déanann do dhíoltóir an chuid nach féidir ach le duine a dhéanamh: an cruinniú."
+  },
+  "control": {
+    "kicker": "Fanann tú i gceannas",
+    "title": "Ní deirtear aon ní i d’ainm gan do cheadú.",
+    "text": "Oibríonn na gníomhairí do d’fhoireann díolacháin, in áit ina bhfeiceann do dhaoine gach rud a dhéanann siad.",
+    "points": [
+      "Ceadaíonn tú an cur chuige agus gach togra sula n-imíonn sé.",
+      "Tá gach teachtaireacht a sheolann agus a fhaigheann na gníomhairí ar taifead do d’fhoireann.",
+      "Faigheann ceannaitheoir a iarrann duine duine, agus an stair iomlán leis."
+    ]
+  },
+  "cases": {
+    "kicker": "I do ghnó",
+    "title": "Oibríonn sé in aon tionscal.",
+    "text": "Ní gá do na gníomhairí ach dhá rud a fhios acu: cad a dhíolann tú agus cé a cheannaíonn é. Roinnt samplaí:",
+    "items": {
+      "tenders": {
+        "title": "Monaróir a dhíolann trí thairiscint",
+        "text": "Gach tairiscint phoiblí don rud a dhéanann tú, i ngach tír a seachadann tú chuici, léite an lá a fhoilsítear í."
+      },
+      "brewery": {
+        "title": "Grúdlann",
+        "text": "Faightear, déantar taighde ar, agus tairgtear do bheoir do gach tábhairne, beáirín agus bialann sa tír a d’fhéadfadh é a dhoirteadh."
+      },
+      "architects": {
+        "title": "Stiúideo ailtireachta",
+        "text": "Déantar faire ar gach comhairle agus ar na 500 cuideachta is mó le haghaidh tionscadal ar féidir leat tairiscint a dhéanamh orthu."
+      },
+      "chemicals": {
+        "title": "Táirgeoir ceimiceán",
+        "text": "Gach monarcha a úsáideann an rud a dhéanann tú, agus an dáta a n-athnuaitear a conradh soláthair."
+      },
+      "metal": {
+        "title": "Ceardlann mhiotail áitiúil",
+        "text": "Gach tógálaí, comhlacht innealtóireachta agus monarcha laistigh de uair an chloig tiomána a bhfuil miotal gearrtha, lúbtha nó táthaithe de dhíth air."
+      },
+      "yours": {
+        "title": "Do ghnó féin",
+        "text": "Nach bhfuil tú ar an liosta seo? Oibríonn sé ar an mbealach céanna cibé áit a bhfuil do cheannaitheoirí ina gcuideachtaí, ina gcomhairlí nó ina gcomhlachtaí poiblí.",
+        "cta": "Labhair linn"
+      }
+    }
+  },
+  "final": {
+    "title": "Cad a gheobhadh na gníomhairí duit?",
+    "text": "Inis dúinn cad a dhíolann tú agus cé a cheannaíonn é. Taispeánfaimid duit cad a ndéanfaidís faire air, agus cad a gheobhadh do dhíoltóirí.",
+    "cta": "Labhair linn",
+    "reply": "Léann duine inár bhfoireann gach teachtaireacht agus freagraíonn sé trí ríomhphost. Is féidir leat scríobh chuig <email/> freisin.",
+    "maker": "Tá Nessie tógtha agus rite ag UnlikeOtherAI, cuideachta Eorpach. <eu>Cá bhfuil do shonraí stóráilte</eu>."
+  }
+}

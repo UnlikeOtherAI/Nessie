@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Yeni iş kazanımı",
+      "title": "İşi biz buluruz. Satış ekibiniz kazanır.",
+      "summary": "Yapay zekâ satış ajanlarımız pazarınızdaki her ihaleyi ve her alıcıyı izler, iletişime geçer, takip eder ve görüşmeyi ayarlar. Satış temsilciniz eksiksiz bir brifingle toplantıya gelir."
+    },
     "sales": {
       "navLabel": "Satış departmanı",
       "title": "İşleri üstlenen ajanlarla satış departmanınız",
