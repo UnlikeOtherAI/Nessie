@@ -27,7 +27,8 @@ export const getTaskSetForActor = async (
 ): Promise<TaskSet> => {
   const { userId } = await assertTaskSetActor(prisma, actor)
   const set = await prisma.taskSet.findFirst({
-    where: { id, organizationId: actor.tenant.organizationId, ownerUserId: userId, ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)) },
+    where: { id, organizationId: actor.tenant.organizationId, ownerUserId: userId,
+      ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)) },
   })
   if (!set) throw new TaskSetError('TASK_SET_NOT_FOUND', 'Task set not found.', 404)
   await assertTaskSetContentAccess(prisma, actor, set)
