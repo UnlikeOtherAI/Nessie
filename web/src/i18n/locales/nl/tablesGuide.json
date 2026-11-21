@@ -34,7 +34,7 @@
         "Kies onder <strong>Waar staat de lijst?</strong> <strong>Bestand uploaden</strong> voor een CSV- of Excel-bestand, of <strong>Kies uit Documenten</strong>. Voor een Excel-bestand met meerdere werkbladen kies je één onder <strong>Welk werkblad?</strong>.",
         "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden. Heeft het bestand geen kopregel, zet dan <strong>De eerste rij bevat de kolomnamen</strong> uit. De eerste rij wordt dan als rij geïmporteerd en de kolommen heten Kolom 1, Kolom 2 enzovoort tot je ze hernoemt.",
         "Geef de <strong>Tabelnaam</strong>, kies wie hem kan zien en wijzigen, en druk op <strong>Importeren</strong>.",
-        "De import draait op de achtergrond. Je kunt de pagina verlaten; hij gaat door."
+        "Je kunt de pagina tijdens het importeren verlaten. Als je de toegang tot het team verliest, stopt de import. De rijen die al zijn geïmporteerd, blijven in de tabel staan."
       ],
       "after": [
         "Als hij klaar is, meldt Nessie hoeveel rijen er zijn geïmporteerd. Rijen met een waarde die niet in zijn kolom past, worden overgeslagen: <strong>Bekijk waarom</strong> toont elke rij met de reden, en <strong>Overgeslagen rijen downloaden</strong> geeft ze als bestand om te repareren.",

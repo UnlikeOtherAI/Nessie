@@ -34,7 +34,7 @@
         "A <strong>On és la llista?</strong>, tria <strong>Puja un fitxer</strong> per a un CSV o un Excel, o <strong>Tria de Documents</strong>. Per a un fitxer Excel amb diversos fulls, tria'n un a <strong>Quin full?</strong>.",
         "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis. Si el fitxer no té fila d'encapçalaments, desactiva <strong>La primera fila conté els encapçalaments</strong>. Aleshores la primera fila s'importa com una fila més, i les columnes es diuen Columna 1, Columna 2 i així successivament fins que les canviïs de nom.",
         "Escriu el <strong>Nom de la taula</strong>, tria qui la pot veure i canviar, i prem <strong>Importa</strong>.",
-        "La importació es fa en segon pla. Pots sortir de la pàgina; continuarà."
+        "Pots sortir de la pàgina mentre dura la importació. Si perds l’accés a l’equip, la importació s’atura. Les files que ja s’han importat es queden a la taula."
       ],
       "after": [
         "Quan acabi, Nessie diu quantes files s'han importat. Les files amb un valor que no encaixa a la seva columna s'ometen: <strong>Mira per què</strong> les llista una per una amb el motiu, i <strong>Descarrega les files omeses</strong> te les dona en un fitxer per corregir.",

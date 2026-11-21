@@ -34,7 +34,7 @@
         "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
         "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem.",
         "Skriv et <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på <strong>Importér</strong>.",
-        "Importen kører i baggrunden. Du kan forlade siden; den fortsætter."
+        "Du kan forlade siden, mens importen kører. Hvis du mister adgangen til teamet, stopper importen. De rækker, der allerede er importeret, bliver i tabellen."
       ],
       "after": [
         "Når den er færdig, siger Nessie hvor mange rækker der blev importeret. Rækker med en værdi, der ikke passer til sin kolonne, springes over: <strong>Se hvorfor</strong> lister hver enkelt med årsagen, og <strong>Download de sprungne rækker</strong> giver dem som en fil, du kan rette.",

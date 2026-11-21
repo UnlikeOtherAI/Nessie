@@ -34,7 +34,7 @@
         "Skiltyje <strong>Kur sąrašas?</strong> pasirinkite <strong>Įkelti failą</strong> CSV ar Excel failui arba <strong>Pasirinkti iš Dokumentų</strong>. Excel faile su keliais lapais pasirinkite vieną skiltyje <strong>Kuris lapas?</strong>.",
         "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite.",
         "Įveskite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas ją gali matyti ir keisti, ir paspauskite <strong>Importuoti</strong>.",
-        "Importas vyksta fone. Galite palikti puslapį; jis tęsiasi."
+        "Kol vyksta importavimas, galite išeiti iš puslapio. Jei neteksite prieigos prie komandos, importavimas sustos. Jau importuotos eilutės liks lentelėje."
       ],
       "after": [
         "Baigus importą Nessie nurodo, kiek eilučių importuota. Eilutės, kurių reikšmė netilpo į savo stulpelį, praleidžiamos: <strong>Sužinoti priežastį</strong> išvardija kiekvieną su priežastimi, o <strong>Atsisiųsti praleistas eilutes</strong> duoda jas failu ištaisymui.",

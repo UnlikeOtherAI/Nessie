@@ -12,6 +12,8 @@
     "Ticket assignments use the selected team’s member list. Assignment alerts open the ticket on its current board.",
     "Edits to a connected ticket show the values confirmed by the provider. Read-only boards also keep control of cancellation and restoration.",
     "Retrying family setup after a lost response can recover the family you already created. If ownership cannot be confirmed, the request stays pending.",
-    "A spreadsheet upgrade waits until every saved edit is present in the workbook snapshot. Emptying the table bin preserves a table restored while cleanup was starting."
+    "A spreadsheet upgrade waits until every saved edit is present in the workbook snapshot. Emptying the table bin preserves a table restored while cleanup was starting.",
+    "Deleting a folder preserves files that have moved out of it and attachments still used by another document or dashboard.",
+    "Large document transfers recheck access as they run. A table import stops if you lose team access and keeps the rows already imported."
   ]
 }

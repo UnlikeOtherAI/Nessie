@@ -34,7 +34,7 @@
         "Pod <strong>Kde je zoznam?</strong> zvoľte <strong>Nahrať súbor</strong> pri CSV alebo Exceli, alebo <strong>Vybrať z Dokumentov</strong>. Pri Exceli s viacerými hárkami vyberte jeden pod <strong>Ktorý hárok?</strong>.",
         "Pod <strong>Skontrolujte stĺpce</strong> prejdite každý stĺpec: či ho zahrnúť, jeho názov a typ, s tromi ukážkovými hodnotami. Nessie navrhne typ podľa hodnôt a uvedie dôvod, napríklad „Všetky hodnoty sú dátumy, takže sa dá triediť podľa dátumu.“ Zmeňte, čo je zle. <strong>Zahrnúť všetky</strong>, <strong>Nezahrnúť žiadne</strong> a <strong>Nájsť stĺpec</strong> pomáhajú pri širokých súboroch. Ak súbor nemá riadok s hlavičkami, vypnite <strong>Prvý riadok obsahuje hlavičky</strong>. Prvý riadok sa potom naimportuje ako riadok a stĺpce sa volajú Stĺpec 1, Stĺpec 2 a tak ďalej, kým ich nepremenujete.",
         "Zadajte <strong>Názov tabuľky</strong>, zvoľte, kto ju môže vidieť a meniť, a stlačte <strong>Importovať</strong>.",
-        "Import beží na pozadí. Stránku môžete opustiť; import bude pokračovať."
+        "Počas importu môžete stránku opustiť. Ak stratíte prístup k tímu, import sa zastaví. Už importované riadky zostanú v tabuľke."
       ],
       "after": [
         "Keď je hotovo, Nessie povie, koľko riadkov sa naimportovalo. Riadky s hodnotou, ktorá sa do stĺpca nezmestila, sa preskočia: <strong>Zobraziť, prečo</strong> vypíše každý s dôvodom a <strong>Stiahnuť preskočené riadky</strong> vám ich dá ako súbor na opravu.",

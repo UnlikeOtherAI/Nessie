@@ -34,7 +34,7 @@
         "Sotto <strong>Dov’è l’elenco?</strong>, scegli <strong>Carica un file</strong> per un CSV o un Excel, oppure <strong>Scegli da Documenti</strong>. Per un Excel con più fogli, sceglierne uno sotto <strong>Quale foglio?</strong>.",
         "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini.",
         "Indica il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi <strong>Importa</strong>.",
-        "L’importazione avviene in background. Puoi lasciare la pagina; continua comunque."
+        "Puoi lasciare la pagina durante l’importazione. Se perdi l’accesso al team, l’importazione si interrompe. Le righe già importate restano nella tabella."
       ],
       "after": [
         "Al termine, Nessie dice quante righe sono state importate. Le righe con un valore che non stava nella sua colonna vengono saltate: <strong>Vedi perché</strong> elenca ciascuna con il motivo, e <strong>Scarica le righe saltate</strong> te le consegna come file da correggere.",
