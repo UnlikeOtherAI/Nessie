@@ -37,7 +37,7 @@ export type ContactStanding = {
 
 /** The endpoints each contact's identities arrived through. */
 export const contactEndpoints = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'commsContactIdentity'>,
   contactIds: string[],
 ): Promise<Map<string, ContactEndpoint[]>> => {
   const identities = contactIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
@@ -55,7 +55,7 @@ export const contactEndpoints = async (
 
 /** The caller's standing on each contact, in one pass over their endpoints. */
 export const contactStandings = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'commsContactIdentity' | 'commsEndpointGrant'>,
   actor: AuthorizedActionContext,
   contactIds: string[],
 ): Promise<Map<string, ContactStanding>> => {

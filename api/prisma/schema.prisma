@@ -3105,6 +3105,10 @@ model ProjectMember {
 
 model Team {
   outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
+  salesRetiredStages   Json @default("{}") @map("sales_retired_stages")
+  salesStages          Json? @map("sales_stages")
+  salesRulesVersion    Int @default(0) @map("sales_rules_version")
+  salesRelationships   SalesRelationship[]
   teamDatabase TeamDatabase?
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -15206,6 +15210,8 @@ model CommsEndpointGrant {
 }
 
 model CommsStream {
+  salesRelationshipId String? @map("sales_relationship_id") @db.Uuid
+  salesRelationship SalesRelationship? @relation(fields: [salesRelationshipId], references: [id], onDelete: SetNull)
   id                String   @id @default(uuid()) @db.Uuid
   endpointId        String   @map("endpoint_id") @db.Uuid
   externalStreamId  String   @map("external_stream_id")
@@ -15248,9 +15254,11 @@ model CommsStream {
   @@unique([endpointId, externalStreamId])
   @@index([identityId])
   @@map("comms_streams")
+  @@index([salesRelationshipId])
 }
 
 model CommsConversation {
+  awaitingFirstReply Boolean @default(false) @map("awaiting_first_reply")
   questions CommsQuestion[]
   crmSuggestions CommsCrmMessageSuggestion[]
   id                      String                 @id @default(uuid()) @db.Uuid
@@ -17574,6 +17582,16 @@ model OutboxRequest {
 /// schedule, send back or skip. Sent through the channel's own first-message
 /// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
 model OutboxItem {
+  salesRelationshipId String? @map("sales_relationship_id") @db.Uuid
+  salesRelationship SalesRelationship? @relation(fields: [salesRelationshipId], references: [id], onDelete: SetNull)
+  answeredByMessageId String? @map("answered_by_message_id") @db.Uuid
+  @@index([salesRelationshipId, status, createdAt, id], map: "outbox_relationship_status_idx")
+  contentVersion    Int       @default(1) @map("content_version")
+  contentSession    String?   @map("content_session") @db.Uuid
+  contentAuthorId   String?   @map("content_author_id") @db.Uuid
+  contentAuthorKind String?   @map("content_author_kind")
+  contentSavedAt    DateTime? @map("content_saved_at")
+  previousVersions  OutboxItemVersion[]
   trackOpens        Boolean   @default(true) @map("track_opens")
   pixelToken        String?   @unique @map("pixel_token") @db.Uuid
   firstOpenedAt     DateTime? @map("first_opened_at")
@@ -17646,6 +17664,42 @@ model OutboxItem {
   @@index([conversationId])
   @@index([sentBackMessageId])
   @@map("outbox_items")
+}
+
+model OutboxItemVersion {
+  itemId     String   @map("item_id") @db.Uuid
+  version    Int
+  savedAt    DateTime? @map("saved_at")
+  authorId   String?  @map("author_id") @db.Uuid
+  authorKind String?  @map("author_kind")
+  subject    String?
+  body       String
+  to         String
+  cc         String?
+  senderId   String   @map("sender_id") @db.Uuid
+  item       OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, version])
+  @@map("outbox_item_versions")
+}
+
+model SalesRelationship {
+  id String @id @default(uuid()) @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  endpointId String @map("endpoint_id") @db.Uuid
+  address String
+  stage String @default("uncontacted")
+  generation Int @default(1)
+  evaluatedGeneration Int @default(0) @map("evaluated_generation")
+  evaluatedRulesVersion Int? @map("evaluated_rules_version")
+  evaluateAfter DateTime? @default(now()) @map("evaluate_after")
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  items OutboxItem[]
+  streams CommsStream[]
+  @@unique([teamId, endpointId, address])
+  @@index([teamId, stage, id])
+  @@index([evaluateAfter, id])
+  @@map("sales_relationships")
 }
 
 /// A proof-of-work challenge a public form's submit spent, by the challenge's
