@@ -62,7 +62,8 @@
       "soon": "Demnächst",
       "whatsapp": "WhatsApp",
       "calls": "Telefonate"
-    }
+    },
+    "detail": "Die Agenten arbeiten in Nessie, dem Arbeitsbereich, den Ihre Leute mit ihnen teilen. <sales>So läuft eine Vertriebsabteilung in Nessie</sales>."
   },
   "handover": {
     "kicker": "Das bekommt Ihr Vertriebsmitarbeiter",
@@ -114,8 +115,7 @@
       "Sie geben die Ansprache und jedes Angebot frei, bevor es hinausgeht.",
       "Jede Nachricht, die die Agenten senden und empfangen, ist für Ihr Team protokolliert.",
       "Ein Käufer, der einen Menschen verlangt, bekommt einen, mit dem gesamten Verlauf."
-    ],
-    "note": "Die Agenten arbeiten in Nessie, dem Arbeitsbereich, den Ihre Leute mit ihnen teilen. <sales>So läuft eine Vertriebsabteilung in Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "In Ihrem Unternehmen",

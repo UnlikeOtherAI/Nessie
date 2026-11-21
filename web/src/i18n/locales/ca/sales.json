@@ -1,4 +1,5 @@
 {
+  "managed": "Prefereixes que ho portem amb tu? <newBusiness>Mira com trobem la feina i donem reunions als teus venedors</newBusiness>.",
   "intro": [
     "La major part d'un dia de vendes no és vendre. És construir la llista, escriure el primer missatge, recordar de fer el seguiment i descobrir què fa l'empresa abans de la trucada. Els agents de Nessie fan aquesta part. Els teus venedors es queden amb la part que requereix una persona: la conversa amb algú que ja està a punt.",
     "Per això no és només un estalvi. Un equip que ja no fa la feina preliminar parla amb més clients potencials calents en un dia del que solia parlar en una setmana, i un client potencial calent al qual se li fa el seguiment a temps es converteix. Mantén el teu equip de vendes; dona-li agents; i mira com augmenta el nombre de converses."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Mira-ho en el teu ofici",
     "text": "La pàgina de la <brewery>cervesseria</brewery> segueix una estratègia primer per SMS a cada pub del país; les pàgines de l'<architects>estudi d'arquitectura</architects> i del <builders>constructor</builders> vigilen consells i licitacions; la pàgina de <recruiters>reclutament</recruiters> recerca candidats durant la nit. Els mateixos mecanismes funcionen als <crm>CRM, números de telèfon i bústies compartides</crm>.",
-    "done": "Prefereixes que ho portem amb tu? <newBusiness>Mira com trobem la feina i donem reunions als teus venedors</newBusiness>.",
     "cta": "Sol·licita una invitació"
   }
 }

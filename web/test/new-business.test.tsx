@@ -50,7 +50,10 @@ test('every way out of the page leads to a person, and the example says it is on
   assert.equal(count(html, 'href="/contact"'), 3)
   assert.ok(html.includes('href="mailto:hello@nessie.works"'))
   assert.ok(html.includes('href="#how"') && html.includes('id="how"'))
-  assert.ok(html.includes('href="/sales"'), 'how a team runs it itself')
+  // The article that shows each step in detail is linked once, where the steps are, not at the foot of the page.
+  assert.equal(count(html, 'href="/sales"'), 1)
+  const steps = html.slice(html.indexOf('id="how"'), html.indexOf('id="handover"'))
+  assert.ok(steps.includes('<p class="n-nb-detail">') && steps.includes('href="/sales"'), 'how a team runs it itself')
   assert.ok(html.includes('href="/eu"'), 'who builds Nessie')
   assert.ok(html.includes(`<p class="n-nb-example">${copy.handover.example}</p>`))
   // The worry the handover raises is answered before the example markets.
@@ -58,9 +61,9 @@ test('every way out of the page leads to a person, and the example says it is on
   assert.ok(html.indexOf('id="control"') < html.indexOf('id="markets"'))
 })
 
-test('the sales article has a sentence that leads to the page', () => {
+test('the sales article opens with a sentence that leads to the page', () => {
   // The article itself draws a product window this runner cannot, so the sentence is rendered as the article renders it.
-  const html = render(<Rich tags={linkTags({ newBusiness: '/new-business' })} text={englishCopy('sales').see.done} />)
+  const html = render(<Rich tags={linkTags({ newBusiness: '/new-business' })} text={englishCopy('sales').managed} />)
   assert.equal(count(html, '<a href="/new-business"'), 1)
   assert.ok(!html.includes('&lt;'), 'a catalog tag reached the page as text')
 })

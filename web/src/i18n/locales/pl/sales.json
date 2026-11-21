@@ -1,4 +1,5 @@
 {
+  "managed": "Wolisz, żebyśmy prowadzili to razem z tobą? <newBusiness>Zobacz, jak znajdujemy zlecenia i dajemy twoim handlowcom spotkania</newBusiness>.",
   "intro": [
     "Większość dnia sprzedawcy to nie sprzedaż. To budowanie listy, pisanie pierwszej wiadomości, pamiętanie o dalszych kontaktach i dowiadywanie się, czym zajmuje się firma, zanim zadzwonisz. Tę część wykonują agenci Nessie. Twoi handlowcy zachowują to, co wymaga człowieka: rozmowę z kimś, kto jest gotowy.",
     "Dlatego to nie tylko oszczędność. Zespół, który nie wykonuje już sam żmudnej roboty, rozmawia z większą liczbą ciepłych leadów w ciągu dnia, niż kiedyś w ciągu tygodnia, a ciepły lead, do którego wraca się w terminie, zamienia się w klienta. Zatrzymaj swój zespół sprzedaży; daj mu agentów; obserwuj, jak rośnie liczba rozmów."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Zobacz to w swojej branży",
     "text": "Strona <brewery>browaru</brewery> stosuje strategię SMS-ów na początek dla każdej knajpy w kraju; strony <architects>pracowni architektonicznej</architects> i <builders>firmy budowlanej</builders> śledzą rady i przetargi; strona <recruiters>rekrutacji</recruiters> pozyskuje kandydatów przez noc. Te same mechanizmy działają w <crm>CRM, numerach telefonów i wspólnych skrzynkach</crm>.",
-    "done": "Wolisz, żebyśmy prowadzili to razem z tobą? <newBusiness>Zobacz, jak znajdujemy zlecenia i dajemy twoim handlowcom spotkania</newBusiness>.",
     "cta": "Poproś o zaproszenie"
   }
 }

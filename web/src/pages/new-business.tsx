@@ -1,8 +1,9 @@
 // "We find the work. Your salespeople win it.": the page a managing director
 // reads to decide whether to talk to us. It is about the result, in any trade:
 // agents watch every tender and every buyer, make contact, follow up, and hand
-// a salesperson a booked meeting with a brief. How a team sets this up for
-// itself is the `/sales` article and its guide; this page links to them once.
+// a salesperson a booked meeting with a brief. The `/sales` article is its
+// pair: the same work step by step, for the people who will run it. This page
+// links to it under the five steps, and the article opens with the way back.
 //
 // The words are the `newBusiness` catalog; the sentence under the title is the
 // page's registry copy. Icons, addresses and the example's names stay here.
@@ -138,6 +139,10 @@ export const NewBusinessPage = () => {
             ))}
           </ol>
           <Channels copy={copy.how.channels} />
+          {/* Where "how exactly?" is asked: the Sales department article is the same work, step by step. */}
+          <p className="n-nb-detail">
+            <Rich tags={linkTags({ sales: '/sales' })} text={copy.how.detail} />
+          </p>
         </div>
       </section>
 
@@ -161,9 +166,6 @@ export const NewBusinessPage = () => {
           <ul className="n-together-points">
             {copy.control.points.map((point) => <li key={point}>{point}</li>)}
           </ul>
-          <p className="n-together-note n-nb-note">
-            <Rich tags={linkTags({ sales: '/sales' })} text={copy.control.note} />
-          </p>
         </div>
       </section>
 

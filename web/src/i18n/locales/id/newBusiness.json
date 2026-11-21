@@ -62,7 +62,8 @@
       "soon": "Segera hadir",
       "whatsapp": "WhatsApp",
       "calls": "Panggilan telepon"
-    }
+    },
+    "detail": "Agen bekerja di Nessie, ruang kerja yang dipakai bersama oleh tim Anda dan agen. <sales>Lihat bagaimana departemen penjualan berjalan di Nessie</sales>."
   },
   "handover": {
     "kicker": "Yang diterima tenaga penjualan Anda",
@@ -114,8 +115,7 @@
       "Anda menyetujui pendekatan dan setiap penawaran sebelum dikirim.",
       "Setiap pesan yang dikirim dan diterima agen tercatat untuk tim Anda.",
       "Pembeli yang meminta berbicara dengan manusia akan dilayani manusia, lengkap dengan seluruh riwayatnya."
-    ],
-    "note": "Agen bekerja di Nessie, ruang kerja yang dipakai bersama oleh tim Anda dan agen. <sales>Lihat bagaimana departemen penjualan berjalan di Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Di bisnis Anda",
