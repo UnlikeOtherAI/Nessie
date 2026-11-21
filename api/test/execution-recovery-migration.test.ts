@@ -50,6 +50,28 @@ databaseTest('upgrade recovers only interrupted workflows and unclaimed dead all
   assert.deepEqual(rows[1].payload, { actorContext: actor, instanceId: pending })
   assert.deepEqual(rows[2].payload, { instanceId: instance })
   assert.deepEqual(rows[3].payload, { actorContext: actor, workflowRunId: run })
+  // Older runs keep their execution context in the original queue payload.
+  // Only a matching starter and organisation can supply that context.
+  const continuationKey = `workflow-run:continue:${run}:${step}`
+  const startKey = `workflow-run:start:${run}`
+  await db.query('UPDATE workflow_runs SET execution_actor_context = NULL WHERE id = $1', [run])
+  await db.query('DELETE FROM queue_jobs WHERE idempotency_key = $1', [continuationKey])
+  await db.query(`INSERT INTO queue_jobs (topic, payload, idempotency_key)
+    VALUES ('workflow.run.execute', $1, $2)`, [{ workflowRunId: run }, startKey])
+  for (const mismatched of [
+    { ...actor, actor: { ...actor.actor, actorId: 'other' } },
+    { ...actor, tenant: { organizationId: waiting_run } },
+  ]) {
+    await db.query('UPDATE queue_jobs SET payload = $1 WHERE idempotency_key = $2',
+      [{ workflowRunId: run, actorContext: mismatched }, startKey])
+    await db.query(migration)
+    assert.equal((await db.query('SELECT id FROM queue_jobs WHERE idempotency_key = $1', [continuationKey])).rowCount, 0)
+  }
+  await db.query('UPDATE queue_jobs SET payload = $1 WHERE idempotency_key = $2',
+    [{ workflowRunId: run, actorContext: actor }, startKey])
+  await db.query(migration)
+  const restored = await db.query('SELECT payload FROM queue_jobs WHERE idempotency_key = $1', [continuationKey])
+  assert.deepEqual(restored.rows.map(row => row.payload), [{ workflowRunId: run, actorContext: actor }])
   // A blocked successor, a cancelled parent and an instance with a lease
   // each have a different owner for the next decision.
   await db.query("DELETE FROM queue_jobs WHERE topic <> 'execution.environment.allocate'")
