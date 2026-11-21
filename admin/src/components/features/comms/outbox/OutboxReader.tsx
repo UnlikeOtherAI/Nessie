@@ -171,8 +171,8 @@ export const OutboxReader = ({
             </button>
           </div>
         </div>}
-        <OutboxMessageEditor editable={waiting && item.canChange && !busy && !actions.conflict} item={item} onChange={actions.onChange}
-          senders={senders}
+        <OutboxMessageEditor editable={waiting && item.canChange && !busy && !actions.conflict} item={item}
+          onChange={actions.onChange} senders={senders}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         {((item.contentVersion ?? 1) > 1 || item.status === 'sent' || item.status === 'sending'
           || item.status === 'scheduled') && <OutboxRevisionHistory key={item.id} item={item} />}

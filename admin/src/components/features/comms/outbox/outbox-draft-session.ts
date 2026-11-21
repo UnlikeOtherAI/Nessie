@@ -1,7 +1,8 @@
 import type { OutboxItem, OutboxMessage } from './outbox-model'
 
-type Save = (input: { id: string; expectedRevision: number; editSession: string; idempotencyKey: string; message: OutboxMessage }) =>
-  Promise<Pick<OutboxItem, 'revision'>>
+type Save = (input: {
+  id: string; expectedRevision: number; editSession: string; idempotencyKey: string; message: OutboxMessage
+}) => Promise<Pick<OutboxItem, 'revision'>>
 
 type Editor = {
   revision: number
@@ -110,7 +111,9 @@ export class OutboxDraftSession {
     editor.session = crypto.randomUUID()
     const nextSession = editor.session
     await saving
-    if (this.editors.get(id) === editor && editor.session === nextSession && editor.saved === editor.message) this.forget(id)
+    if (this.editors.get(id) === editor && editor.session === nextSession && editor.saved === editor.message) {
+      this.forget(id)
+    }
   }
 
   canReapply(item: OutboxItem) {
