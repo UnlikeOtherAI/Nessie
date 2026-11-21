@@ -218,7 +218,8 @@ export const streamDesignerChat = async (
     writeSseEvent(reply, 'tool_call.done', { id: tc.id, name: tc.name, args })
     changed = true
     flushText()
-    return 'Draft update sent to the form. The person can review and save it.'
+    return 'Field updated on the unsaved draft. Sharing did not change. If privacy was requested, '
+      + 'tell the owner to switch off Shared with the team under Advanced → Access before saving.'
   }
 
   try {
