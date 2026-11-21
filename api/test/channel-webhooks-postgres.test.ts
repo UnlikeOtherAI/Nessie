@@ -108,8 +108,14 @@ databaseTest('a channel member makes, renames, replaces and deletes a webhook; o
     const elsewhere = actorFor(memberId, organizationId, otherProjectId, otherTeamId, true)
     assert.deepEqual(await listChannelWebhooks(prisma, elsewhere, channelId),
       { refusal: { kind: 'channel_not_found' } })
+    // A direct message has no webhooks: a participant who may not manage it is
+    // refused there, and one who may (an organisation admin in it) is told so.
     assert.deepEqual(await createChannelWebhook(prisma, member, { channelId: dmId, name: 'Nope' }),
+      { refusal: { kind: 'channel_not_found' } })
+    const adminInDm = actorFor(memberId, organizationId, projectId, teamId, true)
+    assert.deepEqual(await createChannelWebhook(prisma, adminInDm, { channelId: dmId, name: 'Nope' }),
       { refusal: { kind: 'not_supported' } })
+    assert.equal(await prisma.channelWebhook.count({ where: { channelId: dmId } }), 0)
 
     // The limit holds.
     for (let index = 1; index < CHANNEL_WEBHOOK_LIMIT; index += 1) {
