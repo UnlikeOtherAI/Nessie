@@ -35,7 +35,8 @@ export const registerAgentMailboxRoutes = (
     if (!actor) return reply
     const { agentId } = request.params as { agentId: string }
     const mailbox = await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
-    return mailbox ? reply.send(createApiResponse(await presentMailboxWithSignature(prisma, mailbox)))
+    return mailbox ? reply.send(createApiResponse(await presentMailboxWithSignature(
+      prisma, mailbox, actor.tenant.organizationId)))
       : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
   })
   app.get('/api/agent-email/config', async (request, reply) => {
@@ -90,7 +91,7 @@ export const registerAgentMailboxRoutes = (
           resourceType: 'agent_mailbox' })
       const readable = await readableMailboxForAgent(prisma, input, authorityDeps(actor))
       return reply.code(201).send(createApiResponse(await presentMailboxWithSignature(prisma,
-        readable ?? { ...mailbox, canManage: true })))
+        readable ?? { ...mailbox, canManage: true }, actor.tenant.organizationId)))
     } catch (error) {
       if (!(error instanceof AgentMailboxError)) throw error
       return sendApiError(reply, error.refusal === 'agent_not_found' ? 404 : 409,
@@ -119,7 +120,9 @@ export const registerAgentMailboxRoutes = (
       const settings = signature ? await prisma.$transaction((tx) => writeMailboxSignatureSettings(tx, {
         organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
         userId: actor.actor.actorId, kind: 'agent', mailboxId: existing.id, write: signature }))
-        : await readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: existing.id })
+        : await readMailboxSignatureSettings(prisma, {
+          kind: 'agent', mailboxId: existing.id, organizationId: actor.tenant.organizationId,
+        })
       const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
       return readable ? reply.send(createApiResponse(presentMailbox(readable, settings)))
         : sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')

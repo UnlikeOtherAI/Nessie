@@ -83,6 +83,7 @@ const makePrisma = (options: {
     },
     // No signature settings stored: these drafts carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
     commsConnection: {
       findFirst: async () => ({ externalUserId: 'me@example.com' }),
       findMany: async () => [{ id: CONN, status: 'active', grantedScopes: [SCOPE], disabledCapabilities: [] }],

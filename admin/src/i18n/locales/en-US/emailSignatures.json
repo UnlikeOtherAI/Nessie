@@ -79,7 +79,9 @@
     "previewAgent": "An agent's reply — the replying agent's own name goes where the name is",
     "previewPerson": "With {{name}}'s details",
     "agentFallbackName": "[Agent's name]",
-    "saveError": "The signature settings couldn't be saved. Try again."
+    "saveError": "The signature settings couldn't be saved. Try again.",
+    "followsCompany": "Follows the company setting",
+    "addressChoice": "Set for this address"
   },
   "mine": {
     "title": "Your signature details",
@@ -90,9 +92,42 @@
   "compose": {
     "toggle": "Company signature",
     "included": "This email ends with the company signature.",
-    "excluded": "This email goes out without the company signature."
+    "excluded": "This email goes out without the company signature.",
+    "addCompany": "Add a company signature",
+    "addressOff": "The signature is off for this address.",
+    "turnOn": "Turn on signature"
   },
   "preview": {
-    "empty": "Nothing to show yet — write the signature above."
+    "empty": "Nothing to show yet — write the signature above.",
+    "desktop": "Desktop",
+    "phone": "Phone"
+  },
+  "design": {
+    "start": "Start from a design",
+    "simple": "Simple",
+    "logoLeft": "Logo on the left",
+    "withBanner": "With a banner",
+    "compact": "Compact",
+    "change": "Change design",
+    "layout": "Logo layout",
+    "stacked": "Above the details",
+    "sideBySide": "Left of the details",
+    "accent": "Accent color",
+    "divider": "Show a divider",
+    "logo": "Logo",
+    "logoWidth": "Logo width (px)",
+    "logoLink": "Logo link (optional)",
+    "banner": "Banner",
+    "bannerLink": "Banner link (optional)",
+    "bannerDescription": "Banner description",
+    "smallPrint": "Small print",
+    "uploading": "Uploading picture…",
+    "uploadPicture": "Upload {{picture}}",
+    "replacePicture": "Replace {{picture}}",
+    "removePicture": "Remove {{picture}}",
+    "uploadError": "The picture could not be uploaded. Try again.",
+    "useOnEveryAddress": "Use on every email address",
+    "coverage": "On for {{signing}} of {{addresses}} addresses",
+    "invalid": "Check the logo width and picture links."
   }
 }

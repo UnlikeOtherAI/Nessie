@@ -9,5 +9,5 @@ import { ComposerSignature } from '../email-signatures/ComposerSignature'
 export const CommsEndpointSignature = ({ address, endpointId }: { address: string; endpointId: string }) => {
   const endpoints = useCommsEndpoints()
   const mailbox = endpoints.data?.endpoints.find((endpoint) => endpoint.id === endpointId)?.mailboxConnectionId
-  return mailbox ? <ComposerSignature accountId={`mailbox:${mailbox}`} address={address} /> : null
+  return <ComposerSignature accountId={mailbox ? `mailbox:${mailbox}` : null} address={address} />
 }

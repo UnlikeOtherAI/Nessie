@@ -79,7 +79,9 @@
     "previewAgent": "Antwort eines Agenten — an der Namensstelle steht der Name des antwortenden Agenten",
     "previewPerson": "Mit den Angaben von {{name}}",
     "agentFallbackName": "[Name des Agenten]",
-    "saveError": "Die Signatureinstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut."
+    "saveError": "Die Signatureinstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
+    "followsCompany": "Folgt der Firmeneinstellung",
+    "addressChoice": "Für diese Adresse festgelegt"
   },
   "mine": {
     "title": "Ihre Angaben für die Signatur",
@@ -90,9 +92,42 @@
   "compose": {
     "toggle": "Firmensignatur",
     "included": "Diese E-Mail endet mit der Firmensignatur.",
-    "excluded": "Diese E-Mail geht ohne die Firmensignatur hinaus."
+    "excluded": "Diese E-Mail geht ohne die Firmensignatur hinaus.",
+    "addCompany": "Eine Firmensignatur hinzufügen",
+    "addressOff": "Für diese Adresse ist die Signatur deaktiviert.",
+    "turnOn": "Signatur aktivieren"
   },
   "preview": {
-    "empty": "Noch nichts zu zeigen — schreiben Sie oben die Signatur."
+    "empty": "Noch nichts zu zeigen — schreiben Sie oben die Signatur.",
+    "desktop": "Desktop",
+    "phone": "Smartphone"
+  },
+  "design": {
+    "start": "Mit einem Design beginnen",
+    "simple": "Schlicht",
+    "logoLeft": "Logo links",
+    "withBanner": "Mit Banner",
+    "compact": "Kompakt",
+    "change": "Design ändern",
+    "layout": "Position des Logos",
+    "stacked": "Über den Angaben",
+    "sideBySide": "Links neben den Angaben",
+    "accent": "Akzentfarbe",
+    "divider": "Trennlinie anzeigen",
+    "logo": "Logo",
+    "logoWidth": "Logobreite (px)",
+    "logoLink": "Link des Logos (optional)",
+    "banner": "Banner",
+    "bannerLink": "Link des Banners (optional)",
+    "bannerDescription": "Bannerbeschreibung",
+    "smallPrint": "Kleingedrucktes",
+    "uploading": "Bild wird hochgeladen…",
+    "uploadPicture": "{{picture}} hochladen",
+    "replacePicture": "{{picture}} ersetzen",
+    "removePicture": "{{picture}} entfernen",
+    "uploadError": "Das Bild konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
+    "useOnEveryAddress": "Für alle E-Mail-Adressen verwenden",
+    "coverage": "Für {{signing}} von {{addresses}} Adressen aktiviert",
+    "invalid": "Prüfen Sie die Logobreite und die Bildlinks."
   }
 }

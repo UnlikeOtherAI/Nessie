@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { MailboxSignatureSettings, SignatureOverview, UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
+import { hasSignatureContent, type MailboxSignatureSettings, type SignatureOverview,
+  type UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
 
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { useSignatureValues } from '../../../facades/email-signature/hooks'
 import { useTeamMembers } from '../../../facades/users/team-members'
 import { useUsers } from '../../../facades/users/hooks'
 import { memberDisplayName } from '../../../lib/member-display-name'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { FieldLabel } from '../../primitives/FieldLabel'
 import { TabBar } from '../../primitives/TabBar'
 import { IdentitySelect, type IdentityOption } from '../../shared/IdentitySelect'
@@ -65,14 +66,15 @@ export const MailboxSignatureSection = ({
   settings: MailboxSignatureSettings
 }) => {
   const { t } = useTranslation('emailSignatures')
+  const navigate = useOpenRoute()
   const session = useOptionalAuthSession()
   const token = session?.token ?? null
   const people = useSignaturePeople(settings.enabled)
   const [subtitleDraft, setSubtitleDraft] = useState<string | null>(null)
 
-  const template = overview?.template.bodyMarkdown ?? ''
+  const template = overview?.template
   const fields = overview?.fields ?? []
-  const hasTemplate = template.trim().length > 0
+  const sourceLabel = settings.source === 'company' ? t('mailbox.followsCompany') : t('mailbox.addressChoice')
   const contact = settings.contactUserId
     ? people.find((person) => person.id === settings.contactUserId) ?? null
     : null
@@ -92,19 +94,18 @@ export const MailboxSignatureSection = ({
   return (
     <SettingsGroup description={t('mailbox.description')} title={t('mailbox.title')}>
       <SettingsRow
-        description={overview?.canManage
-          ? undefined
-          : hasTemplate ? undefined : t('mailbox.noTemplate')}
+        description={sourceLabel}
         title={t('mailbox.use')}
       >
         <span className="flex items-center gap-3">
           {overview?.canManage ? (
-            <Link
+            <button
               className="text-xs text-[color:var(--lnk)] hover:underline"
-              to={COMPANY_SIGNATURE_PATH}
+              onClick={() => void navigate(COMPANY_SIGNATURE_PATH)}
+              type="button"
             >
               {t('mailbox.editTemplate')}
-            </Link>
+            </button>
           ) : null}
           <Switch
             checked={settings.enabled}
@@ -188,10 +189,12 @@ export const MailboxSignatureSection = ({
             </div>
           </SettingsRow>
 
-          {hasTemplate ? (
+          {template && hasSignatureContent(template) ? (
             <SettingsRow layout="stacked" title={t('mailbox.previewTitle')}>
               <SignaturePreview
-                bodyMarkdown={template}
+                bodyMarkdown={template.bodyMarkdown}
+                design={template.design}
+                images={overview?.images}
                 identity={settings.agentIdentity === 'agent' || !contact
                   ? agentIdentity
                   : {

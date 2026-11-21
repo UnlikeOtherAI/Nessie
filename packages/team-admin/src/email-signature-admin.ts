@@ -1,16 +1,20 @@
 import { randomUUID } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { QuotaExceededError, type FileService, type LedgerAttribution } from '@nessie/runtime'
 import {
   SIGNATURE_BUILTIN_FIELD_KEYS,
+  SignatureDesignSchema,
+  hasSignatureContent,
   signatureFieldKeyFromLabel,
   type SignatureField,
   type SignatureOverview,
   type SignatureValues,
+  type UpdateSignatureTemplateBody,
 } from '@nessie/schemas'
 
 import { signaturePublicObjectKey } from './email-signature.js'
+import { mailboxSignatureEnabled, type SignatureMailboxRef } from './mailbox-signature-settings.js'
 
 // Exported through this module: the package index sits at its size cap.
 export * from './email-signature-public-check.js'
@@ -72,13 +76,32 @@ const ensureSignatureSeed = async (prisma: PrismaClient, organizationId: string)
 }
 
 export const readSignatureOverview = async (
-  prisma: PrismaClient, input: { organizationId: string; canManage: boolean },
+  prisma: PrismaClient, input: {
+    organizationId: string; canManage: boolean; addresses: SignatureMailboxRef[]; publicAssetUrl?: string | null
+  },
 ): Promise<SignatureOverview> => {
-  const template = await ensureSignatureSeed(prisma, input.organizationId)
+  const { organizationId, addresses } = input
+  const template = await ensureSignatureSeed(prisma, organizationId)
+  const design = SignatureDesignSchema.nullable().parse(template.design)
+  const configured = hasSignatureContent({ bodyMarkdown: template.bodyMarkdown, design })
+  const [fields, images, settings] = await Promise.all([
+    listFields(prisma, organizationId),
+    prisma.emailSignatureImage.findMany({ where: { organizationId },
+      select: { id: true, attachmentId: true, width: true, height: true, publicKey: true } }),
+    configured && addresses.length ? prisma.mailboxSignatureSetting.findMany({ where: { organizationId,
+      mailboxId: { in: addresses.map((address) => address.mailboxId) } },
+    select: { mailboxId: true, mailboxKind: true, enabled: true } }) : [],
+  ])
+  const settingsByMailbox = new Map(settings.map((setting) => [`${setting.mailboxKind}:${setting.mailboxId}`, setting]))
+  const assetBase = input.publicAssetUrl?.trim().replace(/\/+$/, '')
   return {
     canManage: input.canManage,
-    fields: await listFields(prisma, input.organizationId),
-    template: { bodyMarkdown: template.bodyMarkdown,
+    fields,
+    images: images.map(({ id, publicKey, ...image }) => ({ ...image, imageId: id,
+      ...(assetBase && publicKey ? { publicUrl: `${assetBase}/${publicKey}` } : {}) })),
+    coverage: { addresses: addresses.length, signing: configured ? addresses.filter(({ kind, mailboxId }) =>
+      mailboxSignatureEnabled(settingsByMailbox.get(`${kind}:${mailboxId}`), template.applyToAll)).length : 0 },
+    template: { bodyMarkdown: template.bodyMarkdown, design, applyToAll: template.applyToAll,
       updatedAt: template.updatedById ? template.updatedAt.toISOString() : null },
   }
 }
@@ -97,25 +120,30 @@ export const readSignatureOverview = async (
 export const saveSignatureTemplate = async (
   prisma: PrismaClient,
   writer: Writer,
-  input: { bodyMarkdown: string; publishedAttachmentIds: readonly string[]
+  input: UpdateSignatureTemplateBody & { publishedAttachmentIds: readonly string[]
+    dimensions: ReadonlyMap<string, { width: number; height: number }>
     publicKeys?: ReadonlyMap<string, string | null> },
 ): Promise<SignatureOverview['template']> => {
   await ensureSignatureSeed(prisma, writer.organizationId)
   return prisma.$transaction(async (tx) => {
     const saved = await tx.emailSignatureTemplate.update({ where: { organizationId: writer.organizationId },
-      data: { bodyMarkdown: input.bodyMarkdown, updatedById: writer.userId } })
+      data: { bodyMarkdown: input.bodyMarkdown, design: input.design ?? Prisma.DbNull,
+        applyToAll: input.applyToAll, updatedById: writer.userId } })
     const keep = [...new Set(input.publishedAttachmentIds)]
     await tx.emailSignatureImage.deleteMany({ where: { organizationId: writer.organizationId,
       attachmentId: { notIn: keep } } })
     if (keep.length) await tx.emailSignatureImage.createMany({ skipDuplicates: true,
       data: keep.map((attachmentId) => ({ attachmentId, organizationId: writer.organizationId })) })
-    for (const [attachmentId, publicKey] of input.publicKeys ?? []) {
-      if (keep.includes(attachmentId)) await tx.emailSignatureImage.updateMany({
-        where: { organizationId: writer.organizationId, attachmentId }, data: { publicKey } })
+    for (const attachmentId of keep) {
+      const dimensions = input.dimensions.get(attachmentId)
+      const publicKey = input.publicKeys?.get(attachmentId)
+      if (dimensions || publicKey !== undefined) await tx.emailSignatureImage.updateMany({
+        where: { organizationId: writer.organizationId, attachmentId }, data: { ...dimensions, publicKey } })
     }
     await audit(tx, writer, 'email.signature.template.updated', 'email_signature_template', writer.organizationId,
-      { length: input.bodyMarkdown.length, publishedImages: keep.length })
-    return { bodyMarkdown: saved.bodyMarkdown, updatedAt: saved.updatedAt.toISOString() }
+      { length: input.bodyMarkdown.length, publishedImages: keep.length, applyToAll: input.applyToAll })
+    return { bodyMarkdown: saved.bodyMarkdown, design: input.design, applyToAll: saved.applyToAll,
+      updatedAt: saved.updatedAt.toISOString() }
   })
 }
 

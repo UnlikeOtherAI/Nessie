@@ -19,7 +19,7 @@ export const installApi = async (context) => {
       callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false } }])
     if (path === '/api/voice/telephone/profile') return respond({ phone: null, canVerify: false })
     if (path === '/api/voice/telephone/calls') return respond({ calls: [], nextCursor: null })
-    if (path === '/api/email-signature') return respond({ template: { bodyMarkdown: '', updatedAt: null }, fields: [], canManage: false })
+    if (path === '/api/email-signature') return respond({ template: { bodyMarkdown: '', design: null, applyToAll: true, updatedAt: null }, fields: [], canManage: false, coverage: { addresses: 0, signing: 0 } })
     if (path.startsWith('/api/email-signature/values/')) return respond({ userId: id, values: {} })
     if (path === '/api/auth/me') return respond({ user: { id, displayName: 'Alex Example', email: 'alex@example.test', preferences: {}, roleIds: [], superAdmin: false },
       context: { organizationId: id, teamId: id }, auth: { providerType: 'uoa', providerId: 'uoa' }, session: { sessionId: id } })

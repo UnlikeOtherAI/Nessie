@@ -1,102 +1,120 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { normalizeSignatureTokens } from '@nessie/schemas'
+import { DEFAULT_SIGNATURE_DESIGN, hasSignatureContent, normalizeSignatureTokens, SignatureDesignSchema,
+  type SignatureOverview, type UpdateSignatureTemplateBody } from '@nessie/schemas'
 
 import { useSignatureOverview, useSignatureValues, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Switch } from '../../primitives/Switch'
 import { FormError } from '../../shared/FormActions'
+import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
-import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
+import { EMAIL_ADDRESSES_PATH } from '../email-addresses/email-address-paths'
+import { SignatureDesignControls } from './SignatureDesignControls'
+import { SignatureDesignGallery } from './SignatureDesignGallery'
 import { SignatureFieldsManager } from './SignatureFieldsManager'
 import { SignaturePreview } from './SignaturePreview'
 import { SignatureTemplateEditor } from './SignatureTemplateEditor'
-import { sampleIdentity } from './signature-preview'
 
-/**
- * The company signature's home (Admin › Email addresses › Signature): the one
- * template every mailbox that turned it on appends, edited here and nowhere
- * else — changing it changes the next email everyone sends, agents included.
- * The editor keeps its Save; the preview substitutes the signed-in admin's own
- * details so every line stays visible while it is written.
- */
-export const CompanySignaturePanel = () => {
+const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
   const { t } = useTranslation('emailSignatures')
   const { me } = useAuthSession()
-  const overview = useSignatureOverview()
+  const navigate = useOpenRoute()
   const save = useUpdateSignatureTemplate()
-  const [draft, setDraft] = useState<string | null>(null)
+  const myValues = useSignatureValues(me?.user.id ?? null)
+  const [draft, setDraft] = useState<Partial<UpdateSignatureTemplateBody>>({})
+  const [changingDesign, setChangingDesign] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const myId = me?.user.id ?? null
-  const myValues = useSignatureValues(myId)
+  const [uploads, setUploads] = useState(0)
+  const stored = overview.template
+  const bodyMarkdown = draft.bodyMarkdown ?? stored.bodyMarkdown
+  const newDesign = stored.updatedAt === null && bodyMarkdown.trim() ? DEFAULT_SIGNATURE_DESIGN : null
+  const design = draft.design ?? stored.design ?? newDesign
+  const applyToAll = draft.applyToAll ?? stored.applyToAll
+  const dirty = bodyMarkdown !== stored.bodyMarkdown || JSON.stringify(design) !== JSON.stringify(stored.design)
+    || applyToAll !== stored.applyToAll
+  const disabled = !overview.canManage || save.isPending
+  const configured = hasSignatureContent({ bodyMarkdown, design })
+  const showGallery = overview.canManage && (!configured || changingDesign)
+  const applyLabel = t('design.useOnEveryAddress')
 
   return (
-    <QueryState errorLabel={t('panel.loadError')} loadingLabel={t('panel.loading')} query={overview}>
-      {() => {
-        const loaded = overview.data
-        if (!loaded) return null
-        const stored = loaded.template.bodyMarkdown
-        const value = draft ?? stored
-        const dirty = value !== stored
-        const identity = sampleIdentity(
-          loaded.fields,
-          { fullName: me?.auth.providerType === 'uoa' ? '' : me?.user.displayName ?? '',
-            email: me?.user.email ?? '' },
-          myValues.data?.values ?? {},
-        )
-        return (
-          <div className="grid min-w-0 gap-6">
-            <SettingsGroup description={t('panel.description')} title={t('panel.title')}>
-              <SettingsRow layout="stacked" title={t('panel.editorTitle')}>
-                <div className="grid min-w-0 gap-3">
-                  <SignatureTemplateEditor
-                    disabled={!loaded.canManage || save.isPending}
-                    fields={loaded.fields}
-                    onChange={setDraft}
-                    value={value}
-                  />
-                  <FormError>{saveError}</FormError>
-                  <div className="flex items-center gap-3">
-                    <button
-                      className="admin-button admin-button-primary"
-                      disabled={!dirty || !loaded.canManage || save.isPending}
-                      onClick={() => {
-                        setSaveError(null)
-                        save.mutate(normalizeSignatureTokens(value), {
-                          onError: (cause) => setSaveError(formErrorMessage(cause, t('panel.saveError'))),
-                          onSuccess: () => setDraft(null),
-                        })
-                      }}
-                      type="button"
-                    >
-                      {save.isPending ? t('panel.saving') : t('panel.save')}
-                    </button>
-                    {dirty ? (
-                      <button
-                        className="admin-button admin-button-secondary"
-                        disabled={save.isPending}
-                        onClick={() => setDraft(null)}
-                        type="button"
-                      >
-                        {t('panel.discard')}
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-              </SettingsRow>
-              <SettingsRow
-                description={t('panel.previewDescription')}
-                layout="stacked"
-                title={t('panel.previewTitle')}
-              >
-                <SignaturePreview bodyMarkdown={value} identity={identity} />
-              </SettingsRow>
-            </SettingsGroup>
-
-            <SignatureFieldsManager fields={loaded.fields} />
-          </div>
-        )
-      }}
-    </QueryState>
+    <div className="grid min-w-0 gap-6">
+      <Section title={t('panel.title')} actions={overview.canManage && configured ? (
+        <button className="admin-button admin-button-secondary" aria-expanded={showGallery} disabled={disabled}
+          onClick={() => setChangingDesign(!changingDesign)} type="button">{t('design.change')}</button>
+      ) : undefined}>
+        {showGallery ? <fieldset className="grid min-w-0 gap-2">
+          <legend className="form-field-label">{t('design.start')}</legend>
+          <SignatureDesignGallery disabled={disabled} onChoose={(choice, sample) => {
+            setDraft((current) => ({ ...current,
+              bodyMarkdown: configured || bodyMarkdown.trim() ? bodyMarkdown : sample,
+              design: { ...(current.design ?? design ?? DEFAULT_SIGNATURE_DESIGN), ...choice } }))
+            setChangingDesign(false)
+          }} />
+        </fieldset> : null}
+        {/* Tiptap emits a Markdown update when its editable flag changes. Keep that flag tied to permission. */}
+        <div inert={save.isPending}>
+          <SignatureTemplateEditor disabled={!overview.canManage} fields={overview.fields} value={bodyMarkdown}
+            onChange={(markdown) => setDraft((current) => ({ ...current, bodyMarkdown: markdown }))} />
+        </div>
+        <SignatureDesignControls design={design ?? DEFAULT_SIGNATURE_DESIGN} disabled={disabled}
+          onUpload={(uploading) => setUploads((count) => count + (uploading ? 1 : -1))}
+          onChange={(change) => setDraft((current) => ({ ...current,
+            design: { ...(current.design ?? design ?? DEFAULT_SIGNATURE_DESIGN), ...change } }))} />
+      </Section>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--sep)] pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="form-field-label">{applyLabel}</span>
+          <Switch checked={applyToAll} disabled={disabled} label={applyLabel}
+            onChange={(checked) => setDraft((current) => ({ ...current, applyToAll: checked }))} />
+        </div>
+        <button className="text-start text-sm text-[color:var(--lnk)] hover:underline" type="button"
+          onClick={() => void navigate(EMAIL_ADDRESSES_PATH)}>
+          {t('design.coverage', overview.coverage)}
+        </button>
+      </div>
+      <Section title={t('panel.previewTitle')}>
+        <SignaturePreview bodyMarkdown={bodyMarkdown} design={design} images={overview.images} previewWidths identity={{
+          fullName: me?.auth.providerType === 'uoa' ? '' : me?.user.displayName ?? '',
+          email: me?.user.email ?? '', values: myValues.data?.values ?? {},
+        }} />
+      </Section>
+      {overview.canManage ? <div className="grid gap-2">
+        <FormError>{saveError}</FormError>
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="admin-button admin-button-primary" type="button"
+            disabled={!dirty || disabled || uploads > 0}
+            onClick={() => {
+              setSaveError(null)
+              if (!SignatureDesignSchema.nullable().safeParse(design).success) {
+                setSaveError(t('design.invalid'))
+                return
+              }
+              save.mutate({ applyToAll, design, bodyMarkdown: normalizeSignatureTokens(bodyMarkdown) }, {
+                onError: (cause) => setSaveError(formErrorMessage(cause, t('panel.saveError'))),
+                onSuccess: () => setDraft({}),
+              })
+            }}>
+            {save.isPending ? t('panel.saving') : t('panel.save')}
+          </button>
+          {dirty ? <button className="admin-button admin-button-secondary" type="button"
+            disabled={disabled || uploads > 0}
+            onClick={() => { setDraft({}); setSaveError(null) }}>{t('panel.discard')}</button> : null}
+        </div>
+      </div> : null}
+      {overview.canManage ? <SignatureFieldsManager fields={overview.fields} /> : null}
+    </div>
   )
+}
+
+/** The single company signature and the address default are saved together. */
+export const CompanySignaturePanel = () => {
+  const { t } = useTranslation('emailSignatures')
+  const overview = useSignatureOverview()
+  return <QueryState errorLabel={t('panel.loadError')} loadingLabel={t('panel.loading')} query={overview}>
+    {() => overview.data ? <SignatureForm overview={overview.data} /> : null}
+  </QueryState>
 }
