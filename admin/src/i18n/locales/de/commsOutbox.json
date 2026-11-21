@@ -1,4 +1,57 @@
 {
+  "sales": {
+    "title": "Vertriebsphasen",
+    "name": "Phasenname",
+    "guidance": "Wann diese Phase gilt",
+    "color": "Farbe",
+    "face": "Gesicht",
+    "newStage": "Neue Phase",
+    "add": "Phase hinzufügen",
+    "save": "Änderungen speichern",
+    "failed": "Die Änderungen konnten nicht gespeichert werden. Prüfen Sie den Ersatz für jede archivierte Phase und versuchen Sie es erneut.",
+    "all": "Alle Status",
+    "marks": {
+      "uncontacted": "Unkontaktiert",
+      "cold": "Kontaktiert · Kalt",
+      "prospect": "Interessent",
+      "client": "Kunde",
+      "rejected": "Abgelehnt",
+      "cancelled": "Storniert",
+      "other": "Sonstige"
+    },
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "archive": "Phase archivieren",
+    "replace": "Bestehende Zuordnungen verschieben nach",
+    "choose": "Phase auswählen",
+    "unused": "Nur bei ungenutzter Phase archivieren",
+    "conflict": "Die Phasen wurden von einem anderen Administrator geändert. Prüfen Sie die aktuellen Einstellungen unten, bevor Sie Ihren Text erneut übernehmen.",
+    "reapply": "Meinen Text übernehmen",
+    "useLatest": "Aktuelle Einstellungen behalten",
+    "edit": "Vertriebsphasen bearbeiten",
+    "saved": "Phasen gespeichert.",
+    "invalid": "Geben Sie jeder Phase einen Namen und eine Regel. Wenn alle Felder ausgefüllt sind, kürzen Sie die Regeln.",
+    "guidanceFor": "Wann gilt die Phase {{name}}?",
+    "archived": "{{name}} archivieren",
+    "instructions": {
+      "uncontacted": "Der erste Kontaktversuch wurde noch nicht zum Versand angenommen und es hat kein Gespräch begonnen. Recherche und Entwürfe zählen nicht als Kontakt.",
+      "cold": "Der Kontakt ist hergestellt. Es gibt keine aussagekräftigen Anzeichen für Interesse. Eine übliche Empfangsbestätigung allein reicht nicht aus.",
+      "prospect": "Die Person hat Interesse bekundet, um Einzelheiten gebeten oder einem nächsten Schritt zugestimmt.",
+      "client": "Ein Kauf, eine Vereinbarung oder ein anderer verlässlicher Nachweis belegt eine aktive Kundenbeziehung.",
+      "rejected": "Die Person hat das Angebot ausdrücklich abgelehnt oder darum gebeten, nicht mehr kontaktiert zu werden.",
+      "cancelled": "Ein zuvor vereinbarter Verkauf, eine Dienstleistung oder ein Auftrag wurde abgesagt.",
+      "other": "Die Beziehung fällt eindeutig in keine der anderen Phasen. Unsicherheit allein reicht nicht aus."
+    }
+  },
+  "history": {
+    "title": "Versionsverlauf",
+    "version": "Version {{version}}",
+    "to": "An: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen…",
+    "older": "Ältere Versionen"
+  },
   "tracking": {
     "title": "E-Mail-Tracking",
     "label": "Öffnungen erfassen",

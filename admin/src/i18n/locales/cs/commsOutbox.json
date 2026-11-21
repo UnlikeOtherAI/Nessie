@@ -1,4 +1,57 @@
 {
+  "sales": {
+    "title": "Fáze obchodního vztahu",
+    "name": "Název fáze",
+    "guidance": "Kdy tuto fázi použít",
+    "color": "Barva",
+    "face": "Výraz",
+    "newStage": "Nová fáze",
+    "add": "Přidat fázi",
+    "save": "Uložit změny",
+    "failed": "Změny se nepodařilo uložit. Zkontrolujte náhradu za každou archivovanou fázi a zkuste to znovu.",
+    "all": "Všechny stavy",
+    "marks": {
+      "uncontacted": "Neoslovený kontakt",
+      "cold": "Oslovený bez zájmu",
+      "prospect": "Zájemce",
+      "client": "Klient",
+      "rejected": "Odmítnuto",
+      "cancelled": "Zrušeno",
+      "other": "Ostatní"
+    },
+    "up": "Posunout nahoru",
+    "down": "Posunout dolů",
+    "archive": "Archivovat fázi",
+    "replace": "Přesunout stávající přiřazení do fáze",
+    "choose": "Vyberte fázi",
+    "unused": "Archivovat jen nepoužívanou fázi",
+    "conflict": "Jiný správce změnil fáze. Níže vidíte aktuální nastavení. Před opětovným použitím svého textu je zkontrolujte.",
+    "reapply": "Použít můj text",
+    "useLatest": "Ponechat aktuální nastavení",
+    "edit": "Upravit fáze obchodního vztahu",
+    "saved": "Fáze byly uloženy.",
+    "invalid": "Každá fáze musí mít název a pravidlo. Pokud jsou všechna pole vyplněná, zkraťte pravidla.",
+    "guidanceFor": "Kdy použít fázi {{name}}",
+    "archived": "Archivovat fázi {{name}}",
+    "instructions": {
+      "uncontacted": "První oslovení dosud nebylo přijato k odeslání a konverzace nezačala. Průzkum ani koncepty se za kontakt nepovažují.",
+      "cold": "Kontakt již proběhl, ale nic podstatného nesvědčí o zájmu. Běžné potvrzení samo o sobě nestačí.",
+      "prospect": "Osoba projevila zájem, požádala o podrobnosti nebo souhlasila s dalším krokem.",
+      "client": "Nákup, dohoda nebo jiný spolehlivý doklad potvrzuje aktivní zákaznický vztah.",
+      "rejected": "Osoba výslovně odmítla oslovení nebo požádala o ukončení kontaktu.",
+      "cancelled": "Dříve dohodnutý prodej, služba nebo spolupráce byly zrušeny.",
+      "other": "Vztah zjevně nespadá do ostatních fází. Samotná nejistota nestačí."
+    }
+  },
+  "history": {
+    "title": "Historie verzí",
+    "version": "Verze {{version}}",
+    "to": "Komu: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Zkusit znovu",
+    "loading": "Načítání…",
+    "older": "Starší verze"
+  },
   "tracking": {
     "title": "Sledování e-mailů",
     "label": "Sledovat otevření",

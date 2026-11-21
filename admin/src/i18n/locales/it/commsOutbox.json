@@ -1,4 +1,57 @@
 {
+  "sales": {
+    "title": "Ciclo di vendita",
+    "name": "Nome della fase",
+    "guidance": "Quando usare questa fase",
+    "color": "Colore",
+    "face": "Volto",
+    "newStage": "Nuova fase",
+    "add": "Aggiungi fase",
+    "save": "Salva modifiche",
+    "failed": "Impossibile salvare le modifiche. Controlla la fase sostitutiva per ogni fase archiviata e riprova.",
+    "all": "Tutti gli stati",
+    "marks": {
+      "uncontacted": "Non contattato",
+      "cold": "Contattato · Freddo",
+      "prospect": "Potenziale cliente",
+      "client": "Cliente",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato",
+      "other": "Altro"
+    },
+    "up": "Sposta su",
+    "down": "Sposta giù",
+    "archive": "Archivia fase",
+    "replace": "Sposta le assegnazioni attuali in",
+    "choose": "Scegli una fase",
+    "unused": "Archivia solo se inutilizzata",
+    "conflict": "Un altro amministratore ha modificato le fasi. Controlla le impostazioni attuali qui sotto prima di riapplicare il tuo testo.",
+    "reapply": "Riapplica il mio testo",
+    "useLatest": "Mantieni le impostazioni attuali",
+    "edit": "Modifica le fasi di vendita",
+    "saved": "Fasi salvate.",
+    "invalid": "Assegna un nome e una regola a ogni fase. Se tutti i campi sono compilati, accorcia le regole.",
+    "guidanceFor": "Quando usare la fase {{name}}",
+    "archived": "Archivia {{name}}",
+    "instructions": {
+      "uncontacted": "L’invio del primo messaggio non è ancora stato accettato e non è iniziata alcuna conversazione. Le ricerche e le bozze non contano come contatto.",
+      "cold": "Il contatto è avvenuto. Non ci sono segnali concreti di interesse. Una semplice conferma di ricezione non basta.",
+      "prospect": "La persona ha espresso interesse, ha chiesto dettagli o ha accettato un passo successivo.",
+      "client": "Un acquisto, un accordo o un altro riscontro affidabile conferma un rapporto attivo con il cliente.",
+      "rejected": "La persona ha rifiutato esplicitamente il contatto o ha chiesto di non essere più contattata.",
+      "cancelled": "Una vendita, un servizio o un incarico concordati in precedenza sono stati annullati.",
+      "other": "Il rapporto non rientra chiaramente in nessuna delle altre fasi. La sola incertezza non basta."
+    }
+  },
+  "history": {
+    "title": "Cronologia delle versioni",
+    "version": "Versione {{version}}",
+    "to": "A: {{address}}",
+    "cc": "Cc: {{address}}",
+    "retry": "Riprova",
+    "loading": "Caricamento…",
+    "older": "Versioni precedenti"
+  },
   "tracking": {
     "title": "Monitoraggio email",
     "label": "Registra aperture",

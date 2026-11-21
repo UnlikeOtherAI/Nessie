@@ -1,10 +1,13 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   OutboxItemListSchema,
   OutboxItemSchema,
   OutboxTrackingSettingsSchema,
   OutboxRequestSchema,
   OutboxSummarySchema,
+  OutboxVersionDetailSchema,
+  OutboxVersionPageSchema,
+  SalesRulesSchema, type SalesStage,
   type OutboxItem,
   type OutboxItemList,
   type OutboxMessage,
@@ -22,6 +25,18 @@ import { customerCommsKeys } from './keys'
  * and every answer is one of these mutations.
  */
 const ROOT = '/api/comms/outbox'
+export const useSalesLifecycleSettings = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const key = [...customerCommsKeys.outbox, 'lifecycle']
+  const query = useQuery({ queryKey: key, queryFn: async () => SalesRulesSchema.parse(await api.get(ROOT + '/lifecycle')) })
+  const update = useMutation({ mutationFn: async (changes: { version: number; stages: SalesStage[]; replacements?: Record<string, string> }) =>
+    SalesRulesSchema.parse(await api.patch(ROOT + '/lifecycle', changes)), onSuccess: async saved => {
+      client.setQueryData(key, saved)
+      await client.invalidateQueries({ queryKey: customerCommsKeys.all })
+    } })
+  return { query, update }
+}
 export const useOutboxTrackingSettings = () => {
   const api = useApiClient()
   const client = useQueryClient()
@@ -40,16 +55,31 @@ export const useOutboxTrackingSettings = () => {
 
 const itemPath = (id: string) => `${ROOT}/items/${encodeURIComponent(id)}`
 
+export const useOutboxVersions = (id: string, version: number, enabled: boolean) => {
+  const api = useApiClient()
+  return useInfiniteQuery({ enabled, queryKey: [...customerCommsKeys.outboxItem(id), 'versions', version],
+    initialPageParam: null as number | null, getNextPageParam: page => page.nextBefore,
+    queryFn: async ({ pageParam }) => OutboxVersionPageSchema.parse(await api.get(
+      itemPath(id) + '/versions' + (pageParam ? '?before=' + pageParam : ''))) })
+}
+
+export const useOutboxVersion = (id: string, version: number) => {
+  const api = useApiClient()
+  return useQuery({ queryKey: [...customerCommsKeys.outboxItem(id), 'version', version],
+    queryFn: async () => OutboxVersionDetailSchema.parse(await api.get(itemPath(id) + '/versions/' + version)) })
+}
+
 /** A message being sent changes by the second; everything else as agents prepare, by the half minute. */
 const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
 
-export type OutboxListFilter = { view?: OutboxView; request?: string; conversationId?: string }
+export type OutboxListFilter = { view?: OutboxView; request?: string; conversationId?: string; lifecycle?: string }
 
 const filterQuery = (filter: OutboxListFilter): string => {
   const params = new URLSearchParams()
   if (filter.view) params.set('view', filter.view)
   if (filter.request) params.set('request', filter.request)
+  if (filter.lifecycle) params.set('lifecycle', filter.lifecycle)
   if (filter.conversationId) params.set('conversationId', filter.conversationId)
   return params.toString()
 }
@@ -131,7 +161,7 @@ export const useUpdateOutboxItem = () => {
   const client = useQueryClient()
   const refresh = useRefreshOnError()
   return useMutation({
-    mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage }) => {
+    mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage; editSession?: string }) => {
       const item = itemOf(await api.patch(itemPath(id), body))
       client.setQueryData(customerCommsKeys.outboxItem(id), item)
       return item
