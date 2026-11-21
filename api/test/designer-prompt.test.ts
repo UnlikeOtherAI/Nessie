@@ -87,6 +87,9 @@ test('the persona is the blueprint\'s, not a second one written for the sidebar'
   assert.match(prompt(), /Understand the work before you configure anything/)
   assert.doesNotMatch(prompt(), /agent_create|agent_update|agent_design_discover/)
   assert.match(prompt(), /Continue in chat for discovery/)
+  assert.match(prompt(), /Only the owner can set sharing/)
+  assert.match(prompt(), /switch off Shared with the team[\s\S]*before choosing Create agent/)
+  assert.ok(!DESIGNER_TOOLS.some((tool) => /visibility|sharing/.test(tool.function.name)))
 })
 
 test('the tool catalogue is the generated one, with policy keys', () => {
