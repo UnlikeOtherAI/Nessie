@@ -111,6 +111,7 @@ export const installDocumentFixtures = async (
   })
   const personalSpace = projectDocuments ? { ...space, id: '00000000-0000-4000-8000-000000000090',
     spaceId: '00000000-0000-4000-8000-000000000090' } : visibleSpace
+  await context.route('https://unlikeotherai.com/_metrics/**', route => route.fulfill({ status: 204 }))
   await context.addInitScript((live) => {
     if (window.top !== window) return
     localStorage.setItem('nessie.admin.token', 'document-reader-fixture')
@@ -157,10 +158,10 @@ export const installDocumentFixtures = async (
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: includeShared ? 1 : 0,
     })
     if (includeShared && path === '/api/knowledge-base/shared-with-me') return json([sharedRow], { ...meta, total: 1 })
-    if (path === `/api/knowledge-base/directory/pages/${sharedDocId}`) {
+    if (includeShared && path === `/api/knowledge-base/directory/pages/${sharedDocId}`) {
       return json({ page: documentListing([sharedDoc])[0], home: sharedHome, listInSpace: false, shared: sharedRow })
     }
-    if (path === `/api/knowledge-base/pages/${sharedDocId}`) return json(sharedDoc)
+    if (includeShared && path === `/api/knowledge-base/pages/${sharedDocId}`) return json(sharedDoc)
     if (path === '/api/knowledge-base/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
         ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
@@ -187,6 +188,17 @@ export const installDocumentFixtures = async (
     }
     const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
+    const lane = /^\/api\/knowledge-base\/pages\/([^/]+)\/(live|presence)$/.exec(path)
+    if (lane && [...listedPages, otherPage, agentPage, ...(includeShared ? [sharedDoc] : [])]
+      .some(entry => entry.id === lane[1] && entry.kind !== 'file')) {
+      if (lane[2] === 'live' && request.method() === 'GET') {
+        return route.fulfill({ contentType: 'text/event-stream', body: ': stream connected\n\n' })
+      }
+      if (lane[2] === 'presence' && request.method() === 'DELETE') return json({ left: true })
+      if (lane[2] === 'presence' && request.method() === 'POST') return json({ published: true })
+    }
+    if (path === '/api/dashboards' && request.method() === 'GET') return json([], meta)
+    if (path === '/api/executors/folder-sync' && request.method() === 'GET') return json({ computers: [] })
     if (path.endsWith('/document-triggers')) return json({
       projectId, viewerCanCreateTriggers: false, reviews: [],
     })

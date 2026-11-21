@@ -117,15 +117,13 @@ try {
       assert.equal(new URL(page.url()).pathname, otherPath)
       // An existing root query link from another document must survive the
       // shared intent strip, not merely select its owning home without a reader.
-      const [savedReport] = await Promise.all([context.waitForEvent('page'),
-        current.getByRole('link', { name: 'Open saved report', exact: true }).click()])
-      savedReport.setDefaultTimeout(30_000)
-      await savedReport.getByTestId('research-report-reader').getByRole('heading', { name: 'Key takeaways' }).waitFor()
-      await savedReport.waitForURL(url => url.pathname === `${path}/${reportId}`)
-      await savedReport.reload({ waitUntil: 'domcontentloaded' })
-      await savedReport.getByTestId('research-report-reader').getByRole('cell', { name: 'Equipment room' }).waitFor()
-      await savedReport.screenshot({ path: resolve(artifacts, `saved-query-link-${width}.png`), fullPage: true })
-      await savedReport.close()
+      await current.getByRole('link', { name: 'Open saved report', exact: true }).click()
+      await page.waitForURL(url => url.pathname === `${path}/${reportId}`)
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(context.pages().length, 1)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await reader.getByRole('cell', { name: 'Equipment room' }).waitFor()
+      await page.screenshot({ path: resolve(artifacts, `saved-query-link-${width}.png`), fullPage: true })
 
       const ownerSpaceReads = []
       page.on('request', request => {
@@ -147,7 +145,7 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])
-      console.log(`Document reader ${width}px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.`)
+      console.log(`Document reader ${width}px passed: hierarchy, reload, Back/Forward, Markdown, citations, saved links, and view-only sharing without private folder reads.`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
       console.error(await page.locator('button:visible').evaluateAll((buttons) => buttons.map((button) => ({
