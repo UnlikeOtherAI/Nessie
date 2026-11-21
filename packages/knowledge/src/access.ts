@@ -112,13 +112,16 @@ const isMember = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean =>
 const isCreator = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean =>
   viewer.userId !== null && space.createdBy === viewer.userId
 
+export const isPersonalKnowledgeSpace = (space: { metadata: unknown }): boolean =>
+  (space.metadata as { personal?: unknown } | null)?.personal === true
+
 /** The owner of a personal space is the person who can grant a new page audience. */
 export const canShareKnowledgePageWithPerson = (
   space: { metadata: unknown; userId?: string | null | undefined },
   actor: { actorType: string; actorId: string },
 ): boolean =>
   actor.actorType === 'user' && actor.actorId === space.userId
-  && (space.metadata as { personal?: unknown } | null)?.personal === true
+  && isPersonalKnowledgeSpace(space)
 
 // Rules 2-4 of the agent access model: private-to-this-agent, creator, an
 // explicit KnowledgeSpaceMember grant, or proprietorship of the agent's own

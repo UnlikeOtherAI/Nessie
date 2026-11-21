@@ -1,12 +1,14 @@
+import { pipeline, Readable } from 'node:stream'
 import type { Attachment } from '@prisma/client'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { fileContentDisposition, recordStorageTransferUsage } from '@nessie/runtime'
+import { byteCounter, fileContentDisposition, recordStorageTransferUsage } from '@nessie/runtime'
 import { DOCUMENT_PUBLIC_LINK_PATHS, SharedDocumentViewSchema } from '@nessie/schemas'
 import {
   isPublicDocumentImage, projectSharedMarkdown, resolveDocumentPublicLink, sharedDocumentBrand,
 } from '@nessie/team-admin/document-public-links'
 import { z } from 'zod'
 import { createApiResponse } from '../lib/api.js'
+import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
 type ResolvedLink = NonNullable<Awaited<ReturnType<typeof resolveDocumentPublicLink>>>
@@ -30,7 +32,8 @@ export const sharedDocumentByteRange = (
 }
 
 export const registerSharedDocumentRoutes = (
-  app: FastifyInstance, { prisma, fileService }: Pick<RouteDeps, 'prisma' | 'fileService'>,
+  app: FastifyInstance, { prisma, fileService, config, rateLimiter }: Pick<RouteDeps,
+  'prisma' | 'fileService' | 'config' | 'rateLimiter'>,
 ): void => {
   const publicRoute = { config: { public: true }, exposeHeadRoute: false } as const
   const serve = (handler: (
@@ -40,13 +43,39 @@ export const registerSharedDocumentRoutes = (
       .header('referrer-policy', 'no-referrer').header('x-content-type-options', 'nosniff')
     const startedAt = Date.now()
     try {
+      if (!await guardAuthRequest(rateLimiter, rateLimitFor(config, 'sharedDocumentIp'), request, reply)) return reply
       const link = await resolveDocumentPublicLink(prisma, request.params.token)
-      return link ? await handler(link, request, reply, startedAt) : gone(reply)
+      if (!link) return gone(reply)
+      if (!await guardAuthRequest(rateLimiter, rateLimitFor(config, 'sharedDocumentToken'), request, reply, {
+        accountOnly: true, accountIdentity: request.params.token,
+      })) return reply
+      return await handler(link, request, reply, startedAt)
     } catch {
       // The URL is a bearer capability. Keep neither it nor the lookup error in diagnostics.
       request.log.warn('Could not resolve a shared document.')
       return gone(reply)
     }
+  }
+
+  const sendMetered = (
+    reply: FastifyReply, stream: Readable, link: ResolvedLink, startedAt: number, metadata: Record<string, string>,
+  ) => {
+    const counter = byteCounter()
+    const finish = () => {
+      reply.raw.off('finish', finish).off('close', finish)
+      const buffered = reply.raw.writableFinished ? 0 : counter.stream.readableLength + reply.raw.writableLength
+      const bytes = Math.max(0, counter.bytes - buffered)
+      counter.stream.destroy()
+      if (!bytes) return
+      void recordStorageTransferUsage(prisma, {
+        attribution: { organizationId: link.organization.id, teamId: link.teamId, actorId: 'public', actorType: 'system' },
+        bytes, latencyMs: Date.now() - startedAt, operation: 'download',
+        metadata: { ...metadata, source: 'api.shared-documents' },
+      }).catch(() => undefined)
+    }
+    reply.raw.once('finish', finish).once('close', finish)
+    pipeline(stream, counter.stream, () => undefined)
+    return reply.send(counter.stream)
   }
 
   const sendFile = async (
@@ -56,40 +85,32 @@ export const registerSharedDocumentRoutes = (
   ) => {
     const header = allowRange ? request.headers.range : undefined
     const range = header === undefined ? undefined : sharedDocumentByteRange(header, attachment.sizeBytes)
-    if (range === null) return gone(reply)
+    if (range === null) {
+      return reply.code(416).header('content-range', 'bytes */' + attachment.sizeBytes).send()
+    }
     const opened = await fileService.openStream(attachment.id, link.organization.id, range)
     if (!opened) return gone(reply)
     const bytes = range ? BigInt(range.end - range.start + 1) : attachment.sizeBytes
-    const attribution = { organizationId: link.organization.id, teamId: link.teamId,
-      actorId: 'public', actorType: 'system' as const }
-    void recordStorageTransferUsage(prisma, { attribution, bytes: Number(bytes),
-      latencyMs: Date.now() - startedAt, operation: 'download',
-      metadata: { attachmentId: attachment.id, source: 'api.shared-documents' },
-    }).catch(() => undefined)
     if (allowRange) reply.header('accept-ranges', 'bytes')
     if (range) reply.code(206).header('content-range',
       'bytes ' + range.start + '-' + range.end + '/' + attachment.sizeBytes)
-    return reply.type(mime).header('content-length', bytes.toString())
+    reply.type(mime).header('content-length', bytes.toString())
       .header('content-security-policy', "default-src 'none'; sandbox")
       .header('content-disposition', fileContentDisposition(disposition, attachment.filename))
-      .send(opened.stream)
+    return sendMetered(reply, opened.stream, link, startedAt, { attachmentId: attachment.id })
   }
 
   app.get<PublicParams>(paths.api(':token'), publicRoute, serve(async (link, request) => {
-    const branding = await sharedDocumentBrand(request.params.token, link.organization)
+    const branding = sharedDocumentBrand(request.params.token, link.organization)
     return createApiResponse(SharedDocumentViewSchema.parse({ ...link.view, ...branding }))
   }))
 
   app.get<PublicParams>(paths.content(':token'), publicRoute, serve(async (link, request, reply, startedAt) => {
     if (link.markdown !== null) {
       const { markdown } = projectSharedMarkdown(link.markdown, request.params.token)
-      const bytes = Buffer.byteLength(markdown)
-      void recordStorageTransferUsage(prisma, {
-        attribution: { organizationId: link.organization.id, teamId: link.teamId, actorId: 'public', actorType: 'system' },
-        bytes, latencyMs: Date.now() - startedAt, operation: 'download',
-        metadata: { pageId: link.pageId, source: 'api.shared-documents' },
-      }).catch(() => undefined)
-      return reply.type('text/plain; charset=utf-8').send(markdown)
+      const body = Buffer.from(markdown)
+      reply.type('text/plain; charset=utf-8').header('content-length', body.byteLength)
+      return sendMetered(reply, Readable.from([body]), link, startedAt, { pageId: link.pageId })
     }
     if (!link.attachment || !link.view.mime) return gone(reply)
     const { viewer } = link.view

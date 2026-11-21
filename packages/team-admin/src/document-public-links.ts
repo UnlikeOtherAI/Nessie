@@ -1,6 +1,6 @@
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { getPrismaClient, writeAuditEntryInTransaction } from '@nessie/db'
-import { canShareKnowledgePageWithPerson } from '@nessie/knowledge'
+import { canShareKnowledgePageWithPerson, isPersonalKnowledgeSpace } from '@nessie/knowledge'
 import type { DocumentPublicLink as LinkRow, Prisma, PrismaClient } from '@prisma/client'
 import {
   DOCUMENT_PUBLIC_LINK_PATHS,
@@ -8,13 +8,13 @@ import {
   type DocumentPublicLinkRead, type SharedDocumentView,
 } from '@nessie/schemas'
 import {
-  documentPublicLinksAllowed, personCanCreatePublicLink, readPersonDocumentTitle,
-  personCanSharePublicLink, publicLinkPageBlock,
+  documentPublicLinksAllowed, personCanCreatePublicLink, readPersonDocument, publicLinkPageBlock,
   publicLinkPageWhere, publicLinkPersonViewer, readPublicLinkPage, type PublicLinkPerson,
   type PublicLinkTeam,
 } from './document-public-link-access.js'
 import {
-  isPublicDocumentImage, projectSharedMarkdown, publicLinkPageInclude, readPublicDocumentContent,
+  isPublicDocumentImage, projectSharedMarkdown, publicDocumentProjection, publicLinkPageInclude,
+  readPublicDocumentContent, type PublicLinkPage,
 } from './document-public-link-content.js'
 import { resolveDocumentPublicOrigin, sharedDocumentBrand } from './document-public-link-address.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-links.js'
@@ -22,8 +22,8 @@ import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-l
 export { isPublicDocumentImage, projectSharedMarkdown, sharedDocumentBrand }
 
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/
-const rowWhere = (scope: PublicLinkTeam): Prisma.DocumentPublicLinkWhereInput => ({
-  ...scope, revokedAt: null, page: publicLinkPageWhere(scope),
+const rowWhere = ({ organizationId, teamId }: PublicLinkTeam): Prisma.DocumentPublicLinkWhereInput => ({
+  organizationId, teamId, revokedAt: null, page: publicLinkPageWhere({ organizationId, teamId }),
 })
 
 const readLink = (db: Prisma.TransactionClient, scope: PublicLinkTeam, pageId: string) =>
@@ -58,7 +58,7 @@ export const readDocumentPublicLink = async (
   const page = await readPublicLinkPage(db, person, pageId)
   if (!page) return missing
   const reader = await publicLinkPersonViewer(db, person)
-  if (!reader || await readPersonDocumentTitle(db, page, reader) === null) return forbidden
+  if (!reader || !await readPersonDocument(db, page, reader)) return forbidden
   const policy = await documentPublicLinksAllowed(db, person)
   const blockedBy = publicLinkPageBlock(page) ?? (!policy ? 'policy'
     : await readPublicDocumentContent(db, page) ? null : 'sensitivity')
@@ -76,7 +76,7 @@ const auditLink = (
 ): Promise<void> => writeAuditEntryInTransaction(tx, {
   organizationId: person.organizationId, teamId: person.teamId, projectId: page.projectId,
   actorType: 'user', actorId: person.userId, action, resourceType: 'knowledge_page',
-  resourceId: page.id, outcome: 'success', requestId: person.actorContext?.actionContext.requestId ?? randomUUID(),
+  resourceId: page.id, outcome: 'success', requestId: person.actorContext.actionContext.requestId,
   ipAddress: request?.ipAddress ?? null, userAgent: request?.userAgent ?? null, metadata: { spaceId: page.spaceId },
 })
 
@@ -86,13 +86,15 @@ export const createDocumentPublicLink = async (
   const target = await readPublicLinkPage(db, person, pageId)
   if (!target) return missing
   const reader = await publicLinkPersonViewer(db, person)
-  if (!reader || !personCanSharePublicLink(target, reader)) return forbidden
+  if (!reader || !await personCanCreatePublicLink(db, target, person, reader)) return forbidden
   const origin = await readOrigin(db, person.organizationId)
   return db.$transaction(async (tx): Promise<DocumentPublicLink | PublicLinkError> => {
+    // Shared with other creators, exclusive against the page move's UPDATE.
+    await tx.$queryRaw`SELECT id FROM knowledge_pages
+      WHERE id = ${pageId}::uuid AND organization_id = ${person.organizationId}::uuid FOR SHARE`
     const page = await readPublicLinkPage(tx, person, pageId)
     if (!page) return missing
-    if (!await personCanCreatePublicLink(tx, page, person, reader)
-      || await readPersonDocumentTitle(tx, page, reader) === null) return forbidden
+    if (!await personCanCreatePublicLink(tx, page, person, reader)) return forbidden
     const blockedBy = publicLinkPageBlock(page)
     if (blockedBy) return { code: blockedCodes[blockedBy] }
     if (!await documentPublicLinksAllowed(tx, person)) return { code: blockedCodes.policy }
@@ -105,7 +107,7 @@ export const createDocumentPublicLink = async (
       token, organizationId: person.organizationId, teamId: person.teamId, pageId, createdById: person.userId,
     }] })
     const link = await readLink(tx, person, pageId)
-    if (!link) return missing
+    if (!link || !linkFollowsPage(page, link.createdById)) return missing
     if (inserted.count) await auditLink(tx, person, page, 'kb.page.public_link_created', request)
     return mapLink(link, origin)
   })
@@ -119,11 +121,12 @@ export const revokeDocumentPublicLink = async (
   return db.$transaction(async (tx) => {
     const page = await readPublicLinkPage(tx, person, pageId)
     if (!page) return missing
-    if (!organizationAdmin && (!reader || !personCanSharePublicLink(page, reader))) return forbidden
+    if (!organizationAdmin && (!reader || !await personCanCreatePublicLink(tx, page, person, reader))) return forbidden
     const revoked = await tx.documentPublicLink.updateMany({
       where: { ...rowWhere(person), pageId }, data: { revokedAt: new Date(), revokedById: person.userId },
     })
-    if (revoked.count) await auditLink(tx, person, page, 'kb.page.public_link_revoked', request)
+    if (!revoked.count) return missing
+    await auditLink(tx, person, page, 'kb.page.public_link_revoked', request)
     return null
   })
 }
@@ -134,11 +137,15 @@ export const listDocumentPublicLinks = async (
 ): Promise<DocumentPublicLinkListItem[]> => {
   const links = await db.documentPublicLink.findMany({
     where: rowWhere(scope), orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    select: { pageId: true, createdAt: true, createdById: true, page: { select: { title: true, spaceId: true } } },
+    include: { page: { include: publicLinkPageInclude } },
   })
-  return links.map(({ pageId, createdAt, createdById, page }) => ({
-    pageId, ...page, createdAt: createdAt.toISOString(), createdByUserId: createdById,
-  }))
+  const allowed = await documentPublicLinksAllowed(db, scope)
+  return Promise.all(links.map(async ({ pageId, createdAt, createdById, page }) => ({
+    pageId, spaceId: page.spaceId, createdAt: createdAt.toISOString(), createdByUserId: createdById,
+    title: publicDocumentProjection(page)?.title ?? '',
+    opens: allowed && !publicLinkPageBlock(page) && linkFollowsPage(page, createdById)
+      && Boolean(await readPublicDocumentContent(db, page)),
+  })))
 }
 
 const publicLinkInclude = {
@@ -147,10 +154,15 @@ const publicLinkInclude = {
 } as const satisfies Prisma.DocumentPublicLinkInclude
 type ActiveLink = Prisma.DocumentPublicLinkGetPayload<{ include: typeof publicLinkInclude }>
 
+const linkFollowsPage = (page: PublicLinkPage, creatorId: string): boolean =>
+  isPersonalKnowledgeSpace(page.space)
+    ? canShareKnowledgePageWithPerson(page.space, { actorType: 'user', actorId: creatorId })
+    : page.space.ownerAgentId === null
+
 const resolveActiveLink = async (db: Prisma.TransactionClient, row: ActiveLink) => {
   const { organizationId, teamId, page } = row
   if (!teamId || page.organizationId !== organizationId || publicLinkPageBlock(page)
-    || !canShareKnowledgePageWithPerson(page.space, { actorType: 'user', actorId: row.createdById })
+    || !linkFollowsPage(page, row.createdById)
     || !await documentPublicLinksAllowed(db, { organizationId, teamId })) return null
   const content = await readPublicDocumentContent(db, page)
   if (!content) return null
@@ -211,30 +223,31 @@ export const emailDocumentLinks: EmailDocumentLinks = {
     for (const id of descriptions.keys()) {
       const page = await readPublicLinkPage(db, scope, id)
       if (!page) continue
-      const title = await readPersonDocumentTitle(db, page, reader)
-      if (title === null) continue
+      const visible = await readPersonDocument(db, page, reader)
+      if (!visible) continue
       const content = !publicLinkPageBlock(page) && await readPublicDocumentContent(db, page)
       const link = content && origin && await readLink(db, scope, id)
-      const mayCreate = content && origin && await personCanCreatePublicLink(db, page, scope, reader)
-      descriptions.set(id, { title: content ? content.view.title : title,
-        state: link ? 'shared' : mayCreate ? 'willShare' : 'cannotShare' })
+      const shared = link && linkFollowsPage(page, link.createdById)
+      const mayCreate = !link && content && origin && await personCanCreatePublicLink(db, page, scope, reader)
+      descriptions.set(id, { title: content ? content.view.title : visible.title,
+        state: shared ? 'shared' : mayCreate ? 'willShare' : 'cannotShare' })
     }
     return descriptions
   },
 
   async ensureForPerson({ teamId, pageId, ...person }) {
-    if (!teamId) return { ok: false, code: 'EMAIL_DOCUMENT_UNAVAILABLE' }
+    if (!teamId || !person.actorContext) return { ok: false, code: 'EMAIL_DOCUMENT_UNAVAILABLE' }
     const db = getPrismaClient()
     const scope = { ...person, teamId }
     const page = await readPublicLinkPage(db, scope, pageId)
     const reader = page && await publicLinkPersonViewer(db, scope)
-    const readerTitle = page && reader ? await readPersonDocumentTitle(db, page, reader) : null
-    if (!page || !reader || readerTitle === null) {
+    const visible = page && reader ? await readPersonDocument(db, page, reader) : null
+    if (!page || !reader || !visible) {
       return { ok: false, code: 'EMAIL_DOCUMENT_UNAVAILABLE' }
     }
     const content = !publicLinkPageBlock(page) && await readPublicDocumentContent(db, page)
     if (!content || !await documentPublicLinksAllowed(db, scope)) {
-      return { ok: false, code: 'EMAIL_DOCUMENT_NOT_SHAREABLE', title: readerTitle }
+      return { ok: false, code: 'EMAIL_DOCUMENT_NOT_SHAREABLE', title: visible.title }
     }
     const { title } = content.view
     const existing = (await emailDocumentLinks.findActive(db, { ...scope, pageIds: [pageId] })).get(pageId)

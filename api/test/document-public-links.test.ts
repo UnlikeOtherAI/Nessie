@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DOCUMENT_PUBLIC_LINK_PATHS as paths } from '@nessie/schemas'
+import { loadConfig } from '@nessie/config'
 import Fastify from 'fastify'
 import { registerSharedDocumentRoutes, sharedDocumentByteRange } from '../src/routes/shared-documents.js'
 
@@ -19,7 +20,13 @@ test('anonymous routes give malformed and unknown capabilities the same response
   const app = Fastify()
   t.after(() => app.close())
   const lookups: unknown[] = []
+  const buckets: string[] = []
   registerSharedDocumentRoutes(app, {
+    config: loadConfig(),
+    rateLimiter: { guard: async (input: { rules: { ip: { bucket: string } } }) => {
+      buckets.push(input.rules.ip.bucket)
+      return { allowed: true }
+    } },
     prisma: { documentPublicLink: { findFirst: async (query: unknown) => {
       lookups.push(query)
       return null
@@ -34,4 +41,5 @@ test('anonymous routes give malformed and unknown capabilities the same response
   }
   assert.deepEqual(lookups.map(query => (query as { where: unknown }).where),
     Array.from({ length: 4 }, () => ({ token: unknown, revokedAt: null })))
+  assert.deepEqual(buckets, Array.from({ length: 5 }, () => 'document.shared.ip'))
 })
