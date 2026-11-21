@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Otvorte ponuku dokumentu v <strong>Dokumenty</strong> a zvoľte <strong>Zdieľanie…</strong>.",
-        "V časti <strong>Zdieľanie odkazom</strong> zapnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
+        "Zapnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
         "Stlačte <strong>Kopírovať</strong> a odošlite odkaz. Príjemca uvidí náhľad alebo sťahovanie podľa typu súboru.",
-        "Ak chcete, aby sa rovnaký odkaz prestal otvárať, vráťte sa do <strong>Zdieľanie…</strong> a stlačte <strong>Zastaviť zdieľanie</strong>."
+        "Ak chcete, aby sa rovnaký odkaz prestal otvárať, vráťte sa do <strong>Zdieľanie…</strong> a vypnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>. Kto už odkaz má, nemôže ho už otvoriť."
       ],
       "after": [
         "Vlastník alebo správca organizácie môže otvoriť <strong>Zabezpečenie</strong> › <strong>Zdieľanie dokumentov</strong>, kde určí, či je zdieľanie odkazom povolené, a vo vybranom tíme môže pri odkaze použiť <strong>Zastaviť zdieľanie</strong>."

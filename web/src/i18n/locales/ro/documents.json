@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Deschideți meniul documentului din <strong>Documente</strong> și alegeți <strong>Partajare…</strong>.",
-        "Sub <strong>Partajare prin link</strong>, activați <strong>Oricine are linkul poate vedea</strong>.",
+        "Activați <strong>Oricine are linkul poate vedea</strong>.",
         "Apăsați <strong>Copiază</strong> și trimiteți linkul. Destinatarul vede o previzualizare sau o descărcare, în funcție de tipul fișierului.",
-        "Ca linkul să nu mai poată fi deschis, reveniți la <strong>Partajare…</strong> și apăsați <strong>Oprește partajarea</strong>."
+        "Ca linkul să nu mai poată fi deschis, reveniți la <strong>Partajare…</strong> și dezactivați <strong>Oricine are linkul poate vedea</strong>. Cei care au deja linkul nu îl mai pot deschide."
       ],
       "after": [
         "Un proprietar sau administrator al organizației poate deschide <strong>Securitate</strong> › <strong>Partajarea documentelor</strong> ca să controleze dacă este permisă partajarea prin link și ca să folosească <strong>Oprește partajarea</strong> pentru un link din echipa selectată."

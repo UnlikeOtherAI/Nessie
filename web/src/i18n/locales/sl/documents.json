@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Odprite meni dokumenta v <strong>Dokumenti</strong> in izberite <strong>Deljenje…</strong>.",
-        "V razdelku <strong>Deljenje s povezavo</strong> vklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
+        "Vklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
         "Pritisnite <strong>Kopiraj</strong> in pošljite povezavo. Prejemnik vidi predogled ali prenos, odvisno od vrste datoteke.",
-        "Če želite, da se ista povezava neha odpirati, se vrnite v <strong>Deljenje…</strong> in pritisnite <strong>Ustavi deljenje</strong>."
+        "Če želite, da se ista povezava neha odpirati, se vrnite v <strong>Deljenje…</strong> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>. Kdor povezavo že ima, je ne more več odpreti."
       ],
       "after": [
         "Lastnik ali skrbnik organizacije lahko odpre <strong>Varnost</strong> › <strong>Deljenje dokumentov</strong>, kjer nadzoruje, ali je deljenje s povezavo dovoljeno, in v izbrani ekipi uporabi <strong>Ustavi deljenje</strong> pri povezavi."

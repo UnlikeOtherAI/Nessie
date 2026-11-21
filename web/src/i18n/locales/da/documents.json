@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Åbn dokumentets menu under <strong>Dokumenter</strong> og vælg <strong>Deling…</strong>.",
-        "Under <strong>Del med link</strong> slår du <strong>Alle med linket kan se</strong> til.",
+        "Slå <strong>Alle med linket kan se</strong> til.",
         "Tryk på <strong>Kopiér</strong> og send linket. Modtageren ser en forhåndsvisning eller en download, afhængigt af filtypen.",
-        "Hvis det samme link skal holde op med at virke, skal du gå tilbage til <strong>Deling…</strong> og trykke på <strong>Stop deling</strong>."
+        "For at linket holder op med at virke, skal du gå tilbage til <strong>Deling…</strong> og slå <strong>Alle med linket kan se</strong> fra. Den, der allerede har linket, kan ikke længere åbne det."
       ],
       "after": [
         "En ejer eller administrator i organisationen kan åbne <strong>Sikkerhed</strong> › <strong>Dokumentdeling</strong> for at styre, om deling med link er tilladt, og bruge <strong>Stop deling</strong> på et link i det valgte team."

@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Obre el menú del document a <strong>Documents</strong> i tria <strong>Compartir…</strong>.",
-        "A <strong>Compartir per enllaç</strong>, activa <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
+        "Activa <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
         "Prem <strong>Copia</strong> i envia l’enllaç. El destinatari veu una vista prèvia o una descàrrega, segons el tipus de fitxer.",
-        "Perquè el mateix enllaç deixi d’obrir-se, torna a <strong>Compartir…</strong> i prem <strong>Deixa de compartir</strong>."
+        "Per aturar que l’enllaç funcioni, torna a <strong>Compartir…</strong> i desactiva <strong>Qualsevol persona amb l’enllaç pot veure</strong>. Qui ja tingui l’enllaç ja no el pot obrir."
       ],
       "after": [
         "Un propietari o administrador de l’organització pot obrir <strong>Seguretat</strong> › <strong>Compartició de documents</strong> per controlar si es permet compartir amb enllaç i fer servir <strong>Deixa de compartir</strong> en un enllaç de l’equip seleccionat."

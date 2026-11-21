@@ -287,12 +287,12 @@
       ],
       "steps": [
         "Abre el menú del documento en <strong>Documentos</strong> y elige <strong>Compartir…</strong>.",
-        "En <strong>Compartir por enlace</strong>, activa <strong>Cualquiera con el enlace puede ver</strong>.",
+        "Activa <strong>Cualquiera con el enlace puede ver el documento</strong>.",
         "Pulsa <strong>Copiar</strong> y envía el enlace. La persona destinataria verá una vista previa o una descarga, según el tipo de archivo.",
-        "Para que ese mismo enlace deje de abrirse, vuelve a <strong>Compartir…</strong> y pulsa <strong>Dejar de compartir</strong>."
+        "Para que el enlace deje de funcionar, vuelve a <strong>Compartir…</strong> y desactiva <strong>Cualquiera con el enlace puede ver el documento</strong>. Quien ya tenga el enlace ya no podrá abrirlo."
       ],
       "after": [
-        "Un propietario o administrador de la organización puede abrir <strong>Seguridad</strong> › <strong>Compartir documentos</strong> para controlar si se permite compartir por enlace y usar <strong>Dejar de compartir</strong> en un enlace del equipo seleccionado."
+        "Un propietario o administrador de la organización puede abrir <strong>Seguridad</strong> › <strong>Uso compartido de documentos</strong> para controlar si se permite compartir por enlace y usar <strong>Dejar de compartir</strong> en un enlace del equipo seleccionado."
       ],
       "title": "Compartir un documento por enlace"
     }

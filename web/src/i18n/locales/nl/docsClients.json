@@ -106,7 +106,7 @@
       "Controleer de bedrijfshandtekening onder het bericht. Gebruik in <strong>Mail</strong> <strong>Bedrijfshandtekening</strong> om te wijzigen of die bij deze e-mail staat."
     ],
     "after": [
-      "Als het concept meldt dat verzenden een document of video uit <strong>Documenten</strong> deelt, maakt verzenden of inplannen een link die iedereen kan openen. Om die link te stoppen, open je <publicDocument>de deelinstellingen van het document</publicDocument> en kies je <strong>Delen stoppen</strong>.",
+      "Als het concept meldt dat verzenden een document of video uit <strong>Documenten</strong> deelt, maakt verzenden of inplannen een link die iedereen kan openen. Om die link te stoppen, open je <publicDocument>de deelinstellingen van het document</publicDocument> en zet je <strong>Iedereen met de link kan bekijken</strong> uit.",
       "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>Bedrijfshandtekening</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
       "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>."
     ]

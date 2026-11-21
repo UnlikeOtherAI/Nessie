@@ -106,7 +106,7 @@
       "Sjekk firmasignaturen under meldingen. I <strong>E-post</strong> bruker du <strong>Firmasignatur</strong> for å endre om den vises i denne e-posten."
     ],
     "after": [
-      "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og velger <strong>Stopp deling</strong>.",
+      "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og slår av <strong>Alle med lenken kan se</strong>.",
       "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Firmasignatur</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
       "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>."
     ]

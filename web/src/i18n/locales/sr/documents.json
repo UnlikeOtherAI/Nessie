@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Otvorite meni dokumenta u <strong>Dokumentima</strong> i izaberite <strong>Deljenje…</strong>.",
-        "Pod <strong>Deljenje linkom</strong>, uključite <strong>Svako ko ima link može da pregleda</strong>.",
+        "Uključite <strong>Svako ko ima link može da pregleda</strong>.",
         "Pritisnite <strong>Kopiraj</strong> i pošaljite link. Primalac vidi pregled ili preuzimanje, zavisno od vrste fajla.",
-        "Da bi isti link prestao da se otvara, vratite se na <strong>Deljenje…</strong> i pritisnite <strong>Prekini deljenje</strong>."
+        "Da bi isti link prestao da se otvara, vratite se na <strong>Deljenje…</strong> i isključite <strong>Svako ko ima link može da pregleda</strong>. Ko već ima link, više ne može da ga otvori."
       ],
       "after": [
         "Vlasnik ili administrator organizacije može da otvori <strong>Bezbednost</strong> › <strong>Deljenje dokumenata</strong> da kontroliše da li je deljenje linkom dozvoljeno i da koristi <strong>Prekini deljenje</strong> za link u izabranom timu."

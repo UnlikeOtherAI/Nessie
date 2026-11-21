@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Buka menu dokumen di <strong>Dokumen</strong> dan pilih <strong>Berbagi…</strong>.",
-        "Di bawah <strong>Bagikan dengan tautan</strong>, aktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
+        "Aktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
         "Tekan <strong>Salin</strong> dan kirim tautannya. Penerima melihat pratinjau atau unduhan, tergantung jenis file.",
-        "Untuk membuat tautan yang sama berhenti terbuka, kembali ke <strong>Berbagi…</strong> dan tekan <strong>Hentikan berbagi</strong>."
+        "Untuk membuat tautan berhenti berfungsi, kembali ke <strong>Berbagi…</strong> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>. Siapa pun yang sudah memiliki tautan tidak dapat membukanya lagi."
       ],
       "after": [
         "Pemilik atau admin organisasi dapat membuka <strong>Keamanan</strong> › <strong>Berbagi dokumen</strong> untuk mengendalikan apakah berbagi dengan tautan diizinkan, dan memakai <strong>Hentikan berbagi</strong> pada tautan di tim yang dipilih."

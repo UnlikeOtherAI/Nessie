@@ -106,7 +106,7 @@
       "检查邮件正文下方的公司签名。在<strong>邮件</strong>中，可使用<strong>公司签名</strong>更改此邮件是否显示签名。"
     ],
     "after": [
-      "如果草稿显示发送时会共享<strong>文档</strong>中的文档或视频，那么发送或定时发送会创建任何人都能打开的链接。要停用该链接，请打开<publicDocument>该文档的共享设置</publicDocument>，然后选择<strong>停止分享</strong>。",
+      "如果草稿显示发送时会共享<strong>文档</strong>中的文档或视频，那么发送或定时发送会创建任何人都能打开的链接。要停用该链接，请打开<publicDocument>该文档的共享设置</publicDocument>，然后关闭<strong>拥有链接的任何人都可以查看</strong>。",
       "组织的所有者或管理员在<strong>管理后台</strong> › <strong>邮箱地址</strong> › <strong>公司签名</strong>中设置页脚。可以从某个设计开始，或使用<strong>更改设计</strong>，然后选择版式、徽标、强调色、分隔线、带链接的横幅和小字内容。在签名详情中选择图片后，可使用<strong>添加链接</strong>或<strong>描述图片</strong>。开启<strong>用于每个邮箱地址</strong>，即可将其设为公司默认签名。每个地址都可以在<strong>使用公司签名</strong>下自行选择。",
       "在<strong>你的设置</strong> › <strong>个人资料</strong>中填写你自己的签名信息。"
     ]

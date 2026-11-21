@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Öppna dokumentets meny under <strong>Dokument</strong> och välj <strong>Delning…</strong>.",
-        "Under <strong>Dela med länk</strong> slår du på <strong>Vem som helst med länken kan visa</strong>.",
+        "Slå på <strong>Vem som helst med länken kan visa</strong>.",
         "Tryck på <strong>Kopiera</strong> och skicka länken. Mottagaren ser en förhandsvisning eller en nedladdning, beroende på filtyp.",
-        "För att samma länk ska sluta fungera går du tillbaka till <strong>Delning…</strong> och trycker på <strong>Sluta dela</strong>."
+        "För att samma länk ska sluta fungera går du tillbaka till <strong>Delning…</strong> och stänger av <strong>Vem som helst med länken kan visa</strong>. Den som redan har länken kan inte längre öppna den."
       ],
       "after": [
         "En ägare eller administratör i organisationen kan öppna <strong>Säkerhet</strong> › <strong>Dokumentdelning</strong> för att styra om delning med länk är tillåten, och använda <strong>Sluta dela</strong> på en länk i det valda teamet."

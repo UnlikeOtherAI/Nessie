@@ -287,12 +287,12 @@
       ],
       "steps": [
         "Apri il menu del documento in <strong>Documenti</strong> e scegli <strong>Condivisione…</strong>.",
-        "In <strong>Condividi tramite link</strong>, attiva <strong>Chiunque abbia il link può visualizzare</strong>.",
+        "Attiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
         "Premi <strong>Copia</strong> e invia il link. Il destinatario vede un’anteprima o un download, a seconda del tipo di file.",
-        "Per fare in modo che lo stesso link smetta di aprirsi, torna in <strong>Condivisione…</strong> e premi <strong>Interrompi condivisione</strong>."
+        "Per far smettere di funzionare lo stesso link, torna in <strong>Condivisione…</strong> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>. Chi ha già il link non potrà più aprirlo."
       ],
       "after": [
-        "Un proprietario o amministratore dell’organizzazione può aprire <strong>Sicurezza</strong> › <strong>Condivisione documenti</strong> per decidere se la condivisione tramite link è consentita e usare <strong>Interrompi condivisione</strong> su un link del team selezionato."
+        "Un proprietario o amministratore dell’organizzazione può aprire <strong>Sicurezza</strong> › <strong>Condivisione dei documenti</strong> per decidere se la condivisione tramite link è consentita e usare <strong>Interrompi condivisione</strong> su un link del team selezionato."
       ],
       "title": "Condividere un documento tramite link"
     }
