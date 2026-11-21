@@ -32,6 +32,8 @@ export type AttachmentReadContext = Pick<
   BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel' | 'consumedSources'
 >
 
+export class AttachmentReadRefused extends Error {}
+
 const NOT_FOUND = 'Attachment not found.'
 
 const recordMessageRead = async (
@@ -82,18 +84,18 @@ const recordReadFor = async (
   // dashboard's source data through the dashboard tools, which stamp its
   // access basis. Neither is read here.
   if (attachment.executorCommandId) {
-    throw new Error('That image was returned by a tool call; it is shown where the call is read, not here.')
+    throw new AttachmentReadRefused('That image was returned by a tool call; it is shown where the call is read, not here.')
   }
   if (await isDashboardSource(context, attachment.id)) {
-    throw new Error('That file is a dashboard\'s source data; read it with the dashboard tools.')
+    throw new AttachmentReadRefused('That file is a dashboard\'s source data; read it with the dashboard tools.')
   }
   // A Clients customer's file has no basis this stamps; an empty basis would
   // read as unrestricted, so it is not read here at all.
   if (attachment.commsMessageId) {
-    throw new Error('That file belongs to a Clients conversation; open it in the Inbox.')
+    throw new AttachmentReadRefused('That file belongs to a Clients conversation; open it in the Inbox.')
   }
   if (attachment.messageId) {
-    if (!(await recordMessageRead(context, { id: attachment.messageId }))) throw new Error(NOT_FOUND)
+    if (!(await recordMessageRead(context, { id: attachment.messageId }))) throw new AttachmentReadRefused(NOT_FOUND)
     return
   }
   if (attachment.emailMessageId) {
@@ -106,7 +108,7 @@ const recordReadFor = async (
     if (!email || !await readMailboxExecutionAuthority(context.prisma, { mailboxId: email.mailboxId,
       organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity },
-      { actorContext: context.actorContext })) throw new Error(NOT_FOUND)
+      { actorContext: context.actorContext })) throw new AttachmentReadRefused(NOT_FOUND)
     recordEmailSourceReceipt(context.consumedSources, email)
     // The conversation's own scope, as `email_read` stamps it.
     context.consumedSources?.add(emailConversationScope(email.conversationId))
@@ -117,7 +119,7 @@ const recordReadFor = async (
       where: { id: attachment.taskId },
       select: { projectId: true },
     })
-    if (!task) throw new Error(NOT_FOUND)
+    if (!task) throw new AttachmentReadRefused(NOT_FOUND)
     // A ticket's file is project material, stamped as `ticket_attachment_list`
     // stamps it; a ticket with no project is the person's own.
     if (task.projectId) recordProjectRead(context, member, task.projectId)
@@ -153,7 +155,7 @@ export const admitAttachmentRead = async (
           channel: teamId ? { teamId } : { id: context.channel.id } } },
         select: { id: true, subject: true, textBody: true,
           processingVersion: true, conversationId: true } })
-      if (!email) throw new Error(NOT_FOUND)
+      if (!email) throw new AttachmentReadRefused(NOT_FOUND)
       recordEmailSourceReceipt(context.consumedSources, email)
       context.consumedSources?.add(emailConversationScope(email.conversationId))
       return
@@ -165,7 +167,7 @@ export const admitAttachmentRead = async (
       && attachment.uploaderId === null && context.actorContext.actor.actorType === 'agent') {
       if (!await isRelinkableAttachment(context.prisma, attachment)
         || await isDashboardSource(context, attachment.id)) {
-        throw new Error(NOT_FOUND)
+        throw new AttachmentReadRefused(NOT_FOUND)
       }
       const receipt = await context.prisma.storageUsageEvent.findFirst({ where: {
         attachmentId: attachment.id, organizationId: attachment.organizationId, operation: 'store',
@@ -178,9 +180,9 @@ export const admitAttachmentRead = async (
     }
     // As in attachment_list: an autonomous run is bounded by its own channel.
     const ownChannel = { id: context.channel.id, organizationId: attachment.organizationId }
-    if (!attachment.messageId) throw new Error(NOT_FOUND)
+    if (!attachment.messageId) throw new AttachmentReadRefused(NOT_FOUND)
     if (!(await recordMessageRead(context, { id: attachment.messageId, thread: { channel: ownChannel } }))) {
-      throw new Error(NOT_FOUND)
+      throw new AttachmentReadRefused(NOT_FOUND)
     }
     return
   }
@@ -193,6 +195,6 @@ export const admitAttachmentRead = async (
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
     userId: member.userId,
   })
-  if (!allowed) throw new Error(NOT_FOUND)
+  if (!allowed) throw new AttachmentReadRefused(NOT_FOUND)
   await recordReadFor(context, attachment, member)
 }

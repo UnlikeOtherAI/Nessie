@@ -3,7 +3,7 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 
 import type { ConnectionContext, SourceFetchInput, SourceFetchStreamInput } from '@nessie/board-sources'
-import { itemFingerprint } from '@nessie/board-sources'
+import { itemFingerprint, SourceContainerGoneError, SourceHttpError, SourceRateLimitedError } from '@nessie/board-sources'
 
 import { JIRA_WEBHOOK_EVENTS, createJiraAdapter } from '../src/adapter.js'
 import { adfToMarkdown, markdownToAdf } from '../src/adf.js'
@@ -271,4 +271,12 @@ test('fetchAsset streams through the gateway with redirect=false; anything else 
   assert.equal(calls[0]?.input.headers?.authorization, 'Bearer jira-token')
   assert.equal(await adapter.fetchAsset?.(ctx, { url: 'https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/myself' }), null)
   assert.equal(calls.length, 1)
+})
+
+test('container discovery preserves the provider retry interval and identifies a missing container', async () => {
+  const refusal = new SourceRateLimitedError(30_000)
+  const { transport } = recorded([() => { throw refusal }, () => { throw new SourceHttpError(404, '') }])
+  const adapter = adapterWith(transport)
+  await assert.rejects(adapter.describeContainer(ctx, site), error => error === refusal)
+  await assert.rejects(adapter.describeContainer(ctx, site), SourceContainerGoneError)
 })

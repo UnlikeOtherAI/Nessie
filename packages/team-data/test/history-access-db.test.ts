@@ -15,16 +15,17 @@ import { dbTest, fakeViewer, tablesFixture } from './tables-fixture.js'
 dbTest('history reads newest first by cursor; a bad cursor is refused', async (t) => {
   const f = await tablesFixture(t)
   const { table } = await createTable(f.deps, f.viewer, { name: 'Log', columns: [{ name: 'Note', kind: 'text' }] })
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 11; index += 1) {
     await writeRows(f.deps, f.viewer, { table: 'log', mode: 'insert', rows: [{ values: { note: `n${index}` } }] })
   }
-  const first = await readTableHistory(f.deps, f.viewer, table.id, { limit: 3 })
-  assert.deepEqual(first.entries.map((entry) => entry.kind), ['rows.insert', 'rows.insert', 'rows.insert'])
+  const first = await readTableHistory(f.deps, f.viewer, table.id, { limit: 7 })
+  assert.deepEqual(first.entries.map((entry) => entry.seq), [12, 11, 10, 9, 8, 7, 6])
   assert.ok(first.cursor)
-  const second = await readTableHistory(f.deps, f.viewer, table.id, { limit: 3, cursor: first.cursor })
-  assert.deepEqual(second.entries.map((entry) => entry.kind), ['rows.insert', 'table.create'])
+  const second = await readTableHistory(f.deps, f.viewer, table.id, { limit: 7, cursor: first.cursor })
+  assert.deepEqual(second.entries.map((entry) => entry.seq), [5, 4, 3, 2, 1])
+  assert.equal(second.entries.at(-1)?.kind, 'table.create')
   assert.equal(second.cursor, undefined)
-  assert.match(second.entries[1]!.actor, /^user:/)
+  assert.match(second.entries.at(-1)!.actor, /^user:/)
   await assert.rejects(readTableHistory(f.deps, f.viewer, table.id, { cursor: 'x' }),
     (error: unknown) => isTeamDataRefusal(error, 'invalid_cursor'))
 })

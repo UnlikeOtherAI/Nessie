@@ -43,6 +43,7 @@ import {
  */
 
 type WorkflowInstallationDetailProps = {
+  canManageTriggers: boolean
   runsList: ReturnType<typeof usePagedList<WorkflowRunRecord>>
   installation: WorkflowInstallationRecord
   onSelectRun: (runId: string | undefined) => void
@@ -52,6 +53,7 @@ type WorkflowInstallationDetailProps = {
 }
 
 export const WorkflowInstallationDetail = ({
+  canManageTriggers,
   installation,
   runsList,
   onSelectRun,
@@ -134,13 +136,13 @@ export const WorkflowInstallationDetail = ({
       <section>
         <div className="flex items-center justify-between gap-3">
           <SectionLabel>{t('triggers')}</SectionLabel>
-          <button
+          {canManageTriggers && <button
             className="admin-button admin-button-secondary"
             onClick={() => setTriggerDialogOpen(true)}
             type="button"
           >
             {t('addTrigger')}
-          </button>
+          </button>}
         </div>
         {sortedTriggers.length === 0 ? (
           <EmptyState className="mt-3">

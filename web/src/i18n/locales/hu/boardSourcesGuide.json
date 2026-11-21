@@ -47,7 +47,7 @@
   "sync": {
     "title": "Tartsa naprakészen",
     "text": [
-      "Minden forrás megmondja, hogyan marad aktuális: <strong>Élő frissítések</strong>, <strong>Ellenőrzés</strong> néhány percenként, vagy <strong>Csak kézi szinkronizálás</strong>. A <strong>Szinkronizálás most</strong> azonnal lekéri a változásokat. Ha valami hibásan működik, a forrás megmondja, mi az, és mellette felajánlja a javítást: <strong>Újracsatlakozás</strong>, <strong>Csatlakozás az én nevemben</strong>, <strong>Az alábbi leképezés szerkesztése</strong> vagy <strong>Újrapróbálkozás most</strong>. A <strong>Szüneteltetés</strong> és a <strong>Folytatás</strong> megállítja, illetve újraindítja a szinkronizálást."
+      "Minden forrás megmondja, hogyan marad aktuális: <strong>Élő frissítések</strong>, <strong>Ellenőrzés</strong> néhány percenként, vagy <strong>Csak kézi szinkronizálás</strong>. A <strong>Szinkronizálás most</strong> azonnal lekéri a változásokat. Ha valami hibásan működik, a forrás megmondja, mi az, és mellette felajánlja a javítást: <strong>Újracsatlakozás</strong>, <strong>Csatlakozás az én nevemben</strong>, <strong>Az alábbi leképezés szerkesztése</strong> vagy <strong>Újrapróbálkozás most</strong>. A <strong>Szüneteltetés</strong> és a <strong>Folytatás</strong> megállítja, illetve újraindítja a szinkronizálást. Ha a Jira vagy a Trello átmenetileg korlátozza a kérések számát, a Nessie automatikusan újrapróbálkozik. A Trello-kártyák megszakadt importálása az utoljára mentett oldaltól folytatódik."
     ]
   },
   "watchers": {

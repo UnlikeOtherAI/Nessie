@@ -34,7 +34,7 @@
         "Faoi <strong>Cá bhfuil an liosta?</strong>, roghnaigh <strong>Uaslódáil comhad</strong> le haghaidh comhaid CSV nó Excel, nó <strong>Roghnaigh ó Cháipéisí</strong>. Le haghaidh comhad Excel a bhfuil roinnt bileog ann, roghnaigh ceann faoi <strong>Cén bileog?</strong>.",
         "Faoi <strong>Seiceáil na colúin</strong>, féach ar gach colún: an ndéanfar é a chur san áireamh, a ainm agus a chineál, le trí luach samplach. Molann Nessie cineál ó na luachanna agus insíonn sé cén fáth, mar shampla “Is dáta é gach luach, mar sin is féidir é a sórtáil de réir dáta.” Athraigh rud ar bith atá mícheart. Cabhraíonn <strong>Cuir gach ceann san áireamh</strong>, <strong>Ná cuir aon cheann san áireamh</strong> agus <strong>Aimsigh colún</strong> le comhaid leathana. Mura bhfuil ró ceannteideal sa chomhad, múch <strong>Is iad na ceannteidil an chéad ró</strong>. Iompórtálfar an chéad ró mar ró ansin, agus ainmneofar na colúin Colún 1, Colún 2 agus mar sin de go dtí go n-athainmníonn tú iad.",
         "Tabhair an <strong>Ainm an tábla</strong>, roghnaigh cé atá in ann é a fheiceáil agus a athrú, agus brúigh <strong>Iompórtáil</strong>.",
-        "Ritheann an iompórtáil sa chúlra. Is féidir leat an leathanach a fhágáil; leanann sé ar aghaidh."
+        "Is féidir leat an leathanach a fhágáil le linn na hiompórtála. Má chailleann tú rochtain ar an bhfoireann, stopfaidh an iompórtáil. Fanfaidh na rónna atá iompórtáilte cheana féin sa tábla."
       ],
       "after": [
         "Nuair a bheidh sí críochnaithe, insíonn Nessie cé mhéad líne a iompórtáladh. Fágtar ar lár línte a raibh luach ann nach raibh oiriúnach dá gcolún: liostaíonn <strong>Féach cén fáth</strong> gach ceann acu leis an gcúis, agus tugann <strong>Íosluchtaigh na línte fágtha</strong> comhad duit chun iad a cheartú.",
@@ -117,7 +117,7 @@
       "title": "Cúlghairm agus stair",
       "items": [
         "Coinnítear línte scriosta, colúin bhainte agus táblaí scriosta ar feadh 30 lá agus is féidir iad a athchóiriú, cibé duine nó gníomhaire a scrios iad.",
-        "Liostaíonn <strong>Stair</strong>, i roghchlár <strong>Tuilleadh</strong> an tábla, gach athrú, is déanaí ar dtús: cé a d'athraigh cad agus cathain. Tá <strong>Athchóirigh</strong> ag iontráil do líne scriosta nó colún bainte.",
+        "Liostaíonn <strong>Stair</strong>, i roghchlár <strong>Tuilleadh</strong> an tábla, gach athrú, is déanaí ar dtús: cé a d'athraigh cad agus cathain. Tá <strong>Athchóirigh</strong> ag iontráil do líne scriosta nó colún bainte. Chun athruithe níos sine a fheiceáil, úsáid an cnaipe ag bun na staire.",
         "Liostaíonn <strong>Scriosta le déanaí</strong>, faoi liosta na dTáblaí nuair a bhíonn rud ann, táblaí scriosta le <strong>Athchóirigh</strong>. Is féidir le húinéirí agus riarthóirí na heagraíochta <strong>Scrios uile go buan</strong> freisin, rud nach féidir a chúlghairm."
       ]
     },

@@ -12,7 +12,7 @@ import type { TablesFixture } from '../tables-fixture.js'
 
 export const cleanQueue = (t: TestContext, f: TablesFixture) => {
   t.after(async () => {
-    await f.prisma.$executeRaw`DELETE FROM queue_jobs WHERE topic = 'team-data.import'
+    await f.prisma.$executeRaw`DELETE FROM queue_jobs WHERE topic IN ('team-data.import','team-data.import.authorized')
       AND payload->>'teamId' = ${f.team.id}`
   })
 }

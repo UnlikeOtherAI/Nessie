@@ -38,8 +38,6 @@ export * from './board-source-labels.js'
  */
 
 export type BoardSourceApplyContext = {
-  /** Provider response applied before the caller commits its local mutation. */
-  writeBackEcho?: boolean
   sourceAuthority?: BoardSourceResultAuthority
   id: string
   organizationId: string
@@ -213,7 +211,7 @@ export const applyInboundItemInTransaction = async (
   // Our own write coming back, or nothing we can see having changed. Either
   // way the item is current: advance the clock and write no event.
   if (
-    !config && existing && (stateCurrent || source.writeBackEcho)
+    !confirmedOutbound && !config && existing && stateCurrent
     && (fingerprint === existing.outboundFingerprint
       || fingerprint === existing.inboundFingerprint)
   ) {

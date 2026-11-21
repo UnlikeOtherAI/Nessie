@@ -10,8 +10,10 @@ import {
   type FileService,
   type Storage,
 } from '@nessie/runtime'
-import type { KnowledgeTransferJobPayload } from '@nessie/schemas'
+import { captureActorAuthorityReference, KNOWLEDGE_TRANSFER_TOPIC, LEGACY_KNOWLEDGE_TRANSFER_TOPIC,
+  type KnowledgeTransferJobPayload } from '@nessie/schemas'
 
+import { releaseAbandonedTransferStamps } from '../src/control/knowledge-transfer-recovery.js'
 import { executeKnowledgeTransferJob } from '../src/control/knowledge-transfer.js'
 
 /**
@@ -35,6 +37,7 @@ type Seed = {
   projectId: string
   otherProjectId: string
   userId: string
+  teamId: string
   sourceSpaceId: string
   targetSpaceId: string
   rootId: string
@@ -75,6 +78,14 @@ const seed = async (): Promise<Seed> => {
     prisma.project.create({ data: { organizationId, name: 'Source' } }),
     prisma.project.create({ data: { organizationId, name: 'Target' } }),
   ])
+  const team = await prisma.team.create({ data: { name: 'Transfer team', projectId: source.id } })
+  await prisma.project.update({ where: { id: target.id }, data: { teamId: team.id } })
+  await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId } })
+  for (const action of ['create', 'edit'] as const) await prisma.policyRule.create({ data: {
+    organizationId, action, resourceType: 'knowledge_page', scope: 'organization', scopeId: organizationId,
+    createdBy: userId, effect: 'allow', bindings: { create: { actorType: 'user', actorId: userId } },
+  } })
   const space = (name: string, projectId: string, visibility: 'project' | 'organization') =>
     prisma.knowledgeSpace.create({
       data: { organizationId, projectId, name, createdBy: userId, visibility },
@@ -133,6 +144,7 @@ const seed = async (): Promise<Seed> => {
     organizationId,
     projectId: source.id,
     otherProjectId: target.id,
+    teamId: team.id,
     userId,
     sourceSpaceId: sourceSpace.id,
     targetSpaceId: targetSpace.id,
@@ -144,6 +156,8 @@ const seed = async (): Promise<Seed> => {
 }
 
 const teardown = async (seeded: Seed): Promise<void> => {
+  await seeded.prisma.$executeRaw`DELETE FROM queue_jobs WHERE topic IN ('knowledge.transfer','knowledge.transfer.authorized')
+    AND payload->>'organizationId' = ${seeded.organizationId}`
   await seeded.prisma.organization.delete({ where: { id: seeded.organizationId } })
   await seeded.prisma.user.delete({ where: { id: seeded.userId } })
   await seeded.prisma.$disconnect()
@@ -176,9 +190,10 @@ const enqueueAndStamp = async (
                          'targetSpaceId', ${payload.target.spaceId}, 'startedAt', now()::text))
     WHERE id = ${seeded.rootId}::uuid
   `)
+  const topic = payload.authority ? KNOWLEDGE_TRANSFER_TOPIC : LEGACY_KNOWLEDGE_TRANSFER_TOPIC
   await seeded.prisma.$executeRaw(Prisma.sql`
     INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts, idempotency_key)
-    VALUES ('knowledge.transfer', ${JSON.stringify(payload)}::jsonb, 'processing', 0, 1,
+    VALUES (${topic}, ${JSON.stringify(payload)}::jsonb, 'processing', 0, 1,
             ${`kb-transfer:${payload.transferId}`})
   `)
 }
@@ -204,7 +219,14 @@ for (const bindTicket of [false, true]) {
       if (task) await seeded.prisma.knowledgeSpace.update({ where: { id: seeded.targetSpaceId },
         data: { visibility: 'project', metadata: { projectDocuments: true } } })
       const payload = payloadFor(seeded, randomUUID(), 'copy')
-      if (task) payload.target.taskId = task.id
+      if (task) {
+        payload.target.taskId = task.id
+        payload.authority = { sourceSpaceId: seeded.sourceSpaceId,
+          targetAudience: { scopeType: 'project', scopeId: seeded.otherProjectId },
+          origin: captureActorAuthorityReference({ actor: payload.actor,
+            tenant: { organizationId: seeded.organizationId, teamId: seeded.teamId },
+            actionContext: { requestId: randomUUID() } }) }
+      }
       await enqueueAndStamp(seeded, payload)
       await executeKnowledgeTransferJob({ fileService: seeded.fileService, prisma: seeded.prisma }, payload)
       const copied = await seeded.prisma.knowledgePage.findMany({ where: { spaceId: seeded.targetSpaceId } })
@@ -419,4 +441,65 @@ dbTest('a queued move that fails mid-job keeps the batches that committed', asyn
   } finally {
     await teardown(seeded)
   }
+})
+
+dbTest('orphan release fences late legacy executions and a revoked person cannot finish an admitted transfer', async t => {
+  const seeded = await seed()
+  t.after(() => teardown(seeded))
+  const payload = payloadFor(seeded, randomUUID(), 'move')
+  const old = { transferId: payload.transferId, operation: 'move', targetSpaceId: seeded.targetSpaceId,
+    startedAt: new Date(0).toISOString() }
+  await seeded.prisma.knowledgePage.update({ where: { id: seeded.rootId },
+    data: { metadata: { transfer: old, keep: true } } })
+  await releaseAbandonedTransferStamps(seeded.prisma)
+  const root = () => seeded.prisma.knowledgePage.findUniqueOrThrow({ where: { id: seeded.rootId } })
+  assert.deepEqual((await root()).metadata, { keep: true })
+  const late = await seeded.prisma.queueJob.create({ data: { status: 'processing',
+    topic: 'knowledge.transfer', idempotencyKey: `kb-transfer:${payload.transferId}`, payload,
+  } })
+  await assert.rejects(executeKnowledgeTransferJob({ ...seeded, jobId: late.id }, payload), /no longer authorized/)
+  assert.equal(await seeded.prisma.knowledgePage.count({ where: { spaceId: seeded.targetSpaceId } }), 0)
+  payload.transferId = randomUUID()
+  await enqueueAndStamp(seeded, payload)
+  const active = await seeded.prisma.queueJob.findUniqueOrThrow({
+    where: { idempotencyKey: `kb-transfer:${payload.transferId}` },
+  })
+  await assert.rejects(executeKnowledgeTransferJob({ ...seeded, jobId: active.id,
+    jobAttempt: active.attempt + 1 }, payload), /no longer authorized/)
+  await assert.rejects(executeKnowledgeTransferJob(seeded, {
+    ...payload, actor: { ...payload.actor, actorId: randomUUID() },
+  }))
+  assert.ok(((await root()).metadata as { transfer: unknown }).transfer)
+  await seeded.prisma.organizationMember.updateMany({
+    where: { userId: seeded.userId, organizationId: seeded.organizationId },
+    data: { deactivatedAt: new Date() } })
+  await assert.rejects(executeKnowledgeTransferJob(seeded, payload), /no longer authorized/)
+  assert.equal(await seeded.prisma.knowledgePage.count({ where: { spaceId: seeded.targetSpaceId } }), 0)
+})
+
+
+dbTest('a legacy transfer requires a new acknowledgement after the destination changes', async t => {
+  const seeded = await seed()
+  t.after(() => teardown(seeded))
+  const payload = payloadFor(seeded, randomUUID(), 'copy')
+  await enqueueAndStamp(seeded, payload)
+  await seeded.prisma.knowledgeSpace.update({ where: { id: seeded.targetSpaceId },
+    data: { visibility: 'organization', updatedAt: new Date(Date.now() + 1_000) } })
+  await assert.rejects(executeKnowledgeTransferJob(seeded, payload), /no longer authorized/)
+  assert.equal(await seeded.prisma.knowledgePage.count({ where: { spaceId: seeded.targetSpaceId } }), 0)
+})
+
+dbTest('a changed destination audience requires a new acknowledged transfer', async t => {
+  const seeded = await seed()
+  t.after(() => teardown(seeded))
+  const payload = payloadFor(seeded, randomUUID(), 'move')
+  payload.authority = { sourceSpaceId: seeded.sourceSpaceId,
+    targetAudience: { scopeType: 'organization', scopeId: seeded.organizationId },
+    origin: captureActorAuthorityReference({ actor: payload.actor,
+      tenant: { organizationId: seeded.organizationId, teamId: seeded.teamId },
+      actionContext: { requestId: randomUUID() } }) }
+  await enqueueAndStamp(seeded, payload)
+  await seeded.prisma.knowledgeSpace.update({ where: { id: seeded.targetSpaceId }, data: { visibility: 'project' } })
+  await assert.rejects(executeKnowledgeTransferJob(seeded, payload), /no longer authorized/)
+  assert.equal(await seeded.prisma.knowledgePage.count({ where: { spaceId: seeded.targetSpaceId } }), 0)
 })

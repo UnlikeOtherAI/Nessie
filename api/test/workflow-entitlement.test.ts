@@ -13,7 +13,7 @@ import {
   workflowInstallationEntitlementFilter,
 } from '../src/services/workflow-entitlement.js'
 import { getWorkflowRun } from '../src/services/workflow-runs.js'
-import { installWorkflowTemplate } from '../src/services/workflow-templates.js'
+import { installWorkflowTemplate, listWorkflowTemplates } from '../src/services/workflow-templates.js'
 
 // W19 + W22 + W25 — the reachability matrix, its audit trail, and run origin:
 //  - a channel-entitled member reads an installation and can start a run;
@@ -165,6 +165,15 @@ runDatabaseTest('W19: the entitlement matrix — read, start, pause, and W0 reda
   assert.deepEqual(await workflowInstallationEntitlementFilter(prisma, owner), {
     OR: [{ channelId: null, teamId: seed.teamId }, { channelId: { in: [seed.channelId] } }],
   })
+
+  const projectB = await prisma.project.create({ data: { name: 'B', organizationId: seed.organizationId } })
+  const teamB = await prisma.team.create({ data: { name: 'B', projectId: projectB.id } })
+  const otherTeam = userContext({ ...seed, teamId: teamB.id }, seed.ownerId, ['owner'])
+  for (const [viewer, expected] of [[owner, 1], [otherTeam, 0]] as const) {
+    const page = await listWorkflowTemplates(prisma, viewer)
+    assert.deepEqual(page.data.find((row) => row.id === seed.templateId)?.installationSummary,
+      { active: expected, total: expected })
+  }
 
   // W0 interaction: the widened reader still gets redacted bindings.
   const run = await prisma.workflowRun.create({

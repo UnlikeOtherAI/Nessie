@@ -694,7 +694,7 @@ an app is refused by name, `PROVIDER_OAUTH_NOT_CONFIGURED`.
 | `NESSIE_BOARD_JIRA_CLIENT_ID` / `_SECRET` | Jira Cloud | An OAuth 2.0 (3LO) app in the Atlassian developer console, with `read:jira-work write:jira-work read:jira-user offline_access`. Same callback path with `/jira/`. |
 | `NESSIE_BOARD_GITHUB_CLIENT_ID` / `_SECRET` | GitHub | **Optional.** Adds OAuth alongside personal token entry. An OAuth app or GitHub App. Scopes `repo read:project read:org`. Same callback path with `/github/`. |
 | `NESSIE_BOARD_GITHUB_WEBHOOK_SECRET` | GitHub | **Optional.** An App-level webhook secret, for `X-Hub-Signature-256`. A repository source registers its own hook with a secret this deployment mints, so this is only for a Projects v2 board or an App webhook you already run. |
-| `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. Trello has no authorization-code flow: the person's token arrives in a URL fragment and is submitted once to `/api/board-sources/connections/trello/complete`, then encrypted. |
+| `NESSIE_BOARD_TRELLO_API_KEY` / `_API_SECRET` | Trello | A Power-Up's key and secret. In the Power-Up's Trello Auth settings, add the exact origin of `NESSIE_API_PUBLIC_URL` to Allowed Origins. Trello returns the token to the API in the browser that approved access. Native apps open the system browser, where the account owner signs in to the same team and chooses Trello. When serving the admin and API on separate origins, allow the API’s exact `/api/board-sources/connections/trello/launch` URL in the admin’s `form-action` policy. |
 
 `NESSIE_API_PUBLIC_URL` must be set for webhooks: it is what the worker uses to
 mint the callback URL it registers with the vendor. Without it, sources still

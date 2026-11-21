@@ -216,6 +216,7 @@ export const runTicketCreateTool = async (
     taskUserIds: [args.assigneeUserId ?? null],
   })
   const created = await createProjectTask(context.prisma, {
+    rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
     ...args,
     actorContext: member.actorContext,
     organizationId: member.organizationId,
@@ -382,6 +383,7 @@ export const runTicketAssignTool = async (
     context.prisma,
     {
       taskId: args.ticketId,
+      rosterDeps: { assuranceResolver: context.uoaAssuranceResolver },
       assigneeUserId: args.assigneeUserId,
       assigneeAgentId: args.assigneeAgentId,
       organizationId: member.organizationId,
@@ -461,11 +463,14 @@ export const runTicketTransitionTool = async (
     organizationId: member.organizationId,
     actorId: member.userId,
     ...ticketEventAuthorFor(context),
-  })
-  if ('error' in changed) return throwTicketTransitionError(changed, args.status)
+  }, writeBackFor(context))
+  if ('error' in changed) {
+    throwIfSourceRefused(changed)
+    return throwTicketTransitionError(changed, args.status)
+  }
   return result(
     'ticket_transition',
-    `ticketId=${args.ticketId} status=${args.status}`,
+    `ticketId=${args.ticketId} status=${changed.status}`,
     `Changed ticket status\n${await ticketLineFor(context, member, changed)}`,
   )
 }

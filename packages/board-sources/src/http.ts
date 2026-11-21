@@ -57,6 +57,13 @@ export class SourceHttpError extends Error {
   }
 }
 
+export class SourceResponseTooLargeError extends SourceHttpError {
+  constructor(status: number) {
+    super(status, 'Provider response exceeded 1 MiB')
+    this.name = 'SourceResponseTooLargeError'
+  }
+}
+
 const retryAfterMs = (headers: Headers): number | null => {
   const raw = headers.get('retry-after')
   if (!raw) return null
@@ -142,7 +149,7 @@ const readCapped = async (response: Response): Promise<string> => {
     size += value.byteLength
     if (size > SOURCE_RESPONSE_LIMIT_BYTES) {
       await reader.cancel()
-      throw new SourceHttpError(response.status, 'Provider response exceeded 1 MiB')
+      throw new SourceResponseTooLargeError(response.status)
     }
     chunks.push(value)
   }

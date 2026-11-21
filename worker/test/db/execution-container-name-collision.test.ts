@@ -205,7 +205,85 @@ runDatabaseTest('a retry adopts the container this instance itself created', asy
     })
     assert.equal(row.status, 'ready')
     assert.equal(row.providerInstanceRef, 'container-from-the-lost-attempt')
+    assert.equal((row.metadata as { runnerLabel: string }).runnerLabel, seed.runnerLabelPrefix + '-docker')
   } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('an overlapping allocation waits for the current provider lease without removing its container', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedDockerTemplate(prisma, { image: 'synthetic-only' })
+  const instanceId = await launchInstance(prisma, seed)
+  const entered = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  const ops: string[] = []
+  const allocate = () => allocateExecutionEnvironmentInstance(prisma, {
+    instanceId, runnerLabelPrefix: seed.runnerLabelPrefix,
+    commandRunner: async (command, args) => {
+      ops.push(args[0]!)
+      if (args[0] === 'run') {
+        entered.resolve()
+        await release.promise
+      }
+      return commandRunner(command, args)
+    },
+  })
+  const first = allocate()
+  try {
+    await Promise.race([entered.promise, first.then(() => { throw new Error('Provider was never called') })])
+    await assert.rejects(allocate(), /EXECUTION_ALLOCATION_IN_PROGRESS/)
+    release.resolve()
+    assert.equal(await first, true)
+    assert.equal(await allocate(), false)
+    assert.equal(ops.filter(op => op === 'run').length, 1)
+    assert.ok(!ops.includes('rm'))
+    assert.equal(await prisma.executionUsageLedger.count({ where: { instanceId, meterType: 'allocation' } }), 1)
+  } finally {
+    release.resolve()
+    await first.catch(() => undefined)
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a late provider result after lease takeover preserves the container adopted by the winner', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedDockerTemplate(prisma, { image: 'synthetic-only' })
+  const instanceId = await launchInstance(prisma, seed)
+  const firstCreated = Promise.withResolvers<void>()
+  const finishFirst = Promise.withResolvers<void>()
+  const operations: string[] = []
+  const makeRunner = (wait: boolean): CommandRunner => async (command, args) => {
+    operations.push(args[0]!)
+    const answer = await commandRunner(command, args)
+    if (wait && args[0] === 'run') {
+      firstCreated.resolve()
+      await finishFirst.promise
+    }
+    return answer
+  }
+  const first = allocateExecutionEnvironmentInstance(prisma, {
+    commandRunner: makeRunner(true), instanceId, runnerLabelPrefix: seed.runnerLabelPrefix,
+  })
+  try {
+    await Promise.race([firstCreated.promise, first.then(() => { throw new Error('Worker never launched its fixture') })])
+    await prisma.executionLease.updateMany({ where: { instanceId }, data: { expiresAt: new Date(0) } })
+    const winner = await allocateExecutionEnvironmentInstance(prisma, {
+      commandRunner: makeRunner(false), instanceId, runnerLabelPrefix: seed.runnerLabelPrefix,
+    })
+    assert.equal(winner, true)
+    finishFirst.resolve()
+    assert.equal(await first, false)
+    assert.ok(!operations.includes('rm'))
+    assert.equal(await prisma.executionUsageLedger.count({ where: { instanceId, meterType: 'allocation' } }), 1)
+    const row = await prisma.executionEnvironmentInstance.findUniqueOrThrow({ where: { id: instanceId } })
+    assert.equal(row.status, 'ready')
+    assert.ok(row.providerInstanceRef)
+  } finally {
+    finishFirst.resolve()
+    await first.catch(() => undefined)
     await cleanup(prisma, seed)
     await prisma.$disconnect()
   }
