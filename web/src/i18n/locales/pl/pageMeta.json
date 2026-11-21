@@ -39,7 +39,7 @@
   "pages": {
     "newBusiness": {
       "navLabel": "Pozyskiwanie nowych zleceń",
-      "title": "My znajdujemy zlecenia. Twoi handlowcy je wygrywają.",
+      "title": "My znajdujemy zlecenia. Twoi handlowcy domykają transakcję.",
       "summary": "Nasi agenci sprzedaży AI obserwują każdy przetarg i każdego kupca na twoim rynku, nawiązują kontakt, przypominają się i umawiają spotkanie. Twój handlowiec przychodzi z pełną notatką."
     },
     "sales": {

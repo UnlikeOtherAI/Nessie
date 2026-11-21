@@ -1,4 +1,4 @@
-// "We find the work. Your salespeople win it.": the page a managing director
+// "We find the work. Your salespeople close the deal.": the page a managing director
 // reads to decide whether to talk to us. It is about the result, in any trade:
 // agents watch every tender and every buyer, make contact, follow up, and hand
 // a salesperson a booked meeting with a brief. The `/sales` article is its
