@@ -47,7 +47,7 @@
   "sync": {
     "title": "Hoia see ajakohasena",
     "text": [
-      "Iga allikas ütleb, kuidas see ajakohas püsib: <strong>Elavad uuendused</strong>, <strong>Kontrollib iga</strong> paari minuti järel või <strong>Ainult käsitsi sünkroonimine</strong>. <strong>Sünkrooni kohe</strong> toob muudatused kohe. Kui midagi läheb valesti, ütleb allikas, mis, ja pakub parandust kõrvale: <strong>Ühenda uuesti</strong>, <strong>Ühenda minu nimel</strong>, <strong>Muuda allpool olevat sobitust</strong> või <strong>Proovi kohe uuesti</strong>. <strong>Peata</strong> ja <strong>Jätka</strong> seiskavad ja taaskäivitavad sünkroonimise."
+      "Iga allikas ütleb, kuidas see ajakohas püsib: <strong>Elavad uuendused</strong>, <strong>Kontrollib iga</strong> paari minuti järel või <strong>Ainult käsitsi sünkroonimine</strong>. <strong>Sünkrooni kohe</strong> toob muudatused kohe. Kui midagi läheb valesti, ütleb allikas, mis, ja pakub parandust kõrvale: <strong>Ühenda uuesti</strong>, <strong>Ühenda minu nimel</strong>, <strong>Muuda allpool olevat sobitust</strong> või <strong>Proovi kohe uuesti</strong>. <strong>Peata</strong> ja <strong>Jätka</strong> seiskavad ja taaskäivitavad sünkroonimise. Kui Jira või Trello piirab ajutiselt päringute arvu, proovib Nessie automaatselt uuesti. Katkenud Trello kaartide import jätkub viimaselt salvestatud lehelt."
     ]
   },
   "watchers": {

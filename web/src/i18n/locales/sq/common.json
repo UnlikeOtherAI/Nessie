@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Zgjidhjet",
       "items": {
+        "newBusiness": {
+          "label": "Klientë dhe porosi të reja",
+          "summary": "Ndjekim çdo tender dhe çdo blerës në tregun tuaj; shitësit tuaj marrin takime të caktuara."
+        },
         "sales": {
           "label": "Departamenti i shitjeve",
           "summary": "Lista kontaktesh, kontakti i parë dhe ndjekjet nga agjentët; kontaktet e interesuara te njerëzit tuaj."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Zgjidhjet",
+      "newBusiness": "Klientë dhe porosi të reja",
       "sales": "Departamenti i shitjeve",
       "crm": "CRM dhe kanalet e klientëve",
       "employees": "Punonjësit digjitalë",

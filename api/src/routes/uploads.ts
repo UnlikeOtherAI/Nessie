@@ -7,6 +7,7 @@ import {
   attachmentDisposition,
   fileContentDisposition,
   attributionFromActorContext,
+  ArchivedAttachmentPageError,
   FileTooLargeError,
   type LedgerAttribution,
   QuotaExceededError,
@@ -135,6 +136,10 @@ const isForeignKeyViolation = (error: unknown): boolean =>
 
 // Map FileService errors to HTTP. Returns true when it handled the error.
 export const sendFileServiceError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof ArchivedAttachmentPageError) {
+    sendApiError(reply, 409, 'KNOWLEDGE_MUTATION_CONFLICT', error.message)
+    return true
+  }
   if (error instanceof ReferencedAttachmentError) {
     sendApiError(reply, 409, 'ATTACHMENT_IN_USE', error.message)
     return true

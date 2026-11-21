@@ -53,7 +53,7 @@ test('every suite chip, suite card, menu entry and footer link opens a page that
 test('the product pages are in the Solutions menu and the footer', () => {
   const solutions = navItems.find((item) => item.menu === 'solutions')
   assert.ok(solutions?.items)
-  for (const path of ['/sales', '/crm', '/employees', '/browsers']) {
+  for (const path of ['/new-business', '/sales', '/crm', '/employees', '/browsers']) {
     assert.ok(paths.has(path), path)
     assert.ok(solutions.items.some((entry) => entry.href === path), `${path} in the Solutions menu`)
     assert.ok(footerColumns.some((column) => column.links.some((link) => link.href === path)), `${path} in the footer`)

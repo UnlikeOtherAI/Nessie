@@ -1,3 +1,4 @@
+import { emailDocumentLinks } from '@nessie/team-admin/document-public-links'
 import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import type { PrismaClient } from '@prisma/client'
@@ -25,8 +26,10 @@ import { sendScheduledOutboxItem, type OutboxWorkerSenders } from './send-schedu
 const OUTBOX_SWEEP_INTERVAL_MS = 60_000
 
 /** Composition point for the worker's read-only use of Documents' link authority. */
-const createWorkerEmailDocumentLinks = (_prisma: PrismaClient):
-Pick<EmailDocumentLinks, 'findActive' | 'describe'> | undefined => undefined
+const createWorkerEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 'describe'> => {
+  const { findActive, describe } = emailDocumentLinks
+  return { findActive, describe }
+}
 
 /** The channel senders a scheduled message goes through, as the person who scheduled it. */
 export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscriptionDeps,
@@ -38,7 +41,7 @@ export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscripti
   return {
     authorize,
     email: secret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService, threadTokenSecret: secret,
-      emailDocumentLinks: createWorkerEmailDocumentLinks(deps.prisma),
+      emailDocumentLinks: createWorkerEmailDocumentLinks(),
       emailMediaAuthority: actorContext && actorContext.actor.actorId === claim.byUserId
         ? emailPictureAuthorityForPerson(deps.prisma, actorContext, claim.teamId) : 'refuse' }
       : null,
@@ -69,7 +72,7 @@ export const registerOutboxSendSubscription = (
  * beside a live one costs a read.
  */
 export const sweepOutbox = async (prisma: PrismaClient, now: Date = new Date()): Promise<void> => {
-  await settleStaleOutboxClaims(prisma, now, createWorkerEmailDocumentLinks(prisma))
+  await settleStaleOutboxClaims(prisma, now, createWorkerEmailDocumentLinks())
   const due = await prisma.outboxItem.findMany({
     where: { scheduleId: { not: null }, scheduledFor: { lte: new Date(now.getTime() - 60_000) },
       status: 'scheduled' },

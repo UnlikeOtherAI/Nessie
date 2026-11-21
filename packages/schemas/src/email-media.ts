@@ -79,18 +79,19 @@ export const EmailMediaRefusalSchema = z.union([
 ])
 export type EmailMediaRefusal = z.infer<typeof EmailMediaRefusalSchema>
 
-export const EmailMediaDocumentSchema = z.object({
+export const EmailDocumentShareSchema = z.object({
   pageId: uuid,
   title: z.string(),
   state: z.enum(['shared', 'willShare', 'cannotShare', 'unavailable']),
 }).strict()
+export type EmailDocumentShare = z.infer<typeof EmailDocumentShareSchema>
 
-/** POST /api/email-media/check. Accept the largest supported composer body, including an empty draft. */
+/** POST /api/email-media/check. The body is inspected without sharing or sending anything. */
 export const EmailMediaCheckRequestSchema = z.object({ body: z.string().max(100_000) }).strict()
 export type EmailMediaCheckRequest = z.infer<typeof EmailMediaCheckRequestSchema>
 
 export const EmailMediaCheckSchema = z.object({
-  documents: z.array(EmailMediaDocumentSchema),
+  documents: z.array(EmailDocumentShareSchema),
   refusals: z.array(EmailMediaRefusalSchema),
 }).strict()
 export type EmailMediaCheck = z.infer<typeof EmailMediaCheckSchema>

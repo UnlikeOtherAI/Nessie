@@ -42,6 +42,7 @@ import { refreshDashboardDataSource } from './control/dashboard-refresh.js'
 import { runDeepSignalInsightFanout } from './control/deepsignal-insight.js'
 import { MEMORY_CONSOLIDATION_TOPIC } from './run/memory-consolidation.js'
 import { deliverMemoryOutcome } from './run/memory-outcome-delivery.js'
+import { ENVIRONMENT_WORKFLOW_SETTLE_TOPIC, reconcileAllocatedWorkflowStep } from './control/execution/workflow-continuation.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from './control/execution.js'
 import { executeAutomaticMembershipProvisionJob } from './control/automatic-membership/provision.js'
 import { executeAutomaticMembershipReconcileJob } from './control/automatic-membership/reconcile.js'
@@ -477,19 +478,16 @@ subscribe(
     signal: abortSignal,
   },
 )
-subscribe(
-  'execution.environment.allocate',
-  async (job) => {
-    const payload = ExecutionEnvironmentAllocateJobPayloadSchema.parse(job.payload)
-    await allocateExecutionEnvironmentInstance(prisma, {
-      instanceId: payload.instanceId,
-      runnerLabelPrefix,
-    })
-  },
-  {
-    signal: abortSignal,
-  },
-)
+subscribe(ENVIRONMENT_WORKFLOW_SETTLE_TOPIC, async (job) => {
+  const { instanceId } = ExecutionEnvironmentAllocateJobPayloadSchema.pick({ instanceId: true }).parse(job.payload)
+  await reconcileAllocatedWorkflowStep(prisma, instanceId)
+}, { signal: abortSignal })
+for (const topic of ['execution.environment.allocate', 'execution.environment.recover-allocation']) {
+  subscribe(topic, async (job) => {
+    const { instanceId } = ExecutionEnvironmentAllocateJobPayloadSchema.parse(job.payload)
+    await allocateExecutionEnvironmentInstance(prisma, { instanceId, runnerLabelPrefix })
+  }, { signal: abortSignal })
+}
 subscribe(
   'execution.environment.terminate',
   async (job) => {

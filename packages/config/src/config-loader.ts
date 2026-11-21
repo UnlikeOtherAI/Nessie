@@ -171,6 +171,10 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_WINDOW_MS: 'api.rateLimit.contactMarketingAddressDay.windowMs',
   NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_MAX: 'api.rateLimit.contactChallengeIp.max',
   NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_WINDOW_MS: 'api.rateLimit.contactChallengeIp.windowMs',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_MAX: 'api.rateLimit.sharedDocumentIp.max',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_WINDOW_MS: 'api.rateLimit.sharedDocumentIp.windowMs',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_MAX: 'api.rateLimit.sharedDocumentToken.max',
+  NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_WINDOW_MS: 'api.rateLimit.sharedDocumentToken.windowMs',
   NESSIE_API_PUBLIC_URL: 'api.publicUrl',
   NESSIE_GITHUB_TOKEN: 'github.token',
   NESSIE_GITHUB_OWNER: 'github.owner',
@@ -311,6 +315,8 @@ const DEFAULT_CONFIG: NessieConfig = {
       contactMarketingAddress: { max: 1, windowMs: 5 * 60_000 },
       contactMarketingAddressDay: { max: 5, windowMs: 24 * 60 * 60_000 },
       contactChallengeIp: { max: 60, windowMs: 60_000 },
+      sharedDocumentIp: { max: 300, windowMs: 60_000 },
+      sharedDocumentToken: { max: 1_200, windowMs: 60_000 },
       ssoAuthorizeIp: { max: 20, windowMs: 10 * 60_000 },
       threadMessageIp: { max: 60, windowMs: 60_000 },
       mailboxDiscoverIp: { max: 30, windowMs: 60_000 },
@@ -353,7 +359,10 @@ const DEFAULT_CONFIG: NessieConfig = {
 const isJsonObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const coerceScalar = (value: string): boolean | number | string => {
+const coerceScalar = (path: string, value: string): boolean | number | string => {
+  // Key labels and key material are opaque strings, including labels such as "001".
+  if (path.startsWith('encryption.')) return value
+
   if (value === 'true') {
     return true
   }
@@ -430,7 +439,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     // `undefined` marks a variable unset, and an empty string would fail the
     // schema's `min(1)` checks and crash every process that loads config.
     if (value !== undefined && value !== '') {
-      setByPath(overrides, configPath, coerceScalar(value))
+      setByPath(overrides, configPath, coerceScalar(configPath, value))
     }
   }
 
@@ -460,7 +469,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     env.PORT !== undefined &&
     env.PORT !== ''
   ) {
-    setByPath(overrides, 'api.port', coerceScalar(env.PORT))
+    setByPath(overrides, 'api.port', coerceScalar('api.port', env.PORT))
   }
 
   const firstNonEmpty = (...values: Array<string | undefined>): string | undefined =>
@@ -527,7 +536,7 @@ const loadCliOverrides = (argv: string[]): JsonObject => {
 
     const path = arg.slice(2, equalsIndex)
     const value = arg.slice(equalsIndex + 1)
-    setByPath(overrides, path, coerceScalar(value))
+    setByPath(overrides, path, coerceScalar(path, value))
   }
 
   return overrides

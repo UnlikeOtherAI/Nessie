@@ -34,7 +34,7 @@
         "Kohdassa <strong>Missä lista on?</strong> valitse CSV- tai Excel-tiedostolle <strong>Lataa tiedosto</strong>, tai <strong>Valitse Dokumenteista</strong>. Excel-tiedostolle, jossa on useita välilehtiä, valitse yksi kohdassa <strong>Mikä välilehti?</strong>.",
         "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa. Jos tiedostossa ei ole otsikkoriviä, kytke pois <strong>Ensimmäinen rivi on otsikot</strong>. Ensimmäinen rivi tuodaan silloin rivinä, ja sarakkeiden nimet ovat Sarake 1, Sarake 2 ja niin edelleen, kunnes nimeät ne uudelleen.",
         "Anna <strong>Tietotaulun nimi</strong>, valitse kuka sen voi nähdä ja muuttaa, ja paina <strong>Tuo</strong>.",
-        "Tuonti käy taustalla. Voit poistua sivulta; se jatkuu."
+        "Voit poistua sivulta tuonnin aikana. Jos menetät pääsyn tiimiin, tuonti pysähtyy. Jo tuodut rivit säilyvät taulukossa."
       ],
       "after": [
         "Kun se on valmis, Nessie kertoo, montako riviä tuotiin. Rivit, joiden arvo ei sovi sarakkeeseensa, ohitetaan: <strong>Näytä syy</strong> luettelee jokaisen syineen, ja <strong>Lataa ohitetut rivit</strong> antaa ne tiedostona korjattavaksi.",
@@ -117,7 +117,7 @@
       "title": "Kumoaminen ja historia",
       "items": [
         "Poistetut rivit, poistetut sarakkeet ja poistetut tietotaulut säilytetään 30 päivää, ja ne voi palauttaa riippumatta siitä, poisti ne henkilö vai agentti.",
-        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>.",
+        "<strong>Historia</strong> tietotaulun <strong>Lisää</strong>-valikossa luettelee jokaisen muutoksen uusimmasta vanhimpaan: kuka muutti mitä ja milloin. Poistettujen rivien tai poistetun sarakkeen merkinnässä on <strong>Palauta</strong>. Näet aiemmat muutokset historian lopussa olevasta painikkeesta.",
         "<strong>Äskettäin poistetut</strong> tietotaulujen luettelon alla, kun siellä on jotain, luettelee poistetut tietotaulut painikkeella <strong>Palauta</strong>. Organisaation omistajat ja ylläpitäjät voivat myös <strong>Poistaa kaiken lopullisesti</strong>, mitä ei voi perua."
       ]
     },

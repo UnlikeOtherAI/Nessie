@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Vinn nye oppdrag",
+      "title": "Vi finner oppdragene. Selgerne dine vinner dem.",
+      "summary": "AI-salgsagentene våre følger med på hvert anbud og hver kjøper i markedet ditt, tar kontakt, følger opp og avtaler møtet. Selgeren din kommer med en full briefing."
+    },
     "sales": {
       "navLabel": "Salgsavdeling",
       "title": "Salgsavdelingen din, med agenter som gjør forarbeidet",

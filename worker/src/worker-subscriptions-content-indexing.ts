@@ -7,6 +7,7 @@ import {
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_TOPIC,
   KNOWLEDGE_TRANSFER_TOPIC,
+  LEGACY_KNOWLEDGE_TRANSFER_TOPIC,
   KnowledgeEmbedJobPayloadSchema,
   KnowledgeExtractJobPayloadSchema,
   KnowledgeTransferJobPayloadSchema,
@@ -24,13 +25,14 @@ import {
   TaskEmbedJobPayloadSchema,
   ATTACHMENT_THUMBNAIL_TOPIC,
   AttachmentThumbnailJobPayloadSchema,
-  TEAM_DATA_IMPORT_TOPIC,
+  AUTHORIZED_TEAM_DATA_IMPORT_TOPIC, TEAM_DATA_IMPORT_TOPIC,
   TeamDataImportJobPayloadSchema,
 } from '@nessie/schemas'
 import { executeAttachmentThumbnailJob } from './control/attachment-thumbnail.js'
 import { executeTeamDataImportJob } from './control/team-data-import.js'
 import { executeKnowledgeEmbedJob } from './control/knowledge-embed.js'
 import { executeKnowledgeExtractJob } from './control/knowledge-extract.js'
+import { releaseAbandonedTransferStamps } from './control/knowledge-transfer-recovery.js'
 import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
 import { executeMessageEmbedJob } from './control/message-embed.js'
 import { executeConversationTitleJob } from './control/conversation-title.js'
@@ -63,6 +65,7 @@ import {
 } from './control/spreadsheet-sweeps.js'
 import {
   createNativeKnowledgeProvider,
+  purgeArchiveFileCleanups,
   createSpreadsheetModelCache,
   knowledgeEmbeddingJobKey,
   resolvePersistedKnowledgeOrigin,
@@ -150,14 +153,13 @@ export const registerContentIndexingSubscriptions = (
     { signal: abortSignal },
   )
   // Tables imports read uploads and Documents files the same way, through this worker's FileService.
-  subscribe(
-    TEAM_DATA_IMPORT_TOPIC,
-    async (job) => {
-      await executeTeamDataImportJob({ prisma, fileService, teamData },
+  for (const topic of [AUTHORIZED_TEAM_DATA_IMPORT_TOPIC, TEAM_DATA_IMPORT_TOPIC]) {
+    subscribe(topic, async job => {
+      await executeTeamDataImportJob({ prisma, fileService, teamData,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission },
         TeamDataImportJobPayloadSchema.parse(job.payload))
-    },
-    { signal: abortSignal },
-  )
+    }, { signal: abortSignal })
+  }
   subscribe(
     SPREADSHEET_COMPACT_TOPIC,
     async (job) => {
@@ -197,6 +199,8 @@ export const registerContentIndexingSubscriptions = (
         ['system-tool-feedback', async () => {
           if (modelClient) await sweepSystemToolFeedbackEmbeddings(prisma, modelClient.embeddingModel)
         }],
+        ['abandoned-transfer', () => releaseAbandonedTransferStamps(prisma)],
+        ['archive-file-cleanup', () => purgeArchiveFileCleanups(prisma, fileService, { folderSync: false })],
         ['idle-compact', () => sweepIdleSpreadsheets(prisma)],
         ['prune', () => pruneSpreadsheetOpBatches(prisma)],
         ['engine-migrate', () => sweepStaleSpreadsheetEngines(prisma)],
@@ -235,14 +239,13 @@ export const registerContentIndexingSubscriptions = (
   // Subscribed before anything enqueues it, so the consumer side is deployed
   // first: a job on a topic no replica has claimed sits in the queue, but a
   // payload shape a running replica cannot parse fails the job.
-  subscribe(
-    KNOWLEDGE_TRANSFER_TOPIC,
-    async (job) => {
+  for (const topic of [KNOWLEDGE_TRANSFER_TOPIC, LEGACY_KNOWLEDGE_TRANSFER_TOPIC]) {
+    subscribe(topic, async job => {
       const payload = KnowledgeTransferJobPayloadSchema.parse(job.payload)
-      await executeKnowledgeTransferJob({ fileService, prisma }, payload)
-    },
-    { signal: abortSignal },
-  )
+      await executeKnowledgeTransferJob({ fileService, prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        jobId: job.id, jobAttempt: job.attempt }, payload)
+    }, { signal: abortSignal })
+  }
   subscribe(
     MESSAGE_EMBED_TOPIC,
     async (job) => {

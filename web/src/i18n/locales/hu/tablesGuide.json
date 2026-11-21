@@ -34,7 +34,7 @@
         "A <strong>Hol van a lista?</strong> alatt válassza a <strong>Fájl feltöltése</strong> lehetőséget CSV- vagy Excel-fájlhoz, vagy a <strong>Választás a Dokumentumokból</strong> lehetőséget. Több munkalapos Excel-fájlnál a <strong>Melyik munkalap?</strong> alatt válasszon egyet.",
         "A <strong>Oszlopok ellenőrzése</strong> alatt nézze át az egyes oszlopokat: belevegye-e, a nevét és a típusát, három mintaértékkel. A Nessie az értékekből típust javasol, és megmondja, miért, például „Minden érték dátum, így dátum szerint rendezhető.” Módosítson mindent, ami nem helyes. A széles fájloknál a <strong>Mind belevétele</strong>, az <strong>Egyik sem</strong> és az <strong>Oszlop keresése</strong> segít. Ha a fájlban nincs fejlécsor, kapcsolja ki az <strong>Az első sor a fejléc</strong> kapcsolót. Ekkor az első sor is sorként kerül be, az oszlopok neve pedig Oszlop 1, Oszlop 2 és így tovább, amíg át nem nevezi őket.",
         "Adja meg a <strong>Tábla neve</strong> mezőt, válassza ki, ki láthatja és módosíthatja, majd nyomja meg az <strong>Importálás</strong> gombot.",
-        "Az importálás a háttérben fut. Elhagyhatja az oldalt; a folyamat ettől még folytatódik."
+        "Az importálás közben elhagyhatja az oldalt. Ha elveszíti a csapathoz való hozzáférését, az importálás leáll. A már importált sorok a táblázatban maradnak."
       ],
       "after": [
         "Amikor kész, a Nessie megmondja, hány sor lett importálva. Azok a sorok, amelyekben egy érték nem illett az oszlopába, kimaradnak: a <strong>Az ok megtekintése</strong> mindegyiket az okkal együtt listázza, a <strong>A kihagyott sorok letöltése</strong> pedig fájlban adja, hogy kijavíthassa őket.",
@@ -117,7 +117,7 @@
       "title": "Visszavonás és előzmények",
       "items": [
         "A törölt sorok, az eltávolított oszlopok és a törölt táblák 30 napig megmaradnak, és visszaállíthatók, függetlenül attól, hogy személy vagy ügynök törölte őket.",
-        "Az <strong>Előzmények</strong> a tábla <strong>Továbbiak</strong> menüjében minden változást felsorol, a legújabbal kezdve: ki mit és mikor módosított. A törölt sorokhoz vagy eltávolított oszlophoz tartozó bejegyzésnél van <strong>Visszaállítás</strong>.",
+        "Az <strong>Előzmények</strong> a tábla <strong>Továbbiak</strong> menüjében minden változást felsorol, a legújabbal kezdve: ki mit és mikor módosított. A törölt sorokhoz vagy eltávolított oszlophoz tartozó bejegyzésnél van <strong>Visszaállítás</strong>. A korábbi módosításokat az előzmények alján található gombbal töltheti be.",
         "A <strong>Nemrég törölt</strong> az Adattáblák listája alatt jelenik meg, ha van benne valami, és a törölt táblákat listázza <strong>Visszaállítás</strong> gombbal. A szervezet tulajdonosai és adminisztrátorai a <strong>Végleges törlés mindenhonnan</strong> lehetőséget is használhatják, amelyet nem lehet visszavonni."
       ]
     },

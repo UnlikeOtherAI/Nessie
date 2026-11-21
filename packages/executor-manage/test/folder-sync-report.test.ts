@@ -209,6 +209,40 @@ dbTest('an archive whose archivedAt lands after its journal row is purged on a l
   }
 })
 
+dbTest('folder sync reclaims a document drawer even without a version attachment or retained journal row', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const page = await world.page(world.spaces.project.id, { kind: 'document', title: 'Notes', body: '<p>Draft</p>' })
+    const { attachment } = await world.fileService.store({
+      attribution: { organizationId: world.organizationId, actorId: world.ownerId }, uploaderId: world.ownerId,
+      organizationId: world.organizationId, knowledgePageId: page.id, filename: 'drawing.pdf',
+      mime: 'application/pdf', body: Readable.from([Buffer.from('drawing')]),
+    })
+    await archiveFolderSyncPage(prisma, world.deps, page.id, world.signed('archive', {
+      operationKey: randomUUID(), pageId: page.id, baseRevision: page.revision, descendantCount: 0,
+      heldDeleteBatchId: null,
+    }) as never)
+    const receipt = await prisma.knowledgeArchiveFileCleanup.findFirstOrThrow({ where: { pageId: page.id } })
+    // The previous writer committed this exact archive and journal, without a cleanup row.
+    await prisma.knowledgeArchiveFileCleanup.deleteMany({
+      where: { pageId: page.id, operationId: receipt.operationId },
+    })
+    assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService), 0)
+    assert.equal(await prisma.knowledgeArchiveFileCleanup.count({
+      where: { pageId: page.id, operationId: receipt.operationId },
+    }), 1)
+    await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId: world.organizationId, pageId: page.id } })
+    assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService), 0)
+    assert.equal(await purgeArchivedFolderSyncBytes(prisma, world.fileService, new Date(Date.now() + 31 * DAY_MS)), 1)
+    assert.equal(await prisma.attachment.count({ where: { id: attachment.id } }), 0)
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('sync-archived bytes are purged after 30 days, receipts after 7, and nothing earlier', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)

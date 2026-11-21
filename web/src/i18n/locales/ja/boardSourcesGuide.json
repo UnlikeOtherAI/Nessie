@@ -47,7 +47,7 @@
   "sync": {
     "title": "最新の状態に保つ",
     "text": [
-      "各ソースは、最新の状態を保つ方法を示しています。<strong>リアルタイム更新</strong>（ライブ更新）、数分ごとの<strong>確認間隔</strong>（確認間隔）、または<strong>手動同期のみ</strong>（手動同期のみ）のいずれかです。<strong>今すぐ同期</strong>を押すと、変更がすぐに取得されます。問題が起きた場合、ソースは原因を示し、その横に対処法を表示します。<strong>再接続</strong>、<strong>自分として接続</strong>、<strong>下のマッピングを編集</strong>、または<strong>今すぐ再試行</strong>のいずれかです。<strong>一時停止</strong>で同期を止め、<strong>再開</strong>で再開します。"
+      "各ソースは、最新の状態を保つ方法を示しています。<strong>リアルタイム更新</strong>（ライブ更新）、数分ごとの<strong>確認間隔</strong>（確認間隔）、または<strong>手動同期のみ</strong>（手動同期のみ）のいずれかです。<strong>今すぐ同期</strong>を押すと、変更がすぐに取得されます。問題が起きた場合、ソースは原因を示し、その横に対処法を表示します。<strong>再接続</strong>、<strong>自分として接続</strong>、<strong>下のマッピングを編集</strong>、または<strong>今すぐ再試行</strong>のいずれかです。<strong>一時停止</strong>で同期を止め、<strong>再開</strong>で再開します。Jira または Trello がリクエスト数を一時的に制限した場合、Nessie は自動で再試行します。Trello カードのインポートが中断された場合は、最後に保存したページから再開します。"
     ]
   },
   "watchers": {

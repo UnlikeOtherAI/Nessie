@@ -1,10 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { openTableImportAttachment } from '@nessie/knowledge'
-import type { FileService } from '@nessie/runtime'
+import type { FileService, HumanAuthorityAdmission } from '@nessie/runtime'
 import type { TeamDataImportJobPayload } from '@nessie/schemas'
-import { canModifyProject } from '@nessie/team-admin'
-import { resolveTableViewerForUser, runImportJob, type TeamDataConnections } from '@nessie/team-data'
-import { unattendedAgentTableViewer } from '@nessie/team-data/tools'
+import { prepareImportViewer } from './team-data-import-authority.js'
+import { runImportJob, type TeamDataConnections, type TableViewer } from '@nessie/team-data'
 
 /**
  * `team-data.import`: insert an import's rows, 500 a transaction, as whoever
@@ -16,17 +15,18 @@ import { unattendedAgentTableViewer } from '@nessie/team-data/tools'
  * docs/plans/2026-11-17-team-databases/data-and-queries.md → "Import"
  */
 export const executeTeamDataImportJob = async (
-  deps: { prisma: PrismaClient; fileService: Pick<FileService, 'openStream'>; teamData: TeamDataConnections },
+  deps: { prisma: PrismaClient; fileService: Pick<FileService, 'openStream'>; teamData: TeamDataConnections;
+    humanAuthorityAdmission?: HumanAuthorityAdmission },
   payload: TeamDataImportJobPayload,
 ): Promise<void> => {
   const { actor, organizationId, teamId } = payload
-  const viewer = actor.kind === 'user'
-    ? await resolveTableViewerForUser(deps.prisma, { organizationId, teamId, userId: actor.userId },
-      { canModifyProject })
-    : unattendedAgentTableViewer({ organizationId, teamId, agentId: actor.agentId, runId: actor.runId,
-      roomProjectId: actor.roomProjectId })
+  // This routing envelope opens the team's bookkeeping only. Every source read and
+  // row batch below obtains a freshly admitted viewer from the original import.
+  const viewer: TableViewer = { organizationId, teamId, actor, readsProject: async () => false,
+    mayWidenProject: async () => false }
   await runImportJob({ teamData: deps.teamData, prisma: deps.prisma }, viewer, {
     importId: payload.importId,
+    admit: record => prepareImportViewer(deps, payload, record),
     openSource: async (reference) => ({
       reference, ...openTableImportAttachment(deps.fileService, payload.organizationId, reference),
     }),

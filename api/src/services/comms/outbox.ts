@@ -19,6 +19,7 @@ import {
   sendOutboxClaim,
   settleOutboxSend,
   type CommsSmsRuntime,
+  type ConnectedMailDeps,
   type OutboxItemRow,
   type OutboxPersonNames,
   type OutboxScope,
@@ -40,6 +41,7 @@ export type OutboxDeps = Pick<RouteDeps, 'authSecret' | 'encryptionKeyRing' | 'f
   | 'prisma' | 'uoaAssuranceResolver' | 'uoaIdentityDirectory'> & {
   sms: CommsSmsRuntime | null
   publicAssetUrl?: string | null
+  sendMailbox?: ConnectedMailDeps['sendMailbox']
   emailDocumentLinks?: Pick<EmailDocumentLinks, 'findActive' | 'describe'>
     & Partial<Pick<EmailDocumentLinks, 'ensureForPerson'>>
 }
@@ -123,7 +125,8 @@ export const sendOutboxItemNow = async (
     authorize,
     email: deps.authSecret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
       threadTokenSecret: deps.authSecret,
-      emailDocumentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(deps.prisma),
+      sendMailbox: deps.sendMailbox,
+      emailDocumentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(),
       emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, scope.teamId) } : null,
     sms: deps.sms ? { runtime: deps.sms, prepaid: () => humanSmsPrepaid(deps.prisma, deps.sms!, actor, claim.teamId,
       deps.uoaAssuranceResolver).catch(() => null) } : null,

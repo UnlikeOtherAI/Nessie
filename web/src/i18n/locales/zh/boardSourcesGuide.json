@@ -47,7 +47,7 @@
   "sync": {
     "title": "保持最新",
     "text": [
-      "每个来源都会说明它如何保持最新：<strong>实时更新</strong>、每隔几分钟<strong>检查一次</strong>，或<strong>仅手动同步</strong>。<strong>立即同步</strong>会马上获取变更。如果出现问题，来源会说明原因，并在旁边提供修复选项：<strong>重新连接</strong>、<strong>以我的身份连接</strong>、<strong>编辑下方的映射</strong>或<strong>立即重试</strong>。<strong>暂停</strong>和<strong>继续</strong>用于停止和重新开始同步。"
+      "每个来源都会说明它如何保持最新：<strong>实时更新</strong>、每隔几分钟<strong>检查一次</strong>，或<strong>仅手动同步</strong>。<strong>立即同步</strong>会马上获取变更。如果出现问题，来源会说明原因，并在旁边提供修复选项：<strong>重新连接</strong>、<strong>以我的身份连接</strong>、<strong>编辑下方的映射</strong>或<strong>立即重试</strong>。<strong>暂停</strong>和<strong>继续</strong>用于停止和重新开始同步。如果 Jira 或 Trello 暂时限制请求数量，Nessie 会自动重试。如果 Trello 卡片导入中断，系统会从上次保存的那一页继续。"
     ]
   },
   "watchers": {

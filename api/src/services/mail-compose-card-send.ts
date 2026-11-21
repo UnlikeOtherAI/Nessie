@@ -83,7 +83,7 @@ export const sendMailComposeCard = async (
       resourceType: 'agent_card', resourceId: card.id, metadata: { source: record.data.source } })
   })
   const serviceDeps = { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
-    threadTokenSecret: deps.authSecret, emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+    threadTokenSecret: deps.authSecret, emailDocumentLinks: createApiEmailDocumentLinks(),
     emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actorContext, actor.teamId), ...transport }
   if (record.data.source === 'mailbox') {
     const connection = await mailboxForActor(deps.prisma, actor, record.data.accountId)

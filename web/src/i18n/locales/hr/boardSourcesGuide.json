@@ -47,7 +47,7 @@
   "sync": {
     "title": "Držite u tijeku",
     "text": [
-      "Svaki izvor kaže kako ostaje aktualan: <strong>Ažuriranja uživo</strong>, <strong>Provjerava svakih</strong> nekoliko minuta ili <strong>Samo ručna sinkronizacija</strong>. <strong>Sinkroniziraj odmah</strong> dohvaća promjene odmah. Ako nešto pođe po zlu, izvor kaže što je i uz to nudi popravak: <strong>Ponovno poveži</strong>, <strong>Poveži na moje ime</strong>, <strong>Uredi povezivanje ispod</strong> ili <strong>Pokušaj ponovno odmah</strong>. <strong>Pauziraj</strong> i <strong>Nastavi</strong> zaustavljaju i ponovno pokreću sinkronizaciju."
+      "Svaki izvor kaže kako ostaje aktualan: <strong>Ažuriranja uživo</strong>, <strong>Provjerava svakih</strong> nekoliko minuta ili <strong>Samo ručna sinkronizacija</strong>. <strong>Sinkroniziraj odmah</strong> dohvaća promjene odmah. Ako nešto pođe po zlu, izvor kaže što je i uz to nudi popravak: <strong>Ponovno poveži</strong>, <strong>Poveži na moje ime</strong>, <strong>Uredi povezivanje ispod</strong> ili <strong>Pokušaj ponovno odmah</strong>. <strong>Pauziraj</strong> i <strong>Nastavi</strong> zaustavljaju i ponovno pokreću sinkronizaciju. Ako Jira ili Trello privremeno ograniči broj zahtjeva, Nessie automatski pokušava ponovno. Prekinuti uvoz kartica iz Trella nastavlja se od posljednje spremljene stranice."
     ]
   },
   "watchers": {

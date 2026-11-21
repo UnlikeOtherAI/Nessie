@@ -1,3 +1,4 @@
+import { admitTransferBatch, requireTransferReceipt } from './knowledge-transfer-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   applyTransferCopyAttachments,
@@ -15,7 +16,7 @@ import {
   type TransferSpaceScope,
   type TransferSubtreeNode,
 } from '@nessie/knowledge'
-import type { FileService, LedgerAttribution } from '@nessie/runtime'
+import { attributionFromActorContext, QueueRetryAfterError, type FileService, type HumanAuthorityAdmission, type LedgerAttribution } from '@nessie/runtime'
 import type { KnowledgeTransferJobPayload } from '@nessie/schemas'
 
 /**
@@ -55,7 +56,11 @@ const jobIdempotencyKey = (transferId: string): string => `kb-transfer:${transfe
 const workerAttribution = (
   payload: KnowledgeTransferJobPayload,
   projectId: string,
-): LedgerAttribution => ({
+): LedgerAttribution => payload.authority ? {
+  ...attributionFromActorContext(payload.authority.origin, { systemComponent: 'knowledge-transfer' }),
+  projectId,
+  requestId: `knowledge-transfer:${payload.transferId}`,
+} : ({
   organizationId: payload.organizationId,
   actorId: payload.actor.actorId,
   actorType: payload.actor.actorType,
@@ -67,14 +72,16 @@ const workerAttribution = (
 })
 
 const writeProgress = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$executeRaw'>,
   transferId: string,
   progress: { done: number; total: number; error: string | null },
+  attempt?: number,
 ): Promise<void> => {
   await prisma.$executeRaw(Prisma.sql`
     UPDATE queue_jobs
     SET payload = payload || jsonb_build_object('progress', ${JSON.stringify(progress)}::jsonb)
-    WHERE idempotency_key = ${jobIdempotencyKey(transferId)}
+    WHERE idempotency_key = ${jobIdempotencyKey(transferId)} AND status = 'processing'
+      ${attempt !== undefined ? Prisma.sql`AND attempt = ${attempt}` : Prisma.empty}
   `)
 }
 
@@ -96,6 +103,11 @@ type Prepared = {
 
 // Mutable so the failure path reports the batches that really committed rather
 // than zero — for a move that number is the whole point of the tray's sentence.
+type TransferDeps = {
+  fileService: FileService; prisma: PrismaClient; humanAuthorityAdmission?: HumanAuthorityAdmission; jobId?: string
+  jobAttempt?: number
+}
+
 type Progress = { done: number }
 
 class TransferRefusedError extends Error {
@@ -167,7 +179,7 @@ const prepare = async (
 }, BATCH_TRANSACTION)
 
 const runMove = async (
-  deps: { fileService: FileService; prisma: PrismaClient },
+  deps: TransferDeps,
   payload: KnowledgeTransferJobPayload,
   prepared: Prepared,
   progress: Progress,
@@ -184,7 +196,10 @@ const runMove = async (
     // committed its pages and then failed to re-home their bytes would leave
     // them charged to the space they had just left, and the retry — which only
     // covers what did not move — could never correct it.
+    const admit = await admitTransferBatch(deps, payload, prepared.sourceScope, prepared.targetScope)
     await prisma.$transaction(async (tx) => {
+      await lockKnowledgeSpaceTrees(tx, [prepared.sourceScope.id, prepared.targetScope.id])
+      await admit(tx, batch)
       const attachmentIds = await collectTransferAttachmentIds(tx, {
         organizationId: payload.organizationId,
         pageIds,
@@ -196,6 +211,8 @@ const runMove = async (
         rootIds: rootsInBatch,
         parentPageId: payload.target.parentPageId,
         startPosition: prepared.startPosition + progress.done,
+        actor: { id: payload.actor.actorId, type: payload.actor.actorType },
+        requestId: `knowledge-transfer:${payload.transferId}`,
       })
       await fileService.reassignScope(attachmentIds, {
         organizationId: payload.organizationId,
@@ -218,12 +235,12 @@ const runMove = async (
       done: progress.done,
       total: prepared.nodes.length,
       error: null,
-    })
+    }, deps.jobAttempt)
   }
 }
 
 const runCopy = async (
-  deps: { fileService: FileService; prisma: PrismaClient },
+  deps: TransferDeps,
   payload: KnowledgeTransferJobPayload,
   prepared: Prepared,
   progress: Progress,
@@ -234,24 +251,30 @@ const runCopy = async (
   const copiedPageIds = new Map<string, string>()
   try {
     for (const batch of batches(prepared.nodes, TRANSFER_BATCH_PAGES)) {
-      const plan = await prisma.$transaction(async (tx) => planTransferCopy(tx, {
-        organizationId: payload.organizationId,
-        targetSpace: prepared.targetScope,
-        nodes: batch,
-        copiedPageIds,
-        parentPageId: payload.target.parentPageId,
-        taskId: payload.target.taskId,
-        startPosition: prepared.startPosition + progress.done,
-        actor: payload.actor,
-        sourceSpaceName: prepared.sourceScope.name,
-      }), BATCH_TRANSACTION)
+      const admit = await admitTransferBatch(deps, payload, prepared.sourceScope, prepared.targetScope)
+      const plan = await prisma.$transaction(async tx => {
+        await lockKnowledgeSpaceTrees(tx, [prepared.sourceScope.id, prepared.targetScope.id])
+        const nodes = await admit(tx, batch)
+        return planTransferCopy(tx, {
+          organizationId: payload.organizationId,
+          targetSpace: prepared.targetScope,
+          nodes,
+          copiedPageIds,
+          parentPageId: payload.target.parentPageId,
+          taskId: payload.target.taskId,
+          startPosition: prepared.startPosition + progress.done,
+          actor: payload.actor,
+          sourceSpaceName: prepared.sourceScope.name,
+        })
+      }, BATCH_TRANSACTION)
       createdPageIds.push(...plan.idMap.map((entry) => entry.pageId))
       for (const entry of plan.idMap) copiedPageIds.set(entry.sourcePageId, entry.pageId)
       await applyTransferCopyAttachments(fileService, prisma, {
         organizationId: payload.organizationId,
         targetSpace: prepared.targetScope,
         work: plan.attachmentWork,
-        actorUserId: payload.actor.actorType === 'user' ? payload.actor.actorId : null,
+        actorUserId: payload.authority?.origin.actionContext.effectiveUserId
+          ?? (payload.actor.actorType === 'user' ? payload.actor.actorId : null),
         attribution,
       })
       progress.done += batch.length
@@ -259,31 +282,33 @@ const runCopy = async (
         done: progress.done,
         total: prepared.nodes.length,
         error: null,
-      })
+      }, deps.jobAttempt)
     }
   } catch (error) {
     // A copy rolls everything back. The bytes each batch stored were already
     // freed by `applyTransferCopyAttachments`' own failure path for the batch
     // that threw; the earlier batches' attachments go with their pages here.
+    let cleanupFailed = false
     for (const pageId of createdPageIds) {
-      await fileService
-        .purgeKnowledgePageFiles(pageId, payload.organizationId, attribution)
-        .catch(() => undefined)
+      await fileService.purgeKnowledgePageFiles(pageId, payload.organizationId, attribution)
+        .catch(() => { cleanupFailed = true })
     }
-    await rollbackTransferCopy(prisma, {
-      organizationId: payload.organizationId,
-      pageIds: createdPageIds,
-    }).catch(() => undefined)
+    await rollbackTransferCopy(prisma, { organizationId: payload.organizationId, pageIds: createdPageIds })
+      .catch(() => { cleanupFailed = true })
+    if (cleanupFailed && error instanceof QueueRetryAfterError) {
+      throw new Error('The interrupted copy could not be fully removed. Review the destination before retrying.')
+    }
     throw error
   }
 }
 
 export const executeKnowledgeTransferJob = async (
-  deps: { fileService: FileService; prisma: PrismaClient },
+  deps: TransferDeps,
   payload: KnowledgeTransferJobPayload,
 ): Promise<void> => {
   const { prisma } = deps
   const progress: Progress = { done: 0 }
+  await requireTransferReceipt(prisma, payload, deps.jobId, deps.jobAttempt)
   let prepared: Prepared | null = null
   try {
     prepared = await prepare(prisma, payload)
@@ -296,22 +321,23 @@ export const executeKnowledgeTransferJob = async (
       progress.done = prepared.nodes.length
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    // The stamp always comes off: a row left reading "Moving…" refuses every
-    // edit forever, which is a worse outcome than the failure itself.
-    await clearTransferStamp(prisma, {
-      organizationId: payload.organizationId,
-      pageIds: payload.pageIds,
+    if (error instanceof QueueRetryAfterError && (payload.operation === 'copy' || progress.done === 0)) throw error
+    const message = error instanceof QueueRetryAfterError ? 'Sign-in authority became unavailable. Retry the remaining pages.'
+      : error instanceof Error ? error.message : String(error)
+    // Only the current claim can settle or release roots. A superseded
+    // attempt must leave its successor's stamps and progress alone.
+    await prisma.$transaction(async tx => {
+      await requireTransferReceipt(tx, payload, deps.jobId, deps.jobAttempt)
+      await clearTransferStamp(tx, { transferId: payload.transferId, organizationId: payload.organizationId,
+        pageIds: payload.pageIds })
+      await writeProgress(tx, payload.transferId, { done: payload.operation === 'copy' ? 0 : progress.done,
+        total: prepared?.nodes.length ?? 0, error: message }, deps.jobAttempt)
     }).catch(() => undefined)
-    await writeProgress(prisma, payload.transferId, {
-      done: payload.operation === 'copy' ? 0 : progress.done,
-      total: prepared?.nodes.length ?? 0,
-      error: message,
-    }).catch(() => undefined)
-    throw error
+    throw error instanceof QueueRetryAfterError ? new Error(message) : error
   }
-  await clearTransferStamp(prisma, {
-    organizationId: payload.organizationId,
-    pageIds: payload.pageIds,
+  await prisma.$transaction(async tx => {
+    await requireTransferReceipt(tx, payload, deps.jobId, deps.jobAttempt)
+    await clearTransferStamp(tx, { transferId: payload.transferId, organizationId: payload.organizationId,
+      pageIds: payload.pageIds })
   })
 }

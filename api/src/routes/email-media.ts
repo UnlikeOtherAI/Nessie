@@ -21,7 +21,7 @@ const ImageParams = z.object({ imageId: z.string().uuid() }).strict()
 
 export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, fetchPreview = safeFetch,
   documentLinks: Pick<EmailDocumentLinks, 'findActive' | 'describe'> | undefined
-    = createApiEmailDocumentLinks(deps.prisma),
+    = createApiEmailDocumentLinks(),
 ): void => {
   const { prisma, fileService } = deps
 

@@ -79,7 +79,10 @@
     "previewAgent": "Respuesta de un agente — el nombre del agente que responde va en el lugar del nombre",
     "previewPerson": "Con los datos de {{name}}",
     "agentFallbackName": "[Nombre del agente]",
-    "saveError": "No se pudieron guardar los ajustes de la firma. Inténtelo de nuevo."
+    "saveError": "No se pudieron guardar los ajustes de la firma. Inténtelo de nuevo.",
+    "followsCompany": "Sigue el ajuste de la empresa",
+    "resetToCompany": "Usar el ajuste de la empresa",
+    "addressChoice": "Configurada para esta dirección"
   },
   "mine": {
     "title": "Sus datos para la firma",
@@ -90,9 +93,43 @@
   "compose": {
     "toggle": "Firma de la empresa",
     "included": "Este correo termina con la firma de la empresa.",
-    "excluded": "Este correo saldrá sin la firma de la empresa."
+    "excluded": "Este correo saldrá sin la firma de la empresa.",
+    "addCompany": "Añadir una firma de empresa",
+    "addressOff": "La firma está desactivada para esta dirección.",
+    "turnOn": "Activar la firma"
   },
   "preview": {
-    "empty": "Nada que mostrar todavía — escriba la firma arriba."
+    "empty": "Nada que mostrar todavía — escriba la firma arriba.",
+    "desktop": "Ordenador",
+    "phone": "Móvil"
+  },
+  "design": {
+    "start": "Empezar con un diseño",
+    "simple": "Sencillo",
+    "logoLeft": "Logotipo a la izquierda",
+    "withBanner": "Con un banner",
+    "compact": "Compacto",
+    "change": "Cambiar el diseño",
+    "layout": "Posición del logotipo",
+    "stacked": "Encima de los datos",
+    "sideBySide": "A la izquierda de los datos",
+    "accent": "Color de realce",
+    "divider": "Mostrar una línea divisoria",
+    "logo": "Logotipo",
+    "logoWidth": "Ancho del logotipo (px)",
+    "logoLink": "Enlace del logotipo (opcional)",
+    "banner": "Banner",
+    "bannerLink": "Enlace del banner (opcional)",
+    "bannerDescription": "Descripción del banner",
+    "smallPrint": "Letra pequeña",
+    "uploading": "Subiendo la imagen…",
+    "uploadPicture": "Subir imagen ({{picture}})",
+    "replacePicture": "Cambiar imagen ({{picture}})",
+    "removePicture": "Quitar imagen ({{picture}})",
+    "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo.",
+    "useOnEveryAddress": "Usar en todas las direcciones de correo",
+    "coverage": "Activada en {{signing}} de {{addresses}} direcciones",
+    "coverageUnavailable": "El recuento de direcciones no está disponible",
+    "invalid": "Comprueba el ancho del logotipo y los enlaces de las imágenes."
   }
 }

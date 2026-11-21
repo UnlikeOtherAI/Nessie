@@ -379,7 +379,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       if (!body) return reply
       const result = await sendConnectedMailboxMail(
         prisma, resolved.mailActor, params.accountId, body,
-        { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(prisma),
+        { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(),
           emailMediaAuthority: emailPictureAuthorityForPerson(prisma, resolved.context, resolved.mailActor.teamId) },
         undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
           .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),

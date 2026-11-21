@@ -26,8 +26,12 @@ const continuable = (pathname: string, search: string): boolean => {
     const params = new URLSearchParams(search)
     return /^[0-9a-f-]{36}$/i.test(params.get('attempt') ?? '')
   }
-  if (!CONTINUABLE_PATH.test(pathname)) return false
   const params = new URLSearchParams(search)
+  if (pathname === '/settings/accounts') {
+    return params.size === 2 && params.get('tab') === 'tickets'
+      && /^[A-Za-z0-9_-]{43}$/.test(params.get('boardState') ?? '')
+  }
+  if (!CONTINUABLE_PATH.test(pathname)) return false
   return CONTINUABLE_INTENTS.some((name) => params.has(name))
 }
 
