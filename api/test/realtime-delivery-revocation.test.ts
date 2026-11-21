@@ -9,6 +9,7 @@ import {
   type ThreadSseConnection,
   type UserSseConnection,
 } from '../src/realtime/notification-delivery.js'
+import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 /**
@@ -438,4 +439,83 @@ test('caching the entitlement does not cache the subscription', async () => {
   await deliverNotification({ kind: 'ws', message: wsMessage, scopes: channelScopes })
   assert.equal(sent.length, 1, 'an unsubscribed scope stops delivering on the next event')
   assert.equal(channelChecks, 1, 'and the declared-scope match answered without a query')
+})
+
+test('recovery reauthorizes durable and buffered channel rows and preserves other recipients in order', async () => {
+  const delivery = createWsNotificationDelivery({
+    canAccessChannelEvent: async () => false,
+    entitlements: { resolveThreadChannelId: async () => CHANNEL_ID },
+  })
+  const written: string[] = []
+  const user = createUserConnection(written)
+  const thread = createThreadConnection(written)
+  delivery.threadSseConnections.add(thread)
+  delivery.userSseConnections.add(user)
+  const row = (id: bigint, recipientUserId: string | null) => ({
+    id, channelId: recipientUserId ? null : CHANNEL_ID, recipientUserId,
+    payload: wsMessage, eventType: wsMessage.event, createdAt: new Date(0),
+  })
+  user.pending = [{ ...row(3n, null), scopes: channelScopes }, row(4n, USER_ID)]
+  thread.pending = [{ kind: 'sse', event: 'stream.done', threadId: THREAD_ID,
+    sequence: 1, ts: wsMessage.ts, data: {} } as ThreadSseConnection['pending'][number]]
+  const hydration = createConnectionHydration({
+    ...delivery, canReadThread: delivery.threadConnectionStillEntitled,
+    transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
+      events: [row(1n, null), row(2n, USER_ID)], truncated: false,
+    }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.deepEqual(written.map(frame => frame.split('\n')[0]), ['id: 2', 'id: 4'])
+  assert.equal(user.lastEventId, 4n)
+  assert.equal(delivery.threadSseConnections.size, 0)
+})
+
+test('revocation retires only streams from the named login, including a check already in flight', async () => {
+  let release!: (value: boolean) => void
+  let entered!: () => void
+  const checking = new Promise<void>(resolve => { entered = resolve })
+  const delivery = createWsNotificationDelivery({
+    isSessionActive: async () => { entered(); return new Promise<boolean>(resolve => { release = resolve }) },
+    onSessionRevoked: () => undefined,
+  })
+  const first = createUserConnection([])
+  const second = createUserConnection([])
+  const thread = createThreadConnection([])
+  first.sessionId = thread.sessionId = 'first'
+  second.sessionId = 'second'
+  delivery.userSseConnections.add(first)
+  delivery.userSseConnections.add(second)
+  delivery.threadSseConnections.add(thread)
+  const pending = delivery.sessions.admits(first)
+  await checking
+  await delivery.deliverNotification({ kind: 'auth', sessionId: 'first', scopes: [] })
+  release(true)
+  assert.equal(await pending, false)
+  assert.deepEqual([...delivery.userSseConnections], [second])
+  assert.equal(delivery.threadSseConnections.size, 0)
+})
+
+test('recovery checks the durable login after a missed broadcast before replaying any rows', async () => {
+  let active = true
+  const delivery = createWsNotificationDelivery({ isSessionActive: async () => active })
+  const written: string[] = []
+  const user = createUserConnection(written)
+  const thread = createThreadConnection(written)
+  thread.sessionId = user.sessionId = 'fixture-login'
+  delivery.userSseConnections.add(user)
+  delivery.threadSseConnections.add(thread)
+  assert.equal(await delivery.sessions.admits(user), true)
+  assert.equal(await delivery.sessions.admits(thread), true)
+  active = false
+  const hydration = createConnectionHydration({
+    ...delivery, canReadThread: delivery.threadConnectionStillEntitled,
+    transport: { listThreadEvents: async () => [], listRealtimeEventsAfter: async () => ({
+      events: [{ id: 1n, channelId: null, recipientUserId: USER_ID, eventType: wsMessage.event,
+        createdAt: new Date(0), payload: wsMessage }], truncated: false,
+    }) },
+  })
+  await hydration.resyncRegisteredConnections()
+  assert.deepEqual(written, [])
+  assert.equal(delivery.threadSseConnections.size, 0)
+  assert.equal(delivery.userSseConnections.size, 0)
 })

@@ -42,6 +42,9 @@ export type ProviderInputSourceAdapter =
   | 'tool_result'
   | 'wind_down'
 
+// Stored on the context manifest. Signed provider proofs use the existing wire adapters.
+export type ProviderInputOrigin = ProviderInputSourceAdapter | 'run_facts'
+
 export type ProviderInputFinalization =
   | { kind: 'ready'; providerInput: ProvenancedProviderInput }
   | { kind: 'unclassified_input' }
@@ -49,6 +52,7 @@ export type ProviderInputFinalization =
 type Coverage = {
   adapter: ProviderInputSourceAdapter
   token: object
+  originAdapter?: ProviderInputOrigin
   sourceReceipts?: readonly ContextSourceReceipt[]
 }
 
@@ -122,12 +126,13 @@ export const coverProviderInputComponent = <Message extends ProviderMessage>(
   message: Message,
   adapter: ProviderInputSourceAdapter,
   sourceReceipts?: readonly ContextSourceReceipt[],
+  originAdapter?: ProviderInputOrigin,
 ): Message => {
   if (coverageFor(message)) return message
   Object.defineProperty(message, componentCoverage, {
     configurable: false,
     enumerable: false,
-    value: { adapter, token: Object.freeze({}), sourceReceipts: structuredClone(sourceReceipts) },
+    value: { adapter, originAdapter, token: Object.freeze({}), sourceReceipts: structuredClone(sourceReceipts) },
     writable: false,
   })
   return message
@@ -143,6 +148,10 @@ const coverageFor = (message: ProviderMessage): Coverage | undefined =>
  */
 export const providerInputAdapterOf = (message: ProviderMessage): ProviderInputSourceAdapter | undefined =>
   coverageFor(message)?.adapter
+
+/** Original purpose for reviewers. The provider proof still names the projection adapter. */
+export const providerInputOriginOf = (message: ProviderMessage): ProviderInputOrigin | undefined =>
+  coverageFor(message)?.originAdapter ?? providerInputAdapterOf(message)
 
 export const providerInputSourceReceiptsOf = (message: ProviderMessage): readonly ContextSourceReceipt[] | undefined =>
   coverageFor(message)?.sourceReceipts
@@ -170,7 +179,9 @@ export const retainProviderInputComponent = <Message extends ProviderMessage>(
   message: Message,
 ): Message => {
   const coverage = coverageFor(source)
-  return coverage ? coverProviderInputComponent(message, coverage.adapter, coverage.sourceReceipts) : message
+  return coverage
+    ? coverProviderInputComponent(message, coverage.adapter, coverage.sourceReceipts, coverage.originAdapter)
+    : message
 }
 
 /** Cover a generated utility prompt at its single construction boundary. */

@@ -98,10 +98,11 @@ const check = (name: string, ok: boolean, detail: string): void => { checks.push
 const main = async (): Promise<void> => {
   const { createMockLlmServer, loadScenario } = await import('@nessie/mock-llm')
   const base = await loadScenario(SCENARIO)
+  const answerTurn = base.turns.length - 1
   const scenario = {
     ...base,
     turns: base.turns.map((turn, index) =>
-      (index === 0 && CHAOS ? { ...turn, latencyMs: CHAOS_TURN_LATENCY_MS } : turn)),
+      (index === answerTurn && CHAOS ? { ...turn, latencyMs: CHAOS_TURN_LATENCY_MS } : turn)),
   }
   for (const port of [PORT_BASE, ...API_PORTS]) await lifecycle.assertPortFree(port)
   await assertSharedStorageReachable({
@@ -284,49 +285,54 @@ const main = async (): Promise<void> => {
 
   // SIGTERM the worker executing a run, then the API serving an open stream.
   const runChaos = async (): Promise<void> => {
-    const seen = mocks.map((mock) => mock.stats().requests)
+    // Select the worker performing this run's answer inference, after all three
+    // tool results are durable. Background/utility requests do not identify it.
+    const answersStarted = () => mocks.map(mock => mock.stats().turnCounts[answerTurn] ?? 0)
+    const seen = answersStarted()
     const seed = await seedThread()
     const runId = await enqueueRun(seed)
     let executor = -1
-    await waitFor('a worker to start the chaos run', () => {
-      executor = mocks.findIndex((mock, index) => mock.stats().requests > seen[index]!)
+    await waitFor('a worker to reach the answer turn of the chaos run', () => {
+      executor = answersStarted().findIndex((count, index) => count > seen[index]!)
       return executor >= 0
     }, 30_000)
     console.log(`[smoke:multi] chaos: SIGTERM worker-${executor + 1} mid-run ${runId}`)
     await lifecycle.signalProcess(workers[executor]!, 'SIGTERM')
-    const atKill = await pool.query(
-      `SELECT status, locked_until FROM queue_jobs WHERE payload->>'runId' = $1`, [runId],
+    const atKill = await pool.query<{ status: string; locked_until: Date | null }>(
+      `SELECT status, locked_until FROM queue_jobs WHERE topic = 'run.execute' AND payload->>'runId' = $1`, [runId],
     )
     // What the killed worker left behind. This is the scenario phase 3.1 was
     // written for: without a crash checkpoint the successor has nothing but the
     // prompt, and re-executes every tool the dead worker already ran.
-    const checkpointAtKill = await pool.query<{ recorded: number }>(
-      `SELECT COALESCE(jsonb_array_length(
-                jsonb_path_query_array(crash_state, '$.toolResults.keyvalue()')), 0) AS recorded
-         FROM run_checkpoints WHERE run_id = $1::uuid AND crash_state IS NOT NULL`, [runId],
-    )
-    // The abandoned job keeps its five-minute lease, held by a dead process.
-    // Production waits that out; the smoke expires it to re-claim in-window.
-    await pool.query(
-      `UPDATE queue_jobs SET locked_until = now() - interval '1 second'
-         WHERE payload->>'runId' = $1 AND status = 'processing'`, [runId],
-    )
-    const status = await waitForTerminal(runId)
+    const { loadCrashCheckpoint } = await import('../src/run/execute/crash-checkpoint.js')
+    const checkpointAtKill = await loadCrashCheckpoint(prisma, runId, {
+      activeVersion: ENCRYPTION_KEY_VERSION, keys: JSON.parse(ENCRYPTION_KEY_RING) as Record<string, string>,
+    })
+    // A provider receipt keeps its own lease even when a graceful drain hands
+    // back the queue job. Let the successor reconcile the abandoned invocation.
+    const { RUN_INVOCATION_LEASE_MS } = await import('@nessie/team-admin')
+    const queueLeaseMs = (atKill.rows[0]?.locked_until?.getTime() ?? 0) - Date.now()
+    const status = await waitForTerminal(runId, Math.max(queueLeaseMs, RUN_INVOCATION_LEASE_MS) + 90_000)
     const agentMessages = await prisma.message.findMany({
       select: { content: true }, where: { role: 'assistant', threadId: seed.threadId },
     })
     const contents = agentMessages.map((message) => message.content)
     const duplicates = contents.filter((content, index) => contents.indexOf(content) !== index)
-    // The claim count is the replay made visible: a re-claimed run starts over.
     const claims = await pool.query<{ attempt: number }>(
-      `SELECT attempt FROM queue_jobs WHERE payload->>'runId' = $1`, [runId])
-    check('(a) no duplicate agent message after a worker SIGTERM', duplicates.length === 0,
-      `${contents.length} agent message(s) after ${claims.rows[0]?.attempt ?? 0} claim(s),`
-      + ` run ${status}, killed worker-${executor + 1}`)
-    check('(d) the killed worker left a crash checkpoint to resume from',
-      (checkpointAtKill.rowCount ?? 0) === 1,
-      `${checkpointAtKill.rowCount ?? 0} crash checkpoint row(s) at kill,`
-      + ` ${checkpointAtKill.rows[0]?.recorded ?? 0} tool result(s) recorded`)
+      `SELECT attempt FROM queue_jobs WHERE topic = 'run.execute' AND payload->>'runId' = $1`, [runId])
+    const attempts = claims.rows[0]?.attempt ?? 0
+    const successor = 1 - executor
+    const answersOnSuccessor = answersStarted()[successor]! - seen[successor]!
+    check('(a) the successor completes the run and delivers the answer once',
+      status === 'completed' && attempts >= 2 && answersOnSuccessor === 1
+      && contents.includes(EXPECTED_ANSWER) && duplicates.length === 0,
+      `${contents.length} agent message(s) after ${attempts} claim(s), run ${status};`
+      + ` worker-${successor + 1} served ${answersOnSuccessor} answer turn(s) after worker-${executor + 1} stopped`)
+    const recorded = Object.values(checkpointAtKill?.toolResults ?? {}).filter(result => result.success).length
+    const calls = await prisma.toolCall.count({ where: { runId } })
+    check('(d) the successor preserves all three checkpointed tool results without replay',
+      recorded === 3 && calls === recorded,
+      `${recorded} successful tool result(s) in the checkpoint, ${calls} tool audit row(s) after takeover`)
 
     const stranded = await pool.query(
       `SELECT r.id FROM runs r

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 
 import {
   FavoriteServiceError,
@@ -11,6 +11,7 @@ import {
 } from '../src/services/favorites.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
+const teamId = '00000000-0000-4000-8000-000000000007'
 const userId = '00000000-0000-4000-8000-00000000000a'
 const channelId = '00000000-0000-4000-8000-000000000003'
 const inaccessibleUserId = '00000000-0000-4000-8000-000000000099'
@@ -34,16 +35,9 @@ const matchesFavorite = (
 
 const makePrisma = (favorites: FavoriteRow[]): PrismaClient =>
   ({
-    $queryRaw: async (query: Prisma.Sql) => {
-      const [organizationId, userId] = query.values
-      return favorites.filter((row) => row.organizationId === organizationId && row.userId === userId)
-    },
-    agent: {
-      count: async () => 0,
-    },
     channel: {
-      count: async ({ where }: { where: { id: string; organizationId: string } }) =>
-        where.id === channelId && where.organizationId === organizationId ? 1 : 0,
+      findMany: async ({ where }: { where: { id: { in: string[] }; organizationId: string } }) =>
+        where.organizationId === organizationId && where.id.in.includes(channelId) ? [{ id: channelId }] : [],
     },
     favorite: {
       createMany: async ({ data }: { data: FavoriteRow[] }) => {
@@ -70,10 +64,6 @@ const makePrisma = (favorites: FavoriteRow[]): PrismaClient =>
             row.organizationId === where.organizationId && row.userId === where.userId,
         ),
     },
-    organizationMember: {
-      count: async ({ where }: { where: { organizationId: string; userId: string } }) =>
-        where.organizationId === organizationId && where.userId !== inaccessibleUserId ? 1 : 0,
-    },
   }) as unknown as PrismaClient
 
 test('setFavorite stores a visible channel favorite idempotently', async () => {
@@ -81,7 +71,7 @@ test('setFavorite stores a visible channel favorite idempotently', async () => {
   const prisma = makePrisma(rows)
 
   const input = {
-    organizationId,
+    teamId, organizationId,
     targetId: channelId,
     targetType: 'channel' as const,
     userId,
@@ -115,15 +105,15 @@ test('unsetFavorite removes only the matching user favorite', async () => {
   const prisma = makePrisma(rows)
 
   await unsetFavorite(prisma, {
-    organizationId,
+    teamId, organizationId,
     targetId: channelId,
     targetType: 'channel',
     userId,
   })
-  const favorites = await listFavorites(prisma, { organizationId, userId })
+  const favorites = await listFavorites(prisma, { teamId, organizationId, userId })
 
-  assert.equal(favorites.length, 1)
-  assert.equal(favorites[0]?.targetId, '00000000-0000-4000-8000-000000000004')
+  assert.equal(favorites.length, 0)
+  assert.equal(rows.length, 1)
 })
 
 test('setFavorite rejects an inaccessible user target', async () => {
@@ -131,7 +121,7 @@ test('setFavorite rejects an inaccessible user target', async () => {
 
   await assert.rejects(
     setFavorite(prisma, {
-      organizationId,
+      teamId, organizationId, eligiblePeople: async () => new Set([userId]),
       targetId: inaccessibleUserId,
       targetType: 'user',
       userId,

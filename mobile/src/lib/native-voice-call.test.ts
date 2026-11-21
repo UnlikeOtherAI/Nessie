@@ -4,11 +4,13 @@ import test from 'node:test'
 import {
   isVoiceCallControlMessage,
   isVoiceCallStartMessage,
+  nativeVoiceStartRefused,
   nativeVoiceCallStateScript,
   NATIVE_VOICE_CALL_STATE_EVENT,
 } from './native-voice-call'
 
 const provisioning = {
+  ownerKey: 'caller-A',
   agentName: 'Personal Assistant',
   apiBaseUrl: 'https://api.nessie.works',
   installationId: '8f2e6d9a-1c3b-4a5e-9f70-2b6c8d1e4a30',
@@ -54,21 +56,32 @@ test('both in-call controls are recognised', () => {
   assert.equal(isVoiceCallControlMessage({ type: 'nessie:voice-call-mute', muted: true }), true)
 })
 
-test('the state script writes the global and fires the event', () => {
-  const state = {
-    agentName: 'Personal Assistant',
-    assistantSpeaking: false,
-    error: null,
-    liveAssistantText: '',
-    muted: false,
-    phase: 'live' as const,
-    startedAt: 1_756_900_000_000,
-  }
-  const script = nativeVoiceCallStateScript(state)
+test('a refused start displays failure to the initiating caller and preserves their active call', () => {
+  const active = { ownerKey: 'caller-A', agentName: 'Private agent', assistantSpeaking: true,
+    error: null, liveAssistantText: 'Private text', muted: false, phase: 'live' as const, startedAt: 12 }
+  assert.equal(nativeVoiceStartRefused('caller-A', active), active)
+  const refused = nativeVoiceStartRefused('caller-B', active)
+  assert.equal(refused.phase, 'failed')
+  assert.ok(refused.error)
+  assert.equal(refused.ownerKey, 'caller-B')
+  assert.equal(refused.liveAssistantText, '')
+  assert.equal(refused.agentName, null)
+  assert.equal(nativeVoiceCallStateScript(refused, { ownerKey: 'caller-A', generation: 'later' }, 'https://admin.test'), '')
+})
 
-  // The global is what a reloaded page reads before it can subscribe; the
-  // event is what a mounted page reacts to. Both, or a reload renders blind.
-  assert.match(script, /window\.__nessieNativeVoiceCallState = /u)
-  assert.ok(script.includes(NATIVE_VOICE_CALL_STATE_EVENT))
-  assert.ok(script.includes('"phase":"live"'))
+test('state is serialized only for the active caller and checked against the receiving document', () => {
+  const state = { ownerKey: 'caller-A', agentName: 'Personal Assistant', assistantSpeaking: true, error: null, liveAssistantText: 'Hello',
+    muted: false, phase: 'live' as const, startedAt: 123 }
+  const page = { ownerKey: 'caller-A', generation: 'original-tab' }
+  assert.equal(nativeVoiceCallStateScript(state, { ...page, ownerKey: 'caller-B' }, 'https://admin.test'), '')
+  const script = nativeVoiceCallStateScript(state, page, 'https://admin.test')
+  for (const [origin, generation, expected] of [
+    ['https://admin.test', 'original-tab', true], ['https://admin.test', 'new-tab', false],
+    ['https://other.test', 'original-tab', false],
+  ] as const) {
+    let delivered = false
+    new Function('window', 'CustomEvent', script)({ location: { origin }, __nessieContentGeneration: generation,
+      dispatchEvent: (event: Event) => { delivered = event.type === NATIVE_VOICE_CALL_STATE_EVENT } }, Event)
+    assert.equal(delivered, expected)
+  }
 })

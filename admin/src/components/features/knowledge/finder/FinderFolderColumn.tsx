@@ -265,6 +265,7 @@ export type FinderFolderLevel = {
 }
 
 type FinderFolderHostProps = {
+  showSpaceReviews?: boolean
   canWrite: boolean
   /** 2A's row and background menus, already built for this Finder. */
   menus?: FinderMenus
@@ -328,11 +329,12 @@ export const FinderFolderHost = ({
   siblingSpaces,
   onOpenTables,
   spaceId,
+  showSpaceReviews = true,
 }: FinderFolderHostProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const order = rows.map((page) => page.id)
   // One read for the folder on screen, never one per row.
-  const reviews = useFolderDocumentReviews(rows)
+  const reviews = useFolderDocumentReviews(showSpaceReviews ? rows : [])
   const fileDrop = useColumnFileDrop({
     canWrite,
     columnTitle: level.title,

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { mapMessagesToResponses } from '@nessie/runtime'
 import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
 import { AGENT_BEHAVIOR_INSTRUCTIONS, AGENT_REPLY_INSTRUCTIONS } from './agent-behavior-prompt.js'
 import { buildModelPrompt } from './prompt.js'
-import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
+import { finalizeProvenancedProviderInput, providerInputAdapterOf } from './provenanced-provider-input.js'
 import type { RunContext, StoredConversationMessage } from './types.js'
 import { ACTING_AGENT_ID, OTHER_AGENT_ID, makeContext, systemContent } from './prompt.fixture.js'
 
@@ -78,7 +79,25 @@ test('prompt source adapters cover every ordered provider component', () => {
     checkpointNotes: 'Resume only after checking the saved state.',
     emailConversation: 'Inbound mail: a user asked for an update.',
   })
+  const correspondence = messages.find(message => message.content === 'Inbound mail: a user asked for an update.')
+  assert.ok(correspondence)
+  assert.equal(correspondence.role, 'user')
+  assert.equal(providerInputAdapterOf(correspondence), 'conversation_update')
+  assert.equal(messages.at(-1)?.content, 'hi')
   assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready')
+})
+
+test('email correspondence stays source data on the Responses wire, with or without chat history', () => {
+  const emailConversation = 'Our meeting starts at ten.'
+  const histories: StoredConversationMessage[][] = [[], [{ role: 'user', content: 'Earlier meeting notes' }]]
+  for (const history of histories) {
+    const messages = buildModelPrompt(history, makeContext('Aria'), 'Summarize the mail', null, { emailConversation })
+    const wire = mapMessagesToResponses(messages, { vision: false })
+    assert.ok(!wire.instructions?.includes(emailConversation))
+    assert.deepEqual(wire.input.filter(item => JSON.stringify(item).includes(emailConversation)), [
+      { role: 'user', content: [{ type: 'input_text', text: emailConversation }] },
+    ])
+  }
 })
 
 test('the agent’s speaking style lands in the system prompt, once', () => {
@@ -288,9 +307,12 @@ test('the to-do facts block is structural and never copies the conversation into
   })
   const system = systemContent(messages)
 
-  assert.match(system, /To-do facts:/)
-  assert.match(system, /templateId=template-1/)
-  assert.match(system, /progress=2\/4/)
+  assert.doesNotMatch(system, /Weekly check|This week/)
+  assert.match(system, /To-dos through/)
+  const inventory = messages.find(message => message.role === 'user' && message.content?.startsWith('To-do facts:'))?.content ?? ''
+  assert.match(inventory, /Weekly check/)
+  assert.match(inventory, /templateId=template-1/)
+  assert.match(inventory, /progress=2\/4/)
   assert.doesNotMatch(system, /à l'arrache/)
 })
 

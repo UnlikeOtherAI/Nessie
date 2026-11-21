@@ -16,12 +16,14 @@ export const useKnowledgeDocumentRoute = (
   navigation: KnowledgeNavigation,
   pages: KnowledgePageRecord[],
   refreshPages: () => Promise<unknown>,
+  sharedItem: boolean,
+  itemPending: boolean,
 ) => {
   const location = useLocation()
   const queryClient = useQueryClient()
   const navigate = useOpenRoute()
-  const live = useRef({ location, navigate, navigation, pages })
-  live.current = { location, navigate, navigation, pages }
+  const live = useRef({ location, navigate, navigation, pages, sharedItem })
+  live.current = { location, navigate, navigation, pages, sharedItem }
   const restored = useRef<string | null>(null)
   const refreshed = useRef<string | null>(null)
 
@@ -33,7 +35,8 @@ export const useKnowledgeDocumentRoute = (
     if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) return
     const ownerPath = current.location.pathname.startsWith('/knowledge-base/agents/')
       && current.navigation.selectedSpaceId !== space ? '/knowledge-base' : current.location.pathname
-    const pathname = knowledgeDocumentPath(ownerPath, space, path)
+    const pathname = current.sharedItem && !spaceId && path.length === 0
+      ? '/knowledge-base/shared-with-me' : knowledgeDocumentPath(ownerPath, space, path)
     const search = new URLSearchParams(current.location.search)
     for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
     const query = search.toString()
@@ -50,7 +53,7 @@ export const useKnowledgeDocumentRoute = (
   useEffect(() => {
     const legacyFolder = new URLSearchParams(location.search).get('folder')
     const routePath = readKnowledgeDocumentPath(location.pathname) ?? (legacyFolder ? [legacyFolder] : null)
-    if (!routePath) return
+    if (!routePath || itemPending) return
     const last = routePath.at(-1)
     const selectedSpace = navigation.selectedSpaceId
     if (!last || !selectedSpace) return
@@ -92,7 +95,8 @@ export const useKnowledgeDocumentRoute = (
     if (target.kind === 'folder') navigation.browseTo(path)
     else navigation.openPagePath(path)
     if (legacyFolder || path.join('/') !== routePath.join('/')) write(path, target.spaceId, true)
-  }, [location.key, location.pathname, location.search, navigation, pages, queryClient, refreshPages, write])
+  }, [itemPending, location.key, location.pathname, location.search, navigation, pages, queryClient,
+    refreshPages, write])
 
   // Browser Back to the space is a real close, even though the provider lives on.
   useEffect(() => {

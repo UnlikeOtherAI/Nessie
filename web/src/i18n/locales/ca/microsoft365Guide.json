@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie pregunta abans de canviar res",
     "text": [
-      "Crear un esdeveniment d’Outlook, enviar un missatge de Teams, publicar en un canal, afegir files i canviar cel·les esperen la teva aprovació. La targeta mostra què s’enviarà o s’escriurà, i aprovar executa exactament això. Si ho rebutges o la sol·licitud caduca, no s’envia ni es canvia res."
+      "Crear un esdeveniment d’Outlook, enviar un missatge de Teams, publicar en un canal, afegir files i canviar cel·les esperen la teva aprovació. La targeta mostra què s’enviarà o s’escriurà, i aprovar executa exactament això. Si ho rebutges o la sol·licitud caduca, no s’envia ni es canvia res. Abans d’aprovar una publicació en un canal del Teams, comprova a la targeta tant l’equip com el canal."
     ]
   },
   "words": {

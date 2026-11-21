@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie fragt, bevor sich etwas ändert",
     "text": [
-      "Einen Outlook-Termin erstellen, eine Teams-Nachricht senden, in einem Kanal posten, Zeilen hinzufügen und Zellen ändern – all das wartet auf Ihre Freigabe. Die Karte zeigt, was gesendet oder geschrieben wird, und die Freigabe führt genau das aus. Lehnen Sie ab oder läuft die Anfrage ab, wird nichts gesendet oder geändert."
+      "Einen Outlook-Termin erstellen, eine Teams-Nachricht senden, in einem Kanal posten, Zeilen hinzufügen und Zellen ändern – all das wartet auf Ihre Freigabe. Die Karte zeigt, was gesendet oder geschrieben wird, und die Freigabe führt genau das aus. Lehnen Sie ab oder läuft die Anfrage ab, wird nichts gesendet oder geändert. Prüfen Sie auf der Karte sowohl das Team als auch den Kanal, bevor Sie einen Kanalbeitrag in Teams genehmigen."
     ]
   },
   "words": {

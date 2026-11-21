@@ -1,3 +1,4 @@
+import { pageAncestorPaths } from './page-shares.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
 import type { KnowledgeHome, KnowledgeVirtualRow } from '@nessie/schemas'
@@ -31,8 +32,6 @@ import type { KnowledgePageStatus } from './types.js'
 
 const MAX_LATEST_LIMIT = 100
 const DEFAULT_LATEST_LIMIT = 50
-// Deep trees are legal; an ancestor walk that could not terminate is not.
-const MAX_ANCESTOR_DEPTH = 64
 
 export type ListLatestPagesInput = {
   organizationId: string
@@ -96,45 +95,6 @@ export const rootKindForSpace = (space: {
   if (isFlagged(space.spaceMetadata, 'projectDocuments')) return 'project'
   if (space.ownerAgentId !== null) return 'agent'
   return 'shared'
-}
-
-/**
- * The ancestors of each page, root-of-space first, parent last. One recursive
- * walk for the whole page of rows rather than one per row.
- */
-export const ancestorPathsFor = async (
-  prisma: PrismaClient,
-  pageIds: readonly string[],
-): Promise<Map<string, Array<{ id: string; title: string }>>> => {
-  const paths = new Map<string, Array<{ id: string; title: string }>>()
-  for (const id of pageIds) paths.set(id, [])
-  if (pageIds.length === 0) return paths
-  const rows = await prisma.$queryRaw<Array<{
-    rootId: string
-    depth: number
-    id: string
-    title: string
-  }>>(Prisma.sql`
-    WITH RECURSIVE chain AS (
-      SELECT p.id AS root_id, p.parent_page_id AS ancestor_id, 0 AS depth
-      FROM knowledge_pages p
-      WHERE p.id = ANY(${[...pageIds]}::uuid[])
-      UNION ALL
-      SELECT c.root_id, a.parent_page_id, c.depth + 1
-      FROM chain c
-      JOIN knowledge_pages a ON a.id = c.ancestor_id
-      WHERE c.ancestor_id IS NOT NULL AND c.depth < ${MAX_ANCESTOR_DEPTH}
-    )
-    SELECT c.root_id AS "rootId", c.depth AS "depth", a.id AS "id", a.title AS "title"
-    FROM chain c
-    JOIN knowledge_pages a ON a.id = c.ancestor_id
-    WHERE a.deleted_at IS NULL
-    ORDER BY c.root_id, c.depth DESC
-  `)
-  for (const row of rows) {
-    paths.get(row.rootId)?.push({ id: row.id, title: row.title })
-  }
-  return paths
 }
 
 /** Where an item lives: its root folder, and the folder path under it. */
@@ -214,7 +174,11 @@ export const listNativeLatestPages = async (
       status: row.status,
       publishedVersionId: row.publishedVersionId,
     }))),
-    ancestorPathsFor(prisma, page.map((row) => row.id)),
+    pageAncestorPaths(prisma, {
+      organizationId: input.organizationId,
+      viewer: input.disclosureViewer ? { ...input.viewer, disclosureViewer: input.disclosureViewer } : input.viewer,
+      pageIds: page.map(row => row.id),
+    }),
   ])
 
   const data = page.map((row) => ({

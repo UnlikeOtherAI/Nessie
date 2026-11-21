@@ -110,3 +110,7 @@ limits. This is synthetic HTTP around the real application, not live UOA/cookie
 rotation or production latency proof. Source401 frames prove signout/no product
 content, not external sign-in availability. Historical partial results and the
 separate two-case doorway preflight are not the accepted default ALL inventory.
+
+## Saved agent data
+
+Run `pnpm exec turbo run test:agent-data-boundaries --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/memory --concurrency=1` with a migrated, isolated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring. It checks stored prompt provenance, voice and stream access, document sharing, audit output, and checkpoint recovery and rotation. Run `test:selected-team-records` on the API for workflow samples, plans, locks, favorites and mailbox writes.

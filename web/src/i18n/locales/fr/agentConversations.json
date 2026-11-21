@@ -6,10 +6,12 @@
       "Ouvrez <strong>Messages non lus</strong> dans <strong>Canaux</strong> pour voir les messages comptés sur l’onglet.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
-      "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant.",
+      "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant. Demandez à votre assistant de chercher une personne dans la liste à jour des membres de l’équipe.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
-      "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent."
+      "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent.",
+      "Pour appeler un agent, ouvrez sa conversation dans l’équipe sélectionnée et utilisez le bouton d’appel. Pour enregistrer la transcription, vous devez pouvoir publier dans cette conversation.",
+      "Vos favoris affichent les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée."
     ]
   },
   "start": {

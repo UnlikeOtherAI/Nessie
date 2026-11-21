@@ -121,7 +121,7 @@ export const executeClaimedRun = async (
       taskId: context.task.id,
       threadId: context.run.threadId,
     },
-    claimToken,
+    claimToken, deps.atRestEncryptionKeyRing,
   )
   const budget = resolveRunJobBudget(context.agent.runLimits, payload.actorContext)
   // Resolved once per run against the model this run will actually use.

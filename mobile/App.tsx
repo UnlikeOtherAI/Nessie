@@ -81,7 +81,7 @@ import type { NativeShellMessage } from './src/lib/native-shell-message'
 import { handleDictationMessage } from './src/lib/local-dictation'
 import { handleNativeShellMessage } from './src/lib/native-shell-message-handler'
 import { applyNativeTabIndexChange } from './src/lib/native-tab-index-change'
-import { nativeVoiceCallStateScript } from './src/lib/native-voice-call'
+import { nativeVoiceCallStateScript, nativeVoiceStartRefused, type VoicePage } from './src/lib/native-voice-call'
 import { createNativeWebviewActions } from './src/lib/native-webview-actions'
 import {
   dismissNativeNotificationCards,
@@ -166,17 +166,22 @@ const Shell = (): React.JSX.Element => {
   }, (id, outcome) => runScript(linkShareResultScript(id, outcome))), [runScript])
   useEffect(() => () => linkSharer.retire(), [linkSharer])
 
+  const voicePage = useRef<VoicePage | null>(null)
+  const publishVoiceState = useCallback((state: ReturnType<typeof getActiveNativeVoiceCallState>) => {
+    const page = voicePage.current
+    if (!page) return
+    const script = nativeVoiceCallStateScript(state, page, new URL(ADMIN_URL).origin)
+    if (script) runScript(script)
+  }, [runScript])
+
   // The call is native and survives a JS reload; the event stream does not.
   // Republishing the live state on every load is what stops a reload leaving
   // the admin blind while a call is running.
   useEffect(() => {
     if (!isNativeVoiceCallAvailable()) return undefined
-    runScript(nativeVoiceCallStateScript(getActiveNativeVoiceCallState()))
-    const subscription = addNativeVoiceCallStateListener((state) => {
-      runScript(nativeVoiceCallStateScript(state))
-    })
+    const subscription = addNativeVoiceCallStateListener(publishVoiceState)
     return () => subscription?.remove()
-  }, [runScript])
+  }, [publishVoiceState])
 
   // Held in state so every later page load is told the icon in effect through
   // the shell info, not only the page that asked for the change.
@@ -367,6 +372,17 @@ const Shell = (): React.JSX.Element => {
     } catch {
       return
     }
+    if (typeof msg?.type === 'string' && msg.type.startsWith('nessie:voice-call-')) {
+      if (!isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
+      if (msg.type === 'nessie:voice-call-observe') {
+        voicePage.current = msg.ownerKey && msg.generation
+          ? { ownerKey: msg.ownerKey, generation: msg.generation } : null
+        publishVoiceState(getActiveNativeVoiceCallState())
+        return
+      }
+      const page = voicePage.current
+      if (!page || msg.ownerKey !== page.ownerKey || msg.generation !== page.generation) return
+    }
     if (msg.type === 'nessie:external-auth' && msg.callbackUrl === CONSENT_CALLBACK_URL
       && !isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
     if (kelpie.receive(msg, event.nativeEvent.url)) return
@@ -421,13 +437,20 @@ const Shell = (): React.JSX.Element => {
       ),
       reconcileNativeAttention: async (total) => reconcileNativeAttentionPresentation(total),
       replayPendingPushPath,
-      endNativeVoiceCall: () => void endNativeVoiceCall().catch(() => undefined),
+      endNativeVoiceCall: () => void endNativeVoiceCall(msg.ownerKey!).catch(() => undefined),
       runExternalAuth,
       runScript,
       setAppIcon: changeAppIcon,
-      setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted).catch(() => undefined),
-      startNativeVoiceCall: (provisioning) => void startNativeVoiceCall(provisioning)
-        .catch(() => undefined),
+      setNativeVoiceCallMuted: (muted) => void setNativeVoiceCallMuted(muted, msg.ownerKey!).catch(() => undefined),
+      startNativeVoiceCall: (provisioning) => {
+        const page = voicePage.current
+        if (!page) return
+        void startNativeVoiceCall({ ...provisioning, ownerKey: page.ownerKey }).catch(() => {
+          // A late rejection belongs only to the document that placed this call.
+          const state = nativeVoiceStartRefused(page.ownerKey, getActiveNativeVoiceCallState())
+          runScript(nativeVoiceCallStateScript(state, page, new URL(ADMIN_URL).origin))
+        })
+      },
       screenActiveRef,
       setCurrentPath,
       setIndex,
@@ -492,6 +515,7 @@ const Shell = (): React.JSX.Element => {
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            voicePage.current = null
             dictationDocument.current += 1
             kelpie.retire()
             fileExporter.retire()

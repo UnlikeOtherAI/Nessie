@@ -5,10 +5,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import {
-  clearPeopleSearchRosterCache,
-  runPeopleSearchTool,
-} from '../src/run/pa-tools/people.js'
+import { runPeopleSearchTool } from '../src/run/pa-tools/people.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
 const ORGANIZATION_ID = '20000000-0000-4000-8000-000000000001'
@@ -160,7 +157,6 @@ const respondRoster = (url: string): Response => {
 
 test('a UOA-linked team answers from the UOA roster, not local rows', async () => {
   await withUoaEnv(async () => {
-    clearPeopleSearchRosterCache()
     const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
@@ -188,31 +184,27 @@ test('a UOA-linked team answers from the UOA roster, not local rows', async () =
   })
 })
 
-test('the roster is cached briefly per (org, team) across repeated calls', async () => {
+test('people search reflects the current roster on consecutive calls', async () => {
   await withUoaEnv(async () => {
-    clearPeopleSearchRosterCache()
     const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
       externalTeamId: EXTERNAL_TEAM_ID,
     })
     const urls: string[] = []
-    const deps = rosterDeps(urls, respondRoster)
+    const deps = rosterDeps(urls, url => urls.length === 1 ? respondRoster(url) : json({ data: [] }))
 
     const first = await runPeopleSearchTool(makeContext(prisma), 'ada', 10, deps)
     const second = await runPeopleSearchTool(makeContext(prisma), 'lovelace', 10, deps)
 
-    // Two searches, one upstream roster read.
-    assert.equal(urls.length, 1)
+    assert.equal(urls.length, 2)
     assert.match(first.outputPreview, /Ada Lovelace/)
-    assert.match(second.outputPreview, /Ada Lovelace/)
-    assert.match(second.outputPreview, /status=ACTIVE/)
+    assert.doesNotMatch(second.outputPreview, /Ada Lovelace|status=ACTIVE/)
   })
 })
 
 test('an unlinked team keeps the local search and never calls UOA', async () => {
   await withUoaEnv(async () => {
-    clearPeopleSearchRosterCache()
     const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
     const prisma = makePrisma(calls, {
       externalOrgId: null,
@@ -237,7 +229,6 @@ test('an unlinked team keeps the local search and never calls UOA', async () => 
 })
 
 test('a deployment with no UOA credentials keeps the local search', async () => {
-  clearPeopleSearchRosterCache()
   assert.equal(process.env.UOA_DOMAIN, undefined)
   const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
   const prisma = makePrisma(calls, {
@@ -257,7 +248,6 @@ test('a deployment with no UOA credentials keeps the local search', async () => 
 
 test('a failed UOA read reports failure in words — never a local fallback', async () => {
   await withUoaEnv(async () => {
-    clearPeopleSearchRosterCache()
     const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,
@@ -284,7 +274,6 @@ test('a failed UOA read reports failure in words — never a local fallback', as
 
 test('an upstream refusal is also reported, not localized', async () => {
   await withUoaEnv(async () => {
-    clearPeopleSearchRosterCache()
     const calls: PrismaCalls = { localSearches: 0, subjectJoins: [] }
     const prisma = makePrisma(calls, {
       externalOrgId: EXTERNAL_ORG_ID,

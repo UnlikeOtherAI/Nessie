@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Diga-lhe o que deve fazer",
     "items": [
-      "As <strong>Instruções</strong>, no separador <strong>Sobre</strong>, são onde começa cada execução. Diga para que serve o agente, como deve trabalhar e quando deve perguntar. São guardadas como o documento <code>AGENTS.md</code> do agente.",
+      "As <strong>Instruções</strong>, no separador <strong>Sobre</strong>, são onde começa cada execução. Diga para que serve o agente, como deve trabalhar e quando deve perguntar. São guardadas como o documento <code>AGENTS.md</code> do agente. As preferências que o agente aprende numa conversa ficam na memória. Para alterar as instruções permanentes do agente, edite-as aqui.",
       "<strong>Mais opções</strong>, por baixo das instruções, contém <strong>Voz e maneira</strong>: a forma como o agente fala com as pessoas (escolha um estilo, como <strong>Breve e direto</strong>, e depois edite o texto) e a voz com que fala numa chamada. O seu estilo de trabalho fica guardado em <code>personality.md</code>.",
       "<strong>Avançado</strong> → <strong>Documentos</strong> é o espaço de documentos próprio do agente. Coloque aí material de referência, e ele lê-o quando trabalha. Um documento pode ser partilhado de forma mais restrita do que o agente.",
       "Mantenha os segredos fora das instruções e dos documentos: quem pode ler os documentos do agente pode lê-los."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "A sua voz ao telefone",
-    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os números de telefone da equipa configuram-se no Clientes; veja <crm>números de telefone e canais de clientes</crm>."
+    "text": "<strong>Sobre</strong> → <strong>Modelo</strong> → <strong>Mais opções</strong> → <strong>Voz telefónica</strong> escolhe o modelo e a voz com que o agente fala numa chamada telefónica. Os números de telefone da equipa configuram-se no Clientes; veja <crm>números de telefone e canais de clientes</crm>. Nas chamadas com convidados, o agente cumprimenta quem liga sem usar as suas instruções privadas."
   },
   "model": {
     "title": "Escolha o seu modelo",

@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Ona ne yapacağını söyleyin",
     "items": [
-      "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler.",
+      "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler. Ajanın sohbet sırasında öğrendiği tercihler belleğinde kalır. Kalıcı talimatlarını değiştirmek için burada düzenleyin.",
       "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Talimatlarda ve belgelerde gizli bilgileri tutmayın: ajanın belgelerini okuyabilen herkes bunları okuyabilir."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Telefondaki sesi",
-    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın bir telefon görüşmesinde konuşacağı modeli ve sesi seçer. Ekibin telefon numaralarının kendisi Clients’ta kurulur; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>."
+    "text": "<strong>Hakkında</strong> → <strong>Model</strong> → <strong>Diğer seçenekler</strong> → <strong>Telefon sesi</strong>, ajanın bir telefon görüşmesinde konuşacağı modeli ve sesi seçer. Ekibin telefon numaralarının kendisi Clients’ta kurulur; bkz. <crm>telefon numaraları ve müşteri kanalları</crm>. Misafir aramalarında ajan, özel talimatlarını kullanmadan arayan kişiyi selamlar."
   },
   "model": {
     "title": "Modelini seçin",

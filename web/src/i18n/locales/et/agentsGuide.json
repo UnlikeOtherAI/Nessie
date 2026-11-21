@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Ütle talle, mida teha",
     "items": [
-      "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>.",
+      "<strong>Juhised</strong> vahekaardil <strong>Teave</strong> on koht, kus iga käitus algab. Ütle, milleks agent on, kuidas ta peaks töötama ja millal ta peaks küsima. Need salvestatakse agendi dokumendina <code>AGENTS.md</code>. Vestluses õpitud eelistused jäävad mällu. Agendi püsijuhiseid saad muuta siin.",
       "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
       "Hoia saladused juhistest ja dokumentidest eemal: igaüks, kes saab agendi dokumente lugeda, saab neid lugeda."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Tema hääl telefonis",
-    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefonihääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse Klientides; vaata <crm>telefoninumbrid ja kliendikanalid</crm>."
+    "text": "<strong>Teave</strong> → <strong>Mudel</strong> → <strong>Rohkem valikuid</strong> → <strong>Telefonihääl</strong> valib mudeli ja hääle, millega agent telefonikõnes räägib. Meeskonna telefoninumbrid ise seadistatakse Klientides; vaata <crm>telefoninumbrid ja kliendikanalid</crm>. Külalise kõnele vastates tervitab agent helistajat oma privaatseid juhiseid kasutamata."
   },
   "model": {
     "title": "Vali tema mudel",

@@ -5,7 +5,7 @@ import { createRunContextController } from '../../src/run/execute/context-contro
 import { readContextView } from '../../src/run/execute/context-state-store.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { buildModelPrompt } from '../../src/run/execute/prompt.js'
-import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
+import { coverProviderInputComponent as cover, providerInputOriginOf } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -37,22 +37,35 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
         const context = await loadRunContext(prisma, seeded.payload)
         assert(context)
         let controller = await createRunContextController(pipeline.deps, seeded.payload, context)
+        const email = 'The Friday meeting starts at 10.'
+        const roomUpdate = 'The room was changed to Elm.'
         const input = buildModelPrompt([
           { role: 'user', content: 'Reply with PREVIOUS_Ω.' },
           { role: 'assistant', content: 'The previous run failed.', applicationNotice: true },
           { role: 'user', content: 'OLD_HISTORY '.repeat(2400) },
           { role: 'assistant', content: 'OLD_REPLY '.repeat(2400) },
           { role: 'user', content: current },
-        ], context, current, null, { now: new Date('2026-10-08T03:00:00Z') })
+        ], context, current, null, { now: new Date('2026-10-08T03:00:00Z'), emailConversation: email })
+        input.push(cover({ role: 'user', content: roomUpdate }, 'conversation_update'))
         let messages = await controller.prepare(input)
         assert.deepEqual(plain(messages), plain(input), 'retention cannot reorder the provider prompt')
         assert.deepEqual(plain(await context.admitProviderContext!(messages)), plain(messages),
           'the final provider admission retains the same request order')
-        assert.equal(messages.at(-1)?.content, current, 'the newest request closes initial inference input')
+        assert.equal(messages.at(-2)?.content, current)
+        assert.equal(messages.at(-1)?.content, roomUpdate)
         assert(contentIndex(messages, 'Reply with PREVIOUS_Ω.') < contentIndex(messages, current))
         const first = (await readContextView(prisma, seeded.runId))!
-        assert.equal(first.manifest.blocks.at(-1)?.kind, 'request')
-        assert.equal(first.manifest.blocks.at(-1)?.retention, 'protected')
+        const requests = first.manifest.blocks.filter(block => block.kind === 'request')
+        assert.equal(requests.length, 1)
+        assert.deepEqual(requests[0]?.messages, [{ role: 'user', content: current }])
+        assert.equal(requests[0]?.retention, 'protected')
+        for (const content of [email, roomUpdate]) {
+          const material = first.manifest.blocks.find(block => block.messages[0]?.content === content)
+          assert(material)
+          assert.equal(material.trust, 'source')
+          assert.equal(material.kind, 'exchange')
+          assert.equal(material.retention, 'editable')
+        }
 
         const progress = 'I am working on the current request.'
         messages.push(cover({ role: 'assistant', content: progress }, 'assistant_output'),
@@ -67,7 +80,14 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
 
         // This re-creates the controller from the JSONB-backed view, as takeover does.
         controller = await createRunContextController(pipeline.deps, seeded.payload, context)
-        assert.deepEqual(plain(await controller.restore() ?? []), plain(messages))
+        const recovered = await controller.restore()
+        assert(recovered)
+        assert.deepEqual(plain(recovered), plain(messages))
+        for (const content of [email, roomUpdate]) {
+          const source = recovered.find(message => message.content === content)
+          assert(source)
+          assert.equal(providerInputOriginOf(source), 'conversation_update')
+        }
         const target = protectedBefore.flatMap(block => block.messages)
           .reduce((sum, message) => sum + Math.ceil((message.content?.length ?? 0) / 4) + 4, 0) + 1800
         messages = await controller.maintain(messages, target,

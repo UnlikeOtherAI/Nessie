@@ -25,41 +25,6 @@ import { clampLimit, formatSection } from './tool-output.js'
  * honest error.
  */
 
-const ROSTER_CACHE_TTL_MS = 60_000
-const ROSTER_CACHE_MAX_ENTRIES = 50
-
-type RosterCacheEntry = {
-  expiresAt: number
-  members: TeamMemberRecord[]
-}
-
-// Agent runs ask repeatedly within one conversation; one short-lived roster
-// per (org, UOA org, UOA team) keeps that from becoming a UOA call per turn.
-const rosterCache = new Map<string, RosterCacheEntry>()
-
-export const clearPeopleSearchRosterCache = (): void => {
-  rosterCache.clear()
-}
-
-const readRosterCached = async (
-  organizationId: string,
-  team: UoaRosterTeam,
-  uoaSubject: string,
-  deps: UoaRosterDeps,
-): Promise<TeamMemberRecord[]> => {
-  const key = `${organizationId}:${team.externalOrgId}:${team.externalTeamId}:${uoaSubject}`
-  const cached = rosterCache.get(key)
-  if (cached && cached.expiresAt > Date.now()) return cached.members
-  const members = (await listTeamMembers(team, { limit: 100, status: 'ACTIVE' }, deps)).items
-  rosterCache.delete(key)
-  if (rosterCache.size >= ROSTER_CACHE_MAX_ENTRIES) {
-    const oldest = rosterCache.keys().next().value
-    if (oldest !== undefined) rosterCache.delete(oldest)
-  }
-  rosterCache.set(key, { expiresAt: Date.now() + ROSTER_CACHE_TTL_MS, members })
-  return members
-}
-
 const matchesQuery = (member: TeamMemberRecord, query: string): boolean =>
   (member.displayName ?? '').toLowerCase().includes(query)
   || (member.email ?? '').toLowerCase().includes(query)
@@ -78,14 +43,7 @@ const searchUoaRoster = async (
       context.actorContext.actionContext.uoaIdentity,
       deps,
     )
-    const subject = context.actorContext.actionContext.uoaIdentity?.subject
-    if (!subject) throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
-    roster = await readRosterCached(
-      context.channel.organizationId,
-      team,
-      subject,
-      subjectDeps,
-    )
+    roster = (await listTeamMembers(team, { limit: 100, status: 'ACTIVE' }, subjectDeps)).items
   } catch (error) {
     if (
       error instanceof UoaRosterUnavailableError

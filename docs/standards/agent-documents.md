@@ -123,11 +123,9 @@ The quiet-session collapse, pinned-version protection and explicit sealing
 rules above apply to both fields.
 What the Design Assistant writes into them is a proposal on the fields until
 the person applies it. An agent tool may read those
-files but cannot revise, restore or publish them, even in its own home. The
-one other writer is post-run learning: a private agent's owner's stated working
-preference is merged under `## Learned preferences` as a new version through
-the same `writeCanonicalAgentCore` and field authority, recorded as that owner
-([disclosure boundaries](disclosure-boundaries.md) → "Learning after a run").
+files but cannot revise, restore or publish them, even in its own home.
+Post-run learning files inferred preferences in memory. An authorized person
+edits the standing instructions through the agent page or Knowledge.
 The complete files remain stored when they exceed the configured core budget;
 the surface reports the estimate and a new or resumed run refuses with an
 actionable request to shorten them. Mandatory instructions are never silently

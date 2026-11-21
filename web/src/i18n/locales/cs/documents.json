@@ -156,7 +156,7 @@
         "Stiskněte <strong>Hotovo</strong>. Hned to uvidí v <strong>Sdíleno se mnou</strong>; nikdo to schvalovat nemusí."
       ],
       "after": [
-        "Někdo, kdo může váš dokument upravovat, ho stále nemůže sdílet, přesouvat, zveřejnit ani smazat. Jeho změny se uloží jako verze pod jeho jménem a zveřejníte je vy. Sdílení složky sdílí vše v ní, včetně toho, co se do ní přidá později. Sdílené dokumenty se nezobrazují ve vyhledávání druhé osoby."
+        "Někdo, kdo může váš dokument upravovat, ho stále nemůže sdílet, přesouvat, zveřejnit ani smazat. Jeho změny se uloží jako verze pod jeho jménem a zveřejníte je vy. Sdílení složky zahrnuje i později přidané položky. Sdílení spravujete v týmu, kterému dokument patří. Příjemci vidí jen dokumenty a názvy složek, ke kterým mají přístup. Sdílené dokumenty se nezobrazují ve vyhledávání druhé osoby."
       ]
     },
     "links": {

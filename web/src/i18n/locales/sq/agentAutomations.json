@@ -57,7 +57,7 @@
     "title": "Ekzekutoni, pezulloni ose rregulloni një aktivizues",
     "items": [
       "<strong>Ekzekuto tani</strong> e nis menjëherë. Shtypni emrin e aktivizuesit për të hapur faqen e tij, ku ekzekutimi shfaqet te <strong>Dërgesat e fundit</strong>.",
-      "<strong>Pezullo</strong> e ndalon deri sa të shtypni <strong>Vazhdo</strong>. <strong>Redakto</strong> e ndryshon.",
+      "<strong>Pezullo</strong> e ndalon deri sa të shtypni <strong>Vazhdo</strong>. <strong>Redakto</strong> e ndryshon. Nëse pezulloni një aktivizues për dokumentet, shqyrtimet në radhë nuk fillojnë. Kur orari arrin kohën e caktuar të përfundimit, detyra e fundit e planifikuar mund të kryhet ende.",
       "Një orar i vendosur për të ekzekutuar një herë zhvendoset te <strong>E kryer</strong> kur të ketë kaluar koha e tij: një rresht me kohën kur ekzekutoi dhe si përfundoi. Shtypni rreshtin për ta hapur. Për ta ekzekutuar sërish, shtypni <strong>Redakto</strong> në faqen e tij dhe jepini një kohë të re; kthehet mes orareve aktive.",
       "Në skedën <strong>Aktivizuesit</strong> të një agjenti, aktivizuesit aktivë shfaqen gjithmonë të gjithë, mbi ata të kryer. Lista e të kryerve ndahet në faqe; ndryshoni faqet në fund. Te <strong>Automatizimet</strong>, filtri <strong>E kryer</strong> i shfaq ato për gjithë ekipin.",
       "<strong>Fshi aktivizuesin</strong> e heq përgjithmonë. Një aktivizues që ka ekzekutuar tashmë nuk mund të fshihet; pezulloeni në vend të kësaj.",
@@ -82,7 +82,7 @@
       "Një ekzekutim i programuar raporton vetëm kur ka diçka për të thënë. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa publikuar.",
       "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt dhe publikojnë vetëm në bisedën tuaj me të.",
       "Agjentët e integruar nuk mbajnë aktivizues të tyre; pyetni Asistentin tuaj personal ose një nga agjentët tuaj.",
-      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>.",
+      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur.",
       "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
     ]
   },

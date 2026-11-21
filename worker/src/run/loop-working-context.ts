@@ -31,7 +31,7 @@ export const createLoopTranscript = (input: AgenticLoopInput): ProviderMessage[]
       : deriveProviderInputComponent(message, redacted, 'secret_redaction')
   })
   if (!input.resume && input.preparedToolCalls?.length) messages.push(coverProviderInputComponent(
-    { content: null, role: 'assistant', toolCalls: input.preparedToolCalls }, 'prepared_action'))
+    redactMessageContent({ content: null, role: 'assistant', toolCalls: input.preparedToolCalls }), 'prepared_action'))
   return messages
 }
 

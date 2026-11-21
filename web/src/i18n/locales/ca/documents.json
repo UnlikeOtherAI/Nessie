@@ -156,7 +156,7 @@
         "Prem <strong>Fet</strong>. Ho veu de seguida a <strong>Compartits amb mi</strong>; ningú no l'ha d'aprovar."
       ],
       "after": [
-        "Algú que pot editar el teu document encara no el pot compartir, moure, publicar ni suprimir. Els seus canvis es desen com a versions amb el seu nom, i tu els publiques. Compartir una carpeta comparteix tot el que hi ha dins, inclòs el que s'hi afegeixi més tard. Els documents compartits no apareixen a la cerca de l'altra persona."
+        "Algú que pot editar el teu document encara no el pot compartir, moure, publicar ni suprimir. Els seus canvis es desen com a versions amb el seu nom, i tu els publiques. En compartir una carpeta, també es comparteix el contingut que s’hi afegeix més endavant. Gestiona l’accés des de l’equip al qual pertany el document. Els destinataris només veuen els documents i els noms de les carpetes als quals tenen accés. Els documents compartits no apareixen a la cerca de l'altra persona."
       ]
     },
     "links": {

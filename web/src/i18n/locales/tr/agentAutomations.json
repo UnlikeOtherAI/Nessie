@@ -57,7 +57,7 @@
     "title": "Bir tetikleyiciyi çalıştırın, duraklatın ya da düzeltin",
     "items": [
       "<strong>Şimdi çalıştır</strong> onu hemen başlatır. Tetikleyicinin adına basarak sayfasını açın; çalıştırma orada <strong>Son teslimatlar</strong> altında görünür.",
-      "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir.",
+      "<strong>Duraklat</strong>, siz <strong>Sürdür</strong>’e basana kadar durdurur. <strong>Düzenle</strong> tetikleyiciyi değiştirir. Belge tetikleyicisini duraklattığınızda sıradaki incelemeler başlamaz. Bir zamanlama belirlenen bitiş saatine ulaştığında planlanan son görev yine de çalışabilir.",
       "Bir kez çalışacak şekilde ayarlanan bir zamanlama, zamanı geçince <strong>Tamamlananlar</strong> altına taşınır: ne zaman çalıştığını ve nasıl sonuçlandığını gösteren tek bir satır. Açmak için satıra basın. Yeniden çalıştırmak için sayfasında <strong>Düzenle</strong>’ye basıp yeni bir zaman verin; etkin zamanlamalar arasına geri döner.",
       "Bir ajanın <strong>Tetikleyiciler</strong> sekmesinde etkin tetikleyiciler her zaman tamamlananların üstünde hepsi gösterilir. Tamamlananlar listesi sayfalara bölünür; sayfa değiştirmek için en altı kullanın. <strong>Otomasyonlar</strong> bölümünde <strong>Tamamlananlar</strong> filtresi bunları tüm ekip için gösterir.",
       "<strong>Tetikleyiciyi sil</strong> onu kalıcı olarak kaldırır. Daha önce çalışmış bir tetikleyici silinemez; onun yerine duraklatın.",
@@ -82,7 +82,7 @@
       "Zamanlanmış bir çalıştırma yalnızca istisnaları bildirir. Yeni bir şey yoksa ajan mesaj göndermeden tamamlanabilir.",
       "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir ve yalnızca onunla olan kendi sohbetinizde mesaj gönderir.",
       "Yerleşik ajanların kendilerine ait tetikleyicileri yoktur; bunun yerine Kişisel Asistan’ınıza ya da ajanlarınızdan birine sorun.",
-      "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur.",
+      "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın.",
       "Sohbetler, onaylar ve bir çalıştırmayı durdurma konusunda bkz. <conversations>bir ajanla çalışmak</conversations>."
     ]
   },

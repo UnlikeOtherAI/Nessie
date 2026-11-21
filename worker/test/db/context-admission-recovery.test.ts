@@ -67,7 +67,7 @@ runDatabaseTest('a post-admission failure resumes the exact closed tool exchange
       let controller = await createRunContextController(pipeline.deps, seeded.payload, context)
       const writer = createCrashCheckpointWriter(pipeline.prisma, { agentId: scope.agentId,
         organizationId: scope.organizationId, rootMessageId: null, runId: seeded.runId,
-        taskId: seeded.taskId, threadId: seeded.threadId }, claim.token)
+        taskId: seeded.taskId, threadId: seeded.threadId }, claim.token, pipeline.deps.atRestEncryptionKeyRing)
       let executions = 0
       let inferences = 0
       let auditWrites = 0
@@ -104,7 +104,7 @@ runDatabaseTest('a post-admission failure resumes the exact closed tool exchange
       await assert.rejects(runAgenticLoop(input), error => error === failure)
       const admitted = await readContextView(pipeline.prisma, seeded.runId)
       assert(admitted?.manifest.blocks.some(block => block.messages.some(message => message.role === 'tool')))
-      const resume = await loadCrashCheckpoint(pipeline.prisma, seeded.runId)
+      const resume = await loadCrashCheckpoint(pipeline.prisma, seeded.runId, pipeline.deps.atRestEncryptionKeyRing)
       assert(resume)
       assert.equal(resume.pendingToolCalls, null, 'the durable checkpoint resumes after the closed batch')
       const originalResult = resume.messages.find(message => message.role === 'tool')

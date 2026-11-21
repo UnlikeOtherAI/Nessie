@@ -590,7 +590,7 @@ remembered selection and preserved source credential, explicit target switching,
 local-mode controls, shared renewal mapping and admin mutation replay fences.
 The existing real-app headless recovery flow remains local only; prove denied B
 is retired while A renewal is held/unavailable, then only fresh A can activate.
-See [selected-team recovery](selected-team-admission.md).
+See [selected-team recovery](selected-team-admission.md) and [saved agent data checks](selected-team-admission.md#saved-agent-data).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 

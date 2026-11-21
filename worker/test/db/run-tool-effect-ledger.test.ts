@@ -155,14 +155,12 @@ const stopWhenScheduleRecorded = async (
   runId: string,
   abort: AbortController,
 ): Promise<void> => {
+  const { loadCrashCheckpoint } = await import('../../src/run/execute/crash-checkpoint.js')
   const deadline = Date.now() + 30_000
   while (Date.now() < deadline) {
-    const rows = await harnessed.pipeline.pool.query<{ recorded: boolean }>(
-      `SELECT (crash_state -> 'toolResults' -> $2) IS NOT NULL AS recorded
-         FROM run_checkpoints WHERE run_id = $1::uuid`,
-      [runId, SCHEDULE_CALL_ID],
-    )
-    if (rows.rows[0]?.recorded === true) {
+    const { prisma, deps } = harnessed.pipeline
+    const checkpoint = await loadCrashCheckpoint(prisma, runId, deps.atRestEncryptionKeyRing)
+    if (checkpoint?.toolResults[SCHEDULE_CALL_ID]) {
       abort.abort()
       return
     }

@@ -1,3 +1,5 @@
+import { readTeamContentContext, isCurrentTeamContent, type TeamContentContext } from '../../lib/team-content-context'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { useEffect, useState } from 'react'
 
 import type { VoiceCallState } from './voice-call-client'
@@ -28,8 +30,7 @@ type NativeVoiceCallState = {
 
 type NativeVoiceWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
-  __nessieNativeShell?: { voiceCall?: boolean }
-  __nessieNativeVoiceCallState?: NativeVoiceCallState
+  __nessieNativeShell?: { scopedVoiceCall?: boolean }
 }
 
 const IDLE: NativeVoiceCallState = {
@@ -53,7 +54,7 @@ const IDLE: NativeVoiceCallState = {
 export const isNativeVoiceCallShell = (): boolean => {
   if (typeof window === 'undefined') return false
   const shell = window as NativeVoiceWindow
-  return 'ReactNativeWebView' in shell && shell.__nessieNativeShell?.voiceCall === true
+  return 'ReactNativeWebView' in shell && shell.__nessieNativeShell?.scopedVoiceCall === true
 }
 
 const post = (message: Record<string, unknown>): void => {
@@ -70,43 +71,42 @@ export type NativeVoiceCallProvisioning = {
   agentName: string
 }
 
-export const handOffCallToNative = (provisioning: NativeVoiceCallProvisioning): void => {
-  post({ type: 'nessie:voice-call-start', voiceCall: provisioning })
+const postForCaller = (context: TeamContentContext, message: Record<string, unknown>): void => {
+  if (context.key && isCurrentTeamContent(context)) {
+    post({ ...message, ownerKey: context.key, generation: context.generation })
+  }
 }
 
-export const endNativeCall = (): void => {
-  post({ type: 'nessie:voice-call-end' })
+export const handOffCallToNative = (provisioning: NativeVoiceCallProvisioning, context: TeamContentContext): void => {
+  postForCaller(context, { type: 'nessie:voice-call-start', voiceCall: { ...provisioning, ownerKey: context.key } })
 }
 
-export const setNativeCallMuted = (muted: boolean): void => {
-  post({ type: 'nessie:voice-call-mute', muted })
-}
+export const endNativeCall = (context: TeamContentContext): void => postForCaller(context, { type: 'nessie:voice-call-end' })
 
-/**
- * Mirrors the native call's state into React.
- *
- * Seeded from the global the shell writes alongside each event, not only from
- * the events: a reload remounts this hook mid-call, and the first event after
- * that could be minutes away.
- */
+export const setNativeCallMuted = (muted: boolean, context: TeamContentContext): void =>
+  postForCaller(context, { type: 'nessie:voice-call-mute', muted })
+
 export const useNativeVoiceCallState = (): NativeVoiceCallState => {
-  const [state, setState] = useState<NativeVoiceCallState>(
-    () => (typeof window === 'undefined'
-      ? IDLE
-      : (window as NativeVoiceWindow).__nessieNativeVoiceCallState ?? IDLE),
-  )
-
+  const context = useTeamContentContext()
+  const [snapshot, setSnapshot] = useState<{ context: TeamContentContext; state: NativeVoiceCallState } | null>(null)
   useEffect(() => {
+    if (!context.key) return
     const onState = (event: Event): void => {
-      const detail = (event as CustomEvent<NativeVoiceCallState>).detail
-      if (detail) setState(detail)
+      const state = (event as CustomEvent<NativeVoiceCallState & { ownerKey: string }>).detail
+      if (isCurrentTeamContent(context) && state?.ownerKey === context.key) setSnapshot({ context, state })
     }
     window.addEventListener(NATIVE_VOICE_CALL_STATE_EVENT, onState)
-    setState((window as NativeVoiceWindow).__nessieNativeVoiceCallState ?? IDLE)
-    return () => window.removeEventListener(NATIVE_VOICE_CALL_STATE_EVENT, onState)
-  }, [])
-
-  return state
+    const observe = () => {
+      if (isNativeVoiceCallShell()) postForCaller(context, { type: 'nessie:voice-call-observe' })
+    }
+    window.addEventListener('nessie:native-shell-info', observe)
+    observe()
+    return () => {
+      window.removeEventListener('nessie:native-shell-info', observe)
+      window.removeEventListener(NATIVE_VOICE_CALL_STATE_EVENT, onState)
+    }
+  }, [context])
+  return snapshot && snapshot.context === readTeamContentContext() ? snapshot.state : IDLE
 }
 
 /**

@@ -49,6 +49,7 @@ export const KnowledgeWorkspace = ({
   scope = { kind: 'org' },
 }: KnowledgeWorkspaceProps = {}) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: tFinder } = useTranslation('knowledgeFinder')
   const { pathname } = useLocation()
   // Where the Finder opens is decided once, here, and handed to the Finder and
   // to the document beside it. Both read the view from the address with this
@@ -58,7 +59,7 @@ export const KnowledgeWorkspace = ({
   const [view] = useTabParam('view', FINDER_VIEWS, defaultView)
   const {
     activeProductView,
-    selectedSpace,
+    selectedSpace, sharedItemAccess,
     selectedSpaceId,
     pagePath,
     openPageId,
@@ -98,13 +99,14 @@ export const KnowledgeWorkspace = ({
     : depth > 0 ? t('backToParentPage') : t('backToSpace')
 
   const canWrite = selectedSpace?.canWrite ?? false
+  const canEditItem = canWrite || sharedItemAccess === 'edit'
   const canManageAccess = selectedSpace?.canManageAccess ?? false
   const projectRootSelected = selectedSpace?.metadata?.projectDocuments === true
   const projectsQuery = useProjects(projectRootSelected)
   const projectRootName = projectRootSelected
     ? projectsQuery.data?.find((project) => project.id === selectedSpace?.projectId)?.name ?? t('project')
     : undefined
-  const spaceDisplayName = projectRootName ?? selectedSpace?.name ?? t('documents')
+  const spaceDisplayName = sharedItemAccess ? tFinder('sharedWithMe') : projectRootName ?? selectedSpace?.name ?? t('documents')
   // A space administrator must retain the settings doorway after enabling
   // writeRestricted, even when that switch removes ordinary content writes.
   const canManage = (canWrite && (canManageSpace ?? true)) || canManageAccess
@@ -113,7 +115,7 @@ export const KnowledgeWorkspace = ({
   // wider layouts the Finder owns document placement: Tree keeps it in the
   // reading pane beside the hierarchy, while Columns and List cover their
   // browser with the same document surface.
-  const editorOpen = Boolean(editor) && canWrite
+  const editorOpen = Boolean(editor) && canEditItem
   // A seeded Knowledge directory shares selection with the live space, but
   // must not claim its document before that space's folder stages mount.
   const documentOpen = ownsKnowledgeDocumentStage(pathname) && Boolean(current) && (stacked || !editorOpen)
@@ -147,11 +149,11 @@ export const KnowledgeWorkspace = ({
       packageFilesInMenu={view === 'tree' && !stacked}
       bodyQuery={fullPageQuery}
       breadcrumbPages={breadcrumbPages}
-      canWrite={canWrite}
+      canWrite={canEditItem}
       fullPage={fullPage}
       // Tree keeps the hierarchy beside the document, so a Back button in the
       // document's header would duplicate the navigation already on screen.
-      onBack={stacked || view === 'tree' ? undefined : closeDocument}
+      onBack={stacked || (view === 'tree' && !sharedItemAccess) ? undefined : closeDocument}
       page={current}
       selectedSpaceId={selectedSpaceId}
       spaceName={spaceDisplayName}

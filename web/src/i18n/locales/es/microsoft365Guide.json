@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie pregunta antes de cambiar nada",
     "text": [
-      "Crear un evento de Outlook, enviar un mensaje de Teams, publicar en un canal, añadir filas y cambiar celdas esperan tu aprobación. La tarjeta muestra qué se enviará o escribirá, y aprobar ejecuta exactamente eso. Si lo rechazas o la solicitud caduca, no se envía ni cambia nada."
+      "Crear un evento de Outlook, enviar un mensaje de Teams, publicar en un canal, añadir filas y cambiar celdas esperan tu aprobación. La tarjeta muestra qué se enviará o escribirá, y aprobar ejecuta exactamente eso. Si lo rechazas o la solicitud caduca, no se envía ni cambia nada. Antes de aprobar una publicación en un canal de Teams, comprueba en la tarjeta tanto el equipo como el canal."
     ]
   },
   "words": {

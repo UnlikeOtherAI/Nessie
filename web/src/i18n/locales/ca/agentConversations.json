@@ -6,10 +6,12 @@
       "Obriu <strong>Missatges sense llegir</strong> a <strong>Canals</strong> per veure els missatges que compta la pestanya.",
       "A <strong>Canals</strong>, cada secció plegada mostra el nombre total d’elements pendents de llegir que conté.",
       "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
-      "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent.",
+      "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent. Demana al teu assistent que busqui algú a la llista actual de membres de l’equip.",
       "Cada agent amb què parles té les seves converses sota el seu nom al menú. <strong>Conversa nova</strong> n'inicia una altra.",
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
-      "En un canal, escriu <strong>@</strong> i el nom de l'agent."
+      "En un canal, escriu <strong>@</strong> i el nom de l'agent.",
+      "Per trucar a un agent, obre la conversa amb ell a l’equip seleccionat i prem el botó de trucada. Per desar la transcripció, cal que tinguis permís per publicar en aquella conversa.",
+      "Als preferits hi veuràs les persones, els agents i les sales als quals tens accés a l’equip seleccionat."
     ]
   },
   "start": {

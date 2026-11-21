@@ -6,10 +6,12 @@
       "Öffnen Sie unter <strong>Kanäle</strong> den Eintrag <strong>Ungelesene Nachrichten</strong>, um die Nachrichten hinter der Zahl auf dem Tab zu sehen.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
-      "<strong>Personal Assistant</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten.",
+      "<strong>Personal Assistant</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten. Bitten Sie Ihren Assistenten, jemanden in der aktuellen Mitgliederliste des Teams zu suchen.",
       "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> startet eine weitere.",
       "Auf der Seite eines Agenten: <strong>Unterhaltung öffnen</strong>.",
-      "In einem Kanal geben Sie <strong>@</strong> und den Namen des Agenten ein."
+      "In einem Kanal geben Sie <strong>@</strong> und den Namen des Agenten ein.",
+      "Um einen Agenten anzurufen, öffnen Sie sein Gespräch im ausgewählten Team und klicken Sie auf die Anruftaste. Das Transkript lässt sich nur speichern, wenn Sie dort Beiträge schreiben dürfen.",
+      "Ihre Favoriten zeigen Personen, Agenten und Räume, auf die Sie im ausgewählten Team Zugriff haben."
     ]
   },
   "start": {

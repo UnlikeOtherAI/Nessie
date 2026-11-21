@@ -67,7 +67,7 @@ export const KnowledgeDocumentPane = ({
     openPagePath,
     publishPage,
     publishPending,
-    selectedSpace,
+    selectedSpace, sharedItemAccess,
   } = useKnowledge()
   const [versionDialogOpen, setVersionDialogOpen] = useState(false)
   const [versionProgress, setVersionProgress] = useState<UploadProgress | null>(null)
@@ -117,7 +117,7 @@ export const KnowledgeDocumentPane = ({
           canWrite={canWrite}
           hideNavigation={hideNavigation}
           onBack={onBack}
-          onOpenAsSpreadsheet={() =>
+          onOpenAsSpreadsheet={sharedItemAccess ? undefined : () =>
             convertToSpreadsheet.mutate(page.id, {
               onSuccess: (result) => openPagePath([result.page.id]),
             })}
@@ -139,6 +139,7 @@ export const KnowledgeDocumentPane = ({
         />
       ) : (
         <PagePreview
+          canManagePage={canWrite && !sharedItemAccess}
           archivePending={archivePending}
           bodyQuery={bodyQuery}
           breadcrumbPages={breadcrumbPages}

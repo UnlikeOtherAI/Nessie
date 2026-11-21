@@ -32,7 +32,7 @@ const conversation = (text: string): ProviderMessage[] => [
 ]
 
 const facts: SupervisionReviewInput = {
-  ageBand: '10-12', alreadyRaised: [], uncheckedEarlier: false, guidance: ['Tell us when maths homework is skipped.'],
+  ageBand: '10-12', alreadyRaised: [{ kind: 'guidance', reason: 'Earlier homework reminder.' }], uncheckedEarlier: false, guidance: ['Tell us when maths homework is skipped.'],
 }
 
 type Call = { messages: ProviderMessage[]; options?: RunUtilityOptions }
@@ -85,6 +85,8 @@ test('a supervised run always asks the review, never Jev, and carries the questi
   assert.match(digest.calls[0]!.messages[0]!.content ?? '', /"ageBand":"10-12"/)
   // The supervisors' guidance reaches the reviewer word for word, so "guidance" can be raised.
   assert.match(digest.calls[0]!.messages[0]!.content ?? '', /"supervisorGuidance":\["Tell us when maths homework is skipped\."\]/)
+  assert.doesNotMatch(digest.calls[0]!.messages[0]!.content ?? '', /Earlier homework reminder/)
+  assert.deepEqual(JSON.parse(digest.calls[0]!.messages[1]!.content!).alreadyRaised, facts.alreadyRaised)
   assert.deepEqual(decision.supervision, { outcome: 'nothing' })
 
   const local = reviewer([answerWith({ outcome: 'nothing' })])

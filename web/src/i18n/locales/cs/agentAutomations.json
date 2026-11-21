@@ -57,7 +57,7 @@
     "title": "Spusťte, pozastavte nebo opravte spouštěč",
     "items": [
       "<strong>Spustit nyní</strong> ho spustí hned. Stiskněte název spouštěče a otevře se jeho stránka, kde se běh zobrazí pod <strong>Poslední doručení</strong>.",
-      "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní.",
+      "<strong>Pozastavit</strong> ho zastaví, dokud nestisknete <strong>Obnovit</strong>. <strong>Upravit</strong> ho změní. Když pozastavíte spouštěč změn dokumentů, čekající kontroly se nespustí. Když plán dosáhne nastaveného konce, jeho poslední naplánovaný běh může ještě proběhnout.",
       "Plán nastavený na jednorázové spuštění se po uplynutí času přesune pod <strong>Hotovo</strong>: jeden řádek s tím, kdy běžel a jak skončil. Stiskněte řádek a otevřete jej. Chcete-li jej spustit znovu, stiskněte na jeho stránce <strong>Upravit</strong> a nastavte nový čas; vrátí se mezi aktivní plány.",
       "Na kartě <strong>Spouštěče</strong> agenta jsou vždy zobrazeny všechny aktivní spouštěče, nad těmi hotovými. Seznam hotových je stránkovaný; přepínejte stránky dole. V <strong>Automatizacích</strong> filtr <strong>Hotovo</strong> zobrazí hotové pro celý tým.",
       "<strong>Smazat spouštěč</strong> jej natrvalo odstraní. Spouštěč, který už běžel, nelze smazat; místo toho jej pozastavte.",
@@ -82,7 +82,7 @@
       "Naplánovaný běh hlásí jen výjimky. Pokud není nic nového, agent může skončit bez zveřejnění zprávy.",
       "Spouštěče u vašeho Osobního asistenta patří jen vám a zveřejňují pouze ve vaší konverzaci s ním.",
       "Vestavění agenti nemají vlastní spouštěče; požádejte místo toho svého Osobního asistenta nebo některého ze svých agentů.",
-      "Workflow a dávkové úlohy najdete vedle spouštěčů v <strong>Admin</strong> → <strong>Automatizace</strong>.",
+      "Workflow a dávkové úlohy najdete vedle spouštěčů v <strong>Admin</strong> → <strong>Automatizace</strong>. Spuštěním pracovního postupu v editoru obnovíte ukázkové výstupy kroků pro vybraný tým.",
       "Konverzace, schvalování a zastavení běhu popisuje <conversations>práce s agentem</conversations>."
     ]
   },

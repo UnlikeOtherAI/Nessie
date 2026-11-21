@@ -57,7 +57,7 @@
     "title": "Pokrenite, pauzirajte ili popravite okidač",
     "items": [
       "<strong>Pokreni sada</strong> ga odmah pokreće. Pritisnite naziv okidača da otvorite njegovu stranicu, gdje se izvršavanje pojavljuje pod <strong>Nedavne isporuke</strong>.",
-      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> mijenja okidač.",
+      "<strong>Pauziraj</strong> ga zaustavlja dok ne pritisnete <strong>Nastavi</strong>. <strong>Uredi</strong> mijenja okidač. Kada pauzirate okidač za dokumente, pregledi koji čekaju u redu neće početi. Kada raspored dođe do zadanog vremena završetka, posljednji zakazani zadatak još se može izvršiti.",
       "Raspored postavljen za jednokratno izvršavanje prelazi pod <strong>Završeno</strong> kada prođe njegovo vrijeme: jedan red sa tim kada je izvršen i kako je završio. Pritisnite red da ga otvorite. Da ga ponovo pokrenete, pritisnite <strong>Uredi</strong> na njegovoj stranici i zadajte novo vrijeme; vraća se među aktivne rasporede.",
       "Na kartici <strong>Okidači</strong> agenta aktivni okidači uvijek se prikazuju svi, iznad završenih. Lista završenih je podijeljena na stranice; mijenjajte stranice pri dnu. U <strong>Automatizacijama</strong>, filter <strong>Završeno</strong> ih prikazuje za cijeli tim.",
       "<strong>Obriši okidač</strong> ga trajno uklanja. Okidač koji se već pokrenuo ne može se obrisati; umjesto toga ga pauzirajte.",
@@ -82,7 +82,7 @@
       "Zakazano pokretanje izvještava samo kad ima nešto važno. Kad nema ničega novog, agent može završiti bez objave.",
       "Okidači na vašem Personalnom asistentu su samo vaši i objavljuju samo u vašem razgovoru s njim.",
       "Ugrađeni agenti nemaju vlastite okidače; zamolite svog Personalnog asistenta ili nekog od svojih agenata.",
-      "Tokovi rada i serijski poslovi nalaze se pored okidača, pod <strong>Admin</strong> → <strong>Automatizacije</strong>.",
+      "Tokovi rada i serijski poslovi nalaze se pored okidača, pod <strong>Admin</strong> → <strong>Automatizacije</strong>. Pokrenite radni tok u uređivaču da osvježite primjere izlaznih podataka koraka za odabrani tim.",
       "Za razgovore, odobrenja i zaustavljanje pokretanja pogledajte <conversations>rad s agentom</conversations>."
     ]
   },

@@ -1,7 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { LoopResumeState } from '../loop-resume.js'
-import { decodeCrashArchive, encodeCrashState } from './crash-state-codec.js'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { checkpointPurpose, decodeCrashState, encodeCrashState } from './crash-state-codec.js'
 
 // The third kind of checkpoint (horizontal scaling, phase 3.1).
 //
@@ -68,8 +69,9 @@ export const persistCrashCheckpoint = async (
   target: CrashCheckpointTarget,
   executorToken: string,
   state: LoopResumeState,
+  ring?: EncryptionKeyRingInput,
 ): Promise<number> => {
-  const encoded = await encodeCrashState(state)
+  const encoded = await encodeCrashState(state, checkpointPurpose(target.runId), ring)
   return prisma.$executeRaw`
     WITH held AS (
       SELECT r.id
@@ -86,7 +88,7 @@ export const persistCrashCheckpoint = async (
       gen_random_uuid(), ${target.organizationId}::uuid, ${target.runId}::uuid,
       ${target.taskId}::uuid, ${target.agentId}::uuid, ${target.threadId}::uuid,
       ${target.rootMessageId}::uuid, 1, ${CRASH_CHECKPOINT_REASON}, '',
-      ${encoded.json}::jsonb, ${encoded.archive}::bytea, ${executorToken}::uuid, now(), now()
+      NULL, ${encoded}::bytea, ${executorToken}::uuid, now(), now()
     FROM held
     ON CONFLICT (run_id) DO UPDATE
     SET crash_state = EXCLUDED.crash_state,
@@ -105,12 +107,13 @@ export const persistCrashCheckpoint = async (
 export const loadCrashCheckpoint = async (
   prisma: PrismaClient,
   runId: string,
+  ring?: EncryptionKeyRingInput,
 ): Promise<LoopResumeState | null> => {
   const row = await prisma.runCheckpoint.findUnique({
     select: { crashState: true, crashStateArchive: true },
     where: { runId },
   })
-  const raw = row?.crashStateArchive ? await decodeCrashArchive(row.crashStateArchive) : row?.crashState
+  const raw = await decodeCrashState(row?.crashState, row?.crashStateArchive, checkpointPurpose(runId), ring)
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   // A shape check rather than a schema: the only writer is the loop in this
   // same deploy, so the one thing worth guarding against is a row written by an
@@ -250,13 +253,14 @@ export const createCrashCheckpointWriter = (
   prisma: PrismaClient,
   target: CrashCheckpointTarget,
   executorToken: string | null,
+  ring?: EncryptionKeyRingInput,
 ): CrashCheckpointWriter => {
   let announcedFenceOut = false
   return {
     write: async (state) => {
       if (!executorToken) return false
       try {
-        const written = await persistCrashCheckpoint(prisma, target, executorToken, state)
+        const written = await persistCrashCheckpoint(prisma, target, executorToken, state, ring)
         if (written === 0 && !announcedFenceOut) {
           announcedFenceOut = true
           console.warn(
@@ -276,6 +280,6 @@ export const createCrashCheckpointWriter = (
       }
     },
     writeWithin: async (tx, state) =>
-      executorToken !== null && await persistCrashCheckpoint(tx, target, executorToken, state) > 0,
+      executorToken !== null && await persistCrashCheckpoint(tx, target, executorToken, state, ring) > 0,
   }
 }

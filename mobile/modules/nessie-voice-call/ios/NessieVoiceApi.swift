@@ -78,19 +78,17 @@ actor NessieVoiceApi {
         try await post(path: "/api/voice/sessions/\(voiceSessionId)/rotate", body: [:])
     }
 
-    func reportUsage(
-        voiceSessionId: String,
-        sequence: Int,
-        ledgerSessionId: String,
-        model: String,
-        usage: [String: Any]?,
-        complete: Bool
-    ) async throws {
-        var body: [String: Any] = ["sequence": sequence, "model": model,
-                                   "ledgerSessionId": ledgerSessionId]
-        if let usage { body["usage"] = usage }
-        if complete { body["complete"] = true }
-        _ = try await postRaw(path: "/api/voice/sessions/\(voiceSessionId)/usage", body: body)
+    func reportUsage(_ report: VoiceUsageEnvelope) async throws {
+        var body: [String: Any] = ["sequence": report.sequence, "model": report.model,
+                                   "ledgerSessionId": report.ledgerSessionId]
+        if let data = report.usage { body["usage"] = try JSONSerialization.jsonObject(with: data) }
+        if report.complete { body["complete"] = true }
+        struct Acknowledgement: Decodable { let acceptedSequence: Int; let complete: Bool }
+        let ack: Acknowledgement = try await post(
+            path: "/api/voice/sessions/\(report.voiceSessionId)/usage", body: body)
+        guard ack.acceptedSequence == report.sequence, !report.complete || ack.complete else {
+            throw NessieVoiceApiError.malformedResponse
+        }
     }
 
     func runTool(

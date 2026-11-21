@@ -31,6 +31,8 @@ const patchVirtual = <T extends Row>(previous: VirtualPages<T> | undefined, id: 
 /** Patch only already-loaded entitled corpora; a hidden private-space row never enters an ordinary tree. */
 export const cacheKnowledgePage = (cache: QueryClient, id: string, result: KnowledgeDirectoryPage | null): void => {
   cache.setQueryData(knowledgeKeys.pageDirectory(id), Boolean(result))
+  const accessKey = knowledgeKeys.itemAccess(id)
+  if (cache.getQueryState(accessKey)) cache.setQueryData(accessKey, result)
   const page = result?.page ?? null
   for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pagesAll })) {
     if (!Array.isArray(query.state.data)) continue
@@ -159,12 +161,12 @@ export const loadedKnowledgePages = (cache: QueryClient, spaceId: string, ancest
     if (Array.isArray(query.state.data)) for (const page of query.state.data as KnowledgePageSummary[]) remember(page)
   }
   for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pageAll })) {
-    const data = query.state.data as KnowledgePageRecord | KnowledgeItemInfo | null | undefined
+    const data = query.state.data as KnowledgePageRecord | KnowledgeItemInfo | KnowledgeDirectoryPage | null | undefined
     if (!data || typeof data !== 'object') continue
     if ('home' in data) {
       if (data.home.spaceId === spaceId
         && (!ancestorId || data.home.parentPath.some(parent => parent.id === ancestorId))) {
-        ids.add(data.id)
+        ids.add('page' in data ? data.page.id : data.id)
       }
     } else if ('parentPageId' in data) remember(data)
   }

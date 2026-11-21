@@ -49,7 +49,7 @@ const seed = (store: TenantStore) => {
       reason: '=HYPERLINK("https://evil.test","click")',
     }),
     // Written before the chain existed: listed and exported, never verified.
-    entry({ entryHash: null, id: '10000000-0000-4000-8000-000000000003' }),
+    entry({ entryHash: null, metadata: { nested: [{ password: 'old fixture value' }] }, id: '10000000-0000-4000-8000-000000000003' }),
     // Another organisation's entry, which no filter may ever reach.
     entry({ id: '10000000-0000-4000-8000-000000000004', organizationId: IDS.orgB }),
   ])
@@ -68,6 +68,8 @@ test('the export is the caller organisation’s trail as CSV, with a header row'
   assert.match(String(res.headers['content-disposition']), /^attachment; filename="audit-log-\d{4}-\d{2}-\d{2}\.csv"$/)
   assert.equal(res.headers['cache-control'], 'no-store')
 
+  assert.doesNotMatch(res.body, /old fixture value/)
+  assert.match(res.body, /\[REDACTED\]/)
   const [header, ...rows] = csvLines(res.body)
   assert.equal(
     header,

@@ -4,7 +4,7 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { UserRecord } from '../contracts/users-presence.js'
 import { listTeamMembers, UoaRosterIdentityError, UoaRosterUnavailableError,
   withUoaRosterSubjectAssertion, type UoaRosterDeps } from '@nessie/team-admin'
-import { listUoaUsersForOrganization } from './users.js'
+import { listUoaUsersForTeam } from './users.js'
 
 /** Resolve one changed subject under its reader's original, exact selected-team proof. */
 export const readUoaDirectoryPerson = async (
@@ -29,7 +29,7 @@ export const readUoaDirectoryPerson = async (
   const member = page.items[0]
   if (!member || member.status !== 'ACTIVE' || !member.orgRole) return null
   // Existing authority owner creates only a stable principal reference.
-  const record = (await listUoaUsersForOrganization(prisma, input.organizationId, [member]))[0]
+  const record = (await listUoaUsersForTeam(prisma, input.organizationId, input.teamId, [member]))[0]
   if (!record) return null
   const channels = await prisma.channelMember.findMany({ where: { userId: record.id,
     channel: { organizationId: input.organizationId, teamId: input.teamId,

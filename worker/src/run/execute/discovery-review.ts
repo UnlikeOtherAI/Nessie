@@ -5,7 +5,7 @@ import { redactDetectedSecrets } from '@nessie/schemas'
 import { z } from 'zod'
 import { isRootAllowanceExhausted } from '../root-allowance-stop.js'
 import type { DiscoveryReviewEvidence, DiscoveryVerdict } from '../discovery-continuation.js'
-import { providerInputAdapterOf } from './provenanced-provider-input.js'
+import { providerInputOriginOf } from './provenanced-provider-input.js'
 import type { RunInference } from './run-inference-contract.js'
 
 const verdictSchema = z.object({
@@ -16,7 +16,7 @@ const verdictSchema = z.object({
 
 const requestFrom = (messages: ProviderMessage[]): string | null => {
   const turns = messages.filter(message => {
-    const adapter = providerInputAdapterOf(message)
+    const adapter = providerInputOriginOf(message)
     return message.role === 'user' && (adapter === 'conversation'
       || adapter === 'direct_prompt' || adapter === 'steering_message')
   })

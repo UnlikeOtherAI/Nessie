@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Säg vad den ska göra",
     "items": [
-      "<strong>Instruktioner</strong>, på fliken <strong>Om</strong>, är där varje körning startar. Säg vad agenten är till för, hur den ska arbeta och när den ska fråga. De sparas som agentens dokument <code>AGENTS.md</code>.",
+      "<strong>Instruktioner</strong>, på fliken <strong>Om</strong>, är där varje körning startar. Säg vad agenten är till för, hur den ska arbeta och när den ska fråga. De sparas som agentens dokument <code>AGENTS.md</code>. Preferenser som agenten lär sig i ett samtal sparas i minnet. Redigera agentens fasta instruktioner här om du vill ändra dem.",
       "<strong>Fler alternativ</strong> under instruktionerna innehåller <strong>Röst och sätt</strong>: hur agenten talar med personer (välj en stil som <strong>Kort och rakt</strong>, och redigera sedan formuleringen) och rösten den talar med i ett samtal. Dess arbetssätt sparas i <code>personality.md</code>.",
       "<strong>Avancerat</strong> → <strong>Dokument</strong> är agentens eget dokumentutrymme. Lägg referensmaterial där, så läser den det när den arbetar. Ett dokument kan delas snävare än agenten.",
       "Håll hemligheter borta från instruktioner och dokument: alla som kan läsa agentens dokument kan läsa dem."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Dess röst i telefon",
-    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten som agenten talar med i ett telefonsamtal. Teamets telefonnummer i sig sätts upp i Clients; se <crm>telefonnummer och kundkanaler</crm>."
+    "text": "<strong>Om</strong> → <strong>Modell</strong> → <strong>Fler alternativ</strong> → <strong>Telefonröst</strong> väljer modellen och rösten som agenten talar med i ett telefonsamtal. Teamets telefonnummer i sig sätts upp i Clients; se <crm>telefonnummer och kundkanaler</crm>. Vid gästsamtal hälsar agenten på den som ringer utan att använda sina privata instruktioner."
   },
   "model": {
     "title": "Välj dess modell",

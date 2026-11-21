@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie sa opýta, kým sa čokoľvek zmení",
     "text": [
-      "Vytvorenie udalosti v Outlooku, odoslanie správy v Teams, príspevok v kanáli, pridanie riadkov aj zmena buniek čakajú na vaše schválenie. Karta ukazuje, čo sa odošle alebo zapíše, a schválenie vykoná presne to. Ak žiadosť odmietnete alebo vyprší, nič sa neodošle ani nezmení."
+      "Vytvorenie udalosti v Outlooku, odoslanie správy v Teams, príspevok v kanáli, pridanie riadkov aj zmena buniek čakajú na vaše schválenie. Karta ukazuje, čo sa odošle alebo zapíše, a schválenie vykoná presne to. Ak žiadosť odmietnete alebo vyprší, nič sa neodošle ani nezmení. Pred schválením príspevku do kanála Teams skontrolujte na karte tím aj cieľový kanál."
     ]
   },
   "words": {
