@@ -62,6 +62,9 @@ const alertInclude = {
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
 
+const alertProjectId = (alert: Pick<AlertWithRelations, 'kind' | 'projectId' | 'task'>) =>
+  alert.kind === 'task_assigned' ? alert.task?.projectId ?? null : alert.projectId ?? null
+
 const invitationReferences = TeamInvitationAlertMetadataSchema.omit({
   teamName: true, orgName: true, invitedBy: true,
 }).strip()
@@ -184,7 +187,7 @@ const mapAlertRecord = (
   threadId: alert.threadId,
   channelId: alert.channelId,
   channelLabel: alert.channel?.label ?? null,
-  projectId: alert.kind === 'task_assigned' ? alert.task?.projectId ?? null : alert.projectId ?? null,
+  projectId: alertProjectId(alert),
   taskId: alert.taskId ?? null,
   taskSetId: alert.taskSetId ?? null,
   knowledgePageId: alert.knowledgePageId ?? null,
@@ -407,7 +410,7 @@ export const getAttentionSummary = async (
       AND: [visibleUserAlertWhere({ ...input, currentAuthority }), announcementVisibilityWhere(currentTeamIds)],
       readAt: null,
     },
-    select: { id: true, kind: true, projectId: true },
+    select: { id: true, kind: true, projectId: true, task: alertInclude.task },
   })
   const assignedWork: AttentionSummaryAccumulator = {
     projects: {}, total: 0, versions: {}, alertIds: {},
@@ -419,11 +422,12 @@ export const getAttentionSummary = async (
     if (row.kind !== 'task_assigned' && row.kind !== 'knowledge_published') continue
     const category = row.kind === 'task_assigned' ? assignedWork : knowledge
     category.total += 1
-    if (!row.projectId) continue
-    category.projects[row.projectId] = (category.projects[row.projectId] ?? 0) + 1
-    const alertIds = category.alertIds[row.projectId] ?? []
+    const projectId = alertProjectId(row)
+    if (!projectId) continue
+    category.projects[projectId] = (category.projects[projectId] ?? 0) + 1
+    const alertIds = category.alertIds[projectId] ?? []
     alertIds.push(row.id)
-    category.alertIds[row.projectId] = alertIds
+    category.alertIds[projectId] = alertIds
   }
   return {
     assignedWork: finalizeAttentionSummary(assignedWork),
@@ -456,7 +460,9 @@ export const markUserAlertsRead = async (
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
     ? {
         kind: input.surface.kind,
-        projectId: input.surface.projectId,
+        ...(input.surface.kind === 'task_assigned'
+          ? { task: { is: { projectId: input.surface.projectId } } }
+          : { projectId: input.surface.projectId }),
       }
     : null
   const where: Prisma.UserAlertWhereInput = {
