@@ -16,6 +16,8 @@ The fixed New conversation action stays available in both. Successful rows
 remain mounted during a background refresh, including a transient failure.
 An empty response shows “No conversations yet”, including after a failed
 background refresh. New conversation opens the agent’s home in this state.
+The home reads its suggested prompts separately. A refusal for those prompts
+leaves the room and sidebar conversation lists available.
 
 ## Request authority
 

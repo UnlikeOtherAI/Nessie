@@ -58,6 +58,9 @@ export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
     // Availability is a separate, polled projection. Its 404 cannot revoke
     // conversations that the same reader just fetched successfully.
     if (key[2] === 'availability') return [key]
+    // Suggestions require a private agent home. Their refusal says nothing
+    // about the conversation lists this reader is allowed to open.
+    if (key[2] === 'conversations' && key[3] === 'suggestions') return [key]
     // Telephone voice and the model options are one panel's read beside the
     // agent, keyed under a word of their own (`['agents', 'telephone-voice', …]`,
     // `['agents', 'models', …]`). Falling through to every `['agents', …]`

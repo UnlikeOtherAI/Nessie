@@ -33,6 +33,28 @@ const harness = () => {
   return { client, values, close: () => { cache.stop(); client.clear() } }
 }
 
+test('a suggestions 404 preserves admitted conversation lists and a list refusal still clears them', async () => {
+  const { client, close } = harness()
+  try {
+    const sidebar = agentKeys.sidebarConversations(agentId, 'room-id', 15)
+    const room = agentKeys.roomConversations(agentId, 'room-id', 30)
+    const suggestions = agentKeys.suggestions(agentId, 'room-id')
+    const pages = { pages: [{ data: [] }], pageParams: [undefined] }
+    client.setQueryData(sidebar, pages)
+    client.setQueryData(room, pages)
+    await assert.rejects(client.fetchQuery({ queryKey: suggestions, queryFn: refusal(404) }))
+    for (const key of [sidebar, room]) {
+      assert.equal(client.getQueryState(key)?.status, 'success')
+      assert.deepEqual(client.getQueryData(key), pages)
+    }
+    assert.equal(client.getQueryState(suggestions)?.status, 'error')
+    await assert.rejects(client.fetchQuery({ queryKey: room, queryFn: refusal(403) }))
+    assert.equal(client.getQueryData(sidebar), undefined)
+  } finally {
+    close()
+  }
+})
+
 test('a refused part of an agent leaves its record and its other parts, and asks for the record again', async () => {
   // Production, 2026-11-10: `/api/agents/:id/skills` answered 404 for an agent
   // whose record had just loaded. The refusal retired the record with it, so
