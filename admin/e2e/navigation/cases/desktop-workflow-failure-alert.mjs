@@ -24,6 +24,18 @@ const proveColdLink = async (page, runId, screenshot) => {
   return { backClosed: true, frame, opened }
 }
 
+const proveInstallationBack = async (page, fixture) => {
+  const installPath = `/admin/automations?tab=workflows&installation=${fixture.installationId}`
+  await gotoPath(page, `${installPath}&run=${fixture.runId}`)
+  const runTitle = `Run ${fixture.runId.slice(0, 8)}`
+  await page.getByText('The workflow failed for navigation coverage.', { exact: true }).last().waitFor()
+  await page.reload()
+  await page.getByText('The workflow failed for navigation coverage.', { exact: true }).last().waitFor()
+  await page.getByRole('button', { name: `Back from ${runTitle}`, exact: true }).click()
+  await page.waitForURL((url) => url.searchParams.get('installation') === fixture.installationId && !url.searchParams.has('run'))
+  await page.getByRole('heading', { name: `Installation ${fixture.installationId.slice(0, 8)}`, exact: true }).waitFor()
+}
+
 export const desktopWorkflowFailureAlert = {
   name: 'desktop-workflow-failure-alert',
   run: async ({ page, seed }) => {
@@ -66,15 +78,7 @@ export const desktopWorkflowFailureAlert = {
         0,
       )
 
-      const installPath = `/admin/automations?tab=workflows&installation=${fixture.installationId}`
-      await gotoPath(readerPage, `${installPath}&run=${fixture.runId}`)
-      const runTitle = `Run ${fixture.runId.slice(0, 8)}`
-      await readerPage.getByText('The workflow failed for navigation coverage.', { exact: true }).last().waitFor()
-      await readerPage.reload()
-      await readerPage.getByText('The workflow failed for navigation coverage.', { exact: true }).last().waitFor()
-      await readerPage.getByRole('button', { name: `Back from ${runTitle}`, exact: true }).click()
-      await readerPage.waitForURL((url) => url.searchParams.get('installation') === fixture.installationId && !url.searchParams.has('run'))
-      await readerPage.getByRole('heading', { name: `Installation ${fixture.installationId.slice(0, 8)}`, exact: true }).waitFor()
+      await proveInstallationBack(readerPage, fixture)
       checks.ok('channel workflow address survives reload and Back opens its installation', true)
 
       await gotoPath(readerPage, `/admin/automations?tab=workflows&installation=${fixture.hiddenInstallationId}`)
@@ -89,4 +93,22 @@ export const desktopWorkflowFailureAlert = {
     }
   },
   viewport: 'desktop',
+}
+
+// A phone stacks the columns as navigation layers. Playwright's strict click
+// must find one accessible Back on the run, whichever doorway opened it.
+export const phoneWorkflowRunBack = {
+  name: 'phone-workflow-run-back',
+  viewport: 'phone',
+  run: async ({ page, seed }) => {
+    const checks = createChecks('phone-workflow-run-back')
+    const fixture = await seedWorkflowFailureAlert(seed)
+    await proveColdLink(page, fixture.runId)
+    await page.getByRole('heading', { name: /^Failed runs \(\d+\)$/i }).waitFor()
+    checks.ok('Back from the reloaded run returns to failed runs', true)
+    await proveInstallationBack(page, fixture)
+    checks.ok('Back from the reloaded installation run returns to its exact installation', true)
+    checks.close()
+    return { checks: checks.checks, frames: [] }
+  },
 }
