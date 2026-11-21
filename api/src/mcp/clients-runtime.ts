@@ -1,3 +1,5 @@
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { createApiEmailDocumentLinks } from '../services/email-media.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
@@ -59,7 +61,7 @@ export type McpClientsRuntime = {
   endpointAgents?: CommsEndpointAgentAccess
   whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
-  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory'>
+  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory' | 'emailDocumentLinks' | 'publicAssetUrl'>
   send: {
     encryptionSecret: RouteDeps['encryptionKeyRing']
     fileService: FileService
@@ -84,7 +86,9 @@ export const createMcpClientsRuntime = (
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
   modelClient: deps.sharedModelClient ?? null,
-  outbox: { uoaAssuranceResolver: deps.uoaAssuranceResolver, uoaIdentityDirectory: deps.uoaIdentityDirectory },
+  outbox: { emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+    publicAssetUrl: deps.config?.storage?.publicAssetUrl,
+    uoaAssuranceResolver: deps.uoaAssuranceResolver, uoaIdentityDirectory: deps.uoaIdentityDirectory },
   outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),
   services: createCommsEndpointServiceAccess(deps),
   endpointAgents: createCommsEndpointAgentAccess(deps),
@@ -128,6 +132,9 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
 type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof EmailMediaError) {
+    return { code: error.code, error: error.message, details: { refusals: error.refusals } }
+  }
   if (error instanceof OutboxError) {
     return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
   }
@@ -139,7 +146,7 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError
-    || error instanceof OutboxError || error instanceof SelectedTeamManagementError
+    || error instanceof EmailMediaError || error instanceof OutboxError || error instanceof SelectedTeamManagementError
     || error instanceof CommsTranslationError
     || error instanceof CommsEndpointServiceError
     || error instanceof CommsEndpointAgentError

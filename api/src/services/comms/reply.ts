@@ -1,3 +1,5 @@
+import { emailBodyMediaReplayKey } from '@nessie/team-admin/email-body-media'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia } from '../email-media.js'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
@@ -39,6 +41,7 @@ type ReplyDeps = {
   sms?: CommsSmsRuntime | null
   /** Reads the files a person attached, through the one FileService. */
   fileService: FileService
+  publicAssetUrl?: string | null
 }
 
 export class CommsReplyFailure extends Error {
@@ -246,6 +249,7 @@ export const sendHumanCommsReply = async (
   actor: AuthorizedActionContext,
   conversationId: string,
   input: ReplyInput,
+  browserSend = false,
 ) => {
   const { prisma } = deps
 
@@ -254,7 +258,9 @@ export const sendHumanCommsReply = async (
   })
   if (previous) {
     if (previous.conversationId !== conversationId || previous.streamId !== input.streamId
-      || previous.body !== input.body || !commsReplySentFiles(previous.attachmentSummary, input.attachmentIds)) {
+      || !(previous.emailBodyMediaKey ? previous.authorUserId === actor.actor.actorId
+        && previous.emailBodyMediaKey === emailBodyMediaReplayKey(input.body) : previous.body === input.body)
+      || !commsReplySentFiles(previous.attachmentSummary, input.attachmentIds)) {
       throw new CommsReplyFailure(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
     const access = await loadCommsConversationAccess(prisma, actor, conversationId)
@@ -321,11 +327,13 @@ export const sendHumanCommsReply = async (
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {
+    await prepareActorEmailMedia(deps, actor, input.body, browserSend && input.composeMode === 'draft')
     const result = await sendCommsMailboxReply(prisma, {
       ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,
-    }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret })
+    }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
+      emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma) })
     return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {
     if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)

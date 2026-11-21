@@ -47,7 +47,7 @@ const ROOT = '/api/comms/outbox'
 const IdParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
-  const outboxDeps = { ...deps, sms }
+  const outboxDeps = { ...deps, sms, publicAssetUrl: deps.config?.storage?.publicAssetUrl }
   const actorFor = (request: FastifyRequest, reply: FastifyReply): AuthorizedActionContext | null => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
@@ -151,7 +151,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       return createApiResponse(OutboxItemSchema.parse(await sendOutboxItemNow(outboxDeps, actor, scope, params.id,
-        body)))
+        body, true)))
     } catch (error) { return fail(reply, error) }
   })
 
@@ -163,7 +163,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       return createApiResponse(OutboxItemSchema.parse(await scheduleOutboxItemSend(outboxDeps, actor, scope,
-        params.id, body)))
+        params.id, body, undefined, true)))
     } catch (error) { return fail(reply, error) }
   })
 

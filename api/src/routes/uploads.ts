@@ -371,6 +371,8 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         // A published signature picture is served to recipients (and may have
         // a public copy in the store); the template keeps it until it drops it.
         emailSignatureImages: { none: {} },
+        emailBodyImageSources: { none: {} },
+        emailBodyImageRenditions: { none: {} },
       },
       select: { id: true },
     })

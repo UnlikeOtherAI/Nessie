@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-picture.test.ts",
     "test:document-agents": "node --test --test-concurrency=1 --import tsx test/file-service.test.ts test/file-service-ranges.test.ts test/attachment-download.test.ts",
     "test:clients-services": "node --test --test-concurrency=1 --import tsx test/clients-service-configure-tool.test.ts",
     "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/uoa-executor-source-revocation-postgres.test.ts test/private-ticket-owner-grant.test.ts",

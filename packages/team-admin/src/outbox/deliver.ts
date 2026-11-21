@@ -1,7 +1,10 @@
+import { hasEmailBodyMedia } from '../email-body-media.js'
+import { EmailMediaError, resolveEmailBodyMedia } from '../email-media.js'
+import type { EmailDocumentLinks } from '../email-document-links.js'
 import { randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { OUTBOX_LIMITS, type OutboxChannel, type OutboxFailure, type OutboxMessage } from '@nessie/schemas'
+import { OUTBOX_LIMITS, type EmailMediaRefusal, type OutboxChannel, type OutboxFailure, type OutboxMessage } from '@nessie/schemas'
 
 import { outboxPixelOrigin } from './pixel-origin.js'
 import { startCommsEmailConversation } from '../comms-email-start.js'
@@ -76,9 +79,12 @@ export const claimOutboxItemForSend = async (
   }
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
   const sendKey = randomUUID()
+  const emailMediaRequired = row.channel === 'email'
+    && hasEmailBodyMedia(words.body)
   await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, ...addressing,
     ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
       emailCc: recipients.cc.join(', ') } : {}),
+    emailMediaRequired, emailMediaClaimKey: row.channel === 'email' ? sendKey : null,
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
     status: 'sending', subject: words.subject } })
@@ -95,6 +101,7 @@ export const claimScheduledOutboxSend = async (
     || !row.scheduledFor || row.scheduledFor.getTime() > input.now.getTime()) return null
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id: row.id }, data: { claimedAt: input.now, sendKey,
+    emailMediaClaimKey: row.channel === 'email' ? sendKey : undefined,
     emailAddressingClaimKey: row.channel === 'email' ? sendKey : undefined,
     sendingByUserId: row.scheduledByUserId, status: 'sending' } })
   return {
@@ -118,7 +125,7 @@ export type OutboxSendAnswer =
   /** The number already has a conversation somebody else is handling. Nothing was sent. */
   | { kind: 'held' }
   /** The sender threw; its code. What it means is read from the message under the key. */
-  | { kind: 'refused'; code: string }
+  | { kind: 'refused'; code: string; refusals?: EmailMediaRefusal[] }
 
 const refusalCode = (error: unknown): string =>
   error instanceof SmsDomainError || error instanceof CommsMailboxReplyError ? error.code : 'SENDER_FAULT'
@@ -157,7 +164,10 @@ export const sendOutboxClaim = async (
         smsReplyDependencies(senders.sms.runtime, send))
       return sent.kind === 'held' ? { kind: 'held' } : { kind: 'sent' }
     }
-    if (!senders.email) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+    if (!senders.email) {
+      await resolveEmailBodyMedia(prisma, claim)
+      return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
+    }
     const openPixelUrl = await issueOutboxPixel(prisma, claim)
     await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
@@ -165,6 +175,7 @@ export const sendOutboxClaim = async (
       additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
     return { kind: 'sent' }
   } catch (error) {
+    if (error instanceof EmailMediaError) return { code: error.code, kind: 'refused', refusals: error.refusals }
     return { code: refusalCode(error), kind: 'refused' }
   }
 }
@@ -174,6 +185,7 @@ const FAILURES: Readonly<Record<string, OutboxFailure>> = {
   AUTHORITY_DENIED: 'authorization',
   BILLING_SMS_INSUFFICIENT_CREDITS: 'credits',
   FORBIDDEN: 'authorization',
+  EMAIL_MEDIA_REFUSED: 'media',
   INTERRUPTED: 'interrupted',
   MESSAGE_TOO_LONG: 'rejected',
   NOT_FOUND: 'authorization',
@@ -233,19 +245,33 @@ export const settleOutboxSend = async (
  * settlement: settled from the message the key left, exactly as the process
  * would have, with "interrupted" when nothing left.
  */
-export const settleStaleOutboxClaims = async (prisma: PrismaClient, now: Date = new Date()): Promise<number> => {
+export const settleStaleOutboxClaims = async (prisma: PrismaClient, now: Date = new Date(),
+  documentLinks?: EmailDocumentLinks): Promise<number> => {
   const stale = await prisma.outboxItem.findMany({
     where: { claimedAt: { lt: new Date(now.getTime() - OUTBOX_LIMITS.staleClaimMs) }, status: 'sending',
       sendKey: { not: null } },
-    select: { channel: true, endpointId: true, id: true, organizationId: true, recipientAddress: true, sendKey: true,
-      sendingByUserId: true, teamId: true },
+    select: { body: true, channel: true, endpointId: true, id: true, organizationId: true,
+      recipientAddress: true, sendKey: true, sendingByUserId: true, teamId: true },
     take: 50,
   })
   let settled = 0
   for (const row of stale) {
     if (!row.sendKey || !row.sendingByUserId) continue
     const claim = claimOf(row, row.sendKey, { body: '', subject: null }, row.sendingByUserId, null)
-    const outcome = await settleOutboxSend(prisma, claim, { code: 'INTERRUPTED', kind: 'refused' }, now)
+    let answer: OutboxSendAnswer = { code: 'INTERRUPTED', kind: 'refused' }
+    const existing = claim.channel === 'email' && row.body && hasEmailBodyMedia(row.body)
+      ? await prisma.commsMessage.findUnique({ where: { clientRequestId: claim.sendKey },
+        select: { deliveryState: true } })
+      : null
+    if (claim.channel === 'email' && row.body && (!existing || existing.deliveryState === 'failed')) {
+      try {
+        await resolveEmailBodyMedia(prisma, { ...claim, body: row.body, documentLinks })
+      } catch (error) {
+        if (!(error instanceof EmailMediaError)) throw error
+        answer = { code: error.code, kind: 'refused', refusals: error.refusals }
+      }
+    }
+    const outcome = await settleOutboxSend(prisma, claim, answer, now)
     if (outcome.status !== 'stale') settled += 1
   }
   return settled
