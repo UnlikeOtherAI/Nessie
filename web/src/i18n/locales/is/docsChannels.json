@@ -16,7 +16,7 @@
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "Það er eigandi eða stjórnandi fyrirtækisins sem bætir við rás.",
+      "Teymismeðlimir geta bætt við tölvupóstrás fyrir netfang sem þeir ráða yfir. Aðrar gerðir rása krefjast eiganda eða stjórnanda stofnunarinnar.",
       "Fyrir Facebook og Instagram: Facebook-síða sem þú stýrir með Skilaboðaverkefninu og, fyrir Instagram, atvinnureikningur tengdur þeirri síðu.",
       "Fyrir tölvupóst: sameiginlegt netfang teymisins tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Svaraðu sameiginlegu netfangi",
     "steps": [
+      "Við að bæta við rás skaltu velja tölvupóst og tengja netfang sem þú ræður yfir. Fyrir Gmail skaltu nota forritslykilorð. Aðeins fólk sem þú veitir aðgang getur lesið nýju rásina.",
       "Undir <strong>Bæta við rás</strong> ýtirðu á <strong>Veldu pósthólf</strong> við <strong>Tölvupóst</strong>, velur pósthólf teymisins og ýtir á <strong>Bæta við pósthólfi</strong>. Allir í teyminu geta þá lesið sameiginlegu skilaboðin þess.",
       "Rásin byrjar sem <strong>Aðeins lestur</strong>. Þegar ekkert annað svarar úr því netfangi lengur skaltu fylla út <strong>Byrja að senda frá Nessie</strong> og ýta á <strong>Virkja sendingu</strong>.",
       "Undir <strong>Les innkomin skilaboð sem</strong> velurðu einhvern sem er áfram í teyminu; Nessie les pósthólfið með hans aðgangi."

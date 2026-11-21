@@ -106,7 +106,11 @@ export const readMailboxAccounts = async (
       status: true,
       team: { select: { id: true, name: true, externalOrgId: true, externalTeamId: true } },
     },
-    where: { ...where, organizationId: viewer.organizationId },
+    where: { organizationId: viewer.organizationId, AND: [where, { OR: [
+      { clientsOnly: false },
+      { teamId: viewer.teamId, commsEndpoint: null, createdByUserId: viewer.userId },
+      { teamId: viewer.teamId, commsEndpoint: { grants: { some: { userId: viewer.userId } } } },
+    ] }] },
   })
   return Promise.all(rows.map(async (row) => projectMailboxAccount(
     {

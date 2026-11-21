@@ -201,6 +201,34 @@ const run = async () => {
     })
 
     for (const viewport of ['desktop', 'phone']) {
+      await check(`${viewport}: a member adds a restricted Gmail channel from Clients`, async () => {
+        const fixture = createEmailAddressFixtures({ admin: false, google: true })
+        const { close, page, shot } = await newPage(fixture, viewport)
+        try {
+          await page.goto(`${adminUrl}/comms/accounts`, { timeout: FIRST_PAGE_TIMEOUT_MS })
+          await page.getByRole('button', { name: 'Add channel', exact: true }).first().click()
+          await page.getByTestId('add-channel-mailbox').click()
+          const mail = page.getByRole('dialog', { name: 'Connect email' })
+          await mail.getByPlaceholder('name@company.com').fill('fixture.sender@gmail.com')
+          await mail.getByRole('button', { name: 'Continue', exact: true }).click()
+          await mail.getByRole('heading', { name: 'App-specific password' }).waitFor()
+          await mail.getByLabel('Password').fill('abcdefghijklmnop')
+          await mail.getByRole('button', { name: 'Connect', exact: true }).click()
+          const clients = page.getByRole('dialog', { name: 'Answer customers from it?' })
+          await clients.getByText('You’ll be the channel manager', { exact: false }).waitFor()
+          await shot('restricted-clients-audience')
+          await clients.getByRole('button', { name: 'Add to Clients', exact: true }).click()
+          await page.waitForURL(`**/comms/accounts/${fixture.ids.endpoint}`)
+          assert(fixture.connectAttempts[0]?.clientsOnly === true, 'connection did not request restricted Clients access')
+          assert(fixture.connectAttempts[0]?.teamId === fixture.ids.team, 'connection omitted the selected team')
+          assert(fixture.enrolments[0]?.mailboxConnectionId === fixture.ids.mailbox, 'enrollment picked a different mailbox')
+          assert(fixture.oauthAttempts.length === 0, 'restricted flow started personal Google OAuth')
+          assert(fixture.grantWrites.length === 0, 'restricted flow granted ordinary Mail access')
+        } finally { await close() }
+      })
+    }
+
+    for (const viewport of ['desktop', 'phone']) {
       await check(`${viewport}: a member can open personal email settings from Admin`, async () => {
         const fixture = createEmailAddressFixtures({ admin: false, native: true })
         const { close, page, shot } = await newPage(fixture, viewport)

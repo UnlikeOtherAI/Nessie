@@ -11,7 +11,7 @@ import { useMetaConnectFlow } from './useMetaConnectFlow'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useSmsStatus } from '../../../facades/sms/hooks'
 import { smsChannelDoorway } from '../../../facades/sms/display'
-import { ADD_EMAIL_ADDRESS_PATH } from '../email-addresses/email-address-paths'
+import { ADD_CLIENTS_EMAIL_ADDRESS_PATH } from '../email-addresses/email-address-paths'
 import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
 
 const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
@@ -63,6 +63,7 @@ export const AddChannelDialog = ({
   open: boolean
 }) => {
   const { t } = useTranslation('comms')
+  const { t: connectionsT } = useTranslation('settingsConnections')
   const { t: smsT } = useTranslation('sms')
   const navigate = useOpenRoute()
   const status = useCommsMetaStatus(open)
@@ -131,7 +132,7 @@ export const AddChannelDialog = ({
           title={t('accounts.add.whatsapp')}
         />
         <ChannelCard
-          action={metaUnavailable ? undefined : (
+          action={metaUnavailable || !canManageNumbers ? undefined : (
             <button
               className="admin-button admin-button-primary admin-button-compact"
               data-testid="add-channel-meta"
@@ -162,7 +163,7 @@ export const AddChannelDialog = ({
             </button>
           ) : (
             <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-mailbox"
-              onClick={onClose} to={ADD_EMAIL_ADDRESS_PATH}>
+              onClick={onClose} to={ADD_CLIENTS_EMAIL_ADDRESS_PATH}>
               {t('accounts.add.mailboxConnect')}
             </Link>
           )}
@@ -206,8 +207,13 @@ export const AddChannelDialog = ({
               </option>
             ))}
           </select>
-          <p className="text-xs text-[color:var(--tx3)]">{t('accounts.enrollConsequence')}</p>
-          <div className="flex justify-end pt-1">
+          <p className="text-xs text-[color:var(--tx3)]">{selected?.clientsOnly
+            ? connectionsT('emailAddresses.wizard.restrictedClientsLead', { address: selected.address })
+            : t('accounts.enrollConsequence')}</p>
+          <div className="flex justify-end gap-2 pt-1">
+            <Link className="admin-button admin-button-secondary" onClick={onClose} to={ADD_CLIENTS_EMAIL_ADDRESS_PATH}>
+              {t('accounts.add.mailboxConnect')}
+            </Link>
             <button className="admin-button admin-button-primary" disabled={!selected || enroll.isPending} type="submit">
               {t('accounts.enroll')}
             </button>

@@ -24,7 +24,8 @@ export type EmailAddressWizardResult = { clientsChannelId: string | null }
  * Once the address is connected, closing any later step keeps it: the
  * questions can still be answered on its page and in Clients.
  */
-export const EmailAddressWizard = ({ onCancel, onFinished, teamId }: {
+export const EmailAddressWizard = ({ clientsOnly, onCancel, onFinished, teamId }: {
+  clientsOnly: boolean
   onCancel: () => void
   onFinished: (result: EmailAddressWizardResult) => void
   teamId: string
@@ -39,12 +40,13 @@ export const EmailAddressWizard = ({ onCancel, onFinished, teamId }: {
   if (step.kind === 'connect') {
     return (
       <MailboxConnectionForm
+        clientsOnly={clientsOnly}
         onClose={() => {
           if (!connected.current) onCancel()
         }}
         onConnected={(connection) => {
           connected.current = true
-          setStep({ connection, kind: 'agents' })
+          setStep({ connection, kind: clientsOnly ? 'clients' : 'agents' })
         }}
         scope="team"
         startOpen
@@ -92,7 +94,7 @@ export const EmailAddressWizard = ({ onCancel, onFinished, teamId }: {
 
   return (
     <Dialog
-      description={t('emailAddresses.wizard.clientsLead', { address: connection.address })}
+      description={t(clientsOnly ? 'emailAddresses.wizard.restrictedClientsLead' : 'emailAddresses.wizard.clientsLead', { address: connection.address })}
       dismissDisabled={enroll.isPending}
       footer={(
         <FormActions>
@@ -120,7 +122,8 @@ export const EmailAddressWizard = ({ onCancel, onFinished, teamId }: {
       title={t('emailAddresses.wizard.clientsTitle')}
     >
       <div className="grid gap-3">
-        <p className="text-sm text-[color:var(--tx2)]">{t('emailAddresses.wizard.clientsReadOnly')}</p>
+        <p className="text-sm text-[color:var(--tx2)]">{t(clientsOnly
+          ? 'emailAddresses.wizard.restrictedClientsReadOnly' : 'emailAddresses.wizard.clientsReadOnly')}</p>
         <FormError>{enroll.isError ? commsT('accounts.enrollError') : null}</FormError>
       </div>
     </Dialog>

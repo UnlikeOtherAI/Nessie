@@ -936,6 +936,8 @@
       "clientsTitle": "Rispondere ai clienti da questo indirizzo?",
       "clientsLead": "Aggiungi {{address}} a Clienti e il tuo team vedrà le email dei clienti in un’unica casella condivisa, dove ogni conversazione può essere presa in carico, assegnata e gestita.",
       "clientsReadOnly": "Il tuo team vede subito la sua posta in Clienti. La risposta dalla casella di Clienti è inizialmente disattivata; attivala con Attiva invio nella pagina del canale. Puoi farlo anche più tardi da Clienti › Aggiungi un canale.",
+      "restrictedClientsLead": "Aggiungi {{address}} a Clienti. Gestirai il canale e potrai dare accesso ad altre persone.",
+      "restrictedClientsReadOnly": "L’invio è inizialmente disattivato. Apri il canale per sincronizzare la posta in arrivo e attivare l’invio.",
       "notNow": "Non ora",
       "addToClients": "Aggiungi a Clienti"
     }

@@ -42,7 +42,7 @@ export const prepareCommsMailboxAgentAuthority = async (
   return async (tx: Prisma.TransactionClient): Promise<'allowed' | 'denied' | 'unavailable'> => {
     const [current, currentRole, agent, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
-        organizationId: true, teamId: true, provider: true, status: true, monitorUserId: true,
+        organizationId: true, teamId: true, provider: true, status: true, monitorUserId: true, grantRequired: true,
       } }), findAgentChannelRole(tx, input),
       tx.agent.findUnique({ where: { id: input.agentId }, select: {
         organizationId: true, teamId: true, visibility: true, agentKind: true,
@@ -67,10 +67,11 @@ export const prepareCommsMailboxAgentAuthority = async (
       if (error instanceof CommsSourceAuthorityError) return error.status
       throw error
     }
-    if (source.decision.entitlements.kind === 'uoa' && !isAdminRole(source.decision.entitlements.organizationRole)) {
+    if (!current.grantRequired && source.decision.entitlements.kind === 'uoa'
+      && !isAdminRole(source.decision.entitlements.organizationRole)) {
       return 'denied'
     }
-    if (source.decision.entitlements.kind === 'local') {
+    if (!current.grantRequired && source.decision.entitlements.kind === 'local') {
       const member = await tx.organizationMember.findUnique({ where: { organizationId_userId: {
         organizationId: endpoint.organizationId, userId: role.grantorUserId } }, select: { role: true } })
       if (!isAdminRole(member?.role)) return 'denied'

@@ -1,5 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
+/** A channel with a restricted audience is readable only by its current grantees. */
+export const commsEndpointAudienceWhere = (userId: string): Prisma.CommsEndpointWhereInput => ({
+  OR: [
+    { grantRequired: false },
+    { grants: { some: { userId } } },
+  ],
+})
+
 /**
  * Whether a person reads Clients inside this team: a live member of it. In an
  * organisation bound to UnlikeOtherAI the authority is the team roles UOA

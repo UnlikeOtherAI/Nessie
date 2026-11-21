@@ -76,6 +76,7 @@ export const listReachableMailboxes = async (
       agentAccess: { some: { agentId: input.agentId,
         ...(agent.systemManaged ? { grantedByUserId: input.effectiveUserId } : {}) } },
       organizationId: input.organizationId,
+      clientsOnly: false,
       ...(agent.systemManaged ? { ownerUserId: input.effectiveUserId, teamId: null } : {}),
       // A disabled or reauthorization-pending mailbox is deliberately absent
       // rather than present-and-failing: the tool says there is no mailbox, and

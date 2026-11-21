@@ -1,4 +1,5 @@
 export * from './agent-mailbox-display.js'
+export { disconnectClientsEmail } from './comms-email-disconnect.js'
 export {
   AgentMailboxError,
   assertMailboxEligible,

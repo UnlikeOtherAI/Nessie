@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { mapChannelRecord } from '@nessie/team-admin'
-import { visibleCommsTeamIds } from './access.js'
+import { visibleCommsEndpointWhere } from './access.js'
 
 /** Internal kickoff prompts and removed replies are not reviewable agent updates. */
 export const commsActivityUpdateWhere: Prisma.MessageWhereInput = {
@@ -12,9 +12,8 @@ export const commsActivityUpdateWhere: Prisma.MessageWhereInput = {
 export const findCommsActivityRoom = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, endpointId: string,
 ) => {
-  const teamIds = await visibleCommsTeamIds(prisma, actor)
   const endpoint = await prisma.commsEndpoint.findFirst({
-    where: { id: endpointId, organizationId: actor.tenant.organizationId, teamId: { in: teamIds } },
+    where: { ...await visibleCommsEndpointWhere(prisma, actor), id: endpointId },
     select: { id: true, teamId: true, label: true, roomChannel: true },
   })
   const room = endpoint?.roomChannel

@@ -96,15 +96,15 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   )
   const empty = noChannels ? (
     <EmptyState
-      action={isAdmin ? (
+      action={(
         <button className="admin-button admin-button-primary admin-button-compact"
           onClick={() => setAddingChannel(true)} type="button">
           {t('queue.noChannelsAction')}
         </button>
-      ) : undefined}
+      )}
       className="m-3"
     >
-      {isAdmin ? t('queue.noChannels') : `${t('queue.noChannels')} ${t('queue.noChannelsAskAdmin')}`}
+      {t('queue.noChannels')}
     </EmptyState>
   ) : (
     <EmptyState className="m-3">{narrowed ? t('queue.empty') : t('queue.nothingWaiting')}</EmptyState>

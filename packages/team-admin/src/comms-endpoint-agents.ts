@@ -9,7 +9,8 @@ import type {
   CommsEndpointAgents,
 } from '@nessie/schemas'
 
-import { prepareCommsAgentEndpointAuthority } from './comms-agent-endpoint-authority.js'
+import { prepareCommsAgentEndpointAuthority, type CommsAgentEndpointAuthorityInput } from './comms-agent-endpoint-authority.js'
+import { readCommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
 import { captureCommsSourceAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
 import { isChannelBindableAgent } from './agent-record.js'
@@ -145,7 +146,7 @@ export const setCommsEndpointAgentAccess = async (
         where: { id: input.endpointId, organizationId: input.organizationId },
         select: {
           id: true, organizationId: true, teamId: true, label: true,
-          provider: true, status: true, roomChannelId: true,
+          provider: true, status: true, roomChannelId: true, grantRequired: true,
           mailboxConnection: { select: { teamId: true, status: true } },
         },
       })
@@ -235,7 +236,7 @@ export const setCommsEndpointAgentAccess = async (
         }
       }
       const room = personalAllocation ? null : await ensureCommsEndpointRoom(tx, endpoint)
-      if (input.questionChannelId && (endpoint.provider !== 'email'
+      if (input.questionChannelId && (endpoint.provider !== 'email' || endpoint.grantRequired
         || !(await listCommsQuestionChannels(tx, { organizationId: input.organizationId, teamId: endpoint.teamId,
           agentId: input.agentId, userId: input.actorUserId })).some(row => row.id === input.questionChannelId))) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'Choose a project channel this agent belongs to.')
@@ -280,7 +281,7 @@ export const setCommsEndpointAgentAccess = async (
  */
 export const isCommsAgentRoleAuthorized = async (
   prisma: PrismaClient,
-  input: { endpointId: string; organizationId: string; teamId: string; agentId: string },
+  input: CommsAgentEndpointAuthorityInput,
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<boolean> => {
   try {
@@ -300,7 +301,7 @@ export const listCommsEndpointAgents = async (
 ): Promise<CommsEndpointAgents> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
-    select: { roomChannelId: true, provider: true, teamId: true },
+    select: { roomChannelId: true, provider: true, teamId: true, grantRequired: true },
   })
   const rows = endpoint ? await prisma.commsEndpointAgentAccess.findMany({
     where: { endpointId: input.endpointId, organizationId: input.organizationId },
@@ -320,11 +321,15 @@ export const listCommsEndpointAgents = async (
     questionChannelId: row.questionChannelId,
     questionToolPolicy: normalizeToolPolicy(row.agent.toolPolicy).clients_ask === false ? 'disabled' as const
       : normalizeToolPolicy(row.agent.toolPolicy).clients_ask === true ? 'enabled' as const : 'default' as const,
-    questionChannels: endpoint?.provider === 'email' && input.viewerUserId
+    questionChannels: endpoint?.provider === 'email' && !endpoint.grantRequired && input.viewerUserId
       ? await listCommsQuestionChannels(prisma, { organizationId: input.organizationId, teamId: endpoint.teamId,
         agentId: row.agentId, userId: input.viewerUserId }) : [],
     authorized: endpoint ? await isCommsAgentRoleAuthorized(prisma, { endpointId: input.endpointId,
-      organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId }, deps) : false,
+      organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId,
+      ...(endpoint.grantRequired ? { expectedBinding: await readCommsEndpointAuthorityBinding(prisma, {
+        endpointId: input.endpointId, agentId: row.agentId,
+      }) } : {}),
+    }, deps) : false,
   })))
   return { agents, roomChannelId: endpoint?.roomChannelId ?? null }
 }
@@ -384,7 +389,7 @@ export type AgentCommsChannelRow = Pick<AgentClientChannel, 'endpointId' | 'labe
  */
 export const listAgentCommsChannels = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string; viewerUserId?: string },
   deps: CommsSourceAuthorityDeps = {},
 ): Promise<AgentCommsChannelRow[]> => {
   const channels = await listAgentClientChannels(prisma, input)
@@ -399,6 +404,9 @@ export const listAgentCommsChannels = async (
     endpointId, label, provider, status, mode, hasInstructions: instructed.has(endpointId),
     authorized: await isCommsAgentRoleAuthorized(prisma, {
       endpointId, organizationId: input.organizationId, teamId, agentId: input.agentId,
+      ...(provider === 'email' && input.viewerUserId ? {
+        expectedBinding: await readCommsEndpointAuthorityBinding(prisma, { endpointId, agentId: input.agentId }),
+      } : {}),
     }, deps),
   })))
 }

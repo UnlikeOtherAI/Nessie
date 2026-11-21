@@ -125,7 +125,7 @@ export const mailboxForActor = async (
       organizationId: actor.organizationId,
       OR: [
         { ownerUserId: actor.userId, teamId: null },
-        { ownerUserId: null, teamId: actor.teamId },
+        { ownerUserId: null, teamId: actor.teamId, ...(authorizeSharedMailboxRead ? {} : { clientsOnly: false }) },
       ],
     },
   })
@@ -199,7 +199,7 @@ export const listConnectedMailAccounts = async (
         organizationId: actor.organizationId,
         OR: [
           { ownerUserId: actor.userId, teamId: null },
-          ...(canReadTeam ? [{ ownerUserId: null, teamId: actor.teamId }] : []),
+          ...(canReadTeam ? [{ ownerUserId: null, teamId: actor.teamId, clientsOnly: false }] : []),
         ],
       },
     }),

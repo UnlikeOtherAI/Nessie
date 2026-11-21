@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { isLiveCommsTeamMember } from '@nessie/team-admin'
 
 /**
@@ -20,7 +21,13 @@ export const canAccessCommsMessageAttachment = async (
   },
 ): Promise<boolean> => {
   const message = await prisma.commsMessage.findFirst({
-    where: { id: input.commsMessageId, conversation: { organizationId: input.organizationId } },
+    where: {
+      id: input.commsMessageId,
+      conversation: {
+        organizationId: input.organizationId,
+        streams: { every: { stream: { endpoint: commsEndpointAudienceWhere(input.userId) } } },
+      },
+    },
     select: { conversation: { select: { streams: {
       select: { stream: { select: { endpoint: { select: { organizationId: true, teamId: true } } } } },
     } } } },

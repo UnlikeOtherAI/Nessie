@@ -268,7 +268,8 @@ const sendClaimedBatch = async (
     return
   }
   const mailbox = campaign.senderConnectionId ? await prisma.mailboxConnection.findFirst({ where: {
-    id: campaign.senderConnectionId, organizationId: campaign.organizationId, teamId: campaign.teamId, status: 'active',
+    id: campaign.senderConnectionId, organizationId: campaign.organizationId, teamId: campaign.teamId,
+    clientsOnly: false, status: 'active',
   }, select: { id: true } }) : null
   if (!mailbox) { await pauseCampaign(prisma, campaignId, SENDER_NEEDS_A_PERSON, authorityEpochId); return }
   if (!await canUseNewsletterCampaignSource(prisma, campaign, authority)) {
