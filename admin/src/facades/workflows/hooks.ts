@@ -123,6 +123,22 @@ export const useWorkflowInstallations = (enabled = true, channelId?: string) => 
   })
 }
 
+/** Resolve a linked installation independently of the page the reader last visited. */
+export const useWorkflowInstallation = (id: string | undefined, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: workflowKeys.installation(id),
+    enabled: Boolean(id) && enabled,
+    queryFn: async () => {
+      if (!id) return null
+      const rows = await api.get<WorkflowInstallationRecord[]>(
+        `/api/workflow-installations?installationId=${encodeURIComponent(id)}`,
+      )
+      return rows.find((row) => row.id === id) ?? null
+    },
+  })
+}
+
 // W29: cross-installation "what failed" feed for the triage surface.
 export const useFailedWorkflowRuns = (enabled = true) => {
   const apiClient = useApiClient()
