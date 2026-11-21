@@ -106,7 +106,7 @@
       "Check the company signature below the message. In <strong>Mail</strong>, use <strong>Company signature</strong> to change whether it appears on this email."
     ],
     "after": [
-      "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To retire that link, open <publicDocument>the document’s sharing controls</publicDocument> and choose <strong>Stop sharing</strong>.",
+      "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
       "An organization owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent color, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
       "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>."
     ]

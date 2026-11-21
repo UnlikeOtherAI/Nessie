@@ -172,9 +172,9 @@
       ],
       "steps": [
         "Open the document’s menu in <strong>Documents</strong> and choose <strong>Sharing…</strong>.",
-        "Under <strong>Share by link</strong>, turn on <strong>Anyone with the link can view</strong>.",
+        "Turn on <strong>Anyone with the link can view</strong>.",
         "Press <strong>Copy</strong> and send the link. The recipient sees a preview or a download, depending on the file type.",
-        "To make the same link stop opening, return to <strong>Sharing…</strong> and press <strong>Stop sharing</strong>."
+        "To stop the link working, return to <strong>Sharing…</strong> and turn off <strong>Anyone with the link can view</strong>. Anyone who already has the link can no longer open it."
       ],
       "after": [
         "An organisation owner or admin can open <strong>Security</strong> › <strong>Document sharing</strong> to control whether sharing by link is allowed and use <strong>Stop sharing</strong> on a link in the selected team."
