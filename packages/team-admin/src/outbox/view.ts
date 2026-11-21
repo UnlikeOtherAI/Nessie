@@ -44,8 +44,7 @@ export const outboxFrom = (endpoint: OutboxItemRow['endpoint']): string =>
  */
 export const outboxItemView = (
   row: OutboxItemRow,
-  input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string>;
-    documentShares?: OutboxItem['documentShares'] },
+  input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
 ): OutboxItem => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
   const trackingDisabledBy = outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled)
@@ -86,7 +85,6 @@ export const outboxItemView = (
       ...(row.firstOpenedAt ? { firstOpenedAt: iso(row.firstOpenedAt) } : {}),
       deliveryReport: OutboxItemSchema.shape.deliveryReport.parse(row.deliveryReport ?? undefined),
     } : {}),
-    ...(input.documentShares?.length ? { documentShares: input.documentShares } : {}),
     agentMessage: { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },
     ...(row.suggestedSendAt ? { suggestedSendAt: iso(row.suggestedSendAt) } : {}),
     rewritten: row.rewrittenAt !== null,

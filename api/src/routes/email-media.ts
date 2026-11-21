@@ -3,19 +3,43 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import { attributionFromActorContext, isEmailPictureMime, recordStorageTransferUsage, safeFetch } from '@nessie/runtime'
-import { EMAIL_MEDIA_LIMITS, EmailLinkPreviewRequestSchema, EmailLinkPreviewSchema } from '@nessie/schemas'
+import { EMAIL_MEDIA_LIMITS, EmailLinkPreviewRequestSchema, EmailLinkPreviewSchema,
+  EmailMediaCheckRequestSchema, EmailMediaCheckSchema } from '@nessie/schemas'
+import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { readEmailLinkPreview, readEmailPictureBytes } from '@nessie/team-admin/email-media'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { checkActorEmailMedia, createApiEmailDocumentLinks,
+  emailMediaPersonForRequest } from '../services/email-media.js'
 import { guardAuthRequest } from './auth-rate-limit.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
 const PREVIEW_RATE = { bucket: 'email-media-link-preview', rule: { max: 20, windowMs: 60_000 } }
+const CHECK_RATE = { bucket: 'email-media-check', rule: { max: 120, windowMs: 60_000 } }
 const ImageParams = z.object({ imageId: z.string().uuid() }).strict()
 
-export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, fetchPreview = safeFetch): void => {
+export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, fetchPreview = safeFetch,
+  documentLinks: Pick<EmailDocumentLinks, 'findActive' | 'describe'> | undefined
+    = createApiEmailDocumentLinks(deps.prisma),
+): void => {
   const { prisma, fileService } = deps
+
+  app.post('/api/email-media/check', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const person = emailMediaPersonForRequest(actor)
+    if (!person) return sendApiError(reply, 403, 'FORBIDDEN', 'A person is required.')
+    const input = parseInput(EmailMediaCheckRequestSchema, request.body, reply)
+    if (!input) return reply
+    if (!await guardAuthRequest(deps.rateLimiter, CHECK_RATE, request, reply, {
+      accountOnly: true, accountIdentity: `${actor.tenant.organizationId}:${actor.actor.actorId}`, auditContext: actor,
+    })) return reply
+    reply.header('Cache-Control', 'private, no-store')
+    const check = await checkActorEmailMedia(prisma, person, input.body, documentLinks)
+    return createApiResponse(EmailMediaCheckSchema.parse(check))
+  })
 
   app.post('/api/email-media/link-preview', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

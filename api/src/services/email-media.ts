@@ -1,8 +1,9 @@
-import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
+import { readEmailPictureForPerson } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { EmailMediaError, prepareEmailBodyMedia, type EmailBodyMediaActor } from '@nessie/team-admin/email-media'
+import { checkEmailBodyMedia, EmailMediaError, prepareEmailBodyMedia,
+  type EmailBodyMediaActor } from '@nessie/team-admin/email-media'
 import type { FastifyReply } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
@@ -23,7 +24,18 @@ export type EmailMediaPerson = Extract<EmailBodyMediaActor, { kind: 'person' }> 
 /** Called by a person's browser Send or Schedule after the route admits the request. */
 export const emailMediaPersonForRequest = (actorContext: AuthorizedActionContext): EmailMediaPerson | undefined =>
   actorContext.actor.actorType === 'user' && !actorContext.actionContext.agentCredentialId
+    && !actorContext.actionContext.machinePurpose
     ? { kind: 'person', actorContext, [personRequest]: true } : undefined
+
+export const checkActorEmailMedia = (prisma: RouteDeps['prisma'], person: EmailMediaPerson, body: string,
+  documentLinks?: Pick<EmailDocumentLinks, 'findActive' | 'describe'>) => {
+  const { actorContext } = person
+  const organizationId = actorContext.tenant.organizationId
+  const teamId = selectedTeamIdOf(actorContext.tenant)
+  return checkEmailBodyMedia({
+    db: prisma, documentLinks, readPicture: readEmailPictureForPerson(prisma, actorContext, teamId),
+  }, { body, organizationId, teamId, actor: person })
+}
 
 export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedActionContext,
   body: string, person?: EmailMediaPerson): Promise<void> => {
@@ -33,7 +45,7 @@ export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedA
   const result = await prepareEmailBodyMedia({
     db: deps.prisma, files: deps.fileService, publicAssetUrl: deps.publicAssetUrl,
     documentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(deps.prisma),
-    authorizePicture: emailPictureAuthorityForPerson(deps.prisma, actor, teamId),
+    readPicture: readEmailPictureForPerson(deps.prisma, actor, teamId),
   }, { organizationId, teamId, body, actor: person ?? { kind: 'existing-links', userId } })
   if (!result.ok) throw new EmailMediaError(result.refusals)
 }

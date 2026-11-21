@@ -9,7 +9,8 @@ import { EMAIL_MEDIA_LIMITS, type AuthorizedActionContext } from '@nessie/schema
 
 import { renderEmailBody } from '../src/email-body.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from '../src/email-document-links.js'
-import { EmailMediaError, prepareEmailBodyMedia, resolveEmailBodyMedia, type EmailPicturePublishDeps } from '../src/email-media.js'
+import { checkEmailBodyMedia, EmailMediaError, prepareEmailBodyMedia, resolveEmailBodyMedia,
+  type EmailPicturePublishDeps } from '../src/email-media.js'
 import { emailBodyContentId } from '../src/email-media-resolve.js'
 import { appendEmailSignature, isStoredBodyOf } from '../src/email-signature.js'
 import { loadSignatureInlineImages, SignatureInlineImageError } from '../src/email-signature-inline-images.js'
@@ -92,6 +93,25 @@ test('send resolution refuses unsafe picture targets, over-limit bodies and miss
       && error.refusals.map(({ code }) => code).join(',') === 'EMAIL_PICTURE_UNAVAILABLE,EMAIL_DOCUMENT_UNAVAILABLE')
 })
 
+test('the draft check reads picture permission, stored type, size and the message limit', async () => {
+  const actorContext: AuthorizedActionContext = { actor: { actorType: 'user', actorId: USER },
+    tenant: { organizationId: ORG, teamId: TEAM }, actionContext: { requestId: 'check-email' } }
+  const checks = new Map([[SOURCE, { mime: 'image/svg+xml', sizeBytes: 256n }],
+    [RENDITION, { mime: 'image/gif', sizeBytes: BigInt(EMAIL_MEDIA_LIMITS.animatedGifBytes + 1) }]])
+  const body = ['![Vector](' + picture + ')', `![Large GIF](/api/attachments/${RENDITION})`,
+    `![Unavailable](/api/attachments/${USER})`].join('\n\n')
+  const input = { organizationId: ORG, teamId: TEAM, actor: { kind: 'person' as const, actorContext } }
+  const deps = { db: {} as PrismaClient, readPicture: async (id: string) => checks.get(id) ?? null }
+  assert.deepEqual(await checkEmailBodyMedia(deps, { ...input, body }), { documents: [], refusals: [
+    { code: 'EMAIL_PICTURE_UNSUPPORTED', attachmentId: SOURCE, title: 'Vector' },
+    { code: 'EMAIL_PICTURE_TOO_LARGE', attachmentId: RENDITION, title: 'Large GIF' },
+    { code: 'EMAIL_PICTURE_UNAVAILABLE', attachmentId: USER, title: 'Unavailable' },
+  ] })
+  const excessive = Array(EMAIL_MEDIA_LIMITS.pictures + 1).fill(`![Badge](${picture})`).join('\n')
+  assert.ok((await checkEmailBodyMedia(deps, { ...input, body: excessive })).refusals.some(
+    ({ code }) => code === 'EMAIL_MEDIA_LIMIT'))
+})
+
 test('prepare authorizes the source, stores one rendition, verifies its public copy and requires a person to share', async () => {
   type Row = { id: string; sourceAttachmentId: string; variant: string; publicKey: string | null;
     width: number; height: number; mime: string; sizeBytes: number; renditionAttachmentId: string }
@@ -124,7 +144,10 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
     knowledgePage: { findMany: async () => [{ id: PAGE, spaceId: SPACE }] },
   } as unknown as PrismaClient
   const links: EmailDocumentLinks = {
-    describe: async () => new Map([[PAGE, { title: 'Report', state: active ? 'shared' : 'willShare' }]]),
+    describe: async (_db, request) => {
+      assert.equal('actorContext' in request && request.actorContext, actorContext)
+      return new Map([[PAGE, { title: 'Report', state: active ? 'shared' : 'willShare' }]])
+    },
     ensureForPerson: async (input) => {
       assert.equal(input.actorContext, actorContext)
       assert.equal(input.userId, USER)
@@ -157,7 +180,8 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   }
   const body = `![Badge](${picture})\n\n[Report](${document})`
   const input = { organizationId: ORG, teamId: TEAM, body, actor: { kind: 'existing-links' as const, userId: USER } }
-  const deps = { db, files, documentLinks: links, authorizePicture: async () => true, publicAssetUrl: ASSET_BASE,
+  const readPicture = async () => ({ mime: 'image/png', sizeBytes: BigInt(PNG.length) })
+  const deps = { db, files, documentLinks: links, readPicture, publicAssetUrl: ASSET_BASE,
     logger: { warn: () => undefined },
     probe: async (url: string) => {
       if (publicReadable) verified.push(url.slice(ASSET_BASE.length + 1))
@@ -168,10 +192,12 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   assert.equal(rows.length, 0)
   assert.equal(deleted.length, 1)
   publicReadable = true
-  const concurrent = await Promise.all([prepareEmailBodyMedia(deps, input), prepareEmailBodyMedia(deps, input)])
-  for (const denied of concurrent) {
-    assert.deepEqual(denied, { ok: false, refusals: [{ code: 'EMAIL_DOCUMENT_NOT_SHARED', pageId: PAGE, title: 'Report' }] })
-  }
+  assert.deepEqual(await prepareEmailBodyMedia(deps, input),
+    { ok: false, refusals: [{ code: 'EMAIL_DOCUMENT_NOT_SHARED', pageId: PAGE, title: 'Report' }] })
+  assert.equal(rows.length, 0)
+  const pictureOnly = { ...input, body: `![Badge](${picture})` }
+  const concurrent = await Promise.all([prepareEmailBodyMedia(deps, pictureOnly), prepareEmailBodyMedia(deps, pictureOnly)])
+  assert.deepEqual(concurrent, [{ ok: true }, { ok: true }])
   assert.deepEqual(requests, [])
   assert.deepEqual(await prepareEmailBodyMedia(deps, { ...input, actor: { kind: 'person', actorContext } }),
     { ok: true })
@@ -189,7 +215,7 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   assert.equal(resolved?.pictures.get(picture)?.src, ASSET_BASE + '/' + rows[0]!.publicKey)
   await assert.rejects(resolveEmailBodyMedia(db, { ...resolution, authority: async () => false }), EmailMediaError)
   assert.equal(resolved?.documents.get(document)?.url, PUBLIC)
-  assert.equal((await prepareEmailBodyMedia({ ...deps, authorizePicture: async () => false }, input)).ok, false)
+  assert.equal((await prepareEmailBodyMedia({ ...deps, readPicture: async () => null }, input)).ok, false)
 })
 
 test('the inline budget spends on the signature, then body pictures in order', async () => {

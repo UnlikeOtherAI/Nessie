@@ -4,15 +4,24 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { canAccessAttachment, isRelinkableAttachment } from './attachment-access.js'
 
-export const emailPictureAuthorityForPerson = (prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string) =>
-  async (attachmentId: string): Promise<boolean> => {
+export const readEmailPictureForPerson = (prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string) =>
+  async (attachmentId: string): Promise<Attachment | null> => {
     const organizationId = actor.tenant.organizationId
     const attachment = await prisma.attachment.findFirst({ where: { id: attachmentId, organizationId } })
-    return !!attachment && canAccessAttachment(prisma, attachment, {
+    if (!attachment) return null
+    const allowed = await canAccessAttachment(prisma, attachment, {
       sourceActor: actor, isOrganizationAdmin: isAdminActor(actor), organizationId, teamId, userId: actor.actor.actorId,
       uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,
     })
+    return allowed ? attachment : null
   }
+
+export const emailPictureAuthorityForPerson = (
+  prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string,
+) => {
+  const readPicture = readEmailPictureForPerson(prisma, actor, teamId)
+  return async (attachmentId: string): Promise<boolean> => (await readPicture(attachmentId)) !== null
+}
 
 type AgentAttachmentScope = { organizationId: string; teamId: string | null; channelId: string; agentId: string }
 
