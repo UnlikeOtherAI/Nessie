@@ -96,14 +96,19 @@
   "email": {
     "title": "Escriure un correu",
     "text": [
-      "Cada correu que escrius o revises s’obre al mateix editor: un correu nou, <strong>Redacta amb IA</strong>, la <strong>Safata de sortida</strong>, un lot de contacte i Correu. Mostra de qui és i per a qui, l’assumpte, el missatge i la signatura amb què acaba."
+      "<strong>Insereix</strong> està disponible a <strong>Clients</strong> › <strong>Correu nou</strong>, en un esborrany de correu de la <strong>Safata de sortida</strong>, en un correu obert amb <strong>Redacta amb IA</strong>, o quan redactes a <strong>Correu</strong> des d’una safata connectada. Els esborranys de Gmail fan servir text sense format."
     ],
     "steps": [
-      "Escriu el missatge. La barra d’eines afegeix negreta, cursiva, títols, llistes, cites i enllaços, i el correu arriba amb format. Un compte de Gmail envia text sense format, per això el seu editor no té barra d’eines.",
-      "Comprova la signatura sota el missatge. És la signatura de l’empresa amb les teves dades, tal com s’enviarà. A Correu, l’interruptor de sobre la treu d’un sol correu."
+      "Escriu el missatge. La barra d’eines afegeix negreta, cursiva, títols, llistes, cites i enllaços.",
+      "Per a una imatge, tria <strong>Insereix</strong> › <strong>Imatge</strong>, i després <strong>Aquest ordinador</strong> o <strong>Documents</strong>. Selecciona la imatge inserida per fer servir <strong>Afegeix un enllaç</strong> o <strong>Descriu la imatge</strong>.",
+      "Per a un vídeo, tria <strong>Insereix</strong> › <strong>Vídeo</strong>, i després <strong>Enganxa un enllaç</strong> o <strong>Documents</strong>. Si Nessie no pot obtenir una imatge fixa, tria una imatge. El destinatari prem el botó de reproducció de la imatge per obrir el vídeo.",
+      "Per a un document, tria <strong>Insereix</strong> › <strong>Document</strong> i selecciona’l a <strong>Documents</strong>. El correu mostra una targeta que el destinatari pot obrir.",
+      "Comprova la signatura de l’empresa sota el missatge. A <strong>Correu</strong>, fes servir <strong>Signatura de l’empresa</strong> per canviar si apareix en aquest correu."
     ],
     "after": [
-      "Un propietari o administrador de l’organització escriu la signatura de l’empresa, amb imatge inclosa, a <strong>Admin</strong> › <strong>Adreces de correu</strong> › <strong>Signatura de l’empresa</strong> i activa <strong>Fes servir la signatura de l’empresa</strong> per a cada adreça. Les teves dades les omples a <strong>La teva configuració</strong> › <strong>Perfil</strong>."
+      "Si l’esborrany indica que en enviar es compartirà un document o un vídeo de <strong>Documents</strong>, en enviar o programar es crea un enllaç que qualsevol persona pot obrir. Per desactivar aquest enllaç, obre <publicDocument>els controls de compartició del document</publicDocument> i tria <strong>Deixa de compartir</strong>.",
+      "Un propietari o administrador de l’organització configura el peu a <strong>Admin</strong> › <strong>Adreces de correu</strong> › <strong>Signatura de l’empresa</strong>. Parteix d’un disseny o fes servir <strong>Canvia el disseny</strong>, i després tria una disposició, un logotip, un color d’accent, un separador, un bàner amb enllaç i la lletra petita. Selecciona una imatge als detalls de la signatura per fer servir <strong>Afegeix un enllaç</strong> o <strong>Descriu la imatge</strong>. Activa <strong>Fes servir a totes les adreces de correu</strong> per fer-la la predeterminada de l’empresa. Cada adreça pot fer la seva pròpia elecció a <strong>Fes servir la signatura de l’empresa</strong>.",
+      "Omple els teus propis detalls de la signatura a <strong>La teva configuració</strong> › <strong>Perfil</strong>."
     ]
   },
   "translate": {

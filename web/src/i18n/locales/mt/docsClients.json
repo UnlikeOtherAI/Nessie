@@ -96,14 +96,19 @@
   "email": {
     "title": "Ikteb email",
     "text": [
-      "Kull email li tikteb jew tiċċekkja jinfetaħ fl-istess editur: email ġdida, <strong>Abbozza bl-IA</strong>, l-<strong>Outbox</strong>, batch ta’ outreach u l-Mail. Juri mingħand min u lil min, is-suġġett, il-messaġġ u l-firma li biha tispiċċa."
+      "Uża <strong>Daħħal</strong> f’<strong>Clients</strong> › <strong>Email ġdida</strong>, abbozz ta’ email fl-<strong>Outbox</strong>, email miftuħa b’<strong>Abbozza bl-IA</strong>, jew meta tikteb fil-<strong>Mail</strong> minn kont imqabbad. L-abbozzi ta’ Gmail jużaw test sempliċi."
     ],
     "steps": [
-      "Ikteb il-messaġġ. Il-barra tal-għodod iżżid tipa grassa, korsiv, intestaturi, listi, kwotazzjonijiet u links, u l-email tasal ifformattjata. Kont Gmail jibgħat test sempliċi, għalhekk l-editur tiegħu m’għandux barra tal-għodod.",
-      "Iċċekkja l-firma taħt il-messaġġ. Hija l-firma tal-kumpanija bid-dettalji tiegħek, eżatt kif se tintbagħat. Fil-Mail, is-swiċċ fuqha jneħħiha minn email waħda."
+      "Ikteb il-messaġġ. Il-barra tal-għodod iżżid tipa grassa, korsiv, intestaturi, listi, kwotazzjonijiet u links.",
+      "Għal stampa, agħżel <strong>Daħħal</strong> › <strong>Stampa</strong>, imbagħad <strong>Dan il-kompjuter</strong> jew <strong>Dokumenti</strong>. Agħżel l-istampa mdaħħla biex tuża <strong>Żid link</strong> jew <strong>Iddeskrivi l-istampa</strong>.",
+      "Għal video, agħżel <strong>Daħħal</strong> › <strong>Video</strong>, imbagħad <strong>Ippejstja link</strong> jew <strong>Dokumenti</strong>. Jekk Nessie ma tistax tieħu stampa fissa, agħżel stampa. Min jirċievi l-email jagħfas il-buttuna tal-play fuq l-istampa biex jiftaħ il-video.",
+      "Għal dokument, agħżel <strong>Daħħal</strong> › <strong>Dokument</strong> u agħżlu minn <strong>Dokumenti</strong>. L-email turi kartuna li min jirċievi jista’ jiftaħ.",
+      "Iċċekkja l-firma tal-kumpanija taħt il-messaġġ. Fil-<strong>Mail</strong>, uża <strong>Firma tal-kumpanija</strong> biex tibdel jekk tidhirx f’dan l-email."
     ],
     "after": [
-      "Sid jew amministratur tal-organizzazzjoni jikteb il-firma tal-kumpanija, anki bi stampa, f’<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> › <strong>Firma tal-kumpanija</strong> u jixgħel <strong>Uża l-firma tal-kumpanija</strong> għal kull indirizz. Id-dettalji tiegħek timlihom f’<strong>Is-settings tiegħek</strong> › <strong>Profil</strong>."
+      "Jekk l-abbozz jgħid li l-bgħit se jaqsam dokument jew video minn <strong>Dokumenti</strong>, il-bgħit jew l-iskedar joħolqu link li kulħadd jista’ jiftaħ. Biex tneħħi dak il-link, iftaħ <publicDocument>il-kontrolli tal-kondiviżjoni tad-dokument</publicDocument> u agħżel <strong>Waqqaf il-kondiviżjoni</strong>.",
+      "Is-sid jew l-amministratur tal-organizzazzjoni jistabbilixxi l-footer f’<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> › <strong>Firma tal-kumpanija</strong>. Ibda minn disinn jew uża <strong>Ibdel id-disinn</strong>, imbagħad agħżel id-dispożizzjoni, il-logo, il-kulur tal-aċċent, id-diviżur, il-banner imqabbad u t-tipa żgħira. Agħżel stampa fid-dettalji tal-firma biex tuża <strong>Żid link</strong> jew <strong>Iddeskrivi l-istampa</strong>. Ixgħel <strong>Uża f’kull indirizz tal-email</strong> biex issir id-default tal-kumpanija. Kull indirizz jista’ jagħmel l-għażla tiegħu taħt <strong>Uża l-firma tal-kumpanija</strong>.",
+      "Imla d-dettalji tal-firma tiegħek f’<strong>Is-settings tiegħek</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

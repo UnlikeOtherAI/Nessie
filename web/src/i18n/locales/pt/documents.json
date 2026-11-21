@@ -162,7 +162,7 @@
     "links": {
       "title": "Enviar uma ligação",
       "text": [
-        "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. Uma ligação nunca dá acesso: só quem já pode ver o documento o consegue abrir."
+        "<strong>Copiar ligação</strong> no menu de um documento copia o seu endereço. <strong>Partilhar ligação</strong> no topo de um documento aberto faz o mesmo, e num telemóvel abre a folha de partilha do próprio telemóvel. O destinatário precisa de iniciar sessão e já ter acesso."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "O pedido ainda não iniciado é privado. A publicação em research.deepwater.live está desativada por predefinição; ativá-la torna público o relatório concluído.",
         "No detalhe do relatório, Dissertação seleciona capítulos exaustivos com redação mais extensa e revisão das evidências. Pode demorar mais, sem uma extensão fixa. A profundidade da pesquisa continua independente. Apenas resumo omite o relatório final, incluindo a dissertação. Deixar o DeepWater escolher devolve as duas opções de detalhe ao planeador."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Partilhe um documento ou ficheiro com alguém que não tem uma conta Nessie. Pode partilhar um documento de equipa ou de projeto que possa abrir e editar, ou um documento seu em <strong>Os meus documentos</strong>, se a sua equipa permitir a partilha por ligação. Os documentos sensíveis e os documentos privados de um agente não podem ser partilhados desta forma."
+      ],
+      "steps": [
+        "Abra o menu do documento em <strong>Documentos</strong> e escolha <strong>Partilha…</strong>.",
+        "Em <strong>Partilhar por ligação</strong>, ative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
+        "Carregue em <strong>Copiar</strong> e envie a ligação. O destinatário vê uma pré-visualização ou um download, consoante o tipo de ficheiro.",
+        "Para que a mesma ligação deixe de abrir, volte a <strong>Partilha…</strong> e carregue em <strong>Parar a partilha</strong>."
+      ],
+      "after": [
+        "Um proprietário ou administrador da organização pode abrir <strong>Segurança</strong> › <strong>Partilha de documentos</strong> para controlar se a partilha por ligação é permitida e usar <strong>Parar a partilha</strong> numa ligação da equipa selecionada."
+      ],
+      "title": "Partilhar um documento por ligação"
     }
   },
   "figures": {

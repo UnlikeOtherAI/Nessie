@@ -96,14 +96,19 @@
   "email": {
     "title": "Menulis email",
     "text": [
-      "Setiap email yang Anda tulis atau periksa terbuka di editor yang sama: email baru, <strong>Susun dengan AI</strong>, <strong>Kotak Keluar</strong>, kumpulan penjangkauan, dan Mail. Editor menampilkan pengirim dan penerima, subjek, pesan, dan tanda tangan di akhirnya."
+      "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Mail</strong> dari kotak surat yang terhubung. Draf Gmail memakai teks biasa."
     ],
     "steps": [
-      "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan, dan email tiba dengan format tersebut. Akun Gmail mengirim teks biasa, jadi editornya tidak punya bilah alat.",
-      "Periksa tanda tangan di bawah pesan. Itulah tanda tangan perusahaan dengan data Anda, persis seperti yang akan dikirim. Di Mail, sakelar di atasnya menghapusnya dari satu email."
+      "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan.",
+      "Untuk gambar, pilih <strong>Sisipkan</strong> › <strong>Gambar</strong>, lalu <strong>Komputer ini</strong> atau <strong>Dokumen</strong>. Pilih gambar yang disisipkan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>.",
+      "Untuk video, pilih <strong>Sisipkan</strong> › <strong>Video</strong>, lalu <strong>Tempel tautan</strong> atau <strong>Dokumen</strong>. Jika Nessie tidak dapat mengambil gambar diam, pilih gambar. Penerima menekan tombol putar pada gambar untuk membuka video.",
+      "Untuk dokumen, pilih <strong>Sisipkan</strong> › <strong>Dokumen</strong> dan pilih dari <strong>Dokumen</strong>. Email menampilkan kartu yang dapat dibuka penerima.",
+      "Periksa tanda tangan perusahaan di bawah pesan. Di <strong>Mail</strong>, gunakan <strong>Tanda tangan perusahaan</strong> untuk mengubah apakah tanda tangan muncul di email ini."
     ],
     "after": [
-      "Pemilik atau admin organisasi menulis tanda tangan perusahaan, termasuk gambar, di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan perusahaan</strong> dan menyalakan <strong>Gunakan tanda tangan perusahaan</strong> untuk setiap alamat. Data Anda sendiri diisi di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>."
+      "Jika draf menyatakan bahwa pengiriman akan membagikan dokumen atau video dari <strong>Dokumen</strong>, pengiriman atau penjadwalan membuat tautan yang bisa dibuka siapa pun. Untuk menonaktifkan tautan itu, buka <publicDocument>kontrol berbagi dokumen</publicDocument> dan pilih <strong>Hentikan berbagi</strong>.",
+      "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan perusahaan</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
+      "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

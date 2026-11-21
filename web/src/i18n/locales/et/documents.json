@@ -162,7 +162,7 @@
     "links": {
       "title": "Saada link",
       "text": [
-        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama, ja telefonis avab telefoni enda jagamise paneeli. Link ei anna kunagi ligipääsu: ainult inimesed, kes dokumendi juba näevad, saavad seda avada."
+        "<strong>Kopeeri link</strong> dokumendi menüüs kopeerib selle aadressi. <strong>Jaga linki</strong> avatud dokumendi ülaosas teeb sama ja telefonis avab telefoni enda jagamise paneeli. Adressaat peab sisse logima ja tal peab juba olema ligipääs."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Veel alustamata lähteülesanne on privaatne. Avaldamine saidil research.deepwater.live on vaikimisi välja lülitatud; selle lubamine teeb valmis aruande avalikuks.",
         "Aruande detailsuse valik Väitekiri määrab ammendavad peatükid koos põhjalikuma koostamise ja tõendite ülevaatusega. See võib võtta kauem ning pikkus pole kindel. Uuringu sügavus jääb eraldi valikuks. Ainult kokkuvõte jätab lõpparuande, sealhulgas väitekirja, koostamata. Lase DeepWateril valida annab mõlemad detailsuse seaded tagasi planeerijale."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Jaga dokumenti või faili inimesega, kellel pole Nessie kontot. Saad jagada meeskonna või projekti dokumenti, mida saad avada ja muuta, või enda dokumenti jaotisest <strong>Minu dokumendid</strong>, kui sinu meeskond lubab lingiga jagamist. Tundlikke dokumente ja agendile privaatseid dokumente ei saa nii jagada."
+      ],
+      "steps": [
+        "Ava dokumendi menüü jaotises <strong>Dokumendid</strong> ja vali <strong>Jagamine…</strong>.",
+        "Jaotises <strong>Jaga lingiga</strong> lülita sisse <strong>Igaüks, kellel on link, saab vaadata</strong>.",
+        "Vajuta <strong>Kopeeri</strong> ja saada link. Adressaat näeb olenevalt failitüübist eelvaadet või allalaadimist.",
+        "Et sama link enam ei avaneks, mine tagasi jaotisse <strong>Jagamine…</strong> ja vajuta <strong>Lõpeta jagamine</strong>."
+      ],
+      "after": [
+        "Organisatsiooni omanik või administraator saab avada jaotise <strong>Turvalisus</strong> › <strong>Dokumentide jagamine</strong>, et kontrollida, kas lingiga jagamine on lubatud, ja kasutada valitud meeskonna lingi puhul nuppu <strong>Lõpeta jagamine</strong>."
+      ],
+      "title": "Dokumendi jagamine lingiga"
     }
   },
   "figures": {
