@@ -1,3 +1,4 @@
+import { emailMediaAuthorityForAgentRun } from './email-attachments.js'
 import type { PreparedBodyDisclosureRead } from '@nessie/knowledge'
 import { parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -58,6 +59,7 @@ export const runEmailTriggerReplyTool = async (
     encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
     sendMailbox: context.commsMailboxSend, readMailboxMessage: context.commsMailboxRead,
     files: fileServiceFor(context.prisma),
+    emailMediaAuthority: emailMediaAuthorityForAgentRun(context.prisma, context.agentId, context.channel),
   },
   async (permission, current) => {
     const sink = context.consumedSources

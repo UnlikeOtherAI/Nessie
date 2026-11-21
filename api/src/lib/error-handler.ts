@@ -1,6 +1,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { sendEmailMediaError } from '../services/email-media.js'
 import { AgentAccessUnavailableError } from '@nessie/runtime'
 
 import { sendPersonDisplayError } from './person-display-errors.js'
@@ -44,6 +46,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       return
     }
     if (sendPersonDisplayError(reply, error)) return
+    if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
     if (error instanceof UoaSessionAdmissionError) {
       sendApiError(reply, error.reason === 'unavailable' ? 503 : 401,
         error.reason === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED', error.message)
