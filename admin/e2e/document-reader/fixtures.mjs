@@ -17,6 +17,8 @@ export const htmlId = '00000000-0000-4000-8000-000000000101'
 export const archiveId = '00000000-0000-4000-8000-000000000102'
 export const extractedFolderId = '00000000-0000-4000-8000-000000000103'
 export const extractedFileId = '00000000-0000-4000-8000-000000000104'
+export const sharedSpaceId = '00000000-0000-4000-8000-000000000105'
+export const sharedDocId = '00000000-0000-4000-8000-000000000106'
 export const projectId = ids.project
 const stamp = '2026-10-08T12:00:00.000Z'
 export const markdown = `# Laundry options
@@ -86,9 +88,17 @@ export const documentListing = (rows) => rows.map(row => KnowledgePageSummarySch
     ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
 }))
 export const installDocumentFixtures = async (
-  context, { includeArchive = false, readOnly = false, liveUpdates = false, projectDocuments = false } = {},
+  context, { includeArchive = false, includeShared = false, readOnly = false,
+    liveUpdates = false, projectDocuments = false } = {},
 ) => {
   const shell = createMailFixtures()
+  const sharedDoc = { ...page(sharedDocId, 'Shared handover', 'document', null), spaceId: sharedSpaceId }
+  const sharedHome = { spaceId: sharedSpaceId, spaceName: 'My Docs', rootKind: 'personal',
+    projectId, projectName: null, ownerAgentId: null, parentPath: [] }
+  const sharedRow = { id: sharedDoc.id, kind: 'document', title: sharedDoc.title, status: sharedDoc.status,
+    createdBy: sharedDoc.createdBy, createdAt: stamp, updatedAt: stamp,
+    home: sharedHome, indexing: { state: 'not_applicable' }, mime: null, sizeBytes: null,
+    sharedAt: stamp, sharedByUserId: '00000000-0000-4000-8000-000000000107', access: 'view' }
   const archive = { ...page(archiveId, 'Photos.tar.gz', 'file', nestedId), latestVersion: {
     ...page(archiveId, '', 'file', nestedId).latestVersion, body: null, attachmentId: archiveId,
   } }
@@ -144,8 +154,13 @@ export const installDocumentFixtures = async (
       }] : [],
       shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])],
       agentHomes: [agentSpace],
-      agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
+      agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: includeShared ? 1 : 0,
     })
+    if (includeShared && path === '/api/knowledge-base/shared-with-me') return json([sharedRow], { ...meta, total: 1 })
+    if (path === `/api/knowledge-base/directory/pages/${sharedDocId}`) {
+      return json({ page: documentListing([sharedDoc])[0], home: sharedHome, listInSpace: false, shared: sharedRow })
+    }
+    if (path === `/api/knowledge-base/pages/${sharedDocId}`) return json(sharedDoc)
     if (path === '/api/knowledge-base/spaces') {
       const listed = new URL(request.url()).searchParams.has('projectId')
         ? [visibleSpace] : [visibleSpace, ...scopedSpaces.slice(1)]
@@ -163,6 +178,13 @@ export const installDocumentFixtures = async (
     if (path === `/api/knowledge-base/spaces/${otherSpaceId}/page-summaries`) return json(documentListing([otherPage]))
     if (path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) return json(documentListing([agentPage]))
     if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
+    const exact = [...listedPages, otherPage, agentPage].find(entry => path === `/api/knowledge-base/directory/pages/${entry.id}`)
+    if (exact) {
+      const homeSpace = scopedSpaces.find(entry => entry.id === exact.spaceId)
+      return json({ page: documentListing([exact])[0], listInSpace: true, shared: null,
+        home: { spaceId: exact.spaceId, spaceName: homeSpace.name, rootKind: 'personal', projectId,
+          projectName: null, ownerAgentId: homeSpace.ownerAgentId, parentPath: [] } })
+    }
     const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
     if (path.endsWith('/document-triggers')) return json({

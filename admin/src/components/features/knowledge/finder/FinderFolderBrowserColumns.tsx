@@ -89,6 +89,7 @@ export const buildFinderFolderColumns = ({ knowledge, levels, rowsIn, single, or
           title={level.title}
         >
           <FinderFolderHost
+            showSpaceReviews={!knowledge.sharedItemAccess}
             emptyContent={single && selectedSpaceId ? (drop) => knowledge.spaceReadPending
               ? <FinderScopeReadState query={finderKnowledgeReadState(knowledge, orgScope).spaceQuery} />
               : <FinderFolderWelcome empty folderName={level.title}

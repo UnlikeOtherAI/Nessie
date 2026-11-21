@@ -9,6 +9,7 @@ export const KnowledgeDirectoryPageSchema = z.object({
   home: KnowledgeHomeSchema,
   shared: KnowledgeSharedRowSchema.nullable(),
   listInSpace: z.boolean(),
+  canEditSharedPage: z.boolean().optional(),
 })
 export type KnowledgeDirectoryPage = z.infer<typeof KnowledgeDirectoryPageSchema>
 export const KnowledgeDirectorySpaceSchema = z.object({

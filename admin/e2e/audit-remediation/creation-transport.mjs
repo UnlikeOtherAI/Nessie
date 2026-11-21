@@ -27,17 +27,25 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
     if (state.lose === step) { state.lose = null; response.destroy(); return }
     json(response, page)
   }
+  const summary = page => KnowledgePageSummarySchema.parse({
+    ...page, organizationId: space.organizationId, projectId: space.projectId,
+    taskId: null, createdBy: version.authorId, deletedAt: null, childPageIds: [],
+    summary: page.summary ?? null, metadata: page.metadata ?? null,
+    latestVersion: page.latestVersion
+      ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
+    publishedVersion: page.publishedVersion
+      ? { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
+  })
   const handle = async (request, response, path) => {
+    const exactId = /^\/api\/knowledge-base\/directory\/pages\/([^/]+)$/.exec(path)?.[1]
+    if (exactId && pages.has(exactId)) {
+      json(response, { page: summary(pages.get(exactId)), listInSpace: true, shared: null,
+        home: { spaceId: CREATION_SPACE, spaceName: space.name, rootKind: 'project', projectId: space.projectId,
+          projectName: 'Research', ownerAgentId: null, parentPath: [] } })
+      return true
+    }
     if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}/page-summaries`) {
-      json(response, [folder, ...pages.values()].map(page => KnowledgePageSummarySchema.parse({
-        ...page, organizationId: space.organizationId, projectId: space.projectId,
-        taskId: null, createdBy: version.authorId, deletedAt: null, childPageIds: [],
-        summary: page.summary ?? null, metadata: page.metadata ?? null,
-        latestVersion: page.latestVersion
-          ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
-        publishedVersion: page.publishedVersion
-          ? { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
-      })))
+      json(response, [folder, ...pages.values()].map(summary))
       return true
     }
     if (path === `/api/knowledge-base/spaces/${CREATION_SPACE}`) {
