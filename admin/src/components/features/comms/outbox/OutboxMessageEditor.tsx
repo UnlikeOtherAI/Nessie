@@ -6,7 +6,8 @@ import { OUTBOX_LIMITS } from '@nessie/schemas'
 import { Switch } from '../../../primitives/Switch'
 import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
+import { EmailComposer, type EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
+import type { EmailMediaReview } from '../../../shared/email-composer/use-email-media-check'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
   messageEdited, outboxAddressFields, outboxSelectedSender, SMS_SEGMENT,
@@ -22,9 +23,14 @@ import {
  * anything first — and a changed message says so and offers the agent's
  * version back. Once answered it is read-only.
  */
-export const OutboxMessageEditor = ({ editable, item, onChange, senders, signature }: {
+export const OutboxMessageEditor = ({
+  disabled = false, editable, item, media, mediaReview, onChange, senders, signature,
+}: {
+  disabled?: boolean
   editable: boolean
   item: OutboxItem
+  media?: EmailComposerMedia
+  mediaReview?: EmailMediaReview
   onChange: (message: OutboxMessage) => void
   senders?: readonly OutboxEmailSender[]
   /** The signature the person pressing Send signs with (`OutboxSignature`). */
@@ -43,6 +49,7 @@ export const OutboxMessageEditor = ({ editable, item, onChange, senders, signatu
             <span className="text-xs text-[color:var(--tx3)]">{t('message.edited')}</span>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
+              disabled={disabled}
               onClick={() => onChange({ ...item.message, ...item.agentMessage })}
               type="button"
             >
@@ -54,7 +61,7 @@ export const OutboxMessageEditor = ({ editable, item, onChange, senders, signatu
           <span className="inline-flex items-center gap-2 text-sm text-[color:var(--tx2)]">
             {t('tracking.label')}
             <Switch checked={item.trackingAllowed !== false && item.message.trackOpens !== false}
-              disabled={!editable || item.trackingAllowed === false} label={t('tracking.label')}
+              disabled={disabled || !editable || item.trackingAllowed === false} label={t('tracking.label')}
               onChange={(trackOpens) => onChange({ ...item.message, trackOpens })} />
           </span>
         ) : null}
@@ -75,10 +82,11 @@ export const OutboxMessageEditor = ({ editable, item, onChange, senders, signatu
       ) : null}
       <div className="mt-2">
         {email ? (
-          <OutboxEmail editable={editable} item={item} onChange={onChange} senders={senders}
+          <OutboxEmail disabled={disabled} editable={editable} item={item} media={media} mediaReview={mediaReview}
+            onChange={onChange} senders={senders}
             signature={signature} who={who} />
         ) : (
-          <OutboxText editable={editable} item={item} onChange={onChange} who={who} />
+          <OutboxText editable={editable && !disabled} item={item} onChange={onChange} who={who} />
         )}
       </div>
     </section>
@@ -90,7 +98,10 @@ type PartProps = { editable: boolean; item: OutboxItem; onChange: (message: Outb
 const recipientLine = (item: OutboxItem, who: string) =>
   `${who}${item.recipient.business ? ` · ${item.recipient.business}` : ''}`
 
-const OutboxEmail = ({ editable, item, onChange, senders, signature, who }: PartProps & {
+const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, senders, signature, who }: PartProps & {
+  disabled: boolean
+  media?: EmailComposerMedia
+  mediaReview?: EmailMediaReview
   senders?: readonly OutboxEmailSender[]
   signature?: ReactNode
 }) => {
@@ -105,6 +116,11 @@ const OutboxEmail = ({ editable, item, onChange, senders, signature, who }: Part
   const originalRecipient = to === item.recipient.address
   return (
     <EmailComposer
+      media={media}
+      mediaReview={mediaReview}
+      disabled={disabled}
+      sharedMedia={item.status === 'sent'}
+      summarizeSharing
       body={{
         label: t('message.body'),
         onChange: editable ? (body) => onChange({ ...item.message, body }) : undefined,
@@ -123,7 +139,8 @@ const OutboxEmail = ({ editable, item, onChange, senders, signature, who }: Part
           error: editable && invalidTo ? t('message.invalidAddresses') : undefined },
         { key: 'from', label: t('brief.from'), value: sender?.address ?? item.from,
           control: editable && senders?.length ? (
-            <Select aria-label={t('brief.from')} className="email-composer-input email-composer-sender" value={senderId}
+            <Select aria-label={t('brief.from')} className="email-composer-input email-composer-sender" disabled={disabled}
+              value={senderId}
               onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>
               {!sender ? <option disabled value={senderId}>{item.from}</option> : null}
               {senders.map(({ id, address }) => <option key={id} value={id}>{address}</option>)}

@@ -196,12 +196,6 @@ export const OutboxItemSchema = z.object({
   evidence: z.array(OutboxEvidenceSchema),
   /** The message as it will be sent, including a person's edits. */
   message: OutboxMessageSchema,
-  /** T1 makes this required. */
-  documentShares: z.array(z.object({
-    pageId: z.string().uuid(),
-    title: z.string(),
-    state: z.enum(['shared', 'willShare', 'cannotShare', 'unavailable']),
-  }).strict()).optional(),
   /** The agent's own latest version. */
   agentMessage: OutboxMessageSchema,
   /** When the agent suggested it should go, if it did. */

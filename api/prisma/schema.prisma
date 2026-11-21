@@ -15371,6 +15371,8 @@ model CommsMessage {
   replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
+  /// Identifies the authored rich body after its public URLs are frozen in the text part.
+  emailBodyMediaKey  String? @map("email_body_media_key") @db.Char(64)
   /// The operator-language draft retained when `body` is a reviewed translation sent to the client.
   translationSourceBody     String? @map("translation_source_body")
   translationSourceLanguage String? @map("translation_source_language")
@@ -17607,6 +17609,9 @@ model OutboxItem {
   emailTo               String? @map("email_to")
   emailCc               String? @map("email_cc")
   /// The send key of a claim that understood the reviewed email addressing.
+  /// Set at admission. A worker must bind its claim to its fresh send key.
+  emailMediaRequired       Boolean @default(false) @map("email_media_required")
+  emailMediaClaimKey       String? @map("email_media_claim_key") @db.Uuid
   emailAddressingClaimKey String? @map("email_addressing_claim_key") @db.Uuid
   reason            String
   findings          Json      @default("[]") @db.JsonB
@@ -17915,7 +17920,7 @@ model EmailSignatureImage {
 model EmailBodyImage {
   id                    String   @id @default(uuid()) @db.Uuid
   organizationId        String   @map("organization_id") @db.Uuid
-  sourceAttachmentId    String   @map("source_attachment_id") @db.Uuid
+  sourceAttachmentId    String?  @map("source_attachment_id") @db.Uuid
   /// plain | play, enforced by a SQL CHECK.
   variant               String
   renditionAttachmentId String  @map("rendition_attachment_id") @db.Uuid
@@ -17928,7 +17933,7 @@ model EmailBodyImage {
   createdAt             DateTime @default(now()) @map("created_at")
 
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  sourceAttachment    Attachment   @relation("EmailBodyImageSource", fields: [sourceAttachmentId], references: [id], onDelete: NoAction)
+  sourceAttachment    Attachment?  @relation("EmailBodyImageSource", fields: [sourceAttachmentId], references: [id], onDelete: SetNull)
   renditionAttachment Attachment   @relation("EmailBodyImageRendition", fields: [renditionAttachmentId], references: [id], onDelete: NoAction)
 
   @@unique([organizationId, sourceAttachmentId, variant], map: "email_body_images_org_source_variant_key")

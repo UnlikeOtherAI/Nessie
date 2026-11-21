@@ -1,7 +1,7 @@
 # Focused verification gates
 
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
-Rich email: [delivery, composer, document links and signature verification](focused-gates/rich-email.md).
+[Rich email delivery, composer, document links and signature verification](focused-gates/rich-email.md).
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
@@ -973,7 +973,6 @@ authority, serial-pickup, handoff and browser checks for sponsored board researc
 the real rail and top search control: the redundant rail entry is hidden only
 when search is directly visible, the top search field remains usable, and
 phone navigation stays separate.
-
 
 ## Dashboard discovery and Security tabs
 

@@ -18,6 +18,7 @@
     }
   },
   "scripts": {
+    "test:email-media": "node --test --test-concurrency=1 --import tsx test/db/outbox-scheduled.test.ts test/db/agent-email-signature-inline.test.ts",
     "test:durable-state": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts test/db/table-import-job.test.ts test/db/table-import-authority.test.ts test/db/spreadsheet-sweeps.test.ts src/control/spreadsheet-compact.test.ts",
     "test:executor-descriptors": "node --test --test-concurrency=1 --import tsx test/executor-mcp-descriptors.test.ts",
     "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/db/agent-portrait-card.test.ts",

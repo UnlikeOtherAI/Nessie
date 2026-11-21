@@ -1,3 +1,6 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
+import { hasEmailBodyMedia } from '@nessie/team-admin/email-body-media'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
@@ -11,8 +14,8 @@ import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
 export const startHumanEmailConversation = async (deps: {
   uoaIdentityDirectory?: UoaIdentityDirectory;
   prisma: PrismaClient; encryptionSecret: ConnectedMailDeps['encryptionSecret']; threadTokenSecret: string;
-  fileService: FileService; sendMailbox?: ConnectedMailDeps['sendMailbox']
-}, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>) => {
+  fileService: FileService; publicAssetUrl?: string | null; sendMailbox?: ConnectedMailDeps['sendMailbox']
+}, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>, person?: EmailMediaPerson) => {
   const teamId = actor.tenant.teamId
   if (!teamId) throw new CommsMailboxReplyError(404, 'NOT_FOUND', 'Email account not found')
   const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
@@ -26,9 +29,13 @@ export const startHumanEmailConversation = async (deps: {
     if (!(error instanceof CommsReplyFilesError)) throw error
     throw new CommsMailboxReplyError(error.code === 'ATTACHMENTS_TOO_LARGE' ? 413 : 409, error.code, error.message)
   }
+  if (hasEmailBodyMedia(input.body) && !await deps.prisma.commsMessage.findUnique({
+    where: { clientRequestId: input.idempotencyKey }, select: { id: true },
+  })) await prepareActorEmailMedia(deps, actor, input.body, person)
   return startCommsEmailConversation(deps.prisma, { ...input, files, teamId,
     organizationId: actor.tenant.organizationId, author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory),
   }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
-    sendMailbox: deps.sendMailbox })
+    sendMailbox: deps.sendMailbox, emailDocumentLinks: createApiEmailDocumentLinks(),
+    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, teamId) })
 }

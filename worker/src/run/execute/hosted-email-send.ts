@@ -1,5 +1,5 @@
 import { captureMailboxAuthorizerOrigin, type MailboxAuthorityDeps } from '../../control/agent-email/original-authority.js'
-import { loadRunEmailAttachments } from '../pa-tools/email-attachments.js'
+import { emailMediaAuthorityForAgentRun, loadRunEmailAttachments } from '../pa-tools/email-attachments.js'
 import { outboundFileManifest } from '../../control/agent-email/outbound-attachments.js'
 import type { FileService } from '@nessie/runtime'
 import { resolveEmailApprover } from './email-approver.js'
@@ -82,7 +82,9 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((entry) => entry.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
   const signed = await signHostedEmailDraft(prisma, { organizationId: context.channel.organizationId,
-    agentId: context.agent.id, mailbox, text: originalArgs.text })
+    agentId: context.agent.id, mailbox, text: originalArgs.text,
+    teamId: context.channel.owningTeamId ?? context.channel.teamId,
+    mediaAuthority: emailMediaAuthorityForAgentRun(prisma, context.agent.id, context.channel) })
   return capability({ sendKey: `${context.run.id}:${toolCallId}`, args: FrozenHostedEmailArgsSchema.parse({
     to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, ...signed,
     ...(originalArgs.attachmentIds ? { attachmentIds: originalArgs.attachmentIds } : {}),

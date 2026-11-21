@@ -29,7 +29,7 @@ import {
   signatureTemplateAttachmentIds,
   anonymousPublicImageProbe,
   unpublishStaleSignaturePublicImages,
-  unreadableSignaturePublicImages,
+  unreadablePublicEmailImages,
   type PublicImageProbe,
   updateSignatureField,
   writeSignatureValues,
@@ -187,7 +187,7 @@ export const registerEmailSignatureRoutes = (
           sizeBytes: Number(attachments.find((row) => row.id.toLowerCase() === attachmentId)!.sizeBytes) }]
         : [])
       if (copied.length) {
-        const unreadable = await unreadableSignaturePublicImages(probePublicImage, { publicAssetUrl, images: copied })
+        const unreadable = await unreadablePublicEmailImages(probePublicImage, { publicAssetUrl, images: copied })
         if (unreadable.length) {
           request.log.error({ unreadable, publicAssetUrl }, '[email-signature] public copies are not anonymously '
             + 'readable at NESSIE_STORAGE_PUBLIC_ASSET_URL; pictures keep the API link — check the bucket policy')
