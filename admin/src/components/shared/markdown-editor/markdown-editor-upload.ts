@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { inlineAttachmentPath } from '@nessie/schemas'
 import type { UploadProgress } from '../../../lib/upload-xhr'
+import { afterEditorBlock, pictureBlock } from './markdown-media'
 
 /** The `MarkdownEditor`'s upload hook: bytes in, the stored attachment's id out. */
 export type MarkdownImageUpload = (
@@ -107,7 +108,9 @@ export const insertImageUploads = (
     upload: MarkdownImageUpload
   },
 ): Promise<void>[] => {
+  const inline = editor.schema.nodes.image?.isInline
   let at = pos ?? editor.state.selection.to
+  if (inline) at = afterEditorBlock(editor, at)
   return files.map((file) => {
     const uploadId = newUploadId()
     store.set(uploadId, { filename: file.name, pct: 0 })
@@ -125,11 +128,12 @@ export const insertImageUploads = (
         // The person deleted the placeholder while it uploaded: the file is on
         // the ticket but not in the text, which is what they asked for.
         if (!current || editor.isDestroyed) return
+        const attrs = { alt: imageAltFromFilename(file.name), src: inlineAttachmentPath(id) }
         editor
           .chain()
           .insertContentAt(
             { from: current.pos, to: current.pos + current.node.nodeSize },
-            { type: 'image', attrs: { alt: imageAltFromFilename(file.name), src: inlineAttachmentPath(id) } },
+            inline ? pictureBlock(attrs) : { type: 'image', attrs },
           )
           .run()
       })

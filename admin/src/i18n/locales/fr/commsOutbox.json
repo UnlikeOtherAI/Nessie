@@ -133,6 +133,7 @@
     "every_other": "Utiliser aussi cette note pour les {{count}} autres messages en attente de cette demande"
   },
   "failure": {
+    "media": "Vérifiez les images et les liens de ce courriel avant de réessayer.",
     "credits": "L'équipe n'a plus de crédits SMS.",
     "address": "Impossible d'envoyer à cette adresse ou à ce numéro.",
     "held": "Ce numéro a déjà une conversation dont vous n'avez pas la charge. Ouvrez-la plutôt depuis la boîte de réception.",

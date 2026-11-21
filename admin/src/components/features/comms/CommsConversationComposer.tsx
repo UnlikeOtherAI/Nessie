@@ -1,17 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type {
-  CommsContactLanguagePolicy,
-  CommsConversationDetail,
-  CommsEmailDraft,
-  CommsMessage,
+  CommsContactLanguagePolicy, CommsConversationDetail, CommsEmailDraft, CommsMessage,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../../primitives/icons'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
 import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
-import { CommsEmailDraftDialog } from './CommsEmailDraftDialog'
-import { useCommsEmailDraft } from '../../../facades/comms/email-draft'
+import { CommsEmailDraftDialog, usePrepareCommsEmailDraft } from './CommsEmailDraftDialog'
+import { emailMediaProblems } from '../../shared/email-composer/use-email-media-check'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
@@ -20,8 +17,7 @@ import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
 import { providerSendsFiles } from './reply-files'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { ComposerSignature } from '../email-signatures/ComposerSignature'
-import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
-import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyContext'
+import { CommsReplyContext, latestInbound, useReplyClock } from './CommsReplyContext'
 import { languageName } from './LanguagePicker'
 import { CommsReplyStatus, type ComposerError } from './CommsReplyStatus'
 import { useReplyTranslation, type OutgoingReply } from './useReplyTranslation'
@@ -49,25 +45,8 @@ import {
 } from './reply-draft-state'
 
 type ComposerMode = 'reply' | 'note'
-
-/** The window line counts down without a request: re-read the clock every 30 seconds. */
-const WINDOW_TICK_MS = 30_000
-
-const useNow = (intervalMs: number): Date => {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), intervalMs)
-    return () => window.clearInterval(timer)
-  }, [intervalMs])
-  return now
-}
-
 /** The editor grows from one line to eight, then scrolls. */
 const EDITOR_MAX_LINES = 8
-
-const latestInbound = (messages: CommsMessage[], streamId: string): CommsMessage | undefined =>
-  messages.filter((message) => message.kind === 'inbound' && message.streamId === streamId)
-    .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt) || right.id.localeCompare(left.id))[0]
 
 /**
  * The reply card (docs/plans/2026-09-28-comms/inbox.md §5): Reply and Note
@@ -92,9 +71,8 @@ export const CommsConversationComposer = ({
 }) => {
   const { t, i18n } = useTranslation('comms')
   const mutation = useCommsMutation(conversation.id)
-  const emailDraft = useCommsEmailDraft(conversation.id)
   const endpoints = useCommsEndpoints()
-  const now = useNow(WINDOW_TICK_MS)
+  const now = useReplyClock()
   const hasMetaStream = conversation.streams.some((stream) => isMetaProvider(stream.provider))
   const metaStatus = useCommsMetaStatus(hasMetaStream)
   // Null until the person picks a tab: the card then opens on Reply whenever
@@ -233,7 +211,8 @@ export const CommsConversationComposer = ({
       files.clearStaged()
       setNotice(t('reader.replySent'))
     } else {
-      replyDraft.setDraft((current) => settleReply(current, result.deliveryState as ReplyDelivery))
+      replyDraft.setDraft((current) =>
+        settleReply({ ...current, aiEmail: undefined }, result.deliveryState as ReplyDelivery))
       setNotice(t(`reader.delivery.${result.deliveryState}`))
     }
   }
@@ -273,7 +252,7 @@ export const CommsConversationComposer = ({
       setError({ message: t('composer.tooLong'), endpointId: null })
       return
     }
-    const started = beginReply({ ...replyDraft.draft, body: written, aiEmail: undefined }, {
+    const started = beginReply({ ...replyDraft.draft, body: written, aiEmail }, {
       body: outgoing.body,
       attachmentIds: replyFiles,
       expectedRevision: aiEmail?.expectedRevision ?? conversation.revision,
@@ -283,43 +262,39 @@ export const CommsConversationComposer = ({
       ...(outgoing.translationSource ? { translationSource: outgoing.translationSource } : {}),
     })
     replyDraft.setDraft(started)
-    setEmailOpen(false)
     typing.stop()
     try {
       await replyDraft.flush()
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
+      setEmailOpen(false)
     } catch (cause) {
+      if (aiEmail && emailMediaProblems(cause).length) {
+        replyDraft.setDraft({ ...resetRejectedReply(started), body: replyDraft.draft.body, aiEmail })
+        await replyDraft.flush()
+        return
+      }
+      setEmailOpen(false)
       // Each code the reply route documents has its own sentence
       // (`reply-failure.ts`), matched before the generic status branches.
       const failure = classifyReplyFailure(cause)
-      replyDraft.setDraft(failure.draft === 'reset' ? resetRejectedReply(started) : settleReply(started, failure.draft))
+      replyDraft.setDraft(failure.draft === 'reset' ? resetRejectedReply(started)
+        : settleReply({ ...started, aiEmail: undefined }, failure.draft))
       await replyDraft.flush()
       fail(failure)
     }
   }
 
+  const emailDraft = usePrepareCommsEmailDraft(conversation.id, replyDraft, () => setEmailOpen(true),
+    (message, billingRecovery) => setError({ message, endpointId: null, billingRecovery }))
   const prepareEmail = () => {
     if (!selectedStream || selectedStream.provider !== 'email' || !replyTo || submitted
       || emailDraft.isPending || mutation.reply.isPending || filesNotReady) return
     setError(null)
     setNotice('')
     closePicker()
-    if (replyDraft.draft.aiEmail) { setEmailOpen(true); return }
-    emailDraft.mutate({ body: replyDraft.draft.body,
+    emailDraft.prepare({ body: replyDraft.draft.body,
       expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
-      streamId: selectedStream.id, inReplyToMessageId: replyTo.id }, {
-      onSuccess: (prepared) => {
-        replyDraft.setDraft((current) => ({ ...current, aiEmail: prepared }))
-        void replyDraft.flush()
-        setEmailOpen(true)
-      },
-      onError: (cause) => {
-        const failure = classifyReplyFailure(cause)
-        const message = failure.message === 'deliveryUnknown' || failure.message === 'replyError'
-          ? t('composer.aiEmailError') : t(`reader.${failure.message}`)
-        setError({ message, endpointId: null, billingRecovery: failure.billingRecovery })
-      },
-    })
+      streamId: selectedStream.id, inReplyToMessageId: replyTo.id })
   }
 
   const checkDelivery = async () => {
@@ -371,16 +346,10 @@ export const CommsConversationComposer = ({
             : ''
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
-      {closedStream && conversation.permissions.canReply ? (
-        <CommsWindowClosedNotice
-          extendedWindow={hasMetaStream && metaStatus.data?.humanAgentWindow === true}
-          stream={closedStream}
-        />
-      ) : null}
-      {activeMode === 'reply' && displayStream ? <CommsReplyWindowLine now={now} stream={displayStream} /> : null}
-      {activeMode === 'reply' && displayStream?.provider === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
-      {!canReply && canNote && conversation.streams.some((stream) => stream.provider === 'sms')
-        ? <SmsReplyUnavailable /> : null}
+      <CommsReplyContext body={body} closed={conversation.permissions.canReply ? closedStream : undefined}
+        extendedWindow={hasMetaStream && metaStatus.data?.humanAgentWindow === true} now={now}
+        showSmsUnavailable={!canReply && canNote && conversation.streams.some((stream) => stream.provider === 'sms')}
+        stream={activeMode === 'reply' ? displayStream : undefined} />
       <ComposerShell className="comms-compose"
         expandedByContent={Boolean(body.trim()) || picker !== null || (sendsFiles && files.staged.length > 0)}
         onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
@@ -492,7 +461,8 @@ export const CommsConversationComposer = ({
         </div>
       </ComposerShell>
       <CommsEmailDraftDialog draft={replyDraft} open={emailOpen && canReply}
-        pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
+        pending={submitted || mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
+        sendError={mutation.reply.error} sending={submitted}
         attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
         signature={selectedEndpoint?.mailboxConnectionId ? <ComposerSignature
           accountId={`mailbox:${selectedEndpoint.mailboxConnectionId}`} address={selectedEndpoint.address} /> : null}
