@@ -2,6 +2,8 @@ import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import { taskInTeamWhere } from '@nessie/db'
 import { parseUserId, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 
+import { listTicketRecipients } from './live-team-people.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import { isAgentAccessibleToActor } from './access-checks.js'
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { mapProjectTaskWithCount } from './task-attachments.js'
@@ -15,14 +17,16 @@ import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string | null }
 
-export const isOrganizationMember = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findUnique({
-  where: { organizationId_userId: { organizationId, userId }, deactivatedAt: null },
-  select: { id: true },
-}))
+export const ticketRecipientsForActor = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, deps?: UoaRosterDeps,
+): Promise<Map<string, string | null>> => {
+  const { organizationId, teamId } = actor.tenant
+  if (!teamId) return new Map()
+  const people = await listTicketRecipients(prisma, {
+    organizationId, teamId, uoaIdentity: actor.actionContext.uoaIdentity,
+  }, deps)
+  return new Map(people.map(person => [person.id, person.displayName]))
+}
 
 export const listAssignableProjectTaskUsers = async (
   prisma: PrismaClient,
@@ -64,6 +68,7 @@ export const assignProjectTask = async (
     assigneeUserId?: string | null
     assigneeAgentId?: string | null
     actorContext: AuthorizedActionContext
+    rosterDeps?: UoaRosterDeps
     assignmentAttention?: ProjectTaskAssignmentAttention
     /** Set when an agent assigns; see `TaskActor`. */
     agentId?: string | null
@@ -93,10 +98,9 @@ export const assignProjectTask = async (
   let link = await readLink()
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
-  if (userId && !(await isOrganizationMember(prisma, input.organizationId, userId))) {
-    if (clearLocalWorker) userId = null
-    else return { error: 'ASSIGNEE_NOT_MEMBER' }
-  }
+  const recipients = userId || clearLocalWorker
+    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
+  if (userId && !recipients?.has(userId)) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (agentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, agentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (existing.assigneeUserId === userId && existing.assigneeAgentId === nextAgentId
     && !clearLocalWorker && (!link || !agentId || link.localAgentAssignment)) {
@@ -126,17 +130,18 @@ export const assignProjectTask = async (
       if (!existing || existing.archivedAt || !link) return { error: 'NOT_FOUND' }
     }
   }
+  let confirmation: { id: string; inboundFingerprint: string } | undefined
+  if (link && !agentId && !clearLocalWorker && !writeBack) {
+    return { error: 'SOURCE_UNAVAILABLE', detail: 'The provider connection is unavailable.' }
+  }
   if (writeBack && link && !agentId && !clearLocalWorker) {
-    const person = userId
-      ? await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } })
-      : null
     const external = await resolveOutboundAssignee(prisma, {
       organizationId: link.source.organizationId,
       provider: link.source.provider,
       externalTenantKey: externalTenantKeyFor(link.source),
       userId,
       agentId,
-      displayName: person?.displayName ?? null,
+      displayName: userId ? recipients?.get(userId) ?? null : null,
     })
     if (external !== null && typeof external === 'object') return external
     const outcome = await writeBack.apply({
@@ -144,7 +149,19 @@ export const assignProjectTask = async (
       change: { assigneeExternalUserId: external },
       actor: writeBackActor,
     })
-    if (outcome && 'error' in outcome) return outcome
+    if (!outcome) return { error: 'SOURCE_UNAVAILABLE', detail: 'This ticket is no longer linked to its source.' }
+    if ('error' in outcome) return outcome
+    if (outcome.projection) {
+      confirmation = outcome.projection.link
+      existing = await readTask()
+      if (!existing || existing.archivedAt) return { error: 'NOT_FOUND' }
+      if (outcome.projection.remoteAssigneeExternalId !== external) {
+        // Keep the provider's projection. The caller did not assign a different
+        // person and must not generate a local assignment alert on their behalf.
+        const task = await prisma.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
+        return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
+      }
+    }
   }
 
   let nextStatus: TaskStatus | undefined = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
@@ -159,10 +176,7 @@ export const assignProjectTask = async (
         select: { userId: true, agentId: true },
       }) : null
       userId = identity?.userId ?? null
-      if (userId && !await tx.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId: input.organizationId, userId }, deactivatedAt: null },
-        select: { id: true },
-      })) userId = null
+      if (userId && !recipients?.has(userId)) userId = null
       nextAgentId = identity?.agentId ?? null
       if (nextAgentId && !await tx.agent.findFirst({
         where: { id: nextAgentId, organizationId: input.organizationId, deletedAt: null },
@@ -179,6 +193,7 @@ export const assignProjectTask = async (
         archivedAt: null, projectId: existing.projectId,
         AND: [taskInTeamWhere(teamId)],
         assigneeUserId: existing.assigneeUserId, assigneeAgentId: existing.assigneeAgentId,
+        ...(confirmation ? { externalLink: confirmation } : {}),
         ...(link && (agentId || clearLocalWorker) ? { externalLink: {
           id: link.id, remoteAssigneeExternalId: link.remoteAssigneeExternalId,
           localAgentAssignment: link.localAgentAssignment,

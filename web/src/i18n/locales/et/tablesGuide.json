@@ -34,7 +34,7 @@
         "Jaotises <strong>Kus on loend?</strong> vali CSV- või Exceli faili jaoks <strong>Laadi fail üles</strong> või <strong>Vali dokumentidest</strong>. Mitme lehega Exceli faili puhul vali üks jaotises <strong>Milline leht?</strong>.",
         "Jaotises <strong>Kontrolli veerge</strong> vaata iga veergu: kas see lisada, selle nimi ja tüüp, koos kolme näidisväärtusega. Nessie soovitab väärtuste põhjal tüübi ja selgitab miks, näiteks „Kõik väärtused on kuupäevad, nii et neid saab kuupäeva järgi sortida“. Muuda valesti olevat. <strong>Lisa kõik</strong>, <strong>Ära lisa ühtegi</strong> ja <strong>Leia veerg</strong> aitavad laiade failidega. Kui failil pole päiserida, lülita välja <strong>Esimene rida on päised</strong>. Siis imporditakse esimene rida reana ja veergude nimed on Veerg 1, Veerg 2 ja nii edasi, kuni need ümber nimetad.",
         "Sisesta <strong>Andmetabeli nimi</strong>, vali, kes seda näha ja muuta saab, ning vajuta <strong>Impordi</strong>.",
-        "Import töötab taustal. Võid lehe sulgeda; see jätkub."
+        "Impordi ajal võid lehelt lahkuda. Kui kaotad juurdepääsu tiimile, siis import peatub. Juba imporditud read jäävad tabelisse."
       ],
       "after": [
         "Kui see on valmis, ütleb Nessie, mitu rida imporditi. Read, mille väärtus ei sobi oma veergu, jäetakse vahele: <strong>Vaata, miks</strong> loetleb need koos põhjusega ja <strong>Laadi vahelejäetud read alla</strong> annab need parandamiseks failina.",
@@ -117,7 +117,7 @@
       "title": "Tagasivõtmine ja ajalugu",
       "items": [
         "Kustutatud read, eemaldatud veerud ja kustutatud andmetabelid hoitakse 30 päeva ning neid saab taastada, olenemata sellest, kas kustutas inimene või agent.",
-        "<strong>Ajalugu</strong> andmetabeli menüüs <strong>Veel</strong> loetleb iga muudatuse, uuemad enne: kes mida millal muutis. Kustutatud ridade või eemaldatud veeru kirjel on <strong>Taasta</strong>.",
+        "<strong>Ajalugu</strong> andmetabeli menüüs <strong>Veel</strong> loetleb iga muudatuse, uuemad enne: kes mida millal muutis. Kustutatud ridade või eemaldatud veeru kirjel on <strong>Taasta</strong>. Vanemate muudatuste vaatamiseks kasuta ajaloo lõpus olevat nuppu.",
         "<strong>Hiljuti kustutatud</strong>, andmetabelite loendi all, kui seal on midagi, loetleb kustutatud andmetabelid nupuga <strong>Taasta</strong>. Organisatsiooni omanikud ja administraatorid saavad ka <strong>Kustuta kõik lõplikult</strong>, mida ei saa tagasi võtta."
       ]
     },

@@ -82,7 +82,8 @@
       "En planlagt kørsel rapporterer ved undtagelse. Når der ikke er noget nyt, kan agenten afslutte uden at skrive noget.",
       "Triggere på din Personlige assistent er kun dine og skriver kun i din egen samtale med den.",
       "Indbyggede agenter har ikke egne triggere; spørg din Personlige assistent eller en af dine egne agenter i stedet.",
-      "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>. Kør arbejdsgangen i editoren for at opdatere eksemplerne på trinnenes resultater for det valgte team.",
+      "Workflows og batchjobs ligger ved siden af triggere i <strong>Admin</strong> → <strong>Automatiseringer</strong>. Kør arbejdsgangen i editoren for at opdatere eksemplerne på trinnenes resultater for det valgte team. Åbn et batchjob i det team, hvor du oprettede det. Kataloget over arbejdsgange tæller de installationer, du kan se i det valgte team.",
+      "Når en arbejdsgang når et blokeret trin, venter den. En administrator kan åbne kørslen og fjerne blokeringen eller springe trinnet over. Hvis kørslen annulleres, starter de ventende trin ikke.",
       "Om samtaler, godkendelser og at stoppe en kørsel, se <conversations>arbejde med en agent</conversations>."
     ]
   },

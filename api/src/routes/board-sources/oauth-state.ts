@@ -12,6 +12,7 @@ import type { BoardSourceProvider, AuthorizedActionContext } from '@nessie/schem
 const STATE_TTL_MS = 10 * 60 * 1000
 
 export type BoardSourceOAuthStatePayload = {
+  openerOrigin?: string
   authorizerOrigin?: AuthorizedActionContext
   teamId?: string
   codeVerifier?: string
@@ -20,6 +21,7 @@ export type BoardSourceOAuthStatePayload = {
   /** The account the re-authorization must prove, so it cannot silently re-point. */
   expectedAccountId?: string
   /** Where the callback page sends the person on a full-page redirect. */
+  redirectFlow?: boolean
   returnPath?: string
 }
 
@@ -57,6 +59,8 @@ export const createOAuthState = async (
 export const consumeOAuthState = async (
   prisma: PrismaClient,
   token: string,
+  provider: string,
+  binding?: { trelloProof?: string; actor?: { userId: string; organizationId: string; teamId: string } },
 ): Promise<{
   organizationId: string
   userId: string
@@ -73,6 +77,12 @@ export const consumeOAuthState = async (
   >`
     DELETE FROM "board_source_oauth_states"
      WHERE "token" = ${token} AND "expires_at" > now()
+       AND "provider"::text = ${provider}
+       AND (${binding?.trelloProof ?? null}::text IS NULL OR "payload"->>'trelloChallenge' = ${binding?.trelloProof ?? null})
+       AND (${binding?.actor?.userId ?? null}::uuid IS NULL OR (
+         "user_id" = ${binding?.actor?.userId ?? null}::uuid
+         AND "organization_id" = ${binding?.actor?.organizationId ?? null}::uuid
+         AND "payload"->>'teamId' = ${binding?.actor?.teamId ?? null}::text))
     RETURNING "organization_id", "user_id", "provider", "payload"
   `
   const row = rows[0]

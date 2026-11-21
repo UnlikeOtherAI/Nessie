@@ -401,8 +401,11 @@ alias, no format shim and no compatibility layer.
 Bumping the pin, in order:
 
 1. **From the previous release, as the last step of its own deploy:** snapshot
-   every page with `batches_since_snapshot > 0`. Producing an xlsx from the old
-   bytes needs the old engine, so this cannot wait for the swap.
+   every live page without a version or with `snapshot_seq < head_seq`. Hold
+   writes during the final pass and verify the saved version covers the head
+   before switching the engine. The old engine can render outstanding edits
+   from its hot snapshot and journal. A missed page stays read-only on the new
+   engine until the old engine has exported that head.
 2. The new release rebuilds each page from that xlsx:
    `UserModel.fromXlsx` → new `hotSnapshot`, new `engineVersion`, `headSeq + 1`
    with a `restore` batch, older batches pruned, caches evicted. This is the

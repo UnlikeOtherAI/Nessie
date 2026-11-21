@@ -381,10 +381,15 @@ runDatabaseTest('assignOnPickup: an unassigned ticket goes to the agent, an assi
   assert.deepEqual([toAgent.assigneeAgentId, toAgent.assigneeUserId], [s.agentId, null])
 
   const assigned = await newTask(prisma, s, { title: 'Already assigned' })
-  await assignProjectTask(prisma, {
+  const assignment = {
     taskId: assigned.id, organizationId: s.organizationId, assigneeUserId: s.outsiderId,
     actorContext: s.actorContext, origin: SESSION,
-  })
+  }
+  assert.deepEqual(await assignProjectTask(prisma, assignment), { error: 'ASSIGNEE_NOT_MEMBER' })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
+  const beforeMove = await assignProjectTask(prisma, assignment)
+  assert.ok(!('error' in beforeMove))
+  assert.equal(beforeMove.assigneeUserId, s.outsiderId)
   await move(prisma, s, assigned.id, s.columns.inProgress)
   const kept = await prisma.task.findUniqueOrThrow({ where: { id: assigned.id } })
   assert.deepEqual([kept.assigneeAgentId, kept.assigneeUserId], [null, s.outsiderId])

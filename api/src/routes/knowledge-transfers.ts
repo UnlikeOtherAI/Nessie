@@ -2,13 +2,11 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
-import { enqueueQueueJob } from '@nessie/db'
 import { canModifyProject, findAccessibleTask } from '@nessie/team-admin'
 import { createTaskActivityGate } from './task-activity-gate.js'
 import { canWriteSpace, collectTransferSubtree, isSpaceInViewerTeam } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
-  KNOWLEDGE_TRANSFER_TOPIC,
   TransferPagesBodySchema,
   TransferResultSchema,
   TransferStatusSchema,
@@ -263,27 +261,6 @@ export const registerKnowledgeTransferRoutes = (
     }
 
     if (outcome.kind === 'queued') {
-      await enqueueQueueJob(prisma, {
-        idempotencyKey: transferJobIdempotencyKey(transferId),
-        // One attempt: a failed transfer is reported and retried by the person
-        // from the tray, not silently re-run by the queue over rows a partial
-        // move has already changed.
-        maxAttempts: 1,
-        payload: {
-          organizationId,
-          transferId,
-          operation: body.operation,
-          pageIds,
-          target: { ...body.target, spaceId: targetSpace.id },
-          actor: {
-            actorId: actorContext.actor.actorId,
-            actorType: actorContext.actor.actorType === 'agent' ? 'agent' : 'user',
-          },
-          acknowledgedAudience: true,
-          progress: { done: 0, total: outcome.total, error: null },
-        },
-        topic: KNOWLEDGE_TRANSFER_TOPIC,
-      })
       reply.code(202)
       return createApiResponse(TransferResultSchema.parse({
         status: 'queued',

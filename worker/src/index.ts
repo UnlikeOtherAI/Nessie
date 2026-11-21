@@ -145,7 +145,15 @@ export const startWorker = async (
   // Postgres is the queue, by decision, not by fallback (docs/standards/
   // horizontal-scaling/overview.md; audit 5.14). Its claim loops wake on
   // `nessie_queue` notifications rather than polling.
-  const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
+  // Identity is per process, not per host. `HOSTNAME` is unset outside a
+  // container — every local worker then shared the label `local-worker` and
+  // renewed the others' execution leases — and unique per boot inside one,
+  // which left two `execution_runners` rows behind on every restart.
+  const workerInstanceId = randomUUID()
+  const runnerLabelPrefix = `worker-${workerInstanceId.slice(0, 8)}`
+  const queueProvider = new PgQueueProvider(pool, {
+    executionRunnerLabelPrefix: runnerLabelPrefix, listener: pgListener,
+  })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
   if (standalone) subscribeUoaRealtimeInvalidations(pgListener, realtimeTransport.notificationChannel)
   // Same chokepoint the api builds (api/src/index.ts) — the worker only ever
@@ -259,12 +267,6 @@ export const startWorker = async (
   })
 
   const abortController = new AbortController()
-  // Identity is per process, not per host. `HOSTNAME` is unset outside a
-  // container — every local worker then shared the label `local-worker` and
-  // renewed the others' execution leases — and unique per boot inside one,
-  // which left two `execution_runners` rows behind on every restart.
-  const workerInstanceId = randomUUID()
-  const runnerLabelPrefix = `worker-${workerInstanceId.slice(0, 8)}`
   // Every subscription's handle, so `stop()` can drain them: no new claims,
   // then wait for the jobs already in flight before anything is closed.
   const subscriptions: QueueSubscription[] = []

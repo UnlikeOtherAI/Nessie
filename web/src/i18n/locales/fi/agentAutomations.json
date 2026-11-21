@@ -82,7 +82,8 @@
       "Aikataulutettu ajo raportoi poikkeuksista. Kun uutta ei ole, agentti voi päättyä kirjoittamatta mitään.",
       "Personal Assistant -avustajasi triggerit ovat vain sinun, ja ne kirjoittavat vain omaan keskusteluusi avustajan kanssa.",
       "Sisäänrakennetuilla agenteilla ei ole omia triggereitä; pyydä niitä Personal Assistantiltasi tai jonkin omasi agentin kautta.",
-      "Työnkulut ja eräajot ovat triggerien rinnalla kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Suorita työnkulku editorissa, niin valitun tiimin vaiheiden esimerkkitulokset päivittyvät.",
+      "Työnkulut ja eräajot ovat triggerien rinnalla kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Suorita työnkulku editorissa, niin valitun tiimin vaiheiden esimerkkitulokset päivittyvät. Avaa eräajo siinä tiimissä, jossa loit sen. Työnkulkuluettelo laskee asennukset, jotka näet valitussa tiimissä.",
+      "Kun työnkulku saapuu estettyyn vaiheeseen, se jää odottamaan. Järjestelmänvalvoja voi avata suorituksen ja joko poistaa vaiheen eston tai ohittaa vaiheen. Jos suoritus perutaan, odottavat vaiheet eivät käynnisty.",
       "Keskusteluista, hyväksynnöistä ja ajon pysäyttämisestä lisää kohdassa <conversations>agentin kanssa työskentely</conversations>."
     ]
   },

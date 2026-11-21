@@ -18,7 +18,7 @@ import { desktopProjectDashboardTile } from './desktop-project-dashboard-tile.mj
 import { desktopKnowledgeCrossNavigation } from './desktop-knowledge-cross-navigation.mjs'
 import { desktopKnowledgeAgentTree } from './desktop-knowledge-agent-tree.mjs'
 import { desktopDashboardLiveWorkspace } from './desktop-dashboard-live-workspace.mjs'
-import { desktopWorkflowFailureAlert } from './desktop-workflow-failure-alert.mjs'
+import { desktopWorkflowFailureAlert, phoneWorkflowRunBack } from './desktop-workflow-failure-alert.mjs'
 import { desktopTriggerHealthAlert } from './desktop-trigger-health-alert.mjs'
 import { desktopTriggerMembershipError } from './desktop-trigger-membership-error.mjs'
 
@@ -46,6 +46,7 @@ export const CASES = [
   desktopKnowledgeAgentTree,
   desktopDashboardLiveWorkspace,
   desktopWorkflowFailureAlert,
+  phoneWorkflowRunBack,
   desktopTriggerHealthAlert,
   desktopTriggerMembershipError,
 ]
