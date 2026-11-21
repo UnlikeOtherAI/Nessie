@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict'
+import type { TestContext } from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { blockWorkflowStepRun, cancelWorkflowRun, unblockWorkflowStepRun } from '../../../api/src/services/workflow-run-controls.js'
+import { executeWorkflowRun } from '../../src/control/workflows.js'
+import { allocateExecutionEnvironmentInstance } from '../../src/control/execution.js'
+import { reconcileAllocatedWorkflowStep } from '../../src/control/execution/workflow-continuation.js'
+import { finishWorkflowStepRun } from '../../src/run/workflow-step-finish.js'
+import { ensureWorkflowStepRuns, loadWorkflowGraph } from '../../src/run/workflows.js'
+import { runDatabaseTest } from './support.js'
+import { seedWorkflowInstallation, seedWorkflowRun, workflowLocalActor } from './workflow-local-fixture.js'
+
+const fixture = async (t: TestContext, createSteps: (templateId: string) =>
+  Array<{ id: string; input?: Record<string, unknown>; type: string }>) => {
+  const prisma = new PrismaClient()
+  const seed = await seedWorkflowInstallation(prisma)
+  const template = await prisma.executionEnvironmentTemplate.create({ data: {
+    organizationId: seed.organizationId, name: 'Disposable recovery fixture', mode: 'container', provider: 'docker',
+    createdByActorType: 'user', createdByActorId: seed.userId, image: 'unused',
+  } })
+  const steps = createSteps(template.id)
+  const run = await seedWorkflowRun(prisma, seed, { actorType: 'service', graph: { steps } })
+  const actorContext = workflowLocalActor(seed)
+  t.after(async () => {
+    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'workflowRunId' = ${run.id}
+      OR payload->'payload'->>'workflowRunId' = ${run.id}
+      OR payload->>'instanceId' IN (SELECT id::text FROM execution_environment_instances WHERE workflow_run_id = ${run.id}::uuid)`
+    await prisma.organization.delete({ where: { id: seed.organizationId } })
+    await prisma.user.delete({ where: { id: seed.userId } })
+    await prisma.$disconnect()
+  })
+  const execute = (client = prisma) => executeWorkflowRun({
+    prisma: client, actorContext, workflowRunId: run.id, ledgerIdentity: null,
+  })
+  return { actorContext, execute, prisma, run, seed, steps }
+}
+
+const launch = (templateId: string) => ({ id: 'launch', type: 'environment_launch', input: { templateId } })
+const transform = (id: string) => ({ id, type: 'transform', input: { expression: 'workflow.input' } })
+
+runDatabaseTest('cancel after selection and before allocation prevents child creation', async (t) => {
+  const { prisma, actorContext, execute, run } = await fixture(t, id => [launch(id)])
+  const racingClient = prisma.$extends({ query: { executionEnvironmentTemplate: {
+    async findFirst({ args, query }) {
+      const template = await query(args)
+      const cancelled = await cancelWorkflowRun(prisma, actorContext, run.id)
+      assert.equal(cancelled?.status, 'cancelled')
+      return template
+    },
+  } } })
+  await execute(racingClient as unknown as PrismaClient)
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'cancelled')
+  assert.equal(await prisma.executionEnvironmentInstance.count({ where: { workflowRunId: run.id } }), 0)
+  assert.equal(await prisma.workflowStepRun.count({ where: { workflowRunId: run.id, status: 'skipped' } }), 1)
+})
+
+runDatabaseTest('an operator block preserves order until unblock and one terminal delivery', async (t) => {
+  const { prisma, actorContext, execute, run, steps } = await fixture(t, () => [transform('first'), transform('second')])
+  await ensureWorkflowStepRuns(prisma, { steps, workflowRunId: run.id })
+  const first = await prisma.workflowStepRun.findFirstOrThrow({ where: { workflowRunId: run.id, sequence: 0 } })
+  const action = { actorContext, prisma, workflowStepRunId: first.id }
+  await blockWorkflowStepRun(action)
+  await execute()
+  const readStatuses = async () => (await prisma.workflowStepRun.findMany({
+    where: { workflowRunId: run.id }, orderBy: { sequence: 'asc' },
+  })).map(step => step.status)
+  assert.deepEqual(await readStatuses(), ['blocked', 'pending'])
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'running')
+  await unblockWorkflowStepRun(action)
+  await execute()
+  await execute()
+  assert.deepEqual(await readStatuses(), ['completed', 'completed'])
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
+    endsWith: `workflow-run-event:${run.id}:completed`,
+  } } }), 1)
+})
+
+runDatabaseTest('ready allocation redelivery resumes its step once and stale expiry cannot reverse it', async (t) => {
+  const { prisma, execute, run } = await fixture(t, id => [launch(id), transform('next')])
+  await execute()
+  const instance = await prisma.executionEnvironmentInstance.findFirstOrThrow({ where: { workflowRunId: run.id } })
+  const stepRunId = instance.workflowStepRunId!
+  const workflow = await loadWorkflowGraph(prisma, run.id)
+  assert.ok(workflow)
+  // A reaper read a candidate, then the owner renewed before the reaper acquired the row.
+  await prisma.workflowStepRun.update({ where: { id: stepRunId }, data: { leaseExpiresAt: new Date(Date.now() + 60_000) } })
+  const stale = () => finishWorkflowStepRun(prisma, workflow, {
+    expiredBy: 'lease', stepRunId, success: false, workflowRunId: run.id,
+  })
+  assert.equal((await stale()).applied, false)
+  // An older worker committed the provider receipt and stopped before resuming the parent.
+  await prisma.executionEnvironmentInstance.update({ where: { id: instance.id }, data: {
+    providerInstanceRef: 'fixture-only', status: 'ready',
+  } })
+  const replay = () => allocateExecutionEnvironmentInstance(prisma, {
+    instanceId: instance.id, commandRunner: async () => { throw new Error('settled resource was reprovisioned') },
+  })
+  await replay()
+  assert.equal((await stale()).applied, false)
+  await replay()
+  assert.equal((await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: stepRunId } })).status, 'completed')
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:continue:${run.id}:${stepRunId}` } }), 1)
+  await execute()
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+})
+
+runDatabaseTest('terminal failure, trigger, push and origin card all survive the same commit', async (t) => {
+  const { prisma, run, seed, steps } = await fixture(t, () => [transform('last')])
+  const thread = await prisma.thread.create({ data: { channelId: seed.channelId } })
+  await prisma.workflowRun.update({ where: { id: run.id }, data: { status: 'running',
+    originChannelId: seed.channelId, originThreadId: thread.id } })
+  await ensureWorkflowStepRuns(prisma, { steps, workflowRunId: run.id })
+  const step = await prisma.workflowStepRun.findFirstOrThrow({ where: { workflowRunId: run.id } })
+  const graph = await loadWorkflowGraph(prisma, run.id)
+  assert.ok(graph)
+  const failure = { stepRunId: step.id, success: false, summary: 'Fixture failure', workflowRunId: run.id }
+  const delivery = async () => Promise.all([
+    prisma.queueJob.count({ where: { idempotencyKey: { endsWith: `workflow-run-event:${run.id}:failed` } } }),
+    prisma.queueJob.count({ where: { idempotencyKey: `workflow-run-failure:${run.id}` } }),
+    prisma.message.count({ where: { threadId: thread.id, metadata: { path: ['workflowRun', 'workflowRunId'], equals: run.id } } }),
+  ])
+  await assert.rejects(prisma.$transaction(async tx => {
+    assert.equal((await finishWorkflowStepRun(tx, graph, failure)).applied, true)
+    throw new Error('Connection lost before commit')
+  }), /before commit/)
+  assert.deepEqual(await delivery(), [0, 0, 0])
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'running')
+  assert.equal((await finishWorkflowStepRun(prisma, graph, failure)).applied, true)
+  assert.equal((await finishWorkflowStepRun(prisma, graph, failure)).applied, false)
+  assert.deepEqual(await delivery(), [1, 1, 1])
+})
+
+runDatabaseTest('a committed provider receipt completes its parent after the allocating worker stops', async (t) => {
+  process.env.NESSIE_MODE = 'local'
+  const { prisma, execute, run, seed } = await fixture(t, id => [launch(id), transform('next')])
+  await execute()
+  const instance = await prisma.executionEnvironmentInstance.findFirstOrThrow({ where: { workflowRunId: run.id } })
+  const prefix = run.id
+  await prisma.executionRunner.create({ data: {
+    label: prefix + '-docker', organizationId: seed.organizationId, provider: 'docker', heartbeatAt: new Date(),
+  } })
+  // Only the eager receipt read is interrupted. The resource and its delivery
+  // job must already have committed together when the process reaches it.
+  const interrupted = prisma.$extends({ query: { queueJob: {
+    async findUnique({ args, query }) {
+      if (args.where.idempotencyKey === 'workflow-environment-settle:' + instance.id) throw new Error('Worker stopped')
+      return query(args)
+    },
+  } } })
+  const commands: string[] = []
+  await assert.rejects(allocateExecutionEnvironmentInstance(interrupted as unknown as PrismaClient, {
+    instanceId: instance.id, runnerLabelPrefix: prefix,
+    commandRunner: async (_command, args) => {
+      commands.push(args[0]!)
+      return { stdout: args[0] === 'run' ? 'synthetic-container' : '{"Running":true,"Status":"running"}', stderr: '' }
+    },
+  }), /Worker stopped/)
+  assert.deepEqual(commands, ['run', 'inspect'])
+  const stepId = instance.workflowStepRunId!
+  assert.equal((await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: stepId } })).status, 'running')
+  const receipt = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: 'workflow-environment-settle:' + instance.id } })
+  assert.equal(receipt.topic, 'workflow.environment.settle')
+  await reconcileAllocatedWorkflowStep(prisma, instance.id)
+  await reconcileAllocatedWorkflowStep(prisma, instance.id)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:continue:${run.id}:${stepId}` } }), 1)
+  await execute()
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+})
+
+runDatabaseTest('finishing an earlier step leaves a blocked final step available to unblock', async (t) => {
+  const { actorContext, execute, prisma, run } = await fixture(t, id => [launch(id), transform('last')])
+  await execute()
+  const last = await prisma.workflowStepRun.findFirstOrThrow({ where: { workflowRunId: run.id, sequence: 1 } })
+  const action = { actorContext, prisma, workflowStepRunId: last.id }
+  await blockWorkflowStepRun(action)
+  const environment = await prisma.executionEnvironmentInstance.findFirstOrThrow({ where: { workflowRunId: run.id } })
+  await prisma.executionEnvironmentInstance.update({ where: { id: environment.id }, data: { status: 'ready' } })
+  await reconcileAllocatedWorkflowStep(prisma, environment.id)
+  await execute()
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'running')
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { endsWith: run.id + ':completed' } } }), 0)
+  await unblockWorkflowStepRun(action)
+  await execute()
+  assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+})
