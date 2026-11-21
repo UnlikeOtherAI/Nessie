@@ -1,4 +1,44 @@
 {
+  "sales": {
+    "title": "Ciclo di vendita",
+    "name": "Nome della fase",
+    "guidance": "Quando usare questa fase",
+    "color": "Colore",
+    "face": "Volto",
+    "newStage": "Nuova fase",
+    "add": "Aggiungi fase",
+    "save": "Salva modifiche",
+    "failed": "Impossibile salvare le fasi. Controlla le istruzioni e ricarica la pagina se un altro amministratore le ha modificate.",
+    "all": "Tutti gli stati",
+    "marks": {
+      "uncontacted": "Non contattato",
+      "cold": "Contattato · Freddo",
+      "prospect": "Potenziale cliente",
+      "client": "Cliente",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato",
+      "other": "Altro"
+    }
+  },
+  "history": {
+    "failed": "Impossibile caricare la cronologia delle versioni.",
+    "itemFailed": "Impossibile aprire il messaggio.",
+    "agent": "Agente",
+    "person": "Membro del team",
+    "unknownAuthor": "Autore sconosciuto",
+    "unknownTime": "Ora di salvataggio sconosciuta",
+    "compare": "Controlla il messaggio salvato qui sotto prima di riapplicare le modifiche.",
+    "local": "Le tue modifiche non salvate",
+    "reapply": "Riapplica le mie modifiche",
+    "discard": "Scarta le mie modifiche",
+    "title": "Cronologia delle versioni",
+    "version": "Versione {{version}}",
+    "to": "A: {{address}}",
+    "cc": "Cc: {{address}}",
+    "retry": "Riprova",
+    "loading": "Caricamento…",
+    "older": "Versioni precedenti"
+  },
   "tracking": {
     "title": "Monitoraggio email",
     "label": "Registra aperture",

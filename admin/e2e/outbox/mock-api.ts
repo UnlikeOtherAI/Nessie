@@ -99,9 +99,11 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
   options: { changed?: boolean; held?: boolean; unsaved?: boolean } = {}): void => {
-  let items = seed.map((item) => ({ ...item }))
+  let items = seed.map((item) => ({ ...item, ...(item.id === ID.bell ? { contentVersion: 22 } : {}) }))
   let enabled = true
   let changedByOther = false
+  let olderFailed = false
+  let detailFailed = false
   const at = () => new Date().toISOString()
   const find = (id: string): OutboxItem => {
     const found = items.find((item) => item.id === id)
@@ -144,6 +146,28 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       truncated: false }
     } },
     { method: 'GET', pattern: /^\/items\/([^/]+)$/, handle: (match) => find(match[1]!) },
+    { method: 'GET', pattern: /^\/items\/([^/]+)\/versions$/, handle: (match, _body, query) => {
+      const item = find(match[1]!)
+      const before = Number(query.get('before') ?? ((item.contentVersion ?? 1) + 1))
+      if (query.has('before') && !olderFailed) {
+        olderFailed = true
+        throw new Refusal(503, 'INTERNAL_ERROR')
+      }
+      const versions = Array.from({ length: Math.min(20, before - 1) }, (_, i) => ({
+        version: before - 1 - i, savedAt: item.preparedAt, authorKind: 'agent', authorId: item.agent?.id ?? null,
+      }))
+      return { versions, nextBefore: before > 21 ? versions.at(-1)?.version : null }
+    } },
+    { method: 'GET', pattern: /^\/items\/([^/]+)\/versions\/(\d+)$/, handle: (match) => {
+      const item = find(match[1]!)
+      if (!detailFailed) {
+        detailFailed = true
+        throw new Refusal(503, 'INTERNAL_ERROR')
+      }
+      return { version: Number(match[2]), authorKind: 'agent', authorId: item.agent?.id ?? null,
+        savedAt: item.preparedAt, subject: 'Original subject', body: 'Original draft for the Bell',
+        to: 'before@bell.example', cc: null }
+    } },
     { method: 'GET', pattern: /^\/requests\/([^/]+)$/, handle: (match) => {
       const request = REQUESTS.find((entry) => entry.id === match[1])
       if (!request) throw new Refusal(404, 'OUTBOX_REQUEST_NOT_FOUND')

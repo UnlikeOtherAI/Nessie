@@ -193,6 +193,24 @@ test('storage that refuses every call opens every part and still folds in place'
   }
 })
 
+test('a human follow-up opens without an agent or request and keeps its revision history', async (t) => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const human = Object.assign(item('followup', 'Jo Bell'), {
+    agent: null, agentMessage: null, requestId: null, requestTitle: null, contentVersion: 2,
+  })
+  const root = await mount(container, human)
+  try {
+    assert.match(container.textContent ?? '', /Revision history/u)
+    assert.doesNotMatch(container.textContent ?? '', /Why this message|Send back to agent/u)
+    assert.equal(container.querySelector('details')?.open, false)
+  } finally {
+    await unmount(root)
+    container.remove()
+  }
+})
+
 test('a reader who cannot change a message sees it, one line saying who can, and no control', async (t) => {
   t.after(installDom())
   dom.window.localStorage.clear()

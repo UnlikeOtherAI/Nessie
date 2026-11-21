@@ -211,9 +211,27 @@ try {
     await see(tab, 'Why Rush Sales chose them')
     await subject.fill('Our own subject line')
     await see(tab, 'This message changed since you opened it.')
-    await tab.waitForFunction((expected) => [...document.querySelectorAll('input')]
-      .some((field) => field.value === expected), OTHER_SUBJECT)
+    await see(tab, OTHER_SUBJECT)
+    await see(tab, 'Our own subject line')
+    if (await sendEmail.count()) throw new Error('Send was offered during a conflict')
     await shoot(tab, `edit-conflict-${width}.png`, false)
+    await tab.getByRole('button', { name: 'Reapply my changes' }).click()
+    if (await subject.inputValue() !== 'Our own subject line') throw new Error('Reapply lost the local subject')
+    await sendEmail.click()
+    await see(tab, 'Sent to The Crown & Anchor')
+
+    // The sent item is reachable by its exact ID from outside the current queue.
+    await tab.goto(`${FIXTURE}?${page(item('bell'))}`)
+    await tab.getByText('Revision history', { exact: true }).click()
+    await tab.getByRole('button', { name: /^Version 22 · Rush Sales ·/u }).waitFor()
+    await tab.getByRole('button', { name: 'Older versions' }).click()
+    await tab.getByRole('alert').waitFor()
+    await tab.getByRole('button', { name: 'Retry' }).click()
+    await tab.getByRole('button', { name: /^Version 1 ·/u }).click()
+    await tab.getByRole('alert').waitFor()
+    await tab.getByRole('button', { name: 'Retry' }).click()
+    await see(tab, 'Original draft for the Bell')
+    await see(tab, 'before@bell.example')
 
     // An edit the server cannot save stops the answer, and the edit stays.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
