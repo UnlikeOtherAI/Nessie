@@ -1,8 +1,8 @@
 # Company email signatures
 
-One organisation-wide signature, written by an organisation owner or admin and
-appended to outgoing email by every mailbox that turned it on — a person's
-send and an agent's alike. The wire contract is
+An organisation owner or admin designs one company signature for people's and
+agents' outgoing email. Each address can follow the company setting or make
+its own choice. The wire contract is
 `packages/schemas/src/email-signature.ts`; the plan that introduced it is
 [docs/plans/2026-10-21-email-signatures.md](../plans/2026-10-21-email-signatures.md).
 
@@ -10,11 +10,11 @@ send and an agent's alike. The wire contract is
 
 | What | Store | Written by |
 | --- | --- | --- |
-| The template (Markdown, `{KEY}` merge fields) | `EmailSignatureTemplate`, one row per organisation | Owner/admin, `PUT /api/email-signature/template` |
+| Template, design and company default | `EmailSignatureTemplate`, one row per organisation, with Markdown, `{KEY}` merge fields, `design` and `applyToAll` | Owner/admin, `PUT /api/email-signature/template` |
 | Merge fields (key + label) | `EmailSignatureField`; `POSITION` and `PHONE` seeded with the template row on the first read | Owner/admin, `POST`/`PATCH`/`DELETE /api/email-signature/fields` |
 | A person's values | `EmailSignatureValue` (organisation, person, field); deleting a field deletes its values | The person, or an owner/admin, `PUT /api/email-signature/values/:userId` |
 | Published pictures | `EmailSignatureImage`: an unguessable id → the attachment | Saving the template |
-| Per-mailbox switch and agent identity | `MailboxSignatureSetting`, keyed by kind (`mailbox`, `comms`, `agent`) and id; no row means `DEFAULT_MAILBOX_SIGNATURE_SETTINGS` (off) | The mailbox's manager: `PUT /api/accounts/:accountId/signature` for connected mailboxes and Gmail accounts, `PATCH /api/agents/:agentId/mailbox` (`signature`) for hosted mailboxes |
+| Per-mailbox switch and agent identity | `MailboxSignatureSetting`, keyed by kind (`mailbox`, `comms`, `agent`) and id. Nullable `enabled` inherits `applyToAll`. An explicit `true` or `false` overrides it. | Mailbox manager via `PUT /api/accounts/:accountId/signature` for connected accounts, or `PATCH /api/agents/:agentId/mailbox` (`signature`) for hosted mailboxes |
 
 `GET /api/email-signature` is readable by every member; `GET
 /api/accounts/:accountId/signature` by whoever may open that account (the
@@ -33,7 +33,17 @@ The person selector reads the current team roster in UOA mode and shows a
 translated unnamed-member label when the provider has no display name or
 address. The signature previews apply the same empty-name rule as the sender.
 
-## Rendering (`packages/team-admin/src/email-signature.ts`)
+## Design and coverage
+
+**Admin › Email addresses › Company signature** owns the template. **Start from a design** or **Change design** offers **Simple**, **Logo on the left**, **With a banner** and **Compact**. The gallery sets the design and can seed an empty template with sample merge fields. It preserves existing wording. A design arranges the logo above or to the left of the details, with an optional accent colour, divider, linked logo or banner, and small print.
+
+**Use on every email address** sets `applyToAll` for inherited addresses. The migration sets it to `false` for templates that already have non-blank Markdown. Existing blank templates and new rows default to `true`. **Use the company signature** on an address saves an explicit choice. **Follow company setting** clears that override. Coverage counts addresses visible through the reader's selected-team account and hosted-mailbox authority, using the effective setting and whether the template has content. A failed count shows **Address count unavailable**. A body-only save from an older client preserves the current design, its published pictures and `applyToAll` when those fields are omitted.
+
+The address settings are a second doorway into the template. In a composer with no configured template, an owner or admin sees **Add a company signature**. For an address whose effective setting is off, a manager can use **Turn on signature** beside **The signature is off for this address.** Mail compose also supports a one-email override.
+
+## Rendering
+
+The pure layout and merge-field renderer is `packages/schemas/src/email-signature-render.ts`. It renders a table with inline styles and caps designed pictures at 600 px, with dimensions when available. `SignaturePreview` uses the same renderer in the browser, with `EmailHtmlFrame`, sender preview values and preview image URLs. `packages/team-admin/src/email-signature.ts` supplies the send-time identity, image URLs and inline parts, then sanitizes the resulting HTML.
 
 - Markdown in, sanitized HTML (`sanitizeEmailHtml`, keeping Nessie's own
   pictures) plus a plain-text part out. Merge fields are matched with
@@ -48,10 +58,10 @@ address. The signature previews apply the same empty-name rule as the sender.
   maps `FULL_NAME` to the agent's display name, `POSITION` to `agentSubtitle`
   or `DEFAULT_AGENT_SIGNATURE_SUBTITLE`, and every other field to empty.
   `EMAIL` is always the sending address.
-- The message leaves as `appendEmailSignature`: a `-- ` delimiter line in the
-  text part and the body as escaped HTML beside the signature, sent as
-  `multipart/alternative` — wrapped in `multipart/related` when the signature
-  shows inline pictures, and inside `multipart/mixed` with attachments.
+- `appendEmailSignature` adds a `-- ` delimiter line in the text part and appends
+  the rendered signature to the HTML body. The alternatives travel in
+  `multipart/alternative`, wrapped in `multipart/related` for inline pictures
+  and `multipart/mixed` for attachments.
 
 ## The body
 
@@ -64,34 +74,34 @@ every send above:
   breaks, with no escape or entity (`isPlainEmailBody`), leaves exactly as
   written — no HTML part without a signature, and the escaped-text HTML beside
   one — so an agent's plain email is byte-for-byte what it was.
-- **Formatting becomes HTML.** Any other body is rendered by `markdown-it`
-  (raw HTML off, sanitized with `sanitizeEmailHtml`) into the HTML part, even
-  without a signature. Indented code and underlined (setext) headings are off,
-  because plain prose trips them; tables and images are off, because the editor
-  offers neither and a recipient cannot open an attachment link.
+- **Formatting becomes HTML.** `markdown-it` renders the body with raw HTML,
+  indented code, setext headings and tables disabled. `sanitizeEmailHtml`
+  sanitizes the result. [Email media](email-media.md) resolves body pictures and
+  document links even when the send has no signature.
 - **The text part reads without markup.** Paragraphs, list markers, `>`
   quotes and `label (url)` links are kept; emphasis marks and escapes are
-  dropped. A Clients message stores this text part, and `isStoredBodyOf`
-  compares a retry against it.
+  dropped. A Clients message stores this text part. `isStoredBodyOf` compares
+  it on retry, with a body key for drafts carrying media.
 - **Gmail drafts are plain.** `signGmailDraftMessage` passes
   `format: 'plain'`: what was typed in Gmail's plain text field is what goes.
 
 ## Pictures: inline when small, a public object when big, the API mirror otherwise
 
-A template's pictures are `/api/attachments/<id>` uploads, which a recipient's
-mail app cannot open. Saving the template publishes each picture it shows — an
-image of this organisation that the saving admin can open — under
+A template can show Markdown pictures, a logo and a banner. Saving publishes
+the organisation's pictures the saving admin can open under
 `GET /api/email-signature/images/:imageId`, served without a session through
 the `FileService`; a picture the saved template no longer shows is unpublished
 in the same transaction. The renderer leaves out a picture that was never
 published, and sends each published one in one of three tiers:
 
 1. **Inline** — a picture of at most `SIGNATURE_INLINE_IMAGE_MAX_BYTES`
-   (512 KB), while the email's inline pictures stay within
-   `SIGNATURE_INLINE_TOTAL_MAX_BYTES` (1 MB), spent in template order. The HTML
+  (512 KiB), while the email's inline pictures stay within
+  `SIGNATURE_INLINE_TOTAL_MAX_BYTES` (1 MiB). The signature spends the budget
+  first, in details, logo and banner order, then [body pictures](email-media.md#prepare-resolve-and-render)
+  use the remainder. The HTML
    shows it as `<img src="cid:sig-<attachmentId>@nessie">` and the renderer
    lists it in `inlineImages` (`cid`, `attachmentId`, `mime`, `sizeBytes`;
-   `SignatureInlineImageSchema`). The bytes travel as an inline part of a
+   `EmailInlineImageSchema`). The bytes travel as an inline part of a
    `multipart/related` that wraps the `multipart/alternative` (inside
    `multipart/mixed` when there are files), built by `buildOutboundMime`. Never
    a `data:` URI: Gmail strips those. This tier is unchanged by the next two.
@@ -108,7 +118,7 @@ published, and sends each published one in one of three tiers:
    way: it is the admin preview's path, and the fallback for a picture saved
    before public copies were turned on.
 
-The constants and key builder live beside the renderer in
+The inline constants and key builder live in
 `packages/team-admin/src/email-signature.ts`; the renderer reads
 `NESSIE_STORAGE_PUBLIC_ASSET_URL` from the environment like
 `NESSIE_API_PUBLIC_URL`, and `resolveEmailSignature` takes `publicAssetUrl` to
@@ -195,3 +205,8 @@ changed type or size, or is not in the HTML.
 
 The `mailbox_send` approval preview renders the mailbox's current signature
 beside the frozen body, because that tool signs when it runs.
+
+## Verification
+
+See [rich email focused gates](../testing/focused-gates/rich-email.md) for
+template saves, rendering, inline delivery and the signature browser journey.
