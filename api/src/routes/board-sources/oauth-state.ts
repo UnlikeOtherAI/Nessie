@@ -21,6 +21,7 @@ export type BoardSourceOAuthStatePayload = {
   /** The account the re-authorization must prove, so it cannot silently re-point. */
   expectedAccountId?: string
   /** Where the callback page sends the person on a full-page redirect. */
+  redirectFlow?: boolean
   returnPath?: string
 }
 

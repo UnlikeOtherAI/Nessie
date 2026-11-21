@@ -36,7 +36,8 @@ export const ProjectToolConnections = ({
   const connect = (provider: BoardSourceConnectionRecord['provider']) => {
     setError(null)
     startConnection.mutate(
-      { provider },
+      { provider, ...(provider === 'trello'
+        ? { resumeState: new URLSearchParams(window.location.search).get('boardState') ?? undefined } : {}) },
       {
         onError: (cause) => setError(cause instanceof Error ? cause.message : t('projectTools.connectError')),
       },

@@ -1,5 +1,7 @@
-import { useTranslation } from 'react-i18next'
-import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { useEffect, useRef } from 'react'
+import { openExternalAuthorizationUrl, usesExternalUrlShell } from '../../lib/open-external-url'
+import { subscribeToAppForeground } from '../../lib/native-app-foreground'
+import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
@@ -106,62 +108,67 @@ export const useConnectionContainers = (connectionId?: string) => {
 
 export const useStartConnection = () => {
   const apiClient = useApiClient()
-  const { t } = useTranslation('settingsConnections')
   const queryClient = useQueryClient()
-  type Input = { provider: BoardSourceProvider; reauthorizeConnectionId?: string }
-  const mutation = useMutation({
-    mutationFn: async ({ input, popup }: { input: Input; popup: Window | null }) => {
-      const initiatingTeam = readTeamContentContext()
-      if (!popup) throw new Error(t('projectTools.connectError'))
-      try {
-        const { authorizeUrl, confirmationState, callbackOrigin: origin } = await apiClient.post<{
-          authorizeUrl: string; callbackOrigin: string; confirmationState?: string
-        }>(`/api/board-sources/connections/${input.provider}/start`, {
-          reauthorizeConnectionId: input.reauthorizeConnectionId,
-        })
-        await new Promise<void>((resolve, reject) => {
-          const finish = (ok: boolean) => {
-            window.removeEventListener('message', receive)
-            window.clearInterval(closed)
-            window.clearTimeout(timeout)
-            if (ok) resolve()
-            else reject(new Error(t('projectTools.connectError')))
-          }
-          const receive = (event: MessageEvent) => {
-            if (event.source !== popup || event.origin !== origin) return
-            if (!isCurrentTeamContent(initiatingTeam)) return finish(false)
-            const data = event.data
-            if (data?.source === 'nessie-board-source') return finish(data.ok === true)
-            if (data?.source !== 'nessie-board-confirm' || !confirmationState
-              || typeof data.challenge !== 'string' || !/^[a-f0-9]{64}$/.test(data.challenge)) return
-            const challenge = data.challenge
-            const acknowledge = (ok: boolean) =>
-              popup.postMessage({ source: 'nessie-board-confirmed', challenge, ok }, origin)
-            void apiClient.post('/api/board-sources/connections/trello/confirm',
-              { state: confirmationState, challenge }).then(() => acknowledge(true), () => acknowledge(false))
-          }
-          const closed = window.setInterval(() => { if (popup.closed) finish(false) }, 500)
-          const timeout = window.setTimeout(() => finish(false), 10 * 60_000)
-          window.addEventListener('message', receive)
-          popup.location.replace(authorizeUrl)
-        })
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections }),
-          queryClient.invalidateQueries({ queryKey: accountKeys.all }),
-        ])
-      } finally {
-        popup.close()
+  const externalGrant = useRef<ReturnType<typeof readTeamContentContext> | null>(null)
+  useEffect(() => subscribeToAppForeground(() => {
+    if (!externalGrant.current || !isCurrentTeamContent(externalGrant.current)) return
+    void queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections })
+    void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+  }), [queryClient])
+
+  return useMutation({
+    mutationFn: async (input: {
+      provider: BoardSourceProvider
+      reauthorizeConnectionId?: string
+      resumeState?: string
+      resumeBoardPicker?: boolean
+    }) => {
+      const context = readTeamContentContext()
+      const externalBrowser = usesExternalUrlShell()
+      let state = input.resumeState
+      if (!state) {
+        const tab = new URLSearchParams(window.location.search).get('tab')
+        const search = input.resumeBoardPicker ? '?tab=sources&connect=' + input.provider
+          : tab && /^[a-z-]+$/.test(tab) ? '?tab=' + tab : ''
+        const returnPath = window.location.pathname + search
+        const start = await apiClient.post<{ authorizeUrl: string; confirmationState?: string }>(
+          `/api/board-sources/connections/${input.provider}/start`,
+          { reauthorizeConnectionId: input.reauthorizeConnectionId, externalBrowser, returnPath },
+        )
+        assertCurrentTeamContent(context)
+        if (externalBrowser || !start.confirmationState) {
+          externalGrant.current = context
+          const destination = await openExternalAuthorizationUrl(start.authorizeUrl)
+          assertCurrentTeamContent(context)
+          if (destination === 'browser') window.location.assign(start.authorizeUrl)
+          return
+        }
+        state = start.confirmationState
       }
+
+      // Only this signed-in browser can bind its own proof to the pending grant.
+      const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+      const proof = hex(crypto.getRandomValues(new Uint8Array(32)))
+      const challenge = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof))))
+      assertCurrentTeamContent(context)
+      const { callbackOrigin } = await apiClient.post<{ callbackOrigin: string }>('/api/board-sources/connections/trello/confirm',
+        { state, challenge })
+      assertCurrentTeamContent(context)
+      const form = document.createElement('form')
+      form.method = 'POST'
+      form.action = new URL('/api/board-sources/connections/trello/launch', callbackOrigin).href
+      for (const [name, value] of Object.entries({ state, proof })) {
+        const field = document.createElement('input')
+        field.type = 'hidden'
+        field.name = name
+        field.value = value
+        form.append(field)
+      }
+      document.body.append(form)
+      form.submit()
+      form.remove()
     },
   })
-  return {
-    isPending: mutation.isPending,
-    mutate: (input: Input, options?: { onError?: (error: Error) => void }) => {
-      // WebKit grants popup activation to the click handler, before React Query schedules its mutation.
-      const popup = window.open('', '_blank', 'width=620,height=760')
-      mutation.mutate({ input, popup }, options)
-    },
-  }
 }
 
 export const useDeleteConnection = () => {

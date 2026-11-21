@@ -84,7 +84,7 @@ export const ConnectSourceDialog = ({
   const connect = (provider: BoardSourceProvider) => {
     setError(null)
     startConnection.mutate(
-      { provider },
+      { provider, resumeBoardPicker: true },
       {
         onError: (cause) =>
           showError(cause, t('sourceSettings.signInError')),
