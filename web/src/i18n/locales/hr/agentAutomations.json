@@ -82,7 +82,7 @@
       "Pokretanje prema rasporedu izvještava samo o iznimkama. Kad nema ničega novog, agent može završiti bez objave.",
       "Okidači na vašem Personal Assistantu isključivo su vaši i objavljuju samo u vašem razgovoru s njim.",
       "Ugrađeni agenti nemaju vlastite okidače; umjesto toga pitajte svog Personal Assistanta ili jednog od svojih agenata.",
-      "Tijekovi rada i skupni poslovi nalaze se uz okidače pod <strong>Administracija</strong> → <strong>Automatizacije</strong>. Pokrenite tijek rada u uređivaču kako biste osvježili primjere rezultata koraka za odabrani tim.",
+      "Tijekovi rada i skupni poslovi nalaze se uz okidače pod <strong>Administracija</strong> → <strong>Automatizacije</strong>. Pokrenite tijek rada u uređivaču kako biste osvježili primjere rezultata koraka za odabrani tim. Otvorite paketni zadatak u timu u kojem ste ga izradili. Katalog radnih tijekova broji instalacije koje možete vidjeti u odabranom timu.",
       "Tijek rada čeka kada dođe do blokiranog koraka. Administrator može otvoriti izvršavanje i odblokirati ili preskočiti taj korak. Otkazivanjem izvršavanja sprječava se pokretanje koraka na čekanju.",
       "O razgovorima, odobrenjima i zaustavljanju pokretanja pogledajte <conversations>rad s agentom</conversations>."
     ]

@@ -98,7 +98,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       return reply
     }
 
-    const page = await listWorkflowTemplates(prisma, actorContext.tenant.organizationId, query)
+    const page = await listWorkflowTemplates(prisma, actorContext, query)
     return createApiResponse(WorkflowTemplateRecordSchema.array().parse(page.data), page.meta)
   })
 
