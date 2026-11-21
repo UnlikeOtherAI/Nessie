@@ -1,5 +1,6 @@
 import { EmailMediaError } from '@nessie/team-admin/email-media'
-import { createApiEmailDocumentLinks, prepareActorEmailMedia, sendEmailMediaError } from '../services/email-media.js'
+import { createApiEmailDocumentLinks, emailMediaPersonForRequest, prepareActorEmailMedia,
+  sendEmailMediaError } from '../services/email-media.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   ConnectedMailMarkReadInputSchema,
@@ -381,7 +382,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
         undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
           .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
         () => prepareActorEmailMedia({ ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl },
-          resolved.context, body.body, true),
+          resolved.context, body.body, emailMediaPersonForRequest(resolved.context)),
       )
       if (result.status === 'sent') await emitAuditEvent(prisma, {
         action: 'email.sent', actorContext: resolved.context, outcome: 'success',

@@ -1,4 +1,4 @@
-import { createApiEmailDocumentLinks, prepareActorEmailMedia } from './email-media.js'
+import { createApiEmailDocumentLinks, emailMediaPersonForRequest, prepareActorEmailMedia } from './email-media.js'
 import { isDeepStrictEqual } from 'node:util'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -55,7 +55,8 @@ export const sendMailComposeCard = async (
   if (!parsed.success) throw new MailComposeCardSendError('CARD_INVALID_VALUES')
   const mail = parsed.data
   if (record.data.source === 'mailbox' && !card.resolvedActionKey) await prepareActorEmailMedia(
-    { ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl }, actorContext, mail.body, true)
+    { ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl }, actorContext, mail.body,
+    emailMediaPersonForRequest(actorContext))
   const frozenValues = JSON.parse(JSON.stringify(mail)) as Record<string, unknown>
   // Freeze the exact human submission before provider I/O. A lost response can
   // replay the same durable action; an edited retry cannot reuse its send key.

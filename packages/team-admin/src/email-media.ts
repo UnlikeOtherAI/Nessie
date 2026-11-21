@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { formatEmailDocumentAddress, type EmailMediaRefusal } from '@nessie/schemas'
+import { formatEmailDocumentAddress, type AuthorizedActionContext, type EmailMediaRefusal } from '@nessie/schemas'
 
 import { inspectEmailBodyMedia } from './email-body-media.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-links.js'
@@ -23,17 +23,22 @@ export type EmailMediaPrepareDeps = EmailPicturePublishDeps & {
   authorizePicture: (attachmentId: string) => Promise<boolean>
 }
 
+export type EmailBodyMediaActor =
+  | { kind: 'person'; actorContext: AuthorizedActionContext }
+  | { kind: 'existing-links'; userId: string }
+
 export type EmailBodyMediaScope = { organizationId: string; body: string; teamId?: string | null }
 
 export const prepareEmailBodyMedia = async (deps: EmailMediaPrepareDeps, input: EmailBodyMediaScope & {
   teamId: string | null
-  actor: { userId: string; shareDocuments: boolean }
+  actor: EmailBodyMediaActor
 }): Promise<{ ok: true } | { ok: false; refusals: EmailMediaRefusal[] }> => {
   if (!input.body.includes('[')) return { ok: true }
   const { pictures, documents, refusals } = inspectEmailBodyMedia(input.body)
   if (refusals.length) return { ok: false, refusals }
   const { organizationId, teamId, actor } = input
-  const scope = { organizationId, teamId, userId: actor.userId }
+  const userId = actor.kind === 'person' ? actor.actorContext.actor.actorId : actor.userId
+  const scope = { organizationId, teamId, userId }
   for (const { source, label } of pictures.values()) {
     const code = await deps.authorizePicture(source.attachmentId)
       ? await publishEmailPicture(deps, { ...scope, ...source })
@@ -52,7 +57,7 @@ export const prepareEmailBodyMedia = async (deps: EmailMediaPrepareDeps, input: 
       if (pages.get(pageId) !== spaceId || !description || description.state === 'unavailable') {
         refusals.push({ code: 'EMAIL_DOCUMENT_UNAVAILABLE', pageId, title: label })
       } else if (description.state !== 'shared') {
-        if (!actor.shareDocuments || !deps.documentLinks) {
+        if (actor.kind !== 'person' || !deps.documentLinks) {
           refusals.push({ code: 'EMAIL_DOCUMENT_NOT_SHARED', pageId, title: description.title })
         } else if (description.state === 'cannotShare') {
           refusals.push({ code: 'EMAIL_DOCUMENT_NOT_SHAREABLE', pageId, title: description.title })
@@ -61,9 +66,9 @@ export const prepareEmailBodyMedia = async (deps: EmailMediaPrepareDeps, input: 
         }
       }
     }
-    if (!refusals.length && deps.documentLinks) {
+    if (!refusals.length && deps.documentLinks && actor.kind === 'person') {
       for (const [pageId, title] of toShare) {
-        const result = await deps.documentLinks.ensureForPerson({ ...scope, pageId })
+        const result = await deps.documentLinks.ensureForPerson({ ...scope, pageId, actorContext: actor.actorContext })
         if (!result.ok) refusals.push({ code: result.code, pageId, title: result.title ?? title })
       }
     }

@@ -1,7 +1,7 @@
 import { inspectEmailBodyMedia } from '@nessie/team-admin/email-body-media'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError, readEmailDocumentSpaces } from '@nessie/team-admin/email-media'
-import { createApiEmailDocumentLinks, prepareActorEmailMedia } from '../email-media.js'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { AuthorizedActionContext, OutboxItemView, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
@@ -108,7 +108,7 @@ const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, s
  * answer is a refusal naming it.
  */
 const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,
-  id: string, input: OutboxItemUpdate, shareDocuments: boolean): Promise<void> => {
+  id: string, input: OutboxItemUpdate, person?: EmailMediaPerson): Promise<void> => {
   const row = await loadOutboxItem(deps.prisma, scope, id)
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
@@ -117,7 +117,7 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
   if (!(await outboxAnswerableItems(deps.prisma, scope, [id])).has(id)) {
     throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'You cannot change this message')
   }
-  await prepareActorEmailMedia(deps, actor, outboxMessageFor('email', input.message).body, shareDocuments)
+  await prepareActorEmailMedia(deps, actor, outboxMessageFor('email', input.message).body, person)
     .catch((error: unknown) => {
       if (!(error instanceof EmailMediaError)) throw error
       throw new OutboxError('OUTBOX_SEND_FAILED', error.message, { failure: 'media', refusals: error.refusals })
@@ -126,9 +126,9 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
 
 export const sendOutboxItemNow = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string,
-  input: OutboxItemUpdate, shareDocuments = false,
+  input: OutboxItemUpdate, person?: EmailMediaPerson,
 ): Promise<OutboxItemView> => {
-  await admitOutboxSend(deps, actor, scope, id, input, shareDocuments)
+  await admitOutboxSend(deps, actor, scope, id, input, person)
   const claim = await deps.prisma.$transaction((tx) => claimOutboxItemForSend(tx, scope, id, input))
   const authorize = () => maySendFromCommsEndpoint(deps.prisma, actor, { id: claim.endpointId, teamId: claim.teamId },
     deps.uoaIdentityDirectory)
@@ -151,9 +151,9 @@ export const sendOutboxItemNow = async (
 /** Send later: the person's authority is captured now and re-admitted when the time comes. */
 export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
-  now: Date = new Date(), shareDocuments = false,
+  now: Date = new Date(), person?: EmailMediaPerson,
 ): Promise<OutboxItemView> => {
-  await admitOutboxSend(deps, actor, scope, id, input, shareDocuments)
+  await admitOutboxSend(deps, actor, scope, id, input, person)
   await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
     expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
   return readOutboxItem(deps, actor, scope, id)

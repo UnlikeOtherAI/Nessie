@@ -1,5 +1,5 @@
 import { emailBodyMediaReplayKey } from '@nessie/team-admin/email-body-media'
-import { createApiEmailDocumentLinks, prepareActorEmailMedia } from '../email-media.js'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
@@ -249,7 +249,7 @@ export const sendHumanCommsReply = async (
   actor: AuthorizedActionContext,
   conversationId: string,
   input: ReplyInput,
-  browserSend = false,
+  person?: EmailMediaPerson,
 ) => {
   const { prisma } = deps
 
@@ -327,7 +327,7 @@ export const sendHumanCommsReply = async (
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {
-    await prepareActorEmailMedia(deps, actor, input.body, browserSend && input.composeMode === 'draft')
+    await prepareActorEmailMedia(deps, actor, input.body, person)
     const result = await sendCommsMailboxReply(prisma, {
       ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },

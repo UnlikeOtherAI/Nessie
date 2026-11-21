@@ -2,7 +2,7 @@ import { canAccessAttachment } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { EmailMediaError, prepareEmailBodyMedia } from '@nessie/team-admin/email-media'
+import { EmailMediaError, prepareEmailBodyMedia, type EmailBodyMediaActor } from '@nessie/team-admin/email-media'
 import type { FastifyReply } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
@@ -16,8 +16,15 @@ type MediaDeps = Pick<RouteDeps, 'prisma' | 'fileService'> & {
 /** Composition point for Documents' email link authority. */
 export const createApiEmailDocumentLinks = (_prisma: RouteDeps['prisma']): EmailDocumentLinks | undefined => undefined
 
+export type EmailMediaPerson = Extract<EmailBodyMediaActor, { kind: 'person' }>
+
+/** Called by a person's browser Send or Schedule after the route admits the request. */
+export const emailMediaPersonForRequest = (actorContext: AuthorizedActionContext): EmailMediaPerson | undefined =>
+  actorContext.actor.actorType === 'user' && !actorContext.actionContext.agentCredentialId
+    ? { kind: 'person', actorContext } : undefined
+
 export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedActionContext,
-  body: string, shareDocuments: boolean): Promise<void> => {
+  body: string, person?: EmailMediaPerson): Promise<void> => {
   const organizationId = actor.tenant.organizationId
   const teamId = selectedTeamIdOf(actor.tenant)
   const userId = actor.actor.actorId
@@ -31,8 +38,7 @@ export const prepareActorEmailMedia = async (deps: MediaDeps, actor: AuthorizedA
         uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,
       })
     },
-  }, { organizationId, teamId, body, actor: { userId, shareDocuments: shareDocuments && actor.actor.actorType === 'user'
-    && !actor.actionContext.agentCredentialId } })
+  }, { organizationId, teamId, body, actor: person ?? { kind: 'existing-links', userId } })
   if (!result.ok) throw new EmailMediaError(result.refusals)
 }
 

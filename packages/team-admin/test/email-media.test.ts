@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { Prisma, type Attachment, type PrismaClient } from '@prisma/client'
 import { renderEmailPicture } from '@nessie/runtime'
-import { EMAIL_MEDIA_LIMITS } from '@nessie/schemas'
+import { EMAIL_MEDIA_LIMITS, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { renderEmailBody } from '../src/email-body.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from '../src/email-document-links.js'
@@ -81,6 +81,9 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   const published: string[] = []
   const rows: Row[] = []
   let active = false
+  const requests: AuthorizedActionContext[] = []
+  const actorContext: AuthorizedActionContext = { actor: { actorId: USER, actorType: 'user' },
+    tenant: { organizationId: ORG, teamId: TEAM }, actionContext: { requestId: 'send-email' } }
   const db = {
     emailBodyImage: {
       findUnique: async () => rows[0] ?? null,
@@ -92,7 +95,15 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   } as unknown as PrismaClient
   const links: EmailDocumentLinks = {
     describe: async () => new Map([[PAGE, { title: 'Report', state: active ? 'shared' : 'willShare' }]]),
-    ensureForPerson: async () => { active = true; return { ok: true, target } },
+    ensureForPerson: async (input) => {
+      assert.equal(input.actorContext, actorContext)
+      assert.equal(input.userId, USER)
+      assert.equal(input.organizationId, ORG)
+      assert.equal(input.teamId, TEAM)
+      requests.push(input.actorContext)
+      active = true
+      return { ok: true, target }
+    },
     findActive: async () => active ? new Map([[PAGE, target]]) : new Map(),
   }
   const files: EmailPicturePublishDeps['files'] = {
@@ -118,14 +129,19 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
     unpublishPublicObject: async () => false,
   }
   const body = `![Badge](${picture})\n\n[Report](${document})`
-  const input = { organizationId: ORG, teamId: TEAM, body, actor: { userId: USER, shareDocuments: false } }
+  const input = { organizationId: ORG, teamId: TEAM, body, actor: { kind: 'existing-links' as const, userId: USER } }
   const deps = { db, files, documentLinks: links, authorizePicture: async () => true, publicAssetUrl: ASSET_BASE,
     probe: async () => ({ status: 200, contentType: 'image/png', bytes: rows[0]!.sizeBytes }) }
   const concurrent = await Promise.all([prepareEmailBodyMedia(deps, input), prepareEmailBodyMedia(deps, input)])
   for (const denied of concurrent) {
     assert.deepEqual(denied, { ok: false, refusals: [{ code: 'EMAIL_DOCUMENT_NOT_SHARED', pageId: PAGE, title: 'Report' }] })
   }
-  assert.deepEqual(await prepareEmailBodyMedia(deps, { ...input, actor: { ...input.actor, shareDocuments: true } }), { ok: true })
+  assert.deepEqual(requests, [])
+  assert.deepEqual(await prepareEmailBodyMedia(deps, { ...input, actor: { kind: 'person', actorContext } }),
+    { ok: true })
+  assert.deepEqual(requests, [actorContext])
+  assert.deepEqual(await prepareEmailBodyMedia(deps, input), { ok: true })
+  assert.deepEqual(requests, [actorContext])
   assert.equal(rows.length, 1)
   assert.match(published[0]!, new RegExp(`^public/email-media/${ORG}/[a-f0-9-]+\\.png$`))
   const resolved = await resolveEmailBodyMedia(db, { ...input, documentLinks: links, publicApiOrigin: API, publicAssetUrl: ASSET_BASE })
