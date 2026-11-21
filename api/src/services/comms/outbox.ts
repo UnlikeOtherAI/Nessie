@@ -2,7 +2,7 @@ import { inspectEmailBodyMedia } from '@nessie/team-admin/email-body-media'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError, readEmailDocumentSpaces } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia } from '../email-media.js'
-import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
+import type { AuthorizedActionContext, OutboxItemView, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
   loadOutboxItem,
@@ -63,7 +63,7 @@ const personNames = async (
 export const outboxItemViews = async (
   deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   rows: readonly OutboxItemRow[],
-): Promise<OutboxItem[]> => {
+): Promise<OutboxItemView[]> => {
   const [sendable, answerable, names] = await Promise.all([
     outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => outboxSenderIdFor(row))),
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
@@ -89,7 +89,7 @@ export const outboxItemViews = async (
 export const readOutboxItem = async (
   deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   id: string,
-): Promise<OutboxItem> =>
+): Promise<OutboxItemView> =>
   (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
 
 /** The person may send from the item's channel now: the Inbox's own check for a first message. */
@@ -127,7 +127,7 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
 export const sendOutboxItemNow = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string,
   input: OutboxItemUpdate, shareDocuments = false,
-): Promise<OutboxItem> => {
+): Promise<OutboxItemView> => {
   await admitOutboxSend(deps, actor, scope, id, input, shareDocuments)
   const claim = await deps.prisma.$transaction((tx) => claimOutboxItemForSend(tx, scope, id, input))
   const authorize = () => maySendFromCommsEndpoint(deps.prisma, actor, { id: claim.endpointId, teamId: claim.teamId },
@@ -152,7 +152,7 @@ export const sendOutboxItemNow = async (
 export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
   now: Date = new Date(), shareDocuments = false,
-): Promise<OutboxItem> => {
+): Promise<OutboxItemView> => {
   await admitOutboxSend(deps, actor, scope, id, input, shareDocuments)
   await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
     expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
