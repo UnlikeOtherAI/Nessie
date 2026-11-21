@@ -9,12 +9,12 @@ import {
   OutboxListQuerySchema,
   OutboxRequestSchema,
   OutboxSummarySchema,
+  OutboxVersionDetailSchema,
+  OutboxVersionPageSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
-  SelectedTeamManagementError,
   listOutboxItems,
-  OutboxError,
   outboxRequestView,
   outboxSummary,
   restoreOutboxItem,
@@ -24,15 +24,16 @@ import {
   type CommsSmsRuntime,
   type OutboxScope,
 } from '@nessie/team-admin'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import { outboxTrackingSettings } from '../../services/comms/outbox-tracking.js'
+import { registerSalesLifecycleRoutes } from './sales-lifecycle.js'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { outboxRouteAccess } from './outbox-access.js'
 import type { RouteDeps } from '../types.js'
 
 /**
@@ -48,14 +49,8 @@ const IdParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
   const outboxDeps = { ...deps, sms }
-  const actorFor = (request: FastifyRequest, reply: FastifyReply): AuthorizedActionContext | null => {
-    const actor = deps.requireActorContext(request, reply)
-    return actor && deps.requireUserActor(actor, reply) ? actor : null
-  }
-  const mutatorFor = (request: FastifyRequest, reply: FastifyReply) => {
-    const actor = actorFor(request, reply)
-    return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
-  }
+  const access = outboxRouteAccess(deps)
+  const { actorFor, mutatorFor, fail } = access
   const scopeFor = async (actor: AuthorizedActionContext, reply: FastifyReply): Promise<OutboxScope | null> => {
     const scope = await resolveCommsConversationScope(deps.prisma, actor)
     const teamId = scope?.teamIds[0]
@@ -65,15 +60,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     }
     return { organizationId: scope.organizationId, teamId, userId: scope.actorUserId }
   }
-  const fail = (reply: FastifyReply, error: unknown): FastifyReply => {
-    if (error instanceof SelectedTeamManagementError) {
-      return sendApiError(reply, error.status, error.code, 'Team access unavailable')
-    }
-    if (error instanceof OutboxError) {
-      return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
-    }
-    throw error
-  }
+  registerSalesLifecycleRoutes(app, deps, access)
 
   app.get(`${ROOT}/tracking`, async (request, reply) => {
     const actor = actorFor(request, reply)
@@ -119,6 +106,36 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     try {
       return createApiResponse(OutboxItemSchema.parse(await readOutboxItem(deps, actor, scope, params.id)))
     } catch (error) { return fail(reply, error) }
+  })
+
+  app.get(`${ROOT}/items/:id/versions`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(IdParams, request.params, reply, 'params')
+    const query = params && parseInput(z.object({ before: z.coerce.number().int().positive().optional() }).strict(),
+      request.query ?? {}, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply)
+    if (!scope || !params || !query) return reply
+    const rows = await deps.prisma.outboxItemVersion.findMany({ where: {
+      itemId: params.id, item: { organizationId: scope.organizationId, teamId: scope.teamId },
+      ...(query.before ? { version: { lt: query.before } } : {}),
+    }, select: { version: true, savedAt: true, authorId: true, authorKind: true },
+    orderBy: { version: 'desc' }, take: 21 })
+    const versions = rows.slice(0, 20).map(row => ({ ...row, savedAt: row.savedAt?.toISOString() ?? null }))
+    return createApiResponse(OutboxVersionPageSchema.parse({ versions,
+      nextBefore: rows.length > 20 ? versions.at(-1)?.version : null }))
+  })
+
+  app.get(`${ROOT}/items/:id/versions/:version`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(IdParams.extend({ version: z.coerce.number().int().positive() }),
+      request.params, reply, 'params')
+    const scope = actor && params && await scopeFor(actor, reply)
+    if (!scope || !params) return reply
+    const row = await deps.prisma.outboxItemVersion.findFirst({ where: {
+      itemId: params.id, version: params.version, item: { organizationId: scope.organizationId, teamId: scope.teamId },
+    }, select: { version: true, savedAt: true, authorId: true, authorKind: true, subject: true, body: true, to: true, cc: true } })
+    if (!row) return sendApiError(reply, 404, 'OUTBOX_ITEM_NOT_FOUND', 'Draft version not found')
+    return createApiResponse(OutboxVersionDetailSchema.parse({ ...row, savedAt: row.savedAt?.toISOString() ?? null }))
   })
 
   app.get(`${ROOT}/requests/:id`, async (request, reply) => {
