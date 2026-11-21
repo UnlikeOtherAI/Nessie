@@ -59,7 +59,8 @@ const tableTool = (
       const viewer = await tableViewerFor(context.prisma, actor, teamId)
       const transfer = mcpTableTransfer(context, actor, teamId)
       const outcome = await runTableTool({ teamData, prisma: context.prisma }, viewer, call,
-        { answerLimit: null, timeZone: TABLE_TOOL_TIME_ZONE, ...(transfer ? { transfer } : {}) })
+        { answerLimit: null, timeZone: TABLE_TOOL_TIME_ZONE,
+          ...(transfer ? { transfer: { ...transfer, origin: actor } } : {}) })
       if (outcome.changed && context.realtime) {
         // A hint only: a lost one costs a stale screen, never the write.
         await publishTableChanged(context.realtime, { organizationId: actor.tenant.organizationId, teamId },

@@ -1,5 +1,5 @@
 import { enqueueQueueJob } from '@nessie/db'
-import { TEAM_DATA_IMPORT_TOPIC, TeamDataImportJobActorSchema } from '@nessie/schemas'
+import { AUTHORIZED_TEAM_DATA_IMPORT_TOPIC, TEAM_DATA_IMPORT_TOPIC, TeamDataImportJobActorSchema } from '@nessie/schemas'
 import type { TeamDataConnections, TeamDbSession } from '../types.js'
 
 /** A lost queue acknowledgement reuses the same job key. Only the team transaction
@@ -30,7 +30,7 @@ export const dispatchTableImports = async (
       }
     }
     if (actor !== null) await enqueueQueueJob(connections.prisma, {
-      topic: TEAM_DATA_IMPORT_TOPIC,
+      topic: AUTHORIZED_TEAM_DATA_IMPORT_TOPIC,
       idempotencyKey,
       payload: { organizationId: session.placement.organizationId, teamId: session.teamId, importId: row.id,
         actor: TeamDataImportJobActorSchema.parse(actor) },

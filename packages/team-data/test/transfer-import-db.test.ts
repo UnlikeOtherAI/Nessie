@@ -74,7 +74,7 @@ dbTest('the job inserts what passes, records each skipped row and why, and appen
   assert.equal(started.rowsTotal, 5)
   assert.equal(await f.prisma.teamDatabase.count({ where: { teamId: f.team.id } }), 1, 'start created the database')
   const queued = await f.prisma.$queryRaw<{ n: number }[]>`SELECT count(*)::int AS n FROM queue_jobs
-    WHERE topic = 'team-data.import' AND payload->>'importId' = ${started.id}`
+    WHERE topic IN ('team-data.import','team-data.import.authorized') AND payload->>'importId' = ${started.id}`
   assert.equal(queued[0]?.n, 1, 'start queued one job')
   const done = await run(f, started.id, file)
   assert.equal(done?.state, 'done')

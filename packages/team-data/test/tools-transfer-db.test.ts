@@ -41,7 +41,7 @@ const call = async (f: TablesFixture, agent: ReturnType<typeof agentOf>, tool: T
 /** The job the start queued, as the worker would read it off the queue. */
 const queuedPayload = async (f: TablesFixture, importId: string) => {
   const rows = await f.prisma.$queryRaw<{ payload: unknown }[]>`SELECT payload FROM queue_jobs
-    WHERE topic = 'team-data.import' AND payload->>'importId' = ${importId}`
+    WHERE topic IN ('team-data.import','team-data.import.authorized') AND payload->>'importId' = ${importId}`
   assert.equal(rows.length, 1)
   return TeamDataImportJobPayloadSchema.parse(rows[0]!.payload)
 }
