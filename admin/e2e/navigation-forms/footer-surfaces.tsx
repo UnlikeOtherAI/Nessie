@@ -66,7 +66,7 @@ const WorkflowFooter = () => {
     path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['footer-fixture-runs'] })
   return <ColumnBrowserColumn title="Installation history" footer={<PaginationFooter {...list} />}>
-    <WorkflowInstallationDetail installation={installation} runsList={list}
+    <WorkflowInstallationDetail canManageTriggers installation={installation} runsList={list}
       onSelectRun={(runId) => { void navigate(`/fixture/run/${runId}`) }} templates={[]} />
   </ColumnBrowserColumn>
 }

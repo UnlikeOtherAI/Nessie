@@ -157,10 +157,48 @@ export const createUoaOrganisation = async (
     )
   }
 
-  return {
-    externalOrgId,
-    externalTeamId: await resolveDefaultTeamId(externalOrgId, payload, backendMode),
+  try {
+    return { externalOrgId, externalTeamId: await resolveDefaultTeamId(externalOrgId, payload, backendMode) }
+  } catch (error) {
+    // A refusal from the follow-up read says nothing about the already committed POST.
+    if (error instanceof UoaRosterRejectedError) throw new UoaRosterUnavailableError(
+      'The organisation was created but its default team could not be read.')
+    throw error
   }
+}
+
+/** Recover only an operation's reserved address that UOA still attributes to its creator. */
+export const recoverUoaFamily = async (
+  input: { slug: string; ownerUoaSub: string }, deps: UoaRosterDeps,
+): Promise<UoaProvisionedTeam> => {
+  const settings = requireSettings()
+  const backend = { ...deps, subjectAssertion: undefined }
+  const unknown = () => new UoaRosterUnavailableError('The result of creating this family is still unknown.')
+  const resolved = await resolveUoaOrgHost({ orgSlug: input.slug }, backend)
+  if (resolved?.slug !== input.slug) throw unknown()
+  const org = asRecord(await rosterRequest(settings,
+    `/org/organisations/${encodeURIComponent(resolved.externalOrgId)}`, { method: 'GET' }, backend))
+  if (org?.id !== resolved.externalOrgId || org.slug !== input.slug || org.domain !== settings.domain
+    || org.ownerId !== input.ownerUoaSub) throw unknown()
+  const cursors = new Set<string>()
+  let cursor: string | undefined
+  for (let pageIndex = 0; pageIndex < 50; pageIndex++) {
+    const page = asRecord(await rosterRequest(settings,
+      `/org/organisations/${encodeURIComponent(resolved.externalOrgId)}/teams`, {
+        method: 'GET', query: { limit: '100', ...(cursor ? { cursor } : {}) },
+      }, backend))
+    if (!Array.isArray(page?.data)) throw unknown()
+    const defaults = page.data.map(asRecord).filter(team => team?.isDefault === true)
+    if (defaults.length) {
+      const team = defaults[0]
+      if (defaults.length !== 1 || team?.orgId !== resolved.externalOrgId || !trimString(team.id)) throw unknown()
+      return { externalOrgId: resolved.externalOrgId, externalTeamId: team.id as string }
+    }
+    cursor = trimString(page.next_cursor)
+    if (!cursor || cursors.has(cursor)) break
+    cursors.add(cursor)
+  }
+  throw unknown()
 }
 
 /**

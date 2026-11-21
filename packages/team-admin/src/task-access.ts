@@ -121,7 +121,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export const isUuid = (value: string): boolean => UUID.test(value)
 
 const accessibleTaskWhere = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   viewer: ProjectViewer | AgentTaskActor,
   taskId: string,
 ): Promise<Prisma.TaskWhereInput> => {
@@ -161,7 +161,7 @@ const accessibleTaskWhere = async (
  * caller needs next, or null for "no such task" and "not yours" alike.
  */
 export const findAccessibleTask = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   viewer: ProjectViewer | AgentTaskActor,
   taskId: string,
 ) => {

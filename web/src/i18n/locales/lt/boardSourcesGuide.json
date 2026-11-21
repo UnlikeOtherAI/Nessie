@@ -47,7 +47,7 @@
   "sync": {
     "title": "Laikykite atnaujintą",
     "text": [
-      "Kiekvienas šaltinis nurodo, kaip išlieka aktualus: <strong>Tiesioginiai atnaujinimai</strong>, <strong>Tikrina kas</strong> kelias minutes arba <strong>Tik rankinė sinchronizacija</strong>. <strong>Sinchronizuoti dabar</strong> atsiunčia pakeitimus iš karto. Jei kas nors nutinka, šaltinis parodo, kas tai, ir šalia pasiūlo taisymą: <strong>Prijungti iš naujo</strong>, <strong>Prijungti kaip mane</strong>, <strong>Redaguoti toliau esantį susiejimą</strong> arba <strong>Bandyti dabar</strong>. <strong>Pristabdyti</strong> ir <strong>Tęsti</strong> sustabdo ir vėl paleidžia sinchronizavimą."
+      "Kiekvienas šaltinis nurodo, kaip išlieka aktualus: <strong>Tiesioginiai atnaujinimai</strong>, <strong>Tikrina kas</strong> kelias minutes arba <strong>Tik rankinė sinchronizacija</strong>. <strong>Sinchronizuoti dabar</strong> atsiunčia pakeitimus iš karto. Jei kas nors nutinka, šaltinis parodo, kas tai, ir šalia pasiūlo taisymą: <strong>Prijungti iš naujo</strong>, <strong>Prijungti kaip mane</strong>, <strong>Redaguoti toliau esantį susiejimą</strong> arba <strong>Bandyti dabar</strong>. <strong>Pristabdyti</strong> ir <strong>Tęsti</strong> sustabdo ir vėl paleidžia sinchronizavimą. Jei „Jira“ arba „Trello“ laikinai apriboja užklausų skaičių, „Nessie“ automatiškai bando dar kartą. Nutrūkęs „Trello“ kortelių importavimas tęsiamas nuo paskutinio išsaugoto puslapio."
     ]
   },
   "watchers": {

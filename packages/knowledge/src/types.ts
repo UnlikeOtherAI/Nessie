@@ -374,6 +374,8 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
 
 // Add a new version to a file node, backed by a freshly stored attachment.
 export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
+  /** Sequence captured by the internal workbook snapshot writer. */
+  spreadsheetSnapshotSeq?: number
   /** Internal captured spreadsheet saving admission; not a tool/wire argument. */
   /** Null means a spreadsheet's saved head had no admitted origin. */
   inferenceOrigin?: KnowledgeInferenceOrigin | null
@@ -482,19 +484,14 @@ export type PublishPageInput = {
   pageId: string
 }
 
-/**
- * How a page is archived. `purgeFiles` (default true) frees the subtree's
- * stored bytes now — through `purgePageFiles` when given; the Documents delete
- * route purges them itself before archiving. Folder sync archives with
- * `purgeFiles: false` so the bytes outlive the archive for the retention
- * window (plan D-3) and a sweep purges them later.
- */
+/* Direct deletion captures its storage attribution. Folder-sync archives retain bytes until their cutoff. */
 export type ArchivePageOptions = {
   actor?: KnowledgeChangeActor
   /** Names this archive operation (stamped on every page it archives); a fresh id when absent. */
   operationId?: string
   /** Archive only while the page is at this revision (`KnowledgePageRevisionConflictError`). */
   expectedRevision?: number
+  cleanupAttribution?: import('@nessie/runtime').LedgerAttribution
   purgeFiles?: boolean
   purgePageFiles?: (pageId: string) => Promise<void>
 }

@@ -7,6 +7,7 @@ const workflowRunsRoot = ['workflow-runs'] as const
 
 export const workflowKeys = {
   failedRuns: [...workflowRunsRoot, 'failed'] as const,
+  installation: (id?: string) => ['workflow-installations', 'detail', id] as const,
   installationRuns: (installationId?: string) =>
     ['workflow-installations', installationId, 'runs'] as const,
   installations: ['workflow-installations'] as const,

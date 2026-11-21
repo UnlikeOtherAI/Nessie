@@ -3,7 +3,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
 import type { NavigateOptions, To } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
-import { buildChannelMessagePath, supervisedConversationPath } from '@nessie/schemas'
+import { buildChannelMessagePath, buildNessieResourcePath, supervisedConversationPath } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { alertKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -258,14 +258,11 @@ export const getAlertLink = (
     return { to: `/admin/automations/batch-jobs/${encodeURIComponent(alert.taskSetId)}` }
   }
   if (alert.kind === 'task_due') return { to: alert.taskId ? `/comms/tasks/${encodeURIComponent(alert.taskId)}` : '/comms/tasks' }
-  if (alert.kind === 'task_assigned' && alert.projectId) {
-    return { to: `/projects/${alert.projectId}/board` }
-  }
-  if (alert.kind === 'board_ticket_changed' && alert.projectId) {
+  if ((alert.kind === 'task_assigned' || alert.kind === 'board_ticket_changed') && alert.projectId) {
     // The row says only that a watched ticket changed; opening it is how the
     // person learns which. A sweep's row may name no ticket: the board then.
     return { to: alert.taskId
-      ? `/projects/${alert.projectId}/board?task=${encodeURIComponent(alert.taskId)}`
+      ? buildNessieResourcePath({ kind: 'ticket', projectId: alert.projectId, id: alert.taskId })
       : `/projects/${alert.projectId}/board` }
   }
   if (alert.kind === 'knowledge_published' && alert.projectId && alert.knowledgePageId) {

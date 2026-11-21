@@ -31,10 +31,10 @@ import {
 
 export const listWorkflowTemplates = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actor: AuthorizedActionContext,
   input: WorkflowListInput = {},
 ): Promise<WorkflowListPage<WorkflowTemplateRecord>> => {
-  const page = await listWorkflowTemplatesForOrganization(prisma, organizationId, input)
+  const page = await listWorkflowTemplatesForOrganization(prisma, actor, input)
   return {
     data: page.data.map(({ installationSummary, template }) =>
       mapWorkflowTemplate(template, installationSummary)),
@@ -251,6 +251,7 @@ export const listWorkflowInstallations = async (
   organizationId: string,
   input: WorkflowListInput & {
     channelId?: string
+    installationId?: string
     // W19: entitlement fragment from workflow-entitlement.ts; undefined means
     // "no additional filter" (owners/admins).
     entitlementWhere?: Prisma.WorkflowInstallationWhereInput
@@ -260,6 +261,7 @@ export const listWorkflowInstallations = async (
   const limit = resolvePageLimit(input.limit)
   const where: Prisma.WorkflowInstallationWhereInput = {
     organizationId,
+    ...(input.installationId ? { id: input.installationId } : {}),
     ...(input.channelId ? { channelId: input.channelId } : {}),
     ...(input.workflowTemplateId ? { workflowTemplateId: input.workflowTemplateId } : {}),
     ...(input.entitlementWhere ?? {}),

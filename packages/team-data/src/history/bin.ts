@@ -1,6 +1,6 @@
 import type { TableColumn, TableSummary } from '@nessie/schemas'
 
-import { selectColumns, selectTables } from '../catalog/bookkeeping.js'
+import { lockTableRow, lockTableSet, selectColumns, selectTables } from '../catalog/bookkeeping.js'
 import { inTeamDatabase, readableTables } from '../catalog/load.js'
 import { publicColumn, publicTable } from '../catalog/tables.js'
 import { quoteTdTable } from '../identifiers.js'
@@ -49,12 +49,13 @@ export const emptyTableBin = async (deps: TeamDataDeps, viewer: TableViewer): Pr
   }
   return inTeamDatabase(deps, viewer, 'write', async ({ client }) => {
     const counts: PurgeCounts = { tables: 0, columns: 0, rows: 0, idempotency: 0 }
+    await lockTableSet(client)
     for (const table of await readableTables(viewer, await selectTables(client, { by: 'deleted' }))) {
       await dropTableForGood(client, table)
       counts.tables += 1
     }
     for (const table of await readableTables(viewer, await selectTables(client, { by: 'live' }))) {
-      await client.query('SELECT 1 FROM td.tables WHERE id = $1 FOR UPDATE', [table.id])
+      await lockTableRow(client, table.id)
       for (const column of await selectColumns(client, table.id, 'removed')) {
         await dropColumnForGood(client, table.physical, column)
         counts.columns += 1
