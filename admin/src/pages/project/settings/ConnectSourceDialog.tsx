@@ -84,15 +84,10 @@ export const ConnectSourceDialog = ({
   const connect = (provider: BoardSourceProvider) => {
     setError(null)
     startConnection.mutate(
-      { provider },
+      { provider, resumeBoardPicker: true },
       {
         onError: (cause) =>
           showError(cause, t('sourceSettings.signInError')),
-        onSuccess: ({ authorizeUrl }) => {
-          // A popup so the person keeps this dialog and its board context;
-          // the callback page posts back to it and closes.
-          window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-        },
       },
     )
   }
@@ -117,20 +112,6 @@ export const ConnectSourceDialog = ({
       },
     )
   }
-
-  // The callback page posts to whatever opened it. Nothing else is trusted:
-  // the message must come from this origin and carry our own marker.
-  useEffect(() => {
-    if (!open) return
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return
-      const data = event.data as { source?: string; ok?: boolean } | null
-      if (data?.source !== 'nessie-board-source') return
-      if (data.ok) void connectionsQuery.refetch()
-    }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
-  }, [connectionsQuery, open])
 
   const attach = () => {
     const container = (containersQuery.data ?? []).find(

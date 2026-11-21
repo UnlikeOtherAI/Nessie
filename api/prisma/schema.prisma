@@ -14405,6 +14405,8 @@ model InferenceResourceAdmission {
 model TaskSet {
   id                  String   @id @default(uuid()) @db.Uuid
   organizationId      String   @map("organization_id") @db.Uuid
+  /// Verified ownership of a legacy job whose captured tenant did not name a team.
+  legacyTeamId        String?  @map("legacy_team_id") @db.Uuid
   ownerUserId         String   @map("owner_user_id") @db.Uuid
   executionAgentId    String   @map("execution_agent_id") @db.Uuid
   executionThreadId   String   @map("execution_thread_id") @db.Uuid
@@ -18197,4 +18199,17 @@ model TeamDatabase {
 
   @@unique([serverKey, databaseName])
   @@map("team_databases")
+}
+
+model KnowledgeArchiveFileCleanup {
+  pageId         String   @map("page_id") @db.Uuid
+  operationId    String   @map("operation_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  attribution    Json
+  folderSync     Boolean  @map("folder_sync")
+  dueAt          DateTime @map("due_at") @db.Timestamptz(6)
+
+  @@id([pageId, operationId])
+  @@index([folderSync, dueAt], map: "knowledge_archive_file_cleanups_due")
+  @@map("knowledge_archive_file_cleanups")
 }

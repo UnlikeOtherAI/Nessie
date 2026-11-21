@@ -1,3 +1,4 @@
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { ApiClientProvider } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -18,6 +19,7 @@ const scenario = new URLSearchParams(location.search).get('scenario') ?? 'create
 const entry = scenario === 'create' ? '/admin/automations/batch-jobs/new'
   : scenario === 'source' ? taskSetCreatePath({ pageId: ids.page, versionId: ids.version, format: 'xlsx' })
     : scenario === 'list' ? '/admin/automations?tab=batch-jobs' : taskSetPath(ids.set)
+activateTeamContent({ apiOrigin: location.origin, organizationId: 'fixture-org', teamId: 'fixture-team', userId: 'fixture-owner' })
 const query = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
 
 createRoot(document.getElementById('root')!).render(

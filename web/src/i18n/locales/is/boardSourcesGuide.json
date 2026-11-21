@@ -47,7 +47,7 @@
   "sync": {
     "title": "Haltu því uppfærðu",
     "text": [
-      "Hver uppspretta segir hvernig hún helst uppfærð: <strong>Lifandi uppfærslur</strong>, <strong>Athugar á</strong> nokkurra mínútna fresti, eða <strong>Aðeins handvirk samstilling</strong>. <strong>Samstilla núna</strong> sækir breytingar strax. Ef eitthvað fer úrskeiðis segir uppsprettan hvað það er og býður lagfæringu við hliðina: <strong>Tengja aftur</strong>, <strong>Tengja sem mig</strong>, <strong>Breyta pöruninni hér fyrir neðan</strong> eða <strong>Reyna aftur núna</strong>. <strong>Gera hlé</strong> og <strong>Halda áfram</strong> stöðva og ræsa samstillingu aftur."
+      "Hver uppspretta segir hvernig hún helst uppfærð: <strong>Lifandi uppfærslur</strong>, <strong>Athugar á</strong> nokkurra mínútna fresti, eða <strong>Aðeins handvirk samstilling</strong>. <strong>Samstilla núna</strong> sækir breytingar strax. Ef eitthvað fer úrskeiðis segir uppsprettan hvað það er og býður lagfæringu við hliðina: <strong>Tengja aftur</strong>, <strong>Tengja sem mig</strong>, <strong>Breyta pöruninni hér fyrir neðan</strong> eða <strong>Reyna aftur núna</strong>. <strong>Gera hlé</strong> og <strong>Halda áfram</strong> stöðva og ræsa samstillingu aftur. Ef Jira eða Trello takmarkar fjölda beiðna tímabundið reynir Nessie sjálfkrafa aftur. Ef innflutningur á Trello-spjöldum rofnar heldur hann áfram frá síðustu vistuðu síðu."
     ]
   },
   "watchers": {

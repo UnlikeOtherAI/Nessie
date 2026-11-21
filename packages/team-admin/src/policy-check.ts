@@ -359,7 +359,7 @@ export const consumeDeepCrmApprovalProof = async (
 }
 
 export const checkPolicy = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   actorContext: AuthorizedActionContext,
   resourceType: PolicyResourceType,
   action: PolicyAction,

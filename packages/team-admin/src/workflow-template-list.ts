@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { workflowInstallationEntitlementFilter } from './workflow-access.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   buildPage,
@@ -14,14 +16,15 @@ export type WorkflowTemplateListInput = {
 
 /**
  * The list behind Admin's workflow picker and the PA's workflow_list tool.
- * It deliberately scopes only by organization: authoring is role-gated by its
- * callers, never accidentally narrowed by a session project or team.
+ * Templates belong to the organisation catalogue. Their installation counts
+ * cover the same entitled rows as the selected team's installation list.
  */
 export const listWorkflowTemplatesForOrganization = async (
   prisma: PrismaClient,
-  organizationId: string,
+  actor: AuthorizedActionContext,
   input: WorkflowTemplateListInput = {},
 ) => {
+  const organizationId = actor.tenant.organizationId
   const limit = resolvePageLimit(input.limit)
   const where: Prisma.WorkflowTemplateWhereInput = { organizationId }
   const total = await prisma.workflowTemplate.count({ where })
@@ -63,7 +66,8 @@ export const listWorkflowTemplatesForOrganization = async (
     ? []
     : await prisma.workflowInstallation.groupBy({
       by: ['workflowTemplateId', 'status'],
-      where: { organizationId, workflowTemplateId: { in: templateIds } },
+      where: { organizationId, workflowTemplateId: { in: templateIds },
+        ...await workflowInstallationEntitlementFilter(prisma, actor) },
       _count: { _all: true },
     })
   const summaries = new Map<string, { active: number; total: number }>()

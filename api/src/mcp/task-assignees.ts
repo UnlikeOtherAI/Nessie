@@ -15,6 +15,6 @@ export const readMcpTaskAssignees = async (
     listSelectedTeamPeople(prisma, { organizationId, teamId, identity: actor.actionContext.uoaIdentity }, directory),
     listAgentsForUser(prisma, actor.actor.actorId, organizationId, teamId, isAdminActor(actor), false, actor),
   ])
-  return { people: people.map(({ id, displayName }) => ({ id, displayName })),
+  return { people: people.filter(person => !person.deactivatedAt).map(({ id, displayName }) => ({ id, displayName })),
     agents: agents.map(({ id, name }) => ({ id, name })) }
 }

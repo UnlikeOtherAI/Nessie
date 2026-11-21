@@ -47,7 +47,7 @@
   "sync": {
     "title": "Tenerla aggiornata",
     "text": [
-      "Ogni fonte indica come resta aggiornata: <strong>Aggiornamenti in tempo reale</strong>, <strong>Controlla ogni</strong> pochi minuti, oppure <strong>Solo sincronizzazione manuale</strong>. <strong>Sincronizza ora</strong> recupera subito le modifiche. Se qualcosa va storto, la fonte dice cosa e offre accanto la soluzione: <strong>Ricollega</strong>, <strong>Collega come me</strong>, <strong>Modifica l’abbinamento qui sotto</strong> oppure <strong>Riprova ora</strong>. <strong>Pausa</strong> e <strong>Riprendi</strong> fermano e riavviano la sincronizzazione."
+      "Ogni fonte indica come resta aggiornata: <strong>Aggiornamenti in tempo reale</strong>, <strong>Controlla ogni</strong> pochi minuti, oppure <strong>Solo sincronizzazione manuale</strong>. <strong>Sincronizza ora</strong> recupera subito le modifiche. Se qualcosa va storto, la fonte dice cosa e offre accanto la soluzione: <strong>Ricollega</strong>, <strong>Collega come me</strong>, <strong>Modifica l’abbinamento qui sotto</strong> oppure <strong>Riprova ora</strong>. <strong>Pausa</strong> e <strong>Riprendi</strong> fermano e riavviano la sincronizzazione. Se Jira o Trello limita temporaneamente le richieste, Nessie riprova in automatico. Se l’importazione delle schede Trello si interrompe, riprende dall’ultima pagina salvata."
     ]
   },
   "watchers": {

@@ -171,7 +171,7 @@ export const runWorkflowListTool = async (
   requireOrganizationAdminMember(member, 'list workflows')
   const page = await listWorkflowTemplatesForOrganization(
     context.prisma,
-    member.organizationId,
+    member.actorContext,
     args,
   )
 
