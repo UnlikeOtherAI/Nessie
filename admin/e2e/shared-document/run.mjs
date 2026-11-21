@@ -116,6 +116,12 @@ try {
     await heading(out, TITLE).waitFor()
     assert.equal(await out.getByText('Harbour Studio', { exact: true }).count(), 0)
     await shot(out, 'public-unbranded')
+    await visit(out, publicUrl('long-markdown'))
+    const end = heading(out, 'End of the schedule')
+    await end.scrollIntoViewIfNeeded()
+    const reader = out.getByRole('main')
+    assert.equal(await reader.evaluate(main => getComputedStyle(main).overflowY), 'auto')
+    assert.ok(await reader.evaluate(main => main.scrollTop > 0))
 
     const openDocument = async () => {
       currentPage = admin

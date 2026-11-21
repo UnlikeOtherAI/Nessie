@@ -107,7 +107,7 @@ const SharedDocument = ({ token }: { token: string }) => {
   useEffect(() => { document.title = title }, [title])
   const wide = !unavailable && view && ['pdf', 'image', 'video'].includes(view.viewer)
   return (
-    <main className="min-h-dvh bg-[color:var(--main)] text-[color:var(--tx)]">
+    <main className="h-dvh overflow-y-auto bg-[color:var(--main)] text-[color:var(--tx)]">
       <meta name="robots" content="noindex" />
       <meta name="referrer" content="no-referrer" />
       <div className={`mx-auto w-full px-[var(--page-gutter)] py-8 sm:py-12 ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
