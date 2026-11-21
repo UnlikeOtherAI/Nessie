@@ -83,6 +83,7 @@
       "Wyzwalacze w twoim Osobistym asystencie należą wyłącznie do ciebie i publikują tylko w twojej rozmowie z nim.",
       "Wbudowani agenci nie mają własnych wyzwalaczy; poproś o nie swojego Osobistego asystenta albo jednego z twoich agentów.",
       "Przepływy pracy i zadania wsadowe znajdują się obok wyzwalaczy w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Uruchom przepływ pracy w edytorze, aby odświeżyć przykładowe wyniki kroków dla wybranego zespołu.",
+      "Gdy przepływ pracy dotrze do zablokowanego kroku, czeka. Administrator może otworzyć szczegóły uruchomienia i odblokować lub pominąć ten krok. Po anulowaniu uruchomienia oczekujące kroki już się nie rozpoczną.",
       "Informacje o rozmowach, zatwierdzeniach i zatrzymywaniu uruchomienia znajdziesz w części <conversations>praca z agentem</conversations>."
     ]
   },

@@ -83,6 +83,7 @@
       "Spouštěče u vašeho Osobního asistenta patří jen vám a zveřejňují pouze ve vaší konverzaci s ním.",
       "Vestavění agenti nemají vlastní spouštěče; požádejte místo toho svého Osobního asistenta nebo některého ze svých agentů.",
       "Workflow a dávkové úlohy najdete vedle spouštěčů v <strong>Admin</strong> → <strong>Automatizace</strong>. Spuštěním pracovního postupu v editoru obnovíte ukázkové výstupy kroků pro vybraný tým.",
+      "Když pracovní postup dojde k zablokovanému kroku, počká. Správce může otevřít jeho běh a krok odblokovat nebo přeskočit. Po zrušení běhu se čekající kroky už nespustí.",
       "Konverzace, schvalování a zastavení běhu popisuje <conversations>práce s agentem</conversations>."
     ]
   },

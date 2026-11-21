@@ -83,6 +83,7 @@
       "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
       "Sisseehitatud agentidel ei ole omi päästikuid; selle asemel küsi oma isiklikult assistendilt või mõnelt oma agendilt.",
       "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Käivita töövoog redaktoris, et värskendada valitud tiimi töövoosammude näidisväljundeid.",
+      "Kui töövoog jõuab blokeeritud sammuni, jääb see ootele. Administraator saab avada käivituse ja sammu blokeeringu eemaldada või sammu vahele jätta. Käivituse tühistamisel ei alustata ootel samme.",
       "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
   },

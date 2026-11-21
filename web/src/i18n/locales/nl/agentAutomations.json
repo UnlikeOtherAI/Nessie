@@ -83,6 +83,7 @@
       "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met die assistent.",
       "Ingebouwde agents hebben zelf geen triggers; vraag je Personal Assistant of een van je eigen agents.",
       "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>. Voer de workflow uit in de editor om de voorbeelduitvoer van de stappen voor het geselecteerde team te vernieuwen.",
+      "Wanneer een workflow een geblokkeerde stap bereikt, wacht hij. Een beheerder kan de uitvoering openen en de stap deblokkeren of overslaan. Na het annuleren van de uitvoering starten wachtende stappen niet meer.",
       "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
     ]
   },

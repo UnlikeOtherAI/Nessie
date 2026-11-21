@@ -83,6 +83,7 @@
       "Trigeri jūsu Personīgajā asistentā pieder tikai jums un ieraksta tikai jūsu sarunā ar to.",
       "Iebūvētajiem aģentiem nav pašu trigeru; pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",
       "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus.",
+      "Kad darbplūsma sasniedz bloķētu darbību, tā gaida. Administrators var atvērt izpildes informāciju un darbību atbloķēt vai izlaist. Atceļot izpildi, gaidošās darbības netiek sāktas.",
       "Sarunām, apstiprinājumiem un izpildes apturēšanai skatiet <conversations>darbs ar aģentu</conversations>."
     ]
   },
