@@ -1,6 +1,7 @@
 import {
   TableImportSchema, TableImportSkippedRowSchema, TableImportSourceSummarySchema, TableImportStateSchema,
-  TableRefusalSchema, type TableImport, type TableImportSkippedRow, type TableImportState, type TableRefusal,
+  TableRefusalSchema, type TeamDataImportJobActor,
+  type TableImport, type TableImportSkippedRow, type TableImportState, type TableRefusal,
 } from '@nessie/schemas'
 
 import type { TeamDbClient } from '../types.js'
@@ -120,14 +121,16 @@ export const selectImport = async (
   return row ? toRecord(row) : null
 }
 
-export const insertImport = async (client: TeamDbClient, record: Omit<ImportRecord, 'updatedAt'>): Promise<void> => {
+export const insertImport = async (
+  client: TeamDbClient, record: Omit<ImportRecord, 'updatedAt'>, actor: TeamDataImportJobActor,
+): Promise<void> => {
   await client.query(
     `INSERT INTO td.imports (id, table_id, state, source, mapping, rows_total, rows_done, rows_skipped, skipped,
-      created_at, created_by, updated_at)
-      VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8, $9::jsonb, $10, $11, $10)`,
+      created_at, created_by, updated_at, dispatch_actor)
+      VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8, $9::jsonb, $10, $11, $10, $12::jsonb)`,
     [record.id, record.tableId, record.state, JSON.stringify(record.source), JSON.stringify(record.mapping),
       record.rowsTotal, record.rowsDone, record.rowsSkipped, JSON.stringify(record.skipped), record.createdAt,
-      record.createdBy])
+      record.createdBy, JSON.stringify(actor)])
 }
 
 /** After a batch: how far the import is, and the rows it skipped so far. */
