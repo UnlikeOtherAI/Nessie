@@ -47,7 +47,7 @@
   "sync": {
     "title": "Udržujte to aktuálne",
     "text": [
-      "Každý zdroj hovorí, ako zostáva aktuálny: <strong>Aktualizácie v reálnom čase</strong>, <strong>Kontroluje každých</strong> pár minút alebo <strong>Iba ručná synchronizácia</strong>. <strong>Synchronizovať teraz</strong> stiahne zmeny okamžite. Ak sa niečo pokazí, zdroj povie čo a vedľa toho ponúkne opravu: <strong>Znovu pripojiť</strong>, <strong>Pripojiť ako ja</strong>, <strong>Upraviť priraďovanie nižšie</strong> alebo <strong>Skúsiť znova</strong>. <strong>Pozastaviť</strong> a <strong>Obnoviť</strong> synchronizáciu zastavia a znovu spustia."
+      "Každý zdroj hovorí, ako zostáva aktuálny: <strong>Aktualizácie v reálnom čase</strong>, <strong>Kontroluje každých</strong> pár minút alebo <strong>Iba ručná synchronizácia</strong>. <strong>Synchronizovať teraz</strong> stiahne zmeny okamžite. Ak sa niečo pokazí, zdroj povie čo a vedľa toho ponúkne opravu: <strong>Znovu pripojiť</strong>, <strong>Pripojiť ako ja</strong>, <strong>Upraviť priraďovanie nižšie</strong> alebo <strong>Skúsiť znova</strong>. <strong>Pozastaviť</strong> a <strong>Obnoviť</strong> synchronizáciu zastavia a znovu spustia. Ak Jira alebo Trello dočasne obmedzí počet požiadaviek, Nessie to automaticky skúsi znova. Prerušený import kariet z Trella pokračuje od poslednej uloženej stránky."
     ]
   },
   "watchers": {

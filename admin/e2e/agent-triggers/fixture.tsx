@@ -403,7 +403,7 @@ const WorkflowScenario = () => {
   const runsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
     path: `/api/workflow-installations/${installation.id}/runs`,
     paramPrefix: 'runs-', queryKey: ['fixture-workflow-runs', installation.id] })
-  return <div className="p-6"><WorkflowInstallationDetail runsList={runsList}
+  return <div className="p-6"><WorkflowInstallationDetail canManageTriggers runsList={runsList}
     installation={workflowInstallations[0]!} onSelectRun={() => {}}
     template={workflowTemplates[0]} templates={workflowTemplates} /></div>
 }

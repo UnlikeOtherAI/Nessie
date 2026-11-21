@@ -34,7 +34,7 @@
         "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
         "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw.",
         "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij <strong>Importuj</strong>.",
-        "Import działa w tle. Możesz opuścić stronę; będzie kontynuowany."
+        "Podczas importu możesz opuścić stronę. Jeśli utracisz dostęp do zespołu, import się zatrzyma. Już zaimportowane wiersze pozostaną w tabeli."
       ],
       "after": [
         "Po zakończeniu Nessie podaje, ile wierszy zaimportowano. Wiersze z wartością, która nie pasowała do kolumny, są pomijane: <strong>Zobacz dlaczego</strong> wypisuje każdy z powodem, a <strong>Pobierz pominięte wiersze</strong> daje je w pliku do poprawienia.",
@@ -117,7 +117,7 @@
       "title": "Cofanie i historia",
       "items": [
         "Usunięte wiersze, usunięte kolumny i skasowane tabele są przechowywane przez 30 dni i można je przywrócić, niezależnie od tego, czy usunęła je osoba, czy agent.",
-        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>.",
+        "<strong>Historia</strong> w menu <strong>Więcej</strong> tabeli wypisuje każdą zmianę, najnowsze na górze: kto co zmienił i kiedy. Wpis usuniętych wierszy lub usuniętej kolumny ma <strong>Przywróć</strong>. Aby zobaczyć starsze zmiany, użyj przycisku na dole historii.",
         "<strong>Ostatnio usunięte</strong>, pod listą Tabel, gdy coś tam jest, wypisuje usunięte tabele z przyciskiem <strong>Przywróć</strong>. Właściciele i administratorzy organizacji mogą też użyć <strong>Usuń wszystko na dobre</strong>, czego nie da się cofnąć."
       ]
     },

@@ -6,7 +6,7 @@ import {
   type AuthorizedActionContext,
   type TaskEmbedOrigin,
   type TaskEventOrigin,
-  parseLinearBoardConfig,
+  parseLinearBoardConfig, statusToCategory,
 } from '@nessie/schemas'
 import { isAgentAccessibleToActor } from './access-checks.js'
 import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
@@ -41,6 +41,7 @@ import {
   type TaskHierarchyError,
 } from './task-hierarchy.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
+import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { dropStalePlacements } from './project-task-move.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 import {
@@ -49,7 +50,8 @@ import {
   resolveTaskHomeBoard,
 } from './board-placement.js'
 
-import { isOrganizationMember, type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
+import { ticketRecipientsForActor, type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
 export { assignProjectTask, listAssignableProjectTaskUsers, type AssignableProjectTaskUser,
   type ProjectTaskAssignmentAttention, type ProjectTaskAssignError } from './project-task-assignment.js'
 
@@ -146,6 +148,7 @@ export type CreateProjectTaskInput = {
   clientReference?: ClientTaskReference
   remindAt?: Date | null
   /** Current selected-team people, resolved by the authenticated caller. */
+  rosterDeps?: UoaRosterDeps
   assignmentMember?: (userId: string) => Promise<boolean>
   dueDate?: Date | null
   assigneeUserId?: string
@@ -203,10 +206,12 @@ export const createProjectTask = async (
     projectId: input.projectId ?? null, boardId: input.boardId ?? null })
   if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
     select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
-  if (input.assigneeUserId && !(await (input.assignmentMember ? input.assignmentMember(input.assigneeUserId)
-    : isOrganizationMember(prisma, input.organizationId, input.assigneeUserId)))) return { error: 'ASSIGNEE_NOT_MEMBER' }
+  const recipients = input.ownerUserId || (input.assigneeUserId && !input.assignmentMember)
+    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
+  if (input.assigneeUserId && !(input.assignmentMember ? await input.assignmentMember(input.assigneeUserId)
+    : recipients?.has(input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
-  if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
+  if (input.ownerUserId && !recipients?.has(input.ownerUserId)) return { error: 'OWNER_NOT_MEMBER' }
   const labelIds = [...new Set(input.labelIds ?? [])]
   if (labelIds.length > 0) {
     // A new ticket is native, so every label is local; it only has to be a
@@ -347,7 +352,7 @@ export const createProjectTask = async (
 
 export type ProjectTaskTransitionError = {
   error: 'NOT_FOUND' | 'INVALID_TRANSITION' | 'SOURCE_MANAGED_COLUMN_REQUIRED'; from?: TaskStatus
-}
+} | BoardSourceWriteBackError
 
 export const transitionProjectTask = async (
   prisma: PrismaClient,
@@ -364,6 +369,7 @@ export const transitionProjectTask = async (
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
   },
+  writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskRecord | ProjectTaskTransitionError> => {
   const existing = await prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId },
@@ -378,6 +384,21 @@ export const transitionProjectTask = async (
     return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
   }
   if (!isProjectTaskTransitionValid(existing.status, input.status)) return { error: 'INVALID_TRANSITION', from: existing.status }
+  let confirmation: { id: string; inboundFingerprint: string } | undefined
+  if (existing.externalLink) {
+    if (!writeBack) return { error: 'SOURCE_UNAVAILABLE', detail: 'The provider connection is unavailable.' }
+    const category = statusToCategory(input.status) ?? 'archived'
+    const accepted = await writeBack.apply({ taskId: input.taskId, change: {}, category })
+    if (!accepted) return { error: 'SOURCE_UNAVAILABLE', detail: 'This ticket is no longer linked to its source.' }
+    if ('error' in accepted) return accepted
+    if (!accepted.projection) return { error: 'SOURCE_UNAVAILABLE', detail: 'Map the resulting provider state and sync this ticket.' }
+    confirmation = accepted.projection.link
+    input = { ...input, status: accepted.projection.status }
+    if (input.status === existing.status) {
+      const task = await prisma.task.findUniqueOrThrow({ where: { id: input.taskId }, include: projectTaskInclude })
+      return mapProjectTaskWithCount(prisma, task)
+    }
+  }
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
   // A transition into a start-work column is a pickup like a drag there, so
@@ -402,7 +423,8 @@ export const transitionProjectTask = async (
     }
     const fromColumnId = await resolveHomeColumnId(tx, existing)
     const { count } = await tx.task.updateMany({
-      where: { id: input.taskId, organizationId: input.organizationId, status: existing.status },
+      where: { id: input.taskId, organizationId: input.organizationId,
+        status: confirmation ? input.status : existing.status, externalLink: confirmation },
       data: { status: input.status, ...(pickup ? { assigneeAgentId: pickup.agentId } : {}) },
     })
     if (count === 0) return null

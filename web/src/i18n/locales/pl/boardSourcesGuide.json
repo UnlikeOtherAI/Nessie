@@ -47,7 +47,7 @@
   "sync": {
     "title": "Utrzymuj aktualność",
     "text": [
-      "Każde źródło mówi, jak pozostaje aktualne: <strong>Aktualizacje na żywo</strong>, <strong>Sprawdza co</strong> kilka minut albo <strong>Tylko ręczna synchronizacja</strong>. <strong>Synchronizuj teraz</strong> pobiera zmiany od razu. Gdy coś pójdzie nie tak, źródło mówi, co to jest, i obok oferuje naprawę: <strong>Połącz ponownie</strong>, <strong>Połącz jako ja</strong>, <strong>Edytuj dopasowanie poniżej</strong> albo <strong>Ponów teraz</strong>. <strong>Wstrzymaj</strong> i <strong>Wznów</strong> zatrzymują i ponownie uruchamiają synchronizację."
+      "Każde źródło mówi, jak pozostaje aktualne: <strong>Aktualizacje na żywo</strong>, <strong>Sprawdza co</strong> kilka minut albo <strong>Tylko ręczna synchronizacja</strong>. <strong>Synchronizuj teraz</strong> pobiera zmiany od razu. Gdy coś pójdzie nie tak, źródło mówi, co to jest, i obok oferuje naprawę: <strong>Połącz ponownie</strong>, <strong>Połącz jako ja</strong>, <strong>Edytuj dopasowanie poniżej</strong> albo <strong>Ponów teraz</strong>. <strong>Wstrzymaj</strong> i <strong>Wznów</strong> zatrzymują i ponownie uruchamiają synchronizację. Gdy Jira lub Trello tymczasowo ograniczy liczbę żądań, Nessie automatycznie spróbuje ponownie. Przerwany import kart z Trello jest wznawiany od ostatniej zapisanej strony."
     ]
   },
   "watchers": {

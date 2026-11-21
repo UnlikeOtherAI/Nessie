@@ -4,6 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
+  type UoaRosterDeps,
   type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards, taskTeamScope,
   TicketSearchCursorError,
 } from '@nessie/team-admin'
@@ -32,7 +33,6 @@ import {
   createHumanTask,
   getTask,
   getTaskDetail,
-  listAssignableUsers,
   listTasks,
   moveTaskToColumn,
   projectTaskForViewer,
@@ -48,7 +48,9 @@ import { sendWriteBackError } from './task-write-back-error.js'
 import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import type { RouteDeps } from './types.js'
 
-export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTaskRoutes = (
+  app: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps = { assuranceResolver: deps.uoaAssuranceResolver },
+): void => {
   const {
     prisma,
     requireActorContext,
@@ -160,10 +162,11 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const users = await listAssignableUsers(prisma,actorContext.tenant.organizationId,async()=>
-      (await listSelectedTeamPeople(prisma,{organizationId:actorContext.tenant.organizationId,
-        teamId:selectedTeamIdOf(actorContext.tenant),identity:actorContext.actionContext.uoaIdentity},
-      deps.uoaIdentityDirectory)).map(person=>({id:person.id,displayName:person.displayName})))
+    const people = await listSelectedTeamPeople(prisma, {
+      organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      identity: actorContext.actionContext.uoaIdentity,
+    }, deps.uoaIdentityDirectory)
+    const users = people.filter(person => !person.deactivatedAt).map(({ id, displayName }) => ({ id, displayName }))
     const colours = await readPersonColours(prisma, {
       organizationId: actorContext.tenant.organizationId, userIds: users.map((user) => user.id),
     })
@@ -273,6 +276,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
 
     const result = await createHumanTask(prisma, {
+      rosterDeps,
       actorContext,
       organizationId: actorContext.tenant.organizationId,
       createdByUserId: actorContext.actor.actorId,
@@ -359,6 +363,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if (!(await requireTaskAccess(actorContext, taskId, reply))) return reply
 
     const result = await assignTask(prisma, {
+      rosterDeps,
       taskId,
       organizationId: actorContext.tenant.organizationId,
       assigneeUserId: body.assigneeUserId,
@@ -531,9 +536,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       status: body.status,
       actorId: actorContext.actor.actorId,
       origin: taskEventOriginFor(request),
-    })
+    }, deps.encryptionKeyRing, deps.humanAuthority)
 
     if ('error' in result) {
+      if (sendWriteBackError(reply, result)) return reply
       if (result.error === 'NOT_FOUND') {
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
         return reply
@@ -546,7 +552,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         reply,
         409,
         result.error,
-        `Cannot transition task from ${result.from ?? 'unknown'} to ${body.status}`,
+        `Cannot transition task from ${('from' in result ? result.from : undefined) ?? 'unknown'} to ${body.status}`,
       )
       return reply
     }

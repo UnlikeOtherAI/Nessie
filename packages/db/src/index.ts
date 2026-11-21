@@ -70,7 +70,7 @@ export {
   resolveChannelOwningTeamId,
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
-  selectedTeamIdOf,
+  selectedTeamIdOf, taskSetInTeamWhere,
   taskInTeamWhere,
   teamContentProjectWhere,
 } from './team-scope.js'

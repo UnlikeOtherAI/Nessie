@@ -82,7 +82,8 @@
       "Zamanlanmış bir çalıştırma yalnızca istisnaları bildirir. Yeni bir şey yoksa ajan mesaj göndermeden tamamlanabilir.",
       "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir ve yalnızca onunla olan kendi sohbetinizde mesaj gönderir.",
       "Yerleşik ajanların kendilerine ait tetikleyicileri yoktur; bunun yerine Kişisel Asistan’ınıza ya da ajanlarınızdan birine sorun.",
-      "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın.",
+      "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın. Toplu işi oluşturduğunuz ekipte açın. İş akışı kataloğu, seçili ekipte görebildiğiniz kurulumları sayar.",
+      "İş akışı engellenmiş bir adıma ulaştığında bekler. Yönetici çalıştırma ayrıntılarını açıp adımın engelini kaldırabilir veya adımı atlayabilir. Çalıştırma iptal edildiğinde bekleyen adımlar başlamaz.",
       "Sohbetler, onaylar ve bir çalıştırmayı durdurma konusunda bkz. <conversations>bir ajanla çalışmak</conversations>."
     ]
   },

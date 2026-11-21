@@ -47,7 +47,7 @@
   "sync": {
     "title": "Mențineți-o actualizată",
     "text": [
-      "Fiecare sursă spune cum rămâne la zi: <strong>Actualizări în timp real</strong>, <strong>Verifică la fiecare</strong> câteva minute sau <strong>Doar sincronizare manuală</strong>. <strong>Sincronizează acum</strong> aduce modificările imediat. Dacă ceva nu merge, sursa spune ce anume și oferă alături remedierea: <strong>Reconectați</strong>, <strong>Conectați-mă</strong>, <strong>Editați maparea de mai jos</strong> sau <strong>Reîncercați acum</strong>. <strong>Pune pe pauză</strong> și <strong>Reia</strong> opresc și repornesc sincronizarea."
+      "Fiecare sursă spune cum rămâne la zi: <strong>Actualizări în timp real</strong>, <strong>Verifică la fiecare</strong> câteva minute sau <strong>Doar sincronizare manuală</strong>. <strong>Sincronizează acum</strong> aduce modificările imediat. Dacă ceva nu merge, sursa spune ce anume și oferă alături remedierea: <strong>Reconectați</strong>, <strong>Conectați-mă</strong>, <strong>Editați maparea de mai jos</strong> sau <strong>Reîncercați acum</strong>. <strong>Pune pe pauză</strong> și <strong>Reia</strong> opresc și repornesc sincronizarea. Dacă Jira sau Trello limitează temporar numărul de solicitări, Nessie încearcă din nou automat. Importul întrerupt al cardurilor Trello se reia de la ultima pagină salvată."
     ]
   },
   "watchers": {

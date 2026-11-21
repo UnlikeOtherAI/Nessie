@@ -34,7 +34,7 @@
         "Under <strong>Hvor er listen?</strong> velger du <strong>Last opp en fil</strong> for en CSV- eller Excel-fil, eller <strong>Velg fra Dokumenter</strong>. For en Excel-fil med flere ark velger du ett under <strong>Hvilket ark?</strong>.",
         "Under <strong>Sjekk kolonnene</strong> ser du på hver kolonne: om den skal tas med, navnet og typen, med tre eksempelverdier. Nessie foreslår en type ut fra verdiene og forklarer hvorfor, for eksempel «Alle verdiene er datoer, så den kan sorteres etter dato». Endre det som er feil. <strong>Ta med alle</strong>, <strong>Ta med ingen</strong> og <strong>Finn en kolonne</strong> hjelper med brede filer. Hvis filen ikke har en overskriftsrad, slår du av <strong>Første rad er overskriftene</strong>. Den første raden importeres da som en rad, og kolonnene heter Kolonne 1, Kolonne 2 og så videre til du gir dem nytt navn.",
         "Oppgi <strong>Tabellnavnet</strong>, velg hvem som kan se og endre den, og trykk på <strong>Importer</strong>.",
-        "Importen kjører i bakgrunnen. Du kan forlate siden; den fortsetter."
+        "Du kan forlate siden mens importen pågår. Hvis du mister tilgangen til teamet, stopper importen. Radene som allerede er importert, blir værende i tabellen."
       ],
       "after": [
         "Når den er ferdig, sier Nessie hvor mange rader som ble importert. Rader med en verdi som ikke passer i kolonnen, hoppes over: <strong>Se hvorfor</strong> lister hver enkelt med grunnen, og <strong>Last ned de hoppede radene</strong> gir dem som fil du kan rette.",
@@ -117,7 +117,7 @@
       "title": "Angre og historikk",
       "items": [
         "Slettede rader, fjernede kolonner og slettede tabeller beholdes i 30 dager og kan gjenopprettes, enten en person eller en agent slettet dem.",
-        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>.",
+        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>. Bruk knappen nederst i historikken for å se eldre endringer.",
         "<strong>Nylig slettet</strong>, under listen Tabeller når den har noe, lister slettede tabeller med <strong>Gjenopprett</strong>. Eiere og administratorer i organisasjonen kan også <strong>Slett alt for godt</strong>, og det kan ikke angres."
       ]
     },

@@ -47,7 +47,7 @@
   "sync": {
     "title": "Hold det oppdatert",
     "text": [
-      "Hver kilde sier hvordan den holdes oppdatert: <strong>Live-oppdateringer</strong>, <strong>Sjekker hvert</strong> par minutt, eller <strong>Kun manuell synkronisering</strong>. <strong>Synkroniser nå</strong> henter endringer med en gang. Hvis noe går galt, sier kilden hva det er og tilbyr rettelsen ved siden av: <strong>Koble til på nytt</strong>, <strong>Koble til som meg</strong>, <strong>Rediger koblingen under</strong> eller <strong>Prøv igjen nå</strong>. <strong>Pause</strong> og <strong>Fortsett</strong> stopper og starter synkroniseringen igjen."
+      "Hver kilde sier hvordan den holdes oppdatert: <strong>Live-oppdateringer</strong>, <strong>Sjekker hvert</strong> par minutt, eller <strong>Kun manuell synkronisering</strong>. <strong>Synkroniser nå</strong> henter endringer med en gang. Hvis noe går galt, sier kilden hva det er og tilbyr rettelsen ved siden av: <strong>Koble til på nytt</strong>, <strong>Koble til som meg</strong>, <strong>Rediger koblingen under</strong> eller <strong>Prøv igjen nå</strong>. <strong>Pause</strong> og <strong>Fortsett</strong> stopper og starter synkroniseringen igjen. Hvis Jira eller Trello midlertidig begrenser antallet forespørsler, prøver Nessie automatisk på nytt. En avbrutt import av Trello-kort fortsetter fra den sist lagrede siden."
     ]
   },
   "watchers": {

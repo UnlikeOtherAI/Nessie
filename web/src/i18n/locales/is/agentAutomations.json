@@ -82,7 +82,8 @@
       "Áætluð keyrsla skilar aðeins frávikum. Þegar ekkert nýtt er að finna getur umboðsmaðurinn lokið án þess að birta neitt.",
       "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar og birtast aðeins í þínu eigin samtali við hann.",
       "Innbyggðir umboðsmenn eiga engar kveikjur sjálfir; biddu Persónulega aðstoðarmanninn þinn eða einn af þínum umboðsmönnum um þær.",
-      "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi.",
+      "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi. Opnaðu lotuverk í teyminu þar sem þú bjóst það til. Verkflæðisskráin telur þær uppsetningar sem þú sérð í valda teyminu.",
+      "Þegar verkflæði kemur að lokuðu skrefi bíður það. Stjórnandi getur opnað keyrsluna og opnað skrefið eða sleppt því. Ef keyrslan er afturkölluð hefjast skrefin sem bíða ekki.",
       "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
     ]
   },

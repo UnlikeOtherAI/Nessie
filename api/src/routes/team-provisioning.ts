@@ -12,6 +12,9 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   checkUoaSlugAvailability,
   createUoaOrganisation,
+  recoverUoaFamily,
+  reserveFamilyCreation,
+  recordFamilyCreationRefusal,
   createUoaTeamTeam,
   provisionOnce,
   ProvisioningKeyReusedError,
@@ -26,7 +29,6 @@ import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.
 import type { RouteDeps } from './types.js'
 import { registerTenantHostRoutes } from './tenant-hosts.js'
 import { ORGANIZATION_CREATED_ACTION } from '../services/provisioned-team-interface.js'
-import { generatedOrganisationAddress } from '../services/generated-organisation-address.js'
 
 
 // Shared by both routes: an organisation's address and a team's address are
@@ -138,7 +140,7 @@ const sendProvisioningError = (
       reply,
       502,
       'UOA_DIRECTORY_UNAVAILABLE',
-      'UnlikeOtherAI is temporarily unavailable. Nothing was changed; try again.',
+      'The result could not be confirmed with UnlikeOtherAI. Retry this request.',
     )
     return true
   }
@@ -188,9 +190,14 @@ export const registerTeamProvisioningRoutes = (
     // UOA refuses a taken address rather than suffixing it, so two families
     // with the same name would collide on a derived one. A family's address is
     // random instead: it is never shown and never served (see the schema above).
-    const slug = teamInterface === DEFAULT_TEAM_INTERFACE ? body.slug : generatedOrganisationAddress()
-
+    const intent = {
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      idempotencyKey: body.idempotencyKey, name: body.name, requestId: request.id, action: ORG_CREATED_ACTION,
+    }
+    let reservation: Awaited<ReturnType<typeof reserveFamilyCreation>> | null = null
     try {
+      if (teamInterface !== DEFAULT_TEAM_INTERFACE) reservation = await reserveFamilyCreation(prisma, intent)
+      const slug = reservation?.slug ?? body.slug
       const team = await provisionOnce(
         prisma,
         auditRequestFields(request),
@@ -205,10 +212,19 @@ export const registerTeamProvisioningRoutes = (
           teamInterface,
           ...(body.language ? { language: body.language } : {}),
         },
-        () => createUoaOrganisation({ name: body.name, slug, ownerUoaSub }, rosterDeps),
+        () => reservation?.retry
+          ? recoverUoaFamily({ slug: reservation.slug, ownerUoaSub }, rosterDeps)
+          : createUoaOrganisation({ name: body.name, slug, ownerUoaSub }, rosterDeps),
       )
       return createApiResponse({ ...team, interface: teamInterface })
     } catch (error) {
+      if (reservation?.retry && error instanceof UoaRosterRejectedError) {
+        error = new UoaRosterUnavailableError('The result of creating this family could not be confirmed.')
+      }
+      if (reservation && !reservation.retry && error instanceof UoaRosterRejectedError
+        && (error.statusCode === 429 || ['ORG_SLUG_TAKEN', 'OWNER_REQUIRED', 'OWNER_NOT_ALLOWED'].includes(error.upstreamCode ?? ''))) {
+        await recordFamilyCreationRefusal(prisma, intent, reservation.slug, error.upstreamCode === 'ORG_SLUG_TAKEN')
+      }
       if (sendProvisioningError(request, reply, error)) return reply
       throw error
     }

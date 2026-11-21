@@ -130,6 +130,7 @@ test('OAuth callbacks use state admission while every account-management route k
     { method: 'GET' as const, url: '/api/board-sources/connections' },
     { method: 'POST' as const, url: '/api/board-sources/connections/github/start' },
     { method: 'POST' as const, url: '/api/board-sources/connections/github/api-key' },
+    { method: 'POST' as const, url: '/api/board-sources/connections/trello/confirm' },
     { method: 'POST' as const, url: '/api/board-sources/connections/trello/complete' },
     { method: 'GET' as const, url: `/api/board-sources/connections/${connectionId}/containers` },
     { method: 'DELETE' as const, url: `/api/board-sources/connections/${connectionId}` },

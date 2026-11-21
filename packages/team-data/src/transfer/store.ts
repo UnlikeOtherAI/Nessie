@@ -1,6 +1,8 @@
 import {
+  TeamDataImportJobActorSchema, AuthorizedActionContextSchema, type AuthorizedActionContext,
   TableImportSchema, TableImportSkippedRowSchema, TableImportSourceSummarySchema, TableImportStateSchema,
-  TableRefusalSchema, type TableImport, type TableImportSkippedRow, type TableImportState, type TableRefusal,
+  TableRefusalSchema, type TeamDataImportJobActor,
+  type TableImport, type TableImportSkippedRow, type TableImportState, type TableRefusal,
 } from '@nessie/schemas'
 
 import type { TeamDbClient } from '../types.js'
@@ -18,7 +20,14 @@ export type ImportMapping = {
 /** The file, its sheet, and whether its first row is the headings, so every worker reads it the same way. */
 export type ImportSource = TableImportSourceReference & { sheet: string | null; firstRowIsHeadings: boolean }
 
+export type TableImportExecution = {
+  actor: TeamDataImportJobActor
+  origin: AuthorizedActionContext | null
+  projectId: string | null
+}
+
 export type ImportRecord = {
+  execution?: TableImportExecution | null
   id: string
   tableId: string
   state: TableImportState
@@ -36,12 +45,13 @@ export type ImportRecord = {
 }
 
 type ImportDbRow = {
+  execution_actor: TableImportExecution | null
   id: string; table_id: string; state: string; source: unknown; mapping: unknown; failure: unknown
   rows_total: number | null
   rows_done: number; rows_skipped: number; skipped: unknown; created_by: string; created_at: Date; updated_at: Date
 }
 
-const COLUMNS = `id, table_id, state, source, mapping, failure, rows_total, rows_done, rows_skipped, skipped,
+const COLUMNS = `execution_actor, id, table_id, state, source, mapping, failure, rows_total, rows_done, rows_skipped, skipped,
   created_by, created_at, updated_at`
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -94,6 +104,9 @@ const readFailure = (row: ImportDbRow): TableRefusal | null =>
   refusalOrNull(row.failure) ?? refusalOrNull((row.mapping as { failure?: unknown } | null)?.failure)
 
 const toRecord = (row: ImportDbRow): ImportRecord => ({
+  execution: row.execution_actor && { actor: TeamDataImportJobActorSchema.parse(row.execution_actor.actor),
+    origin: AuthorizedActionContextSchema.nullable().parse(row.execution_actor.origin),
+    projectId: row.execution_actor.projectId },
   id: row.id,
   tableId: row.table_id,
   state: TableImportStateSchema.parse(row.state),
@@ -120,14 +133,18 @@ export const selectImport = async (
   return row ? toRecord(row) : null
 }
 
-export const insertImport = async (client: TeamDbClient, record: Omit<ImportRecord, 'updatedAt'>): Promise<void> => {
+export const insertImport = async (
+  client: TeamDbClient, record: Omit<ImportRecord, 'updatedAt'>, actor: TeamDataImportJobActor,
+  origin: AuthorizedActionContext | null,
+): Promise<void> => {
   await client.query(
     `INSERT INTO td.imports (id, table_id, state, source, mapping, rows_total, rows_done, rows_skipped, skipped,
-      created_at, created_by, updated_at)
-      VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8, $9::jsonb, $10, $11, $10)`,
+      created_at, created_by, updated_at, dispatch_actor, execution_actor)
+      VALUES ($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7, $8, $9::jsonb, $10, $11, $10, $12::jsonb,
+        $13::jsonb || jsonb_build_object('projectId', (SELECT project_id FROM td.tables WHERE id = $2::uuid)))`,
     [record.id, record.tableId, record.state, JSON.stringify(record.source), JSON.stringify(record.mapping),
       record.rowsTotal, record.rowsDone, record.rowsSkipped, JSON.stringify(record.skipped), record.createdAt,
-      record.createdBy])
+      record.createdBy, JSON.stringify(actor), JSON.stringify({ actor, origin })])
 }
 
 /** After a batch: how far the import is, and the rows it skipped so far. */

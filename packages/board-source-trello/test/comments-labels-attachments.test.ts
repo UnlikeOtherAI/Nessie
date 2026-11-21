@@ -8,7 +8,7 @@ import type {
   SourceFetchStreamInput,
   SyncCheckpoint,
 } from '@nessie/board-sources'
-import { itemFingerprint } from '@nessie/board-sources'
+import { itemFingerprint, SourceContainerGoneError, SourceHttpError, SourceResponseTooLargeError, SourceRateLimitedError } from '@nessie/board-sources'
 
 import { createTrelloAdapter } from '../src/adapter.js'
 import type { TrelloTransport } from '../src/http.js'
@@ -253,4 +253,44 @@ test('an incremental checkpoint from before the lanes existed starts on the card
   const legacy: SyncCheckpoint = { phase: 'incremental', since: '2026-09-01T00:00:00.000Z' }
   const page = await adapterWith(transport).fetchPage(ctx, board, legacy, { syncWindowDays: 30 })
   assert.equal(page.checkpoint.lane, 'comments')
+})
+
+test('container discovery preserves the provider retry interval and identifies a missing container', async () => {
+  const refusal = new SourceRateLimitedError(30_000)
+  const { transport } = recorded([() => { throw refusal }, () => { throw new SourceHttpError(404, '') }])
+  const adapter = adapterWith(transport)
+  await assert.rejects(adapter.describeContainer(ctx, board), error => error === refusal)
+  await assert.rejects(adapter.describeContainer(ctx, board), SourceContainerGoneError)
+})
+
+test('large card imports shrink capped pages, resume by ID, and keep their read-start watermark', async () => {
+  const cards = Array.from({ length: 32 }, (_, i) => card({ id: String(64 - i), desc: 'x'.repeat(35_000) }))
+  const { transport } = recorded([
+    () => lists,
+    ({ input }) => {
+      assert.equal(new URL(input.url).searchParams.get('limit'), '32')
+      assert.ok(Buffer.byteLength(JSON.stringify(cards)) > 1024 ** 2)
+      assert.ok(!input.url.includes(ctx.credential.accessToken))
+      throw new SourceResponseTooLargeError(200)
+    },
+    () => cards.slice(0, 16),
+    () => lists,
+    ({ input }) => {
+      assert.equal(new URL(input.url).searchParams.get('before'), cards[15]!.id)
+      return cards.slice(16)
+    },
+  ])
+  const adapter = adapterWith(transport)
+  const page = await adapter.fetchPage(ctx, board, { phase: 'initial' }, { syncWindowDays: 30 })
+  const resume: SyncCheckpoint = JSON.parse(JSON.stringify(page.checkpoint))
+  const next = await adapter.fetchPage(ctx, board, resume, { syncWindowDays: 30 })
+  assert.equal(next.checkpoint.lane, 'comments')
+  assert.equal(next.checkpoint.since, resume.trelloCardsSince)
+  assert.equal(new Set([...page.items, ...next.items].map(item => item.externalId)).size, 32)
+  // The snapshot missed this edit while the first response was in transit.
+  const edited = card({ dateLastActivity: new Date().toISOString() })
+  const poll = adapterWith(recorded([() => lists, () => [edited]]).transport)
+  const incremental = await poll.fetchPage(ctx, board, { phase: 'incremental', since: next.checkpoint.since },
+    { syncWindowDays: 30 })
+  assert.equal(incremental.items.length, 1)
 })
