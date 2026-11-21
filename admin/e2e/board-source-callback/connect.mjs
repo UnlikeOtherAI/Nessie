@@ -8,19 +8,32 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const fixtures = createBoardSettingsFixtures()
+const boardPath = '/projects/' + ids.project + '/boards/' + ids.localBoard + '/settings?tab=sources'
 const startState = 'synthetic-state'
 const fixtureToken = 'fixture-provider-grant'
 const root = '/api/board-sources/connections/trello'
 let confirmed, redeemed = false
 const provider = createServer(async (req, res) => {
   const path = req.url.split('?')[0]
+  if (path === root + '/launch' && req.method === 'POST') {
+    const parts = []
+    for await (const chunk of req) parts.push(chunk)
+    const form = new URLSearchParams(Buffer.concat(parts).toString())
+    const state = form.get('state'), proof = form.get('proof')
+    if (state !== startState || createHash('sha256').update(proof).digest('hex') !== confirmed) {
+      return res.writeHead(403).end()
+    }
+    res.setHeader('content-type', 'text/html')
+    return res.end(`<script>sessionStorage.setItem('nessie.board.trello.return',
+      ${JSON.stringify(JSON.stringify({ state, proof }))});location.replace('/authorize')</script>`)
+  }
   if (path === '/authorize') {
     res.setHeader('content-type', 'text/html')
     return res.end(`<a href="${root}/callback?state=${startState}#token=${fixtureToken}">Grant access</a>`)
   }
   if (path === root + '/callback') {
     res.setHeader('content-type', 'text/html')
-    return res.end(callbackPage(false, '', ADMIN_URL, true))
+    return res.end(callbackPage(false, '', ADMIN_URL, true, boardPath + '&connect=trello', true))
   }
   if (path === root + '/redeem' && req.method === 'POST') {
     const parts = []
@@ -52,16 +65,17 @@ try {
     const path = new URL(req.url()).pathname
     const json = data => route.fulfill({ json: { data } })
     if (path === '/api/board-sources/providers') return json([{ provider: 'trello', methods: ['oauth'] }])
-    if (path === root + '/start') return json({
-      authorizeUrl: callbackOrigin + '/authorize', callbackOrigin, confirmationState: startState,
-    })
+    if (path === root + '/start') {
+      assert.equal(req.postDataJSON().returnPath, boardPath + '&connect=trello')
+      return json({ authorizeUrl: callbackOrigin + '/authorize', callbackOrigin, confirmationState: startState })
+    }
     if (path === root + '/confirm') {
       const body = req.postDataJSON()
       if (!req.headers().authorization || body.state !== startState || Object.keys(body).sort().join() !== 'challenge,state') {
         return route.fulfill({ status: 403 })
       }
       confirmed = body.challenge
-      return json({ confirmed: true })
+      return json({ confirmed: true, callbackOrigin })
     }
     if (path === '/api/board-sources/connections') return json(redeemed ? [{
       id: ids.connection, provider: 'trello', status: 'active', isOwnedByViewer: true, externalAccountId: 'qa-trello',
@@ -70,15 +84,13 @@ try {
     return fixtures.respond(route, req)
   })
   const page = await context.newPage()
-  await page.goto(ADMIN_URL + '/projects/' + ids.project + '/boards/' + ids.localBoard + '/settings?tab=sources')
+  await page.goto(ADMIN_URL + boardPath)
   await page.getByRole('button', { name: 'Connect a source', exact: true }).click()
-  const popupPromise = page.waitForEvent('popup')
   await page.getByRole('dialog').getByRole('button', { name: /Sign in to Trello/ }).click()
-  const popup = await popupPromise
-  await popup.getByText('Grant access', { exact: true }).click()
+  await page.getByText('Grant access', { exact: true }).click()
   await page.getByRole('dialog').getByLabel('What to bring in').selectOption('board')
   assert.ok(redeemed && confirmed, 'the refreshed picker lists the newly authorized account')
-  assert.ok(popup.isClosed())
+  assert.equal(context.pages().length, 1)
   console.log('Passed board settings → Trello grant → authenticated confirmation → refreshed board picker.')
 } finally {
   await browser?.close()

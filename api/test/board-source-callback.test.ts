@@ -69,3 +69,12 @@ test('Trello keeps its token in the API popup and waits for its original opener 
   assert.ok(!JSON.stringify(messages).includes(body.token))
   assert.ok(!JSON.stringify(messages).includes(body.proof))
 })
+
+test('an invalid callback removes provider parameters before leaving an error on screen', () => {
+  let cleanPath: string | undefined
+  const script = callbackPage(false, 'Sign-in expired.').split('<script>')[1]!.split('</script>')[0]!
+  vm.runInNewContext(script, { window: { opener: null,
+    location: { pathname: '/callback', search: '?state=expired', hash: '#token=fixture' } },
+    history: { replaceState: (_data: unknown, _title: string, path: string) => { cleanPath = path } } })
+  assert.equal(cleanPath, '/callback')
+})

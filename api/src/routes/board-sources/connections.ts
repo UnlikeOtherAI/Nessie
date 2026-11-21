@@ -1,3 +1,5 @@
+import { resolveTeamAppUrl } from '../../services/team-app-address.js'
+import { registerTrelloBrowserLaunch } from './trello-browser-launch.js'
 import { isOriginAllowed } from '../../lib/server-origin-policy.js'
 import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
 import { boardConnectionInSelectedTeam } from '@nessie/team-admin'
@@ -29,6 +31,9 @@ import { callbackPage as renderCallbackPage } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
 import { consumeOAuthState, createOAuthState, createPkcePair, hashToken } from './oauth-state.js'
 
+const BOARD_RETURN_PATH =
+  /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]*(?:\?tab=[a-z-]+(?:&connect=(?:trello|github|linear|jira))?)?$/
+
 /**
  * A person's own delegated authority at a provider — created, re-authorized and
  * removed by them, and reusable across every project they attach it to.
@@ -48,6 +53,8 @@ export const registerBoardSourceConnectionRoutes = (
 
   const callbackUrl = (provider: string): string =>
     `${config.api.publicUrl ?? 'http://localhost:5454'}/api/board-sources/connections/${provider}/callback`
+
+  registerTrelloBrowserLaunch(app, prisma, callbackUrl('trello'))
 
   app.get('/api/board-sources/providers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -70,7 +77,9 @@ export const registerBoardSourceConnectionRoutes = (
       sendApiError(reply, 404, 'PROVIDER_UNKNOWN', 'Unknown provider')
       return reply
     }
-    const body = (request.body ?? {}) as { reauthorizeConnectionId?: string }
+    const body = (request.body ?? {}) as {
+      reauthorizeConnectionId?: string; externalBrowser?: boolean; returnPath?: string
+    }
 
     let adapter
     try {
@@ -121,12 +130,28 @@ export const registerBoardSourceConnectionRoutes = (
       expectedAccountId = existing.externalAccountId
     }
 
-    const openerOrigin = request.headers.origin ?? resolveAdminOrigin(config)
-    if (openerOrigin && (!URL.canParse(openerOrigin) || !/^https?:\/\//.test(openerOrigin)
-      || new URL(openerOrigin).origin !== openerOrigin
-      || !isOriginAllowed({ origin: openerOrigin, allowedOrigins: deps.allowedCorsOrigins,
-        mode: config.mode, teamHostBaseDomain: deps.teamHostBaseDomain }))) {
+    const requestOrigin = request.headers.origin ?? resolveAdminOrigin(config)
+    if (requestOrigin && !isOriginAllowed({ origin: requestOrigin, allowedOrigins: deps.allowedCorsOrigins,
+      mode: config.mode, teamHostBaseDomain: deps.teamHostBaseDomain })) {
       return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Sign-in origin is not permitted.')
+    }
+    const external = body.externalBrowser === true
+    const externalTeam = actorContext.actionContext.uoaIdentity?.teamId
+    const teamAddress = external && externalTeam
+      ? await resolveTeamAppUrl({ prisma, teamHostBaseDomain: deps.teamHostBaseDomain }, externalTeam) : null
+    const browserAddress = external ? teamAddress ?? resolveAdminOrigin(config) : requestOrigin
+    const browserUrl = browserAddress && URL.canParse(browserAddress) ? new URL(browserAddress) : null
+    if (browserAddress && (!browserUrl || !['https:', 'http:'].includes(browserUrl.protocol)
+      || browserUrl.username || browserUrl.password || (!external && browserUrl.origin !== browserAddress))) {
+      return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Sign-in origin is not permitted.')
+    }
+    const openerOrigin = browserUrl?.origin
+    const accountPath = (external ? browserUrl?.pathname.replace(/\/$/, '') ?? '' : '') + '/settings/accounts?tab=tickets'
+    const returnPath = !external && typeof body.returnPath === 'string' && body.returnPath.length <= 2048
+      && BOARD_RETURN_PATH.test(body.returnPath)
+      ? body.returnPath : accountPath
+    if (external && !openerOrigin) {
+      return sendApiError(reply, 503, 'ADMIN_ORIGIN_MISSING', 'The browser sign-in address is unavailable.')
     }
     const pkce = createPkcePair()
     const state = await createOAuthState(prisma, {
@@ -137,6 +162,8 @@ export const registerBoardSourceConnectionRoutes = (
         teamId: actorContext.tenant.teamId,
         authorizerOrigin: AuthorizedActionContextSchema.parse(captureHumanAuthorityReference(actorContext)),
         codeVerifier: pkce.verifier,
+        returnPath,
+        ...(typeof body.externalBrowser === 'boolean' ? { redirectFlow: true } : {}),
         ...(openerOrigin ? { openerOrigin } : {}),
         ...(body.reauthorizeConnectionId
           ? { targetConnectionId: body.reauthorizeConnectionId }
@@ -148,18 +175,14 @@ export const registerBoardSourceConnectionRoutes = (
     return createApiResponse({
       callbackOrigin: new URL(callbackUrl(parsed.data)).origin,
       ...(parsed.data === 'trello' ? { confirmationState: state } : {}),
-      authorizeUrl: oauth.buildAuthorizeUrl({
-        state,
-        redirectUri: callbackUrl(parsed.data),
-        codeChallenge: pkce.challenge,
-      }),
+      authorizeUrl: external && parsed.data === 'trello'
+        ? `${openerOrigin}${accountPath}&boardState=${encodeURIComponent(state)}`
+        : oauth.buildAuthorizeUrl({ state, redirectUri: callbackUrl(parsed.data), codeChallenge: pkce.challenge }),
     })
   })
 
   // Public: the provider redirects the person's browser here. Answers a
-  // constant HTML page that posts the outcome to its opener — never a
-  // caller-supplied return URL, which would be an open redirect with a token
-  // in the query string.
+  // result on the API origin and returns to the admin address recorded at start.
   app.get('/api/board-sources/connections/:provider/callback', { config: { public: true } }, async (request, reply) => {
     const query = request.query as { code?: string; state?: string; error?: string }
     reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer')
@@ -168,8 +191,9 @@ export const registerBoardSourceConnectionRoutes = (
       const row = await prisma.boardSourceOAuthState.findFirst({ where: {
         token: query.state, provider: 'trello', expiresAt: { gt: new Date() },
       }, select: { payload: true } })
-      const origin = (row?.payload as { openerOrigin?: string } | null)?.openerOrigin
-      if (origin) return reply.type('text/html').send(renderCallbackPage(false, '', origin, true))
+      const payload = row?.payload as { openerOrigin?: string; returnPath?: string; redirectFlow?: boolean } | null
+      if (payload?.openerOrigin) return reply.type('text/html').send(
+        renderCallbackPage(false, '', payload.openerOrigin, true, payload.returnPath, payload.redirectFlow))
     }
     if (!query.state || (!query.error && (!query.code || provider === 'trello'))) {
       return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))
@@ -181,7 +205,8 @@ export const registerBoardSourceConnectionRoutes = (
         .send(callbackPage(false, 'That sign-in link has already been used.'))
     }
     const finishPage = (ok: boolean, detail: string) =>
-      renderCallbackPage(ok, detail, claimed.payload.openerOrigin ?? resolveAdminOrigin(config))
+      renderCallbackPage(ok, detail, claimed.payload.openerOrigin ?? resolveAdminOrigin(config),
+        false, claimed.payload.returnPath, claimed.payload.redirectFlow)
     if (query.error) {
       return reply.type('text/html').send(finishPage(false, 'Authorization was declined.'))
     }
@@ -231,8 +256,8 @@ export const registerBoardSourceConnectionRoutes = (
     }
   })
 
-  // The signed-in opener binds a public digest to its own single-use start.
-  // The popup alone has the preimage and the vendor token; neither crosses windows.
+  // The signed-in person binds a digest to their own selected-team grant. Only
+  // the original browser tab can present both the preimage and the provider token.
   app.post('/api/board-sources/connections/trello/confirm', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
@@ -250,7 +275,7 @@ export const registerBoardSourceConnectionRoutes = (
         AND (payload->>'trelloChallenge' IS NULL OR payload->>'trelloChallenge' = ${challenge})
     `
     if (!updated) return sendApiError(reply, 403, 'OAUTH_STATE_INVALID', 'Connection confirmation expired.')
-    return createApiResponse({ confirmed: true })
+    return createApiResponse({ confirmed: true, callbackOrigin: new URL(callbackUrl('trello')).origin })
   })
 
   // Existing signed-in clients may submit the token directly for their own pending grant.

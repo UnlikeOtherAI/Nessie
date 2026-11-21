@@ -135,3 +135,11 @@ test('an embedded handoff keeps its token, slot and renewal fence out of the hos
     else delete (globalThis as Record<string, unknown>).localStorage
   }
 })
+
+test('board sign-in resumes only the pending Tickets account grant', () => {
+  const search = '?tab=tickets&boardState=' + 'a'.repeat(43)
+  const location = { pathname: '/settings/accounts', search }
+  assert.equal(signInContinuationOf(signInContinuationState(location)), location.pathname + search)
+  assert.equal(signInContinuationState({ ...location, search: search + '&returnTo=/channels' }), undefined)
+  assert.equal(signInContinuationState({ ...location, search: '?tab=tickets&boardState=' }), undefined)
+})
