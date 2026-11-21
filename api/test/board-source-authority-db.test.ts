@@ -105,6 +105,17 @@ databaseTest('a Trello popup redeems only after its own signed-in team confirms 
   assert.equal(exchanges, 0)
   actor = s.actor
   assert.equal((await confirm()).statusCode, 200)
+  const launch = (candidate: string, from: string) => app.inject({ method: 'POST', url: root + '/launch',
+    headers: { origin: from, 'content-type': 'application/x-www-form-urlencoded' },
+    payload: new URLSearchParams({ state, proof: candidate }).toString() })
+  assert.equal((await launch('b'.repeat(64), origin)).statusCode, 403)
+  assert.equal((await launch(proof, 'https://unrelated.test')).statusCode, 403)
+  const handoff = await launch(proof, 'null')
+  assert.equal(handoff.statusCode, 200)
+  assert.equal(handoff.headers['cache-control'], 'no-store')
+  assert.equal(handoff.headers['referrer-policy'], 'no-referrer')
+  assert.ok(handoff.body.includes('sessionStorage.setItem'))
+  assert.equal(new URL(authorizeUrl).href.includes(proof), false)
   const replace = await app.inject({ method: 'POST', url: root + '/confirm', headers: { origin },
     payload: { state, challenge: hashToken('different-proof') } })
   assert.equal(replace.statusCode, 403)
@@ -122,4 +133,49 @@ databaseTest('a Trello popup redeems only after its own signed-in team confirms 
   assert.ok(!success.body.includes(providerToken))
   assert.equal((await redeem()).statusCode, 403)
   assert.equal(exchanges, 1)
+})
+
+databaseTest('a Jira code exchange returns to the original board with the initiating owner and team', async t => {
+  const { default: Fastify } = await import('fastify')
+  const { registerBoardSourceAdapter, clearBoardSourceAdapters } = await import('@nessie/board-sources')
+  const { createJiraAdapter } = await import('../../packages/board-source-jira/src/index.js')
+  const { registerBoardSourceConnectionRoutes } = await import('../src/routes/board-sources/connections.js')
+  const s = await seedBoardSourceAuthority()
+  t.after(s.cleanup)
+  const app = Fastify()
+  t.after(() => app.close())
+  const origin = 'https://team.nessie.test'
+  const path = '/work/projects/fixture/boards/board/settings?tab=sources&connect=jira'
+  const callbackOrigin = 'https://api.nessie.test'
+  const root = '/api/board-sources/connections/jira'
+  const wire: string[] = []
+  registerBoardSourceAdapter('jira', () => createJiraAdapter({ clientId: 'fixture-app', clientSecret: 'fixture',
+    transport: { json: async <T>(request: { url: string; body?: string; headers?: Record<string, string> }) => {
+      const path = new URL(request.url).pathname
+      wire.push(path)
+      if (path === '/oauth/token') {
+        assert.equal(JSON.parse(request.body!).redirect_uri, callbackOrigin + root + '/callback')
+        return { access_token: 'synthetic-jira-value', scope: 'read:jira-work' } as T
+      }
+      assert.equal(request.headers?.Authorization ?? request.headers?.authorization, 'Bearer synthetic-jira-value')
+      return { account_id: 'jira-fixture' } as T
+    } },
+  }))
+  t.after(clearBoardSourceAdapters)
+  registerBoardSourceConnectionRoutes(app, {
+    prisma: s.prisma, humanAuthority: s.humanAuthority, encryptionKeyRing: s.encryption,
+    requireActorContext: () => s.actor, requireUserActor: () => true, allowedCorsOrigins: new Set([origin]),
+    config: { mode: 'selfHosted', api: { publicUrl: callbackOrigin } },
+  } as unknown as import('../src/routes/types.js').RouteDeps)
+  const start = await app.inject({ method: 'POST', url: root + '/start', headers: { origin },
+    payload: { externalBrowser: false, returnPath: path } })
+  assert.equal(start.statusCode, 200)
+  const state = new URL(start.json().data.authorizeUrl).searchParams.get('state')!
+  const page = await app.inject({ url: root + '/callback', query: { state, code: 'fixture-code' } })
+  assert.ok(page.body.includes(origin) && page.body.includes(path))
+  assert.ok(!page.body.includes('synthetic-jira-value'))
+  assert.deepEqual(wire, ['/oauth/token', '/me'])
+  const row = await s.prisma.boardSourceConnection.findFirstOrThrow({ where: {
+    provider: 'jira', selectedTeamId: s.team.id, ownerUserId: s.user.id } })
+  assert.ok(row.currentAuthorityEpochId)
 })
