@@ -135,8 +135,20 @@ try {
       await screenshot('empty-after-failed-refresh')
       assert.ok(await noConversations.isVisible())
       assert.equal(await emptyBranch.getByRole('alert').count(), 0)
+      fixture.recover()
+      const suggestionsPath = `/api/agents/${emptyAssistant.id}/conversation-suggestions`
+      await page.route(`**${suggestionsPath}?*`, route => route.fulfill({
+        status: 404, json: { error: { code: 'AGENT_HOME_NOT_FOUND', message: 'Agent conversation home not found' } },
+      }))
+      const deniedSuggestions = page.waitForResponse(response =>
+        new URL(response.url()).pathname === suggestionsPath && response.status() === 404)
       await emptyBranch.getByRole('button', { name: 'New conversation with Personal Assistant', exact: true }).click()
       await page.waitForURL(`**/channels/${emptyAssistant.channelIds[0]}`)
+      await deniedSuggestions
+      if (name === 'phone') await page.goBack()
+      await noConversations.waitFor()
+      assert.equal(await emptyBranch.getByRole('alert').count(), 0)
+      await screenshot('assistant-suggestions-refused')
       assert.deepEqual(errors, [])
       results.push({ viewport: name, passed: true, settledMsIncludingIntentionalFailure: settledMs,
         requests: fixture.requests, limits: 'Synthetic HTTP boundary; saved summary restoration is owned by MENU-D.' })
