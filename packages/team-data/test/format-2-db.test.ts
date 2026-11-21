@@ -16,7 +16,7 @@ dbTest('a database at format 1 upgrades when opened, and an earlier failure stil
   const reason = { code: 'limit_rows', path: '', message: 'Tabulka pojme nejvýše 5 řádků.' }
   // As a format-1 build left it: no failure column, and the reason inside the mapping.
   await f.connections.withTeamDatabase(f.team.id, 'write', async ({ client }) => {
-    await client.query('ALTER TABLE td.imports DROP COLUMN dispatch_actor, DROP COLUMN failure, DROP CONSTRAINT imports_table_id_fkey')
+    await client.query('ALTER TABLE td.imports DROP COLUMN execution_actor, DROP COLUMN dispatch_actor, DROP COLUMN failure, DROP CONSTRAINT imports_table_id_fkey')
     await client.query(`UPDATE td.meta SET value = to_jsonb(1) WHERE key = 'format_version'`)
     await client.query(`INSERT INTO td.imports (id, table_id, state, source, mapping, rows_total, rows_done,
       rows_skipped, skipped, created_at, created_by, updated_at)
