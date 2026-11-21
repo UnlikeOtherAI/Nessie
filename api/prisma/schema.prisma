@@ -3106,6 +3106,8 @@ model ProjectMember {
 model Team {
   outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
   teamDatabase TeamDatabase?
+  salesLifecycleReadyAt DateTime? @map("sales_lifecycle_ready_at") @db.Timestamp(3)
+  salesLifecycleCheckpoint SalesLifecycleCheckpoint?
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
@@ -15248,6 +15250,7 @@ model CommsStream {
   @@unique([endpointId, externalStreamId])
   @@index([identityId])
   @@map("comms_streams")
+  @@index([endpointId, id], map: "comms_streams_endpoint_id_id_idx")
 }
 
 model CommsConversation {
@@ -17646,6 +17649,27 @@ model OutboxItem {
   @@index([conversationId])
   @@index([sentBackMessageId])
   @@map("outbox_items")
+  @@index([teamId, id], map: "outbox_items_team_id_id_idx")
+}
+
+model SalesLifecycleCheckpoint {
+  teamId       String  @id @map("team_id") @db.Uuid
+  team         Team    @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pass         Int     @default(1)
+  phase        String  @default("start")
+  endpointCursor String? @map("endpoint_cursor") @db.Uuid
+  rowCursor    String? @map("row_cursor") @db.Uuid
+  receiptCursor String? @map("receipt_cursor") @db.Uuid
+  receiptEndpointHigh String? @map("receipt_endpoint_high") @db.Uuid
+  receiptStreamHigh String? @map("receipt_stream_high") @db.Uuid
+  receiptHigh  String? @map("receipt_high") @db.Uuid
+  endpointHigh String? @map("endpoint_high") @db.Uuid
+  streamHigh   String? @map("stream_high") @db.Uuid
+  itemHigh     String? @map("item_high") @db.Uuid
+  revision     String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  verification String?
+
+  @@map("sales_lifecycle_checkpoints")
 }
 
 /// A proof-of-work challenge a public form's submit spent, by the challenge's
