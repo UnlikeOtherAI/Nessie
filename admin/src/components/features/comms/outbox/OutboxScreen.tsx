@@ -23,7 +23,7 @@ import {
  */
 export const OutboxScreen = ({
   actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, problem, requests,
-  selectedId, senders, signatureFor, totalCount, truncated = false,
+  selectedId, sendError, senders, signatureFor, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
   /** The company signature a waiting email will leave with, under its body. */
@@ -44,6 +44,7 @@ export const OutboxScreen = ({
   problem?: string
   requests: readonly OutboxRequest[]
   selectedId?: string
+  sendError?: unknown
   senders?: readonly OutboxEmailSender[]
   /** How many items the reader has in every list; none at all is the first-time Outbox. */
   totalCount?: number
@@ -104,6 +105,7 @@ export const OutboxScreen = ({
             now={now}
             othersWaiting={othersWaiting}
             problem={problem}
+            sendError={sendError}
             senders={senders}
             signature={signatureFor?.(selected)}
           />

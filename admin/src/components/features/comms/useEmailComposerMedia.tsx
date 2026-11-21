@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { isEmailPictureMime, useEmailLinkPreview, useEmailPictureUpload } from '../../../facades/email-media/hooks'
+import {
+  isEmailPictureMime, useCheckEmailMedia, useEmailLinkPreview, useEmailPictureUpload,
+} from '../../../facades/email-media/hooks'
 import { KnowledgeDocumentPicker } from '../knowledge/KnowledgeDocumentPicker'
 import type { EmailComposerDocumentPickerProps, EmailComposerMedia } from '../../shared/email-composer/email-composer-media'
 
@@ -17,7 +19,8 @@ const EmailDocumentPicker = ({ disabled, kind, onSelect, selectedId }: EmailComp
 }
 
 export const useEmailComposerMedia = (): EmailComposerMedia => {
+  const check = useCheckEmailMedia()
   const uploadPicture = useEmailPictureUpload()
   const { mutateAsync: previewLink } = useEmailLinkPreview()
-  return { DocumentPicker: EmailDocumentPicker, previewLink, uploadPicture }
+  return { check, DocumentPicker: EmailDocumentPicker, previewLink, uploadPicture }
 }

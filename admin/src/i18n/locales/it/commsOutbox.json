@@ -132,25 +132,8 @@
     "every_one": "Usa questa nota anche per l'altro messaggio in attesa di questa richiesta ({{count}})",
     "every_other": "Usa questa nota anche per gli altri {{count}} messaggi in attesa di questa richiesta"
   },
-  "documentShares": {
-    "willShare_one": "Con l’invio condividi {{count}} documento tramite link. Chiunque abbia il link può aprire {{names}}.",
-    "willShare_other": "Con l’invio condividi {{count}} documenti tramite link. Chiunque abbia i link può aprire {{names}}.",
-    "blocked_one": "Non puoi condividere {{names}}. Per inviare o programmare l’email, rimuovi il documento o chiedi a una persona autorizzata di condividerlo in Documenti.",
-    "blocked_other": "Non puoi condividere {{names}}. Per inviare o programmare l’email, rimuovi i documenti o chiedi a una persona autorizzata di condividerli in Documenti."
-  },
-  "media": {
-    "picture": "l’immagine",
-    "document": "il documento",
-    "EMAIL_PICTURE_UNAVAILABLE": "L’immagine «{{name}}» non è più disponibile.",
-    "EMAIL_PICTURE_UNSUPPORTED": "L’immagine «{{name}}» deve essere in formato PNG, JPEG, GIF o WebP.",
-    "EMAIL_PICTURE_TOO_LARGE": "L’immagine «{{name}}» è troppo grande. Scegli un’immagine più piccola.",
-    "EMAIL_MEDIA_LIMIT": "L’aggiunta di «{{name}}» supera il limite di 10 immagini e 10 documenti per email.",
-    "EMAIL_DOCUMENT_UNAVAILABLE": "Il documento «{{name}}» non è più disponibile.",
-    "EMAIL_DOCUMENT_NOT_SHAREABLE": "Il documento «{{name}}» non può essere condiviso tramite link.",
-    "EMAIL_DOCUMENT_NOT_SHARED": "Condividi «{{name}}» tramite link in Documenti o rimuovilo prima dell’invio."
-  },
   "failure": {
-    "media": "Un’immagine o un documento collegato non è più disponibile.",
+    "media": "Controlla le immagini e i link di questa email prima di riprovare.",
     "credits": "Il team ha finito il credito SMS.",
     "address": "Non si può inviare a questo indirizzo o numero.",
     "held": "Con questo numero esiste già una conversazione che non gestisci tu. Aprila invece dalla posta in arrivo.",

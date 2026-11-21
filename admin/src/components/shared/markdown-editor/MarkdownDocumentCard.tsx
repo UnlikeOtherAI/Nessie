@@ -4,14 +4,17 @@ import { usePageInfo } from '../../../facades/knowledge/finder-hooks'
 import { formatBytes } from '../../../lib/format-bytes'
 import { Icon } from '../../primitives/icons'
 import { MessageLink } from '../MessageLink'
+import { useMediaAnnotation } from './use-media-annotation'
 
 /** An email document card, with its current metadata from the authorized page read. */
-export const MarkdownDocumentCard = ({ href, title, onRemove }: {
+export const MarkdownDocumentCard = ({ href, title, onRemove, shared }: {
   href: string
   title: string
   onRemove?: () => void
+  shared?: boolean
 }) => {
   const { t } = useTranslation('common')
+  const { issue, help } = useMediaAnnotation({ href, title, shared })
   const address = parseEmailDocumentAddress(href)
   const page = usePageInfo(address?.pageId).data
   const document = page?.home.spaceId === address?.spaceId ? page : undefined
@@ -28,12 +31,15 @@ export const MarkdownDocumentCard = ({ href, title, onRemove }: {
         <span className="block text-xs text-[color:var(--tx3)]">
           {t(`markdownEditor.cardKind.${kind}`)}{size ? ` · ${size}` : null}
         </span>
+        {issue || help ? <span className={`block text-xs ${issue
+          ? 'text-[color:var(--danger)]' : 'text-[color:var(--tx2)]'}`}>{issue ?? help}</span> : null}
       </span>
     </span>
   )
   return (
-    <div className="my-2 flex min-h-11 w-fit min-w-0 max-w-full items-center gap-3 rounded-lg border
-      border-[color:var(--sep)] px-3 py-1.5" data-testid="markdown-document-card">
+    <div className={`my-2 flex min-h-11 w-fit min-w-0 max-w-full items-center gap-3 rounded-lg border px-3 py-1.5
+      ${issue ? 'border-[color:var(--danger)] outline outline-[color:var(--danger)]' : 'border-[color:var(--sep)]'}`}
+      data-media-error={!!issue} data-testid="markdown-document-card">
       {onRemove ? content : <MessageLink href={href}>{content}</MessageLink>}
       {onRemove ? (
         <button aria-label={t('markdownEditor.removeDocument', { title })}

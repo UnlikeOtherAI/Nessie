@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import type { EmailDocumentShare } from '@nessie/schemas'
 
 import type { OutboxItem } from '../src/components/features/comms/outbox/outbox-model'
 import { OUTBOX_FOLDS_KEY } from '../src/components/features/comms/outbox/outbox-folds'
@@ -59,7 +60,7 @@ const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
 const { MemoryRouter } = await import('react-router-dom')
 const { OutboxReader } = await import('../src/components/features/comms/outbox/OutboxReader.js')
-const { OutboxDocumentShares, outboxDocumentShares } = await import('../src/components/features/comms/outbox/OutboxDocumentShares.js')
+const { EmailMediaNotice } = await import('../src/components/shared/email-composer/EmailMediaNotice.js')
 const { EmailComposer } = await import('../src/components/shared/email-composer/EmailComposer.js')
 const { MarkdownEditor } = await import('../src/components/shared/markdown-editor/MarkdownEditor.js')
 const { ApiClientProvider, createApiClient } = await import('@nessie/client-core')
@@ -123,6 +124,7 @@ test('the Insert group belongs to editable, enabled rich email bodies', async (t
   const root = createRoot(container)
   const media = {
     DocumentPicker: () => null,
+    check: async () => ({ documents: [], refusals: [] }),
     previewLink: async () => ({ attachmentId: 'preview', title: null }),
     uploadPicture: async () => ({ id: 'picture' }),
   }
@@ -209,40 +211,40 @@ test('selecting a rich picture offers its four actions and writes the play fragm
       editorRef: (editor) => { editor?.commands.setNodeSelection(1) },
       onChange: (value) => { markdown = value },
       pictureControls: true,
-      value: `![Description](${source})`,
+      value: `[![Description](${source})](https://example.com)`,
     })))
     const toolbar = container.querySelector('[aria-label="Picture actions"]')
     const controls = [...toolbar?.querySelectorAll('button') ?? []]
-    assert.deepEqual(controls.map((button) => button.textContent), ['Link', 'Play button', 'Description', 'Remove'])
-    await act(async () => controls[1]?.click())
-    assert.equal(markdown, `![Description](${source}#play)`)
+    assert.deepEqual(controls.map((button) => button.textContent), ['Change link', 'Describe the picture', 'Remove'])
+    const toggle = container.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Show a play button"]')
+    assert.equal(toggle?.getAttribute('aria-checked'), 'false')
+    await act(async () => toggle?.click())
+    assert.equal(toggle?.getAttribute('aria-checked'), 'true')
+    assert.equal(markdown, `[![Description](${source}#play)](https://example.com)`)
   } finally {
     await unmount(root)
     container.remove()
   }
 })
 
-test('Outbox sharing states follow the documents still in the draft', async (t) => {
+test('Outbox summarizes the checked sharing states and explains blocked and pending sends', async (t) => {
   t.after(installDom())
   const container = dom.window.document.createElement('div')
   const root = createRoot(container)
-  const original = item('waiting', 'Sarah Mills')
-  const refs = new Map([['document', 'Price list']])
-  const text = async (documentShares: OutboxItem['documentShares'], documents: ReadonlyMap<string, string> = refs) => {
-    const shares = outboxDocumentShares({ ...original, ...(documentShares ? { documentShares } : {}) }, documents)
-    await act(async () => root.render(h(OutboxDocumentShares, { shares })))
+  const text = async (documents: EmailDocumentShare[], pending = false) => {
+    await act(async () => root.render(h(EmailMediaNotice, { summarizeSharing: true,
+      review: { report: { documents, refusals: [] }, pending, sendProblems: [], blocked: false, failed: false } })))
     return container.textContent
   }
-  const withState = (state: NonNullable<OutboxItem['documentShares']>[number]['state']) =>
+  const withState = (state: EmailDocumentShare['state']): EmailDocumentShare[] =>
     [{ pageId: 'document', state, title: 'Price list' }]
   try {
-    assert.match(await text(withState('willShare')) ?? '', /Sending shares 1 document by link.*Price list/)
-    assert.match(await text(withState('cannotShare')) ?? '', /Price list.*permission to share it in Documents/)
-    assert.match(await text(withState('unavailable')) ?? '', /Price list.*remove the document/)
-    assert.equal(await text(undefined), '')
+    assert.match(await text(withState('willShare')) ?? '', /anyone with the link can open Price list/)
+    assert.match(await text(withState('cannotShare')) ?? '', /can’t share Price list.*someone who can edit it in Documents/)
+    assert.match(await text(withState('unavailable')) ?? '', /Price list is no longer in Documents.*Remove it from the email/)
+    assert.match(await text([], true) ?? '', /Checking whether these can be shared/)
     assert.equal(await text([]), '')
     assert.equal(await text(withState('shared')), '')
-    assert.equal(await text(withState('cannotShare'), new Map()), '')
   } finally { await unmount(root) }
 })
 

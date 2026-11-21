@@ -351,7 +351,7 @@ directory layout. It uses the shared Comms API fixture and real admin components
 all writes are intercepted and no message is sent.
 
 Public website language selection and chat use the [website focused checks](website-focused-gates.md).
-- Clients channel-agent saves and Outbox projection follow [channel access verification](focused-gates/clients-channel-access.md).
+- Clients channel-agent saves and Outbox projection follow [channel access verification](focused-gates/clients-channel-access.md). Rich email uses local admin `test:ui:email-media` for grammar, controls and sharing states, and headless `test:e2e:email-media` at 1280 and 390 px against a contract-checked mock API. Set `EMAIL_MEDIA_SHOTS_DIR` to save screenshots outside the checkout.
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
@@ -371,9 +371,10 @@ navigation follow [client CRM records](../standards/clients-crm-records.md#lifec
 Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 `DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
 
-Rich email uses local `@nessie/admin test:ui:email-media` for the Markdown grammar, picture controls, Insert eligibility and sharing notices. Headless `test:e2e:email-media` drives the composer and Outbox at 1280 and 390 px over a contract-checked mock API. Set `EMAIL_MEDIA_SHOTS_DIR` to save screenshots outside the checkout.
-
-Newsletter campaigns, sending, tracking and the email builder follow [newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate) through Turbo with `DATABASE_URL` exported, and the local headless `test:e2e:newsletter` screens and journeys.
+Newsletter campaigns, sending, tracking and the email builder follow
+[newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
+through Turbo with `DATABASE_URL` exported, and the local headless
+`test:e2e:newsletter` screens and journeys.
 The signup forms' embed script and its route also run alone, with no database:
 `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
 Signup forms in the admin, their hosted pages, marketing consent on a record,

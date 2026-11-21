@@ -5,7 +5,7 @@ import { useLocation, useParams } from 'react-router-dom'
 
 import { CommsEndpointSignature } from '../../components/features/comms/CommsEndpointSignature'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
-import { outboxMediaProblem } from '../../components/features/comms/outbox/outbox-media-problem'
+import { emailMediaProblems } from '../../components/shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../../components/features/comms/useEmailComposerMedia'
 import {
   nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
@@ -152,11 +152,11 @@ export const CommsOutboxPage = () => {
       now={Date.now()}
       onBack={() => void navigate(outboxPath(criteria))}
       onClearRequest={() => void navigate(outboxPath({ view: criteria.view }))}
-      problem={problem && problem.id === itemId
-        ? outboxMediaProblem(problem.error, items.find((item) => item.id === itemId)?.message.body ?? '', t)
-          ?? t(problemKey(problem.error)) : undefined}
+      problem={problem && problem.id === itemId && !emailMediaProblems(problem.error).length
+        ? t(problemKey(problem.error)) : undefined}
       requests={requestsOf(items, summary.data?.requests ?? [])}
       selectedId={itemId}
+      sendError={problem?.id === itemId ? problem?.error : undefined}
       senders={senders}
       // The person pressing Send signs the email, through the account's mailbox.
       signatureFor={(item) => item.channel === 'email' ? <CommsEndpointSignature

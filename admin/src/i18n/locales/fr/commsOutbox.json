@@ -132,25 +132,8 @@
     "every_one": "Utiliser aussi cette note pour l'autre message en attente de cette demande ({{count}})",
     "every_other": "Utiliser aussi cette note pour les {{count}} autres messages en attente de cette demande"
   },
-  "documentShares": {
-    "willShare_one": "L’envoi partage {{count}} document par lien. Toute personne qui dispose du lien peut ouvrir {{names}}.",
-    "willShare_other": "L’envoi partage {{count}} documents par lien. Toute personne qui dispose des liens peut ouvrir {{names}}.",
-    "blocked_one": "Vous ne pouvez pas partager {{names}}. Pour envoyer ou programmer le courriel, retirez ce document ou demandez à une personne autorisée de le partager dans Documents.",
-    "blocked_other": "Vous ne pouvez pas partager {{names}}. Pour envoyer ou programmer le courriel, retirez ces documents ou demandez à une personne autorisée de les partager dans Documents."
-  },
-  "media": {
-    "picture": "l’image",
-    "document": "le document",
-    "EMAIL_PICTURE_UNAVAILABLE": "L’image « {{name}} » n’est plus disponible.",
-    "EMAIL_PICTURE_UNSUPPORTED": "L’image « {{name}} » doit être au format PNG, JPEG, GIF ou WebP.",
-    "EMAIL_PICTURE_TOO_LARGE": "L’image « {{name}} » est trop volumineuse. Choisissez une image plus petite.",
-    "EMAIL_MEDIA_LIMIT": "L’ajout de « {{name}} » dépasse la limite de 10 images et 10 documents par courriel.",
-    "EMAIL_DOCUMENT_UNAVAILABLE": "Le document « {{name}} » n’est plus disponible.",
-    "EMAIL_DOCUMENT_NOT_SHAREABLE": "Le document « {{name}} » ne peut pas être partagé par lien.",
-    "EMAIL_DOCUMENT_NOT_SHARED": "Partagez « {{name}} » par lien dans Documents ou retirez-le avant l’envoi."
-  },
   "failure": {
-    "media": "Une image ou un document lié n’est plus disponible.",
+    "media": "Vérifiez les images et les liens de ce courriel avant de réessayer.",
     "credits": "L'équipe n'a plus de crédits SMS.",
     "address": "Impossible d'envoyer à cette adresse ou à ce numéro.",
     "held": "Ce numéro a déjà une conversation dont vous n'avez pas la charge. Ouvrez-la plutôt depuis la boîte de réception.",

@@ -9,7 +9,7 @@ export const EmailMediaInsert = ({ editor, media }: { editor: Editor; media: Ema
   const { t } = useTranslation('common')
   const [insert, setInsert] = useState<{
     kind: EmailComposerInsertKind
-    range: { from: number; to: number }
+    position: number
   } | null>(null)
   const buttons = [
     { kind: 'picture', label: t('emailMedia.picture'), icon: 'image' },
@@ -22,16 +22,16 @@ export const EmailMediaInsert = ({ editor, media }: { editor: Editor; media: Ema
         border-[color:var(--sep)] px-3" role="group">
         <span className="text-xs font-medium text-[color:var(--tx3)]">{t('emailMedia.insert')}</span>
         {buttons.map(({ kind: action, icon, label }) => (
-          <button className="flex min-h-11 items-center gap-1.5 rounded px-1 text-sm hover:bg-[var(--overlay)]"
+          <button className="flex min-h-11! items-center gap-1.5 rounded px-1 text-sm hover:bg-[var(--overlay)]"
             key={action} onClick={() => {
-              const { from, to } = editor.state.selection
-              setInsert({ kind: action, range: { from, to } })
+              const { empty, head, to } = editor.state.selection
+              setInsert({ kind: action, position: empty ? head : to })
             }} onMouseDown={(event) => event.preventDefault()} type="button">
             <Icon name={icon} />{label}
           </button>
         ))}
       </div>
-      {insert ? <EmailMediaDialog editor={editor} kind={insert.kind} media={media} range={insert.range}
+      {insert ? <EmailMediaDialog editor={editor} kind={insert.kind} media={media} position={insert.position}
         onClose={() => setInsert(null)} /> : null}
     </>
   )

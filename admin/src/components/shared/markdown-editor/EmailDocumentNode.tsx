@@ -4,9 +4,10 @@ import { parseEmailDocumentAddress } from '@nessie/schemas'
 import { MarkdownDocumentCard } from './MarkdownDocumentCard'
 import { markdownLabel } from './markdown-media'
 
-const EmailDocumentView = ({ deleteNode, node }: ReactNodeViewProps) => (
+const EmailDocumentView = ({ deleteNode, editor, node }: ReactNodeViewProps) => (
   <NodeViewWrapper contentEditable={false}>
-    <MarkdownDocumentCard href={node.attrs.href} title={node.attrs.title} onRemove={deleteNode} />
+    <MarkdownDocumentCard href={node.attrs.href} title={node.attrs.title}
+      onRemove={() => { if (editor.isEditable) deleteNode() }} />
   </NodeViewWrapper>
 )
 

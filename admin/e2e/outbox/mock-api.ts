@@ -101,10 +101,8 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
   options: { changed?: boolean; held?: boolean; unsaved?: boolean;
-    project?: (item: OutboxItem) => OutboxItem;
     mediaRefusals?: (message: OutboxItem['message']) => EmailMediaRefusal[] } = {}): void => {
-  const project = options.project ?? ((item: OutboxItem) => item)
-  let items = seed.map((item) => project({ ...item }))
+  let items = seed.map((item) => ({ ...item }))
   let enabled = true
   let changedByOther = false
   const at = () => new Date().toISOString()
@@ -114,7 +112,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     return found
   }
   const write = (id: string, change: (item: OutboxItem) => OutboxItem): OutboxItem => {
-    const next = project({ ...change(find(id)), revision: find(id).revision + 1 })
+    const next = { ...change(find(id)), revision: find(id).revision + 1 }
     items = items.map((item) => (item.id === id ? next : item))
     return next
   }
