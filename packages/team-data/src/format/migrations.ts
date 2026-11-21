@@ -100,8 +100,21 @@ const FORMAT_2: TeamDataFormatMigration = {
   statements: ['ALTER TABLE td.imports ADD COLUMN failure jsonb'],
 }
 
+const FORMAT_3: TeamDataFormatMigration = {
+  version: 3,
+  minReaderVersion: 1,
+  statements: [
+    'DELETE FROM td.imports i WHERE i.table_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM td.tables t WHERE t.id = i.table_id)',
+    'ALTER TABLE td.imports ADD FOREIGN KEY (table_id) REFERENCES td.tables(id) ON DELETE CASCADE',
+    'ALTER TABLE td.imports ADD COLUMN dispatch_actor jsonb',
+    `ALTER TABLE td.imports ALTER COLUMN dispatch_actor SET DEFAULT '"legacy"'::jsonb`,
+    `UPDATE td.imports SET dispatch_actor = '"legacy"'::jsonb WHERE state = 'queued'`,
+    'CREATE INDEX ON td.imports (created_at) WHERE dispatch_actor IS NOT NULL',
+  ],
+}
+
 /** Every step, in order. Append only. */
-export const TEAM_DATA_FORMAT_MIGRATIONS: readonly TeamDataFormatMigration[] = [FORMAT_1, FORMAT_2]
+export const TEAM_DATA_FORMAT_MIGRATIONS: readonly TeamDataFormatMigration[] = [FORMAT_1, FORMAT_2, FORMAT_3]
 
 /** The format this build writes and reads. */
 export const TEAM_DATA_FORMAT_VERSION = TEAM_DATA_FORMAT_MIGRATIONS.at(-1)?.version ?? 0
