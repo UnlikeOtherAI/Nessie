@@ -1,3 +1,4 @@
+import { hasEmailBodyMedia } from '../email-body-media.js'
 import { randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -69,6 +70,8 @@ export const scheduleOutboxItem = async (
   await tx.outboxItem.update({ where: { id }, data: {
     ...addressing,
     ...(recipients ? { emailTo: recipients.to.join(', '), emailCc: recipients.cc.join(', ') } : {}),
+    emailMediaRequired: row.channel === 'email' && hasEmailBodyMedia(words.body),
+    emailMediaClaimKey: null,
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, failedAt: null, failureCode: null,
     revision: { increment: 1 }, scheduleAuthority: captured.origin,
     scheduleId, scheduledByUserId: scope.userId, scheduledFor: input.sendAt, status: 'scheduled',

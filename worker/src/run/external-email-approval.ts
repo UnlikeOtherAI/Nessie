@@ -1,3 +1,4 @@
+import { emailMediaAuthorityForAgentRun } from './pa-tools/email-attachments.js'
 import { captureMailboxAuthorizerOrigin } from '../control/agent-email/original-authority.js'
 import { z } from 'zod'
 import { FrozenHostedEmailArgsSchema, lockExternalEmailSources,
@@ -54,7 +55,8 @@ export const parkExternalEmailDraft = async (
     source.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
   const signed = await signHostedEmailDraft(deps.prisma, { organizationId: context.channel.organizationId,
-    agentId: context.agent.id, mailbox, text })
+    agentId: context.agent.id, mailbox, text, teamId: context.channel.owningTeamId ?? context.channel.teamId,
+    mediaAuthority: emailMediaAuthorityForAgentRun(deps.prisma, context.agent.id, context.channel) })
   const args = FrozenHostedEmailArgsSchema.parse({ to: recipients.to, cc: recipients.cc, bcc: recipients.bcc,
     subject: recipients.subject, ...signed, frozenEmailSend: { version: 1, scope: 'external_draft',
       requireAdmission: true, originalArgs: { text }, principalUserId,

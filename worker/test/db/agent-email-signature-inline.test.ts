@@ -24,7 +24,7 @@ import { runDatabaseTest } from './support.js'
 
 const PNG = Buffer.from('89504e470d0a1a0a0000000d494844520000000100000001', 'hex')
 
-const fixture = async () => {
+const fixture = async (withBodyPicture = false) => {
   const restore = mailEnvironment()
   const f = await externalEmailFixture()
   const directory = await mkdtemp(join(tmpdir(), 'nessie-signature-inline-'))
@@ -41,7 +41,22 @@ const fixture = async () => {
   await f.prisma.mailboxSignatureSetting.create({ data: { organizationId: f.seed.org.id,
     mailboxKind: 'agent', mailboxId: f.seed.mailbox.id, enabled: true } })
 
-  const requested = { text: 'Approved reply' }
+  let bodyPicture: { sourceId: string; renditionId: string } | undefined
+  if (withBodyPicture) {
+    const put = (actorId: string) => files.store({ organizationId: f.seed.org.id, uploaderId: null,
+      filename: 'body.png', mime: 'image/png', body: Readable.from([PNG]), scope: { teamId: f.seed.team.id },
+      attribution: { organizationId: f.seed.org.id, actorId, actorType: 'agent' } })
+    const { attachment: source } = await put(f.seed.agent.id)
+    const { attachment: rendition } = await put(f.seed.agent.id)
+    await f.prisma.emailBodyImage.create({ data: { organizationId: f.seed.org.id, sourceAttachmentId: source.id,
+      renditionAttachmentId: rendition.id, mime: rendition.mime, sizeBytes: Number(rendition.sizeBytes),
+      width: 1, height: 1, variant: 'plain' } })
+    bodyPicture = { sourceId: source.id, renditionId: rendition.id }
+  }
+  const requested = { text: bodyPicture
+    ? `Approved reply
+
+![Picture](/api/attachments/${bodyPicture.sourceId})` : 'Approved reply' }
   const mailbox = await loadAgentMailboxForRun(f.prisma, { agentId: f.seed.agent.id,
     organizationId: f.seed.org.id, teamId: f.seed.team.id, userId: f.seed.user.id })
   assert.ok(mailbox)
@@ -67,7 +82,8 @@ const fixture = async () => {
   const transport = { ...mailbox.transport, sendRaw: async (message: { rawMessage: string }) => {
     sends++; raw = message.rawMessage; return { sesMessageId: 'signature-inline-send' }
   } }
-  return { f, logo, first, capability, input,
+  return { f, logo, first, capability, input, bodyPicture,
+    deleteSource: (id: string) => files.delete(id, f.seed.org.id, attribution),
     async replay() {
       const resumed = await resolveHostedEmailSend(f.prisma, context, actor, requested,
         'continuation-call', f.payload.messageId, files)
@@ -76,6 +92,7 @@ const fixture = async () => {
     get sends() { return sends }, get raw() { return raw },
     dispatch: (id: string) => dispatchQueuedEmail({ prisma: f.prisma, files, config: mailbox.config, transport }, id),
     async cleanup() {
+      await f.prisma.emailBodyImage.deleteMany({ where: { organizationId: f.seed.org.id } })
       await f.prisma.emailSignatureTemplate.deleteMany({ where: { organizationId: f.seed.org.id } })
       await f.prisma.mailboxSignatureSetting.deleteMany({ where: { mailboxId: f.seed.mailbox.id } })
       for (const row of await f.prisma.attachment.findMany({ where: { organizationId: f.seed.org.id } })) {
@@ -126,5 +143,29 @@ runDatabaseTest('a queued cid map that no longer matches its approval reaches no
     assert.equal(t.sends, 0)
     assert.equal((await t.f.prisma.emailMessage.findUniqueOrThrow({
       where: { id: queued.id } })).deliveryState, 'cancelled')
+  } finally { await t.cleanup() }
+})
+
+runDatabaseTest('a hosted body picture survives queue replay and source deletion and reaches MIME as img-', async () => {
+  const t = await fixture(true)
+  try {
+    assert.ok(t.bodyPicture)
+    const cid = `img-${t.bodyPicture.renditionId}@nessie`
+    const bodyPart = t.first.args.inlineImages?.find((image) => image.cid === cid)
+    assert.equal(bodyPart?.attachmentId, t.bodyPicture.renditionId)
+    const queued = await queueHostedEmailSend(t.f.prisma, t.input)
+    const row = await t.f.prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })
+    assert.deepEqual((row.sendContext as { signatureInlineImages?: unknown }).signatureInlineImages,
+      t.first.args.inlineImages)
+    assert.equal((await t.replay()).id, queued.id)
+    assert.equal(await t.deleteSource(t.bodyPicture.sourceId), true)
+    const retained = await t.f.prisma.emailBodyImage.findFirstOrThrow({
+      where: { renditionAttachmentId: t.bodyPicture.renditionId },
+    })
+    assert.equal(retained.sourceAttachmentId, null)
+    await t.dispatch(queued.id)
+    assert.equal(t.sends, 1)
+    const parsed = await parseInboundEmail(Buffer.from(t.raw))
+    assert.deepEqual(parsed.attachments.find((part) => part.contentId === cid)?.content, PNG)
   } finally { await t.cleanup() }
 })

@@ -122,6 +122,7 @@ import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
+import { registerEmailMediaRoutes } from './routes/email-media.js'
 import { registerEmailSignatureRoutes } from './routes/email-signature.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
@@ -371,6 +372,7 @@ export const registerApiRoutes = (
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
   registerEmailSignatureRoutes(app, deps)
+  registerEmailMediaRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = createKelpieResumeHook(deps.prisma, { humanAuthority: deps.humanAuthority })
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)

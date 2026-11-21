@@ -133,6 +133,7 @@
     "every_other": "Diese Notiz auch für die {{count}} weiteren wartenden Nachrichten aus diesem Auftrag verwenden"
   },
   "failure": {
+    "media": "Prüfen Sie die Bilder und Links in dieser E-Mail, bevor Sie es erneut versuchen.",
     "credits": "Das SMS-Guthaben des Teams ist aufgebraucht.",
     "address": "An diese Adresse oder Nummer kann nicht gesendet werden.",
     "held": "Mit dieser Nummer gibt es schon ein Gespräch, das nicht Sie beantworten. Öffnen Sie es stattdessen im Posteingang.",

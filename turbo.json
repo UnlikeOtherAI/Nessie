@@ -1237,6 +1237,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:email-media": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:outbox": {
       "dependsOn": ["^build"],
       "cache": false,

@@ -22,6 +22,7 @@ import {
   unscheduleOutboxItem,
   updateOutboxItemMessage,
   type CommsSmsRuntime,
+  type ConnectedMailDeps,
   type OutboxScope,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -31,6 +32,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
+import { emailMediaPersonForRequest } from '../../services/email-media.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
@@ -46,8 +48,9 @@ import type { RouteDeps } from '../types.js'
 const ROOT = '/api/comms/outbox'
 const IdParams = z.object({ id: z.string().uuid() }).strict()
 
-export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
-  const outboxDeps = { ...deps, sms }
+export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
+  transport?: Pick<ConnectedMailDeps, 'sendMailbox'>) => {
+  const outboxDeps = { ...deps, ...transport, sms, publicAssetUrl: deps.config?.storage?.publicAssetUrl }
   const actorFor = (request: FastifyRequest, reply: FastifyReply): AuthorizedActionContext | null => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
@@ -151,7 +154,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       return createApiResponse(OutboxItemSchema.parse(await sendOutboxItemNow(outboxDeps, actor, scope, params.id,
-        body)))
+        body, emailMediaPersonForRequest(actor))))
     } catch (error) { return fail(reply, error) }
   })
 
@@ -163,7 +166,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       return createApiResponse(OutboxItemSchema.parse(await scheduleOutboxItemSend(outboxDeps, actor, scope,
-        params.id, body)))
+        params.id, body, undefined, emailMediaPersonForRequest(actor))))
     } catch (error) { return fail(reply, error) }
   })
 
