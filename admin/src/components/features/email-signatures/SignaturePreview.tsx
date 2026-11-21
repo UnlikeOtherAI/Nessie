@@ -1,50 +1,25 @@
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TabBar } from '../../primitives/TabBar'
+import type { SignaturePreviewContentProps } from './SignaturePreviewContent'
 
-import { MessageMarkdown } from '../../shared/MessageMarkdown'
-import { substituteSignature, type SignatureIdentity } from './signature-preview'
+const SignaturePreviewContent = lazy(() => import('./SignaturePreviewContent'))
 
-/**
- * How the signature will look at the bottom of an email: the substituted
- * template under the muted "--" separator mail clients draw before a
- * signature, so it reads as the tail of a message rather than a document of
- * its own. On a settings page it sits in a quiet frame of its own; inside an
- * email composer (`framed={false}`) the composer's frame is the letter.
- */
-export const SignaturePreview = ({
-  bodyMarkdown,
-  framed = true,
-  identity,
-  label,
-}: {
-  bodyMarkdown: string
-  framed?: boolean
-  identity: SignatureIdentity
-  label?: string
-}) => {
+export const SignaturePreview = ({ label, previewWidths = false, ...content }:
+  Omit<SignaturePreviewContentProps, 'maxWidth'> & { label?: string; previewWidths?: boolean }) => {
   const { t } = useTranslation('emailSignatures')
-  const substituted = substituteSignature(bodyMarkdown, identity).trim()
-  const content = (
-    <>
-      <p aria-hidden="true" className="mb-1 text-sm text-[color:var(--tx3)]">--</p>
-      {substituted ? (
-        <div className="kb-prose text-sm">
-          <MessageMarkdown renderInlineText={(text) => text} resolveAttachmentImages>
-            {substituted}
-          </MessageMarkdown>
-        </div>
-      ) : (
-        <p className="text-sm text-[color:var(--tx3)]">{t('preview.empty')}</p>
-      )}
-    </>
-  )
+  const [width, setWidth] = useState('desktop')
   return (
-    <div className="min-w-0">
-      {label ? (
-        <p className="mb-1 text-xs font-medium text-[color:var(--tx3)]">{label}</p>
+    <div className="grid min-w-0 gap-2" data-testid="signature-preview">
+      {label ? <p className="text-xs font-medium text-[color:var(--tx3)]">{label}</p> : null}
+      {previewWidths ? (
+        <TabBar ariaLabel={t('panel.previewTitle')} items={[
+          { value: 'desktop', label: t('preview.desktop') }, { value: 'phone', label: t('preview.phone') },
+        ]} onChange={setWidth} role="radiogroup" value={width} />
       ) : null}
-      {framed ? (
-        <div className="rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-4 py-3">{content}</div>
-      ) : content}
+      <Suspense fallback={null}>
+        <SignaturePreviewContent {...content} maxWidth={previewWidths ? (width === 'phone' ? 360 : 600) : undefined} />
+      </Suspense>
     </div>
   )
 }

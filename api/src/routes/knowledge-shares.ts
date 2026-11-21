@@ -1,6 +1,8 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
 import {
   canReadSpace,
+  canShareKnowledgePageWithPerson,
+  isPersonalKnowledgeSpace,
   isSpaceInViewerTeam,
   listPageShares,
   mapPage,
@@ -235,9 +237,7 @@ export const registerKnowledgeShareRoutes = (
       sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return null
     }
-    const personal = space.metadata !== null
-      && space.metadata.personal === true
-    if (!personal) {
+    if (!isPersonalKnowledgeSpace(space)) {
       sendApiError(
         reply,
         403,
@@ -250,7 +250,7 @@ export const registerKnowledgeShareRoutes = (
       page,
       spaceId: space.id,
       viewer,
-      isOwner: space.userId === actorContext.actor.actorId,
+      isOwner: canShareKnowledgePageWithPerson(space, actorContext.actor),
       // For a personal space this reads exactly "the sharer, or the
       // organisation's owner": the space's creator is the person it belongs to.
       mayManage: canManageKnowledgeSpaceAccess(space, actorContext, viewer),

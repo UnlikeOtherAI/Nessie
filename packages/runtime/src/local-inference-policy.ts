@@ -1,4 +1,5 @@
 import {
+  DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   LocalInferenceEnabledSettingValueSchema,
 } from '@nessie/schemas'
@@ -12,6 +13,7 @@ export { LOCAL_INFERENCE_ENABLED_SETTING_KEY }
  */
 export const ADMIN_AUTHORED_SCOPED_SETTING_KEYS = new Set([
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
+  DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
 ])
 
 export const isAdminAuthoredScopedSettingKey = (key: string): boolean =>

@@ -2,6 +2,7 @@
 export const redactRequestLogUrl = (url: string): string =>
   url.replace(/(\/api\/board-sources\/webhooks\/[^/?#]+\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/(\/api\/outbox\/open\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/^(\/(?:api\/shared-documents|shared)\/)[^/?#]+/i, '$1[REDACTED]')
     .replace(/(\/api\/devices\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/(\/api\/newsletter\/(?:c|assets|unsubscribe)\/)[^/?#]+/gi, '$1[REDACTED]')
     .replace(/(\/api\/(?:newsletter\/subscribe|contact)\/confirm\/)[^/?#]+/gi, '$1[REDACTED]')

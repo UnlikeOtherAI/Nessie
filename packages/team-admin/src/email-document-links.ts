@@ -30,12 +30,13 @@ export type EmailDocumentLinks = {
   /** The active links of these pages in this organisation. Reads only; safe inside a transaction. */
   findActive(
     db: Db,
-    input: { organizationId: string; pageIds: readonly string[] },
+    input: { organizationId: string; pageIds: readonly string[]; teamId?: string | null },
   ): Promise<Map<string, EmailDocumentTarget>>
   /** What Send would do for this person, per page, changing nothing. */
   describe(
     db: Db,
-    input: { organizationId: string; teamId: string | null; userId: string; pageIds: readonly string[] },
+    input: { organizationId: string; teamId: string | null; userId: string; pageIds: readonly string[];
+      actorContext?: AuthorizedActionContext },
   ): Promise<Map<string, { title: string; state: EmailDocumentShareState }>>
   /**
    * The page's link, created as this person when they may share it. Only a

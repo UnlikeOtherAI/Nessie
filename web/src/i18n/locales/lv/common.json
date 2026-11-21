@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Risinājumi",
       "items": {
+        "newBusiness": {
+          "label": "Jaunu pasūtījumu iegūšana",
+          "summary": "Mēs vērojam katru konkursu un pircēju jūsu tirgū; jūsu pārdevēji saņem sarunātas tikšanās."
+        },
         "sales": {
           "label": "Pārdošanas nodaļa",
           "summary": "Klientu sarakstus, pirmo kontaktu un turpmākos soļus veic aģenti; siltos potenciālos klientus nodod jūsu cilvēkiem."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Risinājumi",
+      "newBusiness": "Jaunu pasūtījumu iegūšana",
       "sales": "Pārdošanas nodaļa",
       "crm": "CRM un klientu kanāli",
       "employees": "Digitālie darbinieki",

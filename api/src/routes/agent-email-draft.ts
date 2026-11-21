@@ -1,3 +1,6 @@
+import { emailPictureAuthorityForAgent } from '@nessie/dashboard'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { sendEmailMediaError } from '../services/email-media.js'
 import { createHash } from 'node:crypto'
 import { FrozenHostedEmailArgsSchema, isAdminActor, type CommsMessageAttachment } from '@nessie/schemas'
 import { hashJsonValue } from '@nessie/runtime'
@@ -188,6 +191,8 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     const approval = await prisma.approvalRequest.findFirst({
       select: {
         agentId: true,
+        channelId: true,
+        teamId: true,
         context: true,
         expiresAt: true,
         id: true,
@@ -233,10 +238,22 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
         )
       : []
     // The tool signs at send with the mailbox's agent identity; the approver reads the same signature.
-    const text = approval.agentId ? (await signOutgoingMail(prisma, {
-      organizationId: actorContext.tenant.organizationId, kind: 'mailbox', mailboxId: connectionId,
-      address: mailbox.address, author: { kind: 'agent', agentId: approval.agentId },
-      body: parsed.data.args.text })).text : parsed.data.args.text
+    let text = parsed.data.args.text
+    if (approval.agentId) {
+      const organizationId = actorContext.tenant.organizationId
+      const mediaAuthority = approval.channelId ? emailPictureAuthorityForAgent(prisma, {
+        agentId: approval.agentId, channelId: approval.channelId, organizationId, teamId: approval.teamId,
+      }) : 'refuse'
+      try {
+        text = (await signOutgoingMail(prisma, {
+          organizationId, kind: 'mailbox', mailboxId: connectionId, address: mailbox.address,
+          author: { kind: 'agent', agentId: approval.agentId }, body: text, teamId: approval.teamId, mediaAuthority,
+        })).text
+      } catch (error) {
+        if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
+        throw error
+      }
+    }
     return sendDraftPreview(reply, {
       approvalId: approval.id, bcc: parsed.data.args.bcc ?? [], cc: parsed.data.args.cc ?? [],
       expiresAt: approval.expiresAt, externalDisclosureSources: externalSources,

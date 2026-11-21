@@ -79,7 +79,10 @@
     "previewAgent": "Odpověď agenta — místo jména bude jméno konkrétního agenta",
     "previewPerson": "S údaji: {{name}}",
     "agentFallbackName": "[Jméno agenta]",
-    "saveError": "Nastavení podpisu se nepodařilo uložit. Zkuste to znovu."
+    "saveError": "Nastavení podpisu se nepodařilo uložit. Zkuste to znovu.",
+    "followsCompany": "Podle nastavení firmy",
+    "resetToCompany": "Řídit se nastavením firmy",
+    "addressChoice": "Nastaveno pro tuto adresu"
   },
   "mine": {
     "title": "Vaše údaje do podpisu",
@@ -90,9 +93,43 @@
   "compose": {
     "toggle": "Firemní podpis",
     "included": "Tento e-mail končí firemním podpisem.",
-    "excluded": "Tento e-mail odejde bez firemního podpisu."
+    "excluded": "Tento e-mail odejde bez firemního podpisu.",
+    "addCompany": "Přidat firemní podpis",
+    "addressOff": "Podpis je pro tuto adresu vypnutý.",
+    "turnOn": "Zapnout podpis"
   },
   "preview": {
-    "empty": "Zatím není co ukázat — napište podpis výše."
+    "empty": "Zatím není co ukázat — napište podpis výše.",
+    "desktop": "Počítač",
+    "phone": "Telefon"
+  },
+  "design": {
+    "start": "Začít podle návrhu",
+    "simple": "Jednoduchý",
+    "logoLeft": "Logo vlevo",
+    "withBanner": "S bannerem",
+    "compact": "Kompaktní",
+    "change": "Změnit návrh",
+    "layout": "Umístění loga",
+    "stacked": "Nad údaji",
+    "sideBySide": "Vlevo od údajů",
+    "accent": "Barva zvýraznění",
+    "divider": "Zobrazit oddělovací čáru",
+    "logo": "Logo",
+    "logoWidth": "Šířka loga (px)",
+    "logoLink": "Odkaz loga (nepovinný)",
+    "banner": "Banner",
+    "bannerLink": "Odkaz banneru (nepovinný)",
+    "bannerDescription": "Popis banneru",
+    "smallPrint": "Drobné písmo",
+    "uploading": "Nahrávání obrázku…",
+    "uploadPicture": "Nahrát obrázek ({{picture}})",
+    "replacePicture": "Nahradit obrázek ({{picture}})",
+    "removePicture": "Odebrat obrázek ({{picture}})",
+    "uploadError": "Obrázek se nepodařilo nahrát. Zkuste to znovu.",
+    "useOnEveryAddress": "Používat u všech e-mailových adres",
+    "coverage": "Zapnuto u {{signing}} z {{addresses}} adres",
+    "coverageUnavailable": "Počet adres není k dispozici",
+    "invalid": "Zkontrolujte šířku loga a odkazy obrázků."
   }
 }

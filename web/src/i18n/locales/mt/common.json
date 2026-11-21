@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Soluzzjonijiet",
       "items": {
+        "newBusiness": {
+          "label": "Ordnijiet ġodda",
+          "summary": "Nosservaw kull tender u xerrej fis-suq tiegħek; in-nies tal-bejgħ tiegħek jirċievu laqgħat ippjanati."
+        },
         "sales": {
           "label": "Dipartiment tal-bejgħ",
           "summary": "Listi ta’ leads, l-ewwel kuntatt u s-segwiment mill-aġenti; il-leads sħan jgħaddu lin-nies tiegħek."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Soluzzjonijiet",
+      "newBusiness": "Ordnijiet ġodda",
       "sales": "Dipartiment tal-bejgħ",
       "crm": "CRM u kanali tal-klijenti",
       "employees": "Impjegati diġitali",

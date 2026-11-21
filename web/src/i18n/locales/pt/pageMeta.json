@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Conquistar novos negócios",
+      "title": "Nós encontramos os negócios. Os seus vendedores fecham-nos.",
+      "summary": "Os nossos agentes comerciais de IA acompanham todos os concursos e todos os compradores do seu mercado, contactam, voltam a escrever a quem não responde e marcam a reunião. O seu vendedor chega com um briefing completo."
+    },
     "sales": {
       "navLabel": "Departamento de vendas",
       "title": "O seu departamento de vendas, com agentes a tratar do trabalho",

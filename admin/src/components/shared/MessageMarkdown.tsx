@@ -31,6 +31,8 @@ interface MessageMarkdownProps {
   renderLink?: (link: { href?: string; children: ReactNode }) => ReactNode
   /** A contained preview can resolve only its own reviewed image inventory. */
   renderImage?: (image: { src?: string; alt?: string }) => ReactNode
+  /** Render a paragraph that consists of one link with a plain-text label. */
+  renderStandaloneLink?: (link: { href: string; text: string }) => ReactNode
   /**
    * Only a caller with known human-authored content may opt in. Model-authored
    * and unknown prose renders remote images as inert placeholders, so reading
@@ -89,6 +91,7 @@ export const MessageMarkdown = ({
   renderDiagrams = true,
   renderImage,
   renderLink,
+  renderStandaloneLink,
   renderInlineText,
   skipHtml = false,
   streaming = false,
@@ -96,22 +99,14 @@ export const MessageMarkdown = ({
   const { t } = useTranslation('channels')
   const components = useMemo<Components>(
     () => ({
-      ...(renderImage
-        ? { img: ({ src, alt }) => renderImage({ src, alt }) }
-        : resolveAttachmentImages
-        ? {
-            img: ({ node: _node, ...props }) => {
-              if (isInlineAttachmentSrc(props.src)) {
-                return <AuthedAttachmentImage alt={props.alt} src={props.src} />
-              }
-              return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
-            },
-          }
-        : allowRemoteImages
-          ? {}
-          : {
-              img: ({ alt }: { alt?: string }) => <ImagePlaceholder alt={alt} />,
-            }),
+      img: ({ node: _node, ...props }) => {
+        const override = renderImage?.({ src: props.src, alt: props.alt })
+        if (override !== undefined) return override
+        if (resolveAttachmentImages && isInlineAttachmentSrc(props.src)) {
+          return <AuthedAttachmentImage alt={props.alt} src={props.src} />
+        }
+        return allowRemoteImages ? <img {...props} /> : <ImagePlaceholder alt={props.alt} />
+      },
       a: ({ children: linkChildren, node: _node, ...props }) => renderLink ? renderLink({
         href: props.href, children: linkChildren,
       }) : <MessageLink href={props.href} title={props.title}>{linkChildren}</MessageLink>,
@@ -143,9 +138,16 @@ export const MessageMarkdown = ({
       li: ({ children: itemChildren, node: _node, ...props }) => (
         <li {...props}>{renderTextChildren(itemChildren, renderInlineText)}</li>
       ),
-      p: ({ children: paragraphChildren, node: _node, ...props }) => (
-        <p {...props}>{renderTextChildren(paragraphChildren, renderInlineText)}</p>
-      ),
+      p: ({ children: paragraphChildren, node, ...props }) => {
+        const only = node?.children.length === 1 ? node.children[0] : undefined
+        if (renderStandaloneLink && only?.type === 'element' && only.tagName === 'a'
+          && typeof only.properties.href === 'string' && only.children.every((child) => child.type === 'text')) {
+          const text = only.children.map((child) => child.value).join('')
+          const result = renderStandaloneLink({ href: only.properties.href, text })
+          if (result !== undefined) return result
+        }
+        return <p {...props}>{renderTextChildren(paragraphChildren, renderInlineText)}</p>
+      },
       pre: MessageCodeBlock,
       strong: ({ children: strongChildren, node: _node, ...props }) => (
         <strong {...props}>
@@ -164,7 +166,7 @@ export const MessageMarkdown = ({
         <th {...props}>{renderTextChildren(cellChildren, renderInlineText)}</th>
       ),
     }),
-    [allowRemoteImages, renderImage, renderInlineText, renderLink, resolveAttachmentImages, t],
+    [allowRemoteImages, renderImage, renderInlineText, renderLink, renderStandaloneLink, resolveAttachmentImages, t],
   )
 
   return (

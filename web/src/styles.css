@@ -4438,6 +4438,18 @@ button {
   font-weight: 700;
 }
 
+/* At the top of an article: the way to the page that tells the same story to
+   a different reader (pages/sales.tsx leads to the new-business page). */
+.n-prose p.n-prose-fork {
+  margin: 0 0 32px;
+  padding: 14px 18px;
+  border-radius: var(--n-radius);
+  background: var(--n-foam);
+  color: var(--n-ink);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
 /* A replay or a scene inside a prose page's column. */
 .n-prose-demo {
   margin: 24px 0 36px;

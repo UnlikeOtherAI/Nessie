@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Megoldások",
       "items": {
+        "newBusiness": {
+          "label": "Új megrendelések szerzése",
+          "summary": "Figyeljük a piacán minden pályázatot és vevőt; az értékesítői lefoglalt találkozókat kapnak."
+        },
         "sales": {
           "label": "Értékesítési osztály",
           "summary": "Érdeklődőlisták, első megkeresés és utánkövetés ügynökökkel; a meleg érdeklődőket a munkatársaidnak adják át."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Megoldások",
+      "newBusiness": "Új megrendelések szerzése",
       "sales": "Értékesítési osztály",
       "crm": "CRM és ügyfélcsatornák",
       "employees": "Digitális munkatársak",

@@ -20,3 +20,6 @@ export * from './services/dashboard-conversations.js'
 export * from './services/attachment-access.js'
 
 export * from './services/dashboard-source-authority.js'
+
+export { emailPictureAuthorityForAgent, emailPictureAuthorityForPerson, isDashboardAttachmentSource,
+  readAgentAttachmentOrigin, readEmailPictureForPerson } from './services/email-picture-access.js'

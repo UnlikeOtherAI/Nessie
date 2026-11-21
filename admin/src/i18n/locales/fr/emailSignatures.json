@@ -79,7 +79,10 @@
     "previewAgent": "Réponse d'un agent — le nom de l'agent qui répond prend la place du nom",
     "previewPerson": "Avec les coordonnées de {{name}}",
     "agentFallbackName": "[Nom de l'agent]",
-    "saveError": "Les réglages de signature n'ont pas pu être enregistrés. Réessayez."
+    "saveError": "Les réglages de signature n'ont pas pu être enregistrés. Réessayez.",
+    "followsCompany": "Suit le réglage de l’entreprise",
+    "resetToCompany": "Suivre le réglage de l’entreprise",
+    "addressChoice": "Défini pour cette adresse"
   },
   "mine": {
     "title": "Vos informations de signature",
@@ -90,9 +93,43 @@
   "compose": {
     "toggle": "Signature d'entreprise",
     "included": "Cet e-mail se termine par la signature d'entreprise.",
-    "excluded": "Cet e-mail partira sans la signature d'entreprise."
+    "excluded": "Cet e-mail partira sans la signature d'entreprise.",
+    "addCompany": "Ajouter une signature d’entreprise",
+    "addressOff": "La signature est désactivée pour cette adresse.",
+    "turnOn": "Activer la signature"
   },
   "preview": {
-    "empty": "Rien à montrer pour l'instant — rédigez la signature ci-dessus."
+    "empty": "Rien à montrer pour l'instant — rédigez la signature ci-dessus.",
+    "desktop": "Ordinateur",
+    "phone": "Téléphone"
+  },
+  "design": {
+    "start": "Partir d’un modèle",
+    "simple": "Simple",
+    "logoLeft": "Logo à gauche",
+    "withBanner": "Avec une bannière",
+    "compact": "Compact",
+    "change": "Changer de modèle",
+    "layout": "Position du logo",
+    "stacked": "Au-dessus des coordonnées",
+    "sideBySide": "À gauche des coordonnées",
+    "accent": "Couleur d’accentuation",
+    "divider": "Afficher un trait de séparation",
+    "logo": "Logo",
+    "logoWidth": "Largeur du logo (px)",
+    "logoLink": "Lien du logo (facultatif)",
+    "banner": "Bannière",
+    "bannerLink": "Lien de la bannière (facultatif)",
+    "bannerDescription": "Description de la bannière",
+    "smallPrint": "Texte en petits caractères",
+    "uploading": "Importation de l’image…",
+    "uploadPicture": "Importer une image ({{picture}})",
+    "replacePicture": "Remplacer l’image ({{picture}})",
+    "removePicture": "Retirer l’image ({{picture}})",
+    "uploadError": "Impossible d’importer l’image. Réessayez.",
+    "useOnEveryAddress": "Utiliser pour toutes les adresses e-mail",
+    "coverage": "Activée pour {{signing}} adresses sur {{addresses}}",
+    "coverageUnavailable": "Nombre d’adresses indisponible",
+    "invalid": "Vérifiez la largeur du logo et les liens des images."
   }
 }

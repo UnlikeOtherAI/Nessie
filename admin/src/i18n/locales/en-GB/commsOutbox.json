@@ -133,6 +133,7 @@
     "every_other": "Also use this note for the {{count}} other messages waiting from this request"
   },
   "failure": {
+    "media": "Check the pictures and links in this email before trying again.",
     "credits": "The team has run out of text credits.",
     "address": "The address or number cannot be sent to.",
     "held": "This number already has a conversation that is not yours to answer. Open it from the Inbox instead.",

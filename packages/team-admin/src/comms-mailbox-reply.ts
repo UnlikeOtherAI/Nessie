@@ -1,3 +1,4 @@
+import type { ResolvedEmailBodyMedia } from './email-media-resolve.js'
 import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
 import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -14,6 +15,9 @@ import {
 } from './comms-reply-admission.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
+import { emailBodyMediaReplayKey } from './email-body-media.js'
+import { EmailMediaError } from './email-media.js'
+import { SignatureInlineImageError } from './email-signature-inline-images.js'
 import { isStoredBodyOf, signOutgoingMail, withOpenPixel } from './email-signature.js'
 
 export class CommsMailboxReplyError extends Error {
@@ -44,6 +48,9 @@ export type CommsMailboxReplyInput = {
   files?: readonly CommsReplyFile[]
   /** A marketing email's one-click unsubscribe address; the body already carries its footer. */
   openPixelUrl?: string
+  /** Outreach has its own authoring and keeps its existing Markdown. */
+  bodyMedia?: false
+  resolvedBodyMedia?: ResolvedEmailBodyMedia
   listUnsubscribe?: { url: string }
 }
 
@@ -59,12 +66,15 @@ const sendCommsMailboxMessage = async (
   deps: ConnectedMailDeps,
 ) => {
   const files = input.files ?? []
+  const emailBodyMediaKey = input.bodyMedia === false ? undefined : emailBodyMediaReplayKey(input.body)
   const previous = await prisma.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } })
   if (previous) {
     const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-      || !isStoredBodyOf(previous.body, input.body) || previous.replyToMessageId !== input.inReplyToMessageId
+      || !(previous.emailBodyMediaKey ? previous.emailBodyMediaKey === emailBodyMediaKey
+        : isStoredBodyOf(previous.body, input.body, false))
+      || previous.replyToMessageId !== input.inReplyToMessageId
       || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
       || (input.inReplyToMessageId === null && (
         JSON.stringify(previous.additionalToAddresses ?? []) !== JSON.stringify(input.additionalTo ?? [])
@@ -137,9 +147,12 @@ const sendCommsMailboxMessage = async (
   // The signature is fixed once, here, before the claim stores the body and the send fingerprints it.
   const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: 'mailbox',
     mailboxId: connection.id, address: connection.address, body: input.body,
+    teamId: endpoint.teamId, documentLinks: deps.emailDocumentLinks,
+    mediaAuthority: deps.emailMediaAuthority ?? 'refuse',
+    bodyMedia: input.bodyMedia, resolvedBodyMedia: input.resolvedBodyMedia,
     author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
       : { kind: 'person', userId: input.author.userId } })
-  const claim = await claimCommsReply(prisma, { ...input, body: signed.text, endpointId: endpoint.id,
+  const claim = await claimCommsReply(prisma, { ...input, body: signed.text, emailBodyMediaKey, endpointId: endpoint.id,
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),
     attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
@@ -181,6 +194,9 @@ const sendCommsMailboxMessage = async (
       clientRequestId: input.idempotencyKey, deliveryState: uncertain ? 'delivery_unknown' : 'failed',
       sendActionId: action?.id ?? null, rfcMessageId: action?.messageId ?? null,
     }))
+    if (error instanceof SignatureInlineImageError && error.image?.cid.startsWith('img-')) {
+      throw new EmailMediaError([{ code: 'EMAIL_PICTURE_UNAVAILABLE', attachmentId: error.image.attachmentId }])
+    }
     throw new CommsMailboxReplyError(uncertain ? 409 : 422,
       error instanceof ConnectedMailError ? error.code : uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_FAILED',
       uncertain ? 'Delivery is uncertain; check the message before sending again' : 'The reply could not be sent')

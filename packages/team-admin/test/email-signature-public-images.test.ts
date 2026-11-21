@@ -1,3 +1,4 @@
+import { publicEmailPictureKey } from '../src/email-picture-public.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -7,7 +8,6 @@ import {
   renderEmailSignature,
   SIGNATURE_INLINE_IMAGE_MAX_BYTES,
   signaturePublicAssetUrl,
-  signaturePublicObjectKey,
 } from '../src/email-signature.js'
 import {
   publishSignaturePublicImages,
@@ -28,7 +28,7 @@ const API = 'https://api.nessie.test'
 const ASSETS = 'https://assets.nessie.test/nessie'
 const attribution = { organizationId: ORG, actorId: 'admin', actorType: 'user' as const }
 
-const bigKey = signaturePublicObjectKey(ORG, BIG, 'image/jpeg')!
+const bigKey = publicEmailPictureKey('email-signature', ORG, BIG, 'image/jpeg')!
 const render = (publicAssetUrl: string | null | undefined, publicKey: string | null) => renderEmailSignature({
   bodyMarkdown: `![Small](/api/attachments/${SMALL}) ![Big](/api/attachments/${BIG})`,
   values: {}, publicApiOrigin: API, publicAssetUrl,
@@ -40,11 +40,11 @@ const render = (publicAssetUrl: string | null | undefined, publicKey: string | n
 
 test('the public key names the organisation, the attachment and the type', () => {
   assert.equal(bigKey, `public/email-signature/${ORG}/${BIG}.jpg`)
-  assert.equal(signaturePublicObjectKey(ORG, SMALL, 'IMAGE/PNG; charset=binary'),
+  assert.equal(publicEmailPictureKey('email-signature', ORG, SMALL, 'IMAGE/PNG; charset=binary'),
     `public/email-signature/${ORG}/${SMALL}.png`)
-  assert.equal(signaturePublicObjectKey(ORG, SMALL, 'image/gif')?.endsWith('.gif'), true)
-  assert.equal(signaturePublicObjectKey(ORG, SMALL, 'image/webp')?.endsWith('.webp'), true)
-  assert.equal(signaturePublicObjectKey(ORG, SMALL, 'image/svg+xml'), null)
+  assert.equal(publicEmailPictureKey('email-signature', ORG, SMALL, 'image/gif')?.endsWith('.gif'), true)
+  assert.equal(publicEmailPictureKey('email-signature', ORG, SMALL, 'image/webp')?.endsWith('.webp'), true)
+  assert.equal(publicEmailPictureKey('email-signature', ORG, SMALL, 'image/svg+xml'), null)
 })
 
 test('the configured asset URL is read from the environment, trimmed and without a trailing slash', () => {
@@ -90,7 +90,7 @@ const recordingFiles = (failing: Record<string, Error | null> = {}) => {
 }
 
 test('publishing is all or nothing and undoes only the copies it made', async () => {
-  const smallKey = signaturePublicObjectKey(ORG, SMALL, 'image/png')!
+  const smallKey = publicEmailPictureKey('email-signature', ORG, SMALL, 'image/png')!
   const ok = recordingFiles()
   const keys = await publishSignaturePublicImages(ok.files, { organizationId: ORG, attribution, previousKeys: [],
     attachments: [{ id: SMALL, mime: 'image/png' }, { id: BIG, mime: 'image/jpeg' }] })

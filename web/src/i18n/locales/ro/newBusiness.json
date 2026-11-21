@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Clienți noi",
+    "lines": [
+      "Noi găsim comenzile.",
+      "Vânzătorii dvs. le câștigă."
+    ],
+    "cta": "Scrieți-ne",
+    "how": "Vedeți cum funcționează",
+    "proof": "Gestionăm deja vânzările B2B în acest mod pentru unul dintre cele mai mari grupuri auto din Europa."
+  },
+  "why": {
+    "kicker": "De ce funcționează",
+    "title": "Ce nicio echipă de vânzări nu are timp să facă.",
+    "text": "Un vânzător bun poate urmări cum trebuie câteva zeci de cumpărători. Agenții noștri îi urmăresc pe toți, în fiecare zi, și nu uită niciodată să răspundă.",
+    "points": {
+      "tenders": {
+        "title": "Fiecare licitație, în ziua publicării",
+        "text": "Portaluri guvernamentale, site-urile primăriilor, paginile de achiziții ale firmelor și presa de specialitate, în orice țară și în orice limbă."
+      },
+      "buyers": {
+        "title": "Fiecare cumpărător din piața dvs.",
+        "text": "Nu un eșantion și nu o listă cumpărată: fiecare firmă care ar putea cumpăra de la dvs., cu ce cumpără azi și de la cine."
+      },
+      "first": {
+        "title": "Primii cu un răspuns",
+        "text": "Când un cumpărător cere un preț sau se deschide o licitație, un prim răspuns este redactat în aceeași zi, pentru ca echipa dvs. să îl verifice. Astfel puteți răspunde primii."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Cum funcționează",
+    "title": "De la piață la întâlnire, în cinci pași.",
+    "text": "Un agent este un vânzător AI cu propria adresă de e-mail și propriul număr de telefon. Noi configurăm agenții și îi conducem împreună cu echipa dvs. de vânzări.",
+    "steps": [
+      {
+        "title": "Dvs. alegeți piața",
+        "text": "Spuneți-ne ce vindeți și cine cumpără. Alegem împreună țările, cumpărătorii și portalurile de licitații de urmărit."
+      },
+      {
+        "title": "Agenții o urmăresc",
+        "text": "În fiecare zi citesc licitațiile noi, solicitările și știrile de la fiecare cumpărător de pe lista dvs."
+      },
+      {
+        "title": "Găsesc calea de intrare",
+        "text": "Pentru fiecare oportunitate, stabilesc cine decide, ce s-a cumpărat înainte și abordarea cu cele mai mari șanse de răspuns."
+      },
+      {
+        "title": "Iau legătura",
+        "text": "Prin e-mail, SMS și rețele sociale, cu un mesaj de început aprobat de dvs. Fiecare răspuns primește replică, iar când nimeni nu răspunde, agentul scrie din nou."
+      },
+      {
+        "title": "Dvs. primiți întâlnirea",
+        "text": "Când un cumpărător este gata să discute, agentul programează întâlnirea cu vânzătorul dvs. și scrie nota de pregătire."
+      }
+    ],
+    "channels": {
+      "label": "Cum ajung agenții la oameni",
+      "email": "E-mail",
+      "text": "SMS",
+      "social": "Rețele sociale",
+      "soon": "În curând",
+      "whatsapp": "WhatsApp",
+      "calls": "Apeluri telefonice"
+    },
+    "detail": "Agenții lucrează în Nessie, spațiul de lucru pe care oamenii dvs. îl împart cu ei. <sales>Vedeți cum funcționează un departament de vânzări în Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Ce primește vânzătorul dvs.",
+    "title": "„Am un client potențial fierbinte pentru tine.”",
+    "text": "Cumpărătorul este interesat, iar întâlnirea este propusă. Tot ce a aflat agentul pe parcurs este în nota de pregătire.",
+    "example": "Exemplu",
+    "thread": {
+      "label": "Mesajul pe care îl primește vânzătorul dvs.",
+      "role": "Agent de vânzări",
+      "offer": "Am un client potențial fierbinte pentru tine. Northway Group vrea un preț pentru comanda de anul viitor, iar directoarea lor de achiziții a acceptat o întâlnire. Îți convine luni la 10:00?",
+      "accept": "Da. Programeaz-o.",
+      "booked": "Programată și trecută în calendarul tău. Nota de pregătire este atașată.",
+      "chip": "Programată: luni la 10:00"
+    },
+    "brief": {
+      "title": "Nota de pregătire a întâlnirii",
+      "when": "Luni la 10:00",
+      "rows": [
+        {
+          "label": "Cu cine te întâlnești",
+          "text": "Dana Whitfield, directoare de achiziții. Directorul financiar aprobă comenzile mari."
+        },
+        {
+          "label": "De ce au nevoie",
+          "text": "Un furnizor nou pentru comanda de anul viitor. Cel actual a livrat cu întârziere de două ori."
+        },
+        {
+          "label": "Ce s-a discutat",
+          "text": "Patru e-mailuri și două SMS-uri în trei săptămâni. Ea a întrebat de două ori despre termenele de livrare."
+        },
+        {
+          "label": "La ce să te aștepți",
+          "text": "Prețul va fi adus în discuție, pentru că azi plătesc mai puțin. La termenele de livrare câștigi."
+        },
+        {
+          "label": "Ce să aduci",
+          "text": "Istoricul tău de livrări și doi clienți pe care îi poate suna."
+        }
+      ],
+      "source": "Scrisă de agent pe baza întregii conversații și a propriei cercetări."
+    },
+    "after": "Vânzătorul dvs. face partea pe care o poate face doar o persoană: întâlnirea."
+  },
+  "control": {
+    "kicker": "Dvs. aveți controlul",
+    "title": "Nimic nu se spune în numele dvs. fără acordul dvs.",
+    "text": "Agenții lucrează pentru echipa dvs. de vânzări, într-un loc în care oamenii dvs. văd tot ce fac.",
+    "points": [
+      "Aprobați abordarea și fiecare ofertă înainte să plece.",
+      "Fiecare mesaj trimis și primit de agenți este păstrat pentru echipa dvs.",
+      "Un cumpărător care cere o persoană primește una, cu tot istoricul."
+    ]
+  },
+  "cases": {
+    "kicker": "În firma dvs.",
+    "title": "Funcționează în orice industrie.",
+    "text": "Agenții trebuie să știe două lucruri: ce vindeți și cine cumpără. Câteva exemple:",
+    "items": {
+      "tenders": {
+        "title": "Un producător care vinde prin licitații",
+        "text": "Fiecare licitație publică pentru ce produceți, în fiecare țară în care livrați, citită în ziua publicării."
+      },
+      "brewery": {
+        "title": "O fabrică de bere",
+        "text": "Fiecare pub, bar și restaurant din țară care ar putea servi berea dvs. este găsit, cercetat și i se face o ofertă."
+      },
+      "architects": {
+        "title": "Un birou de arhitectură",
+        "text": "Fiecare primărie și cele mai mari 500 de firme sunt urmărite pentru proiecte la care puteți licita."
+      },
+      "chemicals": {
+        "title": "Un producător de substanțe chimice",
+        "text": "Fiecare fabrică ce folosește ce produceți și data la care i se reînnoiește contractul de furnizare."
+      },
+      "metal": {
+        "title": "Un atelier local de prelucrare a metalului",
+        "text": "Fiecare constructor, firmă de inginerie și fabrică pe o rază de o oră de mers cu mașina care are nevoie de metal tăiat, îndoit sau sudat."
+      },
+      "yours": {
+        "title": "Firma dvs.",
+        "text": "Nu este pe listă? Funcționează la fel oriunde cumpărătorii dvs. sunt firme, primării sau instituții publice.",
+        "cta": "Scrieți-ne"
+      }
+    }
+  },
+  "final": {
+    "title": "Ce ar găsi agenții pentru dvs.?",
+    "text": "Spuneți-ne ce vindeți și cine cumpără. Vă arătăm ce ar urmări și ce ar primi vânzătorii dvs.",
+    "cta": "Scrieți-ne",
+    "reply": "O persoană din echipa noastră citește fiecare mesaj și răspunde prin e-mail. Puteți scrie și la <email/>.",
+    "maker": "Nessie este construit și condus de UnlikeOtherAI, o companie europeană. <eu>Unde se află datele dvs.</eu>."
+  }
+}

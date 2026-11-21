@@ -142,6 +142,7 @@ export const SignatureTemplateEditor = ({
           editorRef={exposeEditor}
           onChange={onChange}
           onUploadImage={uploadImage}
+          pictureControls
           placeholder={t('editor.placeholder')}
           value={value}
         />

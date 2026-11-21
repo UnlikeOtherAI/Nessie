@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Solutions",
       "items": {
+        "newBusiness": {
+          "label": "Winning new business",
+          "summary": "We watch every tender and buyer in your market; your salespeople get booked meetings."
+        },
         "sales": {
           "label": "Sales department",
           "summary": "Lead lists, first contact and follow-ups by agents; warm leads to your people."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Solutions",
+      "newBusiness": "Winning new business",
       "sales": "Sales department",
       "crm": "CRM and customer channels",
       "employees": "Digital employees",

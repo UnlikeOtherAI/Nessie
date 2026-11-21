@@ -190,6 +190,8 @@
     "test:e2e:outreach": "node e2e/outreach/run.mjs",
     "test:ui:outbox": "node scripts/run-tests.mjs ui test/outbox-reader-folds.test.tsx",
     "test:e2e:outbox": "node e2e/outbox/run.mjs",
+    "test:e2e:email-media": "node e2e/email-media/run.mjs",
+    "test:ui:email-media": "node scripts/run-tests.mjs ui test/markdown-editor-roundtrip.test.ts test/email-composer.test.tsx test/outbox-reader-folds.test.tsx",
     "test:e2e:outbox-real": "node e2e/outbox-real/run.mjs",
     "test:e2e:computer-access": "node e2e/computers-home/access-control.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",

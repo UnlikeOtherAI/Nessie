@@ -24,7 +24,7 @@ import {
 } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { loadRunEmailAttachments } from './email-attachments.js'
+import { emailMediaAuthorityForAgentRun, loadRunEmailAttachments } from './email-attachments.js'
 import { fileServiceFor } from '../file-service.js'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
@@ -348,6 +348,7 @@ export const runClientsReplyTool = async (
       'This messaging provider is not configured on this deployment, so nothing can be sent.')
     const sent = email
       ? await sendCommsMailboxReply(context.prisma, replyInput, {
+        emailMediaAuthority: emailMediaAuthorityForAgentRun(context.prisma, context.agentId, context.channel),
         encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
         files: fileServiceFor(context.prisma),
         ...(context.commsMailboxSend ? { sendMailbox: context.commsMailboxSend } : {}),
