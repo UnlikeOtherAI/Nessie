@@ -242,7 +242,12 @@ test('a launch whose copy cannot be kept never leaves for the provider', async (
 const OFFER = { redirectUri: 'https://nessie.works/login?arrive=team', cookieDomain: 'nessie.works' }
 const UOA = { providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false }
 
-test('a tenant address opens the provider itself, naming its organisation, team and screen', async (t) => {
+test('a tenant address opens the provider and restores the requested screen without URL.canParse', async (t) => {
+  const canParse = Object.getOwnPropertyDescriptor(URL, 'canParse')
+  if (canParse) {
+    Reflect.deleteProperty(URL, 'canParse')
+    t.after(() => { Object.defineProperty(URL, 'canParse', canParse) })
+  }
   const tab = browser()
   const authorizations: URL[] = []
   t.mock.method(globalThis, 'fetch', async (input: RequestInfo | URL) => {

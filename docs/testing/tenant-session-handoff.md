@@ -58,7 +58,9 @@ sign-in may ask for and a code may be exchanged with) and
 `api/test/auth-login-team-arrival.test.ts` (the exchange route answers the team
 and no handoff) on the server, and `admin/test/team-sign-in-arrival.test.ts`
 with the `sign-in` cases of `incoming-session-restoration.test.ts` in the
-admin. The browser journey's `team-arrival`, `team-arrival-return`,
+admin. The tenant launch and return test runs with `URL.canParse` removed,
+as on Chrome 113. It checks that the provider opens and the callback restores
+the requested team screen. The browser journey's `team-arrival`, `team-arrival-return`,
 `team-arrival-another` and `team-arrival-fallback` scenarios drive it through
 the real login screen: one document from the provider to the team, the
 exchange sent from the team's address with that address, and no handoff, team
