@@ -32,6 +32,7 @@ databaseTest('a channel member makes, renames, replaces and deletes a webhook; o
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const projectId = randomUUID()
+  const otherProjectId = randomUUID()
   const teamId = randomUUID()
   const otherTeamId = randomUUID()
   const memberId = randomUUID()
@@ -40,8 +41,12 @@ databaseTest('a channel member makes, renames, replaces and deletes a webhook; o
   const dmId = randomUUID()
   try {
     await prisma.organization.create({ data: { id: organizationId } })
-    await prisma.project.create({ data: { id: projectId, organizationId, name: 'Webhooks project' } })
-    await prisma.team.createMany({ data: [{ id: teamId, projectId }, { id: otherTeamId, projectId }] })
+    // A channel belongs to its project's team, so the other team has a project of its own.
+    await prisma.project.createMany({ data: [
+      { id: projectId, organizationId, name: 'Webhooks project' },
+      { id: otherProjectId, organizationId, name: 'Another team project' },
+    ] })
+    await prisma.team.createMany({ data: [{ id: teamId, projectId }, { id: otherTeamId, projectId: otherProjectId }] })
     await prisma.user.createMany({ data: [{ id: memberId, displayName: 'Ada' }, { id: outsiderId }] })
     await prisma.channel.createMany({ data: [
       { id: channelId, organizationId, projectId, teamId, label: 'alerts', slug: `alerts-${channelId}` },
@@ -100,7 +105,7 @@ databaseTest('a channel member makes, renames, replaces and deletes a webhook; o
     const outsider = actorFor(outsiderId, organizationId, projectId, teamId)
     assert.deepEqual(await listChannelWebhooks(prisma, outsider, channelId),
       { refusal: { kind: 'channel_not_found' } })
-    const elsewhere = actorFor(memberId, organizationId, projectId, otherTeamId, true)
+    const elsewhere = actorFor(memberId, organizationId, otherProjectId, otherTeamId, true)
     assert.deepEqual(await listChannelWebhooks(prisma, elsewhere, channelId),
       { refusal: { kind: 'channel_not_found' } })
     assert.deepEqual(await createChannelWebhook(prisma, member, { channelId: dmId, name: 'Nope' }),
