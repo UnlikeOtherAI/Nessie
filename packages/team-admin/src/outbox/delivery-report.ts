@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { normalizeOutboundAddress, statusNamesDeadAddress } from '@nessie/agent-mail'
-import type { ConnectedMailMessage } from '@nessie/schemas'
+import { parseOutboxEmailAddresses, type ConnectedMailMessage } from '@nessie/schemas'
 
 /** Mailbox sync keeps the report itself. Only its structured recipient outcome reaches the Outbox. */
 export const recordOutboxDeliveryReport = async (tx: Prisma.TransactionClient, input: {
@@ -16,6 +16,13 @@ export const recordOutboxDeliveryReport = async (tx: Prisma.TransactionClient, i
     connectionId: input.connectionId, messageId: originalMessageId,
   } }, select: { clientRequestId: true } })
   if (!attempt) return
+  const item = await tx.outboxItem.findUnique({ where: { sendKey: attempt.clientRequestId },
+    select: { id: true, teamId: true, channel: true, endpointId: true, emailSenderEndpointId: true,
+      recipientAddress: true, emailTo: true } })
+  if (!item || item.teamId !== input.teamId || item.channel !== 'email'
+    || (item.emailSenderEndpointId ?? item.endpointId) !== input.endpointId) return
+  const reviewed = parseOutboxEmailAddresses(item.emailTo ?? item.recipientAddress, 'to')
+  if (!reviewed.success || normalizeOutboundAddress(reviewed.data?.[0]) !== address) return
   const earlier = ['delivery_unknown', 'delayed', 'relayed', 'expanded']
   if (action === 'failed') earlier.push('delivered')
   let outcome = action
@@ -25,8 +32,8 @@ export const recordOutboxDeliveryReport = async (tx: Prisma.TransactionClient, i
     else if (/^[45]\.7\./.test(status)) outcome = 'failed_policy'
     else if (status.startsWith('4.')) outcome = 'failed_temporary'
   }
-  await tx.outboxItem.updateMany({ where: { teamId: input.teamId, endpointId: input.endpointId,
-    sendKey: attempt.clientRequestId, channel: 'email', recipientAddress: address,
+  await tx.outboxItem.updateMany({ where: { id: item.id, teamId: input.teamId,
+    sendKey: attempt.clientRequestId,
     status: { in: ['sending', 'sent'] }, OR: [{ deliveryReport: null }, { deliveryReport: { in: earlier } }],
   }, data: { deliveryReport: outcome } })
 }

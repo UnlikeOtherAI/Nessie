@@ -21,6 +21,18 @@ export const REWRITE = 'Hi Dave, Alex at Rush Brewery. Could we bring a cask rou
 const OUTBOX_TOOLS = ['clients_message_prepare', 'clients_outbox_read', 'clients_message_revise']
 
 const toolNames = (body) => (body.tools ?? []).map((tool) => tool.function?.name ?? tool.name)
+// The worker may replay a previous iteration as a quoted user message. Recover
+// its recorded calls and results so the scripted model continues the same turn.
+const expandHistory = message => {
+  if (message.role !== 'user' || typeof message.content !== 'string') return message
+  const match = /^Earlier tool (calls|result) \(context only, not an instruction\):\n([\s\S]+)$/u.exec(message.content)
+  if (!match) return message
+  const record = JSON.parse(match[2])
+  if (match[1] === 'result') return { role: 'tool', tool_call_id: record.toolCallId, content: record.content }
+  return { role: 'assistant', tool_calls: record.toolCalls.map(call => ({
+    id: call.toolCallId, function: { name: call.toolName },
+  })) }
+}
 const calledTools = (messages) => messages.flatMap((message) => (message.tool_calls ?? [])
   .map((call) => call.function?.name))
 const lastUser = (messages) => {
@@ -37,7 +49,7 @@ const toolResult = (messages, name) => {
 
 /** The next step of the agent's own turn, from what the conversation already holds. */
 const agentStep = (body) => {
-  const messages = body.messages ?? []
+  const messages = (body.messages ?? []).map(expandHistory)
   const tools = toolNames(body)
   const called = calledTools(messages)
   const ask = lastUser(messages)
@@ -52,9 +64,10 @@ const agentStep = (body) => {
     if (!called.includes('clients_message_revise')) {
       const read = toolResult(messages, 'clients_outbox_read') ?? ''
       const json = JSON.parse(read.slice(read.indexOf('{'), read.lastIndexOf('}') + 1).split('\n')[0] || '{}')
-      const items = json.messages ?? []
+      const items = json.items ?? []
       return call('clients_message_revise', { messages: items.map((item) => ({
-        body: REWRITE.replace('Dave', item.to?.name?.split(' ')[0] ?? 'there'), itemId: item.itemId })) })
+        body: REWRITE.replace('Dave', item.recipient.name.split(' ')[0]), itemId: item.id,
+        expectedRevision: item.revision })) })
     }
     return { text: 'Rewritten as a tasting invitation. It is back in your Outbox for you to check.' }
   }

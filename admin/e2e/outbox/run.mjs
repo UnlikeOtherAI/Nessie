@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -86,6 +87,25 @@ try {
       viewport: { height: 900, width } })
     const tab = await context.newPage()
     tab.on('pageerror', (error) => errors.push(`${width}px: ${String(error)}`))
+    await tab.goto(`${FIXTURE}?${page('/comms/sales-lifecycle')}`, { waitUntil: 'domcontentloaded', timeout: 600_000 })
+    const guidance = tab.getByRole('textbox', { name: 'When to use Prospect' })
+    await guidance.fill('Offer a sample once a buyer asks to taste it.')
+    await tab.getByRole('button', { name: 'Save changes' }).click()
+    await see(tab, 'Stages saved.')
+    await tab.goto(`${FIXTURE}?${page('/comms/sales-lifecycle', 'state=readonly')}`)
+    await tab.getByRole('heading', { name: 'Prospect', exact: true }).waitFor()
+    assert.equal(await tab.getByRole('button', { name: 'Save changes' }).count(), 0)
+    await tab.goto(`${FIXTURE}?${page('/comms/outbox?lifecycle=interested')}`)
+    await tab.getByRole('button', { name: 'Contacted · Cold', exact: true }).click()
+    await see(tab, 'The Bell')
+    if (width >= 768) {
+      await tab.goto(`${FIXTURE}?${page('/comms/outbox')}`)
+      await tab.getByRole('link', { name: /Contacted · Cold/ }).click()
+      await see(tab, 'The Bell')
+      await tab.goto(`${FIXTURE}?${page('/comms/outbox', 'state=empty')}`)
+      await see(tab, 'Nothing to review yet')
+      assert.equal(await tab.getByRole('button', { name: 'LIFECYCLE', exact: true }).count(), 0)
+    }
     for (const screen of SCREENS) {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
       await see(tab, screen.headline)
@@ -211,9 +231,27 @@ try {
     await see(tab, 'Why Rush Sales chose them')
     await subject.fill('Our own subject line')
     await see(tab, 'This message changed since you opened it.')
-    await tab.waitForFunction((expected) => [...document.querySelectorAll('input')]
-      .some((field) => field.value === expected), OTHER_SUBJECT)
+    await see(tab, OTHER_SUBJECT)
+    await see(tab, 'Our own subject line')
+    if (await sendEmail.count()) throw new Error('Send was offered during a conflict')
     await shoot(tab, `edit-conflict-${width}.png`, false)
+    await tab.getByRole('button', { name: 'Reapply my changes' }).click()
+    if (await subject.inputValue() !== 'Our own subject line') throw new Error('Reapply lost the local subject')
+    await sendEmail.click()
+    await see(tab, 'Sent to The Crown & Anchor')
+
+    // The sent item is reachable by its exact ID from outside the current queue.
+    await tab.goto(`${FIXTURE}?${page(item('bell'))}`)
+    await tab.getByText('Revision history', { exact: true }).click()
+    await tab.getByRole('button', { name: /^Version 22 · Rush Sales ·/u }).waitFor()
+    await tab.getByRole('button', { name: 'Older versions' }).click()
+    await tab.getByRole('alert').waitFor()
+    await tab.getByRole('button', { name: 'Retry' }).click()
+    await tab.getByRole('button', { name: /^Version 1 ·/u }).click()
+    await tab.getByRole('alert').waitFor()
+    await tab.getByRole('button', { name: 'Retry' }).click()
+    await see(tab, 'Original draft for the Bell')
+    await see(tab, 'before@bell.example')
 
     // An edit the server cannot save stops the answer, and the edit stays.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
@@ -226,6 +264,7 @@ try {
 
     // An edit made just before leaving the Outbox is saved on the way out.
     if (width >= 768) {
+      tab.once('dialog', dialog => dialog.accept())
       await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
       await see(tab, 'Why Rush Sales chose them')
       await subject.fill('Saved on the way out')

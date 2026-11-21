@@ -10,8 +10,24 @@ import { startOutboxSweep } from './control/outbox/register.js'
 import { startOutreachSweep } from './control/outreach/register.js'
 import type { SweepLockPool } from '@nessie/db'
 import { enqueueQueueJob } from './queue.js'
+import { enqueueDueSalesClassifications } from './control/sales-lifecycle/queue.js'
 
 export const COMMS_META_VERIFY_SWEEP_INTERVAL_MS = 15 * 60 * 1000
+
+function startSalesClassificationSweep(deps: { prisma: PrismaClient; abortSignal: AbortSignal }) {
+  let running = false
+  const tick = async () => {
+    if (running || deps.abortSignal.aborted) return
+    running = true
+    try { await enqueueDueSalesClassifications(deps.prisma) }
+    catch { console.error('[worker.sales-lifecycle] queue recovery failed') }
+    finally { running = false }
+  }
+  const timer = setInterval(() => { void tick() }, 10_000)
+  timer.unref()
+  void tick()
+  return { stop: () => clearInterval(timer) }
+}
 
 /**
  * Every 15 minutes, one verify sweep per bucket for the whole deployment: the
@@ -74,6 +90,7 @@ export const startClientsSweeps = (deps: {
   realtimeTransport: PgRealtimeTransport
 }): { stop: () => void } => {
   const sweeps = [
+    startSalesClassificationSweep(deps),
     ...(deps.metaConfigured ? [startMetaVerifySweep(deps)] : []),
     startNewsletterSweep(deps),
     startOutreachSweep(deps),

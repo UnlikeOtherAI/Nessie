@@ -5,7 +5,7 @@ import { Icon } from '../../../primitives/icons'
 import { CommsProviderMark } from '../CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { fullDateLabel, queueDateLabel } from '../inbox-format'
-import { messageEdited, type OutboxItem } from './outbox-model'
+import { messageEdited, outboxViewOf, type OutboxItem } from './outbox-model'
 
 /**
  * One Outbox row, drawn as an Inbox row so the two read as one product: who
@@ -14,12 +14,13 @@ import { messageEdited, type OutboxItem } from './outbox-model'
  * the one fact a reviewer needs before opening it — that they changed it, or
  * that the agent rewrote it after their note.
  */
-export const OutboxQueueRow = ({ item, now, requestTitle, selected, to }: {
+export const OutboxQueueRow = ({ item, now, requestTitle, selected, showStatus, to }: {
   item: OutboxItem
   now: number
   /** Drawn only where the list holds more than one request. */
   requestTitle?: string
   selected: boolean
+  showStatus?: boolean
   to: string
 }) => {
   const { t, i18n } = useTranslation('commsOutbox')
@@ -60,9 +61,12 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, to }: {
         <span className="block min-w-0 truncate text-[13px] leading-[18px] text-[color:var(--tx2)]">
           {item.recipient.business ? `${item.recipient.name} · ${preview}` : preview}
         </span>
-        {requestTitle || edited || rewritten || failed ? (
+        {requestTitle || edited || rewritten || failed || showStatus ? (
           <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
             {requestTitle ? <span className="comms-topic-pill min-w-0 truncate">{requestTitle}</span> : null}
+            {showStatus && <span className="shrink-0 text-xs text-[color:var(--tx3)]">
+              {item.status === 'sending' ? t('notice.sending') : t(`views.${outboxViewOf(item)}`)}
+            </span>}
             {failed ? (
               <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-[color:var(--danger-text)]">
                 <Icon name="circleAlert" size="xs" />{t('row.notSent')}

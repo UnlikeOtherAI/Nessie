@@ -14,6 +14,13 @@
       "Nastavitve za celotno ekipo so pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Shranjeni odgovori</strong> in <strong>Jeziki in prevajanje</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Spremljanje pogovora po prodajnih fazah",
+    "text": [
+      "V razdelku Stranke odprite življenjski cikel v odhodnih ali prejetih sporočilih. Prikazane so le faze s sporočili. Po prvi potrjeni oddaji sporočilo ostane med odhodnimi kot hladen stik. Odgovor stranke premakne celoten pogovor med prejeta sporočila. Tam lahko pripravite naslednje sporočilo za pregled med odhodnimi v trenutni fazi.",
+      "Prejšnje različice najdete v zgodovini pod osnutkom ali poslanim sporočilom. Skrbniki ekipe urejajo faze in navodila v Skrbništvo › Stranke › Kartoteka strank › Prodajni cikel. Jev po teh navodilih razvršča odnose s strankami."
+    ]
+  },
   "before": {
     "title": "Preden začnete",
     "items": [

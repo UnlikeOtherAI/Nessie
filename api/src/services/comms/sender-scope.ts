@@ -6,6 +6,7 @@ import { commsConversationWhere, resolveCommsConversationScope } from './convers
 /** A sender is a team-scoped transport identity. An anchor is a doorway, never authority. */
 export const loadCommsSenderScope = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, anchorId: string, identityId: string, endpointId?: string,
+  membership: 'queue' | 'history' = 'queue',
 ) => {
   const anchor = await loadCommsConversationAccess(prisma, actor, anchorId)
   const scope = await resolveCommsConversationScope(prisma, actor)
@@ -15,7 +16,7 @@ export const loadCommsSenderScope = async (
     id: identityId, organizationId: scope.organizationId, teamId: { in: scope.teamIds }, provider: 'email',
   }, select: { id: true, senderKey: true } })
   if (!identity || endpointId && !scope.endpoints.some((endpoint) => endpoint.id === endpointId)) return null
-  const where = { AND: [commsConversationWhere(scope, { ...(endpointId ? { endpointId } : {}) }),
+  const where = { AND: [commsConversationWhere(scope, { ...(endpointId ? { endpointId } : {}) }, membership),
     { streams: { some: { stream: { identityId } }, every: { stream: { identityId } } } }] }
   return { anchor, identity, where }
 }

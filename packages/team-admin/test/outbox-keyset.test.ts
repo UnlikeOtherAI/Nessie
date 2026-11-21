@@ -15,7 +15,8 @@ const ITEM = '00000000-0000-4000-8000-000000000001'
 
 const capture = () => {
   const calls: Array<Record<string, unknown>> = []
-  return { calls, db: { outboxItem: { findMany: async (args: Record<string, unknown>) => {
+  return { calls, db: { commsEndpoint: { findMany: async () => [] },
+    outboxItem: { findMany: async (args: Record<string, unknown>) => {
     calls.push(args)
     return []
   } } } as never }
@@ -29,7 +30,7 @@ test('a page resumes after the last item’s own time and id, not after a count'
   assert.equal(args['skip'], undefined, 'no offset')
   assert.deepEqual(args['orderBy'], [{ createdAt: 'asc' }, { id: 'asc' }])
   assert.deepEqual((args['where'] as { AND: unknown[] }).AND.at(-1), { OR: [
-    { createdAt: { gt: at } }, { AND: [{ createdAt: at }, { id: { gt: ITEM } }] }, { createdAt: null },
+    { createdAt: { gt: at } }, { AND: [{ createdAt: at }, { id: { gt: ITEM } }] },
   ] })
 
   await listOutboxItems(db, SCOPE, { view: 'sent' }, { after: { at: null, id: ITEM } })
@@ -48,8 +49,8 @@ test('the position is the list’s own time', () => {
 
 test('the view says what the reader may change, item by item', () => {
   const row = { id: ITEM, requestId: ITEM,
-    request: { title: 'Pubs', team: { outboxTrackingEnabled: true }, agent: { id: ITEM, name: 'Rush' } },
-    endpointId: ITEM, endpoint: { address: 'a@b.example', label: '', provider: 'email', status: 'active' },
+    request: { title: 'Pubs', agent: { id: ITEM, name: 'Rush' } },
+    endpointId: ITEM, endpoint: { team: { outboxTrackingEnabled: true }, address: 'a@b.example', label: '', provider: 'email', status: 'active' },
     channel: 'email', status: 'to_review', revision: 0, recipientAddress: 'x@y.example', recipientName: 'X',
     recipientBusiness: null, recipientRole: null, createdAt: new Date(), reason: 'r', findings: [], evidence: [],
     subject: 's', body: 'b', agentSubject: 's', agentBody: 'b', suggestedSendAt: null, rewrittenAt: null,

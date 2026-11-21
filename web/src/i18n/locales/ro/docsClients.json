@@ -14,6 +14,13 @@
       "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Urmărește conversația prin etapele de vânzare",
+    "text": [
+      "În Clienți, deschide ciclul de viață din căsuța de ieșire sau de intrare. Apar doar etapele cu mesaje. După confirmarea primei trimiteri, mesajul rămâne în căsuța de ieșire ca un contact rece. Răspunsul clientului mută întreaga conversație în căsuța de intrare. Acolo poți pregăti următorul mesaj pentru verificare în căsuța de ieșire, în etapa curentă.",
+      "Istoricul de sub ciornă sau de sub mesajul trimis arată versiunile anterioare. Administratorii echipei editează etapele și instrucțiunile în Administrare › Clienți › Fișe clienți › Ciclu de vânzare. Jev folosește instrucțiunile pentru a clasifica fiecare relație."
+    ]
+  },
   "before": {
     "title": "Înainte de a începe",
     "items": [

@@ -1,4 +1,79 @@
 {
+  "followup": {
+    "prepare": "Im Postausgang vorbereiten",
+    "retry": "Entwurf prüfen",
+    "prepared": "{{channel}} · {{time}} vorbereitet",
+    "openSent": "Gesendete Nachricht im Postausgang öffnen",
+    "stale": "Die Unterhaltung hat sich geändert. Lesen Sie sie, bevor Sie eine neue Antwort vorbereiten.",
+    "changed": "Die Unterhaltung hat sich geändert. Lesen Sie die letzte Nachricht und versuchen Sie es erneut.",
+    "refused": "Der Entwurf konnte nicht vorbereitet werden. Ihr Text ist noch da.",
+    "unknown": "Der Entwurf ist möglicherweise schon im Postausgang. Prüfen Sie ihn, um fortzufahren."
+  },
+  "sales": {
+    "address": "Adresse",
+    "correctionFailed": "Die Phase konnte nicht gespeichert werden. Prüfen Sie die aktuelle Phase und versuchen Sie es erneut.",
+    "title": "Vertriebsphasen",
+    "name": "Phasenname",
+    "guidance": "Wann diese Phase gilt",
+    "color": "Farbe",
+    "face": "Gesicht",
+    "newStage": "Neue Phase",
+    "add": "Phase hinzufügen",
+    "save": "Änderungen speichern",
+    "failed": "Die Änderungen konnten nicht gespeichert werden. Prüfen Sie den Ersatz für jede archivierte Phase und versuchen Sie es erneut.",
+    "all": "Alle Status",
+    "marks": {
+      "uncontacted": "Unkontaktiert",
+      "cold": "Kontaktiert · Kalt",
+      "prospect": "Interessent",
+      "client": "Kunde",
+      "rejected": "Abgelehnt",
+      "cancelled": "Storniert",
+      "other": "Sonstige"
+    },
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "archive": "Phase archivieren",
+    "replace": "Bestehende Zuordnungen verschieben nach",
+    "choose": "Phase auswählen",
+    "unused": "Nur bei ungenutzter Phase archivieren",
+    "conflict": "Die Phasen wurden von einem anderen Administrator geändert. Prüfen Sie die aktuellen Einstellungen unten, bevor Sie Ihren Text erneut übernehmen.",
+    "reapply": "Meinen Text übernehmen",
+    "useLatest": "Aktuelle Einstellungen behalten",
+    "edit": "Vertriebsphasen bearbeiten",
+    "saved": "Phasen gespeichert.",
+    "invalid": "Geben Sie jeder Phase einen Namen und eine Regel. Wenn alle Felder ausgefüllt sind, kürzen Sie die Regeln.",
+    "guidanceFor": "Wann gilt die Phase {{name}}?",
+    "archived": "{{name}} archivieren",
+    "instructions": {
+      "uncontacted": "Der erste Kontaktversuch wurde noch nicht zum Versand angenommen und es hat kein Gespräch begonnen. Recherche und Entwürfe zählen nicht als Kontakt.",
+      "cold": "Der Kontakt ist hergestellt. Es gibt keine aussagekräftigen Anzeichen für Interesse. Eine übliche Empfangsbestätigung allein reicht nicht aus.",
+      "prospect": "Die Person hat Interesse bekundet, um Einzelheiten gebeten oder einem nächsten Schritt zugestimmt.",
+      "client": "Ein Kauf, eine Vereinbarung oder ein anderer verlässlicher Nachweis belegt eine aktive Kundenbeziehung.",
+      "rejected": "Die Person hat das Angebot ausdrücklich abgelehnt oder darum gebeten, nicht mehr kontaktiert zu werden.",
+      "cancelled": "Ein zuvor vereinbarter Verkauf, eine Dienstleistung oder ein Auftrag wurde abgesagt.",
+      "other": "Die Beziehung fällt eindeutig in keine der anderen Phasen. Unsicherheit allein reicht nicht aus."
+    }
+  },
+  "history": {
+    "failed": "Der Versionsverlauf konnte nicht geladen werden.",
+    "itemFailed": "Die Nachricht konnte nicht geöffnet werden.",
+    "agent": "Agent",
+    "person": "Teammitglied",
+    "unknownAuthor": "Autor unbekannt",
+    "unknownTime": "Speicherzeit unbekannt",
+    "compare": "Prüfe die gespeicherte Nachricht unten, bevor du deine Änderungen erneut übernimmst.",
+    "local": "Deine ungespeicherten Änderungen",
+    "reapply": "Meine Änderungen übernehmen",
+    "discard": "Meine Änderungen verwerfen",
+    "title": "Versionsverlauf",
+    "version": "Version {{version}}",
+    "to": "An: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen…",
+    "older": "Ältere Versionen"
+  },
   "tracking": {
     "title": "E-Mail-Tracking",
     "label": "Öffnungen erfassen",
@@ -35,6 +110,8 @@
     "requests": "Aufträge"
   },
   "queue": {
+    "more": "Weitere Nachrichten laden",
+    "unavailable": "Die Nachrichten konnten nicht geladen werden.",
     "count_one": "{{count}} Nachricht",
     "count_other": "{{count}} Nachrichten",
     "requestChip": "Auftrag: {{request}}",
@@ -42,6 +119,8 @@
     "truncated": "Die ersten 500 werden angezeigt. Beantworten Sie diese, um den Rest zu sehen."
   },
   "empty": {
+    "lifecycle": "Keine Nachrichten in dieser Phase entsprechen deinen Filtern.",
+    "openQueue": "Warteschlange öffnen",
     "firstTitle": "Noch nichts zu prüfen",
     "firstBody": "Wenn Sie einen Agenten bitten, Nachrichten vorzubereiten statt sie zu senden – etwa eine Vorstellung für jeden Pub, den er findet –, wartet jede hier mit den Gründen und Belegen des Agenten. Nichts geht hinaus, bevor Sie auf Senden drücken oder sie planen.",
     "to_review": "Alle Nachrichten sind beantwortet. Neue erscheinen hier, sobald Agenten sie vorbereiten.",

@@ -15,7 +15,7 @@ export const readCommsSender = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { anchorId: string; identityId: string; endpointId?: string | undefined; before?: string | undefined },
 ) => {
-  const scope = await loadCommsSenderScope(prisma, actor, input.anchorId, input.identityId, input.endpointId)
+  const scope = await loadCommsSenderScope(prisma, actor, input.anchorId, input.identityId, input.endpointId, 'history')
   if (!scope) return null
   let cursor: z.infer<typeof CursorSchema> | undefined
   if (input.before) {
@@ -50,7 +50,7 @@ export const readCommsSender = async (
         author: 'person', humanAgentTag: false, now: new Date() }), replyLimit: commsReplyLimit(stream.endpoint.provider),
     })),
   }] : [])
-  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page)
+  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor.tenant.teamId)
   // Only conversations actually represented on this page are opened. A later intake is never marked.
   if (page.length) await prisma.$executeRaw(Prisma.sql`
     INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)

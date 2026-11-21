@@ -1,6 +1,7 @@
-import { ConnectedMailComposeInputSchema, OutboxListQuerySchema, OutboxViewSchema } from '@nessie/schemas'
+import { ConnectedMailComposeInputSchema, OutboxListQuerySchema } from '@nessie/schemas'
 import {
-  listOutboxEmailSenders, listOutboxItems, loadOutboxItem, OutboxError, outboxTrackingDisabledBy,
+  listOutboxEmailSenders, readOutboxPage, readOutboxToolHistory, loadOutboxItem,
+    OutboxError, outboxReadableWhere, outboxTrackingDisabledBy,
   updateOutboxItemMessage, type OutboxScope,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -86,21 +87,21 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
         await updateOutboxItemMessage(tx, scope, itemId, { expectedRevision,
           message: { body: row.body, subject: row.subject ?? '', trackOpens } })
         return { itemId, revision: expectedRevision + 1, trackOpens,
-          enabled: trackOpens && !outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled) }
+          enabled: trackOpens && !outboxTrackingDisabledBy(row.endpoint.team.outboxTrackingEnabled) }
       })
     }),
   },
   {
     name: 'nessie_clients_outbox_list', title: 'List Outbox messages', effect: 'read',
     description: 'List one Clients › Outbox list in the selected team: to_review (the default), scheduled, '
-      + 'with_agent (sent back to the agent with a note), sent or skipped. Narrow to one request or the '
-      + 'conversation a message was sent in. Each item has its recipient, words, the agent’s reason and '
-      + 'evidence, and who answered it when. Email edits to From, To and Cc appear on the item. '
-      + '`truncated` says the list holds more than one read returns.',
+      + 'with_agent, sent or skipped. Sent is the waiting list. Use request or conversationId for historical sends, '
+      + 'lifecycle for a stage, and nextCursor for the next page. Give itemId alone to open any authorised item. '
+      + 'With itemId, history lists previous versions, beforeVersion pages them and version opens one saved body.',
     inputSchema: {
-      view: OutboxViewSchema.optional(),
-      request: z.string().uuid().optional().describe('One request’s messages.'),
-      conversationId: z.string().uuid().optional().describe('The message sent in this conversation.'),
+      ...OutboxListQuerySchema.shape,
+      itemId: z.string().uuid().optional(), history: z.boolean().optional(),
+      beforeVersion: z.number().int().positive().max(2147483647).optional(),
+        version: z.number().int().positive().max(2147483647).optional(),
     },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -109,10 +110,24 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
       return clientsCall(async () => {
         const scope = await newsletterScope(context.prisma, context.actorContext)
         if (!scope) return NOT_IN_CLIENTS
-        const query = OutboxListQuerySchema.parse(input)
-        const { rows, truncated } = await listOutboxItems(context.prisma, scope, query)
+        const { itemId, history, beforeVersion, version, ...filters } = input
+        if (itemId !== undefined) {
+          if (Object.values(filters).some(value => value !== undefined) || (history && version !== undefined)
+              || (beforeVersion !== undefined && !history)) throw new Error('Read either a list, one item, or its history')
+          const id = z.string().uuid().parse(itemId)
+          if (history || version !== undefined) {
+            const limits = z.object({ beforeVersion: z.number().int().positive().max(2147483647).optional(),
+              version: z.number().int().positive().max(2147483647).optional() }).parse({ beforeVersion, version })
+            return readOutboxToolHistory(context.prisma, id, outboxReadableWhere(scope), limits)
+          }
+          return readOutboxItem({ personDisplays, prisma: context.prisma }, context.actorContext, scope, id)
+        }
+        if (history || beforeVersion !== undefined || version !== undefined) throw new Error('History requires an itemId')
+        const page = await readOutboxPage(context.prisma, scope, OutboxListQuerySchema.parse(filters))
+        if (!page) throw new Error('This cursor belongs to another list. Start again without it.')
+        const { rows, truncated, nextCursor } = page
         return { items: await outboxItemViews({ personDisplays, prisma: context.prisma }, context.actorContext, scope,
-          rows), truncated }
+          rows), truncated, nextCursor }
       })
     },
   },

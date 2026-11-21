@@ -14,6 +14,13 @@
       "Innstillinger for hele teamet ligger under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Lagrede svar</strong> og <strong>Språk og oversettelse</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Følg en samtale gjennom salgsfasene",
+    "text": [
+      "Åpne livssyklusen i utboksen eller innboksen under Kunder. Bare faser med meldinger vises. Etter første bekreftede sending blir meldingen i utboksen som en kald kontakt. Når kunden svarer, flyttes hele samtalen til innboksen. Der kan du klargjøre en oppfølging som du sjekker i utboksen i gjeldende fase.",
+      "Åpne versjonsloggen under et utkast eller en sendt melding for å lese tidligere versjoner. Teamadministratorer redigerer fasene og instruksjonene under Administrasjon › Kunder › Kunderegister › Salgssyklus. Jev bruker instruksjonene til å klassifisere kundeforholdene."
+    ]
+  },
   "before": {
     "title": "Før du begynner",
     "items": [

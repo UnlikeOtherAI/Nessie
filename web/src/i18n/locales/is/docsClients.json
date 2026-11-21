@@ -14,6 +14,13 @@
       "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Fylgstu með samtali á sölustigunum",
+    "text": [
+      "Opnaðu lífsferilinn í úthólfi eða innhólfi undir Viðskiptavinir. Aðeins stig með skilaboðum sjást. Eftir fyrstu staðfestu sendinguna eru skilaboðin áfram í úthólfinu sem köld tenging. Svar viðskiptavinar flytur allt samtalið í innhólfið. Þar geturðu undirbúið framhaldsskilaboð til yfirferðar í úthólfinu á núverandi stigi.",
+      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin."
+    ]
+  },
   "before": {
     "title": "Áður en þú byrjar",
     "items": [

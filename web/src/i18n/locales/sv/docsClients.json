@@ -14,6 +14,13 @@
       "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Sparade svar</strong> och <strong>Språk och översättning</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Följ ett samtal genom säljfaserna",
+    "text": [
+      "Öppna livscykeln i utkorgen eller inkorgen under Kunder. Bara faser med meddelanden visas. Efter den första bekräftade sändningen ligger meddelandet kvar i utkorgen som en kall kontakt. När kunden svarar flyttas hela samtalet till inkorgen. Där kan du förbereda en uppföljning och granska den i utkorgen i den aktuella fasen.",
+      "Tidigare versioner finns i versionshistoriken under ett utkast eller skickat meddelande. Teamadministratörer ändrar faser och instruktioner under Administration › Kunder › Kundregister › Säljcykel. Jev använder instruktionerna för att klassificera kundrelationerna."
+    ]
+  },
   "before": {
     "title": "Innan du börjar",
     "items": [

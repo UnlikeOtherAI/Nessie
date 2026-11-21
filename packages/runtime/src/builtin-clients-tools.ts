@@ -352,6 +352,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         view: { description: 'Who handles them: all (default), unassigned (no person) or assigned (a person).',
           enum: ['all', 'unassigned', 'assigned'], type: 'string' },
         assignee: { description: 'Only conversations this person (a team person UUID) handles.', type: 'string' },
+        lifecycle: { type: 'string', description: 'Only open conversations at this visible Clients sales stage.' },
         onlyUnreplied: { description: 'Only conversations where the customer is waiting for a reply.',
           type: 'boolean' },
         search: { description: 'Words in the customer’s name, address, handle or the topic.', type: 'string' },

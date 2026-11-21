@@ -39,10 +39,12 @@ export const startCommsMailboxConversation = async (
       || stream.subject !== input.subject || (previous && previous.authorUserId !== input.author.userId))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
+    const outreach = await tx.outboxItem.findFirst({ where: { sendKey: input.idempotencyKey,
+      teamId: endpoint.teamId, organizationId: input.organizationId, status: 'sending' }, select: { id: true } })
     stream ??= await tx.commsStream.create({ data: { endpointId: endpoint.id,
       externalStreamId: 'outbound:' + input.idempotencyKey, customerAddress: input.to, subject: input.subject,
       conversations: { create: { conversation: { create: { organizationId: input.organizationId,
-        topic: input.subject, state: 'waiting_on_customer', assignedUserId: input.author.userId } } } },
+        topic: input.subject, state: 'waiting_on_customer', awaitingFirstReply: Boolean(outreach), assignedUserId: input.author.userId } } } },
     }, include: { conversations: true } })
     return { conversationId: stream.conversations[0]!.conversationId, streamId: stream.id }
   })

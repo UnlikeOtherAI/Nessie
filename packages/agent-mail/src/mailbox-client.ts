@@ -89,6 +89,7 @@ export type MailboxMailConversation = {
     arrivedAt?: string | null
     attachments: { filename: string; contentType: string; sizeBytes: number }[]
     messageId: string | null
+    references?: string[]
     inReplyTo: string | null
   }>
   earlierMessagesMayExist: boolean

@@ -14,6 +14,13 @@
       "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Csatornák</strong>, <strong>Mentett válaszok</strong> és <strong>Nyelvek és fordítás</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "A beszélgetés követése az értékesítési szakaszokban",
+    "text": [
+      "Az Ügyfelek területen nyissa meg az életciklust a kimenő vagy a beérkező üzenetek között. Csak az üzenetet tartalmazó szakaszok láthatók. Az első visszaigazolt küldés után az üzenet hideg kapcsolatként a kimenő üzenetek között marad. Az ügyfél válasza az egész beszélgetést áthelyezi a beérkező üzenetek közé. Ott előkészítheti a következő üzenetet, amelyet az aktuális szakaszban a kimenő üzenetek között ellenőrizhet.",
+      "A korábbi változatokat a piszkozat vagy az elküldött üzenet alatti verzióelőzményekben találja. A csapatadminisztrátorok az Adminisztráció › Ügyfelek › Ügyféladatok › Értékesítési életciklus alatt szerkesztik a szakaszokat és az útmutatásokat. Jev ezek alapján sorolja be a kapcsolatokat."
+    ]
+  },
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [

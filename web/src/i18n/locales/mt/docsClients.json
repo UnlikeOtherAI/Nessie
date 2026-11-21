@@ -14,6 +14,13 @@
       "L-issettjar għat-tim kollu jinsab taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong> u <strong>Lingwi u traduzzjoni</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Segwi konverżazzjoni mill-istadji tal-bejgħ",
+    "text": [
+      "Taħt Klijenti, iftaħ iċ-ċiklu tal-ħajja fil-kaxxa tal-ħruġ jew tad-dħul. Jidhru biss l-istadji li fihom messaġġi. Wara l-ewwel konferma li l-messaġġ intbagħat, jibqa’ fil-kaxxa tal-ħruġ bħala kuntatt kiesaħ. Meta jwieġeb il-klijent, il-konverżazzjoni kollha tmur fil-kaxxa tad-dħul. Hemm tista’ tħejji messaġġ ieħor biex tirrevedih fil-kaxxa tal-ħruġ fl-istadju attwali.",
+      "Il-verżjonijiet preċedenti jinsabu fl-istorja tar-reviżjonijiet taħt l-abbozz jew il-messaġġ mibgħut. L-amministraturi tat-tim ibiddlu l-istadji u l-istruzzjonijiet taħt Amministrazzjoni › Klijenti › Rekords tal-klijenti › Ċiklu tal-bejgħ. Jev juża dawn l-istruzzjonijiet biex jikklassifika r-relazzjonijiet."
+    ]
+  },
   "before": {
     "title": "Qabel ma tibda",
     "items": [

@@ -5,6 +5,7 @@ import {
   outboxAnswerableItems,
   OutboxError,
   outboxItemPeople,
+  resolveOutboxFollowupAnchor,
   outboxItemView,
   outboxSendableEndpoints,
   outboxSenderIdFor,
@@ -19,13 +20,14 @@ import {
 
 import type { RouteDeps } from '../../routes/types.js'
 import { maySendFromCommsEndpoint } from './channel-sender.js'
+import { loadCommsConversationAccess } from './access.js'
 import { humanSmsPrepaid } from './sms-send.js'
 
 /**
- * Clients › Outbox for a signed-in person (docs/standards/clients-outbox.md).
+ * Clients â€º Outbox for a signed-in person (docs/standards/clients-outbox.md).
  * The rules are the `@nessie/team-admin` functions; this adds what only a live
  * request has: the people directory that names who answered, and the
- * person's own session to send as — the same standing the Inbox's new
+ * person's own session to send as â€” the same standing the Inbox's new
  * message checks.
  */
 
@@ -62,8 +64,22 @@ export const outboxItemViews = async (
 export const readOutboxItem = async (
   deps: Pick<OutboxDeps, 'personDisplays' | 'prisma'>, actor: AuthorizedActionContext, scope: OutboxScope,
   id: string,
-): Promise<OutboxItem> =>
-  (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
+): Promise<OutboxItem> => {
+  const row = await loadOutboxItem(deps.prisma, scope, id)
+  const view = (await outboxItemViews(deps, actor, scope, [row]))[0]!
+  const { followupConversationId, followupStreamId, channel } = row
+  if (!followupConversationId || !followupStreamId || (channel !== 'email' && channel !== 'sms')
+    || (row.status !== 'to_review' && row.status !== 'scheduled')) return view
+  const access = await loadCommsConversationAccess(deps.prisma, actor, followupConversationId)
+  if (!access) return view
+  const anchor = await resolveOutboxFollowupAnchor(deps.prisma, {
+    conversationId: followupConversationId, streamId: followupStreamId, channel,
+  })
+  const stale = anchor?.id !== row.followupAnchorMessageId
+    || access.conversation.revision !== row.followupConversationRevision
+    || access.conversation.sendFenceRevision !== row.followupSendFenceRevision
+  return stale ? { ...view, staleFollowupConversationId: followupConversationId } : view
+}
 
 /** The person may send from the item's channel now: the Inbox's own check for a first message. */
 const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,

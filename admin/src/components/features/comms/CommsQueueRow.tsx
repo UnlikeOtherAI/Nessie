@@ -1,4 +1,4 @@
-import { LifecycleStageMark } from './LifecycleStageMark'
+import { LifecycleStagePill } from './LifecycleStagePill'
 import { faRobot } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { ArrowDownLeft } from 'lucide-react'
@@ -13,7 +13,6 @@ import { CommsProviderMark } from './CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort, fullDateLabel, queueDateLabel, unreadBadgeLabel } from './inbox-format'
 import { latestMessagePreview } from './latest-preview'
-import { lifecycleStageTone } from './lifecycle-stage'
 import { customerName } from './provider-names'
 import { queueRowOwner } from './queue-row-owner'
 
@@ -110,16 +109,7 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
           ) : null}
         </span>
         <span className="mt-1 flex h-[18px] min-w-0 items-center gap-2">
-          {stage ? (
-            <span
-              className="comms-stage-pill inline-flex min-w-0 max-w-[55%] shrink-0 items-center gap-1"
-              data-stage-tone={lifecycleStageTone(stage.key)}
-              style={stage.color ? { color: stage.color, backgroundColor: `color-mix(in srgb, ${stage.color} 14%, transparent)` } : undefined}
-              title={t('queue.stageTitle', { stage: stage.label })}
-            >
-              <LifecycleStageMark stage={stage} size={14} /> <span className="truncate">{stage.label}</span>
-            </span>
-          ) : null}
+          {stage && <LifecycleStagePill stage={stage} />}
           {/* An email's subject says what the name does not; a chat's topic is its first words again. */}
           {conversation.provider === 'email' ? (
             <span className="comms-topic-pill min-w-0 truncate">{conversation.conversationCount && conversation.conversationCount > 1

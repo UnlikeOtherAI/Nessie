@@ -14,6 +14,7 @@ import { contactHomePath, standingEndpoint } from './contacts/contact-presentati
 import { identityLinkLabel } from './contacts/IdentityRow'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
+import { ConversationSalesStage } from './ConversationSalesStage'
 
 const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot' } as const
 
@@ -155,6 +156,8 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
           </div>
         )}
       </QueryState>
+      {conversation.data && !conversation.isError && <ConversationSalesStage key={conversationId}
+        conversationId={conversationId} streams={conversation.data.conversation.streams} />}
       <ContactDialogs
         contact={contact}
         onAssigned={() => undefined}
