@@ -139,8 +139,11 @@ test('public link reads and settings rows carry the sharing actor and time', () 
   assert.equal(DocumentPublicLinkReadSchema.safeParse({ link: null, canManage: false, blockedBy: 'unknown' }).success,
     false)
   const entry = { pageId, spaceId, title: 'Price list', createdAt: timestamp, createdByUserId: attachmentId }
-  assert.deepEqual(DocumentPublicLinkListItemSchema.parse(entry), entry)
-  assert.equal(DocumentPublicLinkListItemSchema.safeParse({ ...entry, spaceId: '' }).success, false)
+  for (const opens of [true, false]) {
+    const row = { ...entry, opens }
+    assert.deepEqual(DocumentPublicLinkListItemSchema.parse(row), row)
+  }
+  assert.equal(DocumentPublicLinkListItemSchema.safeParse({ ...entry, opens: true, spaceId: '' }).success, false)
   assert.equal(DocumentPublicLinksSettingSchema.parse(DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING), 'allowed')
   assert.equal(DocumentPublicLinksSettingSchema.parse('off'), 'off')
   assert.equal(DocumentPublicLinksSettingSchema.safeParse(true).success, false)
