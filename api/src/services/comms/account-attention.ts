@@ -1,11 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { visibleCommsTeamIds } from './access.js'
+import { visibleCommsEndpointIds } from './access.js'
 
 /** New customer work for this viewer, aggregated without materializing messages or conversations. */
 export const countCommsAccountAttention = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
-  const teamIds = await visibleCommsTeamIds(prisma, actor)
-  if (teamIds.length === 0) return []
+  const endpointIds = await visibleCommsEndpointIds(prisma, actor)
+  if (endpointIds.length === 0) return []
   return prisma.$queryRaw<Array<{ endpointId: string; count: number }>>(Prisma.sql`
     SELECT endpoint.id::text AS "endpointId", count(DISTINCT conversation.id)::int AS count
     FROM comms_endpoints endpoint
@@ -15,7 +15,7 @@ export const countCommsAccountAttention = async (prisma: PrismaClient, actor: Au
     LEFT JOIN comms_conversation_reads marker ON marker.conversation_id = conversation.id
       AND marker.user_id = ${actor.actor.actorId}::uuid
     WHERE endpoint.organization_id = ${actor.tenant.organizationId}::uuid
-      AND endpoint.team_id = ANY(${teamIds}::uuid[])
+      AND endpoint.id = ANY(${endpointIds}::uuid[])
       AND conversation.organization_id = ${actor.tenant.organizationId}::uuid
       AND conversation.state IN ('needs_reply', 'needs_routing')
       AND message.kind = 'inbound' AND message.provider_deleted_at IS NULL
@@ -27,7 +27,7 @@ export const countCommsAccountAttention = async (prisma: PrismaClient, actor: Au
         JOIN comms_endpoints participant_endpoint ON participant_endpoint.id = participant_stream.endpoint_id
         WHERE participant.conversation_id = conversation.id
           AND (participant_endpoint.organization_id <> ${actor.tenant.organizationId}::uuid
-            OR participant_endpoint.team_id <> ALL(${teamIds}::uuid[]))
+            OR participant_endpoint.id <> ALL(${endpointIds}::uuid[]))
       )
     GROUP BY endpoint.id ORDER BY endpoint.id
   `)

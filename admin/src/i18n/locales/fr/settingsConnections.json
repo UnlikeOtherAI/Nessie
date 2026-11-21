@@ -935,6 +935,8 @@
       "clientsTitle": "Répondre aux clients depuis cette adresse ?",
       "clientsLead": "Ajoutez {{address}} à Clients et votre équipe voit les e-mails de ses clients dans une boîte de réception partagée, où chaque conversation peut être prise en charge, attribuée et traitée.",
       "clientsReadOnly": "Votre équipe voit ses e-mails dans Clients immédiatement. La réponse depuis la boîte de réception Clients est d’abord désactivée ; activez-la avec Activer l’envoi sur la page du canal. Vous pouvez aussi le faire plus tard depuis Clients › Ajouter un canal.",
+      "restrictedClientsLead": "Ajoutez {{address}} à Clients. Vous gérerez le canal et pourrez donner accès à d’autres personnes.",
+      "restrictedClientsReadOnly": "L’envoi est désactivé au départ. Ouvrez le canal pour synchroniser sa boîte de réception et activer l’envoi.",
       "notNow": "Pas maintenant",
       "addToClients": "Ajouter à Clients"
     }

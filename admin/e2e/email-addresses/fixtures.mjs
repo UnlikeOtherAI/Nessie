@@ -13,8 +13,8 @@ import { createOnboardingFixtures } from '../mailbox-onboarding/fixtures.mjs'
 const envelope = (data) => ({ data })
 const now = '2026-10-11T09:00:00.000Z'
 
-export const createEmailAddressFixtures = ({ admin = true, native = false } = {}) => {
-  const base = createOnboardingFixtures()
+export const createEmailAddressFixtures = ({ admin = true, native = false, google = false } = {}) => {
+  const base = createOnboardingFixtures({ google })
   const ids = {
     ...base.ids,
     agentA: '88888888-8888-4888-8888-888888888881',
@@ -134,6 +134,9 @@ export const createEmailAddressFixtures = ({ admin = true, native = false } = {}
     // A member signs in to the same team; only the role differs.
     if (pathname === '/api/auth/me' && !admin) return json(member)
     if (pathname === '/api/teams') return json([team])
+    if (pathname === '/api/comms/endpoints' && method === 'GET') {
+      return json({ endpoints: [], availableMailboxes: [] })
+    }
     // Once connected, the address is the team's mailbox connection; its page reads its controls from it.
     if (pathname === '/api/mailbox-connections' && method === 'GET') {
       return json({ connections: base.connectAttempts.length > 0 ? [connection()] : [] })

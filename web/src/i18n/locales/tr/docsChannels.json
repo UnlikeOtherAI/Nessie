@@ -16,7 +16,7 @@
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Bir kanal eklemek için bir kuruluş sahibi ya da yöneticisi gerekir.",
+      "Ekip üyeleri kontrol ettikleri bir adres için e-posta kanalı ekleyebilir. Diğer kanal türleri için kuruluş sahibi veya yöneticisi gerekir.",
       "Facebook ve Instagram için: Mesajlaşma görevi ile yönettiğiniz bir Facebook Sayfası ve Instagram için o Sayfaya bağlı bir profesyonel hesap.",
       "E-posta için: <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış paylaşılan bir ekip adresi."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Paylaşılan bir e-posta adresini yanıtlayın",
     "steps": [
+      "Kanal eklerken E-posta’yı seçin ve kontrol ettiğiniz bir adresi bağlayın. Gmail için bir uygulama şifresi kullanın. Yeni kanalı yalnızca erişim verdiğiniz kişiler okuyabilir.",
       "<strong>Kanal ekle</strong>’de <strong>E-posta</strong> için <strong>Posta kutusu seç</strong>’e basın, ekibin posta kutusunu seçin ve <strong>Posta kutusu ekle</strong>’ye basın. Ekibin herkesi paylaşılan iletilerini daha sonra okuyabilir.",
       "Kanal <strong>Yalnızca okuma</strong> olarak başlar. Bu adresten artık başka hiçbir şey yanıt vermediğinde, <strong>Nessie’den göndermeye başla</strong> alanını doldurun ve <strong>Göndermeyi etkinleştir</strong>’e basın.",
       "<strong>Gelen postaları şu kişi olarak okur</strong> altında ekipte kalacak birini seçin; Nessie posta kutusunu onun erişimiyle okur."

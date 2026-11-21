@@ -23,7 +23,7 @@ const eligibleAgentWhere = (organizationId: string, teamId: string, userId: stri
 
 const teamHasEmailSender = async (deps: RouteDeps, organizationId: string, teamId: string): Promise<boolean> =>
   Boolean(await deps.prisma.mailboxConnection.findFirst({
-    where: { organizationId, teamId, status: 'active', credential: { isNot: null } },
+    where: { organizationId, teamId, clientsOnly: false, status: 'active', credential: { isNot: null } },
     select: { id: true },
   }))
 

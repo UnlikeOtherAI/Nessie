@@ -161,6 +161,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const availableMailbox = params.source === 'mailbox' && isAdminActor(resolved.context)
       ? await prisma.mailboxConnection.findFirst({ where: {
         id: params.accountId, organizationId: resolved.mailActor.organizationId,
+        clientsOnly: false,
         teamId: { in: await visibleCommsTeamIds(prisma, resolved.context) }, commsEndpoint: null,
       }, select: { id: true, label: true, address: true, teamId: true } }) : null
     if (!rows[0] && !availableMailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mail account is unavailable')

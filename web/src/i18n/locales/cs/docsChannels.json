@@ -16,7 +16,7 @@
   "before": {
     "title": "Než začnete",
     "items": [
-      "Přidání kanálu vyžaduje vlastníka nebo správce organizace.",
+      "Členové týmu mohou přidat e-mailový kanál pro adresu, kterou spravují. Jiné typy kanálů přidává vlastník nebo správce organizace.",
       "Pro Facebook a Instagram: Facebook Page, kterou spravujete s úkolem Zprávy, a u Instagramu profesionální účet propojený s touto Page.",
       "Pro e-mail: sdílená týmová adresa připojená v <strong>Admin</strong> › <strong>E-mailové adresy</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Odpovídejte ze sdílené e-mailové adresy",
     "steps": [
+      "V nabídce Přidat kanál vyberte E-mail a připojte adresu, kterou spravujete. Pro Gmail použijte heslo aplikace. Nový kanál mohou číst jen lidé, kterým udělíte přístup.",
       "V <strong>Přidat kanál</strong> stiskněte u <strong>E-mail</strong> tlačítko <strong>Vybrat schránku</strong>, vyberte týmovou schránku a stiskněte <strong>Přidat schránku</strong>. Všichni v týmu pak mohou číst její sdílené zprávy.",
       "Kanál začíná jako <strong>Pouze pro čtení</strong>. Až z té adresy nic jiného neodpovídá, vyplňte <strong>Začít odesílat z Nessie</strong> a stiskněte <strong>Aktivovat odesílání</strong>.",
       "V části <strong>Přijímané e-maily čte jako</strong> vyberte někoho, kdo v týmu zůstane; Nessie schránku čte s jeho přístupem."

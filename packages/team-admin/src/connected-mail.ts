@@ -118,7 +118,7 @@ export const mailboxForActor = async (
       organizationId: actor.organizationId,
       OR: [
         { ownerUserId: actor.userId },
-        { teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
+        { clientsOnly: false, teamId: actor.teamId, team: { members: { some: { userId: actor.userId } } } },
         ...(authorizeSharedMailboxRead ? [{ teamId: actor.teamId }] : []),
       ],
     },
@@ -166,6 +166,7 @@ export const listConnectedMailAccounts = async (
       where: {
         ...(changed ? { id: changed.id } : {}),
         organizationId: actor.organizationId,
+        clientsOnly: false,
         ownerUserId: actor.userId,
         teamId: actor.teamId,
         provider: 'google',
