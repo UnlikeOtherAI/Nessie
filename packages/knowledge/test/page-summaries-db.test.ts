@@ -29,6 +29,7 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
     await prisma.$disconnect()
   })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Summary fixture' } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Summary team' } })
   const space = await prisma.knowledgeSpace.create({ data: {
     organizationId: organization.id, projectId: project.id, name: 'Documents', createdBy: 'fixture',
   } })
@@ -71,6 +72,8 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   const olderPrivate = await create('Historical private metadata')
   await revision(olderPrivate.id, 1, true)
   await revision(olderPrivate.id, 2, false)
+  const link = await prisma.documentPublicLink.create({ data: { token: randomUUID(),
+    organizationId: organization.id, teamId: team.id, pageId: captioned.id, createdById: privateScope } })
 
   const provider = createNativeKnowledgeProvider(prisma)
   const input = { organizationId: organization.id, spaceId: space.id, disclosureViewer: reader }
@@ -95,6 +98,11 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   const safe = listed.find(page => page.id === captioned.id)
   assert.equal(safe?.title, 'Safe published caption')
   assert.equal(safe?.publishedReadOnly, true)
+  assert.equal(safe?.sharedByLink, true)
+  assert.equal(listed.find(page => page.id === folder.id)?.sharedByLink, false)
+  const publicLinkQueries = statements.filter(sql => sql.includes('"document_public_links"'))
+  assert.equal(publicLinkQueries.length, 1, 'the Finder reads all link flags in the page query')
+  assert.ok(publicLinkQueries[0]?.includes('"knowledge_pages"'))
   assert.equal(safe?.summary, null)
   assert.deepEqual(safe?.labels, [])
   assert.equal(safe?.parentPageId, null, 'private draft placement is not a published caption')
@@ -126,6 +134,12 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
     disclosureViewer: { kind: 'denied' } }), [])
   const full = await provider.getPage(organization.id, captioned.id)
   assert.equal(full?.latestVersion?.body, '<p>Secret draft bytes</p>', 'the detail reader remains full fidelity')
+  assert.equal(full?.sharedByLink, true)
+  await prisma.documentPublicLink.update({ where: { id: link.id }, data: { revokedAt: new Date() } })
+  assert.equal((await provider.getPage(organization.id, captioned.id))?.sharedByLink, false)
+  const [revokedSummary] = await listNativePageSummaries(prisma, { organizationId: organization.id,
+    pageIds: [captioned.id], disclosureViewer: reader })
+  assert.equal(revokedSummary?.sharedByLink, false)
 
   // A larger space keeps every entitled row; the metadata projection is not a
   // silent row cap, and its query count does not grow by one history per page.

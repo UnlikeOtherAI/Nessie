@@ -16,10 +16,10 @@ import {
   isPublicDocumentImage, projectSharedMarkdown, publicDocumentProjection, publicLinkPageInclude,
   readPublicDocumentContent, type PublicLinkPage,
 } from './document-public-link-content.js'
-import { resolveDocumentPublicOrigin, sharedDocumentBrand } from './document-public-link-address.js'
+import { documentPublicAdminOrigin, resolveDocumentPublicOrigin, sharedDocumentBrand } from './document-public-link-address.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-links.js'
 
-export { isPublicDocumentImage, projectSharedMarkdown, sharedDocumentBrand }
+export { documentPublicAdminOrigin, isPublicDocumentImage, projectSharedMarkdown, sharedDocumentBrand }
 
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/
 const rowWhere = ({ organizationId, teamId }: PublicLinkTeam): Prisma.DocumentPublicLinkWhereInput => ({
@@ -140,12 +140,14 @@ export const listDocumentPublicLinks = async (
     include: { page: { include: publicLinkPageInclude } },
   })
   const allowed = await documentPublicLinksAllowed(db, scope)
-  return Promise.all(links.map(async ({ pageId, createdAt, createdById, page }) => ({
-    pageId, spaceId: page.spaceId, createdAt: createdAt.toISOString(), createdByUserId: createdById,
-    title: publicDocumentProjection(page)?.title ?? '',
-    opens: allowed && !publicLinkPageBlock(page) && linkFollowsPage(page, createdById)
-      && Boolean(await readPublicDocumentContent(db, page)),
-  })))
+  return Promise.all(links.map(async ({ pageId, createdAt, createdById, page }) => {
+    const notOpening: DocumentPublicLinkListItem['notOpening'] = !allowed ? 'policy'
+      : publicLinkPageBlock(page) ? 'sensitivity'
+      : !linkFollowsPage(page, createdById) ? isPersonalKnowledgeSpace(page.space) ? 'owner' : 'sensitivity'
+      : await readPublicDocumentContent(db, page) ? null : 'sensitivity'
+    return { pageId, spaceId: page.spaceId, createdAt: createdAt.toISOString(), createdByUserId: createdById,
+      title: publicDocumentProjection(page)?.title ?? '', opens: notOpening === null, notOpening }
+  }))
 }
 
 const publicLinkInclude = {

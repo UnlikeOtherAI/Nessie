@@ -19,6 +19,7 @@ export const DocumentPublicLinkListItemSchema = DocumentPublicLinkSchema.omit({ 
   spaceId: z.string().uuid(),
   title: z.string(),
   opens: z.boolean(),
+  notOpening: z.enum(['policy', 'sensitivity', 'owner']).nullable(),
 }).strict()
 export type DocumentPublicLinkListItem = z.infer<typeof DocumentPublicLinkListItemSchema>
 
@@ -46,7 +47,8 @@ export type DocumentPublicLinkErrorCode = (typeof DOCUMENT_PUBLIC_LINK_ERROR_COD
 
 export const DOCUMENT_PUBLIC_LINK_PATHS = {
   page: (token: string) => `/shared/${token}`,
-  api: (token: string) => `/api/shared-documents/${token}`,
+  api: (token: string, host?: string) =>
+    `/api/shared-documents/${token}${host === undefined ? '' : `?${new URLSearchParams({ host })}`}`,
   content: (token: string) => `/api/shared-documents/${token}/content`,
   attachment: (token: string, attachmentId: string) => `/api/shared-documents/${token}/attachments/${attachmentId}`,
   logo: (token: string) => `/api/shared-documents/${token}/logo`,

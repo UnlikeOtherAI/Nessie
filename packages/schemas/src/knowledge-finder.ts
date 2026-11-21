@@ -120,6 +120,7 @@ export const KnowledgeVirtualRowSchema = z.object({
   createdBy: NonEmptyStringSchema,
   createdAt: NonEmptyStringSchema,
   updatedAt: NonEmptyStringSchema,
+  sharedByLink: z.boolean().optional(),
   indexing: KnowledgeIndexingStateSchema,
   home: KnowledgeHomeSchema,
 })
