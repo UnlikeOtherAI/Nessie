@@ -42,10 +42,11 @@ databaseTest('a sourced reply the inbox lists can be marked read with the reques
   await prisma.organizationMember.createMany({ data: [reader, author].map((user) => ({
     organizationId: organization.id, userId: user.id, role: 'member',
   })) })
+  const joinedAt = new Date('2026-11-09T00:00:00Z')
   const channel = await prisma.channel.create({ data: {
     label: `c-${suffix}`, slug: `c-${suffix.slice(0, 8)}`, organizationId: organization.id,
     projectId: project.id, teamId: team.id, type: 'standard', visibility: 'public',
-    members: { create: [{ userId: reader.id }, { userId: author.id }] },
+    members: { create: [{ userId: reader.id, createdAt: joinedAt }, { userId: author.id }] },
   } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const agent = await prisma.agent.create({ data: {
@@ -107,7 +108,7 @@ databaseTest('a sourced reply the inbox lists can be marked read with the reques
   await prisma.organizationMember.create({ data: {
     organizationId: organization.id, userId: outsider.id, role: 'member',
   } })
-  await prisma.channelMember.create({ data: { channelId: channel.id, userId: outsider.id } })
+  await prisma.channelMember.create({ data: { channelId: channel.id, userId: outsider.id, createdAt: joinedAt } })
   assert.equal(await markThreadRead(prisma, {
     organizationId: organization.id, teamId: team.id,
     rootMessageId: root.id, lastReadMessageId: reply.id, threadId: thread.id, userId: outsider.id,

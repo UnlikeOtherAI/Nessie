@@ -3,7 +3,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
-      "Abra <strong>Mensagens por ler</strong> em <strong>Canais</strong> para ver as mensagens incluídas na contagem do separador.",
+      "Abra <strong>Mensagens por ler</strong> em <strong>Canais</strong> para ver as mensagens incluídas na contagem do separador. Só são contabilizadas as mensagens não lidas dos canais de que faz parte. Sempre que entra num canal, a contagem de mensagens não lidas começa do zero.",
       "Em <strong>Canais</strong>, cada secção recolhida mostra o número total de itens por ler que contém.",
       "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",
       "<strong>Assistente Pessoal</strong> no menu da esquerda é a conversa com o seu próprio assistente. Peça ao seu assistente para procurar uma pessoa na lista atual de membros da equipa.",

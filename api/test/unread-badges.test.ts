@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { loadChannelUnreadCount, loadUnreadCountsByThread, loadUnreadReplyCounts } from '@nessie/team-admin'
 import { markThreadRead } from '../src/services/message-read-state.js'
+import { listUnreadChannelMessages } from '../src/services/unread-direct-messages.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'
 import { seed } from './disclosure-read-fixtures.js'
 import { loadPushBadgeCount } from '../../worker/src/control/push-badge.js'
@@ -20,6 +21,10 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
     await prisma.$disconnect()
   })
   const at = new Date('2026-09-30T10:00:00Z')
+  const member = { userId: s.outsiderId, channelId: s.channelId }
+  await prisma.channelMember.update({ where: { channelId_userId: member }, data: {
+    createdAt: new Date(at.getTime() - 1000),
+  } })
   const rootA = await prisma.message.create({ data: {
     id: 'ffffffff' + randomUUID().slice(8),
     threadId: s.threadId, role: 'user', userId: s.insiderId, content: 'Root A', createdAt: at, replyCount: 2,
@@ -91,4 +96,23 @@ databaseTest('chat reads leave badges only on live unread replies and clear only
   await markThreadRead(prisma, { ...input, threadId: legacyThread.id })
   assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0,
     'the legacy timestamp baseline cannot become new unread activity when the main chat opens')
+  await prisma.message.create({ data: { threadId: s.threadId, role: 'assistant', content: 'Before leaving' } })
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
+  await prisma.channelMember.delete({ where: { channelId_userId: member } })
+  const viewer = { ...badgeInput, teamId: s.teamId }
+  assert.deepEqual(await listUnreadChannelMessages(prisma, viewer), [])
+  assert.deepEqual(await listUnreadChannelMessages(prisma, viewer, s.channelId), [])
+  assert.equal((await counts()).size, 0)
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
+  assert.equal((await loadUnreadReplyCounts(prisma, [rootA.id], s.outsiderId)).size, 0)
+  assert.equal(await loadPushBadgeCount(prisma, badgeInput), 0)
+  await prisma.channelMember.create({ data: member })
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 0)
+  const newReply = await prisma.message.create({ data: {
+    threadId: s.threadId, rootMessageId: rootA.id, role: 'assistant', content: 'After rejoining',
+  } })
+  assert.equal((await loadUnreadReplyCounts(prisma, [rootA.id], s.outsiderId)).get(rootA.id), 1)
+  assert.equal(await loadChannelUnreadCount(prisma, s.channelId, s.outsiderId), 1)
+  assert.equal(await loadPushBadgeCount(prisma, badgeInput), 1)
+  assert.equal((await listUnreadChannelMessages(prisma, viewer))[0]?.latestMessage.content, newReply.content)
 })

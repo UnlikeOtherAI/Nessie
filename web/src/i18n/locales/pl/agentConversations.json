@@ -3,7 +3,7 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
-      "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie.",
+      "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie. Liczą się tylko nieprzeczytane wiadomości z kanałów, do których należysz. Za każdym razem, gdy dołączasz do kanału, licznik nieprzeczytanych wiadomości zaczyna od zera.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
