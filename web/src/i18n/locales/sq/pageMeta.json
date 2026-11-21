@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Klientë dhe porosi të reja",
+      "title": "Ne gjejmë porositë. Shitësit tuaj i fitojnë.",
+      "summary": "Agjentët tanë të shitjeve me IA ndjekin çdo tender dhe çdo blerës në tregun tuaj, bëjnë kontaktin, rikontaktojnë kur nuk ka përgjigje dhe caktojnë takimin. Shitësi juaj vjen me një përmbledhje të plotë."
+    },
     "sales": {
       "navLabel": "Departamenti i shitjeve",
       "title": "Departamenti juaj i shitjeve, me agjentë që bëjnë punën paraprake",

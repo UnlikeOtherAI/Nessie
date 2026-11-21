@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Neukunden und Aufträge",
+      "title": "Wir finden die Aufträge. Ihr Vertrieb gewinnt sie.",
+      "summary": "Unsere KI-Vertriebsagenten beobachten jede Ausschreibung und jeden Käufer in Ihrem Markt, nehmen Kontakt auf, fassen nach und vereinbaren den Termin. Ihr Vertriebsmitarbeiter kommt mit einem vollständigen Briefing."
+    },
     "sales": {
       "navLabel": "Vertrieb",
       "title": "Ihr Vertriebsteam – Agenten übernehmen die Vorarbeit",

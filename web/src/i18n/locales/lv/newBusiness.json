@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Jauni pasūtījumi",
+    "lines": [
+      "Mēs atrodam pasūtījumus.",
+      "Jūsu pārdevēji tos iegūst."
+    ],
+    "cta": "Sazinieties ar mums",
+    "how": "Kā tas darbojas",
+    "proof": "Šādi B2B pārdošanu jau veicam vienai no Eiropas lielākajām automobiļu grupām."
+  },
+  "why": {
+    "kicker": "Kāpēc tas darbojas",
+    "title": "Tas, kam pārdošanas komandai nepietiek laika.",
+    "text": "Labs pārdevējs var kārtīgi sekot dažiem desmitiem pircēju. Mūsu aģenti seko visiem, katru dienu, un nekad neaizmirst atbildēt.",
+    "points": {
+      "tenders": {
+        "title": "Katrs konkurss tā publicēšanas dienā",
+        "text": "Valsts portāli, pašvaldību vietnes, uzņēmumu iepirkumu lapas un nozares prese jebkurā valstī un jebkurā valodā."
+      },
+      "buyers": {
+        "title": "Katrs pircējs jūsu tirgū",
+        "text": "Ne izlase un ne nopirkts saraksts: katrs uzņēmums, kas varētu pirkt no jums, ar to, ko tas pērk tagad un no kā."
+      },
+      "first": {
+        "title": "Pirmie ar atbildi",
+        "text": "Kad pircējs lūdz cenu vai atveras konkurss, pirmā atbilde tiek sagatavota tajā pašā dienā, lai jūsu komanda to pārbauda. Tā jūs varat atbildēt pirmie."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Kā tas darbojas",
+    "title": "No tirgus līdz tikšanās reizei piecos soļos.",
+    "text": "Aģents ir MI pārdevējs ar savu e-pasta adresi un tālruņa numuru. Aģentus mēs iestatām un vadām kopā ar jūsu pārdošanas komandu.",
+    "steps": [
+      {
+        "title": "Jūs nosaucat tirgu",
+        "text": "Pastāstiet, ko pārdodat un kas to pērk. Kopā izvēlamies valstis, pircējus un konkursu portālus, ko vērot."
+      },
+      {
+        "title": "Aģenti to vēro",
+        "text": "Katru dienu tie lasa jaunos konkursus, pieprasījumus un ziņas par katru pircēju jūsu sarakstā."
+      },
+      {
+        "title": "Atrod ceļu pie pircēja",
+        "text": "Katrai iespējai noskaidro, kurš lemj, ko pirka iepriekš un kāda pieeja visdrīzāk saņems atbildi."
+      },
+      {
+        "title": "Sazinās ar pircēju",
+        "text": "Pa e-pastu, ar īsziņām un sociālajos tīklos, sākot ar jūsu apstiprinātu ziņu. Uz katru atbildi atbild, ja atbildes nav, raksta vēlreiz."
+      },
+      {
+        "title": "Jūs saņemat tikšanos",
+        "text": "Kad pircējs ir gatavs sarunai, aģents vienojas par tikšanos ar jūsu pārdevēju un uzraksta kopsavilkumu."
+      }
+    ],
+    "channels": {
+      "label": "Kā aģenti sazinās ar cilvēkiem",
+      "email": "E-pasts",
+      "text": "Īsziņa",
+      "social": "Sociālie tīkli",
+      "soon": "Drīzumā",
+      "whatsapp": "WhatsApp",
+      "calls": "Tālruņa zvani"
+    }
+  },
+  "handover": {
+    "kicker": "Ko saņem jūsu pārdevējs",
+    "title": "“Man ir silts potenciālais klients jums.”",
+    "text": "Pircējs ir ieinteresēts, un tikšanās ir piedāvāta. Viss, ko aģents uzzināja ceļā, ir kopsavilkumā.",
+    "example": "Piemērs",
+    "thread": {
+      "label": "Ziņa, ko saņem jūsu pārdevējs",
+      "role": "Pārdošanas aģents",
+      "offer": "Man ir silts potenciālais klients jums. Northway Group vēlas cenu nākamā gada pasūtījumam, un viņu iepirkumu direktore piekritusi tikties. Vai derētu pirmdien plkst. 10:00?",
+      "accept": "Jā. Ieplānojiet.",
+      "booked": "Ieplānots un ierakstīts jūsu kalendārā. Kopsavilkums pievienots.",
+      "chip": "Ieplānots: pirmdien plkst. 10:00"
+    },
+    "brief": {
+      "title": "Tikšanās kopsavilkums",
+      "when": "Pirmdien plkst. 10:00",
+      "rows": [
+        {
+          "label": "Ar ko tiksieties",
+          "text": "Dana Whitfield, iepirkumu direktore. Lielus pasūtījumus apstiprina finanšu direktors."
+        },
+        {
+          "label": "Kas viņiem vajadzīgs",
+          "text": "Jauns piegādātājs nākamā gada pasūtījumam. Pašreizējais piegādātājs divreiz kavējis piegādi."
+        },
+        {
+          "label": "Kas ir pateikts",
+          "text": "Četri e-pasti un divas īsziņas trīs nedēļu laikā. Viņa divreiz jautājusi par piegādes termiņiem."
+        },
+        {
+          "label": "Ko gaidīt",
+          "text": "Cena tiks pieminēta, jo tagad viņi maksā mazāk. Uzvarēsiet ar piegādi."
+        },
+        {
+          "label": "Ko ņemt līdzi",
+          "text": "Savu piegāžu rādītājus un divus klientus, kuriem viņa var piezvanīt."
+        }
+      ],
+      "source": "Uzrakstījis aģents, pamatojoties uz visu sarunu un savu izpēti."
+    },
+    "after": "Jūsu pārdevējs veic to, ko var tikai cilvēks: tikšanos."
+  },
+  "control": {
+    "kicker": "Lēmumi paliek jums",
+    "title": "Nekas netiek teikts jūsu vārdā bez jūsu piekrišanas.",
+    "text": "Aģenti strādā jūsu pārdošanas komandai vietā, kur jūsu cilvēki redz visu, ko tie dara.",
+    "points": [
+      "Pieeju un katru piedāvājumu jūs apstiprināt, pirms tie tiek nosūtīti.",
+      "Katra aģentu nosūtītā un saņemtā ziņa ir pieejama jūsu komandas ierakstos.",
+      "Pircējs, kas lūdz cilvēku, to saņem kopā ar visu vēsturi."
+    ],
+    "note": "Aģenti strādā Nessie, darba vidē, ko jūsu cilvēki dala ar aģentiem. <sales>Skatiet, kā Nessie darbojas pārdošanas nodaļa</sales>."
+  },
+  "cases": {
+    "kicker": "Jūsu uzņēmumā",
+    "title": "Tas darbojas jebkurā nozarē.",
+    "text": "Aģentiem jāzina divas lietas: ko pārdodat un kas to pērk. Daži piemēri:",
+    "items": {
+      "tenders": {
+        "title": "Ražotājs, kas pārdod konkursos",
+        "text": "Katrs publiskais konkurss tam, ko ražojat, katrā valstī, uz kuru piegādājat, tiek izlasīts tā publicēšanas dienā."
+      },
+      "brewery": {
+        "title": "Alus darītava",
+        "text": "Katrs valsts krogs, bārs un restorāns, kas varētu liet jūsu alu, tiek atrasts, izpētīts un saņem piedāvājumu."
+      },
+      "architects": {
+        "title": "Arhitektūras birojs",
+        "text": "Katra pašvaldība un 500 lielākie uzņēmumi tiek vēroti, meklējot projektus, kuriem varat pieteikties."
+      },
+      "chemicals": {
+        "title": "Ķīmijas ražotājs",
+        "text": "Katra rūpnīca, kas izmanto jūsu produkciju, un datums, kad tai jāatjauno piegādes līgums."
+      },
+      "metal": {
+        "title": "Vietējā metālapstrādes darbnīca",
+        "text": "Katrs būvnieks, inženierijas uzņēmums un rūpnīca stundas braucienā, kam jāgriež, jāliec vai jātināt metāls."
+      },
+      "yours": {
+        "title": "Jūsu uzņēmums",
+        "text": "Nav šajā sarakstā? Tas darbojas tāpat visur, kur jūsu pircēji ir uzņēmumi, pašvaldības vai valsts iestādes.",
+        "cta": "Sazinieties ar mums"
+      }
+    }
+  },
+  "final": {
+    "title": "Ko aģenti atrastu jums?",
+    "text": "Pastāstiet, ko pārdodat un kas to pērk. Mēs parādīsim, ko tie vērotu un ko saņemtu jūsu pārdevēji.",
+    "cta": "Sazinieties ar mums",
+    "reply": "Katru ziņu izlasa kāds no mūsu komandas, un atbilde nāk pa e-pastu. Varat rakstīt arī uz <email/>.",
+    "maker": "Nessie izstrādā un vada Eiropas uzņēmums UnlikeOtherAI. <eu>Kur atrodas jūsu dati</eu>."
+  }
+}

@@ -51,6 +51,7 @@
   "see": {
     "title": "Mira-ho en el teu ofici",
     "text": "La pàgina de la <brewery>cervesseria</brewery> segueix una estratègia primer per SMS a cada pub del país; les pàgines de l'<architects>estudi d'arquitectura</architects> i del <builders>constructor</builders> vigilen consells i licitacions; la pàgina de <recruiters>reclutament</recruiters> recerca candidats durant la nit. Els mateixos mecanismes funcionen als <crm>CRM, números de telèfon i bústies compartides</crm>.",
+    "done": "Prefereixes que ho portem amb tu? <newBusiness>Mira com trobem la feina i donem reunions als teus venedors</newBusiness>.",
     "cta": "Sol·licita una invitació"
   }
 }

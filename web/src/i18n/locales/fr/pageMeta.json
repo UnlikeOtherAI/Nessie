@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nouvelles affaires",
+      "title": "Nous trouvons les marchés. Vos commerciaux les remportent.",
+      "summary": "Nos agents commerciaux IA surveillent chaque appel d’offres et chaque acheteur de votre marché, prennent contact, relancent et fixent le rendez-vous. Votre commercial arrive avec une fiche complète."
+    },
     "sales": {
       "navLabel": "Service commercial",
       "title": "Votre service commercial, avec des agents qui font le travail préparatoire",

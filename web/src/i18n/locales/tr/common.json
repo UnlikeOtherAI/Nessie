@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Çözümler",
       "items": {
+        "newBusiness": {
+          "label": "Yeni iş kazanımı",
+          "summary": "Pazarınızdaki her ihaleyi ve alıcıyı izleriz; satış ekibiniz hazır toplantılar alır."
+        },
         "sales": {
           "label": "Satış departmanı",
           "summary": "Potansiyel müşteri listeleri, ilk temas ve takipler ajanlar tarafından yapılır; sıcak adaylar ekibinize aktarılır."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Çözümler",
+      "newBusiness": "Yeni iş kazanımı",
       "sales": "Satış departmanı",
       "crm": "CRM ve müşteri kanalları",
       "employees": "Dijital çalışanlar",

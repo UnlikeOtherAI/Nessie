@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nya affärer",
+      "title": "Vi hittar jobben. Dina säljare vinner dem.",
+      "summary": "Våra AI-säljagenter bevakar varje upphandling och varje köpare på din marknad, tar kontakt, följer upp och bokar mötet. Din säljare kommer till mötet med ett komplett underlag."
+    },
     "sales": {
       "navLabel": "Säljavdelning",
       "title": "Din säljavdelning, med agenter som sköter grovjobbet",

@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Lösningar",
       "items": {
+        "newBusiness": {
+          "label": "Nya affärer",
+          "summary": "Vi bevakar varje upphandling och köpare på din marknad; dina säljare får bokade möten."
+        },
         "sales": {
           "label": "Säljavdelning",
           "summary": "Kundlistor, första kontakt och uppföljning av agenter; varma leads till dina medarbetare."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Lösningar",
+      "newBusiness": "Nya affärer",
       "sales": "Säljavdelning",
       "crm": "CRM och kundkanaler",
       "employees": "Digitala medarbetare",

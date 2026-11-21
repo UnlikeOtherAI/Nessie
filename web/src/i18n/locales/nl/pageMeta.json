@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nieuwe opdrachten winnen",
+      "title": "Wij vinden de opdrachten. Jouw verkopers winnen ze.",
+      "summary": "Onze AI-verkoopagents volgen elke aanbesteding en elke koper in jouw markt, nemen contact op, volgen op en plannen het gesprek. Jouw verkoper komt binnen met een volledige briefing."
+    },
     "sales": {
       "navLabel": "Salesafdeling",
       "title": "Je salesafdeling, met agents die het voorwerk doen",

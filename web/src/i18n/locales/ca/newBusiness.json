@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nous clients",
+    "lines": [
+      "Nosaltres trobem la feina.",
+      "Els teus venedors la guanyen."
+    ],
+    "cta": "Parla amb nosaltres",
+    "how": "Mira com funciona",
+    "proof": "Ja portem així les vendes B2B d’un dels grups automobilístics més grans d’Europa."
+  },
+  "why": {
+    "kicker": "Per què funciona",
+    "title": "El que cap equip de vendes té temps per fer.",
+    "text": "Un bon venedor pot seguir bé unes quantes desenes de compradors. Els nostres agents els segueixen tots, cada dia, i mai no s’obliden de respondre.",
+    "points": {
+      "tenders": {
+        "title": "Cada licitació, el dia que es publica",
+        "text": "Portals de les administracions, webs d’ajuntaments, pàgines de compres d’empreses i premsa sectorial, en qualsevol país i en qualsevol idioma."
+      },
+      "buyers": {
+        "title": "Cada comprador del teu mercat",
+        "text": "No una mostra ni una llista comprada: cada empresa que et podria comprar, amb el que compra avui i a qui."
+      },
+      "first": {
+        "title": "Els primers a respondre",
+        "text": "Quan un comprador demana un preu o s’obre una licitació, el mateix dia es redacta una primera resposta perquè el teu equip la revisi, i així pots ser el primer a respondre."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Com funciona",
+    "title": "Del mercat a la reunió, en cinc passos.",
+    "text": "Un agent és un venedor d’IA amb el seu propi correu electrònic i número de telèfon. Nosaltres configurem els agents i els gestionem amb el teu equip de vendes.",
+    "steps": [
+      {
+        "title": "Tu poses nom al mercat",
+        "text": "Explica’ns què vens i qui ho compra. Junts triem els països, els compradors i els portals de licitacions que vigilarem."
+      },
+      {
+        "title": "Els agents el vigilen",
+        "text": "Cada dia llegeixen les noves licitacions, les consultes i les notícies de cada comprador de la teva llista."
+      },
+      {
+        "title": "Troben l’entrada",
+        "text": "Per a cada oportunitat esbrinen qui decideix, què s’ha comprat abans i l’enfocament que té més possibilitats d’obtenir resposta."
+      },
+      {
+        "title": "Hi contacten",
+        "text": "Per correu electrònic, SMS i xarxes socials, començant amb un missatge que has aprovat. Cada resposta es contesta i, quan ningú respon, tornen a escriure."
+      },
+      {
+        "title": "Tu reps la reunió",
+        "text": "Quan el comprador està a punt per parlar, l’agent concerta la reunió amb el teu venedor i redacta l’informe."
+      }
+    ],
+    "channels": {
+      "label": "Com arriben els agents a les persones",
+      "email": "Correu electrònic",
+      "text": "SMS",
+      "social": "Xarxes socials",
+      "soon": "Properament",
+      "whatsapp": "WhatsApp",
+      "calls": "Trucades de telèfon"
+    }
+  },
+  "handover": {
+    "kicker": "El que rep el teu venedor",
+    "title": "«Tinc un client potencial calent per a tu.»",
+    "text": "El comprador està interessat i la reunió està proposada. Tot el que l’agent ha après pel camí és a l’informe.",
+    "example": "Exemple",
+    "thread": {
+      "label": "El missatge que rep el teu venedor",
+      "role": "Agent de vendes",
+      "offer": "Tinc un client potencial calent per a tu. Northway Group vol un preu per a la comanda de l’any vinent, i la seva directora de compres ha acceptat una reunió. Et va bé dilluns a les 10:00?",
+      "accept": "Sí. Concerta-la.",
+      "booked": "Concertada, i ja és al teu calendari. L’informe va adjunt.",
+      "chip": "Concertada: dilluns a les 10:00"
+    },
+    "brief": {
+      "title": "Informe de la reunió",
+      "when": "Dilluns a les 10:00",
+      "rows": [
+        {
+          "label": "Amb qui et reuneixes",
+          "text": "Dana Whitfield, directora de compres. Les comandes grans les aprova el director financer."
+        },
+        {
+          "label": "El que necessita",
+          "text": "Un proveïdor nou per a la comanda de l’any vinent. L’actual ha lliurat tard dues vegades."
+        },
+        {
+          "label": "El que s’ha dit",
+          "text": "Quatre correus i dos SMS en tres setmanes. Ha preguntat dues vegades pels terminis de lliurament."
+        },
+        {
+          "label": "El que cal esperar",
+          "text": "Sortirà el preu, perquè avui paguen menys. El lliurament és on guanyes."
+        },
+        {
+          "label": "El que has de portar",
+          "text": "El teu historial de lliuraments i dos clients als quals pot trucar."
+        }
+      ],
+      "source": "Redactat per l’agent a partir de tota la conversa i de la seva pròpia recerca."
+    },
+    "after": "El teu venedor fa la part que només pot fer una persona: la reunió."
+  },
+  "control": {
+    "kicker": "Tu manes",
+    "title": "No es diu res en nom teu sense el teu vistiplau.",
+    "text": "Els agents treballen per al teu equip de vendes, en un lloc on la teva gent veu tot el que fan.",
+    "points": [
+      "Aproves l’enfocament i cada oferta abans que surti.",
+      "Cada missatge que els agents envien i reben queda registrat per al teu equip.",
+      "Un comprador que demana parlar amb una persona la té, amb tot l’historial."
+    ],
+    "note": "Els agents treballen a Nessie, l’espai de treball que la teva gent comparteix amb ells. <sales>Mira com funciona un departament de vendes a Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "Al teu negoci",
+    "title": "Funciona en qualsevol sector.",
+    "text": "Els agents només necessiten saber dues coses: què vens i qui ho compra. Alguns exemples:",
+    "items": {
+      "tenders": {
+        "title": "Un fabricant que ven per licitació",
+        "text": "Cada licitació pública del que fabriques, a cada país on lliures, llegida el dia que es publica."
+      },
+      "brewery": {
+        "title": "Una cervesera",
+        "text": "Els agents troben, estudien i fan una oferta a cada pub, bar i restaurant del país que podria servir la teva cervesa."
+      },
+      "architects": {
+        "title": "Un estudi d’arquitectura",
+        "text": "Cada ajuntament i les 500 empreses més grans són vigilats per detectar projectes als quals pots presentar-te."
+      },
+      "chemicals": {
+        "title": "Un productor de productes químics",
+        "text": "Cada fàbrica que fa servir el que produeixes i la data en què es renova el seu contracte de subministrament."
+      },
+      "metal": {
+        "title": "Un taller metal·lúrgic local",
+        "text": "Cada constructor, enginyeria i fàbrica a una hora amb cotxe que necessita metall tallat, doblegat o soldat."
+      },
+      "yours": {
+        "title": "El teu negoci",
+        "text": "No és a la llista? Funciona igual allà on els teus compradors siguin empreses, ajuntaments o organismes públics.",
+        "cta": "Parla amb nosaltres"
+      }
+    }
+  },
+  "final": {
+    "title": "Què trobarien els agents per a tu?",
+    "text": "Explica’ns què vens i qui ho compra. T’ensenyarem què vigilarien i què rebrien els teus venedors.",
+    "cta": "Parla amb nosaltres",
+    "reply": "Una persona del nostre equip llegeix cada missatge i respon per correu electrònic. També pots escriure a <email/>.",
+    "maker": "Nessie la creen i la gestionen UnlikeOtherAI, una empresa europea. <eu>On són les teves dades</eu>."
+  }
+}

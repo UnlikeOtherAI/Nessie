@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nouvelles affaires",
+    "lines": [
+      "Nous trouvons les marchés.",
+      "Vos commerciaux les remportent."
+    ],
+    "cta": "Parlons-en",
+    "how": "Voir comment ça marche",
+    "proof": "Nous assurons déjà ainsi les ventes B2B de l’un des plus grands groupes automobiles d’Europe."
+  },
+  "why": {
+    "kicker": "Pourquoi ça marche",
+    "title": "Ce qu’aucune équipe commerciale n’a le temps de faire.",
+    "text": "Un bon commercial peut suivre correctement quelques dizaines d’acheteurs. Nos agents les suivent tous, chaque jour, et n’oublient jamais de répondre.",
+    "points": {
+      "tenders": {
+        "title": "Chaque appel d’offres, le jour de sa publication",
+        "text": "Portails publics, sites des collectivités, pages d’achats des entreprises et presse spécialisée, dans tous les pays et toutes les langues."
+      },
+      "buyers": {
+        "title": "Chaque acheteur de votre marché",
+        "text": "Ni un échantillon ni une liste achetée : chaque entreprise susceptible de vous acheter, avec ce qu’elle achète aujourd’hui et à qui."
+      },
+      "first": {
+        "title": "Les premiers à répondre",
+        "text": "Quand un acheteur demande un prix ou qu’un appel d’offres s’ouvre, une première réponse est rédigée le jour même pour que votre équipe la vérifie ; vous pouvez ainsi répondre le premier."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Comment ça marche",
+    "title": "D’un marché à un rendez-vous, en cinq étapes.",
+    "text": "Un agent est un commercial IA, avec sa propre adresse e-mail et son propre numéro de téléphone. Nous mettons les agents en place et les pilotons avec votre équipe commerciale.",
+    "steps": [
+      {
+        "title": "Vous nommez le marché",
+        "text": "Dites-nous ce que vous vendez et qui l’achète. Ensemble, nous choisissons les pays, les acheteurs et les portails d’appels d’offres à surveiller."
+      },
+      {
+        "title": "Les agents le surveillent",
+        "text": "Chaque jour, ils lisent les nouveaux appels d’offres, les demandes et les actualités de chaque acheteur de votre liste."
+      },
+      {
+        "title": "Ils trouvent la porte d’entrée",
+        "text": "Pour chaque opportunité, ils identifient qui décide, ce qui a été acheté avant et l’approche la plus susceptible d’obtenir une réponse."
+      },
+      {
+        "title": "Ils prennent contact",
+        "text": "Par e-mail, SMS et réseaux sociaux, en commençant par un message que vous avez approuvé. Ils répondent à chaque message reçu et relancent chaque acheteur resté silencieux."
+      },
+      {
+        "title": "Vous obtenez le rendez-vous",
+        "text": "Quand un acheteur est prêt à discuter, l’agent fixe le rendez-vous avec votre commercial et rédige la fiche."
+      }
+    ],
+    "channels": {
+      "label": "Comment les agents joignent les gens",
+      "email": "E-mail",
+      "text": "SMS",
+      "social": "Réseaux sociaux",
+      "soon": "Bientôt",
+      "whatsapp": "WhatsApp",
+      "calls": "Appels téléphoniques"
+    }
+  },
+  "handover": {
+    "kicker": "Ce que reçoit votre commercial",
+    "title": "« J’ai un prospect chaud pour vous. »",
+    "text": "L’acheteur est intéressé et le rendez-vous est proposé. Tout ce que l’agent a appris en chemin figure dans la fiche.",
+    "example": "Exemple",
+    "thread": {
+      "label": "Le message que reçoit votre commercial",
+      "role": "Agent commercial",
+      "offer": "J’ai un prospect chaud pour vous. Northway Group veut un prix pour la commande de l’an prochain, et son directeur des achats a accepté un rendez-vous. Lundi à 10 h 00, ça vous convient ?",
+      "accept": "Oui. Réservez-le.",
+      "booked": "C’est réservé et dans votre agenda. La fiche est jointe.",
+      "chip": "Réservé : lundi à 10 h 00"
+    },
+    "brief": {
+      "title": "Fiche de rendez-vous",
+      "when": "Lundi à 10 h 00",
+      "rows": [
+        {
+          "label": "Qui vous allez rencontrer",
+          "text": "Dana Whitfield, directrice des achats. Le directeur financier valide les grosses commandes."
+        },
+        {
+          "label": "Ce dont ils ont besoin",
+          "text": "Un nouveau fournisseur pour la commande de l’an prochain. L’actuel a livré en retard à deux reprises."
+        },
+        {
+          "label": "Ce qui a été dit",
+          "text": "Quatre e-mails et deux SMS en trois semaines. Elle a posé deux fois la question des délais de livraison."
+        },
+        {
+          "label": "À quoi s’attendre",
+          "text": "Le prix sera abordé, car ils paient moins aujourd’hui. C’est sur la livraison que vous gagnez."
+        },
+        {
+          "label": "Ce qu’il faut apporter",
+          "text": "Votre historique de livraisons et deux clients qu’elle peut appeler."
+        }
+      ],
+      "source": "Rédigée par l’agent à partir de toute la conversation et de ses propres recherches."
+    },
+    "after": "Votre commercial fait ce que seule une personne peut faire : le rendez-vous."
+  },
+  "control": {
+    "kicker": "Vous gardez la main",
+    "title": "Rien n’est dit en votre nom sans votre accord.",
+    "text": "Les agents travaillent pour votre équipe commerciale, dans un espace où vos collaborateurs voient tout ce qu’ils font.",
+    "points": [
+      "Vous approuvez l’approche et chaque offre avant son envoi.",
+      "Chaque message envoyé et reçu par les agents est conservé pour votre équipe.",
+      "Un acheteur qui demande une personne en obtient une, avec tout l’historique."
+    ],
+    "note": "Les agents travaillent dans Nessie, l’espace que vos collaborateurs partagent avec eux. <sales>Voyez comment un service commercial fonctionne dans Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "Dans votre entreprise",
+    "title": "Ça marche dans tous les secteurs.",
+    "text": "Les agents ont besoin de savoir deux choses : ce que vous vendez et qui l’achète. Quelques exemples :",
+    "items": {
+      "tenders": {
+        "title": "Un fabricant qui vend sur appel d’offres",
+        "text": "Chaque appel d’offres public pour ce que vous fabriquez, dans chaque pays où vous livrez, lu le jour de sa publication."
+      },
+      "brewery": {
+        "title": "Une brasserie",
+        "text": "Chaque pub, bar et restaurant du pays susceptible de servir votre bière est repéré, étudié et démarché."
+      },
+      "architects": {
+        "title": "Un cabinet d’architecture",
+        "text": "Chaque commune et les 500 plus grandes entreprises sont surveillées pour y trouver des projets auxquels vous pouvez répondre."
+      },
+      "chemicals": {
+        "title": "Un producteur de produits chimiques",
+        "text": "Chaque usine qui utilise ce que vous produisez, et la date de renouvellement de son contrat d’approvisionnement."
+      },
+      "metal": {
+        "title": "Un atelier de métallerie local",
+        "text": "Chaque constructeur, bureau d’études et usine à moins d’une heure de route qui a besoin de métal découpé, plié ou soudé."
+      },
+      "yours": {
+        "title": "Votre entreprise",
+        "text": "Vous n’êtes pas dans cette liste ? Ça fonctionne de la même façon partout où vos acheteurs sont des entreprises, des collectivités ou des organismes publics.",
+        "cta": "Parlons-en"
+      }
+    }
+  },
+  "final": {
+    "title": "Que trouveraient les agents pour vous ?",
+    "text": "Dites-nous ce que vous vendez et qui l’achète. Nous vous montrerons ce qu’ils surveilleraient et ce que recevraient vos commerciaux.",
+    "cta": "Parlons-en",
+    "reply": "Une personne de notre équipe lit chaque message et répond par e-mail. Vous pouvez aussi écrire à <email/>.",
+    "maker": "Nessie est conçu et exploité par UnlikeOtherAI, une entreprise européenne. <eu>Où vos données sont hébergées</eu>."
+  }
+}

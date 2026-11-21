@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Ügyfélszerzés",
+    "lines": [
+      "Mi megtaláljuk a megrendeléseket.",
+      "Az Ön értékesítői megnyerik őket."
+    ],
+    "cta": "Beszéljünk",
+    "how": "Hogyan működik",
+    "proof": "Európa egyik legnagyobb autóipari csoportjának már így végezzük a B2B értékesítését."
+  },
+  "why": {
+    "kicker": "Miért működik",
+    "title": "Amire egyetlen értékesítő csapatnak sincs elég ideje.",
+    "text": "Egy jó értékesítő néhány tucat vevőt tud rendesen követni. Az ügynökeink mindet követik, minden nap, és soha nem felejtenek válaszolni.",
+    "points": {
+      "tenders": {
+        "title": "Minden pályázat, a megjelenése napján",
+        "text": "Kormányzati portálok, önkormányzati weboldalak, cégek beszerzési oldalai és a szakmai sajtó, bármely országban és bármely nyelven."
+      },
+      "buyers": {
+        "title": "Minden vevő a piacán",
+        "text": "Nem minta és nem vásárolt lista: minden cég, amely vásárolhatna Öntől, azzal együtt, hogy ma mit és kitől vesz."
+      },
+      "first": {
+        "title": "Elsőként válaszolni",
+        "text": "Amikor egy vevő árat kér vagy megnyílik egy pályázat, még aznap elkészül az első válasz, amelyet a csapata átnéz, így Ön lehet az első, aki válaszol."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Hogyan működik",
+    "title": "A piactól a találkozóig, öt lépésben.",
+    "text": "Az ügynök egy MI-értékesítő, saját e-mail-címmel és telefonszámmal. Mi állítjuk be az ügynököket, és az Ön értékesítő csapatával együtt működtetjük őket.",
+    "steps": [
+      {
+        "title": "Ön megnevezi a piacot",
+        "text": "Mondja el, mit ad el, és ki vásárolja. Közösen kiválasztjuk az országokat, a vevőket és a figyelendő pályázati portálokat."
+      },
+      {
+        "title": "Az ügynökök figyelik",
+        "text": "Minden nap elolvassák az új pályázatokat, az érdeklődéseket és a listáján szereplő vevők híreit."
+      },
+      {
+        "title": "Utat találnak a vevőhöz",
+        "text": "Minden lehetőségnél kiderítik, ki dönt, mit vettek eddig, és melyik megközelítésre jön a legnagyobb eséllyel válasz."
+      },
+      {
+        "title": "Felveszik a kapcsolatot",
+        "text": "E-mailben, SMS-ben és közösségi médiában, az Ön által jóváhagyott üzenettel nyitva. Minden válaszra válaszolnak, ha pedig a vevő hallgat, újra megkeresik."
+      },
+      {
+        "title": "Ön megkapja a találkozót",
+        "text": "Amikor a vevő kész a beszélgetésre, az ügynök lefoglalja a találkozót az értékesítőjével, és megírja az összefoglalót."
+      }
+    ],
+    "channels": {
+      "label": "Hogyan érik el az ügynökök az embereket",
+      "email": "E-mail",
+      "text": "SMS",
+      "social": "Közösségi média",
+      "soon": "Hamarosan",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonhívások"
+    }
+  },
+  "handover": {
+    "kicker": "Mit kap az értékesítője",
+    "title": "„Van egy meleg érdeklődőm számodra.”",
+    "text": "A vevő érdeklődik, a találkozót felajánlották. Minden, amit az ügynök menet közben megtudott, az összefoglalóban van.",
+    "example": "Példa",
+    "thread": {
+      "label": "Az üzenet, amelyet az értékesítője kap",
+      "role": "Értékesítési ügynök",
+      "offer": "Van egy meleg érdeklődőm számodra. A Northway Group árat kér a jövő évi megrendelésre, és a beszerzési igazgatójuk beleegyezett egy találkozóba. Jó lesz hétfőn 10:00-kor?",
+      "accept": "Igen. Foglald le.",
+      "booked": "Lefoglaltam, és benne van a naptáradban. Az összefoglaló mellékelve.",
+      "chip": "Lefoglalva: hétfő 10:00"
+    },
+    "brief": {
+      "title": "Találkozóösszefoglaló",
+      "when": "Hétfő 10:00",
+      "rows": [
+        {
+          "label": "Kivel találkozol",
+          "text": "Dana Whitfield, beszerzési igazgató. A nagy megrendeléseket a pénzügyi igazgató hagyja jóvá."
+        },
+        {
+          "label": "Mire van szüksége",
+          "text": "Új beszállítóra a jövő évi megrendeléshez. A jelenlegi kétszer is késve szállított."
+        },
+        {
+          "label": "Mi hangzott el eddig",
+          "text": "Négy e-mail és két SMS három hét alatt. Kétszer is rákérdezett a szállítási időkre."
+        },
+        {
+          "label": "Mire számíts",
+          "text": "Az ár szóba kerül, mert most kevesebbet fizetnek. A szállításnál nyerhetsz."
+        },
+        {
+          "label": "Mit vigyél magaddal",
+          "text": "A szállítási teljesítményedet és két ügyfelet, akit felhívhat."
+        }
+      ],
+      "source": "Az ügynök írta a teljes beszélgetés és a saját kutatása alapján."
+    },
+    "after": "Az értékesítője azt végzi, amit csak ember tud: a találkozót."
+  },
+  "control": {
+    "kicker": "Ön marad az irányító",
+    "title": "Az Ön nevében semmi nem hangzik el az Ön jóváhagyása nélkül.",
+    "text": "Az ügynökök az értékesítő csapatának dolgoznak, olyan helyen, ahol az emberei mindent látnak, amit tesznek.",
+    "points": [
+      "A megközelítést és minden ajánlatot Ön hagy jóvá, mielőtt kimegy.",
+      "Minden üzenet, amelyet az ügynökök küldenek és fogadnak, rögzítve van a csapata számára.",
+      "Aki embert kér, az embert kap, a teljes előzménnyel."
+    ],
+    "note": "Az ügynökök a Nessie-ben dolgoznak, abban a munkaterületben, amelyet az emberei megosztanak velük. <sales>Nézze meg, hogyan működik egy értékesítési osztály a Nessie-ben</sales>."
+  },
+  "cases": {
+    "kicker": "Az Ön vállalkozásában",
+    "title": "Bármely iparágban működik.",
+    "text": "Az ügynököknek két dolgot kell tudniuk: mit ad el, és ki vásárolja. Néhány példa:",
+    "items": {
+      "tenders": {
+        "title": "Pályázaton értékesítő gyártó",
+        "text": "Minden, az Ön termékére kiírt közbeszerzési pályázat, minden országban, ahová szállít, a megjelenése napján elolvasva."
+      },
+      "brewery": {
+        "title": "Sörfőzde",
+        "text": "Az ország minden kocsmáját, bárját és éttermét, amely csapolhatná a sörét, megtalálják, utánajárnak és megkínálják vele."
+      },
+      "architects": {
+        "title": "Építésziroda",
+        "text": "Minden önkormányzatot és az 500 legnagyobb céget figyelik olyan projektekért, amelyekre ajánlatot tehet."
+      },
+      "chemicals": {
+        "title": "Vegyipari gyártó",
+        "text": "Minden üzem, amely felhasználja, amit Ön gyárt, és az időpont, amikor esedékes a szállítási szerződésének megújítása."
+      },
+      "metal": {
+        "title": "Helyi fémmegmunkáló",
+        "text": "Minden kivitelező, gépipari cég és üzem, amely autóval egy órán belül elérhető, és vágott, hajlított vagy hegesztett fémre van szüksége."
+      },
+      "yours": {
+        "title": "Az Ön vállalkozása",
+        "text": "Nincs a listán? Ugyanígy működik mindenhol, ahol a vevői cégek, önkormányzatok vagy közintézmények.",
+        "cta": "Beszéljünk"
+      }
+    }
+  },
+  "final": {
+    "title": "Mit találnának az ügynökök Önnek?",
+    "text": "Mondja el, mit ad el, és ki vásárolja. Megmutatjuk, mit figyelnének, és mit kapnának az értékesítői.",
+    "cta": "Beszéljünk",
+    "reply": "A csapatunk egy tagja elolvas minden üzenetet, és e-mailben válaszol. Írhat a <email/> címre is.",
+    "maker": "A Nessie-t az UnlikeOtherAI, egy európai cég építi és üzemelteti. <eu>Hol vannak az adatai</eu>."
+  }
+}

@@ -51,6 +51,7 @@
   "see": {
     "title": "Vedeți-l în meseria dumneavoastră",
     "text": "Pagina <brewery>berăriei</brewery> urmează o strategie bazată pe text pentru fiecare pub din țară; paginile <architects>biroului de arhitectură</architects> și ale <builders>constructorului</builders> urmăresc consiliile locale și licitațiile; pagina <recruiters>recrutării</recruiters> caută candidați peste noapte. Aceleași mecanisme rulează pe <crm>CRM, numere de telefon și cutii poștale comune</crm>.",
+    "done": "Preferați să ne ocupăm noi, împreună cu dvs.? <newBusiness>Vedeți cum găsim comenzile și le oferim vânzătorilor dvs. întâlnirile</newBusiness>.",
     "cta": "Solicitați o invitație"
   }
 }

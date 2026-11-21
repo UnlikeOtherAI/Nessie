@@ -51,6 +51,7 @@
   "see": {
     "title": "Zobacz to w swojej branży",
     "text": "Strona <brewery>browaru</brewery> stosuje strategię SMS-ów na początek dla każdej knajpy w kraju; strony <architects>pracowni architektonicznej</architects> i <builders>firmy budowlanej</builders> śledzą rady i przetargi; strona <recruiters>rekrutacji</recruiters> pozyskuje kandydatów przez noc. Te same mechanizmy działają w <crm>CRM, numerach telefonów i wspólnych skrzynkach</crm>.",
+    "done": "Wolisz, żebyśmy prowadzili to razem z tobą? <newBusiness>Zobacz, jak znajdujemy zlecenia i dajemy twoim handlowcom spotkania</newBusiness>.",
     "cta": "Poproś o zaproszenie"
   }
 }

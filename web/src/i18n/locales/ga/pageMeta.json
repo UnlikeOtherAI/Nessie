@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Custaiméirí nua a bhuachan",
+      "title": "Faighimid an obair. Buann do dhíoltóirí í.",
+      "summary": "Déanann ár ngníomhairí díolacháin AI faire ar gach tairiscint agus ar gach ceannaitheoir i do mhargadh, téann siad i dteagmháil, scríobhann siad arís agus cuireann siad an cruinniú in áirithe. Tagann do dhíoltóir le hachoimre iomlán."
+    },
     "sales": {
       "navLabel": "Díolacháin",
       "title": "Foireann díolacháin agus gníomhairí i mbun na hoibre ullmhúcháin",

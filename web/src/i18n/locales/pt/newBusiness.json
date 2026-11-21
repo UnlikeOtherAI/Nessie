@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Novos negócios",
+    "lines": [
+      "Nós encontramos os negócios.",
+      "Os seus vendedores fecham-nos."
+    ],
+    "cta": "Fale connosco",
+    "how": "Veja como funciona",
+    "proof": "Já gerimos as vendas B2B desta forma para um dos maiores grupos automóveis da Europa."
+  },
+  "why": {
+    "kicker": "Porque funciona",
+    "title": "O que nenhuma equipa comercial tem tempo para fazer.",
+    "text": "Um bom vendedor consegue acompanhar bem algumas dezenas de compradores. Os nossos agentes acompanham todos, todos os dias, e nunca se esquecem de responder.",
+    "points": {
+      "tenders": {
+        "title": "Todos os concursos, no dia da publicação",
+        "text": "Portais públicos, sites de câmaras municipais, páginas de compras de empresas e imprensa especializada, em qualquer país e em qualquer língua."
+      },
+      "buyers": {
+        "title": "Todos os compradores do seu mercado",
+        "text": "Não é uma amostra nem uma lista comprada: cada empresa que poderia comprar-lhe, com o que compra hoje e a quem."
+      },
+      "first": {
+        "title": "Os primeiros a responder",
+        "text": "Quando um comprador pede um preço ou abre um concurso, uma primeira resposta fica redigida nesse mesmo dia para a sua equipa rever, e assim pode ser o primeiro a responder."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Como funciona",
+    "title": "Do mercado à reunião, em cinco passos.",
+    "text": "Um agente é um vendedor de IA com endereço de email e número de telefone próprios. Nós configuramos os agentes e fazemos a sua gestão em conjunto com a sua equipa comercial.",
+    "steps": [
+      {
+        "title": "Indica o mercado",
+        "text": "Diga-nos o que vende e quem compra. Escolhemos em conjunto os países, os compradores e os portais de concursos a acompanhar."
+      },
+      {
+        "title": "Os agentes acompanham-no",
+        "text": "Todos os dias leem os novos concursos, os pedidos e as notícias de cada comprador da sua lista."
+      },
+      {
+        "title": "Encontram a porta de entrada",
+        "text": "Em cada oportunidade, descobrem quem decide, o que já foi comprado e a abordagem com mais probabilidade de obter resposta."
+      },
+      {
+        "title": "Estabelecem contacto",
+        "text": "Por email, SMS e redes sociais, começando com uma mensagem que aprovou. Cada resposta recebe réplica e, quando ninguém responde, voltam a escrever."
+      },
+      {
+        "title": "Fica com a reunião",
+        "text": "Quando um comprador está pronto para falar, o agente marca a reunião com o seu vendedor e escreve o briefing."
+      }
+    ],
+    "channels": {
+      "label": "Como os agentes chegam às pessoas",
+      "email": "Email",
+      "text": "SMS",
+      "social": "Redes sociais",
+      "soon": "Brevemente",
+      "whatsapp": "WhatsApp",
+      "calls": "Chamadas telefónicas"
+    }
+  },
+  "handover": {
+    "kicker": "O que o seu vendedor recebe",
+    "title": "«Tenho um potencial cliente quente para ti.»",
+    "text": "O comprador está interessado e a reunião foi proposta. Tudo o que o agente apurou pelo caminho está no briefing.",
+    "example": "Exemplo",
+    "thread": {
+      "label": "A mensagem que o seu vendedor recebe",
+      "role": "Agente comercial",
+      "offer": "Tenho um potencial cliente quente para ti. A Northway Group quer um preço para a encomenda do próximo ano e a diretora de compras aceitou uma reunião. Consegues segunda-feira às 10:00?",
+      "accept": "Sim. Marca.",
+      "booked": "Marcada e já está na tua agenda. O briefing segue em anexo.",
+      "chip": "Marcada: segunda-feira às 10:00"
+    },
+    "brief": {
+      "title": "Briefing da reunião",
+      "when": "Segunda-feira às 10:00",
+      "rows": [
+        {
+          "label": "Com quem se reúne",
+          "text": "Dana Whitfield, diretora de compras. O diretor financeiro aprova as encomendas grandes."
+        },
+        {
+          "label": "O que precisam",
+          "text": "Um novo fornecedor para a encomenda do próximo ano. O atual entregou tarde duas vezes."
+        },
+        {
+          "label": "O que já foi dito",
+          "text": "Quatro emails e dois SMS ao longo de três semanas. Ela perguntou duas vezes pelos prazos de entrega."
+        },
+        {
+          "label": "O que esperar",
+          "text": "O preço vai surgir, porque hoje pagam menos. É nos prazos de entrega que ganha."
+        },
+        {
+          "label": "O que levar",
+          "text": "O seu historial de entregas e dois clientes a quem ela possa ligar."
+        }
+      ],
+      "source": "Escrito pelo agente a partir de toda a conversa e da sua própria pesquisa."
+    },
+    "after": "O seu vendedor faz a parte que só uma pessoa pode fazer: a reunião."
+  },
+  "control": {
+    "kicker": "Continua a decidir",
+    "title": "Nada é dito em seu nome sem a sua autorização.",
+    "text": "Os agentes trabalham para a sua equipa comercial, num sítio onde as suas pessoas veem tudo o que eles fazem.",
+    "points": [
+      "Aprova a abordagem e todas as propostas antes de saírem.",
+      "Todas as mensagens que os agentes enviam e recebem ficam registadas para a sua equipa.",
+      "Um comprador que peça uma pessoa recebe-a, com todo o historial."
+    ],
+    "note": "Os agentes trabalham no Nessie, o espaço de trabalho que as suas pessoas partilham com eles. <sales>Veja como funciona um departamento comercial no Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "Na sua empresa",
+    "title": "Funciona em qualquer setor.",
+    "text": "Os agentes precisam de saber duas coisas: o que vende e quem compra. Alguns exemplos:",
+    "items": {
+      "tenders": {
+        "title": "Um fabricante que vende por concurso",
+        "text": "Todos os concursos públicos para o que fabrica, em todos os países para onde entrega, lidos no dia da publicação."
+      },
+      "brewery": {
+        "title": "Uma cervejaria",
+        "text": "Todos os pubs, bares e restaurantes do país que poderiam servir a sua cerveja são encontrados, estudados e abordados."
+      },
+      "architects": {
+        "title": "Um atelier de arquitetura",
+        "text": "Todas as câmaras municipais e as 500 maiores empresas são acompanhadas à procura de projetos a que possa concorrer."
+      },
+      "chemicals": {
+        "title": "Um produtor de produtos químicos",
+        "text": "Todas as fábricas que usam o que produz e a data em que o contrato de fornecimento vai ser renovado."
+      },
+      "metal": {
+        "title": "Uma serralharia local",
+        "text": "Todas as empresas de construção, gabinetes de engenharia e fábricas a menos de uma hora de carro que precisem de metal cortado, dobrado ou soldado."
+      },
+      "yours": {
+        "title": "A sua empresa",
+        "text": "Não está na lista? Funciona da mesma forma sempre que os seus compradores sejam empresas, câmaras municipais ou organismos públicos.",
+        "cta": "Fale connosco"
+      }
+    }
+  },
+  "final": {
+    "title": "O que encontrariam os agentes para si?",
+    "text": "Diga-nos o que vende e quem compra. Mostramos-lhe o que acompanhariam e o que os seus vendedores receberiam.",
+    "cta": "Fale connosco",
+    "reply": "Uma pessoa da nossa equipa lê todas as mensagens e responde por email. Também pode escrever para <email/>.",
+    "maker": "O Nessie é desenvolvido e gerido pela UnlikeOtherAI, uma empresa europeia. <eu>Onde ficam os seus dados</eu>."
+  }
+}

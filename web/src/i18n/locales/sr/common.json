@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Rešenja",
       "items": {
+        "newBusiness": {
+          "label": "Novi poslovi i kupci",
+          "summary": "Pratimo svaki tender i svakog kupca na vašem tržištu; vaši prodavci dobijaju zakazane sastanke."
+        },
         "sales": {
           "label": "Prodajno odeljenje",
           "summary": "Liste kontakata, prvi kontakt i praćenje od strane agenata; tople potencijalne kupce predajte svojim ljudima."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Rešenja",
+      "newBusiness": "Novi poslovi i kupci",
       "sales": "Prodajno odeljenje",
       "crm": "CRM i kanali sa kupcima",
       "employees": "Digitalni zaposleni",

@@ -51,6 +51,7 @@
   "see": {
     "title": "Katso se omalla alallasi",
     "text": "<brewery>Panimon</brewery> sivu noudattaa tekstiviesti-ensimmäistä strategiaa jokaisessa maan pubissa; <architects>arkkitehtitoimiston</architects> ja <builders>rakentajan</builders> sivut seuraavat kuntia ja tarjouskilpailuja; <recruiters>rekrytoinnin</recruiters> sivu hankkii ehdokkaita yön yli. Samat mekanismit toimivat <crm>CRM:ssä, puhelinnumeroissa ja jaetuissa postilaatikoissa</crm>.",
+    "done": "Haluaisitko, että hoidamme sen yhdessä kanssasi? <newBusiness>Katso, miten löydämme tilaukset ja annamme myyjillesi valmiit tapaamiset</newBusiness>.",
     "cta": "Pyydä kutsu"
   }
 }

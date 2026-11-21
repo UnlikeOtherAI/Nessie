@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nye kunder og ordrer",
+      "title": "Vi finder ordrerne. Dine sælgere vinder dem.",
+      "summary": "Vores AI-salgsagenter holder øje med alle udbud og alle købere på dit marked, tager kontakt, følger op og booker mødet. Din sælger kommer med et fuldt brief."
+    },
     "sales": {
       "navLabel": "Salgsafdeling",
       "title": "Din salgsafdeling med agenter, der gør benarbejdet",

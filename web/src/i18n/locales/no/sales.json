@@ -51,6 +51,7 @@
   "see": {
     "title": "Se det i ditt fag",
     "text": "Siden for <brewery>bryggeri</brewery> følger en tekst-først-strategi på tvers av hver pub i landet; sidene for <architects>arkitektkontor</architects> og <builders>byggefirma</builders> følger kommuner og anbud; siden for <recruiters>rekruttering</recruiters> henter kandidater over natten. De samme mekanismene kjører på <crm>CRM, telefonnumre og delte postbokser</crm>.",
+    "done": "Vil du heller at vi kjører det sammen med deg? <newBusiness>Se hvordan vi finner oppdragene og gir selgerne dine møtene</newBusiness>.",
     "cta": "Be om en invitasjon"
   }
 }

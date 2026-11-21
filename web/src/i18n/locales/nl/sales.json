@@ -51,6 +51,7 @@
   "see": {
     "title": "Bekijk het voor jouw branche",
     "text": "De pagina voor <brewery>brouwerijen</brewery> volgt een aanpak waarbij elke kroeg in het land eerst een sms krijgt. De pagina's voor <architects>architectenbureaus</architects> en <builders>bouwbedrijven</builders> volgen gemeenten en aanbestedingen. De pagina voor <recruiters>werving en selectie</recruiters> vindt 's nachts kandidaten. Dezelfde werkwijzen werken met het <crm>CRM, telefoonnummers en gedeelde mailboxen</crm>.",
+    "done": "Liever dat wij het samen met je draaien? <newBusiness>Lees hoe wij opdrachten vinden en je verkopers de gesprekken aanleveren</newBusiness>.",
     "cta": "Vraag een uitnodiging aan"
   }
 }

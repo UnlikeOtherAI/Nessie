@@ -51,6 +51,7 @@
   "see": {
     "title": "Féach air i do thrádsa",
     "text": "Leanann leathanach an <brewery>bhiorra</brewery> straitéis atá bunaithe ar théacs ar gach tábhairne sa tír; leanann leathanaigh an <architects>stiúideo ailtireachta</architects> agus an <builders>tógálaí</builders> comhairlí agus tairiscintí; scanann leathanach an <recruiters>earcaíochta</recruiters> thar oíche. Ritheann na meicníochtaí céanna ar an <crm>CRM, uimhreacha gutháin agus boscaí poist comhroinnte</crm>.",
+    "done": "An mb’fhearr leat go reáchtálfaimis é in éineacht leat? <newBusiness>Féach conas a fhaighimid an obair agus a chuirimid cruinnithe ar fáil do do dhíoltóirí</newBusiness>.",
     "cta": "Iarr cuireadh"
   }
 }

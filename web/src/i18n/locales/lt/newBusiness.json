@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nauji užsakymai",
+    "lines": [
+      "Mes randame užsakymus.",
+      "Jūsų pardavėjai juos laimi."
+    ],
+    "cta": "Susisiekite su mumis",
+    "how": "Kaip tai veikia",
+    "proof": "Tokiu būdu B2B pardavimus jau vykdome vienai didžiausių Europos automobilių grupių."
+  },
+  "why": {
+    "kicker": "Kodėl tai veikia",
+    "title": "Tai, kam pardavimų komandai nelieka laiko.",
+    "text": "Geras pardavėjas gali tinkamai sekti kelias dešimtis pirkėjų. Mūsų agentai seka visus, kasdien, ir niekada nepamiršta atsakyti.",
+    "points": {
+      "tenders": {
+        "title": "Kiekvienas konkursas jo paskelbimo dieną",
+        "text": "Valstybės portalai, savivaldybių svetainės, įmonių pirkimų puslapiai ir specializuota spauda, bet kurioje šalyje ir bet kuria kalba."
+      },
+      "buyers": {
+        "title": "Kiekvienas jūsų rinkos pirkėjas",
+        "text": "Ne imtis ir ne nupirktas sąrašas: kiekviena įmonė, galinti pirkti iš jūsų, su tuo, ką ji perka dabar ir iš ko."
+      },
+      "first": {
+        "title": "Atsakome pirmi",
+        "text": "Kai pirkėjas paprašo kainos arba atsidaro konkursas, pirmas atsakymas parengiamas tą pačią dieną, o jūsų komanda jį patikrina. Taip galite atsakyti pirmi."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Kaip tai veikia",
+    "title": "Nuo rinkos iki susitikimo penkiais žingsniais.",
+    "text": "Agentas yra DI pardavėjas su savo el. pašto adresu ir telefono numeriu. Agentus nustatome ir valdome kartu su jūsų pardavimų komanda.",
+    "steps": [
+      {
+        "title": "Jūs nurodote rinką",
+        "text": "Pasakykite, ką parduodate ir kas to perka. Kartu išsirenkame šalis, pirkėjus ir konkursų portalus, kuriuos stebėti."
+      },
+      {
+        "title": "Agentai ją stebi",
+        "text": "Kasdien jie skaito naujus konkursus, užklausas ir naujienas apie kiekvieną jūsų sąrašo pirkėją."
+      },
+      {
+        "title": "Randa kelią pas pirkėją",
+        "text": "Kiekvienai progai išsiaiškina, kas sprendžia, ką pirkta anksčiau ir koks požiūris greičiausiai sulauks atsakymo."
+      },
+      {
+        "title": "Susisiekia su pirkėju",
+        "text": "El. paštu, SMS žinute ir socialiniuose tinkluose, pradėdami jūsų patvirtinta žinute. Į kiekvieną atsakymą atsakoma, o kai niekas neatsako, parašoma dar kartą."
+      },
+      {
+        "title": "Jūs gaunate susitikimą",
+        "text": "Kai pirkėjas pasirengęs kalbėtis, agentas suderina susitikimą su jūsų pardavėju ir parašo santrauką."
+      }
+    ],
+    "channels": {
+      "label": "Kaip agentai susisiekia su žmonėmis",
+      "email": "El. paštas",
+      "text": "SMS žinutė",
+      "social": "Socialiniai tinklai",
+      "soon": "Netrukus",
+      "whatsapp": "WhatsApp",
+      "calls": "Skambučiai"
+    }
+  },
+  "handover": {
+    "kicker": "Ką gauna jūsų pardavėjas",
+    "title": "„Turiu jums šiltą potencialų klientą.“",
+    "text": "Pirkėjas domisi, o susitikimas pasiūlytas. Viskas, ką agentas sužinojo pakeliui, yra santraukoje.",
+    "example": "Pavyzdys",
+    "thread": {
+      "label": "Žinutė, kurią gauna jūsų pardavėjas",
+      "role": "Pardavimų agentas",
+      "offer": "Turiu jums šiltą potencialų klientą. Northway Group nori kainos kitų metų užsakymui, o jų pirkimų direktorė sutiko susitikti. Ar tiktų pirmadienį 10:00?",
+      "accept": "Taip. Užregistruokite.",
+      "booked": "Užregistruota ir įrašyta į jūsų kalendorių. Santrauka pridėta.",
+      "chip": "Užregistruota: pirmadienį 10:00"
+    },
+    "brief": {
+      "title": "Susitikimo santrauka",
+      "when": "Pirmadienį 10:00",
+      "rows": [
+        {
+          "label": "Su kuo susitiksite",
+          "text": "Dana Whitfield, pirkimų direktorė. Didelius užsakymus tvirtina finansų direktorius."
+        },
+        {
+          "label": "Ko jiems reikia",
+          "text": "Naujo tiekėjo kitų metų užsakymui. Dabartinis tiekėjas du kartus pavėlavo pristatyti."
+        },
+        {
+          "label": "Kas buvo pasakyta",
+          "text": "Keturi el. laiškai ir dvi SMS žinutės per tris savaites. Ji du kartus klausė apie pristatymo terminus."
+        },
+        {
+          "label": "Ko tikėtis",
+          "text": "Bus kalbama apie kainą, nes dabar jie moka mažiau. Laimėsite pristatymu."
+        },
+        {
+          "label": "Ką pasiimti",
+          "text": "Savo pristatymo rodiklius ir du klientus, kuriems ji galėtų paskambinti."
+        }
+      ],
+      "source": "Parašė agentas pagal visą pokalbį ir savo atliktą tyrimą."
+    },
+    "after": "Jūsų pardavėjas atlieka tai, ką gali tik žmogus: susitikimą."
+  },
+  "control": {
+    "kicker": "Sprendžiate jūs",
+    "title": "Nieko jūsų vardu nesakoma be jūsų sutikimo.",
+    "text": "Agentai dirba jūsų pardavimų komandai, vietoje, kur jūsų žmonės mato viską, ką jie daro.",
+    "points": [
+      "Požiūrį ir kiekvieną pasiūlymą jūs patvirtinate prieš juos išsiunčiant.",
+      "Kiekviena agentų išsiųsta ir gauta žinutė išlieka jūsų komandos įraše.",
+      "Pirkėjas, paprašęs žmogaus, jį gauna su visa istorija."
+    ],
+    "note": "Agentai dirba „Nessie“, darbo erdvėje, kurią jūsų žmonės dalijasi su jais. <sales>Pažiūrėkite, kaip „Nessie“ veikia pardavimų skyrius</sales>."
+  },
+  "cases": {
+    "kicker": "Jūsų versle",
+    "title": "Tai veikia bet kuriame sektoriuje.",
+    "text": "Agentams reikia žinoti du dalykus: ką parduodate ir kas to perka. Keli pavyzdžiai:",
+    "items": {
+      "tenders": {
+        "title": "Gamintojas, parduodantis per konkursus",
+        "text": "Kiekvienas viešasis konkursas jūsų gaminamai produkcijai kiekvienoje šalyje, į kurią tiekiate, perskaitomas jo paskelbimo dieną."
+      },
+      "brewery": {
+        "title": "Alaus darykla",
+        "text": "Kiekvienas šalies pubas, baras ir restoranas, galintis pilstyti jūsų alų, randamas, ištiriamas ir gauna pasiūlymą."
+      },
+      "architects": {
+        "title": "Architektūros studija",
+        "text": "Kiekviena savivaldybė ir 500 didžiausių įmonių stebimos ieškant projektų, į kuriuos galite teikti pasiūlymą."
+      },
+      "chemicals": {
+        "title": "Chemijos gamintojas",
+        "text": "Kiekviena gamykla, naudojanti jūsų gaminamą produkciją, ir data, kada atnaujinama jos tiekimo sutartis."
+      },
+      "metal": {
+        "title": "Vietinė metalo apdirbimo įmonė",
+        "text": "Kiekviena statybos, inžinerijos įmonė ir gamykla valandos kelio atstumu, kuriai reikia pjaustyti, lankstyti ar suvirinti metalą."
+      },
+      "yours": {
+        "title": "Jūsų verslas",
+        "text": "Nėra šiame sąraše? Tai veikia taip pat visur, kur jūsų pirkėjai yra įmonės, savivaldybės ar viešosios įstaigos.",
+        "cta": "Susisiekite su mumis"
+      }
+    }
+  },
+  "final": {
+    "title": "Ką jums rastų agentai?",
+    "text": "Pasakykite, ką parduodate ir kas to perka. Parodysime, ką jie stebėtų ir ką gautų jūsų pardavėjai.",
+    "cta": "Susisiekite su mumis",
+    "reply": "Kiekvieną žinutę skaito mūsų komandos narys ir atsako el. paštu. Taip pat galite rašyti adresu <email/>.",
+    "maker": "„Nessie“ kuria ir valdo Europos bendrovė „UnlikeOtherAI“. <eu>Kur laikomi jūsų duomenys</eu>."
+  }
+}

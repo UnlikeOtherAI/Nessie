@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "New business",
+    "lines": [
+      "We find the work.",
+      "Your salespeople win it."
+    ],
+    "cta": "Talk to us",
+    "how": "See how it works",
+    "proof": "We already run B2B sales this way for one of Europe’s largest car groups."
+  },
+  "why": {
+    "kicker": "Why it works",
+    "title": "What no sales team has the hours for.",
+    "text": "A good salesperson can follow a few dozen buyers properly. Our agents follow all of them, every day, and never forget to write back.",
+    "points": {
+      "tenders": {
+        "title": "Every tender, the day it opens",
+        "text": "Government portals, council websites, company procurement pages and the trade press, in any country and any language."
+      },
+      "buyers": {
+        "title": "Every buyer in your market",
+        "text": "Not a sample and not a bought list: each company that could buy from you, with what it buys today and from whom."
+      },
+      "first": {
+        "title": "First with an answer",
+        "text": "When a buyer asks for a price or a tender opens, a first reply is drafted the same day for your team to check, so you can be the first to answer."
+      }
+    }
+  },
+  "how": {
+    "kicker": "How it works",
+    "title": "From a market to a meeting, in five steps.",
+    "text": "An agent is an AI salesperson with its own email address and phone number. We set the agents up and run them with your sales team.",
+    "steps": [
+      {
+        "title": "You name the market",
+        "text": "Tell us what you sell and who buys it. Together we choose the countries, the buyers and the tender portals to watch."
+      },
+      {
+        "title": "The agents watch it",
+        "text": "Every day they read the new tenders, the inquiries and the news from every buyer on your list."
+      },
+      {
+        "title": "They find the way in",
+        "text": "For each opportunity they work out who decides, what was bought before, and the approach most likely to get an answer."
+      },
+      {
+        "title": "They make contact",
+        "text": "By email, text message and social media, opening with a message you approved. Every reply is answered and every silence followed up."
+      },
+      {
+        "title": "You get the meeting",
+        "text": "When a buyer is ready to talk, the agent books the meeting with your salesperson and writes the brief."
+      }
+    ],
+    "channels": {
+      "label": "How the agents reach people",
+      "email": "Email",
+      "text": "Text message",
+      "social": "Social media",
+      "soon": "Coming soon",
+      "whatsapp": "WhatsApp",
+      "calls": "Phone calls"
+    }
+  },
+  "handover": {
+    "kicker": "What your salesperson gets",
+    "title": "“I have a warm lead for you.”",
+    "text": "The buyer is interested and the meeting is offered. Everything the agent learned on the way is in the brief.",
+    "example": "Example",
+    "thread": {
+      "label": "The message your salesperson gets",
+      "role": "Sales agent",
+      "offer": "I have a warm lead for you. Northway Group wants a price for next year’s order, and their purchasing director has agreed to a meeting. Can you do Monday at 10:00?",
+      "accept": "Yes. Book it.",
+      "booked": "Booked, and in your calendar. The brief is attached.",
+      "chip": "Booked: Monday at 10:00"
+    },
+    "brief": {
+      "title": "Meeting brief",
+      "when": "Monday at 10:00",
+      "rows": [
+        {
+          "label": "Who you are meeting",
+          "text": "Dana Whitfield, purchasing director. The finance director signs off large orders."
+        },
+        {
+          "label": "What they need",
+          "text": "A new supplier for next year’s order. Their current one has delivered late twice."
+        },
+        {
+          "label": "What has been said",
+          "text": "Four emails and two texts over three weeks. She asked twice about delivery times."
+        },
+        {
+          "label": "What to expect",
+          "text": "Price will come up, because they pay less today. Delivery is where you win."
+        },
+        {
+          "label": "What to bring",
+          "text": "Your delivery record and two customers she can call."
+        }
+      ],
+      "source": "Written by the agent from the whole conversation and its own research."
+    },
+    "after": "Your salesperson does the part only a person can do: the meeting."
+  },
+  "control": {
+    "kicker": "You stay in charge",
+    "title": "Nothing is said in your name without your say.",
+    "text": "The agents work for your sales team, in a place where your people can see everything they do.",
+    "points": [
+      "You approve the approach and every offer before it goes out.",
+      "Every message the agents send and receive is on record for your team.",
+      "A buyer who asks for a person gets one, with the whole history."
+    ],
+    "note": "The agents work in Nessie, the workspace your people share with them. <sales>See how a sales department runs in Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "In your business",
+    "title": "It works in any industry.",
+    "text": "The agents need to know two things: what you sell and who buys it. Some examples:",
+    "items": {
+      "tenders": {
+        "title": "A manufacturer that sells by tender",
+        "text": "Every public tender for what you make, in every country you deliver to, read the day it is published."
+      },
+      "brewery": {
+        "title": "A brewery",
+        "text": "Every pub, bar and restaurant in the country that could pour your beer is found, researched and offered it."
+      },
+      "architects": {
+        "title": "An architecture studio",
+        "text": "Every council and the 500 largest companies are watched for projects you can bid for."
+      },
+      "chemicals": {
+        "title": "A chemicals producer",
+        "text": "Every factory that uses what you make, and the date its supply contract comes up for renewal."
+      },
+      "metal": {
+        "title": "A local metalworks",
+        "text": "Every builder, engineering firm and factory within an hour’s drive that needs metal cut, bent or welded."
+      },
+      "yours": {
+        "title": "Your business",
+        "text": "Not on this list? It works the same way wherever your buyers are companies, councils or public bodies.",
+        "cta": "Talk to us"
+      }
+    }
+  },
+  "final": {
+    "title": "What would the agents find for you?",
+    "text": "Tell us what you sell and who buys it. We will show you what they would watch, and what your salespeople would get.",
+    "cta": "Talk to us",
+    "reply": "A person on our team reads every message and replies by email. You can also write to <email/>.",
+    "maker": "Nessie is built and run by UnlikeOtherAI, a European company. <eu>Where your data lives</eu>."
+  }
+}

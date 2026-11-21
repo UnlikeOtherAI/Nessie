@@ -51,6 +51,7 @@
   "see": {
     "title": "Shikojeni në fushën tuaj",
     "text": "Faqja e <brewery>birrarisë</brewery> ndjek një strategji që fillon me tekst në çdo lokal në vend; faqet e <architects>studios së arkitekturës</architects> dhe të <builders>ndërtuesit</builders> ndjekin këshillat dhe tenderët; faqja e <recruiters>rekrutimit</recruiters> furnizohet gjatë natës. Të njëjtat mekanizma punojnë mbi <crm>CRM-në, numrat e telefonit dhe kutitë e përbashkëta postare</crm>.",
+    "done": "Preferoni që ta drejtojmë bashkë me ju? <newBusiness>Shihni si i gjejmë porositë dhe u dorëzojmë shitësve tuaj takimet e caktuara</newBusiness>.",
     "cta": "Kërkoni një ftesë"
   }
 }
