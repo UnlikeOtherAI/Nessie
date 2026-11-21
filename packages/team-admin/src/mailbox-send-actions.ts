@@ -157,6 +157,7 @@ export type MailboxSendActionInput = {
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
+    admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
     /** Saved Clients delegation prepared before locks, consumed with the same transport claim. */
     authorizeSavedAgent?: (tx: Prisma.TransactionClient) => Promise<boolean>
     authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
@@ -233,6 +234,7 @@ const requireCommsDispatchClaim = async (
         select: { role: true },
       }),
     ])
+    if (claim.admitOutboxClaim && !await claim.admitOutboxClaim(tx, true)) return false
     if (endpoint?.status !== 'active' || !stream || !conversation || !grant
       || endpoint.mailboxConnection?.status !== 'active'
       || endpoint.mailboxConnection.teamId !== endpoint.teamId) return false

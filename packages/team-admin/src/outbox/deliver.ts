@@ -5,7 +5,10 @@ import { OUTBOX_LIMITS, type OutboxChannel, type OutboxFailure, type OutboxMessa
 
 import { outboxPixelOrigin } from './pixel-origin.js'
 import { startCommsEmailConversation } from '../comms-email-start.js'
-import { CommsMailboxReplyError } from '../comms-mailbox-reply.js'
+import { CommsMailboxReplyError, sendOutboxMailboxReply } from '../comms-mailbox-reply.js'
+import { sendCommsSmsReply } from '../comms-sms-reply.js'
+import { recoverCommsReply } from '../comms-reply-recovery.js'
+import { checkOutboxReply, checkReviewedFollowup, outboxReplyBinding } from './followup-transport.js'
 import { sendCommsFirstSms } from '../comms-sms-start.js'
 import type { ConnectedMailDeps } from '../connected-mail.js'
 import { SmsDomainError } from '../sms-domain.js'
@@ -33,6 +36,7 @@ import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, require
 type Tx = Prisma.TransactionClient
 
 export type OutboxSendClaim = {
+  followup?: ReturnType<typeof outboxReplyBinding>
   itemId: string
   sendKey: string
   organizationId: string
@@ -75,14 +79,16 @@ export const claimOutboxItemForSend = async (
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
+  await checkReviewedFollowup(tx, row, scope.userId, endpointId, recipients)
   const sendKey = randomUUID()
   await tx.outboxItem.update({ where: { id }, data: { ...OUTBOX_UNSCHEDULED, ...addressing,
+    contentAuthorId: scope.userId, contentAuthorKind: 'person', contentSession: null,
     ...(recipients ? { emailAddressingClaimKey: sendKey, emailTo: recipients.to.join(', '),
       emailCc: recipients.cc.join(', ') } : {}),
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, claimedAt: new Date(),
     failedAt: null, failureCode: null, revision: { increment: 1 }, sendKey, sendingByUserId: scope.userId,
     status: 'sending', subject: words.subject } })
-  return { ...claimOf(row, sendKey, words, scope.userId, null), endpointId, recipients }
+  return { ...claimOf(row, sendKey, words, scope.userId, null), endpointId, recipients, followup: outboxReplyBinding(row) }
 }
 
 /** A scheduled item whose time has come, claimed only under the scheduling act its job carries. */
@@ -99,6 +105,7 @@ export const claimScheduledOutboxSend = async (
     sendingByUserId: row.scheduledByUserId, status: 'sending' } })
   return {
     ...claimOf(row, sendKey, { body: row.body, subject: row.subject }, row.scheduledByUserId, row.scheduledFor),
+    followup: outboxReplyBinding(row),
     endpointId: row.emailSenderEndpointId ?? row.endpointId,
     recipients: row.channel === 'email' ? outboxEmailRecipients(row, row.recipientAddress) : undefined,
   }
@@ -128,9 +135,11 @@ const issueOutboxPixel = async (prisma: PrismaClient, claim: OutboxSendClaim): P
   const origin = outboxPixelOrigin()
   if (!origin) return undefined
   const token = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw(Prisma.sql`SELECT id FROM teams WHERE id = ${claim.teamId}::uuid FOR SHARE`)
+    const enabled = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`SELECT id FROM teams
+      WHERE id = ${claim.teamId}::uuid AND outbox_tracking_enabled FOR SHARE`)
+    if (!enabled.length) return undefined
     const row = await tx.outboxItem.findFirst({ where: { id: claim.itemId, sendKey: claim.sendKey, status: 'sending',
-      trackOpens: true, request: { team: { outboxTrackingEnabled: true } } }, select: { pixelToken: true } })
+      trackOpens: true, teamId: claim.teamId }, select: { pixelToken: true } })
     if (!row || row.pixelToken) return row?.pixelToken
     const token = randomUUID()
     const issued = await tx.outboxItem.updateMany({ where: { id: claim.itemId, sendKey: claim.sendKey,
@@ -146,26 +155,62 @@ export const sendOutboxClaim = async (
   prisma: PrismaClient, claim: OutboxSendClaim, senders: OutboxSenders,
 ): Promise<OutboxSendAnswer> => {
   const author = { kind: 'person' as const, userId: claim.byUserId }
+  const binding = claim.followup
+  const primary = claim.recipients?.to[0] ?? claim.to
+  let followupRefusal: string | undefined
+  const admitOutboxClaim = async (tx: Tx, channelClaimed: boolean) => {
+    const active = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM outbox_items WHERE id = ${claim.itemId}::uuid
+      AND send_key = ${claim.sendKey}::uuid AND status = 'sending' FOR UPDATE`
+    if (!binding || !active.length) return false
+    try {
+      await checkOutboxReply(tx, { binding, organizationId: claim.organizationId, teamId: claim.teamId,
+        endpointId: claim.endpointId, userId: claim.byUserId, channel: claim.channel, primary,
+        recipients: claim.recipients ? [...claim.recipients.to, ...claim.recipients.cc] : [primary],
+        channelClaimed })
+      return true
+    } catch (error) {
+      if (error instanceof OutboxError) {
+        followupRefusal = error.code === 'OUTBOX_RECIPIENTS_INVALID' ? 'ADDRESS_INVALID' : 'CONVERSATION_CHANGED'
+        return false
+      }
+      throw error
+    }
+  }
   try {
+    if (binding && !await prisma.commsMessage.count({ where: { clientRequestId: claim.sendKey } })
+      && !await prisma.$transaction((tx) => admitOutboxClaim(tx, false))) {
+      return { code: followupRefusal ?? 'CONVERSATION_CHANGED', kind: 'refused' }
+    }
     if (claim.channel === 'sms') {
       if (!senders.sms) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
       const prepaid = await senders.sms.prepaid()
       if (!prepaid) return { code: 'PREPAID_UNAVAILABLE', kind: 'refused' }
       const send = { author, authorize: senders.authorize, body: claim.body, idempotencyKey: claim.sendKey,
         organizationId: claim.organizationId, prepaid }
+      if (binding) {
+        await sendCommsSmsReply(prisma, { ...send, ...binding, admitOutboxClaim }, smsReplyDependencies(senders.sms.runtime, send))
+        return { kind: 'sent' }
+      }
       const sent = await sendCommsFirstSms(prisma, { ...send, endpointId: claim.endpointId, to: claim.to },
         smsReplyDependencies(senders.sms.runtime, send))
       return sent.kind === 'held' ? { kind: 'held' } : { kind: 'sent' }
     }
     if (!senders.email) return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
     const openPixelUrl = await issueOutboxPixel(prisma, claim)
+    if (binding) {
+      await sendOutboxMailboxReply(prisma, { ...binding, admitOutboxClaim, author, authorize: senders.authorize,
+        body: claim.body, openPixelUrl, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
+        reviewedPrimary: primary, reviewedSubject: claim.subject ?? '', additionalTo: claim.recipients?.to.slice(1),
+        cc: claim.recipients?.cc }, senders.email)
+      return { kind: 'sent' }
+    }
     await startCommsEmailConversation(prisma, { author, authorize: senders.authorize, body: claim.body, openPixelUrl,
       endpointId: claim.endpointId, idempotencyKey: claim.sendKey, organizationId: claim.organizationId,
       subject: claim.subject ?? '', teamId: claim.teamId, to: claim.recipients?.to[0] ?? claim.to,
       additionalTo: claim.recipients?.to.slice(1), cc: claim.recipients?.cc }, senders.email)
     return { kind: 'sent' }
   } catch (error) {
-    return { code: refusalCode(error), kind: 'refused' }
+    return { code: followupRefusal ?? refusalCode(error), kind: 'refused' }
   }
 }
 
@@ -206,10 +251,14 @@ export const settleOutboxSend = async (
   prisma: PrismaClient | Tx, claim: OutboxSendClaim, answer: OutboxSendAnswer, now: Date = new Date(),
 ): Promise<OutboxSettlement> => {
   const message = await prisma.commsMessage.findUnique({ where: { clientRequestId: claim.sendKey },
-    select: { conversationId: true, deliveryState: true, id: true } })
+    select: { conversationId: true, deliveryState: true, id: true, providerDeliveryStatus: true } })
   const guard = { id: claim.itemId, sendKey: claim.sendKey, status: 'sending' }
+  // A channel claim may still be crossing its final dispatch fence. Recovery
+  // resolves it under the stream lock before releasing the item's send key.
+  if (message?.deliveryState === 'pending') return { status: 'stale' }
   if (message && message.deliveryState !== 'failed') {
-    if (message.deliveryState === 'delivery_unknown') await prisma.outboxItem.updateMany({
+    if (message.deliveryState === 'delivery_unknown'
+      || (message.deliveryState === 'dispatching' && !message.providerDeliveryStatus)) await prisma.outboxItem.updateMany({
       where: { ...guard, deliveryReport: null }, data: { deliveryReport: 'delivery_unknown' },
     })
     const moved = await prisma.outboxItem.updateMany({ where: guard, data: { ...OUTBOX_UNSCHEDULED, claimedAt: null,
@@ -219,6 +268,7 @@ export const settleOutboxSend = async (
   }
   const failure = outboxFailureFor(answer)
   const retry = claim.scheduledFor !== null && answer.kind === 'refused' && PASSING.has(answer.code)
+    && !(claim.followup && answer.code === 'CONVERSATION_CHANGED')
     && now.getTime() - claim.scheduledFor.getTime() < OUTBOX_LIMITS.scheduleGiveUpMs
   const moved = await prisma.outboxItem.updateMany({ where: guard, data: {
     pixelToken: null, firstOpenedAt: null, claimedAt: null, failedAt: now, failureCode: failure,
@@ -245,7 +295,11 @@ export const settleStaleOutboxClaims = async (prisma: PrismaClient, now: Date = 
   for (const row of stale) {
     if (!row.sendKey || !row.sendingByUserId) continue
     const claim = claimOf(row, row.sendKey, { body: '', subject: null }, row.sendingByUserId, null)
-    const outcome = await settleOutboxSend(prisma, claim, { code: 'INTERRUPTED', kind: 'refused' }, now)
+    await recoverCommsReply(prisma, row.sendKey, now)
+    const outcome = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM outbox_items WHERE id = ${row.id}::uuid FOR UPDATE`
+      return settleOutboxSend(tx, claim, { code: 'INTERRUPTED', kind: 'refused' }, now)
+    })
     if (outcome.status !== 'stale') settled += 1
   }
   return settled
