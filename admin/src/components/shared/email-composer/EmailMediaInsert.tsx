@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Editor } from '@tiptap/react'
 import { Icon } from '../../primitives/icons'
-import { EmailMediaDialog } from './EmailMediaDialog'
 import type { EmailComposerInsertKind, EmailComposerMedia } from './email-composer-media'
+
+// File picking and video capture are only needed when someone opens an Insert dialog.
+const EmailMediaDialog = lazy(() => import('./EmailMediaDialog')
+  .then(({ EmailMediaDialog }) => ({ default: EmailMediaDialog })))
 
 export const EmailMediaInsert = ({ editor, media }: { editor: Editor; media: EmailComposerMedia }) => {
   const { t } = useTranslation('common')
@@ -31,8 +34,12 @@ export const EmailMediaInsert = ({ editor, media }: { editor: Editor; media: Ema
           </button>
         ))}
       </div>
-      {insert ? <EmailMediaDialog editor={editor} kind={insert.kind} media={media} position={insert.position}
-        onClose={() => setInsert(null)} /> : null}
+      {insert ? (
+        <Suspense fallback={null}>
+          <EmailMediaDialog editor={editor} kind={insert.kind} media={media} position={insert.position}
+            onClose={() => setInsert(null)} />
+        </Suspense>
+      ) : null}
     </>
   )
 }
