@@ -19,8 +19,6 @@ import {
  * instruction tells the truth about *this* transport — a form nobody has saved.
  */
 
-const organizationId = '00000000-0000-4000-8000-000000000001'
-
 const formState = (
   overrides: Partial<DesignerChatInput['formState']> = {},
 ): DesignerChatInput['formState'] => ({
@@ -80,7 +78,6 @@ const prompt = (
   overrides: Partial<Parameters<typeof buildDesignerSystemPrompt>[0]> = {},
 ): string =>
   buildDesignerSystemPrompt({
-    organizationId,
     webSearchAvailable: true,
     ...overrides,
   })
@@ -88,6 +85,8 @@ const prompt = (
 test('the persona is the blueprint\'s, not a second one written for the sidebar', () => {
   assert.match(prompt(), /You are the Agent Designer/)
   assert.match(prompt(), /Understand the work before you configure anything/)
+  assert.doesNotMatch(prompt(), /agent_create|agent_update|agent_design_discover/)
+  assert.match(prompt(), /Continue in chat for discovery/)
 })
 
 test('the tool catalogue is the generated one, with policy keys', () => {
