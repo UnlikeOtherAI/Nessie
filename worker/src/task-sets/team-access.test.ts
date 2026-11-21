@@ -10,6 +10,7 @@ databaseTest('one owner sees and edits manual jobs only in their selected team',
   const { prisma, actor, create, organization, user, team } = await seedTaskSetRecoveryFixture(t)
   const projectB = await prisma.project.create({ data: { name: 'Second project', organizationId: organization.id } })
   const teamB = await prisma.team.create({ data: { name: 'Second team', projectId: projectB.id } })
+  await prisma.teamMember.createMany({ data: [team.id, teamB.id].map((teamId) => ({ teamId, userId: user.id })) })
   const other = { ...actor, tenant: { ...actor.tenant, teamId: parseTeamId(teamB.id) } }
   const original = await create()
   const legacy = await create()
