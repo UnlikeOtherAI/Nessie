@@ -1,4 +1,44 @@
 {
+  "sales": {
+    "title": "Fáze obchodního vztahu",
+    "name": "Název fáze",
+    "guidance": "Kdy tuto fázi použít",
+    "color": "Barva",
+    "face": "Výraz",
+    "newStage": "Nová fáze",
+    "add": "Přidat fázi",
+    "save": "Uložit změny",
+    "failed": "Fáze se nepodařilo uložit. Zkontrolujte pokyny a obnovte stránku, pokud je upravil jiný správce.",
+    "all": "Všechny stavy",
+    "marks": {
+      "uncontacted": "Neoslovený kontakt",
+      "cold": "Oslovený bez zájmu",
+      "prospect": "Zájemce",
+      "client": "Klient",
+      "rejected": "Odmítnuto",
+      "cancelled": "Zrušeno",
+      "other": "Ostatní"
+    }
+  },
+  "history": {
+    "failed": "Historii verzí se nepodařilo načíst.",
+    "itemFailed": "Zprávu se nepodařilo otevřít.",
+    "agent": "Agent",
+    "person": "Člen týmu",
+    "unknownAuthor": "Neznámý autor",
+    "unknownTime": "Čas uložení není znám",
+    "compare": "Než znovu použijete své změny, zkontrolujte níže uloženou zprávu.",
+    "local": "Vaše neuložené změny",
+    "reapply": "Znovu použít mé změny",
+    "discard": "Zahodit mé změny",
+    "title": "Historie verzí",
+    "version": "Verze {{version}}",
+    "to": "Komu: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Zkusit znovu",
+    "loading": "Načítání…",
+    "older": "Starší verze"
+  },
   "tracking": {
     "title": "Sledování e-mailů",
     "label": "Sledovat otevření",

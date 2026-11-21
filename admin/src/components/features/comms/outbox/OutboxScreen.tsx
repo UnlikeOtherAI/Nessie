@@ -22,7 +22,7 @@ import {
  */
 export const OutboxScreen = ({
   actionsFor, busyId, criteria, items, justSent, loading = false, now, onBack, onClearRequest, problem, requests,
-  selectedId, senders, signatureFor, totalCount, truncated = false,
+  selectedId, selectedItem, readerStatus, senders, signatureFor, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
   /** The company signature a waiting email will leave with, under its body. */
@@ -42,6 +42,8 @@ export const OutboxScreen = ({
   problem?: string
   requests: readonly OutboxRequest[]
   selectedId?: string
+  selectedItem?: OutboxItem
+  readerStatus?: ReactNode
   senders?: readonly OutboxEmailSender[]
   /** How many items the reader has in every list; none at all is the first-time Outbox. */
   totalCount?: number
@@ -55,10 +57,10 @@ export const OutboxScreen = ({
     storedColumnWidth(getStoredJson(QUEUE_WIDTH_KEY), QUEUE_WIDTH.fallback))
   const adjacentReader = layout === 'split' && columnFit.fits === true
   const widths = inboxColumnWidths({ available: columnFit.width ?? 0, context: null, queue: queueWidth })
-  const selected = items.find((item) => item.id === selectedId)
-  const showQueue = !selected || adjacentReader
-  const readerOnly = Boolean(selected && !adjacentReader)
-  const othersWaiting = selected
+  const selected = selectedItem
+  const showQueue = !selectedId || adjacentReader
+  const readerOnly = Boolean(selectedId && !adjacentReader)
+  const othersWaiting = selected?.requestId
     ? outboxItemsIn(items, { view: 'to_review', request: selected.requestId }).filter((item) => item.id !== selected.id).length
     : 0
   return (
@@ -104,7 +106,7 @@ export const OutboxScreen = ({
             senders={senders}
             signature={signatureFor?.(selected)}
           />
-        ) : adjacentReader && outboxItemsIn(items, criteria).length > 0 ? (
+        ) : readerStatus ? <div className="p-4">{readerStatus}</div> : adjacentReader && outboxItemsIn(items, criteria).length > 0 ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('reader.select')}</div>
         ) : adjacentReader ? <div className="flex-1" /> : null}
       </div>

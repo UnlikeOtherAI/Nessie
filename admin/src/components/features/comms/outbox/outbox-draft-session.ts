@@ -1,0 +1,126 @@
+import type { OutboxItem, OutboxMessage } from './outbox-model'
+
+type Save = (input: { id: string; expectedRevision: number; editSession: string; idempotencyKey: string; message: OutboxMessage }) =>
+  Promise<Pick<OutboxItem, 'revision'>>
+
+type Editor = {
+  revision: number
+  message: OutboxMessage
+  saved?: OutboxMessage
+  session: string
+  lastChange: number
+  chain: Promise<void>
+  timer?: ReturnType<typeof setTimeout>
+  conflict: boolean
+  attempt?: { message: OutboxMessage; key: string; session: string }
+}
+
+/** A tab's working copies. Each item serialises its own saves against its last acknowledged revision. */
+export class OutboxDraftSession {
+  private editors = new Map<string, Editor>()
+  private listeners = new Set<() => void>()
+  private generation = 0
+  subscribe = (notify: () => void) => {
+    this.listeners.add(notify)
+    return () => { this.listeners.delete(notify) }
+  }
+  snapshot = () => this.generation
+  hasUnsaved() {
+    return [...this.editors.values()].some(editor => editor.message !== editor.saved)
+  }
+  private publish() {
+    this.generation++
+    for (const notify of this.listeners) notify()
+  }
+
+  conflict(item: OutboxItem) {
+    const editor = this.editors.get(item.id)
+    return editor && editor.saved !== editor.message && (editor.conflict || item.revision > editor.revision
+      || !item.canChange || item.status !== 'to_review') ? editor.message : undefined
+  }
+
+  withDraft = (item: OutboxItem): OutboxItem => {
+    const editor = this.editors.get(item.id)
+    return editor && editor.revision >= item.revision && !this.conflict(item) && item.status === 'to_review'
+      ? { ...item, message: editor.message } : item
+  }
+
+  change(item: OutboxItem, message: OutboxMessage, save: Save, refused: (id: string, error: unknown) => void) {
+    if (this.conflict(item)) return
+    let editor = this.editors.get(item.id)
+    if (!editor || item.revision > editor.revision) {
+      editor = { revision: item.revision, message, session: crypto.randomUUID(), lastChange: Date.now(),
+        chain: Promise.resolve(), conflict: false }
+      this.editors.set(item.id, editor)
+    }
+    if (Date.now() - editor.lastChange >= 5 * 60_000) editor.session = crypto.randomUUID()
+    editor.lastChange = Date.now()
+    editor.message = message
+    clearTimeout(editor.timer)
+    editor.timer = setTimeout(() => void this.save(item.id, save).catch(error => refused(item.id, error)), 700)
+    this.publish()
+  }
+
+  private save(id: string, write: Save) {
+    const editor = this.editors.get(id)
+    if (!editor) return Promise.resolve()
+    clearTimeout(editor.timer)
+    editor.timer = undefined
+    const message = editor.message
+    const session = editor.session
+    const run = editor.chain.then(async () => {
+      if (this.editors.get(id) !== editor || editor.saved === message) return
+      if (editor.conflict) throw new Error('OUTBOX_REVISION_CONFLICT')
+      if (editor.attempt?.message !== message) editor.attempt = { message, session, key: crypto.randomUUID() }
+      const { key: idempotencyKey, session: editSession } = editor.attempt
+      try {
+        const result = await write({ id, message, editSession, idempotencyKey, expectedRevision: editor.revision })
+        // The response reads the item after commit. Another writer can already have replaced our words.
+        if (result.revision !== editor.revision + 1) {
+          editor.conflict = true
+          throw new Error('OUTBOX_REVISION_CONFLICT')
+        }
+        editor.revision = result.revision
+        editor.saved = message
+      } catch (error) {
+        if (typeof error === 'object' && error && 'code' in error && error.code === 'OUTBOX_REVISION_CONFLICT') {
+          editor.conflict = true
+        }
+        throw error
+      } finally {
+        this.publish()
+      }
+    })
+    editor.chain = run.catch(() => undefined)
+    return run
+  }
+
+  async flush(item: OutboxItem, write: Save) {
+    if (this.conflict(item)) throw new Error('OUTBOX_REVISION_CONFLICT')
+    const editor = this.editors.get(item.id)
+    if (!editor || item.revision > editor.revision) return { message: item.message, revision: item.revision }
+    await this.save(item.id, write)
+    return { message: editor.saved ?? item.message, revision: editor.revision }
+  }
+
+  async close(id: string, write: Save) {
+    const editor = this.editors.get(id)
+    if (!editor) return
+    const saving = this.save(id, write)
+    editor.session = crypto.randomUUID()
+    const nextSession = editor.session
+    await saving
+    if (this.editors.get(id) === editor && editor.session === nextSession && editor.saved === editor.message) this.forget(id)
+  }
+
+  canReapply(item: OutboxItem) {
+    const editor = this.editors.get(item.id)
+    return !!editor && item.canChange && item.status === 'to_review' && item.revision > editor.revision
+  }
+
+  forget(id: string) {
+    clearTimeout(this.editors.get(id)?.timer)
+    this.editors.delete(id)
+    this.publish()
+  }
+}

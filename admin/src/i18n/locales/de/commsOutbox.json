@@ -1,4 +1,44 @@
 {
+  "sales": {
+    "title": "Vertriebsphasen",
+    "name": "Phasenname",
+    "guidance": "Wann diese Phase gilt",
+    "color": "Farbe",
+    "face": "Gesicht",
+    "newStage": "Neue Phase",
+    "add": "Phase hinzufügen",
+    "save": "Änderungen speichern",
+    "failed": "Speichern fehlgeschlagen. Prüfe die Anweisungen und lade die Seite neu, falls ein anderer Admin sie bearbeitet hat.",
+    "all": "Alle Status",
+    "marks": {
+      "uncontacted": "Unkontaktiert",
+      "cold": "Kontaktiert · Kalt",
+      "prospect": "Interessent",
+      "client": "Kunde",
+      "rejected": "Abgelehnt",
+      "cancelled": "Storniert",
+      "other": "Sonstige"
+    }
+  },
+  "history": {
+    "failed": "Der Versionsverlauf konnte nicht geladen werden.",
+    "itemFailed": "Die Nachricht konnte nicht geöffnet werden.",
+    "agent": "Agent",
+    "person": "Teammitglied",
+    "unknownAuthor": "Autor unbekannt",
+    "unknownTime": "Speicherzeit unbekannt",
+    "compare": "Prüfe die gespeicherte Nachricht unten, bevor du deine Änderungen erneut übernimmst.",
+    "local": "Deine ungespeicherten Änderungen",
+    "reapply": "Meine Änderungen übernehmen",
+    "discard": "Meine Änderungen verwerfen",
+    "title": "Versionsverlauf",
+    "version": "Version {{version}}",
+    "to": "An: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen…",
+    "older": "Ältere Versionen"
+  },
   "tracking": {
     "title": "E-Mail-Tracking",
     "label": "Öffnungen erfassen",

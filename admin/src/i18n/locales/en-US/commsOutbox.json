@@ -1,4 +1,44 @@
 {
+  "sales": {
+    "title": "Sales lifecycle",
+    "name": "Stage name",
+    "guidance": "When to use this stage",
+    "color": "Color",
+    "face": "Face",
+    "newStage": "New stage",
+    "add": "Add stage",
+    "save": "Save changes",
+    "failed": "Couldn’t save these stages. Check the instructions and reload if another admin edited them.",
+    "all": "All statuses",
+    "marks": {
+      "uncontacted": "Uncontacted",
+      "cold": "Contacted · Cold",
+      "prospect": "Prospect",
+      "client": "Client",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "other": "Other"
+    }
+  },
+  "history": {
+    "failed": "Couldn’t load this version history.",
+    "itemFailed": "Couldn’t open this message.",
+    "agent": "Agent",
+    "person": "Team member",
+    "unknownAuthor": "Author unknown",
+    "unknownTime": "Save time unknown",
+    "compare": "Review the saved message below before reapplying your changes.",
+    "local": "Your unsaved changes",
+    "reapply": "Reapply my changes",
+    "discard": "Discard my changes",
+    "title": "Revision history",
+    "version": "Version {{version}}",
+    "to": "To: {{address}}",
+    "cc": "Cc: {{address}}",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "older": "Older versions"
+  },
   "tracking": {
     "title": "Email tracking",
     "label": "Track opens",
