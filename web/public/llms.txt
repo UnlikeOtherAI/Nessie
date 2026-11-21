@@ -19,6 +19,7 @@
 
 ## The business suite
 
+- [Winning new business](https://nessie.works/new-business): what the Nessie team does for a company's sales. AI sales agents watch every tender and every buyer in its market, make contact by email, text message and social media, follow up, and hand a salesperson a booked meeting with a written brief. WhatsApp and phone calls are not delivered yet.
 - [Sales department](https://nessie.works/sales): agents build lead lists from research, make first contact by text, email or phone, follow up and hand warm leads to people.
 - [CRM and customer channels](https://nessie.works/crm): one CRM for people and agents; phone numbers, WhatsApp, text messages, shared mailboxes, support from the team's own documents in every language, newsletters, and social media through a browser the agent drives.
 - [Digital employees](https://nessie.works/employees): one snippet puts a Nessie agent inside an existing web application or admin panel.

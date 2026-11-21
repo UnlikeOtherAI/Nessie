@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Ordnijiet ġodda",
+    "lines": [
+      "Aħna nsibu x-xogħol.",
+      "In-nies tal-bejgħ tiegħek jirbħuh."
+    ],
+    "cta": "Kellimna",
+    "how": "Ara kif taħdem",
+    "proof": "Hekk diġà nmexxu l-bejgħ B2B għal waħda mill-ikbar gruppi tal-karozzi fl-Ewropa."
+  },
+  "why": {
+    "kicker": "Għaliex taħdem",
+    "title": "Dak li l-ebda tim tal-bejgħ m’għandu ħin biżżejjed għalih.",
+    "text": "Bejjiegħ tajjeb jista’ jsegwi sew ftit tużżani ta’ xerrejja. L-aġenti tagħna jsegwuhom kollha, kuljum, u qatt ma jinsew iweġbu.",
+    "points": {
+      "tenders": {
+        "title": "Kull tender, fil-jum li jiġi ppubblikat",
+        "text": "Portali tal-gvern, websajts tal-kunsilli, paġni tal-akkwist tal-kumpaniji u l-istampa tas-settur, fi kwalunkwe pajjiż u b’kwalunkwe lingwa."
+      },
+      "buyers": {
+        "title": "Kull xerrej fis-suq tiegħek",
+        "text": "Mhux kampjun u mhux lista mixtrija: kull kumpanija li tista’ tixtri minnek, b’dak li tixtri llum u minn għand min."
+      },
+      "first": {
+        "title": "L-ewwel b’tweġiba",
+        "text": "Meta xerrej jitlob prezz jew jinfetaħ tender, l-ewwel tweġiba tiġi abbozzata fl-istess jum biex it-tim tiegħek jiċċekkjaha, u hekk tista’ tkun l-ewwel li twieġeb."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Kif taħdem",
+    "title": "Minn suq għal laqgħa, f’ħames passi.",
+    "text": "Aġent huwa bejjiegħ tal-IA bl-indirizz tal-email u in-numru tat-telefon tiegħu. Aħna nistabbilixxu l-aġenti u nmexxuhom mat-tim tal-bejgħ tiegħek.",
+    "steps": [
+      {
+        "title": "Int tgħid liema suq",
+        "text": "Għidilna x’tbigħ u min jixtri. Flimkien nagħżlu l-pajjiżi, ix-xerrejja u l-portali tat-tenders li se jiġu osservati."
+      },
+      {
+        "title": "L-aġenti josservawh",
+        "text": "Kuljum jaqraw it-tenders il-ġodda, it-talbiet u l-aħbarijiet minn kull xerrej fil-lista tiegħek."
+      },
+      {
+        "title": "Isibu t-triq",
+        "text": "Għal kull opportunità jaraw min jiddeċiedi, x’inxtara qabel u liema approċċ x’aktarx jieħu tweġiba."
+      },
+      {
+        "title": "Jagħmlu kuntatt",
+        "text": "B’email, SMS u midja soċjali, billi jibdew b’messaġġ li int approvajt. Kull tweġiba tiġi mwieġba u meta ħadd ma jwieġeb, jerġgħu jiktbu."
+      },
+      {
+        "title": "Int tieħu l-laqgħa",
+        "text": "Meta xerrej ikun lest jitkellem, l-aġent jirranġa l-laqgħa mal-bejjiegħ tiegħek u jikteb il-brief."
+      }
+    ],
+    "channels": {
+      "label": "Kif l-aġenti jilħqu lin-nies",
+      "email": "Email",
+      "text": "SMS",
+      "social": "Midja soċjali",
+      "soon": "Dalwaqt",
+      "whatsapp": "WhatsApp",
+      "calls": "Sejħiet bit-telefon"
+    },
+    "detail": "L-aġenti jaħdmu f’Nessie, l-ispazju tax-xogħol li n-nies tiegħek jikkondividu magħhom. <sales>Ara kif jaħdem dipartiment tal-bejgħ f’Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Dak li jieħu l-bejjiegħ tiegħek",
+    "title": "“Għandi lead sħun għalik.”",
+    "text": "Ix-xerrej huwa interessat u l-laqgħa ġiet offruta. Dak kollu li l-aġent sar jaf matul it-triq huwa fil-brief.",
+    "example": "Eżempju",
+    "thread": {
+      "label": "Il-messaġġ li jirċievi l-bejjiegħ tiegħek",
+      "role": "Aġent tal-bejgħ",
+      "offer": "Għandi lead sħun għalik. Northway Group jixtiequ prezz għall-ordni tas-sena d-diehla, u d-direttriċi tal-akkwist tagħhom aċċetta laqgħa. Tista’ tagħmel it-Tnejn fl-10:00?",
+      "accept": "Iva. Ibbukkjaha.",
+      "booked": "Ibbukkjata, u fil-kalendarju tiegħek. Il-brief hu mehmuż.",
+      "chip": "Ibbukkjata: it-Tnejn fl-10:00"
+    },
+    "brief": {
+      "title": "Brief tal-laqgħa",
+      "when": "It-Tnejn fl-10:00",
+      "rows": [
+        {
+          "label": "Ma’ min se tiltaqa’",
+          "text": "Dana Whitfield, direttriċi tal-akkwist. Id-direttur tal-finanzi japprova l-ordnijiet kbar."
+        },
+        {
+          "label": "X’għandhom bżonn",
+          "text": "Fornitur ġdid għall-ordni tas-sena d-diehla. L-attwali ddewwem darbtejn il-konsenji."
+        },
+        {
+          "label": "X’intqal",
+          "text": "Erba’ emails u żewġ SMS f’tliet ġimgħat. Hija staqsiet darbtejn dwar iż-żminijiet tal-konsenja."
+        },
+        {
+          "label": "X’għandek tistenna",
+          "text": "Il-prezz se jitqajjem, għax illum iħallsu inqas. Il-konsenja hi fejn tirbaħ."
+        },
+        {
+          "label": "X’għandek iġġib",
+          "text": "Ir-rekord tal-konsenji tiegħek u żewġ klijenti li tista’ ċċempel."
+        }
+      ],
+      "source": "Miktub mill-aġent abbażi tal-konversazzjoni kollha u r-riċerka tiegħu stess."
+    },
+    "after": "Il-bejjiegħ tiegħek jagħmel il-parti li tista’ ssir biss minn persuna: il-laqgħa."
+  },
+  "control": {
+    "kicker": "Int tibqa’ fil-kontroll",
+    "title": "Xejn ma jingħad f’ismek mingħajr il-permess tiegħek.",
+    "text": "L-aġenti jaħdmu għat-tim tal-bejgħ tiegħek, f’post fejn in-nies tiegħek jaraw kull ma jagħmlu.",
+    "points": [
+      "Int tapprova l-approċċ u kull offerta qabel ma joħorġu.",
+      "Kull messaġġ li l-aġenti jibagħtu u jirċievu jibqa’ rreġistrat għat-tim tiegħek.",
+      "Xerrej li jitlob persuna jikseb waħda, bl-istorja kollha."
+    ]
+  },
+  "cases": {
+    "kicker": "Fin-negozju tiegħek",
+    "title": "Taħdem fi kwalunkwe settur.",
+    "text": "L-aġenti jeħtieġu jafu żewġ affarijiet: x’tbigħ u min jixtri. Xi eżempji:",
+    "items": {
+      "tenders": {
+        "title": "Manifattur li jbigħ bit-tenders",
+        "text": "Kull tender pubbliku għal dak li tagħmel, f’kull pajjiż li tikkonsenja lejh, jinqara fil-jum li jiġi ppubblikat."
+      },
+      "brewery": {
+        "title": "Birrerija",
+        "text": "Kull pub, bar u ristorant fil-pajjiż li jista’ jservi l-birra tiegħek jinstab, jiġi riċerkat u jiġi offrut."
+      },
+      "architects": {
+        "title": "Studjo tal-arkitettura",
+        "text": "Kull kunsill u l-500 l-ikbar kumpaniji jiġu osservati għal proġetti li tista’ toffri għalihom."
+      },
+      "chemicals": {
+        "title": "Produttur tal-kimika",
+        "text": "Kull fabbrika li tuża dak li tagħmel, u d-data meta jmiss it-tiġdid tal-kuntratt tal-provvista tagħha."
+      },
+      "metal": {
+        "title": "Ħanut lokali tax-xogħol tal-metall",
+        "text": "Kull bennej, ditta tal-inġinerija u fabbrika fi ħdan siegħa bis-sewqan li għandhom bżonn il-metall maqtugħ, mgħawweġ jew iwweldjat."
+      },
+      "yours": {
+        "title": "In-negozju tiegħek",
+        "text": "Mhux fuq din il-lista? Taħdem bl-istess mod kull fejn ix-xerrejja tiegħek huma kumpaniji, kunsilli jew korpi pubbliċi.",
+        "cta": "Kellimna"
+      }
+    }
+  },
+  "final": {
+    "title": "X’isibulek l-aġenti?",
+    "text": "Għidilna x’tbigħ u min jixtri. Nuruk x’josservaw u x’jirċievu n-nies tal-bejgħ tiegħek.",
+    "cta": "Kellimna",
+    "reply": "Persuna mit-tim tagħna taqra kull messaġġ u twieġeb bl-email. Tista’ wkoll tikteb lil <email/>.",
+    "maker": "Nessie hi mibnija u mmexxija minn UnlikeOtherAI, kumpanija Ewropea. <eu>Fejn jgħixu d-dejta tiegħek</eu>."
+  }
+}

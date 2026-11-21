@@ -30,6 +30,10 @@
     "solutions": {
       "label": "솔루션",
       "items": {
+        "newBusiness": {
+          "label": "신규 수주 확보",
+          "summary": "귀사 시장의 모든 입찰과 구매자를 지켜보고, 영업 담당자에게 잡힌 미팅을 넘깁니다."
+        },
         "sales": {
           "label": "영업 부서",
           "summary": "에이전트가 잠재 고객 목록, 첫 연락, 모든 후속 연락을 맡고, 관심이 높은 고객은 팀원에게 넘깁니다."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "솔루션",
+      "newBusiness": "신규 수주 확보",
       "sales": "영업 부서",
       "crm": "CRM과 고객 채널",
       "employees": "디지털 직원",

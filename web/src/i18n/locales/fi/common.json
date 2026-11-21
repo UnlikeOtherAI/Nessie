@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Ratkaisut",
       "items": {
+        "newBusiness": {
+          "label": "Uusasiakashankinta",
+          "summary": "Seuraamme jokaista tarjouspyyntöä ja ostajaa markkinallasi; myyjäsi saavat valmiiksi sovitut tapaamiset."
+        },
         "sales": {
           "label": "Myyntiosasto",
           "summary": "Agentit hoitavat liidilistat, ensiyhteydenoton ja seurannan; lämpimät liidit menevät tiimillesi."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Ratkaisut",
+      "newBusiness": "Uusasiakashankinta",
       "sales": "Myyntiosasto",
       "crm": "CRM ja asiakaskanavat",
       "employees": "Digitaaliset työntekijät",

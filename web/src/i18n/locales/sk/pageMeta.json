@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nové zákazky a zákazníci",
+      "title": "My nájdeme zákazky. Vaši obchodníci ich získajú.",
+      "summary": "Naši AI obchodní agenti sledujú každý tender a každého kupujúceho na vašom trhu, nadviažu kontakt, pripomenú sa a dohodnú stretnutie. Váš obchodník príde s hotovým briefom."
+    },
     "sales": {
       "navLabel": "Obchodné oddelenie",
       "title": "Vaše obchodné oddelenie, kde agenti vybavia potrebnú prácu",

@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Soluciones",
       "items": {
+        "newBusiness": {
+          "label": "Captar nuevos clientes",
+          "summary": "Vigilamos cada licitación y comprador de tu mercado; tu equipo comercial recibe reuniones ya concertadas."
+        },
         "sales": {
           "label": "Departamento comercial",
           "summary": "Listas de clientes potenciales, primer contacto y seguimientos a cargo de agentes; los más interesados pasan a tu equipo."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Soluciones",
+      "newBusiness": "Captar nuevos clientes",
       "sales": "Departamento comercial",
       "crm": "CRM y canales de clientes",
       "employees": "Empleados digitales",

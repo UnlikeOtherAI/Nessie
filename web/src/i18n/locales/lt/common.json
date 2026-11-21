@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Sprendimai",
       "items": {
+        "newBusiness": {
+          "label": "Nauji užsakymai",
+          "summary": "Stebime kiekvieną konkursą ir pirkėją jūsų rinkoje; jūsų pardavėjai gauna suderintus susitikimus."
+        },
         "sales": {
           "label": "Pardavimų skyrius",
           "summary": "Potencialių klientų sąrašai, pirmasis kontaktas ir tolesni žingsniai — agentų rankose; šiltus kontaktus perduoda jūsų žmonėms."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Sprendimai",
+      "newBusiness": "Nauji užsakymai",
       "sales": "Pardavimų skyrius",
       "crm": "CRM ir klientų kanalai",
       "employees": "Skaitmeniniai darbuotojai",
