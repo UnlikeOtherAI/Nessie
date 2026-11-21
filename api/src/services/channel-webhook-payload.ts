@@ -64,7 +64,10 @@ export const channelWebhookContent = (body: ChannelWebhookBody): ChannelWebhookC
     content = nonEmptyString(body.value)
   } else if (body.value && typeof body.value === 'object' && !Array.isArray(body.value)) {
     const object = body.value as Record<string, unknown>
-    content = Object.keys(object).length === 0 ? null : fromObject(object) ?? asCodeBlock(object)
+    // A body that names a known field says what to show; blank, it shows
+    // nothing. Only a body that names none is shown as its JSON.
+    const named = ['title', ...TEXT_FIELDS].some((field) => typeof object[field] === 'string')
+    content = named ? fromObject(object) : Object.keys(object).length === 0 ? null : asCodeBlock(object)
   } else if (Array.isArray(body.value)) {
     content = body.value.length === 0 ? null : asCodeBlock(body.value)
   } else {

@@ -80,15 +80,17 @@ type Fixture = {
   guard?: () => Promise<{ allowed: true } | { allowed: false; retryAfterSeconds: number }>
 }
 
+type StoredMessage = { content: string; metadata: unknown; role: string; threadId: string }
+
 const makeIntakeApp = (fixture: Fixture = {}) => {
-  const messages = new Map<string, { content: string; metadata: unknown; role: string; threadId: string }>()
+  const messages = new Map<string, StoredMessage>()
   const lookups: string[] = []
   const published: unknown[] = []
   const lastUsedWrites: unknown[] = []
   const guarded: Array<{ accountIdentity: string | null }> = []
   const tx = {
     message: {
-      create: async ({ data }: { data: { id: string; content: string; metadata: unknown; role: string; threadId: string } }) => {
+      create: async ({ data }: { data: StoredMessage & { id: string } }) => {
         if (messages.has(data.id)) {
           throw new Prisma.PrismaClientKnownRequestError('duplicate', { clientVersion: 'test', code: 'P2002' })
         }

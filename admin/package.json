@@ -261,6 +261,7 @@
     "test:e2e:conversation-files": "node e2e/conversation-files/run.mjs",
     "test:e2e:android-dock": "node e2e/android-dock/run.mjs",
     "test:e2e:channel-agent-controls": "node e2e/channel-agent-controls/run.mjs",
+    "test:e2e:channel-webhooks": "node e2e/channel-webhooks/run.mjs",
     "test:e2e:channel-decisions": "node e2e/channel-decisions/run.mjs",
     "test:e2e:channel-confirmations": "node e2e/channel-confirmations/run.mjs",
     "test:e2e:executor-local-mcp": "node e2e/executor-local-mcp/run.mjs",
