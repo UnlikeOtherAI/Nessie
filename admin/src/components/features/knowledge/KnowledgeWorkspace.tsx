@@ -49,6 +49,7 @@ export const KnowledgeWorkspace = ({
   scope = { kind: 'org' },
 }: KnowledgeWorkspaceProps = {}) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: tFinder } = useTranslation('knowledgeFinder')
   const { pathname } = useLocation()
   // Where the Finder opens is decided once, here, and handed to the Finder and
   // to the document beside it. Both read the view from the address with this
@@ -105,7 +106,7 @@ export const KnowledgeWorkspace = ({
   const projectRootName = projectRootSelected
     ? projectsQuery.data?.find((project) => project.id === selectedSpace?.projectId)?.name ?? t('project')
     : undefined
-  const spaceDisplayName = sharedItemAccess ? t('knowledgeFinder:sharedWithMe') : projectRootName ?? selectedSpace?.name ?? t('documents')
+  const spaceDisplayName = sharedItemAccess ? tFinder('sharedWithMe') : projectRootName ?? selectedSpace?.name ?? t('documents')
   // A space administrator must retain the settings doorway after enabling
   // writeRestricted, even when that switch removes ordinary content writes.
   const canManage = (canWrite && (canManageSpace ?? true)) || canManageAccess
