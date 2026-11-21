@@ -12,11 +12,11 @@ import {
 } from '@nessie/schemas'
 
 import { draftKey, useDraft } from '../../../navigation/useDraft'
-import { EmailComposer } from '../../shared/email-composer/EmailComposer'
+import { emailMediaProblems, useEmailMediaCheck } from '../../shared/email-composer/use-email-media-check'
 import { useEmailComposerMedia } from '../comms/useEmailComposerMedia'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { ComposerAttachButton } from '../channels/DraftComposerAttachments'
-import { ComposerSignature } from '../email-signatures/ComposerSignature'
+import { ConnectedMailComposerFields } from './ConnectedMailComposerFields'
 import {
   type ConnectedMailDraftResult,
   type MailAddress,
@@ -75,7 +75,8 @@ export const ConnectedMailCompose = ({
   replyTo, replyMode = 'sender', replyReference,
 }: ConnectedMailComposeProps) => {
   const { t } = useTranslation('mailConnections')
-  const media = useEmailComposerMedia()
+  const composerMedia = useEmailComposerMedia()
+  const media = address.source === 'mailbox' ? composerMedia : undefined
   const { me } = useAuthSession()
   const principalScope = me ? `${me.user.id}:${me.context.organizationId}` : 'unresolved-session'
   const [activeGmailDraftId, setActiveGmailDraftId] = useState<string | undefined>(gmailDraftId)
@@ -238,6 +239,7 @@ export const ConnectedMailCompose = ({
   }
 
   const submit = async () => {
+    if (mediaReview.blocked) return
     setError(null)
     if (files.isUploading || files.staged.some((file) => file.status === 'error')) return
     if (!account.canSend) {
@@ -351,6 +353,10 @@ export const ConnectedMailCompose = ({
           await draft.flush()
         }
         setError(t('compose.unknownDelivery'))
+      } else if (address.source === 'mailbox' && emailMediaProblems(cause).length) {
+        // A media refusal is before delivery. A corrected message can use a new key.
+        setComposeDraft({ ...current, requestId: undefined })
+        await draft.flush()
       } else {
         setError(cause instanceof ApiClientError && cause.code === 'DELIVERY_UNKNOWN'
           ? t('compose.deliveryCheck')
@@ -433,6 +439,8 @@ export const ConnectedMailCompose = ({
   ))
   const composerLocked = !account.canSend || gmailActionLocked || mailboxSendLocked
     || send.isPending || createDraft.isPending || updateDraft.isPending
+  const mediaReview = useEmailMediaCheck(!sentConfirmation && account.canSend ? media?.check : undefined,
+    draft.draft.body, send.error)
 
   if (sentConfirmation) return <GmailSendOutcomePanel
     onBackToMail={onSent}
@@ -442,11 +450,13 @@ export const ConnectedMailCompose = ({
     undoPending={undo.isPending}
   />
 
-  // Wait for the Gmail draft before showing editable fields.
-  if (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) return (
-    <GmailDraftReadState failed={providerDraft.isError} onOpenSettings={onOpenSettings}
+  // A provider-owned Gmail draft is never an empty editable form. Its live
+  // content must arrive first, and a late refetch may not replace words the
+  // person has already started editing.
+  if (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
+    return <GmailDraftReadState failed={providerDraft.isError} onOpenSettings={onOpenSettings}
       onRetry={() => void providerDraft.refetch()} />
-  )
+  }
   if (unsupportedProviderDraft && providerDraft.data) return <GmailUnsupportedDraftPanel
     attachments={providerDraft.data.attachments} reason={providerDraft.data.unsupportedReason}
   />
@@ -454,32 +464,17 @@ export const ConnectedMailCompose = ({
   return (
     <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" noValidate
       onSubmit={(event) => { event.preventDefault(); void submit() }}>
-      <EmailComposer
+      <ConnectedMailComposerFields
+        accountAddress={account.address}
+        address={address}
         attachments={<ComposerAttachments attachments={files} disabled={composerLocked} />}
-        body={{
-          format: address.source === 'gmail' ? 'plain' : 'rich',
-          label: t('compose.message'),
-          onChange: (body) => updateComposeDraft((value) => ({ ...value, body })),
-          value: draft.draft.body,
-        }}
-        fields={[
-          { key: 'from', label: t('compose.from'), value: account.address },
-          { key: 'to', label: t('compose.to'), value: draft.draft.to, onChange: (to) => updateRecipient('to', to),
-            error: recipientErrors.to, required: true },
-          { key: 'cc', label: t('compose.cc'), value: draft.draft.cc, onChange: (cc) => updateRecipient('cc', cc),
-            error: recipientErrors.cc },
-          { key: 'bcc', label: t('compose.bcc'), value: draft.draft.bcc, onChange: (bcc) => updateRecipient('bcc', bcc),
-            error: recipientErrors.bcc },
-          { key: 'subject', label: t('compose.subject'), value: draft.draft.subject,
-            onChange: (subject) => updateComposeDraft((value) => ({ ...value, subject })) },
-        ]}
-        media={address.source === 'mailbox' ? media : undefined}
-        signature={<ComposerSignature
-          accountId={`${address.source === 'mailbox' ? 'mailbox' : 'comms'}:${address.accountId}`}
-          address={account.address}
-          onChange={(includeSignature) => updateComposeDraft((value) => ({ ...value, includeSignature }))}
-          value={draft.draft.includeSignature ?? null}
-        />} testId="mail-compose"
+        disabled={composerLocked}
+        draft={draft.draft}
+        errors={recipientErrors}
+        media={media}
+        mediaReview={mediaReview}
+        onRecipient={updateRecipient}
+        onUpdate={(patch) => updateComposeDraft((value) => ({ ...value, ...patch }))}
       />
       {replyTo ? <p className="text-xs text-[color:var(--tx3)]">{t('compose.replyingTo', { sender: replyTo.from ?? t('compose.thisMessage') })}</p> : null}
       {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">{t('compose.deliveryCheck')} <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">{t('compose.retry')}</button></p> : null}
@@ -489,7 +484,7 @@ export const ConnectedMailCompose = ({
       {!account.canSend ? <p className="text-sm text-[color:var(--tx2)]">{t('compose.cannotSend')} {onOpenSettings ? <button className="font-semibold text-[color:var(--accent)]" onClick={onOpenSettings} type="button">{t('mail.openSettings')}</button> : t('compose.checkSettings')}</p> : null}
       <div className="flex items-center gap-3">
         <ComposerAttachButton disabled={composerLocked} files={files} testId="mail-compose-file-input" />
-        <button className="admin-button admin-button-primary" disabled={composerLocked
+        <button className="admin-button admin-button-primary" disabled={composerLocked || mediaReview.blocked
           || files.isUploading || files.staged.some((file) => file.status === 'error')} type="submit">
           {send.isPending ? t('compose.sending') : t('compose.send')}
         </button>

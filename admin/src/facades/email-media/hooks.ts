@@ -1,6 +1,9 @@
+import { useCallback } from 'react'
 import { EMAIL_MEDIA_LIMITS, EMAIL_PICTURE_MIMES, EmailLinkPreviewRequestSchema, EmailLinkPreviewSchema,
+  EmailMediaCheckRequestSchema, EmailMediaCheckSchema,
   type EmailLinkPreviewRequest } from '@nessie/schemas'
 import { uploadAttachment } from '../../lib/uploads'
+import { readTeamContentContext, runInTeamContent } from '../../lib/team-content-context'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMutation } from '../../providers/useContentMutation'
@@ -25,4 +28,15 @@ export const useEmailLinkPreview = () => {
       await api.post('/api/email-media/link-preview', EmailLinkPreviewRequestSchema.parse(request)),
     ),
   })
+}
+
+export const useCheckEmailMedia = () => {
+  const api = useApiClient()
+  return useCallback((body: string, signal: AbortSignal) => {
+    const team = readTeamContentContext()
+    return runInTeamContent(team, () => api.post(
+      '/api/email-media/check', EmailMediaCheckRequestSchema.parse({ body }), undefined, EmailMediaCheckSchema,
+      { signal: AbortSignal.any([signal, team.signal]) },
+    ))
+  }, [api])
 }

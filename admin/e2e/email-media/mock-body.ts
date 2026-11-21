@@ -1,14 +1,14 @@
 import { parseEmailDocumentAddress, parseEmailPictureSource } from '@nessie/schemas'
 import type { JSONContent } from '@tiptap/core'
 import { MarkdownManager } from '@tiptap/markdown'
-import { createMarkdownEditorExtensions } from './MarkdownEditor'
+import { createMarkdownEditorExtensions } from '../../src/components/shared/markdown-editor/MarkdownEditor'
 
 const markdown = new MarkdownManager({
   extensions: createMarkdownEditorExtensions({ documentCards: true, pictureControls: true }),
 })
 
-/** Inspect the same parsed body the email editor uses, including inline links and video targets. */
-export const emailBodyReferences = (body: string) => {
+/** The mock server inspects the request, including inline links and video targets. */
+export const readMockBody = (body: string) => {
   const documents = new Map<string, string>()
   const pictures = new Map<string, string>()
   const addDocument = (href: unknown, title: string) => {

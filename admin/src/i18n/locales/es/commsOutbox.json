@@ -132,25 +132,8 @@
     "every_one": "Usar también esta nota para el otro mensaje pendiente de esta solicitud ({{count}})",
     "every_other": "Usar también esta nota para los otros {{count}} mensajes pendientes de esta solicitud"
   },
-  "documentShares": {
-    "willShare_one": "Al enviar el correo se comparte {{count}} documento por enlace. Cualquiera con el enlace puede abrir {{names}}.",
-    "willShare_other": "Al enviar el correo se comparten {{count}} documentos por enlace. Cualquiera con los enlaces puede abrir {{names}}.",
-    "blocked_one": "No puedes compartir {{names}}. Para enviar o programar el correo, quita el documento o pide a alguien con permiso que lo comparta en Documentos.",
-    "blocked_other": "No puedes compartir {{names}}. Para enviar o programar el correo, quita los documentos o pide a alguien con permiso que los comparta en Documentos."
-  },
-  "media": {
-    "picture": "la imagen",
-    "document": "el documento",
-    "EMAIL_PICTURE_UNAVAILABLE": "La imagen «{{name}}» ya no está disponible.",
-    "EMAIL_PICTURE_UNSUPPORTED": "La imagen «{{name}}» debe estar en formato PNG, JPEG, GIF o WebP.",
-    "EMAIL_PICTURE_TOO_LARGE": "La imagen «{{name}}» es demasiado grande. Elige otra más pequeña.",
-    "EMAIL_MEDIA_LIMIT": "Al añadir «{{name}}» superas el límite de 10 imágenes y 10 documentos por correo.",
-    "EMAIL_DOCUMENT_UNAVAILABLE": "El documento «{{name}}» ya no está disponible.",
-    "EMAIL_DOCUMENT_NOT_SHAREABLE": "El documento «{{name}}» no se puede compartir por enlace.",
-    "EMAIL_DOCUMENT_NOT_SHARED": "Comparte «{{name}}» por enlace en Documentos o quítalo antes de enviar el correo."
-  },
   "failure": {
-    "media": "Una imagen o un documento enlazado ya no está disponible.",
+    "media": "Revisa las imágenes y los enlaces de este correo antes de volver a intentarlo.",
     "credits": "Al equipo se le acabó el crédito de SMS.",
     "address": "No se puede enviar a esta dirección o número.",
     "held": "Este número ya tiene una conversación que no te toca responder a ti. Ábrela desde la bandeja de entrada.",

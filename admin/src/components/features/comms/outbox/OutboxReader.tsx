@@ -1,16 +1,15 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { Notice } from '../../../primitives/Notice'
-import { emailBodyReferences } from '../../../shared/markdown-editor/email-body-references'
 import type { EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
+import { useEmailMediaCheck } from '../../../shared/email-composer/use-email-media-check'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { formatMoment } from '../newsletter/newsletter-format'
 import { providerName } from '../provider-names'
 import { OutboxMessageEditor } from './OutboxMessageEditor'
-import { OutboxDocumentShares, outboxDocumentShares } from './OutboxDocumentShares'
 import { OutboxReasoning } from './OutboxReasoning'
 import { OutboxScheduleDialog } from './OutboxScheduleDialog'
 import { OutboxSendBackDialog } from './OutboxSendBackDialog'
@@ -43,7 +42,7 @@ export type OutboxReaderActions = {
  * and can be sent now or taken back; an answered one says what happened.
  */
 export const OutboxReader = ({
-  actions, busy = false, item, justSent, media, now, othersWaiting, problem, senders, signature,
+  actions, busy = false, item, justSent, media, now, othersWaiting, problem, sendError, senders, signature,
 }: {
   /** The company signature the email will leave with, drawn under its body while it waits. */
   signature?: ReactNode
@@ -58,6 +57,7 @@ export const OutboxReader = ({
   othersWaiting: number
   /** Why the last answer was refused. */
   problem?: string
+  sendError?: unknown
   senders?: readonly OutboxEmailSender[]
 }) => {
   const { t, i18n } = useTranslation('commsOutbox')
@@ -75,10 +75,8 @@ export const OutboxReader = ({
   const invalidAddresses = addressing?.invalidTo || addressing?.invalidCc
   // What the reader may do comes from the server per item; a control they cannot use is not drawn.
   const answering = (waiting || item.status === 'scheduled') && item.canChange
-  const references = useMemo(() => email && answering ? emailBodyReferences(item.message.body).documents : new Map(),
-    [answering, email, item.message.body])
-  const shares = outboxDocumentShares(item, references)
-  const sendDisabled = busy || invalidAddresses || shares.checking || Boolean(shares.blocked.length)
+  const mediaReview = useEmailMediaCheck(email && answering ? media?.check : undefined, item.message.body, sendError)
+  const sendDisabled = busy || invalidAddresses || mediaReview.blocked
   const suggested = waiting ? outboxSuggestedTime(item, now) : null
   const answer = async (run: () => Promise<boolean>) => {
     if (await run()) setDialog(null)
@@ -106,7 +104,8 @@ export const OutboxReader = ({
           {problem && !dialog ? <Notice role="alert" size="sm" tone="danger">{problem}</Notice> : null}
           {waiting && item.failure && !problem ? (
             <Notice size="sm" tone="danger">
-              {t('notice.notSent', { time: when(item.failure.at) })} {t(`failure.${item.failure.code}`)}
+              {t('notice.notSent', { time: when(item.failure.at) })}{' '}
+              {item.failure.code === 'media' && mediaReview.blocked ? null : t(`failure.${item.failure.code}`)}
             </Notice>
           ) : null}
           {waiting && item.rewritten && item.sentBack ? (
@@ -165,16 +164,12 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
-        <OutboxMessageEditor editable={waiting && item.canChange && !busy} item={item} media={media}
+        <OutboxMessageEditor disabled={busy} editable={waiting && item.canChange} item={item} media={media}
+          mediaReview={answering ? mediaReview : undefined}
           onChange={actions.onChange} senders={senders}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
-      {answering && canSend && (shares.blocked.length || (shares.willShare.length && !shares.checking)) ? (
-        <div className="grid shrink-0 gap-2 px-[var(--page-gutter)] pb-2" data-testid="outbox-document-shares">
-          <OutboxDocumentShares shares={shares} />
-        </div>
-      ) : null}
       {answering ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] bg-[color:var(--panel)] px-[var(--page-gutter)] py-3">
           {waiting ? (

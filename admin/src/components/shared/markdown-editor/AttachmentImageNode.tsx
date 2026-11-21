@@ -12,7 +12,7 @@ import {
 import { AuthedAttachmentImage, isInlineAttachmentSrc } from '../AuthedAttachmentImage'
 import { MarkdownPicture } from './MarkdownPicture'
 import { PictureControls } from './PictureControls'
-import { markdownDestination, markdownLabel, pictureLink } from './markdown-media'
+import { markdownDestination, markdownLabel, parsedPictureAttributes, pictureLink } from './markdown-media'
 import {
   UPLOAD_PLACEHOLDER_NODE,
   type UploadProgressStore,
@@ -46,13 +46,17 @@ const AttachmentImageView = ({ deleteNode, editor, extension, getPos, node, sele
       data-drag-handle=""
       data-selected={selected ? 'true' : undefined}
     >
-      {picture ? <MarkdownPicture alt={alt} selected={selected} src={src} /> : isInlineAttachmentSrc(src)
+      {picture ? <MarkdownPicture alt={alt} href={node.attrs.href} selected={selected} src={src} />
+        : isInlineAttachmentSrc(src)
         ? <AuthedAttachmentImage alt={alt} src={src} />
         : rich ? alt : <img alt={alt ?? ''} src={src} />}
       {showControls ? (
         <PictureControls alt={alt ?? ''} canPlay={Boolean(picture)} href={node.attrs.href ?? ''}
           onAlt={(value) => editPicture({ alt: value })}
-          onLink={(href) => editPicture({ href })}
+          onLink={(href) => editPicture({
+            href, ...(!href && picture?.variant === 'play'
+              ? { src: formatEmailPictureSource({ ...picture, variant: 'plain' }) } : {}),
+          })}
           onPlay={() => picture && editPicture({ src: formatEmailPictureSource({
             ...picture, variant: picture.variant === 'play' ? 'plain' : 'play',
           }) })}
@@ -84,9 +88,13 @@ export const RichAttachmentImage = AttachmentImage.extend({
     }
   },
 
+  parseMarkdown(token, helpers) {
+    return helpers.createNode('image', parsedPictureAttributes(token))
+  },
+
   renderMarkdown(node) {
-    const { alt = '', href, src = '', title } = node.attrs ?? {}
-    const image = `![${markdownLabel(alt ?? '')}](${markdownDestination(src)}${title ? ` "${title}"` : ''})`
+    const { alt = '', href, src = '' } = node.attrs ?? {}
+    const image = `![${markdownLabel(alt ?? '')}](${markdownDestination(src)})`
     return href ? `[${image}](${markdownDestination(href)})` : image
   },
 }).configure({ inline: true })
