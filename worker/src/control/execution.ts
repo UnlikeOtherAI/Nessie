@@ -11,9 +11,7 @@ import {
 } from './execution/persistence.js'
 import { provisionProviderInstance, terminateProviderInstance } from './execution/providers.js'
 import {
-  buildWorkflowInstanceOutput,
   loadWorkflowInstanceState,
-  maybeContinueWorkflowForInstance,
   reconcileAllocatedWorkflowStep,
 } from './execution/workflow-continuation.js'
 
@@ -70,24 +68,7 @@ export const allocateExecutionEnvironmentInstance = async (
         || (terminalInstance.status === 'ready' && terminalInstance.providerInstanceRef !== provisioned.providerInstanceRef)) {
         await cleanupProvisionedInstance(context, provisioned, { commandRunner: input.commandRunner })
       }
-      if (terminalInstance && ['failed', 'terminated'].includes(terminalInstance.status)) {
-        await maybeContinueWorkflowForInstance(prisma, {
-          instance: terminalInstance,
-          output: buildWorkflowInstanceOutput({
-            errorMessage: terminalInstance.errorMessage,
-            instanceId: terminalInstance.id,
-            metadata: terminalInstance.metadata,
-            providerInstanceRef: terminalInstance.providerInstanceRef,
-            status: terminalInstance.status,
-          }),
-          success: false,
-          summary:
-            terminalInstance.errorMessage
-            ?? (terminalInstance.status === 'terminated'
-              ? 'Execution environment terminated before activation completed.'
-              : 'Execution environment activation did not complete.'),
-        })
-      }
+      if (terminalInstance?.workflowStepRunId) await reconcileAllocatedWorkflowStep(prisma, input.instanceId)
       return false
     }
   } catch (error) {
