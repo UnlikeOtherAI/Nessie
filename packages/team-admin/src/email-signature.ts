@@ -5,6 +5,10 @@ import { signatureTemplateKeys, signatureTokenKey, signatureTokenPattern,
   type MailboxSignatureSettings, type SignatureInlineImage } from '@nessie/schemas'
 import { readMailboxSignatureSettings, type SignatureMailboxKind } from './mailbox-signature-settings.js'
 import { renderEmailBody, type EmailBodyFormat } from './email-body.js'
+import { EmailMediaError } from './email-media.js'
+import { inspectEmailBodyMedia } from './email-body-media.js'
+import type { EmailDocumentLinks } from './email-document-links.js'
+import { resolveEmailBodyMedia, withBodyInlineBudget, type ResolvedEmailBodyMedia } from './email-media-resolve.js'
 
 /**
  * The company email signature, rendered for one send
@@ -203,15 +207,30 @@ export const appendEmailSignature = (
   body: string,
   signature: RenderedEmailSignature | null,
   format: EmailBodyFormat = 'markdown',
+  media?: ResolvedEmailBodyMedia | false,
 ): SignedOutgoingMail => {
-  const rendered = renderEmailBody(body, format)
-  if (!signature) return rendered.html ? { text: rendered.text, html: `<div>${rendered.html}</div>` } : { text: body }
+  if (format === 'markdown' && media !== false && body.includes('[')) {
+    const { pictures, documents, refusals } = inspectEmailBodyMedia(body)
+    if (refusals.length) throw new EmailMediaError(refusals)
+    if (!media && (pictures.size || documents.size)) throw new EmailMediaError([
+      ...[...pictures.values()].map(({ source, label }) =>
+        ({ code: 'EMAIL_PICTURE_UNAVAILABLE' as const, attachmentId: source.attachmentId, title: label })),
+      ...[...documents.values()].map(({ address, label }) =>
+        ({ code: 'EMAIL_DOCUMENT_UNAVAILABLE' as const, pageId: address.pageId, title: label })),
+    ])
+  }
+  const bodyMedia = media && format === 'markdown'
+    ? withBodyInlineBudget(media, signature?.inlineImages ?? []) : undefined
+  const rendered = renderEmailBody(body, format, media === false ? false : bodyMedia)
+  const inlineImages = [...signature?.inlineImages ?? [], ...bodyMedia?.inlineImages ?? []]
+  if (!signature) return rendered.html ? { text: rendered.text, html: `<div>${rendered.html}</div>`,
+    ...(inlineImages.length ? { inlineImages } : {}) } : { text: body }
   const bodyHtml = rendered.html ?? escapeHtml(body).replace(/\r?\n/g, '<br>\n')
   return {
     html: `<div>${bodyHtml}</div>\n<br>\n<div class="nessie-email-signature">${signature.html}</div>`,
     text: `${rendered.text.replace(/\s+$/, '')}\n\n-- \n${signature.text}`,
     // Absent rather than empty, so a send without inline pictures keeps its exact frozen shape.
-    ...(signature.inlineImages.length ? { inlineImages: signature.inlineImages } : {}),
+    ...(inlineImages.length ? { inlineImages } : {}),
   }
 }
 
@@ -220,8 +239,8 @@ export const appendEmailSignature = (
  * with the signature that was appended when it was first fixed. A retry of the
  * same send therefore matches even after the template has since changed.
  */
-export const isStoredBodyOf = (stored: string, body: string): boolean => {
-  const text = renderEmailBody(body).text
+export const isStoredBodyOf = (stored: string, body: string, media?: false): boolean => {
+  const text = renderEmailBody(body, 'markdown', media).text
   return stored === text || stored.startsWith(`${text.replace(/\s+$/, '')}\n\n-- \n`)
 }
 
@@ -329,6 +348,13 @@ export const resolveMailboxSendSignature = async (
  */
 export const signOutgoingMail = async (
   db: Db,
-  input: Parameters<typeof resolveMailboxSendSignature>[1] & { body: string; format?: EmailBodyFormat },
-): Promise<SignedOutgoingMail> =>
-  appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input), input.format)
+  input: Parameters<typeof resolveMailboxSendSignature>[1] & {
+    body: string; format?: EmailBodyFormat; teamId?: string | null; documentLinks?: EmailDocumentLinks
+    bodyMedia?: false; resolvedBodyMedia?: ResolvedEmailBodyMedia
+  },
+): Promise<SignedOutgoingMail> => {
+  const media = input.format === 'plain' || input.bodyMedia === false ? undefined
+    : input.resolvedBodyMedia ?? await resolveEmailBodyMedia(db, input)
+  return appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input), input.format,
+    input.bodyMedia === false ? false : media)
+}

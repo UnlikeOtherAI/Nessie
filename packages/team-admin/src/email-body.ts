@@ -1,5 +1,7 @@
 import MarkdownIt from 'markdown-it'
-import type Token from 'markdown-it/lib/token.mjs'
+import Token from 'markdown-it/lib/token.mjs'
+import { inspectEmailBodyMedia, mediaMarkdown } from './email-body-media.js'
+import { replaceMediaSpans, type RenderableEmailBodyMedia } from './email-body-drawing.js'
 import { sanitizeEmailHtml } from '@nessie/agent-mail'
 
 /**
@@ -112,8 +114,39 @@ const markdownText = (tokens: readonly Token[]): string => {
 }
 
 /** One body, both parts. */
-export const renderEmailBody = (body: string, format: EmailBodyFormat = 'markdown'): RenderedEmailBody => {
-  if (format === 'plain' || isPlainEmailBody(body)) return { text: body, html: null }
+export const renderEmailBody = (
+  body: string, format: EmailBodyFormat = 'markdown', media?: RenderableEmailBodyMedia | false,
+): RenderedEmailBody => {
+  if (format === 'plain') return { text: body, html: null }
+  if (media !== false && body.includes('[')) {
+    const parsed = inspectEmailBodyMedia(body)
+    if (parsed.blocks.some((spans) => spans.length > 0)) {
+      const textTokens = parsed.tokens.map((token, index) => {
+        const spans = parsed.blocks[index]!
+        if (!spans.length || !token.children) return token
+        return Object.assign(new Token(token.type, token.tag, token.nesting), token, {
+          children: replaceMediaSpans(token.children, spans, media, false, 'text'),
+        })
+      })
+      const htmlTokens = parsed.tokens.map((token, index) => {
+        const spans = parsed.blocks[index]!
+        if (!spans.length || !token.children) return token
+        const standalone = spans.length === 1 && spans[0]!.count === token.children.length
+          && parsed.tokens[index - 1]?.type === 'paragraph_open'
+        if (standalone && spans[0]!.kind !== 'remote') {
+          parsed.tokens[index - 1]!.hidden = true
+          parsed.tokens[index + 1]!.hidden = true
+        }
+        token.children = replaceMediaSpans(token.children, spans, media, standalone, 'html')
+        return token
+      })
+      // Only the media span renderer can emit an image in outbound HTML.
+      const html = sanitizeEmailHtml(mediaMarkdown.renderer.render(htmlTokens, mediaMarkdown.options, {}),
+        { keepRemoteImages: true }).html.trim()
+      return { text: markdownText(textTokens), html: html || null }
+    }
+  }
+  if (isPlainEmailBody(body)) return { text: body, html: null }
   const html = sanitizeEmailHtml(renderer.render(body)).html.trim()
   return { text: markdownText(renderer.parse(body, {})), html: html || null }
 }

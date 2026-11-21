@@ -1,3 +1,5 @@
+import type { PrismaClient } from '@prisma/client'
+import { emailBodyContentId } from './email-media-resolve.js'
 import type { OutboundInlineImage } from '@nessie/agent-mail'
 import type { FileService } from '@nessie/runtime'
 import type { SignatureInlineImage } from '@nessie/schemas'
@@ -18,15 +20,16 @@ import {
  * limits refuses the send rather than leaving a broken `cid:` in the HTML.
  */
 export class SignatureInlineImageError extends Error {
-  constructor() {
-    super('A signature picture is no longer available to send.')
+  constructor(readonly image?: SignatureInlineImage) {
+    super('An email picture is no longer available to send.')
     this.name = 'SignatureInlineImageError'
   }
 }
 
 export const loadSignatureInlineImages = async (
   files: Pick<FileService, 'openStream'> | undefined,
-  input: { organizationId: string; html: string | undefined; images: readonly SignatureInlineImage[] | undefined },
+  input: { organizationId: string; db?: Pick<PrismaClient, 'emailBodyImage'>;
+    html: string | undefined; images: readonly SignatureInlineImage[] | undefined },
 ): Promise<OutboundInlineImage[]> => {
   const images = input.images ?? []
   if (!images.length) return []
@@ -37,15 +40,23 @@ export const loadSignatureInlineImages = async (
   }
   const loaded: OutboundInlineImage[] = []
   for (const image of images) {
+    const bodyPicture = image.cid.startsWith('img-')
+    const expected = bodyPicture ? emailBodyContentId(image.attachmentId) : signatureInlineContentId(image.attachmentId)
+    if (image.cid !== expected || !input.html.includes(`src="cid:${image.cid}"`)) {
+      throw new SignatureInlineImageError(image)
+    }
+    if (bodyPicture && !await input.db?.emailBodyImage.findFirst({
+      where: { organizationId: input.organizationId, renditionAttachmentId: image.attachmentId, mime: image.mime,
+        sizeBytes: image.sizeBytes }, select: { id: true },
+    })) throw new SignatureInlineImageError(image)
     // The FileService read is the tenancy check: another organisation's file opens as missing.
     const opened = await files.openStream(image.attachmentId, input.organizationId)
-    if (!opened) throw new SignatureInlineImageError()
+    if (!opened) throw new SignatureInlineImageError(image)
     const row = opened.attachment
-    if (image.cid !== signatureInlineContentId(image.attachmentId) || !input.html.includes(`cid:${image.cid}`)
-      || row.mime !== image.mime || !isSignatureImageMime(row.mime) || Number(row.sizeBytes) !== image.sizeBytes
+    if (row.mime !== image.mime || !isSignatureImageMime(row.mime) || Number(row.sizeBytes) !== image.sizeBytes
       || image.sizeBytes > SIGNATURE_INLINE_IMAGE_MAX_BYTES) {
       opened.stream.destroy()
-      throw new SignatureInlineImageError()
+      throw new SignatureInlineImageError(image)
     }
     const chunks: Buffer[] = []
     let size = 0
@@ -54,11 +65,11 @@ export const loadSignatureInlineImages = async (
       size += bytes.length
       if (size > image.sizeBytes) {
         opened.stream.destroy()
-        throw new SignatureInlineImageError()
+        throw new SignatureInlineImageError(image)
       }
       chunks.push(bytes)
     }
-    if (size !== image.sizeBytes) throw new SignatureInlineImageError()
+    if (size !== image.sizeBytes) throw new SignatureInlineImageError(image)
     loaded.push({ contentId: image.cid, contentType: row.mime, filename: row.filename, content: Buffer.concat(chunks) })
   }
   return loaded
