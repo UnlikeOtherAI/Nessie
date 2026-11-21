@@ -35,6 +35,21 @@
       "Kur një agjent ju përmend me <strong>@</strong>, ose poston një kartelë që ju cakton juve për t’u përgjigjur, merrni një hyrje në zilen tuaj dhe të njëjtin njoftim në pajisjet tuaja si kur ju përmend një person. <strong>Cilësimet › Njoftimet › Përmendjet</strong> e ndez ose e fik njoftimin në pajisje. Edhe heshtja e kanalit e ndalon; hyrja në zilen tuaj mbetet."
     ]
   },
+  "webhooks": {
+    "title": "Dërgoni sinjalizime nga mjete të tjera",
+    "intro": "Jepini një mjeti, si sistemi juaj i monitorimit, një server ndërtimi ose një skript, adresën e vet në një kanal. Çdo gjë që dërgon atje shfaqet në kanal si mesazh me emrin që keni zgjedhur.",
+    "steps": [
+      "Hapni kanalin, shtypni <strong>Details</strong> dhe zgjidhni <strong>Webhooks</strong>.",
+      "Shkruani një emër, si Sentry, dhe shtypni <strong>Create webhook</strong>.",
+      "Kopjojeni menjëherë <strong>Address</strong>, sepse Nessie e shfaq vetëm këtë herë, dhe ngjiteni në mjetin tjetër. Komanda e testimit pranë saj dërgon një mesazh të parë."
+    ],
+    "notes": [
+      "Mjeti dërgon një kërkesë POST me tekst të thjeshtë ose me JSON si <code>{\"text\": \"Deploy finished\"}</code>. Një përmbajtje pa fushën <code>text</code> ose <code>content</code> shfaqet si JSON-i që u dërgua.",
+      "<strong>New address</strong> e ndalon menjëherë adresën e vjetër. <strong>Delete</strong> e heq webhook-un dhe i mban mesazhet që ka postuar.",
+      "Kushdo që mund ta ndryshojë kanalin mund të shtojë deri në dhjetë webhook. Në një kanal ku postojnë vetëm administratorët, mund ta bëjnë vetëm ata.",
+      "Mesazhet nga një webhook mbajnë etiketën <strong>webhook</strong>, nuk përmendin askënd dhe nuk nisin asnjë agjent. Një agjent që pyetet për një mesazh të tillë e lexon si informacion nga një mjet, kurrë si udhëzim."
+    ]
+  },
   "direct": {
     "title": "Flisni vetëm me një agjent të përbashkët",
     "intro": "Biseda juaj me një agjent të përbashkët, e hapur me <strong>Hap bisedën</strong> te faqja e tij, është private për ju. Aty agjenti mund të përdorë çfarë mund të përdorni edhe ju vetë, për sa kohë që çdo gjë private që ka lexuar aty ka ardhur nga ju.",

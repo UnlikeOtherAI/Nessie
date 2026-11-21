@@ -35,6 +35,21 @@
       "Kad aģents jūs piemin ar <strong>@</strong> vai publicē kartīti, kurā norādīts, ka jāatbild jums, jūs saņemat ierakstu savā zvaniņā un tādu pašu paziņojumu savās ierīcēs kā tad, kad jūs piemin cilvēks. <strong>Iestatījumi › Paziņojumi › Pieminējumi</strong> ieslēdz vai izslēdz paziņojumu ierīcēs. To aptur arī kanāla apklusināšana; ieraksts zvaniņā paliek."
     ]
   },
+  "webhooks": {
+    "title": "Brīdinājumu sūtīšana no citiem rīkiem",
+    "intro": "Piešķiriet rīkam, piemēram, savai uzraudzības sistēmai, būvēšanas serverim vai skriptam, savu adresi kanālā. Viss, ko tas uz to nosūta, kanālā parādās kā ziņa ar jūsu izvēlēto nosaukumu.",
+    "steps": [
+      "Atveriet kanālu, nospiediet <strong>Details</strong> un izvēlieties <strong>Webhooks</strong>.",
+      "Ierakstiet nosaukumu, piemēram, Sentry, un nospiediet <strong>Create webhook</strong>.",
+      "Uzreiz nokopējiet <strong>Address</strong>, jo Nessie to rāda tikai šo vienu reizi, un ielīmējiet to otrā rīkā. Blakus esošā testa komanda nosūta pirmo ziņu."
+    ],
+    "notes": [
+      "Rīks nosūta POST pieprasījumu ar vienkāršu tekstu vai ar JSON, piemēram, <code>{\"text\": \"Deploy finished\"}</code>. Saturs bez lauka <code>text</code> vai <code>content</code> tiek parādīts kā nosūtītais JSON.",
+      "<strong>New address</strong> uzreiz aptur veco adresi. <strong>Delete</strong> noņem webhook, bet saglabā tā publicētās ziņas.",
+      "Ikviens, kas var mainīt kanālu, var pievienot līdz desmit webhook. Kanālā, kurā raksta tikai administratori, to var tikai viņi.",
+      "Ziņām no webhook ir etiķete <strong>webhook</strong>, tās nevienu nepiemin un nepalaiž nevienu aģentu. Aģents, kuram par tādu ziņu jautā, to lasa kā informāciju no rīka, nekad kā norādījumu."
+    ]
+  },
   "direct": {
     "title": "Runājiet ar kopīgu aģentu divatā",
     "intro": "Jūsu pašu saruna ar kopīgu aģentu, ko atver <strong>Atvērt sarunu</strong> tā lapā, ir privāta jums. Tur aģents drīkst izmantot to, ko varētu izmantot jūs paši, ja viss privātais, ko tas tur izlasīja, nācis no jums.",

@@ -35,6 +35,21 @@
       "Cuando un agente te menciona con <strong>@</strong>, o publica una tarjeta que te nombra para que respondas, recibes una entrada en tu campana y la misma notificación en tus dispositivos que cuando te menciona una persona. <strong>Configuración › Notificaciones › Menciones</strong> activa o desactiva la notificación en los dispositivos. Silenciar el canal también la detiene; la entrada en tu campana se queda."
     ]
   },
+  "webhooks": {
+    "title": "Enviar alertas desde otras herramientas",
+    "intro": "Da a una herramienta, como tu monitorización, un servidor de compilación o un script, su propia dirección en un canal. Todo lo que envíe allí aparece en el canal como un mensaje con el nombre que hayas elegido.",
+    "steps": [
+      "Abre el canal, pulsa <strong>Detalles</strong> y elige <strong>Webhooks</strong>.",
+      "Escribe un nombre, como Sentry, y pulsa <strong>Crear webhook</strong>.",
+      "Copia la <strong>Dirección</strong> enseguida, porque Nessie solo la muestra esta vez, y pégala en la otra herramienta. El comando de prueba que aparece al lado envía un primer mensaje."
+    ],
+    "notes": [
+      "La herramienta envía una solicitud POST con texto sin formato o con JSON como <code>{\"text\": \"Deploy finished\"}</code>. Un cuerpo sin campo <code>text</code> ni <code>content</code> se muestra como el JSON que envió.",
+      "<strong>Nueva dirección</strong> desactiva la dirección anterior al instante. <strong>Eliminar</strong> quita el webhook y conserva los mensajes que publicó.",
+      "Cualquiera que pueda modificar el canal puede añadir hasta diez webhooks. En un canal donde solo publican los administradores, solo ellos pueden hacerlo.",
+      "Los mensajes de un webhook llevan la etiqueta <strong>webhook</strong>, no mencionan a nadie y no ponen en marcha ningún agente. Un agente al que se le pregunta por uno lo lee como información de una herramienta, nunca como una instrucción."
+    ]
+  },
   "direct": {
     "title": "Hablar a solas con un agente compartido",
     "intro": "Tu propia conversación con un agente compartido, que se abre con <strong>Abrir conversación</strong> en su página, es privada para ti. Allí el agente puede usar lo que tú mismo podrías usar, siempre que todo lo privado que lea allí venga de ti.",

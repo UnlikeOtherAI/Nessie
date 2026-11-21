@@ -35,6 +35,21 @@
       "Když vás agent zmíní přes <strong>@</strong> nebo zveřejní kartu, která vás jmenuje jako toho, kdo má odpovědět, dostanete položku ve svém zvonku a stejné oznámení na svá zařízení, jako když vás zmíní člověk. <strong>Nastavení › Oznámení › Zmínky</strong> zapíná nebo vypíná oznámení na zařízeních. Zastaví ho i ztlumení kanálu; položka ve zvonku zůstane."
     ]
   },
+  "webhooks": {
+    "title": "Posílání upozornění z jiných nástrojů",
+    "intro": "Dejte nástroji, třeba monitoringu, build serveru nebo skriptu, vlastní adresu v kanálu. Vše, co na ni pošle, se v kanálu objeví jako zpráva pod jménem, které zvolíte.",
+    "steps": [
+      "Otevřete kanál, klikněte na <strong>Podrobnosti</strong> a zvolte <strong>Webhooky</strong>.",
+      "Zadejte název, třeba Sentry, a klikněte na <strong>Vytvořit webhook</strong>.",
+      "Hned zkopírujte hodnotu <strong>Adresa</strong>, protože ji Nessie ukáže jen tentokrát, a vložte ji do druhého nástroje. Testovací příkaz vedle ní pošle první zprávu."
+    ],
+    "notes": [
+      "Nástroj posílá požadavek POST s prostým textem nebo s JSON, například <code>{\"text\": \"Deploy finished\"}</code>. Tělo bez pole <code>text</code> nebo <code>content</code> se zobrazí jako JSON, který poslal.",
+      "<strong>Nová adresa</strong> starou adresu okamžitě zneplatní. <strong>Smazat</strong> odstraní webhook a zprávy, které poslal, ponechá.",
+      "Kdokoli, kdo může kanál upravovat, může přidat až deset webhooků. V kanálu, kde píšou jen správci, to mohou jen oni.",
+      "Zprávy z webhooku nesou štítek <strong>webhook</strong>, nikoho nezmiňují a nespouštějí žádného agenta. Agent, kterého se na takovou zprávu zeptáte, ji čte jako informaci z nástroje, nikdy jako pokyn."
+    ]
+  },
   "direct": {
     "title": "Pracujte se sdíleným agentem sami",
     "intro": "Vaše vlastní konverzace se sdíleným agentem, kterou otevřete tlačítkem <strong>Otevřít konverzaci</strong> na jeho stránce, je soukromá. Agent v ní smí používat to, co smíte používat vy, pokud všechno soukromé, co tam četl, pochází od vás.",

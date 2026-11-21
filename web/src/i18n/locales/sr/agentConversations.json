@@ -35,6 +35,21 @@
       "Kada vas agent pomene sa <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobijate unos u svom zvonu i isto obaveštenje na svojim uređajima kao kada vas pomene osoba. <strong>Podešavanja › Obaveštenja › Pominjanja</strong> uključuje ili isključuje obaveštenje na uređajima. Zaustavlja ga i utišavanje kanala; unos u zvonu ostaje."
     ]
   },
+  "webhooks": {
+    "title": "Slanje upozorenja iz drugih alata",
+    "intro": "Dajte alatu, kao što je vaš sistem za nadzor, server za build ili skripta, sopstvenu adresu u kanalu. Sve što on tamo pošalje pojavljuje se u kanalu kao poruka pod imenom koje ste izabrali.",
+    "steps": [
+      "Otvorite kanal, pritisnite <strong>Details</strong> i izaberite <strong>Webhooks</strong>.",
+      "Unesite naziv, na primer Sentry, i pritisnite <strong>Create webhook</strong>.",
+      "Odmah kopirajte <strong>Address</strong>, jer je Nessie prikazuje samo ovaj put, i nalepite je u drugi alat. Test komanda pored nje šalje prvu poruku."
+    ],
+    "notes": [
+      "Alat šalje POST zahtev sa običnim tekstom ili sa JSON-om, na primer <code>{\"text\": \"Deploy finished\"}</code>. Sadržaj bez polja <code>text</code> ili <code>content</code> prikazuje se kao poslati JSON.",
+      "<strong>New address</strong> odmah gasi staru adresu. <strong>Delete</strong> uklanja webhook i zadržava poruke koje je objavio.",
+      "Svako ko može da menja kanal može da doda do deset webhookova. U kanalu u kom objavljuju samo administratori, to mogu samo oni.",
+      "Poruke iz webhooka nose oznaku <strong>webhook</strong>, nikoga ne pominju i ne pokreću nijednog agenta. Agent koga pitaju o takvoj poruci čita je kao informaciju iz alata, nikada kao uputstvo."
+    ]
+  },
   "direct": {
     "title": "Razgovarajte sami sa deljenim agentom",
     "intro": "Vaš sopstveni razgovor sa deljenim agentom, koji otvarate dugmetom <strong>Otvori razgovor</strong> na njegovoj stranici, je privatan. U njemu agent sme da koristi ono što i vi sami smete da koristite, sve dok sve privatno što je tamo pročitao potiče od vas.",

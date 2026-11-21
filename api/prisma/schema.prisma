@@ -1412,6 +1412,7 @@ enum ProductIntegrationRunStatus {
 
 model User {
   personalAssistantPortraits PersonalAssistantPortrait[]
+  createdChannelWebhooks ChannelWebhook[] @relation("ChannelWebhookCreatedBy")
   secretRevealVerifications SecretRevealVerification[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -1902,6 +1903,7 @@ model Organization {
   productTeamEnablements                ProductTeamEnablement[]
   productIntegrationRuns                ProductIntegrationRun[]
   productWebhookSecrets                 ProductWebhookSecret[]
+  channelWebhooks                       ChannelWebhook[]
   secrets                               Secret[]
   secretRevealVerifications             SecretRevealVerification[]
   agentAppConnectionRequests            AgentAppConnectionRequest[]
@@ -3289,10 +3291,40 @@ model Channel {
   knowledgePageVersionDisclosureSources KnowledgePageVersionDisclosureSource[]
 
   agentCards AgentCard[]
+  webhooks   ChannelWebhook[]
 
   @@index([organizationId, type])
   @@index([projectId])
   @@map("channels")
+}
+
+/// An incoming webhook: a URL another tool posts alerts to, each request one
+/// message in the channel's General thread (docs/standards/channel-webhooks.md).
+/// Only the SHA-256 of the URL's token is kept, under a unique index, so the
+/// public intake finds its row with one equality lookup and a database read
+/// never yields a usable URL. The URL is shown once, when it is made.
+model ChannelWebhook {
+  id              String    @id @default(uuid()) @db.Uuid
+  channelId       String    @map("channel_id") @db.Uuid
+  organizationId  String    @map("organization_id") @db.Uuid
+  /// The sender name its messages show, such as "Sentry" or "Grafana".
+  name            String
+  tokenHash       String    @unique @map("token_hash")
+  /// The token's last four characters, so a person can match a URL they hold.
+  tokenHint       String    @map("token_hint")
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  /// Written at most once a minute, so an alert storm is not an update storm.
+  lastUsedAt      DateTime? @map("last_used_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  channel      Channel      @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("ChannelWebhookCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([channelId])
+  @@index([createdByUserId])
+  @@map("channel_webhooks")
 }
 
 model ChannelMember {

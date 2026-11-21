@@ -35,6 +35,21 @@
       "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
     ]
   },
+  "webhooks": {
+    "title": "Riasztások küldése más eszközökből",
+    "intro": "Adjon egy eszköznek, például a monitorozó rendszerének, egy build szervernek vagy egy szkriptnek saját címet egy csatornában. Minden, amit oda küld, üzenetként jelenik meg a csatornában az Ön által választott néven.",
+    "steps": [
+      "Nyissa meg a csatornát, nyomja meg a <strong>Details</strong> gombot, és válassza a <strong>Webhooks</strong> lehetőséget.",
+      "Írjon be egy nevet, például Sentry, és nyomja meg a <strong>Create webhook</strong> gombot.",
+      "Azonnal másolja ki a címet az <strong>Address</strong> mezőből, mert a Nessie csak ezt az egy alkalommal mutatja meg, és illessze be a másik eszközbe. A mellette lévő tesztparancs elküld egy első üzenetet."
+    ],
+    "notes": [
+      "Az eszköz POST-kérést küld egyszerű szöveggel vagy JSON-nal, például <code>{\"text\": \"Deploy finished\"}</code>. A <code>text</code> vagy <code>content</code> mező nélküli tartalom a küldött JSON formájában jelenik meg.",
+      "A <strong>New address</strong> azonnal leállítja a régi címet. A <strong>Delete</strong> eltávolítja a webhookot, de megtartja az általa küldött üzeneteket.",
+      "Bárki, aki módosíthatja a csatornát, legfeljebb tíz webhookot adhat hozzá. Olyan csatornában, ahol csak adminok írhatnak, csak ők tehetik meg.",
+      "A webhookból érkező üzenetek <strong>webhook</strong> címkét kapnak, senkit sem említenek, és nem indítanak ügynököt. Ha egy ügynöktől ilyen üzenetről kérdeznek, azt egy eszköztől származó információként olvassa, sosem utasításként."
+    ]
+  },
   "direct": {
     "title": "Beszélgessen egyedül egy megosztott ügynökkel",
     "intro": "A megosztott ügynökkel folytatott saját beszélgetése, amelyet az ügynök oldalán a <strong>Beszélgetés megnyitása</strong> gombbal nyit meg, csak Önre tartozik. Ott az ügynök azt használhatja, amit Ön is használhatna, feltéve, hogy minden privát tartalom, amit ott olvasott, Öntől származik.",

@@ -35,6 +35,21 @@
       "Când un agent vă menționează cu <strong>@</strong> sau publică un card care vă numește pe dvs. să răspundeți, primiți o intrare în clopoțelul dvs. și aceeași notificare pe dispozitivele dvs. ca atunci când vă menționează o persoană. <strong>Setări › Notificări › Mențiuni</strong> activează sau dezactivează notificarea pe dispozitive. O oprește și dezactivarea sunetului pentru canal; intrarea din clopoțel rămâne."
     ]
   },
+  "webhooks": {
+    "title": "Trimiterea alertelor din alte instrumente",
+    "intro": "Dați unui instrument, cum ar fi sistemul dvs. de monitorizare, un server de build sau un script, propria adresă într-un canal. Tot ce trimite acolo apare în canal ca mesaj sub numele pe care l-ați ales.",
+    "steps": [
+      "Deschideți canalul, apăsați <strong>Details</strong> și alegeți <strong>Webhooks</strong>.",
+      "Introduceți un nume, de exemplu Sentry, și apăsați <strong>Create webhook</strong>.",
+      "Copiați imediat <strong>Address</strong>, deoarece Nessie o afișează doar de data aceasta, și lipiți-o în celălalt instrument. Comanda de test de lângă ea trimite un prim mesaj."
+    ],
+    "notes": [
+      "Instrumentul trimite o cerere POST cu text simplu sau cu JSON, de exemplu <code>{\"text\": \"Deploy finished\"}</code>. Un conținut fără câmpul <code>text</code> sau <code>content</code> este afișat ca JSON-ul trimis.",
+      "<strong>New address</strong> oprește imediat adresa veche. <strong>Delete</strong> elimină webhookul și păstrează mesajele pe care le-a publicat.",
+      "Oricine poate modifica canalul poate adăuga până la zece webhookuri. Într-un canal în care publică doar administratorii, doar ei pot face asta.",
+      "Mesajele de la un webhook poartă eticheta <strong>webhook</strong>, nu menționează pe nimeni și nu pornesc niciun agent. Un agent întrebat despre un astfel de mesaj îl citește ca pe o informație de la un instrument, niciodată ca pe o instrucțiune."
+    ]
+  },
   "direct": {
     "title": "Vorbiți singur cu un agent partajat",
     "intro": "Conversația dvs. cu un agent partajat, deschisă cu <strong>Deschideți conversația</strong> pe pagina lui, este privată pentru dvs. Acolo agentul poate folosi ce ați putea folosi dvs. înșivă, atât timp cât tot ce citește privat acolo vine de la dvs.",

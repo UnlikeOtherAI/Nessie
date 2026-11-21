@@ -31,6 +31,7 @@ import { resolveHomeAgentConversation } from '../services/private-agent-conversa
 import { registerChannelDirectoryRoutes } from './channel-directory.js'
 import { registerChannelFileRoutes } from './channel-files.js'
 import { registerChannelMemberRoutes } from './channel-members.js'
+import { registerChannelWebhookRoutes } from './channel-webhooks.js'
 import { registerGlobalAgentRoutes } from './global-agents.js'
 import { registerPersonalAssistantRoutes } from './personal-assistant.js'
 import type { RouteDeps } from './types.js'
@@ -54,6 +55,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   registerChannelMemberRoutes(app, deps)
   registerChannelDirectoryRoutes(app, deps)
   registerChannelFileRoutes(app, deps)
+  registerChannelWebhookRoutes(app, deps)
 
   app.get('/api/channels', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

@@ -158,6 +158,7 @@ Applied by the handler:
 | `contactMarketingAddress` | a contact form's marketing confirmation email, per address | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_` | 1 / 5 min |
 | `contactMarketingAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_` | 5 / day |
 | `contactChallengeIp` | `GET /api/contact/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_` | 60 / min |
+| `channelWebhookHook` | `POST /api/channel-webhooks/:token`, per webhook | `NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_HOOK_` | 60 / min |
 
 Applied by the global hook:
 
@@ -172,6 +173,7 @@ Applied by the global hook:
 | `triggerWebhookIp` | `POST /api/triggers/webhook`, `POST /api/triggers/:triggerId/webhook` | `NESSIE_RATE_LIMIT_TRIGGER_WEBHOOK_IP_` | 120 / min |
 | `commsWebhookIp` | `POST /api/comms/webhooks/slack`, `…/google` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
 | `boardSourceWebhookIp` | `POST /api/board-sources/webhooks/:provider[/:token]` | `NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_` | 600 / min |
+| `channelWebhookIp` | `POST /api/channel-webhooks/:token` | `NESSIE_RATE_LIMIT_CHANNEL_WEBHOOK_IP_` | 600 / min |
 | `agentEmailInboundIp` | `POST /api/integrations/email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
 | `agentClientRegistrationIp` | `POST /mcp/oauth/register` (OAuth client registration for the MCP endpoint; ChatGPT registers from shared egress addresses, once per person connecting) | `NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_` | 60 / 10 min |
 | `executorDaemonIp` | `POST /api/executor-daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |

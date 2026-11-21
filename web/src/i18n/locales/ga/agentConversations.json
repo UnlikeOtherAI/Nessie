@@ -35,6 +35,21 @@
       "Nuair a luann gníomhaire thú le <strong>@</strong>, nó nuair a phostálann sé cárta a ainmníonn thú chun freagra a thabhairt, faigheann tú iontráil i do chloigín agus an fógra céanna ar do ghléasanna is a fhaigheann tú nuair a luann duine thú. Casann <strong>Socruithe › Fógraí › Luanna</strong> an fógra ar na gléasanna air nó as. Stopann balbhú an chainéil é freisin; fanann an iontráil i do chloigín."
     ]
   },
+  "webhooks": {
+    "title": "Seol foláirimh ó uirlisí eile",
+    "intro": "Tabhair a seoladh féin i gcainéal d’uirlis, mar shampla do chóras monatóireachta, freastalaí tógála nó script. Taispeántar gach rud a sheolann sí ann sa chainéal mar theachtaireacht faoin ainm a roghnaigh tú.",
+    "steps": [
+      "Oscail an cainéal, brúigh <strong>Details</strong> agus roghnaigh <strong>Webhooks</strong>.",
+      "Clóscríobh ainm, mar shampla Sentry, agus brúigh <strong>Create webhook</strong>.",
+      "Cóipeáil an <strong>Address</strong> láithreach, mar ní thaispeánann Nessie é ach an uair seo amháin, agus greamaigh isteach san uirlis eile é. Seolann an t-ordú tástála in aice leis an chéad teachtaireacht."
+    ],
+    "notes": [
+      "Seolann an uirlis iarratas POST le gnáth-théacs nó le JSON mar <code>{\"text\": \"Deploy finished\"}</code>. Taispeántar corp nach bhfuil réimse <code>text</code> ná <code>content</code> ann mar an JSON a seoladh.",
+      "Stopann <strong>New address</strong> an seanseoladh láithreach. Baineann <strong>Delete</strong> an webhook agus coinníonn sé na teachtaireachtaí a phostáil sé.",
+      "Is féidir le duine ar bith atá in ann an cainéal a athrú suas le deich webhook a chur leis. I gcainéal nach bpostálann ach riarthóirí ann, is iadsan amháin atá in ann é sin a dhéanamh.",
+      "Bíonn lipéad <strong>webhook</strong> ar theachtaireachtaí ó webhook, ní luann siad aon duine agus ní thosaíonn siad aon ghníomhaire. Léann gníomhaire a gcuirtear ceist air faoi cheann acu é mar fhaisnéis ó uirlis, riamh mar threoir."
+    ]
+  },
   "direct": {
     "title": "Labhair le gníomhaire comhroinnte ort féin",
     "intro": "Tá do chomhrá féin le gníomhaire comhroinnte, a osclaítear le <strong>Oscail comhrá</strong> ar leathanach an ghníomhaire, príobháideach duit. Ansin is féidir leis an ngníomhaire an méid is féidir leat féin a úsáid a úsáid, fad is a tháinig gach rud príobháideach a léigh sé ansin uait.",
