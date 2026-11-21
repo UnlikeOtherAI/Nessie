@@ -91,7 +91,7 @@ test('routes each durable attention kind to its owning surface', () => {
     actorDisplayName: 'Ada',
     readAt: null,
     createdAt: '2026-08-12T10:00:00.000Z',
-  }), { to: '/projects/00000000-0000-4000-8000-000000000011/board' })
+  }), { to: '/projects/00000000-0000-4000-8000-000000000011/board?task=00000000-0000-4000-8000-000000000012' })
   assert.deepEqual(getAlertLink({
     id: '00000000-0000-4000-8000-000000000013',
     kind: 'knowledge_published',

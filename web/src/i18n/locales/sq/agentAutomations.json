@@ -82,7 +82,7 @@
       "Një ekzekutim i programuar raporton vetëm kur ka diçka për të thënë. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa publikuar.",
       "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt dhe publikojnë vetëm në bisedën tuaj me të.",
       "Agjentët e integruar nuk mbajnë aktivizues të tyre; pyetni Asistentin tuaj personal ose një nga agjentët tuaj.",
-      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur.",
+      "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur. Hapeni detyrën në grup në ekipin ku e krijuat. Katalogu i rrjedhave të punës numëron instalimet që mund të shihni në ekipin e zgjedhur.",
       "Kur rrjedha e punës arrin te një hap i bllokuar, ajo pret. Një administrator mund të hapë ekzekutimin dhe ta zhbllokojë ose ta kapërcejë atë hap. Nëse ekzekutimi anulohet, hapat në pritje nuk nisin.",
       "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
     ]

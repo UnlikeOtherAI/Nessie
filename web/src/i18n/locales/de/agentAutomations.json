@@ -82,7 +82,7 @@
       "Ein geplanter Lauf meldet nur Auffälligkeiten. Gibt es nichts Neues, kann der Agent beenden, ohne etwas zu schreiben.",
       "Trigger für Ihren Personal Assistant gehören nur Ihnen und schreiben ausschließlich in Ihre eigene Unterhaltung mit ihm.",
       "Eingebaute Agenten besitzen keine eigenen Trigger; fragen Sie stattdessen Ihren Personal Assistant oder einen Ihrer Agenten.",
-      "Workflows und Stapelaufträge stehen neben den Triggern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren.",
+      "Workflows und Stapelaufträge stehen neben den Triggern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren. Öffnen Sie einen Stapelauftrag in dem Team, in dem Sie ihn erstellt haben. Der Workflow-Katalog zählt die Installationen, die Sie im ausgewählten Team sehen können.",
       "Erreicht ein Workflow einen blockierten Schritt, wartet er. Ein Administrator kann den Lauf öffnen und den Schritt freigeben oder überspringen. Wird der Lauf abgebrochen, starten ausstehende Schritte nicht mehr.",
       "Zu Unterhaltungen, Freigaben und zum Stoppen eines Laufs lesen Sie <conversations>Mit einem Agenten arbeiten</conversations>."
     ]

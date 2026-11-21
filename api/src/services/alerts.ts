@@ -31,6 +31,7 @@ import type { UserAlertReaderAuthority } from '@nessie/db'
 // caller's user id — alerts are private to their recipient.
 
 const alertInclude = {
+  task: { select: { projectId: true } },
   message: { select: { id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } } } },
   channel: { select: { label: true } },
   actorUser: { select: { displayName: true, uoaSub: true } },
@@ -183,7 +184,7 @@ const mapAlertRecord = (
   threadId: alert.threadId,
   channelId: alert.channelId,
   channelLabel: alert.channel?.label ?? null,
-  projectId: alert.projectId ?? null,
+  projectId: alert.kind === 'task_assigned' ? alert.task?.projectId ?? null : alert.projectId ?? null,
   taskId: alert.taskId ?? null,
   taskSetId: alert.taskSetId ?? null,
   knowledgePageId: alert.knowledgePageId ?? null,

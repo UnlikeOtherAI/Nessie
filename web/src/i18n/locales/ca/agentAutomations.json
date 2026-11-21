@@ -82,7 +82,7 @@
       "Una execució programada informa només quan hi ha alguna excepció. Quan no hi ha res de nou, l'agent pot acabar sense publicar res.",
       "Els disparadors del teu Assistent personal són només teus i publiquen només a la teva conversa amb ell.",
       "Els agents integrats no tenen disparadors propis; demana-los-ho al teu Assistent personal o a un dels teus agents.",
-      "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>. Executeu el flux de treball a l’editor per actualitzar les mostres de resultats dels passos de l’equip seleccionat.",
+      "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>. Executeu el flux de treball a l’editor per actualitzar les mostres de resultats dels passos de l’equip seleccionat. Obriu el treball per lots a l’equip on el vau crear. El catàleg de fluxos de treball compta les instal·lacions que podeu veure a l’equip seleccionat.",
       "Quan el flux de treball arriba a un pas bloquejat, s’espera. Un administrador pot obrir l’execució i desbloquejar o ometre el pas. Si es cancel·la l’execució, els passos pendents no començaran.",
       "Per a les converses, les aprovacions i per aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
     ]
