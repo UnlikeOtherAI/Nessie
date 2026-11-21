@@ -83,6 +83,7 @@
       "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră și publică numai în conversația dvs. cu el.",
       "Agenții încorporați nu au declanșatoare proprii; cereți asistentului dvs. personal sau unuia dintre agenții dvs.",
       "Fluxurile de lucru și joburile în lot se află alături de declanșatoare, în <strong>Admin</strong> → <strong>Automatizări</strong>. Rulați fluxul de lucru în editor pentru a actualiza exemplele de rezultate ale pașilor pentru echipa selectată.",
+      "Când fluxul de lucru ajunge la un pas blocat, așteaptă. Un administrator poate deschide execuția și poate debloca sau sări peste acel pas. Dacă execuția este anulată, pașii în așteptare nu mai pornesc.",
       "Pentru conversații, aprobări și oprirea unei rulări, vedeți <conversations>lucrul cu un agent</conversations>."
     ]
   },

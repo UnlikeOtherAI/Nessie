@@ -83,6 +83,7 @@
       "Utløsere på din Personlige assistent er bare dine, og legger bare ut meldinger i din egen samtale med den.",
       "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",
       "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet.",
+      "Når en arbeidsflyt kommer til et blokkert trinn, venter den. En administrator kan åpne kjøringen og oppheve blokkeringen eller hoppe over trinnet. Hvis kjøringen avbrytes, starter ikke trinnene som venter.",
       "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
     ]
   },
