@@ -47,7 +47,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
   let team = null
   const failures = []
   const tokens = Object.fromEntries([
-    ...Object.keys(files), 'loading', 'unavailable', 'content-gone',
+    ...Object.keys(files), 'loading', 'unavailable', 'content-gone', 'long-markdown',
   ].map(name => [name, fixtureToken(name)]))
   const currentToken = () => link ? new URL(link.url).pathname.split('/').at(-1) : null
   const valueInTeam = () => !org.locked && team ? team.value : org.value
@@ -93,7 +93,8 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
         // The browser case aborts this navigation after taking the screenshot.
         request.frame().page().once('close', resolve)
       })
-      const viewer = token === currentToken() && !block() || name === 'content-gone' ? 'markdown' : name
+      const viewer = token === currentToken() && !block() || name === 'content-gone' || name === 'long-markdown'
+        ? 'markdown' : name
       const file = files[viewer]
       if (!file) return unavailable(route)
       if (path === paths.api(token)) return reply(route, SharedDocumentViewSchema, {
@@ -101,7 +102,13 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
         mime: file.mime, sizeBytes: viewer === 'markdown' ? null : String(file.body(token).length),
         organizationName: null, updatedAt: NOW,
       })
-      if (path === paths.content(token) && name !== 'content-gone') return bytes(route, file.mime, file.body(token), viewer)
+      if (path === paths.content(token) && name !== 'content-gone') {
+        const body = file.body(token)
+        const content = name === 'long-markdown' ? Buffer.concat([body, Buffer.from(
+          '\n\n' + 'The studio is open until 17:00.\n\n'.repeat(50) + '## End of the schedule',
+        )]) : body
+        return bytes(route, file.mime, content, viewer)
+      }
       if (viewer === 'markdown' && path === paths.attachment(token, INLINE_IMAGE)) return bytes(route, 'image/png', png)
       return unavailable(route)
     }
