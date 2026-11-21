@@ -191,10 +191,17 @@ attachment must be a rendition this organisation's `EmailBodyImage` names.
 
 The Outbox gains the failure `media` ("A picture or linked document is no
 longer available") for a scheduled item whose link was switched off or whose
-picture is gone; the item returns to To review. The item view gains
-`documentShares`: for each linked document, its title and whether it is
-`shared`, `willShare`, `cannotShare` or `unavailable` for this reader, so the
-page can say what Send will do before it is pressed.
+picture is gone; the item returns to To review.
+
+**What Send would say, before it is pressed.** `POST /api/email-media/check`
+takes the body as it stands and answers, for the signed-in person in the
+selected team, each linked document's title and whether it is `shared`,
+`willShare`, `cannotShare` or `unavailable`, and every refusal a Send would
+give. It runs the validation half of prepare and changes nothing. Every
+composer with Insert calls it, so the warning that sending shares a document
+appears in New email and Mail compose as it does in the Outbox, the server
+parses the body rather than the admin, and no sharing state rides on the
+Outbox item.
 
 **Rolling deploys.** A worker that predates this build would send the picture
 syntax to a customer as text. The send-pipeline tranche reads
@@ -324,7 +331,8 @@ type SignatureDesign = {
   on the overview.
 - `document-public-link.ts`: the link, its read (`link`, `canManage`,
   `blockedBy`), the shared-document view, the public paths, the error codes.
-- `outbox.ts`: the `media` failure and `documentShares` on the item view.
+- `outbox.ts`: the `media` failure.
+- Added while building: the check's request and answer in `email-media.ts`.
 
 Prisma, in one migration set: `EmailBodyImage`, `DocumentPublicLink` (one
 active link per page, a partial unique index), `design` and `apply_to_all` on
@@ -343,7 +351,7 @@ request.
 | Tranche | Owns | Wave |
 | --- | --- | --- |
 | T0 contract | the schemas and migrations above, nothing that behaves | first, alone |
-| T1 send pipeline | `email-body.ts`, the new `email-media.ts`, `appendEmailSignature`, `signOutgoingMail`, the inline-image loader, the rendition in `packages/runtime/src/files`, `GET /api/email-media/images/:imageId`, `POST /api/email-media/link-preview`, every call site in the table above except agent tool handlers, the Outbox `media` failure and `documentShares` | 1 |
+| T1 send pipeline | `email-body.ts`, the new `email-media.ts`, `appendEmailSignature`, `signOutgoingMail`, the inline-image loader, the rendition in `packages/runtime/src/files`, `GET /api/email-media/images/:imageId`, `POST /api/email-media/link-preview`, `POST /api/email-media/check`, every call site in the table above except agent tool handlers, the Outbox `media` failure | 1 |
 | T2 document links, server | the link's functions, private and public routes, the setting, the audit, the settings list's read | 1 |
 | T3 composer | the shared `MarkdownEditor` picture features, the Insert group on `EmailComposer`, the video and document dialogs, the read-only email view, the Outbox share notice, their i18n and browser suite | 1 |
 | T4 shared document page | `/shared/:token`, the Share dialog switch, the "Shared by link" mark, the setting's control and list, their i18n and browser suite | 1 |
