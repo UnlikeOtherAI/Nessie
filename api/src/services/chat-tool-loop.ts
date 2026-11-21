@@ -137,6 +137,8 @@ export const streamModelTurn = async (
     model: string
     modelClient: ModelClient
     streams: (toolName: string) => boolean
+    /** A caller can hold provisional prose until the turn has a visible result. */
+    onText?: (content: string) => void
     /** The tools of this turn, as an OpenAI-compatible request declares them. */
     tools: Array<Record<string, unknown>>
     usageContext: ChatUsageContext
@@ -247,7 +249,8 @@ export const streamModelTurn = async (
           const textDelta = contentTextFromOpenAi(delta)
           if (textDelta) {
             text += textDelta
-            writeSseEvent(reply, 'text.delta', { content: textDelta })
+            if (input.onText) input.onText(textDelta)
+            else writeSseEvent(reply, 'text.delta', { content: textDelta })
           }
 
           if (delta.tool_calls) {
@@ -304,12 +307,15 @@ export const runToolRounds = async (input: {
   answers: (toolCalls: readonly ChatToolCall[]) => boolean
   /** A call's result, as the model reads it. */
   answer: (toolCall: ChatToolCall) => Promise<string>
+  /** Discard a provisional turn and retry within the same round limit. */
+  retryWithoutCalls?: () => boolean
   /** After a round's calls were answered, before the next turn. */
   afterRound?: () => void
 }): Promise<{ exhausted: boolean; hasText: boolean }> => {
   let hasText = false
   for (let round = 0; round < input.maxRounds; round++) {
     const { reasoning, hasText: turnHasText, toolCalls } = await input.turn()
+    if (!toolCalls.length && round + 1 < input.maxRounds && input.retryWithoutCalls?.()) continue
     hasText ||= turnHasText
 
     // No tool calls — model is done
