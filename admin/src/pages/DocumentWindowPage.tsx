@@ -37,6 +37,7 @@ import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail'
 
 const DocumentWindowView = ({ pageId }: { pageId: string }) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: tFinder } = useTranslation('knowledgeFinder')
   const {
     closeEditor,
     editor,
@@ -59,6 +60,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
     openPagePath([pageId])
   }, [openPagePath, pageId])
 
+  const spaceName = selectedSpace?.name ?? (sharedItemAccess ? tFinder('sharedWithMe') : t('documents'))
   const current = openPageId ? pageById(openPageId) : undefined
 
   // The space-pages list omits page bodies; the body is fetched for the one
@@ -100,7 +102,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
           priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
           swipeable={false}
         >
-          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={selectedSpace?.name ?? t('knowledgeFinder:sharedWithMe')} />
+          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={spaceName} />
         </NestedStage>
       ) : (
       <QueryState loadingVariant="detail"
@@ -131,7 +133,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
               page={current}
               selectedSpaceId={selectedSpaceId}
               screen
-              spaceName={selectedSpace?.name ?? t('documents')}
+              spaceName={spaceName}
             />
           ) : null
         }
