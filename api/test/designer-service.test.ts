@@ -344,6 +344,30 @@ test('only accepted edits reach the form, including when the model finishes with
   assert.ok(!chunks.some((chunk) => chunk.startsWith('event: error')))
 })
 
+test('Simple setup retries a text-only draft once and only shows the final explanation', async () => {
+  const text = (content: string): Response => new Response(`data: ${JSON.stringify({
+    choices: [{ delta: { content } }],
+  })}\n\ndata: [DONE]\n\n`)
+  const request = {
+    formState: baseFormState, quickSetup: true,
+    messages: [{ role: 'user' as const, content: 'Draft a project notes writer.' }],
+  }
+  const { calls, chunks, messagesSent } = await runDesignerChat(request, [
+    text('I filled in the draft.'), fakeToolResponse('set_name', { name: 'Fern Clerk' }, 'name'),
+    text('Review the name in the draft.'),
+  ])
+  assert.equal(calls, 3)
+  assert.ok(!chunks.some((chunk) => chunk.includes('I filled in the draft.')))
+  assert.ok(chunks.some((chunk) => chunk.includes('Review the name in the draft.')))
+  assert.deepEqual(messagesSent.slice(0, 3).map((message) => message.role), ['system', 'user', 'user'])
+  assert.match(messagesSent[0]?.content ?? '', /last attempt ended without changing/)
+  assert.doesNotMatch(messagesSent[0]?.content ?? '', /Draft a project notes writer/)
+  const advice = await runDesignerChat(request, [text('Provisional advice'), text('Final advice')])
+  assert.equal(advice.calls, 2)
+  assert.ok(advice.chunks.some((chunk) => chunk.includes('Final advice')))
+  assert.ok(!advice.chunks.some((chunk) => chunk.includes('Provisional advice') || chunk.startsWith('event: tool_call.')))
+})
+
 test('a read-only page cannot load draft controls or emit edits', async () => {
   const { chunks } = await runDesignerChat({
     messages: [], formState: baseFormState,
