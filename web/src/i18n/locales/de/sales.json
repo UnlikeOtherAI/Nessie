@@ -1,4 +1,5 @@
 {
+  "managed": "Möchten Sie das lieber gemeinsam mit uns betreiben? <newBusiness>So finden wir die Aufträge und bringen Ihrem Vertrieb die Termine</newBusiness>.",
   "intro": [
     "Ein Großteil eines Arbeitstags im Vertrieb besteht nicht aus Verkaufsgesprächen. Zuerst muss eine Liste erstellt, die erste Nachricht geschrieben, an die Nachfassaktion gedacht und vor dem Gespräch herausgefunden werden, was das Unternehmen macht. Nessies Agenten übernehmen diese Arbeit. Ihr Vertriebsteam konzentriert sich auf das, wofür Menschen gebraucht werden: das Gespräch mit Interessierten, die bereit sind.",
     "Darum geht es um mehr als nur Einsparungen. Ein Team, das die Vorarbeit nicht mehr selbst erledigen muss, spricht an einem Tag mit mehr vielversprechenden Kontakten als früher in einer Woche. Und aus einem vielversprechenden Kontakt wird eher ein Kunde, wenn man rechtzeitig nachfasst. Behalten Sie Ihr Vertriebsteam, geben Sie ihm Agenten an die Seite und führen Sie mehr Gespräche."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Sehen Sie es in Ihrer Branche",
     "text": "Die Seite für <brewery>Brauereien</brewery> zeigt eine Strategie mit Textnachrichten als Erstkontakt für jede Kneipe im Land. Die Seiten für <architects>Architekturbüros</architects> und <builders>Bauunternehmen</builders> beobachten Kommunen und Ausschreibungen. Die Seite für <recruiters>Personalvermittlungen</recruiters> findet über Nacht Kandidaten. Dieselben Abläufe funktionieren mit dem <crm>CRM, Telefonnummern und gemeinsamen Postfächern</crm>.",
-    "done": "Möchten Sie das lieber gemeinsam mit uns betreiben? <newBusiness>So finden wir die Aufträge und bringen Ihrem Vertrieb die Termine</newBusiness>.",
     "cta": "Einladung anfragen"
   }
 }

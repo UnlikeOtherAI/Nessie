@@ -62,7 +62,8 @@
       "soon": "In arrivo",
       "whatsapp": "WhatsApp",
       "calls": "Telefonate"
-    }
+    },
+    "detail": "Gli agenti lavorano in Nessie, lo spazio di lavoro che il tuo team condivide con loro. <sales>Scopri come funziona un reparto vendite in Nessie</sales>."
   },
   "handover": {
     "kicker": "Cosa riceve il tuo venditore",
@@ -114,8 +115,7 @@
       "Approvi l’approccio e ogni offerta prima che partano.",
       "Ogni messaggio inviato e ricevuto dagli agenti è registrato per il tuo team.",
       "Un acquirente che chiede una persona la ottiene, con tutta la cronologia."
-    ],
-    "note": "Gli agenti lavorano in Nessie, lo spazio di lavoro che il tuo team condivide con loro. <sales>Scopri come funziona un reparto vendite in Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Nella tua attività",

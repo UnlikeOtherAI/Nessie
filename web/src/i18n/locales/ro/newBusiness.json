@@ -62,7 +62,8 @@
       "soon": "În curând",
       "whatsapp": "WhatsApp",
       "calls": "Apeluri telefonice"
-    }
+    },
+    "detail": "Agenții lucrează în Nessie, spațiul de lucru pe care oamenii dvs. îl împart cu ei. <sales>Vedeți cum funcționează un departament de vânzări în Nessie</sales>."
   },
   "handover": {
     "kicker": "Ce primește vânzătorul dvs.",
@@ -114,8 +115,7 @@
       "Aprobați abordarea și fiecare ofertă înainte să plece.",
       "Fiecare mesaj trimis și primit de agenți este păstrat pentru echipa dvs.",
       "Un cumpărător care cere o persoană primește una, cu tot istoricul."
-    ],
-    "note": "Agenții lucrează în Nessie, spațiul de lucru pe care oamenii dvs. îl împart cu ei. <sales>Vedeți cum funcționează un departament de vânzări în Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "În firma dvs.",

@@ -62,7 +62,8 @@
       "soon": "Kommer snart",
       "whatsapp": "WhatsApp",
       "calls": "Telefonsamtal"
-    }
+    },
+    "detail": "Agenterna arbetar i Nessie, arbetsytan som dina medarbetare delar med dem. <sales>Se hur en säljavdelning drivs i Nessie</sales>."
   },
   "handover": {
     "kicker": "Det din säljare får",
@@ -114,8 +115,7 @@
       "Du godkänner upplägget och varje erbjudande innan den skickas.",
       "Varje meddelande som agenterna skickar och tar emot sparas och är tillgängligt för ditt team.",
       "En köpare som ber om en person får en, med hela historiken."
-    ],
-    "note": "Agenterna arbetar i Nessie, arbetsytan som dina medarbetare delar med dem. <sales>Se hur en säljavdelning drivs i Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "I ditt företag",

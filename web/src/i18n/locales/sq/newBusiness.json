@@ -62,7 +62,8 @@
       "soon": "Së shpejti",
       "whatsapp": "WhatsApp",
       "calls": "Telefonata"
-    }
+    },
+    "detail": "Agjentët punojnë në Nessie, hapësirën që njerëzit tuaj e ndajnë me ta. <sales>Shihni si funksionon një departament shitjesh në Nessie</sales>."
   },
   "handover": {
     "kicker": "Çfarë merr shitësi juaj",
@@ -114,8 +115,7 @@
       "Ju miratoni qasjen dhe çdo ofertë përpara se të dalë.",
       "Çdo mesazh që dërgojnë dhe marrin agjentët regjistrohet për ekipin tuaj.",
       "Një blerës që kërkon një person e merr, me gjithë historikun."
-    ],
-    "note": "Agjentët punojnë në Nessie, hapësirën që njerëzit tuaj e ndajnë me ta. <sales>Shihni si funksionon një departament shitjesh në Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Në biznesin tuaj",

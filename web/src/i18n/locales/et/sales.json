@@ -1,4 +1,5 @@
 {
+  "managed": "Kas eelistad, et teeme seda koos sinuga? <newBusiness>Vaata, kuidas leiame tellimused ja toome sinu müügiinimestele kohtumised</newBusiness>.",
   "intro": [
     "Suurem osa müügipäevast ei ole müümine. See on nimekirja koostamine, esimese sõnumi kirjutamine, järelkontakti meeldejätmine ja selle väljaselgitamine, mida ettevõte teeb enne kõnet. Nessie agendid teevad selle osa. Sinu müügiinimesed jätavad endale osa, mis vajab inimest: vestluse inimesega, kes on valmis.",
     "Seepärast ei ole see ainult kokkuhoid. Meeskond, mis ei tee enam ise eeltööd, räägib päevas rohkemate soojade huvilistega kui varem nädala jooksul, ja soe huviline, kellega õigel ajal ühendust võetakse, muutub kliendiks. Hoia oma müügimeeskond; anna talle agendid; jälgi, kuidas vestluste arv kasvab."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Vaata seda oma ala juures",
     "text": "<brewery>õllevabriku</brewery> leht järgib tekstisõnumitel põhinevat strateegiat kõigis riigi pubides; <architects>arhitektuuribüroo</architects> ja <builders>ehitaja</builders> lehed jälgivad nõukogusid ja hankeid; <recruiters>personalivärbamise</recruiters> leht hangib kandidaate öö jooksul. Samad mehhanismid töötavad <crm>CRM-i, telefoninumbrite ja jagatud postkastide</crm> peal.",
-    "done": "Kas eelistad, et teeme seda koos sinuga? <newBusiness>Vaata, kuidas leiame tellimused ja toome sinu müügiinimestele kohtumised</newBusiness>.",
     "cta": "Taotle kutset"
   }
 }

@@ -62,7 +62,8 @@
       "soon": "Hamarosan",
       "whatsapp": "WhatsApp",
       "calls": "Telefonhívások"
-    }
+    },
+    "detail": "Az ügynökök a Nessie-ben dolgoznak, abban a munkaterületben, amelyet az emberei megosztanak velük. <sales>Nézze meg, hogyan működik egy értékesítési osztály a Nessie-ben</sales>."
   },
   "handover": {
     "kicker": "Mit kap az értékesítője",
@@ -114,8 +115,7 @@
       "A megközelítést és minden ajánlatot Ön hagy jóvá, mielőtt kimegy.",
       "Minden üzenet, amelyet az ügynökök küldenek és fogadnak, rögzítve van a csapata számára.",
       "Aki embert kér, az embert kap, a teljes előzménnyel."
-    ],
-    "note": "Az ügynökök a Nessie-ben dolgoznak, abban a munkaterületben, amelyet az emberei megosztanak velük. <sales>Nézze meg, hogyan működik egy értékesítési osztály a Nessie-ben</sales>."
+    ]
   },
   "cases": {
     "kicker": "Az Ön vállalkozásában",

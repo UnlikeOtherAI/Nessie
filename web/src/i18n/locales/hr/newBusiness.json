@@ -62,7 +62,8 @@
       "soon": "Uskoro",
       "whatsapp": "WhatsApp",
       "calls": "Telefonski pozivi"
-    }
+    },
+    "detail": "Agenti rade u Nessieju, radnom prostoru koji vaši ljudi dijele s njima. <sales>Pogledajte kako prodajni odjel radi u Nessieju</sales>."
   },
   "handover": {
     "kicker": "Što dobiva vaš prodavač",
@@ -114,8 +115,7 @@
       "Vi odobravate pristup i svaku ponudu prije slanja.",
       "Svaka poruka koju agenti pošalju i prime zabilježena je za vaš tim.",
       "Kupac koji traži osobu dobiva osobu, s cijelom poviješću."
-    ],
-    "note": "Agenti rade u Nessieju, radnom prostoru koji vaši ljudi dijele s njima. <sales>Pogledajte kako prodajni odjel radi u Nessieju</sales>."
+    ]
   },
   "cases": {
     "kicker": "U vašoj tvrtki",

@@ -1,4 +1,5 @@
 {
+  "managed": "Would you rather we ran it with you? <newBusiness>See how we find the work and hand your salespeople the meetings</newBusiness>.",
   "intro": [
     "Most of a sales day is not selling. It is building the list, writing the first message, remembering to follow up, and finding out what the company does before the call. Nessie’s agents do that part. Your salespeople keep the part that needs a person: the conversation with someone who is ready.",
     "That is why this is not only a saving. A team that no longer does its own legwork talks to more warm leads in a day than it used to in a week, and a warm lead that is followed up on time converts. Keep your sales team; give it agents; watch the number of conversations go up."
@@ -51,7 +52,6 @@
   "see": {
     "title": "See it in your trade",
     "text": "The <brewery>brewery</brewery> page follows a text-first strategy across every pub in the country; the <architects>architecture studio</architects> and <builders>builder</builders> pages watch councils and tenders; the <recruiters>recruitment</recruiters> page sources overnight. The same mechanisms run on the <crm>CRM, phone numbers and shared mailboxes</crm>.",
-    "done": "Would you rather we ran it with you? <newBusiness>See how we find the work and hand your salespeople the meetings</newBusiness>.",
     "cta": "Request an invitation"
   }
 }

@@ -62,7 +62,8 @@
       "soon": "Netrukus",
       "whatsapp": "WhatsApp",
       "calls": "Skambučiai"
-    }
+    },
+    "detail": "Agentai dirba „Nessie“, darbo erdvėje, kurią jūsų žmonės dalijasi su jais. <sales>Pažiūrėkite, kaip „Nessie“ veikia pardavimų skyrius</sales>."
   },
   "handover": {
     "kicker": "Ką gauna jūsų pardavėjas",
@@ -114,8 +115,7 @@
       "Požiūrį ir kiekvieną pasiūlymą jūs patvirtinate prieš juos išsiunčiant.",
       "Kiekviena agentų išsiųsta ir gauta žinutė išlieka jūsų komandos įraše.",
       "Pirkėjas, paprašęs žmogaus, jį gauna su visa istorija."
-    ],
-    "note": "Agentai dirba „Nessie“, darbo erdvėje, kurią jūsų žmonės dalijasi su jais. <sales>Pažiūrėkite, kaip „Nessie“ veikia pardavimų skyrius</sales>."
+    ]
   },
   "cases": {
     "kicker": "Jūsų versle",

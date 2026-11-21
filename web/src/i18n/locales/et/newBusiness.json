@@ -62,7 +62,8 @@
       "soon": "Peagi tulemas",
       "whatsapp": "WhatsApp",
       "calls": "Telefonikõned"
-    }
+    },
+    "detail": "Agendid töötavad Nessies, tööruumis, mida sinu inimesed nendega jagavad. <sales>Vaata, kuidas müügiosakond Nessies töötab</sales>."
   },
   "handover": {
     "kicker": "Mida sinu müügiinimene saab",
@@ -114,8 +115,7 @@
       "Sina kinnitad lähenemise ja iga pakkumise enne, kui see välja läheb.",
       "Iga sõnum, mille agendid saadavad ja vastu võtavad, on sinu meeskonnale kirjas.",
       "Ostja, kes küsib inimest, saab inimese, koos kogu ajalooga."
-    ],
-    "note": "Agendid töötavad Nessies, tööruumis, mida sinu inimesed nendega jagavad. <sales>Vaata, kuidas müügiosakond Nessies töötab</sales>."
+    ]
   },
   "cases": {
     "kicker": "Sinu ettevõttes",

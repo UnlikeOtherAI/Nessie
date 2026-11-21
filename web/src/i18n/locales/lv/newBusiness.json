@@ -62,7 +62,8 @@
       "soon": "Drīzumā",
       "whatsapp": "WhatsApp",
       "calls": "Tālruņa zvani"
-    }
+    },
+    "detail": "Aģenti strādā Nessie, darba vidē, ko jūsu cilvēki dala ar aģentiem. <sales>Skatiet, kā Nessie darbojas pārdošanas nodaļa</sales>."
   },
   "handover": {
     "kicker": "Ko saņem jūsu pārdevējs",
@@ -114,8 +115,7 @@
       "Pieeju un katru piedāvājumu jūs apstiprināt, pirms tie tiek nosūtīti.",
       "Katra aģentu nosūtītā un saņemtā ziņa ir pieejama jūsu komandas ierakstos.",
       "Pircējs, kas lūdz cilvēku, to saņem kopā ar visu vēsturi."
-    ],
-    "note": "Aģenti strādā Nessie, darba vidē, ko jūsu cilvēki dala ar aģentiem. <sales>Skatiet, kā Nessie darbojas pārdošanas nodaļa</sales>."
+    ]
   },
   "cases": {
     "kicker": "Jūsu uzņēmumā",

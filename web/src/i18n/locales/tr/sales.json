@@ -1,4 +1,5 @@
 {
+  "managed": "Bunu sizinle birlikte yürütmemizi mi tercih edersiniz? <newBusiness>İşi nasıl bulduğumuzu ve satış ekibinize toplantıları nasıl teslim ettiğimizi görün</newBusiness>.",
   "intro": [
     "Bir satış gününün çoğu satış yapmakla geçmez. Listeyi hazırlamak, ilk mesajı yazmak, takibi hatırlamak ve görüşmeden önce şirketin ne yaptığını öğrenmekle geçer. Nessie’nin ajanları bu kısmı yapar. Satış ekibiniz, bir insanın gerektirdiği kısmı korur: hazır olan biriyle konuşma.",
     "Bu yüzden bu yalnızca bir tasarruf değildir. Kendi işini artık kendisi yapmayan bir ekip, eskiden bir haftada konuştuğundan daha fazla sıcak potansiyel müşteriyle bir günde konuşur; üzerinde zamanında takip yapılan sıcak bir potansiyel müşteri de satışa dönüşür. Satış ekibinizi koruyun; ona ajanlar verin; konuşma sayısının artmasını izleyin."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Sektörünüzde görün",
     "text": "<brewery>Bira fabrikası</brewery> sayfası, ülkedeki her pub boyunca kısa mesaj öncelikli bir strateji izler; <architects>mimarlık stüdyosu</architects> ve <builders>inşaat</builders> sayfaları belediyeleri ve ihaleleri izler; <recruiters>işe alım</recruiters> sayfası gece boyunca kaynak bulur. Aynı mekanizmalar <crm>CRM, telefon numaraları ve paylaşılan posta kutularında</crm> çalışır.",
-    "done": "Bunu sizinle birlikte yürütmemizi mi tercih edersiniz? <newBusiness>İşi nasıl bulduğumuzu ve satış ekibinize toplantıları nasıl teslim ettiğimizi görün</newBusiness>.",
     "cta": "Davet isteyin"
   }
 }

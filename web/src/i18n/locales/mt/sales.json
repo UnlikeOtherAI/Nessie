@@ -1,4 +1,5 @@
 {
+  "managed": "Tippreferi li nmexxuha miegħek? <newBusiness>Ara kif insibu x-xogħol u nagħtu lin-nies tal-bejgħ tiegħek il-laqgħat</newBusiness>.",
   "intro": [
     "Ħafna mill-jum tal-bejgħ ma jkunx bejgħ. Huwa li tibni l-lista, tikteb l-ewwel messaġġ, tiftakar li ssegwi, u tiskopri x’jagħmel il-kumpanija qabel is-sejħa. L-aġenti ta’ Nessie jagħmlu dik il-parti. In-nies tal-bejgħ tiegħek iżommu l-parti li teħtieġ persuna: il-konversazzjoni ma’ min ikun lest.",
     "Għalhekk mhux biss tiffrankaw. Tim li ma jagħmilx iktar ix-xogħol tar-riċerka b’idejh jitkellem ma’ aktar leads sħan f’jum wieħed milli kien jitkellem f’ġimgħa, u lead sħun li jiġi segwit fil-ħin jikkonverti. Żomm it-tim tal-bejgħ tiegħek; agħtih aġenti; ara n-numru tal-konversazzjonijiet jiżdied."
@@ -55,7 +56,6 @@
   "see": {
     "title": "Araha fil-kummerċ tiegħek",
     "text": "Il-paġna tal-<brewery>birreria</brewery> issegwi strateġija li tibda bil-messaġġ f’kull pub fil-pajjiż; il-paġni tal-<architects>studjo tal-arkitettura</architects> u tal-<builders>bennej</builders> jorqbu l-kunsilli u t-tenders; il-paġna tar-<recruiters>reklutaġġ</recruiters> tfittex matul il-lejl. L-istess mekkaniżmi jaħdmu fuq is-<crm>CRM, in-numri tat-telefon u l-kaxxi tal-posta kondiviżi</crm>.",
-    "done": "Tippreferi li nmexxuha miegħek? <newBusiness>Ara kif insibu x-xogħol u nagħtu lin-nies tal-bejgħ tiegħek il-laqgħat</newBusiness>.",
     "cta": "Itlob stedina"
   }
 }
