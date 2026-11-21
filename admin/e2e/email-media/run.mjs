@@ -258,7 +258,8 @@ try {
         if (state === 'will-share-one') {
           await notice.getByText(/anyone with the link can open Trade price list.pdf/).waitFor()
           const signature = tab.locator('.email-composer-signature')
-          await signature.getByText(/Rush Brewery/).waitFor()
+          // The signature is drawn as the HTML it will be sent as, inside its own frame.
+          await signature.frameLocator('iframe').getByText(/Rush Brewery/).waitFor()
           await signature.scrollIntoViewIfNeeded()
           await assertAboveFooter(signature)
           await notice.scrollIntoViewIfNeeded()
