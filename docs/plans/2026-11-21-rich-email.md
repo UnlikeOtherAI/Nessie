@@ -208,8 +208,20 @@ chose.
 - **One link per document, on or off.** `DocumentPublicLink`: a page, an
   unguessable token, who switched it on and when, `revokedAt`. Switching it
   off revokes the token; switching it on again makes a new one.
-- **Who.** Whoever may share the document with a person today (the rule that
-  guards `KnowledgePageShare`), while the setting allows it.
+- **Who.** While the setting allows it: for a document in the team's or a
+  project's Documents, any member of the selected team who can open it and
+  may edit it (the existing page-edit policy check); for a document in a
+  person's own space, its owner (the rule that guards `KnowledgePageShare`).
+  Whoever could switch it on can stop it, and so can an organisation owner or
+  admin from the settings list.
+- **The link follows the document, not the person.** A team document's link
+  keeps opening after the person who shared it leaves; the settings list is
+  where it is seen and stopped. A link stops opening the moment its document
+  can no longer be shared: marked sensitive, made private to an agent,
+  archived, deleted, or moved to another team, which revokes it.
+- **Creating one needs the signed-in person's own request.** `ensureForPerson`
+  takes the route's `AuthorizedActionContext` and refuses without it, so
+  decision 3 is held by the type and not by a comment.
 - **The setting** is `documents.publicLinks` on the `ScopedSetting` cascade
   (organisation, then team): `allowed` by default, lockable
   ([scoped settings](../standards/scoped-settings.md)). (Open question 2.)

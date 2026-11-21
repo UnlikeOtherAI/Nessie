@@ -135,9 +135,8 @@
   "documentShares": {
     "willShare_one": "Sending shares {{count}} document by link. Anyone with the link can open {{names}}.",
     "willShare_other": "Sending shares {{count}} documents by link. Anyone with the links can open {{names}}.",
-    "blocked_one": "You can’t share {{names}}. Send and Schedule are unavailable until you remove the document or someone shares it.",
-    "blocked_other": "You can’t share {{names}}. Send and Schedule are unavailable until you remove the documents or someone shares them.",
-    "checking": "Checking who can open the linked documents…"
+    "blocked_one": "You can’t share {{names}}. To send or schedule, remove the document or ask someone with permission to share it in Documents.",
+    "blocked_other": "You can’t share {{names}}. To send or schedule, remove the documents or ask someone with permission to share them in Documents."
   },
   "media": {
     "picture": "the picture",

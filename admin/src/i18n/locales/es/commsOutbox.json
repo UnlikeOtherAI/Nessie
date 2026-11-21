@@ -135,9 +135,8 @@
   "documentShares": {
     "willShare_one": "Al enviar el correo se comparte {{count}} documento por enlace. Cualquiera con el enlace puede abrir {{names}}.",
     "willShare_other": "Al enviar el correo se comparten {{count}} documentos por enlace. Cualquiera con los enlaces puede abrir {{names}}.",
-    "blocked_one": "No puedes compartir {{names}}. Para enviar o programar el correo, quita el documento o pide a alguien que lo comparta.",
-    "blocked_other": "No puedes compartir {{names}}. Para enviar o programar el correo, quita los documentos o pide a alguien que los comparta.",
-    "checking": "Comprobando quién puede abrir los documentos enlazados…"
+    "blocked_one": "No puedes compartir {{names}}. Para enviar o programar el correo, quita el documento o pide a alguien con permiso que lo comparta en Documentos.",
+    "blocked_other": "No puedes compartir {{names}}. Para enviar o programar el correo, quita los documentos o pide a alguien con permiso que los comparta en Documentos."
   },
   "media": {
     "picture": "la imagen",

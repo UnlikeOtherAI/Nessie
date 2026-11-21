@@ -139,11 +139,10 @@
   "documentShares": {
     "willShare_one": "Odesláním nasdílíte {{count}} dokument pomocí odkazu. {{names}} může otevřít každý, kdo má odkaz.",
     "willShare_other": "Odesláním nasdílíte {{count}} dokumentů pomocí odkazů. Uvedené dokumenty ({{names}}) může otevřít každý, kdo má příslušný odkaz.",
-    "blocked_one": "Dokument „{{names}}“ nemůžete sdílet. E-mail můžete odeslat nebo naplánovat až po odebrání dokumentu nebo až ho někdo nasdílí.",
-    "blocked_other": "Dokumenty {{names}} nemůžete sdílet. E-mail můžete odeslat nebo naplánovat až po odebrání dokumentů nebo až je někdo nasdílí.",
-    "checking": "Ověřujeme, kdo může otevřít odkazované dokumenty…",
+    "blocked_one": "Dokument „{{names}}“ nemůžete sdílet. Pokud chcete e-mail odeslat nebo naplánovat, odeberte dokument nebo požádejte někoho, kdo ho může sdílet v Dokumentech.",
+    "blocked_other": "Dokumenty {{names}} nemůžete sdílet. Pokud chcete e-mail odeslat nebo naplánovat, odeberte dokumenty nebo požádejte někoho, kdo je může sdílet v Dokumentech.",
     "willShare_few": "Odesláním nasdílíte {{count}} dokumenty pomocí odkazů. Uvedené dokumenty ({{names}}) může otevřít každý, kdo má příslušný odkaz.",
-    "blocked_few": "Dokumenty {{names}} nemůžete sdílet. E-mail můžete odeslat nebo naplánovat až po odebrání dokumentů nebo až je někdo nasdílí."
+    "blocked_few": "Dokumenty {{names}} nemůžete sdílet. Pokud chcete e-mail odeslat nebo naplánovat, odeberte dokumenty nebo požádejte někoho, kdo je může sdílet v Dokumentech."
   },
   "media": {
     "picture": "obrázek",
