@@ -148,7 +148,8 @@
     "messageFrom": "Zpráva od uživatele {{name}}",
     "openAuthor": "Otevřít uživatele {{name}}",
     "showAll": "Zobrazit vše",
-    "showLess": "Zobrazit méně"
+    "showLess": "Zobrazit méně",
+    "webhookRole": "webhook"
   },
   "header": {
     "personalAssistant": "Osobní asistent",
@@ -1216,7 +1217,8 @@
       "agents": "Agenti",
       "notifications": "Oznámení",
       "responses": "Odpovědi agentů",
-      "automations": "Automatizace"
+      "automations": "Automatizace",
+      "webhooks": "Webhooky"
     },
     "visibility": {
       "public": "Veřejný",
@@ -1228,7 +1230,40 @@
     },
     "peopleCount": "{{count}} lidí",
     "agentCount": "{{count}} agentů",
-    "nameRequired": "Kanál potřebuje název. Do té doby si ponechá ten původní."
+    "nameRequired": "Kanál potřebuje název. Do té doby si ponechá ten původní.",
+    "webhooks": {
+      "title": "Webhooky",
+      "description": "Nechte sem posílat upozornění jiný nástroj, třeba monitoring, build server nebo vlastní skript. Každý webhook má vlastní adresu a každá zpráva, kterou na ni pošlete, se v tomto kanálu objeví pod jménem webhooku.",
+      "addressReady": "{{name}} je připravený",
+      "addressOnce": "Adresu si zkopírujte hned. Nessie ji ukáže jen tentokrát. Pokud ji ztratíte, dejte webhooku novou adresu.",
+      "address": "Adresa",
+      "tryIt": "Pošlete zkušební zprávu z terminálu",
+      "testMessage": "Ahoj z mého webhooku",
+      "done": "Hotovo",
+      "loadFailed": "Webhooky se nepodařilo načíst.",
+      "archived": "Tento kanál je archivovaný. Obnovte ho, abyste mohli přidávat webhooky.",
+      "limit": "Tento kanál má {{max}} webhooků, víc mít nemůže. Smažte jeden, abyste mohli přidat další.",
+      "add": "Přidat webhook",
+      "name": "Název",
+      "namePlaceholder": "Sentry",
+      "nameHelp": "Zobrazuje se jako odesílatel každé zprávy, kterou webhook pošle.",
+      "create": "Vytvořit webhook",
+      "createFailed": "Webhook se nepodařilo vytvořit.",
+      "endsIn": "Adresa končí na …{{hint}}",
+      "lastMessage": "Poslední zpráva {{when}}",
+      "noMessages": "Zatím žádné zprávy",
+      "addedBy": "Přidal(a) {{name}}",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "rename": "Přejmenovat",
+      "newAddress": "Nová adresa",
+      "delete": "Smazat",
+      "changeFailed": "Webhook se nepodařilo změnit.",
+      "newAddressQuestion": "Dát tomuto webhooku novou adresu?",
+      "newAddressBody": "Současná adresa webhooku {{name}} okamžitě přestane fungovat. Nástroje, které ji ještě používají, dostanou chybu, dokud jim nezadáte novou.",
+      "deleteQuestion": "Smazat tento webhook?",
+      "deleteBody": "Nástroje, které používají {{name}}, sem už nebudou moci posílat zprávy. Zprávy, které už poslal, v kanálu zůstanou."
+    }
   },
   "reminders": {
     "title": "Připomenutí k následné kontrole",

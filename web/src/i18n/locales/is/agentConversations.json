@@ -35,6 +35,21 @@
       "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
     ]
   },
+  "webhooks": {
+    "title": "Sendu tilkynningar úr öðrum tólum",
+    "intro": "Gefðu tóli, til dæmis vöktunarkerfinu þínu, smíðaþjóni eða skriftu, eigið vistfang í rás. Allt sem það sendir þangað birtist í rásinni sem skilaboð undir nafninu sem þú valdir.",
+    "steps": [
+      "Opnaðu rásina, ýttu á <strong>Details</strong> og veldu <strong>Webhooks</strong>.",
+      "Sláðu inn nafn, til dæmis Sentry, og ýttu á <strong>Create webhook</strong>.",
+      "Afritaðu <strong>Address</strong> strax, því Nessie sýnir það aðeins í þetta eina skipti, og límdu það inn í hitt tólið. Prófunarskipunin við hliðina sendir fyrstu skilaboðin."
+    ],
+    "notes": [
+      "Tólið sendir POST-beiðni með hreinum texta eða með JSON eins og <code>{\"text\": \"Deploy finished\"}</code>. Efni án reitsins <code>text</code> eða <code>content</code> er birt sem JSON-ið sem það sendi.",
+      "<strong>New address</strong> stöðvar gamla vistfangið samstundis. <strong>Delete</strong> fjarlægir vefkrókinn og heldur eftir skilaboðunum sem hann sendi.",
+      "Allir sem geta breytt rásinni geta bætt við allt að tíu vefkrókum. Í rás þar sem aðeins stjórnendur skrifa geta aðeins þeir það.",
+      "Skilaboð frá vefkrók bera merkið <strong>webhook</strong>, nefna engan og ræsa engan umboðsmann. Umboðsmaður sem er spurður um slík skilaboð les þau sem upplýsingar frá tóli, aldrei sem fyrirmæli."
+    ]
+  },
   "direct": {
     "title": "Ræddu einslega við sameiginlegan umboðsmann",
     "intro": "Þitt eigið samtal við sameiginlegan umboðsmann, opnað með <strong>Opna samtal</strong> á síðu hans, er einkamál þitt. Þar getur umboðsmaðurinn notað það sem þú sjálf(ur) mættir nota, svo lengi sem allt einkamál sem hann las þar kom frá þér.",

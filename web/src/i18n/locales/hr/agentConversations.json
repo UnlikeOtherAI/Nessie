@@ -35,6 +35,21 @@
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobivate stavku u svom zvonu i istu obavijest na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavijesti › Spominjanja</strong> uključuje ili isključuje obavijest na uređajima. Zaustavlja je i utišavanje kanala; stavka u zvonu ostaje."
     ]
   },
+  "webhooks": {
+    "title": "Slanje upozorenja iz drugih alata",
+    "intro": "Dajte alatu, primjerice svom nadzoru, build poslužitelju ili skripti, vlastitu adresu u kanalu. Sve što on pošalje na nju pojavljuje se u kanalu kao poruka pod imenom koje ste odabrali.",
+    "steps": [
+      "Otvorite kanal, pritisnite <strong>Details</strong> i odaberite <strong>Webhooks</strong>.",
+      "Upišite naziv, primjerice Sentry, i pritisnite <strong>Create webhook</strong>.",
+      "Odmah kopirajte <strong>Address</strong>, jer je Nessie prikazuje samo ovaj put, i zalijepite je u drugi alat. Testna naredba pokraj nje šalje prvu poruku."
+    ],
+    "notes": [
+      "Alat šalje zahtjev POST s običnim tekstom ili s JSON-om poput <code>{\"text\": \"Deploy finished\"}</code>. Sadržaj bez polja <code>text</code> ili <code>content</code> prikazuje se kao JSON koji je poslan.",
+      "<strong>New address</strong> odmah isključuje staru adresu. <strong>Delete</strong> uklanja webhook i zadržava poruke koje je objavio.",
+      "Svatko tko može mijenjati kanal može dodati do deset webhookova. U kanalu u kojem objavljuju samo administratori, to mogu samo oni.",
+      "Poruke iz webhooka nose oznaku <strong>webhook</strong>, nikoga ne spominju i ne pokreću nijednog agenta. Agent kojeg pitaju o takvoj poruci čita je kao informaciju iz alata, nikad kao uputu."
+    ]
+  },
   "direct": {
     "title": "Razgovarajte s dijeljenim agentom sami",
     "intro": "Vaš vlastiti razgovor s dijeljenim agentom, koji otvarate gumbom <strong>Otvori razgovor</strong> na njegovoj stranici, privatan je. U njemu agent smije koristiti ono što i vi sami smijete koristiti, sve dok sve privatno što je tamo pročitao potječe od vas.",

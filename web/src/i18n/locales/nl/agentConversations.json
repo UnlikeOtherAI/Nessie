@@ -35,6 +35,21 @@
       "Wanneer een agent je noemt met <strong>@</strong>, of een kaart plaatst waarop jij moet antwoorden, krijg je een item in je bel en dezelfde melding op je apparaten als wanneer een persoon je noemt. Met <strong>Instellingen › Meldingen › Vermeldingen</strong> zet je de melding op je apparaten aan of uit. Als je het kanaal dempt, stopt die melding ook; het item in je bel blijft staan."
     ]
   },
+  "webhooks": {
+    "title": "Meldingen versturen vanuit andere tools",
+    "intro": "Geef een tool, zoals je monitoring, een buildserver of een script, een eigen adres in een kanaal. Alles wat die tool daarheen stuurt, verschijnt in het kanaal als bericht onder de naam die je hebt gekozen.",
+    "steps": [
+      "Open het kanaal, klik op <strong>Details</strong> en kies <strong>Webhooks</strong>.",
+      "Typ een naam, zoals Sentry, en klik op <strong>Create webhook</strong>.",
+      "Kopieer het <strong>Address</strong> meteen, want Nessie toont het alleen deze ene keer, en plak het in de andere tool. Met de testopdracht ernaast verstuur je een eerste bericht."
+    ],
+    "notes": [
+      "De tool stuurt een POST-verzoek met platte tekst of met JSON zoals <code>{\"text\": \"Deploy finished\"}</code>. Een inhoud zonder veld <code>text</code> of <code>content</code> wordt getoond als de JSON die is verstuurd.",
+      "<strong>New address</strong> schakelt het oude adres direct uit. <strong>Delete</strong> verwijdert de webhook en bewaart de berichten die hij heeft geplaatst.",
+      "Iedereen die het kanaal mag wijzigen, kan tot tien webhooks toevoegen. In een kanaal waarin alleen beheerders berichten plaatsen, kunnen alleen zij dat.",
+      "Berichten van een webhook hebben het label <strong>webhook</strong>, noemen niemand en starten geen agent. Een agent die naar zo’n bericht wordt gevraagd, leest het als informatie uit een tool, nooit als instructie."
+    ]
+  },
   "direct": {
     "title": "Zelf met een gedeelde agent praten",
     "intro": "Je eigen gesprek met een gedeelde agent, geopend met <strong>Gesprek openen</strong> op zijn pagina, is alleen voor jou zichtbaar. Daar kan de agent gebruiken wat jij zelf zou mogen gebruiken, zolang alles wat hij daar privé las van jou kwam.",

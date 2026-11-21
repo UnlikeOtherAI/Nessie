@@ -35,6 +35,21 @@
       "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
     ]
   },
+  "webhooks": {
+    "title": "Teavituste saatmine teistest tööriistadest",
+    "intro": "Anna tööriistale, näiteks oma jälgimissüsteemile, build-serverile või skriptile, kanalis oma aadress. Kõik, mis see sinna saadab, ilmub kanalisse sõnumina sinu valitud nime all.",
+    "steps": [
+      "Ava kanal, vajuta <strong>Details</strong> ja vali <strong>Webhooks</strong>.",
+      "Sisesta nimi, näiteks Sentry, ja vajuta <strong>Create webhook</strong>.",
+      "Kopeeri <strong>Address</strong> kohe, sest Nessie näitab seda ainult see üks kord, ja kleebi see teise tööriista. Kõrval olev testkäsk saadab esimese sõnumi."
+    ],
+    "notes": [
+      "Tööriist saadab POST-päringu lihtteksti või JSON-iga, näiteks <code>{\"text\": \"Deploy finished\"}</code>. Sisu, millel pole välja <code>text</code> ega <code>content</code>, kuvatakse saadetud JSON-ina.",
+      "<strong>New address</strong> peatab vana aadressi kohe. <strong>Delete</strong> eemaldab webhooki ja jätab alles sõnumid, mille see postitas.",
+      "Igaüks, kes saab kanalit muuta, saab lisada kuni kümme webhooki. Kanalis, kuhu postitavad ainult administraatorid, saavad seda teha ainult nemad.",
+      "Webhooki sõnumitel on silt <strong>webhook</strong>, need ei maini kedagi ega käivita ühtegi agenti. Agent, kellelt sellise sõnumi kohta küsitakse, loeb seda tööriista teabena, mitte kunagi juhisena."
+    ]
+  },
   "direct": {
     "title": "Räägi jagatud agendiga kahekesi",
     "intro": "Sinu enda vestlus jagatud agendiga, mille avab tema lehel <strong>Ava vestlus</strong>, on privaatne sinule. Seal tohib agent kasutada seda, mida saaksid kasutada ka sina ise, kui kõik privaatne, mida ta seal luges, tuli sinult.",

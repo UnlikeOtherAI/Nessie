@@ -148,7 +148,8 @@
     "messageFrom": "Mensaje de {{name}}",
     "openAuthor": "Abrir {{name}}",
     "showAll": "Mostrar todo",
-    "showLess": "Mostrar menos"
+    "showLess": "Mostrar menos",
+    "webhookRole": "webhook"
   },
   "header": {
     "personalAssistant": "Asistente personal",
@@ -1212,7 +1213,8 @@
       "agents": "Agentes",
       "notifications": "Notificaciones",
       "responses": "Respuestas de los agentes",
-      "automations": "Automatizaciones"
+      "automations": "Automatizaciones",
+      "webhooks": "Webhooks"
     },
     "visibility": {
       "public": "Público",
@@ -1226,7 +1228,40 @@
     "peopleCount_few": "{{count}} personas",
     "agentCount": "{{count}} agentes",
     "agentCount_few": "{{count}} agentes",
-    "nameRequired": "Un canal necesita un nombre. Hasta entonces conserva el anterior."
+    "nameRequired": "Un canal necesita un nombre. Hasta entonces conserva el anterior.",
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Deja que otra herramienta publique alertas aquí, como un sistema de monitorización, un servidor de compilación o tu propio script. Cada webhook tiene su propia dirección, y cada mensaje que se le envía aparece en este canal con el nombre del webhook.",
+      "addressReady": "{{name}} está listo",
+      "addressOnce": "Copia la dirección ahora. Nessie solo la muestra esta vez. Si la pierdes, dale al webhook una dirección nueva.",
+      "address": "Dirección",
+      "tryIt": "Envía un mensaje de prueba desde un terminal",
+      "testMessage": "Hola desde mi webhook",
+      "done": "Hecho",
+      "loadFailed": "No se pudieron cargar los webhooks.",
+      "archived": "Este canal está archivado. Restáuralo para añadir webhooks.",
+      "limit": "Este canal tiene {{max}} webhooks, el máximo posible. Elimina uno para añadir otro.",
+      "add": "Añadir un webhook",
+      "name": "Nombre",
+      "namePlaceholder": "Sentry",
+      "nameHelp": "Se muestra como remitente de cada mensaje que publica el webhook.",
+      "create": "Crear webhook",
+      "createFailed": "No se pudo crear el webhook.",
+      "endsIn": "La dirección termina en …{{hint}}",
+      "lastMessage": "Último mensaje {{when}}",
+      "noMessages": "Aún no hay mensajes",
+      "addedBy": "Añadido por {{name}}",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "rename": "Cambiar nombre",
+      "newAddress": "Nueva dirección",
+      "delete": "Eliminar",
+      "changeFailed": "No se pudo cambiar el webhook.",
+      "newAddressQuestion": "¿Dar a este webhook una dirección nueva?",
+      "newAddressBody": "La dirección actual de {{name}} deja de funcionar al instante. Las herramientas que aún la usen recibirán un error hasta que les des la nueva.",
+      "deleteQuestion": "¿Eliminar este webhook?",
+      "deleteBody": "Las herramientas que usan {{name}} ya no podrán publicar aquí. Los mensajes que ya publicó se quedan en el canal."
+    }
   },
   "reminders": {
     "title": "Recordatorios de seguimiento",

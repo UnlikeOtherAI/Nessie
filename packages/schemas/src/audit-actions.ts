@@ -146,6 +146,12 @@ export const AuditActionSchema = z.enum([
   'channel.member_added',
   'channel.member_removed',
   'channel.visibility_changed',
+  // Incoming channel webhooks (docs/standards/channel-webhooks.md). A post
+  // through one is the message itself, so only managing them is audited.
+  'channel.webhook_created',
+  'channel.webhook_renamed',
+  'channel.webhook_url_replaced',
+  'channel.webhook_deleted',
   'announcement.reminder_requested',
   'announcement.cancelled',
   'agent.created',

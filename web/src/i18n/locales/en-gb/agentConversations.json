@@ -35,6 +35,21 @@
       "When an agent mentions you with <strong>@</strong>, or posts a card that names you to answer, you get an entry in your bell and the same notification on your devices as when a person mentions you. <strong>Settings › Notifications › Mentions</strong> turns the device notification on or off. Muting the channel also stops it; the entry in your bell stays."
     ]
   },
+  "webhooks": {
+    "title": "Send alerts from other tools",
+    "intro": "Give a tool such as your monitoring, a build server or a script its own address in a channel. Everything it sends there appears in the channel as a message under the name you chose.",
+    "steps": [
+      "Open the channel, press <strong>Details</strong> and choose <strong>Webhooks</strong>.",
+      "Type a name, such as Sentry, and press <strong>Create webhook</strong>.",
+      "Copy the <strong>Address</strong> straight away, because Nessie shows it only this once, and paste it into the other tool. The test command beside it sends a first message."
+    ],
+    "notes": [
+      "The tool sends a POST request with plain text or with JSON such as <code>{\"text\": \"Deploy finished\"}</code>. A body without a <code>text</code> or <code>content</code> field is shown as the JSON it sent.",
+      "<strong>New address</strong> stops the old address at once. <strong>Delete</strong> removes the webhook and keeps the messages it posted.",
+      "Anyone who can change the channel can add up to ten webhooks. In a channel where only admins post, only they can.",
+      "Messages from a webhook carry a <strong>webhook</strong> label, mention nobody and start no agent. An agent asked about one reads it as information from a tool, never as an instruction."
+    ]
+  },
   "direct": {
     "title": "Talk to a shared agent on your own",
     "intro": "Your own conversation with a shared agent, opened with <strong>Open conversation</strong> on its page, is private to you. There the agent can use what you could use yourself, as long as everything private it read there came from you.",
