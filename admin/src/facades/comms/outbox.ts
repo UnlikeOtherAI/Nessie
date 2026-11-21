@@ -134,6 +134,12 @@ export const useUpdateOutboxItem = () => {
     mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage }) => {
       const item = itemOf(await api.patch(itemPath(id), body))
       client.setQueryData(customerCommsKeys.outboxItem(id), item)
+      client.setQueriesData<OutboxItemList>(
+        { queryKey: customerCommsKeys.outboxItems('').slice(0, -1) },
+        (list) => list && ({
+          ...list, items: list.items.map((row) => row.id === item.id && row.revision <= item.revision ? item : row),
+        }),
+      )
       return item
     },
     onError: refresh,
