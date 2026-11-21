@@ -102,6 +102,7 @@
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
+    "test:email-signatures": "node --test --test-concurrency=1 --import tsx \"test/email-signature*.test.ts\"",
     "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
     "test:outreach": "node --test --test-concurrency=1 --import tsx \"test/outreach-*.test.ts\"",
     "test:outbox": "node --test --test-concurrency=1 --import tsx \"test/outbox-*.test.ts\"",

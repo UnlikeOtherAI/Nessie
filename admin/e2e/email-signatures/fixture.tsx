@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AccountSignatureSettings } from '../../src/components/features/email-signatures/AccountSignatureSettings'
 import { CompanySignaturePanel } from '../../src/components/features/email-signatures/CompanySignaturePanel'
+import { ComposerSignature } from '../../src/components/features/email-signatures/ComposerSignature'
 import { MySignatureDetails } from '../../src/components/features/email-signatures/MySignatureDetails'
 import { PageBody, Section } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
@@ -29,6 +30,10 @@ const Mine = () => <div className="flex h-full flex-col">
   <ScreenHeader title="Your settings — Profile" />
   <PageBody><MySignatureDetails /></PageBody>
 </div>
+const Compose = () => <div className="flex h-full flex-col">
+  <ScreenHeader title="New email" />
+  <PageBody><ComposerSignature accountId="mailbox:12121212-1212-4121-8121-121212121212" address="info@acme.example" /></PageBody>
+</div>
 await initializeLocalization()
 activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-reader',
   organizationId: 'fixture-org', teamId: 'fixture-team' })
@@ -47,10 +52,11 @@ if (!(root instanceof HTMLElement)) throw new Error('Email signatures fixture ro
 createRoot(root).render(
   <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}><ApiClientProvider client={client}>
     <BrowserRouter><LocalBackProvider>
-      <main className="h-dvh overflow-y-auto bg-[color:var(--main)] text-[color:var(--tx)]">
+      <main className="min-h-dvh bg-[color:var(--main)] text-[color:var(--tx)]">
         <Routes>
           <Route path="/mailbox" element={<Mailbox />} />
           <Route path="/mine" element={<Mine />} />
+          <Route path="/compose" element={<Compose />} />
           <Route path="*" element={<Signature />} />
         </Routes>
       </main>
