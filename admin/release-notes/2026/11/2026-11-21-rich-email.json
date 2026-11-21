@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Pictures, video stills and document links in emails, and a designed company signature",
+  "changes": [
+    "Add a picture to an email from your computer or from Documents. A picture can open a link when the recipient presses it.",
+    "Add a video as a still picture with a play button. Pressing it opens the video.",
+    "Add a document as a card that opens it. Sending shares the document by link, and you can stop sharing it in Documents.",
+    "Share a document with anyone by link from its Share dialog. The link opens a page that needs no account.",
+    "Design the company signature with a layout, logo, accent colour, divider, linked banner and small print, and switch it on for every email address at once."
+  ]
+}
