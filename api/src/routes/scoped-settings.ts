@@ -16,6 +16,9 @@ import {
 } from '@nessie/runtime'
 
 import {
+  DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
+  DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING,
+  DocumentPublicLinksSettingSchema,
   isAdminRole,
   MODEL_HOSTING_REGIONS_SETTING_KEY,
   MODEL_LEVEL_ACCESS_SETTING_KEY,
@@ -175,10 +178,14 @@ export const registerScopedSettingsRoutes = (
   ): Promise<boolean> => {
     const { organizationId } = actorContext.tenant
     const userId = actorContext.actor.actorId
-    const policyOnly = keys.length === 1 && keys[0] === LOCAL_INFERENCE_ENABLED_SETTING_KEY
+    if (keys.includes(DOCUMENT_PUBLIC_LINKS_SETTING_KEY) && scope !== 'organization' && scope !== 'team') {
+      sendApiError(reply, 400, 'VALIDATION_ERROR', 'Document links are set for the organisation or the selected team.')
+      return false
+    }
+    const policyOnly = keys.length === 1 && keys.some(isAdminAuthoredScopedSettingKey)
       && (scope === 'organization' || scope === 'team')
 
-    // Only this organisation/team policy uses administration standing alone.
+    // Organisation/team policy keys use administration standing alone.
     // Personal, mixed-key and ordinary requests retain their membership gate.
     const membership = policyOnly ? null : await activeMembership(organizationId, userId)
     if (!policyOnly) {
@@ -288,7 +295,7 @@ export const registerScopedSettingsRoutes = (
 
     const teamId = scope === 'user'
       ? await memberTeamId(prisma, organizationId, resolvedUserId, query.teamId)
-      : scope === 'organization' && keys.includes(LOCAL_INFERENCE_ENABLED_SETTING_KEY) ? null : query.teamId ?? null
+      : scope === 'organization' && keys.some(isAdminAuthoredScopedSettingKey) ? null : query.teamId ?? null
 
     const resolved = await resolveScopedSettings(prisma, {
       organizationId,
@@ -304,6 +311,8 @@ export const registerScopedSettingsRoutes = (
           }
           return {
             ...setting,
+            value: key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
+              ? setting.value ?? DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING : setting.value,
             canEdit: !isLockedAbove(setting, scope),
             lockedHere: setting.lockedAtScope === scope,
           }
@@ -377,7 +386,11 @@ export const registerScopedSettingsRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
     if (!await authorizeSettings(reply, actorContext, [key], body.scope, body.teamId)) return reply
-    if (isAdminAuthoredScopedSettingKey(key)) {
+    if (key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY && body.value != null
+      && !DocumentPublicLinksSettingSchema.safeParse(body.value).success) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Set document links to allowed or off.')
+    }
+    if (key === LOCAL_INFERENCE_ENABLED_SETTING_KEY) {
       if (!isLocalInferenceEnabledValue(body.value)) {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'Local Ollama enablement must be a boolean.')
         return reply
@@ -448,6 +461,8 @@ export const registerScopedSettingsRoutes = (
         ResolvedSettingListSchema.parse({
           settings: [{
             ...resolved,
+            value: key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
+              ? resolved.value ?? DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING : resolved.value,
             canEdit: !isLockedAbove(resolved, body.scope),
             lockedHere: resolved.lockedAtScope === body.scope,
           }],

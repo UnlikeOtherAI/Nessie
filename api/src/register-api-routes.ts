@@ -18,7 +18,6 @@ import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
-
 import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentCommunicationRoutes } from './routes/agent-communications.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
@@ -165,6 +164,7 @@ import { registerKnowledgeLinkRoutes } from './routes/knowledge-links.js'
 import { registerKnowledgeRecentPagesRoutes } from './routes/knowledge-recent-pages.js'
 import { registerKnowledgeSharedWithMeRoutes } from './routes/knowledge-shared-with-me.js'
 import { registerKnowledgeShareRoutes } from './routes/knowledge-shares.js'
+import { registerKnowledgePublicLinkRoutes } from './routes/knowledge-public-links.js'
 import { registerKnowledgeSpreadsheetRoutes } from './routes/knowledge-spreadsheets.js'
 import { createSpreadsheetRouteContext } from './routes/knowledge-spreadsheets-context.js'
 import { registerKnowledgeSummaryRoutes } from './routes/knowledge-summary.js'
@@ -228,7 +228,6 @@ import {
   buildDashboardEgressPolicy,
   createDashboardCredentialStore,
 } from './services/dashboard-runtime.js'
-
 export const registerApiRoutes = (
   app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null
     resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> } = {},
@@ -485,6 +484,7 @@ export const registerApiRoutes = (
   registerKnowledgeRecentPagesRoutes(app, deps)
   registerKnowledgeSharedWithMeRoutes(app, deps)
   registerKnowledgeShareRoutes(app, deps)
+  registerKnowledgePublicLinkRoutes(app, deps)
   registerKnowledgeSpreadsheetRoutes(app, deps, spreadsheetContext)
   registerKnowledgeSummaryRoutes(app, deps)
   registerKnowledgeTaskRoutes(app, deps, spreadsheetContext)

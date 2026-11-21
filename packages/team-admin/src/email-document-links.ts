@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { EmailMediaErrorCode, SharedDocumentView } from '@nessie/schemas'
+import type { AuthorizedActionContext, EmailMediaErrorCode, SharedDocumentView } from '@nessie/schemas'
 
 /**
  * What an email needs from documents shared by link
@@ -27,15 +27,17 @@ export type EmailDocumentTarget = {
 export type EmailDocumentShareState = 'shared' | 'willShare' | 'cannotShare' | 'unavailable'
 
 export type EmailDocumentLinks = {
-  /** The active links of these pages in this organisation. Reads only; safe inside a transaction. */
+  /** Reads only, safe inside a transaction. Pass the selected team for team-scoped reads.
+   * A frozen send can resolve the explicit page ids already admitted into its body. */
   findActive(
     db: Db,
-    input: { organizationId: string; pageIds: readonly string[] },
+    input: { organizationId: string; pageIds: readonly string[]; teamId?: string | null },
   ): Promise<Map<string, EmailDocumentTarget>>
-  /** What Send would do for this person, per page, changing nothing. */
+  /** What Send would do for this person, per page. UOA callers pass their admitted actor context. */
   describe(
     db: Db,
-    input: { organizationId: string; teamId: string | null; userId: string; pageIds: readonly string[] },
+    input: { organizationId: string; teamId: string | null; userId: string; pageIds: readonly string[];
+      actorContext?: AuthorizedActionContext },
   ): Promise<Map<string, { title: string; state: EmailDocumentShareState }>>
   /**
    * The page's link, created as this person when they may share it. Only a
@@ -47,5 +49,6 @@ export type EmailDocumentLinks = {
     teamId: string | null
     userId: string
     pageId: string
+    actorContext?: AuthorizedActionContext
   }): Promise<{ ok: true; target: EmailDocumentTarget } | { ok: false; code: EmailMediaErrorCode; title?: string }>
 }
