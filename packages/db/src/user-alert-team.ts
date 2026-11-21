@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { approvalInTeamWhere, channelInTeamWhere, knowledgeSpaceInTeamWhere,
-  projectInTeamWhere, taskInTeamWhere, workflowInstallationInTeamWhere } from './team-scope.js'
+  projectInTeamWhere, taskSetInTeamWhere, taskInTeamWhere, workflowInstallationInTeamWhere } from './team-scope.js'
 import { readerAlertsWhere } from './user-alert-bounds.js'
 
 /**
@@ -13,7 +13,7 @@ export const userAlertTeamWhere = (
   { kind: 'mention', channel: { is: channelInTeamWhere(teamId) } },
   { kind: { in: ['task_assigned', 'task_due', 'board_ticket_changed'] }, task: { is: taskInTeamWhere(teamId) } },
   { kind: 'task_set_health', taskSet: { is: { organizationId: reader.organizationId,
-    launchOrigin: { path: ['tenant', 'teamId'], equals: teamId } } } },
+    ...taskSetInTeamWhere(teamId) } } },
   { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: {
     healthAlerts: readerAlertsWhere(reader),
     OR: [
