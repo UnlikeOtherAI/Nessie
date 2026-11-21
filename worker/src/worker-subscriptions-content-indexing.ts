@@ -25,7 +25,7 @@ import {
   TaskEmbedJobPayloadSchema,
   ATTACHMENT_THUMBNAIL_TOPIC,
   AttachmentThumbnailJobPayloadSchema,
-  TEAM_DATA_IMPORT_TOPIC,
+  AUTHORIZED_TEAM_DATA_IMPORT_TOPIC, TEAM_DATA_IMPORT_TOPIC,
   TeamDataImportJobPayloadSchema,
 } from '@nessie/schemas'
 import { executeAttachmentThumbnailJob } from './control/attachment-thumbnail.js'
@@ -153,14 +153,13 @@ export const registerContentIndexingSubscriptions = (
     { signal: abortSignal },
   )
   // Tables imports read uploads and Documents files the same way, through this worker's FileService.
-  subscribe(
-    TEAM_DATA_IMPORT_TOPIC,
-    async (job) => {
-      await executeTeamDataImportJob({ prisma, fileService, teamData },
+  for (const topic of [AUTHORIZED_TEAM_DATA_IMPORT_TOPIC, TEAM_DATA_IMPORT_TOPIC]) {
+    subscribe(topic, async job => {
+      await executeTeamDataImportJob({ prisma, fileService, teamData,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission },
         TeamDataImportJobPayloadSchema.parse(job.payload))
-    },
-    { signal: abortSignal },
-  )
+    }, { signal: abortSignal })
+  }
   subscribe(
     SPREADSHEET_COMPACT_TOPIC,
     async (job) => {
