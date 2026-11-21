@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:document-public-links": "node --test --import tsx test/document-public-links.test.ts test/version-disclosure.test.ts",
     "test:docx-import": "node --test --import tsx test/docx-import.test.ts",
     "test:document-agents": "node --test --test-concurrency=1 --import tsx test/provider.test.ts test/provider-version-writer.test.ts",
     "test:knowledge-folders": "node --test --test-concurrency=1 --import tsx test/ensure-folder.test.ts test/native-create-policy-order.test.ts test/provider-version-writer.test.ts",

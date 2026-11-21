@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:document-public-links": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:model-ladder": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:agent-portraits": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:sub-agent-templates": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

@@ -1,7 +1,7 @@
 # Focused verification gates
 
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
-
+Document public links: run `test:document-public-links` through Turbo for API, team-admin, knowledge, runtime and schemas with a migrated `DATABASE_URL`. The gate covers share authority, locked policy, concurrent creation, audit and revocation, the email adapter, Markdown pictures and anonymous range delivery.
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 

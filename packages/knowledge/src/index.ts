@@ -90,6 +90,7 @@ export {
   isSpaceInViewerTeam,
   loadSpaceViewer,
   pageSharedWithUser,
+  canShareKnowledgePageWithPerson,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
 } from './access.js'
