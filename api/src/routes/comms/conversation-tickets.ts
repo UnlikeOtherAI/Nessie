@@ -89,6 +89,7 @@ export const registerCommsConversationTicketRoutes = (app: FastifyInstance, deps
     try {
       const files = { prisma, fileService: deps.fileService }
       const { taskId } = await createConversationTicket(files, actor, params.id, body, {
+        rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver },
         accessibleProjectIds: await deps.listAccessibleProjectIds(actor),
         parentReadable: canReadTask(actor),
         embedding: embeddingFor(actor),

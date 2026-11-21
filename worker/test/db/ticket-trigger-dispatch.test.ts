@@ -445,11 +445,14 @@ runDatabaseTest('a board editor\'s comment wakes live work; a non-editor\'s is r
   const { calls, seam } = recordingSeam()
   const seen = new Set<string>()
   const task = await newTask(prisma, s)
-  // The outsider reaches the ticket as its assignee, but is no project member.
-  await assignProjectTask(prisma, {
+  const assign = () => assignProjectTask(prisma, {
     taskId: task.id, organizationId: s.organizationId, assigneeUserId: s.outsiderId,
     actorContext: s.actorContext, origin: SESSION,
   })
+  assert.deepEqual(await assign(), { error: 'ASSIGNEE_NOT_MEMBER' })
+  // The recipient is a teammate who can reach the assigned ticket without editing its project.
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
+  assert.ok(!('error' in await assign()))
   const work = await liveWork(prisma, s, task.id, 'active')
   await drain(prisma, task.id, seam, seen)
 
