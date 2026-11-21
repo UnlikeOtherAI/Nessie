@@ -9,6 +9,7 @@ import {
   OutboxListQuerySchema,
   OutboxRequestSchema,
   OutboxSummarySchema,
+  SalesRulesSchema, SalesStageListSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
@@ -26,7 +27,9 @@ import {
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { outboxTrackingSettings } from '../../services/comms/outbox-tracking.js'
+import { salesLifecycleSettings } from '../../services/comms/sales-lifecycle.js'
 import { z } from 'zod'
+import { registerOutboxHistory } from './outbox-history.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
@@ -75,6 +78,8 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     throw error
   }
 
+  registerOutboxHistory(app, deps, actorFor, scopeFor)
+
   app.get(`${ROOT}/tracking`, async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
@@ -82,6 +87,21 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
       if (!await scopeFor(actor, reply)) return reply
       return createApiResponse(await outboxTrackingSettings(deps, actor))
     } catch (error) { return fail(reply, error) }
+  })
+
+  app.get(`${ROOT}/lifecycle`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    if (!actor) return reply
+    try { return createApiResponse(SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor))) }
+    catch (error) { return fail(reply, error) }
+  })
+  app.patch(`${ROOT}/lifecycle`, async (request, reply) => {
+    const actor = mutatorFor(request, reply)
+    const changes = actor && parseInput(z.object({ version: z.number().int().nonnegative(),
+      stages: SalesStageListSchema }).strict(), request.body, reply)
+    if (!actor || !changes) return reply
+    try { return createApiResponse(SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor, changes))) }
+    catch (error) { return fail(reply, error) }
   })
 
   app.patch(`${ROOT}/tracking`, async (request, reply) => {
