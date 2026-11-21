@@ -7,9 +7,11 @@ import { EMAIL_MEDIA_LIMITS, EmailLinkPreviewRequestSchema, EmailLinkPreviewSche
 import { readEmailLinkPreview, readEmailPictureBytes } from '@nessie/team-admin/email-media'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { guardAuthRequest } from './auth-rate-limit.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
+const PREVIEW_RATE = { bucket: 'email-media-link-preview', rule: { max: 20, windowMs: 60_000 } }
 const ImageParams = z.object({ imageId: z.string().uuid() }).strict()
 
 export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, fetchPreview = safeFetch): void => {
@@ -22,6 +24,9 @@ export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, 
     if (actor.actionContext.agentCredentialId) return sendApiError(reply, 403, 'FORBIDDEN', 'A person is required.')
     const input = parseInput(EmailLinkPreviewRequestSchema, request.body, reply)
     if (!input) return reply
+    if (!await guardAuthRequest(deps.rateLimiter, PREVIEW_RATE, request, reply, {
+      accountOnly: true, accountIdentity: `${actor.tenant.organizationId}:${actor.actor.actorId}`, auditContext: actor,
+    })) return reply
     reply.header('Cache-Control', 'private, no-store')
     const preview = await readEmailLinkPreview(input.url, fetchPreview)
     if (!preview) {

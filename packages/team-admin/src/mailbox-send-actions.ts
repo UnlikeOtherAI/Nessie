@@ -459,7 +459,7 @@ export const sendConnectedMailboxMail = async (
   const signed = await signOutgoingMail(prisma, { organizationId: actor.organizationId, kind: 'mailbox',
     mailboxId: connection.id, address: connection.address,
     author: { kind: 'person', userId: actor.userId, include: input.includeSignature }, body: input.body,
-    teamId: actor.teamId, documentLinks: deps.emailDocumentLinks })
+    teamId: actor.teamId, documentLinks: deps.emailDocumentLinks, mediaAuthority: deps.emailMediaAuthority ?? 'refuse' })
   return dispatchMailboxSendAction(prisma, {
     clientRequestId: input.idempotencyKey, connection, mail: { ...input, body: signed.text }, html: signed.html,
     inlineImages: signed.inlineImages, organizationId: actor.organizationId, ownerUserId: actor.userId,

@@ -13,20 +13,39 @@ export const emailBodyContentId = (attachmentId: string): string => `img-${attac
 
 type ResolvedPicture = { src: string; width: number; height: number; image: EmailInlineImage }
 
+export type EmailMediaAuthority = 'refuse' | ((attachmentId: string) => Promise<boolean>)
+const checkedMedia = Symbol('checked email media')
+
 export type ResolvedEmailBodyMedia = Omit<RenderableEmailBodyMedia, 'pictures'> & {
+  readonly [checkedMedia]: { body: string; organizationId: string; authority: EmailMediaAuthority }
   pictures: ReadonlyMap<string, ResolvedPicture>
 }
 
 type Db = PrismaClient | Prisma.TransactionClient
 
-export const resolveEmailBodyMedia = async (db: Db, input: EmailBodyMediaScope & {
-  documentLinks?: EmailDocumentLinks; publicApiOrigin?: string; publicAssetUrl?: string | null
-}): Promise<ResolvedEmailBodyMedia | undefined> => {
+type MediaLookup = EmailBodyMediaScope & {
+  documentLinks?: Pick<EmailDocumentLinks, 'findActive'>
+  publicApiOrigin?: string
+  publicAssetUrl?: string | null
+}
+
+const readEmailBodyMedia = async (db: Db, input: MediaLookup, authority?: EmailMediaAuthority) => {
   if (!input.body.includes('[')) return undefined
   const { pictures, documents, refusals } = inspectEmailBodyMedia(input.body)
   if (refusals.length) throw new EmailMediaError(refusals)
   if (!pictures.size && !documents.size) return undefined
 
+  for (const { source, label } of pictures.values()) {
+    if (authority === 'refuse' || (authority && !await authority(source.attachmentId))) {
+      refusals.push({ code: 'EMAIL_PICTURE_UNAVAILABLE', attachmentId: source.attachmentId, title: label })
+    }
+  }
+  if (authority === 'refuse') {
+    for (const { address, label } of documents.values()) {
+      refusals.push({ code: 'EMAIL_DOCUMENT_UNAVAILABLE', pageId: address.pageId, title: label })
+    }
+  }
+  if (refusals.length) throw new EmailMediaError(refusals)
   const candidates = [...pictures.values()].map(({ source }) =>
     ({ sourceAttachmentId: source.attachmentId, variant: source.variant }))
   const [rows, targets] = await Promise.all([
@@ -62,6 +81,28 @@ export const resolveEmailBodyMedia = async (db: Db, input: EmailBodyMediaScope &
   if (refusals.length) throw new EmailMediaError(refusals)
   return { documents: targets, pictures: images }
 }
+
+/** Read the source as this send's sender before using anyone's stored rendition. */
+export const resolveEmailBodyMedia = async (db: Db, input: MediaLookup & { authority: EmailMediaAuthority }):
+Promise<ResolvedEmailBodyMedia | undefined> => {
+  const authority = typeof input.authority === 'function' ? input.authority : 'refuse'
+  const media = await readEmailBodyMedia(db, input, authority)
+  return media && { ...media, [checkedMedia]: {
+    body: input.body, organizationId: input.organizationId, authority,
+  } }
+}
+
+/** A stale claim sweep only checks existence. It never obtains renderable media or sends. */
+export const checkEmailBodyMediaAvailability = async (db: Db, input: MediaLookup): Promise<void> => {
+  await readEmailBodyMedia(db, input)
+}
+
+export const resolvedBodyMediaMatches = (media: ResolvedEmailBodyMedia, body: string,
+  sender?: { organizationId: string; mediaAuthority: EmailMediaAuthority },
+): boolean => media[checkedMedia].body === body && (!sender || (
+  media[checkedMedia].organizationId === sender.organizationId
+    && media[checkedMedia].authority === sender.mediaAuthority
+))
 
 export const withBodyInlineBudget = (media: ResolvedEmailBodyMedia, signatureImages: readonly EmailInlineImage[]):
 RenderableEmailBodyMedia => {

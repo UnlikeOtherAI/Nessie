@@ -1,5 +1,5 @@
 import type { Attachment, Prisma } from '@prisma/client'
-import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
+import { canAccessAttachment, isDashboardAttachmentSource, readAgentAttachmentOrigin } from '@nessie/dashboard'
 import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
 import { recordEmailSourceReceipt } from '../execute/email-source-receipt.js'
 
@@ -63,14 +63,6 @@ const recordMessageRead = async (
   return true
 }
 
-const isDashboardSource = async (context: AttachmentReadContext, attachmentId: string): Promise<boolean> => {
-  const [datasets, materials] = await Promise.all([
-    context.prisma.dashboardDataset.count({ where: { attachmentId } }),
-    context.prisma.dashboardSourceMaterial.count({ where: { originalAttachmentId: attachmentId } }),
-  ])
-  return datasets + materials > 0
-}
-
 /** Stamp what the person's read of a file they may open brings into the run. */
 const recordReadFor = async (
   context: AttachmentReadContext,
@@ -84,7 +76,7 @@ const recordReadFor = async (
   if (attachment.executorCommandId) {
     throw new Error('That image was returned by a tool call; it is shown where the call is read, not here.')
   }
-  if (await isDashboardSource(context, attachment.id)) {
+  if (await isDashboardAttachmentSource(context.prisma, attachment.id)) {
     throw new Error('That file is a dashboard\'s source data; read it with the dashboard tools.')
   }
   // A Clients customer's file has no basis this stamps; an empty basis would
@@ -143,36 +135,20 @@ export const admitAttachmentRead = async (
   attachment: Attachment,
 ): Promise<void> => {
   if (!resolveEffectiveUserId(context)) {
-    if (attachment.emailMessageId && context.actorContext.actor.actorType === 'agent') {
-      const teamId = resolveRunTeamId(context)
-      const email = await context.prisma.emailMessage.findFirst({ where: { id: attachment.emailMessageId,
-        folder: { not: 'spam' }, deletedAt: null,
-        organizationId: attachment.organizationId,
-        mailbox: { retiredAt: null, principalUserId: null, enabled: true, deletedAt: null,
-          agentId: context.actorContext.actor.actorId,
-          channel: teamId ? { teamId } : { id: context.channel.id } } },
-        select: { id: true, subject: true, textBody: true,
-          processingVersion: true, conversationId: true } })
-      if (!email) throw new Error(NOT_FOUND)
-      recordEmailSourceReceipt(context.consumedSources, email)
-      context.consumedSources?.add(emailConversationScope(email.conversationId))
-      return
-    }
-    // An autonomous agent can send its own pending exports in this team.
-    // A storage receipt proves authorship; a guessed upload ID grants nothing.
-    if (!attachment.messageId && !attachment.knowledgePageId && !attachment.emailMessageId
-      && !attachment.commsMessageId && !attachment.taskId && !attachment.executorCommandId
-      && attachment.uploaderId === null && context.actorContext.actor.actorType === 'agent') {
-      if (!await isRelinkableAttachment(context.prisma, attachment)
-        || await isDashboardSource(context, attachment.id)) {
-        throw new Error(NOT_FOUND)
+    if (context.actorContext.actor.actorType === 'agent') {
+      const agentId = context.actorContext.actor.actorId
+      const origin = await readAgentAttachmentOrigin(context.prisma, attachment, {
+        agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId(context),
+      })
+      if (!origin) throw new Error(NOT_FOUND)
+      if (origin.kind === 'email') {
+        recordEmailSourceReceipt(context.consumedSources, origin.email)
+        context.consumedSources?.add(emailConversationScope(origin.email.conversationId))
+        return
       }
-      const receipt = await context.prisma.storageUsageEvent.findFirst({ where: {
-        attachmentId: attachment.id, organizationId: attachment.organizationId, operation: 'store',
-        actorType: 'agent', actorId: context.actorContext.actor.actorId, teamId: resolveRunTeamId(context),
-      }, select: { id: true } })
-      if (receipt) {
-        context.consumedSources?.add({ scopeType: 'agent', scopeId: context.actorContext.actor.actorId })
+      if (origin.kind === 'export') {
+        context.consumedSources?.add({ scopeType: 'agent', scopeId: agentId })
         return
       }
     }

@@ -1,3 +1,4 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import type { PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
@@ -24,7 +25,8 @@ import { sendScheduledOutboxItem, type OutboxWorkerSenders } from './send-schedu
 const OUTBOX_SWEEP_INTERVAL_MS = 60_000
 
 /** Composition point for the worker's read-only use of Documents' link authority. */
-const createWorkerEmailDocumentLinks = (_prisma: PrismaClient): EmailDocumentLinks | undefined => undefined
+const createWorkerEmailDocumentLinks = (_prisma: PrismaClient):
+Pick<EmailDocumentLinks, 'findActive' | 'describe'> | undefined => undefined
 
 /** The channel senders a scheduled message goes through, as the person who scheduled it. */
 export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscriptionDeps,
@@ -36,7 +38,9 @@ export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscripti
   return {
     authorize,
     email: secret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService, threadTokenSecret: secret,
-      emailDocumentLinks: createWorkerEmailDocumentLinks(deps.prisma) }
+      emailDocumentLinks: createWorkerEmailDocumentLinks(deps.prisma),
+      emailMediaAuthority: actorContext && actorContext.actor.actorId === claim.byUserId
+        ? emailPictureAuthorityForPerson(deps.prisma, actorContext, claim.teamId) : 'refuse' }
       : null,
     sms: runtime ? { runtime, prepaid: async () => {
       // A person's text is paid on their own UOA standing; without a re-admitted authority it cannot be.

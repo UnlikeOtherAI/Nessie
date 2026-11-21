@@ -39,6 +39,15 @@ databaseTest('an old worker cannot claim scheduled rich email, and a missing pic
     assert.equal(row.failureCode, 'media')
     assert.equal(row.sendKey, null)
 
+    const document = await makeSchedule('document@example.test')
+    const referenceBody = `[Receipt][r]\n\n[r]: /documents/${randomUUID()}/${randomUUID()}`
+    await prisma.outboxItem.update({ where: { id: document.itemId },
+      data: { body: referenceBody, emailMediaRequired: false } })
+    await assert.rejects(prisma.outboxItem.update({ where: { id: document.itemId }, data: {
+      status: 'sending', claimedAt: document.now, sendKey: oldKey, emailAddressingClaimKey: oldKey,
+      sendingByUserId: scope().userId,
+    } }), /outbox_email_media_claim/)
+
     const stale = await makeSchedule('stale@example.test')
     assert.ok(await prisma.$transaction((tx) => claimScheduledOutboxSend(tx, stale)))
     await settleStaleOutboxClaims(prisma, new Date('2026-11-21T11:30:00Z'))

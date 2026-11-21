@@ -19,7 +19,7 @@ mediaMarkdown.renderer.rules.image = (tokens, index) => mediaMarkdown.utils.esca
 type Span = { index: number; count: number; label: string }
 type Picture = Span & { kind: 'picture'; source: EmailPictureSource; href: string | null }
 type Document = Span & { kind: 'document'; address: EmailDocumentAddress }
-type Remote = Span & { kind: 'remote'; href: string }
+type Remote = Span & { kind: 'remote'; href: string; address?: EmailDocumentAddress }
 export type MediaSpan = Picture | Document | Remote
 
 const tokenText = (tokens: readonly Token[]): string => tokens.map((token) =>
@@ -42,7 +42,10 @@ const scanMediaInline = (children: readonly Token[]): MediaSpan[] => {
         const source = parseEmailPictureSource(src)
         const label = tokenText(image.children ?? [])
         if (source) spans.push({ kind: 'picture', index, count: 3, label, source, href })
-        else if (webAddress.test(src)) spans.push({ kind: 'remote', index, count: 3, label, href: src })
+        else if (webAddress.test(src)) {
+          const target = OUTGOING_LINK.test(href) && href.length <= EMAIL_MEDIA_LIMITS.linkCharacters ? href : src
+          spans.push({ kind: 'remote', index, count: 3, label, href: target, address: address ?? undefined })
+        }
         if (source || webAddress.test(src)) {
           index = end
           continue
@@ -82,6 +85,7 @@ export const inspectEmailBodyMedia = (body: string) => {
   }
   for (const span of blocks.flat()) {
     if (span.kind === 'document') addDocument(span)
+    if (span.kind === 'remote' && span.address) addDocument({ ...span, kind: 'document', address: span.address })
     if (span.kind !== 'picture') continue
     const attachmentId = span.source.attachmentId
     pictureCount += 1

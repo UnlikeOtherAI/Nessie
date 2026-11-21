@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
@@ -10,7 +11,7 @@ import { renderEmailBody } from '../src/email-body.js'
 import type { EmailDocumentLinks, EmailDocumentTarget } from '../src/email-document-links.js'
 import { EmailMediaError, prepareEmailBodyMedia, resolveEmailBodyMedia, type EmailPicturePublishDeps } from '../src/email-media.js'
 import { emailBodyContentId } from '../src/email-media-resolve.js'
-import { appendEmailSignature } from '../src/email-signature.js'
+import { appendEmailSignature, isStoredBodyOf } from '../src/email-signature.js'
 import { loadSignatureInlineImages, SignatureInlineImageError } from '../src/email-signature-inline-images.js'
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -51,6 +52,20 @@ test('pictures, links and cards have readable text and safe responsive HTML', ()
   assert.equal((rendered.html!.match(/<img /g) ?? []).length, 2)
 })
 
+test('a replay of a pre-media email compares against its original text rendering', () => {
+  const body = `![Badge](${picture})`
+  const oldText = renderEmailBody(body, 'markdown', false).text
+  assert.equal(isStoredBodyOf(oldText, body, false), true)
+  assert.notEqual(renderEmailBody(body).text, oldText)
+})
+
+test('a linked remote picture keeps the author’s destination without embedding the picture', () => {
+  const rendered = renderEmailBody('[![Photo](https://cdn.example.test/p.png)](https://site.example.test/page)')
+  assert.equal(rendered.text, 'Photo: <https://site.example.test/page>')
+  assert.match(rendered.html!, /href="https:\/\/site.example.test\/page"/)
+  assert.doesNotMatch(rendered.html!, /<img/)
+})
+
 test('a picture can open a shared document without exposing its internal URL', () => {
   const rendered = renderEmailBody(`[![Report cover](${picture})](${document})`, 'markdown', {
     pictures: new Map([[picture, { src: API + '/cover', width: 180, height: 120 }]]),
@@ -63,7 +78,9 @@ test('a picture can open a shared document without exposing its internal URL', (
 
 test('send resolution refuses unsafe picture targets, over-limit bodies and missing rows', async () => {
   const db = { emailBodyImage: { findMany: async () => [] } } as unknown as PrismaClient
-  const resolve = (body: string) => resolveEmailBodyMedia(db, { organizationId: ORG, publicApiOrigin: API, body })
+  const resolve = (body: string) => resolveEmailBodyMedia(db, {
+    organizationId: ORG, publicApiOrigin: API, body, authority: async () => true,
+  })
   await assert.rejects(resolve(`[![Badge](${picture})](javascript:alert%281%29)`),
     (error) => error instanceof EmailMediaError && error.refusals[0]?.code === 'EMAIL_PICTURE_UNSUPPORTED')
   await assert.rejects(resolve(Array(EMAIL_MEDIA_LIMITS.pictures + 1).fill(`![Badge](${picture})`).join('\n')),
@@ -79,6 +96,12 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   type Row = { id: string; sourceAttachmentId: string; variant: string; publicKey: string | null;
     width: number; height: number; mime: string; sizeBytes: number; renditionAttachmentId: string }
   const published: string[] = []
+  const verified: string[] = []
+  const unpublished: string[] = []
+  const deleted: string[] = []
+  let stores = 0
+  let storedBytes = 0
+  let publicReadable = false
   const rows: Row[] = []
   let active = false
   const requests: AuthorizedActionContext[] = []
@@ -87,7 +110,14 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   const db = {
     emailBodyImage: {
       findUnique: async () => rows[0] ?? null,
-      update: async ({ data }: { data: { publicKey: string } }) => { rows[0]!.publicKey = data.publicKey },
+      create: async ({ data }: { data: Row }) => {
+        assert.ok(data.publicKey)
+        assert.ok(verified.includes(data.publicKey))
+        if (rows.length) throw new Prisma.PrismaClientKnownRequestError('Duplicate rendition', {
+          code: 'P2002', clientVersion: 'fixture',
+        })
+        rows.push(data)
+      },
       findMany: async () => rows.map((row) => ({ ...row, renditionAttachment: { organizationId: ORG,
         mime: row.mime, sizeBytes: BigInt(row.sizeBytes) } })),
     },
@@ -109,29 +139,35 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   const files: EmailPicturePublishDeps['files'] = {
     openStream: async () => ({ attachment: { mime: 'image/png', sizeBytes: BigInt(PNG.length) } as Attachment,
       stream: Readable.from([PNG]) }),
-    store: async ({ body, mime, onStored }) => {
+    store: async ({ body, mime }) => {
       const chunks: Buffer[] = []
       for await (const chunk of body) chunks.push(chunk as Buffer)
       const bytesWritten = Buffer.concat(chunks).length
-      const attachment = { id: RENDITION, mime, sizeBytes: BigInt(bytesWritten) } as Attachment
-      await onStored?.({ emailBodyImage: { create: async ({ data }: { data: Row }) => {
-        if (rows.length) throw new Prisma.PrismaClientKnownRequestError('Duplicate rendition', {
-          code: 'P2002', clientVersion: 'fixture',
-        })
-        rows.push(data)
-      } } } as never, attachment, {})
+      const id = ++stores === 2 ? RENDITION : randomUUID()
+      const attachment = { id, mime, sizeBytes: BigInt(bytesWritten) } as Attachment
+      storedBytes = bytesWritten
       return { attachment, bytesWritten }
     },
     publishPublicObject: async (_attachmentId, _organizationId, publicKey) => {
       published.push(publicKey)
-      return { publicKey, sizeBytes: BigInt(rows[0]!.sizeBytes) } as never
+      return { publicKey, bytesWritten: storedBytes } as never
     },
-    unpublishPublicObject: async () => false,
+    unpublishPublicObject: async (key) => { unpublished.push(key) },
+    delete: async (id) => { deleted.push(id); return true },
   }
   const body = `![Badge](${picture})\n\n[Report](${document})`
   const input = { organizationId: ORG, teamId: TEAM, body, actor: { kind: 'existing-links' as const, userId: USER } }
   const deps = { db, files, documentLinks: links, authorizePicture: async () => true, publicAssetUrl: ASSET_BASE,
-    probe: async () => ({ status: 200, contentType: 'image/png', bytes: rows[0]!.sizeBytes }) }
+    logger: { warn: () => undefined },
+    probe: async (url: string) => {
+      if (publicReadable) verified.push(url.slice(ASSET_BASE.length + 1))
+      return { status: publicReadable ? 200 : 403, contentType: 'image/png', bytes: storedBytes }
+    } }
+  const failed = await prepareEmailBodyMedia(deps, { ...input, body: `![Badge](${picture})` })
+  assert.equal(failed.ok, false)
+  assert.equal(rows.length, 0)
+  assert.equal(deleted.length, 1)
+  publicReadable = true
   const concurrent = await Promise.all([prepareEmailBodyMedia(deps, input), prepareEmailBodyMedia(deps, input)])
   for (const denied of concurrent) {
     assert.deepEqual(denied, { ok: false, refusals: [{ code: 'EMAIL_DOCUMENT_NOT_SHARED', pageId: PAGE, title: 'Report' }] })
@@ -143,22 +179,33 @@ test('prepare authorizes the source, stores one rendition, verifies its public c
   assert.deepEqual(await prepareEmailBodyMedia(deps, input), { ok: true })
   assert.deepEqual(requests, [actorContext])
   assert.equal(rows.length, 1)
-  assert.match(published[0]!, new RegExp(`^public/email-media/${ORG}/[a-f0-9-]+\\.png$`))
-  const resolved = await resolveEmailBodyMedia(db, { ...input, documentLinks: links, publicApiOrigin: API, publicAssetUrl: ASSET_BASE })
-  assert.equal(resolved?.pictures.get(picture)?.src, ASSET_BASE + '/' + published[0])
+  assert.match(rows[0]!.publicKey!, new RegExp(`^public/email-media/${ORG}/[a-f0-9-]+\\.png$`))
+  assert.equal(deleted.length, 2)
+  assert.ok(!deleted.includes(rows[0]!.renditionAttachmentId))
+  assert.ok(!unpublished.includes(rows[0]!.publicKey!))
+  assert.ok(published.includes(rows[0]!.publicKey!))
+  const resolution = { ...input, documentLinks: links, publicApiOrigin: API, publicAssetUrl: ASSET_BASE }
+  const resolved = await resolveEmailBodyMedia(db, { ...resolution, authority: async (id) => id === SOURCE })
+  assert.equal(resolved?.pictures.get(picture)?.src, ASSET_BASE + '/' + rows[0]!.publicKey)
+  await assert.rejects(resolveEmailBodyMedia(db, { ...resolution, authority: async () => false }), EmailMediaError)
   assert.equal(resolved?.documents.get(document)?.url, PUBLIC)
   assert.equal((await prepareEmailBodyMedia({ ...deps, authorizePicture: async () => false }, input)).ok, false)
 })
 
-test('the inline budget spends on the signature, then body pictures in order', () => {
+test('the inline budget spends on the signature, then body pictures in order', async () => {
   const signature = { attachmentId: USER, cid: `sig-${USER}@nessie`, sizeBytes: 512 * 1024, mime: 'image/png' }
   const one = { attachmentId: RENDITION, cid: emailBodyContentId(RENDITION), sizeBytes: 400 * 1024, mime: 'image/png' }
   const two = { attachmentId: TEAM, cid: emailBodyContentId(TEAM), sizeBytes: 200 * 1024, mime: 'image/png' }
-  const media = { documents: new Map(), pictures: new Map([
-    [picture, { image: one, src: API + '/one', width: 180, height: 120 }],
-    [picture + '#play', { image: two, src: API + '/two', width: 200, height: 100 }],
-  ]) }
-  const mail = appendEmailSignature(`![One](${picture})\n\n![Two](${picture}#play)`,
+  const body = `![One](${picture})\n\n![Two](${picture}#play)`
+  const db = { emailBodyImage: { findMany: async () => [one, two].map((image, index) => ({
+    id: index === 0 ? 'one' : 'two', publicKey: index === 0 ? 'one' : 'two',
+    sourceAttachmentId: SOURCE, variant: index === 0 ? 'plain' : 'play',
+    renditionAttachmentId: image.attachmentId, mime: image.mime, sizeBytes: image.sizeBytes,
+    width: 180, height: 120, renditionAttachment: { organizationId: ORG, mime: image.mime, sizeBytes: image.sizeBytes },
+  })) } } as unknown as PrismaClient
+  const media = await resolveEmailBodyMedia(db, { organizationId: ORG, body, publicAssetUrl: API,
+    authority: async () => true })
+  const mail = appendEmailSignature(body,
     { text: 'Ada', html: `<img src="cid:${signature.cid}">`, inlineImages: [signature] }, 'markdown', media)
   assert.deepEqual(mail.inlineImages, [signature, one])
   assert.ok(mail.html?.includes(`src="cid:${one.cid}"`))

@@ -34,9 +34,9 @@ test('every list is a view of exactly the statuses it shows; a message being sen
   }
 })
 
-test('an Outbox item response includes document sharing state even when there are no links', () => {
+test('an ordinary Outbox item can omit document sharing state', () => {
   const shares = OutboxItemSchema.shape.documentShares
-  assert.equal(shares.safeParse(undefined).success, false)
+  assert.equal(shares.parse(undefined), undefined)
   assert.deepEqual(shares.parse([]), [])
 })
 

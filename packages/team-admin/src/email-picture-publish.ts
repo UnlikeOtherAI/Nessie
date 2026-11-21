@@ -7,14 +7,15 @@ import { emailPictureByteLimit, isEmailPictureMime, renderEmailPicture,
 import { EMAIL_MEDIA_LIMITS, type EmailMediaErrorCode, type EmailPictureSource } from '@nessie/schemas'
 
 import { readEmailPictureBytes } from './email-picture-bytes.js'
-import { publishPublicEmailPicture } from './email-picture-public.js'
+import { publicEmailPictureKey, publishPublicEmailPicture } from './email-picture-public.js'
 import { anonymousPublicImageProbe, unreadablePublicEmailImages, type PublicImageProbe } from './email-signature-public-check.js'
 
 export type EmailPicturePublishDeps = {
   db: PrismaClient
-  files: Pick<FileService, 'openStream' | 'store' | 'publishPublicObject' | 'unpublishPublicObject'>
+  files: Pick<FileService, 'openStream' | 'store' | 'publishPublicObject' | 'unpublishPublicObject' | 'delete'>
   publicAssetUrl?: string | null
   probe?: PublicImageProbe
+  logger?: Pick<Console, 'warn'>
 }
 
 export const publishEmailPicture = async (deps: EmailPicturePublishDeps, input: EmailPictureSource & {
@@ -42,39 +43,49 @@ export const publishEmailPicture = async (deps: EmailPicturePublishDeps, input: 
   if (rendition.data.length > EMAIL_MEDIA_LIMITS.pictureSourceBytes) return 'EMAIL_PICTURE_TOO_LARGE'
   const id = randomUUID()
   const attribution: LedgerAttribution = { actorId: userId, actorType: 'user', organizationId }
-  let stored
-  try {
-    stored = await files.store({ attribution, organizationId, uploaderId: null,
-      filename: `picture.${rendition.mime.split('/')[1]}`, mime: rendition.mime, body: Readable.from([rendition.data]),
-      scope: { teamId }, width: rendition.width, height: rendition.height,
-      onStored: async (tx, attachment) => {
-        // The unique key elects one winner. FileService rolls the losing
-        // attachment and its storage usage back together.
-        await tx.emailBodyImage.create({ data: { id, organizationId, sourceAttachmentId: attachmentId, variant,
-          width: rendition.width, height: rendition.height, mime: attachment.mime,
-          sizeBytes: Number(attachment.sizeBytes),
-          renditionAttachmentId: attachment.id, createdById: userId } })
-      },
-    })
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
-      && await db.emailBodyImage.findUnique({ where: unique, select: { id: true } })) return null
-    throw error
-  }
-
-  if (publicAssetUrl) {
-    const publicKey = await publishPublicEmailPicture(files, { organizationId, id, kind: 'email-media',
-      attachmentId: stored.attachment.id, mime: stored.attachment.mime, attribution }).catch(() => null)
-    if (publicKey) {
-      const unreadable = await unreadablePublicEmailImages(deps.probe ?? anonymousPublicImageProbe, {
-        publicAssetUrl, images: [{ publicKey, sizeBytes: Number(stored.attachment.sizeBytes) }],
-      })
-      if (unreadable.length) {
-        await files.unpublishPublicObject(publicKey, organizationId, attribution).catch(() => undefined)
-      } else {
-        await db.emailBodyImage.update({ where: { id }, data: { publicKey } })
-      }
+  const { attachment } = await files.store({ attribution, organizationId, uploaderId: null,
+    filename: `picture.${rendition.mime.split('/')[1]}`, mime: rendition.mime, body: Readable.from([rendition.data]),
+    scope: { teamId }, width: rendition.width, height: rendition.height })
+  const expectedKey = publicAssetUrl ? publicEmailPictureKey('email-media', organizationId, id, attachment.mime) : null
+  const log = deps.logger ?? console
+  const cleanup = async () => {
+    if (expectedKey) {
+      await files.unpublishPublicObject(expectedKey, organizationId, attribution).catch((error: unknown) =>
+        log.warn('[email-media] could not remove public picture', { pictureId: id, error }))
     }
+    await files.delete(attachment.id, organizationId, attribution).catch((error: unknown) =>
+      log.warn('[email-media] could not remove picture rendition', { pictureId: id, error }))
+  }
+  let publicKey: string | null = null
+  if (publicAssetUrl) {
+    try {
+      publicKey = await publishPublicEmailPicture(files, { organizationId, id, kind: 'email-media',
+        attachmentId: attachment.id, mime: attachment.mime, attribution })
+      const unreadable = !publicKey || (await unreadablePublicEmailImages(deps.probe ?? anonymousPublicImageProbe, {
+        publicAssetUrl, images: [{ publicKey, sizeBytes: Number(attachment.sizeBytes) }],
+      })).length > 0
+      if (unreadable) throw new Error('The public picture could not be read anonymously')
+    } catch (error) {
+      log.warn('[email-media] could not publish picture', { pictureId: id, error })
+      await cleanup()
+      return await db.emailBodyImage.findUnique({ where: unique, select: { id: true } })
+        ? null : 'EMAIL_PICTURE_UNAVAILABLE'
+    }
+  }
+  try {
+    // Readers see the final delivery address from the first committed lookup.
+    await db.emailBodyImage.create({ data: { id, organizationId, sourceAttachmentId: attachmentId, variant, publicKey,
+      width: rendition.width, height: rendition.height, mime: attachment.mime, sizeBytes: Number(attachment.sizeBytes),
+      renditionAttachmentId: attachment.id, createdById: userId } })
+  } catch (error) {
+    await cleanup()
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002' && await db.emailBodyImage.findUnique({ where: unique, select: { id: true } })) {
+        return null
+      }
+      if (error.code === 'P2003') return 'EMAIL_PICTURE_UNAVAILABLE'
+    }
+    throw error
   }
   return null
 }

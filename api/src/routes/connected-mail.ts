@@ -1,3 +1,4 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, emailMediaPersonForRequest, prepareActorEmailMedia,
   sendEmailMediaError } from '../services/email-media.js'
@@ -378,7 +379,8 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       if (!body) return reply
       const result = await sendConnectedMailboxMail(
         prisma, resolved.mailActor, params.accountId, body,
-        { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(prisma) },
+        { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(prisma),
+          emailMediaAuthority: emailPictureAuthorityForPerson(prisma, resolved.context, resolved.mailActor.teamId) },
         undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
           .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
         () => prepareActorEmailMedia({ ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl },

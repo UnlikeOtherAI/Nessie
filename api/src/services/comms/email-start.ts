@@ -1,3 +1,4 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import { hasEmailBodyMedia } from '@nessie/team-admin/email-body-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
@@ -35,5 +36,6 @@ export const startHumanEmailConversation = async (deps: {
     organizationId: actor.tenant.organizationId, author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory),
   }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
-    sendMailbox: deps.sendMailbox, emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma) })
+    sendMailbox: deps.sendMailbox, emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, teamId) })
 }

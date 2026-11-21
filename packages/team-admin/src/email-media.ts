@@ -6,7 +6,7 @@ import type { EmailDocumentLinks, EmailDocumentTarget } from './email-document-l
 import { publishEmailPicture, type EmailPicturePublishDeps } from './email-picture-publish.js'
 
 export { publishEmailPicture, type EmailPicturePublishDeps } from './email-picture-publish.js'
-export { resolveEmailBodyMedia, withBodyInlineBudget } from './email-media-resolve.js'
+export { resolveEmailBodyMedia, withBodyInlineBudget, type EmailMediaAuthority } from './email-media-resolve.js'
 
 export class EmailMediaError extends Error {
   readonly code = 'EMAIL_MEDIA_REFUSED'
@@ -19,7 +19,7 @@ export class EmailMediaError extends Error {
 }
 
 export type EmailMediaPrepareDeps = EmailPicturePublishDeps & {
-  documentLinks?: EmailDocumentLinks
+  documentLinks?: Pick<EmailDocumentLinks, 'describe'> & Partial<Pick<EmailDocumentLinks, 'ensureForPerson'>>
   authorizePicture: (attachmentId: string) => Promise<boolean>
 }
 
@@ -57,7 +57,7 @@ export const prepareEmailBodyMedia = async (deps: EmailMediaPrepareDeps, input: 
       if (pages.get(pageId) !== spaceId || !description || description.state === 'unavailable') {
         refusals.push({ code: 'EMAIL_DOCUMENT_UNAVAILABLE', pageId, title: label })
       } else if (description.state !== 'shared') {
-        if (actor.kind !== 'person' || !deps.documentLinks) {
+        if (actor.kind !== 'person' || !deps.documentLinks?.ensureForPerson) {
           refusals.push({ code: 'EMAIL_DOCUMENT_NOT_SHARED', pageId, title: description.title })
         } else if (description.state === 'cannotShare') {
           refusals.push({ code: 'EMAIL_DOCUMENT_NOT_SHAREABLE', pageId, title: description.title })
@@ -66,7 +66,7 @@ export const prepareEmailBodyMedia = async (deps: EmailMediaPrepareDeps, input: 
         }
       }
     }
-    if (!refusals.length && deps.documentLinks && actor.kind === 'person') {
+    if (!refusals.length && deps.documentLinks?.ensureForPerson && actor.kind === 'person') {
       for (const [pageId, title] of toShare) {
         const result = await deps.documentLinks.ensureForPerson({ ...scope, pageId, actorContext: actor.actorContext })
         if (!result.ok) refusals.push({ code: result.code, pageId, title: result.title ?? title })
@@ -87,7 +87,7 @@ export const readEmailDocumentSpaces = async (db: Db,
 }
 
 export const readEmailDocumentTargets = async (db: Db, input: EmailBodyMediaScope,
-  documents: ReturnType<typeof inspectEmailBodyMedia>['documents'], links?: EmailDocumentLinks,
+  documents: ReturnType<typeof inspectEmailBodyMedia>['documents'], links?: Pick<EmailDocumentLinks, 'findActive'>,
 ): Promise<Map<string, EmailDocumentTarget>> => {
   if (!documents.size || !links) return new Map()
   const spaces = await readEmailDocumentSpaces(db, input, [...documents.values()].map(({ address }) => address.pageId))

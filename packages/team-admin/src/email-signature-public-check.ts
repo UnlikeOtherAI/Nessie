@@ -53,6 +53,3 @@ export const unreadablePublicEmailImages = async (
   }
   return unreadable
 }
-
-export const signaturePublicObjectUrl = publicEmailImageUrl
-export const unreadableSignaturePublicImages = unreadablePublicEmailImages

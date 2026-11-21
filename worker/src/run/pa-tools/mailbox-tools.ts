@@ -14,7 +14,7 @@ import {
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
-import { loadRunEmailAttachments } from './email-attachments.js'
+import { emailMediaAuthorityForAgentRun, loadRunEmailAttachments } from './email-attachments.js'
 import { fileServiceFor } from '../file-service.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
@@ -238,7 +238,9 @@ export const runMailboxSendTool = async (
   // An agent's send signs with the mailbox's agent identity; the compose override is a person's alone.
   const signed = await signOutgoingMail(context.prisma, { organizationId: context.channel.organizationId,
     kind: 'mailbox', mailboxId: mailbox.connection.id, address: mailbox.connection.address,
-    author: { kind: 'agent', agentId: context.agentId }, body: args.text })
+    author: { kind: 'agent', agentId: context.agentId }, body: args.text,
+    teamId: context.channel.owningTeamId ?? context.channel.teamId,
+    mediaAuthority: emailMediaAuthorityForAgentRun(context.prisma, context.agentId, context.channel) })
   const result = await runAgainstMailbox(context, mailbox, () => dispatchMailboxSendAction(context.prisma, {
     attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
     clientRequestId: executionId,

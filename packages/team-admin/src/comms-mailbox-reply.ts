@@ -72,8 +72,8 @@ const sendCommsMailboxMessage = async (
     const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-      || !(previous.emailBodyMediaKey || emailBodyMediaKey ? previous.emailBodyMediaKey === emailBodyMediaKey
-        : isStoredBodyOf(previous.body, input.body, input.bodyMedia))
+      || !(previous.emailBodyMediaKey ? previous.emailBodyMediaKey === emailBodyMediaKey
+        : isStoredBodyOf(previous.body, input.body, false))
       || previous.replyToMessageId !== input.inReplyToMessageId
       || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
       || (input.inReplyToMessageId === null && (
@@ -148,6 +148,7 @@ const sendCommsMailboxMessage = async (
   const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: 'mailbox',
     mailboxId: connection.id, address: connection.address, body: input.body,
     teamId: endpoint.teamId, documentLinks: deps.emailDocumentLinks,
+    mediaAuthority: deps.emailMediaAuthority ?? 'refuse',
     bodyMedia: input.bodyMedia, resolvedBodyMedia: input.resolvedBodyMedia,
     author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
       : { kind: 'person', userId: input.author.userId } })
