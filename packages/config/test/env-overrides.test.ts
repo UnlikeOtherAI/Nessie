@@ -9,9 +9,9 @@ import { loadConfig } from '../src/index.js'
 // directory so the developer's own config file cannot colour the result.
 const EMPTY_DIR = mkdtempSync(`${tmpdir()}/nessie-env-overrides-`)
 
-const load = (env: NodeJS.ProcessEnv) =>
+const load = (env: NodeJS.ProcessEnv, argv: string[] = []) =>
   loadConfig({
-    argv: [],
+    argv,
     cwd: EMPTY_DIR,
     env: {
       NESSIE_AUTH_SECRET: 'a'.repeat(64),
@@ -97,6 +97,14 @@ test('an encryption ring cannot select a missing active key', () => {
     }),
     /activeKeyVersion/i,
   )
+})
+
+test('environment and CLI overrides preserve exact encryption key labels', () => {
+  const keyRing = JSON.stringify({ '001': 'a'.repeat(32), 'true': 'b'.repeat(32) })
+  const env = { NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: '001', NESSIE_ENCRYPTION_KEY_RING: keyRing }
+  assert.equal(load(env).encryption.activeKeyVersion, '001')
+  assert.equal(load(env, ['--encryption.activeKeyVersion=true']).encryption.activeKeyVersion, 'true')
+  assert.throws(() => load(env, ['--encryption.activeKeyVersion=1']), /activeKeyVersion/i)
 })
 
 // Pool sizing had no env mapping at all: only `nessie.config.json` could move
