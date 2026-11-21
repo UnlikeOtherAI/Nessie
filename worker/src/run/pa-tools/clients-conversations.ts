@@ -1,5 +1,6 @@
-import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import { CLIENTS_REPLY_PURPOSE, DEFAULT_SALES_STAGES, SalesStageListSchema } from '@nessie/schemas'
 import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
+import { hashJsonValue } from '../tool-util.js'
 import { toolPersonReader } from '../person-displays.js'
 import { randomBytes } from 'node:crypto'
 
@@ -9,7 +10,7 @@ import {
   prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError,
   commsConversationOrder, commsConversationsAfter, commsConversationWhere, commsReplyWindow,
   decodeCommsConversationCursor, encodeCommsConversationCursor,
-  listAgentClientChannels,
+  listAgentClientChannels, outboxStageScope,
   readCommsEmailCoverage,
   type AgentClientChannel, type CommsAgentChannelAccess, type CommsConversationCriteria,
 } from '@nessie/team-admin'
@@ -76,9 +77,13 @@ const customerName = (
  * agent only reads is never one it answers, prepares or proposes on; the
  * authority function refuses a `read` role for a write as well.
  */
+export type ChannelChecks = Map<string, Awaited<ReturnType<typeof prepareCommsAgentEndpointAuthority>>>
+
 export const agentClientChannels = async (
   context: BuiltinToolRuntimeContext,
   access: CommsAgentChannelAccess = 'write',
+  allowEmpty = false,
+  checks?: ChannelChecks,
 ): Promise<AgentClientChannel[]> => {
   const listed = await listAgentClientChannels(context.prisma, {
     organizationId: context.channel.organizationId,
@@ -96,12 +101,15 @@ export const agentClientChannels = async (
         endpointId: channel.endpointId, organizationId: channel.organizationId, teamId: channel.teamId,
         agentId: context.agentId, expectedBinding: binding, access,
       }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
-      if (await authority(context.prisma)) channels.push(channel)
+      if (await authority(context.prisma)) {
+        channels.push(channel)
+        checks?.set(channel.endpointId, authority)
+      }
     } catch (error) {
       if (!(error instanceof CommsSourceAuthorityError && error.status === 'denied')) throw error
     }
   }
-  if (channels.length === 0) throw new Error(listed.length > candidates.length ? CLIENTS_READ_ONLY : CLIENTS_NO_CHANNEL)
+  if (!allowEmpty && channels.length === 0) throw new Error(listed.length > candidates.length ? CLIENTS_READ_ONLY : CLIENTS_NO_CHANNEL)
   return channels
 }
 
@@ -120,8 +128,9 @@ export const chooseAgentChannel = async <Channel extends AgentClientChannel>(
   endpointId: string | undefined,
   fits: (channel: AgentClientChannel) => channel is Channel,
   none: string,
+  checks?: ChannelChecks,
 ): Promise<Channel> => {
-  const channels = (await agentClientChannels(context)).filter(fits)
+  const channels = (await agentClientChannels(context, 'write', false, checks)).filter(fits)
   if (channels.length === 0) throw new Error(none)
   if (endpointId) {
     const named = channels.find((channel) => channel.endpointId === endpointId)
@@ -176,7 +185,8 @@ export const agentConversation = async (
     || conversation.streams.some(({ stream }) => !byEndpoint.has(stream.endpointId))) {
     throw new Error(CLIENTS_NOT_FOUND)
   }
-  return { conversation, channel: byEndpoint.get(first.endpointId)!, stream: first }
+  return { conversation, channel: byEndpoint.get(first.endpointId)!, stream: first,
+    readableEndpointIds: [...byEndpoint.keys()] }
 }
 
 export type AgentConversation = Awaited<ReturnType<typeof agentConversation>>
@@ -275,6 +285,19 @@ const authorNames = async (context: BuiltinToolRuntimeContext, rows: readonly Ro
   ])
 }
 
+const readAgentLifecycleContext = async (context: BuiltinToolRuntimeContext, target: AgentConversation) => {
+  const { channel, stream, readableEndpointIds } = target
+  const scope = { organizationId: channel.organizationId, teamId: channel.teamId }
+  const stageScope = await outboxStageScope(context.prisma, scope, readableEndpointIds)
+  const [relationship, team] = await Promise.all([
+    context.prisma.salesRelationship.findFirst({ where: { ...stageScope, streams: { some: { id: stream.id } } },
+      select: { stage: true } }),
+    context.prisma.team.findUniqueOrThrow({ where: { id: channel.teamId }, select: { salesRulesVersion: true, salesStages: true } }),
+  ])
+  return { version: team.salesRulesVersion, currentStage: relationship?.stage ?? null,
+    stages: SalesStageListSchema.parse(team.salesStages ?? DEFAULT_SALES_STAGES) }
+}
+
 /**
  * `clients_read`'s answer: a header, the latest messages oldest first, and the
  * reply token. The caller has already stamped the channel's team.
@@ -339,7 +362,10 @@ export const renderClientsConversation = async (
   const agentNotes = ordered.some((row) => row.kind === 'note' && row.authorAgentId)
   const observedIdentityIds = [...new Set(conversation.streams.flatMap(({ stream: item }) =>
     item.identityId ? [item.identityId] : []))]
+  const lifecycle = websiteChatAnswerSpaceIds(context) === null
+    ? await readAgentLifecycleContext(context, target) : null
   const lines = [
+    ...(lifecycle ? ['Clients lifecycle for this participant: ' + JSON.stringify(lifecycle)] : []),
     `Conversation ${conversation.id} with the customer ${customerName(stream, channel.provider)} `
       + `on ${channelName(channel)}.`,
     `State: ${STATE_WORDS[conversation.state]}. Handled by: ${handler}.`,
@@ -368,7 +394,7 @@ export const renderClientsConversation = async (
 /** What `clients_list` narrows by: the Inbox's own criteria, and a page. */
 export type ClientsListInput = {
   criteria: Pick<CommsConversationCriteria, 'state' | 'view' | 'assignee' | 'onlyUnreplied' | 'search' | 'since'
-    | 'until'>
+    | 'until' | 'lifecycle'>
   cursor?: string
   limit: number
   now: Date
@@ -395,7 +421,8 @@ export const renderClientsList = async (
     teamIds: [...new Set(channels.map((channel) => channel.teamId))],
     endpoints: channels.map((channel) => ({ id: channel.endpointId, teamId: channel.teamId })),
   }
-  const after = input.cursor ? decodeCommsConversationCursor(input.cursor, 'newest') : null
+  const binding = hashJsonValue([scope.organizationId, resolveRunTeamId(context), context.agentId, input.criteria])
+  const after = input.cursor ? decodeCommsConversationCursor(input.cursor, 'newest', binding) : null
   if (input.cursor && !after) throw new Error(CLIENTS_LIST_CURSOR_INVALID)
   const rows = await context.prisma.commsConversation.findMany({
     where: { AND: [commsConversationWhere(scope, input.criteria), ...(after ? [commsConversationsAfter(after)] : [])] },
@@ -432,7 +459,7 @@ export const renderClientsList = async (
       windowWords(channel.provider, inboundAt.get(row.id) ?? null, input.now),
     ].join(' · ')]
   })
-  const next = rows.length > input.limit ? encodeCommsConversationCursor('newest', conversations.at(-1)!) : null
+  const next = rows.length > input.limit ? encodeCommsConversationCursor('newest', conversations.at(-1)!, binding) : null
   return [`Customer conversations on your Clients channels (${lines.length}), newest first:`, ...lines,
     ...(next ? [`nextCursor: ${next}`] : [])].join('\n')
 }

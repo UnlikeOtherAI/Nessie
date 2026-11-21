@@ -1,7 +1,7 @@
 import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import { createMetaGraphClient, readMetaAppConfig, type MetaGraphClient } from '@nessie/comms-meta'
 import {
-  CLIENTS_AGENT_REPLY_CAPS,
+  SalesStageSchema, CLIENTS_AGENT_REPLY_CAPS,
   EmailAttachmentIdsSchema,
   CLIENTS_REPLY_PURPOSE,
   CommsConversationStateSchema,
@@ -58,6 +58,7 @@ const ListSchema = z.object({
   state: CommsConversationStateSchema.optional(),
   view: z.enum(['all', 'unassigned', 'assigned']).optional(),
   assignee: z.string().uuid().optional(),
+  lifecycle: SalesStageSchema.shape.key.optional(),
   onlyUnreplied: z.boolean().optional(),
   search: z.string().trim().min(1).max(200).optional(),
   since: z.string().datetime({ offset: true }).optional(),
@@ -157,6 +158,7 @@ export const runClientsListTool = async (
         ...(args.state ? { state: args.state } : {}),
         ...(args.view ? { view: args.view } : {}),
         ...(args.assignee ? { assignee: args.assignee } : {}),
+        ...(args.lifecycle ? { lifecycle: args.lifecycle } : {}),
         ...(args.onlyUnreplied ? { onlyUnreplied: 'true' as const } : {}),
         ...(args.search ? { search: args.search } : {}),
         ...(args.since ? { since: new Date(args.since) } : {}),
