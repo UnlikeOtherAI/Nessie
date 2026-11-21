@@ -1,8 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import MarkdownIt from 'markdown-it'
 import { htmlToText, sanitizeEmailHtml } from '@nessie/agent-mail'
-import { signatureTemplateKeys, signatureTokenKey, signatureTokenPattern,
+import { SignatureDesignSchema, type SignatureDesign,
   type MailboxSignatureSettings, type SignatureInlineImage } from '@nessie/schemas'
+import { renderSignatureDesign, renderSignatureDetails, renderSignatureDetailPictures,
+  signatureDesignAttachmentIds } from '@nessie/schemas/email-signature-render'
 import { readMailboxSignatureSettings, type SignatureMailboxKind } from './mailbox-signature-settings.js'
 import { renderEmailBody, type EmailBodyFormat } from './email-body.js'
 
@@ -40,18 +41,14 @@ export const SIGNATURE_INLINE_TOTAL_MAX_BYTES = 1024 * 1024
  * A published picture: its public id, what the inline decision needs, and the
  * store key of its public copy when the template was saved with one.
  */
-export type PublishedSignatureImage = { imageId: string; mime: string; sizeBytes: number; publicKey?: string | null }
+export type PublishedSignatureImage = { imageId: string; mime: string; sizeBytes: number; publicKey?: string | null;
+  width?: number | null; height?: number | null }
 
 /** The Content-ID of one picture, the same for every send: `sig-<attachmentId>@nessie`. */
 export const signatureInlineContentId = (attachmentId: string): string => `sig-${attachmentId.toLowerCase()}@nessie`
 
-const markdown = new MarkdownIt({ html: false, linkify: true, breaks: true })
-
-const ATTACHMENT_PATH = /\/api\/attachments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi
-
 /** Every uploaded picture a template shows, by attachment id. */
-export const signatureTemplateAttachmentIds = (bodyMarkdown: string): string[] =>
-  [...new Set([...bodyMarkdown.matchAll(ATTACHMENT_PATH)].map((match) => match[1]!.toLowerCase()))]
+export const signatureTemplateAttachmentIds = signatureDesignAttachmentIds
 
 /** The picture types a signature may publish: what every mail app shows, nothing scriptable. */
 export const SIGNATURE_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as const
@@ -91,31 +88,7 @@ export const signaturePublicApiOrigin = (env: NodeJS.ProcessEnv = process.env): 
   return `http://localhost:${Number.isInteger(port) && port > 0 ? port : 5454}`
 }
 
-// Values are plain text: every ASCII punctuation mark is escaped so a value can
-// never become Markdown — a phone number cannot turn into a list or a link.
-const escapeMarkdown = (value: string): string =>
-  value.replace(/\r?\n/g, ' ').replace(/[!-/:-@[-`{-~]/g, '\\$&')
-
-/**
- * Substitute merge fields line by line. A line naming at least one field whose
- * every field came back empty is dropped whole, so nobody signs off with a
- * dangling "Tel:".
- */
-export const substituteSignatureFields = (
-  bodyMarkdown: string,
-  values: Readonly<Record<string, string>>,
-): string => bodyMarkdown
-  .split(/\r?\n/)
-  .flatMap((line) => {
-    const keys = signatureTemplateKeys(line)
-    if (keys.length > 0 && keys.every((key) => !values[key]?.trim())) return []
-    return [line.replace(signatureTokenPattern(), (match, raw: string) => {
-      const key = signatureTokenKey(raw)
-      return key ? escapeMarkdown(values[key]?.trim() ?? '') : match
-    })]
-  })
-  .join('\n')
-  .trim()
+export { substituteSignatureFields } from '@nessie/schemas/email-signature-render'
 
 // Markup newlines are insignificant; every visible break is a <br> or a block end.
 const textFromSignatureHtml = (html: string): string => htmlToText(html
@@ -142,13 +115,12 @@ const textFromSignatureHtml = (html: string): string => htmlToText(html
  */
 export const renderEmailSignature = (input: {
   bodyMarkdown: string
+  design?: SignatureDesign | null
   values: Readonly<Record<string, string>>
   publishedImages: ReadonlyMap<string, PublishedSignatureImage>
   publicApiOrigin: string
   publicAssetUrl?: string | null
 }): RenderedEmailSignature | null => {
-  const substituted = substituteSignatureFields(input.bodyMarkdown, input.values)
-  if (!substituted) return null
   const origin = input.publicApiOrigin.replace(/\/+$/, '')
   const assetBase = input.publicAssetUrl?.trim().replace(/\/+$/, '') || null
   const linkSource = (image: PublishedSignatureImage): string => assetBase && image.publicKey
@@ -166,17 +138,18 @@ export const renderEmailSignature = (input: {
     inlineImages.push({ cid, attachmentId, mime: image.mime, sizeBytes: image.sizeBytes })
     return `cid:${cid}`
   }
-  const rendered = markdown.render(substituted)
-    .replace(/<img\b[^>]*>/gi, (tag) => {
-      const id = /src="(?:https?:\/\/[^"/]+)?\/api\/attachments\/([0-9a-f-]{36})"/i.exec(tag)?.[1]?.toLowerCase()
-      if (!id) return tag
-      const image = input.publishedImages.get(id)
-      if (!image) return ''
-      const src = inlineSource(id, image) ?? linkSource(image)
-      return tag.replace(/src="[^"]*"/i, `src="${src}"`)
-    })
-  const html = sanitizeEmailHtml(rendered, { keepRemoteImages: true }).html.trim()
-  const text = textFromSignatureHtml(html)
+  const picture = (id: string) => {
+    const image = input.publishedImages.get(id)
+    return image && { ...image, src: inlineSource(id, image) ?? linkSource(image) }
+  }
+  const details = renderSignatureDetailPictures(renderSignatureDetails(input.bodyMarkdown, input.values), picture,
+    Boolean(input.design))
+  const design = input.design && renderSignatureDesign(input.design, details, picture)
+  const sanitize = (html: string) => sanitizeEmailHtml(html, { keepRemoteImages: true }).html.trim()
+  const html = sanitize(design ? design.html : details)
+  const text = design
+    ? [textFromSignatureHtml(sanitize(details)), ...design.textBelowDetails].filter(Boolean).join('\n\n')
+    : textFromSignatureHtml(html)
   if (!html && !text) return null
   // Sanitizing may drop a tag; only pictures the HTML still shows ride along.
   return { html, text, inlineImages: inlineImages.filter((image) => html.includes(`cid:${image.cid}`)) }
@@ -271,28 +244,36 @@ const senderValues = async (
  */
 export const resolveEmailSignature = async (
   db: Db,
-  input: { organizationId: string; sender: EmailSignatureSender; publicApiOrigin?: string
-    publicAssetUrl?: string | null },
+  input: {
+    organizationId: string
+    sender: EmailSignatureSender | (() => Promise<EmailSignatureSender | null>)
+    publicApiOrigin?: string
+    publicAssetUrl?: string | null
+  },
 ): Promise<RenderedEmailSignature | null> => {
   const template = await db.emailSignatureTemplate.findUnique({
-    where: { organizationId: input.organizationId }, select: { bodyMarkdown: true },
+    where: { organizationId: input.organizationId }, select: { bodyMarkdown: true, design: true },
   })
-  if (!template?.bodyMarkdown.trim()) return null
-  const values = await senderValues(db, input.organizationId, input.sender)
+  if (!template) return null
+  const design = template.design == null ? null : SignatureDesignSchema.parse(template.design)
+  if (!template.bodyMarkdown.trim() && !design) return null
+  const sender = typeof input.sender === 'function' ? await input.sender() : input.sender
+  const values = sender && await senderValues(db, input.organizationId, sender)
   if (!values) return null
-  const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown)
+  const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown, design)
   const images = attachmentIds.length ? await db.emailSignatureImage.findMany({
     where: { organizationId: input.organizationId, attachmentId: { in: attachmentIds } },
-    select: { id: true, attachmentId: true, publicKey: true,
+    select: { id: true, attachmentId: true, publicKey: true, width: true, height: true,
       attachment: { select: { mime: true, sizeBytes: true } } },
   }) : []
   return renderEmailSignature({
     bodyMarkdown: template.bodyMarkdown,
+    design,
     publicApiOrigin: input.publicApiOrigin ?? signaturePublicApiOrigin(),
     publicAssetUrl: input.publicAssetUrl === undefined ? signaturePublicAssetUrl() : input.publicAssetUrl,
     publishedImages: new Map(images.map((image) => [image.attachmentId.toLowerCase(), {
       imageId: image.id, mime: image.attachment.mime, sizeBytes: Number(image.attachment.sizeBytes),
-      publicKey: image.publicKey }])),
+      publicKey: image.publicKey, width: image.width, height: image.height }])),
     values,
   })
 }
@@ -308,18 +289,20 @@ export const resolveMailboxSendSignature = async (
     author: { kind: 'person'; userId: string; include?: boolean }
       | { kind: 'agent'; agentId: string; displayName?: string } },
 ): Promise<RenderedEmailSignature | null> => {
-  const settings = await readMailboxSignatureSettings(db, { kind: input.kind, mailboxId: input.mailboxId })
+  const settings = await readMailboxSignatureSettings(db, input)
   if (input.author.kind === 'person') {
     if (!(input.author.include ?? settings.enabled)) return null
     return resolveEmailSignature(db, { organizationId: input.organizationId,
       sender: { kind: 'user', userId: input.author.userId, address: input.address } })
   }
   if (!settings.enabled) return null
-  const displayName = input.author.displayName ?? (await db.agent.findFirst({
-    where: { id: input.author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
-  if (!displayName) return null
-  return resolveEmailSignature(db, { organizationId: input.organizationId, sender: { kind: 'agent',
-    agentId: input.author.agentId, displayName, address: input.address, settings } })
+  const author = input.author
+  return resolveEmailSignature(db, { organizationId: input.organizationId, sender: async () => {
+    const displayName = author.displayName ?? (await db.agent.findFirst({
+      where: { id: author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
+    if (!displayName) return null
+    return { kind: 'agent', agentId: author.agentId, displayName, address: input.address, settings }
+  } })
 }
 
 /**

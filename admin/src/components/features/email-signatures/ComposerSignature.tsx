@@ -1,13 +1,18 @@
 import { useTranslation } from 'react-i18next'
+import { hasSignatureContent } from '@nessie/schemas'
 
 import {
   useMailboxSignatureSettings,
+  useSetMailboxSignatureSettings,
   useSignatureOverview,
   useSignatureValues,
 } from '../../../facades/email-signature/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { Switch } from '../../primitives/Switch'
 import { SignaturePreview } from './SignaturePreview'
+import { COMPANY_SIGNATURE_PATH } from './signature-paths'
 
 /**
  * The company signature an email will leave with, drawn under its body in the
@@ -35,13 +40,29 @@ export const ComposerSignature = ({
   const { t } = useTranslation('emailSignatures')
   const { me } = useAuthSession()
   const overview = useSignatureOverview()
-  const template = overview.data?.template.bodyMarkdown ?? ''
-  // Nothing to sign with until the company has a template; only then are this person's details read.
-  const settings = useMailboxSignatureSettings(template.trim() ? accountId : null)
-  const myValues = useSignatureValues(template.trim() ? me?.user.id ?? null : null)
-  if (!me || !template.trim() || !settings.data) return null
+  const navigate = useOpenRoute()
+  const template = overview.data?.template
+  const configured = template && hasSignatureContent(template)
+  const settings = useMailboxSignatureSettings(configured ? accountId : null)
+  const save = useSetMailboxSignatureSettings(accountId)
+  const myValues = useSignatureValues(configured ? me?.user.id ?? null : null)
+  if (!me || !overview.data || !template) return null
+  if (!configured) return overview.data.canManage ? (
+    <button className="admin-button admin-button-secondary justify-self-start" type="button"
+      onClick={() => void navigate(COMPANY_SIGNATURE_PATH)}>{t('compose.addCompany')}</button>
+  ) : null
+  if (!settings.data) return null
   const included = value ?? settings.data.enabled
-  if (!included && !onChange) return null
+  if (!included && !settings.data.enabled) return settings.data.canManage ? (
+    <div className="flex flex-wrap items-center gap-2" data-testid="composer-signature-off">
+      <span className="text-sm text-[color:var(--tx3)]">{t('compose.addressOff')}</span>
+      <button className="admin-button admin-button-secondary" type="button" disabled={save.isPending}
+        onClick={() => save.mutate({ enabled: true }, { onSuccess: () => onChange?.(true) })}>
+        {t('compose.turnOn')}
+      </button>
+      {save.isError ? <span role="alert">{formErrorMessage(save.error, t('mailbox.saveError'))}</span> : null}
+    </div>
+  ) : null
   return (
     <div className="grid gap-1" data-testid="composer-signature">
       {onChange ? (
@@ -54,7 +75,9 @@ export const ComposerSignature = ({
       ) : null}
       {included ? (
         <SignaturePreview
-          bodyMarkdown={template}
+          bodyMarkdown={template.bodyMarkdown}
+          design={template.design}
+          images={overview.data.images}
           framed={false}
           identity={{
             // A UOA-bound organisation's names live in UOA; the sender leaves the line out, so the preview does too.

@@ -121,7 +121,8 @@ const client = {
     if (path === '/api/accounts/comms%3Ams-fixture/mail-sync') return { canManage: true,
       defaultPollIntervalMinutes: 10, pollIntervalMinutes: null }
     if (path === '/api/email-signature') return {
-      template: { bodyMarkdown: '**{FULL_NAME}**', updatedAt: null }, fields: [], canManage: false }
+      template: { bodyMarkdown: '**{FULL_NAME}**', design: null, applyToAll: false, updatedAt: null },
+      fields: [], canManage: false, coverage: { addresses: 1, signing: 0 } }
     if (path === '/api/accounts/comms%3Ams-fixture/signature') return {
       enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null }
     if (path === '/api/accounts/access-check-capability') return { allowed: false }

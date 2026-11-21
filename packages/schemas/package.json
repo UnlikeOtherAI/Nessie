@@ -40,6 +40,10 @@
       "types": "./src/team-interface.ts",
       "default": "./dist/team-interface.js"
     },
+    "./email-signature-render": {
+      "types": "./src/email-signature-render.ts",
+      "default": "./dist/email-signature-render.js"
+    },
     "./t3-session": {
       "types": "./src/t3-session/index.ts",
       "default": "./dist/t3-session/index.js"
@@ -112,7 +116,11 @@
     "@nessie/t3-session-source": "workspace:*",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
+    "markdown-it": "14.2.0",
     "zod": "^3.25.76",
     "@nessie/executor-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.1.2"
   }
 }

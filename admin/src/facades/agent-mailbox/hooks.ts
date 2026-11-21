@@ -9,6 +9,7 @@ import type {
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { emailSignatureKeys } from '../email-signature/keys'
 import { usePagedList } from '../pagination/usePagedList'
 import { agentMailboxKeys } from './keys'
 
@@ -87,6 +88,7 @@ export const useCreateMailbox = (agentId: string | undefined) => {
       apiClient.post<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
+      void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })
     },
   })
 }
@@ -97,8 +99,9 @@ export const useUpdateMailbox = (agentId: string | undefined) => {
   return useMutation({
     mutationFn: (body: UpdateAgentMailboxBody) =>
       apiClient.patch<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
-    onSuccess: () => {
+    onSuccess: (_mailbox, body) => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
+      if (body.signature) void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })
     },
   })
 }
@@ -110,6 +113,7 @@ export const useDeleteMailbox = (agentId: string | undefined) => {
     mutationFn: () => apiClient.delete(`/api/agents/${agentId}/mailbox`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
+      void queryClient.invalidateQueries({ queryKey: emailSignatureKeys.overview })
     },
   })
 }

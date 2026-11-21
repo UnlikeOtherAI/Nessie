@@ -10,6 +10,7 @@ import {
   type MailboxSignatureSettings,
   type UpdateMailboxSignatureSettingsBody,
   type UpdateSignatureFieldBody,
+  type UpdateSignatureTemplateBody,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -39,14 +40,15 @@ export const useUpdateSignatureTemplate = () => {
   return useMutation({
     // The route answers with the saved template alone, not the overview — the
     // first live save was refused client-side by parsing it as the overview.
-    mutationFn: (bodyMarkdown: string) =>
-      client.put(`${BASE}/template`, { bodyMarkdown }, undefined, SignatureTemplateSchema),
+    mutationFn: (body: UpdateSignatureTemplateBody) =>
+      client.put(`${BASE}/template`, body, undefined, SignatureTemplateSchema),
     onSuccess: (template) => {
       cache.setQueryData<SignatureOverview>(
         emailSignatureKeys.overview,
         (current) => (current ? { ...current, template } : current),
       )
       void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview })
+      void cache.invalidateQueries({ queryKey: emailSignatureKeys.mailboxes })
     },
   })
 }
@@ -129,7 +131,9 @@ export const useSetMailboxSignatureSettings = (accountId: string | null) => {
         undefined,
         MailboxSignatureSettingsSchema,
       ),
-    onSuccess: (settings: MailboxSignatureSettings) =>
-      cache.setQueryData(emailSignatureKeys.mailbox(accountId ?? 'none'), settings),
+    onSuccess: (settings: MailboxSignatureSettings) => {
+      cache.setQueryData(emailSignatureKeys.mailbox(accountId ?? 'none'), settings)
+      void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview })
+    },
   })
 }
