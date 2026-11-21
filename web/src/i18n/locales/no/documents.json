@@ -162,7 +162,7 @@
     "links": {
       "title": "Send en lenke",
       "text": [
-        "<strong>Kopier lenke</strong> i et dokuments meny kopierer adressen. <strong>Del lenke</strong> øverst i et åpent dokument gjør det samme, og på en telefon åpner den telefonens egen delingsmeny. En lenke gir aldri tilgang: bare personer som allerede kan se dokumentet, kan åpne det."
+        "<strong>Kopier lenke</strong> i et dokuments meny kopierer adressen. <strong>Del lenke</strong> øverst i et åpent dokument gjør det samme, og på en telefon åpner den telefonens egen delingsmeny. Mottakeren må logge inn og ha tilgang fra før."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Ditt ikke-startede researchoppdrag er privat. Publisering på research.deepwater.live er av som standard; slår du den på, blir den ferdige rapporten offentlig.",
         "Under rapportdetaljer velger Avhandling uttømmende kapitler med mer omfattende utarbeidelse og gjennomgang av belegg. Det kan ta lengre tid, uten en fast lengde. Forskningsdybden er uavhengig. Bare sammendrag hopper over sluttrapporten, også avhandlingen. La DeepWater velge gir begge detaljinnstillingene tilbake til planleggeren."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Del et dokument eller en fil med noen som ikke har en Nessie-konto. Du kan dele et team- eller prosjektdokument du kan åpne og redigere, eller et dokument du eier under <strong>Mine dokumenter</strong>, hvis teamet ditt tillater deling med lenke. Sensitive dokumenter og dokumenter som er private for en agent, kan ikke deles på denne måten."
+      ],
+      "steps": [
+        "Åpne dokumentets meny under <strong>Dokumenter</strong> og velg <strong>Deling…</strong>.",
+        "Under <strong>Del med lenke</strong> slår du på <strong>Alle med lenken kan se</strong>.",
+        "Trykk på <strong>Kopier</strong> og send lenken. Mottakeren ser en forhåndsvisning eller en nedlasting, avhengig av filtypen.",
+        "For å få samme lenke til å slutte å åpne seg, går du tilbake til <strong>Deling…</strong> og trykker på <strong>Stopp deling</strong>."
+      ],
+      "after": [
+        "En eier eller administrator i organisasjonen kan åpne <strong>Sikkerhet</strong> › <strong>Dokumentdeling</strong> for å styre om deling med lenke er tillatt, og bruke <strong>Stopp deling</strong> på en lenke i det valgte teamet."
+      ],
+      "title": "Del et dokument med en lenke"
     }
   },
   "figures": {

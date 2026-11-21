@@ -96,14 +96,19 @@
   "email": {
     "title": "Kirjuta e-kiri",
     "text": [
-      "Iga e-kiri, mida kirjutad või üle vaatad, avaneb samas redaktoris: uus e-kiri, <strong>Koosta tehisintellektiga</strong>, <strong>Väljuv kast</strong>, väljuv sõnumipartii ja Post. See näitab saatjat ja saajat, teemat, sõnumit ja allkirja, millega kiri lõpeb."
+      "<strong>Lisa</strong> on saadaval kohas <strong>Kliendid</strong> › <strong>Uus e-kiri</strong>, <strong>Väljuvas kastis</strong> oleval e-kirja mustandil, <strong>Koosta tehisintellektiga</strong> avatud e-kirjas või siis, kui kirjutad <strong>Postis</strong> ühendatud postkastist. Gmaili mustandid kasutavad lihtteksti."
     ],
     "steps": [
-      "Kirjuta sõnum. Tööriistariba lisab paksu ja kaldkirja, pealkirjad, loendid, tsitaadid ja lingid ning e-kiri jõuab kohale vormindatuna. Gmaili konto saadab lihtteksti, seega pole selle redaktoris tööriistariba.",
-      "Kontrolli allkirja sõnumi all. See on ettevõtte allkiri sinu andmetega, täpselt nii, nagu see saadetakse. Postis jätab selle kohal olev lüliti allkirja ühest e-kirjast välja."
+      "Kirjuta sõnum. Tööriistariba lisab paksu ja kaldkirja, pealkirjad, loendid, tsitaadid ja lingid.",
+      "Pildi jaoks vali <strong>Lisa</strong> › <strong>Pilt</strong> ja seejärel <strong>See arvuti</strong> või <strong>Dokumendid</strong>. Lisatud pildi valimisel saad kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>.",
+      "Video jaoks vali <strong>Lisa</strong> › <strong>Video</strong> ja seejärel <strong>Kleebi link</strong> või <strong>Dokumendid</strong>. Kui Nessie ei saa videost kaadrit, vali pilt. Adressaat avab video, vajutades pildil esitusnuppu.",
+      "Dokumendi jaoks vali <strong>Lisa</strong> › <strong>Dokument</strong> ja vali see jaotisest <strong>Dokumendid</strong>. E-kirjas näidatakse kaarti, mille adressaat saab avada.",
+      "Kontrolli ettevõtte allkirja sõnumi all. Jaotises <strong>Post</strong> saad kasutada valikut <strong>Ettevõtte allkiri</strong>, et muuta, kas see lisatakse sellele e-kirjale."
     ],
     "after": [
-      "Organisatsiooni omanik või administraator kirjutab ettevõtte allkirja, ka pildiga, jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Ettevõtte allkiri</strong> ja lülitab iga aadressi jaoks sisse <strong>Kasuta ettevõtte allkirja</strong>. Oma andmed täidad jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>."
+      "Kui mustand ütleb, et saatmine jagab dokumenti või videot jaotisest <strong>Dokumendid</strong>, siis saatmine või ajastamine loob lingi, mida keegi saab avada. Selle lingi lõpetamiseks ava <publicDocument>dokumendi jagamise seaded</publicDocument> ja vali <strong>Lõpeta jagamine</strong>.",
+      "Organisatsiooni omanik või administraator seadistab allkirja jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Ettevõtte allkiri</strong>. Alusta kujundusest või kasuta <strong>Muuda kujundust</strong>, seejärel vali paigutus, logo, rõhuvärv, eraldusjoon, lingitud bänner ja väiksema kirjaga tekst. Allkirja andmete juures vali pilt, et kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>. Lülita sisse <strong>Kasuta kõigil e-posti aadressidel</strong>, et sellest saaks ettevõtte vaikeallkiri. Iga aadress saab oma valiku teha jaotises <strong>Kasuta ettevõtte allkirja</strong>.",
+      "Täida oma allkirja andmed jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>."
     ]
   },
   "translate": {

@@ -162,7 +162,7 @@
     "links": {
       "title": "Pošaljite poveznicu",
       "text": [
-        "<strong>Kopiraj poveznicu</strong> u izborniku dokumenta kopira njegovu adresu. <strong>Podijeli poveznicu</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti izbornik za dijeljenje telefona. Poveznica nikad ne daje pristup: dokument mogu otvoriti samo osobe koje ga već smiju vidjeti."
+        "<strong>Kopiraj poveznicu</strong> u izborniku dokumenta kopira njegovu adresu. <strong>Podijeli poveznicu</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti izbornik za dijeljenje telefona. Primatelj se mora prijaviti i već imati pristup."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live zadano je isključeno; uključivanjem završeno izvješće postaje javno.",
         "U detaljima izvještaja Disertacija odabire iscrpna poglavlja s opširnijom obradom i provjerom dokaza. Može potrajati dulje, bez određene duljine. Dubina istraživanja ostaje neovisna. Samo sažetak preskače završni izvještaj, uključujući disertaciju. Prepusti izbor DeepWateru vraća obje postavke detalja planeru."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Podijelite dokument ili datoteku s nekim tko nema račun Nessie. Možete podijeliti dokument tima ili projekta koji smijete otvoriti i uređivati ili dokument u vlasništvu u <strong>Moji dokumenti</strong>, ako tim dopušta dijeljenje poveznicom. Osjetljivi dokumenti i dokumenti privatni za agenta ne mogu se tako dijeliti."
+      ],
+      "steps": [
+        "Otvorite izbornik dokumenta u <strong>Dokumenti</strong> i odaberite <strong>Dijeljenje…</strong>.",
+        "Pod <strong>Dijeljenje poveznicom</strong> uključite <strong>Svatko s poveznicom može pregledavati</strong>.",
+        "Pritisnite <strong>Kopiraj</strong> i pošaljite poveznicu. Primatelj vidi pregled ili preuzimanje, ovisno o vrsti datoteke.",
+        "Da bi ista poveznica prestala raditi, vratite se na <strong>Dijeljenje…</strong> i pritisnite <strong>Zaustavi dijeljenje</strong>."
+      ],
+      "after": [
+        "Vlasnik ili administrator organizacije može otvoriti <strong>Sigurnost</strong> › <strong>Dijeljenje dokumenata</strong> da odredi je li dijeljenje poveznicom dopušteno i upotrijebiti <strong>Zaustavi dijeljenje</strong> uz poveznicu u odabranom timu."
+      ],
+      "title": "Podijelite dokument poveznicom"
     }
   },
   "figures": {

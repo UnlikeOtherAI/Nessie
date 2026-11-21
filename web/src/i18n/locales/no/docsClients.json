@@ -96,14 +96,19 @@
   "email": {
     "title": "Skriv en e-post",
     "text": [
-      "All e-post du skriver eller sjekker, åpnes i samme redigeringsprogram: en ny e-post, <strong>Lag utkast med KI</strong>, <strong>Utboks</strong>, en utsendelse og E-post. Den viser avsender og mottaker, emnet, meldingen og signaturen den slutter med."
+      "Bruk <strong>Sett inn</strong> i <strong>Clients</strong> › <strong>Ny e-post</strong>, et e-postutkast i <strong>Utboks</strong>, en e-post åpnet med <strong>Lag utkast med KI</strong>, eller når du skriver i <strong>E-post</strong> fra en tilkoblet postboks. Gmail-utkast bruker ren tekst."
     ],
     "steps": [
-      "Skriv meldingen. Verktøylinjen legger til fet og kursiv skrift, overskrifter, lister, sitater og lenker, og e-posten kommer frem formatert. En Gmail-konto sender ren tekst, så redigeringsprogrammet har ingen verktøylinje der.",
-      "Sjekk signaturen under meldingen. Det er firmasignaturen med opplysningene dine, akkurat slik den blir sendt. I E-post fjerner bryteren over den signaturen fra én e-post."
+      "Skriv meldingen. Verktøylinjen legger til fet og kursiv skrift, overskrifter, lister, sitater og lenker.",
+      "For et bilde velger du <strong>Sett inn</strong> › <strong>Bilde</strong> og deretter <strong>Denne datamaskinen</strong> eller <strong>Dokumenter</strong>. Velg det innsatte bildet for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>.",
+      "For en video velger du <strong>Sett inn</strong> › <strong>Video</strong> og deretter <strong>Lim inn en lenke</strong> eller <strong>Dokumenter</strong>. Hvis Nessie ikke kan hente et stillbilde, velger du et bilde. Mottakeren trykker på avspillingsknappen på bildet for å åpne videoen.",
+      "For et dokument velger du <strong>Sett inn</strong> › <strong>Dokument</strong> og velger det under <strong>Dokumenter</strong>. E-posten viser et kort som mottakeren kan åpne.",
+      "Sjekk firmasignaturen under meldingen. I <strong>E-post</strong> bruker du <strong>Firmasignatur</strong> for å endre om den vises i denne e-posten."
     ],
     "after": [
-      "En eier eller administrator i organisasjonen skriver firmasignaturen, også med bilde, under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Firmasignatur</strong> og slår på <strong>Bruk firmasignaturen</strong> for hver adresse. Dine egne opplysninger fyller du inn under <strong>Dine innstillinger</strong> › <strong>Profil</strong>."
+      "Hvis utkastet sier at sending deler et dokument eller en video fra <strong>Dokumenter</strong>, lager sending eller planlegging en lenke som alle kan åpne. For å avslutte lenken åpner du <publicDocument>dokumentets delingsinnstillinger</publicDocument> og velger <strong>Stopp deling</strong>.",
+      "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Firmasignatur</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
+      "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

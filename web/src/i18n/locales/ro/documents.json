@@ -162,7 +162,7 @@
     "links": {
       "title": "Trimiteți un link",
       "text": [
-        "<strong>Copiază linkul</strong> din meniul unui document copiază adresa lui. <strong>Link de partajare</strong> din partea de sus a unui document deschis face același lucru, iar pe telefon deschide foaia de partajare a telefonului. Un link nu acordă niciodată acces: doar persoanele care pot vedea deja documentul îl pot deschide."
+        "<strong>Copiază linkul</strong> din meniul unui document copiază adresa acestuia. <strong>Link de partajare</strong> din partea de sus a unui document deschis face același lucru, iar pe telefon deschide foaia de partajare a telefonului. Destinatarul trebuie să se conecteze și să aibă deja acces."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Solicitarea nepornită este privată. Publicarea pe research.deepwater.live este dezactivată implicit; activarea ei face public raportul finalizat.",
         "La nivelul de detaliu al raportului, Disertație selectează capitole exhaustive cu redactare extinsă și verificarea dovezilor. Poate dura mai mult, fără o lungime fixă. Profunzimea cercetării rămâne independentă. Doar rezumat omite raportul final, inclusiv disertația. Lasă DeepWater să aleagă returnează ambele setări de detaliu planificatorului."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Partajați un document sau un fișier cu cineva care nu are cont Nessie. Puteți partaja un document al echipei sau al proiectului pe care îl puteți deschide și edita ori un document propriu din <strong>Documentele mele</strong>, dacă echipa dvs. permite partajarea prin link. Documentele sensibile și documentele private pentru un agent nu pot fi partajate în acest fel."
+      ],
+      "steps": [
+        "Deschideți meniul documentului din <strong>Documente</strong> și alegeți <strong>Partajare…</strong>.",
+        "Sub <strong>Partajare prin link</strong>, activați <strong>Oricine are linkul poate vedea</strong>.",
+        "Apăsați <strong>Copiază</strong> și trimiteți linkul. Destinatarul vede o previzualizare sau o descărcare, în funcție de tipul fișierului.",
+        "Ca linkul să nu mai poată fi deschis, reveniți la <strong>Partajare…</strong> și apăsați <strong>Oprește partajarea</strong>."
+      ],
+      "after": [
+        "Un proprietar sau administrator al organizației poate deschide <strong>Securitate</strong> › <strong>Partajarea documentelor</strong> ca să controleze dacă este permisă partajarea prin link și ca să folosească <strong>Oprește partajarea</strong> pentru un link din echipa selectată."
+      ],
+      "title": "Partajați un document prin link"
     }
   },
   "figures": {

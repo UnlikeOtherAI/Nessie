@@ -96,14 +96,19 @@
   "email": {
     "title": "Napísať e-mail",
     "text": [
-      "Každý e-mail, ktorý píšete alebo kontrolujete, sa otvorí v rovnakom editore: nový e-mail, <strong>Napísať s AI</strong>, <strong>Odchádzajúce</strong>, dávka oslovenia aj Pošta. Ukazuje, od koho a komu je, predmet, správu a podpis, ktorým končí."
+      "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Pošta</strong> z pripojenej schránky. Koncepty v Gmaile používajú obyčajný text."
     ],
     "steps": [
-      "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy a e-mail príde naformátovaný. Účet Gmail posiela obyčajný text, preto jeho editor panel nástrojov nemá.",
-      "Skontrolujte podpis pod správou. Je to firemný podpis s vašimi údajmi, presne tak, ako odíde. V Pošte ho prepínač nad ním pri jednom e-maile vypne."
+      "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy.",
+      "Pri obrázku zvoľte <strong>Vložiť</strong> › <strong>Obrázok</strong>, potom <strong>Tento počítač</strong> alebo <strong>Dokumenty</strong>. Ak chcete použiť vložený obrázok, vyberte ho a zvoľte <strong>Pridať odkaz</strong> alebo <strong>Opísať obrázok</strong>.",
+      "Pri videu zvoľte <strong>Vložiť</strong> › <strong>Video</strong>, potom <strong>Vložiť odkaz</strong> alebo <strong>Dokumenty</strong>. Ak Nessie nedokáže získať náhľad, zvoľte obrázok. Príjemca stlačí tlačidlo prehrávania na obrázku, aby video otvoril.",
+      "Pri dokumente zvoľte <strong>Vložiť</strong> › <strong>Dokument</strong> a vyberte ho v <strong>Dokumenty</strong>. E-mail zobrazí kartu, ktorú môže príjemca otvoriť.",
+      "Skontrolujte firemný podpis pod správou. V <strong>Pošta</strong> použite <strong>Firemný podpis</strong>, ak chcete zmeniť, či sa zobrazí v tomto e-maile."
     ],
     "after": [
-      "Vlastník alebo správca organizácie napíše firemný podpis, aj s obrázkom, v <strong>Admin</strong> › <strong>E-mailové adresy</strong> › <strong>Firemný podpis</strong> a pri každej adrese zapne <strong>Používať firemný podpis</strong>. Svoje údaje vyplníte vo <strong>Vaše nastavenia</strong> › <strong>Profil</strong>."
+      "Ak koncept hovorí, že odoslanie zdieľa dokument alebo video z <strong>Dokumenty</strong>, odoslanie alebo naplánovanie vytvorí odkaz, ktorý môže otvoriť ktokoľvek. Ak chcete tento odkaz zrušiť, otvorte <publicDocument>nastavenia zdieľania dokumentu</publicDocument> a zvoľte <strong>Zastaviť zdieľanie</strong>.",
+      "Vlastník alebo správca organizácie nastaví pätičku v <strong>Admin</strong> › <strong>E-mailové adresy</strong> › <strong>Firemný podpis</strong>. Začnite z dizajnu alebo použite <strong>Zmeniť dizajn</strong>, potom zvoľte rozloženie, logo, farbu zvýraznenia, oddeľovač, prepojený banner a drobný text. V údajoch podpisu vyberte obrázok a použite <strong>Pridať odkaz</strong> alebo <strong>Opísať obrázok</strong>. Zapnite <strong>Používať pri každej e-mailovej adrese</strong>, aby bol predvoleným firemným podpisom. Každá adresa si môže zvoliť vlastnú možnosť pod <strong>Používať firemný podpis</strong>.",
+      "Údaje svojho podpisu vyplňte v <strong>Vaše nastavenia</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

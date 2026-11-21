@@ -96,14 +96,19 @@
   "email": {
     "title": "Parašyti el. laišką",
     "text": [
-      "Kiekvienas el. laiškas, kurį rašote ar tikrinate, atsidaro tame pačiame redaktoriuje: naujas laiškas, <strong>Rašyti su DI</strong>, <strong>Siuntimo dėžutė</strong>, siuntimo paketas ir Paštas. Jame matyti siuntėjas ir gavėjas, tema, žinutė ir parašas, kuriuo ji baigiasi."
+      "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Pašte</strong> iš prijungtos pašto dėžutės. Gmail juodraščiuose naudojamas paprastas tekstas."
     ],
     "steps": [
-      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas, o laiškas pasiekia gavėją suformatuotas. Gmail paskyra siunčia paprastą tekstą, todėl jos redaktoriuje įrankių juostos nėra.",
-      "Patikrinkite parašą po žinute. Tai įmonės parašas su jūsų duomenimis, tiksliai toks, koks bus išsiųstas. Pašte jungiklis virš jo pašalina jį iš vieno laiško."
+      "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas.",
+      "Paveikslėliui pasirinkite <strong>Įterpti</strong> › <strong>Paveikslėlis</strong>, tada <strong>Šis kompiuteris</strong> arba <strong>Dokumentai</strong>. Pažymėję įterptą paveikslėlį, galite naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>.",
+      "Vaizdo įrašui pasirinkite <strong>Įterpti</strong> › <strong>Vaizdo įrašas</strong>, tada <strong>Įklijuoti nuorodą</strong> arba <strong>Dokumentai</strong>. Jei Nessie nepavyksta gauti kadro, pasirinkite paveikslėlį. Gavėjas, paspaudęs paveikslėlio atkūrimo mygtuką, atvers vaizdo įrašą.",
+      "Dokumentui pasirinkite <strong>Įterpti</strong> › <strong>Dokumentas</strong> ir pasirinkite jį iš <strong>Dokumentai</strong>. Laiške rodoma kortelė, kurią gavėjas gali atidaryti.",
+      "Patikrinkite įmonės parašą po žinute. Skiltyje <strong>Paštas</strong> naudokite <strong>Įmonės parašas</strong>, kad pakeistumėte, ar jis rodomas šiame laiške."
     ],
     "after": [
-      "Organizacijos savininkas ar administratorius parašo įmonės parašą, ir su paveikslėliu, skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>Įmonės parašas</strong> ir kiekvienam adresui įjungia <strong>Naudoti įmonės parašą</strong>. Savo duomenis įrašote skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>."
+      "Jei juodraštyje nurodyta, kad siunčiant bus bendrinamas dokumentas ar vaizdo įrašas iš <strong>Dokumentai</strong>, siuntimas ar planavimas sukuria nuorodą, kurią gali atidaryti bet kas. Norėdami nutraukti tos nuorodos veikimą, atidarykite <publicDocument>dokumento bendrinimo valdymą</publicDocument> ir pasirinkite <strong>Nustoti bendrinti</strong>.",
+      "Organizacijos savininkas ar administratorius nustato poraštę skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>Įmonės parašas</strong>. Pradėkite nuo dizaino arba naudokite <strong>Keisti dizainą</strong>, tada pasirinkite išdėstymą, logotipą, akcento spalvą, skyriklį, susietą banerį ir smulkų tekstą. Parašo duomenyse pasirinkite paveikslėlį, kad galėtumėte naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>. Įjunkite <strong>Naudoti visuose el. pašto adresuose</strong>, kad tai taptų įmonės numatytuoju parašu. Kiekvienas adresas gali pasirinkti savo variantą skiltyje <strong>Naudoti įmonės parašą</strong>.",
+      "Savo parašo duomenis įrašykite skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>."
     ]
   },
   "translate": {

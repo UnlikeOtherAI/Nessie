@@ -96,14 +96,19 @@
   "email": {
     "title": "Escribir un correo",
     "text": [
-      "Cada correo que escribes o revisas se abre en el mismo editor: un correo nuevo, <strong>Redactar con IA</strong>, la <strong>Bandeja de salida</strong>, un lote de envío masivo y Correo. Muestra de quién es y para quién, el asunto, el mensaje y la firma con la que termina."
+      "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Correo</strong> desde un buzón conectado. Los borradores de Gmail usan texto sin formato."
     ],
     "steps": [
-      "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces, y el correo llega con formato. Una cuenta de Gmail envía texto sin formato, así que su editor no tiene barra de herramientas.",
-      "Comprueba la firma bajo el mensaje. Es la firma de la empresa con tus datos, tal como se enviará. En Correo, el interruptor de encima la quita de un solo correo."
+      "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces.",
+      "Para una imagen, elige <strong>Insertar</strong> › <strong>Imagen</strong> y luego <strong>Este ordenador</strong> o <strong>Documentos</strong>. Selecciona la imagen insertada para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>.",
+      "Para un vídeo, elige <strong>Insertar</strong> › <strong>Vídeo</strong> y luego <strong>Pegar un enlace</strong> o <strong>Documentos</strong>. Si Nessie no puede obtener una imagen fija, elige una imagen. El destinatario pulsa el botón de reproducción de la imagen para abrir el vídeo.",
+      "Para un documento, elige <strong>Insertar</strong> › <strong>Documento</strong> y selecciónalo en <strong>Documentos</strong>. El correo muestra una tarjeta que la persona destinataria puede abrir.",
+      "Revisa la firma de la empresa debajo del mensaje. En <strong>Correo</strong>, usa <strong>Firma de la empresa</strong> para cambiar si aparece en este correo."
     ],
     "after": [
-      "Un propietario o administrador de la organización escribe la firma de la empresa, con imagen incluida, en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firma de la empresa</strong> y activa <strong>Usar la firma de la empresa</strong> en cada dirección. Tus propios datos los rellenas en <strong>Tus ajustes</strong> › <strong>Perfil</strong>."
+      "Si el borrador indica que al enviar se compartirá un documento o un vídeo de <strong>Documentos</strong>, al enviar o programar se crea un enlace que cualquiera puede abrir. Para desactivar ese enlace, abre <publicDocument>los controles de uso compartido del documento</publicDocument> y elige <strong>Dejar de compartir</strong>.",
+      "Un propietario o administrador de la organización configura el pie en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firma de la empresa</strong>. Parte de un diseño o usa <strong>Cambiar el diseño</strong>, y luego elige una disposición, un logotipo, un color de acento, un separador, un banner enlazado y la letra pequeña. Selecciona una imagen en los datos de la firma para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>. Activa <strong>Usar en todas las direcciones de correo</strong> para que sea la firma predeterminada de la empresa. Cada dirección puede elegir lo suyo en <strong>Usar la firma de la empresa</strong>.",
+      "Rellena tus propios datos de firma en <strong>Tus ajustes</strong> › <strong>Perfil</strong>."
     ]
   },
   "translate": {

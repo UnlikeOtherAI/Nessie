@@ -162,7 +162,7 @@
     "links": {
       "title": "Sendu tengil",
       "text": [
-        "<strong>Afrita tengil</strong> í valmynd skjals afritar vefslóð þess. <strong>Deila tengli</strong> efst á opnu skjali gerir það sama, og í síma opnar það deilingarblað símans. Tengill veitir aldrei aðgang: aðeins fólk sem getur þegar séð skjalið getur opnað það."
+        "<strong>Afrita tengil</strong> í valmynd skjals afritar vefslóð þess. <strong>Deila tengli</strong> efst á opnu skjali gerir það sama, og í síma opnar það deilingarblað símans. Viðtakandinn þarf að skrá sig inn og hafa þegar aðgang."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Óhafið rannsóknarerindi er einkamál. Birting á research.deepwater.live er sjálfgefið óvirk; ef þú virkjar hana verður fullbúna skýrslan opinber.",
         "Í ítarleika skýrslu velur Ritgerð tæmandi kafla með umfangsmeiri samningu og yfirferð sönnunargagna. Það getur tekið lengri tíma og lengdin er ekki föst. Dýpt rannsóknarinnar er áfram sjálfstæð. Aðeins samantekt sleppir lokaskýrslunni, þar með talið ritgerðinni. Leyfa DeepWater að velja skilar báðum ítarleikastillingunum til skipuleggjandans."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Deildu skjali eða skrá með einhverjum sem er ekki með Nessie-aðgang. Þú getur deilt skjali teymis eða verkefnis sem þú getur opnað og breytt, eða skjali sem þú átt í <strong>Skjölin mín</strong>, ef teymið þitt leyfir deilingu með tengli. Viðkvæm skjöl og skjöl sem eru einkamál umboðsmanns er ekki hægt að deila þannig."
+      ],
+      "steps": [
+        "Opnaðu valmynd skjalsins í <strong>Skjöl</strong> og veldu <strong>Deiling…</strong>.",
+        "Undir <strong>Deila með tengli</strong>, kveiktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
+        "Ýttu á <strong>Afrita</strong> og sendu tengilinn. Viðtakandinn sér forskoðun eða niðurhal, eftir tegund skráarinnar.",
+        "Til að sami tengill hætti að opnast, farðu aftur í <strong>Deiling…</strong> og ýttu á <strong>Hætta deilingu</strong>."
+      ],
+      "after": [
+        "Eigandi eða stjórnandi fyrirtækisins getur opnað <strong>Öryggi</strong> › <strong>Skjaladeiling</strong> til að stjórna því hvort deiling með tengli er leyfð, og notað <strong>Hætta deilingu</strong> á tengli í völdu teymi."
+      ],
+      "title": "Deila skjali með tengli"
     }
   },
   "figures": {

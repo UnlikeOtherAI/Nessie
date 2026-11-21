@@ -96,14 +96,19 @@
   "email": {
     "title": "Uzrakstīt e-pastu",
     "text": [
-      "Katrs e-pasts, ko rakstāt vai pārbaudāt, atveras tajā pašā redaktorā: jauns e-pasts, <strong>Melnraksts ar MI</strong>, <strong>Izejošās ziņas</strong>, sazināšanās izsūtne un Pasts. Tajā redzams sūtītājs un saņēmējs, temats, ziņa un paraksts, ar ko tā beidzas."
+      "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Pasts</strong> no savienotās pasta kastes. Gmail melnraksti izmanto vienkāršu tekstu."
     ],
     "steps": [
-      "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites, un e-pasts pienāk formatēts. Gmail konts sūta vienkāršu tekstu, tāpēc tā redaktoram nav rīkjoslas.",
-      "Pārbaudiet parakstu zem ziņas. Tas ir uzņēmuma paraksts ar jūsu datiem tieši tāds, kāds tiks nosūtīts. Pastā slēdzis virs tā izņem to no viena e-pasta."
+      "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites.",
+      "Attēlam izvēlieties <strong>Ievietot</strong> › <strong>Attēls</strong>, pēc tam <strong>Šis dators</strong> vai <strong>Dokumenti</strong>. Atlasiet ievietoto attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>.",
+      "Video ievietošanai izvēlieties <strong>Ievietot</strong> › <strong>Video</strong>, pēc tam <strong>Ielīmēt saiti</strong> vai <strong>Dokumenti</strong>. Ja Nessie nevar iegūt kadru, izvēlieties attēlu. Saņēmējs, nospiežot atskaņošanas pogu uz attēla, atver video.",
+      "Dokumentam izvēlieties <strong>Ievietot</strong> › <strong>Dokuments</strong> un atlasiet to sadaļā <strong>Dokumenti</strong>. E-pastā saņēmējs redz kartīti, ko var atvērt.",
+      "Pārbaudiet uzņēmuma parakstu zem ziņas. Sadaļā <strong>Pasts</strong> izmantojiet <strong>Uzņēmuma paraksts</strong>, lai mainītu, vai tas parādās šajā e-pastā."
     ],
     "after": [
-      "Organizācijas īpašnieks vai administrators uzraksta uzņēmuma parakstu, arī ar attēlu, sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>Uzņēmuma paraksts</strong> un katrai adresei ieslēdz <strong>Lietot uzņēmuma parakstu</strong>. Savus datus aizpildāt sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>."
+      "Ja melnrakstā teikts, ka sūtīšana kopīgos dokumentu vai video no <strong>Dokumenti</strong>, nosūtot vai ieplānojot tiek izveidota saite, ko var atvērt ikviens. Lai šo saiti atceltu, atveriet <publicDocument>dokumenta kopīgošanas iestatījumus</publicDocument> un izvēlieties <strong>Pārtraukt kopīgošanu</strong>.",
+      "Organizācijas īpašnieks vai administrators kājeni iestata sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong> › <strong>Uzņēmuma paraksts</strong>. Sāciet no dizaina vai izvēlieties <strong>Mainīt dizainu</strong>, pēc tam izvēlieties izkārtojumu, logotipu, akcentkrāsu, atdalītāju, saistīto baneri un sīko drukātu. Parakstā atlasiet attēlu, lai izmantotu <strong>Pievienot saiti</strong> vai <strong>Aprakstīt attēlu</strong>. Ieslēdziet <strong>Izmantot katrā e-pasta adresē</strong>, lai tas kļūtu par uzņēmuma noklusējumu. Katra adrese var izdarīt savu izvēli sadaļā <strong>Lietot uzņēmuma parakstu</strong>.",
+      "Savus parakstu datus aizpildiet sadaļā <strong>Jūsu iestatījumi</strong> › <strong>Profils</strong>."
     ]
   },
   "translate": {

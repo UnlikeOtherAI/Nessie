@@ -162,7 +162,7 @@
     "links": {
       "title": "Een link versturen",
       "text": [
-        "<strong>Link kopiëren</strong> in het menu van een document kopieert het adres. <strong>Link delen</strong> bovenaan een geopend document doet hetzelfde, en op een telefoon opent het het deelvenster van de telefoon. Een link geeft nooit toegang: alleen personen die het document al kunnen zien, kunnen het openen."
+        "<strong>Link kopiëren</strong> in het menu van een document kopieert het adres. <strong>Link delen</strong> bovenaan een geopend document doet hetzelfde, en op een telefoon opent het het deelvenster van de telefoon. De ontvanger moet inloggen en al toegang hebben."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Je nog niet gestarte onderzoeksopdracht is privé. Publicatie op research.deepwater.live staat standaard uit; inschakelen maakt het voltooide rapport openbaar.",
         "Bij rapportdetail kiest Proefschrift voor uitputtende hoofdstukken met uitgebreidere uitwerking en beoordeling van het bewijsmateriaal. Dat kan langer duren; de lengte staat niet vast. De onderzoeksdiepte blijft onafhankelijk. Alleen samenvatting slaat het eindrapport over, ook het proefschrift. Laat DeepWater kiezen geeft beide detailinstellingen terug aan de planner."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Deel een document of bestand met iemand die geen Nessie-account heeft. Je kunt een team- of projectdocument delen dat je kunt openen en bewerken, of een document dat je bezit onder <strong>Mijn documenten</strong>, als je team delen via link toestaat. Gevoelige documenten en documenten die privé zijn voor een agent, kunnen zo niet worden gedeeld."
+      ],
+      "steps": [
+        "Open het menu van het document onder <strong>Documenten</strong> en kies <strong>Delen…</strong>.",
+        "Zet onder <strong>Delen via link</strong> <strong>Iedereen met de link kan bekijken</strong> aan.",
+        "Druk op <strong>Kopiëren</strong> en stuur de link. De ontvanger ziet een voorbeeld of een download, afhankelijk van het bestandstype.",
+        "Om dezelfde link niet meer te laten werken, ga je terug naar <strong>Delen…</strong> en druk je op <strong>Delen stoppen</strong>."
+      ],
+      "after": [
+        "Een eigenaar of beheerder van de organisatie kan <strong>Beveiliging</strong> › <strong>Documenten delen</strong> openen om te bepalen of delen via link is toegestaan, en <strong>Delen stoppen</strong> gebruiken bij een link in het gekozen team."
+      ],
+      "title": "Een document delen via een link"
     }
   },
   "figures": {

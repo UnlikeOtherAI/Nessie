@@ -162,7 +162,7 @@
     "links": {
       "title": "Pošljite povezavo",
       "text": [
-        "<strong>Kopiraj povezavo</strong> v meniju dokumenta kopira njegov naslov. <strong>Deli povezavo</strong> na vrhu odprtega dokumenta naredi enako, na telefonu pa odpre lastno okno za deljenje telefona. Povezava nikoli ne da dostopa: dokument lahko odprejo samo osebe, ki ga že lahko vidijo."
+        "<strong>Kopiraj povezavo</strong> v meniju dokumenta kopira njegov naslov. <strong>Deli povezavo</strong> na vrhu odprtega dokumenta naredi enako, na telefonu pa odpre lastno okno za deljenje telefona. Prejemnik se mora prijaviti in že imeti dostop."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Še nezačeto naročilo raziskave je zasebno. Objava na research.deepwater.live je privzeto izklopljena; z vklopom postane končano poročilo javno.",
         "Pri podrobnosti poročila Disertacija izbere izčrpna poglavja z obsežnejšim pisanjem in pregledom dokazov. Lahko traja dlje, brez določene dolžine. Globina raziskave ostaja neodvisna. Samo povzetek preskoči končno poročilo, tudi disertacijo. Naj izbere DeepWater vrne obe nastavitvi podrobnosti načrtovalcu."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Delite dokument ali datoteko z nekom, ki nima računa Nessie. Lahko delite dokument ekipe ali projekta, ki ga lahko odprete in urejate, ali dokument, ki ga imate v lasti v <strong>Moji dokumenti</strong>, če ekipa dovoli deljenje s povezavo. Občutljivih dokumentov in dokumentov, zasebnih za agenta, na ta način ni mogoče deliti."
+      ],
+      "steps": [
+        "Odprite meni dokumenta v <strong>Dokumenti</strong> in izberite <strong>Deljenje…</strong>.",
+        "V razdelku <strong>Deljenje s povezavo</strong> vklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
+        "Pritisnite <strong>Kopiraj</strong> in pošljite povezavo. Prejemnik vidi predogled ali prenos, odvisno od vrste datoteke.",
+        "Če želite, da se ista povezava neha odpirati, se vrnite v <strong>Deljenje…</strong> in pritisnite <strong>Ustavi deljenje</strong>."
+      ],
+      "after": [
+        "Lastnik ali skrbnik organizacije lahko odpre <strong>Varnost</strong> › <strong>Deljenje dokumentov</strong>, kjer nadzoruje, ali je deljenje s povezavo dovoljeno, in v izbrani ekipi uporabi <strong>Ustavi deljenje</strong> pri povezavi."
+      ],
+      "title": "Deljenje dokumenta s povezavo"
     }
   },
   "figures": {

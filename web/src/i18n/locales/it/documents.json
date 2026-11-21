@@ -162,7 +162,7 @@
     "links": {
       "title": "Inviare un link",
       "text": [
-        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong> in cima a un documento aperto fa lo stesso, e su un telefono apre il foglio di condivisione del telefono. Un link non concede mai l’accesso: lo possono aprire solo le persone che già possono vedere il documento."
+        "<strong>Copia link</strong> nel menu di un documento copia il suo indirizzo. <strong>Condividi link</strong>, in alto in un documento aperto, fa lo stesso e su un telefono apre il foglio di condivisione del telefono. Il destinatario deve accedere e avere già l’accesso."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "La richiesta non ancora avviata è privata. La pubblicazione su research.deepwater.live è disattivata per impostazione predefinita; attivandola, il rapporto completato diventa pubblico.",
         "In Dettaglio del rapporto, Dissertazione seleziona capitoli esaustivi con una stesura più ampia e una revisione delle prove. Può richiedere più tempo, senza una lunghezza fissa. La profondità della ricerca resta indipendente. Solo riepilogo esclude il rapporto finale, anche con Dissertazione. Lascia scegliere DeepWater restituisce entrambe le scelte di dettaglio al pianificatore."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Condividi un documento o un file con qualcuno che non ha un account Nessie. Puoi condividere un documento di team o di progetto che puoi aprire e modificare, oppure un documento di tua proprietà in <strong>I miei documenti</strong>, se il tuo team consente la condivisione tramite link. I documenti sensibili e i documenti privati di un agente non possono essere condivisi in questo modo."
+      ],
+      "steps": [
+        "Apri il menu del documento in <strong>Documenti</strong> e scegli <strong>Condivisione…</strong>.",
+        "In <strong>Condividi tramite link</strong>, attiva <strong>Chiunque abbia il link può visualizzare</strong>.",
+        "Premi <strong>Copia</strong> e invia il link. Il destinatario vede un’anteprima o un download, a seconda del tipo di file.",
+        "Per fare in modo che lo stesso link smetta di aprirsi, torna in <strong>Condivisione…</strong> e premi <strong>Interrompi condivisione</strong>."
+      ],
+      "after": [
+        "Un proprietario o amministratore dell’organizzazione può aprire <strong>Sicurezza</strong> › <strong>Condivisione documenti</strong> per decidere se la condivisione tramite link è consentita e usare <strong>Interrompi condivisione</strong> su un link del team selezionato."
+      ],
+      "title": "Condividere un documento tramite link"
     }
   },
   "figures": {

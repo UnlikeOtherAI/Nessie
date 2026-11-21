@@ -162,7 +162,7 @@
     "links": {
       "title": "Hivatkozás küldése",
       "text": [
-        "A dokumentum menüjében a <strong>Hivatkozás másolása</strong> a címét másolja. Egy megnyitott dokumentum tetején a <strong>Hivatkozás megosztása</strong> ugyanezt teszi, telefonon pedig a telefon saját megosztási lapját nyitja meg. Egy hivatkozás soha nem ad hozzáférést: csak azok nyithatják meg, akik már most láthatják a dokumentumot."
+        "A dokumentum menüjében a <strong>Hivatkozás másolása</strong> a címét másolja. A megnyitott dokumentum tetején lévő <strong>Hivatkozás megosztása</strong> ugyanezt teszi, telefonon pedig a telefon saját megosztási lapját nyitja meg. A címzettnek be kell jelentkeznie, és már rendelkeznie kell hozzáféréssel."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "A még el nem indított kutatási megbízásod privát. A research.deepwater.live oldalon való közzététel alapértelmezetten ki van kapcsolva; bekapcsolva a kész jelentés nyilvános lesz.",
         "A jelentés részletességénél a Disszertáció kimerítő fejezeteket, bővebb kidolgozást és a bizonyítékok felülvizsgálatát választja. Ez tovább tarthat, rögzített terjedelem nélkül. A kutatás mélysége külön beállítás marad. A Csak összefoglaló kihagyja a végleges jelentést, a disszertációt is. A Bízza a DeepWaterre lehetőség mindkét részletességi beállítást visszaadja a tervezőnek."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Dokumentumot vagy fájlt oszthat meg olyan személlyel, akinek nincs Nessie-fiókja. Megoszthat csapat- vagy projektdokumentumot, amelyet megnyithat és szerkeszthet, vagy saját dokumentumot a <strong>Saját dokumentumok</strong>ban, ha a csapata engedélyezi a hivatkozással történő megosztást. Érzékeny dokumentumokat és ügynökhöz tartozó privát dokumentumokat így nem lehet megosztani."
+      ],
+      "steps": [
+        "Nyissa meg a dokumentum menüjét a <strong>Dokumentumok</strong>ban, és válassza a <strong>Megosztás…</strong> lehetőséget.",
+        "A <strong>Megosztás hivatkozással</strong> alatt kapcsolja be a <strong>Bárki, akinek megvan a hivatkozás, megtekintheti</strong> lehetőséget.",
+        "Nyomja meg a <strong>Másolás</strong> gombot, és küldje el a hivatkozást. A címzett a fájltípustól függően előnézetet lát, vagy letöltést indít.",
+        "Hogy ugyanez a hivatkozás ne nyíljon meg többé, térjen vissza a <strong>Megosztás…</strong> menühöz, és nyomja meg a <strong>Megosztás leállítása</strong> gombot."
+      ],
+      "after": [
+        "A szervezet tulajdonosa vagy adminisztrátora megnyithatja a <strong>Biztonság</strong> › <strong>Dokumentummegosztás</strong> menüpontot, hogy szabályozza, engedélyezett-e a hivatkozással történő megosztás, és a kiválasztott csapatban egy hivatkozásnál használhatja a <strong>Megosztás leállítása</strong> lehetőséget."
+      ],
+      "title": "Dokumentum megosztása hivatkozással"
     }
   },
   "figures": {

@@ -96,14 +96,19 @@
   "email": {
     "title": "メールを書く",
     "text": [
-      "書く、または確認するメールは、どれも同じエディタで開きます。新しいメール、<strong>AIで下書き</strong>、<strong>Outbox</strong>、アウトリーチのバッチ、メールです。差出人と宛先、件名、本文、最後に付く署名が表示されます。"
+      "<strong>挿入</strong>は、<strong>Clients</strong> › <strong>新しいメール</strong>、<strong>Outbox</strong>のメールの下書き、<strong>AIで下書き</strong>で開いたメール、または接続済みのメールボックスから<strong>メール</strong>で作成するときに使えます。Gmail の下書きはプレーンテキストを使います。"
     ],
     "steps": [
-      "本文を書きます。ツールバーで太字、斜体、見出し、リスト、引用、リンクを付けられ、メールはその書式のまま届きます。Gmail アカウントはプレーンテキストで送るため、エディタにツールバーはありません。",
-      "本文の下の署名を確認します。あなたの情報が入った会社の署名が、送られるとおりに表示されます。メールでは、その上のスイッチで 1 通だけ署名を外せます。"
+      "本文を書きます。ツールバーで太字、斜体、見出し、リスト、引用、リンクを追加できます。",
+      "画像を入れるには、<strong>挿入</strong> › <strong>画像</strong>を選び、<strong>このコンピューター</strong>または<strong>Documents</strong>から選びます。挿入した画像を選択すると、<strong>リンクを追加</strong>と<strong>画像を説明</strong>を使えます。",
+      "動画を入れるには、<strong>挿入</strong> › <strong>動画</strong>を選び、<strong>リンクを貼り付け</strong>または<strong>ドキュメント</strong>から選びます。Nessie で静止画を取得できない場合は、画像を選んでください。受信者は画像の再生ボタンを押すと動画が開きます。",
+      "ドキュメントを入れるには、<strong>挿入</strong> › <strong>ドキュメント</strong>を選び、<strong>Documents</strong>から選びます。メールには、受信者が開けるカードが表示されます。",
+      "本文の下にある会社の署名を確認します。<strong>メール</strong>では、<strong>会社の署名</strong>を使ってこのメールに署名を表示するかどうかを切り替えられます。"
     ],
     "after": [
-      "組織のオーナーまたは管理者が、<strong>管理</strong> › <strong>メールアドレス</strong> › <strong>会社の署名</strong> で画像付きの会社の署名を作成し、アドレスごとに <strong>会社の署名を使う</strong> をオンにします。あなた自身の情報は <strong>あなたの設定</strong> › <strong>プロフィール</strong> で入力します。"
+      "下書きに、送信すると<strong>Documents</strong>のドキュメントや動画が共有されると書かれている場合、送信または予約送信で、だれでも開けるリンクが作られます。そのリンクを止めるには、<publicDocument>ドキュメントの共有設定</publicDocument>を開き、<strong>共有を停止</strong>を選びます。",
+      "組織のオーナーまたは管理者は、<strong>管理</strong> › <strong>メールアドレス</strong> › <strong>会社の署名</strong>でフッターを設定します。デザインから始めるか<strong>デザインを変更</strong>を使い、レイアウト、ロゴ、アクセントカラー、区切り線、リンク付きのバナー、小さな注記を選びます。署名の詳細で画像を選ぶと、<strong>リンクを追加</strong>と<strong>画像を説明</strong>を使えます。<strong>すべてのメールアドレスで使う</strong>をオンにすると、会社の既定の署名になります。各アドレスは<strong>会社の署名を使う</strong>で個別に選べます。",
+      "<strong>あなたの設定</strong> › <strong>プロフィール</strong>で、ご自身の署名の情報を入力します。"
     ]
   },
   "translate": {

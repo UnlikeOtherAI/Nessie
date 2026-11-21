@@ -162,7 +162,7 @@
     "links": {
       "title": "Send et link",
       "text": [
-        "<strong>Kopiér link</strong> i et dokuments menu kopierer dets adresse. <strong>Del link</strong> øverst i et åbent dokument gør det samme, og på en telefon åbner det telefonens egen delingsvisning. Et link giver aldrig adgang: kun personer, der allerede kan se dokumentet, kan åbne det."
+        "<strong>Kopiér link</strong> i et dokuments menu kopierer dets adresse. <strong>Del link</strong> øverst i et åbent dokument gør det samme, og på en telefon åbner det telefonens egen delingsvisning. Modtageren skal logge ind og have adgang i forvejen."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Dit endnu ikke startede researchoplæg er privat. Offentliggørelse på research.deepwater.live er slået fra som standard; hvis du slår den til, bliver den færdige rapport offentlig.",
         "Under rapportdetaljer vælger Afhandling udtømmende kapitler med mere omfattende udarbejdelse og gennemgang af belæg. Det kan tage længere tid uden en fast længde. Undersøgelsens dybde er uafhængig. Kun resumé springer den endelige rapport over, også afhandlingen. Lad DeepWater vælge overlader begge detaljevalg til planlæggeren igen."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Del et dokument eller en fil med en person, der ikke har en Nessie-konto. Du kan dele et team- eller projektdokument, som du kan åbne og redigere, eller et dokument, du ejer under <strong>Mine dokumenter</strong>, hvis dit team tillader deling med link. Følsomme dokumenter og dokumenter, der er private for en agent, kan ikke deles på denne måde."
+      ],
+      "steps": [
+        "Åbn dokumentets menu under <strong>Dokumenter</strong> og vælg <strong>Deling…</strong>.",
+        "Under <strong>Del med link</strong> slår du <strong>Alle med linket kan se</strong> til.",
+        "Tryk på <strong>Kopiér</strong> og send linket. Modtageren ser en forhåndsvisning eller en download, afhængigt af filtypen.",
+        "Hvis det samme link skal holde op med at virke, skal du gå tilbage til <strong>Deling…</strong> og trykke på <strong>Stop deling</strong>."
+      ],
+      "after": [
+        "En ejer eller administrator i organisationen kan åbne <strong>Sikkerhed</strong> › <strong>Dokumentdeling</strong> for at styre, om deling med link er tilladt, og bruge <strong>Stop deling</strong> på et link i det valgte team."
+      ],
+      "title": "Del et dokument med et link"
     }
   },
   "figures": {

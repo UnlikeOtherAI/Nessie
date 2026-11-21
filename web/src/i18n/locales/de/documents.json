@@ -162,7 +162,7 @@
     "links": {
       "title": "Einen Link senden",
       "text": [
-        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Ein Link gewährt nie Zugriff: Nur Personen, die das Dokument bereits sehen können, können es öffnen."
+        "<strong>Link kopieren</strong> im Menü eines Dokuments kopiert seine Adresse. <strong>Link teilen</strong> oben in einem geöffneten Dokument tut dasselbe, und auf einem Telefon öffnet es das Teilen-Fenster des Telefons. Die empfangende Person muss sich anmelden und bereits Zugriff haben."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Ihr noch nicht gestarteter Rechercheauftrag ist privat. Die Veröffentlichung auf research.deepwater.live ist standardmäßig ausgeschaltet; wenn Sie sie einschalten, wird der fertige Bericht öffentlich.",
         "Unter Berichtsdetail wählt Dissertation erschöpfende Kapitel mit ausführlicherer Ausarbeitung und Prüfung der Belege. Das kann länger dauern; eine feste Länge gibt es nicht. Die Recherchetiefe bleibt unabhängig. Nur Zusammenfassung überspringt den Abschlussbericht, auch bei Dissertation. Mit DeepWater entscheiden lassen überlassen Sie beide Detaileinstellungen wieder dem Planer."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Teilen Sie ein Dokument oder eine Datei mit einer Person, die kein Nessie-Konto hat. Sie können ein Team- oder Projektdokument teilen, das Sie öffnen und bearbeiten können, oder ein eigenes Dokument unter <strong>Meine Dokumente</strong>, sofern Ihr Team das Teilen per Link erlaubt. Sensible Dokumente und Dokumente, die nur für einen Agenten bestimmt sind, lassen sich so nicht teilen."
+      ],
+      "steps": [
+        "Öffnen Sie das Menü des Dokuments unter <strong>Dokumente</strong> und wählen Sie <strong>Teilen…</strong>.",
+        "Schalten Sie unter <strong>Per Link teilen</strong> <strong>Jede Person mit dem Link kann ansehen</strong> ein.",
+        "Drücken Sie auf <strong>Kopieren</strong> und senden Sie den Link. Die empfangende Person sieht je nach Dateityp eine Vorschau oder einen Download.",
+        "Damit derselbe Link nicht mehr geöffnet werden kann, kehren Sie zu <strong>Teilen…</strong> zurück und drücken Sie <strong>Teilen beenden</strong>."
+      ],
+      "after": [
+        "Ein Inhaber oder Admin der Organisation kann <strong>Sicherheit</strong> › <strong>Dokumentfreigabe</strong> öffnen, um festzulegen, ob Teilen per Link erlaubt ist, und im ausgewählten Team <strong>Teilen beenden</strong> bei einem Link verwenden."
+      ],
+      "title": "Ein Dokument per Link teilen"
     }
   },
   "figures": {

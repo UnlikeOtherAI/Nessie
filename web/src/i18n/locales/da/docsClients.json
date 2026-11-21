@@ -96,14 +96,19 @@
   "email": {
     "title": "Skriv en e-mail",
     "text": [
-      "Alle e-mails, du skriver eller tjekker, åbner i den samme editor: en ny e-mail, <strong>Udkast med AI</strong>, <strong>Udbakke</strong>, en outreach-batch og Mail. Den viser afsender og modtager, emnet, beskeden og den signatur, den slutter med."
+      "Brug <strong>Indsæt</strong> i <strong>Clients</strong> › <strong>Ny e-mail</strong>, et e-mailudkast i <strong>Udbakke</strong>, en e-mail åbnet med <strong>Udkast med AI</strong>, eller når du skriver i <strong>Mail</strong> fra en tilsluttet postkasse. Gmail-udkast bruger ren tekst."
     ],
     "steps": [
-      "Skriv beskeden. Værktøjslinjen tilføjer fed, kursiv, overskrifter, lister, citater og links, og e-mailen kommer frem formateret. En Gmail-konto sender ren tekst, så dens editor har ingen værktøjslinje.",
-      "Tjek signaturen under beskeden. Det er firmaets signatur med dine oplysninger, præcis som den bliver sendt. I Mail fjerner kontakten over den signaturen fra én e-mail."
+      "Skriv beskeden. Værktøjslinjen tilføjer fed, kursiv, overskrifter, lister, citater og links.",
+      "Vælg til et billede <strong>Indsæt</strong> › <strong>Billede</strong> og derefter <strong>Denne computer</strong> eller <strong>Dokumenter</strong>. Markér det indsatte billede for at bruge <strong>Tilføj link</strong> eller <strong>Beskriv billedet</strong>.",
+      "Vælg til en video <strong>Indsæt</strong> › <strong>Video</strong> og derefter <strong>Indsæt et link</strong> eller <strong>Dokumenter</strong>. Hvis Nessie ikke kan hente et stillbillede, vælger du et billede. Modtageren trykker på afspilningsknappen på billedet for at åbne videoen.",
+      "Vælg til et dokument <strong>Indsæt</strong> › <strong>Dokument</strong> og vælg det under <strong>Dokumenter</strong>. E-mailen viser et kort, som modtageren kan åbne.",
+      "Tjek firmasignaturen under beskeden. Brug <strong>Firmasignatur</strong> i <strong>Mail</strong> til at ændre, om den vises på denne e-mail."
     ],
     "after": [
-      "En ejer eller administrator af organisationen skriver firmaets signatur, også med billede, under <strong>Admin</strong> › <strong>E-mailadresser</strong> › <strong>Firmasignatur</strong> og slår <strong>Brug firmasignaturen</strong> til for hver adresse. Dine egne oplysninger udfylder du under <strong>Dine indstillinger</strong> › <strong>Profil</strong>."
+      "Hvis udkastet siger, at afsendelse deler et dokument eller en video fra <strong>Dokumenter</strong>, opretter afsendelse eller planlægning et link, som alle kan åbne. For at lukke for linket skal du åbne <publicDocument>dokumentets delingsindstillinger</publicDocument> og vælge <strong>Stop deling</strong>.",
+      "En ejer eller administrator i organisationen opsætter sidefoden under <strong>Admin</strong> › <strong>E-mailadresser</strong> › <strong>Firmasignatur</strong>. Start fra et design, eller brug <strong>Skift design</strong>, og vælg derefter layout, logo, accentfarve, skillelinje, linket banner og småt tryk. Markér et billede i signaturoplysningerne for at bruge <strong>Tilføj link</strong> eller <strong>Beskriv billedet</strong>. Slå <strong>Brug på alle e-mailadresser</strong> til for at gøre den til firmaets standard. Hver adresse kan træffe sit eget valg under <strong>Brug firmasignaturen</strong>.",
+      "Udfyld dine egne signaturoplysninger under <strong>Dine indstillinger</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

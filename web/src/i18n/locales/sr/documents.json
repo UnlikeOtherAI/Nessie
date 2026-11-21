@@ -162,7 +162,7 @@
     "links": {
       "title": "Pošaljite link",
       "text": [
-        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podeli link</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara sopstveni meni za deljenje telefona. Link nikada ne daje pristup: samo osobe koje već mogu da vide dokument mogu da ga otvore."
+        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podeli link</strong> na vrhu otvorenog dokumenta radi isto, a na telefonu otvara sopstveni meni za deljenje telefona. Primalac mora da se prijavi i već da ima pristup."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live podrazumevano je isključeno; uključivanjem završeni izveštaj postaje javan.",
         "У детаљима извештаја Дисертација бира исцрпна поглавља са опширнијом обрадом и провером доказа. Може потрајати дуже, без одређене дужине. Дубина истраживања остаје независна. Само сажетак прескаче завршни извештај, укључујући дисертацију. Препусти избор DeepWater-у враћа оба подешавања детаља планеру."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Podelite dokument ili fajl sa osobom koja nema Nessie nalog. Možete podeliti dokument tima ili projekta koji možete da otvorite i uređujete, ili dokument koji je vaš u <strong>Mojim dokumentima</strong>, ako vaš tim dozvoljava deljenje linkom. Osetljivi dokumenti i dokumenti privatni za agenta ne mogu se na ovaj način deliti."
+      ],
+      "steps": [
+        "Otvorite meni dokumenta u <strong>Dokumentima</strong> i izaberite <strong>Deljenje…</strong>.",
+        "Pod <strong>Deljenje linkom</strong>, uključite <strong>Svako ko ima link može da pregleda</strong>.",
+        "Pritisnite <strong>Kopiraj</strong> i pošaljite link. Primalac vidi pregled ili preuzimanje, zavisno od vrste fajla.",
+        "Da bi isti link prestao da se otvara, vratite se na <strong>Deljenje…</strong> i pritisnite <strong>Prekini deljenje</strong>."
+      ],
+      "after": [
+        "Vlasnik ili administrator organizacije može da otvori <strong>Bezbednost</strong> › <strong>Deljenje dokumenata</strong> da kontroliše da li je deljenje linkom dozvoljeno i da koristi <strong>Prekini deljenje</strong> za link u izabranom timu."
+      ],
+      "title": "Deljenje dokumenta linkom"
     }
   },
   "figures": {

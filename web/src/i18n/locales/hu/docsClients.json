@@ -96,14 +96,19 @@
   "email": {
     "title": "E-mail írása",
     "text": [
-      "Minden e-mail, amelyet ír vagy ellenőriz, ugyanabban a szerkesztőben nyílik meg: új e-mail, <strong>Piszkozat MI-vel</strong>, a <strong>Kimenő üzenetek</strong>, egy megkeresési köteg és a Levelezés. Mutatja a feladót és a címzettet, a tárgyat, az üzenetet és az aláírást, amellyel végződik."
+      "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Levelezés</strong>ben, ha csatlakoztatott postafiókból ír. A Gmail-piszkozatok egyszerű szöveget használnak."
     ],
     "steps": [
-      "Írja meg az üzenetet. Az eszköztár félkövér, dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá, és az e-mail formázva érkezik meg. A Gmail-fiók egyszerű szöveget küld, ezért a szerkesztőjében nincs eszköztár.",
-      "Ellenőrizze az aláírást az üzenet alatt. Ez a céges aláírás az Ön adataival, pontosan úgy, ahogy elküldik. A Levelezésben a fölötte lévő kapcsoló egy e-mailből kihagyja."
+      "Írja meg az üzenetet. Az eszköztár félkövér és dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá.",
+      "Képhez válassza a <strong>Beszúrás</strong> › <strong>Kép</strong> menüpontot, majd a <strong>Ez a számítógép</strong> vagy a <strong>Dokumentumok</strong> lehetőséget. Jelölje ki a beszúrt képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót.",
+      "Videóhoz válassza a <strong>Beszúrás</strong> › <strong>Videó</strong> menüpontot, majd a <strong>Link beillesztése</strong> vagy a <strong>Dokumentumok</strong> lehetőséget. Ha a Nessie nem tud képkockát készíteni, válasszon egy képet. A címzett a képen lévő lejátszás gombra kattintva nyitja meg a videót.",
+      "Dokumentumhoz válassza a <strong>Beszúrás</strong> › <strong>Dokumentum</strong> menüpontot, és válassza ki a <strong>Dokumentumok</strong>ból. Az e-mailben a címzett által megnyitható kártya jelenik meg.",
+      "Ellenőrizze az üzenet alatti céges aláírást. A <strong>Levelezés</strong>ben a <strong>Céges aláírás</strong> segítségével módosíthatja, hogy megjelenjen-e ezen az e-mailen."
     ],
     "after": [
-      "A szervezet tulajdonosa vagy adminisztrátora a céges aláírást, képpel együtt, itt írja meg: <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>Céges aláírás</strong>, és minden címnél bekapcsolja a <strong>Céges aláírás használata</strong> lehetőséget. A saját adatait itt tölti ki: <strong>Beállításai</strong> › <strong>Profil</strong>."
+      "Ha a piszkozat szerint a küldés megoszt egy dokumentumot vagy videót a <strong>Dokumentumok</strong>ból, a küldés vagy az ütemezés olyan hivatkozást hoz létre, amelyet bárki megnyithat. A hivatkozás visszavonásához nyissa meg <publicDocument>a dokumentum megosztási beállításait</publicDocument>, és válassza a <strong>Megosztás leállítása</strong> lehetőséget.",
+      "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>Céges aláírás</strong> menüpontban állítja be az aláírás láblécét. Kezdje egy sablonból, vagy használja a <strong>Dizájn módosítása</strong> lehetőséget, majd válasszon elrendezést, logót, kiemelő színt, elválasztót, linkelt bannert és apró betűs szöveget. Az aláírás adatai között jelöljön ki egy képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót. Kapcsolja be a <strong>Használat minden e-mail-címen</strong> lehetőséget, hogy ez legyen a céges alapértelmezés. Minden cím saját döntést hozhat a <strong>Céges aláírás használata</strong> alatt.",
+      "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban."
     ]
   },
   "translate": {

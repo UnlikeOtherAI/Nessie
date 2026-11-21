@@ -162,7 +162,7 @@
     "links": {
       "title": "Seol nasc",
       "text": [
-        "Cóipeálann <strong>Cóipeáil nasc</strong> i roghchlár doiciméid a sheoladh. Déanann <strong>Roinn nasc</strong> ag barr doiciméid oscailte an rud céanna, agus ar ghuthán osclaíonn sé painéal roinnte an ghutháin féin. Ní thugann nasc rochtain riamh: ní féidir ach le daoine a fheiceann an doiciméad cheana féin é a oscailt."
+        "<strong>Cóipeáil nasc</strong> i roghchlár doiciméid a sheoladh. Déanann <strong>Roinn nasc</strong> ag barr doiciméid oscailte an rud céanna, agus ar ghuthán osclaíonn sé painéal roinnte an ghutháin féin. Caithfidh an faighteoir síniú isteach agus rochtain a bheith aige cheana."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Tá an t-iarratas nár tosaíodh fós príobháideach. Tá foilsiú ar research.deepwater.live múchta de réir réamhshocraithe; má chuireann tú ar siúl é, beidh an tuarascáil chríochnaithe poiblí.",
         "I sonraí na tuarascála, roghnaíonn Tráchtas caibidlí cuimsitheacha le cumadóireacht leathnaithe agus athbhreithniú ar an bhfianaise. D’fhéadfadh sé níos mó ama a ghlacadh, gan fad seasta. Fanann doimhneacht an taighde neamhspleách. Fágann Achoimre amháin an tuarascáil deiridh ar lár, an tráchtas san áireamh. Tugann Lig do DeepWater roghnú an dá rogha sonraí ar ais don phleanálaí."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Roinn doiciméad nó comhad le duine nach bhfuil cuntas Nessie aige. Is féidir leat doiciméad foirne nó tionscadail ar féidir leat é a oscailt agus a chur in eagar a roinnt, nó doiciméad a bhfuil úinéireacht agat air i <strong>Mo Dhoiciméid</strong>, má cheadaíonn do fhoireann roinnt le nasc. Ní féidir doiciméid íogaira agus doiciméid atá príobháideach do ghníomhaire a roinnt ar an mbealach seo."
+      ],
+      "steps": [
+        "Oscail roghchlár an doiciméid i <strong>Doiciméid</strong> agus roghnaigh <strong>Roinnt…</strong>.",
+        "Faoi <strong>Roinn le nasc</strong>, cas <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong> air.",
+        "Brúigh <strong>Cóipeáil</strong> agus seol an nasc. Feiceann an faighteoir réamhamharc nó íoslódáil, ag brath ar chineál an chomhaid.",
+        "Chun nach oscailfear an nasc céanna níos mó, téigh ar ais go <strong>Roinnt…</strong> agus brúigh <strong>Stop roinnt</strong>."
+      ],
+      "after": [
+        "Is féidir le húinéir nó riarthóir na heagraíochta <strong>Slándáil</strong> › <strong>Roinnt doiciméad</strong> a oscailt chun a rialú an gceadaítear roinnt le nasc, agus <strong>Stop roinnt</strong> a úsáid ar nasc sa fhoireann roghnaithe."
+      ],
+      "title": "Roinn doiciméad le nasc"
     }
   },
   "figures": {

@@ -162,7 +162,7 @@
     "links": {
       "title": "Envia un enllaç",
       "text": [
-        "<strong>Copia l'enllaç</strong> al menú d'un document copia la seva adreça. <strong>Comparteix l'enllaç</strong> a la part superior d'un document obert fa el mateix, i en un telèfon obre la pròpia fulla de compartició del telèfon. Un enllaç mai no dona accés: només les persones que ja poden veure el document el poden obrir."
+        "<strong>Copia l’enllaç</strong> al menú d’un document copia la seva adreça. <strong>Comparteix l’enllaç</strong>, a dalt d’un document obert, fa el mateix, i en un telèfon obre la fulla de compartició del propi telèfon. El destinatari ha d’iniciar sessió i ja ha de tenir accés."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "L’encàrrec encara no iniciat és privat. La publicació a research.deepwater.live està desactivada per defecte; activar-la fa públic l’informe acabat.",
         "Al detall de l’informe, Dissertació selecciona capítols exhaustius amb una redacció més extensa i revisió de les proves. Pot trigar més, sense una extensió fixa. La profunditat de recerca continua sent independent. Només resum omet l’informe final, inclosa la dissertació. Deixa que DeepWater triï retorna les dues opcions de detall al planificador."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Comparteix un document o fitxer amb algú que no tingui un compte de Nessie. Pots compartir un document d’equip o de projecte que puguis obrir i editar, o un document que sigui teu a <strong>Els meus documents</strong>, si el teu equip permet compartir amb enllaç. Els documents sensibles i els documents privats d’un agent no es poden compartir d’aquesta manera."
+      ],
+      "steps": [
+        "Obre el menú del document a <strong>Documents</strong> i tria <strong>Compartir…</strong>.",
+        "A <strong>Compartir per enllaç</strong>, activa <strong>Qualsevol persona amb l’enllaç pot veure</strong>.",
+        "Prem <strong>Copia</strong> i envia l’enllaç. El destinatari veu una vista prèvia o una descàrrega, segons el tipus de fitxer.",
+        "Perquè el mateix enllaç deixi d’obrir-se, torna a <strong>Compartir…</strong> i prem <strong>Deixa de compartir</strong>."
+      ],
+      "after": [
+        "Un propietari o administrador de l’organització pot obrir <strong>Seguretat</strong> › <strong>Compartició de documents</strong> per controlar si es permet compartir amb enllaç i fer servir <strong>Deixa de compartir</strong> en un enllaç de l’equip seleccionat."
+      ],
+      "title": "Compartir un document amb un enllaç"
     }
   },
   "figures": {
