@@ -3,7 +3,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Apri <strong>Messaggi non letti</strong> in <strong>Canali</strong> per vedere i messaggi inclusi nel conteggio della scheda.",
+      "Apri <strong>Messaggi non letti</strong> in <strong>Canali</strong> per vedere i messaggi inclusi nel conteggio della scheda. Vengono conteggiati solo i messaggi non letti dei canali di cui fai parte. Ogni volta che entri in un canale, il conteggio dei messaggi non letti parte da zero.",
       "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",

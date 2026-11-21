@@ -3,7 +3,7 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
-      "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña.",
+      "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña. Solo se cuentan los mensajes sin leer de los canales a los que perteneces. Cada vez que te unes a un canal, el contador de mensajes sin leer empieza en cero.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",

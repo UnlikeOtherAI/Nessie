@@ -70,7 +70,7 @@ const unreadMessages = [ids.designReview, ids.groupDm].map((id, index) => {
   }
 })
 const unreadFixture = createSidebarMenuFixtures({
-  nonMemberChannelId: ids.designReview,
+  nonMemberChannelId: ids.general,
   unreadByChannel: Object.fromEntries(channels.map((channel) =>
     [channel.id, unreadMessages.find((item) => item.channelId === channel.id)?.unreadCount ?? 0])),
   unreadMessages,
