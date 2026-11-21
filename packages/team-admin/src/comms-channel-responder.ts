@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import type { CommsAgentMode } from '@nessie/schemas'
 
 /*
@@ -117,22 +118,27 @@ export type AgentClientChannel = {
   monitorUserId: string | null
 }
 
-const connectedChannel = (organizationId: string, teamId: string) => ({
+const connectedChannel = (organizationId: string, teamId: string,
+  audience: Prisma.CommsEndpointWhereInput = { grantRequired: false }): Prisma.CommsEndpointWhereInput => ({
   organizationId,
   teamId,
   provider: { in: ['facebook' as const, 'instagram' as const, 'sms' as const, 'email' as const, 'web' as const] },
   status: { not: 'disconnected' as const },
+  AND: [audience],
 })
 
 /** The agent's connected Clients channels inside the selected team. */
 export const listAgentClientChannels = async (
   client: Reader,
-  input: { organizationId: string; teamId: string; agentId: string },
+  input: { organizationId: string; teamId: string; agentId: string; boundEndpointId?: string; viewerUserId?: string },
 ): Promise<AgentClientChannel[]> => {
+  // Restricted mail is available to a granted person or within the bound reply run.
+  const audience = input.viewerUserId ? commsEndpointAudienceWhere(input.viewerUserId) : input.boundEndpointId
+    ? { OR: [{ grantRequired: false }, { id: input.boundEndpointId }] } : undefined
   const rows = await client.commsEndpointAgentAccess.findMany({
     where: {
       organizationId: input.organizationId, agentId: input.agentId,
-      endpoint: connectedChannel(input.organizationId, input.teamId),
+      endpoint: connectedChannel(input.organizationId, input.teamId, audience),
     },
     orderBy: [{ createdAt: 'asc' }, { endpointId: 'asc' }],
     select: {

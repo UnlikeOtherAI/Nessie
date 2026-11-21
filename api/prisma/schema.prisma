@@ -13727,6 +13727,8 @@ model BrowserSecretFill {
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
+  /// A member connected this address for Clients, outside ordinary team Mail.
+  clientsOnly Boolean @default(false) @map("clients_only")
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   authorizationOrigin Json? @map("authorization_origin")
   /// Product routing preferences only; private account teams remain independent.
@@ -14704,6 +14706,8 @@ model CommsEndpoint {
   organizationId      String              @map("organization_id") @db.Uuid
   teamId              String              @map("team_id") @db.Uuid
   provider            CommsEndpointProvider
+  /// True for channels whose readers need a current endpoint grant.
+  grantRequired       Boolean             @default(false) @map("grant_required")
   externalAccountId   String              @map("external_account_id")
   label               String
   address             String

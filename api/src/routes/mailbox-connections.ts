@@ -37,7 +37,7 @@ import { registerPrivateMailboxTransferRoutes } from './private-mailbox-transfer
  * SMTP/IMAP mailbox connections — agent email Model A.
  *
  * Scope decides authorization throughout: a member connects and manages their
- * own mailbox, an owner or admin does the same for a team's shared one, and
+ * own mailbox or connects an address in their selected team, and
  * nobody — whatever their role — reaches somebody else's personal mailbox. All
  * five handlers ask the same two service predicates rather than restating the
  * rule, so list, mutate and disconnect cannot drift apart.
@@ -110,7 +110,7 @@ export const registerMailboxConnectionRoutes = (
   deps: RouteDeps,
 ): void => {
   registerPrivateMailboxTransferRoutes(app, deps)
-  const { prisma, requireActorContext, encryptionKeyRing } = deps
+  const { prisma, requireActorContext, requireUserActor, encryptionKeyRing } = deps
   // Classification alone must never promise an OAuth button that this process
   // cannot complete. `isCommsProviderConnectable` is the same question the
   // OAuth start route and `/api/comms/providers` ask, so discovery cannot
@@ -152,16 +152,17 @@ export const registerMailboxConnectionRoutes = (
     })
     if (own) return { id: own.id, kind: 'mailbox_connection', scope: 'user' }
 
-    // A shared connection is an existence hint only for the scope a manager is
-    // explicitly setting up. This avoids both cross-team and cross-user leaks.
+    // A shared connection is an existence hint only in the selected team.
+    // Restricted mail uses its Clients channel; never reveal another person's setup.
     if (
-      input.scope === 'team' && input.teamId
+      input.scope === 'team' && input.teamId === input.actor.teamId
       && (input.actor.role === 'admin' || input.actor.role === 'owner')
     ) {
       const shared = await prisma.mailboxConnection.findFirst({
         select: { id: true },
         where: {
           address: storedAddress,
+          clientsOnly: false,
           organizationId: input.organizationId,
           teamId: input.teamId,
         },
@@ -239,7 +240,7 @@ export const registerMailboxConnectionRoutes = (
   // than a mailbox that fails halfway through somebody's task later.
   app.post('/api/mailbox-connections', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
     const body = parseInput(CreateMailboxConnectionBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -249,6 +250,7 @@ export const registerMailboxConnectionRoutes = (
         {
           actor: actingMember(actorContext),
           address: body.address,
+          ...(body.clientsOnly ? { clientsOnly: true } : {}),
           imapHost: body.imapHost ?? null,
           imapPort: body.imapPort ?? null,
           imapSecurity: body.imapSecurity ?? null,

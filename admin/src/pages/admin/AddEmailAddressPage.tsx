@@ -1,10 +1,10 @@
-import { useOpenRoute } from '../../navigation/useOpenRoute'
-
+import { useSearchParams } from 'react-router-dom'
 
 import { EMAIL_ADDRESSES_PATH } from '../../components/features/email-addresses/email-address-paths'
 import { EmailAddressWizard } from '../../components/features/email-addresses/EmailAddressWizard'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { EmailAddressesPage } from './EmailAddressesPage'
 
@@ -16,16 +16,19 @@ import { EmailAddressesPage } from './EmailAddressesPage'
 export const AddEmailAddressPage = () => {
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
-  const canManage = useIsOrganizationAdmin()
+  const isAdmin = useIsOrganizationAdmin()
+  const [params] = useSearchParams()
   const teamId = useAuthSession().me?.context.teamId
+  const clientsOnly = params.get('clients') === '1'
   const toList = () => {
     if (navigation) navigation.performRouteBack()
-    else void navigate(EMAIL_ADDRESSES_PATH, { replace: true })
+    else void navigate(clientsOnly ? '/comms/accounts' : EMAIL_ADDRESSES_PATH, { replace: true })
   }
   return <>
-    <EmailAddressesPage addingTeamAddress />
-    {canManage && teamId ? (
+    <EmailAddressesPage addingTeamAddress={!clientsOnly} />
+    {teamId && (isAdmin || clientsOnly) ? (
       <EmailAddressWizard
+        clientsOnly={clientsOnly}
         onCancel={toList}
         onFinished={({ clientsChannelId }) => {
           if (!clientsChannelId) toList()

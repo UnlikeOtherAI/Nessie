@@ -5,6 +5,7 @@ import { MailboxDiscoveryResolution } from './MailboxDiscoveryResolution'
 import { MailboxLegStep } from './MailboxLegStep'
 import { MailboxManualSettings } from './MailboxManualSettings'
 import { MailboxServerStep } from './MailboxServerStep'
+import { isKnownGmailAddress } from './mailbox-onboarding'
 import { useMailboxConnection, type MailboxConnectionFormProps } from './useMailboxConnection'
 
 export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
@@ -17,7 +18,7 @@ export const MailboxConnectionForm = (props: MailboxConnectionFormProps) => {
 }
 
 const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
-  const { scope } = props
+  const { scope, clientsOnly } = props
   const {
     beginOAuth, clearError, close, connect, connectMailbox, continueFromAddress,
     continueWithDiscovery, diagnosis, discovery, emailInput, error, form, helpOpen,
@@ -80,7 +81,7 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
             emailInput.current?.focus({ preventScroll: true })
           }}
           onProvider={(entry) => {
-            if (entry === 'google' || scope === 'user') {
+            if (!clientsOnly && (entry === 'google' || scope === 'user')) {
               void beginOAuth(entry, form.address.trim())
               return
             }
@@ -99,6 +100,7 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
       {screen !== 'start' && screen !== 'manual' && screen !== 'server' && screen !== 'leg' ? (
         <MailboxDiscoveryResolution
           address={form.address.trim()}
+          googleAppPassword={clientsOnly && discovery?.provider === 'google' && isKnownGmailAddress(form.address.trim())}
           error={error}
           label={form.label}
           onBack={returnToAddress}

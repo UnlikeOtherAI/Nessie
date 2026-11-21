@@ -66,6 +66,7 @@ const port = z.number().int().min(1).max(65_535)
  */
 export const CreateMailboxConnectionBodySchema = z.object({
   scope: MailboxConnectionScopeSchema,
+  clientsOnly: z.literal(true).optional(),
   teamId: z.string().uuid().nullish(),
   label: z.string().min(1).max(120),
   address: z.string().min(3).max(320),

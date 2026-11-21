@@ -8,6 +8,7 @@ type EmailAddressing = Pick<OutboxItemRow, 'emailSenderEndpointId' | 'emailSende
 
 const emailSenderWhere = (scope: OutboxScope): Prisma.CommsEndpointWhereInput => ({
   organizationId: scope.organizationId, teamId: scope.teamId, provider: 'email',
+  grantRequired: false,
   status: 'active', mailboxConnection: { status: 'active', teamId: scope.teamId },
   grants: { some: { userId: scope.userId, role: { in: ['responder', 'manager'] } } },
 })

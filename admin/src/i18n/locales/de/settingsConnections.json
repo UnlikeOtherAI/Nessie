@@ -935,6 +935,8 @@
       "clientsTitle": "Kunden darüber antworten?",
       "clientsLead": "Füge {{address}} zu Kunden hinzu, und dein Team sieht die E-Mails seiner Kunden in einem gemeinsamen Posteingang, in dem jede Unterhaltung übernommen, zugewiesen und beantwortet werden kann.",
       "clientsReadOnly": "Dein Team sieht ihre E-Mails sofort in Kunden. Antworten aus dem Kunden-Posteingang ist zunächst ausgeschaltet; schalte es mit Senden aktivieren auf der Kanalseite ein. Du kannst das auch später unter Kunden › Kanal hinzufügen erledigen.",
+      "restrictedClientsLead": "Füge {{address}} zu Kunden hinzu. Du verwaltest den Kanal und kannst anderen Zugriff geben.",
+      "restrictedClientsReadOnly": "Der Versand ist zunächst deaktiviert. Öffne den Kanal, um seinen Posteingang zu synchronisieren und den Versand zu aktivieren.",
       "notNow": "Nicht jetzt",
       "addToClients": "Zu Kunden hinzufügen"
     }

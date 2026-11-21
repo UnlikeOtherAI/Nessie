@@ -935,6 +935,8 @@
       "clientsTitle": "Answer customers from it?",
       "clientsLead": "Add {{address}} to Clients and your team sees its customer emails in one shared inbox, where each conversation can be claimed, assigned and answered.",
       "clientsReadOnly": "Your team sees its mail in Clients straight away. Replying from the Clients inbox starts switched off; turn it on with Activate sending on the channel’s page. You can also do this later from Clients › Add channel.",
+      "restrictedClientsLead": "Add {{address}} to Clients. You’ll be the channel manager and can give others access.",
+      "restrictedClientsReadOnly": "Sending starts turned off. Open the channel to sync its inbox and activate sending.",
       "notNow": "Not now",
       "addToClients": "Add to Clients"
     }

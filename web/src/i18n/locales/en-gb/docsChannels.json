@@ -16,7 +16,7 @@
   "before": {
     "title": "Before you start",
     "items": [
-      "Adding a channel takes an organisation owner or admin.",
+      "Team members can add an email channel for an address they control. Other channel types require an organisation owner or admin.",
       "For Facebook and Instagram: a Facebook Page you manage with the Messaging task, and, for Instagram, a professional account linked to that Page.",
       "For email: a shared team address connected under <strong>Admin</strong> › <strong>Email addresses</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Answer a shared email address",
     "steps": [
+      "In Add channel, choose Email and connect an address you control. For Gmail, use an app password. People can read the new channel only after you give them access.",
       "In <strong>Add channel</strong>, press <strong>Choose mailbox</strong> on <strong>Email</strong>, pick the team's mailbox and press <strong>Add mailbox</strong>. Everyone on the team can then read its shared messages.",
       "The channel starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>.",
       "Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access."
