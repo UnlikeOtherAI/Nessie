@@ -304,7 +304,7 @@ export type KnowledgePageShareAccessLevel = 'view' | 'edit'
  * keeps an `edit` share from becoming write access to the owner's documents.
  */
 export const pageSharedWithUser = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   input: {
     organizationId: string
     pageId: string
