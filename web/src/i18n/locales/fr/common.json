@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Solutions",
       "items": {
+        "newBusiness": {
+          "label": "Nouvelles affaires",
+          "summary": "Nous surveillons chaque appel d’offres et chaque acheteur de votre marché ; vos commerciaux reçoivent des rendez-vous fixés."
+        },
         "sales": {
           "label": "Service commercial",
           "summary": "Listes de prospects, premier contact et relances assurés par des agents ; les prospects chauds sont confiés à vos commerciaux."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Solutions",
+      "newBusiness": "Nouvelles affaires",
       "sales": "Service commercial",
       "crm": "CRM et canaux clients",
       "employees": "Employés numériques",

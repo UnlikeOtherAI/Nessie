@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nové zakázky a zákazníci",
+      "title": "My najdeme zakázky. Vaši obchodníci je vyhrají.",
+      "summary": "Naši obchodní AI agenti sledují každé výběrové řízení a každého kupujícího na vašem trhu, osloví je, připomínají se a domluví schůzku. Váš obchodník přijde s kompletním podkladem."
+    },
     "sales": {
       "navLabel": "Obchodní oddělení",
       "title": "Vaše obchodní oddělení, kde agenti zařídí vše potřebné",

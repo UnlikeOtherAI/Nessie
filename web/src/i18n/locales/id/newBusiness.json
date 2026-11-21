@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Pelanggan baru",
+    "lines": [
+      "Kami menemukan ordernya.",
+      "Tim penjualan Anda memenangkannya."
+    ],
+    "cta": "Hubungi kami",
+    "how": "Lihat cara kerjanya",
+    "proof": "Kami sudah menjalankan penjualan B2B dengan cara ini untuk salah satu grup otomotif terbesar di Eropa."
+  },
+  "why": {
+    "kicker": "Mengapa ini berhasil",
+    "title": "Yang tidak sempat dikerjakan tim penjualan mana pun.",
+    "text": "Seorang tenaga penjualan yang baik bisa mengikuti beberapa lusin pembeli dengan baik. Agen kami mengikuti semuanya, setiap hari, dan tidak pernah lupa membalas.",
+    "points": {
+      "tenders": {
+        "title": "Setiap tender, pada hari diterbitkan",
+        "text": "Portal pemerintah, situs web pemerintah daerah, halaman pengadaan perusahaan, dan media industri, di negara mana pun dan dalam bahasa apa pun."
+      },
+      "buyers": {
+        "title": "Setiap pembeli di pasar Anda",
+        "text": "Bukan sampel dan bukan daftar yang dibeli: setiap perusahaan yang bisa membeli dari Anda, beserta apa yang dibelinya sekarang dan dari siapa."
+      },
+      "first": {
+        "title": "Pertama yang menjawab",
+        "text": "Ketika pembeli meminta harga atau sebuah tender dibuka, balasan pertama disusun pada hari itu juga untuk diperiksa tim Anda, sehingga Anda bisa menjadi yang pertama menjawab."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Cara kerjanya",
+    "title": "Dari pasar sampai pertemuan, dalam lima langkah.",
+    "text": "Agen adalah tenaga penjualan AI dengan alamat email dan nomor telepon sendiri. Kami menyiapkan agen dan menjalankannya bersama tim penjualan Anda.",
+    "steps": [
+      {
+        "title": "Anda menentukan pasarnya",
+        "text": "Beri tahu kami apa yang Anda jual dan siapa pembelinya. Bersama Anda, kami memilih negara, pembeli, dan portal tender yang dipantau."
+      },
+      {
+        "title": "Agen memantaunya",
+        "text": "Setiap hari mereka membaca tender baru, permintaan masuk, dan kabar dari setiap pembeli di daftar Anda."
+      },
+      {
+        "title": "Mereka mencari jalan masuk",
+        "text": "Untuk setiap peluang, mereka mencari tahu siapa pengambil keputusan, apa yang pernah dibeli, dan pendekatan yang paling mungkin mendapat balasan."
+      },
+      {
+        "title": "Mereka menghubungi",
+        "text": "Lewat email, SMS, dan media sosial, dibuka dengan pesan yang sudah Anda setujui. Setiap balasan dijawab, dan jika pembeli diam, agen menulis lagi."
+      },
+      {
+        "title": "Anda mendapat pertemuan",
+        "text": "Ketika pembeli siap berbicara, agen menjadwalkan pertemuan dengan tenaga penjualan Anda dan menulis brief-nya."
+      }
+    ],
+    "channels": {
+      "label": "Cara agen menjangkau orang",
+      "email": "Email",
+      "text": "SMS",
+      "social": "Media sosial",
+      "soon": "Segera hadir",
+      "whatsapp": "WhatsApp",
+      "calls": "Panggilan telepon"
+    },
+    "detail": "Agen bekerja di Nessie, ruang kerja yang dipakai bersama oleh tim Anda dan agen. <sales>Lihat bagaimana departemen penjualan berjalan di Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Yang diterima tenaga penjualan Anda",
+    "title": "“Saya punya calon pelanggan hangat untuk Anda.”",
+    "text": "Pembeli tertarik dan pertemuan sudah ditawarkan. Semua yang dipelajari agen selama prosesnya ada di brief.",
+    "example": "Contoh",
+    "thread": {
+      "label": "Pesan yang diterima tenaga penjualan Anda",
+      "role": "Agen penjualan",
+      "offer": "Saya punya calon pelanggan hangat untuk Anda. Northway Group meminta harga untuk pesanan tahun depan, dan direktur pembeliannya setuju bertemu. Bisa Senin pukul 10.00?",
+      "accept": "Ya. Jadwalkan.",
+      "booked": "Sudah dijadwalkan dan masuk ke kalender Anda. Brief terlampir.",
+      "chip": "Terjadwal: Senin pukul 10.00"
+    },
+    "brief": {
+      "title": "Brief pertemuan",
+      "when": "Senin pukul 10.00",
+      "rows": [
+        {
+          "label": "Siapa yang Anda temui",
+          "text": "Dana Whitfield, direktur pembelian. Direktur keuangan menyetujui pesanan besar."
+        },
+        {
+          "label": "Apa yang mereka butuhkan",
+          "text": "Pemasok baru untuk pesanan tahun depan. Pemasok mereka saat ini sudah dua kali terlambat mengirim."
+        },
+        {
+          "label": "Apa yang sudah dibicarakan",
+          "text": "Empat email dan dua SMS selama tiga minggu. Ia dua kali bertanya tentang waktu pengiriman."
+        },
+        {
+          "label": "Apa yang perlu diantisipasi",
+          "text": "Harga akan dibahas, karena mereka membayar lebih murah sekarang. Pengiriman adalah tempat Anda menang."
+        },
+        {
+          "label": "Apa yang perlu dibawa",
+          "text": "Catatan pengiriman Anda dan dua pelanggan yang bisa ia hubungi."
+        }
+      ],
+      "source": "Ditulis oleh agen dari seluruh percakapan dan riset yang dilakukannya sendiri."
+    },
+    "after": "Tenaga penjualan Anda mengerjakan bagian yang hanya bisa dilakukan manusia: pertemuan."
+  },
+  "control": {
+    "kicker": "Anda tetap memegang kendali",
+    "title": "Tidak ada yang disampaikan atas nama Anda tanpa persetujuan Anda.",
+    "text": "Agen bekerja untuk tim penjualan Anda, di tempat yang memungkinkan orang-orang Anda melihat semua yang mereka lakukan.",
+    "points": [
+      "Anda menyetujui pendekatan dan setiap penawaran sebelum dikirim.",
+      "Setiap pesan yang dikirim dan diterima agen tercatat untuk tim Anda.",
+      "Pembeli yang meminta berbicara dengan manusia akan dilayani manusia, lengkap dengan seluruh riwayatnya."
+    ]
+  },
+  "cases": {
+    "kicker": "Di bisnis Anda",
+    "title": "Berfungsi di industri apa pun.",
+    "text": "Agen perlu tahu dua hal: apa yang Anda jual dan siapa pembelinya. Beberapa contoh:",
+    "items": {
+      "tenders": {
+        "title": "Produsen yang menjual lewat tender",
+        "text": "Setiap tender publik untuk produk Anda, di setiap negara tujuan pengiriman Anda, dibaca pada hari diterbitkan."
+      },
+      "brewery": {
+        "title": "Pabrik bir",
+        "text": "Setiap pub, bar, dan restoran di negara ini yang bisa menyajikan bir Anda ditemukan, diriset, dan ditawari."
+      },
+      "architects": {
+        "title": "Studio arsitektur",
+        "text": "Setiap pemerintah daerah dan 500 perusahaan terbesar dipantau untuk proyek yang bisa Anda ikuti penawarannya."
+      },
+      "chemicals": {
+        "title": "Produsen bahan kimia",
+        "text": "Setiap pabrik yang memakai produk Anda, dan kapan kontrak pasokannya perlu diperbarui."
+      },
+      "metal": {
+        "title": "Bengkel logam lokal",
+        "text": "Setiap kontraktor, perusahaan teknik, dan pabrik dalam jarak satu jam berkendara yang memerlukan logam dipotong, ditekuk, atau dilas."
+      },
+      "yours": {
+        "title": "Bisnis Anda",
+        "text": "Tidak ada di daftar ini? Cara kerjanya sama di mana pun pembeli Anda adalah perusahaan, pemerintah daerah, atau lembaga publik.",
+        "cta": "Hubungi kami"
+      }
+    }
+  },
+  "final": {
+    "title": "Apa yang akan ditemukan agen untuk Anda?",
+    "text": "Beri tahu kami apa yang Anda jual dan siapa pembelinya. Kami akan menunjukkan apa yang akan mereka pantau dan apa yang akan diterima tim penjualan Anda.",
+    "cta": "Hubungi kami",
+    "reply": "Seseorang di tim kami membaca setiap pesan dan membalas lewat email. Anda juga bisa menulis ke <email/>.",
+    "maker": "Nessie dibuat dan dijalankan oleh UnlikeOtherAI, perusahaan Eropa. <eu>Di mana data Anda disimpan</eu>."
+  }
+}

@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Rešitve",
       "items": {
+        "newBusiness": {
+          "label": "Novi posli in stranke",
+          "summary": "Spremljamo vsak razpis in vsakega kupca na vašem trgu; vaši prodajniki dobijo dogovorjene sestanke."
+        },
         "sales": {
           "label": "Prodajni oddelek",
           "summary": "Sezname potencialnih strank, prvi stik in nadaljnja sporočila opravijo agenti; tople stike dobi vaša ekipa."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Rešitve",
+      "newBusiness": "Novi posli in stranke",
       "sales": "Prodajni oddelek",
       "crm": "CRM in komunikacijski kanali",
       "employees": "Digitalni zaposleni",

@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nysalg",
+    "lines": [
+      "Vi finder ordrerne.",
+      "Dine sælgere vinder dem."
+    ],
+    "cta": "Tal med os",
+    "how": "Se, hvordan det virker",
+    "proof": "Vi kører allerede B2B-salg på denne måde for en af Europas største bilkoncerner."
+  },
+  "why": {
+    "kicker": "Derfor virker det",
+    "title": "Det, intet salgsteam har tid til.",
+    "text": "En dygtig sælger kan følge nogle få dusin købere ordentligt. Vores agenter følger dem alle, hver dag, og glemmer aldrig at svare.",
+    "points": {
+      "tenders": {
+        "title": "Hvert udbud, samme dag det offentliggøres",
+        "text": "Offentlige portaler, kommuners hjemmesider, virksomheders indkøbssider og fagpressen, i alle lande og på alle sprog."
+      },
+      "buyers": {
+        "title": "Alle købere på dit marked",
+        "text": "Ikke et udsnit og ikke en købt liste: hver virksomhed, der kan købe af dig, med det den køber i dag og hos hvem."
+      },
+      "first": {
+        "title": "Først med svaret",
+        "text": "Når en køber beder om en pris, eller et udbud åbner, bliver et første svar skrevet samme dag, så dit team kan tjekke det, og du kan være den første, der svarer."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Sådan virker det",
+    "title": "Fra et marked til et møde i fem trin.",
+    "text": "En agent er en AI-sælger med sin egen mailadresse og sit eget telefonnummer. Vi sætter agenterne op og kører dem sammen med dit salgsteam.",
+    "steps": [
+      {
+        "title": "Du udpeger markedet",
+        "text": "Fortæl os, hvad du sælger, og hvem der køber det. Sammen vælger vi lande, købere og udbudsportaler, der skal overvåges."
+      },
+      {
+        "title": "Agenterne overvåger det",
+        "text": "Hver dag læser de nye udbud, henvendelser og nyheder fra alle købere på din liste."
+      },
+      {
+        "title": "De finder vejen ind",
+        "text": "For hver mulighed finder de ud af, hvem der beslutter, hvad der er købt før, og hvilken tilgang der har størst chance for at få svar."
+      },
+      {
+        "title": "De tager kontakt",
+        "text": "Pr. mail, sms og sociale medier, med en åbningsbesked, du har godkendt. Hvert svar besvares, og når en køber ikke svarer, skriver agenten igen."
+      },
+      {
+        "title": "Du får mødet",
+        "text": "Når en køber er klar til at tale, booker agenten mødet med din sælger og skriver brieffet."
+      }
+    ],
+    "channels": {
+      "label": "Sådan når agenterne ud til folk",
+      "email": "Mail",
+      "text": "Sms",
+      "social": "Sociale medier",
+      "soon": "Kommer snart",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonopkald"
+    },
+    "detail": "Agenterne arbejder i Nessie, det arbejdsrum, dine folk deler med dem. <sales>Se, hvordan en salgsafdeling kører i Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Det får din sælger",
+    "title": "»Jeg har et varmt lead til dig.«",
+    "text": "Køberen er interesseret, og mødet er tilbudt. Alt, agenten har lært undervejs, står i brieffet.",
+    "example": "Eksempel",
+    "thread": {
+      "label": "Beskeden, din sælger får",
+      "role": "Salgsagent",
+      "offer": "Jeg har et varmt lead til dig. Northway Group vil have en pris på næste års ordre, og deres indkøbsdirektør har sagt ja til et møde. Passer mandag kl. 10.00?",
+      "accept": "Ja. Book det.",
+      "booked": "Booket, og det står i din kalender. Brieffet er vedhæftet.",
+      "chip": "Booket: mandag kl. 10.00"
+    },
+    "brief": {
+      "title": "Mødebrief",
+      "when": "Mandag kl. 10.00",
+      "rows": [
+        {
+          "label": "Hvem du mødes med",
+          "text": "Dana Whitfield, indkøbsdirektør. Finansdirektøren godkender store ordrer."
+        },
+        {
+          "label": "Hvad de har brug for",
+          "text": "En ny leverandør til næste års ordre. Den nuværende har leveret for sent to gange."
+        },
+        {
+          "label": "Hvad der er sagt",
+          "text": "Fire mails og to sms’er over tre uger. Hun har spurgt to gange om leveringstider."
+        },
+        {
+          "label": "Hvad du kan forvente",
+          "text": "Prisen kommer på banen, fordi de betaler mindre i dag. Leveringen er der, hvor du vinder."
+        },
+        {
+          "label": "Hvad du skal have med",
+          "text": "Din leveringshistorik og to kunder, hun kan ringe til."
+        }
+      ],
+      "source": "Skrevet af agenten ud fra hele samtalen og dens egen research."
+    },
+    "after": "Din sælger tager sig af den del, kun et menneske kan: mødet."
+  },
+  "control": {
+    "kicker": "Du bestemmer stadig",
+    "title": "Intet bliver sagt i dit navn uden din accept.",
+    "text": "Agenterne arbejder for dit salgsteam, et sted hvor dine folk kan se alt, hvad de gør.",
+    "points": [
+      "Du godkender tilgangen og hvert tilbud, før det går ud.",
+      "Hver besked, agenterne sender og modtager, er registreret for dit team.",
+      "En køber, der beder om et menneske, får et, med hele historikken."
+    ]
+  },
+  "cases": {
+    "kicker": "I din virksomhed",
+    "title": "Det virker i alle brancher.",
+    "text": "Agenterne skal vide to ting: hvad du sælger, og hvem der køber det. Nogle eksempler:",
+    "items": {
+      "tenders": {
+        "title": "En producent, der sælger via udbud",
+        "text": "Hvert offentligt udbud på det, du producerer, i hvert land du leverer til, læst samme dag det offentliggøres."
+      },
+      "brewery": {
+        "title": "Et bryggeri",
+        "text": "Hver pub, bar og restaurant i landet, der kunne skænke din øl, bliver fundet, undersøgt og fået tilbudt den."
+      },
+      "architects": {
+        "title": "Et arkitektfirma",
+        "text": "Alle kommuner og de 500 største virksomheder overvåges for projekter, du kan byde på."
+      },
+      "chemicals": {
+        "title": "En kemikalieproducent",
+        "text": "Hver fabrik, der bruger det, du producerer, og datoen, hvor dens leveringsaftale skal fornyes."
+      },
+      "metal": {
+        "title": "Et lokalt metalværksted",
+        "text": "Hver entreprenør, ingeniørvirksomhed og fabrik inden for en times kørsel, der skal have metal skåret, bøjet eller svejset."
+      },
+      "yours": {
+        "title": "Din virksomhed",
+        "text": "Er du ikke på listen? Det virker på samme måde, uanset om dine købere er virksomheder, kommuner eller offentlige organer.",
+        "cta": "Tal med os"
+      }
+    }
+  },
+  "final": {
+    "title": "Hvad ville agenterne finde til dig?",
+    "text": "Fortæl os, hvad du sælger, og hvem der køber det. Vi viser dig, hvad de ville overvåge, og hvad dine sælgere ville få.",
+    "cta": "Tal med os",
+    "reply": "Et menneske på vores team læser hver besked og svarer pr. mail. Du kan også skrive til <email/>.",
+    "maker": "Nessie er bygget og drevet af UnlikeOtherAI, en europæisk virksomhed. <eu>Hvor dine data ligger</eu>."
+  }
+}
