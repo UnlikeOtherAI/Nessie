@@ -46,7 +46,6 @@ type MailboxDiscoveryResolutionProps = {
 /** One failure, one plain sentence, and the raw evidence folded away under it. */
 const ResolutionError = ({
   error,
-  googleAppPassword = false,
   technicalDetails,
 }: {
   error: string | null
@@ -88,6 +87,7 @@ const AppPasswordGuidance = ({ result }: { result: MailboxDiscoveryResult }) => 
 export const MailboxDiscoveryResolution = ({
   address,
   error,
+  googleAppPassword = false,
   label,
   onBack,
   onClose,
