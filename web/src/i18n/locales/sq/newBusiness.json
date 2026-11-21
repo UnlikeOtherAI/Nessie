@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Klientë të rinj",
+    "lines": [
+      "Ne gjejmë porositë.",
+      "Shitësit tuaj i fitojnë."
+    ],
+    "cta": "Na shkruani",
+    "how": "Shihni si funksionon",
+    "proof": "Tashmë i drejtojmë shitjet B2B në këtë mënyrë për një nga grupet më të mëdha të makinave në Evropë."
+  },
+  "why": {
+    "kicker": "Pse funksionon",
+    "title": "Ajo për të cilën asnjë ekip shitjesh nuk ka kohë të mjaftueshme.",
+    "text": "Një shitës i mirë mund të ndjekë me kujdes disa dhjetëra blerës. Agjentët tanë i ndjekin të gjithë, çdo ditë, dhe nuk harrojnë kurrë të përgjigjen.",
+    "points": {
+      "tenders": {
+        "title": "Çdo tender, ditën që publikohet",
+        "text": "Portalet qeveritare, faqet e bashkive, faqet e prokurimit të kompanive dhe shtypi i specializuar, në çdo vend dhe në çdo gjuhë."
+      },
+      "buyers": {
+        "title": "Çdo blerës në tregun tuaj",
+        "text": "Jo një mostër dhe jo një listë e blerë: çdo kompani që mund të blejë prej jush, me atë që blen sot dhe nga kush."
+      },
+      "first": {
+        "title": "Të parët me përgjigje",
+        "text": "Kur një blerës kërkon çmim ose hapet një tender, përgatitet po atë ditë një përgjigje e parë që ekipi juaj e kontrollon. Kështu mund të jeni të parët që përgjigjeni."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Si funksionon",
+    "title": "Nga tregu te takimi, në pesë hapa.",
+    "text": "Një agjent është një shitës IA me adresën e vet të emailit dhe numrin e vet të telefonit. Ne i konfigurojmë agjentët dhe i drejtojmë bashkë me ekipin tuaj të shitjeve.",
+    "steps": [
+      {
+        "title": "Ju përcaktoni tregun",
+        "text": "Na tregoni çfarë shisni dhe kush e blen. Bashkë zgjedhim vendet, blerësit dhe portalet e tenderëve që do të ndiqen."
+      },
+      {
+        "title": "Agjentët e ndjekin",
+        "text": "Çdo ditë lexojnë tenderët e rinj, kërkesat dhe lajmet nga çdo blerës në listën tuaj."
+      },
+      {
+        "title": "Gjejnë rrugën e hyrjes",
+        "text": "Për çdo mundësi zbulojnë kush vendos, çfarë është blerë më parë dhe qasjen që ka më shumë gjasa të marrë përgjigje."
+      },
+      {
+        "title": "Bëjnë kontaktin",
+        "text": "Me email, SMS dhe rrjete sociale, duke filluar me një mesazh që e keni miratuar. Çdo përgjigje merr përgjigje, ndërsa kujt i hesht i shkruhet sërish."
+      },
+      {
+        "title": "Ju merrni takimin",
+        "text": "Kur blerësi është gati të flasë, agjenti cakton takimin me shitësin tuaj dhe shkruan përmbledhjen."
+      }
+    ],
+    "channels": {
+      "label": "Si i arrijnë agjentët njerëzit",
+      "email": "Email",
+      "text": "SMS",
+      "social": "Rrjete sociale",
+      "soon": "Së shpejti",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonata"
+    }
+  },
+  "handover": {
+    "kicker": "Çfarë merr shitësi juaj",
+    "title": "“Kam për ju një kontakt të ngrohtë.”",
+    "text": "Blerësi është i interesuar dhe takimi është propozuar. Gjithçka që agjenti mësoi gjatë rrugës është në përmbledhje.",
+    "example": "Shembull",
+    "thread": {
+      "label": "Mesazhi që merr shitësi juaj",
+      "role": "Agjent shitjesh",
+      "offer": "Kam për ju një kontakt të ngrohtë. Northway Group kërkon çmim për porosinë e vitit tjetër dhe drejtoresha e tyre e blerjeve ka pranuar një takim. Ju përshtatet e hëna në orën 10:00?",
+      "accept": "Po. Caktojeni.",
+      "booked": "U caktua dhe është në kalendarin tuaj. Përmbledhja është e bashkëngjitur.",
+      "chip": "Caktuar: e hëna në orën 10:00"
+    },
+    "brief": {
+      "title": "Përmbledhja e takimit",
+      "when": "E hëna në orën 10:00",
+      "rows": [
+        {
+          "label": "Me kë takoheni",
+          "text": "Dana Whitfield, drejtoreshë e blerjeve. Porositë e mëdha i miraton drejtori financiar."
+        },
+        {
+          "label": "Çfarë u duhet",
+          "text": "Një furnizues i ri për porosinë e vitit tjetër. Furnizuesi aktual ka vonuar dy herë."
+        },
+        {
+          "label": "Çfarë është thënë",
+          "text": "Katër email dhe dy SMS në tri javë. Ajo ka pyetur dy herë për afatet e dorëzimit."
+        },
+        {
+          "label": "Çfarë të prisni",
+          "text": "Do të flitet për çmimin, sepse sot paguajnë më pak. Në afatet e dorëzimit mund të fitoni."
+        },
+        {
+          "label": "Çfarë të merrni me vete",
+          "text": "Historikun tuaj të dorëzimeve dhe dy klientë që ajo mund t’i telefonojë."
+        }
+      ],
+      "source": "E ka shkruar agjenti nga e gjithë biseda dhe kërkimi i vet."
+    },
+    "after": "Shitësi juaj bën pjesën që e bën vetëm një person: takimin."
+  },
+  "control": {
+    "kicker": "Kontrolli mbetet i juaji",
+    "title": "Asgjë nuk thuhet në emrin tuaj pa pëlqimin tuaj.",
+    "text": "Agjentët punojnë për ekipin tuaj të shitjeve, në një vend ku njerëzit tuaj shohin gjithçka që bëjnë.",
+    "points": [
+      "Ju miratoni qasjen dhe çdo ofertë përpara se të dalë.",
+      "Çdo mesazh që dërgojnë dhe marrin agjentët regjistrohet për ekipin tuaj.",
+      "Një blerës që kërkon një person e merr, me gjithë historikun."
+    ],
+    "note": "Agjentët punojnë në Nessie, hapësirën që njerëzit tuaj e ndajnë me ta. <sales>Shihni si funksionon një departament shitjesh në Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "Në biznesin tuaj",
+    "title": "Funksionon në çdo industri.",
+    "text": "Agjentët duhet të dinë dy gjëra: çfarë shisni dhe kush e blen. Disa shembuj:",
+    "items": {
+      "tenders": {
+        "title": "Një prodhues që shet me tendera",
+        "text": "Çdo tender publik për atë që prodhoni, në çdo vend ku dorëzoni, lexohet ditën që publikohet."
+      },
+      "brewery": {
+        "title": "Një birrari",
+        "text": "Çdo pub, bar dhe restorant në vend që mund ta shërbejë birrën tuaj gjendet, hulumtohet dhe i ofrohet."
+      },
+      "architects": {
+        "title": "Një studio arkitekture",
+        "text": "Çdo bashki dhe 500 kompanitë më të mëdha ndiqen për projekte për të cilat mund të konkurroni."
+      },
+      "chemicals": {
+        "title": "Një prodhues kimikatesh",
+        "text": "Çdo fabrikë që përdor atë që prodhoni dhe data kur i skadon kontrata e furnizimit."
+      },
+      "metal": {
+        "title": "Një punishte metali vendore",
+        "text": "Çdo ndërtues, firmë inxhinierike dhe fabrikë brenda një ore udhëtimi që ka nevojë për metal të prerë, të përkulur ose të salduar."
+      },
+      "yours": {
+        "title": "Biznesi juaj",
+        "text": "Nuk jeni në këtë listë? Funksionon njësoj kudo që blerësit tuaj janë kompani, bashki ose institucione publike.",
+        "cta": "Na shkruani"
+      }
+    }
+  },
+  "final": {
+    "title": "Çfarë do të gjenin agjentët për ju?",
+    "text": "Na tregoni çfarë shisni dhe kush e blen. Do t’ju tregojmë çfarë do të ndiqnin dhe çfarë do të merrnin shitësit tuaj.",
+    "cta": "Na shkruani",
+    "reply": "Çdo mesazh e lexon një person i ekipit tonë dhe përgjigjet me email. Mund të shkruani edhe te <email/>.",
+    "maker": "Nessie është ndërtuar dhe drejtohet nga UnlikeOtherAI, një kompani evropiane. <eu>Ku ruhen të dhënat tuaja</eu>."
+  }
+}

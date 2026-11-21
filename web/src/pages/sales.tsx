@@ -62,6 +62,7 @@ export const SalesPage = () => {
           text={copy.see.text}
         />
       </p>
+      <p><Rich tags={linkTags({ newBusiness: '/new-business' })} text={copy.see.done} /></p>
       <p><Button href={contactUrl}>{copy.see.cta}</Button></p>
     </>
   )

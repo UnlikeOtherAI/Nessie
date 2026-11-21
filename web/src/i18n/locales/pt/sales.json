@@ -51,6 +51,7 @@
   "see": {
     "title": "Veja no seu ramo",
     "text": "A página das <brewery>cervejarias</brewery> segue uma estratégia centrada no texto em todos os pubs do país; as páginas dos <architects>ateliers de arquitetura</architects> e das <builders>construtoras</builders> acompanham câmaras e concursos; a página de <recruiters>recrutamento</recruiters> recolhe candidatos durante a noite. Os mesmos mecanismos funcionam no <crm>CRM, nos números de telefone e nas caixas de correio partilhadas</crm>.",
+    "done": "Prefere que o façamos consigo? <newBusiness>Veja como encontramos os negócios e entregamos as reuniões aos seus vendedores</newBusiness>.",
     "cta": "Pedir um convite"
   }
 }

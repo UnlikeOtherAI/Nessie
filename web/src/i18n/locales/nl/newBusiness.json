@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Acquisitie",
+    "lines": [
+      "Wij vinden de opdrachten.",
+      "Jouw verkopers winnen ze."
+    ],
+    "cta": "Neem contact op",
+    "how": "Zo werkt het",
+    "proof": "Wij draaien de B2B-verkoop op deze manier al voor een van de grootste autoconcerns van Europa."
+  },
+  "why": {
+    "kicker": "Waarom het werkt",
+    "title": "Waar geen verkoopteam de tijd voor heeft.",
+    "text": "Een goede verkoper kan een paar dozijn kopers echt goed volgen. Onze agents volgen ze allemaal, elke dag, en vergeten nooit terug te schrijven.",
+    "points": {
+      "tenders": {
+        "title": "Elke aanbesteding, op de dag van publicatie",
+        "text": "Overheidsportalen, websites van gemeenten, inkooppagina’s van bedrijven en vakbladen, in elk land en elke taal."
+      },
+      "buyers": {
+        "title": "Elke koper in jouw markt",
+        "text": "Geen steekproef en geen gekochte lijst: elk bedrijf dat bij jou zou kunnen kopen, met wat het nu inkoopt en bij wie."
+      },
+      "first": {
+        "title": "Als eerste met een antwoord",
+        "text": "Vraagt een koper om een prijs of start een aanbesteding, dan staat er dezelfde dag een eerste reactie klaar die je team kan nakijken. Zo ben jij de eerste die antwoordt."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Zo werkt het",
+    "title": "Van markt naar gesprek, in vijf stappen.",
+    "text": "Een agent is een AI-verkoper met een eigen e-mailadres en telefoonnummer. Wij richten de agents in en laten ze samen met je verkoopteam werken.",
+    "steps": [
+      {
+        "title": "Jij noemt de markt",
+        "text": "Vertel ons wat je verkoopt en wie het koopt. Samen kiezen we de landen, de kopers en de aanbestedingsportalen die we volgen."
+      },
+      {
+        "title": "De agents volgen de markt",
+        "text": "Elke dag lezen ze de nieuwe aanbestedingen, de aanvragen en het nieuws van elke koper op je lijst."
+      },
+      {
+        "title": "Ze vinden de weg naar binnen",
+        "text": "Bij elke kans zoeken ze uit wie beslist, wat eerder is ingekocht en welke aanpak de meeste kans op antwoord geeft."
+      },
+      {
+        "title": "Ze nemen contact op",
+        "text": "Per e-mail, sms en sociale media, met een openingsbericht dat jij hebt goedgekeurd. Op elk antwoord volgt een reactie en wie niet reageert, krijgt een vervolgbericht."
+      },
+      {
+        "title": "Jij krijgt het gesprek",
+        "text": "Zodra een koper wil praten, plant de agent het gesprek met jouw verkoper in en schrijft de briefing."
+      }
+    ],
+    "channels": {
+      "label": "Hoe de agents mensen bereiken",
+      "email": "E-mail",
+      "text": "Sms",
+      "social": "Sociale media",
+      "soon": "Binnenkort",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefoongesprekken"
+    }
+  },
+  "handover": {
+    "kicker": "Wat jouw verkoper krijgt",
+    "title": "„Ik heb een warme lead voor je.”",
+    "text": "De koper is geïnteresseerd en het gesprek is aangeboden. Alles wat de agent onderweg heeft geleerd, staat in de briefing.",
+    "example": "Voorbeeld",
+    "thread": {
+      "label": "Het bericht dat jouw verkoper krijgt",
+      "role": "Verkoopagent",
+      "offer": "Ik heb een warme lead voor je. Northway Group wil een prijs voor de bestelling van volgend jaar en hun inkoopdirecteur heeft ingestemd met een gesprek. Kun je maandag om 10:00?",
+      "accept": "Ja. Plan het in.",
+      "booked": "Ingepland en in je agenda gezet. De briefing zit erbij.",
+      "chip": "Ingepland: maandag om 10:00"
+    },
+    "brief": {
+      "title": "Briefing voor het gesprek",
+      "when": "Maandag om 10:00",
+      "rows": [
+        {
+          "label": "Met wie je afspreekt",
+          "text": "Dana Whitfield, inkoopdirecteur. De financieel directeur tekent grote bestellingen af."
+        },
+        {
+          "label": "Wat ze nodig hebben",
+          "text": "Een nieuwe leverancier voor de bestelling van volgend jaar. De huidige leverde twee keer te laat."
+        },
+        {
+          "label": "Wat er is besproken",
+          "text": "Vier e-mails en twee sms’jes in drie weken. Zij vroeg twee keer naar de levertijden."
+        },
+        {
+          "label": "Wat je kunt verwachten",
+          "text": "De prijs komt aan bod, want ze betalen nu minder. Op levering win je."
+        },
+        {
+          "label": "Wat je meeneemt",
+          "text": "Je leverprestaties en twee klanten die zij kan bellen."
+        }
+      ],
+      "source": "Geschreven door de agent op basis van het hele gesprek en eigen onderzoek."
+    },
+    "after": "Jouw verkoper doet het deel dat alleen een mens kan: het gesprek."
+  },
+  "control": {
+    "kicker": "Jij houdt de regie",
+    "title": "Er wordt niets in jouw naam gezegd zonder jouw akkoord.",
+    "text": "De agents werken voor je verkoopteam, op een plek waar je mensen alles kunnen zien wat ze doen.",
+    "points": [
+      "Jij keurt de aanpak en elk aanbod goed voordat het de deur uitgaat.",
+      "Elk bericht dat de agents sturen en ontvangen, wordt voor je team vastgelegd.",
+      "Een koper die om een mens vraagt, krijgt er een, met de hele geschiedenis."
+    ],
+    "note": "De agents werken in Nessie, de werkruimte die je mensen met hen delen. <sales>Lees hoe een verkoopafdeling werkt in Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "In jouw bedrijf",
+    "title": "Het werkt in elke sector.",
+    "text": "De agents moeten twee dingen weten: wat je verkoopt en wie het koopt. Enkele voorbeelden:",
+    "items": {
+      "tenders": {
+        "title": "Een fabrikant die via aanbestedingen verkoopt",
+        "text": "Elke openbare aanbesteding voor wat jij maakt, in elk land waar je levert, gelezen op de dag van publicatie."
+      },
+      "brewery": {
+        "title": "Een brouwerij",
+        "text": "Elke kroeg, bar en elk restaurant in het land dat jouw bier zou kunnen schenken, wordt gevonden, onderzocht en benaderd."
+      },
+      "architects": {
+        "title": "Een architectenbureau",
+        "text": "Elke gemeente en de 500 grootste bedrijven worden gevolgd op projecten waarvoor jij kunt inschrijven."
+      },
+      "chemicals": {
+        "title": "Een chemieproducent",
+        "text": "Elke fabriek die gebruikt wat jij maakt, en de datum waarop haar leveringscontract verlengd moet worden."
+      },
+      "metal": {
+        "title": "Een lokaal metaalbedrijf",
+        "text": "Elke aannemer, technisch bureau en fabriek binnen een uur rijden die metaal gesneden, gebogen of gelast nodig heeft."
+      },
+      "yours": {
+        "title": "Jouw bedrijf",
+        "text": "Staat het er niet bij? Het werkt hetzelfde overal waar je kopers bedrijven, gemeenten of overheidsinstanties zijn.",
+        "cta": "Neem contact op"
+      }
+    }
+  },
+  "final": {
+    "title": "Wat zouden de agents voor jou vinden?",
+    "text": "Vertel ons wat je verkoopt en wie het koopt. Wij laten zien wat ze zouden volgen en wat jouw verkopers zouden krijgen.",
+    "cta": "Neem contact op",
+    "reply": "Een mens van ons team leest elk bericht en antwoordt per e-mail. Je kunt ook schrijven naar <email/>.",
+    "maker": "Nessie wordt gebouwd en beheerd door UnlikeOtherAI, een Europees bedrijf. <eu>Waar je gegevens staan</eu>."
+  }
+}

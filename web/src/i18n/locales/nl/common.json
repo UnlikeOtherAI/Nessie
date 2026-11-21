@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Oplossingen",
       "items": {
+        "newBusiness": {
+          "label": "Nieuwe opdrachten winnen",
+          "summary": "Wij volgen elke aanbesteding en koper in jouw markt; jouw verkopers krijgen geplande gesprekken."
+        },
         "sales": {
           "label": "Verkoopafdeling",
           "summary": "Leadlijsten, eerste contact en opvolging door agents; warme leads naar je mensen."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Oplossingen",
+      "newBusiness": "Nieuwe opdrachten winnen",
       "sales": "Verkoopafdeling",
       "crm": "CRM en klantkanalen",
       "employees": "Digitale medewerkers",

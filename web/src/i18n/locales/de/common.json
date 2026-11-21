@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Lösungen",
       "items": {
+        "newBusiness": {
+          "label": "Neukunden und Aufträge",
+          "summary": "Wir beobachten jede Ausschreibung und jeden Käufer in Ihrem Markt; Ihr Vertrieb bekommt fertige Termine."
+        },
         "sales": {
           "label": "Vertriebsabteilung",
           "summary": "Lead-Listen, Erstkontakt und Nachfassen übernehmen Agenten; warme Leads gehen an Ihre Leute."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Lösungen",
+      "newBusiness": "Neukunden und Aufträge",
       "sales": "Vertriebsabteilung",
       "crm": "CRM und Kundenkanäle",
       "employees": "Digitale Mitarbeitende",

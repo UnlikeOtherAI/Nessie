@@ -51,6 +51,7 @@
   "see": {
     "title": "Voyez-le dans votre métier",
     "text": "La page <brewery>brasserie</brewery> suit une stratégie fondée sur le SMS pour chaque bar du pays ; les pages <architects>cabinet d’architecture</architects> et <builders>entreprise du bâtiment</builders> surveillent les collectivités et les appels d’offres ; la page <recruiters>recrutement</recruiters> recherche des candidats pendant la nuit. Les mêmes mécanismes fonctionnent avec le <crm>CRM, les numéros de téléphone et les boîtes partagées</crm>.",
+    "done": "Vous préférez que nous le fassions avec vous ? <newBusiness>Voyez comment nous trouvons les marchés et fixons des rendez-vous à vos commerciaux</newBusiness>.",
     "cta": "Demander une invitation"
   }
 }

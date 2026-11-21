@@ -51,6 +51,7 @@
   "see": {
     "title": "Vaata seda oma ala juures",
     "text": "<brewery>õllevabriku</brewery> leht järgib tekstisõnumitel põhinevat strateegiat kõigis riigi pubides; <architects>arhitektuuribüroo</architects> ja <builders>ehitaja</builders> lehed jälgivad nõukogusid ja hankeid; <recruiters>personalivärbamise</recruiters> leht hangib kandidaate öö jooksul. Samad mehhanismid töötavad <crm>CRM-i, telefoninumbrite ja jagatud postkastide</crm> peal.",
+    "done": "Kas eelistad, et teeme seda koos sinuga? <newBusiness>Vaata, kuidas leiame tellimused ja toome sinu müügiinimestele kohtumised</newBusiness>.",
     "cta": "Taotle kutset"
   }
 }

@@ -51,6 +51,7 @@
   "see": {
     "title": "Mira cómo funciona en tu sector",
     "text": "La página de <brewery>cervecería</brewery> sigue una estrategia de texto primero en cada bar del país; las páginas de <architects>estudio de arquitectura</architects> y <builders>constructora</builders> vigilan consejos y licitaciones; la página de <recruiters>reclutamiento</recruiters> busca candidatos durante la noche. Los mismos mecanismos funcionan sobre el <crm>CRM, los números de teléfono y los buzones compartidos</crm>.",
+    "done": "¿Prefieres que lo gestionemos contigo? <newBusiness>Mira cómo encontramos los pedidos y damos a tu equipo comercial las reuniones</newBusiness>.",
     "cta": "Solicitar una invitación"
   }
 }

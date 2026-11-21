@@ -51,6 +51,7 @@
   "see": {
     "title": "Sjáðu hvernig þetta nýtist í þinni atvinnugrein",
     "text": "<brewery>Brugghússíðan</brewery> fylgir stefnu þar sem textaskilaboð eru send fyrst til allra kráa á landinu; <architects>arkitektastofu-</architects> og <builders>byggingarfyrirtækjasíðurnar</builders> fylgjast með sveitarfélögum og útboðum; <recruiters>ráðningarsíðan</recruiters> finnur umsækjendur yfir nótt. Sömu aðferðir virka með <crm>CRM-kerfinu, símanúmerum og sameiginlegum pósthólfum</crm>.",
+    "done": "Viltu frekar að við rekum þetta með þér? <newBusiness>Sjáðu hvernig við finnum verkefnin og afhendum sölufólkinu þínu fundina</newBusiness>.",
     "cta": "Biðja um boð"
   }
 }

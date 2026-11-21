@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Uued kliendid ja tellimused",
+      "title": "Leiame tellimused. Sinu müügiinimesed võidavad need.",
+      "summary": "Meie tehisintellekti müügiagendid jälgivad iga hanget ja iga ostjat sinu turul, võtavad ühendust, teevad järelkontakte ja panevad kohtumise paika. Sinu müügiinimene tuleb kohtumisele täieliku lühiülevaatega."
+    },
     "sales": {
       "navLabel": "Müügiosakond",
       "title": "Teie müügiosakond, kus agendid teevad eeltöö",

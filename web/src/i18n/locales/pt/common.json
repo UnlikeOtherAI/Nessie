@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Soluções",
       "items": {
+        "newBusiness": {
+          "label": "Conquistar novos negócios",
+          "summary": "Acompanhamos todos os concursos e compradores do seu mercado; os seus vendedores recebem reuniões marcadas."
+        },
         "sales": {
           "label": "Departamento comercial",
           "summary": "Listas de potenciais clientes, primeiro contacto e seguimentos feitos por agentes; as oportunidades mais quentes passam para a sua equipa."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Soluções",
+      "newBusiness": "Conquistar novos negócios",
       "sales": "Departamento comercial",
       "crm": "CRM e canais de clientes",
       "employees": "Colaboradores digitais",

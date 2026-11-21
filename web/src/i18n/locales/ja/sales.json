@@ -51,6 +51,7 @@
   "see": {
     "title": "業種ごとの例を見る",
     "text": "<brewery>醸造所</brewery>のページは、国内のすべてのパブを対象に、テキストを優先した戦略に従います。<architects>建築事務所</architects>と<builders>建設会社</builders>のページは、自治体と入札を監視します。<recruiters>人材紹介</recruiters>のページは、夜間に候補者を探します。同じ仕組みは、<crm>CRM、電話番号、共有メールボックス</crm>でも動いています。",
+    "done": "私たちと一緒に運用するほうがよいですか？<newBusiness>案件の見つけ方と、営業担当者への商談の引き継ぎ方をご覧ください</newBusiness>。",
     "cta": "招待をリクエストする"
   }
 }

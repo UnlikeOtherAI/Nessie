@@ -19,6 +19,7 @@ import './i18n/language.css'
 import './home/region-badge.css'
 import './pages/download/download.css'
 import './pages/dictation.css'
+import './pages/new-business/new-business.css'
 
 // Windows draws flag emoji as two letters; this adds a flag-only font there.
 polyfillCountryFlagEmojis('Twemoji Country Flags', flagFont)

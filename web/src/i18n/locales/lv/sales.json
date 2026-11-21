@@ -51,6 +51,7 @@
   "see": {
     "title": "Skatiet to savā nozarē",
     "text": "Lapa <brewery>alus darītava</brewery> seko stratēģijai, kas sākas ar īsziņām katram krogam valstī; lapas <architects>arhitektūras birojam</architects> un <builders>celtniekam</builders> novēro pašvaldības un iepirkumus; lapa <recruiters>personāla atlase</recruiters> meklē dažās naktīs. Tie paši mehānismi darbojas uz <crm>CRM, tālruņa numuriem un koplietotām pastkastēm</crm>.",
+    "done": "Vai vēlaties, lai to darām kopā ar jums? <newBusiness>Skatiet, kā mēs atrodam pasūtījumus un nododam pārdevējiem tikšanās</newBusiness>.",
     "cta": "Pieprasīt uzaicinājumu"
   }
 }
