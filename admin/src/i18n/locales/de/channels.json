@@ -1243,7 +1243,7 @@
       "limit": "Dieser Channel hat {{max}} Webhooks, mehr sind nicht möglich. Löschen Sie einen, um einen weiteren hinzuzufügen.",
       "add": "Webhook hinzufügen",
       "name": "Name",
-      "namePlaceholder": "Sentry",
+      "namePlaceholder": "Sentry, Grafana…",
       "nameHelp": "Wird als Absender jeder Nachricht angezeigt, die der Webhook postet.",
       "create": "Webhook erstellen",
       "createFailed": "Der Webhook konnte nicht erstellt werden.",

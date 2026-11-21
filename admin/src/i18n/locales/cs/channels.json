@@ -1245,7 +1245,7 @@
       "limit": "Tento kanál má {{max}} webhooků, víc mít nemůže. Smažte jeden, abyste mohli přidat další.",
       "add": "Přidat webhook",
       "name": "Název",
-      "namePlaceholder": "Sentry",
+      "namePlaceholder": "Sentry, Grafana…",
       "nameHelp": "Zobrazuje se jako odesílatel každé zprávy, kterou webhook pošle.",
       "create": "Vytvořit webhook",
       "createFailed": "Webhook se nepodařilo vytvořit.",

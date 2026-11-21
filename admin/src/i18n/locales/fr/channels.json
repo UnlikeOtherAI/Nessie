@@ -1243,7 +1243,7 @@
       "limit": "Ce canal a {{max}} webhooks, le maximum possible. Supprimez-en un pour en ajouter un autre.",
       "add": "Ajouter un webhook",
       "name": "Nom",
-      "namePlaceholder": "Sentry",
+      "namePlaceholder": "Sentry, Grafana…",
       "nameHelp": "Affiché comme expéditeur de chaque message publié par le webhook.",
       "create": "Créer le webhook",
       "createFailed": "Impossible de créer le webhook.",
