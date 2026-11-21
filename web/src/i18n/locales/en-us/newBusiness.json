@@ -62,7 +62,8 @@
       "soon": "Coming soon",
       "whatsapp": "WhatsApp",
       "calls": "Phone calls"
-    }
+    },
+    "detail": "The agents work in Nessie, the workspace your people share with them. <sales>See how a sales department runs in Nessie</sales>."
   },
   "handover": {
     "kicker": "What your salesperson gets",
@@ -114,8 +115,7 @@
       "You approve the approach and every offer before it goes out.",
       "Every message the agents send and receive is on record for your team.",
       "A buyer who asks for a person gets one, with the whole history."
-    ],
-    "note": "The agents work in Nessie, the workspace your people share with them. <sales>See how a sales department runs in Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "In your business",

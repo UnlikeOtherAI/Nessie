@@ -64,13 +64,22 @@
   padding-bottom: 96px;
 }
 
-.n-nb-note a {
+/* Under the five steps: where the agents work, and the article that shows each step in detail. */
+.n-nb-detail {
+  max-width: 760px;
+  margin-top: 24px;
+  color: var(--n-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.n-nb-detail a {
   color: var(--n-sea);
   font-weight: 600;
   text-decoration: none;
 }
 
-.n-nb-note a:hover {
+.n-nb-detail a:hover {
   text-decoration: underline;
 }
 

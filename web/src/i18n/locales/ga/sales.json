@@ -1,4 +1,5 @@
 {
+  "managed": "An mb’fhearr leat go reáchtálfaimis é in éineacht leat? <newBusiness>Féach conas a fhaighimid an obair agus a chuirimid cruinnithe ar fáil do do dhíoltóirí</newBusiness>.",
   "intro": [
     "Ní díolachán atá i bformhór lae díolacháin. Is é atá ann ná an liosta a thógáil, an chéad teachtaireacht a scríobh, cuimhneamh leanúint ar aghaidh, agus a fháil amach cad a dhéanann an chuideachta sula dtéitear ar an nglao. Déanann gníomhairí Nessie an chuid sin. Coinníonn do dhíoltóirí an chuid a theastaíonn duine d’aon ghnó: an comhrá le duine atá réidh.",
     "Sin an fáth nach sábháil amháin é seo. Teagmhaíonn foireann nach ndéanann a cuid oibre coise féin níos mó leads te i lá ná mar a rinne sí roimhe seo i seachtain, agus iompaíonn lead te a leanann ar aghaidh in am. Coinnigh d’fhoireann díolacháin; tabhair gníomhairí di; féach ar líon na gcomhrán ag ardú."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Féach air i do thrádsa",
     "text": "Leanann leathanach an <brewery>bhiorra</brewery> straitéis atá bunaithe ar théacs ar gach tábhairne sa tír; leanann leathanaigh an <architects>stiúideo ailtireachta</architects> agus an <builders>tógálaí</builders> comhairlí agus tairiscintí; scanann leathanach an <recruiters>earcaíochta</recruiters> thar oíche. Ritheann na meicníochtaí céanna ar an <crm>CRM, uimhreacha gutháin agus boscaí poist comhroinnte</crm>.",
-    "done": "An mb’fhearr leat go reáchtálfaimis é in éineacht leat? <newBusiness>Féach conas a fhaighimid an obair agus a chuirimid cruinnithe ar fáil do do dhíoltóirí</newBusiness>.",
     "cta": "Iarr cuireadh"
   }
 }

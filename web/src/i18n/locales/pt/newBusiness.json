@@ -62,7 +62,8 @@
       "soon": "Brevemente",
       "whatsapp": "WhatsApp",
       "calls": "Chamadas telefónicas"
-    }
+    },
+    "detail": "Os agentes trabalham no Nessie, o espaço de trabalho que as suas pessoas partilham com eles. <sales>Veja como funciona um departamento comercial no Nessie</sales>."
   },
   "handover": {
     "kicker": "O que o seu vendedor recebe",
@@ -114,8 +115,7 @@
       "Aprova a abordagem e todas as propostas antes de saírem.",
       "Todas as mensagens que os agentes enviam e recebem ficam registadas para a sua equipa.",
       "Um comprador que peça uma pessoa recebe-a, com todo o historial."
-    ],
-    "note": "Os agentes trabalham no Nessie, o espaço de trabalho que as suas pessoas partilham com eles. <sales>Veja como funciona um departamento comercial no Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Na sua empresa",

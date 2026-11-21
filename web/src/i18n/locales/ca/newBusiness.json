@@ -62,7 +62,8 @@
       "soon": "Properament",
       "whatsapp": "WhatsApp",
       "calls": "Trucades de telèfon"
-    }
+    },
+    "detail": "Els agents treballen a Nessie, l’espai de treball que la teva gent comparteix amb ells. <sales>Mira com funciona un departament de vendes a Nessie</sales>."
   },
   "handover": {
     "kicker": "El que rep el teu venedor",
@@ -114,8 +115,7 @@
       "Aproves l’enfocament i cada oferta abans que surti.",
       "Cada missatge que els agents envien i reben queda registrat per al teu equip.",
       "Un comprador que demana parlar amb una persona la té, amb tot l’historial."
-    ],
-    "note": "Els agents treballen a Nessie, l’espai de treball que la teva gent comparteix amb ells. <sales>Mira com funciona un departament de vendes a Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Al teu negoci",

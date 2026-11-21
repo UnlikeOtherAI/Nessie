@@ -62,7 +62,8 @@
       "soon": "Bientôt",
       "whatsapp": "WhatsApp",
       "calls": "Appels téléphoniques"
-    }
+    },
+    "detail": "Les agents travaillent dans Nessie, l’espace que vos collaborateurs partagent avec eux. <sales>Voyez comment un service commercial fonctionne dans Nessie</sales>."
   },
   "handover": {
     "kicker": "Ce que reçoit votre commercial",
@@ -114,8 +115,7 @@
       "Vous approuvez l’approche et chaque offre avant son envoi.",
       "Chaque message envoyé et reçu par les agents est conservé pour votre équipe.",
       "Un acheteur qui demande une personne en obtient une, avec tout l’historique."
-    ],
-    "note": "Les agents travaillent dans Nessie, l’espace que vos collaborateurs partagent avec eux. <sales>Voyez comment un service commercial fonctionne dans Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Dans votre entreprise",

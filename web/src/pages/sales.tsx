@@ -20,6 +20,11 @@ export const SalesPage = () => {
   const copy = useCopy('sales')
   return (
     <>
+      {/* This article is how a team runs the work itself. Someone who would rather have it run with them
+          is told so before the detail starts, not after it. */}
+      <p className="n-prose-fork">
+        <Rich tags={linkTags({ newBusiness: '/new-business' })} text={copy.managed} />
+      </p>
       {copy.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
 
       <h2 id="legwork">{copy.legwork.title}</h2>
@@ -62,7 +67,6 @@ export const SalesPage = () => {
           text={copy.see.text}
         />
       </p>
-      <p><Rich tags={linkTags({ newBusiness: '/new-business' })} text={copy.see.done} /></p>
       <p><Button href={contactUrl}>{copy.see.cta}</Button></p>
     </>
   )

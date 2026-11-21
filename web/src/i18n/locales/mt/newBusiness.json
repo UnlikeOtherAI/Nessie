@@ -62,7 +62,8 @@
       "soon": "Dalwaqt",
       "whatsapp": "WhatsApp",
       "calls": "Sejħiet bit-telefon"
-    }
+    },
+    "detail": "L-aġenti jaħdmu f’Nessie, l-ispazju tax-xogħol li n-nies tiegħek jikkondividu magħhom. <sales>Ara kif jaħdem dipartiment tal-bejgħ f’Nessie</sales>."
   },
   "handover": {
     "kicker": "Dak li jieħu l-bejjiegħ tiegħek",
@@ -114,8 +115,7 @@
       "Int tapprova l-approċċ u kull offerta qabel ma joħorġu.",
       "Kull messaġġ li l-aġenti jibagħtu u jirċievu jibqa’ rreġistrat għat-tim tiegħek.",
       "Xerrej li jitlob persuna jikseb waħda, bl-istorja kollha."
-    ],
-    "note": "L-aġenti jaħdmu f’Nessie, l-ispazju tax-xogħol li n-nies tiegħek jikkondividu magħhom. <sales>Ara kif jaħdem dipartiment tal-bejgħ f’Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Fin-negozju tiegħek",

@@ -62,7 +62,8 @@
       "soon": "Ag teacht go luath",
       "whatsapp": "WhatsApp",
       "calls": "Glaonna gutháin"
-    }
+    },
+    "detail": "Oibríonn na gníomhairí in Nessie, an spás oibre a roinneann do dhaoine leo. <sales>Féach conas a oibríonn roinn díolacháin in Nessie</sales>."
   },
   "handover": {
     "kicker": "An méid a fhaigheann do dhíoltóir",
@@ -114,8 +115,7 @@
       "Ceadaíonn tú an cur chuige agus gach togra sula n-imíonn sé.",
       "Tá gach teachtaireacht a sheolann agus a fhaigheann na gníomhairí ar taifead do d’fhoireann.",
       "Faigheann ceannaitheoir a iarrann duine duine, agus an stair iomlán leis."
-    ],
-    "note": "Oibríonn na gníomhairí in Nessie, an spás oibre a roinneann do dhaoine leo. <sales>Féach conas a oibríonn roinn díolacháin in Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "I do ghnó",

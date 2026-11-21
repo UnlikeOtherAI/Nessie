@@ -1,4 +1,5 @@
 {
+  "managed": "Preferisci che lo gestiamo insieme a te? <newBusiness>Scopri come troviamo le commesse e passiamo gli incontri ai tuoi venditori</newBusiness>.",
   "intro": [
     "Gran parte di una giornata di vendita non è vendere. È costruire la lista, scrivere il primo messaggio, ricordarsi di fare il follow-up e scoprire cosa fa l’azienda prima della telefonata. Gli agenti di Nessie svolgono questa parte. I tuoi venditori tengono la parte che richiede una persona: la conversazione con chi è pronto.",
     "Per questo non è solo un risparmio. Un team che non fa più da sé il lavoro preparatorio parla in un giorno con più contatti caldi di quanti ne parlasse prima in una settimana, e un contatto caldo seguito in tempo si converte. Tieni il tuo team commerciale; dagli degli agenti; guarda crescere il numero di conversazioni."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Guardalo nel tuo settore",
     "text": "La pagina <brewery>birrificio</brewery> segue una strategia basata sul testo in ogni pub del paese; le pagine <architects>studio di architettura</architects> e <builders>impresa edile</builders> monitorano consigli e gare; la pagina <recruiters>reclutamento</recruiters> cerca candidati durante la notte. Gli stessi meccanismi girano su <crm>CRM, numeri di telefono e caselle condivise</crm>.",
-    "done": "Preferisci che lo gestiamo insieme a te? <newBusiness>Scopri come troviamo le commesse e passiamo gli incontri ai tuoi venditori</newBusiness>.",
     "cta": "Richiedi un invito"
   }
 }

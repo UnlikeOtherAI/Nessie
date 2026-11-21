@@ -1,4 +1,5 @@
 {
+  "managed": "Vil du hellere have, at vi kører det sammen med dig? <newBusiness>Se, hvordan vi finder ordrerne og giver dine sælgere møderne</newBusiness>.",
   "intro": [
     "Det meste af en salgsdag er ikke salg. Det er at bygge listen, skrive den første besked, huske at følge op og finde ud af, hvad virksomheden laver, før opkaldet. Nessies agenter tager sig af den del. Dine sælgere beholder den del, der kræver en person: samtalen med en, der er klar.",
     "Derfor er det ikke kun en besparelse. Et team, der ikke længere selv gør det tunge arbejde, taler med flere varme leads på en dag, end det før talte med på en uge, og et varmt lead, der bliver fulgt op i tide, konverterer. Behold dit salgsteam; giv det agenter; og se antallet af samtaler stige."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Se det i din branche",
     "text": "Siden for <brewery>bryggeriet</brewery> følger en sms-først-strategi på tværs af hver pub i landet; siderne for <architects>arkitektfirmaet</architects> og <builders>bygmesteren</builders> overvåger råd og udbud; siden for <recruiters>rekruttering</recruiters> finder kandidater natten over. De samme mekanismer kører i <crm>CRM, telefonnumre og delte postkasser</crm>.",
-    "done": "Vil du hellere have, at vi kører det sammen med dig? <newBusiness>Se, hvordan vi finder ordrerne og giver dine sælgere møderne</newBusiness>.",
     "cta": "Anmod om en invitation"
   }
 }
