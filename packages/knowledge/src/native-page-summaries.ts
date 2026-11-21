@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
-import { mapPage, mapVersion } from './native-mappers.js'
+import { activePublicLinkCount, mapPage, mapVersion } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 import { publishedPageProjection } from './published-page-projection.js'
@@ -29,6 +29,7 @@ const listingVersionSelect = {
 } satisfies Prisma.KnowledgePageVersionSelect
 
 const summaryInclude = {
+  _count: { select: activePublicLinkCount },
   labels: { orderBy: { normalizedName: 'asc' as const } },
   publishedVersion: { select: listingVersionSelect },
   versions: { orderBy: { versionNumber: 'desc' as const }, take: 1, select: listingVersionSelect },

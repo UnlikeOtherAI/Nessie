@@ -3,7 +3,7 @@
 **Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls and list. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for the signed-out viewers, copy, revocation and policy locks. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
 
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
-Document public links: run `test:document-public-links` through Turbo for API, team-admin, knowledge, runtime, schemas, config and worker with a migrated `DATABASE_URL`. The gate covers share authority, locked policy, concurrent creation, audit, cross-team moves and revocation, the email adapter, Markdown pictures and anonymous range delivery.
+Document public links: run `test:document-public-links` through Turbo for API, team-admin, knowledge, runtime, schemas, config and worker with a migrated `DATABASE_URL`. The gate covers share authority, locked policy, concurrent creation, audit, cross-team moves and revocation, the email adapter, Markdown pictures, anonymous range delivery, tenant host admission, and Finder link flags.
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
