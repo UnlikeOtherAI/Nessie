@@ -82,7 +82,7 @@
       "Zakazano pokretanje izvještava samo kad ima nešto važno. Kad nema ničega novog, agent može završiti bez objave.",
       "Okidači na vašem Personalnom asistentu su samo vaši i objavljuju samo u vašem razgovoru s njim.",
       "Ugrađeni agenti nemaju vlastite okidače; zamolite svog Personalnog asistenta ili nekog od svojih agenata.",
-      "Tokovi rada i serijski poslovi nalaze se pored okidača, pod <strong>Admin</strong> → <strong>Automatizacije</strong>. Pokrenite radni tok u uređivaču da osvježite primjere izlaznih podataka koraka za odabrani tim.",
+      "Tokovi rada i serijski poslovi nalaze se pored okidača, pod <strong>Admin</strong> → <strong>Automatizacije</strong>. Pokrenite radni tok u uređivaču da osvježite primjere izlaznih podataka koraka za odabrani tim. Otvorite grupni zadatak u timu u kojem ste ga kreirali. Katalog radnih tokova broji instalacije koje možete vidjeti u odabranom timu.",
       "Za razgovore, odobrenja i zaustavljanje pokretanja pogledajte <conversations>rad s agentom</conversations>."
     ]
   },

@@ -82,7 +82,7 @@
       "Plānota izpilde ziņo tikai par izņēmumiem. Ja nav nekā jauna, aģents var pabeigt darbu, neko neierakstot.",
       "Trigeri jūsu Personīgajā asistentā pieder tikai jums un ieraksta tikai jūsu sarunā ar to.",
       "Iebūvētajiem aģentiem nav pašu trigeru; pajautājiet savam Personīgajam asistentam vai kādam no saviem aģentiem.",
-      "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus.",
+      "Darbplūsmas un paketes darbi atrodas blakus trigeriem sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Palaidiet darbplūsmu redaktorā, lai atjauninātu atlasītās komandas soļu rezultātu piemērus. Atveriet pakešuzdevumu komandā, kurā to izveidojāt. Darbplūsmu katalogā tiek saskaitītas instalācijas, kuras varat redzēt atlasītajā komandā.",
       "Sarunām, apstiprinājumiem un izpildes apturēšanai skatiet <conversations>darbs ar aģentu</conversations>."
     ]
   },
