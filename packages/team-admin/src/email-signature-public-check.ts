@@ -1,3 +1,5 @@
+import { Readable } from 'node:stream'
+import { readEmailPictureBytes } from './email-picture-bytes.js'
 import { safeFetch } from '@nessie/runtime'
 
 /**
@@ -22,11 +24,12 @@ export const anonymousPublicImageProbe: PublicImageProbe = async (url) => {
     await response.body?.cancel()
     return { status: response.status, contentType: response.headers.get('content-type'), bytes: declared }
   }
-  const body = await response.arrayBuffer()
-  return { status: response.status, contentType: response.headers.get('content-type'), bytes: body.byteLength }
+  const body = response.body ? await readEmailPictureBytes(
+    Readable.from(response.body as unknown as AsyncIterable<Uint8Array>), PROBE_MAX_BYTES) : null
+  return { status: response.status, contentType: response.headers.get('content-type'), bytes: body?.byteLength ?? -1 }
 }
 
-export const signaturePublicObjectUrl = (publicAssetUrl: string, publicKey: string): string =>
+export const publicEmailImageUrl = (publicAssetUrl: string, publicKey: string): string =>
   `${publicAssetUrl.replace(/\/+$/, '')}/${publicKey.split('/').map(encodeURIComponent).join('/')}`
 
 /**
@@ -34,14 +37,14 @@ export const signaturePublicObjectUrl = (publicAssetUrl: string, publicKey: stri
  * image, or not the bytes that were published. A probe that throws (DNS, TLS,
  * a refused address) counts as unreadable.
  */
-export const unreadableSignaturePublicImages = async (
+export const unreadablePublicEmailImages = async (
   probe: PublicImageProbe,
   input: { publicAssetUrl: string; images: readonly { publicKey: string; sizeBytes: number }[] },
 ): Promise<string[]> => {
   const unreadable: string[] = []
   for (const image of input.images) {
     try {
-      const read = await probe(signaturePublicObjectUrl(input.publicAssetUrl, image.publicKey))
+      const read = await probe(publicEmailImageUrl(input.publicAssetUrl, image.publicKey))
       if (read.status !== 200 || !read.contentType?.toLowerCase().startsWith('image/')
         || read.bytes !== image.sizeBytes) unreadable.push(image.publicKey)
     } catch {
@@ -50,3 +53,6 @@ export const unreadableSignaturePublicImages = async (
   }
   return unreadable
 }
+
+export const signaturePublicObjectUrl = publicEmailImageUrl
+export const unreadableSignaturePublicImages = unreadablePublicEmailImages

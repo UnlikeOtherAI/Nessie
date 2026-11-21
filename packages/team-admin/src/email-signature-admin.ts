@@ -10,7 +10,7 @@ import {
   type SignatureValues,
 } from '@nessie/schemas'
 
-import { signaturePublicObjectKey } from './email-signature.js'
+import { publishPublicEmailPicture } from './email-picture-public.js'
 
 // Exported through this module: the package index sits at its size cap.
 export * from './email-signature-public-check.js'
@@ -250,11 +250,11 @@ export const publishSignaturePublicImages = async (
   const failed: string[] = []
   let quotaExceeded = false
   for (const attachment of input.attachments) {
-    const key = signaturePublicObjectKey(input.organizationId, attachment.id, attachment.mime)
     try {
-      const copied = key && await files.publishPublicObject(attachment.id, input.organizationId, key,
-        input.attribution)
-      if (copied) published.set(attachment.id.toLowerCase(), copied.publicKey)
+      const copied = await publishPublicEmailPicture(files, { kind: 'email-signature',
+        organizationId: input.organizationId, id: attachment.id, attachmentId: attachment.id,
+        mime: attachment.mime, attribution: input.attribution })
+      if (copied) published.set(attachment.id.toLowerCase(), copied)
       else failed.push(attachment.id)
     } catch (error) {
       quotaExceeded ||= error instanceof QuotaExceededError
