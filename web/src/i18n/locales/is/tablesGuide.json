@@ -34,7 +34,7 @@
         "Undir <strong>Hvar er listinn?</strong> velurðu <strong>Hlaða upp skrá</strong> fyrir CSV- eða Excel-skrá, eða <strong>Velja úr Skjölum</strong>. Fyrir Excel-skrá með nokkrum blöðum velurðu eitt undir <strong>Hvaða blað?</strong>.",
         "Undir <strong>Yfirfara dálkana</strong> skoðarðu hvern dálk: hvort hann skuli fylgja með, heiti hans og gerð, ásamt þremur sýnishornsgildum. Nessie stingur upp á gerð út frá gildunum og segir hvers vegna, til dæmis „Hvert gildi er dagsetning, þannig að hægt er að raða eftir dagsetningu.“ Breyttu öllu sem er rangt. <strong>Hafa alla með</strong>, <strong>Hafa engan með</strong> og <strong>Finna dálk</strong> hjálpa með breiðar skrár. Ef skráin er ekki með fyrirsagnalínu skaltu slökkva á <strong>Fyrsta línan er fyrirsagnirnar</strong>. Fyrsta línan er þá flutt inn sem lína og dálkarnir heita Dálkur 1, Dálkur 2 og svo framvegis þar til þú endurnefnir þá.",
         "Settu inn <strong>Heiti töflu</strong>, veldu hver getur séð og breytt henni, og ýttu á <strong>Flytja inn</strong>.",
-        "Innflutningurinn keyrir í bakgrunni. Þú getur farið af síðunni; hann heldur áfram."
+        "Þú getur farið af síðunni á meðan innflutningurinn stendur yfir. Ef þú missir aðgang að teyminu stöðvast innflutningurinn. Raðir sem þegar hafa verið fluttar inn verða áfram í töflunni."
       ],
       "after": [
         "Þegar honum er lokið segir Nessie hversu margar raðir voru fluttar inn. Röðum þar sem gildi passar ekki í dálkinn sinn er sleppt: <strong>Sjá af hverju</strong> listar hverja þeirra með ástæðunni, og <strong>Sækja sleppt raðir</strong> gefur þær sem skrá til að laga.",
@@ -117,7 +117,7 @@
       "title": "Afturköllun og saga",
       "items": [
         "Eyddar raðir, fjarlægðir dálkar og eyddar töflur eru geymdar í 30 daga og hægt er að endurheimta þær, hvort sem manneskja eða umboðsmaður eyddi þeim.",
-        "<strong>Saga</strong>, í valmynd <strong>Meira</strong> á töflunni, skráir hverja breytingu, nýjustu fyrst: hver breytti hverju og hvenær. Færsla fyrir eyddar raðir eða fjarlægðan dálk hefur <strong>Endurheimta</strong>.",
+        "<strong>Saga</strong>, í valmynd <strong>Meira</strong> á töflunni, skráir hverja breytingu, nýjustu fyrst: hver breytti hverju og hvenær. Færsla fyrir eyddar raðir eða fjarlægðan dálk hefur <strong>Endurheimta</strong>. Notaðu hnappinn neðst í breytingasögunni til að sjá eldri breytingar.",
         "<strong>Nýlega eytt</strong>, undir lista Gagnatafla þegar hann hefur eitthvað í sér, skráir eyddar töflur með <strong>Endurheimta</strong>. Eigendur og stjórnendur skipulagsins geta líka <strong>Eytt öllu varanlega</strong>, sem ekki er hægt að afturkalla."
       ]
     },

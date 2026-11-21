@@ -47,7 +47,7 @@
   "sync": {
     "title": "Houd het up-to-date",
     "text": [
-      "Elke bron zegt hoe hij actueel blijft: <strong>Live-updates</strong>, <strong>Controleert elke</strong> paar minuten, of <strong>Alleen handmatig synchroniseren</strong>. <strong>Nu synchroniseren</strong> haalt wijzigingen meteen op. Gaat er iets mis, dan zegt de bron wat en biedt ernaast de oplossing: <strong>Opnieuw verbinden</strong>, <strong>Verbinden als mij</strong>, <strong>De koppeling hieronder bewerken</strong> of <strong>Nu opnieuw proberen</strong>. <strong>Pauzeren</strong> en <strong>Hervatten</strong> stoppen en herstarten de synchronisatie."
+      "Elke bron zegt hoe hij actueel blijft: <strong>Live-updates</strong>, <strong>Controleert elke</strong> paar minuten, of <strong>Alleen handmatig synchroniseren</strong>. <strong>Nu synchroniseren</strong> haalt wijzigingen meteen op. Gaat er iets mis, dan zegt de bron wat en biedt ernaast de oplossing: <strong>Opnieuw verbinden</strong>, <strong>Verbinden als mij</strong>, <strong>De koppeling hieronder bewerken</strong> of <strong>Nu opnieuw proberen</strong>. <strong>Pauzeren</strong> en <strong>Hervatten</strong> stoppen en herstarten de synchronisatie. Als Jira of Trello het aantal verzoeken tijdelijk beperkt, probeert Nessie het automatisch opnieuw. Een onderbroken import van Trello-kaarten gaat verder vanaf de laatst opgeslagen pagina."
     ]
   },
   "watchers": {

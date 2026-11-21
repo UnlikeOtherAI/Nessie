@@ -3,7 +3,7 @@ import { enqueueQueueJob } from '@nessie/db'
 
 type AttentionTransaction = Pick<
   Prisma.TransactionClient,
-  'organizationMember' | 'projectMember' | 'userAlert' | '$executeRaw'
+  'projectMember' | 'userAlert' | '$executeRaw'
 >
 
 const retireSupersededTaskAttention = async (
@@ -33,21 +33,19 @@ export const createProjectTaskAssignmentAttention = async (
 ): Promise<void> => {
   await retireSupersededTaskAttention(tx, input)
   if (!input.assigneeUserId || !input.projectId || input.assigneeUserId === input.actorUserId) return
-  const [organizationMember, projectMember] = await Promise.all([
-    tx.organizationMember.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        userId: input.assigneeUserId,
-        deactivatedAt: null,
-      },
-      select: { id: true },
-    }),
-    tx.projectMember.findFirst({
-      where: { projectId: input.projectId, userId: input.assigneeUserId },
-      select: { id: true },
-    }),
-  ])
-  if (!organizationMember || !projectMember) return
+  // The assignment command has already admitted this recipient against the
+  // selected team's authority. Project subscription is a separate local grant.
+  const projectMember = await tx.projectMember.findFirst({
+    where: {
+      projectId: input.projectId, userId: input.assigneeUserId,
+      OR: [
+        { project: { organization: { externalOrgId: { not: null } } } },
+        { user: { organizationMembers: { some: { organizationId: input.organizationId, deactivatedAt: null } } } },
+      ],
+    },
+    select: { id: true },
+  })
+  if (!projectMember) return
   const alert = await tx.userAlert.upsert({
     where: { userId_eventKey: { eventKey: input.eventKey, userId: input.assigneeUserId } },
     create: { actorUserId: input.actorUserId, eventKey: input.eventKey, kind: 'task_assigned', organizationId: input.organizationId, projectId: input.projectId, taskId: input.taskId, userId: input.assigneeUserId },

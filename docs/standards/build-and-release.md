@@ -305,7 +305,10 @@ live in `executor/windows-common`; run its tests as well as each native host.
   tests and application runtime processes retain their own ordinary budgets.
   No package gets a larger one. When a compiler nears it, measure what its
   program checks (`tsc --extendedDiagnostics`, and `--generateTrace` for where
-  the check time goes) and reduce that. The API's cold build passed 5 GiB on
+  the check time goes) and reduce that. The admin imports JSON through its
+  default export. Vite serializes each catalogue as one JSON string so Rollup
+  can generate hidden source maps within the same heap allowance.
+  The API's cold build passed 5 GiB on
   2026-10-14, failing Build, the app Production Image and Multi-Instance Smoke
   with `JavaScript heap out of memory` and no TypeScript error. It ran at 6 GiB
   for a day, until the two causes below were measured and removed.

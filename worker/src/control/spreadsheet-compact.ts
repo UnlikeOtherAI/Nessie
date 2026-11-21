@@ -59,15 +59,15 @@ export const executeSpreadsheetCompactJob = async (
 ): Promise<{ versionId: string | null }> => {
   const head = await deps.prisma.spreadsheetHead.findFirst({
     where: { pageId: payload.pageId, organizationId: payload.organizationId },
-    select: { batchesSinceSnapshot: true, headSeq: true, snapshotVersionId: true },
+    select: { snapshotSeq: true, headSeq: true, snapshotVersionId: true },
   })
   if (!head) return { versionId: null }
   // Nothing new since the last version. A page with no version yet (created,
   // never edited) still takes its first one.
-  if (head.batchesSinceSnapshot === 0 && head.snapshotVersionId !== null) return { versionId: null }
+  if (head.headSeq === head.snapshotSeq && head.snapshotVersionId !== null) return { versionId: null }
 
   const page = await deps.prisma.knowledgePage.findFirst({
-    where: { id: payload.pageId, organizationId: payload.organizationId, deletedAt: null },
+    where: { id: payload.pageId, organizationId: payload.organizationId, deletedAt: null, status: { not: 'archived' } },
     select: { id: true, createdBy: true },
   })
   // An archived or deleted page has nothing left to version; its blobs are

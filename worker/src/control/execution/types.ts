@@ -108,6 +108,7 @@ export type WorkflowLinkedInstance = Pick<
 >
 
 export type WorkflowInstanceState = WorkflowLinkedInstance & {
+  readyAt: Date | null
   errorMessage: string | null
   metadata: unknown
   providerInstanceRef: string | null

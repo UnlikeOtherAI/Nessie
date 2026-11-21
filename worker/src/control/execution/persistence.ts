@@ -1,12 +1,11 @@
 import { type PrismaClient } from '@prisma/client'
-import { finalizeLease } from './leases.js'
 import { mergeMetadata } from './metadata.js'
 import { INSTANCE_ID_LABEL } from './naming.js'
 import { deriveProviderInstanceRef } from './providers.js'
 import { enqueueAbandonedMachineTermination } from './reclaim.js'
 import { asObject, parseString } from './stored-json.js'
 import { recordExecutionUsage } from './usage-ledger.js'
-import { buildWorkflowInstanceOutput, maybeContinueWorkflowForInstance } from './workflow-continuation.js'
+import { buildWorkflowInstanceOutput, enqueueEnvironmentWorkflowSettlement, maybeContinueWorkflowForInstance } from './workflow-continuation.js'
 import type {
   ProviderProvisionResult,
   ProviderTerminationResult,
@@ -79,17 +78,19 @@ export const markProvisionFailure = async (
   const now = new Date()
   const message = error instanceof Error ? error.message : 'Execution environment provisioning failed'
 
-  const updated = await prisma.$transaction(async (tx) => {
-    await finalizeLease(tx, {
-      leaseId: context.leaseId,
-      status: 'completed',
+  return prisma.$transaction(async (tx) => {
+    const settled = await tx.executionLease.updateMany({
+      where: { id: context.leaseId, status: { in: ['issued', 'acknowledged'] } },
+      data: { status: 'completed', completedAt: now },
     })
+    if (!settled.count) return false
 
     // Read the row, not `context.instance`: the reference was written after the
     // context was loaded, by `persistDerivedProviderInstanceRef`.
+    await tx.$queryRaw`SELECT id FROM execution_environment_instances WHERE id = ${context.instance.id}::uuid FOR UPDATE`
     const current = await tx.executionEnvironmentInstance.findUnique({
       where: { id: context.instance.id },
-      select: { providerInstanceRef: true },
+      select: { metadata: true, providerInstanceRef: true },
     })
 
     const failedUpdate = await tx.executionEnvironmentInstance.updateMany({
@@ -102,7 +103,7 @@ export const markProvisionFailure = async (
       data: {
         errorMessage: message,
         lastHeartbeatAt: now,
-        metadata: mergeMetadata(context.instance.metadata, {
+        metadata: mergeMetadata(current?.metadata, {
           leaseFailedAt: now.toISOString(),
           leaseId: context.leaseId,
           runnerId: context.runnerId,
@@ -126,11 +127,7 @@ export const markProvisionFailure = async (
       reason: 'provision-failed',
     })
 
-    return true
-  })
-
-  if (updated) {
-    await maybeContinueWorkflowForInstance(prisma, {
+    await maybeContinueWorkflowForInstance(tx, {
       instance: context.instance,
       output: buildWorkflowInstanceOutput({
         errorMessage: message,
@@ -141,9 +138,8 @@ export const markProvisionFailure = async (
       success: false,
       summary: message,
     })
-  }
-
-  return updated
+    return true
+  })
 }
 
 // Rolls the transaction back and never leaves this module. A Prisma interactive
@@ -187,6 +183,10 @@ export const persistProvisionSuccess = async (
         },
       })
 
+      if (finalizedLease.count !== 1) throw new ProvisionPersistConflict()
+      const [current] = await tx.$queryRaw<{ metadata: unknown }[]>`
+        SELECT metadata FROM execution_environment_instances WHERE id = ${context.instance.id}::uuid FOR UPDATE
+      `
       const updatedInstance = await tx.executionEnvironmentInstance.updateMany({
         where: {
           id: context.instance.id,
@@ -197,7 +197,7 @@ export const persistProvisionSuccess = async (
         data: {
           errorMessage: null,
           lastHeartbeatAt: now,
-          metadata: mergeMetadata(context.instance.metadata, {
+          metadata: mergeMetadata(current?.metadata, {
             leaseId: context.leaseId,
             runnerId: context.runnerId,
             ...(provisioned.metadata ?? {}),
@@ -213,7 +213,7 @@ export const persistProvisionSuccess = async (
       // returning here would commit them. Throwing rolls both back, so a
       // provision that could not be recorded leaves the row exactly as the
       // concurrent writer left it.
-      if (finalizedLease.count !== 1 || updatedInstance.count !== 1) {
+      if (updatedInstance.count !== 1) {
         throw new ProvisionPersistConflict(
           `EXECUTION_PROVISION_PERSIST_CONFLICT:${context.instance.id}`,
         )
@@ -242,6 +242,11 @@ export const persistProvisionSuccess = async (
         workflowStepRunId: context.instance.workflowStepRunId,
       })
 
+      await enqueueEnvironmentWorkflowSettlement(tx, context.instance, buildWorkflowInstanceOutput({
+        instanceId: context.instance.id,
+        metadata: { runnerId: context.runnerId, ...provisioned.metadata },
+        status: provisioned.status, providerInstanceRef: provisioned.providerInstanceRef,
+      }))
       return true
     })
   } catch (error) {
@@ -293,10 +298,6 @@ export const persistTermination = async (
   // from `startedAt` to now, so a second attempt would bill the whole uptime a
   // second time. It also keeps the original failure reason from being replaced
   // by an earlier unverified message.
-  const alreadyUnverified = Boolean(
-    asObject(context.instance.metadata)['terminationUnverifiedAt'],
-  )
-
   await prisma.$transaction(async (tx) => {
     await tx.executionLease.updateMany({
       where: {
@@ -310,6 +311,13 @@ export const persistTermination = async (
         status: 'revoked',
       },
     })
+
+    await tx.$queryRaw`SELECT id FROM execution_environment_instances WHERE id = ${context.instance.id}::uuid FOR UPDATE`
+    const current = await tx.executionEnvironmentInstance.findUniqueOrThrow({ where: { id: context.instance.id } })
+    if (current.status === 'terminated') return
+    const metadata = asObject(current.metadata)
+    if (metadata.terminationJobKey !== asObject(context.instance.metadata).terminationJobKey) return
+    const alreadyUnverified = Boolean(metadata.terminationUnverifiedAt)
 
     await tx.executionEnvironmentInstance.update({
       where: { id: context.instance.id },
@@ -325,7 +333,7 @@ export const persistTermination = async (
           ? (context.instance.status === 'failed' ? context.instance.errorMessage : null)
           : buildUnverifiedTerminationMessage(context),
         lastHeartbeatAt: now,
-        metadata: mergeMetadata(context.instance.metadata, {
+        metadata: mergeMetadata(metadata, {
           terminationRequestedAt: null,
           ...(verified
             ? {}
@@ -370,6 +378,7 @@ export const persistTermination = async (
         workflowStepRunId: context.instance.workflowStepRunId,
       })
     }
+    await enqueueEnvironmentWorkflowSettlement(tx, context.instance)
   })
 
   return now
