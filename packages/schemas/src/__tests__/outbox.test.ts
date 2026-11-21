@@ -5,7 +5,6 @@ import {
   OUTBOX_VIEWS,
   OutboxEvidenceSchema,
   OutboxItemScheduleSchema,
-  OutboxItemSchema,
   OutboxItemSendBackSchema,
   OutboxRequestRefMessageMetadataSchema,
   outboxEvidenceExternal,
@@ -32,12 +31,6 @@ test('every list is a view of exactly the statuses it shows; a message being sen
   for (const view of OUTBOX_VIEWS) {
     for (const status of outboxStatusesOfView(view)) assert.equal(outboxViewOfStatus(status), view)
   }
-})
-
-test('an ordinary Outbox item can omit document sharing state', () => {
-  const shares = OutboxItemSchema.shape.documentShares
-  assert.equal(shares.parse(undefined), undefined)
-  assert.deepEqual(shares.parse([]), [])
 })
 
 test('evidence opens a Nessie path or a public https address, never anything else', () => {

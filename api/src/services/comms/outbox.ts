@@ -1,7 +1,6 @@
 import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
-import { inspectEmailBodyMedia } from '@nessie/team-admin/email-body-media'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { EmailMediaError, readEmailDocumentSpaces } from '@nessie/team-admin/email-media'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
@@ -45,7 +44,7 @@ export type OutboxDeps = Pick<RouteDeps, 'authSecret' | 'encryptionKeyRing' | 'f
     & Partial<Pick<EmailDocumentLinks, 'ensureForPerson'>>
 }
 
-type OutboxViewDeps = Pick<OutboxDeps, 'personDisplays' | 'prisma' | 'emailDocumentLinks'>
+type OutboxViewDeps = Pick<OutboxDeps, 'personDisplays' | 'prisma'>
 
 /** Names are display data from the people directory; one it cannot give is shown as nobody in particular. */
 const personNames = async (
@@ -71,21 +70,7 @@ export const outboxItemViews = async (
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
   ])
-  const byItem = new Map(rows.filter((row) => row.channel === 'email' && row.body.includes('['))
-    .map((row) => [row.id, [...inspectEmailBodyMedia(row.body).documents.values()]] as const))
-  const pageIds = [...new Set([...byItem.values()].flat().map(({ address }) => address.pageId))]
-  const links = deps.emailDocumentLinks ?? createApiEmailDocumentLinks(deps.prisma)
-  const spaces = pageIds.length && links ? await readEmailDocumentSpaces(deps.prisma, scope, pageIds)
-    : new Map<string, string>()
-  const descriptions = spaces.size
-    ? await links?.describe(deps.prisma, { ...scope, pageIds: [...spaces.keys()] }) : null
-  return rows.map((row) => outboxItemView(row, { answerable, names, sendable,
-    documentShares: (byItem.get(row.id) ?? []).map(({ address, label }) => ({
-      pageId: address.pageId,
-      ...(spaces.get(address.pageId) === address.spaceId ? descriptions?.get(address.pageId) : undefined)
-        ?? { title: label, state: 'unavailable' },
-    })),
-  }))
+  return rows.map((row) => outboxItemView(row, { answerable, names, sendable }))
 }
 
 export const readOutboxItem = async (

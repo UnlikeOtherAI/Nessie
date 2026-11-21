@@ -2,11 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { emailPictureByteLimit, isEmailPictureMime, renderEmailPicture,
-  type FileService, type LedgerAttribution } from '@nessie/runtime'
+import { emailPictureByteLimit, renderEmailPicture, type FileService, type LedgerAttribution } from '@nessie/runtime'
 import { EMAIL_MEDIA_LIMITS, type EmailMediaErrorCode, type EmailPictureSource } from '@nessie/schemas'
 
-import { readEmailPictureBytes } from './email-picture-bytes.js'
+import { emailPictureSourceRefusal, readEmailPictureBytes } from './email-picture-bytes.js'
 import { publicEmailPictureKey, publishPublicEmailPicture } from './email-picture-public.js'
 import { anonymousPublicImageProbe, unreadablePublicEmailImages, type PublicImageProbe } from './email-signature-public-check.js'
 
@@ -31,12 +30,12 @@ export const publishEmailPicture = async (deps: EmailPicturePublishDeps, input: 
   const opened = await files.openStream(attachmentId, organizationId)
   if (!opened) return 'EMAIL_PICTURE_UNAVAILABLE'
   const { mime, sizeBytes } = opened.attachment
-  const limit = emailPictureByteLimit(mime)
-  if (!isEmailPictureMime(mime) || sizeBytes > limit) {
+  const refusal = emailPictureSourceRefusal(opened.attachment)
+  if (refusal) {
     opened.stream.destroy()
-    return isEmailPictureMime(mime) ? 'EMAIL_PICTURE_TOO_LARGE' : 'EMAIL_PICTURE_UNSUPPORTED'
+    return refusal
   }
-  const bytes = await readEmailPictureBytes(opened.stream, limit)
+  const bytes = await readEmailPictureBytes(opened.stream, emailPictureByteLimit(mime))
   if (!bytes || BigInt(bytes.length) !== sizeBytes) return 'EMAIL_PICTURE_UNAVAILABLE'
   const rendition = await renderEmailPicture(bytes, mime, variant === 'play').catch(() => null)
   if (!rendition) return 'EMAIL_PICTURE_UNSUPPORTED'

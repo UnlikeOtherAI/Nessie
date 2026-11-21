@@ -34,7 +34,7 @@ it does not add a production entry point. See [the dialog contract](../standards
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
-- Rich email delivery: run `pnpm exec turbo run test:email-media --concurrency=2 --continue` with an isolated migrated `DATABASE_URL` to verify rendering, picture publication, preview access and the Outbox claim fence.
+- Rich email delivery: run `pnpm exec turbo run test:email-media --concurrency=2 --continue` with an isolated migrated `DATABASE_URL` to verify rendering, the live draft check, picture publication, preview access and the Outbox claim fence.
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
   `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`

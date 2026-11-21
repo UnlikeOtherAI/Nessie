@@ -22,4 +22,4 @@ export * from './services/attachment-access.js'
 export * from './services/dashboard-source-authority.js'
 
 export { emailPictureAuthorityForAgent, emailPictureAuthorityForPerson, isDashboardAttachmentSource,
-  readAgentAttachmentOrigin } from './services/email-picture-access.js'
+  readAgentAttachmentOrigin, readEmailPictureForPerson } from './services/email-picture-access.js'

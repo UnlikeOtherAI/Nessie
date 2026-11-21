@@ -4,6 +4,8 @@ import test from 'node:test'
 import Fastify from 'fastify'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { safeFetch } from '@nessie/runtime'
+import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 
 import { registerEmailMediaRoutes } from '../src/routes/email-media.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -39,6 +41,75 @@ test('the global API handler reports an email media refusal as a 409', async (t)
   const response = await app.inject({ url: '/' })
   assert.equal(response.statusCode, 409)
   assert.deepEqual(response.json().error.details.refusals, refusals)
+})
+
+test('the draft check describes the current body as the signed-in person without writing media or links', async (t) => {
+  const app = Fastify()
+  t.after(() => app.close())
+  const page = (n: number) => `66666666-6666-4666-8666-66666666666${n}`
+  const [shared, willShare, cannotShare, unavailable] = [page(1), page(2), page(3), page(4)]
+  const spaceId = '77777777-7777-4777-8777-777777777777'
+  const pages = [shared, willShare, cannotShare, unavailable]
+  let requestActor: AuthorizedActionContext | null = null
+  let limited = false
+  let descriptionsRead = 0
+  const links: EmailDocumentLinks = {
+    describe: async (_db, request) => {
+      assert.equal('actorContext' in request && request.actorContext, actor)
+      assert.equal(request.teamId, team)
+      assert.deepEqual(request.pageIds, pages)
+      descriptionsRead++
+      return new Map([
+        [shared, { title: 'Already shared', state: 'shared' }],
+        [willShare, { title: 'Can share', state: 'willShare' }],
+        [cannotShare, { title: 'Cannot share', state: 'cannotShare' }],
+        [unavailable, { title: 'Private database title', state: 'unavailable' }],
+      ])
+    },
+    findActive: async () => assert.fail('The browser check uses describe'),
+    ensureForPerson: async () => assert.fail('The check must never create a link'),
+  }
+  registerEmailMediaRoutes(app, {
+    config: { mode: 'local' }, allowedCorsOrigins: new Set([origin]),
+    requireActorContext: (_request, reply) => {
+      if (!requestActor) sendApiError(reply, 401, 'UNAUTHORIZED', 'Authentication required')
+      return requestActor
+    },
+    requireUserActor: () => true,
+    parseHeaderValue: (value) => typeof value === 'string' ? value : value?.[0],
+    isJsonContentType: () => true,
+    rateLimiter: { guard: async () => limited ? { allowed: false, retryAfterSeconds: 60 } : { allowed: true } },
+    prisma: { attachment: { findFirst: async () => null }, knowledgePage: { findMany: async () =>
+      pages.map(id => ({ id, spaceId })) } },
+    fileService: { store: async () => assert.fail('The check must never store an upload') },
+  } as RouteDeps, safeFetch, links)
+  const body = `![Photo](/api/attachments/${attachment})\n\n`
+    + pages.map((pageId) => `[Link](/documents/${spaceId}/${pageId})`).join('\n\n')
+  const post = (text = body, from = origin) => app.inject({ method: 'POST', url: '/api/email-media/check',
+    payload: { body: text }, headers: { origin: from } })
+  assert.equal((await post()).statusCode, 401)
+  requestActor = { ...actor, actionContext: { ...actor.actionContext, agentCredentialId: 'paired-mcp' } }
+  assert.equal((await post()).statusCode, 403)
+  requestActor = actor
+  assert.equal((await post(body, 'https://untrusted.test')).statusCode, 403)
+  assert.equal((await post('x'.repeat(100_001))).statusCode, 400)
+  assert.deepEqual((await post('x'.repeat(100_000))).json().data, { documents: [], refusals: [] })
+  assert.equal(descriptionsRead, 0)
+  const checked = await post()
+  assert.equal(checked.statusCode, 200)
+  assert.deepEqual(checked.json().data, { documents: [
+    { pageId: shared, title: 'Already shared', state: 'shared' },
+    { pageId: willShare, title: 'Can share', state: 'willShare' },
+    { pageId: cannotShare, title: 'Cannot share', state: 'cannotShare' },
+    { pageId: unavailable, title: 'Link', state: 'unavailable' },
+  ], refusals: [
+    { code: 'EMAIL_PICTURE_UNAVAILABLE', attachmentId: attachment, title: 'Photo' },
+    { code: 'EMAIL_DOCUMENT_NOT_SHAREABLE', pageId: cannotShare, title: 'Cannot share' },
+    { code: 'EMAIL_DOCUMENT_UNAVAILABLE', pageId: unavailable, title: 'Link' },
+  ] })
+  limited = true
+  assert.equal((await post()).statusCode, 429)
+  assert.equal(descriptionsRead, 1)
 })
 
 test('preview requires a person and a permitted origin, then stores a bounded picture as their upload', async (t) => {
