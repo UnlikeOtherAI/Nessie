@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
 import i18n from '../../../../i18n/i18n'
 import type { KnowledgeIndexingState, KnowledgeItemInfo } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../../shared/ActorName'
@@ -14,6 +13,8 @@ import {
 import { formatBytes } from '../../../../lib/upload-xhr'
 import { knowledgeIconForFamily } from '../knowledge-icons'
 import { usePageInfo, useSpaceInfo } from '../../../../facades/knowledge/finder-hooks'
+import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
+import { publicLinkOpens } from '../DocumentPublicLinkSection'
 import {
   personalReadout,
   projectReadout,
@@ -29,13 +30,13 @@ import { finderText } from './finder-text'
  * inside it*, where it lives, whether it is searchable, and who can see it.
  *
  * A `Dialog`, not a `Sheet`: Get Info is a glance you dismiss, with no edit in
- * it. It reads one endpoint — the counts and the bytes are computed on read by
- * one bounded recursive walk, never maintained as a counter beside the storage
- * ledger — and every row below says plainly when that walk was capped.
+ * it. Counts and bytes come from one bounded recursive walk. When the page
+ * summary names an existing link, check whether it currently opens before
+ * adding the link to the audience summary.
  */
 
 export type GetInfoTarget =
-  | { kind: 'page'; pageId: string; title: string }
+  | { kind: 'page'; pageId: string; title: string; sharedByLink?: boolean }
   | { kind: 'space'; spaceId: string; title: string }
 
 type GetInfoDialogProps = {
@@ -166,18 +167,23 @@ const InfoBody = ({
   onBrowseHome,
   onOpenTicket,
   onRetryIndexing,
+  sharedByLink,
+  linkOpens,
 }: {
   info: KnowledgeItemInfo
   onBrowseHome?: GetInfoDialogProps['onBrowseHome']
   onOpenTicket?: GetInfoDialogProps['onOpenTicket']
   onRetryIndexing?: () => void
+  sharedByLink?: boolean
+  linkOpens: boolean
 }) => {
   const { t } = useTranslation('knowledgeFinder')
   const { t: documentsT } = useTranslation('knowledgeContent')
   const family = familyOf(info)
-  const publicLink = useDocumentPublicLink(info.target === 'page' ? info.id : undefined)
   const containsLine = contains(info)
   const search = searchLine(info)
+  const teamAndLink = linkOpens && info.access.mode === 'space' && info.access.visibility === 'team'
+  const youAndLink = linkOpens && info.access.mode === 'personal' && info.access.shareCount === 0
   const resolveActor = useActorNames()
   const sizeSuffix = info.kind === 'folder' || info.kind === 'space'
     ? finderText((info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets) === 1 ? 'infoItems_one' : 'infoItems_other', ' for {{count}} items', { count: info.counts.folders + info.counts.documents + info.counts.files + info.counts.spreadsheets })
@@ -258,9 +264,10 @@ const InfoBody = ({
           </Row>
         ) : null}
         <Row label={t('infoSharing')}>
-          {sharingLine(info)}
-          {publicLink.data?.link && !publicLink.data.blockedBy
-            ? <div>{documentsT('publicLinks.shared')}</div> : null}
+          <div>{teamAndLink ? documentsT('publicLinks.teamAndLink')
+            : youAndLink ? documentsT('publicLinks.youAndLink') : sharingLine(info)}</div>
+          {linkOpens && !teamAndLink && !youAndLink ? <div>{documentsT('publicLinks.alsoPublic')}</div> : null}
+          {sharedByLink ? <div>{documentsT('publicLinks.shared')}</div> : null}
         </Row>
       </dl>
     </div>
@@ -280,6 +287,7 @@ export const GetInfoDialog = ({
   const { t } = useTranslation('knowledgeFinder')
   const pageQuery = usePageInfo(target.kind === 'page' && open ? target.pageId : undefined)
   const spaceQuery = useSpaceInfo(target.kind === 'space' && open ? target.spaceId : undefined)
+  const link = useDocumentPublicLink(target.kind === 'page' && open && target.sharedByLink ? target.pageId : undefined)
   const query = target.kind === 'page' ? pageQuery : spaceQuery
   const info = query.data
   const unavailable = query.isFetched && !query.isFetching && info === null
@@ -295,6 +303,8 @@ export const GetInfoDialog = ({
         {() => (info ? (
           <InfoBody
             info={info}
+            linkOpens={publicLinkOpens(link.data)}
+            sharedByLink={target.kind === 'page' && target.sharedByLink}
             onBrowseHome={onBrowseHome}
             onOpenTicket={onOpenTicket}
             // Offered only where retrying is a real answer: a pipeline that

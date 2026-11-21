@@ -3,16 +3,28 @@ import { createApiResponseSchema, DOCUMENT_PUBLIC_LINK_PATHS, SharedDocumentView
 import { getBaseUrl } from '../../lib/api-client'
 import { sharedDocumentKeys } from './keys'
 
-const envelope = createApiResponseSchema(SharedDocumentViewSchema.strip())
+const envelope = createApiResponseSchema(SharedDocumentViewSchema)
 export const sharedDocumentAddress = (path: string): string => `${getBaseUrl()}${path}`
 export const sharedDocumentContentPath = (token: string): string =>
   DOCUMENT_PUBLIC_LINK_PATHS.content(encodeURIComponent(token))
 
-export const readSharedDocumentResponse = async (path: string, signal?: AbortSignal): Promise<Response> => {
+class SharedDocumentHttpError extends Error {
+  constructor(readonly status: number) {
+    super('Shared document request failed')
+  }
+}
+
+export const sharedDocumentIsMissing = (error: unknown): boolean =>
+  error instanceof SharedDocumentHttpError && error.status === 404
+
+export const readSharedDocumentResponse = async (
+  path: string, signal?: AbortSignal, range?: string,
+): Promise<Response> => {
   const response = await fetch(sharedDocumentAddress(path), {
     credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal,
+    headers: range ? { Range: range } : undefined,
   })
-  if (!response.ok) throw new Error('Shared document unavailable')
+  if (!response.ok) throw new SharedDocumentHttpError(response.status)
   return response
 }
 
@@ -21,13 +33,15 @@ export const useSharedDocumentView = (token: string) => useQuery({
   gcTime: 0,
   retry: false,
   queryFn: async ({ signal }) => {
-    const response = await readSharedDocumentResponse(DOCUMENT_PUBLIC_LINK_PATHS.api(encodeURIComponent(token)), signal)
+    const path = DOCUMENT_PUBLIC_LINK_PATHS.api(encodeURIComponent(token), window.location.host)
+    const response = await readSharedDocumentResponse(path, signal)
     return envelope.parse(await response.json()).data
   },
 })
 
-export const useSharedDocumentContent = (token: string, viewer: 'markdown' | 'image' | 'pdf') => useQuery({
-  queryKey: sharedDocumentKeys.content(token, viewer),
+export const useSharedDocumentContent = (token: string, viewer: 'markdown' | 'image' | 'pdf' | null) => useQuery({
+  queryKey: sharedDocumentKeys.content(token, viewer ?? 'none'),
+  enabled: viewer !== null,
   gcTime: 0,
   retry: false,
   queryFn: async ({ signal }) => {

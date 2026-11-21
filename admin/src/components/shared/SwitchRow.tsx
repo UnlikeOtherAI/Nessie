@@ -1,4 +1,5 @@
 import { Switch } from '../primitives/Switch'
+import { useId } from 'react'
 
 type SwitchRowProps = {
   checked: boolean
@@ -12,6 +13,7 @@ type SwitchRowProps = {
    * "Fin can use this" in a list of skills names the skill here.
    */
   switchLabel?: string
+  clickableRow?: boolean
 }
 
 /**
@@ -27,18 +29,24 @@ export const SwitchRow = ({
   label,
   onChange,
   switchLabel,
-}: SwitchRowProps) => (
-  <div className="flex items-start justify-between gap-3">
-    <span className="min-w-0 flex-1">
+  clickableRow = false,
+}: SwitchRowProps) => {
+  const descriptionId = useId()
+  const text = <span className="min-w-0 flex-1">
       <span className="block text-sm font-medium text-[color:var(--tx)]">{label}</span>
       {description ? (
-        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{description}</span>
+        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]" id={descriptionId}>{description}</span>
       ) : null}
     </span>
+  const control = <Switch checked={checked} describedBy={description ? descriptionId : undefined} disabled={disabled}
+    label={switchLabel ?? label} onChange={onChange} rowContent={clickableRow ? text : undefined} />
+  if (clickableRow) return control
+  return <div className="flex items-start justify-between gap-3">
+    {text}
     {/* The switch keeps its own width: a long description must wrap, never
         squeeze the track until its knob sits outside it. */}
     <span className="flex shrink-0">
-      <Switch checked={checked} disabled={disabled} label={switchLabel ?? label} onChange={onChange} />
+      {control}
     </span>
   </div>
-)
+}

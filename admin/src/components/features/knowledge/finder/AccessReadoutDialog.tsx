@@ -17,7 +17,9 @@ import {
 } from './sharing-copy'
 import { finderText } from './finder-text'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
-import { DocumentPublicLinkSection } from '../DocumentPublicLinkSection'
+import { DocumentPublicLinkSection, publicLinkOpens } from '../DocumentPublicLinkSection'
+import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
+import type { ShareSubjectKind } from './sharing-copy'
 
 /**
  * "Who can see this" — the sharing surface for everything a person cannot
@@ -48,6 +50,8 @@ type AccessReadoutDialogProps = {
   onSpaceSettings?: () => void
   open: boolean
   pageId?: string
+  subjectKind?: ShareSubjectKind
+  title?: string
   /** Names the shared folder in the sentence when the summary cannot. */
   projectName?: string | null
 }
@@ -141,8 +145,12 @@ export const AccessReadoutDialog = ({
   open,
   pageId,
   projectName,
+  subjectKind,
+  title,
 }: AccessReadoutDialogProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: documentsT } = useTranslation('knowledgeContent')
+  const publicLink = useDocumentPublicLink(open ? pageId : undefined)
   // The project's own name, not its documents folder's. A space named after
   // what it holds ("Project Documents") is the wrong noun in a sentence about
   // who can see something, and the menu builds its summary from the space
@@ -163,19 +171,26 @@ export const AccessReadoutDialog = ({
     sharerName,
     projectName,
   )
+  const publicAudience = publicLinkOpens(publicLink.data)
+  const teamAudience = publicAudience && access.mode === 'space' && access.visibility === 'team'
+  const explanation = pageId && access.mode === 'project' ? documentsT('publicLinks.projectMembersAccess') : readout.body
 
   return (
-    <Dialog onClose={onClose} open={open} title={t('whoCanSee')}>
+    <Dialog largeClose={Boolean(title)} onClose={onClose} open={open}
+      title={title ? documentsT('publicLinks.shareTitle', { title }) : t('whoCanSee')}>
       <div className="grid gap-4">
         <div className="grid gap-1.5">
           <p
             className="text-sm font-semibold text-[color:var(--tx)]"
             data-testid="access-readout-headline"
           >
-            {readout.headline}
+            {teamAudience ? documentsT('publicLinks.teamAndLink') : readout.headline}
           </p>
-          {readout.body ? (
-            <p className="text-sm text-[color:var(--tx2)]">{readout.body}</p>
+          {explanation ? (
+            <p className="text-sm text-[color:var(--tx2)]">{explanation}</p>
+          ) : null}
+          {publicAudience && !teamAudience ? (
+            <p className="text-sm text-[color:var(--tx2)]">{documentsT('publicLinks.alsoPublic')}</p>
           ) : null}
         </div>
 
@@ -203,7 +218,9 @@ export const AccessReadoutDialog = ({
             </p>
           </div>
         ) : null}
-        {open && pageId ? <DocumentPublicLinkSection key={pageId} pageId={pageId} /> : null}
+        {open && pageId ? (
+          <DocumentPublicLinkSection key={pageId} kind={subjectKind} pageId={pageId} read={publicLink} />
+        ) : null}
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 pt-5">

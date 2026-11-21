@@ -23,9 +23,9 @@ import { useAuthSession } from './AuthSessionProvider'
 import { DEFAULT_THEME, resolveThemeChoice } from './theme-resolution'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { selectedTeamInterface } from '../facades/team/interface'
+import { writeOrganizationStyle } from '../lib/organization-theme-style'
 import {
   forgetLegacyTheme,
-  ORGANIZATION_THEME_STYLE_ID,
   readPendingThemeChoice,
   writePendingThemeChoice,
   writeAppliedTheme,
@@ -117,27 +117,6 @@ const systemPrefersDark = (mediaQuery?: MediaQueryList): boolean => {
   if (mediaQuery) return mediaQuery.matches
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
   return window.matchMedia(SYSTEM_THEME_QUERY).matches
-}
-
-/**
- * The one `[data-theme="organization"]` rule, kept in `<head>`.
- *
- * A rule keyed on `data-theme` rather than inline custom properties on the root
- * element: picking a built-in makes this inert, where inline root properties
- * would beat every `[data-theme]` block in the stylesheet until removed by hand.
- */
-const writeOrganizationStyle = (css: string | null): void => {
-  if (typeof document === 'undefined') return
-  const existing = document.getElementById(ORGANIZATION_THEME_STYLE_ID)
-  if (existing && existing.textContent === css) return
-  if (css === null) {
-    existing?.remove()
-    return
-  }
-  const style = existing ?? document.createElement('style')
-  style.id = ORGANIZATION_THEME_STYLE_ID
-  style.textContent = css
-  if (!existing) document.head.appendChild(style)
 }
 
 export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{

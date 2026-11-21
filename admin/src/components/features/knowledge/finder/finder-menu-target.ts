@@ -154,10 +154,12 @@ export const infoTargetFor = ({
   first?: KnowledgePageRecord
   rootRow?: FinderRootRow
   space?: { id: string; name: string } | null
-  virtualRow?: { id: string; title: string }
+  virtualRow?: { id: string; title: string; sharedByLink?: boolean }
 }): GetInfoTarget | null => {
-  if (first) return { kind: 'page', pageId: first.id, title: first.title }
-  if (virtualRow) return { kind: 'page', pageId: virtualRow.id, title: virtualRow.title }
+  const page = first ?? virtualRow
+  if (page) return {
+    kind: 'page', pageId: page.id, title: page.title, ...(page.sharedByLink ? { sharedByLink: true } : {}),
+  }
   if (rootRow?.kind === 'space') {
     return { kind: 'space', spaceId: rootRow.space.spaceId, title: rootRow.space.name }
   }

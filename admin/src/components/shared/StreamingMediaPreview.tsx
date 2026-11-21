@@ -4,16 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { getBaseUrl } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 
-export const MediaPlayer = ({ kind, filename, source, onError, onReady, onPlaying }: {
+export const MediaPlayer = ({ kind, filename, source, onError, onReady, onPlaying, anonymous }: {
   kind: 'audio' | 'video'; filename: string; source: string
   onError: (media: HTMLMediaElement) => void
   onReady?: (media: HTMLMediaElement) => void
   onPlaying?: () => void
+  anonymous?: boolean
 }) => {
   const Player = kind === 'audio' ? 'audio' : 'video'
   return <Player aria-label={filename}
     className={kind === 'audio' ? 'mx-auto my-8 w-full max-w-md' : 'mx-auto max-h-[70vh] w-full'}
-    controls preload="metadata"
+    controls crossOrigin={anonymous ? 'anonymous' : undefined} preload="metadata"
     onError={event => onError(event.currentTarget)} onLoadedMetadata={event => onReady?.(event.currentTarget)}
     onPlaying={onPlaying} src={source} />
 }

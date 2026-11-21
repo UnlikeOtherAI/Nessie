@@ -8,8 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
-import { useDocumentPublicLink } from '../../../facades/knowledge/public-links'
-import { DocumentPublicLinkDialog } from './DocumentPublicLinkSection'
+import { HeaderDocumentSharing } from './HeaderDocumentSharing'
+import { SharedByLinkMark } from './SharedByLinkMark'
 
 type KnowledgePaneProps = {
   shareDocument?: ShareableDocument
@@ -45,7 +45,6 @@ export const KnowledgePane = ({
   const sharing = useDocumentLinkShare(shareDocument)
   const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeContent')
-  const link = useDocumentPublicLink(shareDocument?.id)
   const [sharingPageId, setSharingPageId] = useState<string | null>(null)
   const headerActions = [...(actions ?? [])]
   if (sharing.action) headerActions.push(sharing.action)
@@ -53,9 +52,7 @@ export const KnowledgePane = ({
     id: 'document-sharing', icon: 'share', label: t('publicLinks.sharing'), priority: 85,
     onSelect: () => setSharingPageId(shareDocument.id),
   })
-  const sharedMark = link.data?.link && !link.data.blockedBy
-    ? <p className="text-xs text-[color:var(--tx3)]">{t('publicLinks.shared')}</p>
-    : null
+  const sharedMark = shareDocument?.sharedByLink ? <SharedByLinkMark /> : null
   // A pane publishes when it owns a route or *is* an open stage. The same component also
   // renders in a route layer — the space's root listing beneath an open
   // folder, a project's Docs tab — and publishing there would win by mount
@@ -84,7 +81,7 @@ export const KnowledgePane = ({
         <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} {...pageHeaderRenderProps(bottomActions, navigate)} title={title} />
       ) : null}
       {shareDocument && sharingPageId === shareDocument.id ? (
-        <DocumentPublicLinkDialog onClose={() => setSharingPageId(null)} pageId={shareDocument.id} title={title} />
+        <HeaderDocumentSharing onClose={() => setSharingPageId(null)} page={shareDocument} />
       ) : null}
     </div>
   )

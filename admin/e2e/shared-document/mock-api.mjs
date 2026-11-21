@@ -3,13 +3,17 @@ import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
 import {
   createApiResponseSchema, DOCUMENT_PUBLIC_LINK_PATHS, DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
+  DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS as managementPaths,
   DocumentPublicLinkListItemSchema, DocumentPublicLinkReadSchema, DocumentPublicLinkSchema,
-  DocumentPublicLinksSettingSchema, SharedDocumentViewSchema,
+  DocumentPublicLinksSettingSchema, KnowledgeItemInfoSchema, KnowledgePageSummarySchema,
+  OrganizationThemeSchema, SharedDocumentViewSchema,
 } from '@nessie/schemas'
 import { pngOf } from '../comms/attachment-fixtures.mjs'
-import { documentPublicLinkManagementPaths as managementPaths } from '../../src/facades/knowledge/public-link-paths.ts'
 import { audio, pdf } from './media.mjs'
-import { INLINE_IMAGE, NOW, PAGE, PERSON, SHARER, SPACE, STALLED_PAGE, TEAM } from './fixtures.ts'
+import {
+  API_ORIGIN, BROKEN_IMAGE, INLINE_IMAGE, NOW, ORGANIZATION, OWNER_PAGE, PAGE, PERSON, SHARER, SPACE,
+  STALLED_PAGE, TEAM, TEAM_NAME, TITLE, teamAccess,
+} from './fixtures.ts'
 
 const paths = DOCUMENT_PUBLIC_LINK_PATHS
 const settingKey = DOCUMENT_PUBLIC_LINKS_SETTING_KEY
@@ -18,14 +22,15 @@ const writePolicy = z.object({
   scope: policyScope, teamId: z.string().uuid().nullable(),
   value: DocumentPublicLinksSettingSchema, locked: z.boolean(),
 }).strict()
-const publicView = SharedDocumentViewSchema.extend({ organizationLogoUrl: z.string().nullable() })
 const pageIdSchema = z.string().uuid()
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/
 const png = pngOf(672, 384, [45, 92, 119])
 const logo = pngOf(64, 64, [155, 90, 38])
-const publicHeaders = { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
-  'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' }
-const unavailable = route => route.fulfill({ status: 404, headers: publicHeaders })
+const publicHeaders = route => ({ 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
+  'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff',
+  'access-control-allow-origin': route.request().headers().origin ?? '*',
+  'access-control-allow-credentials': 'true', vary: 'Origin' })
+const unavailable = route => route.fulfill({ status: 404, headers: publicHeaders(route) })
 const reply = (route, schema, data, headers) =>
   route.fulfill({ headers, json: createApiResponseSchema(schema).parse({ data }) })
 const reject = (route, status, code) => route.fulfill({ status, json: { error: { code, message: code } } })
@@ -55,18 +60,27 @@ export const fixtureFiles = video => ({
   image: { title: 'Printmaking studio.png', mime: 'image/png', body: () => png },
   video: { title: 'Studio tour.webm', mime: 'video/webm', body: () => video },
   audio: { title: 'Welcome recording.wav', mime: 'audio/wav', body: audio },
-  download: { title: 'Workshop files.zip', mime: 'application/octet-stream', body: () => Buffer.from('Sample archive bytes') },
+  download: { title: 'Workshop files.zip', mime: 'application/octet-stream', body: () => Buffer.alloc(20 * 1024, 65) },
 })
+
+export const originalDownloadName = 'workshop-archive.zip'
+const temporaryView = { 'view-drop': 'failed', 'view-429': 429, 'view-503': 503 }
+const localTokens = ['shared-address-logo', 'shared-address-text']
 
 export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
   let audience = 'manage'
   let link = null
   let stalledLink = true
+  let ownerLink = true
   let org = { value: 'allowed', locked: false, written: false }
   let team = null
   const failures = []
+  const temporarilyFailing = new Set([...Object.keys(temporaryView), 'content-503'])
+  const viewHosts = []
+  let managementReads = 0
   const tokens = Object.fromEntries([
-    ...Object.keys(files), 'loading', 'unavailable', 'content-gone', 'long-markdown',
+    ...Object.keys(files), ...localTokens, ...Object.keys(temporaryView), 'loading', 'unavailable', 'content-gone',
+    'content-503', 'long-markdown', 'broken-picture', 'pdf-page-error',
   ].map(name => [name, fixtureToken(name)]))
   const currentToken = () => link ? new URL(link.url).pathname.split('/').at(-1) : null
   const valueInTeam = () => !org.locked && team ? team.value : org.value
@@ -85,13 +99,13 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
   const bytes = (route, mime, body, viewer) => {
     const range = route.request().headers().range
     const stream = viewer === 'audio' || viewer === 'video'
-    const headers = viewer === 'markdown' ? { ...publicHeaders }
-      : { ...publicHeaders, 'content-security-policy': "default-src 'none'; sandbox",
-        'content-disposition': viewer === 'download' ? 'attachment' : 'inline' }
+    const headers = viewer === 'markdown' ? publicHeaders(route)
+      : { ...publicHeaders(route), 'content-security-policy': "default-src 'none'; sandbox",
+        'content-disposition': viewer === 'download' ? `attachment; filename="${originalDownloadName}"` : 'inline' }
     if (stream) headers['accept-ranges'] = 'bytes'
     if (stream && range) {
       const interval = readRange(range, body.length)
-      if (!interval) return route.fulfill({ status: 416, headers: { ...publicHeaders,
+      if (!interval) return route.fulfill({ status: 416, headers: { ...publicHeaders(route),
         'content-range': `bytes */${body.length}` } })
       const { start, end } = interval
       headers['content-range'] = `bytes ${start}-${end}/${body.length}`
@@ -104,6 +118,10 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
     const method = request.method()
     const url = new URL(request.url())
     const path = url.pathname
+    if (method === 'OPTIONS' && url.origin === API_ORIGIN && !authenticated) {
+      return route.fulfill({ status: 204, headers: { ...publicHeaders(route), 'access-control-allow-methods': 'GET, OPTIONS',
+        'access-control-allow-headers': request.headers()['access-control-request-headers'] ?? 'range' } })
+    }
     if (path.startsWith(paths.api(''))) {
       assert.equal(method, 'GET')
       assert.equal(request.headers().authorization, undefined)
@@ -111,43 +129,83 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       const [, , , token] = path.split('/')
       if (!tokenPattern.test(token)) return unavailable(route)
       const name = Object.keys(tokens).find(key => tokens[key] === token)
-      if (name === 'loading') return new Promise(resolve => {
+      const viewRequest = path === paths.api(token)
+      const onSharedAddress = localTokens.includes(name)
+      if (viewRequest) {
+        const [host, duplicate] = url.searchParams.getAll('host')
+        viewHosts.push(host)
+        if (duplicate !== undefined || host !== new URL(onSharedAddress ? adminOrigin : publicOrigin).host) {
+          return unavailable(route)
+        }
+      }
+      if (viewRequest && name === 'loading') return new Promise(resolve => {
         // The browser case aborts this navigation after taking the screenshot.
         request.frame().page().once('close', resolve)
       })
-      const viewer = token === currentToken() && !block() || name === 'content-gone' || name === 'long-markdown'
-        ? 'markdown' : name
+      if (viewRequest && Object.hasOwn(temporaryView, name) && temporarilyFailing.has(name)) {
+        const status = temporaryView[name]
+        return status === 'failed' ? route.abort('failed') : route.fulfill({ status, headers: publicHeaders(route) })
+      }
+      const viewer = name === 'pdf-page-error' ? 'pdf' : token === currentToken() && !block()
+        || ['content-gone', 'content-503', 'long-markdown', 'broken-picture', ...localTokens].includes(name)
+        || Object.hasOwn(temporaryView, name) ? 'markdown' : name
       const file = files[viewer]
       if (!file) return unavailable(route)
-      const onTenantHost = url.origin === publicOrigin
-      if (path === paths.api(token)) return reply(route, publicView, {
+      if (viewRequest) return reply(route, SharedDocumentViewSchema, {
         title: file.title, kind: viewer === 'markdown' ? 'document' : 'file', viewer,
         mime: viewer === 'markdown' ? null : file.mime,
         sizeBytes: viewer === 'markdown' ? null : String(file.body(token).length),
-        organizationName: onTenantHost ? null : 'Local organisation',
-        organizationLogoUrl: onTenantHost ? null : `${paths.api(token)}/logo`, updatedAt: NOW,
-      }, publicHeaders)
+        organizationName: onSharedAddress ? 'Local organisation' : null,
+        organizationLogoUrl: name === 'shared-address-logo' ? paths.logo(token) : null, updatedAt: NOW,
+      }, publicHeaders(route))
       if (path === paths.content(token) && name !== 'content-gone') {
-        const body = file.body(token)
-        const content = name === 'long-markdown' ? Buffer.concat([body, Buffer.from(
-          '\n\n' + 'The studio is open until 17:00.\n\n'.repeat(50) + '## End of the schedule',
-        )]) : body
+        if (name === 'content-503' && temporarilyFailing.has(name)) {
+          return route.fulfill({ status: 503, headers: publicHeaders(route) })
+        }
+        const body = name === 'pdf-page-error' ? pdf(true) : file.body(token)
+        const extra = name === 'long-markdown' ? '\n\n' + 'The studio is open until 17:00.\n\n'.repeat(50) + '## End of the schedule'
+          : name === 'broken-picture' ? `\n\n![Entrance plan](${paths.attachment(token, BROKEN_IMAGE)})` : ''
+        const content = extra ? Buffer.concat([body, Buffer.from(extra)]) : body
         return bytes(route, file.mime, content, viewer)
       }
       if (viewer === 'markdown' && path === paths.attachment(token, INLINE_IMAGE)) return bytes(route, 'image/png', png)
-      if (!onTenantHost && path === `${paths.api(token)}/logo`) return bytes(route, 'image/png', logo)
+      if (name === 'shared-address-logo' && path === paths.logo(token)) return bytes(route, 'image/png', logo)
       return unavailable(route)
     }
     if (path === '/api/hosts/resolve' && !authenticated) {
       assert.equal(method, 'GET')
-      assert.equal(url.searchParams.get('host'), new URL(publicOrigin).hostname)
-      return route.fulfill({ json: { data: { kind: 'organisation', signInOrigin: null,
-        organisation: { name: 'Harbour Studio', iconUrl: '/api/fixture-logo', slug: 'harbour',
-          externalOrgId: PERSON, theme: null } } } })
+      const host = url.searchParams.get('host')
+      assert.ok(host === new URL(publicOrigin).hostname || host === 'victim.localhost')
+      const victim = host === 'victim.localhost'
+      const theme = OrganizationThemeSchema.parse({ accent: '#326752', appearance: 'light',
+        surface: '#f8faf7', sidebar: null })
+      return route.fulfill({ headers: publicHeaders(route), json: { data: { kind: 'organisation', signInOrigin: null,
+        organisation: { name: victim ? 'Victim Studio' : ORGANIZATION, iconUrl: '/api/fixture-logo',
+          slug: victim ? 'victim' : 'harbour', externalOrgId: PERSON, theme } } } })
     }
     if (path === '/api/fixture-logo' && !authenticated) return bytes(route, 'image/png', logo)
     assert.ok(authenticated, `Signed-out recipient called ${path}`)
     assert.equal(request.headers().authorization, 'Bearer shared-document-fixture')
+    if (path === '/api/organizations/current' && method === 'GET') return route.fulfill({ json: { data: {
+      id: PERSON, name: ORGANIZATION, role: administers() ? 'admin' : 'member', logoAttachmentId: null,
+      stripImageMetadata: false, nameManagedExternally: false,
+      administration: { status: administers() ? 'allowed' : 'forbidden' }, theme: null,
+    } } })
+    const kind = audience === 'kind' ? 'spreadsheet' : 'document'
+    if (path === `/api/knowledge-base/pages/${PAGE}` && method === 'GET') return reply(route, KnowledgePageSummarySchema, {
+      id: PAGE, spaceId: SPACE, title: TITLE, kind, summary: null, metadata: null, parentPageId: null,
+      position: 0, status: 'published', labels: [], latestVersion: null, publishedVersion: null, publishedVersionId: null,
+      childPageIds: [], revision: 0, organizationId: PERSON, projectId: SPACE, teamId: TEAM, taskId: null,
+      visibility: 'team', sensitivityTier: 'normal', createdBy: PERSON, deletedAt: null, createdAt: NOW, updatedAt: NOW,
+      sourceRef: 'kb://fixture', visibilityReason: 'Team', policyChainTrace: [], sharedByLink: link !== null,
+    })
+    if (path === `/api/knowledge-base/pages/${PAGE}/info` && method === 'GET') return reply(route, KnowledgeItemInfoSchema, {
+      id: PAGE, kind, target: 'page', title: TITLE, mime: null, sizeBytes: '50', storageBytes: '50', retainedVersions: 0,
+      counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 }, truncated: false,
+      indexing: { indexed: 0, pending: 0, notIndexed: 0 }, createdBy: PERSON, createdAt: NOW, updatedAt: NOW,
+      home: { spaceId: SPACE, spaceName: TEAM_NAME, rootKind: 'shared', projectId: null, projectName: null,
+        ownerAgentId: null, parentPath: [] }, access: teamAccess, taskId: null,
+    })
     if (path === '/api/users' && method === 'GET') return route.fulfill({ json: { data: [
       { id: PERSON, displayName: SHARER, role: 'admin', email: null },
       { id: TEAM, displayName: 'Sam Patel', role: 'owner', email: null },
@@ -158,9 +216,12 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       if (!administers()) return forbidden(route)
       return reply(route, z.array(DocumentPublicLinkListItemSchema), [
         ...link ? [{ pageId: PAGE, createdByUserId: PERSON, createdAt: NOW, spaceId: SPACE,
-          title: files.markdown.title, opens: block() === null }] : [],
+          title: files.markdown.title, opens: block() === null,
+          notOpening: block() === 'kind' ? 'sensitivity' : block() }] : [],
         ...stalledLink ? [{ pageId: STALLED_PAGE, createdByUserId: PERSON, createdAt: NOW, spaceId: SPACE,
-          title: 'Workshop budget', opens: false }] : [],
+          title: 'Workshop budget', opens: false, notOpening: 'sensitivity' }] : [],
+        ...ownerLink ? [{ pageId: OWNER_PAGE, createdByUserId: PERSON, createdAt: NOW, spaceId: SPACE,
+          title: 'Studio plans', opens: false, notOpening: 'owner' }] : [],
       ])
     }
     const management = /^\/api\/knowledge-base\/pages\/([^/]+)\/public-link$/.exec(path)
@@ -170,6 +231,7 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
       const id = pageId.data
       if (method === 'GET') {
         if (id !== PAGE) return missing(route)
+        managementReads += 1
         return reply(route, DocumentPublicLinkReadSchema, { link, canManage: canManage(), blockedBy: block() })
       }
       if (request.headers().origin !== adminOrigin) return reject(route, 403, 'ORIGIN_FORBIDDEN')
@@ -188,6 +250,9 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
         if (id === STALLED_PAGE && stalledLink) {
           if (!administers()) return forbidden(route)
           stalledLink = false
+        } else if (id === OWNER_PAGE && ownerLink) {
+          if (!administers()) return forbidden(route)
+          ownerLink = false
         } else if (id === PAGE && link) {
           if (!canManage() && !administers()) return forbidden(route)
           link = null
@@ -220,7 +285,9 @@ export const mockSharedDocuments = ({ files, adminOrigin, publicOrigin }) => {
     assert.fail(`Unexpected fixture request: ${method} ${path}`)
   }
   return {
-    setAudience: value => { audience = value }, tokens, failures,
+    setAudience: value => { audience = value }, tokens, failures, viewHosts,
+    restore: name => temporarilyFailing.delete(name),
+    managementReads: () => managementReads,
     handle: authenticated => async route => {
       try { await respond(route, authenticated) } catch (cause) {
         failures.push(String(cause))

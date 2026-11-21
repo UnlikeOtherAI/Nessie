@@ -35,6 +35,7 @@ export const DECLARED_ROUTER_FILES = [
   'admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'admin/src/router-public-routes.tsx',
   ...FAMILY_ROUTER_FILES,
 ]
+const SHARED_DOCUMENT_ROUTER_FILES = ['admin/src/router-shared-document.tsx']
 const SURFACE_FILES = [
   'admin/src/navigation/surfaces.ts',
   'admin/src/navigation/knowledge-surfaces.ts',
@@ -57,7 +58,10 @@ const readRepoFile = (relativePath) =>
 export { collectRouterPaths } from './route-declarations.mjs'
 import { collectComposedRouterPaths } from './route-declarations.mjs'
 
-export const collectDeclaredRouterPaths = () => collectComposedRouterPaths(readRepoFile, DECLARED_ROUTER_FILES)
+export const collectDeclaredRouterPaths = () => [
+  ...collectComposedRouterPaths(readRepoFile, DECLARED_ROUTER_FILES),
+  ...collectComposedRouterPaths(readRepoFile, SHARED_DOCUMENT_ROUTER_FILES),
+]
 
 // The `pattern:` regex literals, read out of the registry source. Character
 // classes are consumed whole so an unescaped `/` inside `[^/]` cannot be

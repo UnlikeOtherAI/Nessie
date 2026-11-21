@@ -1,9 +1,11 @@
 import { userDisplayLabel } from '../../../../lib/user-display-label'
+import { pageLink } from '../../../../lib/document-link'
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageShareAccess, KnowledgePageShareRecord } from '@nessie/schemas'
-import { DocumentPublicLinkSection } from '../DocumentPublicLinkSection'
+import { DocumentPublicLinkSection, publicLinkOpens } from '../DocumentPublicLinkSection'
+import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
 import { toFormErrors } from '../../../../facades/forms/form-errors'
 import { useUsers } from '../../../../facades/users/hooks'
 import { useTeamMembers } from '../../../../facades/users/team-members'
@@ -42,8 +44,6 @@ import { shareIntroSentence, sharedSearchSentence, shareLevelLabel, type ShareSu
 
 type ShareDialogProps = {
   onClose: () => void
-  /** Copies the `?pageId=` link, which works for a grantee. */
-  onCopyLink?: () => void
   open: boolean
   pageId: string
   spaceId?: string
@@ -134,7 +134,6 @@ const ShareRow = ({
 
 export const ShareDialog = ({
   onClose,
-  onCopyLink,
   open,
   pageId,
   spaceId,
@@ -142,6 +141,7 @@ export const ShareDialog = ({
   title,
 }: ShareDialogProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: documentsT } = useTranslation('knowledgeContent')
   // Optional on purpose: this dialog is rendered in isolation by its own
   // suite, and a hook that throws outside the provider would make the copy
   // untestable without a whole signed-in shell around it.
@@ -152,6 +152,7 @@ export const ShareDialog = ({
   const usersQuery = useUsers(open && !isUoaSession)
   const teamMembersQuery = useTeamMembers(open && isUoaSession)
   const sharesQuery = usePageShares(pageId, open)
+  const publicLink = useDocumentPublicLink(open ? pageId : undefined)
   const addShare = useAddPageShare()
   const setAccess = useSetPageShareAccess()
   const removeShare = useRemovePageShare()
@@ -160,6 +161,16 @@ export const ShareDialog = ({
   // the next pick and thrown away, and a param would outlive the dialog.
   const [level, setLevel] = useState<KnowledgePageShareAccess>('view')
   const [formError, setFormError] = useState<string | undefined>()
+  const [internalCopy, setInternalCopy] = useState<'copied' | 'failed' | null>(null)
+  const copyInternal = async () => {
+    if (!spaceId) return
+    try {
+      await navigator.clipboard.writeText(pageLink(spaceId, pageId, subjectKind === 'folder'))
+      setInternalCopy('copied')
+    } catch {
+      setInternalCopy('failed')
+    }
+  }
 
   const people: PersonOption[] = isUoaSession
     ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
@@ -183,7 +194,7 @@ export const ShareDialog = ({
   }
 
   return (
-    <Dialog onClose={onClose} open={open} title={t('shareTitle', { title })}>
+    <Dialog largeClose onClose={onClose} open={open} title={documentsT('publicLinks.shareTitle', { title })}>
       <div className="grid gap-4">
         <p className="text-sm text-[color:var(--tx2)]" data-testid="share-intro">
           {shareIntroSentence(subjectKind)}
@@ -241,7 +252,11 @@ export const ShareDialog = ({
             ))}
           </ul>
           {shares.length === 0 ? (
-            <p className="text-sm text-[color:var(--tx3)]">{t('onlyYouSoFar')}</p>
+            <p className="text-sm text-[color:var(--tx3)]">
+              {publicLinkOpens(publicLink.data) ? documentsT('publicLinks.youAndLink') : t('onlyYouSoFar')}
+            </p>
+          ) : publicLinkOpens(publicLink.data) ? (
+            <p className="text-sm text-[color:var(--tx3)]">{documentsT('publicLinks.alsoPublic')}</p>
           ) : null}
         </div>
 
@@ -250,13 +265,16 @@ export const ShareDialog = ({
         <p className="text-xs text-[color:var(--tx3)]" data-testid="share-search-note">
           {sharedSearchSentence()}
         </p>
-        {open ? <DocumentPublicLinkSection key={pageId} pageId={pageId} /> : null}
+        {open ? <DocumentPublicLinkSection key={pageId} kind={subjectKind} pageId={pageId} read={publicLink} /> : null}
       </div>
 
-      <div className="flex justify-end gap-2 pt-5">
-        {onCopyLink ? (
-          <button className="admin-button admin-button-secondary" onClick={onCopyLink} type="button">
-            {t('copyLink')}
+      {internalCopy ? <p className="mt-3 text-sm" role="status">
+        {documentsT(internalCopy === 'copied' ? 'shareLinkCopied' : 'shareLinkFailed')}
+      </p> : null}
+      <div className="flex flex-wrap justify-end gap-2 pt-5">
+        {spaceId ? (
+          <button className="admin-button admin-button-secondary" onClick={() => void copyInternal()} type="button">
+            {documentsT('publicLinks.copyInternalLink')}
           </button>
         ) : null}
         <button className="admin-button admin-button-primary" onClick={onClose} type="button">

@@ -7,6 +7,8 @@ type AdministratorContactProps = {
   names: readonly string[]
   /** What only they can do, as the page's own sentence. */
   what: string
+  headline?: string
+  ask?: (names: string | null) => string
 }
 
 /** "Ana, Ben or Cy" in the reader's language. */
@@ -19,13 +21,15 @@ const anyOf = (names: readonly string[], language: string): string =>
  * page that keeps the organisation's settings beside everyone else's view of
  * them, so being told is the same everywhere.
  */
-export const AdministratorContact = ({ names, what }: AdministratorContactProps) => {
+export const AdministratorContact = ({ names, what, headline, ask }: AdministratorContactProps) => {
   const { i18n, t } = useTranslation('settings')
+  const contactNames = names.length > 0 ? anyOf(names, i18n.language) : null
   return (
     <Notice data-testid="administrator-contact" size="sm" tone="info">
+      {headline ? <strong className="block">{headline}</strong> : null}
       {what}{' '}
-      {names.length > 0
-        ? t('adminContact.askNamed', { names: anyOf(names, i18n.language) })
+      {ask ? ask(contactNames) : contactNames
+        ? t('adminContact.askNamed', { names: contactNames })
         : t('adminContact.askAnyone')}
     </Notice>
   )

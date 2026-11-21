@@ -7072,6 +7072,10 @@ select.admin-input.admin-input-compact {
   overflow-wrap: anywhere;
 }
 
+.shared-document-text .admin-message-markdown {
+  font-size: 1rem;
+}
+
 .admin-message-markdown > :first-child {
   margin-top: 0;
 }
@@ -7324,6 +7328,11 @@ select.admin-input.admin-input-compact {
     height: auto;
     padding: 0;
     border-bottom: 0;
+  }
+
+  /* Responsive columns folded into the name cell still stay hidden. */
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr > td.hidden {
+    display: none;
   }
 }
 
