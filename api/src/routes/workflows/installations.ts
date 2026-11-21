@@ -3,6 +3,7 @@ import {
   WorkflowRunOverlapError,
   workflowTriggerTypeRefusal,
 } from '@nessie/team-admin'
+import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
 
 import { AgentTriggerRecordSchema, CreateWorkflowTriggerBodySchema } from '../../contracts/triggers.js'
@@ -152,7 +153,9 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
       return reply
     }
 
-    const query = parseInput(WorkflowListQuerySchema, request.query ?? {}, reply)
+    const query = parseInput(
+      WorkflowListQuerySchema.extend({ installationId: z.string().uuid().optional() }), request.query ?? {}, reply,
+    )
     if (!query) {
       return reply
     }

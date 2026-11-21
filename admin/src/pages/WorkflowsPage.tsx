@@ -8,7 +8,8 @@ import type {
   WorkflowRunRecord,
   WorkflowTemplateRecord,
 } from '../lib/api-client'
-import { useInstallWorkflowTemplate } from '../facades/workflows/hooks'
+import { QueryState } from '../components/shared/QueryState'
+import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate } from '../facades/workflows/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
@@ -44,9 +45,10 @@ const WORKFLOW_DESIGNER_PATH = '/admin/automations/workflows/designer'
 
 // The designer's return address: Automations on this tab, with whatever the
 // list was showing.
-const workflowsPath = (params: URLSearchParams): string => {
+const workflowsPath = (params: URLSearchParams, templateId?: string): string => {
   const next = new URLSearchParams(params)
   next.set('tab', 'workflows')
+  if (templateId) next.set('template', templateId)
   return `/admin/automations?${next.toString()}`
 }
 
@@ -109,36 +111,10 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const failedRuns = failedRunsList.items
   const installWorkflowTemplate = useInstallWorkflowTemplate()
 
-  // Installations are read for the selected template only, through the
-  // endpoint's `workflowTemplateId` filter. The page used to fetch the
-  // organisation's whole installation set and group it in the browser to
-  // serve both this pane and the per-row counts; the counts now come from the
-  // template record's server-side aggregate, so nothing needs the cross-
-  // template set and this asks a question the size of the answer.
-  const installationsList = usePagedList<WorkflowInstallationRecord>({ preferenceKey: 'workflow-installations',
-    enabled: Boolean(selectedTemplateId),
-    params: { workflowTemplateId: selectedTemplateId },
-    paramPrefix: 'installations-',
-    path: '/api/workflow-installations',
-    queryKey: workflowKeys.installations,
-  })
-  const installations = installationsList.items
-
   const sortedTemplates = useMemo(
     () =>
       [...templates].sort((left, right) => left.name.localeCompare(right.name)),
     [templates],
-  )
-
-  // Newest first, as the detail pane renders them. No grouping by template
-  // any more — the query is already scoped to one.
-  const selectedTemplateInstallations = useMemo(
-    () =>
-      [...installations].sort(
-        (left, right) =>
-          new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
-      ),
-    [installations],
   )
 
   const filteredTemplates = useMemo(() => {
@@ -151,15 +127,39 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     )
   }, [searchQuery, sortedTemplates])
 
-  const effectiveTemplateId =
-    selectedTemplateId &&
-    sortedTemplates.some((template) => template.id === selectedTemplateId)
-      ? selectedTemplateId
-      : filteredTemplates[0]?.id
+  const listedTemplate = isWorkflowAdmin && !templatesList.query.isError
+    ? sortedTemplates.find((row) => row.id === selectedTemplateId) : undefined
+  const exactTemplate = useWorkflowTemplate(selectedTemplateId, isWorkflowAdmin && !listedTemplate)
+  const fetchedTemplate = isWorkflowAdmin && !exactTemplate.isError && exactTemplate.data?.id === selectedTemplateId
+    ? exactTemplate.data : undefined
+  const selectedTemplate = selectedTemplateId
+    ? listedTemplate ?? fetchedTemplate
+    : selectedInstallationId || selectedRunId ? undefined : filteredTemplates[0]
 
-  const selectedTemplate = useMemo(
-    () => sortedTemplates.find((template) => template.id === effectiveTemplateId),
-    [effectiveTemplateId, sortedTemplates],
+  // Installations are read for the selected template only, through the
+  // endpoint's `workflowTemplateId` filter. The page used to fetch the
+  // organisation's whole installation set and group it in the browser to
+  // serve both this pane and the per-row counts; the counts now come from the
+  // template record's server-side aggregate, so nothing needs the cross-
+  // template set and this asks a question the size of the answer.
+  const installationsList = usePagedList<WorkflowInstallationRecord>({ preferenceKey: 'workflow-installations',
+    enabled: Boolean(selectedTemplate),
+    params: { workflowTemplateId: selectedTemplate?.id },
+    paramPrefix: 'installations-',
+    path: '/api/workflow-installations',
+    queryKey: workflowKeys.installations,
+  })
+  const installations = installationsList.items
+
+  // Newest first, as the detail pane renders them. No grouping by template
+  // any more — the query is already scoped to one.
+  const selectedTemplateInstallations = useMemo(
+    () =>
+      [...installations].sort(
+        (left, right) =>
+          new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
+      ),
+    [installations],
   )
 
   const installationRuns = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
@@ -168,13 +168,12 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     paramPrefix: 'runs-',
     queryKey: workflowKeys.installationRuns(selectedInstallationId ?? ''),
   })
-  const selectedInstallation = useMemo(
-    () =>
-      selectedInstallationId
-        ? installations.find((entry) => entry.id === selectedInstallationId)
-        : undefined,
-    [installations, selectedInstallationId],
-  )
+  const listedInstallation = selectedTemplate && !installationsList.query.isError
+    ? installations.find((row) => row.id === selectedInstallationId) : undefined
+  const exactInstallation = useWorkflowInstallation(selectedInstallationId, !listedInstallation)
+  const installation = listedInstallation ?? (exactInstallation.isError ? undefined : exactInstallation.data)
+  const selectedInstallation = !selectedTemplateId || installation?.workflowTemplateId === selectedTemplateId
+    ? installation : undefined
 
   const selectTemplate = (template: WorkflowTemplateRecord) => {
     updateParams({ installation: null, run: null, template: template.id })
@@ -184,14 +183,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   // from on the way back, since the selection lives in the URL rather than
   // `location.state` a round trip through the designer would otherwise have
   // to carry.
-  const workflowsReturnPath = useMemo(() => {
-    const params = new URLSearchParams()
-    if (searchQuery) params.set('search', searchQuery)
-    if (selectedTemplate?.id) params.set('template', selectedTemplate.id)
-    if (selectedInstallationId) params.set('installation', selectedInstallationId)
-    if (selectedRunId) params.set('run', selectedRunId)
-    return workflowsPath(params)
-  }, [searchQuery, selectedInstallationId, selectedRunId, selectedTemplate])
+  const workflowsReturnPath = workflowsPath(searchParams)
   const openNewWorkflow = () =>
     void navigate(WORKFLOW_DESIGNER_PATH, {
       state: { returnTo: workflowsReturnPath },
@@ -265,7 +257,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
           onEdit={() =>
             void navigate(`${WORKFLOW_DESIGNER_PATH}/${selectedTemplate.id}`, {
               state: {
-                returnTo: workflowsPath(new URLSearchParams({ template: selectedTemplate.id })),
+                returnTo: workflowsPath(searchParams, selectedTemplate.id),
               },
             })
           }
@@ -296,11 +288,12 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
         title={t('installationTitle', { id: selectedInstallation.id.slice(0, 8) })}
       >
         <WorkflowInstallationDetail
+          canManageTriggers={isWorkflowAdmin}
           runsList={installationRuns}
           installation={selectedInstallation}
           onSelectRun={setSelectedRunId}
           selectedRunId={selectedRunId}
-          template={sortedTemplates.find(
+          template={selectedTemplate ?? sortedTemplates.find(
             (template) => template.id === selectedInstallation.workflowTemplateId,
           )}
           templates={sortedTemplates}
@@ -309,7 +302,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     )
   }
 
-  if (selectedInstallation && selectedRunId) {
+  if (selectedRunId) {
     addColumn(
       'run',
       <ColumnBrowserColumn
@@ -325,21 +318,16 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       </ColumnBrowserColumn>,
     )
   }
-  if (showFailedRuns && selectedRunId && !selectedInstallation) {
-    addColumn(
-      'failed-run',
-      <ColumnBrowserColumn
-        key={`failed-run-${selectedRunId}`}
-        onBack={() => setSelectedRunId(undefined)}
-        showBack
-        title={t('runTitle', { id: selectedRunId.slice(0, 8) })}
-      >
-        <WorkflowRunDetail
-          isWorkflowAdmin={isWorkflowAdmin}
-          workflowRunId={selectedRunId}
-        />
-      </ColumnBrowserColumn>,
-    )
+  const installationMissing = Boolean(selectedInstallationId && !selectedInstallation)
+  const templateMissing = Boolean(isWorkflowAdmin && selectedTemplateId && !selectedTemplate)
+  if (installationMissing || templateMissing) {
+    const lookup = installationMissing ? exactInstallation : exactTemplate
+    addColumn(installationMissing ? 'installation' : 'template',
+      <ColumnBrowserColumn key="selection" showBack title={t('workflows')}
+        onBack={() => updateParams(installationMissing ? { installation: null, run: null } : { template: null })}>
+        <QueryState errorLabel={t('loadWorkflowsError')} loadingLabel={t('loadingWorkflow')}
+          emptyLabel={t('loadWorkflowsError')} isEmpty query={lookup}>{() => null}</QueryState>
+      </ColumnBrowserColumn>)
   }
 
   // Optional lanes prepend columns and an eligible template is selected for
@@ -348,9 +336,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   // always lands on its run instead of an auto-selected template beside it.
   const activeColumn =
     (selectedRunId
-      ? columnIndexes.get(selectedInstallation ? 'run' : 'failed-run')
+      ? columnIndexes.get('run')
       : undefined)
-    ?? (selectedInstallation ? columnIndexes.get('installation') : undefined)
+    ?? (selectedInstallationId ? columnIndexes.get('installation') : undefined)
     ?? (selectedTemplateId ? columnIndexes.get('template') : undefined)
     ?? columnIndexes.get('failed-runs')
     ?? columnIndexes.get('workflows')
