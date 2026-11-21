@@ -53,8 +53,15 @@ test('hosted public forms can load and submit to the API without relaxing signed
     assert.deepEqual(publicForm.directives.get(name), sources, `${name} drifted from the admin policy`)
   }
   assert.deepEqual(documentPolicies[0].directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"])
-  assert.deepEqual(documentPolicies[0].directives.get('form-action'), ["'self'"])
   assert.equal(documentPolicies[0].directives.has('worker-src'), false)
+})
+
+test('signed-in forms can submit only to self and the exact Trello launch endpoint', () => {
+  for (const policy of documentPolicies.slice(0, 2)) {
+    assert.deepEqual(policy.directives.get('form-action'), [
+      "'self'", 'https://api.nessie.works/api/board-sources/connections/trello/launch',
+    ])
+  }
 })
 
 test('frames admit only the canonical helper and announcement provider beside local previews', () => {
