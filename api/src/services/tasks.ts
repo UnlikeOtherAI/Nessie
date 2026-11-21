@@ -303,7 +303,12 @@ export const searchTasksForUser = async (
 export const listAssignableUsers = listAssignableProjectTaskUsers
 export const isValidTransition = isProjectTaskTransitionValid
 export const setTaskIteration = setProjectTaskIteration
-export const transitionTask = transitionProjectTask
+export const transitionTask = (
+  prisma: PrismaClient,
+  input: Parameters<typeof transitionProjectTask>[1],
+  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
+) => transitionProjectTask(prisma, input, createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }))
 
 /**
  * The three mutations a source can own take the write-back collaborator. It is
@@ -344,7 +349,8 @@ export const assignTask = async (
 ) =>
   assignProjectTask(
     prisma,
-    { ...input, assignmentAttention: createProjectTaskAssignmentAttention },
+    { rosterDeps: { assuranceResolver: humanAuthority?.assuranceResolver }, ...input,
+      assignmentAttention: createProjectTaskAssignmentAttention },
     createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }),
   )
 
