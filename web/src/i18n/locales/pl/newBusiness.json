@@ -62,7 +62,8 @@
       "soon": "Wkrótce",
       "whatsapp": "WhatsApp",
       "calls": "Rozmowy telefoniczne"
-    }
+    },
+    "detail": "Agenci pracują w Nessie, przestrzeni, którą twoi ludzie dzielą z nimi. <sales>Zobacz, jak działa dział sprzedaży w Nessie</sales>."
   },
   "handover": {
     "kicker": "Co dostaje twój handlowiec",
@@ -114,8 +115,7 @@
       "Zatwierdzasz podejście i każdą ofertę, zanim wyjdzie.",
       "Każda wiadomość wysłana i odebrana przez agentów jest zapisana dla twojego zespołu.",
       "Kupiec, który prosi o człowieka, dostaje go, z całą historią."
-    ],
-    "note": "Agenci pracują w Nessie, przestrzeni, którą twoi ludzie dzielą z nimi. <sales>Zobacz, jak działa dział sprzedaży w Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "W twojej firmie",

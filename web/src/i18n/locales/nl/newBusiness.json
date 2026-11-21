@@ -62,7 +62,8 @@
       "soon": "Binnenkort",
       "whatsapp": "WhatsApp",
       "calls": "Telefoongesprekken"
-    }
+    },
+    "detail": "De agents werken in Nessie, de werkruimte die je mensen met hen delen. <sales>Lees hoe een verkoopafdeling werkt in Nessie</sales>."
   },
   "handover": {
     "kicker": "Wat jouw verkoper krijgt",
@@ -114,8 +115,7 @@
       "Jij keurt de aanpak en elk aanbod goed voordat het de deur uitgaat.",
       "Elk bericht dat de agents sturen en ontvangen, wordt voor je team vastgelegd.",
       "Een koper die om een mens vraagt, krijgt er een, met de hele geschiedenis."
-    ],
-    "note": "De agents werken in Nessie, de werkruimte die je mensen met hen delen. <sales>Lees hoe een verkoopafdeling werkt in Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "In jouw bedrijf",

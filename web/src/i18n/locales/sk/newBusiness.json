@@ -62,7 +62,8 @@
       "soon": "Čoskoro",
       "whatsapp": "WhatsApp",
       "calls": "Telefonáty"
-    }
+    },
+    "detail": "Agenti pracujú v Nessie, v prostredí, ktoré s nimi zdieľajú vaši ľudia. <sales>Pozrite sa, ako funguje obchodné oddelenie v Nessie</sales>."
   },
   "handover": {
     "kicker": "Čo dostane váš obchodník",
@@ -114,8 +115,7 @@
       "Prístup aj každú ponuku schvaľujete vy, skôr než odíde.",
       "Každá správa, ktorú agenti odošlú alebo prijmú, je zaznamenaná pre váš tím.",
       "Kupujúci, ktorý požiada o človeka, ho dostane, aj s celou históriou."
-    ],
-    "note": "Agenti pracujú v Nessie, v prostredí, ktoré s nimi zdieľajú vaši ľudia. <sales>Pozrite sa, ako funguje obchodné oddelenie v Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Vo vašej firme",

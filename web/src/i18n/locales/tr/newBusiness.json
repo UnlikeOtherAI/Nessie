@@ -62,7 +62,8 @@
       "soon": "Yakında",
       "whatsapp": "WhatsApp",
       "calls": "Telefon görüşmeleri"
-    }
+    },
+    "detail": "Ajanlar, çalışanlarınızın onlarla paylaştığı çalışma alanı Nessie’de çalışır. <sales>Bir satış departmanının Nessie’de nasıl çalıştığını görün</sales>."
   },
   "handover": {
     "kicker": "Satış temsilciniz ne alır",
@@ -114,8 +115,7 @@
       "Yaklaşımı ve her teklifi, gönderilmeden önce siz onaylarsınız.",
       "Ajanların gönderdiği ve aldığı her mesaj ekibiniz için kayıt altındadır.",
       "Biriyle konuşmak isteyen alıcı, tüm geçmişle birlikte bir insana bağlanır."
-    ],
-    "note": "Ajanlar, çalışanlarınızın onlarla paylaştığı çalışma alanı Nessie’de çalışır. <sales>Bir satış departmanının Nessie’de nasıl çalıştığını görün</sales>."
+    ]
   },
   "cases": {
     "kicker": "Sizin işinizde",

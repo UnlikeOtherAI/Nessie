@@ -1,4 +1,5 @@
 {
+  "managed": "Chcete raději, abychom to vedli společně s vámi? <newBusiness>Podívejte se, jak hledáme zakázky a předáváme obchodníkům schůzky</newBusiness>.",
   "intro": [
     "Většina obchodního dne není prodej. Je to sestavování seznamu, psaní první zprávy, pamatování si navazujících kroků a zjišťování, co firma dělá, ještě před hovorem. Tuhle část dělají agenti Nessie. Vaši obchodníci si zachovávají část, která vyžaduje člověka: rozhovor s někým, kdo je připraven.",
     "Proto to není jen úspora. Tým, který už nedělá vlastní rutinní práci, mluví za den s více teplými leady, než dřív za týden, a teplý lead, na který se včas naváže, se promění v obchod. Ponechte si obchodní tým; dejte mu agenty; sledujte, jak počet konverzací roste."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Podívejte se, jak to vypadá ve vašem oboru",
     "text": "Stránka <brewery>pivovaru</brewery> sleduje strategii založenou na SMS napříč každou hospodou v zemi; stránky <architects>architektonického ateliéru</architects> a <builders>stavební firmy</builders> sledují úřady a zakázky; stránka <recruiters>náboru</recruiters> shání kandidáty přes noc. Stejné mechanismy běží v <crm>CRM, telefonních číslech a sdílených schránkách</crm>.",
-    "done": "Chcete raději, abychom to vedli společně s vámi? <newBusiness>Podívejte se, jak hledáme zakázky a předáváme obchodníkům schůzky</newBusiness>.",
     "cta": "Požádat o pozvánku"
   }
 }

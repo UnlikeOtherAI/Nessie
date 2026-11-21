@@ -1,4 +1,5 @@
 {
+  "managed": "Szeretné, ha Önnel együtt működtetnénk? <newBusiness>Nézze meg, hogyan találjuk meg a megrendeléseket, és hogyan adjuk át az értékesítőinek a találkozókat</newBusiness>.",
   "intro": [
     "Az értékesítési nap nagy része nem az eladásról szól. A lista összeállításáról, az első üzenet megírásáról, az utánkövetésről való emlékezésről, és arról, hogy mit csinál a cég, mielőtt a hívás megtörténik. A Nessie ügynökei ezt a részt végzik el. Az értékesítőid azt a részt tartják meg, amelyhez személy kell: a beszélgetést valakivel, aki kész.",
     "Ezért ez nem csupán megtakarítás. Egy csapat, amely már nem végez magának alapmunkát, egy nap alatt több meleg érdeklődővel beszél, mint korábban egy hét alatt, a határidőre utánakövetett meleg érdeklődő pedig megvásárol. Tartsa meg az értékesítő csapatát; adjon neki ügynököket; figyelje, ahogy a beszélgetések száma nő."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Lássa a saját szakmájában",
     "text": "A <brewery>sörfőzde</brewery> oldala szöveg-elsőbbségű stratégiát követ az ország minden kocsmájában; az <architects>építészeti iroda</architects> és az <builders>építőipari vállalkozó</builders> oldalai önkormányzatokat és közbeszerzéseket figyelnek; a <recruiters>toborzás</recruiters> oldal éjszaka keres. Ugyanezek a mechanizmusok futnak a <crm>CRM-en, telefonszámokon és megosztott postafiókokon</crm>.",
-    "done": "Szeretné, ha Önnel együtt működtetnénk? <newBusiness>Nézze meg, hogyan találjuk meg a megrendeléseket, és hogyan adjuk át az értékesítőinek a találkozókat</newBusiness>.",
     "cta": "Meghívó kérése"
   }
 }

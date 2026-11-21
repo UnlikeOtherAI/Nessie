@@ -62,7 +62,8 @@
       "soon": "Tulossa pian",
       "whatsapp": "WhatsApp",
       "calls": "Puhelut"
-    }
+    },
+    "detail": "Agentit työskentelevät Nessiessä, työtilassa, jota ihmisesi jakavat niiden kanssa. <sales>Katso, miten myyntiosasto toimii Nessiessä</sales>."
   },
   "handover": {
     "kicker": "Mitä myyjäsi saa",
@@ -114,8 +115,7 @@
       "Hyväksyt lähestymistavan ja jokaisen tarjouksen ennen kuin se lähtee.",
       "Jokainen agenttien lähettämä ja vastaanottama viesti on tiimisi nähtävissä.",
       "Ostaja, joka pyytää ihmistä, saa sellaisen koko historian kanssa."
-    ],
-    "note": "Agentit työskentelevät Nessiessä, työtilassa, jota ihmisesi jakavat niiden kanssa. <sales>Katso, miten myyntiosasto toimii Nessiessä</sales>."
+    ]
   },
   "cases": {
     "kicker": "Sinun yrityksessäsi",

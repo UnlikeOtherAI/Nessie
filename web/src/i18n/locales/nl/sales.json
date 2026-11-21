@@ -1,4 +1,5 @@
 {
+  "managed": "Liever dat wij het samen met je draaien? <newBusiness>Lees hoe wij opdrachten vinden en je verkopers de gesprekken aanleveren</newBusiness>.",
   "intro": [
     "Een groot deel van een werkdag in sales bestaat niet uit verkopen. Eerst moet er een lijst komen, een eerste bericht worden geschreven, iemand aan de opvolging denken en vóór het gesprek uitzoeken wat het bedrijf doet. De agents van Nessie nemen dat werk over. Je salesteam houdt tijd over voor het werk waarvoor iemand nodig is: het gesprek met een geïnteresseerde die klaar is om verder te gaan.",
     "Daarom levert dit meer op dan alleen besparingen. Een team dat de voorbereidende taken niet meer zelf doet, spreekt op één dag meer warme leads dan voorheen in een week. En een warme lead die op tijd wordt opgevolgd, wordt vaker klant. Houd je salesteam, geef het agents en voer meer gesprekken."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Bekijk het voor jouw branche",
     "text": "De pagina voor <brewery>brouwerijen</brewery> volgt een aanpak waarbij elke kroeg in het land eerst een sms krijgt. De pagina's voor <architects>architectenbureaus</architects> en <builders>bouwbedrijven</builders> volgen gemeenten en aanbestedingen. De pagina voor <recruiters>werving en selectie</recruiters> vindt 's nachts kandidaten. Dezelfde werkwijzen werken met het <crm>CRM, telefoonnummers en gedeelde mailboxen</crm>.",
-    "done": "Liever dat wij het samen met je draaien? <newBusiness>Lees hoe wij opdrachten vinden en je verkopers de gesprekken aanleveren</newBusiness>.",
     "cta": "Vraag een uitnodiging aan"
   }
 }

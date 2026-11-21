@@ -1,4 +1,5 @@
 {
+  "managed": "Haluaisitko, että hoidamme sen yhdessä kanssasi? <newBusiness>Katso, miten löydämme tilaukset ja annamme myyjillesi valmiit tapaamiset</newBusiness>.",
   "intro": [
     "Suurin osa myyntipäivästä ei ole myymistä. Se on listan rakentamista, ensimmäisen viestin kirjoittamista, seurannan muistamista ja sen selvittämistä, mitä yritys tekee ennen puhelua. Nessien agentit tekevät tuon osan. Myyjäsi säilyttävät sen osan, joka vaatii ihmisen: keskustelun ihmisen kanssa, joka on valmis.",
     "Siksi tämä ei ole pelkkä säästö. Tiimi, joka ei enää tee omaa selvitystyötään, puhuu päivässä useammille lämpimille liideille kuin ennen viikossa, ja lämmin liidi, johon tartutaan ajoissa, kääntyy kaupaksi. Pidä myyntitiimisi; anna sille agentit; seuraa, kuinka keskustelujen määrä kasvaa."
@@ -51,7 +52,6 @@
   "see": {
     "title": "Katso se omalla alallasi",
     "text": "<brewery>Panimon</brewery> sivu noudattaa tekstiviesti-ensimmäistä strategiaa jokaisessa maan pubissa; <architects>arkkitehtitoimiston</architects> ja <builders>rakentajan</builders> sivut seuraavat kuntia ja tarjouskilpailuja; <recruiters>rekrytoinnin</recruiters> sivu hankkii ehdokkaita yön yli. Samat mekanismit toimivat <crm>CRM:ssä, puhelinnumeroissa ja jaetuissa postilaatikoissa</crm>.",
-    "done": "Haluaisitko, että hoidamme sen yhdessä kanssasi? <newBusiness>Katso, miten löydämme tilaukset ja annamme myyjillesi valmiit tapaamiset</newBusiness>.",
     "cta": "Pyydä kutsu"
   }
 }

@@ -62,7 +62,8 @@
       "soon": "Væntanlegt",
       "whatsapp": "WhatsApp",
       "calls": "Símtöl"
-    }
+    },
+    "detail": "Umboðsmennirnir vinna í Nessie, vinnusvæðinu sem fólkið þitt deilir með þeim. <sales>Sjáðu hvernig söludeild er rekin í Nessie</sales>."
   },
   "handover": {
     "kicker": "Það sem sölufólkið þitt fær",
@@ -114,8 +115,7 @@
       "Þú samþykkir nálgunina og hvert tilboð áður en það fer út.",
       "Öll skilaboð sem umboðsmennirnir senda og fá eru skráð fyrir teymið þitt.",
       "Kaupandi sem biður um manneskju fær manneskju, með alla söguna."
-    ],
-    "note": "Umboðsmennirnir vinna í Nessie, vinnusvæðinu sem fólkið þitt deilir með þeim. <sales>Sjáðu hvernig söludeild er rekin í Nessie</sales>."
+    ]
   },
   "cases": {
     "kicker": "Í þínum rekstri",
