@@ -367,10 +367,10 @@ export const renderClientsConversation = async (
   const lifecycle = websiteChatAnswerSpaceIds(context) === null
     ? await readAgentLifecycleContext(context, target) : null
   const lines = [
-    ...(lifecycle ? ['Clients lifecycle for this participant: ' + JSON.stringify(lifecycle)] : []),
     `Conversation ${conversation.id} with the customer ${customerName(stream, channel.provider)} `
       + `on ${channelName(channel)}.`,
     `State: ${STATE_WORDS[conversation.state]}. Handled by: ${handler}.`,
+    ...(lifecycle ? ['Clients lifecycle for this participant: ' + JSON.stringify(lifecycle)] : []),
     observedIdentityIds.length ? `Observed identityIds: ${observedIdentityIds.join(', ')}. Use `
       + 'clients_identity_lookup on a person’s request before changing a CRM assignment.'
       : 'This conversation has no observed identity to assign yet.',
