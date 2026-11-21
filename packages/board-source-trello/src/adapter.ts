@@ -109,6 +109,7 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
           url.searchParams.set('scope', 'read,write')
           url.searchParams.set('expiration', 'never')
           url.searchParams.set('response_type', 'token')
+          url.searchParams.set('callback_method', 'fragment')
           // Trello returns the token in the fragment, so the callback page reads
           // it there. The query retains the signed-in opener's single-use state.
           url.searchParams.set('return_url', `${redirectUri}?state=${encodeURIComponent(state)}`)
