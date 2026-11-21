@@ -1,4 +1,44 @@
 {
+  "followup": {
+    "prepare": "Preparar en la bandeja de salida",
+    "retry": "Comprobar el borrador",
+    "prepared": "{{channel}} · preparado {{time}}",
+    "openSent": "Abrir el mensaje enviado en la bandeja de salida",
+    "stale": "La conversación ha cambiado. Revísala antes de preparar otra respuesta.",
+    "changed": "La conversación ha cambiado. Lee el último mensaje y vuelve a intentarlo.",
+    "refused": "No se pudo preparar el borrador. Tu texto sigue aquí.",
+    "unknown": "Puede que el borrador ya esté en la bandeja de salida. Compruébalo para continuar."
+  },
+  "sales": {
+    "title": "Ciclo de ventas",
+    "name": "Nombre de la etapa",
+    "guidance": "Cuándo usar esta etapa",
+    "color": "Color",
+    "face": "Cara",
+    "newStage": "Nueva etapa",
+    "add": "Añadir etapa",
+    "save": "Guardar cambios",
+    "failed": "No se pudieron guardar las etapas. Revisa las instrucciones y recarga la página si otro administrador las ha modificado.",
+    "all": "Todos los estados",
+    "marks": {
+      "uncontacted": "Sin contactar",
+      "cold": "Contactado · Frío",
+      "prospect": "Prospecto",
+      "client": "Cliente",
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado",
+      "other": "Otro"
+    }
+  },
+  "history": {
+    "title": "Historial de versiones",
+    "version": "Versión {{version}}",
+    "to": "Para: {{address}}",
+    "cc": "Copia: {{address}}",
+    "retry": "Reintentar",
+    "loading": "Cargando…",
+    "older": "Versiones anteriores"
+  },
   "tracking": {
     "title": "Seguimiento de correos",
     "label": "Registrar aperturas",

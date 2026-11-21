@@ -15,7 +15,7 @@ export const OutboxConversationChip = ({ conversationId }: { conversationId: str
   const { t } = useTranslation('commsOutbox')
   const items = useOutboxItems({ conversationId })
   const sent = items.data?.items[0]
-  if (!sent) return null
+  if (!sent?.requestTitle || sent.sent?.conversationId !== conversationId) return null
   return (
     <p className="flex min-w-0 items-center gap-1.5 pb-2 text-xs text-[color:var(--tx3)]">
       <Icon name="message" size="xs" />

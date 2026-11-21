@@ -1,4 +1,44 @@
 {
+  "followup": {
+    "prepare": "Préparer dans la boîte d’envoi",
+    "retry": "Vérifier le brouillon",
+    "prepared": "{{channel}} · préparé {{time}}",
+    "openSent": "Ouvrir le message envoyé dans la boîte d’envoi",
+    "stale": "La conversation a changé. Relisez-la avant de préparer une nouvelle réponse.",
+    "changed": "La conversation a changé. Relisez le dernier message et réessayez.",
+    "refused": "Impossible de préparer le brouillon. Votre texte est conservé.",
+    "unknown": "Le brouillon est peut-être déjà dans la boîte d’envoi. Vérifiez-le pour continuer."
+  },
+  "sales": {
+    "title": "Cycle de vente",
+    "name": "Nom de l’étape",
+    "guidance": "Quand utiliser cette étape",
+    "color": "Couleur",
+    "face": "Visage",
+    "newStage": "Nouvelle étape",
+    "add": "Ajouter une étape",
+    "save": "Enregistrer les modifications",
+    "failed": "Impossible d’enregistrer les étapes. Vérifiez les consignes et rechargez la page si un autre administrateur les a modifiées.",
+    "all": "Tous les statuts",
+    "marks": {
+      "uncontacted": "Non contacté",
+      "cold": "Contacté · Froid",
+      "prospect": "Prospect",
+      "client": "Client",
+      "rejected": "Refusé",
+      "cancelled": "Annulé",
+      "other": "Autre"
+    }
+  },
+  "history": {
+    "title": "Historique des versions",
+    "version": "Version {{version}}",
+    "to": "À : {{address}}",
+    "cc": "Copie : {{address}}",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "older": "Versions précédentes"
+  },
   "tracking": {
     "title": "Suivi des e-mails",
     "label": "Suivre les ouvertures",

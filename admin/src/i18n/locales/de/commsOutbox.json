@@ -1,4 +1,44 @@
 {
+  "followup": {
+    "prepare": "Im Postausgang vorbereiten",
+    "retry": "Entwurf prüfen",
+    "prepared": "{{channel}} · {{time}} vorbereitet",
+    "openSent": "Gesendete Nachricht im Postausgang öffnen",
+    "stale": "Die Unterhaltung hat sich geändert. Lesen Sie sie, bevor Sie eine neue Antwort vorbereiten.",
+    "changed": "Die Unterhaltung hat sich geändert. Lesen Sie die letzte Nachricht und versuchen Sie es erneut.",
+    "refused": "Der Entwurf konnte nicht vorbereitet werden. Ihr Text ist noch da.",
+    "unknown": "Der Entwurf ist möglicherweise schon im Postausgang. Prüfen Sie ihn, um fortzufahren."
+  },
+  "sales": {
+    "title": "Vertriebsphasen",
+    "name": "Phasenname",
+    "guidance": "Wann diese Phase gilt",
+    "color": "Farbe",
+    "face": "Gesicht",
+    "newStage": "Neue Phase",
+    "add": "Phase hinzufügen",
+    "save": "Änderungen speichern",
+    "failed": "Speichern fehlgeschlagen. Prüfe die Anweisungen und lade die Seite neu, falls ein anderer Admin sie bearbeitet hat.",
+    "all": "Alle Status",
+    "marks": {
+      "uncontacted": "Unkontaktiert",
+      "cold": "Kontaktiert · Kalt",
+      "prospect": "Interessent",
+      "client": "Kunde",
+      "rejected": "Abgelehnt",
+      "cancelled": "Storniert",
+      "other": "Sonstige"
+    }
+  },
+  "history": {
+    "title": "Versionsverlauf",
+    "version": "Version {{version}}",
+    "to": "An: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Erneut versuchen",
+    "loading": "Wird geladen…",
+    "older": "Ältere Versionen"
+  },
   "tracking": {
     "title": "E-Mail-Tracking",
     "label": "Öffnungen erfassen",

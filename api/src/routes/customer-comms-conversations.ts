@@ -10,7 +10,7 @@ import {
   CommsConversationStageCountsSchema,
   CommsNoteInputSchema,
 } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import { commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -119,13 +119,13 @@ export const registerCustomerCommsConversationRoutes = (
     // people only). The marker is written before the messages are read, so it
     // covers nothing this read could miss.
     await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
-    const [user, messagePage, latestMessages, lastInbound, automation, unread, translation] = await Promise.all([
+    const [user, messagePage, latestMessages, lastInbound, automation, unread, translation, anchors] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
           select: { displayName: true },
         }) : null,
-      loadCommsMessagePage(prisma, conversation),
+      loadCommsMessagePage(prisma, conversation, undefined, actor.tenant.teamId),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
         by: ['streamId'],
@@ -147,7 +147,14 @@ export const registerCustomerCommsConversationRoutes = (
         active: false,
         available: false,
       }),
+      Promise.all(permissions.canReply ? conversation.streams.map(async ({ stream }) => {
+        const channel = stream.endpoint.provider
+        const anchor = channel === 'email' || channel === 'sms'
+          ? await latestOutboxReplyAnchor(prisma, conversation.id, stream.id, channel) : null
+        return [stream.id, anchor] as const
+      }) : []),
     ])
+    const anchorByStream = new Map(anchors)
     const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
     const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
     const now = new Date()
@@ -186,6 +193,7 @@ export const registerCustomerCommsConversationRoutes = (
           id: stream.id,
           endpointId: stream.endpointId,
           subject: stream.subject,
+          outboxReplyAnchorId: anchorByStream.get(stream.id) ?? null,
           customerAddress: stream.customerAddress,
           identityId: stream.identityId,
           provider: stream.endpoint.provider,

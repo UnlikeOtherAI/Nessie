@@ -1,4 +1,44 @@
 {
+  "followup": {
+    "prepare": "Prepara in Posta in uscita",
+    "retry": "Verifica la bozza",
+    "prepared": "{{channel}} · preparato {{time}}",
+    "openSent": "Apri il messaggio inviato in Posta in uscita",
+    "stale": "La conversazione è cambiata. Rileggila prima di preparare un’altra risposta.",
+    "changed": "La conversazione è cambiata. Leggi l’ultimo messaggio e riprova.",
+    "refused": "Impossibile preparare la bozza. Il testo è ancora qui.",
+    "unknown": "La bozza potrebbe essere già in Posta in uscita. Verificala per continuare."
+  },
+  "sales": {
+    "title": "Ciclo di vendita",
+    "name": "Nome della fase",
+    "guidance": "Quando usare questa fase",
+    "color": "Colore",
+    "face": "Volto",
+    "newStage": "Nuova fase",
+    "add": "Aggiungi fase",
+    "save": "Salva modifiche",
+    "failed": "Impossibile salvare le fasi. Controlla le istruzioni e ricarica la pagina se un altro amministratore le ha modificate.",
+    "all": "Tutti gli stati",
+    "marks": {
+      "uncontacted": "Non contattato",
+      "cold": "Contattato · Freddo",
+      "prospect": "Potenziale cliente",
+      "client": "Cliente",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato",
+      "other": "Altro"
+    }
+  },
+  "history": {
+    "title": "Cronologia delle versioni",
+    "version": "Versione {{version}}",
+    "to": "A: {{address}}",
+    "cc": "Cc: {{address}}",
+    "retry": "Riprova",
+    "loading": "Caricamento…",
+    "older": "Versioni precedenti"
+  },
   "tracking": {
     "title": "Monitoraggio email",
     "label": "Registra aperture",

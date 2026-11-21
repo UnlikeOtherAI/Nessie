@@ -45,7 +45,7 @@ export const outboxDeliveryName = (item: OutboxItem): string =>
     ?? item.recipient.business ?? item.recipient.name
 
 /** The Outbox's narrowing, all of it in the address. */
-export type OutboxCriteria = { request?: string; view: OutboxView }
+export type OutboxCriteria = { request?: string; lifecycle?: string; allStatuses?: boolean; view: OutboxView }
 
 const isView = (value: string | null): value is OutboxView =>
   OUTBOX_VIEWS.some((view) => view === value)
@@ -54,12 +54,15 @@ export const outboxCriteria = (search: string): OutboxCriteria => {
   const params = new URLSearchParams(search)
   const view = params.get('view')
   const request = params.get('request')
-  return { view: isView(view) ? view : 'to_review', ...(request ? { request } : {}) }
+  const lifecycle = params.get('lifecycle')
+  return { view: isView(view) ? view : 'to_review', ...(request ? { request } : {}),
+    ...(lifecycle ? { lifecycle, allStatuses: !isView(view) } : {}) }
 }
 
 const criteriaQuery = (criteria: OutboxCriteria): string => {
   const params = new URLSearchParams()
-  if (criteria.view !== 'to_review') params.set('view', criteria.view)
+  if (!criteria.allStatuses && (criteria.lifecycle || criteria.view !== 'to_review')) params.set('view', criteria.view)
+  if (criteria.lifecycle) params.set('lifecycle', criteria.lifecycle)
   if (criteria.request) params.set('request', criteria.request)
   return params.size > 0 ? `?${params.toString()}` : ''
 }
@@ -73,7 +76,8 @@ export const outboxItemPath = (id: string, criteria: OutboxCriteria): string =>
 export const outboxViewOf = (item: Pick<OutboxItem, 'status'>): OutboxView => outboxViewOfStatus(item.status)
 
 export const outboxItemsIn = (items: readonly OutboxItem[], criteria: OutboxCriteria): OutboxItem[] =>
-  items.filter((item) => outboxViewOf(item) === criteria.view
+  items.filter((item) => (criteria.allStatuses || outboxViewOf(item) === criteria.view)
+    && (!criteria.lifecycle || item.lifecycle === criteria.lifecycle && item.status !== 'skipped')
     && (!criteria.request || item.requestId === criteria.request))
 
 export const outboxCount = (items: readonly OutboxItem[], criteria: OutboxCriteria): number =>
@@ -93,7 +97,8 @@ export const nextOutboxItem = (
 }
 
 export const messageEdited = (item: Pick<OutboxItem, 'agentMessage' | 'message'>): boolean =>
-  item.message.body !== item.agentMessage.body || (item.message.subject ?? '') !== (item.agentMessage.subject ?? '')
+  item.agentMessage != null && (item.message.body !== item.agentMessage.body
+    || (item.message.subject ?? '') !== (item.agentMessage.subject ?? ''))
 
 /** The conversation a sent item opened, where the reply will come. */
 export const outboxConversationPath = (conversationId: string): string =>

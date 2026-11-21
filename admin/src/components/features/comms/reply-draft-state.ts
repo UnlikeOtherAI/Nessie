@@ -1,6 +1,6 @@
 import type { CommsReplyInput } from '../../../facades/comms/hooks'
 import type { StagedAttachment } from '../channels/useComposerAttachments'
-import { CommsEmailDraftSchema, type CommsEmailDraft } from '@nessie/schemas'
+import { CommsEmailDraftSchema, OutboxFollowupInputSchema, type OutboxFollowupInput, type CommsEmailDraft } from '@nessie/schemas'
 import { z } from 'zod'
 
 export type ReplyDelivery = 'pending' | 'dispatching' | 'sent' | 'delivery_unknown' | 'failed'
@@ -10,6 +10,7 @@ export type ReplyDraft = {
   submitted: (CommsReplyInput & { deliveryState: ReplyDelivery | null }) | null
   /** Finished uploads staged for the reply; absent on a draft saved before files could be sent. */
   attachments?: StagedAttachment[]
+  outboxAttempt?: OutboxFollowupInput
   aiEmail?: CommsEmailDraft
   /** Structural merge keys still to fill from a template inserted by this person. */
   templateFields?: string[]
@@ -29,7 +30,8 @@ export const reviveReplyDraft = (value: unknown): ReplyDraft | null => {
     || !('submitted' in value)) return null
   const email = editableEmailSchema.safeParse('aiEmail' in value ? value.aiEmail : undefined)
   const fields = z.array(z.string().max(40)).safeParse('templateFields' in value ? value.templateFields : undefined)
-  return { ...value as ReplyDraft, aiEmail: email.success ? email.data : undefined,
+  const outbox = OutboxFollowupInputSchema.safeParse('outboxAttempt' in value ? value.outboxAttempt : undefined)
+  return { ...value as ReplyDraft, outboxAttempt: outbox.success ? outbox.data : undefined, aiEmail: email.success ? email.data : undefined,
     templateFields: fields.success ? fields.data : undefined }
 }
 

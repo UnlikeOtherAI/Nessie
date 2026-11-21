@@ -41,7 +41,7 @@ const problemKey = (error: unknown): string => {
 const requestsOf = (items: readonly OutboxItem[], waiting: readonly OutboxRequest[]): OutboxRequest[] => {
   const byId = new Map(waiting.map((request) => [request.id, request]))
   for (const item of items) {
-    if (!byId.has(item.requestId)) {
+    if (item.requestId && item.requestTitle && item.agent && !byId.has(item.requestId)) {
       byId.set(item.requestId, { agentName: item.agent.name, id: item.requestId, title: item.requestTitle })
     }
   }
@@ -59,10 +59,11 @@ export const CommsOutboxPage = () => {
   const { itemId } = useParams()
   const { search } = useLocation()
   const criteria = outboxCriteria(search)
-  const list = useOutboxItems({ view: criteria.view, ...(criteria.request ? { request: criteria.request } : {}) })
+  const list = useOutboxItems({ ...(!criteria.allStatuses ? { view: criteria.view } : {}),
+    ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}), ...(criteria.request ? { request: criteria.request } : {}) })
   const summary = useOutboxSummary()
   const listed = list.data?.items ?? []
-  const opened = useOutboxItem(itemId && !listed.some((item) => item.id === itemId) ? itemId : undefined)
+  const opened = useOutboxItem(itemId)
   const send = useSendOutboxItem()
   const schedule = useScheduleOutboxItem()
   const unschedule = useUnscheduleOutboxItem()
@@ -80,8 +81,10 @@ export const CommsOutboxPage = () => {
     setProblem({ id, key })
   }
   const drafts = useOutboxDrafts(refuse)
-  const items = [...listed, ...(opened.data && !listed.some((item) => item.id === opened.data.id)
-    ? [opened.data] : [])].map(drafts.withDraft)
+  const detail = opened.data?.id === itemId ? opened.data : undefined
+  const items = listed.map(item => detail && item.id === detail.id && item.revision <= detail.revision ? detail : item)
+  if (detail && !items.some(item => item.id === detail.id)) items.push(detail)
+  const displayItems = items.map(drafts.withDraft)
   const endpoints = useCommsEndpoints(items.some((item) => item.id === itemId && item.channel === 'email'))
   const senders = endpoints.data?.endpoints.filter((endpoint) => endpoint.provider === 'email' && endpoint.canReply)
 
@@ -142,7 +145,7 @@ export const CommsOutboxPage = () => {
       })}
       busyId={busy ?? undefined}
       criteria={criteria}
-      items={items}
+      items={displayItems}
       justSent={justSent && justSent.forId === itemId ? justSent.name : undefined}
       loading={list.isPending}
       now={Date.now()}
