@@ -222,6 +222,7 @@ export const FinderFolderColumn = ({
                 onSelect={(event) => onSelect(page, event)}
                 selected={selected}
                 shareCount={page.shareCount}
+                sharedByLink={page.sharedByLink}
                 status={page.status}
                 tabIndex={tabbableId === page.id ? 0 : -1}
                 onKeyDown={onRowKeyDown

@@ -106,9 +106,6 @@ export const CommsOutboxPage = lazy(() =>
 export const CommsOutreachBatchPage = lazy(() =>
   import('./pages/comms/CommsOutreachBatchPage').then((m) => ({ default: m.CommsOutreachBatchPage })),
 )
-export const SharedDocumentPage = lazy(() =>
-  import('./pages/SharedDocumentPage').then((m) => ({ default: m.SharedDocumentPage })),
-)
 export const NewsletterUnsubscribePage = lazy(() =>
   import('./pages/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })),
 )

@@ -7,8 +7,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 type PdfState = { document: PDFDocumentProxy | null; error: boolean; loading: boolean }
 
 /** Fit-to-width scale for a page's base viewport inside `width` px of room. */
-const fitScale = (baseWidth: number, width: number, zoom: number): number =>
-  Math.min(2, Math.max(1, width - 24) / baseWidth) * zoom
+const fitScale = (baseWidth: number, width: number): number => Math.min(2, Math.max(1, width - 24) / baseWidth)
 
 /**
  * One page of the document, drawn only while it is near the viewport. The
@@ -17,29 +16,40 @@ const fitScale = (baseWidth: number, width: number, zoom: number): number =>
  * drag the bar to page 40 of a long document without the pages above it
  * shifting under them.
  */
-const PdfPage = ({ document, onError, pageNumber, publicRead, scroller, title, width, zoom }: {
+const PdfPage = ({ document, onError, onBaseWidth, pageNumber, publicRead, scroller, title, width, zoom }: {
   document: PDFDocumentProxy
   onError: () => void
+  onBaseWidth?: (value: number) => void
   pageNumber: number
   publicRead: boolean
   scroller: HTMLDivElement | null
   title: string
   width: number
-  zoom: number
+  zoom: number | null
 }) => {
   const { t } = useTranslation('common')
+  const { t: documentsT } = useTranslation('knowledgeContent')
   const frameRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [page, setPage] = useState<PDFPageProxy | null>(null)
   const [near, setNear] = useState(pageNumber <= 2)
+  const [failed, setFailed] = useState(false)
+  const fail = useCallback(() => {
+    if (publicRead) setFailed(true)
+    else onError()
+  }, [onError, publicRead])
 
   useEffect(() => {
     let cancelled = false
     void document.getPage(pageNumber)
-      .then((loaded) => { if (!cancelled) setPage(loaded) })
-      .catch(() => { if (!cancelled) onError() })
+      .then((loaded) => {
+        if (cancelled) return
+        setPage(loaded)
+        onBaseWidth?.(loaded.getViewport({ scale: 1 }).width)
+      })
+      .catch(() => { if (!cancelled) fail() })
     return () => { cancelled = true }
-  }, [document, onError, pageNumber])
+  }, [document, fail, onBaseWidth, pageNumber])
 
   useEffect(() => {
     const frame = frameRef.current
@@ -53,7 +63,7 @@ const PdfPage = ({ document, onError, pageNumber, publicRead, scroller, title, w
   }, [scroller])
 
   const base = page?.getViewport({ scale: 1 })
-  const scale = base && width > 0 ? fitScale(base.width, width, zoom) : 1
+  const scale = zoom ?? (base && width > 0 ? fitScale(base.width, width) : 1)
   const size = base ? { height: base.height * scale, width: base.width * scale } : null
 
   useEffect(() => {
@@ -79,14 +89,14 @@ const PdfPage = ({ document, onError, pageNumber, publicRead, scroller, title, w
         await task.promise
       } catch {
         // A render cancelled by scrolling away is not a failure.
-        if (!cancelled && (!content || isCurrentTeamContent(content))) onError()
+        if (!cancelled && (!content || isCurrentTeamContent(content))) fail()
       }
     })()
     return () => {
       cancelled = true
       task?.cancel()
     }
-  }, [near, onError, page, publicRead, scale, width])
+  }, [fail, near, page, publicRead, scale, width])
 
   return (
     <div
@@ -95,7 +105,11 @@ const PdfPage = ({ document, onError, pageNumber, publicRead, scroller, title, w
       ref={frameRef}
       style={size ? { height: `${size.height}px`, width: `${size.width}px` } : { height: '60vh', width: '100%' }}
     >
-      {near && size ? (
+      {failed ? (
+        <p className="bg-[var(--panel)] p-4 text-sm text-[color:var(--tx2)]" role="status">
+          {documentsT('publicLinks.pdfPageFailed', { page: pageNumber })}
+        </p>
+      ) : near && size ? (
         <canvas
           aria-label={t('pdf.namedPage', { title, page: pageNumber })}
           className="block"
@@ -115,17 +129,19 @@ const PdfPage = ({ document, onError, pageNumber, publicRead, scroller, title, w
  * screen are left unpainted until they come near, so a 300-page file costs
  * what the pages being read cost.
  */
-export const PdfPreview = ({ title, url, onError, publicRead = false }: {
-  title: string; url: string; onError?: () => void; publicRead?: boolean
+export const PdfPreview = ({ title, url, publicRead = false }: {
+  title: string; url: string; publicRead?: boolean
 }) => {
   const { t } = useTranslation('common')
+  const { t: documentsT } = useTranslation('knowledgeContent')
   const containerRef = useRef<HTMLDivElement>(null)
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
   const [state, setState] = useState<PdfState>({ document: null, error: false, loading: true })
   const [width, setWidth] = useState(0)
   const [renderError, setRenderError] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [zoom, setZoom] = useState(1)
+  const [baseWidth, setBaseWidth] = useState(0)
+  const [zoom, setZoom] = useState<number | null>(null)
 
   useEffect(() => {
     const content = publicRead ? null : readTeamContentContext()
@@ -137,7 +153,8 @@ export const PdfPreview = ({ title, url, onError, publicRead = false }: {
     let document: PDFDocumentProxy | null = null
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
-    setZoom(1)
+    setZoom(null)
+    setBaseWidth(0)
     void (async () => {
       try {
         // The authenticated bytes already live at this object URL. Passing
@@ -178,10 +195,6 @@ export const PdfPreview = ({ title, url, onError, publicRead = false }: {
   }, [url, attempt, publicRead])
 
   useEffect(() => {
-    if (state.error || renderError) onError?.()
-  }, [onError, renderError, state.error])
-
-  useEffect(() => {
     const container = containerRef.current
     if (!container) return
     const observer = new ResizeObserver((entries) => {
@@ -194,6 +207,7 @@ export const PdfPreview = ({ title, url, onError, publicRead = false }: {
 
   const pageCount = state.document?.numPages ?? 0
   const failPage = useCallback(() => setRenderError(true), [])
+  const scale = zoom ?? (baseWidth && width ? fitScale(baseWidth, width) : 1)
 
   return (
     <div
@@ -203,7 +217,7 @@ export const PdfPreview = ({ title, url, onError, publicRead = false }: {
     >
       {state.error || renderError ? (
         <div className="flex flex-col items-center gap-3 p-8 text-center text-sm text-[color:var(--tx3)]">
-          <p>{t('pdf.previewFailed')}</p>
+          <p>{publicRead ? documentsT('publicLinks.pdfFailed') : t('pdf.previewFailed')}</p>
           <button
             className="admin-button admin-button-secondary"
             onClick={() => {
@@ -224,11 +238,13 @@ export const PdfPreview = ({ title, url, onError, publicRead = false }: {
         <>
           <div className="pdf-preview-controls flex shrink-0 items-center justify-center gap-1 border-b border-[color:var(--sep)] p-2 text-sm">
             <button aria-label={t('pdf.zoomOut')} className="admin-button admin-button-secondary min-h-11 min-w-11"
-              disabled={zoom <= 0.5} onClick={() => setZoom((value) => Math.max(0.5, value - 0.25))} type="button">−</button>
+              disabled={scale <= 0.25} onClick={() => setZoom(Math.max(0.25, scale - 0.25))} type="button">−</button>
             <button aria-label={t('pdf.fitWidth')} className="admin-button admin-button-secondary min-h-11 min-w-11"
-              onClick={() => setZoom(1)} type="button">{Math.round(zoom * 100)}%</button>
+              onClick={() => setZoom(null)} type="button">
+              {zoom === null ? documentsT('publicLinks.pdfFit') : `${Math.round(zoom * 100)}%`}
+            </button>
             <button aria-label={t('pdf.zoomIn')} className="admin-button admin-button-secondary min-h-11 min-w-11"
-              disabled={zoom >= 3} onClick={() => setZoom((value) => Math.min(3, value + 0.25))} type="button">+</button>
+              disabled={scale >= 3} onClick={() => setZoom(Math.min(3, scale + 0.25))} type="button">+</button>
             {pageCount > 1 ? (
               <span className="ml-2 text-xs text-[color:var(--tx3)]">{t('pdf.pageCount', { count: pageCount })}</span>
             ) : null}
@@ -243,6 +259,7 @@ export const PdfPreview = ({ title, url, onError, publicRead = false }: {
                 document={state.document as PDFDocumentProxy}
                 key={index + 1}
                 onError={failPage}
+                onBaseWidth={index === 0 ? setBaseWidth : undefined}
                 pageNumber={index + 1}
                 publicRead={publicRead}
                 scroller={scroller}

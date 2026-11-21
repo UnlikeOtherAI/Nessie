@@ -5,6 +5,7 @@ import { TenantRoutingUnavailable } from '../layouts/tenant/TenantRoutingUnavail
 import { TeamOpeningProvider } from '../layouts/admin-shell/TeamOpeningProvider'
 import { DesktopWindowFrame } from '../layouts/DesktopWindowFrame'
 import { createAppRouter } from '../router'
+import { SharedDocumentEntry } from '../router-shared-document'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-path'
 import { isNativeShell } from '../lib/tenant-navigation'
@@ -66,11 +67,6 @@ export const AppProvider = () => {
       </QueryProvider>
     </ShellEnvironmentProvider>
   )
-}
-
-const SharedDocumentEntry = () => {
-  const [router] = useState(() => createAppRouter())
-  return <QueryProvider><RouterProvider router={router} /></QueryProvider>
 }
 
 const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {

@@ -39,6 +39,19 @@ const documentPolicies = documentLocations.map((location) => readNginxDocumentPo
 const publicForm = readNginxDocumentPolicy(adminConf,
   ['~', '^/(newsletter/subscribe|contact)/[0-9a-fA-F-]{36}$'])
 
+test('shared document pages admit API media and keep capability paths out of access logs', () => {
+  const shared = readNginxDocumentPolicy(adminConf, ['~', '^/shared/[A-Za-z0-9_-]{43}/?$'])
+  assert.deepEqual(shared.directives.get('media-src'), ["'self'", 'blob:', 'https://api.nessie.works'])
+  assert.deepEqual(documentPolicies[0].directives.get('media-src'), ["'self'", 'blob:'])
+  for (const [name, sources] of documentPolicies[0].directives) {
+    if (name !== 'media-src') assert.deepEqual(shared.directives.get(name), sources, `${name} drifted from the admin policy`)
+  }
+  assert.deepEqual(shared.headers.get('x-robots-tag'), { value: 'noindex', always: true })
+  assert.deepEqual(shared.headers.get('cache-control'), { value: 'no-store', always: true })
+  assert.deepEqual(nginxDirectives(shared.location, 'access_log'), [['off']])
+  assert.deepEqual(nginxDirectives(shared.location, 'try_files'), [['/index.html', '=404']])
+})
+
 test('hosted public forms can load and submit to the API without relaxing signed-in pages', () => {
   assert.deepEqual(publicForm.directives.get('script-src'),
     ["'self'", "'wasm-unsafe-eval'", 'https://api.nessie.works'])

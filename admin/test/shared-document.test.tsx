@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import {
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY, DocumentPublicLinkListItemSchema, DocumentPublicLinkReadSchema,
 } from '@nessie/schemas'
+import { isSharedDocumentLocation } from '../src/lib/shared-document-location'
 import { DocumentPublicLinkControls } from '../src/components/features/knowledge/DocumentPublicLinkSection'
 import {
   DocumentLinkPolicyControls, DocumentPublicLinksTable,
@@ -25,7 +26,8 @@ const share = (state: { active?: boolean; canManage?: boolean; blockedBy?: 'poli
   renderToStaticMarkup(<DocumentPublicLinkControls
     read={DocumentPublicLinkReadSchema.parse({ link: state.active ? link : null,
       canManage: state.canManage ?? true, blockedBy: state.blockedBy ?? null })}
-    contacts={['Sam Patel']} sharer="Alex Rivera" pending={false} error={false} onChange={noop} />)
+    contacts={['Sam Patel']} kind="spreadsheet" organization="Harbour Studio"
+    sharer="Alex Rivera" pending={false} error={false} onChange={noop} />)
 
 test('Share shows the server state and actions for the document', () => {
   assert.match(share(), /aria-checked="false"/)
@@ -33,25 +35,29 @@ test('Share shows the server state and actions for the document', () => {
   const active = share({ active: true })
   assert.match(active, /aria-checked="true"/)
   assert.match(active, /Shared by Alex Rivera on/)
-  assert.match(active, /Stop sharing/)
+  assert.match(active, /Turn this off to stop the link working/)
+  assert.doesNotMatch(active, /Stop sharing/)
   assert.match(active, /Copy<\/button>/)
   assert.match(active, /example\.test\/shared\/example/)
   const readOnly = share({ active: true, canManage: false })
   assert.match(readOnly, /Anyone with the link can view/)
-  assert.doesNotMatch(readOnly, /role="switch"|Stop sharing|Copy<\/button>/)
+  assert.match(readOnly, /Copy<\/button>/)
+  assert.match(readOnly, /Ask someone who can edit this document to change this/)
+  assert.doesNotMatch(readOnly, /role="switch"|Stop sharing/)
   assert.match(share({ canManage: false }), /Sharing by link is off/)
 })
 
 test('a block explains the reason and leaves an existing link revocable', () => {
   for (const [blockedBy, message] of [
-    ['policy', /administrator has turned off sharing by link.*Sam Patel/],
-    ['kind', /This kind of document can.t be shared by link yet/],
+    ['policy', /Harbour Studio has turned off sharing by link.*Sam Patel/],
+    ['kind', /Spreadsheets can.t be shared by link yet/],
     ['sensitivity', /This document is marked sensitive/],
   ] as const) {
     const html = share({ active: true, blockedBy })
     assert.match(html, message)
-    assert.match(html, /Stop sharing/)
-    assert.doesNotMatch(html, /role="switch"|example\.test\/shared\/example/)
+    assert.match(html, /You can’t share this document by link/)
+    assert.match(html, /role="switch"/)
+    assert.doesNotMatch(html, /Stop sharing|example\.test\/shared\/example/)
   }
 })
 
@@ -62,26 +68,44 @@ test('policy controls reflect the effective value and a lock above the team', ()
   }
   const organisation = renderToStaticMarkup(<DocumentLinkPolicyControls
     setting={setting} scope="organization" pending={false} change={noop} />)
-  assert.match(organisation, /aria-checked="false".*Allow sharing documents by link/)
-  assert.match(organisation, /aria-checked="true".*Use this choice for all teams/)
+  assert.match(organisation, /aria-checked="false".*Allow sharing by link/)
+  assert.match(organisation, /aria-checked="true".*Same for every team/)
   const team = renderToStaticMarkup(<DocumentLinkPolicyControls
     setting={{ ...setting, canEdit: false, lockedHere: false }} scope="team" pending={false} change={noop} />)
   assert.match(team, /aria-disabled="true"/)
   assert.match(team, /aria-checked="false"/)
+  assert.equal((team.match(/role="switch"/g) ?? []).length, 1)
+  assert.match(team, /To choose for this team/)
+  const readOnly = renderToStaticMarkup(<DocumentLinkPolicyControls canUnlock={false} contacts={['Sam Patel']}
+    organizationName="Harbour Studio" setting={{ ...setting, canEdit: false, lockedHere: false }} scope="team"
+    pending={false} change={noop} />)
+  assert.match(readOnly, /Set by Harbour Studio for every team.*Ask Sam Patel to change it/)
 })
 
 test('the list distinguishes a suspended link and gives it a revoke action', () => {
   const { pageId, createdAt, createdByUserId } = link
   const row = DocumentPublicLinkListItemSchema.parse({ pageId, createdAt, createdByUserId, title: 'Workshop schedule',
-    spaceId: 'a2000000-0000-4000-8000-000000000003', opens: false })
+    spaceId: 'a2000000-0000-4000-8000-000000000003', opens: false, notOpening: 'sensitivity' })
   const names = new Map([[row.createdByUserId, 'Alex Rivera']])
   const render = (opens: boolean) => renderToStaticMarkup(
-    <DocumentPublicLinksTable names={names} rows={[{ ...row, opens }]} pending={false} open={noop} stop={noop} />,
+    <DocumentPublicLinksTable names={names} rows={[{ ...row, opens, notOpening: opens ? null : row.notOpening }]}
+      pending={false} open={noop} stop={noop} />,
   )
   const closed = render(false)
-  assert.match(closed, /Open Workshop schedule/)
-  assert.match(closed, /This link isn’t opening right now/)
+  assert.match(closed, /<a [^>]*>Workshop schedule<\/a>/)
+  assert.match(closed, /Not opening: the document is now marked sensitive/)
   assert.match(closed, /Alex Rivera/)
   assert.match(closed, /Stop sharing/)
-  assert.doesNotMatch(render(true), /isn’t opening/)
+  assert.match(render(true), />Opens</)
+  const empty = renderToStaticMarkup(<DocumentPublicLinksTable names={names} rows={[]} pending={false}
+    open={noop} stop={noop} teamName="Workshop" />)
+  assert.doesNotMatch(empty, /<th/)
+  assert.match(empty, /No documents are shared by link in Workshop/)
+})
+
+test('the public entry accepts capability paths and leaves a team called shared alone', () => {
+  assert.equal(isSharedDocumentLocation(`/shared/${'A_-'.repeat(14)}0/`), true)
+  for (const normalPath of ['/shared/login', '/shared/documents', '/shared', '/shared/short', '/shared/with/slash']) {
+    assert.equal(isSharedDocumentLocation(normalPath), false)
+  }
 })

@@ -92,6 +92,7 @@ export type KnowledgePageRecord = {
   mime?: string | null
   sizeBytes?: string | null
   shareCount?: number
+  sharedByLink?: boolean
   indexing?: KnowledgeIndexingState
   // Set while a cross-space move or copy of this page is in flight: the row
   // reads "Moving…"/"Copying…" and its menu offers Get Info only.

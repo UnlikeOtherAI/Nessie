@@ -28,7 +28,7 @@ import { AuditLogPage } from '../AuditLogPage'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
-import { DocumentPublicLinkSettings } from '../../components/features/knowledge/DocumentPublicLinkSettings'
+import { SessionDocumentPublicLinkSettings } from '../../components/features/knowledge/DocumentPublicLinkSettings'
 
 const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
@@ -213,7 +213,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   if (tab === 'sso') return <OrganizationSsoPage host={host} />
   if (tab === 'audit') return <AuditLogPage host={host} />
   if (tab === 'document-sharing') return <SettingsPanel host={host} title={labels[tab]}>
-    <DocumentPublicLinkSettings teamId={me.context.teamId ?? null} />
+    <SessionDocumentPublicLinkSettings />
   </SettingsPanel>
   return <>
     {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} host={host}

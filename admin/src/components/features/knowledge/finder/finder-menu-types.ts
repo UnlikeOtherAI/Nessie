@@ -125,5 +125,7 @@ export type FinderDialogState =
       projectName?: string | null
       spaceId?: string
       pageId?: string
+      title?: string
+      subjectKind?: 'folder' | 'document' | 'file' | 'spreadsheet' | 'package'
     }
   | null

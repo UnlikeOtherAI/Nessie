@@ -127,6 +127,7 @@ type DialogProps = {
   initialFocusRef?: RefObject<HTMLElement | null>
   /** Actions that belong beside the close control, such as expanding a reader. */
   headerActions?: ReactNode
+  largeClose?: boolean
   /** A fixed action row below the scrolling body, for multi-step forms. */
   footer?: ReactNode
   /** Optional tighter viewport cap; the shared safe-area limit still applies. */
@@ -144,6 +145,7 @@ export const Dialog = ({
   description,
   dismissDisabled = false,
   headerActions,
+  largeClose = false,
   footer,
   initialFocusRef,
   maxHeight,
@@ -206,7 +208,7 @@ export const Dialog = ({
               {headerActions}
               <button
                 aria-label={t('close')}
-                className={closeButtonClass + (footer ? ' min-h-11 min-w-11' : '')}
+                className={closeButtonClass + (footer || largeClose ? ' min-h-11 min-w-11' : '')}
                 disabled={dismissDisabled}
                 onClick={requestClose}
                 type="button"

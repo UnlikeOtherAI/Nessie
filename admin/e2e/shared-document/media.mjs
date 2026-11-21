@@ -1,4 +1,4 @@
-export const pdf = () => {
+export const pdf = (secondPage = false) => {
   const text = [
     '0.92 0.94 0.97 rg 24 300 352 245 re f',
     '0.12 0.19 0.30 rg BT /F 24 Tf 42 510 Td (Workshop agenda) Tj',
@@ -7,12 +7,14 @@ export const pdf = () => {
     '0 -28 Td (10:00  Printmaking demonstration) Tj',
     '0 -28 Td (11:30  Open studio) Tj ET',
   ].join('\n')
+  const page = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 575] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>'
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 400 575] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>',
+    secondPage ? '<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>' : '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    page,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+    ...(secondPage ? [page] : []),
   ]
   let file = '%PDF-1.4\n'
   const offsets = objects.map((object, i) => {
@@ -21,7 +23,9 @@ export const pdf = () => {
     return `${String(offset).padStart(10, '0')} 00000 n \n`
   })
   const start = file.length
-  file += `xref\n0 6\n0000000000 65535 f \n${offsets.join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`
+  const count = objects.length + 1
+  file += `xref\n0 ${count}\n0000000000 65535 f \n${offsets.join('')}trailer\n`
+    + `<< /Size ${count} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`
   return Buffer.from(file)
 }
 
