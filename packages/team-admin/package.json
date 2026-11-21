@@ -4,6 +4,18 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./email-media": {
+      "types": "./src/email-media.ts",
+      "default": "./dist/email-media.js"
+    },
+    "./email-document-links": {
+      "types": "./src/email-document-links.ts",
+      "default": "./dist/email-document-links.js"
+    },
+    "./email-body-media": {
+      "types": "./src/email-body-media.ts",
+      "default": "./dist/email-body-media.js"
+    },
     "./document-public-links": {
       "types": "./src/document-public-links.ts",
       "default": "./dist/document-public-links.js"
@@ -42,6 +54,7 @@
     }
   },
   "scripts": {
+    "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-body.test.ts test/email-media.test.ts test/email-media-db.test.ts test/email-signature.test.ts test/email-signature-inline-images.test.ts test/email-signature-public-check.test.ts",
     "test:document-public-links": "node --test --import tsx test/document-public-links.test.ts",
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",
     "test:family-me": "node --test --test-concurrency=1 --import tsx test/person-settings-db.test.ts test/calendar-connections-db.test.ts",

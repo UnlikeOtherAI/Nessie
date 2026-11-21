@@ -394,7 +394,7 @@ export const dispatchQueuedEmail = async (
 
     // The frozen HTML names its signature pictures by cid; their bytes are read now, from immutable attachments.
     const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: message.organizationId,
-      html: message.htmlBody ?? undefined, images: queuedSignatureInlineImages(message.sendContext) })
+      html: message.htmlBody ?? undefined, db: deps.prisma, images: queuedSignatureInlineImages(message.sendContext) })
     const raw = buildOutboundMime({
       attachments: await readOutboundFiles(deps, message),
       bcc,

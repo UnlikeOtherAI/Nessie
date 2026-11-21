@@ -1,3 +1,5 @@
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { emailMediaPersonForRequest, sendEmailMediaError } from '../services/email-media.js'
 import type { FastifyInstance } from 'fastify'
 import {
   CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
@@ -41,8 +43,10 @@ export const registerCustomerCommsReplyRoutes = (
       return createApiResponse(CommsConversationStartResultSchema.parse(await startHumanEmailConversation({
         prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, encryptionSecret: deps.encryptionKeyRing,
         threadTokenSecret: deps.authSecret, fileService: deps.fileService,
-      }, actor, input)))
+        publicAssetUrl: deps.config?.storage?.publicAssetUrl,
+      }, actor, input, emailMediaPersonForRequest(actor))))
     } catch (error) {
+      if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
       if (error instanceof CommsMailboxReplyError) return sendApiError(reply, error.status, error.code, error.message)
       throw error
     }
@@ -111,10 +115,11 @@ export const registerCustomerCommsReplyRoutes = (
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
         sms,
-        fileService: deps.fileService,
-      }, actor, params.id, input)
+        fileService: deps.fileService, publicAssetUrl: deps.config?.storage?.publicAssetUrl,
+      }, actor, params.id, input, input.composeMode === 'draft' ? emailMediaPersonForRequest(actor) : undefined)
       return createApiResponse(result)
     } catch (error) {
+      if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
       if (error instanceof CommsReplyFailure) {
         return sendApiError(reply, error.status, error.code, error.message)
       }
