@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Neugeschäft",
+    "lines": [
+      "Wir finden die Aufträge.",
+      "Ihr Vertrieb gewinnt sie."
+    ],
+    "cta": "Sprechen Sie uns an",
+    "how": "So funktioniert es",
+    "proof": "Wir betreiben den B2B-Vertrieb auf diese Weise bereits für einen der größten Automobilkonzerne Europas."
+  },
+  "why": {
+    "kicker": "Warum es funktioniert",
+    "title": "Wofür kein Vertriebsteam genug Zeit hat.",
+    "text": "Ein guter Vertriebsmitarbeiter kann ein paar Dutzend Käufer richtig betreuen. Unsere Agenten betreuen alle, jeden Tag, und vergessen nie, zu antworten.",
+    "points": {
+      "tenders": {
+        "title": "Jede Ausschreibung, am Tag der Veröffentlichung",
+        "text": "Vergabeportale, Websites von Kommunen, Einkaufsseiten von Unternehmen und die Fachpresse, in jedem Land und jeder Sprache."
+      },
+      "buyers": {
+        "title": "Jeder Käufer in Ihrem Markt",
+        "text": "Keine Stichprobe und keine gekaufte Liste: jedes Unternehmen, das bei Ihnen kaufen könnte, mit dem, was es heute einkauft, und bei wem."
+      },
+      "first": {
+        "title": "Als Erster mit einer Antwort",
+        "text": "Fragt ein Käufer nach einem Preis oder wird eine Ausschreibung eröffnet, entsteht am selben Tag ein Antwortentwurf, den Ihr Team prüft. So können Sie als Erster antworten."
+      }
+    }
+  },
+  "how": {
+    "kicker": "So funktioniert es",
+    "title": "Vom Markt zum Termin in fünf Schritten.",
+    "text": "Ein Agent ist ein KI-Vertriebsmitarbeiter mit eigener E-Mail-Adresse und eigener Telefonnummer. Wir richten die Agenten ein und betreiben sie gemeinsam mit Ihrem Vertriebsteam.",
+    "steps": [
+      {
+        "title": "Sie nennen den Markt",
+        "text": "Sagen Sie uns, was Sie verkaufen und wer es kauft. Gemeinsam wählen wir die Länder, die Käufer und die Vergabeportale, die beobachtet werden."
+      },
+      {
+        "title": "Die Agenten beobachten ihn",
+        "text": "Jeden Tag lesen sie die neuen Ausschreibungen, die Anfragen und die Nachrichten aller Käufer auf Ihrer Liste."
+      },
+      {
+        "title": "Agenten finden den Zugang",
+        "text": "Für jede Gelegenheit klären sie, wer entscheidet, was bisher gekauft wurde und mit welcher Ansprache eine Antwort am wahrscheinlichsten ist."
+      },
+      {
+        "title": "Agenten nehmen Kontakt auf",
+        "text": "Per E-Mail, SMS und über soziale Medien, mit einer Nachricht, die Sie freigegeben haben. Jede Antwort wird beantwortet, und wer nicht antwortet, bekommt eine weitere Nachricht."
+      },
+      {
+        "title": "Sie bekommen den Termin",
+        "text": "Ist ein Käufer gesprächsbereit, vereinbart der Agent den Termin mit Ihrem Vertriebsmitarbeiter und schreibt das Briefing."
+      }
+    ],
+    "channels": {
+      "label": "So erreichen die Agenten Menschen",
+      "email": "E-Mail",
+      "text": "SMS",
+      "social": "Soziale Medien",
+      "soon": "Demnächst",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonate"
+    }
+  },
+  "handover": {
+    "kicker": "Das bekommt Ihr Vertriebsmitarbeiter",
+    "title": "„Ich habe einen warmen Lead für dich.“",
+    "text": "Der Käufer ist interessiert und der Termin ist angeboten. Alles, was der Agent unterwegs erfahren hat, steht im Briefing.",
+    "example": "Beispiel",
+    "thread": {
+      "label": "Die Nachricht an Ihren Vertriebsmitarbeiter",
+      "role": "Vertriebsagent",
+      "offer": "Ich habe einen warmen Lead für dich. Northway Group möchte einen Preis für die Bestellung im nächsten Jahr, und die Einkaufsleiterin hat einem Termin zugestimmt. Passt Montag, 10:00 Uhr?",
+      "accept": "Ja. Buch den Termin.",
+      "booked": "Gebucht, steht in deinem Kalender. Das Briefing hängt an.",
+      "chip": "Gebucht: Montag um 10:00 Uhr"
+    },
+    "brief": {
+      "title": "Termin-Briefing",
+      "when": "Montag um 10:00 Uhr",
+      "rows": [
+        {
+          "label": "Mit wem Sie sprechen",
+          "text": "Dana Whitfield, Einkaufsleiterin. Große Aufträge zeichnet der Finanzvorstand ab."
+        },
+        {
+          "label": "Was das Unternehmen braucht",
+          "text": "Einen neuen Lieferanten für die Bestellung im nächsten Jahr. Der bisherige hat zweimal verspätet geliefert."
+        },
+        {
+          "label": "Was bisher gesagt wurde",
+          "text": "Vier E-Mails und zwei SMS in drei Wochen. Sie hat zweimal nach den Lieferzeiten gefragt."
+        },
+        {
+          "label": "Was Sie erwartet",
+          "text": "Der Preis kommt zur Sprache, weil das Unternehmen heute weniger zahlt. Bei der Lieferung gewinnen Sie."
+        },
+        {
+          "label": "Was Sie mitbringen sollten",
+          "text": "Nachweise Ihrer Liefertreue und zwei Kunden, die sie anrufen kann."
+        }
+      ],
+      "source": "Vom Agenten geschrieben, aus dem gesamten Gespräch und seiner eigenen Recherche."
+    },
+    "after": "Ihr Vertriebsmitarbeiter übernimmt, was nur ein Mensch kann: den Termin."
+  },
+  "control": {
+    "kicker": "Sie behalten die Kontrolle",
+    "title": "Nichts wird in Ihrem Namen gesagt, ohne dass Sie zustimmen.",
+    "text": "Die Agenten arbeiten für Ihr Vertriebsteam, an einem Ort, an dem Ihre Leute alles sehen, was sie tun.",
+    "points": [
+      "Sie geben die Ansprache und jedes Angebot frei, bevor es hinausgeht.",
+      "Jede Nachricht, die die Agenten senden und empfangen, ist für Ihr Team protokolliert.",
+      "Ein Käufer, der einen Menschen verlangt, bekommt einen, mit dem gesamten Verlauf."
+    ],
+    "note": "Die Agenten arbeiten in Nessie, dem Arbeitsbereich, den Ihre Leute mit ihnen teilen. <sales>So läuft eine Vertriebsabteilung in Nessie</sales>."
+  },
+  "cases": {
+    "kicker": "In Ihrem Unternehmen",
+    "title": "Es funktioniert in jeder Branche.",
+    "text": "Die Agenten müssen zwei Dinge wissen: was Sie verkaufen und wer es kauft. Einige Beispiele:",
+    "items": {
+      "tenders": {
+        "title": "Ein Hersteller, der über Ausschreibungen verkauft",
+        "text": "Jede öffentliche Ausschreibung für das, was Sie herstellen, in jedem Land, in das Sie liefern, gelesen am Tag der Veröffentlichung."
+      },
+      "brewery": {
+        "title": "Eine Brauerei",
+        "text": "Jede Kneipe, jede Bar und jedes Restaurant im Land, das Ihr Bier ausschenken könnte, wird gefunden, recherchiert und bekommt es angeboten."
+      },
+      "architects": {
+        "title": "Ein Architekturbüro",
+        "text": "Jede Kommune und die 500 größten Unternehmen werden auf Projekte beobachtet, für die Sie ein Angebot abgeben können."
+      },
+      "chemicals": {
+        "title": "Ein Chemieproduzent",
+        "text": "Jede Fabrik, die verwendet, was Sie herstellen, und das Datum, zu dem ihr Liefervertrag erneuert wird."
+      },
+      "metal": {
+        "title": "Ein lokaler Metallbaubetrieb",
+        "text": "Jeder Bauunternehmer, jedes Ingenieurbüro und jede Fabrik im Umkreis einer Autostunde, die Metall geschnitten, gebogen oder geschweißt braucht."
+      },
+      "yours": {
+        "title": "Ihr Unternehmen",
+        "text": "Nicht dabei? Es funktioniert genauso, wo immer Ihre Käufer Unternehmen, Kommunen oder öffentliche Einrichtungen sind.",
+        "cta": "Sprechen Sie uns an"
+      }
+    }
+  },
+  "final": {
+    "title": "Was würden die Agenten für Sie finden?",
+    "text": "Sagen Sie uns, was Sie verkaufen und wer es kauft. Wir zeigen Ihnen, was sie beobachten würden und was Ihr Vertrieb bekäme.",
+    "cta": "Sprechen Sie uns an",
+    "reply": "Ein Mensch in unserem Team liest jede Nachricht und antwortet per E-Mail. Sie können auch an <email/> schreiben.",
+    "maker": "Nessie wird von UnlikeOtherAI entwickelt und betrieben, einem europäischen Unternehmen. <eu>Wo Ihre Daten liegen</eu>."
+  }
+}

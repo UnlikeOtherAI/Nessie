@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Captar nuevos clientes",
+      "title": "Encontramos los pedidos. Tu equipo comercial los gana.",
+      "summary": "Nuestros agentes de ventas con IA vigilan cada licitación y cada comprador de tu mercado, contactan, hacen seguimiento y concertan la reunión. Tu comercial llega con un informe completo."
+    },
     "sales": {
       "navLabel": "Departamento de ventas",
       "title": "Tu departamento de ventas, con agentes que hacen el trabajo previo",

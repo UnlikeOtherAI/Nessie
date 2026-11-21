@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Rozwiązania",
       "items": {
+        "newBusiness": {
+          "label": "Pozyskiwanie nowych zleceń",
+          "summary": "Obserwujemy każdy przetarg i kupca na twoim rynku; twoi handlowcy dostają umówione spotkania."
+        },
         "sales": {
           "label": "Dział sprzedaży",
           "summary": "Listy leadów, pierwszy kontakt i kolejne wiadomości prowadzą agenci; ciepłe leady trafiają do twoich ludzi."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Rozwiązania",
+      "newBusiness": "Pozyskiwanie nowych zleceń",
       "sales": "Dział sprzedaży",
       "crm": "CRM i kanały kontaktu z klientami",
       "employees": "Cyfrowi pracownicy",

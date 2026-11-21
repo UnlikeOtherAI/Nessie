@@ -51,6 +51,7 @@
   "see": {
     "title": "Sektörünüzde görün",
     "text": "<brewery>Bira fabrikası</brewery> sayfası, ülkedeki her pub boyunca kısa mesaj öncelikli bir strateji izler; <architects>mimarlık stüdyosu</architects> ve <builders>inşaat</builders> sayfaları belediyeleri ve ihaleleri izler; <recruiters>işe alım</recruiters> sayfası gece boyunca kaynak bulur. Aynı mekanizmalar <crm>CRM, telefon numaraları ve paylaşılan posta kutularında</crm> çalışır.",
+    "done": "Bunu sizinle birlikte yürütmemizi mi tercih edersiniz? <newBusiness>İşi nasıl bulduğumuzu ve satış ekibinize toplantıları nasıl teslim ettiğimizi görün</newBusiness>.",
     "cta": "Davet isteyin"
   }
 }

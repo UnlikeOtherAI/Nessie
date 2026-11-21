@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Nauji užsakymai",
+      "title": "Mes randame užsakymus. Jūsų pardavėjai juos laimi.",
+      "summary": "Mūsų DI pardavimų agentai stebi kiekvieną konkursą ir kiekvieną pirkėją jūsų rinkoje, susisiekia, primena apie save ir suderina susitikimą. Jūsų pardavėjas ateina su pilna santrauka."
+    },
     "sales": {
       "navLabel": "Pardavimų skyrius",
       "title": "Jūsų pardavimų skyrius, kuriame agentai atlieka parengiamuosius darbus",

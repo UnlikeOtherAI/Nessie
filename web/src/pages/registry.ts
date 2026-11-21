@@ -46,6 +46,7 @@ import { LocalAiPage } from './local-ai'
 import { LocalModelsGuidePage } from './local-models-guide'
 import { McpPage } from './mcp'
 import { Microsoft365GuidePage } from './microsoft-365-guide'
+import { NewBusinessPage } from './new-business'
 import { PeopleGuidePage } from './people-guide'
 import { PrivacyPage } from './privacy'
 import { ProjectManagementPage } from './project-management'
@@ -127,6 +128,16 @@ const pageMetaCopy = (key: keyof Catalogs['pageMeta']['pages']) =>
   (get: CopyGetter): PageCopy => get('pageMeta').pages[key]
 
 export const pages: Page[] = [
+  {
+    // The result, for someone deciding whether to talk to us; `/sales` below
+    // is how a team runs the same work itself.
+    Component: NewBusinessPage,
+    copy: pageMetaCopy('newBusiness'),
+    group: 'solutions',
+    namespaces: ['newBusiness'],
+    path: '/new-business',
+    wide: true,
+  },
   {
     Component: SalesPage,
     copy: pageMetaCopy('sales'),

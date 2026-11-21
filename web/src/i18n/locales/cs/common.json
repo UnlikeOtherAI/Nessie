@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Řešení",
       "items": {
+        "newBusiness": {
+          "label": "Nové zakázky a zákazníci",
+          "summary": "Sledujeme každé výběrové řízení a každého kupujícího na vašem trhu; vaši obchodníci dostanou domluvené schůzky."
+        },
         "sales": {
           "label": "Obchodní oddělení",
           "summary": "Seznamy leadů, první kontakt a navazující zprávy od agentů; teplé leady předáte svým lidem."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Řešení",
+      "newBusiness": "Nové zakázky a zákazníci",
       "sales": "Obchodní oddělení",
       "crm": "CRM a kanály pro zákazníky",
       "employees": "Digitální zaměstnanci",

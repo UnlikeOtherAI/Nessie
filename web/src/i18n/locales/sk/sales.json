@@ -55,6 +55,7 @@
   "see": {
     "title": "Pozrite si to vo svojom odbore",
     "text": "Stránka <brewery>pivovarov</brewery> nasleduje stratégiu najprv cez text naprieč každou pivnicou v krajine; stránky <architects>architektonických ateliérov</architects> a <builders>staviteľov</builders> sledujú obce a tendre; stránka <recruiters>náboru</recruiters> zháňa kandidátov cez noc. Tie isté mechanizmy bežia na <crm>CRM, telefónnych číslach a zdieľaných schránkach</crm>.",
+    "done": "Chcete, aby sme to viedli spolu s vami? <newBusiness>Pozrite sa, ako nachádzame zákazky a odovzdávame vašim obchodníkom dohodnuté stretnutia</newBusiness>.",
     "cta": "Požiadať o pozvánku"
   }
 }

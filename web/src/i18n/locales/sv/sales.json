@@ -51,6 +51,7 @@
   "see": {
     "title": "Se det i ditt yrke",
     "text": "Sidan <brewery>bryggeri</brewery> följer en sms-först-strategi över varje pub i landet; sidorna för <architects>arkitektbyrå</architects> och <builders>byggföretag</builders> bevakar kommuner och upphandlingar; sidan för <recruiters>rekrytering</recruiters> söker igenom register över natten. Samma mekanismer körs i <crm>CRM, telefonnummer och delade postlådor</crm>.",
+    "done": "Vill du hellre att vi driver det tillsammans med dig? <newBusiness>Se hur vi hittar jobben och ger dina säljare mötena</newBusiness>.",
     "cta": "Begär en inbjudan"
   }
 }

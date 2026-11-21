@@ -51,6 +51,7 @@
   "see": {
     "title": "Pažiūrėkite savo srityje",
     "text": "<brewery>Alaus daryklos</brewery> puslapyje laikomasi strategijos, pirmiausia per SMS, visoms šalies smuklėms; <architects>architektūros studijos</architects> ir <builders>statybininkų</builders> puslapiuose stebimos savivaldybės ir pirkimai; <recruiters>įdarbinimo</recruiters> puslapyje šaltiniai ieškomi per naktį. Tie patys mechanizmai veikia per <crm>CRM, telefono numerius ir bendras pašto dėžutes</crm>.",
+    "done": "Norite, kad tai vykdytume kartu su jumis? <newBusiness>Pažiūrėkite, kaip randame užsakymus ir perduodame pardavėjams susitikimus</newBusiness>.",
     "cta": "Prašyti kvietimo"
   }
 }
