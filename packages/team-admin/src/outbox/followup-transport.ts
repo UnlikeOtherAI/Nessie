@@ -1,0 +1,81 @@
+import type { OutboxItem, Prisma } from '@prisma/client'
+import { newsletterSkippedEmails } from '../newsletter-suppression.js'
+import { OutboxError } from './errors.js'
+
+type Binding = Pick<OutboxItem, 'followupConversationId' | 'followupStreamId' | 'followupAnchorMessageId'
+  | 'followupConversationRevision' | 'followupSendFenceRevision'>
+
+export function outboxReplyBinding(row: Binding) {
+  if (!row.followupConversationId) return null
+  if (!row.followupStreamId || !row.followupAnchorMessageId || row.followupConversationRevision === null
+    || row.followupSendFenceRevision === null) throw changed()
+  return { conversationId: row.followupConversationId, streamId: row.followupStreamId,
+    inReplyToMessageId: row.followupAnchorMessageId, expectedRevision: row.followupConversationRevision,
+    expectedSendFenceRevision: row.followupSendFenceRevision }
+}
+
+const changed = () => new OutboxError('OUTBOX_REVISION_CONFLICT', 'Review the updated conversation before sending')
+
+/** Used by the authorised prepare/read route and by the final send admission. */
+export async function resolveOutboxFollowupAnchor(db: Prisma.TransactionClient, input: {
+  conversationId: string; streamId: string; channel: string
+}) {
+  if (input.channel !== 'email' && input.channel !== 'sms') return null
+  const scope = { conversationId: input.conversationId, streamId: input.streamId, providerDeletedAt: null }
+  const orderBy = [{ occurredAt: 'desc' }, { id: 'desc' }] satisfies Prisma.CommsMessageOrderByWithRelationInput[]
+  const select = { id: true, kind: true, rfcMessageId: true } as const
+  const inbound = await db.commsMessage.findFirst({ where: { ...scope, kind: 'inbound', noReplyNeededAt: null },
+    orderBy, select })
+  if (inbound) return input.channel === 'email' && !inbound.rfcMessageId ? null : inbound
+  const prior = await db.commsMessage.findFirst({ where: { ...scope, kind: 'outbound', deliveryState: 'sent' },
+    orderBy, select: { ...select, sendActionId: true, stream: { select: { endpoint: { select: { mailboxConnectionId: true } } } } } })
+  if (!prior) return null
+  if (input.channel === 'email') {
+    const connectionId = prior.stream?.endpoint.mailboxConnectionId
+    if (!connectionId || !prior.sendActionId || !prior.rfcMessageId || !await db.mailboxSendAction.count({
+      where: { connectionId, id: prior.sendActionId, messageId: prior.rfcMessageId, state: 'sent' },
+    })) return null
+  }
+  return { id: prior.id, kind: prior.kind, rfcMessageId: prior.rfcMessageId }
+}
+
+/** Repeated under the channel locks at claim and dispatch. A channel claim advances revision once. */
+export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
+  binding: NonNullable<ReturnType<typeof outboxReplyBinding>>
+  endpointId: string; teamId: string; organizationId: string; userId: string
+  channel: string; primary: string; recipients: readonly string[]
+  channelClaimed?: boolean
+}) {
+  const { binding, channelClaimed } = input
+  const scope = { conversationId: binding.conversationId, streamId: binding.streamId }
+  const stream = await tx.commsStream.findFirst({ where: { id: scope.streamId, endpointId: input.endpointId,
+    endpoint: { teamId: input.teamId, organizationId: input.organizationId, status: 'active',
+      grants: { some: { userId: input.userId, role: { in: ['responder', 'manager'] } } },
+      ...(input.channel === 'email' ? { provider: 'email', mailboxConnection: { status: 'active', teamId: input.teamId } }
+        : { provider: 'sms' }) },
+    conversations: { some: { conversationId: scope.conversationId, conversation: {
+      organizationId: input.organizationId, assignedUserId: input.userId,
+      revision: binding.expectedRevision + (channelClaimed ? 1 : 0), sendFenceRevision: binding.expectedSendFenceRevision,
+      streams: { every: { stream: { endpoint: { organizationId: input.organizationId, teamId: input.teamId } } } },
+    } } } }, select: { customerAddress: true } })
+  if (!stream || stream.customerAddress.toLowerCase() !== input.primary.toLowerCase()) throw changed()
+  const anchor = await resolveOutboxFollowupAnchor(tx, { ...scope, channel: input.channel })
+  if (anchor?.id !== binding.inReplyToMessageId) throw changed()
+  if (input.channel === 'email' && (await newsletterSkippedEmails(tx, { emails: input.recipients,
+    listId: null, teamId: input.teamId })).size) {
+    throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'An email recipient has unsubscribed or bounced')
+  }
+  if (input.channel === 'sms' && await tx.smsOptOut.count({ where: { address: input.primary, optedOut: true,
+    number: { allocations: { some: { endpointId: input.endpointId, endedAt: null } } } } })) {
+    throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'This number opted out of text messages')
+  }
+}
+
+export async function checkReviewedFollowup(tx: Prisma.TransactionClient, row: Binding & {
+  teamId: string; organizationId: string; channel: string; recipientAddress: string
+}, userId: string, endpointId: string, recipients?: { to: string[]; cc: string[] }) {
+  const binding = outboxReplyBinding(row)
+  if (binding) await checkOutboxReply(tx, { binding, endpointId, teamId: row.teamId, organizationId: row.organizationId,
+    userId, channel: row.channel, primary: recipients?.to[0] ?? row.recipientAddress,
+    recipients: recipients ? [...recipients.to, ...recipients.cc] : [row.recipientAddress] })
+}
