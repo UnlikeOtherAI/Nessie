@@ -77,7 +77,7 @@ export {
   verifyMailboxConnection,
 } from './mailbox-connection-management.js'
 
-export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
+export { hasGmailMailboxScopes, mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 
 export {
   MailboxCredentialMissingError,

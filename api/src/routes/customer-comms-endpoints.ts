@@ -1,3 +1,4 @@
+import { enrollReadOnlyMailbox } from '../services/comms/enroll-mailbox.js'
 import type { FastifyInstance } from 'fastify'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -128,35 +129,7 @@ export const registerCustomerCommsEndpointRoutes = (
         where: { mailboxConnectionId: mailbox.id },
       })
       if (existing) return existing
-      const created = await tx.commsEndpoint.create({ data: {
-        organizationId: actor.tenant.organizationId,
-        teamId,
-        provider: 'email',
-        externalAccountId: mailbox.id,
-        mailboxConnectionId: mailbox.id,
-        label: mailbox.label,
-        address: mailbox.address,
-        monitorUserId: actor.actor.actorId,
-        monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, {
-          organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
-        }, actor),
-        // Enrollment starts with read-only history. Sending authority is a
-        // separate account cutover, after its prior sender is stopped.
-        status: 'read_only',
-        grants: { create: {
-          userId: actor.actor.actorId,
-          role: 'manager',
-          grantedByUserId: actor.actor.actorId,
-        } },
-      } })
-      await tx.commsActivity.create({ data: {
-        organizationId: actor.tenant.organizationId,
-        endpointId: created.id,
-        actorUserId: actor.actor.actorId,
-        kind: 'endpoint_enrolled',
-        detail: { mailboxConnectionId: mailbox.id },
-      } })
-      return created
+      return enrollReadOnlyMailbox(tx, actor, teamId, mailbox)
     })
     return createApiResponse({ id: endpoint.id })
   })

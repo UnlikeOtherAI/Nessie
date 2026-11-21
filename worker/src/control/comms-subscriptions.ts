@@ -16,6 +16,7 @@ export const renewCommsSubscriptions = async (
   const now = new Date()
   const connections = await deps.prisma.commsConnection.findMany({
     where: {
+      ...(payload.connectionId ? { id: payload.connectionId } : {}),
       provider: { in: ['google', 'microsoft'] }, status: 'active',
       OR: [
         { subscriptions: { none: { status: 'active' } } },

@@ -184,7 +184,8 @@
       "Administratorer forbinder kanaler; alle i teamet kan svare, tildele og løse.",
       "En agent sender kun et begrænset antal automatiske svar i timen og om dagen til én samtale, holder så en pause og siger det.",
       "Facebook og Instagram tillader kun et svar inden for 24 timer efter kundens seneste besked. Svarfeltet fortæller dig, når det vindue er lukket.",
-      "Postkasser, forbundet som dig selv, står under <strong>Postkasser</strong> i samme menu. De er din egen mail, ikke teamets indbakke."
+      "Gå til Klienter → Indbakke → Konti. Dine personlige postkasser står ved siden af teamets kanaler. Åbn postkassens indstillinger i dens menu.",
+      "I postkassens indstillinger kan du give en bestemt agent adgang, overføre ejerskabet til en anden person eller lade teamet læse eksisterende og fremtidige beskeder og vedhæftede filer. Den nye ejer af en Gmail-konto skal logge ind. Afsendelse fra teamets postkasse aktiveres separat."
     ]
   }
 }

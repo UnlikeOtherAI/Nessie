@@ -184,7 +184,8 @@
       "Administratoriai prijungia kanalus; visi komandos nariai gali atsakyti, priskirti ir išspręsti.",
       "Agentas siunčia tik ribotą automatinių atsakymų kiekį per valandą ir per dieną vienam pokalbiui, tada sustoja ir apie tai praneša.",
       "Facebook ir Instagram leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
-      "Pašto dėžutės, prijungtos kaip jūs patys, yra skiltyje <strong>Pašto dėžutės</strong> tame pačiame meniu. Tai jūsų asmeninis paštas, o ne komandos gautieji."
+      "Skiltyje „Klientai“ atverkite gautuosius laiškus ir pasirinkite „Paskyros“. Jūsų asmeninės pašto dėžutės rodomos šalia komandos kanalų. Dėžutės nustatymus atverkite jos meniu.",
+      "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba leisti komandai skaityti esamus ir būsimus laiškus bei jų priedus. Naujasis „Gmail“ savininkas turi prisijungti. Siuntimas iš komandos pašto dėžutės įjungiamas atskirai."
     ]
   }
 }

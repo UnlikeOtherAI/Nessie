@@ -184,7 +184,8 @@
       "Administratörer ansluter kanaler; alla i teamet kan svara, tilldela och lösa.",
       "En agent skickar bara ett begränsat antal automatiska svar per timme och per dygn till en och samma konversation, och pausar sedan och säger det.",
       "Facebook och Instagram tillåter ett svar bara inom 24 timmar från kundens senaste meddelande. Svarsrutan säger när det fönstret har stängt.",
-      "Postlådor som anslutits som dig själv finns under <strong>Postlådor</strong> i samma meny. De är din egen post, inte teamets inkorg."
+      "Öppna Kunder → Inkorg → Konton. Dina personliga brevlådor visas bredvid teamets kanaler. Öppna en brevlådas inställningar via dess meny.",
+      "I brevlådans inställningar kan du ge en viss agent åtkomst, överföra ägarskapet till en annan person eller låta teamet läsa befintliga och framtida meddelanden och bilagor. Den nya ägaren av ett Gmail-konto måste logga in. Att skicka från teamets brevlåda aktiveras separat."
     ]
   }
 }

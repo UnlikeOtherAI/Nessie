@@ -64,9 +64,15 @@ export const readCommsAccounts = async (
     teamId: viewer.teamId,
     userId: viewer.userId,
   })
-  return rows
-    .filter((row) => !onlyId || row.connection.id === onlyId)
+  const selected = onlyId ? rows.filter((row) => row.connection.id === onlyId) : rows
+  const googleIds = selected.filter((row) => row.connection.provider === 'google').map((row) => row.connection.id)
+  const grants = googleIds.length ? await prisma.gmailMailboxAgentAccess.groupBy({
+    by: ['connectionId'], where: { connectionId: { in: googleIds }, ownerUserId: viewer.userId }, _count: { _all: true },
+  }) : []
+  const grantCounts = new Map(grants.map((row) => [row.connectionId, row._count._all]))
+  return selected
     .map(({ connection }) => projectCommsAccount({
+      mailboxAgentCount: grantCounts.get(connection.id) ?? 0,
       createdAt: connection.createdAt,
       disabledCapabilities: stringArray(connection.disabledCapabilities),
       externalTenantId: connection.externalTenantId,

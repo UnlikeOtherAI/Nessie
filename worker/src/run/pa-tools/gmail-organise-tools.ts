@@ -1,3 +1,4 @@
+import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
 import { Readable } from 'node:stream'
 
 import {
@@ -82,11 +83,12 @@ export const runGmailLabelsListTool = async (
     'gmail.read',
     userId,
   )
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const labels = await (dependencies.listGmailLabels ?? listGmailLabels)(
     googleFetch,
     credential.credential.accessToken,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   return {
     inputSummary: '',
     outputPreview: serializeMailboxResult(labels, {
@@ -116,7 +118,7 @@ export const runGmailOrganiseTool = async (
     'gmail.modify',
     userId,
   )
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
 
   const addLabelIds = [...(args.addLabelIds ?? [])]
   const removeLabelIds = [...(args.removeLabelIds ?? [])]
@@ -170,13 +172,14 @@ export const runGmailAttachmentReadTool = async (
   const args = AttachmentSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await credentialFor(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
 
   const bytes = await getGmailAttachment(
     googleFetch,
     credential.credential.accessToken,
     args,
   )
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   // A quick, content-based check: valid UTF-8 with no NUL bytes reads as text.
   // Guessing from the filename would be wrong for the common untyped cases.
   const isText = !bytes.includes(0)
@@ -257,7 +260,7 @@ export const runGmailAttachmentSaveTool = async (
   const args = AttachmentSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
   const credential = await (dependencies.credentialFor ?? credentialFor)(context, 'gmail.read', userId)
-  recordGoogleRead(context, credential.ownerUserId)
+  recordPrivateMailRead(context, credential.ownerUserId)
   const accessToken = credential.credential.accessToken
 
   const message = await (dependencies.getGmailMessage ?? getGmailMessage)(googleFetch, accessToken, args.messageId)
@@ -275,6 +278,7 @@ export const runGmailAttachmentSaveTool = async (
   }
   const part = named ?? listedPartOfSize(message.attachments, bytes.byteLength)
 
+  await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
   const { attachment } = await fileServiceFor(context.prisma).store({
     attribution: attributionFromActorContext(context.actorContext),
     body: Readable.from(bytes),

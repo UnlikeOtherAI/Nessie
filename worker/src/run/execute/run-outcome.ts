@@ -264,8 +264,6 @@ export const handleRunLoopOutcome = async (
     memories: input.setup.memories,
     responseText: context.mailDecisionCardDelivered && !context.mailAutomationToolFailed ? '' : responseText,
     ...(mailOutcome ? { mailOutcome } : {}),
-    ...(mailOutcome === 'notify' && context.deferredMailDoorway
-      ? { messageMetadata: { mailSurfaceDoorway: context.deferredMailDoorway } } : {}),
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),
     ...(markedDone ? { markedDone: true } : {}),

@@ -11,6 +11,8 @@ import { AccountSignatureSettings } from '../../components/features/email-signat
 import { AccountStatusPill } from '../../components/features/accounts/AccountStatusPill'
 import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
 import { AllowAgents } from '../../components/features/accounts/AllowAgents'
+import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
+import { ShareMailbox } from '../../components/features/mailbox-connections/ShareMailbox'
 import { CheckAccess } from '../../components/features/accounts/CheckAccess'
 import { ownerLine } from '../../components/features/accounts/account-presentation'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
@@ -143,6 +145,14 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
         <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{account.status.sentence}</p>
       )}
       <KindSections account={account} onGone={onGone} />
+      {account.scope === 'person' && account.actions.includes('open_mail')
+        && (account.service === 'google' || account.kind === 'mailbox') && (
+        <ShareMailbox source={{ kind: account.service === 'google' ? 'gmail' : 'mailbox',
+          id: rawId(account), address: account.label }} />
+      )}
+      {account.service === 'google' && account.actions.includes('open_mail') && (
+        <GmailTransferRequests source={{ id: rawId(account), address: account.label }} />
+      )}
       {account.purpose === 'mail' && (account.kind === 'comms' || account.kind === 'mailbox')
         ? (
           <>

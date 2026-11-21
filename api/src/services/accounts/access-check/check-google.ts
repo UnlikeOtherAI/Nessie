@@ -10,11 +10,10 @@ import {
 import { GOOGLE_CAPABILITIES, getGoogleCapability, usableCapabilities } from '@nessie/schemas/google-capabilities'
 import {
   CommsCredentialCoordinatorError,
-  hasStandingSendAuthorization,
   selectUserGoogleConnection,
 } from '@nessie/team-admin'
 
-import { googleToolsState } from '../account-grants-read.js'
+import { gmailToolsState, googleToolsState } from '../account-grants-read.js'
 import type { AccountViewer } from '../account-sources.js'
 import {
   accountHref,
@@ -35,8 +34,8 @@ import { policyStep } from './check-policy.js'
  * conversations (`docs/standards/google-workspace.md`). The provider step is
  * the capability catalog read against what Google granted and what is blocked
  * here; the context step is `selectUserGoogleConnection` — the selection a
- * tool call makes — for the person the run would act as; the send step is
- * `hasStandingSendAuthorization` with the requester the worker passes it.
+ * tool call makes — for the person the run would act as; sending a draft
+ * requires the exact human approval receipt.
  */
 
 const strings = (value: Prisma.JsonValue): string[] =>
@@ -44,6 +43,7 @@ const strings = (value: Prisma.JsonValue): string[] =>
 
 const SELECTION_REFUSAL: Record<string, string> = {
   AMBIGUOUS_ACCOUNT: 'More than one of your Google accounts could answer, so the agent has to be told which.',
+  MAILBOX_AGENT_NOT_ALLOWED: 'The owner has not allowed this agent to use this mailbox.',
   CAPABILITY_BLOCKED: 'You blocked that here, so it is refused even though Google allows it.',
   CONNECTION_NOT_FOUND: 'The person asking has no Google account connected that could answer.',
   NEEDS_REAUTHORIZATION: 'Google needs you to sign in again before it answers.',
@@ -58,7 +58,9 @@ export const checkGoogle = async (
 ): Promise<AccessCheckStep[]> => {
   const { account, agent, connectionId, context } = input
   const row = await prisma.commsConnection.findFirstOrThrow({
-    select: { disabledCapabilities: true, grantedScopes: true },
+    select: { disabledCapabilities: true, grantedScopes: true, mailboxAgentAccess: {
+      where: { agentId: agent.id, ownerUserId: viewer.userId }, select: { agentId: true },
+    } },
     where: {
       id: connectionId, organizationId: viewer.organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId,
     },
@@ -76,10 +78,16 @@ export const checkGoogle = async (
     : fail('provider', 'Provider permits it', 'nothing_granted', 'Google has granted nothing an agent can use.',
       { code: 'grant_capability', href: accountHref(account), label: 'Choose what Google may allow' }))
 
-  steps.push(pass('agent', 'Agent allowed', 'requester_rule',
-    `Any agent you talk to may use your Google account in your own conversations, ${agent.name} included.`))
+  const checksMailbox = usable.some((capability) => capability.startsWith('gmail.'))
+  steps.push(checksMailbox
+    ? row.mailboxAgentAccess.length
+      ? pass('agent', 'Agent allowed', 'access_row', `${agent.name} may use this mailbox.`)
+      : fail('agent', 'Agent allowed', 'no_access_row', `${agent.name} has not been allowed to use this mailbox.`,
+        { code: 'allow_agent', href: accountHref(account), label: `Allow ${agent.name} on the mailbox` })
+    : pass('agent', 'Agent allowed', 'requester_rule', 'Google tools outside Gmail use the requesting person’s account.'))
 
-  steps.push(googleToolsState(agent) === 'on'
+  const toolsOn = checksMailbox ? gmailToolsState(agent) : googleToolsState(agent)
+  steps.push(toolsOn === 'on'
     ? pass('tools', 'Agent’s own tools', 'google_tools_on', `${agent.name}’s Google tools are on.`)
     : fail('tools', 'Agent’s own tools', 'google_tools_off', `${agent.name}’s Google tools are off.`,
       viewer.isOrganizationAdmin
@@ -101,7 +109,7 @@ export const checkGoogle = async (
     } else {
       try {
         const selected = await selectUserGoogleConnection(prisma, {
-          capabilityId: capability,
+          capabilityId: capability, gmailAgentId: agent.id,
           organizationId: viewer.organizationId,
           requiredScopes: getGoogleCapability(capability).scopes,
           teamId: viewer.teamId,
@@ -109,7 +117,7 @@ export const checkGoogle = async (
         })
         steps.push(selected.id === connectionId
           ? pass('context', 'Asked from here', 'this_account',
-            'You are asking, so this account answers. What it reads from it is shown only to you.')
+            'This is the account the agent can use when acting for you here.')
           : warn('context', 'Asked from here', 'another_account',
             'Your requests here use another of your Google accounts.'))
       } catch (error) {
@@ -123,27 +131,12 @@ export const checkGoogle = async (
     }
   }
 
-  // A standing permission applies only when the run's effective user is the
-  // asking person — the direct conversation of a system agent — and never
-  // to a run nobody is asking in (`hasStandingSendAuthorization`).
-  const canSend = usable.includes('gmail.compose')
-  const standing = canSend && context.delegatedDm && context.effectiveUserId
-    ? await hasStandingSendAuthorization(prisma, {
-        agentId: agent.id,
-        connectionId,
-        interactive: context.interactive,
-        organizationId: viewer.organizationId,
-        requestingUserId: context.effectiveUserId,
-      })
-    : false
   steps.push(await policyStep(prisma, actor, {
     agent,
     context,
     readToolId: GMAIL_SEARCH_TOOL_ID,
-    send: canSend
-      ? standing
-        ? { outcome: 'pass', sentence: 'You let it send without asking; each send is still recorded.' }
-        : { outcome: 'warn', sentence: 'Sending waits for your approval.' }
+    send: usable.includes('gmail.compose')
+      ? { outcome: 'warn', sentence: 'Sending this draft requires your approval.' }
       : null,
   }))
   return steps

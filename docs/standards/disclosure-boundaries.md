@@ -96,6 +96,11 @@ read, and rule 4 never applies to it.
 
 ## How the rest of this file applies them
 
+- A private mailbox read, including a Gmail attachment or draft card, retains
+  the owner's user scope in a shared room. An agent's mailbox grant permits
+  that agent to use the account on the owner's behalf. It gives other people
+  in the room no access to the mailbox or its reply.
+
 - **A read that enters a run's context feeds the disclosure sink, in the same
   change.** An agent reaches material its audience cannot, and what stops it
   laundering that into a shared room is provenance: `ConsumedSourceSink`

@@ -204,28 +204,30 @@ test('connect refuses an id_token minted for another OAuth client', async () => 
   )
 })
 
-test('connect refuses an unverified email address', async () => {
-  const fetchImpl = makeFetch(() => ({
-    status: 200,
-    body: {
-      access_token: 'at',
-      expires_in: 3600,
-      scope: 'a',
-      id_token: idToken({ email_verified: false }),
-    },
-  }))
-  const connector = createGoogleConnector(baseDeps(fetchImpl))
-  await assert.rejects(
-    () => connector.connect({
-      organizationId: 'org-1',
-      userId: 'user-1',
-      provider: 'google',
-      code: 'auth-code',
-      redirectUri: 'https://app/callback',
-      statePayload: {},
-    }),
-    GoogleIdentityError,
-  )
+test('connect requires Google to positively verify the email address', async () => {
+  for (const emailVerified of [false, undefined, 'false']) {
+    const fetchImpl = makeFetch(() => ({
+      status: 200,
+      body: {
+        access_token: 'at',
+        expires_in: 3600,
+        scope: 'a',
+        id_token: idToken({ email_verified: emailVerified }),
+      },
+    }))
+    const connector = createGoogleConnector(baseDeps(fetchImpl))
+    await assert.rejects(
+      () => connector.connect({
+        organizationId: 'org-1',
+        userId: 'user-1',
+        provider: 'google',
+        code: 'auth-code',
+        redirectUri: 'https://app/callback',
+        statePayload: {},
+      }),
+      GoogleIdentityError,
+    )
+  }
 })
 
 // A refresh routinely omits `scope`, meaning "unchanged"; keeping the stored
