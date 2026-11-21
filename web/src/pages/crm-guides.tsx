@@ -19,6 +19,7 @@ const tags = linkTags({
   channels: '/docs/customer-channels',
   clients: '/docs/clients',
   crm: '/docs/crm',
+  publicDocument: '/docs/documents#share-a-document-by-link',
   hire: '/docs/agents#hire',
   lists: '/docs/crm#lists',
   newsletters: '/docs/newsletters',

@@ -102,6 +102,8 @@ a scheduled send (worker) (`packages/team-admin/src/outbox/deliver.ts`):
    (`claimOutboxItemForSend`, `claimScheduledOutboxSend`).
    The claim records the same key in `emailAddressingClaimKey` for email. The
    database rejects claims that would send reviewed addressing with older code.
+   Rich email claims also record `emailMediaClaimKey`. The [media fence](email-media.md#send-paths)
+   keeps older senders from claiming those drafts.
 2. **Send** through the channel's own first-message sender with the key as its
    idempotency key, so the key becomes the `CommsMessage.clientRequestId`
    (`sendOutboxClaim`). Email is `startCommsEmailConversation`. It sends one
@@ -125,6 +127,7 @@ a scheduled send (worker) (`packages/team-admin/src/outbox/deliver.ts`):
 | the number is held by someone else | `held` |
 | `FORBIDDEN`, `NOT_FOUND`, a prepaid authority refusal, a denied saved authority | `authorization` |
 | `PROVIDER_REJECTED`, `PROVIDER_FAILED`, `MESSAGE_TOO_LONG` | `rejected` |
+| `EMAIL_MEDIA_REFUSED` | `media` |
 | a claim a stopped process left | `interrupted` |
 | anything else | `sender` |
 
@@ -133,6 +136,14 @@ standing (`humanSmsPrepaid` in the API, `personSmsPrepaidAuthority` in the
 worker). Send now answers the item, or `OUTBOX_SEND_FAILED` with
 `details.failure` when nothing left. WhatsApp is not an Outbox channel: there
 is no one-to-one WhatsApp sender, so `OUTBOX_CHANNELS` is email and SMS.
+
+Outbox review uses the composer's `POST /api/email-media/check` with the
+current Markdown. Sharing state comes from that live check. **Send now** and
+**Schedule…** prepare media before admission and can share a document when
+the reviewer has permission. Paired MCP Send now can use an existing link.
+If a scheduled send finds a picture or a linked document unavailable, the
+item returns to **To review** with `media`. The reviewer can restore or
+replace the item, or remove it and send again.
 
 ## Tracking Outbox email
 

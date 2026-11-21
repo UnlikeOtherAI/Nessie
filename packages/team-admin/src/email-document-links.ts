@@ -3,7 +3,7 @@ import type { AuthorizedActionContext, EmailMediaErrorCode, SharedDocumentView }
 
 /**
  * What an email needs from documents shared by link
- * (docs/plans/2026-11-21-rich-email.md). The email pipeline takes this as a
+ * (docs/done/2026-11-21-rich-email.md). The email pipeline takes this as a
  * dependency and document sharing implements it, so neither imports the
  * other's rules: who may share a document stays with document sharing, and
  * where a send prepares and resolves stays with the email pipeline.
