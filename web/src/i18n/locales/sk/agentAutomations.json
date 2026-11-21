@@ -82,7 +82,8 @@
       "Naplánovaný beh hlási výnimky. Keď nie je nič nové, agent môže skončiť bez zverejnenia.",
       "Spúšťače vášho Osobného asistenta sú len vaše a zverejňujú iba vo vašej konverzácii s ním.",
       "Vstavaní agenti nemajú vlastné spúšťače; opýtajte sa svojho Osobného asistenta alebo niektorého zo svojich agentov.",
-      "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi. Spustením pracovného postupu v editore obnovíte ukážkové výstupy krokov pre vybraný tím.",
+      "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi. Spustením pracovného postupu v editore obnovíte ukážkové výstupy krokov pre vybraný tím. Dávkovú úlohu otvorte v tíme, v ktorom ste ju vytvorili. Katalóg pracovných postupov počíta inštalácie, ktoré môžete zobraziť vo vybranom tíme.",
+      "Keď pracovný postup dosiahne zablokovaný krok, počká. Správca môže otvoriť daný beh a krok odblokovať alebo preskočiť. Po zrušení behu sa čakajúce kroky už nespustia.",
       "O konverzáciách, schváleniach a zastavení behu pozri <conversations>prácu s agentom</conversations>."
     ]
   },

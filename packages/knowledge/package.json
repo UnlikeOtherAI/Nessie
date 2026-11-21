@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:durable-state": "node --test --test-concurrency=1 --import tsx test/spreadsheet-engine-migrate.test.ts test/spreadsheet-versions.test.ts",
     "test:docx-import": "node --test --import tsx test/docx-import.test.ts",
     "test:document-agents": "node --test --test-concurrency=1 --import tsx test/provider.test.ts test/provider-version-writer.test.ts",
     "test:knowledge-folders": "node --test --test-concurrency=1 --import tsx test/ensure-folder.test.ts test/native-create-policy-order.test.ts test/provider-version-writer.test.ts",

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { useMemo, useState } from 'react'
-import type { TaskSetItemRecord } from '@nessie/schemas'
+import { useMemo, useRef, useState } from 'react'
+import type { TaskSetItemRecord, TaskSetItemUpdate } from '@nessie/schemas'
 import { useDraft, draftKey } from '../../../navigation/useDraft'
 import { useAddTaskSetItem, useUpdateTaskSetItem } from '../../../facades/task-sets/hooks'
 import { taskSetKeys } from '../../../facades/task-sets/keys'
@@ -44,8 +44,8 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   const { mutateAsync: updateItem } = useUpdateTaskSetItem(setId, item?.id ?? '')
   const initial = useMemo<ItemDraft>(() => ({
     clientKey: crypto.randomUUID(), prompt: item?.prompt ?? '', dependencies: item?.dependencies ?? [],
-    inputType: item?.input && typeof item.input !== 'string' ? 'json' : 'text',
-    inputText: typeof item?.input === 'string' ? item.input : item?.input ? JSON.stringify(item.input, null, 2) : '',
+    inputType: item?.input != null && typeof item.input !== 'string' ? 'json' : 'text',
+    inputText: typeof item?.input === 'string' ? item.input : item?.input != null ? JSON.stringify(item.input, null, 2) : '',
   }), [item?.prompt, item?.dependencies, item?.input])
   // Only an item that does not exist yet keeps a draft: an existing one is saved within a moment.
   const { draft, setDraft, clear } = useDraft(draftKey('task-set-item', item ? null : `${setId}:new`), { initial })
@@ -57,18 +57,28 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
   const submit = useFormSubmit(async (values: ItemDraft) => add.mutateAsync({
     clientKey: values.clientKey, dependencies: values.dependencies, input: inputOf(values), prompt: values.prompt,
   }))
-  const writes = useAutosave<{ values: ItemDraft }>(({ values }) => updateItem({
-    dependencies: values.dependencies, input: inputOf(values), prompt: values.prompt,
-  }), (_patch, error) => setFailure(formErrorMessage(error, t('item.updateError'))))
+  const writes = useAutosave<TaskSetItemUpdate>(updateItem, (_patch, error) => setFailure(formErrorMessage(error, t('item.updateError'))))
+  const held = useRef<Partial<ItemDraft>>({})
   const jsonInvalid = inputOf(draft) === undefined
   /** A change; on an existing item it is saved now, or when typing rests (`typed`). */
   const change = (values: Partial<ItemDraft>, typed = false) => {
     const next = { ...draft, ...values }
     setDraft(next)
-    if (!item || !next.prompt.trim() || inputOf(next) === undefined) return
+    if (!item) return
+    Object.assign(held.current, values)
+    if (!next.prompt.trim() || inputOf(next) === undefined) return
     setFailure(null)
-    if (typed) writes.saveAfterRest({ values: next })
-    else writes.save({ values: next })
+    const patch: TaskSetItemUpdate = {}
+    const changed = held.current
+    held.current = {}
+    if (changed.prompt !== undefined) patch.prompt = next.prompt
+    if (changed.dependencies !== undefined) patch.dependencies = next.dependencies
+    if (changed.inputType !== undefined || changed.inputText !== undefined) patch.input = inputOf(next)
+    if (typed) writes.saveAfterRest(patch)
+    else {
+      writes.flush()
+      writes.save(patch)
+    }
   }
   return (
     <form className="grid gap-4" noValidate onBlur={item ? writes.flush : undefined} onSubmit={(event) => {

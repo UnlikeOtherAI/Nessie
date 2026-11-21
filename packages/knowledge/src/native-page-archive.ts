@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 
+import { queueArchiveFileCleanup } from './archive-file-cleanup.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
 import { recordKnowledgeChange, SYSTEM_KNOWLEDGE_CHANGE_ACTOR, type KnowledgeChangeActor } from './change-journal.js'
 import { KnowledgeConflictError } from './errors.js'
@@ -38,8 +39,7 @@ type LockedPage = {
   archiveOperationId: string | null
 }
 
-const uuidArray = (ids: readonly string[]) =>
-  Prisma.sql`ARRAY[${Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))}]`
+const uuidArray = (ids: readonly string[]) => Prisma.sql`${ids}::uuid[]`
 
 /** Lock pages in id order (so two archives never wait on each other) and read them. */
 const lockPages = async (
@@ -95,10 +95,10 @@ export const archivePage = async (
   // left its documents live under a parent nobody could open — still found by
   // search, Latest and the agents' tools, and still holding storage.
   const planned = await archivablePageIds(prisma, organizationId, pageId)
-  if (options.purgeFiles !== false && options.purgePageFiles) {
-    for (const id of planned) await options.purgePageFiles(id)
+  const result = await prisma.$transaction((tx) => archiveLockedSubtree(tx, organizationId, pageId, planned, options))
+  if (options.purgeFiles !== false && options.purgePageFiles && result) {
+    for (const id of result.archivedPageIds) await options.purgePageFiles(id)
   }
-  await prisma.$transaction((tx) => archiveLockedSubtree(tx, organizationId, pageId, planned, options))
   return fetchPage(prisma, organizationId, pageId)
 }
 
@@ -184,12 +184,19 @@ const archiveLockedSubtree = async (
       throw new KnowledgeArchiveSubtreeChangedError(descendants)
     }
   }
-  const archived = new Set((await tx.knowledgePage.updateManyAndReturn({
-    where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
-    data: { status: 'archived', revision: { increment: 1 }, archivedAt: new Date(), archiveOperationId: operationId },
-    select: { id: true },
-  })).map((row) => row.id))
+  const archivedAt = new Date()
+  const archivedRows = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
+    UPDATE knowledge_pages SET status = 'archived', revision = revision + 1,
+      archived_at = ${archivedAt}, updated_at = now(), archive_operation_id = ${operationId}::uuid
+    WHERE organization_id = ${organizationId}::uuid AND id = ANY(${uuidArray(pageIds)})
+      AND deleted_at IS NULL AND status <> 'archived' RETURNING id`)
+  const archived = new Set(archivedRows.map(row => row.id))
   if (archived.size === 0) return null
+  const folderSync = Boolean(options.actor?.executorId)
+  const attribution = options.cleanupAttribution ?? (folderSync ? {
+    organizationId, actorId: 'system', actorType: 'system' as const, systemComponent: 'executor.folder_sync.retention',
+  } : null)
+  if (attribution) await queueArchiveFileCleanup(tx, [...archived], operationId, attribution, folderSync, archivedAt)
   // One row naming the subtree's root; its descendants went with it.
   await recordKnowledgeChange(tx, {
     organizationId, spaceId: root.spaceId, kind: 'page_archived', pageId,

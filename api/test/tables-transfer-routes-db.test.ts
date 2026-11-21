@@ -72,7 +72,7 @@ const fixture = async (t: TestContext) => {
     await app.close()
     await teamData.close()
     await dropTeamDatabase(teamData, team.id)
-    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE topic = 'team-data.import' AND payload->>'teamId' = ${team.id}`
+    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE topic IN ('team-data.import','team-data.import.authorized') AND payload->>'teamId' = ${team.id}`
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.deleteMany({ where: { id: { in: [reader!.id, outsider!.id] } } })
     await prisma.$disconnect()

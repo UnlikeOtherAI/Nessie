@@ -11,6 +11,7 @@ import type { TaskSetKnowledgeAccess, TaskSetResolvedSource } from './task-set-a
 /** Exact-version content read: current home/share entitlement AND that retained version's basis. */
 export const resolveKnowledgeFileVersionSource = async (
   access: TaskSetKnowledgeAccess, source: Pick<TaskSetSource, 'pageId' | 'versionId'>,
+  options: { requireSpaceRead?: boolean } = {},
 ): Promise<TaskSetResolvedSource & { retainedBasisScopes: TaskSetDisclosure['basisScopes']; savedAt: string; native: boolean }> => {
   const { prisma, organizationId, viewer } = access
   const page = await prisma.knowledgePage.findFirst({
@@ -24,7 +25,7 @@ export const resolveKnowledgeFileVersionSource = async (
     throw new TaskSetSourceError('source_unavailable', 'The pinned source is unavailable.')
   }
   const space = mapSpace(page.space)
-  const shared = await viewerHoldsPageShare(prisma, {
+  const shared = !options.requireSpaceRead && await viewerHoldsPageShare(prisma, {
     organizationId, actorType: access.actorType, page: { ...page, deletedAt: null }, viewer, minimum: 'view',
   })
   if ((!canReadSpace(space, viewer) && !shared) || (access.actorType === 'agent' && (

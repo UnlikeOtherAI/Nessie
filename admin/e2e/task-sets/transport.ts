@@ -41,7 +41,7 @@ let items: TaskSetItemRecord[] = Array.from({ length: set.totalItems }, (_, inde
   dependencies: [], sourceLocator: `Sheet Companies · row ${index + 2}`,
   status: index === 0 && scenario === 'blocked' ? 'failed' : 'pending',
   createdAt: now, statusChangedAt: now, attempts: index === 0 ? 3 : 0,
-  reason: index === 0 && scenario === 'blocked' ? 'Dependency context exceeds the model capacity. Edit the input before retrying.' : null,
+  reason: index === 0 && scenario === 'blocked' ? 'input_too_large' : null,
   result: null, outputPageId: null,
 }))
 let paused = false
@@ -55,7 +55,7 @@ const file = {
   latestVersion: { id: ids.version },
 }
 const host = () => ({
-  id: ids.host, availability: 'online', executorId: 'mini', models: [{ name: 'qwen3:8b', manifestDigest: 'a'.repeat(64) }],
+  id: ids.host, role: 'local_weights', availability: 'online', executorId: 'mini', models: [{ name: 'qwen3:8b', manifestDigest: 'a'.repeat(64) }],
   paused, status: 'active', transport: 'executor', lastSeenAt: now,
   resource: { resourceId: ids.host, capacity, paused, controlRevision: 1,
     healthReason: uncertain ? 'termination_uncertain' : null },
@@ -110,6 +110,7 @@ const post = async (path: string, body: unknown) => {
 
 export const client = {
   get: async (path: string) => {
+    if (path === '/api/executors') return [{ id: 'mini', name: 'Mac mini' }]
     if (path === '/api/task-sets/processors') return clone(processors)
     if (path === '/api/local-inference/hosts') return { hosts: [host()], meta: { total: 1 } }
     if (path.startsWith('/api/agents')) return [{ id: ids.agent, name: 'Report writer' }]
@@ -144,7 +145,7 @@ Object.assign(window, { taskSetFixture: {
   event: (name: string) => {
     if (name === 'denied') denyResume = true
     if (name === 'uncertain') uncertain = true
-    if (name === 'waiting') { set.status = 'waiting'; set.reason = 'Waiting for Mac mini to reconnect.' }
+    if (name === 'waiting') { set.status = 'waiting'; set.reason = 'processor_offline' }
     if (name === 'stopping') { set.status = 'paused'; set.currentItemId = items[0]?.id ?? null }
     if (name === 'completed') {
       set.status = 'completed'; set.completedItems = items.length; set.currentItemId = null; set.reason = null

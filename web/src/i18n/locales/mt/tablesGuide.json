@@ -34,7 +34,7 @@
         "Taħt <strong>Fejn hi l-lista?</strong>, agħżel <strong>Tella' fajl</strong> għal fajl CSV jew Excel, jew <strong>Agħżel minn Dokumenti</strong>. Għal fajl Excel b'diversi sheets, agħżel wieħed taħt <strong>Liema sheet?</strong>.",
         "Taħt <strong>Iċċekkja l-kolonni</strong>, ara kull kolonna: jekk għandhiex tidħol, l-isem tagħha u t-tip tagħha, b'tliet valuri ta' kampjun. Nessie jissuġġerixxi tip mill-valuri u jgħid għaliex, pereżempju “Il-valuri kollha huma dati, għalhekk jistgħu jiġu ordnati skont id-data.” Ibdel dak li mhuwiex korrett. <strong>Inkludi kollha</strong>, <strong>Ma tinkludi xejn</strong> u <strong>Sib kolonna</strong> jgħinu f'fajls wiesgħa. Jekk il-fajl m'għandux ringiela tat-titli, itfi <strong>L-ewwel ringiela fiha t-titli</strong>. L-ewwel ringiela mbagħad tiġi importata bħala ringiela, u l-kolonni jissejħu Kolonna 1, Kolonna 2 u hekk 'il quddiem sakemm tibdlilhom isimhom.",
         "Agħti l-<strong>Isem tat-tabella</strong>, agħżel min jista' jarah u jbiddlu, u agħfas <strong>Importa</strong>.",
-        "L-importazzjoni taħdem fil-background. Tista' titlaq mill-paġna; tkompli."
+        "Tista’ titlaq mill-paġna waqt l-importazzjoni. Jekk titlef l-aċċess għat-tim, l-importazzjoni tieqaf. Ir-ringieli li diġà ġew importati jibqgħu fit-tabella."
       ],
       "after": [
         "Meta tispiċċa, Nessie jgħid kemm ringieli ġew importati. Ringieli b'valur li ma jaqbilx mal-kolonna tiegħu jitħallew barra: <strong>Ara għaliex</strong> jelenka kull wieħed bir-raġuni, u <strong>Niżżel ir-ringieli mitlufa</strong> jagħtuhom bħala fajl biex tikkoreġihom.",
@@ -117,7 +117,7 @@
       "title": "Annulla u storja",
       "items": [
         "Ringieli mħassra, kolonni mneħħija u tabelli mħassra jinżammu għal 30 jum u jistgħu jerġgħu jiġu rrestawrati, kemm jekk persuna kif ukoll jekk aġent ħassarhom.",
-        "<strong>Storja</strong>, fil-menu <strong>Aktar</strong> tat-tabella, telenka kull bidla, l-aktar ġdida l-ewwel: min bidel x'u meta. Entry għal ringieli mħassra jew kolonna mneħħija għandu <strong>Erġa' tpoġġi</strong>.",
+        "<strong>Storja</strong>, fil-menu <strong>Aktar</strong> tat-tabella, telenka kull bidla, l-aktar ġdida l-ewwel: min bidel x'u meta. Entry għal ringieli mħassra jew kolonna mneħħija għandu <strong>Erġa' tpoġġi</strong>. Biex tara bidliet eqdem, uża l-buttuna fil-qiegħ tal-istorja.",
         "<strong>Imħassra dan l-aħħar</strong>, taħt il-lista ta' Tabelli meta jkollha xi ħaġa, telenka tabelli mħassra b'<strong>Erġa' tpoġġi</strong>. Sidien u amministraturi tal-organizzazzjoni jistgħu wkoll <strong>Ħassar kollox għal dejjem</strong>, u dan ma jistax jitneħħa."
       ]
     },
