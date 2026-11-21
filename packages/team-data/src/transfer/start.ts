@@ -1,8 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
-import { enqueueQueueJob } from '@nessie/db'
 import {
-  TEAM_DATA_IMPORT_TOPIC, type TableColumnDefinition, type TableImport, type TableImportMappingEntry,
+  type TableColumnDefinition, type TableImport, type TableImportMappingEntry,
   type TeamDataImportJobActor,
 } from '@nessie/schemas'
 
@@ -12,6 +11,7 @@ import { pointer, refuse } from '../catalog/refusal.js'
 import { createTable } from '../catalog/tables.js'
 import { ensureTeamDatabase } from '../placement/index.js'
 import { tableActorRef, type TableViewer, type TeamDataDeps } from '../types.js'
+import { dispatchTableImports } from './dispatch.js'
 import { scanSource, tooManyRows, type SourceScan } from './scan.js'
 import type { TableImportSource } from './source.js'
 import { importView, insertImport, type ImportMapping } from './store.js'
@@ -168,11 +168,12 @@ export const startImport = async (
     rowsTotal: scan.rowCount, rowsDone: 0, rowsSkipped: 0, skipped: [],
     createdBy: tableActorRef(viewer.actor), createdAt: at,
   }
-  await inTeamDatabase(deps, viewer, 'write', ({ client }) => insertImport(client, record))
-  await enqueueQueueJob(deps.prisma, {
-    topic: TEAM_DATA_IMPORT_TOPIC,
-    idempotencyKey: `${TEAM_DATA_IMPORT_TOPIC}:${record.id}`,
-    payload: { organizationId: viewer.organizationId, teamId: viewer.teamId, importId: record.id, actor },
-  })
+  await inTeamDatabase(deps, viewer, 'write', ({ client }) => insertImport(client, record, actor))
+  try {
+    await inTeamDatabase(deps, viewer, 'write', session => dispatchTableImports(deps, session, record.id))
+  } catch {
+    // The team already accepted the import. Its dispatcher retries with the captured actor.
+    console.warn('[team-data.import] dispatch pending', { importId: record.id })
+  }
   return importView({ ...record, updatedAt: at })
 }

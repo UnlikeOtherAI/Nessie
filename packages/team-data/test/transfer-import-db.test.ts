@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { dispatchTableImports } from '../src/transfer/dispatch.js'
 
 import type { TableColumnDefinition, TableImportMappingEntry } from '@nessie/schemas'
 
 import {
-  createTable, deleteTable, getTable, isTeamDataRefusal, previewImport, readTableHistory, writeRows,
+  createTable, deleteTable, emptyTableBin, startImport, getTable, isTeamDataRefusal, previewImport,
+  readTableHistory, writeRows,
 } from '../src/index.js'
 import { csvSource, manyRows, memorySource } from './support/import-source.js'
 import { cleanQueue, liveRows, progress, run, start } from './support/imports.js'
@@ -184,4 +187,48 @@ dbTest('a file without a heading row keeps its first row, through preview, start
   const withHeadings = await previewImport(f.deps, files.csv)
   assert.deepEqual([withHeadings.firstRowIsHeadings, withHeadings.rowCount, withHeadings.columns[0]!.name],
     [true, 2, 'Hall'], 'by default the first row is the headings')
+})
+
+dbTest('a queued import survives a missing main-database enqueue and is removed with its purged table', async t => {
+  const f = await tablesFixture(t)
+  cleanQueue(t, f)
+  const file = csvSource([['Seats'], ['many']])
+  const unavailable = f.prisma.$extends({ query: { $executeRaw: () => { throw new Error('queue unavailable') } } })
+  const started = await startImport({ ...f.deps, prisma: unavailable as typeof f.prisma }, f.viewer, {
+    source: file, name: 'Recovered', mapping: [newColumn(0, 'Seats', { name: 'Seats', kind: 'integer' })],
+  })
+  const jobs = () => f.prisma.queueJob.findMany({ where: { idempotencyKey: `team-data.import:${started.id}` } })
+  assert.equal((await jobs()).length, 0)
+  await f.connections.withTeamDatabase(f.team.id, 'write', session => dispatchTableImports(f.connections, session))
+  await f.connections.withTeamDatabase(f.team.id, 'write', session => dispatchTableImports(f.connections, session))
+  const [job, ...duplicates] = await jobs()
+  assert.deepEqual((job?.payload as { actor: unknown }).actor, f.viewer.actor)
+  assert.equal(duplicates.length, 0)
+  assert.equal((await run(f, started.id, file))?.skipped[0]?.value, 'many')
+  await deleteTable(f.deps, f.viewer, started.tableId)
+  await emptyTableBin(f.deps, f.viewer)
+  await f.connections.withTeamDatabase(f.team.id, 'read', async ({ client }) => {
+    assert.equal((await client.query('SELECT 1 FROM td.imports WHERE id = $1', [started.id])).rowCount, 0)
+  })
+})
+
+dbTest('a format-2 import reuses its person and asks for a new request when its agent run is lost', async t => {
+  const f = await tablesFixture(t)
+  cleanQueue(t, f)
+  const file = csvSource([['Label'], ['one']])
+  const person = await start(f, { source: file, name: 'Legacy imports',
+    mapping: [newColumn(0, 'Label', { name: 'Label', kind: 'text' })] })
+  const agent = await start(f, { source: file, intoTable: person.tableId, mapping: [{ source: 0, heading: 'Label', into: 'label' }] })
+  const own = [person.id, agent.id]
+  await f.prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: own.map(id => `team-data.import:${id}`) } } })
+  await f.connections.withTeamDatabase(f.team.id, 'write', async session => {
+    await session.client.query(`UPDATE td.imports SET dispatch_actor = DEFAULT, created_at = now() - interval '2 hours'
+      WHERE id = ANY($1::uuid[])`, [own])
+    await session.client.query('UPDATE td.imports SET created_by = $2 WHERE id = $1', [agent.id, `agent:${randomUUID()}`])
+    await dispatchTableImports(f.connections, session)
+  })
+  const job = await f.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `team-data.import:${person.id}` } })
+  assert.deepEqual((job.payload as { actor: unknown }).actor, f.viewer.actor)
+  assert.equal((await progress(f, agent.id)).state, 'failed')
+  assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: `team-data.import:${agent.id}` } }), 0)
 })
