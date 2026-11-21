@@ -101,7 +101,7 @@ export const installEmailMediaApi = (state: string | null) => {
   const startingBody = state === 'sent' ? [
     'Hi Sarah,', `[![Meet our brewers](${source(thumbs.preview, 'play')})](https://video.example/brewery)`,
     `[${brochure.title}](${hrefOf(brochure)})`,
-  ].join('\n\n') : state === 'journey' ? 'Hi Sarah,\n\nHere is a look at Rush Brewery.'
+  ].join('\n\n') : state === 'journey' || state === 'empty-shares' ? 'Hi Sarah,\n\nHere is a look at Rush Brewery.'
     : `Hi Sarah,\n\n[${brochure.title}](${hrefOf(brochure)})`
   const message = { subject: 'A guest ale from Rush', body: startingBody }
   const item = { ...seed, evidence: [], findings: [], message, agentMessage: message,
@@ -116,7 +116,10 @@ export const installEmailMediaApi = (state: string | null) => {
     const documentShares = [...emailBodyReferences(item.message.body).documents].map(([pageId, label]) => ({
       pageId, title: pages.find((row) => row.id === pageId)?.title ?? label, state: documentState(pageId),
     }))
-    return OutboxItemSchema.parse({ ...item, documentShares })
+    const view = { ...item }
+    if (documentShares.length || state === 'empty-shares') view.documentShares = documentShares
+    else delete view.documentShares
+    return OutboxItemSchema.parse(view)
   }
   const mediaRefusals = (message: OutboxItem['message']): EmailMediaRefusal[] => {
     const references = emailBodyReferences(message.body)

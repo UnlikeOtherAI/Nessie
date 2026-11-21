@@ -24,9 +24,6 @@ export const OutboxDocumentShares = ({ shares }: { shares: ReturnType<typeof out
       {shares.blocked.length ? <Notice size="sm" tone="danger">
         {t('documentShares.blocked', { count: shares.blocked.length, names: list.format(shares.blocked) })}
       </Notice> : null}
-      {shares.checking ? <Notice role="status" size="sm" tone="neutral">
-        {t('documentShares.checking')}
-      </Notice> : null}
       {shares.willShare.length && !shares.blocked.length && !shares.checking ? <Notice size="sm" tone="info">
         {t('documentShares.willShare', { count: shares.willShare.length, names: list.format(shares.willShare) })}
       </Notice> : null}

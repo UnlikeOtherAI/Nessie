@@ -170,7 +170,7 @@ export const OutboxReader = ({
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
-      {answering && canSend && (shares.willShare.length || shares.blocked.length || shares.checking) ? (
+      {answering && canSend && (shares.blocked.length || (shares.willShare.length && !shares.checking)) ? (
         <div className="grid shrink-0 gap-2 px-[var(--page-gutter)] pb-2" data-testid="outbox-document-shares">
           <OutboxDocumentShares shares={shares} />
         </div>

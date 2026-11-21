@@ -135,9 +135,8 @@
   "documentShares": {
     "willShare_one": "Con l’invio condividi {{count}} documento tramite link. Chiunque abbia il link può aprire {{names}}.",
     "willShare_other": "Con l’invio condividi {{count}} documenti tramite link. Chiunque abbia i link può aprire {{names}}.",
-    "blocked_one": "Non puoi condividere {{names}}. Per inviare o programmare l’email, rimuovi il documento o chiedi a qualcuno di condividerlo.",
-    "blocked_other": "Non puoi condividere {{names}}. Per inviare o programmare l’email, rimuovi i documenti o chiedi a qualcuno di condividerli.",
-    "checking": "Verifica dell’accesso ai documenti collegati…"
+    "blocked_one": "Non puoi condividere {{names}}. Per inviare o programmare l’email, rimuovi il documento o chiedi a una persona autorizzata di condividerlo in Documenti.",
+    "blocked_other": "Non puoi condividere {{names}}. Per inviare o programmare l’email, rimuovi i documenti o chiedi a una persona autorizzata di condividerli in Documenti."
   },
   "media": {
     "picture": "l’immagine",

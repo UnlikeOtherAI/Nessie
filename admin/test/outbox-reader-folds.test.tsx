@@ -228,21 +228,21 @@ test('Outbox sharing states follow the documents still in the draft', async (t) 
   const root = createRoot(container)
   const original = item('waiting', 'Sarah Mills')
   const refs = new Map([['document', 'Price list']])
-  const text = async (state: NonNullable<OutboxItem['documentShares']>[number]['state'] | undefined,
-    documents: ReadonlyMap<string, string> = refs) => {
-    const shares = outboxDocumentShares({
-      ...original, documentShares: state ? [{ pageId: 'document', state, title: 'Price list' }] : [],
-    }, documents)
+  const text = async (documentShares: OutboxItem['documentShares'], documents: ReadonlyMap<string, string> = refs) => {
+    const shares = outboxDocumentShares({ ...original, ...(documentShares ? { documentShares } : {}) }, documents)
     await act(async () => root.render(h(OutboxDocumentShares, { shares })))
     return container.textContent
   }
+  const withState = (state: NonNullable<OutboxItem['documentShares']>[number]['state']) =>
+    [{ pageId: 'document', state, title: 'Price list' }]
   try {
-    assert.match(await text('willShare') ?? '', /Sending shares 1 document by link.*Price list/)
-    assert.match(await text('cannotShare') ?? '', /Price list.*Send and Schedule are unavailable/)
-    assert.match(await text('unavailable') ?? '', /Price list.*Send and Schedule are unavailable/)
-    assert.match(await text(undefined) ?? '', /Checking who can open/)
-    assert.equal(await text('shared'), '')
-    assert.equal(await text('cannotShare', new Map()), '')
+    assert.match(await text(withState('willShare')) ?? '', /Sending shares 1 document by link.*Price list/)
+    assert.match(await text(withState('cannotShare')) ?? '', /Price list.*permission to share it in Documents/)
+    assert.match(await text(withState('unavailable')) ?? '', /Price list.*remove the document/)
+    assert.equal(await text(undefined), '')
+    assert.equal(await text([]), '')
+    assert.equal(await text(withState('shared')), '')
+    assert.equal(await text(withState('cannotShare'), new Map()), '')
   } finally { await unmount(root) }
 })
 

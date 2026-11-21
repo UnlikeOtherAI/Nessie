@@ -135,9 +135,8 @@
   "documentShares": {
     "willShare_one": "L’envoi partage {{count}} document par lien. Toute personne qui dispose du lien peut ouvrir {{names}}.",
     "willShare_other": "L’envoi partage {{count}} documents par lien. Toute personne qui dispose des liens peut ouvrir {{names}}.",
-    "blocked_one": "Vous ne pouvez pas partager {{names}}. Retirez ce document ou demandez à quelqu’un de le partager pour pouvoir envoyer ou programmer le courriel.",
-    "blocked_other": "Vous ne pouvez pas partager {{names}}. Retirez ces documents ou demandez à quelqu’un de les partager pour pouvoir envoyer ou programmer le courriel.",
-    "checking": "Vérification de l’accès aux documents liés…"
+    "blocked_one": "Vous ne pouvez pas partager {{names}}. Pour envoyer ou programmer le courriel, retirez ce document ou demandez à une personne autorisée de le partager dans Documents.",
+    "blocked_other": "Vous ne pouvez pas partager {{names}}. Pour envoyer ou programmer le courriel, retirez ces documents ou demandez à une personne autorisée de les partager dans Documents."
   },
   "media": {
     "picture": "l’image",

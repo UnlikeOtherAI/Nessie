@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { EmailMediaErrorCode, SharedDocumentView } from '@nessie/schemas'
+import type { AuthorizedActionContext, EmailMediaErrorCode, SharedDocumentView } from '@nessie/schemas'
 
 /**
  * What an email needs from documents shared by link
@@ -40,12 +40,15 @@ export type EmailDocumentLinks = {
   /**
    * The page's link, created as this person when they may share it. Only a
    * signed-in person's own press calls this: never an agent, a scheduled job
-   * or an MCP client. Runs outside any transaction.
+   * or an MCP client. `actorContext` is the request's own, and the
+   * implementation refuses one that is not that person's. Runs outside any
+   * transaction.
    */
   ensureForPerson(input: {
     organizationId: string
     teamId: string | null
     userId: string
     pageId: string
+    actorContext: AuthorizedActionContext
   }): Promise<{ ok: true; target: EmailDocumentTarget } | { ok: false; code: EmailMediaErrorCode; title?: string }>
 }

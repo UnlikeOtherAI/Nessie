@@ -12,6 +12,10 @@ const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_EMAIL_MEDIA
 let browser
 
 const go = (tab, state) => tab.goto(`${origin}/e2e/email-media/index.html?state=${state}`, { timeout: 300_000 })
+const itemView = (tab) => tab.evaluate(async () => {
+  const response = await fetch('/api/comms/outbox/items/00000000-0000-4000-8000-0000000000c1')
+  return (await response.json()).data
+})
 const button = (scope, name) => scope.getByRole('button', { name, exact: true })
 const pictureInputs = (panel) => panel.locator('input[type="file"]')
 const chooseDoc = async (panel, label, title) => {
@@ -73,6 +77,8 @@ try {
 
     await go(tab, 'journey')
     await editor.waitFor({ timeout: 240_000 })
+    assert.equal(Object.hasOwn(await itemView(tab), 'documentShares'), false)
+    assert.equal(await notice.count(), 0)
     await shot('composer')
     const file = await pictureFile(tab)
 
@@ -172,10 +178,7 @@ try {
     await shot('document-card')
     await notice.getByText(/Sending shares 3 documents/).waitFor()
     await shot('will-share')
-    const saved = await tab.evaluate(async () => {
-      const response = await fetch('/api/comms/outbox/items/00000000-0000-4000-8000-0000000000c1')
-      return (await response.json()).data.message.body
-    })
+    const saved = (await itemView(tab)).message.body
     assert.match(saved, /\[!\[Rush Pale Ale pump clip\]\([^)]*#play\)\]\(https:\/\/rush\.example\/trade\)/, saved)
     await tab.evaluate(() => window.emailMediaFixture.removeUploadedPicture())
     await send.click()
@@ -186,11 +189,12 @@ try {
       })
     await shot('send-refused')
 
-    for (const state of ['blocked', 'unavailable', 'shared', 'failure', 'sent']) {
+    for (const state of ['will-share-one', 'blocked', 'unavailable', 'shared', 'failure', 'sent']) {
       await go(tab, state)
       await tab.getByTestId('markdown-document-card').getByText('Trade price list.pdf').waitFor()
       if (state === 'blocked' || state === 'unavailable') {
         await notice.getByText(/You can’t share Trade price list.pdf/).waitFor()
+        await notice.getByText(/ask someone with permission to share it in Documents/).waitFor()
         assert.ok(await send.isDisabled())
         assert.ok(await schedule.isDisabled())
         await shot(state)
@@ -198,6 +202,7 @@ try {
         await notice.waitFor({ state: 'hidden' })
         assert.ok(await send.isEnabled())
       } else {
+        if (state === 'will-share-one') await notice.getByText(/Sending shares 1 document by link/).waitFor()
         if (state === 'shared' || state === 'sent') assert.equal(await notice.count(), 0)
         if (state === 'sent') {
           assert.equal(await insert.count(), 0)
@@ -209,6 +214,10 @@ try {
         await shot(state)
       }
     }
+    await go(tab, 'empty-shares')
+    await editor.waitFor()
+    assert.deepEqual((await itemView(tab)).documentShares, [])
+    assert.equal(await notice.count(), 0)
     assert.deepEqual(errors, [], `${width}px fixture page errors`)
     console.log(`${width}px: picture upload and Documents, picture controls, video previews and frames with recovery, card, sharing, refused Send and sent view passed`)
     await context.close()

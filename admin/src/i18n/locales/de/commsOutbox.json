@@ -135,9 +135,8 @@
   "documentShares": {
     "willShare_one": "Beim Senden wird {{count}} Dokument per Link freigegeben. Jeder mit dem Link kann {{names}} öffnen.",
     "willShare_other": "Beim Senden werden {{count}} Dokumente per Link freigegeben. Jeder mit den Links kann {{names}} öffnen.",
-    "blocked_one": "Du kannst {{names}} nicht freigeben. Du kannst die E-Mail erst senden oder planen, wenn du das Dokument entfernst oder jemand es freigibt.",
-    "blocked_other": "Du kannst {{names}} nicht freigeben. Du kannst die E-Mail erst senden oder planen, wenn du die Dokumente entfernst oder jemand sie freigibt.",
-    "checking": "Zugriff auf die verlinkten Dokumente wird geprüft…"
+    "blocked_one": "Du kannst {{names}} nicht freigeben. Um die E-Mail zu senden oder zu planen, entferne das Dokument oder bitte jemanden, der es in Dokumente freigeben darf.",
+    "blocked_other": "Du kannst {{names}} nicht freigeben. Um die E-Mail zu senden oder zu planen, entferne die Dokumente oder bitte jemanden, der sie in Dokumente freigeben darf."
   },
   "media": {
     "picture": "das Bild",
