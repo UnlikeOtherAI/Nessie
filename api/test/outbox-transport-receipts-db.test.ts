@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { Pool, type PoolClient } from 'pg'
+import { PrismaClient } from '@prisma/client'
+import { outboxFollowupInboundWhere } from '../../packages/team-admin/src/outbox/followup-inbound.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -58,7 +60,7 @@ async function fixture(t: TestContext, channel: 'email' | 'sms') {
   const state = async (item: string) => (await pool.query(`SELECT i.answered_by_message_id AS answer,
     r.stage, c.awaiting_first_reply AS hidden FROM outbox_items i JOIN sales_relationships r ON r.id=i.sales_relationship_id
     JOIN comms_conversations c ON c.id=$2 WHERE i.id=$1`, [item, conversation])).rows[0]
-  return { pool, send, settle, receive, state, conversation }
+  return { pool, send, settle, receive, state, conversation, stream }
 }
 
 const minute = (n: number) => new Date(Date.UTC(2026, 0, 1, 12, n))
@@ -135,4 +137,22 @@ dbTest('an inbound transaction concurrent with Outbox settlement preserves the r
     intake.release()
     worker.release()
   }
+})
+
+dbTest('follow-up anchors ignore later automatic, deleted and unthreadable mail', async t => {
+  const f = await fixture(t, 'email')
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const customer = await f.receive(minute(1))
+  const automatic = await f.receive(minute(2), { system: true })
+  const deleted = await f.receive(minute(3))
+  await f.receive(minute(4))
+  await f.pool.query('UPDATE comms_messages SET rfc_message_id = id::text WHERE id = ANY($1::uuid[])',
+    [[customer, automatic, deleted]])
+  await f.pool.query('UPDATE comms_messages SET provider_deleted_at = now() WHERE id = $1', [deleted])
+  const anchor = await db.commsMessage.findFirst({
+    where: outboxFollowupInboundWhere({ channel: 'email', conversationId: f.conversation, streamId: f.stream }),
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true },
+  })
+  assert.equal(anchor?.id, customer)
 })

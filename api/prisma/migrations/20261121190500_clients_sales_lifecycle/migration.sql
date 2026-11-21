@@ -211,7 +211,8 @@ BEGIN
           AND r.id = i.sales_relationship_id AND r.address = NEW.sales_participant;
     END IF;
     PERFORM reconcile_outbox_reply(NEW.id);
-  ELSIF TG_OP = 'INSERT' AND NEW.kind = 'inbound' AND NEW.sales_inbound_kind = 'customer'
+  ELSIF (TG_OP = 'INSERT' OR OLD.sales_inbound_kind IS NULL)
+    AND NEW.kind = 'inbound' AND NEW.sales_inbound_kind = 'customer'
     AND NEW.provider_deleted_at IS NULL AND NEW.provider_message_id IS NOT NULL THEN
     PERFORM id FROM comms_conversations WHERE id = NEW.conversation_id FOR UPDATE;
     UPDATE comms_conversations SET awaiting_first_reply = false WHERE id = NEW.conversation_id AND awaiting_first_reply;
@@ -223,4 +224,4 @@ BEGIN
   RETURN NULL;
 END $$;
 CREATE TRIGGER sales_message_arrived AFTER INSERT OR UPDATE OF delivery_state, sales_transport_at, rfc_message_id,
-  delivered_at ON comms_messages FOR EACH ROW EXECUTE FUNCTION sales_message_arrived();
+  delivered_at, sales_inbound_kind ON comms_messages FOR EACH ROW EXECUTE FUNCTION sales_message_arrived();
