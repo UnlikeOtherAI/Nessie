@@ -2,7 +2,7 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { ChatCardShell } from '../../shared/ChatCardShell'
-import { EmailComposer, type EmailComposerField } from '../../shared/email-composer/EmailComposer'
+import { EmailComposer, type EmailComposerField, type EmailComposerMedia } from '../../shared/email-composer/EmailComposer'
 import { FormError } from '../../shared/FormActions'
 
 type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string[]; subject: string; text: string }
@@ -28,10 +28,11 @@ export const splitSignedText = (text: string): { body: string; signature: string
  * text exactly as it will leave, its signature under it.
  */
 export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange,
-  attachments, replyContext, showHeading = true, signature }: {
+  attachments, media, replyContext, showHeading = true, signature }: {
   draft?: Draft; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void; onBodyChange?: (body: string) => void
   attachments?: ReactNode; replyContext?: ReactNode
+  media?: EmailComposerMedia
   showHeading?: boolean
   /** The signature an editable draft will carry (`ComposerSignature`). */
   signature?: ReactNode
@@ -65,6 +66,7 @@ export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, 
           }}
           disabled={pending || loading}
           fields={fields}
+          media={media}
           signature={frozen ? frozen.signature ? (
             <div className="text-sm text-[color:var(--tx2)]">
               <p aria-hidden="true" className="mb-1 text-[color:var(--tx3)]">--</p>

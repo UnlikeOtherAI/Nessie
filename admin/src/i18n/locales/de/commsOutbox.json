@@ -132,7 +132,26 @@
     "every_one": "Diese Notiz auch für die {{count}} weitere wartende Nachricht aus diesem Auftrag verwenden",
     "every_other": "Diese Notiz auch für die {{count}} weiteren wartenden Nachrichten aus diesem Auftrag verwenden"
   },
+  "documentShares": {
+    "willShare_one": "Beim Senden wird {{count}} Dokument per Link freigegeben. Jeder mit dem Link kann {{names}} öffnen.",
+    "willShare_other": "Beim Senden werden {{count}} Dokumente per Link freigegeben. Jeder mit den Links kann {{names}} öffnen.",
+    "blocked_one": "Du kannst {{names}} nicht freigeben. Du kannst die E-Mail erst senden oder planen, wenn du das Dokument entfernst oder jemand es freigibt.",
+    "blocked_other": "Du kannst {{names}} nicht freigeben. Du kannst die E-Mail erst senden oder planen, wenn du die Dokumente entfernst oder jemand sie freigibt.",
+    "checking": "Zugriff auf die verlinkten Dokumente wird geprüft…"
+  },
+  "media": {
+    "picture": "das Bild",
+    "document": "das Dokument",
+    "EMAIL_PICTURE_UNAVAILABLE": "Das Bild „{{name}}“ ist nicht mehr verfügbar.",
+    "EMAIL_PICTURE_UNSUPPORTED": "Das Bild „{{name}}“ muss eine PNG-, JPEG-, GIF- oder WebP-Datei sein.",
+    "EMAIL_PICTURE_TOO_LARGE": "Das Bild „{{name}}“ ist zu groß. Wähle ein kleineres Bild.",
+    "EMAIL_MEDIA_LIMIT": "Mit „{{name}}“ überschreitest du das Limit von 10 Bildern und 10 Dokumenten pro E-Mail.",
+    "EMAIL_DOCUMENT_UNAVAILABLE": "Das Dokument „{{name}}“ ist nicht mehr verfügbar.",
+    "EMAIL_DOCUMENT_NOT_SHAREABLE": "Das Dokument „{{name}}“ kann nicht per Link freigegeben werden.",
+    "EMAIL_DOCUMENT_NOT_SHARED": "Gib „{{name}}“ vor dem Senden unter Dokumente per Link frei oder entferne es."
+  },
   "failure": {
+    "media": "Ein Bild oder ein verlinktes Dokument ist nicht mehr verfügbar.",
     "credits": "Das SMS-Guthaben des Teams ist aufgebraucht.",
     "address": "An diese Adresse oder Nummer kann nicht gesendet werden.",
     "held": "Mit dieser Nummer gibt es schon ein Gespräch, das nicht Sie beantworten. Öffnen Sie es stattdessen im Posteingang.",

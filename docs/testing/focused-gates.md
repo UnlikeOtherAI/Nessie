@@ -371,10 +371,9 @@ navigation follow [client CRM records](../standards/clients-crm-records.md#lifec
 Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 `DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
 
-Newsletter campaigns, sending, tracking and the email builder follow
-[newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
-through Turbo with `DATABASE_URL` exported, and the local headless
-`test:e2e:newsletter` screens and journeys.
+Rich email uses local `@nessie/admin test:ui:email-media` for the Markdown grammar, picture controls, Insert eligibility and sharing notices. Headless `test:e2e:email-media` drives the composer and Outbox at 1280 and 390 px over a contract-checked mock API. Set `EMAIL_MEDIA_SHOTS_DIR` to save screenshots outside the checkout.
+
+Newsletter campaigns, sending, tracking and the email builder follow [newsletter](../standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate) through Turbo with `DATABASE_URL` exported, and the local headless `test:e2e:newsletter` screens and journeys.
 The signup forms' embed script and its route also run alone, with no database:
 `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
 Signup forms in the admin, their hosted pages, marketing consent on a record,

@@ -13,6 +13,7 @@ import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { emptyReplyDraft, reviveReplyDraft, type ReplyDraft } from './reply-draft-state'
 import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
+import { useEmailComposerMedia } from './useEmailComposerMedia'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { EmailComposer } from '../../shared/email-composer/EmailComposer'
 import { ComposerSignature } from '../email-signatures/ComposerSignature'
@@ -43,6 +44,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const navigate = useOpenRoute()
   const sms = useStartSmsConversation()
   const email = useStartEmailConversation()
+  const media = useEmailComposerMedia()
   const isEmail = sender.provider === 'email'
   const lane = isEmail ? 'newEmail' : 'newSms'
   const start = isEmail ? email : sms
@@ -118,6 +120,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
         body={{ error: fieldErrors.body, label: t('newEmail.message'), maxLength: 100_000, onChange: fix('body'),
           value: draft.draft.body }}
         disabled={busy}
+        media={media}
         fields={[
           { key: 'from', label: t('newEmail.from'), value: sender.address, control: senderControl ?? undefined },
           { key: 'to', label: mailT('compose.to'), value: draft.draft.to, onChange: fix('to'), error: fieldErrors.to,

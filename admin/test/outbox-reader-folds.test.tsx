@@ -59,6 +59,20 @@ const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
 const { MemoryRouter } = await import('react-router-dom')
 const { OutboxReader } = await import('../src/components/features/comms/outbox/OutboxReader.js')
+const { OutboxDocumentShares, outboxDocumentShares } = await import('../src/components/features/comms/outbox/OutboxDocumentShares.js')
+const { EmailComposer } = await import('../src/components/shared/email-composer/EmailComposer.js')
+const { MarkdownEditor } = await import('../src/components/shared/markdown-editor/MarkdownEditor.js')
+const { ApiClientProvider, createApiClient } = await import('@nessie/client-core')
+const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+const { CommsEndpointSchema } = await import('@nessie/schemas')
+const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
+const { LocalBackProvider } = await import('../src/navigation/LocalBackContext.js')
+const { useDraft } = await import('../src/navigation/useDraft.js')
+const { CommsEmailDraftDialog } = await import('../src/components/features/comms/CommsEmailDraftDialog.js')
+const { NewCommsConversation } = await import('../src/components/features/comms/NewCommsConversation.js')
+const { ConnectedMailCompose } = await import('../src/components/features/connected-mail/ConnectedMailCompose.js')
+const { MessageFields } = await import('../src/components/features/comms/outreach/MessageFields.js')
+const { emptyReplyDraft } = await import('../src/components/features/comms/reply-draft-state.js')
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 restoreAfterImport()
 
@@ -102,6 +116,135 @@ const fold = (container: HTMLElement, name: string) => {
 }
 const openFolds = (container: HTMLElement) =>
   ['reason', 'findings', 'evidence'].filter((name) => fold(container, name).open)
+
+test('the Insert group belongs to editable, enabled rich email bodies', async (t) => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  const root = createRoot(container)
+  const media = {
+    DocumentPicker: () => null,
+    previewLink: async () => ({ attachmentId: 'preview', title: null }),
+    uploadPicture: async () => ({ id: 'picture' }),
+  }
+  const body = { label: 'Email body', onChange: noop, value: 'Hi' }
+  const render = async (props: Partial<Parameters<typeof EmailComposer>[0]>) => {
+    await act(async () => root.render(h(EmailComposer, { body, fields: [], media, ...props })))
+    return container.querySelector('[role="group"][aria-label="Insert"]')
+  }
+  try {
+    const rich = await render({})
+    assert.deepEqual([...rich?.querySelectorAll('button') ?? []].map((button) => button.textContent),
+      ['Picture', 'Video', 'Document'])
+    assert.equal(await render({ media: undefined }), null)
+    assert.equal(await render({ disabled: true }), null)
+    assert.equal(await render({ body: { ...body, format: 'plain' } }), null)
+    assert.equal(await render({ body: { ...body, onChange: undefined } }), null)
+  } finally { await unmount(root) }
+})
+
+test('the real compose surfaces offer Insert only when their channel supports rich email', async (t) => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  const id = '11111111-1111-4111-8111-111111111111'
+  const address = 'sales@rush.example'
+  const api = { ...createApiClient({ baseUrl: '', token: 'fixture' }),
+    get: async () => { throw new Error('This test has no server reads') } }
+  const queries = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false },
+    mutations: { gcTime: Infinity } } })
+  const session = { token: 'fixture', me: { context: { organizationId: id }, user: { id } } } as never
+  const endpoint = CommsEndpointSchema.parse({
+    id, teamId: id, address, label: 'Sales', provider: 'email', mailboxConnectionId: null,
+    status: 'active', canRead: true, canReply: true, canSync: true, canManage: true,
+    historyComplete: true, historyTruncated: false, activatedAt: null, health: 'healthy',
+    syncHealthCode: 'healthy', lastSyncAttemptAt: null, lastSyncedAt: null,
+  })
+  const DraftWithAi = () => {
+    const draft = useDraft(null, { initial: { ...emptyReplyDraft(), aiEmail: {
+      mailboxAddress: address, body: 'Hi Sarah', to: ['sarah@pub.example'], subject: 'A guest ale',
+      expectedRevision: 1, expectedSendFenceRevision: 1, streamId: id, inReplyToMessageId: id,
+    } } })
+    return h(CommsEmailDraftDialog, { attachments: null, draft, open: true,
+      pending: false, error: null, onClose: noop, onSend: noop })
+  }
+  const render = (surface: React.ReactNode) => act(async () => root.render(
+    h(QueryClientProvider, { client: queries },
+      h(AuthSessionContext.Provider, { value: session },
+        h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(LocalBackProvider, null, surface))))),
+  ))
+  const showsInsert = () => Boolean(dom.window.document.body.querySelector('[role="group"][aria-label="Insert"]'))
+  try {
+    await render(h(NewCommsConversation, { senders: [endpoint] }))
+    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="New email"]')?.click())
+    assert.equal(showsInsert(), true, 'Clients New email')
+    await render(h(DraftWithAi))
+    assert.equal(showsInsert(), true, 'Draft with AI')
+    for (const source of ['mailbox', 'gmail'] as const) {
+      await render(h(ConnectedMailCompose, { key: source, address: { accountId: id, source }, onSent: noop,
+        account: { id, address, source, label: address, scope: 'personal', status: 'active',
+          canRead: true, canCompose: true, canSend: true } }))
+      assert.equal(showsInsert(), source === 'mailbox', source)
+    }
+    await render(h(MessageFields, { channel: 'email', errors: false, onChange: noop, templates: [],
+      value: { body: 'Hi {{first_name}}', subject: 'A guest ale', templateId: null } }))
+    assert.equal(showsInsert(), false, 'Outreach')
+  } finally {
+    await unmount(root)
+    queries.clear()
+    container.remove()
+  }
+})
+
+test('selecting a rich picture offers its four actions and writes the play fragment', async (t) => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  const source = '/api/attachments/11111111-1111-4111-8111-111111111111'
+  let markdown = ''
+  try {
+    await act(async () => root.render(h(MarkdownEditor, {
+      ariaLabel: 'Email body',
+      editorRef: (editor) => { editor?.commands.setNodeSelection(1) },
+      onChange: (value) => { markdown = value },
+      pictureControls: true,
+      value: `![Description](${source})`,
+    })))
+    const toolbar = container.querySelector('[aria-label="Picture actions"]')
+    const controls = [...toolbar?.querySelectorAll('button') ?? []]
+    assert.deepEqual(controls.map((button) => button.textContent), ['Link', 'Play button', 'Description', 'Remove'])
+    await act(async () => controls[1]?.click())
+    assert.equal(markdown, `![Description](${source}#play)`)
+  } finally {
+    await unmount(root)
+    container.remove()
+  }
+})
+
+test('Outbox sharing states follow the documents still in the draft', async (t) => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  const root = createRoot(container)
+  const original = item('waiting', 'Sarah Mills')
+  const refs = new Map([['document', 'Price list']])
+  const text = async (state: NonNullable<OutboxItem['documentShares']>[number]['state'] | undefined,
+    documents: ReadonlyMap<string, string> = refs) => {
+    const shares = outboxDocumentShares({
+      ...original, documentShares: state ? [{ pageId: 'document', state, title: 'Price list' }] : [],
+    }, documents)
+    await act(async () => root.render(h(OutboxDocumentShares, { shares })))
+    return container.textContent
+  }
+  try {
+    assert.match(await text('willShare') ?? '', /Sending shares 1 document by link.*Price list/)
+    assert.match(await text('cannotShare') ?? '', /Price list.*Send and Schedule are unavailable/)
+    assert.match(await text('unavailable') ?? '', /Price list.*Send and Schedule are unavailable/)
+    assert.match(await text(undefined) ?? '', /Checking who can open/)
+    assert.equal(await text('shared'), '')
+    assert.equal(await text('cannotShare', new Map()), '')
+  } finally { await unmount(root) }
+})
 
 test('the message comes before the reasoning, addressed, with every part open', async (t) => {
   t.after(installDom())

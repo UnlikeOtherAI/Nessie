@@ -136,7 +136,28 @@
     "every_few": "Použít tuto poznámku i pro {{count}} další zprávy, které z tohoto požadavku čekají",
     "every_other": "Použít tuto poznámku i pro {{count}} dalších zpráv, které z tohoto požadavku čekají"
   },
+  "documentShares": {
+    "willShare_one": "Odesláním nasdílíte {{count}} dokument pomocí odkazu. {{names}} může otevřít každý, kdo má odkaz.",
+    "willShare_other": "Odesláním nasdílíte {{count}} dokumentů pomocí odkazů. Uvedené dokumenty ({{names}}) může otevřít každý, kdo má příslušný odkaz.",
+    "blocked_one": "Dokument „{{names}}“ nemůžete sdílet. E-mail můžete odeslat nebo naplánovat až po odebrání dokumentu nebo až ho někdo nasdílí.",
+    "blocked_other": "Dokumenty {{names}} nemůžete sdílet. E-mail můžete odeslat nebo naplánovat až po odebrání dokumentů nebo až je někdo nasdílí.",
+    "checking": "Ověřujeme, kdo může otevřít odkazované dokumenty…",
+    "willShare_few": "Odesláním nasdílíte {{count}} dokumenty pomocí odkazů. Uvedené dokumenty ({{names}}) může otevřít každý, kdo má příslušný odkaz.",
+    "blocked_few": "Dokumenty {{names}} nemůžete sdílet. E-mail můžete odeslat nebo naplánovat až po odebrání dokumentů nebo až je někdo nasdílí."
+  },
+  "media": {
+    "picture": "obrázek",
+    "document": "dokument",
+    "EMAIL_PICTURE_UNAVAILABLE": "Obrázek „{{name}}“ už není dostupný.",
+    "EMAIL_PICTURE_UNSUPPORTED": "Obrázek „{{name}}“ musí být ve formátu PNG, JPEG, GIF nebo WebP.",
+    "EMAIL_PICTURE_TOO_LARGE": "Obrázek „{{name}}“ je příliš velký. Vyberte menší obrázek.",
+    "EMAIL_MEDIA_LIMIT": "Přidáním položky „{{name}}“ překročíte limit 10 obrázků a 10 dokumentů na e-mail.",
+    "EMAIL_DOCUMENT_UNAVAILABLE": "Dokument „{{name}}“ už není dostupný.",
+    "EMAIL_DOCUMENT_NOT_SHAREABLE": "Dokument „{{name}}“ nelze sdílet pomocí odkazu.",
+    "EMAIL_DOCUMENT_NOT_SHARED": "Před odesláním položku „{{name}}“ nasdílejte pomocí odkazu v Dokumentech nebo ji odeberte."
+  },
   "failure": {
+    "media": "Některý obrázek nebo odkazovaný dokument už není dostupný.",
     "credits": "Týmu došel kredit na SMS.",
     "address": "Na tuto adresu nebo číslo nelze odeslat.",
     "held": "S tímto číslem už existuje konverzace, kterou nevyřizujete vy. Otevřete ji raději v Doručených.",
