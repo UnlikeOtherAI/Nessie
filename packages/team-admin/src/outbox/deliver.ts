@@ -1,5 +1,6 @@
 import { hasEmailBodyMedia } from '../email-body-media.js'
 import { EmailMediaError, resolveEmailBodyMedia } from '../email-media.js'
+import { checkEmailBodyMediaAvailability } from '../email-media-resolve.js'
 import type { EmailDocumentLinks } from '../email-document-links.js'
 import { randomUUID } from 'node:crypto'
 
@@ -165,7 +166,7 @@ export const sendOutboxClaim = async (
       return sent.kind === 'held' ? { kind: 'held' } : { kind: 'sent' }
     }
     if (!senders.email) {
-      await resolveEmailBodyMedia(prisma, claim)
+      await resolveEmailBodyMedia(prisma, { ...claim, authority: 'refuse' })
       return { code: 'REPLY_UNAVAILABLE', kind: 'refused' }
     }
     const openPixelUrl = await issueOutboxPixel(prisma, claim)
@@ -246,7 +247,7 @@ export const settleOutboxSend = async (
  * would have, with "interrupted" when nothing left.
  */
 export const settleStaleOutboxClaims = async (prisma: PrismaClient, now: Date = new Date(),
-  documentLinks?: EmailDocumentLinks): Promise<number> => {
+  documentLinks?: Pick<EmailDocumentLinks, 'findActive'>): Promise<number> => {
   const stale = await prisma.outboxItem.findMany({
     where: { claimedAt: { lt: new Date(now.getTime() - OUTBOX_LIMITS.staleClaimMs) }, status: 'sending',
       sendKey: { not: null } },
@@ -265,7 +266,7 @@ export const settleStaleOutboxClaims = async (prisma: PrismaClient, now: Date = 
       : null
     if (claim.channel === 'email' && row.body && (!existing || existing.deliveryState === 'failed')) {
       try {
-        await resolveEmailBodyMedia(prisma, { ...claim, body: row.body, documentLinks })
+        await checkEmailBodyMediaAvailability(prisma, { ...claim, body: row.body, documentLinks })
       } catch (error) {
         if (!(error instanceof EmailMediaError)) throw error
         answer = { code: error.code, kind: 'refused', refusals: error.refusals }

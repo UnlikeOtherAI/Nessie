@@ -19,6 +19,14 @@ test('a play picture is resized, composited, re-encoded and stripped of metadata
   assert.equal(await renderEmailPicture(source, 'image/jpeg', false), null)
 })
 
+test('a tall picture fits inside the email rendition bounds', async () => {
+  const source = await sharp({ create: { width: 100, height: 7200, channels: 3, background: '#eceef0' } })
+    .png().toBuffer()
+  const rendition = await renderEmailPicture(source, 'image/png', false)
+  assert.equal(rendition?.height, 6000)
+  assert.ok(rendition.width < 100)
+})
+
 test('WebP with transparency becomes PNG and a plain GIF keeps its bytes', async () => {
   const transparent = await sharp({ create: { width: 12, height: 12, channels: 4, background: '#00000000' } }).webp().toBuffer()
   assert.equal((await renderEmailPicture(transparent, 'image/webp', false))?.mime, 'image/png')

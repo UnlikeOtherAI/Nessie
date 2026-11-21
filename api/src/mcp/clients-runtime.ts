@@ -1,3 +1,4 @@
+import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks } from '../services/email-media.js'
 import type { PrismaClient } from '@prisma/client'
@@ -61,7 +62,9 @@ export type McpClientsRuntime = {
   endpointAgents?: CommsEndpointAgentAccess
   whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
-  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory' | 'emailDocumentLinks' | 'publicAssetUrl'>
+  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory' | 'publicAssetUrl'> & {
+    emailDocumentLinks?: Pick<EmailDocumentLinks, 'findActive' | 'describe'>
+  }
   send: {
     encryptionSecret: RouteDeps['encryptionKeyRing']
     fileService: FileService

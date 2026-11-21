@@ -66,7 +66,8 @@ export type ConnectedMailDeps = {
   fetchImpl?: typeof safeFetch
   /** Injectable only at the transport boundary; action claiming stays durable. */
   sendMailbox?: typeof sendFromMailbox
-  emailDocumentLinks?: import('./email-document-links.js').EmailDocumentLinks
+  emailDocumentLinks?: Pick<import('./email-document-links.js').EmailDocumentLinks, 'findActive'>
+  emailMediaAuthority?: import('./email-media.js').EmailMediaAuthority
   /** Reads the email's inline pictures; a signed send with one refuses without it. */
   files?: Pick<import('@nessie/runtime').FileService, 'openStream'>
   /** Testable live-provider read boundary; never supplied by a tool argument. */

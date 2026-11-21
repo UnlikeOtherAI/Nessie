@@ -1,8 +1,9 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import { inspectEmailBodyMedia } from '@nessie/team-admin/email-body-media'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError, readEmailDocumentSpaces } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
-import type { AuthorizedActionContext, OutboxItemView, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
+import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
   loadOutboxItem,
@@ -40,7 +41,8 @@ export type OutboxDeps = Pick<RouteDeps, 'authSecret' | 'encryptionKeyRing' | 'f
   | 'prisma' | 'uoaAssuranceResolver' | 'uoaIdentityDirectory'> & {
   sms: CommsSmsRuntime | null
   publicAssetUrl?: string | null
-  emailDocumentLinks?: EmailDocumentLinks
+  emailDocumentLinks?: Pick<EmailDocumentLinks, 'findActive' | 'describe'>
+    & Partial<Pick<EmailDocumentLinks, 'ensureForPerson'>>
 }
 
 type OutboxViewDeps = Pick<OutboxDeps, 'personDisplays' | 'prisma' | 'emailDocumentLinks'>
@@ -63,7 +65,7 @@ const personNames = async (
 export const outboxItemViews = async (
   deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   rows: readonly OutboxItemRow[],
-): Promise<OutboxItemView[]> => {
+): Promise<OutboxItem[]> => {
   const [sendable, answerable, names] = await Promise.all([
     outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => outboxSenderIdFor(row))),
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
@@ -89,7 +91,7 @@ export const outboxItemViews = async (
 export const readOutboxItem = async (
   deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   id: string,
-): Promise<OutboxItemView> =>
+): Promise<OutboxItem> =>
   (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
 
 /** The person may send from the item's channel now: the Inbox's own check for a first message. */
@@ -127,7 +129,7 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
 export const sendOutboxItemNow = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string,
   input: OutboxItemUpdate, person?: EmailMediaPerson,
-): Promise<OutboxItemView> => {
+): Promise<OutboxItem> => {
   await admitOutboxSend(deps, actor, scope, id, input, person)
   const claim = await deps.prisma.$transaction((tx) => claimOutboxItemForSend(tx, scope, id, input))
   const authorize = () => maySendFromCommsEndpoint(deps.prisma, actor, { id: claim.endpointId, teamId: claim.teamId },
@@ -136,7 +138,8 @@ export const sendOutboxItemNow = async (
     authorize,
     email: deps.authSecret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
       threadTokenSecret: deps.authSecret,
-      emailDocumentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(deps.prisma) } : null,
+      emailDocumentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(deps.prisma),
+      emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, scope.teamId) } : null,
     sms: deps.sms ? { runtime: deps.sms, prepaid: () => humanSmsPrepaid(deps.prisma, deps.sms!, actor, claim.teamId,
       deps.uoaAssuranceResolver).catch(() => null) } : null,
   })
@@ -152,7 +155,7 @@ export const sendOutboxItemNow = async (
 export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
   now: Date = new Date(), person?: EmailMediaPerson,
-): Promise<OutboxItemView> => {
+): Promise<OutboxItem> => {
   await admitOutboxSend(deps, actor, scope, id, input, person)
   await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
     expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))

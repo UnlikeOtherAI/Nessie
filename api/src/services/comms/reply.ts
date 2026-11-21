@@ -1,3 +1,4 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import { emailBodyMediaReplayKey } from '@nessie/team-admin/email-body-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
@@ -8,6 +9,7 @@ import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   commsReplySentFiles,
+  isStoredBodyOf,
   CommsMetaReplyError,
   recoverCommsReply,
   sendCommsMetaReply,
@@ -259,7 +261,9 @@ export const sendHumanCommsReply = async (
   if (previous) {
     if (previous.conversationId !== conversationId || previous.streamId !== input.streamId
       || !(previous.emailBodyMediaKey ? previous.authorUserId === actor.actor.actorId
-        && previous.emailBodyMediaKey === emailBodyMediaReplayKey(input.body) : previous.body === input.body)
+        && previous.emailBodyMediaKey === emailBodyMediaReplayKey(input.body)
+        : previous.body === input.body || (emailBodyMediaReplayKey(input.body)
+          && isStoredBodyOf(previous.body, input.body, false)))
       || !commsReplySentFiles(previous.attachmentSummary, input.attachmentIds)) {
       throw new CommsReplyFailure(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
@@ -333,7 +337,8 @@ export const sendHumanCommsReply = async (
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,
     }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
-      emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma) })
+      emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+      emailMediaAuthority: emailPictureAuthorityForPerson(prisma, actor, endpoint.teamId) })
     return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {
     if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)

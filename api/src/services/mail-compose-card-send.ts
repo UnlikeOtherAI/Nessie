@@ -1,3 +1,4 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import { createApiEmailDocumentLinks, emailMediaPersonForRequest, prepareActorEmailMedia } from './email-media.js'
 import { isDeepStrictEqual } from 'node:util'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -82,7 +83,8 @@ export const sendMailComposeCard = async (
       resourceType: 'agent_card', resourceId: card.id, metadata: { source: record.data.source } })
   })
   const serviceDeps = { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
-    threadTokenSecret: deps.authSecret, emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma), ...transport }
+    threadTokenSecret: deps.authSecret, emailDocumentLinks: createApiEmailDocumentLinks(deps.prisma),
+    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actorContext, actor.teamId), ...transport }
   if (record.data.source === 'mailbox') {
     const connection = await mailboxForActor(deps.prisma, actor, record.data.accountId)
     if (record.data.inReplyToUid) {

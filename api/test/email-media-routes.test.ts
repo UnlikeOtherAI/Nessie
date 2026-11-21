@@ -8,6 +8,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerEmailMediaRoutes } from '../src/routes/email-media.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { emailMediaPersonForRequest } from '../src/services/email-media.js'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { sendApiError } from '../src/lib/api.js'
 
 const org = '11111111-1111-4111-8111-111111111111'
@@ -28,10 +30,22 @@ test('only a direct person request supplies its context for document sharing', (
   }), undefined)
 })
 
+test('the global API handler reports an email media refusal as a 409', async (t) => {
+  const app = Fastify()
+  t.after(() => app.close())
+  registerApiErrorHandler(app)
+  const refusals = [{ code: 'EMAIL_PICTURE_UNAVAILABLE' as const, attachmentId: attachment }]
+  app.get('/', () => { throw new EmailMediaError(refusals) })
+  const response = await app.inject({ url: '/' })
+  assert.equal(response.statusCode, 409)
+  assert.deepEqual(response.json().error.details.refusals, refusals)
+})
+
 test('preview requires a person and a permitted origin, then stores a bounded picture as their upload', async (t) => {
   const app = Fastify()
   t.after(() => app.close())
   let mode: 'anonymous' | 'agent' | 'user' = 'anonymous'
+  let limited = false
   const fetched: string[] = []
   const uploaded: unknown[] = []
   registerEmailMediaRoutes(app, {
@@ -48,6 +62,7 @@ test('preview requires a person and a permitted origin, then stores a bounded pi
     },
     parseHeaderValue: (value) => typeof value === 'string' ? value : value?.[0],
     isJsonContentType: () => true,
+    rateLimiter: { guard: async () => limited ? { allowed: false, retryAfterSeconds: 60 } : { allowed: true } },
     fileService: { store: async ({ organizationId, uploaderId, mime }: { organizationId: string; uploaderId: string;
       mime: string }) => {
       uploaded.push({ organizationId, uploaderId, mime })
@@ -76,6 +91,12 @@ test('preview requires a person and a permitted origin, then stores a bounded pi
   assert.deepEqual(uploaded, [{ organizationId: org, uploaderId: user, mime: 'image/png' }])
   assert.equal((await post('https://example.test/no-preview')).statusCode, 422)
   assert.equal(uploaded.length, 1)
+  const before = fetched.length
+  limited = true
+  const throttled = await post()
+  assert.equal(throttled.statusCode, 429)
+  assert.equal(throttled.headers['retry-after'], '60')
+  assert.equal(fetched.length, before)
 })
 
 test('the public mirror serves only the frozen rendition and has one 404 for every missing picture', async (t) => {

@@ -35,7 +35,10 @@ const card = (document: EmailDocumentTarget, title: string): string => {
 }
 
 const renderMediaSpan = (span: MediaSpan, media: RenderableEmailBodyMedia | undefined, standalone: boolean) => {
-  if (span.kind === 'remote') return { text: `${span.label}: <${span.href}>`, html: link(span.href, span.label) }
+  if (span.kind === 'remote') {
+    const href = span.address ? documentFor(media, span.address)?.url ?? span.href : span.href
+    return { text: `${span.label}: <${href}>`, html: link(href, span.label) }
+  }
   if (span.kind === 'document') {
     const document = documentFor(media, span.address)
     const title = span.label || document?.title || ''

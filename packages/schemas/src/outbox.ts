@@ -196,12 +196,12 @@ export const OutboxItemSchema = z.object({
   evidence: z.array(OutboxEvidenceSchema),
   /** The message as it will be sent, including a person's edits. */
   message: OutboxMessageSchema,
-  /** The public sharing state of the documents the body links to. */
+  /** Included only for linked documents, so older installed readers can still open ordinary items. */
   documentShares: z.array(z.object({
     pageId: z.string().uuid(),
     title: z.string(),
     state: z.enum(['shared', 'willShare', 'cannotShare', 'unavailable']),
-  }).strict()),
+  }).strict()).optional(),
   /** The agent's own latest version. */
   agentMessage: OutboxMessageSchema,
   /** When the agent suggested it should go, if it did. */
@@ -222,10 +222,7 @@ export const OutboxItemSchema = z.object({
    */
   canChange: z.boolean(),
 }).strict()
-export type OutboxItemView = z.infer<typeof OutboxItemSchema>
-
-/** An item constructed before its document sharing state has been read. */
-export type OutboxItem = Omit<OutboxItemView, 'documentShares'> & Partial<Pick<OutboxItemView, 'documentShares'>>
+export type OutboxItem = z.infer<typeof OutboxItemSchema>
 
 const count = z.number().int().nonnegative()
 /** How many items each list holds for this reader. */

@@ -8,7 +8,8 @@ import { renderEmailBody, type EmailBodyFormat } from './email-body.js'
 import { EmailMediaError } from './email-media.js'
 import { inspectEmailBodyMedia } from './email-body-media.js'
 import type { EmailDocumentLinks } from './email-document-links.js'
-import { resolveEmailBodyMedia, withBodyInlineBudget, type ResolvedEmailBodyMedia } from './email-media-resolve.js'
+import { resolveEmailBodyMedia, resolvedBodyMediaMatches, withBodyInlineBudget,
+  type EmailMediaAuthority, type ResolvedEmailBodyMedia } from './email-media-resolve.js'
 
 /**
  * The company email signature, rendered for one send
@@ -64,20 +65,6 @@ export const isSignatureImageMime = (mime: string): boolean =>
 
 /** Where a published signature picture is served without a session. */
 export const signaturePublicImagePath = (imageId: string): string => `/api/email-signature/images/${imageId}`
-
-const PUBLIC_OBJECT_EXTENSIONS: Readonly<Record<string, string>> = {
-  'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
-}
-
-/**
- * Where a picture's public copy lives in the store:
- * `public/email-signature/<organizationId>/<attachmentId>.<ext>`, or null for
- * a type a signature cannot publish.
- */
-export const signaturePublicObjectKey = (organizationId: string, attachmentId: string, mime: string): string | null => {
-  const ext = PUBLIC_OBJECT_EXTENSIONS[mime.split(';')[0]?.trim().toLowerCase() ?? '']
-  return ext ? `public/email-signature/${organizationId}/${attachmentId.toLowerCase()}.${ext}` : null
-}
 
 /**
  * The base URL the store serves its `public/` prefix at
@@ -207,19 +194,21 @@ export const appendEmailSignature = (
   body: string,
   signature: RenderedEmailSignature | null,
   format: EmailBodyFormat = 'markdown',
-  media?: ResolvedEmailBodyMedia | false,
+  media: ResolvedEmailBodyMedia | 'refuse' | false = 'refuse',
 ): SignedOutgoingMail => {
   if (format === 'markdown' && media !== false && body.includes('[')) {
     const { pictures, documents, refusals } = inspectEmailBodyMedia(body)
     if (refusals.length) throw new EmailMediaError(refusals)
-    if (!media && (pictures.size || documents.size)) throw new EmailMediaError([
-      ...[...pictures.values()].map(({ source, label }) =>
-        ({ code: 'EMAIL_PICTURE_UNAVAILABLE' as const, attachmentId: source.attachmentId, title: label })),
-      ...[...documents.values()].map(({ address, label }) =>
-        ({ code: 'EMAIL_DOCUMENT_UNAVAILABLE' as const, pageId: address.pageId, title: label })),
-    ])
+    if ((media === 'refuse' || !resolvedBodyMediaMatches(media, body)) && (pictures.size || documents.size)) {
+      throw new EmailMediaError([
+        ...[...pictures.values()].map(({ source, label }) =>
+          ({ code: 'EMAIL_PICTURE_UNAVAILABLE' as const, attachmentId: source.attachmentId, title: label })),
+        ...[...documents.values()].map(({ address, label }) =>
+          ({ code: 'EMAIL_DOCUMENT_UNAVAILABLE' as const, pageId: address.pageId, title: label })),
+      ])
+    }
   }
-  const bodyMedia = media && format === 'markdown'
+  const bodyMedia = media && media !== 'refuse' && format === 'markdown'
     ? withBodyInlineBudget(media, signature?.inlineImages ?? []) : undefined
   const rendered = renderEmailBody(body, format, media === false ? false : bodyMedia)
   const inlineImages = [...signature?.inlineImages ?? [], ...bodyMedia?.inlineImages ?? []]
@@ -349,12 +338,15 @@ export const resolveMailboxSendSignature = async (
 export const signOutgoingMail = async (
   db: Db,
   input: Parameters<typeof resolveMailboxSendSignature>[1] & {
-    body: string; format?: EmailBodyFormat; teamId?: string | null; documentLinks?: EmailDocumentLinks
-    bodyMedia?: false; resolvedBodyMedia?: ResolvedEmailBodyMedia
+    body: string; format?: EmailBodyFormat; teamId?: string | null
+    documentLinks?: Pick<EmailDocumentLinks, 'findActive'>
+    mediaAuthority: EmailMediaAuthority; bodyMedia?: false; resolvedBodyMedia?: ResolvedEmailBodyMedia
   },
 ): Promise<SignedOutgoingMail> => {
+  const cached = input.resolvedBodyMedia
   const media = input.format === 'plain' || input.bodyMedia === false ? undefined
-    : input.resolvedBodyMedia ?? await resolveEmailBodyMedia(db, input)
+    : cached && resolvedBodyMediaMatches(cached, input.body, input) ? cached
+      : await resolveEmailBodyMedia(db, { ...input, authority: input.mediaAuthority })
   return appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input), input.format,
     input.bodyMedia === false ? false : media)
 }

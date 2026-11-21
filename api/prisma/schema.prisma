@@ -17918,7 +17918,7 @@ model EmailSignatureImage {
 model EmailBodyImage {
   id                    String   @id @default(uuid()) @db.Uuid
   organizationId        String   @map("organization_id") @db.Uuid
-  sourceAttachmentId    String   @map("source_attachment_id") @db.Uuid
+  sourceAttachmentId    String?  @map("source_attachment_id") @db.Uuid
   /// plain | play, enforced by a SQL CHECK.
   variant               String
   renditionAttachmentId String  @map("rendition_attachment_id") @db.Uuid
@@ -17931,7 +17931,7 @@ model EmailBodyImage {
   createdAt             DateTime @default(now()) @map("created_at")
 
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  sourceAttachment    Attachment   @relation("EmailBodyImageSource", fields: [sourceAttachmentId], references: [id], onDelete: NoAction)
+  sourceAttachment    Attachment?  @relation("EmailBodyImageSource", fields: [sourceAttachmentId], references: [id], onDelete: SetNull)
   renditionAttachment Attachment   @relation("EmailBodyImageRendition", fields: [renditionAttachmentId], references: [id], onDelete: NoAction)
 
   @@unique([organizationId, sourceAttachmentId, variant], map: "email_body_images_org_source_variant_key")

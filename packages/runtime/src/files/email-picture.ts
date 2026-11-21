@@ -16,10 +16,13 @@ export const renderEmailPicture = async (bytes: Buffer, mime: string, play: bool
   const source = sharp(bytes, { limitInputPixels: 40_000_000 })
   const meta = await source.metadata()
   if (meta.format !== FORMATS[mime] || !meta.width || !meta.height) return null
-  if (mime === 'image/gif' && !play) return { data: bytes, mime, width: meta.width, height: meta.height }
+  if (mime === 'image/gif' && !play && meta.width <= EMAIL_MEDIA_LIMITS.renditionWidth && meta.height <= 6000) {
+    return { data: bytes, mime, width: meta.width, height: meta.height }
+  }
 
   const output = mime === 'image/png' || meta.hasAlpha ? 'png' : 'jpeg'
-  const resized = source.autoOrient().resize({ width: EMAIL_MEDIA_LIMITS.renditionWidth, withoutEnlargement: true })
+  const resized = source.autoOrient().resize({ width: EMAIL_MEDIA_LIMITS.renditionWidth, height: 6000, fit: 'inside',
+    withoutEnlargement: true })
   const frame = play ? await resized.toBuffer({ resolveWithObject: true }) : null
   const pipeline = frame ? sharp(frame.data).composite([{
     input: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">'
