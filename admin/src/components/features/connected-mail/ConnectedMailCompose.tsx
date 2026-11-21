@@ -13,6 +13,7 @@ import {
 
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { EmailComposer } from '../../shared/email-composer/EmailComposer'
+import { useEmailComposerMedia } from '../comms/useEmailComposerMedia'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { ComposerAttachButton } from '../channels/DraftComposerAttachments'
 import { ComposerSignature } from '../email-signatures/ComposerSignature'
@@ -74,6 +75,7 @@ export const ConnectedMailCompose = ({
   replyTo, replyMode = 'sender', replyReference,
 }: ConnectedMailComposeProps) => {
   const { t } = useTranslation('mailConnections')
+  const media = useEmailComposerMedia()
   const { me } = useAuthSession()
   const principalScope = me ? `${me.user.id}:${me.context.organizationId}` : 'unresolved-session'
   const [activeGmailDraftId, setActiveGmailDraftId] = useState<string | undefined>(gmailDraftId)
@@ -440,13 +442,11 @@ export const ConnectedMailCompose = ({
     undoPending={undo.isPending}
   />
 
-  // A provider-owned Gmail draft is never an empty editable form. Its live
-  // content must arrive first, and a late refetch may not replace words the
-  // person has already started editing.
-  if (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) {
-    return <GmailDraftReadState failed={providerDraft.isError} onOpenSettings={onOpenSettings}
+  // Wait for the Gmail draft before showing editable fields.
+  if (existingProviderDraft && hydratedDraftRef.current !== activeGmailDraftId) return (
+    <GmailDraftReadState failed={providerDraft.isError} onOpenSettings={onOpenSettings}
       onRetry={() => void providerDraft.refetch()} />
-  }
+  )
   if (unsupportedProviderDraft && providerDraft.data) return <GmailUnsupportedDraftPanel
     attachments={providerDraft.data.attachments} reason={providerDraft.data.unsupportedReason}
   />
@@ -457,7 +457,6 @@ export const ConnectedMailCompose = ({
       <EmailComposer
         attachments={<ComposerAttachments attachments={files} disabled={composerLocked} />}
         body={{
-          // Gmail drafts are plain text both ways; a connected mailbox sends the formatting.
           format: address.source === 'gmail' ? 'plain' : 'rich',
           label: t('compose.message'),
           onChange: (body) => updateComposeDraft((value) => ({ ...value, body })),
@@ -474,13 +473,13 @@ export const ConnectedMailCompose = ({
           { key: 'subject', label: t('compose.subject'), value: draft.draft.subject,
             onChange: (subject) => updateComposeDraft((value) => ({ ...value, subject })) },
         ]}
+        media={address.source === 'mailbox' ? media : undefined}
         signature={<ComposerSignature
           accountId={`${address.source === 'mailbox' ? 'mailbox' : 'comms'}:${address.accountId}`}
           address={account.address}
           onChange={(includeSignature) => updateComposeDraft((value) => ({ ...value, includeSignature }))}
           value={draft.draft.includeSignature ?? null}
-        />}
-        testId="mail-compose"
+        />} testId="mail-compose"
       />
       {replyTo ? <p className="text-xs text-[color:var(--tx3)]">{t('compose.replyingTo', { sender: replyTo.from ?? t('compose.thisMessage') })}</p> : null}
       {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">{t('compose.deliveryCheck')} <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">{t('compose.retry')}</button></p> : null}

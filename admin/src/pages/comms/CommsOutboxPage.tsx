@@ -5,6 +5,8 @@ import { useLocation, useParams } from 'react-router-dom'
 
 import { CommsEndpointSignature } from '../../components/features/comms/CommsEndpointSignature'
 import { OutboxScreen } from '../../components/features/comms/outbox/OutboxScreen'
+import { outboxMediaProblem } from '../../components/features/comms/outbox/outbox-media-problem'
+import { useEmailComposerMedia } from '../../components/features/comms/useEmailComposerMedia'
 import {
   nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
   type OutboxItem, type OutboxRequest,
@@ -55,6 +57,7 @@ const requestsOf = (items: readonly OutboxItem[], waiting: readonly OutboxReques
  */
 export const CommsOutboxPage = () => {
   const { t } = useTranslation('commsOutbox')
+  const media = useEmailComposerMedia()
   const navigate = useOpenRoute()
   const { itemId } = useParams()
   const { search } = useLocation()
@@ -71,13 +74,13 @@ export const CommsOutboxPage = () => {
   const sendBack = useSendBackOutboxItem()
   const [justSent, setJustSent] = useState<{ forId: string; name: string } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const [problem, setProblem] = useState<{ id: string; key: string } | null>(null)
+  const [problem, setProblem] = useState<{ id: string; error: unknown } | null>(null)
   /** A refused save or answer stays on its message, saying why. */
   const refuse = (id: string, error: unknown) => {
     const key = problemKey(error)
     // Somebody else changed it: the draft gives way to their version, never merged over it.
     if (key === 'problem.conflict') drafts.forget(id)
-    setProblem({ id, key })
+    setProblem({ id, error })
   }
   const drafts = useOutboxDrafts(refuse)
   const items = [...listed, ...(opened.data && !listed.some((item) => item.id === opened.data.id)
@@ -145,10 +148,13 @@ export const CommsOutboxPage = () => {
       items={items}
       justSent={justSent && justSent.forId === itemId ? justSent.name : undefined}
       loading={list.isPending}
+      media={media}
       now={Date.now()}
       onBack={() => void navigate(outboxPath(criteria))}
       onClearRequest={() => void navigate(outboxPath({ view: criteria.view }))}
-      problem={problem && problem.id === itemId ? t(problem.key) : undefined}
+      problem={problem && problem.id === itemId
+        ? outboxMediaProblem(problem.error, items.find((item) => item.id === itemId)?.message.body ?? '', t)
+          ?? t(problemKey(problem.error)) : undefined}
       requests={requestsOf(items, summary.data?.requests ?? [])}
       selectedId={itemId}
       senders={senders}

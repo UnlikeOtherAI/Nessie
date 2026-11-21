@@ -5,6 +5,7 @@ import type { UseDraftResult } from '../../../navigation/useDraft'
 import { Dialog } from '../../shared/Dialog'
 import { MailDraftForm } from '../channels/MailDraftForm'
 import type { ReplyDraft } from './reply-draft-state'
+import { useEmailComposerMedia } from './useEmailComposerMedia'
 
 /** The email widget owns immediate persistence of its edits and dismissal. */
 export const CommsEmailDraftDialog = ({ draft, open, pending, error, attachments, signature, onClose, onSend }: {
@@ -15,12 +16,13 @@ export const CommsEmailDraftDialog = ({ draft, open, pending, error, attachments
   onClose: () => void; onSend: (email: CommsEmailDraft) => void
 }) => {
   const { t } = useTranslation('comms')
+  const media = useEmailComposerMedia()
   const email = draft.draft.aiEmail
   return <Dialog open={open && Boolean(email)} size="lg" title={t('composer.emailDraft')}
     onClose={() => { void draft.flush(); onClose() }}>
     <MailDraftForm draft={email ? { ...email, text: email.body } : undefined}
       attachments={attachments} loading={false} failed={false} pending={pending} error={error}
-      signature={signature}
+      media={media} signature={signature}
       onBodyChange={(body) => {
         draft.setDraft((current) => ({ ...current,
           aiEmail: current.aiEmail ? { ...current.aiEmail, body } : undefined }))

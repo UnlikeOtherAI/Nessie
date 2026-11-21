@@ -6,7 +6,7 @@ import { OUTBOX_LIMITS } from '@nessie/schemas'
 import { Switch } from '../../../primitives/Switch'
 import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { EmailComposer } from '../../../shared/email-composer/EmailComposer'
+import { EmailComposer, type EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
   messageEdited, outboxAddressFields, outboxSelectedSender, SMS_SEGMENT,
@@ -22,9 +22,10 @@ import {
  * anything first — and a changed message says so and offers the agent's
  * version back. Once answered it is read-only.
  */
-export const OutboxMessageEditor = ({ editable, item, onChange, senders, signature }: {
+export const OutboxMessageEditor = ({ editable, item, media, onChange, senders, signature }: {
   editable: boolean
   item: OutboxItem
+  media?: EmailComposerMedia
   onChange: (message: OutboxMessage) => void
   senders?: readonly OutboxEmailSender[]
   /** The signature the person pressing Send signs with (`OutboxSignature`). */
@@ -75,7 +76,7 @@ export const OutboxMessageEditor = ({ editable, item, onChange, senders, signatu
       ) : null}
       <div className="mt-2">
         {email ? (
-          <OutboxEmail editable={editable} item={item} onChange={onChange} senders={senders}
+          <OutboxEmail editable={editable} item={item} media={media} onChange={onChange} senders={senders}
             signature={signature} who={who} />
         ) : (
           <OutboxText editable={editable} item={item} onChange={onChange} who={who} />
@@ -90,7 +91,8 @@ type PartProps = { editable: boolean; item: OutboxItem; onChange: (message: Outb
 const recipientLine = (item: OutboxItem, who: string) =>
   `${who}${item.recipient.business ? ` · ${item.recipient.business}` : ''}`
 
-const OutboxEmail = ({ editable, item, onChange, senders, signature, who }: PartProps & {
+const OutboxEmail = ({ editable, item, media, onChange, senders, signature, who }: PartProps & {
+  media?: EmailComposerMedia
   senders?: readonly OutboxEmailSender[]
   signature?: ReactNode
 }) => {
@@ -105,6 +107,7 @@ const OutboxEmail = ({ editable, item, onChange, senders, signature, who }: Part
   const originalRecipient = to === item.recipient.address
   return (
     <EmailComposer
+      media={media}
       body={{
         label: t('message.body'),
         onChange: editable ? (body) => onChange({ ...item.message, body }) : undefined,

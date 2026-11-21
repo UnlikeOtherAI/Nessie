@@ -63,19 +63,20 @@ const withDom = <T>(run: () => T): T => {
 }
 
 let Editor: typeof EditorType
-let extensions: () => ReturnType<typeof import('../src/components/shared/markdown-editor/MarkdownEditor.js').createMarkdownEditorExtensions>
+let extensions: typeof import('../src/components/shared/markdown-editor/MarkdownEditor.js').createMarkdownEditorExtensions
 let serialize: typeof import('../src/components/shared/markdown-editor/markdown-editor-upload.js').serializeEditorMarkdown
 
 before(async () => {
   Editor = (await import('@tiptap/core')).Editor
   const editorModule = await import('../src/components/shared/markdown-editor/MarkdownEditor.js')
-  extensions = () => editorModule.createMarkdownEditorExtensions({ placeholder: '' })
+  extensions = editorModule.createMarkdownEditorExtensions
   serialize = (await import('../src/components/shared/markdown-editor/markdown-editor-upload.js')).serializeEditorMarkdown
 })
 
-const withEditor = <T>(markdown: string, read: (editor: EditorType) => T): T =>
+const withEditor = <T>(markdown: string, read: (editor: EditorType) => T, media = false): T =>
   withDom(() => {
-    const editor = new Editor({ content: markdown, contentType: 'markdown', extensions: extensions() })
+    const editor = new Editor({ content: markdown, contentType: 'markdown',
+      extensions: extensions({ pictureControls: media, documentCards: media }) })
     try {
       return read(editor)
     } finally {
@@ -139,4 +140,30 @@ test('an upload placeholder is never content', () => {
 
 test('the empty field is the empty string', () => {
   assert.equal(roundTrip(''), '')
+})
+
+const DOCUMENT = '/documents/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222'
+
+test('rich email media round-trips in the actual editor schema', () => {
+  const fixtures = [
+    `![Description](${ATTACHMENT})`,
+    `![Description](${ATTACHMENT}#play)`,
+    `[![Description](${ATTACHMENT})](https://example.com)`,
+    `[![Description](${ATTACHMENT}#play)](http://example.com)`,
+    `[![Description](${ATTACHMENT}#play)](${DOCUMENT})`,
+    `[![Description](${ATTACHMENT})](mailto:sales@example.com)`,
+    `[![Description](${ATTACHMENT})](tel:+44123456789)`,
+    `[Trade list](${DOCUMENT})`,
+    `See [the trade list](${DOCUMENT}) for prices.`,
+    `Before ![Description](${ATTACHMENT}) after`,
+  ]
+  for (const fixture of fixtures) {
+    withEditor(fixture, (editor) => assert.equal(serialize(editor), fixture), true)
+  }
+  withEditor(`[Trade list](${DOCUMENT})`, (editor) => {
+    assert.equal(editor.getJSON().content?.[0]?.type, 'emailDocument')
+  }, true)
+  withEditor(`See [the trade list](${DOCUMENT}) for prices.`, (editor) => {
+    assert.equal(editor.getJSON().content?.[0]?.type, 'paragraph')
+  }, true)
 })

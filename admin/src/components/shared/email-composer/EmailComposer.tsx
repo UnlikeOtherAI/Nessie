@@ -1,7 +1,19 @@
 import { useId, useState, type ReactNode } from 'react'
+import { parseEmailDocumentAddress, parseEmailPictureSource } from '@nessie/schemas'
 
 import { MarkdownEditor } from '../markdown-editor/MarkdownEditor'
+import { MarkdownDocumentCard } from '../markdown-editor/MarkdownDocumentCard'
+import { MarkdownPicture } from '../markdown-editor/MarkdownPicture'
 import { MessageMarkdown } from '../MessageMarkdown'
+import { EmailMediaInsert } from './EmailMediaInsert'
+import type { EmailComposerMedia } from './email-composer-media'
+
+export type { EmailComposerMedia } from './email-composer-media'
+
+const readPicture = ({ src, alt }: { src?: string; alt?: string }) =>
+  src && parseEmailPictureSource(src) ? <MarkdownPicture alt={alt} src={src} /> : undefined
+const readDocument = ({ href, text }: { href: string; text: string }) =>
+  parseEmailDocumentAddress(href) ? <MarkdownDocumentCard href={href} title={text} /> : undefined
 
 /**
  * One line of the letter's head: From, To, Cc, Bcc or the subject. With
@@ -58,7 +70,7 @@ export type EmailComposerBody = {
  * shorter than a real email and grows with it.
  */
 export const EmailComposer = ({
-  attachments, body, cc, disabled = false, fields, signature, testId,
+  attachments, body, cc, disabled = false, fields, media, signature, testId,
 }: {
   /** Files going with the email, drawn inside the frame under the signature. */
   attachments?: ReactNode
@@ -67,6 +79,8 @@ export const EmailComposer = ({
   cc?: EmailComposerField
   disabled?: boolean
   fields: readonly EmailComposerField[]
+  /** Enables Picture, Video and Document in an editable rich body. */
+  media?: EmailComposerMedia
   /** The signature block (`ComposerSignature`), drawn under the body as it will be sent. */
   signature?: ReactNode
   testId?: string
@@ -103,12 +117,15 @@ export const EmailComposer = ({
           <div className="email-composer-read" aria-label={body.label} role="document">
             {format === 'rich' && body.value.trim() ? (
               <div className="kb-prose">
-                <MessageMarkdown renderInlineText={(text) => text}>{body.value}</MessageMarkdown>
+                <MessageMarkdown renderImage={readPicture} renderInlineText={(text) => text}
+                  renderStandaloneLink={readDocument}>
+                  {body.value}
+                </MessageMarkdown>
               </div>
             ) : <p className="whitespace-pre-wrap">{body.value}</p>}
           </div>
         ) : format === 'rich' ? (
-          <RichBody body={body} disabled={disabled} />
+          <RichBody body={body} disabled={disabled} media={media} />
         ) : (
           <textarea
             aria-label={body.label}
@@ -129,7 +146,9 @@ export const EmailComposer = ({
   )
 }
 
-const RichBody = ({ body, disabled }: { body: EmailComposerBody; disabled: boolean }) => {
+const RichBody = ({ body, disabled, media }: {
+  body: EmailComposerBody; disabled: boolean; media?: EmailComposerMedia
+}) => {
   const normalize = body.normalize
   // What the editor last wrote, in its own spelling; shown while the stored value is still its normalized form.
   const [written, setWritten] = useState(body.value)
@@ -138,11 +157,15 @@ const RichBody = ({ body, disabled }: { body: EmailComposerBody; disabled: boole
     <MarkdownEditor
       ariaLabel={body.label}
       disabled={disabled}
+      documentCards={Boolean(media)}
       onChange={(markdown) => {
         setWritten(markdown)
         body.onChange?.(normalize ? normalize(markdown) : markdown)
       }}
+      onUploadImage={media?.uploadPicture}
+      pictureControls={Boolean(media)}
       placeholder={body.placeholder}
+      renderInsertControls={media ? (editor) => <EmailMediaInsert editor={editor} media={media} /> : undefined}
       value={value}
     />
   )

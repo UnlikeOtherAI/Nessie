@@ -5,6 +5,7 @@ import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../../../../navigation/useOptionalColumnFit'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import type { EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
 import {
   inboxColumnWidths, QUEUE_AND_READER_MIN, QUEUE_WIDTH, QUEUE_WIDTH_KEY, storedColumnWidth,
 } from '../inbox-columns'
@@ -21,7 +22,7 @@ import {
  * never moves the reader.
  */
 export const OutboxScreen = ({
-  actionsFor, busyId, criteria, items, justSent, loading = false, now, onBack, onClearRequest, problem, requests,
+  actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, problem, requests,
   selectedId, senders, signatureFor, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
@@ -34,6 +35,7 @@ export const OutboxScreen = ({
   justSent?: string
   /** The list has not answered yet. */
   loading?: boolean
+  media?: EmailComposerMedia
   now: number
   /** Back from a message to its list, where the two do not fit side by side. */
   onBack: () => void
@@ -98,6 +100,7 @@ export const OutboxScreen = ({
             item={selected}
             justSent={justSent}
             key={selected.id}
+            media={media}
             now={now}
             othersWaiting={othersWaiting}
             problem={problem}

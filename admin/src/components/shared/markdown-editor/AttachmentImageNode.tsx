@@ -2,12 +2,17 @@ import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { mergeAttributes, Node } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
+import { NodeSelection } from '@tiptap/pm/state'
+import { formatEmailPictureSource, parseEmailPictureSource } from '@nessie/schemas'
 import {
   NodeViewWrapper,
   ReactNodeViewRenderer,
   type ReactNodeViewProps,
 } from '@tiptap/react'
 import { AuthedAttachmentImage, isInlineAttachmentSrc } from '../AuthedAttachmentImage'
+import { MarkdownPicture } from './MarkdownPicture'
+import { PictureControls } from './PictureControls'
+import { markdownDestination, markdownLabel, pictureLink } from './markdown-media'
 import {
   UPLOAD_PLACEHOLDER_NODE,
   type UploadProgressStore,
@@ -19,18 +24,40 @@ import {
  * never becomes an `<img src>`. Any other URL renders as a plain image, as it
  * would in chat.
  */
-const AttachmentImageView = ({ node, selected }: ReactNodeViewProps) => {
+const AttachmentImageView = ({ deleteNode, editor, extension, getPos, node, selected }: ReactNodeViewProps) => {
   const src = typeof node.attrs.src === 'string' ? node.attrs.src : ''
   const alt = typeof node.attrs.alt === 'string' ? node.attrs.alt : undefined
+  const rich = extension.options.inline === true
+  const picture = rich ? parseEmailPictureSource(src) : null
+  const showControls = rich && selected && editor.isEditable
+  const editPicture = (attributes: Record<string, unknown>) => {
+    editor.commands.command(({ tr }) => {
+      const pos = getPos()
+      if (typeof pos !== 'number') return false
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...attributes })
+      tr.setSelection(NodeSelection.create(tr.doc, pos))
+      return true
+    })
+  }
   return (
     <NodeViewWrapper
-      className="admin-markdown-editor-image"
+      as={rich ? 'span' : 'div'}
+      className={rich ? 'inline-block max-w-full align-middle' : 'admin-markdown-editor-image'}
       data-drag-handle=""
       data-selected={selected ? 'true' : undefined}
     >
-      {isInlineAttachmentSrc(src)
+      {picture ? <MarkdownPicture alt={alt} selected={selected} src={src} /> : isInlineAttachmentSrc(src)
         ? <AuthedAttachmentImage alt={alt} src={src} />
-        : <img alt={alt ?? ''} src={src} />}
+        : rich ? alt : <img alt={alt ?? ''} src={src} />}
+      {showControls ? (
+        <PictureControls alt={alt ?? ''} canPlay={Boolean(picture)} href={node.attrs.href ?? ''}
+          onAlt={(value) => editPicture({ alt: value })}
+          onLink={(href) => editPicture({ href })}
+          onPlay={() => picture && editPicture({ src: formatEmailPictureSource({
+            ...picture, variant: picture.variant === 'play' ? 'plain' : 'play',
+          }) })}
+          onRemove={deleteNode} play={picture?.variant === 'play'} />
+      ) : null}
     </NodeViewWrapper>
   )
 }
@@ -44,6 +71,25 @@ export const AttachmentImage = Image.extend({
     return ReactNodeViewRenderer(AttachmentImageView)
   },
 })
+
+export const RichAttachmentImage = AttachmentImage.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      href: {
+        default: null,
+        parseHTML: (element) => pictureLink(element.getAttribute('data-picture-link') ?? ''),
+        renderHTML: ({ href }) => href ? { 'data-picture-link': href } : {},
+      },
+    }
+  },
+
+  renderMarkdown(node) {
+    const { alt = '', href, src = '', title } = node.attrs ?? {}
+    const image = `![${markdownLabel(alt ?? '')}](${markdownDestination(src)}${title ? ` "${title}"` : ''})`
+    return href ? `[${image}](${markdownDestination(href)})` : image
+  },
+}).configure({ inline: true })
 
 type UploadPlaceholderOptions = { store: UploadProgressStore | null }
 

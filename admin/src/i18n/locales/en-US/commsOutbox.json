@@ -132,7 +132,26 @@
     "every_one": "Also use this note for the {{count}} other message waiting from this request",
     "every_other": "Also use this note for the {{count}} other messages waiting from this request"
   },
+  "documentShares": {
+    "willShare_one": "Sending shares {{count}} document by link. Anyone with the link can open {{names}}.",
+    "willShare_other": "Sending shares {{count}} documents by link. Anyone with the links can open {{names}}.",
+    "blocked_one": "You can’t share {{names}}. Send and Schedule are unavailable until you remove the document or someone shares it.",
+    "blocked_other": "You can’t share {{names}}. Send and Schedule are unavailable until you remove the documents or someone shares them.",
+    "checking": "Checking who can open the linked documents…"
+  },
+  "media": {
+    "picture": "the picture",
+    "document": "the document",
+    "EMAIL_PICTURE_UNAVAILABLE": "The picture “{{name}}” is no longer available.",
+    "EMAIL_PICTURE_UNSUPPORTED": "The picture “{{name}}” must be a PNG, JPEG, GIF or WebP.",
+    "EMAIL_PICTURE_TOO_LARGE": "The picture “{{name}}” is too large. Choose a smaller picture.",
+    "EMAIL_MEDIA_LIMIT": "Adding “{{name}}” exceeds the limit of 10 pictures and 10 documents per email.",
+    "EMAIL_DOCUMENT_UNAVAILABLE": "The document “{{name}}” is no longer available.",
+    "EMAIL_DOCUMENT_NOT_SHAREABLE": "The document “{{name}}” can’t be shared by link.",
+    "EMAIL_DOCUMENT_NOT_SHARED": "Share “{{name}}” by link in Documents or remove it before sending."
+  },
   "failure": {
+    "media": "A picture or linked document is no longer available.",
     "credits": "The team has run out of text credits.",
     "address": "The address or number cannot be sent to.",
     "held": "This number already has a conversation that is not yours to answer. Open it from the Inbox instead.",
