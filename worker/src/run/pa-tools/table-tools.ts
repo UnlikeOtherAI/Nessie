@@ -67,7 +67,7 @@ const runCall = async (
   stampTableReads(context, plan.reads)
   const outcome = await runTableTool(deps, viewer, call, {
     answerLimit: AGENT_ANSWER_LIMIT, timeZone: TABLE_TOOL_TIME_ZONE,
-    transfer: { importSource: (request) => resolveRunImportSource(context, request),
+    transfer: { origin: context.actorContext, importSource: (request) => resolveRunImportSource(context, request),
       roomProjectId: context.channel.projectId ?? null },
   })
   stampTableReads(context, outcome.reads)

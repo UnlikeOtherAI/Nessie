@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 
 import {
-  type TableColumnDefinition, type TableImport, type TableImportMappingEntry,
+  captureActorAuthorityReference, type AuthorizedActionContext, type TableColumnDefinition,
+  type TableImport, type TableImportMappingEntry,
   type TeamDataImportJobActor,
 } from '@nessie/schemas'
 
@@ -24,6 +25,7 @@ import { importView, insertImport, type ImportMapping } from './store.js'
 // docs/plans/2026-11-17-team-databases/data-and-queries.md → "Import"
 
 export type StartImportInput = {
+  origin?: AuthorizedActionContext
   source: TableImportSource
   /** A workbook's sheet; its first when absent. */
   sheet?: string
@@ -168,7 +170,13 @@ export const startImport = async (
     rowsTotal: scan.rowCount, rowsDone: 0, rowsSkipped: 0, skipped: [],
     createdBy: tableActorRef(viewer.actor), createdAt: at,
   }
-  await inTeamDatabase(deps, viewer, 'write', ({ client }) => insertImport(client, record, actor))
+  const origin = input.origin ? captureActorAuthorityReference(input.origin) : null
+  if (origin && input.origin) {
+    origin.tenant.projectId = input.origin.tenant.projectId
+    const { channelId, agentId, toolId } = input.origin.actionContext
+    Object.assign(origin.actionContext, { channelId, agentId, toolId })
+  }
+  await inTeamDatabase(deps, viewer, 'write', ({ client }) => insertImport(client, record, actor, origin))
   try {
     await inTeamDatabase(deps, viewer, 'write', session => dispatchTableImports(deps, session, record.id))
   } catch {

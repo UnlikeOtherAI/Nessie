@@ -2,9 +2,9 @@ import {
   TABLE_FIXED_LIMITS, type TableImport, type TableImportSkippedRow, type TableRefusalCode, type TableRowValues,
 } from '@nessie/schemas'
 
-import { touchTable } from '../catalog/bookkeeping.js'
+import { lockTableRow, touchTable } from '../catalog/bookkeeping.js'
 import {
-  inTeamDatabase, loadDeletedReadableTable, loadReadableTable, lockedTable, nowOf,
+  inTeamDatabase, loadDeletedReadableTable, loadReadableTable, nowOf,
 } from '../catalog/load.js'
 import { notAvailable, refuse } from '../catalog/refusal.js'
 import { assertTeamDatabaseHasRoom } from '../connections/index.js'
@@ -28,6 +28,7 @@ import { importView, recordProgress, selectImport, type ImportRecord } from './s
 /** Refusals a later attempt can get past: the queue retries the job. */
 const TRANSIENT = new Set<TableRefusalCode>(['database_being_created', 'database_unavailable', 'database_moving', 'busy'])
 
+type Admit = (record: ImportRecord) => Promise<() => Promise<TableViewer>>
 type Batch = { number: number; cells: readonly TableImportCell[] }[]
 
 const FINISHED = new Set(['done', 'failed'])
@@ -76,12 +77,19 @@ const mappedColumns = (record: ImportRecord, catalog: TableCatalog) => record.ma
  * is no longer where this worker read it.
  */
 const commitBatch = async (
-  deps: TeamDataDeps, viewer: TableViewer, importId: string, expectedDone: number, batch: Batch,
+  deps: TeamDataDeps, viewer: TableViewer, initial: ImportRecord, expectedDone: number, batch: Batch,
+  admission?: () => Promise<TableViewer>,
 ): Promise<boolean> => inTeamDatabase(deps, viewer, 'write', async (session) => {
   const { client } = session
-  const record = await selectImport(client, importId, { lock: true })
-  if (!record || FINISHED.has(record.state) || record.rowsDone !== expectedDone) return false
-  const catalog = await lockedTable(session, viewer, record.tableId)
+  // Permanent purge locks the parent table before cascading to its imports.
+  await lockTableRow(client, initial.tableId)
+  const record = await selectImport(client, initial.id, { lock: true })
+  if (!record || record.tableId !== initial.tableId || FINISHED.has(record.state) || record.rowsDone !== expectedDone) {
+    return false
+  }
+  if (admission) viewer = await admission()
+  const catalog = await loadReadableTable(session, viewer, record.tableId)
+  if (record.execution && record.execution.projectId !== catalog.table.projectId) throw notAvailable()
   const columns = mappedColumns(record, catalog)
   await assertTeamDatabaseHasRoom(deps.teamData, session, deps.now)
   const at = nowOf(deps)
@@ -119,10 +127,13 @@ const commitBatch = async (
 
 /** The import's one history entry, and its end state, under the import's lock. */
 const finish = async (
-  deps: TeamDataDeps, viewer: TableViewer, importId: string, failure: TeamDataRefusalError | null,
+  deps: TeamDataDeps, viewer: TableViewer, initial: ImportRecord, failure: TeamDataRefusalError | null,
+  admission?: () => Promise<TableViewer>,
 ): Promise<void> => inTeamDatabase(deps, viewer, 'write', async ({ client }) => {
-  const record = await selectImport(client, importId, { lock: true })
-  if (!record || FINISHED.has(record.state)) return
+  await lockTableRow(client, initial.tableId)
+  const record = await selectImport(client, initial.id, { lock: true })
+  if (!record || record.tableId !== initial.tableId || FINISHED.has(record.state)) return
+  if (admission) viewer = await admission()
   const at = nowOf(deps)
   const inserted = record.rowsDone - record.rowsSkipped
   if (inserted > 0) {
@@ -134,7 +145,7 @@ const finish = async (
 
 /** Read every row past `rowsDone` and commit them in batches; false when another worker took over. */
 const insertAll = async (
-  deps: TeamDataDeps, viewer: TableViewer, record: ImportRecord, source: TableImportSource,
+  deps: TeamDataDeps, viewer: TableViewer, record: ImportRecord, source: TableImportSource, admit?: Admit,
 ): Promise<boolean> => {
   let position = 0
   let done = record.rowsDone
@@ -144,11 +155,11 @@ const insertAll = async (
     if (position <= done) continue
     batch.push(row)
     if (batch.length < TABLE_FIXED_LIMITS.importBatchRows) continue
-    if (!(await commitBatch(deps, viewer, record.id, done, batch))) return false
+    if (!(await commitBatch(deps, viewer, record, done, batch, await admit?.(record)))) return false
     done += batch.length
     batch = []
   }
-  if (batch.length > 0 && !(await commitBatch(deps, viewer, record.id, done, batch))) return false
+  if (batch.length > 0) return commitBatch(deps, viewer, record, done, batch, await admit?.(record))
   return true
 }
 
@@ -162,6 +173,7 @@ const insertAll = async (
 export const runImportJob = async (
   deps: TeamDataDeps, viewer: TableViewer, input: {
     importId: string
+    admit?: Admit
     openSource: (reference: TableImportSourceReference) => Promise<TableImportSource>
   },
 ): Promise<TableImport | null> => {
@@ -169,11 +181,16 @@ export const runImportJob = async (
   if (!record) return null
   if (!FINISHED.has(record.state)) {
     try {
+      const initial = await input.admit?.(record)
+      if (initial) viewer = await initial()
       const source = await input.openSource(record.source)
-      if (await insertAll(deps, viewer, record, source)) await finish(deps, viewer, record.id, null)
+      if (await insertAll(deps, viewer, record, source, input.admit)) {
+        const final = await input.admit?.(record)
+        await finish(deps, viewer, record, null, final)
+      }
     } catch (error) {
       if (!isTeamDataRefusal(error) || TRANSIENT.has(error.code)) throw error
-      await finish(deps, viewer, record.id, error)
+      await finish(deps, viewer, record, error)
     }
   }
   return inTeamDatabase(deps, viewer, 'read', async ({ client }) => {

@@ -113,8 +113,16 @@ const FORMAT_3: TeamDataFormatMigration = {
   ],
 }
 
+// The actor and its original grant outlive dispatch and queue retention. Historical
+// unrecorded grants stay null; neither user ids nor a later login can reconstruct them.
+const FORMAT_4: TeamDataFormatMigration = {
+  version: 4,
+  minReaderVersion: 1,
+  statements: ['ALTER TABLE td.imports ADD COLUMN execution_actor jsonb'],
+}
+
 /** Every step, in order. Append only. */
-export const TEAM_DATA_FORMAT_MIGRATIONS: readonly TeamDataFormatMigration[] = [FORMAT_1, FORMAT_2, FORMAT_3]
+export const TEAM_DATA_FORMAT_MIGRATIONS: readonly TeamDataFormatMigration[] = [FORMAT_1, FORMAT_2, FORMAT_3, FORMAT_4]
 
 /** The format this build writes and reads. */
 export const TEAM_DATA_FORMAT_VERSION = TEAM_DATA_FORMAT_MIGRATIONS.at(-1)?.version ?? 0

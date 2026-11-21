@@ -59,7 +59,7 @@ export const registerTableTransferRoutes = (
     try {
       const file = await resolveTableImportSource(source, call.actor, call.teamId, body.source)
       const started = await startImport(call.teamData, call.viewer, {
-        source: file, mapping: body.mapping,
+        origin: call.actor, source: file, mapping: body.mapping,
         ...(body.source.sheet !== undefined ? { sheet: body.source.sheet } : {}),
         ...(body.source.firstRowIsHeadings !== undefined
           ? { firstRowIsHeadings: body.source.firstRowIsHeadings } : {}),
