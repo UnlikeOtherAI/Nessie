@@ -3,7 +3,7 @@ import type { TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { blockWorkflowStepRun, cancelWorkflowRun, unblockWorkflowStepRun } from '../../../api/src/services/workflow-run-controls.js'
 import { executeWorkflowRun } from '../../src/control/workflows.js'
-import { allocateExecutionEnvironmentInstance } from '../../src/control/execution.js'
+import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from '../../src/control/execution.js'
 import { reconcileAllocatedWorkflowStep } from '../../src/control/execution/workflow-continuation.js'
 import { finishWorkflowStepRun } from '../../src/run/workflow-step-finish.js'
 import { ensureWorkflowStepRuns, loadWorkflowGraph } from '../../src/run/workflows.js'
@@ -130,7 +130,7 @@ runDatabaseTest('terminal failure, trigger, push and origin card all survive the
   assert.deepEqual(await delivery(), [1, 1, 1])
 })
 
-runDatabaseTest('a committed provider receipt completes its parent after the allocating worker stops', async (t) => {
+runDatabaseTest('a stale allocator preserves the winning ready receipt after termination commits', async (t) => {
   process.env.NESSIE_MODE = 'local'
   const { prisma, execute, run, seed } = await fixture(t, id => [launch(id), transform('next')])
   await execute()
@@ -147,6 +147,22 @@ runDatabaseTest('a committed provider receipt completes its parent after the all
       return query(args)
     },
   } } })
+  const entered = Promise.withResolvers<void>()
+  const release = Promise.withResolvers<void>()
+  const stale = allocateExecutionEnvironmentInstance(prisma, {
+    instanceId: instance.id, runnerLabelPrefix: prefix,
+    commandRunner: async (_command, args) => {
+      if (args[0] === 'run') {
+        entered.resolve()
+        await release.promise
+        return { stdout: 'synthetic-container', stderr: '' }
+      }
+      return { stdout: args[0] === 'inspect' ? '{"Running":true}' : '', stderr: '' }
+    },
+  })
+  t.after(async () => { release.resolve(); await stale.catch(() => undefined) })
+  await Promise.race([entered.promise, stale.then(() => { throw new Error('First worker never reached the provider') })])
+  await prisma.executionLease.updateMany({ where: { instanceId: instance.id }, data: { expiresAt: new Date(0) } })
   const commands: string[] = []
   await assert.rejects(allocateExecutionEnvironmentInstance(interrupted as unknown as PrismaClient, {
     instanceId: instance.id, runnerLabelPrefix: prefix,
@@ -160,6 +176,15 @@ runDatabaseTest('a committed provider receipt completes its parent after the all
   assert.equal((await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: stepId } })).status, 'running')
   const receipt = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: 'workflow-environment-settle:' + instance.id } })
   assert.equal(receipt.topic, 'workflow.environment.settle')
+  await assert.rejects(terminateExecutionEnvironmentInstance(interrupted as unknown as PrismaClient, instance.id, {
+    commandRunner: async () => ({ stdout: '', stderr: '' }),
+  }), /Worker stopped/)
+  assert.equal((await prisma.executionEnvironmentInstance.findUniqueOrThrow({ where: { id: instance.id } })).status, 'terminated')
+  release.resolve()
+  assert.equal(await stale, false)
+  const step = await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: stepId } })
+  assert.equal(step.status, 'completed')
+  assert.equal((step.output as { status: string }).status, 'ready')
   await reconcileAllocatedWorkflowStep(prisma, instance.id)
   await reconcileAllocatedWorkflowStep(prisma, instance.id)
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `workflow-run:continue:${run.id}:${stepId}` } }), 1)
