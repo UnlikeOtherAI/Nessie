@@ -26,7 +26,8 @@ export const listTaskSetsForActor = async (
   const backward = options.direction === 'backward'
   const compare = backward ? 'gt' : 'lt'
   const where: Prisma.TaskSetWhereInput = {
-    organizationId: actor.tenant.organizationId, ownerUserId: userId, ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)),
+    organizationId: actor.tenant.organizationId, ownerUserId: userId,
+    ...taskSetInTeamWhere(selectedTeamIdOf(actor.tenant)),
     ...(options.status ? { status: options.status } : {}),
     ...(cursor ? { OR: [
       { createdAt: { [compare]: cursor.createdAt } },
