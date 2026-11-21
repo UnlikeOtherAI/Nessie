@@ -16,7 +16,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Kanavan lisääminen vaatii organisaation omistajan tai ylläpitäjän.",
+      "Tiimin jäsenet voivat lisätä sähköpostikanavan hallitsemalleen osoitteelle. Muiden kanavatyyppien lisääminen edellyttää organisaation omistajaa tai ylläpitäjää.",
       "Facebookia ja Instagramia varten: Facebook-sivu, jota hallinnoit Viestit-tehtävällä, ja Instagramia varten sivuun linkitetty ammattitili.",
       "Sähköpostia varten: jaettu tiimin osoite, joka on yhdistetty kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Vastaa jaettuun sähköpostiosoitteeseen",
     "steps": [
+      "Valitse kanavaa lisätessä Sähköposti ja yhdistä hallitsemasi osoite. Käytä Gmailille sovellussalasanaa. Uutta kanavaa voivat lukea vain henkilöt, joille annat käyttöoikeuden.",
       "Paina kohdassa <strong>Lisää kanava</strong> <strong>Sähköposti</strong>-kohdan <strong>Valitse postilaatikko</strong> -painiketta, valitse tiimin postilaatikko ja paina <strong>Lisää postilaatikko</strong>. Kaikki tiimissä voivat sen jälkeen lukea sen jaetut viestit.",
       "Kanava alkaa tilassa <strong>Vain luku</strong>. Kun mikään muu ei enää vastaa tältä osoitteelta, täytä <strong>Aloita lähettäminen Nessiestä</strong> ja paina <strong>Aktivoi lähettäminen</strong>.",
       "Kohdassa <strong>Lukee saapuvan postin nimissä</strong> valitse joku, joka pysyy tiimissä; Nessie lukee postilaatikon hänen käyttöoikeuksillaan."

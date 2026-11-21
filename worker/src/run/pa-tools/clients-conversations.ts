@@ -80,15 +80,16 @@ export const agentClientChannels = async (
   context: BuiltinToolRuntimeContext,
   access: CommsAgentChannelAccess = 'write',
 ): Promise<AgentClientChannel[]> => {
+  const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+    ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
+      organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
   const listed = await listAgentClientChannels(context.prisma, {
     organizationId: context.channel.organizationId,
     teamId: resolveRunTeamId(context),
     agentId: context.agentId,
+    ...(binding ? { boundEndpointId: binding.endpointId } : {}),
   })
   const candidates = access === 'read' ? listed : listed.filter((channel) => channel.mode !== 'read')
-  const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
-    ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
-      organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
   const channels: AgentClientChannel[] = []
   for (const channel of candidates) {
     try {

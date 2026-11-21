@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Add an email channel you control in Clients",
+  "changes": [
+    "Team members can connect an email address from Add channel. The people you give access can read its conversations.",
+    "Gmail setup for a member’s Clients channel uses an app password."
+  ]
+}

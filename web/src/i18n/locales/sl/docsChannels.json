@@ -16,7 +16,7 @@
   "before": {
     "title": "Preden začnete",
     "items": [
-      "Dodajanje kanala zahteva lastnika ali skrbnika organizacije.",
+      "Člani ekipe lahko dodajo e-poštni kanal za naslov, ki ga upravljajo. Druge vrste kanalov lahko doda lastnik ali skrbnik organizacije.",
       "Za Facebook in Instagram: stran na Facebooku, ki jo upravljate z nalogo Sporočila, in za Instagram poslovni račun, povezan s to stranjo.",
       "Za e-pošto: skupni naslov ekipe, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Odgovarjajte na skupni e-poštni naslov",
     "steps": [
+      "Pri dodajanju kanala izberite E-pošta in povežite naslov, ki ga upravljate. Za Gmail uporabite geslo za aplikacijo. Novi kanal lahko berejo le osebe, ki jim omogočite dostop.",
       "V <strong>Dodaj kanal</strong> pritisnite <strong>Izberi poštni predal</strong> pri <strong>E-pošti</strong>, izberite poštni predal ekipe in pritisnite <strong>Dodaj poštni predal</strong>. Vsi v ekipi lahko nato berejo njegova skupna sporočila.",
       "Kanal se začne kot <strong>Samo branje</strong>. Ko z tega naslova nič drugega več ne odgovarja, izpolnite <strong>Začni pošiljati iz Nessie</strong> in pritisnite <strong>Aktiviraj pošiljanje</strong>.",
       "Pod <strong>Dohodno pošto bere kot</strong> izberite nekoga, ki ostaja v ekipi; Nessie bere poštni predal z njegovim dostopom."

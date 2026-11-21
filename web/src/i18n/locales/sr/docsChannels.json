@@ -16,7 +16,7 @@
   "before": {
     "title": "Pre nego što počnete",
     "items": [
-      "Dodavanje kanala je posao vlasnika ili administratora organizacije.",
+      "Članovi tima mogu da dodaju kanal e-pošte za adresu kojom upravljaju. Za druge vrste kanala potreban je vlasnik ili administrator organizacije.",
       "Za Facebook i Instagram: Facebook stranica kojom upravljate preko zadatka Poruke, i, za Instagram, profesionalni nalog povezan sa tom stranicom.",
       "Za imejl: zajednička adresa tima povezana pod <strong>Admin</strong> › <strong>Imejl adrese</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Odgovorite na zajedničku imejl adresu",
     "steps": [
+      "Pri dodavanju kanala izaberite e-poštu i povežite adresu kojom upravljate. Za Gmail koristite lozinku za aplikaciju. Novi kanal mogu da čitaju samo osobe kojima date pristup.",
       "U <strong>Dodaj kanal</strong>, pritisnite <strong>Izaberi sanduče</strong> pod <strong>Imejl</strong>, izaberite sanduče tima i pritisnite <strong>Dodaj sanduče</strong>. Svi u timu tada mogu da čitaju njegove zajedničke poruke.",
       "Kanal počinje kao <strong>Samo čitanje</strong>. Kada više ništa drugo ne odgovara sa te adrese, popunite <strong>Počni slanje iz Nessie-ja</strong> i pritisnite <strong>Aktiviraj slanje</strong>.",
       "Pod <strong>Čita dolazeću poštu kao</strong>, izaberite nekoga ko ostaje u timu; Nessie čita sanduče njegovim pristupom."

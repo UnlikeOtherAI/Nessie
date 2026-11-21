@@ -36,6 +36,7 @@ const senderWhere = async (db: NewsletterDb, scope: NewsletterScope): Promise<Pr
   organizationId: scope.organizationId,
   teamId: scope.teamId,
   status: 'active',
+  clientsOnly: false,
   ...(!org.externalOrgId ? { team: { members: { some: { userId: scope.userId } } } } : {}),
   OR: [
     { commsEndpoint: null, OR: [{ ownerUserId: null }, { ownerUserId: scope.userId }] },

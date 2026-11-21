@@ -936,6 +936,8 @@
       "clientsTitle": "Odpovídat z ní zákazníkům?",
       "clientsLead": "Přidejte {{address}} do Klientů a váš tým uvidí e-maily zákazníků v jedné sdílené schránce, kde lze každou konverzaci převzít, přiřadit a zodpovědět.",
       "clientsReadOnly": "Váš tým uvidí její poštu v Klientech hned. Odpovídání ze schránky Klientů je zpočátku vypnuté; zapnete ho volbou Aktivovat odesílání na stránce kanálu. Můžete to udělat i později v Klienti › Přidat kanál.",
+      "restrictedClientsLead": "Přidejte {{address}} do sekce Klienti. Stanete se správcem kanálu a můžete udělit přístup dalším lidem.",
+      "restrictedClientsReadOnly": "Odesílání je zpočátku vypnuté. Otevřete kanál, synchronizujte doručenou poštu a zapněte odesílání.",
       "notNow": "Teď ne",
       "addToClients": "Přidat do Klientů"
     }

@@ -16,7 +16,7 @@ export const readMailArrivalRouting = async (
   if (typeof id !== 'string') return { action: 'none' }
   const mailbox = input.payload['source'] === 'mailbox'
   const row = mailbox
-    ? await prisma.mailboxConnection.findFirst({ where: { id, organizationId: input.organizationId,
+    ? await prisma.mailboxConnection.findFirst({ where: { id, organizationId: input.organizationId, clientsOnly: false,
       OR: [{ ownerUserId: input.ownerUserId, teamId: null }, { ownerUserId: null, teamId: input.teamId }], status: 'active',
       ownershipRevision: typeof input.payload['ownershipRevision'] === 'number' ? input.payload['ownershipRevision'] : -1 },
     select: { mailAutomationSettings: true, ownerUserId: true } })

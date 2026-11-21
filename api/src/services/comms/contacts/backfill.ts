@@ -22,7 +22,7 @@ export const backfillCommsStreamIdentities = async (
   const teams = new Map<string, { organizationId: string; teamId: string }>()
   for (;;) {
     const rows = await prisma.commsStream.findMany({
-      where: { identityId: null, endpoint: { provider: { in: [
+      where: { identityId: null, endpoint: { grantRequired: false, provider: { in: [
         'email', 'sms', 'whatsapp', 'facebook', 'instagram',
       ] } }, ...(afterId ? { id: { gt: afterId } } : {}) },
       select: { id: true }, orderBy: { id: 'asc' },
@@ -39,7 +39,7 @@ export const backfillCommsStreamIdentities = async (
         const current = await tx.commsStream.findUnique({
           where: { id: row.id }, include: { endpoint: true },
         })
-        if (!current || current.identityId) return
+        if (!current || current.identityId || current.endpoint.grantRequired) return
         const endpoint = current.endpoint
         const key = current.customerAddress
         let facts: SenderFacts
@@ -70,7 +70,7 @@ export const backfillCommsStreamIdentities = async (
     if (rows.length < STREAM_BATCH) break
   }
   const remaining = await prisma.commsStream.count({ where: { identityId: null,
-    endpoint: { provider: { in: ['email', 'sms', 'whatsapp', 'facebook', 'instagram'] } },
+    endpoint: { grantRequired: false, provider: { in: ['email', 'sms', 'whatsapp', 'facebook', 'instagram'] } },
   } })
   return { linked, remaining, teams: [...teams.values()] }
 }

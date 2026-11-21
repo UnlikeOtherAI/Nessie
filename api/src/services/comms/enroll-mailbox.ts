@@ -3,11 +3,12 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { captureCommsSourceAuthority } from '@nessie/team-admin'
 
 export const enrollReadOnlyMailbox = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
-  teamId: string, mailbox: { id: string; label: string; address: string }) => {
+  teamId: string, mailbox: { id: string; label: string; address: string }, { grantRequired = false } = {}) => {
   const created = await tx.commsEndpoint.create({ data: {
     organizationId: actor.tenant.organizationId,
     teamId,
     provider: 'email',
+    grantRequired,
     externalAccountId: mailbox.id,
     mailboxConnectionId: mailbox.id,
     label: mailbox.label,

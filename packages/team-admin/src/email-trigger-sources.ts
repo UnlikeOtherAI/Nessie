@@ -22,7 +22,7 @@ export const emailTriggerIncomingActions = (stored: unknown, teamId: string) => 
 /** Minimal account facts behind setup and presentation; no credential or provider content is selected. */
 export const readEmailTriggerAccounts = async (prisma: PrismaClient, viewer: MailAutomationViewer) => {
   const [mailboxes, providers] = await Promise.all([
-    prisma.mailboxConnection.findMany({ where: { organizationId: viewer.organizationId, status: 'active', OR: [
+    prisma.mailboxConnection.findMany({ where: { organizationId: viewer.organizationId, status: 'active', clientsOnly: false, OR: [
       { ownerUserId: viewer.userId, teamId: null },
       ...(viewer.isManager ? [{ ownerUserId: null, teamId: viewer.teamId }] : []),
     ] }, select: { id: true, address: true, label: true, ownerUserId: true, mailAutomationSettings: true } }),

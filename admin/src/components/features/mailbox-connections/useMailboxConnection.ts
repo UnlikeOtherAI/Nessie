@@ -16,6 +16,7 @@ import {
   commsOAuthProvider,
   failingLeg,
   hasTrustedMailboxConfiguration,
+  isKnownGmailAddress,
   isUsableEmailAddress,
   mailboxConnectFailureMessage,
   mailboxConnectionDiagnosis,
@@ -31,6 +32,7 @@ import {
 
 export type MailboxConnectionFormProps = {
   scope: MailboxConnectionScope
+  clientsOnly?: boolean
   /** Explicit administrative scope; ordinary team doorways use the authenticated team. */
   teamId?: string
   /**
@@ -130,7 +132,7 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
-  scope, teamId: namedTeamId, onConnected, onClose, initialProvider, startOpen = false,
+  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, startOpen = false,
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
@@ -301,17 +303,22 @@ export const useMailboxConnection = ({
   }
 
   const continueWithDiscovery = async (result: MailboxDiscoveryResult, confirmed = false) => {
-    if (result.existingConnection) {
+    if (result.existingConnection && (!clientsOnly || result.existingConnection.scope === 'team')) {
       setScreen('existing')
       return
     }
-    const oauthProvider = commsOAuthProvider(result, scope)
+    if (clientsOnly && result.provider === 'google' && isKnownGmailAddress(result.email)) {
+      setScreen('password')
+      return
+    }
+    const oauthProvider = clientsOnly ? null : commsOAuthProvider(result, scope)
     if (oauthProvider && (!result.ui.requiresProviderConfirmation || confirmed)) {
       await beginOAuth(oauthProvider, form.address.trim())
       return
     }
 
-    let next = nextMailboxOnboardingStep(result, scope)
+    let next = nextMailboxOnboardingStep(clientsOnly ? { ...result, existingConnection: undefined,
+      authentication: { ...result.authentication, available: false } } : result, scope)
     if (next === 'confirmation') {
       if (!confirmed) {
         setScreen('confirmation')
@@ -371,11 +378,13 @@ export const useMailboxConnection = ({
     const settings = screen === 'password' ? discovery?.trustedImapSmtp : undefined
     const base = {
       address,
+      ...(clientsOnly ? { clientsOnly: true as const } : {}),
       label: form.label.trim() || address,
       password: form.password,
       scope,
       teamId: scope === 'team' ? form.teamId || null : null,
     }
+    if (clientsOnly && discovery?.provider === 'google' && isKnownGmailAddress(address) && screen === 'password') return base
 
     // A trusted discovered configuration is a complete answer; it also decides
     // the username, which is the one thing an address cannot always give.

@@ -16,7 +16,7 @@
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "Een kanaal toevoegen vraagt een eigenaar of beheerder van de organisatie.",
+      "Teamleden kunnen een e-mailkanaal toevoegen voor een adres dat ze beheren. Voor andere kanalen is een eigenaar of beheerder van de organisatie nodig.",
       "Voor Facebook en Instagram: een Facebook-pagina die je beheert met de taak Berichten, en voor Instagram een professioneel account dat aan die pagina is gekoppeld.",
       "Voor e-mail: een gedeeld teamadres dat is gekoppeld onder <strong>Admin</strong> › <strong>E-mailadressen</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Een gedeeld e-mailadres beantwoorden",
     "steps": [
+      "Kies bij Kanaal toevoegen voor E-mail en koppel een adres dat je beheert. Gebruik voor Gmail een app-wachtwoord. Alleen mensen die je toegang geeft, kunnen het nieuwe kanaal lezen.",
       "Druk in <strong>Kanaal toevoegen</strong> bij <strong>E-mail</strong> op <strong>Postbus kiezen</strong>, kies de postbus van het team en druk op <strong>Postbus toevoegen</strong>. Iedereen in het team kan daarna de gedeelde berichten lezen.",
       "Het kanaal begint als <strong>Alleen lezen</strong>. Wanneer niets anders meer vanaf dat adres antwoordt, vul je <strong>Verzenden vanuit Nessie starten</strong> in en druk je op <strong>Verzenden activeren</strong>.",
       "Kies onder <strong>Leest inkomende post als</strong> iemand die in het team blijft; Nessie leest de postbus met zijn toegang."

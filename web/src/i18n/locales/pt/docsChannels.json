@@ -16,7 +16,7 @@
   "before": {
     "title": "Antes de começar",
     "items": [
-      "Adicionar um canal cabe a um proprietário ou administrador da organização.",
+      "Os membros da equipa podem adicionar um canal de e-mail para um endereço que controlam. Os outros tipos de canal exigem um proprietário ou administrador da organização.",
       "Para o Facebook e o Instagram: uma Página de Facebook que gere com a tarefa de Mensagens e, para o Instagram, uma conta profissional ligada a essa Página.",
       "Para o email: um endereço partilhado da equipa, ligado em <strong>Admin</strong> › <strong>Endereços de email</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Responder a um endereço de email partilhado",
     "steps": [
+      "Ao adicionar um canal, escolha E-mail e ligue um endereço que controla. Para o Gmail, utilize uma palavra-passe de aplicação. Só as pessoas a quem der acesso podem ler o novo canal.",
       "Em <strong>Adicionar canal</strong>, carregue em <strong>Escolher caixa de correio</strong> em <strong>Email</strong>, escolha a caixa de correio da equipa e carregue em <strong>Adicionar caixa de correio</strong>. Toda a equipa pode então ler as suas mensagens partilhadas.",
       "O canal começa como <strong>Só de leitura</strong>. Quando mais nada responder a partir desse endereço, preencha <strong>Começar a enviar a partir do Nessie</strong> e carregue em <strong>Ativar envio</strong>.",
       "Em <strong>Lê o correio recebido como</strong>, escolha alguém que continue na equipa; o Nessie lê a caixa de correio com o acesso dessa pessoa."

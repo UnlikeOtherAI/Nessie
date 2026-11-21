@@ -16,7 +16,7 @@
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "Dodanie kanału wymaga właściciela lub administratora organizacji.",
+      "Członkowie zespołu mogą dodać kanał poczty e-mail dla adresu, którym zarządzają. Pozostałe typy kanałów wymagają właściciela lub administratora organizacji.",
       "Dla Facebooka i Instagrama: strona na Facebooku, którą zarządzasz zadaniem Wiadomości, a dla Instagrama profesjonalne konto powiązane z tą stroną.",
       "Dla e-maila: wspólny adres zespołu podłączony w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Odpowiadaj z wspólnego adresu e-mail",
     "steps": [
+      "Podczas dodawania kanału wybierz E-mail i połącz adres, którym zarządzasz. W przypadku Gmaila użyj hasła aplikacji. Nowy kanał mogą czytać tylko osoby, którym udzielisz dostępu.",
       "W <strong>Dodaj kanał</strong> naciśnij <strong>Wybierz skrzynkę</strong> przy <strong>E-mail</strong>, wybierz skrzynkę zespołu i naciśnij <strong>Dodaj skrzynkę</strong>. Każdy w zespole może wtedy czytać jej wspólne wiadomości.",
       "Kanał zaczyna jako <strong>Tylko do odczytu</strong>. Gdy z tego adresu nic już nie odpowiada, wypełnij <strong>Zacznij wysyłać z Nessie</strong> i naciśnij <strong>Aktywuj wysyłanie</strong>.",
       "W sekcji <strong>Odczytuje przychodzącą pocztę jako</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem."
