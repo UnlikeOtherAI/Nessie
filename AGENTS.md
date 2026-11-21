@@ -86,7 +86,7 @@ Appearance tabs, personal team navigation and native tab publication follow [App
 
 Agent deletion, its optional document ZIP and retained Retired Agent references follow [agent deletion](docs/testing/agent-deletion.md). Portrait styles, free shop stock and billed redraws follow [agent portraits](docs/standards/agent-portraits.md).
 
-Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Document right-click menus, the Move to picker and two-question Delete follow [documents context menu](docs/testing/documents-context-menu.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Document link sharing and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export). All document formats expose WebMCP and MCP editing through [document agent editing](docs/standards/document-agent-editing.md).
+Bulk document selection, ZIP downloads, move/delete and their focused checks follow [bulk document actions](docs/testing/documents-bulk-actions.md). Document right-click menus, the Move to picker and two-question Delete follow [documents context menu](docs/testing/documents-context-menu.md). Wireframe package files, `.wf.zip` import/export and private editing conversations follow [wireframe packages](docs/plans/2026-11-04-wireframe-packages.md). Signed-in links and phone uploads follow [mobile document actions](docs/testing/mobile-document-actions.md). Signed-out sharing, live eligibility and revocation follow [document public links](docs/standards/document-public-links.md). Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows [native shell file export](docs/navigation/native-shell.md#file-export). WebMCP and MCP editing follow [document agent editing](docs/standards/document-agent-editing.md).
 
 ## Workflow
 
@@ -666,8 +666,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here; its scope and verification section links the product contract and inbox journey.
 - **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
-- **One company email signature, appended once where a send's body is fixed; every email is written in one `EmailComposer`.** Read
-  [email signatures](docs/standards/email-signatures.md) and [the email composer](docs/standards/email-composer.md) before touching the template, an email form, body rendering or any outbound send path.
+- Outbound email uses one [company signature](docs/standards/email-signatures.md), appended when the body is fixed, and one [email composer](docs/standards/email-composer.md).
+  Body pictures, video stills, document links and send admission follow [email media](docs/standards/email-media.md).
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send
