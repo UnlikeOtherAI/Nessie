@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 
 import { useUpdateOutboxItem } from '../../../../facades/comms/outbox'
 import { useTeamContentContext } from '../../../../providers/useTeamContentContext'
@@ -10,8 +10,11 @@ const sessions = new WeakMap<object, OutboxDraftSession>()
 
 export const useOutboxDrafts = (id: string | undefined, onRefused: (id: string, error: unknown) => void) => {
   const context = useTeamContentContext()
-  const session = sessions.get(context) ?? new OutboxDraftSession()
-  sessions.set(context, session)
+  const session = useMemo(() => {
+    const current = sessions.get(context) ?? new OutboxDraftSession()
+    sessions.set(context, current)
+    return current
+  }, [context])
   useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot)
   const unsaved = session.hasUnsaved()
   useEffect(() => {
@@ -29,7 +32,9 @@ export const useOutboxDrafts = (id: string | undefined, onRefused: (id: string, 
 
   const change = (item: OutboxItem, message: OutboxMessage) => session.change(item, message, save, onRefused)
   return {
-    change, conflict: (item: OutboxItem) => session.conflict(item), canReapply: (item: OutboxItem) => session.canReapply(item),
+    change,
+    conflict: (item: OutboxItem) => session.conflict(item),
+    canReapply: (item: OutboxItem) => session.canReapply(item),
     flush: (item: OutboxItem) => session.flush(item, save), forget: (itemId: string) => session.forget(itemId),
     withDraft: session.withDraft,
     reapply: (item: OutboxItem) => {

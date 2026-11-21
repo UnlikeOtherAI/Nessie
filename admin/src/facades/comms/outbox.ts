@@ -161,12 +161,12 @@ export const useUpdateOutboxItem = () => {
   const client = useQueryClient()
   const refresh = useRefreshOnError()
   return useMutation({
-    mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage; editSession: string; idempotencyKey: string }) => {
-      return itemOf(await api.patch(itemPath(id), body))
-    },
+    mutationFn: async ({ id, ...body }: Answer & {
+      message: OutboxMessage; editSession: string; idempotencyKey: string
+    }) => itemOf(await api.patch(itemPath(id), body)),
     onSuccess: (item) => {
-      const id = item.id
-      client.setQueryData(customerCommsKeys.outboxItem(id), item)
+      client.setQueryData<OutboxItem>(customerCommsKeys.outboxItem(item.id), current =>
+        current && current.revision > item.revision ? current : item)
     },
     onError: refresh,
   })

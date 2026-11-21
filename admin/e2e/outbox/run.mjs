@@ -244,6 +244,7 @@ try {
 
     // An edit made just before leaving the Outbox is saved on the way out.
     if (width >= 768) {
+      tab.once('dialog', dialog => dialog.accept())
       await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
       await see(tab, 'Why Rush Sales chose them')
       await subject.fill('Saved on the way out')
