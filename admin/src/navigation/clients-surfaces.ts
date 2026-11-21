@@ -302,7 +302,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
-    // Retain the old Admin address for bookmarked storage settings only.
+    // Customer records owns the sales lifecycle and the DeepCRM connection doorway.
     fillsViewport: true,
     depth: 1,
     // Retired storage-selection bookmarks redirect to the DeepCRM app.
@@ -340,6 +340,15 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/email-tracking$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
+    fillsViewport: true,
+    depth: 2,
+    parentOf: () => ({ label: 'Back to Customer records', pathname: '/comms/crm-settings' }),
+    pattern: /^\/comms\/sales-lifecycle$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

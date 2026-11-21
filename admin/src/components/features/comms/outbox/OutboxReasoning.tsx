@@ -21,6 +21,7 @@ export const OutboxReasoning = ({ item }: { item: OutboxItem }) => {
   const { t } = useTranslation('commsOutbox')
   const token = useOptionalAuthSession()?.token ?? null
   const folds = useOutboxFolds()
+  if (!item.agent) return null
   const evidenceTitle = new Map(item.evidence.map((entry) => [entry.id, entry.title]))
   const fold = (name: OutboxFold, label: ReactNode, children: ReactNode) => (
     <Disclosure
@@ -32,6 +33,7 @@ export const OutboxReasoning = ({ item }: { item: OutboxItem }) => {
       {children}
     </Disclosure>
   )
+  if (!item.agent) return null
   return (
     <section
       aria-labelledby={`outbox-reasoning-${item.id}`}

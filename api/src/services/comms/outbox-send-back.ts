@@ -47,26 +47,27 @@ export const sendOutboxItemBack = async (
   deps: SendBackDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSendBack,
 ): Promise<OutboxItem> => {
   const row = await loadOutboxItem(deps.prisma, scope, id)
-  const threadId = row.request.threadId
+  const request = row.request
+  const threadId = request?.threadId
   if (!threadId) throw unavailable()
   const thread = await findThreadForUser(deps.prisma, threadId, scope.userId, scope.organizationId, scope.teamId,
     actor.actionContext.uoaIdentity, undefined, actor)
   if (!thread) throw unavailable()
   const posted = await deps.prisma.$transaction(async (tx) => {
     const sent = await sendBackOutboxItems(tx, scope, id, input)
-    const agent = await tx.agent.findFirst({ where: { id: row.request.agentId, organizationId: scope.organizationId,
+    const agent = await tx.agent.findFirst({ where: { id: request.agentId, organizationId: scope.organizationId,
       deletedAt: null }, select: { id: true, name: true, role: true, systemPrompt: true } })
     const bound = agent ? await tx.agentBinding.findFirst({ where: { agentId: agent.id, channelId: thread.channelId },
       select: { id: true } }) : null
     if (!agent || !bound) throw unavailable()
-    const card = row.request.cardMessageId ? await tx.message.findFirst({
-      where: { deletedAt: null, id: row.request.cardMessageId, threadId },
+    const card = request.cardMessageId ? await tx.message.findFirst({
+      where: { deletedAt: null, id: request.cardMessageId, threadId },
       select: { basisScopes: { select: { scopeId: true, scopeType: true } }, id: true, rootMessageId: true },
     }) : null
     const content = outboxSendBackContent(await uiLanguage(tx, scope.userId), sent.itemIds.length,
-      row.request.title, input.note)
+      request.title, input.note)
     const metadata = OutboxSendBackMessageMetadataSchema.parse({ outboxSendBack: {
-      itemIds: sent.itemIds, requestId: row.requestId, schemaVersion: 1 } }) as Prisma.InputJsonValue
+      itemIds: sent.itemIds, requestId: request.id, schemaVersion: 1 } }) as Prisma.InputJsonValue
     // Under the card, a note is never more visible than the card it answers.
     const message = {
       basisScopes: card?.basisScopes ?? [], content, followedByUserIds: [scope.userId], metadata,

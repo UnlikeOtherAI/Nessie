@@ -37,6 +37,8 @@ import { executeConversationTitleJob } from './control/conversation-title.js'
 import { executeCommsContactJudgeJob } from './control/comms-contact-judge.js'
 import { executeCommsCrmSuggestionReview } from './control/comms-crm-suggestion-review.js'
 import { executeCommsMessageScreening } from './control/comms-message-screening.js'
+import { executeSalesClassification } from './control/sales-lifecycle/evaluate.js'
+import { SALES_TOPIC } from './control/sales-lifecycle/queue.js'
 import { executeCommsContactNameEmbedJob } from './control/comms-contact-name-embed.js'
 import { executeTaskEmbedJob } from './control/task-embed.js'
 import { executeSystemToolFeedbackEmbed, sweepSystemToolFeedbackEmbeddings } from './control/system-tool-feedback-embed.js'
@@ -81,6 +83,10 @@ export const registerContentIndexingSubscriptions = (
   const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe,
     teamData } = deps
   startRetiredAgentDocumentSweep({ prisma, files: fileService, pool, abortSignal })
+  subscribe(SALES_TOPIC, async job => {
+    await executeSalesClassification({ prisma, decisionClient, humanAuthority: deps.humanAuthorityAdmission,
+      assuranceResolver: deps.uoaAssuranceResolver }, job.payload, job.id, abortSignal)
+  }, { signal: abortSignal })
   subscribe(DOCUMENT_EXTRACT_TOPIC, async job => {
     await executeDocumentExtractJob({ prisma, fileService, ledgerIdentity, signal: abortSignal },
       DocumentExtractJobPayloadSchema.parse(job.payload))

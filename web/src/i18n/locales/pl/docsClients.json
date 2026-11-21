@@ -14,6 +14,13 @@
       "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Śledzenie rozmowy na etapach sprzedaży",
+    "text": [
+      "W sekcji Klienci otwórz cykl życia w skrzynce nadawczej lub odbiorczej. Zobaczysz tylko etapy z wiadomościami. Po potwierdzeniu pierwszej wysyłki wiadomość pozostaje w nadawczej jako zimny kontakt. Odpowiedź klienta przenosi cały wątek do odbiorczej. Możesz tam przygotować kolejną wiadomość i sprawdzić ją w nadawczej na bieżącym etapie.",
+      "Historia pod szkicem lub wysłaną wiadomością zawiera poprzednie wersje. Administratorzy zespołu edytują etapy i instrukcje w Administracja › Klienci › Kartoteki klientów › Cykl sprzedaży. Jev przypisuje relacje do etapów na podstawie tych instrukcji."
+    ]
+  },
   "before": {
     "title": "Zanim zaczniesz",
     "items": [

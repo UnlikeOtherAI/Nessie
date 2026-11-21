@@ -14,6 +14,13 @@
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Pokalbio stebėjimas pagal pardavimo etapus",
+    "text": [
+      "Klientų skiltyje atverkite siunčiamų arba gautų laiškų gyvavimo ciklą. Matomi tik tie etapai, kuriuose yra žinučių. Patvirtinus pirmą siuntimą, žinutė lieka siunčiamų laiškų aplanke kaip šaltasis kontaktas. Klientui atsakius visas pokalbis perkeliamas į gautus laiškus. Ten galite parengti kitą žinutę ir peržiūrėti ją siunčiamų laiškų aplanke tame pačiame etape.",
+      "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą."
+    ]
+  },
   "before": {
     "title": "Prieš pradedant",
     "items": [

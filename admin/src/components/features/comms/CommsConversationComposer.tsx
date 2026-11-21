@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import type {
   CommsContactLanguagePolicy,
   CommsConversationDetail,
@@ -6,6 +6,9 @@ import type {
   CommsMessage,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
+import { useNow } from '../../../hooks/useNow'
+import { PrepareInOutboxButton } from './PrepareInOutboxButton'
+import { usePrepareOutbox } from '../../../facades/comms/prepare-outbox'
 import { Icon } from '../../primitives/icons'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
@@ -27,7 +30,7 @@ import { CommsReplyStatus, type ComposerError } from './CommsReplyStatus'
 import { useReplyTranslation, type OutgoingReply } from './useReplyTranslation'
 import { isMetaProvider } from './provider-names'
 import { classifyReplyFailure, type ReplyFailure } from './reply-failure'
-import { isReplyWindowClosed, measureReply } from './reply-window'
+import { isReplyWindowClosed, latestStreamInbound, measureReply } from './reply-window'
 import { typingAllowed } from './customer-typing'
 import { useCustomerTyping } from './useCustomerTyping'
 import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
@@ -53,21 +56,8 @@ type ComposerMode = 'reply' | 'note'
 /** The window line counts down without a request: re-read the clock every 30 seconds. */
 const WINDOW_TICK_MS = 30_000
 
-const useNow = (intervalMs: number): Date => {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), intervalMs)
-    return () => window.clearInterval(timer)
-  }, [intervalMs])
-  return now
-}
-
 /** The editor grows from one line to eight, then scrolls. */
 const EDITOR_MAX_LINES = 8
-
-const latestInbound = (messages: CommsMessage[], streamId: string): CommsMessage | undefined =>
-  messages.filter((message) => message.kind === 'inbound' && message.streamId === streamId)
-    .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt) || right.id.localeCompare(left.id))[0]
 
 /**
  * The reply card (docs/plans/2026-09-28-comms/inbox.md §5): Reply and Note
@@ -91,10 +81,11 @@ export const CommsConversationComposer = ({
   translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
+  const prepare = usePrepareOutbox(conversation.id)
   const mutation = useCommsMutation(conversation.id)
   const emailDraft = useCommsEmailDraft(conversation.id)
   const endpoints = useCommsEndpoints()
-  const now = useNow(WINDOW_TICK_MS)
+  const now = new Date(useNow(WINDOW_TICK_MS))
   const hasMetaStream = conversation.streams.some((stream) => isMetaProvider(stream.provider))
   const metaStatus = useCommsMetaStatus(hasMetaStream)
   // Null until the person picks a tab: the card then opens on Reply whenever
@@ -137,17 +128,22 @@ export const CommsConversationComposer = ({
   // writes again; a reply already submitted keeps its stream to report on it.
   const replyStreams = answerable.filter((stream) => !isReplyWindowClosed(stream.replyWindow, now))
   const closedStream = replyStreams.length === 0 && !submittedReply ? answerable[0] : undefined
-  const selectedStream = replyStreams.find((stream) => stream.id === streamChoice)
+  const attempt = replyDraft.draft.outboxAttempt
+  const selectedStream = replyStreams.find((stream) => stream.id === (attempt?.streamId ?? streamChoice))
     ?? [...replyStreams].sort((left, right) => {
-      const leftDate = latestInbound(messages, left.id)?.occurredAt ?? ''
-      const rightDate = latestInbound(messages, right.id)?.occurredAt ?? ''
+      const leftDate = latestStreamInbound(messages, left.id)?.occurredAt ?? ''
+      const rightDate = latestStreamInbound(messages, right.id)?.occurredAt ?? ''
       return rightDate.localeCompare(leftDate)
     })[0]
   const displayStream = replyDraft.draft.submitted
     ? conversation.streams.find((stream) => stream.id === replyDraft.draft.submitted?.streamId)
     : selectedStream
   const selectedEndpoint = allEndpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
-  const replyTo = selectedStream ? latestInbound(messages, selectedStream.id) : undefined
+  const preparing = Boolean(attempt) || prepare.isPending
+  const anchorId = selectedStream?.outboxReplyAnchorId
+  const replyToId = selectedStream && (selectedStream.provider === 'email' || selectedStream.provider === 'sms')
+    && anchorId !== undefined ? anchorId
+    : selectedStream ? latestStreamInbound(messages, selectedStream.id)?.id : undefined
   const canReply = conversation.permissions.canReply && (replyStreams.length > 0 || Boolean(submittedReply))
   const canNote = conversation.permissions.canNote
   const activeMode = (chosenMode ?? 'reply') === 'reply' && canReply ? 'reply' : 'note'
@@ -174,7 +170,7 @@ export const CommsConversationComposer = ({
   // SMS, email and WhatsApp conversations take a template's wording; Insert template fills the composer with it.
   const templateChannel = outreachChannelOf(selectedStream?.provider)
   const replyTranslation = useReplyTranslation({ conversationId: conversation.id, policy: clientLanguagePolicy,
-    replyToId: replyTo?.id, translation })
+    replyToId: replyToId ?? undefined, translation })
   const replyLanguage = replyTranslation.language
   const translatesReplies = activeMode === 'reply' && replyLanguage !== null
 
@@ -240,6 +236,7 @@ export const CommsConversationComposer = ({
 
   const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft) => {
     event?.preventDefault()
+    if (activeMode === 'reply' && preparing) return
     if (aiEmail && (!canReply || activeMode !== 'reply')) return
     setError(null)
     setNotice('')
@@ -256,7 +253,7 @@ export const CommsConversationComposer = ({
     if (unresolvedTemplateFields(written, replyDraft.draft.templateFields).length > 0) return
     if ((!written.trim() && replyFiles.length === 0) || filesNotReady || emailDraft.isPending
       || replyTranslation.translating) return
-    if (!selectedStream || !replyTo || replyDraft.draft.submitted) return
+    if (!selectedStream || !replyToId || replyDraft.draft.submitted) return
     // A translated conversation answers in the client's language: the words are
     // translated as they go out, and the person's own travel with them.
     let outgoing: OutgoingReply = { body: written }
@@ -279,7 +276,7 @@ export const CommsConversationComposer = ({
       expectedRevision: aiEmail?.expectedRevision ?? conversation.revision,
       expectedSendFenceRevision: aiEmail?.expectedSendFenceRevision ?? conversation.sendFenceRevision,
       streamId: aiEmail?.streamId ?? selectedStream.id,
-      inReplyToMessageId: aiEmail?.inReplyToMessageId ?? replyTo.id,
+      inReplyToMessageId: aiEmail?.inReplyToMessageId ?? replyToId,
       ...(outgoing.translationSource ? { translationSource: outgoing.translationSource } : {}),
     })
     replyDraft.setDraft(started)
@@ -298,8 +295,15 @@ export const CommsConversationComposer = ({
     }
   }
 
+  const prepareButton = (email?: CommsEmailDraft) => activeMode === 'reply' && (
+    <PrepareInOutboxButton conversation={conversation} stream={selectedStream} replyDraft={replyDraft} prepare={prepare}
+      email={email} busy={submitted || mutation.reply.isPending || emailDraft.isPending || replyTranslation.translating}
+      hasFiles={files.staged.length > 0} onStart={() => { setError(null); setNotice(''); closePicker() }}
+      onError={message => setError({ message, endpointId: null })} />
+  )
+
   const prepareEmail = () => {
-    if (!selectedStream || selectedStream.provider !== 'email' || !replyTo || submitted
+    if (!selectedStream || selectedStream.provider !== 'email' || !replyToId || submitted
       || emailDraft.isPending || mutation.reply.isPending || filesNotReady) return
     setError(null)
     setNotice('')
@@ -307,7 +311,7 @@ export const CommsConversationComposer = ({
     if (replyDraft.draft.aiEmail) { setEmailOpen(true); return }
     emailDraft.mutate({ body: replyDraft.draft.body,
       expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision,
-      streamId: selectedStream.id, inReplyToMessageId: replyTo.id }, {
+      streamId: selectedStream.id, inReplyToMessageId: replyToId }, {
       onSuccess: (prepared) => {
         replyDraft.setDraft((current) => ({ ...current, aiEmail: prepared }))
         void replyDraft.flush()
@@ -355,10 +359,11 @@ export const CommsConversationComposer = ({
   }
 
   if (!canNote && !canReply) return null
-  const replyBusy = submitted || mutation.reply.isPending || emailDraft.isPending || replyTranslation.translating
+  const replyBusy = preparing || submitted || mutation.reply.isPending || emailDraft.isPending
+    || replyTranslation.translating
   const sendDisabled = activeMode === 'reply'
     ? (!replyDraft.draft.body.trim() && replyFiles.length === 0) || filesNotReady
-      || !replyTo || replyBusy || Boolean(usage?.over)
+      || !replyToId || replyBusy || Boolean(usage?.over)
       || templateFields.length > 0
     : !noteDraft.draft.trim() || mutation.note.isPending
   const hint = activeMode === 'note' ? t('composer.noteHint')
@@ -401,7 +406,7 @@ export const CommsConversationComposer = ({
             <CommsComposerSender
               displayStream={displayStream}
               endpoints={allEndpoints}
-              locked={submitted || emailDraft.isPending}
+              locked={preparing || submitted || emailDraft.isPending}
               onChoose={(next) => {
                 setStreamChoice(next)
                 replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined }))
@@ -415,7 +420,7 @@ export const CommsConversationComposer = ({
         <textarea
           aria-label={activeMode === 'reply' ? t('reader.reply') : t('reader.internalNote')}
           className="comms-compose-editor"
-          disabled={activeMode === 'reply' && (submitted || emailDraft.isPending || replyTranslation.translating)}
+          disabled={activeMode === 'reply' && (preparing || submitted || emailDraft.isPending || replyTranslation.translating)}
           onChange={(event) => {
             setNotice('')
             if (activeMode === 'reply') {
@@ -438,13 +443,14 @@ export const CommsConversationComposer = ({
         <div className="admin-compose-bar gap-1">
           {activeMode === 'reply' ? (
             <>
-              {sendsFiles ? <CommsAttachButton disabled={submitted || mutation.reply.isPending} files={files} /> : null}
+              {sendsFiles ? <CommsAttachButton
+                disabled={preparing || submitted || mutation.reply.isPending} files={files} /> : null}
               {savedReplies ? (
                 <button
                   aria-expanded={picker === 'button'}
                   aria-label={t('composer.savedReplies')}
                   className="comms-icon-button"
-                  disabled={submitted || mutation.reply.isPending}
+                  disabled={preparing || submitted || mutation.reply.isPending}
                   onClick={() => setPicker((current) => current === 'button' ? null : 'button')}
                   ref={pickerButton}
                   title={t('composer.savedReplies')}
@@ -457,14 +463,15 @@ export const CommsConversationComposer = ({
                 <InsertTemplate channel={templateChannel}
                   contactLanguage={contactLanguageOf(clientLanguagePolicy)}
                   contactName={selectedStream?.customerDisplayName ?? null}
-                  disabled={submitted || mutation.reply.isPending} onInsert={insertReply} />
+                  disabled={preparing || submitted || mutation.reply.isPending} onInsert={insertReply} />
               ) : null}
+              {!replyDraft.draft.aiEmail || attempt ? prepareButton() : null}
               {emailStream ? (
                 <button
                   aria-busy={emailDraft.isPending || undefined}
                   aria-label={t('composer.draftWithAi')}
                   className="comms-icon-button"
-                  disabled={replyBusy || !replyTo || filesNotReady}
+                  disabled={replyBusy || !replyToId || filesNotReady}
                   onClick={() => void prepareEmail()}
                   title={t('composer.draftWithAi')}
                   type="button"
@@ -492,7 +499,9 @@ export const CommsConversationComposer = ({
         </div>
       </ComposerShell>
       <CommsEmailDraftDialog draft={replyDraft} open={emailOpen && canReply}
-        pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
+        pending={preparing || mutation.reply.isPending || filesNotReady}
+        prepareAction={replyDraft.draft.aiEmail ? prepareButton(replyDraft.draft.aiEmail) : null}
+          error={error?.message ?? null}
         attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
         signature={selectedEndpoint?.mailboxConnectionId ? <ComposerSignature
           accountId={`mailbox:${selectedEndpoint.mailboxConnectionId}`} address={selectedEndpoint.address} /> : null}

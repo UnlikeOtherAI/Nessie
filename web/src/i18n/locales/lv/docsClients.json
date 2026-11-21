@@ -14,6 +14,13 @@
       "Visas komandas iestatījumi atrodas zem <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanāli</strong>, <strong>Saglabātās atbildes</strong> un <strong>Valodas un tulkošana</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Sarunas virzība pa pārdošanas posmiem",
+    "text": [
+      "Sadaļā Klienti atveriet dzīves ciklu izsūtnē vai iesūtnē. Redzami tikai posmi, kuros ir ziņojumi. Pēc pirmās nosūtīšanas apstiprināšanas ziņojums paliek izsūtnē kā aukstais kontakts. Klienta atbilde pārvieto visu sarunu uz iesūtni. Tur varat sagatavot nākamo ziņojumu un pārskatīt to izsūtnē pašreizējā posmā.",
+      "Iepriekšējās versijas varat lasīt izmaiņu vēsturē zem melnraksta vai nosūtītā ziņojuma. Komandas administratori maina posmus un norādījumus sadaļā Administrēšana › Klienti › Klientu kartītes › Pārdošanas cikls. Jev izmanto šos norādījumus klientu attiecību klasificēšanai."
+    ]
+  },
   "before": {
     "title": "Pirms sākat",
     "items": [

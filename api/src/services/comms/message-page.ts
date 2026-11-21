@@ -37,6 +37,7 @@ export const loadCommsMessagePage = async (
   prisma: PrismaClient,
   conversation: { id: string; organizationId: string },
   before?: MessageCursor,
+  outboxTeamId?: string | null,
 ): Promise<{ messages: CommsMessage[]; nextCursor?: string }> => {
   const conversationId = conversation.id
   const rows = await prisma.commsMessage.findMany({
@@ -53,7 +54,7 @@ export const loadCommsMessagePage = async (
   const page = rows.slice(0, 200)
   const oldest = page.at(-1)
   return {
-    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse()),
+    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse(), outboxTeamId),
     ...(rows.length > 200 && oldest ? {
       nextCursor: Buffer.from(JSON.stringify({
         conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
@@ -65,6 +66,7 @@ export const loadCommsMessagePage = async (
 /** The shared human Clients message presentation, for ticket and sender feeds. */
 export const serializeCommsMessageRows = async (
   prisma: PrismaClient, organizationId: string, page: readonly CommsMessageRow[],
+  outboxTeamId?: string | null,
 ): Promise<CommsMessage[]> => {
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
@@ -75,10 +77,21 @@ export const serializeCommsMessageRows = async (
     where: { id: { in: agentIds } },
     select: { id: true, name: true },
   })
-  const attachments = await loadCommsMessageAttachments(prisma, organizationId, page)
+  const outbound = page.filter(row => row.kind === 'outbound').map(row => row.id)
+  const [attachments, items] = await Promise.all([
+    loadCommsMessageAttachments(prisma, organizationId, page),
+    outboxTeamId && outbound.length ? prisma.outboxItem.findMany({
+      where: { organizationId, teamId: outboxTeamId, status: 'sent', messageId: { in: outbound } },
+      select: { id: true, conversationId: true, messageId: true },
+    }) : [],
+  ])
+  const itemByMessage = new Map(items.map(item => [item.messageId, item]))
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
-  return page.map((message) => ({
+  return page.map((message) => {
+    const item = itemByMessage.get(message.id)
+    return {
+      ...(item?.conversationId === message.conversationId ? { outboxItemId: item.id } : {}),
       id: message.id,
       streamId: message.streamId,
       kind: message.kind,
@@ -106,5 +119,6 @@ export const serializeCommsMessageRows = async (
           sourceLanguage: message.translationSourceLanguage,
           targetLanguage: message.translationTargetLanguage,
         } : null,
-    }))
+    }
+  })
 }

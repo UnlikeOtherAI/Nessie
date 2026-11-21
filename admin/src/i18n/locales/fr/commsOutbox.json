@@ -1,4 +1,79 @@
 {
+  "followup": {
+    "prepare": "Préparer dans la boîte d’envoi",
+    "retry": "Vérifier le brouillon",
+    "prepared": "{{channel}} · préparé {{time}}",
+    "openSent": "Ouvrir le message envoyé dans la boîte d’envoi",
+    "stale": "La conversation a changé. Relisez-la avant de préparer une nouvelle réponse.",
+    "changed": "La conversation a changé. Relisez le dernier message et réessayez.",
+    "refused": "Impossible de préparer le brouillon. Votre texte est conservé.",
+    "unknown": "Le brouillon est peut-être déjà dans la boîte d’envoi. Vérifiez-le pour continuer."
+  },
+  "sales": {
+    "address": "Adresse",
+    "correctionFailed": "Impossible d’enregistrer l’étape. Vérifiez l’étape actuelle et réessayez.",
+    "title": "Cycle de vente",
+    "name": "Nom de l’étape",
+    "guidance": "Quand utiliser cette étape",
+    "color": "Couleur",
+    "face": "Visage",
+    "newStage": "Nouvelle étape",
+    "add": "Ajouter une étape",
+    "save": "Enregistrer les modifications",
+    "failed": "Impossible d’enregistrer vos modifications. Vérifiez l’étape de remplacement de chaque étape archivée, puis réessayez.",
+    "all": "Tous les statuts",
+    "marks": {
+      "uncontacted": "Non contacté",
+      "cold": "Contacté · Froid",
+      "prospect": "Prospect",
+      "client": "Client",
+      "rejected": "Refusé",
+      "cancelled": "Annulé",
+      "other": "Autre"
+    },
+    "up": "Monter",
+    "down": "Descendre",
+    "archive": "Archiver l’étape",
+    "replace": "Transférer les affectations actuelles vers",
+    "choose": "Choisir une étape",
+    "unused": "Archiver uniquement si l’étape est inutilisée",
+    "conflict": "Un autre administrateur a modifié les étapes. Vérifiez les paramètres actuels ci-dessous avant de réappliquer votre texte.",
+    "reapply": "Réappliquer mon texte",
+    "useLatest": "Conserver les paramètres actuels",
+    "edit": "Modifier les étapes du cycle de vente",
+    "saved": "Étapes enregistrées.",
+    "invalid": "Donnez un nom et une règle à chaque étape. Si tous les champs sont remplis, raccourcissez les règles.",
+    "guidanceFor": "Quand utiliser l’étape {{name}}",
+    "archived": "Archiver {{name}}",
+    "instructions": {
+      "uncontacted": "L’envoi du premier message n’a pas encore été accepté et aucun échange n’a commencé. Les recherches et les brouillons ne constituent pas une prise de contact.",
+      "cold": "Le contact est établi. Aucun signe tangible d’intérêt ne s’est manifesté. Un simple accusé de réception ne suffit pas.",
+      "prospect": "La personne a manifesté son intérêt, demandé des précisions ou accepté une prochaine étape.",
+      "client": "Un achat, un accord ou un autre élément fiable confirme une relation client active.",
+      "rejected": "La personne a explicitement décliné la sollicitation ou demandé à ne plus être contactée.",
+      "cancelled": "Une vente, une prestation ou une collaboration convenue a été annulée.",
+      "other": "La relation se situe clairement en dehors des autres étapes. Un simple doute ne suffit pas."
+    }
+  },
+  "history": {
+    "failed": "Impossible de charger l’historique des versions.",
+    "itemFailed": "Impossible d’ouvrir ce message.",
+    "agent": "Agent",
+    "person": "Membre de l’équipe",
+    "unknownAuthor": "Auteur inconnu",
+    "unknownTime": "Heure d’enregistrement inconnue",
+    "compare": "Relisez le message enregistré ci-dessous avant de réappliquer vos modifications.",
+    "local": "Vos modifications non enregistrées",
+    "reapply": "Réappliquer mes modifications",
+    "discard": "Abandonner mes modifications",
+    "title": "Historique des versions",
+    "version": "Version {{version}}",
+    "to": "À : {{address}}",
+    "cc": "Copie : {{address}}",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "older": "Versions précédentes"
+  },
   "tracking": {
     "title": "Suivi des e-mails",
     "label": "Suivre les ouvertures",
@@ -35,6 +110,8 @@
     "requests": "Demandes"
   },
   "queue": {
+    "more": "Charger plus de messages",
+    "unavailable": "Impossible de charger les messages.",
     "count_one": "{{count}} message",
     "count_other": "{{count}} messages",
     "requestChip": "Demande : {{request}}",
@@ -42,6 +119,8 @@
     "truncated": "Les 500 premiers sont affichés. Répondez-y pour voir la suite."
   },
   "empty": {
+    "lifecycle": "Aucun message à cette étape ne correspond à vos filtres.",
+    "openQueue": "Ouvrir la file",
     "firstTitle": "Rien à vérifier pour l'instant",
     "firstBody": "Quand vous demandez à un agent de préparer des messages plutôt que de les envoyer — une présentation à chaque pub qu'il trouve, par exemple —, chacun attend ici avec les raisons et les preuves de l'agent. Rien ne part tant que vous n'appuyez pas sur Envoyer ou ne le planifiez pas.",
     "to_review": "Tous les messages ont été traités. Les nouveaux apparaissent ici dès que les agents les préparent.",

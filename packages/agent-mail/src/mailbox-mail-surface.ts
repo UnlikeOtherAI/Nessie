@@ -408,6 +408,7 @@ export const readMailboxMailConversation = async (
       ...(member.replyTo ? { replyTo: member.replyTo } : {}),
       id: String(member.uid),
       inReplyTo: member.inReplyTo,
+      references: member.references,
       messageId: member.messageId,
       receivedAt: member.date,
       subject: member.subject,

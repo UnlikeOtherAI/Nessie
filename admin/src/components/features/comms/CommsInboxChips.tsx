@@ -12,6 +12,7 @@ type ChipSources = {
   members: CommsOverviewTeamMember[]
   /** The filtered lifecycle stage's name, as the team's CRM lists it. */
   stageLabel?: string | undefined
+  lifecycleLabel?: string | undefined
   teams: CommsTeam[]
 }
 
@@ -56,6 +57,8 @@ export const CommsInboxChips = ({ criteria, onRemove, sources }: {
       ? t('chips.stage', { name: sources.stageLabel }) : t('chips.stageUnknown') })
   }
   if (criteria.search) chips.push({ key: 'search', label: t('chips.search', { query: criteria.search }) })
+  if (criteria.lifecycle) chips.push({ key: 'lifecycle', label: sources.lifecycleLabel
+    ? t('chips.stage', { name: sources.lifecycleLabel }) : t('chips.stageUnknown') })
   return (
     <FilterChipList
       chips={chips}

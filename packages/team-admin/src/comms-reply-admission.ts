@@ -10,6 +10,8 @@ export type CommsReplyAuthor =
   | { kind: 'agent'; agentId: string }
 
 export type CommsReplyClaimInput = {
+  /** Internal Outbox item and reviewed-thread check, repeated at transport admission. */
+  admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
   /** Server-owned application admission, never accepted from request JSON. */
   sourceAuthority?: CommsSourceAuthorityDeps
   expectedAuthority?: CommsEndpointAuthorityBinding | null
@@ -145,6 +147,7 @@ export const claimCommsReply = async (
     select: { sendClaimId: true },
   })
   if (!stream || stream.sendClaimId) return 'changed'
+  if (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, false)) return 'changed'
   if (input.replyCoverage) {
     const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId,
       endpointId: input.endpointId, conversationId: input.conversationId, streamId: input.streamId,

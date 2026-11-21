@@ -1,4 +1,79 @@
 {
+  "followup": {
+    "prepare": "Prepara in Posta in uscita",
+    "retry": "Verifica la bozza",
+    "prepared": "{{channel}} · preparato {{time}}",
+    "openSent": "Apri il messaggio inviato in Posta in uscita",
+    "stale": "La conversazione è cambiata. Rileggila prima di preparare un’altra risposta.",
+    "changed": "La conversazione è cambiata. Leggi l’ultimo messaggio e riprova.",
+    "refused": "Impossibile preparare la bozza. Il testo è ancora qui.",
+    "unknown": "La bozza potrebbe essere già in Posta in uscita. Verificala per continuare."
+  },
+  "sales": {
+    "address": "Indirizzo",
+    "correctionFailed": "Impossibile salvare la fase. Controlla la fase attuale e riprova.",
+    "title": "Ciclo di vendita",
+    "name": "Nome della fase",
+    "guidance": "Quando usare questa fase",
+    "color": "Colore",
+    "face": "Volto",
+    "newStage": "Nuova fase",
+    "add": "Aggiungi fase",
+    "save": "Salva modifiche",
+    "failed": "Impossibile salvare le modifiche. Controlla la fase sostitutiva per ogni fase archiviata e riprova.",
+    "all": "Tutti gli stati",
+    "marks": {
+      "uncontacted": "Non contattato",
+      "cold": "Contattato · Freddo",
+      "prospect": "Potenziale cliente",
+      "client": "Cliente",
+      "rejected": "Rifiutato",
+      "cancelled": "Annullato",
+      "other": "Altro"
+    },
+    "up": "Sposta su",
+    "down": "Sposta giù",
+    "archive": "Archivia fase",
+    "replace": "Sposta le assegnazioni attuali in",
+    "choose": "Scegli una fase",
+    "unused": "Archivia solo se inutilizzata",
+    "conflict": "Un altro amministratore ha modificato le fasi. Controlla le impostazioni attuali qui sotto prima di riapplicare il tuo testo.",
+    "reapply": "Riapplica il mio testo",
+    "useLatest": "Mantieni le impostazioni attuali",
+    "edit": "Modifica le fasi di vendita",
+    "saved": "Fasi salvate.",
+    "invalid": "Assegna un nome e una regola a ogni fase. Se tutti i campi sono compilati, accorcia le regole.",
+    "guidanceFor": "Quando usare la fase {{name}}",
+    "archived": "Archivia {{name}}",
+    "instructions": {
+      "uncontacted": "L’invio del primo messaggio non è ancora stato accettato e non è iniziata alcuna conversazione. Le ricerche e le bozze non contano come contatto.",
+      "cold": "Il contatto è avvenuto. Non ci sono segnali concreti di interesse. Una semplice conferma di ricezione non basta.",
+      "prospect": "La persona ha espresso interesse, ha chiesto dettagli o ha accettato un passo successivo.",
+      "client": "Un acquisto, un accordo o un altro riscontro affidabile conferma un rapporto attivo con il cliente.",
+      "rejected": "La persona ha rifiutato esplicitamente il contatto o ha chiesto di non essere più contattata.",
+      "cancelled": "Una vendita, un servizio o un incarico concordati in precedenza sono stati annullati.",
+      "other": "Il rapporto non rientra chiaramente in nessuna delle altre fasi. La sola incertezza non basta."
+    }
+  },
+  "history": {
+    "failed": "Impossibile caricare la cronologia delle versioni.",
+    "itemFailed": "Impossibile aprire il messaggio.",
+    "agent": "Agente",
+    "person": "Membro del team",
+    "unknownAuthor": "Autore sconosciuto",
+    "unknownTime": "Ora di salvataggio sconosciuta",
+    "compare": "Controlla il messaggio salvato qui sotto prima di riapplicare le modifiche.",
+    "local": "Le tue modifiche non salvate",
+    "reapply": "Riapplica le mie modifiche",
+    "discard": "Scarta le mie modifiche",
+    "title": "Cronologia delle versioni",
+    "version": "Versione {{version}}",
+    "to": "A: {{address}}",
+    "cc": "Cc: {{address}}",
+    "retry": "Riprova",
+    "loading": "Caricamento…",
+    "older": "Versioni precedenti"
+  },
   "tracking": {
     "title": "Monitoraggio email",
     "label": "Registra aperture",
@@ -35,6 +110,8 @@
     "requests": "Richieste"
   },
   "queue": {
+    "more": "Carica altri messaggi",
+    "unavailable": "Impossibile caricare i messaggi.",
     "count_one": "{{count}} messaggio",
     "count_other": "{{count}} messaggi",
     "requestChip": "Richiesta: {{request}}",
@@ -42,6 +119,8 @@
     "truncated": "Vengono mostrati i primi 500. Rispondi a questi per vedere gli altri."
   },
   "empty": {
+    "lifecycle": "Nessun messaggio in questa fase corrisponde ai filtri selezionati.",
+    "openQueue": "Apri la coda",
     "firstTitle": "Ancora niente da controllare",
     "firstBody": "Quando chiedi a un agente di preparare dei messaggi invece di inviarli — per esempio una presentazione per ogni pub che trova — ognuno aspetta qui con le ragioni e le prove dell'agente. Non parte nulla finché non premi Invia o non lo programmi.",
     "to_review": "Tutti i messaggi hanno avuto risposta. I nuovi compaiono qui man mano che gli agenti li preparano.",

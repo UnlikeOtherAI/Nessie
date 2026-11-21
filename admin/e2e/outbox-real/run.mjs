@@ -12,6 +12,7 @@ import { call, eventually } from '../agent-store-real/http.mjs'
 import { openPerson } from '../agent-store-real/walk.mjs'
 import { submitMentionedRequest } from '../disclosure/fixture.mjs'
 import { ASK, openModel, PUBS, REWRITE } from './model.mjs'
+import { walkSalesLifecycle } from './sales-lifecycle.mjs'
 
 /**
  * Clients › Outbox on the real stack (docs/standards/clients-outbox.md): the
@@ -28,6 +29,7 @@ import { ASK, openModel, PUBS, REWRITE } from './model.mjs'
  */
 
 const prepareOnly = process.argv.includes('--prepare-only')
+const lifecycleOnly = process.argv.includes('--lifecycle')
 const SHOTS = resolve(process.env.OUTBOX_REAL_SHOTS_DIR ?? resolve(tmpdir(), `outbox-real-${Date.now()}`))
 const url = databaseUrl()
 if (!url) throw new Error('outbox-real requires DATABASE_URL: a fresh migrated throwaway database')
@@ -58,8 +60,8 @@ let api
 let admin
 let browser
 const people = []
-try {
-  api = await startApi({ reuseExisting: false })
+const run = async () => {
+  api = await startApi({ reuseExisting: false, modelProvider: 'deepseek' })
   admin = await startAdmin({ reuseExisting: false })
   browser = await launchBrowser()
   const seeded = await seedTeam(api)
@@ -67,11 +69,19 @@ try {
   const scope = { organizationId: me.context.organizationId, projectId: seeded.project.id, teamId: seeded.team.id }
   const token = (await call('/api/auth/switch-context', { body: scope, method: 'POST', token: seeded.token })).token
 
+  if (lifecycleOnly) {
+    const person = await openPerson(browser, token, SHOTS, 'lifecycle')
+    people.push(person)
+    await walkSalesLifecycle({ prisma, person, scope: { ...scope, userId: me.user.id }, token, step })
+    assert.deepEqual(person.errors, [])
+    return
+  }
+
   // The team's SMS number, which the owner manages; the agent is added to it through the channel's own route.
   const sms = await prisma.commsEndpoint.create({ data: { address: '+447700900100', externalAccountId: randomUUID(),
     label: 'Rush Brewery', organizationId: scope.organizationId, provider: 'sms', status: 'active',
     teamId: scope.teamId, grants: { create: { grantedByUserId: me.user.id, role: 'manager', userId: me.user.id } } } })
-  const agent = await call('/api/agents', { body: { model: 'outbox-agent', name: 'Rush Sales', provider: 'deepseek',
+  const agent = await call('/api/agents', { body: { modelTier: 'medium', name: 'Rush Sales',
     systemPrompt: 'You find pubs near the brewery and introduce Rush to them.', visibility: 'team' },
   method: 'POST', token })
   await change(`/api/comms/endpoints/${sms.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
@@ -213,6 +223,10 @@ try {
   await phone.page.waitForTimeout(500)
   await phone.snap('clients-menu')
   for (const person of people) assert.deepEqual(person.errors, [], 'no browser page errors')
+}
+
+try {
+  await run()
   evidence.status = 'passed'
   console.log(`outbox-real: passed; pictures in ${SHOTS}`)
 } catch (error) {

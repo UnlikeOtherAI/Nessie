@@ -32,6 +32,7 @@ type Keys<N extends 'docsChannels' | 'docsClients' | 'docsCrm' | 'docsNewsletter
 const clientsSections: GuideSectionSpec<Keys<'docsClients'>>[] = [
   { id: 'what-it-is-for', key: 'purpose' },
   { id: 'where-to-find-it', key: 'where' },
+  { id: 'sales-lifecycle', key: 'salesLifecycle' },
   { id: 'before-you-start', key: 'before' },
   { id: 'dashboard', key: 'dashboard' },
   { figure: shot('inbox-conversation', 1280, 800, phone('inbox-conversation')), id: 'answer-a-conversation', key: 'reply' },

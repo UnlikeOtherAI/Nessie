@@ -3104,8 +3104,17 @@ model ProjectMember {
 }
 
 model Team {
+  outboxMutations OutboxAgentMutation[]
   outboxTrackingEnabled Boolean @default(true) @map("outbox_tracking_enabled")
+  salesRetiredStages   Json @default("{}") @map("sales_retired_stages")
+  salesStages          Json? @map("sales_stages")
+  salesRulesVersion    Int @default(0) @map("sales_rules_version")
+  salesRelationships   SalesRelationship[]
+  salesSources SalesRelationshipSource[]
+  salesRelationshipMoves SalesRelationshipMove[]
   teamDatabase TeamDatabase?
+  salesLifecycleReadyAt DateTime? @default(now()) @map("sales_lifecycle_ready_at") @db.Timestamp(3)
+  salesLifecycleCheckpoint SalesLifecycleCheckpoint?
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
@@ -4358,6 +4367,7 @@ model Favorite {
 }
 
 model Agent {
+  outboxMutations OutboxAgentMutation[]
   crmRecordWatches CommsCrmRecordWatch[]
   telephoneVoice                 AgentTelephoneVoice?
   siteAgentInstallation SiteAgentInstallation?
@@ -14696,6 +14706,9 @@ enum CommsServiceRequestStatus {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  salesEvidence SalesRelationshipEvidenceEndpoint[]
+  salesSources SalesRelationshipSource[]
+  salesRelationships SalesRelationship[]
   /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
   monitorAuthorizationOrigin Json? @map("monitor_authorization_origin")
   monitorAuthorityRevision Int @default(0) @map("monitor_authority_revision")
@@ -15206,6 +15219,11 @@ model CommsEndpointGrant {
 }
 
 model CommsStream {
+  salesSourceId String? @map("sales_source_id") @db.Uuid
+  salesSource SalesRelationshipSource? @relation(fields: [salesSourceId, salesRelationshipId], references: [id, relationshipId], onDelete: SetNull, onUpdate: Cascade)
+  @@index([salesSourceId])
+  salesRelationshipId String? @map("sales_relationship_id") @db.Uuid
+  salesRelationship SalesRelationship? @relation(fields: [salesRelationshipId], references: [id], onDelete: SetNull)
   id                String   @id @default(uuid()) @db.Uuid
   endpointId        String   @map("endpoint_id") @db.Uuid
   externalStreamId  String   @map("external_stream_id")
@@ -15248,9 +15266,12 @@ model CommsStream {
   @@unique([endpointId, externalStreamId])
   @@index([identityId])
   @@map("comms_streams")
+  @@index([endpointId, id], map: "comms_streams_endpoint_id_id_idx")
+  @@index([salesRelationshipId])
 }
 
 model CommsConversation {
+  awaitingFirstReply Boolean @default(false) @map("awaiting_first_reply")
   questions CommsQuestion[]
   crmSuggestions CommsCrmMessageSuggestion[]
   id                      String                 @id @default(uuid()) @db.Uuid
@@ -15349,6 +15370,13 @@ model CommsConversationStream {
 }
 
 model CommsMessage {
+  /// Verified inbound qualification and actual envelope participant, recorded by channel intake.
+  salesInboundKind   String?           @map("sales_inbound_kind")
+  salesParticipant   String?           @map("sales_participant")
+  salesTransportAt   DateTime?         @map("sales_transport_at")
+  salesInReplyTo     String?           @map("sales_in_reply_to")
+  salesReferences    String[]          @default([]) @map("sales_references")
+  salesReplyTargetId String?           @unique @map("sales_reply_target_id") @db.Uuid
   id                 String            @id @default(uuid()) @db.Uuid
   conversationId     String            @map("conversation_id") @db.Uuid
   streamId           String?           @map("stream_id") @db.Uuid
@@ -15959,6 +15987,7 @@ enum CommsContactAssignmentKind {
 // migration — checked at commit, once the delete's cascades have run — rather
 // than RESTRICT, which would refuse the organisation's own delete.
 model CommsContact {
+  salesRelationships SalesRelationship[]
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid
@@ -17565,7 +17594,10 @@ model OutboxRequest {
   agent        Agent        @relation("OutboxRequestAgent", fields: [agentId], references: [id], onDelete: Cascade)
   items        OutboxItem[]
 
-  @@unique([createdInRunId, title])
+  planningToken String? @map("planning_token")
+  mutations OutboxPrepareMutation[]
+
+  @@unique([createdInRunId, planningToken])
   @@index([organizationId, teamId, createdAt])
   @@map("outbox_requests")
 }
@@ -17574,6 +17606,26 @@ model OutboxRequest {
 /// schedule, send back or skip. Sent through the channel's own first-message
 /// sender under `sendKey`, which becomes the `CommsMessage.clientRequestId`.
 model OutboxItem {
+  followupConversationId       String? @map("followup_conversation_id") @db.Uuid
+  followupStreamId             String? @map("followup_stream_id") @db.Uuid
+  followupAnchorMessageId      String? @map("followup_anchor_message_id") @db.Uuid
+  followupConversationRevision Int?    @map("followup_conversation_revision")
+  followupSendFenceRevision    Int?    @map("followup_send_fence_revision")
+  salesSourceId String? @map("sales_source_id") @db.Uuid
+  salesSource SalesRelationshipSource? @relation(fields: [salesSourceId, salesRelationshipId], references: [id, relationshipId], onDelete: SetNull, onUpdate: Cascade)
+  @@index([salesSourceId])
+  salesRelationshipId String? @map("sales_relationship_id") @db.Uuid
+  salesRelationship SalesRelationship? @relation(fields: [salesRelationshipId], references: [id], onDelete: SetNull)
+  answeredByMessageId String? @map("answered_by_message_id") @db.Uuid
+  @@index([salesRelationshipId, status, createdAt, id], map: "outbox_relationship_status_idx")
+  contentVersion    Int       @default(1) @map("content_version")
+  contentSession    String?   @map("content_session") @db.Uuid
+  contentAuthorId   String?   @map("content_author_id") @db.Uuid
+  contentAuthorKind String?   @map("content_author_kind")
+  contentSavedAt    DateTime? @map("content_saved_at")
+  pinnedContentVersion Int? @map("pinned_content_version")
+  editReceipts       OutboxEditReceipt[]
+  previousVersions  OutboxItemVersion[]
   trackOpens        Boolean   @default(true) @map("track_opens")
   pixelToken        String?   @unique @map("pixel_token") @db.Uuid
   firstOpenedAt     DateTime? @map("first_opened_at")
@@ -17581,7 +17633,11 @@ model OutboxItem {
   id                String    @id @default(uuid()) @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
   teamId            String    @map("team_id") @db.Uuid
-  requestId         String    @map("request_id") @db.Uuid
+  preparedByUserId  String?   @map("prepared_by_user_id") @db.Uuid
+  prepareKey        String?   @map("prepare_key") @db.Uuid
+  prepareDigest     String?   @map("prepare_digest")
+  @@unique([teamId, preparedByUserId, prepareKey], map: "outbox_human_prepare_key")
+  requestId         String?   @map("request_id") @db.Uuid
   endpointId        String    @map("endpoint_id") @db.Uuid
   /// email | sms
   channel           String
@@ -17605,7 +17661,7 @@ model OutboxItem {
   findings          Json      @default("[]") @db.JsonB
   evidence          Json      @default("[]") @db.JsonB
   agentSubject      String?   @map("agent_subject")
-  agentBody         String    @map("agent_body")
+  agentBody         String?   @map("agent_body")
   subject           String?
   body              String
   suggestedSendAt   DateTime? @map("suggested_send_at")
@@ -17633,19 +17689,129 @@ model OutboxItem {
   failureCode       String?   @map("failure_code")
   failedAt          DateTime? @map("failed_at")
   preparedInRunId   String?   @map("prepared_in_run_id") @db.Uuid
+  queueEnteredAt DateTime @default(now()) @map("queue_entered_at")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
 
-  request  OutboxRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  request  OutboxRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
 
-  @@unique([requestId, recipientAddress])
+  intentId String? @map("intent_id")
+  intentDigest String? @map("intent_digest")
+  mutations OutboxRevisionMutation[]
+
+  @@unique([requestId, intentId])
   @@index([organizationId, teamId, status, createdAt])
   @@index([requestId, status])
   @@index([status, scheduledFor])
   @@index([conversationId])
   @@index([sentBackMessageId])
   @@map("outbox_items")
+  @@index([teamId, id], map: "outbox_items_team_id_id_idx")
+}
+
+model SalesLifecycleCheckpoint {
+  teamId       String  @id @map("team_id") @db.Uuid
+  team         Team    @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  pass         Int     @default(1)
+  phase        String  @default("start")
+  endpointCursor String? @map("endpoint_cursor") @db.Uuid
+  rowCursor    String? @map("row_cursor") @db.Uuid
+  receiptCursor String? @map("receipt_cursor") @db.Uuid
+  receiptEndpointHigh String? @map("receipt_endpoint_high") @db.Uuid
+  receiptStreamHigh String? @map("receipt_stream_high") @db.Uuid
+  receiptHigh  String? @map("receipt_high") @db.Uuid
+  endpointHigh String? @map("endpoint_high") @db.Uuid
+  streamHigh   String? @map("stream_high") @db.Uuid
+  itemHigh     String? @map("item_high") @db.Uuid
+  revision     String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  verification String?
+
+  @@map("sales_lifecycle_checkpoints")
+}
+
+model OutboxEditReceipt {
+  itemId      String @map("item_id") @db.Uuid
+  actorId     String @map("actor_id") @db.Uuid
+  mutationKey String @map("mutation_key")
+  digest      String
+  item        OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, actorId, mutationKey])
+  @@map("outbox_edit_receipts")
+}
+
+model OutboxAgentMutation {
+  teamId String @map("team_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  key String
+  operation String
+  digest String
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  @@id([teamId, agentId, key])
+  @@map("outbox_agent_mutations")
+}
+
+model OutboxPrepareMutation {
+  requestId String @map("request_id") @db.Uuid
+  key String
+  digest String
+  result Json @db.JsonB
+  request OutboxRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  @@id([requestId, key])
+  @@map("outbox_prepare_mutations")
+}
+
+model OutboxRevisionMutation {
+  itemId String @map("item_id") @db.Uuid
+  key String
+  digest String
+  item OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  @@id([itemId, key])
+  @@map("outbox_revision_mutations")
+}
+
+model OutboxItemVersion {
+  itemId     String   @map("item_id") @db.Uuid
+  version    Int
+  savedAt    DateTime? @map("saved_at")
+  authorId   String?  @map("author_id") @db.Uuid
+  authorKind String?  @map("author_kind")
+  subject    String?
+  body       String
+  to         String
+  cc         String?
+  senderId   String   @map("sender_id") @db.Uuid
+  item       OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, version])
+  @@map("outbox_item_versions")
+}
+
+model SalesRelationship {
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  contact CommsContact? @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contactId String? @map("contact_id") @db.Uuid
+  stageConfirmed Boolean @default(true) @map("stage_confirmed")
+  sources SalesRelationshipSource[]
+  evidenceEndpoints SalesRelationshipEvidenceEndpoint[]
+  id String @id @default(uuid()) @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  endpointId String @map("endpoint_id") @db.Uuid
+  address String
+  stage String @default("uncontacted")
+  generation Int @default(1)
+  evaluatedGeneration Int @default(0) @map("evaluated_generation")
+  evaluatedRulesVersion Int? @map("evaluated_rules_version")
+  evaluateAfter DateTime? @default(now()) @map("evaluate_after")
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  items OutboxItem[]
+  streams CommsStream[]
+  @@unique([teamId, contactId])
+  @@index([teamId, stage, id])
+  @@index([evaluateAfter, id])
+  @@map("sales_relationships")
 }
 
 /// A proof-of-work challenge a public form's submit spent, by the challenge's
@@ -18140,4 +18306,43 @@ model TeamDatabase {
 
   @@unique([serverKey, databaseName])
   @@map("team_databases")
+}
+
+model SalesRelationshipSource {
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  endpointId String @map("endpoint_id") @db.Uuid
+  address String
+  allowIdentity Boolean @map("allow_identity")
+  relationshipId String @map("relationship_id") @db.Uuid
+  relationship SalesRelationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+  items OutboxItem[]
+  streams CommsStream[]
+  @@unique([teamId, endpointId, address, allowIdentity])
+  @@unique([id, relationshipId])
+  @@index([relationshipId, endpointId], map: "sales_sources_proof")
+  @@map("sales_relationship_sources")
+}
+
+model SalesRelationshipEvidenceEndpoint {
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  relationshipId String @map("relationship_id") @db.Uuid
+  endpointId String @map("endpoint_id") @db.Uuid
+  relationship SalesRelationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+  @@id([relationshipId, endpointId])
+  @@index([endpointId, relationshipId], map: "sales_evidence_endpoint_relationship_idx")
+  @@map("sales_relationship_evidence_endpoints")
+}
+
+model SalesRelationshipMove {
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  id BigInt @id @default(autoincrement())
+  teamId String @map("team_id") @db.Uuid
+  sourceId String @map("source_id") @db.Uuid
+  previousId String @map("previous_id") @db.Uuid
+  relationshipId String @map("relationship_id") @db.Uuid
+  movedAt DateTime @default(now()) @map("moved_at")
+  @@map("sales_relationship_moves")
 }

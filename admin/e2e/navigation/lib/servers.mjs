@@ -139,7 +139,7 @@ export const stopProcess = async (server) => {
 // script: nodemon's `--env-file=../.env` requires a .env that CI does not
 // have. Local mode keeps the embedded worker and the localhost dev-login
 // route, which is one of the suite's two ways in.
-export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000 } = {}) => {
+export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000, modelProvider = 'openai' } = {}) => {
   if (await alreadyRunning(`${API_URL}/api/health`)) {
     if (!reuseExisting) {
       throw new Error(
@@ -170,7 +170,7 @@ export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000 
       // Navigation cases normally leave inference unreachable. Full-pipeline
       // browser evaluations may supply their own deterministic mock endpoint.
       NESSIE_MODEL_BASE_URL: process.env.NESSIE_MODEL_BASE_URL ?? 'http://127.0.0.1:1/v1',
-      NESSIE_MODEL_PROVIDER: 'openai',
+      NESSIE_MODEL_PROVIDER: modelProvider,
       NESSIE_STORAGE_BACKEND: 'filesystem',
     },
     label: 'api',
@@ -195,13 +195,15 @@ export const startAdmin = async ({ reuseExisting = true, env = {}, configFile } 
     return adopted('admin')
   }
   const mode = adminMode()
-  if (mode === 'preview' && !existsSync(resolve(ADMIN_ROOT, 'dist', 'index.html'))) {
-    throw new Error('NAV_E2E_ADMIN_MODE=preview needs admin/dist — run pnpm --filter @nessie/admin build')
+  const previewDirectory = resolve(ADMIN_ROOT, process.env.NAV_E2E_ADMIN_DIST ?? 'dist')
+  if (mode === 'preview' && !existsSync(resolve(previewDirectory, 'index.html'))) {
+    throw new Error(`Admin preview needs a built index.html in ${previewDirectory}`)
   }
   const server = startProcess({
     args: [
       nodeModuleBin('vite', 'bin/vite.js'),
       mode === 'preview' ? 'preview' : '',
+      ...(mode === 'preview' ? ['--outDir', previewDirectory] : []),
       ...(configFile ? ['--config', configFile] : []),
       '--port',
       String(ADMIN_PORT),
