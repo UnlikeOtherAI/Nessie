@@ -1,9 +1,10 @@
+import { isOriginAllowed } from '../../lib/server-origin-policy.js'
 import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
 import { boardConnectionInSelectedTeam } from '@nessie/team-admin'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAdminActor } from '@nessie/schemas'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import {
   AdapterNotRegisteredError,
@@ -26,7 +27,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
 import { callbackPage as renderCallbackPage } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
-import { consumeOAuthState, createOAuthState, createPkcePair } from './oauth-state.js'
+import { consumeOAuthState, createOAuthState, createPkcePair, hashToken } from './oauth-state.js'
 
 /**
  * A person's own delegated authority at a provider — created, re-authorized and
@@ -120,6 +121,13 @@ export const registerBoardSourceConnectionRoutes = (
       expectedAccountId = existing.externalAccountId
     }
 
+    const openerOrigin = request.headers.origin ?? resolveAdminOrigin(config)
+    if (openerOrigin && (!URL.canParse(openerOrigin) || !/^https?:\/\//.test(openerOrigin)
+      || new URL(openerOrigin).origin !== openerOrigin
+      || !isOriginAllowed({ origin: openerOrigin, allowedOrigins: deps.allowedCorsOrigins,
+        mode: config.mode, teamHostBaseDomain: deps.teamHostBaseDomain }))) {
+      return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Sign-in origin is not permitted.')
+    }
     const pkce = createPkcePair()
     const state = await createOAuthState(prisma, {
       organizationId: actorContext.tenant.organizationId,
@@ -129,6 +137,7 @@ export const registerBoardSourceConnectionRoutes = (
         teamId: actorContext.tenant.teamId,
         authorizerOrigin: AuthorizedActionContextSchema.parse(captureHumanAuthorityReference(actorContext)),
         codeVerifier: pkce.verifier,
+        ...(openerOrigin ? { openerOrigin } : {}),
         ...(body.reauthorizeConnectionId
           ? { targetConnectionId: body.reauthorizeConnectionId }
           : {}),
@@ -137,6 +146,8 @@ export const registerBoardSourceConnectionRoutes = (
     })
 
     return createApiResponse({
+      callbackOrigin: new URL(callbackUrl(parsed.data)).origin,
+      ...(parsed.data === 'trello' ? { confirmationState: state } : {}),
       authorizeUrl: oauth.buildAuthorizeUrl({
         state,
         redirectUri: callbackUrl(parsed.data),
@@ -151,17 +162,28 @@ export const registerBoardSourceConnectionRoutes = (
   // in the query string.
   app.get('/api/board-sources/connections/:provider/callback', { config: { public: true } }, async (request, reply) => {
     const query = request.query as { code?: string; state?: string; error?: string }
-    if (!query.state || (!query.code && !query.error)) {
+    reply.header('Cache-Control', 'no-store').header('Referrer-Policy', 'no-referrer')
+    const provider = (request.params as { provider: string }).provider
+    if (provider === 'trello' && query.state && !query.error) {
+      const row = await prisma.boardSourceOAuthState.findFirst({ where: {
+        token: query.state, provider: 'trello', expiresAt: { gt: new Date() },
+      }, select: { payload: true } })
+      const origin = (row?.payload as { openerOrigin?: string } | null)?.openerOrigin
+      if (origin) return reply.type('text/html').send(renderCallbackPage(false, '', origin, true))
+    }
+    if (!query.state || (!query.error && (!query.code || provider === 'trello'))) {
       return reply.type('text/html').send(callbackPage(false, 'The provider sent no code.'))
     }
-    const claimed = await consumeOAuthState(prisma, query.state)
+    const claimed = await consumeOAuthState(prisma, query.state, provider)
     if (!claimed) {
       return reply
         .type('text/html')
         .send(callbackPage(false, 'That sign-in link has already been used.'))
     }
+    const finishPage = (ok: boolean, detail: string) =>
+      renderCallbackPage(ok, detail, claimed.payload.openerOrigin ?? resolveAdminOrigin(config))
     if (query.error) {
-      return reply.type('text/html').send(callbackPage(false, 'Authorization was declined.'))
+      return reply.type('text/html').send(finishPage(false, 'Authorization was declined.'))
     }
 
     try {
@@ -185,7 +207,7 @@ export const registerBoardSourceConnectionRoutes = (
       ) {
         return reply
           .type('text/html')
-          .send(callbackPage(false, 'That is a different account than the one being reconnected.'))
+          .send(finishPage(false, 'That is a different account than the one being reconnected.'))
       }
 
       const connection = await persistBoardSourceConnection(prisma, {
@@ -201,49 +223,79 @@ export const registerBoardSourceConnectionRoutes = (
         encryptionSecret: encryptionKeyRing,
       })
 
-      return reply.type('text/html').send(callbackPage(true, connection.id))
+      return reply.type('text/html').send(finishPage(true, connection.id))
     } catch {
       return reply
         .type('text/html')
-        .send(callbackPage(false, 'The provider refused the sign-in.'))
+        .send(finishPage(false, 'The provider refused the sign-in.'))
     }
   })
 
-  /**
-   * Trello hands its token to the *browser*, in a URL fragment the server never
-   * sees. The callback page reads it and posts it here exactly once; it is
-   * encrypted on arrival and never echoed back. This is the only plaintext
-   * credential path in the whole feature, and it exists because Trello has no
-   * authorization-code flow at all.
-   */
+  // The signed-in opener binds a public digest to its own single-use start.
+  // The popup alone has the preimage and the vendor token; neither crosses windows.
+  app.post('/api/board-sources/connections/trello/confirm', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const { state, challenge } = (request.body ?? {}) as { state?: string; challenge?: string }
+    if (typeof state !== 'string' || typeof challenge !== 'string' || !/^[a-f0-9]{64}$/.test(challenge)) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid connection confirmation.')
+    }
+    const updated = await prisma.$executeRaw`
+      UPDATE board_source_oauth_states
+      SET payload = jsonb_set(payload, '{trelloChallenge}', to_jsonb(${challenge}::text))
+      WHERE token = ${state} AND provider = 'trello' AND expires_at > now()
+        AND user_id = ${actor.actor.actorId}::uuid AND organization_id = ${actor.tenant.organizationId}::uuid
+        AND payload->>'teamId' = ${actor.tenant.teamId ?? ''}
+        AND payload->>'openerOrigin' = ${request.headers.origin ?? resolveAdminOrigin(config)}
+        AND (payload->>'trelloChallenge' IS NULL OR payload->>'trelloChallenge' = ${challenge})
+    `
+    if (!updated) return sendApiError(reply, 403, 'OAUTH_STATE_INVALID', 'Connection confirmation expired.')
+    return createApiResponse({ confirmed: true })
+  })
+
+  // Existing signed-in clients may submit the token directly for their own pending grant.
   app.post('/api/board-sources/connections/trello/complete', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
     const body = (request.body ?? {}) as { state?: string; token?: string }
-    if (!body.state || !body.token) {
+    if (typeof body.state !== 'string' || typeof body.token !== 'string' || !body.token) {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'A state and a token are required')
       return reply
     }
-    const claimed = await consumeOAuthState(prisma, body.state)
-    // The state binds this submission to the authorize request that started it,
-    // and to the person who made it — a token posted with somebody else's state
-    // is refused.
-    if (!claimed || claimed.provider !== 'trello' || claimed.userId !== actorContext.actor.actorId
-      || claimed.organizationId !== actorContext.tenant.organizationId
-      || claimed.payload.teamId !== actorContext.tenant.teamId) {
+    const claimed = await consumeOAuthState(prisma, body.state, 'trello', {
+      actor: { userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId ?? '' },
+    })
+    if (!claimed) {
       sendApiError(reply, 400, 'OAUTH_STATE_INVALID', 'That sign-in link has already been used.')
       return reply
     }
 
+    return finishTrello(claimed, body.token, reply)
+  })
+
+  app.post('/api/board-sources/connections/trello/redeem', { config: { public: true } }, async (request, reply) => {
+    const { state, token, proof } = (request.body ?? {}) as { state?: string; token?: string; proof?: string }
+    if (typeof state !== 'string' || typeof token !== 'string' || !token
+      || typeof proof !== 'string' || !/^[a-f0-9]{64}$/.test(proof)) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid sign-in return.')
+    }
+    const claimed = await consumeOAuthState(prisma, state, 'trello', { trelloProof: hashToken(proof) })
+    if (!claimed) return sendApiError(reply, 403, 'OAUTH_STATE_INVALID', 'Connection confirmation expired.')
+    return finishTrello(claimed, token, reply)
+  })
+
+  async function finishTrello(claimed: NonNullable<Awaited<ReturnType<typeof consumeOAuthState>>>,
+    token: string, reply: FastifyReply) {
     try {
       const adapter = resolveBoardSourceAdapter('trello')
       // Trello has no code to exchange, so `exchange` proves the token by
       // asking Trello whose it is.
       const oauth = adapter.auth.oauth
       if (!oauth) throw new Error('no oauth method')
-      const result = await oauth.exchange({ code: body.token, redirectUri: '' })
+      const result = await oauth.exchange({ code: token, redirectUri: '' })
       const connection = await persistBoardSourceConnection(prisma, {
         organizationId: claimed.organizationId,
         ownerUserId: claimed.userId,
@@ -261,7 +313,7 @@ export const registerBoardSourceConnectionRoutes = (
       sendApiError(reply, 502, 'PROVIDER_UNREACHABLE', 'Trello did not accept that token.')
       return reply
     }
-  })
+  }
 
   /**
    * Connect by pasting a credential the person made in their own vendor

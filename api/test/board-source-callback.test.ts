@@ -25,3 +25,47 @@ test('missing trusted admin origin never guesses a destination', () => {
   assert.deepEqual(evaluate(null, true), { messages: [], redirects: [] })
   assert.deepEqual(evaluate(null, false), { messages: [], redirects: [] })
 })
+
+test('Trello keeps its token in the API popup and waits for its original opener to confirm', async () => {
+  const adminOrigin = 'https://tenant.nessie.test'
+  const apiOrigin = 'https://api.nessie.test'
+  const messages: { data: Record<string, unknown>; origin: string }[] = []
+  const requests: { target: string; body: string }[] = []
+  const opener = { postMessage(data: Record<string, unknown>, origin: string) { messages.push({ data, origin }) } }
+  type Listener = (event: { data: unknown; origin: string; source: unknown }) => void
+  let listener: Listener | undefined
+  let cleared = false
+  const context = {
+    crypto: globalThis.crypto, URLSearchParams, Uint8Array, TextEncoder,
+    window: { opener, location: { origin: apiOrigin, pathname: '/callback', search: '?state=test-state',
+      hash: '#token=synthetic-provider-value' },
+      addEventListener: (_: string, fn: Listener) => { listener = fn },
+      removeEventListener: () => { listener = undefined } },
+    history: { replaceState: () => { cleared = true } },
+    document: { getElementById: () => ({ textContent: '' }) },
+    fetch: async (target: string, options: { body: string }) => {
+      requests.push({ target, body: options.body })
+      return { ok: true }
+    },
+  }
+  const script = callbackPage(false, '', adminOrigin, true).split('<script>')[1]!.split('</script>')[0]!
+  vm.runInNewContext(script, context)
+  assert.ok(cleared)
+  for (let i = 0; i < 100 && !listener; ++i) await new Promise(resolve => setTimeout(resolve, 5))
+  assert.ok(listener)
+  const { origin, data } = messages[0]!
+  assert.equal(origin, adminOrigin)
+  assert.deepEqual(Object.keys(data).sort(), ['challenge', 'source'])
+  const confirmation = { source: 'nessie-board-confirmed', challenge: data.challenge, ok: true }
+  listener({ source: opener, origin: 'https://unrelated.test', data: confirmation })
+  listener({ source: {}, origin: adminOrigin, data: confirmation })
+  assert.equal(requests.length, 0)
+  listener({ source: opener, origin: adminOrigin, data: confirmation })
+  assert.equal(requests[0]?.target, '/api/board-sources/connections/trello/redeem')
+  const body = JSON.parse(requests[0]!.body)
+  assert.equal(body.token, 'synthetic-provider-value')
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.proof))
+  assert.equal(Buffer.from(hash).toString('hex'), data.challenge)
+  assert.ok(!JSON.stringify(messages).includes(body.token))
+  assert.ok(!JSON.stringify(messages).includes(body.proof))
+})
