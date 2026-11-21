@@ -49,15 +49,23 @@ runDatabaseTest('a hosted agent send carries the signature frozen with its draft
   } } as unknown as AgentMailTransport
   try {
     await prisma.emailSignatureTemplate.create({ data: { organizationId: seeded.organizationId,
-      bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}' } })
+      bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}', applyToAll: false } })
     const draft = (text: string) => signHostedEmailDraft(prisma, { organizationId: seeded.organizationId,
       agentId: seeded.agentId, mailbox: { ...seeded.mailbox, displayName: null }, text })
 
-    // Off by default: the mailbox has no settings row yet.
+    // Without its own setting, the agent mailbox follows the company switch.
     assert.deepEqual(await draft('Hello'), { text: 'Hello' })
-
+    await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
+      data: { applyToAll: true } })
+    assert.equal((await draft('Hello')).text, `Hello\n\n-- \nScout\n${DEFAULT_AGENT_SIGNATURE_SUBTITLE}`)
     await prisma.mailboxSignatureSetting.create({ data: { organizationId: seeded.organizationId,
-      mailboxKind: 'agent', mailboxId: seeded.mailbox.id, enabled: true } })
+      mailboxKind: 'agent', mailboxId: seeded.mailbox.id, enabled: false } })
+    assert.deepEqual(await draft('Hello'), { text: 'Hello' })
+    await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
+      data: { applyToAll: false } })
+    await prisma.mailboxSignatureSetting.update({ where: { mailboxKind_mailboxId: {
+      mailboxKind: 'agent', mailboxId: seeded.mailbox.id,
+    } }, data: { enabled: true } })
     const frozen = await draft('Hello Petra')
     assert.equal(frozen.text, `Hello Petra\n\n-- \nScout\n${DEFAULT_AGENT_SIGNATURE_SUBTITLE}`)
     assert.match(frozen.html ?? '', /<strong>Scout<\/strong>/)
