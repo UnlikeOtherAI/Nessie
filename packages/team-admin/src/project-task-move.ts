@@ -131,8 +131,7 @@ export const moveProjectTaskToColumn = async (
   },
   /**
    * Injected by the API and the worker alike. Absent means "no source can be
-   * involved" — the caller has none configured — and a mirrored task then moves
-   * locally only, which is the behaviour before sources existed.
+   * involved". A source-owned transition requires its provider connection.
    */
   writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskMoveResult | ProjectTaskMoveError> => {
@@ -212,6 +211,11 @@ export const moveProjectTaskToColumn = async (
   // refused Jira transition snaps the drag back with a reason rather than
   // leaving the board disagreeing with the ticket.
   let reconcileAcceptedWrite = false
+  let confirmation: { id: string; inboundFingerprint: string } | undefined
+  let confirmedStatus: TaskStatus | undefined
+  if (existing.externalLink && needsTransition && !writeBack) {
+    return { error: 'SOURCE_UNAVAILABLE', detail: 'The provider connection is unavailable.' }
+  }
   if (writeBack && needsTransition) {
     const bindings = parseStateBindings(column.stateBindings)
     const outcome = await writeBack.apply({
@@ -220,7 +224,18 @@ export const moveProjectTaskToColumn = async (
       category: statusToCategory(target) ?? undefined,
       boundStateId: bindings[0]?.externalStateId ?? null,
     })
+    if (!outcome && existing.externalLink) {
+      return { error: 'SOURCE_UNAVAILABLE', detail: 'This ticket is no longer linked to its source.' }
+    }
     if (outcome && 'error' in outcome) return outcome
+    if (outcome?.projection) {
+      if (statusToCategory(outcome.projection.status) !== column.category) {
+        return { error: 'SOURCE_REJECTED', code: 'PROVIDER_STATE_DIFFERENT',
+          detail: 'The provider placed the ticket in a different column. Refresh the board.' }
+      }
+      confirmedStatus = outcome.projection.status
+      confirmation = outcome.projection.link
+    }
     reconcileAcceptedWrite = outcome?.ok === true
   }
 
@@ -284,8 +299,9 @@ export const moveProjectTaskToColumn = async (
     const fromColumnId = await resolveHomeColumnId(tx, { ...existing, boardId: leaving.boardId })
     if (needsTransition) {
       const { count } = await tx.task.updateMany({
-        where: { id: existing.id, organizationId: input.organizationId, status: existing.status },
-        data: { status: target as TaskStatus, ...taskData },
+        where: { id: existing.id, organizationId: input.organizationId,
+          status: confirmedStatus ?? existing.status, externalLink: confirmation },
+        data: { status: confirmedStatus ?? target as TaskStatus, ...taskData },
       })
       if (count === 0) return null
       await recordTaskEvent(tx, {
@@ -294,7 +310,7 @@ export const moveProjectTaskToColumn = async (
         payload: {
           ...authorship,
           from: existing.status,
-          to: target,
+          to: confirmedStatus ?? target,
           boardId: column.board.id,
           columnId: column.id,
         },

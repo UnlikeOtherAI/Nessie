@@ -161,6 +161,9 @@ export default defineConfig(({ command, mode }) => {
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
 
   return {
+    // The admin reads JSON assets as data. Keep each catalogue in one string so
+    // Rollup can render source maps without tracking an export per translation key.
+    json: { namedExports: false, stringify: true },
     define: {
       // SDK diagnostics are optional production code; error capture stays enabled.
       ...(command === 'build' ? { __SENTRY_DEBUG__: false } : {}),

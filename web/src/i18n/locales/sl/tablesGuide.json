@@ -34,7 +34,7 @@
         "Pod <strong>Kje je seznam?</strong> izberite <strong>Naloži datoteko</strong> za CSV ali Excel ali <strong>Izberi iz Dokumentov</strong>. Pri Excelu z več listi izberite enega pod <strong>Kateri list?</strong>.",
         "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete.",
         "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite <strong>Uvozi</strong>.",
-        "Uvoz poteka v ozadju. Stran lahko zapustite; uvoz se nadaljuje."
+        "Med uvozom lahko zapustite stran. Če izgubite dostop do ekipe, se uvoz ustavi. Že uvožene vrstice ostanejo v tabeli."
       ],
       "after": [
         "Ko je končano, Nessie pove, koliko vrstic je bilo uvoženih. Vrstice z vrednostjo, ki ni ustrezala stolpcu, so preskočene: <strong>Poglej, zakaj</strong> našteje vsako z razlogom, <strong>Prenesi preskočene vrstice</strong> pa vam jih da v datoteki za popravilo.",
@@ -117,7 +117,7 @@
       "title": "Razveljavitev in zgodovina",
       "items": [
         "Izbrisane vrstice, odstranjeni stolpci in izbrisane tabele se hranijo 30 dni in jih je mogoče obnoviti, ne glede na to, ali jih je izbrisala oseba ali agent.",
-        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>.",
+        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>. Za prikaz starejših sprememb uporabite gumb na dnu zgodovine.",
         "<strong>Nedavno izbrisano</strong> pod seznamom Tabel, ko je tam kaj, izpiše izbrisane tabele z <strong>Obnovi</strong>. Lastniki in skrbniki organizacije lahko izberejo tudi <strong>Trajno izbriši vse</strong>, kar ni mogoče razveljaviti."
       ]
     },

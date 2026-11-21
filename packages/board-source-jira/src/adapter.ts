@@ -13,6 +13,7 @@ import {
   type RemoteItemQuery,
   SourceContainerGoneError,
   SourceRejectedError,
+  SourceHttpError,
   type SyncCheckpoint,
   type SyncPage,
   type WebhookDelivery,
@@ -138,7 +139,8 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
-      } catch {
+      } catch (error) {
+        if (!(error instanceof SourceHttpError) || error.status !== 404) throw error
         throw new SourceContainerGoneError('That Jira project is no longer reachable')
       }
 

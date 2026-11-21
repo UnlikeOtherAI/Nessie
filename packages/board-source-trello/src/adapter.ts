@@ -65,21 +65,23 @@ const CARD_COMMENTS_LIMIT = 50
  * Trello is the odd one: its authorization is not OAuth 2 but a token handed to
  * the browser in a URL fragment, so the token is submitted once and encrypted
  * rather than exchanged for one; and its cards have no `since` filter, so an
- * incremental sync re-reads the open cards and compares `dateLastActivity`.
+ * incremental sync re-reads the cards and compares `dateLastActivity`.
  * That is fine at board scale and honest about what the API offers.
  */
 export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAdapter => {
   const http: TrelloTransport = { ...defaultTrelloTransport, ...config.transport }
-  const auth = (ctx: ConnectionContext): string =>
-    `key=${encodeURIComponent(config.apiKey)}&token=${encodeURIComponent(ctx.credential.accessToken)}`
+  const authHeaders = (token: string) => ({
+    authorization: `OAuth oauth_consumer_key="${encodeURIComponent(config.apiKey)}", oauth_token="${encodeURIComponent(token)}"`,
+  })
 
   const listsFor = async (
     ctx: ConnectionContext,
     boardId: string,
   ): Promise<TrelloList[]> =>
     http.json<TrelloList[]>({
-        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-      url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/lists?${auth(ctx)}`,
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
+      headers: authHeaders(ctx.credential.accessToken),
+      url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/lists`,
       allowedHosts: TRELLO_ALLOWED_HOSTS,
     })
 
@@ -107,10 +109,10 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
           url.searchParams.set('scope', 'read,write')
           url.searchParams.set('expiration', 'never')
           url.searchParams.set('response_type', 'token')
+          url.searchParams.set('callback_method', 'fragment')
           // Trello returns the token in the fragment, so the callback page reads
-          // it client-side and posts it once to `/complete`; `state` rides along
-          // so that submission is still bound to this request.
-          url.searchParams.set('return_url', `${redirectUri}#state=${state}`)
+          // it there. The query retains the signed-in opener's single-use state.
+          url.searchParams.set('return_url', `${redirectUri}?state=${encodeURIComponent(state)}`)
           return url.toString()
         },
 
@@ -118,7 +120,8 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
         // page submitted, and this call proves it by asking who it belongs to.
         exchange: async ({ code }): Promise<ConnectResult> => {
           const me = await http.json<{ id: string; username: string }>({
-            url: `https://${TRELLO_API_HOST}/1/members/me?key=${encodeURIComponent(config.apiKey)}&token=${encodeURIComponent(code)}`,
+            url: `https://${TRELLO_API_HOST}/1/members/me`,
+            headers: authHeaders(code),
             allowedHosts: TRELLO_ALLOWED_HOSTS,
           })
           return {
@@ -140,7 +143,8 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
         { id: string; name: string; closed: boolean; url: string }[]
       >({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/members/me/boards?filter=open&fields=name,closed,url&${auth(ctx)}`,
+        headers: authHeaders(ctx.credential.accessToken),
+        url: `https://${TRELLO_API_HOST}/1/members/me/boards?filter=open&fields=name,closed,url`,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
       return boards
@@ -161,19 +165,22 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       let lists: TrelloList[]
       try {
         lists = await listsFor(ctx, boardId)
-      } catch {
+      } catch (error) {
+        if (!(error instanceof SourceHttpError) || error.status !== 404) throw error
         throw new SourceContainerGoneError('That Trello board is no longer reachable')
       }
       const open = lists.filter((list) => !list.closed).sort((a, b) => a.pos - b.pos)
 
       const members = await http.json<{ id: string; fullName: string; username: string }[]>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/members?${auth(ctx)}`,
+        headers: authHeaders(ctx.credential.accessToken),
+        url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/members`,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       }).catch(() => [])
       const labels = await http.json<TrelloLabel[]>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/labels?fields=id,name,color&limit=1000&${auth(ctx)}`,
+        headers: authHeaders(ctx.credential.accessToken),
+        url: `https://${TRELLO_API_HOST}/1/boards/${boardId}/labels?fields=id,name,color&limit=1000`,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
 
@@ -206,7 +213,8 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       checkpoint: SyncCheckpoint,
     ): Promise<SyncPage> => {
       const boardId = String(container.boardId ?? '')
-      const deps = { http, auth: auth(ctx), boardId, assertCurrent: ctx.assertCurrent, signal: ctx.signal }
+      const deps = { http, headers: authHeaders(ctx.credential.accessToken), boardId,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal }
       return checkpoint.lane === 'comments'
         ? fetchCommentsLane(deps, checkpoint)
         : fetchCardsLane(deps, await listsFor(ctx, boardId), checkpoint)
@@ -223,13 +231,14 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       const cards = await Promise.all(
         externalIds.slice(0, 20).map((cardId) =>
           http.json<TrelloCard>({
-        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
+            assertCurrent: ctx.assertCurrent, signal: ctx.signal,
+            headers: authHeaders(ctx.credential.accessToken),
             // The webhook path: the card with its files and its newest comments.
             url:
               `https://${TRELLO_API_HOST}/1/cards/${cardId}?fields=${CARD_FIELDS}` +
               `&attachments=true&attachment_fields=${ATTACHMENT_FIELDS}` +
               `&actions=commentCard&actions_limit=${CARD_COMMENTS_LIMIT}` +
-              `&action_memberCreator_fields=fullName,username&${auth(ctx)}`,
+              `&action_memberCreator_fields=fullName,username`,
             allowedHosts: TRELLO_ALLOWED_HOSTS,
           }).catch(() => null),
         ),
@@ -251,12 +260,13 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       // Trello's search would otherwise range over every board the token can
       // reach, which is the whole member's account.
       const url =
-        `https://${TRELLO_API_HOST}/1/search?${auth(ctx)}` +
-        `&query=${encodeURIComponent(query.text)}` +
+        `https://${TRELLO_API_HOST}/1/search` +
+        `?query=${encodeURIComponent(query.text)}` +
         `&idBoards=${encodeURIComponent(boardId)}` +
         `&modelTypes=cards&card_fields=all&cards_limit=${Math.min(query.limit, 100)}`
       const found = await http.json<{ cards?: TrelloCard[] }>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
+        headers: authHeaders(ctx.credential.accessToken),
         url,
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
@@ -272,10 +282,10 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       // the intake route answers 200 unconditionally.
       const created = await http.json<{ id: string }>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/webhooks?${auth(ctx)}`,
+        url: `https://${TRELLO_API_HOST}/1/webhooks`,
         method: 'POST',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
-        headers: { 'content-type': 'application/json' },
+        headers: { ...authHeaders(ctx.credential.accessToken), 'content-type': 'application/json' },
         body: JSON.stringify({
           callbackURL: callback.url,
           idModel: String(container.boardId ?? ''),
@@ -317,7 +327,8 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
 
       const echo = await http.json<TrelloCard>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/cards/${item.externalId}?${auth(ctx)}&${params.toString()}`,
+        headers: authHeaders(ctx.credential.accessToken),
+        url: `https://${TRELLO_API_HOST}/1/cards/${item.externalId}?${params.toString()}`,
         method: 'PUT',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })
@@ -338,12 +349,10 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
       url.hostname = TRELLO_API_HOST
       try {
         const response = await http.stream({
-        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           url: url.toString(),
           allowedHosts: TRELLO_ALLOWED_HOSTS,
-          headers: {
-            authorization: `OAuth oauth_consumer_key="${config.apiKey}", oauth_token="${ctx.credential.accessToken}"`,
-          },
+          headers: authHeaders(ctx.credential.accessToken),
         })
         if (response.status >= 300) {
           response.stream.destroy()
@@ -364,10 +373,10 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
     ): Promise<NormalisedComment> => {
       const echo = await http.json<TrelloCommentAction>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/cards/${encodeURIComponent(item.externalId)}/actions/comments?${auth(ctx)}`,
+        url: `https://${TRELLO_API_HOST}/1/cards/${encodeURIComponent(item.externalId)}/actions/comments`,
         method: 'POST',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
-        headers: { 'content-type': 'application/json' },
+        headers: { ...authHeaders(ctx.credential.accessToken), 'content-type': 'application/json' },
         body: JSON.stringify({ text: body }),
       })
       return normaliseTrelloComment(echo, item.externalId)
@@ -381,10 +390,10 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
     ): Promise<NormalisedComment> => {
       const echo = await http.json<TrelloCommentAction>({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/actions/${encodeURIComponent(comment.externalId)}?${auth(ctx)}`,
+        url: `https://${TRELLO_API_HOST}/1/actions/${encodeURIComponent(comment.externalId)}`,
         method: 'PUT',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
-        headers: { 'content-type': 'application/json' },
+        headers: { ...authHeaders(ctx.credential.accessToken), 'content-type': 'application/json' },
         body: JSON.stringify({ text: body }),
       })
       return normaliseTrelloComment(echo)
@@ -397,7 +406,8 @@ export const createTrelloAdapter = (config: TrelloAdapterConfig): BoardSourceAda
     ): Promise<void> => {
       await http.json({
         assertCurrent: ctx.assertCurrent, signal: ctx.signal,
-        url: `https://${TRELLO_API_HOST}/1/actions/${encodeURIComponent(comment.externalId)}?${auth(ctx)}`,
+        headers: authHeaders(ctx.credential.accessToken),
+        url: `https://${TRELLO_API_HOST}/1/actions/${encodeURIComponent(comment.externalId)}`,
         method: 'DELETE',
         allowedHosts: TRELLO_ALLOWED_HOSTS,
       })

@@ -82,7 +82,8 @@
       "Zakazano izvršavanje javlja samo izuzetke. Kada nema ičega novog, agent može da završi bez objavljivanja.",
       "Okidači na vašem Ličnom asistentu samo su vaši i objavljuju samo u vašem razgovoru sa njim.",
       "Ugrađeni agenti nemaju sopstvene okidače; umesto toga pitajte svog Ličnog asistenta ili nekog od svojih agenata.",
-      "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>. Покрените ток рада у уређивачу да бисте освежили примере резултата корака за изабрани тим.",
+      "Tokovi rada i grupni poslovi nalaze se uz okidače u <strong>Admin</strong> → <strong>Automatizacije</strong>. Покрените ток рада у уређивачу да бисте освежили примере резултата корака за изабрани тим. Отворите пакетни задатак у тиму у којем сте га направили. Каталог токова рада броји инсталације које можете да видите у изабраном тиму.",
+      "Kada tok rada stigne do blokiranog koraka, čeka. Administrator može da otvori izvršavanje i odblokira ili preskoči taj korak. Ako se izvršavanje otkaže, koraci na čekanju se neće pokrenuti.",
       "Za razgovore, odobrenja i zaustavljanje izvršavanja pogledajte <conversations>rad sa agentom</conversations>."
     ]
   },

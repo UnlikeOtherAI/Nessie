@@ -149,7 +149,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
             ...(input.reason ? { reason: input.reason } : {}) } }, deps.encryptionKeyRing, deps.humanAuthority)
       : await transitionTask(deps.prisma, { taskId, organizationId: actor.tenant.organizationId,
           actorId: actor.actor.actorId, origin, status: input.action === 'complete' ? 'done' : 'cancelled',
-          ...(input.reason ? { reason: input.reason } : {}) })
+          ...(input.reason ? { reason: input.reason } : {}) }, deps.encryptionKeyRing, deps.humanAuthority)
     if ('error' in result) throw new CrmRecordError(409, result.error)
     return read(actor, taskId)
     } catch (error) {

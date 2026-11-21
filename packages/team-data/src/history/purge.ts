@@ -1,6 +1,6 @@
 import { TABLE_FIXED_LIMITS } from '@nessie/schemas'
 
-import { selectColumns, type CatalogTable } from '../catalog/bookkeeping.js'
+import { lockTableSet, selectColumns, type CatalogTable } from '../catalog/bookkeeping.js'
 import { dropPhysicalColumn, dropRowTable } from '../catalog/ddl.js'
 import { quoteTdTable } from '../identifiers.js'
 import type { TableCatalogColumn, TeamDbClient, TeamDbSession } from '../types.js'
@@ -45,7 +45,8 @@ export const purgeExpired = async (session: TeamDbSession, now: Date): Promise<P
   const { client } = session
   const cutoff = new Date(now.getTime() - TABLE_FIXED_LIMITS.binRetentionDays * DAY_MS)
   const counts: PurgeCounts = { tables: 0, columns: 0, rows: 0, idempotency: 0 }
-  const tables = (await client.query<PurgeTable>('SELECT id, physical, deleted_at FROM td.tables ORDER BY id')).rows
+  await lockTableSet(client)
+  const tables = (await client.query<PurgeTable>('SELECT id, physical, deleted_at FROM td.tables ORDER BY id FOR UPDATE')).rows
   for (const table of tables) {
     if (table.deleted_at && table.deleted_at < cutoff) {
       await dropTableForGood(client, table)

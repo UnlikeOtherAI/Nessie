@@ -1,7 +1,9 @@
+import { QueueRetryAfterError } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { type PrismaClient } from '@prisma/client'
 import { DEFAULT_LEASE_TTL_MS, DEFAULT_RUNNER_STALE_MS, selectRunner } from './leases.js'
 import { mergeMetadata } from './metadata.js'
+import { asObject, parseString } from './stored-json.js'
 import type { ProvisioningContext, TerminationContext } from './types.js'
 
 export const loadProvisioningContext = async (
@@ -12,12 +14,8 @@ export const loadProvisioningContext = async (
   const now = new Date()
 
   return prisma.$transaction(async (tx) => {
-    // Serialize concurrent provisioners of the same instance. Mirrors the
-    // advisory-lock idiom in api/src/services/resource-locks.ts: the lock is
-    // held for the duration of the transaction, so the read-check-claim below
-    // is atomic — a second worker blocks here, then sees `status` already off
-    // `pending`/`provisioning` and bails (returns null) without issuing a
-    // duplicate lease.
+    // Serialize selection and generation changes. A current lease survives
+    // redelivery, including while its provider call is still in flight.
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext('execution_environment_instance'),
@@ -47,6 +45,24 @@ export const loadProvisioningContext = async (
       return null
     }
 
+    if (instance.status === 'provisioning') {
+      // An expired generation cannot later commit or expire its successor.
+      await tx.executionLease.updateMany({ where: {
+        instanceId, status: { in: ['issued', 'acknowledged'] }, expiresAt: { lte: now },
+      }, data: { status: 'revoked', completedAt: now } })
+      if (await tx.executionLease.count({ where: { instanceId, status: { in: ['issued', 'acknowledged'] } } })) {
+        throw new QueueRetryAfterError('EXECUTION_ALLOCATION_IN_PROGRESS', 5_000)
+      }
+    }
+
+    // Termination and expiry can change the instance while this claim waits
+    // for a lease. Take the resource lock after the lease, as settlement does.
+    const claimable = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM execution_environment_instances WHERE id = ${instanceId}::uuid
+        AND status IN ('pending', 'provisioning') AND metadata->>'terminationRequestedAt' IS NULL FOR UPDATE
+    `
+    if (!claimable.length) return null
+
     const runner = await selectRunner(tx, {
       organizationId: instance.organizationId,
       provider: instance.template.provider,
@@ -66,7 +82,7 @@ export const loadProvisioningContext = async (
       })
 
       if (remoteRunner) {
-        throw new Error('EXECUTION_RUNNER_NOT_LOCAL')
+        throw new QueueRetryAfterError('EXECUTION_RUNNER_NOT_LOCAL', 5_000)
       }
 
       await tx.executionEnvironmentInstance.update({
@@ -81,16 +97,17 @@ export const loadProvisioningContext = async (
       return null
     }
 
+    const daemonId = parseString(asObject(runner.metadata)['dockerDaemonId'])
+    const owner = mergeMetadata(instance.metadata, {
+      runnerId: runner.id, runnerLabel: runner.label, ...(daemonId ? { dockerDaemonId: daemonId } : {}),
+    })
     await tx.executionEnvironmentInstance.update({
       where: { id: instance.id },
       data: {
         status: 'provisioning',
         startedAt: instance.startedAt ?? now,
         lastHeartbeatAt: now,
-        metadata: mergeMetadata(instance.metadata, {
-          runnerId: runner.id,
-          runnerLabel: runner.label,
-        }),
+        metadata: owner,
       },
     })
 
@@ -105,7 +122,7 @@ export const loadProvisioningContext = async (
     })
 
     return {
-      instance,
+      instance: { ...instance, metadata: owner },
       leaseId: lease.id,
       runnerId: runner.id,
     }

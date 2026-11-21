@@ -14,9 +14,9 @@ import {
   checkStorageQuota,
   withStorageAdmission,
 } from '../storage-quota.js'
-import { FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
+import { ArchivedAttachmentPageError, FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
   type FileScope, type FileService, type StoreFileInput } from './file-service-contract.js'
-export { FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
+export { ArchivedAttachmentPageError, FileTooLargeError, QuotaExceededError, ReferencedAttachmentError, kindFromMime,
   type FileScope, type StoreFileInput, type FileService } from './file-service-contract.js'
 import type { Storage } from '../storage/index.js'
 import {
@@ -31,6 +31,7 @@ import {
 } from './download.js'
 import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadata.js'
 import type { GeneratedThumbnail } from './thumbnail.js'
+import { releasePageAttachment } from './page-file-purge.js'
 import { createFileTransferOps } from './transfer.js'
 import { createPublicObjectOps } from './public-objects.js'
 import { createMultipartStoreOps, sha256PassThrough } from './multipart-store.js'
@@ -254,6 +255,15 @@ export const createFileService = (deps: {
         scope,
         bytesWritten + thumbnailBytes,
         async (tx) => {
+          if (input.knowledgePageId) {
+            const rows = await tx.$queryRaw<{ space_id: string }[]>`
+              SELECT space_id FROM knowledge_pages
+              WHERE id = ${input.knowledgePageId}::uuid AND organization_id = ${input.organizationId}::uuid
+                AND status <> 'archived' AND deleted_at IS NULL FOR SHARE`
+            if (!rows[0] || (input.scope?.spaceId && rows[0].space_id !== input.scope.spaceId)) {
+              throw new ArchivedAttachmentPageError()
+            }
+          }
           const attachmentId = randomUUID()
           await input.admit?.(tx, attachmentId)
           const attachment = await tx.attachment.create({
@@ -359,12 +369,10 @@ export const createFileService = (deps: {
     })
   }
 
-  const deleteFile: FileService['delete'] = async (
-    attachmentId,
-    organizationId,
-    attribution,
-    scope,
-    options,
+  const deleteFile = async (
+    attachmentId: string, organizationId: string, attribution: Parameters<FileService['delete']>[2],
+    scope?: FileScope, options?: { onlyUnreferenced?: boolean; archivedPageId?: string;
+      archive?: { operationId: string; before?: Date } },
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!attachment || attachment.organizationId !== organizationId) {
@@ -373,6 +381,16 @@ export const createFileService = (deps: {
     // Keep removal and accounting uncommitted until both objects are gone.
     // A storage failure or interrupted transaction retains the keys for retry.
     return prisma.$transaction(async tx => {
+      if (options?.archivedPageId) {
+        if (options.archive && !(await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM knowledge_pages WHERE id = ${options.archivedPageId}::uuid
+            AND organization_id = ${organizationId}::uuid AND status = 'archived'
+            AND archive_operation_id = ${options.archive.operationId}::uuid
+            AND (${options.archive.before ?? null}::timestamp IS NULL
+              OR archived_at < ${options.archive.before ?? null}::timestamp)
+            FOR SHARE`).length) return false
+        if (!await releasePageAttachment(tx, organizationId, options.archivedPageId, attachmentId)) return false
+      }
       if (options?.onlyUnreferenced) {
         const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
         if (!locked) return false
@@ -408,6 +426,7 @@ export const createFileService = (deps: {
     pageId,
     organizationId,
     attribution,
+    archive,
   ) => {
     const page = await prisma.knowledgePage.findUnique({
       where: { id: pageId },
@@ -421,7 +440,7 @@ export const createFileService = (deps: {
       select: { id: true },
     })
     for (const attachment of pageAttachments) {
-      await deleteFile(attachment.id, organizationId, attribution, scope)
+      await deleteFile(attachment.id, organizationId, attribution, scope, { archivedPageId: pageId, archive })
     }
     const versions = await prisma.knowledgePageVersion.findMany({
       where: { pageId, attachmentId: { not: null } },
@@ -429,7 +448,7 @@ export const createFileService = (deps: {
     })
     for (const version of versions) {
       if (version.attachmentId) {
-        await deleteFile(version.attachmentId, organizationId, attribution, scope)
+        await deleteFile(version.attachmentId, organizationId, attribution, scope, { archivedPageId: pageId, archive })
       }
     }
   }

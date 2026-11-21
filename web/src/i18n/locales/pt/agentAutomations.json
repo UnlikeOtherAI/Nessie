@@ -82,7 +82,8 @@
       "Uma execução agendada informa apenas quando há exceções. Quando não há nada de novo, o agente pode terminar sem publicar.",
       "Os gatilhos do seu Assistente Pessoal são só seus e publicam apenas na sua conversa com ele.",
       "Os agentes integrados não têm gatilhos próprios; pergunte ao seu Assistente Pessoal ou a um dos seus agentes.",
-      "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>. Execute o fluxo de trabalho no editor para atualizar os exemplos de resultados das etapas da equipa selecionada.",
+      "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>. Execute o fluxo de trabalho no editor para atualizar os exemplos de resultados das etapas da equipa selecionada. Abra a tarefa em lote na equipa onde a criou. O catálogo de fluxos de trabalho conta as instalações que pode ver na equipa selecionada.",
+      "Quando o fluxo de trabalho chega a um passo bloqueado, fica à espera. Um administrador pode abrir a execução e desbloquear ou ignorar esse passo. Se a execução for cancelada, os passos pendentes não arrancam.",
       "Para conversas, aprovações e para parar uma execução, veja <conversations>trabalhar com um agente</conversations>."
     ]
   },

@@ -47,7 +47,7 @@
   "sync": {
     "title": "Mantén-ho actualitzat",
     "text": [
-      "Cada font indica com es manté al dia: <strong>Actualitzacions en directe</strong>, <strong>Comprova cada</strong> pocs minuts, o <strong>Només sincronització manual</strong>. <strong>Sincronitza ara</strong> recupera els canvis de seguida. Si alguna cosa falla, la font diu què és i ofereix la solució al costat: <strong>Torna a connectar</strong>, <strong>Connecta com a mi</strong>, <strong>Edita l'assignació de sota</strong> o <strong>Torna a provar ara</strong>. <strong>Pausa</strong> i <strong>Reprèn</strong> aturen i tornen a iniciar la sincronització."
+      "Cada font indica com es manté al dia: <strong>Actualitzacions en directe</strong>, <strong>Comprova cada</strong> pocs minuts, o <strong>Només sincronització manual</strong>. <strong>Sincronitza ara</strong> recupera els canvis de seguida. Si alguna cosa falla, la font diu què és i ofereix la solució al costat: <strong>Torna a connectar</strong>, <strong>Connecta com a mi</strong>, <strong>Edita l'assignació de sota</strong> o <strong>Torna a provar ara</strong>. <strong>Pausa</strong> i <strong>Reprèn</strong> aturen i tornen a iniciar la sincronització. Si Jira o Trello limita temporalment les sol·licituds, Nessie ho torna a provar automàticament. Si s’interromp la importació de targetes de Trello, es reprèn des de l’última pàgina desada."
     ]
   },
   "watchers": {

@@ -140,7 +140,7 @@ export const describeWorkflowClassifierFailure = (error: unknown): string => {
 
 export type WorkflowClassifyStepResult =
   | { ok: true; output: WorkflowClassifierResult; summary: string }
-  | { ok: false; summary: string }
+  | { ok: false; summary: string; lostClaim?: true }
 
 /**
  * Runs one classify step up to, but not including, its terminal transition:
@@ -172,11 +172,11 @@ export const runWorkflowClassifyStep = async (input: {
   if (!input.classifier) return { ok: false, summary: NO_DECISION_MODEL_SUMMARY }
 
   const leaseOwnerId = randomUUID()
-  await markWorkflowStepRunStarted(input.prisma, {
+  if (!await markWorkflowStepRunStarted(input.prisma, {
     input: stepInput,
     leaseOwnerId,
     stepRunId: input.stepRun.id,
-  })
+  })) return { ok: false, summary: 'Step already claimed.', lostClaim: true }
   const stopHeartbeat = startWorkflowStepLeaseHeartbeat(input.prisma, {
     ownerId: leaseOwnerId,
     stepRunId: input.stepRun.id,

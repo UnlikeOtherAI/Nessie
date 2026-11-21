@@ -1,3 +1,7 @@
+import { useEffect, useRef } from 'react'
+import { openExternalAuthorizationUrl, usesExternalUrlShell } from '../../lib/open-external-url'
+import { subscribeToAppForeground } from '../../lib/native-app-foreground'
+import { assertCurrentTeamContent, isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
@@ -104,12 +108,66 @@ export const useConnectionContainers = (connectionId?: string) => {
 
 export const useStartConnection = () => {
   const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  const externalGrant = useRef<ReturnType<typeof readTeamContentContext> | null>(null)
+  useEffect(() => subscribeToAppForeground(() => {
+    if (!externalGrant.current || !isCurrentTeamContent(externalGrant.current)) return
+    void queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections })
+    void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+  }), [queryClient])
+
   return useMutation({
-    mutationFn: (input: { provider: BoardSourceProvider; reauthorizeConnectionId?: string }) =>
-      apiClient.post<{ authorizeUrl: string }>(
-        `/api/board-sources/connections/${input.provider}/start`,
-        { reauthorizeConnectionId: input.reauthorizeConnectionId },
-      ),
+    mutationFn: async (input: {
+      provider: BoardSourceProvider
+      reauthorizeConnectionId?: string
+      resumeState?: string
+      resumeBoardPicker?: boolean
+    }) => {
+      const context = readTeamContentContext()
+      const externalBrowser = usesExternalUrlShell()
+      let state = input.resumeState
+      if (!state) {
+        const tab = new URLSearchParams(window.location.search).get('tab')
+        const search = input.resumeBoardPicker ? '?tab=sources&connect=' + input.provider
+          : tab && /^[a-z-]+$/.test(tab) ? '?tab=' + tab : ''
+        const returnPath = window.location.pathname + search
+        const start = await apiClient.post<{ authorizeUrl: string; confirmationState?: string }>(
+          `/api/board-sources/connections/${input.provider}/start`,
+          { reauthorizeConnectionId: input.reauthorizeConnectionId, externalBrowser, returnPath },
+        )
+        assertCurrentTeamContent(context)
+        if (externalBrowser || !start.confirmationState) {
+          externalGrant.current = context
+          const destination = await openExternalAuthorizationUrl(start.authorizeUrl)
+          assertCurrentTeamContent(context)
+          if (destination === 'browser') window.location.assign(start.authorizeUrl)
+          return
+        }
+        state = start.confirmationState
+      }
+
+      // Only this signed-in browser can bind its own proof to the pending grant.
+      const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
+      const proof = hex(crypto.getRandomValues(new Uint8Array(32)))
+      const challenge = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof))))
+      assertCurrentTeamContent(context)
+      const { callbackOrigin } = await apiClient.post<{ callbackOrigin: string }>('/api/board-sources/connections/trello/confirm',
+        { state, challenge })
+      assertCurrentTeamContent(context)
+      const form = document.createElement('form')
+      form.method = 'POST'
+      form.action = new URL('/api/board-sources/connections/trello/launch', callbackOrigin).href
+      for (const [name, value] of Object.entries({ state, proof })) {
+        const field = document.createElement('input')
+        field.type = 'hidden'
+        field.name = name
+        field.value = value
+        form.append(field)
+      }
+      document.body.append(form)
+      form.submit()
+      form.remove()
+    },
   })
 }
 
