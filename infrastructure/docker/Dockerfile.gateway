@@ -9,13 +9,15 @@ RUN apt-get update \
 
 RUN corepack enable
 
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json ./
+COPY pnpm-lock.yaml package.json pnpm-workspace.yaml tsconfig.base.json turbo.json eslint.config.js ./
 COPY packages/push/ packages/push/
 COPY packages/knowledge/patches/ packages/knowledge/patches/
 COPY mobile/patches/ mobile/patches/
 COPY gateway/ gateway/
 
-RUN pnpm install --frozen-lockfile --filter @nessie/gateway...
+# This image only needs the gateway, its push library and the root build tools.
+# The hoisted linker is used by mobile and would fetch unrelated lockfile entries.
+RUN pnpm --filter=nessie --filter=@nessie/gateway... --config.node-linker=isolated install --frozen-lockfile
 
 # The gateway build task depends on ^build, so turbo builds @nessie/push first.
 RUN pnpm exec turbo run lint --filter=@nessie/gateway \
