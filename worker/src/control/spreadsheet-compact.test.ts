@@ -86,7 +86,7 @@ test('a compaction with nothing new returns, unless the page has no version yet'
   const run = async (head: { batchesSinceSnapshot: number; snapshotVersionId: string | null }) => {
     let pageRead = false
     const prisma = {
-      spreadsheetHead: { findFirst: async () => ({ ...head, headSeq: 0n }) },
+      spreadsheetHead: { findFirst: async () => ({ ...head, headSeq: 0n, snapshotSeq: 0n }) },
       // The page lookup is the first step of actually taking a version; a
       // missing page ends the job there without an engine.
       knowledgePage: { findFirst: async () => { pageRead = true; return null } },
