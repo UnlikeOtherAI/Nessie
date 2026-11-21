@@ -6,7 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import {
   agentId, agentPageId, folderId, htmlId, installDocumentFixtures, markdown, nestedId,
-  otherPageId, otherSpaceId, plainId, projectId, reportId, spaceId,
+  otherPageId, otherSpaceId, plainId, projectId, reportId, sharedDocId, sharedSpaceId, spaceId,
 } from './fixtures.mjs'
 
 const artifacts = process.env.NESSIE_DOCUMENT_READER_ARTIFACTS_DIR ?? resolve('e2e/screenshots/document-reader')
@@ -20,7 +20,7 @@ try {
   browser = await launchBrowser()
   for (const width of widths) {
     const context = await browser.newContext({ hasTouch: width < 1024, viewport: { width, height: 900 } })
-    const fixture = await installDocumentFixtures(context)
+    const fixture = await installDocumentFixtures(context, { includeShared: true })
     const page = await context.newPage()
     const errors = []
     const consoleErrors = []
@@ -127,6 +127,23 @@ try {
       await savedReport.screenshot({ path: resolve(artifacts, `saved-query-link-${width}.png`), fullPage: true })
       await savedReport.close()
 
+      const ownerSpaceReads = []
+      page.on('request', request => {
+        const path = new URL(request.url()).pathname
+        if (path.startsWith(`/api/knowledge-base/spaces/${sharedSpaceId}`)) ownerSpaceReads.push(path)
+      })
+      await page.goto(`${ADMIN_URL}/knowledge-base/shared-with-me?view=columns`)
+      await current.locator(`[data-finder-row="${sharedDocId}"]`).first().click()
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      const sharedPath = `/knowledge-base/spaces/${sharedSpaceId}/items/${sharedDocId}`
+      assert.equal(new URL(page.url()).pathname, sharedPath)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(await current.getByRole('button', { name: 'Edit document' }).count(), 0)
+      await current.getByRole('navigation', { name: 'Page breadcrumbs' })
+        .getByRole('button', { name: 'Shared with me', exact: true }).click()
+      await page.waitForURL(url => url.pathname === '/knowledge-base/shared-with-me')
+      assert.deepEqual(ownerSpaceReads, [])
       assert.deepEqual(errors, [])
       assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])

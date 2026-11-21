@@ -27,6 +27,7 @@ type PagePreviewProps = {
   // the shared line, a failure gets Retry, success renders the body below.
   bodyQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   breadcrumbPages: KnowledgePageRecord[]
+  canManagePage?: boolean
   archivePending?: boolean
   canWrite: boolean
   screen?: boolean
@@ -51,6 +52,7 @@ export const PagePreview = ({
   breadcrumbPages,
   archivePending,
   canWrite: writeAllowed,
+  canManagePage = writeAllowed,
   hideNavigation = false,
   onBack,
   onArchive,
@@ -115,7 +117,7 @@ export const PagePreview = ({
       priority: 40,
       title: t('versionHistory'),
     } satisfies PageHeaderAction] : []),
-    ...(canWrite
+    ...(canWrite && canManagePage
       ? [{
           compact: true,
           icon: 'ellipsis',
@@ -136,7 +138,7 @@ export const PagePreview = ({
           title: t('moreDocumentActions'),
         } satisfies PageHeaderAction]
       : []),
-    ...(canWrite && page.status !== 'published'
+    ...(canWrite && canManagePage && page.status !== 'published'
       ? [{
           disabled: publishPending,
           id: 'publish',
@@ -189,7 +191,7 @@ export const PagePreview = ({
         </div>
         <h1 className="kb-document-title mt-3">{page.title}</h1>
         <ReviewPanel
-          canWrite={canWrite}
+          canWrite={canWrite && canManagePage}
           onPublish={onPublish}
           onRequestChanges={focusComments}
           page={page}

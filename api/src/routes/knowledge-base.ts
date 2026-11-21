@@ -33,7 +33,7 @@ export const registerKnowledgeBaseRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
   const access = createKnowledgeAccess(deps)
-  const { provider, buildViewer, accessPageSpace,
+  const { provider, buildViewer, accessPageSpace, projectPageParent,
     canReadVersion, requirePageOwnerWrite } = access
   registerKnowledgePageCreationRoutes(app, deps, access)
   registerKnowledgeBodyDisclosureRoutes(app, deps)
@@ -69,8 +69,8 @@ export const registerKnowledgeBaseRoutes = (
     const existingPage = await provider.getPage(actorContext.tenant.organizationId, pageId)
     if (!existingPage) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actorContext)
-    if (!(await accessPageSpace(actorContext, existingPage, viewer, 'write', reply))) return reply
-    const space = await provider.getSpace(actorContext.tenant.organizationId, existingPage.spaceId)
+    const space = await accessPageSpace(actorContext, existingPage, viewer, 'write', reply)
+    if (!space) return reply
     // Saving an owner's published document is itself the human publication act.
     // An agent or a share recipient still creates a draft for owner review.
     const publishOnSave = existingPage.kind === 'document'
@@ -149,7 +149,7 @@ export const registerKnowledgeBaseRoutes = (
         ...requestIds(request),
       })
     }
-    return createApiResponse(attachPageEnvelope(page, decision))
+    return createApiResponse(attachPageEnvelope(await projectPageParent(page, space, viewer), decision))
   })
 
   app.delete('/api/knowledge-base/pages/:pageId', async (request, reply) => {

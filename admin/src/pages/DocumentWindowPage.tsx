@@ -47,6 +47,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
     pagesLoading,
     refetchPages,
     selectedSpace,
+    sharedItemAccess,
     selectedSpaceId,
   } = useKnowledge()
 
@@ -90,7 +91,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
         <div aria-hidden="true" className="document-window-titlebar" data-tauri-drag-region />
       ) : null}
       <div className="min-h-0 flex-1">
-      {editor && selectedSpace?.canWrite ? (
+      {editor && (selectedSpace?.canWrite || sharedItemAccess === 'edit') ? (
         <NestedStage
           active
           id="knowledge:editor"
@@ -99,7 +100,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
           priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
           swipeable={false}
         >
-          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={selectedSpace.name} />
+          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={selectedSpace?.name ?? t('knowledgeFinder:sharedWithMe')} />
         </NestedStage>
       ) : (
       <QueryState loadingVariant="detail"
@@ -124,7 +125,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
             <KnowledgeDocumentPane
               bodyQuery={fullPageQuery}
               breadcrumbPages={knowledgePageAncestors(current, pageById)}
-              canWrite={selectedSpace?.canWrite ?? false}
+              canWrite={Boolean(selectedSpace?.canWrite) || sharedItemAccess === 'edit'}
               fullPage={fullPage}
               hideNavigation
               page={current}

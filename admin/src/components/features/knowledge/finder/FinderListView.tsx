@@ -45,6 +45,7 @@ const SIZE_MIN = 480
 export type FinderBreadcrumbCrumb = { id: string | null; title: string }
 
 type FinderListViewProps = {
+  showSpaceReviews?: boolean
   /** The folder's own menu, off the list's empty background. */
   backgroundProps?: FinderBackgroundMenuProps
   columnActive: boolean
@@ -117,12 +118,13 @@ export const FinderListView = ({
   rowProps,
   selectedIds,
   sort,
+  showSpaceReviews = true,
 }: FinderListViewProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const gridRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(KIND_MIN)
   // One read for the folder on screen, never one per row.
-  const reviews = useFolderDocumentReviews(rows)
+  const reviews = useFolderDocumentReviews(showSpaceReviews ? rows : [])
 
   useEffect(() => {
     const element = gridRef.current
@@ -278,6 +280,7 @@ export const FinderListView = ({
 }
 
 type FinderListHostProps = {
+  showSpaceReviews?: boolean
   /** Project and agent scope only: the org root column carries them instead. */
   actions?: PageHeaderAction[]
   backgroundProps?: FinderBackgroundMenuProps
@@ -329,6 +332,7 @@ export const FinderListHost = ({
   rowProps,
   selection,
   sort,
+  showSpaceReviews = true,
 }: FinderListHostProps) => {
   const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeFinder')
@@ -360,6 +364,7 @@ export const FinderListHost = ({
         />
       ) : null}
       <FinderListView
+        showSpaceReviews={showSpaceReviews}
         backgroundProps={backgroundProps}
         columnActive
         createFolderPending={createFolderPending}

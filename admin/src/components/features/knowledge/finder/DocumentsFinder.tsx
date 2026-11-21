@@ -361,7 +361,8 @@ export const DocumentsFinder = ({
       })}
     />
   )
-  const scopeReadUnavailable = scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)
+  const scopeReadUnavailable = (knowledge.pagesLoadFailed && Boolean(selectedSpaceId) && !knowledge.selectedSpace)
+    || scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)
   const treeView = !scopeReadUnavailable && view === 'tree' && !single
   const bulkDialog = bulkOpen ? <FinderBulkSelection key={activeKey} rows={activeRows} initialIds={selection.ids}
     canWrite={spaceCanWrite} menus={menus} folderName={activeLevel?.title ?? finderText('documents', 'Documents')}
@@ -402,6 +403,7 @@ export const DocumentsFinder = ({
               </div>
             ) : null}
             <FinderListHost
+              showSpaceReviews={!knowledge.sharedItemAccess}
               rowProps={menus.rowProps}
               backgroundProps={menus.backgroundProps({ kind: 'folder',
                 parentPageId: levels.at(-1)?.parentPageId ?? null })}
