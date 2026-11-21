@@ -156,6 +156,7 @@ export default defineConfig(({ command, mode }) => {
   const includeOutboxFixture = env.NESSIE_OUTBOX_E2E_FIXTURE === '1'
   const includeEmailSignaturesFixture = env.NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE === '1'
   const includeAttachmentViewerFixture = env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE === '1'
+  const includeSharedDocumentFixture = env.NESSIE_SHARED_DOCUMENT_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
 
@@ -389,7 +390,7 @@ export default defineConfig(({ command, mode }) => {
   } : {}),
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
-    ...(includeOutboxFixture || includeAgentEmailFixture || includeAttachmentViewerFixture
+    ...(includeOutboxFixture || includeAgentEmailFixture || includeAttachmentViewerFixture || includeSharedDocumentFixture
       || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture

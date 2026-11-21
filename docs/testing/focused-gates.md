@@ -1,5 +1,7 @@
 # Focused verification gates
 
+**Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls and list. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for the signed-out viewers, copy, revocation and policy locks. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
+
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
 
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
@@ -934,7 +936,6 @@ and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
 
-
 ### Conversational GitHub issue triage
 
 The scoped Turbo gate and local desktop/phone journey are in
@@ -960,7 +961,6 @@ Claude and Codex, read their real replies and close only those test sessions.
 The Dev **New session** doorway also requires its Personal Assistant's selected
 model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
-
 
 ## Sponsored serial board research
 
