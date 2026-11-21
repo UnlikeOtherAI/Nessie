@@ -36,7 +36,8 @@ export const registerKnowledgePublicLinkRoutes = (app: FastifyInstance, deps: Kn
   const personFor = (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return null
-    if (actorContext.actionContext.agentCredentialId || (actorContext.actionContext.effectiveUserId
+    if (actorContext.actionContext.agentCredentialId || actorContext.actionContext.machinePurpose
+      || (actorContext.actionContext.effectiveUserId
       && actorContext.actionContext.effectiveUserId !== actorContext.actor.actorId)) {
       fail(reply, { code: 'DOCUMENT_PUBLIC_LINK_FORBIDDEN' })
       return null

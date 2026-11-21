@@ -196,6 +196,8 @@ const runMove = async (
         rootIds: rootsInBatch,
         parentPageId: payload.target.parentPageId,
         startPosition: prepared.startPosition + progress.done,
+        actor: { id: payload.actor.actorId, type: payload.actor.actorType },
+        requestId: `knowledge-transfer:${payload.transferId}`,
       })
       await fileService.reassignScope(attachmentIds, {
         organizationId: payload.organizationId,

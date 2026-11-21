@@ -185,6 +185,7 @@
     "test:crm-record-watch": "node --test --test-concurrency=1 --import tsx src/control/crm-record-watch-feed.test.ts test/db/crm-record-watch.test.ts",
     "test:wireframe-packages": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/wireframe-authoring.test.ts",
     "test:ticket-documents": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts",
+    "test:document-public-links": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts",
     "test:context-recovery": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/context-admission-recovery.test.ts src/run/agentic-loop-resume.test.ts src/run/loop-resume.test.ts",
     "test:project-archives": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts",
     "test:local-usage-recovery": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/execute/local-inference-legacy-usage.test.ts src/run/execute/local-inference-recovery.test.ts test/db/local-usage-recovery.test.ts test/db/local-inference-dispatch-lifecycle.test.ts",

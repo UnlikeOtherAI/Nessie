@@ -20,6 +20,16 @@ const load = (env: NodeJS.ProcessEnv) =>
     },
   })
 
+test('shared document IP and token limits have independent defaults and overrides', () => {
+  const defaults = load({}).api.rateLimit
+  assert.deepEqual(defaults.sharedDocumentIp, { max: 300, windowMs: 60_000 })
+  assert.deepEqual(defaults.sharedDocumentToken, { max: 1_200, windowMs: 60_000 })
+  const configured = load({ NESSIE_RATE_LIMIT_SHARED_DOCUMENT_IP_MAX: '90',
+    NESSIE_RATE_LIMIT_SHARED_DOCUMENT_TOKEN_WINDOW_MS: '30000' }).api.rateLimit
+  assert.deepEqual(configured.sharedDocumentIp, { max: 90, windowMs: 60_000 })
+  assert.deepEqual(configured.sharedDocumentToken, { max: 1_200, windowMs: 30_000 })
+})
+
 // `DATABASE_URL= pnpm test` is the documented way to skip database suites in a
 // run: the variable is present but empty, and only `undefined` marks a shell
 // variable unset. An empty string must mean "no override", never a

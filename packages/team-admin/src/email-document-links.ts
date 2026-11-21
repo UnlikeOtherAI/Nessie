@@ -27,13 +27,12 @@ export type EmailDocumentTarget = {
 export type EmailDocumentShareState = 'shared' | 'willShare' | 'cannotShare' | 'unavailable'
 
 export type EmailDocumentLinks = {
-  /** Reads only, safe inside a transaction. Pass the selected team for team-scoped reads.
-   * A frozen send can resolve the explicit page ids already admitted into its body. */
+  /** The active links of these pages in this organisation. Reads only; safe inside a transaction. */
   findActive(
     db: Db,
     input: { organizationId: string; pageIds: readonly string[]; teamId?: string | null },
   ): Promise<Map<string, EmailDocumentTarget>>
-  /** What Send would do for this person, per page. UOA callers pass their admitted actor context. */
+  /** What Send would do for this person, per page, changing nothing. */
   describe(
     db: Db,
     input: { organizationId: string; teamId: string | null; userId: string; pageIds: readonly string[];
@@ -42,13 +41,15 @@ export type EmailDocumentLinks = {
   /**
    * The page's link, created as this person when they may share it. Only a
    * signed-in person's own press calls this: never an agent, a scheduled job
-   * or an MCP client. Runs outside any transaction.
+   * or an MCP client. `actorContext` is the request's own, and the
+   * implementation refuses one that is not that person's. Runs outside any
+   * transaction.
    */
   ensureForPerson(input: {
     organizationId: string
     teamId: string | null
     userId: string
     pageId: string
-    actorContext?: AuthorizedActionContext
+    actorContext: AuthorizedActionContext
   }): Promise<{ ok: true; target: EmailDocumentTarget } | { ok: false; code: EmailMediaErrorCode; title?: string }>
 }

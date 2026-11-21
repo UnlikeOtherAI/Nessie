@@ -2,6 +2,7 @@ import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify'
 import {
   canReadSpace,
   canShareKnowledgePageWithPerson,
+  isPersonalKnowledgeSpace,
   isSpaceInViewerTeam,
   listPageShares,
   mapPage,
@@ -236,9 +237,7 @@ export const registerKnowledgeShareRoutes = (
       sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return null
     }
-    const personal = space.metadata !== null
-      && space.metadata.personal === true
-    if (!personal) {
+    if (!isPersonalKnowledgeSpace(space)) {
       sendApiError(
         reply,
         403,

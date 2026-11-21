@@ -1,18 +1,22 @@
 import type { Attachment, Prisma } from '@prisma/client'
-import { htmlToMarkdown, isMarkdownAttachment, knowledgeVersionCaption, versionInclude } from '@nessie/knowledge'
+import {
+  htmlToMarkdown, isMarkdownAttachment, mapPage, pageInclude, projectReadableKnowledgePage,
+} from '@nessie/knowledge'
 import { DOCUMENT_PUBLIC_LINK_PATHS, type SharedDocumentView } from '@nessie/schemas'
 import MarkdownIt from 'markdown-it'
 
 export const publicLinkPageInclude = {
+  ...pageInclude,
   space: { include: { members: { select: { userId: true, agentId: true } } } },
-  versions: { orderBy: { versionNumber: 'desc' }, take: 1, include: versionInclude },
-  publishedVersion: { include: versionInclude },
   _count: { select: { versions: { where: { OR: [
     { basisScopes: { some: {} } }, { disclosureSources: { some: {} } },
   ] } } } },
 } as const satisfies Prisma.KnowledgePageInclude
 
 export type PublicLinkPage = Prisma.KnowledgePageGetPayload<{ include: typeof publicLinkPageInclude }>
+
+export const publicDocumentProjection = (page: PublicLinkPage) =>
+  projectReadableKnowledgePage(mapPage(page), page._count.versions === 0, { kind: 'autonomous' })
 
 const imageMimes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif'])
 const videoMimes = new Set(['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'])
@@ -29,22 +33,17 @@ type SharedContent = {
 
 /** Follow the same current-version projection as the document reader, with no source scopes. */
 export const readPublicDocumentContent = async (
-  db: Prisma.TransactionClient, page: PublicLinkPage,
+  db: Prisma.TransactionClient, row: PublicLinkPage,
 ): Promise<SharedContent | null> => {
-  const projected = page._count.versions > 0
-  const version = projected ? page.publishedVersion : page.versions[0]
-  if (!version || version.pageId !== page.id || version.basisScopes.length || version.disclosureSources.length) {
-    return null
-  }
-  // A reader without the retained drafts' source access gets only the published text.
-  if (projected && (page.kind !== 'document' || version.body === null)) return null
+  const page = publicDocumentProjection(row)
+  const version = page?.latestVersion
+  if (!page || !version || version.pageId !== page.id) return null
 
   const attachment = page.kind === 'file' && version.attachmentId ? await db.attachment.findFirst({
     where: { id: version.attachmentId, organizationId: page.organizationId },
   }) : null
   if (page.kind === 'file' && !attachment) return null
-  const title = projected ? knowledgeVersionCaption(version.body) : page.title
-  const updatedAt = (projected ? version.createdAt : page.updatedAt).toISOString()
+  const { title, updatedAt } = page
   const sizeBytes = attachment?.sizeBytes.toString() ?? null
   if (!attachment || isMarkdownAttachment(attachment)) {
     if (version.body === null && (version.bodyRef || attachment)) return null
