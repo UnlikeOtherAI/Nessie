@@ -46,7 +46,7 @@ export const readTableHistory = async (
     if (!table || !(await tableAccess(viewer, table)).canRead) throw notAvailable()
     const records = (await client.query<ChangeRecord>(
       `SELECT seq::text AS seq, at, actor, run_id, kind, row_count, detail FROM td.changes
-        WHERE table_id = $1 AND ($2::bigint IS NULL OR seq < $2::bigint) ORDER BY seq DESC LIMIT $3`,
+        WHERE table_id = $1 AND ($2::bigint IS NULL OR seq < $2::bigint) ORDER BY changes.seq DESC LIMIT $3`,
       [table.id, options.cursor ?? null, limit + 1])).rows
     const page = records.slice(0, limit)
     const removed = new Set((await selectColumns(client, table.id, 'removed')).map((column) => column.id))
