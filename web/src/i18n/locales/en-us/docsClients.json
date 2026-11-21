@@ -184,7 +184,8 @@
       "Administrators connect channels; everyone on the team can answer, assign and resolve.",
       "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
       "Facebook and Instagram allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
-      "Mailboxes connected as yourself are under <strong>Mailboxes</strong> in the same menu. They are your own mail, not the team's inbox."
+      "Open Clients → Inbox → Accounts. Your personal mailboxes appear beside team channels, marked Only you. Open a mailbox’s menu to go to its settings.",
+      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or let the team read existing and future messages and attachments. A new Gmail owner must sign in. Sending from a team mailbox is enabled separately."
     ]
   }
 }

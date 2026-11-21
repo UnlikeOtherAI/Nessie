@@ -23,9 +23,9 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readRequestTeamName } from '../services/request-team-name.js'
-import { mailboxToolsState, readAccountAgentGrants } from '../services/accounts/account-grants-read.js'
+import { gmailToolsState, mailboxToolsState, readAccountAgentGrants } from '../services/accounts/account-grants-read.js'
 import { listAccounts, loadAccount, viewerTeamIds } from '../services/accounts/account-reads.js'
-import { readMailboxAccounts, type AccountViewer } from '../services/accounts/account-sources.js'
+import { readCommsAccounts, readMailboxAccounts, type AccountViewer } from '../services/accounts/account-sources.js'
 import { readAccountUsedIn } from '../services/accounts/account-used-in.js'
 import { mailAutomationSettings } from '../services/accounts/mail-automation-settings.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -152,13 +152,22 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     })
     const allowed = new Set(access.map((row) => row.connectionId))
     const tools = mailboxToolsState(agent)
+    const googleAccounts = (await readCommsAccounts(prisma, viewer)).filter((account) => account.service === 'google')
+    const gmailGrants = await prisma.gmailMailboxAgentAccess.findMany({
+      where: { agentId: agent.id, ownerUserId: viewer.userId, connection: { teamId: viewer.teamId,
+        organizationId: viewer.organizationId } }, select: { connectionId: true },
+    })
+    const gmailAllowed = new Set(gmailGrants.map((row) => row.connectionId))
     return createApiResponse(AgentAccountGrantsSchema.parse({
-      accounts: mailboxes.map((account) => ({
+      accounts: [...mailboxes.map((account) => ({
         account,
         allowed: allowed.has(account.id.slice('mailbox:'.length)),
         canManage: account.agents.canManage,
         tools,
-      })),
+      })), ...googleAccounts.map((account) => ({
+        account, allowed: gmailAllowed.has(account.id.slice('comms:'.length)),
+        canManage: account.agents.canManage, tools: gmailToolsState(agent),
+      }))],
       agentId: agent.id,
     }))
   })

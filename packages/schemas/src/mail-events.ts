@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 /** Id-only: the recipient must fetch mail through the normal owner/team ACL. */
 export const MailChangedEventSchema = z.object({
+  accessEnded: z.literal(true).optional(),
   accountId: z.string().uuid(),
   source: z.enum(['mailbox', 'gmail', 'microsoft']),
 }).strict()

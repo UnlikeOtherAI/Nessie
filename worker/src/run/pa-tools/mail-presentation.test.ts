@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { MailComposeCardRecordSchema } from '@nessie/schemas'
+import { ConnectedMailPresentationError } from '@nessie/team-admin'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -15,6 +16,7 @@ import {
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createMailboxReachDelegates } from './mailbox-reach.fixture.js'
 import { runCardPostTool } from './cards.js'
+import { runAgainstMailbox, useMailbox } from './mailbox-tool-access.js'
 import { runMailboxSendTool } from './mailbox-tools.js'
 
 const IDS = {
@@ -28,6 +30,7 @@ const IDS = {
   thread: '00000000-0000-4000-8000-000000000008',
   user: '00000000-0000-4000-8000-000000000009',
   message: '00000000-0000-4000-8000-000000000010',
+  draft: '00000000-0000-4000-8000-000000000011',
 }
 
 type CapturedCreate = { data: Record<string, unknown> }
@@ -60,12 +63,18 @@ const makeContext = (
     ...mailboxDelegates,
     commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
       assert.deepEqual(query.where, { id: IDS.account, organizationId: IDS.organization,
+        mailboxAgentAccess: { some: { agentId: IDS.agent, ownerUserId: IDS.user } },
         ownerUserId: IDS.user, provider: 'google', status: 'active', teamId: IDS.team })
+      if (options.access === false) return null
       if (options.gmailTeamId && options.gmailTeamId !== query.where.teamId) return null
       return { id: IDS.account, ownerUserId: IDS.user, disabledCapabilities: [],
         grantedScopes: [...getGoogleCapability('gmail.compose').scopes] }
     } },
     gmailDraftAction: {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) =>
+        (where.id === IDS.message || where.id === IDS.draft) && where.connectionId === IDS.account
+          && where.ownerUserId === IDS.user
+          ? { id: where.id } : null,
       update: async (input: { where: { id: string }; data: { messageId: string } }) => {
         draftMessageUpdates.push(input)
       },
@@ -84,9 +93,12 @@ const makeContext = (
       },
     },
     messageBasisScope: { createMany: async () => ({ count: 1 }) },
-    organizationMember: {
-      findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
-    },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    organizationMember: { findFirst: async () => ({ id: IDS.user }) },
+    teamMember: { findUnique: async () => ({ id: IDS.team }) },
+    $queryRaw: async () => [{ id: IDS.account }],
     runBasisScope: { createMany: async () => ({ count: 1 }) },
   } as unknown as PrismaClient
   const consumedSources = createConsumedSourceSink()
@@ -95,7 +107,7 @@ const makeContext = (
     agentId: IDS.agent,
     agentKind: 'shared',
     actorContext: {
-      actionContext: { effectiveUserId: effectiveUser },
+      actionContext: { requestId: IDS.run, ...(effectiveUser ? { effectiveUserId: effectiveUser } : {}) },
       actor: { actorId: IDS.user, actorType: options.actorType ?? 'user' },
       tenant: { organizationId: IDS.organization, teamId: IDS.team },
     },
@@ -131,8 +143,10 @@ const makeContext = (
   return { cardCreates, context, draftMessageUpdates, events, messageCreates }
 }
 
-test('mail_present stamps disclosure and publishes only the restricted message signal', async () => {
+test('a private mailbox requested in a shared room publishes only the restricted message signal', async () => {
   const { context, events, messageCreates } = makeContext()
+  context.consumedSources!.openRequestedReads({ userId: IDS.user, messageId: IDS.message,
+    scopeKeys: new Set([`user:${IDS.user}`]) })
   const result = await runMailPresentTool(context, {
     accountId: IDS.account,
     mode: 'thread',
@@ -404,7 +418,7 @@ test('generic model cards cannot acquire canonical mail send authority from tool
 
 test('a Gmail draft doorway stamps its owner basis and never publishes draft copy', async () => {
   const { context, draftMessageUpdates, events, messageCreates } = makeContext()
-  const draftId = '00000000-0000-4000-8000-000000000011'
+  const draftId = IDS.draft
 
   await postGmailDraftDoorway(context, {
     connectionId: IDS.account,
@@ -474,7 +488,7 @@ test('unattended mail_present holds only an authorized pointer until the complet
   context.runContext!.mailAutomation = true
   const args = { accountId: IDS.account, mode: 'account' as const, source: 'mailbox' as const }
   const result = await runMailPresentTool(context, args)
-  assert.deepEqual(context.runContext!.deferredMailDoorway, args)
+  assert.deepEqual(context.runContext!.deferredMailDoorway?.pointer, args)
   assert.deepEqual(context.consumedSources?.list(), [{ scopeId: IDS.user, scopeType: 'user' }])
   assert.equal(messageCreates.length, 0)
   assert.equal(events.length, 0)
@@ -492,9 +506,35 @@ test('an unattended Gmail draft defers its doorway but keeps the useful draft vi
     providerDraftId: 'provider-draft', revision: 1, sendAfter: null, state: 'draft',
   })
   assert.equal(context.runContext!.mailAutomationNeedsAttention, true)
-  assert.deepEqual(context.runContext!.deferredMailDoorway, {
+  assert.deepEqual(context.runContext!.deferredMailDoorway?.pointer, {
     accountId: IDS.account, draftId: IDS.message, mode: 'compose', source: 'gmail',
   })
   assert.equal(messageCreates.length, 0)
   assert.equal(events.length, 0)
+})
+
+test('revoking Gmail while Reply all reads its source prevents the reply card from being posted', async () => {
+  const options = { access: true }
+  const { context, messageCreates, cardCreates, events } = makeContext(options)
+  await assert.rejects(runMailboxComposeTool(context, {
+    source: 'gmail', accountId: IDS.account, threadId: 'thread', replyMessageId: 'message',
+    replyAll: true, text: 'Reply text',
+  }, { readReplySource: async () => {
+    options.access = false
+    return { address: 'owner@example.test', message: {
+      from: 'person@example.test', to: ['owner@example.test'], cc: [], subject: 'Hello',
+      messageId: '<original@example.test>',
+    } }
+  } }), ConnectedMailPresentationError)
+  assert.deepEqual([messageCreates, cardCreates, events], [[], [], []])
+})
+
+test('a private IMAP result is withheld when the owner revokes the agent during the provider read', async () => {
+  const options = { access: true }
+  const { context } = makeContext(options)
+  const mailbox = await useMailbox(context, IDS.account)
+  await assert.rejects(runAgainstMailbox(context, mailbox, async () => {
+    options.access = false
+    return 'private message'
+  }), /mailbox/i)
 })

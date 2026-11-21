@@ -184,7 +184,8 @@
       "Administratorzy łączą kanały; każdy w zespole może odpowiadać, przydzielać i rozwiązywać sprawy.",
       "Agent wysyła tylko ograniczoną liczbę automatycznych odpowiedzi na godzinę i na dzień do jednej rozmowy, a potem się wstrzymuje i o tym informuje.",
       "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
-      "Skrzynki połączone jako ty znajdują się w <strong>Skrzynkach</strong> w tym samym menu. To twoja prywatna poczta, a nie skrzynka odbiorcza zespołu."
+      "W sekcji Klienci otwórz Skrzynka odbiorcza → Konta. Twoje prywatne skrzynki znajdziesz obok kanałów zespołu. Ustawienia skrzynki otworzysz z jej menu.",
+      "W ustawieniach skrzynki możesz przyznać dostęp wybranemu agentowi, przekazać skrzynkę innej osobie lub zezwolić zespołowi na czytanie dotychczasowych i przyszłych wiadomości wraz z załącznikami. Nowy właściciel konta Gmail musi się zalogować. Wysyłanie ze skrzynki zespołu włącza się osobno."
     ]
   }
 }

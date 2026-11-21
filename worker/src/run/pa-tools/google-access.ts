@@ -116,6 +116,7 @@ export const loadGoogleCredential = async (
 ) => {
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
+      gmailAgentId: context.agentId,
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId(context),
       userId,
@@ -163,6 +164,9 @@ export const explainGoogleFailure = async (
       `I cannot ${CAPABILITY_ASK[capabilityId]} yet: the operator of this Nessie installation has to `
         + 'enable that Google permission first. There is nothing for you to connect or grant until they do.',
     )
+  }
+  if (code === 'MAILBOX_AGENT_NOT_ALLOWED') {
+    throw new Error('To let me use your Gmail, open the mailbox settings in Clients → Inbox → Accounts and allow me under Agents with access.')
   }
   if (code === 'CAPABILITY_BLOCKED') {
     throw new Error(

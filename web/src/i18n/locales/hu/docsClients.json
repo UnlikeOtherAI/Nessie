@@ -184,7 +184,8 @@
       "Csatornákat az adminisztrátorok csatlakoztatnak; a csapat bármely tagja válaszolhat, hozzárendelhet és lezárhat.",
       "Egy ügynök egy beszélgetésbe csak korlátozott számú automatikus választ küld óránként és naponta, majd szünetel, és ezt megmondja.",
       "A Facebook és az Instagram csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
-      "A saját nevében csatlakoztatott postafiókok ugyanebben a menüben a <strong>Postafiókok</strong> alatt vannak. Ezek az Ön saját levelei, nem a csapat postafiókja."
+      "Az Ügyfelek alatt nyissa meg a Beérkezett üzenetek → Fiókok menüt. Saját postafiókjai a csapat csatornái mellett jelennek meg. A postafiók beállításait a menüjéből érheti el.",
+      "A postafiók beállításaiban hozzáférést adhatsz egy adott ügynöknek, átadhatod a tulajdonjogot másnak, vagy engedélyezheted a csapatnak a meglévő és a jövőbeli üzenetek és mellékletek olvasását. A Gmail-fiók új tulajdonosának be kell jelentkeznie. A csapat postafiókjából való küldést külön kell engedélyezni."
     ]
   }
 }

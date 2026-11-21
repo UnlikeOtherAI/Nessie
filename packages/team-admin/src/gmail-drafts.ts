@@ -10,7 +10,7 @@ import {
 import { type GoogleCapabilityId } from '@nessie/schemas'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
-import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
+import { loadUserGoogleCommsCredential, selectUserGoogleConnection } from './comms-account-selection.js'
 import { GmailDraftError, knownDraftReplay, mapCredentialError } from './gmail-draft-errors.js'
 import { signGmailDraftMessage } from './gmail-draft-signature.js'
 import { dispatchClaimedDraft } from './gmail-draft-dispatch.js'
@@ -49,6 +49,7 @@ export const loadCredential = async (
      */
     teamId?: string
     userId: string
+    gmailAgentId?: string
     capabilityId: GoogleCapabilityId
     connectionId?: string
   },
@@ -63,6 +64,7 @@ export const loadCredential = async (
     return await loadUserGoogleCommsCredential(prisma, {
       organizationId: input.organizationId,
       teamId: boundTeamId ?? NO_SELECTED_TEAM_ID,
+      ...(input.gmailAgentId ? { gmailAgentId: input.gmailAgentId } : {}),
       userId: input.userId,
       requiredScopes: getGoogleCapability(input.capabilityId).scopes,
       capabilityId: input.capabilityId,
@@ -78,7 +80,8 @@ export const composeDraftForUser = async (
   input: ComposeDraftInput,
   deps: GmailDraftDeps,
 ): Promise<GmailDraftActionRecord> => {
-  if (!input.idempotencyKey) throw new GmailDraftError('PROVIDER_FAILED', 'missing idempotency key')
+  const requestId = input.idempotencyKey
+  if (!requestId) throw new GmailDraftError('PROVIDER_FAILED', 'missing idempotency key')
   preflightGmailDraft(input.message, input.providerThreadId)
   const credential = await loadCredential(
     prisma,
@@ -89,7 +92,7 @@ export const composeDraftForUser = async (
     author: input.signatureAuthor })
   const prepared = preflightGmailDraft(message, input.providerThreadId)
   const known = await prisma.gmailDraftAction.findUnique({
-    where: { connectionId_clientRequestId: { connectionId: credential.id, clientRequestId: input.idempotencyKey } },
+    where: { connectionId_clientRequestId: { connectionId: credential.id, clientRequestId: requestId } },
   })
   // An idempotency key names one exact provider draft, never new visible words.
   if (known) {
@@ -102,17 +105,28 @@ export const composeDraftForUser = async (
   const now = deps.now?.() ?? new Date()
   let action
   try {
-    action = await prisma.gmailDraftAction.create({
-      data: {
-        organizationId: input.organizationId,
-        ownerUserId: credential.ownerUserId,
-        connectionId: credential.id,
-        clientRequestId: input.idempotencyKey,
-        providerThreadId: input.providerThreadId ?? null,
-        contentFingerprint: fingerprint,
-        state: 'creating',
-        claimedAt: now,
-      },
+    action = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${credential.id}::uuid FOR SHARE`
+      try {
+        await selectUserGoogleConnection(tx, {
+          ...input, connectionId: credential.id, capabilityId: 'gmail.compose',
+          requiredScopes: getGoogleCapability('gmail.compose').scopes,
+        })
+      } catch (error) {
+        return mapCredentialError(error)
+      }
+      return tx.gmailDraftAction.create({
+        data: {
+          organizationId: input.organizationId,
+          ownerUserId: credential.ownerUserId,
+          connectionId: credential.id,
+          clientRequestId: requestId,
+          providerThreadId: input.providerThreadId ?? null,
+          contentFingerprint: fingerprint,
+          state: 'creating',
+          claimedAt: now,
+        },
+      })
     })
   } catch (error) {
     if ((error as { code?: unknown }).code !== 'P2002') throw error
@@ -122,7 +136,7 @@ export const composeDraftForUser = async (
       where: {
         connectionId_clientRequestId: {
           connectionId: credential.id,
-          clientRequestId: input.idempotencyKey,
+          clientRequestId: requestId,
         },
       },
     })
@@ -272,7 +286,7 @@ export const updateDraftForUser = async (
 }
 export const readDraftForUser = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId?: string; userId: string; draftActionId: string },
+  input: { organizationId: string; teamId?: string; userId: string; draftActionId: string; gmailAgentId?: string },
   deps: GmailDraftDeps,
 ): Promise<GmailDraftContent & { action: GmailDraftActionRecord }> => {
   const existing = await prisma.gmailDraftAction.findFirst({
@@ -355,6 +369,7 @@ export const sendDraftForUser = async (
       {
         organizationId: input.organizationId,
         ...(input.teamId ? { teamId: input.teamId } : {}),
+        ...(input.gmailAgentId ? { gmailAgentId: input.gmailAgentId } : {}),
         userId: input.userId,
         connectionId: existing.connectionId,
         capabilityId: 'gmail.compose',
@@ -439,7 +454,7 @@ export const undoHeldSend = async (
 }
 /** Attach the chat message that carries this draft's card. */
 export const attachDraftMessage = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   draftActionId: string,
   messageId: string,
 ): Promise<void> => {

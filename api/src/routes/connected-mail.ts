@@ -112,12 +112,17 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
   const actor = (request: FastifyRequest, reply: Parameters<typeof sendApiError>[0]) => {
     const context = requireActorContext(request, reply)
     if (!context || !requireUserActor(context, reply)) return null
+    if (context.actionContext.agentCredentialId) {
+      sendApiError(reply, 403, 'USER_REQUIRED', 'Open Mail in your own Nessie session.')
+      return null
+    }
     return {
       context,
       mailActor: {
         organizationId: context.tenant.organizationId,
         teamId: selectedTeamIdOf(context.tenant),
         userId: context.actor.actorId,
+        uoaTeamRoles: context.actionContext.uoaTeamRoles,
       },
     }
   }
@@ -345,9 +350,6 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     if (!params) return reply
     try {
       if (params.source === 'gmail') {
-        if (resolved.context.actionContext.agentCredentialId) {
-          return sendApiError(reply, 403, 'USER_REQUIRED', 'A direct human Send is required')
-        }
         const body = parseInput(ConnectedMailGmailDraftSendInputSchema, request.body, reply)
         if (!body) return reply
         const result = await sendDraftForUser(prisma, {

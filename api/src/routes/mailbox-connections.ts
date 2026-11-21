@@ -32,6 +32,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { mailboxDiscoveryTelemetry } from '../services/mailbox-discovery-telemetry.js'
 import type { RouteDeps } from './types.js'
 import { registerPrivateMailboxTransferRoutes } from './private-mailbox-transfer.js'
+import { registerMailboxSharing } from './mailbox-sharing.js'
 
 /**
  * SMTP/IMAP mailbox connections — agent email Model A.
@@ -110,6 +111,7 @@ export const registerMailboxConnectionRoutes = (
   deps: RouteDeps,
 ): void => {
   registerPrivateMailboxTransferRoutes(app, deps)
+  registerMailboxSharing(app, deps)
   const { prisma, requireActorContext, encryptionKeyRing } = deps
   // Classification alone must never promise an OAuth button that this process
   // cannot complete. `isCommsProviderConnectable` is the same question the
@@ -344,6 +346,7 @@ export const registerMailboxConnectionRoutes = (
         organizationId: actorContext.tenant.organizationId,
       })
       await setMailboxAgentAccess(prisma, {
+        actorContext, teamId: selectedTeamIdOf(actorContext.tenant),
         agentId: body.agentId,
         allowed: body.allowed,
         connectionId: connection.id,

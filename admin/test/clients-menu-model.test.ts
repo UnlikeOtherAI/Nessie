@@ -33,7 +33,8 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
       { id: 'sales', label: 'Sales line', provider: 'whatsapp' },
     ],
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
-    mailboxes: [{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }],
+    mailboxes: [{ address: 'me@example.test', id: 'a1', label: 'Me', scope: 'personal', source: 'gmail' }],
+    onMailboxSettings: () => undefined,
     onConnectMailbox: () => undefined,
     onCreateContact: () => undefined,
     onCreateList: () => undefined,
@@ -201,6 +202,7 @@ test('Inbox holds the three views, teams and accounts', () => {
       '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&endpoint=sales',
       '/comms/inbox?view=all&endpoint=support',
+      '/mail/gmail/a1',
     ],
   )
 })
@@ -208,7 +210,7 @@ test('Inbox holds the three views, teams and accounts', () => {
 test('Inbox destinations carry their own marks; each network picture names its provider', () => {
   const held = rows(build(), 'inbox')
   assert.deepEqual(
-    held.filter((row) => !row.id.startsWith('account:') || row.id === 'account:support').map((row) => row.leading),
+    held.filter((row) => !row.id.startsWith('mailbox:') && (!row.id.startsWith('account:') || row.id === 'account:support')).map((row) => row.leading),
     [
       { icon: 'conversations' },
       { icon: 'person' },
@@ -282,7 +284,7 @@ test('queues count open conversations only above zero, and only once in All', ()
 
 test('one team lists no Teams heading, and no account no Accounts heading', () => {
   assert.deepEqual(
-    items(build({ accounts: [], teams: [{ id: 'product', name: 'Product' }] }), 'inbox').map(
+    items(build({ accounts: [], mailboxes: [], teams: [{ id: 'product', name: 'Product' }] }), 'inbox').map(
       (item) => item.id,
     ),
     ['view:all', 'view:mine', 'view:unassigned'],
@@ -303,14 +305,15 @@ test('An empty mailbox list makes the first connection visible and actionable', 
   assert.ok(!build({ mailboxes: undefined }).groups.some((entry) => entry.id === 'mailboxes'))
 })
 
-test('Mailboxes opens on All, then each mailbox with its service mark; one that cannot be read says why', () => {
+test('Accounts includes each connected mailbox with its scope, service mark and connection problem', () => {
   const model = build({
     mailboxes: [
-      { address: 'me@gmail.com', id: 'g1', label: 'Me', source: 'gmail' },
-      { address: 'ops@team.example', id: 'm1', label: 'Operations', problem: 'Needs reconnecting', source: 'mailbox' },
+      { address: 'me@gmail.com', id: 'g1', label: 'Me', scope: 'personal', source: 'gmail' },
+      { address: 'ops@team.example', id: 'm1', label: 'Operations', problem: 'Needs reconnecting', scope: 'shared', source: 'mailbox' },
     ],
   })
-  const [all, ...held] = rows(model, 'mailboxes')
+  const [all] = rows(model, 'mailboxes')
+  const held = rows(model, 'inbox').filter((row) => row.id.startsWith('mailbox:'))
   assert.deepEqual([all?.id, all?.label, all?.to, all?.leading], ['mailboxes:all', 'All', '/mail', { icon: 'mailboxes' }])
   assert.deepEqual(held.map((row) => [row.id, row.label, row.to]), [
     ['mailbox:gmail:g1', 'Me', '/mail/gmail/g1'],
@@ -327,6 +330,29 @@ test('Mailboxes opens on All, then each mailbox with its service mark; one that 
   const trailing = unreadable?.trailing
   assert.ok(React.isValidElement<{ title: string }>(trailing))
   assert.equal(trailing.props.title, 'Needs reconnecting')
+})
+
+test('a personal mailbox opens from Accounts with no team channels and never selects a shared queue', () => {
+  let settings = ''
+  const model = build({ accounts: [], onMailboxSettings: (mailbox) => { settings = mailbox.id } })
+  const personal = named(rows(model, 'inbox'), 'mailbox:gmail:a1')
+  assert.equal(personal.hint, 'Only you')
+  assert.equal(personal.to, '/mail/gmail/a1')
+  assert.ok(personal.menu && 'items' in personal.menu)
+  personal.menu.items[0]?.onPress()
+  assert.equal(settings, 'a1')
+  assert.ok(!rows(model, 'mailboxes').some((row) => row.to === personal.to))
+})
+
+test('an enrolled mailbox uses the channel once and keeps a separate personal account with the same address', () => {
+  const model = build({ accounts: [{ id: 'channel', label: 'Support', provider: 'email', mailboxConnectionId: 'm', teamId: 'product' }],
+    mailboxes: [
+      { address: 'support@example.test', id: 'm', label: 'Support', scope: 'shared', source: 'mailbox' },
+      { address: 'support@example.test', id: 'g', label: 'Support', scope: 'personal', source: 'gmail' },
+    ] })
+  assert.deepEqual(rows(model, 'inbox').filter((row) => row.label === 'Support').map((row) => [row.to, row.hint]), [
+    ['/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', 'Shared with Product'],
+  ])
 })
 
 test('Mailboxes has a separately actionable plus that opens the connect chooser', () => {

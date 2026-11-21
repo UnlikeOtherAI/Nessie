@@ -80,6 +80,10 @@ databaseTest('Gmail exact human receipt fences standing grants, provider dispatc
       continuationRunId: continued.id, organizationId, toolName: 'gmail_draft_send' }
     assert.ok(await verifyToolApprovalProof(prisma, proof))
     assert.equal(await consumeToolApprovalProof(prisma, proof), true)
+    assert.equal(await authorizeAgentSend(), false, 'human send approval alone cannot grant mailbox access')
+    await prisma.gmailMailboxAgentAccess.create({ data: {
+      connectionId: connection.id, agentId, ownerUserId: memberId,
+    } })
     assert.equal(await authorizeAgentSend(), true)
     context.run = { ...context.run, id: parked.id }
     assert.equal(await authorizeAgentSend(), false, 'another run cannot borrow the consumed receipt')

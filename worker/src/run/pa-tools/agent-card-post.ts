@@ -84,6 +84,7 @@ export const postAgentCard = async (
     mailCompose?: MailComposeCardRecord
     /** The verified profile target. Model-authored cards never supply it. */
     portraitRequest?: AgentPortraitCardRequest
+    authorizePost?: (tx: Prisma.TransactionClient) => Promise<void>
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
     /** Domain-authorized cross-room card; never exposed to generic card_post. */
@@ -112,6 +113,7 @@ export const postAgentCard = async (
     run: { ...runContext.run, threadId: input.destination.threadId }, replyRootMessageId: undefined,
     soleReaderUserId: undefined, soleReaderScopes: undefined } : runContext
   const created = await context.prisma.$transaction(async (tx) => {
+    await input.authorizePost?.(tx)
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
       content: renderAgentCardPlainText(input.card),

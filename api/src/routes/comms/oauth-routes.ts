@@ -9,6 +9,8 @@ import {
   CommsProvidersResponseSchema,
   NativeCommsReturnSchema,
   captureActorAuthorityReference,
+  parseOrganizationId,
+  parseUserId,
   type AuthorizedActionContext,
   type CommsProvider,
   type NativeCommsReturn,
@@ -34,6 +36,7 @@ import {
   resolveStartCapabilities,
 } from './oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
+import { GmailTransferError, prepareGmailCutover, recipientTransfer, transferMailCapabilities } from './gmail-transfer.js'
 import { acceptedReturnUrl, consentReturnUrl, teamAppAddresses } from './return-address.js'
 import { sendNativeConsentReturn } from './native-consent-return.js'
 
@@ -53,6 +56,7 @@ export const parseProviderParam = (
  * except the opaque code and state.
  */
 type CommsOAuthStatePayload = {
+  mailboxTransferId?: string
   authorizationOrigin?: AuthorizedActionContext
   redirectUri?: string
   /** The team the flow was started in: the account becomes that team's. */
@@ -195,7 +199,23 @@ export const registerCommsOAuthRoutes = (
     // Google and Microsoft each have a capability catalog; another provider
     // naming capabilities, or a provider naming another's, is a caller error
     // rather than a silently ignored field.
-    const requested = resolveStartCapabilities(provider, body.capabilities)
+    let transfer
+    if (body.mailboxTransferId) {
+      if (provider !== 'google' || actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
+        || body.capabilities || body.connectionId || body.loginHint) {
+        return sendApiError(reply, 400, 'INVALID_TRANSFER', 'Open the transfer request in your own account settings.')
+      }
+      try {
+        transfer = await recipientTransfer(prisma, { organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }, body.mailboxTransferId)
+      } catch (error) {
+        if (!(error instanceof GmailTransferError)) throw error
+        return sendApiError(reply, 404, 'NOT_FOUND', 'This transfer is no longer available.')
+      }
+    }
+    const requested = resolveStartCapabilities(
+      provider, transfer ? transferMailCapabilities(transfer.source) : body.capabilities,
+    )
     if (!requested.ok && requested.notApproved) {
       sendApiError(
         reply,
@@ -316,7 +336,8 @@ export const registerCommsOAuthRoutes = (
       codeVerifier: pkce?.codeVerifier ?? null,
       nonce: nonce ?? null,
       targetConnectionId: target?.id ?? null,
-      expectedAccountId: target?.providerAccountId ?? null,
+      expectedAccountId: transfer?.source.providerAccountId ?? target?.providerAccountId ?? null,
+      ...(transfer ? { mailboxTransferId: transfer.id } : {}),
       ...(capabilities ? { capabilities } : {}),
       ...(returnTo ? { returnTo } : {}),
       ...(body.nativeReturn ? { nativeReturn: body.nativeReturn } : {}),
@@ -346,7 +367,7 @@ export const registerCommsOAuthRoutes = (
       // A reauthorization hint must be the persisted account, not caller
       // input. On first connect, the entered email only helps choose the right
       // provider account; callback identity proof remains authoritative.
-      ...(target
+      ...(transfer ? { loginHint: transfer.source.externalUserId, separateGrant: true } : target
         ? { loginHint: target.externalUserId }
         : body.loginHint ? { loginHint: body.loginHint } : {}),
     })
@@ -449,7 +470,6 @@ export const registerCommsOAuthRoutes = (
         // that mailbox — so refuse and let the person retry deliberately.
         if (
           payload.expectedAccountId
-          && result.providerAccountId
           && result.providerAccountId !== payload.expectedAccountId
         ) {
           return finish({
@@ -458,7 +478,11 @@ export const registerCommsOAuthRoutes = (
           })
         }
 
+        const cutover = payload.mailboxTransferId ? await prepareGmailCutover(deps, {
+          organizationId: stateRow.organizationId, teamId: payload.teamId, userId: stateRow.userId,
+        }, payload.mailboxTransferId, result) : undefined
         const connectionId = await persistConnectedAccount(prisma, {
+          ...(cutover ? { cutover } : {}),
           sourceActor: original.actorContext,
           encryptionSecret: encryptionKeyRing,
           organizationId: stateRow.organizationId,
@@ -468,7 +492,15 @@ export const registerCommsOAuthRoutes = (
           connect: result,
           requestedCapabilities: payload.capabilities ?? [],
         })
-        await enqueueQueueJob(prisma, {
+        if (cutover) {
+          const organizationId = parseOrganizationId(stateRow.organizationId)
+          await Promise.allSettled([
+            deps.realtimeHub.publishWs([{ kind: 'user', organizationId, userId: parseUserId(cutover.ownerUserId) }],
+              { event: 'mail.changed', data: { accountId: cutover.sourceId, source: 'gmail', accessEnded: true } }),
+            deps.realtimeHub.publishWs([{ kind: 'user', organizationId, userId: parseUserId(stateRow.userId) }],
+              { event: 'mail.changed', data: { accountId: connectionId, source: 'gmail' } }),
+          ])
+        } else await enqueueQueueJob(prisma, {
           topic: provider === 'slack' ? COMMS_SYNC_INITIAL_TOPIC : COMMS_SYNC_INCREMENTAL_TOPIC,
           payload: { connectionId },
         })
@@ -485,6 +517,7 @@ export const registerCommsOAuthRoutes = (
         })
         return finish({ connected: provider })
       } catch (error) {
+        if (error instanceof GmailTransferError) return finish({ error: error.reason, provider })
         request.log.error(
           { err: error, provider },
           'comms OAuth connect failed',

@@ -2,6 +2,7 @@ import type { OutboundMessage } from '@nessie/comms-google'
 import type { GmailDraftSignatureAuthor } from './gmail-draft-signature.js'
 
 export type ComposeDraftInput = {
+  gmailAgentId?: string
   organizationId: string
   /** The team the draft is made in: only an account connected in it is used. */
   teamId: string
@@ -48,6 +49,7 @@ export const toRecord = (row: {
 })
 
 export type SendDraftInput = {
+  gmailAgentId?: string
   organizationId: string
   /** The team the send is made in; an existing draft is held to its account's team. */
   teamId?: string
