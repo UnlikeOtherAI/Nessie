@@ -4,6 +4,22 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./email-media": {
+      "types": "./src/email-media.ts",
+      "default": "./dist/email-media.js"
+    },
+    "./email-document-links": {
+      "types": "./src/email-document-links.ts",
+      "default": "./dist/email-document-links.js"
+    },
+    "./email-body-media": {
+      "types": "./src/email-body-media.ts",
+      "default": "./dist/email-body-media.js"
+    },
+    "./document-public-links": {
+      "types": "./src/document-public-links.ts",
+      "default": "./dist/document-public-links.js"
+    },
     "./kelpie": {
       "types": "./src/kelpie.ts",
       "default": "./dist/kelpie.js"
@@ -38,6 +54,8 @@
     }
   },
   "scripts": {
+    "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-body.test.ts test/email-media.test.ts test/email-media-db.test.ts test/email-signature.test.ts test/email-signature-inline-images.test.ts test/email-signature-public-check.test.ts",
+    "test:document-public-links": "node --test --import tsx test/document-public-links.test.ts",
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",
     "test:family-me": "node --test --test-concurrency=1 --import tsx test/person-settings-db.test.ts test/calendar-connections-db.test.ts",
     "test:agent-templates": "node --test --test-concurrency=1 --import tsx test/agent-templates.test.ts test/agent-templates-db.test.ts test/sub-agent-templates-db.test.ts test/nessie-recruits-hire-db.test.ts test/nessie-recruits-registry.test.ts test/family-helpers-db.test.ts",
@@ -102,6 +120,7 @@
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
+    "test:email-signatures": "node --test --test-concurrency=1 --import tsx \"test/email-signature*.test.ts\"",
     "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
     "test:outreach": "node --test --test-concurrency=1 --import tsx \"test/outreach-*.test.ts\"",
     "test:outbox": "node --test --test-concurrency=1 --import tsx \"test/outbox-*.test.ts\"",

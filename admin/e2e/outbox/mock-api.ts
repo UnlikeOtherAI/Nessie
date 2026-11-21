@@ -6,6 +6,8 @@ import {
   OutboxItemUpdateSchema,
   outboxViewOfStatus,
   type OutboxErrorCode,
+  type EmailMediaErrorCode,
+  type EmailMediaRefusal,
   type OutboxItem,
   type OutboxView,
   type OutboxViewCounts,
@@ -39,7 +41,7 @@ const ROOT = '/api/comms/outbox'
 
 class Refusal extends Error {
   constructor(readonly status: number,
-    readonly code: OutboxErrorCode | 'INTERNAL_ERROR' | 'NOT_FOUND' | 'VALIDATION_ERROR',
+    readonly code: OutboxErrorCode | EmailMediaErrorCode | 'INTERNAL_ERROR' | 'NOT_FOUND' | 'VALIDATION_ERROR',
     readonly details?: Record<string, unknown>) {
     super(code)
   }
@@ -80,7 +82,8 @@ const signatureRead = (path: string): unknown => {
   }
   if (path === '/api/email-signature') {
     return { canManage: false, fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }],
-      template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
+      coverage: { addresses: 1, signing: 1 },
+      template: { design: null, applyToAll: false, bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
   }
   if (path === `/api/accounts/mailbox:${MAILBOX_ID}/signature`) {
     return { agentIdentity: 'agent', agentSubtitle: null, contactUserId: null, enabled: true }
@@ -98,7 +101,8 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 }
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
-  options: { changed?: boolean; held?: boolean; unsaved?: boolean } = {}): void => {
+  options: { changed?: boolean; held?: boolean; unsaved?: boolean;
+    mediaRefusals?: (message: OutboxItem['message']) => EmailMediaRefusal[] } = {}): void => {
   let items = seed.map((item) => ({ ...item }))
   let enabled = true
   let changedByOther = false
@@ -121,6 +125,10 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     ...item, message,
     ...(message.senderEndpointId === OTHER_SENDER_ID ? { from: OTHER_SENDER, endpointId: OTHER_SENDER_ID } : {}),
   })
+  const checkMedia = (message: OutboxItem['message']) => {
+    const refusals = options.mediaRefusals?.(message)
+    if (refusals?.length) throw new Refusal(409, refusals[0]!.code, { refusals })
+  }
 
   const routes: Array<{ method: string; pattern: RegExp; handle: (match: RegExpMatchArray, body: unknown,
     query: URLSearchParams) => unknown }> = [
@@ -164,6 +172,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     { method: 'POST', pattern: /^\/items\/([^/]+)\/send$/, handle: (match, body) => {
       const input = parse(OutboxItemSendSchema, body, 'A send')
       answerable(find(match[1]!), input.expectedRevision, ['to_review', 'scheduled'])
+      checkMedia(input.message)
       if (options.held && match[1] === ID.plough) {
         write(match[1]!, (item) => ({ ...item, failure: { at: at(), code: 'held' }, message: input.message,
           scheduled: undefined, status: 'to_review' }))
@@ -176,6 +185,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     { method: 'POST', pattern: /^\/items\/([^/]+)\/schedule$/, handle: (match, body) => {
       const input = parse(OutboxItemScheduleSchema, body, 'A schedule')
       answerable(find(match[1]!), input.expectedRevision, ['to_review', 'scheduled'])
+      checkMedia(input.message)
       if (Date.parse(input.sendAt) <= Date.now()) throw new Refusal(400, 'OUTBOX_SCHEDULE_IN_PAST')
       return write(match[1]!, (item) => ({ ...withMessage(item, input.message), failure: undefined,
         scheduled: { at: input.sendAt, by: REVIEWER }, status: 'scheduled' }))

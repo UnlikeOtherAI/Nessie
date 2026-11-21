@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Nuovi clienti",
+    "lines": [
+      "Troviamo noi le commesse.",
+      "I tuoi venditori le vincono."
+    ],
+    "cta": "Parliamone",
+    "how": "Scopri come funziona",
+    "proof": "Gestiamo già così le vendite B2B di uno dei più grandi gruppi automobilistici d’Europa."
+  },
+  "why": {
+    "kicker": "Perché funziona",
+    "title": "Quello per cui nessun team commerciale ha il tempo.",
+    "text": "Un buon venditore riesce a seguire bene qualche decina di acquirenti. I nostri agenti li seguono tutti, ogni giorno, e non dimenticano mai di rispondere.",
+    "points": {
+      "tenders": {
+        "title": "Ogni gara, il giorno della pubblicazione",
+        "text": "Portali della pubblica amministrazione, siti dei comuni, pagine acquisti delle aziende e stampa di settore, in qualsiasi paese e lingua."
+      },
+      "buyers": {
+        "title": "Ogni acquirente del tuo mercato",
+        "text": "Non un campione e non una lista comprata: ogni azienda che potrebbe comprare da te, con ciò che acquista oggi e da chi."
+      },
+      "first": {
+        "title": "I primi a rispondere",
+        "text": "Quando un acquirente chiede un prezzo o si apre una gara, la prima risposta viene preparata lo stesso giorno per il controllo del tuo team, così puoi essere il primo a rispondere."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Come funziona",
+    "title": "Da un mercato a un incontro, in cinque passi.",
+    "text": "Un agente è un venditore IA con un proprio indirizzo email e un proprio numero di telefono. Configuriamo gli agenti e li gestiamo insieme al tuo team commerciale.",
+    "steps": [
+      {
+        "title": "Indichi tu il mercato",
+        "text": "Dicci cosa vendi e chi lo compra. Insieme scegliamo i paesi, gli acquirenti e i portali di gara da seguire."
+      },
+      {
+        "title": "Gli agenti lo seguono",
+        "text": "Ogni giorno leggono le nuove gare, le richieste e le notizie di ogni acquirente nella tua lista."
+      },
+      {
+        "title": "Trovano la via d’accesso",
+        "text": "Per ogni opportunità capiscono chi decide, cosa è stato acquistato prima e l’approccio con più probabilità di ottenere risposta."
+      },
+      {
+        "title": "Prendono contatto",
+        "text": "Via email, SMS e social, partendo da un messaggio che hai approvato. Ogni risposta riceve una replica e, se nessuno risponde, l’agente scrive di nuovo."
+      },
+      {
+        "title": "Tu ottieni l’incontro",
+        "text": "Quando l’acquirente è pronto a parlare, l’agente fissa l’incontro con il tuo venditore e scrive il briefing."
+      }
+    ],
+    "channels": {
+      "label": "Come gli agenti raggiungono le persone",
+      "email": "Email",
+      "text": "SMS",
+      "social": "Social",
+      "soon": "In arrivo",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonate"
+    },
+    "detail": "Gli agenti lavorano in Nessie, lo spazio di lavoro che il tuo team condivide con loro. <sales>Scopri come funziona un reparto vendite in Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Cosa riceve il tuo venditore",
+    "title": "«Ho un contatto caldo per te.»",
+    "text": "L’acquirente è interessato e l’incontro è proposto. Tutto ciò che l’agente ha scoperto strada facendo è nel briefing.",
+    "example": "Esempio",
+    "thread": {
+      "label": "Il messaggio che riceve il tuo venditore",
+      "role": "Agente di vendita",
+      "offer": "Ho un contatto caldo per te. Northway Group vuole un prezzo per l’ordine del prossimo anno e la loro direttrice acquisti ha accettato un incontro. Va bene lunedì alle 10:00?",
+      "accept": "Sì. Fissalo.",
+      "booked": "Fissato e già nel tuo calendario. Il briefing è allegato.",
+      "chip": "Fissato: lunedì alle 10:00"
+    },
+    "brief": {
+      "title": "Briefing dell’incontro",
+      "when": "Lunedì alle 10:00",
+      "rows": [
+        {
+          "label": "Chi incontri",
+          "text": "Dana Whitfield, direttrice acquisti. Gli ordini grandi li approva il direttore finanziario."
+        },
+        {
+          "label": "Di cosa hanno bisogno",
+          "text": "Un nuovo fornitore per l’ordine del prossimo anno. Quello attuale ha consegnato in ritardo due volte."
+        },
+        {
+          "label": "Cosa è stato detto",
+          "text": "Quattro email e due SMS in tre settimane. Ha chiesto due volte dei tempi di consegna."
+        },
+        {
+          "label": "Cosa aspettarsi",
+          "text": "Si parlerà di prezzo, perché oggi pagano meno. Sulla consegna si vince."
+        },
+        {
+          "label": "Cosa portare",
+          "text": "Il tuo storico delle consegne e due clienti che lei può chiamare."
+        }
+      ],
+      "source": "Scritto dall’agente sulla base dell’intera conversazione e delle proprie ricerche."
+    },
+    "after": "Il tuo venditore fa la parte che solo una persona può fare: l’incontro."
+  },
+  "control": {
+    "kicker": "Il controllo resta a te",
+    "title": "Nulla viene detto a tuo nome senza il tuo consenso.",
+    "text": "Gli agenti lavorano per il tuo team commerciale, in un posto dove i tuoi collaboratori vedono tutto ciò che fanno.",
+    "points": [
+      "Approvi l’approccio e ogni offerta prima che partano.",
+      "Ogni messaggio inviato e ricevuto dagli agenti è registrato per il tuo team.",
+      "Un acquirente che chiede una persona la ottiene, con tutta la cronologia."
+    ]
+  },
+  "cases": {
+    "kicker": "Nella tua attività",
+    "title": "Funziona in qualsiasi settore.",
+    "text": "Gli agenti devono sapere due cose: cosa vendi e chi lo compra. Alcuni esempi:",
+    "items": {
+      "tenders": {
+        "title": "Un produttore che vende tramite gara",
+        "text": "Ogni gara pubblica per ciò che produci, in ogni paese in cui consegni, letta il giorno della pubblicazione."
+      },
+      "brewery": {
+        "title": "Un birrificio",
+        "text": "Ogni pub, bar e ristorante del paese che potrebbe spillare la tua birra viene trovato, studiato e contattato con un’offerta."
+      },
+      "architects": {
+        "title": "Uno studio di architettura",
+        "text": "Ogni comune e le 500 maggiori aziende sono seguiti per i progetti a cui puoi partecipare."
+      },
+      "chemicals": {
+        "title": "Un produttore chimico",
+        "text": "Ogni stabilimento che usa ciò che produci, e la data in cui scade il suo contratto di fornitura."
+      },
+      "metal": {
+        "title": "Una carpenteria metallica locale",
+        "text": "Ogni impresa edile, studio di ingegneria e fabbrica entro un’ora di auto che ha bisogno di metallo tagliato, piegato o saldato."
+      },
+      "yours": {
+        "title": "La tua attività",
+        "text": "Non è in questo elenco? Funziona allo stesso modo ovunque i tuoi acquirenti siano aziende, comuni o enti pubblici.",
+        "cta": "Parliamone"
+      }
+    }
+  },
+  "final": {
+    "title": "Cosa troverebbero gli agenti per te?",
+    "text": "Dicci cosa vendi e chi lo compra. Ti mostreremo cosa seguirebbero e cosa riceverebbero i tuoi venditori.",
+    "cta": "Parliamone",
+    "reply": "Una persona del nostro team legge ogni messaggio e risponde via email. Puoi anche scrivere a <email/>.",
+    "maker": "Nessie è costruita e gestita da UnlikeOtherAI, un’azienda europea. <eu>Dove risiedono i tuoi dati</eu>."
+  }
+}

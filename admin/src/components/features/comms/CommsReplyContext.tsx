@@ -1,10 +1,26 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CommsConversationDetail } from '@nessie/schemas'
+import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { Notice } from '../../primitives/Notice'
 import { customerName } from './provider-names'
 import { describeReplyWindow } from './reply-window'
+import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
 
 type Stream = CommsConversationDetail['conversation']['streams'][number]
+
+/** The window line counts down without a request. */
+export const useReplyClock = (): Date => {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
+}
+
+export const latestInbound = (messages: CommsMessage[], streamId: string): CommsMessage | undefined =>
+  messages.filter((message) => message.kind === 'inbound' && message.streamId === streamId)
+    .sort((left, right) => right.occurredAt.localeCompare(left.occurredAt) || right.id.localeCompare(left.id))[0]
 
 /**
  * How long a Facebook or Instagram stream may still be answered, on the line
@@ -47,3 +63,17 @@ export const CommsWindowClosedNotice = ({ extendedWindow, stream }: { extendedWi
     </Notice>
   )
 }
+
+export const CommsReplyContext = ({ body, closed, extendedWindow, now, showSmsUnavailable, stream }: {
+  body: string
+  closed?: Stream
+  extendedWindow: boolean
+  now: Date
+  showSmsUnavailable: boolean
+  stream?: Stream
+}) => <>
+  {closed ? <CommsWindowClosedNotice extendedWindow={extendedWindow} stream={closed} /> : null}
+  {stream ? <CommsReplyWindowLine now={now} stream={stream} /> : null}
+  {stream?.provider === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
+  {showSmsUnavailable ? <SmsReplyUnavailable /> : null}
+</>

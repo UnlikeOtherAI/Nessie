@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Løsninger",
       "items": {
+        "newBusiness": {
+          "label": "Vinn nye oppdrag",
+          "summary": "Vi følger med på hvert anbud og hver kjøper i markedet ditt; selgerne dine får avtalte møter."
+        },
         "sales": {
           "label": "Salgsavdeling",
           "summary": "Kundelister, første kontakt og oppfølging gjort av agenter; varme leads videre til folkene dine."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Løsninger",
+      "newBusiness": "Vinn nye oppdrag",
       "sales": "Salgsavdeling",
       "crm": "CRM og kundekanaler",
       "employees": "Digitale ansatte",

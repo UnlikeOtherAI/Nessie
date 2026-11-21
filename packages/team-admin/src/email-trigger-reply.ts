@@ -79,7 +79,8 @@ export const replyToEmailTriggerArrival = async (
       JSON.stringify([message.folder, message.uidValidity, message.uid, original.messageId]))
     const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, kind: 'mailbox',
       mailboxId: mailbox.connection.id, address: mailbox.connection.address,
-      author: { kind: 'agent', agentId: run.agentId }, body: args.text })
+      author: { kind: 'agent', agentId: run.agentId }, body: args.text, teamId: owner.teamId,
+      mediaAuthority: deps.emailMediaAuthority ?? 'refuse' })
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
       inlineImages: signed.inlineImages,

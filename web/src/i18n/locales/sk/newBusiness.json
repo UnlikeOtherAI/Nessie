@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Noví zákazníci",
+    "lines": [
+      "My nájdeme zákazky.",
+      "Vaši obchodníci ich získajú."
+    ],
+    "cta": "Ozvite sa nám",
+    "how": "Ako to funguje",
+    "proof": "Takto už vedieme B2B predaj pre jednu z najväčších európskych automobilových skupín."
+  },
+  "why": {
+    "kicker": "Prečo to funguje",
+    "title": "Na čo nemá žiadny obchodný tím dosť času.",
+    "text": "Dobrý obchodník dokáže poriadne sledovať niekoľko desiatok kupujúcich. Naši agenti sledujú všetkých, každý deň, a nikdy nezabudnú odpísať.",
+    "points": {
+      "tenders": {
+        "title": "Každý tender v deň zverejnenia",
+        "text": "Vládne portály, weby obcí a miest, stránky firiem s verejným obstarávaním a odborná tlač, v ktorejkoľvek krajine a jazyku."
+      },
+      "buyers": {
+        "title": "Každý kupujúci na vašom trhu",
+        "text": "Nie vzorka ani kúpený zoznam: každá firma, ktorá by od vás mohla nakupovať, s tým, čo nakupuje dnes a od koho."
+      },
+      "first": {
+        "title": "S odpoveďou ako prvý",
+        "text": "Keď kupujúci žiada cenu alebo sa otvorí tender, ešte v ten istý deň sa pripraví prvá odpoveď, ktorú skontroluje váš tím. Môžete tak odpovedať ako prví."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Ako to funguje",
+    "title": "Od trhu k stretnutiu v piatich krokoch.",
+    "text": "Agent je AI obchodník s vlastnou e-mailovou adresou a telefónnym číslom. Agentov nastavujeme a vedieme spolu s vaším obchodným tímom.",
+    "steps": [
+      {
+        "title": "Vy určíte trh",
+        "text": "Povedzte nám, čo predávate a kto to kupuje. Spoločne vyberieme krajiny, kupujúcich a portály s tendrami, ktoré sa budú sledovať."
+      },
+      {
+        "title": "Agenti ho sledujú",
+        "text": "Každý deň čítajú nové tendre, dopyty a správy o každom kupujúcom z vášho zoznamu."
+      },
+      {
+        "title": "Nájdu cestu k zákazníkovi",
+        "text": "Pri každej príležitosti zistia, kto rozhoduje, čo sa nakupovalo predtým a ktorý prístup má najväčšiu šancu na odpoveď."
+      },
+      {
+        "title": "Nadviažu kontakt",
+        "text": "E-mailom, SMS a cez sociálne siete, začínajú správou, ktorú ste schválili. Na každú odpoveď reagujú a tým, ktorí mlčia, napíšu znova."
+      },
+      {
+        "title": "Vy dostanete stretnutie",
+        "text": "Keď je kupujúci pripravený hovoriť, agent dohodne stretnutie s vaším obchodníkom a napíše brief."
+      }
+    ],
+    "channels": {
+      "label": "Ako agenti oslovujú ľudí",
+      "email": "E-mail",
+      "text": "SMS",
+      "social": "Sociálne siete",
+      "soon": "Čoskoro",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonáty"
+    },
+    "detail": "Agenti pracujú v Nessie, v prostredí, ktoré s nimi zdieľajú vaši ľudia. <sales>Pozrite sa, ako funguje obchodné oddelenie v Nessie</sales>."
+  },
+  "handover": {
+    "kicker": "Čo dostane váš obchodník",
+    "title": "„Mám pre vás teplý lead.“",
+    "text": "Kupujúci má záujem a stretnutie je navrhnuté. Všetko, čo agent cestou zistil, je v briefe.",
+    "example": "Príklad",
+    "thread": {
+      "label": "Správa, ktorú dostane váš obchodník",
+      "role": "Obchodný agent",
+      "offer": "Mám pre vás teplý lead. Northway Group chce cenu na budúcoročnú objednávku a ich riaditeľka nákupu súhlasila so stretnutím. Hodí sa vám pondelok o 10:00?",
+      "accept": "Áno. Dohodnite to.",
+      "booked": "Dohodnuté a zapísané vo vašom kalendári. Brief je v prílohe.",
+      "chip": "Dohodnuté: pondelok o 10:00"
+    },
+    "brief": {
+      "title": "Brief na stretnutie",
+      "when": "Pondelok o 10:00",
+      "rows": [
+        {
+          "label": "S kým sa stretnete",
+          "text": "Dana Whitfield, riaditeľka nákupu. Veľké objednávky schvaľuje finančný riaditeľ."
+        },
+        {
+          "label": "Čo potrebujú",
+          "text": "Nového dodávateľa na budúcoročnú objednávku. Súčasný dvakrát meškal s dodaním."
+        },
+        {
+          "label": "Čo už odznelo",
+          "text": "Štyri e-maily a dve SMS za tri týždne. Dvakrát sa pýtala na dodacie lehoty."
+        },
+        {
+          "label": "Čo čakať",
+          "text": "Reč bude o cene, lebo dnes platia menej. Vyhrať môžete dodacími lehotami."
+        },
+        {
+          "label": "Čo si priniesť",
+          "text": "Prehľad vašich dodávok a dvoch zákazníkov, ktorým môže zavolať."
+        }
+      ],
+      "source": "Napísal ho agent z celej komunikácie a vlastného prieskumu."
+    },
+    "after": "Váš obchodník robí to, čo vie len človek: vedie stretnutie."
+  },
+  "control": {
+    "kicker": "Rozhodujete vy",
+    "title": "Nič sa nepovie vo vašom mene bez vášho súhlasu.",
+    "text": "Agenti pracujú pre váš obchodný tím v prostredí, kde vaši ľudia vidia všetko, čo robia.",
+    "points": [
+      "Prístup aj každú ponuku schvaľujete vy, skôr než odíde.",
+      "Každá správa, ktorú agenti odošlú alebo prijmú, je zaznamenaná pre váš tím.",
+      "Kupujúci, ktorý požiada o človeka, ho dostane, aj s celou históriou."
+    ]
+  },
+  "cases": {
+    "kicker": "Vo vašej firme",
+    "title": "Funguje to v každom odvetví.",
+    "text": "Agenti potrebujú vedieť dve veci: čo predávate a kto to kupuje. Niekoľko príkladov:",
+    "items": {
+      "tenders": {
+        "title": "Výrobca, ktorý predáva cez tendre",
+        "text": "Každý verejný tender na to, čo vyrábate, v každej krajine, do ktorej dodávate, sa prečíta v deň zverejnenia."
+      },
+      "brewery": {
+        "title": "Pivovar",
+        "text": "Každý pub, bar a reštaurácia v krajine, ktoré by mohli čapovať vaše pivo, sa nájdu, preskúmajú a dostanú ponuku."
+      },
+      "architects": {
+        "title": "Architektonické štúdio",
+        "text": "Každá obec, každé mesto a 500 najväčších firiem sa sledujú kvôli projektom, o ktoré sa môžete uchádzať."
+      },
+      "chemicals": {
+        "title": "Výrobca chemikálií",
+        "text": "Každá továreň, ktorá používa to, čo vyrábate, a dátum, kedy jej končí zmluva o dodávkach."
+      },
+      "metal": {
+        "title": "Miestna kovovýroba",
+        "text": "Každý stavbár, strojárska firma a továreň do hodiny jazdy, ktorí potrebujú kov rezať, ohýbať alebo zvárať."
+      },
+      "yours": {
+        "title": "Vaša firma",
+        "text": "Nie ste v zozname? Funguje to rovnako všade, kde sú vaši kupujúci firmy, obce alebo verejné inštitúcie.",
+        "cta": "Ozvite sa nám"
+      }
+    }
+  },
+  "final": {
+    "title": "Čo by agenti našli pre vás?",
+    "text": "Povedzte nám, čo predávate a kto to kupuje. Ukážeme vám, čo by sledovali a čo by dostali vaši obchodníci.",
+    "cta": "Ozvite sa nám",
+    "reply": "Každú správu číta človek z nášho tímu a odpovedá e-mailom. Môžete písať aj na <email/>.",
+    "maker": "Nessie vytvára a prevádzkuje UnlikeOtherAI, európska spoločnosť. <eu>Kde sú uložené vaše dáta</eu>."
+  }
+}

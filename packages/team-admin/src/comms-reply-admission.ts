@@ -24,6 +24,7 @@ export type CommsReplyClaimInput = {
   replyCoverage?: ClientsEmailReplyCoverage
   idempotencyKey: string
   body: string
+  emailBodyMediaKey?: string
   additionalTo?: string[]
   cc?: string[]
   expectedRevision: number
@@ -207,6 +208,7 @@ export const claimCommsReply = async (
       replyToMessageId: input.inReplyToMessageId,
       kind: 'outbound',
       body: input.body,
+      emailBodyMediaKey: input.emailBodyMediaKey,
       ...(input.additionalTo?.length ? { additionalToAddresses: input.additionalTo } : {}),
       ...(input.cc?.length ? { ccAddresses: input.cc } : {}),
       ...(input.author.kind === 'person'

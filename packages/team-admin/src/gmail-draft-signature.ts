@@ -29,6 +29,6 @@ export const signGmailDraftMessage = async (
     mailboxId: input.connectionId, address: connection.externalUserId, body: input.message.body,
     author: author.kind === 'agent' ? author : { kind: 'person', userId: input.userId, include: author.include },
     // A Gmail draft is plain text both ways, so what was typed is what goes.
-    format: 'plain' })
+    format: 'plain', mediaAuthority: 'refuse' })
   return { ...input.message, body: signed.text }
 }

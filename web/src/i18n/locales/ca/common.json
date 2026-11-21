@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Solucions",
       "items": {
+        "newBusiness": {
+          "label": "Captar nous clients",
+          "summary": "Vigilem cada licitació i cada comprador del teu mercat; els teus venedors reben reunions concertades."
+        },
         "sales": {
           "label": "Departament de vendes",
           "summary": "Llistes de clients potencials, primer contacte i seguiments fets pels agents; els contactes més interessants, per a la teva gent."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Solucions",
+      "newBusiness": "Captar nous clients",
       "sales": "Departament de vendes",
       "crm": "CRM i canals de clients",
       "employees": "Empleats digitals",

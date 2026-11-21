@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Yeni iş kazanımı",
+    "lines": [
+      "İşi biz buluruz.",
+      "Satış ekibiniz kazanır."
+    ],
+    "cta": "Bizimle konuşun",
+    "how": "Nasıl çalıştığını görün",
+    "proof": "Avrupa’nın en büyük otomotiv gruplarından biri için B2B satışı şimdiden bu şekilde yürütüyoruz."
+  },
+  "why": {
+    "kicker": "Neden işe yarar",
+    "title": "Hiçbir satış ekibinin zaman bulamadığı iş.",
+    "text": "İyi bir satış temsilcisi birkaç düzine alıcıyı düzgün takip edebilir. Ajanlarımız hepsini her gün takip eder ve yanıt vermeyi asla unutmaz.",
+    "points": {
+      "tenders": {
+        "title": "Her ihale, yayımlandığı gün",
+        "text": "Devlet portalları, belediye siteleri, şirketlerin satın alma sayfaları ve sektör basını; hangi ülke ve hangi dil olursa olsun."
+      },
+      "buyers": {
+        "title": "Pazarınızdaki her alıcı",
+        "text": "Örneklem değil, satın alınmış liste değil: sizden satın alabilecek her şirket, bugün neyi kimden aldığıyla birlikte."
+      },
+      "first": {
+        "title": "Yanıt veren ilk siz olun",
+        "text": "Bir alıcı fiyat istediğinde ya da bir ihale açıldığında, ekibinizin kontrol etmesi için ilk yanıt aynı gün hazırlanır; böylece ilk yanıt veren siz olabilirsiniz."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Nasıl çalışır",
+    "title": "Pazardan toplantıya, beş adımda.",
+    "text": "Ajan, kendi e-posta adresi ve telefon numarası olan bir yapay zekâ satış temsilcisidir. Ajanları biz kurar, satış ekibinizle birlikte yönetiriz.",
+    "steps": [
+      {
+        "title": "Pazarı siz belirlersiniz",
+        "text": "Ne sattığınızı ve kimin satın aldığını söyleyin. İzlenecek ülkeleri, alıcıları ve ihale portallarını birlikte seçeriz."
+      },
+      {
+        "title": "Ajanlar pazarı izler",
+        "text": "Listenizdeki her alıcının yeni ihalelerini, taleplerini ve haberlerini her gün okurlar."
+      },
+      {
+        "title": "Giriş yolunu bulurlar",
+        "text": "Her fırsat için kararı kimin verdiğini, daha önce neyin satın alındığını ve yanıt alma ihtimali en yüksek yaklaşımı belirlerler."
+      },
+      {
+        "title": "İletişime geçerler",
+        "text": "E-posta, kısa mesaj ve sosyal medya ile, sizin onayladığınız bir mesajla başlayarak. Her yanıt cevaplanır; yanıt gelmediğinde ajan yeniden yazar."
+      },
+      {
+        "title": "Toplantıyı siz alırsınız",
+        "text": "Alıcı konuşmaya hazır olduğunda ajan, satış temsilcinizle toplantıyı ayarlar ve brifingi yazar."
+      }
+    ],
+    "channels": {
+      "label": "Ajanlar insanlara nasıl ulaşır",
+      "email": "E-posta",
+      "text": "Kısa mesaj",
+      "social": "Sosyal medya",
+      "soon": "Yakında",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefon görüşmeleri"
+    },
+    "detail": "Ajanlar, çalışanlarınızın onlarla paylaştığı çalışma alanı Nessie’de çalışır. <sales>Bir satış departmanının Nessie’de nasıl çalıştığını görün</sales>."
+  },
+  "handover": {
+    "kicker": "Satış temsilciniz ne alır",
+    "title": "“Senin için sıcak bir potansiyel müşterim var.”",
+    "text": "Alıcı ilgili ve toplantı teklif edildi. Ajanın yol boyunca öğrendiği her şey brifingin içinde.",
+    "example": "Örnek",
+    "thread": {
+      "label": "Satış temsilcinizin aldığı mesaj",
+      "role": "Satış ajanı",
+      "offer": "Senin için sıcak bir potansiyel müşterim var. Northway Group gelecek yılın siparişi için fiyat istiyor ve satın alma direktörleri bir toplantıyı kabul etti. Pazartesi saat 10:00 sana uyar mı?",
+      "accept": "Evet. Ayarla.",
+      "booked": "Ayarlandı, takvimine de ekledim. Brifing ekte.",
+      "chip": "Ayarlandı: Pazartesi saat 10:00"
+    },
+    "brief": {
+      "title": "Toplantı brifingi",
+      "when": "Pazartesi saat 10:00",
+      "rows": [
+        {
+          "label": "Kiminle görüşeceksiniz",
+          "text": "Dana Whitfield, satın alma direktörü. Büyük siparişleri finans direktörü onaylıyor."
+        },
+        {
+          "label": "Neye ihtiyaçları var",
+          "text": "Gelecek yılın siparişi için yeni bir tedarikçi. Mevcut tedarikçileri iki kez geç teslim etti."
+        },
+        {
+          "label": "Şimdiye kadar neler konuşuldu",
+          "text": "Üç haftada dört e-posta ve iki kısa mesaj. Teslimat süreleri hakkında iki kez soru sordu."
+        },
+        {
+          "label": "Ne bekleyebilirsiniz",
+          "text": "Fiyat gündeme gelecek, çünkü bugün daha az ödüyorlar. Teslimat, kazanacağınız yer."
+        },
+        {
+          "label": "Yanınızda ne götürmelisiniz",
+          "text": "Teslimat sicilinizi ve arayabileceği iki müşterinizi."
+        }
+      ],
+      "source": "Ajan, tüm yazışmaya ve kendi araştırmasına dayanarak yazdı."
+    },
+    "after": "Satış temsilciniz yalnızca bir insanın yapabileceği işi yapar: toplantıyı."
+  },
+  "control": {
+    "kicker": "Kontrol sizde kalır",
+    "title": "Sizin onayınız olmadan sizin adınıza hiçbir şey söylenmez.",
+    "text": "Ajanlar satış ekibiniz için çalışır; çalışanlarınızın yaptıkları her şeyi görebildiği bir ortamda.",
+    "points": [
+      "Yaklaşımı ve her teklifi, gönderilmeden önce siz onaylarsınız.",
+      "Ajanların gönderdiği ve aldığı her mesaj ekibiniz için kayıt altındadır.",
+      "Biriyle konuşmak isteyen alıcı, tüm geçmişle birlikte bir insana bağlanır."
+    ]
+  },
+  "cases": {
+    "kicker": "Sizin işinizde",
+    "title": "Her sektörde çalışır.",
+    "text": "Ajanların iki şeyi bilmesi gerekir: ne sattığınızı ve kimin satın aldığını. Birkaç örnek:",
+    "items": {
+      "tenders": {
+        "title": "İhaleyle satış yapan bir üretici",
+        "text": "Ürettiğiniz şey için açılan her kamu ihalesi, teslimat yaptığınız her ülkede, yayımlandığı gün okunur."
+      },
+      "brewery": {
+        "title": "Bir bira fabrikası",
+        "text": "Ülkedeki biranızı servis edebilecek her pub, bar ve restoran bulunur, araştırılır ve ona teklif sunulur."
+      },
+      "architects": {
+        "title": "Bir mimarlık ofisi",
+        "text": "Her belediye ve en büyük 500 şirket, teklif verebileceğiniz projeler için izlenir."
+      },
+      "chemicals": {
+        "title": "Bir kimya üreticisi",
+        "text": "Ürettiğinizi kullanan her fabrika ve tedarik sözleşmesinin yenilenme tarihi."
+      },
+      "metal": {
+        "title": "Yerel bir metal atölyesi",
+        "text": "Bir saatlik yol mesafesindeki, metalin kesilmesine, bükülmesine veya kaynaklanmasına ihtiyaç duyan her inşaatçı, mühendislik firması ve fabrika."
+      },
+      "yours": {
+        "title": "Sizin işiniz",
+        "text": "Bu listede yok mu? Alıcılarınızın şirketler, belediyeler veya kamu kurumları olduğu her yerde aynı şekilde çalışır.",
+        "cta": "Bizimle konuşun"
+      }
+    }
+  },
+  "final": {
+    "title": "Ajanlar sizin için ne bulurdu?",
+    "text": "Ne sattığınızı ve kimin satın aldığını söyleyin. Neleri izleyeceklerini ve satış ekibinizin ne alacağını size gösteririz.",
+    "cta": "Bizimle konuşun",
+    "reply": "Ekibimizden bir kişi her mesajı okur ve e-postayla yanıtlar. Bize <email/> adresinden de yazabilirsiniz.",
+    "maker": "Nessie, Avrupalı bir şirket olan UnlikeOtherAI tarafından geliştirilir ve işletilir. <eu>Verileriniz nerede tutulur</eu>."
+  }
+}

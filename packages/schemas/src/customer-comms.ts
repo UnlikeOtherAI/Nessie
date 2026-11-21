@@ -374,6 +374,8 @@ export const CommsAssigneeListResponseSchema = z.object({
 })
 
 export const CommsReplyInputSchema = z.object({
+  /** The browser's Draft with AI composer can share linked documents after Send. */
+  composeMode: z.literal('draft').optional(),
   expectedRevision: z.number().int().positive(),
   expectedSendFenceRevision: z.number().int().positive(),
   streamId: z.string().uuid(),

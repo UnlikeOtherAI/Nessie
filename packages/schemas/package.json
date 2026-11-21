@@ -40,6 +40,10 @@
       "types": "./src/team-interface.ts",
       "default": "./dist/team-interface.js"
     },
+    "./email-signature-render": {
+      "types": "./src/email-signature-render.ts",
+      "default": "./dist/email-signature-render.js"
+    },
     "./t3-session": {
       "types": "./src/t3-session/index.ts",
       "default": "./dist/t3-session/index.js"
@@ -70,6 +74,8 @@
     }
   },
   "scripts": {
+    "test:email-media": "node --test --test-concurrency=1 --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/comms-email-draft.test.ts",
+    "test:document-public-links": "node --test --import tsx src/__tests__/document-public-links.test.ts src/__tests__/rich-email.test.ts",
     "test:family-calendar": "node --test --import tsx src/__tests__/microsoft-capabilities.test.ts src/__tests__/team-calendar.test.ts src/__tests__/google-capabilities.test.ts",
     "test:family-rules": "node --test --import tsx src/__tests__/agent-hours.test.ts",
     "test:family-me": "node --test --import tsx src/__tests__/person-settings.test.ts src/__tests__/team-calendar.test.ts",
@@ -111,7 +117,11 @@
     "@nessie/t3-session-source": "workspace:*",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
+    "markdown-it": "14.2.0",
     "zod": "^3.25.76",
     "@nessie/executor-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "14.1.2"
   }
 }

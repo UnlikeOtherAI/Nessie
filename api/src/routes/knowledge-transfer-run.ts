@@ -219,6 +219,9 @@ export const runTransferTransaction = async (
       rootIds,
       parentPageId: input.parentPageId,
       startPosition,
+      actor: { id: input.actorContext.actor.actorId,
+        type: input.actorContext.actor.actorType === 'service' ? 'system' : input.actorContext.actor.actorType },
+      requestId: input.actorContext.actionContext.requestId,
     })
     // In the same transaction as the rows and the chunk mirrors: the pair sums
     // to zero and takes no admission lock, so there is no reason for a move to

@@ -1,0 +1,159 @@
+{
+  "head": {
+    "kicker": "Uusmüük",
+    "lines": [
+      "Leiame tellimused.",
+      "Sinu müügiinimesed võidavad need."
+    ],
+    "cta": "Räägi meiega",
+    "how": "Vaata, kuidas see töötab",
+    "proof": "Juhime B2B-müüki juba praegu nii ühe Euroopa suurima autokontserni jaoks."
+  },
+  "why": {
+    "kicker": "Miks see töötab",
+    "title": "See, milleks ühelgi müügimeeskonnal pole aega.",
+    "text": "Hea müügiinimene suudab korralikult jälgida paari tosinat ostjat. Meie agendid jälgivad kõiki, iga päev, ega unusta kunagi vastata.",
+    "points": {
+      "tenders": {
+        "title": "Iga hange samal päeval, kui see avaldatakse",
+        "text": "Riigihangete portaalid, omavalitsuste veebilehed, ettevõtete ostulehed ja erialane ajakirjandus, igas riigis ja igas keeles."
+      },
+      "buyers": {
+        "title": "Iga ostja sinu turul",
+        "text": "Mitte valim ega ostetud nimekiri: iga ettevõte, kes võiks sinult osta, koos sellega, mida ta täna ostab ja kellelt."
+      },
+      "first": {
+        "title": "Vastus enne teisi",
+        "text": "Kui ostja küsib hinda või hange avaneb, koostatakse samal päeval esimene vastus, mille sinu meeskond üle vaatab, et saaksid vastata esimesena."
+      }
+    }
+  },
+  "how": {
+    "kicker": "Kuidas see töötab",
+    "title": "Turust kohtumiseni viies sammus.",
+    "text": "Agent on tehisintellektist müügiinimene, kellel on oma e-posti aadress ja oma telefoninumber. Meie seadistame agendid ja juhime neid koos sinu müügimeeskonnaga.",
+    "steps": [
+      {
+        "title": "Sina nimetad turu",
+        "text": "Ütle meile, mida sa müüd ja kes seda ostab. Valime koos riigid, ostjad ja hangete portaalid, mida jälgida."
+      },
+      {
+        "title": "Agendid jälgivad seda",
+        "text": "Iga päev loevad nad uusi hankeid, päringuid ja uudiseid kõigilt sinu nimekirjas olevatelt ostjatelt."
+      },
+      {
+        "title": "Nad leiavad tee sisse",
+        "text": "Iga võimaluse puhul selgitavad nad välja, kes otsustab, mida on varem ostetud ja milline lähenemine annab suurima tõenäosusega vastuse."
+      },
+      {
+        "title": "Nad võtavad ühendust",
+        "text": "E-kirja, tekstisõnumi ja sotsiaalmeedia kaudu, alustades sinu kinnitatud sõnumiga. Igale vastusele vastatakse ja kui ostja vaikib, kirjutatakse talle uuesti."
+      },
+      {
+        "title": "Sina saad kohtumise",
+        "text": "Kui ostja on valmis rääkima, paneb agent kohtumise sinu müügiinimesega paika ja kirjutab lühiülevaate."
+      }
+    ],
+    "channels": {
+      "label": "Kuidas agendid inimesteni jõuavad",
+      "email": "E-kiri",
+      "text": "Tekstisõnum",
+      "social": "Sotsiaalmeedia",
+      "soon": "Peagi tulemas",
+      "whatsapp": "WhatsApp",
+      "calls": "Telefonikõned"
+    },
+    "detail": "Agendid töötavad Nessies, tööruumis, mida sinu inimesed nendega jagavad. <sales>Vaata, kuidas müügiosakond Nessies töötab</sales>."
+  },
+  "handover": {
+    "kicker": "Mida sinu müügiinimene saab",
+    "title": "„Mul on sulle üks soe huviline.“",
+    "text": "Ostja on huvitatud ja kohtumine on pakutud. Kõik, mida agent teel teada sai, on lühiülevaates.",
+    "example": "Näide",
+    "thread": {
+      "label": "Sõnum, mille sinu müügiinimene saab",
+      "role": "Müügiagent",
+      "offer": "Mul on sulle üks soe huviline. Northway Group tahab hinda järgmise aasta tellimusele ja nende ostujuht on kohtumisega nõustunud. Kas esmaspäev kell 10.00 sobib?",
+      "accept": "Jah. Pane see paika.",
+      "booked": "Paigas ja sinu kalendris. Lühiülevaade on lisatud.",
+      "chip": "Paigas: esmaspäev kell 10.00"
+    },
+    "brief": {
+      "title": "Kohtumise lühiülevaade",
+      "when": "Esmaspäev kell 10.00",
+      "rows": [
+        {
+          "label": "Kellega kohtud",
+          "text": "Dana Whitfield, ostujuht. Suuri tellimusi kinnitab finantsjuht."
+        },
+        {
+          "label": "Mida nad vajavad",
+          "text": "Uut tarnijat järgmise aasta tellimusele. Praegune on kaks korda hiljaks jäänud."
+        },
+        {
+          "label": "Mida on öeldud",
+          "text": "Neli e-kirja ja kaks tekstisõnumit kolme nädala jooksul. Ta on kaks korda küsinud tarneaegade kohta."
+        },
+        {
+          "label": "Mida oodata",
+          "text": "Hind tuleb jutuks, sest nad maksavad täna vähem. Tarnes sa võidad."
+        },
+        {
+          "label": "Mida kaasa võtta",
+          "text": "Oma tarnenäitajad ja kaks klienti, kellele ta saab helistada."
+        }
+      ],
+      "source": "Agendi kirjutatud kogu vestluse ja tema enda uuringu põhjal."
+    },
+    "after": "Sinu müügiinimene teeb selle osa, mida saab teha ainult inimene: kohtumise."
+  },
+  "control": {
+    "kicker": "Sina jääd juhtima",
+    "title": "Sinu nimel ei öelda midagi ilma sinu nõusolekuta.",
+    "text": "Agendid töötavad sinu müügimeeskonnale, kohas, kus sinu inimesed näevad kõike, mida nad teevad.",
+    "points": [
+      "Sina kinnitad lähenemise ja iga pakkumise enne, kui see välja läheb.",
+      "Iga sõnum, mille agendid saadavad ja vastu võtavad, on sinu meeskonnale kirjas.",
+      "Ostja, kes küsib inimest, saab inimese, koos kogu ajalooga."
+    ]
+  },
+  "cases": {
+    "kicker": "Sinu ettevõttes",
+    "title": "See töötab igal tegevusalal.",
+    "text": "Agendid peavad teadma kahte asja: mida sa müüd ja kes seda ostab. Mõned näited:",
+    "items": {
+      "tenders": {
+        "title": "Tootja, kes müüb hangete kaudu",
+        "text": "Iga avalik hange selle kohta, mida sa toodad, igas riigis, kuhu tarnid, loetud samal päeval, kui see avaldatakse."
+      },
+      "brewery": {
+        "title": "Pruulikoda",
+        "text": "Iga pubi, baar ja restoran riigis, mis võiks sinu õlut serveerida, leitakse üles, uuritakse ja talle tehakse pakkumine."
+      },
+      "architects": {
+        "title": "Arhitektuuribüroo",
+        "text": "Iga omavalitsust ja 500 suurimat ettevõtet jälgitakse projektide pärast, mille jaoks saad pakkumuse esitada."
+      },
+      "chemicals": {
+        "title": "Keemiatoodete tootja",
+        "text": "Iga tehas, mis kasutab seda, mida sa toodad, ja kuupäev, mil selle tarneleping uueneb."
+      },
+      "metal": {
+        "title": "Kohalik metallitöökoda",
+        "text": "Iga ehitusfirma, inseneribüroo ja tehas tunnise autosõidu raadiuses, kes vajab metalli lõigatud, painutatud või keevitatud."
+      },
+      "yours": {
+        "title": "Sinu ettevõte",
+        "text": "Pole nimekirjas? See töötab samamoodi kõikjal, kus sinu ostjad on ettevõtted, omavalitsused või avalik-õiguslikud asutused.",
+        "cta": "Räägi meiega"
+      }
+    }
+  },
+  "final": {
+    "title": "Mida agendid sulle leiaksid?",
+    "text": "Ütle meile, mida sa müüd ja kes seda ostab. Näitame sulle, mida nad jälgiksid ja mida sinu müügiinimesed saaksid.",
+    "cta": "Räägi meiega",
+    "reply": "Keegi meie meeskonnast loeb iga sõnumi ja vastab e-kirjaga. Võid kirjutada ka aadressile <email/>.",
+    "maker": "Nessiet loob ja haldab UnlikeOtherAI, Euroopa ettevõte. <eu>Kus sinu andmed asuvad</eu>."
+  }
+}

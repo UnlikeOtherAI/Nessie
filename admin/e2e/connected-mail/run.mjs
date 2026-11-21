@@ -380,7 +380,7 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Thanks — I will take this from here.')
     // A team mailbox sends formatting, and its company signature shows under the body as it will leave.
     await page.getByTestId('mail-compose').locator('.admin-markdown-editor-toolbar').waitFor()
-    await page.getByTestId('composer-signature').getByText('Operations lead').waitFor()
+    await page.getByTestId('composer-signature').frameLocator('iframe').getByText('Operations lead').waitFor()
     await shot(page, 'desktop-mailbox-compose')
     await page.getByRole('button', { name: 'Send email' }).click()
     await page.getByRole('alert').filter({ hasText: 'Recipients must be bare email addresses.' }).waitFor()

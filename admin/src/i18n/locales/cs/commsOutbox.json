@@ -137,6 +137,7 @@
     "every_other": "Použít tuto poznámku i pro {{count}} dalších zpráv, které z tohoto požadavku čekají"
   },
   "failure": {
+    "media": "Než to zkusíte znovu, zkontrolujte obrázky a odkazy v tomto e-mailu.",
     "credits": "Týmu došel kredit na SMS.",
     "address": "Na tuto adresu nebo číslo nelze odeslat.",
     "held": "S tímto číslem už existuje konverzace, kterou nevyřizujete vy. Otevřete ji raději v Doručených.",

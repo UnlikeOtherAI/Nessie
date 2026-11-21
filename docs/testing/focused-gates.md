@@ -3,7 +3,7 @@
 **Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls and list. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for the signed-out viewers, copy, revocation and policy locks. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
 
 App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
-
+Document public links: run `test:document-public-links` through Turbo for API, team-admin, knowledge, runtime, schemas, config and worker with a migrated `DATABASE_URL`. The gate covers share authority, locked policy, concurrent creation, audit, cross-team moves and revocation, the email adapter, Markdown pictures and anonymous range delivery.
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
@@ -36,6 +36,7 @@ it does not add a production entry point. See [the dialog contract](../standards
 Shared UOA team archive: [authority, source withdrawal and signed-out recovery checks](team-archives.md#focused-checks).
 
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
+- Rich email delivery: run `pnpm exec turbo run test:email-media --concurrency=2 --continue` with an isolated migrated `DATABASE_URL` to verify rendering, the live draft check, picture publication, preview access and the Outbox claim fence.
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
   `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
@@ -353,7 +354,7 @@ directory layout. It uses the shared Comms API fixture and real admin components
 all writes are intercepted and no message is sent.
 
 Public website language selection and chat use the [website focused checks](website-focused-gates.md).
-- Clients channel-agent saves and Outbox projection follow [channel access verification](focused-gates/clients-channel-access.md).
+- Clients channel-agent saves and Outbox projection follow [channel access verification](focused-gates/clients-channel-access.md). Rich email uses local admin `test:ui:email-media` for grammar, controls and sharing states, and headless `test:e2e:email-media` at 1280 and 390 px against a contract-checked mock API. Set `EMAIL_MEDIA_SHOTS_DIR` to save screenshots outside the checkout.
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](clients-sms-provider-contract.md) and [journey evaluation](clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
@@ -973,7 +974,6 @@ authority, serial-pickup, handoff and browser checks for sponsored board researc
 the real rail and top search control: the redundant rail entry is hidden only
 when search is directly visible, the top search field remains usable, and
 phone navigation stays separate.
-
 
 ## Dashboard discovery and Security tabs
 

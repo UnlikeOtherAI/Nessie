@@ -8,6 +8,8 @@ test('request diagnostics redact path capabilities and query tokens without chan
   for (const url of [
     '/api/board-sources/webhooks/trello/synthetic-secret?token=second-secret&event=1',
     '/api/newsletter/unsubscribe/synthetic-secret/resubscribe',
+    '/api/shared-documents/synthetic-secret/content',
+    '/shared/synthetic-secret',
     '/api/devices/synthetic-secret',
     '/api/comms/webhooks/meta?hub.mode=subscribe&hub.verify_token=synthetic-secret&hub.challenge=17',
   ]) {

@@ -90,6 +90,8 @@ export {
   isSpaceInViewerTeam,
   loadSpaceViewer,
   pageSharedWithUser,
+  canShareKnowledgePageWithPerson,
+  isPersonalKnowledgeSpace,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
 } from './access.js'
@@ -328,6 +330,7 @@ export {
   allKnowledgePageVersionsReadable,
   readableKnowledgePage,
   readableKnowledgePageFromVersions,
+  projectReadableKnowledgePage,
 } from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'

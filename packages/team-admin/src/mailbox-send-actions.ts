@@ -1,3 +1,4 @@
+import { hasEmailBodyMedia } from './email-body-media.js'
 import { createHash, randomUUID } from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -295,7 +296,7 @@ export const dispatchMailboxSendAction = async (
   const messageId = `nessie-${id}@${domain}`
   // Read before anything is claimed: a picture that cannot be read refuses the send while it is still `ready`.
   const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: input.organizationId,
-    html: input.html, images: input.inlineImages })
+    html: input.html, images: input.inlineImages, db: prisma })
   preflightMailboxMime(input.connection, mail, messageId, input.html, inlineImages, input.listUnsubscribe)
   const action = await prisma.mailboxSendAction.upsert({
     where: {
@@ -447,12 +448,18 @@ export const sendConnectedMailboxMail = async (
   deps: ConnectedMailDeps,
   commsDispatch?: MailboxSendActionInput['commsDispatch'],
   attachments?: readonly OutboundAttachment[],
+  prepareBodyMedia?: () => Promise<void>,
 ): Promise<MailboxSendActionResult> => {
   const connection = await mailboxForActor(prisma, actor, accountId)
+  if (prepareBodyMedia && hasEmailBodyMedia(input.body) && !await prisma.mailboxSendAction.findUnique({
+    where: { connectionId_clientRequestId: { connectionId: connection.id, clientRequestId: input.idempotencyKey } },
+    select: { id: true },
+  })) await prepareBodyMedia()
   // A person's send: the mailbox's signature switch, or this email's own choice.
   const signed = await signOutgoingMail(prisma, { organizationId: actor.organizationId, kind: 'mailbox',
     mailboxId: connection.id, address: connection.address,
-    author: { kind: 'person', userId: actor.userId, include: input.includeSignature }, body: input.body })
+    author: { kind: 'person', userId: actor.userId, include: input.includeSignature }, body: input.body,
+    teamId: actor.teamId, documentLinks: deps.emailDocumentLinks, mediaAuthority: deps.emailMediaAuthority ?? 'refuse' })
   return dispatchMailboxSendAction(prisma, {
     clientRequestId: input.idempotencyKey, connection, mail: { ...input, body: signed.text }, html: signed.html,
     inlineImages: signed.inlineImages, organizationId: actor.organizationId, ownerUserId: actor.userId,

@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Novi poslovi i kupci",
+      "title": "Mi nalazimo poslove. Vaši prodavci ih osvajaju.",
+      "summary": "Naši prodajni agenti sa veštačkom inteligencijom prate svaki tender i svakog kupca na vašem tržištu, uspostavljaju kontakt, javljaju se ponovo i zakazuju sastanak. Vaš prodavac dolazi sa kompletnim brifom."
+    },
     "sales": {
       "navLabel": "Prodajno odeljenje",
       "title": "Vaše prodajno odeljenje, uz agente koji obavljaju pripremni posao",
