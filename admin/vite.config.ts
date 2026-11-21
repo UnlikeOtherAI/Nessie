@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
-import { sentryWithWrittenSourceMaps } from './vite-sentry'
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 
 // Both ports come from the one resolver the `predev` guard and the browser
@@ -174,12 +174,11 @@ export default defineConfig(({ command, mode }) => {
         ),
       } : {}),
     },
-  plugins: [react(), tailwindcss(), ...(uploadSourceMaps ? [sentryWithWrittenSourceMaps({
+  plugins: [react(), tailwindcss(), ...(uploadSourceMaps ? [sentryVitePlugin({
     org: env.SENTRY_ORG ?? 'unlikeotherai',
     project: env.SENTRY_PROJECT ?? 'nessie-admin',
     authToken: env.SENTRY_AUTH_TOKEN,
-    // The browser SDK reads VITE_SENTRY_RELEASE when it initializes.
-    release: { name: env.VITE_SENTRY_RELEASE, inject: false },
+    release: { name: env.VITE_SENTRY_RELEASE },
     sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
   })] : []), ...(includeAttachmentViewerFixture ? [{
     name: 'attachment-workbook-download-fixture',
