@@ -110,6 +110,8 @@ export type SyncCheckpoint = {
   phase: 'initial' | 'incremental'
   /** The incremental comment lane: after the item pages, the comment pages. */
   lane?: 'items' | 'comments'
+  /** Read-start watermark carried across all pages of a Trello card scan. */
+  trelloCardsSince?: string
   commentsCursor?: string
   commentsSince?: string
   /** The provider's old-open rescue also runs once for existing source checkpoints. */

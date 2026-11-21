@@ -1,4 +1,4 @@
-import type { SyncCheckpoint, SyncPage } from '@nessie/board-sources'
+import { SourceResponseTooLargeError, type SyncCheckpoint, type SyncPage } from '@nessie/board-sources'
 
 import {
   ATTACHMENT_FIELDS,
@@ -33,8 +33,7 @@ export type TrelloLaneDeps = {
   assertCurrent?: () => Promise<void>
   signal?: AbortSignal
   http: TrelloTransport
-  /** `key=…&token=…` for this connection. */
-  auth: string
+  headers: Record<string, string>
   boardId: string
 }
 
@@ -44,20 +43,45 @@ export const fetchCardsLane = async (
   checkpoint: SyncCheckpoint,
 ): Promise<SyncPage> => {
   const listNames = new Map(lists.map((list) => [list.id, list.name]))
-  const cards = await deps.http.json<TrelloCard[]>({
-    assertCurrent: deps.assertCurrent, signal: deps.signal,
-    url:
-      `https://${TRELLO_API_HOST}/1/boards/${deps.boardId}/cards/all?fields=${CARD_FIELDS}` +
-      `&attachments=true&attachment_fields=${ATTACHMENT_FIELDS}&${deps.auth}`,
-    allowedHosts: TRELLO_ALLOWED_HOSTS,
-  })
+  // Trello pages cards by creation time. A changed old card is still read on
+  // every scan. Keep the start watermark until its final page has been applied.
+  const readSince = checkpoint.trelloCardsSince ?? new Date(Date.now() - 60_000).toISOString()
+  const url = new URL(`https://${TRELLO_API_HOST}/1/boards/${deps.boardId}/cards/all`)
+  url.searchParams.set('fields', CARD_FIELDS)
+  url.searchParams.set('attachments', 'true')
+  url.searchParams.set('attachment_fields', ATTACHMENT_FIELDS)
+  url.searchParams.set('sort', '-id')
+  if (checkpoint.cursor) url.searchParams.set('before', checkpoint.cursor)
 
+  // Expanded attachments vary in size. Retry the same cursor with a smaller
+  // page only when the transport's byte cap rejected a successful response.
+  let limit = 32
+  let cards: TrelloCard[]
+  for (;;) {
+    url.searchParams.set('limit', String(limit))
+    try {
+      cards = await deps.http.json<TrelloCard[]>({
+        assertCurrent: deps.assertCurrent, signal: deps.signal,
+        url: url.toString(), headers: deps.headers, allowedHosts: TRELLO_ALLOWED_HOSTS,
+      })
+      break
+    } catch (error) {
+      if (limit === 1 || !(error instanceof SourceResponseTooLargeError) || error.status !== 200) throw error
+      limit = Math.floor(limit / 2)
+    }
+  }
   // No `since` on cards: the whole board is read and the checkpoint is used to
   // skip what has not moved since the last pass.
   const since = checkpoint.since
   const items = cards
     .map((card) => normaliseTrelloCard(card, listNames))
     .filter((item) => !since || item.updatedAt > since)
+
+  if (cards.length >= limit) {
+    const cursor = cards.at(-1)!.id
+    if (cursor === checkpoint.cursor || cards.length > limit) throw new Error('Trello card paging did not advance')
+    return { items, hasMore: true, checkpoint: { ...checkpoint, cursor, trelloCardsSince: readSince } }
+  }
 
   // The cards are current; hand over to the comment lane. `since` is stamped
   // now, before the walk, and is where the comment clock moves to when the
@@ -67,7 +91,7 @@ export const fetchCardsLane = async (
     hasMore: true,
     checkpoint: {
       phase: 'incremental',
-      since: new Date().toISOString(),
+      since: readSince,
       lane: 'comments',
       commentsSince: checkpoint.commentsSince ?? COMMENTS_EPOCH,
     },
@@ -97,7 +121,7 @@ export const fetchCommentsLane = async (
 
   const actions = await deps.http.json<TrelloCommentAction[]>({
     assertCurrent: deps.assertCurrent, signal: deps.signal,
-    url: `${url.toString()}&${deps.auth}`,
+    url: url.toString(), headers: deps.headers,
     allowedHosts: TRELLO_ALLOWED_HOSTS,
   })
   const comments = actions.map((action) => normaliseTrelloComment(action))
