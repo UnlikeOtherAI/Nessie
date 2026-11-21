@@ -485,7 +485,7 @@ export const useFinderMenus = ({
             setDialog(null)
             knowledge.openSpaceSettings()
           }}
-          open
+          open pageId={dialog.pageId ?? undefined}
           projectName={dialog.projectName}
         />
       ) : null}

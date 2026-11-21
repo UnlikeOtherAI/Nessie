@@ -49,6 +49,7 @@ interface MessageMarkdownProps {
   resolveAttachmentImages?: boolean
   /** A site chat has no authority to create diagrams in a Nessie team. */
   renderDiagrams?: boolean
+  skipHtml?: boolean
   renderInlineText: (text: string) => ReactNode
 }
 
@@ -89,6 +90,7 @@ export const MessageMarkdown = ({
   renderImage,
   renderLink,
   renderInlineText,
+  skipHtml = false,
   streaming = false,
 }: MessageMarkdownProps) => {
   const { t } = useTranslation('channels')
@@ -169,7 +171,7 @@ export const MessageMarkdown = ({
     <div className="admin-message-markdown">
       <MarkdownDiagramsContext.Provider value={renderDiagrams}>
       <MarkdownStreamingContext.Provider value={streaming}>
-        <Markdown components={components} remarkPlugins={[remarkGfm]}>
+        <Markdown components={components} remarkPlugins={[remarkGfm]} skipHtml={skipHtml}>
           {normalizeMessageMarkdown(children)}
         </Markdown>
       </MarkdownStreamingContext.Provider>

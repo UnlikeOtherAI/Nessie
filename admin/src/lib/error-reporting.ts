@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/browser'
+import { isSharedDocumentLocation } from './shared-document-location'
 
 type ErrorKind = 'javascript' | 'promise' | 'react' | 'query' | 'mutation' | 'navigation'
 export type ErrorReporter = (error: unknown, kind: ErrorKind) => void
@@ -26,7 +27,8 @@ export const reportPageNotFound = (): void => {
 
 /** One reporter for the hosted page in browsers and all native WebViews. */
 export const installErrorReporting = (dsn: string | undefined): ErrorReporter => {
-  if (!dsn || !import.meta.env.PROD) return () => undefined
+  // The recipient's URL is itself the credential. Keep it out of diagnostics.
+  if (!dsn || !import.meta.env.PROD || isSharedDocumentLocation(window.location.pathname)) return () => undefined
   Sentry.init(browserErrorOptions(dsn, import.meta.env.VITE_SENTRY_RELEASE))
   return reportError
 }

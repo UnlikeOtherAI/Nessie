@@ -4,6 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { getBaseUrl } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 
+export const MediaPlayer = ({ kind, filename, source, onError, onReady, onPlaying }: {
+  kind: 'audio' | 'video'; filename: string; source: string
+  onError: (media: HTMLMediaElement) => void
+  onReady?: (media: HTMLMediaElement) => void
+  onPlaying?: () => void
+}) => {
+  const Player = kind === 'audio' ? 'audio' : 'video'
+  return <Player aria-label={filename}
+    className={kind === 'audio' ? 'mx-auto my-8 w-full max-w-md' : 'mx-auto max-h-[70vh] w-full'}
+    controls preload="metadata"
+    onError={event => onError(event.currentTarget)} onLoadedMetadata={event => onReady?.(event.currentTarget)}
+    onPlaying={onPlaying} src={source} />
+}
+
 /** Keep signed media on the object store: a blob URL would require the whole recording first. */
 export const StreamingMediaPreview = ({ path, token, kind, filename, fallback }: {
   path: string; token: string | null; kind: 'audio' | 'video'; filename: string; fallback: ReactNode
@@ -68,11 +82,6 @@ export const StreamingMediaPreview = ({ path, token, kind, filename, fallback }:
   if (!source) return <div aria-label={t('loadingPreview')} className="w-full py-4" role="status">
     <SkeletonBlock className={kind === 'audio' ? 'h-12 w-full' : 'aspect-video w-full'} />
   </div>
-  return kind === 'audio'
-    ? <audio aria-label={filename} className="mx-auto my-8 w-full max-w-md" controls preload="metadata"
-        onError={event => mediaError(event.currentTarget)} onLoadedMetadata={event => mediaReady(event.currentTarget)}
-        onPlaying={() => { renewed.current = false }} src={source} />
-    : <video aria-label={filename} className="mx-auto max-h-[70vh] w-full" controls preload="metadata"
-        onError={event => mediaError(event.currentTarget)} onLoadedMetadata={event => mediaReady(event.currentTarget)}
-        onPlaying={() => { renewed.current = false }} src={source} />
+  return <MediaPlayer kind={kind} filename={filename} source={source} onError={mediaError} onReady={mediaReady}
+    onPlaying={() => { renewed.current = false }} />
 }
