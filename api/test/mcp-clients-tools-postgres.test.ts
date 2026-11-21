@@ -183,6 +183,15 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   assert.equal(saved.payload.from, fixture.emailA.address)
   assert.equal(saved.payload.message.to, args.to.join(', '))
   assert.equal(saved.payload.message.cc, args.cc[0])
+  const requestPage = await edit.call('nessie_clients_outbox_list', { request: prepared.request.id })
+  assert.deepEqual(requestPage.payload.items.map((item: { id: string }) => item.id), [itemId])
+  const history = await edit.call('nessie_clients_outbox_list', { itemId, history: true })
+  assert.equal(history.isError, false, JSON.stringify(history.payload))
+  assert.equal(history.payload.versions[0].version, 1)
+  assert.equal(history.payload.versions[0].body, undefined)
+  const prior = await edit.call('nessie_clients_outbox_list', { itemId, version: 1 })
+  assert.equal(prior.payload.to, 'original@example.test')
+  assert.equal(prior.payload.body, 'Hello')
   const reviewed = {
     itemId, expectedRevision: saved.payload.revision, sendAt: new Date(Date.now() + 60_000).toISOString(),
   }

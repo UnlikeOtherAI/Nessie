@@ -17,6 +17,9 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  */
 
 const MESSAGE_PROPERTIES = {
+  intentId: { type: 'string', description: 'Stable send intent in this request. Give distinct deliberate sends different IDs.' },
+  replacesItemId: { type: 'string', description: 'Replace this draft in its original request. Supply expectedRevision.' },
+  expectedRevision: { type: 'integer', minimum: 0 },
   to: {
     properties: {
       address: { description: 'Email address, or mobile number in international form (+447700900123).',
@@ -84,13 +87,15 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + '(the row, the page, the record) before you call this. Address a shared inbox to the business, not to a '
       + 'named person, unless a source says that person reads it. An email needs `subject`; a text has none and at most '
       + `${OUTBOX_LIMITS.smsBodyCharacters} characters. \`sendAt\` only suggests a time. A message to an address `
-      + 'the request already holds is not added twice. Returns the request id and what was added, left out as a '
+      + 'the request already holds needs a distinct intentId for a deliberate additional send. Returns the request id and what was added, left out as a '
       + 'duplicate, or refused and why. The conversation gets a card saying the messages wait in the Outbox, '
       + 'so do not announce that again.',
     id: CLIENTS_MESSAGE_PREPARE_TOOL_ID,
     label: 'Prepare Client Messages',
     parameters: {
       properties: {
+        planningToken: { type: 'string', description: 'Stable identifier for a new plan in this run.' },
+        idempotencyKey: { type: 'string', description: 'Reuse this batch key only for identical input.' },
         endpointId: { description: 'The SMS or email channel they would leave from; needed when you are on several.',
           type: 'string' },
         request: { description: 'Starting a request: what the person asked for, like "Pubs within ten miles".',
@@ -113,20 +118,25 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Rewrite messages a person sent back to you from the Outbox with a note. Read them first with '
       + '`clients_outbox_read`: each has its id, its words as they stand — including the person’s own edits — and '
       + 'the note saying what to change. Give each one’s `itemId` and the new `body` (and `subject` for email); '
-      + 'it returns to the person’s To review marked rewritten, beside their note. Nothing is sent.',
+      + 'it returns to To review. To replace your own draft already in To review, read its current revision and '
+      + 'supply expectedRevision. Use the existing itemId for the same intended email, including revisions requested '
+      + 'in later turns. A distinct follow-up is a new message. Nothing is sent.',
     id: CLIENTS_MESSAGE_REVISE_TOOL_ID,
     label: 'Rewrite Client Messages',
     parameters: {
       properties: {
+        idempotencyKey: { type: 'string', description: 'Reuse for an identical rewrite retry.' },
         messages: {
           items: {
             properties: {
+              replacesItemId: { type: 'string', description: 'Supply with expectedRevision instead of itemId.' },
               itemId: { type: 'string' },
+              expectedRevision: { type: 'integer', minimum: 0, description: 'Required to replace a draft in To review.' },
               subject: { description: 'Email only.', type: 'string' },
               body: { type: 'string' },
               reason: { description: 'Only when the note changed why this person is written to.', type: 'string' },
             },
-            required: ['itemId', 'body'],
+            required: ['body'],
             type: 'object',
           },
           type: 'array',
@@ -147,12 +157,17 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'view with_agent (default) is what people sent back to you, each with its id, who it is to, its words as '
       + 'they stand and the note saying what to change; rewrite those with `clients_message_revise`. to_review '
       + 'waits for a person, scheduled waits for its time, sent shows whether each was delivered or read and '
-      + 'whether the person wrote back after it, skipped was not sent. Narrow with requestId, conversationId, and '
+      + 'whether it still awaits a reply. Use a request or item read for historical sends. Skipped was not sent. Narrow with requestId, conversationId, and '
       + 'since and until on the list’s own time; pass the returned nextCursor for more. Read only.',
     id: CLIENTS_OUTBOX_READ_TOOL_ID,
     label: 'Read The Outbox',
     parameters: {
       properties: {
+        lifecycle: { type: 'string', description: 'Stage key. Without view, include every qualifying status.' },
+        itemId: { type: 'string', description: 'Read this item directly, including after its reply.' },
+        history: { type: 'boolean', description: 'With itemId, list saved versions newest first.' },
+        beforeVersion: { type: 'integer', minimum: 1, description: 'Resume history before this version.' },
+        version: { type: 'integer', minimum: 1, description: 'Read one saved version of itemId.' },
         view: { enum: ['with_agent', 'to_review', 'scheduled', 'sent', 'skipped'], type: 'string' },
         requestId: { type: 'string' },
         conversationId: { type: 'string' },

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { SalesStageSchema } from './sales-lifecycle.js'
 import { OUTBOX_LIMITS, OutboxEvidenceSchema, OutboxFindingSchema, OutboxViewSchema } from './outbox.js'
 
 /**
@@ -16,6 +17,9 @@ export const CLIENTS_OUTBOX_READ_TOOL_ID = 'clients_outbox_read'
 const text = (max: number) => z.string().trim().min(1).max(max)
 
 export const OutboxPreparedMessageSchema = z.object({
+  intentId: text(128).optional(),
+  replacesItemId: z.string().uuid().optional(),
+  expectedRevision: z.number().int().nonnegative().optional(),
   to: z.object({
     /** An email address, or a mobile number in international form. */
     address: text(OUTBOX_LIMITS.addressCharacters),
@@ -32,11 +36,14 @@ export const OutboxPreparedMessageSchema = z.object({
   evidence: z.array(OutboxEvidenceSchema).max(OUTBOX_LIMITS.evidence).optional(),
   /** When the agent suggests it should go; the reviewer decides. */
   sendAt: z.string().datetime({ offset: true }).optional(),
-}).strict()
+}).strict().refine(m => Boolean(m.replacesItemId) === (m.expectedRevision !== undefined) && !(m.intentId && m.replacesItemId),
+  'Replacing a draft needs replacesItemId and expectedRevision and keeps its original intent')
 export type OutboxPreparedMessage = z.infer<typeof OutboxPreparedMessageSchema>
 
 export const ClientsMessagePrepareInputSchema = z.object({
   /** The SMS or email channel the messages would leave from; needed when the agent is on several. */
+  planningToken: text(128).optional(),
+  idempotencyKey: text(128).optional(),
   endpointId: z.string().uuid().optional(),
   /** A request this agent already started, to add to it. */
   requestId: z.string().uuid().optional(),
@@ -45,18 +52,26 @@ export const ClientsMessagePrepareInputSchema = z.object({
   messages: z.array(OutboxPreparedMessageSchema).min(1).max(OUTBOX_LIMITS.itemsPerPrepare),
 }).strict().refine((input) => Boolean(input.requestId) !== Boolean(input.request),
   { message: 'Give either request (to start one) or requestId (to add to one), not both', path: ['request'] })
+  .refine(input => !input.messages.some(m => m.replacesItemId) || Boolean(input.requestId),
+    'Replace within the original requestId')
+  .refine(input => !(input.requestId && input.planningToken), 'Use planningToken only when starting a request')
 export type ClientsMessagePrepareInput = z.infer<typeof ClientsMessagePrepareInputSchema>
 
 export const OutboxRevisionSchema = z.object({
-  itemId: z.string().uuid(),
+  itemId: z.string().uuid().optional(),
+  replacesItemId: z.string().uuid().optional(),
+  expectedRevision: z.number().int().nonnegative().optional(),
   subject: z.string().trim().max(OUTBOX_LIMITS.subjectCharacters).optional(),
   body: text(OUTBOX_LIMITS.emailBodyCharacters),
   /** The reason, when the note changed why this person is written to. */
   reason: text(OUTBOX_LIMITS.reasonCharacters).optional(),
-}).strict()
+}).strict().refine(m => Boolean(m.itemId) !== Boolean(m.replacesItemId)
+  && (!m.replacesItemId || m.expectedRevision !== undefined), 'Give itemId, or replacesItemId and expectedRevision')
+  .transform(m => ({ ...m, itemId: m.replacesItemId ?? m.itemId! }))
 export type OutboxRevision = z.infer<typeof OutboxRevisionSchema>
 
 export const ClientsMessageReviseInputSchema = z.object({
+  idempotencyKey: text(128).optional(),
   messages: z.array(OutboxRevisionSchema).min(1).max(OUTBOX_LIMITS.itemsPerPrepare),
 }).strict()
 export type ClientsMessageReviseInput = z.infer<typeof ClientsMessageReviseInputSchema>
@@ -71,15 +86,23 @@ export const CLIENTS_OUTBOX_READ_MAX = 100
  */
 export const ClientsOutboxReadInputSchema = z.object({
   /** The list; messages sent back to the agent by default. */
+  lifecycle: SalesStageSchema.shape.key.optional(),
+  itemId: z.string().uuid().optional(),
+  history: z.boolean().optional(),
+  beforeVersion: z.number().int().positive().max(2147483647).optional(),
+  version: z.number().int().positive().max(2147483647).optional(),
   view: OutboxViewSchema.optional(),
   requestId: z.string().uuid().optional(),
   conversationId: z.string().uuid().optional(),
   since: z.string().datetime({ offset: true }).optional(),
   until: z.string().datetime({ offset: true }).optional(),
   /** The `nextCursor` a previous read of the same list returned. */
-  cursor: z.string().max(200).optional(),
+  cursor: z.string().max(1024).optional(),
   limit: z.number().int().min(1).max(CLIENTS_OUTBOX_READ_MAX).optional(),
-}).strict()
+}).strict().refine(input => input.itemId
+  ? !(input.view || input.requestId || input.conversationId || input.lifecycle || input.since || input.until || input.cursor
+    || input.limit || (input.beforeVersion && !input.history) || (input.version && input.history))
+  : !(input.version || input.history || input.beforeVersion), 'Read a queue, one item, or its history')
 export type ClientsOutboxReadInput = z.infer<typeof ClientsOutboxReadInputSchema>
 
 /**

@@ -64,14 +64,21 @@ databaseTest('preparing adds one message per person, sends nothing and keeps eve
     assert.deepEqual(items.map((item) => item.body).sort(), MESSAGES.map((message) => message.body).sort())
     assert.ok(items.every((item) => item.status === 'to_review' && item.channel === 'sms'
       && item.endpointId === fixture.smsEndpointId))
-    assert.equal(items[0]!.request.requestedByUserId, fixture.managerId, 'the live person is the requester')
-    assert.equal(items[0]!.request.agentId, fixture.agentId)
+    assert.equal(items[0]!.request!.requestedByUserId, fixture.managerId, 'the live person is the requester')
+    assert.equal(items[0]!.request!.agentId, fixture.agentId)
     const sent = await fixture.prisma.commsMessage.count({ where: { conversation: {
       organizationId: fixture.organizationId } } })
     assert.equal(sent, 0, 'preparing sends nothing')
+    const edited = await runClientsMessageReviseTool(run, { idempotencyKey: 'explicit-edit',
+      messages: [{ replacesItemId: items[0]!.id, expectedRevision: 0, body: 'An updated draft.' }] })
+    assert.match(edited.outputPreview, /1 rewritten message/)
+    const history = await runClientsOutboxReadTool(run, { itemId: items[0]!.id, history: true })
+    assert.equal(JSON.parse(history.outputPreview).versions[0].version, 1)
+    assert.equal(JSON.parse((await runClientsOutboxReadTool(run, { itemId: items[0]!.id, version: 1 }))
+      .outputPreview).body, items[0]!.body)
 
     const replay = (await runClientsMessagePrepareTool(run, { messages: MESSAGES.slice(0, 2),
-      request: 'Pubs within ten miles' })).outputPreview
+      requestId: items[0]!.requestId! })).outputPreview
     assert.match(replay, /Nothing new was added/u, 'the same run adds to its own request, without repeats')
   })
 })

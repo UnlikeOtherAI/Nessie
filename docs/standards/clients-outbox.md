@@ -31,8 +31,8 @@ and `OutboxItem`.
   (`requestedByUserId`), and its card (`cardMessageId`).
 - **Item**: one prepared message to one address (`OutboxItem`). It holds the
   agent's version (`agentSubject`, `agentBody`) and the words as they will go
-  (`subject`, `body`). A request never prepares the same original address
-  twice (`@@unique([requestId, recipientAddress])`). The reviewed email's To,
+  (`subject`, `body`). A request keeps a stable send intent for each message. Separate
+  intents can address the same person. Older calls retain their address-based replay fence. The reviewed email's To,
   Cc and mailbox are stored alongside the original preparation.
 - **Evidence** is a reference: kind, title, detail and an `href` that is a
   Nessie path or an `https` address. Nothing is copied into the Outbox. The
@@ -274,7 +274,7 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   to the request. A viewer who can see none of its messages, and did not make
   it, is told so.
 - `clients_message_revise` acts only on the agent's own requests in the run's
-  team, only on items `with_agent`, and only on items leaving from a channel
+  team, on items `with_agent` or an explicitly versioned draft in `to_review`, and only on a channel
   where its role writes.
 - `clients_outbox_read` is a read: `safe`, no live person, held in scheduled
   runs and withheld only when the run may read nothing of Clients (a customer's
@@ -290,8 +290,7 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   was given for, and a read with any other view, request, conversation or
   window refuses it. Each item is the person's item view, plus for
   a sent one its message's `delivery` (state, delivered and read times) and
-  `repliedAfter`: whether a customer message arrived in its conversation after
-  it was sent. The read stamps the team.
+  `repliedAfter`, which records whether a qualifying reply settled that specific send. The read stamps the team.
 
 ## API
 
@@ -389,3 +388,11 @@ email role saves, refusals before persistence, Outbox catalog membership and
 actual preparation with real PostgreSQL. The UOA HTTP service is a fixture.
 Use `test:e2e:outbox-real -- --prepare-only` for the local headless scripted-agent
 journey through the request card and review list without Send or Schedule.
+
+### Draft identity and tool reads
+
+Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. Older calls retain their request and address replay fences.
+
+To replace an existing draft, pass its original request ID, `replacesItemId` and `expectedRevision`, or use `clients_message_revise` with those last two fields. Both require the preparing agent's authority on the selected sending channel. Cancel a schedule or reopen a skipped item through the review surface first. A sending or sent item retains its reviewed words.
+
+In `clients_outbox_read` and paired `nessie_clients_outbox_list`, use `lifecycle` for work at a stage. An unfiltered Sent read lists outstanding sends. Request, conversation and item reads can reach completed sends, so use those for historical inspection. For earlier content, pass `itemId` and `history: true`, page with `beforeVersion`, then open one `version`. Each read rechecks the caller's scope. Agent reads return the current team rules and show a stage only where channel access covers its evidence.
