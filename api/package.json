@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:document-public-links": "node --test --test-concurrency=1 --import tsx test/document-public-links.test.ts test/document-public-links-db.test.ts test/request-log-url.test.ts",
     "test:durable-state": "node --test --test-concurrency=1 --import tsx test/tables-transfer-routes-db.test.ts test/knowledge-folder-delete.test.ts test/knowledge-archive-bytes.test.ts test/knowledge-transfers.test.ts test/knowledge-transfers-refusals.test.ts",
     "test:family-lists": "node --test --test-concurrency=1 --import tsx test/board-writes-realtime.test.ts test/board-lifecycle-routes.test.ts test/task-labels-routes.test.ts test/task-assignee-colours-db.test.ts",
     "test:family-notes-safe": "node --test --test-concurrency=1 --import tsx test/family-notes-safe-db.test.ts",

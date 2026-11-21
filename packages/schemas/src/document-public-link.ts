@@ -18,6 +18,7 @@ export type DocumentPublicLinkRead = z.infer<typeof DocumentPublicLinkReadSchema
 export const DocumentPublicLinkListItemSchema = DocumentPublicLinkSchema.omit({ url: true }).extend({
   spaceId: z.string().uuid(),
   title: z.string(),
+  opens: z.boolean(),
 }).strict()
 export type DocumentPublicLinkListItem = z.infer<typeof DocumentPublicLinkListItemSchema>
 
@@ -29,6 +30,7 @@ export const SharedDocumentViewSchema = z.object({
   /** Attachment sizes are BigInt in storage. */
   sizeBytes: z.string().regex(/^\d+$/).nullable(),
   organizationName: z.string().nullable(),
+  organizationLogoUrl: z.string().nullable().optional(),
   updatedAt: z.string().datetime(),
 }).strict()
 export type SharedDocumentView = z.infer<typeof SharedDocumentViewSchema>
@@ -47,6 +49,12 @@ export const DOCUMENT_PUBLIC_LINK_PATHS = {
   api: (token: string) => `/api/shared-documents/${token}`,
   content: (token: string) => `/api/shared-documents/${token}/content`,
   attachment: (token: string, attachmentId: string) => `/api/shared-documents/${token}/attachments/${attachmentId}`,
+  logo: (token: string) => `/api/shared-documents/${token}/logo`,
+} as const
+
+export const DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS = {
+  page: (pageId: string) => `/api/knowledge-base/pages/${pageId}/public-link`,
+  list: '/api/knowledge-base/public-links',
 } as const
 
 export const DOCUMENT_PUBLIC_LINKS_SETTING_KEY = 'documents.publicLinks'

@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./document-public-links": {
+      "types": "./src/document-public-links.ts",
+      "default": "./dist/document-public-links.js"
+    },
     "./kelpie": {
       "types": "./src/kelpie.ts",
       "default": "./dist/kelpie.js"
@@ -38,6 +42,7 @@
     }
   },
   "scripts": {
+    "test:document-public-links": "node --test --import tsx test/document-public-links.test.ts",
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",
     "test:family-me": "node --test --test-concurrency=1 --import tsx test/person-settings-db.test.ts test/calendar-connections-db.test.ts",
     "test:agent-templates": "node --test --test-concurrency=1 --import tsx test/agent-templates.test.ts test/agent-templates-db.test.ts test/sub-agent-templates-db.test.ts test/nessie-recruits-hire-db.test.ts test/nessie-recruits-registry.test.ts test/family-helpers-db.test.ts",
