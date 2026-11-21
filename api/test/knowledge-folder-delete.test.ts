@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, ensureMyDocsSpace } from '@nessie/knowledge'
+import { createNativeKnowledgeProvider, ensureMyDocsSpace, purgeArchiveFileCleanups } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
@@ -34,7 +34,9 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
   const team = await prisma.team.create({ data: { name: 'Folders', projectId: project.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: ownerId, role: 'member' } })
   await seedDefaultPolicies(prisma, organizationId, ownerId)
-  const personal = await ensureMyDocsSpace(prisma, { organizationId, projectId: project.id, teamId: team.id, userId: ownerId })
+  const personal = await ensureMyDocsSpace(prisma, {
+    organizationId, projectId: project.id, teamId: team.id, userId: ownerId,
+  })
 
   const purged: string[] = []
   const actor = {
@@ -43,10 +45,20 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
     tenant: { organizationId, projectId: project.id, teamId: team.id },
   } as AuthorizedActionContext
   const app = Fastify({ logger: false })
+  const provider = createNativeKnowledgeProvider(prisma)
+  let beforeArchive = async () => {}
+  let failPage = ''
+  const fileService = { purgeKnowledgePageFiles: async (pageId: string) => {
+    if (pageId === failPage) throw new Error('temporary storage outage')
+    purged.push(pageId)
+  } }
   registerKnowledgeBaseRoutes(app, {
     prisma,
-    knowledgeProvider: createNativeKnowledgeProvider(prisma),
-    fileService: { purgeKnowledgePageFiles: async (pageId: string) => { purged.push(pageId) } },
+    knowledgeProvider: { ...provider, archivePage: async (...args: Parameters<typeof provider.archivePage>) => {
+      await beforeArchive()
+      return provider.archivePage(...args)
+    } },
+    fileService,
     requireActorContext: () => actor,
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
   t.after(() => app.close())
@@ -65,10 +77,21 @@ dbTest('a folder made inside a folder, deleted, takes its contents and their fil
   const lease = await create({ title: 'Lease', body: '<p>Terms</p>', parentPageId: inner.id })
   const beside = await create({ title: 'Beside', body: '<p>Stays</p>' })
 
+  const moved = await create({ title: 'Removed from the folder before delete', parentPageId: inner.id })
+  beforeArchive = async () => { await provider.movePage({ organizationId, pageId: moved.id, parentPageId: null }) }
+  failPage = lease.id
   const removed = await app.inject({ method: 'DELETE', url: `/api/knowledge-base/pages/${outer.id}` })
   assert.equal(removed.statusCode, 200, removed.body)
 
+  assert.deepEqual(new Set(purged), new Set([outer.id, inner.id]))
+  const intent = await prisma.knowledgeArchiveFileCleanup.findFirstOrThrow({ where: { pageId: lease.id } })
+  assert.equal((intent.attribution as { actorId: string }).actorId, ownerId)
+  failPage = ''
+  await purgeArchiveFileCleanups(prisma, fileService, {
+    folderSync: false, operationId: intent.operationId, now: new Date(intent.dueAt.getTime() + 1),
+  })
   assert.deepEqual(new Set(purged), new Set([outer.id, inner.id, lease.id]))
+  assert.ok(!purged.includes(moved.id))
   const listed = await app.inject({ method: 'GET', url: `/api/knowledge-base/spaces/${personal.spaceId}/pages` })
   assert.equal(listed.statusCode, 200, listed.body)
   const ids = (listed.json() as { data: { id: string }[] }).data.map((page) => page.id)
