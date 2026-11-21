@@ -6,10 +6,12 @@
       "Apri <strong>Messaggi non letti</strong> in <strong>Canali</strong> per vedere i messaggi inclusi nel conteggio della scheda.",
       "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
-      "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente.",
+      "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
-      "In un canale, digita <strong>@</strong> e il nome dell’agente."
+      "In un canale, digita <strong>@</strong> e il nome dell’agente.",
+      "Per chiamare un agente, apri la sua conversazione nel team selezionato e premi il pulsante di chiamata. Per salvare la trascrizione devi avere il permesso di pubblicare in quella conversazione.",
+      "Nei preferiti trovi persone, agenti e stanze a cui hai accesso nel team selezionato."
     ]
   },
   "start": {

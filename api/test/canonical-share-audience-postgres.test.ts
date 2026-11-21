@@ -59,6 +59,7 @@ databaseTest('bound page shares use the real sharer roster and recipient product
   t.after(() => app.close())
   registerKnowledgeShareRoutes(app, { prisma: f.prisma,
     knowledgeProvider: createNativeKnowledgeProvider(f.prisma), humanAuthority: f.deps.humanAuthority,
+    uoaReadDeps: { assuranceResolver: f.deps.assuranceResolver },
     requireActorContext: () => current,
   } as unknown as KnowledgeRouteDeps)
   const share = (userId: string) => app.inject({ method: 'POST',

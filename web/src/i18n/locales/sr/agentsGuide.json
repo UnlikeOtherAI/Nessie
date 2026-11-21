@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Recite mu šta da radi",
     "items": [
-      "<strong>Uputstva</strong>, na kartici <strong>O agentu</strong>, su mesto na kome počinje svako izvršavanje. Recite čemu agent služi, kako treba da radi i kada treba da pita. Čuvaju se kao dokument agenta <code>AGENTS.md</code>.",
+      "<strong>Uputstva</strong>, na kartici <strong>O agentu</strong>, su mesto na kome počinje svako izvršavanje. Recite čemu agent služi, kako treba da radi i kada treba da pita. Čuvaju se kao dokument agenta <code>AGENTS.md</code>. Postavke koje agent nauči iz razgovora ostaju u njegovoj memoriji. Ovde možete da promenite njegova stalna uputstva.",
       "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i ton</strong>: kako agent razgovara s ljudima (izaberite stil, na primer <strong>Kratko i direktno</strong>, pa izmenite formulaciju) i glas kojim govori u pozivu. Njegov način rada čuva se u <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> su prostor agentovih sopstvenih dokumenata. Stavite tu referentni materijal, i on ga čita dok radi. Dokument se može deliti uže nego sam agent.",
       "Držite tajne van uputstava i dokumenata: svako ko može da čita agentove dokumente može da ih pročita."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Njegov glas na telefonu",
-    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas za telefon</strong> bira model i glas kojim agent govori u telefonskom pozivu. Brojevi telefona tima sami se podešavaju u Klijentima; pogledajte <crm>brojeve telefona i kanale sa kupcima</crm>."
+    "text": "<strong>O agentu</strong> → <strong>Model</strong> → <strong>Više opcija</strong> → <strong>Glas za telefon</strong> bira model i glas kojim agent govori u telefonskom pozivu. Brojevi telefona tima sami se podešavaju u Klijentima; pogledajte <crm>brojeve telefona i kanale sa kupcima</crm>. Pri pozivu gosta agent pozdravlja pozivaoca bez korišćenja svojih privatnih uputstava."
   },
   "model": {
     "title": "Izaberite njegov model",

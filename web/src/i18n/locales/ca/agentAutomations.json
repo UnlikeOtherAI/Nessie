@@ -57,7 +57,7 @@
     "title": "Executa, pausa o corregeix un disparador",
     "items": [
       "<strong>Executa ara</strong> l’inicia a l’instant. Prem el nom del disparador per obrir la seva pàgina, on l’execució apareix a <strong>Lliuraments recents</strong>.",
-      "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia.",
+      "<strong>Pausa</strong> l'atura fins que premis <strong>Reprèn</strong>. <strong>Edita</strong> el canvia. Si poses en pausa un activador de documents, les revisions en cua no començaran. Quan una programació arriba a la data de fi prevista, l’última execució programada encara es pot dur a terme.",
       "Una programació configurada per executar-se una sola vegada passa a <strong>Fet</strong> quan ha passat l’hora: una línia amb quan s’ha executat i com ha acabat. Prem la línia per obrir-la. Per tornar-la a executar, prem <strong>Edita</strong> a la seva pàgina i posa-li una hora nova; tornarà a estar entre les programacions actives.",
       "A la pestanya <strong>Disparadors</strong> d’un agent sempre es mostren tots els disparadors actius, per sobre dels fets. La llista de fets es pagina; canvia de pàgina a la part inferior. A <strong>Automatitzacions</strong>, el filtre <strong>Fet</strong> els mostra per a tot l’equip.",
       "<strong>Elimina el disparador</strong> el suprimeix per sempre. Un disparador que ja s’ha executat no es pot suprimir; pausa’l en lloc seu.",
@@ -82,7 +82,7 @@
       "Una execució programada informa només quan hi ha alguna excepció. Quan no hi ha res de nou, l'agent pot acabar sense publicar res.",
       "Els disparadors del teu Assistent personal són només teus i publiquen només a la teva conversa amb ell.",
       "Els agents integrats no tenen disparadors propis; demana-los-ho al teu Assistent personal o a un dels teus agents.",
-      "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>.",
+      "Els fluxos de treball i les tasques per lots viuen al costat dels disparadors a <strong>Admin</strong> → <strong>Automatitzacions</strong>. Executeu el flux de treball a l’editor per actualitzar les mostres de resultats dels passos de l’equip seleccionat.",
       "Per a les converses, les aprovacions i per aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
     ]
   },

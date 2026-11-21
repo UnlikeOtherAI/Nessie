@@ -1,3 +1,5 @@
+import { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
+import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 
@@ -373,42 +375,45 @@ export const sharedSubtreePageIds = async (
  */
 export const pageAncestorPaths = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pageIds: readonly string[] },
+  input: { organizationId: string; pageIds: readonly string[]; viewer: SpaceViewer },
 ): Promise<Map<string, { id: string; title: string }[]>> => {
   const paths = new Map<string, { id: string; title: string }[]>()
-  if (input.pageIds.length === 0) return paths
-  const rows = await prisma.$queryRaw<{
-    origin_id: string
-    id: string
-    title: string
-    depth: number
-  }[]>(Prisma.sql`
-    WITH RECURSIVE chain AS (
-      SELECT id AS origin_id, id, parent_page_id, title, 0 AS depth
-        FROM knowledge_pages
-       WHERE id IN (${Prisma.join(input.pageIds.map((id) => Prisma.sql`${id}::uuid`))})
-         AND organization_id = ${input.organizationId}::uuid
-         AND deleted_at IS NULL
-      UNION ALL
-      SELECT chain.origin_id, p.id, p.parent_page_id, p.title, chain.depth + 1
-        FROM knowledge_pages p
-        JOIN chain ON p.id = chain.parent_page_id
-       WHERE chain.depth < 64
-         AND p.organization_id = ${input.organizationId}::uuid
-         AND p.deleted_at IS NULL
-    )
-    SELECT origin_id, id, title, depth
-      FROM chain
-     WHERE depth > 0
-     ORDER BY origin_id, depth DESC
-  `)
+  const { viewer, organizationId } = input
+  if (!input.pageIds.length || (!viewer.bypass && (!viewer.baseEntitled || !viewer.team))) return paths
+  const spaces = readableSpaceIdsSqlForViewer(organizationId, viewer)
+  // Each origin was already admitted. A share on an ancestor covers that
+  // ancestor and its descendants only. Walk inside the origin's own space.
+  const { rows, titles } = await prisma.$transaction(async tx => {
+    const rows = await tx.$queryRaw<{ origin: string; id: string; readable: boolean }[]>(Prisma.sql`
+      WITH RECURSIVE chain AS (
+        SELECT id AS origin, id, parent_page_id, space_id, 0 AS depth FROM knowledge_pages
+         WHERE id = ANY(${[...input.pageIds]}::uuid[]) AND organization_id = ${organizationId}::uuid
+           AND deleted_at IS NULL
+        UNION ALL
+        SELECT c.origin, p.id, p.parent_page_id, p.space_id, c.depth + 1
+          FROM chain c JOIN knowledge_pages p ON p.id = c.parent_page_id AND p.space_id = c.space_id
+         WHERE c.depth < 64 AND p.organization_id = ${organizationId}::uuid AND p.deleted_at IS NULL
+           AND p.status <> 'archived'
+      )
+      SELECT c.origin, c.id, (${spaces ? Prisma.sql`c.space_id IN (${spaces})` : Prisma.sql`TRUE`}
+        OR EXISTS (SELECT 1 FROM chain a JOIN knowledge_page_shares s ON s.page_id = a.id
+           WHERE a.origin = c.origin AND a.depth >= c.depth AND s.organization_id = ${organizationId}::uuid
+             AND s.grantee_user_id = ${viewer.agent ? null : viewer.userId}::uuid)) AS readable
+        FROM chain c WHERE c.depth > 0 ORDER BY c.origin, c.depth DESC
+    `)
+    const summaries = await tx.knowledgePage.findMany({
+      where: { AND: [{ organizationId, id: { in: rows.filter(row => row.readable).map(row => row.id) } },
+        readableKnowledgePageVersionsWhere(viewer.disclosureViewer ?? (viewer.bypass ? undefined : { kind: 'autonomous' }))] },
+      select: { id: true, title: true },
+    })
+    return { rows, titles: new Map(summaries.map(page => [page.id, page.title])) }
+  }, { isolationLevel: 'RepeatableRead' })
   for (const row of rows) {
-    const path = paths.get(row.origin_id) ?? []
-    path.push({ id: row.id, title: row.title })
-    paths.set(row.origin_id, path)
-  }
-  for (const pageId of input.pageIds) {
-    if (!paths.has(pageId)) paths.set(pageId, [])
+    const title = row.readable ? titles.get(row.id) : undefined
+    if (title === undefined) { paths.delete(row.origin); continue }
+    const path = paths.get(row.origin) ?? []
+    path.push({ id: row.id, title })
+    paths.set(row.origin, path)
   }
   return paths
 }

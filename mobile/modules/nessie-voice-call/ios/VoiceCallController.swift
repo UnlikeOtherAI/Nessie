@@ -2,6 +2,7 @@ import Foundation
 
 /// What the JS side sees of a call.
 struct VoiceCallSnapshot {
+    var ownerKey: String?
     var phase: String
     var muted: Bool
     var error: String?
@@ -22,6 +23,7 @@ struct VoiceCallSnapshot {
 
     var dictionary: [String: Any] {
         [
+            "ownerKey": ownerKey as Any? ?? NSNull(),
             "phase": phase,
             "muted": muted,
             "error": error as Any? ?? NSNull(),
@@ -66,13 +68,15 @@ final class VoiceCallController {
     /// The state a freshly loaded JS bundle reads before it can subscribe.
     nonisolated static var currentSnapshot: [String: Any] { latestVoiceCallSnapshot.read() }
 
+    private var ownerKey: String?
     private var coordinator: AgentCallCoordinator?
     private var session: VoiceCallSession?
 
     private init() {}
 
     func start(provisioning: [String: Any]) async throws {
-        guard let credential = Self.credential(from: provisioning) else {
+        guard let ownerKey = provisioning["ownerKey"] as? String, !ownerKey.isEmpty,
+              let credential = Self.credential(from: provisioning) else {
             throw NessieVoiceApiError.notProvisioned
         }
         // The WebView is the *initial* provisioning path only: from here the
@@ -88,6 +92,7 @@ final class VoiceCallController {
         let coordinator = AgentCallCoordinator(session: session)
         session.onChange = { [weak self] in self?.publish() }
         coordinator.onChange = { [weak self] in self?.publish() }
+        self.ownerKey = ownerKey
         self.session = session
         self.coordinator = coordinator
 
@@ -99,11 +104,13 @@ final class VoiceCallController {
         }
     }
 
-    func end() async {
+    func end(ownerKey: String) async {
+        guard self.ownerKey == ownerKey else { return }
         try? await coordinator?.endCall()
     }
 
-    func setMuted(_ muted: Bool) async {
+    func setMuted(_ muted: Bool, ownerKey: String) async {
+        guard self.ownerKey == ownerKey else { return }
         try? await coordinator?.setMuted(muted)
     }
 
@@ -118,6 +125,7 @@ final class VoiceCallController {
         case .ending: phase = "ending"
         }
         return VoiceCallSnapshot(
+            ownerKey: ownerKey,
             phase: phase,
             muted: coordinator.isMuted,
             error: coordinator.lastError ?? session.usagePersistenceError,
@@ -146,6 +154,7 @@ final class VoiceCallController {
         latestVoiceCallSnapshot.write(VoiceCallSnapshot.idle.dictionary)
         session?.onChange = nil
         coordinator?.onChange = nil
+        ownerKey = nil
         session = nil
         coordinator = nil
     }

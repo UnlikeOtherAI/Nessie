@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { writeAuditEntry } from '@nessie/db'
-import { createApprovalUserAlerts } from '@nessie/runtime'
+import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
 import type { ApprovalAction, AuthorizedActionContext } from '@nessie/schemas'
 
 /**
@@ -196,6 +196,24 @@ const approvalRequestData = (input: CreateApprovalInput): Prisma.ApprovalRequest
   }
 }
 
+/** Pending cards created before the Teams destination included its team still have the frozen call. */
+const approvalDisplayContext = (approval: {
+  context: unknown
+  toolName: string | null
+  status: string
+  resumeState?: unknown
+  requiredApproverUserId?: string | null
+}): Record<string, unknown> | null => {
+  const context = approval.context as Record<string, unknown> | null
+  if (approval.status !== 'pending' || approval.toolName !== 'teams_channel_message_send'
+    || !approval.requiredApproverUserId || context?.contentPreview !== true
+    || typeof context.inputSummary !== 'string' || !isJsonRecord(approval.resumeState)) return context
+  const args = approval.resumeState.args
+  if (!isJsonRecord(args) || typeof args.teamId !== 'string' || typeof args.channelId !== 'string'
+    || !context.inputSummary.startsWith(`Channel: ${args.channelId}\n`)) return context
+  return { ...context, inputSummary: `Team: ${args.teamId}\n${context.inputSummary}` }
+}
+
 export const mapApprovalRequest = (approval: {
   id: string
   organizationId: string
@@ -210,6 +228,8 @@ export const mapApprovalRequest = (approval: {
   action: string
   reason: string
   context: unknown
+  resumeState?: unknown
+  requiredApproverUserId?: string | null
   status: string
   resolverId: string | null
   resolvedAt: Date | null
@@ -234,7 +254,7 @@ export const mapApprovalRequest = (approval: {
   requesterId: approval.requesterId,
   action: approval.action,
   reason: approval.reason,
-  context: approval.context as Record<string, unknown> | null,
+  context: approvalDisplayContext(approval),
   status: approval.status,
   resolverId: approval.resolverId,
   resolvedAt: approval.resolvedAt?.toISOString() ?? null,

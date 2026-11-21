@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { localFixtureAdmission, prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
+import { fixtureAtRestKeyRing } from '../at-rest-key-ring.fixture.js'
 import { randomUUID } from 'node:crypto'
 import { type InferenceResult, type InvocationRecord } from '@nessie/runtime'
 import {
@@ -218,6 +219,7 @@ const deps = (
   fake: FakePrisma,
   wsEvents: PublishedWsEvent[],
 ): ExecutionDependencies => ({
+  atRestEncryptionKeyRing: fixtureAtRestKeyRing,
   modelClient: {} as ExecutionDependencies['modelClient'],
   prisma: fake.prisma,
   humanAuthorityAdmission: localFixtureAdmission(fake.prisma),

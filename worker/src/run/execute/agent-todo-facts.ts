@@ -12,7 +12,7 @@ import {
 import type { AgentTodoPromptFacts } from '@nessie/team-admin'
 
 const TODO_FACTS_HEADING = 'To-do facts:'
-const TODO_CAPABILITY_POINTER = 'Use To-dos through `tool_catalog` to start or reuse tracking '
+export const TODO_CAPABILITY_POINTER = 'Use To-dos through `tool_catalog` to start or reuse tracking '
   + 'for authorized multi-step work before replying, rather than offering to make it later. '
   + 'Track the person\'s unfinished deliverables, not your steps for writing a plan. '
   + 'Keep missing inputs pending, preserve only stated dependencies, '
@@ -48,7 +48,6 @@ export const buildAgentTodoFactsBlock = (
 
   return [
     TODO_FACTS_HEADING,
-    TODO_CAPABILITY_POINTER,
     ACTIVE_TEMPLATES_HEADING,
     ...(templates.length > 0 ? templates : [emptyLine('active templates')]),
     moreLine(

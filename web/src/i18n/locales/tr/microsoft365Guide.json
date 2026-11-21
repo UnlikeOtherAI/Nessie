@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie bir şey değişmeden önce sorar",
     "text": [
-      "Outlook etkinliği oluşturmak, Teams mesajı göndermek, bir kanala yazmak, satır eklemek ve hücreleri değiştirmek sizin onayınızı bekler. Kart neyin gönderileceğini veya yazılacağını gösterir ve onay tam olarak bunu çalıştırır. Reddederseniz veya isteğin süresi dolarsa hiçbir şey gönderilmez ya da değiştirilmez."
+      "Outlook etkinliği oluşturmak, Teams mesajı göndermek, bir kanala yazmak, satır eklemek ve hücreleri değiştirmek sizin onayınızı bekler. Kart neyin gönderileceğini veya yazılacağını gösterir ve onay tam olarak bunu çalıştırır. Reddederseniz veya isteğin süresi dolarsa hiçbir şey gönderilmez ya da değiştirilmez. Bir Teams kanalına gönderilecek iletiyi onaylamadan önce kartta hem ekibi hem de kanalı kontrol edin."
     ]
   },
   "words": {

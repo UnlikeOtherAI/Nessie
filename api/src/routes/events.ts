@@ -93,6 +93,7 @@ export const registerEventRoutes = (app: FastifyInstance, deps: RouteDeps): void
           organizationId,
           scopes,
           teamId: selectedTeamIdOf(actorContext.tenant),
+          sessionId: actorContext.actionContext.sessionId ?? undefined,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId,
         },

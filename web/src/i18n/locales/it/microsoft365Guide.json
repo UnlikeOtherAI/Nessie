@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie chiede prima di cambiare qualcosa",
     "text": [
-      "Creare un evento di Outlook, inviare un messaggio in Teams, pubblicare in un canale, aggiungere righe e modificare celle attendono ciascuno la tua approvazione. La scheda mostra cosa verrà inviato o scritto, e approvare esegue esattamente quello. Se rifiuti, o la richiesta scade, non viene inviato né modificato nulla."
+      "Creare un evento di Outlook, inviare un messaggio in Teams, pubblicare in un canale, aggiungere righe e modificare celle attendono ciascuno la tua approvazione. La scheda mostra cosa verrà inviato o scritto, e approvare esegue esattamente quello. Se rifiuti, o la richiesta scade, non viene inviato né modificato nulla. Prima di approvare un post in un canale Teams, controlla sulla scheda sia il team sia il canale."
     ]
   },
   "words": {

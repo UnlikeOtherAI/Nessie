@@ -102,15 +102,20 @@ export class UoaAvatarRejectedError extends Error {
 
 /**
  * The UOA subject for a Nessie user, or null when the user has never linked.
- * Scoped to the caller's organization: the `(organizationId, userId,
- * productSlug)` key is what stops one tenant resolving another tenant's users.
+ * Local links are eligible only in an unbound installation and the selected team.
  */
 export const resolveUoaAvatarSubject = async (
   prisma: UoaAvatarPrisma,
-  input: { organizationId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string },
 ): Promise<string | null> => {
   const link = await prisma.productAccountLink.findUnique({
     where: {
+      organization: { externalOrgId: null },
+      user: {
+        uoaSub: null,
+        organizationMembers: { some: { organizationId: input.organizationId, deactivatedAt: null } },
+        teamMembers: { some: { teamId: input.teamId, team: { project: { organizationId: input.organizationId } } } },
+      },
       organizationId_userId_productSlug: {
         organizationId: input.organizationId,
         productSlug: NESSIE_PRODUCT_SLUG,

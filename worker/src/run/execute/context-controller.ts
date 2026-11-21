@@ -1,3 +1,4 @@
+import { projectContextGroup, projectProviderView, withContextOrigins } from './context-message-origin.js'
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
 import { listInheritedContextEvidence, readInheritedContextEvidence,
@@ -24,7 +25,7 @@ import {
   commitContextView, ContextDurabilityError, readContextEvidence, readContextView, retainContextEvidence,
   type StoredContextView, type ContextSourceReceipt,
 } from './context-state-store.js'
-import { coverProviderInputComponent, providerInputAdapterOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
+import { coverProviderInputComponent, providerInputAdapterOf, providerInputOriginOf, providerInputSourceReceiptsOf } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { assertEmailReplyPredecessor } from './email-trigger-reply-confinement.js'
 import { MEMORY_GROUPS, memoryGroupId, recordKeptMemories } from './context-memory-blocks.js'
@@ -64,6 +65,13 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
 const projected = (manifest: ContextManifest): ProviderMessage[] => manifest.blocks
   .filter(block => block.retention !== 'archived').flatMap(block => block.messages)
 const messageHash = (messages: ProviderMessage[]): string => hashJsonValue(messages)
+// Inline workers receive their assigned task through loop_instruction. A user
+// role alone also carries email, recalled data and tool images.
+const isTaskTurn = (message: ProviderMessage): boolean => {
+  const adapter = providerInputAdapterOf(message)
+  return message.role === 'user' && (adapter === 'conversation' || adapter === 'direct_prompt'
+    || adapter === 'steering_message' || adapter === 'loop_instruction')
+}
 const distinctSources = (sources: ContextSource[]): ContextSource[] => [...new Map(sources.map(source =>
   [hashJsonValue({ id: source.id, version: source.version, hash: source.hash }), source])).values()]
 
@@ -140,13 +148,16 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const admitGroups = async (messages: ProviderMessage[], initial: boolean) => {
     const receipt = currentContextSourceReceipt(context)
-    const request = initial ? messages.reduce((last, message, index) => message.role === 'user' ? index : last, -1) : -1
+    // An inline worker's task is protected too. Imported context and recalled data cannot select a request.
+    const request = initial ? messages.reduce((last, message, index) =>
+      isTaskTurn(message) ? index : last, -1) : -1
     let offset = 0
     const blocks: ContextBlock[] = []
     const sourceReceipts = new Map<string, ContextSourceReceipt>()
     for (const group of groupMessages(messages)) {
       const adapter = providerInputAdapterOf(group[0]!)
       const skillDocument = adapter === 'catalogue_skill'
+      const retainedSource = skillDocument || providerInputOriginOf(group[0]!) === 'run_facts'
       if (group.some(message => !providerInputAdapterOf(message))) throw new ContextDurabilityError('Unclassified context admission')
       const platform = group[0]!.role === 'system' && ['prompt_system', 'global_catalogue', 'wind_down',
         'loop_instruction']
@@ -169,10 +180,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
-      blocks.push(admitContextBlock({ id, messages: normalized, scope,
+      const block = admitContextBlock({ id, messages: normalized, scope,
         kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
-        trust: skillDocument ? 'source' : platform ? 'platform' : normalized[0]?.role === 'user' ? 'user' : 'derived',
-        retention: skillDocument || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef }))
+        trust: platform ? 'platform' : isTaskTurn(group[0]!) ? 'user'
+          : retainedSource || normalized[0]?.role === 'user' ? 'source' : 'derived',
+        retention: retainedSource || platform || protectedRequest ? 'protected' : 'editable', sources: groupReceipts.map(source => source.source), evidenceRef })
+      blocks.push(withContextOrigins(block, group, request - offset))
       offset += group.length
     }
     return { blocks, sourceReceipts: [...sourceReceipts.values()] }
@@ -207,8 +220,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await authorize(view)
     const missing = view.manifest.blocks.filter(block => block.retention === 'protected' && block.kind !== 'directory'
       && !groupMessages(messages).some(group => messageHash(group) === block.hash))
-      .flatMap(block => block.messages.map(message => coverProviderInputComponent(structuredClone(message),
-        'managed_view')))
+      .flatMap(projectContextGroup)
     if (!missing.length) return messages
     // Keep native platform instructions at the front and exact admitted requirements before working input.
     const firstData = messages.findIndex(message => message.role !== 'system')
@@ -255,8 +267,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     if (terminal) await authorizeContextSources(deps, payload, context, receiptsFor(view!))
     else await authorize(view!)
-    const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message),
-      'managed_view'))
+    const result = projectProviderView(view!.manifest)
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
@@ -269,8 +280,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     await ensureGoalBlocks()
     await authorize(view)
-    const result = projected(view.manifest).map(message => coverProviderInputComponent(structuredClone(message),
-      'managed_view'))
+    const result = projectProviderView(view.manifest)
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }
@@ -371,15 +381,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       if (estimateMessagesTokens(projected(candidate)) > targetTokens) throw new ContextDurabilityError('Managed edit did not fit its admitted allowance')
       await save({ ...state, manifest: candidate })
       await recordKeptMemories(deps.prisma, context, edit)
-      const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message), 'managed_view'))
+      const result = projectProviderView(view!.manifest)
       lastProjection = { hash: messageHash(result), length: result.length }
       return result
     }
     const blocks = await compactWorkingContext(state.manifest, allowance, generateNote)
     await save({ ...state, manifest: createContextManifest({ ...state.manifest,
       revision: state.manifest.revision + 1, blocks }) })
-    const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message),
-      'managed_view'))
+    const result = projectProviderView(view!.manifest)
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
   }

@@ -172,7 +172,7 @@ const runJobUnderFence = async (
     }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
-      ? await loadCrashCheckpoint(deps.prisma, context.run.id)
+      ? await loadCrashCheckpoint(deps.prisma, context.run.id, deps.atRestEncryptionKeyRing)
       : null
     if (resumeState) stageClock.carryOver(resumeState.invocations)
     if (claim.priorStatus === 'running') {

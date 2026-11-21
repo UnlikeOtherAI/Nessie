@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie klausia prieš ką nors pakeisdama",
     "text": [
-      "Outlook įvykio kūrimas, Teams žinutės siuntimas, įrašas kanale, eilučių pridėjimas ir langelių keitimas laukia jūsų patvirtinimo. Kortelėje matyti, kas bus išsiųsta ar įrašyta, o patvirtinus įvykdoma būtent tai. Jei atsisakysite ar prašymas pasibaigs, niekas nebus išsiųsta ar pakeista."
+      "Outlook įvykio kūrimas, Teams žinutės siuntimas, įrašas kanale, eilučių pridėjimas ir langelių keitimas laukia jūsų patvirtinimo. Kortelėje matyti, kas bus išsiųsta ar įrašyta, o patvirtinus įvykdoma būtent tai. Jei atsisakysite ar prašymas pasibaigs, niekas nebus išsiųsta ar pakeista. Prieš patvirtindami įrašą „Teams“ kanale, kortelėje patikrinkite ir komandą, ir kanalą."
     ]
   },
   "words": {

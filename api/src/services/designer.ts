@@ -8,6 +8,7 @@ import {
   TOOL_CATALOG_NAME,
   type ModelClient,
 } from '@nessie/runtime'
+import Ajv2020 from 'ajv/dist/2020.js'
 import { loadAgentToolCatalog } from '@nessie/team-admin'
 import { listExecutorCatalogueFacts } from '@nessie/executor-manage'
 import type { FastifyReply } from 'fastify'
@@ -21,7 +22,9 @@ import {
 } from './chat-tool-loop.js'
 import { isWebSearchConfigured } from './web-search.js'
 import {
+  buildDesignerFormContext,
   buildDesignerSystemPrompt,
+  DESIGNER_TOOLS,
   type DesignerChatInput,
 } from './designer-prompt.js'
 import { createDesignerToolCatalog, designerDeclarations } from './designer-tool-catalog.js'
@@ -38,22 +41,9 @@ export const resolveDesignerModel = (modelClient: ModelClient): string => modelC
 // batched, so this is enough for a complete ordinary draft without an
 // unbounded model conversation.
 const MAX_TOOL_ROUNDS = 10
-const DESIGNER_FORM_TOOLS = new Set([
-  'set_name', 'set_role', 'set_system_prompt', 'set_model', 'set_tool_selection', 'toggle_tool', 'batch_toggle_tools',
-])
-
-const hasValidToolSelection = (
-  argsBuffer: string,
-  eligibleToolIds: ReadonlySet<string>,
-): boolean => {
-  try {
-    const args = JSON.parse(argsBuffer) as { toolIds?: unknown }
-    return Array.isArray(args.toolIds)
-      && args.toolIds.every((toolId) => typeof toolId === 'string' && eligibleToolIds.has(toolId))
-  } catch {
-    return false
-  }
-}
+const ajv = new Ajv2020.default()
+const validators = new Map(DESIGNER_TOOLS.map(({ function: tool }) =>
+  [tool.name, ajv.compile<Record<string, unknown>>(tool.parameters)]))
 
 export type DesignerErrorCode = 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
 
@@ -152,6 +142,7 @@ export const streamDesignerChat = async (
   const eligibleToolIds = new Set(catalogue.togglable.map((tool) => tool.key))
   const catalog = createDesignerToolCatalog({
     catalogue, executors, models: input.availableModels,
+    readOnly: input.pageContext?.actions.length === 0,
     webSearchAvailable: isWebSearchConfigured(usageContext.ledgerIdentity),
   })
 
@@ -161,91 +152,123 @@ export const streamDesignerChat = async (
     {
       role: 'system',
       content: buildDesignerSystemPrompt({
-        availableModels: input.availableModels,
-        catalogue,
-        executors,
-        formState: input.formState,
-        organizationId: usageContext.actorContext.tenant.organizationId,
-        ...(input.pageContext ? { pageContext: input.pageContext } : {}),
         ...(input.quickSetup ? { quickSetup: true } : {}),
         webSearchAvailable: isWebSearchConfigured(
           usageContext.ledgerIdentity,
         ),
       }),
     },
+    { role: 'user', content: buildDesignerFormContext(input) },
     ...input.messages.map((m) => ({
       role: m.role as 'assistant' | 'user',
       content: m.content,
     })),
   ]
 
-  /** One call's result: the catalog's own answer, a search's results, or the form's acknowledgement. */
+  let declared = new Set<string>()
+  let changed = false
+  let canRetryDraft = Boolean(input.quickSetup && input.pageContext?.actions.length !== 0)
+  let provisionalText = ''
+  let hasVisibleText = false
+  const sendText = (content: string): void => {
+    if (content.trim()) hasVisibleText = true
+    writeSseEvent(reply, 'text.delta', { content })
+  }
+  const flushText = (): void => {
+    if (provisionalText) sendText(provisionalText)
+    provisionalText = ''
+  }
   const answer = async (tc: ChatToolCall): Promise<string> => {
+    if (!declared.has(tc.name) || (tc.name !== TOOL_CATALOG_NAME && !catalog.isActive(tc.name))) {
+      return catalog.hasOperation(tc.name)
+        ? 'This operation was not loaded for that turn. Load it with tool_catalog, then retry.'
+        : 'That operation is unavailable here. To edit the draft, call its form controls.'
+    }
+    let args: unknown
+    try {
+      args = JSON.parse(tc.argsBuffer)
+    } catch { return 'No change. Send a JSON object matching the tool schema.' }
     if (tc.name === TOOL_CATALOG_NAME) {
-      let result = { output: 'Invalid catalog arguments.', success: false }
-      try {
-        result = catalog.execute(JSON.parse(tc.argsBuffer) as Record<string, unknown>)
-      } catch { /* Invalid JSON. */ }
-      return result.output
+      if (!args || typeof args !== 'object' || Array.isArray(args)) return 'Invalid catalog arguments.'
+      return catalog.execute(args as Record<string, unknown>).output
     }
-    if (!catalog.isActive(tc.name)) {
-      return 'That operation is available in the catalog but is not loaded. Load it with tool_catalog, then retry.'
-    }
+    const validate = validators.get(tc.name)
+    if (!validate || !validate(args)) return 'No change. Check the required arguments in the tool schema.'
     if (tc.name === 'web_search') {
-      let query = ''
-      try {
-        const args = JSON.parse(tc.argsBuffer) as { query?: string }
-        query = args.query ?? ''
-      } catch {
-        query = tc.argsBuffer
-      }
-
-      writeSseEvent(reply, 'status', {
-        message: `Searching: ${query}`,
-      })
-
+      const query = args.query as string
+      writeSseEvent(reply, 'status', { message: `Searching: ${query}` })
       return executeWebSearch(query, usageContext, tc.id)
     }
-    // Non-search tool calls get a simple ack so the model can continue
-    return DESIGNER_FORM_TOOLS.has(tc.name)
-      ? 'Draft update was sent for review by the form.'
-      : 'Done.'
+
+    if (tc.name === 'set_model' && !input.availableModels?.some(
+      (option) => option.provider === args.provider && option.model === args.model,
+    )) return 'No change. Choose a provider and model from the available-models guide.'
+    let toolIds: string[] = []
+    if (tc.name === 'set_tool_selection') toolIds = args.toolIds as string[]
+    if (tc.name === 'toggle_tool') toolIds = [args.toolId as string]
+    if (tc.name === 'batch_toggle_tools') {
+      toolIds = (args.tools as { toolId: string }[]).map((tool) => tool.toolId)
+    }
+    if (toolIds.some((id) => !eligibleToolIds.has(id))) {
+      return 'No change. Choose ordinary tool keys from the agent-tool-options guide.'
+    }
+    // The start event reveals the owning control. Both events wait for the
+    // complete, validated call so an invalid argument cannot erase a field.
+    writeSseEvent(reply, 'tool_call.start', { id: tc.id, name: tc.name })
+    writeSseEvent(reply, 'tool_call.done', { id: tc.id, name: tc.name, args })
+    changed = true
+    flushText()
+    return 'Field updated on the unsaved draft. Sharing did not change. If privacy was requested, '
+      + 'tell the owner to switch off Shared with the team under Advanced → Access before saving.'
   }
 
   try {
     // Multi-turn loop: if the model calls web_search, execute it
     // and feed results back for another turn.
-    const { exhausted, hasText } = await runToolRounds({
+    const { exhausted } = await runToolRounds({
       messages,
       maxRounds: MAX_TOOL_ROUNDS,
       turn: () => {
         // The catalog's loaded operations change between rounds; each turn declares what is loaded now.
         const snapshot = catalog.snapshot()
-        const visibleToolNames = new Set(snapshot.descriptors.map((tool) => tool.toolName))
+        declared = new Set(snapshot.descriptors.map((tool) => tool.toolName))
         return streamModelTurn(reply, {
           messages,
           model: resolveDesignerModel(modelClient),
           modelClient,
-          streams: (name) => name !== TOOL_CATALOG_NAME && visibleToolNames.has(name),
+          streams: () => false,
+          onText: (content) => {
+            if (canRetryDraft && !changed) provisionalText += content
+            else sendText(content)
+          },
           tools: designerDeclarations(snapshot),
           usageContext: { ...usageContext, model: usageContext.designerModel, systemComponent: 'designer' },
         })
       },
-      // Every recognised form update gets an acknowledgement and another
-      // bounded turn. Sequential-tool models otherwise stop after `set_name`
-      // and never reach role, prompt, or tool judgement. Unknown calls remain
-      // terminal rather than being silently treated as designer actions.
-      answers: (toolCalls) => toolCalls.every((tc) =>
-        (tc.name === TOOL_CATALOG_NAME || catalog.hasOperation(tc.name))
-        && (tc.name !== 'set_tool_selection' || hasValidToolSelection(tc.argsBuffer, eligibleToolIds))),
+      retryWithoutCalls: () => {
+        if (!canRetryDraft || changed) return false
+        canRetryDraft = false
+        provisionalText = ''
+        // Only the server's outcome is added to its own instructions. The
+        // original request and editable form keep their roles on the retry.
+        messages[0] = { ...messages[0]!, content: `${messages[0]!.content}\n\n`
+          + 'The last attempt ended without changing a draft field. If the person asked for a draft, '
+          + 'call the name, role and instruction controls now. Use the current model when they ask for '
+          + 'the deployment default. If they asked for advice, answer their question. '
+          + 'Describe a change only after a control accepts it.' }
+        return true
+      },
+      // A refusal also goes back to the model so it can correct the call.
+      answers: () => true,
       answer,
       // Signal that search is complete and model will continue
       afterRound: () => writeSseEvent(reply, 'status', { message: 'Processing results...' }),
     })
-    if (exhausted) writeSseEvent(reply, 'status', {
+    flushText()
+    if (exhausted && changed) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
-    if (!hasText) reportDesignerEmptyAnswer(reply, 'agent')
+    if (!hasVisibleText && !changed) reportDesignerEmptyAnswer(reply, 'agent')
   } catch (error) {
     reportDesignerFailure(reply, error, 'agent')
   }

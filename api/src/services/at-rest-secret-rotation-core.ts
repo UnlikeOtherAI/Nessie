@@ -14,7 +14,7 @@ export class AtRestSecretRotationError extends Error {
 }
 
 export type RotationCounts = { conflicts: number; rotated: number }
-export type Page<T> = { id: string; row: T }
+export type Page<T, Cursor = string> = { id: Cursor; row: T }
 
 export const packedReplacement = (
   encryption: EncryptionKeyRingInput,
@@ -22,13 +22,13 @@ export const packedReplacement = (
   packed: string,
 ): string => sealSecret(encryption, openSecret(encryption, packed, purpose), purpose)
 
-export const rotatePages = async <T>(
+export const rotatePages = async <T, Cursor = string>(
   store: string,
-  load: (after: string | null) => Promise<Array<Page<T>>>,
+  load: (after: Cursor | null) => Promise<Array<Page<T, Cursor>>>,
   rotate: (row: T) => Promise<boolean>,
   counts: RotationCounts,
 ): Promise<void> => {
-  let after: string | null = null
+  let after: Cursor | null = null
   while (true) {
     const page = await load(after)
     if (page.length === 0) return

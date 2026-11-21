@@ -33,6 +33,11 @@ test('Microsoft 365 writes use the same card: the whole message, every cell', ()
     headline: 'Send a Teams chat message as you',
     inputSummary: `Chat: chat-1\n\n${message}`,
   })
+  for (const teamId of ['North', 'South']) {
+    assert.equal(describeProviderWrite('teams_channel_message_send', {
+      teamId, channelId: 'Design', subject: 'Review', text: message,
+    })?.inputSummary, `Team: ${teamId}\nChannel: Design\nSubject: Review\n\n${message}`)
+  }
   assert.equal(describeProviderWrite('excel_range_update', {
     itemId: 'item-1', range: 'B2:C2', values: [[1300, 'won']], worksheet: 'Leads',
   })?.inputSummary, 'Workbook: item-1\nRange: Leads!B2:C2\n\n1300\twon')

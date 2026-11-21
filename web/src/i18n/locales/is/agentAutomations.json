@@ -57,7 +57,7 @@
     "title": "Keyra, gera hlé á eða laga kveikju",
     "items": [
       "<strong>Keyra núna</strong> ræsir hana strax; keyrslan birtist undir <strong>Nýlegar afhendingar</strong>.",
-      "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni.",
+      "<strong>Gera hlé</strong> stöðvar hana þar til þú ýtir á <strong>Halda áfram</strong>. <strong>Breyta</strong> breytir henni. Ef þú gerir skjalakveikju óvirka tímabundið hefst engin yfirferð sem bíður í röð. Þegar áætlun lýkur á tilsettum tíma getur síðasta áætlaða keyrslan samt farið fram.",
       "Áætlun sem er stillt á að keyra einu sinni færist undir <strong>Lokið</strong> þegar tíminn hennar er liðinn: ein lína með því hvenær hún keyrði og hvernig henni lauk. Ýttu á línuna til að opna hana. Til að keyra hana aftur skaltu ýta á <strong>Breyta</strong> á síðunni hennar og gefa henni nýjan tíma; hún fer þá aftur í hóp virkra áætlana.",
       "Á flipanum <strong>Kveikjur</strong> hjá umboðsmanni birtast virkar kveikjur alltaf allar, fyrir ofan þær sem eru lokið. Listinn yfir lokið er í síðum; skiptu um síður neðst. Í <strong>Sjálfvirkni</strong> sýnir síukosturinn <strong>Lokið</strong> þær fyrir allt teymið.",
       "<strong>Eyða kveikju</strong> fjarlægir hana endanlega. Ekki er hægt að eyða kveikju sem þegar hefur keyrt; gerðu hlé á henni í staðinn.",
@@ -82,7 +82,7 @@
       "Áætluð keyrsla skilar aðeins frávikum. Þegar ekkert nýtt er að finna getur umboðsmaðurinn lokið án þess að birta neitt.",
       "Kveikjur á Persónulega aðstoðarmanninum þínum eru einungis þínar og birtast aðeins í þínu eigin samtali við hann.",
       "Innbyggðir umboðsmenn eiga engar kveikjur sjálfir; biddu Persónulega aðstoðarmanninn þinn eða einn af þínum umboðsmönnum um þær.",
-      "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>.",
+      "Vinnuflæði og hópkeyrslur eru til hliðar við kveikjur undir <strong>Stjórnun</strong> → <strong>Sjálfvirkni</strong>. Keyrðu verkflæðið í ritlinum til að uppfæra sýnishorn af niðurstöðum skrefanna fyrir valið teymi.",
       "Um samtöl, samþykki og að stöðva keyrslu sjá <conversations>að vinna með umboðsmanni</conversations>."
     ]
   },

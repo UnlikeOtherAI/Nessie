@@ -11,7 +11,7 @@ import {
 import { z } from 'zod'
 import { redactDetectedSecrets, type SupervisionJudgement } from '@nessie/schemas'
 
-import { coverProviderInputComponent, providerInputAdapterOf } from './execute/provenanced-provider-input.js'
+import { coverProviderInputComponent, providerInputOriginOf } from './execute/provenanced-provider-input.js'
 import type { RunUtilityOptions } from './execute/run-inference.js'
 import {
   SUPERVISION_REVIEW_KEYS, parseSupervisionJudgement, supervisionReviewBlock, type SupervisionReviewInput,
@@ -95,17 +95,17 @@ export class CompletionReviewFormatError extends Error {
  * the run reads it, and whatever answers it is decided apart from this run.
  */
 const isPersonTurn: PersonTurnPredicate = (message) => {
-  const adapter = providerInputAdapterOf(message)
+  const adapter = providerInputOriginOf(message)
   return adapter === 'conversation' || adapter === 'direct_prompt' || adapter === 'steering_message'
 }
 
 /** Review evidence, not the agent's persona or unrelated recalled material. */
 const isReviewEvidence = (message: ProviderMessage): boolean => {
-  const adapter = providerInputAdapterOf(message)
+  const adapter = providerInputOriginOf(message)
   if (adapter === undefined) return message.role !== 'system'
   // Conversation can be a system-role email transcript. Opaque admitted crash
   // checkpoints must also survive: their original per-turn adapters are gone.
-  return adapter !== 'prompt_system' && adapter !== 'memory'
+  return adapter !== 'prompt_system' && adapter !== 'memory' && adapter !== 'run_facts'
     && adapter !== 'global_catalogue' && adapter !== 'wind_down' && adapter !== 'loop_instruction'
 }
 
@@ -180,6 +180,7 @@ const digestReview = (
         conversationBeforeRequest: requestIndex < 0 ? [] : evidence.slice(0, requestIndex).map(present),
         latestRequest: requestIndex < 0 ? null : present(evidence[requestIndex]!),
         workThisTurn: evidence.slice(requestIndex + 1).map(present),
+        ...(supervision ? { alreadyRaised: supervision.alreadyRaised } : {}),
         proposedFinalAnswer: outputText,
         delivery: answerDeliveryFacts(replyPlacement),
         reviewTask: reviewTask('the proposedFinalAnswer'),
@@ -214,7 +215,7 @@ const continuationReview = (
       + PUBLICATION_RULES + ' '
       + reviewTask('the proposed answer')
       + `\nDelivery: ${JSON.stringify(answerDeliveryFacts(replyPlacement))}`
-      + (supervision ? `\n${supervisionReviewBlock(supervision)}` : ''),
+      + (supervision ? `\n${supervisionReviewBlock(supervision)}\nPrior concern data: ${JSON.stringify({ alreadyRaised: supervision.alreadyRaised })}` : ''),
   }, 'completion_review'),
 ]
 

@@ -85,30 +85,28 @@ test('work with nothing worth reading is marked done, unless the agent reacted i
 test('the prompt names the earlier message from the admitted transcript and says where the reply goes', () => {
   const block = buildOneOnOnePlanBlock(
     { acknowledgeWhenDone: false, earlier: { messageId: EARLIER_ID, reference: 'thread' } },
-    'launch je 12. října,\n   zapamatuj si to',
   )
   assert.ok(block)
-  assert.match(block, /goes back to an earlier message in this chat: “launch je 12\. října, zapamatuj si to”\./)
+  assert.ok(block.includes(`thread #${EARLIER_ID.slice(0, 6)}`))
   assert.match(block, /posted under that earlier message, as a thread/)
 })
 
 test('an earlier message outside the transcript is named without its words', () => {
   const block = buildOneOnOnePlanBlock(
     { acknowledgeWhenDone: false, earlier: { messageId: EARLIER_ID, reference: 'link' } },
-    null,
   )
   assert.ok(block)
-  assert.match(block, /goes back to an earlier message in this chat\./)
+  assert.ok(block.includes(`thread #${EARLIER_ID.slice(0, 6)}`))
   assert.match(block, /link to that earlier message beside it/)
 })
 
 test('work is told no written reply is owed, and to answer with the bare mark', () => {
-  const block = buildOneOnOnePlanBlock({ acknowledgeWhenDone: true }, null)
+  const block = buildOneOnOnePlanBlock({ acknowledgeWhenDone: true })
   assert.ok(block)
   // Not silence: an empty answer is what a failed provider looks like, and the
   // loop would ask again. The bare mark is exactly what `isMarkedDone` accepts.
   assert.match(block, /answer with just ✅ and nothing else/)
   assert.equal(isMarkedDone({ acknowledgeWhenDone: true }, false, '✅'), true)
-  assert.equal(buildOneOnOnePlanBlock(undefined, null), null)
-  assert.equal(buildOneOnOnePlanBlock({ acknowledgeWhenDone: false }, null), null)
+  assert.equal(buildOneOnOnePlanBlock(undefined), null)
+  assert.equal(buildOneOnOnePlanBlock({ acknowledgeWhenDone: false }), null)
 })

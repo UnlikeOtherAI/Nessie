@@ -64,6 +64,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
 
     const plan = await createPlan(prisma, actorContext, body)
+    if (!plan) return sendApiError(reply, 404, 'PLAN_REFERENCE_NOT_FOUND', 'Plan reference not found')
     return reply.code(201).send(createApiResponse(PlanRecordSchema.parse(plan)))
   })
 
@@ -113,7 +114,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const { planId } = request.params as { planId: string }
     let step
     try {
-      step = await addPlanStep(prisma, actorContext.tenant.organizationId, planId, body)
+      step = await addPlanStep(prisma, actorContext, planId, body)
     }
     catch (error) {
       if (error instanceof PlanError && error.code === PLAN_ERROR_CODES.STEP_SEQUENCE_CONFLICT) {

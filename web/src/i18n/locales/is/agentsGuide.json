@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Segðu honum hvað hann á að gera",
     "items": [
-      "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins.",
+      "<strong>Fyrirmæli</strong> á flipanum <strong>Um</strong> eru þar sem sérhver keyrsla hefst. Segðu hvað umboðsmaðurinn er fyrir, hvernig hann á að vinna og hvenær hann á að spyrja. Þau vistast sem <code>AGENTS.md</code> skjal umboðsmannsins. Það sem umboðsmaðurinn lærir um óskir þínar í samtali geymist í minni hans. Þú breytir varanlegum fyrirmælum hans hér.",
       "<strong>Fleiri valkostir</strong> undir fyrirmælunum geyma <strong>Rödd og framkoma</strong>: hvernig umboðsmaðurinn talar við fólk (veldu stíl eins og <strong>Stutt og beint</strong>, og breyttu síðan orðalaginu) og röddina sem hann talar með í símtali. Vinnustíll hans er geymdur í <code>personality.md</code>.",
       "<strong>Ítarlegt</strong> → <strong>Skjöl</strong> er eigið skjalasvæði umboðsmannsins. Settu þar viðmiðunarefni og hann les það þegar hann vinnur. Skjal má deila þrengra en umboðsmanninum sjálfum.",
       "Haltu leyndarmálum út úr fyrirmælum og skjölum: hver sem getur lesið skjöl umboðsmannsins getur lesið þau."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Rödd hans í símanum",
-    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símarödd</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>."
+    "text": "<strong>Um</strong> → <strong>Líkan</strong> → <strong>Fleiri valkostir</strong> → <strong>Símarödd</strong> velur líkanið og röddina sem umboðsmaðurinn talar með í símtali. Símanúmer teymisins eru sjálf sett upp í Viðskiptavinum; sjá <crm>símanúmer og rásir viðskiptavina</crm>. Í símtali við gest heilsar umboðsmaðurinn þeim sem hringir án þess að nota einkafyrirmæli sín."
   },
   "model": {
     "title": "Veldu líkan hans",

@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Spuneți-i ce să facă",
     "items": [
-      "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului.",
+      "<strong>Instrucțiunile</strong>, de pe fila <strong>Despre</strong>, sunt punctul de plecare al fiecărei rulări. Spuneți la ce servește agentul, cum trebuie să lucreze și când trebuie să întrebe. Sunt salvate ca documentul <code>AGENTS.md</code> al agentului. Preferințele pe care agentul le învață într-o conversație rămân în memorie. Pentru a-i schimba instrucțiunile permanente, editați-le aici.",
       "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Ton și stil</strong>: cum vorbește agentul cu oamenii (alegeți un stil, cum ar fi <strong>Concis și direct</strong>, apoi modificați formularea) și vocea în care vorbește la un apel. Stilul său de lucru este păstrat în <code>personality.md</code>.",
       "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
       "Păstrați secretele în afara instrucțiunilor și a documentelor: oricine poate citi documentele agentului le poate citi."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "Vocea lui la telefon",
-    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Voce telefonică</strong> alege modelul și vocea cu care agentul vorbește la un apel telefonic. Numerele de telefon ale echipei se configurează în Clients; vedeți <crm>numere de telefon și canale pentru clienți</crm>."
+    "text": "<strong>Despre</strong> → <strong>Model</strong> → <strong>Mai multe opțiuni</strong> → <strong>Voce telefonică</strong> alege modelul și vocea cu care agentul vorbește la un apel telefonic. Numerele de telefon ale echipei se configurează în Clients; vedeți <crm>numere de telefon și canale pentru clienți</crm>. În apelurile cu invitați, agentul salută apelantul fără să folosească instrucțiunile sale private."
   },
   "model": {
     "title": "Alegeți modelul",

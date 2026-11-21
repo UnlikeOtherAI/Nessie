@@ -57,7 +57,7 @@
     "title": "Futtatás, szüneteltetés vagy javítás",
     "items": [
       "A <strong>Futtatás most</strong> azonnal elindítja. Nyomja meg a trigger nevét a lapja megnyitásához, ahol a futtatás a <strong>Legutóbbi kézbesítések</strong> alatt jelenik meg.",
-      "A <strong>Szüneteltetés</strong> addig állítja le, amíg meg nem nyomja a <strong>Folytatás</strong> gombot. A <strong>Szerkesztés</strong> módosítja.",
+      "A <strong>Szüneteltetés</strong> addig állítja le, amíg meg nem nyomja a <strong>Folytatás</strong> gombot. A <strong>Szerkesztés</strong> módosítja. A dokumentumváltozásokhoz beállított eseményindító szüneteltetésekor a sorban álló ellenőrzések nem indulnak el. Ha az ütemezés eléri a beállított záróidőpontot, az utolsó ütemezett futásra még sor kerülhet.",
       "Ha egy egyszer futtatandó ütemezés ideje elmúlt, a <strong>Kész</strong> alá kerül: egy sor azzal, hogy mikor futott és hogyan végződött. A sorra kattintva megnyitható. Az újrafuttatáshoz nyomja meg az oldalán a <strong>Szerkesztés</strong> gombot, és adjon meg új időpontot; visszakerül az élő ütemezések közé.",
       "Az ügynök <strong>Triggerek</strong> lapján az élő triggerek mindig az összes, a kész triggerek felett láthatók. A kész lista oldalakra van bontva; az oldalak váltása a lista alján történik. Az <strong>Automatizálás</strong> alatt a <strong>Kész</strong> szűrő a teljes csapat ilyen triggereit mutatja.",
       "A <strong>Trigger törlése</strong> véglegesen eltávolítja. Egy már lefutott triggert nem lehet törölni; helyette szüneteltesse.",
@@ -82,7 +82,7 @@
       "Egy ütemezett futtatás csak a kivételekről számol be. Ha nincs új információ, az ügynök úgy is befejezheti, hogy nem tesz közzé semmit.",
       "A Személyi asszisztensén lévő triggerek kizárólag Öné, és csak az Ön asszisztensével folytatott beszélgetésébe írnak.",
       "A beépített ügynököknek nincsenek saját triggereik; kérje ehelyett a Személyi asszisztensét vagy az egyik ügynökét.",
-      "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>.",
+      "A munkafolyamatok és a kötegelt feladatok a triggerek mellett találhatók: <strong>Admin</strong> → <strong>Automatizálás</strong>. Futtassa a munkafolyamatot a szerkesztőben a kiválasztott csapat lépéseihez tartozó mintakimenetek frissítéséhez.",
       "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
     ]
   },

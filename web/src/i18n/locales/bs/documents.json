@@ -156,7 +156,7 @@
         "Pritisnite <strong>Gotovo</strong>. Odmah ga vide pod <strong>Podijeljeno sa mnom</strong>; niko ne mora da ga odobri."
       ],
       "after": [
-        "Osoba koja može uređivati vaš dokument i dalje ne može da ga podijeli, premjesti, objavi ili obriše. Njene izmjene se čuvaju kao verzije pod njenim imenom, a vi ih objavljujete. Dijeljenje fascikle dijeli sve u njoj, uključujući ono što se kasnije doda. Podijeljeni dokumenti se ne pojavljuju u pretrazi druge osobe."
+        "Osoba koja može uređivati vaš dokument i dalje ne može da ga podijeli, premjesti, objavi ili obriše. Njene izmjene se čuvaju kao verzije pod njenim imenom, a vi ih objavljujete. Dijeljenje fascikle obuhvata i naknadno dodani sadržaj. Dijeljenjem upravljate u timu kojem dokument pripada. Primaoci vide samo dokumente i nazive fascikli kojima imaju pristup. Podijeljeni dokumenti se ne pojavljuju u pretrazi druge osobe."
       ]
     },
     "links": {

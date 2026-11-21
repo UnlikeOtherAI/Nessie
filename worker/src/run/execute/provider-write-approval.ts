@@ -60,7 +60,7 @@ const DESCRIBERS: Readonly<Record<string, (args: Record<string, unknown>) => Pro
   teams_chat_message_send: (args) => card('Send a Teams chat message as you', 'The people in the chat will see it',
     [`Chat: ${text(args.chatId)}`, '', text(args.text)]),
   teams_channel_message_send: (args) => card('Post in a Teams channel as you', 'Members of the channel will see it',
-    [`Channel: ${text(args.channelId)}`, ...(args.subject ? [`Subject: ${text(args.subject)}`] : []), '',
+    [`Team: ${text(args.teamId)}`, `Channel: ${text(args.channelId)}`, ...(args.subject ? [`Subject: ${text(args.subject)}`] : []), '',
       text(args.text)]),
   [SLACK_MESSAGE_POST_TOOL_ID]: (args) => card(args.threadId ? 'Reply in a Slack thread as you'
     : 'Post a Slack message as you', 'Everyone in the conversation will see it',

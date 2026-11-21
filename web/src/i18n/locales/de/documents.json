@@ -156,7 +156,7 @@
         "Drücken Sie <strong>Fertig</strong>. Sie sieht es sofort unter <strong>Mit mir geteilt</strong>; niemand muss es genehmigen."
       ],
       "after": [
-        "Wer Ihr Dokument bearbeiten kann, darf es trotzdem nicht teilen, verschieben, veröffentlichen oder löschen. Seine Änderungen werden als Versionen unter seinem Namen gespeichert, und Sie veröffentlichen sie. Das Teilen eines Ordners teilt alles darin, auch was später hinzukommt. Geteilte Dokumente erscheinen nicht in der Suche der anderen Person."
+        "Wer Ihr Dokument bearbeiten kann, darf es trotzdem nicht teilen, verschieben, veröffentlichen oder löschen. Seine Änderungen werden als Versionen unter seinem Namen gespeichert, und Sie veröffentlichen sie. Die Ordnerfreigabe gilt auch für später hinzugefügte Inhalte. Verwalten Sie die Freigabe im Team des Dokuments. Empfänger sehen nur Dokumente und Ordnernamen, auf die sie Zugriff haben. Geteilte Dokumente erscheinen nicht in der Suche der anderen Person."
       ]
     },
     "links": {

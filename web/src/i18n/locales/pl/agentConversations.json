@@ -6,10 +6,12 @@
       "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
-      "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem.",
+      "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
       "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
-      "Na kanale wpisz <strong>@</strong> i nazwę agenta."
+      "Na kanale wpisz <strong>@</strong> i nazwę agenta.",
+      "Aby zadzwonić do agenta, otwórz rozmowę z nim w wybranym zespole i użyj przycisku połączenia. Do zapisania transkrypcji potrzebne jest uprawnienie do publikowania w tej rozmowie.",
+      "W ulubionych zobaczysz osoby, agentów i pokoje, do których masz dostęp w wybranym zespole."
     ]
   },
   "start": {

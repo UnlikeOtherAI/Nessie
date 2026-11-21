@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createSseSessionLifetime } from '../src/realtime/sse-session-lifetime.js'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 import type { UserSseConnection } from '../src/realtime/notification-delivery.js'
 
@@ -14,7 +15,10 @@ for (const allowed of [true, false]) {
         end: () => { ended = true } },
     } as unknown as UserSseConnection
     const connections = new Set([connection])
-    const hydration = createConnectionHydration({ canReadTeam: async () => allowed,
+    const hydration = createConnectionHydration({
+      sessions: createSseSessionLifetime(new Set(), connections), canReadThread: async () => true,
+      canReadUserReplay: async () => true, resetConnectionGates: () => undefined,
+      canReadTeam: async () => allowed,
       userSseConnections: connections, threadSseConnections: new Set(), transport: {
         listThreadEvents: async () => [],
         listRealtimeEventsAfter: async (input) => {

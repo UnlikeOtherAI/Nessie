@@ -156,7 +156,7 @@
         "Pulsa <strong>Listo</strong>. Lo ve de inmediato en <strong>Compartidos conmigo</strong>; nadie tiene que aprobarlo."
       ],
       "after": [
-        "Quien puede editar tu documento todavía no puede compartirlo, moverlo, publicarlo ni eliminarlo. Sus cambios se guardan como versiones con su nombre, y tú las publicas. Compartir una carpeta comparte todo lo que contiene, incluido lo que se añada después. Los documentos compartidos no aparecen en la búsqueda de la otra persona."
+        "Quien puede editar tu documento todavía no puede compartirlo, moverlo, publicarlo ni eliminarlo. Sus cambios se guardan como versiones con su nombre, y tú las publicas. Al compartir una carpeta se incluyen las incorporaciones posteriores. Gestiona el acceso desde el equipo al que pertenece el documento. Los destinatarios solo ven los documentos y los nombres de las carpetas a los que tienen acceso. Los documentos compartidos no aparecen en la búsqueda de la otra persona."
       ]
     },
     "links": {

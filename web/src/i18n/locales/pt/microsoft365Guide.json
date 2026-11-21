@@ -46,7 +46,7 @@
   "approvals": {
     "title": "A Nessie pergunta antes de alterar seja o que for",
     "text": [
-      "Criar um evento no Outlook, enviar uma mensagem no Teams, publicar num canal, adicionar linhas e alterar células esperam a sua aprovação. O cartão mostra o que vai ser enviado ou escrito, e aprovar executa exatamente isso. Se recusar, ou o pedido expirar, nada é enviado nem alterado."
+      "Criar um evento no Outlook, enviar uma mensagem no Teams, publicar num canal, adicionar linhas e alterar células esperam a sua aprovação. O cartão mostra o que vai ser enviado ou escrito, e aprovar executa exatamente isso. Se recusar, ou o pedido expirar, nada é enviado nem alterado. Antes de aprovar uma publicação num canal do Teams, confirme no cartão a equipa e o canal de destino."
     ]
   },
   "words": {

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Team access for saved work and agent conversations",
+  "changes": [
+    "The workflow designer shows samples from a completed run in your selected team. Run the workflow again to refresh samples saved before this update.",
+    "New message lists people in your selected team. Favorites show people, agents and rooms you can access there.",
+    "Agents can recall preferences from your conversations. To change a private agent’s standing instructions, edit them on its page.",
+    "Voice calls use the agent instructions you can access. Saving a transcript checks that you can still post in the original conversation.",
+    "Document sharing checks access in the selected team, and open conversation streams recheck access before replaying missed updates.",
+    "Teams approval requests show the team and channel where the message will be sent, including requests already waiting for approval.",
+    "Pausing a document review also pauses queued reviews. A schedule can finish its last queued occurrence after its end date."
+  ]
+}

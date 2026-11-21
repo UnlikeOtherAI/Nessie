@@ -85,6 +85,8 @@ export type NativeShellMessage = {
   userPresence?: 'away' | 'offline' | 'online'
   userStatusEmoji?: string
   /** `nessie:voice-call-start`'s provisioning payload — see native-voice-call.ts. */
+  ownerKey?: string
+  generation?: string
   voiceCall?: unknown
   muted?: boolean
   teamAvatarUrl?: string

@@ -57,7 +57,7 @@
     "title": "Kjør, pause eller rett en utløser",
     "items": [
       "<strong>Kjør nå</strong> starter den med en gang. Trykk på utløserens navn for å åpne siden, der kjøringen vises under <strong>Nylige leveranser</strong>.",
-      "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den.",
+      "<strong>Pause</strong> stopper den til du trykker på <strong>Fortsett</strong>. <strong>Rediger</strong> endrer den. Når du setter en dokumentutløser på pause, starter ingen gjennomganger som ligger i kø. Når en tidsplan når den fastsatte sluttiden, kan den siste planlagte kjøringen fortsatt gjennomføres.",
       "En plan som er satt til å kjøre én gang, flyttes under <strong>Ferdig</strong> når tidspunktet er passert: én linje med når den kjørte og hvordan den endte. Trykk på linjen for å åpne den. For å kjøre den igjen, trykk på <strong>Rediger</strong> på siden og gi den et nytt tidspunkt; den havner da blant de aktive planene igjen.",
       "På en agents fane <strong>Utløsere</strong> vises alltid alle aktive utløsere, over de ferdige. Listen over ferdige er delt i sider; bytt side nederst. Under <strong>Automatisering</strong> viser filteret <strong>Ferdig</strong> dem for hele teamet.",
       "<strong>Slett utløser</strong> fjerner den for godt. En utløser som allerede har kjørt, kan ikke slettes; sett den på pause i stedet.",
@@ -82,7 +82,7 @@
       "En planlagt kjøring rapporterer ved avvik. Når det ikke er noe nytt, kan agenten avslutte uten å legge ut noe.",
       "Utløsere på din Personlige assistent er bare dine, og legger bare ut meldinger i din egen samtale med den.",
       "Innebygde agenter har ingen utløsere av seg selv; spør din Personlige assistent eller en av dine egne agenter i stedet.",
-      "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>.",
+      "Arbeidsflyter og batchjobber ligger ved siden av utløsere under <strong>Admin</strong> → <strong>Automatisering</strong>. Kjør arbeidsflyten i redigeringsverktøyet for å oppdatere eksemplene på trinnresultater for det valgte teamet.",
       "For samtaler, godkjenninger og stopp av en kjøring, se <conversations>å jobbe med en agent</conversations>."
     ]
   },

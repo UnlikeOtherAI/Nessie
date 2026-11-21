@@ -1,5 +1,7 @@
 import Foundation
 
+struct VoiceTranscriptLine: Codable { let speaker: String; let text: String; let atMs: Int }
+
 enum NessieVoiceApiError: Error {
     case http(status: Int, code: String?, message: String?)
 }
@@ -33,13 +35,18 @@ actor NessieVoiceApi {
     func releaseFirst() { firstReleased?.resume(); firstReleased = nil }
     func reports() -> [Sent] { sent }
 
-    func reportUsage(voiceSessionId: String, sequence: Int, ledgerSessionId: String,
-                     model: String, usage: [String: Any]?, complete: Bool) async throws {
-        if voiceSessionId == rejectedSession {
+    private var recordIds: [String] = []
+    func submitTranscript(voiceSessionId: String, lines: [VoiceTranscriptLine], durationMs: Int) async throws {
+        recordIds.append(voiceSessionId)
+    }
+    func records() -> [String] { recordIds }
+
+    func reportUsage(_ report: VoiceUsageEnvelope) async throws {
+        if report.voiceSessionId == rejectedSession {
             throw NessieVoiceApiError.http(status: 403, code: nil, message: nil)
         }
-        sent.append(Sent(voiceSessionId: voiceSessionId, ledgerSessionId: ledgerSessionId,
-                         sequence: sequence, complete: complete))
+        sent.append(Sent(voiceSessionId: report.voiceSessionId, ledgerSessionId: report.ledgerSessionId,
+                         sequence: report.sequence, complete: report.complete))
         if holdFirst {
             holdFirst = false
             firstEntered?.resume()
@@ -83,12 +90,15 @@ actor NessieVoiceApi {
         let old = VoiceUsageRelay(api: deniedApi, installationId: installation,
                                   voiceSessionId: "old-call", ledgerSessionId: "old-ledger", model: "voice")
         await old.record(["promptTokenCount": 5])
-        await old.finish()
+        let lines = [VoiceTranscriptLine(speaker: "user", text: "Hello", atMs: 0)]
+        await old.finish(lines: lines, durationMs: 1000)
         let newer = VoiceUsageRelay(api: deniedApi, installationId: installation,
                                     voiceSessionId: "new-call", ledgerSessionId: "new-ledger", model: "voice")
         await newer.retryPending()
         await newer.record(["promptTokenCount": 6])
-        await newer.finish()
+        await newer.finish(lines: lines, durationMs: 1000)
+        let recorded = await deniedApi.records()
+        precondition(recorded == ["new-call"], "a blocked call submitted its transcript")
         let later = await deniedApi.reports()
         precondition(later.map(\.voiceSessionId) == ["new-call", "new-call"],
                      "old denial blocked a new call")

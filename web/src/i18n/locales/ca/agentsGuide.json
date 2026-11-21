@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Digues-li què ha de fer",
     "items": [
-      "<strong>Instruccions</strong>, a la pestanya <strong>Quant a</strong>, és on comença cada execució. Explica per a què serveix l’agent, com ha de treballar i quan ha de preguntar. Es desen com el document <code>AGENTS.md</code> de l’agent.",
+      "<strong>Instruccions</strong>, a la pestanya <strong>Quant a</strong>, és on comença cada execució. Explica per a què serveix l’agent, com ha de treballar i quan ha de preguntar. Es desen com el document <code>AGENTS.md</code> de l’agent. Les preferències que l’agent aprèn durant una conversa queden a la memòria. Per canviar les instruccions permanents de l’agent, edita-les aquí.",
       "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: com parla l'agent amb les persones (tria un estil com <strong>Breu i directe</strong> i després edita la redacció) i la veu amb què parla en una trucada. El seu estil de treball es guarda a <code>personality.md</code>.",
       "<strong>Avançat</strong> → <strong>Documents</strong> és l’espai de documents propi de l’agent. Hi posa material de referència, i el llegeix quan treballa. Un document es pot compartir més restringidament que l’agent.",
       "Mantén els secrets fora de les instruccions i dels documents: qualsevol persona que pugui llegir els documents de l'agent els podrà llegir."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "La seva veu al telèfon",
-    "text": "<strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu telefònica</strong> tria el model i la veu amb què l’agent parla en una trucada telefònica. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>."
+    "text": "<strong>Quant a</strong> → <strong>Model</strong> → <strong>Més opcions</strong> → <strong>Veu telefònica</strong> tria el model i la veu amb què l’agent parla en una trucada telefònica. Els números de telèfon de l’equip es configuren a Clients; consulta <crm>números de telèfon i canals de clients</crm>. En una trucada amb un convidat, l’agent saluda qui truca sense fer servir les seves instruccions privades."
   },
   "model": {
     "title": "Tria el seu model",

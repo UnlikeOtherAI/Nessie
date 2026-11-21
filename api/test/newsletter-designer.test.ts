@@ -19,7 +19,7 @@ import Fastify, { type FastifyReply } from 'fastify'
 
 import { registerCommsNewsletterDesignerRoutes } from '../src/routes/comms/newsletter-designer.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { buildNewsletterDesignerPrompt, streamNewsletterDesignerChat } from '../src/services/newsletter-designer.js'
+import { buildNewsletterDesignerContext, streamNewsletterDesignerChat } from '../src/services/newsletter-designer.js'
 
 // The newsletter designer's chat (docs/standards/newsletter.md → "Agents"),
 // with a scripted model in place of a real one: what the model is shown, what
@@ -147,18 +147,18 @@ const canvasAfter = (operations: readonly NewsletterDesignerOperation[]): Newsle
   }, { document: email(), subject: 'New beans', previewText: '' })
 
 test('the model is shown the email with its block ids, its text as markup, and the pictures it may place', () => {
-  const prompt = buildNewsletterDesignerPrompt(request('shorter heading', {
+  const prompt = buildNewsletterDesignerContext(request('shorter heading', {
     pictures: [{ id: PICTURE, name: 'roastery "front".jpg' }],
   }))
-  assert.match(prompt, /^You are the newsletter designer\./)
+  assert.doesNotMatch(prompt, /You are the newsletter designer/)
   assert.match(prompt, /"id": "title"/)
   assert.match(prompt, /"text": "New \*\*beans\*\* are in\."/)
   assert.doesNotMatch(prompt, /<strong>|<p>/, 'the model reads markup, the form it answers in')
   assert.match(prompt, new RegExp(`- ${PICTURE}: "roastery \\\\"front\\\\"\\.jpg"`))
-  assert.match(buildNewsletterDesignerPrompt(request('x')), /## Pictures\nNone are listed\./)
+  assert.match(buildNewsletterDesignerContext(request('x')), /## Pictures\nNone are listed\./)
   assert.doesNotMatch(prompt, /Not made on the canvas/)
   // What the canvas could not make last turn is said once, for the model to correct.
-  const corrected = buildNewsletterDesignerPrompt(request('x', { notApplied: ['There is no block "cta". The blocks are: title, intro.'] }))
+  const corrected = buildNewsletterDesignerContext(request('x', { notApplied: ['There is no block "cta". The blocks are: title, intro.'] }))
   assert.match(corrected, /## Not made on the canvas\n[^\n]+\n- There is no block "cta"\./)
 })
 
@@ -180,6 +180,10 @@ test('a request in any language or spelling reaches the model as written, and it
       says('Warmer words, and a button to the menu under them.'),
     ])
     assert.deepEqual(sent[0]?.messages.at(-1), { role: 'user', content })
+    assert.equal(sent[0]?.messages[0]?.role, 'system')
+    assert.doesNotMatch(sent[0]?.messages[0]?.content ?? '', /New beans/)
+    assert.equal(sent[0]?.messages[1]?.role, 'user')
+    assert.match(sent[0]?.messages[1]?.content ?? '', /New beans/)
     assert.deepEqual((sent[0]?.tools as Array<{ function: { name: string } }>).map((tool) => tool.function.name),
       NEWSLETTER_DESIGNER_TOOL_NAMES)
     assert.equal(sent[0]?.model, 'test-chat-model')
@@ -409,5 +413,7 @@ runDatabaseTest('a member\'s request is streamed with the changes for the canvas
   assert.deepEqual(streamed.map((frame) => frame.event), ['tool_call.done', 'text.delta', 'done'])
   assert.deepEqual(streamed[0]?.data['args'], { op: 'update', id: 'title', props: { text: 'Říjen v pražírně' } })
   assert.equal(sent.length, 2)
-  assert.match(sent[0]?.messages[0]?.content ?? '', /October news from the roastery/)
+  assert.doesNotMatch(sent[0]?.messages[0]?.content ?? '', /October news from the roastery/)
+  assert.equal(sent[0]?.messages[1]?.role, 'user')
+  assert.match(sent[0]?.messages[1]?.content ?? '', /October news from the roastery/)
 })

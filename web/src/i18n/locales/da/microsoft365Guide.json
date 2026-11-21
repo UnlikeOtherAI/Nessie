@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie spørger, før noget ændres",
     "text": [
-      "At oprette en Outlook-begivenhed, sende en Teams-besked, skrive i en kanal, tilføje rækker og ændre celler venter hver især på din godkendelse. Kortet viser, hvad der bliver sendt eller skrevet, og godkendelsen udfører præcis det. Afviser du, eller udløber anmodningen, bliver intet sendt eller ændret."
+      "At oprette en Outlook-begivenhed, sende en Teams-besked, skrive i en kanal, tilføje rækker og ændre celler venter hver især på din godkendelse. Kortet viser, hvad der bliver sendt eller skrevet, og godkendelsen udfører præcis det. Afviser du, eller udløber anmodningen, bliver intet sendt eller ændret. Tjek både teamet og kanalen på kortet, før du godkender et opslag i en Teams-kanal."
     ]
   },
   "words": {

@@ -57,7 +57,7 @@
     "title": "Mexxi, ipawża jew issewwi trigger",
     "items": [
       "<strong>Mexxi issa</strong> jibdieh minnufih. Agħfas isem it-trigger biex tiftaħ il-paġna tiegħu, fejn it-tmexxija tidher taħt <strong>Kunsinni reċenti</strong>.",
-      "<strong>Ipawża</strong> iwaqqfu sakemm tagħfas <strong>Kompli</strong>. <strong>Editja</strong> ibiddlu.",
+      "<strong>Ipawża</strong> iwaqqfu sakemm tagħfas <strong>Kompli</strong>. <strong>Editja</strong> ibiddlu. Meta twaqqaf temporanjament grillu tad-dokumenti, ir-reviżjonijiet fil-kju ma jibdewx. Meta skeda tasal fi tmiemha fil-ħin stabbilit, l-aħħar xogħol skedat xorta jista’ jsir.",
       "Skeda stabbilita biex tmexxi darba biss tmur taħt <strong>Lest</strong> meta jgħaddi l-ħin tagħha: linja waħda b’meta mexxiet u kif spiċċat. Agħfas il-linja biex tiftaħha. Biex terġa’ tmexxiha, agħfas <strong>Editja</strong> fuq il-paġna tagħha u agħtiha ħin ġdid; terġa’ tmur fost l-iskedi attivi.",
       "Fit-tab <strong>Triggers</strong> ta’ aġent dejjem jidhru t-triggers li għadhom attivi kollha, fuq dawk lesti. Il-lista tal-lesti hija mqassma f’paġni; ibdel il-paġna fil-qiegħ. F’<strong>Awtomazzjonijiet</strong>, il-filtru <strong>Lest</strong> juri dawn għat-tim kollu.",
       "<strong>Ħassar trigger</strong> jneħħih għal dejjem. Trigger li diġà mexa ma jistax jitħassar; ipawżah minflok.",
@@ -82,7 +82,7 @@
       "Tmexxija skedata tirrapporta biss meta jkun hemm eċċezzjoni. Meta ma jkun hemm xejn ġdid, l-aġent jista’ jispiċċa mingħajr ma jippubblika.",
       "Triggers fuq l-Assistent Personali tiegħek huma tiegħek biss u jippubblikaw biss fil-konversazzjoni tiegħek magħhom.",
       "L-aġenti integrati ma għandhom l-ebda trigger tagħhom stess; staqsi lill-Personal Assistant tiegħek jew lil wieħed mill-aġenti tiegħek minflok.",
-      "Workflows u xogħlijiet fuq batch jinsabu flimkien mat-triggers f’<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>.",
+      "Workflows u xogħlijiet fuq batch jinsabu flimkien mat-triggers f’<strong>Amministrazzjoni</strong> → <strong>Awtomazzjonijiet</strong>. Ħaddem il-fluss tax-xogħol fl-editur biex taġġorna l-eżempji tar-riżultati tal-passi għat-tim magħżul.",
       "Għal konversazzjonijiet, approvazzjonijiet u biex twaqqaf tmexxija, ara <conversations>taħdem ma’ aġent</conversations>."
     ]
   },

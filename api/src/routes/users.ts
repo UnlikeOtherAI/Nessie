@@ -29,7 +29,7 @@ import {
   createUserForOrganization,
   getOrganizationMembership,
   getOrganizationUserRecord,
-  listUsersForOrganization,
+  listLocalUsersForTeam,
   toMemberDirectoryView,
   UoaIdentityMappingError,
 } from '../services/users.js'
@@ -55,7 +55,7 @@ export const registerUserRoutes = (
   } = deps
 
   /**
-   * The organisation's people directory. Any authenticated member may read it,
+   * The selected team's people directory. Any authenticated member may read it,
    * because every doorway that addresses a person — the DM `+` picker, the
    * sidebar, search, @mentions, project and watcher pickers — is built on it.
    * The response is shaped by the caller's role: an owner or admin receives the
@@ -111,7 +111,7 @@ export const registerUserRoutes = (
       }
     }
 
-    const users = await listUsersForOrganization(prisma, organizationId)
+    const users = await listLocalUsersForTeam(prisma, organizationId, selectedTeamIdOf(actorContext.tenant))
     return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
   })
 
@@ -322,11 +322,8 @@ export const registerUserRoutes = (
    * fetch it directly; the API resolves the caller-visible UOA subject and
    * streams the bytes back.
    *
-   * Any authenticated actor may read any avatar in their own organization —
-   * avatars render everywhere, and the `ProductAccountLink` lookup is already
-   * organization-scoped. A user who never linked (or a deployment with no UOA)
-   * is a 404, which the client treats as "no such source" and falls through to
-   * its provider/Gravatar/initials chain.
+   * A member can load an avatar for a person in their selected team. An
+   * unavailable image answers as missing so the client can use its fallback.
    */
   app.get('/api/users/:userId/avatar', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -335,11 +332,6 @@ export const registerUserRoutes = (
     }
 
     const { userId } = request.params as { userId: string }
-    const uoaSub = await resolveUoaAvatarSubject(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      userId,
-    })
-
     let image = null
     try {
       const identity = actorContext.actionContext.uoaIdentity
@@ -356,6 +348,11 @@ export const registerUserRoutes = (
             await withUoaRosterSubjectAssertion(target, identity, { assuranceResolver: deps.uoaAssuranceResolver }))
         }
       } else {
+        const uoaSub = await resolveUoaAvatarSubject(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          userId,
+        })
         image = uoaSub ? await fetchUoaUserAvatar(uoaSub) : null
       }
     } catch (error) {

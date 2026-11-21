@@ -9,7 +9,7 @@ import { authorizeContextSources, currentContextSourceReceipt } from './context-
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { createRunContextController, contextViewDescriptor } from './context-controller.js'
 import { ContextDurabilityError, holdContextExecutor, readContextEvidence, readContextView, retainContextEvidence } from './context-state-store.js'
-import { decodeCrashArchive, encodeCrashState } from './crash-state-codec.js'
+import { checkpointPurpose, decodeCrashState, encodeCrashState } from './crash-state-codec.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import type { RunInference } from './run-inference.js'
@@ -41,7 +41,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     })), sourceReceipts: protectedReceipts } })
   const row = await deps.prisma.runWorkerContext.findUnique({
     where: { runId_workerKey: { runId: parent.run.id, workerKey: contextKey } } })
-  const resumed = row?.crashArchive ? await decodeCrashArchive(row.crashArchive) : row?.crashState
+  const purpose = checkpointPurpose(parent.run.id, contextKey)
+  const resumed = await decodeCrashState(row?.crashState, row?.crashArchive, purpose, deps.atRestEncryptionKeyRing)
   const resume = resumed == null ? null : resumed as unknown as LoopResumeState
   if (resume && (!Array.isArray(resume.messages) || !Array.isArray(resume.invocations))) {
     throw new ContextDurabilityError('Worker checkpoint is unreadable')
@@ -50,7 +51,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
   const onCheckpoint = async (state: LoopResumeState): Promise<void> => {
     const bytes = Buffer.byteLength(JSON.stringify(state), 'utf8')
     if (bytes > INLINE_CRASH_BYTES) throw new ContextDurabilityError('Worker checkpoint exceeds its durable allowance')
-    const encoded = await encodeCrashState(state)
+    const encoded = await encodeCrashState(state, purpose, deps.atRestEncryptionKeyRing)
     await deps.prisma.$transaction(async tx => {
       await holdContextExecutor(tx, parent.run.id)
       const others = await tx.runWorkerContext.aggregate({ where: { runId: parent.run.id,
@@ -59,8 +60,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
         throw new ContextDurabilityError('Inline worker checkpoints exceed their aggregate allowance')
       }
       const data = { crashBytes: bytes,
-        crashState: encoded.json ? JSON.parse(encoded.json) as Prisma.InputJsonValue : Prisma.DbNull,
-        crashArchive: encoded.archive ? Buffer.from(encoded.archive) : null }
+        crashState: Prisma.DbNull,
+        crashArchive: encoded }
       await tx.runWorkerContext.upsert({ where: { runId_workerKey: { runId: parent.run.id, workerKey: contextKey } },
         create: { runId: parent.run.id, workerKey: contextKey, ...data }, update: data })
     })

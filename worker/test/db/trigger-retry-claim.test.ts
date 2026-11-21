@@ -10,6 +10,8 @@ import {
   retryFailedTriggerDeliveries,
 } from '../../src/control/trigger-delivery-retry.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
+import { revalidateScheduledTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
+import type { RunContext } from '../../src/run/execute/types.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { assertGlobalQueuesQuiet } from './support.js'
 
@@ -367,6 +369,19 @@ runDatabaseTest('a scheduled delivery retry owns its occurrence and preserves ca
           1,
           `${schedule.name} delivery retry created exactly one kickoff`,
         )
+
+        if (schedule.name === 'final interval') {
+          const run = await prisma.run.findFirstOrThrow({ where: { triggerId: seed.triggerId } })
+          const context = {
+            agent: { id: run.agentId }, channel: { organizationId: seed.organizationId }, run,
+          } as RunContext
+          assert.equal(await revalidateScheduledTriggerRunAdmission(prisma, context), 'admitted')
+          await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: false } })
+          assert.equal(await revalidateScheduledTriggerRunAdmission(prisma, context), 'cancelled')
+          await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { enabled: true } })
+          await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId, agentId: run.agentId } })
+          assert.equal(await revalidateScheduledTriggerRunAdmission(prisma, context), 'cancelled')
+        }
 
         // A later scheduler sweep must see the settled cadence, never a
         // synthetic retry occurrence one minute after the original fire.

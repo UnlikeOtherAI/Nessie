@@ -6,10 +6,12 @@
       "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
-      "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent.",
+      "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
       "På agentens side: <strong>Åpne samtale</strong>.",
-      "I en kanal skriver du <strong>@</strong> og agentens navn."
+      "I en kanal skriver du <strong>@</strong> og agentens navn.",
+      "For å ringe en agent åpner du samtalen med agenten i det valgte teamet og bruker ringeknappen. Du må ha lov til å skrive i samtalen for å lagre utskriften der.",
+      "Favorittene dine viser personer, agenter og rom du har tilgang til i det valgte teamet."
     ]
   },
   "start": {

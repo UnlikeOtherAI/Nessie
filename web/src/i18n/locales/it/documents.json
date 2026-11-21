@@ -156,7 +156,7 @@
         "Premi <strong>Fine</strong>. Lo vedono subito in <strong>Condivisi con me</strong>; nessuno deve approvarlo."
       ],
       "after": [
-        "Chi può modificare il tuo documento non può comunque condividerlo, spostarlo, pubblicarlo o eliminarlo. Le sue modifiche vengono salvate come versioni con il suo nome, e sei tu a pubblicarle. Condividere una cartella condivide tutto ciò che contiene, comprese le aggiunte future. I documenti condivisi non compaiono nella ricerca dell’altra persona."
+        "Chi può modificare il tuo documento non può comunque condividerlo, spostarlo, pubblicarlo o eliminarlo. Le sue modifiche vengono salvate come versioni con il suo nome, e sei tu a pubblicarle. La condivisione di una cartella comprende anche gli elementi aggiunti in seguito. Gestisci la condivisione nel team del documento. I destinatari vedono solo i documenti e i nomi delle cartelle a cui hanno accesso. I documenti condivisi non compaiono nella ricerca dell’altra persona."
       ]
     },
     "links": {

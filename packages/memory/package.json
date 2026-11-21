@@ -15,6 +15,7 @@
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance.test.ts test/remember-connection.test.ts",
+    "test:agent-data-boundaries": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/consolidation-writes.test.ts test/consolidate.test.ts",
     "test:memory-outcomes": "node --test --test-concurrency=1 --import tsx test/recalls.test.ts test/consolidate.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },

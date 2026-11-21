@@ -14,6 +14,7 @@ import {
   isAgentCoreDocumentPage,
   isSpaceInViewerTeam,
   loadSpaceViewer,
+  pageAncestorPaths,
   viewerHoldsPageShare,
   type KnowledgePageRecord,
   type KnowledgePageVersionRecord,
@@ -351,7 +352,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     mode: 'read' | 'write',
     reply: FastifyReply,
     publishedProjection = false,
-  ): Promise<boolean> => {
+  ): Promise<KnowledgeSpaceRecord | false> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
     if (!space) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
@@ -375,9 +376,9 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     // reaches past it: the basis check runs for a grantee exactly as it does
     // for a member, which is why an `edit` grant cannot open a version the
     // recipient could not already have been shown.
-    if (await canReadPageVersion(viewer, page)) return true
+    if (await canReadPageVersion(viewer, page)) return space
     if (mode === 'read' && publishedProjection
-      && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return true
+      && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return space
     denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }
@@ -456,6 +457,12 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     return readablePageTree(readable.filter((page): page is KnowledgePageRecord => page !== null))
   }
 
+  const projectPageParent = async (page: KnowledgePageRecord, space: KnowledgeSpaceRecord, viewer: SpaceViewer) => {
+    if (!page.parentPageId || canReadSpace(space, viewer)) return page
+    const paths = await pageAncestorPaths(prisma, { organizationId: page.organizationId, pageIds: [page.id], viewer })
+    return { ...page, parentPageId: paths.get(page.id)?.at(-1)?.id ?? null }
+  }
+
   return {
     provider,
     buildViewer,
@@ -469,6 +476,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     // second way that can be true. Never a substitute for `accessPageSpace` —
     // it answers only the share half and enforces nothing.
     pageShareAllows,
+    projectPageParent,
     canReadVersion,
     canReadPageVersionsWithViewer,
     requirePageOwnerWrite,

@@ -135,12 +135,11 @@ export const loadEmailConversationContext = async (
     `Subject: ${conversation.subject}`,
     '',
     rendered,
-    '',
-    input.responseMode === 'external_draft'
-      ? 'Return only a proposed email reply under the authorized agent instructions. You cannot send email here. '
-        + 'Nessie will require the mailbox owner to review the exact recipients and draft before sending.'
-      : 'To answer them, call `email_send` — replying to this conversation needs only '
-        + '`text`. Writing a chat message here does not send email.',
+    ...(input.responseMode === 'external_draft' ? [
+      '',
+      'Return only a proposed email reply under the authorized agent instructions. You cannot send email here. '
+        + 'Nessie will require the mailbox owner to review the exact recipients and draft before sending.',
+    ] : []),
   ].join('\n')
 
   return {

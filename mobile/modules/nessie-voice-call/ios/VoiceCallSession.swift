@@ -70,7 +70,7 @@ final class VoiceCallSession: AgentCallSession {
         usage = relay
         await relay.retryPending()
         if await relay.hasPersistenceFailure() {
-            usagePersistenceError = "Saved call usage could not be read on this device. Restore storage before another call."
+            usagePersistenceError = VoiceCallError.usageOutboxUnreadable.localizedDescription
             throw VoiceCallError.usageOutboxUnreadable
         }
         handoff = VoiceAssistantHandoff(api: api, voiceSessionId: session.voiceSessionId)
@@ -162,12 +162,16 @@ final class VoiceCallSession: AgentCallSession {
             // completion marker races the last turn's spend.
             await usageChain?.value
             usageChain = nil
-            await usage?.finish()
+            await usage?.finish(lines: collector.lines, durationMs: elapsed)
             if await usage?.hasPersistenceFailure() == true {
-                usagePersistenceError = "Call usage could not be saved on this device. Free storage before another call."
+                usagePersistenceError = VoiceCallError.usageOutboxWriteFailed.localizedDescription
                 onChange?()
             }
-            await submitRecord(session: session, durationMs: elapsed)
+            if collector.lines.isEmpty {
+                do {
+                    try await api.endSession(session.voiceSessionId)
+                } catch { VoiceLog.failure("call end could not be delivered") }
+            }
         }
         usage = nil
         credential = nil
@@ -238,7 +242,7 @@ final class VoiceCallSession: AgentCallSession {
                 await previous?.value
                 await relay?.record(metadata)
                 if await relay?.hasPersistenceFailure() == true {
-                    self.onSessionEnded?(.failed("Call usage could not be saved on this device. Free storage before another call."))
+                    self.onSessionEnded?(.failed(VoiceCallError.usageOutboxWriteFailed.localizedDescription))
                 }
             }
         case .failed(let message):
@@ -247,25 +251,6 @@ final class VoiceCallSession: AgentCallSession {
             // A socket that closed for good after the call was up is the
             // conversation ending, not a failure to report as one.
             onSessionEnded?(.remoteEnded)
-        }
-    }
-
-    private func submitRecord(session: VoiceSessionCredential, durationMs: Int) async {
-        let lines = collector.lines
-        do {
-            if lines.isEmpty {
-                try await api.endSession(session.voiceSessionId)
-            } else {
-                try await api.submitTranscript(
-                    voiceSessionId: session.voiceSessionId,
-                    lines: lines,
-                    durationMs: durationMs
-                )
-            }
-        } catch {
-            // The call is over either way. A record that could not be written
-            // is worth a diagnostic, never holding the hang-up.
-            VoiceLog.failure("call record not written: \(error.localizedDescription)")
         }
     }
 
@@ -302,12 +287,15 @@ final class VoiceCallSession: AgentCallSession {
 
 enum VoiceCallError: LocalizedError {
     case usageOutboxUnreadable
+    case usageOutboxWriteFailed
     case microphoneDenied
 
     var errorDescription: String? {
         switch self {
         case .usageOutboxUnreadable:
             return "Saved call usage could not be read on this device. Restore storage before another call."
+        case .usageOutboxWriteFailed:
+            return "Call usage could not be saved on this device. Free storage before another call."
         case .microphoneDenied:
             return "Nessie needs the microphone to call your assistant. "
                 + "Turn it on in Settings › Nessie."

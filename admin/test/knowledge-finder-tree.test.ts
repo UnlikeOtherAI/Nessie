@@ -18,8 +18,11 @@ test('Knowledge Finder exposes Tree, Columns and List views', () => {
   assert.match(view, /case 'full':\n      return 'list'/)
   assert.match(documents, /view === 'tree'/)
   assert.match(documents, /<FinderTreePane/)
-  assert.match(documents,
-    /const scopeReadUnavailable = scopedReadUnresolved \|\| \(!orgScope && knowledge.spacesLoadFailed\)/)
+  assert.ok(documents.includes(
+    'const scopeReadUnavailable = (knowledge.pagesLoadFailed && Boolean(selectedSpaceId) && !knowledge.selectedSpace)'
+    + '\n    || scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)',
+  ))
+  assert.match(documents, /scopeReadUnavailable \? \(\s*<FinderScopeReadState query=\{pagesQuery\}/)
   assert.match(documents, /const treeView = !scopeReadUnavailable && view === 'tree' && !single\n/)
   assert.doesNotMatch(documents, /view === 'tree'[^?]+!agentsDirectoryOpen/)
   assert.match(readSource('../src/components/features/knowledge/finder/FinderTreePane.tsx'), /<FinderTreeDetail/)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isKnowledgeAncestorPath, knowledgeDocumentPath, readKnowledgeDocumentPath } from '../src/navigation/knowledge-document-path'
+import { isKnowledgeAncestorPath, knowledgeDocumentPath, knowledgeItemTarget, readKnowledgeDocumentPath } from '../src/navigation/knowledge-document-path'
 import { surfaceScreen } from '../src/navigation/surface-lookup'
 import { ownsKnowledgeDocumentStage } from '../src/navigation/knowledge-document-path'
 
@@ -47,4 +47,13 @@ test('retained Knowledge directories cannot claim a selected document from its a
   ]) {
     assert.equal(ownsKnowledgeDocumentStage(path), true)
   }
+})
+
+test('an item link identifies only the requested document in the Finder and its standalone window', () => {
+  const target = { pageId: 'leaf', spaceId: 'space' }
+  assert.deepEqual(knowledgeItemTarget('/knowledge-base/spaces/space/items/leaf'), target)
+  assert.deepEqual(knowledgeItemTarget('/knowledge-base/spaces/space/items/old-parent/leaf'), target)
+  assert.deepEqual(knowledgeItemTarget('/documents/space/leaf'), target)
+  assert.equal(knowledgeItemTarget('/knowledge-base/shared-with-me'), undefined)
+  assert.equal(knowledgeItemTarget('/knowledge-base/spaces/space'), undefined)
 })

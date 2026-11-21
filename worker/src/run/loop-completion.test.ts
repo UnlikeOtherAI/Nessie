@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
+import { mapMessagesToResponses } from '@nessie/runtime/responses-input'
 
 import { MAX_REVIEWS_WITHOUT_WORK, resolveLoopCompletion } from './loop-completion.js'
 
@@ -50,6 +51,12 @@ test('a run that only re-answers is reviewed up to the limit in a row, then publ
   // Each rejection left the answer and the reviewer's reason for the run to act on.
   assert.equal(run.messages.filter((message) => message.role === 'assistant').length, MAX_REVIEWS_WITHOUT_WORK)
   assert.equal(run.messages.filter((message) => message.role === 'system').length, MAX_REVIEWS_WITHOUT_WORK)
+  const wire = mapMessagesToResponses(run.messages, { vision: false })
+  const comments = wire.input.filter(item => 'role' in item && item.role === 'user')
+  assert.equal(comments.length, MAX_REVIEWS_WITHOUT_WORK)
+  assert.match(JSON.stringify(comments), /Ještě to není hotové/)
+  assert.doesNotMatch(JSON.stringify(wire.input.filter(item => 'role' in item && item.role === 'developer')),
+    /Ještě to není hotové/)
 
   const last = await run.step(answer('fakt to nejde, potřebuju přístup od admina'))
   assert.deepEqual(last, { kind: 'finish', text: 'fakt to nejde, potřebuju přístup od admina' })

@@ -46,7 +46,7 @@
   "approvals": {
     "title": "Nessie bertanya sebelum ada yang berubah",
     "text": [
-      "Membuat acara Outlook, mengirim pesan Teams, memposting di saluran, menambahkan baris, dan mengubah sel masing-masing menunggu persetujuan Anda. Kartu menunjukkan apa yang akan dikirim atau ditulis, dan persetujuan menjalankan persis itu. Jika Anda menolak, atau permintaan kedaluwarsa, tidak ada yang dikirim atau diubah."
+      "Membuat acara Outlook, mengirim pesan Teams, memposting di saluran, menambahkan baris, dan mengubah sel masing-masing menunggu persetujuan Anda. Kartu menunjukkan apa yang akan dikirim atau ditulis, dan persetujuan menjalankan persis itu. Jika Anda menolak, atau permintaan kedaluwarsa, tidak ada yang dikirim atau diubah. Sebelum menyetujui kiriman di kanal Teams, periksa tim dan kanal tujuan pada kartu persetujuan."
     ]
   },
   "words": {

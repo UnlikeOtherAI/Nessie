@@ -306,7 +306,7 @@ const originalVoiceIdentity = (session: VoiceSession) => UoaSessionIdentitySchem
 })
 
 /**
- * Loads a call whose record has not been written yet.
+ * Loads the caller’s session for a transcript submission. The route checks its thread before revealing a prior record.
  *
  * Deliberately accepts an *ended* call, not only a live one. A client that
  * died mid-call submits its transcript on a later launch, and a call can also
@@ -327,13 +327,6 @@ export const requireRecordableSession = async (
   })
   if (!session) {
     throw new VoiceSessionError('VOICE_SESSION_NOT_FOUND', 'Call not found.', 404)
-  }
-  if (session.transcriptMessageId) {
-    throw new VoiceSessionError(
-      'VOICE_TRANSCRIPT_ALREADY_RECORDED',
-      'This call already has a record.',
-      409,
-    )
   }
   return session
 }

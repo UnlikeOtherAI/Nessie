@@ -154,5 +154,9 @@
   {
     "migration": "20261108003000_executor_private_assignment_subject_authority",
     "reason": "Drain old API and worker replicas before replacing UUID-only private-computer assignment authority. Previous writers omit the required UOA subject pin and previous readers ignore invalidation, so both generations must not serve across the authority cutover."
+  },
+  {
+    "migration": "20261120170000_installation_step_samples",
+    "reason": "This release seals run and inline-worker checkpoints. Drain the previous API and worker generation before migration so an older worker cannot claim a run with an unreadable checkpoint."
   }
 ]

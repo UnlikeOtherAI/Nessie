@@ -26,8 +26,6 @@ export const loadOutcomeJobPromptFacts = async (
     `Suggested effort: ${proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD; `}`
       + `${proposal.budget.maxTokens === undefined ? '' : `${proposal.budget.maxTokens} tokens; `}`
       + `${proposal.budget.maxToolCalls === undefined ? '' : `${proposal.budget.maxToolCalls} tool calls`}.`,
-    'Judge each action against this agreed scope and the live permission for its resource. '
-      + 'Ask for a focused revision before a material scope, audience, destination change. Effort targets are suggestions; continue authorized work needed to finish.',
   ].join('\n') : null
   return {
     hasStart: toolIds.has('outcome_job_start'), hasOpen: toolIds.has('outcome_job_open'),
@@ -51,7 +49,8 @@ export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string
   facts.hasOpen ? 'On a later human request to continue, revise, inspect or save a job in '
     + 'this conversation, use outcome_job_open first. It lists still-readable jobs or attaches the exact '
     + 'job to this run; use the selected id for subsequent job tools. Do not create a duplicate job.' : '',
-  facts.agreedScope ?? '',
+  facts.agreedScope ? 'Use the supplied approved job scope and the live permission for each resource. '
+    + 'Ask for a revision before changing scope, audience or destination. Effort targets are suggestions.' : '',
   facts.hasDiscover ? 'Use outcome_job_discover for the requester’s entitled systems, '
     + 'existing agents and eligible curated model profiles before designing setup. It is a read only.' : '',
   facts.hasDesign ? 'Use outcome_job_design for a bounded Agent Designer proposal when '

@@ -340,6 +340,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     const state = await harnessed.crashCheckpoint.loadCrashCheckpoint(
       pipeline.prisma,
       seeded.runId,
+      pipeline.deps.atRestEncryptionKeyRing,
     )
     assert.notEqual(state, null, 'the checkpoint the successor resumes from is durable')
     assert.ok((state?.iterations ?? 0) >= 1)

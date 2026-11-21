@@ -137,7 +137,7 @@
   "instructions": {
     "title": "Inis dó cad is gá a dhéanamh",
     "items": [
-      "Is anseo a thosaíonn gach rith <strong>Treoracha</strong>, ar an gcluaisín <strong>Faoi</strong>. Abair cad is ea an gníomhaire, conas ba chóir dó oibriú agus cathain ba chóir dó fiafraí. Sábháiltear iad mar dhoiciméad <code>AGENTS.md</code> an ghníomhaire.",
+      "Is anseo a thosaíonn gach rith <strong>Treoracha</strong>, ar an gcluaisín <strong>Faoi</strong>. Abair cad is ea an gníomhaire, conas ba chóir dó oibriú agus cathain ba chóir dó fiafraí. Sábháiltear iad mar dhoiciméad <code>AGENTS.md</code> an ghníomhaire. Fanann na sainroghanna a fhoghlaimíonn an gníomhaire ó chomhrá ina chuimhne. Chun a chuid treoracha buana a athrú, cuir in eagar anseo iad.",
       "Tá <strong>Tuilleadh roghanna</strong> faoi na treoracha, agus ann <strong>Guth agus modh</strong>: conas a labhraíonn an gníomhaire le daoine (roghnaigh stíl, mar <strong>Gonta agus díreach</strong>, agus cuir an focal in eagar ansin) agus an guth a labhraíonn sé i nglao. Coinnítear a stíl oibre i <code>personality.md</code>.",
       "<strong>Ardchéimnithe</strong> → <strong>Doiciméid</strong> is spás doiciméad féin an ghníomhaire. Cuir ábhar tagartha ann, agus léann sé é agus é ag obair. Is féidir doiciméad a roinnt níos cúinge ná an gníomhaire féin.",
       "Coinnigh rúin amach as treoracha agus doiciméid: is féidir le gach duine atá in ann doiciméid an ghníomhaire a léamh iad a léamh."
@@ -181,7 +181,7 @@
   },
   "phone": {
     "title": "A ghuth ar an bhfón",
-    "text": "<strong>Faoi</strong> → <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong> → <strong>Guth teileafóin</strong> roghnaíonn an tsamhail agus an guth a labhraíonn an gníomhaire i nglao fóin. Socraítear uimhreacha teileafóin na foirne féin i Clients; féach <crm>uimhreacha teileafóin agus cainéil custaiméirí</crm>."
+    "text": "<strong>Faoi</strong> → <strong>Samhail</strong> → <strong>Tuilleadh roghanna</strong> → <strong>Guth teileafóin</strong> roghnaíonn an tsamhail agus an guth a labhraíonn an gníomhaire i nglao fóin. Socraítear uimhreacha teileafóin na foirne féin i Clients; féach <crm>uimhreacha teileafóin agus cainéil custaiméirí</crm>. Ar ghlao le haoi, cuireann an gníomhaire fáilte roimh an nglaoiteoir gan a chuid treoracha príobháideacha a úsáid."
   },
   "model": {
     "title": "Roghnaigh a shamhail",

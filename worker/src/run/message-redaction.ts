@@ -1,4 +1,6 @@
 import type { ProviderMessage } from '@nessie/runtime'
+import { decodeClientsReplyToken } from '@nessie/team-admin'
+import { isSecretKey } from '@nessie/mcp-manage'
 import { isDeepStrictEqual } from 'node:util'
 import { decodeProviderToolArguments, redactDetectedSecrets, ResponsesReplayItemsSchema } from '@nessie/schemas'
 import { retainProviderInputComponent } from './execute/provenanced-provider-input.js'
@@ -21,7 +23,16 @@ const redactArgumentStrings = (value: unknown): unknown => {
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value as Record<string, unknown>)
-        .map(([key, nested]) => [key, redactArgumentStrings(nested)]),
+        .map(([key, nested]) => {
+          // Reply receipts and reference fields are tool inputs in their own
+          // right. Their contents still go through the normal value scanner.
+          const reference = /(?:refs?|references?)$/i.test(key)
+            || (key === 'replyToken' && decodeClientsReplyToken(nested) !== null)
+          const credential = isSecretKey(key) || /^(?:pwd|passwd|bearer)$/i.test(key)
+          const control = typeof nested === 'boolean' || (typeof nested === 'number' && /tokens$/i.test(key))
+          return [key, !reference && !control && credential && nested != null
+            ? '[REDACTED]' : redactArgumentStrings(nested)]
+        }),
     )
   }
   return value
