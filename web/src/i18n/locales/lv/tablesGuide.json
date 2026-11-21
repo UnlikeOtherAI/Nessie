@@ -34,7 +34,7 @@
         "Zem <strong>Kur ir saraksts?</strong> izvēlieties <strong>Augšupielādēt failu</strong> CSV vai Excel failam vai <strong>Izvēlēties no Dokumentiem</strong>. Excel failam ar vairākām lapām zem <strong>Kura lapa?</strong> izvēlieties vienu.",
         "Zem <strong>Pārbaudiet kolonnas</strong> apskatiet katru kolonnu: vai to iekļaut, tās nosaukumu un tipu, ar trim paraugvērtībām. Nessie pēc vērtībām iesaka tipu un paskaidro, kāpēc, piemēram: „Visas vērtības ir datumi, tāpēc to var kārtot pēc datuma.“ Labojiet to, kas nav pareizi. <strong>Iekļaut visas</strong>, <strong>Neiekļaut nevienu</strong> un <strong>Atrast kolonnu</strong> palīdz plašiem failiem. Ja failam nav virsrakstu rindas, izslēdziet <strong>Pirmā rinda ir virsraksti</strong>. Tad pirmā rinda tiek importēta kā rinda, un kolonnas sauc Kolonna 1, Kolonna 2 un tā tālāk, līdz tās pārdēvējat.",
         "Ievadiet <strong>Tabulas nosaukumu</strong>, izvēlieties, kas to var redzēt un mainīt, un nospiediet <strong>Importēt</strong>.",
-        "Imports notiek fonā. Varat aiziet no lapas; tas turpinās."
+        "Importēšanas laikā varat aiziet no lapas. Ja zaudēsiet piekļuvi komandai, importēšana tiks pārtraukta. Jau importētās rindas paliks tabulā."
       ],
       "after": [
         "Kad tas ir pabeigts, Nessie saka, cik rindu importēts. Rindas ar vērtību, kas neietilpst savā kolonnā, tiek izlaistas: <strong>Skatīt iemeslu</strong> uzskaita katru ar iemeslu, bet <strong>Lejupielādēt izlaistās rindas</strong> dod tās failā labošanai.",

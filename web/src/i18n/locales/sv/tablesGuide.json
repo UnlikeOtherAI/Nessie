@@ -34,7 +34,7 @@
         "Under <strong>Var finns listan?</strong> väljer du <strong>Ladda upp en fil</strong> för en CSV- eller Excel-fil, eller <strong>Välj från Dokument</strong>. För en Excel-fil med flera blad väljer du ett under <strong>Vilket blad?</strong>.",
         "Under <strong>Kontrollera kolumnerna</strong> går du igenom varje kolumn: om den ska tas med, dess namn och typ, med tre exempelvärden. Nessie föreslår en typ utifrån värdena och förklarar varför, till exempel ”Alla värden är datum, så de kan sorteras efter datum.” Ändra det som är fel. <strong>Inkludera alla</strong>, <strong>Inkludera inga</strong> och <strong>Hitta en kolumn</strong> hjälper till med breda filer. Om filen saknar rubrikrad stänger du av <strong>Första raden är rubrikerna</strong>. Den första raden importeras då som en rad, och kolumnerna heter Kolumn 1, Kolumn 2 och så vidare tills du byter namn på dem.",
         "Ange <strong>Tabellnamn</strong>, välj vem som kan se och ändra den och tryck på <strong>Importera</strong>.",
-        "Importen körs i bakgrunden. Du kan lämna sidan; den fortsätter ändå."
+        "Du kan lämna sidan medan importen pågår. Om du förlorar åtkomsten till teamet stoppas importen. Rader som redan har importerats finns kvar i tabellen."
       ],
       "after": [
         "När den är klar säger Nessie hur många rader som importerades. Rader med ett värde som inte fick plats i sin kolumn hoppas över: <strong>Visa varför</strong> listar var och en med skälet, och <strong>Ladda ner de överhoppade raderna</strong> ger dem som en fil att rätta.",

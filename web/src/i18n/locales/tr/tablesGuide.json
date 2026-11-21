@@ -34,7 +34,7 @@
         "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
         "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır.",
         "<strong>Tablo adı</strong>nı yazın, kimlerin görebileceğini ve değiştirebileceğini seçin ve <strong>İçe aktar</strong>’a basın.",
-        "İçe aktarma arka planda çalışır. Sayfadan ayrılabilirsiniz; devam eder."
+        "İçe aktarma sürerken sayfadan ayrılabilirsiniz. Ekibe erişiminizi kaybederseniz içe aktarma durur. O ana kadar içe aktarılan satırlar tabloda kalır."
       ],
       "after": [
         "Bitince Nessie kaç satırın içe aktarıldığını söyler. Değeri sütununa sığmayan satırlar atlanır: <strong>Nedenini gör</strong> her birini nedeniyle listeler, <strong>Atlanan satırları indir</strong> ise düzeltmeniz için bunları bir dosya olarak verir.",

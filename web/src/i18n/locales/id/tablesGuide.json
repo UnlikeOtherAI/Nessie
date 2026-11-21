@@ -34,7 +34,7 @@
         "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
         "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya.",
         "Isi <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan <strong>Impor</strong>.",
-        "Impor berjalan di latar belakang. Anda dapat meninggalkan halaman; proses tetap berjalan."
+        "Anda dapat meninggalkan halaman selama impor berlangsung. Jika Anda kehilangan akses ke tim, impor akan berhenti. Baris yang sudah diimpor tetap ada di tabel."
       ],
       "after": [
         "Setelah selesai, Nessie memberi tahu berapa banyak baris yang diimpor. Baris dengan nilai yang tidak sesuai dengan kolomnya dilewati: <strong>Lihat alasannya</strong> mencantumkan setiap baris beserta alasannya, dan <strong>Unduh baris yang dilewati</strong> memberikannya sebagai berkas untuk Anda perbaiki.",
