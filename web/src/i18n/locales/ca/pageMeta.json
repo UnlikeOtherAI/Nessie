@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Captar nous clients",
+      "title": "Nosaltres trobem la feina. Els teus venedors la guanyen.",
+      "summary": "Els nostres agents de vendes d’IA vigilen cada licitació i cada comprador del teu mercat, hi contacten, en fan el seguiment i concerten la reunió. El teu venedor hi arriba amb un informe complet."
+    },
     "sales": {
       "navLabel": "Departament de vendes",
       "title": "El teu departament de vendes, amb agents que fan la feina de base",

@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Að landa nýjum verkefnum",
+      "title": "Við finnum verkefnin. Sölufólkið þitt landar þeim.",
+      "summary": "Söluumboðsmenn okkar með gervigreind fylgjast með öllum útboðum og öllum kaupendum á þínum markaði, hafa samband, fylgja eftir og bóka fundinn. Sölufólkið þitt mætir með fulla samantekt."
+    },
     "sales": {
       "navLabel": "Söludeild",
       "title": "Söludeildin þín, með umboðsmenn sem sjá um undirbúninginn",

@@ -64,8 +64,10 @@ export const navItems = [
   },
   {
     href: '/sales',
-    // The business suite: three product pages and the industry grid.
+    // The business suite: what we do for a company's sales, the product
+    // pages and the industry grid.
     items: [
+      { href: '/new-business', key: 'newBusiness' },
       { href: '/sales', key: 'sales' },
       { href: '/crm', key: 'crm' },
       { href: '/employees', key: 'employees' },
@@ -286,6 +288,7 @@ export const footerColumns = [
   {
     key: 'solutions',
     links: [
+      { href: '/new-business', key: 'newBusiness' },
       { href: '/sales', key: 'sales' },
       { href: '/crm', key: 'crm' },
       { href: '/employees', key: 'employees' },

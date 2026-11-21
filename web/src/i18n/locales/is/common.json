@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Lausnir",
       "items": {
+        "newBusiness": {
+          "label": "Að landa nýjum verkefnum",
+          "summary": "Við fylgjumst með öllum útboðum og kaupendum á þínum markaði; sölufólkið þitt fær bókaða fundi."
+        },
         "sales": {
           "label": "Söludeild",
           "summary": "Listar yfir mögulega viðskiptavini, fyrsta samband og eftirfylgni með fulltrúum; þeir heitustu fara til starfsfólksins þíns."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Lausnir",
+      "newBusiness": "Að landa nýjum verkefnum",
       "sales": "Söludeild",
       "crm": "CRM og samskiptarásir viðskiptavina",
       "employees": "Stafrænt starfsfólk",

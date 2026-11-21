@@ -51,6 +51,7 @@
   "see": {
     "title": "在你的行业中看看它的效果",
     "text": "<brewery>酿酒厂</brewery>页面针对全国每一家酒馆，采用以短信为先的策略；<architects>建筑设计工作室</architects>和<builders>建筑商</builders>页面则监控各市议会和招标；<recruiters>招聘</recruiters>页面在夜间进行人才搜寻。同样的机制也运行在<crm>CRM、电话号码和共享邮箱</crm>之上。",
+    "done": "想让我们与你一起来运营吗？<newBusiness>看看我们如何找到订单，并把会面交给你的销售人员</newBusiness>。",
     "cta": "申请邀请"
   }
 }

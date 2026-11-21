@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Új megrendelések szerzése",
+      "title": "Mi megtaláljuk a megrendeléseket. Az Ön értékesítői megnyerik őket.",
+      "summary": "MI-alapú értékesítési ügynökeink figyelik a piacán minden pályázatot és minden vevőt, felveszik a kapcsolatot, újra jelentkeznek, ha nincs válasz, és lefoglalják a találkozót. Az értékesítője teljes összefoglalóval érkezik."
+    },
     "sales": {
       "navLabel": "Értékesítési részleg",
       "title": "Értékesítési részleg, ahol az ügynökök végzik az előkészítő munkát",

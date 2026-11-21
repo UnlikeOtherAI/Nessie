@@ -51,6 +51,7 @@
   "see": {
     "title": "Pogledajte to u svojoj djelatnosti",
     "text": "Stranica <brewery>pivovare</brewery> prati strategiju koja prvo ide tekstom kroz svaki pub u zemlji; stranice <architects>arhitektonskog studija</architects> i <builders>graditelja</builders> prate vijeća i natječaje; stranica <recruiters>regrutacije</recruiters> pretražuje preko noći. Isti mehanizmi rade i na <crm>CRM-u, telefonskim brojevima i zajedničkim sandučićima</crm>.",
+    "done": "Želite li da to vodimo zajedno s vama? <newBusiness>Pogledajte kako pronalazimo poslove i predajemo sastanke vašim prodavačima</newBusiness>.",
     "cta": "Zatražite pozivnicu"
   }
 }

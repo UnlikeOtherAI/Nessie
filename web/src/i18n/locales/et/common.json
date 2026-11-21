@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Lahendused",
       "items": {
+        "newBusiness": {
+          "label": "Uued kliendid ja tellimused",
+          "summary": "Jälgime iga hanget ja ostjat sinu turul; sinu müügiinimesed saavad kokkulepitud kohtumised."
+        },
         "sales": {
           "label": "Müügiosakond",
           "summary": "Kontaktide nimekirjad, esmane kontakt ja järelkontaktid agentide poolt; soojad huvilised suunatakse teie inimestele."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Lahendused",
+      "newBusiness": "Uued kliendid ja tellimused",
       "sales": "Müügiosakond",
       "crm": "CRM ja kliendikanalid",
       "employees": "Digitaalsed töötajad",

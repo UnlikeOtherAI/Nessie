@@ -37,6 +37,11 @@
     }
   },
   "pages": {
+    "newBusiness": {
+      "navLabel": "Jaunu pasūtījumu iegūšana",
+      "title": "Mēs atrodam pasūtījumus. Jūsu pārdevēji tos iegūst.",
+      "summary": "Mūsu MI pārdošanas aģenti vēro katru konkursu un katru pircēju jūsu tirgū, sazinās, atgādina par sevi un vienojas par tikšanos. Jūsu pārdevējs ierodas ar pilnu kopsavilkumu."
+    },
     "sales": {
       "navLabel": "Pārdošanas nodaļa",
       "title": "Jūsu pārdošanas nodaļa, kuras sagatavošanās darbus paveic aģenti",

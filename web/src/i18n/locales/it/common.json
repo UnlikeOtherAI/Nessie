@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Soluzioni",
       "items": {
+        "newBusiness": {
+          "label": "Nuovi clienti e commesse",
+          "summary": "Seguiamo ogni gara e ogni acquirente del tuo mercato; i tuoi venditori ricevono incontri già fissati."
+        },
         "sales": {
           "label": "Reparto vendite",
           "summary": "Liste di contatti, primo contatto e follow-up affidati agli agenti; i contatti caldi passano alle tue persone."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Soluzioni",
+      "newBusiness": "Nuovi clienti e commesse",
       "sales": "Reparto vendite",
       "crm": "CRM e canali con i clienti",
       "employees": "Dipendenti digitali",

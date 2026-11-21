@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Løsninger",
       "items": {
+        "newBusiness": {
+          "label": "Nye kunder og ordrer",
+          "summary": "Vi holder øje med alle udbud og købere på dit marked; dine sælgere får bookede møder."
+        },
         "sales": {
           "label": "Salgsafdeling",
           "summary": "Leadlister, første kontakt og opfølgning ved agenter; varme leads videre til dine medarbejdere."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Løsninger",
+      "newBusiness": "Nye kunder og ordrer",
       "sales": "Salgsafdeling",
       "crm": "CRM og kundekanaler",
       "employees": "Digitale medarbejdere",

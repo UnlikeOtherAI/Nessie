@@ -51,6 +51,7 @@
   "see": {
     "title": "Guardalo nel tuo settore",
     "text": "La pagina <brewery>birrificio</brewery> segue una strategia basata sul testo in ogni pub del paese; le pagine <architects>studio di architettura</architects> e <builders>impresa edile</builders> monitorano consigli e gare; la pagina <recruiters>reclutamento</recruiters> cerca candidati durante la notte. Gli stessi meccanismi girano su <crm>CRM, numeri di telefono e caselle condivise</crm>.",
+    "done": "Preferisci che lo gestiamo insieme a te? <newBusiness>Scopri come troviamo le commesse e passiamo gli incontri ai tuoi venditori</newBusiness>.",
     "cta": "Richiedi un invito"
   }
 }

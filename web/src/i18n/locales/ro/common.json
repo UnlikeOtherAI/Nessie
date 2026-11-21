@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Soluții",
       "items": {
+        "newBusiness": {
+          "label": "Câștigarea de comenzi noi",
+          "summary": "Urmărim fiecare licitație și fiecare cumpărător din piața dvs.; vânzătorii dvs. primesc întâlniri programate."
+        },
         "sales": {
           "label": "Departamentul de vânzări",
           "summary": "Liste de potențiali clienți, primul contact și urmăriri realizate de agenți; clienții interesați ajung la oamenii dvs."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Soluții",
+      "newBusiness": "Câștigarea de comenzi noi",
       "sales": "Departamentul de vânzări",
       "crm": "CRM și canale de comunicare cu clienții",
       "employees": "Angajați digitali",

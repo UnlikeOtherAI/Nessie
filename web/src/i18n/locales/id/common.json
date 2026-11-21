@@ -30,6 +30,10 @@
     "solutions": {
       "label": "Solusi",
       "items": {
+        "newBusiness": {
+          "label": "Meraih pesanan baru",
+          "summary": "Kami memantau setiap tender dan pembeli di pasar Anda; tim penjualan Anda menerima pertemuan yang sudah dijadwalkan."
+        },
         "sales": {
           "label": "Departemen penjualan",
           "summary": "Daftar prospek, kontak pertama, dan tindak lanjut oleh agen; prospek hangat diserahkan kepada tim Anda."
@@ -112,6 +116,7 @@
     },
     "solutions": {
       "title": "Solusi",
+      "newBusiness": "Meraih pesanan baru",
       "sales": "Departemen penjualan",
       "crm": "CRM dan kanal pelanggan",
       "employees": "Karyawan digital",

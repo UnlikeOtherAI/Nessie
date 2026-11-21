@@ -51,6 +51,7 @@
   "see": {
     "title": "Lihat dalam bidang Anda",
     "text": "Halaman <brewery>kedai bir</brewery> mengikuti strategi pesan teks terlebih dahulu di setiap kedai di negara ini; halaman <architects>studio arsitektur</architects> dan <builders>kontraktor bangunan</builders> memantau dewan dan tender; halaman <recruiters>perekrutan</recruiters> mencari sumber semalaman. Mekanisme yang sama berjalan di <crm>CRM, nomor telepon, dan kotak surat bersama</crm>.",
+    "done": "Lebih suka kami menjalankannya bersama Anda? <newBusiness>Lihat cara kami menemukan ordernya dan menyerahkan pertemuan kepada tim penjualan Anda</newBusiness>.",
     "cta": "Minta undangan"
   }
 }

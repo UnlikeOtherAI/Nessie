@@ -51,6 +51,7 @@
   "see": {
     "title": "Lássa a saját szakmájában",
     "text": "A <brewery>sörfőzde</brewery> oldala szöveg-elsőbbségű stratégiát követ az ország minden kocsmájában; az <architects>építészeti iroda</architects> és az <builders>építőipari vállalkozó</builders> oldalai önkormányzatokat és közbeszerzéseket figyelnek; a <recruiters>toborzás</recruiters> oldal éjszaka keres. Ugyanezek a mechanizmusok futnak a <crm>CRM-en, telefonszámokon és megosztott postafiókokon</crm>.",
+    "done": "Szeretné, ha Önnel együtt működtetnénk? <newBusiness>Nézze meg, hogyan találjuk meg a megrendeléseket, és hogyan adjuk át az értékesítőinek a találkozókat</newBusiness>.",
     "cta": "Meghívó kérése"
   }
 }

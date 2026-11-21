@@ -51,6 +51,7 @@
   "see": {
     "title": "여러분의 업종에서 확인하기",
     "text": "<brewery>양조장</brewery> 페이지는 전국의 모든 술집을 대상으로 문자 우선 전략을 따르며, <architects>건축 사무소</architects>와 <builders>건설사</builders> 페이지는 지방의회와 입찰을 감시합니다. <recruiters>채용 대행</recruiters> 페이지는 밤사이 후보자를 찾습니다. 같은 구조가 <crm>CRM, 전화번호, 공유 메일함</crm>에서도 작동합니다.",
+    "done": "함께 운영하기를 원하시나요? <newBusiness>일감을 찾아 영업 담당자에게 미팅을 넘기는 방법을 확인하세요</newBusiness>.",
     "cta": "초대 요청하기"
   }
 }
