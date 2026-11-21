@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Öffnen Sie das Menü des Dokuments unter <strong>Dokumente</strong> und wählen Sie <strong>Teilen…</strong>.",
-        "Schalten Sie unter <strong>Per Link teilen</strong> <strong>Jede Person mit dem Link kann ansehen</strong> ein.",
+        "Schalten Sie <strong>Alle mit dem Link können das Dokument ansehen</strong> ein.",
         "Drücken Sie auf <strong>Kopieren</strong> und senden Sie den Link. Die empfangende Person sieht je nach Dateityp eine Vorschau oder einen Download.",
-        "Damit derselbe Link nicht mehr geöffnet werden kann, kehren Sie zu <strong>Teilen…</strong> zurück und drücken Sie <strong>Teilen beenden</strong>."
+        "Damit der Link nicht mehr funktioniert, kehren Sie zu <strong>Teilen…</strong> zurück und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus. Wer den Link bereits hat, kann ihn nicht mehr öffnen."
       ],
       "after": [
         "Ein Inhaber oder Admin der Organisation kann <strong>Sicherheit</strong> › <strong>Dokumentfreigabe</strong> öffnen, um festzulegen, ob Teilen per Link erlaubt ist, und im ausgewählten Team <strong>Teilen beenden</strong> bei einem Link verwenden."

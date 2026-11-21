@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Atidarykite dokumento meniu skiltyje <strong>Dokumentai</strong> ir pasirinkite <strong>Bendrinimas…</strong>.",
-        "Skiltyje <strong>Bendrinti nuoroda</strong> įjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
+        "Įjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
         "Paspauskite <strong>Kopijuoti</strong> ir išsiųskite nuorodą. Gavėjas, priklausomai nuo failo tipo, pamatys peržiūrą arba galės atsisiųsti failą.",
-        "Kad ta pati nuoroda nebeatsidarytų, grįžkite į <strong>Bendrinimas…</strong> ir paspauskite <strong>Nustoti bendrinti</strong>."
+        "Kad ta pati nuoroda nebeatsidarytų, grįžkite į <strong>Bendrinimas…</strong> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>. Kas jau turi nuorodą, nebegali jos atidaryti."
       ],
       "after": [
         "Organizacijos savininkas ar administratorius gali atidaryti <strong>Saugumas</strong> › <strong>Dokumentų bendrinimas</strong>, kad valdytų, ar leidžiama bendrinti nuoroda, ir pasirinktoje komandoje naudoti <strong>Nustoti bendrinti</strong> nuorodai."

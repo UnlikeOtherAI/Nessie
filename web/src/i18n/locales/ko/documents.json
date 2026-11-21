@@ -287,9 +287,9 @@
       ],
       "steps": [
         "<strong>문서</strong>에서 문서의 메뉴를 열고 <strong>공유…</strong>를 선택합니다.",
-        "<strong>링크로 공유</strong>에서 <strong>링크가 있는 모든 사람이 볼 수 있음</strong>을 켭니다.",
+        "<strong>링크가 있는 모든 사람이 볼 수 있음</strong>을 켭니다.",
         "<strong>복사</strong>를 누르고 링크를 보냅니다. 받는 사람은 파일 형식에 따라 미리 보기 또는 다운로드를 보게 됩니다.",
-        "같은 링크가 더 이상 열리지 않게 하려면 <strong>공유…</strong>로 돌아가 <strong>공유 중지</strong>를 누릅니다."
+        "같은 링크가 더 이상 열리지 않게 하려면 <strong>공유…</strong>로 돌아가 <strong>링크가 있는 모든 사람이 볼 수 있음</strong>을 끕니다. 이미 링크를 가진 사람도 더 이상 열 수 없습니다."
       ],
       "after": [
         "조직의 소유자나 관리자는 <strong>보안</strong> › <strong>문서 공유</strong>를 열어 링크 공유를 허용할지 설정할 수 있고, 선택한 팀의 링크에는 <strong>공유 중지</strong>를 사용할 수 있습니다."

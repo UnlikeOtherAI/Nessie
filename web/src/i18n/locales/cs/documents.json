@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Otevřete nabídku dokumentu v <strong>Dokumenty</strong> a zvolte <strong>Sdílení…</strong>.",
-        "V části <strong>Sdílení odkazem</strong> zapněte <strong>Kdokoli s odkazem může zobrazit</strong>.",
+        "Zapněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
         "Stiskněte <strong>Kopírovat</strong> a odešlete odkaz. Příjemce uvidí náhled nebo stažení podle typu souboru.",
-        "Chcete-li, aby stejný odkaz přestal fungovat, vraťte se do <strong>Sdílení…</strong> a stiskněte <strong>Ukončit sdílení</strong>."
+        "Aby odkaz přestal fungovat, vraťte se do <strong>Sdílení…</strong> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>. Kdo už odkaz má, už jej nemůže otevřít."
       ],
       "after": [
         "Vlastník nebo správce organizace může otevřít <strong>Zabezpečení</strong> › <strong>Sdílení dokumentů</strong>, kde určí, zda je sdílení odkazem povoleno, a ve vybraném týmu může u odkazu použít <strong>Ukončit sdílení</strong>."

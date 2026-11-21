@@ -287,12 +287,12 @@
       ],
       "steps": [
         "Ouvrez le menu du document dans <strong>Documents</strong> et choisissez <strong>Partage…</strong>.",
-        "Sous <strong>Partager par lien</strong>, activez <strong>Toute personne disposant du lien peut voir</strong>.",
+        "Activez <strong>Toute personne disposant du lien peut consulter le document</strong>.",
         "Appuyez sur <strong>Copier</strong> et envoyez le lien. Le destinataire voit un aperçu ou un téléchargement, selon le type de fichier.",
-        "Pour que ce même lien cesse de s’ouvrir, revenez à <strong>Partage…</strong> et appuyez sur <strong>Arrêter le partage</strong>."
+        "Pour que le lien ne fonctionne plus, revenez à <strong>Partage…</strong> et désactivez <strong>Toute personne disposant du lien peut consulter le document</strong>. Les personnes qui disposent déjà du lien ne peuvent plus l’ouvrir."
       ],
       "after": [
-        "Un propriétaire ou un administrateur de l’organisation peut ouvrir <strong>Sécurité</strong> › <strong>Partage de documents</strong> pour autoriser ou non le partage par lien, et utiliser <strong>Arrêter le partage</strong> sur un lien de l’équipe sélectionnée."
+        "Un propriétaire ou un administrateur de l’organisation peut ouvrir <strong>Sécurité</strong> › <strong>Partage des documents</strong> pour autoriser ou non le partage par lien, et utiliser <strong>Arrêter le partage</strong> sur un lien de l’équipe sélectionnée."
       ],
       "title": "Partager un document par lien"
     }

@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Otvorite izbornik dokumenta u <strong>Dokumenti</strong> i odaberite <strong>Dijeljenje…</strong>.",
-        "Pod <strong>Dijeljenje poveznicom</strong> uključite <strong>Svatko s poveznicom može pregledavati</strong>.",
+        "Uključite <strong>Svatko s poveznicom može pregledavati</strong>.",
         "Pritisnite <strong>Kopiraj</strong> i pošaljite poveznicu. Primatelj vidi pregled ili preuzimanje, ovisno o vrsti datoteke.",
-        "Da bi ista poveznica prestala raditi, vratite se na <strong>Dijeljenje…</strong> i pritisnite <strong>Zaustavi dijeljenje</strong>."
+        "Da bi poveznica prestala raditi, vratite se na <strong>Dijeljenje…</strong> i isključite <strong>Svatko s poveznicom može pregledavati</strong>. Tko već ima poveznicu, više je ne može otvoriti."
       ],
       "after": [
         "Vlasnik ili administrator organizacije može otvoriti <strong>Sigurnost</strong> › <strong>Dijeljenje dokumenata</strong> da odredi je li dijeljenje poveznicom dopušteno i upotrijebiti <strong>Zaustavi dijeljenje</strong> uz poveznicu u odabranom timu."

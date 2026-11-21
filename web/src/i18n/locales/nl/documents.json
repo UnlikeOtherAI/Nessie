@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Open het menu van het document onder <strong>Documenten</strong> en kies <strong>Delen…</strong>.",
-        "Zet onder <strong>Delen via link</strong> <strong>Iedereen met de link kan bekijken</strong> aan.",
+        "Zet <strong>Iedereen met de link kan bekijken</strong> aan.",
         "Druk op <strong>Kopiëren</strong> en stuur de link. De ontvanger ziet een voorbeeld of een download, afhankelijk van het bestandstype.",
-        "Om dezelfde link niet meer te laten werken, ga je terug naar <strong>Delen…</strong> en druk je op <strong>Delen stoppen</strong>."
+        "Om dezelfde link niet meer te laten werken, ga je terug naar <strong>Delen…</strong> en zet je <strong>Iedereen met de link kan bekijken</strong> uit. Wie de link al heeft, kan hem niet meer openen."
       ],
       "after": [
         "Een eigenaar of beheerder van de organisatie kan <strong>Beveiliging</strong> › <strong>Documenten delen</strong> openen om te bepalen of delen via link is toegestaan, en <strong>Delen stoppen</strong> gebruiken bij een link in het gekozen team."

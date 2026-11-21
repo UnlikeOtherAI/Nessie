@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Åpne dokumentets meny under <strong>Dokumenter</strong> og velg <strong>Deling…</strong>.",
-        "Under <strong>Del med lenke</strong> slår du på <strong>Alle med lenken kan se</strong>.",
+        "Slå på <strong>Alle med lenken kan se</strong>.",
         "Trykk på <strong>Kopier</strong> og send lenken. Mottakeren ser en forhåndsvisning eller en nedlasting, avhengig av filtypen.",
-        "For å få samme lenke til å slutte å åpne seg, går du tilbake til <strong>Deling…</strong> og trykker på <strong>Stopp deling</strong>."
+        "For å få samme lenke til å slutte å åpne seg, går du tilbake til <strong>Deling…</strong> og slår av <strong>Alle med lenken kan se</strong>. Alle som allerede har lenken, kan ikke åpne den lenger."
       ],
       "after": [
         "En eier eller administrator i organisasjonen kan åpne <strong>Sikkerhet</strong> › <strong>Dokumentdeling</strong> for å styre om deling med lenke er tillatt, og bruke <strong>Stopp deling</strong> på en lenke i det valgte teamet."

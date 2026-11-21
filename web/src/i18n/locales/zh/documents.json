@@ -287,9 +287,9 @@
       ],
       "steps": [
         "在<strong>文档</strong>中打开该文档的菜单，选择<strong>分享…</strong>。",
-        "在<strong>通过链接分享</strong>下，开启<strong>拥有链接的任何人都可以查看</strong>。",
+        "开启<strong>拥有链接的任何人都可以查看</strong>。",
         "按下<strong>复制</strong>并发送链接。收件人会根据文件类型看到预览或下载。",
-        "要让同一链接停止打开，请返回<strong>分享…</strong>并按下<strong>停止分享</strong>。"
+        "要让同一链接停止打开，请返回<strong>分享…</strong>并关闭<strong>拥有链接的任何人都可以查看</strong>。已经拥有该链接的人也将无法再打开它。"
       ],
       "after": [
         "组织的所有者或管理员可打开<strong>安全</strong> › <strong>文档分享</strong>，控制是否允许通过链接分享，并可对所选团队中的链接使用<strong>停止分享</strong>。"

@@ -106,7 +106,7 @@
       "Skontrolujte firemný podpis pod správou. V <strong>Pošta</strong> použite <strong>Firemný podpis</strong>, ak chcete zmeniť, či sa zobrazí v tomto e-maile."
     ],
     "after": [
-      "Ak koncept hovorí, že odoslanie zdieľa dokument alebo video z <strong>Dokumenty</strong>, odoslanie alebo naplánovanie vytvorí odkaz, ktorý môže otvoriť ktokoľvek. Ak chcete tento odkaz zrušiť, otvorte <publicDocument>nastavenia zdieľania dokumentu</publicDocument> a zvoľte <strong>Zastaviť zdieľanie</strong>.",
+      "Ak koncept hovorí, že odoslanie zdieľa dokument alebo video z <strong>Dokumenty</strong>, odoslanie alebo naplánovanie vytvorí odkaz, ktorý môže otvoriť ktokoľvek. Ak chcete tento odkaz zrušiť, otvorte <publicDocument>nastavenia zdieľania dokumentu</publicDocument> a vypnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
       "Vlastník alebo správca organizácie nastaví pätičku v <strong>Admin</strong> › <strong>E-mailové adresy</strong> › <strong>Firemný podpis</strong>. Začnite z dizajnu alebo použite <strong>Zmeniť dizajn</strong>, potom zvoľte rozloženie, logo, farbu zvýraznenia, oddeľovač, prepojený banner a drobný text. V údajoch podpisu vyberte obrázok a použite <strong>Pridať odkaz</strong> alebo <strong>Opísať obrázok</strong>. Zapnite <strong>Používať pri každej e-mailovej adrese</strong>, aby bol predvoleným firemným podpisom. Každá adresa si môže zvoliť vlastnú možnosť pod <strong>Používať firemný podpis</strong>.",
       "Údaje svojho podpisu vyplňte v <strong>Vaše nastavenia</strong> › <strong>Profil</strong>."
     ]

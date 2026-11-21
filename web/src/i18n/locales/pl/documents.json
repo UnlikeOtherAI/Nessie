@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Otwórz menu dokumentu w <strong>Dokumenty</strong> i wybierz <strong>Udostępnianie…</strong>.",
-        "W sekcji <strong>Udostępnij przez link</strong> włącz <strong>Każdy z linkiem może wyświetlić</strong>.",
+        "Włącz <strong>Każdy z linkiem może wyświetlić</strong>.",
         "Naciśnij <strong>Kopiuj</strong> i wyślij link. Odbiorca zobaczy podgląd lub pobieranie, zależnie od typu pliku.",
-        "Aby ten sam link przestał działać, wróć do <strong>Udostępnianie…</strong> i naciśnij <strong>Zatrzymaj udostępnianie</strong>."
+        "Aby ten sam link przestał działać, wróć do <strong>Udostępnianie…</strong> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>. Osoby, które już mają link, nie mogą go już otworzyć."
       ],
       "after": [
         "Właściciel lub administrator organizacji może otworzyć <strong>Bezpieczeństwo</strong> › <strong>Udostępnianie dokumentów</strong>, aby określić, czy udostępnianie linkiem jest dozwolone, i użyć <strong>Zatrzymaj udostępnianie</strong> przy linku w wybranym zespole."

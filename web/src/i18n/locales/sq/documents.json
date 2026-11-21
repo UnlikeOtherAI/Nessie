@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Hapni menunë e dokumentit te <strong>Dokumentet</strong> dhe zgjidhni <strong>Ndarja…</strong>.",
-        "Te <strong>Ndaj me lidhje</strong>, aktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
+        "Aktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
         "Shtypni <strong>Kopjo</strong> dhe dërgoni lidhjen. Marrësi sheh një pamje paraprake ose një shkarkim, në varësi të llojit të skedarit.",
-        "Për ta bërë të njëjtën lidhje të mos hapet më, kthehuni te <strong>Ndarja…</strong> dhe shtypni <strong>Ndalo ndarjen</strong>."
+        "Për ta bërë të njëjtën lidhje të mos hapet më, kthehuni te <strong>Ndarja…</strong> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>. Kushdo që e ka tashmë lidhjen nuk mund ta hapë më."
       ],
       "after": [
         "Një pronar ose administrator i organizatës mund të hapë <strong>Siguria</strong> › <strong>Ndarja e dokumenteve</strong> për të kontrolluar nëse lejohet ndarja me lidhje, dhe për të përdorur <strong>Ndalo ndarjen</strong> në një lidhje të ekipit të zgjedhur."

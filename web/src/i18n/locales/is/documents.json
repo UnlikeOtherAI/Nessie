@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Opnaðu valmynd skjalsins í <strong>Skjöl</strong> og veldu <strong>Deiling…</strong>.",
-        "Undir <strong>Deila með tengli</strong>, kveiktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
+        "Kveiktu á <strong>Hver sem er með tengilinn getur skoðað</strong>.",
         "Ýttu á <strong>Afrita</strong> og sendu tengilinn. Viðtakandinn sér forskoðun eða niðurhal, eftir tegund skráarinnar.",
-        "Til að sami tengill hætti að opnast, farðu aftur í <strong>Deiling…</strong> og ýttu á <strong>Hætta deilingu</strong>."
+        "Til að tengillinn hætti að virka, farðu aftur í <strong>Deiling…</strong> og slökktu á <strong>Hver sem er með tengilinn getur skoðað</strong>. Sá sem þegar hefur tengilinn getur ekki lengur opnað hann."
       ],
       "after": [
         "Eigandi eða stjórnandi fyrirtækisins getur opnað <strong>Öryggi</strong> › <strong>Skjaladeiling</strong> til að stjórna því hvort deiling með tengli er leyfð, og notað <strong>Hætta deilingu</strong> á tengli í völdu teymi."

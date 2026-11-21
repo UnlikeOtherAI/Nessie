@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Oscail roghchlár an doiciméid i <strong>Doiciméid</strong> agus roghnaigh <strong>Roinnt…</strong>.",
-        "Faoi <strong>Roinn le nasc</strong>, cas <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong> air.",
+        "Cas ar <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
         "Brúigh <strong>Cóipeáil</strong> agus seol an nasc. Feiceann an faighteoir réamhamharc nó íoslódáil, ag brath ar chineál an chomhaid.",
-        "Chun nach oscailfear an nasc céanna níos mó, téigh ar ais go <strong>Roinnt…</strong> agus brúigh <strong>Stop roinnt</strong>."
+        "Chun an nasc a chur as feidhm, téigh ar ais go <strong>Roinnt…</strong> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>. Ní féidir le duine ar bith a bhfuil an nasc acu é a oscailt a thuilleadh."
       ],
       "after": [
         "Is féidir le húinéir nó riarthóir na heagraíochta <strong>Slándáil</strong> › <strong>Roinnt doiciméad</strong> a oscailt chun a rialú an gceadaítear roinnt le nasc, agus <strong>Stop roinnt</strong> a úsáid ar nasc sa fhoireann roghnaithe."

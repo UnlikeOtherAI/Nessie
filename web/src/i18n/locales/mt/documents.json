@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Iftaħ il-menu tad-dokument f’<strong>Dokumenti</strong> u agħżel <strong>Kondiviżjoni…</strong>.",
-        "Taħt <strong>Aqsam permezz ta’ link</strong>, ixgħel <strong>Kull min għandu l-link jista’ jara</strong>.",
+        "Ixgħel <strong>Kull min għandu l-link jista’ jara</strong>.",
         "Agħfas <strong>Ikkopja</strong> u ibgħat il-link. Min jirċievi jara preview jew tniżżil, skont it-tip ta’ fajl.",
-        "Biex il-link l-istess jieqaf jinfetaħ, erġa’ mur għal <strong>Kondiviżjoni…</strong> u agħfas <strong>Waqqaf il-kondiviżjoni</strong>."
+        "Biex il-link l-istess jieqaf jinfetaħ, erġa’ mur għal <strong>Kondiviżjoni…</strong> u itfi <strong>Kull min għandu l-link jista’ jara</strong>. Dawk li diġà għandhom il-link ma jistgħux jiftħuh aktar."
       ],
       "after": [
         "Is-sid jew l-amministratur tal-organizzazzjoni jista’ jiftaħ <strong>Sigurtà</strong> › <strong>Kondiviżjoni tad-dokumenti</strong> biex jikkontrolla jekk il-kondiviżjoni permezz ta’ link hijiex permessa, u juża <strong>Waqqaf il-kondiviżjoni</strong> fuq link fit-tim magħżul."

@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Abra o menu do documento em <strong>Documentos</strong> e escolha <strong>Partilha…</strong>.",
-        "Em <strong>Partilhar por ligação</strong>, ative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
+        "Ative <strong>Qualquer pessoa com a ligação pode ver</strong>.",
         "Carregue em <strong>Copiar</strong> e envie a ligação. O destinatário vê uma pré-visualização ou um download, consoante o tipo de ficheiro.",
-        "Para que a mesma ligação deixe de abrir, volte a <strong>Partilha…</strong> e carregue em <strong>Parar a partilha</strong>."
+        "Para que a mesma ligação deixe de abrir, volte a <strong>Partilha…</strong> e desative <strong>Qualquer pessoa com a ligação pode ver</strong>. Quem já tiver a ligação já não a consegue abrir."
       ],
       "after": [
         "Um proprietário ou administrador da organização pode abrir <strong>Segurança</strong> › <strong>Partilha de documentos</strong> para controlar se a partilha por ligação é permitida e usar <strong>Parar a partilha</strong> numa ligação da equipa selecionada."

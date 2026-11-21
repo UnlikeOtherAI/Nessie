@@ -106,7 +106,7 @@
       "Kontrolli ettevõtte allkirja sõnumi all. Jaotises <strong>Post</strong> saad kasutada valikut <strong>Ettevõtte allkiri</strong>, et muuta, kas see lisatakse sellele e-kirjale."
     ],
     "after": [
-      "Kui mustand ütleb, et saatmine jagab dokumenti või videot jaotisest <strong>Dokumendid</strong>, siis saatmine või ajastamine loob lingi, mida keegi saab avada. Selle lingi lõpetamiseks ava <publicDocument>dokumendi jagamise seaded</publicDocument> ja vali <strong>Lõpeta jagamine</strong>.",
+      "Kui mustand ütleb, et saatmine jagab dokumenti või videot jaotisest <strong>Dokumendid</strong>, siis saatmine või ajastamine loob lingi, mida keegi saab avada. Selle lingi toimimise lõpetamiseks ava <publicDocument>dokumendi jagamise seaded</publicDocument> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>.",
       "Organisatsiooni omanik või administraator seadistab allkirja jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Ettevõtte allkiri</strong>. Alusta kujundusest või kasuta <strong>Muuda kujundust</strong>, seejärel vali paigutus, logo, rõhuvärv, eraldusjoon, lingitud bänner ja väiksema kirjaga tekst. Allkirja andmete juures vali pilt, et kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>. Lülita sisse <strong>Kasuta kõigil e-posti aadressidel</strong>, et sellest saaks ettevõtte vaikeallkiri. Iga aadress saab oma valiku teha jaotises <strong>Kasuta ettevõtte allkirja</strong>.",
       "Täida oma allkirja andmed jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>."
     ]

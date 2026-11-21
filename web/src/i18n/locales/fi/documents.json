@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Avaa dokumentin valikko kohdassa <strong>Dokumentit</strong> ja valitse <strong>Jakaminen…</strong>.",
-        "Kohdassa <strong>Jaa linkillä</strong> ota käyttöön <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
+        "Ota käyttöön <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
         "Paina <strong>Kopioi</strong> ja lähetä linkki. Vastaanottaja näkee esikatselun tai latauksen tiedostotyypistä riippuen.",
-        "Jos haluat, että sama linkki lakkaa toimimasta, palaa kohtaan <strong>Jakaminen…</strong> ja paina <strong>Lopeta jakaminen</strong>."
+        "Jos haluat, että linkki lakkaa toimimasta, palaa kohtaan <strong>Jakaminen…</strong> ja poista käytöstä <strong>Kuka tahansa linkin kanssa voi katsella</strong>. Kuka tahansa, jolla linkki jo on, ei voi enää avata sitä."
       ],
       "after": [
         "Organisaation omistaja tai ylläpitäjä voi avata kohdan <strong>Tietoturva</strong> › <strong>Dokumenttien jakaminen</strong> ja säätää, onko linkillä jakaminen sallittua, sekä käyttää <strong>Lopeta jakaminen</strong> -toimintoa valitun tiimin linkille."

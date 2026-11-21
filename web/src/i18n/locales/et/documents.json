@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Ava dokumendi menüü jaotises <strong>Dokumendid</strong> ja vali <strong>Jagamine…</strong>.",
-        "Jaotises <strong>Jaga lingiga</strong> lülita sisse <strong>Igaüks, kellel on link, saab vaadata</strong>.",
+        "Lülita sisse <strong>Igaüks, kellel on link, saab vaadata</strong>.",
         "Vajuta <strong>Kopeeri</strong> ja saada link. Adressaat näeb olenevalt failitüübist eelvaadet või allalaadimist.",
-        "Et sama link enam ei avaneks, mine tagasi jaotisse <strong>Jagamine…</strong> ja vajuta <strong>Lõpeta jagamine</strong>."
+        "Et link lakkaks toimimast, mine tagasi jaotisse <strong>Jagamine…</strong> ja lülita välja <strong>Igaüks, kellel on link, saab vaadata</strong>. Kes linki juba omab, ei saa seda enam avada."
       ],
       "after": [
         "Organisatsiooni omanik või administraator saab avada jaotise <strong>Turvalisus</strong> › <strong>Dokumentide jagamine</strong>, et kontrollida, kas lingiga jagamine on lubatud, ja kasutada valitud meeskonna lingi puhul nuppu <strong>Lõpeta jagamine</strong>."

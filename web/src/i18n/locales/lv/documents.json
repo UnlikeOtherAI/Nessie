@@ -287,9 +287,9 @@
       ],
       "steps": [
         "Atveriet dokumenta izvēlni sadaļā <strong>Dokumenti</strong> un izvēlieties <strong>Kopīgošana…</strong>.",
-        "Sadaļā <strong>Kopīgot ar saiti</strong> ieslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
+        "Ieslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
         "Nospiediet <strong>Kopēt</strong> un nosūtiet saiti. Saņēmējs redz priekšskatījumu vai lejupielādi atkarībā no faila veida.",
-        "Lai šī pati saite vairs neatvērtos, atgriezieties pie <strong>Kopīgošana…</strong> un nospiediet <strong>Pārtraukt kopīgošanu</strong>."
+        "Lai šī pati saite vairs neatvērtos, atgriezieties pie <strong>Kopīgošana…</strong> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>. Ikviens, kam jau ir saite, to vairs nevarēs atvērt."
       ],
       "after": [
         "Organizācijas īpašnieks vai administrators var atvērt <strong>Drošība</strong> › <strong>Dokumentu kopīgošana</strong>, lai kontrolētu, vai kopīgošana ar saiti ir atļauta, un izmantot <strong>Pārtraukt kopīgošanu</strong> saitei atlasītajā komandā."
