@@ -244,8 +244,12 @@ const senderValues = async (
  */
 export const resolveEmailSignature = async (
   db: Db,
-  input: { organizationId: string; sender: EmailSignatureSender; publicApiOrigin?: string
-    publicAssetUrl?: string | null },
+  input: {
+    organizationId: string
+    sender: EmailSignatureSender | (() => Promise<EmailSignatureSender | null>)
+    publicApiOrigin?: string
+    publicAssetUrl?: string | null
+  },
 ): Promise<RenderedEmailSignature | null> => {
   const template = await db.emailSignatureTemplate.findUnique({
     where: { organizationId: input.organizationId }, select: { bodyMarkdown: true, design: true },
@@ -253,7 +257,8 @@ export const resolveEmailSignature = async (
   if (!template) return null
   const design = template.design == null ? null : SignatureDesignSchema.parse(template.design)
   if (!template.bodyMarkdown.trim() && !design) return null
-  const values = await senderValues(db, input.organizationId, input.sender)
+  const sender = typeof input.sender === 'function' ? await input.sender() : input.sender
+  const values = sender && await senderValues(db, input.organizationId, sender)
   if (!values) return null
   const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown, design)
   const images = attachmentIds.length ? await db.emailSignatureImage.findMany({
@@ -291,11 +296,13 @@ export const resolveMailboxSendSignature = async (
       sender: { kind: 'user', userId: input.author.userId, address: input.address } })
   }
   if (!settings.enabled) return null
-  const displayName = input.author.displayName ?? (await db.agent.findFirst({
-    where: { id: input.author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
-  if (!displayName) return null
-  return resolveEmailSignature(db, { organizationId: input.organizationId, sender: { kind: 'agent',
-    agentId: input.author.agentId, displayName, address: input.address, settings } })
+  const author = input.author
+  return resolveEmailSignature(db, { organizationId: input.organizationId, sender: async () => {
+    const displayName = author.displayName ?? (await db.agent.findFirst({
+      where: { id: author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
+    if (!displayName) return null
+    return { kind: 'agent', agentId: author.agentId, displayName, address: input.address, settings }
+  } })
 }
 
 /**
