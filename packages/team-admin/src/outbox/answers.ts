@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { OutboxItemSendBack, OutboxMessage } from '@nessie/schemas'
 
-import type { OutboxScope } from './errors.js'
+import { OutboxError, type OutboxScope } from './errors.js'
 import { outboxEmailAddressingFor } from './email-addressing.js'
 import { outboxMessageFor } from './message.js'
 import {
@@ -23,7 +23,7 @@ const channelOf = (row: OutboxItemRow) => (row.channel === 'sms' ? 'sms' : 'emai
 
 /** The words a person changed while it waits for review; nothing else moves. */
 export const updateOutboxItemMessage = async (
-  tx: Tx, scope: OutboxScope, id: string, input: { expectedRevision: number; message: OutboxMessage },
+  tx: Tx, scope: OutboxScope, id: string, input: { expectedRevision: number; message: OutboxMessage; editSession?: string | undefined },
 ): Promise<void> => {
   const row = await lockOutboxItem(tx, scope, id)
   requireStatus(row, ['to_review'])
@@ -31,6 +31,7 @@ export const updateOutboxItemMessage = async (
   const words = outboxMessageFor(channelOf(row), input.message)
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
   await tx.outboxItem.update({ where: { id }, data: { ...addressing,
+    contentSession: input.editSession ?? null, contentAuthorId: scope.userId, contentAuthorKind: 'person',
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
     subject: words.subject } })
 }
@@ -76,6 +77,7 @@ export const sendBackOutboxItems = async (
   const row = await lockOutboxItem(tx, scope, id)
   requireStatus(row, ['to_review'])
   requireOutboxRevision(row, input.expectedRevision)
+  if (!row.requestId) throw new OutboxError('OUTBOX_NOT_ANSWERABLE', 'This follow-up has no preparing agent')
   const others = input.everyWaiting ? await tx.outboxItem.findMany({
     where: { AND: [outboxAnswerableWhere(scope), { requestId: row.requestId, status: 'to_review', id: { not: id } }] },
     select: { id: true },
