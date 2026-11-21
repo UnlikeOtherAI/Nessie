@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { channelInTeamWhere } from '@nessie/db'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
@@ -66,13 +67,11 @@ export type SessionUserRecord = User & {
   }>
 }
 
-// Shared include so the list and single-member fetch hydrate identical
-// UserRecord shapes (channels in-org, the in-org membership role + deactivation,
-// and active status).
-const buildOrganizationUserInclude = (organizationId: string) =>
+// Member management reads one organisation record. Directory reads also scope its channels to the team.
+const buildOrganizationUserInclude = (organizationId: string, teamId?: string) =>
   ({
     channelMembers: {
-      where: { channel: { organizationId } },
+      where: { channel: { organizationId, ...(teamId === undefined ? {} : channelInTeamWhere(teamId)) } },
       select: { channelId: true },
     },
     organizationMembers: {
@@ -87,13 +86,18 @@ const buildOrganizationUserInclude = (organizationId: string) =>
     },
   }) satisfies Prisma.UserInclude
 
-export const listUsersForOrganization = async (
+export const listLocalUsersForTeam = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
-    where: { uoaSub:null,organizationMembers: { some: { organizationId } } },
-    include: buildOrganizationUserInclude(organizationId),
+    where: {
+      uoaSub: null,
+      organizationMembers: { some: { organizationId } },
+      teamMembers: { some: { teamId, team: { project: { organizationId } } } },
+    },
+    include: buildOrganizationUserInclude(organizationId, teamId),
     orderBy: { createdAt: 'asc' },
   })
 
@@ -149,9 +153,10 @@ export class UoaIdentityMappingError extends Error {
  * directory. A local principal with no stable subject is an audited migration
  * problem and cannot be joined by email or name.
  */
-export const listUoaUsersForOrganization = async (
+export const listUoaUsersForTeam = async (
   prisma: PrismaClient,
   organizationId: string,
+  teamId: string,
   directoryMembers: readonly TeamMemberRecord[],
 ): Promise<UserRecord[]> => {
   const subjects = [...new Set(directoryMembers.map(member => member.uoaSub))]
@@ -162,7 +167,7 @@ export const listUoaUsersForOrganization = async (
     where: { uoaSub: { in: subjects } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId } },
+        where: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
         select: { channelId: true },
       },
       createdAt: true,
