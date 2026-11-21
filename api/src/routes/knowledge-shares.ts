@@ -18,7 +18,7 @@ import {
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
   resolveTeamMemberDisclosureViewer } from '@nessie/team-admin'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   CreateKnowledgePageShareBodySchema,
@@ -288,6 +288,14 @@ export const registerKnowledgeShareRoutes = (
     if (!body) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')
     if (!decision) return reply
+    const { organizationId } = actorContext.tenant
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+      select: { externalOrgId: true } })
+    // Resolve the sharer's authority before interpreting an inaccessible
+    // document as missing. The roster distinguishes revocation from an outage.
+    const audience = organization?.externalOrgId && actorContext.actor.actorType === 'user'
+      ? await prepareTeamMembershipSnapshot(prisma, actorContext, deps.humanAuthority.assuranceResolver) : null
     const { pageId } = request.params as { pageId: string }
     const target = await loadShareTarget(actorContext, pageId, reply)
     if (!target) return reply
@@ -311,20 +319,18 @@ export const registerKnowledgeShareRoutes = (
       sendApiError(reply, 409, 'KNOWLEDGE_MUTATION_CONFLICT', 'This document has been deleted')
       return reply
     }
-    const { organizationId } = actorContext.tenant
-    const organization = await prisma.organization.findUnique({ where: { id: organizationId },
-      select: { externalOrgId: true } })
-    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
-    const audience = organization?.externalOrgId
-      ? await prepareTeamMembershipSnapshot(prisma, actorContext, deps.humanAuthority.assuranceResolver) : null
-    const membership = audience && teamId
-      ? (await consumeTeamMembershipSnapshot(prisma, audience, { organizationId, teamId }))
-        .find(member => member.userId === body.granteeUserId)
-      : organization?.externalOrgId ? null : await prisma.organizationMember.findFirst({
-        where: { organizationId, userId: body.granteeUserId, deactivatedAt: null }, select: { id: true },
-      })
-    if (!membership) {
-      sendApiError(reply, 404, 'USER_NOT_FOUND', 'That person is not a member of this organisation')
+    const recipientInTeam = async (db: Prisma.TransactionClient) => {
+      if (!teamId || !organization) return false
+      if (audience) return (await consumeTeamMembershipSnapshot(db, audience, { organizationId, teamId }))
+        .some(member => member.userId === body.granteeUserId)
+      return Boolean(await db.teamMember.findFirst({
+        where: { teamId, userId: body.granteeUserId, team: { project: { organizationId } },
+          user: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null } } } },
+        select: { userId: true },
+      }))
+    }
+    if (!(await recipientInTeam(prisma))) {
+      sendApiError(reply, 404, 'USER_NOT_FOUND', 'Person not found in this team')
       return reply
     }
     // The grantee must be able to read every retained version's basis, not only
@@ -347,10 +353,11 @@ export const registerKnowledgeShareRoutes = (
     }
     const access = body.access ?? 'view'
     const result = await prisma.$transaction(async tx => {
-      if (audience && teamId) await consumeTeamMembershipSnapshot(tx, audience, { organizationId, teamId })
+      if (!(await recipientInTeam(tx))) return null
       return upsertPageShare(tx, { organizationId, pageId, spaceId: target.spaceId,
         granteeUserId: body.granteeUserId, grantedByUserId: actorContext.actor.actorId, access })
     })
+    if (!result) return sendApiError(reply, 404, 'USER_NOT_FOUND', 'Person not found in this team')
     if (result.created) {
       await emitAuditEvent(prisma, {
         actorContext,

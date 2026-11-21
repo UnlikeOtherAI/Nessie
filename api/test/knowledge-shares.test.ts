@@ -66,6 +66,7 @@ const seed = async (): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { organizationId, name: 'Shares' } })
   const team = await prisma.team.create({ data: { name: 'Shares', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: userIds.map(userId => ({ teamId: team.id, userId })) })
   await prisma.projectMember.createMany({
     data: userIds.map((userId) => ({ projectId: project.id, userId, role: 'member' as const })),
   })
@@ -508,6 +509,25 @@ dbTest('the share routes refuse what is not a personal document, not a member, o
     })
     assert.equal(shareWithOutsider.statusCode, 404)
     assert.equal(errorCode(shareWithOutsider), 'USER_NOT_FOUND')
+
+    const siblingProject = await seeded.prisma.project.create({ data: {
+      organizationId: seeded.organizationId, name: 'Sibling project',
+    } })
+    const sibling = await seeded.prisma.team.create({ data: { projectId: siblingProject.id, name: 'Sibling team' } })
+    await seeded.prisma.teamMember.update({
+      where: { teamId_userId: { teamId: seeded.teamId, userId: seeded.strangerId } },
+      data: { teamId: sibling.id },
+    })
+    const siblingShare = await as('owner', { method: 'POST', url: `/api/knowledge-base/pages/${personalId}/shares`,
+      payload: { granteeUserId: seeded.strangerId } })
+    assert.equal(siblingShare.statusCode, 404)
+    assert.equal(errorCode(siblingShare), 'USER_NOT_FOUND')
+    assert.equal(await seeded.prisma.knowledgePageShare.count({ where: {
+      pageId: personalId, granteeUserId: seeded.strangerId,
+    } }), 0)
+    assert.equal(await seeded.prisma.userAlert.count({ where: {
+      knowledgePageId: personalId, userId: seeded.strangerId,
+    } }), 0)
 
     const patchMissingShare = await as('owner', {
       method: 'PATCH',
