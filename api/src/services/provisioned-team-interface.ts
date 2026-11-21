@@ -12,13 +12,12 @@ import { applyTeamInterface } from '@nessie/team-admin'
  * The record is the provisioning ledger the creation already writes: its
  * audit row (`provisionOnce`, `uoa-org-roster.ts`). Nothing a client sends to
  * the switch decides it, so nobody can turn a team into a family by asking.
- * Only the person who created the organisation reads their own record, which
- * is also what keeps the lookup on an index: the audit row is filed under
- * the organisation the creator was standing in, one of their own.
+ * The authenticated creator's principal and the UOA organisation and team
+ * must match the successful operation before its product settings apply.
  */
 export const ORGANIZATION_CREATED_ACTION = 'organization.external_created'
 
-type LedgerReader = Pick<Prisma.TransactionClient, 'auditLog' | 'organizationMember' | 'user'>
+type LedgerReader = Pick<Prisma.TransactionClient, 'auditLog' | 'user'>
 
 export type ProvisionedTeamInterface = {
   teamInterface: TeamInterface
@@ -37,14 +36,9 @@ export const readProvisionedTeamInterface = async (
   const nothing = { teamInterface: DEFAULT_TEAM_INTERFACE, creatorUserId: null, name: null, language: null }
   const creator = await tx.user.findUnique({ where: { uoaSub: input.uoaSub }, select: { id: true } })
   if (!creator) return nothing
-  const memberships = await tx.organizationMember.findMany({
-    where: { userId: creator.id },
-    select: { organizationId: true },
-  })
-  if (memberships.length === 0) return nothing
   const row = await tx.auditLog.findFirst({
     where: {
-      organizationId: { in: memberships.map((membership) => membership.organizationId) },
+      actorType: 'user',
       resourceType: 'organization',
       resourceId: input.externalOrgId,
       action: ORGANIZATION_CREATED_ACTION,

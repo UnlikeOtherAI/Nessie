@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { generatedOrganisationAddress } from './generated-organisation-address.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { UoaProvisionedTeam } from '@nessie/team-admin'
@@ -13,6 +15,7 @@ export {
   acceptTeamInvitation,
   checkUoaSlugAvailability,
   createUoaOrganisation,
+  recoverUoaFamily,
   createUoaTeamTeam,
   createTeamInvitation,
   createTeamInvitations,
@@ -108,13 +111,14 @@ export const lockUserProvisioning = async (
  * UOA's organisation ids — which is the whole point of this feature. Every
  * predicate but the JSON one is covered by an existing organisation-scoped
  * index (`audit_logs` carries several leading on `organization_id`), and the
- * 24-hour window bounds what is left, so only a handful of rows ever reach the
- * JSON comparison: no new index, and no walk of the organisation's history.
+ * 24-hour window bounds work-organisation replay. A family receipt also backs
+ * its durable operation address, so it remains replayable after a rename.
  */
 export const findPriorProvisioning = async (
   tx: Prisma.TransactionClient,
   input: {
     action: string
+    teamInterface?: TeamInterface
     organizationId: string
     userId: string
     idempotencyKey: string
@@ -127,7 +131,7 @@ export const findPriorProvisioning = async (
       action: input.action,
       actorId: input.userId,
       outcome: 'success',
-      createdAt: { gte: since },
+      ...(input.teamInterface === 'family' ? {} : { createdAt: { gte: since } }),
       metadata: { path: ['idempotencyKey'], equals: input.idempotencyKey },
     },
     orderBy: { createdAt: 'desc' },
@@ -152,6 +156,59 @@ export class ProvisioningKeyReusedError extends Error {
     this.name = 'ProvisioningKeyReusedError'
   }
 }
+
+const FAMILY_INTENT = 'organization.family_creation_reserved'
+const FAMILY_REFUSED = 'organization.family_creation_refused'
+type FamilyIntent = {
+  organizationId: string
+  userId: string
+  idempotencyKey: string
+  name: string
+  requestId: string
+  action: string
+}
+
+const familyIntentWhere = (input: Pick<FamilyIntent, 'organizationId' | 'userId' | 'idempotencyKey'>) => ({
+  organizationId: input.organizationId, actorId: input.userId, action: { in: [FAMILY_INTENT, FAMILY_REFUSED] },
+  resourceType: 'provisioning_request', resourceId: input.idempotencyKey,
+})
+
+export const recordFamilyCreationRefusal = (
+  prisma: PrismaClient, input: FamilyIntent, slug: string, addressTaken: boolean,
+) =>
+  prisma.$transaction(async tx => {
+    await lockUserProvisioning(tx, input.userId)
+    await writeAuditEntryInTransaction(tx, { organizationId: input.organizationId, actorId: input.userId,
+      actorType: 'user', action: FAMILY_REFUSED, resourceType: 'provisioning_request', resourceId: input.idempotencyKey,
+      outcome: 'denied', requestId: input.requestId,
+      metadata: { slug, addressTaken, intent: createHash('sha256').update(input.name).digest('hex') } })
+  })
+
+/** Commit the operation address before the first external POST. Only that
+ * request may create. A retry must recover the same provider operation. */
+export const reserveFamilyCreation = async (
+  prisma: PrismaClient, input: FamilyIntent,
+): Promise<{ slug: string; retry: boolean }> => prisma.$transaction(async tx => {
+  await lockUserProvisioning(tx, input.userId)
+  const intent = createHash('sha256').update(input.name).digest('hex')
+  const prior = await tx.auditLog.findFirst({ where: familyIntentWhere(input),
+    orderBy: { createdAt: 'desc' }, select: { metadata: true, action: true } })
+  let previousAddress: string | undefined
+  if (prior) {
+    const receipt = prior.metadata as Record<string, unknown>
+    if (receipt.intent !== intent || typeof receipt.slug !== 'string') throw new ProvisioningKeyReusedError()
+    if (prior.action === FAMILY_INTENT) return { slug: receipt.slug, retry: true }
+    if (!receipt.addressTaken) previousAddress = receipt.slug
+  } else {
+    const completed = await findPriorProvisioning(tx, { ...input, teamInterface: 'family' })
+    if (completed && completed.teamInterface !== 'family') throw new ProvisioningKeyReusedError()
+  }
+  const slug = previousAddress ?? generatedOrganisationAddress()
+  await writeAuditEntryInTransaction(tx, { organizationId: input.organizationId,
+    actorType: 'user', actorId: input.userId, action: FAMILY_INTENT, resourceType: 'provisioning_request',
+    outcome: 'success', requestId: input.requestId, resourceId: input.idempotencyKey, metadata: { intent, slug } })
+  return { slug, retry: false }
+})
 
 /**
  * Run one provisioning attempt exactly once per idempotency key.
@@ -197,6 +254,10 @@ export const provisionOnce = async (
       return { externalOrgId: prior.externalOrgId, externalTeamId: prior.externalTeamId }
     }
 
+    if (input.resourceType === 'organization' && teamInterface === DEFAULT_TEAM_INTERFACE
+      && await tx.auditLog.findFirst({ where: familyIntentWhere(input), select: { id: true } })) {
+      throw new ProvisioningKeyReusedError()
+    }
     const team = await create()
 
     // The caller's cached team directory predates what they just made.
