@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
-import { knowledgeChangeRetentionCutoff, lockNativePage, pruneKnowledgeChanges } from '@nessie/knowledge'
+import { knowledgeChangeRetentionCutoff, purgeArchiveFileCleanups, pruneKnowledgeChanges } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
 import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
 
@@ -15,13 +15,9 @@ import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
  * - completed sessions are kept 7 days for a retried complete, then go;
  * - operation receipts are kept 7 days;
  * - the bytes of pages a folder sync archived are purged 30 days after the
- *   archive, under `lockNativePage`, once the page is re-read as still
- *   archived by that same operation and old enough;
- * - the change journal is pruned to its retention, after the purge. That
- *   retention is the bytes' 30 days plus a day's margin
- *   (`FOLDER_SYNC_RETENTION_DAYS`), so an archive row the purge needs is never
- *   pruned in a tick that skipped its page because the page's `archivedAt`
- *   landed a moment after the row's `createdAt`.
+ *   archive, from its durable cleanup record, while the page is locked;
+ * - before pruning the journal, recover old writers' archive records while
+ *   their exact root revision still proves which operation archived the page.
  */
 
 export const FOLDER_SYNC_SWEEP_LOCK = 'executor-folder-sync-retention'
@@ -100,50 +96,26 @@ export const purgeArchivedFolderSyncBytes = async (
   files: Files,
   now = new Date(),
 ): Promise<number> => {
-  const cutoff = folderSyncArchivedBytesCutoff(now)
-  const roots = await prisma.knowledgeChangeJournal.findMany({
-    where: { kind: 'page_archived', actorExecutorId: { not: null }, createdAt: { lt: cutoff } },
-    select: { organizationId: true, pageId: true },
-    orderBy: { seq: 'asc' },
-  })
-  let purged = 0
-  for (const root of roots) {
-    if (!root.pageId) continue
-    const operation = await prisma.knowledgePage.findFirst({
-      where: { id: root.pageId, organizationId: root.organizationId, status: 'archived', archivedAt: { lt: cutoff } },
-      select: { archiveOperationId: true },
-    })
-    if (!operation?.archiveOperationId) continue
-    const pages = await prisma.knowledgePage.findMany({
-      where: {
-        organizationId: root.organizationId, archiveOperationId: operation.archiveOperationId,
-        status: 'archived', archivedAt: { lt: cutoff },
-        OR: [{ versions: { some: { attachmentId: { not: null } } } }],
-      },
-      select: { id: true },
-    })
-    for (const page of pages) {
-      // Under the page's lock and re-read: a restore waits, and a page that was
-      // restored (or archived anew) since the plan keeps its bytes.
-      await prisma.$transaction(async (tx) => {
-        await lockNativePage(tx, root.organizationId, page.id, 'update')
-        const still = await tx.knowledgePage.findFirst({
-          where: {
-            id: page.id, status: 'archived', archivedAt: { lt: cutoff },
-            archiveOperationId: operation.archiveOperationId,
-          },
-          select: { id: true },
-        })
-        if (!still) return
-        await files.purgeKnowledgePageFiles(page.id, root.organizationId, {
-          organizationId: root.organizationId, actorId: 'system', actorType: 'system',
-          systemComponent: 'executor.folder_sync.retention',
-        })
-        purged += 1
-      }, { timeout: 120_000 })
-    }
-  }
-  return purged
+  // Old writers left only a journal entry. Recover its exact archive while
+  // the root still has that entry's revision and the operation owns files.
+  await prisma.$executeRaw(Prisma.sql`
+    INSERT INTO knowledge_archive_file_cleanups (page_id, operation_id, organization_id, attribution, folder_sync, due_at)
+    SELECT p.id, p.archive_operation_id, p.organization_id,
+      jsonb_build_object('organizationId', p.organization_id, 'actorId', 'system', 'actorType', 'system',
+        'systemComponent', 'executor.folder_sync.retention'), true,
+      p.archived_at + ${FOLDER_SYNC_RETENTION_DAYS.archivedBytes} * interval '1 day'
+    FROM knowledge_change_journal j
+    JOIN knowledge_pages root ON root.id = j.page_id AND root.organization_id = j.organization_id
+      AND root.revision = j.revision AND root.status = 'archived'
+    JOIN knowledge_pages p ON p.organization_id = root.organization_id
+      AND p.archive_operation_id = root.archive_operation_id AND p.status = 'archived'
+    WHERE j.kind = 'page_archived' AND j.actor_executor_id IS NOT NULL
+      AND (EXISTS (SELECT 1 FROM attachments a WHERE a.knowledge_page_id = p.id AND a.organization_id = p.organization_id)
+        OR EXISTS (SELECT 1 FROM knowledge_page_versions v JOIN attachments a ON a.id = v.attachment_id
+          WHERE v.page_id = p.id AND a.organization_id = p.organization_id))
+    ON CONFLICT DO NOTHING
+  `)
+  return purgeArchiveFileCleanups(prisma, files, { folderSync: true, now })
 }
 
 export type FolderSyncSweepResult =

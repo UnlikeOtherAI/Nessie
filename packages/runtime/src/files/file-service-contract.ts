@@ -23,6 +23,13 @@ export class QuotaExceededError extends Error {
   }
 }
 
+export class ArchivedAttachmentPageError extends Error {
+  constructor() {
+    super('The document changed before its file could be attached.')
+    this.name = 'ArchivedAttachmentPageError'
+  }
+}
+
 export class ReferencedAttachmentError extends Error {
   constructor() {
     super('This file belongs to a saved document version. Upload a new version instead.')
@@ -147,6 +154,7 @@ export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & Mul
     pageId: string,
     organizationId: string,
     attribution: LedgerAttribution,
+    archive?: { operationId: string; before?: Date },
   ): Promise<void>
   /** Retention deletion for a hosted-mailbox email's stored MIME parts. */
   purgeEmailMessageFiles(

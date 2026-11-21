@@ -18143,3 +18143,16 @@ model TeamDatabase {
   @@unique([serverKey, databaseName])
   @@map("team_databases")
 }
+
+model KnowledgeArchiveFileCleanup {
+  pageId         String   @map("page_id") @db.Uuid
+  operationId    String   @map("operation_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  attribution    Json
+  folderSync     Boolean  @map("folder_sync")
+  dueAt          DateTime @map("due_at") @db.Timestamptz(6)
+
+  @@id([pageId, operationId])
+  @@index([folderSync, dueAt], map: "knowledge_archive_file_cleanups_due")
+  @@map("knowledge_archive_file_cleanups")
+}
