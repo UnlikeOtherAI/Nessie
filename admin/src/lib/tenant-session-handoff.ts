@@ -4,7 +4,7 @@ import { parseTeamArrivalCallbackUrl } from './external-auth-callback'
 import { readPortableSignIn, type PortableSignIn } from './portable-sign-in'
 import { readPendingExternalAuth } from './pkce'
 import { loadStoredAccountSlot } from './storage'
-import { isNativeShell } from './tenant-navigation'
+import { isNativeShell, parseAbsoluteUrl } from './tenant-navigation'
 import { TENANT_RETURN_PARAM } from './tenant-return'
 
 const FRAGMENT_KEY = 'nessie-handoff'
@@ -26,8 +26,8 @@ const TEAM_LANDING_ROUTE = '/channels'
  */
 const signInArrivalPath = (teamPath: string, returnUrl: string | undefined, origin: string): string => {
   const landing = `${teamPath}${TEAM_LANDING_ROUTE}`
-  if (!returnUrl || !URL.canParse(returnUrl)) return landing
-  const target = new URL(returnUrl)
+  const target = parseAbsoluteUrl(returnUrl)
+  if (!target) return landing
   const asked = `${target.pathname}${target.search}${target.hash}`
   return target.origin === origin && target.pathname.startsWith(`${teamPath}/`)
     && !target.pathname.startsWith(`${teamPath}/login`) ? asked : landing
