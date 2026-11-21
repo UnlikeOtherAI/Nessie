@@ -10,16 +10,19 @@ import {
   DOCUMENT_PUBLIC_LINK_MANAGEMENT_PATHS as management, DOCUMENT_PUBLIC_LINK_PATHS as publicPaths,
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY, type AuthorizedActionContext, type DocumentPublicLink,
 } from '@nessie/schemas'
-import { createDocumentPublicLink, emailDocumentLinks } from '@nessie/team-admin/document-public-links'
+import { createDocumentPublicLink, documentPublicAdminOrigin, emailDocumentLinks } from '@nessie/team-admin/document-public-links'
 import type { KnowledgePageKind, Prisma } from '@prisma/client'
 import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { registerKnowledgePublicLinkRoutes } from '../src/routes/knowledge-public-links.js'
 import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
+import { registerSharedDocumentRoutes } from '../src/routes/shared-documents.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { createRateLimiter } from '../src/services/rate-limit.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const origin = 'http://localhost:5643'
+const adminHost = () => new URL(documentPublicAdminOrigin()!).host
+const viewPath = (token: string, host = adminHost()) => publicPaths.api(token, host)
 const makeFixture = async (t: TestContext) => {
   const prisma = getPrismaClient()
   const organizationId = randomUUID()
@@ -121,7 +124,7 @@ const makeFixture = async (t: TestContext) => {
     app.inject({ method: 'PUT', url: '/api/settings/scoped/' + DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
       headers: { origin, 'x-fixture-user': userId },
       payload: { scope, value, locked, ...(scope === 'team' ? { teamId: team.id } : {}) } })
-  return { prisma, app, organizationId, teamId: team.id, siblingId: sibling.id, ownerId, memberId, adminId,
+  return { prisma, app, deps, organizationId, teamId: team.id, siblingId: sibling.id, ownerId, memberId, adminId,
     otherSpace, siblingSpace, makePage, makeVersion, makeFile, ranges, objects, call, policy, context,
     owner: { organizationId, teamId: team.id, userId: ownerId, actorContext: context(ownerId, team.id) } }
 }
@@ -160,32 +163,83 @@ dbTest('document link admission follows the owner, selected team, document kind 
   const created = await f.call('POST', path)
   assert.equal(created.statusCode, 200, created.body)
   const token = tokenOf(created)
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 200)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 200)
+  await f.prisma.knowledgeSpace.update({ where: { id: page.spaceId }, data: { userId: f.memberId } })
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
+  const previousOwner = (await f.call('GET', management.list, f.adminId)).json().data[0]
+  assert.deepEqual([previousOwner.opens, previousOwner.notOpening], [false, 'owner'])
+  await f.prisma.knowledgeSpace.update({ where: { id: page.spaceId }, data: { userId: f.ownerId } })
   assert.equal((await f.policy('team', 'allowed')).statusCode, 200)
   assert.equal((await f.policy('organization', 'off', true)).statusCode, 200)
   assert.equal((await f.policy('team', 'allowed')).statusCode, 409)
   assert.equal((await f.call('GET', path)).json().data.blockedBy, 'policy')
   assert.equal((await f.call('POST', path)).statusCode, 403)
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 404)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
   const listed = await f.call('GET', management.list, f.adminId)
-  assert.deepEqual(listed.json().data.map((row: { pageId: string; opens: boolean }) =>
-    [row.pageId, row.opens]), [[page.id, false]])
+  assert.deepEqual(listed.json().data.map((row: { pageId: string; opens: boolean; notOpening: string | null }) =>
+    [row.pageId, row.opens, row.notOpening]), [[page.id, false, 'policy']])
   assert.deepEqual((await f.call('GET', management.list, f.adminId, { anotherTeam: true })).json().data, [])
   assert.equal((await f.call('GET', management.list, f.memberId)).statusCode, 403)
   assert.equal((await f.policy('organization', 'allowed')).statusCode, 200)
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 200)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 200)
   assert.equal((await f.call('DELETE', path, f.adminId)).statusCode, 204)
   assert.equal((await f.call('DELETE', path, f.adminId)).statusCode, 404)
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 404)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
   const replacement = await f.call('POST', path)
   assert.notEqual(tokenOf(replacement), token)
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 404)
-  assert.equal((await f.app.inject(publicPaths.api(tokenOf(replacement)))).statusCode, 200)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
+  assert.equal((await f.app.inject(viewPath(tokenOf(replacement)))).statusCode, 200)
   assert.deepEqual((await f.prisma.auditLog.findMany({ where: { organizationId: f.organizationId, resourceId: page.id },
     orderBy: { createdAt: 'asc' }, select: { action: true, actorId: true } })).map(row => [row.action, row.actorId]), [
     ['kb.page.public_link_created', f.ownerId], ['kb.page.public_link_revoked', f.adminId],
     ['kb.page.public_link_created', f.ownerId],
   ])
+})
+
+dbTest('the anonymous view opens only at the owning organisation host or its configured shared origin', async t => {
+  // As in the tenant-host route fixture, UOA address resolution uses a pinned test transport.
+  process.env.UOA_DOMAIN ??= 'api.example.test'
+  process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/auth/sso/config'
+  process.env.UOA_JWKS_URL ??= 'https://api.example.test/.well-known/jwks.json'
+  process.env.UOA_REDIRECT_URL ??= 'https://nessie.test/login'
+  process.env.UOA_CONFIG_JWT_KID ??= 'test-kid'
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 ??= Buffer.from('not-a-real-key').toString('base64')
+  process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
+
+  const f = await makeFixture(t)
+  const page = await f.makePage()
+  await f.makeVersion(page.id, 'Organisation document')
+  const token = tokenOf(await f.call('POST', management.page(page.id)))
+  const externalOrgId = randomUUID()
+  const tenantApp = Fastify()
+  t.after(() => tenantApp.close())
+  registerSharedDocumentRoutes(tenantApp, { ...f.deps, teamHostBaseDomain: 'nessie.test' }, {
+    fetchImpl: (async (url: URL) => {
+      assert.equal(url.pathname, '/domain/organisations/resolve')
+      const slug = url.searchParams.get('org')
+      if (slug === 'own' || slug === 'other') {
+        return Response.json({ ok: true, org_id: slug === 'own' ? externalOrgId : randomUUID(),
+          org_name: 'Host branding', org_slug: slug })
+      }
+      return Response.json({ ok: false, error: 'NOT_FOUND' }, { status: 404 })
+    }) as never,
+    resolveHost: (async () => ['93.184.216.34']) as never,
+  })
+
+  assert.equal((await tenantApp.inject(viewPath(token))).statusCode, 200, 'an unbound org uses the shared origin')
+  await f.prisma.organization.update({ where: { id: f.organizationId }, data: { externalOrgId } })
+  const opened = await tenantApp.inject(viewPath(token, 'own.nessie.test:443'))
+  assert.equal(opened.statusCode, 200, opened.body)
+  assert.equal(opened.json().data.organizationName, null)
+  const refused = [publicPaths.api(token), viewPath(token), ...['other.nessie.test', 'missing.nessie.test',
+    'foreign.example.test', 'own.nessie.test/path', 'own.nessie.test:65536', 'https://own.nessie.test',
+    'own.nessie.test\n', 'own..nessie.test'].map(host => viewPath(token, host))]
+  for (const url of refused) {
+    const response = await tenantApp.inject(url)
+    assert.deepEqual([response.statusCode, response.body, response.headers['x-robots-tag'],
+      response.headers['cache-control']], [404, '', 'noindex', 'no-store'], url)
+  }
+  assert.equal((await tenantApp.inject(publicPaths.content(token))).statusCode, 200)
 })
 
 dbTest('the unique active-page index arbitrates concurrent creation and audits once', async t => {
@@ -234,7 +288,7 @@ dbTest('anonymous document bytes, media ranges and picture gates use only the re
   await f.prisma.knowledgePage.update({ where: { id: page.id }, data: { title: 'Hidden draft title' } })
   const token = tokenOf(await f.call('POST', management.page(page.id)))
   const invalid = 'Z'.repeat(43)
-  const failures = [publicPaths.api('invalid'), publicPaths.api(invalid), publicPaths.content(invalid),
+  const failures = [viewPath('invalid'), viewPath(invalid), publicPaths.content(invalid),
     publicPaths.attachment(token, draft.id), publicPaths.attachment(token, copied.id),
     publicPaths.attachment(token, 'invalid'), publicPaths.logo(token)]
   for (const path of failures) {
@@ -242,13 +296,14 @@ dbTest('anonymous document bytes, media ranges and picture gates use only the re
     assert.deepEqual([response.statusCode, response.body, response.headers['x-robots-tag'],
       response.headers['cache-control']], [404, '', 'noindex', 'no-store'], path)
   }
-  const view = await f.app.inject(publicPaths.api(token))
+  const view = await f.app.inject(viewPath(token))
   assert.equal(view.json().data.viewer, 'markdown')
   assert.equal(view.json().data.organizationName, 'Fixture organisation')
   const list = await f.call('GET', management.list, f.adminId)
   assert.equal(list.json().data[0].title, view.json().data.title)
   assert.notEqual(list.json().data[0].title, 'Hidden draft title')
   assert.equal(list.json().data[0].opens, true)
+  assert.equal(list.json().data[0].notOpening, null)
   const content = await f.app.inject(publicPaths.content(token))
   assert.ok(content.body.includes(publicPaths.attachment(token, visible.id)))
   assert.ok(!content.body.includes(draft.id))
@@ -334,9 +389,9 @@ dbTest('a team document can be shared by an editor and stopped by another editor
   await f.prisma.organizationMember.updateMany({
     where: { organizationId: f.organizationId, userId: f.memberId }, data: { deactivatedAt: new Date() },
   })
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 200)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 200)
   assert.equal((await f.call('DELETE', path, f.ownerId)).statusCode, 204)
-  assert.equal((await f.app.inject(publicPaths.api(token))).statusCode, 404)
+  assert.equal((await f.app.inject(viewPath(token))).statusCode, 404)
 })
 
 dbTest('published links stop opening on protection changes and a team move revokes them permanently', async t => {
@@ -347,7 +402,7 @@ dbTest('published links stop opening on protection changes and a team move revok
   const created = await f.call('POST', path)
   assert.equal(created.statusCode, 200, created.body)
   const token = tokenOf(created)
-  const view = () => f.app.inject(publicPaths.api(token))
+  const view = () => f.app.inject(viewPath(token))
   for (const change of [{ sensitivityTier: 'sensitive' }, { privateToAgentId: randomUUID() },
     { status: 'archived' }, { deletedAt: new Date() }] as const) {
     assert.equal((await view()).statusCode, 200)
@@ -356,6 +411,7 @@ dbTest('published links stop opening on protection changes and a team move revok
     assert.deepEqual([refused.statusCode, refused.body], [404, ''])
     const listing = await f.call('GET', management.list, f.adminId)
     assert.equal(listing.json().data[0]?.opens, false)
+    assert.equal(listing.json().data[0]?.notOpening, 'sensitivity')
     await f.prisma.knowledgePage.update({ where: { id: page.id },
       data: { sensitivityTier: 'normal', privateToAgentId: null, status: 'draft', deletedAt: null } })
   }

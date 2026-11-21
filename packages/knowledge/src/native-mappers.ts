@@ -5,7 +5,12 @@ import type {
   KnowledgeSpaceRecord,
 } from './types.js'
 
+export const activePublicLinkCount = {
+  publicLinks: { where: { revokedAt: null, teamId: { not: null } } },
+} satisfies Prisma.KnowledgePageCountOutputTypeSelect
+
 export const pageInclude = {
+  _count: { select: activePublicLinkCount },
   labels: { orderBy: { normalizedName: 'asc' as const } },
   publishedVersion: {
     include: { basisScopes: true, disclosureSources: true },
@@ -50,9 +55,10 @@ type VersionMappingRow = Pick<VersionRow,
   basisScopes: Array<Pick<VersionRow['basisScopes'][number], 'scopeId' | 'scopeType'>>
   disclosureSources: Array<Pick<VersionRow['disclosureSources'][number], 'sourceAuthorUserId' | 'sourceChannelId'>>
 }
-type PageMappingRow = Omit<PageRow, 'versions' | 'publishedVersion'> & {
+type PageMappingRow = Omit<PageRow, 'versions' | 'publishedVersion' | '_count'> & {
   versions: VersionMappingRow[]
   publishedVersion: VersionMappingRow | null
+  _count?: Record<string, number>
 }
 
 export const mapVersion = (version: VersionMappingRow | null): KnowledgePageVersionRecord | null =>
@@ -139,6 +145,7 @@ export const mapPage = (page: PageMappingRow): KnowledgePageRecord => ({
   latestVersion: mapVersion(page.versions[0] ?? null),
   publishedVersion: mapVersion(page.publishedVersion),
   publishedVersionId: page.publishedVersionId,
+  ...(typeof page._count?.publicLinks === 'number' ? { sharedByLink: page._count.publicLinks > 0 } : {}),
   revision: page.revision,
   organizationId: page.organizationId,
   projectId: page.projectId,
