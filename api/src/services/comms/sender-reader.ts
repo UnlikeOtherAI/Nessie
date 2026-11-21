@@ -15,7 +15,7 @@ export const readCommsSender = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { anchorId: string; identityId: string; endpointId?: string | undefined; before?: string | undefined },
 ) => {
-  const scope = await loadCommsSenderScope(prisma, actor, input.anchorId, input.identityId, input.endpointId)
+  const scope = await loadCommsSenderScope(prisma, actor, input.anchorId, input.identityId, input.endpointId, 'history')
   if (!scope) return null
   let cursor: z.infer<typeof CursorSchema> | undefined
   if (input.before) {
