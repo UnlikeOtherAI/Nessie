@@ -222,7 +222,10 @@ export const OutboxItemSchema = z.object({
    */
   canChange: z.boolean(),
 }).strict()
-export type OutboxItem = z.infer<typeof OutboxItemSchema>
+export type OutboxItemView = z.infer<typeof OutboxItemSchema>
+
+/** An item constructed before its document sharing state has been read. */
+export type OutboxItem = Omit<OutboxItemView, 'documentShares'> & Partial<Pick<OutboxItemView, 'documentShares'>>
 
 const count = z.number().int().nonnegative()
 /** How many items each list holds for this reader. */

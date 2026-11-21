@@ -4,7 +4,7 @@ import {
   OutboxFindingSchema,
   OutboxItemStatusSchema,
   OutboxItemSchema,
-  type OutboxItem,
+  type OutboxItemView,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -45,8 +45,8 @@ export const outboxFrom = (endpoint: OutboxItemRow['endpoint']): string =>
 export const outboxItemView = (
   row: OutboxItemRow,
   input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string>;
-    documentShares?: OutboxItem['documentShares'] },
-): OutboxItem => {
+    documentShares?: OutboxItemView['documentShares'] },
+): OutboxItemView => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
   const trackingDisabledBy = outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
