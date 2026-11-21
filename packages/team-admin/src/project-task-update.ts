@@ -186,6 +186,11 @@ export const updateProjectTask = async (
   // request, becomes the mirror.
   const fields = { ...input.fields }
   let labelsWrittenUpstream = false
+  let appliedDetail = input.fields.detail
+  if (!writeBack && existing.externalLink && (fields.title !== undefined || fields.detail !== undefined
+    || fields.dueDate !== undefined || labelPlan?.upstreamLabelIds)) {
+    return { error: 'SOURCE_UNAVAILABLE', detail: 'The provider connection is unavailable.' }
+  }
   if (writeBack) {
     const change = {
       ...(labelPlan?.upstreamLabelIds ? { labelIds: labelPlan.upstreamLabelIds } : {}),
@@ -199,11 +204,15 @@ export const updateProjectTask = async (
       const outcome = await writeBack.apply({ taskId: input.taskId, change,
         actor: { actorId: input.actorId ?? null, actorContext: input.actorContext,
           agentId: input.agentId, unattended: input.unattended, origin: input.origin } })
+      if (!outcome && existing.externalLink) {
+        return { error: 'SOURCE_UNAVAILABLE', detail: 'This ticket is no longer linked to its source.' }
+      }
       if (outcome && 'error' in outcome) return outcome
       // The echo already wrote those columns; writing them again from the
       // request would overwrite whatever the provider actually stored.
       if (outcome) {
         labelsWrittenUpstream = Boolean(labelPlan?.upstreamLabelIds)
+        if (outcome.projection) appliedDetail = outcome.projection.detail
         delete fields.title
         delete fields.detail
         delete fields.dueDate
@@ -291,14 +300,14 @@ export const updateProjectTask = async (
     // now is still what this author wrote (`detailSha256`), and whether the
     // text its agent last saw is the one this edit changed
     // (`previousDetailSha256`), which is when a diff is this author's alone.
-    if (input.fields.detail !== undefined && (input.fields.detail ?? null) !== existing.detail) {
+    if (input.fields.detail !== undefined && appliedDetail !== existing.detail) {
       await recordTaskEvent(tx, {
         taskId: existing.id,
         eventType: 'detail_edited',
         payload: {
           by,
           origin,
-          detailSha256: taskDetailSha256(input.fields.detail ?? null),
+          detailSha256: taskDetailSha256(appliedDetail ?? null),
           previousDetailSha256: taskDetailSha256(existing.detail),
         },
         scope,

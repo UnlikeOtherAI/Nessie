@@ -27,7 +27,7 @@ import { storedCommsAttachments } from './message-attachments.js'
 
 export type ConversationTicketDeps = { prisma: PrismaClient; fileService: FileService }
 
-type CreateExtras = Pick<CreateProjectTaskInput, 'embedding' | 'origin' | 'parentReadable'> & {
+type CreateExtras = Pick<CreateProjectTaskInput, 'embedding' | 'origin' | 'parentReadable' | 'rosterDeps'> & {
   accessibleProjectIds: string[]
 }
 
@@ -135,6 +135,7 @@ export const createConversationTicket = async (
       attachmentIds: [...(body.attachmentIds ?? []), ...copies],
       embedding: extras.embedding,
       origin: extras.origin,
+      rosterDeps: extras.rosterDeps,
     })
     if ('error' in result) throw new CommsTicketError(400, result.error, 'The ticket could not be created.')
     await linkRow(prisma, { organizationId, conversationId, taskId: body.requestId, userId, span: body.span })
