@@ -1,3 +1,4 @@
+import { queueCursorBinding } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext, CommsConversationListQuery, CommsConversationListResponse, CommsLifecycleStage,
@@ -10,7 +11,7 @@ import { loadCommsSenderList } from './sender-list.js'
 import { commsConversationSummary } from './conversation-summary.js'
 import { loadConversationContacts } from './conversation-contacts.js'
 import { loadCommsUnreadCounts } from './conversation-reads.js'
-import { commsContactsInStage, commsLifecycleStage, loadCommsStageNames } from './conversation-stages.js'
+import { commsContactsInStage, commsLifecycleStage, inboxSalesBadges, loadCommsStageNames, readInboxSalesStages } from './conversation-stages.js'
 import { commsConversationAutomation, loadCommsAutomationContext } from './automation.js'
 import { loadCommsLatestDeliveries } from './latest-delivery.js'
 import { loadCommsLatestMessages } from './message-preview.js'
@@ -18,7 +19,7 @@ import type { ContactServiceDeps } from './contacts/deps.js'
 import type { CommsStagesReader } from './overview-lifecycle.js'
 
 type ListResult = { state: 'ready'; value: CommsConversationListResponse }
-  | { state: 'not_found' } | { state: 'invalid_cursor' } | { state: 'crm_unavailable' }
+  | { state: 'not_found' } | { state: 'invalid_cursor' } | { state: 'crm_unavailable' } | { state: 'lifecycle_unavailable' }
 
 /** A grant on every stream is required to handle the conversation. */
 const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>
@@ -30,12 +31,15 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
   actor: AuthorizedActionContext; requestId: string; query: CommsConversationListQuery
 }): Promise<ListResult> => {
   const sort = query.sort ?? 'waiting'
-  const cursor = query.cursor ? decodeCommsConversationCursor(query.cursor, sort) : null
+  const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
+  if (!scope) return { state: 'not_found' }
+  const binding = queueCursorBinding([scope.organizationId, scope.actorUserId, ...scope.teamIds], query)
+  const cursor = query.cursor ? decodeCommsConversationCursor(query.cursor, sort, binding) : null
   if (query.cursor && !cursor) {
     return { state: 'invalid_cursor' }
   }
-  const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
-  if (!scope) return { state: 'not_found' }
+  const salesStages = query.stage && !query.lifecycle ? null : await readInboxSalesStages(prisma, scope)
+  if (query.lifecycle && !salesStages) return { state: 'lifecycle_unavailable' }
   let where = commsConversationWhere(scope, query)
   if (query.stage) {
     // A stage lives in the CRM: it narrows to the contacts it holds there,
@@ -46,7 +50,7 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     }
     where = commsConversationWhere(scope, { ...query, contactIds })
   }
-  const senderPage = query.groupBy ? await loadCommsSenderList(prisma, where, sort, query.cursor) : null
+  const senderPage = query.groupBy && !query.lifecycle ? await loadCommsSenderList(prisma, where, sort, query.cursor, binding) : null
   const senderIds = senderPage?.groups.map((group) => group.anchorId)
   const rows = await prisma.commsConversation.findMany({
     where: senderIds ? { AND: [where, { id: { in: senderIds } }] }
@@ -65,7 +69,7 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     : rows.slice(0, 50)
   // Independent CRM and database reads start together. Delivery ticks alone
   // depend on the latest-message read, so chain them there, beside the rest.
-  const [users, messageFacts, automation, unread, rowContacts, stageNames] = await Promise.all([
+  const [users, messageFacts, automation, unread, rowContacts, stageNames, salesBadges] = await Promise.all([
     prisma.user.findMany({
       where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
       select: { id: true, displayName: true },
@@ -80,8 +84,9 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     loadCommsUnreadCounts(prisma, senderPage?.groups.flatMap((group) => group.conversationIds)
       ?? page.map((row) => row.id), actor.actor.actorId),
     loadConversationContacts(contacts, actor, page),
-    page.length === 0 ? new Map<string, Map<string, CommsLifecycleStage>>()
+    salesStages || page.length === 0 ? new Map<string, Map<string, CommsLifecycleStage>>()
       : loadCommsStageNames(stages, actor, requestId, scope.teamIds),
+    salesStages ? inboxSalesBadges(prisma, scope, salesStages, page.map(row => row.id), query.lifecycle) : null,
   ])
   const { messages: latestMessages, deliveries: latestDeliveries } = messageFacts
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
@@ -100,7 +105,7 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
         {
           unreadCount: group ? group.conversationIds.reduce((sum, id) => sum + (unread.get(id) ?? 0), 0)
             : unread.get(row.id) ?? 0,
-          lifecycle: contact ? commsLifecycleStage(stageNames.get(contact.teamId), contact.stage) : null,
+          lifecycle: salesBadges ? salesBadges.get(row.id) ?? null : contact ? commsLifecycleStage(stageNames.get(contact.teamId), contact.stage) : null,
         },
       ), ...(group ? { senderIdentityId: group.identityId, conversationCount: group.conversationIds.length,
         endpointCount: group.endpointIds.length, latestMessageAt: group.latestMessageAt?.toISOString() ?? null,
@@ -108,6 +113,6 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     }),
     ...(senderPage?.nextCursor ? { nextCursor: senderPage.nextCursor } : {}),
     ...(!senderPage && rows.length > 50 && last
-      ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}),
+      ? { nextCursor: encodeCommsConversationCursor(sort, last, binding) } : {}),
   } }
 }

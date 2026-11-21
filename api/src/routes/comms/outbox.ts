@@ -9,11 +9,14 @@ import {
   OutboxListQuerySchema,
   OutboxRequestSchema,
   OutboxSummarySchema,
+  OutboxVersionDetailSchema,
+  OutboxVersionPageSchema,
+  SalesRulesSchema, SalesStageListSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   SelectedTeamManagementError,
-  listOutboxItems,
+  readOutboxPage,
   OutboxError,
   outboxRequestView,
   outboxSummary,
@@ -26,6 +29,7 @@ import {
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { outboxTrackingSettings } from '../../services/comms/outbox-tracking.js'
+import { salesLifecycleSettings } from '../../services/comms/sales-lifecycle.js'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
@@ -84,6 +88,21 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     } catch (error) { return fail(reply, error) }
   })
 
+  app.get(`${ROOT}/lifecycle`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    if (!actor) return reply
+    try { return createApiResponse(SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor))) }
+    catch (error) { return fail(reply, error) }
+  })
+  app.patch(`${ROOT}/lifecycle`, async (request, reply) => {
+    const actor = mutatorFor(request, reply)
+    const changes = actor && parseInput(z.object({ version: z.number().int().nonnegative(),
+      stages: SalesStageListSchema }).strict(), request.body, reply)
+    if (!actor || !changes) return reply
+    try { return createApiResponse(SalesRulesSchema.parse(await salesLifecycleSettings(deps, actor, changes))) }
+    catch (error) { return fail(reply, error) }
+  })
+
   app.patch(`${ROOT}/tracking`, async (request, reply) => {
     const actor = mutatorFor(request, reply)
     const body = actor && parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
@@ -106,9 +125,14 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const query = actor && parseInput(OutboxListQuerySchema, request.query ?? {}, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply)
     if (!actor || !query || !scope) return reply
-    const { rows, truncated } = await listOutboxItems(deps.prisma, scope, query)
+    if (query.lifecycle && !await deps.prisma.team.count({
+      where: { id: scope.teamId, project: { organizationId: scope.organizationId }, salesLifecycleReadyAt: { not: null } },
+    })) return sendApiError(reply, 503, 'LIFECYCLE_UNAVAILABLE', 'Lifecycle grouping is unavailable')
+    const page = await readOutboxPage(deps.prisma, scope, query)
+    if (!page) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid Outbox cursor')
+    const { rows, truncated, nextCursor } = page
     return createApiResponse(OutboxItemListSchema.parse({ items: await outboxItemViews(deps, actor, scope, rows),
-      truncated }))
+      truncated, nextCursor }))
   })
 
   app.get(`${ROOT}/items/:id`, async (request, reply) => {
@@ -119,6 +143,36 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     try {
       return createApiResponse(OutboxItemSchema.parse(await readOutboxItem(deps, actor, scope, params.id)))
     } catch (error) { return fail(reply, error) }
+  })
+
+  app.get(`${ROOT}/items/:id/versions`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(IdParams, request.params, reply, 'params')
+    const query = params && parseInput(z.object({ before: z.coerce.number().int().positive().optional() }).strict(),
+      request.query ?? {}, reply, 'query')
+    const scope = actor && query && await scopeFor(actor, reply)
+    if (!scope || !params || !query) return reply
+    const rows = await deps.prisma.outboxItemVersion.findMany({ where: {
+      itemId: params.id, item: { organizationId: scope.organizationId, teamId: scope.teamId },
+      ...(query.before ? { version: { lt: query.before } } : {}),
+    }, select: { version: true, savedAt: true, authorId: true, authorKind: true },
+    orderBy: { version: 'desc' }, take: 21 })
+    const versions = rows.slice(0, 20).map(row => ({ ...row, savedAt: row.savedAt?.toISOString() ?? null }))
+    return createApiResponse(OutboxVersionPageSchema.parse({ versions,
+      nextBefore: rows.length > 20 ? versions.at(-1)?.version : null }))
+  })
+
+  app.get(`${ROOT}/items/:id/versions/:version`, async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(IdParams.extend({ version: z.coerce.number().int().positive() }),
+      request.params, reply, 'params')
+    const scope = actor && params && await scopeFor(actor, reply)
+    if (!scope || !params) return reply
+    const row = await deps.prisma.outboxItemVersion.findFirst({ where: {
+      itemId: params.id, version: params.version, item: { organizationId: scope.organizationId, teamId: scope.teamId },
+    }, select: { version: true, savedAt: true, authorId: true, authorKind: true, subject: true, body: true, to: true, cc: true } })
+    if (!row) return sendApiError(reply, 404, 'OUTBOX_ITEM_NOT_FOUND', 'Draft version not found')
+    return createApiResponse(OutboxVersionDetailSchema.parse({ ...row, savedAt: row.savedAt?.toISOString() ?? null }))
   })
 
   app.get(`${ROOT}/requests/:id`, async (request, reply) => {

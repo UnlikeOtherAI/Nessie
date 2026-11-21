@@ -32,7 +32,7 @@ import { commsConversationSummary } from '../services/comms/conversation-summary
 import { loadConversationContacts } from '../services/comms/conversation-contacts.js'
 import { loadCommsUnreadCounts, markCommsConversationRead } from '../services/comms/conversation-reads.js'
 import {
-  commsLifecycleStage,
+  commsLifecycleStage, inboxSalesBadges, readInboxSalesStages,
   countOpenCommsConversationsByStage,
   loadCommsStageNames,
 } from '../services/comms/conversation-stages.js'
@@ -100,6 +100,7 @@ export const registerCustomerCommsConversationRoutes = (
     })
     if (result.state === 'invalid_cursor') return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid conversation cursor')
     if (result.state === 'not_found') return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+    if (result.state === 'lifecycle_unavailable') return sendApiError(reply, 503, 'LIFECYCLE_UNAVAILABLE', 'Lifecycle grouping is unavailable')
     if (result.state === 'crm_unavailable') {
       return sendApiError(reply, 503, 'CRM_UNAVAILABLE', 'The CRM could not say which contacts are in this stage')
     }
@@ -156,14 +157,16 @@ export const registerCustomerCommsConversationRoutes = (
     // evaluates CRM evidence and asks the judge (suggestions.md §2).
     const contactRow = contactRef
       ? await prisma.commsContact.findUnique({ where: { id: contactRef.id } }) : null
-    const scope = contactRow ? await resolveCommsConversationScope(prisma, actor) : null
+    const scope = await resolveCommsConversationScope(prisma, actor)
     if (contactRow && !contactRow.mergedIntoId) await evaluateSuggestionsForContact(contacts, actor, contactRow)
     const contact = contactRow && scope
       ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
     const clientLanguagePolicy = contactRow
       ? await prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contactRow.id } })
       : null
-    const stageNames = contactRef?.stage
+    const salesStages = scope && await readInboxSalesStages(prisma, scope)
+    const salesBadges = scope && salesStages && await inboxSalesBadges(prisma, scope, salesStages, [conversation.id])
+    const stageNames = !salesStages && contactRef?.stage
       ? await loadCommsStageNames(stages, actor, request.id, [contactRef.teamId]) : null
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
@@ -175,7 +178,7 @@ export const registerCustomerCommsConversationRoutes = (
           commsConversationAutomation(conversation, automation, permissions.canClaim),
           {
             unreadCount: unread.get(conversation.id) ?? 0,
-            lifecycle: contactRef ? commsLifecycleStage(stageNames?.get(contactRef.teamId), contactRef.stage) : null,
+            lifecycle: salesBadges ? salesBadges.get(conversation.id) ?? null : contactRef ? commsLifecycleStage(stageNames?.get(contactRef.teamId), contactRef.stage) : null,
           },
         ),
         sendFenceRevision: conversation.sendFenceRevision,

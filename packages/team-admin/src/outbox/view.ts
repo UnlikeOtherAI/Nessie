@@ -1,4 +1,5 @@
 import {
+  DEFAULT_SALES_STAGES, SalesStageListSchema,
   OutboxEvidenceSchema,
   OutboxFailureSchema,
   OutboxFindingSchema,
@@ -49,6 +50,9 @@ export const outboxItemView = (
   const channel = row.channel === 'sms' ? 'sms' : 'email'
   const trackingDisabledBy = outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
+  const relationship = row.salesRelationship
+  const stage = relationship && SalesStageListSchema.parse(relationship.team.salesStages ?? DEFAULT_SALES_STAGES)
+    .find(candidate => candidate.key === relationship.stage)
   const failure = OutboxFailureSchema.safeParse(row.failureCode)
   return {
     id: row.id,
@@ -58,6 +62,9 @@ export const outboxItemView = (
     channel,
     status: OutboxItemStatusSchema.parse(row.status),
     revision: row.revision,
+    contentVersion: row.contentVersion,
+    ...(stage ? { lifecycle: stage.key,
+      lifecycleStage: { key: stage.key, label: stage.label, mark: stage.mark, color: stage.color } } : {}),
     recipient: {
       address: row.recipientAddress,
       ...(row.recipientBusiness ? { business: row.recipientBusiness } : {}),
