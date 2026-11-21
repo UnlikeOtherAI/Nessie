@@ -6,12 +6,8 @@ import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { documentPublicLinkKeys } from './keys'
+import { documentPublicLinkManagementPaths } from './public-link-paths'
 
-// Same management paths as the server tranche. Use the shared path builders once it lands.
-export const documentPublicLinkManagementPaths = {
-  page: (pageId: string) => `/api/knowledge-base/pages/${encodeURIComponent(pageId)}/public-link`,
-  list: '/api/knowledge-base/public-links',
-}
 const listSchema = z.array(DocumentPublicLinkListItemSchema)
 
 export const useDocumentPublicLink = (pageId: string | undefined) => {

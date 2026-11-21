@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { DOCUMENT_PUBLIC_LINK_PATHS } from '@nessie/schemas'
+import { DOCUMENT_PUBLIC_LINK_PATHS, DOCUMENT_PUBLIC_LINKS_SETTING_KEY } from '@nessie/schemas'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_PORT, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { TITLE } from './fixtures.ts'
+import { documentPublicLinkManagementPaths as managementPaths } from '../../src/facades/knowledge/public-link-paths.ts'
+import { PAGE, TEAM, TITLE } from './fixtures.ts'
 import { video } from './media.mjs'
 import { fixtureFiles, mockSharedDocuments } from './mock-api.mjs'
 
@@ -22,6 +23,11 @@ const visit = (page, url) => page.goto(url, { waitUntil: 'domcontentloaded', tim
 const checked = (control, value) => control.locator(`xpath=self::*[@aria-checked="${value}"]`).waitFor()
 const dialog = page => page.getByRole('dialog', { name: `Sharing ${TITLE}` })
 const shareAction = page => page.getByRole('button', { name: 'Sharing…', exact: true })
+const requestStatus = (page, path, options) => page.evaluate(async ({ path, options }) => {
+  const response = await fetch(path, options)
+  return response.status
+}, { path, options })
+const authorization = { authorization: 'Bearer shared-document-fixture' }
 const openShare = async page => {
   if (await shareAction(page).isVisible()) await shareAction(page).click()
   else {
@@ -106,6 +112,11 @@ try {
         assert.deepEqual(await readFile(await download.path()), file.body())
       }
     }
+    assert.equal(await requestStatus(out, DOCUMENT_PUBLIC_LINK_PATHS.content(api.tokens.video), {
+      headers: { range: 'bytes=999999999-' },
+    }), 416)
+    await visit(out, `${publicOrigin}${DOCUMENT_PUBLIC_LINK_PATHS.page('invalid-token')}`)
+    await heading(out, unavailable).waitFor()
     await visit(out, publicUrl('unavailable'))
     await heading(out, unavailable).waitFor()
     await see(out, 'Ask the person who sent it for help.')
@@ -115,6 +126,7 @@ try {
     await visit(out, publicUrl('markdown', adminOrigin))
     await heading(out, TITLE).waitFor()
     assert.equal(await out.getByText('Harbour Studio', { exact: true }).count(), 0)
+    assert.equal(await out.getByText('Local organisation', { exact: true }).count(), 0)
     await shot(out, 'public-unbranded')
     await visit(out, publicUrl('long-markdown'))
     const end = heading(out, 'End of the schedule')
@@ -129,21 +141,28 @@ try {
       await heading(admin, TITLE).waitFor()
       await openShare(admin)
     }
-    for (const [state, label] of [
-      ['policy', 'An organisation administrator has turned off sharing by link.'],
-      ['kind', 'This kind of document can’t be shared by link yet.'],
-      ['sensitivity', 'This document is marked sensitive and can’t be shared by link.'],
-      ['read-only', 'Sharing by link is off'],
+    for (const [state, label, createStatus] of [
+      ['policy', 'An organisation administrator has turned off sharing by link.', 403],
+      ['kind', 'This kind of document can’t be shared by link yet.', 409],
+      ['sensitivity', 'This document is marked sensitive and can’t be shared by link.', 409],
+      ['read-only', 'Sharing by link is off', 403],
     ]) {
       api.setAudience(state)
       await openDocument()
       await dialog(admin).getByText(label, { exact: state !== 'policy' }).waitFor()
       assert.equal(await dialog(admin).getByRole('switch').count(), 0)
+      assert.equal(await requestStatus(admin, managementPaths.page(PAGE), {
+        method: 'POST', headers: authorization,
+      }), createStatus)
       await shot(admin, `share-${state}`)
     }
 
-    api.setAudience('manage')
+    api.setAudience('member')
     await openDocument()
+    assert.equal(await requestStatus(admin, managementPaths.page('invalid-id'), { headers: authorization }), 404)
+    assert.equal(await requestStatus(admin, managementPaths.list, { headers: authorization }), 403)
+    assert.equal(await requestStatus(admin, `/api/settings/scoped?scope=team&teamId=${TEAM}`
+      + `&keys=${DOCUMENT_PUBLIC_LINKS_SETTING_KEY}`, { headers: authorization }), 403)
     const allow = dialog(admin).getByRole('switch', { name: switchName })
     await checked(allow, false)
     await shot(admin, 'share-off')
@@ -199,6 +218,10 @@ try {
     await org.getByRole('switch', { name: 'Use this choice for all teams' }).click()
     await checked(org.getByRole('switch', { name: 'Use this choice for all teams' }), true)
     await team.locator('[inert]').waitFor()
+    assert.equal(await requestStatus(admin, `/api/settings/scoped/${DOCUMENT_PUBLIC_LINKS_SETTING_KEY}`, {
+      method: 'PUT', headers: { ...authorization, 'content-type': 'application/json' },
+      body: JSON.stringify({ scope: 'team', teamId: TEAM, value: 'off', locked: true }),
+    }), 409)
     await shot(admin, 'settings-locked')
     const row = admin.getByRole('row').filter({ hasText: TITLE })
     await row.getByRole('button', { name: 'Stop sharing' }).click()
