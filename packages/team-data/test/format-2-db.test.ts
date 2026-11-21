@@ -9,15 +9,14 @@ import { dbTest, tablesFixture } from './tables-fixture.js'
 // an import that failed before the upgrade, with its reason inside `mapping`,
 // still reads. docs/plans/2026-11-17-team-databases/storage.md → "Format migrations"
 
-dbTest('a database at format 1 is brought to 2 when opened, and an earlier failure still reads', async (t) => {
+dbTest('a database at format 1 upgrades when opened, and an earlier failure still reads', async (t) => {
   const f = await tablesFixture(t)
-  assert.equal(TEAM_DATA_FORMAT_VERSION, 2)
   const { table } = await createTable(f.deps, f.viewer, { name: 'Hospody', columns: [{ name: 'Název', kind: 'text' }] })
   const importId = randomUUID()
   const reason = { code: 'limit_rows', path: '', message: 'Tabulka pojme nejvýše 5 řádků.' }
   // As a format-1 build left it: no failure column, and the reason inside the mapping.
   await f.connections.withTeamDatabase(f.team.id, 'write', async ({ client }) => {
-    await client.query('ALTER TABLE td.imports DROP COLUMN failure')
+    await client.query('ALTER TABLE td.imports DROP COLUMN dispatch_actor, DROP COLUMN failure, DROP CONSTRAINT imports_table_id_fkey')
     await client.query(`UPDATE td.meta SET value = to_jsonb(1) WHERE key = 'format_version'`)
     await client.query(`INSERT INTO td.imports (id, table_id, state, source, mapping, rows_total, rows_done,
       rows_skipped, skipped, created_at, created_by, updated_at)
@@ -38,7 +37,7 @@ dbTest('a database at format 1 is brought to 2 when opened, and an earlier failu
     column: (await client.query(`SELECT 1 FROM information_schema.columns WHERE table_schema = 'td'
       AND table_name = 'imports' AND column_name = 'failure'`)).rowCount,
   }))
-  assert.deepEqual(after, { format: { version: 2, minReaderVersion: 1 }, column: 1 })
+  assert.deepEqual(after, { format: { version: TEAM_DATA_FORMAT_VERSION, minReaderVersion: 1 }, column: 1 })
   const row = await f.prisma.teamDatabase.findUniqueOrThrow({ where: { teamId: f.team.id } })
-  assert.equal(row.formatVersion, 2)
+  assert.equal(row.formatVersion, TEAM_DATA_FORMAT_VERSION)
 })
