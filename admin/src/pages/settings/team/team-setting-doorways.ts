@@ -40,6 +40,10 @@ export const keysDoorway = (isOrganizationAdmin: boolean): SettingDoorway =>
  */
 export const portraitsDoorway = (): SettingDoorway => ({ href: AGENT_PORTRAITS_PATH })
 
+export const documentSharingDoorway = (administration: OrganizationAdministrationStatus | undefined): SettingDoorway =>
+  administration === 'allowed' ? { href: '/admin/security?tab=document-sharing' }
+    : { reason: i18n.t('publicLinks.adminOnly', { ns: 'knowledgeContent' }) }
+
 /**
  * The own-computers row opens AI models, but the policy there answers only the
  * organisation-administration standing — the sign-in provider's capability on

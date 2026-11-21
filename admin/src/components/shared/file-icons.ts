@@ -94,7 +94,7 @@ const EXTENSION_ICONS: Record<string, IconDefinition> = {
   log: faFileLines,
 }
 
-const fileExtension = (filename: string): string | undefined =>
+export const fileExtension = (filename: string): string | undefined =>
   filename.includes('.') ? filename.split('.').pop()?.toLowerCase() : undefined
 
 const MARKDOWN_EXT = new Set(['md', 'markdown', 'mdown', 'mkd', 'mdx'])

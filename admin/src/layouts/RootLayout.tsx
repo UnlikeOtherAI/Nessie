@@ -1,5 +1,5 @@
 import { NativeKelpieBridge } from '../bridges/NativeKelpieBridge';
-import { Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom'
 import { ExternalAuthRouterBridge } from '../bridges/ExternalAuthRouterBridge';
 import { DirectDesktopUpdatePrompt } from '../bridges/DirectDesktopUpdatePrompt';
 import { NativeAdminUpdatePrompt } from '../components/shared/NativeAdminUpdatePrompt';
@@ -27,4 +27,4 @@ export const RootLayout = () => (
     </IncomingCallProvider>
   </ShakeFeedbackProvider>
   </ProductUsageProvider>
-);
+)

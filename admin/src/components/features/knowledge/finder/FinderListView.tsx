@@ -263,6 +263,7 @@ export const FinderListView = ({
                   onSelect={(event) => onSelect(page, event)}
                   selected={selectedIds.includes(page.id)}
                   shareCount={page.shareCount}
+                  sharedByLink={page.sharedByLink}
                   status={page.status}
                   tabIndex={tabbableId === page.id ? 0 : -1}
                   title={page.title}

@@ -17,18 +17,20 @@ import {
 } from './sharing-copy'
 import { finderText } from './finder-text'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
+import { DocumentPublicLinkSection, publicLinkOpens } from '../DocumentPublicLinkSection'
+import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
+import type { ShareSubjectKind } from './sharing-copy'
 
 /**
  * "Who can see this" — the sharing surface for everything a person cannot
  * hand out (menus-and-dialogs.md §4.2–4.5).
  *
- * **Nothing in this dialog writes.** Project documents are seen by the
+ * Project documents are seen by the
  * project's members and by nobody else, a shared folder's audience is its
  * visibility plus whoever was added to it, and a row somebody shared with you
  * is theirs to change. Each of those is a fact about the container, so the
  * honest surface is a report with the container's own doorway in the footer —
- * offering a "Share" here would be offering an edit the server will refuse,
- * which the design system names as the failure and this as the cure.
+ * link-sharing permissions are independently read from the document.
  *
  * The menu's label is the same word ("Sharing…") as the grant surface's, so
  * nobody hunts for a Share that is not there; the *title* is what differs.
@@ -47,6 +49,9 @@ type AccessReadoutDialogProps = {
   onRemoveShare?: () => void
   onSpaceSettings?: () => void
   open: boolean
+  pageId?: string
+  subjectKind?: ShareSubjectKind
+  title?: string
   /** Names the shared folder in the sentence when the summary cannot. */
   projectName?: string | null
 }
@@ -138,9 +143,14 @@ export const AccessReadoutDialog = ({
   onRemoveShare,
   onSpaceSettings,
   open,
+  pageId,
   projectName,
+  subjectKind,
+  title,
 }: AccessReadoutDialogProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: documentsT } = useTranslation('knowledgeContent')
+  const publicLink = useDocumentPublicLink(open ? pageId : undefined)
   // The project's own name, not its documents folder's. A space named after
   // what it holds ("Project Documents") is the wrong noun in a sentence about
   // who can see something, and the menu builds its summary from the space
@@ -161,19 +171,26 @@ export const AccessReadoutDialog = ({
     sharerName,
     projectName,
   )
+  const publicAudience = publicLinkOpens(publicLink.data)
+  const teamAudience = publicAudience && access.mode === 'space' && access.visibility === 'team'
+  const explanation = pageId && access.mode === 'project' ? documentsT('publicLinks.projectMembersAccess') : readout.body
 
   return (
-    <Dialog onClose={onClose} open={open} title={t('whoCanSee')}>
+    <Dialog largeClose={Boolean(title)} onClose={onClose} open={open}
+      title={title ? documentsT('publicLinks.shareTitle', { title }) : t('whoCanSee')}>
       <div className="grid gap-4">
         <div className="grid gap-1.5">
           <p
             className="text-sm font-semibold text-[color:var(--tx)]"
             data-testid="access-readout-headline"
           >
-            {readout.headline}
+            {teamAudience ? documentsT('publicLinks.teamAndLink') : readout.headline}
           </p>
-          {readout.body ? (
-            <p className="text-sm text-[color:var(--tx2)]">{readout.body}</p>
+          {explanation ? (
+            <p className="text-sm text-[color:var(--tx2)]">{explanation}</p>
+          ) : null}
+          {publicAudience && !teamAudience ? (
+            <p className="text-sm text-[color:var(--tx2)]">{documentsT('publicLinks.alsoPublic')}</p>
           ) : null}
         </div>
 
@@ -200,6 +217,9 @@ export const AccessReadoutDialog = ({
                   ].filter(Boolean).join(' · ') + '.'}
             </p>
           </div>
+        ) : null}
+        {open && pageId ? (
+          <DocumentPublicLinkSection key={pageId} kind={subjectKind} pageId={pageId} read={publicLink} />
         ) : null}
       </div>
 
