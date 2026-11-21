@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Hand off verified pull requests for review",
+  "changes": [
+    "Implementation agents mark pull requests ready after local verification and stop PR monitoring at handoff. This is an internal workflow change with no effect on app use."
+  ]
+}
