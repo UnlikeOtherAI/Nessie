@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
@@ -104,13 +106,62 @@ export const useConnectionContainers = (connectionId?: string) => {
 
 export const useStartConnection = () => {
   const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: { provider: BoardSourceProvider; reauthorizeConnectionId?: string }) =>
-      apiClient.post<{ authorizeUrl: string }>(
-        `/api/board-sources/connections/${input.provider}/start`,
-        { reauthorizeConnectionId: input.reauthorizeConnectionId },
-      ),
+  const { t } = useTranslation('settingsConnections')
+  const queryClient = useQueryClient()
+  type Input = { provider: BoardSourceProvider; reauthorizeConnectionId?: string }
+  const mutation = useMutation({
+    mutationFn: async ({ input, popup }: { input: Input; popup: Window | null }) => {
+      const initiatingTeam = readTeamContentContext()
+      if (!popup) throw new Error(t('projectTools.connectError'))
+      try {
+        const { authorizeUrl, confirmationState, callbackOrigin: origin } = await apiClient.post<{
+          authorizeUrl: string; callbackOrigin: string; confirmationState?: string
+        }>(`/api/board-sources/connections/${input.provider}/start`, {
+          reauthorizeConnectionId: input.reauthorizeConnectionId,
+        })
+        await new Promise<void>((resolve, reject) => {
+          const finish = (ok: boolean) => {
+            window.removeEventListener('message', receive)
+            window.clearInterval(closed)
+            window.clearTimeout(timeout)
+            if (ok) resolve()
+            else reject(new Error(t('projectTools.connectError')))
+          }
+          const receive = (event: MessageEvent) => {
+            if (event.source !== popup || event.origin !== origin) return
+            if (!isCurrentTeamContent(initiatingTeam)) return finish(false)
+            const data = event.data
+            if (data?.source === 'nessie-board-source') return finish(data.ok === true)
+            if (data?.source !== 'nessie-board-confirm' || !confirmationState
+              || typeof data.challenge !== 'string' || !/^[a-f0-9]{64}$/.test(data.challenge)) return
+            const challenge = data.challenge
+            const acknowledge = (ok: boolean) =>
+              popup.postMessage({ source: 'nessie-board-confirmed', challenge, ok }, origin)
+            void apiClient.post('/api/board-sources/connections/trello/confirm',
+              { state: confirmationState, challenge }).then(() => acknowledge(true), () => acknowledge(false))
+          }
+          const closed = window.setInterval(() => { if (popup.closed) finish(false) }, 500)
+          const timeout = window.setTimeout(() => finish(false), 10 * 60_000)
+          window.addEventListener('message', receive)
+          popup.location.replace(authorizeUrl)
+        })
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: boardSourceKeys.connections }),
+          queryClient.invalidateQueries({ queryKey: accountKeys.all }),
+        ])
+      } finally {
+        popup.close()
+      }
+    },
   })
+  return {
+    isPending: mutation.isPending,
+    mutate: (input: Input, options?: { onError?: (error: Error) => void }) => {
+      // WebKit grants popup activation to the click handler, before React Query schedules its mutation.
+      const popup = window.open('', '_blank', 'width=620,height=760')
+      mutation.mutate({ input, popup }, options)
+    },
+  }
 }
 
 export const useDeleteConnection = () => {
