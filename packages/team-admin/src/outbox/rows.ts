@@ -59,14 +59,14 @@ export const outboxListWhere = (
 })
 
 export const outboxItemInclude = {
+  salesRelationship: { select: { stage: true } },
   request: {
     select: {
-      team: { select: { outboxTrackingEnabled: true } },
       id: true, title: true, agentId: true, requestedByUserId: true, threadId: true, cardMessageId: true,
       agent: { select: { id: true, name: true } },
     },
   },
-  endpoint: { select: { id: true, address: true, label: true, provider: true, status: true, teamId: true } },
+  endpoint: { select: { team: { select: { outboxTrackingEnabled: true } }, id: true, address: true, label: true, provider: true, status: true, teamId: true } },
 } satisfies Prisma.OutboxItemInclude
 
 export type OutboxItemRow = Prisma.OutboxItemGetPayload<{ include: typeof outboxItemInclude }>

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
@@ -15,7 +15,7 @@ const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorTy
  * name a team check it against this one.
  */
 export const visibleCommsTeamIds = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   if (!isHuman(actor)) return []
@@ -35,7 +35,7 @@ export const visibleCommsTeamIds = async (
 
 /** The Clients accounts a set of already-entitled teams owns. */
 export const commsEndpointsForTeams = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   organizationId: string,
   teamIds: string[],
 ): Promise<Array<{ id: string; teamId: string }>> => {
@@ -48,7 +48,7 @@ export const commsEndpointsForTeams = async (
 }
 
 export const visibleCommsEndpointIds = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   const teamIds = await visibleCommsTeamIds(prisma, actor)
@@ -106,7 +106,7 @@ export const eligibleCommsResponders = async (
 }
 
 export const loadCommsConversationAccess = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
   conversationId: string,
 ) => {
@@ -116,7 +116,7 @@ export const loadCommsConversationAccess = async (
     include: {
       streams: { include: { stream: { include: { endpoint: {
         include: {
-          mailboxConnection: { select: { status: true } },
+          mailboxConnection: { select: { status: true, teamId: true, organizationId: true } },
           metaPageConnection: { select: { status: true } },
           smsAllocations: { where: { endedAt: null }, select: { number: {
             select: { status: true, routingReady: true, registrationReady: true },

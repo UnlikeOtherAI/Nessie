@@ -48,8 +48,8 @@ test('the position is the list’s own time', () => {
 
 test('the view says what the reader may change, item by item', () => {
   const row = { id: ITEM, requestId: ITEM,
-    request: { title: 'Pubs', team: { outboxTrackingEnabled: true }, agent: { id: ITEM, name: 'Rush' } },
-    endpointId: ITEM, endpoint: { address: 'a@b.example', label: '', provider: 'email', status: 'active' },
+    request: { title: 'Pubs', agent: { id: ITEM, name: 'Rush' } },
+    endpointId: ITEM, endpoint: { team: { outboxTrackingEnabled: true }, address: 'a@b.example', label: '', provider: 'email', status: 'active' },
     channel: 'email', status: 'to_review', revision: 0, recipientAddress: 'x@y.example', recipientName: 'X',
     recipientBusiness: null, recipientRole: null, createdAt: new Date(), reason: 'r', findings: [], evidence: [],
     subject: 's', body: 'b', agentSubject: 's', agentBody: 'b', suggestedSendAt: null, rewrittenAt: null,

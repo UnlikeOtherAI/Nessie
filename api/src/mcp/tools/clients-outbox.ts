@@ -86,7 +86,7 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
         await updateOutboxItemMessage(tx, scope, itemId, { expectedRevision,
           message: { body: row.body, subject: row.subject ?? '', trackOpens } })
         return { itemId, revision: expectedRevision + 1, trackOpens,
-          enabled: trackOpens && !outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled) }
+          enabled: trackOpens && !outboxTrackingDisabledBy(row.endpoint.team.outboxTrackingEnabled) }
       })
     }),
   },

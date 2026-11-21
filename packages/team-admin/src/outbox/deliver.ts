@@ -130,7 +130,7 @@ const issueOutboxPixel = async (prisma: PrismaClient, claim: OutboxSendClaim): P
   const token = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM teams WHERE id = ${claim.teamId}::uuid FOR SHARE`)
     const row = await tx.outboxItem.findFirst({ where: { id: claim.itemId, sendKey: claim.sendKey, status: 'sending',
-      trackOpens: true, request: { team: { outboxTrackingEnabled: true } } }, select: { pixelToken: true } })
+      trackOpens: true, endpoint: { team: { outboxTrackingEnabled: true } } }, select: { pixelToken: true } })
     if (!row || row.pixelToken) return row?.pixelToken
     const token = randomUUID()
     const issued = await tx.outboxItem.updateMany({ where: { id: claim.itemId, sendKey: claim.sendKey,
