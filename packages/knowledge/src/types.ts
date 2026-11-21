@@ -193,6 +193,8 @@ export type KnowledgePageRecord = KnowledgeScopeInput & {
   sizeBytes?: string | null
   // KnowledgePageShare rows on this page; 0 outside personal spaces.
   shareCount?: number
+  /** An active public link exists, even when a policy temporarily keeps it closed. */
+  sharedByLink?: boolean
   indexing?: KnowledgeIndexingState
   // Set while a cross-space move or copy of this page is in flight. The row
   // reads "Moving…"/"Copying…" and refuses edits, moves and deletes.
