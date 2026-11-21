@@ -23,7 +23,7 @@ type WorkflowGraph = {
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
-const withTransaction = async <T>(
+export const withWorkflowTransaction = async <T>(
   prisma: PrismaLike,
   work: (tx: Prisma.TransactionClient) => Promise<T>,
 ): Promise<T> => {
@@ -76,6 +76,13 @@ export const computeWorkflowStepFinishTransition = (input: {
   }
 }
 
+const lockActiveWorkflowRun = async (tx: Prisma.TransactionClient, runId: string) => {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM workflow_runs WHERE id = ${runId}::uuid AND status IN ('pending', 'running') FOR UPDATE
+  `
+  return rows.length > 0
+}
+
 export const ensureWorkflowStepRuns = async (
   prisma: PrismaLike,
   input: {
@@ -83,13 +90,15 @@ export const ensureWorkflowStepRuns = async (
     workflowRunId: string
   },
 ): Promise<{ alreadyMaterialized: boolean }> =>
-  withTransaction(prisma, async (tx) => {
+  withWorkflowTransaction(prisma, async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext(${input.workflowRunId}),
         hashtext('workflow_steps')
       )
     `
+
+    if (!await lockActiveWorkflowRun(tx, input.workflowRunId)) return { alreadyMaterialized: false }
 
     const existing = await tx.workflowStepRun.findMany({
       where: { workflowRunId: input.workflowRunId },
@@ -132,7 +141,7 @@ export const reconcileWorkflowRunGraphSnapshot = async (
     workflowRunId: string
   },
 ): Promise<void> =>
-  withTransaction(prisma, async (tx) => {
+  withWorkflowTransaction(prisma, async (tx) => {
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtext(${input.workflowRunId}),
@@ -332,8 +341,8 @@ export const markWorkflowRunStarted = async (
   prisma: PrismaLike,
   workflowRunId: string,
 ): Promise<void> => {
-  await prisma.workflowRun.update({
-    where: { id: workflowRunId },
+  await prisma.workflowRun.updateMany({
+    where: { id: workflowRunId, status: 'pending' },
     data: {
       status: 'running',
       startedAt: new Date(),
@@ -414,6 +423,16 @@ export const startWorkflowStepLeaseHeartbeat = (
   return () => clearInterval(heartbeat)
 }
 
+/** Serialize external dispatch with cancellation, then recheck the operator's step decision. */
+export const lockPendingWorkflowStep = async (tx: Prisma.TransactionClient, runId: string, stepId: string) => {
+  if (!await lockActiveWorkflowRun(tx, runId)) return false
+  const step = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM workflow_step_runs WHERE id = ${stepId}::uuid AND workflow_run_id = ${runId}::uuid
+      AND status = 'pending' FOR UPDATE
+  `
+  return step.length > 0
+}
+
 export const markWorkflowStepRunStarted = async (
   prisma: PrismaLike,
   input: {
@@ -422,11 +441,11 @@ export const markWorkflowStepRunStarted = async (
     output?: Record<string, unknown>
     stepRunId: string
   },
-): Promise<void> => {
+): Promise<boolean> => {
   const now = new Date()
   const timeoutMs = normalizeTimeoutMs(input.input?.['timeoutMs'])
-  await prisma.workflowStepRun.update({
-    where: { id: input.stepRunId },
+  const result = await prisma.workflowStepRun.updateMany({
+    where: { id: input.stepRunId, status: 'pending', workflowRun: { status: { in: ['pending', 'running'] } } },
     data: {
       status: 'running',
       startedAt: now,
@@ -441,6 +460,7 @@ export const markWorkflowStepRunStarted = async (
       ...(input.output ? { output: input.output as Prisma.InputJsonValue } : {}),
     },
   })
+  return result.count === 1
 }
 
 export const markWorkflowStepRunQueued = async (
@@ -459,7 +479,7 @@ export const markWorkflowStepRunQueued = async (
   const workflowRunId = input.workflowRunId
   const workflowStepRunId = input.workflowStepRunId
 
-  await withTransaction(prisma, async (tx) => {
+  await withWorkflowTransaction(prisma, async (tx) => {
     const now = new Date()
     const existingRun = await tx.workflowRun.findUnique({
       where: { id: workflowRunId },
@@ -537,6 +557,7 @@ export const markWorkflowStepRunFinished = async (
   input: {
     output?: Record<string, unknown>
     stepRunId?: string | null
+    expiredBy?: 'deadline' | 'lease'
     success: boolean
     summary?: string
     workflowRunId?: string | null
@@ -548,7 +569,22 @@ export const markWorkflowStepRunFinished = async (
   const workflowRunId = input.workflowRunId
   const stepRunId = input.stepRunId
 
-  return withTransaction(prisma, async (tx) => {
+  return withWorkflowTransaction(prisma, async (tx) => {
+    if (!await lockActiveWorkflowRun(tx, workflowRunId)) return NO_OP_STEP_FINISH
+    const eligible = input.expiredBy === 'lease'
+      ? Prisma.sql`status = 'running' AND lease_expires_at <= now()`
+      : input.expiredBy === 'deadline'
+        ? Prisma.sql`status = 'running' AND deadline_at <= now()`
+        : Prisma.sql`status IN ('pending', 'running')`
+    const awaitingExternalResult = input.expiredBy ? Prisma.sql`AND NOT EXISTS (
+      SELECT 1 FROM execution_environment_instances i WHERE i.workflow_step_run_id = ${stepRunId}::uuid
+        AND i.workflow_run_id = ${workflowRunId}::uuid AND i.status IN ('ready', 'failed', 'terminated')
+    )` : Prisma.empty
+    const step = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM workflow_step_runs WHERE id = ${stepRunId}::uuid AND workflow_run_id = ${workflowRunId}::uuid
+        AND ${eligible} ${awaitingExternalResult} FOR UPDATE
+    `
+    if (!step.length) return NO_OP_STEP_FINISH
     const existing = await tx.workflowStepRun.findUnique({
       where: { id: stepRunId },
       select: {

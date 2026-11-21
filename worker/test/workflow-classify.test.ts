@@ -73,11 +73,10 @@ const fakePrisma = () => {
   const started: Array<{ data: Record<string, unknown>; where: { id: string } }> = []
   const prisma = {
     workflowStepRun: {
-      update: async (args: { data: Record<string, unknown>; where: { id: string } }) => {
+      updateMany: async (args: { data: Record<string, unknown>; where: { id: string } }) => {
         started.push(args)
-        return {}
+        return { count: 1 }
       },
-      updateMany: async () => ({ count: 0 }),
     },
   } as unknown as PrismaClient
   return { prisma, started }

@@ -373,7 +373,7 @@ export const stampTransferOnRoots = async (
 /** Remove the stamp — on completion, and on the failure path. */
 export const clearTransferStamp = async (
   tx: Prisma.TransactionClient,
-  input: { organizationId: string; pageIds: readonly string[] },
+  input: { organizationId: string; transferId: string; pageIds: readonly string[] },
 ): Promise<void> => {
   if (input.pageIds.length === 0) return
   await tx.$executeRaw(Prisma.sql`
@@ -381,7 +381,7 @@ export const clearTransferStamp = async (
     SET metadata = metadata - 'transfer'
     WHERE id = ANY(${uuidArraySql(input.pageIds)})
       AND organization_id = ${input.organizationId}::uuid
-      AND metadata IS NOT NULL
+      AND metadata->'transfer'->>'transferId' = ${input.transferId}
   `)
 }
 

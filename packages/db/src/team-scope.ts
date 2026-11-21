@@ -40,6 +40,14 @@ export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => 
   ] }],
 })
 
+/** Batch-job creation captures the selected team in its immutable launch origin. */
+export const taskSetInTeamWhere = (teamId: string): Prisma.TaskSetWhereInput => ({
+  AND: [{ OR: [
+    { launchOrigin: { path: ['tenant', 'teamId'], equals: teamId || NO_SELECTED_TEAM_ID } },
+    { legacyTeamId: teamId || NO_SELECTED_TEAM_ID },
+  ] }],
+})
+
 /**
  * A workflow installation is in the team it was installed from; one with no
  * team recorded is in its channel's team. Another team's installation — and

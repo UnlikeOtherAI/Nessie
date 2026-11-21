@@ -34,7 +34,7 @@
         "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
         "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete.",
         "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může vidět a měnit, a stiskněte <strong>Importovat</strong>.",
-        "Import běží na pozadí. Stránku můžete opustit; import pokračuje."
+        "Během importu můžete stránku opustit. Pokud ztratíte přístup k týmu, import se zastaví. Již importované řádky v tabulce zůstanou."
       ],
       "after": [
         "Po dokončení Nessie napíše, kolik řádků bylo naimportováno. Řádky s hodnotou, která se do sloupce nevešla, se přeskočí: <strong>Zobrazit proč</strong> vypíše každý z nich s důvodem a <strong>Stáhnout vynechané řádky</strong> vám je dá jako soubor k opravě.",
@@ -117,7 +117,7 @@
       "title": "Vrácení a historie",
       "items": [
         "Smazané řádky, odstraněné sloupce a smazané tabulky se uchovávají 30 dní a lze je obnovit, ať je smazal člověk, nebo agent.",
-        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>.",
+        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>. Starší změny načtete tlačítkem na konci historie.",
         "<strong>Nedávno smazané</strong> pod seznamem tabulek, pokud něco obsahuje, vypíše smazané tabulky s tlačítkem <strong>Obnovit</strong>. Vlastníci a správci organizace mohou také zvolit <strong>Smazat vše natrvalo</strong>, což nelze vrátit."
       ]
     },

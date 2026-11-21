@@ -368,6 +368,7 @@ export type TableImport = z.infer<typeof TableImportSchema>
 
 /** The `team-data.import` job: the worker reads the source the import recorded and inserts its rows. */
 export const TEAM_DATA_IMPORT_TOPIC = 'team-data.import'
+export const AUTHORIZED_TEAM_DATA_IMPORT_TOPIC = 'team-data.import.authorized'
 /**
  * Who started an import, and so who its job reads and writes as: a person, or
  * an agent with its run. An agent's job holds an unattended run's reach: the

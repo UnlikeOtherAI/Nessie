@@ -47,7 +47,7 @@
   "sync": {
     "title": "최신 상태로 유지하기",
     "text": [
-      "각 소스는 최신 상태를 유지하는 방식을 보여 줍니다. <strong>실시간 업데이트</strong>, 몇 분마다 <strong>확인</strong>, 또는 <strong>수동 동기화만</strong>입니다. <strong>지금 동기화</strong>를 누르면 변경 사항을 바로 가져옵니다. 문제가 생기면 소스가 무엇이 문제인지 알려 주고, 그 옆에 해결 방법을 제시합니다. <strong>다시 연결</strong>, <strong>나로 연결</strong>, <strong>아래에서 매핑 편집</strong> 또는 <strong>지금 다시 시도</strong>입니다. <strong>일시 중지</strong>와 <strong>재개</strong>는 동기화를 멈추고 다시 시작합니다."
+      "각 소스는 최신 상태를 유지하는 방식을 보여 줍니다. <strong>실시간 업데이트</strong>, 몇 분마다 <strong>확인</strong>, 또는 <strong>수동 동기화만</strong>입니다. <strong>지금 동기화</strong>를 누르면 변경 사항을 바로 가져옵니다. 문제가 생기면 소스가 무엇이 문제인지 알려 주고, 그 옆에 해결 방법을 제시합니다. <strong>다시 연결</strong>, <strong>나로 연결</strong>, <strong>아래에서 매핑 편집</strong> 또는 <strong>지금 다시 시도</strong>입니다. <strong>일시 중지</strong>와 <strong>재개</strong>는 동기화를 멈추고 다시 시작합니다. Jira 또는 Trello가 요청 수를 일시적으로 제한하면 Nessie가 자동으로 다시 시도합니다. Trello 카드 가져오기가 중단되면 마지막으로 저장된 페이지부터 이어집니다."
     ]
   },
   "watchers": {
