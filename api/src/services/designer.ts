@@ -167,6 +167,17 @@ export const streamDesignerChat = async (
 
   let declared = new Set<string>()
   let changed = false
+  let canRetryDraft = Boolean(input.quickSetup && input.pageContext?.actions.length !== 0)
+  let provisionalText = ''
+  let hasVisibleText = false
+  const sendText = (content: string): void => {
+    if (content.trim()) hasVisibleText = true
+    writeSseEvent(reply, 'text.delta', { content })
+  }
+  const flushText = (): void => {
+    if (provisionalText) sendText(provisionalText)
+    provisionalText = ''
+  }
   const answer = async (tc: ChatToolCall): Promise<string> => {
     if (!declared.has(tc.name) || (tc.name !== TOOL_CATALOG_NAME && !catalog.isActive(tc.name))) {
       return catalog.hasOperation(tc.name)
@@ -206,13 +217,14 @@ export const streamDesignerChat = async (
     writeSseEvent(reply, 'tool_call.start', { id: tc.id, name: tc.name })
     writeSseEvent(reply, 'tool_call.done', { id: tc.id, name: tc.name, args })
     changed = true
+    flushText()
     return 'Draft update sent to the form. The person can review and save it.'
   }
 
   try {
     // Multi-turn loop: if the model calls web_search, execute it
     // and feed results back for another turn.
-    const { exhausted, hasText } = await runToolRounds({
+    const { exhausted } = await runToolRounds({
       messages,
       maxRounds: MAX_TOOL_ROUNDS,
       turn: () => {
@@ -224,9 +236,26 @@ export const streamDesignerChat = async (
           model: resolveDesignerModel(modelClient),
           modelClient,
           streams: () => false,
+          onText: (content) => {
+            if (canRetryDraft && !changed) provisionalText += content
+            else sendText(content)
+          },
           tools: designerDeclarations(snapshot),
           usageContext: { ...usageContext, model: usageContext.designerModel, systemComponent: 'designer' },
         })
+      },
+      retryWithoutCalls: () => {
+        if (!canRetryDraft || changed) return false
+        canRetryDraft = false
+        provisionalText = ''
+        // Only the server's outcome is added to its own instructions. The
+        // original request and editable form keep their roles on the retry.
+        messages[0] = { ...messages[0]!, content: `${messages[0]!.content}\n\n`
+          + 'The last attempt ended without changing a draft field. If the person asked for a draft, '
+          + 'call the name, role and instruction controls now. Use the current model when they ask for '
+          + 'the deployment default. If they asked for advice, answer their question. '
+          + 'Describe a change only after a control accepts it.' }
+        return true
       },
       // A refusal also goes back to the model so it can correct the call.
       answers: () => true,
@@ -234,10 +263,11 @@ export const streamDesignerChat = async (
       // Signal that search is complete and model will continue
       afterRound: () => writeSseEvent(reply, 'status', { message: 'Processing results...' }),
     })
+    flushText()
     if (exhausted && changed) writeSseEvent(reply, 'status', {
       message: 'The draft has updates, but the assistant needs another message to finish explaining them.',
     })
-    if (!hasText && !changed) reportDesignerEmptyAnswer(reply, 'agent')
+    if (!hasVisibleText && !changed) reportDesignerEmptyAnswer(reply, 'agent')
   } catch (error) {
     reportDesignerFailure(reply, error, 'agent')
   }
