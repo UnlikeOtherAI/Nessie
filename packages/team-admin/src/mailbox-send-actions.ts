@@ -172,7 +172,7 @@ export type MailboxSendActionResult = {
 const requireCommsDispatchClaim = async (
   prisma: PrismaClient,
   input: MailboxSendActionInput,
-  admitDispatch = false,
+  dispatchMessageId?: string,
 ): Promise<void> => {
   const enrolled = await prisma.commsEndpoint.findUnique({
     where: { mailboxConnectionId: input.connection.id },
@@ -268,7 +268,10 @@ const requireCommsDispatchClaim = async (
         if (!available || !held) return false
       }
     }
-    if (admitDispatch) {
+    if (dispatchMessageId) {
+      await tx.commsMessage.update({ where: { clientRequestId: input.clientRequestId }, data: {
+        rfcMessageId: dispatchMessageId, dispatchedAt: new Date(),
+      } })
       await tx.commsStream.update({
         where: { id: stream.id }, data: { sendClaimedAt: new Date() },
       })
@@ -342,7 +345,7 @@ export const dispatchMailboxSendAction = async (
   // The durable stream claim is the send boundary. A takeover or a newly
   // arrived message may advance the fence while credentials are resolving.
   try {
-    await requireCommsDispatchClaim(prisma, input, true)
+    await requireCommsDispatchClaim(prisma, input, action.messageId)
     if (input.connection.ownerUserId) await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.connection.id}::uuid FOR UPDATE`
       const current = await tx.mailboxConnection.findFirst({ where: {

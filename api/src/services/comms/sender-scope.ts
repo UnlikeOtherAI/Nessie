@@ -15,7 +15,7 @@ export const loadCommsSenderScope = async (
     id: identityId, organizationId: scope.organizationId, teamId: { in: scope.teamIds }, provider: 'email',
   }, select: { id: true, senderKey: true } })
   if (!identity || endpointId && !scope.endpoints.some((endpoint) => endpoint.id === endpointId)) return null
-  const where = { AND: [commsConversationWhere(scope, { ...(endpointId ? { endpointId } : {}) }),
+  const where = { AND: [commsConversationWhere(scope, { ...(endpointId ? { endpointId } : {}) }, 'history'),
     { streams: { some: { stream: { identityId } }, every: { stream: { identityId } } } }] }
   return { anchor, identity, where }
 }

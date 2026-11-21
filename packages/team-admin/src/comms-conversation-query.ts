@@ -30,6 +30,7 @@ export type CommsConversationScope = {
 }
 
 export type CommsConversationCriteria = {
+  lifecycle?: string | undefined
   view?: CommsConversationView | undefined
   state?: CommsConversationStateFilter | undefined
   onlyUnreplied?: 'true' | 'false' | undefined
@@ -57,17 +58,22 @@ export const commsScopeTeamIds = (scope: CommsConversationScope): string[] =>
 export const commsConversationWhere = (
   scope: CommsConversationScope,
   criteria: CommsConversationCriteria,
+  population: 'inbox' | 'history' = 'inbox',
 ): Prisma.CommsConversationWhereInput => {
   const visible = scope.endpoints.map((endpoint) => endpoint.id)
   // Every predicate is its own AND term: spreading two conditions on the same
   // column into one object would let the second silently replace the first.
   const and: Prisma.CommsConversationWhereInput[] = [
+    ...(population === 'inbox' ? [{ awaitingFirstReply: false }] : []),
     { streams: { some: { stream: { endpointId: { in: visible } } } } },
     { streams: { every: { stream: { endpointId: { in: visible } } } } },
   ]
   if (criteria.endpointId) {
     and.push({ streams: { some: { stream: { endpointId: criteria.endpointId } } } })
   }
+  if (criteria.lifecycle) and.push({ streams: { some: { stream: {
+    salesRelationship: { stage: criteria.lifecycle }, endpointId: { in: visible },
+  } } } })
   if (criteria.teamId) {
     and.push({ streams: { some: { stream: { endpoint: { teamId: criteria.teamId } } } } })
   }

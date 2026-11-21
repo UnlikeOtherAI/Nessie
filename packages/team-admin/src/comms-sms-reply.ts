@@ -200,6 +200,8 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   }
   await prisma.$transaction((tx) => settleSmsProviderStatus(tx, { clientRequestId: input.idempotencyKey,
     accountSid: response.account_sid, messageSid: response.sid, status: response.status,
+    ...(response.date_created && Number.isFinite(Date.parse(response.date_created))
+      ? { providerCreatedAt: new Date(response.date_created) } : {}),
     errorCode: response.error_code === null ? null : `TWILIO_${response.error_code}`,
   }))
   await prisma.smsOperation.update({ where: { organizationId_key: {

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
 import {
   evaluateLocalContactEvidence,
@@ -207,16 +207,28 @@ export const syncCommsMailboxEndpoint = async (
         if (!stream) {
           // A first outgoing email has no IMAP thread token yet. Its customer's
           // reply supplies the RFC parent; bind that exact original stream once.
-          const parents = remote.messages.flatMap((message) => message.inReplyTo ? [message.inReplyTo] : [])
-          const started = parents.length ? await tx.commsStream.findMany({ where: {
-            endpointId: endpoint.id, externalStreamId: { startsWith: 'outbound:' },
-            messages: { some: { kind: 'outbound', rfcMessageId: { in: parents } } },
-          }, include: { conversations: true }, take: 2 }) : []
+          const proofs = remote.messages.filter(message => message.from && message.from.toLowerCase() !==
+            endpoint.address.toLowerCase()).flatMap(message =>
+            message.deliveryReport?.originalMessageId && message.deliveryReport.finalRecipient
+              ? [{ reference: message.deliveryReport.originalMessageId,
+                sender: message.deliveryReport.finalRecipient.trim().toLowerCase() }]
+              : (message.inReplyTo ? [message.inReplyTo] : message.references ?? [])
+                .map(reference => ({ reference, sender: message.from!.trim().toLowerCase() })))
+          const started = proofs.length ? await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+            SELECT DISTINCT s.id FROM jsonb_to_recordset(${JSON.stringify(proofs)}::jsonb)
+              AS proof(reference text, sender text)
+            JOIN comms_messages m ON m.rfc_message_id = proof.reference AND m.kind = 'outbound'
+            JOIN comms_streams s ON s.id = m.stream_id
+            WHERE s.endpoint_id = ${endpoint.id}::uuid AND s.external_stream_id LIKE 'outbound:%'
+              AND sales_addressed(m, proof.sender)
+            LIMIT 2`) : []
           if (started.length === 1) stream = await tx.commsStream.update({ where: { id: started[0]!.id },
             data: { externalStreamId: remote.id, providerFolderId: input.folder ?? 'INBOX',
               mailAutomationExcluded: input.automationExcluded ?? false }, include: { conversations: true } })
         }
         if (!stream) {
+          const systemThread = remote.messages.length > 0 && remote.messages.every(message =>
+            message.automated || Boolean(message.deliveryReport))
           const firstInbound = remote.messages.find((message) =>
             message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
           )
@@ -248,7 +260,7 @@ export const syncCommsMailboxEndpoint = async (
                 conversation: { create: {
                   organizationId: input.organizationId,
                   topic: remote.messages[0]?.subject || summary.subject || 'Email conversation',
-                  state: 'resolved',
+                  state: 'resolved', awaitingFirstReply: systemThread,
                 } },
               } },
             },
@@ -267,14 +279,14 @@ export const syncCommsMailboxEndpoint = async (
             : message.receivedAt ? new Date(message.receivedAt) : new Date()
           const kind = message.from?.toLowerCase() === endpoint.address.toLowerCase()
             ? 'outbound' : 'inbound'
-          const suppressed = kind === 'inbound' && (message.automated
+          const suppressed = kind === 'inbound' && (message.automated || Boolean(message.deliveryReport)
             || await isCommsMailboxForwardedCopy(tx, endpoint, message))
           const imported = input.history || !message.arrivedAt
             || occurredAt < (endpoint.senderActivatedAt ?? endpoint.createdAt)
           const knownOutbound = kind === 'outbound' && message.messageId
             ? await tx.commsMessage.findFirst({
               where: {
-                conversationId,
+                conversationId, streamId: stream.id,
                 rfcMessageId: message.messageId,
                 kind: 'outbound',
               },
@@ -282,7 +294,7 @@ export const syncCommsMailboxEndpoint = async (
           const action = kind === 'outbound' && message.messageId
             ? await tx.mailboxSendAction.findFirst({
               where: { connectionId: accountId, messageId: message.messageId },
-              select: { id: true, clientRequestId: true },
+              select: { id: true, clientRequestId: true, state: true },
             }) : null
           const pendingOutbound = !knownOutbound && action
             ? await tx.commsMessage.findUnique({
@@ -292,9 +304,14 @@ export const syncCommsMailboxEndpoint = async (
             ?? (pendingOutbound?.conversationId === conversationId
               && pendingOutbound.streamId === stream.id ? pendingOutbound : null)
           if (matchingOutbound) {
-            if (matchingOutbound.deliveryState !== 'sent' && matchingOutbound.clientRequestId) {
+            const key = matchingOutbound.clientRequestId
+            const outbox = key && matchingOutbound.deliveryState !== 'sent'
+              ? await tx.outboxItem.findUnique({ where: { sendKey: key }, select: { id: true } }) : null
+            // From and Message-ID on a received copy cannot establish provider acceptance.
+            if (key && matchingOutbound.deliveryState !== 'sent' && (!outbox ||
+              (action?.state === 'sent' && action.clientRequestId === key))) {
               await settleCommsReply(tx, {
-                clientRequestId: matchingOutbound.clientRequestId,
+                clientRequestId: key,
                 deliveryState: 'sent',
                 sendActionId: action?.id ?? matchingOutbound.sendActionId,
                 rfcMessageId: message.messageId,
@@ -308,7 +325,7 @@ export const syncCommsMailboxEndpoint = async (
               }
               reconciled = true
             }
-            if (JSON.stringify(matchingOutbound.ccAddresses) !== JSON.stringify(message.cc)) {
+            if (!matchingOutbound.clientRequestId && JSON.stringify(matchingOutbound.ccAddresses) !== JSON.stringify(message.cc)) {
               await tx.commsMessage.update({ where: { id: matchingOutbound.id },
                 data: { ccAddresses: message.cc } })
               if (!imported && !suppressed) await queueCommsCrmSuggestionReview(tx,
@@ -327,6 +344,13 @@ export const syncCommsMailboxEndpoint = async (
               providerMessageId: message.id,
               rfcMessageId: message.messageId,
               kind,
+              ...(kind === 'inbound' ? {
+                salesInboundKind: suppressed ? 'system' : 'customer',
+                salesParticipant: message.from?.trim().toLowerCase() ?? null,
+                salesTransportAt: message.arrivedAt ? new Date(message.arrivedAt) : null,
+                salesInReplyTo: message.inReplyTo,
+                salesReferences: message.references ?? [],
+              } : {}),
               body: message.body,
               ccAddresses: message.cc,
               authorLabel: message.from,

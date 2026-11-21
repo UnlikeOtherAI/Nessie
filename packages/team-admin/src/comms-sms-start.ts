@@ -51,10 +51,12 @@ export const startCommsSmsConversation = async (
           data: { identityId: identity.id } })
       }
       if (existing && linked) return { conversationId: linked, streamId: existing.id, existing: true }
+      const outreach = await tx.outboxItem.findFirst({ where: { sendKey: input.idempotencyKey,
+        teamId: endpoint.teamId, organizationId: input.organizationId, status: 'sending' }, select: { id: true } })
       const stream = await tx.commsStream.create({ data: { endpointId: endpoint.id, externalStreamId: to,
         customerAddress: to, identityId: identity?.id ?? null,
         conversations: { create: { conversation: { create: {
-          organizationId: input.organizationId, topic: to, state: 'waiting_on_customer',
+          organizationId: input.organizationId, topic: to, state: 'waiting_on_customer', awaitingFirstReply: Boolean(outreach),
           ...(input.author.kind === 'person' ? { assignedUserId: input.author.userId } : {}),
         } } } } }, include: { conversations: { take: 1 } } })
       return { conversationId: stream.conversations[0]!.conversationId, streamId: stream.id, existing: false }
