@@ -1,4 +1,57 @@
 {
+  "sales": {
+    "title": "Ciclo de ventas",
+    "name": "Nombre de la etapa",
+    "guidance": "Cuándo usar esta etapa",
+    "color": "Color",
+    "face": "Cara",
+    "newStage": "Nueva etapa",
+    "add": "Añadir etapa",
+    "save": "Guardar cambios",
+    "failed": "No se han podido guardar los cambios. Comprueba la etapa de sustitución de cada etapa archivada y vuelve a intentarlo.",
+    "all": "Todos los estados",
+    "marks": {
+      "uncontacted": "Sin contactar",
+      "cold": "Contactado · Frío",
+      "prospect": "Prospecto",
+      "client": "Cliente",
+      "rejected": "Rechazado",
+      "cancelled": "Cancelado",
+      "other": "Otro"
+    },
+    "up": "Subir",
+    "down": "Bajar",
+    "archive": "Archivar etapa",
+    "replace": "Mover las asignaciones actuales a",
+    "choose": "Elegir etapa",
+    "unused": "Archivar solo si no se usa",
+    "conflict": "Otro administrador ha cambiado las etapas. Revisa la configuración actual que aparece abajo antes de volver a aplicar tu texto.",
+    "reapply": "Volver a aplicar mi texto",
+    "useLatest": "Mantener la configuración actual",
+    "edit": "Editar las etapas de venta",
+    "saved": "Etapas guardadas.",
+    "invalid": "Asigna un nombre y una regla a cada etapa. Si todos los campos están completos, acorta las reglas.",
+    "guidanceFor": "Cuándo usar {{name}}",
+    "archived": "Archivar {{name}}",
+    "instructions": {
+      "uncontacted": "Todavía no se ha aceptado el envío del primer mensaje y no ha comenzado ninguna conversación. La investigación y los borradores no cuentan como contacto.",
+      "cold": "Ya se ha establecido contacto. No hay indicios claros de interés. Un simple acuse de recibo no basta.",
+      "prospect": "La persona ha mostrado interés, ha pedido detalles o ha aceptado dar un paso más.",
+      "client": "Una compra, un acuerdo u otra prueba fiable confirma una relación comercial activa con el cliente.",
+      "rejected": "La persona ha rechazado explícitamente el contacto o ha pedido que no se le vuelva a contactar.",
+      "cancelled": "Se ha cancelado una venta, un servicio o una colaboración que se había acordado.",
+      "other": "La relación queda claramente fuera de las demás etapas. La incertidumbre por sí sola no basta."
+    }
+  },
+  "history": {
+    "title": "Historial de versiones",
+    "version": "Versión {{version}}",
+    "to": "Para: {{address}}",
+    "cc": "Copia: {{address}}",
+    "retry": "Reintentar",
+    "loading": "Cargando…",
+    "older": "Versiones anteriores"
+  },
   "tracking": {
     "title": "Seguimiento de correos",
     "label": "Registrar aperturas",

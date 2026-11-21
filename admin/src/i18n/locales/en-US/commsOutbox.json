@@ -1,4 +1,57 @@
 {
+  "sales": {
+    "title": "Sales lifecycle",
+    "name": "Stage name",
+    "guidance": "When to use this stage",
+    "color": "Color",
+    "face": "Face",
+    "newStage": "New stage",
+    "add": "Add stage",
+    "save": "Save changes",
+    "failed": "Couldn’t save your changes. Check the replacement for each archived stage and try again.",
+    "all": "All statuses",
+    "marks": {
+      "uncontacted": "Uncontacted",
+      "cold": "Contacted · Cold",
+      "prospect": "Prospect",
+      "client": "Client",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "other": "Other"
+    },
+    "up": "Move up",
+    "down": "Move down",
+    "archive": "Archive stage",
+    "replace": "Move current assignments to",
+    "choose": "Choose a stage",
+    "unused": "Archive only if unused",
+    "conflict": "Another admin changed the stages. The current settings are shown below. Review them before reapplying your text.",
+    "reapply": "Reapply my text",
+    "useLatest": "Keep current settings",
+    "edit": "Edit lifecycle stages",
+    "saved": "Stages saved.",
+    "invalid": "Give each stage a name and a rule. If every field is filled, shorten the rules.",
+    "guidanceFor": "When to use {{name}}",
+    "archived": "Archive {{name}}",
+    "instructions": {
+      "uncontacted": "First outreach has not been accepted and no conversation has begun. Research and drafts do not count as contact.",
+      "cold": "Contact has been made. There is no meaningful evidence of interest. A routine acknowledgement alone is insufficient.",
+      "prospect": "The person expressed interest, asked for details or agreed to a next step.",
+      "client": "A purchase, agreement or other reliable evidence establishes an active client relationship.",
+      "rejected": "The person explicitly declined this outreach or asked for contact to stop.",
+      "cancelled": "A previously agreed sale, service or engagement was called off.",
+      "other": "The relationship clearly falls outside the other stages. Uncertainty alone is insufficient."
+    }
+  },
+  "history": {
+    "title": "Revision history",
+    "version": "Version {{version}}",
+    "to": "To: {{address}}",
+    "cc": "Cc: {{address}}",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "older": "Older versions"
+  },
   "tracking": {
     "title": "Email tracking",
     "label": "Track opens",
