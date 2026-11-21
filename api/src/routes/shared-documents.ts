@@ -4,10 +4,15 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { byteCounter, fileContentDisposition, recordStorageTransferUsage } from '@nessie/runtime'
 import { DOCUMENT_PUBLIC_LINK_PATHS, SharedDocumentViewSchema } from '@nessie/schemas'
 import {
-  isPublicDocumentImage, projectSharedMarkdown, resolveDocumentPublicLink, sharedDocumentBrand,
+  documentPublicAdminOrigin, isPublicDocumentImage, projectSharedMarkdown, resolveDocumentPublicLink,
+  sharedDocumentBrand,
 } from '@nessie/team-admin/document-public-links'
 import { z } from 'zod'
 import { createApiResponse } from '../lib/api.js'
+import { organisationHasTenantHost } from '../services/team-app-address.js'
+import { LEGAL_TENANT_LABEL } from '../services/tenant-host-parser.js'
+import { resolveTenantHostOrganisation } from '../services/tenant-host-resolution.js'
+import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
@@ -16,6 +21,16 @@ type PublicParams = { Params: { token: string; attachmentId?: string } }
 const paths = DOCUMENT_PUBLIC_LINK_PATHS
 const gone = (reply: FastifyReply) => reply.code(404).send()
 const attachmentIdSchema = z.string().uuid()
+const viewQuerySchema = z.object({ host: z.string().max(260) })
+
+/** Accept the browser's host field, with an optional port and no URL syntax. */
+const parseSharedDocumentHost = (host: string) => {
+  const match = /^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?$/i.exec(host)
+  if (match?.[0] !== host || !URL.canParse('http://' + host)) return null
+  const hostname = new URL('http://' + host).hostname.replace(/\.$/, '')
+  if (!hostname.startsWith('[') && !hostname.split('.').every(label => LEGAL_TENANT_LABEL.test(label))) return null
+  return { hostname, port: match[2] ? String(Number(match[2])) : '' }
+}
 
 /** One inclusive byte range, including the open-ended and suffix forms used by media players. */
 export const sharedDocumentByteRange = (
@@ -32,8 +47,9 @@ export const sharedDocumentByteRange = (
 }
 
 export const registerSharedDocumentRoutes = (
-  app: FastifyInstance, { prisma, fileService, config, rateLimiter }: Pick<RouteDeps,
-  'prisma' | 'fileService' | 'config' | 'rateLimiter'>,
+  app: FastifyInstance, { prisma, fileService, config, rateLimiter, teamHostBaseDomain }: Pick<RouteDeps,
+  'prisma' | 'fileService' | 'config' | 'rateLimiter' | 'teamHostBaseDomain'>,
+  rosterDeps: UoaRosterDeps = {},
 ): void => {
   const publicRoute = { config: { public: true }, exposeHeadRoute: false } as const
   const serve = (handler: (
@@ -100,7 +116,22 @@ export const registerSharedDocumentRoutes = (
     return sendMetered(reply, opened.stream, link, startedAt, { attachmentId: attachment.id })
   }
 
-  app.get<PublicParams>(paths.api(':token'), publicRoute, serve(async (link, request) => {
+  app.get<PublicParams>(paths.api(':token'), publicRoute, serve(async (link, request, reply) => {
+    const query = viewQuerySchema.safeParse(request.query)
+    const host = query.success ? parseSharedDocumentHost(query.data.host) : null
+    if (!host) return gone(reply)
+    const tenant = await resolveTenantHostOrganisation(prisma, { host: host.hostname, teamHostBaseDomain }, rosterDeps)
+    const externalOrgId = link.organization.externalOrgId
+    if (tenant) {
+      if (!tenant.organisation || tenant.organisation.externalOrgId !== externalOrgId) return gone(reply)
+    } else {
+      const adminOrigin = documentPublicAdminOrigin()
+      const adminHost = adminOrigin && parseSharedDocumentHost(new URL(adminOrigin).host)
+      if (!adminHost || host.hostname !== adminHost.hostname || host.port !== adminHost.port
+        || (teamHostBaseDomain && externalOrgId && await organisationHasTenantHost(prisma, externalOrgId))) {
+        return gone(reply)
+      }
+    }
     const branding = sharedDocumentBrand(request.params.token, link.organization)
     return createApiResponse(SharedDocumentViewSchema.parse({ ...link.view, ...branding }))
   }))
