@@ -158,5 +158,9 @@
   {
     "migration": "20261120170000_installation_step_samples",
     "reason": "This release seals run and inline-worker checkpoints. Drain the previous API and worker generation before migration so an older worker cannot claim a run with an unreadable checkpoint."
+  },
+  {
+    "migration": "20261121211500_knowledge_archive_file_cleanup",
+    "reason": "Drain previous API and worker processes before enabling deferred archive cleanup and atomic workbook snapshots. Previous writers can remove bytes before archiving, publish stale snapshots and execute queued transfers or imports without rechecking the original authority."
   }
 ]

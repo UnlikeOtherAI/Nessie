@@ -84,6 +84,7 @@ export class PgQueueProvider implements QueueProvider {
   constructor(
     private readonly pool: Pool,
     private readonly options: {
+      executionRunnerLabelPrefix?: string
       listener: PgListener
       lockTtlSeconds?: number
     },
@@ -301,6 +302,36 @@ export class PgQueueProvider implements QueueProvider {
 
   private async claimNextJob(topic: string): Promise<QueueJob | null> {
     const lockTtlSeconds = this.options.lockTtlSeconds ?? DEFAULT_LOCK_TTL_SECONDS
+    // Provider jobs share a topic. Only a capable replica should spend a claim
+    // while it is available. With no known target, retain the handler's normal
+    // no-capacity or unverified outcome (including legacy Docker instances).
+    const prefix = this.options.executionRunnerLabelPrefix
+    const allocate = topic === 'execution.environment.allocate' || topic === 'execution.environment.recover-allocation'
+    const route = prefix && (allocate || topic === 'execution.environment.terminate')
+    const eligibleRunner = allocate
+      ? "r.status = 'active'"
+      : `t.provider = 'docker' AND (r.label = i.metadata->>'runnerLabel'
+          OR r.id::text = i.metadata->>'runnerId'
+          OR r.metadata->>'dockerDaemonId' = i.metadata->>'dockerDaemonId')`
+    const routing = route ? `
+      AND NOT EXISTS (
+        SELECT 1 FROM execution_environment_instances i
+        JOIN execution_environment_templates t ON t.id = i.template_id
+        WHERE i.id = CASE WHEN (queue_jobs.payload->>'instanceId') ~*
+          '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+          THEN (queue_jobs.payload->>'instanceId')::uuid END
+          AND EXISTS (
+            SELECT 1 FROM execution_runners r WHERE r.provider = t.provider
+              AND (r.organization_id IS NULL OR r.organization_id = i.organization_id)
+              AND r.heartbeat_at > now() - interval '90 seconds' AND ${eligibleRunner}
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM execution_runners r WHERE r.provider = t.provider
+              AND (r.organization_id IS NULL OR r.organization_id = i.organization_id)
+              AND r.heartbeat_at > now() - interval '90 seconds' AND ${eligibleRunner}
+              AND r.label = $3 || '-' || t.provider::text
+          )
+      )` : ''
     const result = await this.pool.query<RawQueueJobRow>(
       `
         UPDATE queue_jobs
@@ -313,6 +344,7 @@ export class PgQueueProvider implements QueueProvider {
           SELECT id
           FROM queue_jobs
           WHERE topic = $1
+            ${routing}
             AND (
               (status = 'pending' AND enqueued_at <= now())
               OR (
@@ -328,7 +360,7 @@ export class PgQueueProvider implements QueueProvider {
         )
         RETURNING id, topic, payload, attempt, max_attempts, enqueued_at
       `,
-      [topic, lockTtlSeconds],
+      route ? [topic, lockTtlSeconds, prefix] : [topic, lockTtlSeconds],
     )
 
     return result.rows[0] ? mapQueueJob(result.rows[0]) : null

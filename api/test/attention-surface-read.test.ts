@@ -51,10 +51,13 @@ test('a project surface clears an over-200 server snapshot but preserves an aler
       kind: 'task_assigned',
       projectId,
       taskId: `task-${index}`,
+      task: { projectId },
       readAt: null,
       createdAt: new Date('2026-08-12T10:00:00.000Z'),
     })),
-    { id: otherProjectAlertId, organizationId: 'org-1', userId: 'user-1', kind: 'task_assigned', projectId: otherProjectId, taskId: 'task-other', readAt: null, createdAt: new Date('2026-08-12T09:30:00.000Z') },
+    { id: otherProjectAlertId, organizationId: 'org-1', userId: 'user-1', kind: 'task_assigned',
+      projectId: otherProjectId, taskId: 'task-other', task: { projectId: otherProjectId },
+      readAt: null, createdAt: new Date('2026-08-12T09:30:00.000Z') },
   ])
 
   // The barrier applies to the same delegate inside the service's transaction.
@@ -63,6 +66,7 @@ test('a project surface clears an over-200 server snapshot but preserves an aler
   const snapshot = await getAttentionSummary(client, { organizationId: 'org-1', userId: 'user-1', teamId: 'team-1' })
   const snapshotVersion = snapshot.assignedWork.versions[projectId]
   assert.ok(snapshotVersion)
+  assert.deepEqual(snapshot.assignedWork.projects, { [projectId]: projectAlertCount, [otherProjectId]: 1 })
   const userAlert = client.userAlert as unknown as UserAlertDelegate
   const updateMany = userAlert.updateMany
   userAlert.updateMany = async (args) => {
@@ -75,6 +79,7 @@ test('a project surface clears an over-200 server snapshot but preserves an aler
       kind: 'task_assigned',
       projectId,
       taskId: 'task-3',
+      task: { projectId },
       readAt: null,
       createdAt: new Date('2026-08-12T10:00:00.000Z'),
     }])
@@ -116,6 +121,7 @@ test('a project surface clears an over-200 server snapshot but preserves an aler
     kind: 'task_assigned',
     projectId,
     taskId: 'task-3',
+    task: { projectId },
     readAt: null,
     createdAt: new Date('2026-08-12T10:00:00.000Z'),
   }])

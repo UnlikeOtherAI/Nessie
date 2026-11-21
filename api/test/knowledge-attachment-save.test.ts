@@ -5,9 +5,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import test, { type TestContext } from 'node:test'
+import { purgeArchiveFileCleanups } from '@nessie/knowledge'
 import { createFileService, attributionFromActorContext, collectStream, type FileService } from '@nessie/runtime'
 import { getStorage } from '@nessie/runtime'
 import { registerKnowledgeAttachmentSaveRoutes } from '../src/routes/knowledge-attachment-save.js'
+import { registerKnowledgeBaseFileRoutes } from '../src/routes/knowledge-base-files.js'
 import { makeDocx } from '../../packages/knowledge/test/docx-import-fixture.js'
 import { seedKnowledgeCreation } from './support/knowledge-creation-fixture.js'
 
@@ -34,8 +36,10 @@ const setup = async (t: TestContext, mutateFiles?: (files: FileService) => FileS
     copies += 1
     return wrapped.copy(...args)
   } }
-  registerKnowledgeAttachmentSaveRoutes(app, { prisma, fileService, knowledgeProvider: fixture.provider,
-    requireActorContext: () => actor } as unknown as Parameters<typeof registerKnowledgeAttachmentSaveRoutes>[1])
+  const deps = { prisma, fileService, knowledgeProvider: fixture.provider,
+    requireActorContext: () => actor } as unknown as Parameters<typeof registerKnowledgeAttachmentSaveRoutes>[1]
+  registerKnowledgeAttachmentSaveRoutes(app, deps)
+  registerKnowledgeBaseFileRoutes(app, deps)
   const upload = async (filename = 'pasted-text.txt', mime = 'text/plain', text: string | Buffer = 'the source file') => {
     const stored = await files.store({ organizationId: org.id, uploaderId: user.id, filename, mime,
       messageId: message.id, body: Readable.from(typeof text === 'string' ? Buffer.from(text) : text), attribution: attributionFromActorContext(actor) })
@@ -53,34 +57,55 @@ const setup = async (t: TestContext, mutateFiles?: (files: FileService) => FileS
 
 dbTest('chat save copies original bytes into the selected folder and leaves the message reference intact', async (t) => {
   const f = await setup(t)
+  await f.prisma.policyRule.create({ data: { organizationId: f.org.id, scope: 'organization', scopeId: f.org.id,
+    resourceType: 'knowledge_page', action: 'read', effect: 'allow', createdBy: f.user.id,
+    bindings: { create: { actorType: 'role', actorId: '*' } } } })
   const folder = await f.provider.createPage({ organizationId: f.org.id, projectId: f.project.id,
     spaceId: f.space.id, kind: 'folder', title: 'Receipts', createdBy: f.user.id,
     authorId: f.user.id, authorType: 'user' })
   const source = await f.upload()
   const key = randomUUID()
-  const first = await f.save(source.id, { spaceId: f.space.id, parentPageId: folder.id, key })
-  assert.equal(first.statusCode, 201, first.body)
-  const result = first.json().data
+  const origin = await f.app.listen({ host: '127.0.0.1', port: 0 })
+  const first = await fetch(`${origin}/api/attachments/${source.id}/save-to-docs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ spaceId: f.space.id, parentPageId: folder.id, key }),
+  })
+  const saved = await first.text()
+  assert.equal(first.status, 201, saved)
+  const result = JSON.parse(saved).data
   assert.equal(result.spaceId, f.space.id)
   assert.equal(result.path, `/knowledge-base/spaces/${f.space.id}?pageId=${result.pageId}`)
-  const page = await f.provider.getPage(f.org.id, result.pageId)
-  assert.equal(page?.parentPageId, folder.id)
-  assert.equal(page?.title, source.filename)
-  const copyId = page!.latestVersion!.attachmentId!
+  const pageUrl = `${origin}/api/knowledge-base/pages/${result.pageId}`
+  const readback = await fetch(pageUrl)
+  assert.equal(readback.status, 200)
+  const page = JSON.parse(await readback.text()).data
+  assert.equal(page.parentPageId, folder.id)
+  assert.equal(page.title, source.filename)
+  const copyId = page.latestVersion.attachmentId
   assert.notEqual(copyId, source.id)
   const copy = await f.prisma.attachment.findUniqueOrThrow({ where: { id: copyId } })
-  assert.equal(copy.knowledgePageId, page!.id)
+  assert.equal(copy.knowledgePageId, page.id)
   assert.equal(copy.messageId, null)
   const original = await f.prisma.attachment.findUniqueOrThrow({ where: { id: source.id } })
   assert.equal(original.messageId, f.message.id)
   assert.equal(original.knowledgePageId, null)
   assert.notEqual(copy.storageKey, original.storageKey)
-  assert.equal((await collectStream((await f.files.openStream(copyId, f.org.id))!.stream)).toString(), 'the source file')
+  const download = await fetch(`${pageUrl}/versions/${page.latestVersion.id}/download`)
+  assert.equal(download.status, 200)
+  assert.equal(await download.text(), 'the source file')
   const replay = await f.save(source.id, { spaceId: f.space.id, parentPageId: folder.id, key })
   assert.equal(replay.statusCode, 201, replay.body)
   assert.deepEqual(replay.json().data, result)
   assert.equal(f.copies(), 1, 'lost-response retry uses the durable receipt before copying again')
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), 2)
+  const operationId = randomUUID()
+  await f.provider.archivePage(f.org.id, page.id, {
+    operationId, cleanupAttribution: attributionFromActorContext(f.actor),
+  })
+  await purgeArchiveFileCleanups(f.prisma, f.files, { operationId, folderSync: false })
+  assert.equal(await f.files.openStream(copyId, f.org.id), null)
+  const remaining = await f.files.openStream(source.id, f.org.id)
+  assert.equal((await collectStream(remaining!.stream)).toString(), 'the source file')
   f.markSuccessful()
 })
 

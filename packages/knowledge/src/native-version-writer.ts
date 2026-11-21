@@ -1,4 +1,6 @@
 import { assertPackageContent } from './document-package.js'
+import { SPREADSHEET_ENGINE_VERSION } from '@nessie/schemas'
+import { lockSpreadsheetPage } from './spreadsheet/head.js'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError, KnowledgeFileVersionConflictError } from './errors.js'
@@ -169,6 +171,7 @@ export const addFileVersionInTransaction = async (
   input: AddFileVersionInput,
   projection: Awaited<ReturnType<typeof markdownProjectionForAttachment>>,
 ): Promise<AddedFileVersion | null> => {
+  if (input.spreadsheetSnapshotSeq !== undefined) await lockSpreadsheetPage(tx, input.pageId)
   const page = await getMutablePage(tx, input.organizationId, input.pageId)
   if (!page) return null
   assertPackageContent(page.kind, input)
@@ -239,6 +242,16 @@ export const addFileVersionInTransaction = async (
     },
     include: versionInclude,
   })
+  if (input.spreadsheetSnapshotSeq !== undefined) {
+    const seq = BigInt(input.spreadsheetSnapshotSeq)
+    const saved = await tx.$executeRaw(Prisma.sql`
+      UPDATE spreadsheet_heads SET snapshot_version_id = ${version.id}::uuid, snapshot_seq = ${seq},
+        batches_since_snapshot = (head_seq - ${seq})::integer, updated_at = now()
+      WHERE page_id = ${input.pageId}::uuid AND snapshot_seq <= ${seq} AND head_seq >= ${seq}
+        AND engine_version = ${SPREADSHEET_ENGINE_VERSION}
+    `)
+    if (!saved) throw new KnowledgeConflictError('A newer workbook snapshot has already been saved')
+  }
   await persistVersionDisclosure(tx, {
     disclosure: mergeVersionDisclosure(latest ?? undefined, input),
     organizationId: input.organizationId, versionId: version.id,

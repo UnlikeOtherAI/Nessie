@@ -1,3 +1,4 @@
+import { dispatchTableImports } from '../transfer/dispatch.js'
 import type { TeamDataConnections } from '../types.js'
 import { purgeExpired, type PurgeCounts } from './purge.js'
 
@@ -27,6 +28,11 @@ export const purgeTeamDatabases = async (
   })
   for (const { teamId } of databases) {
     if (options.signal?.aborted) break
+    try {
+      await connections.withTeamDatabase(teamId, 'write', session => dispatchTableImports(connections, session))
+    } catch (error) {
+      console.warn('[team-data.import] dispatch will retry', { teamId, kind: error instanceof Error ? error.name : 'unknown' })
+    }
     try {
       const counts = await connections.withTeamDatabase(teamId, 'write', async (session) => {
         const at = now()

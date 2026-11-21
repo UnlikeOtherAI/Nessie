@@ -47,7 +47,7 @@
   "sync": {
     "title": "Pidä se ajan tasalla",
     "text": [
-      "Jokainen lähde kertoo, miten se pysyy ajan tasalla: <strong>Reaaliaikaiset päivitykset</strong>, <strong>Tarkistaa</strong> muutaman minuutin välein tai <strong>Vain manuaalinen synkronointi</strong>. <strong>Synkronoi nyt</strong> hakee muutokset heti. Jos jokin menee pieleen, lähde kertoo mikä ja tarjoaa korjauksen sen vieressä: <strong>Yhdistä uudelleen</strong>, <strong>Yhdistä minuna</strong>, <strong>Muokkaa alla olevaa yhdistämistä</strong> tai <strong>Yritä uudelleen nyt</strong>. <strong>Keskeytä</strong> ja <strong>Jatka</strong> pysäyttävät ja käynnistävät synkronoinnin uudelleen."
+      "Jokainen lähde kertoo, miten se pysyy ajan tasalla: <strong>Reaaliaikaiset päivitykset</strong>, <strong>Tarkistaa</strong> muutaman minuutin välein tai <strong>Vain manuaalinen synkronointi</strong>. <strong>Synkronoi nyt</strong> hakee muutokset heti. Jos jokin menee pieleen, lähde kertoo mikä ja tarjoaa korjauksen sen vieressä: <strong>Yhdistä uudelleen</strong>, <strong>Yhdistä minuna</strong>, <strong>Muokkaa alla olevaa yhdistämistä</strong> tai <strong>Yritä uudelleen nyt</strong>. <strong>Keskeytä</strong> ja <strong>Jatka</strong> pysäyttävät ja käynnistävät synkronoinnin uudelleen. Jos Jira tai Trello rajoittaa pyyntöjen määrää tilapäisesti, Nessie yrittää automaattisesti uudelleen. Keskeytynyt Trello-korttien tuonti jatkuu viimeksi tallennetulta sivulta."
     ]
   },
   "watchers": {

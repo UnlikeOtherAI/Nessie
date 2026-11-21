@@ -34,7 +34,7 @@
         "Sous <strong>Où est la liste ?</strong>, choisissez <strong>Téléverser un fichier</strong> pour un CSV ou un Excel, ou <strong>Choisir dans Documents</strong>. Pour un Excel à plusieurs feuilles, choisissez-en une sous <strong>Quelle feuille ?</strong>.",
         "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges. Si le fichier n'a pas de ligne d'en-têtes, désactivez <strong>La première ligne contient les en-têtes</strong>. La première ligne est alors importée comme une ligne, et les colonnes s'appellent Colonne 1, Colonne 2 et ainsi de suite jusqu'à ce que vous les renommiez.",
         "Indiquez le <strong>Nom du tableau</strong>, choisissez qui peut le voir et le modifier, puis appuyez sur <strong>Importer</strong>.",
-        "L’importation se fait en arrière-plan. Vous pouvez quitter la page ; elle continue."
+        "Vous pouvez quitter la page pendant l’importation. Si vous perdez l’accès à l’équipe, l’importation s’arrête. Les lignes déjà importées restent dans le tableau."
       ],
       "after": [
         "Une fois terminée, Nessie indique le nombre de lignes importées. Les lignes dont une valeur ne correspondait pas à sa colonne sont ignorées : <strong>Voir pourquoi</strong> les liste une par une avec la raison, et <strong>Télécharger les lignes ignorées</strong> vous les fournit dans un fichier à corriger.",
@@ -117,7 +117,7 @@
       "title": "Annulation et historique",
       "items": [
         "Les lignes supprimées, les colonnes retirées et les tableaux supprimés sont conservés 30 jours et peuvent être restaurés, qu’une personne ou un agent les ait supprimés.",
-        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>.",
+        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>. Pour voir les modifications plus anciennes, utilisez le bouton en bas de l’historique.",
         "<strong>Supprimés récemment</strong>, sous la liste des Tableaux quand elle contient quelque chose, liste les tableaux supprimés avec <strong>Restaurer</strong>. Les propriétaires et administrateurs de l’organisation peuvent aussi choisir <strong>Tout supprimer définitivement</strong>, ce qui est irréversible."
       ]
     },

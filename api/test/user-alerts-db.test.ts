@@ -15,6 +15,8 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Seed = {
   organizationId: string
+  projectId: string
+  teamId: string
   channelId: string
   threadId: string
   authorId: string
@@ -52,6 +54,8 @@ const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   return {
     organizationId: org.id,
+    projectId: project.id,
+    teamId: team.id,
     channelId: channel.id,
     threadId: thread.id,
     authorId: author.id,
@@ -64,6 +68,36 @@ const cleanup = async (prisma: PrismaClient, seed: Seed) => {
   await prisma.organization.delete({ where: { id: seed.organizationId } }).catch(() => undefined)
   await prisma.user.deleteMany({ where: { id: { in: [seed.authorId, seed.mentionedId] } } })
 }
+
+runDatabaseTest('an assignment follows the ticket project in the bell, unread badge and board read action', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(() => cleanup(prisma, seed).then(() => prisma.$disconnect()))
+  const { organizationId, teamId, mentionedId: userId } = seed
+  const destination = await prisma.project.create({ data: { organizationId, teamId, name: 'Destination' } })
+  await prisma.projectMember.createMany({
+    data: [seed.projectId, destination.id].map(projectId => ({ projectId, userId })),
+  })
+  const ticket = await prisma.task.create({
+    data: { organizationId, projectId: seed.projectId, assigneeUserId: userId, title: 'Review the schedule' },
+  })
+  const alert = await prisma.userAlert.create({
+    data: { organizationId, userId, projectId: seed.projectId, taskId: ticket.id, kind: 'task_assigned', eventKey: randomUUID() },
+  })
+  await prisma.task.update({ where: { id: ticket.id }, data: { projectId: destination.id } })
+
+  const reader = { organizationId, teamId, userId }
+  const page = await listUserAlerts(prisma, reader)
+  assert.equal(page.data.find(row => row.id === alert.id)?.projectId, destination.id)
+  const summary = await getAttentionSummary(prisma, reader)
+  assert.deepEqual(summary.assignedWork.projects, { [destination.id]: 1 })
+  const clearBoard = (projectId: string) => markUserAlertsRead(prisma, {
+    ...reader, surface: { kind: 'task_assigned', projectId },
+  })
+  assert.equal((await clearBoard(seed.projectId)).read, 0)
+  assert.equal((await clearBoard(destination.id)).read, 1)
+  assert.equal((await getAttentionSummary(prisma, reader)).assignedWork.total, 0)
+})
 
 runDatabaseTest('mention alerts persist in the message-create transaction and drive list/read', async (t) => {
   const prisma = new PrismaClient()
