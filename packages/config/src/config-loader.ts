@@ -353,7 +353,10 @@ const DEFAULT_CONFIG: NessieConfig = {
 const isJsonObject = (value: unknown): value is JsonObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const coerceScalar = (value: string): boolean | number | string => {
+const coerceScalar = (path: string, value: string): boolean | number | string => {
+  // Key labels and key material are opaque strings, including labels such as "001".
+  if (path.startsWith('encryption.')) return value
+
   if (value === 'true') {
     return true
   }
@@ -430,7 +433,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     // `undefined` marks a variable unset, and an empty string would fail the
     // schema's `min(1)` checks and crash every process that loads config.
     if (value !== undefined && value !== '') {
-      setByPath(overrides, configPath, coerceScalar(value))
+      setByPath(overrides, configPath, coerceScalar(configPath, value))
     }
   }
 
@@ -460,7 +463,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
     env.PORT !== undefined &&
     env.PORT !== ''
   ) {
-    setByPath(overrides, 'api.port', coerceScalar(env.PORT))
+    setByPath(overrides, 'api.port', coerceScalar('api.port', env.PORT))
   }
 
   const firstNonEmpty = (...values: Array<string | undefined>): string | undefined =>
@@ -527,7 +530,7 @@ const loadCliOverrides = (argv: string[]): JsonObject => {
 
     const path = arg.slice(2, equalsIndex)
     const value = arg.slice(equalsIndex + 1)
-    setByPath(overrides, path, coerceScalar(value))
+    setByPath(overrides, path, coerceScalar(path, value))
   }
 
   return overrides
