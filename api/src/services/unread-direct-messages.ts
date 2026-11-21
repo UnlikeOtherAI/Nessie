@@ -53,7 +53,8 @@ const findLatestUnreadMessageByThread = async (
   // unread row, instead of sorting every message of every thread.
   const rows = await prisma.$queryRaw<UnreadMessageRow[]>(Prisma.sql`
     SELECT t.id AS thread_id, latest.message_id
-    FROM unnest(ARRAY[${Prisma.join(input.threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))}]) AS t(id)
+    FROM "threads" t
+    JOIN "channel_members" cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
     CROSS JOIN LATERAL (
       SELECT m.id AS message_id
       FROM "messages" m
@@ -63,6 +64,7 @@ const findLatestUnreadMessageByThread = async (
       ORDER BY m.created_at DESC, m.id DESC
       LIMIT 1
     ) latest
+    WHERE t.id IN (${Prisma.join(input.threadIds.map((id) => Prisma.sql`${id}::uuid`))})
   `)
 
   return new Map(rows.map((row) => [row.thread_id, row.message_id]))
@@ -82,6 +84,7 @@ const listUnreadChannels = async (
   const channels = await prisma.channel.findMany({
     where: {
       AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
+      members: { some: { userId: input.userId } },
       ...(directOnly ? { type: 'dm' as const } : {}),
       ...(channelId ? { id: channelId } : {}),
     },

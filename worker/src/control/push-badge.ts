@@ -21,13 +21,12 @@ const unreadMessageCount = async (
     JOIN "threads" t ON t.id = m.thread_id
     JOIN "channels" c ON c.id = t.channel_id
     JOIN "organizations" o ON o.id = c.organization_id AND o.external_org_id IS NULL
-    LEFT JOIN "channel_members" cm
+    JOIN "channel_members" cm
       ON cm.channel_id = c.id
       AND cm.user_id = ${input.userId}::uuid
     ${messageReadStateJoins(input.userId)}
     WHERE c.organization_id = ${input.organizationId}::uuid
       AND c.archived_at IS NULL
-      AND (c.visibility = 'public' OR cm.id IS NOT NULL)
       AND ${unreadMessagePredicate(input.userId)}
   `)
   const count = rows[0]?.unread_count ?? 0

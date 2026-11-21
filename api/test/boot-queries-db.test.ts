@@ -14,7 +14,7 @@ import {
   unreadMessagePredicate,
 } from '@nessie/team-admin'
 
-import { listChannelsForUser } from '../src/services/channels.js'
+import { joinPublicChannel, listChannelsForUser } from '../src/services/channels.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'
 import { findThreadForUser, markThreadRead } from '../src/services/message-read-state.js'
 import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
@@ -74,7 +74,7 @@ const seed = async (prisma: PrismaClient) => {
         ? { slug: `${input.name}-${suffix.slice(0, 8)}` }
         // A PA home's key is `pa:`-prefixed (`channels_personal_assistant_surface_chk`).
         : { dmKey: `${input.systemChannelType ? 'pa:' : ''}${input.name}:${suffix}` }),
-      members: { create: input.members.map((userId) => ({ userId })) },
+      members: { create: input.members.map((userId) => ({ userId, createdAt: at(-1) })) },
     } })
     const general = await prisma.thread.create({ data: { channelId: created.id, title: 'General', createdAt: at(0) } })
     return { generalId: general.id, id: created.id }
@@ -169,6 +169,8 @@ const legacyLatestUnread = async (prisma: PrismaClient, threadIds: string[], use
   const rows = await prisma.$queryRaw<Array<{ message_id: string; thread_id: string }>>(Prisma.sql`
     SELECT DISTINCT ON (m.thread_id) m.id AS message_id, m.thread_id
     FROM "messages" m
+    JOIN threads t ON t.id = m.thread_id
+    JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${userId}::uuid
     ${messageReadStateJoins(userId)}
     WHERE m.thread_id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
       AND ${unreadMessagePredicate(userId)}
@@ -258,7 +260,7 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     assert.deepEqual(items.map((row) => [row.channelId, row.unreadCount]).sort(), await roomTotal())
     assert.equal(items.find((row) => row.channelId === fixture.dm.id)?.href,
       `/channels/${fixture.dm.id}/threads/${fixture.conversation.id}`)
-    assert.ok(items.some((row) => row.channelId === fixture.publicRoom.id))
+    assert.ok(!items.some((row) => row.channelId === fixture.publicRoom.id))
     assert.ok(!items.some((row) => row.channelId === fixture.privateRoom.id))
 
     await markThreadRead(prisma, { ...input, threadId: fixture.dm.generalId })
@@ -268,7 +270,7 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     assert.deepEqual(remaining.map((row) => [row.channelId, row.unreadCount]).sort(), await roomTotal())
   })
 
-  await t.test('a reader outside a public channel can open every unread conversation from its empty feed', async () => {
+  await t.test('a public channel counts only conversations with messages after the viewer joins', async () => {
     const input = { organizationId: fixture.organization.id, teamId: fixture.teamA.teamId, userId: fixture.viewer.id }
     const room = await prisma.channel.create({ data: {
       organizationId: input.organizationId, projectId: fixture.teamA.projectId, teamId: input.teamId,
@@ -285,14 +287,28 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     const record = channels.find((channel) => channel.id === room.id)
     assert.equal(record?.defaultThreadId, main.id)
     assert.equal(record?.viewerIsMember, false)
-    assert.equal(record?.unreadCount, 2)
+    assert.equal(record?.unreadCount, 0)
+    assert.deepEqual(await listUnreadChannelMessages(prisma, input, room.id), [])
+    assert.ok(await findThreadForUser(prisma, conversations[0]!.id, input.userId, input.organizationId, input.teamId))
+    const joined = await joinPublicChannel(prisma, { ...input, channelId: room.id })
+    assert.equal(joined?.viewerIsMember, true)
+    assert.equal(joined?.unreadCount, 0)
+    assert.deepEqual(await listUnreadChannelMessages(prisma, input, room.id), [])
+    const join = await prisma.channelMember.findUniqueOrThrow({
+      where: { channelId_userId: { channelId: room.id, userId: input.userId } },
+    })
+    const afterJoin = (offset: number) => new Date(join.createdAt.getTime() + offset)
+    for (const [index, thread] of conversations.entries()) {
+      await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', agentId: fixture.agent.id,
+        content: `New update ${index + 1}`, createdAt: afterJoin(index + 1) } })
+    }
     assert.deepEqual((await listThreadMessages(prisma, main.id)).data, [])
 
     const itemHref = (threadId: string) => `/channels/${room.id}/threads/${threadId}`
     const items = await listUnreadChannelMessages(prisma, input, room.id)
     assert.deepEqual(items.map(({ href, unreadCount, latestMessage }) => [href, unreadCount, latestMessage.content]), [
-      [itemHref(conversations[1]!.id), 1, 'Update 2'],
-      [itemHref(conversations[0]!.id), 1, 'Update 1'],
+      [itemHref(conversations[1]!.id), 1, 'New update 2'],
+      [itemHref(conversations[0]!.id), 1, 'New update 1'],
     ])
     for (const thread of conversations) {
       assert.ok(await findThreadForUser(prisma, thread.id, input.userId, input.organizationId, input.teamId))
@@ -302,7 +318,7 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
       [itemHref(conversations[0]!.id)])
 
     await Promise.all(conversations.map((thread) => prisma.message.create({ data: {
-      threadId: thread.id, role: 'assistant', agentId: fixture.agent.id, content: 'Restricted update', createdAt: at(3),
+      threadId: thread.id, role: 'assistant', agentId: fixture.agent.id, content: 'Restricted update', createdAt: afterJoin(3),
       basisScopes: { create: { organizationId: input.organizationId, scopeType: 'user', scopeId: fixture.other.id } },
     } })))
     const withheld = await listUnreadChannelMessages(prisma, input, room.id)

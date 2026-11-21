@@ -3,7 +3,7 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til.",
+      "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til. Bare uleste meldinger i kanaler du er medlem av, telles med. Hver gang du blir med i en kanal, starter antallet uleste meldinger på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent. Be assistenten finne en person i teamets oppdaterte medlemsliste.",

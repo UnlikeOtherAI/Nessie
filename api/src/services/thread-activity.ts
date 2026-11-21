@@ -130,11 +130,13 @@ const readableMessageSql = (id: Prisma.Sql, input: DisclosureRead) => Prisma.sql
 
 const followedActivitySql = (input: DisclosureRead & { rootIds: string[]; userId: string }) => Prisma.sql`
   SELECT root.id AS root_id, latest.id AS latest_id, latest.created_at AS latest_at,
-    (latest.created_at, latest.id::text COLLATE "C") > (
+    cm.id IS NOT NULL AND latest.created_at > cm.created_at AND (latest.created_at, latest.id::text COLLATE "C") > (
       COALESCE(conversation_read.last_read_at, thread_read.last_read_at, 'epoch'::timestamp),
       COALESCE(conversation_read.last_read_message_id::text, '') COLLATE "C"
     ) AS unread
   FROM messages root
+  JOIN threads t ON t.id = root.thread_id
+  LEFT JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
   JOIN LATERAL (
     SELECT reply.id, reply.created_at FROM messages reply
     WHERE reply.root_message_id = root.id
