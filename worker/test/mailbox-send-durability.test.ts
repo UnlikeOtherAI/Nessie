@@ -86,6 +86,7 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
     },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
     mailboxSendAction: {
       upsert: async ({ create }: { create: Record<string, unknown> }) => {
         creates.push(create)
@@ -142,6 +143,7 @@ test('an agent reports a live SMTP action as checking, never as sent', async () 
     commsEndpoint: { findUnique: async () => null },
     // No signature settings stored: these sends carry none.
     mailboxSignatureSetting: { findUnique: async () => null },
+    emailSignatureTemplate: { findUnique: async () => null },
     mailboxSendAction: { upsert: async ({ create }: { create: Record<string, unknown> }) => ({
       ...create, state: 'dispatching',
     }) },

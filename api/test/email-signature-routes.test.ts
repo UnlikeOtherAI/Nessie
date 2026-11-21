@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage } from '@nessie/runtime'
-import { MailboxSignatureSettingsSchema, SignatureOverviewSchema } from '@nessie/schemas'
+import { DEFAULT_SIGNATURE_DESIGN, MailboxSignatureSettingsSchema, SignatureOverviewSchema } from '@nessie/schemas'
 
 import { registerEmailSignatureRoutes } from '../src/routes/email-signature.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
@@ -21,7 +21,8 @@ import { createAccountsHarness } from './accounts-harness.js'
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
-const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex')
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGPQiJ31X8Ii6j8ADyYDyATuBpsAAAAASUVORK5CYII=',
+  'base64')
 
 databaseTest('signature template, fields, values and published pictures', async (t) => {
   const prisma = new PrismaClient()
@@ -42,12 +43,15 @@ databaseTest('signature template, fields, values and published pictures', async 
   h.as('member')
   const first = SignatureOverviewSchema.parse((await call('GET', '/api/email-signature')).json().data)
   assert.equal(first.canManage, false)
+  assert.deepEqual(first.coverage, { addresses: 3, signing: 0 })
   assert.deepEqual(first.fields.map((field) => field.key), ['POSITION', 'PHONE'])
-  assert.equal((await call('PUT', '/api/email-signature/template', { bodyMarkdown: 'x' })).statusCode, 403)
+  assert.equal((await call('PUT', '/api/email-signature/template',
+    { bodyMarkdown: 'x', design: DEFAULT_SIGNATURE_DESIGN, applyToAll: true })).statusCode, 403)
   assert.equal((await call('POST', '/api/email-signature/fields', { label: 'Mobile' })).statusCode, 403)
 
   // An owner or admin manages; a label becomes a key, taken keys are suffixed, builtins refused.
   h.as('admin')
+  assert.equal((await call('PUT', '/api/email-signature/template', { bodyMarkdown: 'x' })).statusCode, 400)
   assert.equal(SignatureOverviewSchema.parse((await call('GET', '/api/email-signature')).json().data).canManage, true)
   const mobile = await call('POST', '/api/email-signature/fields', { label: 'Mobilní telefon' })
   assert.equal(mobile.statusCode, 201)
@@ -80,17 +84,34 @@ databaseTest('signature template, fields, values and published pictures', async 
   const store = async (organizationId: string) => (await fileService.store({ organizationId,
     uploaderId: h.ids.users.admin, filename: 'logo.png', mime: 'image/png', body: Readable.from(PNG),
     attribution: { organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' } })).attachment
+  await prisma.organization.update({ where: { id: h.ids.organizationId }, data: { stripImageMetadata: false } })
   const logo = await store(h.ids.organizationId)
+  const banner = await store(h.ids.organizationId)
+  await prisma.attachment.update({ where: { id: banner.id }, data: { width: 900, height: 300 } })
   const theirs = await store(foreign.id)
   const withLogo = `![Logo](/api/attachments/${logo.id})\n{FULL_NAME}`
   assert.equal((await call('PUT', '/api/email-signature/template',
-    { bodyMarkdown: `![x](/api/attachments/${theirs.id})` })).statusCode, 400)
-  assert.equal((await call('PUT', '/api/email-signature/template', { bodyMarkdown: withLogo })).statusCode, 200)
+    { bodyMarkdown: '', applyToAll: true, design: { ...DEFAULT_SIGNATURE_DESIGN,
+      logo: { attachmentId: theirs.id, width: 100, link: null } } })).statusCode, 400)
+  const design = { ...DEFAULT_SIGNATURE_DESIGN, logo: { attachmentId: logo.id, width: 100, link: null },
+    banner: { attachmentId: banner.id, description: 'News', link: null } }
+  const savedTemplate = await call('PUT', '/api/email-signature/template', {
+    bodyMarkdown: withLogo, design, applyToAll: true,
+  })
+  assert.equal(savedTemplate.statusCode, 200)
+  assert.deepEqual(savedTemplate.json().data.design, design)
   const published = await prisma.emailSignatureImage.findMany({ where: { organizationId: h.ids.organizationId } })
-  assert.deepEqual(published.map((row) => row.attachmentId), [logo.id])
+  assert.deepEqual(new Set(published.map((row) => row.attachmentId)), new Set([logo.id, banner.id]))
+  const publishedLogo = published.find((row) => row.attachmentId === logo.id)!
+  const publishedBanner = published.find((row) => row.attachmentId === banner.id)!
+  assert.equal(publishedLogo.width, 2)
+  assert.equal(publishedLogo.height, 1)
+  assert.equal(publishedBanner.width, 900)
+  assert.equal(publishedBanner.height, 300)
+  assert.deepEqual((await call('GET', '/api/email-signature')).json().data.coverage, { addresses: 1, signing: 1 })
 
   // Served without a session; an unknown id is a plain 404.
-  const image = await h.app.inject({ method: 'GET', url: `/api/email-signature/images/${published[0]!.id}` })
+  const image = await h.app.inject({ method: 'GET', url: `/api/email-signature/images/${publishedLogo.id}` })
   assert.equal(image.statusCode, 200)
   assert.equal(image.headers['content-type'], 'image/png')
   assert.deepEqual(image.rawPayload, PNG)
@@ -99,10 +120,12 @@ databaseTest('signature template, fields, values and published pictures', async 
   assert.equal((await h.app.inject({ method: 'GET', url: '/api/email-signature/images/nope' })).statusCode, 404)
 
   // A template that no longer shows the picture unpublishes it.
-  assert.equal((await call('PUT', '/api/email-signature/template', { bodyMarkdown: '{FULL_NAME}' })).statusCode, 200)
+  h.as('owner')
+  assert.equal((await call('PUT', '/api/email-signature/template',
+    { bodyMarkdown: '{FULL_NAME}', design: null, applyToAll: false })).statusCode, 200)
   assert.equal(await prisma.emailSignatureImage.count({ where: { organizationId: h.ids.organizationId } }), 0)
   assert.equal((await h.app.inject({ method: 'GET',
-    url: `/api/email-signature/images/${published[0]!.id}` })).statusCode, 404)
+    url: `/api/email-signature/images/${publishedLogo.id}` })).statusCode, 404)
   assert.equal(await prisma.auditLog.count({ where: { organizationId: h.ids.organizationId,
     action: 'email.signature.template.updated' } }), 2)
 })
@@ -117,10 +140,11 @@ databaseTest('account signature settings: readers read, managers write, validate
   h.as('member')
   const personal = url('mailbox', h.ids.mailboxPersonal)
   assert.deepEqual(MailboxSignatureSettingsSchema.parse((await h.app.inject({ method: 'GET', url: personal }))
-    .json().data), { enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null })
+    .json().data), { enabled: true, source: 'company', canManage: true, agentIdentity: 'agent',
+    contactUserId: null, agentSubtitle: null })
   const saved = await write(personal, { enabled: true, agentSubtitle: '  Support  ' })
   assert.equal(saved.statusCode, 200)
-  assert.deepEqual(saved.json().data, { enabled: true, agentIdentity: 'agent', contactUserId: null,
+  assert.deepEqual(saved.json().data, { enabled: true, source: 'address', canManage: true, agentIdentity: 'agent', contactUserId: null,
     agentSubtitle: 'Support' })
   assert.equal((await write(url('comms', h.ids.comms), { enabled: true })).statusCode, 200)
   assert.equal((await write(url('comms', h.ids.commsOthers), { enabled: true })).statusCode, 404)
@@ -174,7 +198,7 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     const [logo, banner] = [await store('logo.gif'), await store('banner.gif')]
     const keyOf = (id: string) => `public/email-signature/${organizationId}/${id}.gif`
     const save = (bodyMarkdown: string) => h.app.inject({ method: 'PUT', url: '/api/email-signature/template',
-      payload: { bodyMarkdown } })
+      payload: { bodyMarkdown, design: null, applyToAll: false } })
     const publicKeys = async () => (await prisma.emailSignatureImage.findMany({ where: { organizationId },
       orderBy: { attachmentId: 'asc' } })).map((row) => [row.attachmentId, row.publicKey])
 
@@ -182,6 +206,9 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
       .sort((a, b) => a[0]!.localeCompare(b[0]!)))
     assert.deepEqual(await readFile(join(directory, keyOf(banner.id))), Buffer.from('GIF89a-banner.gif'))
+    const overview = () => h.app.inject({ method: 'GET', url: '/api/email-signature' })
+    assert.equal((await overview()).json().data.images.find((image: { attachmentId: string }) =>
+      image.attachmentId === banner.id).publicUrl, `${base}/${keyOf(banner.id)}`)
     // A published picture is not a pending upload its uploader can discard.
     assert.equal((await h.app.inject({ method: 'DELETE', url: `/api/attachments/${banner.id}` })).statusCode, 404)
 
@@ -192,6 +219,7 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     assert.equal((await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)).statusCode, 200)
     assert.deepEqual(await publicKeys(), [[logo.id, null], [banner.id, null]]
       .sort((a, b) => a[0]!.localeCompare(b[0]!)))
+    assert.ok((await overview()).json().data.images.every((image: { publicUrl?: string }) => !image.publicUrl))
     await assert.rejects(stat(join(directory, keyOf(banner.id))), { code: 'ENOENT' })
     anonymousReadable = true
 

@@ -80,14 +80,15 @@ export const SignatureTemplateSchema = z
   .object({
     /** Markdown with `{KEY}` merge fields; images are `/api/attachments/<id>` uploads. */
     bodyMarkdown: z.string().max(20000),
-    /** T5 makes this required. */
-    design: SignatureDesignSchema.optional(),
-    /** T5 makes this required. */
-    applyToAll: z.boolean().optional(),
+    design: SignatureDesignSchema.nullable(),
+    applyToAll: z.boolean(),
     updatedAt: TimestampSchema.nullable(),
   })
   .strict()
 export type SignatureTemplate = z.infer<typeof SignatureTemplateSchema>
+
+export const hasSignatureContent = ({ bodyMarkdown, design }: Pick<SignatureTemplate, 'bodyMarkdown' | 'design'>) =>
+  Boolean(bodyMarkdown.trim() || design?.logo || design?.banner || design?.smallPrint.trim())
 
 /** GET /api/email-signature — readable by every signed-in member of the organisation. */
 export const SignatureOverviewSchema = z
@@ -96,11 +97,17 @@ export const SignatureOverviewSchema = z
     fields: z.array(SignatureFieldSchema),
     /** Whether the caller may edit the template and fields (org owner/admin). */
     canManage: z.boolean(),
-    /** T5 makes this required. */
     coverage: z.object({
       addresses: z.number().int().nonnegative(),
       signing: z.number().int().nonnegative(),
-    }).strict().optional(),
+    }).strict(),
+    images: z.array(z.object({
+      attachmentId: z.string().uuid(),
+      imageId: z.string().uuid(),
+      publicUrl: z.string().url().optional(),
+      width: z.number().int().positive().nullable(),
+      height: z.number().int().positive().nullable(),
+    }).strict()).optional(),
   })
   .strict()
 export type SignatureOverview = z.infer<typeof SignatureOverviewSchema>
@@ -109,10 +116,8 @@ export type SignatureOverview = z.infer<typeof SignatureOverviewSchema>
 export const UpdateSignatureTemplateBodySchema = z
   .object({
     bodyMarkdown: z.string().max(20000),
-    /** T5 makes this required. */
-    design: SignatureDesignSchema.optional(),
-    /** T5 makes this required. */
-    applyToAll: z.boolean().optional(),
+    design: SignatureDesignSchema.nullable(),
+    applyToAll: z.boolean(),
   })
   .strict()
 export type UpdateSignatureTemplateBody = z.infer<typeof UpdateSignatureTemplateBodySchema>
@@ -171,6 +176,8 @@ export const MailboxSignatureSettingsSchema = z
   .object({
     /** The "use the company signature" switch. */
     enabled: z.boolean(),
+    source: z.enum(['company', 'address']).optional(),
+    canManage: z.boolean().optional(),
     /** Autonomous agent replies: a person's contact details, or the agent itself. */
     agentIdentity: SignatureAgentIdentitySchema,
     /** Whose details autonomous replies carry while `agentIdentity` is `person`. */

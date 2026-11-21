@@ -80,7 +80,8 @@ const signatureRead = (path: string): unknown => {
   }
   if (path === '/api/email-signature') {
     return { canManage: false, fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }],
-      template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
+      coverage: { addresses: 1, signing: 1 },
+      template: { design: null, applyToAll: false, bodyMarkdown: '**{FULL_NAME}**\n{POSITION} · Rush Brewery\n{EMAIL}', updatedAt: null } }
   }
   if (path === `/api/accounts/mailbox:${MAILBOX_ID}/signature`) {
     return { agentIdentity: 'agent', agentSubtitle: null, contactUserId: null, enabled: true }
