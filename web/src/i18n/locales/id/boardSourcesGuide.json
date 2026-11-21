@@ -47,7 +47,7 @@
   "sync": {
     "title": "Jaga agar tetap mutakhir",
     "text": [
-      "Setiap sumber menyebutkan bagaimana ia tetap mutakhir: <strong>Pembaruan langsung</strong>, <strong>Memeriksa setiap</strong> beberapa menit, atau <strong>Sinkronisasi manual saja</strong>. <strong>Sinkronkan sekarang</strong> mengambil perubahan seketika. Jika ada yang tidak beres, sumber menjelaskan apa masalahnya dan menawarkan perbaikannya di sampingnya: <strong>Hubungkan ulang</strong>, <strong>Hubungkan sebagai saya</strong>, <strong>Edit pemetaan di bawah</strong>, atau <strong>Coba lagi sekarang</strong>. <strong>Jeda</strong> dan <strong>Lanjutkan</strong> menghentikan dan memulai ulang sinkronisasi."
+      "Setiap sumber menyebutkan bagaimana ia tetap mutakhir: <strong>Pembaruan langsung</strong>, <strong>Memeriksa setiap</strong> beberapa menit, atau <strong>Sinkronisasi manual saja</strong>. <strong>Sinkronkan sekarang</strong> mengambil perubahan seketika. Jika ada yang tidak beres, sumber menjelaskan apa masalahnya dan menawarkan perbaikannya di sampingnya: <strong>Hubungkan ulang</strong>, <strong>Hubungkan sebagai saya</strong>, <strong>Edit pemetaan di bawah</strong>, atau <strong>Coba lagi sekarang</strong>. <strong>Jeda</strong> dan <strong>Lanjutkan</strong> menghentikan dan memulai ulang sinkronisasi. Jika Jira atau Trello membatasi permintaan untuk sementara, Nessie akan mencoba lagi secara otomatis. Impor kartu Trello yang terhenti akan dilanjutkan dari halaman terakhir yang tersimpan."
     ]
   },
   "watchers": {

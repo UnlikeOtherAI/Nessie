@@ -47,7 +47,7 @@
   "sync": {
     "title": "Garder à jour",
     "text": [
-      "Chaque source indique comment elle reste à jour : <strong>Mises à jour en direct</strong>, <strong>Vérifications toutes les</strong> quelques minutes, ou <strong>Synchronisation manuelle uniquement</strong>. <strong>Synchroniser maintenant</strong> récupère les modifications aussitôt. Si quelque chose ne fonctionne pas, la source l’indique et propose à côté la solution : <strong>Reconnecter</strong>, <strong>Connecter en mon nom</strong>, <strong>Modifier la correspondance ci-dessous</strong> ou <strong>Réessayer maintenant</strong>. <strong>Suspendre</strong> et <strong>Reprendre</strong> arrêtent et relancent la synchronisation."
+      "Chaque source indique comment elle reste à jour : <strong>Mises à jour en direct</strong>, <strong>Vérifications toutes les</strong> quelques minutes, ou <strong>Synchronisation manuelle uniquement</strong>. <strong>Synchroniser maintenant</strong> récupère les modifications aussitôt. Si quelque chose ne fonctionne pas, la source l’indique et propose à côté la solution : <strong>Reconnecter</strong>, <strong>Connecter en mon nom</strong>, <strong>Modifier la correspondance ci-dessous</strong> ou <strong>Réessayer maintenant</strong>. <strong>Suspendre</strong> et <strong>Reprendre</strong> arrêtent et relancent la synchronisation. Si Jira ou Trello limite temporairement les requêtes, Nessie réessaie automatiquement. Si l’importation de cartes Trello est interrompue, elle reprend à partir de la dernière page enregistrée."
     ]
   },
   "watchers": {

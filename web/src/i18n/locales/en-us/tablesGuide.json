@@ -34,7 +34,7 @@
         "Under <strong>Where is the list?</strong>, choose <strong>Upload a file</strong> for a CSV or Excel file, or <strong>Choose from Documents</strong>. For an Excel file with several sheets, pick one under <strong>Which sheet?</strong>.",
         "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them.",
         "Give the <strong>Table name</strong>, choose who can see and change it, and press <strong>Import</strong>.",
-        "The import runs in the background. You can leave the page; it carries on."
+        "You can leave the page during the import. If you lose access to the team, the import stops. Rows already imported stay in the table."
       ],
       "after": [
         "When it is done, Nessie says how many rows were imported. Rows with a value that did not fit their column are skipped: <strong>See why</strong> lists each one with the reason, and <strong>Download the skipped rows</strong> gives you them as a file to fix.",
@@ -117,7 +117,7 @@
       "title": "Undo and history",
       "items": [
         "Deleted rows, removed columns and deleted tables are kept for 30 days and can be restored, whether a person or an agent deleted them.",
-        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>.",
+        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>. For older entries, choose “Show earlier changes” at the bottom of History.",
         "<strong>Recently deleted</strong>, under the Tables list when it holds something, lists deleted tables with <strong>Restore</strong>. Organization owners and admins can also <strong>Delete all for good</strong>, which cannot be undone."
       ]
     },

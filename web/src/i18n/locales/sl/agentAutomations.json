@@ -82,7 +82,8 @@
       "Načrtovani zagon poroča le o izjemah. Če ni novega, lahko agent konča brez objave.",
       "Sprožilci na vašem Osebnem pomočniku so samo vaši in objavljajo le v vašem pogovoru z njim.",
       "Vgrajeni agenti nimajo lastnih sprožilcev; vprašajte svojega Osebnega pomočnika ali enega od svojih agentov.",
-      "Delovni tokovi in paketne naloge so na <strong>Admin</strong> → <strong>Avtomatizacije</strong> poleg sprožilcev. Zaženite potek dela v urejevalniku, da osvežite primere rezultatov korakov za izbrano ekipo.",
+      "Delovni tokovi in paketne naloge so na <strong>Admin</strong> → <strong>Avtomatizacije</strong> poleg sprožilcev. Zaženite potek dela v urejevalniku, da osvežite primere rezultatov korakov za izbrano ekipo. Paketno opravilo odprite v ekipi, v kateri ste ga ustvarili. Katalog delovnih tokov šteje namestitve, ki si jih lahko ogledate v izbrani ekipi.",
+      "Ko potek dela doseže blokiran korak, počaka. Skrbnik lahko odpre podrobnosti izvajanja in korak odblokira ali preskoči. Ob preklicu izvajanja se čakajoči koraki ne zaženejo.",
       "Za pogovore, odobritve in ustavitev zagona glejte <conversations>delo z agentom</conversations>."
     ]
   },

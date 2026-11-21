@@ -80,9 +80,6 @@ const TicketsSignIn = ({ provider }: { provider: 'jira' | 'linear' | 'github' | 
               setError(null)
               start.mutate({ provider }, {
                 onError: () => setError(t('integrations.connectFailed', { service: name })),
-                onSuccess: ({ authorizeUrl }) => {
-                  window.open(authorizeUrl, 'nessie-board-source', 'width=620,height=760')
-                },
               })
             }}
             type="button"

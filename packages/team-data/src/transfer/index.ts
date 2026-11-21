@@ -8,3 +8,5 @@ export { previewImport } from './preview.js'
 export { startImport, type StartImportInput } from './start.js'
 export { getImport, runImportJob } from './job.js'
 export { exportTable, type TableExportFile, type TableExportFormat } from './export.js'
+
+export type { TableImportExecution } from './store.js'

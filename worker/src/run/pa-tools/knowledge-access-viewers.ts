@@ -13,6 +13,20 @@ export type KnowledgeAccessViewers = {
   reviewedInstructionAgentIds: ReadonlySet<string>
 }
 
+export const restrictPrivateTicketKnowledge = (
+  viewer: SpaceViewer, disclosureViewer: DisclosureViewer, projectId: string, agentId: string,
+): void => {
+  const projects = new Set([projectId])
+  viewer.projectIds = projects
+  viewer.visibleAgentIds = new Set([agentId])
+  if (viewer.team) viewer.team = { ...viewer.team, projectIds: projects, agentIds: new Set([agentId]) }
+  if (viewer.agent) viewer.agent = { ...viewer.agent, projectIds: projects }
+  if (disclosureViewer.kind === 'agent') {
+    disclosureViewer.scopes = [...disclosureViewer.scopes.filter(scope => scope.scopeType !== 'project'),
+      { scopeType: 'project', scopeId: projectId }]
+  }
+}
+
 /** One fresh selected-team human proof governs document home, version and reviewed instruction audience. */
 export const resolveKnowledgeAccessViewers = async (
   context: BuiltinToolRuntimeContext,
@@ -44,17 +58,7 @@ export const resolveKnowledgeAccessViewers = async (
     throw new Error('Prepared document authority is limited to this automatic email reply.')
   }
   const privateWork = currentEntitlements ? null : await privateTicketAuthorityFor(context)
-  if (privateWork) {
-    const projects = new Set([privateWork.projectId])
-    viewer.projectIds = projects
-    viewer.visibleAgentIds = new Set([context.agentId])
-    if (viewer.team) viewer.team = { ...viewer.team, projectIds: projects, agentIds: new Set([context.agentId]) }
-    if (viewer.agent) viewer.agent = { ...viewer.agent, projectIds: projects }
-    if (disclosureViewer.kind === 'agent') {
-      disclosureViewer.scopes = [...disclosureViewer.scopes.filter(scope => scope.scopeType !== 'project'),
-        { scopeType: 'project', scopeId: privateWork.projectId }]
-    }
-  }
+  if (privateWork) restrictPrivateTicketKnowledge(viewer, disclosureViewer, privateWork.projectId, context.agentId)
   // A website visitor's wake reads the folders its channel lists; its fence takes everything else away.
   if (viewer.agent) {
     const answerSpaceIds = await websiteChatAnswerReadGrant(context)
