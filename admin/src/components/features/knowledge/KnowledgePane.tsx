@@ -3,11 +3,13 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { PageFooter } from '../../shared/PageBody'
 
 import { pageHeaderRenderProps } from '../../shared/screen-bar-actions'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScreenBarLayer } from '../../../navigation/ScreenBarLayer'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import { useDocumentPublicLink } from '../../../facades/knowledge/public-links'
+import { DocumentPublicLinkDialog } from './DocumentPublicLinkSection'
 
 type KnowledgePaneProps = {
   shareDocument?: ShareableDocument
@@ -43,6 +45,17 @@ export const KnowledgePane = ({
   const sharing = useDocumentLinkShare(shareDocument)
   const navigate = useOpenRoute()
   const { t } = useTranslation('knowledgeContent')
+  const link = useDocumentPublicLink(shareDocument?.id)
+  const [sharingPageId, setSharingPageId] = useState<string | null>(null)
+  const headerActions = [...(actions ?? [])]
+  if (sharing.action) headerActions.push(sharing.action)
+  if (shareDocument) headerActions.push({
+    id: 'document-sharing', icon: 'share', label: t('publicLinks.sharing'), priority: 85,
+    onSelect: () => setSharingPageId(shareDocument.id),
+  })
+  const sharedMark = link.data?.link && !link.data.blockedBy
+    ? <p className="text-xs text-[color:var(--tx3)]">{t('publicLinks.shared')}</p>
+    : null
   // A pane publishes when it owns a route or *is* an open stage. The same component also
   // renders in a route layer — the space's root listing beneath an open
   // folder, a project's Docs tab — and publishing there would win by mount
@@ -55,7 +68,7 @@ export const KnowledgePane = ({
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
       <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage}
-        actions={sharing.action ? [...(actions ?? []), sharing.action] : actions} below={below}
+        actions={headerActions} below={sharedMark ? <>{sharedMark}{below}</> : below}
         hideNavigation={hideNavigation} leading={leading} flowOwnsBack={!screen}
         onBack={hideNavigation ? onBack : screen
           ? onBack ?? (() => void navigate('/knowledge-base'))
@@ -69,6 +82,9 @@ export const KnowledgePane = ({
       </PageFooter> : null}
       {bottomActions?.length ? (
         <ResponsivePageHeader actionBar actionBarLabel={bottomActionLabel ?? t('itemActions')} {...pageHeaderRenderProps(bottomActions, navigate)} title={title} />
+      ) : null}
+      {shareDocument && sharingPageId === shareDocument.id ? (
+        <DocumentPublicLinkDialog onClose={() => setSharingPageId(null)} pageId={shareDocument.id} title={title} />
       ) : null}
     </div>
   )

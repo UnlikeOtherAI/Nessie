@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
+import { useDocumentPublicLink } from '../../../../facades/knowledge/public-links'
 import i18n from '../../../../i18n/i18n'
 import type { KnowledgeIndexingState, KnowledgeItemInfo } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../../shared/ActorName'
@@ -172,7 +173,9 @@ const InfoBody = ({
   onRetryIndexing?: () => void
 }) => {
   const { t } = useTranslation('knowledgeFinder')
+  const { t: documentsT } = useTranslation('knowledgeContent')
   const family = familyOf(info)
+  const publicLink = useDocumentPublicLink(info.target === 'page' ? info.id : undefined)
   const containsLine = contains(info)
   const search = searchLine(info)
   const resolveActor = useActorNames()
@@ -254,7 +257,11 @@ const InfoBody = ({
             </span>
           </Row>
         ) : null}
-        <Row label={t('infoSharing')}>{sharingLine(info)}</Row>
+        <Row label={t('infoSharing')}>
+          {sharingLine(info)}
+          {publicLink.data?.link && !publicLink.data.blockedBy
+            ? <div>{documentsT('publicLinks.shared')}</div> : null}
+        </Row>
       </dl>
     </div>
   )

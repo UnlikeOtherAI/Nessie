@@ -2,13 +2,14 @@ import type { ComponentType, ReactElement } from 'react'
 import type { RouteObject } from 'react-router-dom'
 import type { SkeletonVariant } from './components/primitives/Skeleton'
 import { BrowserWindowPage, ContactFormPublicPage, DocumentWindowPage, NewsletterSubscribePage,
-  NewsletterUnsubscribePage, SiteAgentEmbedPage, SiteAgentSignInPage, TeamArchiveReceiptPage } from './router-lazy-pages'
+  NewsletterUnsubscribePage, SharedDocumentPage, SiteAgentEmbedPage, SiteAgentSignInPage, TeamArchiveReceiptPage } from './router-lazy-pages'
 
 /** These entry points remain outside the signed-in shell, including after team revocation. */
 export const createPublicRoutes = (
   lazyElement: (component: ComponentType, variant: SkeletonVariant) => ReactElement,
 ): RouteObject[] => [
   { path: '/team-archived', element: lazyElement(TeamArchiveReceiptPage, 'detail') },
+  { path: '/shared/:token', element: lazyElement(SharedDocumentPage, 'detail') },
   { path: '/site-agent/embed/:publicId', element: lazyElement(SiteAgentEmbedPage, 'detail') },
   { path: '/site-agent/sign-in/:publicId', element: lazyElement(SiteAgentSignInPage, 'detail') },
   // The desktop shell opens a document window without the sidebar, rail or tab bar.

@@ -17,10 +17,11 @@ const fitScale = (baseWidth: number, width: number, zoom: number): number =>
  * drag the bar to page 40 of a long document without the pages above it
  * shifting under them.
  */
-const PdfPage = ({ document, onError, pageNumber, scroller, title, width, zoom }: {
+const PdfPage = ({ document, onError, pageNumber, publicRead, scroller, title, width, zoom }: {
   document: PDFDocumentProxy
   onError: () => void
   pageNumber: number
+  publicRead: boolean
   scroller: HTMLDivElement | null
   title: string
   width: number
@@ -58,7 +59,7 @@ const PdfPage = ({ document, onError, pageNumber, scroller, title, width, zoom }
   useEffect(() => {
     const canvas = canvasRef.current
     if (!page || !canvas || width <= 0 || !near) return
-    const content = readTeamContentContext()
+    const content = publicRead ? null : readTeamContentContext()
     let cancelled = false
     let task: RenderTask | null = null
     void (async () => {
@@ -78,14 +79,14 @@ const PdfPage = ({ document, onError, pageNumber, scroller, title, width, zoom }
         await task.promise
       } catch {
         // A render cancelled by scrolling away is not a failure.
-        if (!cancelled && isCurrentTeamContent(content)) onError()
+        if (!cancelled && (!content || isCurrentTeamContent(content))) onError()
       }
     })()
     return () => {
       cancelled = true
       task?.cancel()
     }
-  }, [near, onError, page, scale, width])
+  }, [near, onError, page, publicRead, scale, width])
 
   return (
     <div
@@ -114,7 +115,9 @@ const PdfPage = ({ document, onError, pageNumber, scroller, title, width, zoom }
  * screen are left unpainted until they come near, so a 300-page file costs
  * what the pages being read cost.
  */
-export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
+export const PdfPreview = ({ title, url, onError, publicRead = false }: {
+  title: string; url: string; onError?: () => void; publicRead?: boolean
+}) => {
   const { t } = useTranslation('common')
   const containerRef = useRef<HTMLDivElement>(null)
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
@@ -125,8 +128,12 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
   const [zoom, setZoom] = useState(1)
 
   useEffect(() => {
-    const content = readTeamContentContext()
-    let cancelled = false
+    const content = publicRead ? null : readTeamContentContext()
+    const request = new AbortController()
+    const abort = () => request.abort()
+    content?.signal.addEventListener('abort', abort, { once: true })
+    if (content?.signal.aborted) abort()
+    const active = () => !request.signal.aborted && (!content || isCurrentTeamContent(content))
     let document: PDFDocumentProxy | null = null
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
@@ -136,8 +143,8 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         // The authenticated bytes already live at this object URL. Passing
         // data to PDF.js avoids another request from its worker and never runs
         // scripts or follows links embedded in an uploaded document.
-        const bytes = new Uint8Array(await (await fetch(url, { signal: content.signal })).arrayBuffer())
-        if (cancelled || !isCurrentTeamContent(content)) return
+        const bytes = new Uint8Array(await (await fetch(url, { signal: request.signal })).arrayBuffer())
+        if (!active()) return
         const [{ default: pdfApiUrl }, { default: pdfWorkerUrl }] = await Promise.all([
           import('pdfjs-dist/build/pdf.min.mjs?url'),
           import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
@@ -148,7 +155,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         const apiUrl = new URL(pdfApiUrl, window.location.href)
         apiUrl.searchParams.set('nessie-pdf-runtime', `2-${attempt}`)
         const pdfjs = await import(/* @vite-ignore */ apiUrl.href) as typeof import('pdfjs-dist')
-        if (cancelled || !isCurrentTeamContent(content)) return
+        if (!active()) return
         // The worker was once served as octet-stream with an immutable one-year
         // cache lifetime. Its content hash did not change when nginx's MIME type
         // was fixed, so existing browsers can still reuse the bad response.
@@ -157,17 +164,22 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl.href
         loadingTask = pdfjs.getDocument({ data: bytes })
         document = await loadingTask.promise
-        if (!cancelled && isCurrentTeamContent(content)) setState({ document, error: false, loading: false })
+        if (active()) setState({ document, error: false, loading: false })
       } catch {
-        if (!cancelled && isCurrentTeamContent(content)) setState({ document: null, error: true, loading: false })
+        if (active()) setState({ document: null, error: true, loading: false })
       }
     })()
     return () => {
-      cancelled = true
+      request.abort()
+      content?.signal.removeEventListener('abort', abort)
       void loadingTask?.destroy()
       if (document && !loadingTask) void document.destroy()
     }
-  }, [url, attempt])
+  }, [url, attempt, publicRead])
+
+  useEffect(() => {
+    if (state.error || renderError) onError?.()
+  }, [onError, renderError, state.error])
 
   useEffect(() => {
     const container = containerRef.current
@@ -232,6 +244,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
                 key={index + 1}
                 onError={failPage}
                 pageNumber={index + 1}
+                publicRead={publicRead}
                 scroller={scroller}
                 title={title}
                 width={width}

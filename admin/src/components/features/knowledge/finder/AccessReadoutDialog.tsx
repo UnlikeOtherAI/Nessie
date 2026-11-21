@@ -17,18 +17,18 @@ import {
 } from './sharing-copy'
 import { finderText } from './finder-text'
 import { userDisplayLabel } from '../../../../lib/user-display-label'
+import { DocumentPublicLinkSection } from '../DocumentPublicLinkSection'
 
 /**
  * "Who can see this" — the sharing surface for everything a person cannot
  * hand out (menus-and-dialogs.md §4.2–4.5).
  *
- * **Nothing in this dialog writes.** Project documents are seen by the
+ * Project documents are seen by the
  * project's members and by nobody else, a shared folder's audience is its
  * visibility plus whoever was added to it, and a row somebody shared with you
  * is theirs to change. Each of those is a fact about the container, so the
  * honest surface is a report with the container's own doorway in the footer —
- * offering a "Share" here would be offering an edit the server will refuse,
- * which the design system names as the failure and this as the cure.
+ * link-sharing permissions are independently read from the document.
  *
  * The menu's label is the same word ("Sharing…") as the grant surface's, so
  * nobody hunts for a Share that is not there; the *title* is what differs.
@@ -47,6 +47,7 @@ type AccessReadoutDialogProps = {
   onRemoveShare?: () => void
   onSpaceSettings?: () => void
   open: boolean
+  pageId?: string
   /** Names the shared folder in the sentence when the summary cannot. */
   projectName?: string | null
 }
@@ -138,6 +139,7 @@ export const AccessReadoutDialog = ({
   onRemoveShare,
   onSpaceSettings,
   open,
+  pageId,
   projectName,
 }: AccessReadoutDialogProps) => {
   const { t } = useTranslation('knowledgeFinder')
@@ -201,6 +203,7 @@ export const AccessReadoutDialog = ({
             </p>
           </div>
         ) : null}
+        {open && pageId ? <DocumentPublicLinkSection key={pageId} pageId={pageId} /> : null}
       </div>
 
       <div className="flex flex-wrap justify-end gap-2 pt-5">

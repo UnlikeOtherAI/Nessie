@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageShareAccess, KnowledgePageShareRecord } from '@nessie/schemas'
+import { DocumentPublicLinkSection } from '../DocumentPublicLinkSection'
 import { toFormErrors } from '../../../../facades/forms/form-errors'
 import { useUsers } from '../../../../facades/users/hooks'
 import { useTeamMembers } from '../../../../facades/users/team-members'
@@ -249,6 +250,7 @@ export const ShareDialog = ({
         <p className="text-xs text-[color:var(--tx3)]" data-testid="share-search-note">
           {sharedSearchSentence()}
         </p>
+        {open ? <DocumentPublicLinkSection key={pageId} pageId={pageId} /> : null}
       </div>
 
       <div className="flex justify-end gap-2 pt-5">

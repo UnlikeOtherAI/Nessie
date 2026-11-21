@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { resolveBrowserHomepage } from '@nessie/schemas'
+import { DOCUMENT_PUBLIC_LINKS_SETTING_KEY, resolveBrowserHomepage } from '@nessie/schemas'
+import { documentPublicLinkPolicyKeys } from '../../../components/features/knowledge/DocumentPublicLinkSettings'
 
 import {
   portraitStyleInForce,
@@ -33,6 +34,7 @@ import type { TeamRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import {
   connectionsDoorway,
+  documentSharingDoorway,
   keysDoorway,
   modelsDoorway,
   ownComputersDoorway,
@@ -139,19 +141,23 @@ const OtherTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team:
 const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
   const { t } = useTranslation('settings')
   const { t: tiersT } = useTranslation('modelTiers')
+  const { t: documentsT } = useTranslation('knowledgeContent')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const models = modelsDoorway(isOrganizationAdmin)
   const connections = connectionsDoorway(isOrganizationAdmin)
   const keys = keysDoorway(isOrganizationAdmin)
   // The own-computers policy is an administrator-authored key: its row is read,
   // and opens AI models, only with the organisation-administration standing.
-  const ownComputers = ownComputersDoorway(models, useOrganizationAdministration())
+  const administration = useOrganizationAdministration()
+  const ownComputers = ownComputersDoorway(models, administration)
+  const sharing = documentSharingDoorway(administration)
   const policyReadable = 'href' in ownComputers
   // Read with the same standing that opens AI models.
   const residency = useModelResidency('team', team.id, 'href' in models)
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
   const portraits = useScopedSettings('team', PORTRAIT_KEYS, team.id)
+  const publicLinks = useScopedSettings('team', 'href' in sharing ? documentPublicLinkPolicyKeys : [], team.id)
   const mailboxes = useMailboxConnections()
   const secrets = useSecrets(isOrganizationAdmin)
 
@@ -159,6 +165,7 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
   const connectionSetting = settingFor(browser.data, SETTING_KEYS.browserConnection)
   const homepageSetting = settingFor(browser.data, SETTING_KEYS.browserHomepage)
   const portraitSetting = settingFor(portraits.data, SETTING_KEYS.agentAvatarStyle)
+  const sharingSetting = settingFor(publicLinks.data, DOCUMENT_PUBLIC_LINKS_SETTING_KEY)
   const portraitStyle = portraitStyleInForce(portraitSetting)
   const teamMailboxes = (mailboxes.data?.connections ?? [])
     .filter((row) => row.scope === 'team' && row.teamId === team.id)
@@ -227,6 +234,14 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
               homepage: resolveBrowserHomepage(homepageSetting?.value ?? null),
             }), t)}
           />
+        </Group>
+
+        <Group title={documentsT('publicLinks.documents')}>
+          <Setting chips={teamInheritanceChips(sharingSetting)} target={sharing}
+            title={documentsT('publicLinks.documentSharing')}
+            value={'reason' in sharing ? sharing.reason : once(publicLinks, () => documentsT(
+              sharingSetting?.value === 'allowed' ? 'publicLinks.policyAllowed' : 'publicLinks.policyOff',
+            ), t)} />
         </Group>
 
         <Group title={t('team.overrides.keysGroup')}>

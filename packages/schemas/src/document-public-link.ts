@@ -18,6 +18,7 @@ export type DocumentPublicLinkRead = z.infer<typeof DocumentPublicLinkReadSchema
 export const DocumentPublicLinkListItemSchema = DocumentPublicLinkSchema.omit({ url: true }).extend({
   spaceId: z.string().uuid(),
   title: z.string(),
+  opens: z.boolean(),
 }).strict()
 export type DocumentPublicLinkListItem = z.infer<typeof DocumentPublicLinkListItemSchema>
 
