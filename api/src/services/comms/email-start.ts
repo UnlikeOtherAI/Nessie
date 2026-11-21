@@ -1,5 +1,5 @@
 import { hasEmailBodyMedia } from '@nessie/team-admin/email-body-media'
-import { createApiEmailDocumentLinks, prepareActorEmailMedia } from '../email-media.js'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
@@ -14,7 +14,7 @@ export const startHumanEmailConversation = async (deps: {
   uoaIdentityDirectory?: UoaIdentityDirectory;
   prisma: PrismaClient; encryptionSecret: ConnectedMailDeps['encryptionSecret']; threadTokenSecret: string;
   fileService: FileService; publicAssetUrl?: string | null; sendMailbox?: ConnectedMailDeps['sendMailbox']
-}, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>, shareDocuments = false) => {
+}, actor: AuthorizedActionContext, input: z.infer<typeof CommsEmailStartInputSchema>, person?: EmailMediaPerson) => {
   const teamId = actor.tenant.teamId
   if (!teamId) throw new CommsMailboxReplyError(404, 'NOT_FOUND', 'Email account not found')
   const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
@@ -30,7 +30,7 @@ export const startHumanEmailConversation = async (deps: {
   }
   if (hasEmailBodyMedia(input.body) && !await deps.prisma.commsMessage.findUnique({
     where: { clientRequestId: input.idempotencyKey }, select: { id: true },
-  })) await prepareActorEmailMedia(deps, actor, input.body, shareDocuments)
+  })) await prepareActorEmailMedia(deps, actor, input.body, person)
   return startCommsEmailConversation(deps.prisma, { ...input, files, teamId,
     organizationId: actor.tenant.organizationId, author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint, deps.uoaIdentityDirectory),

@@ -31,6 +31,7 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
+import { emailMediaPersonForRequest } from '../../services/email-media.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
@@ -151,7 +152,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       return createApiResponse(OutboxItemSchema.parse(await sendOutboxItemNow(outboxDeps, actor, scope, params.id,
-        body, true)))
+        body, emailMediaPersonForRequest(actor))))
     } catch (error) { return fail(reply, error) }
   })
 
@@ -163,7 +164,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !params || !body || !scope) return reply
     try {
       return createApiResponse(OutboxItemSchema.parse(await scheduleOutboxItemSend(outboxDeps, actor, scope,
-        params.id, body, undefined, true)))
+        params.id, body, undefined, emailMediaPersonForRequest(actor))))
     } catch (error) { return fail(reply, error) }
   })
 

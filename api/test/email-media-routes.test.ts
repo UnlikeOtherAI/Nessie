@@ -7,6 +7,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerEmailMediaRoutes } from '../src/routes/email-media.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { emailMediaPersonForRequest } from '../src/services/email-media.js'
 import { sendApiError } from '../src/lib/api.js'
 
 const org = '11111111-1111-4111-8111-111111111111'
@@ -17,8 +18,15 @@ const attachment = '55555555-5555-4555-8555-555555555555'
 const url = 'https://example.test/video'
 const origin = 'https://nessie.test'
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4zxDwHwAFoAJPtrD2LgAAAABJRU5ErkJggg==', 'base64')
-const actor = { actor: { actorId: user, actorType: 'user', roles: [] }, actionContext: {},
-  tenant: { organizationId: org, teamId: team } } as AuthorizedActionContext
+const actor: AuthorizedActionContext = { actor: { actorId: user, actorType: 'user', roles: [] },
+  actionContext: { requestId: 'test-email-media' }, tenant: { organizationId: org, teamId: team } }
+
+test('only a direct person request supplies its context for document sharing', () => {
+  assert.equal(emailMediaPersonForRequest(actor)?.actorContext, actor)
+  assert.equal(emailMediaPersonForRequest({
+    ...actor, actionContext: { ...actor.actionContext, agentCredentialId: 'paired-mcp' },
+  }), undefined)
+})
 
 test('preview requires a person and a permitted origin, then stores a bounded picture as their upload', async (t) => {
   const app = Fastify()
