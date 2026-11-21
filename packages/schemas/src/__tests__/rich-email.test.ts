@@ -114,15 +114,19 @@ test('signature design validates defaults, dimensions, text and links', () => {
   }
 })
 
-test('signature writes require design and the address default, and reads require coverage', () => {
+test('signature writes accept older bodies, and reads require the design, address default and nullable coverage', () => {
   const write = { bodyMarkdown: 'Regards', design: null, applyToAll: false }
   const overview = { template: { ...write, updatedAt: null }, fields: [], canManage: true,
     coverage: { addresses: 1, signing: 0 } }
   assert.deepEqual(UpdateSignatureTemplateBodySchema.parse(write), write)
   assert.ok(UpdateSignatureTemplateBodySchema.safeParse({ ...write, design: DEFAULT_SIGNATURE_DESIGN }).success)
-  assert.equal(UpdateSignatureTemplateBodySchema.safeParse({ ...write, design: undefined }).success, false)
-  assert.equal(UpdateSignatureTemplateBodySchema.safeParse({ ...write, applyToAll: undefined }).success, false)
+  assert.deepEqual(UpdateSignatureTemplateBodySchema.parse({ bodyMarkdown: 'Regards' }), { bodyMarkdown: 'Regards' })
   assert.deepEqual(SignatureOverviewSchema.parse(overview), overview)
+  assert.equal(SignatureOverviewSchema.parse({ ...overview, coverage: null }).coverage, null)
+  const withoutDesign = { ...overview, template: { ...overview.template, design: undefined } }
+  const withoutDefault = { ...overview, template: { ...overview.template, applyToAll: undefined } }
+  assert.equal(SignatureOverviewSchema.safeParse(withoutDesign).success, false)
+  assert.equal(SignatureOverviewSchema.safeParse(withoutDefault).success, false)
   assert.equal(SignatureOverviewSchema.safeParse({ ...overview, coverage: undefined }).success, false)
   const invalidCoverage = SignatureOverviewSchema.safeParse({ ...overview, coverage: { addresses: 1, signing: -1 } })
   assert.equal(invalidCoverage.success, false)

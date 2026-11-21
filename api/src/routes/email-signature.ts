@@ -118,9 +118,10 @@ export const registerEmailSignatureRoutes = (
   app.get('/api/email-signature', async (request, reply) => {
     const actor = requirePerson(request, reply)
     if (!actor) return reply
-    const addresses = await readSignatureAddresses(deps, actor, accountViewer(actor))
     return createApiResponse(SignatureOverviewSchema.parse(await readSignatureOverview(prisma, {
-      addresses, canManage: isAdminActor(actor), organizationId: actor.tenant.organizationId,
+      canManage: isAdminActor(actor), organizationId: actor.tenant.organizationId,
+      readAddresses: () => readSignatureAddresses(deps, actor, accountViewer(actor)),
+      onCoverageError: (error) => request.log.warn({ err: error }, '[email-signature] coverage unavailable'),
       publicAssetUrl: deps.config.storage.publicAssetUrl })))
   })
 

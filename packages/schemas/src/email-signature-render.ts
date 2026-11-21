@@ -48,7 +48,7 @@ const pictureSize = (picture: SignaturePicture, limit: number, forceWidth = fals
   const width = forceWidth ? limit : Math.min(picture.width || limit, limit)
   const height = picture.width && picture.height
     ? Math.max(1, Math.round(width * picture.height / picture.width)) : null
-  return `${picture.width || forceWidth ? ` width="${width}"` : ''}${height ? ` height="${height}"` : ''}`
+  return ` width="${width}"${height ? ` height="${height}"` : ''}`
 }
 
 const pictureHtml = (picture: SignaturePicture, alt: string, width: number, forceWidth = false): string =>
@@ -67,7 +67,7 @@ export const renderSignatureDetailPictures = (
     ? tag.replace(/src="[^"]*"/i, () => `src="${escape(image.src)}"`)
     : tag.replace(/src="[^"]*"/i, `src="${image.src}"`) : tag
   if (!sized) return resolved
-  const size = image ? pictureSize(image, 600) : ''
+  const size = image ? pictureSize(image, 600) : ' width="600"'
   return resolved.replace(/\s*\/?>$/, `${size} style="max-width:100%;height:auto">`)
 })
 
@@ -93,7 +93,9 @@ export const renderSignatureDesign = (
     : [logoHtml, details].filter(Boolean).map((part) => row(cell(part))).join('')
   const extra = (content: string, style: string) =>
     `<tr><td${alongside ? ' colspan="2"' : ''} style="${style}">${content}</td></tr>`
-  const border = design.divider ? `;border-top:1px solid ${design.accentColor ?? '#808080'}` : ''
+  const accent = design.accentColor?.length === 7 && /^#[0-9a-f]{6}$/i.test(design.accentColor)
+    ? design.accentColor : null
+  const border = design.divider ? `;border-top:1px solid ${accent ?? '#808080'}` : ''
   const html = '<table role="presentation" cellpadding="0" cellspacing="0" border="0"'
     + ' style="width:100%;max-width:600px;font-family:Arial,sans-serif;font-size:14px;'
     + `line-height:1.45${border}"><tbody>`
@@ -102,7 +104,6 @@ export const renderSignatureDesign = (
     + (smallPrint ? extra(breaks(smallPrint), 'padding-top:8px;color:#767676;font-size:11px;line-height:1.4') : '')
     + '</tbody></table>'
   // The inbound viewer owns the anchor's style. Colour its contents with an allowed span.
-  const accent = design.accentColor
   const coloured = accent ? html.replace(/(<a\b[^>]*>)([\s\S]*?)(<\/a>)/gi,
     `$1<span style="color:${accent};text-decoration:underline">$2</span>$3`) : html
   const bannerText = banner && design.banner

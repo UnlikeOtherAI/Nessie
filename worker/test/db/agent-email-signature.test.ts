@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { parseInboundEmail, type AgentMailConfig, type AgentMailTransport } from '@nessie/agent-mail'
-import { DEFAULT_AGENT_SIGNATURE_SUBTITLE } from '@nessie/team-admin'
+import { DEFAULT_AGENT_SIGNATURE_SUBTITLE, writeMailboxSignatureSettings } from '@nessie/team-admin'
 
 import { signHostedEmailDraft } from '../../src/control/agent-email/hosted-signature.js'
 import { dispatchQueuedEmail, queueOutboundEmail } from '../../src/control/agent-email/outbound.js'
@@ -36,7 +36,7 @@ const seed = async (prisma: PrismaClient) => {
   const mailbox = await prisma.agentMailbox.create({ data: { address: `sig-${randomUUID().slice(0, 8)}@nessie.works`,
     agentId: agent.id, channelId: channel.id, organizationId: org.id, teamId: team.id, createdByUserId: user.id,
     enabled: true, canSend: true, inferenceOrigin: { userId: user.id, consentId: randomUUID() } } })
-  return { agentId: agent.id, channelId: channel.id, mailbox, organizationId: org.id, userId: user.id }
+  return { agentId: agent.id, channelId: channel.id, mailbox, organizationId: org.id, teamId: team.id, userId: user.id }
 }
 
 runDatabaseTest('a hosted agent send carries the signature frozen with its draft, to the wire', async () => {
@@ -55,17 +55,23 @@ runDatabaseTest('a hosted agent send carries the signature frozen with its draft
 
     // Without its own setting, the agent mailbox follows the company switch.
     assert.deepEqual(await draft('Hello'), { text: 'Hello' })
+    const write = (agentSubtitle: string | null) => prisma.$transaction((tx) => writeMailboxSignatureSettings(tx, {
+      organizationId: seeded.organizationId, teamId: seeded.teamId, userId: seeded.userId,
+      kind: 'agent', mailboxId: seeded.mailbox.id, write: { agentSubtitle },
+    }))
+    assert.equal((await write('Your support agent')).source, 'company')
+    assert.deepEqual(await draft('Hello'), { text: 'Hello' })
     await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
       data: { applyToAll: true } })
+    assert.equal((await draft('Hello')).text, 'Hello\n\n-- \nScout\nYour support agent')
+    await write(null)
     assert.equal((await draft('Hello')).text, `Hello\n\n-- \nScout\n${DEFAULT_AGENT_SIGNATURE_SUBTITLE}`)
-    await prisma.mailboxSignatureSetting.create({ data: { organizationId: seeded.organizationId,
-      mailboxKind: 'agent', mailboxId: seeded.mailbox.id, enabled: false } })
+    const where = { mailboxKind_mailboxId: { mailboxKind: 'agent', mailboxId: seeded.mailbox.id } }
+    await prisma.mailboxSignatureSetting.update({ where, data: { enabled: false } })
     assert.deepEqual(await draft('Hello'), { text: 'Hello' })
     await prisma.emailSignatureTemplate.update({ where: { organizationId: seeded.organizationId },
       data: { applyToAll: false } })
-    await prisma.mailboxSignatureSetting.update({ where: { mailboxKind_mailboxId: {
-      mailboxKind: 'agent', mailboxId: seeded.mailbox.id,
-    } }, data: { enabled: true } })
+    await prisma.mailboxSignatureSetting.update({ where, data: { enabled: true } })
     const frozen = await draft('Hello Petra')
     assert.equal(frozen.text, `Hello Petra\n\n-- \nScout\n${DEFAULT_AGENT_SIGNATURE_SUBTITLE}`)
     assert.match(frozen.html ?? '', /<strong>Scout<\/strong>/)

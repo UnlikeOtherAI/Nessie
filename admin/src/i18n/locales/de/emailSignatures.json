@@ -81,6 +81,7 @@
     "agentFallbackName": "[Name des Agenten]",
     "saveError": "Die Signatureinstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut.",
     "followsCompany": "Folgt der Firmeneinstellung",
+    "resetToCompany": "Firmeneinstellung übernehmen",
     "addressChoice": "Für diese Adresse festgelegt"
   },
   "mine": {
@@ -128,6 +129,7 @@
     "uploadError": "Das Bild konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
     "useOnEveryAddress": "Für alle E-Mail-Adressen verwenden",
     "coverage": "Für {{signing}} von {{addresses}} Adressen aktiviert",
+    "coverageUnavailable": "Anzahl der Adressen nicht verfügbar",
     "invalid": "Prüfen Sie die Logobreite und die Bildlinks."
   }
 }

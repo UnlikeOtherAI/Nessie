@@ -81,6 +81,7 @@
     "agentFallbackName": "[Jméno agenta]",
     "saveError": "Nastavení podpisu se nepodařilo uložit. Zkuste to znovu.",
     "followsCompany": "Podle nastavení firmy",
+    "resetToCompany": "Řídit se nastavením firmy",
     "addressChoice": "Nastaveno pro tuto adresu"
   },
   "mine": {
@@ -128,6 +129,7 @@
     "uploadError": "Obrázek se nepodařilo nahrát. Zkuste to znovu.",
     "useOnEveryAddress": "Používat u všech e-mailových adres",
     "coverage": "Zapnuto u {{signing}} z {{addresses}} adres",
+    "coverageUnavailable": "Počet adres není k dispozici",
     "invalid": "Zkontrolujte šířku loga a odkazy obrázků."
   }
 }

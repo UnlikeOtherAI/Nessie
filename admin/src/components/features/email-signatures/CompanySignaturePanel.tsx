@@ -16,6 +16,7 @@ import { SignatureDesignControls } from './SignatureDesignControls'
 import { SignatureDesignGallery } from './SignatureDesignGallery'
 import { SignatureFieldsManager } from './SignatureFieldsManager'
 import { SignaturePreview } from './SignaturePreview'
+import { sampleIdentity } from './signature-preview'
 import { SignatureTemplateEditor } from './SignatureTemplateEditor'
 
 const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
@@ -71,16 +72,21 @@ const SignatureForm = ({ overview }: { overview: SignatureOverview }) => {
           <Switch checked={applyToAll} disabled={disabled} label={applyLabel}
             onChange={(checked) => setDraft((current) => ({ ...current, applyToAll: checked }))} />
         </div>
-        <button className="text-start text-sm text-[color:var(--lnk)] hover:underline" type="button"
-          onClick={() => void navigate(EMAIL_ADDRESSES_PATH)}>
-          {t('design.coverage', overview.coverage)}
-        </button>
+        {overview.coverage ? (
+          <button className="text-start text-sm text-[color:var(--lnk)] hover:underline" type="button"
+            onClick={() => void navigate(EMAIL_ADDRESSES_PATH)}>
+            {t('design.coverage', overview.coverage)}
+          </button>
+        ) : overview.canManage ? (
+          <p className="text-sm text-[color:var(--tx3)]">{t('design.coverageUnavailable')}</p>
+        ) : null}
       </div>
       <Section title={t('panel.previewTitle')}>
-        <SignaturePreview bodyMarkdown={bodyMarkdown} design={design} images={overview.images} previewWidths identity={{
-          fullName: me?.auth.providerType === 'uoa' ? '' : me?.user.displayName ?? '',
-          email: me?.user.email ?? '', values: myValues.data?.values ?? {},
-        }} />
+        <SignaturePreview bodyMarkdown={bodyMarkdown} design={design} images={overview.images} previewWidths
+          identity={sampleIdentity(bodyMarkdown, overview.fields, {
+            fullName: me?.auth.providerType === 'uoa' ? '' : me?.user.displayName ?? '',
+            email: me?.user.email ?? '', values: myValues.data?.values ?? {},
+          }, { fullName: t('fields.builtin.fullName'), email: t('fields.builtin.email') })} />
       </Section>
       {overview.canManage ? <div className="grid gap-2">
         <FormError>{saveError}</FormError>

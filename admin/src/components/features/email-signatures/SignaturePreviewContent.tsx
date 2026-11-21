@@ -67,7 +67,7 @@ export default function SignaturePreviewContent({
         <PreviewAttachment id={id} key={id} onPicture={onPicture} />
       ))}
       {html ? (
-        <div className={framed ? 'rounded-lg border border-[color:var(--sep)] bg-white p-3' : 'min-w-0'}
+        <div className={framed ? 'rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3' : 'min-w-0'}
           style={maxWidth ? { maxWidth } : undefined}>
           <EmailHtmlFrame html={signaturePreviewLinks(html)} imagesLoaded title={t('panel.previewTitle')} />
         </div>
