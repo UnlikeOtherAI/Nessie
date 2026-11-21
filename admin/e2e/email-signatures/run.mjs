@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -7,6 +7,14 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 process.env.NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE = '1'
 const stamp = '2026-10-21T12:00:00.000Z'
+const organizationId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
+const pictures = [
+  { id: '10000000-0000-4000-8000-000000000001', width: 360, height: 120, name: 'logo' },
+  { id: '10000000-0000-4000-8000-000000000002', width: 900, height: 240, name: 'banner' },
+]
+const presets = [ ['simple', 'Simple'], ['logo-left', 'Logo on the left'], ['banner', 'With a banner'], ['compact', 'Compact'] ]
+let pictureBytes
+const blankModes = ['empty', 'compose-admin', 'compose-member']
 const template = 'Kind regards,\n\n**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}\n{EMAIL} · acme.example'
 const fields = [
   { id: 'f1111111-1111-4111-8111-111111111111', key: 'POSITION', label: 'Position', position: 0 },
@@ -23,13 +31,19 @@ const errorResponse = (route, status = 500) => route.fulfill({ status,
 let active
 const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   const state = {
-    template: mode === 'empty' ? '' : template,
-    fields: mode === 'empty' ? [] : fields.map((field) => ({ ...field })),
+    template: blankModes.includes(mode) ? '' : template,
+    design: null,
+    applyToAll: blankModes.includes(mode),
+    images: [],
+    failUpload: false,
+    fields: fields.map((field) => ({ ...field })),
     values: {
       'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa': { POSITION: 'Head of Research', PHONE: '+44 20 7946 0001' },
       'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb': {},
     },
-    mailbox: { enabled: mode !== 'mailbox-off', agentIdentity: mode === 'agent' ? 'agent' : 'person',
+    mailbox: { enabled: !['mailbox-off', 'compose-manager-off', 'compose-reader-off'].includes(mode),
+      source: mode === 'mailbox-off' ? 'address' : 'company', canManage: mode !== 'compose-reader-off',
+      agentIdentity: mode === 'agent' ? 'agent' : 'person',
       contactUserId: mode === 'nobody' ? null : 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', agentSubtitle: null },
     writes: [],
   }
@@ -48,21 +62,45 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   await context.route('**/mailbox?*', routeFixture)
   await context.route('**/mine', routeFixture)
   await context.route('**/mine?*', routeFixture)
+  await context.route('**/compose', routeFixture)
+  await context.route('**/admin/email-addresses?tab=signature', routeFixture)
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
     const respond = (data) => route.fulfill({ json: { data } })
     if (path === '/api/email-signature' && method === 'GET') return respond({
-      template: { bodyMarkdown: state.template, updatedAt: state.template ? stamp : null },
-      fields: state.fields, canManage: mode !== 'reader',
+      template: { bodyMarkdown: state.template, design: state.design, applyToAll: state.applyToAll,
+        updatedAt: state.template ? stamp : null }, images: state.images,
+      fields: state.fields, canManage: !['reader', 'compose-member', 'compose-manager-off', 'compose-reader-off'].includes(mode),
+      coverage: { addresses: 5, signing: state.template ? (state.applyToAll ? 5 : 3) : 0 },
     })
     if (path === '/api/email-signature/template' && method === 'PUT') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       state.template = body.bodyMarkdown
+      state.design = body.design
+      state.applyToAll = body.applyToAll
+      const published = [state.design?.logo?.attachmentId, state.design?.banner?.attachmentId]
+      state.images = pictures.filter(({ id }) => published.includes(id))
+        .map(({ id, width, height }) => ({ attachmentId: id, imageId: id, width, height }))
       // The live route answers with the template alone.
-      return respond({ bodyMarkdown: state.template, updatedAt: stamp })
+      return respond({ ...body, updatedAt: stamp })
     }
+    if (path === '/api/uploads' && method === 'POST') {
+      if (state.failUpload) {
+        state.failUpload = false
+        return errorResponse(route)
+      }
+      const index = route.request().postDataBuffer().includes(Buffer.from('filename="logo.png"')) ? 0 : 1
+      const picture = pictures[index]
+      state.writes.push({ method, path, body: picture.name })
+      return respond({ id: picture.id, organizationId, kind: 'image', mime: 'image/png', filename: `${picture.name}.png`,
+        sizeBytes: pictureBytes[index].length, width: picture.width, height: picture.height,
+        createdAt: stamp, hasThumbnail: false })
+    }
+    const pictureIndex = pictures.findIndex(({ id }) => ['/api/attachments/', '/api/email-signature/images/']
+      .some((prefix) => path === `${prefix}${id}`))
+    if (pictureIndex >= 0 && method === 'GET') return route.fulfill({ contentType: 'image/png', body: pictureBytes[pictureIndex] })
     if (path === '/api/email-signature/fields' && method === 'POST') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
@@ -100,6 +138,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       Object.assign(state.mailbox, body)
+      state.mailbox.source = 'address'
       return respond(state.mailbox)
     }
     if (path === '/api/users') return respond(users)
@@ -115,6 +154,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   })
   const page = await context.newPage()
   page.setDefaultNavigationTimeout(180_000)
+  page.setDefaultTimeout(120_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   active = { context, errors, page, state, unexpected }
@@ -127,17 +167,28 @@ const screenshot = async (page, name) => {
 }
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+let browser
 try {
+  browser = await launchBrowser()
   assert.ok((await fetch(ADMIN_URL).then((r) => r.text())).includes('@vite/client'))
   await mkdir(output, { recursive: true })
+  const bitmaps = await browser.newPage()
+  pictureBytes = []
+  for (const { width, height, name } of pictures) {
+    await bitmaps.setContent(`<div style="width:${width}px;height:${height}px;background:${name === 'logo' ? '#18385a' : '#285d9a'};
+      color:white;font:600 ${name === 'logo' ? 48 : 60}px Arial;display:grid;place-items:center">${name === 'logo' ? 'Acme' : 'Acme newsletter'}</div>`)
+    pictureBytes.push(await bitmaps.locator('div').screenshot())
+  }
+  await bitmaps.close()
+  const signed = process.argv.includes('--signed-evidence')
+    ? await import('../../../packages/team-admin/dist/email-signature.js') : null
   for (const width of [1280, 390]) {
     // The company template: editor, raw mode, insert field, fields manager, preview.
     const panel = await open(browser, width)
     const { page, state } = panel
     await page.goto(`${ADMIN_URL}/signature-tab`)
     await page.getByRole('button', { name: 'Save signature' }).waitFor()
-    await page.getByText('Ada Lovelace Head of Research', { exact: false }).first().waitFor()
+    await page.frameLocator('iframe[title="How it will look"]').getByText('Ada Lovelace').waitFor()
     await screenshot(page, `template-${width}`)
     // Raw mode shows the Markdown source; inserting a field drops a {KEY} token.
     await page.getByRole('radio', { name: 'Raw text', exact: true }).click()
@@ -151,6 +202,12 @@ try {
     await page.getByRole('button', { name: 'Save signature' }).click()
     await page.getByRole('button', { name: 'Save signature' }).and(page.locator(':disabled')).waitFor()
     assert.equal(state.writes.at(-1).path, '/api/email-signature/template')
+    const authored = state.template
+    await page.getByRole('button', { name: 'Change design' }).click()
+    await screenshot(page, `template-change-design-${width}`)
+    await page.getByRole('button', { name: 'Compact', exact: true }).click()
+    assert.equal(await raw.inputValue(), authored, 'changing the design preserves existing words')
+    await page.getByRole('button', { name: 'Discard changes' }).click()
     // A new field's key is previewed as it is typed, then created.
     await page.getByRole('textbox', { name: 'New field name' }).fill('Mobile phone')
     await page.getByText('The template will use {MOBILE_PHONE}.').waitFor()
@@ -175,7 +232,8 @@ try {
     assert.equal(await use.isChecked(), true)
     await mailbox.page.getByRole('button', { name: /Ada Lovelace/ }).waitFor()
     await mailbox.page.getByText(/Ada Lovelace's own signature details/).waitFor()
-    await mailbox.page.getByText('Head of Research', { exact: false }).first().waitFor()
+    await mailbox.page.getByText('Follows the company setting').waitFor()
+    await mailbox.page.frameLocator('iframe[title="How it will look"]').getByText('Head of Research').waitFor()
     await screenshot(mailbox.page, `mailbox-person-${width}`)
     // The avatar dropdown lists people with faces and picks one.
     await mailbox.page.getByRole('button', { name: /Ada Lovelace/ }).click()
@@ -196,6 +254,7 @@ try {
     // The switch saves when pressed; everything below folds away with it.
     await use.click()
     await use.and(mailbox.page.locator('[aria-checked="false"]')).waitFor()
+    await mailbox.page.getByText('Set for this address').waitFor()
     assert.deepEqual(mailbox.state.writes.at(-1).body, { enabled: false })
     await mailbox.page.getByRole('radio', { name: 'Sign as the agent' }).waitFor({ state: 'detached' })
     await screenshot(mailbox.page, `mailbox-off-${width}`)
@@ -244,6 +303,93 @@ try {
     await empty.page.getByText('Nothing to show yet — write the signature above.').waitFor()
     await screenshot(empty.page, `template-empty-${width}`)
     await empty.context.close()
+
+    for (const [key, label] of presets) {
+      const journey = await open(browser, width, 'empty')
+      const form = journey.page
+      await form.goto(`${ADMIN_URL}/signature-tab`)
+      await form.getByRole('button', { name: label, exact: true }).click()
+      await form.getByRole('switch', { name: 'Use on every email address' }).click()
+      for (const [index, picture] of pictures.entries()) {
+        const field = index === 0 ? 'Logo' : 'Banner'
+        const input = form.locator(`input[type=file][aria-label="${field}"]`)
+        const file = { name: `${picture.name}.png`, mimeType: 'image/png', buffer: pictureBytes[index] }
+        if (key === 'simple' && index === 0) {
+          journey.state.failUpload = true
+          await input.setInputFiles(file)
+          await form.getByText('The picture could not be uploaded. Try again.').waitFor()
+          await screenshot(form, `template-upload-retry-${width}`)
+        }
+        await input.setInputFiles(file)
+      }
+      await form.getByRole('textbox', { name: 'Banner link (optional)' }).fill('https://acme.example/news')
+      await form.getByRole('textbox', { name: 'Banner description' }).fill('Read the Acme newsletter')
+      await form.getByRole('textbox', { name: 'Small print' }).fill('Acme correspondence')
+      const preview = form.frameLocator('iframe[title="How it will look"]')
+      await preview.getByText('Ada Lovelace').waitFor()
+      await preview.getByRole('img', { name: 'Read the Acme newsletter' }).waitFor()
+      await form.getByRole('button', { name: 'Save signature' }).click()
+      await form.getByRole('button', { name: 'On for 3 of 5 addresses' }).waitFor()
+      await form.getByRole('button', { name: 'Save signature' }).and(form.locator(':disabled')).waitFor()
+      await form.getByRole('button', { name: 'Discard changes' }).waitFor({ state: 'detached' })
+      assert.equal(journey.state.writes.at(-1).body.applyToAll, false)
+      assert.equal(journey.state.design.layout, key === 'logo-left' ? 'sideBySide' : 'stacked')
+      await screenshot(form, `${key}-desktop-preview-${width}`)
+      await form.getByRole('radio', { name: 'Phone' }).click()
+      await screenshot(form, `${key}-phone-preview-${width}`)
+      if (key === 'simple') {
+        await form.getByRole('button', { name: 'On for 3 of 5 addresses' }).click()
+        await form.waitForURL('**/admin/email-addresses')
+      }
+      assert.deepEqual(journey.errors, [])
+      assert.deepEqual(journey.unexpected, [])
+      if (signed && width === 1280) {
+        const images = new Map(pictures.map((picture, index) => [picture.id, { ...picture, imageId: picture.id,
+          mime: 'image/png', sizeBytes: pictureBytes[index].length }]))
+        const signature = signed.renderEmailSignature({
+          bodyMarkdown: journey.state.template, design: journey.state.design,
+          values: { FULL_NAME: 'Ada Lovelace', EMAIL: 'ada@acme.example', POSITION: 'Head of Research' },
+          publishedImages: images, publicApiOrigin: 'https://api.acme.example' })
+        const html = signed.appendEmailSignature('Thank you for getting in touch.', signature).html
+        await writeFile(resolve(output, `${key}-signed.html`), html)
+        for (const viewport of [600, 360]) {
+          const email = await browser.newPage({ viewport: { width: viewport, height: 500 } })
+          const displayed = signature.inlineImages.reduce((message, image) => message.replace(`cid:${image.cid}`,
+            `data:image/png;base64,${pictureBytes[pictures.findIndex(({ id }) => id === image.attachmentId)].toString('base64')}`), html)
+          await email.setContent(`<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">${displayed}`)
+          await email.getByRole('img', { name: 'Read the Acme newsletter' }).waitFor()
+          await screenshot(email, `${key}-signed-${viewport}`)
+          await email.close()
+        }
+      }
+      await journey.context.close()
+    }
+
+    for (const mode of ['compose-admin', 'compose-member', 'compose-manager-off', 'compose-reader-off']) {
+      const doorway = await open(browser, width, mode)
+      const read = doorway.page.waitForResponse((response) => response.url().endsWith(
+        mode === 'compose-reader-off' ? '/signature' : '/api/email-signature'))
+      await doorway.page.goto(`${ADMIN_URL}/compose`)
+      await read
+      if (mode === 'compose-admin') {
+        const add = doorway.page.getByRole('button', { name: 'Add a company signature' })
+        await add.waitFor()
+        await screenshot(doorway.page, `${mode}-${width}`)
+        await add.click()
+        await doorway.page.waitForURL('**/admin/email-addresses?tab=signature')
+      } else if (mode === 'compose-manager-off') {
+        const turnOn = doorway.page.getByRole('button', { name: 'Turn on signature' })
+        await turnOn.waitFor()
+        await screenshot(doorway.page, `${mode}-${width}`)
+        await turnOn.click()
+        await doorway.page.frameLocator('iframe[title="How it will look"]').getByText('Ada Lovelace').waitFor()
+        assert.equal(doorway.state.mailbox.enabled, true)
+      } else {
+        assert.equal(await doorway.page.getByRole('button', { name: /Add a company signature|Turn on signature/ }).count(), 0)
+        await screenshot(doorway.page, `${mode}-${width}`)
+      }
+      await doorway.context.close()
+    }
   }
   console.log(`Email signatures journey passed; screenshots: ${output}`)
 } catch (error) {
@@ -251,6 +397,6 @@ try {
   console.error(await active?.page.locator('body').innerText().catch(() => ''))
   throw error
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(admin)
 }

@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { DEFAULT_MAILBOX_SIGNATURE_SETTINGS, type SignatureOverview } from '@nessie/schemas'
+
+import { CompanySignaturePanel } from '../src/components/features/email-signatures/CompanySignaturePanel.js'
+import { ComposerSignature } from '../src/components/features/email-signatures/ComposerSignature.js'
+import { emailSignatureKeys } from '../src/facades/email-signature/keys.js'
+import { AuthSessionContext } from '../src/providers/auth-session-context.js'
+
+const accountId = 'mailbox:team'
+const render = ({ manager = false, bodyMarkdown = '', canManageAddress = false, page = false } = {}) => {
+  const cache = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } } })
+  const overview: SignatureOverview = {
+    canManage: manager, fields: [], template: { bodyMarkdown, design: null, applyToAll: false, updatedAt: null },
+    coverage: { addresses: 5, signing: 3 },
+  }
+  cache.setQueryData(emailSignatureKeys.overview, overview)
+  cache.setQueryData(emailSignatureKeys.mailbox(accountId), {
+    ...DEFAULT_MAILBOX_SIGNATURE_SETTINGS, source: 'address', canManage: canManageAddress,
+  })
+  const session = { me: { user: { id: 'person', email: 'person@example.test', displayName: 'Ada' },
+    auth: { providerType: 'local' } }, token: null } as never
+  return renderToStaticMarkup(<MemoryRouter><QueryClientProvider client={cache}>
+    <AuthSessionContext.Provider value={session}><ApiClientProvider client={createApiClient({ baseUrl: '' })}>
+      {page ? <CompanySignaturePanel /> : <ComposerSignature accountId={accountId} address="mail@example.test" />}
+    </ApiClientProvider></AuthSessionContext.Provider>
+  </QueryClientProvider></MemoryRouter>)
+}
+
+test('the empty Signature page offers four starting designs, one save, and the address coverage', () => {
+  const html = render({ manager: true, page: true })
+  for (const label of ['Start from a design', 'Simple', 'Logo on the left', 'With a banner', 'Compact',
+    'Use on every email address', 'On for 3 of 5 addresses']) assert.ok(html.includes(label), label)
+  assert.equal(html.match(/Save signature/g)?.length, 1)
+  assert.doesNotMatch(html, /Change design/)
+})
+
+test('the returning Signature page offers changing the design and desktop and phone previews', () => {
+  const html = render({ manager: true, page: true, bodyMarkdown: 'Thank you' })
+  assert.match(html, /Change design/)
+  assert.match(html, /data-testid="signature-preview"/)
+  assert.match(html, /Desktop/)
+  assert.match(html, /Phone/)
+  assert.doesNotMatch(html, /Start from a design/)
+})
+
+test('only a company manager sees the doorway for a missing company signature', () => {
+  assert.match(render({ manager: true }), /Add a company signature/)
+  assert.equal(render(), '')
+})
+
+test('only someone who manages an off address can turn it on from the composer', () => {
+  const html = render({ canManageAddress: true, bodyMarkdown: 'Thank you' })
+  assert.match(html, /The signature is off for this address/)
+  assert.match(html, /Turn on signature/)
+  assert.equal(render({ bodyMarkdown: 'Thank you' }), '')
+})
