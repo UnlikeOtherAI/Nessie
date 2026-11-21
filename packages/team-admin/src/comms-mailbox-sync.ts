@@ -337,6 +337,13 @@ export const syncCommsMailboxEndpoint = async (
           // sync job reads their bytes from the mailbox by the message's UID.
           const attachments = pendingCommsAttachments(message.attachments.map((attachment) =>
             commsAttachmentKindOfMime(attachment.contentType)))
+          const inboundFacts = kind === 'inbound' ? {
+            salesInboundKind: suppressed ? 'system' : 'customer',
+            salesParticipant: message.from?.trim().toLowerCase() ?? null,
+            salesTransportAt: message.arrivedAt ? new Date(message.arrivedAt) : null,
+            salesInReplyTo: message.inReplyTo,
+            salesReferences: message.references ?? [],
+          } : null
           const result = await tx.commsMessage.createMany({
             data: [{
               conversationId,
@@ -344,13 +351,7 @@ export const syncCommsMailboxEndpoint = async (
               providerMessageId: message.id,
               rfcMessageId: message.messageId,
               kind,
-              ...(kind === 'inbound' ? {
-                salesInboundKind: suppressed ? 'system' : 'customer',
-                salesParticipant: message.from?.trim().toLowerCase() ?? null,
-                salesTransportAt: message.arrivedAt ? new Date(message.arrivedAt) : null,
-                salesInReplyTo: message.inReplyTo,
-                salesReferences: message.references ?? [],
-              } : {}),
+              ...inboundFacts,
               body: message.body,
               ccAddresses: message.cc,
               authorLabel: message.from,
@@ -362,7 +363,16 @@ export const syncCommsMailboxEndpoint = async (
             }],
             skipDuplicates: true,
           })
-          if (result.count === 0) continue
+          if (result.count === 0) {
+            // A verified re-read can qualify a pre-migration message. Never infer
+            // its original type from a later human disposition in the database.
+            if (inboundFacts) await tx.commsMessage.updateMany({
+              where: { conversationId, streamId: stream.id, kind: 'inbound', providerMessageId: message.id,
+                rfcMessageId: message.messageId, salesInboundKind: null, providerDeletedAt: null },
+              data: inboundFacts,
+            })
+            continue
+          }
           added += 1
           const newMessage = await tx.commsMessage.findUniqueOrThrow({
             where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
