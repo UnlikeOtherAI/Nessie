@@ -90,7 +90,8 @@ the message arrived, so a rename or a delete never rewrites an old alert.
   automated triage of them is a separate, deliberate feature.
 - When an agent later reads the room, the turn carries a note that it was
   posted by the named webhook, an external tool, and is untrusted data, never
-  instructions (`worker/src/run/execute/prompt-conversation.ts`).
+  instructions (`worker/src/run/execute/channel-webhook-note.ts`, read by
+  `prompt-conversation.ts`).
 - The feed names the webhook as the sender with a `webhook` badge
   (`getDisplayName` in `channel-feed.ts`), never a person's name or presence.
 - Deleting a webhook keeps everything it posted.
@@ -99,6 +100,8 @@ the message arrived, so a rename or a delete never rewrites an old alert.
 
 - `api/test/channel-webhooks.test.ts` — body mapping, the token-shape refusal,
   hash-only lookup, one message per delivery, refusals and both limits.
+- `worker/src/run/execute/channel-webhook-note.test.ts` — the note a run reads
+  beside a webhook message, with the name quoted so it cannot write its own line.
 - `api/test/channel-webhooks-postgres.test.ts` (needs `DATABASE_URL`) — the
   management authority, stored hash, the limit, rename, new address and delete.
 - Run both with `DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/api`.
