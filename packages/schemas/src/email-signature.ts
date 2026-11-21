@@ -100,7 +100,7 @@ export const SignatureOverviewSchema = z
     coverage: z.object({
       addresses: z.number().int().nonnegative(),
       signing: z.number().int().nonnegative(),
-    }).strict(),
+    }).strict().nullable(),
     images: z.array(z.object({
       attachmentId: z.string().uuid(),
       imageId: z.string().uuid(),
@@ -116,8 +116,8 @@ export type SignatureOverview = z.infer<typeof SignatureOverviewSchema>
 export const UpdateSignatureTemplateBodySchema = z
   .object({
     bodyMarkdown: z.string().max(20000),
-    design: SignatureDesignSchema.nullable(),
-    applyToAll: z.boolean(),
+    design: SignatureDesignSchema.nullable().optional(),
+    applyToAll: z.boolean().optional(),
   })
   .strict()
 export type UpdateSignatureTemplateBody = z.infer<typeof UpdateSignatureTemplateBodySchema>
@@ -194,7 +194,8 @@ export type MailboxSignatureSettings = z.infer<typeof MailboxSignatureSettingsSc
 /** PUT body: any subset, merged into the stored settings. */
 export const UpdateMailboxSignatureSettingsBodySchema = z
   .object({
-    enabled: z.boolean().optional(),
+    /** Null returns the switch to the organisation's default. */
+    enabled: z.boolean().nullable().optional(),
     agentIdentity: SignatureAgentIdentitySchema.optional(),
     contactUserId: NonEmptyStringSchema.nullable().optional(),
     agentSubtitle: z.string().max(200).nullable().optional(),

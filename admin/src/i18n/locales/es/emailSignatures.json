@@ -81,6 +81,7 @@
     "agentFallbackName": "[Nombre del agente]",
     "saveError": "No se pudieron guardar los ajustes de la firma. Inténtelo de nuevo.",
     "followsCompany": "Sigue el ajuste de la empresa",
+    "resetToCompany": "Usar el ajuste de la empresa",
     "addressChoice": "Configurada para esta dirección"
   },
   "mine": {
@@ -128,6 +129,7 @@
     "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo.",
     "useOnEveryAddress": "Usar en todas las direcciones de correo",
     "coverage": "Activada en {{signing}} de {{addresses}} direcciones",
+    "coverageUnavailable": "El recuento de direcciones no está disponible",
     "invalid": "Comprueba el ancho del logotipo y los enlaces de las imágenes."
   }
 }

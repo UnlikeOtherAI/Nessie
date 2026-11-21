@@ -14,7 +14,7 @@ const pictures = [
 ]
 const presets = [ ['simple', 'Simple'], ['logo-left', 'Logo on the left'], ['banner', 'With a banner'], ['compact', 'Compact'] ]
 let pictureBytes
-const blankModes = ['empty', 'compose-admin', 'compose-member']
+const blankModes = ['empty', 'mailbox-empty', 'compose-admin', 'compose-member']
 const template = 'Kind regards,\n\n**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}\n{EMAIL} · acme.example'
 const fields = [
   { id: 'f1111111-1111-4111-8111-111111111111', key: 'POSITION', label: 'Position', position: 0 },
@@ -30,19 +30,22 @@ const errorResponse = (route, status = 500) => route.fulfill({ status,
   json: { error: { code: status === 404 ? 'NOT_FOUND' : 'UNAVAILABLE', message: 'fixture unavailable' } } })
 let active
 const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
+  const canManage = !['reader', 'compose-member', 'compose-manager-off', 'compose-reader-off'].includes(mode)
+  const customAddress = ['mailbox-off', 'compose-manager-off', 'compose-reader-off'].includes(mode)
   const state = {
     template: blankModes.includes(mode) ? '' : template,
     design: null,
-    applyToAll: blankModes.includes(mode),
+    applyToAll: true,
     images: [],
     failUpload: false,
     fields: fields.map((field) => ({ ...field })),
     values: {
-      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa': { POSITION: 'Head of Research', PHONE: '+44 20 7946 0001' },
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa': { POSITION: 'Head of Research',
+        ...(mode === 'coverage-unavailable' ? {} : { PHONE: '+44 20 7946 0001' }) },
       'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb': {},
     },
-    mailbox: { enabled: !['mailbox-off', 'compose-manager-off', 'compose-reader-off'].includes(mode),
-      source: mode === 'mailbox-off' ? 'address' : 'company', canManage: mode !== 'compose-reader-off',
+    mailbox: { enabled: !customAddress, source: customAddress ? 'address' : 'company',
+      canManage: mode !== 'compose-reader-off',
       agentIdentity: mode === 'agent' ? 'agent' : 'person',
       contactUserId: mode === 'nobody' ? null : 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', agentSubtitle: null },
     writes: [],
@@ -71,8 +74,9 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
     if (path === '/api/email-signature' && method === 'GET') return respond({
       template: { bodyMarkdown: state.template, design: state.design, applyToAll: state.applyToAll,
         updatedAt: state.template ? stamp : null }, images: state.images,
-      fields: state.fields, canManage: !['reader', 'compose-member', 'compose-manager-off', 'compose-reader-off'].includes(mode),
-      coverage: { addresses: 5, signing: state.template ? (state.applyToAll ? 5 : 3) : 0 },
+      fields: state.fields, canManage,
+      coverage: canManage && mode !== 'coverage-unavailable'
+        ? { addresses: 5, signing: state.template ? (state.applyToAll ? 5 : 3) : 0 } : null,
     })
     if (path === '/api/email-signature/template' && method === 'PUT') {
       const body = route.request().postDataJSON()
@@ -137,8 +141,12 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
     if (mailbox && method === 'PUT') {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
-      Object.assign(state.mailbox, body)
-      state.mailbox.source = 'address'
+      const { enabled, ...identity } = body
+      Object.assign(state.mailbox, identity)
+      if (enabled !== undefined) {
+        state.mailbox.source = enabled === null ? 'company' : 'address'
+        state.mailbox.enabled = enabled ?? state.applyToAll
+      }
       return respond(state.mailbox)
     }
     if (path === '/api/users') return respond(users)
@@ -161,7 +169,7 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   return active
 }
 const screenshot = async (page, name) => {
-  await page.screenshot({ path: resolve(output, `${name}.png`), fullPage: true })
+  await page.screenshot({ path: resolve(output, `${name}.png`), fullPage: true, animations: 'disabled' })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false,
     'no horizontal page overflow')
 }
@@ -224,6 +232,21 @@ try {
     assert.deepEqual(panel.unexpected, [])
     await panel.context.close()
 
+    const unavailable = await open(browser, width, 'coverage-unavailable')
+    await unavailable.page.goto(`${ADMIN_URL}/signature-tab`)
+    await unavailable.page.getByText('Address count unavailable').waitFor()
+    await unavailable.page.frameLocator('iframe[title="How it will look"]')
+      .getByText('Tel: Phone').waitFor()
+    await screenshot(unavailable.page, `template-coverage-unavailable-${width}`)
+    await unavailable.page.getByRole('switch', { name: 'Use on every email address' }).click()
+    await unavailable.page.getByRole('button', { name: 'Save signature' }).click()
+    await unavailable.page.getByRole('button', { name: 'Save signature' })
+      .and(unavailable.page.locator(':disabled')).waitFor()
+    assert.equal(unavailable.state.applyToAll, false)
+    assert.deepEqual(unavailable.errors, [])
+    assert.deepEqual(unavailable.unexpected, [])
+    await unavailable.context.close()
+
     // The mailbox section: switch, person identity with avatar dropdown, details form.
     const mailbox = await open(browser, width)
     await mailbox.page.goto(`${ADMIN_URL}/mailbox`)
@@ -250,6 +273,11 @@ try {
     await subtitle.fill('Our AI colleague (it never sleeps)')
     await mailbox.page.getByRole('button', { name: 'Save line' }).click()
     assert.deepEqual(mailbox.state.writes.at(-1).body, { agentSubtitle: 'Our AI colleague (it never sleeps)' })
+    await mailbox.page.getByText('Follows the company setting').waitFor()
+    assert.equal(mailbox.state.mailbox.source, 'company')
+    const agentPreview = mailbox.page.frameLocator('iframe[title="How it will look"]')
+      .getByText('Our AI colleague (it never sleeps)')
+    await agentPreview.waitFor()
     await screenshot(mailbox.page, `mailbox-agent-${width}`)
     // The switch saves when pressed; everything below folds away with it.
     await use.click()
@@ -258,9 +286,25 @@ try {
     assert.deepEqual(mailbox.state.writes.at(-1).body, { enabled: false })
     await mailbox.page.getByRole('radio', { name: 'Sign as the agent' }).waitFor({ state: 'detached' })
     await screenshot(mailbox.page, `mailbox-off-${width}`)
+    await mailbox.page.getByRole('button', { name: 'Follow company setting' }).click()
+    await use.and(mailbox.page.locator('[aria-checked="true"]')).waitFor()
+    await mailbox.page.getByText('Follows the company setting').waitFor()
+    assert.deepEqual(mailbox.state.writes.at(-1).body, { enabled: null })
+    assert.equal(await subtitle.inputValue(), 'Our AI colleague (it never sleeps)')
+    await agentPreview.waitFor()
+    await screenshot(mailbox.page, `mailbox-company-reset-${width}`)
     assert.deepEqual(mailbox.errors, [])
     assert.deepEqual(mailbox.unexpected, [])
     await mailbox.context.close()
+
+    const blankAddress = await open(browser, width, 'mailbox-empty')
+    await blankAddress.page.goto(`${ADMIN_URL}/mailbox`)
+    await blankAddress.page.getByText('No company signature has been written yet.', { exact: false }).waitFor()
+    assert.equal(await blankAddress.page.getByRole('switch', { name: 'Use the company signature' }).count(), 0)
+    await screenshot(blankAddress.page, `mailbox-empty-${width}`)
+    assert.deepEqual(blankAddress.errors, [])
+    assert.deepEqual(blankAddress.unexpected, [])
+    await blankAddress.context.close()
 
     // Your settings: the person's own answers save as typed values.
     const mine = await open(browser, width)

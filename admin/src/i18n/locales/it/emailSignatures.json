@@ -81,6 +81,7 @@
     "agentFallbackName": "[Nome dell'agente]",
     "saveError": "Le impostazioni della firma non sono state salvate. Riprovate.",
     "followsCompany": "Segue l’impostazione aziendale",
+    "resetToCompany": "Usa l’impostazione aziendale",
     "addressChoice": "Impostata per questo indirizzo"
   },
   "mine": {
@@ -128,6 +129,7 @@
     "uploadError": "Impossibile caricare l’immagine. Riprova.",
     "useOnEveryAddress": "Usa per tutti gli indirizzi e-mail",
     "coverage": "Attiva per {{signing}} indirizzi su {{addresses}}",
+    "coverageUnavailable": "Conteggio degli indirizzi non disponibile",
     "invalid": "Controlla la larghezza del logo e i link delle immagini."
   }
 }

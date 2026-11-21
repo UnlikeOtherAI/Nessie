@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { DEFAULT_SIGNATURE_DESIGN, type SignatureDesign } from '@nessie/schemas'
+import { renderSignatureDesign } from '@nessie/schemas/email-signature-render'
 import { renderEmailSignature } from '../src/email-signature.js'
 import { readMailboxSignatureSettings } from '../src/mailbox-signature-settings.js'
 
@@ -64,21 +65,46 @@ test('a null design leaves the old signature bytes and picture attributes unchan
     `<p><strong>Ada "A" &lt;Lovelace&gt;</strong><br />\n<img src="cid:sig-${LOGO}@nessie" alt="Logo" /></p>`)
 })
 
+test('pictures with unknown dimensions still have an Outlook width', () => {
+  const result = renderEmailSignature({
+    bodyMarkdown: `![Uploaded](/api/attachments/${DETAIL})\n![Remote](${SITE}/remote.png)`,
+    design: { ...DEFAULT_SIGNATURE_DESIGN, banner: design.banner }, publicApiOrigin: SITE, values: {},
+    publishedImages: new Map([BANNER, DETAIL].map((id) => [id, { imageId: id, mime: 'image/png', sizeBytes: 528 }])),
+  })
+  assert.ok(result)
+  const images = result.html.match(/<img\b[^>]*>/g) ?? []
+  assert.equal(images.length, 3)
+  for (const image of images) {
+    assert.match(image, /\bwidth="600"/)
+    assert.doesNotMatch(image, /\bheight="/)
+  }
+})
+
+test('the shared renderer validates the accent before drawing the divider or links', () => {
+  for (const accentColor of ['#012345; background:red', '#012345\n', 'orange']) {
+    const { html } = renderSignatureDesign({ ...DEFAULT_SIGNATURE_DESIGN, accentColor, divider: true },
+      '<a href="https://example.test/">Link</a>', () => undefined)
+    assert.match(html, /border-top:1px solid #808080/)
+    assert.doesNotMatch(html, /<span|background|orange|#012345/)
+  }
+})
+
 for (const kind of ['mailbox', 'comms', 'agent'] as const) {
   test(`${kind} uses the company setting unless the address has its own`, async () => {
     for (const applyToAll of [true, false]) {
-      for (const own of [undefined, true, false]) {
+      for (const own of [undefined, null, true, false]) {
         const db = {
           mailboxSignatureSetting: { findUnique: async () => own === undefined ? null
-            : { enabled: own, agentIdentity: 'agent', agentSubtitle: null, contactUserId: null } },
+            : { enabled: own, agentIdentity: 'agent', agentSubtitle: 'Support', contactUserId: null } },
           emailSignatureTemplate: { findUnique: async () => {
-            assert.equal(own, undefined)
+            assert.ok(own == null)
             return { applyToAll }
           } },
         } as unknown as PrismaClient
         const setting = await readMailboxSignatureSettings(db, { organizationId: 'company', kind, mailboxId: 'address' })
         assert.equal(setting.enabled, own ?? applyToAll)
-        assert.equal(setting.source, own === undefined ? 'company' : 'address')
+        assert.equal(setting.source, own == null ? 'company' : 'address')
+        assert.equal(setting.agentSubtitle, own === undefined ? null : 'Support')
       }
     }
   })

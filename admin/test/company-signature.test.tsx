@@ -12,11 +12,12 @@ import { emailSignatureKeys } from '../src/facades/email-signature/keys.js'
 import { AuthSessionContext } from '../src/providers/auth-session-context.js'
 
 const accountId = 'mailbox:team'
-const render = ({ manager = false, bodyMarkdown = '', canManageAddress = false, page = false } = {}) => {
+const render = ({ manager = false, bodyMarkdown = '', canManageAddress = false, page = false,
+  countAvailable = true } = {}) => {
   const cache = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } } })
   const overview: SignatureOverview = {
     canManage: manager, fields: [], template: { bodyMarkdown, design: null, applyToAll: false, updatedAt: null },
-    coverage: { addresses: 5, signing: 3 },
+    coverage: manager && countAvailable ? { addresses: 5, signing: 3 } : null,
   }
   cache.setQueryData(emailSignatureKeys.overview, overview)
   cache.setQueryData(emailSignatureKeys.mailbox(accountId), {
@@ -46,6 +47,12 @@ test('the returning Signature page offers changing the design and desktop and ph
   assert.match(html, /Desktop/)
   assert.match(html, /Phone/)
   assert.doesNotMatch(html, /Start from a design/)
+})
+
+test('a manager can edit the signature if the address count is unavailable', () => {
+  const html = render({ manager: true, page: true, bodyMarkdown: 'Thank you', countAvailable: false })
+  assert.match(html, /Address count unavailable/)
+  assert.match(html, /Save signature/)
 })
 
 test('only a company manager sees the doorway for a missing company signature', () => {

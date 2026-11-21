@@ -81,6 +81,7 @@
     "agentFallbackName": "[Agent's name]",
     "saveError": "The signature settings couldn't be saved. Try again.",
     "followsCompany": "Follows the company setting",
+    "resetToCompany": "Follow company setting",
     "addressChoice": "Set for this address"
   },
   "mine": {
@@ -128,6 +129,7 @@
     "uploadError": "The picture could not be uploaded. Try again.",
     "useOnEveryAddress": "Use on every email address",
     "coverage": "On for {{signing}} of {{addresses}} addresses",
+    "coverageUnavailable": "Address count unavailable",
     "invalid": "Check the logo width and picture links."
   }
 }

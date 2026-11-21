@@ -69,17 +69,20 @@ export const MailboxSignatureSection = ({
   const navigate = useOpenRoute()
   const session = useOptionalAuthSession()
   const token = session?.token ?? null
-  const people = useSignaturePeople(settings.enabled)
+  const template = overview?.template
+  const configured = Boolean(template && hasSignatureContent(template))
+  const active = configured && settings.enabled
+  const people = useSignaturePeople(active)
   const [subtitleDraft, setSubtitleDraft] = useState<string | null>(null)
 
-  const template = overview?.template
   const fields = overview?.fields ?? []
   const sourceLabel = settings.source === 'company' ? t('mailbox.followsCompany') : t('mailbox.addressChoice')
+  const canReset = settings.source === 'address' && settings.canManage !== false
   const contact = settings.contactUserId
     ? people.find((person) => person.id === settings.contactUserId) ?? null
     : null
   const contactValues = useSignatureValues(
-    settings.enabled && settings.agentIdentity === 'person' ? settings.contactUserId : null,
+    active && settings.agentIdentity === 'person' ? settings.contactUserId : null,
   )
 
   const agentIdentity: SignatureIdentity = {
@@ -94,29 +97,37 @@ export const MailboxSignatureSection = ({
   return (
     <SettingsGroup description={t('mailbox.description')} title={t('mailbox.title')}>
       <SettingsRow
-        description={sourceLabel}
+        description={<>
+          <span className="block">{sourceLabel}</span>
+          {template && !configured ? <span className="block">{t('mailbox.noTemplate')}</span> : null}
+          {overview?.canManage || canReset ? <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+            {overview?.canManage ? (
+              <button className="text-[color:var(--lnk)] hover:underline"
+                onClick={() => void navigate(COMPANY_SIGNATURE_PATH)} type="button">
+                {t('mailbox.editTemplate')}
+              </button>
+            ) : null}
+            {canReset ? (
+              <button className="text-[color:var(--lnk)] hover:underline disabled:opacity-50" disabled={saving}
+                onClick={() => onSave({ enabled: null })} type="button">
+                {t('mailbox.resetToCompany')}
+              </button>
+            ) : null}
+          </span> : null}
+        </>}
         title={t('mailbox.use')}
       >
-        <span className="flex items-center gap-3">
-          {overview?.canManage ? (
-            <button
-              className="text-xs text-[color:var(--lnk)] hover:underline"
-              onClick={() => void navigate(COMPANY_SIGNATURE_PATH)}
-              type="button"
-            >
-              {t('mailbox.editTemplate')}
-            </button>
-          ) : null}
+        {configured ? (
           <Switch
             checked={settings.enabled}
-            disabled={saving}
+            disabled={saving || settings.canManage === false}
             label={t('mailbox.use')}
             onChange={(enabled) => onSave({ enabled })}
           />
-        </span>
+        ) : null}
       </SettingsRow>
 
-      {settings.enabled ? (
+      {active ? (
         <>
           <SettingsRow
             description={t('mailbox.identityDescription')}
@@ -189,7 +200,7 @@ export const MailboxSignatureSection = ({
             </div>
           </SettingsRow>
 
-          {template && hasSignatureContent(template) ? (
+          {template ? (
             <SettingsRow layout="stacked" title={t('mailbox.previewTitle')}>
               <SignaturePreview
                 bodyMarkdown={template.bodyMarkdown}

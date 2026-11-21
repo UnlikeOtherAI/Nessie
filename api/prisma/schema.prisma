@@ -17962,7 +17962,8 @@ model MailboxSignatureSetting {
   organizationId String   @map("organization_id") @db.Uuid
   mailboxKind    String   @map("mailbox_kind")
   mailboxId      String   @map("mailbox_id") @db.Uuid
-  enabled        Boolean  @default(false)
+  /// Null follows the organisation's default.
+  enabled        Boolean?
   /// person | agent — whose details an autonomous agent reply carries.
   agentIdentity  String   @default("agent") @map("agent_identity")
   contactUserId  String?  @map("contact_user_id") @db.Uuid
