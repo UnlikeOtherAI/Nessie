@@ -6,7 +6,8 @@ type ThreadUnreadRow = { thread_id: string; unread_count: bigint | number }
 // Internal kickoffs and tombstones cannot be read in a chat. Ticket work
 // events are the system-role exception: these rows are rendered in the feed.
 export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
-  m.deleted_at IS NULL
+  m.created_at > cm.created_at
+  AND m.deleted_at IS NULL
   AND (m.role <> 'system' OR m.metadata->'ticketWorkEvent'->>'kind' IN (
     ${Prisma.join(TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value))}
   ))
@@ -49,6 +50,7 @@ const loadUnreadCounts = async (
       t.id AS thread_id,
       COUNT(m.id) FILTER (WHERE ${unreadMessagePredicate(userId)}) AS unread_count
     FROM "threads" t
+    JOIN "channel_members" cm ON cm.channel_id = t.channel_id AND cm.user_id = ${userId}::uuid
     LEFT JOIN "messages" m ON m.thread_id = t.id
     ${messageReadStateJoins(userId)}
     WHERE ${threadFilter}
@@ -85,10 +87,7 @@ export const loadUnreadCountsByThread = async (
  *
  * A conversation is a thread in the room, so the sidebar's badge counts the
  * room and not only its General thread — otherwise a job an agent is doing
- * inside a conversation makes no mark anywhere a person looks. Thread
- * visibility *is* channel visibility (`buildViewerThreadWhere`), so a viewer
- * who can see the channel can see all of its threads and no further filter is
- * owed here.
+ * inside a conversation makes no mark anywhere a person looks. Only members accrue unread counts.
  *
  * Shared with the channel list on purpose: the admin patches its cached list
  * in place from single-record responses, so a second rule here would blank a
@@ -119,6 +118,8 @@ export const loadUnreadReplyCounts = async (
   const rows = await prisma.$queryRaw<Array<{ root_message_id: string; unread_count: bigint }>>(Prisma.sql`
     SELECT m.root_message_id, COUNT(m.id) AS unread_count
     FROM "messages" m
+    JOIN "threads" t ON t.id = m.thread_id
+    JOIN "channel_members" cm ON cm.channel_id = t.channel_id AND cm.user_id = ${userId}::uuid
     ${messageReadStateJoins(userId)}
     WHERE m.root_message_id IN (${Prisma.join(rootMessageIds.map((id) => Prisma.sql`${id}::uuid`))})
       AND ${unreadMessagePredicate(userId)}

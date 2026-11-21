@@ -43,7 +43,7 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
       const channel = await prisma.channel.create({ data: {
         organizationId, projectId: input.projectId, teamId: input.teamId, label, slug: label,
         type: 'standard', visibility: input.visibility,
-        members: { create: input.members.map((userId) => ({ userId })) },
+        members: { create: input.members.map((userId) => ({ userId, createdAt: at(-1) })) },
       } })
       const thread = await prisma.thread.create({ data: { channelId: channel.id } })
       return { channel, thread }
@@ -158,6 +158,16 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     assert.deepEqual(caughtUp.data.items, [])
     assert.equal(caughtUp.data.unreadTotal, 0, 'an empty unread page still reports the total')
 
+    await post(general.thread.id, { minute: 60, rootMessageId: a.id })
+    assert.equal((await list({ unreadOnly: true })).data.unreadTotal, 1)
+    const member = { channelId: general.channel.id, userId: viewer }
+    await prisma.channelMember.delete({ where: { channelId_userId: member } })
+    const afterLeaving = await list({ unreadOnly: true })
+    assert.equal(afterLeaving.data.unreadTotal, 0)
+    assert.deepEqual(afterLeaving.data.items, [])
+    await prisma.channelMember.create({ data: member })
+    assert.equal((await list({ unreadOnly: true })).data.unreadTotal, 0)
+
     // The selected team is the boundary: the other team's follow is its own inbox.
     const otherTeamView = await listThreadActivity(prisma, {
       organizationId, teamId: otherTeam.id, userId: viewer, personDisplays,
@@ -184,7 +194,7 @@ for (const change of ['arrival', 'new-basis', 'changed-basis', 'hidden-count', '
       const team = await prisma.team.create({ data: { name: 'Race', projectId: project.id } })
       const channel = await prisma.channel.create({ data: {
         organizationId, projectId: project.id, teamId: team.id, label: 'Race', slug: randomUUID(),
-        type: 'standard', visibility: 'public', members: { create: [{ userId: viewer }, { userId: other }] },
+        type: 'standard', visibility: 'public', members: { create: [{ userId: viewer, createdAt: new Date('2026-11-03') }, { userId: other }] },
       } })
       const thread = await prisma.thread.create({ data: { channelId: channel.id } })
       const at = (minute: number) => new Date(Date.UTC(2026, 10, 4, 10, minute))

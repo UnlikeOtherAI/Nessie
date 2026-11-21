@@ -3,7 +3,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
-      "Open <strong>Unread messages</strong> in <strong>Channels</strong> to see the messages counted on the Channels tab.",
+      "Open <strong>Unread messages</strong> in <strong>Channels</strong> to see the messages counted on the Channels tab. Only channels you belong to count towards your unread total. Each time you join a channel, its unread count starts at zero.",
       "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",

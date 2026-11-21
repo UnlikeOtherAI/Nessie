@@ -1333,7 +1333,7 @@ runDatabaseTest('a room’s unread badge counts its conversations too', async ()
 
     await postMessage(prisma, {
       content: 'inside the conversation',
-      createdAt: new Date('2026-01-04T00:00:00.000Z'),
+      createdAt: new Date(),
       threadId: started.thread.id,
       userId: s.userA,
     })
