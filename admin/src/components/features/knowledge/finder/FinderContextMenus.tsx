@@ -175,6 +175,8 @@ export const useFinderMenus = ({
         access,
         kind: 'readout',
         pageId: page?.id,
+        title: page?.title,
+        subjectKind: page?.kind,
         projectName: space?.name ?? null,
         spaceId: space?.id,
       })
@@ -447,12 +449,6 @@ export const useFinderMenus = ({
       {dialog?.kind === 'share' ? (
         <ShareDialog
           onClose={() => setDialog(null)}
-          onCopyLink={() => {
-            void navigator.clipboard?.writeText(
-              pageLink(dialog.spaceId ?? '', dialog.pageId, dialog.subjectKind === 'folder'),
-            )
-            pushToast({ body: '', title: t('linkCopied') })
-          }}
           open
           pageId={dialog.pageId}
           spaceId={dialog.spaceId}
@@ -485,8 +481,10 @@ export const useFinderMenus = ({
             setDialog(null)
             knowledge.openSpaceSettings()
           }}
-          open
+          open pageId={dialog.pageId ?? undefined}
           projectName={dialog.projectName}
+          subjectKind={dialog.subjectKind}
+          title={dialog.title}
         />
       ) : null}
       {pageActions.dialogs}

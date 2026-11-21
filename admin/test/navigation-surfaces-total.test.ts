@@ -67,7 +67,7 @@ test('only sign-in, recipient pages, not-found and standalone windows live outsi
       '*', '/bootstrap', '/browser-window/:sessionId', '/contact/:formId', '/contact/:formId/:outcome',
       '/documents/:spaceId/:pageId', '/login',
       '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
-      '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId', '/team-archived',
+      '/shared/:token', '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId', '/team-archived',
     ],
   )
   // They are outside deliberately: no section, no depth, no Back.

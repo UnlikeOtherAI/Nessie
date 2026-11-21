@@ -3,6 +3,24 @@ import test from 'node:test'
 import * as Sentry from '@sentry/browser'
 import { browserErrorOptions, reportError, reportPageNotFound } from '../src/lib/error-reporting'
 
+test('redacts shared document links in events and breadcrumbs', async () => {
+  const token = 'n'.repeat(43)
+  const options = browserErrorOptions('https://public@example.com/1')
+  const crumb = options.beforeBreadcrumb?.({ category: 'fetch', data: {
+    url: `https://api.example.com/api/shared-documents/${token}/content`,
+    to: `/shared/${token}?source=email`,
+  } })
+  assert.equal(crumb?.data?.url, 'https://api.example.com/api/shared-documents/[redacted]/content')
+  assert.equal(crumb?.data?.to, '/shared/[redacted]?source=email')
+  const event = await options.beforeSend?.({ request: { url: `https://example.com/shared/${token}` },
+    message: `Document /shared/${token}`,
+    extra: { paths: [`%2Fshared%2F${token}`, '/channels'] }, breadcrumbs: crumb ? [crumb] : [],
+  }, {})
+  assert.ok(event)
+  assert.doesNotMatch(JSON.stringify(event), new RegExp(token))
+  assert.equal(event.extra?.paths && (event.extra.paths as string[])[1], '/channels')
+})
+
 test('reports original errors and navigation context through the standard Sentry transport', async () => {
   const events: Sentry.Event[] = []
   const client = Sentry.init({

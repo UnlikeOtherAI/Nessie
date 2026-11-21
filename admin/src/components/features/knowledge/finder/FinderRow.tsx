@@ -10,6 +10,7 @@ import { documentDisplayName } from '../../../../lib/document-name'
 import { FilenameLabel } from '../../../shared/FilenameLabel'
 import { Row, type RowDragHandlers, type RowProps } from '../../../shared/RowList'
 import { RenameRow, type FinderRowRename } from './RenameRow'
+import { SharedByLinkMark } from '../SharedByLinkMark'
 import { indexingCopy } from './indexing-copy'
 
 /**
@@ -109,6 +110,7 @@ export type FinderRowProps = {
   status?: 'draft' | 'published' | 'archived'
   /** How many people the page is shared with; 0 or absent shows nothing. */
   shareCount?: number
+  sharedByLink?: boolean
   subtitle?: ReactNode
   tabIndex?: number
   title: string
@@ -263,6 +265,7 @@ export const FinderRow = ({
   rename,
   selected = false,
   shareCount = 0,
+  sharedByLink = false,
   status,
   subtitle,
   tabIndex,
@@ -394,6 +397,7 @@ export const FinderRow = ({
               t(shareCount === 1 ? 'personalShared_one' : 'personalShared_other', { count: shareCount }),
             )
             : null}
+          {sharedByLink ? <SharedByLinkMark /> : null}
           {indexing
             ? <IndexingGlyph familyLabel={indexingFamilyLabel} indexing={indexing} />
             : null}

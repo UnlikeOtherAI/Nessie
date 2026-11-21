@@ -5,6 +5,7 @@ import { TenantRoutingUnavailable } from '../layouts/tenant/TenantRoutingUnavail
 import { TeamOpeningProvider } from '../layouts/admin-shell/TeamOpeningProvider'
 import { DesktopWindowFrame } from '../layouts/DesktopWindowFrame'
 import { createAppRouter } from '../router'
+import { SharedDocumentEntry } from '../router-shared-document'
 import { useTenantHost } from '../facades/team/tenant-host'
 import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-path'
 import { isNativeShell } from '../lib/tenant-navigation'
@@ -22,6 +23,7 @@ import { ShellEnvironmentProvider } from './ShellEnvironmentProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
 import { teamArchiveReceiptBasename } from '../lib/team-archive'
+import { isSharedDocumentLocation } from '../lib/shared-document-location'
 
 // DesktopWindowFrame wraps everything the app draws, the entry stage included:
 // on the frameless Windows and Linux shells the window controls, the drag area
@@ -51,6 +53,7 @@ export const AppProvider = () => {
     }
     window.history.replaceState(window.history.state, '', path)
   }, [])
+  if (isSharedDocumentLocation(window.location.pathname)) return <SharedDocumentEntry />
   return (
     <ShellEnvironmentProvider>
       <QueryProvider>

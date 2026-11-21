@@ -157,6 +157,7 @@ export default defineConfig(({ command, mode }) => {
   const includeEmailMediaFixture = env.NESSIE_EMAIL_MEDIA_E2E_FIXTURE === '1'
   const includeEmailSignaturesFixture = env.NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE === '1'
   const includeAttachmentViewerFixture = env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE === '1'
+  const includeSharedDocumentFixture = env.NESSIE_SHARED_DOCUMENT_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
 
@@ -396,7 +397,7 @@ export default defineConfig(({ command, mode }) => {
   resolve: {
     // These isolated fixtures read workspace sources without production builds.
     ...(includeEmailMediaFixture || includeOutboxFixture || includeAgentEmailFixture || includeAttachmentViewerFixture
-      || includeEmailSignaturesFixture
+      || includeSharedDocumentFixture || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture
       || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
