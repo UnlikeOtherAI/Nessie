@@ -7,6 +7,7 @@ import {
   KNOWLEDGE_EMBED_TOPIC,
   KNOWLEDGE_EXTRACT_TOPIC,
   KNOWLEDGE_TRANSFER_TOPIC,
+  LEGACY_KNOWLEDGE_TRANSFER_TOPIC,
   KnowledgeEmbedJobPayloadSchema,
   KnowledgeExtractJobPayloadSchema,
   KnowledgeTransferJobPayloadSchema,
@@ -31,6 +32,7 @@ import { executeAttachmentThumbnailJob } from './control/attachment-thumbnail.js
 import { executeTeamDataImportJob } from './control/team-data-import.js'
 import { executeKnowledgeEmbedJob } from './control/knowledge-embed.js'
 import { executeKnowledgeExtractJob } from './control/knowledge-extract.js'
+import { releaseAbandonedTransferStamps } from './control/knowledge-transfer-recovery.js'
 import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
 import { executeMessageEmbedJob } from './control/message-embed.js'
 import { executeConversationTitleJob } from './control/conversation-title.js'
@@ -198,6 +200,7 @@ export const registerContentIndexingSubscriptions = (
         ['system-tool-feedback', async () => {
           if (modelClient) await sweepSystemToolFeedbackEmbeddings(prisma, modelClient.embeddingModel)
         }],
+        ['abandoned-transfer', () => releaseAbandonedTransferStamps(prisma)],
         ['archive-file-cleanup', () => purgeArchiveFileCleanups(prisma, fileService, { folderSync: false })],
         ['idle-compact', () => sweepIdleSpreadsheets(prisma)],
         ['prune', () => pruneSpreadsheetOpBatches(prisma)],
@@ -237,14 +240,13 @@ export const registerContentIndexingSubscriptions = (
   // Subscribed before anything enqueues it, so the consumer side is deployed
   // first: a job on a topic no replica has claimed sits in the queue, but a
   // payload shape a running replica cannot parse fails the job.
-  subscribe(
-    KNOWLEDGE_TRANSFER_TOPIC,
-    async (job) => {
+  for (const topic of [KNOWLEDGE_TRANSFER_TOPIC, LEGACY_KNOWLEDGE_TRANSFER_TOPIC]) {
+    subscribe(topic, async job => {
       const payload = KnowledgeTransferJobPayloadSchema.parse(job.payload)
-      await executeKnowledgeTransferJob({ fileService, prisma }, payload)
-    },
-    { signal: abortSignal },
-  )
+      await executeKnowledgeTransferJob({ fileService, prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        jobId: job.id, jobAttempt: job.attempt }, payload)
+    }, { signal: abortSignal })
+  }
   subscribe(
     MESSAGE_EMBED_TOPIC,
     async (job) => {

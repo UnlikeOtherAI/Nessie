@@ -1,3 +1,4 @@
+import { KNOWLEDGE_TRANSFER_TOPIC, KnowledgeTransferJobPayloadSchema } from '@nessie/schemas'
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
@@ -408,4 +409,43 @@ dbTest('copy makes a new document with one version and its own bytes', async () 
     await app.close()
     await teardownTransferWorld(seeded)
   }
+})
+
+dbTest('a large Finder request commits its root stamp and the original request together', async t => {
+  const seeded = await seedTransferWorld()
+  t.after(() => teardownTransferWorld(seeded))
+  const pageId = await publishedPage(seeded, {
+    spaceId: seeded.personalSpaceId, title: 'Large', body: '', kind: 'folder',
+  })
+  await seeded.prisma.$executeRaw`
+    INSERT INTO knowledge_pages (id, space_id, parent_page_id, title, organization_id, project_id, created_by, updated_at)
+      SELECT gen_random_uuid(), ${seeded.personalSpaceId}::uuid, ${pageId}::uuid, 'Item ' || n,
+        ${seeded.organizationId}::uuid, ${seeded.projectId}::uuid, ${seeded.ownerId}, now() FROM generate_series(1, 500) n`
+  const body = { operation: 'move', pageIds: [pageId],
+    target: { spaceId: seeded.projectSpaceId, parentPageId: null }, acknowledged: true }
+  const unavailable = seeded.prisma.$extends({ query: { $executeRaw: async ({ args, query }) => {
+    if (JSON.stringify(args).includes('INSERT INTO queue_jobs')) throw new Error('synthetic queue outage')
+    return query(args)
+  } } })
+  const failingApp = buildTransferApp({ ...seeded, prisma: unavailable as typeof seeded.prisma })
+  t.after(() => failingApp.close())
+  assert.notEqual((await transferAs(failingApp, 'owner', body)).statusCode, 202)
+  const root = () => seeded.prisma.knowledgePage.findUniqueOrThrow({
+    where: { id: pageId }, select: { metadata: true },
+  })
+  assert.equal(((await root()).metadata as { transfer?: unknown } | null)?.transfer, undefined)
+
+  const app = buildTransferApp(seeded)
+  t.after(() => app.close())
+  const response = await transferAs(app, 'owner', body)
+  assert.equal(response.statusCode, 202, response.body)
+  const { transferId } = response.json().data
+  const job = await seeded.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `kb-transfer:${transferId}` } })
+  await seeded.prisma.queueJob.delete({ where: { id: job.id } })
+  assert.equal(((await root()).metadata as { transfer: { transferId: string } }).transfer.transferId, transferId)
+  const receipt = KnowledgeTransferJobPayloadSchema.parse(job.payload)
+  assert.equal(job.topic, KNOWLEDGE_TRANSFER_TOPIC)
+  assert.deepEqual(receipt.actor, { actorType: 'user', actorId: seeded.ownerId })
+  assert.equal(receipt.authority?.origin.tenant.teamId, seeded.teamId)
+  assert.deepEqual(receipt.authority?.targetAudience, { scopeType: 'project', scopeId: seeded.projectId })
 })
