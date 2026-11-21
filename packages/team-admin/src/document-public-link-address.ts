@@ -6,6 +6,15 @@ import { resolveUoaOrgAddress } from './uoa-org-provisioning.js'
 
 const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
 
+export const documentPublicAdminOrigin = (): string | null => {
+  const mode = localOnlyGateMode()
+  const configured = process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
+    ?? (mode === 'local' ? localAdminOrigin() : undefined)
+  if (!configured || !URL.canParse(configured)) return null
+  const { origin, protocol } = new URL(configured)
+  return protocol === 'https:' || (mode === 'local' && protocol === 'http:') ? origin : null
+}
+
 export const resolveDocumentPublicOrigin = async (
   db: Prisma.TransactionClient, externalOrgId: string | null,
 ): Promise<string | null> => {
@@ -16,12 +25,7 @@ export const resolveDocumentPublicOrigin = async (
     return address && dnsLabel.test(address.orgSlug) && baseDomain.split('.').every(label => dnsLabel.test(label))
       ? new URL('https://' + address.orgSlug + '.' + baseDomain).origin : null
   }
-  const mode = localOnlyGateMode()
-  const configured = process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
-    ?? (mode === 'local' ? localAdminOrigin() : undefined)
-  if (!configured || !URL.canParse(configured)) return null
-  const { origin, protocol } = new URL(configured)
-  return protocol === 'https:' || (mode === 'local' && protocol === 'http:') ? origin : null
+  return documentPublicAdminOrigin()
 }
 
 export const sharedDocumentBrand = (

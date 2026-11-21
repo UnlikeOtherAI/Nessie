@@ -145,11 +145,12 @@ test('public link reads and settings rows carry the sharing actor and time', () 
   assert.equal(DocumentPublicLinkReadSchema.safeParse({ link: null, canManage: false, blockedBy: 'unknown' }).success,
     false)
   const entry = { pageId, spaceId, title: 'Price list', createdAt: timestamp, createdByUserId: attachmentId }
-  for (const opens of [true, false]) {
-    const row = { ...entry, opens }
+  for (const notOpening of [null, 'policy', 'sensitivity', 'owner']) {
+    const row = { ...entry, opens: notOpening === null, notOpening }
     assert.deepEqual(DocumentPublicLinkListItemSchema.parse(row), row)
   }
-  assert.equal(DocumentPublicLinkListItemSchema.safeParse({ ...entry, opens: true, spaceId: '' }).success, false)
+  assert.equal(DocumentPublicLinkListItemSchema.safeParse({ ...entry, opens: true, notOpening: null,
+    spaceId: '' }).success, false)
   assert.equal(DocumentPublicLinksSettingSchema.parse(DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING), 'allowed')
   assert.equal(DocumentPublicLinksSettingSchema.parse('off'), 'off')
   assert.equal(DocumentPublicLinksSettingSchema.safeParse(true).success, false)
@@ -170,6 +171,8 @@ test('public document views validate viewer and byte size, and paths share the t
   assert.equal(SharedDocumentViewSchema.safeParse({ ...document, sizeBytes: '-1' }).success, false)
   assert.equal(DOCUMENT_PUBLIC_LINK_PATHS.page('token'), '/shared/token')
   assert.equal(DOCUMENT_PUBLIC_LINK_PATHS.api('token'), '/api/shared-documents/token')
+  assert.equal(DOCUMENT_PUBLIC_LINK_PATHS.api('token', 'localhost:5643'),
+    '/api/shared-documents/token?host=localhost%3A5643')
   assert.equal(DOCUMENT_PUBLIC_LINK_PATHS.content('token'), '/api/shared-documents/token/content')
   assert.equal(DOCUMENT_PUBLIC_LINK_PATHS.attachment('token', attachmentId),
     `/api/shared-documents/token/attachments/${attachmentId}`)

@@ -9,6 +9,7 @@ import { isPathAddressableTeamSlug, isSoleTeamInItsOrganisation, soleTeamInOrgan
   tenantTeamOrigin, tenantTeamPathUrl } from '../services/tenant-host-address.js'
 import { actorHoldsUoaTeam, readActorUoaTeams } from '../services/tenant-host-team-access.js'
 import { parseTenantHost } from '../services/tenant-host-parser.js'
+import { resolveTenantHostOrganisation } from '../services/tenant-host-resolution.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
@@ -113,19 +114,14 @@ export const registerTenantHostRoutes = (
         signInOrigin: readFamilyOrigin() ?? null, interfaceApp })
     }
 
-    const parsed = parseTenantHost(query.host, teamHostBaseDomain)
-    if (!parsed) return createApiResponse({ kind: null, ...(teamHostBaseDomain ? {
-      teamHostBaseDomain,
-      signInOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
-    } : {}) })
-
     try {
-      const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
-      // A family's generated address resolves to nothing, exactly as a label
-      // nobody holds does, so it can never brand a page or open an app.
-      if (!organisation || !await organisationHasTenantHost(prisma, organisation.externalOrgId)) {
-        return createApiResponse({ kind: null })
-      }
+      const tenant = await resolveTenantHostOrganisation(prisma, { host: query.host, teamHostBaseDomain }, rosterDeps)
+      if (!tenant) return createApiResponse({ kind: null, ...(teamHostBaseDomain ? {
+        teamHostBaseDomain,
+        signInOrigin: process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null,
+      } : {}) })
+      const { organisation } = tenant
+      if (!organisation) return createApiResponse({ kind: null })
 
       // The palette is this product's own record, keyed by the UOA id UOA just
       // vouched for — so an unknown organisation cannot reach a local row, and
@@ -147,7 +143,7 @@ export const registerTenantHostRoutes = (
         process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN ?? null
 
       return createApiResponse({
-        kind: parsed.kind,
+        kind: tenant.kind,
         teamHostBaseDomain,
         organisation: { ...organisation, theme },
         signInOrigin,
