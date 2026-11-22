@@ -59,12 +59,13 @@ const pictured = (input: {
   padding: number
   radius: number
   src: string | null
+  valign?: 'bottom' | 'middle' | 'top' | undefined
   veil: string
 }): string =>
   `<table ${TABLE} width="100%"${input.src ? ` background="${esc(input.src)}"` : ''} bgcolor="${input.base}" `
   + `style="background-color:${input.base};${input.src
     ? `background-image:url('${cssUrl(input.src)}');background-position:center;background-size:cover;` : ''}`
-  + `border-collapse:separate;border-radius:${input.radius}px;"><tr><td height="${input.height}" valign="middle" `
+  + `border-collapse:separate;border-radius:${input.radius}px;"><tr><td height="${input.height}" valign="${input.valign ?? 'middle'}" `
   + `align="${input.align}" style="height:${input.height}px;padding:${input.padding}px;background-color:${input.veil};`
   + `border-radius:${input.radius}px;text-align:${input.align};">${input.inner}</td></tr></table>`
 
@@ -89,6 +90,7 @@ const drawHero = ({ props }: Of<'Hero'>, draw: Draw, flush: boolean): string => 
   return pictured({
     align: props.align, base, height: E.hero.height[props.height], inner: `${heading}${text}${button}`,
     padding: flush ? M.cardPadding : 24, radius: flush ? 0 : M.cardRadius, src: pictureSource(props, draw),
+    valign: props.position,
     veil: props.shade === 'dark' ? `rgba(17,24,39,${alpha})` : `rgba(255,255,255,${alpha})`,
   })
 }

@@ -62,6 +62,7 @@ const NOTES: Record<string, string> = {
   padding: 'Section, Card: the space around what it holds; with none a full-width Picture meets the edges.',
   phone: 'Columns, Products: on a phone stack one under another (the default), keep side by side, or pair two across.',
   pictureId: 'An id from the pictures listed. Left out with no stockId, the picture is a placeholder the person fills.',
+  position: 'Hero: where the words sit over the picture: top, middle (the default) or bottom.',
   quiet: 'Text: a quieter tone for a date, a caption or small print; it stays readable wherever it sits.',
   shade: 'Hero: the veil over the picture: dark under white words, light under dark words.',
   shape: 'Section: a band from edge to edge (the default) or a box inside the margins. Badge: pill or square.',
