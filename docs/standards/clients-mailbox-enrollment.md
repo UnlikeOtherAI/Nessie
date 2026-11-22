@@ -11,6 +11,9 @@ mailboxes keep their team audience.
 
 ## MCP
 
+Use `nessie_clients_channel_disconnect` with `clients_write` and `confirm: true`
+to disconnect a Clients-only email channel you manage, as in its channel details.
+
 Use these tools in the selected team. The same access checks apply as on the
 channel page. Channel management requires a manager grant and, for a
 team-visible channel, an organisation administrator.

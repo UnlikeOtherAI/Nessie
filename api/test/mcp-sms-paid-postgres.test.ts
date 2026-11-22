@@ -3,16 +3,19 @@ import { createPrivateKey, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { BILLING_SMS_PATHS, BILLING_VOICE_PATHS } from '@unlikeotherai/billing-statement-protocol'
-import { resolveCommsSmsRuntime } from '@nessie/team-admin'
+import { isAgentAccessibleToActor, resolveCommsSmsRuntime } from '@nessie/team-admin'
 import { commsSourceFixture } from '../../packages/team-admin/test/comms-source-fixture.js'
 import type { McpClientsRuntime } from '../src/mcp/clients-runtime.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { registerPhoneCallRoutes } from '../src/routes/phone-calls.js'
+import { registerAgentTelephoneVoiceRoutes } from '../src/routes/agent-telephone-voice.js'
+import { registerTelephoneProfileRoutes } from '../src/routes/telephone-profile.js'
 import { smsAdministrationContext } from '../src/routes/sms-administration-context.js'
 import { registerSmsTeamAgentRoutes } from '../src/routes/sms-team-agents.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
+import { createRateLimiter } from '../src/services/rate-limit.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
 
 const loopbackFetch = globalThis.fetch
@@ -24,10 +27,23 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     const f = await commsSourceFixture(t)
     const { prisma, org, team, agent } = f
     const app = Fastify()
+    app.get('/health', async () => ({ ok: true }))
+    const challengeId = randomUUID()
+    const code = '129047'
+    const smsSid = 'SM' + randomUUID().replaceAll('-', '')
+    const serviceSid = 'MG' + randomUUID().replaceAll('-', '')
+    const expiresAt = new Date(Date.now() + 300_000).toISOString()
+    let profile: { number: string | null; pendingNumber: string | null;
+      verifiedAt: string | null; visibility: 'private' | 'team' } | null = null
+    let writtenCode: string | null = null
     cleanup = async () => {
       await app.close()
       await prisma.agentAccessCredential.deleteMany({ where: { organizationId: org.id } })
       await prisma.phoneCall.deleteMany({ where: { organizationId: org.id } })
+      const smsOperations = await prisma.smsOperation.findMany({ where: { organizationId: org.id }, select: { id: true } })
+      await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: smsOperations.flatMap(row => [
+        `sms-financial:${row.id}`, `sms-prepaid-retire:${row.id}`,
+      ]) } } })
       await prisma.smsOperation.deleteMany({ where: { organizationId: org.id } })
       await prisma.phoneVoiceBinding.deleteMany({ where: { allocation: { endpoint: { organizationId: org.id } } } })
       await prisma.smsAllocation.deleteMany({ where: { endpoint: { organizationId: org.id } } })
@@ -45,9 +61,11 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     const ledgerOrigin = 'https://93.184.216.35'
     for (const [name, value] of Object.entries({
       UOA_BILLING_APP_KEY_NESSIE: fixtureKey, UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE: fixtureKey,
+      UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE: fixtureKey,
       UOA_SMS_RUNTIME_APP_KEY_NESSIE: fixtureKey, NESSIE_UOA_VOICE_RUNTIME_APP_KEY: fixtureKey,
       UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: JSON.stringify({ ...privateKey.export({ format: 'jwk' }), kid: 'test' }),
       LEDGER_PUBLIC_URL: ledgerOrigin, LEDGER_PROXY_TOKEN: 'fixture-ledger',
+      NESSIE_ADMIN_PUBLIC_URL: 'http://localhost:5761',
     })) {
       const previous = process.env[name]
       process.env[name] = value
@@ -68,7 +86,9 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     await prisma.commsEndpoint.update({ where: { id: f.endpoint.id }, data: { provider: 'sms', address: from } })
     const allocation = await prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: f.endpoint.id } })
     const carrierConfig = carrier.provider.config
-    const sms = resolveCommsSmsRuntime({ prisma, provider: carrier.provider, warn: () => undefined, env: {
+    const sms = resolveCommsSmsRuntime({ prisma, provider: carrier.provider, warn: () => undefined,
+      noBundleRequired: async () => true, verifySenderReadiness: async () => true,
+      verifyDestinationReadiness: async () => true, env: {
       TWILIO_ACCOUNT_SID: carrierConfig.accountSid, TWILIO_API_KEY_SID: carrierConfig.apiKeySid,
       TWILIO_API_KEY_SECRET: carrierConfig.apiKeySecret, TWILIO_AUTH_TOKEN: carrierConfig.webhookAuthToken,
       NESSIE_SMS_PUBLIC_ORIGIN: 'https://sms-api.example.test',
@@ -92,6 +112,18 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
         const phone = decodeURIComponent(pathname.split('/').at(-1)!)
         return Response.json({ phone_number: phone, country_code: phone.startsWith('+44') ? 'GB' : 'US' })
       }
+      if (pathname.endsWith(`/Services/${serviceSid}/PhoneNumbers/${numberSid}`)) {
+        return Response.json({ sid: numberSid, phone_number: from, service_sid: serviceSid, account_sid: number.accountSid })
+      }
+      if (pathname.endsWith(`/Services/${serviceSid}`)) return Response.json({ sid: serviceSid,
+        account_sid: number.accountSid, friendly_name: 'Telephone fixture', use_inbound_webhook_on_number: true,
+        smart_encoding: number.smartEncoding, validity_period: number.validityPeriod })
+      if (pathname.endsWith('/Messages.json') && init?.method === 'POST') {
+        assert.equal(form.get('To'), to)
+        assert.equal(form.get('MessagingServiceSid'), serviceSid)
+        writtenCode = form.get('Body')?.match(/\b[0-9]{6}\b/)?.[0] ?? null
+        return Response.json({ sid: smsSid, account_sid: number.accountSid, from, to, status: 'queued', error_code: null })
+      }
       if (pathname.endsWith('/DialingPermissions/Countries/GB')) return Response.json({
         iso_code: 'GB', low_risk_numbers_enabled: true,
         high_risk_special_numbers_enabled: false, high_risk_tollfraud_numbers_enabled: false,
@@ -111,6 +143,7 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     }
     const model = { provider: 'openai' as const, model: 'fixture-realtime', voice: 'alloy' }
     const grants = new Map<string, Record<string, unknown>>()
+    const smsGrants = new Map<string, Record<string, unknown>>()
     const dispatchId = randomUUID()
     const reservationId = randomUUID()
     let held: string | null = null
@@ -123,16 +156,48 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       if (url.origin === ledgerOrigin) {
         assert.equal(url.pathname, '/v1/voice/models')
         assert.equal(new Headers(init?.headers).get('x-uoa-delegation'), 'fixture-delegation')
-        return json({ models: [{ model: model.model, provider: model.provider,
-          voices: [{ provider: model.provider, voice: model.voice }] }] })
+        return json({ protocolVersion: '2', unavailable: [], models: [{ model: model.model, provider: model.provider,
+          voices: [{ provider: model.provider, voice: model.voice }], transport: '/v1/voice/openai/session',
+          protocolVersion: '2', format: 'audio/pcmu',
+          limits: { maxResponses: 20, maxOutputTokens: 1000, maxDurationSeconds: 240 } }] })
       }
       assert.equal(url.origin, process.env.UOA_BASE_URL)
       const path = url.pathname
       if (path.endsWith(`/teams/${team.externalTeamId}`)) {
         return json({ id: team.externalTeamId, orgId: org.externalOrgId, name: 'Voice fixture team' })
       }
-      if (!path.startsWith('/billing/')) return uoaFetch(input, init)
       const body = JSON.parse(String(init?.body ?? '{}'))
+      if (path.startsWith('/apps/v1/nessie/phone-profile/')) {
+        assert.equal(body.user_id, identity.subject)
+        assert.ok(new Headers(init?.headers).get('x-uoa-actor'))
+        if (path.endsWith('/set')) profile = { number: null, pendingNumber: body.number, verifiedAt: null, visibility: 'private' }
+        if (path.endsWith('/start')) {
+          assert.equal(body.number, profile?.pendingNumber)
+          return json({ challengeId, expiresAt, delivery: { number: to, code } })
+        }
+        if (path.endsWith('/verify')) {
+          assert.deepEqual([body.challengeId, body.code], [challengeId, writtenCode])
+          profile = { number: to, pendingNumber: null, verifiedAt: new Date().toISOString(), visibility: 'private' }
+        }
+        if (path.endsWith('/visibility')) {
+          assert.ok(profile?.verifiedAt)
+          profile.visibility = body.visibility
+        }
+        if (path.endsWith('/remove')) profile = null
+        return json({ phone: profile })
+      }
+      if (!path.startsWith('/billing/')) return uoaFetch(input, init)
+      if (path === BILLING_SMS_PATHS.quote) return json({ id: 'fixture-sms-quote', amount: '0.5', currency: 'GBP',
+        expires_at: expiresAt, rate_basis: 'maximum_mobile_carrier', scope: { organisation_id: identity.organizationId,
+          number_type: 'mobile', country: 'GB', direction: 'outbound', destination: to, carrier: null, mcc: null, mnc: null } })
+      if (path === BILLING_SMS_PATHS.reserve || path === BILLING_SMS_PATHS.claim || path === BILLING_SMS_PATHS.receipt) {
+        assert.equal(body.dispatch_id, challengeId)
+        const state = path === BILLING_SMS_PATHS.reserve ? 'reserved'
+          : path === BILLING_SMS_PATHS.claim ? 'dispatching' : 'settled'
+        return json({ dispatch_id: challengeId, reservation_id: 'fixture-sms-reservation', state,
+          dispatch_token: state === 'dispatching' ? 'fixture-sms-claim' : null, reserved_credits: '1',
+          consumed_credits: state === 'settled' ? '0.5' : null, message_sid: state === 'settled' ? smsSid : null })
+      }
       if (path === BILLING_SMS_PATHS.standingHold || path === BILLING_SMS_PATHS.standingStatus) {
         assert.equal(body.number_id, acquisition.id)
         assert.equal(body.allocation_id, allocation.id)
@@ -143,6 +208,13 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
         return json({ id: 'fixture-hold', number_id: acquisition.id, allocation_id: allocation.id,
           state: 'active', reserved_credits: held })
       }
+      if (path === BILLING_SMS_PATHS.grant) {
+        const grant = { id: body.idempotency_key, number_id: body.number_id, allocation_id: body.allocation_id,
+          delegate_id: body.delegate_id, max_segments: body.max_segments, state: 'active' }
+        smsGrants.set(grant.id, grant)
+        return json(grant)
+      }
+      if (path === BILLING_SMS_PATHS.grantRead) return json(smsGrants.get(body.grant_id))
       if (path === BILLING_VOICE_PATHS.grant) {
         assert.ok(new Headers(init?.headers).get('x-uoa-actor'))
         assert.equal(body.delegate_id, agent.id)
@@ -181,12 +253,27 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       { assuranceResolver: f.deps.assuranceResolver })
     const { token } = await mintAgentAccessCredential(prisma, {
       label: 'Paid telephone fixture', organizationId: org.id, teamId: team.id, projectId: team.projectId,
-      userId: f.people[0]!.id, uoaIdentity: identity, scopes: ['clients_read', 'clients_write', 'clients_send'],
+      userId: f.people[0]!.id, uoaIdentity: identity,
+      scopes: ['clients_read', 'clients_write', 'clients_send', 'agents_read', 'agents_write'],
+    }, authorize)
+    const { token: limited } = await mintAgentAccessCredential(prisma, {
+      label: 'Telephone fixture without phone or agent scopes', organizationId: org.id, teamId: team.id,
+      projectId: team.projectId, userId: f.people[0]!.id, uoaIdentity: identity, scopes: ['boards_read'],
+    }, authorize)
+    const { token: canEditClients } = await mintAgentAccessCredential(prisma, {
+      label: 'Clients editor without SMS spend', organizationId: org.id, teamId: team.id,
+      projectId: team.projectId, userId: f.people[0]!.id, uoaIdentity: identity, scopes: ['clients_write'],
     }, authorize)
     const deps = {
-      prisma, config: { mode: 'local', api: { publicUrl: 'https://sms-api.example.test' } }, authorizeUoa: authorize,
+      prisma, config: { mode: 'local', api: { publicUrl: 'https://sms-api.example.test', rateLimit: {
+        telephoneVerificationIp: { max: 20, windowMs: 60_000 },
+        telephoneVerificationAccount: { max: 2, windowMs: 60_000 },
+      } } }, authorizeUoa: authorize,
+      rateLimiter: createRateLimiter(prisma), humanAuthority: f.deps.humanAuthority,
       uoaAssuranceResolver: f.deps.assuranceResolver, requireActorContext: () => proof.actor,
       requireUserActor: () => true, isProjectAccessibleToActor: async () => false,
+      isAgentAccessibleToActor: (...args: Parameters<RouteDeps['isAgentAccessibleToActor']>) =>
+        isAgentAccessibleToActor(prisma, ...args),
       ledgerIdentity: { requestHeaders: async () => ({
         'x-uoa-delegation': 'fixture-delegation', 'x-nessie-context': 'fixture-context',
       }) },
@@ -200,15 +287,19 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     })
     const resolveTelephoneModel = async () => model
     registerPhoneCallRoutes(app, deps, sms, resolveTelephoneModel)
+    registerTelephoneProfileRoutes(app, deps, sms)
+    registerAgentTelephoneVoiceRoutes(app, deps)
     registerSmsTeamAgentRoutes(app, smsAdministrationContext(deps, sms))
     registerMcpEndpointRoutes(app, deps, undefined, { numberAdministration: { deps, sms, resolveTelephoneModel } } as McpClientsRuntime)
     const origin = await app.listen({ host: '127.0.0.1', port: Number(process.env.NESSIE_API_PORT ?? 0) })
-    const invoke = async (name: string, args: Record<string, unknown>) => {
+    assert.equal((await loopbackFetch(`${origin}/health`)).status, 200)
+    const invoke = async (name: string, args: Record<string, unknown>, bearer = token) => {
       const response = await loopbackFetch(`${origin}/mcp`, {
-        method: 'POST', headers: { authorization: `Bearer ${token}`, accept: 'application/json, text/event-stream',
+        method: 'POST', headers: { authorization: `Bearer ${bearer}`, accept: 'application/json, text/event-stream',
           'content-type': 'application/json', 'mcp-protocol-version': '2025-06-18' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
-          params: { name: `nessie_clients_${name}`, arguments: args } }), signal: AbortSignal.timeout(10_000),
+          params: { name: `nessie_${name.startsWith('agent_') ? '' : 'clients_'}${name}`, arguments: args } }),
+        signal: AbortSignal.timeout(10_000),
       })
       const text = await response.text()
       assert.equal(response.status, 200, text)
@@ -219,8 +310,11 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     const numberId = number.id
     assert.deepEqual(await invoke('sms_number_voice_agent_set', { numberId, agentId: agent.id, revision: 0, allowed: true }),
       { id: numberId })
-    const prepaid = await invoke('sms_number_prepaid_set', { numberId, revision: 1, idempotencyKey: randomUUID(),
-      reserveCredits: '20', authorizeAgent: false })
+    const prepaidInput = { numberId, revision: 1, idempotencyKey: randomUUID(),
+      reserveCredits: '20', authorizeAgent: false }
+    assert.equal((await invoke('sms_number_prepaid_set', prepaidInput, canEditClients)).scope, 'clients_send')
+    assert.equal(held, null)
+    const prepaid = await invoke('sms_number_prepaid_set', prepaidInput)
     assert.equal(prepaid.state, 'active', JSON.stringify(prepaid))
     const balance = await invoke('sms_number_prepaid_get', { numberId })
     assert.equal(balance.reservedCredits, '20')
@@ -245,4 +339,60 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     assert.equal(ended.status, 'completed')
     assert.equal(ended.consumedCredits, '0.4')
     t.diagnostic('Configured the voice responder, read back 20 reserved credits and placed and ended one paid fixture call.')
+
+    const voicePath = `/api/agents/${agent.id}/telephone-voice`
+    const profilePath = '/api/voice/telephone/profile'
+    const browser = async (path: string, init?: RequestInit) => {
+      const response = await loopbackFetch(origin + path, init)
+      const raw = await response.text()
+      assert.equal(response.status, 200, raw)
+      return JSON.parse(raw).data
+    }
+    const selectVoice = { agentId: agent.id, ...model, enabled: true }
+    for (const [name, scope, args] of [
+      ['agent_telephone_models_list', 'agents_read', {}],
+      ['agent_telephone_voice_get', 'agents_read', { agentId: agent.id }],
+      ['agent_telephone_voice_set', 'agents_write', selectVoice],
+      ['telephone_profile_get', 'clients_read', {}],
+      ['telephone_profile_verification_start', 'clients_send', { number: to }],
+      ['telephone_profile_visibility_set', 'clients_write', { visibility: 'team' }],
+      ['telephone_profile_remove', 'clients_write', {}],
+    ] as const) assert.equal((await invoke(name, args, limited)).scope, scope, name)
+
+    assert.deepEqual(await invoke('agent_telephone_models_list', {}), await browser('/api/voice/telephone/models'))
+    assert.equal((await invoke('agent_telephone_voice_get', { agentId: randomUUID() })).code, 'AGENT_NOT_FOUND')
+    assert.equal((await invoke('agent_telephone_voice_set', { ...selectVoice, voice: 'invalid' })).code, 'VOICE_MODEL_UNAVAILABLE')
+    assert.equal((await invoke('agent_telephone_voice_set', selectVoice)).enabled, true)
+    assert.deepEqual(await invoke('agent_telephone_voice_get', { agentId: agent.id }), await browser(voicePath))
+    assert.equal((await browser(voicePath)).voice, model.voice)
+    const disabled = { agentId: agent.id, enabled: false, provider: null, model: null, voice: null }
+    assert.equal((await invoke('agent_telephone_voice_set', disabled)).enabled, false)
+    assert.equal((await browser(voicePath)).enabled, false)
+
+    await prisma.smsNumber.update({ where: { id: numberId }, data: {
+      status: 'active', registrationReady: true, routingReady: true, serviceSid, destinations: ['GB'],
+    } })
+    assert.deepEqual(await invoke('telephone_profile_get', {}), await browser(profilePath))
+    assert.equal((await invoke('telephone_profile_verification_start', { number: to }, canEditClients)).scope, 'clients_send')
+    const verification = await invoke('telephone_profile_verification_start', { number: to })
+    assert.deepEqual(verification, {
+      verificationUrl: `http://localhost:5761/settings/profile#telephoneChallenge=${challengeId}`, expiresAt,
+    })
+    assert.equal(writtenCode, code)
+    assert.deepEqual(await invoke('telephone_profile_get', {}), await browser(profilePath))
+    assert.equal((await browser(profilePath)).phone.pendingNumber, to)
+    await browser(`${profilePath}/verify`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ challengeId, code: writtenCode }) })
+    assert.equal((await invoke('telephone_profile_verification_start', { number: to })).code, 'RATE_LIMITED')
+    assert.equal((await invoke('telephone_profile_visibility_set', { visibility: 'team' })).phone.visibility, 'team')
+    assert.equal((await browser(profilePath)).phone.visibility, 'team')
+    assert.deepEqual(await invoke('telephone_profile_remove', {}), { phone: null })
+    assert.deepEqual(await browser(profilePath), { phone: null, canVerify: false })
+    t.diagnostic('Verified all seven paired telephone tools and their scope refusals, Profile code admission, and browser API readback.')
+
+    const { revision } = await prisma.smsNumber.findUniqueOrThrow({ where: { id: numberId } })
+    const responder = { numberId, agentId: agent.id, revision, mode: 'draft', prepaidConsent: true }
+    assert.equal((await invoke('sms_number_agent_set', responder, canEditClients)).scope, 'clients_send')
+    assert.deepEqual(await invoke('sms_number_agent_set', responder), { id: numberId })
+    assert.equal((await invoke('sms_number_prepaid_get', { numberId })).outgoing, 'active')
   })

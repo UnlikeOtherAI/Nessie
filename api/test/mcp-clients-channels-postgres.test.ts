@@ -225,7 +225,24 @@ databaseTest('paired MCP channel tools share authorization and stored state with
       assert.deepEqual(history, await browserGet(`${path}/activity/threads`))
       assert.deepEqual((await call('channel_activity_get', { endpointId, threadId: thread.id })).data,
         await browserGet(`${path}/activity?thread=${thread.id}`))
-      assert.equal((await member('channel_activity_get', { endpointId, threadId: thread.id })).data.code, 'NOT_FOUND')
+      assert.equal((await otherTeam('channel_activity_list', { endpointId })).data.code, 'NOT_FOUND')
+      assert.equal((await otherTeam('channel_activity_get', { endpointId, threadId: thread.id })).data.code, 'NOT_FOUND')
+      assert.equal((await member('channel_get', { endpointId })).data.canManage, false)
+      assert.equal((await member('channel_activity_list', { endpointId })).data.threads[0].id, thread.id)
+      assert.equal((await member('channel_activity_get', { endpointId, threadId: thread.id })).data.threadId, thread.id)
+
+      const clientsOnlyAddress = `disconnect-${randomUUID()}@example.test`
+      const clientsOnly = await prisma.mailboxConnection.create({ data: {
+        organizationId, teamId, label: 'Clients-only mailbox', address: clientsOnlyAddress, username: clientsOnlyAddress,
+        imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 587,
+        status: 'active', lastVerifiedAt: new Date(), clientsOnly: true, createdByUserId: memberId,
+      } })
+      const enrolled = await call('channel_email_add', { mailboxConnectionId: clientsOnly.id })
+      assert.equal(enrolled.failed, false, JSON.stringify(enrolled.data))
+      const disconnectEmail = { endpointId: enrolled.data.id, confirm: true }
+      assert.equal((await member('channel_disconnect', disconnectEmail)).data.code, 'NOT_FOUND')
+      assert.equal((await call('channel_disconnect', disconnectEmail)).data.disconnected, true)
+      assert.equal((await browserGet(`/api/comms/endpoints/${enrolled.data.id}`) as { status: string }).status, 'disconnected')
 
       assert.equal((await member('meta_connect_start')).data.code, 'FORBIDDEN')
       const started = await call('meta_connect_start')

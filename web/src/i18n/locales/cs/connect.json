@@ -48,6 +48,7 @@
       "<strong>Dokumenty:</strong> číst vaše znalostní prostory, psát a upravovat dokumenty a spreadsheety a požádat vás o zveřejnění jednoho z nich.",
       "<strong>Klienti:</strong> všechno, co v sekci Klienti můžete dělat vy: zákaznická schránka pro e-mail, SMS, Facebook, Instagram a chat na webu, K odeslání, kontakty a záznamy zákazníků, oslovování, newslettery, formuláře, kanály, telefonní čísla a firemní e-mailový podpis. Pár kroků vždy zůstává na vás: přihlášení na stránce poskytovatele, zadání hesla, platba, veřejné sdílení dokumentu a odpověď na schvalovací kartu."
     ],
+    "phoneVerification": "Telefonní číslo ověříte tak, že otevřete odkaz z aplikace a v Nessie zadáte kód z SMS.",
     "start": "Začněte konverzaci něčím jako „vypiš mé projekty v Nessie“."
   },
   "manage": {

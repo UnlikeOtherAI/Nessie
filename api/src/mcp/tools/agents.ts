@@ -70,7 +70,7 @@ const summary = (actor: AuthorizedActionContext, agent: AgentFields) => ({
  * MCP call is not, and the agent services check it before every change, so it
  * is prepared here from the same admission the session path uses.
  */
-const admit = async (
+export const admitMcpAgentActor = async (
   context: McpToolContext,
 ): Promise<{ actor: AuthorizedActionContext } | { code: string; error: string }> => {
   if (!context.humanAuthority) return { actor: context.actorContext }
@@ -88,7 +88,7 @@ const withAgents = async <T>(context: McpToolContext, required: 'agents_read' | 
   requireScope(context.scopes, required)
   const runtime = context.agents
   if (!runtime) return AGENTS_UNAVAILABLE
-  const admitted = await admit(context)
+  const admitted = await admitMcpAgentActor(context)
   if ('code' in admitted) return admitted
   return agentsCall(() => work(runtime, admitted.actor))
 }

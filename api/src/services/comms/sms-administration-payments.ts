@@ -5,7 +5,7 @@ import {
 } from '@nessie/team-admin'
 import { UoaBillingError } from '../uoa-billing-client.js'
 
-const requireSmsAcquisitionVisibility = async (sms: CommsSmsRuntime, numberId: string | null,
+export const requireSmsAcquisitionVisibility = async (sms: Pick<CommsSmsRuntime, 'prisma'>, numberId: string | null,
   selectedTeamId?: string) => {
   if (!numberId || !selectedTeamId) return
   const allocatedElsewhere = await sms.prisma.smsAllocation.findFirst({ where: {

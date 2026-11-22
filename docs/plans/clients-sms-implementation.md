@@ -213,14 +213,14 @@ a stale revision.
 | `nessie_clients_sms_number_routing_set` | `clients_write` | Configure carrier routing for the team’s number. |
 | `nessie_clients_sms_number_messaging_set` | `clients_write` | Set smart encoding and message validity on the carrier messaging service. |
 | `nessie_clients_sms_number_destination_set` | `clients_write` | Allow or block a destination country within verified carrier permissions. |
-| `nessie_clients_sms_number_operation_recover` | `clients_write` | Reconcile routing or release, or resume routing using the original operation ID. |
+| `nessie_clients_sms_number_operation_recover` | `clients_write` | Reconcile a submission, acquisition, legal address, routing or release using its original operation ID. Resume is available for submissions and routing. |
 | `nessie_clients_sms_inbox_access` | `clients_write` | Restore the allocator’s missing initial Inbox grant, subject to any explicit access change. |
 | `nessie_clients_sms_number_agent_candidates_list` | `clients_read` | List eligible responders for the number. |
-| `nessie_clients_sms_number_agent_set` | `clients_write` | Set or clear the text responder and optionally authorize its use of prepaid SMS credit. |
+| `nessie_clients_sms_number_agent_set` | `clients_write` | Set or clear the text responder. Authorizing use of prepaid SMS credit also requires `clients_send`. |
 | `nessie_clients_sms_number_voice_agent_set` | `clients_write` | Set the call responder or turn calling off. |
 | `nessie_clients_sms_number_owner_candidates_list` | `clients_read` | Find active team members and their UOA subjects for personal ownership. |
 | `nessie_clients_sms_number_owner_set` | `clients_write` | Set or clear the number’s personal owner. Use the active team member’s UOA subject. |
-| `nessie_clients_sms_number_prepaid_set` | `clients_write` | Set aside existing credits for incoming texts or authorize the responder to use prepaid credit. |
+| `nessie_clients_sms_number_prepaid_set` | `clients_send` | Set aside existing credits for incoming texts or authorize the responder to use prepaid credit. |
 | `nessie_clients_sms_number_prepaid_get` | `clients_read` | Check credit set aside, the outgoing grant and any unsettled incoming charges. |
 | `nessie_clients_sms_number_prepaid_reconcile` | `clients_send` | Reconcile outstanding incoming charges against provider receipts and settle confirmed charges. |
 
