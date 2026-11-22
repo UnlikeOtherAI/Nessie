@@ -54,7 +54,10 @@ const RULES = [
     + 'single blocks on a colour or an outline of its own, and goes wherever a single block does, a column included.',
   '- A picture is a pictureId from the pictures listed, or a stockId from Nessie\'s stock pictures; with neither it '
     + 'is a placeholder the person fills in.',
+  '- Every kind\'s settings are listed with email_set, and are named the same in every tool.',
   '- To take a choice back, so the block looks as it would had nobody set it, name that setting null.',
+  '- A tool result that ends "Hard to read now" names colours your change made hard to read: put them right '
+    + 'before you finish.',
   '- Then say in a sentence or two what you changed, in the language the person writes in.',
 ].join('\n')
 
