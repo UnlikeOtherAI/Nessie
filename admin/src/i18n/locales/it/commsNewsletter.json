@@ -1138,6 +1138,12 @@
         "top": "In alto",
         "middle": "Al centro",
         "bottom": "In basso"
+      },
+      "heroHeight": {
+        "sm": "Piccola",
+        "md": "Media",
+        "lg": "Grande",
+        "xl": "Molto grande"
       }
     },
     "colour": {

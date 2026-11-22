@@ -1172,6 +1172,12 @@
         "top": "Nahoře",
         "middle": "Uprostřed",
         "bottom": "Dole"
+      },
+      "heroHeight": {
+        "sm": "Malá",
+        "md": "Střední",
+        "lg": "Velká",
+        "xl": "Největší"
       }
     },
     "colour": {
