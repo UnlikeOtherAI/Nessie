@@ -389,7 +389,7 @@ export default defineNewsletterDesign({
         type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.intro, buttonLabel: w.cta,
         height: 'lg', align: 'center', shade: 'dark',
       },
-      // Two groups of three gifts: a square picture, a name and a price, two across on a phone.
+      // Small gifts four across (two on a phone): a square picture, a name and a price.
       ...group(w.g1Title),
       {
         type: 'Products', perRow: 4, phone: 'pair', items: [
@@ -420,7 +420,8 @@ export default defineNewsletterDesign({
           { type: 'Heading', text: w.deliveryTitle, level: 'h2', align: 'left' },
           {
             type: 'Table', look: 'lines', rows: [
-              { label: w.r1, value: w.r1Date }, { label: w.r2, value: w.r2Date }, { label: w.r3, value: w.r3Date, note: w.r3Note },
+              { label: w.r1, value: w.r1Date }, { label: w.r2, value: w.r2Date },
+              { label: w.r3, value: w.r3Date, note: w.r3Note },
             ],
           },
           { type: 'Feature', icon: '🎁', title: w.wrapTitle, text: w.wrap },
