@@ -71,9 +71,8 @@ try {
         assert(await destination.evaluate((node) => getComputedStyle(node).textTransform) === 'none',
           'A standalone destination is styled as a section heading')
       }
-      // Inbox and Outbox each group their conversations by lifecycle stage (#1844).
-      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 2,
-        'Inbox and Outbox must each own one Lifecycle subsection')
+      assert(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count() === 1,
+        'Inbox must own the only Lifecycle subsection')
       const lifecycle = menu.getByRole('button', { name: /^(Show|Hide) lifecycle stages$/ })
       assert(await lifecycle.getAttribute('aria-expanded') === 'false', 'People\'s stages must start collapsed')
       const inboxLifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
