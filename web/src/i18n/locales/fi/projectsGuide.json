@@ -115,7 +115,7 @@
       "Kohdassa <strong>Poista projekti</strong> valitse <strong>Poista projekti</strong> ja sitten <strong>Poista</strong>."
     ],
     "after": [
-      "Poistamista ei voi perua. Nessie kieltäytyy, kun projektissa on yhä dokumentteja tai siihen jaettuja tietokoneita, ja linkittää jokaiseen, joten mitään ei katoa vahingossa. Tiimiä peilaavaa projektia ei voi poistaa. Kun haluat vain saada sen pois tieltä, arkistoi se sen sijaan."
+      "Poistamista ei voi perua. Nessie kieltäytyy, kun projektissa on yhä dokumentteja tai siihen jaettuja tietokoneita, ja linkittää jokaiseen, joten mitään ei katoa vahingossa. Tiimiä peilaavaa projektia ei voi poistaa. Kun haluat vain saada sen pois tieltä, arkistoi se sen sijaan. Kun olet siirtänyt tai poistanut jäljellä olevat asiakirjat, yritä poistaa projekti uudelleen."
     ]
   },
   "words": {

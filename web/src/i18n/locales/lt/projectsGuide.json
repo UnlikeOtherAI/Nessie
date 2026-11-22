@@ -115,7 +115,7 @@
       "Skiltyje <strong>Ištrinti projektą</strong> pasirinkite <strong>Ištrinti projektą</strong>, tada <strong>Ištrinti</strong>."
     ],
     "after": [
-      "Ištrynimo atšaukti negalima. „Nessie“ atsisako, kol projekte dar yra dokumentų ar jam bendrinamų kompiuterių, ir nukreipia jus į kiekvieną, todėl nieko neprarandama atsitiktinai. Projekto, kuris atspindi komandą, ištrinti negalima. Kai norite tik jį nukelti į šalį, vietoj to jį archyvuokite."
+      "Ištrynimo atšaukti negalima. „Nessie“ atsisako, kol projekte dar yra dokumentų ar jam bendrinamų kompiuterių, ir nukreipia jus į kiekvieną, todėl nieko neprarandama atsitiktinai. Projekto, kuris atspindi komandą, ištrinti negalima. Kai norite tik jį nukelti į šalį, vietoj to jį archyvuokite. Perkėlę arba ištrynę likusius dokumentus, bandykite ištrinti projektą dar kartą."
     ]
   },
   "words": {

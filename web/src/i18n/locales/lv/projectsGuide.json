@@ -115,7 +115,7 @@
       "Sadaļā <strong>Dzēst projektu</strong> izvēlieties <strong>Dzēst projektu</strong>, pēc tam <strong>Dzēst</strong>."
     ],
     "after": [
-      "Dzēšanu nevar atsaukt. Nessie atsakās, kamēr projektā vēl ir dokumenti vai ar to kopīgoti datori, un saista jūs ar katru no tiem, lai nekas netiktu pazaudēts nejauši. Projektu, kas atspoguļo komandu, nevar dzēst. Ja vēlaties tikai to novietot malā, labāk to arhivējiet."
+      "Dzēšanu nevar atsaukt. Nessie atsakās, kamēr projektā vēl ir dokumenti vai ar to kopīgoti datori, un saista jūs ar katru no tiem, lai nekas netiktu pazaudēts nejauši. Projektu, kas atspoguļo komandu, nevar dzēst. Ja vēlaties tikai to novietot malā, labāk to arhivējiet. Pēc atlikušo dokumentu pārvietošanas vai dzēšanas mēģiniet dzēst projektu vēlreiz."
     ]
   },
   "words": {

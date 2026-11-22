@@ -115,7 +115,7 @@
       "Pod <strong>Izbriši projekt</strong> izberite <strong>Izbriši projekt</strong>, nato <strong>Izbriši</strong>."
     ],
     "after": [
-      "Brisanja ni mogoče razveljaviti. Nessie zavrne, dokler projekt še vsebuje dokumente ali so mu deljeni računalniki, in vas poveže z vsakim, zato se nič ne izgubi po naključju. Projekta, ki zrcali ekipo, ni mogoče izbrisati. Če ga želite samo odstraniti s poti, ga raje arhivirajte."
+      "Brisanja ni mogoče razveljaviti. Nessie zavrne, dokler projekt še vsebuje dokumente ali so mu deljeni računalniki, in vas poveže z vsakim, zato se nič ne izgubi po naključju. Projekta, ki zrcali ekipo, ni mogoče izbrisati. Če ga želite samo odstraniti s poti, ga raje arhivirajte. Ko premaknete ali izbrišete preostale dokumente, poskusite znova izbrisati projekt."
     ]
   },
   "words": {
