@@ -3,13 +3,14 @@ import test from 'node:test'
 
 import {
   NEWSLETTER_ACTIVITY_EVENT,
+  NEWSLETTER_EMPTY_BRAND,
   NewsletterAgentsResponseSchema,
   NewsletterRecordStandingSchema,
   NewsletterSendersResponseSchema,
   NewsletterSettingsSchema,
 } from '@nessie/schemas'
 
-import { newsletterWorld, ROOT, sentCampaign, type NewsletterWorld } from './newsletter-fixture.js'
+import { newsletterWorld, picturesFolder, PNG, ROOT, sentCampaign, type NewsletterWorld } from './newsletter-fixture.js'
 
 /**
  * What a team's newsletters share, and what its pickers offer
@@ -25,7 +26,10 @@ const settings = async (f: NewsletterWorld) =>
 
 dbTest('settings are the team’s: the footer’s address and who follows up, by default and by list', async (t) => {
   const f = await newsletterWorld(t)
-  const blank = { challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '' }
+  const blank = {
+    brand: NEWSLETTER_EMPTY_BRAND, challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null,
+    postalAddress: '',
+  }
   assert.deepEqual(await settings(f), blank)
 
   const juno = await f.agent('Juno'); const mira = await f.agent('Mira')
@@ -80,6 +84,64 @@ dbTest('settings are the team’s: the footer’s address and who follows up, by
   assert.equal(audit.length, 6)
   // Which settings changed, never the words: a postal address is the team's own.
   assert.ok(!JSON.stringify(audit).includes('Praha'))
+})
+
+dbTest('the brand is the team’s: its industry, its own pictures from its pictures folder, and its pages', async (t) => {
+  const f = await newsletterWorld(t)
+  const documents = await picturesFolder(f)
+  const second = await documents.file('shop.png', 'image/png', PNG)
+  const put = (payload: unknown) => f.send('PUT', `${ROOT}/settings`, payload)
+
+  // Before a folder is chosen, no picture is the team's to name.
+  const early = await put({ brand: { ownPictures: { 'hero-1': documents.picture.pageId } } })
+  assert.equal(early.statusCode, 409, early.body); assert.equal(early.json().error.code, 'NEWSLETTER_PICTURE_UNAVAILABLE')
+  assert.deepEqual(early.json().error.details, { pictureIds: [documents.picture.pageId] })
+  // The folder and the pictures in it are one write: the pictures are checked against the folder it leaves.
+  const saved = await put({
+    picturesFolder: { pageId: documents.folder.id, spaceId: documents.space.id },
+    brand: {
+      industry: 'food',
+      ownPictures: { 'hero-1': documents.picture.pageId, 'item-2': second.pageId },
+      socialLinks: [{ network: 'instagram', url: 'https://instagram.com/acme' }, { network: 'x', url: '' }],
+    },
+  })
+  assert.equal(saved.statusCode, 200, saved.body)
+  const brand = {
+    industry: 'food', ownPictures: { 'hero-1': documents.picture.pageId, 'item-2': second.pageId },
+    socialLinks: [{ network: 'instagram', url: 'https://instagram.com/acme' }],
+  }
+  assert.deepEqual(NewsletterSettingsSchema.parse(saved.json().data).brand, brand)
+
+  // Each part named is replaced whole; the parts not named stay.
+  assert.deepEqual((await put({ brand: { industry: null } })).json().data.brand, { ...brand, industry: null })
+  assert.deepEqual((await put({ brand: { industry: 'travel', socialLinks: [] } })).json().data.brand,
+    { ...brand, industry: 'travel', socialLinks: [] })
+  for (const [payload, status, code] of [
+    [{ brand: { ownPictures: { 'hero-1': '6f0f3f0e-0000-4000-8000-000000000002' } } }, 409, 'NEWSLETTER_PICTURE_UNAVAILABLE'],
+    [{ brand: { ownPictures: { 'hero-1': documents.folder.id } } }, 409, 'NEWSLETTER_PICTURE_UNAVAILABLE'],
+    [{ brand: { industry: 'space' } }, 400, 'VALIDATION_ERROR'],
+    [{ brand: { ownPictures: { 'hero-9': documents.picture.pageId } } }, 400, 'VALIDATION_ERROR'],
+    [{ brand: { socialLinks: [{ network: 'x', url: 'javascript:alert(1)' }] } }, 400, 'VALIDATION_ERROR'],
+    [{ brand: { colour: '#ffffff' } }, 400, 'VALIDATION_ERROR'],
+  ] as const) {
+    const refused = await put(payload)
+    assert.deepEqual([refused.statusCode, refused.json().error.code], [status, code], JSON.stringify(payload))
+  }
+  assert.deepEqual((await settings(f)).brand.ownPictures, brand.ownPictures, 'a refused write changes nothing')
+
+  // A picture that has left the folder since is left out of what is read; the rest of the brand stays.
+  await f.prisma.knowledgePage.update({ where: { id: second.pageId }, data: { deletedAt: new Date() } })
+  assert.deepEqual((await settings(f)).brand, { industry: 'travel', ownPictures: { 'hero-1': documents.picture.pageId }, socialLinks: [] })
+  // Another team has its own brand, and cannot name this team's pictures.
+  f.as(f.seed.outsider.id)
+  assert.deepEqual((await settings(f)).brand, NEWSLETTER_EMPTY_BRAND)
+  assert.equal((await put({ brand: { ownPictures: { 'hero-1': documents.picture.pageId } } })).statusCode, 409)
+  f.as(f.seed.manager.id)
+  const audit = await f.prisma.auditLog.findMany({
+    where: { action: 'comms.newsletter.settings_updated', resourceId: f.seed.teamA }, select: { metadata: true },
+  })
+  assert.ok(audit.some((row) => JSON.stringify(row.metadata).includes('"brand"')))
+  assert.ok(!JSON.stringify(audit).includes('instagram.com'), 'which settings changed, never what they say')
 })
 
 dbTest('an agent follows up only when the Clients channel picker would offer it', async (t) => {

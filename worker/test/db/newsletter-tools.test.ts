@@ -241,6 +241,30 @@ runDatabaseTest('a person\'s agent prepares a draft: start it, address it, write
   ] }), refusedWith(/^Not written: /))
   assert.equal((await contentOf(prisma, campaignId)).revision, 1, 'no refused write reached the email')
 
+  // An element's picture is one of the team's newsletter pictures too, at any depth: a hero in a card, a
+  // gallery's, a grid's items. A stock picture is Nessie's own and is not asked of the folder.
+  const elements = idOf(await call(context, 'newsletter_campaign_create', { name: 'Elements', listId: team.listId }))
+  const withElements = await call(context, 'newsletter_content_set', { campaignId: elements, baseRevision: 0, blocks: [
+    { type: 'Card', background: '#f3ead8', blocks: [{ type: 'Hero', pictureId: team.beans, heading: 'New beans', alt: 'Beans' }] },
+    { type: 'Gallery', pictures: [{ pictureId: team.beans, alt: 'Beans' }, { stockId: 'food/item-2', alt: 'A cup' }] },
+    { type: 'Products', items: [{ pictureId: team.beans, name: 'Huila', price: '12' }] },
+  ] })
+  assert.equal(revisionOf(withElements), 1)
+  const [card, gallery, grid] = (await contentOf(prisma, elements)).document.content
+  assert.ok(card?.type === 'Card' && card.props.blocks[0]?.type === 'Hero' && card.props.blocks[0].props.pictureId === team.beans)
+  assert.ok(gallery?.type === 'Gallery')
+  assert.deepEqual(gallery.props.pictures.map((picture) => picture.pictureId ?? picture.stockId), [team.beans, null])
+  assert.equal(gallery.props.pictures[1]?.stockId, 'food/item-2')
+  assert.ok(grid?.type === 'Products' && grid.props.items[0]?.pictureId === team.beans)
+  for (const blocks of [
+    [{ type: 'Hero', pictureId: team.outside }],
+    [{ type: 'Card', blocks: [{ type: 'Gallery', pictures: [{ pictureId: team.outside }] }] }],
+    [{ type: 'Products', items: [{ pictureId: team.outside, name: 'Elsewhere' }] }],
+  ]) {
+    await assert.rejects(call(context, 'newsletter_content_set', { campaignId: elements, baseRevision: 1, blocks }),
+      refusedWith(/^Not written: .*is not one of the pictures listed/))
+  }
+
   const saved = await call(context, 'newsletter_template_save', { campaignId, name: 'House style' })
   const templateId = /templateId=([0-9a-f-]{36})/.exec(saved)?.[1] ?? assert.fail(saved)
   assert.match(await call(context, 'newsletter_template_list'), new RegExp(`"House style" \\(templateId=${templateId}\\)`))
