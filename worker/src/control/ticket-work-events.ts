@@ -7,6 +7,7 @@ import {
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
   TaskEventAuthorshipSchema,
+  readTicketReference,
   computeLineDiff,
   renderLineDiffHunks,
   textToLines,
@@ -14,6 +15,7 @@ import {
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
 import { taskDetailSha256 } from '@nessie/team-admin'
+import { ticketReferenceNote } from '../run/ticket-reference.js'
 
 /**
  * One event as a `ticket.work` kickoff tells it, and as its thread row names it
@@ -38,7 +40,7 @@ const FREE_TEXT_MAX_CHARS = 8_000
 
 type Author = { name: string; trusted: boolean; why: string | null }
 
-export type DescribedWakeEvent = TicketWorkKickoffEvent & { summary: string }
+export type DescribedWakeEvent = TicketWorkKickoffEvent & { summary: string; replyRootMessageId?: string }
 
 export type WakeEventSource =
   | { kind: 'task_event'; taskEventId: string }
@@ -127,7 +129,7 @@ const columnName = async (loader: Loader, columnId: string | null): Promise<stri
   return column ? `${boardColumnDisplayName(column)} (${column.category})` : 'a column that no longer exists'
 }
 
-type Described = { text: string; summary: string }
+type Described = Pick<DescribedWakeEvent, 'text' | 'summary' | 'replyRootMessageId'>
 
 const describeTaskEvent = async (
   loader: Loader,
@@ -268,13 +270,18 @@ const describeThreadMessage = async (
 ): Promise<Described> => {
   const message = await loader.prisma.message.findUnique({
     where: { id: messageId },
-    select: { content: true, userId: true, deletedAt: true },
+    select: { content: true, userId: true, deletedAt: true, metadata: true, rootMessageId: true },
   })
   if (!message?.userId || message.deletedAt) {
     return { text: 'Someone wrote in this thread, and the message has since been deleted.', summary: 'a message in this thread' }
   }
   const author = await personAuthor(loader, message.userId)
-  return { text: quoted(author, 'wrote in this thread', message.content, false), summary: `${author.name} wrote in this thread` }
+  const selection = ticketReferenceNote(message.metadata, message.content.slice(0, FREE_TEXT_MAX_CHARS))
+  const content = selection ? `${selection}\n${message.content}` : message.content
+  return { text: quoted(author, 'wrote in this thread', content, false), summary: `${author.name} wrote in this thread`,
+    ...(message.rootMessageId && readTicketReference(message.metadata)
+      ? { replyRootMessageId: message.rootMessageId } : {}),
+  }
 }
 
 /**
@@ -329,7 +336,7 @@ export const describeWakeEvent = async (
   const loader = { prisma, organizationId: input.organizationId, projectId: input.projectId,
     ownerOrigin: input.ownerOrigin, ownerPeople: input.ownerPeople }
   const { source } = input
-  const described = source.kind === 'described'
+  const described: Described = source.kind === 'described'
     ? { text: source.text, summary: source.summary }
     : source.kind === 'thread_message'
       ? await describeThreadMessage(loader, source.messageId)
@@ -357,8 +364,7 @@ export const describeWakeEvent = async (
   return {
     reason: input.reason,
     at: input.at.toISOString(),
-    text: described.text,
-    summary: described.summary,
+    ...described,
     ...(origin ? { source: origin } : {}),
     ...(by ? { by } : {}),
   }

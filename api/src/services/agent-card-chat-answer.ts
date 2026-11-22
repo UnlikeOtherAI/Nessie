@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client'
 import { isOneOnOneAgentRoom } from '@nessie/runtime'
-import { AgentCardSpecSchema, type AgentCardSpec } from '@nessie/schemas'
+import { AgentCardSpecSchema, type AgentCardSpec, type AuthorizedActionContext } from '@nessie/schemas'
 import { findTicketWorkThread } from '@nessie/team-admin'
 
 import { claimOpenAgentCard, resumeRunWaitingOnCard } from './agent-card-claim.js'
@@ -58,6 +58,7 @@ export const answerWaitingCardInChat = async (
       type: string
     }
     channelAgents: readonly { id: string }[]
+    reader?: AuthorizedActionContext
     messageId: string
     threadId: string
     userId: string
@@ -120,7 +121,7 @@ export const answerWaitingCardInChat = async (
       responseMessageId: input.messageId,
       status,
     })
-    if (claimed && (await resumeRunWaitingOnCard(tx, card, input.userId)) === null) {
+    if (claimed && (await resumeRunWaitingOnCard(tx, card, input.userId, input.reader)) === null) {
       throw new ResumeRollback('invalid_resume_state')
     }
     await tx.$executeRaw(Prisma.sql`RELEASE SAVEPOINT agent_card_chat_answer`)

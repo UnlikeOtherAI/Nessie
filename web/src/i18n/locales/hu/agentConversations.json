@@ -37,6 +37,16 @@
       "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
     ]
   },
+  "mentionTeammate": {
+    "title": "Még nem csatlakozott csapattag megemlítése",
+    "intro": "A csatornára írt bejegyzésben vagy egy szálra adott válaszban írja be a @ jelet, válassza ki a csapattagot, majd kattintson a Küldés gombra. Ha az illető nem tagja a csatornának, a Nessie egy csak Ön által látható kártyát jelenít meg, nyilvános csatornán is. Bármelyik lehetőséget választja, az eredeti üzenet ott jelenik meg, ahová írta.",
+    "choices": [
+      "A <strong>Közzététel és közvetlen üzenet küldése</strong> a beírt szöveg egy példányát külön, négyszemközti beszélgetésben is elküldi. Az illető nem lesz csatornatag, és sem fájlokat, sem csatornaelőzményeket nem kap.",
+      "A <strong>Hozzáadás a csatornához és közzététel</strong> tagként hozzáadja az illetőt, ha Önnek van erre jogosultsága. Így olvashatja a csatornát és láthatja az említést.",
+      "A <strong>Közzététel csak a csatornán</strong> esetén az illető a csatornán kívül marad. Ez a választás nem küld közvetlen üzenetet vagy külön értesítést a @-említésről. A kötelező csapatközleményekre és a szükséges visszaigazolásokra saját értesítési szabályok vonatkoznak."
+    ],
+    "cancel": "A szerkesztés folytatásához választás előtt zárja be a kártyát, nyomja meg az Escape billentyűt vagy lépjen vissza. A piszkozat és a mellékletek megmaradnak."
+  },
   "webhooks": {
     "title": "Riasztások küldése más eszközökből",
     "intro": "Adjon egy eszköznek, például a monitorozó rendszerének, egy build szervernek vagy egy szkriptnek saját címet egy csatornában. Minden, amit oda küld, üzenetként jelenik meg a csatornában az Ön által választott néven.",
@@ -133,11 +143,28 @@
     "title": "Az ügynök megjelenésének módosítása",
     "text": "A beszélgetésben kérd meg az ügynököt, hogy változtassa meg az avatárját. Válassz stílust a portré elkészítéséhez, vagy tartsd meg az alapértelmezett ikont. A személyi asszisztensed portréját csak te láthatod."
   },
+  "results": {
+    "title": "Találatok használata a beszélgetésben",
+    "items": [
+      "A jegylistában válassza a <strong>Jegyek összehasonlítása</strong> lehetőséget. Szűrje vagy rendezze a listát, és jelölje be a fontos jegyeket. Az eredeti jegylista beszélgetésszálában megoszthatja a kiválasztott jegyeket, vagy kérheti az ügynöktől a prioritások összehasonlítását. Ha van jogosultsága, új prioritást választhat és menthet.",
+      "A Deep Water kutatási vázlatában nyissa meg a <strong>Kutatási tervek összehasonlítása</strong> lehetőséget. Váltson tervet, és módosítsa a fejezeteket vagy a dátumtartományt. Minden terv megőrzi a módosításait. Indítsa el a kiválasztott tervet, vagy kérjen más megközelítést.",
+      "Kérje a dokumentumok, e-mailek vagy CRM-rekordok listáját. Egy sorra kattintva megnyílik az előnézet a beszélgetés fölött. Zárja be az előnézetet, hogy ugyanarra az oldalra térjen vissza, vagy nyissa meg a teljes rekordot. Csak az elérhető elemeket látja.",
+      "Nyissa meg a kérdésmezőt egy webes találatnál, vagy válasszon időszakot egy ezt támogató diagramon. Több időszakhoz válassza ki az utolsót. Legfeljebb hét egymást követő időszakot jelölhet ki. Írja be a kérdést, és küldje el a kiválasztott elemmel együtt a válaszszálba.",
+      "Új webes találati oldal megnyitása egy fizetős keresésnek számít. Ha az oldal egyik találatáról kérdez, a Nessie újra ellenőrzi a hozzáférését, és az ügynök a kiválasztott találat alapján válaszol. A kérdésért nem számítanak fel újabb keresési díjat.",
+      "Az eredményoldal megnyitása után 15 perccel frissíteni kell a találatot, ha kérdezni szeretne róla. A kérdése a mezőben marad. A <strong>Keresés frissítése</strong> gombbal egy újabb fizetős keresést engedélyez. Nézze át a kapott találatot és az esetleges változásokat, majd a <strong>Megerősítés és kérdés küldése</strong> gombbal küldje el a kérdést. Ha a találat eltűnt, válasszon másikat, és használja a már megírt kérdést."
+    ]
+  },
   "cards": {
     "title": "Kártyák és biztonságos bevitel",
     "items": [
       "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
-      "Ha egy kártya gombját megnyomja, az a beszélgetésbe Öntől származó szokásos üzenetként íródik be, így mindenki láthatja, mit döntöttek el és ki döntött.",
+      "Válasszon egy lehetőséget a beszélgetésben megjelenő fehér kártyán. Egyes kártyákon több lehetőséget is megjelölhet. A válasz elküldése után a beszélgetésben látható, hogy ki válaszolt.",
+      "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
+      "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",
+      "A régebbi üzenetek szövege továbbra is kereshető, akkor is, ha a kártyák gombjai már nem érhetők el.",
+      "Ugyanabban a beszélgetésben rákérdezhet egy korábbi döntésre. Az ügynök újra megnyithatja azokat a kártyaadatokat, amelyek olvasására jogosult.",
+      "Az üzenetmező fölött a <strong>Válaszra vár</strong> jelzésnél megjelenik egy megválaszolható kártya. Válaszoljon ott, vagy nyissa meg az eredeti üzenetet.",
+      "A kártya készítése közben láthatóvá válhat a címe és egy részlete. A gombokat a közzététel után használhatja. Ha az állapot a kártyát közzétevő futtatásra hivatkozik, kattintson rá az ügynök gondolatmenetének megtekintéséhez.",
       "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
       "Ha egy ügynök nem tud megnyitni valamit, mert fiók kell hozzá, például egy privát tárolóban lévő fájl hivatkozását, egy kártyán felajánlja a kapcsolódást. Válassza ki az alkalmazást, és jelentkezzen be közvetlenül a kártyán; csak Ön használhatja. Ha a kérésének szüksége van erre a kapcsolatra, az ügynök folytatja, amint a kapcsolat működik.",
       "A kártya a Nessie által készített vagy ellenőrzött alkalmazásokat, a szervezete saját alkalmazásait és a már összekapcsolt alkalmazásokat javasolja. Olyan alkalmazást, amelyet a Nessie nem ellenőrzött, csak akkor javasol, ha maga a szolgáltatás készítője teszi közzé, és az ügynök elmondja Önnek, hogy a Nessie nem ellenőrizte.",

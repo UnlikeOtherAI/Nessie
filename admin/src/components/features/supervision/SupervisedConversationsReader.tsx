@@ -91,7 +91,7 @@ const ConversationFeed = ({ member, conversation }: {
             </div>
           ) : null}
           <ChannelMessageFeed follow={false} scopeKey={conversation.threadId}
-            readOnly authorIdentities={identities}
+            projectedReceipt readOnly authorIdentities={identities}
             channelId={null}
             agentById={noAgents} agentMap={noAgents}
             editingContent="" editingMessageId={null}

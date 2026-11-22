@@ -116,13 +116,14 @@ export const useAddChannelMember = () => {
 }
 
 export type ChannelMentionAudience = {
+  unavailable?: true
   outsiderUserIds: string[]
   viewerCanAddMembers: boolean
 }
 
 /**
  * Asked at send time, never cached: which of the people a draft @mentions
- * cannot read this channel, and whether the author may add them. The answer
+ * have not joined this channel, and whether the author may add them. The answer
  * belongs to the moment of sending — membership can change between two sends.
  */
 export const useChannelMentionAudienceCheck = () => {

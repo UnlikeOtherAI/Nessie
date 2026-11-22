@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Pendiente de tu respuesta",
+    "answer": "Responder aquí",
+    "collapse": "Ocultar formulario",
+    "jump": "Ir al mensaje"
+  },
+  "referenceList": {
+    "documents": "Documentos",
+    "email": "Correos",
+    "crm": "Registros del CRM",
+    "empty": "No hay registros para mostrar.",
+    "unavailable": "Esta información no está disponible.",
+    "untitled": "Sin título"
+  },
   "compose": {
     "close": "Cerrar mensaje nuevo",
     "chooseRecipient": "Elige al menos un destinatario.",
@@ -266,6 +280,7 @@
     "restart": "Reiniciar"
   },
   "thinking": {
+    "preparingCard": "Preparando una tarjeta…",
     "status": {
       "checking_completion": "Comprobando que la respuesta esté completa…",
       "continuing": "Continuando con el trabajo solicitado…"
@@ -319,6 +334,33 @@
     "loadFailed": "No se pudo cargar el ticket.",
     "retry": "Reintentar",
     "dismiss": "Cerrar"
+  },
+  "ticketTriage": {
+    "priorityFor": "Prioridad de {{title}}",
+    "changed": "Prioridad actual: {{current}}. Tu elección: {{intended}}.",
+    "applyLatest": "Aplicar al ticket actualizado",
+    "saveFailed": "No se pudo guardar la prioridad. Vuelve a intentarlo.",
+    "sent": "Enviado",
+    "sendFailed": "No se pudieron enviar los tickets. Revisa la lista y vuelve a intentarlo.",
+    "compareTickets": "Comparar tickets",
+    "filter": "Filtrar por título",
+    "sort": "Ordenar tickets",
+    "original": "Orden original",
+    "byTitle": "Título",
+    "onlySelected": "Solo seleccionados",
+    "noMatches": "Ningún ticket coincide.",
+    "select": "Seleccionar {{title}}",
+    "selected": "Seleccionados: {{count}}",
+    "action": {
+      "explain": "Explicar prioridad",
+      "compare": "Comparar prioridades",
+      "send": "Enviar selección"
+    },
+    "message": {
+      "explain": "¿Por qué tiene esta prioridad el ticket {{ids}}?",
+      "compare": "¿Cómo se comparan las prioridades de estos tickets? {{ids}}",
+      "send": "Mi selección: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
@@ -530,6 +572,8 @@
       "actionError": "No se pudo modificar la llamada."
     },
     "agentCard": {
+      "loadFailed": "No se pudo cargar la tarjeta.",
+      "unavailable": "Esta tarjeta no está disponible.",
       "portrait": {
         "selfQuestion": "¿Qué aspecto te gustaría que tuviera?",
         "agentQuestion": "¿Qué aspecto debería tener {{name}}?",
@@ -832,6 +876,25 @@
       "retry": "Reintentar",
       "loadingDraft": "Cargando borrador…"
     },
+    "investigate": {
+      "refreshCost": "Estos resultados han caducado. Al actualizarlos se hará otra búsqueda de pago en la web.",
+      "refreshSearch": "Actualizar búsqueda",
+      "resultConfirmed": "Este resultado sigue en la página.",
+      "resultChanged": "Este resultado ha cambiado. Revísalo antes de enviar tu pregunta.",
+      "resultGone": "«{{title}}» ya no aparece en esta página. Elige otro resultado para hacer tu pregunta.",
+      "confirmAsk": "Confirmar y preguntar",
+      "refreshFailed": "No se han podido actualizar los resultados. Tu pregunta sigue aquí.",
+      "about": "Preguntar sobre este resultado",
+      "aboutTitle": "Preguntar sobre «{{title}}»",
+      "question": "Tu pregunta",
+      "why": "¿Por qué esta selección?",
+      "ask": "Preguntar",
+      "sent": "Pregunta enviada al hilo.",
+      "failed": "No se pudo enviar tu pregunta. Vuelve a abrir la fuente e inténtalo de nuevo.",
+      "period": "Preguntar sobre un periodo del gráfico",
+      "through": "Hasta",
+      "selectedPeriod": "Periodo del gráfico: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "No hay resultados en esta página.",
       "related": "Relacionados",
@@ -967,20 +1030,23 @@
     "shareThisReply": "Compartir esta respuesta",
     "alwaysAllowHere": "Permitir siempre aquí",
     "mentionInvite": {
-      "title_one": "¿Invitar a {{names}} a #{{channel}}?",
-      "title_other": "¿Invitarles a #{{channel}}?",
-      "body_one": "{{names}} no está en #{{channel}} y no puede verlo. Al invitarle, tendrá acceso al canal y a su historial.",
-      "body_other": "{{names}} no están en #{{channel}} y no pueden verlo. Al invitarles, tendrán acceso al canal y a su historial.",
-      "withoutInvite": "Si envías sin invitarles, no recibirán una notificación ni verán el mensaje.",
-      "refusal": "No puedes añadir personas a este canal. Pídele a un miembro que las invite.",
+      "title": "Destinatarios del mensaje",
+      "question": "¿Cómo quieres enviar esta mención?",
+      "membership": "Fuera de #{{channel}}: {{names}}",
+      "direct": "Publicar y enviar un mensaje directo",
+      "directDetail": "Publica aquí y envía a cada persona solo el texto por mensaje directo. Los archivos se quedan aquí y el acceso al canal no cambia.",
+      "invite": "Añadir al canal y publicar",
+      "inviteDetail": "Da acceso al historial del canal a las personas mencionadas, publica aquí y envíales una notificación.",
+      "channel": "Publicar solo en el canal",
+      "channelDetail": "Publica aquí sin añadir a nadie. Las personas que no pertenecen al canal no recibirán una notificación por la mención.",
       "cancel": "Cancelar",
-      "sendWithout": "Enviar sin invitar",
-      "inviting": "Invitando…",
-      "inviteAndSend": "Invitar y enviar",
-      "checkError": "No se pudo comprobar quién puede ver esta conversación. Inténtalo de nuevo.",
-      "addFailed": "No se pudo añadir a {{names}}. Inténtalo de nuevo o envía sin invitar.",
-      "title_few": "¿Invitar a {{names}} a #{{channel}}?",
-      "body_few": "{{names}} no están en #{{channel}} y no pueden verlo. Al invitarlos, tendrán acceso al canal y a su historial."
+      "ambiguous": "Elige a la persona en el menú @. Hay más de una persona con ese nombre en el equipo.",
+      "checkError": "No se pudo comprobar quién pertenece al canal. Inténtalo de nuevo.",
+      "addFailed": "El mensaje aún no se ha publicado. Falta añadir a: {{names}}. Vuelve a elegir «Añadir al canal y publicar».",
+      "unavailable": "Una persona mencionada ya no está disponible en este equipo. Actualiza la mención antes de enviar.",
+      "announcement": "Esta publicación también se notificará al equipo como anuncio del canal.",
+      "stopRetrying": "Dejar de reintentar los mensajes directos",
+      "directFailed": "El mensaje se ha publicado aquí. La entrega del mensaje directo está sin confirmar. Reintenta el envío sin duplicar la publicación."
     },
     "documentRef": {
       "open": "Abrir documento",

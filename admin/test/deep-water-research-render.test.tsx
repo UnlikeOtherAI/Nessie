@@ -79,6 +79,10 @@ test('a blocked delivery names its remedy, and only the requester gets Retry imp
   }))
   assert.match(own.body.textContent ?? '', /Retry import puts it back/)
   assert.ok(texts(own, 'button').includes('Retry import'))
+  const receipt = render(createElement(ResearchRunOutcome, {
+    meUserId: REQUESTER, onStartAgain: null, projectedReceipt: true, run: blocked(true), shownIn: 'its_conversation',
+  }))
+  assert.equal(texts(receipt, 'button').includes('Retry import'), false)
   // Someone else in the room reads what happened, never a remedy that is not theirs.
   const theirs = render(createElement(ResearchRunOutcome, {
     meUserId: COLLEAGUE, onStartAgain: null, run: blocked(false), shownIn: 'its_conversation',

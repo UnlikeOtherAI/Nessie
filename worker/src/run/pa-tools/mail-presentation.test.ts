@@ -6,6 +6,7 @@ import { MailComposeCardRecordSchema } from '@nessie/schemas'
 import { ConnectedMailPresentationError } from '@nessie/team-admin'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
+import { createCardPreviewRecorder } from '../execute/card-preview.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { postGmailDraftDoorway } from './gmail-tools.js'
 import { runMailPresentTool, runMailboxComposeTool } from './mail-presentation.js'
@@ -41,7 +42,8 @@ const makeContext = (
     gmailTeamId?: string } = {},
 ) => {
   const messageCreates: CapturedCreate[] = []
-  const cardCreates: Array<{ data: { spec: MailboxComposeCard; mailCompose?: Record<string, unknown> } }> = []
+  const cardCreates: Array<{ data: { id?: string; spec: MailboxComposeCard;
+    mailCompose?: Record<string, unknown> } }> = []
   const draftMessageUpdates: Array<{ where: { id: string }; data: { messageId: string } }> = []
   const events: Array<{ event: string; data: Record<string, unknown> }> = []
   const mailbox = { address: 'owner@example.test', createdByUserId: IDS.user, id: IDS.account,
@@ -58,7 +60,7 @@ const makeContext = (
   const prisma: PrismaClient = {
     $transaction: async (work: (tx: PrismaClient) => Promise<unknown>) => work(prisma),
     agentCard: { create: async (input: typeof cardCreates[number]) => {
-      cardCreates.push(input); return { id: IDS.message }
+      cardCreates.push(input); return { id: input.data.id ?? IDS.message }
     } },
     ...mailboxDelegates,
     commsConnection: { findFirst: async (query: { where: Record<string, unknown> }) => {
@@ -401,6 +403,43 @@ test('RFC-only composition retains its exact header without requiring an IMAP UI
   assert.deepEqual(cardCreates[0]!.data.mailCompose, {
     source: 'mailbox', accountId: IDS.account, inReplyTo: '<original@example.test>',
   })
+})
+
+test('card_post streams only safe display fields before reserving that same card in the message transaction', async () => {
+  const { cardCreates, context } = makeContext()
+  const frames: Array<{ cardId: string; phase: string; committed: boolean }> = []
+  context.toolCallId = 'call-1'
+  const recorder = createCardPreviewRecorder({ isRestricted: () => false, runId: IDS.run,
+    publish: async (event) => {
+      frames.push({ cardId: event.cardId, phase: event.preview.phase, committed: cardCreates.length > 0 })
+    } })
+  context.runContext!.cardPreviews = recorder
+  await recorder.start(context.toolCallId)
+  await runCardPostTool(context, { card: { schemaVersion: 1, title: 'Review estimates',
+    blocks: [{ type: 'text', markdown: 'Three replies received.' }],
+    actions: [{ key: 'ok', label: 'Done', style: 'primary', submits: false }] }, respondents: 'thread' })
+  const cardId = cardCreates[0]!.data.id
+  assert.ok(cardId)
+  assert.deepEqual(frames, [
+    { cardId, phase: 'preparing', committed: false },
+    { cardId, phase: 'display', committed: false },
+    { cardId, phase: 'closed', committed: true },
+  ])
+})
+
+test('a rejected recipient closes the skeleton before any display fields or card row appear', async () => {
+  const { cardCreates, context } = makeContext()
+  const phases: string[] = []
+  context.toolCallId = 'call-2'
+  context.runContext!.cardPreviews = createCardPreviewRecorder({
+    isRestricted: () => false, runId: IDS.run, publish: async (frame) => { phases.push(frame.preview.phase) },
+  })
+  await assert.rejects(runCardPostTool(context, { respondents: 'requester', card: {
+    schemaVersion: 1, title: 'Review estimates', blocks: [{ type: 'text', markdown: 'Private draft.' }],
+    actions: [{ key: 'ok', label: 'Done', style: 'primary', submits: false }],
+  } }), /no requesting person/)
+  assert.deepEqual(phases, ['preparing', 'closed'])
+  assert.equal(cardCreates.length, 0)
 })
 
 test('generic model cards cannot acquire canonical mail send authority from tool input', async () => {

@@ -18,8 +18,10 @@ import { TaskDialog } from '../projects/kanban/TaskDialog'
  */
 export const TicketDialogOverChat = ({
   onClose,
+  readOnly = false,
   taskId,
 }: {
+  readOnly?: boolean
   onClose: () => void
   taskId: string
 }) => {
@@ -47,6 +49,7 @@ export const TicketDialogOverChat = ({
 
   return (
     <TaskDialog
+      readOnly={readOnly}
       boardId={task?.boardPlacement?.boardId}
       onClose={onClose}
       open={task !== null}

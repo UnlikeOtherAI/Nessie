@@ -68,6 +68,18 @@ export {
  * Design: docs/plans/2026-09-01-agent-chat-cards.md
  */
 
+export function agentCardFieldIsVisible(
+  block: { type: string; showWhen?: { field: string; equals: string | boolean } },
+  values: Record<string, unknown>,
+): boolean {
+  if (block.type !== 'input' || !block.showWhen) return true
+  const source = block.showWhen.field
+  const value = Object.hasOwn(values, source) ? values[source] : undefined
+  // A checkbox without a default starts unchecked and has no stored value until toggled.
+  if (value === undefined && block.showWhen.equals === false) return true
+  return (typeof value === 'string' ? value.trim() : value) === block.showWhen.equals
+}
+
 export const AGENT_CARD_MAX_BLOCKS = 12
 export const AGENT_CARD_MAX_ACTIONS = 4
 export const AGENT_CARD_MAX_FIELDS = 12
@@ -190,6 +202,9 @@ const InputBlockSchema = z
     type: z.literal('input'),
     key: AgentCardKeySchema,
     label: z.string().trim().min(1).max(80),
+    showWhen: z.object({
+      field: AgentCardKeySchema, equals: z.union([z.boolean(), z.string().trim().min(1).max(120)]),
+    }).strict().optional(),
     input: AgentCardInputKindSchema,
     maxLength: z.number().int().min(1).max(AGENT_CARD_MAX_INPUT_CHARS).optional(),
     required: z.boolean().optional(),
@@ -297,6 +312,18 @@ export const AgentCardSpecSchema = z
     const fieldKeys = spec.blocks.flatMap((block) =>
       block.type === 'input' || block.type === 'choice' || block.type === 'secret' ? [block.key] : [],
     )
+    for (const [index, block] of spec.blocks.entries()) {
+      if (block.type !== 'input' || !block.showWhen) continue
+      const { field, equals } = block.showWhen
+      const source = spec.blocks.slice(0, index)
+        .find(candidate => candidate.type === 'input' && candidate.key === field)
+      const valid = source?.type === 'input' && !source.showWhen && (
+        (source.input === 'checkbox' && typeof equals === 'boolean')
+        || (source.input === 'select' && source.options?.some(option => option.value === equals))
+      )
+      if (!valid) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['blocks', index, 'showWhen'],
+        message: 'Choose a value from a preceding, unconditional checkbox or select.' })
+    }
     const duplicateFields = collectDuplicates(fieldKeys)
     if (duplicateFields.length > 0) {
       ctx.addIssue({
@@ -373,9 +400,32 @@ export const PreparedCardExecutionSchema = z
   .strict()
 export type PreparedCardExecution = z.infer<typeof PreparedCardExecutionSchema>
 
+// The model can describe a common choice once. Expansion goes through exactly
+// the same validation, posting, respondent and receipt paths as a full card.
+const ChoiceMacroSchema = z.object({
+  macro: z.literal('choice.v1'),
+  title: z.string(),
+  message: z.string().optional(),
+  options: z.array(z.string()).min(2).max(12),
+  submit: z.string(),
+  multiple: z.boolean().optional(),
+}).strict().transform(({ title, message, options, submit, multiple }) => ({
+  schemaVersion: 1, title, ...(message === undefined ? {} : { message }),
+  blocks: [{ type: 'choice', key: 'answer', label: title, mode: multiple ? 'multiple' : 'single',
+    options: options.map(label => ({ value: label, label })) }],
+  actions: [{ key: 'submit', label: submit, style: 'primary', submits: true }],
+})).pipe(AgentCardSpecSchema)
+
 export const CardPostToolInputSchema = z
   .object({
-    card: AgentCardSpecSchema.refine((card) => card.blocks.every((block) => block.type !== 'portrait'),
+    card: z.union([ChoiceMacroSchema, AgentCardSpecSchema], {
+      errorMap: (_issue, context) => ({ message: context.data === undefined
+        ? 'Wrap the card in a card_post argument named "card". For a choice, use '
+          + '{"card":{"macro":"choice.v1","title":"Which option?","options":["First","Second"],"submit":"Choose"},"wait":true}. '
+          + 'Put any covering prose in card.message.'
+        : context.defaultError }),
+    }).refine(
+      (card) => card.blocks.every((block) => block.type !== 'portrait'),
       'Portrait forms are created by agent_portrait_offer.'),
     respondents: AgentCardRespondentsSchema.optional(),
     wait: z.boolean().optional(),
@@ -404,7 +454,7 @@ export type CardPostToolOutput = z.infer<typeof CardPostToolOutputSchema>
  * human label, because an instance id is not the viewer's business and the
  * client only needs to know the field is a secret.
  */
-const PresentedSecretBlockSchema = z
+export const PresentedSecretBlockSchema = z
   .object({
     type: z.literal('secret'),
     key: AgentCardKeySchema,
