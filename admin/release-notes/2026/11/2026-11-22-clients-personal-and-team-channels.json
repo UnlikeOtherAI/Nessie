@@ -13,5 +13,6 @@
     "A WhatsApp number connected this way is not offered for Outreach templates or batches.",
     "You can disconnect a team WhatsApp number or a shared Gmail channel; the history stays with the team. Reconnect the same WhatsApp number from its channel page, which also offers Finish setup when Meta has not confirmed the number yet.",
     "When Meta stops accepting a WhatsApp number or a shared Gmail address loses its Google access, the channel shows Needs reconnecting and replies stop until it is reconnected."
-  ]
+  ],
+  "pullRequest": 1859
 }
