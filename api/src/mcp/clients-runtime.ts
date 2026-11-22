@@ -19,6 +19,7 @@ import {
 
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
+import type { SmsAuthorityDeps } from '../services/comms/sms-authority.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
@@ -55,6 +56,7 @@ export type McpClientsRuntime = {
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
     Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
+  smsAuthority?: SmsAuthorityDeps
   contacts: ContactServiceDeps
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
@@ -87,6 +89,7 @@ export const createMcpClientsRuntime = (
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
+  smsAuthority: { prisma: deps.prisma, uoaAssuranceResolver: deps.uoaAssuranceResolver },
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
