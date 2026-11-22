@@ -9,10 +9,11 @@ import { newIdempotencyKey, useCreateFamily } from '../../facades/team/provision
 import {
   forgetFamilySignUpAnswers, readFamilySignUpAnswers, readKeptFamilySignUpAnswers,
 } from '../../lib/family-sign-up'
+import { nativeTeamInterface } from '../../lib/native-shell'
 import { useRedirect } from '../../navigation/redirect'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
-import { LoginLogo } from './LoginLogo'
+import { FamilyLoginLogo, LoginLogo } from './LoginLogo'
 
 /**
  * The two sign-in steps that decide where a person starts
@@ -27,6 +28,7 @@ import { LoginLogo } from './LoginLogo'
 export const FamilyEntryStep = ({ step }: { step: 'family' | 'use' }) => {
   const { t } = useTranslation('auth')
   const { t: tShell } = useTranslation('shell')
+  const { t: tFamily } = useTranslation('family-sign-in')
   const { me } = useAuthSession()
   const location = useLocation()
   // A link opened now carries its answers (never launched); a return from the provider carries none.
@@ -36,16 +38,17 @@ export const FamilyEntryStep = ({ step }: { step: 'family' | 'use' }) => {
   // somebody already signed in who opens a sign-up link confirms its name first.
   const opening = step === 'family' && (hasFamily || Boolean(answers?.launched))
   const confirming = step === 'family' && !opening
+  const installedFamily = nativeTeamInterface() === 'family'
   return (
     <SignInSurface
-      logo={<LoginLogo />}
-      productName="Nessie"
+      logo={installedFamily ? <FamilyLoginLogo name={tFamily('brand')} /> : <LoginLogo />}
+      productName={installedFamily ? '' : 'Nessie'}
       signInLabel={t('surface.signInRegion')}
       title={opening ? t('entry.openingFamily') : confirming ? tShell('teams.createFamilyTitle') : t('entry.useTitle')}
       lede={step === 'use' ? t('entry.useLede') : undefined}
     >
       {opening ? <FamilyOpening />
-        : <NessieUseChoice initialName={answers?.name ?? ''} startWithFamily={confirming} />}
+        : <NessieUseChoice initialName={answers?.name ?? ''} startWithFamily={confirming} familyOnly={installedFamily} />}
     </SignInSurface>
   )
 }
@@ -98,11 +101,14 @@ const FamilyOpening = () => {
 }
 
 /** Family or work. Choosing work goes on as any sign-in does; choosing family asks its name. */
-const NessieUseChoice = ({ initialName = '', startWithFamily = false }: {
+const NessieUseChoice = ({ initialName = '', startWithFamily = false, familyOnly = false }: {
   initialName?: string
   startWithFamily?: boolean
+  familyOnly?: boolean
 }) => {
   const { t } = useTranslation('auth')
+  const { t: tAccount } = useTranslation('accountMenu')
+  const { logout } = useAuthSession()
   const redirect = useRedirect()
   const createFamily = useCreateFamily()
   const region = useDetectedBillingRegion()
@@ -135,10 +141,13 @@ const NessieUseChoice = ({ initialName = '', startWithFamily = false }: {
       <button className="signin-cta signin-cta-primary" disabled={createFamily.isPending} type="submit">
         {createFamily.isPending ? t('entry.creatingFamily') : t('entry.createFamily')}
       </button>
-      <button className="signin-cta signin-cta-secondary" disabled={createFamily.isPending}
+      {familyOnly ? <button className="signin-cta signin-cta-secondary" disabled={createFamily.isPending}
+        onClick={() => void logout().then((outcome) => redirect(outcome === 'switched' ? '/' : '/login'))} type="button">
+        {tAccount('overhaul.signOut')}
+      </button> : <button className="signin-cta signin-cta-secondary" disabled={createFamily.isPending}
         onClick={() => { setChoice(null); setError(null) }} type="button">
         {t('entry.back')}
-      </button>
+      </button>}
     </form>
   )
   return (

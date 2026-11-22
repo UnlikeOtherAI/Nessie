@@ -1,4 +1,5 @@
 import i18n from '../i18n/i18n'
+import { parseTeamInterface, type TeamInterface } from '@nessie/schemas/team-interface'
 import type {
   MeMembership,
   MeResponse,
@@ -56,14 +57,14 @@ export type TeamDirectorySource = {
  * person belongs to (a family's Default and Parents projects, for one), so the
  * first project that names it stands for it.
  */
-export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
+export const teamsFromMe = (me: TeamDirectorySource | null, scope?: TeamInterface | null): Team[] => {
   if (me?.auth.providerType === 'uoa') {
     const localOrganizationNames = new Map<string, string>(
       me.memberships?.flatMap((membership) => membership.organizationName
         ? [[membership.organizationId, membership.organizationName] as const]
         : []) ?? [],
     )
-    return (me.uoaTeams ?? []).map((team) => ({
+    return (me.uoaTeams ?? []).filter((team) => !scope || team.interface === scope).map((team) => ({
       organizationId: team.organizationId,
       projectId: '',
       teamId: team.teamId,
@@ -83,7 +84,7 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
   for (const org of me.memberships) {
     for (const project of org.projects) {
       for (const team of project.teams) {
-        if (seen.has(team.teamId)) continue
+        if (seen.has(team.teamId) || (scope && parseTeamInterface(team.interface) !== scope)) continue
         seen.add(team.teamId)
         list.push({
           organizationId: org.organizationId,
@@ -109,13 +110,14 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
 export const teamsAcrossAccounts = (
   me: MeResponse | null,
   accounts: readonly SignedInAccount[],
+  scope?: TeamInterface | null,
 ): Team[] => {
   const seenPeople = new Set(me ? [me.user.id] : [])
   const others: Team[] = []
   for (const account of accounts) {
     if (seenPeople.has(account.user.id)) continue
     seenPeople.add(account.user.id)
-    for (const team of teamsFromMe(account)) {
+    for (const team of teamsFromMe(account, scope)) {
       const { active, ...rest } = team
       others.push({
         ...rest,
@@ -129,7 +131,7 @@ export const teamsAcrossAccounts = (
       })
     }
   }
-  return [...teamsFromMe(me), ...others]
+  return [...teamsFromMe(me, scope), ...others]
 }
 
 /** Identity for a row: one team can be reachable from two of the accounts. */

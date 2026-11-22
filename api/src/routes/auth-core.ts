@@ -94,7 +94,7 @@ export const registerAuthCoreRoutes = (
     }
     return reply
       .header('content-type', 'application/jwt')
-      .send(buildConfigJwt(loadUoaSettings(), query.theme, query.organizationId, query.interface ?? 'work'))
+      .send(buildConfigJwt(loadUoaSettings(), query.theme, query.organizationId, query.interface ?? 'work', query.teamInterface))
   })
 
   app.get('/.well-known/jwks.json', { config: { public: true } }, async (_request, reply) => {
