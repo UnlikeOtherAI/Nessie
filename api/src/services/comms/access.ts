@@ -5,7 +5,7 @@ import { isLiveCommsTeamMember, sharedClientsEndpointWhere, sharedMailboxIsActiv
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import { listSelectedTeamPeople } from '../selected-team-people.js'
 
-const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user' && !actor.actionContext.agentCredentialId
+const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user'
 
 /**
  * The team this request reads Clients inside: its selected team
@@ -34,7 +34,11 @@ export const visibleCommsTeamIds = async (
   return member ? [teamId] : []
 }
 
-/** An endpoint requires both live membership and its own audience admission. */
+/**
+ * An endpoint requires both live membership and its own audience admission.
+ * A paired agent credential acts for its person on team channels only: a
+ * Personal channel is read by its owner in Nessie, never through an agent.
+ */
 export const visibleCommsEndpointWhere = async (
   prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
@@ -43,6 +47,7 @@ export const visibleCommsEndpointWhere = async (
   teamId: { in: await visibleCommsTeamIds(prisma, actor) },
   ...commsEndpointAudienceWhere(actor.actor.actorId),
   ...sharedClientsEndpointWhere,
+  ...(actor.actionContext.agentCredentialId ? { personalOwnerUserId: null } : {}),
 })
 
 export const visibleCommsEndpoints = async (
