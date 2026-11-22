@@ -419,6 +419,98 @@
   line-height: 1.5;
 }
 
+/* How to reach the buyer: her address and number, one to a line. */
+.n-nb-brief-row dd.n-nb-contact {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.n-nb-contact span {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.n-nb-contact svg {
+  flex: none;
+  color: var(--n-sea);
+  font-size: 13px;
+}
+
+/* What the agent prepared: the files attached to the brief, ready to open. */
+.n-nb-files {
+  padding: 16px 20px 6px;
+}
+
+p.n-nb-files-title {
+  color: var(--n-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.n-nb-files ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-nb-file {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--n-line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.n-nb-file-type {
+  flex: none;
+  min-width: 34px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: var(--n-foam);
+  color: var(--n-sea);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.n-nb-file-pdf {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.n-nb-file-xlsx {
+  background: #e6fbf3;
+  color: #06694f;
+}
+
+.n-nb-file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.n-nb-file-get {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--n-sea);
+  font-size: 14px;
+}
+
 /* The one sentence the band adds up to. */
 .n-nb-after {
   max-width: 760px;
@@ -538,5 +630,9 @@
   .n-nb-brief-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+  }
+
+  .n-nb-files ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -120,6 +120,14 @@
           "text": "Pregled vaših dobav in dve stranki, ki ju lahko pokliče."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Pripravljeno za vas",
+        "spec": "Njihova specifikacija za naročilo prihodnjega leta",
+        "quote": "Osnutek cene, da ga preverite",
+        "thread": "Celoten pogovor doslej",
+        "invite": "Vabilo v koledar"
+      },
       "source": "Agent ga je napisal na podlagi celotnega pogovora in lastne raziskave."
     },
     "timeline": {

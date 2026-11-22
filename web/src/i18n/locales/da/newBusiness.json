@@ -120,6 +120,14 @@
           "text": "Din leveringshistorik og to kunder, hun kan ringe til."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Klar til dig",
+        "spec": "Deres specifikation til næste års ordre",
+        "quote": "Udkast til tilbud, som du kan gennemgå",
+        "thread": "Hele samtalen indtil nu",
+        "invite": "Kalenderinvitation"
+      },
       "source": "Skrevet af agenten ud fra hele samtalen og dens egen research."
     },
     "timeline": {

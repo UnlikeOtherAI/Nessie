@@ -5,6 +5,23 @@ export const agent = 'Scout'
 export const person = { initials: 'PS', name: 'Priya Shah' }
 export const company = 'Northway Group'
 
+/**
+ * How to reach the buyer, as the agent has her: an address on a domain
+ * reserved for examples and a number from the UK range kept for drama, so
+ * neither reaches anyone real.
+ */
+export const buyer = { email: 'dana.whitfield@northway.example', phone: '+44 7700 900461' }
+
+export type BriefFile = 'spec' | 'quote' | 'thread' | 'invite'
+
+/** What the agent attached to the brief, in the order a salesperson opens them. */
+export const briefFiles: { key: BriefFile; type: 'PDF' | 'XLSX' | 'ICS' }[] = [
+  { key: 'spec', type: 'PDF' },
+  { key: 'quote', type: 'XLSX' },
+  { key: 'thread', type: 'PDF' },
+  { key: 'invite', type: 'ICS' },
+]
+
 export type Contact = 'email' | 'text' | 'reply' | 'meeting'
 
 /**

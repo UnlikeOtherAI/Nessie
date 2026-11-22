@@ -120,6 +120,14 @@
           "text": "Svoju evidenciju isporuka i dva kupca koja može nazvati."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Spremno za vas",
+        "spec": "Njihova specifikacija za narudžbu sljedeće godine",
+        "quote": "Nacrt ponude, spreman da ga provjerite",
+        "thread": "Cijeli razgovor do sada",
+        "invite": "Poziv u kalendar"
+      },
       "source": "Agent ga je napisao na temelju cijelog razgovora i vlastitog istraživanja."
     },
     "timeline": {

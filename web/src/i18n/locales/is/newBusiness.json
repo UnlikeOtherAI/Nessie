@@ -120,6 +120,14 @@
           "text": "Afhendingarferilinn þinn og tvo viðskiptavini sem hún getur hringt í."
         }
       ],
+      "contact": "Tengiliður",
+      "files": {
+        "title": "Tilbúið fyrir þig",
+        "spec": "Þeirra kröfulýsing fyrir pöntun næsta árs",
+        "quote": "Verðtilboðsdrög, tilbúin til yfirferðar hjá þér",
+        "thread": "Allt samtalið til þessa",
+        "invite": "Dagatalsboð"
+      },
       "source": "Skrifað af umboðsmanninum út frá öllu samtalinu og eigin rannsókn."
     },
     "timeline": {

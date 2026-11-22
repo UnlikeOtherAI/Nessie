@@ -120,6 +120,14 @@
           "text": "Leveringsstatistikken din og to kunder hun kan ringe."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Klart for deg",
+        "spec": "Kravspesifikasjonen deres for neste års bestilling",
+        "quote": "Tilbudsutkast som du kan sjekke",
+        "thread": "Hele samtalen så langt",
+        "invite": "Kalenderinvitasjon"
+      },
       "source": "Skrevet av agenten ut fra hele samtalen og egen research."
     },
     "timeline": {

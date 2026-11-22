@@ -120,6 +120,14 @@
           "text": "Ir-rekord tal-konsenji tiegħek u żewġ klijenti li tista’ ċċempel."
         }
       ],
+      "contact": "Kuntatt",
+      "files": {
+        "title": "Lest għalik",
+        "spec": "L-ispeċifikazzjoni tagħhom għall-ordni tas-sena d-diehla",
+        "quote": "Abbozz tal-prezz, lest biex tiċċekkjah",
+        "thread": "Il-konversazzjoni kollha s’issa",
+        "invite": "Stedina tal-kalendarju"
+      },
       "source": "Miktub mill-aġent abbażi tal-konversazzjoni kollha u r-riċerka tiegħu stess."
     },
     "timeline": {

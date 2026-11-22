@@ -120,6 +120,14 @@
           "text": "Historikun tuaj të dorëzimeve dhe dy klientë që ajo mund t’i telefonojë."
         }
       ],
+      "contact": "Kontakti",
+      "files": {
+        "title": "Gati për ju",
+        "spec": "Specifikimi i tyre për porosinë e vitit tjetër",
+        "quote": "Draft i çmimit, që ta kontrolloni",
+        "thread": "E gjithë biseda deri tani",
+        "invite": "Ftesa në kalendar"
+      },
       "source": "E ka shkruar agjenti nga e gjithë biseda dhe kërkimi i vet."
     },
     "timeline": {

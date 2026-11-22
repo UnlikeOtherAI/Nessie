@@ -120,6 +120,14 @@
           "text": "A szállítási teljesítményedet és két ügyfelet, akit felhívhat."
         }
       ],
+      "contact": "Elérhetőség",
+      "files": {
+        "title": "Kész neked",
+        "spec": "Az ő specifikációjuk a jövő évi megrendeléshez",
+        "quote": "Árajánlat-tervezet, készen az ellenőrzésedre",
+        "thread": "A teljes eddigi beszélgetés",
+        "invite": "Naptármeghívó"
+      },
       "source": "Az ügynök írta a teljes beszélgetés és a saját kutatása alapján."
     },
     "timeline": {

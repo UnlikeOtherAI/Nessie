@@ -120,6 +120,14 @@
           "text": "Votre historique de livraisons et deux clients qu’elle peut appeler."
         }
       ],
+      "contact": "Coordonnées",
+      "files": {
+        "title": "Prêt pour vous",
+        "spec": "Leur cahier des charges pour la commande de l’an prochain",
+        "quote": "Devis provisoire, à vérifier par vous",
+        "thread": "Toute la conversation jusqu’ici",
+        "invite": "Invitation au calendrier"
+      },
       "source": "Rédigée par l’agent à partir de toute la conversation et de ses propres recherches."
     },
     "timeline": {

@@ -120,6 +120,14 @@
           "text": "Catatan pengiriman Anda dan dua pelanggan yang bisa ia hubungi."
         }
       ],
+      "contact": "Kontak",
+      "files": {
+        "title": "Siap untuk Anda",
+        "spec": "Spesifikasi mereka untuk pesanan tahun depan",
+        "quote": "Draf penawaran harga, siap Anda periksa",
+        "thread": "Seluruh percakapan sejauh ini",
+        "invite": "Undangan kalender"
+      },
       "source": "Ditulis oleh agen dari seluruh percakapan dan riset yang dilakukannya sendiri."
     },
     "timeline": {
