@@ -34,6 +34,10 @@ import { clientsEmailMediaTools } from './tools/clients-email-media.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
 import { clientsSignupFormTools } from './tools/clients-signup-forms.js'
+import { clientsChannelTools } from './tools/clients-channels.js'
+import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
+import { clientsMetaConnectTools } from './tools/clients-meta-connect.js'
+import { clientsMailboxConnectTools } from './tools/clients-mailbox-connect.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
@@ -100,6 +104,10 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsConversationActionTools(),
   ...clientsReceivedAttachmentTools(),
   ...clientsSendTools(),
+  ...clientsChannelTools(),
+  ...clientsChannelAccessTools(),
+  ...clientsMetaConnectTools(),
+  ...clientsMailboxConnectTools(),
   ...clientsChannelAgentTools(),
   ...clientsContactTools(),
   ...clientsCrmSuggestionTools(),
