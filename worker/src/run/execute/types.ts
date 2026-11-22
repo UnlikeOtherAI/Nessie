@@ -119,7 +119,17 @@ export type ExecutionDependencies = {
   subscriptionSecrets?: SubscriptionSecretStore | null
 }
 
+export type InvestigationCitation = import('@nessie/schemas').InvestigationReceipt & { url: string; label: string }
+
 export type RunContext = {
+  /** Re-admit one settled card in this run's conversation at the time of the read. */
+  readSettledCard?: (input: {
+    messageId: string; threadId: string; viewerUserId: string; consumedSources: ConsumedSourceSink
+  }) => Promise<string | null>
+  investigationCitations?: InvestigationCitation[]
+  /** Reads the run's current (including steered) selection before a durable content write. */
+  assertInvestigationCurrent?: () => Promise<void>
+  cardPreviews?: import('./card-preview.js').CardPreviewRecorder
   /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
   sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope
 
@@ -435,6 +445,7 @@ export type ReplyPlacement = {
 }
 
 export type StoredConversationMessage = {
+  investigationCitation?: InvestigationCitation
   /** Exact turn lineage admitted by the conversation adapter; never serialized to a provider. */
   contextSourceReceipts?: import('./context-state-store.js').ContextSourceReceipt[]
   content: string
@@ -471,6 +482,8 @@ export type StoredConversationMessage = {
    * the message is written, and the message itself must never be rewritten.
    */
   cardNote?: string | null
+  /** Model-only replacement for a settled card's exact assistant text twin. */
+  compactCardContent?: string
   /**
    * Attached images, inlined so a vision-capable model can look at them. Only
    * ever set on `user` turns; connectors whose model is text-only drop them and

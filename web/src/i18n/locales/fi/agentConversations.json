@@ -133,11 +133,27 @@
     "title": "Agentin ulkoasun vaihtaminen",
     "text": "Pyydä agenttia keskustelussa vaihtamaan avatarinsa. Valitse tyyli muotokuvan luomista varten tai pidä oletuskuvake. Vain sinä näet henkilökohtaisen avustajasi muotokuvan."
   },
+  "results": {
+    "title": "Tulosten käsittely keskustelussa",
+    "items": [
+      "Valitse tikettilistalta <strong>Vertaa tikettejä</strong>. Suodata tai lajittele lista ja rastita haluamasi tiketit. Jaa valitsemasi tiketit tai pyydä agenttia vertaamaan prioriteetteja ketjussa, jossa lista julkaistiin. Jos sinulla on oikeus, voit valita uuden prioriteetin ja tallentaa sen.",
+      "Avaa Deep Waterin tutkimustoimeksiannossa <strong>Vertaa tutkimussuunnitelmia</strong>. Vaihda suunnitelmaa ja muokkaa osioita tai ajanjaksoa. Kukin suunnitelma säilyttää omat muutoksensa. Käynnistä haluamasi suunnitelma tai pyydä toista lähestymistapaa.",
+      "Pyydä luettelo asiakirjoista, sähköposteista tai CRM-tietueista. Valitse rivi, niin esikatselu avautuu keskustelun päälle. Sulje esikatselu palataksesi samalle sivulle tai avaa koko tietue. Näet vain kohteet, joihin sinulla on pääsy.",
+      "Avaa verkkohakutuloksen kysymyskenttä tai valitse ajanjakso kaaviosta, jossa on tämä toiminto. Voit kysyä pidemmästä aikavälistä valitsemalla viimeisen jakson. Mukaan voi ottaa enintään seitsemän peräkkäistä jaksoa. Kirjoita kysymys ja lähetä se valintasi kanssa vastausketjuun.",
+      "Uuden verkkohakutulossivun avaaminen kuluttaa yhden maksullisen haun. Jos kysyt sivun tuloksesta, Nessie tarkistaa käyttöoikeutesi uudelleen ja agentti käyttää valittua tulosta vastauksessaan. Kysymyksestä ei veloiteta toista hakua."
+    ]
+  },
   "cards": {
     "title": "Kortit ja suojattu syöttö",
     "items": [
       "Agentit käyttävät kortteja kaikkeen, mistä sinun pitää päättää tai mitä sinun pitää täyttää: lähetettävä sähköpostiluonnos, valinta vaihtoehtojen välillä tai hyväksyttävä suunnitelma.",
-      "Kortin painikkeen painaminen kirjoittaa keskusteluun tavallisen viestin sinulta, joten kaikki näkevät, mistä päätettiin ja kuka päätti.",
+      "Valitse keskustelun valkoiselta kortilta sopiva vaihtoehto. Joillakin korteilla voit valita useita. Kun lähetät vastauksesi, keskustelusta näkee, kuka vastasi.",
+      "Valintasi voi tuoda näkyviin lisäkentän, esimerkiksi huoneen lähitapaamista varten. Jos muutat valintaasi ja kenttä katoaa, siihen antamasi vastaus jätetään huomiotta.",
+      "Avaa lisätiedot, niin voit tarkastella kortin tietoja pyytämättä agentilta uutta viestiä.",
+      "Voit yhä hakea vanhoja viestejä niiden tekstin perusteella, vaikka korttien painikkeet olisivat poistuneet.",
+      "Voit kysyä aiemmasta päätöksestä samassa keskustelussa. Agentti voi avata uudelleen ne kortin tiedot, joihin sillä on pääsy.",
+      "Viestikentän yläpuolella <strong>Odottaa vastaustasi</strong> näyttää kortin, johon voit vastata. Vastaa siinä tai siirry alkuperäiseen viestiin.",
+      "Kun agentti valmistelee korttia, saatat nähdä otsikon ja katkelman. Painikkeet tulevat käyttöön julkaisun jälkeen. Jos kortin tilasta on linkki sen julkaisseeseen ajoon, valitse se nähdäksesi agentin ajatuskulun tässä keskustelussa.",
       "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa.",
       "Kun agentti ei voi avata jotakin, koska siihen tarvitaan tili, esimerkiksi linkkiä yksityisen repositorion tiedostoon, se tarjoaa yhteyttä kortilla. Valitse sovellus ja kirjaudu sisään suoraan kortilla; vain sinä voit käyttää sitä. Jos pyyntösi tarvitsee tämän yhteyden, agentti jatkaa heti, kun yhteys toimii.",
       "Kortti ehdottaa sovelluksia, jotka Nessie on tehnyt tai tarkistanut, organisaatiosi omia sovelluksia ja sovelluksia, jotka olet jo yhdistänyt. Sovellusta, jota Nessie ei ole tarkistanut, ehdotetaan vain, kun palvelun oma tekijä julkaisee sen, ja agentti kertoo sinulle, ettei Nessie ole tarkistanut sitä.",

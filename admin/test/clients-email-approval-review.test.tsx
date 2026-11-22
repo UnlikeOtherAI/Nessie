@@ -52,8 +52,12 @@ const button = (document: Document, label: string) => [...document.querySelector
 test('email pending and resolved reloads use one quiet frozen review without technical prose', () => {
   const pending = render('email')
   assert.doesNotMatch(pending.body.textContent ?? '', /PREAMBLE|clients_reply/)
-  assert.equal(pending.querySelectorAll('textarea').length, 1)
-  assert.equal(pending.querySelector('textarea')?.disabled, true)
+  const forms = pending.querySelectorAll('[data-testid="mail-draft-form"]')
+  assert.equal(forms.length, 1)
+  const review = forms[0]!
+  assert.match(review.textContent ?? '', /Exact reviewed subject/)
+  assert.match(review.textContent ?? '', /Exact reviewed body/)
+  assert.equal(review.querySelector('textarea, [contenteditable="true"]'), null)
   assert.ok(button(pending, i18n.t('sender.openConversation', { ns: 'comms' })))
   assert.equal(button(pending, i18n.t('compose.send', { ns: 'mailConnections' }))?.disabled, false)
   for (const status of ['rejected', 'approved']) {

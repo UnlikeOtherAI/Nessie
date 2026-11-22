@@ -44,6 +44,47 @@ const formSpec: AgentCardSpec = {
   title: 'Deploy hotfix',
 }
 
+test('a conditional field is required and retained only for the selected branch', () => {
+  const spec: AgentCardSpec = { ...formSpec, blocks: [
+    { type: 'input', input: 'checkbox', key: 'onsite', label: 'Meet in person' },
+    { type: 'input', input: 'text', key: 'room', label: 'Room', required: true,
+      showWhen: { field: 'onsite', equals: true } },
+  ] }
+  const submit = (values: Record<string, unknown>) =>
+    validateAgentCardSubmission({ actionKey: 'send', spec, values, secrets: {} }).values
+  assert.deepEqual(submit({ onsite: false, room: 'Old room' }), { onsite: false })
+  assert.deepEqual(submit({ onsite: true, room: 'North' }), { onsite: true, room: 'North' })
+  assert.throws(() => submit({ onsite: true }), AgentCardValueError)
+})
+
+test('omitted optional controllers use their defaults for both validation and the receipt', () => {
+  const controller: Extract<AgentCardSpec['blocks'][number], { type: 'input' }> = {
+    type: 'input', input: 'checkbox', key: 'onsite', label: 'In person', default: true,
+  }
+  const spec: AgentCardSpec = { ...formSpec, blocks: [
+    controller,
+    { type: 'input', input: 'select', key: 'duration', label: 'Duration', default: 'long',
+      options: [{ value: 'long', label: 'All day' }, { value: 'short', label: 'One hour' }] },
+    { type: 'input', input: 'text', key: 'room', label: 'Room', required: true,
+      showWhen: { field: 'onsite', equals: true } },
+    { type: 'input', input: 'text', key: 'meal', label: 'Lunch', required: true,
+      showWhen: { field: 'duration', equals: 'long' } },
+  ] }
+  const submit = (values: Record<string, unknown>) =>
+    validateAgentCardSubmission({ actionKey: 'send', spec, values, secrets: {} }).values
+  assert.throws(() => submit({}), (err: unknown) => err instanceof AgentCardValueError
+    && String(err.fieldKeys) === 'room,meal')
+  assert.deepEqual(submit({ room: 'North', meal: 'Soup' }),
+    { onsite: true, duration: 'long', room: 'North', meal: 'Soup' })
+  assert.deepEqual(submit({ onsite: false, duration: 'short', room: 'Old', meal: 'Old' }),
+    { onsite: false, duration: 'short' })
+  assert.deepEqual(submit({ onsite: false, duration: '', meal: 'Old' }), { onsite: false })
+  assert.throws(() => submit({ onsite: '', duration: 'short' }), AgentCardValueError)
+  controller.required = true
+  assert.throws(() => submit({ room: 'North', meal: 'Soup' }),
+    (err: unknown) => err instanceof AgentCardValueError && err.fieldKeys.includes('onsite'))
+})
+
 test('a submitting press validates and returns the values', () => {
   const result = validateAgentCardSubmission({
     actionKey: 'send',

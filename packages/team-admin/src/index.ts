@@ -183,6 +183,7 @@ export * from './board-source-search.js'
 export * from './project-task-search.js'
 export * from './project-task-hybrid-search.js'
 export * from './project-tasks.js'
+export * from './task-triage.js'
 export * from './sentry-webhook-payload.js'
 export * from './project-task-iteration.js'
 export * from './task-hierarchy.js'
@@ -330,11 +331,7 @@ export {
   readListingItemText,
   resolveListingAvatar,
 } from './agent-store/catalogue/detail.js'
-export {
-  getAgentStorePublication,
-  listMyListings,
-  listPublishableAgents,
-} from './agent-store/publish/publication.js'
+export { getAgentStorePublication, listMyListings, listPublishableAgents } from './agent-store/publish/publication.js'
 export { buildPublishInventory } from './agent-store/publish/inventory.js'
 export { createDraftVersion, type DraftCreated } from './agent-store/publish/collect.js'
 export { getVersionDetail, readVersionItem } from './agent-store/publish/version-read.js'
@@ -543,3 +540,5 @@ export * from './uoa.js'
 export * from './supervision-judgements.js'
 export * from './supervisor-concern-delivery.js'
 export * from './safeguarding-review.js'
+
+export { findInvestigationSource } from './message-investigation.js'

@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Pendiente de tu respuesta",
+    "answer": "Responder aquí",
+    "collapse": "Ocultar formulario",
+    "jump": "Ir al mensaje"
+  },
+  "referenceList": {
+    "documents": "Documentos",
+    "email": "Correos",
+    "crm": "Registros del CRM",
+    "empty": "No hay registros para mostrar.",
+    "unavailable": "Esta información no está disponible.",
+    "untitled": "Sin título"
+  },
   "compose": {
     "close": "Cerrar mensaje nuevo",
     "chooseRecipient": "Elige al menos un destinatario.",
@@ -266,6 +280,7 @@
     "restart": "Reiniciar"
   },
   "thinking": {
+    "preparingCard": "Preparando una tarjeta…",
     "status": {
       "checking_completion": "Comprobando que la respuesta esté completa…",
       "continuing": "Continuando con el trabajo solicitado…"
@@ -319,6 +334,33 @@
     "loadFailed": "No se pudo cargar el ticket.",
     "retry": "Reintentar",
     "dismiss": "Cerrar"
+  },
+  "ticketTriage": {
+    "priorityFor": "Prioridad de {{title}}",
+    "changed": "Prioridad actual: {{current}}. Tu elección: {{intended}}.",
+    "applyLatest": "Aplicar al ticket actualizado",
+    "saveFailed": "No se pudo guardar la prioridad. Vuelve a intentarlo.",
+    "sent": "Enviado",
+    "sendFailed": "No se pudieron enviar los tickets. Revisa la lista y vuelve a intentarlo.",
+    "compareTickets": "Comparar tickets",
+    "filter": "Filtrar por título",
+    "sort": "Ordenar tickets",
+    "original": "Orden original",
+    "byTitle": "Título",
+    "onlySelected": "Solo seleccionados",
+    "noMatches": "Ningún ticket coincide.",
+    "select": "Seleccionar {{title}}",
+    "selected": "Seleccionados: {{count}}",
+    "action": {
+      "explain": "Explicar prioridad",
+      "compare": "Comparar prioridades",
+      "send": "Enviar selección"
+    },
+    "message": {
+      "explain": "¿Por qué tiene esta prioridad el ticket {{ids}}?",
+      "compare": "¿Cómo se comparan las prioridades de estos tickets? {{ids}}",
+      "send": "Mi selección: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
@@ -530,6 +572,8 @@
       "actionError": "No se pudo modificar la llamada."
     },
     "agentCard": {
+      "loadFailed": "No se pudo cargar la tarjeta.",
+      "unavailable": "Esta tarjeta no está disponible.",
       "portrait": {
         "selfQuestion": "¿Qué aspecto te gustaría que tuviera?",
         "agentQuestion": "¿Qué aspecto debería tener {{name}}?",
@@ -831,6 +875,18 @@
       "couldNotLoad": "No se pudo cargar este borrador.",
       "retry": "Reintentar",
       "loadingDraft": "Cargando borrador…"
+    },
+    "investigate": {
+      "about": "Preguntar sobre este resultado",
+      "aboutTitle": "Preguntar sobre «{{title}}»",
+      "question": "Tu pregunta",
+      "why": "¿Por qué esta selección?",
+      "ask": "Preguntar",
+      "sent": "Pregunta enviada al hilo.",
+      "failed": "No se pudo enviar tu pregunta. Vuelve a abrir la fuente e inténtalo de nuevo.",
+      "period": "Preguntar sobre un periodo del gráfico",
+      "through": "Hasta",
+      "selectedPeriod": "Periodo del gráfico: {{period}}"
     },
     "webSearch": {
       "searchNoResults": "No hay resultados en esta página.",

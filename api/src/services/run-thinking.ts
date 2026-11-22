@@ -7,6 +7,7 @@ import type {
   RunThinkingLog,
   ThreadThinking,
 } from '../contracts/messaging.js'
+import { loadActiveCardPreviews } from './card-previews.js'
 import { canUserReadRunBasis } from './run-disclosure.js'
 import { STEERING_INPUT_SELECT, toSteeringInputView } from './run-steering-inputs.js'
 import { loadToolCallAttachments, type ToolCallAttachmentViewer } from './tool-call-attachments.js'
@@ -229,7 +230,7 @@ export const loadThreadThinking = async (
   )
 
   return {
-    runs: runs.map((run, index) => {
+    runs: await Promise.all(runs.map(async (run, index) => {
       const tail = (entries[index]?.rows ?? []).map((row) => toEntry(row, annotations))
       return {
         runId: parseRunId(run.id),
@@ -241,8 +242,9 @@ export const loadThreadThinking = async (
         steeringRequesterUserId: run.steeringRequesterUserId,
         entries: tail,
         lastChunkId: tail.at(-1)?.id ?? null,
+        ...(readable[index] ? await loadActiveCardPreviews(prisma, threadId, run.id, run.startedAt) : {}),
         steeringInputs: annotations.inputs.get(run.id) ?? [],
       }
-    }),
+    })),
   }
 }

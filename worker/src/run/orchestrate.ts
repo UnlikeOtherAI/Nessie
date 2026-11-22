@@ -19,6 +19,7 @@ import {
   type OrchestrateDecideJobPayload,
   ChannelDecisionPolicySchema,
   DEFAULT_CHANNEL_DECISION_POLICY,
+  readTicketReference,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
@@ -256,6 +257,7 @@ export const executeOrchestrateDecideJob = async (
       id: true,
       role: true,
       rootMessageId: true,
+      metadata: true,
       createdAt: true,
       threadId: true,
       userId: true,
@@ -302,6 +304,15 @@ export const executeOrchestrateDecideJob = async (
       })
     }
     console.warn(`[worker] orchestrate.decide blocked by budget (channel ${channelId}): ${budgetDecision.reason}`)
+    return
+  }
+
+  // A ticket question explicitly addresses the posting agent. Deliver that reply
+  // before the room's ordinary engagement, card-answer and policy decisions.
+  if (triggerMessage && readTicketReference(triggerMessage.metadata)) {
+    if (!triggerMessage.rootMessageId || triggerMessage.threadId !== threadId || agentMentions?.length !== 1) return
+    const decisions = resolveMentionedAgentDecisions(channelAgents, agentMentions)
+    await dispatchOrchestratorDecisions(deps, payload, channel, decisions, null, decideClaimedAt)
     return
   }
 

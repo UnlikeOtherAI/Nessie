@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { type ApiClient } from '@nessie/client-core'
-import type { WebSearchCard } from '@nessie/schemas'
+import type { DashboardWidgetProjection, WebSearchCard, WebSearchResponsePayload } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
+import { createInstance } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
+import english from '../src/i18n/locales/en-GB/channels.json'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
@@ -17,6 +20,7 @@ const { ApiClientProvider } = await import('@nessie/client-core')
 const { WebSearchResultsCard } = await import(
   '../src/components/features/channels/WebSearchResultsCard.js'
 )
+const { ChartPeriodQuestion } = await import('../src/components/features/dashboards/ChartPeriodQuestion.js')
 const { readWebSearchCard } = await import('@nessie/schemas')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -57,7 +61,8 @@ const postedCard: WebSearchCard = {
   hasMore: true,
 }
 
-const secondPage: WebSearchCard = {
+const receipt = '1795320900000.' + 'a'.repeat(43)
+const secondPage: WebSearchResponsePayload = {
   ...postedCard,
   page: 2,
   answer: undefined,
@@ -70,15 +75,26 @@ const secondPage: WebSearchCard = {
       snippet: 'Deeper in the results.',
       source: 'example.net',
     },
+    { position: 2, title: 'Another result', url: 'https://example.net/other', snippet: 'Other evidence. '.repeat(50) },
   ],
   hasMore: false,
+  pageReceipts: { results: [receipt, '1795320900000.' + 'b'.repeat(43)], navigation: [] },
 }
+
+const place = {
+  messageId: '00000000-0000-4000-8000-000000000001',
+  threadId: '00000000-0000-4000-8000-000000000002',
+  rootMessageId: '00000000-0000-4000-8000-000000000003',
+}
+const i18n = createInstance()
+await i18n.init({ lng: 'en-GB', resources: { 'en-GB': { channels: english } } })
 
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve, 0))
 
 const withCard = async (
   post: ApiClient['post'],
   run: (container: HTMLElement) => Promise<void>,
+  element: import('react').ReactElement = h(WebSearchResultsCard, { place, metadata: { webSearch: postedCard } }),
 ) => {
   const previousGlobals = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries(domGlobals)) {
@@ -109,7 +125,7 @@ const withCard = async (
         h(
           ApiClientProvider,
           { client: apiClient },
-          h(WebSearchResultsCard, { metadata: { webSearch: postedCard } }),
+          h(I18nextProvider, { i18n }, element),
         ),
       ))
     })
@@ -174,7 +190,8 @@ test('Next fetches the following page under the reader’s own identity', async 
 
     assert.deepEqual(calls, [{
       path: '/api/web-search',
-      body: { count: 2, page: 2, query: 'loch ness sightings' },
+      body: { count: 2, page: 2, query: 'loch ness sightings',
+        source: { threadId: place.threadId, messageId: place.messageId } },
     }])
     const text = container.textContent ?? ''
     assert.match(text, /Page 2/)
@@ -197,4 +214,100 @@ test('a link that is not http(s) takes the whole card out of the message', () =>
     }),
     null,
   )
+})
+
+test('a related query from a fetched page carries its navigation receipt and can recover to the posted card', async () => {
+  const query = 'loch depth'
+  const calls: unknown[] = []
+  const post: ApiClient['post'] = async <TData,>(_path: string, body?: unknown): Promise<TData> => {
+    calls.push(body)
+    if (calls.length > 1) throw new Error('Evidence unavailable')
+    return { ...secondPage, related: [query], pageReceipts: {
+      results: secondPage.pageReceipts!.results, navigation: [{ query, page: 1, receipt }],
+    } } as TData
+  }
+  await withCard(post, async container => {
+    const click = async (label: string) => {
+      const button = [...container.querySelectorAll('button')].find(item => item.textContent?.includes(label))
+      assert.ok(button)
+      await act(async () => { button.click(); await settle() })
+      await act(settle)
+    }
+    await click('Next')
+    await click(query)
+    assert.deepEqual(calls[1], { query, page: 1, count: postedCard.count,
+      source: { threadId: place.threadId, messageId: place.messageId, navigationReceipt: receipt } })
+    assert.match(container.textContent!, /could not be loaded/)
+    assert.equal(container.querySelector('form'), null)
+    await click(postedCard.query)
+    assert.match(container.textContent!, /Loch Ness webcam/)
+    assert.equal(calls.length, 2)
+  })
+})
+
+test('asking on page two sends the question, selected row and its receipt to the source thread', async () => {
+  const calls: Array<{ path: string; body: unknown }> = []
+  const post: ApiClient['post'] = async <TData,>(path: string, body?: unknown): Promise<TData> => {
+    calls.push({ path, body })
+    if (path === '/api/web-search') return secondPage as TData
+    return { message: { ...place, id: 'reply', role: 'user', content: 'Why this one?' } } as TData
+  }
+  const click = async (button: HTMLElement | undefined) => {
+    assert.ok(button)
+    await act(async () => { button.click(); await settle() })
+    await act(settle)
+  }
+  await withCard(post, async container => {
+    const buttons = () => [...container.querySelectorAll('button')]
+    await click(buttons().find(button => button.getAttribute('aria-label')?.includes('Sightings archive')))
+    assert.equal(calls.length, 0)
+    await click(buttons().find(button => button.textContent?.includes('Next')))
+    assert.equal(container.querySelector('form'), null)
+    await click(buttons().find(button => button.getAttribute('aria-label')?.includes('Page two result')))
+    await click(buttons().find(button => button.type === 'submit'))
+    assert.equal(calls.length, 2)
+    const { path, body } = calls[1]!
+    assert.equal(path, '/api/threads/' + place.threadId + '/messages')
+    const { clientMessageId, ...sent } = body as Record<string, unknown>
+    assert.ok(clientMessageId)
+    assert.deepEqual(sent, {
+      content: 'Why this one?', rootMessageId: place.rootMessageId,
+      investigation: { kind: 'search', messageId: place.messageId, query: secondPage.query,
+        page: 2, url: secondPage.results[0]!.url },
+      pagedEvidence: { result: secondPage.results[0], receipt },
+    })
+    assert.ok(!JSON.stringify(body).includes('Other evidence'))
+    assert.ok(Buffer.byteLength(JSON.stringify(body)) < Buffer.byteLength(JSON.stringify(secondPage)))
+  })
+})
+
+test('choosing a chart interval is local and sends its endpoints without chart rows', async () => {
+  const projection = { state: 'fresh', definition: { kind: 'timeseries', binding: {
+    x: 'day', series: [{ key: 'value', label: 'Sales' }],
+  } }, dataset: { fetchedAt: '2026-11-22T00:00:00Z', rows: [
+    { day: 'Monday', value: 23 }, { day: 'Tuesday', value: 25 }, { day: 'Wednesday', value: 18 },
+  ] } } as unknown as DashboardWidgetProjection
+  const embedId = '00000000-0000-4000-8000-000000000009'
+  const calls: unknown[] = []
+  await withCard(async <TData,>(_path: string, body?: unknown) => {
+    calls.push(body)
+    return { message: { ...place, id: 'reply', role: 'user', content: 'Why this one?' } } as TData
+  }, async container => {
+    const select = async (element: HTMLSelectElement, value: string) => {
+      await act(async () => {
+        element.value = JSON.stringify(value)
+        element.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+      })
+    }
+    await select(container.querySelector('select')!, 'Monday')
+    await select(container.querySelectorAll('select')[1]!, 'Tuesday')
+    assert.deepEqual(calls, [])
+    await act(async () => { container.querySelector('button')!.click(); await settle() })
+    assert.equal(calls.length, 1)
+    assert.deepEqual((calls[0] as Record<string, unknown>).investigation, {
+      kind: 'chart', messageId: place.messageId, embedId, period: 'Monday', endPeriod: 'Tuesday',
+      fetchedAt: projection.dataset!.fetchedAt,
+    })
+    assert.ok(!JSON.stringify(calls).includes('Wednesday'))
+  }, h(ChartPeriodQuestion, { embedId, place, projection }))
 })

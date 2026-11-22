@@ -1,3 +1,4 @@
+import { hasInvestigation } from './investigation-receipts.js'
 import { Prisma } from '@prisma/client'
 import { readAgentMessageNotice, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
@@ -100,6 +101,7 @@ export const postSuspensionNotice = async (
   context: RunContext,
   input: { content: string; metadata?: Prisma.InputJsonValue },
 ): Promise<void> => {
+  await context.assertInvestigationCurrent?.()
   const message = await createAgentMessage(deps.prisma, context, {
     agentId: context.agent.id,
     content: input.content,
@@ -111,7 +113,7 @@ export const postSuspensionNotice = async (
   const reply = context.replyRootMessageId
     ? await applyRunReplyBookkeeping(deps.prisma, context, message.createdAt)
     : undefined
-  const restricted = message.basis.length > 0
+  const restricted = hasInvestigation(context) || message.basis.length > 0
   await publishMessageCreated(deps.realtimeTransport, context, {
     content: readAgentMessageNotice(input.metadata) ? '' : message.content,
     messageId: message.id,
