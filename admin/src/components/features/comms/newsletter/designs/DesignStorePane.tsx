@@ -24,6 +24,7 @@ import { DesignPreview } from './DesignPreview'
 import { DESIGN_THUMBNAIL, DesignThumbnail } from './DesignThumbnail'
 import { IndustryStrip } from './IndustryStrip'
 import { useNewsletterDesigns } from './registry'
+import { useElementWidth } from './useElementWidth'
 
 /** A design as a person leaves the store with it: the email it becomes, and what they chose of it. */
 export type ChosenDesign = {
@@ -33,7 +34,11 @@ export type ChosenDesign = {
   name: string
 }
 
-const PHONE_CARD = 156
+/** A card's own padding and border around its picture, and the room between two cards. */
+const CARD_FRAME = 18
+const CARD_GAP = 12
+/** Narrower than this the store shows two designs across, each as wide as half the room. */
+const TWO_ACROSS_BELOW = 560
 
 /** A design's words in the reader's language. */
 const copyOf = (design: NewsletterDesign, language: UiLanguage) => design.copy[language]
@@ -61,6 +66,7 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
   const parsed = UiLanguageSchema.safeParse(i18n.language)
   const language: UiLanguage = parsed.success ? parsed.data : 'en-GB'
   const viewport = useViewport()
+  const [grid, gridWidth] = useElementWidth<HTMLDivElement>()
   const { designs, failed, retry } = useNewsletterDesigns()
   const [pictures, setPictures] = useState<DesignPictures>(initial?.choice.pictures ?? brand.industry ?? 'each')
   const [category, setCategory] = useState<'all' | NewsletterDesignCategory>('all')
@@ -129,13 +135,14 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
     )
   }
 
-  const cardWidth = viewport.atLeast.sm ? DESIGN_THUMBNAIL.width : PHONE_CARD
+  const twoAcross = gridWidth > 0 && gridWidth < TWO_ACROSS_BELOW
+  const cardWidth = twoAcross ? Math.floor((gridWidth - CARD_GAP) / 2) - CARD_FRAME : DESIGN_THUMBNAIL.width
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <IndustryStrip brand={brand} onChange={choosePictures} value={pictures} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[color:var(--sep)] px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[color:var(--sep)] px-1 py-3 sm:gap-x-4 sm:px-4">
         <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
-          <span className="shrink-0">{t('designs.kind')}</span>
+          {viewport.atLeast.sm ? <span className="shrink-0">{t('designs.kind')}</span> : null}
           <Select aria-label={t('designs.kind')}
             onChange={(event) => setCategory(event.target.value as 'all' | NewsletterDesignCategory)} value={category}>
             <option value="all">{t('designs.kindAll')}</option>
@@ -144,7 +151,7 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
             ))}
           </Select>
         </label>
-        <div className="min-w-[10rem] flex-1">
+        <div className="min-w-[8rem] flex-1">
           <Input aria-label={t('designs.search')} onChange={(event) => setQuery(event.target.value)}
             placeholder={t('designs.search')} type="search" value={query} />
         </div>
@@ -154,10 +161,14 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
           </button>
         ) : null}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-        {shown.length === 0 ? <p className="text-sm text-[color:var(--tx3)]">{t('designs.none')}</p> : (
-          <ul className="grid justify-center gap-4"
-            style={{ gridTemplateColumns: `repeat(auto-fill, ${cardWidth + 16}px)` }}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-1 py-4 sm:px-4">
+        <div ref={grid} />
+        {shown.length === 0 ? <p className="text-sm text-[color:var(--tx3)]">{t('designs.none')}</p>
+          : gridWidth === 0 ? null : (
+          <ul className="grid justify-center" style={{
+            gap: twoAcross ? CARD_GAP : 16,
+            gridTemplateColumns: `repeat(${twoAcross ? 2 : 'auto-fill'}, ${cardWidth + CARD_FRAME}px)`,
+          }}>
             {shown.map((design) => {
               const copy = copyOf(design, language)
               const email = emails.get(design.id)

@@ -14,8 +14,12 @@ import { EmailHtmlFrame } from '../email/EmailHtmlFrame'
 import { useEmailPreviewContext } from '../email/useEmailPreviewContext'
 import type { DesignChoice } from './design-choice'
 import { hostedFontHref, loadHostedFonts } from './hosted-fonts'
+import { useElementWidth } from './useElementWidth'
 
 const WIDTHS = ['desktop', 'phone'] as const
+/** The room kept clear at the email's sides: a margin on the left, the colour dots on the right. */
+const STAGE_LEFT = 12
+const STAGE_RIGHT = 56
 type Width = (typeof WIDTHS)[number]
 
 /**
@@ -37,18 +41,22 @@ export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, 
 }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const viewport = useViewport()
+  const [stage, stageWidth] = useElementWidth<HTMLDivElement>()
   const [width, setWidth] = useState<Width>(viewport.atLeast.md ? 'desktop' : 'phone')
   const context = useEmailPreviewContext({ pictureUrl, previewText: email.previewText, subject: email.subject })
   const html = useMemo(() => renderNewsletterHtml(email.document, context), [context, email.document])
   const copy = design.copy[i18n.language as keyof typeof design.copy] ?? design.copy['en-GB']
-  const frameWidth = width === 'phone' ? NEWSLETTER_EMAIL_METRICS.widthPhone
+  const frameWidth = width === 'phone' || !viewport.atLeast.md ? NEWSLETTER_EMAIL_METRICS.widthPhone
     : NEWSLETTER_EMAIL_METRICS.width + NEWSLETTER_EMAIL_METRICS.pagePadding * 2
+  // On a screen narrower than the email, the email is drawn smaller rather than cut off under the colour dots.
+  const room = stageWidth - STAGE_LEFT - STAGE_RIGHT
+  const scale = room > 0 && room < frameWidth ? room / frameWidth : 1
   // The font pairs are shown in their own type, so each is loaded into the page as well as into the email's frame.
   useEffect(() => { loadHostedFonts(design.fonts.map((pair) => pair.heading)) }, [design.fonts])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[color:var(--sep)] px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[color:var(--sep)] px-1 py-3 sm:px-4">
         <button className="admin-button admin-button-secondary admin-button-compact" onClick={onBack} type="button">
           <Icon name="arrowLeft" size="sm" />{t('designs.all')}
         </button>
@@ -57,12 +65,15 @@ export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, 
           <div className="truncate text-xs text-[color:var(--tx3)]">{copy.summary}</div>
         </div>
         {pictures}
-        <TabBar ariaLabel={t('preview.widthLabel')}
-          items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
-          onChange={setWidth} role="radiogroup" size="sm" value={width} />
+        {/* A phone shows the email as a phone would; only a wider screen has two widths to offer. */}
+        {viewport.atLeast.md ? (
+          <TabBar ariaLabel={t('preview.widthLabel')}
+            items={WIDTHS.map((value) => ({ label: t(`preview.width.${value}`), value }))}
+            onChange={setWidth} role="radiogroup" size="sm" value={width} />
+        ) : null}
       </div>
 
-      <div aria-label={t('designs.fonts')} className="flex gap-2 overflow-x-auto border-b border-[color:var(--sep)] px-4 py-2"
+      <div aria-label={t('designs.fonts')} className="flex gap-2 overflow-x-auto border-b border-[color:var(--sep)] px-1 py-2 sm:px-4"
         role="radiogroup">
         {design.fonts.map((pair, index) => {
           const selected = index === choice.fonts
@@ -83,10 +94,11 @@ export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, 
         })}
       </div>
 
-      <div className="relative min-h-0 flex-1">
-        <div className="h-full overflow-auto bg-[color:var(--overlay-weak)] py-4 pl-3 pr-14">
-          <div className="mx-auto overflow-hidden rounded shadow-sm" style={{ width: frameWidth }}>
-            <EmailHtmlFrame html={html} title={t('preview.title')} width={frameWidth} />
+      <div className="relative min-h-0 flex-1" ref={stage}>
+        <div className="h-full overflow-y-auto overflow-x-hidden bg-[color:var(--overlay-weak)] py-4"
+          style={{ paddingLeft: STAGE_LEFT, paddingRight: STAGE_RIGHT }}>
+          <div className="mx-auto overflow-hidden rounded shadow-sm" style={{ width: frameWidth * scale }}>
+            <EmailHtmlFrame html={html} scale={scale} title={t('preview.title')} width={frameWidth} />
           </div>
         </div>
         {/* The colour schemes float beside the email: one dot each, in the scheme's own two leading colours. */}
@@ -108,7 +120,7 @@ export const DesignPreview = ({ choice, design, email, onBack, onChoice, onUse, 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[color:var(--sep)] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[color:var(--sep)] px-1 py-3 sm:px-4">
         <span className="mr-auto text-xs text-[color:var(--tx3)]">{t('designs.useHelp')}</span>
         <button className="admin-button admin-button-primary" onClick={onUse} type="button">{t('designs.use')}</button>
       </div>
