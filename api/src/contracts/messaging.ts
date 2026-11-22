@@ -11,6 +11,7 @@ import {
   MessageRoleSchema,
   RunIdSchema,
   RunCreditBudgetIntentSchema,
+  StreamCardPreviewEventSchema,
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
@@ -249,6 +250,8 @@ export const ThreadThinkingSchema = z.object({
     steeringRequesterUserId: z.string().uuid().nullable(),
     entries: RunThinkingEntrySchema.array(),
     lastChunkId: NonEmptyStringSchema.nullable(),
+    cardPreviews: StreamCardPreviewEventSchema.array().optional(),
+    cardPreviewWatermark: z.string().regex(/^\d+$/).optional(),
     // The viewer's own thought steers to this run, oldest first; empty for a
     // run whose thinking the viewer is withheld.
     steeringInputs: RunSteeringInputViewSchema.array(),

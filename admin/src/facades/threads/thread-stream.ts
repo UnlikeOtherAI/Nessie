@@ -1,4 +1,6 @@
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { StreamCardPreviewEventSchema } from '@nessie/schemas'
+import { applyCardPreview, reconcileCardPreviewFrames, type CardPreviewFrame } from './card-previews'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ThreadMessageRecord } from '../../lib/api-client'
@@ -11,7 +13,7 @@ import type { DocumentStreamEntry } from './document-stream-entries'
 import { upsertNewestThreadMessage, type ThreadMessagePages } from './queries'
 import { classifyStreamResponse, runStreamConnectionLoop, type StreamAttemptOutcome } from './stream-retry'
 import {
-  appendThinkingEntry, reconcileThreadThinking, type PendingStreamMessage, type ThinkingEntry, type ThinkingEntryKind,
+  appendThinkingEntry, compareChunkIds, reconcileThreadThinking, type PendingStreamMessage, type ThinkingEntry, type ThinkingEntryKind,
   type ThreadThinking,
 } from './thinking'
 import { applyThreadReaction } from './reaction-updates'
@@ -92,8 +94,13 @@ export const useThreadStream = (threadId?: string): StreamState => {
 
     // `stream.*` is never replayed from the backlog, so a mid-run joiner (or a
     // reconnect that missed events) rebuilds its bubbles over REST instead.
+    let lastPreviewSequence = '0'
+    const cardSnapshotWatermarks = new Map<string, string>()
+    let bootstrapFrames: Map<string, CardPreviewFrame> | undefined
     const bootstrapThinking = async (signal: AbortSignal) => {
       const requestedAt = Date.now()
+      const frames = new Map<string, CardPreviewFrame>()
+      bootstrapFrames = frames
       try {
         const response = await fetch(`${baseUrl}/api/threads/${threadId}/thinking`, {
           headers: { authorization: `Bearer ${token}` },
@@ -104,7 +111,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
         }
 
         const payload = (await response.json()) as { data?: ThreadThinking }
-        if (cancelled || !isCurrentTeamContent(context)) {
+        if (signal.aborted || cancelled || !isCurrentTeamContent(context)) {
           return
         }
 
@@ -113,16 +120,28 @@ export const useThreadStream = (threadId?: string): StreamState => {
             .filter(([, startedAt]) => startedAt >= requestedAt)
             .map(([runId]) => runId),
         )
+        const runs = (payload.data?.runs ?? []).map((run) => {
+          const snapshotId = run.cardPreviewWatermark ?? '0'
+          const seen = cardSnapshotWatermarks.get(run.runId)
+          // A new execution started while the old snapshot was in flight.
+          if (seen && compareChunkIds(snapshotId, seen) < 0) return { ...run, cardPreviews: [] }
+          cardSnapshotWatermarks.set(run.runId, snapshotId)
+          return run
+        })
+        const watermarks = new Map(cardSnapshotWatermarks)
+        const duringBootstrap = [...frames.values()]
         setPendingMessages((current) =>
-          reconcileThreadThinking(
+          reconcileCardPreviewFrames(reconcileThreadThinking(
             current,
-            payload.data?.runs ?? [],
+            runs,
             protectedRunIds,
             finishedRunIds,
-          ),
+          ), duringBootstrap, watermarks),
         )
       } catch {
         // Best effort: a failed bootstrap only costs a mid-run joiner its bubble.
+      } finally {
+        if (bootstrapFrames === frames) bootstrapFrames = undefined
       }
     }
 
@@ -147,11 +166,34 @@ export const useThreadStream = (threadId?: string): StreamState => {
         return
       }
 
+      if (frame.event === 'stream.thinking.tool' && 'preview' in data) {
+        const parsed = StreamCardPreviewEventSchema.safeParse(data)
+        if (!parsed.success || finishedRunIds.has(parsed.data.runId)) return
+        const watermark = cardSnapshotWatermarks.get(parsed.data.runId)
+        if (frame.id && watermark && compareChunkIds(frame.id, watermark) <= 0) return
+        if (frame.id) {
+          if (compareChunkIds(frame.id, lastPreviewSequence) <= 0) return
+          lastPreviewSequence = frame.id
+          bootstrapFrames?.set(parsed.data.cardId, { event: parsed.data, id: frame.id })
+        }
+        setPendingMessages((current) => applyCardPreview(current, parsed.data))
+        return
+      }
+
       if (frame.event === 'stream.start') {
+        const watermark = cardSnapshotWatermarks.get(data.runId)
+        if (frame.id && watermark && compareChunkIds(frame.id, watermark) <= 0) return
+        if (frame.id) cardSnapshotWatermarks.set(data.runId, frame.id)
+        finishedRunIds.delete(data.runId)
+        // A resumed attempt can reuse the run. Clear the previous execution's
+        // card frames before this attempt's provider starts emitting.
+        for (const [id, frame] of bootstrapFrames ?? []) {
+          if (frame.event.runId === data.runId) bootstrapFrames?.delete(id)
+        }
         liveRunStartedAt.set(data.runId, Date.now())
         setPendingMessages((current) =>
           current.some((message) => message.runId === data.runId)
-            ? current
+            ? current.map((message) => message.runId === data.runId ? { ...message, cardPreviews: undefined } : message)
             : [
                 ...current,
                 {
@@ -245,6 +287,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
             },
           )
         }
+        cardSnapshotWatermarks.delete(data.runId)
         liveRunStartedAt.delete(data.runId)
         finishedRunIds.add(data.runId)
         setPendingMessages((current) =>
@@ -294,6 +337,10 @@ export const useThreadStream = (threadId?: string): StreamState => {
           return outcome
         }
 
+        if (lastEventId) {
+          void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+          void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
+        }
         void bootstrapThinking(controller.signal)
         // `stream.document.delta` is ephemeral and never replayed, so every
         // (re)connect reads the durable watermark before trusting live deltas.
@@ -308,6 +355,10 @@ export const useThreadStream = (threadId?: string): StreamState => {
         }
         return 'connected'
       } finally {
+        controller.abort()
+        if (!cancelled && isCurrentTeamContent(context)) {
+          setPendingMessages((current) => current.map((run) => run.cardPreviews?.length ? { ...run, cardPreviews: undefined } : run))
+        }
         if (activeController === controller) {
           activeController = null
         }
