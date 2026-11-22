@@ -39,7 +39,7 @@
       "<strong>Hva den får lov til.</strong> Lese og endre tavler, lese dokumenter og skrive dem som utkast, lese Clients, jobbe i Clients, sende meldinger til kunder, drive teamets nettside, lese agentene dine, og opprette og endre agenter. Å sende meldinger til kunder, drive nettsiden og opprette og endre agenter er av med mindre du slår det på. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hvert enkelt.",
       "<strong>Hvilke team.</strong> Teamet du er i, og eventuelle andre team i organisasjonen din som du huker av. Appen jobber i ett team om gangen og flytter aldri noe mellom dem."
     ],
-    "lifetime": "En kobling varer i 90 dager. Etter det må du koble appen til på nytt."
+    "lifetime": "En kobling varer til du trekker den tilbake, eller til appen ikke har brukt den på 90 dager. Hver gang appen bruker den, starter de 90 dagene på nytt."
   },
   "can": {
     "heading": "Hva den kan gjøre",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Hvis noe går galt",
     "items": [
-      "<strong>«Connect Nessie again.»</strong> De 90 dagene er gått, koblingen ble tilbakekalt, eller du logget av overalt. Fjern Nessie fra appen og legg den til igjen.",
+      "<strong>«Connect Nessie again.»</strong> Appen har ikke brukt koblingen på 90 dager, koblingen ble tilbakekalt, eller du logget av overalt. Fjern Nessie fra appen og legg den til igjen.",
       "<strong>«This connection request has expired or was already answered.»</strong> Godkjenningsskjermen venter i ti minutter. Start tilkoblingen på nytt fra appen.",
       "<strong>Et verktøy sier at en tillatelse mangler.</strong> Du huket den ikke av da du godkjente appen. Tilbakekall koblingen og koble til på nytt, og hak av den.",
       "<strong>«This connection can no longer reach the team…»</strong> Du har forlatt teamet. Koblingens andre team fungerer fortsatt; koble til på nytt for å legge det til igjen.",

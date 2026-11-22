@@ -39,7 +39,7 @@
       "<strong>Co smí dělat.</strong> Číst a měnit nástěnky, číst dokumenty a psát je jako koncepty, číst Klienty, pracovat v Klientech, psát zákazníkům, obsluhovat web vašeho týmu, číst vaše agenty a vytvářet a měnit agenty. Psaní zákazníkům, obsluha webu a vytváření a změny agentů jsou vypnuté, dokud je nezapnete. Zveřejnění dokumentu nikdy není oprávnění: aplikace jen může požádat a každé zveřejnění schvalujete vy.",
       "<strong>Které týmy.</strong> Tým, ve kterém jste, a libovolné další týmy vaší organizace, které zaškrtnete. Aplikace pracuje vždy jen v jednom týmu a nikdy mezi nimi nic nepřesouvá."
     ],
-    "lifetime": "Připojení platí 90 dní. Poté aplikaci připojte znovu."
+    "lifetime": "Připojení platí, dokud je nezrušíte, nebo dokud je aplikace 90 dní nepoužije. Každé použití aplikací počítá 90 dní znovu od začátku."
   },
   "can": {
     "heading": "Co umí",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Když se něco pokazí",
     "items": [
-      "<strong>„Připojte Nessie znovu.“</strong> Uplynulo 90 dní, připojení bylo odvoláno, nebo jste se všude odhlásili. Odeberte Nessie z aplikace a přidejte ji znovu.",
+      "<strong>„Připojte Nessie znovu.“</strong> Aplikace připojení 90 dní nepoužila, připojení bylo odvoláno, nebo jste se všude odhlásili. Odeberte Nessie z aplikace a přidejte ji znovu.",
       "<strong>„Tato žádost o připojení vypršela, nebo už byla vyřízena.“</strong> Schvalovací obrazovka čeká deset minut. Připojení spusťte znovu z aplikace.",
       "<strong>Nástroj hlásí, že chybí oprávnění.</strong> Při povolení aplikace jste ho nezaškrtli. Odvolejte připojení a připojte se znovu se zaškrtnutým oprávněním.",
       "<strong>„Toto připojení už nedosáhne na tým…“</strong> Z toho týmu jste odešli. Ostatní týmy připojení dál fungují; chcete-li tým vrátit, připojte se znovu.",

@@ -873,6 +873,7 @@
     "refused": "Demande refusée. L’agent a reçu l’instruction de ne plus demander.",
     "invalidCode": "Code invalide. Il a peut-être expiré ou déjà été utilisé. Demandez-en un nouveau à l’agent.",
     "wantsToWorkUntil": " souhaite agir en votre nom jusqu’au {{date}}.",
+    "wantsToWorkWhileUsed": " souhaite agir en votre nom jusqu’à ce que vous révoquiez l’accès ou après 90 jours sans utilisation.",
     "ableTo": "Il pourra",
     "verifyClient": "N’autorisez ceci que si vous venez d’exécuter un outil qui a affiché ce code. Le nom ci-dessus est fourni par l’outil et n’est pas vérifié.",
     "authorizeTitle": "Connecter un programme",

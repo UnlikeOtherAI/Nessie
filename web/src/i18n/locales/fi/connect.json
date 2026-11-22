@@ -39,7 +39,7 @@
       "<strong>Mitä se saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Clientsia, työskennellä Clientsissa, viestiä asiakkaille, hoitaa tiimisi verkkosivustoa, lukea agenttejasi sekä luoda ja muuttaa agentteja. Asiakkaiden viestittely, verkkosivuston hoitaminen sekä agenttien luominen ja muuttaminen ovat pois päältä, ellet kytke niitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
       "<strong>Mitkä tiimit.</strong> Tiimi, jossa olet, ja muut organisaatiosi tiimit, jotka valitset. Sovellus toimii kerrallaan yhdessä tiimissä eikä siirrä mitään niiden välillä."
     ],
-    "lifetime": "Yhteys on voimassa 90 päivää. Sen jälkeen yhdistä sovellus uudelleen."
+    "lifetime": "Yhteys on voimassa, kunnes peruutat sen tai kunnes sovellus on 90 päivää käyttämättä sitä. Jokainen sovelluksen käyttökerta aloittaa 90 päivän laskennan alusta."
   },
   "can": {
     "heading": "Mitä se voi tehdä",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Jos jokin menee pieleen",
     "items": [
-      "<strong>”Yhdistä Nessie uudelleen.”</strong> Ne 90 päivää ovat kuluneet, yhteys on peruttu tai kirjauduit ulos kaikkialta. Poista Nessie sovelluksesta ja lisää se uudelleen.",
+      "<strong>”Yhdistä Nessie uudelleen.”</strong> Sovellus on ollut 90 päivää käyttämättä yhteyttä, yhteys on peruttu tai kirjauduit ulos kaikkialta. Poista Nessie sovelluksesta ja lisää se uudelleen.",
       "<strong>”Tämä yhteyspyyntö on vanhentunut tai siihen on jo vastattu.”</strong> Hyväksyntänäyttö odottaa kymmenen minuuttia. Aloita yhdistäminen uudelleen sovelluksesta.",
       "<strong>Työkalu sanoo, että oikeus puuttuu.</strong> Et valinnut sitä, kun salli sovelluksen. Peruuta yhteys ja yhdistä uudelleen valitsemalla se.",
       "<strong>”Tämä yhteys ei enää yllä tiimiin…”</strong> Olet poistunut siitä tiimistä. Yhteyden muut tiimit toimivat yhä; yhdistä uudelleen lisätäksesi se takaisin.",

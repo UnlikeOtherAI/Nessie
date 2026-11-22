@@ -39,7 +39,7 @@
       "<strong>Co może robić.</strong> Odczytywać i zmieniać tablice, czytać dokumenty i zapisywać je jako szkice, czytać Clients, pracować w Clients, pisać do klientów, obsługiwać witrynę twojego zespołu, czytać twoich agentów oraz tworzyć i zmieniać agentów. Pisanie do klientów, obsługa witryny oraz tworzenie i zmienianie agentów są wyłączone, dopóki ich nie włączysz. Publikacja dokumentu nigdy nie jest uprawnieniem: aplikacja może tylko zapytać, a ty zatwierdzasz każdą z nich.",
       "<strong>Które zespoły.</strong> Zespół, w którym jesteś, i każdy inny zespół twojej organizacji, który zaznaczysz. Aplikacja pracuje w jednym zespole naraz i nigdy niczego nie przenosi między nimi."
     ],
-    "lifetime": "Połączenie trwa 90 dni. Potem połącz aplikację ponownie."
+    "lifetime": "Połączenie trwa, dopóki je cofniesz, albo dopóki aplikacja przez 90 dni go nie użyje. Każde użycie przez aplikację zaczyna 90 dni od nowa."
   },
   "can": {
     "heading": "Co może zrobić",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Gdy coś pójdzie nie tak",
     "items": [
-      "<strong>„Połącz Nessie ponownie.”</strong> Minęło 90 dni, połączenie zostało cofnięte albo wylogowano cię wszędzie. Usuń Nessie z aplikacji i dodaj je ponownie.",
+      "<strong>„Połącz Nessie ponownie.”</strong> Aplikacja przez 90 dni nie używała połączenia, połączenie zostało cofnięte albo wylogowano cię wszędzie. Usuń Nessie z aplikacji i dodaj je ponownie.",
       "<strong>„Ta prośba o połączenie wygasła albo już na nią odpowiedziano.”</strong> Ekran zatwierdzenia czeka dziesięć minut. Zacznij łączenie od nowa w aplikacji.",
       "<strong>Narzędzie informuje, że brakuje uprawnienia.</strong> Nie zaznaczyłeś go, gdy zezwalałeś aplikacji. Cofnij połączenie i połącz się ponownie, zaznaczając je.",
       "<strong>„To połączenie nie może już sięgać zespołu…”</strong> Opuściłeś ten zespół. Pozostałe zespoły połączenia nadal działają; połącz się ponownie, by go dodać z powrotem.",

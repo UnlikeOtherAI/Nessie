@@ -66,6 +66,9 @@ const ENVELOPE_MARKER = 'nsk1'
  * when both rows live in the same Postgres table.
  */
 export const AT_REST_SECRET_PURPOSE = {
+  // A rotated agent refresh token's successor pair, for a client whose response was lost. Outside
+  // the rotation inventory: it is only read within 120 seconds of being written.
+  agentRefreshSuccessor: 'agent.refresh.successor',
   boardSourceCredential: 'board-source.credential',
   boardSourceWebhook: 'board-source.webhook',
   browserConnection: 'browser.connection',

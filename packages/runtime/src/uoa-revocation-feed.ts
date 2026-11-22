@@ -32,6 +32,8 @@ const reconcileBatch = async (prisma: PrismaClient, settings: UoaDelegatedIdenti
   if (!state.reconciliationStarted || !state.checkpointCursor) return
   const proofs = await prisma.uoaAssuranceCredential.findMany({ where: {
     clientDomain: settings.sourceDomain, revokedAt: null, createdAt: { lte: state.reconciliationStarted },
+    // Agent connection grants are rechecked by UOA on every use, never as sign-in proofs.
+    kind: 'session',
     ...(state.reconciliationCursor ? { id: { gt: state.reconciliationCursor } } : {}),
   }, orderBy: { id: 'asc' }, take: 20 })
   const denied: string[] = []

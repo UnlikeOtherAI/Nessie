@@ -1725,6 +1725,12 @@ model UoaAssuranceCredential {
   expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
   revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
   createdAt      DateTime  @default(now()) @map("created_at")
+  /// `session`: a UOA sign-in proof, immutable deadline. `agent_grant`: a UOA agent connection
+  /// grant for one connected program and team; `ciphertext` holds its handle, `expiresAt` follows
+  /// UOA's answer on each renewal (docs/plans/2026-11-22-lasting-mcp-connections.md).
+  kind           String    @default("session") @db.VarChar(20)
+  /// The grant's UOA request id, needed to renew or revoke it. Null for a session proof.
+  agentGrantRequestId String? @map("agent_grant_request_id") @db.Uuid
 
   @@index([familyId])
   @@index([subject, organizationId])
@@ -14265,6 +14271,10 @@ model AgentAuthorizationRequest {
 
   grant AgentAuthorizationGrant @default(device_code)
 
+  /// A device-grant client that asked for an hour-long access token and a rotating refresh token.
+  /// Only such a connection lives on a UOA agent grant that its own use keeps alive.
+  refreshTokens Boolean @default(false) @map("refresh_tokens")
+
   /// SHA-256 of the device code. Like every credential in this schema the
   /// plaintext exists only in the response that returned it. Device grant only.
   deviceCodeHash String? @unique @map("device_code_hash")
@@ -14352,6 +14362,25 @@ model AgentAuthorizationTeam {
   @@map("agent_authorization_teams")
 }
 
+/// A refresh token an agent credential has rotated away from. Kept until the credential ends so a
+/// copied token is recognised however late it is replayed (RFC 9700 §4.14.2): within 120 seconds it
+/// gets the same successor back (a client whose response was lost); after that it revokes the
+/// connection. The successor pair is sealed under the at-rest key ring and is only kept for the
+/// leeway window.
+model AgentRefreshTokenRetirement {
+  hash                String    @id
+  credentialId        String    @map("credential_id") @db.Uuid
+  retiredAt           DateTime  @default(now()) @map("retired_at") @db.Timestamptz(6)
+  successorCiphertext String?   @map("successor_ciphertext")
+  successorIv         String?   @map("successor_iv")
+  successorAuthTag    String?   @map("successor_auth_tag")
+
+  credential AgentAccessCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@index([credentialId])
+  @@map("agent_refresh_token_retirements")
+}
+
 /// A scoped, revocable credential an agent presents to the MCP endpoint.
 ///
 /// Mirrors `VoiceDeviceCredential` deliberately — that is this codebase's
@@ -14423,6 +14452,7 @@ model AgentAccessCredential {
   oauthClient      AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: SetNull)
   approvalRequests ApprovalRequest[]
   teams            AgentAccessCredentialTeam[]
+  retiredRefreshTokens AgentRefreshTokenRetirement[]
 
   @@index([userId, revokedAt])
   @@index([organizationId, revokedAt])
