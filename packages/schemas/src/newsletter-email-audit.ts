@@ -110,7 +110,7 @@ const auditBlock = (entry: NewsletterBlock, where: Where, issues: NewsletterCont
       const worst = entry.props.shade === 'dark'
         ? mixNewsletterColors('#ffffff', NEWSLETTER_HERO_BASE.dark, veil) : mixNewsletterColors('#000000', '#ffffff', veil)
       if (entry.props.heading.trim()) check('heading', ink, worst, LARGE_TEXT)
-      if (entry.props.text.trim()) check('text', ink, worst, TEXT)
+      if (entry.props.text.trim() || entry.props.eyebrow?.trim()) check('text', ink, worst, TEXT)
       return
     }
     case 'Stat':
