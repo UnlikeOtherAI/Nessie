@@ -2,7 +2,7 @@ import type { NewsletterSocialNetwork, NewsletterSocialShape } from './newslette
 
 /**
  * The pictures Nessie ships for a newsletter (docs/standards/newsletter.md →
- * "Stock pictures"): one set an industry, the same twelve places in each, so
+ * "Stock pictures"): one set an industry, the same sixteen places in each, so
  * a template drawn with a travel company's pictures can be shown with a
  * builder's instead. They are files of the admin's own public folder, named
  * by industry and place, and a Picture block holds one by that name.
@@ -30,6 +30,8 @@ export const NEWSLETTER_STOCK_SLOTS = {
   'item-2': { height: 800, width: 800 },
   'item-3': { height: 800, width: 800 },
   'item-4': { height: 800, width: 800 },
+  'item-5': { height: 800, width: 800 },
+  'item-6': { height: 800, width: 800 },
   /** An upright picture beside text. */
   'tall-1': { height: 1000, width: 800 },
   /** A person: who writes, who was helped, who speaks. Three, so a row of people is three people. */

@@ -40,7 +40,10 @@ import {
 import { newsletterEffectiveAgent, newsletterMissingSteps } from '../newsletter.js'
 
 const PICTURE = '11111111-1111-4111-8111-111111111111'
-const WORDS = { button: 'Read more', heading: 'A heading', text: 'Some words.' }
+const WORDS = {
+  answer: 'An answer.', button: 'Read more', caption: 'A note', heading: 'A heading', label: 'A label', month: 'May',
+  name: 'A name', question: 'A question?', role: 'A role', text: 'Some words.',
+}
 
 const heading: NewsletterBlock = { props: { align: 'left', id: 'h', level: 'h1', text: 'October <news>' }, type: 'Heading' }
 const text: NewsletterBlock = {
