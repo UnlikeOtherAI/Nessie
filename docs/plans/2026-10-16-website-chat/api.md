@@ -92,6 +92,30 @@ and — for `answerSources`, `limits` or a key rotation — advances the send
 fence of the endpoint's conversations so a run that read the old
 boundaries cannot send under them.
 
+## MCP
+
+These tools mirror the website chat page in Clients → Channels. A paired
+credential needs the same rights as the person who paired it in the selected
+team. Creating requires an organisation administrator who belongs to that
+team. Every other tool requires administrator status and the channel's manager grant.
+
+| Tool | Scope | Effect |
+| --- | --- | --- |
+| `nessie_clients_website_chat_create` | `clients_write` | Create a website chat with a name and an optional first allowed hostname. Returns its channel ID. |
+| `nessie_clients_website_chat_get` | `clients_read` | Read the settings, public key, HTML embed snippet, install status and current revision. Discover existing channel IDs with `nessie_clients_channel_list`. |
+| `nessie_clients_website_chat_update` | `clients_write` | Change the name, appearance, translations and fallback, intake, answer folders or limits. The limits include allowed websites, reply budget, pause and website visibility. |
+| `nessie_clients_website_chat_key_rotate` | `clients_write` | Replace the public key and return the new snippet. Replace existing embeds with it. |
+| `nessie_clients_website_chat_remove` | `clients_write` | Disconnect the chat with `remove: true`. Its conversations stay in the Inbox. |
+| `nessie_clients_website_chat_folder_candidates` | `clients_read` | List eligible answer folders and their IDs for this channel. |
+| `nessie_clients_website_chat_support_enable` | `clients_write` | Enable automatic replies by the team's Support agent using the channel's allowed document folders. |
+
+Pass the last read revision in `patch.revision`. If someone changes the
+widget first, the tool returns `REVISION_STALE` with `details.widget`. To add
+an allowed website, append its hostname to the current `limits.allowedDomains`
+list and pass the updated list. The widget read includes the last refused
+origin, which can help find the hostname to add. Pass answer folder IDs
+from the candidates call in `patch.answerSources`.
+
 ## Public routes (no session; the origin check on every one)
 
 Built in `api/src/routes/website-chat-public.ts` over
@@ -562,6 +586,10 @@ answer `404` for its key. Conversations stay readable in the Inbox.
 team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
 
 ## Tests
+
+The API's `test:website-chat-admin` Turbo task also calls `/mcp` with paired
+credentials on PostgreSQL. It reads each change back through the admin
+routes and exercises scope, team, role, answer folder and revision refusals.
 
 - `api/test/website-chat-origin.test.ts` (no database): label matching
   (`evil-nessie.works`, `nessie.works.evil.com`, wildcards, `localhost`),

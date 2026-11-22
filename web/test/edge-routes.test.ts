@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import test from 'node:test'
+
+import { LOCALES } from '../src/i18n/locales'
+import { localizePath } from '../src/i18n/paths'
+import { pages } from '../src/pages/registry'
+
+// nessie.works serves the prerendered website and hands a fixed set of
+// addresses to the admin app. A website page whose address matches one of
+// those rules is never served: the visitor gets the admin's empty shell and
+// search engines record it as a soft 404, as happened to /contact.
+
+const conf = readFileSync(join(import.meta.dirname, '..', '..', 'infrastructure', 'docker', 'web-nginx.conf'), 'utf8')
+const mainServer = conf.slice(0, conf.indexOf('server_name family.nessie.works'))
+
+/** The regex locations of the nessie.works server that proxy to the admin. */
+const adminRules = [...mainServer.matchAll(/location ~\*? ("?)(.+?)\1 \{\s*proxy_pass \$nessie_admin;/g)]
+  .map(([, , pattern = '']) => new RegExp(pattern))
+
+test('the edge sends hosted contact forms to the admin', () => {
+  assert.ok(adminRules.length > 0)
+  assert.ok(adminRules.some((rule) => rule.test('/contact/5cda4bce-1443-4dde-8f93-a19daeaeb780')))
+  assert.ok(adminRules.some((rule) => rule.test('/login')))
+})
+
+test('no website page, in any language, is claimed by an admin rule', () => {
+  const addresses = LOCALES.flatMap(({ code }) => ['/', ...pages.map((page) => page.path)]
+    .map((path) => localizePath(path, code)))
+  const claimed = addresses.filter((address) => adminRules.some((rule) => rule.test(address)))
+  assert.deepEqual(claimed, [])
+})

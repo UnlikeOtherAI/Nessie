@@ -4,9 +4,20 @@ import AdmZip from 'adm-zip'
 import * as XLSX from 'xlsx'
 import { COMMS_CUSTOMER_IMPORT_LIMITS } from '@nessie/schemas'
 import { parseCustomerImportWorkbook } from '../src/services/comms/customer-import/parser.js'
+import { readCustomerImportSource } from '../src/services/comms/customer-import/source.js'
 
 const code = (expected: string) => (error: unknown) =>
   error instanceof Error && 'code' in error && error.code === expected
+
+test('upload validation decodes an 8 MiB file without exhausting the regex stack', async () => {
+  const bytes = Buffer.alloc(COMMS_CUSTOMER_IMPORT_LIMITS.bytes, 'a')
+  const source = await readCustomerImportSource({} as never, {} as never, {
+    teamId: 'unused-for-upload', destinationConfirmed: true,
+    source: { kind: 'upload', filename: 'contacts.csv', contentBase64: bytes.toString('base64') },
+  })
+  assert.ok(source.bytes.equals(bytes))
+})
+
 const book = () => {
   const workbook = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([

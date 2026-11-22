@@ -2,8 +2,8 @@ import type { CommsContact, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyReply } from 'fastify'
 
-import { sendApiError } from '../../../lib/api.js'
 import { visibleCommsTeamIds } from '../access.js'
+import { contactForbidden, contactNotFound, sendContactActionError } from './errors.js'
 
 /**
  * Who may see and act on a contact (contact-identities/api.md §4). Reading is
@@ -87,12 +87,15 @@ export const combinedStanding = async (
 }
 
 /** 403 naming the endpoints the caller would need to manage. */
-export const sendContactForbidden = (reply: FastifyReply, standing: ContactStanding) =>
-  sendApiError(
-    reply, 403, 'CONTACT_FORBIDDEN',
-    standing.missing.length > 0
-      ? `Only a manager of ${standing.missing.map((endpoint) => endpoint.label).join(', ')} can change this contact.`
-      : 'Only a manager of the contact’s channels can change this contact.',
-    undefined,
-    { endpoints: standing.missing },
-  )
+export const sendContactForbidden = (reply: FastifyReply, standing: ContactStanding) => {
+  sendContactActionError(reply, contactForbidden(standing))
+  return reply
+}
+
+export const loadActionableContact = async (prisma: PrismaClient, actor: AuthorizedActionContext, id: string) => {
+  const contact = await loadVisibleContact(prisma, actor, id)
+  if (!contact) throw contactNotFound()
+  const standing = (await contactStandings(prisma, actor, [id])).get(id)!
+  if (!standing.canAct) throw contactForbidden(standing)
+  return contact
+}

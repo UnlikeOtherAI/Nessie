@@ -43,12 +43,15 @@ export const publicLinkPageBlock = (page: PublicLinkPage): DocumentPublicLinkRea
 export const readPublicLinkPage = (db: Prisma.TransactionClient, scope: PublicLinkTeam, id: string) =>
   db.knowledgePage.findFirst({ where: { id, ...publicLinkPageWhere(scope) }, include: publicLinkPageInclude })
 
-export const publicLinkPersonViewer = async (db: Prisma.TransactionClient, person: PublicLinkReader) => {
+export const publicLinkPersonViewer = async (
+  db: Prisma.TransactionClient, person: PublicLinkReader, access: 'read-or-revoke' | 'create' = 'create',
+) => {
   const { organizationId, teamId, userId, actorContext } = person
   const actor = actorContext?.actor ?? { actorType: 'user', actorId: userId }
   if (actorContext && (actor.actorType !== 'user' || actor.actorId !== userId
     || actorContext.tenant.organizationId !== organizationId || actorContext.tenant.teamId !== teamId
-    || actorContext.actionContext.agentCredentialId || actorContext.actionContext.machinePurpose
+    || actorContext.actionContext.machinePurpose
+    || (actorContext.actionContext.agentCredentialId && access === 'create')
     || (actorContext.actionContext.effectiveUserId
       && actorContext.actionContext.effectiveUserId !== userId))) return null
   const organization = await db.organization.findUnique({

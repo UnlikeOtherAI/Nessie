@@ -1,13 +1,16 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { SmsActor } from '@nessie/team-admin'
-import { readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion } from '@nessie/team-admin'
+import { readUoaOrganizationTeam, SmsDomainError, withUoaOrgRosterSubjectAssertion } from '@nessie/team-admin'
+import type { CommsSmsRuntime } from '@nessie/team-admin'
 import { resolveOrganizationAdministrationAccess } from '../uoa-organization-administration.js'
 import type { RouteDeps } from '../../routes/types.js'
 import { createUoaBillingClient } from '../uoa-billing-client.js'
 import { createUoaSmsBilling } from '../uoa-sms-billing.js'
 
+export type SmsAuthorityDeps = Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>
+
 /** Org admission has exactly the existing UOA authority and unbound-install fallback. */
-export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionContext,
+export const createSmsActor = async (deps: SmsAuthorityDeps, actor: AuthorizedActionContext,
   targetHierarchy?: (organizationId: string, teamId: string) => Promise<boolean>): Promise<SmsActor> => {
   const organization = await deps.prisma.organization.findUniqueOrThrow({ where: { id: actor.tenant.organizationId },
     select: { externalOrgId: true } })
@@ -40,4 +43,13 @@ export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionCon
         project: { organizationId: actor.tenant.organizationId } } }) === 1
     },
   }
+}
+
+export const admitSmsAdministration = async (deps: SmsAuthorityDeps, sms: CommsSmsRuntime,
+  context: AuthorizedActionContext): Promise<SmsActor> => {
+  const actor = await createSmsActor(deps, context)
+  if (sms.billingForActor) actor.billing = () => sms.billingForActor!(context)
+  const access = await actor.authorizeAdministration()
+  if (access !== 'allowed') throw new SmsDomainError('SMS_ADMIN_UNAVAILABLE', access === 'unavailable' ? 503 : 403)
+  return actor
 }

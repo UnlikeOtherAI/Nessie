@@ -3,18 +3,17 @@ import { selectedTeamIdOf } from '@nessie/db'
 import {
   CommsCapabilitiesPatchRequestSchema,
   CommsConnectionDetailSchema,
-  CommsConnectionListResponseSchema,
   CommsResourcesPatchRequestSchema,
 } from '@nessie/schemas'
 import {
   CommsConnectionManagementError,
   disconnectOwnedCommsConnection,
-  listOwnedCommsConnections,
   loadOwnedCommsConnection,
   queueOwnedCommsConnectionSync,
 } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { listCommsConnectionsForActor } from '../services/comms/owned-connections.js'
 import { emitAuditEvent } from '../services/audit.js'
 import type { RouteDeps } from './types.js'
 import { registerCommsOAuthRoutes } from './comms/oauth-routes.js'
@@ -22,7 +21,6 @@ import { registerGmailTransferRoutes } from './comms/gmail-transfer-routes.js'
 import {
   isProviderCapability,
   serializeConnectionDetail,
-  serializeConnectionSummary,
 } from './comms/serialize.js'
 
 export const registerCommsConnectionRoutes = (
@@ -79,22 +77,7 @@ export const registerCommsConnectionRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const rows = await listOwnedCommsConnections(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-
-    return createApiResponse(
-      CommsConnectionListResponseSchema.parse({
-        connections: rows.map((row) =>
-          serializeConnectionSummary(row.connection, {
-            total: row.resourceCount,
-            synced: row.syncedResourceCount,
-          }),
-        ),
-      }),
-    )
+    return createApiResponse(await listCommsConnectionsForActor(prisma, actorContext))
   })
 
   // ── GET /api/comms/connections/:id ────────────────────────────────────────

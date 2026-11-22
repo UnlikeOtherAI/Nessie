@@ -150,3 +150,20 @@ agent uses the same selected-team claim, provider write, card status and
 confirmation service as the web UI. A customer-triggered reply run holds none
 of these tools. If a provider asks for confirmation, an agent must show the
 message and wait for a new human-triggered run; a same-run confirm is refused.
+
+## MCP
+
+A paired credential uses the conversation's live channel grants. Listing
+requires read access. Adding, cancelling, confirming and reconciling require
+manage access. The tools keep the card's current authority, target and
+continuation checks. A same-request confirmation is refused. Show the CRM's
+confirmation message to the person and wait for their answer before making a
+new request. The API returns `canAlways: false`.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_crm_suggestion_list` | `clients_read` | Read the cards and review status for a conversation. |
+| `nessie_clients_crm_suggestion_retry` | `clients_write` | Retry review for the conversation or one of its messages. |
+| `nessie_clients_crm_suggestion_decide` | `clients_write` | Add or cancel a card. Use `nessie_clients_crm_record_list` when a contact detail needs a person or business target. |
+| `nessie_clients_crm_suggestion_confirm` | `clients_write` | Confirm the exact pending change with its continuation after the person agrees. |
+| `nessie_clients_crm_suggestion_reconcile` | `clients_write` | Match an uncertain write to the CRM record it created. |

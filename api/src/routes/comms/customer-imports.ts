@@ -1,11 +1,10 @@
-import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { CommsCustomerImportChoiceSchema, CommsCustomerImportCreateSchema, CommsCustomerImportExecuteSchema,
   CommsCustomerImportMappingBodySchema, CommsCustomerImportPeopleSchema, CommsCustomerImportRetrySchema,
   CommsCustomerImportSelectionSchema, COMMS_CUSTOMER_IMPORT_LIMITS } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { resolveCustomerProvider, customerViewer } from '../../services/comms/customer-provider-resolution.js'
+import { createCustomerImportDeps } from '../../services/comms/customer-import/create-deps.js'
 import { CustomerImportError } from '../../services/comms/customer-import/errors.js'
 import type { CustomerImportDeps } from '../../services/comms/customer-import/deps.js'
 import { createCustomerImport, previewCustomerImport, mapCustomerImport, validateCustomerImport,
@@ -14,15 +13,12 @@ import { chooseCustomerImportPeople, prepareCustomerImport } from '../../service
 import { executeCustomerImportPage } from '../../services/comms/customer-import/execution.js'
 import { listCustomerImportPeople } from '../../services/comms/customer-import/people.js'
 import { continueCustomerImportRead } from '../../services/comms/customer-import/remote-read.js'
-import { createRemoteSourceFor } from '../../services/comms/import-sources/remote-sources.js'
 import { exportCustomerImportIssues } from '../../services/comms/customer-import/export.js'
 import { readCustomerImport } from '../../services/comms/customer-import/view.js'
 import { listCustomerImportSources } from '../../services/comms/customer-import/sources.js'
-import { checkPolicy } from '../../services/policy.js'
-import { createKnowledgeAccess } from '../knowledge-base-access.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
-import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
+import { sendCustomerProviderError } from './customer-read.js'
 
 const Id = z.object({ id: z.string().uuid() }).strict()
 const ProgressQuery = z.object({ afterOrdinal: z.coerce.number().int().min(0).default(0),
@@ -36,27 +32,7 @@ const Empty = z.object({}).strict()
 
 export const registerCommsCustomerImportRoutes = (app: FastifyInstance, deps: RouteDeps,
   overrides: Partial<CustomerImportDeps> = {}): void => {
-  const knowledge = createKnowledgeAccess(deps)
-  const secretResolver = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
-  const service: CustomerImportDeps = { prisma: deps.prisma, encryption: deps.encryptionKeyRing,
-    modelClient: deps.sharedModelClient, textModel: deps.sharedModelClient,
-    remoteSourceFor: createRemoteSourceFor({
-      prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing, secretResolver,
-    }),
-    source: { prisma: deps.prisma, fileService: deps.fileService, accessFor: async (actor) => {
-      if (!(await checkPolicy(deps.prisma, actor, 'knowledge_page', 'read')).allowed) {
-        throw new CustomerImportError(403, 'IMPORT_SOURCE_DENIED', 'Documents access is not permitted.')
-      }
-      const viewer = await knowledge.buildViewer(actor)
-      const disclosureViewer = knowledge.buildDisclosureViewer(viewer)
-      if (!disclosureViewer) throw new CustomerImportError(403, 'IMPORT_SOURCE_DENIED', 'Live source access could not be established.')
-      return { prisma: deps.prisma, organizationId: actor.tenant.organizationId, actorType: 'user', viewer, disclosureViewer }
-    } },
-    providerFor: (authority, actor) => resolveCustomerProvider({ authority,
-      viewer: customerViewer(actor, actor.actionContext.requestId), secretResolver,
-      deepCrm: deepCrmConnectionFor(deps) }),
-    ...overrides,
-  }
+  const service = { ...createCustomerImportDeps(deps), ...overrides }
   const act = async (request: FastifyRequest, reply: FastifyReply, mutation: boolean,
     operation: (actor: NonNullable<ReturnType<RouteDeps['requireActorContext']>>) => Promise<unknown>) => {
     const actor = deps.requireActorContext(request, reply)

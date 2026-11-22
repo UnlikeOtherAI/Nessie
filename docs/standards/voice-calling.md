@@ -341,5 +341,51 @@ Assistant conversation and context. That lower-assurance call principal is
 explicit; sensitive actions require stronger proof under their own policy.
 Unknown external callers have no member authority.
 
+### Phone calls over MCP
+
+Use the selected team’s SMS directory to find a voice-enabled number. Team
+managers place and transfer calls through the same prepaid admission as the Call
+and Transfer buttons. Each call or transfer takes an E.164 destination and an
+idempotency key. Keep the key when retrying the same request.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_phone_call_list` | `clients_read` | Read recent calls the granting person can see in this team. |
+| `nessie_clients_phone_call_history_get` | `clients_read` | Read a call’s status and assistant-generated text, available only to its participant. |
+| `nessie_clients_phone_call_usage_get` | `clients_read` | Read monthly usage for a team the granting person manages. |
+| `nessie_clients_phone_call_place` | `clients_send` | Place a prepaid call using the number’s configured responder and permitted destination. |
+| `nessie_clients_phone_call_end` | `clients_write` | End a connected call in a team the granting person manages. |
+| `nessie_clients_phone_call_transfer` | `clients_send` | Transfer a connected call after checking destination and remaining prepaid time. |
+
+Set the answering agent or change ownership through the
+[SMS number tools](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp).
+
+### Telephone profile over MCP
+
+These tools use the connected person’s UnlikeOtherAI profile. The verification
+tool returns a link to the code form in **Your settings › Profile** and the time
+the challenge expires. The person opens the link and types the code from the
+SMS. Profile and MCP share the same verification rate limits.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_telephone_profile_get` | `clients_read` | Reads the person’s number, pending number, verification status and visibility. |
+| `nessie_clients_telephone_profile_set` | `clients_write` | Saves a number without verifying it, as Profile does when the team cannot send a code. |
+| `nessie_clients_telephone_profile_verification_start` | `clients_send` | Stages the number in international format and sends a prepaid verification SMS. |
+| `nessie_clients_telephone_profile_visibility_set` | `clients_write` | Sets visibility to private or to the team. |
+| `nessie_clients_telephone_profile_remove` | `clients_write` | Removes the person’s telephone number. |
+
+### Agent telephone voice over MCP
+
+The voice tools use the permissions from the agent’s Settings page. A person
+who can see the agent can read its choice. Saving requires edit access, and
+only an organisation admin can set the Personal Assistant’s telephone voice.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_agent_telephone_models_list` | `agents_read` | Lists telephone models and voices available through Ledger. |
+| `nessie_agent_telephone_voice_get` | `agents_read` | Reads the agent’s saved telephone voice choice. |
+| `nessie_agent_telephone_voice_set` | `agents_write` | Saves a supported model and voice or disables the saved choice. |
+
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).

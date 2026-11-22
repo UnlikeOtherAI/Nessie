@@ -4,7 +4,7 @@ import { listOrganisationMembers, listTeamMembers, readSmsDirectory,
   resolveUoaRosterTeam, withUoaOrgRosterSubjectAssertion,
   withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 
-/** Names remain in UOA. Resolve only the owners appearing in this directory response. */
+/** Resolve the owners appearing in this directory response from their live UOA roster. */
 export const namePersonalNumbers = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   directory: Awaited<ReturnType<typeof readSmsDirectory>>, teamId?: string,
