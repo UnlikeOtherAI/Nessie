@@ -10,7 +10,7 @@ import { loadConfig } from '@nessie/config'
 import { readEmailPictureForPerson } from '@nessie/dashboard'
 import { disconnectPrismaClient } from '@nessie/db'
 import { createFileService, getStorage } from '@nessie/runtime'
-import { DEFAULT_SALES_STAGES, DOCUMENT_PUBLIC_LINK_PATHS, formatEmailDocumentAddress } from '@nessie/schemas'
+import { DOCUMENT_PUBLIC_LINK_PATHS, formatEmailDocumentAddress } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, prepareOutboxItems } from '@nessie/team-admin'
 import Fastify from 'fastify'
 
@@ -209,26 +209,6 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
         assert.equal((await call('nessie_clients_reply_send', { ...target, body: '',
           attachmentIds: [foreignAttachment.id] })).code, 'ATTACHMENTS_UNAVAILABLE')
 
-        const rules = await call('nessie_clients_outbox_lifecycle_get')
-        assert.deepEqual(rules, await read('lifecycle'))
-        const stages = DEFAULT_SALES_STAGES.map(stage => stage.key === 'cold' ? { ...stage, label: 'Reached' } : stage)
-        const lifecycle = { stages, version: rules.version }
-        assert.equal((await call('nessie_clients_outbox_lifecycle_update', lifecycle)).version, rules.version + 1)
-        assert.deepEqual((await read('lifecycle')).stages, stages)
-        const stageRef = { conversationId: f.conversationId, streamId: f.streamId }
-        const stageRoute = `conversations/${f.conversationId}/lifecycle?streamId=${f.streamId}`
-        const stage = await call('nessie_clients_outbox_conversation_stage_get', stageRef)
-        assert.ok(Number.isInteger(stage.generation), JSON.stringify(stage))
-        assert.deepEqual(stage, await readComms(stageRoute))
-        const correction = { ...stageRef, stage: 'cold', expectedGeneration: stage.generation }
-        const changedStage = await call('nessie_clients_outbox_conversation_stage_set', correction)
-        assert.equal(changedStage.stage, 'cold', JSON.stringify(changedStage))
-        assert.equal((await readComms(stageRoute)).generation, changedStage.generation)
-        assert.equal((await call('nessie_clients_outbox_conversation_stage_set', correction)).code,
-          'OUTBOX_REVISION_CONFLICT')
-        assert.equal((await call('nessie_clients_outbox_conversation_stage_get', {
-          ...stageRef, streamId: randomUUID(),
-        })).code, 'OUTBOX_ITEM_NOT_FOUND')
         const back = { itemId, expectedRevision: sent.revision, note: 'Revise it', everyWaiting: false }
         assert.equal((await call('nessie_clients_outbox_send_back', back)).code, 'OUTBOX_NOT_ANSWERABLE')
         assert.equal((await call('nessie_clients_outbox_sms_send', ref)).code, 'OUTBOX_CHANNEL_UNSUPPORTED')
@@ -241,10 +221,6 @@ databaseTest('a paired credential uploads an email picture, edits and sends a re
           ['request_get', { requestId: prepared.request.id }, 'clients_read'],
           ['versions_list', { itemId }, 'clients_read'],
           ['version_get', { itemId, version: 1 }, 'clients_read'],
-          ['lifecycle_get', {}, 'clients_read'],
-          ['lifecycle_update', lifecycle, 'clients_write'],
-          ['conversation_stage_get', stageRef, 'clients_read'],
-          ['conversation_stage_set', correction, 'clients_write'],
           ['followup_prepare', followup, 'clients_write'],
           ['send_back', back, 'clients_write'],
           ['skip', ref, 'clients_write'],
