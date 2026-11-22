@@ -117,6 +117,8 @@ export const createMcpClientsRuntime = (
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   },
   contacts: createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),

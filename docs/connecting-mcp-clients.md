@@ -154,6 +154,11 @@ are named `nessie_<surface>_<verb>`:
   and `nessie_clients_email_link_preview` return Markdown to paste into a draft.
   `nessie_clients_email_media_check` checks the pictures and document links
   before review. [Pictures, videos and documents in email](standards/email-media.md)
+- **People:** `nessie_clients_contact_list` filters by lifecycle stage or channel,
+  and `nessie_clients_contact_get` reads a contact's identities and revision.
+  With Clients write permission and channel-manager access, a paired program
+  can assign addresses or numbers, link or unlink records, merge or split contacts,
+  and dismiss or reopen suggestions. See the [contact tools](standards/comms-contacts.md#mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
@@ -189,7 +194,9 @@ are named `nessie_<surface>_<verb>`:
 - **CRM and photos:** `nessie_clients_crm_catalog_get` discovers the selected
   team's native objects; schema and record list/get/create/update tools expose
   typed fields, including opening hours. Fields, relationships and notes use the
-  same services as Clients. `nessie_clients_crm_record_confirm` answers an exact
+  same services as Clients. The paired program can also list and read deleted
+  records, soft-delete a record or restore it with the current revisions and
+  explicit confirmation. `nessie_clients_crm_record_confirm` answers an exact
   sealed record confirmation; `nessie_clients_crm_decision_list/get/answer`
   reaches native CRM decisions under the current person's role and requester
   checks. These tools cannot answer publication or customer-send approvals.
