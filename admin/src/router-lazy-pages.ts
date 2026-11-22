@@ -212,6 +212,7 @@ export const ChannelConversationComposePage = lazy(() =>
   })),
 )
 export const ThreadsPage = lazy(() => import('./pages/ThreadsPage').then((m) => ({ default: m.ThreadsPage })))
+export const TeamCalendarPage = lazy(() => import('./pages/TeamCalendarPage').then((m) => ({ default: m.TeamCalendarPage })))
 export const UnreadMessagesPage = lazy(() =>
   import('./pages/UnreadMessagesPage').then((m) => ({ default: m.UnreadMessagesPage })),
 )
@@ -406,7 +407,6 @@ export const CommsActivityPage = lazy(() =>
 )
 
 export const CommsTasksPage = lazy(() => import('./pages/comms/CommsTasksPage').then(m => ({ default: m.CommsTasksPage })))
-export const CommsCalendarPage = lazy(() => import('./pages/comms/CommsCalendarPage').then(m => ({ default: m.CommsCalendarPage })))
 export const CommsTaskDetailPage = lazy(() => import('./pages/comms/CommsTaskDetailPage').then(m => ({ default: m.CommsTaskDetailPage })))
 
 export const FinancePage = lazy(() => import('./pages/FinancePage').then(m => ({ default: m.FinancePage })))

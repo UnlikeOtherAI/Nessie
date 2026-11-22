@@ -1,5 +1,11 @@
 {
   "intro": "Persuni juri min qiegħed fit-tim li qiegħed taħdem fih. Minn hemm tista’ tistieden lil xi ħadd ġdid u ssegwi l-istediniet li għadhom qed jistennew. Sidien u amministraturi tal-organizzazzjoni jmexxu wkoll lil kulħadd fl-organizzazzjoni fl-istess paġna.",
+  "figures": {
+    "calendar": {
+      "alt": "Il-paġna tal-Kalendarju b’ringiela għal kull persuna: blokki okkupati, ħin b’linji diagonali barra mill-ħinijiet tax-xogħol, tliet ringieli li jgħidu għaliex ma jidher l-ebda kalendarju, u blokk aħdar liberu fl-ewwel ringiela.",
+      "caption": "Kulħadd liberu juri meta kulħadd li l-kalendarju tiegħu jista’ jiġi ċċekkjat ikun qed jaħdem u liberu."
+    }
+  },
   "sections": {
     "where": {
       "title": "Fejn tinsab",
@@ -55,6 +61,24 @@
       "text": [
         "Nies li l-aċċess tagħhom huwa mwaqqaf ma jidhrux fil-listi. Biex tarahom, ixgħel <strong>Uri l-inattivi</strong> fl-aħħar tar-ringiela tat-tabs, fuq <strong>Membri</strong> jew fuq <strong>Kulħadd fl-organizzazzjoni</strong>. Il-lista mbagħad turi n-nies iddiżattivati minflok dawk attivi.",
         "Biex terġa’ tagħti l-aċċess lil xi ħadd, sid jew amministratur jixgħel l-iswiċċ, jiftaħ il-persuna fuq <strong>Kulħadd fl-organizzazzjoni</strong> u jagħfas <strong>Erġa’ attiva fl-organizzazzjoni</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Ara min hu disponibbli u ipprogramma laqgħa",
+      "text": [
+        "<strong>Kalendarju</strong> juri l-ħin tat-tim tiegħek f’paġna waħda: ringiela għal kull persuna, bis-sigħat tal-ġurnata mdawra fuq it-tul. Blokk ikkuluriat huwa ħin li dik il-persuna tkun okkupata. Ħin b’linji diagonali huwa ħin meta jkunu barra jew ma jkunux qed jaħdmu. Blokk aħdar fl-ewwel ringiela, <strong>Kulħadd liberu</strong>, huwa ħin meta kulħadd fuq l-iskrin ikun qed jaħdem u liberu.",
+        "Kull persuna tagħżel x’jara t-tim mill-kalendarju tagħha: <strong>Titoli, postijiet u mistiedna</strong>, <strong>Titoli u postijiet</strong>, <strong>Biss okkupat</strong> jew <strong>Xejn</strong>. Ħadd ma jista’ jibdel din l-għażla għal persuna oħra, anki sid jew amministratur. Il-ħinijiet tax-xogħol u l-assenzi dejjem jidhru."
+      ],
+      "steps": [
+        "Iftaħ <strong>Kanali</strong> u agħfas <strong>Kalendarju</strong>, taħt <strong>Messaġġi mhux maqrija</strong>. Taħt <strong>Il-kalendarju tiegħek</strong>, agħfas <strong>Ikkonnettja Google Calendar</strong> jew <strong>Ikkonnettja Outlook</strong> biex il-ħin tiegħek ukoll jidher.",
+        "Agħżel <strong>Jum</strong> jew <strong>Ġimgħa</strong>. Agħfas <strong>Kulħadd</strong> biex tagħżel in-nies li jridu jidhru, jew agħfas isem biex tara l-ġimgħa ta’ dik il-persuna.",
+        "Iċċekkja <strong>Il-ħinijiet tax-xogħol tiegħek</strong>. Jibdew mit-Tnejn sal-Ġimgħa, 09:00 sal-17:00: ibdel il-ħinijiet, jew neħħi t-tick minn ġurnata li ma taħdimx. Żid il-btajjel taħt <strong>Assenzi</strong>.",
+        "Agħżel kemm idum il-laqgħa, <strong>30 min</strong>, <strong>1 h</strong> jew <strong>2 h</strong>, imbagħad agħfas blokk aħdar f’<strong>Kulħadd liberu</strong> jew agħfas <strong>Ipprogramma laqgħa</strong>.",
+        "Agħti isem lil-laqgħa, iċċekkja l-mistiedna u agħfas <strong>Oħloq u stieden</strong>. Il-laqgħa tmur fuq il-kalendarju tiegħek, u l-kalendarju tiegħek jibgħat l-istedini."
+      ],
+      "after": [
+        "Ringiela li tgħid <strong>L-ebda kalendarju konness</strong>, <strong>Il-kalendarju ma jistax jinqara issa</strong> jew <strong>Ma juri lit-tim xejn mill-kalendarju tiegħu</strong> qatt ma titqies bħala ħielsa. Tista’ xorta tistieden lil dik il-persuna.",
+        "L-aġenti jaraw il-kalendarju tat-tim biss sal-punt li kull persuna turih, u biss għall-persuna li qed jaħdmu għaliha. Aġent jistaqsi qabel jibgħat l-istedini."
       ]
     },
     "supervised": {

@@ -8,12 +8,15 @@ this plan keeps the reasoning and what is left.
 
 | Plan | Built |
 | --- | --- |
-| A rail section, `/calendar` | **Clients › Calendar**, `/comms/calendar`. The native apps accept only the section ids they know, so a new rail section needs a native release. |
+| A rail section named Calendar | **Calendar** in the Channels sidebar, `/calendar`, beside Threads and Unread messages. Not a rail section: the native apps accept only the section ids they know, so a new one needs a native release. Not in Clients: every `/comms` address sits behind the Clients introduction until a team starts Clients, and the calendar is for every team. |
 | Time off in a table of its own | A personal setting, `person.timeOff`, beside `person.workingHours`: no migration, no new routes, and the same rules as the person's other settings. |
 | A new agent tool, `calendar_find_time` | `calendar_events_list` with `scope: "team"` takes `people` and `freeMinutes`. No new tool to grant. |
 | A project in the people filter | Not built. The filter is by person. |
-| Doorways from a Clients record, a conversation and Admin › People | Not built. The Calendar is reached from the Clients menu and from Settings › Connected accounts, and any address `?schedule=1&guest=<address>` opens Schedule a meeting with that guest, which is what a record's button would link to. |
-| The same tools for paired agents | Not built. |
+| Doorways from a Clients record, a conversation and Admin › People | Not built. The Calendar is reached from the Channels sidebar and from Settings › Connected accounts, and any address `/calendar?schedule=1&guest=<address>` opens Schedule a meeting with that guest, which is what a record's button would link to. |
+| The same tools for paired agents | Built: seven `nessie_calendar_*` tools behind two new scopes, `calendar_read` and `calendar_write` (the second never ticked for the person), each calling the page's own function ([paired agents](../standards/paired-agents.md#calendar)). |
+| Nothing about page tools | The page publishes three WebMCP tools (`calendar_inspect`, `calendar_show`, `calendar_open_free_time`), by reference only, sending nothing. |
+| Nothing about one meeting on several calendars | A meeting is told as one across the rows that show its title, a declined meeting is not busy time, and a person's two copies are one ([one meeting, several people](../standards/team-calendar.md#one-meeting-several-people)). |
+| Nothing about help | The page's Help rail carries the website guide's own words, held equal by a test. |
 | CalDAV and calendar links (step 4) | Not built. Google and Microsoft only. |
 
 People are the scarce resource; agents work at any hour. This plan gives a
@@ -216,6 +219,38 @@ Each step ships with its docs section, translations and focused gate.
 3. **Find a time and create a meeting**, the agent and paired-agent tools,
    and the Clients and conversation doorways.
 4. **CalDAV and calendar links**, read first; CalDAV create and change after.
+
+## 9. Next: calendars kept in Nessie
+
+Proposed on 22 November 2026, not built. To be done before step 4, because it
+fixes "No calendar connected" for every team, while CalDAV helps only people
+on iCloud, Fastmail and similar.
+
+A calendar stored in Nessie, read through the same seam as Google and
+Microsoft, so the page, the four sharing levels, Free for all, the MCP tools
+and the page tools work with it unchanged. One kind of calendar, one owner
+each, with the rule its owner already has:
+
+| Owner | Who reads it | Who changes it | Use |
+| --- | --- | --- | --- |
+| A person | The team, as far as the person shows it | The person, and agents acting for them | Somebody with no Google or Outlook |
+| The team | Everyone in the team, nobody outside it | Any member of the team | Holidays, a rota, a room |
+| A project | People who can open the project | People who can change it (`canModifyProject`) | Launch and sprint dates, milestones |
+
+- **Agents get no fourth kind.** An agent reads and writes the calendars its
+  person can, through the page's functions, under the calendar grant it needs
+  today. Its own planned work (scheduled messages, follow-ups, due tickets)
+  is drawn on the team or project calendar it belongs to.
+- **Busy time stays a person's.** An event on a team or project calendar takes
+  time only from the people named on it.
+- **Compatible means three things:** a private `.ics` subscribe link per
+  calendar, standard invitations by email, and reading the replies. Not a
+  CalDAV server.
+- **The cost:** being the system of record means owning repeating events, time
+  zones, reminders and replies. Start with single and simply repeating events
+  and no import.
+- **Open:** a person with both a provider calendar and a Nessie one. Proposed:
+  both count as their busy time.
 
 ## Risks and what is not known
 

@@ -2,8 +2,9 @@
 
 Authoritative standard for calendar visibility, working hours, time off, the
 team's week and a meeting for a group. A work team draws the week as
-**Clients › Calendar**; a family draws it as its Calendar. It is a capability
-of every team ([family build contract](../plans/2026-11-17-family-teams/build.md)).
+**Calendar**, in the Channels sidebar; a family draws it as its Calendar. It
+is a capability of every team
+([family build contract](../plans/2026-11-17-family-teams/build.md)).
 
 ## The choice is the owner's, and only the owner's
 
@@ -28,7 +29,7 @@ of every team ([family build contract](../plans/2026-11-17-family-teams/build.md
 - **It is per organisation.** A person-scope row carries its organisation, not
   a team, so one choice covers every team of that organisation. A family is an
   organisation with one team, so for a family it is the family's.
-- **Doorways.** Work: the reader's own panel on Clients › Calendar
+- **Doorways.** Work: the reader's own panel on the Calendar page
   (`OwnCalendarPanel`) and Settings › Connected accounts › Email
   (`CalendarSharingPanel`, which links to the Calendar). Family: Calendar ›
   "What the family sees of your calendar", Me and Setup. All draw the one
@@ -50,7 +51,7 @@ rules above: only the person writes it, only their person-scope row is read
 | Time off | `person.timeOff` (`time-off.ts`) | up to 50 stretches, each an id, a start and a later end at most 366 days apart |
 
 - **Hours are set for the person, not asked.** The first time a person opens
-  Clients › Calendar with no row, `WorkingHoursEditor` saves Monday to Friday,
+  the Calendar page with no row, `WorkingHoursEditor` saves Monday to Friday,
   09:00 to 17:00 in their device's time zone and says so in one line; every
   change after that saves as it is made. A person who never opened the page
   has no hours: their lane is not shaded and the finder says so
@@ -146,13 +147,18 @@ read.
 Disclosure: this read is the exception named in
 [disclosure boundaries](disclosure-boundaries.md#a-teammates-calendar-shown-by-its-owners-choice).
 
-## Clients › Calendar
+## The Calendar page
 
-The work team's page (`/comms/calendar`, `CommsCalendarPage`,
+The work team's page (`/calendar`, `TeamCalendarPage`,
 `admin/src/components/features/team-calendar/`): who is free, one row per
-person with time across. It is in the Clients menu rather than on the rail:
-the native apps accept only the section ids they know, so a new rail section
-would need a native release.
+person with time across. It is a page of the Channels section, listed in its
+sidebar beside Threads and Unread messages, for two reasons:
+
+- **Not a rail section.** The native apps accept only the section ids they
+  know, so a new rail section would need a native release.
+- **Not in Clients.** The shell covers every `/comms` address with the Clients
+  introduction until a team starts Clients (`ClientsIntroGate`), and a team's
+  calendar is for every team, with or without Clients.
 
 - **Day and week.** A day shows its hours (07:00 to 20:00, widened to the hour
   by any event outside them); a week shows seven days, each at the same
@@ -170,9 +176,41 @@ would need a native release.
 - **One implementation.** Days and colours (`days.ts`), the reader's own
   calendar steps (`useOwnCalendar`) and the sharing choice are shared with the
   family's Calendar, which keeps its own seven-column frame.
-- **Doorways.** Clients menu › Calendar; Settings › Connected accounts › Email
-  › "Open the team's calendar"; and any address `?schedule=1&guest=<address>`,
-  which opens Schedule a meeting once with that guest.
+- **Doorways.** The Channels sidebar › Calendar; Settings › Connected accounts
+  › Email › "Open the team's calendar"; and any address
+  `/calendar?schedule=1&guest=<address>`, which opens Schedule a meeting once
+  with that guest.
+
+## One meeting, several people
+
+A meeting has one copy on each guest's calendar, so one meeting is a block on
+several rows.
+
+- **A declined meeting is not the person's time.** Google keeps it on the
+  calendar with the owner's own reply `declined`; Microsoft with
+  `responseStatus.response: declined`. `shownEvents` leaves it out at every
+  level, the owner's own included, so it is never drawn and never counted as
+  busy. An invitation not yet answered is still time held.
+- **A person's two copies are one.** The same meeting on two of a person's
+  accounts is shown once (the copy not declined, when one is).
+- **Rows are told when they hold the same meeting.** Each provider names a
+  meeting the same on every copy (`iCalUID` at Google, `iCalUId` at
+  Microsoft); with the start, that names one occurrence. `linkSharedMeetings`
+  (`team-calendar-events.ts`) gives the events of one meeting the same
+  `meeting` value in an answer (`m1`, `m2`, …). The provider's own name never
+  leaves the server.
+- **The link shows nothing new.** Only an event shown with its title is
+  linked, and only to another person's event shown with its title: the two
+  rows already show the same title at the same time. A busy block is never
+  linked, because that would give it the title its owner withheld and would
+  tell who the other row's owner is meeting where that owner shows no guests.
+- **On the page**, pointing at or opening a linked block outlines every row's
+  block of that meeting, and its details say who else on screen is in it
+  ("Also in this meeting: …"). A guest whose address is a teammate's in the
+  directory the reader already sees is shown by name; any other guest stays an
+  address.
+- **Free time is unchanged.** Each person's busy time is their own, so a
+  shared meeting takes that hour from each person in it and from nobody else.
 
 ## A meeting for a group
 
@@ -205,6 +243,38 @@ would need a native release.
   (`not_connected`, `needs_permission`, `needs_reauthorization`, `ambiguous`)
   and the dialog offers Connected accounts. A provider failure is `502
   CALENDAR_UNAVAILABLE` and is never retried: the meeting may exist.
+
+## Help on the page
+
+The Calendar's Help rail (`TeamCalendarHelpRail`, the standard `HelpRail`)
+carries the words of its guide on nessie.works, the People guide's "See who is
+free and schedule a meeting": what the page shows, who sees what, the five
+steps, what is never counted as free, and what agents see, then a link to the
+guide. The words are kept in the `teamCalendar` catalogue under `help`, and
+`admin/test/team-calendar-help.test.ts` holds them equal to the website's in
+every language the app speaks, so the page and the website cannot drift apart.
+
+## Tools for programs: the page (WebMCP) and the server (MCP)
+
+Everything a person does on the Calendar, a program can do by the same
+functions.
+
+- **On the page (WebMCP).** While the Calendar is on screen it publishes three
+  page tools (`team-calendar-site-agent.ts`, through
+  `useSiteAgentCapabilities`): `calendar_inspect` reads what the grid draws
+  (the view, each row as far as its person shows the team, working hours, time
+  off, linked meetings, and the times in Free for all); `calendar_show`
+  chooses the view, the day, the people and the meeting length in one change
+  of the address; `calendar_open_free_time` opens the meeting dialog on a free
+  time, as pressing its green block does. People and times are named by
+  references an inspection mints, never by user id, and a reference ends when
+  the page shows something else. The tools send nothing: the meeting is
+  created by the dialog's own button, and working hours, time off and sharing
+  are ordinary form controls the generic page tools already operate.
+- **Through the server (MCP).** A paired program holds `calendar_read` and
+  `calendar_write` and calls the `nessie_calendar_*` tools, each of which
+  calls the page's own function (`api/src/services/team-calendar.ts`) as the
+  person who approved it: [paired agents](paired-agents.md#calendar).
 
 ## An agent reading the week
 

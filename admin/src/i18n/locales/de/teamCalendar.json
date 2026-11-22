@@ -55,6 +55,7 @@
   "details": {
     "busyOnly": "Das Team sieht nur die Zeit.",
     "markedFree": "Als frei markiert und zählt daher nicht als beschäftigt.",
+    "alsoIn": "Ebenfalls in diesem Termin: {{names}}",
     "with": "Mit {{guests}}",
     "more_one": "und {{count}} weitere Person",
     "more_other": "und {{count}} weitere"
@@ -140,6 +141,32 @@
       "needs_permission": "Ihr Kalender ist nur zum Lesen verbunden. Erlauben Sie zuerst Änderungen.",
       "needs_reauthorization": "Bei Ihrem Kalender müssen Sie sich erneut anmelden.",
       "ambiguous": "Sie haben mehr als einen Kalender verbunden. Trennen Sie den, den Sie nicht möchten, und versuchen Sie es erneut."
+    }
+  },
+  "help": {
+    "shows": {
+      "title": "Was die Seite zeigt",
+      "body": "<strong>Kalender</strong> zeigt die Zeit Ihres Teams auf einer Seite: eine Zeile pro Person, quer dazu die Stunden des Tages. Ein farbiger Block ist Zeit, in der die Person beschäftigt ist. Schraffiert ist Zeit, in der sie abwesend ist oder nicht arbeitet. Ein grüner Block in der ersten Zeile, <strong>Alle frei</strong>, ist Zeit, in der alle Angezeigten arbeiten und frei sind."
+    },
+    "sharing": {
+      "title": "Wer was sieht",
+      "body": "Jede Person entscheidet selbst, was das Team von ihrem Kalender sieht: <strong>Titel, Orte und Gäste</strong>, <strong>Titel und Orte</strong>, <strong>Nur beschäftigt</strong> oder <strong>Nichts</strong>. Niemand kann diese Wahl für jemand anderen ändern, auch kein Inhaber oder Admin. Arbeitszeiten und Abwesenheiten werden immer angezeigt."
+    },
+    "steps": {
+      "title": "Sehen, wer Zeit hat, und einen Termin planen",
+      "step1": "Öffnen Sie <strong>Kanäle</strong> und drücken Sie <strong>Kalender</strong>, unter <strong>Ungelesene Nachrichten</strong>. Drücken Sie unter <strong>Ihr Kalender</strong> auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>, damit auch Ihre Zeit erscheint.",
+      "step2": "Wählen Sie <strong>Tag</strong> oder <strong>Woche</strong>. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
+      "step3": "Prüfen Sie <strong>Ihre Arbeitszeiten</strong>. Sie beginnen mit Montag bis Freitag, 09:00 bis 17:00 Uhr: Ändern Sie die Zeiten oder entfernen Sie das Häkchen bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein.",
+      "step4": "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>.",
+      "step5": "Geben Sie dem Termin einen Titel, prüfen Sie die Gäste und drücken Sie <strong>Anlegen und einladen</strong>. Der Termin wird in Ihrem eigenen Kalender angelegt, und Ihr Kalender verschickt die Einladungen."
+    },
+    "unknown": {
+      "title": "Nie als frei gezählt",
+      "body": "Eine Zeile mit <strong>Kein Kalender verbunden</strong>, <strong>Der Kalender kann gerade nicht gelesen werden</strong> oder <strong>Zeigt dem Team nichts aus dem Kalender</strong> zählt nie als frei. Einladen können Sie die Person trotzdem."
+    },
+    "agents": {
+      "title": "Agenten",
+      "body": "Agenten sehen den Kalender des Teams nur so weit, wie jede Person ihn zeigt, und nur für die Person, für die sie arbeiten. Ein Agent fragt nach, bevor er Einladungen verschickt."
     }
   }
 }

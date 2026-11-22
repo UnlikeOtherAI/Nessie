@@ -56,6 +56,7 @@
   "details": {
     "busyOnly": "El equipo solo ve el horario.",
     "markedFree": "Marcado como libre, así que no cuenta como ocupado.",
+    "alsoIn": "También participan: {{names}}",
     "with": "Con {{guests}}",
     "more_one": "y {{count}} más",
     "more_many": "y {{count}} más",
@@ -143,6 +144,32 @@
       "needs_permission": "Tu calendario está conectado solo para lectura. Permite primero los cambios.",
       "needs_reauthorization": "Tienes que volver a iniciar sesión en tu calendario.",
       "ambiguous": "Tienes más de un calendario conectado. Desconecta el que no quieras y vuelve a intentarlo."
+    }
+  },
+  "help": {
+    "shows": {
+      "title": "Qué muestra",
+      "body": "<strong>Calendario</strong> muestra el tiempo de tu equipo en una sola página: una fila por persona, con las horas del día a lo ancho. Un bloque de color es tiempo en que esa persona está ocupada. El rayado es tiempo en que está ausente o no trabaja. Un bloque verde en la primera fila, <strong>Libre para todos</strong>, es tiempo en que todas las personas en pantalla trabajan y están libres."
+    },
+    "sharing": {
+      "title": "Quién ve qué",
+      "body": "Cada persona elige qué ve el equipo de su calendario: <strong>Títulos, lugares e invitados</strong>, <strong>Títulos y lugares</strong>, <strong>Solo ocupado</strong> o <strong>Nada</strong>. Nadie puede cambiar esa elección por otra persona, ni siquiera un propietario o un administrador. El horario de trabajo y las ausencias se muestran siempre."
+    },
+    "steps": {
+      "title": "Ver quién está libre y programar una reunión",
+      "step1": "Abre <strong>Canales</strong> y pulsa <strong>Calendario</strong>, debajo de <strong>Mensajes sin leer</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo.",
+      "step2": "Elige <strong>Día</strong> o <strong>Semana</strong>. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
+      "step3": "Revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas, o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>.",
+      "step4": "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
+      "step5": "Ponle un título a la reunión, revisa los invitados y pulsa <strong>Crear e invitar</strong>. La reunión se añade a tu propio calendario, y tu calendario envía las invitaciones."
+    },
+    "unknown": {
+      "title": "Nunca cuenta como libre",
+      "body": "Una fila que dice <strong>Ningún calendario conectado</strong>, <strong>El calendario no se puede leer ahora mismo</strong> o <strong>No muestra al equipo nada de su calendario</strong> nunca cuenta como libre. Aun así puedes invitar a esa persona."
+    },
+    "agents": {
+      "title": "Agentes",
+      "body": "Los agentes ven el calendario del equipo solo hasta donde cada persona lo muestra, y solo en nombre de la persona para la que trabajan. Un agente pregunta antes de enviar invitaciones."
     }
   }
 }

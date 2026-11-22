@@ -842,7 +842,9 @@
       "codingSessionsRead": "Leggere le conversazioni di programmazione",
       "codingSessionsExecute": "Controllare i lavori di programmazione",
       "agentsRead": "Leggere gli agenti",
-      "agentsWrite": "Creare e modificare agenti"
+      "agentsWrite": "Creare e modificare agenti",
+      "calendarRead": "Leggere il calendario",
+      "calendarWrite": "Modificare il tuo calendario"
     },
     "pair": "Associa un agente",
     "title": "Agenti associati",
@@ -941,6 +943,14 @@
       "agents_write": {
         "label": "Creare e modificare agenti",
         "detail": "Creare agenti di tua proprietà, modificare le istruzioni e il livello del modello degli agenti che puoi modificare e assegnare loro sottoagenti. Disattivato finché non lo attivi."
+      },
+      "calendar_read": {
+        "label": "Leggere il calendario del team",
+        "detail": "Vedere il calendario del tuo team per quanto ciascuno lo mostra, quando le persone sono libere insieme, e il tuo orario di lavoro e le tue assenze."
+      },
+      "calendar_write": {
+        "label": "Modificare il tuo calendario",
+        "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti. Disattivato finché non lo attivi."
       }
     },
     "revokedAt": "revocato il {{date}}",

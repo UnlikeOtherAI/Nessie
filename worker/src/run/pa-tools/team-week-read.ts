@@ -1,7 +1,7 @@
 import { projectTaskVisibilityFor, readTeamCalendarWeek, TeamCalendarAccessError,
   type TeamCalendarWeekDeps } from '@nessie/team-admin'
 import {
-  findCommonFreeTime, TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, type TeamCalendarWeek,
+  commonFreeTimeAnswer, TEAM_CALENDAR_MAX_PEOPLE, TEAM_CALENDAR_MAX_RANGE_DAYS, type TeamCalendarWeek,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -22,8 +22,9 @@ import { serializeMailboxResult } from './mailbox-overflow.js'
  *
  * `people` narrows the read to those teammates, as the page's filter does.
  * `freeMinutes` adds when the people read are free together for that long,
- * worked out by the page's own function (`findCommonFreeTime`): somebody
- * whose calendar cannot be seen is named as unknown, never counted as free.
+ * worked out by the page's own function (`findCommonFreeTime`, as
+ * `commonFreeTimeAnswer`): somebody whose calendar cannot be seen is named as
+ * unknown, never counted as free.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -58,24 +59,6 @@ const recordWeekBasis = (
   if (member.isOrganizationAdmin) return
   for (const projectId of new Set(week.items.flatMap((item) => (item.projectId ? [item.projectId] : [])))) {
     sink.add({ scopeType: 'project', scopeId: projectId })
-  }
-}
-
-/**
- * When the people read are free together: inside each one's working hours with
- * nothing on. The asker's own hours stand in for a teammate who set none.
- */
-const freeTimeOf = (week: TeamCalendarWeek, range: { from: Date; to: Date; minutes: number }) => {
-  const free = findCommonFreeTime({
-    people: week.people, ...range,
-    fallbackHours: week.people.find((person) => person.self)?.workingHours ?? null,
-  })
-  return {
-    slots: free.slots.map((slot) => ({ start: slot.start.toISOString(), end: slot.end.toISOString() })),
-    checked: free.checked,
-    // Not counted as free: their calendars are hidden, unreadable or not connected.
-    unknown: free.unknown,
-    hoursNotSet: free.hoursNotSet,
   }
 }
 
@@ -124,9 +107,9 @@ export const runTeamWeekRead = async (
     throw error
   }
   recordWeekBasis(context, viewer, week)
-  const answer = parsed.data.freeMinutes === undefined ? week : { ...week, freeTime: freeTimeOf(week, {
-    from: new Date(timeMin), to: new Date(timeMax), minutes: parsed.data.freeMinutes,
-  }) }
+  const answer = parsed.data.freeMinutes === undefined ? week : { ...week, freeTime: commonFreeTimeAnswer(
+    week.people, { from: new Date(timeMin), to: new Date(timeMax), minutes: parsed.data.freeMinutes },
+  ) }
   return {
     inputSummary: `team ${timeMin}..${timeMax}`,
     outputPreview: serializeMailboxResult(answer, {

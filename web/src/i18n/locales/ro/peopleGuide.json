@@ -1,5 +1,11 @@
 {
   "intro": "Persoane arată cine face parte din echipa în care lucrați. De aici invitați o persoană nouă și urmăriți invitațiile care așteaptă încă. Proprietarii și administratorii organizației gestionează, pe aceeași pagină, și toate persoanele din organizație.",
+  "figures": {
+    "calendar": {
+      "alt": "Pagina Calendar cu un rând pentru fiecare persoană: blocuri ocupate, timp hașurat pentru plecare și în afara programului de lucru, trei rânduri care spun de ce nu se arată niciun calendar și un bloc liber verde în primul rând.",
+      "caption": "Liber pentru toți arată când toți cei al căror calendar poate fi verificat lucrează și sunt liberi."
+    }
+  },
   "sections": {
     "where": {
       "title": "Unde o găsiți",
@@ -55,6 +61,24 @@
       "text": [
         "Persoanele al căror acces este suspendat nu apar în liste. Ca să le vedeți, activați <strong>Arată inactivii</strong> la capătul rândului de file, pe <strong>Membri</strong> sau <strong>Toți din organizație</strong>. Lista afișează atunci persoanele dezactivate în locul celor active.",
         "Pentru a-i restabili cuiva accesul, un proprietar sau administrator activează comutatorul, deschide persoana la <strong>Toți din organizație</strong> și apasă <strong>Reactivează în organizație</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Vedeți cine este liber și programați o întâlnire",
+      "text": [
+        "<strong>Calendar</strong> arată timpul echipei dvs. pe o singură pagină: un rând pentru fiecare persoană, cu orele zilei una lângă alta. Un bloc colorat este timpul în care persoana respectivă este ocupată. Timpul hașurat este timpul în care este plecată sau nu lucrează. Un bloc verde din primul rând, <strong>Liber pentru toți</strong>, este timpul în care toți cei de pe ecran lucrează și sunt liberi.",
+        "Fiecare persoană alege ce vede echipa din calendarul ei: <strong>Titluri, locuri și invitați</strong>, <strong>Titluri și locuri</strong>, <strong>Doar ocupat</strong> sau <strong>Nimic</strong>. Nimeni nu poate schimba această alegere pentru altcineva, nici proprietarul sau administratorul. Programul de lucru și concediile se afișează mereu."
+      ],
+      "steps": [
+        "Deschideți <strong>Canale</strong> și apăsați <strong>Calendar</strong>, sub <strong>Mesaje necitite</strong>. Sub <strong>Calendarul dvs.</strong>, apăsați <strong>Conectați Google Calendar</strong> sau <strong>Conectați Outlook</strong>, ca să apară și timpul dvs.",
+        "Alegeți <strong>Zi</strong> sau <strong>Săptămână</strong>. Apăsați <strong>Toți</strong> ca să alegeți persoanele afișate sau apăsați un nume ca să vedeți săptămâna acelei persoane.",
+        "Verificați <strong>Programul dvs. de lucru</strong>. Implicit este de luni până vineri, 09:00–17:00: schimbați orele sau debifați o zi în care nu lucrați. Adăugați concediile la <strong>Concedii</strong>.",
+        "Alegeți cât durează întâlnirea, <strong>30 min</strong>, <strong>1 h</strong> sau <strong>2 h</strong>, apoi apăsați un bloc verde din <strong>Liber pentru toți</strong> sau apăsați <strong>Programați o întâlnire</strong>.",
+        "Dați întâlnirii un titlu, verificați invitații și apăsați <strong>Creați și invitați</strong>. Întâlnirea se adaugă în calendarul dvs., iar calendarul dvs. trimite invitațiile."
+      ],
+      "after": [
+        "Un rând care spune <strong>Niciun calendar conectat</strong>, <strong>Calendarul nu poate fi citit acum</strong> sau <strong>Nu arată echipei nimic din calendar</strong> nu se numără niciodată drept liber. Îi puteți trimite în continuare invitație persoanei respective.",
+        "Agenții văd calendarul echipei doar în măsura în care fiecare persoană îl arată și doar pentru persoana pentru care lucrează. Un agent cere permisiunea înainte să trimită invitații."
       ]
     },
     "supervised": {

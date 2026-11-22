@@ -1,5 +1,11 @@
 {
   "intro": "Personer visar vem som finns i det team du arbetar i. Där bjuder du in någon ny och följer inbjudningar som fortfarande väntar. Ägare och administratörer i organisationen hanterar också alla i organisationen på samma sida.",
+  "figures": {
+    "calendar": {
+      "alt": "Sidan Kalender med en rad per person: upptagen tid i färgade block, skrafferad tid utanför arbetstid och när någon är borta, tre rader som säger varför ingen kalender visas, och ett grönt ledigt block på första raden.",
+      "caption": "Ledig för alla visar när alla vars kalender kan kontrolleras arbetar och är lediga."
+    }
+  },
   "sections": {
     "where": {
       "title": "Så hittar du den",
@@ -55,6 +61,24 @@
       "text": [
         "Personer vars åtkomst är pausad utelämnas från listorna. För att se dem slår du på <strong>Visa inaktiva</strong> längst till höger på flikraden, på <strong>Medlemmar</strong> eller <strong>Alla i organisationen</strong>. Listan visar då de inaktiverade personerna i stället för de aktiva.",
         "För att ge någon tillbaka åtkomsten slår en ägare eller administratör på omkopplaren, öppnar personen under <strong>Alla i organisationen</strong> och trycker på <strong>Aktivera igen i organisationen</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Se vem som är ledig och boka ett möte",
+      "text": [
+        "<strong>Kalender</strong> visar ditt teams tid på en sida: en rad för varje person, med dygnets timmar bredvid. Ett färgat block är tid då personen är upptagen. Skrafferad tid är tid då personen är borta eller inte arbetar. Ett grönt block på första raden, <strong>Ledig för alla</strong>, är tid då alla på skärmen arbetar och är lediga.",
+        "Varje person väljer vad teamet ser av sin kalender: <strong>Titlar, platser och gäster</strong>, <strong>Titlar och platser</strong>, <strong>Endast upptagen</strong> eller <strong>Ingenting</strong>. Ingen kan ändra det valet åt någon annan, inte ens en ägare eller administratör. Arbetstider och ledighet visas alltid."
+      ],
+      "steps": [
+        "Öppna <strong>Kanaler</strong> och tryck på <strong>Kalender</strong>, under <strong>Olästa meddelanden</strong>. Under <strong>Din kalender</strong> trycker du på <strong>Anslut Google Calendar</strong> eller <strong>Anslut Outlook</strong> så att även din egen tid visas.",
+        "Välj <strong>Dag</strong> eller <strong>Vecka</strong>. Tryck på <strong>Alla</strong> för att välja vilka personer som ska visas, eller tryck på ett namn för att se den personens vecka.",
+        "Kontrollera <strong>Dina arbetstider</strong>. De börjar som måndag till fredag, 09:00 till 17:00: ändra tiderna, eller avmarkera en dag du inte arbetar. Lägg till semester under <strong>Ledighet</strong>.",
+        "Välj hur långt mötet ska vara, <strong>30 min</strong>, <strong>1 h</strong> eller <strong>2 h</strong>, och tryck sedan på ett grönt block i <strong>Ledig för alla</strong> eller tryck på <strong>Boka ett möte</strong>.",
+        "Ge mötet en titel, kontrollera gästerna och tryck på <strong>Skapa och bjud in</strong>. Mötet läggs i din egen kalender, och din kalender skickar inbjudningarna."
+      ],
+      "after": [
+        "En rad som säger <strong>Ingen kalender ansluten</strong>, <strong>Kalendern kan inte läsas just nu</strong> eller <strong>Visar teamet inget av sin kalender</strong> räknas aldrig som ledig. Du kan fortfarande bjuda in den personen.",
+        "Agenter ser teamets kalender bara så långt varje person visar den, och bara för den person de arbetar åt. En agent frågar innan den skickar inbjudningar."
       ]
     },
     "supervised": {

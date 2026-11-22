@@ -105,6 +105,7 @@
   "sidebar": {
     "threads": "Vlákna",
     "unreadMessages": "Nepřečtené zprávy",
+    "calendar": "Kalendář",
     "unreadCount": "Nepřečtené ({{count}})",
     "createChannel": "Vytvořit kanál",
     "sharedChannels": "Sdílené kanály",

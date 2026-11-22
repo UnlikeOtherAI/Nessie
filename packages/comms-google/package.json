@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:family-calendar": "node --test --import tsx test/calendar-client.test.ts",
     "test:personal-sms": "node --test --import tsx test/calendar-client.test.ts",
     "test:mail-reply": "node --test --import tsx test/mail-surface.test.ts test/gmail-read-reply.test.ts test/mime-build.test.ts",
     "test:soft-budgets": "node --test --import tsx test/**/*.test.ts",

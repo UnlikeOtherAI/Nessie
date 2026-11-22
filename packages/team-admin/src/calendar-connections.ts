@@ -179,11 +179,20 @@ export const loadUserCalendarCredential = async (
 
 /**
  * One event of a person's calendar, provider-neutral, with its owner's
- * markings: free, private, away (out of office), and who it is with, by
- * address, the account's own left out.
+ * markings: free, private, away (out of office), declined, and who it is
+ * with, by address, the account's own left out. `meetingKey` is the same on
+ * every guest's copy of one meeting (the provider's `iCalUID` and the start,
+ * so each occurrence of a repeating meeting is its own); it never leaves the
+ * server.
  */
 export type ConnectedCalendarEvent = Pick<CalendarEvent, 'id' | 'title' | 'start' | 'end' | 'allDay' | 'location' | 'status'>
-  & { free: boolean; private: boolean; away: boolean; guests: string[] }
+  & { free: boolean; private: boolean; away: boolean; declined: boolean; guests: string[]; meetingKey?: string }
+
+const meetingKeyOf = (event: { uid?: string; start: string; allDay: boolean }): { meetingKey?: string } => {
+  if (!event.uid || !event.start) return {}
+  const start = event.allDay ? event.start.slice(0, 10) : new Date(event.start).toISOString()
+  return { meetingKey: `${event.uid}\n${start}` }
+}
 
 /** The other people on an event: each address once, never the account reading it. */
 const guestsOf = (attendees: readonly { email: string }[], account: string | undefined): string[] => {
@@ -214,8 +223,8 @@ export const readConnectionCalendarRange = async (
     return (await listMicrosoftEvents(fetchImpl, token, range)).map((event) => ({
       id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
       ...(event.location ? { location: event.location } : {}), status: event.status,
-      free: event.free, private: event.private, away: event.away,
-      guests: guestsOf(event.attendees, credential.externalUserId),
+      free: event.free, private: event.private, away: event.away, declined: event.declined,
+      guests: guestsOf(event.attendees, credential.externalUserId), ...meetingKeyOf(event),
     }))
   }
   const events = await listEvents(fetchImpl, token, { ...range, maxResults: 100 })
@@ -225,7 +234,8 @@ export const readConnectionCalendarRange = async (
     id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
     ...(event.location ? { location: event.location } : {}), status: event.status,
     free: event.free === true, private: event.private === true, away: event.away === true,
-    guests: guestsOf(event.attendees, credential.externalUserId),
+    declined: event.declined === true,
+    guests: guestsOf(event.attendees, credential.externalUserId), ...meetingKeyOf(event),
   }))
 }
 

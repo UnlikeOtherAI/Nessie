@@ -1,5 +1,11 @@
 {
   "intro": "Ľudia ukazujú, kto je v tíme, v ktorom pracujete. Odtiaľ pozvete nového človeka a sledujete pozvánky, ktoré ešte čakajú. Vlastníci a správcovia organizácie tu spravujú aj všetkých ľudí v organizácii.",
+  "figures": {
+    "calendar": {
+      "alt": "Stránka Kalendár s jedným riadkom pre každú osobu: obsadené bloky, šrafovaný čas mimo práce a mimo pracovných hodín, tri riadky, ktoré vysvetľujú, prečo sa nezobrazuje žiadny kalendár, a zelený voľný blok v prvom riadku.",
+      "caption": "Voľný pre všetkých ukazuje, kedy sú všetci, ktorých kalendár možno skontrolovať, v práci a voľní."
+    }
+  },
   "sections": {
     "where": {
       "title": "Kde to nájdete",
@@ -55,6 +61,24 @@
       "text": [
         "Ľudia, ktorých prístup je pozastavený, sú zo zoznamov vynechaní. Ak ich chcete vidieť, zapnite <strong>Zobraziť neaktívnych</strong> na konci riadka kariet, na <strong>Členovia</strong> alebo <strong>Všetci v organizácii</strong>. Zoznam potom namiesto aktívnych ukáže deaktivovaných.",
         "Ak chce vlastník alebo správca niekomu vrátiť prístup, zapne prepínač, otvorí danú osobu na <strong>Všetci v organizácii</strong> a stlačí <strong>Znovu aktivovať v organizácii</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zistite, kto je voľný, a naplánujte stretnutie",
+      "text": [
+        "<strong>Kalendár</strong> ukazuje čas vášho tímu na jednej stránke: riadok pre každú osobu s hodinami dňa vedľa seba. Farebný blok je čas, keď je daná osoba obsadená. Šrafovaný čas je čas, keď je mimo práce alebo nepracuje. Zelený blok v prvom riadku, <strong>Voľný pre všetkých</strong>, je čas, keď sú všetci zobrazení ľudia v práci a voľní.",
+        "Každý človek si volí, čo tím vidí z jeho kalendára: <strong>Názvy, miesta a hostia</strong>, <strong>Názvy a miesta</strong>, <strong>Iba obsadený</strong> alebo <strong>Nič</strong>. Nikto nemôže túto voľbu zmeniť za niekoho iného, ani vlastník či správca. Pracovné hodiny a voľno sa vždy zobrazia."
+      ],
+      "steps": [
+        "Otvorte <strong>Kanály</strong> a stlačte <strong>Kalendár</strong>, pod <strong>Neprečítané správy</strong>. V časti <strong>Váš kalendár</strong> stlačte <strong>Pripojiť Google Calendar</strong> alebo <strong>Pripojiť Outlook</strong>, aby sa ukázal aj váš vlastný čas.",
+        "Vyberte <strong>Deň</strong> alebo <strong>Týždeň</strong>. Stlačte <strong>Všetci</strong>, ak chcete vybrať ľudí na zobrazenie, alebo stlačte meno a uvidíte týždeň danej osoby.",
+        "Skontrolujte <strong>Vaše pracovné hodiny</strong>. Predvolene sú od pondelka do piatka, 9:00 až 17:00: zmeňte časy alebo odškrtnite deň, keď nepracujete. Dovolenku pridajte v časti <strong>Voľno</strong>.",
+        "Vyberte, ako dlho bude stretnutie, <strong>30 min</strong>, <strong>1 h</strong> alebo <strong>2 h</strong>, a potom stlačte zelený blok v <strong>Voľný pre všetkých</strong> alebo stlačte <strong>Naplánovať stretnutie</strong>.",
+        "Dajte stretnutiu názov, skontrolujte hostí a stlačte <strong>Vytvoriť a pozvať</strong>. Stretnutie sa pridá do vášho kalendára a váš kalendár odošle pozvánky."
+      ],
+      "after": [
+        "Riadok, ktorý hovorí <strong>Nie je pripojený kalendár</strong>, <strong>Kalendár sa teraz nedá prečítať</strong> alebo <strong>Tímu neukazuje nič zo svojho kalendára</strong>, sa nikdy nepočíta ako voľný. Tejto osobe môžete aj tak poslať pozvánku.",
+        "Agenti vidia kalendár tímu iba v rozsahu, v akom ho každý človek ukazuje, a iba pre osobu, pre ktorú pracujú. Agent sa pred odoslaním pozvánok opýta."
       ]
     },
     "supervised": {

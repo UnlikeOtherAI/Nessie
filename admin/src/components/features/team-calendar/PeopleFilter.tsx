@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TeamCalendarRosterPerson } from '@nessie/schemas'
 import { ChevronDown, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,9 @@ import type { PersonColour } from './days'
 /**
  * Whose rows the calendar shows: everybody on the team, or the people ticked.
  * The selection is the page's address (`?people=`), so this control only
- * reports a change; nothing is kept here but whether the list is open.
+ * reports a change. A tick is shown at once and the address follows a moment
+ * later; what is kept here is that one change until it arrives, and whether
+ * the list is open.
  */
 export const PeopleFilter = ({ roster, colours, selected, onChange }: {
   roster: readonly TeamCalendarRosterPerson[]
@@ -24,8 +26,16 @@ export const PeopleFilter = ({ roster, colours, selected, onChange }: {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const triggerRef = useRef<HTMLButtonElement>(null)
+  // The change just made, until the address holds it.
+  const [pending, setPending] = useState<{ selected: readonly string[] | null } | null>(null)
+  useEffect(() => setPending(null), [selected])
+  const current = pending ? pending.selected : selected
+  const apply = (next: string[] | null) => {
+    setPending({ selected: next })
+    onChange(next)
+  }
   const rosterIds = useMemo(() => roster.map((person) => person.userId), [roster])
-  const ticked = useMemo(() => new Set(selected ?? rosterIds), [rosterIds, selected])
+  const ticked = useMemo(() => new Set(current ?? rosterIds), [current, rosterIds])
   const nameOf = (person: TeamCalendarRosterPerson) =>
     person.self ? t('you') : userDisplayLabel(person.displayName)
   const term = query.trim().toLocaleLowerCase()
@@ -37,7 +47,7 @@ export const PeopleFilter = ({ roster, colours, selected, onChange }: {
   const toggle = (userId: string, checked: boolean) => {
     const next = rosterIds.filter((id) => (id === userId ? checked : ticked.has(id)))
     // Everybody ticked is "everyone": no list in the address, and a newcomer is shown too.
-    onChange(next.length === rosterIds.length ? null : next)
+    apply(next.length === rosterIds.length ? null : next)
   }
 
   return (
@@ -45,19 +55,19 @@ export const PeopleFilter = ({ roster, colours, selected, onChange }: {
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="admin-button tcal-filter-button"
-        data-narrowed={selected ? '' : undefined}
-        onClick={() => setOpen((current) => !current)}
+        className="admin-button admin-button-secondary tcal-filter-button"
+        data-narrowed={current ? '' : undefined}
+        onClick={() => setOpen((wasOpen) => !wasOpen)}
         ref={triggerRef}
         type="button"
       >
         <Users aria-hidden="true" size={16} strokeWidth={1.8} />
-        <span>{selected ? t('people.some', { count, total: roster.length }) : t('people.everyone')}</span>
+        <span>{current ? t('people.some', { count, total: roster.length }) : t('people.everyone')}</span>
         <ChevronDown aria-hidden="true" size={14} strokeWidth={1.8} />
       </button>
       <Popover
         anchorRef={triggerRef}
-        className="tcal-filter-panel"
+        className="tcal-filter-panel rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
         label={t('people.label')}
         onClose={() => { setOpen(false); setQuery('') }}
         open={open}
@@ -87,8 +97,8 @@ export const PeopleFilter = ({ roster, colours, selected, onChange }: {
           ))}
           {shown.length === 0 ? <li className="tcal-filter-empty">{t('people.noMatch')}</li> : null}
         </ul>
-        {selected ? (
-          <button className="admin-button tcal-filter-reset" onClick={() => onChange(null)} type="button">
+        {current ? (
+          <button className="admin-button tcal-filter-reset" onClick={() => apply(null)} type="button">
             {t('people.showEveryone')}
           </button>
         ) : null}

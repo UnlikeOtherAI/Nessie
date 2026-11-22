@@ -4,7 +4,6 @@ import type { SkeletonVariant } from './components/primitives/Skeleton'
 import {
   CommsTasksPage,
   CommsTaskDetailPage,
-  CommsCalendarPage,
   CommsAccountsPage,
   CommsActivityPage,
   CommsBusinessDetailPage,
@@ -43,7 +42,6 @@ export const createClientsRoutes = (
 ): RouteObject[] => [
   { path: '/comms/tasks', element: lazyElement(CommsTasksPage, 'list') },
   { path: '/comms/tasks/:taskId', element: lazyElement(CommsTaskDetailPage, 'detail') },
-  { path: '/comms/calendar', element: lazyElement(CommsCalendarPage, 'detail') },
   { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
 
   { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },

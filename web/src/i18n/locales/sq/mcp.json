@@ -108,7 +108,9 @@
         "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email i parë ose një tekst. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
         "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
         "agentsRead": "Agjentët që mund të shihni, si është konfiguruar secili dhe cilëve nën-agjentë u jep punë secili",
-        "agentsWrite": "Krijimi i agjentëve, ndryshimi i udhëzimeve dhe nivelit të modelit të tyre, dhe dhënia e nën-agjentëve. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
+        "agentsWrite": "Krijimi i agjentëve, ndryshimi i udhëzimeve dhe nivelit të modelit të tyre, dhe dhënia e nën-agjentëve. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
+        "calendarRead": "Kalendari i ekipit tuaj sa shihet nga secili person, kur njerëzit janë të lirë bashkë, dhe orari juaj i punës dhe mungesat",
+        "calendarWrite": "Orari juaj i punës, mungesat dhe ajo që ekipi sheh nga kalendari juaj, dhe planifikimi i një takimi në kalendarin tuaj, i cili u dërgon ftesë të ftuarve. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."

@@ -1,4 +1,4 @@
-/* Clients › Calendar: who is free, one row per person with time across.
+/* The Calendar page: who is free, one row per person with time across.
    Colour comes from the tokens in styles.css; a person's colour is their
    `--person-<name>` token (docs/standards/person-settings.md). */
 
@@ -142,6 +142,8 @@
 .tcal-scale-day[data-today] { font-weight: 700; color: var(--accent); }
 
 .tcal-lane {
+  /* Its own stacking context: what is drawn later lies on top, and nothing inside reaches over the now line. */
+  isolation: isolate;
   position: relative;
   min-width: 0;
   /* One hairline per hour (a day) or per day (a week). */
@@ -168,7 +170,6 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  z-index: 0;
   pointer-events: none;
 }
 
@@ -176,7 +177,6 @@
   position: absolute;
   top: 8px;
   bottom: 8px;
-  z-index: 2;
   display: flex;
   align-items: center;
   min-width: 3px;
@@ -192,6 +192,8 @@
   cursor: pointer;
 }
 .tcal-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* One meeting is a block on each guest's row: pointing at one outlines them all. */
+.tcal-block[data-linked] { outline: 2px solid var(--tx); outline-offset: 1px; z-index: var(--layer-stack); }
 /* Shown with its title: lighter, with the person's colour on its edge. */
 .tcal-block[data-titled] {
   border-left: 3px solid var(--tcal-c, var(--tx3));
@@ -207,7 +209,6 @@
 .tcal-block[data-kind='away'] {
   top: 0;
   bottom: 0;
-  z-index: 1;
   border-radius: 0;
   background-color: color-mix(in srgb, var(--tx3) 10%, var(--panel));
   color: var(--tx2);
@@ -216,7 +217,6 @@
 .tcal-block[data-all-day] {
   top: 3px;
   bottom: 3px;
-  z-index: 1;
   align-items: flex-start;
   padding-top: 2px;
   border-radius: 4px;
@@ -233,7 +233,6 @@
   position: absolute;
   top: 8px;
   bottom: 8px;
-  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -253,6 +252,8 @@
 .tcal-grid[data-view='week'] .tcal-free { padding: 0; }
 .tcal-grid[data-view='week'] .tcal-free .tcal-block-text { display: none; }
 
+/* A calendar that is not shown: the reason in words, over whatever the person's
+   hours and time off still draw beneath it. */
 .tcal-unknown {
   position: absolute;
   inset: 7px;
@@ -265,19 +266,21 @@
   padding: 0 8px;
   border: 1px dashed color-mix(in srgb, var(--tx3) 60%, transparent);
   border-radius: 6px;
-  background: var(--panel);
   font-size: 12px;
   color: var(--tx2);
   text-align: center;
+  pointer-events: none;
 }
+.tcal-unknown span { padding: 1px 6px; border-radius: 4px; background: var(--panel); }
 .tcal-unknown-note { color: var(--tx3); }
+/* Away on such a row is the hatch alone; the words belong to the reason. */
+.tcal-row[data-state]:not([data-state='shown']) .tcal-block-text { display: none; }
 
 .tcal-now {
   position: absolute;
   top: 0;
   bottom: 0;
   left: calc(var(--tcal-who) + (100% - var(--tcal-who)) * var(--tcal-now));
-  z-index: 3;
   width: 2px;
   background: var(--danger);
   pointer-events: none;
@@ -289,7 +292,7 @@
 .tcal-details-who { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx2); }
 .tcal-details-what { font-size: 14px; font-weight: 600; color: var(--tx); overflow-wrap: anywhere; }
 .tcal-details-when, .tcal-details-where { font-size: 13px; color: var(--tx); }
-.tcal-details-guests { font-size: 13px; color: var(--tx); overflow-wrap: anywhere; }
+.tcal-details-guests, .tcal-details-also { font-size: 13px; color: var(--tx); overflow-wrap: anywhere; }
 .tcal-details-note { font-size: 12px; color: var(--tx2); }
 
 /* ── Legend, states and the reader's own calendar ────────────────────── */
@@ -372,13 +375,58 @@
 .tcal-timeoff-form { display: grid; justify-items: start; gap: 8px; }
 .tcal-timeoff-field .admin-input { max-width: 100%; }
 
-/* ── One column: the person above their lane ─────────────────────────── */
-.tcal[data-layout='single'] .tcal-row { grid-template-columns: minmax(0, 1fr); }
+/* ── A phone: the person above their lane, and time that scrolls sideways ──
+   A phone is too narrow for a day: thirteen hours in its width leave a
+   half-hour meeting a sliver. So the lanes keep a readable width (an hour is
+   56px, a day of the week 196px) and scroll sideways together, while each name
+   stays at the left edge above its lane. The page itself never scrolls
+   sideways. */
+.tcal[data-layout='single'] .tcal-grid {
+  --tcal-track: max(calc(var(--tcal-divisions) * 56px), 100cqw);
+  container-type: inline-size;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.tcal[data-layout='single'] .tcal-grid[data-view='week'] {
+  --tcal-track: max(calc(var(--tcal-divisions) * 196px), 100cqw);
+}
+.tcal[data-layout='single'] .tcal-row { display: block; width: var(--tcal-track); }
 .tcal[data-layout='single'] .tcal-row.tcal-head .tcal-who { display: none; }
-.tcal[data-layout='single'] .tcal-who { padding-bottom: 0; border-right: 0; }
+.tcal[data-layout='single'] .tcal-who {
+  position: sticky;
+  left: 0;
+  width: fit-content;
+  max-width: 100cqw;
+  padding: 8px 10px 2px;
+  border-right: 0;
+}
 .tcal[data-layout='single'] .tcal-who-text { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px; }
-.tcal[data-layout='single'] .tcal-lane { min-height: 40px; }
-.tcal[data-layout='single'] .tcal-toolbar { justify-content: flex-start; }
+.tcal[data-layout='single'] .tcal-lane { display: flex; align-items: center; height: 44px; }
+.tcal[data-layout='single'] .tcal-scale-hour, .tcal[data-layout='single'] .tcal-scale-day { font-size: 12px; }
+/* The reason a lane is empty stays in view, wherever the lanes are scrolled to. */
+.tcal[data-layout='single'] .tcal-unknown {
+  position: sticky;
+  inset: auto auto auto 8px;
+  flex: none;
+  justify-content: flex-start;
+  width: calc(100cqw - 16px);
+  min-height: 30px;
+  text-align: left;
+}
+.tcal[data-layout='single'] .tcal-now { left: calc(var(--tcal-track) * var(--tcal-now)); }
+
+/* The toolbar in even rows: the date, then view and length, then people and the meeting. */
+.tcal[data-layout='single'] .tcal-toolbar { display: grid; gap: 10px; }
+.tcal[data-layout='single'] .tcal-dates { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.tcal[data-layout='single'] .tcal-heading { min-width: 0; }
+.tcal[data-layout='single'] .tcal-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tcal[data-layout='single'] .tcal-controls > * { min-width: 0; }
+.tcal[data-layout='single'] .tcal-controls .admin-button { justify-content: center; width: 100%; min-height: 40px; }
+
+/* The reader's own hours fit a phone: the day, then its two times. */
+.tcal[data-layout='single'] .tcal-yours { padding: 12px; }
+.tcal[data-layout='single'] .tcal-hours-day { grid-template-columns: minmax(0, 1fr) auto; }
+.tcal[data-layout='single'] .tcal-hours-time { width: 6.6em; }
 
 /* Scheduling a meeting. */
 .tcal-created {

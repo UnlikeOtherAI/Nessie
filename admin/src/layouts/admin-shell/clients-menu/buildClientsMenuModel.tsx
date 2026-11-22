@@ -432,7 +432,6 @@ export const buildClientsMenuModel = ({
             section === 'dashboard',
           ),
           page('tasks', t.comms('navigation.tasks'), 'checklist', '/comms/tasks', pathname.startsWith('/comms/tasks')),
-          page('calendar', t.comms('navigation.calendar'), 'calendar', '/comms/calendar', pathname === '/comms/calendar'),
         ],
         status: 'ready',
       },

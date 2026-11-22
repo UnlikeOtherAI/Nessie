@@ -1,5 +1,5 @@
 /**
- * What Clients › Calendar's address can name, read without a router so it is
+ * What the Calendar page's address can name, read without a router so it is
  * tested as plain values: the view and the people.
  */
 
@@ -9,6 +9,8 @@ export type CalendarView = (typeof CALENDAR_VIEWS)[number]
 /** How long a meeting to find time for, in minutes. */
 export const MEETING_LENGTHS = ['30', '60', '120'] as const
 export type MeetingLength = (typeof MEETING_LENGTHS)[number]
+/** The length the page opens on; the address names a length only when it is another. */
+export const DEFAULT_MEETING_LENGTH: MeetingLength = '60'
 
 const USER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu
 

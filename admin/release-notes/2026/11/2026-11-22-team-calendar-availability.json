@@ -2,13 +2,17 @@
   "schema": 1,
   "title": "See who in your team is free, and schedule a meeting for a group",
   "changes": [
-    "Clients has a new Calendar page: one row per person with time across, for a day or a week, showing busy time, time marked free, time away and time outside working hours.",
+    "A new Calendar page, in the Channels sidebar below Unread messages: one row per person with time across, for a day or a week, showing busy time, time marked free, time away and time outside working hours.",
     "Filter the Calendar by person. The people shown, the day and the view are kept in the page's address, so a link reopens the same view.",
     "A calendar that cannot be read, is not connected or is hidden says so in words and is never counted as free.",
     "Each person can set their working hours and time off on the Calendar. Both are always shown to the team. Working hours start as Monday to Friday, 09:00 to 17:00 in the device's time zone.",
     "What your team sees of your calendar has a fourth level, Titles, places and guests, which also shows who each event is with. Nobody who chose Everything before shows guests until they choose the new level. The previous Everything is now called Titles and places.",
     "Out-of-office time in a Google or Microsoft calendar shows as away.",
     "The Calendar's first row shows when everyone on screen is working and free for 30 minutes, 1 hour or 2 hours. Pressing a free stretch, or Schedule a meeting, creates one event on your own calendar and your calendar provider invites the guests.",
-    "Agents reading the team's week can narrow it to named people and ask when they are free together. People whose calendars cannot be checked are named and never treated as free."
+    "Agents reading the team's week can narrow it to named people and ask when they are free together. People whose calendars cannot be checked are named and never treated as free.",
+    "A meeting that is on several people's calendars shows as one meeting: pointing at it outlines it on every row, and its details say who else on screen is in it. A meeting somebody declined is no longer counted as their busy time.",
+    "The Calendar has Help beside it, with the same guide as nessie.works.",
+    "AI apps connected to Nessie (ChatGPT, Claude and others) can read the team calendar, find when people are free together, set your working hours and time off, and schedule a meeting on your calendar. Two new permissions cover this, Read the team calendar and Change your calendar; the second is off unless you turn it on.",
+    "The page assistant can read the Calendar, choose the people and the day, and open the meeting dialog on a free time."
   ]
 }

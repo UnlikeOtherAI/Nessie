@@ -842,7 +842,9 @@
       "codingSessionsRead": "Read coding conversations",
       "codingSessionsExecute": "Control coding work",
       "agentsRead": "Read agents",
-      "agentsWrite": "Create and change agents"
+      "agentsWrite": "Create and change agents",
+      "calendarRead": "Read the calendar",
+      "calendarWrite": "Change your calendar"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -941,6 +943,14 @@
       "agents_write": {
         "label": "Create and change agents",
         "detail": "Create agents that you own, change the instructions and model level of agents you can edit, and give them sub-agents. Off unless you turn it on."
+      },
+      "calendar_read": {
+        "label": "Read the team calendar",
+        "detail": "See your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off."
+      },
+      "calendar_write": {
+        "label": "Change your calendar",
+        "detail": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",

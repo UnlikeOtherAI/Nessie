@@ -1,5 +1,11 @@
 {
   "intro": "Taispeánann Daoine cé atá sa fhoireann ina bhfuil tú ag obair. As sin, is féidir leat duine nua a thabhairt cuireadh agus cuirí atá fós ar feitheamh a leanúint. Taispeánann úinéirí agus riarthóirí na heagraíochta gach duine san eagraíocht ar an leathanach céanna.",
+  "figures": {
+    "calendar": {
+      "alt": "Leathanach an Fhéilire le sraith amháin do gach duine: blocanna gnóthacha, am scáthaithe as láthair agus taobh amuigh d’uaireanta oibre, trí shraith a deir cén fáth nach dtaispeántar féilire, agus bloc glas saor sa chéad sraith.",
+      "caption": "Taispeánann Saor do gach duine nuair a bhfuil gach duine a bhfuil a fhéilire inseachtainte ag obair agus saor."
+    }
+  },
   "sections": {
     "where": {
       "title": "Cá bhfaighear é",
@@ -55,6 +61,24 @@
       "text": [
         "Ní thaispeántar daoine a bhfuil a rochtain curtha ar sos sna liostaí. Chun iad a fheiceáil, cas air <strong>Taispeáin neamhghníomhacha</strong> ag deireadh an tsraith chluaisíní, ar <strong>Baill</strong> nó ar <strong>Gach duine san eagraíocht</strong>. Taispeánann an liosta na daoine díghníomhachtaithe in ionad na ngníomhach.",
         "Chun rochtain a thabhairt ar ais do dhuine, casann úinéir nó riarthóir an lasc air, osclaíonn sé an duine ar <strong>Gach duine san eagraíocht</strong> agus brúnn sé <strong>Athghníomhachtaigh san eagraíocht</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Féach cé atá saor agus socraigh cruinniú",
+      "text": [
+        "Taispeánann <strong>Féilire</strong> am do fhoirne ar leathanach amháin: sraith do gach duine, agus uaireanta an lae trasna. Is bloc daite an am a bhfuil an duine sin gnóthach. Is am scáthaithe an t-am atá siad as láthair nó nach bhfuil siad ag obair. Is bloc glas sa chéad sraith, <strong>Saor do gach duine</strong>, an t-am nuair a bhfuil gach duine ar an scáileán ag obair agus saor.",
+        "Roghnaíonn gach duine cad a fheiceann an fhoireann dá bhféilire: <strong>Teidil, áiteanna agus aíonna</strong>, <strong>Teidil agus áiteanna</strong>, <strong>Gnóthach amháin</strong> nó <strong>Faic</strong>. Ní féidir le duine ar bith an rogha sin a athrú do dhuine eile, úinéir nó riarthóir san áireamh. Taispeántar uaireanta oibre agus am saoire i gcónaí."
+      ],
+      "steps": [
+        "Oscail <strong>Cainéil</strong> agus brúigh <strong>Féilire</strong>, faoi <strong>Teachtaireachtaí neamhléite</strong>. Faoi <strong>Do fhéilire</strong>, brúigh <strong>Nasc Google Calendar</strong> nó <strong>Nasc Outlook</strong> chun go dtaispeánfar d’am féin freisin.",
+        "Roghnaigh <strong>Lá</strong> nó <strong>Seachtain</strong>. Brúigh <strong>Gach duine</strong> chun na daoine le taispeáint a roghnú, nó brúigh ainm chun seachtain an duine sin a fheiceáil.",
+        "Seiceáil <strong>Do uaireanta oibre</strong>. Is é Luan go hAoine, 09:00 go 17:00, an tosaíocht: athraigh na hamanna, nó cuir tic de lá nach oibríonn tú. Cuir laethanta saoire leis faoi <strong>Am saoire</strong>.",
+        "Roghnaigh cé chomh fada is a mhairfidh an cruinniú, <strong>30 nóiméad</strong>, <strong>1 uair</strong> nó <strong>2 uair</strong>, agus ansin brúigh bloc glas in <strong>Saor do gach duine</strong> nó brúigh <strong>Sceidealaigh cruinniú</strong>.",
+        "Tabhair teideal don chruinniú, seiceáil na haíonna agus brúigh <strong>Cruthaigh agus tabhair cuireadh</strong>. Téann an cruinniú chuig do fhéilire féin, agus seolann do fhéilire na cuiridh."
+      ],
+      "after": [
+        "Ní chuirtear sa tsaor riamh sraith a deir <strong>Níl féilire nasctha</strong>, <strong>Ní féidir an fhéilire a léamh faoi láthair</strong> nó <strong>Ní thaispeánann an fhoireann aon rud dá bhféilire</strong>. Is féidir leat cuireadh a thabhairt don duine sin fós.",
+        "Ní fheiceann gníomhairí féilire na foirne ach an oiread agus a thaispeánann gach duine dá fhéilire, agus ach don duine a bhfuil siad ag obair dó. Iarrann gníomhaire cead sula seolann sé cuireadh."
       ]
     },
     "supervised": {

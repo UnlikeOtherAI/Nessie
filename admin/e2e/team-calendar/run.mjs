@@ -1,4 +1,4 @@
-// Clients › Calendar's journey (`pnpm --filter @nessie/admin test:e2e:team-calendar`).
+// The team Calendar's journey (`pnpm --filter @nessie/admin test:e2e:team-calendar`).
 // Headless, against a real local API and admin on this worktree's ports.
 //
 // It keeps the signed-in local team a work team and seeds six more people into
@@ -13,12 +13,14 @@
 // API's own database test proves it does with recorded provider answers.
 // Marek's stays unavailable.
 //
-// At 1280 and 390 px it checks the rows and what each lane says, the free
-// stretch for everyone, a block's details by its owner's choice, the people
-// filter and the address it writes, a person's week, the meeting length,
+// At 1280 and 390 px it checks the page's Help (the guide's own words), the
+// rows and what each lane says, the free stretch for everyone, a block's
+// details by its owner's choice, one meeting on two people's rows, the page's
+// own tools for an assistant (WebMCP), the people filter and the address it
+// writes, a person's week, the meeting length,
 // working hours set for the reader, time off added and removed, a meeting
 // scheduled from the free stretch (the request the page sends), Czech, and
-// the doorways from the Clients menu and Settings › Connected accounts.
+// the doorways from the Channels sidebar and Settings › Connected accounts.
 // Screenshots go to TEAM_CALENDAR_EVIDENCE_DIR, outside the checkout. Exit 0
 // only when every check ran and passed.
 import assert from 'node:assert/strict'
@@ -40,8 +42,10 @@ const { PrismaClient } = createRequire(resolve(REPO_ROOT, 'api', 'package.json')
 const catalog = (locale, namespace) => JSON.parse(readFileSync(
   resolve(ADMIN_ROOT, 'src', 'i18n', 'locales', locale, `${namespace}.json`), 'utf8'))
 const en = catalog('en-GB', 'teamCalendar')
+const helpRail = catalog('en-GB', 'common').helpRail
+const assistantRail = catalog('en-GB', 'common').siteAgent
 const cs = catalog('cs', 'teamCalendar')
-const menu = catalog('en-GB', 'comms').navigation
+const sidebar = catalog('en-GB', 'shell').sidebar
 const sharing = catalog('en-GB', 'settingsConnections').calendarSharing
 const SUFFIX = 'team-calendar-journey.test'
 const ZONE = 'Europe/Prague'
@@ -137,7 +141,7 @@ const providerDay = () => ({
   Jana: [
     { id: 'e0', start: at(9), end: at(9, 30), allDay: false, title: 'Stand-up' },
     { id: 'e1', start: at(10), end: at(11), allDay: false, title: 'Demo for Acme', location: 'Video call',
-      guests: ['karel@acme.test', `petr@${SUFFIX}`] },
+      guests: ['karel@acme.test', `petr@${SUFFIX}`, `lucie@${SUFFIX}`], meeting: 'm1' },
     { id: 'e2', start: at(14), end: at(15), allDay: false, title: 'Brightside call', guests: ['office@brightside.test'] },
   ],
   Petr: [
@@ -147,7 +151,7 @@ const providerDay = () => ({
     { id: 'e3', start: at(16), end: at(17), allDay: false },
   ],
   Lucie: [
-    { id: 'e0', start: at(10), end: at(10, 30), allDay: false, title: 'Sync' },
+    { id: 'e0', start: at(10), end: at(11), allDay: false, title: 'Demo for Acme', location: 'Video call', meeting: 'm1' },
     { id: 'e1', start: at(12), end: at(12, 30), allDay: false, title: 'Lunch maybe', free: true },
   ],
 })
@@ -189,12 +193,14 @@ try {
     return result.json?.data?.settings?.find((setting) => setting.key === key)?.value ?? null
   }
 
-  const open = async ({ width, language = 'en-GB' }) => {
+  const open = async ({ width, language = 'en-GB', help = false }) => {
     const context = await browser.newContext({
       deviceScaleFactor: 1, hasTouch: width === 390, locale: language, timezoneId: ZONE,
       viewport: { width, height: 900 },
     })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), session.token)
+    // Help opens beside the page on a first wide visit; the other visits have already closed it.
+    if (!help) await context.addInitScript(() => localStorage.setItem('nessie.help.rail', '{"open":false}'))
     // A read still in flight when the context closes is dropped, not a failure.
     const intercept = (change) => async (route) => {
       try {
@@ -262,17 +268,42 @@ try {
 
   // ── 1280 px ─────────────────────────────────────────────────────────────
   {
-    const { context, errors, page } = await open({ width: 1280 })
-    await goto(page, `/comms/calendar?day=${dayKey}`)
+    const { context, errors, page } = await open({ width: 1280, help: true })
+    await goto(page, `/calendar?day=${dayKey}`)
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
     await page.locator('.tcal-grid').waitFor()
     await row(page, 'Jana').locator('.tcal-block[data-titled]').first().waitFor()
+
+    // Help: the page's own rail, or the shared Help and assistant rail where a team has the page assistant.
+    // Either way it is opened from the header and carries the guide's own words.
+    const rail = page.locator('[data-testid="help-rail"]:visible:not([inert] *):not([hidden] *)')
+    const helpAction = page.getByRole('button', { name: helpRail.show, exact: true })
+      .or(page.getByRole('button', { name: assistantRail.chat, exact: true }))
+    if (await rail.count() === 0) await helpAction.first().click()
+    await rail.first().waitFor()
+    const helpTab = rail.getByRole('tab', { name: helpRail.title, exact: true })
+    if (await helpTab.count() > 0) await helpTab.click()
+    await rail.getByText(en.help.steps.title).waitFor()
+    assert.ok(await rail.getByText(en.help.shows.title).isVisible())
+    assert.equal(await rail.locator('ol > li').count(), 5, "the guide's five steps")
+    assert.ok(await rail.locator('strong', { hasText: en.freeTime.title }).first().isVisible(), 'control names are emphasised')
+    assert.equal(await rail.locator('a[href="https://nessie.works/docs/people#team-calendar"]').count(), 1)
+    await page.waitForTimeout(400)
+    await shot(page, '1280-help', false)
+    await rail.getByRole('button', { name: helpRail.hide, exact: true }).click()
+    await rail.first().waitFor({ state: 'hidden' })
+    await helpAction.first().waitFor()
+    await page.waitForTimeout(400)
+    check('1280 px: Help says what the guide says, opened from the header, and closes into it again')
+
     assert.equal(await page.locator('.tcal-grid > .tcal-row[data-state]').count(), 7, 'one row per person')
     assert.equal(await row(page, 'Jana').getAttribute('data-state'), 'shown')
     assert.ok(await row(page, 'Jana').getByText('Demo for Acme').isVisible(), 'a shown title is on its block')
     assert.equal(await row(page, 'Petr').locator('.tcal-block[data-kind="busy"]').count(), 4)
     assert.equal(await row(page, 'Petr').locator('.tcal-block[data-titled]').count(), 0, 'only busy: blocks with no title')
     assert.ok(await row(page, 'Tomas').getByText(en.row.hidden).isVisible())
+    assert.equal(await row(page, 'Tomas').locator('.tcal-block[data-kind="away"]').count(), 1,
+      'time off is drawn whatever a person shows of their calendar')
     assert.ok(await row(page, 'Eva').getByText(en.row.notConnected).isVisible())
     assert.ok(await row(page, 'Marek').getByText(en.row.unavailable).isVisible())
     assert.equal(await page.getByText(en.row.notCountedFree).count(), 3, 'not knowing is said, three times')
@@ -305,24 +336,99 @@ try {
     await row(page, 'Jana').getByText('Demo for Acme').click()
     const details = page.locator('.tcal-details')
     await details.getByText('Demo for Acme').waitFor()
+    assert.notEqual(await details.evaluate((panel) => getComputedStyle(panel).backgroundColor), 'rgba(0, 0, 0, 0)',
+      'the details are drawn on a panel, not over the grid')
     assert.ok(await details.getByText('Video call').isVisible())
-    assert.ok(await details.getByText(en.details.with.replace('{{guests}}', `karel@acme.test, petr@${SUFFIX}`)).isVisible())
+    // A guest who is a teammate is named; one outside the team stays an address.
+    assert.ok(await details.getByText(en.details.with.replace('{{guests}}', 'karel@acme.test, Petr, Lucie')).isVisible())
+    // The meeting is on Lucie's calendar too: both blocks are outlined, and the details say who else is in it.
+    assert.ok(await details.getByText(en.details.alsoIn.replace('{{names}}', 'Lucie')).isVisible())
+    assert.equal(await page.locator('.tcal-block[data-linked]').count(), 2)
+    assert.equal(await row(page, 'Lucie').locator('.tcal-block[data-linked]').count(), 1)
+    await page.waitForTimeout(500)
     await shot(page, '1280-details-guests', false)
     await page.keyboard.press('Escape')
     await details.waitFor({ state: 'detached' })
+    // Focus is back on the block, which keeps its meeting outlined for a keyboard reader; leaving it clears it.
+    assert.equal(await page.locator('.tcal-block[data-linked]').count(), 2)
+    await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-block[data-linked]').length === 0)
+    await row(page, 'Lucie').locator('.tcal-block[data-meeting]').hover()
+    assert.equal(await row(page, 'Jana').locator('.tcal-block[data-linked]').count(), 1, 'pointing at one row\'s block outlines the other\'s')
+    await page.mouse.move(0, 0)
     await row(page, 'Petr').locator('.tcal-block').nth(1).click()
     await details.getByText(en.details.busyOnly).waitFor()
     assert.ok(await details.getByText(en.busy, { exact: true }).isVisible())
     await page.keyboard.press('Escape')
     await details.waitFor({ state: 'detached' })
-    check('1280 px: Jana\'s block names its guests; Petr\'s says only that he is busy')
+    check('1280 px: Jana\'s block names its guests and who else is in the meeting; Petr\'s says only that he is busy')
+
+    // The page's own tools for an assistant (WebMCP), called through the registry the app publishes them in.
+    // The dev server serves the registry module at its file address, so this import is the app's own instance.
+    const registryModule = `/@fs/${REPO_ROOT.split(/[\\/]/u).join('/')}/packages/site-agent-browser/src/capability-registry.ts`
+    const published = await page.evaluate(async (module) => {
+      const registry = await import(/* @vite-ignore */ module)
+      const tools = Object.fromEntries(registry.siteAgentCapabilities(document)
+        .flatMap((owner) => owner.definitions.map((definition) => [definition.name, definition])))
+      window.__calendarTool = (name, input = {}) => tools[name].execute(input, { signal: new AbortController().signal })
+      return Object.keys(tools).filter((name) => name.startsWith('calendar_')).sort()
+    }, registryModule)
+    assert.deepEqual(published, ['calendar_inspect', 'calendar_open_free_time', 'calendar_show'])
+    const tool = (name, input) => page.evaluate(
+      ([toolName, toolInput]) => window.__calendarTool(toolName, toolInput), [name, input])
+    const seenByTool = await tool('calendar_inspect')
+    assert.equal(seenByTool.status, 'observed')
+    assert.equal(seenByTool.view, 'day')
+    assert.deepEqual(seenByTool.people.map((shown) => shown.name),
+      [en.you, 'Jana', 'Petr', 'Lucie', 'Marek', 'Eva', 'Tomas'])
+    const shownOf = (inspection, name) => inspection.people.find((shown) => shown.name === name)
+    assert.equal(shownOf(seenByTool, 'Tomas').calendar, 'hidden')
+    assert.equal(shownOf(seenByTool, 'Petr').events.every((event) => event.title === undefined), true, 'only busy stays only busy')
+    assert.equal(shownOf(seenByTool, 'Jana').events.find((event) => event.title === 'Demo for Acme').meeting,
+      shownOf(seenByTool, 'Lucie').events.find((event) => event.title === 'Demo for Acme').meeting)
+    assert.deepEqual(seenByTool.freeForAll.times.map((time) => [time.start, time.end]), [[at(11, 30), at(13)]])
+    assert.deepEqual([seenByTool.freeForAll.counted, seenByTool.freeForAll.notCounted], [4, 3])
+    assert.ok(!JSON.stringify(seenByTool).includes(people.Jana.id), 'people are named by references, never by user id')
+    assert.deepEqual(await tool('calendar_show', { people: [people.Jana.id] }),
+      { status: 'failed', error: 'current_calendar_reference_required' }, 'a user id is not a reference')
+    assert.deepEqual(await tool('calendar_show', { view: 'week',
+      people: [shownOf(seenByTool, 'Jana').ref, shownOf(seenByTool, 'Lucie').ref] }), { status: 'dispatched' })
+    await page.locator('.tcal-grid[data-view="week"]').waitFor()
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-grid > .tcal-row[data-state]').length === 2)
+    assert.equal(new URL(page.url()).searchParams.get('people'), `${people.Jana.id},${people.Lucie.id}`)
+    assert.equal((await tool('calendar_show', { people: [shownOf(seenByTool, 'Petr').ref] })).status, 'failed',
+      'a reference ends when the page shows something else')
+    await tool('calendar_inspect')
+    assert.deepEqual(await tool('calendar_show', { view: 'day', people: [] }), { status: 'dispatched' })
+    await page.locator('.tcal-grid[data-view="day"]').waitFor()
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-grid > .tcal-row[data-state]').length === 7)
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-free-row .tcal-free').length === 1)
+    // The meeting dialog on a free time: opened, nothing sent, closed again.
+    let freeTime = null
+    for (let attempt = 0; attempt < 40 && !freeTime; attempt += 1) {
+      freeTime = (await tool('calendar_inspect')).freeForAll?.times[0] ?? null
+      if (!freeTime) await page.waitForTimeout(250)
+    }
+    assert.deepEqual(await tool('calendar_open_free_time', { ref: freeTime.ref }), { status: 'dispatched' })
+    const opened = page.getByRole('dialog', { name: en.schedule.title })
+    await opened.waitFor()
+    await page.keyboard.press('Escape')
+    await opened.waitFor({ state: 'detached' })
+    check('1280 px: the page\'s tools read what the grid draws, choose the people by reference and open the meeting dialog')
 
     // The people filter narrows the rows and writes the address.
     await page.locator('.tcal-filter-button').click()
     const panel = page.locator('.tcal-filter-panel')
+    await panel.waitFor()
+    await page.waitForTimeout(500)
+    await shot(page, '1280-people-filter', false)
     await panel.getByLabel('Marek').uncheck()
     await page.waitForFunction(() => document.querySelectorAll('.tcal-grid > .tcal-row[data-state]').length === 6)
     assert.ok(new URL(page.url()).searchParams.get('people')?.split(',').length === 6)
+    // The rows narrow at once; the narrowed read follows.
+    for (let attempt = 0; attempt < 80 && serverWeeks.at(-1).people.length !== 6; attempt += 1) {
+      await page.waitForTimeout(250)
+    }
     assert.equal(serverWeeks.at(-1).people.length, 6, 'the server read only the people shown')
     assert.equal(serverWeeks.at(-1).roster.length, 7)
     await panel.getByRole('button', { name: en.people.showEveryone }).click()
@@ -334,7 +440,9 @@ try {
     // A name opens that person's week.
     await row(page, 'Jana').locator('.tcal-who-name').click()
     await page.locator('.tcal-grid[data-view="week"]').waitFor()
-    assert.equal(await page.locator('.tcal-grid > .tcal-row[data-state]').count(), 1)
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-grid > .tcal-row[data-state]').length === 1)
+    assert.deepEqual(new URL(page.url()).searchParams.get('people'), people.Jana.id, 'the person and the view, in one address')
+    await row(page, 'Jana').locator('.tcal-block').first().waitFor()
     assert.equal(await page.locator('.tcal-scale-day').count(), 7)
     await shot(page, '1280-week-one-person')
     await page.getByRole('radio', { name: en.view.day }).click()
@@ -392,7 +500,7 @@ try {
   // ── 390 px ──────────────────────────────────────────────────────────────
   {
     const { context, errors, page } = await open({ width: 390 })
-    await goto(page, `/comms/calendar?day=${dayKey}`)
+    await goto(page, `/calendar?day=${dayKey}`)
     await page.getByRole('heading', { level: 1, name: en.title }).waitFor()
     await page.locator('.tcal[data-layout="single"] .tcal-grid').waitFor()
     await row(page, 'Jana').locator('.tcal-block').first().waitFor()
@@ -400,21 +508,56 @@ try {
     const who = await row(page, 'Jana').locator('.tcal-who').boundingBox()
     const lane = await row(page, 'Jana').locator('.tcal-lane').boundingBox()
     assert.ok(lane.y >= who.y + who.height - 1, 'on a phone the name sits above its lane')
-    assert.ok(lane.width > 300, 'and the lane takes the width')
+    // The lanes keep a readable width and scroll sideways together; the page itself does not.
+    const scroller = page.locator('.tcal-grid')
+    const sizes = () => scroller.evaluate((grid) => (
+      { shown: grid.clientWidth, whole: grid.scrollWidth, at: grid.scrollLeft }))
+    const opened = await sizes()
+    assert.ok(opened.whole >= 13 * 56, 'an hour is wide enough to read a meeting in')
+    assert.ok(opened.whole > opened.shown, 'so the lanes scroll sideways')
+    assert.ok(opened.at > 0 && opened.at < 3 * 56, 'and open on the working morning, not at seven')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'no sideways scroll')
+    assert.equal((await page.locator('.tcal-free-row .tcal-free').first().textContent()).trim(), '11:30 – 13:00')
     await shot(page, '390-day')
+    // Scrolled to the afternoon, each name is still at the left edge, and a hidden calendar still says why.
+    await scroller.evaluate((grid) => { grid.scrollLeft = grid.scrollWidth })
+    const whoLater = await row(page, 'Jana').locator('.tcal-who').boundingBox()
+    assert.ok(Math.abs(whoLater.x - who.x) < 2, 'a name stays put while its lane scrolls')
+    assert.ok(await row(page, 'Eva').getByText(en.row.notConnected).isVisible())
+    const reason = await row(page, 'Eva').locator('.tcal-unknown').boundingBox()
+    assert.ok(reason.x >= 0 && reason.x + reason.width <= 390, 'the reason stays in view')
+    await shot(page, '390-day-afternoon')
+    await scroller.evaluate((grid) => { grid.scrollLeft = 0 })
+    // The controls sit in even rows, each the full width of its half.
+    const controls = await page.locator('.tcal-controls > *').evaluateAll((items) => items.map((item) => {
+      const box = item.getBoundingClientRect()
+      return { left: Math.round(box.left), width: Math.round(box.width), top: Math.round(box.top) }
+    }))
+    assert.equal(controls.length, 4)
+    const even = (left, right) => Math.abs(controls[left].width - controls[right].width) <= 2
+    assert.ok(even(0, 1) && even(2, 3), 'two even columns')
+    const level = (left, right) => controls[left].top === controls[right].top
+    assert.ok(level(0, 1) && level(2, 3) && controls[2].top > controls[0].top, 'in two rows')
+    // The reader's own hours fit the width.
+    await page.locator('.tcal-hours').scrollIntoViewIfNeeded()
+    const hoursFit = await page.locator('.tcal-hours-day').evaluateAll((rows) => rows.every((entry) =>
+      entry.scrollWidth <= entry.clientWidth + 1 && entry.getBoundingClientRect().right <= window.innerWidth))
+    assert.ok(hoursFit, 'the working hours fit a phone')
+    await shot(page, '390-own-hours', false)
+    await page.locator('.tcal-toolbar').scrollIntoViewIfNeeded()
     await page.getByRole('radio', { name: en.view.week }).click()
     await page.locator('.tcal-grid[data-view="week"]').waitFor()
+    assert.ok((await sizes()).whole >= 7 * 196, 'a week gives each day room, and scrolls')
     await shot(page, '390-week')
     assert.deepEqual(errors, [])
     await close(context)
-    check('390 px: each person above their lane, a day or a week, with no sideways scroll')
+    check('390 px: names stay put above lanes that scroll sideways, even controls, own hours fit, no page sideways scroll')
   }
 
   // ── Czech ───────────────────────────────────────────────────────────────
   {
     const czech = await open({ width: 1280, language: 'cs' })
-    await goto(czech.page, `/comms/calendar?day=${dayKey}`)
+    await goto(czech.page, `/calendar?day=${dayKey}`)
     await czech.page.getByRole('heading', { level: 1, name: cs.title }).waitFor()
     await row(czech.page, 'Tomas').getByText(cs.row.hidden).waitFor()
     assert.ok(await czech.page.locator('.tcal-free-row').getByText(cs.freeTime.title).isVisible())
@@ -427,23 +570,23 @@ try {
   // ── Doorways ────────────────────────────────────────────────────────────
   {
     const doorway = await open({ width: 1280 })
-    await goto(doorway.page, '/comms/dashboard')
-    await doorway.page.getByRole('link', { name: menu.calendar }).or(doorway.page.getByRole('button', { name: menu.calendar }))
-      .first().click()
-    await doorway.page.waitForURL(`${ADMIN_URL}/comms/calendar`)
+    await goto(doorway.page, '/threads')
+    await doorway.page.getByRole('link', { name: sidebar.calendar, exact: true })
+      .or(doorway.page.getByRole('button', { name: sidebar.calendar, exact: true })).first().click()
+    await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
     await doorway.page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    check('the Clients menu opens Calendar')
+    check('the Channels sidebar opens Calendar, beside Threads and Unread messages')
 
     await goto(doorway.page, '/settings/accounts?tab=mail')
     const panel = doorway.page.locator('section[aria-labelledby="calendar-sharing-title"]')
     await panel.getByRole('heading', { name: sharing.title }).waitFor()
     assert.equal(await panel.getByRole('radio').count(), 4, 'four levels, from guests to nothing')
     await panel.locator('[data-calendar-doorway]').click()
-    await doorway.page.waitForURL(`${ADMIN_URL}/comms/calendar`)
+    await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
     check('Settings › Connected accounts › Email offers four levels and opens the team\'s calendar')
 
     // A doorway elsewhere asks for a meeting once, with its guest.
-    await goto(doorway.page, `/comms/calendar?day=${dayKey}&schedule=1&guest=karel@acme.test`)
+    await goto(doorway.page, `/calendar?day=${dayKey}&schedule=1&guest=karel@acme.test`)
     const dialog = doorway.page.getByRole('dialog', { name: en.schedule.title })
     await dialog.waitFor()
     await doorway.page.waitForFunction(() => document.querySelector('#tcal-schedule-guests')?.value.includes('karel@acme.test'))

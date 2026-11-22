@@ -1,5 +1,11 @@
 {
   "intro": "Osoby pokazują, kto należy do zespołu, w którym pracujesz. Stąd zaprosisz kogoś nowego i śledzisz zaproszenia, na które wciąż czeka się odpowiedź. Właściciele i administratorzy organizacji zarządzają tu także wszystkimi osobami w organizacji.",
+  "figures": {
+    "calendar": {
+      "alt": "Strona Kalendarz z jednym wierszem dla każdej osoby: zajęte bloki, zakreskowany czas nieobecności i czas poza godzinami pracy, trzy wiersze wyjaśniające, dlaczego nie pokazano kalendarza, oraz zielony blok wolnego czasu w pierwszym wierszu.",
+      "caption": "Wolny dla wszystkich pokazuje, kiedy wszystkie osoby, których kalendarz można sprawdzić, pracują i są wolne."
+    }
+  },
   "sections": {
     "where": {
       "title": "Gdzie to znaleźć",
@@ -55,6 +61,24 @@
       "text": [
         "Osoby, których dostęp jest wstrzymany, nie są uwzględniane na listach. Aby je zobaczyć, włącz <strong>Pokaż nieaktywnych</strong> na końcu wiersza kart, na <strong>Członkowie</strong> lub <strong>Wszyscy w organizacji</strong>. Lista pokaże wtedy dezaktywowane osoby zamiast aktywnych.",
         "Aby przywrócić komuś dostęp, właściciel lub administrator włącza przełącznik, otwiera osobę na <strong>Wszyscy w organizacji</strong> i naciska <strong>Reaktywuj w organizacji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zobacz, kto jest wolny, i zaplanuj spotkanie",
+      "text": [
+        "<strong>Kalendarz</strong> pokazuje czas twojego zespołu na jednej stronie: wiersz dla każdej osoby, godziny dnia w poziomie. Kolorowy blok to czas, w którym ta osoba jest zajęta. Zakreskowany czas to czas, w którym jest nieobecna lub nie pracuje. Zielony blok w pierwszym wierszu, <strong>Wolny dla wszystkich</strong>, to czas, w którym wszyscy widoczni na ekranie pracują i są wolni.",
+        "Każda osoba wybiera, co zespół widzi z jej kalendarza: <strong>Tytuły, miejsca i goście</strong>, <strong>Tytuły i miejsca</strong>, <strong>Tylko zajęty</strong> lub <strong>Nic</strong>. Nikt nie może zmienić tego wyboru za kogoś innego, nawet właściciel lub administrator. Godziny pracy i nieobecności są zawsze widoczne."
+      ],
+      "steps": [
+        "Otwórz <strong>Kanały</strong> i naciśnij <strong>Kalendarz</strong>, pod <strong>Nieprzeczytane wiadomości</strong>. W sekcji <strong>Twój kalendarz</strong> naciśnij <strong>Połącz Google Calendar</strong> lub <strong>Połącz Outlook</strong>, aby widoczny był także twój czas.",
+        "Wybierz <strong>Dzień</strong> lub <strong>Tydzień</strong>. Naciśnij <strong>Wszyscy</strong>, aby wybrać osoby do pokazania, albo naciśnij imię, aby zobaczyć tydzień tej osoby.",
+        "Sprawdź <strong>Twoje godziny pracy</strong>. Domyślnie są to poniedziałek–piątek, 09:00–17:00: zmień godziny albo odznacz dzień, w który nie pracujesz. Dni wolne dodasz w sekcji <strong>Nieobecności</strong>.",
+        "Wybierz długość spotkania: <strong>30 min</strong>, <strong>1 h</strong> lub <strong>2 h</strong>, a potem naciśnij zielony blok w <strong>Wolny dla wszystkich</strong> albo naciśnij <strong>Zaplanuj spotkanie</strong>.",
+        "Nadaj spotkaniu tytuł, sprawdź gości i naciśnij <strong>Utwórz i zaproś</strong>. Spotkanie trafia do twojego kalendarza, a twój kalendarz wysyła zaproszenia."
+      ],
+      "after": [
+        "Wiersz z napisem <strong>Nie połączono kalendarza</strong>, <strong>Kalendarza nie można teraz odczytać</strong> albo <strong>Nie pokazuje zespołowi nic ze swojego kalendarza</strong> nigdy nie jest liczony jako wolny. Nadal możesz zaprosić tę osobę.",
+        "Agenci widzą kalendarz zespołu tylko w zakresie, w jakim każda osoba go pokazuje, i tylko dla osoby, dla której pracują. Agent pyta, zanim wyśle zaproszenia."
       ]
     },
     "supervised": {

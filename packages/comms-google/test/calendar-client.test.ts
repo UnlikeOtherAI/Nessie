@@ -28,6 +28,34 @@ test('reads out of office and a working location for what they are', async () =>
   ])
 })
 
+test('reads a meeting\'s own name and the owner\'s "no" to it', async () => {
+  const fetchImpl: FetchLike = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ items: [
+      { id: 'accepted', iCalUID: 'demo@google.com', summary: 'Demo', status: 'confirmed',
+        attendees: [{ email: 'me@example.test', self: true, responseStatus: 'accepted' },
+          { email: 'other@example.test', responseStatus: 'declined' }],
+        start: { dateTime: '2026-11-23T10:00:00+00:00' }, end: { dateTime: '2026-11-23T11:00:00+00:00' } },
+      { id: 'declined', iCalUID: 'review@google.com', summary: 'Review', status: 'confirmed',
+        attendees: [{ email: 'me@example.test', self: true, responseStatus: 'declined' }],
+        start: { dateTime: '2026-11-23T12:00:00+00:00' }, end: { dateTime: '2026-11-23T13:00:00+00:00' } },
+      { id: 'alone', summary: 'Focus', status: 'confirmed',
+        start: { dateTime: '2026-11-23T14:00:00+00:00' }, end: { dateTime: '2026-11-23T15:00:00+00:00' } },
+    ] }),
+    text: async () => '',
+  })
+  const events = await listEvents(fetchImpl, 'test-access-token', {
+    timeMin: '2026-11-23T00:00:00Z', timeMax: '2026-11-24T00:00:00Z',
+  })
+  assert.deepEqual(events.map((event) => [event.id, event.uid, event.declined ?? false]), [
+    // Somebody else's "no" is theirs: the calendar's owner is still going.
+    ['accepted', 'demo@google.com', false],
+    ['declined', 'review@google.com', true],
+    ['alone', undefined, false],
+  ])
+})
+
 test('creates an event with Google Meet and preserves the returned schedule', async () => {
   let request: { body?: string; headers?: Record<string, string>; url: string } | undefined
   const fetchImpl: FetchLike = async (url, init) => {

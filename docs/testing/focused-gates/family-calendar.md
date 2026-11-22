@@ -1,4 +1,4 @@
-# The team's calendar: the family Calendar, Clients › Calendar, visibility and the Microsoft calendar
+# The team's calendar: the family Calendar, the work Calendar page, visibility and the Microsoft calendar
 
 What [the team calendar](../../standards/team-calendar.md) and
 [Microsoft calendar](../../standards/microsoft-calendar.md) promise, checked.
@@ -7,7 +7,7 @@ database and `TZ=UTC`:
 
 ```sh
 pnpm exec turbo run test:family-calendar --concurrency=1 \
-  --filter=@nessie/schemas --filter=@nessie/comms-microsoft \
+  --filter=@nessie/schemas --filter=@nessie/comms-google --filter=@nessie/comms-microsoft \
   --filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/admin
 pnpm lint:translations && pnpm lint:navigation-surfaces
 pnpm exec turbo run test:family-shell --filter=@nessie/admin
@@ -25,6 +25,10 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   interval arithmetic; working and free for long enough; not knowing never
   free; time marked free never busy; the fallback hours; all-day and
   out-of-office time taken).
+- `@nessie/comms-google` and `@nessie/comms-microsoft` also read a meeting's
+  own name and the owner's "no" to it (`calendar-client.test.ts`,
+  `calendar.test.ts`), which the week needs to tell one meeting on several
+  calendars and to leave a declined one out.
 - `@nessie/comms-microsoft`: Graph calendar calls against the request and
   response shapes in Microsoft's v1.0 documentation (calendarView in UTC,
   all-day, private and free events, paging only on the Graph host, a refused
@@ -38,6 +42,10 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   another team's account never considered); the visibility reader reads the
   personal row alone, ignores organisation and team rows and another
   organisation's, and reads an unparsable value as nothing.
+  `team-calendar-events.test.ts` (no database): a declined meeting left out at
+  every level, a person's two copies shown once, each occurrence of a
+  repeating meeting its own, rows linked only where both show the title, a
+  busy block never linked, and the provider's name never sent.
 - `@nessie/api`: the week read against Postgres with recorded provider
   answers (each of the four choices, guests only under `guests` and never the
   owner's own address; private events; free and cancelled time; out of office
@@ -56,17 +64,28 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   never retried, a body that is not a meeting refused first); the settings
   route and writer refusing every level but the person's, a lock and an
   unknown value before touching the database; Microsoft consent asking only
-  from its own catalog.
+  from its own catalog; and the paired-agent tools
+  (`mcp-calendar-tools-db.test.ts`, the real MCP SDK): each tool behind its
+  scope, the team's day as the person sees it with one meeting told as one, a
+  read narrowed by `people`, free time with the unknown named, the person's
+  own hours, time off and sharing written at their own level only, a meeting
+  as one event on their own calendar with their own address left out, an
+  unconfirmed provider answer told once and not retried, and each refusal's
+  remedy.
 - `@nessie/admin` (unit): the family week layout (Monday start, the choices,
   clashes for one person only, all-day spans, items as events in their
   person's colour or the family's, an item without a time at local midnight,
   each quiet line, colours in order) and English and Czech saying the same
-  things in family words; Clients › Calendar's layout
+  things in family words; the Calendar page's layout
   (`team-calendar-availability.test.ts`: the hours a day shows, blocks placed
   and clipped, a week in sevenths, free and away, shading outside working
   hours, a reason instead of an empty lane, where now falls, what a person is
   doing now, free stretches placed a day at a time, another clock, the
-  address and the guests field).
+  address and the guests field, and the other people in a shared meeting); the
+  page's tools (`team-calendar-site-agent.test.ts`: what an inspection reads,
+  people and times by reference only, one change of the page, refusals, a
+  reference ending with the page); and Help saying what the website guide says
+  in all seven languages (`team-calendar-help.test.ts`).
 
 The headless journeys run locally, never in CI, against a real local API and
 admin on this worktree's ports (recipe in
@@ -98,15 +117,19 @@ hours, away in the afternoon), Marek (a calendar that cannot be read), Eva (no
 calendar) and Tomas (nothing, away all day). It checks the real API first
 (the roster, each choice, hours and time off shown whatever the choice, a
 read narrowed to one person, a refused `people`). In the browser, on the next
-working day, it supplies the provider events and checks at 1280 px: each
+working day, it supplies the provider events and checks at 1280 px: Help
+beside the page with the guide's words, closed into the header; each
 lane, the three reasons and "Not counted as free", shading, away, time marked
 free, the other clock; working hours saved for the reader in the device's
 zone; the one free stretch for the four people who can be checked, and none
-for two hours; a block's details by its owner's choice; the people filter
+for two hours; a block's details by its owner's choice, a teammate guest by
+name, and one meeting outlined on both rows it is on; the page's own tools
+(inspect, show by reference, a user id refused, the meeting dialog opened on a
+free time); the people filter
 narrowing the rows, the read and the address; a person's week; time off added
 and removed; and a meeting scheduled from the free stretch (the request the
 page sends, fulfilled by the journey because no provider is reachable). At
 390 px: each person above their lane, a day and a week, no sideways scroll.
-Then Czech, and the doorways: the Clients menu, Settings › Connected accounts
+Then Czech, and the doorways: the Channels sidebar, Settings › Connected accounts
 › Email with four levels, and an address that asks for a meeting once. It
 removes what it seeded.

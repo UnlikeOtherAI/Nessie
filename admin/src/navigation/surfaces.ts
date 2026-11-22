@@ -295,6 +295,20 @@ export const SURFACES: Surface[] = [
     section: 'channels',
     type: 'detail',
   },
+  {
+    // The team's calendar: who is free. The day or week on screen, the people
+    // shown and the meeting length live in the address, so a link reopens the
+    // view; `schedule` and `guest` are a doorway's request for a meeting,
+    // consumed once (docs/standards/team-calendar.md).
+    depth: 1,
+    fillsViewport: true,
+    intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length'] },
+    parentOf: toChannels,
+    pattern: /^\/calendar$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    type: 'detail',
+  },
 
   // ── Projects ─────────────────────────────────────────────────────────────
   {

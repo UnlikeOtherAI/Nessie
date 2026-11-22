@@ -1,5 +1,11 @@
 {
   "intro": "Pessoas mostra quem está na equipa em que está a trabalhar. A partir daí pode convidar alguém novo e acompanhar os convites que ainda estão à espera. Os proprietários e administradores da organização também gerem todas as pessoas da organização na mesma página.",
+  "figures": {
+    "calendar": {
+      "alt": "A página Calendário com uma linha por pessoa: blocos ocupados, tempo hachurado de ausência e fora do horário de trabalho, três linhas que dizem porque não se mostra calendário, e um bloco verde de livre na primeira linha.",
+      "caption": "Livres para todos mostra quando todas as pessoas cujo calendário pode ser consultado estão a trabalhar e livres."
+    }
+  },
   "sections": {
     "where": {
       "title": "Onde encontrar",
@@ -55,6 +61,24 @@
       "text": [
         "As pessoas cujo acesso está suspenso ficam de fora das listas. Para as ver, ative <strong>Mostrar inativos</strong> no fim da linha de separadores, em <strong>Membros</strong> ou em <strong>Todos na organização</strong>. A lista passa então a mostrar as pessoas desativadas em vez das ativas.",
         "Para devolver o acesso a alguém, um proprietário ou administrador ativa o interruptor, abre a pessoa em <strong>Todos na organização</strong> e carrega em <strong>Reativar na organização</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Veja quem está livre e agende uma reunião",
+      "text": [
+        "<strong>Calendário</strong> mostra o tempo da sua equipa numa só página: uma linha para cada pessoa, com as horas do dia na horizontal. Um bloco colorido é tempo em que essa pessoa está ocupada. O tempo hachurado é tempo em que está ausente ou não trabalha. Um bloco verde na primeira linha, <strong>Livres para todos</strong>, é o tempo em que todas as pessoas no ecrã estão a trabalhar e livres.",
+        "Cada pessoa escolhe o que a equipa vê do seu calendário: <strong>Títulos, locais e convidados</strong>, <strong>Títulos e locais</strong>, <strong>Só ocupado</strong> ou <strong>Nada</strong>. Ninguém pode alterar essa escolha por outra pessoa, nem mesmo um proprietário ou administrador. O horário de trabalho e as ausências aparecem sempre."
+      ],
+      "steps": [
+        "Abra <strong>Canais</strong> e carregue em <strong>Calendário</strong>, abaixo de <strong>Mensagens não lidas</strong>. Em <strong>O seu calendário</strong>, carregue em <strong>Ligar Google Calendar</strong> ou <strong>Ligar Outlook</strong> para que também o seu tempo apareça.",
+        "Escolha <strong>Dia</strong> ou <strong>Semana</strong>. Carregue em <strong>Todos</strong> para escolher as pessoas a mostrar, ou carregue num nome para ver a semana dessa pessoa.",
+        "Verifique <strong>O seu horário de trabalho</strong>. Começa por ser de segunda a sexta-feira, das 09:00 às 17:00: altere as horas ou desmarque um dia em que não trabalha. Adicione férias em <strong>Ausências</strong>.",
+        "Escolha a duração da reunião, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, e depois carregue num bloco verde em <strong>Livres para todos</strong> ou carregue em <strong>Agendar uma reunião</strong>.",
+        "Dê um título à reunião, verifique os convidados e carregue em <strong>Criar e convidar</strong>. A reunião fica no seu próprio calendário, e o seu calendário envia os convites."
+      ],
+      "after": [
+        "Uma linha que diga <strong>Nenhum calendário ligado</strong>, <strong>Não é possível ler o calendário neste momento</strong> ou <strong>Não mostra à equipa nada do calendário</strong> nunca é contada como livre. Pode continuar a convidar essa pessoa.",
+        "Os agentes veem o calendário da equipa apenas na medida em que cada pessoa o mostra, e só para a pessoa para quem estão a trabalhar. Um agente pede autorização antes de enviar convites."
       ]
     },
     "supervised": {

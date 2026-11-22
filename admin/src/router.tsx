@@ -121,6 +121,7 @@ import {
   TeamsPage,
   TelemetryPage,
   ThreadsPage,
+  TeamCalendarPage,
   ToolDetailPage,
   ToolsPage,
   TriggerDetailPage,
@@ -206,6 +207,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
     children: [
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
       { path: '/unread-messages', element: lazyElement(UnreadMessagesPage, 'list') },
+      { path: '/calendar', element: lazyElement(TeamCalendarPage, 'detail') },
       {
         // The Channels team stays mounted when a new-message sheet opens,
         // so wider layouts retain the source conversation beneath the composer.

@@ -59,6 +59,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     onNavigateDm: record('dm'),
     onNavigateNewConversation: record('newConversation'),
     onNavigateProject: record('project'),
+    onNavigateCalendar: record('calendar'),
     onNavigateThreads: record('threads'),
     onNavigateUnreadMessages: record('unreadMessages'),
     onOpenCreateChannel: record('createChannel'),
@@ -139,7 +140,7 @@ test('the menu is the Channels list the shells already find', () => {
   assert.equal(model.scrollKey, 'sidebar:channel-list')
 })
 
-test('Threads and Unread messages head the menu, above Starred', () => {
+test('Threads, Unread messages and Calendar head the menu, above Starred', () => {
   const model = build({
     threadsUnreadCount: 3,
     visibleStarredEntries: [{ channel: channel('starred'), type: 'channel' }],
@@ -147,7 +148,7 @@ test('Threads and Unread messages head the menu, above Starred', () => {
 
   assert.deepEqual(model.groups.map((held) => held.id), ['top', 'starred', 'projects', 'channels', 'dms'])
   assert.equal(group(model, 'top').header, undefined)
-  assert.deepEqual(rows(model, 'top').map((held) => held.label), ['Threads', 'Unread messages'])
+  assert.deepEqual(rows(model, 'top').map((held) => held.label), ['Threads', 'Unread messages', 'Calendar'])
   assert.equal(row(model, 'top', 'threads').unread, 3)
   // A permanent destination: it is listed with nothing unread too.
   assert.equal(row(model, 'top', 'unread-messages').unread, 0)
@@ -156,6 +157,9 @@ test('Threads and Unread messages head the menu, above Starred', () => {
 test('Threads and Unread messages are current on their own pages', () => {
   assert.equal(row(build({ pathname: '/threads' }), 'top', 'threads').selection, 'current')
   assert.equal(row(build({ pathname: '/threads' }), 'top', 'unread-messages').selection, undefined)
+  // The team's calendar is a permanent destination beside them.
+  assert.equal(row(build({ pathname: '/calendar' }), 'top', 'calendar').selection, 'current')
+  assert.equal(row(build({ pathname: '/threads' }), 'top', 'calendar').selection, undefined)
   assert.equal(
     row(build({ pathname: '/unread-messages' }), 'top', 'unread-messages').selection,
     'current',

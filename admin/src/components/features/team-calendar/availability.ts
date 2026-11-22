@@ -7,7 +7,7 @@ import { addDays, localDate } from './days'
 
 /**
  * Who is free, laid out for drawing: one lane per person, time across
- * (docs/standards/team-calendar.md → "Clients › Calendar"). A lane covers one
+ * (docs/standards/team-calendar.md → "the Calendar page"). A lane covers one
  * or more local days, each showing the same hours side by side, and a block is
  * a position inside it. Pure, so every state is tested without a browser.
  *
@@ -39,6 +39,8 @@ export type LaneBlock = {
   /** Who it is with, where its owner shows guests. */
   guests?: string[]
   moreGuests?: number
+  /** The same on every row's block of one meeting; absent when only this row shows it. */
+  meeting?: string
 }
 
 /** A stretch of the lane outside the person's working hours. */
@@ -96,7 +98,8 @@ export const visibleHoursFor = (people: readonly TeamCalendarPerson[], days: rea
   return { from, to }
 }
 
-type Stretch = TimeInterval & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'location' | 'guests' | 'moreGuests'> & { id: string }
+type Stretch = TimeInterval
+  & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'location' | 'guests' | 'moreGuests' | 'meeting'> & { id: string }
 
 const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
   ...person.events.map((event): Stretch => ({
@@ -108,6 +111,7 @@ const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
     ...(event.location ? { location: event.location } : {}),
     ...(event.guests ? { guests: event.guests } : {}),
     ...(event.moreGuests ? { moreGuests: event.moreGuests } : {}),
+    ...(event.meeting ? { meeting: event.meeting } : {}),
   })),
   // Time off entered here: away, with nothing more said.
   ...person.timeOff.map((entry, index): Stretch => ({
@@ -174,11 +178,22 @@ export const layoutAvailability = (
     self: person.self,
     sharing: person.sharing,
     state,
-    blocks: state === 'shown' ? blocksOf(person, days, hours) : [],
-    shades: state === 'shown' ? shadesOf(person, days, hours) : [],
+    // Time off and working hours are the person's to tell the team, so they are
+    // drawn whatever the lane says of the calendar itself; its events only when shown.
+    blocks: blocksOf(state === 'shown' ? person : { ...person, events: [] }, days, hours),
+    shades: shadesOf(person, days, hours),
     timeZone: person.workingHours?.timeZone ?? null,
   }
 })
+
+/**
+ * The other people on screen in a block's meeting, in row order. A meeting is
+ * on each guest's calendar, so one meeting is a block on several rows.
+ */
+export const othersInMeeting = (
+  rows: readonly AvailabilityRow[], block: Pick<LaneBlock, 'meeting'>, userId: string,
+): AvailabilityRow[] => (block.meeting === undefined ? [] : rows.filter((row) =>
+  row.userId !== userId && row.blocks.some((other) => other.meeting === block.meeting)))
 
 /** A stretch when everyone who can be checked is free, placed in the lane. */
 export type FreeSlotBlock = { key: string; left: number; width: number; start: Date; end: Date }
@@ -204,7 +219,8 @@ export const nowPosition = (now: Date, days: readonly Date[], hours: VisibleHour
 /**
  * What a person is doing at `now`, as far as the reader may know: away, busy,
  * outside their working hours, or free, each until a time where one is known.
- * Null when their calendar is not shown, because not knowing is never "free".
+ * A person whose calendar is not shown is away while their time off says so
+ * and otherwise null, because not knowing is never "free".
  */
 export type PersonNow =
   | { kind: 'away'; until: Date }
@@ -219,12 +235,12 @@ const coveredUntil = (intervals: readonly TimeInterval[], now: Date): Date | nul
   mergeIntervals(intervals).find((interval) => interval.start <= now && interval.end > now)?.end ?? null
 
 export const personNow = (person: TeamCalendarPerson, now: Date): PersonNow | null => {
-  if (person.calendar !== 'connected') return null
-  const away = [
-    ...person.events.filter((event) => event.away).map(eventInterval),
-    ...person.timeOff.map((entry) => ({ start: new Date(entry.start), end: new Date(entry.end) })),
-  ]
-  const awayUntil = coveredUntil(away, now)
+  const timeOff = person.timeOff.map((entry) => ({ start: new Date(entry.start), end: new Date(entry.end) }))
+  if (person.calendar !== 'connected') {
+    const offUntil = coveredUntil(timeOff, now)
+    return offUntil ? { kind: 'away', until: offUntil } : null
+  }
+  const awayUntil = coveredUntil([...person.events.filter((event) => event.away).map(eventInterval), ...timeOff], now)
   if (awayUntil) return { kind: 'away', until: awayUntil }
   // Back-to-back and overlapping meetings are one stretch of busy time.
   const busy = busyIntervalsOf(person, localDate)

@@ -1,6 +1,8 @@
 // nessie.works docs, headless: the guide sections written for supervised
 // members, a hired agent's access and Your settings exist at their stable
-// English ids, in English and in Czech, and the pages fit a phone.
+// English ids, in English and in Czech, every picture loads, and the pages fit
+// a phone. WEB_E2E_EVIDENCE_DIR (outside the checkout) keeps screenshots of the
+// Calendar section.
 //
 //   pnpm --filter @nessie/web test:e2e:docs-sections
 import assert from 'node:assert/strict'
@@ -22,7 +24,7 @@ server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
   {
-    ids: ['supervised-members', 'mark-a-member-supervised', 'invite-a-supervised-member', 'read-their-conversations',
+    ids: ['team-calendar', 'supervised-members', 'mark-a-member-supervised', 'invite-a-supervised-member', 'read-their-conversations',
       'what-a-supervised-member-cannot-do', 'guidance-hours-and-agents', 'guidance', 'hours', 'agents-they-may-use',
       'alerts-about-a-supervised-member', 'safeguarding'],
     paths: { cs: '/cs/dokumentace/people', en: '/docs/people' },
@@ -65,6 +67,13 @@ try {
         await page.locator(`#${ids[0]}`).waitFor()
         for (const id of ids) {
           assert.equal(await page.locator(`h2#${id}, h3#${id}`).count(), 1, `${path} (${language}) has #${id}`)
+        }
+        // A section's picture is there and loads (the Calendar's, in the People guide).
+        const broken = await page.evaluate(() => [...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src))
+        assert.deepEqual(broken, [], path + ' shows every picture')
+        if (process.env.WEB_E2E_EVIDENCE_DIR && ids.includes('team-calendar')) {
+          await page.locator('#team-calendar').scrollIntoViewIfNeeded()
+          await page.screenshot({ path: resolve(process.env.WEB_E2E_EVIDENCE_DIR, 'people-calendar-' + language + '-' + width + '.png') })
         }
         const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
         assert.ok(fits, `${path} does not scroll sideways at ${width}`)

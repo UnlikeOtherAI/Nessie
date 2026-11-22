@@ -33,6 +33,7 @@ type SidebarNavProps = {
   dmCollapsed: boolean;
   onNavigateAgent: (agentId: string) => void;
   onNavigateChannel: (channelId: string) => void;
+  onNavigateCalendar: () => void;
   onNavigateThreads: () => void;
   onNavigateUnreadMessages: () => void;
   onNavigateDm: (userId: string) => void;
