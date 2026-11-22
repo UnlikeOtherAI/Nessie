@@ -598,6 +598,19 @@ conversations. The product contract is
   messages, with the attachment bytes linked to them; unfinished media fetches
   are requeued. Notes, drafts and approval cards stay on the personal
   conversations (`promotedToEndpointId`), which only the owner can read.
+- **Disconnect, reconnect and lost access.** The ordinary channel disconnect
+  (`channel-disconnect.ts`) stops a WhatsApp number's delivery, clears its
+  token, subscription and setup lease, removes its agents and advances its
+  send fences; history stays. Reconnecting the same verified number reuses the
+  endpoint, its audience and history; any other conflict is `NUMBER_IN_USE`.
+  When Meta refuses the token on a send or media fetch, the channel moves to
+  needs reconnecting once and alerts its managers once
+  ([capability health](capability-health-alerts.md)); replies and media stop,
+  incoming messages are still stored and wake no agent. The channel page offers
+  **Finish setup** or **Reconnect**, which reopen the same setup form.
+- **Outreach.** An endpoint with a `CommsWhatsAppConnection` is never an
+  Outreach template submitter or batch sender, at creation and at send time;
+  AWS End User Messaging Social senders are unchanged.
 
 ## Configuration
 

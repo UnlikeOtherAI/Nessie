@@ -227,6 +227,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/sms/status' && method === 'GET') {
       return json(route, { configured: false, quotation: 'unavailable', hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
     }
+    // The Clients menu lists the reader's personal numbers; nobody here has one.
+    if (pathname === '/api/comms/sms/numbers' && method === 'GET') return json(route, [])
+    // Two-way WhatsApp is not set up on the fixture server.
+    if (pathname === '/api/comms/whatsapp/status' && method === 'GET') return json(route, { configured: false })
     // The Support mailbox signs its emails; the template and Alex's details are the mail shell's.
     if (pathname === `/api/accounts/mailbox%3A${ids.endpoint}/signature` && method === 'GET') return json(route, {
       enabled: true, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null,
