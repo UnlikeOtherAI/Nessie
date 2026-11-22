@@ -37,6 +37,16 @@
       "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
     ]
   },
+  "mentionTeammate": {
+    "title": "Nefndu liðsfélaga sem hefur ekki gengið í rásina",
+    "intro": "Sláðu inn @ í færslu á rásinni eða svari í þræði, veldu liðsfélagann og ýttu á Senda. Ef viðkomandi er ekki í rásinni sýnir Nessie spjald sem aðeins þú sérð, jafnvel í opinberri rás. Allir valkostir birta upphaflegu skilaboðin þar sem þú skrifaðir þau.",
+    "choices": [
+      "<strong>Birta og senda einkaskilaboð</strong> sendir viðkomandi líka eitt eintak af textanum sem þú slóst inn í einkasamtali. Viðkomandi bætist ekki í rásina og hvorki skrár né fyrri samtöl rásarinnar fylgja.",
+      "<strong>Bæta við rás og birta</strong> bætir viðkomandi í rásina ef þú hefur heimild. Þá getur viðkomandi lesið rásina og séð að þú nefndir hann.",
+      "<strong>Birta aðeins í rásinni</strong> heldur viðkomandi utan rásarinnar. Engin einkaskilaboð eða tilkynning um að þú hafir nefnt viðkomandi eru send."
+    ],
+    "cancel": "Til að halda áfram að skrifa skaltu loka spjaldinu, ýta á Escape eða fara til baka áður en þú velur. Drögin og viðhengin haldast."
+  },
   "webhooks": {
     "title": "Sendu tilkynningar úr öðrum tólum",
     "intro": "Gefðu tóli, til dæmis vöktunarkerfinu þínu, smíðaþjóni eða skriftu, eigið vistfang í rás. Allt sem það sendir þangað birtist í rásinni sem skilaboð undir nafninu sem þú valdir.",

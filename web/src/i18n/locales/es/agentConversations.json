@@ -37,6 +37,16 @@
       "Cuando un agente te menciona con <strong>@</strong>, o publica una tarjeta que te nombra para que respondas, recibes una entrada en tu campana y la misma notificación en tus dispositivos que cuando te menciona una persona. <strong>Configuración › Notificaciones › Menciones</strong> activa o desactiva la notificación en los dispositivos. Silenciar el canal también la detiene; la entrada en tu campana se queda."
     ]
   },
+  "mentionTeammate": {
+    "title": "Mencionar a alguien del equipo que no pertenece al canal",
+    "intro": "Escribe @ en una publicación del canal o en una respuesta de un hilo, selecciona a la persona y pulsa Enviar. Si no pertenece al canal, Nessie muestra una tarjeta que solo tú ves, incluso en los canales públicos. Con cualquiera de las opciones, el mensaje original se publica donde lo escribiste.",
+    "choices": [
+      "<strong>Publicar y enviar un mensaje directo</strong> envía además a esa persona una copia del texto que escribiste en un chat individual. No incluye archivos ni el historial del canal, y la persona sigue fuera del canal.",
+      "<strong>Añadir al canal y publicar</strong> incorpora a la persona al canal si tienes permiso. Así podrá leer el canal y ver tu mención.",
+      "<strong>Publicar solo en el canal</strong> deja a la persona fuera del canal. No recibe ningún mensaje directo ni aviso de mención."
+    ],
+    "cancel": "Para seguir editando, cierra la tarjeta, pulsa Escape o vuelve atrás antes de elegir. Se conservan el borrador y los archivos adjuntos."
+  },
   "webhooks": {
     "title": "Enviar alertas desde otras herramientas",
     "intro": "Da a una herramienta, como tu monitorización, un servidor de compilación o un script, su propia dirección en un canal. Todo lo que envíe allí aparece en el canal como un mensaje con el nombre que hayas elegido.",

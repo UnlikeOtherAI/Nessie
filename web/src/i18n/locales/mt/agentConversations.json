@@ -37,6 +37,16 @@
       "Meta aġent isemmik b’<strong>@</strong>, jew jippubblika kartuna li ssemmi lilek biex twieġeb, tirċievi dħul fil-kampnella tiegħek u l-istess notifika fuq l-apparati tiegħek bħal meta ssemmik persuna. <strong>Impostazzjonijiet › Notifiki › Menzjonijiet</strong> jixgħel jew jitfi n-notifika fuq l-apparati. Jekk issikket il-kanal, din tieqaf ukoll; id-dħul fil-kampnella jibqa’."
     ]
   },
+  "mentionTeammate": {
+    "title": "Semmi lil xi ħadd mit-tim li għadu ma ngħaqadx mal-kanal",
+    "intro": "F’post fil-kanal jew fi tweġiba f’ħajta, ittajpja @, agħżel il-persuna u agħfas Ibgħat. Jekk mhix membru tal-kanal, Nessie jurik karta li tara biss int, anke f’kanal pubbliku. Kull għażla tippubblika l-messaġġ oriġinali fejn ktibtu.",
+    "choices": [
+      "<strong>Ippubblika u ibgħat messaġġ dirett</strong> tibgħat ukoll kopja waħda tat-test li ttajpjajt lill-persuna f’konversazzjoni privata. Il-persuna tibqa’ barra mill-kanal u ma jintbagħtux fajls jew l-istorja tal-kanal.",
+      "<strong>Żid mal-kanal u ppubblika</strong> żżid lill-persuna bħala membru jekk għandek permess. Imbagħad tkun tista’ taqra l-kanal u tara fejn semmejtha.",
+      "<strong>Ippubblika fil-kanal biss</strong> tħalli lill-persuna barra mill-kanal. Ma tirċevix messaġġ dirett jew avviż li semmejtha."
+    ],
+    "cancel": "Biex tkompli tikteb, agħlaq il-karta, agħfas Escape jew mur lura qabel tagħżel. L-abbozz u l-annessi jibqgħu f’posthom."
+  },
   "webhooks": {
     "title": "Ibgħat twissijiet minn għodod oħra",
     "intro": "Agħti lil għodda, bħas-sistema ta’ monitoraġġ tiegħek, server tal-build jew script, l-indirizz tagħha stess f’kanal. Kull ma tibgħat hemm jidher fil-kanal bħala messaġġ taħt l-isem li għażilt.",

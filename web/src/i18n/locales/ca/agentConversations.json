@@ -37,6 +37,16 @@
       "Quan un agent et menciona amb <strong>@</strong>, o publica una targeta que t'anomena perquè responguis, reps una entrada a la campana i la mateixa notificació als teus dispositius que quan et menciona una persona. <strong>Configuració › Notificacions › Mencions</strong> activa o desactiva la notificació als dispositius. Silenciar el canal també l'atura; l'entrada a la campana es manté."
     ]
   },
+  "mentionTeammate": {
+    "title": "Mencionar algú de l’equip que no forma part del canal",
+    "intro": "En un missatge del canal o una resposta dins d’un fil, escriu @, selecciona la persona i prem Envia. Si no és membre del canal, Nessie et mostra una targeta que només veus tu, fins i tot als canals públics. Totes les opcions publiquen el missatge original allà on l’has escrit.",
+    "choices": [
+      "<strong>Publica i envia un missatge directe</strong> també envia a la persona una còpia del text que has escrit en un xat individual. No s’hi inclouen fitxers ni l’historial del canal i la persona continua fora del canal.",
+      "<strong>Afegeix al canal i publica</strong> incorpora la persona com a membre si tens permís. Així podrà llegir el canal i veure la menció.",
+      "<strong>Publica només al canal</strong> deixa la persona fora del canal. No rep cap missatge directe ni cap avís de menció."
+    ],
+    "cancel": "Per continuar editant, tanca la targeta, prem Esc o torna enrere abans de triar. Es conserven l’esborrany i els fitxers adjunts."
+  },
   "webhooks": {
     "title": "Enviar alertes des d'altres eines",
     "intro": "Dona a una eina, com ara el teu sistema de monitoratge, un servidor de compilació o un script, la seva pròpia adreça en un canal. Tot el que hi enviï apareix al canal com un missatge amb el nom que hagis triat.",

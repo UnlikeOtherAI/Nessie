@@ -37,6 +37,16 @@
       "Gdy agent wspomni cię przez <strong>@</strong> albo opublikuje kartę, która wskazuje ciebie jako osobę mającą odpowiedzieć, dostajesz wpis w dzwonku i takie samo powiadomienie na swoich urządzeniach jak wtedy, gdy wspomni cię człowiek. <strong>Ustawienia › Powiadomienia › Wzmianki</strong> włącza lub wyłącza powiadomienie na urządzeniach. Wyciszenie kanału też je zatrzymuje; wpis w dzwonku zostaje."
     ]
   },
+  "mentionTeammate": {
+    "title": "Wspomnij osobę z zespołu, która nie należy do kanału",
+    "intro": "W poście na kanale lub odpowiedzi w wątku wpisz @, wybierz osobę i naciśnij Wyślij. Jeśli nie należy do kanału, Nessie pokaże kartę widoczną tylko dla Ciebie, także na kanale publicznym. Każda opcja publikuje pierwotną wiadomość tam, gdzie została napisana.",
+    "choices": [
+      "<strong>Opublikuj i wyślij wiadomość prywatną</strong> wysyła tej osobie także jedną kopię wpisanego tekstu w rozmowie prywatnej. Pliki i historia kanału nie są przesyłane, a osoba nie zostaje członkiem kanału.",
+      "<strong>Dodaj do kanału i opublikuj</strong> dodaje osobę jako członka, jeśli masz uprawnienia. Może wtedy czytać kanał i zobaczyć wzmiankę.",
+      "<strong>Opublikuj tylko na kanale</strong> pozostawia tę osobę poza kanałem. Nie dostanie wiadomości prywatnej ani powiadomienia o wzmiance."
+    ],
+    "cancel": "Aby kontynuować pisanie, zamknij kartę, naciśnij Escape lub wróć przed wyborem opcji. Szkic i załączniki zostaną zachowane."
+  },
   "webhooks": {
     "title": "Wysyłanie alertów z innych narzędzi",
     "intro": "Daj narzędziu, takiemu jak twój monitoring, serwer buildów czy skrypt, własny adres na kanale. Wszystko, co tam wyśle, pojawi się na kanale jako wiadomość pod wybraną przez ciebie nazwą.",

@@ -37,6 +37,16 @@
       "Când un agent vă menționează cu <strong>@</strong> sau publică un card care vă numește pe dvs. să răspundeți, primiți o intrare în clopoțelul dvs. și aceeași notificare pe dispozitivele dvs. ca atunci când vă menționează o persoană. <strong>Setări › Notificări › Mențiuni</strong> activează sau dezactivează notificarea pe dispozitive. O oprește și dezactivarea sunetului pentru canal; intrarea din clopoțel rămâne."
     ]
   },
+  "mentionTeammate": {
+    "title": "Menționați un coleg care nu s-a alăturat canalului",
+    "intro": "Într-o postare pe canal sau într-un răspuns pe fir, tastați @, selectați persoana și apăsați Trimitere. Dacă nu este membră a canalului, Nessie afișează un card pe care îl vedeți numai dvs., chiar și pe un canal public. Fiecare opțiune publică mesajul inițial acolo unde l-ați scris.",
+    "choices": [
+      "<strong>Publicați și trimiteți un mesaj direct</strong> îi trimite persoanei și o copie a textului tastat, într-o conversație privată. Persoana rămâne în afara canalului, iar mesajul direct nu include fișiere sau istoricul canalului.",
+      "<strong>Adăugați în canal și publicați</strong> adaugă persoana ca membră dacă aveți permisiune. Astfel poate citi canalul și vedea mențiunea.",
+      "<strong>Publicați numai în canal</strong> lasă persoana în afara canalului. Nu primește mesaj direct sau notificare despre mențiune."
+    ],
+    "cancel": "Pentru a continua să scrieți, închideți cardul, apăsați Escape sau reveniți înainte de a alege. Ciorna și atașamentele se păstrează."
+  },
   "webhooks": {
     "title": "Trimiterea alertelor din alte instrumente",
     "intro": "Dați unui instrument, cum ar fi sistemul dvs. de monitorizare, un server de build sau un script, propria adresă într-un canal. Tot ce trimite acolo apare în canal ca mesaj sub numele pe care l-ați ales.",

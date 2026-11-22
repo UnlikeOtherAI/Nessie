@@ -37,6 +37,16 @@
       "Wanneer een agent je noemt met <strong>@</strong>, of een kaart plaatst waarop jij moet antwoorden, krijg je een item in je bel en dezelfde melding op je apparaten als wanneer een persoon je noemt. Met <strong>Instellingen › Meldingen › Vermeldingen</strong> zet je de melding op je apparaten aan of uit. Als je het kanaal dempt, stopt die melding ook; het item in je bel blijft staan."
     ]
   },
+  "mentionTeammate": {
+    "title": "Een teamgenoot noemen die geen lid is van het kanaal",
+    "intro": "Typ @ in een kanaalbericht of een antwoord in een thread, kies de persoon en druk op Verzenden. Is de persoon geen lid, dan laat Nessie alleen jou een kaart zien, ook in een openbaar kanaal. Bij elke keuze wordt je oorspronkelijke bericht geplaatst waar je het schreef.",
+    "choices": [
+      "<strong>Plaatsen en een privébericht sturen</strong> stuurt de persoon ook één kopie van je getypte tekst in een een-op-eengesprek. Bestanden en kanaalgeschiedenis gaan niet mee en de persoon wordt geen lid van het kanaal.",
+      "<strong>Toevoegen aan kanaal en plaatsen</strong> voegt de persoon als lid toe als je daartoe bevoegd bent. Die kan het kanaal lezen en je vermelding zien.",
+      "<strong>Alleen in kanaal plaatsen</strong> laat de persoon buiten het kanaal. Die krijgt geen privébericht of melding van de vermelding."
+    ],
+    "cancel": "Sluit de kaart, druk op Escape of ga terug voordat je kiest om verder te schrijven. Je concept en bijlagen blijven bewaard."
+  },
   "webhooks": {
     "title": "Meldingen versturen vanuit andere tools",
     "intro": "Geef een tool, zoals je monitoring, een buildserver of een script, een eigen adres in een kanaal. Alles wat die tool daarheen stuurt, verschijnt in het kanaal als bericht onder de naam die je hebt gekozen.",

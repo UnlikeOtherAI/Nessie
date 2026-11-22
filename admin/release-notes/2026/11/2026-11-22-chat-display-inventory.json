@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "Answer cards, compare tickets and ask about results in chat",
   "changes": [
+    "Mention someone outside a channel and Nessie asks how to send the post or reply, even in a public channel. You can send them a direct copy of just your text, add them if you have permission, or post only in the channel. Cancelling keeps your draft and attachments.",
     "Choose an option on a white chat card. A choice can reveal a follow-up field. If a different choice hides the field, its contents are left out of your answer.",
     "Waiting on you above the message box lets you answer an outstanding card or return to its original message. A card being prepared can show a title and excerpt before its controls are available.",
     "Compare tickets, share your shortlist or ask about priorities in the original thread. If you can edit a ticket, you can save its priority from the list.",

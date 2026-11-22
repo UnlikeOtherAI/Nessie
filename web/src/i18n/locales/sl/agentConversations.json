@@ -37,6 +37,16 @@
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
     ]
   },
+  "mentionTeammate": {
+    "title": "Omenite sodelavca, ki ni član kanala",
+    "intro": "V objavo na kanalu ali odgovor v niti vpišite @, izberite osebo in pritisnite Pošlji. Če ni član kanala, Nessie prikaže kartico samo vam, tudi v javnem kanalu. Pri vsaki izbiri se prvotno sporočilo objavi tam, kjer ste ga napisali.",
+    "choices": [
+      "<strong>Objavi in pošlji neposredno sporočilo</strong> pošlje osebi tudi eno kopijo vnesenega besedila v zasebnem pogovoru. Oseba ne postane član kanala, datoteke in zgodovina kanala pa se ne pošljejo.",
+      "<strong>Dodaj v kanal in objavi</strong> doda osebo med člane, če imate dovoljenje. Nato lahko bere kanal in vidi vašo omembo.",
+      "<strong>Objavi samo v kanalu</strong> pusti osebo zunaj kanala. Ne prejme neposrednega sporočila ali obvestila o omembi."
+    ],
+    "cancel": "Če želite nadaljevati pisanje, pred izbiro zaprite kartico, pritisnite Escape ali se vrnite nazaj. Osnutek in priponke se ohranijo."
+  },
   "webhooks": {
     "title": "Pošiljanje opozoril iz drugih orodij",
     "intro": "Orodju, na primer vašemu nadzornemu sistemu, strežniku za gradnjo ali skripti, dodelite lasten naslov v kanalu. Vse, kar pošlje tja, se v kanalu prikaže kot sporočilo pod imenom, ki ste ga izbrali.",

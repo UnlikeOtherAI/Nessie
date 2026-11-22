@@ -37,6 +37,16 @@
       "Kai agentas pažymi jus su <strong>@</strong> arba paskelbia kortelę, kurioje nurodyta, kad atsakyti turite jūs, gaunate įrašą savo varpelyje ir tokį patį pranešimą į savo įrenginius, kaip ir tada, kai jus pažymi žmogus. <strong>Nustatymai › Pranešimai › Paminėjimai</strong> įjungia ar išjungia pranešimą į įrenginius. Jį sustabdo ir kanalo nutildymas; įrašas varpelyje lieka."
     ]
   },
+  "mentionTeammate": {
+    "title": "Paminėkite komandos narį, kuris nėra prisijungęs prie kanalo",
+    "intro": "Kanalo žinutėje arba atsakyme gijoje įrašykite @, pasirinkite žmogų ir paspauskite siuntimo mygtuką. Jei jis nėra kanalo narys, „Nessie“ tik jums parodo kortelę, net jei kanalas viešas. Pasirinkus bet kurį veiksmą pradinė žinutė paskelbiama ten, kur ją rašėte.",
+    "choices": [
+      "<strong>Paskelbti ir nusiųsti asmeninę žinutę</strong> taip pat nusiunčia žmogui vieną jūsų įrašyto teksto kopiją privačiame pokalbyje. Jis netampa kanalo nariu, o failai ir kanalo istorija nesiunčiami.",
+      "<strong>Pridėti prie kanalo ir paskelbti</strong> prideda žmogų kaip narį, jei turite leidimą. Tuomet jis gali skaityti kanalą ir matyti paminėjimą.",
+      "<strong>Paskelbti tik kanale</strong> palieka žmogų už kanalo ribų. Jis negauna asmeninės žinutės ar pranešimo apie paminėjimą."
+    ],
+    "cancel": "Norėdami toliau rašyti, prieš pasirinkdami užverkite kortelę, paspauskite Escape arba grįžkite atgal. Juodraštis ir priedai išlieka."
+  },
   "webhooks": {
     "title": "Įspėjimų siuntimas iš kitų įrankių",
     "intro": "Suteikite įrankiui, pavyzdžiui, savo stebėsenos sistemai, kompiliavimo serveriui ar scenarijui, atskirą adresą kanale. Viskas, ką jis ten siunčia, kanale rodoma kaip žinutė jūsų pasirinktu vardu.",

@@ -37,6 +37,16 @@
       "Bir ajan sizi <strong>@</strong> ile andığında ya da yanıtlamanız için sizi belirten bir kart paylaştığında, zil simgenizde bir kayıt oluşur ve cihazlarınıza bir kişi sizi andığında gelen bildirimin aynısı gelir. <strong>Ayarlar › Bildirimler › Anmalar</strong>, cihazlardaki bildirimi açar ya da kapatır. Kanalı sessize almak da bildirimi durdurur; zil simgenizdeki kayıt kalır."
     ]
   },
+  "mentionTeammate": {
+    "title": "Kanala katılmamış bir ekip arkadaşından bahsetme",
+    "intro": "Kanal gönderisinde veya dizideki yanıtta @ yazın, ekip arkadaşınızı seçin ve Gönder’e basın. Kişi kanal üyesi değilse Nessie, herkese açık kanallarda bile yalnızca sizin görebileceğiniz bir kart gösterir. Her seçenek özgün mesajınızı yazdığınız yerde yayımlar.",
+    "choices": [
+      "<strong>Yayımla ve doğrudan mesaj gönder</strong> seçeneği, yazdığınız metnin bir kopyasını da kişiye bire bir sohbette gönderir. Kişi kanala katılmaz, dosyalar ve kanal geçmişi gönderilmez.",
+      "<strong>Kanala ekle ve yayımla</strong> seçeneği, yetkiniz varsa kişiyi üye olarak ekler. Böylece kanaldaki mesajları ve kendisinden bahsettiğinizi görebilir.",
+      "<strong>Yalnızca kanalda yayımla</strong> seçeneği kişiyi kanal dışında bırakır. Kişi doğrudan mesaj veya bahsetme bildirimi almaz."
+    ],
+    "cancel": "Yazmaya devam etmek için seçim yapmadan önce kartı kapatın, Escape tuşuna basın veya geri dönün. Taslağınız ve ekleriniz korunur."
+  },
   "webhooks": {
     "title": "Diğer araçlardan uyarı gönderin",
     "intro": "İzleme sisteminiz, bir derleme sunucusu ya da bir betik gibi bir araca bir kanalda kendi adresini verin. Aracın oraya gönderdiği her şey, kanalda seçtiğiniz adla bir mesaj olarak görünür.",
