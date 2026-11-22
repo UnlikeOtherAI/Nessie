@@ -1,3 +1,4 @@
+import { redactDetectedSecrets } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -19,6 +20,7 @@ export const MESSAGE_HISTORY_MAX_LIMIT = 50
  * the middle and its cursor is never lost to truncation.
  */
 const MESSAGE_HISTORY_MAX_CONTENT_CHARS = 500
+const CARD_DETAIL_PAGE_CHARS = 4000
 
 type MessageHistoryRow = {
   agent_id: string | null
@@ -57,6 +59,14 @@ export const parseHistoryCursor = (value: string): HistoryCursor => {
   return { createdAt, id }
 }
 
+const parseCardRef = (ref: unknown): { id: string; offset: number } => {
+  const [id, position, ...rest] = typeof ref === 'string' ? ref.split('/') : []
+  const offset = Number(position ?? 0)
+  if (!id || !UUID.test(id) || rest.length || (position !== undefined && !/^\d+$/.test(position))
+    || !Number.isSafeInteger(offset)) throw new Error('Use the cardRef from the conversation or the last page.')
+  return { id, offset }
+}
+
 const resolveLimit = (value: unknown): number => {
   const parsed = Number(value)
   if (value === undefined || value === null || !Number.isFinite(parsed)) {
@@ -68,25 +78,34 @@ const resolveLimit = (value: unknown): number => {
 /**
  * Read one conversation in order, newest first.
  *
- * The rows are exactly the ones `message_search` may return — accessible
+ * Page reads return exactly the rows `message_search` may return — accessible
  * channels, soft-deleted and basis-carrying rows excluded — and the read owes
  * the run the same provenance. What differs is only that nothing has to be
- * guessed: the page is the conversation as it happened.
+ * guessed: the page is the conversation as it happened. Exact card reads
+ * also check the run's current conversation admission, including its basis.
  */
 export const runMessageHistoryTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { before?: string; channelId?: string; limit?: unknown; mine?: boolean; threadId?: string },
+  input: {
+    cardRef?: unknown
+    before?: string; channelId?: string; limit?: unknown; mine?: boolean; threadId?: string
+  },
 ): Promise<ToolExecutionResult> => {
   let channelId = input.channelId?.trim() || context.channel.id
   let threadId: string | null = null
-  if (input.threadId) {
-    if (!UUID.test(input.threadId)) throw new Error('threadId must be a conversation id from agent_conversations_list.')
+  const card = input.cardRef === undefined ? null : parseCardRef(input.cardRef)
+  if (card && (input.threadId || input.channelId || input.before || input.limit != null || input.mine)) {
+    throw new Error('Use cardRef alone to reopen a card in this conversation.')
+  }
+  const requestedThread = card ? context.run.threadId : input.threadId
+  if (requestedThread) {
+    if (!UUID.test(requestedThread)) throw new Error('threadId must be a conversation id from agent_conversations_list.')
     const member = await resolveActingMember(context)
     const thread = await context.prisma.thread.findFirst({
       where: {
-        id: input.threadId,
+        id: requestedThread,
         ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId),
-        ...(input.channelId ? { channelId: input.channelId } : {}),
+        ...(card || input.channelId ? { channelId } : {}),
       }, select: { id: true, channelId: true, agentId: true, agent: { select: { visibility: true } } },
     })
     if (!thread || !await canReadCommunicationAgent(context.prisma, member.actorContext,
@@ -94,9 +113,25 @@ export const runMessageHistoryTool = async (
     if (thread.agentId && thread.agent?.visibility === 'private') {
       requireConsumedSources(context).add({ scopeType: 'agent', scopeId: thread.agentId })
     }
+    if (card) {
+      const content = await context.runContext?.readSettledCard?.({
+        messageId: card.id, threadId: thread.id, viewerUserId: member.userId, consumedSources: requireConsumedSources(context),
+      })
+      if (content == null) throw new Error('That card is unavailable in this conversation.')
+      // Scan the complete text before paging. A page boundary can split a credential.
+      const safe = redactDetectedSecrets(content)
+      let end = card.offset + CARD_DETAIL_PAGE_CHARS
+      if (end < safe.length && /[\uD800-\uDBFF]/.test(safe.charAt(end - 1))) end--
+      return {
+        inputSummary: `cardRef=${input.cardRef}`,
+        outputPreview: safe.slice(card.offset, end) + (end < safe.length ? `\nnextCardRef=${card.id}/${end}` : ''),
+        toolName: 'message_history',
+      }
+    }
     threadId = thread.id
     channelId = thread.channelId
   }
+  if (card) throw new Error('That card is unavailable in this conversation.')
   const take = resolveLimit(input.limit)
   const cursor = input.before?.trim() ? parseHistoryCursor(input.before) : null
   const inputSummary = [

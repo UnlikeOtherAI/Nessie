@@ -14,6 +14,7 @@ export const ClientsCrmReadInputSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('catalog') }).strict(),
   z.object({ action: z.literal('schema'), object: ObjectScope }).strict(),
   z.object({ action: z.literal('list'), object: ObjectScope,
+    present: z.boolean().optional().describe('Show up to 20 returned records as a list the person can open in chat.'),
     query: z.object({ query: z.string().trim().min(1).max(200).optional(),
       cursor: z.string().max(2048).optional(), limit: z.number().int().min(1).max(100).default(25) })
       .strict().optional() }).strict(),

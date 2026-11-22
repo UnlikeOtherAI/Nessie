@@ -90,6 +90,7 @@ export const dispatchKbTool = (
     case 'kb_search':
       return wrapTool(inputSummary, () =>
         runKbSearchTool(context, {
+          present: args.present === true,
           publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           query: String(args.query ?? ''),
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,

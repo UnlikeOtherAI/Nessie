@@ -1,4 +1,4 @@
-import { WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { InvestigationSelectionSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import {
   AgentIdSchema,
   AttachmentRecordSchema,
@@ -11,9 +11,11 @@ import {
   MessageRoleSchema,
   RunIdSchema,
   RunCreditBudgetIntentSchema,
+  StreamCardPreviewEventSchema,
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
+  ChatSurfaceSchema,
   ToolCallAttachmentSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -66,6 +68,7 @@ export const ThreadMessageRecordSchema = z.object({
   lastReplyAt: TimestampSchema.nullish(),
   replyParticipantIds: z.array(z.string().uuid()).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
+  chatSurface: ChatSurfaceSchema.optional(),
   reactions: MessageReactionRecordSchema.array().optional(),
   // How many files this message carries. Lets the feed skip the per-message
   // attachment fetch entirely for the (overwhelming) majority that carry none.
@@ -249,6 +252,8 @@ export const ThreadThinkingSchema = z.object({
     steeringRequesterUserId: z.string().uuid().nullable(),
     entries: RunThinkingEntrySchema.array(),
     lastChunkId: NonEmptyStringSchema.nullable(),
+    cardPreviews: StreamCardPreviewEventSchema.array().optional(),
+    cardPreviewWatermark: z.string().regex(/^\d+$/).optional(),
     // The viewer's own thought steers to this run, oldest first; empty for a
     // run whose thinking the viewer is withheld.
     steeringInputs: RunSteeringInputViewSchema.array(),
@@ -278,6 +283,7 @@ export const CreateThreadMessageBodySchema = z
     /** Exact account-owned browser selected in the composer. */
     kelpieDeviceId: z.string().uuid().optional(),
     nativeBrowserClientId: z.string().uuid().optional(),
+    investigation: InvestigationSelectionSchema.optional(),
     wireframeContext: WireframeAuthoringContextSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.

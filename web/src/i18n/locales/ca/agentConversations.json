@@ -137,7 +137,10 @@
     "title": "Targetes i entrada segura",
     "items": [
       "Els agents fan servir targetes per a tot el que hauries de decidir o omplir: un esborrany de correu per enviar, una elecció entre opcions, un pla per aprovar.",
-      "Prémer un botó d'una targeta escriu un missatge normal teu a la conversa, perquè tothom pugui veure què s'ha decidit i qui ho ha decidit.",
+      "Tria una opció a la targeta blanca de la conversa. Algunes targetes permeten triar-ne més d’una. Quan enviïs la resposta, a la conversa es veurà qui ha respost.",
+      "Segons què triïs, pot aparèixer un altre camp, com ara la sala d’una reunió presencial. Si canvies d’opció i el camp desapareix, la resposta d’aquell camp es descarta.",
+      "Desplega els detalls per consultar les dades de la targeta sense demanar cap altre missatge a l’agent.",
+      "Pots continuar cercant el text dels missatges antics encara que els botons de les targetes ja no hi siguin.",
       "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa.",
       "Quan un agent no pot obrir alguna cosa perquè cal un compte, com ara un enllaç a un fitxer d'un repositori privat, t'ofereix la connexió en una targeta. Tria l'aplicació i inicia la sessió dins de la targeta; només tu la pots fer servir. Si la teva petició necessita aquesta connexió, l'agent continua tan bon punt funciona.",
       "La targeta suggereix aplicacions creades o revisades per Nessie, les aplicacions pròpies de la teva organització i les que ja has connectat. Una aplicació que Nessie no ha revisat només se suggereix quan la publica el mateix creador del servei, i l'agent et diu que Nessie no l'ha revisada.",

@@ -137,7 +137,10 @@
     "title": "Kartice i sigurni unos",
     "items": [
       "Agenti koriste kartice za sve o čemu trebate odlučiti ili što trebate popuniti: nacrt e-poruke za slanje, izbor među opcijama, plan za odobrenje.",
-      "Pritisak na gumb na kartici u razgovor upisuje običnu poruku od vas, pa svi mogu vidjeti što je odlučeno i tko je odlučio.",
+      "Na bijeloj kartici u razgovoru odaberite opciju. Neke kartice dopuštaju više odabira. Nakon slanja odgovora u razgovoru se vidi tko je odgovorio.",
+      "Ovisno o odabiru, može se prikazati dodatno polje, primjerice za prostoriju ako se sastajete uživo. Ako promijenite odabir i polje nestane, zanemaruje se ono što ste u njega upisali.",
+      "Otvorite pojedinosti kako biste pregledali podatke na kartici bez traženja nove poruke od agenta.",
+      "Tekst starijih poruka možete i dalje pretraživati čak i kad gumbi na njihovim karticama više nisu dostupni.",
       "Kad web-stranica ili servis traži lozinku ili kôd, agent objavljuje sigurnu karticu za unos. Ono što upišete ide izravno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
       "Kad agent ne može otvoriti nešto jer je za to potreban račun, na primjer poveznicu na datoteku u privatnom repozitoriju, ponudi povezivanje u kartici. Odaberite aplikaciju i prijavite se u samoj kartici; samo je vi možete koristiti. Ako vašem zahtjevu treba ta veza, agent nastavlja čim ona proradi.",
       "Kartica predlaže aplikacije koje Nessie izrađuje ili pregledava, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregledava predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala.",

@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Čeká se na vás",
+    "answer": "Odpovědět zde",
+    "collapse": "Skrýt formulář",
+    "jump": "Přejít na zprávu"
+  },
+  "referenceList": {
+    "documents": "Dokumenty",
+    "email": "E-maily",
+    "crm": "Záznamy v CRM",
+    "empty": "Žádné záznamy k zobrazení.",
+    "unavailable": "Tyto informace nejsou k dispozici.",
+    "untitled": "Bez názvu"
+  },
   "compose": {
     "close": "Zavřít novou zprávu",
     "chooseRecipient": "Vyberte alespoň jednoho příjemce.",
@@ -266,6 +280,7 @@
     "restart": "Restartovat"
   },
   "thinking": {
+    "preparingCard": "Připravuje se karta…",
     "status": {
       "checking_completion": "Kontroluji, zda je odpověď úplná…",
       "continuing": "Pokračuji v požadované práci…"
@@ -319,6 +334,33 @@
     "loadFailed": "Tiket se nepodařilo načíst.",
     "retry": "Zkusit znovu",
     "dismiss": "Zavřít"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorita tiketu {{title}}",
+    "changed": "Aktuální priorita: {{current}}. Vaše volba: {{intended}}.",
+    "applyLatest": "Použít na aktualizovaný tiket",
+    "saveFailed": "Prioritu se nepodařilo uložit. Zkuste to znovu.",
+    "sent": "Odesláno",
+    "sendFailed": "Tikety se nepodařilo odeslat. Zkontrolujte seznam a zkuste to znovu.",
+    "compareTickets": "Porovnat tikety",
+    "filter": "Filtrovat podle názvu",
+    "sort": "Seřadit tikety",
+    "original": "Původní pořadí",
+    "byTitle": "Název",
+    "onlySelected": "Pouze vybrané",
+    "noMatches": "Žádné odpovídající tikety.",
+    "select": "Přidat tiket {{title}} do výběru",
+    "selected": "Počet vybraných: {{count}}",
+    "action": {
+      "explain": "Vysvětlit prioritu",
+      "compare": "Porovnat priority",
+      "send": "Odeslat výběr"
+    },
+    "message": {
+      "explain": "Proč má tiket {{ids}} tuto prioritu?",
+      "compare": "Jaké jsou priority těchto tiketů a proč? {{ids}}",
+      "send": "Můj výběr: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tikety",
@@ -833,6 +875,18 @@
       "couldNotLoad": "Koncept se nepodařilo načíst.",
       "retry": "Zkusit znovu",
       "loadingDraft": "Načítání konceptu…"
+    },
+    "investigate": {
+      "about": "Zeptat se na tento výsledek",
+      "aboutTitle": "Zeptat se na „{{title}}“",
+      "question": "Vaše otázka",
+      "why": "Proč právě tato volba?",
+      "ask": "Zeptat se",
+      "sent": "Otázka byla odeslána do vlákna.",
+      "failed": "Otázku se nepodařilo odeslat. Otevřete zdroj znovu a zkuste to ještě jednou.",
+      "period": "Zeptat se na období v grafu",
+      "through": "Do období",
+      "selectedPeriod": "Období v grafu: {{period}}"
     },
     "webSearch": {
       "searchNoResults": "Na této stránce nejsou žádné výsledky.",

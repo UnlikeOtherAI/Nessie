@@ -1,5 +1,6 @@
 import {
   AGENT_CARD_DEFAULT_INPUT_MAX_CHARS,
+  agentCardFieldIsVisible,
   AGENT_CARD_OWN_ANSWER_MAX_CHARS,
   AgentPortraitCardValuesSchema,
   choiceAllowsOwnAnswer,
@@ -173,6 +174,7 @@ export const validateAgentCardSubmission = (input: {
   const ownAnswers: Record<string, string> = {}
   const missing: { key: string; label: string }[] = []
   for (const block of inputBlocks) {
+    if (!agentCardFieldIsVisible(block, input.values)) continue
     const raw = input.values[block.key]
     if (isAbsent(raw)) {
       if (action.submits && block.required) missing.push(block)
