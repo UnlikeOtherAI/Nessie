@@ -190,7 +190,7 @@
       },
       {
         "term": "Only you",
-        "meaning": "A personal channel. Nobody else can read or answer its conversations."
+        "meaning": "A personal channel. Nobody else can read or answer its conversations, so they are never assigned: the conversation shows <strong>Only you</strong> where a team conversation shows who is handling it."
       }
     ]
   },

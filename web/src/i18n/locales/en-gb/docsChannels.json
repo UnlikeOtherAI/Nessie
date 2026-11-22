@@ -26,7 +26,7 @@
   "audience": {
     "title": "Personal or team",
     "text": [
-      "When you add an email address, a mobile number or a WhatsApp number, Nessie asks <strong>Who can use this channel?</strong> Choose before you connect it."
+      "When you add an email address, a mobile number or a WhatsApp number, Nessie asks <strong>Who is this for?</strong> Choose before you connect it."
     ],
     "items": [
       "<strong>Personal</strong>, selected to start with: only you can read and reply. The channel is marked <strong>Only you</strong>.",
@@ -80,7 +80,7 @@
     "title": "Connect an email address",
     "steps": [
       "In <strong>Add channel</strong>, press <strong>Add email address</strong> on <strong>Email</strong>.",
-      "Under <strong>Who can use this channel?</strong>, choose <strong>Personal</strong> or <strong>Team</strong>, then press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name.",
+      "Under <strong>Who is this for?</strong>, choose <strong>Personal</strong> or <strong>Team</strong>, then press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name.",
       "In <strong>Connect email</strong>, enter the address and press <strong>Continue</strong>. A Gmail or Google Workspace address opens Google sign-in, and choosing Google opens it without an address. For any other address, Nessie looks up its secure settings and asks for your password.",
       "For a team channel, the address's settings then open on <strong>Share with</strong> and your team's name. Finish there, as described in <share>Share a channel with your team</share>."
     ],
@@ -99,7 +99,7 @@
     ],
     "steps": [
       "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>SMS</strong>.",
-      "Under <strong>Who can use this channel?</strong>, choose <strong>Personal</strong> for a number given to you, or <strong>Team</strong> for one of the team's numbers.",
+      "Under <strong>Who is this for?</strong>, choose <strong>Personal</strong> for a number given to you, or <strong>Team</strong> for one of the team's numbers.",
       "Pick it under <strong>Number</strong> and press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name."
     ],
     "after": [
@@ -115,10 +115,10 @@
     ],
     "steps": [
       "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>WhatsApp</strong>.",
+      "Under <strong>Who is this for?</strong>, choose <strong>Personal</strong> or <strong>Team</strong> and press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name.",
       "Press <strong>Continue with Meta</strong> and follow Meta's steps to choose your business and number.",
-      "Back in Nessie, check the number. It shows as <strong>Number ending in</strong> and its last four digits.",
-      "If Meta needs the number registered, Nessie asks for its six-digit <strong>WhatsApp PIN</strong>. If the number has no PIN yet, choose one now.",
-      "Under <strong>Who can use this channel?</strong>, choose <strong>Personal</strong> or <strong>Team</strong> and press <strong>Connect</strong>."
+      "Back in Nessie, check the number. It shows as <strong>Number ending in</strong> and its last four digits, with your choice of <strong>Personal</strong> or <strong>Team</strong> beside it.",
+      "If Meta needs the number registered, Nessie asks for its six-digit <strong>WhatsApp PIN</strong>. If the number has no PIN yet, choose one now. Press the button again to finish."
     ],
     "after": [
       "The channel opens, and new messages to the number arrive in the Inbox.",
@@ -140,7 +140,7 @@
       "Open the channel. For an email address, open its menu under <strong>Inbox</strong> › <strong>Accounts</strong> and choose <strong>Open mailbox settings</strong>, or open it from <strong>Your settings</strong> › <strong>Connected accounts</strong>. For a mobile or WhatsApp number, open it under <strong>Inbox</strong> › <strong>Accounts</strong>.",
       "Press <strong>Share with</strong> and your team's name.",
       "Read what the team will get: earlier and future messages, their files and contacts, and the right to reply. Your earlier private notes, drafts and approvals stay with you.",
-      "Press <strong>Share with</strong> and your team's name again to confirm. <strong>Cancel</strong> or <strong>Back</strong> keeps the channel personal."
+      "Press <strong>Share with</strong> and your team's name again to confirm. <strong>Cancel</strong> keeps the channel personal."
     ],
     "after": [
       "For Gmail, Nessie may first ask you to press <strong>Continue with Google</strong> to allow reading and sending mail. The team channel then works through your Google connection. Your labels, conversations with agents, Drive and Calendar stay private.",
