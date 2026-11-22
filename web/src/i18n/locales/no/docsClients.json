@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Hva det er til for",
     "text": [
-      "Clients er der hver samtale med en kunde lever, uansett hvilken kanal den kom inn på: e-post, tekstmelding, Facebook, Instagram eller chatten på nettsiden din. Teamet ditt og agentene dine jobber i samme innboks, slik at en person kan se hva en agent sa, ta over en samtale og gi den tilbake."
+      "Clients er der hver samtale med en kunde lever, uansett hvilken kanal den kom inn på: e-post, tekstmelding, WhatsApp, Facebook, Instagram eller chatten på nettsiden din. Teamet ditt og agentene dine jobber i samme innboks, slik at en person kan se hva en agent sa, ta over en samtale og gi den tilbake."
     ]
   },
   "where": {
     "title": "Slik finner du den",
     "items": [
       "Trykk på <strong>Clients</strong> i hovednavigasjonen. Den åpnes på <strong>Dashbord</strong>.",
-      "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>.",
+      "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>. De personlige kanalene dine er merket med <strong>Bare deg</strong>, og plusstegnet ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
       "<strong>Oppgaver</strong>, øverst i menyen, lister oppfølgingene teamet ditt må gjøre.",
       "Innstillinger for hele teamet ligger under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Lagrede svar</strong> og <strong>Språk og oversettelse</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Før du begynner",
     "items": [
       "Første gang du åpner Clients, tilbys <strong>Prøv Clients gratis i en måned</strong>. Ingenting belastes før du velger et abonnement.",
-      "Samtaler kommer inn når en kanal er koblet til. En administrator gjør det én gang; se <channels>Kundekanaler</channels>."
+      "Samtaler kommer inn når en kanal er koblet til. Alle i teamet kan koble til en kanal, for seg selv eller for teamet; se <channels>Kundekanaler</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mine",
-        "meaning": "Samtaler tildelt deg."
+        "meaning": "Samtaler på dine personlige kanaler, og teamsamtaler tildelt deg. I <strong>Outbox</strong> holder <strong>Mine</strong> meldingene som er forberedt på dine personlige kanaler, for dine egne forespørsler og i samtaler tildelt deg."
       },
       {
         "term": "Ikke tildelt",
@@ -187,17 +187,21 @@
       {
         "term": "Levering ikke bekreftet",
         "meaning": "Kanalen tok imot svaret ditt, men sa aldri om det kom frem."
+      },
+      {
+        "term": "Bare deg",
+        "meaning": "En personlig kanal. Ingen andre kan lese eller svare på samtalene, så de blir aldri tildelt: samtalen viser <strong>Bare deg</strong> der en teamsamtale viser hvem som håndterer den."
       }
     ]
   },
   "good": {
     "title": "Greit å vite",
     "items": [
-      "Administratorer kobler til kanaler; alle på teamet kan svare, tildele og løse.",
+      "Alle i teamet kan koble til en kanal, for seg selv eller for teamet; Facebook og Instagram krever en eier eller administrator i organisasjonen. På en kanal koblet til som <strong>Team</strong> kan alle i teamet svare, uansett hvem samtalen er tildelt.",
       "En agent sender bare et begrenset antall automatiske svar i timen og per dag til én samtale, deretter pauser den og sier fra om det.",
-      "Facebook og Instagram tillater et svar bare innen 24 timer etter kundens siste melding. Svarboksen forteller deg når det vinduet er lukket.",
-      "Åpne Kunder → Innboks → Kontoer. De personlige postkassene dine vises ved siden av teamets kanaler. Åpne innstillingene for en postkasse fra menyen dens.",
-      "I innstillingene for postkassen kan du gi en bestemt agent tilgang, overføre eierskapet til en annen person eller la teamet lese eksisterende og fremtidige meldinger og vedlegg. Den nye eieren av en Gmail-konto må logge på. Sending fra teamets postkasse aktiveres separat."
+      "Facebook, Instagram og WhatsApp tillater et svar bare innen 24 timer etter kundens siste melding. Svarboksen forteller deg når det vinduet er lukket.",
+      "Under <strong>Innboks</strong> › <strong>Kontoer</strong> vises de personlige kanalene dine ved siden av teamkanalene, merket med <strong>Bare deg</strong>. Åpne menyen til en personlig postboks og velg <strong>Åpne postboksinnstillinger</strong> for å administrere den.",
+      "I postboksinnstillingene kan du gi en bestemt agent tilgang, overføre eierskapet til en annen person eller dele postboksen med teamet ditt; se <share>Del en kanal med teamet ditt</share>. En ny Gmail-eier må logge inn."
     ]
   }
 }

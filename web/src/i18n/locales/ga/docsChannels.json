@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
     "text": [
-      "Is seoladh é cainéal a seolann do chustaiméirí teachtaireachtaí chuige: cnap comhrá ar do shuíomh gréasáin, do Leathanach Facebook nó do chuntas Instagram, seoladh ríomhphoist roinnte nó uimhir ghutháin. Nasc uair amháin é agus tagann a theachtaireachtaí isteach i mbosca isteach Clients, áit a bhfreagraíonn d’fhoireann agus na gníomhairí a chuireann tú ar an gcainéal iad."
+      "Is seoladh é cainéal a seolann do chustaiméirí teachtaireachtaí chuige: cnap comhrá ar do shuíomh gréasáin, do Leathanach Facebook nó do chuntas Instagram, seoladh ríomhphoist, uimhir ghutháin nó uimhir WhatsApp Business. Nasc uair amháin é, duit féin nó don fhoireann, agus tagann a theachtaireachtaí isteach i mbosca isteach Clients, áit a bhfreagraíonn tusa, d’fhoireann agus na gníomhairí a chuireann tú ar an gcainéal iad."
     ]
   },
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Cainéil</strong> liostálann gach cainéal, agus <strong>Cuir cainéal leis</strong> ag barr an leathanaigh.",
-      "Sa roghchlár Clients, tá a líne féin ag gach cainéal faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>.",
+      "Sa roghchlár Clients, tá a líne féin ag gach cainéal faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>, agus tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>. Oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong> freisin.",
       "Tá uimhreacha ghutháin faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>, agus seoltaí ríomhphoist roinnte faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Oscail do sheoladh féin ar liosta na seoltaí ríomhphoist chun a shocruithe a bhainistiú. Ní féidir ach le húinéirí agus le riarthóirí na heagraíochta seoltaí ríomhphoist na foirne agus uimhreacha gutháin a bhainistiú."
     ]
   },
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [
-      "Is féidir le baill foirne cainéal ríomhphoist a chur leis do sheoladh atá faoina smacht. Teastaíonn úinéir nó riarthóir na heagraíochta le cineálacha eile cainéil a chur leis.",
+      "Is féidir le duine ar bith san fhoireann comhrá ar shuíomh gréasáin, seoladh ríomhphoist, uimhir ghutháin nó uimhir WhatsApp a chur leis. Teastaíonn úinéir nó riarthóir na heagraíochta do Facebook agus Instagram.",
       "Le haghaidh Facebook agus Instagram: Leathanach Facebook a bhainistíonn tú leis an tasc Teachtaireacht, agus, le haghaidh Instagram, cuntas gairmiúil nasctha leis an Leathanach sin.",
-      "Le haghaidh ríomhphoist: seoladh roinnte foirne a nasctar faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>."
+      "Le haghaidh ríomhphoist: seoladh ar féidir leat logáil isteach ann. Is féidir le húinéirí agus riarthóirí na heagraíochta bosca poist foirne nasctha a chur leis freisin faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>.",
+      "Le haghaidh uimhir ghutháin phóca: uimhir a chuir úinéir nó riarthóir na heagraíochta leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>, duitse nó don fhoireann.",
+      "Le haghaidh WhatsApp: uimhir WhatsApp Business ar féidir leat a dheimhniú nuair a logálann tú isteach le Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Freagair seoladh ríomhphoist roinnte",
+    "title": "Nasc seoladh ríomhphoist",
     "steps": [
-      "Agus cainéal á chur leis, roghnaigh Ríomhphost agus ceangail seoladh atá faoi do smacht. Úsáid pasfhocal aipe do Gmail. Ní féidir ach le daoine a dtugann tú rochtain dóibh an cainéal nua a léamh.",
-      "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Roghnaigh bosca poist</strong> ar <strong>Ríomhphost</strong>, roghnaigh bosca poist na foirne agus brúigh <strong>Cuir bosca poist leis</strong>. Is féidir le gach duine san fhoireann ansin a theachtaireachtaí roinnte a léamh.",
-      "Tosaíonn an cainéal mar <strong>Léamh amháin</strong>. Nuair nach bhfreagraíonn rud ar bith eile ón seoladh sin a thuilleadh, líon isteach <strong>Tosaigh ag seoladh ó Nessie</strong> agus brúigh <strong>Gníomhachtaigh seoladh</strong>.",
-      "Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain."
+      "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Cuir seoladh ríomhphoist leis</strong> faoi <strong>Ríomhphost</strong>.",
+      "Faoi <strong>Cé dó é seo?</strong>, roghnaigh <strong>Pearsanta</strong> nó <strong>Foireann</strong>, agus brúigh <strong>Nasc dom féin</strong> nó <strong>Nasc do</strong> agus ainm d’fhoirne.",
+      "I <strong>Nasc ríomhphost</strong>, cuir isteach an seoladh agus brúigh <strong>Lean ar aghaidh</strong>. Osclaíonn seoladh Gmail nó Google Workspace síniú isteach Google, agus osclaíonn Google síniú isteach gan seoladh. Le haghaidh seoladh eile, féachann Nessie ar a shocruithe slána agus iarrann do phasfhocal.",
+      "Le haghaidh cainéal foirne, osclaíonn socruithe an tseolta ansin ar <strong>Roinn le</strong> agus ainm d’fhoirne. Críochnaigh ansin, mar atá sa <share>Roinn cainéal leis an bhfoireann</share>."
     ],
     "after": [
       "Ar ríomhphost, ullmhaíonn gníomhaire freagraí agus brúann duine Seol i gcónaí.",
-      "Sa dialóg chun ríomhphost a cheangal, roghnaigh Google chun síniú isteach Google a oscailt gan seoladh a chur isteach. I gcás Gmail nó seoladh Google Workspace a aithnítear, osclaíonn Lean ar aghaidh síniú isteach Google freisin."
+      "Má tá boscaí poist foirne ann ar féidir leat iad a chur leis, liostálann <strong>Foireann</strong> iad faoi <strong>Bosca poist</strong>. Roghnaigh ceann agus brúigh <strong>Cuir bosca poist leis</strong>, nó brúigh <strong>Cuir seoladh ríomhphoist leis</strong> chun ceann nua a nascadh.",
+      "Tosaíonn bosca poist foirne a cuireadh leis ar an mbealach sin mar <strong>Léamh amháin</strong>. Nuair nach bhfreagraíonn rud ar bith eile ón seoladh sin a thuilleadh, líon isteach <strong>Tosaigh ag seoladh ó Nessie</strong> agus brúigh <strong>Gníomhachtaigh seoladh</strong>. Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain.",
+      "Is féidir le seoladh a roinneann tú leis an bhfoireann freagraí a sheoladh láithreach."
     ]
   },
   "sms": {
     "title": "Cuir uimhir ghutháin leis",
     "text": [
       "Cuireann úinéir nó riarthóir na heagraíochta uimhir leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong> › <strong>Cuir uimhir leis</strong>: roghnaigh an gnólacht agus an tír, seol iarratas na tíre agus fan le faomhadh, ansin roghnaigh uimhir agus íoc as go míosúil í. Roghnaigh an fhoireann a úsáideann é, agus faoi <strong>Cá gcaithfidh téacsanna isteacha dul?</strong> roghnaigh <strong>Bosca isteach Clients</strong> nó gníomhaire.",
-      "Íoctar as téacsanna as creidmheasanna réamhíocaíochta na foirne. Ní mór do do fhreastalaí teachtaireachtaí téacs a bheith socraithe; mura bhfuil, insíonn an leathanach sin."
+      "Nascann aon duine a bhfuil cead aige uimhir a úsáid í ansin i Clients."
+    ],
+    "steps": [
+      "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Nasc</strong> faoi <strong>SMS</strong>.",
+      "Faoi <strong>Cé dó é seo?</strong>, roghnaigh <strong>Pearsanta</strong> d’uimhir a tugadh duit, nó <strong>Foireann</strong> d’uimhir ón bhfoireann.",
+      "Roghnaigh é faoi <strong>Uimhir</strong> agus brúigh <strong>Nasc dom féin</strong> nó <strong>Nasc do</strong> agus ainm d’fhoirne."
+    ],
+    "after": [
+      "Ní liostálfar ach uimhreacha ar féidir leat iad a úsáid. Nuair nach bhfuil aon cheann ann, deir an dialóg go gcuireann úinéir nó riarthóir na heagraíochta uimhreacha gutháin leis faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>.",
+      "Osclaíonn uimhir phearsanta liosta de na comhráite a bhaineann léi, marcáilte <strong>Tusa amháin</strong>.",
+      "Íoctar as téacsanna ar uimhir foirne as creidmheasanna réamhíocaíochta na foirne. Ní mór do do fhreastalaí teachtaireachtaí téacs a bheith socraithe; mura bhfuil, deir an dialóg sin."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Léann amháin",
         "meaning": "Léann an gníomhaire comhráite an chainéil, a theachtaireachtaí Bosca Amach agus a chur chun cinn. Ní fhreagraíonn sé riamh, ní dhréachtaíonn sé agus ní ullmhaíonn sé teachtaireachtaí."
+      },
+      {
+        "term": "Tusa amháin",
+        "meaning": "Cainéal pearsanta. Ní féidir ach leis an duine a nasc é léamh agus freagairt."
+      },
+      {
+        "term": "Ag críochnú an tsocraithe",
+        "meaning": "Níor dheimhnigh Meta fós uimhir nua WhatsApp. Fanann freagraí as feidhm go dtí sin. Brúigh <strong>Bain triail eile as</strong> chun seiceáil arís."
       }
     ]
   },
   "good": {
     "title": "Go maith le fios",
     "items": [
-      "Níl WhatsApp ar fáil mar chainéal Clients go fóill.",
-      "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara.",
+      "Is don chomhrá an uimhir WhatsApp a nascann tú anseo. Ní thairgtear í do theimpléid Outreach faoi <strong>Seol isteach le haghaidh ceadaithe</strong>.",
+      "Ceadaíonn Facebook, Instagram agus WhatsApp freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara.",
       "Ní léann gníomhaire comhrá suímh ghréasáin ach na fillteáin a roghnaigh tú, ge bith cad eile a fheiceann sé in áiteanna eile.",
       "Seolann gníomhaire 8 bhfreagra uathoibríocha ar a mhéad in aghaidh na huaire agus 30 sa lá do chomhrá amháin.",
-      "Is do do phost féin na boscaí poist a nascann tú mar thú féin, le <strong>Nasc bosca poist</strong> faoi <strong>Boscaí poist</strong>. Ní cainéal foirne iad. Má tá an liosta folamh, roghnaigh <strong>Nasc do chéad bhosca poist</strong>."
+      "Is do do phost féin an seoladh ríomhphoist a nascann tú mar <strong>Pearsanta</strong>, marcáilte <strong>Tusa amháin</strong>. Ní bhíonn sé ina chainéal foirne ach má roinneann tú é."
+    ]
+  },
+  "audience": {
+    "title": "Pearsanta nó foirne",
+    "text": [
+      "Nuair a chuireann tú seoladh ríomhphoist, uimhir ghutháin nó uimhir WhatsApp leis, deir Nessie <strong>Cé dó é seo?</strong> Roghnaigh sula nascann tú é."
+    ],
+    "items": [
+      "<strong>Pearsanta</strong>, roghnaithe ar dtús: is tusa amháin is féidir léamh agus freagairt. Tá an cainéal marcáilte <strong>Tusa amháin</strong>.",
+      "<strong>Foireann</strong>: is féidir le gach duine sa fhoireann léamh agus freagairt, cibé duine a bhfuil an comhrá sannta dó. Insíonn sannadh cé atá ag láimhseáil an chomhrá."
+    ],
+    "after": [
+      "Brúigh <strong>Nasc dom féin</strong> nó <strong>Nasc do</strong> agus ainm d’fhoirne. Le haghaidh WhatsApp is é <strong>Nasc</strong> an cnaipe.",
+      "Ní féidir le haon duine eile do chainéal pearsanta a oscailt: ní an duine a bhfuil comhrá sannta dó, ní úinéir ná riarthóir na heagraíochta. Is tusa amháin a bhainistíonn é.",
+      "Bainistíonn an duine a nasc an cainéal foirne, agus úinéirí agus riarthóirí na heagraíochta san fhoireann. Is féidir leo é a athnascadh nó a dhínascadh, agus a ghníomhaire a roghnú. Stopann dínascadh teachtaireachtaí nua, ach fanann an rud atá ag an bhfoireann cheana leis an bhfoireann.",
+      "Is don fhoireann i gcónaí comhráite gréasáin, Facebook agus Instagram. Orthu sin, agus ar bhosca poist foirne a cuireadh leis ó <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>, is iad na daoine faoi <strong>Cé atá in ann freagra a thabhairt</strong> a fhreagraíonn.",
+      "Is féidir leat cainéal pearsanta a roinnt leis an bhfoireann níos déanaí. Ní féidir cainéal foirne a dhéanamh pearsanta arís. Féach <share>Roinn cainéal leis an bhfoireann</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Nasc WhatsApp",
+    "text": [
+      "Freagair custaiméirí a sheolann teachtaireacht chuig d’uimhir WhatsApp Business. Logálann tú isteach le Meta, agus seiceálann Nessie an uimhir sula dtagann teachtaireacht ar bith."
+    ],
+    "steps": [
+      "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Nasc</strong> faoi <strong>WhatsApp</strong>.",
+      "Faoi <strong>Cé dó é seo?</strong>, roghnaigh <strong>Pearsanta</strong> nó <strong>Foireann</strong> agus brúigh <strong>Nasc dom féin</strong> nó <strong>Nasc do</strong> agus ainm d’fhoirne.",
+      "Brúigh <strong>Lean ar aghaidh le Meta</strong> agus lean céimeanna Meta chun do ghnó agus d’uimhir a roghnú.",
+      "Ar ais in Nessie, seiceáil an uimhir. Taispeánfar mar <strong>Uimhir a chríochnaíonn ar</strong> agus a ceithre dhigit dheireanacha, agus do rogha <strong>Pearsanta</strong> nó <strong>Foireann</strong> in aice leis.",
+      "Má theastaíonn ón uimhir clárú le Meta, iarrann Nessie a <strong>PIN WhatsApp</strong> sé-dhigit. Mura bhfuil PIN ag an uimhir fós, roghnaigh ceann anois. Brúigh an cnaipe arís chun críochnú."
+    ],
+    "after": [
+      "Osclaítear an cainéal, agus tagann teachtaireachtaí nua chuig an uimhir isteach sa Bhosca isteach.",
+      "Mura meaitseálann an PIN, deir Nessie sin agus tairgeann <strong>Oscail WhatsApp Manager</strong>, áit ar féidir leat é a athshocrú.",
+      "Má deir Nessie <strong>Ag críochnú an tsocraithe</strong>, brúigh <strong>Bain triail eile as</strong>. Fanann freagraí as feidhm go dtí go ndearbhaíonn Meta an uimhir.",
+      "Maireann síniú isteach Meta 15 nóiméad. Ina dhiaidh sin, logáil isteach le Meta arís.",
+      "Is féidir leat freagra a thabhairt laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara, i dtéacs suas le 4 096 carachtar. Ina dhiaidh sin, fanann do dhréacht sa bhosca freagartha, ach tá <strong>Seol</strong> as feidhm go dtí go scríobhann an custaiméir arís.",
+      "Coimeádtar grianghraif, teachtaireachtaí guta, físeáin agus comhaid a sheolann custaiméirí lena dteachtaireacht. Is téacs amháin iad freagraí.",
+      "Ní sheolann Nessie freagra faoi dhó go deo. Mura ndeimhníonn WhatsApp gur tháinig freagra, taispeánann an teachtaireacht <strong>Seachadadh neamhdheimhnithe</strong>.",
+      "Ní oibríonn gníomhairí ach ar uimhir WhatsApp atá nasctha mar <strong>Foireann</strong>."
+    ]
+  },
+  "share": {
+    "title": "Roinn cainéal leis an bhfoireann",
+    "text": [
+      "Is féidir seoladh ríomhphoist pearsanta, uimhir ghutháin phóca nó uimhir WhatsApp a bheith ag an bhfoireann. Oibríonn roinnt ar aon bhealach amháin: ní féidir an cainéal a dhéanamh pearsanta arís."
+    ],
+    "steps": [
+      "Oscail an cainéal. Le haghaidh seoladh ríomhphoist, oscail a roghchlár faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong> agus roghnaigh <strong>Oscail socruithe an bhosca phoist</strong>, nó oscail é ó <strong>Do shocruithe</strong> › <strong>Cuntais nasctha</strong>. Le haghaidh uimhir ghutháin phóca nó WhatsApp, oscail faoi <strong>Bosca isteach</strong> › <strong>Cuntais</strong>.",
+      "Brúigh <strong>Roinn le</strong> agus ainm d’fhoirne.",
+      "Léigh cad a gheobhaidh an fhoireann: teachtaireachtaí níos luaithe agus amach anseo, a gcomhaid agus a dteagmhálacha, agus an ceart freagra a thabhairt. Fanann do nótaí príobháideacha, dréacht agus formheasanna roimhe seo leat.",
+      "Brúigh <strong>Roinn le</strong> agus ainm d’fhoirne arís chun a dhearbhú. Coimeádann <strong>Cealaigh</strong> an cainéal pearsanta."
+    ],
+    "after": [
+      "Le haghaidh Gmail, b’fhéidir go n-iarrfaidh Nessie ort ar dtús <strong>Lean ar aghaidh le Google</strong> a bhrú chun léamh agus seoladh ríomhphost a cheadú. Oibríonn an cainéal foirne ansin trí do nasc Google. Fanann do lipéid, do chomhráite le gníomhairí, Drive agus Féilire príobháideach.",
+      "Le haghaidh seoladh ríomhphoist eile, cuir isteach an <strong>Pasfhocal don nasc foirne</strong> agus brúigh <strong>Seol ríomhphoist fhíoraithe</strong>. Seolann Nessie teachtaireacht amháin chuig an seoladh agus ceann amháin uaidh. Nuair a bheidh an dá cheann tagtha, brúigh <strong>Seiceáil seachadadh</strong>, ansin <strong>Roinn le</strong> agus ainm d’fhoirne.",
+      "Múchann bosca poist a roinnt do ghníomhartha pearsanta isteach ar an mbosca sin.",
+      "Nuair a roinntear uimhir ghutháin phóca, roinntear a téacsanna le seoltóirí seachtracha agus freagraí do chúntóra dóibh, lena n-áirítear amanna saor a tairgeadh. Fanann do chomhráite féin le do chúntóir príobháideach. Ón uair sin íocann an fhoireann as freagraí, mar sin teastaíonn creidmheasanna réamhíocaíochta uait agus gníomhaire foirne a fhreagraíonn an uimhir. Mura bhfuil ceann acu, iarrann an dialóg ort iad a shocrú faoi <strong>Admin</strong> › <strong>Uimhreacha gutháin</strong>.",
+      "Má tá cainéal ag d’fhoireann don seoladh ríomhphoist sin cheana, tairgeann an dialóg <strong>Oscail cainéal na foirne</strong> ina ionad, agus fanann do chóip phríobháideach.",
+      "Má tá freagra fós á sheoladh, fan go nuashonraítear a stádas, agus ansin roinn."
     ]
   }
 }

@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [
-      "Një kanal është një adresë ku ju shkruajnë klientët: një flluskë bisede në faqen tuaj të internetit, Faqja juaj në Facebook ose llogaria juaj në Instagram, një adresë e përbashkët emaili ose një numër celular. E lidhni një herë dhe mesazhet e tij arrijnë në kutinë hyrëse të Klientëve, ku ekipi juaj dhe agjentët që vendosni në kanal u përgjigjen atyre."
+      "Kanali është një adresë ku ju shkruajnë klientët: një flluskë bisede në faqen tuaj të internetit, Faqja juaj në Facebook ose llogaria juaj në Instagram, një adresë emaili, një numër celular ose një numër WhatsApp Business. E lidhni një herë, për veten ose për ekipin tuaj, dhe mesazhet e tij arrijnë në kutinë hyrëse të Klientëve, ku u përgjigjen ju, ekipi juaj dhe agjentët që vendosni në kanal."
     ]
   },
   "where": {
     "title": "Ku ta gjeni",
     "items": [
       "<strong>Admin</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong> liston çdo kanal, me <strong>Shto kanal</strong> në krye.",
-      "Te menuja Klientët, çdo kanal ka rreshtin e vet nën <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>.",
+      "Te menuja Klientët, çdo kanal ka rreshtin e vet nën <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>, dhe kanalet tuaja personale janë shënuar me <strong>Vetëm ju</strong>. Shenja + pranë <strong>Kutisë hyrëse</strong> hap gjithashtu <strong>Shto kanal</strong>.",
       "Numrat celularë gjenden te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>, dhe adresat e përbashkëta emaili te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Hapni adresën tuaj në listën e adresave të emailit për të menaxhuar cilësimet e saj. Vetëm pronarët dhe administratorët e organizatës mund të menaxhojnë adresat e emailit të ekipit dhe numrat e telefonit."
     ]
   },
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Anëtarët e ekipit mund të shtojnë një kanal emaili për një adresë që kontrollojnë. Për llojet e tjera të kanaleve duhet një pronar ose administrator i organizatës.",
+      "Çdokush në ekip mund të shtojë një bisedë në faqen e internetit, një adresë emaili, një numër celular ose një numër WhatsApp. Facebook dhe Instagram kërkojnë një pronar ose administrator të organizatës.",
       "Për Facebook dhe Instagram: një Faqe në Facebook që menaxhoni me detyrën e Mesazheve, dhe, për Instagram, një llogari profesionale të lidhur me atë Faqe.",
-      "Për email: një adresë e përbashkët e ekipit e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>."
+      "Për email: një adresë në të cilën mund të hyni. Pronarët dhe administratorët e organizatës mund të shtojnë gjithashtu një kutì postare të ekipit të lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>.",
+      "Për një numër celular: një numër që një pronar ose administrator i organizatës e ka shtuar te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>, për ju ose për ekipin tuaj.",
+      "Për WhatsApp: një numër WhatsApp Business që mund ta verifikoni kur hyni me Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Përgjigjuni një adrese të përbashkët emaili",
+    "title": "Lidhni një adresë emaili",
     "steps": [
-      "Kur të shtoni një kanal, zgjidhni Email dhe lidhni një adresë që kontrolloni. Për Gmail përdorni një fjalëkalim aplikacioni. Vetëm personat të cilëve u jepni qasje mund ta lexojnë kanalin e ri.",
-      "Te <strong>Shto kanal</strong>, shtypni <strong>Zgjidh kutinë postare</strong> te <strong>Email</strong>, zgjidhni kutinë postare të ekipit dhe shtypni <strong>Shto kutinë postare</strong>. Gjithë ekipi mund t’i lexojë atëherë mesazhet e saj të përbashkëta.",
-      "Kanali fillon si <strong>Vetëm lexim</strong>. Kur asgjë tjetër nuk përgjigjet më nga ajo adresë, plotësoni <strong>Fillo dërgimin nga Nessie</strong> dhe shtypni <strong>Aktivizo dërgimin</strong>.",
-      "Te <strong>Lexon postën hyrëse si</strong>, zgjidhni dikë që mbetet në ekip; Nessie e lexon kutinë postare me qasjen e tij."
+      "Te <strong>Shto kanal</strong>, shtypni <strong>Shto adresën e emailit</strong> te <strong>Email</strong>.",
+      "Te <strong>Për kë është?</strong>, zgjidhni <strong>Personal</strong> ose <strong>Ekipi</strong>, pastaj shtypni <strong>Lidh për mua</strong> ose <strong>Lidh për</strong> dhe emrin e ekipit tuaj.",
+      "Te <strong>Lidh emailin</strong>, shkruani adresën dhe shtypni <strong>Vazhdo</strong>. Një adresë Gmail ose Google Workspace hap hyrjen në Google, dhe zgjedhja e Google e hap atë pa një adresë. Për çdo adresë tjetër, Nessie kërkon cilësimet e saj të sigurta dhe kërkon fjalëkalimin tuaj.",
+      "Për një kanal ekipi, cilësimet e adresës hapen më pas te <strong>Ndaj me</strong> dhe emri i ekipit tuaj. Përfundoni aty, siç përshkruhet në <share>Ndaj një kanal me ekipin tuaj</share>."
     ],
     "after": [
       "Te emaili, një agjent përgatit përgjigjet dhe një person shtyp gjithmonë Dërgo.",
-      "Në dialogun për lidhjen e emailit, zgjidhni Google për të hapur hyrjen në Google pa futur një adresë. Për Gmail ose një adresë Google Workspace të identifikuar, Vazhdo hap gjithashtu hyrjen në Google."
+      "Nëse ka kutitë postare të ekipit që mund të shtoni, zgjedhja e <strong>Ekipi</strong> i liston ato te <strong>Kutia postare</strong>. Zgjidhni një nga to dhe shtypni <strong>Shto kutinë postare</strong>, ose shtypni <strong>Shto adresën e emailit</strong> për të lidhur një të re.",
+      "Një kutì postare e ekipit e shtuar kështu fillon si <strong>Vetëm lexim</strong>. Kur asgjë tjetër nuk përgjigjet më nga ajo adresë, plotësoni <strong>Fillo dërgimin nga Nessie</strong> dhe shtypni <strong>Aktivizo dërgimin</strong>. Te <strong>Lexon postën hyrëse si</strong>, zgjidhni dikë që mbetet në ekip; Nessie e lexon kutinë postare me qasjen e tij.",
+      "Një adresë që ndani me ekipin mund të dërgojë përgjigje menjëherë."
     ]
   },
   "sms": {
     "title": "Shtoni një numër celular",
     "text": [
       "Një pronar ose administrator i organizatës shton një numër te <strong>Admin</strong> › <strong>Numrat e telefonit</strong> › <strong>Shto numër</strong>: zgjidhni biznesin dhe vendin, dërgoni aplikimin e vendit dhe prisni miratimin, pastaj zgjidhni një numër dhe paguajeni çdo muaj. Zgjidhni ekipin që e përdor, dhe te <strong>Ku duhet të shkojnë mesazhet hyrëse?</strong> zgjidhni <strong>Kutia hyrëse e Klientëve</strong> ose një agjent.",
-      "Mesazhet tekst paguhen nga kreditet paraprake të ekipit. Serveri juaj duhet të ketë konfiguruar dërgimin e mesazheve tekst; nëse nuk e ka, faqja e thotë këtë."
+      "Kushdo që mund ta përdorë një numër, pastaj e lidh atë te Klientët."
+    ],
+    "steps": [
+      "Te <strong>Shto kanal</strong>, shtypni <strong>Lidh</strong> te <strong>SMS</strong>.",
+      "Te <strong>Për kë është?</strong>, zgjidhni <strong>Personal</strong> për një numër që ju është dhënë, ose <strong>Ekipi</strong> për një nga numrat e ekipit.",
+      "Zgjidhni atë te <strong>Numri</strong> dhe shtypni <strong>Lidh për mua</strong> ose <strong>Lidh për</strong> dhe emrin e ekipit tuaj."
+    ],
+    "after": [
+      "Listohen vetëm numrat që mund t’i përdorni. Kur nuk ka asnjë, dialogu thotë se një pronar ose administrator i organizatës shton numrat e telefonit te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>.",
+      "Një numër personal hap një listë të bisedave të tij, të shënuara me <strong>Vetëm ju</strong>.",
+      "Mesazhet tekst në një numër ekipi paguhen nga kreditet paraprake të ekipit. Serveri juaj duhet të ketë konfiguruar dërgimin e mesazheve tekst; nëse nuk e ka, dialogu e thotë këtë."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Vetëm lexon",
         "meaning": "Agjenti lexon bisedat e kanalit, mesazhet e tij në Kutinë e daljes dhe përhapjen e tij. Nuk përgjigjet kurrë, nuk harton dhe nuk përgatit mesazhe."
+      },
+      {
+        "term": "Vetëm ju",
+        "meaning": "Një kanal personal. Vetëm personi që e lidhi mund të lexojë dhe të përgjigjet."
+      },
+      {
+        "term": "Përfundimi i konfigurimit",
+        "meaning": "Meta nuk e ka konfirmuar ende një numër të ri WhatsApp. Përgjigjet mbeten të fikura derisa ta bëjë këtë. Shtypni <strong>Provo përsëri</strong> për të kontrolluar sërish."
       }
     ]
   },
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "WhatsApp nuk është ende i disponueshëm si kanal i Klientëve.",
-      "Facebook dhe Instagram lejojnë një përgjigje brenda 24 orësh nga mesazhi i fundit i klientit.",
+      "Një numër WhatsApp që lidhni këtu është për biseda. Nuk ofrohet për shabllonet e Outreach nën <strong>Dërgo për miratim</strong>.",
+      "Facebook, Instagram dhe WhatsApp lejojnë një përgjigje brenda 24 orësh nga mesazhi i fundit i klientit.",
       "Një agjent i bisedës në faqe lexon vetëm dosjet që keni zgjedhur, pavarësisht nga çfarë mund të shohë gjetkë.",
       "Një agjent dërgon më së shumti 8 përgjigje automatike në orë dhe 30 në ditë për një bisedë.",
-      "Kutitë postare që lidhni në emrin tuaj, me <strong>Lidh një kutì postare</strong> nën <strong>Kutitë postare</strong>, janë emaili juaj personal. Nuk janë kanal ekipi. Nëse lista është bosh, zgjidhni <strong>Lidhni kutinë tuaj të parë postare</strong>."
+      "Një adresë emaili që lidhni si <strong>Personal</strong> mbetet posta juaj personale, e shënuar me <strong>Vetëm ju</strong>. Bëhet kanal ekipi vetëm nëse e ndani."
+    ]
+  },
+  "audience": {
+    "title": "Personal ose ekipi",
+    "text": [
+      "Kur shtoni një adresë emaili, një numër celular ose një numër WhatsApp, Nessie pyet <strong>Për kë është?</strong> Zgjidhni përpara se ta lidhni."
+    ],
+    "items": [
+      "<strong>Personal</strong>, i zgjedhur në fillim: vetëm ju mund të lexoni dhe të përgjigjeni. Kanali shënohet me <strong>Vetëm ju</strong>.",
+      "<strong>Ekipi</strong>: gjithkush në ekipin tuaj mund të lexojë dhe të përgjigjet, kujtdo qoftë e caktuar biseda. Caktimi i një bisede tregon kush po e trajton."
+    ],
+    "after": [
+      "Shtypni <strong>Lidh për mua</strong> ose <strong>Lidh për</strong> dhe emrin e ekipit tuaj. Për WhatsApp, butoni është <strong>Lidh</strong>.",
+      "Askush tjetër nuk mund ta hapë kanalin tuaj personal: as personi të cilit i është caktuar një bisedë, as një pronar ose administrator i organizatës. Vetëm ju e menaxhoni.",
+      "Një kanal ekipi menaxhohet nga personi që e lidhi dhe nga pronarët dhe administratorët e organizatës në ekip. Ata mund ta rilidhin ose ta shkëputin dhe të zgjedhin agjentët e tij. Shkëputja ndalon mesazhet e reja, ndërsa ajo që ekipi ka tashmë mbetet te ekipi.",
+      "Bisedat në faqen e internetit, Facebook dhe Instagram janë gjithmonë të ekipit. Në to, dhe te një kutì postare e ekipit e shtuar nga <strong>Admin</strong> › <strong>Adresat e emailit</strong>, përgjigjen personat te <strong>Kush mund të përgjigjet</strong>.",
+      "Një kanal personal mund ta ndani me ekipin më vonë. Një kanal ekipi nuk mund të bëhet personal. Shihni <share>Ndaj një kanal me ekipin tuaj</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Lidh WhatsApp",
+    "text": [
+      "Përgjigjuni klientëve që shkruajnë te numri juaj WhatsApp Business. Hyni me Meta, dhe Nessie e kontrollon numrin përpara se të arrijë ndonjë mesazh."
+    ],
+    "steps": [
+      "Te <strong>Shto kanal</strong>, shtypni <strong>Lidh</strong> te <strong>WhatsApp</strong>.",
+      "Te <strong>Për kë është?</strong>, zgjidhni <strong>Personal</strong> ose <strong>Ekipi</strong> dhe shtypni <strong>Lidh për mua</strong> ose <strong>Lidh për</strong> dhe emrin e ekipit tuaj.",
+      "Shtypni <strong>Vazhdo me Meta</strong> dhe ndiqni hapat e Meta për të zgjedhur biznesin dhe numrin tuaj.",
+      "Përsëri në Nessie, kontrolloni numrin. Ai shfaqet si <strong>Numri që përfundon me</strong> dhe katër shifrat e fundit, me zgjedhjen tuaj <strong>Personal</strong> ose <strong>Ekipi</strong> pranë tij.",
+      "Nëse Meta kërkon që numri të regjistrohet, Nessie kërkon <strong>PIN-in e WhatsApp</strong> me gjashtë shifra. Nëse numri nuk ka ende PIN, zgjidhni një tani. Shtypni butonin përsëri për të përfunduar."
+    ],
+    "after": [
+      "Kanali hapet, dhe mesazhet e reja te numri arrijnë te kutia hyrëse.",
+      "Nëse PIN-i nuk përputhet, Nessie e thotë këtë dhe ofron <strong>Hap WhatsApp Manager</strong>, ku mund ta rivendosni.",
+      "Nëse Nessie thotë <strong>Përfundimi i konfigurimit</strong>, shtypni <strong>Provo përsëri</strong>. Përgjigjet mbeten të fikura derisa Meta ta konfirmojë numrin.",
+      "Hyrja në Meta zgjat 15 minuta. Pas kësaj, hyni përsëri me Meta.",
+      "Mund t’i përgjigjeni brenda 24 orësh nga mesazhi i fundit i klientit, me tekst deri në 4 096 karaktere. Pas kësaj, drafti juaj mbetet në kutinë e përgjigjes, por <strong>Dërgo</strong> është i fikur derisa klienti të shkruajë përsëri.",
+      "Fotot, mesazhet zanore, videot dhe skedarët që dërgojnë klientët ruhen së bashku me mesazhin e tyre. Përgjigjet janë vetëm tekst.",
+      "Nessie nuk dërgon kurrë një përgjigje dy herë. Nëse WhatsApp nuk konfirmon që përgjigja arriti, mesazhi shfaq <strong>Dorëzimi i pakonfirmuar</strong>.",
+      "Agjentët punojnë vetëm në një numër WhatsApp të lidhur si <strong>Ekipi</strong>."
+    ]
+  },
+  "share": {
+    "title": "Ndaj një kanal me ekipin tuaj",
+    "text": [
+      "Një adresë personale emaili, një numër celular ose një numër WhatsApp mund të bëhet i ekipit. Ndarja funksionon vetëm në një drejtim: kanali nuk mund të bëhet përsëri personal."
+    ],
+    "steps": [
+      "Hapni kanalin. Për një adresë emaili, hapni menunë e saj te <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong> dhe zgjidhni <strong>Hap cilësimet e kutisë postare</strong>, ose hapeni nga <strong>Cilësimet tuaja</strong> › <strong>Llogari të lidhura</strong>. Për një numër celular ose WhatsApp, hapeni te <strong>Kutia hyrëse</strong> › <strong>Llogaritë</strong>.",
+      "Shtypni <strong>Ndaj me</strong> dhe emrin e ekipit tuaj.",
+      "Lexoni çfarë do të marrë ekipi: mesazhet e mëparshme dhe të ardhshme, skedarët dhe kontaktet e tyre, dhe të drejtën për t’u përgjigjur. Shënimet tuaja private të mëparshme, draftet dhe miratimet mbeten me ju.",
+      "Shtypni përsëri <strong>Ndaj me</strong> dhe emrin e ekipit tuaj për të konfirmuar. <strong>Anulo</strong> e mban kanalin personal."
+    ],
+    "after": [
+      "Për Gmail, Nessie mund t’ju kërkojë së pari të shtypni <strong>Vazhdo me Google</strong> për të lejuar leximin dhe dërgimin e postës. Kanali i ekipit më pas funksionon nëpërmjet lidhjes suaj me Google. Etiketat tuaja, bisedat me agjentët, Drive dhe Calendar mbeten private.",
+      "Për çdo adresë tjetër emaili, shkruani <strong>Fjalëkalimin për lidhjen e ekipit</strong> dhe shtypni <strong>Dërgo emailet e verifikimit</strong>. Nessie dërgon një mesazh te adresa dhe një nga ajo. Kur të dyja kanë mbërritur, shtypni <strong>Kontrollo dorëzimin</strong>, pastaj <strong>Ndaj me</strong> dhe emrin e ekipit tuaj.",
+      "Ndarja e një kutie postare i çaktivizon veprimet tuaja private të hyrjes në të.",
+      "Ndarja e një numri celular ndan mesazhet e tij me dërguesit e jashtëm dhe përgjigjet e asistentit tuaj ndaj tyre, përfshirë çdo kohë të lirë që ai ka ofruar. Bisedat tuaja me asistentin mbeten private. Që nga ai moment, ekipi paguan për përgjigjet, prandaj i duhen kredite paraprake dhe një agjent ekipi që i përgjigjet numrit. Nëse mungon ndonjë prej tyre, dialogu ju kërkon t’i konfiguroni te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>.",
+      "Nëse ekipi juaj ka tashmë një kanal për atë adresë emaili, dialogu ofron në vend të kësaj <strong>Hap kanalin e ekipit</strong>, dhe kopja juaj mbetet private.",
+      "Nëse një përgjigje ende po dërgohet, prisni derisa të përditësohet statusi i saj, pastaj ndajeni."
     ]
   }
 }

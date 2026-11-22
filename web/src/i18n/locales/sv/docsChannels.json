@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Vad det är till för",
     "text": [
-      "En kanal är en adress som dina kunder skriver till: en chattbubbla på din webbplats, din Facebook-sida eller ditt Instagram-konto, en delad e-postadress eller ett mobilnummer. Anslut den en gång, så hamnar dess meddelanden i Clients-inkorgen, där ditt team och de agenter du satt på kanalen svarar på dem."
+      "En kanal är en adress dina kunder skriver till: en chattbubbla på din webbplats, din Facebook-sida eller ditt Instagram-konto, en e-postadress, ett mobilnummer eller ett WhatsApp Business-nummer. Anslut den en gång, för dig själv eller för ditt team, så hamnar dess meddelanden i Clients-inkorgen, där du, ditt team och de agenter du satt på kanalen svarar på dem."
     ]
   },
   "where": {
     "title": "Så hittar du det",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> listar varje kanal, med <strong>Lägg till kanal</strong> överst.",
-      "I Clients-menyn har varje kanal sin egen rad under <strong>Inkorg</strong> › <strong>Konton</strong>.",
+      "I Clients-menyn har varje kanal sin egen rad under <strong>Inkorg</strong> › <strong>Konton</strong>, och dina personliga kanaler är markerade med <strong>Endast du</strong>. Plustecknet bredvid <strong>Inkorg</strong> öppnar också <strong>Lägg till kanal</strong>.",
       "Mobilnummer finns under <strong>Admin</strong> › <strong>Telefonnummer</strong>, och delade e-postadresser under <strong>Admin</strong> › <strong>E-postadresser</strong>. Öppna din egen adress i listan över e-postadresser för att hantera inställningarna. Bara organisationens ägare och administratörer kan hantera teamets e-postadresser och telefonnummer."
     ]
   },
   "before": {
     "title": "Innan du börjar",
     "items": [
-      "Teammedlemmar kan lägga till en e-postkanal för en adress de kontrollerar. Andra kanaltyper kräver en ägare eller administratör för organisationen.",
+      "Vem som helst i teamet kan lägga till en webbchatt, en e-postadress, ett mobilnummer eller ett WhatsApp-nummer. Facebook och Instagram kräver en ägare eller administratör för organisationen.",
       "För Facebook och Instagram: en Facebook-sida som du hanterar med uppgiften Meddelanden, och för Instagram ett professionellt konto kopplat till den sidan.",
-      "För e-post: en delad teamadress ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>."
+      "För e-post: en adress du kan logga in på. Ägare och administratörer för organisationen kan också lägga till en teampostlåda som är ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>.",
+      "För ett mobilnummer: ett nummer som en ägare eller administratör för organisationen har lagt till under <strong>Admin</strong> › <strong>Telefonnummer</strong>, för dig eller för ditt team.",
+      "För WhatsApp: ett WhatsApp Business-nummer som du kan verifiera när du loggar in med Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Svara på en delad e-postadress",
+    "title": "Anslut en e-postadress",
     "steps": [
-      "Välj e-post när du lägger till en kanal och anslut en adress du kontrollerar. Använd ett applösenord för Gmail. Bara personer du ger åtkomst kan läsa den nya kanalen.",
-      "Under <strong>Lägg till kanal</strong> trycker du på <strong>Välj postlåda</strong> under <strong>E-post</strong>, väljer teamets postlåda och trycker på <strong>Lägg till postlåda</strong>. Alla i teamet kan då läsa dess delade meddelanden.",
-      "Kanalen startar som <strong>Endast läsning</strong>. När inget annat längre svarar från den adressen fyller du i <strong>Börja skicka från Nessie</strong> och trycker på <strong>Aktivera sändning</strong>.",
-      "Under <strong>Läser inkommande post som</strong> väljer du någon som stannar kvar i teamet; Nessie läser postlådan med deras åtkomst."
+      "Under <strong>Lägg till kanal</strong> trycker du på <strong>Lägg till e-postadress</strong> under <strong>E-post</strong>.",
+      "Under <strong>Vem är detta till för?</strong> väljer du <strong>Personlig</strong> eller <strong>Team</strong>, och trycker sedan på <strong>Anslut för mig</strong> eller <strong>Anslut för</strong> och teamets namn.",
+      "Under <strong>Anslut e-post</strong> anger du adressen och trycker på <strong>Fortsätt</strong>. En Gmail- eller Google Workspace-adress öppnar Google-inloggningen, och att välja Google öppnar den utan adress. För alla andra adresser letar Nessie upp deras säkra inställningar och ber om ditt lösenord.",
+      "För en teamkanal öppnas adressens inställningar sedan på <strong>Dela med</strong> och teamets namn. Slutför där, enligt beskrivningen i <share>Dela en kanal med ditt team</share>."
     ],
     "after": [
       "På e-post förbereder en agent svar, och en person trycker alltid på Skicka.",
-      "Välj Google under Anslut e-post för att öppna Google-inloggningen utan att ange en adress. För Gmail eller en identifierad Google Workspace-adress öppnar även Fortsätt Google-inloggningen."
+      "Om det finns teampostlådor du kan lägga till visas de under <strong>Postlåda</strong> när du väljer <strong>Team</strong>. Välj en och tryck på <strong>Lägg till postlåda</strong>, eller tryck på <strong>Lägg till e-postadress</strong> för att ansluta en ny.",
+      "En teampostlåda som läggs till på det sättet startar som <strong>Endast läsning</strong>. När inget annat längre svarar från den adressen fyller du i <strong>Börja skicka från Nessie</strong> och trycker på <strong>Aktivera sändning</strong>. Under <strong>Läser inkommande post som</strong> väljer du någon som stannar kvar i teamet; Nessie läser postlådan med deras åtkomst.",
+      "En adress du delar med teamet kan skicka svar direkt."
     ]
   },
   "sms": {
     "title": "Lägg till ett mobilnummer",
     "text": [
       "En ägare eller administratör i organisationen lägger till ett nummer under <strong>Admin</strong> › <strong>Telefonnummer</strong> › <strong>Lägg till nummer</strong>: välj verksamheten och landet, skicka landets ansökan och vänta på godkännande, välj sedan ett nummer och betala för det månadsvis. Välj teamet som använder det, och under <strong>Vart ska inkommande sms gå?</strong> väljer du <strong>Clients-inkorgen</strong> eller en agent.",
-      "Sms betalas med teamets förbetalda krediter. Din server måste ha sms-hantering konfigurerad; om den inte har det säger sidan det."
+      "Alla som får använda ett nummer ansluter det sedan i Clients."
+    ],
+    "steps": [
+      "Under <strong>Lägg till kanal</strong> trycker du på <strong>Anslut</strong> under <strong>SMS</strong>.",
+      "Under <strong>Vem är detta till för?</strong> väljer du <strong>Personlig</strong> för ett nummer som tilldelats dig, eller <strong>Team</strong> för ett av teamets nummer.",
+      "Välj det under <strong>Nummer</strong> och tryck på <strong>Anslut för mig</strong> eller <strong>Anslut för</strong> och teamets namn."
+    ],
+    "after": [
+      "Bara nummer du får använda visas. När det inte finns några visar dialogen att en ägare eller administratör för organisationen lägger till telefonnummer under <strong>Admin</strong> › <strong>Telefonnummer</strong>.",
+      "Ett personligt nummer öppnar en lista över dess samtal, markerade med <strong>Endast du</strong>.",
+      "Sms på ett teamnummer betalas med teamets förbetalda krediter. Din server måste ha sms konfigurerat; om den inte har det säger dialogen det."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Endast läsning",
         "meaning": "Agenten läser kanalens konversationer, dess meddelanden i Utkorgen och dess outreach. Den svarar, skriver utkast eller förbereder aldrig meddelanden."
+      },
+      {
+        "term": "Endast du",
+        "meaning": "En personlig kanal. Bara den person som anslöt den kan läsa och svara."
+      },
+      {
+        "term": "Slutför installationen",
+        "meaning": "Meta har ännu inte bekräftat ett nytt WhatsApp-nummer. Svar är avstängda tills dess. Tryck på <strong>Försök igen</strong> för att kontrollera igen."
       }
     ]
   },
   "good": {
     "title": "Bra att veta",
     "items": [
-      "WhatsApp finns ännu inte som kanal i Clients.",
-      "Facebook och Instagram tillåter ett svar inom 24 timmar från kundens senaste meddelande.",
+      "Ett WhatsApp-nummer som du ansluter här är till för samtal. Det erbjuds inte för Outreach-mallar under <strong>Skicka för godkännande</strong>.",
+      "Facebook, Instagram och WhatsApp tillåter ett svar inom 24 timmar från kundens senaste meddelande.",
       "En agent i webbplatschatten läser bara de mappar du valt, oavsett vad den annars kan se på andra ställen.",
       "En agent skickar högst 8 automatiska svar per timme och 30 per dygn till en och samma konversation.",
-      "Postlådor du ansluter som dig själv, med <strong>Anslut en postlåda</strong> under <strong>Postlådor</strong>, är din egen post. De är inte en teamkanal. Om listan är tom väljer du <strong>Anslut din första postlåda</strong>."
+      "En e-postadress som du ansluter som <strong>Personlig</strong> förblir din egen post, markerad med <strong>Endast du</strong>. Den blir en teamkanal först om du delar den."
+    ]
+  },
+  "audience": {
+    "title": "Personlig eller team",
+    "text": [
+      "När du lägger till en e-postadress, ett mobilnummer eller ett WhatsApp-nummer frågar Nessie <strong>Vem är detta till för?</strong> Välj innan du ansluter det."
+    ],
+    "items": [
+      "<strong>Personlig</strong>, vald från början: bara du kan läsa och svara. Kanalen är markerad med <strong>Endast du</strong>.",
+      "<strong>Team</strong>: alla i ditt team kan läsa och svara, oavsett vem samtalet är tilldelat. När ett samtal tilldelas framgår vem som hanterar det."
+    ],
+    "after": [
+      "Tryck på <strong>Anslut för mig</strong> eller <strong>Anslut för</strong> och teamets namn. För WhatsApp är knappen <strong>Anslut</strong>.",
+      "Ingen annan kan öppna din personliga kanal: varken personen ett samtal är tilldelat till eller en ägare eller administratör för organisationen. Bara du hanterar den.",
+      "En teamkanal hanteras av personen som anslöt den och av ägare och administratörer för organisationen i teamet. De kan ansluta om eller koppla bort den och välja dess agenter. Att koppla bort stoppar nya meddelanden, och det som teamet redan har stannar hos teamet.",
+      "Webbchattar, Facebook och Instagram tillhör alltid teamet. På dem, och på en teampostlåda som lagts till under <strong>Admin</strong> › <strong>E-postadresser</strong>, svarar de personer som står under <strong>Vem kan svara</strong>.",
+      "Du kan dela en personlig kanal med teamet senare. En teamkanal kan inte bli personlig. Se <share>Dela en kanal med ditt team</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Anslut WhatsApp",
+    "text": [
+      "Svara kunder som skriver till ditt WhatsApp Business-nummer. Du loggar in med Meta, och Nessie kontrollerar numret innan något meddelande kommer fram."
+    ],
+    "steps": [
+      "Under <strong>Lägg till kanal</strong> trycker du på <strong>Anslut</strong> under <strong>WhatsApp</strong>.",
+      "Under <strong>Vem är detta till för?</strong> väljer du <strong>Personlig</strong> eller <strong>Team</strong> och trycker på <strong>Anslut för mig</strong> eller <strong>Anslut för</strong> och teamets namn.",
+      "Tryck på <strong>Fortsätt med Meta</strong> och följ Metas steg för att välja din verksamhet och ditt nummer.",
+      "Tillbaka i Nessie kontrollerar du numret. Det visas som <strong>Nummer som slutar på</strong> med de fyra sista siffrorna, och ditt val <strong>Personlig</strong> eller <strong>Team</strong> bredvid.",
+      "Om Meta kräver att numret registreras frågar Nessie efter dess sexsiffriga <strong>WhatsApp-PIN-kod</strong>. Om numret ännu inte har en PIN-kod väljer du en nu. Tryck på knappen igen för att slutföra."
+    ],
+    "after": [
+      "Kanalen öppnas, och nya meddelanden till numret kommer till inkorgen.",
+      "Om PIN-koden inte stämmer säger Nessie det och erbjuder <strong>Öppna WhatsApp Manager</strong>, där du kan återställa den.",
+      "Om Nessie säger <strong>Slutför installationen</strong> trycker du på <strong>Försök igen</strong>. Svar är avstängda tills Meta bekräftar numret.",
+      "Metainloggningen gäller i 15 minuter. Därefter loggar du in med Meta igen.",
+      "Du kan svara inom 24 timmar från kundens senaste meddelande, med text på högst 4 096 tecken. Därefter ligger ditt utkast kvar i svarsrutan, men <strong>Skicka</strong> är avstängd tills kunden skriver igen.",
+      "Foton, röstmeddelanden, videor och filer som kunder skickar sparas tillsammans med meddelandet. Svar är bara text.",
+      "Nessie skickar aldrig ett svar två gånger. Om WhatsApp inte bekräftar att ett svar kom fram visar meddelandet <strong>Leverans obekräftad</strong>.",
+      "Agenter arbetar bara på ett WhatsApp-nummer som är anslutet som <strong>Team</strong>."
+    ]
+  },
+  "share": {
+    "title": "Dela en kanal med ditt team",
+    "text": [
+      "En personlig e-postadress, ett mobilnummer eller ett WhatsApp-nummer kan bli teamets. Delning fungerar bara åt ett håll: kanalen kan inte göras personlig igen."
+    ],
+    "steps": [
+      "Öppna kanalen. För en e-postadress öppnar du dess meny under <strong>Inkorg</strong> › <strong>Konton</strong> och väljer <strong>Öppna postlådans inställningar</strong>, eller öppnar den under <strong>Dina inställningar</strong> › <strong>Anslutna konton</strong>. För ett mobil- eller WhatsApp-nummer öppnar du det under <strong>Inkorg</strong> › <strong>Konton</strong>.",
+      "Tryck på <strong>Dela med</strong> och teamets namn.",
+      "Läs vad teamet får: tidigare och framtida meddelanden, deras filer och kontakter samt rätten att svara. Dina tidigare privata anteckningar, utkast och godkännanden stannar hos dig.",
+      "Tryck på <strong>Dela med</strong> och teamets namn igen för att bekräfta. <strong>Avbryt</strong> behåller kanalen personlig."
+    ],
+    "after": [
+      "För Gmail kan Nessie först be dig trycka på <strong>Fortsätt med Google</strong> för att tillåta läsning och sändning av e-post. Teamkanalen fungerar sedan via din Google-anslutning. Dina etiketter, samtal med agenter, Drive och Kalender förblir privata.",
+      "För alla andra e-postadresser anger du <strong>Lösenord för teamanslutningen</strong> och trycker på <strong>Skicka verifieringsmejl</strong>. Nessie skickar ett meddelande till adressen och ett från den. När båda har kommit fram trycker du på <strong>Kontrollera leverans</strong> och sedan på <strong>Dela med</strong> och teamets namn.",
+      "Att dela en postlåda stänger av dina privata inkommande åtgärder för den.",
+      "Att dela ett mobilnummer delar dess sms med avsändare utanför teamet och assistentens svar till dem, inklusive eventuella lediga tider den erbjöd. Dina egna samtal med din assistent förblir privata. Från då betalar teamet för svaren, så det behöver förbetalda krediter och en teamagent som svarar på numret. Saknas något av dem frågar dialogen om du vill ställa in det under <strong>Admin</strong> › <strong>Telefonnummer</strong>.",
+      "Om ditt team redan har en kanal för den e-postadressen erbjuder dialogen i stället <strong>Öppna teamkanal</strong>, och din egen kopia förblir privat.",
+      "Om ett svar fortfarande skickas, vänta tills dess status uppdateras och dela sedan."
     ]
   }
 }

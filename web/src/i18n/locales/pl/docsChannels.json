@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Do czego to służy",
     "text": [
-      "Kanał to adres, na który piszą twoi klienci: dymek czatu na twojej stronie, twoja strona na Facebooku lub konto na Instagramie, wspólny adres e-mail albo numer komórkowy. Połącz go raz, a jego wiadomości trafią do skrzynki Clients, gdzie twój zespół i agenci, których tam przydzielisz, na nie odpowiadają."
+      "Kanał to adres, na który piszą twoi klienci: dymek czatu na twojej stronie, twoja strona na Facebooku lub konto na Instagramie, adres e-mail, numer komórkowy albo numer WhatsApp Business. Połącz go raz, dla siebie lub dla zespołu, a jego wiadomości trafią do skrzynki Clients, gdzie ty, twój zespół i agenci, których tam przydzielisz, na nie odpowiadają."
     ]
   },
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> wymienia każdy kanał; <strong>Dodaj kanał</strong> jest na górze.",
-      "W menu Clients każdy kanał ma własny wiersz w <strong>Skrzynka</strong> › <strong>Konta</strong>.",
+      "W menu Clients każdy kanał ma własny wiersz w <strong>Skrzynka</strong> › <strong>Konta</strong>, a twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>. Znak + obok <strong>Skrzynka</strong> otwiera też <strong>Dodaj kanał</strong>.",
       "Numery komórkowe znajdują się w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, a wspólne adresy e-mail w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Otwórz swój adres na liście adresów e-mail, aby zarządzać jego ustawieniami. Tylko właściciele i administratorzy organizacji mogą zarządzać adresami e-mail zespołu i numerami telefonów."
     ]
   },
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "Członkowie zespołu mogą dodać kanał poczty e-mail dla adresu, którym zarządzają. Pozostałe typy kanałów wymagają właściciela lub administratora organizacji.",
+      "Każdy w zespole może dodać czat na stronie, adres e-mail, numer komórkowy lub numer WhatsApp. Facebook i Instagram wymagają właściciela lub administratora organizacji.",
       "Dla Facebooka i Instagrama: strona na Facebooku, którą zarządzasz zadaniem Wiadomości, a dla Instagrama profesjonalne konto powiązane z tą stroną.",
-      "Dla e-maila: wspólny adres zespołu podłączony w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>."
+      "Dla e-maila: adres, do którego możesz się zalogować. Właściciele i administratorzy organizacji mogą też dodać wspólną skrzynkę zespołu, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>.",
+      "Dla numeru komórkowego: numer, który właściciel lub administrator organizacji dodał w <strong>Administracja</strong> › <strong>Numery telefonów</strong>, dla ciebie lub dla zespołu.",
+      "Dla WhatsApp: numer WhatsApp Business, który możesz potwierdzić przy logowaniu przez Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Odpowiadaj z wspólnego adresu e-mail",
+    "title": "Połącz adres e-mail",
     "steps": [
-      "Podczas dodawania kanału wybierz E-mail i połącz adres, którym zarządzasz. W przypadku Gmaila użyj hasła aplikacji. Nowy kanał mogą czytać tylko osoby, którym udzielisz dostępu.",
-      "W <strong>Dodaj kanał</strong> naciśnij <strong>Wybierz skrzynkę</strong> przy <strong>E-mail</strong>, wybierz skrzynkę zespołu i naciśnij <strong>Dodaj skrzynkę</strong>. Każdy w zespole może wtedy czytać jej wspólne wiadomości.",
-      "Kanał zaczyna jako <strong>Tylko do odczytu</strong>. Gdy z tego adresu nic już nie odpowiada, wypełnij <strong>Zacznij wysyłać z Nessie</strong> i naciśnij <strong>Aktywuj wysyłanie</strong>.",
-      "W sekcji <strong>Odczytuje przychodzącą pocztę jako</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem."
+      "W <strong>Dodaj kanał</strong> naciśnij <strong>Dodaj adres e-mail</strong> przy <strong>E-mail</strong>.",
+      "W sekcji <strong>Dla kogo to jest?</strong> wybierz <strong>Osobisty</strong> lub <strong>Zespół</strong>, a potem naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę zespołu.",
+      "W <strong>Połącz e-mail</strong> wpisz adres i naciśnij <strong>Kontynuuj</strong>. Adres Gmail lub Google Workspace otwiera logowanie Google, a wybranie Google otwiera je bez adresu. Dla każdego innego adresu Nessie sprawdza bezpieczne ustawienia i prosi o hasło.",
+      "W przypadku kanału zespołu ustawienia adresu otworzą się na <strong>Udostępnij dla</strong> i nazwie zespołu. Dokończ tam, jak opisano w <share>Udostępnij kanał swojemu zespołowi</share>."
     ],
     "after": [
       "W przypadku e-maila agent przygotowuje odpowiedzi, a osoba zawsze naciska Wyślij.",
-      "W oknie łączenia poczty wybierz Google, aby otworzyć logowanie Google bez wpisywania adresu. W przypadku Gmaila lub rozpoznanego adresu Google Workspace przycisk Kontynuuj również otwiera logowanie Google."
+      "Jeśli są wspólne skrzynki zespołu, które możesz dodać, wybranie <strong>Zespół</strong> wyświetli je pod <strong>Skrzynka pocztowa</strong>. Wybierz jedną i naciśnij <strong>Dodaj skrzynkę</strong>, albo naciśnij <strong>Dodaj adres e-mail</strong>, aby połączyć nowy.",
+      "Wspólna skrzynka dodana w ten sposób zaczyna jako <strong>Tylko do odczytu</strong>. Gdy z tego adresu nic już nie odpowiada, wypełnij <strong>Zacznij wysyłać z Nessie</strong> i naciśnij <strong>Aktywuj wysyłanie</strong>. W sekcji <strong>Odczytuje przychodzącą pocztę jako</strong> wybierz osobę, która zostaje w zespole; Nessie czyta skrzynkę z jej dostępem.",
+      "Adres, który udostępniasz zespołowi, może od razu wysyłać odpowiedzi."
     ]
   },
   "sms": {
     "title": "Dodaj numer komórkowy",
     "text": [
       "Właściciel lub administrator organizacji dodaje numer w <strong>Administracja</strong> › <strong>Numery telefonów</strong> › <strong>Dodaj numer</strong>: wybiera firmę i kraj, wysyła wniosek dla danego kraju i czeka na zatwierdzenie, a potem wybiera numer i płaci za niego co miesiąc. Wybierz zespół, który go używa, a w sekcji <strong>Dokąd mają trafiać przychodzące SMS-y?</strong> wybierz <strong>Skrzynkę Clients</strong> albo agenta.",
-      "SMS-y są opłacane z przedpłaconych kredytów zespołu. Twój serwer musi mieć skonfigurowane wysyłanie wiadomości tekstowych; jeśli nie ma, strona o tym informuje."
+      "Każdy, kto może używać numeru, łączy go potem w Clients."
+    ],
+    "steps": [
+      "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>SMS</strong>.",
+      "W sekcji <strong>Dla kogo to jest?</strong> wybierz <strong>Osobisty</strong> dla numeru przypisanego tobie albo <strong>Zespół</strong> dla jednego z numerów zespołu.",
+      "Wybierz go w sekcji <strong>Numer</strong> i naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę zespołu."
+    ],
+    "after": [
+      "Wyświetlane są tylko numery, których możesz używać. Gdy ich nie ma, okno informuje, że właściciel lub administrator organizacji dodaje numery telefonów w <strong>Administracja</strong> › <strong>Numery telefonów</strong>.",
+      "Osobisty numer otwiera listę jego rozmów, oznaczonych jako <strong>Tylko ty</strong>.",
+      "SMS-y na numerze zespołu są opłacane z przedpłaconych kredytów zespołu. Twój serwer musi mieć skonfigurowane wysyłanie wiadomości tekstowych; jeśli nie ma, okno o tym informuje."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Tylko czyta",
         "meaning": "Agent czyta rozmowy kanału, jego wiadomości w Skrzynce wychodzącej i jego wysyłki. Nigdy nie odpowiada ani nie przygotowuje szkiców i wiadomości."
+      },
+      {
+        "term": "Tylko ty",
+        "meaning": "Kanał osobisty. Tylko osoba, która go połączyła, może czytać i odpowiadać."
+      },
+      {
+        "term": "Kończenie konfiguracji",
+        "meaning": "Meta jeszcze nie potwierdziła nowego numeru WhatsApp. Odpowiedzi pozostają wyłączone, dopóki tego nie zrobi. Naciśnij <strong>Ponów</strong>, aby sprawdzić ponownie."
       }
     ]
   },
   "good": {
     "title": "Warto wiedzieć",
     "items": [
-      "WhatsApp nie jest jeszcze dostępny jako kanał Clients.",
-      "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta.",
+      "Numer WhatsApp połączony tutaj służy do rozmów. Nie jest oferowany dla szablonów Outreach w sekcji <strong>Wyślij do zatwierdzenia</strong>.",
+      "Facebook, Instagram i WhatsApp pozwalają na odpowiedź w ciągu 24 godzin od ostatniej wiadomości klienta.",
       "Agent czatu na stronie czyta tylko wybrane przez ciebie foldery, cokolwiek innego mógłby widzieć gdzie indziej.",
       "Agent wysyła najwyżej 8 automatycznych odpowiedzi na godzinę i 30 dziennie do jednej rozmowy.",
-      "Skrzynki, które połączysz jako ty, przez <strong>Połącz skrzynkę</strong> w sekcji <strong>Skrzynki</strong>, to twoja prywatna poczta. Nie są kanałem zespołu. Jeśli lista jest pusta, wybierz <strong>Połącz swoją pierwszą skrzynkę</strong>."
+      "Adres e-mail połączony jako <strong>Osobisty</strong> pozostaje twoją prywatną pocztą, oznaczoną jako <strong>Tylko ty</strong>. Staje się kanałem zespołu tylko wtedy, gdy go udostępnisz."
+    ]
+  },
+  "audience": {
+    "title": "Osobisty czy zespołowy",
+    "text": [
+      "Gdy dodajesz adres e-mail, numer komórkowy lub numer WhatsApp, Nessie pyta <strong>Dla kogo to jest?</strong> Wybierz przed połączeniem."
+    ],
+    "items": [
+      "<strong>Osobisty</strong>, wybrany na początku: tylko ty możesz czytać i odpowiadać. Kanał jest oznaczony jako <strong>Tylko ty</strong>.",
+      "<strong>Zespół</strong>: wszyscy w twoim zespole mogą czytać i odpowiadać, niezależnie od tego, komu przypisano rozmowę. Przypisanie rozmowy pokazuje, kto się nią zajmuje."
+    ],
+    "after": [
+      "Naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę swojego zespołu. Dla WhatsApp przycisk to <strong>Połącz</strong>.",
+      "Nikt inny nie może otworzyć twojego osobistego kanału: ani osoba, której przypisano rozmowę, ani właściciel czy administrator organizacji. Zarządzasz nim tylko ty.",
+      "Kanałem zespołu zarządza osoba, która go połączyła, oraz właściciele i administratorzy organizacji w zespole. Mogą go ponownie połączyć lub odłączyć i wybrać jego agentów. Odłączenie zatrzymuje nowe wiadomości, a to, co zespół już ma, zostaje w zespole.",
+      "Czaty na stronie, Facebook i Instagram zawsze należą do zespołu. Przy nich oraz przy wspólnej skrzynce dodanej w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> odpowiadają osoby z sekcji <strong>Kto może odpowiadać</strong>.",
+      "Osobisty kanał możesz udostępnić zespołowi później. Kanał zespołu nie może stać się osobisty. Zobacz <share>Udostępnij kanał swojemu zespołowi</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Połącz WhatsApp",
+    "text": [
+      "Odpowiadaj klientom, którzy piszą na twój numer WhatsApp Business. Logujesz się przez Meta, a Nessie sprawdza numer, zanim przyjdzie jakakolwiek wiadomość."
+    ],
+    "steps": [
+      "W <strong>Dodaj kanał</strong> naciśnij <strong>Połącz</strong> przy <strong>WhatsApp</strong>.",
+      "W sekcji <strong>Dla kogo to jest?</strong> wybierz <strong>Osobisty</strong> lub <strong>Zespół</strong> i naciśnij <strong>Połącz dla mnie</strong> albo <strong>Połącz dla</strong> i nazwę zespołu.",
+      "Naciśnij <strong>Kontynuuj z Meta</strong> i wykonaj kroki Meta, aby wybrać firmę i numer.",
+      "Wróć do Nessie i sprawdź numer. Pojawi się jako <strong>Numer kończący się na</strong> z czterema ostatnimi cyframi, obok z wyborem <strong>Osobisty</strong> lub <strong>Zespół</strong>.",
+      "Jeśli Meta wymaga rejestracji numeru, Nessie prosi o sześciocyfrowy <strong>kod PIN WhatsApp</strong>. Jeśli numer nie ma jeszcze PIN-u, wybierz go teraz. Naciśnij przycisk ponownie, aby zakończyć."
+    ],
+    "after": [
+      "Kanał się otwiera, a nowe wiadomości na ten numer trafiają do skrzynki.",
+      "Jeśli PIN nie pasuje, Nessie o tym informuje i proponuje <strong>Otwórz WhatsApp Manager</strong>, gdzie możesz go zresetować.",
+      "Jeśli Nessie pokazuje <strong>Kończenie konfiguracji</strong>, naciśnij <strong>Ponów</strong>. Odpowiedzi pozostają wyłączone, dopóki Meta nie potwierdzi numeru.",
+      "Logowanie w Meta trwa 15 minut. Potem zaloguj się w Meta ponownie.",
+      "Możesz odpowiedzieć w ciągu 24 godzin od ostatniej wiadomości klienta, tekstem do 4 096 znaków. Potem twój szkic zostaje w polu odpowiedzi, ale <strong>Wyślij</strong> jest wyłączone, dopóki klient znowu nie napisze.",
+      "Zdjęcia, wiadomości głosowe, filmy i pliki wysyłane przez klientów są zachowywane przy ich wiadomości. Odpowiedzi są tylko tekstowe.",
+      "Nessie nigdy nie wysyła odpowiedzi dwa razy. Jeśli WhatsApp nie potwierdzi, że odpowiedź dotarła, wiadomość pokazuje <strong>Dostarczenie niepotwierdzone</strong>.",
+      "Agenci działają tylko na numerze WhatsApp połączonym jako <strong>Zespół</strong>."
+    ]
+  },
+  "share": {
+    "title": "Udostępnij kanał swojemu zespołowi",
+    "text": [
+      "Osobisty adres e-mail, numer komórkowy lub numer WhatsApp może stać się kanałem zespołu. Udostępnianie działa w jedną stronę: kanał nie może znowu stać się osobisty."
+    ],
+    "steps": [
+      "Otwórz kanał. W przypadku adresu e-mail otwórz jego menu w <strong>Skrzynka</strong> › <strong>Konta</strong> i wybierz <strong>Otwórz ustawienia skrzynki</strong>, albo otwórz go z <strong>Twoje ustawienia</strong> › <strong>Połączone konta</strong>. W przypadku numeru komórkowego lub WhatsApp otwórz go w <strong>Skrzynka</strong> › <strong>Konta</strong>.",
+      "Naciśnij <strong>Udostępnij dla</strong> i nazwę zespołu.",
+      "Przeczytaj, co zespół dostanie: wcześniejsze i przyszłe wiadomości, ich pliki i kontakty oraz prawo do odpowiedzi. Twoje wcześniejsze prywatne notatki, szkice i zatwierdzenia zostają przy tobie.",
+      "Naciśnij ponownie <strong>Udostępnij dla</strong> i nazwę zespołu, aby potwierdzić. <strong>Anuluj</strong> zachowuje kanał jako osobisty."
+    ],
+    "after": [
+      "W przypadku Gmaila Nessie może najpierw poprosić cię o naciśnięcie <strong>Kontynuuj z Google</strong>, aby zezwolić na czytanie i wysyłanie poczty. Kanał zespołu działa wtedy przez twoje połączenie z Google. Twoje etykiety, rozmowy z agentami, Dysk i Kalendarz pozostają prywatne.",
+      "Dla każdego innego adresu e-mail wpisz <strong>Hasło do połączenia zespołu</strong> i naciśnij <strong>Wyślij wiadomości weryfikacyjne</strong>. Nessie wysyła jedną wiadomość na ten adres i jedną z niego. Gdy obie dotrą, naciśnij <strong>Sprawdź dostarczenie</strong>, a potem <strong>Udostępnij dla</strong> i nazwę zespołu.",
+      "Udostępnienie skrzynki wyłącza twoje prywatne działania dotyczące przychodzącej poczty w niej.",
+      "Udostępnienie numeru komórkowego udostępnia jego SMS-y zewnętrznym nadawcom oraz odpowiedzi twojego asystenta do nich, w tym proponowane wolne terminy. Twoje własne rozmowy z asystentem pozostają prywatne. Od tej chwili zespół płaci za odpowiedzi, więc potrzebne są przedpłacone kredyty i agent zespołu odpowiadający na ten numer. Gdy czegoś brakuje, okno prosi o skonfigurowanie tego w <strong>Administracja</strong> › <strong>Numery telefonów</strong>.",
+      "Jeśli zespół ma już kanał dla tego adresu e-mail, okno zamiast tego oferuje <strong>Otwórz kanał zespołu</strong>, a twoja własna kopia pozostaje prywatna.",
+      "Jeśli odpowiedź nadal jest wysyłana, poczekaj, aż jej status się zaktualizuje, a potem udostępnij."
     ]
   }
 }

@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Untuk apa ini",
     "text": [
-      "Klien adalah tempat setiap percakapan dengan pelanggan berada, dari saluran mana pun ia masuk: email, pesan teks, Facebook, Instagram, atau obrolan di situs web Anda. Tim dan agen Anda bekerja di kotak masuk yang sama, sehingga seseorang dapat melihat apa yang dikatakan agen, mengambil alih percakapan, dan mengembalikannya."
+      "Klien adalah tempat setiap percakapan dengan pelanggan berada, dari saluran mana pun ia masuk: email, pesan teks, WhatsApp, Facebook, Instagram, atau obrolan di situs web Anda. Tim dan agen Anda bekerja di kotak masuk yang sama, sehingga seseorang dapat melihat apa yang dikatakan agen, mengambil alih percakapan, dan mengembalikannya."
     ]
   },
   "where": {
     "title": "Di mana menemukannya",
     "items": [
       "Tekan <strong>Klien</strong> di navigasi utama. Halaman ini terbuka di <strong>Dasbor</strong>.",
-      "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>.",
+      "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>. Saluran pribadi Anda ditandai <strong>Hanya Anda</strong>, dan tombol + di samping <strong>Kotak masuk</strong> membuka <strong>Tambah saluran</strong>.",
       "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
       "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Sebelum Anda mulai",
     "items": [
       "Saat pertama kali membuka Klien, halaman menawarkan <strong>Coba Klien gratis selama sebulan</strong>. Tidak ada biaya sampai Anda memilih paket.",
-      "Percakapan masuk setelah saluran terhubung. Seorang administrator melakukannya sekali; lihat <channels>Saluran pelanggan</channels>."
+      "Percakapan masuk setelah saluran terhubung. Siapa pun di tim dapat menghubungkan saluran, untuk diri sendiri atau untuk tim; lihat <channels>Saluran pelanggan</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Milik saya",
-        "meaning": "Percakapan yang ditugaskan kepada Anda."
+        "meaning": "Percakapan di saluran pribadi Anda, dan percakapan tim yang ditugaskan kepada Anda. Di <strong>Kotak Keluar</strong>, <strong>Milik saya</strong> menyimpan pesan yang disiapkan di saluran pribadi Anda, untuk permintaan Anda sendiri dan dalam percakapan yang ditugaskan kepada Anda."
       },
       {
         "term": "Belum ditugaskan",
@@ -187,17 +187,21 @@
       {
         "term": "Pengiriman belum dikonfirmasi",
         "meaning": "Saluran menerima balasan Anda tetapi tidak pernah menyebutkan apakah balasan itu sampai."
+      },
+      {
+        "term": "Hanya Anda",
+        "meaning": "Saluran pribadi. Tidak ada orang lain yang dapat membaca atau membalas percakapannya, sehingga tidak pernah ditugaskan: percakapan menampilkan <strong>Hanya Anda</strong> di tempat percakapan tim menampilkan siapa yang menanganinya."
       }
     ]
   },
   "good": {
     "title": "Perlu diketahui",
     "items": [
-      "Administrator menghubungkan saluran; setiap orang di tim dapat menjawab, menugaskan, dan menyelesaikan.",
+      "Siapa pun di tim dapat menghubungkan saluran, untuk diri sendiri atau untuk tim; Facebook dan Instagram memerlukan pemilik atau admin organisasi. Pada saluran yang terhubung sebagai <strong>Tim</strong>, semua orang di tim dapat membalas, siapa pun yang ditugaskan untuk percakapan.",
       "Agen hanya mengirim sejumlah terbatas balasan otomatis per jam dan per hari ke satu percakapan, lalu berhenti dan menyebutkannya.",
-      "Facebook dan Instagram hanya mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu Anda ketika jendela itu sudah tertutup.",
-      "Di Klien, buka Kotak masuk → Akun. Kotak surat pribadi Anda muncul di samping kanal tim. Buka pengaturan kotak surat melalui menunya.",
-      "Di pengaturan kotak surat, Anda dapat memberikan akses kepada agen tertentu, mengalihkan kepemilikan kepada orang lain, atau mengizinkan tim membaca pesan dan lampiran yang sudah ada maupun yang akan datang. Pemilik baru Gmail harus login. Pengiriman dari kotak surat tim diaktifkan secara terpisah."
+      "Facebook, Instagram, dan WhatsApp hanya mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu Anda ketika jendela itu sudah tertutup.",
+      "Di bawah <strong>Kotak masuk</strong> › <strong>Akun</strong>, saluran pribadi Anda muncul di samping saluran tim, ditandai <strong>Hanya Anda</strong>. Buka menu kotak surat pribadi dan pilih <strong>Buka pengaturan kotak surat</strong> untuk mengelolanya.",
+      "Di pengaturan kotak surat, Anda dapat mengizinkan agen tertentu, mengalihkan kepemilikan ke orang lain, atau membagikan kotak surat dengan tim; lihat <share>Bagikan saluran dengan tim Anda</share>. Pemilik Gmail baru harus masuk."
     ]
   }
 }

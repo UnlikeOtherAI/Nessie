@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Hvad det er til",
     "text": [
-      "En kanal er en adresse, dine kunder skriver til: en chatboble på din hjemmeside, din Facebook-side eller Instagram-konto, en delt mailadresse eller et mobilnummer. Forbind den én gang, så kommer dens beskeder ind i Clients-indbakken, hvor dit team og de agenter, du sætter på kanalen, svarer på dem."
+      "En kanal er en adresse, dine kunder skriver til: en chatboble på din hjemmeside, din Facebook-side eller Instagram-konto, en mailadresse, et mobilnummer eller et WhatsApp Business-nummer. Forbind den én gang, til dig selv eller til dit team, så kommer dens beskeder ind i Clients-indbakken, hvor du, dit team og de agenter, du sætter på kanalen, svarer på dem."
     ]
   },
   "where": {
     "title": "Sådan finder du det",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> lister hver kanal, med <strong>Tilføj kanal</strong> øverst.",
-      "I Clients-menuen har hver kanal sin egen række under <strong>Indbakke</strong> › <strong>Konti</strong>.",
+      "I Clients-menuen har hver kanal sin egen række under <strong>Indbakke</strong> › <strong>Konti</strong>, og dine personlige kanaler er markeret med <strong>Kun dig</strong>. + ved siden af <strong>Indbakke</strong> åbner også <strong>Tilføj kanal</strong>.",
       "Mobilnumre findes under <strong>Admin</strong> › <strong>Telefonnumre</strong>, og delte mailadresser under <strong>Admin</strong> › <strong>Mailadresser</strong>. Åbn din egen adresse på listen over mailadresser for at administrere dens indstillinger. Kun organisationens ejere og administratorer kan administrere teamets mailadresser og telefonnumre."
     ]
   },
   "before": {
     "title": "Før du begynder",
     "items": [
-      "Teammedlemmer kan tilføje en mailkanal for en adresse, de selv administrerer. Andre kanaltyper kræver en ejer eller administrator af organisationen.",
+      "Alle i teamet kan tilføje en chat på hjemmesiden, en mailadresse, et mobilnummer eller et WhatsApp-nummer. Facebook og Instagram kræver en ejer eller administrator af organisationen.",
       "For Facebook og Instagram: en Facebook-side, du administrerer med opgaven Beskeder, og for Instagram en professionel konto knyttet til den side.",
-      "For mail: en delt teamadresse, forbundet under <strong>Admin</strong> › <strong>Mailadresser</strong>."
+      "Til mail: en adresse, du kan logge ind på. Ejere og administratorer af organisationen kan også tilføje en teampostkasse, der forbindes under <strong>Admin</strong> › <strong>Mailadresser</strong>.",
+      "Til et mobilnummer: et nummer, som en ejer eller administrator af organisationen har tilføjet under <strong>Admin</strong> › <strong>Telefonnumre</strong>, til dig eller til dit team.",
+      "Til WhatsApp: et WhatsApp Business-nummer, som du kan bekræfte, når du logger ind med Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Svar på en delt mailadresse",
+    "title": "Forbind en mailadresse",
     "steps": [
-      "Vælg Mail under Tilføj kanal, og tilknyt en adresse, du administrerer. Brug en appadgangskode til Gmail. Kun personer, du giver adgang, kan læse den nye kanal.",
-      "Under <strong>Tilføj kanal</strong> trykker du på <strong>Vælg postkasse</strong> ved <strong>Mail</strong>, vælger teamets postkasse og trykker på <strong>Tilføj postkasse</strong>. Alle i teamet kan så læse dens delte beskeder.",
-      "Kanalen starter som <strong>Kun læsning</strong>. Når intet andet længere svarer fra den adresse, udfylder du <strong>Begynd at sende fra Nessie</strong> og trykker på <strong>Aktivér afsendelse</strong>.",
-      "Under <strong>Læser indgående mail som</strong> vælger du en person, der bliver i teamet; Nessie læser postkassen med hendes adgang."
+      "Tryk på <strong>Tilføj mailadresse</strong> ved <strong>Mail</strong> under <strong>Tilføj kanal</strong>.",
+      "Under <strong>Hvem er det til?</strong> vælger du <strong>Personlig</strong> eller <strong>Team</strong> og trykker derefter på <strong>Forbind for mig</strong> eller <strong>Forbind for</strong> og dit teams navn.",
+      "I <strong>Tilslut e-mail</strong> indtaster du adressen og trykker på <strong>Fortsæt</strong>. En Gmail- eller Google Workspace-adresse åbner Google-login, og valget Google åbner det uden en adresse. For andre adresser slår Nessie de sikre indstillinger op og beder om din adgangskode.",
+      "For en teamkanal åbner adressens indstillinger derefter på <strong>Del med</strong> og dit teams navn. Afslut der, som beskrevet under <share>Del en kanal med dit team</share>."
     ],
     "after": [
       "På mail forbereder en agent svar, og en person trykker altid på Send.",
-      "Vælg Google under Tilslut e-mail for at åbne Google-login uden at indtaste en adresse. For Gmail eller en genkendt Google Workspace-adresse åbner Fortsæt også Google-login."
+      "Hvis der er teampostkasser, du kan tilføje, viser valget <strong>Team</strong> dem under <strong>Postkasse</strong>. Vælg en og tryk på <strong>Tilføj postkasse</strong>, eller tryk på <strong>Tilføj mailadresse</strong> for at forbinde en ny.",
+      "En teampostkasse, der tilføjes på den måde, starter som <strong>Kun læsning</strong>. Når intet andet længere svarer fra den adresse, udfylder du <strong>Begynd at sende fra Nessie</strong> og trykker på <strong>Aktivér afsendelse</strong>. Under <strong>Læser indgående mail som</strong> vælger du en person, der bliver i teamet; Nessie læser postkassen med vedkommendes adgang.",
+      "En adresse, du deler med teamet, kan sende svar med det samme."
     ]
   },
   "sms": {
     "title": "Tilføj et mobilnummer",
     "text": [
       "En organisationsejer eller administrator tilføjer et nummer under <strong>Admin</strong> › <strong>Telefonnumre</strong> › <strong>Tilføj nummer</strong>: vælg virksomheden og landet, send landets ansøgning og vent på godkendelse, vælg derefter et nummer og betal for det månedligt. Vælg det team, der bruger det, og under <strong>Hvor skal indgående sms'er gå hen?</strong> vælger du <strong>Clients-indbakke</strong> eller en agent.",
-      "Sms'er betales fra teamets forudbetalte credits. Din server skal have sms-beskeder sat op; hvis ikke, siger siden det."
+      "Alle, der må bruge et nummer, forbinder det derefter i Clients."
+    ],
+    "steps": [
+      "Tryk på <strong>Forbind</strong> ved <strong>SMS</strong> under <strong>Tilføj kanal</strong>.",
+      "Under <strong>Hvem er det til?</strong> vælger du <strong>Personlig</strong> for et nummer, der er givet til dig, eller <strong>Team</strong> for et af teamets numre.",
+      "Vælg det under <strong>Nummer</strong> og tryk på <strong>Forbind for mig</strong> eller <strong>Forbind for</strong> og dit teams navn."
+    ],
+    "after": [
+      "Kun numre, du må bruge, vises. Når der ingen er, siger dialogen, at en ejer eller administrator af organisationen tilføjer telefonnumre under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
+      "Et personligt nummer åbner en liste over dets samtaler, markeret med <strong>Kun dig</strong>.",
+      "SMS'er på et teamnummer betales fra teamets forudbetalte credits. Din server skal have sms-beskeder sat op; hvis ikke, siger dialogen det."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Kun læsning",
         "meaning": "Agenten læser kanalens samtaler, dens beskeder i Udbakken og dens outreach. Den svarer, udkaster eller forbereder aldrig beskeder."
+      },
+      {
+        "term": "Kun dig",
+        "meaning": "En personlig kanal. Kun personen, der forbandt den, kan læse og svare."
+      },
+      {
+        "term": "Afslutter opsætning",
+        "meaning": "Meta har endnu ikke bekræftet et nyt WhatsApp-nummer. Svar er slået fra, indtil det sker. Tryk på <strong>Prøv igen</strong> for at kontrollere igen."
       }
     ]
   },
   "good": {
     "title": "Godt at vide",
     "items": [
-      "WhatsApp er ikke tilgængelig som Clients-kanal endnu.",
-      "Facebook og Instagram tillader et svar inden for 24 timer efter kundens seneste besked.",
+      "Et WhatsApp-nummer, du forbinder her, er til samtaler. Det tilbydes ikke til Outreach-skabeloner under <strong>Send til godkendelse</strong>.",
+      "Facebook, Instagram og WhatsApp tillader et svar inden for 24 timer efter kundens seneste besked.",
       "En agent på chatten på hjemmesiden læser kun de mapper, du valgte, uanset hvad den ellers må se andre steder.",
       "En agent sender højst 8 automatiske svar i timen og 30 om dagen til én samtale.",
-      "Postkasser, du forbinder som dig selv, med <strong>Forbind en postkasse</strong> under <strong>Postkasser</strong>, er din egen mail. De er ikke en teamkanal. Hvis listen er tom, skal du vælge <strong>Forbind din første postkasse</strong>."
+      "En mailadresse, du forbinder som <strong>Personlig</strong>, forbliver din egen mail, markeret med <strong>Kun dig</strong>. Den bliver kun en teamkanal, hvis du deler den."
+    ]
+  },
+  "audience": {
+    "title": "Personlig eller team",
+    "text": [
+      "Når du tilføjer en mailadresse, et mobilnummer eller et WhatsApp-nummer, spørger Nessie <strong>Hvem er det til?</strong> Vælg, før du forbinder det."
+    ],
+    "items": [
+      "<strong>Personlig</strong>, valgt fra start: kun du kan læse og svare. Kanalen er markeret med <strong>Kun dig</strong>.",
+      "<strong>Team</strong>: alle i dit team kan læse og svare, uanset hvem samtalen er tildelt. Når en samtale tildeles, står der, hvem der håndterer den."
+    ],
+    "after": [
+      "Tryk på <strong>Forbind for mig</strong> eller <strong>Forbind for</strong> og dit teams navn. For WhatsApp hedder knappen <strong>Forbind</strong>.",
+      "Ingen andre kan åbne din personlige kanal: hverken personen, en samtale er tildelt, eller en ejer eller administrator af organisationen. Kun du administrerer den.",
+      "En teamkanal administreres af den person, der forbandt den, og af ejere og administratorer i teamet. De kan forbinde den igen eller afbryde den og vælge dens agenter. Når man afbryder, kommer der ikke flere nye beskeder, men det, teamet allerede har, bliver hos teamet.",
+      "Website-chats, Facebook og Instagram tilhører altid teamet. På dem og på en teampostkasse, der er tilføjet under <strong>Admin</strong> › <strong>Mailadresser</strong>, svarer de personer, der står under <strong>Hvem kan svare</strong>.",
+      "Du kan dele en personlig kanal med teamet senere. En teamkanal kan ikke blive personlig. Se <share>Del en kanal med dit team</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Forbind WhatsApp",
+    "text": [
+      "Svar kunder, der skriver til dit WhatsApp Business-nummer. Du logger ind med Meta, og Nessie kontrollerer nummeret, før en besked kommer ind."
+    ],
+    "steps": [
+      "Tryk på <strong>Forbind</strong> ved <strong>WhatsApp</strong> under <strong>Tilføj kanal</strong>.",
+      "Under <strong>Hvem er det til?</strong> vælger du <strong>Personlig</strong> eller <strong>Team</strong> og trykker på <strong>Forbind for mig</strong> eller <strong>Forbind for</strong> og dit teams navn.",
+      "Tryk på <strong>Fortsæt med Meta</strong> og følg Metas trin for at vælge din virksomhed og dit nummer.",
+      "Tilbage i Nessie kontrollerer du nummeret. Det vises som <strong>Nummer, der slutter på</strong> med de sidste fire cifre, og dit valg <strong>Personlig</strong> eller <strong>Team</strong> står ved siden af.",
+      "Hvis Meta kræver, at nummeret registreres, spørger Nessie efter dets seks cifre lange <strong>WhatsApp-pinkode</strong>. Har nummeret endnu ingen pinkode, så vælg en nu. Tryk på knappen igen for at afslutte."
+    ],
+    "after": [
+      "Kanalen åbner, og nye beskeder til nummeret kommer ind i indbakken.",
+      "Hvis pinkoden ikke passer, siger Nessie det og tilbyder <strong>Åbn WhatsApp Manager</strong>, hvor du kan nulstille den.",
+      "Hvis Nessie siger <strong>Afslutter opsætning</strong>, så tryk på <strong>Prøv igen</strong>. Svar er slået fra, indtil Meta bekræfter nummeret.",
+      "Meta-login gælder i 15 minutter. Derefter logger du ind med Meta igen.",
+      "Du kan svare inden for 24 timer efter kundens sidste besked, med tekst på op til 4.096 tegn. Derefter bliver dit udkast i svarfeltet, men <strong>Send</strong> er slået fra, indtil kunden skriver igen.",
+      "Fotos, talebeskeder, videoer og filer, som kunder sender, gemmes sammen med beskeden. Svar er kun tekst.",
+      "Nessie sender aldrig et svar to gange. Hvis WhatsApp ikke bekræfter, at et svar er kommet frem, viser beskeden <strong>Levering ikke bekræftet</strong>.",
+      "Agenter arbejder kun på et WhatsApp-nummer, der er forbundet som <strong>Team</strong>."
+    ]
+  },
+  "share": {
+    "title": "Del en kanal med dit team",
+    "text": [
+      "En personlig mailadresse, et mobilnummer eller et WhatsApp-nummer kan blive teamets. Deling virker kun én vej: kanalen kan ikke gøres personlig igen."
+    ],
+    "steps": [
+      "Åbn kanalen. For en mailadresse åbner du dens menu under <strong>Indbakke</strong> › <strong>Konti</strong> og vælger <strong>Åbn postkasseindstillinger</strong>, eller åbner den fra <strong>Dine indstillinger</strong> › <strong>Forbundne konti</strong>. For et mobil- eller WhatsApp-nummer åbner du det under <strong>Indbakke</strong> › <strong>Konti</strong>.",
+      "Tryk på <strong>Del med</strong> og dit teams navn.",
+      "Læs, hvad teamet får: tidligere og kommende beskeder, deres filer og kontakter samt retten til at svare. Dine tidligere private noter, udkast og godkendelser bliver hos dig.",
+      "Tryk på <strong>Del med</strong> og dit teams navn igen for at bekræfte. <strong>Annuller</strong> beholder kanalen personlig."
+    ],
+    "after": [
+      "Ved Gmail beder Nessie måske først dig om at trykke på <strong>Fortsæt med Google</strong> for at give tilladelse til at læse og sende mail. Teamkanalen virker så via din Google-forbindelse. Dine labels, samtaler med agenter, Drive og Kalender forbliver private.",
+      "For enhver anden mailadresse indtaster du <strong>Adgangskode til teamforbindelsen</strong> og trykker på <strong>Send bekræftelsesmails</strong>. Nessie sender én besked til adressen og én fra den. Når begge er kommet frem, trykker du på <strong>Tjek levering</strong> og derefter på <strong>Del med</strong> og dit teams navn.",
+      "Deling af en postkasse slukker for dine private indgående handlinger på den.",
+      "Deling af et mobilnummer deler dets sms'er med udefrakommende afsendere og din assistents svar til dem, inklusive eventuelle ledige tider, den har foreslået. Dine egne samtaler med din assistent forbliver private. Fra da betaler teamet for svarene, så det kræver forudbetalte credits og en teamagent, der svarer på nummeret. Mangler et af dem, beder dialogen dig om at sætte dem op under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
+      "Har dit team allerede en kanal for den mailadresse, tilbyder dialogen i stedet <strong>Åbn teamkanal</strong>, og din egen kopi forbliver privat.",
+      "Sendes et svar stadig, så vent, til dets status er opdateret, og del derefter."
     ]
   }
 }
