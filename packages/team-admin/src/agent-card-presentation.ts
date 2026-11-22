@@ -256,9 +256,15 @@ export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
         : state.preparedOutcome === 'running'
         ? `${tool} started as prepared`
         : `${tool} did not finish as prepared; the agent took over`)
+    } else if (tool) {
+      parts.push(`selected prepared call ${tool}; execution not yet recorded`)
     }
   } else {
     parts.push(state.status)
+    if (state.resolvedActionKey) {
+      const selected = state.spec.actions.find(action => action.key === state.resolvedActionKey)
+      parts.push(`selected ${selected?.label ?? state.resolvedActionKey} by ${who}${when}`)
+    }
   }
 
   return `[${parts.join(' · ')}]`
