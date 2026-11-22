@@ -3,6 +3,10 @@
     "//"
   ],
   "tasks": {
+    "test:context-integration": { "dependsOn": ["build"] },
+    "test:context-state": { "dependsOn": ["build"] },
+    "test:sso-db-fixtures": { "dependsOn": ["build"] },
+    "test:ticket-publication": { "dependsOn": ["build"] },
     "test:organisation-model": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
@@ -54,7 +58,7 @@
     },
     "test:board-research": {
       "dependsOn": [
-        "^build"
+        "build"
       ],
       "env": [
         "DATABASE_URL",
