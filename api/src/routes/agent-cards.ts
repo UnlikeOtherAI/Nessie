@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { findWaitingCard } from '../services/agent-card-waiting.js'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { sendEmailMediaError } from '../services/email-media.js'
 import type { FastifyInstance } from "fastify";
@@ -15,6 +17,12 @@ import { organizationPersonNames } from '../services/organization-person-names.j
 import { requireMailMutationRequest } from './connected-mail.js';
 import type { RouteDeps } from "./types.js";
 
+const waitingCardParams = z.object({ threadId: z.string().uuid() })
+const waitingCardQuery = z.object({
+  channelId: z.string().uuid(),
+  rootMessageId: z.string().uuid().optional(),
+})
+
 /**
  * Reading and answering an agent chat card.
  *
@@ -29,6 +37,21 @@ export const registerAgentCardRoutes = (
   deps: RouteDeps & { dashboardCredentials: CredentialStore },
 ): void => {
   const { prisma, requireActorContext } = deps;
+
+  app.get('/api/threads/:threadId/waiting-card', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(waitingCardParams, request.params, reply, 'params')
+    if (!params) return reply
+    const query = parseInput(waitingCardQuery, request.query, reply, 'query')
+    if (!query) return reply
+    const result = await findWaitingCard(prisma, {
+      userId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+      teamId: selectedTeamIdOf(actor.tenant), sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity,
+    }, { ...params, ...query })
+    if (!result) return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
+    return createApiResponse(result)
+  })
 
   app.get("/api/agent-cards/:cardId", async (request, reply) => {
     const actorContext = requireActorContext(request, reply);

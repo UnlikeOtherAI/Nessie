@@ -1,8 +1,9 @@
+import { canReadCardMessage, cardMessageAccessSelect } from './agent-card-message-access.js'
 import { clientsQuestionDelivery } from './clients-question-delivery.js'
 import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
+import { applyReplyBookkeeping } from '@nessie/runtime'
 import { z } from 'zod'
 import {
   MailComposeCardRecordSchema,
@@ -79,14 +80,7 @@ export const loadReadableCard = async (
       createdAt: true,
       expiresAt: true,
       id: true,
-      message: {
-        select: {
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-          id: true,
-          rootMessageId: true,
-        },
-      },
+      message: { select: cardMessageAccessSelect },
       messageId: true,
       organizationId: true,
       resolutionOwnAnswers: true,
@@ -122,19 +116,7 @@ export const loadReadableCard = async (
   )
   if (!thread) return null
 
-  if (card.message.basisScopes.length > 0) {
-    const readable = await canUserReadDisclosureBasis(prisma, {
-      agentId: card.agentId,
-      basis: card.message.basisScopes,
-      channelId: card.channelId,
-      disclosureSources: card.message.disclosureSources,
-      messageId: card.messageId,
-      organizationId: card.organizationId, sourceActor: input.sourceActor,
-      uoaIdentity: input.uoaIdentity,
-      userId: input.userId,
-    })
-    if (!readable) return null
-  }
+  if (!await canReadCardMessage(prisma, card, input)) return null
 
   return card
 }

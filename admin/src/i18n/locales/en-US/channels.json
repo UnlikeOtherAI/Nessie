@@ -1,4 +1,10 @@
 {
+  "waitingCard": {
+    "label": "Waiting on you",
+    "answer": "Answer here",
+    "collapse": "Hide form",
+    "jump": "Go to message"
+  },
   "compose": {
     "close": "Close new message",
     "chooseRecipient": "Choose at least one recipient.",
