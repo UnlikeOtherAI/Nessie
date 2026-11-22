@@ -378,6 +378,10 @@ conversation note, claim and update routes and tools share
   Clients product actions and DeepCRM's native MCP under the same selected UOA team. Nessie does not introduce
   a second CRM store or substitute a generic note for typed hours. Photo
   interpretation belongs to the model; see the [photo journey](../testing/clients-mcp-photo.md).
+- Paired agents can manage [sales stages](clients-outbox.md#mcp), read the
+  [Clients dashboard](clients-dashboard.md#mcp) and draft
+  [saved replies](clients-saved-replies.md#mcp) in the selected team. A person
+  publishes each saved reply.
 - Which agents work a channel follows the channel page's Agents section and
   the agent's Access tab: `nessie_clients_channel_agents_list` (`clients_read`)
   reads a channel's agents, their roles and instructions;

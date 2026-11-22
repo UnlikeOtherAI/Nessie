@@ -24,7 +24,7 @@ import { CommsConversationChangeError } from '../services/comms/conversation-cha
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { ContactActionError } from '../services/comms/contacts/errors.js'
-import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
+import type { CommsLifecycleReader, CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import { CommsReplyFailure } from '../services/comms/reply.js'
 import type { OutboxDeps } from '../services/comms/outbox.js'
 import { CommsSmsSendFailure } from '../services/comms/sms-send.js'
@@ -73,6 +73,7 @@ export type McpClientsRuntime = {
     threadTokenSecret: string
   }
   stages: CommsStagesReader
+  lifecycle?: CommsLifecycleReader
 }
 
 const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 'describe'> => {
@@ -83,6 +84,7 @@ const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
+    lifecycle?: CommsLifecycleReader;
     logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
@@ -109,6 +111,7 @@ export const createMcpClientsRuntime = (
     threadTokenSecret: deps.authSecret,
   },
   stages: input.stages,
+  ...(input.lifecycle ? { lifecycle: input.lifecycle } : {}),
 })
 
 export const CLIENTS_UNAVAILABLE = {

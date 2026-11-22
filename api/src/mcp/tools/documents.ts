@@ -5,6 +5,7 @@ import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { openMcpDocument } from './document-access.js'
+import { spaceCreateTool } from './document-spaces.js'
 
 /**
  * Documents — the knowledge base.
@@ -142,6 +143,7 @@ export const documentTools = (): McpToolDefinition[] => [
       return { spaces: result.data }
     },
   },
+  spaceCreateTool,
   {
     description: 'List the documents in a knowledge space.',
     inputSchema: { spaceId: z.string().uuid() },
