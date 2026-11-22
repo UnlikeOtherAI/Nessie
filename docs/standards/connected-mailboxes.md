@@ -13,9 +13,9 @@ mailbox, where Nessie is the mail store. This one is the opposite case.
   decisions, not one.** SMTP/IMAP connections (agent email Model A) let an agent
   work in a mailbox that already exists â€” a person's own, or a team's shared
   `support@`. Ordinary connected-mail reads run live with no message copy,
-  which is the difference from a hosted mailbox. A team mailbox explicitly
-  enrolled into Clients has a bounded, team-entitled operational history; a
-  personal mailbox cannot be enrolled. The properties that carry it:
+  which is the difference from a hosted mailbox. A team mailbox enrolled into
+  Clients, or a personal one its owner shared with the team, has a bounded,
+  team-entitled operational history; unshared personal mail never does. The properties that carry it:
   **an access row per `(connection, agent)`**, because `Agent.toolPolicy` is
   keyed by tool id and cannot name a resource â€” a bare tool grant would silently
   widen to every mailbox connected afterwards; **the effective user for a
@@ -212,20 +212,20 @@ current agent role, same team, manager grant, live monitor, paused/taken-over
 conversation and send fence. Ambiguous SMTP delivery retains its claim and
 is never automatically retried.
 
+An organisation owner or admin in the mailbox's team may enroll a team-owned `MailboxConnection`
+(a member only their own Clients-only one) as a null-audience `CommsEndpoint` that starts
+read-only. A member may instead share a personal mailbox they own as a `team` endpoint; the
+Personal/Team choice, Gmail sharing and the SMTP/IMAP proof are in [Clients mailbox enrollment](clients-mailbox-enrollment.md).
+Enrollment stores bounded provider history as operational `CommsConversation`, `CommsStream`
+and `CommsMessage` rows. On a `team` endpoint every live team member may reply, whoever is
+assigned. On a null-audience endpoint a team member may read; response, claim, note and state
+authority require an explicit endpoint responder or manager grant. Assignment requires a manager
+grant, and the assignee must remain an active member with responder access to every endpoint in
+the conversation. In a UOA-bound organization, live UOA team membership and roster determine
+eligibility; local membership rows do not substitute for the identity provider.
 
-An administrator who belongs to the mailbox's team may enroll a team-owned
-`MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
-bounded provider history as operational `CommsConversation`, `CommsStream`, and
-`CommsMessage` rows. Personal mailbox connections cannot be enrolled. A team
-member may read the endpoint; response, claim, note and state authority require
-an explicit endpoint responder or manager grant. Assignment requires a manager
-grant, and the assignee must remain an active member with responder access to
-every endpoint in the conversation. In a UOA-bound organization, live UOA team
-membership and roster determine eligibility; local membership rows do not
-substitute for the identity provider.
-
-The endpoint manager is a team administrator with an explicit manager grant.
-They manage grants and a named monitor. Activating the sender requires a recent
+The endpoint manager holds an explicit manager grant; on a `team` endpoint the team's current
+organisation owners and admins also manage it. They manage grants and a named monitor. Activating the sender requires a recent
 successful history sync, complete (untruncated) history, an active connection,
 an eligible monitor, and recorded handover from the prior sender. Enrollment
 does not imply sending authority. An enrolled endpoint's human reply goes
@@ -274,14 +274,14 @@ new eligible inbound arrival reopens a resolved conversation for a reply.
 The Clients history is an explicit shared-account exception to ordinary
 connected-mail no-store reads. It is team-entitled operational history, not a
 copy of someone's personal mailbox or a general CRM. Provider refresh runs
-automatically on a bounded queue cadence after explicit team-admin
-enrollment. Each receive-only job names the endpoint's configured manager
+automatically on a bounded queue cadence after explicit enrollment or an
+owner's share. Each receive-only job names the endpoint's configured manager
 monitor and rechecks their exact endpoint grant, local organisation/team
 membership or current Nessie UOA account-link epoch and live UOA team reach
 before provider calls. A retry repeats admission; an unavailable directory
 stops publication and records temporary health, while lost monitor authority
 records a reauthorization remedy. The sender's active/read-only cutover state
-is separate from sync health. Personal mail never enters this queue. The
+is separate from sync health. Unshared personal mail never enters this queue. The
 endpoint's provider stream remains distinct from the operational conversation so later channels
 can join without changing provider history identity.
 
