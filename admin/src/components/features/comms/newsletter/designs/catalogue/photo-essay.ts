@@ -1,10 +1,11 @@
 import { defineNewsletterDesign, type NewsletterAuthoredBlockInput, type NewsletterStockSlot } from '@nessie/schemas'
 
 /**
- * A photo essay: it opens on a picture edge to edge, gives the title a few
- * lines, then lets pictures and captions alternate left and right down the
- * page, and closes on a strong band with one question and one button. The
- * pictures carry it; the words only say what to look at.
+ * A photo essay: it opens on a picture edge to edge with the title over it,
+ * then lets pictures and captions alternate left and right down the page (on a
+ * phone each picture sits above its caption), and closes on a strong band
+ * with one question and one button. The pictures carry it; the words only say
+ * what to look at.
  */
 export default defineNewsletterDesign({
   id: 'photo-essay',
@@ -34,7 +35,6 @@ export default defineNewsletterDesign({
       subject: 'A day, from first light to last',
       previewText: 'One day, one camera, no plan. These are the pictures we kept.',
       heroAlt: 'The opening picture of the essay',
-      kicker: 'A PHOTO ESSAY',
       title: 'A day, from first light to last',
       intro: 'We spent one day with a camera and no plan. These are the pictures we kept, in the order we took them.',
       byline: 'Photographs and words by **Name Surname**',
@@ -53,7 +53,6 @@ export default defineNewsletterDesign({
       subject: 'A day, from first light to last',
       previewText: 'One day, one camera, no plan. These are the pictures we kept.',
       heroAlt: 'The opening picture of the essay',
-      kicker: 'A PHOTO ESSAY',
       title: 'A day, from first light to last',
       intro: 'We spent one day with a camera and no plan. These are the pictures we kept, in the order we took them.',
       byline: 'Photos and words by **Name Surname**',
@@ -72,7 +71,6 @@ export default defineNewsletterDesign({
       subject: 'Jeden den od rozbřesku do soumraku',
       previewText: 'Jeden den, jeden fotoaparát, žádný plán. Tohle jsou snímky, které jsme si nechali.',
       heroAlt: 'Úvodní fotografie eseje',
-      kicker: 'FOTOESEJ',
       title: 'Jeden den od rozbřesku do soumraku',
       intro: 'Strávili jsme jeden den s fotoaparátem a bez plánu. Tohle jsou snímky, které jsme si nechali, v pořadí, v jakém vznikly.',
       byline: 'Fotografie a text: **Jméno Příjmení**',
@@ -91,7 +89,6 @@ export default defineNewsletterDesign({
       subject: 'Ein Tag, vom ersten bis zum letzten Licht',
       previewText: 'Ein Tag, eine Kamera, kein Plan. Das sind die Bilder, die wir behalten haben.',
       heroAlt: 'Das erste Bild des Essays',
-      kicker: 'EIN FOTOESSAY',
       title: 'Ein Tag, vom ersten bis zum letzten Licht',
       intro: 'Wir waren einen Tag mit der Kamera unterwegs, ohne Plan. Das sind die Bilder, die wir behalten haben, in der Reihenfolge, in der sie entstanden sind.',
       byline: 'Fotos und Text: **Vorname Nachname**',
@@ -110,7 +107,6 @@ export default defineNewsletterDesign({
       subject: 'Une journée, de l’aube au crépuscule',
       previewText: 'Une journée, un appareil, aucun plan. Voici les photos que nous avons gardées.',
       heroAlt: 'La photo d’ouverture de l’essai',
-      kicker: 'ESSAI PHOTO',
       title: 'Une journée, de l’aube au crépuscule',
       intro: 'Nous avons passé une journée avec un appareil photo et sans plan. Voici les images que nous avons gardées, dans l’ordre où nous les avons prises.',
       byline: 'Photos et texte de **Prénom Nom**',
@@ -129,7 +125,6 @@ export default defineNewsletterDesign({
       subject: 'Una giornata, dalla prima all’ultima luce',
       previewText: 'Una giornata, una macchina fotografica, nessun piano. Ecco le foto che abbiamo tenuto.',
       heroAlt: 'La foto di apertura del saggio',
-      kicker: 'SAGGIO FOTOGRAFICO',
       title: 'Una giornata, dalla prima all’ultima luce',
       intro: 'Abbiamo passato una giornata con la macchina fotografica e nessun piano. Queste sono le foto che abbiamo tenuto, nell’ordine in cui le abbiamo scattate.',
       byline: 'Foto e testo di **Nome Cognome**',
@@ -148,7 +143,6 @@ export default defineNewsletterDesign({
       subject: 'Un día, de la primera luz a la última',
       previewText: 'Un día, una cámara y ningún plan. Estas son las fotos que nos quedamos.',
       heroAlt: 'La foto de apertura del ensayo',
-      kicker: 'ENSAYO FOTOGRÁFICO',
       title: 'Un día, de la primera luz a la última',
       intro: 'Pasamos un día con una cámara y sin plan. Estas son las fotos que nos quedamos, en el orden en que las hicimos.',
       byline: 'Fotos y texto de **Nombre Apellido**',
@@ -163,33 +157,30 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, w }) => {
-    type Plate = (slot: NewsletterStockSlot, alt: string, title: string, caption: string, side: 'left' | 'right') =>
+    type Plate = (slot: NewsletterStockSlot, alt: string, title: string, caption: string, flip: boolean) =>
       NewsletterAuthoredBlockInput
-    // One plate: a picture two thirds wide, its caption beside it, on whichever side the rhythm needs.
-    const plate: Plate = (slot, alt, title, caption, side) => {
-      const image = [{ type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const }]
-      const words = [
-        { type: 'Heading' as const, text: title, level: 'h3' as const, align: 'left' as const },
-        { type: 'Text' as const, text: caption, align: 'left' as const, size: 'sm' as const },
-      ]
-      return side === 'left'
-        ? { type: 'Columns', layout: 'wideLeft', valign: 'bottom', left: image, right: words }
-        : { type: 'Columns', layout: 'wideRight', valign: 'bottom', left: words, right: image }
-    }
+    // One plate: a picture two thirds wide and its caption beside it; every other plate runs right to left.
+    const plate: Plate = (slot, alt, title, caption, flip) => ({
+      type: 'Columns', layout: 'wideLeft', valign: 'bottom', flip,
+      left: [{ type: 'Picture', ...picture(slot), alt, width: 'full' }],
+      right: [
+        { type: 'Heading', text: title, level: 'h3', align: 'left' },
+        { type: 'Text', text: caption, align: 'left', size: 'sm', quiet: true },
+      ],
+    })
     const gap: NewsletterAuthoredBlockInput = { type: 'Divider', color: c.line, width: 'short', align: 'center' }
     return [
-      { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full' }] },
+      {
+        type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.intro,
+        height: 'lg', align: 'left', position: 'bottom', shade: 'dark',
+      },
+      { type: 'Text', text: w.byline, align: 'left', size: 'sm', quiet: true },
       { type: 'Spacer', height: 'sm' },
-      { type: 'Text', text: `**${w.kicker}**`, align: 'left', size: 'sm', color: c.accent },
-      { type: 'Heading', text: w.title, level: 'display', align: 'left' },
-      { type: 'Text', text: w.intro, align: 'left', size: 'lg' },
-      { type: 'Text', text: w.byline, align: 'left', size: 'sm' },
-      { type: 'Spacer', height: 'sm' },
-      plate('story-1', w.alt1, w.title1, w.caption1, 'left'), gap,
-      plate('tall-1', w.alt2, w.title2, w.caption2, 'right'), gap,
-      plate('story-2', w.alt3, w.title3, w.caption3, 'left'), gap,
-      plate('hero-2', w.alt4, w.title4, w.caption4, 'right'), gap,
-      plate('story-3', w.alt5, w.title5, w.caption5, 'left'),
+      plate('story-1', w.alt1, w.title1, w.caption1, false), gap,
+      plate('tall-1', w.alt2, w.title2, w.caption2, true), gap,
+      plate('story-2', w.alt3, w.title3, w.caption3, false), gap,
+      plate('hero-2', w.alt4, w.title4, w.caption4, true), gap,
+      plate('story-3', w.alt5, w.title5, w.caption5, false),
       { type: 'Spacer', height: 'md' },
       {
         type: 'Section', background: c.bold, padding: 'lg', blocks: [
