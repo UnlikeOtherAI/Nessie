@@ -30,13 +30,18 @@ export const WorkingHoursEditor = () => {
   const save = useSetWorkingHours()
   const [draft, setDraft] = useState<WorkingHours | null>(null)
   const [setForYou, setSetForYou] = useState(false)
+  // A refused save is said under the hours; the next one that works clears it.
+  const [failed, setFailed] = useState(false)
   const started = useRef(false)
 
   // First visit: the usual working week in this device's zone, so nobody is asked a question.
   useEffect(() => {
     if (!own.isLoaded || own.hasHours || started.current) return
     started.current = true
-    save.mutate(defaultWorkingHours(deviceTimeZone()), { onSuccess: () => setSetForYou(true) })
+    save.mutate(defaultWorkingHours(deviceTimeZone()), {
+      onError: () => setFailed(true),
+      onSuccess: () => setSetForYou(true),
+    })
   }, [own.hasHours, own.isLoaded, save])
 
   // A stored row that no longer reads as hours is shown as the usual week, for the person to save over.
@@ -53,7 +58,13 @@ export const WorkingHoursEditor = () => {
     setDraft(next)
     // A half-typed time or an end before its start waits; it is saved once it is hours again.
     if (!WorkingHoursSchema.safeParse(next).success) return
-    save.mutate(next, { onSuccess: () => setDraft((current) => (current === next ? null : current)) })
+    save.mutate(next, {
+      onError: () => setFailed(true),
+      onSuccess: () => {
+        setFailed(false)
+        setDraft((current) => (current === next ? null : current))
+      },
+    })
   }
   const setDay = (day: WorkingDay, value: WorkingHours['days'][WorkingDay]) =>
     change({ ...hours, days: { ...hours.days, [day]: value } })
@@ -108,7 +119,7 @@ export const WorkingHoursEditor = () => {
         </select>
       </label>
       {invalid ? <p className="tcal-yours-line" role="alert">{t('hours.invalid')}</p> : null}
-      {save.isError ? <p className="tcal-yours-line tcal-error" role="alert">{t('saveFailed')}</p> : null}
+      {failed ? <p className="tcal-yours-line tcal-error" role="alert">{t('saveFailed')}</p> : null}
     </div>
   )
 }

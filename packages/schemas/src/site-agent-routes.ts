@@ -63,6 +63,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/comms/dashboard",
   "/comms/tasks",
   "/comms/tasks/:taskId",
+  "/comms/calendar",
   "/comms/inbox",
   "/comms/conversations/:id",
   "/comms/conversations/:id/client",

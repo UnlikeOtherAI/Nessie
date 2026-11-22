@@ -124,7 +124,8 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
     ['top', 'inbox', 'newsletter', 'outreach', 'contacts', 'businesses', 'mailboxes'])
   assert.deepEqual(rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
     [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }],
-      ['Tasks', '/comms/tasks', { icon: 'checklist' }]])
+      ['Tasks', '/comms/tasks', { icon: 'checklist' }],
+      ['Calendar', '/comms/calendar', { icon: 'calendar' }]])
   const destinations = model.groups.flatMap((entry) => rows(model, entry.id)).map((row) => row.to)
   for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
     assert.ok(!destinations.includes(path))

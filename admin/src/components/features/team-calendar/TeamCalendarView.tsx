@@ -95,7 +95,9 @@ export const TeamCalendarView = () => {
   const [invited, setInvited] = useState<number | null>(null)
   const startMeeting = (slot: { start: Date; end: Date } | null, guests: string[] = []) => {
     // A free stretch is usually longer than the meeting: the meeting opens at its start.
-    const start = slot?.start ?? free.slots[0]?.start ?? new Date(Math.ceil(now.getTime() / (4 * QUARTER_MS)) * 4 * QUARTER_MS)
+    // With no free stretch to offer, the next full hour.
+    const nextHour = new Date(Math.ceil(now.getTime() / (4 * QUARTER_MS)) * 4 * QUARTER_MS)
+    const start = slot?.start ?? free.slots[0]?.start ?? nextHour
     setInvited(null)
     setScheduling({ start, end: new Date(start.getTime() + minutes * 60_000), guests })
   }
@@ -114,7 +116,7 @@ export const TeamCalendarView = () => {
       next.delete('guest')
       return next
     }, { replace: true, state })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the request is consumed once, when the week it needs has arrived
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- consumed once, when the week it needs has arrived
   }, [asked, week.data])
 
   const locale = i18n.language

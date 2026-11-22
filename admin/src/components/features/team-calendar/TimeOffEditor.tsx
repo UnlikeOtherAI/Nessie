@@ -20,6 +20,9 @@ export const TimeOffEditor = ({ now }: { now: Date }) => {
   const { t, i18n } = useTranslation('teamCalendar')
   const own = useOwnAvailability()
   const save = useSetTimeOff()
+  // A refused save is said under the list; the next one that works clears it.
+  const [failed, setFailed] = useState(false)
+  const saved = { onError: () => setFailed(true), onSuccess: () => setFailed(false) }
   const tomorrow = useMemo(() => addDays(startOfDay(now), 1), [now])
   const [start, setStart] = useState(() => localInputValue(tomorrow))
   const [end, setEnd] = useState(() => localInputValue(addDays(tomorrow, 1)))
@@ -42,9 +45,10 @@ export const TimeOffEditor = ({ now }: { now: Date }) => {
   const add = (event: FormEvent) => {
     event.preventDefault()
     if (!stretch || full) return
-    save.mutate(withTimeOffAdded(own.timeOff, { id: newId(), ...stretch }, now))
+    save.mutate(withTimeOffAdded(own.timeOff, { id: newId(), ...stretch }, now), saved)
   }
-  const remove = (removed: TimeOffEntry) => save.mutate(own.timeOff.filter((existing) => existing.id !== removed.id))
+  const remove = (removed: TimeOffEntry) =>
+    save.mutate(own.timeOff.filter((existing) => existing.id !== removed.id), saved)
   const rangeOf = (value: TimeOffEntry) =>
     t('timeRange', { start: format.format(new Date(value.start)), end: format.format(new Date(value.end)) })
 
@@ -84,7 +88,7 @@ export const TimeOffEditor = ({ now }: { now: Date }) => {
         </button>
       </form>
       {!stretch ? <p className="tcal-yours-line" role="alert">{t('timeOff.invalid')}</p> : null}
-      {save.isError ? <p className="tcal-yours-line tcal-error" role="alert">{t('saveFailed')}</p> : null}
+      {failed ? <p className="tcal-yours-line tcal-error" role="alert">{t('saveFailed')}</p> : null}
     </div>
   )
 }

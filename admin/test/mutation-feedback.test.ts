@@ -86,6 +86,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'family/lists/FamilyListsPage.tsx':
     'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
     + '"could not create" under the name field.',
+  'facades/team-calendar/availability-settings.ts':
+    'useSetWorkingHours and useSetTimeOff hand the scoped-setting write to their own mutation, so a refusal reaches '
+    + 'WorkingHoursEditor and TimeOffEditor, whose onError shows it under the control.',
   'facades/team-calendar/hooks.ts':
     'useSetCalendarVisibility hands the scoped-setting write to its own mutation, so a refusal reaches the caller, '
     + 'CalendarVisibilityChoice, which shows it under the control.',
