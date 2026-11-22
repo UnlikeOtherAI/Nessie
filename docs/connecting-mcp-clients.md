@@ -137,6 +137,12 @@ are named `nessie_<surface>_<verb>`:
   reads an agent you may change, with its sub-agents, as a package: its
   instructions, settings, tools, documents and checklists, and nothing it
   gathered while working.
+- **Clients translation:** Read team settings with
+  `nessie_clients_translation_settings_get`, then use the
+  [Clients translation tools](standards/clients-translation.md#mcp) to manage
+  languages and translate messages or reply drafts. Sending a translated
+  reply uses `nessie_clients_reply_send` with the translated body and
+  `translationSource` for the original text and its language tags.
 - **Outreach and templates:** `nessie_clients_outreach_list` and
   `nessie_clients_template_list` lead to drafts, batch field values, Review,
   delivery reports, reusable wording, translations and WhatsApp approval
