@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isLegacyLinkArray, recoverLegacyCardAnswer } from './legacy-card-answer.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, RunExecuteJobPayloadSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -89,7 +90,7 @@ export const reconcileParkedCard = async (prisma: PrismaClient, id: string, admi
   const card = await prisma.agentCard.findFirst({ where: { id, run: parked, resumedByRunId: null },
     select: { id: true, waitRunId: true, runId: true, resumeState: true, organizationId: true,
       agentId: true, threadId: true, channelId: true, status: true, resolvedByUserId: true, responseMessageId: true,
-      run: { select: { checkpoint: { select: { id: true } }, authorizationOrigin: true,
+      run: { select: { checkpoint: { select: { id: true, sources: true } }, authorizationOrigin: true,
         triggerMessageId: true, principalUserId: true, cancelRequestedAt: true } },
     },
   })
@@ -102,6 +103,15 @@ export const reconcileParkedCard = async (prisma: PrismaClient, id: string, admi
     : await legacyWaitState(prisma, card, checkpointId)
   if (!state) return
   const shouldResume = answered && card.run.cancelRequestedAt === null
+  // This is a disjoint format check, before narrative admission. An authorization
+  // refusal or a malformed versioned envelope can never select the fresh-answer path.
+  if (shouldResume && !card.waitRunId && isLegacyLinkArray(card.run.checkpoint.sources)
+    && card.resolvedByUserId && card.responseMessageId) {
+    await recoverLegacyCardAnswer(prisma, { id, runId: card.runId, checkpointId, agentId: card.agentId,
+      channelId: card.channelId, threadId: card.threadId, organizationId: card.organizationId,
+      userId: card.resolvedByUserId, responseMessageId: card.responseMessageId }, admission)
+    return
+  }
   const reader = shouldResume
     ? await prepareNarrativeReader(prisma, { id: card.runId }, { actor: state.actorContext, admission })
     : undefined
