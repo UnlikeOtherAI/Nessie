@@ -204,8 +204,11 @@ test('words over a picture are checked against the least helpful picture there c
   const hero = (settings: Record<string, unknown>) => found([leaf('Hero', settings)])
   assert.deepEqual(hero({ shade: 'dark' }), [])
   assert.deepEqual(hero({ shade: 'light' }), [])
-  // A light veil leaves a white picture showing: the words over it are not yet easy to read.
-  assert.deepEqual(hero({ shade: 'dark', strength: 'sm' }), ['x:heading', 'x:text'])
+  // The lightest veil carries a headline over a white picture; a line of body text over it is not yet easy to read.
+  assert.deepEqual(hero({ shade: 'dark', strength: 'sm' }), ['x:text'])
+  // A veil that follows where the Hero sits reads on a light email and inside a dark band.
+  assert.deepEqual(hero({ shade: 'auto' }), [])
+  assert.deepEqual(found([band('#111827', [leaf('Hero', { shade: 'auto' })])]), [])
   assert.deepEqual(hero({ shade: 'light', strength: 'sm' }), ['x:text'])
   assert.deepEqual(hero({ shade: 'dark', strength: 'sm', heading: '', text: '' }), [])
 })

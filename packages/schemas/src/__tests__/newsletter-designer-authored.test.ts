@@ -13,7 +13,7 @@ import {
   type NewsletterDesignerContext,
 } from '../newsletter-designer.js'
 import type { NewsletterDesignerState } from '../newsletter-designer-operations.js'
-import { NEWSLETTER_DESIGNER_TOOLS } from '../newsletter-designer-tools.js'
+import { NEWSLETTER_DESIGNER_BLOCK_REFERENCE, NEWSLETTER_DESIGNER_TOOLS } from '../newsletter-designer-tools.js'
 import {
   NEWSLETTER_BADGE_SHAPES,
   NEWSLETTER_BLOCK_TYPES,
@@ -191,31 +191,28 @@ type Declared = { properties: Record<string, Property & { items?: Declared }> }
 const parametersOf = (name: string) =>
   (NEWSLETTER_DESIGNER_TOOLS.find((tool) => tool.function.name === name)?.function.parameters as unknown as Declared)
 
-test('the tools offer every kind and every setting the contract has, and nothing it has not', () => {
+test('the tools declare a block once and write every kind and setting in one reference', () => {
   const { block } = parametersOf('email_insert_block').properties as unknown as { block: Declared }
-  const update = parametersOf('email_update_block').properties
   assert.deepEqual(block.properties['type']?.enum, [...NEWSLETTER_BLOCK_TYPES])
+  // A block's settings are not declared again at every depth of every tool: that cost a request 97,000 tokens.
+  assert.deepEqual(Object.keys(block.properties).sort(), ['blocks', 'type', ...NEWSLETTER_COLUMN_SIDES].sort())
+  assert.deepEqual(Object.keys(parametersOf('email_update_block').properties), ['id'])
+  assert.ok(JSON.stringify(NEWSLETTER_DESIGNER_TOOLS).length < 20_000)
+  // They are written once, in words, and offered with email_set.
+  assert.equal(parametersOf('email_set').properties['blocks']?.description, NEWSLETTER_DESIGNER_BLOCK_REFERENCE)
+  const lines = NEWSLETTER_DESIGNER_BLOCK_REFERENCE.split('\n')
+  const lineOf = (type: string) => lines.find((line) => line.startsWith(`- ${type}: `)) ?? assert.fail(`${type} is not listed`)
   for (const type of NEWSLETTER_BLOCK_TYPES) {
+    const settings = lineOf(type).slice(`- ${type}: `.length)
     for (const setting of Object.keys(NEWSLETTER_AUTHORED_SETTINGS[type])) {
-      assert.ok(block.properties[setting], `${type}.${setting} is offered on a new block`)
-      assert.ok(update[setting], `${type}.${setting} is offered to change`)
+      assert.match(settings, new RegExp(`(^|, )${setting}( [(\\[{]|,|$)`), `${type}.${setting} is in the reference`)
     }
   }
-  const settings = new Set(NEWSLETTER_BLOCK_TYPES.flatMap((type) => Object.keys(NEWSLETTER_AUTHORED_SETTINGS[type])))
-  assert.deepEqual(Object.keys(block.properties).filter((key) => !settings.has(key)).sort(),
-    ['blocks', 'type', ...NEWSLETTER_COLUMN_SIDES].sort())
-  assert.deepEqual(Object.keys(update).filter((key) => !settings.has(key)), ['id'])
-  // One name is one setting, its choices every kind's that has it.
-  assert.deepEqual(block.properties['shape']?.enum, [...NEWSLETTER_SECTION_SHAPES, ...NEWSLETTER_BADGE_SHAPES])
-  for (const industry of NEWSLETTER_STOCK_INDUSTRIES) assert.ok(block.properties['stockId']?.description?.includes(industry))
-  // What each place may hold: a column single blocks and Cards, a Card single blocks, a Section no Section.
-  const inSection = block.properties['blocks']?.items as Declared
-  const inColumn = block.properties['left']?.items as Declared
-  const inCard = inColumn.properties['blocks']?.items as Declared
+  // A choice is written with its own values for the kind that has it.
+  assert.ok(lineOf('Section').includes(`shape (${NEWSLETTER_SECTION_SHAPES.join('|')})`))
+  assert.ok(lineOf('Badge').includes(`shape (${NEWSLETTER_BADGE_SHAPES.join('|')})`))
+  for (const industry of NEWSLETTER_STOCK_INDUSTRIES) assert.ok(NEWSLETTER_DESIGNER_BLOCK_REFERENCE.includes(industry))
+  for (const side of NEWSLETTER_COLUMN_SIDES) assert.ok(block.properties[side], side)
   const leaves = NEWSLETTER_BLOCK_TYPES.filter((type) => !['Section', 'Columns', 'Card'].includes(type))
-  assert.deepEqual(inSection.properties['type']?.enum, [...leaves, 'Card', 'Columns'])
-  assert.deepEqual(inColumn.properties['type']?.enum, [...leaves, 'Card'])
-  assert.deepEqual(inCard.properties['type']?.enum, leaves)
-  for (const side of NEWSLETTER_COLUMN_SIDES) assert.ok(inSection.properties[side], side)
   assert.ok(NEWSLETTER_ELEMENT_TYPES.every((type) => leaves.includes(type)))
 })

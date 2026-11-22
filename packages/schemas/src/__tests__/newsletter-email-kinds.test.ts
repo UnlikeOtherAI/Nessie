@@ -238,7 +238,11 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
       items: [item('Kenya', 'food/item-5', 'https://acme.test/ke'), item('Peru', 'food/item-6', 'https://acme.test/pe')],
       perRow: 3, phone: 'pair',
     }) },
-    html: [/(<td class="nl-col-pair" width="33\.33%"[^>]*>.*){3}/s, />Kenya<\/div>.*>Peru<\/div>/s],
+    // Three across: three cells of one width with a gap cell between each, the third left empty.
+    html: [
+      /<td class="nl-col-pair" width="([\d.]+%)".*<td class="nl-gap-none".*<td class="nl-col-pair" width="\1".*<td class="nl-col-pair" width="\1"/s,
+      />Kenya<\/div>.*>Peru<\/div>/s,
+    ],
     text: ['Kenya: 12', 'Kenya beans', 'Buy: https://acme.test/ke#counted', 'Peru: 12', 'Peru beans', 'Buy: https://acme.test/pe#counted'],
   },
 }

@@ -9,7 +9,7 @@ import {
   runNewsletterDesignerCall,
   type NewsletterDesignerContext,
 } from '../newsletter-designer.js'
-import { NEWSLETTER_DESIGNER_TOOLS } from '../newsletter-designer-tools.js'
+import { NEWSLETTER_DESIGNER_BLOCK_REFERENCE, NEWSLETTER_DESIGNER_TOOLS } from '../newsletter-designer-tools.js'
 import {
   NewsletterDesignerOperationSchema,
   applyNewsletterDesignerOperation,
@@ -97,11 +97,14 @@ test('the tools are the seven of the vocabulary, with the contract\'s own lists'
   type Declared = { block: { properties: Record<string, { enum?: string[] }> } }
   const { block } = insert?.function.parameters.properties as Declared
   assert.deepEqual(block.properties['type']?.enum, [...NEWSLETTER_BLOCK_TYPES])
-  assert.deepEqual(block.properties['align']?.enum, [...NEWSLETTER_ALIGNS])
-  assert.deepEqual(block.properties['size']?.enum, [...NEWSLETTER_SIZES])
-  // One setting is one property, its choices every kind's that has it: a Columns block's, a Person's, a Gallery's.
-  assert.deepEqual(block.properties['layout']?.enum,
-    [...NEWSLETTER_COLUMN_LAYOUTS, ...NEWSLETTER_SIDE_LAYOUTS, ...NEWSLETTER_GALLERY_LAYOUTS])
+  // A setting's choices are written in the block reference, for each kind that has it, with the contract's own lists.
+  const lineOf = (type: string) => NEWSLETTER_DESIGNER_BLOCK_REFERENCE.split('\n')
+    .find((line) => line.startsWith(`- ${type}: `)) ?? ''
+  assert.ok(lineOf('Heading').includes(`align (${NEWSLETTER_ALIGNS.join('|')})`))
+  assert.ok(lineOf('Logo').includes(`size (${NEWSLETTER_SIZES.join('|')})`))
+  assert.ok(lineOf('Columns').includes(`layout (${NEWSLETTER_COLUMN_LAYOUTS.join('|')})`))
+  assert.ok(lineOf('Person').includes(`layout (${NEWSLETTER_SIDE_LAYOUTS.join('|')})`))
+  assert.ok(lineOf('Gallery').includes(`layout (${NEWSLETTER_GALLERY_LAYOUTS.join('|')})`))
   assert.equal(run('email_delete_everything', {}).ok, false)
   assert.match(refused('email_delete_everything', {}), /There is no tool "email_delete_everything"\. The tools are: email_set, /)
 })
@@ -356,4 +359,15 @@ test('a request carries the conversation, the email and what the canvas could no
   assert.ok(!NewsletterDesignerChatRequestSchema.safeParse({ ...parsed, document: { content: [] } }).success)
   assert.ok(!NewsletterDesignerChatRequestSchema.safeParse({ ...parsed, pictures: [{ id: 'not-a-uuid', name: 'x' }] }).success)
   assert.ok(!NewsletterDesignerChatRequestSchema.safeParse({ ...parsed, campaignId: LISTED }).success)
+})
+
+test('a change that makes words hard to read says so to the model that made it, and only then', () => {
+  // Pale yellow words on the email's white card.
+  const first = made('email_update_block', { id: 'title', color: '#fde68a' })
+  assert.match(first.note, /Hard to read now[\s\S]*- title: its heading is #fde68a on #[0-9a-f]{6}, \d\.\d:1 where 3:1 is needed/)
+  // The next change does not bring it up again: the email already had it.
+  const next = made('email_update_block', { id: 'cta', label: 'Shop now' }, first.state)
+  assert.doesNotMatch(next.note, /Hard to read/)
+  // A change that reads well says nothing of it.
+  assert.doesNotMatch(made('email_update_block', { id: 'title', color: '#111827' }).note, /Hard to read/)
 })
