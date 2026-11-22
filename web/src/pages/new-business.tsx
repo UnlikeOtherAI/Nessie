@@ -5,21 +5,21 @@
 // pair: the same work step by step, for the people who will run it. This page
 // links to it under the five steps, and the article opens with the way back.
 //
+// Each part has a picture: a drawing under the title and on each example
+// market (no words in them, so they serve every language), and three charts
+// drawn in code so their labels are translated: who gets followed, the steps as
+// a funnel, and the three weeks before the example meeting.
+//
 // The words are the `newBusiness` catalog; the sentence under the title is the
 // page's registry copy. Icons, addresses and the example's names stay here.
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import {
   faArrowRight,
-  faBeerMugEmpty,
   faBolt,
   faBuilding,
   faCommentSms,
-  faCompassDrafting,
   faEnvelope,
   faFileContract,
-  faFlask,
-  faGears,
-  faIndustry,
   faPhone,
   faShareNodes,
   type IconDefinition,
@@ -33,6 +33,8 @@ import { useCopy, type Catalogs } from '../i18n/catalog'
 import { emailTag, linkTags } from '../i18n/link-tags'
 import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
+import { Coverage } from './new-business/coverage'
+import { Funnel } from './new-business/funnel'
 import { Handover } from './new-business/handover'
 
 type Copy = Catalogs['newBusiness']
@@ -59,14 +61,11 @@ const comingChannels: Channel[] = [
   { icon: faPhone, key: 'calls' },
 ]
 
-/** The example markets; the last card is the reader's own and opens the contact form. */
-const cases: { icon: IconDefinition; key: Exclude<keyof Copy['cases']['items'], 'yours'> }[] = [
-  { icon: faIndustry, key: 'tenders' },
-  { icon: faBeerMugEmpty, key: 'brewery' },
-  { icon: faCompassDrafting, key: 'architects' },
-  { icon: faFlask, key: 'chemicals' },
-  { icon: faGears, key: 'metal' },
-]
+/** The example markets, each with its picture; the last card is the reader's own and opens the contact form. */
+const cases: Exclude<keyof Copy['cases']['items'], 'yours'>[] = ['tenders', 'brewery', 'architects', 'chemicals', 'metal']
+
+/** Drawn for this page in the site's colours, with no words in them, so one picture serves every language. */
+const art = (name: string) => `/media/new-business/${name}.webp`
 
 const Channels = ({ copy }: { copy: Copy['how']['channels'] }) => {
   const chips = (list: Channel[], soon: boolean) => list.map(({ icon, key }) => (
@@ -102,11 +101,17 @@ export const NewBusinessPage = () => {
         </div>
       </section>
 
+      {/* Many buyers watched, one meeting won: the headline as a picture. */}
+      <div className="n-container">
+        <img alt="" className="n-nb-hero-art" fetchPriority="high" height={696} src={art('hero')} width={1536} />
+      </div>
+
       <section className="n-nb-section" id="why">
         <div className="n-container">
           <p className="n-kicker">{copy.why.kicker}</p>
           <h2 className="n-h2">{copy.why.title}</h2>
           <p className="n-lede">{copy.why.text}</p>
+          <Coverage />
           <ul className="n-nb-points">
             {points.map(({ icon, key }) => (
               <li className="n-nb-point" key={key}>
@@ -124,15 +129,7 @@ export const NewBusinessPage = () => {
           <p className="n-kicker">{copy.how.kicker}</p>
           <h2 className="n-h2">{copy.how.title}</h2>
           <p className="n-lede">{copy.how.text}</p>
-          <ol className="n-nb-steps">
-            {copy.how.steps.map((step, i) => (
-              <li className="n-nb-step" key={step.title}>
-                <span aria-hidden="true" className="n-nb-step-num">{i + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
+          <Funnel />
           <Channels copy={copy.how.channels} />
           {/* Where "how exactly?" is asked: the Sales department article is the same work, step by step. */}
           <p className="n-nb-detail">
@@ -170,9 +167,9 @@ export const NewBusinessPage = () => {
           <h2 className="n-h2">{copy.cases.title}</h2>
           <p className="n-lede">{copy.cases.text}</p>
           <ul className="n-nb-cases">
-            {cases.map(({ icon, key }) => (
+            {cases.map((key) => (
               <li className="n-nb-case" key={key}>
-                <span aria-hidden="true" className="n-nb-icon"><FontAwesomeIcon icon={icon} /></span>
+                <img alt="" className="n-nb-case-art" height={432} loading="lazy" src={art(key)} width={768} />
                 <h3>{copy.cases.items[key].title}</h3>
                 <p>{copy.cases.items[key].text}</p>
               </li>

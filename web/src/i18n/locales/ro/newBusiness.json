@@ -12,6 +12,19 @@
     "kicker": "De ce funcționează",
     "title": "Ce nicio echipă de vânzări nu are timp să facă.",
     "text": "Un vânzător bun poate urmări cum trebuie câteva zeci de cumpărători. Agenții noștri îi urmăresc pe toți, în fiecare zi, și nu uită niciodată să răspundă.",
+    "chart": {
+      "person": {
+        "title": "Un vânzător",
+        "text": "Câteva zeci de cumpărători, urmăriți cum trebuie"
+      },
+      "agents": {
+        "title": "Agenții noștri",
+        "text": "Fiecare cumpărător, în fiecare zi"
+      },
+      "followed": "Urmăriți",
+      "missed": "Neurmăriți",
+      "note": "Fiecare punct este un cumpărător de pe piața dvs."
+    },
     "points": {
       "tenders": {
         "title": "Fiecare licitație, în ziua publicării",
@@ -33,22 +46,27 @@
     "text": "Un agent este un vânzător AI cu propria adresă de e-mail și propriul număr de telefon. Noi configurăm agenții și îi conducem împreună cu echipa dvs. de vânzări.",
     "steps": [
       {
+        "stage": "Toată piața dvs.",
         "title": "Dvs. alegeți piața",
         "text": "Spuneți-ne ce vindeți și cine cumpără. Alegem împreună țările, cumpărătorii și portalurile de licitații de urmărit."
       },
       {
+        "stage": "Tot ce e nou, în fiecare zi",
         "title": "Agenții o urmăresc",
         "text": "În fiecare zi citesc licitațiile noi, solicitările și știrile de la fiecare cumpărător de pe lista dvs."
       },
       {
+        "stage": "Oportunitățile potrivite",
         "title": "Găsesc calea de intrare",
         "text": "Pentru fiecare oportunitate, stabilesc cine decide, ce s-a cumpărat înainte și abordarea cu cele mai mari șanse de răspuns."
       },
       {
+        "stage": "Cumpărători în discuție",
         "title": "Iau legătura",
         "text": "Prin e-mail, SMS și rețele sociale, cu un mesaj de început aprobat de dvs. Fiecare răspuns primește replică, iar când nimeni nu răspunde, agentul scrie din nou."
       },
       {
+        "stage": "O întâlnire în agenda dvs.",
         "title": "Dvs. primiți întâlnirea",
         "text": "Când un cumpărător este gata să discute, agentul programează întâlnirea cu vânzătorul dvs. și scrie nota de pregătire."
       }
@@ -103,6 +121,21 @@
         }
       ],
       "source": "Scrisă de agent pe baza întregii conversații și a propriei cercetări."
+    },
+    "timeline": {
+      "title": "Cum s-a încălzit clientul potențial",
+      "span": "Trei săptămâni",
+      "weeks": [
+        "Săptămâna 1",
+        "Săptămâna 2",
+        "Săptămâna 3"
+      ],
+      "legend": {
+        "email": "E-mail de la agent",
+        "text": "SMS de la agent",
+        "reply": "Răspuns de la cumpărător",
+        "meeting": "Întâlnire programată"
+      }
     },
     "after": "Vânzătorul dvs. face partea pe care o poate face doar o persoană: întâlnirea."
   },

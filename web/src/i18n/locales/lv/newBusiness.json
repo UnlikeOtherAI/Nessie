@@ -12,6 +12,19 @@
     "kicker": "Kāpēc tas darbojas",
     "title": "Tas, kam pārdošanas komandai nepietiek laika.",
     "text": "Labs pārdevējs var kārtīgi sekot dažiem desmitiem pircēju. Mūsu aģenti seko visiem, katru dienu, un nekad neaizmirst atbildēt.",
+    "chart": {
+      "person": {
+        "title": "Viens pārdevējs",
+        "text": "Daži desmiti pircēju, kam pievērsta pienācīga uzmanība"
+      },
+      "agents": {
+        "title": "Mūsu aģenti",
+        "text": "Katrs pircējs, katru dienu"
+      },
+      "followed": "Apkalpoti",
+      "missed": "Neapkalpoti",
+      "note": "Katrs punkts ir viens pircējs jūsu tirgū."
+    },
     "points": {
       "tenders": {
         "title": "Katrs konkurss tā publicēšanas dienā",
@@ -33,22 +46,27 @@
     "text": "Aģents ir MI pārdevējs ar savu e-pasta adresi un tālruņa numuru. Aģentus mēs iestatām un vadām kopā ar jūsu pārdošanas komandu.",
     "steps": [
       {
+        "stage": "Viss jūsu tirgus",
         "title": "Jūs nosaucat tirgu",
         "text": "Pastāstiet, ko pārdodat un kas to pērk. Kopā izvēlamies valstis, pircējus un konkursu portālus, ko vērot."
       },
       {
+        "stage": "Viss jaunais, katru dienu",
         "title": "Aģenti to vēro",
         "text": "Katru dienu tie lasa jaunos konkursus, pieprasījumus un ziņas par katru pircēju jūsu sarakstā."
       },
       {
+        "stage": "Piemērotās iespējas",
         "title": "Atrod ceļu pie pircēja",
         "text": "Katrai iespējai noskaidro, kurš lemj, ko pirka iepriekš un kāda pieeja visdrīzāk saņems atbildi."
       },
       {
+        "stage": "Pircēji sarunā",
         "title": "Sazinās ar pircēju",
         "text": "Pa e-pastu, ar īsziņām un sociālajos tīklos, sākot ar jūsu apstiprinātu ziņu. Uz katru atbildi atbild, ja atbildes nav, raksta vēlreiz."
       },
       {
+        "stage": "Tikšanās jūsu kalendārā",
         "title": "Jūs saņemat tikšanos",
         "text": "Kad pircējs ir gatavs sarunai, aģents vienojas par tikšanos ar jūsu pārdevēju un uzraksta kopsavilkumu."
       }
@@ -103,6 +121,21 @@
         }
       ],
       "source": "Uzrakstījis aģents, pamatojoties uz visu sarunu un savu izpēti."
+    },
+    "timeline": {
+      "title": "Kā potenciālais klients sasila",
+      "span": "Trīs nedēļas",
+      "weeks": [
+        "1. nedēļa",
+        "2. nedēļa",
+        "3. nedēļa"
+      ],
+      "legend": {
+        "email": "E-pasts no aģenta",
+        "text": "Īsziņa no aģenta",
+        "reply": "Pircēja atbilde",
+        "meeting": "Tikšanās ieplānota"
+      }
     },
     "after": "Jūsu pārdevējs veic to, ko var tikai cilvēks: tikšanos."
   },

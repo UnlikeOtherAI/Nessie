@@ -12,6 +12,19 @@
     "kicker": "Mengapa ini berhasil",
     "title": "Yang tidak sempat dikerjakan tim penjualan mana pun.",
     "text": "Seorang tenaga penjualan yang baik bisa mengikuti beberapa lusin pembeli dengan baik. Agen kami mengikuti semuanya, setiap hari, dan tidak pernah lupa membalas.",
+    "chart": {
+      "person": {
+        "title": "Satu tenaga penjualan",
+        "text": "Beberapa lusin pembeli, diikuti dengan baik"
+      },
+      "agents": {
+        "title": "Agen kami",
+        "text": "Setiap pembeli, setiap hari"
+      },
+      "followed": "Ditangani",
+      "missed": "Tidak ditangani",
+      "note": "Setiap titik adalah satu pembeli di pasar Anda."
+    },
     "points": {
       "tenders": {
         "title": "Setiap tender, pada hari diterbitkan",
@@ -33,22 +46,27 @@
     "text": "Agen adalah tenaga penjualan AI dengan alamat email dan nomor telepon sendiri. Kami menyiapkan agen dan menjalankannya bersama tim penjualan Anda.",
     "steps": [
       {
+        "stage": "Seluruh pasar Anda",
         "title": "Anda menentukan pasarnya",
         "text": "Beri tahu kami apa yang Anda jual dan siapa pembelinya. Bersama Anda, kami memilih negara, pembeli, dan portal tender yang dipantau."
       },
       {
+        "stage": "Semua yang baru, setiap hari",
         "title": "Agen memantaunya",
         "text": "Setiap hari mereka membaca tender baru, permintaan masuk, dan kabar dari setiap pembeli di daftar Anda."
       },
       {
+        "stage": "Peluang yang cocok",
         "title": "Mereka mencari jalan masuk",
         "text": "Untuk setiap peluang, mereka mencari tahu siapa pengambil keputusan, apa yang pernah dibeli, dan pendekatan yang paling mungkin mendapat balasan."
       },
       {
+        "stage": "Pembeli dalam percakapan",
         "title": "Mereka menghubungi",
         "text": "Lewat email, SMS, dan media sosial, dibuka dengan pesan yang sudah Anda setujui. Setiap balasan dijawab, dan jika pembeli diam, agen menulis lagi."
       },
       {
+        "stage": "Pertemuan di kalender Anda",
         "title": "Anda mendapat pertemuan",
         "text": "Ketika pembeli siap berbicara, agen menjadwalkan pertemuan dengan tenaga penjualan Anda dan menulis brief-nya."
       }
@@ -103,6 +121,21 @@
         }
       ],
       "source": "Ditulis oleh agen dari seluruh percakapan dan riset yang dilakukannya sendiri."
+    },
+    "timeline": {
+      "title": "Bagaimana calon pelanggan jadi hangat",
+      "span": "Tiga minggu",
+      "weeks": [
+        "Minggu 1",
+        "Minggu 2",
+        "Minggu 3"
+      ],
+      "legend": {
+        "email": "Email dari agen",
+        "text": "SMS dari agen",
+        "reply": "Balasan dari pembeli",
+        "meeting": "Pertemuan terjadwal"
+      }
     },
     "after": "Tenaga penjualan Anda mengerjakan bagian yang hanya bisa dilakukan manusia: pertemuan."
   },

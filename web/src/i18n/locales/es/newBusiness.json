@@ -12,6 +12,19 @@
     "kicker": "Por qué funciona",
     "title": "Aquello para lo que ningún equipo comercial tiene tiempo.",
     "text": "Un buen comercial puede seguir bien a unas pocas docenas de compradores. Nuestros agentes siguen a todos, cada día, y nunca olvidan responder.",
+    "chart": {
+      "person": {
+        "title": "Un comercial",
+        "text": "Unas pocas docenas de compradores, bien atendidos"
+      },
+      "agents": {
+        "title": "Nuestros agentes",
+        "text": "Todos los compradores, cada día"
+      },
+      "followed": "Atendidos",
+      "missed": "Sin atender",
+      "note": "Cada punto es un comprador de tu mercado."
+    },
     "points": {
       "tenders": {
         "title": "Cada licitación, el día que se publica",
@@ -33,22 +46,27 @@
     "text": "Un agente es un comercial con IA que tiene su propio correo electrónico y su propio número de teléfono. Nosotros configuramos los agentes y los gestionamos con tu equipo comercial.",
     "steps": [
       {
+        "stage": "Todo tu mercado",
         "title": "Tú indicas el mercado",
         "text": "Cuéntanos qué vendes y quién lo compra. Juntos elegimos los países, los compradores y los portales de licitaciones que vigilar."
       },
       {
+        "stage": "Todo lo nuevo, cada día",
         "title": "Los agentes lo vigilan",
         "text": "Cada día leen las nuevas licitaciones, las consultas y las noticias de cada comprador de tu lista."
       },
       {
+        "stage": "Las oportunidades que encajan",
         "title": "Encuentran la vía de entrada",
         "text": "En cada oportunidad averiguan quién decide, qué se ha comprado antes y qué enfoque tiene más probabilidades de obtener respuesta."
       },
       {
+        "stage": "Compradores en conversación",
         "title": "Contactan",
         "text": "Por correo, SMS y redes sociales, empezando con un mensaje que tú has aprobado. Cada respuesta se contesta y, si un comprador no responde, se le vuelve a escribir."
       },
       {
+        "stage": "Una reunión en tu agenda",
         "title": "Tú recibes la reunión",
         "text": "Cuando un comprador está dispuesto a hablar, el agente concierta la reunión con tu comercial y redacta el informe."
       }
@@ -103,6 +121,21 @@
         }
       ],
       "source": "Redactado por el agente a partir de toda la conversación y de su propia investigación."
+    },
+    "timeline": {
+      "title": "Cómo se calentó el cliente potencial",
+      "span": "Tres semanas",
+      "weeks": [
+        "Semana 1",
+        "Semana 2",
+        "Semana 3"
+      ],
+      "legend": {
+        "email": "Correo del agente",
+        "text": "SMS del agente",
+        "reply": "Respuesta del comprador",
+        "meeting": "Reunión reservada"
+      }
     },
     "after": "Tu comercial hace lo que solo puede hacer una persona: la reunión."
   },
