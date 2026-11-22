@@ -5,6 +5,7 @@ import { attributionFromActorContext } from '@nessie/runtime';
 import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
 import { getQueryEmbedding } from '../services/search-query-embedding.js';
+import { searchKnowledgePagesByKeyword } from '../services/knowledge-keyword-search.js'
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
 
@@ -130,30 +131,13 @@ export const registerKnowledgePageReadRoutes = (
       )
     }
 
-    const result = await provider.searchPages({
-      ...body,
-      organizationId,
-      projectId,
-      viewer,
-      disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
-    })
+    const result = await searchKnowledgePagesByKeyword(access, actorContext, viewer, body)
     // `total` omitted: this is the same free-text search endpoint's keyword
     // fallback (ranked search per the pagination contract) — its matching
     // predicate lives in the provider's raw SQL (native-search.ts), so a
     // separate count would either fork that WHERE clause or drift from it.
-    const readablePages = new Map((await filterReadablePages(
-      viewer,
-      result.data.map((hit) => hit.page),
-      true,
-    )).map((page) => [page.id, page]))
     return createApiResponse(
-      result.data.flatMap((hit) => {
-        const page = readablePages.get(hit.page.id)
-        if (!page) return []
-        return [{ page: attachPageEnvelope(page, decision),
-          snippet: page.publishedReadOnly ? htmlToPlainText(page.publishedVersion?.body ?? '').slice(0, 280) : hit.snippet,
-        }]
-      }),
+      result.data.map(({ page, snippet }) => ({ page: attachPageEnvelope(page, decision), snippet })),
       toKnowledgePaginationMeta(result.meta),
     )
   })

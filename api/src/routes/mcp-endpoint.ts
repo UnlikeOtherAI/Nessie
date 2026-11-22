@@ -16,6 +16,7 @@ import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
+import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
 import { getTask } from '../services/tasks.js'
 import type { KnowledgeAccess, McpToolContext } from '../mcp/tool-context.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
@@ -151,6 +152,7 @@ export const registerMcpEndpointRoutes = (
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },

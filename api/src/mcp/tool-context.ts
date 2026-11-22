@@ -50,6 +50,7 @@ export type McpToolContext = {
     agents: { id: string; name: string }[]
   }>
   personDisplays?: LivePersonDisplayResolver
+  adminOrigin?: string | null
   actorContext: AuthorizedActionContext
   requestMetadata?: { ip: string; userAgent?: string }
   /**
@@ -80,7 +81,7 @@ export type McpToolContext = {
     prisma: PrismaClient,
     actorContext: AuthorizedActionContext,
     resourceType: 'knowledge_page' | 'knowledge_space',
-    action: 'view' | 'read' | 'create' | 'edit' | 'approve',
+    action: 'view' | 'read' | 'search' | 'create' | 'edit' | 'approve',
   ) => Promise<{ allowed: boolean; reasonCode: string }>
   /**
    * The process's one file service — the chokepoint every stored byte goes
@@ -159,6 +160,7 @@ export type KnowledgeAccess = {
   filterReadablePages: (
     viewer: SpaceViewer,
     pages: readonly KnowledgePageRecord[],
+    publishedProjection?: boolean,
   ) => Promise<KnowledgePageRecord[]>
   provider: KnowledgeProvider
 }

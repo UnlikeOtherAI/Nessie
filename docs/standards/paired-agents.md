@@ -385,6 +385,10 @@ conversation note, claim and update routes and tools share
 - Paired clients can review and act on [message CRM suggestions](clients-crm-message-suggestions.md#mcp)
   and run [Add contacts imports](comms-contact-lists.md#mcp). The person opens
   the provider address for Mailchimp or LinkedIn sign-in.
+- Paired agents can manage [sales stages](clients-outbox.md#mcp), read the
+  [Clients dashboard](clients-dashboard.md#mcp) and draft
+  [saved replies](clients-saved-replies.md#mcp) in the selected team. A person
+  publishes each saved reply.
 - Which agents work a channel follows the channel page's Agents section and
   the agent's Access tab: `nessie_clients_channel_agents_list` (`clients_read`)
   reads a channel's agents, their roles and instructions;
