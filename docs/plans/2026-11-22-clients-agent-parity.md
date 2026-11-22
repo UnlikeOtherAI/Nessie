@@ -168,6 +168,39 @@ linking there. Test databases for D onward are on `127.0.0.1:55434`.
 | M1 SMS numbers: applications and purchase | `feat/clients-parity-m1-sms-apply` | `parity_m1`, 5730/5731 | Status, directory, countries, eligibility, register lookup, inventory and prices; applications (start, save, business and address, requirements, regulatory document upload by base64, submit, refresh, cancel, start identity verification); choose and purchase a number (returns the checkout address), payment status, continue, cancel payment. | none |
 | M2 SMS numbers: running a number | `feat/clients-parity-m2-sms-run` | `parity_m2`, 5740/5741 | Name and settings, pause, release, routing, messaging, destinations; answering agent for texts and calls; personal owner; prepaid set-aside, check, reconcile; Inbox access; calls (place, end, transfer, history, usage) under `clients_send`. | none |
 
+## Tool sections — so a connected app's context stays small
+
+With this work the paired server registers about 390 tools. Listing all of
+them, with their schemas, in every client's tool list would fill an agent's
+context before it starts. The endpoint is stateless (a server per request, no
+MCP session), so tools cannot be switched on per session with
+`notifications/tools/list_changed`. Instead:
+
+- `tools/list` returns six tools: `nessie_team_list`,
+  `nessie_tool_section_list` (each section: id, title, one-line summary, its
+  tool names and titles), `nessie_tool_section_get` (one section, or named
+  tools: each tool's name, title, effect, description and JSON input schema),
+  and three runners split by effect — `nessie_tool_run_read`
+  (`readOnlyHint`), `nessie_tool_run_write` and `nessie_tool_run_delete`
+  (`destructiveHint`). A runner takes `{ name, arguments }` and runs that tool
+  through the same path a direct call takes (team selection, scope check,
+  typed refusals, image results); it refuses a tool of another effect and an
+  unknown name. The client's approval prompt therefore still separates
+  reading, changing and deleting.
+- Every tool stays registered, so `tools/call` by a tool's own name keeps
+  working for scripts and tests; only the listing changes.
+- Every tool belongs to exactly one section, declared where its tool group is
+  registered (one place); a test fails when a tool has none. Sections:
+  Projects and tickets, Documents, Tables, Agents, Coding sessions, Website,
+  Clients · Inbox, Clients · Outbox and email, Clients · People and CRM,
+  Clients · Campaigns (outreach, newsletters, forms), Clients · Channels,
+  Clients · Phone (SMS numbers, calls, telephone).
+- The server instructions explain the sections in a few lines and name the
+  starting tools.
+- Docs: [paired agents](../standards/paired-agents.md) gets a "Tool sections"
+  part; [connecting MCP clients](../connecting-mcp-clients.md) says what an app
+  sees; AGENTS.md's paired-agent signpost names the sections.
+
 ## Orchestrator
 
 - Integration, release note `admin/release-notes/2026/11/2026-11-22-clients-agent-parity.json`,
