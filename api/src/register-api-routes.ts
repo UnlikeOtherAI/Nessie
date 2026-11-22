@@ -72,6 +72,7 @@ import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js
 import { commsLifecycleReaderFor, commsStagesReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
+import { createCommsTranslationActions } from './services/comms/translation-actions.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
 import { registerCommsConversationTicketRoutes } from './routes/comms/conversation-tickets.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
@@ -300,7 +301,8 @@ export const registerApiRoutes = (
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
   registerCommsContactAgentRoute(app, deps)
-  registerCommsTranslationRoutes(app, deps)
+  const translation = createCommsTranslationActions(deps, app.log)
+  registerCommsTranslationRoutes(app, deps, translation)
   registerCommsConversationTicketRoutes(app, deps)
   registerCommsNewsletterRoutes(app, deps)
   registerNewsletterPublicRoutes(app, deps)
@@ -353,7 +355,7 @@ export const registerApiRoutes = (
   // After the Clients runtimes, which its Clients tools share with the routes above.
   registerMcpEndpointRoutes(app, deps, spreadsheetContext,
     createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
-      logger: app.log, whatsapp: whatsappTemplates }))
+      logger: app.log, translation, whatsapp: whatsappTemplates }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
   registerOutreachWhatsAppTemplateRoutes(app, deps, whatsappTemplates)
