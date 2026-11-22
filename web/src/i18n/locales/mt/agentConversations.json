@@ -136,10 +136,11 @@
   "results": {
     "title": "Uża r-riżultati fil-konversazzjoni",
     "items": [
-      "Fil-lista tal-biljetti agħżel <strong>Qabbel il-biljetti</strong>. Iffiltra jew ordna l-lista u mmarka l-biljetti li trid. Ibgħat l-għażla jew itlob lill-aġent iqabbel il-prijoritajiet. Jekk għandek permess, agħżel prijorità ġdida u ssejvjaha.",
+      "Fil-lista tal-biljetti agħżel <strong>Qabbel il-biljetti</strong>. Iffiltra jew ordna l-lista u mmarka l-biljetti li trid. Aqsam l-għażla jew itlob lill-aġent iqabbel il-prijoritajiet fl-istess ħajta fejn ġiet ippubblikata l-lista tal-biljetti. Jekk għandek permess, agħżel prijorità ġdida u ssejvjaha.",
       "Fil-qosor tar-riċerka ta’ Deep Water iftaħ <strong>Qabbel il-pjanijiet tar-riċerka</strong>. Aqleb bejn il-pjanijiet u biddel it-taqsimiet jew il-medda tad-dati. Kull pjan iżomm il-bidliet tiegħu. Ibda l-pjan li trid jew itlob approċċ ieħor.",
       "Itlob lista ta’ dokumenti, emails jew rekords tas-CRM. Agħżel ringiela biex taqraha fuq il-konversazzjoni. Agħlaq il-previżjoni biex terġa’ lura fl-istess paġna jew iftaħ ir-rekord sħiħ. Tara biss dak li għandek aċċess għalih.",
-      "Iftaħ il-kaxxa tal-mistoqsija f’riżultat ta’ tfittxija jew agħżel perjodu fuq graff li joffri din l-għażla. Biex tistaqsi dwar medda, agħżel l-aħħar perjodu. Tista’ tinkludi sa seba’ perjodi wara xulxin. Ikteb il-mistoqsija u ibgħatha mal-għażla tiegħek fil-konversazzjoni tat-tweġibiet."
+      "Iftaħ il-kaxxa tal-mistoqsija f’riżultat ta’ tfittxija jew agħżel perjodu fuq graff li joffri din l-għażla. Biex tistaqsi dwar medda, agħżel l-aħħar perjodu. Tista’ tinkludi sa seba’ perjodi wara xulxin. Ikteb il-mistoqsija u ibgħatha mal-għażla tiegħek fil-konversazzjoni tat-tweġibiet.",
+      "Meta tiftaħ paġna ġdida ta’ riżultati fuq il-web, titħallas tfittxija waħda. Jekk tistaqsi dwar riżultat f’dik il-paġna, Nessie jerġa’ jiċċekkja l-aċċess tiegħek u l-aġent juża r-riżultat magħżul biex iwieġeb. Ma titħallasx tfittxija oħra għal dik il-mistoqsija."
     ]
   },
   "cards": {

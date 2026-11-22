@@ -136,10 +136,11 @@
   "results": {
     "title": "Tulemuste kasutamine vestluses",
     "items": [
-      "Vali piletite loendis <strong>Võrdle pileteid</strong>. Filtreeri või sordi loendit ja märgi soovitud piletid. Saada valik või palu agendil prioriteete võrrelda. Kui sul on õigus, vali uus prioriteet ja salvesta see.",
+      "Vali piletite loendis <strong>Võrdle pileteid</strong>. Filtreeri või sordi loendit ja märgi soovitud piletid. Jaga kaardilt oma valikut või palu agendil võrrelda prioriteete lõimes, kuhu piletite loend postitati. Kui sul on õigus, vali uus prioriteet ja salvesta see.",
       "Ava Deep Wateri lähteülesandes <strong>Võrdle uurimisplaane</strong>. Vaheta plaane ja muuda nende jaotisi või ajavahemikke. Iga plaan säilitab oma muudatused. Käivita valitud plaan või küsi teistsugust lähenemist.",
       "Küsi dokumentide, meilide või CRM-i kirjete loendit. Vali rida, et seda vestluse kohal lugeda. Sulge eelvaade, et naasta samale lehele, või ava kogu kirje. Näed üksnes kirjeid, millele sul on juurdepääs.",
-      "Ava veebiotsingu tulemuse küsimuseväli või vali graafikul ajavahemik, kui see valik on olemas. Vahemiku kohta küsimiseks vali lõpp-periood. Kaasata saad kuni seitse järjestikust perioodi. Kirjuta küsimus ja saada see koos valikuga vastuselõime."
+      "Ava veebiotsingu tulemuse küsimuseväli või vali graafikul ajavahemik, kui see valik on olemas. Vahemiku kohta küsimiseks vali lõpp-periood. Kaasata saad kuni seitse järjestikust perioodi. Kirjuta küsimus ja saada see koos valikuga vastuselõime.",
+      "Uue veebiotsingu tulemuste lehe avamine maksab ühe otsingu hinna. Kui küsid selle lehe tulemuse kohta, kontrollib Nessie uuesti sinu juurdepääsu ja agent kasutab vastamiseks valitud tulemust. Küsimuse eest teist otsingutasu ei lisandu."
     ]
   },
   "cards": {

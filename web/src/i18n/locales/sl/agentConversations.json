@@ -136,10 +136,11 @@
   "results": {
     "title": "Uporaba rezultatov v pogovoru",
     "items": [
-      "Na seznamu zahtevkov izberite <strong>Primerjaj zahtevke</strong>. Seznam filtrirajte ali razvrstite in označite zahtevke za ožji izbor. Pošljite izbor ali prosite agenta, naj primerja prioritete. Če imate dovoljenje, izberite novo prioriteto in jo shranite.",
+      "Na seznamu zahtevkov izberite <strong>Primerjaj zahtevke</strong>. Seznam filtrirajte ali razvrstite in označite zahtevke za ožji izbor. Delite izbor ali prosite agenta za primerjavo prioritet v niti, kjer je bil objavljen seznam zahtevkov. Če imate dovoljenje, izberite novo prioriteto in jo shranite.",
       "V osnutku raziskave Deep Water odprite <strong>Primerjaj raziskovalne načrte</strong>. Preklapljajte med načrti in urejajte poglavja ali datumski razpon. Vsak načrt ohrani svoje spremembe. Zaženite izbrani načrt ali prosite za drugačen pristop.",
       "Prosite za seznam dokumentov, e-pošte ali zapisov CRM. Izberite vrstico za predogled nad pogovorom. Zaprite predogled za vrnitev na isto stran ali odprite celoten zapis. Vidite le elemente, do katerih imate dostop.",
-      "Odprite polje za vprašanje ob rezultatu spletnega iskanja ali izberite obdobje na grafikonu, ki to omogoča. Za vprašanje o razponu izberite končno obdobje. Vključite lahko do sedem zaporednih obdobij. Vnesite vprašanje in ga skupaj z izborom pošljite v nit odgovorov."
+      "Odprite polje za vprašanje ob rezultatu spletnega iskanja ali izberite obdobje na grafikonu, ki to omogoča. Za vprašanje o razponu izberite končno obdobje. Vključite lahko do sedem zaporednih obdobij. Vnesite vprašanje in ga skupaj z izborom pošljite v nit odgovorov.",
+      "Odpiranje nove strani spletnih rezultatov se obračuna kot eno iskanje. Če vprašate o rezultatu s te strani, Nessie znova preveri vaš dostop in agent za odgovor uporabi izbrani rezultat. Za vprašanje se drugo iskanje ne zaračuna."
     ]
   },
   "cards": {

@@ -136,10 +136,11 @@
   "results": {
     "title": "Trabalhar com resultados na conversa",
     "items": [
-      "Numa lista de tickets, escolha <strong>Comparar tickets</strong>. Filtre ou ordene a lista e assinale os tickets que lhe interessam. Envie a seleção ou peça ao agente para comparar prioridades. Se tiver permissão, escolha uma nova prioridade e guarde-a.",
+      "Numa lista de tickets, escolha <strong>Comparar tickets</strong>. Filtre ou ordene a lista e assinale os tickets que lhe interessam. Partilhe a seleção ou peça ao agente para comparar as prioridades no tópico onde a lista de tickets foi publicada. Se tiver permissão, escolha uma nova prioridade e guarde-a.",
       "No plano preliminar do Deep Water, abra <strong>Comparar planos de investigação</strong>. Alterne entre planos e edite as secções ou os intervalos de datas. Cada plano conserva as respetivas alterações. Inicie o plano escolhido ou peça outra abordagem.",
       "Peça uma lista de documentos, e-mails ou registos do CRM. Selecione uma linha para a consultar sobre a conversa. Feche a pré-visualização para voltar à mesma página ou abra o registo completo. Só vê os elementos a que tem acesso.",
-      "Abra o campo de pergunta num resultado de pesquisa na Web ou selecione um período num gráfico que o permita. Para perguntar por um intervalo, escolha o último período. Pode incluir até sete períodos consecutivos. Escreva a pergunta e envie-a com a seleção para o tópico de respostas."
+      "Abra o campo de pergunta num resultado de pesquisa na Web ou selecione um período num gráfico que o permita. Para perguntar por um intervalo, escolha o último período. Pode incluir até sete períodos consecutivos. Escreva a pergunta e envie-a com a seleção para o tópico de respostas.",
+      "Abrir uma nova página de resultados da Web conta como uma pesquisa paga. Se perguntar por um resultado dessa página, o Nessie verifica novamente o seu acesso e o agente usa o resultado selecionado para responder. A pergunta não dá origem a uma segunda cobrança pela pesquisa."
     ]
   },
   "cards": {

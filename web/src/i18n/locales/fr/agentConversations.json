@@ -136,10 +136,11 @@
   "results": {
     "title": "Consulter les résultats dans la conversation",
     "items": [
-      "Dans une liste de tickets, choisissez <strong>Comparer les tickets</strong>. Filtrez ou triez la liste et cochez les tickets à retenir. Envoyez la sélection pour la partager ou demandez à l’agent de comparer les priorités. Si vous en avez le droit, choisissez une nouvelle priorité et enregistrez-la.",
+      "Dans une liste de tickets, choisissez <strong>Comparer les tickets</strong>. Filtrez ou triez la liste et cochez les tickets à retenir. Depuis la carte, partagez la sélection ou demandez à l’agent de comparer les priorités dans le fil où la liste a été publiée. Si vous en avez le droit, choisissez une nouvelle priorité et enregistrez-la.",
       "Dans le brief Deep Water, ouvrez <strong>Comparer les plans de recherche</strong>. Passez d’un plan à l’autre et modifiez les chapitres ou les périodes. Chaque plan conserve ses modifications. Lancez celui qui vous convient ou demandez au planificateur de proposer une autre approche.",
       "Demandez à l’agent une liste de documents, d’e-mails ou de fiches CRM. Sélectionnez une ligne pour la consulter par-dessus la conversation. Fermez l’aperçu pour retrouver la même page ou ouvrez la fiche complète. La liste affiche uniquement les éléments auxquels vous avez accès.",
-      "Ouvrez le champ de question d’un résultat de recherche web ou sélectionnez une période sur un graphique qui le permet. Pour interroger une plage de dates, choisissez la dernière période. Vous pouvez inclure jusqu’à sept périodes consécutives. Saisissez votre question et envoyez-la dans le fil de réponses avec votre sélection."
+      "Ouvrez le champ de question d’un résultat de recherche web ou sélectionnez une période sur un graphique qui le permet. Pour interroger une plage de dates, choisissez la dernière période. Vous pouvez inclure jusqu’à sept périodes consécutives. Saisissez votre question et envoyez-la dans le fil de réponses avec votre sélection.",
+      "Ouvrir une nouvelle page de résultats web compte pour une recherche payante. Si vous posez une question sur un résultat de cette page, Nessie vérifie à nouveau vos droits et l’agent utilise le résultat choisi pour répondre. Aucune seconde recherche n’est facturée pour cette question."
     ]
   },
   "cards": {

@@ -136,10 +136,11 @@
   "results": {
     "title": "Mit Ergebnissen im Gespräch arbeiten",
     "items": [
-      "Wählen Sie in einer Ticketliste <strong>Tickets vergleichen</strong>. Filtern oder sortieren Sie die Liste und markieren Sie die gewünschten Tickets. Senden Sie die Auswahl oder bitten Sie den Agenten, die Prioritäten zu vergleichen. Mit der entsprechenden Berechtigung können Sie eine neue Priorität wählen und speichern.",
+      "Wählen Sie in einer Ticketliste <strong>Tickets vergleichen</strong>. Filtern oder sortieren Sie die Liste und markieren Sie die gewünschten Tickets. Teilen Sie die Auswahl oder bitten Sie den Agenten um einen Vergleich der Prioritäten. Beides erscheint im Thread, in dem die Ticketliste veröffentlicht wurde. Mit der entsprechenden Berechtigung können Sie eine neue Priorität wählen und speichern.",
       "Öffnen Sie im Deep-Water-Briefing <strong>Recherchepläne vergleichen</strong>. Wechseln Sie zwischen den Plänen und bearbeiten Sie die Kapitel oder den Zeitraum. Jeder Plan behält seine Änderungen. Starten Sie den gewünschten Plan oder bitten Sie um einen anderen Ansatz.",
       "Bitten Sie den Agenten um eine Liste von Dokumenten, E-Mails oder CRM-Einträgen. Wählen Sie eine Zeile, um eine Vorschau über dem Gespräch zu öffnen. Schließen Sie diese, um zur selben Listenseite zurückzukehren, oder öffnen Sie den vollständigen Eintrag. Sie sehen nur Einträge, auf die Sie zugreifen dürfen.",
-      "Öffnen Sie bei einem Websuchergebnis das Fragefeld oder wählen Sie in einem Diagramm einen Zeitraum, falls angeboten. Wählen Sie für einen Zeitraum die letzte Periode aus. Dieser kann bis zu sieben aufeinanderfolgende Perioden umfassen. Geben Sie Ihre Frage ein und senden Sie sie mit der Auswahl in den Antwortverlauf."
+      "Öffnen Sie bei einem Websuchergebnis das Fragefeld oder wählen Sie in einem Diagramm einen Zeitraum, falls angeboten. Wählen Sie für einen Zeitraum die letzte Periode aus. Dieser kann bis zu sieben aufeinanderfolgende Perioden umfassen. Geben Sie Ihre Frage ein und senden Sie sie mit der Auswahl in den Antwortverlauf.",
+      "Das Öffnen einer neuen Seite mit Websuchergebnissen zählt als eine kostenpflichtige Suche. Fragen Sie nach einem Ergebnis auf dieser Seite, prüft Nessie Ihren Zugriff erneut und der Agent nutzt den gewählten Treffer für seine Antwort. Für diese Frage fällt keine zweite Suchgebühr an."
     ]
   },
   "cards": {

@@ -136,10 +136,11 @@
   "results": {
     "title": "Darbas su rezultatais pokalbyje",
     "items": [
-      "Užduočių sąraše pasirinkite <strong>Palyginti užduotis</strong>. Filtruokite arba rūšiuokite sąrašą ir pažymėkite norimas užduotis. Nusiųskite atrinktas užduotis arba paprašykite palyginti prioritetus. Jei turite leidimą, pasirinkite ir išsaugokite naują prioritetą.",
+      "Užduočių sąraše pasirinkite <strong>Palyginti užduotis</strong>. Filtruokite arba rūšiuokite sąrašą ir pažymėkite norimas užduotis. Pasidalykite atrinktomis užduotimis arba paprašykite agento palyginti prioritetus toje gijoje, kurioje paskelbtas sąrašas. Jei turite leidimą, pasirinkite ir išsaugokite naują prioritetą.",
       "Deep Water tyrimo apraše atverkite <strong>Palyginti tyrimo planus</strong>. Perjunkite planus ir keiskite skyrius arba laikotarpį. Kiekvienas planas išsaugo savo pakeitimus. Pradėkite pasirinktą planą arba paprašykite kitokio pasiūlymo.",
       "Paprašykite dokumentų, el. laiškų arba CRM įrašų sąrašo. Pasirinkę eilutę peržiūrėsite įrašą virš pokalbio. Užverkite peržiūrą, kad grįžtumėte į tą patį puslapį, arba atverkite visą įrašą. Matysite tik jums prieinamus elementus.",
-      "Atverkite klausimo lauką prie žiniatinklio paieškos rezultato arba pasirinkite laikotarpį tai leidžiančioje diagramoje. Norėdami klausti apie intervalą, pasirinkite paskutinį laikotarpį. Galite įtraukti iki septynių iš eilės einančių laikotarpių. Įrašykite klausimą ir išsiųskite jį su pasirinktu elementu į atsakymų giją."
+      "Atverkite klausimo lauką prie žiniatinklio paieškos rezultato arba pasirinkite laikotarpį tai leidžiančioje diagramoje. Norėdami klausti apie intervalą, pasirinkite paskutinį laikotarpį. Galite įtraukti iki septynių iš eilės einančių laikotarpių. Įrašykite klausimą ir išsiųskite jį su pasirinktu elementu į atsakymų giją.",
+      "Atvėrus naują žiniatinklio rezultatų puslapį, mokama už vieną paiešką. Jei klausiate apie to puslapio rezultatą, „Nessie“ dar kartą patikrina prieigą, o agentas atsako remdamasis pasirinktu rezultatu. Už šį klausimą antras paieškos mokestis netaikomas."
     ]
   },
   "cards": {

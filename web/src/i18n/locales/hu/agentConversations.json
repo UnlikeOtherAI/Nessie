@@ -136,10 +136,11 @@
   "results": {
     "title": "Találatok használata a beszélgetésben",
     "items": [
-      "A jegylistában válassza a <strong>Jegyek összehasonlítása</strong> lehetőséget. Szűrje vagy rendezze a listát, és jelölje be a fontos jegyeket. Küldje el a kiválasztottakat, vagy kérje a prioritások összehasonlítását. Ha van jogosultsága, új prioritást választhat és menthet.",
+      "A jegylistában válassza a <strong>Jegyek összehasonlítása</strong> lehetőséget. Szűrje vagy rendezze a listát, és jelölje be a fontos jegyeket. Az eredeti jegylista beszélgetésszálában megoszthatja a kiválasztott jegyeket, vagy kérheti az ügynöktől a prioritások összehasonlítását. Ha van jogosultsága, új prioritást választhat és menthet.",
       "A Deep Water kutatási vázlatában nyissa meg a <strong>Kutatási tervek összehasonlítása</strong> lehetőséget. Váltson tervet, és módosítsa a fejezeteket vagy a dátumtartományt. Minden terv megőrzi a módosításait. Indítsa el a kiválasztott tervet, vagy kérjen más megközelítést.",
       "Kérje a dokumentumok, e-mailek vagy CRM-rekordok listáját. Egy sorra kattintva megnyílik az előnézet a beszélgetés fölött. Zárja be az előnézetet, hogy ugyanarra az oldalra térjen vissza, vagy nyissa meg a teljes rekordot. Csak az elérhető elemeket látja.",
-      "Nyissa meg a kérdésmezőt egy webes találatnál, vagy válasszon időszakot egy ezt támogató diagramon. Több időszakhoz válassza ki az utolsót. Legfeljebb hét egymást követő időszakot jelölhet ki. Írja be a kérdést, és küldje el a kiválasztott elemmel együtt a válaszszálba."
+      "Nyissa meg a kérdésmezőt egy webes találatnál, vagy válasszon időszakot egy ezt támogató diagramon. Több időszakhoz válassza ki az utolsót. Legfeljebb hét egymást követő időszakot jelölhet ki. Írja be a kérdést, és küldje el a kiválasztott elemmel együtt a válaszszálba.",
+      "Új webes találati oldal megnyitása egy fizetős keresésnek számít. Ha az oldal egyik találatáról kérdez, a Nessie újra ellenőrzi a hozzáférését, és az ügynök a kiválasztott találat alapján válaszol. A kérdésért nem számítanak fel újabb keresési díjat."
     ]
   },
   "cards": {

@@ -136,10 +136,11 @@
   "results": {
     "title": "Work with results in chat",
     "items": [
-      "On a ticket list, choose <strong>Compare tickets</strong>. Filter or sort the list and tick tickets to shortlist them. Send the shortlist to share it, or ask the agent to compare priorities. To change a priority yourself, choose the new value and save it if you have permission.",
+      "On a ticket list, choose <strong>Compare tickets</strong>. Filter or sort the list and tick tickets to shortlist them. Use the card to share your shortlist or ask the agent to compare priorities in the thread where the ticket list was posted. To change a priority yourself, choose the new value and save it if you have permission.",
       "In a Deep Water brief, open <strong>Compare research plans</strong>. Switch between plans and edit their sections or date ranges. Each plan keeps its edits. Start the plan you want, or ask the planner to suggest a different approach.",
       "Ask the agent to show a list of documents, emails or CRM records. Select a row to read it over the conversation. Close it to return to the same page, or open the full record. The list only shows items you can access.",
-      "Choose Ask about this result beneath a web search result, or select a period on a time-series chart in the conversation. To ask about a range, choose an end period. You can include up to seven consecutive periods. Enter your question and press Ask to send it to the reply thread with your selection."
+      "Choose Ask about this result beneath a web search result, or select a period on a time-series chart in the conversation. To ask about a range, choose an end period. You can include up to seven consecutive periods. Enter your question and press Ask to send it to the reply thread with your selection.",
+      "Opening a new page of web results uses one paid search. If you ask about a result on that page, Nessie checks your access again and the agent uses the selected result to answer. There is no second search charge for that question."
     ]
   },
   "cards": {
