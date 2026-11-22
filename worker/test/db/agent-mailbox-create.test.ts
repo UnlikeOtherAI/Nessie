@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { AgentMailboxError, createAgentMailbox, retireAgentMailbox } from '@nessie/team-admin'
+import { ensureAgentMailbox, retireAgentMailbox } from '@nessie/team-admin'
 
 import { runDatabaseTest } from './support.js'
 
@@ -11,7 +11,7 @@ import { runDatabaseTest } from './support.js'
  *
  * Every other suite seeds its channel and mailbox by hand, which is exactly how
  * a missing `slug` reached the browser: the service path hit
- * `channels_standard_slug_required` and every claim 500'd, while the fixtures
+ * `channels_standard_slug_required` and every allocation 500'd, while the fixtures
  * that set a slug themselves stayed green. These tests drive the real service,
  * so the storage invariants it must satisfy are actually exercised — the slug,
  * the `agent_email` arm of the channel surface constraint, and the atomicity of
@@ -53,21 +53,20 @@ const cleanup = async (prisma: PrismaClient, organizationId: string) => {
   await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
 }
 
-runDatabaseTest('claiming an address creates the mailbox, its channel and its thread', async () => {
+runDatabaseTest('allocating an address creates the mailbox, its channel and its thread', async () => {
   const prisma = new PrismaClient()
   const seed = await seedOrg(prisma)
   try {
-    const localPart = `support-${randomUUID().slice(0, 8)}`
-    const mailbox = await createAgentMailbox(prisma, {
+    const mailbox = await ensureAgentMailbox(prisma, {
       agentId: seed.agentId,
+      baseDomain: 'Nessie.Works',
       createdByUserId: seed.userId,
-      defaultDomain: 'Nessie.Works',
-      localPart,
       organizationId: seed.organizationId,
       teamId: seed.teamId,
     })
 
-    assert.equal(mailbox.address, `${localPart}@nessie.works`, 'domain and local part normalize')
+    assert.equal(mailbox.address, `${mailbox.id}@agent.nessie.works`, 'the address is the mailbox id')
+    assert.equal(mailbox.enabled, false)
 
     const channel = await prisma.channel.findUniqueOrThrow({
       select: { dmKey: true, slug: true, systemChannelType: true, type: true, visibility: true },
@@ -94,101 +93,36 @@ runDatabaseTest('claiming an address creates the mailbox, its channel and its th
   }
 })
 
-runDatabaseTest('a second claim on the same agent is refused in words', async () => {
+runDatabaseTest('concurrent reads of the same agent allocate one mailbox', async () => {
   const prisma = new PrismaClient()
   const seed = await seedOrg(prisma)
   try {
-    await createAgentMailbox(prisma, {
-      agentId: seed.agentId,
-      createdByUserId: seed.userId,
-      defaultDomain: 'nessie.works',
-      localPart: `first-${randomUUID().slice(0, 8)}`,
-      organizationId: seed.organizationId,
-      teamId: seed.teamId,
-    })
-
-    await assert.rejects(
-      createAgentMailbox(prisma, {
-        agentId: seed.agentId,
-        createdByUserId: seed.userId,
-        defaultDomain: 'nessie.works',
-        localPart: `second-${randomUUID().slice(0, 8)}`,
-        organizationId: seed.organizationId,
-        teamId: seed.teamId,
-      }),
-      (error: unknown) =>
-        error instanceof AgentMailboxError && error.refusal === 'already_has_mailbox',
-    )
+    const input = { agentId: seed.agentId, baseDomain: 'nessie.works', createdByUserId: seed.userId,
+      organizationId: seed.organizationId, teamId: seed.teamId }
+    const allocated = await Promise.all([1, 2, 3].map(() => ensureAgentMailbox(prisma, input)))
+    assert.equal(new Set(allocated.map((mailbox) => mailbox.id)).size, 1)
+    assert.equal(await prisma.agentMailbox.count({ where: { organizationId: seed.organizationId } }), 1)
+    assert.equal(await prisma.channel.count({ where: { organizationId: seed.organizationId,
+      systemChannelType: 'agent_email' } }), 1, 'and one operations room')
   } finally {
     await cleanup(prisma, seed.organizationId)
     await prisma.$disconnect()
   }
 })
 
-runDatabaseTest('a retired address stays claimed, so it cannot be taken again', async () => {
-  const prisma = new PrismaClient()
-  const first = await seedOrg(prisma)
-  const second = await seedOrg(prisma)
-  try {
-    const localPart = `shared-${randomUUID().slice(0, 8)}`
-    const mailbox = await createAgentMailbox(prisma, {
-      agentId: first.agentId,
-      createdByUserId: first.userId,
-      defaultDomain: 'nessie.works',
-      localPart,
-      organizationId: first.organizationId,
-      teamId: first.teamId,
-    })
-    assert.equal(
-      await retireAgentMailbox(prisma, {
-        mailboxId: mailbox.id,
-        organizationId: first.organizationId,
-        teamId: first.teamId,
-      }),
-      true,
-    )
-
-    // The whole point of retirement rather than release: a recycled local part
-    // would inherit the previous holder's correspondents.
-    await assert.rejects(
-      createAgentMailbox(prisma, {
-        agentId: second.agentId,
-        createdByUserId: second.userId,
-        defaultDomain: 'nessie.works',
-        localPart,
-        organizationId: second.organizationId,
-        teamId: second.teamId,
-      }),
-      (error: unknown) => error instanceof AgentMailboxError && error.refusal === 'address_taken',
-    )
-  } finally {
-    await cleanup(prisma, first.organizationId)
-    await cleanup(prisma, second.organizationId)
-    await prisma.$disconnect()
-  }
-})
-
-runDatabaseTest('a reserved local part is refused before anything is written', async () => {
+runDatabaseTest('a retired address is never handed out again', async () => {
   const prisma = new PrismaClient()
   const seed = await seedOrg(prisma)
   try {
-    await assert.rejects(
-      createAgentMailbox(prisma, {
-        agentId: seed.agentId,
-        createdByUserId: seed.userId,
-        defaultDomain: 'nessie.works',
-        localPart: 'postmaster',
-        organizationId: seed.organizationId,
-        teamId: seed.teamId,
-      }),
-      (error: unknown) =>
-        error instanceof AgentMailboxError && error.refusal === 'invalid_local_part',
-    )
-    assert.equal(
-      await prisma.channel.count({ where: { organizationId: seed.organizationId } }),
-      0,
-      'a refused claim leaves no half-made channel behind',
-    )
+    const input = { agentId: seed.agentId, baseDomain: 'nessie.works', createdByUserId: seed.userId,
+      organizationId: seed.organizationId, teamId: seed.teamId }
+    const mailbox = await ensureAgentMailbox(prisma, input)
+    assert.equal(await retireAgentMailbox(prisma, { mailboxId: mailbox.id,
+      organizationId: seed.organizationId, teamId: seed.teamId }), true)
+    // A recycled address would inherit the previous holder's correspondents.
+    const next = await ensureAgentMailbox(prisma, input)
+    assert.notEqual(next.address, mailbox.address)
+    assert.equal(await prisma.agentMailbox.count({ where: { address: mailbox.address } }), 1)
   } finally {
     await cleanup(prisma, seed.organizationId)
     await prisma.$disconnect()

@@ -8,7 +8,8 @@ import { deleteThreadQueueJobs } from './support.js'
 
 export const seedProcessingMailbox = async (prisma: PrismaClient, external = false) => {
   const org = await prisma.organization.create({ data: { name: `processing-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Local manager' } })
+  // The manager also writes the fixture's mail: a team member, so the sender screen admits it.
+  const user = await prisma.user.create({ data: { email: `sender-${randomUUID()}@example.com`, displayName: 'Local manager' } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const project = await prisma.project.create({ data: { name: 'Mail team', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 'Mail team', projectId: project.id } })
@@ -44,7 +45,7 @@ export const seedProcessingMailbox = async (prisma: PrismaClient, external = fal
     organizationId: org.id, scopeType: 'user', scopeId: user.id, installedBy: user.id, lifecycleState: 'active',
     catalogEntryId: externalCatalog.id,
   } }) : null
-  return { org, user, project, team, channel, agent, mailbox, externalInstance }
+  return { org, user, project, team, channel, agent, mailbox, externalInstance, sender: user.email! }
 }
 export type ProcessingSeed = Awaited<ReturnType<typeof seedProcessingMailbox>>
 
@@ -60,13 +61,13 @@ const config: AgentMailConfig = { customDomains: false, domain: 'nessie.works', 
   maxSendsPerHour: 30, sesRegion: 'eu-west-1', snsTopicArn: 'arn:aws:sns:eu-west-1:1:mail' }
 export const receipt = (seed: ProcessingSeed, id = randomUUID()): SesInboundReceipt => ({
   kind: 'inbound', sesMessageId: id, envelopeRecipients: [seed.mailbox.address],
-  envelopeFrom: 'sender@example.com', s3ObjectKey: `inbound/${id}`, s3Bucket: 'mail',
+  envelopeFrom: seed.sender, s3ObjectKey: `inbound/${id}`, s3Bucket: 'mail',
   receivedAt: new Date().toISOString(),
   verdicts: { dkim: 'PASS', dmarc: 'PASS', spam: 'PASS', spf: 'PASS', virus: 'PASS' },
 })
 export const processingDeps = (prisma: PrismaClient, seed: ProcessingSeed,
   body = 'Prosím, podívej se na návrh. Thx m8, cn u reply?'): EmailProcessingDeps => {
-  const raw = `From: Sender <sender@example.com>\r\nTo: ${seed.mailbox.address}\r\n`
+  const raw = `From: Sender <${seed.sender}>\r\nTo: ${seed.mailbox.address}\r\n`
     + `Subject: New proposal\r\nMessage-ID: <${randomUUID()}@example.com>\r\n`
     + `Content-Type: text/plain; charset=utf-8\r\n\r\n${body}`
   return { prisma, config,
@@ -78,11 +79,31 @@ export const processingDeps = (prisma: PrismaClient, seed: ProcessingSeed,
       deleteInboundObject: async () => undefined } as unknown as AgentMailTransport,
     modelClient: { embeddingModel: 'test-mail-embedding',
       embedMany: async () => [Array(EMBEDDING_DIMENSIONS).fill(0.1) as number[]] },
-    decisionClient: { evaluate: async () => ({ response: {
-      type: 'choice', choice: 'no_reply', probabilities: { reply: 0.01, no_reply: 0.99 },
-    } }) },
+    decisionClient: jev(() => answer('ignore')),
   }
 }
+
+type Evaluate = NonNullable<EmailProcessingDeps['decisionClient']>['evaluate']
+type JevAnswers = Awaited<ReturnType<Evaluate>>
+/** Jev's admission answer for the fixture's mail. */
+export const answer = (choice: 'act' | 'ignore'): JevAnswers => ({ response: { type: 'choice', choice,
+  probabilities: { act: choice === 'act' ? 0.99 : 0.01, ignore: choice === 'act' ? 0.01 : 0.99 } } })
+/**
+ * A Jev stub answering the sender-content screen (safe unless told otherwise)
+ * and handing the admission question to `respond`.
+ */
+export const jev = (
+  respond: (input: Parameters<Evaluate>[0]) => JevAnswers | Promise<JevAnswers>,
+  screen: 'safe' | 'prompt_injection' = 'safe',
+  onScreen: (input: Parameters<Evaluate>[0]) => void = () => undefined,
+): NonNullable<EmailProcessingDeps['decisionClient']> => ({
+  evaluate: async (input) => {
+    if (!input.questions.screen) return respond(input)
+    onScreen(input)
+    return { screen: { type: 'choice', choice: screen,
+      probabilities: { safe: screen === 'safe' ? 1 : 0, prompt_injection: screen === 'safe' ? 0 : 1 } } }
+  },
+})
 
 export const barrier = () => {
   let release!: () => void

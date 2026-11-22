@@ -171,7 +171,7 @@ export const resolveOutboundRecipients = async (
       replyToAddress: true,
       toAddresses: true,
     },
-    where: { conversationId: conversation.id, direction: 'inbound', folder: { not: 'spam' }, deletedAt: null,
+    where: { conversationId: conversation.id, direction: 'inbound', folder: 'inbox', deletedAt: null,
       ...(replyMessageId ? { id: replyMessageId } : {}) },
   })
   if (!newest) {

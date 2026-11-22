@@ -506,18 +506,29 @@
     "sending": "Odesílání",
     "canSend": "Může psát e-maily, které odešlete vy",
     "canSendHelp": "Každý odešlete sami tlačítkem Odeslat.",
-    "disabledHelp": "E-mail je vypnutý. Příjem a odesílání jsou zastavené; adresa a historie zůstávají.",
+    "disabledHelp": "Příjem je vypnutý. E-maily na tuto adresu nedorazí; adresa i historie zůstávají.",
     "readOnly": "Tuto schránku můžete číst. Oprávnění k e-mailu může měnit její správce.",
     "loadFailed": "Nastavení e-mailu se nepodařilo načíst.",
     "updateFailed": "Nastavení e-mailu se nepodařilo změnit.",
     "suspended": "E-mail je dočasně pozastavený. Obraťte se na správce.",
-    "address": "E-mailová adresa",
-    "addressName": "Název před @",
-    "labelState": {
-      "available": "Volná",
-      "taken": "Obsazená",
-      "invalid": "Použijte písmena, číslice, tečky nebo pomlčky.",
-      "failed": "Adresu se nepodařilo ověřit. Zkuste to znovu."
+    "receive": "Přijímat e-maily",
+    "receiveHelp": "K agentovi se dostanou e-maily od lidí z tohoto týmu a od odesílatelů, které povolíte níže. Jev nejdřív u každé zprávy ověří, jestli se nesnaží agenta ovládnout.",
+    "sendsAs": "Odesílá jako {{name}}",
+    "noAccess": "E-mail tohoto agenta nevidíte.",
+    "instructions": "Když přijde e-mail",
+    "instructionsHelp": "Napište agentovi, co má s poštou dělat. Bez pokynů si e-maily nechá ve schránce a nic s nimi nedělá.",
+    "instructionsPlaceholder": "Například: upozornění ze Sentry – založ tiket na nástěnce Chyby.",
+    "saveInstructions": "Uložit pokyny",
+    "senders": {
+      "allowed": "Povolení odesílatelé",
+      "allowedHelp": "Kromě lidí z tohoto týmu. Adresa, nebo @ a doména pro všechny z ní. Přidají se sem i lidé, kterým agent napíše poté, co stisknete Odeslat.",
+      "blocked": "Blokovaní odesílatelé",
+      "blockedHelp": "Pošta od nich jde rovnou do spamu.",
+      "placeholder": "jmeno@example.com nebo @example.com",
+      "add": "Přidat",
+      "addLabel": "Přidat do seznamu {{list}}",
+      "remove": "Odebrat",
+      "removeRule": "Odebrat {{rule}}"
     }
   },
   "settings": {
@@ -675,7 +686,7 @@
   "mailbox": {
     "title": "{{name}} – doručená pošta",
     "noAddress": "Zatím bez adresy",
-    "noAddressHelp": "Tento agent nemá e-mailovou adresu. E-mail lze zapnout na kartě Přístup.",
+    "noAddressHelp": "E-mail tohoto agenta si tady přečíst nemůžete.",
     "filter": "Filtrovat konverzace",
     "all": "Vše",
     "inbox": "Přijaté",
@@ -687,11 +698,11 @@
     "conversationFailed": "Konverzaci se nepodařilo načíst.",
     "loadingMessages": "Načítání zpráv…",
     "spam": "Spam",
-    "spamRetention": "Pošta ve Spamu se trvale odstraní sedm dní po přesunutí sem. Obnovit do doručené pošty: další pošta od tohoto odesílatele Spam přeskočí.",
+    "spamRetention": "Pošta ve spamu se trvale smaže sedm dní po přesunutí sem. Obnovením zprávy povolíte jejího odesílatele.",
     "spamExpires": "Trvale se odstraní {{date}}",
     "restore": "Obnovit do doručené pošty",
     "markSpam": "Označit jako Spam",
-    "restored": "Obnoveno do doručené pošty. Další pošta od tohoto odesílatele Spam přeskočí.",
+    "restored": "Obnoveno. Jev zprávu kontroluje a její odesílatel je teď povolený.",
     "markedSpam": "Přesunuto do Spamu.",
     "actionFailed": "Zprávu se nepodařilo změnit.",
     "search": "Hledat v poště",
@@ -699,7 +710,25 @@
     "noResults": "Žádná odpovídající pošta.",
     "searchFailed": "V této schránce se nepodařilo hledat.",
     "searching": "Hledání v poště…",
-    "openAccess": "Otevřít Přístup"
+    "openAccess": "Otevřít Přístup",
+    "quarantine": "Karanténa",
+    "quarantineRetention": "Jev tyto zprávy zadržel, protože se mohou snažit agenta ovládnout. Smažou se sedm dní poté, co sem dorazily. Uvolněte jen tu, které věříte.",
+    "release": "Uvolnit do doručené pošty",
+    "released": "Uvolněno do doručené pošty.",
+    "block": "Blokovat odesílatele",
+    "blocked": "Odesílatel je zablokovaný. Jeho pošta teď jde do spamu.",
+    "holdReason": {
+      "malware": "Poštovní služba v této zprávě našla malware.",
+      "authentication_failed": "Doména odesílatele nepotvrdila, že zprávu poslala.",
+      "provider_spam": "Poštovní služba zprávu označila jako spam.",
+      "user_marked": "Někdo zprávu označil jako spam.",
+      "sender_not_allowed": "Odesílatel není v tomto týmu ani mezi povolenými.",
+      "sender_unverified": "Adresu odesílatele se nepodařilo ověřit.",
+      "blocked_sender": "Odesílatel je zablokovaný.",
+      "rate_limited": "Za poslední hodinu přišlo příliš mnoho zpráv.",
+      "prompt_injection": "Jev našel text, který se snaží agenta řídit nebo ovládnout.",
+      "too_long_to_screen": "Zpráva je na kontrolu Jevem příliš dlouhá. Uvolněte ji, jen pokud jí věříte."
+    }
   },
   "personalAssistant": {
     "title": "Osobní asistent"

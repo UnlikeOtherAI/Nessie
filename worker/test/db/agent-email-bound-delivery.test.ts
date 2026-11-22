@@ -9,7 +9,7 @@ import { loadAgentMailboxForRun } from '../../src/run/pa-tools/agent-email-conte
 import { assertExternalReplyDelivery } from '../../src/control/agent-email/external-reply.js'
 import { dispatchQueuedEmail } from '../../src/control/agent-email/outbound.js'
 import { externalEmailFixture, mailEnvironment } from './agent-email-external-fixture.js'
-import { createAgentMailbox, updateAgentMailbox, retireAgentMailbox } from '@nessie/team-admin'
+import { ensureAgentMailbox, updateAgentMailbox, retireAgentMailbox } from '@nessie/team-admin'
 import { runDatabaseTest } from './support.js'
 
 const encryption = 'isolated-agent-email-authority-encryption'
@@ -66,10 +66,9 @@ runDatabaseTest('bound reviewed email retries an authority outage and sends only
     const secondAgent = await f.prisma.agent.create({ data: { organizationId: f.seed.org.id,
       teamId: f.seed.team.id, projectId: f.seed.project.id, name: 'Independent product agent', role: 'assistant' } })
     const beforeWriteRequests = requests
-    const secondMailbox = await createAgentMailbox(f.prisma, { agentId: secondAgent.id,
-      organizationId: f.seed.org.id, teamId: f.seed.team.id, localPart: `atomic-${randomUUID()}`,
-      defaultDomain: 'team.example.nessie.works', createdByUserId: f.seed.user.id, inferenceOrigin: origin },
-    { actorContext: actor })
+    const secondMailbox = await ensureAgentMailbox(f.prisma, { agentId: secondAgent.id,
+      organizationId: f.seed.org.id, teamId: f.seed.team.id, baseDomain: 'example.nessie.works',
+      createdByUserId: f.seed.user.id }, { actorContext: actor })
     assert.equal(secondMailbox.agentId, secondAgent.id)
     assert.equal(await retireAgentMailbox(f.prisma, { mailboxId: secondMailbox.id,
       organizationId: f.seed.org.id, teamId: f.seed.team.id }, { actorContext: actor }), true)

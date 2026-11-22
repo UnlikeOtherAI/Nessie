@@ -42,6 +42,8 @@ export type AgentEmailRetentionJobPayload = z.infer<typeof AgentEmailRetentionJo
 export const AgentMailboxSendPolicySchema = z.enum(['approval', 'auto_reply', 'auto'])
 export type AgentMailboxSendPolicy = z.infer<typeof AgentMailboxSendPolicySchema>
 
+export const AGENT_MAIL_INSTRUCTIONS_MAX_LENGTH = 4000
+
 export const AgentMailboxRecordSchema = z.object({
   id: z.string().uuid(),
   agentId: z.string().uuid(),
@@ -54,19 +56,17 @@ export const AgentMailboxRecordSchema = z.object({
   status: z.enum(['active', 'suspended']),
   statusReason: z.string().nullable(),
   sendPolicy: AgentMailboxSendPolicySchema,
+  /** The agent's own name in its mail (a Personal Assistant's is its person's, with `.PA`). */
   displayName: z.string().nullable(),
+  /** The From name recipients see, `{agent name} - {team name}`; null when the team's name could not be read. */
+  senderName: z.string().nullable(),
+  /** What the agent does with incoming mail, written by the people who manage it. */
+  incomingInstructions: z.string().nullable(),
   /** Company email signature settings (docs/plans/2026-10-21-email-signatures.md). */
   signature: MailboxSignatureSettingsSchema,
   createdAt: z.string(),
 })
 export type AgentMailboxRecord = z.infer<typeof AgentMailboxRecordSchema>
-
-export const CreateAgentMailboxBodySchema = z.object({
-  localPart: z.string().min(1).max(64).optional(),
-  domainId: z.string().uuid().nullish(),
-  displayName: z.string().min(1).max(120).nullish(),
-})
-export type CreateAgentMailboxBody = z.infer<typeof CreateAgentMailboxBodySchema>
 
 export const UpdateAgentMailboxBodySchema = z
   .object({
@@ -74,6 +74,7 @@ export const UpdateAgentMailboxBodySchema = z
     canSend: z.boolean().optional(),
     sendPolicy: AgentMailboxSendPolicySchema.optional(),
     displayName: z.string().min(1).max(120).nullable().optional(),
+    incomingInstructions: z.string().max(AGENT_MAIL_INSTRUCTIONS_MAX_LENGTH).nullable().optional(),
     signature: UpdateMailboxSignatureSettingsBodySchema.optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
@@ -95,9 +96,27 @@ export const EmailConversationRecordSchema = z.object({
 })
 export type EmailConversationRecord = z.infer<typeof EmailConversationRecordSchema>
 
+/**
+ * Where a hosted message sits. Received mail waits in `screening` until Jev
+ * has checked it; `quarantine` holds mail Jev flagged, `spam` everything the
+ * structural checks refused. Neither is indexed or shown to the agent.
+ */
+export const EmailFolderSchema = z.enum(['inbox', 'sent', 'screening', 'quarantine', 'spam'])
+export type EmailFolder = z.infer<typeof EmailFolderSchema>
+/** The folders people can open in an agent's inbox. */
+export const AgentMailboxFilterSchema = z.enum(['inbox', 'sent', 'quarantine', 'spam'])
+export type AgentMailboxFilter = z.infer<typeof AgentMailboxFilterSchema>
+
+/** Why a message is held: a fixed vocabulary the inbox explains in each language. */
+export const EmailHoldReasonSchema = z.enum(['malware', 'authentication_failed', 'provider_spam', 'user_marked',
+  'sender_not_allowed', 'sender_unverified', 'blocked_sender', 'rate_limited', 'prompt_injection', 'too_long_to_screen'])
+export type EmailHoldReason = z.infer<typeof EmailHoldReasonSchema>
+
 export const EmailMessageRecordSchema = z.object({
   id: z.string().uuid(),
-  folder: z.enum(['inbox', 'sent', 'spam']),
+  folder: EmailFolderSchema,
+  /** Why a Spam or Quarantine message is held; null otherwise. */
+  holdReason: EmailHoldReasonSchema.nullable(),
   spamExpiresAt: z.string().nullable(),
   direction: z.enum(['inbound', 'outbound']),
   fromAddress: z.string(),
@@ -150,3 +169,17 @@ export const EmailDraftPreviewSchema = z.object({
   expiresAt: z.string(),
 })
 export type EmailDraftPreview = z.infer<typeof EmailDraftPreviewSchema>
+
+/** The senders an agent accepts besides its own team, and those it never accepts. */
+export const AgentMailboxSendersSchema = z.object({
+  allowed: z.array(z.string()),
+  blocked: z.array(z.string()),
+})
+export type AgentMailboxSenders = z.infer<typeof AgentMailboxSendersSchema>
+
+/** An exact address or `@domain` on one of the two lists. */
+export const AgentMailboxSenderBodySchema = z.object({
+  list: z.enum(['allowed', 'blocked']),
+  rule: z.string().trim().min(3).max(320),
+})
+export type AgentMailboxSenderBody = z.infer<typeof AgentMailboxSenderBodySchema>

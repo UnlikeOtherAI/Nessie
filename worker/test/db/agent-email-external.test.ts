@@ -128,7 +128,7 @@ runDatabaseTest('normal reviewed reply stays pinned to sender A after later clea
       const requested = { text: 'Prosím, odpověď. Thx m8.' }
       const first = await resolveHostedEmailSend(f.prisma, f.context, f.payload.actorContext,
         requested, 'original-email-call', f.payload.messageId)
-      assert.deepEqual(first.args.to, ['sender@example.com'])
+      assert.deepEqual(first.args.to, [f.seed.sender])
       const preparation = await prepareHostedEmailApproval(f.prisma, f.context, first)
       const approval = await createToolApprovalRequest(f.prisma, { actorContext: f.payload.actorContext,
         context: f.context, args: first.args, interactive: false, messageId: f.payload.messageId,
@@ -142,7 +142,7 @@ runDatabaseTest('normal reviewed reply stays pinned to sender A after later clea
       const send = async () => {
         const capability = await resolveHostedEmailSend(f.prisma, resumed.context, resumed.payload.actorContext,
           requested, 'different-continuation-call', f.payload.messageId)
-        assert.deepEqual(capability.args.to, ['sender@example.com'])
+        assert.deepEqual(capability.args.to, [f.seed.sender])
         assert.equal(capability.args.frozenEmailSend.conversationId, f.source.conversationId)
         return queueHostedEmailSend(f.prisma, { mailbox, capability,
           organizationId: f.seed.org.id, runId: resumed.context.run.id })
@@ -150,7 +150,7 @@ runDatabaseTest('normal reviewed reply stays pinned to sender A after later clea
       const queued = await send()
       assert.equal((await send()).id, queued.id)
       const row = await f.prisma.emailMessage.findUniqueOrThrow({ where: { id: queued.id } })
-      assert.deepEqual(row.toAddresses, ['sender@example.com'])
+      assert.deepEqual(row.toAddresses, [f.seed.sender])
       assert.equal(row.inReplyTo, f.source.rfcMessageId)
       assert.equal(row.conversationId, f.source.conversationId)
       assert.equal(await f.prisma.emailMessage.count({ where: { mailboxId: mailbox.id, direction: 'outbound' } }), 1)
@@ -196,7 +196,7 @@ runDatabaseTest('external proposal parks one owner-bound checkpoint and approved
       assert.equal(pending.requiredApproverUserId, f.seed.user.id)
       const frozen = FrozenHostedEmailArgsSchema.parse((pending.resumeState as { args: unknown }).args)
       assert.equal(frozen.text, draft)
-      assert.deepEqual(frozen.to, ['sender@example.com'])
+      assert.deepEqual(frozen.to, [f.seed.sender])
       assert.equal(await f.prisma.emailMessage.count({ where: { mailboxId: f.seed.mailbox.id, direction: 'outbound' } }), 0)
       const resumed = await approve(f, pending.id)
       assert.equal(await resumeExternalEmailReply(f.executionDeps, resumed.payload, resumed.context), true)

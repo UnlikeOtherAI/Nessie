@@ -10,20 +10,38 @@ import { QueryState } from '../components/shared/QueryState'
 import { AgentAvatar } from '../components/shared/AgentAvatar'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import type { EmailMessageRecord } from '@nessie/schemas'
 import {
   useAgentMailbox, useMailboxConversation, useMailboxConversations, useMailboxFolderAction, useMailboxSearch,
+  type MailboxMessageAction,
 } from '../facades/agent-mailbox/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useAgents } from '../facades/agents/queries'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTabParam } from '../navigation/useTabParam'
 
-/** Email's home; Access and agent details are its contextual doorways. */
+/** What a manager may do with a received message, by where it sits. */
+const MESSAGE_ACTIONS: Record<EmailMessageRecord['folder'], readonly MailboxMessageAction[]> = {
+  inbox: ['spam', 'block'], quarantine: ['release', 'spam', 'block'], spam: ['restore', 'block'],
+  sent: [], screening: [],
+}
+const ACTION_NOTICE: Record<MailboxMessageAction, string> = {
+  spam: 'mailbox.markedSpam', block: 'mailbox.blocked', restore: 'mailbox.restored', release: 'mailbox.released',
+}
+const ACTION_LABEL: Record<MailboxMessageAction, string> = {
+  spam: 'mailbox.markSpam', block: 'mailbox.block', restore: 'mailbox.restore', release: 'mailbox.release',
+}
+
+/**
+ * Email's home; Access and agent details are its contextual doorways. People
+ * read every thread here but never write: they ask the agent, and every email
+ * it writes waits for a person's Send.
+ */
 export const AgentMailboxPage = () => {
   const { t, i18n } = useTranslation('agents')
   const { agentId } = useParams<{ agentId: string }>()
   const [params, setParams] = useSearchParams()
-  const [filter, setFilter] = useTabParam('mailboxFilter', ['inbox', 'sent', 'spam'] as const, 'inbox', {
+  const [filter, setFilter] = useTabParam('mailboxFilter', ['inbox', 'sent', 'quarantine', 'spam'] as const, 'inbox', {
     clears: ['conversation', 'message', 'q', 'cursor', 'page'],
   })
   const query = params.get('q') ?? ''
@@ -37,9 +55,10 @@ export const AgentMailboxPage = () => {
   const mailbox = mailboxQuery.data
   const list = useMailboxConversations(mailbox ? agentId : undefined, filter)
   const conversationsQuery = list.query
-  const searchQuery = useMailboxSearch(mailbox ? agentId : undefined, filter === 'spam' ? '' : query)
+  const held = filter === 'spam' || filter === 'quarantine'
+  const searchQuery = useMailboxSearch(mailbox ? agentId : undefined, held ? '' : query)
   const folderAction = useMailboxFolderAction(agentId)
-  const searching = Boolean(query && filter !== 'spam')
+  const searching = Boolean(query && !held)
   const conversations = list.items
   const results = searchQuery.data?.results ?? []
   const selectedId = params.get('conversation') ?? (searching ? results[0]?.conversationId : conversations[0]?.id)
@@ -93,14 +112,16 @@ export const AgentMailboxPage = () => {
               <div className="shrink-0 border-b border-[color:var(--sep)] p-3">
                 <TabBar ariaLabel={t('mailbox.filter')} fullWidth items={[
                   { label: t('mailbox.inbox'), value: 'inbox' }, { label: t('mailbox.sent'), value: 'sent' },
-                  { label: t('mailbox.spam'), value: 'spam' },
+                  { label: t('mailbox.quarantine'), value: 'quarantine' }, { label: t('mailbox.spam'), value: 'spam' },
                 ]} onChange={(value) => {
                   setActionNotice(null)
                   setActionError(null)
                   setFilter(value)
                 }} role="radiogroup" size="sm" value={filter} />
-                {filter === 'spam' ? (
-                  <p className="mt-3 text-xs text-[color:var(--tx3)]">{t('mailbox.spamRetention')}</p>
+                {held ? (
+                  <p className="mt-3 text-xs text-[color:var(--tx3)]">
+                    {t(filter === 'spam' ? 'mailbox.spamRetention' : 'mailbox.quarantineRetention')}
+                  </p>
                 ) : (
                   <form className="mt-3 flex gap-2" onSubmit={(event) => {
                     event.preventDefault()
@@ -140,24 +161,28 @@ export const AgentMailboxPage = () => {
               {() => <MailConversation scopeKey={JSON.stringify([mailbox.id, selectedId, filter])}
                 messages={messagesQuery.data ?? []} thread={selected} token={token}
                 messageActions={(message) => message.direction !== 'inbound' ? null : <>
-                  {message.folder === 'spam' && message.spamExpiresAt ? (
+                  {message.holdReason ? (
+                    <p className="text-xs text-[color:var(--tx2)]">{t(`mailbox.holdReason.${message.holdReason}`)}</p>
+                  ) : null}
+                  {message.spamExpiresAt ? (
                     <p className="text-xs text-[color:var(--tx3)]">{t('mailbox.spamExpires', {
                       date: new Intl.DateTimeFormat(i18n.resolvedLanguage ?? i18n.language, { dateStyle: 'medium' }).format(new Date(message.spamExpiresAt)),
                     })}</p>
                   ) : null}
-                  {mailbox.canManage ? <button className="admin-button admin-button-secondary"
-                    disabled={folderAction.isPending} type="button" onClick={() => {
-                      const action = message.folder === 'spam' ? 'restore' : 'spam'
-                      setActionError(null)
-                      setActionNotice(null)
-                      folderAction.mutate({ messageId: message.id, action }, {
-                        onError: (error) => setActionError(formErrorMessage(error, t('mailbox.actionFailed'))),
-                        onSuccess: () => {
-                          setActionNotice(t(action === 'restore' ? 'mailbox.restored' : 'mailbox.markedSpam'))
-                          changeParams({ conversation: null, message: null })
-                        },
-                      })
-                    }}>{t(message.folder === 'spam' ? 'mailbox.restore' : 'mailbox.markSpam')}</button> : null}
+                  {mailbox.canManage ? MESSAGE_ACTIONS[message.folder].map((action) => (
+                    <button className="admin-button admin-button-secondary" disabled={folderAction.isPending}
+                      key={action} type="button" onClick={() => {
+                        setActionError(null)
+                        setActionNotice(null)
+                        folderAction.mutate({ messageId: message.id, action }, {
+                          onError: (error) => setActionError(formErrorMessage(error, t('mailbox.actionFailed'))),
+                          onSuccess: () => {
+                            setActionNotice(t(ACTION_NOTICE[action]))
+                            changeParams({ conversation: null, message: null })
+                          },
+                        })
+                      }}>{t(ACTION_LABEL[action])}</button>
+                  )) : null}
                 </>} />}
             </QueryState>
           )} />

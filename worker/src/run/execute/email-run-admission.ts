@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
+import { mailboxInstructions } from '../../control/agent-email/instructions.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { RunContext } from './types.js'
 
@@ -20,16 +21,16 @@ export const revalidateEmailRunAdmission = async (
   const source = await prisma.emailMessage.findFirst({ where: {
     id: reference.messageId, mailboxId: reference.mailboxId, folder: 'inbox', deletedAt: null,
     mailbox: { agentId: context.agent.id, organizationId: context.channel.organizationId,
-      teamId: payload.actorContext.tenant.teamId ?? '', enabled: true, canSend: true,
+      teamId: payload.actorContext.tenant.teamId ?? '', enabled: true,
       status: 'active', retiredAt: null, deletedAt: null },
     processing: { admissionState: 'admitted' },
   }, select: { mailboxId: true,
     processing: { select: { admissionDecision: true, authorizationOrigin: true } },
-    mailbox: { select: { inferenceOrigin: true, agent: { select: { systemPrompt: true } } } },
+    mailbox: { select: { inferenceOrigin: true, incomingInstructions: true, agent: { select: { systemPrompt: true } } } },
   } })
   const decision = source?.processing?.admissionDecision
   if (!source || !decision || typeof decision !== 'object' || Array.isArray(decision)
-    || decision.instruction !== (source.mailbox.agent.systemPrompt ?? '')
+    || decision.instruction !== mailboxInstructions(source.mailbox)
     || JSON.stringify(source.processing?.authorizationOrigin) !== JSON.stringify(source.mailbox.inferenceOrigin)) {
     return 'cancelled'
   }

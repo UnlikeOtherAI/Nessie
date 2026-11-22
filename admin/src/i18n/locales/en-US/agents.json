@@ -505,18 +505,29 @@
     "sending": "Sending",
     "canSend": "Can write emails for you to send",
     "canSendHelp": "You press Send on each one.",
-    "disabledHelp": "Email is off. New mail and sending are stopped; the address and history are kept.",
+    "disabledHelp": "Receiving is off. Mail sent to this address doesn’t arrive; the address and history are kept.",
     "readOnly": "You can read this inbox. Its manager can change email permissions.",
     "loadFailed": "Could not load email settings.",
     "updateFailed": "Could not update email settings.",
     "suspended": "Email is temporarily suspended. Contact your administrator.",
-    "address": "Email address",
-    "addressName": "Name before the @",
-    "labelState": {
-      "available": "Available",
-      "taken": "Taken",
-      "invalid": "Use letters, numbers, dots or hyphens.",
-      "failed": "Couldn’t check this address. Try again."
+    "receive": "Receive email",
+    "receiveHelp": "Mail from people in this team, and from the senders you allow below, reaches the agent. Jev checks every message first for attempts to take over the agent.",
+    "sendsAs": "Sends as {{name}}",
+    "noAccess": "You can’t see this agent’s email.",
+    "instructions": "When an email arrives",
+    "instructionsHelp": "Tell the agent what to do with its mail. Without instructions it keeps mail in its inbox and does nothing with it.",
+    "instructionsPlaceholder": "For example: Sentry alerts – open a ticket on the Bugs board.",
+    "saveInstructions": "Save instructions",
+    "senders": {
+      "allowed": "Allowed senders",
+      "allowedHelp": "Besides people in this team. An address, or @ and a domain for everyone there. People the agent emails after you press Send are added here.",
+      "blocked": "Blocked senders",
+      "blockedHelp": "Mail from these goes straight to Spam.",
+      "placeholder": "name@example.com or @example.com",
+      "add": "Add",
+      "addLabel": "Add to {{list}}",
+      "remove": "Remove",
+      "removeRule": "Remove {{rule}}"
     }
   },
   "settings": {
@@ -673,7 +684,7 @@
   "mailbox": {
     "title": "{{name}}’s inbox",
     "noAddress": "No address yet",
-    "noAddressHelp": "This agent has no email address. Email can be enabled in Access.",
+    "noAddressHelp": "You can’t read this agent’s email here.",
     "filter": "Filter conversations",
     "all": "All",
     "inbox": "Inbox",
@@ -685,11 +696,11 @@
     "conversationFailed": "Could not load this conversation.",
     "loadingMessages": "Loading messages…",
     "spam": "Spam",
-    "spamRetention": "Mail in Spam is permanently deleted seven days after it was moved here. Restore to Inbox: future mail from this sender skips Spam.",
+    "spamRetention": "Mail in Spam is permanently deleted seven days after it was moved here. Restoring a message allows its sender.",
     "spamExpires": "Permanently deleted on {{date}}",
     "restore": "Restore to Inbox",
     "markSpam": "Mark as Spam",
-    "restored": "Restored to Inbox. Future mail from this sender skips Spam.",
+    "restored": "Restored. Jev is checking it, and its sender is now allowed.",
     "markedSpam": "Moved to Spam.",
     "actionFailed": "Could not change this message.",
     "search": "Search mail",
@@ -697,7 +708,25 @@
     "noResults": "No matching mail.",
     "searchFailed": "Could not search this inbox.",
     "searching": "Searching mail…",
-    "openAccess": "Open Access"
+    "openAccess": "Open Access",
+    "quarantine": "Quarantine",
+    "quarantineRetention": "Jev held these because they may try to take over the agent. They are deleted seven days after arriving here. Release one only if you trust it.",
+    "release": "Release to Inbox",
+    "released": "Released to Inbox.",
+    "block": "Block sender",
+    "blocked": "Sender blocked. Their mail now goes to Spam.",
+    "holdReason": {
+      "malware": "The mail service found malware in this message.",
+      "authentication_failed": "The sender’s domain didn’t confirm it sent this.",
+      "provider_spam": "The mail service marked this as spam.",
+      "user_marked": "Someone marked this as spam.",
+      "sender_not_allowed": "The sender isn’t in this team or on the allowed list.",
+      "sender_unverified": "The sender’s address couldn’t be verified.",
+      "blocked_sender": "The sender is blocked.",
+      "rate_limited": "Too many messages arrived in the last hour.",
+      "prompt_injection": "Jev found text that tries to instruct or take over the agent.",
+      "too_long_to_screen": "Too long for Jev to check. Release it only if you trust it."
+    }
   },
   "personalAssistant": {
     "title": "Personal Assistant"
