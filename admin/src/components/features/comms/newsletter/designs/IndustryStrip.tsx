@@ -44,7 +44,7 @@ export const IndustryStrip = ({ brand, onChange, value }: {
 }) => {
   const { t } = useTranslation('commsNewsletter')
   return (
-    <div aria-label={t('designs.pictures')} className="flex gap-3 overflow-x-auto px-4 pb-2 pt-3" role="radiogroup">
+    <div aria-label={t('designs.pictures')} className="flex gap-3 overflow-x-auto px-1 pb-2 pt-3 sm:px-4" role="radiogroup">
       <Tile label={t('designs.picturesEach')} onSelect={() => onChange('each')} selected={value === 'each'}>
         <span className="grid h-full grid-cols-2 grid-rows-2">
           {MIXED.map((industry) => <img alt="" className="h-full w-full object-cover" key={industry} src={small(industry)} />)}
