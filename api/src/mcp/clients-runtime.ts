@@ -19,6 +19,7 @@ import {
 
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
+import { createNewsletterRouteContext, type NewsletterRouteContext } from '../routes/comms/newsletter-context.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
@@ -56,6 +57,9 @@ export type McpClientsRuntime = {
     Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
   contacts: ContactServiceDeps
+  newsletter?: Pick<NewsletterRouteContext, 'adminOrigin' | 'contacts' | 'sending'> & {
+    secretStore: RouteDeps['mcpSecretStore']
+  }
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
   /** The channel agents service the channel page uses; optional for partial test runtimes. */
@@ -93,6 +97,7 @@ export const createMcpClientsRuntime = (
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
+  newsletter: { ...createNewsletterRouteContext(deps, {}), secretStore: deps.mcpSecretStore },
   modelClient: deps.sharedModelClient ?? null,
   outbox: { emailDocumentLinks: createMcpEmailDocumentLinks(),
     publicAssetUrl: deps.config?.storage?.publicAssetUrl,
@@ -140,6 +145,9 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
 type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof NewsletterError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }
@@ -150,7 +158,6 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
     || error instanceof ContactActionError
-    || error instanceof NewsletterError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError

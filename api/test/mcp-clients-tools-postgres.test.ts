@@ -123,12 +123,25 @@ databaseTest('a program reads and works the inbox as its person, inside their te
   }
 })
 
-test('newsletters are prepared, never sent, from a program', () => {
-  const newsletter = nessieMcpTools().map((tool) => tool.name).filter((name) => name.startsWith('nessie_newsletter_'))
-  assert.ok(newsletter.length > 0)
-  for (const name of newsletter) {
-    assert.doesNotMatch(name, /send|schedule|test|resend|delete/, `${name} would do what only a person may`)
+test('newsletter delivery tools require the standalone send grant', async () => {
+  const newsletter = nessieMcpTools().filter((tool) =>
+    /^nessie_newsletter_campaign_(send|schedule|test_send|resend|resume)$/.test(tool.name))
+  assert.equal(newsletter.length, 5)
+  const context = { scopes: ['clients_read', 'clients_write'] } as McpToolContext
+  for (const tool of newsletter) {
+    assert.equal(tool.effect, 'write', tool.name)
+    await assert.rejects(tool.run(context, {}), (error) =>
+      error instanceof McpScopeError && error.required === 'clients_send', tool.name)
   }
+})
+
+test('newsletter settings only accept the challenge provider and public site key', () => {
+  const tool = nessieMcpTools().find((entry) => entry.name === 'nessie_newsletter_settings_update')
+  const patch = tool?.inputSchema.patch
+  assert.ok(patch)
+  const challenge = { provider: 'turnstile', siteKey: 'fixture-site-key' }
+  assert.equal(patch.safeParse({ challenge }).success, true)
+  assert.equal(patch.safeParse({ challenge: { ...challenge, secret: 'fixture-value' } }).success, false)
 })
 
 databaseTest('MCP can edit and schedule Outbox email with the selected team’s mailbox and recipients', async (t) => {
@@ -217,7 +230,10 @@ test('every message to a customer needs clients_send, and nothing else does', as
   assert.deepEqual(needSend.sort(),
     ['nessie_clients_email_start', 'nessie_clients_outbox_email_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
-      'nessie_clients_reply_send', 'nessie_clients_sms_start'])
+      'nessie_clients_reply_send', 'nessie_clients_sms_start',
+      'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
+      'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
+      'nessie_newsletter_campaign_test_send'])
 })
 
 test('a program is never Meta’s human agent', () => {
