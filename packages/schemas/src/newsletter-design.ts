@@ -9,13 +9,13 @@ import {
   NEWSLETTER_BUTTON_SHAPES,
   NewsletterEmailDocumentSchema,
   newsletterBlocks,
-  newsletterContentWarnings,
   type NewsletterBlockType,
   type NewsletterButtonShape,
   type NewsletterEmailDocument,
   type NewsletterSocialLink,
 } from './newsletter-email.js'
 import { auditNewsletterContrast } from './newsletter-email-audit.js'
+import { newsletterBlockLinks, newsletterBlockPictures, newsletterContentWarnings } from './newsletter-email-read.js'
 import { findNewsletterFont } from './newsletter-fonts.js'
 import {
   NEWSLETTER_STOCK_INDUSTRIES,
@@ -245,9 +245,16 @@ const problemsOf = <Words extends Record<string, string>>(design: NewsletterDesi
       if (palette !== design.palettes[0]) continue
       if (newsletterContentWarnings(email.document).includes('emptyText')) say('a Heading or a Text block is empty')
       for (const entry of blocks) {
-        if (entry.type === 'Picture' && !entry.props.stockId) say(`${entry.props.id}: a picture comes from picture(slot), never a page id`)
-        if (entry.type === 'Picture' && !entry.props.alt.trim()) say(`${entry.props.id}: a picture says what it shows (alt)`)
-        if (entry.type === 'Button' && entry.props.url) say(`${entry.props.id}: a design's button has no address; the person writes it`)
+        if (newsletterBlockPictures(entry).some((picture) => picture.pictureId)) {
+          say(`${entry.props.id}: a picture comes from picture(slot), never a page id`)
+        }
+        if (entry.type === 'Picture' && !entry.props.stockId) say(`${entry.props.id}: a Picture takes its picture from picture(slot)`)
+        if ((entry.type === 'Picture' || entry.type === 'Hero' || entry.type === 'Video') && !entry.props.alt.trim()) {
+          say(`${entry.props.id}: a picture says what it shows (alt)`)
+        }
+        if (entry.type !== 'Social' && entry.type !== 'Text' && newsletterBlockLinks(entry).some((link) => link.url.trim())) {
+          say(`${entry.props.id}: a design's buttons and links have no address; the person writes it`)
+        }
       }
     }
   }

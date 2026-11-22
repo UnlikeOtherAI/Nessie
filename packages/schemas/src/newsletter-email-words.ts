@@ -61,3 +61,10 @@ export const NEWSLETTER_SOCIAL_WORDS: Record<UiLanguage, { email: string; websit
 
 export const newsletterSocialName = (network: NewsletterSocialNetwork, language: UiLanguage): string =>
   (network === 'email' || network === 'website' ? NEWSLETTER_SOCIAL_WORDS[language][network] : NEWSLETTER_SOCIAL_NAMES[network])
+
+/** The footer's words for one team, its name written in. */
+export const newsletterFooterWordsFor = (language: UiLanguage, teamName: string): NewsletterFooterWords => {
+  const words = NEWSLETTER_FOOTER_WORDS[language]
+  const named = (text: string) => text.replaceAll('{{team}}', teamName)
+  return { because: named(words.because), unsubscribe: named(words.unsubscribe), unsubscribeAll: named(words.unsubscribeAll) }
+}
