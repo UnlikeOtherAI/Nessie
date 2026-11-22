@@ -4142,10 +4142,18 @@ form.fb-address {
   overflow: hidden;
 }
 
-/* The label wins the row: a long hint (Shared with a long team name) shortens first. */
+/*
+ * The label wins the row: it keeps its full width (up to the row's) and a long
+ * hint, such as Shared with a long team name, takes what is left.
+ */
+.sidebar-menu-label:has(> .sidebar-menu-hint) > .truncate {
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
 .sidebar-menu-hint {
   min-width: 0;
-  flex-shrink: 100;
+  flex-shrink: 1;
   overflow: hidden;
   color: var(--tx3);
   font-weight: 400;
