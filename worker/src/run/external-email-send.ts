@@ -10,6 +10,7 @@ import { evaluateToolInvokePolicy } from './execute/policy.js'
 import { hashJsonValue } from './tool-util.js'
 import { FrozenHostedEmailArgsSchema } from '../control/agent-email/external-reply.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
+import { agentEmailMedia, runEmailMediaContext } from './pa-tools/email-body-media.js'
 
 const sameJson = (left: unknown, right: unknown) => hashJsonValue(left) === hashJsonValue(right)
 
@@ -64,6 +65,8 @@ export const resumeExternalEmailReply = async (
     argsHash: hashJsonValue(args), continuationRunId: context.run.id,
     organizationId: context.channel.organizationId, toolName: 'email_send' }
   if (!existing) {
+    await agentEmailMedia(runEmailMediaContext(deps.prisma, context, payload.actorContext, payload.messageId), 'send')
+      .admit(binding.originalArgs.text)
     const policy = await evaluateToolInvokePolicy(deps.prisma, payload.actorContext, context, 'email_send', args)
     if (!policy.allowed || policy.verifiedApprovalId !== proof.approvalId
       || !await verifyToolApprovalProof(deps.prisma,

@@ -54,6 +54,7 @@
     }
   },
   "scripts": {
+    "test:email-media-agents": "node --test --test-concurrency=1 --import tsx test/email-media.test.ts test/email-media-db.test.ts",
     "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-body.test.ts test/email-media.test.ts test/email-media-db.test.ts test/email-signature.test.ts test/email-signature-inline-images.test.ts test/email-signature-public-check.test.ts",
     "test:document-public-links": "node --test --import tsx test/document-public-links.test.ts",
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",

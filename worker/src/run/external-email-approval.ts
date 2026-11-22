@@ -1,4 +1,4 @@
-import { emailMediaAuthorityForAgentRun } from './pa-tools/email-attachments.js'
+import { agentEmailMedia, emailMediaRefusal } from './pa-tools/email-body-media.js'
 import { captureMailboxAuthorizerOrigin } from '../control/agent-email/original-authority.js'
 import { z } from 'zod'
 import { FrozenHostedEmailArgsSchema, lockExternalEmailSources,
@@ -51,12 +51,15 @@ export const parkExternalEmailDraft = async (
   if (recipients.source) recordEmailSourceReceipt(context.consumedSources, recipients.source)
   // Upstream product data is private to the exact personal connection owner, regardless of its advertised sources.
   context.consumedSources.add({ scopeType: 'user', scopeId: principalUserId })
+  const media = agentEmailMedia(emailToolContext(deps, payload, context), 'send')
+  await media.prepare(text)
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((source) =>
     source.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
   const signed = await signHostedEmailDraft(deps.prisma, { organizationId: context.channel.organizationId,
     agentId: context.agent.id, mailbox, text, teamId: context.channel.owningTeamId ?? context.channel.teamId,
-    mediaAuthority: emailMediaAuthorityForAgentRun(deps.prisma, context.agent.id, context.channel) })
+    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks })
+    .catch((error: unknown) => emailMediaRefusal(error, 'send'))
   const args = FrozenHostedEmailArgsSchema.parse({ to: recipients.to, cc: recipients.cc, bcc: recipients.bcc,
     subject: recipients.subject, ...signed, frozenEmailSend: { version: 1, scope: 'external_draft',
       requireAdmission: true, originalArgs: { text }, principalUserId,

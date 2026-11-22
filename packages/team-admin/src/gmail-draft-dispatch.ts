@@ -9,7 +9,7 @@ import {
   loadCredential,
 } from './gmail-drafts.js'
 import { toRecord } from './gmail-draft-record.js'
-import { fingerprintOf } from './gmail-draft-fingerprint.js'
+import { bindAutomaticReplyHtml, fingerprintOf } from './gmail-draft-fingerprint.js'
 
 /** A stalled provider request is ambiguous, never eligible for another send. */
 export const STALE_CLAIM_WINDOW_MS = 2 * 60 * 1000
@@ -146,7 +146,7 @@ export const dispatchClaimedDraft = async (
     if (!captured.editable) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this unsupported draft in Gmail')
     }
-    if (fingerprintOf(captured) !== row.contentFingerprint) {
+    if (bindAutomaticReplyHtml(fingerprintOf(captured), deps.automaticReplyHtml) !== row.contentFingerprint) {
       throw new GmailDraftError('DRAFT_CHANGED')
     }
   } catch (error) {
@@ -177,6 +177,7 @@ export const dispatchClaimedDraft = async (
       bcc: captured.bcc,
       subject: captured.subject,
       body: captured.body,
+      ...(deps.automaticReplyHtml ? { bodyHtml: deps.automaticReplyHtml } : {}),
       attachments: captured.attachmentContents,
       ...(deps.automaticReply ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(captured.inReplyTo ? { inReplyTo: captured.inReplyTo } : {}),

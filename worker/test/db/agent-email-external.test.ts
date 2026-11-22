@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { fileServiceFor } from '../../src/run/file-service.js'
+import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { FrozenHostedEmailArgsSchema } from '@nessie/schemas'
 import { resolveHostedEmailSend, prepareHostedEmailApproval } from '../../src/run/execute/hosted-email-send.js'
 import { createToolApprovalRequest } from '../../src/run/execute/tool-approval-requests.js'
@@ -32,6 +38,71 @@ const insertLaterSender = async (f: Fixture, folder: 'inbox' | 'spam') => {
     occurredAt: new Date(Date.now() + 60_000), fromAddress: 'later@example.net',
     replyToAddress: 'redirect@example.net', subject: 'Later message', textBody: 'Later text', snippet: 'Later text',
   } })
+}
+
+for (const external of [false, true]) {
+  runDatabaseTest(`${external ? 'external product' : 'hosted email_send'} freezes a readable picture and active document card`,
+    async () => {
+      const restore = mailEnvironment()
+      const previousStoragePath = process.env.NESSIE_STORAGE_LOCAL_PATH
+      const previousOrigin = process.env.NESSIE_ADMIN_PUBLIC_URL
+      const storagePath = await mkdtemp(join(tmpdir(), 'nessie-hosted-rich-email-'))
+      process.env.NESSIE_STORAGE_LOCAL_PATH = storagePath
+      process.env.NESSIE_ADMIN_PUBLIC_URL = 'https://work.example.test'
+      const f = await externalEmailFixture(external)
+      const { prisma, seed } = f
+      const scope = { organizationId: seed.org.id, teamId: seed.team.id, projectId: seed.project.id }
+      try {
+        if (external) await createWorkerHumanAuthority(f.executionDeps, f.payload.actorContext)()
+        const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4zxDwHwAFoAJPtrD2LgAAAABJRU5ErkJggg==',
+          'base64')
+        const { attachment } = await fileServiceFor(prisma).store({ ...scope, uploaderId: seed.user.id,
+          body: Readable.from([png]), filename: 'map.png', mime: 'image/png', scope,
+          attribution: { organizationId: seed.org.id, actorType: 'user', actorId: seed.user.id } })
+        const space = await prisma.knowledgeSpace.create({ data: { ...scope, name: 'Directions',
+          visibility: 'team', createdBy: seed.user.id } })
+        const makePage = async (title: string, kind: 'file' | 'document', data: { body?: string; attachmentId?: string }) => {
+          const page = await prisma.knowledgePage.create({ data: { ...scope, spaceId: space.id, kind,
+            title, visibility: 'team', createdBy: seed.user.id } })
+          const version = await prisma.knowledgePageVersion.create({ data: { pageId: page.id,
+            versionNumber: 1, authorId: seed.user.id, authorType: 'user', ...data } })
+          await prisma.knowledgePage.update({ where: { id: page.id },
+            data: { publishedVersionId: version.id, status: 'published' } })
+          return page
+        }
+        await makePage('Mapa pivovaru', 'file', { attachmentId: attachment.id })
+        const guide = await makePage('Visite guidée', 'document', { body: 'Bienvenue.' })
+        const body = `![Mapa pivovaru](/api/attachments/${attachment.id})\n\n[Visite guidée](/documents/${space.id}/${guide.id})`
+        const freeze = async (text: string) => {
+          if (!external) return (await resolveHostedEmailSend(prisma, f.context, f.payload.actorContext,
+            { text }, 'rich-email', f.payload.messageId)).args
+          await parkExternalEmailDraft(f.executionDeps, f.payload, f.context, text)
+          const approval = await prisma.approvalRequest.findFirstOrThrow({ where: { runId: f.context.run.id } })
+          return FrozenHostedEmailArgsSchema.parse((approval.resumeState as { args: unknown }).args)
+        }
+        await assert.rejects(freeze(`![Photo privée](/api/attachments/${randomUUID()})`), /Not sent.*Photo privée/u)
+        await assert.rejects(freeze(body), /Not sent.*Visite guidée.*no active public link/u)
+        const token = Buffer.from(randomUUID().replaceAll('-', '').repeat(2), 'hex').toString('base64url')
+        await prisma.documentPublicLink.create({ data: { organizationId: seed.org.id, teamId: seed.team.id,
+          pageId: guide.id, token, createdById: seed.user.id } })
+        const frozen = await freeze(body)
+        assert.match(frozen.html ?? '', /cid:img-[a-f0-9-]+@nessie/u)
+        assert.ok(frozen.html?.includes(token))
+        assert.equal(frozen.inlineImages?.length, 1)
+        assert.ok(f.context.consumedSources.admittedVersions?.().some(source => source.kind === 'knowledge_version'))
+      } finally {
+        await prisma.emailBodyImage.deleteMany({ where: { organizationId: seed.org.id } })
+        await prisma.storageUsageEvent.deleteMany({ where: { organizationId: seed.org.id } })
+        await prisma.attachment.deleteMany({ where: { organizationId: seed.org.id } })
+        await f.cleanup()
+        restore()
+        if (previousStoragePath === undefined) delete process.env.NESSIE_STORAGE_LOCAL_PATH
+        else process.env.NESSIE_STORAGE_LOCAL_PATH = previousStoragePath
+        if (previousOrigin === undefined) delete process.env.NESSIE_ADMIN_PUBLIC_URL
+        else process.env.NESSIE_ADMIN_PUBLIC_URL = previousOrigin
+        await rm(storagePath, { recursive: true, force: true })
+      }
+    })
 }
 
 runDatabaseTest('an admitted ordinary agent reply cannot queue without an exact human approval', async () => {

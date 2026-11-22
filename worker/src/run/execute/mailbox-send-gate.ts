@@ -1,6 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { MAILBOX_SEND_TOOL_ID } from '@nessie/runtime'
-import { listReachableMailboxes, type ReachableMailbox } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { listReachableMailboxes, signOutgoingMail, type ReachableMailbox } from '@nessie/team-admin'
+import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
+import { agentEmailMedia, emailMediaRefusal, runEmailMediaContext } from '../pa-tools/email-body-media.js'
+import { buildToolActorContext } from './policy.js'
 
 import { liveApproverOrNull } from './approver.js'
 import { sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
@@ -91,6 +95,7 @@ export const buildMailboxSendApprovalHook = (
   prisma: PrismaClient,
   context: RunContext,
   effectiveUserId: string | null,
+  actorContext: AuthorizedActionContext,
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
     if (input.toolName !== MAILBOX_SEND_TOOL_ID) return null
@@ -101,6 +106,21 @@ export const buildMailboxSendApprovalHook = (
       effectiveUserId,
     })
     if (!decision) return null
+    let signedMail
+    if (typeof input.args.text === 'string' && hasEmailBodyMedia(input.args.text)) {
+      const mailbox = await prisma.mailboxConnection.findFirstOrThrow({ where: {
+        id: decision.mailboxConnectionId, organizationId: context.channel.organizationId,
+      }, select: { address: true, teamId: true } })
+      const media = agentEmailMedia(runEmailMediaContext(prisma, context,
+        buildToolActorContext(actorContext, context, MAILBOX_SEND_TOOL_ID)), 'send')
+      await media.prepare(input.args.text)
+      signedMail = await signOutgoingMail(prisma, {
+        organizationId: context.channel.organizationId, teamId: mailbox.teamId,
+        kind: 'mailbox', mailboxId: decision.mailboxConnectionId, address: mailbox.address,
+        author: { kind: 'agent', agentId: context.agent.id }, body: input.args.text,
+        mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks,
+      }).catch((error: unknown) => emailMediaRefusal(error, 'send'))
+    }
     return {
       escalate: true as const,
       reason: decision.reason,
@@ -108,6 +128,7 @@ export const buildMailboxSendApprovalHook = (
       contextExtra: {
         externalDisclosureSources: decision.externalDisclosureSources,
         mailboxConnectionId: decision.mailboxConnectionId,
+        ...(signedMail ? { signedMail } : {}),
       },
     }
   }

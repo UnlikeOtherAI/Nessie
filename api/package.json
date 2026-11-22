@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:email-media-agents": "node --test --import tsx test/agent-email-frozen-draft.test.ts",
     "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-media-routes.test.ts test/email-media-outbox-db.test.ts",
     "test:document-public-links": "node --test --test-concurrency=1 --import tsx test/document-public-links.test.ts test/document-public-links-db.test.ts test/request-log-url.test.ts",
     "test:durable-state": "node --test --test-concurrency=1 --import tsx test/tables-transfer-routes-db.test.ts test/knowledge-folder-delete.test.ts test/knowledge-archive-bytes.test.ts test/knowledge-transfers.test.ts test/knowledge-transfers-refusals.test.ts",

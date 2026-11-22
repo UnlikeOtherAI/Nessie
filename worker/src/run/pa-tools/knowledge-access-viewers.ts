@@ -13,6 +13,9 @@ export type KnowledgeAccessViewers = {
   reviewedInstructionAgentIds: ReadonlySet<string>
 }
 
+export type KnowledgeReadContext = Pick<BuiltinToolRuntimeContext,
+  'prisma' | 'runContext' | 'actorContext' | 'channel' | 'agentId' | 'run'>
+
 export const restrictPrivateTicketKnowledge = (
   viewer: SpaceViewer, disclosureViewer: DisclosureViewer, projectId: string, agentId: string,
 ): void => {
@@ -29,7 +32,7 @@ export const restrictPrivateTicketKnowledge = (
 
 /** One fresh selected-team human proof governs document home, version and reviewed instruction audience. */
 export const resolveKnowledgeAccessViewers = async (
-  context: BuiltinToolRuntimeContext,
+  context: KnowledgeReadContext,
   currentEntitlements?: LiveEntitlements,
 ): Promise<KnowledgeAccessViewers> => {
   const organizationId = String(context.channel.organizationId)

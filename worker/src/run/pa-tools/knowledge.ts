@@ -238,6 +238,12 @@ export const runKbPageReadTool = async (
   const page = holdsMetadata ? originalPage : { ...originalPage,
     title: knowledgeVersionCaption(version.body) || originalPage.id, labels: [],
   }
+  const currentAttachmentId = page.kind === 'file' && holdsMetadata ? page.latestVersion?.attachmentId : undefined
+  const attachmentLines = page.kind === 'file'
+    ? [version.attachmentId ? `attachmentId=${version.attachmentId}` : '',
+      currentAttachmentId && currentAttachmentId !== version.attachmentId
+        ? `currentAttachmentId=${currentAttachmentId}` : '']
+      .filter(Boolean) : []
 
   // Past every gate: stamp this exact source before any bytes or extracted
   // text enter the model. Older versions are neither authorized nor recorded.
@@ -257,7 +263,7 @@ export const runKbPageReadTool = async (
         versionId: version.id, origin, requestRunId: context.run.id,
         allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
       return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
-        outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...lines].join('\n') }
+        outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...attachmentLines, ...lines].join('\n') }
     }
   } else if (requestsDocumentSections({ ...input,
     action: input.action === 'read' ? undefined : input.action })) {
@@ -276,6 +282,7 @@ export const runKbPageReadTool = async (
       + `kind=${page.kind}`,
     `publishedVersionId=${page.publishedVersionId ?? 'none'}`,
     `versionId=${version.id} versionNumber=${version.versionNumber}`,
+    ...attachmentLines,
     `characters=${Math.min(offset, plain.length)}-${end} of ${plain.length} nextOffset=${nextOffset ?? 'none'}`,
     `Labels: ${page.labels.length ? page.labels.join(', ') : '(none)'}`,
     '',
