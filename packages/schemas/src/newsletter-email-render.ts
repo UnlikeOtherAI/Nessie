@@ -61,7 +61,7 @@ export type { NewsletterDraw, NewsletterRenderContext } from './newsletter-email
 const PARAGRAPH_GAP = 12
 const BOX_BORDER = 2
 /** The narrowest column whose picture grows with it on a phone; a small portrait stays small. */
-const PHONE_FILL = 200
+const PHONE_FILL = 150
 const PICTURE_SHARES = { full: '100%', half: '50%', quarter: '25%', third: '33.33%' } as const
 
 /**

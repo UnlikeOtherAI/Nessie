@@ -221,6 +221,8 @@ export const NewsletterAuthoredBlockSchema = z.union([
 export type NewsletterAuthoredBlock = z.infer<typeof NewsletterAuthoredBlockSchema>
 /** The same block before its defaults are filled in: what a design's author types. */
 export type NewsletterAuthoredBlockInput = z.input<typeof NewsletterAuthoredBlockSchema>
+/** What a column holds, as a design's author types it: for a helper that builds a column. */
+export type NewsletterAuthoredColumnInput = Array<z.input<typeof AuthoredColumnChildSchema>>
 
 /**
  * Each kind's own settings as a writer names them: what the designer's tools
