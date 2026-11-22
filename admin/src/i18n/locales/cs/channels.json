@@ -1,4 +1,12 @@
 {
+  "referenceList": {
+    "documents": "Dokumenty",
+    "email": "E-maily",
+    "crm": "Záznamy v CRM",
+    "empty": "Žádné záznamy k zobrazení.",
+    "unavailable": "Tyto informace nejsou k dispozici.",
+    "untitled": "Bez názvu"
+  },
   "compose": {
     "close": "Zavřít novou zprávu",
     "chooseRecipient": "Vyberte alespoň jednoho příjemce.",

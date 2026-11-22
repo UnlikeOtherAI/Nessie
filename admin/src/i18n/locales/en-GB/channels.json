@@ -1,4 +1,12 @@
 {
+  "referenceList": {
+    "documents": "Documents",
+    "email": "Emails",
+    "crm": "CRM records",
+    "empty": "No records to show.",
+    "unavailable": "This information is unavailable.",
+    "untitled": "Untitled"
+  },
   "compose": {
     "close": "Close new message",
     "chooseRecipient": "Choose at least one recipient.",
