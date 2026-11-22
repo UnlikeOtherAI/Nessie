@@ -240,7 +240,8 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
     }) },
     // Three across: three cells of one width with a gap cell between each, the third left empty.
     html: [
-      /<td class="nl-col-pair" width="([\d.]+%)".*<td class="nl-gap-none".*<td class="nl-col-pair" width="\1".*<td class="nl-col-pair" width="\1"/s,
+      new RegExp('<td class="nl-col-pair" width="([\\d.]+%)".*<td class="nl-gap-none".*'
+        + '<td class="nl-col-pair" width="\\1".*<td class="nl-col-pair" width="\\1"', 's'),
       />Kenya<\/div>.*>Peru<\/div>/s,
     ],
     text: ['Kenya: 12', 'Kenya beans', 'Buy: https://acme.test/ke#counted', 'Peru: 12', 'Peru beans', 'Buy: https://acme.test/pe#counted'],
