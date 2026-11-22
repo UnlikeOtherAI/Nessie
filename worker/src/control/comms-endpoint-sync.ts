@@ -156,7 +156,9 @@ export const syncEnrolledCommsEndpoint = async (
       })
     }
   } catch (error) {
+    // Recorded on the channel as needing its owner's access again; retrying cannot restore it.
     if (error instanceof CommsMailboxReadAuthorizationError) return
+    if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return
     if (error instanceof CommsMailboxReadUnavailableError) throw error
     if (error instanceof CommsMailboxSyncInProgressError) throw error
     if (error instanceof CommsMailboxSyncClaimLostError) return

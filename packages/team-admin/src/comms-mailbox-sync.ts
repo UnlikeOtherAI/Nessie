@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { prepareCommsEndpointMonitor, sharedMailboxIsActive } from './comms-endpoint-monitor.js'
-import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
+import { CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
@@ -515,8 +515,9 @@ export const syncCommsMailboxEndpoint = async (
       createdIdentityIds,
     }
   } catch (error) {
+    // A shared Gmail's owner who lost the team is refused before any read: the same state as a refused monitor.
     const health = error instanceof CommsMailboxReadAuthorizationError
-      ? 'monitor_needs_reauthorization'
+      || (error instanceof CommsSourceAuthorityError && error.status === 'denied') ? 'monitor_needs_reauthorization'
       : error instanceof ConnectedMailError && error.code === 'NEEDS_REAUTHORIZATION'
         ? 'provider_needs_reauthorization' : 'temporarily_unavailable'
     const healthOwner = endpoint.monitorUserId === input.actorUserId
