@@ -12,6 +12,14 @@
       "types": "./src/context-policy.ts",
       "default": "./dist/context-policy.js"
     },
+    "./checkpoint-admission": {
+      "types": "./src/checkpoint-admission.ts",
+      "default": "./dist/checkpoint-admission.js"
+    },
+    "./parked-card": {
+      "types": "./src/parked-card.ts",
+      "default": "./dist/parked-card.js"
+    },
     "./tool-groups": {
       "types": "./src/tool-groups.ts",
       "default": "./dist/tool-groups.js"

@@ -1,3 +1,4 @@
+import { WaitingOnYou } from '../WaitingOnYou'
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useViewport } from '../../../../hooks/useViewport'
@@ -81,6 +82,11 @@ export const ConversationSurfaceComposer = ({
         && activeChannel.dmUserId === me.user.id ? <div className="px-5">
           <AgentPersonalPlanUsage agentId={conversationAgent.id} />
         </div> : null}
+      {!home && activeChannel && surface.activeThreadId ? <WaitingOnYou channelId={activeChannel.id}
+        threadId={surface.activeThreadId} onJump={({ messageId, rootMessageId }) => {
+          if (rootMessageId) surface.replyThread.openThread(rootMessageId, { messageId })
+          else surface.search.jumpToMessage(messageId)
+        }} /> : null}
       <ChannelComposer canSetGoal={!packageEditor && !plain && Boolean(conversationAgent)}
         allowAttachments={!packageEditor}
         alwaysOpen={inline}

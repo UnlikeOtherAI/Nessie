@@ -1,4 +1,6 @@
-import { WireframeAuthoringContextSchema } from '@nessie/schemas'
+import {
+  InvestigationSelectionSchema, PagedSearchEvidenceSchema, TicketReferenceIntentSchema, WireframeAuthoringContextSchema,
+} from '@nessie/schemas'
 import {
   AgentIdSchema,
   AttachmentRecordSchema,
@@ -11,9 +13,11 @@ import {
   MessageRoleSchema,
   RunIdSchema,
   RunCreditBudgetIntentSchema,
+  StreamCardPreviewEventSchema,
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
+  ChatSurfaceSchema,
   ToolCallAttachmentSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -66,6 +70,7 @@ export const ThreadMessageRecordSchema = z.object({
   lastReplyAt: TimestampSchema.nullish(),
   replyParticipantIds: z.array(z.string().uuid()).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
+  chatSurface: ChatSurfaceSchema.optional(),
   reactions: MessageReactionRecordSchema.array().optional(),
   // How many files this message carries. Lets the feed skip the per-message
   // attachment fetch entirely for the (overwhelming) majority that carry none.
@@ -249,6 +254,8 @@ export const ThreadThinkingSchema = z.object({
     steeringRequesterUserId: z.string().uuid().nullable(),
     entries: RunThinkingEntrySchema.array(),
     lastChunkId: NonEmptyStringSchema.nullable(),
+    cardPreviews: StreamCardPreviewEventSchema.array().optional(),
+    cardPreviewWatermark: z.string().regex(/^\d+$/).optional(),
     // The viewer's own thought steers to this run, oldest first; empty for a
     // run whose thinking the viewer is withheld.
     steeringInputs: RunSteeringInputViewSchema.array(),
@@ -278,15 +285,29 @@ export const CreateThreadMessageBodySchema = z
     /** Exact account-owned browser selected in the composer. */
     kelpieDeviceId: z.string().uuid().optional(),
     nativeBrowserClientId: z.string().uuid().optional(),
+    investigation: InvestigationSelectionSchema.optional(),
+    pagedEvidence: PagedSearchEvidenceSchema.optional(),
+    ticketReference: TicketReferenceIntentSchema.optional(),
     wireframeContext: WireframeAuthoringContextSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),
+    // Only the DM write sees this assertion of its intended person pair.
+    directTextRecipientId: z.string().uuid().optional(),
+    // A composer can narrow the server-resolved mentions to selected room members.
+    channelMentionUserIds: z.array(z.string().uuid()).max(50).optional(),
     // Idempotency key minted by the client for one unsent draft. A retried send
     // carrying the same key resolves to the message the first attempt created
     // rather than posting a second copy. Also accepted as an `Idempotency-Key`
     // request header; the body field wins when both are present.
     clientMessageId: z.string().min(1).max(200).optional(),
+  })
+  .refine(body => !body.directTextRecipientId || (!!body.clientMessageId && !!body.content?.trim()
+    && Object.keys(body).every(key => ['content', 'clientMessageId', 'directTextRecipientId'].includes(key))), {
+    message: 'A direct text copy contains only the authored text, recipient and send key.',
+  })
+  .refine(body => !body.pagedEvidence || body.investigation?.kind === 'search', {
+    message: 'Paged evidence requires a search investigation.',
   })
   .refine(
     (body) =>

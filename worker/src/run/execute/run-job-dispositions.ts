@@ -172,6 +172,7 @@ export const finishRunJob = async (
   // Flush whatever thought process is still buffered, on every exit path
   // (completion, classified stop, crash, retry-throw). Idempotent and
   // error-swallowing by construction, so it can never mask a run outcome.
+  await context.cardPreviews?.reset()
   await input.thinkingRecorder.close()
   await input.documentStream.close()
   // Off every page the run was on, whichever way it ended. Idempotent.

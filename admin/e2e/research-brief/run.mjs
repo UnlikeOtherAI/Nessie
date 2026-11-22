@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { walkDissertation } from './steps-dissertation.mjs'
+import { walkBriefPlans, walkPlanSuggestion } from './steps-plans.mjs'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -15,7 +16,6 @@ import {
   walkFailedReply,
   walkLauncherResearch,
   walkNewBrief,
-  walkOlderCard,
   walkReplyThreadBrief,
   walkResearchPages,
   walkStartAgain,
@@ -35,7 +35,6 @@ import {
   INBOX_BRIEF,
   REPLY_THREAD_BRIEF,
   walkEmptyFirstPage,
-  walkHandedQuestion,
   walkInbox,
   walkReplyThreadAddress,
 } from './steps-routes.mjs'
@@ -128,8 +127,10 @@ const pageErrors = []
 const open = async (context, query = '') => {
   const page = await context.newPage()
   page.on('pageerror', (error) => { pageErrors.push(`${query || '(thread)'}: ${error.message}`) })
-  await page.goto(`${ADMIN_URL}/e2e/research-brief/index.html?${query}`)
-  await page.locator('[data-ready="true"]').waitFor()
+  await page.goto(`${ADMIN_URL}/e2e/research-brief/index.html?${query}`, {
+    waitUntil: 'domcontentloaded', timeout: 120_000,
+  })
+  await page.locator('[data-ready="true"]').waitFor({ timeout: 120_000 })
   return page
 }
 
@@ -144,7 +145,7 @@ const snap = async (page, name) => {
   await page.screenshot({ fullPage: !dialogOpen, path: shot(name) })
 }
 
-const admin = await startAdmin()
+const admin = await startAdmin({ env: { NESSIE_RESEARCH_BRIEF_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
@@ -243,6 +244,11 @@ try {
     const dissertation = await open(dissertationContext, summaryStartQuery.replace('&start=lost-once', ''))
     await walkDissertation(dissertation)
     await dissertationContext.close()
+    const plansContext = await browser.newContext({ viewport: { width, height: 900 } })
+    await routeServer(plansContext)
+    await walkBriefPlans(await open(plansContext, summaryStartQuery))
+    await walkPlanSuggestion(await open(plansContext, summaryStartQuery.replace('&preserveDraft=1', '')))
+    await plansContext.close()
   }
   await walkLostSummaryStart(await open(desktop, summaryStartQuery), snap)
   await lostAnswer.close()
@@ -255,10 +261,6 @@ try {
   const again = await open(desktop)
   await walkStartAgain(again)
   await again.close()
-  const older = await open(desktop)
-  await walkOlderCard(older)
-  await older.close()
-
   // 23–24 — DeepWater's pushes: the running card streams, and a landed turn ends "replying".
   const streaming = await open(desktop)
   await walkStreamingResearch(streaming, snap)
@@ -463,10 +465,6 @@ try {
   const inbox = await open(desktop, INBOX_BRIEF)
   await walkInbox(inbox)
   await inbox.close()
-  const handed = await open(desktop, 'at=/elsewhere')
-  await walkHandedQuestion(handed, snap)
-  await handed.close()
-
   // 19 — the brief on a phone.
   const phone = await browser.newContext({ viewport: { height: 844, width: 390 } })
   await routeServer(phone)

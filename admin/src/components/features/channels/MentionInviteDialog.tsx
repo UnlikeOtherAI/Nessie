@@ -1,109 +1,55 @@
-import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { Dialog } from '../../shared/Dialog'
+import { AgentCardBlocks } from './AgentCardBlocks'
+import type { AgentCardChoiceBlock } from './AgentCardChoice'
 import type { MentionInviteController, MentionInvitePrompt } from './useMentionInviteGate'
 
-type TranslateInviteCopy = (key: string, options: { count?: number; names?: string; channel?: string }) => string
-
-/** The question's words, kept apart from the shell so they can be read in a test. */
-export const mentionInviteCopy = (
-  prompt: MentionInvitePrompt,
-  t: TranslateInviteCopy,
-  locale: string,
-) => {
-  const names = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' })
-    .format(prompt.outsiders.map((person) => userDisplayLabel(person.displayName)))
-  const count = prompt.outsiders.length
-  return {
-    title: t('child.mentionInvite.title', { count, names, channel: prompt.channelLabel }),
-    body: t('child.mentionInvite.body', { count, names, channel: prompt.channelLabel }),
-    withoutInvite: t('child.mentionInvite.withoutInvite', {}),
-    refusal: prompt.canInvite ? null : t('child.mentionInvite.refusal', {}),
-  }
+export function mentionAudienceChoice(canInvite: boolean, t: (key: string) => string): AgentCardChoiceBlock {
+  const options = [
+    { value: 'direct', label: t('child.mentionInvite.direct'), description: t('child.mentionInvite.directDetail') },
+    ...(canInvite ? [{ value: 'invite', label: t('child.mentionInvite.invite'),
+      description: t('child.mentionInvite.inviteDetail') }] : []),
+    { value: 'channel', label: t('child.mentionInvite.channel'), description: t('child.mentionInvite.channelDetail') },
+  ]
+  return { type: 'choice', mode: 'single', key: 'audience', label: t('child.mentionInvite.question'),
+    allowOwnAnswer: false, options }
 }
 
-export const MentionInviteDialogBody = ({
-  controller,
-  prompt,
-}: {
-  controller: MentionInviteController
-  prompt: MentionInvitePrompt
-}) => {
+const noop = () => {}
+
+export function MentionInviteDialogBody({ controller, prompt }: {
+  controller: MentionInviteController; prompt: MentionInvitePrompt
+}) {
   const { t, i18n } = useTranslation('channels')
-  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language)
-  return (
-    <>
-      <p className="text-sm text-[color:var(--tx2)]">{copy.body}</p>
-      <p className="mt-2 text-sm text-[color:var(--tx3)]">{copy.withoutInvite}</p>
-      {copy.refusal ? (
-        <p className="mt-3 text-sm text-[color:var(--tx2)]" data-testid="mention-invite-refusal">
-          {copy.refusal}
-        </p>
-      ) : null}
-      {controller.error ? (
-        <p className="mt-3 text-sm text-[color:var(--danger)]" role="alert">
-          {controller.error}
-        </p>
-      ) : null}
-    </>
-  )
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const names = new Intl.ListFormat(i18n.language).format(prompt.outsiders.map(p => userDisplayLabel(p.displayName)))
+  const choice = mentionAudienceChoice(prompt.canInvite, t)
+  const subtitle = [t('child.mentionInvite.membership', { names, channel: prompt.channelLabel }),
+    ...(prompt.announcement ? [t('child.mentionInvite.announcement')] : [])].join(' ')
+  return <AgentCardBlocks agentName="" blocks={[choice]} disabled={controller.pending} settled={false}
+    quickChoiceKey={choice.key} values={{}} ownAnswers={{}} providedSecretKeys={[]} secrets={{}}
+    onSecretChange={noop} onChoiceChange={noop} onValueChange={noop}
+    onQuickAnswer={(_, answer) => {
+      const action = answer.values[0]
+      if (action === 'direct' || action === 'invite' || action === 'channel') controller.onChoose(action)
+    }}
+    host={{ cardId: prompt.surfaceId, bodyRef, brand: null, review: null, signIn: null,
+      error: <p role="alert">{controller.error}</p>,
+      frame: { title: choice.label, subtitle, announceReceipt: false,
+        brand: false, signIn: false, error: !!controller.error, review: false, portrait: false,
+        buttons: [{ key: 'cancel', command: 'respond', label: t('child.mentionInvite.cancel'),
+          style: 'secondary', disabled: controller.pending }] },
+      onPress: key => { if (key === 'cancel') controller.onCancel() }, onOpenComputer: noop }}
+  />
 }
 
-/**
- * Asked before a draft that @mentions people who cannot read a private or
- * protected channel is sent. Focus opens on Cancel: inviting hands over the
- * channel's history, so it is never completable by pressing Enter on arrival.
- */
-export const MentionInviteDialog = ({ controller }: { controller: MentionInviteController }) => {
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  const { t, i18n } = useTranslation('channels')
-  const { prompt, pending } = controller
-  if (!prompt) return null
-  const copy = mentionInviteCopy(prompt, (key, options) => t(key, options), i18n.language)
-
-  return (
-    <Dialog
-      dismissDisabled={pending}
-      initialFocusRef={cancelRef}
-      onClose={controller.onCancel}
-      open
-      title={copy.title}
-    >
-      <MentionInviteDialogBody controller={controller} prompt={prompt} />
-      <div className="flex flex-wrap justify-end gap-2 pt-5">
-        <button
-          ref={cancelRef}
-          className="admin-button admin-button-secondary"
-          data-testid="mention-invite-cancel"
-          disabled={pending}
-          onClick={controller.onCancel}
-          type="button"
-        >
-          {t('child.mentionInvite.cancel')}
-        </button>
-        <button
-          className="admin-button admin-button-secondary"
-          data-testid="mention-invite-send-without"
-          disabled={pending}
-          onClick={controller.onSendWithoutInviting}
-          type="button"
-        >
-          {t('child.mentionInvite.sendWithout')}
-        </button>
-        {prompt.canInvite ? (
-          <button
-            className="admin-button admin-button-primary"
-            data-testid="mention-invite-confirm"
-            disabled={pending}
-            onClick={controller.onInviteAndSend}
-            type="button"
-          >
-            {pending ? t('child.mentionInvite.inviting') : t('child.mentionInvite.inviteAndSend')}
-          </button>
-        ) : null}
-      </div>
-    </Dialog>
-  )
+export function MentionInviteDialog({ controller }: { controller: MentionInviteController }) {
+  const { t } = useTranslation('channels')
+  if (!controller.prompt) return null
+  return <Dialog open dismissDisabled={controller.pending} onClose={controller.onCancel}
+    title={t('child.mentionInvite.title')}>
+    <MentionInviteDialogBody controller={controller} prompt={controller.prompt} />
+  </Dialog>
 }

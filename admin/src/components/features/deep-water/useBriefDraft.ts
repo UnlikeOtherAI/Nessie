@@ -14,6 +14,7 @@ import {
   draftAfterSend,
   isBriefDraftEmpty,
   reviveBriefDraft,
+  selectBriefPlan,
   sendAgainMessage,
   settleSentAction,
   type BriefDraft,
@@ -21,6 +22,7 @@ import {
   type SentBriefAction,
 } from './brief-sent-action'
 import type { HeldActionId } from './intent-action-ids'
+import type { PlanId } from './brief-plans'
 import { useStoredIntentActionId } from './useIntentActionId'
 
 /**
@@ -66,6 +68,18 @@ export const useBriefDraft = (brief: DeepWaterBriefView) => {
   const [base, setBase] = useState<BriefBase>(brief)
   const [changed, setChanged] = useState<string[]>([])
   const sent = draft.sent
+
+  // Alternatives belong to the revision that supplied their chapters and source settings.
+  // The active option is already the ordinary draft and follows the existing rebase path.
+  useEffect(() => {
+    if (!draft.plans || (draft.plans.revision === brief.revision
+      && (brief.status === 'drafting' || brief.status === 'starting'))) return
+    setDraft(current => {
+      const next = { ...current }
+      delete next.plans
+      return next
+    })
+  }, [brief.revision, brief.status, draft.plans, setDraft])
 
   // The brief moved on: carry the unsent edits over and say what changed. What
   // the person already sent counts as theirs, not as DeepWater's change.
@@ -127,7 +141,9 @@ export const useBriefDraft = (brief: DeepWaterBriefView) => {
     /** What Send again sends after the planner could not answer, or null when nothing is known. */
     sendAgain: sendAgainMessage(draft.unanswered, brief),
     setEdits,
+    selectPlan: (selected: PlanId) => setDraft(current => selectBriefPlan(brief, current, selected)),
     setMessage,
+    setPublish: (publish: boolean) => setDraft(current => ({ ...current, publish })),
     setOutputTier: (outputTier: BriefDraft['outputTier']) => setDraft((current) => ({ ...current, outputTier })),
     /** The keys for Start, kept the same way. */
     startIds,

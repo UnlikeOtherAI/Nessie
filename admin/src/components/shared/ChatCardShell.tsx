@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react'
 
 /**
- * The one compact surface for a structured item in the channel feed. It is a
- * theme-correct paper surface (`--panel`), not a second nested panel: card
- * bodies use spacing and dividers to show depth.
+ * Shared paper and text colors for posted cards, previews and inline answers.
  */
 export const ChatCardShell = ({
   children,
@@ -16,6 +14,7 @@ export const ChatCardShell = ({
 }) => (
   <section
     className={`chat-card${className ? ` ${className}` : ''}`}
+    data-theme="daylight"
     {...(testId ? { 'data-testid': testId } : {})}
   >
     {children}

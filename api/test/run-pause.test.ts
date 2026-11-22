@@ -221,7 +221,7 @@ runDatabaseTest('continue: a paused run resumes from the checkpoint its pause wr
       organizationId: seed.organizationId,
       reason: 'paused',
       runId: run.id,
-      sources: [],
+      sources: { version: 1, links: [], investigationReceipts: [] },
       taskId: run.taskId,
       threadId: seed.threadId,
     },

@@ -4,11 +4,33 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { createThreadMessage } from '../src/services/message-create.js'
+import { resolveAgentMentionsForSend } from '../src/services/message-agent-mentions.js'
 import {
   MESSAGE_CHANNEL_AUTHORITY, MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT, MESSAGE_TEAM_MEMBER,
 } from './message-send-authority-fixture.js'
 
 const ordinaryChannelPolicy = { ...MESSAGE_CHANNEL_AUTHORITY, adminOnlyPosting: false, mandatoryAnnouncements: false }
+
+test('a card can address the PA bound to its home DM without a shared-room presence', async () => {
+  const { prisma, calls } = makePrisma()
+  const agent = { id: 'agent-pa', agentKind: 'personal_assistant', name: 'PA', role: 'assistant', systemPrompt: null }
+  const channel = { adminOnlyPosting: false, organizationId: 'org-1', systemChannelType: 'personal_assistant',
+    agentBindings: [{ agent, principalUserId: null }] }
+  const mention = { type: 'agent' as const, agentId: agent.id }
+  const input = { channel, userId: 'user-1', teamId: 'team-1', content: 'What did the survey measure?',
+    agentMentions: [mention] }
+  const resolved = await resolveAgentMentionsForSend(prisma, input)
+  assert.equal(resolved.kind, 'valid')
+  if (resolved.kind !== 'valid') return
+  assert.deepEqual(resolved.mentionedAgentIds, [agent.id])
+  assert.ok(resolved.boundOrdinaryIds.has(agent.id))
+  assert.equal(calls.agentFindManyWhere.length, 0)
+  for (const agentMentions of [[{ ...mention, agentId: 'other' }], [{ ...mention, principalUserId: 'other' }]]) {
+    assert.equal((await resolveAgentMentionsForSend(prisma, { ...input, agentMentions })).kind, 'invalid')
+  }
+  const sharedRoom = { ...channel, systemChannelType: null, agentBindings: [{ agent, principalUserId: input.userId }] }
+  assert.equal((await resolveAgentMentionsForSend(prisma, { ...input, channel: sharedRoom })).kind, 'invalid')
+})
 
 // A channel with one bound agent ("Bound"); the org also has a shared agent
 // "Scout" that is NOT a member of this channel.
