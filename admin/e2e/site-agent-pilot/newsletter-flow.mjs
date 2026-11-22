@@ -73,6 +73,8 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
   try {
     assert.equal((await page.goto(`${origin}/e2e/site-agent-pilot/newsletter.html`))?.status(), 200)
     await page.waitForFunction(async () => {
+      // The fixture's module registers itself once its locale catalogs have loaded.
+      if (!window.__newsletterSiteAgentFixture) return false
       const inventory = await window.__newsletterSiteAgentFixture.inspect()
       return inventory.status === 'observed' && inventory.value.capabilities?.length === 7
     })
