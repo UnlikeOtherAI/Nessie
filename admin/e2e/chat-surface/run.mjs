@@ -36,7 +36,7 @@ async function assertMixed(page, fixture, messages, theme) {
   assert.equal(root.component, 'Column')
   assert.equal(root['@catalogId'], 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json')
   const children = root.children.map(id => surface.components.find(node => node.id === id))
-  assert.deepEqual(children.map(node => node.component).sort(), ['IntegrationResults', 'MessageReference', 'SearchResults'])
+  assert.deepEqual(children.map(node => node.component), ['MessageReference', 'IntegrationResults', 'SearchResults'])
   for (const node of children) assert.deepEqual(node.source, { '@path': '/source' })
 
   const mixed = row(page, fixture.mixed)
@@ -66,6 +66,10 @@ async function assertMixed(page, fixture, messages, theme) {
   assert.ok(paper.length === 3 && Math.min(...paper) >= 245, `${theme} card background: ${paper}`)
   const reference = mixed.getByTestId('message-ref-chip')
   await once(reference)
+  const partOrder = await mixed.locator('[data-testid="message-ref-chip"], a[href]').evaluateAll((elements, searchUrl) =>
+    elements.map(el => el.getAttribute('data-testid') ?? el.getAttribute('href'))
+      .filter(value => ['message-ref-chip', 'https://example.org/notes', searchUrl].includes(value)), resultUrl)
+  assert.deepEqual(partOrder, ['message-ref-chip', 'https://example.org/notes', resultUrl])
   assert.ok((await reference.innerText()).includes(fixture.earlier.content))
   await reference.click()
   await page.locator(`#msg-${fixture.earlier.id}.admin-msg-highlight`).waitFor()
@@ -110,9 +114,10 @@ async function exercise(browser, seed, fixture, name, theme) {
     await assertMixed(page, fixture, allowed, theme)
     await assertHistorical(page, fixture)
     await once(row(page, fixture.future).getByRole('link', { name: resultTitle }))
+    await once(row(page, fixture.voice).locator('.chat-surface-part').getByText(fixture.voice.content, { exact: true }))
 
     // Revoke this reader's private-source membership while keeping the
-    // transcript open to them. Only the other row's catalog ID is simulated.
+    // transcript open to them. Also simulate an unknown catalog and a stale voice node.
     await fixture.revoke()
     await page.route(url => url.pathname === `/api/threads/${fixture.threadId}/messages`, async route => {
       if (route.request().method() !== 'GET') return route.continue()
@@ -120,6 +125,9 @@ async function exercise(browser, seed, fixture, name, theme) {
       const json = await response.json()
       const future = json.data.find(message => message.id === fixture.future.id)
       future.chatSurface.createSurface.catalogId = 'nessie.works:chat/future'
+      const voice = json.data.find(message => message.id === fixture.voice.id)
+      assert.ok(voice.chatSurface.createSurface.components.some(node => node.component === 'VoiceCall'))
+      voice.metadata.voiceCall = {}
       await route.fulfill({ response, json })
     })
     const denied = await visit(page, fixture)
@@ -133,6 +141,9 @@ async function exercise(browser, seed, fixture, name, theme) {
     assert.equal(await mixed.getByRole('link').count(), 0)
     assert.equal(await mixed.getByTestId('message-ref-chip').count(), 0)
     assert.equal(await mixed.getByText('Release summary', { exact: true }).count(), 0)
+    const voice = row(page, fixture.voice)
+    await once(voice.getByText(fixture.voice.content, { exact: true }))
+    assert.equal(await voice.locator('.chat-surface-part').count(), 0)
     const fallback = row(page, fixture.future)
     await once(fallback.getByText(fixture.future.content, { exact: true }))
     assert.equal(await fallback.getByRole('link').count(), 0)
