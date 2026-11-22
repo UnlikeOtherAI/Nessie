@@ -963,7 +963,8 @@
     "alreadyShared": "{{address}} ya tiene un canal en {{team}}. Tu copia personal seguirá siendo privada.",
     "openChannel": "Abrir canal del equipo",
     "sendInProgress": "Se está enviando un mensaje desde este buzón. Vuelve a intentar compartirlo cuando termine el envío.",
-    "membershipRequired": "Debes ser miembro de este equipo para compartir un buzón."
+    "membershipRequired": "Debes ser miembro de este equipo para compartir un buzón.",
+    "title": "¿Compartir {{address}} con {{team}}?"
   },
   "mailboxTransfer": {
     "googleConsequence": "{{name}} tiene 24 horas para iniciar sesión con esta dirección de Gmail. Hasta entonces conservas el acceso. Al aceptar, se cierra tu conexión con Google, incluidos Calendar y Drive. Solo se transfiere el correo. Se revocan los permisos de los agentes y se cancelan los envíos pendientes.",

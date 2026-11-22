@@ -13,6 +13,7 @@ import {
   messageEdited, outboxAddressFields, outboxSelectedSender, SMS_SEGMENT,
   type OutboxEmailSender, type OutboxItem, type OutboxMessage,
 } from './outbox-model'
+import { OutboxFromAudiencePill, useOutboxFromAudience } from './OutboxFromAudience'
 
 /**
  * The message itself, as it will leave. An email is the shared email composer
@@ -109,6 +110,7 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
   const { to, cc, invalidTo, invalidCc } = outboxAddressFields(item)
   const senderId = item.message.senderEndpointId ?? item.endpointId
   const sender = outboxSelectedSender(item, senders)
+  const fromAudience = useOutboxFromAudience(item, senderId)
   const editAddress = (field: 'to' | 'cc') => (value: string) => onChange({ ...item.message, [field]: value })
   const addressField = {
     inputMode: 'email' as const, maxLength: OUTBOX_LIMITS.addressListCharacters, placeholder: t('message.addressList'),
@@ -139,14 +141,17 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
           detail: !canAddress && originalRecipient ? item.recipient.address : undefined,
           onChange: canAddress ? editAddress('to') : undefined,
           error: editable && invalidTo ? t('message.invalidAddresses') : undefined },
-        { key: 'from', label: t('brief.from'), value: sender?.address ?? item.from,
+        { key: 'from', label: t('brief.from'), value: sender?.address ?? item.from, detail: fromAudience,
           control: canAddress && senders?.length ? (
-            <Select aria-label={t('brief.from')} className="email-composer-input email-composer-sender" disabled={disabled}
-              value={senderId}
-              onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>
-              {!sender ? <option disabled value={senderId}>{item.from}</option> : null}
-              {senders.map(({ id, address }) => <option key={id} value={id}>{address}</option>)}
-            </Select>
+            <div className="flex min-w-0 items-center gap-2">
+              <Select aria-label={t('brief.from')} className="email-composer-input email-composer-sender"
+                disabled={disabled} value={senderId}
+                onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>
+                {!sender ? <option disabled value={senderId}>{item.from}</option> : null}
+                {senders.map(({ id, address }) => <option key={id} value={id}>{address}</option>)}
+              </Select>
+              {fromAudience ? <OutboxFromAudiencePill audience={item.fromAudience} label={fromAudience} /> : null}
+            </div>
           ) : undefined },
         { key: 'subject', label: t('message.subject'), value: item.message.subject ?? '',
           onChange: editable ? (subject) => onChange({ ...item.message, subject }) : undefined },
@@ -159,6 +164,7 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
 
 const OutboxText = ({ editable, item, onChange, who }: PartProps) => {
   const { t } = useTranslation('commsOutbox')
+  const fromAudience = useOutboxFromAudience(item, item.endpointId)
   const characters = item.message.body.length
   return (
     <>
@@ -169,7 +175,10 @@ const OutboxText = ({ editable, item, onChange, who }: PartProps) => {
           <span className="block truncate text-xs text-[color:var(--tx3)]">{item.recipient.address}</span>
         </dd>
         <dt className="text-[color:var(--tx3)]">{t('brief.from')}</dt>
-        <dd className="min-w-0 truncate text-[color:var(--tx)]">{item.from}</dd>
+        <dd className="flex min-w-0 items-center gap-2 text-[color:var(--tx)]">
+          <span className="min-w-0 truncate">{item.from}</span>
+          {fromAudience ? <OutboxFromAudiencePill audience={item.fromAudience} label={fromAudience} /> : null}
+        </dd>
       </dl>
       {editable ? (
         <div className="mt-3 flex flex-col gap-2">

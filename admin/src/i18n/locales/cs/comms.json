@@ -33,14 +33,18 @@
     "retry": "Zkusit znovu"
   },
   "audience": {
-    "question": "Kdo může tento kanál používat?",
+    "question": "Pro koho je to?",
     "personal": "Osobní",
     "team": "Týmový",
     "personalHint": "Zprávy můžete číst a odpovídat na ně jen vy.",
     "teamHint": "Zprávy mohou číst a odpovídat na ně všichni v týmu {{team}}.",
     "back": "Zpět",
     "connectPersonal": "Připojit pro mě",
-    "connectTeam": "Připojit pro tým {{team}}"
+    "connectTeam": "Připojit pro tým {{team}}",
+    "onlyYou": "Jen vy",
+    "sharedWithTeam": "Sdíleno s týmem {{team}}",
+    "shareTitle": "Sdílet {{address}} s týmem {{team}}?",
+    "cancel": "Zrušit"
   },
   "navigation": {
     "businesses": "Firmy",
@@ -144,7 +148,7 @@
       "metaOpening": "Otevírá se Facebook…",
       "metaFailed": "Facebook se nepodařilo kontaktovat. Zkuste to za chvíli znovu.",
       "mailbox": "E-mail",
-      "mailboxDescription": "E-maily do schránky, kterou váš tým sdílí.",
+      "mailboxDescription": "E-maily na vaši vlastní adresu nebo na adresu, kterou sdílí váš tým.",
       "mailboxUnavailable": "Váš tým zatím nemá žádnou sdílenou e-mailovou adresu.",
       "mailboxLabel": "Schránka",
       "mailboxOption": "{{label}} · {{address}}",
@@ -156,12 +160,13 @@
       "mailboxChoose": "Vybrat schránku",
       "mailboxConnect": "Přidat e-mailovou adresu",
       "sms": "SMS",
-      "smsDescription": "SMS na mobilní číslo, ze kterého váš tým odesílá.",
+      "smsDescription": "SMS na vaše vlastní mobilní číslo nebo na číslo, ze kterého odesílá váš tým.",
       "smsAction": "Telefonní čísla",
       "web": "Webový chat",
       "webDescription": "Chatová bublina na vašem vlastním webu. Návštěvníci vám sem píší; vy odpovídáte ze Schránky, nebo to necháte na agentovi.",
       "webAction": "Přidat webový chat",
-      "webAdminOnly": "Kanály přidává administrátor."
+      "webAdminOnly": "Kanály přidává administrátor.",
+      "metaAdminOnly": "Facebook a Instagram připojuje vlastník nebo administrátor organizace."
     },
     "channelState": {
       "connected": "Připojeno",

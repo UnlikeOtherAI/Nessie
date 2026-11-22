@@ -58,7 +58,7 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
       : cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
     include: { streams: { include: { stream: { include: {
       endpoint: { select: {
-        provider: true, roomChannelId: true,
+        provider: true, audience: true, roomChannelId: true,
         grants: { where: { userId: actor.actor.actorId }, select: { role: true } },
       } },
     } } } } },

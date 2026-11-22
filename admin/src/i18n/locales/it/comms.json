@@ -33,14 +33,18 @@
     "retry": "Riprova"
   },
   "audience": {
-    "question": "Chi può usare questo canale?",
+    "question": "Per chi è?",
     "personal": "Personale",
     "team": "Team",
     "personalHint": "Solo tu puoi leggere i messaggi e rispondere.",
     "teamHint": "Tutti i membri di {{team}} possono leggere i messaggi e rispondere.",
     "back": "Indietro",
     "connectPersonal": "Collega per me",
-    "connectTeam": "Collega per {{team}}"
+    "connectTeam": "Collega per {{team}}",
+    "onlyYou": "Solo tu",
+    "sharedWithTeam": "Condiviso con {{team}}",
+    "shareTitle": "Condividere {{address}} con {{team}}?",
+    "cancel": "Annulla"
   },
   "navigation": {
     "businesses": "Aziende",
@@ -144,7 +148,7 @@
       "metaOpening": "Apertura di Facebook…",
       "metaFailed": "Impossibile raggiungere Facebook. Riprova tra un momento.",
       "mailbox": "E-mail",
-      "mailboxDescription": "E-mail inviate a una casella condivisa dal tuo team.",
+      "mailboxDescription": "E-mail inviate al tuo indirizzo o a uno condiviso dal tuo team.",
       "mailboxUnavailable": "Il tuo team non ha ancora un indirizzo email condiviso.",
       "mailboxLabel": "Casella",
       "mailboxOption": "{{label}} · {{address}}",
@@ -156,12 +160,13 @@
       "mailboxChoose": "Scegli casella",
       "mailboxConnect": "Aggiungi indirizzo email",
       "sms": "SMS",
-      "smsDescription": "SMS a un numero di cellulare da cui invia il tuo team.",
+      "smsDescription": "SMS al tuo numero di cellulare o a uno da cui invia il tuo team.",
       "smsAction": "Numeri di telefono",
       "web": "Chat del sito web",
       "webDescription": "Una bolla di chat sul tuo sito web. I visitatori ti scrivono qui; rispondi dalla posta in arrivo o lascia fare a un agente.",
       "webAction": "Aggiungi chat del sito web",
-      "webAdminOnly": "I canali li aggiunge un amministratore."
+      "webAdminOnly": "I canali li aggiunge un amministratore.",
+      "metaAdminOnly": "Facebook e Instagram li collega un proprietario o un amministratore dell’organizzazione."
     },
     "channelState": {
       "connected": "Connesso",

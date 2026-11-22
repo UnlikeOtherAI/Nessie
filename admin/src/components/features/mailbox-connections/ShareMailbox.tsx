@@ -84,7 +84,8 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
   return <>
     <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setOpen(true)}
       type="button">{t('mailShare.start', { team })}</button>
-    <Dialog dismissDisabled={busy} onClose={() => void cancel()} open={open} title={t('mailShare.start', { team })}>
+    <Dialog dismissDisabled={busy} onClose={() => void cancel()} open={open}
+      title={checked ? t('mailShare.title', { address: checked.address, team }) : t('mailShare.start', { team })}>
       <form className="grid gap-4" onSubmit={event => void confirm(event)}>
         {review.isError ? <FormError>{t('mailShare.failed')}</FormError> : !checked ? <p role="status">{t('page.accountListLoading')}</p>
           : checked.endpointId ? <p>{t('mailShare.alreadyShared', { address: checked.address, team })}</p>
