@@ -231,6 +231,7 @@ import {
 } from './services/dashboard-runtime.js'
 export const registerApiRoutes = (
   app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null
+    outboxTransport?: Parameters<typeof registerCommsOutboxRoutes>[3]
     resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> } = {},
 ): void => {
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
@@ -325,7 +326,7 @@ export const registerApiRoutes = (
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
   // Outreach prices a batch's texts through the SMS runtime above.
   registerCommsOutreachRoutes(app, deps, commsSms)
-  registerCommsOutboxRoutes(app, deps, commsSms)
+  registerCommsOutboxRoutes(app, deps, commsSms, overrides.outboxTransport)
   registerTablesRoutes(app, deps)
   const resolveTelephoneModel = overrides.resolveTelephoneModel
     ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))

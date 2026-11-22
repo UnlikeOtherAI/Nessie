@@ -139,7 +139,7 @@ export const stopProcess = async (server) => {
 // script: nodemon's `--env-file=../.env` requires a .env that CI does not
 // have. Local mode keeps the embedded worker and the localhost dev-login
 // route, which is one of the suite's two ways in.
-export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000 } = {}) => {
+export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000, entry } = {}) => {
   if (await alreadyRunning(`${API_URL}/api/health`)) {
     if (!reuseExisting) {
       throw new Error(
@@ -151,7 +151,7 @@ export const startApi = async ({ reuseExisting = true, readyTimeoutMs = 180_000 
   }
   const database = databaseUrl()
   const server = startProcess({
-    args: [
+    args: entry ? [entry] : [
       nodeModuleBin('tsx', 'dist/cli.mjs'),
       resolve(REPO_ROOT, 'api', 'src', 'index.ts'),
     ],

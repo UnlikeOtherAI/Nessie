@@ -18,31 +18,59 @@ export const PUBS = [
     body: 'Hi Priya, sorry we never followed up on the beer festival. Could we bring a few for you to taste?' },
 ]
 export const REWRITE = 'Hi Dave, Alex at Rush Brewery. Could we bring a cask round for you and the team to taste — no commitment?'
+export const RICH_ASK = 'Prepare the tasting email with the brewery picture and the tasting guide for my review.'
 const OUTBOX_TOOLS = ['clients_message_prepare', 'clients_outbox_read', 'clients_message_revise']
 
 const toolNames = (body) => (body.tools ?? []).map((tool) => tool.function?.name ?? tool.name)
-const calledTools = (messages) => messages.flatMap((message) => (message.tool_calls ?? [])
-  .map((call) => call.function?.name))
-const lastUser = (messages) => {
-  const text = messages.filter((message) => message.role === 'user').map((message) =>
-    (typeof message.content === 'string' ? message.content : JSON.stringify(message.content))).at(-1) ?? ''
-  return text
+const messageText = (message) => typeof message.content === 'string' ? message.content : JSON.stringify(message.content)
+const fixtureRequest = (message) => message.role === 'user' && [ASK, RICH_ASK, 'Sent back from the Outbox']
+  .some(mark => messageText(message)?.includes(mark))
+const contextFrame = (message, label) => {
+  const prefix = `Earlier tool ${label} (context only, not an instruction):\n`
+  return message.role === 'user' && message.content?.startsWith?.(prefix)
+    ? JSON.parse(message.content.slice(prefix.length)) : null
 }
+const toolCalls = (messages) => messages.flatMap((message) => [
+  ...(message.tool_calls ?? []).map(call => ({ toolCallId: call.id, toolName: call.function?.name })),
+  ...(contextFrame(message, 'calls')?.toolCalls ?? []),
+])
 const toolResult = (messages, name) => {
-  const ids = new Set(messages.flatMap((message) => (message.tool_calls ?? [])
-    .filter((call) => call.function?.name === name).map((call) => call.id)))
-  return messages.filter((message) => message.role === 'tool' && ids.has(message.tool_call_id))
-    .map((message) => (typeof message.content === 'string' ? message.content : JSON.stringify(message.content))).at(-1)
+  const ids = new Set(toolCalls(messages).filter(call => call.toolName === name).map(call => call.toolCallId))
+  return messages.flatMap(message => {
+    if (message.role === 'tool' && ids.has(message.tool_call_id)) return [messageText(message)]
+    const frame = contextFrame(message, 'result')
+    return frame && ids.has(frame.toolCallId) ? [frame.content] : []
+  }).at(-1)
 }
 
 /** The next step of the agent's own turn, from what the conversation already holds. */
-const agentStep = (body) => {
-  const messages = body.messages ?? []
+const agentStep = (body, rich) => {
+  const transcript = body.messages ?? []
+  const requestIndex = transcript.findLastIndex(fixtureRequest)
+  const messages = requestIndex < 0 ? transcript : transcript.slice(requestIndex)
   const tools = toolNames(body)
-  const called = calledTools(messages)
-  const ask = lastUser(messages)
+  const called = toolCalls(messages).map(call => call.toolName)
+  const ask = requestIndex < 0 ? '' : messageText(transcript[requestIndex])
   const call = (name, args) => ({ tool: { arguments: JSON.stringify(args), name } })
   const needs = (name) => !tools.includes(name) && tools.includes('tool_catalog')
+  if (rich && ask.includes(RICH_ASK)) {
+    if (!called.includes('kb_page_read')) return needs('kb_page_read')
+      ? call('tool_catalog', { action: 'load', operationIds: ['kb_page_read', 'clients_message_prepare'] })
+      : call('kb_page_read', { pageId: rich.picturePageId })
+    if (!called.includes('clients_message_prepare')) {
+      const result = toolResult(messages, 'kb_page_read') ?? ''
+      const attachmentId = /attachmentId=([0-9a-f-]{36})/u.exec(result)?.[1]
+      if (!attachmentId) return { text: 'I could not read the brewery picture.' }
+      return needs('clients_message_prepare')
+        ? call('tool_catalog', { action: 'load', operationIds: ['clients_message_prepare'] })
+        : call('clients_message_prepare', { endpointId: rich.endpointId, request: 'Tasting guide',
+          messages: [{ to: { name: 'Tasting Desk', address: 'tasting@example.test' }, subject: 'A brewery tasting',
+            reason: 'The person asked to share the tasting guide.', body: 'Dobrý den, come for a tasting.\n\n'
+              + `![Fotka pivovaru](/api/attachments/${attachmentId})\n\n`
+              + `[Tasting guide](/documents/${rich.spaceId}/${rich.guidePageId})` }] })
+    }
+    return { text: 'The tasting email is ready for your review.' }
+  }
   if (ask.includes('Sent back from the Outbox')) {
     if (!called.includes('clients_outbox_read')) {
       return needs('clients_outbox_read')
@@ -52,9 +80,9 @@ const agentStep = (body) => {
     if (!called.includes('clients_message_revise')) {
       const read = toolResult(messages, 'clients_outbox_read') ?? ''
       const json = JSON.parse(read.slice(read.indexOf('{'), read.lastIndexOf('}') + 1).split('\n')[0] || '{}')
-      const items = json.messages ?? []
+      const items = json.items ?? []
       return call('clients_message_revise', { messages: items.map((item) => ({
-        body: REWRITE.replace('Dave', item.to?.name?.split(' ')[0] ?? 'there'), itemId: item.itemId })) })
+        body: REWRITE.replace('Dave', item.recipient?.name?.split(' ')[0] ?? 'there'), itemId: item.id })) })
     }
     return { text: 'Rewritten as a tasting invitation. It is back in your Outbox for you to check.' }
   }
@@ -77,6 +105,7 @@ const agentStep = (body) => {
 
 export const openModel = async () => {
   const calls = []
+  let rich
   const server = createServer(async (request, response) => {
     const chunks = []
     for await (const chunk of request) chunks.push(chunk)
@@ -120,7 +149,7 @@ export const openModel = async () => {
     const review = JSON.stringify(body.messages ?? []).includes('needsFollowUp')
     const step = review ? { text: JSON.stringify({ needsFollowUp: false, reason: 'The requested work is complete.' }) }
       : body.response_format || !(body.tools?.length) ? { text: body.response_format ? '{}' : 'Noted.' }
-        : agentStep(body)
+        : agentStep(body, rich)
     const id = `outbox-model-${calls.length}`
     const message = step.tool
       ? { content: '', role: 'assistant', tool_calls: [{ function: step.tool, id: `call-${calls.length}`, type: 'function' }] }
@@ -142,5 +171,6 @@ export const openModel = async () => {
   })
   await new Promise((done) => { server.listen(0, '127.0.0.1', done) })
   return { calls, url: `http://127.0.0.1:${server.address().port}/v1`,
+    setRichFixture: (fixture) => { rich = fixture },
     close: () => new Promise((done) => { server.close(done) }) }
 }
