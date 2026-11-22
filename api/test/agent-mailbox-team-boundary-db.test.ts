@@ -13,10 +13,10 @@ import { registerAgentMailboxRoutes } from '../src/routes/agent-mailbox.js'
 /**
  * The team is the data boundary (docs/standards/team-model.md) for an agent's
  * mailbox lifecycle too, through the real routes and database. An
- * organisation owner or admin standing in Team B claims no address for a
- * Team A agent and changes or retires none of its mailbox: each answer is the
- * one an unknown agent gets, and nothing is written. Standing in Team A, the
- * same person does all three.
+ * organisation owner or admin standing in Team B allocates no address for a
+ * Team A agent by reading it, and changes or retires none of its mailbox: each
+ * answer is the one an unknown agent gets, and nothing is written. Standing in
+ * Team A, the same person does all three.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -80,25 +80,26 @@ for (const role of ['admin', 'owner'] as const) {
       prisma,
       requireActorContext: () => state.actor,
       requireOrgAdmin: () => true,
-    } as never, { resolveTeamAddress: async ({ teamId }) => ({
-      teamSlug: teamId === fixture.a.team.externalTeamId ? 'team-a' : 'team-b',
-      orgSlug: 'mailbox-org', teamName: 'Team', orgName: 'Mailbox Org',
-    }) })
-    const call = (method: 'DELETE' | 'PATCH' | 'POST', agentId: string, payload?: object) =>
+    } as never)
+    const call = (method: 'DELETE' | 'GET' | 'PATCH', agentId: string, payload?: object) =>
       app.inject({ method, payload, url: `/api/agents/${agentId}/mailbox` })
     const sameAsMissing = (refused: LightMyRequestResponse, missing: LightMyRequestResponse, what: string) => {
       assert.equal(refused.statusCode, 404, `${what} reached a Team A agent from Team B: ${refused.statusCode}`)
       assert.deepEqual(refused.json(), missing.json(), `${what}: a sibling team's agent answers as an unknown one`)
     }
-    const claim = { localPart: `support-${randomUUID().slice(0, 8)}` }
     try {
-      sameAsMissing(await call('POST', fixture.agent.id, claim), await call('POST', randomUUID(), claim), 'claim')
+      sameAsMissing(await call('GET', fixture.agent.id), await call('GET', randomUUID()), 'read')
       assert.equal(await prisma.agentMailbox.count({ where: { organizationId: fixture.organizationId } }), 0)
       assert.equal(await prisma.channel.count({ where: { organizationId: fixture.organizationId } }), 0)
 
       state.actor = actorIn(fixture, fixture.a.team.id)
-      const created = await call('POST', fixture.agent.id, claim)
-      assert.equal(created.statusCode, 201, created.body)
+      const created = await call('GET', fixture.agent.id)
+      assert.equal(created.statusCode, 200, created.body)
+      const record = created.json().data
+      assert.equal(record.address, `${record.id}@agent.mail.example.test`)
+      assert.equal(record.enabled, false, 'an allocated address receives nothing yet')
+      assert.equal(record.senderName, 'Support - Team A')
+      assert.equal((await call('GET', fixture.agent.id)).json().data.id, record.id, 'a second read allocates nothing')
 
       state.actor = actorIn(fixture, fixture.b.team.id)
       const change = { sendPolicy: 'auto' }

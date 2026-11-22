@@ -162,5 +162,9 @@
   {
     "migration": "20261121211500_knowledge_archive_file_cleanup",
     "reason": "Drain previous API and worker processes before enabling deferred archive cleanup and atomic workbook snapshots. Previous writers can remove bytes before archiving, publish stale snapshots and execute queued transfers or imports without rechecking the original authority."
+  },
+  {
+    "migration": "20261123000000_agent_mail_for_every_agent",
+    "reason": "Drops personal_assistant_mail_assignments, which the previous release still reads when it allocates a Personal Assistant mailbox, and starts screening inbound mail before indexing. Drain the previous API and worker generation so an older worker cannot index or wake on unscreened mail."
   }
 ]

@@ -45,6 +45,13 @@ dbTest('mail folders paginate equal timestamps and derive Inbox summaries only f
       conversationId: mixed.id, direction: 'inbound', occurredAt: spamTime, deletedAt: spamTime,
       rfcMessageId: `<${randomUUID()}@example.test>`, fromAddress: 'deleted@example.test',
       subject: 'DELETED SUBJECT', snippet: 'DELETED BODY', textBody: 'DELETED BODY' } })
+    // Held and unscreened mail never shapes the Inbox either.
+    for (const folder of ['quarantine', 'screening']) {
+      await prisma.emailMessage.create({ data: { organizationId: org.id, mailboxId: mailbox.id,
+        conversationId: mixed.id, direction: 'inbound', occurredAt: spamTime, folder,
+        rfcMessageId: `<${randomUUID()}@example.test>`, fromAddress: `${folder}@example.test`,
+        subject: `HELD ${folder}`, snippet: 'HELD BODY', textBody: 'HELD BODY', spamReason: 'prompt_injection' } })
+    }
 
     const collected = []
     let cursor: string | undefined
@@ -58,7 +65,7 @@ dbTest('mail folders paginate equal timestamps and derive Inbox summaries only f
     assert.equal(collected[2]?.subject, 'Older clean message')
     assert.equal(collected[2]?.lastMessageAt, olderTime.toISOString())
     assert.equal(collected[2]?.messageCount, 1)
-    assert.doesNotMatch(JSON.stringify(collected), /SPAM|DELETED|spam@example|deleted@example/)
+    assert.doesNotMatch(JSON.stringify(collected), /SPAM|DELETED|HELD|spam@example|deleted@example|quarantine@|screening@/)
 
     const spam = await listMailboxConversations(prisma, { mailboxId: mailbox.id, filter: 'spam', limit: 10 })
     assert.equal(spam.items.length, 1)
@@ -67,6 +74,11 @@ dbTest('mail folders paginate equal timestamps and derive Inbox summaries only f
     const cleanMessages = await listConversationMessages(prisma, { mailboxId: mailbox.id, conversationId: mixed.id })
     assert.equal(cleanMessages?.length, 1)
     assert.equal(cleanMessages?.[0]?.subject, 'Older clean message')
+    const quarantine = await listMailboxConversations(prisma, { mailboxId: mailbox.id, filter: 'quarantine', limit: 10 })
+    assert.deepEqual(quarantine.items.map((row) => row.subject), ['HELD quarantine'])
+    const held = await listConversationMessages(prisma, { mailboxId: mailbox.id, conversationId: mixed.id,
+      filter: 'quarantine' })
+    assert.deepEqual(held?.map((row) => [row.folder, row.holdReason]), [['quarantine', 'prompt_injection']])
   } finally {
     await prisma.agentMailbox.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })

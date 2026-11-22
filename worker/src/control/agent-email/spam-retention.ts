@@ -1,7 +1,9 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 
-/** Seven days from placement. Tombstones fence restore before any bytes are removed.
+const HELD = ['spam', 'quarantine']
+
+/** Spam and Quarantine are kept seven days from placement. Tombstones fence restore before any bytes are removed.
  * Cleanup retries unfinished tombstones; worker death never requires manual row deletion.
  */
 export const sweepSpamRetention = async (deps: {
@@ -10,15 +12,15 @@ export const sweepSpamRetention = async (deps: {
 }, limit = 50): Promise<number> => {
   const rows = await deps.prisma.$transaction(async (tx) => {
     const due = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-      SELECT id FROM email_messages WHERE folder = 'spam'
+      SELECT id FROM email_messages WHERE folder IN ('spam', 'quarantine')
         AND (deleted_at IS NOT NULL OR spam_expires_at <= now())
       ORDER BY spam_expires_at, id LIMIT ${Math.min(limit, 200)} FOR UPDATE SKIP LOCKED
     `)
     const ids = due.map((row) => row.id)
-    await tx.emailMessage.updateMany({ where: { id: { in: ids }, folder: 'spam', deletedAt: null },
+    await tx.emailMessage.updateMany({ where: { id: { in: ids }, folder: { in: HELD }, deletedAt: null },
       data: { deletedAt: new Date(), processingVersion: { increment: 1 } } })
     await tx.emailMessageProcessing.deleteMany({ where: { messageId: { in: ids } } })
-    return tx.emailMessage.findMany({ where: { id: { in: ids }, folder: 'spam', deletedAt: { not: null } },
+    return tx.emailMessage.findMany({ where: { id: { in: ids }, folder: { in: HELD }, deletedAt: { not: null } },
       include: { mailbox: true } })
   })
   let deleted = 0
@@ -36,7 +38,7 @@ export const sweepSpamRetention = async (deps: {
       }
       // Restrict to the tombstone that won the original claim.
       const removed = await deps.prisma.emailMessage.deleteMany({
-        where: { id: message.id, folder: 'spam', deletedAt: { not: null } },
+        where: { id: message.id, folder: { in: HELD }, deletedAt: { not: null } },
       })
       deleted += removed.count
     } catch {

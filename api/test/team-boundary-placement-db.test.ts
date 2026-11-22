@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 import { PrismaClient } from '@prisma/client'
 import { externalAgentHomeKey } from '@nessie/schemas'
-import { createAgentMailbox, ensureSharedChannelRootInTransaction } from '@nessie/team-admin'
+import { ensureAgentMailbox, ensureSharedChannelRootInTransaction } from '@nessie/team-admin'
 
 import { listChannelsForUser } from '../src/services/channels.js'
 
@@ -186,13 +186,12 @@ runDatabaseTest('a mailbox for an agent with no project lands in its agent’s t
     ensureSharedChannelRootInTransaction(tx, { organizationId: s.organizationId, teamId: s.teamA.id }))
 
   const agentB = await s.agent('Support B', s.teamB.id)
-  const mailbox = await createAgentMailbox(prisma, {
+  const mailbox = await ensureAgentMailbox(prisma, {
     agentId: agentB.id,
+    baseDomain: 'mail.example.test',
     createdByUserId: s.memberBId,
-    defaultDomain: 'mail.example.test',
-    localPart: `support-${s.suffix.slice(0, 8)}`,
     organizationId: s.organizationId,
-    // Claimed by a member standing in the agent's own team.
+    // Allocated by a member standing in the agent's own team.
     teamId: s.teamB.id,
   })
 
