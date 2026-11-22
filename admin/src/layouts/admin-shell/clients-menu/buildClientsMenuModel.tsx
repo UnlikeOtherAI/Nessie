@@ -77,7 +77,7 @@ export const PEOPLE_EXPANSION_ID = 'records'
 /** Mailboxes' section id, likewise. */
 export const MAILBOXES_EXPANSION_ID = groupExpansionId('mailboxes')
 
-export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'> & Partial<Pick<CommsEndpoint, 'teamId' | 'mailboxConnectionId'>>
+export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'> & Partial<Pick<CommsEndpoint, 'teamId' | 'mailboxConnectionId' | 'audience'>>
 
 /**
  * A mailbox connected as the reader. `problem` is why it cannot be read, in the
@@ -129,6 +129,7 @@ export type ClientsMenuInput = {
   inboxStageState?: ClientsMenuStageState | undefined
   recordsStageState?: ClientsMenuStageState | undefined
   /** Mailboxes connected as the reader; absent until the read lands. */
+  personalSms?: readonly { endpointId: string; address: string }[] | undefined
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   /** The team's lists, oldest first; absent until the read lands. */
   lists?: readonly ClientsMenuList[] | undefined
@@ -140,7 +141,7 @@ export type ClientsMenuInput = {
   outbox?: ClientsMenuOutbox
   onReorderMailboxes?: (ids: string[]) => void
   onMailboxSettings?: (mailbox: ClientsMenuMailbox) => void
-  onConnectMailbox: () => void
+  onAddChannel: () => void
   onCreateContact: () => void
   onCreateList: () => void
   onDeleteList: (id: string) => void
@@ -171,11 +172,12 @@ export const buildClientsMenuModel = ({
   recordsStageState,
   lifecycle,
   lists,
+  personalSms,
   mailboxes,
   mailboxOrder,
   outbox,
   onReorderMailboxes,
-  onConnectMailbox,
+  onAddChannel,
   onMailboxSettings,
   onCreateContact,
   onCreateList,
@@ -247,7 +249,8 @@ export const buildClientsMenuModel = ({
       account.provider === 'email' ? { icon: 'mail' } : (
         <CommsProviderMark labelled provider={account.provider} size={16} />
       ), { endpoint: account.id, view: 'all' }),
-    hint: account.provider === 'email' ? teamHint(account) : undefined,
+    hint: account.audience === 'personal' ? t.comms('menu.onlyYou')
+      : account.provider === 'email' || account.audience === 'team' ? teamHint(account) : undefined,
     badge: accountAttention?.[account.id] ? {
       count: accountAttention[account.id]!,
       label: t.comms('menu.attentionCount', { count: accountAttention[account.id] }),
@@ -286,6 +289,12 @@ export const buildClientsMenuModel = ({
   const accountRows = [
     ...sortedAccounts.filter((account) => !linkedChannels.has(account.id)).map(channelRow),
     ...mailboxRows,
+    ...(personalSms ?? []).map((number): SidebarMenuRow => {
+      const to = `/comms/accounts/${encodeURIComponent(number.endpointId)}`
+      return { id: 'sms:' + number.endpointId, kind: 'row', label: number.address, to,
+        leading: <CommsProviderMark labelled provider="sms" size={16} />, hint: t.comms('menu.onlyYou'),
+        selection: pathname === to ? 'current' : undefined }
+    }),
   ]
 
   const underInbox: SidebarMenuItem[] = [
@@ -439,7 +448,10 @@ export const buildClientsMenuModel = ({
     // What agents prepared and nobody has sent yet, over what customers wrote.
     ...(outbox ? [outboxMenuGroup(outbox, pathname, search)] : []),
     {
-      header: { label: t.comms('navigation.inbox') },
+      header: {
+        label: t.comms('navigation.inbox'),
+        action: { id: 'add-channel', icon: 'plus', label: t.comms('accounts.add.action'), onPress: onAddChannel },
+      },
       id: 'inbox',
       items: { items: underInbox, status: 'ready' },
     },
@@ -508,35 +520,13 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
-    // An empty list offers setup once the read succeeds. Keep that action
-    // visible even if the reader previously collapsed their mailbox list.
-    ...(mailboxes
-      ? [{
-          header: {
-            action: hasMailboxes ? {
-              icon: 'plus' as const,
-              id: 'connect-mailbox',
-              label: t.comms('navigation.connectMailbox'),
-              onPress: onConnectMailbox,
-            } : undefined,
-            collapsible: hasMailboxes,
-            label: t.comms('navigation.mailboxes'),
-          },
-          id: 'mailboxes',
-          items: {
-            items: hasMailboxes ? [
-              page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
-            ] : [{
-              id: 'mailboxes:connect-first',
-              kind: 'row' as const,
-              label: t.comms('navigation.connectFirstMailbox'),
-              leading: { icon: 'plus' as const },
-              onSelect: onConnectMailbox,
-            }],
-            status: 'ready' as const,
-          },
-        }]
-      : []),
+    ...(hasMailboxes ? [{
+      id: 'mailboxes',
+      header: { label: t.comms('navigation.mailboxes') },
+      items: { status: 'ready' as const, items: [
+        page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
+      ] },
+    }] : []),
   ]
 
   return {

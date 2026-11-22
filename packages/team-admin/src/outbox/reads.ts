@@ -40,7 +40,25 @@ const countsOf = (groups: ReadonlyArray<{ status: string; _count: { _all: number
   return counts
 }
 
-const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpointIds: string[]) => {
+type OutboxReader = OutboxTeamScope & { userId?: string }
+
+/** Outbox conversation references also survive deletion of their original conversation. */
+const mineWhere = async (db: OutboxDb, scope: OutboxReader): Promise<Prisma.OutboxItemWhereInput> => {
+  if (!scope.userId) return { id: { in: [] } }
+  const conversations = await db.commsConversation.findMany({
+    where: { organizationId: scope.organizationId, assignedUserId: scope.userId,
+      streams: { some: { stream: { endpoint: { teamId: scope.teamId } } } } },
+    select: { id: true },
+  })
+  return { OR: [
+    { request: { requestedByUserId: scope.userId } },
+    { conversationId: { in: conversations.map(({ id }) => id) } },
+    { endpoint: { audience: 'personal', personalOwnerUserId: scope.userId } },
+    { endpoint: { mailboxConnection: { ownerUserId: scope.userId } } },
+  ] }
+}
+
+const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpointIds: string[], mineFilter: Prisma.Sql) => {
   const team = await db.team.findUniqueOrThrow({ where: { id: scope.teamId },
     select: { salesStages: true, salesLifecycleReadyAt: true } })
   if (!team.salesLifecycleReadyAt) return { lifecycleReady: false }
@@ -54,7 +72,7 @@ const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpo
       JOIN outbox_items i ON i.sales_relationship_id = r.id
       WHERE i.team_id = ${scope.teamId}::uuid AND i.organization_id = ${scope.organizationId}::uuid
         AND i.endpoint_id = ANY(${endpointIds}::uuid[])
-        AND i.answered_by_message_id IS NULL AND i.status <> 'skipped' GROUP BY r.stage
+        ${mineFilter} AND i.answered_by_message_id IS NULL AND i.status <> 'skipped' GROUP BY r.stage
       UNION ALL
       SELECT 'inbox',r.stage, COUNT(DISTINCT c.id)::integer AS count FROM visible r
       JOIN comms_streams s ON s.sales_relationship_id = r.id
@@ -74,13 +92,26 @@ const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpo
   return { lifecycleReady: true, lifecycle: counted('outbox'), inboxLifecycle: counted('inbox') }
 }
 
-export const outboxSummary = async (db: OutboxDb, scope: OutboxScope): Promise<OutboxSummary> => {
+export const outboxSummary = async (db: OutboxDb, scope: OutboxScope, mine = false): Promise<OutboxSummary> => {
+  const mineFilter = mine ? Prisma.sql`AND (
+    EXISTS (SELECT FROM outbox_requests mine_request WHERE mine_request.id=i.request_id
+      AND mine_request.requested_by_user_id=${scope.userId}::uuid)
+    OR EXISTS (SELECT FROM comms_conversations mine_conversation WHERE mine_conversation.id=i.conversation_id
+      AND mine_conversation.organization_id=i.organization_id AND mine_conversation.assigned_user_id=${scope.userId}::uuid
+      AND EXISTS (SELECT FROM comms_conversation_streams cs JOIN comms_streams stream ON stream.id=cs.stream_id
+        JOIN comms_endpoints endpoint ON endpoint.id=stream.endpoint_id
+        WHERE cs.conversation_id=mine_conversation.id AND endpoint.team_id=i.team_id))
+    OR EXISTS (SELECT FROM comms_endpoints p WHERE p.id=i.endpoint_id AND p.audience='personal'
+      AND p.personal_owner_user_id=${scope.userId}::uuid)
+    OR EXISTS (SELECT FROM comms_endpoints e JOIN mailbox_connections m ON m.id=e.mailbox_connection_id
+      WHERE e.id=i.endpoint_id AND m.owner_user_id=${scope.userId}::uuid)
+  )` : Prisma.empty
   const endpointIds = await readableOutboxEndpointIds(db, scope)
   const [groups, requests, lifecycle] = await Promise.all([
     db.$queryRaw<Array<{ status: string; count: number }>>`
-      SELECT status,count(*)::integer AS count FROM outbox_items
+      SELECT status,count(*)::integer AS count FROM outbox_items i
       WHERE team_id=${scope.teamId}::uuid AND organization_id=${scope.organizationId}::uuid
-        AND endpoint_id = ANY(${endpointIds}::uuid[])
+        AND endpoint_id = ANY(${endpointIds}::uuid[]) ${mineFilter}
         AND (answered_by_message_id IS NULL OR EXISTS (SELECT FROM teams
           WHERE id=${scope.teamId}::uuid AND sales_lifecycle_ready_at IS NULL))
       GROUP BY status`,
@@ -88,11 +119,11 @@ export const outboxSummary = async (db: OutboxDb, scope: OutboxScope): Promise<O
       SELECT r.id,r.title,a.name AS "agentName",w.waiting FROM outbox_requests r JOIN agents a ON a.id=r.agent_id
       JOIN LATERAL (SELECT count(*)::integer AS waiting FROM outbox_items i
         WHERE i.request_id=r.id AND i.status='to_review' AND i.team_id=r.team_id AND i.organization_id=r.organization_id
-          AND i.endpoint_id = ANY(${endpointIds}::uuid[])) w
+          AND i.endpoint_id = ANY(${endpointIds}::uuid[]) ${mineFilter}) w
         ON w.waiting>0
       WHERE r.team_id=${scope.teamId}::uuid AND r.organization_id=${scope.organizationId}::uuid
       ORDER BY r.created_at DESC,r.id DESC LIMIT 20`,
-    outboxLifecycleCounts(db, scope, endpointIds).catch(() => ({ lifecycleReady: false, lifecycleUnavailable: true })),
+    outboxLifecycleCounts(db, scope, endpointIds, mineFilter).catch(() => ({ lifecycleReady: false, lifecycleUnavailable: true })),
   ])
   return { ...lifecycle,
     counts: countsOf(groups.map(row => ({ status: row.status, _count: { _all: row.count } }))), requests }
@@ -166,7 +197,7 @@ export type OutboxListOptions = {
 }
 
 export const listOutboxItems = async (
-  db: OutboxDb, scope: OutboxTeamScope, query: OutboxListQuery, options: OutboxListOptions = {},
+  db: OutboxDb, scope: OutboxReader, query: OutboxListQuery, options: OutboxListOptions = {},
 ): Promise<{ rows: OutboxItemRow[]; truncated: boolean }> => {
   const view = query.view ?? (query.conversationId || query.lifecycle ? undefined : 'to_review')
   const stage = await outboxStageScope(db, scope, options.evidenceEndpointIds ?? (options.readable ? [] : undefined))
@@ -180,6 +211,7 @@ export const listOutboxItems = async (
       ...(!query.lifecycle && !query.request && !query.conversationId ? [currentOutboxWhere] : []),
       ...(query.lifecycle ? [{ salesRelationship: { ...stage, stage: query.lifecycle }, answeredByMessageId: null, status: { not: 'skipped' } }] : []),
       ...(options.since || options.until ? [viewTimeWhere(key, range)] : []),
+      ...(query.mine ? [await mineWhere(db, scope)] : []),
       ...(options.after ? [afterWhere(key, options.after)] : []),
     ] },
     include: outboxVisibleInclude(stage),

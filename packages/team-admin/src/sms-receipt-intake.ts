@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
+import { personalSmsOwnerAt } from './personal-sms-scope.js'
 import { SmsE164 } from './sms-provider-request.js'
 
 export const SMS_RECEIPT_TOPIC = 'comms.sms.receipt'
@@ -50,11 +51,12 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
   const allocation = input.kind === 'inbound'
     ? await inboundAllocation(tx, SmsInboundWebhook.parse(input.fields), input.allocationId, occurredAt!)
     : await deliveryAllocation(tx, input.sendKey, event.AccountSid, event.MessageSid)
+  const ownerSubject = allocation && occurredAt ? personalSmsOwnerAt(allocation, occurredAt) : null
   if (input.kind === 'inbound' && allocation && input.senderAdmission) {
     const endpoint = await tx.commsEndpoint.findUnique({ where: { id: allocation.endpointId },
       select: { teamId: true } })
     if (!endpoint || endpoint.teamId !== input.senderAdmission.teamId
-      || allocation.personalOwnerSub !== input.senderAdmission.ownerSubject) {
+      || ownerSubject !== input.senderAdmission.ownerSubject) {
       throw new SmsDomainError('CALLBACK_ATTRIBUTION_CHANGED', 409)
     }
   }
@@ -73,7 +75,7 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
       senderSubject: admitted?.subject ?? null,
       senderTokenVersion: admitted?.tokenVersion ?? null,
       senderAccessScope: admitted?.accessScope ?? null,
-      personalOwnerSub: allocation?.personalOwnerSub ?? null,
+      personalOwnerSub: ownerSubject,
     } : {}),
   } })
   await enqueueQueueJob(tx, { topic: SMS_RECEIPT_TOPIC, payload: { receiptId: receipt.id },

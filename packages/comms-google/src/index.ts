@@ -53,7 +53,7 @@ export {
   getGmailDraft,
   deleteGmailDraft,
   sendGmailDraft,
-  sendGmailMessage,
+  sendGmailMessage, sendPreparedGmailMessage,
   type GmailDraftRef,
   type GmailDraftContent,
   type PreparedGmailDraft,

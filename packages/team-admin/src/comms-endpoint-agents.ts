@@ -12,7 +12,7 @@ import type {
 import { prepareCommsAgentEndpointAuthority, type CommsAgentEndpointAuthorityInput } from './comms-agent-endpoint-authority.js'
 import { readCommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
 import { captureCommsSourceAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
-import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
+import { authorizeCommsEndpointReader, sharedMailboxIsActive } from './comms-endpoint-monitor.js'
 import { isChannelBindableAgent } from './agent-record.js'
 import {
   COMMS_RESPONDER_MODES, isCommsResponderMode, listAgentClientChannels, type AgentClientChannel,
@@ -133,8 +133,8 @@ export const setCommsEndpointAgentAccess = async (
   const instructions = input.instructions !== undefined
     ? { instructions: normalizeCommsAgentInstructions(input.instructions) } : {}
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
-    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true } })
-  if (input.mode !== null && channel?.provider === 'email' && channel.mailboxConnectionId
+    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true, gmailConnectionId: true } })
+  if (input.mode !== null && channel?.provider === 'email' && (channel.mailboxConnectionId || channel.gmailConnectionId)
     && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId, input.readerAuthority) !== 'allowed') {
     throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
   }
@@ -146,15 +146,17 @@ export const setCommsEndpointAgentAccess = async (
         where: { id: input.endpointId, organizationId: input.organizationId },
         select: {
           id: true, organizationId: true, teamId: true, label: true,
-          provider: true, status: true, roomChannelId: true, grantRequired: true,
+          provider: true, status: true, roomChannelId: true, grantRequired: true, audience: true,
+          monitorUserId: true, gmailProviderAccountId: true,
+          gmailConnection: { select: { ownerUserId: true, providerAccountId: true, teamId: true, status: true } },
           mailboxConnection: { select: { teamId: true, status: true } },
         },
       })
       if (!endpoint) throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
-      const emailManager = endpoint.provider === 'email' ? await tx.commsEndpointGrant.findUnique({
+      const channelManager = endpoint.provider === 'email' || endpoint.provider === 'whatsapp' ? await tx.commsEndpointGrant.findUnique({
         where: { endpointId_userId: { endpointId: endpoint.id, userId: input.actorUserId } }, select: { role: true },
       }) : null
-      if ((endpoint.provider === 'email' && endpoint.mailboxConnection && emailManager?.role !== 'manager')
+      if (((endpoint.provider === 'email' || endpoint.provider === 'whatsapp') && channelManager?.role !== 'manager' && (!input.authorize || endpoint.audience !== 'team'))
         || (input.authorize && !await input.authorize(tx, endpoint))) {
         throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
       }
@@ -188,10 +190,9 @@ export const setCommsEndpointAgentAccess = async (
         return { agentId: input.agentId, mode: null }
       }
       if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms'
-        && endpoint.provider !== 'email' && endpoint.provider !== 'web')
+        && endpoint.provider !== 'email' && endpoint.provider !== 'web' && !(endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && endpoint.status === 'active'))
         || endpoint.status === 'disconnected'
-        || (endpoint.provider === 'email' && (endpoint.mailboxConnection?.teamId !== endpoint.teamId
-          || endpoint.mailboxConnection.status !== 'active'))) {
+        || (endpoint.provider === 'email' && !sharedMailboxIsActive(endpoint))) {
         throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'Agents cannot be added to this channel')
       }
       const agent = await tx.agent.findUnique({
@@ -203,7 +204,7 @@ export const setCommsEndpointAgentAccess = async (
         },
       })
       const personalAllocation = endpoint.provider === 'sms' ? await tx.smsAllocation.findFirst({ where: {
-        endpointId: endpoint.id, endedAt: null, personalOwnerSub: { not: null },
+        endpointId: endpoint.id, endedAt: null, messagingSharedAt: null, personalOwnerSub: { not: null },
       } }) : null
       const personalHome = personalAllocation?.personalOwnerSub ? await personalSmsOwnerHome(tx, {
         organizationId: input.organizationId, teamId: endpoint.teamId,
@@ -217,7 +218,7 @@ export const setCommsEndpointAgentAccess = async (
       if (!personalAssistant && !eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
-      if (!personalAssistant && (endpoint.provider === 'sms' || endpoint.provider === 'email' || endpoint.provider === 'web')
+      if (!personalAssistant && (endpoint.provider === 'sms' || endpoint.provider === 'whatsapp' || endpoint.provider === 'email' || endpoint.provider === 'web')
         && agent?.teamId !== endpoint.teamId) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
@@ -346,14 +347,15 @@ export const listCommsEndpointAgentCandidates = async (
 ): Promise<CommsEndpointAgentCandidates> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
-    select: { provider: true, status: true, teamId: true,
+    select: { provider: true, status: true, teamId: true, audience: true, monitorUserId: true, gmailProviderAccountId: true,
+      gmailConnection: { select: { ownerUserId: true, providerAccountId: true, teamId: true, status: true } },
       mailboxConnection: { select: { teamId: true, status: true } } },
   })
   if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' &&
-    endpoint.provider !== 'sms' && endpoint.provider !== 'email' && endpoint.provider !== 'web')
+    endpoint.provider !== 'sms' && endpoint.provider !== 'email' && endpoint.provider !== 'web'
+    && !(endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && endpoint.status === 'active'))
     || endpoint.status === 'disconnected'
-    || (endpoint.provider === 'email' && (endpoint.mailboxConnection?.teamId !== endpoint.teamId
-      || endpoint.mailboxConnection.status !== 'active'))) return { agents: [] }
+    || (endpoint.provider === 'email' && !sharedMailboxIsActive(endpoint))) return { agents: [] }
   const agents = await prisma.agent.findMany({
     where: {
       AND: [
@@ -364,7 +366,7 @@ export const listCommsEndpointAgentCandidates = async (
         }),
         {
           visibility: 'team',
-          ...(endpoint.provider === 'email' || endpoint.provider === 'web' ? { teamId: endpoint.teamId } : {}),
+          ...(['email', 'web', 'whatsapp', 'sms'].includes(endpoint.provider) ? { teamId: endpoint.teamId } : {}),
           agentKind: 'shared',
           executionMode: { not: 'external_mcp' },
           commsEndpointAccess: { none: { endpointId: input.endpointId } },

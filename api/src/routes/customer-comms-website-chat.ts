@@ -1,6 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
-  isAdminActor,
   WebsiteChatCreateInputSchema,
   WebsiteChatCreateResponseSchema,
   WebsiteChatKeyRotationSchema,
@@ -87,9 +86,6 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
   app.post('/api/comms/website-chat', async (request, reply) => {
     const actor = person(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
-    if (!isAdminActor(actor)) {
-      return sendApiError(reply, 403, 'FORBIDDEN', 'Only an administrator can add a website chat')
-    }
     const input = parseInput(WebsiteChatCreateInputSchema, request.body, reply)
     if (!input) return reply
     const teamId = actor.tenant.teamId

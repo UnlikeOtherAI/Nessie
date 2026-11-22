@@ -1,4 +1,47 @@
 {
+  "phoneShare": {
+    "sms": "Všichni v týmu {{team}} budou moci číst nové SMS na čísle {{number}} a odpovídat na ně. Uvidí také starší SMS s ověřenými externími odesílateli a odpovědi asistenta včetně uvedených volných termínů. Odpovědi hradí tým.",
+    "funding": "V části Správa › Telefonní čísla nastavte předplacené kredity a povolte týmu hradit odpovědi agenta. Pak to zkuste znovu.",
+    "action": "Sdílet s týmem {{team}}",
+    "consequence": "Všichni v týmu {{team}} budou moci číst dosavadní i budoucí zprávy WhatsApp na čísle {{number}}, vidět kontakty a soubory a odpovídat. Sdílená historie týmu zůstane.",
+    "private": "Vaše dřívější soukromé poznámky, koncepty a žádosti o schválení zůstanou jen vám.",
+    "sending": "Čeká se na potvrzení odeslané odpovědi. Zkuste to znovu po aktualizaci jejího stavu."
+  },
+  "smsChannel": {
+    "choose": "Vyberte číslo",
+    "unavailable": "Toto číslo není dostupné.",
+    "privateHistory": "Zprávy, které napíšete v těchto konverzacích, zůstanou v Nessie.",
+    "empty": "Zatím žádné SMS.",
+    "more": "Zobrazit starší konverzace"
+  },
+  "whatsappSetup": {
+    "description": "Přijímejte zprávy a odpovídejte do 24 hodin.",
+    "meta": "Pokračovat přes Meta",
+    "checking": "Ověřujeme vaše číslo pro WhatsApp…",
+    "number": "Číslo končící na {{digits}}",
+    "pin": "PIN pro WhatsApp",
+    "pinHelp": "Zadejte šestimístný PIN čísla. Pokud ho číslo ještě nemá, zvolte si ho nyní.",
+    "pinMismatch": "PIN neodpovídá tomuto číslu. Můžete ho obnovit ve Správci WhatsAppu.",
+    "pinRequired": "Zadejte šestimístný PIN pro registraci čísla.",
+    "manager": "Otevřít Správce WhatsAppu",
+    "limited": "Příliš mnoho pokusů. Zkuste to později.",
+    "finishing": "Dokončujeme nastavení. Zkuste to znovu pro ověření čísla a dokončení připojení.",
+    "expired": "Platnost přihlášení vypršela. Přihlaste se znovu přes Meta.",
+    "duplicate": "Toto číslo už je připojené k Nessie.",
+    "member": "Číslo může připojit pouze stávající člen týmu.",
+    "unavailable": "Číslo se nepodařilo ověřit. Přihlaste se znovu přes Meta.",
+    "retry": "Zkusit znovu"
+  },
+  "audience": {
+    "question": "Kdo může tento kanál používat?",
+    "personal": "Osobní",
+    "team": "Týmový",
+    "personalHint": "Zprávy můžete číst a odpovídat na ně jen vy.",
+    "teamHint": "Zprávy mohou číst a odpovídat na ně všichni v týmu {{team}}.",
+    "back": "Zpět",
+    "connectPersonal": "Připojit pro mě",
+    "connectTeam": "Připojit pro tým {{team}}"
+  },
   "navigation": {
     "businesses": "Firmy",
     "locations": "Místa",

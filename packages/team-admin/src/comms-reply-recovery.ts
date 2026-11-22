@@ -69,11 +69,11 @@ export const recoverCommsReply = async (
     }
     const endpoint = await tx.commsEndpoint.findUnique({
       where: { id: endpointId },
-      select: { mailboxConnectionId: true, metaPageConnectionId: true, provider: true },
+      select: { mailboxConnectionId: true, gmailConnectionId: true, metaPageConnectionId: true, provider: true },
     })
     // A website chat reply never reaches a provider: like an unsent Meta or SMS
     // reply, one still pending past its claim's age fails.
-    if (endpoint?.metaPageConnectionId || endpoint?.provider === 'sms' || endpoint?.provider === 'web') {
+    if (endpoint?.metaPageConnectionId || endpoint?.gmailConnectionId || endpoint?.provider === 'whatsapp' || endpoint?.provider === 'sms' || endpoint?.provider === 'web') {
       return recoverMetaReply(tx, clientRequestId, message, now)
     }
     const action = endpoint?.mailboxConnectionId

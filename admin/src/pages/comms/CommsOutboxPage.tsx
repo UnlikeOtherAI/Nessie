@@ -65,10 +65,10 @@ export const CommsOutboxPage = () => {
   const { itemId } = useParams()
   const { search } = useLocation()
   const criteria = outboxCriteria(search)
-  const list = useOutboxItems({ ...(!criteria.allStatuses ? { view: criteria.view } : {}),
+  const list = useOutboxItems({ ...(criteria.mine ? { mine: true } : {}), ...(!criteria.allStatuses ? { view: criteria.view } : {}),
     ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
     ...(criteria.request ? { request: criteria.request } : {}) })
-  const summary = useOutboxSummary()
+  const summary = useOutboxSummary(true, criteria.mine)
   const visibleSummary = commsReadAccessDenied(summary) ? undefined : summary.data
   const selectedStage = visibleSummary?.lifecycle?.find(stage => stage.key === criteria.lifecycle)
   const opened = useOutboxItem(itemId)
@@ -142,7 +142,7 @@ export const CommsOutboxPage = () => {
         onSendBack: (note, everyWaiting) => answer(item, ({ revision }) => sendBack.mutateAsync({ everyWaiting,
           expectedRevision: revision, id: item.id, note }), () => {
           setJustSent(null)
-          if (everyWaiting) void navigate(outboxPath({ view: 'with_agent' }))
+          if (everyWaiting) void navigate(outboxPath({ ...criteria, view: 'with_agent' }))
           else advance(item.id)
         }),
         onSkip: () => void answer(item, ({ revision }) => skip.mutateAsync({ expectedRevision: revision,
@@ -169,6 +169,7 @@ export const CommsOutboxPage = () => {
       now={Date.now()}
       onBack={() => void navigate(outboxPath(criteria))}
       onClearRequest={() => void navigate(outboxPath({ ...criteria, request: undefined }))}
+      onToggleMine={() => void navigate(outboxPath({ ...criteria, mine: !criteria.mine }))}
       problem={problem && problem.id === itemId && !emailMediaProblems(problem.error).length
         ? t(problemKey(problem.error)) : undefined}
       requests={requestsOf(items, visibleSummary?.requests ?? [])}

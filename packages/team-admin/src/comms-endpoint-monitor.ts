@@ -4,6 +4,20 @@ import { AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
 import { prepareCommsSourceAuthority, CommsSourceAuthorityError,
   type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
+/** A Google grant is usable only while the original owner and provider account still match the sharing decision. */
+export const sharedMailboxIsActive = (endpoint: {
+  teamId: string; monitorUserId: string | null; gmailProviderAccountId: string | null
+  gmailConnection: { teamId: string; ownerUserId: string; providerAccountId: string | null; status: string } | null
+  mailboxConnection: { teamId: string | null; status: string } | null
+}): boolean => {
+  if (endpoint.gmailProviderAccountId) {
+    const google = endpoint.gmailConnection
+    return google?.status === 'active' && google.teamId === endpoint.teamId
+      && google.ownerUserId === endpoint.monitorUserId && google.providerAccountId === endpoint.gmailProviderAccountId
+  }
+  return endpoint.mailboxConnection?.status === 'active' && endpoint.mailboxConnection.teamId === endpoint.teamId
+}
+
 /** A shared-mail reader needs their own manager grant and live team authority. */
 export const authorizeCommsEndpointReader = async (
   prisma: PrismaClient | Prisma.TransactionClient,
@@ -18,8 +32,11 @@ export const authorizeCommsEndpointReader = async (
       organizationId: true,
       teamId: true,
       grantRequired: true,
+      audience: true,
       monitorUserId: true,
       status: true,
+      gmailProviderAccountId: true,
+      gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
       mailboxConnection: { select: { status: true, teamId: true } },
       grants: {
         where: { userId, role: 'manager' },
@@ -31,8 +48,7 @@ export const authorizeCommsEndpointReader = async (
     !endpoint
     || (namedMonitor && endpoint.monitorUserId !== userId)
     || !['active', 'read_only'].includes(endpoint.status)
-    || endpoint.mailboxConnection?.teamId !== endpoint.teamId
-    || endpoint.mailboxConnection.status !== 'active'
+    || !sharedMailboxIsActive(endpoint)
     || endpoint.grants.length === 0
   ) return 'denied'
 
@@ -42,7 +58,7 @@ export const authorizeCommsEndpointReader = async (
   })
   if (decision.status !== 'allowed') return decision.status
   if (decision.entitlements.kind === 'uoa') {
-    return (endpoint.grantRequired || isAdminRole(decision.entitlements.organizationRole))
+    return (endpoint.audience === 'team' || endpoint.grantRequired || isAdminRole(decision.entitlements.organizationRole))
       && decision.entitlements.teamIds.includes(endpoint.teamId) ? 'allowed' : 'denied'
   }
   const organizationMember = await prisma.organizationMember.findUnique({
@@ -52,7 +68,7 @@ export const authorizeCommsEndpointReader = async (
     select: { role: true, deactivatedAt: true },
   })
   if (!organizationMember || organizationMember.deactivatedAt
-    || (!endpoint.grantRequired && !isAdminRole(organizationMember.role))) return 'denied'
+    || (endpoint.audience !== 'team' && !endpoint.grantRequired && !isAdminRole(organizationMember.role))) return 'denied'
   const membership = await prisma.teamMember.findUnique({
     where: { teamId_userId: { teamId: endpoint.teamId, userId } },
     select: { id: true },
@@ -88,25 +104,28 @@ export const prepareCommsEndpointMonitor = async (
   return async (tx: Prisma.TransactionClient): Promise<'allowed' | 'denied' | 'unavailable'> => {
     const current = await tx.commsEndpoint.findUnique({ where: { id: endpointId }, select: {
       organizationId: true, teamId: true, monitorUserId: true,
-    monitorAuthorizationOrigin: true, monitorAuthorityRevision: true,
-      status: true, grantRequired: true, mailboxConnection: { select: { status: true, teamId: true } },
+      monitorAuthorizationOrigin: true, monitorAuthorityRevision: true,
+      status: true, grantRequired: true, audience: true, gmailProviderAccountId: true,
+      gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
+      mailboxConnection: { select: { status: true, teamId: true } },
       grants: { where: { userId: { in: [designator, endpoint.monitorUserId!] }, role: 'manager' },
         select: { userId: true } },
     } })
     if (!current || current.organizationId !== endpoint.organizationId || current.teamId !== endpoint.teamId
       || current.monitorUserId !== endpoint.monitorUserId
       || current.monitorAuthorityRevision !== endpoint.monitorAuthorityRevision || !['active', 'read_only'].includes(current.status)
-      || current.mailboxConnection?.status !== 'active' || current.mailboxConnection.teamId !== current.teamId
+      || !sharedMailboxIsActive(current)
       || ![designator, endpoint.monitorUserId!].every(id => current.grants.some(grant => grant.userId === id))) return 'denied'
     let source
     try { source = await consume(tx, current.monitorAuthorizationOrigin) } catch (error) {
       if (error instanceof CommsSourceAuthorityError) return error.status
       throw error
     }
+    const memberCanMonitor = current.audience === 'team' || current.grantRequired
     if (source.decision.entitlements.kind === 'uoa') {
-      return (current.grantRequired || isAdminRole(source.decision.entitlements.organizationRole))
+      return (memberCanMonitor || isAdminRole(source.decision.entitlements.organizationRole))
         && source.members?.some(member => member.userId === current.monitorUserId
-          && (current.grantRequired || isAdminRole(member.role)))
+          && (memberCanMonitor || isAdminRole(member.role)))
         ? 'allowed' : 'denied'
     }
     const target = await tx.organizationMember.findUnique({ where: { organizationId_userId: {
@@ -114,7 +133,7 @@ export const prepareCommsEndpointMonitor = async (
     select: { role: true, deactivatedAt: true } })
     const team = await tx.teamMember.findUnique({ where: { teamId_userId: {
       teamId: current.teamId, userId: current.monitorUserId! } }, select: { id: true } })
-    return target && !target.deactivatedAt && (current.grantRequired || isAdminRole(target.role)) && team
+    return target && !target.deactivatedAt && (memberCanMonitor || isAdminRole(target.role)) && team
       ? 'allowed' : 'denied'
   }
 }

@@ -45,7 +45,7 @@ export const outboxDeliveryName = (item: OutboxItem): string =>
     ?? item.recipient.business ?? item.recipient.name
 
 /** The Outbox's narrowing, all of it in the address. */
-export type OutboxCriteria = { request?: string; lifecycle?: string; allStatuses?: boolean; view: OutboxView }
+export type OutboxCriteria = { mine?: boolean; request?: string; lifecycle?: string; allStatuses?: boolean; view: OutboxView }
 
 const isView = (value: string | null): value is OutboxView =>
   OUTBOX_VIEWS.some((view) => view === value)
@@ -57,13 +57,14 @@ export const outboxCriteria = (search: string): OutboxCriteria => {
   const lifecycle = params.get('lifecycle')
   const validView = isView(view) && !(lifecycle && view === 'skipped')
   return { view: validView ? view : 'to_review', ...(request ? { request } : {}),
-    ...(lifecycle ? { lifecycle, allStatuses: !validView } : {}) }
+    ...(params.get('mine') === 'true' ? { mine: true } : {}), ...(lifecycle ? { lifecycle, allStatuses: !validView } : {}) }
 }
 
 const criteriaQuery = (criteria: OutboxCriteria): string => {
   const params = new URLSearchParams()
   if (!criteria.allStatuses && (criteria.lifecycle || criteria.view !== 'to_review')) params.set('view', criteria.view)
   if (criteria.lifecycle) params.set('lifecycle', criteria.lifecycle)
+  if (criteria.mine) params.set('mine', 'true')
   if (criteria.request) params.set('request', criteria.request)
   return params.size > 0 ? `?${params.toString()}` : ''
 }

@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { prepareCommsEndpointMonitor, sharedMailboxIsActive } from './comms-endpoint-monitor.js'
+import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
@@ -48,6 +50,7 @@ export class CommsMailboxSyncClaimLostError extends Error {
 const SYNC_LEASE_MS = 10 * 60 * 1000
 
 type MailDeps = {
+  sourceAuthority?: CommsSourceAuthorityDeps
   encryptionSecret: Parameters<typeof listConnectedMailThreads>[3]['encryptionSecret']
   threadTokenSecret?: string
   listThreads?: typeof listConnectedMailThreads
@@ -86,20 +89,25 @@ export const syncCommsMailboxEndpoint = async (
   } & CommsMailboxSyncWindow,
   deps: MailDeps,
 ) => {
+  const include = {
+    mailboxConnection: true,
+    gmailConnection: { select: { id: true, teamId: true, ownerUserId: true, providerAccountId: true, status: true } },
+  } as const
   const enrolled = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId, provider: 'email' },
-    include: { mailboxConnection: true },
+    include,
   })
-  if (!enrolled?.mailboxConnection || !enrolled.mailboxConnection.teamId) {
-    throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
-  }
-  let endpoint = { ...enrolled, mailboxConnection: enrolled.mailboxConnection }
-  const accountId = endpoint.mailboxConnection.id
-  // The sync reads the endpoint's own team's shared mailbox.
+  if (!enrolled) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  const google = enrolled.gmailConnection
+  const accountId = google?.id ?? enrolled.mailboxConnectionId
+  if (!accountId || (!google && !enrolled.mailboxConnection?.teamId)) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  if (google && input.folder) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
+  const source = google ? 'gmail' : 'mailbox'
+  const binding = google ? { gmailConnectionId: accountId, gmailProviderAccountId: google.providerAccountId }
+    : { mailboxConnectionId: accountId }
+  let endpoint = enrolled
   const actor = {
-    organizationId: input.organizationId,
-    teamId: enrolled.mailboxConnection.teamId,
-    userId: input.actorUserId,
+    organizationId: input.organizationId, teamId: enrolled.teamId, userId: google?.ownerUserId ?? input.actorUserId,
   }
   const claimId = randomUUID()
   const claimTime = new Date()
@@ -107,7 +115,7 @@ export const syncCommsMailboxEndpoint = async (
     where: {
       id: endpoint.id,
       status: { in: ['read_only', 'active'] },
-      mailboxConnectionId: accountId,
+      ...binding,
       OR: [{ syncClaimId: null }, { syncLeaseUntil: { lt: claimTime } }],
     },
     data: {
@@ -127,7 +135,7 @@ export const syncCommsMailboxEndpoint = async (
         syncClaimId: claimId,
         syncLeaseUntil: { gt: now },
         status: { in: ['read_only', 'active'] },
-        mailboxConnectionId: accountId,
+        ...binding,
         grants: { some: { userId: input.actorUserId, role: 'manager' } },
         ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
       },
@@ -135,33 +143,35 @@ export const syncCommsMailboxEndpoint = async (
     })
     if (renewed.count !== 1) throw new CommsMailboxSyncClaimLostError()
   }
+  let consumeGoogleMonitor: Awaited<ReturnType<typeof prepareCommsEndpointMonitor>> | undefined
+  const assertGoogleMonitor = async (tx: Prisma.TransactionClient) => {
+    if (!consumeGoogleMonitor) return
+    const decision = await consumeGoogleMonitor(tx)
+    if (decision === 'denied') throw new CommsMailboxReadAuthorizationError()
+    if (decision === 'unavailable') throw new CommsMailboxReadUnavailableError()
+  }
   const assertAuthorized = async (): Promise<void> => {
     await assertReadAuthorized(deps)
+    await assertGoogleMonitor(prisma)
     await renewClaim()
   }
   const mailDeps = {
     ...deps,
+    sharedGmailHistory: Boolean(google),
     authorizeSharedMailboxRead: async () => {
       await assertAuthorized()
       return true
     },
   }
   try {
-    const claimedEndpoint = await prisma.commsEndpoint.findUnique({
-      where: { id: endpoint.id },
-      include: { mailboxConnection: true },
-    })
-    if (!claimedEndpoint?.mailboxConnection
-      || claimedEndpoint.mailboxConnectionId !== accountId) {
-      throw new CommsMailboxSyncClaimLostError()
-    }
-    endpoint = { ...claimedEndpoint, mailboxConnection: claimedEndpoint.mailboxConnection }
-    if (endpoint.mailboxConnection.status !== 'active') {
-      throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
-    }
+    if (google) consumeGoogleMonitor = await prepareCommsEndpointMonitor(prisma, endpoint.id, deps.sourceAuthority ?? {})
+    const claimedEndpoint = await prisma.commsEndpoint.findFirst({ where: { id: endpoint.id, ...binding }, include })
+    if (!claimedEndpoint) throw new CommsMailboxSyncClaimLostError()
+    endpoint = claimedEndpoint
+    if (!sharedMailboxIsActive(endpoint)) throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     await assertAuthorized()
     const { page, pages, liveCursor } = await readCommsMailboxPages(prisma, actor,
-      { ...input, accountId }, endpoint, mailDeps, assertAuthorized)
+      { ...input, accountId, source }, endpoint, mailDeps, assertAuthorized)
     let importedMessages = 0
     let historyTruncated = endpoint.historyTruncated
     // Identities this sync created, for the provider evidence a caller with a
@@ -170,11 +180,12 @@ export const syncCommsMailboxEndpoint = async (
     for (const summary of pages.flatMap((current) => current.items)) {
       await assertAuthorized()
       const remote = await (deps.readThread ?? readConnectedMailConversation)(prisma, actor, {
-        source: 'mailbox',
+        source,
         accountId,
         threadId: summary.id,
         ...(input.folder ? { folder: input.folder, uidRange: input.uidRange } : {}),
       }, mailDeps)
+      if (remote.messages.length === 0) continue
       if (remote.earlierMessagesMayExist) historyTruncated = true
       await assertAuthorized()
       let heardIdentity: { id: string; created: boolean; relabelled: boolean } | null = null
@@ -192,12 +203,13 @@ export const syncCommsMailboxEndpoint = async (
             id: endpoint.id,
             ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
             status: { in: ['read_only', 'active'] },
-            mailboxConnectionId: accountId,
+            ...binding,
             grants: { some: { userId: input.actorUserId, role: 'manager' } },
           },
           select: { id: true },
         })
         if (!current) throw new CommsMailboxReadAuthorizationError()
+        await assertGoogleMonitor(tx)
         let stream = await tx.commsStream.findUnique({
           where: { endpointId_externalStreamId: {
             endpointId: endpoint.id, externalStreamId: remote.id,
@@ -229,8 +241,8 @@ export const syncCommsMailboxEndpoint = async (
         if (!stream) {
           const systemThread = remote.messages.length > 0 && remote.messages.every(message =>
             message.automated || Boolean(message.deliveryReport))
-          const firstInbound = remote.messages.find((message) =>
-            message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
+          const firstInbound = remote.messages.find((message) => google ? message.providerSent === false
+            : message.from?.toLowerCase() !== endpoint.address.toLowerCase(),
           )
           const customerAddress = firstInbound?.from
             ?? remote.messages[0]?.to.find((address) =>
@@ -277,8 +289,9 @@ export const syncCommsMailboxEndpoint = async (
         for (const message of remote.messages) {
           const occurredAt = message.arrivedAt ? new Date(message.arrivedAt)
             : message.receivedAt ? new Date(message.receivedAt) : new Date()
-          const kind = message.from?.toLowerCase() === endpoint.address.toLowerCase()
-            ? 'outbound' : 'inbound'
+          const sentByMailbox = google ? message.providerSent === true
+            : message.from?.toLowerCase() === endpoint.address.toLowerCase()
+          const kind = sentByMailbox ? 'outbound' : 'inbound'
           const suppressed = kind === 'inbound' && (message.automated || Boolean(message.deliveryReport)
             || await isCommsMailboxForwardedCopy(tx, endpoint, message))
           const imported = input.history || !message.arrivedAt
@@ -291,7 +304,7 @@ export const syncCommsMailboxEndpoint = async (
                 kind: 'outbound',
               },
             }) : null
-          const action = kind === 'outbound' && message.messageId
+          const action = !google && kind === 'outbound' && message.messageId
             ? await tx.mailboxSendAction.findFirst({
               where: { connectionId: accountId, messageId: message.messageId },
               select: { id: true, clientRequestId: true, state: true },
@@ -308,7 +321,7 @@ export const syncCommsMailboxEndpoint = async (
             const outbox = key && matchingOutbound.deliveryState !== 'sent'
               ? await tx.outboxItem.findUnique({ where: { sendKey: key }, select: { id: true } }) : null
             // From and Message-ID on a received copy cannot establish provider acceptance.
-            if (key && matchingOutbound.deliveryState !== 'sent' && (!outbox ||
+            if (key && matchingOutbound.deliveryState !== 'sent' && (message.providerSent === true || !outbox ||
               (action?.state === 'sent' && action.clientRequestId === key))) {
               await settleCommsReply(tx, {
                 clientRequestId: key,
@@ -468,7 +481,7 @@ export const syncCommsMailboxEndpoint = async (
         syncClaimId: claimId,
         syncLeaseUntil: { gt: new Date() },
         status: { in: ['read_only', 'active'] },
-        mailboxConnectionId: accountId,
+        ...binding,
         grants: { some: { userId: input.actorUserId, role: 'manager' } },
         ...(healthOwner ? { monitorUserId: input.actorUserId } : {}),
       },

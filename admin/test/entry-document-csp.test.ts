@@ -62,9 +62,11 @@ test('hosted public forms can load and submit to the API without relaxing signed
   assert.equal(publicForm.headers.get('content-security-policy')?.always, true)
   assert.deepEqual(nginxDirectives(publicForm.location, 'try_files'), [['/index.html', '=404']])
   for (const [name, sources] of documentPolicies[0].directives) {
-    if (['script-src', 'form-action', 'frame-ancestors'].includes(name)) continue
+    if (['script-src', 'form-action', 'frame-ancestors', 'frame-src'].includes(name)) continue
     assert.deepEqual(publicForm.directives.get(name), sources, `${name} drifted from the admin policy`)
   }
+  assert.deepEqual(publicForm.directives.get('frame-src'), documentPolicies[0].directives.get('frame-src')
+    .filter(source => source !== 'https://api.nessie.works/api/comms/whatsapp/signup'))
   assert.deepEqual(documentPolicies[0].directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"])
   assert.equal(documentPolicies[0].directives.has('worker-src'), false)
 })
@@ -77,10 +79,11 @@ test('signed-in forms can submit only to self and the exact Trello launch endpoi
   }
 })
 
-test('frames admit only the canonical helper and announcement provider beside local previews', () => {
+test('frames admit the WhatsApp signup document, helper and announcement provider beside local previews', () => {
   for (const policy of documentPolicies) {
     assert.deepEqual(policy.directives.get('frame-src'), [
       "'self'", 'blob:', 'https://nessie.works', 'https://www.youtube-nocookie.com',
+      'https://api.nessie.works/api/comms/whatsapp/signup',
     ])
   }
 })

@@ -56,7 +56,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
     accounts: [{ id: 'sales', label: 'sales@rush.example', provider: 'email' }],
     contactCounts: { all: 312, suggestions: 0, unlinked: 0 },
     counts: { all: 4, assigned: 3, mine: 2, unassigned: 1 },
-    onConnectMailbox: () => undefined, onCreateContact: () => undefined, onCreateList: () => undefined,
+    onAddChannel: () => undefined, onCreateContact: () => undefined, onCreateList: () => undefined,
     onDeleteList: () => undefined,
     outbox: { counts: summary.data?.counts ?? { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 },
       stages: summary.data?.lifecycle ?? [], lifecycleLabel: comms('navigation.lifecycle'), t: outbox },

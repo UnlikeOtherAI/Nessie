@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, SmsInboundWebhook, SmsE164, smsReadInboundCreation,
+import { captureSmsReceipt, personalSmsOwnerAt, verifySmsWebhook, SmsDomainError, SmsInboundWebhook, SmsE164, smsReadInboundCreation,
   applySmsRegulatoryCallback, smsWebhookAuthToken } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -48,6 +48,7 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             await applySmsRegulatoryCallback(sms, fields)
             return reply.type('text/xml; charset=utf-8').send('<Response/>')
           }
+          let providerCreatedAt: Date | undefined
           let senderAdmission: SmsSenderAdmission | undefined
           if (kind === 'inbound') {
             const inbound = SmsInboundWebhook.parse(fields)
@@ -65,18 +66,21 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             const existing = await deps.prisma.smsReceipt.findUnique({ where: { accountSid_messageSid_kind: {
               accountSid: inbound.AccountSid, messageSid: inbound.MessageSid, kind: 'inbound',
             } }, select: { id: true } })
+            if (!existing && allocation.messagingSharedAt) providerCreatedAt = await smsReadInboundCreation(sms.provider,
+              { messageSid: inbound.MessageSid, from: inbound.From, to: inbound.To })
+            const ownerSubject = personalSmsOwnerAt(allocation, providerCreatedAt ?? new Date())
             const verdict = !existing && active && SmsE164.safeParse(inbound.From).success
               ? await (telephoneService ?? uoaTelephoneService()).smsAdmission({
                 organizationId: allocation.endpoint.organizationId, teamId: allocation.endpoint.teamId,
                 accountSid: inbound.AccountSid, messageSid: inbound.MessageSid, number: inbound.From,
-                ownerSubject: allocation.personalOwnerSub,
+                ownerSubject,
               }) : null
             senderAdmission = { status: verdict?.status === 'admitted' ? 'admitted' as const : 'denied' as const,
-              teamId: allocation.endpoint.teamId, ownerSubject: allocation.personalOwnerSub,
+              teamId: allocation.endpoint.teamId, ownerSubject,
               ...(verdict?.status === 'admitted' ? {
                 subject: verdict.subject, tokenVersion: verdict.tokenVersion,
-                accessScope: allocation.personalOwnerSub
-                  ? verdict.subject === allocation.personalOwnerSub
+                accessScope: ownerSubject
+                  ? verdict.subject === ownerSubject
                     ? 'personal_owner' as const : 'personal_guest' as const
                   : 'team_member' as const,
               } : {}) }
@@ -84,7 +88,7 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
           await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
             fields, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
             senderAdmission,
-            readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
+            readInboundCreation: async (input) => providerCreatedAt ?? smsReadInboundCreation(sms.provider, input) })
         } catch (error) {
           if (error instanceof z.ZodError) return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)

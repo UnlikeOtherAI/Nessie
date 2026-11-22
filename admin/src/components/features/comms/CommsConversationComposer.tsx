@@ -117,9 +117,14 @@ export const CommsConversationComposer = ({
   // A stream whose reply window has passed takes no reply until the customer
   // writes again; a reply already submitted keeps its stream to report on it.
   const replyStreams = answerable.filter((stream) => !isReplyWindowClosed(stream.replyWindow, now))
-  const closedStream = replyStreams.length === 0 && !submittedReply ? answerable[0] : undefined
+  const intendedStreamId = replyDraft.draft.outboxAttempt?.streamId ?? (streamChoice || replyDraft.draft.streamId)
+  const chosenStream = answerable.find(stream => stream.id === intendedStreamId)
+  // An expired WhatsApp draft must stay with its recipient, even if a different stream can still send.
+  const expiredWhatsApp = chosenStream?.provider === 'whatsapp' && isReplyWindowClosed(chosenStream.replyWindow, now)
+    ? chosenStream : undefined
+  const closedStream = !submittedReply ? expiredWhatsApp ?? (replyStreams.length === 0 ? answerable[0] : undefined) : undefined
   const attempt = replyDraft.draft.outboxAttempt
-  const selectedStream = replyStreams.find((stream) => stream.id === (attempt?.streamId ?? streamChoice))
+  const selectedStream = replyStreams.find((stream) => stream.id === intendedStreamId)
     ?? [...replyStreams].sort((left, right) => {
       const leftDate = latestStreamInbound(messages, left.id)?.occurredAt ?? ''
       const rightDate = latestStreamInbound(messages, right.id)?.occurredAt ?? ''
@@ -127,13 +132,14 @@ export const CommsConversationComposer = ({
     })[0]
   const displayStream = replyDraft.draft.submitted
     ? conversation.streams.find((stream) => stream.id === replyDraft.draft.submitted?.streamId)
-    : selectedStream
+    : closedStream?.provider === 'whatsapp' ? closedStream : selectedStream
   const selectedEndpoint = allEndpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
   const preparing = Boolean(attempt) || prepare.isPending
   const replyToId = selectedStream ? latestStreamInbound(messages, selectedStream.id)?.id : undefined
-  const canReply = conversation.permissions.canReply && (replyStreams.length > 0 || Boolean(submittedReply))
+  const canReply = conversation.permissions.canReply && !expiredWhatsApp && (replyStreams.length > 0 || Boolean(submittedReply))
+  const showReply = canReply || (conversation.permissions.canReply && closedStream?.provider === 'whatsapp')
   const canNote = conversation.permissions.canNote
-  const activeMode = (chosenMode ?? 'reply') === 'reply' && canReply ? 'reply' : 'note'
+  const activeMode = (chosenMode ?? 'reply') === 'reply' && showReply ? 'reply' : 'note'
   const submitted = Boolean(submittedReply)
   const usage = activeMode === 'reply' && displayStream
     ? measureReply(replyDraft.draft.body.trim(), displayStream.replyLimit, i18n.language)
@@ -224,8 +230,8 @@ export const CommsConversationComposer = ({
 
   const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft) => {
     event?.preventDefault()
-    if (activeMode === 'reply' && preparing) return
-    if (aiEmail && (!canReply || activeMode !== 'reply')) return
+    if (activeMode === 'reply' && (preparing || !canReply)) return
+    if (aiEmail && activeMode !== 'reply') return
     setError(null)
     setNotice('')
     if (activeMode === 'note') {
@@ -292,7 +298,7 @@ export const CommsConversationComposer = ({
 
   const emailDraft = usePrepareCommsEmailDraft(conversation.id, replyDraft, () => setEmailOpen(true),
     (message, billingRecovery) => setError({ message, endpointId: null, billingRecovery }))
-  const prepareButton = (email?: CommsEmailDraft) => activeMode === 'reply' && (
+  const prepareButton = (email?: CommsEmailDraft) => activeMode === 'reply' && canReply && (
     <PrepareInOutboxButton conversation={conversation} stream={selectedStream} replyDraft={replyDraft} prepare={prepare}
       email={email} busy={submitted || mutation.reply.isPending || emailDraft.isPending || replyTranslation.translating}
       hasFiles={files.staged.length > 0} onStart={() => { setError(null); setNotice(''); closePicker() }}
@@ -342,11 +348,11 @@ export const CommsConversationComposer = ({
     }
   }
 
-  if (!canNote && !canReply) return null
+  if (!canNote && !showReply) return null
   const replyBusy = preparing || submitted || mutation.reply.isPending || emailDraft.isPending
     || replyTranslation.translating
   const sendDisabled = activeMode === 'reply'
-    ? (!replyDraft.draft.body.trim() && replyFiles.length === 0) || filesNotReady
+    ? !canReply || (!replyDraft.draft.body.trim() && replyFiles.length === 0) || filesNotReady
       || !replyToId || replyBusy || Boolean(usage?.over)
       || templateFields.length > 0
     : !noteDraft.draft.trim() || mutation.note.isPending
@@ -361,14 +367,14 @@ export const CommsConversationComposer = ({
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
       <CommsReplyContext body={body} closed={conversation.permissions.canReply ? closedStream : undefined}
-        extendedWindow={hasMetaStream && metaStatus.data?.humanAgentWindow === true} now={now}
+        extendedWindow={closedStream?.provider !== 'whatsapp' && hasMetaStream && metaStatus.data?.humanAgentWindow === true} now={now}
         showSmsUnavailable={!canReply && canNote && conversation.streams.some((stream) => stream.provider === 'sms')}
         stream={activeMode === 'reply' ? displayStream : undefined} />
       <ComposerShell className="comms-compose"
         expandedByContent={Boolean(body.trim()) || picker !== null || (sendsFiles && files.staged.length > 0)}
         onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
-          {canNote && canReply ? (
+          {canNote && showReply ? (
             <div className="shrink-0"><TabBar
               ariaLabel={t('reader.composerMode')}
               collapse="never"
@@ -387,7 +393,7 @@ export const CommsConversationComposer = ({
               locked={preparing || submitted || emailDraft.isPending}
               onChoose={(next) => {
                 setStreamChoice(next)
-                replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined }))
+                replyDraft.setDraft((current) => ({ ...current, aiEmail: undefined, streamId: next }))
               }}
               selectedStream={selectedStream}
               streams={replyStreams}
@@ -402,7 +408,7 @@ export const CommsConversationComposer = ({
           onChange={(event) => {
             setNotice('')
             if (activeMode === 'reply') {
-              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value, aiEmail: undefined })
+              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value, aiEmail: undefined, streamId: displayStream?.id })
               typing.edited(event.target.value)
             } else noteDraft.setDraft(event.target.value)
             readSlash(event.target)

@@ -1,10 +1,12 @@
 import type { Prisma } from '@prisma/client'
 import type { CommsEndpoint } from '@nessie/schemas'
-import { connectionAllowsComments } from '@nessie/team-admin'
+import { connectionAllowsComments, sharedMailboxIsActive } from '@nessie/team-admin'
 
 /** What the endpoint list reads beside each endpoint: its credential stores and the viewer's grant. */
 export const commsEndpointRecordInclude = (viewerUserId: string) => ({
-  mailboxConnection: { select: { status: true } },
+  gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
+  whatsAppConnection: { select: { subscribedAt: true } },
+  mailboxConnection: { select: { status: true, teamId: true } },
   metaPageConnection: { select: { status: true, lastVerifiedAt: true, grantedScopes: true } },
   smsAllocations: { where: { endedAt: null }, select: { number: {
     select: { status: true, routingReady: true, registrationReady: true },
@@ -15,7 +17,9 @@ export const commsEndpointRecordInclude = (viewerUserId: string) => ({
 /** An endpoint as `GET /api/comms/endpoints` reads it: `grants` is the viewer's own, at most one. */
 export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
-    mailboxConnection: { select: { status: true } }
+    gmailConnection: { select: { status: true; ownerUserId: true; teamId: true; providerAccountId: true } }
+    whatsAppConnection: { select: { subscribedAt: true } }
+    mailboxConnection: { select: { status: true; teamId: true } }
     metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
     smsAllocations: { select: { number: { select: { status: true; routingReady: true; registrationReady: true } } } }
     grants: true
@@ -48,8 +52,8 @@ export const commsEndpointRecord = (
     ? endpoint.metaPageConnection?.status === 'active'
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
-      : web || (endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active')
-  const manages = role === 'manager' && (viewer.isAdmin || (endpoint.provider === 'email' && endpoint.grantRequired))
+      : web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
+  const manages = (endpoint.audience === 'team' && viewer.isAdmin) || role === 'manager' && (viewer.isAdmin || endpoint.audience !== null || web || (endpoint.provider === 'email' && endpoint.grantRequired))
   return {
     id: endpoint.id,
     label: endpoint.label,
@@ -58,12 +62,14 @@ export const commsEndpointRecord = (
     teamId: endpoint.teamId,
     mailboxConnectionId: endpoint.mailboxConnectionId,
     status: endpoint.status,
+    audience: endpoint.audience,
+    whatsAppTemplateSender: endpoint.provider === 'whatsapp' && endpoint.audience === null,
     canRead: true,
     canReply: endpoint.status === 'active'
       && senderActive
-      && (role === 'responder' || role === 'manager'),
+      && (endpoint.audience === 'team' || role === 'responder' || role === 'manager'),
     // A website chat has nothing to fetch: its visitors write to the store.
-    canSync: !web && senderActive && manages,
+    canSync: !web && endpoint.provider !== 'whatsapp' && senderActive && manages,
     canManage: manages,
     historyComplete: endpoint.historyCompleteAt !== null,
     historyTruncated: endpoint.historyTruncated,
@@ -77,7 +83,7 @@ export const commsEndpointRecord = (
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
     canDisconnect: (meta || (endpoint.provider === 'email' && endpoint.grantRequired)) && manages,
-    canManageAgents: (meta || web || endpoint.provider === 'email') && manages && endpoint.status !== 'disconnected',
+    canManageAgents: (meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
     connection: meta && endpoint.metaPageConnection
       ? {
         status: endpoint.metaPageConnection.status,

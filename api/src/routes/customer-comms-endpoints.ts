@@ -1,4 +1,4 @@
-import { enrollReadOnlyMailbox } from '../services/comms/enroll-mailbox.js'
+import { enrollMailbox } from '../services/comms/enroll-mailbox.js'
 import type { FastifyInstance } from 'fastify'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -67,7 +67,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!actor || !requireUserActor(actor, reply)) return reply
     const teamIds = await visibleCommsTeamIds(prisma, actor)
     const endpoints = await prisma.commsEndpoint.findMany({
-      where: await visibleCommsEndpointWhere(prisma, actor),
+      where: { AND: [await visibleCommsEndpointWhere(prisma, actor)], promotedToEndpointId: null },
       include: commsEndpointRecordInclude(actor.actor.actorId),
       orderBy: { label: 'asc' },
     })
@@ -130,7 +130,7 @@ export const registerCustomerCommsEndpointRoutes = (
         include: { grants: { where: { userId: actor.actor.actorId }, select: { id: true } } },
       })
       if (existing) return existing.grantRequired && existing.grants.length === 0 ? null : existing
-      return enrollReadOnlyMailbox(tx, actor, teamId, mailbox, { grantRequired: mailbox.clientsOnly })
+      return enrollMailbox(tx, actor, teamId, mailbox, { grantRequired: mailbox.clientsOnly })
     })
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     return createApiResponse({ id: endpoint.id })

@@ -127,7 +127,8 @@
     "with_agent": "Ningún mensaje está con un agente. Un mensaje que devuelves con una nota espera aquí hasta que el agente lo reescribe.",
     "sent": "Todavía no se ha enviado nada desde la bandeja de salida.",
     "skipped": "No se ha omitido ningún mensaje.",
-    "scheduled": "No hay nada programado. Un mensaje que programes espera aquí hasta que sale."
+    "scheduled": "No hay nada programado. Un mensaje que programes espera aquí hasta que sale.",
+    "mine": "No hay mensajes para ti en esta lista."
   },
   "row": {
     "rewritten": "Reescrito",

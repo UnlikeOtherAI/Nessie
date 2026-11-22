@@ -132,6 +132,8 @@ export const ConnectedMailPageSchema = <T extends z.ZodTypeAny>(item: T) => z.ob
 })
 
 export const ConnectedMailMessageSchema = z.object({
+  /** Gmail sets this from its SENT system label during shared-channel sync. */
+  providerSent: z.boolean().optional(),
   id: z.string().min(1),
   /** RFC 5322 Message-ID, normalized by the provider when one was supplied. */
   messageId: z.string().max(1000).nullable(),

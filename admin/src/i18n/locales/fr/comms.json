@@ -1,4 +1,47 @@
 {
+  "phoneShare": {
+    "sms": "Toute l’équipe {{team}} pourra lire les nouveaux SMS du {{number}} et y répondre. Les anciens SMS avec des expéditeurs externes vérifiés et les réponses de l’assistant seront aussi visibles, y compris les disponibilités communiquées. L’équipe paiera les réponses.",
+    "funding": "Dans Administration › Numéros de téléphone, activez les crédits prépayés et autorisez les dépenses de l’agent qui répond pour l’équipe, puis réessayez.",
+    "action": "Partager avec {{team}}",
+    "consequence": "Toute l’équipe {{team}} pourra lire les échanges WhatsApp passés et futurs du {{number}}, voir les contacts et les fichiers et répondre. L’historique partagé restera accessible à l’équipe.",
+    "private": "Vos notes privées, brouillons et demandes d’approbation antérieurs restent privés.",
+    "sending": "Une réponse attend la confirmation de livraison. Réessayez après la mise à jour de son statut."
+  },
+  "smsChannel": {
+    "choose": "Choisissez un numéro",
+    "unavailable": "Ce numéro est indisponible.",
+    "privateHistory": "Les messages que vous écrivez dans ces conversations restent dans Nessie.",
+    "empty": "Aucun SMS pour le moment.",
+    "more": "Afficher les conversations précédentes"
+  },
+  "whatsappSetup": {
+    "description": "Recevez des messages et répondez dans les 24 heures.",
+    "meta": "Continuer avec Meta",
+    "checking": "Vérification de votre numéro WhatsApp…",
+    "number": "Numéro se terminant par {{digits}}",
+    "pin": "Code PIN WhatsApp",
+    "pinHelp": "Saisissez le code PIN à six chiffres de votre numéro. Si vous n’en avez pas encore, choisissez-en un maintenant.",
+    "pinMismatch": "Ce code PIN ne correspond pas à ce numéro. Vous pouvez le réinitialiser dans le Gestionnaire WhatsApp.",
+    "pinRequired": "Saisissez le code PIN à six chiffres pour enregistrer ce numéro.",
+    "manager": "Ouvrir le Gestionnaire WhatsApp",
+    "limited": "Trop de tentatives. Réessayez plus tard.",
+    "finishing": "Configuration en cours. Réessayez pour vérifier le numéro et terminer la connexion.",
+    "expired": "Cette session a expiré. Reconnectez-vous avec Meta.",
+    "duplicate": "Ce numéro est déjà connecté à Nessie.",
+    "member": "Seul un membre actuel de l’équipe peut connecter ce numéro.",
+    "unavailable": "Impossible de vérifier le numéro. Reconnectez-vous avec Meta.",
+    "retry": "Réessayer"
+  },
+  "audience": {
+    "question": "Qui peut utiliser ce canal ?",
+    "personal": "Personnel",
+    "team": "Équipe",
+    "personalHint": "Vous seul pouvez lire les messages et y répondre.",
+    "teamHint": "Tous les membres de {{team}} peuvent lire les messages et y répondre.",
+    "back": "Retour",
+    "connectPersonal": "Connecter pour moi",
+    "connectTeam": "Connecter pour {{team}}"
+  },
   "navigation": {
     "businesses": "Entreprises",
     "locations": "Lieux",

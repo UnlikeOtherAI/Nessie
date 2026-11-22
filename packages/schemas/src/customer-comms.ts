@@ -89,6 +89,8 @@ export const commsAutomationOff = (): CommsAutomation => ({
 })
 
 export const CommsEndpointSchema = z.object({
+  audience: z.enum(['personal', 'team']).nullable().optional(),
+  whatsAppTemplateSender: z.boolean().optional(),
   id: z.string().uuid(),
   label: z.string(),
   address: z.string(),
