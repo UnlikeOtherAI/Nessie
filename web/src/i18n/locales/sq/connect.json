@@ -39,7 +39,7 @@
       "<strong>Çfarë mund të bëjë.</strong> Të lexojë dhe ndryshojë tabelat, të lexojë dokumentet dhe t’i shkruajë si drafte, të lexojë Klientët, të punojë në Klientët, t’u shkruajë klientëve, të operojë faqen e internetit të ekipit tuaj, të lexojë agjentët tuaj, dhe të krijojë e ndryshojë agjentë. T’u shkruhet klientëve, operimi i faqes dhe krijimi e ndryshimi i agjentëve janë të fikura përveç nëse i aktivizoni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
       "<strong>Cilët ekipe.</strong> Ekipi ku jeni, dhe çdo ekip tjetër i organizatës suaj që shënoni. Aplikacioni punon në një ekip në të njëjtën kohë dhe nuk zhvendos kurrë asgjë mes tyre."
     ],
-    "lifetime": "Një lidhje zgjat 90 ditë. Pas kësaj, lidheni sërish aplikacionin."
+    "lifetime": "Një lidhje zgjat derisa ta shfuqizoni, ose derisa aplikacioni ta mos e përdorë për 90 ditë. Çdo përdorim i aplikacionit i fillon 90 ditët nga e para."
   },
   "can": {
     "heading": "Çfarë mund të bëjë",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Nëse diçka shkon keq",
     "items": [
-      "<strong>“Lidheni sërish Nessie.”</strong> Të 90 ditët kanë mbaruar, lidhja u shfuqizua, ose keni dalë kudo. Hiqeni Nessie nga aplikacioni dhe shtojeni sërish.",
+      "<strong>“Lidheni sërish Nessie.”</strong> Aplikacioni nuk e ka përdorur lidhjen për 90 ditë, lidhja u shfuqizua, ose keni dalë kudo. Hiqeni Nessie nga aplikacioni dhe shtojeni sërish.",
       "<strong>“Kjo kërkesë lidhjeje ka skaduar ose është përgjigjur tashmë.”</strong> Ekrani i miratimit pret dhjetë minuta. Nisni lidhjen sërish nga aplikacioni.",
       "<strong>Një mjet thotë se mungon një leje.</strong> Nuk e shënuat kur e lejuat aplikacionin. Shfuqizoni lidhjen dhe lidheni sërish, duke e shënuar.",
       "<strong>“Kjo lidhje nuk mund të arrijë më ekipin…”</strong> E keni lënë atë ekip. Ekipet e tjera të lidhjes vazhdojnë të punojnë; lidheni sërish për ta shtuar përsëri.",

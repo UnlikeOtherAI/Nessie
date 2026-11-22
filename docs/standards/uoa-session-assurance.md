@@ -109,10 +109,14 @@ A local membership projection cannot authorize a bound agent. Missing, corrupt,
 expired or revoked proof refuses access, including tools that only read data.
 An upstream outage returns a retryable failure rather than local access.
 
-The ninety-day token lifetime is a maximum. A UOA-derived credential expires no
-later than its original assurance, and both the pairing prompt and token
-response report the actual date. A separate long-lived delegation needs an
-explicit UOA authorization design; a local refresh cannot extend the proof.
+A credential bound to the approver's sign-in (a device grant without refresh)
+expires no later than its original assurance, and the pairing prompt and token
+response report the date. A refreshing connection instead holds UOA agent
+connection grants: a separate UOA authorization that lasts until revoked or 90
+days unused, rechecked by UOA on every use and never a session proof (see
+[lasting connections](paired-agents.md#lasting-connections)). A local refresh
+still never extends a session proof; custody rows of kind `agent_grant` follow
+UOA's answer, and the revocation feed and recheck walk session proofs only.
 Device-grant redemption and credential creation commit together. A transient
 UOA failure rolls back redemption, so the same approved request can recover
 without deleting or recreating it.

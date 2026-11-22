@@ -162,9 +162,10 @@ are named `nessie_<surface>_<verb>`:
 
 ## When it stops working
 
-- **"Connect Nessie again."** The connection reached the date you agreed to
-  (90 days), was revoked, or you used "sign out everywhere". Remove Nessie from
-  the program and add it again.
+- **"Connect Nessie again."** The program went 90 days without using the
+  connection, the connection was revoked, or you used "sign out everywhere".
+  Each use starts the 90 days again. Remove Nessie from the program and add it
+  again.
 - **"This connection request has expired or was already answered."** You took
   longer than ten minutes to decide, or the link was used. Start connecting
   again from the program.

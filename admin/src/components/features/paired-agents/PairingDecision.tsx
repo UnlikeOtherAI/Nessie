@@ -47,6 +47,7 @@ export const PairingDecision = ({
   clientName,
   credentialExpiresAt,
   granted,
+  lastsWhileUsed,
   note,
   onGrantedChange,
   requested,
@@ -56,6 +57,8 @@ export const PairingDecision = ({
   clientName: string
   credentialExpiresAt: string
   granted: AgentAccessScope[]
+  /** Until revoked or 90 days unused, instead of a date. */
+  lastsWhileUsed?: boolean
   note: ReactNode
   onGrantedChange: (next: AgentAccessScope[]) => void
   requested: AgentAccessScope[]
@@ -72,7 +75,9 @@ export const PairingDecision = ({
       <div className="grid gap-1">
         <div className="text-sm font-medium text-[var(--tx)]">
           <span className="font-semibold">{clientName}</span>
-          {t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(credentialExpiresAt, i18n.language) })}
+          {lastsWhileUsed
+            ? t('pairedAgents.wantsToWorkWhileUsed')
+            : t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(credentialExpiresAt, i18n.language) })}
         </div>
         {me && team ? (
           <p className="text-xs text-[color:var(--tx3)]">

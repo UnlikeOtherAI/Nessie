@@ -39,7 +39,7 @@
       "<strong>Vad den får göra.</strong> Läsa och ändra tavlor, läsa dokument och skriva dem som utkast, läsa Clients, arbeta i Clients, skicka meddelanden till kunder, driva ditt teams webbplats, läsa dina agenter, och skapa och ändra agenter. Att skicka meddelanden till kunder, driva webbplatsen och skapa och ändra agenter är avstängt tills du slår på det. Att publicera ett dokument är aldrig en behörighet: appen kan bara fråga, och du godkänner varje gång.",
       "<strong>Vilka team.</strong> Teamet du är i, och alla andra team i din organisation som du bockar i. Appen arbetar i ett team åt gången och flyttar aldrig något mellan dem."
     ],
-    "lifetime": "En anslutning gäller i 90 dagar. Efter det ansluter du appen igen."
+    "lifetime": "En anslutning gäller tills du återkallar den, eller tills appen går 90 dagar utan att använda den. Varje gång appen använder den börjar de 90 dagarna om."
   },
   "can": {
     "heading": "Vad den kan göra",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Om något går fel",
     "items": [
-      "<strong>”Anslut Nessie igen.”</strong> De 90 dagarna har gått ut, anslutningen återkallades, eller så loggade du ut överallt. Ta bort Nessie från appen och lägg till det igen.",
+      "<strong>”Anslut Nessie igen.”</strong> Appen har gått 90 dagar utan att använda anslutningen, anslutningen återkallades, eller så loggade du ut överallt. Ta bort Nessie från appen och lägg till det igen.",
       "<strong>”Den här anslutningsbegäran har gått ut eller besvarats redan.”</strong> Godkännandeskärmen väntar i tio minuter. Börja ansluta igen från appen.",
       "<strong>Ett verktyg säger att en behörighet saknas.</strong> Du bockade inte i den när du tillät appen. Återkalla anslutningen och anslut igen, och bocka i den.",
       "<strong>”Den här anslutningen kan inte längre nå teamet…”</strong> Du lämnade det teamet. Anslutningens övriga team fortsätter att fungera; anslut igen för att lägga till det tillbaka.",

@@ -39,7 +39,7 @@
       "<strong>Cosa può fare.</strong> Leggere e modificare le bacheche, leggere i documenti e scriverli come bozze, leggere Clienti, lavorare in Clienti, scrivere ai clienti, gestire il sito web del team, leggere i tuoi agenti e creare e modificare agenti. Scrivere ai clienti, gestire il sito e creare o modificare agenti sono disattivati finché non li attivi. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuno.",
       "<strong>Quali team.</strong> Il team in cui sei, e qualsiasi altro team della tua organizzazione che selezioni. L’app lavora in un team alla volta e non sposta mai nulla tra di essi."
     ],
-    "lifetime": "Un collegamento dura 90 giorni. Dopo, collega di nuovo l’app."
+    "lifetime": "Un collegamento dura finché non lo revochi, o finché l’app non lo usa per 90 giorni. Ogni volta che l’app lo usa, i 90 giorni ricominciano da capo."
   },
   "can": {
     "heading": "Cosa può fare",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Se qualcosa va storto",
     "items": [
-      "<strong>«Ricollega Nessie.»</strong> I 90 giorni sono scaduti, il collegamento è stato revocato, oppure hai effettuato l’uscita ovunque. Rimuovi Nessie dall’app e aggiungilo di nuovo.",
+      "<strong>«Ricollega Nessie.»</strong> L’app non ha usato il collegamento per 90 giorni, il collegamento è stato revocato, oppure hai effettuato l’uscita ovunque. Rimuovi Nessie dall’app e aggiungilo di nuovo.",
       "<strong>«Questa richiesta di collegamento è scaduta o è già stata risposta.»</strong> La schermata di approvazione attende dieci minuti. Ricomincia il collegamento dall’app.",
       "<strong>Uno strumento dice che manca un permesso.</strong> Non lo hai selezionato quando hai consentito l’app. Revoca il collegamento e ricollegati, selezionandolo.",
       "<strong>«Questo collegamento non può più raggiungere il team…»</strong> Hai lasciato quel team. Gli altri team del collegamento continuano a funzionare; ricollegati per aggiungerlo di nuovo.",

@@ -75,16 +75,16 @@
       "intro": "这一部分需要理解清楚，因为最显而易见的心智模型——附带权限的 API 密钥——是错误的。",
       "notIdentity": "<strong>配对凭据永远不是身份。</strong>它指向一个人，每次工具调用都以该人的身份运行，针对的是与 HTTP 路由相同的服务函数。因此，智能体无法触及那个出借凭据的人通过点击也无法触及的任何内容。范围只会收窄这一触及范围；不存在可以扩大它的范围。",
       "liveness": "每次调用时都会重新读取其有效性，而绝不信任令牌本身：撤销、过期、用户的令牌版本、其组织成员资格以及当前角色。降级、停用或“在所有设备上登出我”的操作，会在智能体的下一次调用时生效，而不必等到凭据过期。",
-      "token": "令牌是不透明的，以 <code>nag1_</code> 作为前缀，仅以 SHA-256 哈希的形式存储，有效期为 90 天。在 MCP 端点之外的任何路由上出示它，都会被拒绝并返回特定的 <code>403</code>——在其他地方出示它并不是可以重试的部分成功，正是这一点避免了“我把我的看板借给了一个智能体”变成“我把我的账户借给了它”。"
+      "token": "令牌是不透明的，以 <code>nag1_</code> 作为前缀，仅以 SHA-256 哈希的形式存储。会刷新的连接有效，直到被撤销或连续 90 天未使用；不会刷新的连接则有效，直到批准人的登录结束。在 MCP 端点之外的任何路由上出示它，都会被拒绝并返回特定的 <code>403</code>——在其他地方出示它并不是可以重试的部分成功，正是这一点避免了“我把我的看板借给了一个智能体”变成“我把我的账户借给了它”。"
     },
     "connect": {
       "heading": "两种连接方式",
-      "browser": "能够打开浏览器的应用——ChatGPT、Claude、Claude Code、Codex——使用 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、位于 <code>POST /mcp/oauth/register</code> 的动态客户端注册、刷新令牌以及资源指示符。应用会将用户引导至 <code>/settings/security</code>，用户在那里选择它可以执行的操作，以及它可以触及他们的哪些团队，然后浏览器携带一个代码返回应用。其访问令牌有效期为一小时，并可刷新；连接有效期为 90 天。",
+      "browser": "能够打开浏览器的应用——ChatGPT、Claude、Claude Code、Codex——使用 MCP 授权规范：采用 PKCE（S256）的 OAuth 2.1、位于 <code>POST /mcp/oauth/register</code> 的动态客户端注册、刷新令牌以及资源指示符。应用会将用户引导至 <code>/settings/security</code>，用户在那里选择它可以执行的操作，以及它可以触及他们的哪些团队，然后浏览器携带一个代码返回应用。其访问令牌有效期为一小时，每个刷新令牌只能使用一次；连接会一直有效，直到被撤销或连续 90 天未使用。",
       "device": "命令行智能体无法控制浏览器，也无法托管回调 URL，因此它改用设备授权授予（RFC 8628）进行配对。",
       "steps": [
         "智能体携带 <code>clientName</code> 和它所需的 <code>scopes</code> 调用 <code>POST /mcp/auth/device</code>。它会返回一个 <code>device_code</code>、一个简短的 <code>user_code</code>、一个 <code>verification_uri</code>，以及一个在查询参数中已包含代码的 <code>verification_uri_complete</code>，此外还有轮询的 <code>interval</code> 和 <code>expires_in</code>。智能体会打印该 URI。",
         "人员在登录状态下打开该 URI，即 <code>/settings/security</code>。他们会看到是哪个智能体在请求、它将以谁的账户工作、有效期至何时，以及它将能够执行的确切操作——并选择<strong>允许</strong>或<strong>不允许</strong>。",
-        "智能体携带 <code>deviceCode</code> 轮询 <code>POST /mcp/auth/token</code>，并遵循 <code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code> 和 <code>access_denied</code>。成功后，它会收到 <code>{ access_token, token_type, scope, expires_at }</code>。"
+        "智能体携带 <code>deviceCode</code> 轮询 <code>POST /mcp/auth/token</code>，并遵循 <code>authorization_pending</code>、<code>slow_down</code>、<code>expired_token</code> 和 <code>access_denied</code>。成功后，它会收到 <code>{ access_token, token_type, scope, expires_at }</code>。以 <code>\"refresh\": true</code> 启动的智能体还会收到 <code>refresh_token</code> 和 <code>expires_in</code>，通过同一路由刷新，并在被使用期间保持连接。"
       ],
       "humanStep": "无论哪种方式，都存在一个人工步骤，因为该凭据继承了某人的权限，因此必须由某人选择将其出借。这里没有任何东西能凭空产生访问权限。整个组织也可以在 <code>/admin/security?tab=programs</code> 中关闭连接功能，而该设置会在有人允许连接时进行检查，而非在智能体发起连接时检查。"
     },

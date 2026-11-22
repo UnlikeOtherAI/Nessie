@@ -1,4 +1,4 @@
-import { resolveUoaAssuranceReference, UoaAssuranceUnavailableError, type UoaAssuranceResolver } from '@nessie/runtime'
+import { resolveUoaAssuranceReference, UoaAssuranceUnavailableError, uoaProofClaims, type UoaAssuranceResolver } from '@nessie/runtime'
 import { sign as signBytes, type KeyObject } from 'node:crypto'
 import type { BillingRequestSubject } from './client.js'
 import { assertOrganisationFinancialPath } from './financial-paths.js'
@@ -45,7 +45,7 @@ export const signBillingActor = async (
     team_id: subject.teamId,
     ...('financialScope' in subject ? { financial_scope: subject.financialScope } : {}),
     tv: subject.tokenVersion,
-    ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
+    ...uoaProofClaims(assuranceRef),
     iat: nowSeconds,
     exp: nowSeconds + BILLING_ACTOR_TTL_SECONDS,
     jti,

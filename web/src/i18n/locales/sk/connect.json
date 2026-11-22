@@ -39,7 +39,7 @@
       "<strong>Čo smie robiť.</strong> Čítať a meniť nástenky, čítať dokumenty a zapisovať ich ako koncepty, čítať Clients, pracovať v Clients, písať zákazníkom, prevádzkovať webovú stránku vášho tímu, čítať vašich agentov a vytvárať a meniť agentov. Písanie zákazníkom, prevádzkovanie webovej stránky a vytváranie a úprava agentov sú vypnuté, kým ich nezapnete. Zverejnenie dokumentu nikdy nie je oprávnenie: aplikácia iba môže požiadať a každé zverejnenie schvaľujete vy.",
       "<strong>Ktoré tímy.</strong> Tím, v ktorom ste, a ľubovoľné ďalšie tímy vašej organizácie, ktoré označíte. Aplikácia pracuje v jednom tíme naraz a nikdy nič medzi nimi nepresúva."
     ],
-    "lifetime": "Pripojenie trvá 90 dní. Potom aplikáciu pripojte znova."
+    "lifetime": "Pripojenie trvá, kým ho zrušíte, alebo kým aplikácia pripojenie 90 dní nepoužíva. Každé použitie aplikáciou začne 90 dní odznova."
   },
   "can": {
     "heading": "Čo dokáže",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Ak sa niečo pokazí",
     "items": [
-      "<strong>„Znova pripojte Nessie.“</strong> 90 dní uplynulo, pripojenie bolo odvolané, alebo ste sa odhlásili všade. Odstráňte Nessie z aplikácie a pridajte ju znova.",
+      "<strong>„Znova pripojte Nessie.“</strong> Aplikácia pripojenie 90 dní nepoužila, pripojenie bolo odvolané, alebo ste sa odhlásili všade. Odstráňte Nessie z aplikácie a pridajte ju znova.",
       "<strong>„Táto žiadosť o pripojenie vypršala alebo už bola zodpovedaná.“</strong> Obrazovka schválenia čaká desať minút. Začnite pripájanie znova z aplikácie.",
       "<strong>Nástroj hovorí, že oprávnenie chýba.</strong> Pri povolení aplikácie ste ho nezaškrtli. Odvolajte pripojenie a pripojte sa znova so zaškrtnutým oprávnením.",
       "<strong>„Toto pripojenie už nemá prístup k tímu…“</strong> Z tohto tímu ste odišli. Ostatné tímy pripojenia fungujú ďalej; pripojte sa znova, aby ste ho pridali späť.",

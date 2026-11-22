@@ -39,7 +39,7 @@
       "<strong>Kaj sme početi.</strong> Brati in spreminjati table, brati dokumente in jih pisati kot osnutke, brati Clients, delati v Clients, pisati strankam, upravljati spletno mesto vaše ekipe, brati vaše agente ter ustvarjati in spreminjati agente. Pisanje strankam, upravljanje spletnega mesta ter ustvarjanje in spreminjanje agentov so izklopljeni, dokler jih ne vklopite. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko samo vpraša, vi pa odobrite vsako posebej.",
       "<strong>Katere ekipe.</strong> Ekipa, v kateri ste, in katere koli druge ekipe vaše organizacije, ki jih označite. Aplikacija dela v eni ekipi naenkrat in nikoli ničesar ne premakne med njimi."
     ],
-    "lifetime": "Povezava traja 90 dni. Po tem aplikacijo znova povežite."
+    "lifetime": "Povezava traja, dokler je ne prekličete ali dokler aplikacija povezave 90 dni ne uporablja. Vsaka uporaba znova začne 90-dnevno obdobje."
   },
   "can": {
     "heading": "Kaj lahko počne",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Če nekaj gre narobe",
     "items": [
-      "<strong>„Znova povežite Nessie.“</strong> 90 dni je poteklo, povezava je bila preklicana ali pa ste se odjavili povsod. Odstranite Nessie iz aplikacije in ga dodajte znova.",
+      "<strong>„Znova povežite Nessie.“</strong> Aplikacija povezave 90 dni ni uporabljala, povezava je bila preklicana ali pa ste se odjavili povsod. Odstranite Nessie iz aplikacije in ga dodajte znova.",
       "<strong>„Ta zahteva za povezavo je potekla ali je bila že odgovorjena.“</strong> Zaslon za odobritev čaka deset minut. Povezovanje začnite znova iz aplikacije.",
       "<strong>Orodje pravi, da manjka dovoljenje.</strong> Ko ste aplikacijo dovolili, ga niste označili. Prekličite povezavo in se povežite znova, tokrat ga označite.",
       "<strong>„Ta povezava ne more več doseči ekipe …“</strong> Iz te ekipe ste odšli. Ostale ekipe povezave delujejo naprej; da jo vrnete, se povežite znova.",

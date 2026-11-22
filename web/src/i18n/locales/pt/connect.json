@@ -39,7 +39,7 @@
       "<strong>O que pode fazer.</strong> Ler e alterar quadros, ler documentos e escrevê-los como rascunhos, ler os Clientes, trabalhar nos Clientes, enviar mensagens a clientes, gerir o site da sua equipa, ler os seus agentes, e criar e alterar agentes. O envio de mensagens a clientes, a gestão do site e a criação e alteração de agentes ficam desativados, a menos que os ative. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
       "<strong>Quais equipas.</strong> A equipa em que está, e quaisquer outras equipas da sua organização que marque. A aplicação trabalha numa equipa de cada vez e nunca move nada entre elas."
     ],
-    "lifetime": "Uma ligação dura 90 dias. Depois disso, volte a ligar a aplicação."
+    "lifetime": "Uma ligação dura até a revogar, ou até a aplicação ficar 90 dias sem a usar. Cada vez que a aplicação a usa, os 90 dias recomeçam."
   },
   "can": {
     "heading": "O que pode fazer",
@@ -57,7 +57,7 @@
   "trouble": {
     "heading": "Se algo correr mal",
     "items": [
-      "<strong>«Volte a ligar o Nessie.»</strong> Os 90 dias terminaram, a ligação foi revogada, ou terminou a sessão em todo o lado. Remova o Nessie da aplicação e volte a adicioná-lo.",
+      "<strong>«Volte a ligar o Nessie.»</strong> A aplicação esteve 90 dias sem usar a ligação, a ligação foi revogada, ou terminou a sessão em todo o lado. Remova o Nessie da aplicação e volte a adicioná-lo.",
       "<strong>«Este pedido de ligação expirou ou já foi respondido.»</strong> O ecrã de aprovação espera dez minutos. Recomece a ligação a partir da aplicação.",
       "<strong>Uma ferramenta diz que falta uma permissão.</strong> Não a marcou quando permitiu a aplicação. Revogue a ligação e volte a ligar, marcando-a.",
       "<strong>«Esta ligação já não consegue alcançar a equipa…»</strong> Saiu dessa equipa. As outras equipas da ligação continuam a funcionar; ligue de novo para a voltar a acrescentar.",

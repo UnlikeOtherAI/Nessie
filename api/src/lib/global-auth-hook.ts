@@ -16,6 +16,7 @@ import { sendApiError } from './api.js'
 import { resolveMcpResourceOrigin } from './public-origin.js'
 import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
+import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 
 type GlobalAuthHookDeps = Pick<
@@ -24,6 +25,8 @@ type GlobalAuthHookDeps = Pick<
 > & {
   prisma: PrismaClient
   authorizeUoaRequest?: Parameters<typeof verifyVoiceDeviceCredential>[2]
+  /** Renews a connected program's UOA grant on its own calls. */
+  agentGrantDeps?: AgentGrantDeps
 }
 
 /**
@@ -67,7 +70,7 @@ const agentResourceMetadataUrl = (
  */
 export const registerGlobalAuthHook = (
   app: FastifyInstance,
-  { authenticateRequest, authorizeUoaRequest, config, prisma, rateLimiter }: GlobalAuthHookDeps,
+  { authenticateRequest, authorizeUoaRequest, agentGrantDeps, config, prisma, rateLimiter }: GlobalAuthHookDeps,
 ): void => {
   app.addHook('onResponse', async (request) => {
     retireRequestUoaRead(request.actorContext)
@@ -158,7 +161,7 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest)
+      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest, agentGrantDeps)
       if (!verified.ok) {
         const status = verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401
         // RFC 6750 §3.1: a token that was presented and refused says so, which

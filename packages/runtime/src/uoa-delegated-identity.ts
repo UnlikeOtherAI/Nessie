@@ -1,3 +1,4 @@
+import { uoaProofClaims } from './uoa-proof-claims.js'
 import crypto, { randomUUID } from 'node:crypto'
 import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 
@@ -262,7 +263,7 @@ export const signUoaSubjectAssertion = (
   iss: settings.sourceDomain,
   aud: audience,
   sub: identity.subject,
-  ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
+  ...uoaProofClaims(assuranceRef),
   source_domain: settings.sourceDomain,
   tv: identity.tokenVersion,
   active: {
