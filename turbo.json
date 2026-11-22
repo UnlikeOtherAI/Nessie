@@ -1336,7 +1336,9 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/plans/2026-11-17-supported-apps/services.json"]
     },
     "@nessie/worker#test": {
-      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      // Database tests enter the API's approval and ticket routes, which load
+      // the worker's published checkpoint-admission and parked-card modules.
+      "dependsOn": ["build", "@nessie/local-inference-host#build"],
       "outputs": [],
       "cache": false,
       "env": [
