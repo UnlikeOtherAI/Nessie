@@ -106,6 +106,9 @@ export const readWebSearchCard = (metadata: unknown): WebSearchCard | null => {
 
 const PageReceiptSchema = z.string().max(64).regex(/^\d{13}\.[A-Za-z0-9_-]{43}$/)
 
+/** Display/submit deadline only. The server verifies the signature and scope. */
+export const searchReceiptExpiresAt = (receipt: string): number => Number(receipt.split('.')[0])
+
 /** Only the selected row and its receipt travel with the question. */
 export const PagedSearchEvidenceSchema = z.object({
   result: WebSearchCardResultSchema,
@@ -127,7 +130,8 @@ export const WebSearchRequestSchema = z
       threadId: z.string().uuid(),
       messageId: z.string().uuid(),
       navigationReceipt: PageReceiptSchema.optional(),
-    }).strict().optional(),
+      refreshEvidence: PagedSearchEvidenceSchema.optional(),
+    }).strict().refine(source => !(source.navigationReceipt && source.refreshEvidence)).optional(),
   })
   .strict()
 export type WebSearchRequest = z.infer<typeof WebSearchRequestSchema>

@@ -879,6 +879,13 @@
       "loadingDraft": "Načítání konceptu…"
     },
     "investigate": {
+      "refreshCost": "Platnost výsledků vypršela. Obnovením spustíte další placené vyhledávání na webu.",
+      "refreshSearch": "Obnovit vyhledávání",
+      "resultConfirmed": "Tento výsledek je stále na stránce.",
+      "resultChanged": "Tento výsledek se změnil. Před odesláním otázky si ho zkontrolujte.",
+      "resultGone": "Výsledek „{{title}}“ už na stránce není. Vyberte jiný výsledek, ke kterému chcete položit svou otázku.",
+      "confirmAsk": "Potvrdit a zeptat se",
+      "refreshFailed": "Výsledky se nepodařilo obnovit. Vaše otázka tu stále je.",
       "about": "Zeptat se na tento výsledek",
       "aboutTitle": "Zeptat se na „{{title}}“",
       "question": "Vaše otázka",

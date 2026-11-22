@@ -877,6 +877,13 @@
       "loadingDraft": "Caricamento bozza…"
     },
     "investigate": {
+      "refreshCost": "Questi risultati sono scaduti. Aggiornarli avvia una nuova ricerca sul web a pagamento.",
+      "refreshSearch": "Aggiorna la ricerca",
+      "resultConfirmed": "Questo risultato è ancora nella pagina.",
+      "resultChanged": "Questo risultato è cambiato. Controllalo prima di inviare la domanda.",
+      "resultGone": "«{{title}}» non compare più in questa pagina. Scegli un altro risultato per porre la tua domanda.",
+      "confirmAsk": "Conferma e chiedi",
+      "refreshFailed": "Impossibile aggiornare i risultati. La tua domanda è ancora qui.",
       "about": "Chiedi informazioni su questo risultato",
       "aboutTitle": "Fai una domanda su «{{title}}»",
       "question": "La tua domanda",

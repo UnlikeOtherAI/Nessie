@@ -1,7 +1,7 @@
 import { createHash, createHmac } from 'node:crypto'
 import { verifyHmacSignature } from '@nessie/runtime'
 import {
-  WEB_SEARCH_CARD_MAX_PAGE, type AuthorizedActionContext, type PagedSearchEvidence,
+  searchReceiptExpiresAt, WEB_SEARCH_CARD_MAX_PAGE, type AuthorizedActionContext, type PagedSearchEvidence,
   type WebSearchCard, type WebSearchRequest,
 } from '@nessie/schemas'
 
@@ -34,17 +34,23 @@ const issue = (secret: string, expiry: number, fields: ReturnType<typeof claims>
   return expiry + '.' + signature
 }
 
-const valid = (secret: string, receipt: string, fields: ReturnType<typeof claims>): boolean => {
-  const [expiry, signature] = receipt.split('.')
-  return Number(expiry) > Date.now() && verifyHmacSignature({
-    secret, domain, encoding: 'base64url', signature, payload: JSON.stringify([Number(expiry), ...fields]),
-  })
+const receiptStatus = (secret: string, receipt: string, fields: ReturnType<typeof claims>) => {
+  const expiry = searchReceiptExpiresAt(receipt)
+  if (!verifyHmacSignature({
+    secret, domain, encoding: 'base64url', signature: receipt.split('.')[1], payload: JSON.stringify([expiry, ...fields]),
+  })) return 'invalid'
+  return expiry <= Date.now() ? 'expired' : 'current'
 }
 
 export const mayFetchSearchPage = (secret: string, binding: string, posted: WebSearchCard, request: WebSearchRequest) => {
   if (request.count !== posted.count || !request.page) return false
+  const page = { query: request.query, page: request.page }
+  const refresh = request.source?.refreshEvidence
+  // Repeat this exact search under live access and budget. The prior row
+  // proves which page to fetch. Only the newly returned rows can accompany Ask.
+  if (refresh) return receiptStatus(secret, refresh.receipt, claims(binding, page, refresh.result)) !== 'invalid'
   const token = request.source?.navigationReceipt
-  if (token) return valid(secret, token, claims(binding, { query: request.query, page: request.page }))
+  if (token) return receiptStatus(secret, token, claims(binding, page)) === 'current'
   return destinations(posted).some(page => page.query === request.query && page.page === request.page)
 }
 
@@ -56,6 +62,6 @@ export const issueSearchPageReceipts = (secret: string, binding: string, card: W
   }
 }
 
-export const verifySearchResultReceipt = (secret: string, binding: string, page: Page & { url: string },
-  evidence: PagedSearchEvidence): boolean => page.url === evidence.result.url
-  && valid(secret, evidence.receipt, claims(binding, page, evidence.result))
+export const searchResultReceiptStatus = (secret: string, binding: string, page: Page & { url: string },
+  evidence: PagedSearchEvidence) => page.url === evidence.result.url
+  ? receiptStatus(secret, evidence.receipt, claims(binding, page, evidence.result)) : 'invalid'
