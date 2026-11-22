@@ -68,8 +68,11 @@ export const resolveAgentMentionsForSend = async (
   const ordinaryMentionIds = [...new Set(agentMentions
     .filter((mention) => mention.principalUserId === undefined)
     .map((mention) => mention.agentId))]
+  // The person's PA home has one permanent binding without a presence principal.
+  // Cards there address that same DM recipient by its agent id.
+  const paHome = channel.systemChannelType === 'personal_assistant' && channel.agentBindings.length === 1
   const boundOrdinaryAgents = channel.agentBindings.flatMap((binding) =>
-    !binding.principalUserId && binding.agent.agentKind !== 'personal_assistant'
+    !binding.principalUserId && (binding.agent.agentKind !== 'personal_assistant' || paHome)
       ? [{ id: binding.agent.id, name: binding.agent.name }]
       : [],
   )
