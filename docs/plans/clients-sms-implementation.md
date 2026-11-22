@@ -110,6 +110,13 @@ status permits acquisition; returning from checkout is not payment proof.
 Uncertain purchase and cancellation outcomes retain the same operation for
 recovery. Cancellation must finish before another number can be selected.
 
+The person completes checkout and any carrier identity verification.
+`nessie_clients_sms_number_purchase` returns the checkout address.
+`nessie_clients_sms_application_verification_start` is the handoff for a carrier
+verification address. It currently returns `HOSTED_IDENTITY_UNAVAILABLE`
+because production has no verified hosted carrier capability. After checkout,
+use `nessie_clients_sms_payment_status` to read UOA's payment state.
+
 Texts use the existing UOA prepaid team wallet. Outgoing dispatch reserves its
 maximum before sending and settles against verified provider cost; incoming
 funding sets aside existing team credits and does not itself authorize an agent.
@@ -132,6 +139,38 @@ endpoint, scrape Console QR codes or trust browser completion as approval.
 Geo-permission and Advanced Opt-Out Console-only controls retain their honest
 disposition. Out-of-scope Twilio products remain as listed in the provider
 contract; "all settings" does not justify fake controls.
+
+## SMS acquisition over MCP
+
+From **Clients › Add channel › SMS**, a person reaches **Admin › Phone
+numbers**. Paired credentials use their selected team and the same
+organization-admin authority as Phone numbers for acquisition. The acquisition
+directory includes the organization's applications, unallocated numbers and
+numbers allocated to the selected team. The team number list uses live team
+membership and reports the caller's management rights.
+
+| Scope | Tool | What it does |
+| --- | --- | --- |
+| `clients_read` | `nessie_clients_sms_status` | Check provider, quote and hosted verification availability. |
+| `clients_read` | `nessie_clients_sms_directory` | Read businesses, applications, revisions and pending purchases. |
+| `clients_read` | `nessie_clients_sms_team_numbers` | Read the selected team's allocated numbers. |
+| `clients_read` | `nessie_clients_sms_countries` | List countries with SMS-capable mobile inventory. |
+| `clients_read` | `nessie_clients_sms_eligibility` | Read a country's current carrier requirements. |
+| `clients_read` | `nessie_clients_sms_register_lookup` | Look up an official business registration. |
+| `clients_read` | `nessie_clients_sms_inventory` | Read available numbers and final customer quotes for an application. |
+| `clients_write` | `nessie_clients_sms_application_start` | Start or resume a country application for a new or existing business. |
+| `clients_write` | `nessie_clients_sms_application_draft` | Save incomplete business and requirement fields. |
+| `clients_write` | `nessie_clients_sms_application_save` | Validate and save business and requirement fields. |
+| `clients_write` | `nessie_clients_sms_application_address_create` | Create the application's legal business address. |
+| `clients_write` | `nessie_clients_sms_application_document_upload` | Add regulatory evidence, with an optional base64 PDF, JPEG or PNG up to 5,000,000 decoded bytes. The browser uses the person's file picker. |
+| `clients_write` | `nessie_clients_sms_application_submit` | Submit the saved application for carrier review. |
+| `clients_write` | `nessie_clients_sms_application_refresh` | Update the application from the carrier's current decision. |
+| `clients_write` | `nessie_clients_sms_application_cancel` | Cancel an unused application. |
+| `clients_write` | `nessie_clients_sms_application_verification_start` | Request a hosted carrier verification address when supported. |
+| `clients_send` | `nessie_clients_sms_number_purchase` | Open checkout for the exact number and final quote. |
+| `clients_read` | `nessie_clients_sms_payment_status` | Read the current payment state and checkout address. |
+| `clients_send` | `nessie_clients_sms_payment_continue` | Resume the same checkout or complete acquisition after verified payment. |
+| `clients_write` | `nessie_clients_sms_payment_cancel` | Cancel checkout for the existing purchase operation. |
 
 ## Completion evidence
 

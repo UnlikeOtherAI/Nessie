@@ -44,6 +44,9 @@ import { clientsTemplateTools } from './tools/clients-templates.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
 import { clientsWebsiteChatTools } from './tools/clients-website-chat.js'
 import { clientsServiceTools } from './tools/clients-services.js'
+import { smsApplicationTools } from './tools/sms-applications.js'
+import { smsNumberReadTools } from './tools/sms-numbers-read.js'
+import { smsPurchaseTools } from './tools/sms-purchase.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
 import { documentSharingTools } from './tools/document-sharing.js'
@@ -128,6 +131,9 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsWebsiteChatTools(),
   ...clientsServiceTools(),
   ...emailSignatureTools(),
+  ...smsNumberReadTools(),
+  ...smsApplicationTools(),
+  ...smsPurchaseTools(),
   ...sitePageTools(),
   ...agentTools(),
   ...agentTemplateTools(),

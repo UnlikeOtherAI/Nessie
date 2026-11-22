@@ -34,6 +34,7 @@ import { createCompanySignatureService, SignatureActionError } from '../services
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
 import { createNewsletterRouteContext, type NewsletterRouteContext } from '../routes/comms/newsletter-context.js'
+import type { SmsAuthorityDeps } from '../services/comms/sms-authority.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { createConversationRecordsReader } from '../services/comms/conversation-records-reader.js'
 import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
@@ -100,6 +101,7 @@ export type McpClientsRuntime = {
   readDraft?: (actor: AuthorizedActionContext, conversationId: string, approvalId?: string) =>
     ReturnType<typeof readConversationClientsDraftPreview>
   prepareSender?: CommsSenderPrepare
+  smsAuthority?: SmsAuthorityDeps
   contacts: ContactServiceDeps
   newsletter?: Pick<NewsletterRouteContext, 'adminOrigin' | 'contacts' | 'sending'> & {
     secretStore: RouteDeps['mcpSecretStore']
@@ -161,12 +163,11 @@ export const createMcpClientsRuntime = (
       : readConversationClientsDraftPreview(deps.prisma, actor, conversationId, deps.fileService, authority)
   },
   prepareSender: prepareCommsSenderRequest(deps, input.logger ?? console),
+  smsAuthority: { prisma: deps.prisma, uoaAssuranceResolver: deps.uoaAssuranceResolver },
   contacts: createContactServiceDeps({
     sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     personDisplays: deps.personDisplays,
     prisma: deps.prisma,
-    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
-    personDisplays: deps.personDisplays,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,

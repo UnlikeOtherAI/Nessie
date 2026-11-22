@@ -132,6 +132,9 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
     'nessie_clients_outbox_summary', 'nessie_clients_email_media_check',
     'nessie_clients_website_chat_folder_candidates',
+    'nessie_clients_sms_status', 'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
+    'nessie_clients_sms_countries', 'nessie_clients_sms_eligibility', 'nessie_clients_sms_register_lookup',
+    'nessie_clients_sms_inventory', 'nessie_clients_sms_payment_status',
     'nessie_table_query',
   ])
   for (const tool of nessieMcpTools()) {
