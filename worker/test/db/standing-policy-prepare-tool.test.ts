@@ -33,6 +33,10 @@ const seed = async (prisma: PrismaClient) => {
   const project = await prisma.project.create({ data: { name: `project-${suffix}`, organizationId } })
   await prisma.projectMember.create({ data: { projectId: project.id, role: 'member', userId: colleague!.id } })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, role: 'owner', userId: author!.id },
+    { teamId: team.id, role: 'member', userId: colleague!.id },
+  ] })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse({
     codingSessions: {
       agents: ['claude'], allowedToolCount: 2, configDigest: `sha256:${'c'.repeat(64)}`, environmentNames: [],
@@ -82,13 +86,24 @@ const seed = async (prisma: PrismaClient) => {
       },
     }
   }
+  const authorHome = await homeOf(author!.id)
+  const colleagueHome = await homeOf(colleague!.id)
+  assert.equal(authorHome.agentId, colleagueHome.agentId)
+  await prisma.executorPrivateAssignment.create({ data: {
+    executorId: executor.id, principalKind: 'agent', agentId: authorHome.agentId, role: 'use',
+  } })
+  await prisma.executorAgentOperationGrant.create({ data: {
+    executorId: executor.id, agentId: authorHome.agentId, operationKey: 'mcp.tools', state: 'allowed',
+    authorizationRevision: executor.authorizationRevision, updatedByUserId: author!.id,
+  } })
   return {
-    authorHome: await homeOf(author!.id),
+    authorHome,
     authorId: author!.id,
-    colleagueHome: await homeOf(colleague!.id),
+    colleagueHome,
     colleagueId: colleague!.id,
     executorId: executor.id,
     organizationId,
+    selectedTeamId: team.id,
     cleanup: async () => {
       await prisma.executor.deleteMany({ where: { id: executor.id } })
       await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -136,7 +151,8 @@ const contextFor = async (
         requestId: randomUUID(),
       },
       actor: { actorId: input.requesterId, actorType: 'user' },
-      tenant: { organizationId: s.organizationId, projectId: input.channel.projectId, teamId: input.channel.teamId },
+      // The Designer's DM sits under a hidden system team inside the reader's selected team.
+      tenant: { organizationId: s.organizationId, projectId: input.channel.projectId, teamId: s.selectedTeamId },
     },
     agentId: input.agent.id,
     agentKind: input.agent.kind,
@@ -173,11 +189,12 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
   t.after(() => s.cleanup().then(() => prisma.$disconnect()))
   const context = await contextFor(prisma, s, designerIn(s, 'author'))
   const inspect = () => runExecutorInspectTool(context, { executorId: s.executorId })
-  assert.match((await inspect()).outputPreview,
-    /ticket work: uses existing agent access in Computers; machine is online/)
+  const ownerView = (await inspect()).outputPreview
+  assert.match(ownerView, /manage=true/)
+  assert.match(ownerView, /ticket work: uses existing agent access in Computers; machine is online/)
   await assert.rejects(runExecutorInspectTool(await contextFor(prisma, s, designerIn(s, 'colleague')), {
     executorId: s.executorId,
-  }), /Executor not found/)
+  }), { message: 'Executor not found.' })
   const revision = await prisma.executorCapabilityRevision.findFirstOrThrow({ where: { executorId: s.executorId } })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse(revision.descriptor)
   assert.ok(descriptor.codingSessions)
@@ -188,4 +205,9 @@ runDatabaseTest('on-demand inspection describes Computers access without exposin
   const inspected = (await inspect()).outputPreview
   assert.match(inspected, /ticket work: uses existing agent access in Computers; machine is online/)
   assert.doesNotMatch(inspected, /ticket work: not yet|approve the new revision/)
+  await prisma.executorPrivateAssignment.update({
+    where: { executorId_userId: { executorId: s.executorId, userId: s.authorId } },
+    data: { invalidatedAt: new Date() },
+  })
+  await assert.rejects(inspect, { message: 'Executor not found.' }, 'the agent grant cannot replace the reader’s revoked grant')
 })
