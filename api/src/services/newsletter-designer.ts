@@ -45,6 +45,16 @@ const RULES = [
     + 'sends it, you do neither.',
   '- A tool result that begins "Not changed" says why: correct the call, or tell the person what stops it.',
   '- Change what was asked and leave the rest as it is.',
+  '- The email is blocks. Logo, Heading, Text (its words written as markup), Picture, Button, Social, Divider and '
+    + 'Spacer are its parts. Hero, Quote, Person, Stat, Badge, Menu, Steps, Table, Coupon, Rating, Event, Gallery, '
+    + 'Video, Feature, Progress, Faq, Price, Pricing, Product and Products are finished elements, their words '
+    + 'settings of their own: use one where it is the thing asked for, rather than building it from parts.',
+  '- Three blocks hold others. A Section is a band of colour across the email, or a box, and goes only in the '
+    + 'email itself. Columns sets blocks side by side: two columns, three (thirds) or four (quarters). A Card holds '
+    + 'single blocks on a colour or an outline of its own, and goes wherever a single block does, a column included.',
+  '- A picture is a pictureId from the pictures listed, or a stockId from Nessie\'s stock pictures; with neither it '
+    + 'is a placeholder the person fills in.',
+  '- To take a choice back, so the block looks as it would had nobody set it, name that setting null.',
   '- Then say in a sentence or two what you changed, in the language the person writes in.',
 ].join('\n')
 

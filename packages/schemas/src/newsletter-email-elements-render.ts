@@ -146,7 +146,8 @@ const drawGallery = ({ props }: Of<'Gallery'>, draw: Draw, available: number): s
   }
   if (props.layout === 'masonry') {
     // Each picture goes to the shortest column so far; a stock picture's shape is known, another's taken as square.
-    const stacks = Array.from({ length: pictures.length >= 6 ? 3 : 2 }, () => ({ height: 0, items: [] as typeof pictures }))
+    const stacks = Array.from({ length: pictures.length >= 6 ? 3 : 2 },
+      () => ({ height: 0, items: [] as typeof pictures }))
     for (const picture of pictures) {
       const stack = stacks.reduce((shortest, candidate) => (candidate.height < shortest.height ? candidate : shortest))
       const slot = picture.pictureId ? null : parseNewsletterStockId(picture.stockId ?? '')?.slot
@@ -294,7 +295,12 @@ const drawPricing = ({ props }: Of<'Pricing'>, draw: Draw, available: number): s
 }
 
 /** One element as the sent email draws it. `flush`: it fills a place with no margins, so a hero meets the edges. */
-export const drawNewsletterElement = (entry: NewsletterElementBlock, draw: Draw, available: number, flush: boolean): string => {
+export const drawNewsletterElement = (
+  entry: NewsletterElementBlock,
+  draw: Draw,
+  available: number,
+  flush: boolean,
+): string => {
   switch (entry.type) {
     case 'Hero': return drawHero(entry, draw, flush)
     case 'Quote': return drawQuote(entry, draw)

@@ -173,7 +173,10 @@ const ELEMENT_DEFAULTS: Partial<Record<NewsletterElementType, Record<string, unk
 const isWords = (field: z.ZodTypeAny): boolean =>
   field instanceof z.ZodString || (field instanceof z.ZodEffects && field.innerType() instanceof z.ZodString)
 
-/** A stored setting as a writer may leave it: words default to none, a picture to none chosen, a list's items likewise. */
+/**
+ * A stored setting as a writer may leave it: words default to none, a picture
+ * to none chosen, a list's items likewise.
+ */
 const lenient = (field: z.ZodTypeAny): z.ZodTypeAny => {
   if (isWords(field)) return field.default('')
   if (field instanceof z.ZodNullable) return field.default(null)
@@ -188,9 +191,11 @@ const lenientShape = (shape: z.ZodRawShape, defaults: Record<string, unknown> = 
     [key, Object.hasOwn(defaults, key) ? field.default(defaults[key]) : lenient(field)]))
 
 const ELEMENTS = Object.fromEntries(NEWSLETTER_ELEMENT_TYPES.map((type) =>
-  [type, lenientShape(NEWSLETTER_ELEMENT_SHAPES[type], ELEMENT_DEFAULTS[type])])) as Record<NewsletterElementType, z.ZodRawShape>
+  [type, lenientShape(NEWSLETTER_ELEMENT_SHAPES[type], ELEMENT_DEFAULTS[type])],
+)) as Record<NewsletterElementType, z.ZodRawShape>
 
-const leaf = <Type extends string>(type: Type, shape: z.ZodRawShape) => z.object({ type: z.literal(type), ...shape }).strict()
+const leaf = <Type extends string>(type: Type, shape: z.ZodRawShape) =>
+  z.object({ type: z.literal(type), ...shape }).strict()
 
 const BASIC_TYPES = Object.keys(BASIC) as Array<keyof typeof BASIC>
 
@@ -228,7 +233,8 @@ export const AuthoredCardSchema: Checked<AuthoredCard> = z.object({
   blocks: z.array(AuthoredLeafSchema).default([]),
 }).strict()
 
-const AuthoredColumnChildSchema: Checked<AuthoredCard | AuthoredLeaf> = z.union([AuthoredCardSchema, AuthoredLeafSchema])
+const AuthoredColumnChildSchema: Checked<AuthoredCard | AuthoredLeaf> =
+  z.union([AuthoredCardSchema, AuthoredLeafSchema])
 
 /** A Columns block's own settings, beside what its columns hold. */
 const COLUMNS_SETTINGS = {
@@ -294,7 +300,8 @@ export const CHANGES = Object.fromEntries(Object.entries(NEWSLETTER_AUTHORED_SET
   type, z.object(Object.fromEntries(Object.entries(shape).map(([key, field]) => [key, changeable(field)]))).strict(),
 ])) as Record<NewsletterBlockType, z.AnyZodObject>
 
-export const isBasicAuthoredType = (type: string): type is keyof typeof BASIC => (BASIC_TYPES as string[]).includes(type)
+export const isBasicAuthoredType = (type: string): type is keyof typeof BASIC =>
+  (BASIC_TYPES as string[]).includes(type)
 
 const FontNameSchema = z.string().trim().min(1).max(100)
 

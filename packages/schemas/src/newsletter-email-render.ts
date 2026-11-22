@@ -268,7 +268,8 @@ const renderBlocks = (blocks: readonly NewsletterBlock[], draw: Draw, available:
 }
 
 const drawFor = (context: NewsletterRenderContext, style: NewsletterEmailStyle): Draw => {
-  const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily ? style.headingFontFamily : null
+  const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily
+    ? style.headingFontFamily : null
   return {
     context, headingStack: heading ? newsletterFontStack(heading) : null, stack: newsletterFontStack(style.fontFamily),
     style, surface: newsletterCardColor(style), text: style.textColor,
@@ -376,7 +377,8 @@ const phoneStyles = (): string[] => [
 export const renderNewsletterHtml = (document: NewsletterEmailDocument, context: NewsletterRenderContext): string => {
   const style = document.root.props
   const draw = drawFor(context, style)
-  const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily ? style.headingFontFamily : null
+  const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily
+    ? style.headingFontFamily : null
   const fonts = [style.fontFamily, ...(heading ? [heading] : [])]
     .map((family) => context.fontStylesheet?.(family) ?? newsletterFontHref(family))
     .filter((href): href is string => href !== null)

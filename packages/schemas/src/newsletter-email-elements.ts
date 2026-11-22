@@ -91,7 +91,9 @@ const Person = {
 }
 
 /** A number that matters, and what it counts. */
-const Stat = { align: AlignSchema, color: OwnColorSchema, label: words(120), size: SizeSchema.optional(), value: words(24) }
+const Stat = {
+  align: AlignSchema, color: OwnColorSchema, label: words(120), size: SizeSchema.optional(), value: words(24),
+}
 
 /** A small label: New, Sale, a category. */
 const Badge = {
@@ -179,7 +181,9 @@ const Feature = {
 }
 
 /** How far along something is: a fund, a goal, a waiting list. */
-const Progress = { caption: words(200), color: OwnColorSchema, label: words(160), value: z.number().int().min(0).max(100) }
+const Progress = {
+  caption: words(200), color: OwnColorSchema, label: words(160), value: z.number().int().min(0).max(100),
+}
 
 /** Questions people ask, each with its answer. */
 const Faq = {

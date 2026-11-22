@@ -53,7 +53,8 @@ export const parseNewsletterStockId = (
 ): { industry: NewsletterStockIndustry; slot: NewsletterStockSlot } | null => {
   const [industry, slot, ...rest] = value.split('/')
   if (rest.length > 0 || !industry || !slot) return null
-  if (!(NEWSLETTER_STOCK_INDUSTRIES as readonly string[]).includes(industry) || !Object.hasOwn(NEWSLETTER_STOCK_SLOTS, slot)) {
+  const known = (NEWSLETTER_STOCK_INDUSTRIES as readonly string[]).includes(industry)
+  if (!known || !Object.hasOwn(NEWSLETTER_STOCK_SLOTS, slot)) {
     return null
   }
   return { industry: industry as NewsletterStockIndustry, slot: slot as NewsletterStockSlot }

@@ -306,7 +306,8 @@ const ColumnsBlockSchema: Checked<NewsletterColumnsBlock> = block('Columns', {
 })
 
 export type NewsletterSectionChild = NewsletterCardBlock | NewsletterColumnsBlock | NewsletterLeafBlock
-const SectionChildSchema: Checked<NewsletterSectionChild> = z.union([LeafBlockSchema, CardBlockSchema, ColumnsBlockSchema])
+const SectionChildSchema: Checked<NewsletterSectionChild> =
+  z.union([LeafBlockSchema, CardBlockSchema, ColumnsBlockSchema])
 
 /**
  * A band of colour from one edge of the email to the other, around the blocks
