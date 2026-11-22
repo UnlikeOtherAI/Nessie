@@ -320,6 +320,33 @@
     "retry": "Reintentar",
     "dismiss": "Cerrar"
   },
+  "ticketTriage": {
+    "priorityFor": "Prioridad de {{title}}",
+    "changed": "Prioridad actual: {{current}}. Tu elección: {{intended}}.",
+    "applyLatest": "Aplicar al ticket actualizado",
+    "saveFailed": "No se pudo guardar la prioridad. Vuelve a intentarlo.",
+    "sent": "Enviado",
+    "sendFailed": "No se pudieron enviar los tickets. Revisa la lista y vuelve a intentarlo.",
+    "compareTickets": "Comparar tickets",
+    "filter": "Filtrar por título",
+    "sort": "Ordenar tickets",
+    "original": "Orden original",
+    "byTitle": "Título",
+    "onlySelected": "Solo seleccionados",
+    "noMatches": "Ningún ticket coincide.",
+    "select": "Seleccionar {{title}}",
+    "selected": "Seleccionados: {{count}}",
+    "action": {
+      "explain": "Explicar prioridad",
+      "compare": "Comparar prioridades",
+      "send": "Enviar selección"
+    },
+    "message": {
+      "explain": "¿Por qué tiene esta prioridad el ticket {{ids}}?",
+      "compare": "¿Cómo se comparan las prioridades de estos tickets? {{ids}}",
+      "send": "Mi selección: {{ids}}"
+    }
+  },
   "taskList": {
     "title": "Tickets",
     "count": "{{count}} tickets",
