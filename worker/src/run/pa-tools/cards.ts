@@ -183,6 +183,7 @@ export const runCardPostTool = async (
     const created = await postAgentCard(context, runContext, {
       ...(preview ? { previewCardId: preview.cardId } : {}),
       card: args.card,
+      wait: args.wait,
       expiresAt,
       ...(args.prepared && Object.keys(args.prepared).length > 0 ? { preparedActions: args.prepared } : {}),
       respondentUserIds,
