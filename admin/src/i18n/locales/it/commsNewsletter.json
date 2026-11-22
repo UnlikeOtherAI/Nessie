@@ -997,7 +997,8 @@
       "valign": "Allineamento verticale",
       "was": "Prima",
       "width": "Larghezza",
-      "item": "Elemento {{index}}"
+      "item": "Elemento {{index}}",
+      "eyebrow": "Riga piccola sopra il titolo"
     },
     "choices": {
       "automatic": "Automatico",
@@ -1065,7 +1066,8 @@
       },
       "heroShade": {
         "dark": "Scuro",
-        "light": "Chiaro"
+        "light": "Chiaro",
+        "auto": "Automatico"
       },
       "level": {
         "giant": "Gigante",

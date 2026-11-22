@@ -1031,7 +1031,8 @@
       "valign": "Svislé zarovnání",
       "was": "Původně",
       "width": "Šířka",
-      "item": "Položka {{index}}"
+      "item": "Položka {{index}}",
+      "eyebrow": "Malý řádek nad nadpisem"
     },
     "choices": {
       "automatic": "Automaticky",
@@ -1099,7 +1100,8 @@
       },
       "heroShade": {
         "dark": "Tmavý",
-        "light": "Světlý"
+        "light": "Světlý",
+        "auto": "Automaticky"
       },
       "level": {
         "giant": "Obří",

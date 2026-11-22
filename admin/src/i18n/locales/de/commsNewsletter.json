@@ -997,7 +997,8 @@
       "valign": "Vertikale Ausrichtung",
       "was": "Vorher",
       "width": "Breite",
-      "item": "Eintrag {{index}}"
+      "item": "Eintrag {{index}}",
+      "eyebrow": "Kleine Zeile über der Überschrift"
     },
     "choices": {
       "automatic": "Automatisch",
@@ -1065,7 +1066,8 @@
       },
       "heroShade": {
         "dark": "Dunkel",
-        "light": "Hell"
+        "light": "Hell",
+        "auto": "Automatisch"
       },
       "level": {
         "giant": "Riesig",
