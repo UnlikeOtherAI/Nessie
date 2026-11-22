@@ -33,6 +33,10 @@ import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
 import { createNewsletterRouteContext, type NewsletterRouteContext } from '../routes/comms/newsletter-context.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
+import { createConversationRecordsReader } from '../services/comms/conversation-records-reader.js'
+import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
+import { prepareCommsSenderRequest, type CommsSenderPrepare } from '../services/comms/sender-prepare.js'
+import { CommsSenderRequestError } from '../services/comms/sender-request.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -82,6 +86,10 @@ export type McpClientsRuntime = {
     apps: ReturnType<typeof readImportSourceApps>
     secretResolver: ReturnType<typeof createMcpSecretResolver>
   }
+  records?: ReturnType<typeof createConversationRecordsReader>
+  readDraft?: (actor: AuthorizedActionContext, conversationId: string, approvalId?: string) =>
+    ReturnType<typeof readConversationClientsDraftPreview>
+  prepareSender?: CommsSenderPrepare
   contacts: ContactServiceDeps
   newsletter?: Pick<NewsletterRouteContext, 'adminOrigin' | 'contacts' | 'sending'> & {
     secretStore: RouteDeps['mcpSecretStore']
@@ -117,8 +125,8 @@ export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
     lifecycle?: CommsLifecycleReader; translation?: ReturnType<typeof createCommsTranslationActions>;
-    logger?: Parameters<typeof createCompanySignatureService>[1]; whatsapp?: WhatsAppTemplateRuntime | null;
-    outboxTransport?: Pick<OutboxDeps, 'sendMailbox'> },
+    logger?: Parameters<typeof createCompanySignatureService>[1] & Parameters<typeof prepareCommsSenderRequest>[1];
+    whatsapp?: WhatsAppTemplateRuntime | null; outboxTransport?: Pick<OutboxDeps, 'sendMailbox'> },
 ): McpClientsRuntime => ({
   ...(input.translation ? { translation: input.translation } : {}),
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
@@ -134,10 +142,20 @@ export const createMcpClientsRuntime = (
     apps: readImportSourceApps(process.env),
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   },
+  records: createConversationRecordsReader(deps),
+  readDraft: (actor, conversationId, approvalId) => {
+    const authority = { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }
+    return approvalId
+      ? readClientsDraftPreview(deps.prisma, actor, approvalId, conversationId, deps.fileService, authority)
+      : readConversationClientsDraftPreview(deps.prisma, actor, conversationId, deps.fileService, authority)
+  },
+  prepareSender: prepareCommsSenderRequest(deps, input.logger ?? console),
   contacts: createContactServiceDeps({
     sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     personDisplays: deps.personDisplays,
     prisma: deps.prisma,
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays: deps.personDisplays,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
@@ -218,6 +236,8 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
     || error instanceof CustomerImportError
     || error instanceof CrmSuggestionDecisionError
     || error instanceof PublicOriginConfigError
+    || error instanceof CommsSenderRequestError
+    || error instanceof ClientsDraftPreviewError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError

@@ -1,0 +1,117 @@
+import { CommsSenderRequestSchema } from '@nessie/schemas'
+import { z } from 'zod'
+
+import { resumeCommsConversationAutomation } from '../../services/comms/conversation-resume.js'
+import { retryReceivedCommsAttachments } from '../../services/comms/message-attachment-retry.js'
+import { setCommsMessageNoReplyNeeded } from '../../services/comms/message-disposition.js'
+import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
+import { requireScope } from '../scopes.js'
+import type { McpToolDefinition } from '../tool-context.js'
+import { ConversationIdSchema, RevisionSchema } from './clients-conversations.js'
+
+const MessageIdSchema = z.string().uuid().describe('A message id from nessie_clients_conversation_get.')
+const reviewPath = (conversationId: string) => '/comms/conversations/' + encodeURIComponent(conversationId)
+
+export const clientsConversationActionTools = (): McpToolDefinition[] => [
+  {
+    name: 'nessie_clients_message_disposition_set',
+    title: 'Change whether a message needs a reply',
+    description: 'Mark an inbound message No reply needed or restore Needs reply. '
+      + 'Get the message id and current conversation revision from nessie_clients_conversation_get.',
+    effect: 'write',
+    inputSchema: { messageId: MessageIdSchema, expectedRevision: RevisionSchema, noReplyNeeded: z.boolean() },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_write')
+      return clientsCall(() => setCommsMessageNoReplyNeeded(context.prisma, context.actorContext,
+        input.messageId as string, input.expectedRevision as number, input.noReplyNeeded as boolean))
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_automation_resume',
+    title: 'Resume the channel agent',
+    description: 'Hand a conversation back to the channel agent and clear its assignee. '
+      + 'The agent can answer waiting customers. Get the current revision from nessie_clients_conversation_get.',
+    effect: 'write',
+    openWorld: true,
+    inputSchema: { conversationId: ConversationIdSchema, expectedRevision: RevisionSchema },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_send')
+      return clientsCall(() => resumeCommsConversationAutomation(context.prisma, context.actorContext,
+        input.conversationId as string, input.expectedRevision as number))
+    },
+  },
+  {
+    name: 'nessie_clients_message_attachments_retry',
+    title: 'Retry received attachment downloads',
+    description: 'Retry failed customer file downloads for a message as a channel manager. '
+      + 'Read the message again with nessie_clients_conversation_get to check download status.',
+    effect: 'write',
+    openWorld: true,
+    inputSchema: { messageId: MessageIdSchema },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_write')
+      return clientsCall(() => retryReceivedCommsAttachments(context.prisma, context.actorContext,
+        input.messageId as string))
+    },
+  },
+  {
+    name: 'nessie_clients_sender_request',
+    title: 'Ask the channel agent to prepare a reply',
+    description: 'Ask the channel agent to prepare a draft for selected or all emails from a sender. '
+      + 'Use nessie_clients_conversation_get for the conversation, stream identity and message ids. '
+      + 'Write the instruction in plain text and reuse clientMessageId when retrying it. '
+      + 'Open the returned reviewPath in Nessie to review the draft as a person.',
+    effect: 'write',
+    inputSchema: { conversationId: ConversationIdSchema, identityId: z.string().uuid(),
+      ...CommsSenderRequestSchema.shape },
+    run: async (context, { conversationId, identityId, ...input }) => {
+      requireScope(context.scopes, 'clients_write')
+      const prepare = context.clients?.prepareSender
+      if (!prepare) return CLIENTS_UNAVAILABLE
+      return clientsCall(async () => {
+        const sent = await prepare(context.actorContext, conversationId as string, identityId as string,
+          CommsSenderRequestSchema.parse(input))
+        const query = new URLSearchParams({ sender: identityId as string })
+        if (typeof input.endpointId === 'string') query.set('endpoint', input.endpointId)
+        return sent ? { ...sent, reviewPath: reviewPath(conversationId as string) + '?' + query.toString() }
+          : { code: 'NOT_FOUND', error: 'Sender not found' }
+      })
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_records_list',
+    title: 'Read customer conversation records',
+    description: 'Read what the channel agent recorded and the stage or next-step proposals a person can review. '
+      + 'Open the returned reviewPath in Nessie to decide a proposal.',
+    effect: 'read',
+    inputSchema: { conversationId: ConversationIdSchema },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      const list = context.clients?.records
+      if (!list) return CLIENTS_UNAVAILABLE
+      const conversationId = input.conversationId as string
+      const records = await list(context.actorContext, conversationId)
+      return records ? { ...records, reviewPath: reviewPath(conversationId) }
+        : { code: 'NOT_FOUND', error: 'Conversation not found' }
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_draft_approval_get',
+    title: 'Read the email awaiting approval',
+    description: 'Read the frozen email awaiting this person’s approval. '
+      + 'Open the returned reviewPath in Nessie to approve or decline it.',
+    effect: 'read',
+    inputSchema: { conversationId: ConversationIdSchema, approvalId: z.string().uuid().optional() },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      const readDraft = context.clients?.readDraft
+      if (!readDraft) return CLIENTS_UNAVAILABLE
+      const conversationId = input.conversationId as string
+      return clientsCall(async () => {
+        const draft = await readDraft(context.actorContext, conversationId, input.approvalId as string | undefined)
+        return draft ? { ...draft, reviewPath: reviewPath(conversationId) }
+          : { code: 'NOT_FOUND', error: 'Draft not found' }
+      })
+    },
+  },
+]

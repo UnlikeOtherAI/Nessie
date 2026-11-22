@@ -369,6 +369,8 @@ conversation note, claim and update routes and tools share
   read delivery. Test send, Send, Schedule, Resend and Resume require
   `clients_send` and the same authority as in Clients › Newsletter.
   See the [paired newsletter tools](newsletter.md#paired-mcp-programs).
+- [Clients conversations](clients-conversations.md#mcp) covers the Inbox filters,
+  message dispositions, resuming the channel agent, received files, and draft review.
 - Channel services, outreach batches and message templates use the same
   selected-team services as their UI. `clients_read` discovers channels,
   definitions, batch reports, templates and service-request outcomes;

@@ -2,7 +2,6 @@ import type { FastifyInstance } from 'fastify'
 import {
   CommsAssigneeListResponseSchema,
   CommsClaimInputSchema,
-  CommsConversationDetailSchema,
   CommsConversationListQuerySchema,
   CommsConversationListResponseSchema,
   CommsConversationPatchInputSchema,
@@ -10,7 +9,6 @@ import {
   CommsConversationStageCountsSchema,
   CommsNoteInputSchema,
 } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -27,28 +25,18 @@ import {
   CommsConversationChangeError,
   updateCommsConversation,
 } from '../services/comms/conversation-changes.js'
+import { loadCommsConversationDetail } from '../services/comms/conversation-detail.js'
 import { loadCommsConversationList } from '../services/comms/conversation-list.js'
-import { commsConversationSummary } from '../services/comms/conversation-summary.js'
-import { loadConversationContacts } from '../services/comms/conversation-contacts.js'
-import { loadCommsUnreadCounts, markCommsConversationRead } from '../services/comms/conversation-reads.js'
+import { markCommsConversationRead } from '../services/comms/conversation-reads.js'
 import {
-  commsLifecycleStage, inboxSalesBadges, readInboxSalesStages,
   countOpenCommsConversationsByStage,
-  loadCommsStageNames,
 } from '../services/comms/conversation-stages.js'
 import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import type { resolveCustomerProvider } from '../services/comms/customer-provider-resolution.js'
 import { requireMailMutationRequest } from './connected-mail.js'
-import { loadCommsMessagePage } from '../services/comms/message-page.js'
-import { commsConversationAutomation, loadCommsAutomationContext } from '../services/comms/automation.js'
-import { conversationTranslationState } from '../services/comms/translation.js'
 import { routeCommsRespondersByLanguage } from '../services/comms/language-routing.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
-import { loadContactSummaries } from '../services/comms/contacts/read.js'
-import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
-import { loadCommsLatestDeliveries } from '../services/comms/latest-delivery.js'
-import { loadCommsLatestMessages } from '../services/comms/message-preview.js'
 import { deepCrmConnectionFor } from './comms/customer-read.js'
 import { commsStagesReaderFor } from './comms/overview.js'
 import type { RouteDeps } from './types.js'
@@ -114,115 +102,10 @@ export const registerCustomerCommsConversationRoutes = (
     if (!params) return reply
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
-    const { conversation, permissions } = access
-    const teamId = conversation.streams[0]?.stream.endpoint.teamId
-    // Opening the conversation is a person reading it (this route answers
-    // people only). The marker is written before the messages are read, so it
-    // covers nothing this read could miss.
-    await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
-    const [user, messagePage, latestMessages, lastInbound, automation, unread, translation, anchors] =
-      await Promise.all([
-      conversation.assignedUserId
-        ? prisma.user.findUnique({
-          where: { id: conversation.assignedUserId },
-          select: { displayName: true },
-        }) : null,
-      loadCommsMessagePage(prisma, conversation, undefined, actor.tenant.teamId),
-      loadCommsLatestMessages(prisma, [conversation.id]),
-      prisma.commsMessage.groupBy({
-        by: ['streamId'],
-        where: { conversationId: conversation.id, kind: 'inbound' },
-        _max: { occurredAt: true },
-      }),
-      loadCommsAutomationContext(prisma, {
-        endpointIds: conversation.streams.map(({ stream }) => stream.endpointId),
-        threadIds: conversation.agentThreadId ? [conversation.agentThreadId] : [],
-      }),
-      loadCommsUnreadCounts(prisma, [conversation.id], actor.actor.actorId),
-      teamId ? conversationTranslationState(prisma, {
-        conversationId: conversation.id,
-        teamId,
-        userId: actor.actor.actorId,
-      }) : Promise.resolve({
-        mode: 'inherit' as const,
-        targetLanguage: null,
-        active: false,
-        available: false,
-      }),
-      Promise.all(permissions.canReply ? conversation.streams.map(async ({ stream }) => {
-        const channel = stream.endpoint.provider
-        const anchor = channel === 'email' || channel === 'sms'
-          ? await latestOutboxReplyAnchor(prisma, conversation.id, stream.id, channel) : null
-        return [stream.id, anchor?.replyClaimId ? null : anchor?.id ?? null] as const
-      }) : []),
-    ])
-    const anchorByStream = new Map(anchors)
-    const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
-    const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
-    const now = new Date()
-    const contactRef = (await loadConversationContacts(contacts, actor, [conversation])).get(conversation.id) ?? null
-    // Opening the conversation's customer panel is one of the reads that
-    // evaluates CRM evidence and asks the judge (suggestions.md §2).
-    const contactRow = contactRef
-      ? await prisma.commsContact.findUnique({ where: { id: contactRef.id } }) : null
-    const scope = await resolveCommsConversationScope(prisma, actor)
-    if (contactRow && !contactRow.mergedIntoId) await evaluateSuggestionsForContact(contacts, actor, contactRow)
-    const contact = contactRow && scope
-      ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
-    const clientLanguagePolicy = contactRow
-      ? await prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contactRow.id } })
-      : null
-    const salesStages = scope && await readInboxSalesStages(prisma, scope)
-    const salesBadges = scope && salesStages && await inboxSalesBadges(prisma, scope, salesStages, [conversation.id])
-    const stageNames = !salesStages && contactRef?.stage
-      ? await loadCommsStageNames(stages, actor, request.id, [contactRef.teamId]) : null
-    return createApiResponse(CommsConversationDetailSchema.parse({
-      conversation: {
-        ...commsConversationSummary(
-          conversation, user?.displayName ?? null, {
-            message: latestMessages.get(conversation.id) ?? null,
-            delivery: latestDeliveries.get(conversation.id) ?? null,
-          }, contactRef,
-          commsConversationAutomation(conversation, automation, permissions.canClaim),
-          {
-            unreadCount: unread.get(conversation.id) ?? 0,
-            lifecycle: salesBadges ? salesBadges.get(conversation.id) ?? null
-              : contactRef ? commsLifecycleStage(stageNames?.get(contactRef.teamId), contactRef.stage) : null,
-          },
-        ),
-        sendFenceRevision: conversation.sendFenceRevision,
-        permissions,
-        // The window is the viewer's: a person, who may use Human Agent's
-        // 7 days where the deployment holds it. Email has neither window nor limit.
-        streams: conversation.streams.map(({ stream }) => ({
-          id: stream.id,
-          endpointId: stream.endpointId,
-          subject: stream.subject,
-          outboxReplyAnchorId: anchorByStream.get(stream.id) ?? null,
-          customerAddress: stream.customerAddress,
-          identityId: stream.identityId,
-          provider: stream.endpoint.provider,
-          customerDisplayName: stream.customerDisplayName,
-          replyWindow: commsReplyWindow({
-            provider: stream.endpoint.provider,
-            lastInboundAt: lastInboundAt.get(stream.id) ?? null,
-            author: 'person',
-            humanAgentTag,
-            now,
-          }),
-          replyLimit: commsReplyLimit(stream.endpoint.provider),
-        })),
-        contact,
-      },
-      messages: messagePage.messages,
-      translation,
-      clientLanguagePolicy: clientLanguagePolicy ? {
-        languages: clientLanguagePolicy.languages,
-        preferredLanguage: clientLanguagePolicy.preferredLanguage,
-        handling: clientLanguagePolicy.handling,
-        revision: clientLanguagePolicy.revision,
-      } : null,
-      ...(messagePage.nextCursor ? { nextMessagesCursor: messagePage.nextCursor } : {}),
+    // A person's read covers only messages the reader could see.
+    await markCommsConversationRead(prisma, access.conversation.id, actor.actor.actorId)
+    return createApiResponse(await loadCommsConversationDetail({
+      prisma, actor, access, contacts, stages, requestId: request.id, humanAgentTag, evaluateSuggestions: true,
     }))
   })
 

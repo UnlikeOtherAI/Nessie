@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import test from 'node:test'
+
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import { hashJsonValue, type FileService } from '@nessie/runtime'
+import { createLivePersonDisplayResolver, encodeClientsReplyToken } from '@nessie/team-admin'
+import type { AgentAccessScope } from '@prisma/client'
+import Fastify from 'fastify'
+
+import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
+import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
+import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
+import { registerCommsConversationRecordRoutes } from '../src/routes/comms/conversation-records.js'
+import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
+import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
+import { registerCustomerCommsSenderRoutes } from '../src/routes/customer-comms-senders.js'
+import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('paired Clients conversation tools use the Inbox authority and fences over HTTP', async () => {
+  await withFixture(async fixture => {
+    const { prisma, organizationId, teamId, memberId, endpointId, conversationId, streamId } = fixture
+    await enableCommsMonitor(fixture)
+    await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
+    const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: teamId } })
+    await prisma.projectMember.create({ data: { projectId, userId: memberId } })
+    await prisma.user.update({ where: { id: memberId }, data: { preferences: { clientsSpokenLanguages: ['en'] } } })
+    const message = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'inbound', body: 'Please check the printer.',
+      occurredAt: new Date(), rfcMessageId: '<printer@example.test>',
+    } })
+    const reply = await prisma.commsMessage.create({ data: {
+      conversationId, streamId, kind: 'outbound', body: 'Máme návod.',
+      occurredAt: new Date(message.occurredAt.getTime() + 1), deliveryState: 'failed',
+      deliveryErrorCode: 'PROVIDER_REJECTED', translationSourceBody: 'We have a guide.',
+      translationSourceLanguage: 'en', translationTargetLanguage: 'cs',
+    } })
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+    const identity = await prisma.commsContactIdentity.create({ data: {
+      organizationId, teamId, contactId: contact.id, provider: 'email', senderKey: 'customer@example.test',
+      firstSeenAt: message.occurredAt, lastSeenAt: message.occurredAt,
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id, subject: 'Printer' } })
+    await prisma.commsContactLanguagePolicy.create({ data: {
+      contactId: contact.id, languages: ['en'], preferredLanguage: 'en',
+    } })
+    const bytes = Buffer.from('Printer report')
+    const attachment = await prisma.attachment.create({ data: {
+      organizationId, commsMessageId: message.id, kind: 'file', filename: 'report.txt',
+      mime: 'text/plain', sizeBytes: BigInt(bytes.length), storageKey: randomUUID(),
+    } })
+    await prisma.commsMessage.update({ where: { id: message.id }, data: {
+      attachmentSummary: [{ kind: 'file', attachmentId: attachment.id }, { kind: 'file', fetch: 'failed' }],
+    } })
+    const agent = await prisma.agent.create({ data: { organizationId, teamId, name: 'Support',
+      visibility: 'team', agentKind: 'shared' } })
+    await prisma.commsEndpointAgentAccess.create({ data: { organizationId, endpointId,
+      agentId: agent.id, mode: 'draft', grantedByUserId: memberId } })
+    const base = commsRouteDeps(fixture, memberId)
+    const deps = {
+      ...base,
+      authSecret: 'clients-conversation-parity-test-only',
+      config: { ...base.config, mode: 'local',
+        api: { rateLimit: { publicRouteIp: { max: 20, windowMs: 60_000 } } }, storage: {}, features: {} },
+      rateLimiter: { guard: async () => ({ allowed: true, retryAfterSeconds: 0 }) },
+      personDisplays: createLivePersonDisplayResolver(),
+      fileService: { openStream: async (id: string) => id === attachment.id
+        ? { attachment, stream: Readable.from([bytes]) } : null } as unknown as FileService,
+      buildChannelRealtimeScopes: () => [],
+      realtimeHub: { publishWs: async () => {} },
+    } as unknown as RouteDeps
+    const app = Fastify()
+    registerGlobalAuthHook(app, {
+      prisma, config: deps.config, rateLimiter: deps.rateLimiter,
+      // Readback routes use a fixture session. /mcp verifies a real stored bearer.
+      authenticateRequest: async () => true,
+    })
+    app.get('/health', { config: { public: true } }, async () => ({ ok: true }))
+    registerMcpEndpointRoutes(app, deps, undefined, createMcpClientsRuntime(deps, {
+      meta: null, sms: null, stages: commsStagesReaderFor(deps),
+    }))
+    registerCustomerCommsConversationRoutes(app, deps)
+    registerCustomerCommsReplyRoutes(app, deps)
+    registerCustomerCommsSenderRoutes(app, deps)
+    registerCommsConversationRecordRoutes(app, deps)
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    const clients: Client[] = []
+    let preparedMessageId: string | undefined
+    const connect = async (scopes: AgentAccessScope[]) => {
+      const { token } = await mintAgentAccessCredential(prisma, {
+        label: 'Clients conversation parity', organizationId, projectId, teamId, userId: memberId, scopes,
+      })
+      const client = new Client({ name: 'clients-parity', version: '1' })
+      clients.push(client)
+      await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin),
+        { requestInit: { headers: { Authorization: 'Bearer ' + token } } }))
+      return async (tool: string, args: Record<string, unknown>) => {
+        const result = await client.callTool({ name: 'nessie_clients_' + tool, arguments: args })
+        const content = (result.content as { text: string }[])[0]?.text
+        assert.ok(content?.startsWith('{'), `${tool}: ${content}`)
+        return JSON.parse(content)
+      }
+    }
+    const get = async (suffix = '') => {
+      const response = await fetch(origin + '/api/comms/conversations/' + conversationId + suffix)
+      assert.equal(response.status, 200, suffix + ' ' + await response.clone().text())
+      return (await response.json()).data
+    }
+
+    try {
+      const health = await fetch(origin + '/health')
+      assert.equal(health.status, 200, await health.text())
+      const call = await connect(['clients_read', 'clients_write', 'clients_send'])
+      const ro = await connect(['clients_read'])
+      const noClients = await connect(['documents_read'])
+      const listed = await call('conversation_list', { endpointId, teamId })
+      assert.ok(Array.isArray(listed.conversations), JSON.stringify(listed))
+      assert.deepEqual(listed.conversations.map((row: { id: string }) => row.id), [conversationId])
+      assert.ok(listed.conversations[0].automation)
+      assert.equal(listed.conversations[0].lifecycle.key, 'uncontacted')
+      assert.equal(listed.conversations[0].latestDelivery.deliveryState, 'failed')
+      assert.deepEqual((await call('conversation_list', { endpointId: randomUUID() })).conversations, [])
+      assert.deepEqual((await call('conversation_list', { assignee: fixture.outsiderId })).conversations, [])
+      assert.deepEqual((await call('conversation_list', { stage: 'qualified' })).conversations, [])
+      assert.equal((await call('conversation_list', { teamId: randomUUID() })).code, 'TEAM_NOT_CONNECTED')
+
+      const detail = await call('conversation_get', { conversationId })
+      assert.equal((await noClients('conversation_get', { conversationId })).scope, 'clients_read')
+      assert.equal(detail.conversation.contact.id, contact.id)
+      assert.equal(detail.clientLanguagePolicy.preferredLanguage, 'en')
+      assert.deepEqual(detail.messages[0].attachmentIds, [attachment.id])
+      assert.equal(detail.messages[0].replyDisposition, 'needs_reply')
+      const failed = detail.messages.find((row: { id: string }) => row.id === reply.id)
+      assert.equal(failed.deliveryErrorCode, 'PROVIDER_REJECTED')
+      assert.equal(failed.translationSource.body, 'We have a guide.')
+      assert.equal(await prisma.commsConversationRead.count({ where: { conversationId } }), 0)
+      assert.equal((await call('conversation_get', { conversationId: randomUUID() })).code, 'NOT_FOUND')
+      const reader = await get()
+      assert.deepEqual(detail.conversation.streams[0].replyWindow, reader.conversation.streams[0].replyWindow)
+      assert.deepEqual(detail.translation, reader.translation)
+
+      const file = await call('attachment_read', { attachmentId: attachment.id, limit: 7 })
+      assert.equal((await noClients('attachment_read', { attachmentId: attachment.id })).scope, 'clients_read')
+      assert.match(file.content, /continue with offset=7/)
+      assert.match((await call('attachment_read', { attachmentId: attachment.id, offset: 7 })).content, / report/)
+      assert.equal((await call('attachment_read', { attachmentId: randomUUID() })).code, 'ATTACHMENT_NOT_FOUND')
+
+      const retry = { messageId: message.id }
+      assert.equal((await ro('message_attachments_retry', retry)).scope, 'clients_write')
+      assert.deepEqual(await call('message_attachments_retry', retry), { retried: 1 })
+      assert.deepEqual(await call('message_attachments_retry', retry), { retried: 0 })
+      assert.equal((await get()).messages[0].attachments.find((entry: { fetch: string }) => entry.fetch)?.fetch, 'pending')
+
+      const disposition = { messageId: message.id, expectedRevision: detail.conversation.revision, noReplyNeeded: true }
+      assert.equal((await ro('message_disposition_set', disposition)).scope, 'clients_write')
+      const marked = await call('message_disposition_set', disposition)
+      assert.equal(marked.revision, disposition.expectedRevision + 1)
+      assert.equal((await get()).messages[0].replyDisposition, 'no_reply_needed')
+      assert.equal((await call('message_disposition_set', { ...disposition, noReplyNeeded: false })).code,
+        'CONVERSATION_CHANGED')
+      const restored = await call('message_disposition_set', {
+        ...disposition, expectedRevision: marked.revision, noReplyNeeded: false,
+      })
+      assert.equal((await get()).messages[0].replyDisposition, 'needs_reply')
+
+      const claimed = await call('conversation_claim', { conversationId, expectedRevision: restored.revision })
+      assert.equal(claimed.revision, restored.revision + 1, JSON.stringify(claimed))
+      const resume = { conversationId, expectedRevision: claimed.revision }
+      assert.equal((await ro('conversation_automation_resume', resume)).scope, 'clients_send')
+      const resumed = await call('conversation_automation_resume', resume)
+      const afterResume = await get()
+      assert.equal(resumed.revision, claimed.revision + 1)
+      assert.equal(afterResume.conversation.assignedUserId, null)
+      assert.equal((await call('conversation_automation_resume', resume)).code, 'CONVERSATION_CHANGED')
+
+      const instruction = { conversationId, identityId: identity.id, content: 'Prepare an email about the printer.',
+        clientMessageId: randomUUID(), selection: { kind: 'selected', messageIds: [message.id] } }
+      assert.equal((await ro('sender_request', instruction)).scope, 'clients_write')
+      const prepared = await call('sender_request', instruction)
+      assert.ok(prepared.messageId, JSON.stringify(prepared))
+      preparedMessageId = prepared.messageId
+      assert.deepEqual(await call('sender_request', instruction), prepared)
+      assert.equal((await call('sender_request', { ...instruction, content: 'A different request.' })).code, 'SEND_KEY_REUSED')
+      assert.ok((await get('/sender?identityId=' + identity.id)).activities
+        .some(({ threadId }: { threadId: string }) => threadId === prepared.threadId))
+
+      const record = await prisma.commsRecordEntry.create({ data: { organizationId, teamId, endpointId,
+        conversationId, streamId, inboundMessageId: message.id, agentId: agent.id, customerAddress: identity.senderKey,
+        kind: 'stage', status: 'awaiting_approval', value: { kind: 'stage', stage: 'Qualified' } } })
+      const records = await call('conversation_records_list', { conversationId })
+      assert.equal((await noClients('conversation_records_list', { conversationId })).scope, 'clients_read')
+      assert.equal(records.records[0].id, record.id)
+      assert.deepEqual(records.records, (await get('/records')).records)
+      assert.equal((await call('conversation_records_list', { conversationId: randomUUID() })).code, 'NOT_FOUND')
+
+      const thread = await prisma.thread.findUniqueOrThrow({ where: { id: prepared.threadId } })
+      const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval' } })
+      const args = { replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId, m: message.id,
+        r: resumed.revision, f: afterResume.conversation.sendFenceRevision }), text: 'Here is the printer guide.' }
+      const approval = await prisma.approvalRequest.create({ data: { organizationId, teamId, projectId,
+        agentId: agent.id, channelId: thread.channelId, runId: run.id, requesterId: agent.id,
+        requiredApproverUserId: memberId, action: 'tool.invoke', reason: 'Review the reply', toolName: 'clients_reply',
+        toolCallId: randomUUID(), argsHash: hashJsonValue(args), resumeState: { args },
+        continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 120_000) } })
+      const { reviewPath, ...preview } = await call('conversation_draft_approval_get', { conversationId })
+      assert.equal(reviewPath, '/comms/conversations/' + conversationId)
+      assert.equal(preview.approvalId, approval.id)
+      assert.deepEqual(preview, await get('/draft-approval'))
+      await prisma.approvalRequest.update({ where: { id: approval.id }, data: { requiredApproverUserId: fixture.outsiderId } })
+      assert.equal((await call('conversation_draft_approval_get', { conversationId, approvalId: approval.id })).code, 'NOT_FOUND')
+      assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0)
+    } finally {
+      await Promise.all(clients.map(client => client.close()))
+      await app.close()
+      await prisma.queueJob.deleteMany({ where: { OR: [
+        { idempotencyKey: { startsWith: 'comms-attachments:' + message.id + ':retry:' } },
+        { idempotencyKey: { startsWith: 'comms-agent-wake:' + conversationId + ':' } },
+        ...(preparedMessageId ? [{ idempotencyKey: 'orchestrate:' + preparedMessageId }] : []),
+      ] } })
+    }
+  })
+})
