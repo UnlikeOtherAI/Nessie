@@ -1,3 +1,4 @@
+import { readChannelWebhookMessageMetadata } from '@nessie/schemas'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import type { ThreadMessageRecord, AgentRecord } from '../../../lib/api-client'
 import i18n from '../../../i18n/i18n'
@@ -94,6 +95,9 @@ export const getDisplayName = (
   const metadata = entry.metadata as Record<string, unknown> | null
   if (!entry.userId && !entry.agentId && metadata?.personalSmsPassive === true
     && typeof metadata.personalSmsSenderAddress === 'string') return metadata.personalSmsSenderAddress
+  // A webhook's message is a tool's, named by the webhook as it was then.
+  const webhook = !entry.userId && !entry.agentId ? readChannelWebhookMessageMetadata(metadata) : null
+  if (webhook) return webhook.name
   if (entry.role === 'assistant') {
     return personalAssistantDisplayName ?? messageAgent?.name ?? assistantFallbackName
   }

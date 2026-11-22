@@ -37,6 +37,21 @@
       "Kun agentti mainitsee sinut <strong>@</strong>-merkillä tai julkaisee kortin, joka nimeää sinut vastaajaksi, saat merkinnän kelloosi ja saman ilmoituksen laitteisiisi kuin silloin, kun ihminen mainitsee sinut. <strong>Asetukset › Ilmoitukset › Maininnat</strong> kytkee laitteiden ilmoituksen päälle tai pois. Myös kanavan mykistäminen pysäyttää sen; merkintä kellossasi säilyy."
     ]
   },
+  "webhooks": {
+    "title": "Hälytysten lähettäminen muista työkaluista",
+    "intro": "Anna työkalulle, kuten valvonnallesi, build-palvelimelle tai skriptille, oma osoite kanavalla. Kaikki, mitä se lähettää sinne, näkyy kanavalla viestinä valitsemallasi nimellä.",
+    "steps": [
+      "Avaa kanava, paina <strong>Details</strong> ja valitse <strong>Webhooks</strong>.",
+      "Kirjoita nimi, esimerkiksi Sentry, ja paina <strong>Create webhook</strong>.",
+      "Kopioi <strong>Address</strong> heti, koska Nessie näyttää sen vain tämän kerran, ja liitä se toiseen työkaluun. Sen vieressä oleva testikomento lähettää ensimmäisen viestin."
+    ],
+    "notes": [
+      "Työkalu lähettää POST-pyynnön, jossa on pelkkää tekstiä tai JSONia, kuten <code>{\"text\": \"Deploy finished\"}</code>. Sisältö, jossa ei ole kenttää <code>text</code> tai <code>content</code>, näytetään lähetettynä JSONina.",
+      "<strong>New address</strong> lopettaa vanhan osoitteen toiminnan heti. <strong>Delete</strong> poistaa webhookin ja säilyttää sen lähettämät viestit.",
+      "Kuka tahansa, joka voi muokata kanavaa, voi lisätä enintään kymmenen webhookia. Kanavalla, jolle vain ylläpitäjät kirjoittavat, vain he voivat tehdä sen.",
+      "Webhookin viesteissä on merkintä <strong>webhook</strong>, ne eivät mainitse ketään eivätkä käynnistä yhtään agenttia. Agentti, jolta kysytään tällaisesta viestistä, lukee sen työkalulta tulevana tietona, ei koskaan ohjeena."
+    ]
+  },
   "direct": {
     "title": "Puhu jaetun agentin kanssa kahden kesken",
     "intro": "Oma keskustelusi jaetun agentin kanssa, jonka avaat sen sivulla painikkeella <strong>Avaa keskustelu</strong>, on yksityinen sinulle. Siellä agentti voi käyttää sitä, mitä itsekin saisit käyttää, kunhan kaikki siellä lukemansa yksityinen tuli sinulta.",

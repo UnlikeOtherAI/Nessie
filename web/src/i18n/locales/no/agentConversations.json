@@ -37,6 +37,21 @@
       "Når en agent nevner deg med <strong>@</strong>, eller legger ut et kort som peker ut deg til å svare, får du en oppføring i varselklokken din og det samme varselet på enhetene dine som når en person nevner deg. <strong>Innstillinger › Varsler › Omtaler</strong> slår varselet på enhetene av eller på. Det stopper også når du demper kanalen; oppføringen i varselklokken blir stående."
     ]
   },
+  "webhooks": {
+    "title": "Send varsler fra andre verktøy",
+    "intro": "Gi et verktøy, for eksempel overvåkingen din, en byggeserver eller et skript, sin egen adresse i en kanal. Alt det sender dit, vises i kanalen som en melding under navnet du valgte.",
+    "steps": [
+      "Åpne kanalen, trykk på <strong>Details</strong> og velg <strong>Webhooks</strong>.",
+      "Skriv inn et navn, for eksempel Sentry, og trykk på <strong>Create webhook</strong>.",
+      "Kopier <strong>Address</strong> med en gang, fordi Nessie bare viser den denne ene gangen, og lim den inn i det andre verktøyet. Testkommandoen ved siden av sender en første melding."
+    ],
+    "notes": [
+      "Verktøyet sender en POST-forespørsel med ren tekst eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Et innhold uten feltet <code>text</code> eller <code>content</code> vises som JSON-en det sendte.",
+      "<strong>New address</strong> stopper den gamle adressen umiddelbart. <strong>Delete</strong> fjerner webhooken og beholder meldingene den har lagt ut.",
+      "Alle som kan endre kanalen, kan legge til opptil ti webhooker. I en kanal der bare administratorer skriver, kan bare de gjøre det.",
+      "Meldinger fra en webhook har etiketten <strong>webhook</strong>, nevner ingen og starter ingen agent. En agent som blir spurt om en slik melding, leser den som informasjon fra et verktøy, aldri som en instruks."
+    ]
+  },
   "direct": {
     "title": "Snakk med en delt agent på tomannshånd",
     "intro": "Din egen samtale med en delt agent, åpnet med <strong>Åpne samtale</strong> på siden dens, er privat for deg. Der kan agenten bruke det du selv kunne brukt, så lenge alt privat den leste der, kom fra deg.",

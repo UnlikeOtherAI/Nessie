@@ -37,6 +37,21 @@
       "Quan un agent et menciona amb <strong>@</strong>, o publica una targeta que t'anomena perquè responguis, reps una entrada a la campana i la mateixa notificació als teus dispositius que quan et menciona una persona. <strong>Configuració › Notificacions › Mencions</strong> activa o desactiva la notificació als dispositius. Silenciar el canal també l'atura; l'entrada a la campana es manté."
     ]
   },
+  "webhooks": {
+    "title": "Enviar alertes des d'altres eines",
+    "intro": "Dona a una eina, com ara el teu sistema de monitoratge, un servidor de compilació o un script, la seva pròpia adreça en un canal. Tot el que hi enviï apareix al canal com un missatge amb el nom que hagis triat.",
+    "steps": [
+      "Obre el canal, prem <strong>Details</strong> i tria <strong>Webhooks</strong>.",
+      "Escriu un nom, com ara Sentry, i prem <strong>Create webhook</strong>.",
+      "Copia l'<strong>Address</strong> de seguida, perquè Nessie només la mostra aquesta vegada, i enganxa-la a l'altra eina. L'ordre de prova que hi ha al costat envia un primer missatge."
+    ],
+    "notes": [
+      "L'eina envia una sol·licitud POST amb text pla o amb JSON com ara <code>{\"text\": \"Deploy finished\"}</code>. Un cos sense el camp <code>text</code> ni <code>content</code> es mostra com el JSON que ha enviat.",
+      "<strong>New address</strong> desactiva l'adreça antiga a l'instant. <strong>Delete</strong> elimina el webhook i conserva els missatges que ha publicat.",
+      "Qualsevol persona que pugui modificar el canal pot afegir fins a deu webhooks. En un canal on només publiquen els administradors, només ells ho poden fer.",
+      "Els missatges d'un webhook porten l'etiqueta <strong>webhook</strong>, no mencionen ningú i no posen en marxa cap agent. Un agent a qui es pregunta per un d'aquests missatges el llegeix com a informació d'una eina, mai com una instrucció."
+    ]
+  },
   "direct": {
     "title": "Parla a soles amb un agent compartit",
     "intro": "La teva pròpia conversa amb un agent compartit, oberta amb <strong>Obre la conversa</strong> a la seva pàgina, és privada per a tu. Allà l'agent pot fer servir el que podries fer servir tu mateix, sempre que tot el que hi llegeix de privat vingui de tu.",

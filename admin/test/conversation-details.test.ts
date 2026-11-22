@@ -18,9 +18,9 @@ import {
 const source = (path: string): string =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
 
-test('a room has all six sections; a direct message has what applies to it', () => {
+test('a room has all seven sections; a direct message has what applies to it', () => {
   assert.deepEqual(detailsSections({ type: 'standard' }), [
-    'general', 'people', 'agents', 'notifications', 'responses', 'automations',
+    'general', 'people', 'agents', 'notifications', 'responses', 'automations', 'webhooks',
   ])
   // Agents are placed only in rooms, a decision policy is accepted only on a
   // standard channel, and automations are installed on rooms: a direct
@@ -38,7 +38,7 @@ test('every Details section has a readable label in all supported locales', () =
       new URL(`../src/i18n/locales/${locale}/channels.json`, import.meta.url), 'utf8',
     )) as { overhaul: { section: Record<string, string> } }
     assert.deepEqual(Object.keys(catalog.overhaul.section).sort(), [
-      'agents', 'automations', 'general', 'notifications', 'people', 'responses',
+      'agents', 'automations', 'general', 'notifications', 'people', 'responses', 'webhooks',
     ])
     for (const label of Object.values(catalog.overhaul.section)) {
       assert.ok(label.trim().length > 0, `${locale} has a blank section label`)
@@ -61,6 +61,7 @@ test('each section has exactly one address', () => {
 test('an address reads back as its section, and anything else as General', () => {
   assert.equal(detailsSectionFromLocation('/channels/c1/info', ''), 'general')
   assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=automations'), 'automations')
+  assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=webhooks'), 'webhooks')
   assert.equal(detailsSectionFromLocation('/channels/c1/info/members', ''), 'people')
   assert.equal(detailsSectionFromLocation('/channels/c1/info/members/add', ''), 'people')
   // The route wins over a param that names another section.

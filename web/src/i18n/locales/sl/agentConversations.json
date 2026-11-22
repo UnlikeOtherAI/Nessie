@@ -37,6 +37,21 @@
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
     ]
   },
+  "webhooks": {
+    "title": "Pošiljanje opozoril iz drugih orodij",
+    "intro": "Orodju, na primer vašemu nadzornemu sistemu, strežniku za gradnjo ali skripti, dodelite lasten naslov v kanalu. Vse, kar pošlje tja, se v kanalu prikaže kot sporočilo pod imenom, ki ste ga izbrali.",
+    "steps": [
+      "Odprite kanal, pritisnite <strong>Details</strong> in izberite <strong>Webhooks</strong>.",
+      "Vnesite ime, na primer Sentry, in pritisnite <strong>Create webhook</strong>.",
+      "Takoj kopirajte <strong>Address</strong>, ker ga Nessie prikaže samo tokrat, in ga prilepite v drugo orodje. Preskusni ukaz poleg njega pošlje prvo sporočilo."
+    ],
+    "notes": [
+      "Orodje pošlje zahtevo POST z navadnim besedilom ali z JSON, na primer <code>{\"text\": \"Deploy finished\"}</code>. Vsebina brez polja <code>text</code> ali <code>content</code> je prikazana kot poslani JSON.",
+      "<strong>New address</strong> takoj ustavi stari naslov. <strong>Delete</strong> odstrani webhook in ohrani sporočila, ki jih je objavil.",
+      "Kdor lahko spreminja kanal, lahko doda do deset webhookov. V kanalu, v katerem objavljajo samo skrbniki, lahko to storijo samo oni.",
+      "Sporočila iz webhooka imajo oznako <strong>webhook</strong>, nikogar ne omenjajo in ne zaženejo nobenega agenta. Agent, ki ga vprašajo o takem sporočilu, ga bere kot informacijo iz orodja, nikoli kot navodilo."
+    ]
+  },
   "direct": {
     "title": "Pogovarjajte se s skupnim agentom sami",
     "intro": "Vaš lasten pogovor s skupnim agentom, ki ga odprete z <strong>Odpri pogovor</strong> na njegovi strani, je zaseben. Agent lahko tam uporablja, kar lahko uporabljate vi sami, če vse zasebno, kar je tam prebral, izvira od vas.",
