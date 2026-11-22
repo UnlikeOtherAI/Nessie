@@ -226,7 +226,10 @@ export default defineNewsletterDesign({
   build: ({ c, picture, social, w }) => {
     const groupHeading = (text: string) => [
       { type: 'Spacer' as const, height: 'sm' as const },
-      { type: 'Divider' as const, color: c.pop, thickness: 'md' as const, width: 'short' as const, align: 'left' as const },
+      {
+        type: 'Divider' as const, color: c.pop, thickness: 'md' as const, width: 'short' as const,
+        align: 'left' as const,
+      },
       { type: 'Heading' as const, text, level: 'h1' as const, align: 'left' as const },
     ]
     const gift = (slot: 'item-1' | 'item-2' | 'item-3', alt: string, text: string) => [
@@ -247,7 +250,9 @@ export default defineNewsletterDesign({
           { type: 'Text', text: w.intro, align: 'center', size: 'lg' },
         ],
       },
-      { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('wide-1'), alt: w.bannerAlt, width: 'full' }] },
+      { type: 'Section', background: c.bold, padding: 'none', blocks: [
+        { type: 'Picture', ...picture('wide-1'), alt: w.bannerAlt, width: 'full' },
+      ] },
       // First group: three small gifts side by side, on a phone too.
       ...groupHeading(w.g1Title),
       {

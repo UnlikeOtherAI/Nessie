@@ -226,7 +226,9 @@ export default defineNewsletterDesign({
       },
       { type: 'Button', label: w.all, align: 'center', look: 'outline', width: 'full' },
       // The terms that decide an order, in a strip of the strong colour.
-      { type: 'Section', background: c.bold, padding: 'sm', blocks: [{ type: 'Text', text: w.perks, align: 'center', size: 'sm' }] },
+      { type: 'Section', background: c.bold, padding: 'sm', blocks: [
+        { type: 'Text', text: w.perks, align: 'center', size: 'sm' },
+      ] },
       { type: 'Social', links: social, align: 'center', size: 'sm' },
     ]
   },
