@@ -48,6 +48,7 @@
       "<strong>Dokumentit:</strong> lukea tietämystilojasi, laatia ja muokata dokumentteja ja spreadsheetejä sekä pyytää sinua julkaisemaan yksi.",
       "<strong>Clients:</strong> kaikki, mitä Clientsissa voi tehdä: asiakkaiden saapuneet viestit sähköpostissa, tekstiviesteissä, Facebookissa, Instagramissa ja verkkosivun chatissa, Outbox, yhteystiedot ja asiakastiedot, asiakasyhteydenotot, uutiskirjeet, lomakkeet, kanavat, puhelinnumerot ja yrityksen sähköpostin allekirjoitus. Muutamat vaiheet jäävät aina ihmisen itsensä tehtäviksi: kirjautuminen palveluntarjoajan omalle sivulle, salasanan kirjoittaminen, maksaminen, asiakirjan julkinen jakaminen ja hyväksyntäkorttiin vastaaminen."
     ],
+    "phoneVerification": "Vahvista puhelinnumerosi avaamalla sovelluksen antama linkki ja syöttämällä tekstiviestikoodi Nessiessä.",
     "start": "Aloita keskustelu esimerkiksi kysymällä ”listaa Nessien projektini”."
   },
   "manage": {

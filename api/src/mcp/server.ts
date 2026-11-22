@@ -10,6 +10,7 @@ import {
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { agentTemplateTools } from './tools/agent-templates.js'
+import { agentTelephoneVoiceTools } from './tools/agent-telephone-voice.js'
 import { agentTools } from './tools/agents.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
@@ -40,6 +41,7 @@ import { clientsMetaConnectTools } from './tools/clients-meta-connect.js'
 import { clientsMailboxConnectTools } from './tools/clients-mailbox-connect.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { phoneCallTools } from './tools/phone-calls.js'
+import { telephoneProfileTools } from './tools/telephone-profile.js'
 import { smsNumberAgentTools } from './tools/sms-number-agents.js'
 import { smsNumberSettingsTools } from './tools/sms-number-settings.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
@@ -118,6 +120,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...smsNumberSettingsTools(),
   ...smsNumberAgentTools(),
   ...phoneCallTools(),
+  ...telephoneProfileTools(),
   ...clientsContactTools(),
   ...clientsCrmSuggestionTools(),
   ...clientsImportTools(),
@@ -142,6 +145,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...smsPurchaseTools(),
   ...sitePageTools(),
   ...agentTools(),
+  ...agentTelephoneVoiceTools(),
   ...agentTemplateTools(),
 ]
 

@@ -79,13 +79,13 @@ export const clientsChannelTools = (): McpToolDefinition[] => [
     },
   },
   {
-    name: 'nessie_clients_channel_disconnect', title: 'Disconnect a Meta channel', effect: 'delete', openWorld: true,
-    description: 'Disconnect a Facebook or Instagram channel you manage. Set confirm to true to disconnect it.',
+    name: 'nessie_clients_channel_disconnect', title: 'Disconnect a Clients channel', effect: 'delete', openWorld: true,
+    description: 'Disconnect a Clients-only email, Facebook or Instagram channel you manage. Set confirm to true to disconnect it.',
     inputSchema: { endpointId, ...CommsEndpointDisconnectInputSchema.shape },
     run: (context, input) => withChannelManagement(context, 'clients_write', ({ deps, meta }) => {
       CommsEndpointDisconnectInputSchema.parse({ confirm: input.confirm })
       return disconnectChannel(context.prisma, context.actorContext, endpointId.parse(input.endpointId), {
-        encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null, allowClientsEmail: false,
+        encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null,
       })
     }),
   },

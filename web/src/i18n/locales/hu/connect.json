@@ -48,6 +48,7 @@
       "<strong>Dokumentumok:</strong> tudástereinek olvasása, dokumentumok és spreadsheetek piszkozatainak írása és szerkesztése, valamint kérés egy dokumentum közzétételére.",
       "<strong>Clients:</strong> mindaz, amit a Clients-ben elvégezhet: az ügyfél-postaláda e-mailen, SMS-en, Facebookon, Instagramon és a weboldali csevegésen keresztül, az Outbox, a kapcsolatok és ügyféladatok, az ügyfélmegkeresések, a hírlevelek, az űrlapok, a csatornák, a telefonszámok és a céges e-mail-aláírás. Néhány lépést mindig Ön végez: bejelentkezés a szolgáltató oldalán, jelszó megadása, fizetés, dokumentum nyilvános megosztása és jóváhagyási kártya megválaszolása."
     ],
+    "phoneVerification": "A telefonszámod ellenőrzéséhez nyisd meg az alkalmazástól kapott hivatkozást, és írd be az SMS-kódot a Nessie-ben.",
     "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”."
   },
   "manage": {

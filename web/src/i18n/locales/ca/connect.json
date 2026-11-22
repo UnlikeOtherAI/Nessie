@@ -48,6 +48,7 @@
       "<strong>Documents:</strong> llegir els teus espais de coneixement, redactar i editar documents i spreadsheets, i demanar-te que n'publiquis un.",
       "<strong>Clients:</strong> tot el que pots fer a Clients: la safata d'entrada de clients per correu, SMS, Facebook, Instagram i el xat del lloc web; la Outbox; contactes i fitxes de clients; contactes amb clients; butlletins; formularis; canals; números de telèfon i la signatura de correu de l'empresa. Alguns passos sempre els fas tu: iniciar sessió a la pàgina del proveïdor, escriure una contrasenya, pagar, compartir un document públicament i respondre una targeta d'aprovació."
     ],
+    "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
     "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
   },
   "manage": {

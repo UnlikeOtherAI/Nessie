@@ -19,10 +19,10 @@ export const setChannelReplies = async (
 
 export const disconnectChannel = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, endpointId: string,
-  deps: { encryptionSecret: EncryptionKeyRingInput; client: MetaGraphClient | null; allowClientsEmail: boolean },
+  deps: { encryptionSecret: EncryptionKeyRingInput; client: MetaGraphClient | null },
 ) => {
   const endpoint = await requireManagedChannel(prisma, actor, endpointId)
-  if (deps.allowClientsEmail && endpoint.provider === 'email' && endpoint.grantRequired) {
+  if (endpoint.provider === 'email' && endpoint.grantRequired) {
     const disconnected = await disconnectClientsEmail(prisma, {
       endpointId: endpoint.id, organizationId: endpoint.organizationId,
       teamId: endpoint.teamId, userId: actor.actor.actorId,

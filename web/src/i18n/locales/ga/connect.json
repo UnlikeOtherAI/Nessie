@@ -48,6 +48,7 @@
       "<strong>Doiciméid:</strong> do spásanna eolais a léamh, dréachtaí agus spreadsheets a dhréachtú agus a chur in eagar, agus iarraidh ort ceann a fhoilsiú.",
       "<strong>Clients:</strong> gach rud is féidir leat a dhéanamh i Clients: bosca isteach na gcustaiméirí ar fud ríomhphoist, SMS, Facebook, Instagram agus comhrá suímh ghréasáin; an Outbox; teagmhálaithe agus taifid custaiméirí; teagmháil le custaiméirí; nuachlitreacha; foirmeacha; cainéil; uimhreacha gutháin agus sínithe ríomhphoist na cuideachta. Fanann céimeanna áirithe leat i gcónaí: logáil isteach ar leathanach an tsoláthraí féin, pasfhocal a chlóscríobh, íocaíocht a dhéanamh, doiciméad a roinnt go poiblí agus freagra a thabhairt ar chárta formheasa."
     ],
+    "phoneVerification": "Chun d’uimhir theileafóin a fhíorú, oscail an nasc a thugann an aip duit agus cuir isteach an cód SMS in Nessie.",
     "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
   },
   "manage": {

@@ -529,13 +529,13 @@ A Page already connected to another team must be managed from that team.
 | `clients_read` | `nessie_clients_meta_connect_get` | Reads your session status and the Pages and Instagram accounts found after consent. |
 | `clients_write` | `nessie_clients_meta_connect_complete` | Connects or reconnects the selected accounts in this team and applies the replies setting. |
 | `clients_write` | `nessie_clients_channel_replies_set` | Enables or disables replies on a Meta channel you manage. |
-| `clients_write` | `nessie_clients_channel_disconnect` | Disconnects the channel after confirmation. |
+| `clients_write` | `nessie_clients_channel_disconnect` | Disconnects a Clients-only email, Facebook or Instagram channel you manage after confirmation. |
 | `clients_read` | `nessie_clients_channel_agents_list` | Reads assigned agents and their modes, instructions and question channels. |
 | `clients_read` | `nessie_clients_channel_agent_candidates_list` | Lists the team agents eligible for a role on the channel. |
 | `clients_write` | `nessie_clients_channel_agent_set` | Sets the agent's role, instructions or question channel. Pass `questionChannelId: null` to clear the channel. |
 | `clients_write` | `nessie_clients_channel_agent_remove` | Removes an agent from the channel. |
 | `clients_read` | `nessie_agent_clients_channels_list` | Lists the selected team's channels that a visible agent works on. |
-| `clients_read` | `nessie_clients_channel_activity_list` | Lists agent activity threads on a channel you manage. |
+| `clients_read` | `nessie_clients_channel_activity_list` | Lists agent activity threads on a channel you can see. |
 | `clients_read` | `nessie_clients_channel_activity_get` | Reads the activity room and exact thread selected from the list. |
 
 The agent and activity tools also cover other Clients channel types where

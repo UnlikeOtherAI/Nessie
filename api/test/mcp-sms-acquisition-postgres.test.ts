@@ -126,10 +126,19 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       const fields = { business_name: 'Fixture company' }
       await use('application_draft', { applicationId, revision: (await application()).revision,
         fields, documentIds: [], registeredCountry: 'GB' })
-      const { id: addressId } = await use('application_address_create', {
+      fixture.transport.controls.loseNext = 'address'
+      await use('application_address_create', {
         applicationId, idempotencyKey: randomUUID(), customerName: 'Fixture company',
         street: '1 Example Street', city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB',
-      })
+      }, { refusal: 'ADDRESS_UNCERTAIN' })
+      const address = (await directory()).businesses.find(row => row.id === fixture.application.businessId)?.addresses[0]
+      assert.ok(address?.operationId)
+      assert.equal(address.state, 'uncertain')
+      const { id: addressId, operationId: addressOperation } = address
+      assert.deepEqual(await use('number_operation_recover', { operationId: addressOperation, action: 'reconcile' }),
+        { id: addressId })
+      await use('number_operation_recover', { operationId: addressOperation, action: 'resume' },
+        { refusal: 'RESUME_UNAVAILABLE' })
       const { id: documentId } = await use('application_document_upload', {
         applicationId, revision: (await application()).revision, name: 'Registered address.pdf', kind: 'address',
         contentType: 'application/pdf', contentBase64: pdf, attributes: { address_sids: [addressId] },
@@ -142,9 +151,13 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.deepEqual(uploaded?.attributes.address_sids, [addressId])
       await use('application_draft', { applicationId, revision: 0, fields, documentIds: [documentId] },
         { refusal: 'REVISION_CHANGED' })
+      fixture.transport.controls.loseNext = 'submit'
       const submission = await use('application_submit', { applicationId, revision: (await application()).revision,
         contactEmail: 'legal@example.test', idempotencyKey: randomUUID() })
-      assert.equal(submission.state, 'succeeded')
+      assert.equal(submission.state, 'uncertain')
+      assert.equal((await use('number_operation_recover', {
+        operationId: submission.operationId, action: 'reconcile',
+      })).state, 'succeeded')
       await use('application_refresh', { applicationId })
       const submitted = await application()
       assert.equal(submitted.status, 'pending')
@@ -172,6 +185,8 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.equal(purchase.checkoutUrl, checkoutUrl)
       assert.equal(purchase.state, 'awaiting_payment')
       const operation = { operationId: purchase.operationId }
+      assert.deepEqual(await use('number_operation_recover', { ...operation, action: 'reconcile' }),
+        { state: 'awaiting_payment' })
       const status = await use('payment_status', operation)
       assert.equal(status.paymentState, 'payment_required')
       assert.equal(status.checkoutUrl, checkoutUrl)
@@ -205,8 +220,10 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.ok(!scoped.teams.some(row => row.id === sibling.id))
       assert.ok(scoped.applications.every(row => row.numberId !== fixture.number.id))
       await use('payment_status', { operationId: siblingOperation.id }, { refusal: 'NOT_FOUND' })
+      await use('number_operation_recover', { operationId: siblingOperation.id, action: 'reconcile' }, { refusal: 'NOT_FOUND' })
+      await use('number_operation_recover', { operationId: siblingOperation.id, action: 'resume' }, { refusal: 'NOT_FOUND' })
       assert.deepEqual((await use('team_numbers')).numbers, [])
-      assert.equal(verified.size, 20, 'Every M1 tool was exercised')
+      assert.equal(verified.size, 21, 'Every M1 tool and operation recovery were exercised')
     } finally {
       await prisma.agentAccessCredential.deleteMany({ where: { organizationId: organization.id } })
       await fixture.close()

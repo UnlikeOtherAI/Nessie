@@ -7,6 +7,7 @@ import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
+import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
@@ -86,6 +87,7 @@ export const registerMcpEndpointRoutes = (
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
+  const telephoneVoice = createAgentTelephoneVoice(deps)
 
   // Built once: it constructs the knowledge provider, which registers the
   // indexing and publication hooks. One per request would rebuild those.
@@ -166,6 +168,7 @@ export const registerMcpEndpointRoutes = (
         clients,
         publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
         agents,
+        telephoneVoice,
         sitePages,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),

@@ -48,6 +48,7 @@
       "<strong>Dokumendid:</strong> lugeda oma teadmistealasid, koostada ja muuta dokumente ning spreadsheeteid ning paluda sinult dokumendi avaldamist.",
       "<strong>Kliendid:</strong> kõik, mida saad teha jaotises Kliendid: kliendipostkast e-posti, SMS-i, Facebooki, Instagrami ja veebivestluse kaudu, Outbox, kontaktid ja kliendikirjed, kliendisuhtlus, uudiskirjad, vormid, kanalid, telefoninumbrid ja ettevõtte e-posti allkiri. Mõned sammud jäävad alati sinu enda teha: sisselogimine teenusepakkuja lehel, parooli sisestamine, maksmine, dokumendi avalik jagamine ja kinnituskaardile vastamine."
     ],
+    "phoneVerification": "Telefoninumbri kinnitamiseks ava rakenduse saadetud link ja sisesta SMS-kood Nessies.",
     "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
   },
   "manage": {

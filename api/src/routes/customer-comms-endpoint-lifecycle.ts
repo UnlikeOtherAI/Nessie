@@ -15,9 +15,8 @@ import type { RouteDeps } from './types.js'
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 
 /**
- * A Facebook or Instagram channel's own switches: whether Nessie sends
- * replies, and disconnecting it (docs/plans/2026-09-28-comms/meta-channels.md
- * §7). An email channel's sender follows its handover form instead.
+ * Disconnect an email, Facebook or Instagram channel, or switch replies on a
+ * Meta channel. An email channel's sender follows its handover form.
  */
 export const registerCustomerCommsEndpointLifecycleRoutes = (
   app: FastifyInstance,
@@ -49,7 +48,7 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
     if (!params || !input) return reply
     try {
       return createApiResponse(await disconnectChannel(prisma, actor, params.id, {
-        encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null, allowClientsEmail: true,
+        encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null,
       }))
     } catch (error) {
       return sendCommsChannelError(reply, error)

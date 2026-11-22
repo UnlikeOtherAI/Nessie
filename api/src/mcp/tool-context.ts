@@ -75,6 +75,7 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say agents are unavailable.
    */
   agents?: McpAgentsRuntime | null
+  telephoneVoice?: ReturnType<typeof import('../services/voice/telephony/agent-telephone-voice.js').createAgentTelephoneVoice>
   sitePages?: McpSitePagesRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (
