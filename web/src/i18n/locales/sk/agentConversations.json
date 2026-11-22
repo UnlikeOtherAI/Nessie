@@ -136,10 +136,11 @@
   "results": {
     "title": "Práca s výsledkami v konverzácii",
     "items": [
-      "V zozname tiketov vyberte <strong>Porovnať tikety</strong>. Zoznam môžete filtrovať alebo triediť a označiť tikety do užšieho výberu. Odošlite výber alebo požiadajte agenta o porovnanie priorít. Ak máte oprávnenie, vyberte novú prioritu a uložte ju.",
+      "V zozname tiketov vyberte <strong>Porovnať tikety</strong>. Zoznam môžete filtrovať alebo triediť a označiť tikety do užšieho výberu. Výber môžete zdieľať alebo požiadať agenta o porovnanie priorít vo vlákne, v ktorom bol zoznam tiketov zverejnený. Ak máte oprávnenie, vyberte novú prioritu a uložte ju.",
       "V zadaní Deep Water otvorte <strong>Porovnať plány výskumu</strong>. Prepínajte medzi plánmi a upravujte kapitoly alebo obdobia. Každý plán si zachová svoje úpravy. Spustite zvolený plán alebo požiadajte o iný prístup.",
       "Požiadajte o zoznam dokumentov, e-mailov alebo záznamov CRM. Výberom riadka otvoríte náhľad nad konverzáciou. Zatvorte ho, aby ste sa vrátili na rovnakú stranu, alebo otvorte celý záznam. Vidíte len dostupné položky.",
-      "Otvorte pole na otázku pri výsledku vyhľadávania na webe alebo vyberte obdobie v grafe, ktorý to umožňuje. Ak sa chcete opýtať na interval, vyberte koncové obdobie. Môžete zahrnúť najviac sedem po sebe idúcich období. Napíšte otázku a odošlite ju spolu s výberom do vlákna odpovedí."
+      "Otvorte pole na otázku pri výsledku vyhľadávania na webe alebo vyberte obdobie v grafe, ktorý to umožňuje. Ak sa chcete opýtať na interval, vyberte koncové obdobie. Môžete zahrnúť najviac sedem po sebe idúcich období. Napíšte otázku a odošlite ju spolu s výberom do vlákna odpovedí.",
+      "Otvorenie novej stránky výsledkov vyhľadávania na webe sa účtuje ako jedno vyhľadanie. Keď sa opýtate na výsledok z tejto stránky, Nessie znova overí váš prístup a agent odpovie na základe zvoleného výsledku. Za otázku sa druhé vyhľadanie neúčtuje."
     ]
   },
   "cards": {

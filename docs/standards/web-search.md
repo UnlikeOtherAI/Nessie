@@ -102,11 +102,15 @@ agent's call. That route:
   costs money is still a cost — and answers `402 BUDGET_EXCEEDED` when blocked;
 - answers `503 WEB_SEARCH_UNCONFIGURED` on a deployment with no Ledger, because
   a pager that silently 500s is worse than one that says why;
-- returns exactly the same `WebSearchCard` the tool posts, so a page fetched by
-  a click and a page fetched by an agent are the same object.
+- returns the results for the requested page. When someone pages through a
+  search card in chat, a scoped receipt identifies the page they received.
 
-Each page is cached in the browser under its own key (`webSearchKeys.page`), so
-paging back to a page already read is free rather than a second metered search.
+The browser can show a cached page again without requesting another search.
+Opening a new page calls the provider once. If the reader chooses **Ask about
+this result** on that page, Nessie checks access to the source message again
+and uses the page receipt to resolve the selected result. The agent uses a
+model to answer in the reply thread. Asking about that result adds no second
+provider search charge.
 
 ## Files
 

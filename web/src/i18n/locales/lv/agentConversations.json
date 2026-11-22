@@ -136,10 +136,11 @@
   "results": {
     "title": "Darbs ar rezultātiem sarunā",
     "items": [
-      "Pieteikumu sarakstā izvēlieties <strong>Salīdzināt pieteikumus</strong>. Filtrējiet vai kārtojiet sarakstu un atzīmējiet vajadzīgos pieteikumus. Nosūtiet atlasītos vai lūdziet salīdzināt prioritātes. Ja jums ir atļauja, izvēlieties jaunu prioritāti un saglabājiet to.",
+      "Pieteikumu sarakstā izvēlieties <strong>Salīdzināt pieteikumus</strong>. Filtrējiet vai kārtojiet sarakstu un atzīmējiet vajadzīgos pieteikumus. Kopīgojiet atlasītos pieteikumus vai lūdziet aģentam salīdzināt prioritātes pavedienā, kurā saraksts publicēts. Ja jums ir atļauja, izvēlieties jaunu prioritāti un saglabājiet to.",
       "Deep Water pētījuma aprakstā atveriet <strong>Salīdzināt pētījuma plānus</strong>. Pārslēdzieties starp plāniem un labojiet sadaļas vai datumu diapazonu. Katrā plānā saglabājas tā labojumi. Sāciet izvēlēto plānu vai lūdziet citu pieeju.",
       "Lūdziet dokumentu, e-pasta ziņu vai CRM ierakstu sarakstu. Izvēlieties rindu, lai to apskatītu virs sarunas. Aizveriet priekšskatījumu, lai atgrieztos tajā pašā lapā, vai atveriet pilnu ierakstu. Redzami tikai jums pieejamie ieraksti.",
-      "Atveriet jautājuma lauku pie tīmekļa meklēšanas rezultāta vai izvēlieties periodu diagrammā, kur tas iespējams. Lai jautātu par intervālu, izvēlieties beigu periodu. Var iekļaut līdz septiņiem secīgiem periodiem. Ierakstiet jautājumu un nosūtiet to kopā ar izvēli uz atbilžu pavedienu."
+      "Atveriet jautājuma lauku pie tīmekļa meklēšanas rezultāta vai izvēlieties periodu diagrammā, kur tas iespējams. Lai jautātu par intervālu, izvēlieties beigu periodu. Var iekļaut līdz septiņiem secīgiem periodiem. Ierakstiet jautājumu un nosūtiet to kopā ar izvēli uz atbilžu pavedienu.",
+      "Jaunas tīmekļa meklēšanas rezultātu lapas atvēršana tiek uzskaitīta kā viena maksas meklēšana. Ja jautājat par rezultātu šajā lapā, Nessie vēlreiz pārbauda jūsu piekļuvi un aģents atbild, izmantojot atlasīto rezultātu. Par jautājumu otru meklēšanas maksu nepiemēro."
     ]
   },
   "cards": {

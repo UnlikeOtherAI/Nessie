@@ -136,10 +136,11 @@
   "results": {
     "title": "Trabajar con resultados en la conversación",
     "items": [
-      "En una lista de tickets, elige <strong>Comparar tickets</strong>. Filtra u ordena la lista y marca los tickets que te interesen. Envía la selección para compartirla o pide al agente que compare las prioridades. Si tienes permiso, puedes elegir una prioridad nueva y guardarla.",
+      "En una lista de tickets, elige <strong>Comparar tickets</strong>. Filtra u ordena la lista y marca los tickets que te interesen. Desde la tarjeta, comparte la selección o pide al agente que compare las prioridades en el hilo donde se publicó la lista. Si tienes permiso, puedes elegir una prioridad nueva y guardarla.",
       "En el documento de preparación de Deep Water, abre <strong>Comparar planes de investigación</strong>. Cambia de plan y edita sus capítulos o intervalos de fechas. Cada plan conserva sus cambios. Inicia el que prefieras o pide al planificador que sugiera otro enfoque.",
       "Pide al agente una lista de documentos, correos o registros del CRM. Selecciona una fila para leerla sobre la conversación. Cierra la vista para volver a la misma página de la lista o abre el registro completo. Solo aparecen los elementos a los que tienes acceso.",
-      "Abre el campo de preguntas de un resultado de búsqueda web o selecciona un periodo en un gráfico que ofrezca esa opción. Para preguntar por un intervalo, elige el periodo final. Puedes incluir hasta siete periodos consecutivos. Escribe tu pregunta y envíala al hilo de respuestas junto con tu selección."
+      "Abre el campo de preguntas de un resultado de búsqueda web o selecciona un periodo en un gráfico que ofrezca esa opción. Para preguntar por un intervalo, elige el periodo final. Puedes incluir hasta siete periodos consecutivos. Escribe tu pregunta y envíala al hilo de respuestas junto con tu selección.",
+      "Abrir una página nueva de resultados web consume una búsqueda de pago. Si preguntas por un resultado de esa página, Nessie vuelve a comprobar tu acceso y el agente usa el resultado elegido para responder. No se cobra una segunda búsqueda por esa pregunta."
     ]
   },
   "cards": {

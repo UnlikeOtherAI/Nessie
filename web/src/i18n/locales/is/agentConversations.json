@@ -136,10 +136,11 @@
   "results": {
     "title": "Vinna með niðurstöður í samtali",
     "items": [
-      "Veldu <strong>Bera saman verkbeiðnir</strong> á lista yfir verkbeiðnir. Síaðu eða raðaðu listanum og merktu við þær sem þú vilt velja. Sendu stutta listann eða biddu um samanburð á forgangi. Ef þú hefur heimild geturðu valið nýjan forgang og vistað.",
+      "Veldu <strong>Bera saman verkbeiðnir</strong> á lista yfir verkbeiðnir. Síaðu eða raðaðu listanum og merktu við þær sem þú vilt velja. Deildu listanum eða biddu umboðsmanninn að bera saman forgang í þræðinum þar sem verkbeiðnalistinn birtist. Ef þú hefur heimild geturðu valið nýjan forgang og vistað.",
       "Opnaðu <strong>Bera saman rannsóknaráætlanir</strong> í rannsóknarlýsingu Deep Water. Skiptu á milli áætlana og breyttu köflum eða tímabili. Hver áætlun heldur sínum breytingum. Ræstu valda áætlun eða biddu um aðra nálgun.",
       "Biddu um lista yfir skjöl, tölvupóst eða CRM-færslur. Veldu línu til að lesa hana ofan á samtalinu. Lokaðu forskoðuninni til að fara aftur á sömu síðu eða opnaðu alla færsluna. Þú sérð aðeins það sem þú hefur aðgang að.",
-      "Opnaðu spurningareitinn við leitarniðurstöðu eða veldu tímabil á grafi sem býður upp á það. Veldu lokatímabil til að spyrja um lengra bil. Þú getur valið allt að sjö samfelld tímabil. Skrifaðu spurningu og sendu hana með valinu í svarþráðinn."
+      "Opnaðu spurningareitinn við leitarniðurstöðu eða veldu tímabil á grafi sem býður upp á það. Veldu lokatímabil til að spyrja um lengra bil. Þú getur valið allt að sjö samfelld tímabil. Skrifaðu spurningu og sendu hana með valinu í svarþráðinn.",
+      "Ein greidd leit fer fram þegar þú opnar nýja síðu með vefleitarniðurstöðum. Ef þú spyrð um niðurstöðu á síðunni athugar Nessie aðgang þinn aftur og umboðsmaðurinn notar valda niðurstöðu til að svara. Engin önnur leit er gjaldfærð vegna spurningarinnar."
     ]
   },
   "cards": {

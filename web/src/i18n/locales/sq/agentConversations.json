@@ -136,10 +136,11 @@
   "results": {
     "title": "Puna me rezultatet në bisedë",
     "items": [
-      "Në listën e kërkesave zgjidhni <strong>Krahasoni kërkesat</strong>. Filtroni ose renditni listën dhe shënoni ato që ju interesojnë. Dërgoni përzgjedhjen ose kërkoni krahasimin e përparësive. Nëse keni leje, zgjidhni një përparësi të re dhe ruajeni.",
+      "Në listën e kërkesave zgjidhni <strong>Krahasoni kërkesat</strong>. Filtroni ose renditni listën dhe shënoni ato që ju interesojnë. Ndajeni përzgjedhjen ose kërkojini agjentit t’i krahasojë përparësitë në vargun ku u publikua lista e kërkesave. Nëse keni leje, zgjidhni një përparësi të re dhe ruajeni.",
       "Te përmbledhja e Deep Water hapni <strong>Krahasoni planet e kërkimit</strong>. Kaloni nga një plan në tjetrin dhe ndryshoni seksionet ose periudhën. Çdo plan ruan ndryshimet e veta. Nisni planin e zgjedhur ose kërkoni një qasje tjetër.",
       "Kërkoni listën e dokumenteve, të emaileve ose të regjistrimeve CRM. Zgjidhni një rresht për ta parë mbi bisedë. Mbyllni pamjen për t’u kthyer në të njëjtën faqe ose hapni regjistrimin e plotë. Shihni vetëm elementet ku keni qasje.",
-      "Hapni fushën e pyetjes te një rezultat kërkimi në internet ose zgjidhni periudhën në një grafik që e lejon këtë. Për të pyetur për një interval, zgjidhni periudhën e fundit. Mund të përfshini deri në shtatë periudha radhazi. Shkruani pyetjen dhe dërgojeni bashkë me përzgjedhjen te vargu i përgjigjeve."
+      "Hapni fushën e pyetjes te një rezultat kërkimi në internet ose zgjidhni periudhën në një grafik që e lejon këtë. Për të pyetur për një interval, zgjidhni periudhën e fundit. Mund të përfshini deri në shtatë periudha radhazi. Shkruani pyetjen dhe dërgojeni bashkë me përzgjedhjen te vargu i përgjigjeve.",
+      "Hapja e një faqeje të re me rezultate në internet llogaritet si një kërkim me pagesë. Nëse pyesni për një rezultat nga ajo faqe, Nessie kontrollon sërish qasjen tuaj dhe agjenti përgjigjet duke përdorur rezultatin e zgjedhur. Për pyetjen nuk ka një tarifë të dytë kërkimi."
     ]
   },
   "cards": {

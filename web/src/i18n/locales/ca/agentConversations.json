@@ -136,10 +136,11 @@
   "results": {
     "title": "Treballar amb els resultats a la conversa",
     "items": [
-      "En una llista de tiquets, tria <strong>Compara els tiquets</strong>. Filtra o ordena la llista i marca els que t’interessin. Envia la selecció per compartir-la o demana a l’agent que en compari les prioritats. Si tens permís, tria una prioritat nova i desa-la.",
+      "En una llista de tiquets, tria <strong>Compara els tiquets</strong>. Filtra o ordena la llista i marca els que t’interessin. Des de la targeta, comparteix la selecció o demana a l’agent que compari les prioritats al fil on es va publicar la llista. Si tens permís, tria una prioritat nova i desa-la.",
       "En el resum de Deep Water, obre <strong>Compara els plans de recerca</strong>. Canvia de pla i edita’n les seccions o el període. Cada pla conserva els seus canvis. Inicia el que prefereixis o demana un enfocament diferent.",
       "Demana a l’agent una llista de documents, correus o registres del CRM. Tria una fila per llegir-la sobre la conversa. Tanca la previsualització per tornar a la mateixa pàgina o obre el registre complet. Només veuràs els elements als quals tens accés.",
-      "Obre el camp de preguntes d’un resultat de cerca web o tria un període en un gràfic que ho permeti. Per preguntar per un interval, tria el període final. Hi pots incloure fins a set períodes consecutius. Escriu la pregunta i envia-la al fil de respostes amb la teva selecció."
+      "Obre el camp de preguntes d’un resultat de cerca web o tria un període en un gràfic que ho permeti. Per preguntar per un interval, tria el període final. Hi pots incloure fins a set períodes consecutius. Escriu la pregunta i envia-la al fil de respostes amb la teva selecció.",
+      "Obrir una pàgina nova de resultats web comporta una cerca de pagament. Si preguntes per un resultat d’aquella pàgina, Nessie torna a comprovar el teu accés i l’agent utilitza el resultat triat per respondre. La pregunta no comporta un segon càrrec per cerca."
     ]
   },
   "cards": {

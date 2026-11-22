@@ -136,10 +136,11 @@
   "results": {
     "title": "Praca z wynikami w rozmowie",
     "items": [
-      "Na liście zgłoszeń wybierz <strong>Porównaj zgłoszenia</strong>. Filtruj lub sortuj listę i zaznacz interesujące Cię pozycje. Wyślij wybrane zgłoszenia albo poproś agenta o porównanie priorytetów. Jeśli masz uprawnienia, wybierz nowy priorytet i zapisz go.",
+      "Na liście zgłoszeń wybierz <strong>Porównaj zgłoszenia</strong>. Filtruj lub sortuj listę i zaznacz interesujące Cię pozycje. Udostępnij wybrane zgłoszenia lub poproś agenta o porównanie priorytetów w wątku, w którym opublikowano listę. Jeśli masz uprawnienia, wybierz nowy priorytet i zapisz go.",
       "W opisie badania Deep Water otwórz <strong>Porównaj plany badania</strong>. Przełączaj plany i edytuj ich sekcje lub zakresy dat. Każdy plan zachowuje własne zmiany. Uruchom wybrany plan lub poproś o inne podejście.",
       "Poproś o listę dokumentów, e-maili lub rekordów CRM. Wybierz wiersz, aby otworzyć podgląd nad rozmową. Zamknij go, aby wrócić na tę samą stronę, albo otwórz pełny rekord. Lista pokazuje tylko dostępne Ci pozycje.",
-      "Otwórz pole pytania przy wyniku wyszukiwania w sieci lub wybierz okres na wykresie, jeśli ma taką opcję. Aby zapytać o przedział, wybierz okres końcowy. Możesz uwzględnić do siedmiu kolejnych okresów. Wpisz pytanie i wyślij je wraz z wyborem do wątku odpowiedzi."
+      "Otwórz pole pytania przy wyniku wyszukiwania w sieci lub wybierz okres na wykresie, jeśli ma taką opcję. Aby zapytać o przedział, wybierz okres końcowy. Możesz uwzględnić do siedmiu kolejnych okresów. Wpisz pytanie i wyślij je wraz z wyborem do wątku odpowiedzi.",
+      "Otwarcie nowej strony wyników wyszukiwania w sieci kosztuje tyle co jedno wyszukanie. Gdy zapytasz o wynik z tej strony, Nessie ponownie sprawdzi Twój dostęp, a agent odpowie na podstawie wybranego wyniku. Za to pytanie nie jest naliczana druga opłata za wyszukanie."
     ]
   },
   "cards": {
