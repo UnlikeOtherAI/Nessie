@@ -18,6 +18,11 @@ editing path. Import behaviour and bounds are documented in
 | Wireframe package | `document_package_read` and `document_package_edit` | `nessie_doc_package_read` and `nessie_doc_package_edit` |
 | Uploaded file, of any format | `document_file_read`, `document_file_stage`, `document_file_save` | `nessie_doc_source_read` and `nessie_doc_source_update` |
 
+Use `nessie_doc_file_create` (`documents_write`) to upload a file to a writable
+Documents space. Supply the filename, MIME type and complete base64 content,
+and optionally a folder’s page id. The upload uses the same storage and access
+rules as the Documents uploader.
+
 The page assistant's home is the existing document screen, including a standalone
 document window. Its doorway is that screen's shared Help/Chat action. The same
 source tools work for HTML, Markdown, plain text, PDF, Office documents, images

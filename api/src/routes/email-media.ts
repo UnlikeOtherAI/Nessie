@@ -1,22 +1,17 @@
-import { Readable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { selectedTeamIdOf } from '@nessie/db'
-import { attributionFromActorContext, isEmailPictureMime, recordStorageTransferUsage, safeFetch } from '@nessie/runtime'
+import { isEmailPictureMime, recordStorageTransferUsage, safeFetch } from '@nessie/runtime'
 import { EMAIL_MEDIA_LIMITS, EmailLinkPreviewRequestSchema, EmailLinkPreviewSchema,
   EmailMediaCheckRequestSchema, EmailMediaCheckSchema } from '@nessie/schemas'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { readEmailLinkPreview, readEmailPictureBytes } from '@nessie/team-admin/email-media'
+import { readEmailPictureBytes } from '@nessie/team-admin/email-media'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { checkActorEmailMedia, createApiEmailDocumentLinks,
-  emailMediaPersonForRequest } from '../services/email-media.js'
-import { guardAuthRequest } from './auth-rate-limit.js'
+  emailMediaPersonForRequest, guardEmailMedia, storeEmailLinkPreview } from '../services/email-media.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
-const PREVIEW_RATE = { bucket: 'email-media-link-preview', rule: { max: 20, windowMs: 60_000 } }
-const CHECK_RATE = { bucket: 'email-media-check', rule: { max: 120, windowMs: 60_000 } }
 const ImageParams = z.object({ imageId: z.string().uuid() }).strict()
 
 export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, fetchPreview = safeFetch,
@@ -33,11 +28,11 @@ export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, 
     if (!person) return sendApiError(reply, 403, 'FORBIDDEN', 'A person is required.')
     const input = parseInput(EmailMediaCheckRequestSchema, request.body, reply)
     if (!input) return reply
-    if (!await guardAuthRequest(deps.rateLimiter, CHECK_RATE, request, reply, {
-      accountOnly: true, accountIdentity: `${actor.tenant.organizationId}:${actor.actor.actorId}`, auditContext: actor,
-    })) return reply
+    const rate = await guardEmailMedia(deps.rateLimiter, 'check', actor, request.ip, request.headers['user-agent'])
+    if (!rate.allowed) return sendApiError(reply.header('retry-after', String(rate.retryAfterSeconds)),
+      429, 'RATE_LIMITED', 'Too many requests')
     reply.header('Cache-Control', 'private, no-store')
-    const check = await checkActorEmailMedia(prisma, person, input.body, documentLinks)
+    const check = await checkActorEmailMedia(prisma, actor, input.body, documentLinks)
     return createApiResponse(EmailMediaCheckSchema.parse(check))
   })
 
@@ -48,21 +43,15 @@ export const registerEmailMediaRoutes = (app: FastifyInstance, deps: RouteDeps, 
     if (actor.actionContext.agentCredentialId) return sendApiError(reply, 403, 'FORBIDDEN', 'A person is required.')
     const input = parseInput(EmailLinkPreviewRequestSchema, request.body, reply)
     if (!input) return reply
-    if (!await guardAuthRequest(deps.rateLimiter, PREVIEW_RATE, request, reply, {
-      accountOnly: true, accountIdentity: `${actor.tenant.organizationId}:${actor.actor.actorId}`, auditContext: actor,
-    })) return reply
+    const rate = await guardEmailMedia(deps.rateLimiter, 'preview', actor, request.ip, request.headers['user-agent'])
+    if (!rate.allowed) return sendApiError(reply.header('retry-after', String(rate.retryAfterSeconds)),
+      429, 'RATE_LIMITED', 'Too many requests')
     reply.header('Cache-Control', 'private, no-store')
-    const preview = await readEmailLinkPreview(input.url, fetchPreview)
+    const preview = await storeEmailLinkPreview(fileService, actor, input.url, fetchPreview)
     if (!preview) {
       return sendApiError(reply, 422, 'EMAIL_PICTURE_UNAVAILABLE', 'This link has no usable preview picture.')
     }
-    const organizationId = actor.tenant.organizationId
-    const { attachment } = await fileService.store({
-      attribution: attributionFromActorContext(actor), organizationId, uploaderId: actor.actor.actorId,
-      body: Readable.from([preview.bytes]), mime: preview.mime,
-      filename: `preview.${preview.mime.split('/')[1]}`, scope: { teamId: selectedTeamIdOf(actor.tenant) },
-    })
-    return createApiResponse(EmailLinkPreviewSchema.parse({ attachmentId: attachment.id, title: preview.title }))
+    return createApiResponse(EmailLinkPreviewSchema.parse(preview))
   })
 
   app.get('/api/email-media/images/:imageId', { config: { public: true } }, async (request, reply) => {

@@ -1,5 +1,5 @@
 import { Skeleton } from '../../components/primitives/Skeleton'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,7 @@ import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Switch } from '../../components/primitives/Switch'
+import { parseHashParam, useConsumedHashIntent } from '../../navigation/intent'
 import { TelephoneProfileCalls } from './TelephoneProfileCalls'
 
 const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pendingNumber: z.string().nullable(),
@@ -19,6 +20,7 @@ const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pend
 const Read = Profile.extend({ canVerify: z.boolean() }).strict()
 const Challenge = z.object({ challengeId: z.string().uuid(), expiresAt: z.string() }).strict()
 const path = '/api/voice/telephone/profile'
+const parseTelephoneChallenge = parseHashParam('telephoneChallenge')
 class CodeSendAfterSaveError extends Error {}
 
 /** UOA is the only profile store; verification digits stay in this form and are never placed in Clients. */
@@ -32,6 +34,14 @@ export const TelephoneProfileSection = () => {
   const [numberError, setNumberError] = useState<string>()
   const [codeError, setCodeError] = useState<string>()
   const [challengeId, setChallengeId] = useState<string | null>(null)
+  const linkedChallenge = useConsumedHashIntent('telephoneChallenge', parseTelephoneChallenge)
+  useEffect(() => {
+    const linked = Challenge.shape.challengeId.safeParse(linkedChallenge.value)
+    if (!linked.success) return
+    setChallengeId(linked.data)
+    setCode('')
+    setCodeError(undefined)
+  }, [linkedChallenge])
   const key = ['telephone-profile', me?.context.organizationId, me?.context.teamId]
   const query = useQuery({ enabled: me?.auth.providerType === 'uoa', queryKey: key,
     queryFn: async () => Read.parse(await api.get(path)), retry: false })

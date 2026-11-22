@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv'
 import Fastify from 'fastify'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import { UoaAssuranceUnavailableError, UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { T3_CATALOG_TOOL_OPERATIONS } from '@nessie/schemas/t3-session/catalog'
 
+import { nessieMcpTools } from '../src/mcp/server.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
@@ -123,7 +125,14 @@ const fixture = async (multipleTeams = false) => {
     }, 1)
     return JSON.parse(result.content[0].text) as { code?: string; error?: string }
   }
-  return { app, call, rpc, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
+  const sectionTools = async (arguments_: { section: string } | { tools: string[] }) => {
+    const result = await rpc('tools/call', { name: 'nessie_tool_section_get', arguments: arguments_ })
+    assert.equal(result.isError, false)
+    return JSON.parse(result.content[0].text).tools as {
+      name: string; title: string; effect: string; description: string; inputSchema: Record<string, unknown>
+    }[]
+  }
+  return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
     setScopes: (value: AgentAccessScope[]) => { scopes = value },
     setCustody: (value: typeof custody) => { custody = value } }
 }
@@ -153,8 +162,8 @@ test('MCP tool admission uses instance custody and recovers without reconnecting
 test('production MCP endpoint registers actual finite T3 gateway and rechecks scope and selected team', async t => {
   const f = await fixture(true)
   t.after(() => f.app.close())
-  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string }> }
-  const names = listed.tools.filter(tool => tool.name.startsWith('nessie_t3_session_')).map(tool => tool.name)
+  const tools = await f.sectionTools({ section: 'coding-sessions' })
+  const names = tools.filter(tool => tool.name.startsWith('nessie_t3_session_')).map(tool => tool.name)
   assert.deepEqual(names.sort(), [
     'getArchivedShellSnapshot', 'getOlderSettledThreads', 'getThreadFamily', 'getThreadProjection',
     'getThreadTitles', 'searchThread', 'launchThread',
@@ -191,8 +200,8 @@ test('production MCP launch uses execute scope and retains same-command uncertai
   const f = await fixture(true)
   t.after(() => f.app.close())
   const name = 'nessie_t3_session_rpc_orchestration_launchThread'
-  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
-  assert.equal(listed.tools.find(tool => tool.name === name)?.annotations?.readOnlyHint, false)
+  const tools = await f.sectionTools({ tools: [name] })
+  assert.equal(tools[0]?.effect, 'write')
   const schema = () => f.rpc('tools/call', { name: 'nessie_coding_session_schema_get',
     arguments: { teamId: OTHER, toolName: name.slice('nessie_'.length) } })
   const commandId = 'command:spustit/原文'
@@ -240,10 +249,9 @@ test('production MCP launch uses execute scope and retains same-command uncertai
 test('production MCP catalog registration uses real read service and current scope/team admission', async t => {
   const f = await fixture(true)
   t.after(() => f.app.close())
-  const listed = await f.rpc('tools/list') as { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> }
-  const tools = listed.tools.filter(tool => tool.name.startsWith('nessie_t3_catalog_'))
+  const tools = (await f.sectionTools({ section: 'coding-sessions' })).filter(tool => tool.name.startsWith('nessie_t3_catalog_'))
   assert.deepEqual(tools.map(tool => tool.name).sort(), T3_CATALOG_TOOL_OPERATIONS.map(op => `nessie_${op.name}`).sort())
-  assert.ok(tools.every(tool => tool.annotations?.readOnlyHint === true))
+  assert.ok(tools.every(tool => tool.effect === 'read'))
   const read = () => f.rpc('tools/call', { name: 'nessie_t3_catalog_http_orchestration_shellSnapshot',
     arguments: { teamId: OTHER, query: { executorId: PROJECT, environmentId: 'prostředí/原文' } } })
   for (const scope of [[], ['coding_sessions_execute']] as AgentAccessScope[][]) {
@@ -281,4 +289,68 @@ test('a multi-team MCP call resolves the selected team proof instead of borrowin
   assert.deepEqual(f.upstreamReads, [identityFor(OTHER).teamId])
   assert.equal(f.admitted[0]!.tenant.teamId, OTHER)
   assert.deepEqual(f.admitted[0]!.actionContext.uoaIdentity, identityFor(OTHER))
+})
+
+test('the HTTP endpoint lists six tools and returns selected schemas without entering a team', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const { tools } = await f.rpc('tools/list')
+  assert.deepEqual(tools.map((tool: { name: string }) => tool.name), [
+    'nessie_team_list', 'nessie_tool_section_list', 'nessie_tool_section_get',
+    'nessie_tool_run_read', 'nessie_tool_run_write', 'nessie_tool_run_delete',
+  ])
+  const titles = [...nessieMcpTools(), ...tools].map(tool => tool.title)
+  assert.ok(titles.every(title => /^[A-Z][^_]{2,59}$/.test(title)))
+  assert.equal(new Set(titles).size, titles.length)
+  for (const tool of tools.slice(0, 4)) {
+    assert.match(tool.name, /_(list|get|read)$/)
+    assert.equal(tool.annotations.readOnlyHint, true)
+  }
+  assert.equal(tools[4].annotations.readOnlyHint, false)
+  assert.equal(tools[4].annotations.destructiveHint, false)
+  assert.equal(tools[4].annotations.openWorldHint, true)
+  assert.equal(tools[5].annotations.destructiveHint, true)
+
+  const call = (name: string, args: Record<string, unknown>) =>
+    f.rpc('tools/call', { name, arguments: args })
+  const result = await call('nessie_tool_section_list', {})
+  const { sections } = JSON.parse(result.content[0].text) as {
+    sections: { id: string; title: string; summary: string; tools: { name: string; title: string }[] }[]
+  }
+  assert.deepEqual(sections.map(section => section.id), [
+    'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'website', 'clients-inbox', 'clients-outbox',
+    'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone',
+  ])
+  assert.ok(sections.every(section => section.title && section.summary))
+  const projects = await f.sectionTools({ section: 'projects' })
+  const named = await f.sectionTools({ tools: ['nessie_board_list', 'nessie_label_create'] })
+  assert.deepEqual(named, ['nessie_board_list', 'nessie_label_create'].map(name => projects.find(tool => tool.name === name)))
+  assert.deepEqual(projects.map(({ name, title }) => ({ name, title })), sections[0]!.tools)
+  const validator = new AjvJsonSchemaValidator()
+  const boardList = named[0]!
+  assert.equal(boardList.effect, 'read')
+  assert.ok(boardList.description)
+  const validate = validator.getValidator(boardList.inputSchema)
+  assert.equal(validate({ projectId: PROJECT, teamId: OTHER }).valid, true)
+  assert.equal(validate({ projectId: PROJECT }).valid, false)
+  assert.equal(validate({ projectId: 'plain text', teamId: OTHER }).valid, false)
+  for (const [args, code] of [
+    [{}, 'MCP_TOOL_SELECTION_REQUIRED'],
+    [{ section: 'projects', tools: ['nessie_project_list'] }, 'MCP_TOOL_SELECTION_REQUIRED'],
+    [{ section: 'tables' }, 'MCP_TOOL_SECTION_NOT_FOUND'],
+    [{ tools: ['nessie_missing'] }, 'MCP_TOOL_NOT_FOUND'],
+  ] as const) {
+    const refusal = await call('nessie_tool_section_get', args)
+    assert.equal(refusal.isError, true)
+    assert.equal(JSON.parse(refusal.content[0].text).code, code)
+  }
+  assert.deepEqual(f.custodyReads, [], 'catalogue discovery never reads selected-team data')
+
+  const direct = await call('nessie_board_list', { teamId: OTHER, projectId: PROJECT })
+  const ran = await call('nessie_tool_run_read', {
+    name: 'nessie_board_list', teamId: OTHER, arguments: { projectId: PROJECT },
+  })
+  assert.deepEqual(ran, direct)
+  assert.equal(JSON.parse(direct.content[0].text).error, 'Project not found, or not one this account can reach.')
+  assert.deepEqual(f.admitted.map(context => context.tenant.teamId), [OTHER, OTHER])
 })

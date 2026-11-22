@@ -211,6 +211,21 @@ Public (`CONTACT_FORM_PUBLIC_PATHS`): `GET /api/contact/forms/:id/public` and
 read, the challenge and `post-json` answer any site without credentials; the
 confirm link's token is redacted from request logs.
 
+## MCP
+
+- `clients_read` grants `nessie_contactform_list`, `nessie_contactform_get`
+  (including `embedCode` and `pageUrl`), `nessie_contactform_submission_list`
+  and `nessie_contactform_submission_get`.
+- `clients_write` grants `nessie_contactform_create`, `nessie_contactform_update`,
+  `nessie_contactform_delete`, `nessie_contactform_submission_acknowledge`
+  and `nessie_contactform_submission_delete`. Forms fill consent-required
+  lists. Deleting a submission keeps the CRM record and its list membership.
+
+To change fields, read the form and send the complete ordered array in
+`changes.fields`. Enter challenge keys in Clients › Newsletter › Settings.
+If the keys are missing when a tool enables a challenge, its refusal includes
+`challengeSetupUrl` for the person to open.
+
 ## Verification
 
 `test:contact-forms` through Turbo with `DATABASE_URL` exported, on

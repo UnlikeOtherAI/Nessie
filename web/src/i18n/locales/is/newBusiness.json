@@ -6,13 +6,25 @@
       "Sölufólkið þitt lokar samningnum."
     ],
     "cta": "Hafðu samband",
-    "how": "Sjáðu hvernig þetta virkar",
-    "proof": "Við sjáum nú þegar um B2B-sölu með þessum hætti fyrir eina af stærstu bílasamsteypum Evrópu."
+    "how": "Sjáðu hvernig þetta virkar"
   },
   "why": {
     "kicker": "Af hverju þetta virkar",
     "title": "Það sem ekkert söluteymi hefur tíma til að sinna.",
     "text": "Góður sölumaður getur fylgst almennilega með nokkrum tugum kaupenda. Umboðsmennirnir okkar fylgjast með þeim öllum, á hverjum degi, og gleyma aldrei að svara.",
+    "chart": {
+      "person": {
+        "title": "Einn sölumaður",
+        "text": "Nokkrir tugir kaupenda, fylgst almennilega með"
+      },
+      "agents": {
+        "title": "Umboðsmennirnir okkar",
+        "text": "Hver kaupandi, á hverjum degi"
+      },
+      "followed": "Sinnt",
+      "missed": "Ekki sinnt",
+      "note": "Hver punktur er einn kaupandi á markaðnum þínum."
+    },
     "points": {
       "tenders": {
         "title": "Hvert útboð, daginn sem það birtist",
@@ -34,22 +46,27 @@
     "text": "Umboðsmaður er gervigreindarsölumaður með eigið netfang og símanúmer. Við setjum umboðsmennina upp og rekum þá með söluteyminu þínu.",
     "steps": [
       {
+        "stage": "Allur markaðurinn þinn",
         "title": "Þú nefnir markaðinn",
         "text": "Segðu okkur hvað þú selur og hver kaupir það. Saman veljum við löndin, kaupendurna og útboðsgáttirnar sem fylgst er með."
       },
       {
+        "stage": "Allt nýtt, á hverjum degi",
         "title": "Umboðsmennirnir fylgjast með",
         "text": "Á hverjum degi lesa þeir ný útboð, fyrirspurnir og fréttir frá hverjum kaupanda á listanum þínum."
       },
       {
+        "stage": "Tækifærin sem passa",
         "title": "Þeir finna leiðina inn",
         "text": "Fyrir hvert tækifæri kanna þeir hver ákveður, hvað var keypt áður og hvaða nálgun er líklegust til að fá svar."
       },
       {
+        "stage": "Kaupendur í samtali",
         "title": "Þeir hafa samband",
         "text": "Með tölvupósti, textaskilaboðum og á samfélagsmiðlum, með skilaboðum sem þú hefur samþykkt. Öllum svörum er svarað og þegar enginn svarar skrifa þeir aftur."
       },
       {
+        "stage": "Fundur í dagatalinu þínu",
         "title": "Þú færð fundinn",
         "text": "Þegar kaupandi er tilbúinn að ræða málin bókar umboðsmaðurinn fund með sölufólkinu þínu og skrifar samantektina."
       }
@@ -103,7 +120,30 @@
           "text": "Afhendingarferilinn þinn og tvo viðskiptavini sem hún getur hringt í."
         }
       ],
+      "contact": "Tengiliður",
+      "files": {
+        "title": "Tilbúið fyrir þig",
+        "spec": "Þeirra kröfulýsing fyrir pöntun næsta árs",
+        "quote": "Verðtilboðsdrög, tilbúin til yfirferðar hjá þér",
+        "thread": "Allt samtalið til þessa",
+        "invite": "Dagatalsboð"
+      },
       "source": "Skrifað af umboðsmanninum út frá öllu samtalinu og eigin rannsókn."
+    },
+    "timeline": {
+      "title": "Hvernig sölutækifærið hitnaði",
+      "span": "Þrjár vikur",
+      "weeks": [
+        "Vika 1",
+        "Vika 2",
+        "Vika 3"
+      ],
+      "legend": {
+        "email": "Tölvupóstur frá umboðsmanni",
+        "text": "Textaskilaboð frá umboðsmanni",
+        "reply": "Svar frá kaupanda",
+        "meeting": "Fundur bókaður"
+      }
     },
     "after": "Sölufólkið þitt sinnir því sem aðeins manneskja getur gert: fundinum."
   },

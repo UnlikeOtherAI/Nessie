@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import test from 'node:test'
 import { englishCopy } from './support/catalogs'
-import { footerColumns, navItems, suiteBand } from '../src/home/content'
+import { footerColumns, footerFeature, navItems, suiteBand } from '../src/home/content'
 import { industryIcon, industryPath, suiteHref } from '../src/industries'
 import { industriesFrom } from '../src/industries/copy'
 import { pages } from '../src/pages/registry'
@@ -16,6 +16,7 @@ const reachable = (href: string) => {
   const path = sitePath(href)
   return path === '' || path === '/' || paths.has(path)
 }
+const footerHrefs: string[] = [footerFeature.href, ...footerColumns.flatMap((column) => column.links.map((link) => link.href))]
 
 test('every industry is a wide page of the site with an icon file', () => {
   const ids = new Set<string>()
@@ -43,10 +44,8 @@ test('every suite chip, suite card, menu entry and footer link opens a page that
     assert.ok(reachable(item.href), item.href)
     for (const entry of 'items' in item ? item.items : []) assert.ok(reachable(entry.href), entry.href)
   }
-  for (const column of footerColumns) {
-    for (const link of column.links) {
-      if (!link.href.startsWith('http')) assert.ok(reachable(link.href), link.href)
-    }
+  for (const href of footerHrefs) {
+    if (!href.startsWith('http')) assert.ok(reachable(href), href)
   }
 })
 
@@ -56,6 +55,6 @@ test('the product pages are in the Solutions menu and the footer', () => {
   for (const path of ['/new-business', '/sales', '/crm', '/employees', '/browsers']) {
     assert.ok(paths.has(path), path)
     assert.ok(solutions.items.some((entry) => entry.href === path), `${path} in the Solutions menu`)
-    assert.ok(footerColumns.some((column) => column.links.some((link) => link.href === path)), `${path} in the footer`)
+    assert.ok(footerHrefs.includes(path), `${path} in the footer`)
   }
 })

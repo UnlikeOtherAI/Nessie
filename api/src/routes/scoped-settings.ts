@@ -8,15 +8,12 @@ import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   lockExplanation,
   resolveScopedSetting,
-  resolveScopedSettings,
   SCOPED_SETTING_ERROR_CODES,
-  ScopedSettingError,
   type SettingScope,
 } from '@nessie/runtime'
 
 import {
   DOCUMENT_PUBLIC_LINKS_SETTING_KEY,
-  DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING,
   DocumentPublicLinksSettingSchema,
   isAdminRole,
   MODEL_HOSTING_REGIONS_SETTING_KEY,
@@ -41,7 +38,9 @@ import {
   WriteScopedSettingBodySchema,
 } from '../contracts/scoped-settings.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { writeAuditedScopedSetting } from '../services/scoped-setting-write.js'
+import {
+  documentSharingSettingRefusal, isTeamInOrganization, readScopedSettingViews, writeScopedSettingView,
+} from '../services/scoped-setting-management.js'
 import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { RouteDeps } from './types.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
@@ -79,20 +78,6 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
  * so the surface can grey the control and say why instead of offering an edit
  * the write below would refuse.
  */
-
-const isTeamInOrganization = async (
-  prisma: RouteDeps['prisma'],
-  organizationId: string,
-  teamId: string,
-): Promise<boolean> => {
-  // Teams carry no organization_id of their own; tenancy runs through their
-  // project, so this is where the FK cannot help and the check must be made.
-  const team = await prisma.team.findFirst({
-    where: { id: teamId, project: { organizationId } },
-    select: { id: true },
-  })
-  return team !== null
-}
 
 /**
  * The team level of a personal cascade, verified.
@@ -179,6 +164,13 @@ export const registerScopedSettingsRoutes = (
     const userId = actorContext.actor.actorId
     if (keys.includes(DOCUMENT_PUBLIC_LINKS_SETTING_KEY) && scope !== 'organization' && scope !== 'team') {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'Document links are set for the organisation or the selected team.')
+      return false
+    }
+    if (keys.length === 1 && keys[0] === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
+      && (scope === 'organization' || scope === 'team')) {
+      const refusal = await documentSharingSettingRefusal(prisma, actorContext, rosterDeps, scope, teamId)
+      if (!refusal) return true
+      sendApiError(reply, refusal.status, refusal.code, refusal.error)
       return false
     }
     const policyOnly = keys.length === 1 && keys.some(isAdminAuthoredScopedSettingKey)
@@ -296,28 +288,12 @@ export const registerScopedSettingsRoutes = (
       ? await memberTeamId(prisma, organizationId, resolvedUserId, query.teamId)
       : scope === 'organization' && keys.some(isAdminAuthoredScopedSettingKey) ? null : query.teamId ?? null
 
-    const resolved = await resolveScopedSettings(prisma, {
+    const result = await readScopedSettingViews(prisma, {
       organizationId,
       teamId,
       userId: scope === 'user' ? resolvedUserId : null,
-    }, keys)
-
-    return createApiResponse(
-      ResolvedSettingListSchema.parse({
-        settings: keys.map((key) => {
-          const setting = resolved.get(key) ?? {
-            key, lockedAtScope: null, setAtScope: null, value: null,
-          }
-          return {
-            ...setting,
-            value: key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
-              ? setting.value ?? DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING : setting.value,
-            canEdit: !isLockedAbove(setting, scope),
-            lockedHere: setting.lockedAtScope === scope,
-          }
-        }),
-      }),
-    )
+    }, keys, scope)
+    return createApiResponse(ResolvedSettingListSchema.parse(result))
   })
 
   app.put('/api/settings/scoped/:key', async (request, reply) => {
@@ -427,35 +403,19 @@ export const registerScopedSettingsRoutes = (
       }
     }
 
-    try {
-      // The write and its audit record, in the one function every writer for a person calls.
-      const resolved = await writeAuditedScopedSetting(prisma, actorContext, {
-        key,
-        locked: body.locked,
-        scope: body.scope,
-        teamId: body.teamId ?? null,
-        userId: body.scope === 'user'
-          ? (isAdminAuthoredScopedSettingKey(key) ? body.userId ?? null : userId)
-          : null,
-        value: body.value,
-      })
-      return createApiResponse(
-        ResolvedSettingListSchema.parse({
-          settings: [{
-            ...resolved,
-            value: key === DOCUMENT_PUBLIC_LINKS_SETTING_KEY
-              ? resolved.value ?? DEFAULT_DOCUMENT_PUBLIC_LINKS_SETTING : resolved.value,
-            canEdit: !isLockedAbove(resolved, body.scope),
-            lockedHere: resolved.lockedAtScope === body.scope,
-          }],
-        }),
-      )
-    } catch (error) {
-      if (error instanceof ScopedSettingError) {
-        sendApiError(reply, 409, error.code, error.message)
-        return reply
-      }
-      throw error
-    }
+    const result = await writeScopedSettingView(prisma, actorContext, {
+      key,
+      locked: body.locked,
+      organizationId,
+      scope: body.scope,
+      teamId: body.teamId ?? null,
+      updatedByUserId: userId,
+      userId: body.scope === 'user'
+        ? (isAdminAuthoredScopedSettingKey(key) ? body.userId ?? null : userId)
+        : null,
+      value: (body.value ?? null) as never,
+    })
+    if ('code' in result) return sendApiError(reply, result.status, result.code, result.error)
+    return createApiResponse(ResolvedSettingListSchema.parse(result))
   })
 }

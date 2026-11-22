@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { buildNessieMcpServer } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import { createCrmNativeDecisions } from '../src/services/comms/crm-records/native-decisions.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { actorFor, routeApp, seedParkedDeepCrmApproval, withDeepCrmSeed } from './deepcrm-postgres-fixture.js'
@@ -37,8 +37,7 @@ withDeepCrmSeed('public MCP native CRM decisions preserve exact human, role and 
     return JSON.parse((result.content as { text: string }[])[0]!.text)
   }
   try {
-    const listed = await client.listTools()
-    assert.ok(listed.tools.some(tool => tool.name === 'nessie_clients_crm_decision_answer'))
+    assert.ok(nessieMcpTools().some(tool => tool.name === 'nessie_clients_crm_decision_answer'))
     const own = await call('get', { decisionId: confirmation.approval.id })
     assert.equal(own.action, 'deepcrm.tool.continue')
     assert.ok(!JSON.stringify(own).includes('requestState'), 'native continuation stays server-only')

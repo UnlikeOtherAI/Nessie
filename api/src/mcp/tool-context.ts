@@ -13,7 +13,7 @@ import type {
   FileService,
   PgRealtimeTransport,
 } from '@nessie/runtime'
-import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
+import type { AuthorizedActionContext, NewsletterSignupOrigins, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
 import type { McpAgentsRuntime } from './agents-runtime.js'
 import type { McpCalendarRuntime } from './calendar-runtime.js'
@@ -51,13 +51,17 @@ export type McpToolContext = {
     agents: { id: string; name: string }[]
   }>
   personDisplays?: LivePersonDisplayResolver
+  adminOrigin?: string | null
   actorContext: AuthorizedActionContext
+  requestMetadata?: { ip: string; userAgent?: string }
   /**
    * The deployment at-rest key ring. Task mutations build their board-source
    * write-back collaborator from it so provider credentials stay separate from
    * signing material.
    */
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaOrgRequestDeps['assuranceResolver']
+  auditRequest?: { ipAddress: string; userAgent?: string | undefined }
   /** Same admitted gateway as the session routes. Absent until that owner is integrated. */
   codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway
   encryptionKeyRing: EncryptionKeyRingInput
@@ -66,11 +70,13 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say Clients is unavailable.
    */
   clients?: McpClientsRuntime | null
+  publicFormOrigins?: NewsletterSignupOrigins
   /**
    * What the agent tools are built with (`McpAgentsRuntime`). Optional for
    * partial test contexts; absent, those tools say agents are unavailable.
    */
   agents?: McpAgentsRuntime | null
+  telephoneVoice?: ReturnType<typeof import('../services/voice/telephony/agent-telephone-voice.js').createAgentTelephoneVoice>
   sitePages?: McpSitePagesRuntime | null
   /**
    * What the calendar tools are built with (`McpCalendarRuntime`). Optional for
@@ -82,7 +88,7 @@ export type McpToolContext = {
     prisma: PrismaClient,
     actorContext: AuthorizedActionContext,
     resourceType: 'knowledge_page' | 'knowledge_space',
-    action: 'view' | 'read' | 'create' | 'edit' | 'approve',
+    action: 'view' | 'read' | 'search' | 'create' | 'edit' | 'approve',
   ) => Promise<{ allowed: boolean; reasonCode: string }>
   /**
    * The process's one file service — the chokepoint every stored byte goes
@@ -104,6 +110,8 @@ export type McpToolContext = {
    */
   knowledge: KnowledgeAccess | null
   prisma: PrismaClient
+  /** The API origin from the HTTP origin policy, for provider callbacks and website chat embeds. */
+  publicOrigin?: string
   /**
    * The realtime hub the routes publish through, so a comment an agent adds
    * refreshes an open ticket dialog exactly as a person's does. Optional for
@@ -159,6 +167,7 @@ export type KnowledgeAccess = {
   filterReadablePages: (
     viewer: SpaceViewer,
     pages: readonly KnowledgePageRecord[],
+    publishedProjection?: boolean,
   ) => Promise<KnowledgePageRecord[]>
   provider: KnowledgeProvider
 }
@@ -174,6 +183,14 @@ export type KnowledgeAccess = {
  * keeps history; `delete` removes something a person may not get back.
  */
 export type McpToolEffect = 'read' | 'write' | 'delete'
+
+/** A tool's bounded image with the metadata that accompanies it. */
+export class McpImageResult {
+  constructor(
+    readonly metadata: Record<string, unknown>,
+    readonly image: { type: 'image'; data: string; mimeType: string },
+  ) {}
+}
 
 export type McpToolDefinition = {
   /** A bounded canonical result whose error/receipt semantics survive the MCP adapter. */

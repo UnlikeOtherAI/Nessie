@@ -6,13 +6,25 @@
       "In-nies tal-bejgħ tiegħek jagħlqu l-ftehim."
     ],
     "cta": "Kellimna",
-    "how": "Ara kif taħdem",
-    "proof": "Hekk diġà nmexxu l-bejgħ B2B għal waħda mill-ikbar gruppi tal-karozzi fl-Ewropa."
+    "how": "Ara kif taħdem"
   },
   "why": {
     "kicker": "Għaliex taħdem",
     "title": "Dak li l-ebda tim tal-bejgħ m’għandu ħin biżżejjed għalih.",
     "text": "Bejjiegħ tajjeb jista’ jsegwi sew ftit tużżani ta’ xerrejja. L-aġenti tagħna jsegwuhom kollha, kuljum, u qatt ma jinsew iweġbu.",
+    "chart": {
+      "person": {
+        "title": "Bejjiegħ wieħed",
+        "text": "Ftit tużżani ta’ xerrejja, segwiti sew"
+      },
+      "agents": {
+        "title": "L-aġenti tagħna",
+        "text": "Kull xerrej, kuljum"
+      },
+      "followed": "Segwit",
+      "missed": "Mhux segwit",
+      "note": "Kull tikka hija xerrej wieħed fis-suq tiegħek."
+    },
     "points": {
       "tenders": {
         "title": "Kull tender, fil-jum li jiġi ppubblikat",
@@ -34,22 +46,27 @@
     "text": "Aġent huwa bejjiegħ tal-IA bl-indirizz tal-email u in-numru tat-telefon tiegħu. Aħna nistabbilixxu l-aġenti u nmexxuhom mat-tim tal-bejgħ tiegħek.",
     "steps": [
       {
+        "stage": "Is-suq kollu tiegħek",
         "title": "Int tgħid liema suq",
         "text": "Għidilna x’tbigħ u min jixtri. Flimkien nagħżlu l-pajjiżi, ix-xerrejja u l-portali tat-tenders li se jiġu osservati."
       },
       {
+        "stage": "Kull ħaġa ġdida, kuljum",
         "title": "L-aġenti josservawh",
         "text": "Kuljum jaqraw it-tenders il-ġodda, it-talbiet u l-aħbarijiet minn kull xerrej fil-lista tiegħek."
       },
       {
+        "stage": "L-opportunitajiet li jaqblu",
         "title": "Isibu t-triq",
         "text": "Għal kull opportunità jaraw min jiddeċiedi, x’inxtara qabel u liema approċċ x’aktarx jieħu tweġiba."
       },
       {
+        "stage": "Xerrejja f’konversazzjoni",
         "title": "Jagħmlu kuntatt",
         "text": "B’email, SMS u midja soċjali, billi jibdew b’messaġġ li int approvajt. Kull tweġiba tiġi mwieġba u meta ħadd ma jwieġeb, jerġgħu jiktbu."
       },
       {
+        "stage": "Laqgħa fil-kalendarju tiegħek",
         "title": "Int tieħu l-laqgħa",
         "text": "Meta xerrej ikun lest jitkellem, l-aġent jirranġa l-laqgħa mal-bejjiegħ tiegħek u jikteb il-brief."
       }
@@ -103,7 +120,30 @@
           "text": "Ir-rekord tal-konsenji tiegħek u żewġ klijenti li tista’ ċċempel."
         }
       ],
+      "contact": "Kuntatt",
+      "files": {
+        "title": "Lest għalik",
+        "spec": "L-ispeċifikazzjoni tagħhom għall-ordni tas-sena d-diehla",
+        "quote": "Abbozz tal-prezz, lest biex tiċċekkjah",
+        "thread": "Il-konversazzjoni kollha s’issa",
+        "invite": "Stedina tal-kalendarju"
+      },
       "source": "Miktub mill-aġent abbażi tal-konversazzjoni kollha u r-riċerka tiegħu stess."
+    },
+    "timeline": {
+      "title": "Kif il-lead sar sħun",
+      "span": "Tliet ġimgħat",
+      "weeks": [
+        "Ġimgħa 1",
+        "Ġimgħa 2",
+        "Ġimgħa 3"
+      ],
+      "legend": {
+        "email": "Email mill-aġent",
+        "text": "SMS mill-aġent",
+        "reply": "Tweġiba mix-xerrej",
+        "meeting": "Laqgħa ibbukkjata"
+      }
     },
     "after": "Il-bejjiegħ tiegħek jagħmel il-parti li tista’ ssir biss minn persuna: il-laqgħa."
   },

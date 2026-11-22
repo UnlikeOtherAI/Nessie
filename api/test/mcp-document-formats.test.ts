@@ -80,6 +80,7 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
         kind: 'file', title: filename!, attachmentId: stored.attachment.id,
         createdBy: userId, authorId: userId, authorType: 'user' })
       const read = await call('nessie_doc_source_read', { pageId: page.id, limit: 4 })
+      assert.equal(read.attachmentId, stored.attachment.id)
       assert.equal(read.versionId, page.latestVersion!.id)
       assert.deepEqual(Buffer.from(read.contentBase64 as string, 'base64'), Buffer.from(initial!, 'utf8').subarray(0, 4))
       assert.deepEqual(readRanges.at(-1), { start: 0, end: 3 })
@@ -96,6 +97,7 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       const version = update.version as { id: string; attachmentId: string }
       createdAttachments.push(version.attachmentId)
       const after = await call('nessie_doc_source_read', { pageId: page.id })
+      assert.equal(after.attachmentId, version.attachmentId)
       assert.equal(Buffer.from(after.contentBase64 as string, 'base64').toString('utf8'), edited)
       const conflict = await call('nessie_doc_source_update', { pageId: page.id, baseVersionId: read.versionId,
         contentBase64: Buffer.from('stale').toString('base64') })
@@ -106,6 +108,7 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       assert.equal(savedAttachment?.filename, filename)
       assert.equal(savedAttachment?.mime, mime)
       const discovered = await call('nessie_doc_get', { pageId: page.id })
+      assert.equal(discovered.attachmentId, version.attachmentId)
       assert.deepEqual(discovered.editingTools, ['nessie_doc_source_read', 'nessie_doc_source_update'])
       const old = await fileService.openStream(stored.attachment.id, organizationId)
       assert.ok(old, 'The previous version remains available')

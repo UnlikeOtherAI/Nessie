@@ -231,6 +231,7 @@
     "test:e2e:comms-unreplied": "node e2e/comms/unreplied-inbox.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",
     "test:e2e:comms-saved-replies": "node e2e/comms/saved-replies-run.mjs",
+    "test:e2e:comms-message-menu": "node e2e/comms/message-menu.mjs",
     "test:e2e:website-chat": "node e2e/website-chat/run.mjs",
     "test:e2e:sales-agent": "node e2e/sales-agent/run.mjs",
     "test:e2e:clients-services": "node e2e/clients-services/run.mjs",

@@ -1,35 +1,22 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance } from 'fastify'
 import {
   CommsEndpointDisconnectInputSchema,
   CommsEndpointRepliesInputSchema,
 } from '@nessie/schemas'
-import {
-  CommsMetaConnectionError,
-  disconnectClientsEmail,
-  disconnectCommsMetaEndpoint,
-  setCommsMetaEndpointReplies,
-} from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
+import { createApiResponse, parseInput } from '../lib/api.js'
+import { disconnectChannel, setChannelReplies } from '../services/comms/channel-lifecycle.js'
+import { sendCommsChannelError } from './comms/channel-error.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 
-const refused = (reply: FastifyReply, error: unknown) => {
-  if (error instanceof CommsMetaConnectionError) {
-    return sendApiError(reply, error.status, error.code, error.message)
-  }
-  throw error
-}
-
 /**
- * A Facebook or Instagram channel's own switches: whether Nessie sends
- * replies, and disconnecting it (docs/plans/2026-09-28-comms/meta-channels.md
- * §7). An email channel's sender follows its handover form instead.
+ * Disconnect an email, Facebook or Instagram channel, or switch replies on a
+ * Meta channel. An email channel's sender follows its handover form.
  */
 export const registerCustomerCommsEndpointLifecycleRoutes = (
   app: FastifyInstance,
@@ -45,18 +32,10 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const input = parseInput(CommsEndpointRepliesInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const endpoint = await findManagedCommsEndpoint(prisma, actor, params.id)
-    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     try {
-      const { status } = await setCommsMetaEndpointReplies(prisma, {
-        organizationId: actor.tenant.organizationId,
-        endpointId: endpoint.id,
-        enabled: input.enabled,
-        actorUserId: actor.actor.actorId,
-      })
-      return createApiResponse({ repliesEnabled: status === 'active', status })
+      return createApiResponse(await setChannelReplies(prisma, actor, params.id, input.enabled))
     } catch (error) {
-      return refused(reply, error)
+      return sendCommsChannelError(reply, error)
     }
   })
 
@@ -67,25 +46,12 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const input = parseInput(CommsEndpointDisconnectInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const endpoint = await findManagedCommsEndpoint(prisma, actor, params.id)
-    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    if (endpoint.provider === 'email' && endpoint.grantRequired) {
-      const disconnected = await disconnectClientsEmail(prisma, {
-        endpointId: endpoint.id, organizationId: endpoint.organizationId,
-        teamId: endpoint.teamId, userId: actor.actor.actorId,
-      })
-      return disconnected ? createApiResponse({ disconnected: true })
-        : sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    }
     try {
-      await disconnectCommsMetaEndpoint(prisma, {
-        organizationId: actor.tenant.organizationId,
-        endpointId: endpoint.id,
-        actorUserId: actor.actor.actorId,
-      }, { encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null })
-      return createApiResponse({ disconnected: true })
+      return createApiResponse(await disconnectChannel(prisma, actor, params.id, {
+        encryptionSecret: deps.encryptionKeyRing, client: meta?.client ?? null,
+      }))
     } catch (error) {
-      return refused(reply, error)
+      return sendCommsChannelError(reply, error)
     }
   })
 }

@@ -1,6 +1,12 @@
-import { CommsAgentModeSchema, CommsAgentInstructionsSchema } from '@nessie/schemas'
+import {
+  CommsEndpointAgentInputSchema, CommsAccountActivitySchema, CommsActivityHistorySchema, PaginationParamsSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
+import { listCommsActivityHistory } from '../../services/comms/activity-history.js'
+import { loadCommsAccountActivity } from '../../services/comms/account-activity.js'
+import { CommsChannelError } from '../../services/comms/channel-error.js'
+import { endpointId } from './clients-channels.js'
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
 import type { CommsEndpointAgentAccess } from '../../services/comms/endpoint-agent-access.js'
 import { requireScope } from '../scopes.js'
@@ -15,7 +21,6 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
  * channels are read inside the selected team by anyone who may see it.
  */
 
-const endpointId = z.string().uuid().describe('A channel id from nessie_clients_channel_list.')
 const agentId = z.string().uuid().describe('A team agent id.')
 
 const withAgents = async <T>(context: McpToolContext, required: 'clients_read' | 'clients_write',
@@ -46,24 +51,62 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
       access.list(context.actorContext, endpointId.parse(input.endpointId))),
   },
   {
+    name: 'nessie_clients_channel_agent_candidates_list', title: 'List candidates for channel agents', effect: 'read',
+    description: 'List team agents eligible for a role on a Clients channel you manage.',
+    inputSchema: { endpointId },
+    run: (context, input) => withAgents(context, 'clients_read', (access) =>
+      access.candidates(context.actorContext, endpointId.parse(input.endpointId))),
+  },
+  {
+    name: 'nessie_clients_channel_activity_list', title: 'List channel agent activity', effect: 'read',
+    description: 'List agent activity threads on a Clients channel you can see. Use nessie_clients_channel_activity_get to open one.',
+    inputSchema: { endpointId, ...PaginationParamsSchema.shape },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      const { endpointId: id, ...query } = input
+      return clientsCall(async () => {
+        const result = await listCommsActivityHistory(context.prisma, context.actorContext, endpointId.parse(id),
+          PaginationParamsSchema.parse(query))
+        if (!result) throw new CommsChannelError(404, 'NOT_FOUND', 'Account activity not found')
+        return { ...CommsActivityHistorySchema.parse(result.data), meta: result.meta }
+      })
+    },
+  },
+  {
+    name: 'nessie_clients_channel_activity_get', title: 'Read channel agent activity', effect: 'read',
+    description: 'Read the activity room and exact thread from nessie_clients_channel_activity_list on a channel you can see.',
+    inputSchema: { endpointId, threadId: z.string().uuid() },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      return clientsCall(async () => {
+        const result = await loadCommsAccountActivity(context.prisma, context.actorContext,
+          endpointId.parse(input.endpointId), z.string().uuid().parse(input.threadId))
+        if (!result) throw new CommsChannelError(404, 'NOT_FOUND', 'Account activity not found')
+        return CommsAccountActivitySchema.parse(result)
+      })
+    },
+  },
+  {
     name: 'nessie_clients_channel_agent_set', title: 'Set a channel\'s agent', effect: 'write',
     description: 'Add an agent to a Clients channel you manage, or change its role or its instructions there. '
       + 'Roles: read reads the channel and never answers, on_request helps when asked, draft drafts each reply for a person to approve, auto replies on '
       + 'its own; one agent per channel may draft or reply. Omit instructions to keep them; an empty string '
-      + 'removes them.',
+      + 'removes them. On a shared email channel, set questionChannelId to a project channel the agent belongs to, '
+      + 'or null to clear it.',
     inputSchema: {
       endpointId,
       agentId,
-      mode: CommsAgentModeSchema,
-      instructions: CommsAgentInstructionsSchema.optional()
+      ...CommsEndpointAgentInputSchema.shape,
+      instructions: CommsEndpointAgentInputSchema.shape.instructions
         .describe('What the team tells this agent about this channel, up to 4,000 characters.'),
+      questionChannelId: CommsEndpointAgentInputSchema.shape.questionChannelId
+        .describe('A project channel the agent belongs to. Pass null to clear it.'),
     },
-    run: (context, input) => withAgents(context, 'clients_write', (access) =>
-      access.set(context.actorContext, endpointId.parse(input.endpointId), agentId.parse(input.agentId), {
-        mode: CommsAgentModeSchema.parse(input.mode),
-        ...(input.instructions !== undefined
-          ? { instructions: CommsAgentInstructionsSchema.parse(input.instructions) } : {}),
-      })),
+    run: (context, input) => withAgents(context, 'clients_write', (access) => {
+      const { endpointId: channel, agentId: agent, ...settings } = input
+      return access.set(context.actorContext, endpointId.parse(channel), agentId.parse(agent),
+        CommsEndpointAgentInputSchema.parse(settings))
+    }),
   },
   {
     name: 'nessie_clients_channel_agent_remove', title: 'Remove a channel\'s agent', effect: 'delete',

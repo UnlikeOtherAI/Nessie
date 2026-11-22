@@ -6,13 +6,25 @@
       "Vaši obchodníci uzavrú obchod."
     ],
     "cta": "Ozvite sa nám",
-    "how": "Ako to funguje",
-    "proof": "Takto už vedieme B2B predaj pre jednu z najväčších európskych automobilových skupín."
+    "how": "Ako to funguje"
   },
   "why": {
     "kicker": "Prečo to funguje",
     "title": "Na čo nemá žiadny obchodný tím dosť času.",
     "text": "Dobrý obchodník dokáže poriadne sledovať niekoľko desiatok kupujúcich. Naši agenti sledujú všetkých, každý deň, a nikdy nezabudnú odpísať.",
+    "chart": {
+      "person": {
+        "title": "Jeden obchodník",
+        "text": "Niekoľko desiatok kupujúcich, v poriadnom kontakte"
+      },
+      "agents": {
+        "title": "Naši agenti",
+        "text": "Každý kupujúci, každý deň"
+      },
+      "followed": "V kontakte",
+      "missed": "Bez kontaktu",
+      "note": "Každá bodka je jeden kupujúci na vašom trhu."
+    },
     "points": {
       "tenders": {
         "title": "Každý tender v deň zverejnenia",
@@ -34,22 +46,27 @@
     "text": "Agent je AI obchodník s vlastnou e-mailovou adresou a telefónnym číslom. Agentov nastavujeme a vedieme spolu s vaším obchodným tímom.",
     "steps": [
       {
+        "stage": "Celý váš trh",
         "title": "Vy určíte trh",
         "text": "Povedzte nám, čo predávate a kto to kupuje. Spoločne vyberieme krajiny, kupujúcich a portály s tendrami, ktoré sa budú sledovať."
       },
       {
+        "stage": "Všetko nové, každý deň",
         "title": "Agenti ho sledujú",
         "text": "Každý deň čítajú nové tendre, dopyty a správy o každom kupujúcom z vášho zoznamu."
       },
       {
+        "stage": "Príležitosti, ktoré sedia",
         "title": "Nájdu cestu k zákazníkovi",
         "text": "Pri každej príležitosti zistia, kto rozhoduje, čo sa nakupovalo predtým a ktorý prístup má najväčšiu šancu na odpoveď."
       },
       {
+        "stage": "Kupujúci v rozhovore",
         "title": "Nadviažu kontakt",
         "text": "E-mailom, SMS a cez sociálne siete, začínajú správou, ktorú ste schválili. Na každú odpoveď reagujú a tým, ktorí mlčia, napíšu znova."
       },
       {
+        "stage": "Stretnutie vo vašom kalendári",
         "title": "Vy dostanete stretnutie",
         "text": "Keď je kupujúci pripravený hovoriť, agent dohodne stretnutie s vaším obchodníkom a napíše brief."
       }
@@ -103,7 +120,30 @@
           "text": "Prehľad vašich dodávok a dvoch zákazníkov, ktorým môže zavolať."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Pripravené pre vás",
+        "spec": "Ich špecifikácia budúcoročnej objednávky",
+        "quote": "Návrh ceny na vašu kontrolu",
+        "thread": "Celá komunikácia doteraz",
+        "invite": "Pozvánka do kalendára"
+      },
       "source": "Napísal ho agent z celej komunikácie a vlastného prieskumu."
+    },
+    "timeline": {
+      "title": "Ako sa lead zahrial",
+      "span": "Tri týždne",
+      "weeks": [
+        "Týždeň 1",
+        "Týždeň 2",
+        "Týždeň 3"
+      ],
+      "legend": {
+        "email": "E-mail od agenta",
+        "text": "SMS od agenta",
+        "reply": "Odpoveď kupujúceho",
+        "meeting": "Stretnutie dohodnuté"
+      }
     },
     "after": "Váš obchodník robí to, čo vie len človek: vedie stretnutie."
   },
