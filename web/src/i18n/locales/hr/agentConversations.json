@@ -140,7 +140,8 @@
       "U prijedlogu istraživanja Deep Water otvorite <strong>Usporedi planove istraživanja</strong>. Prelazite između planova i mijenjajte odjeljke ili razdoblje. Svaki plan zadržava svoje izmjene. Pokrenite odabrani plan ili zatražite drukčiji pristup.",
       "Zatražite popis dokumenata, e-poruka ili CRM zapisa. Odaberite redak za pregled iznad razgovora. Zatvorite pregled za povratak na istu stranicu ili otvorite cijeli zapis. Vidite samo stavke kojima imate pristup.",
       "Otvorite polje za pitanje uz rezultat pretraživanja ili odaberite razdoblje na grafikonu koji to omogućuje. Za raspon odaberite završno razdoblje. Možete obuhvatiti do sedam uzastopnih razdoblja. Upišite pitanje i pošaljite ga s odabirom u nit odgovora.",
-      "Otvaranje nove stranice rezultata web-pretraživanja naplaćuje se kao jedno pretraživanje. Ako pitate za rezultat s te stranice, Nessie ponovno provjerava vaš pristup, a agent koristi odabrani rezultat za odgovor. Za pitanje se ne naplaćuje dodatno pretraživanje."
+      "Otvaranje nove stranice rezultata web-pretraživanja naplaćuje se kao jedno pretraživanje. Ako pitate za rezultat s te stranice, Nessie ponovno provjerava vaš pristup, a agent koristi odabrani rezultat za odgovor. Za pitanje se ne naplaćuje dodatno pretraživanje.",
+      "Nakon 15 minuta rezultat sa stranice koju ste otvorili treba osvježiti. Pitanje ostaje u polju. Odaberite <strong>Osvježi pretraživanje</strong> kako biste odobrili još jedno plaćeno pretraživanje. Pregledajte vraćeni rezultat i eventualne promjene pa odaberite <strong>Potvrdi i pitaj</strong> kako biste poslali pitanje. Ako rezultata više nema, možete odabrati drugi i upotrijebiti već napisano pitanje."
     ]
   },
   "cards": {

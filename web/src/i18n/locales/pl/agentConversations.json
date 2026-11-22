@@ -140,7 +140,8 @@
       "W opisie badania Deep Water otwórz <strong>Porównaj plany badania</strong>. Przełączaj plany i edytuj ich sekcje lub zakresy dat. Każdy plan zachowuje własne zmiany. Uruchom wybrany plan lub poproś o inne podejście.",
       "Poproś o listę dokumentów, e-maili lub rekordów CRM. Wybierz wiersz, aby otworzyć podgląd nad rozmową. Zamknij go, aby wrócić na tę samą stronę, albo otwórz pełny rekord. Lista pokazuje tylko dostępne Ci pozycje.",
       "Otwórz pole pytania przy wyniku wyszukiwania w sieci lub wybierz okres na wykresie, jeśli ma taką opcję. Aby zapytać o przedział, wybierz okres końcowy. Możesz uwzględnić do siedmiu kolejnych okresów. Wpisz pytanie i wyślij je wraz z wyborem do wątku odpowiedzi.",
-      "Otwarcie nowej strony wyników wyszukiwania w sieci kosztuje tyle co jedno wyszukanie. Gdy zapytasz o wynik z tej strony, Nessie ponownie sprawdzi Twój dostęp, a agent odpowie na podstawie wybranego wyniku. Za to pytanie nie jest naliczana druga opłata za wyszukanie."
+      "Otwarcie nowej strony wyników wyszukiwania w sieci kosztuje tyle co jedno wyszukanie. Gdy zapytasz o wynik z tej strony, Nessie ponownie sprawdzi Twój dostęp, a agent odpowie na podstawie wybranego wyniku. Za to pytanie nie jest naliczana druga opłata za wyszukanie.",
+      "Po 15 minutach od otwarcia strony wyników trzeba odświeżyć wynik przed zadaniem pytania. Treść pytania pozostaje w polu. Wybierz <strong>Odśwież wyszukiwanie</strong>, aby zatwierdzić jeszcze jedno płatne wyszukanie. Sprawdź zwrócony wynik i ewentualne zmiany, a następnie wybierz <strong>Potwierdź i zapytaj</strong>, aby wysłać pytanie. Jeśli wyniku już nie ma, możesz wykorzystać zapisane pytanie przy innym."
     ]
   },
   "cards": {

@@ -140,7 +140,8 @@
       "Deep Water araştırma taslağında <strong>Araştırma planlarını karşılaştır</strong> bölümünü açın. Planlar arasında geçiş yapıp bölümleri veya tarih aralığını düzenleyin. Her plan kendi değişikliklerini korur. Seçtiğiniz planı başlatın veya farklı bir yaklaşım isteyin.",
       "Belge, e-posta veya CRM kayıtlarının listesini isteyin. Bir satırı seçerek sohbetin üzerinde önizleyin. Aynı sayfaya dönmek için önizlemeyi kapatın veya kaydın tamamını açın. Yalnızca erişebildiğiniz öğeler görünür.",
       "Bir web arama sonucundaki soru alanını açın veya bu seçeneği sunan bir grafikte dönem seçin. Bir aralık hakkında soru sormak için bitiş dönemini seçin. Art arda en fazla yedi dönem seçebilirsiniz. Sorunuzu yazıp seçiminizle birlikte yanıt dizisine gönderin.",
-      "Yeni bir web arama sonuçları sayfasını açmak bir arama olarak ücretlendirilir. O sayfadaki bir sonuç hakkında soru sorduğunuzda Nessie erişiminizi tekrar denetler ve ajan seçilen sonuca dayanarak yanıt verir. Bu soru için ikinci bir arama ücreti alınmaz."
+      "Yeni bir web arama sonuçları sayfasını açmak bir arama olarak ücretlendirilir. O sayfadaki bir sonuç hakkında soru sorduğunuzda Nessie erişiminizi tekrar denetler ve ajan seçilen sonuca dayanarak yanıt verir. Bu soru için ikinci bir arama ücreti alınmaz.",
+      "Sonuç sayfasını açtıktan 15 dakika sonra soru sorabilmek için sonucu yenilemeniz gerekir. Yazdığınız soru kutuda kalır. Bir ücretli aramaya daha izin vermek için <strong>Aramayı yenile</strong> seçeneğini seçin. Dönen sonucu ve varsa değişiklikleri inceleyin, ardından soruyu göndermek için <strong>Onayla ve sor</strong> düğmesine basın. Sonuç artık görünmüyorsa başka bir sonuç seçip taslağınızı kullanabilirsiniz."
     ]
   },
   "cards": {

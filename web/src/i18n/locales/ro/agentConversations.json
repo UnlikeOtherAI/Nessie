@@ -140,7 +140,8 @@
       "În schița Deep Water deschideți <strong>Comparați planurile de cercetare</strong>. Comutați între planuri și editați secțiunile sau intervalul de date. Fiecare plan își păstrează modificările. Porniți planul ales sau cereți o altă abordare.",
       "Cereți o listă de documente, e-mailuri sau înregistrări CRM. Selectați un rând pentru previzualizare deasupra conversației. Închideți previzualizarea pentru a reveni la aceeași pagină sau deschideți înregistrarea completă. Vedeți doar elementele la care aveți acces.",
       "Deschideți câmpul de întrebare al unui rezultat de căutare web sau alegeți o perioadă pe un grafic care permite acest lucru. Pentru un interval, alegeți ultima perioadă. Puteți include până la șapte perioade consecutive. Scrieți întrebarea și trimiteți-o cu selecția în firul de răspunsuri.",
-      "Deschiderea unei pagini noi de rezultate web se taxează ca o singură căutare. Dacă întrebați despre un rezultat din acea pagină, Nessie vă verifică din nou accesul, iar agentul folosește rezultatul ales pentru a răspunde. Întrebarea nu atrage o a doua taxă de căutare."
+      "Deschiderea unei pagini noi de rezultate web se taxează ca o singură căutare. Dacă întrebați despre un rezultat din acea pagină, Nessie vă verifică din nou accesul, iar agentul folosește rezultatul ales pentru a răspunde. Întrebarea nu atrage o a doua taxă de căutare.",
+      "La 15 minute după deschiderea paginii de rezultate, rezultatul trebuie actualizat. Întrebarea rămâne în câmpul de text. Alegeți <strong>Actualizați căutarea</strong> pentru a autoriza încă o căutare plătită. Verificați rezultatul returnat și eventualele modificări, apoi alegeți <strong>Confirmați și întrebați</strong> pentru a trimite întrebarea. Dacă rezultatul a dispărut, puteți folosi întrebarea deja scrisă pentru un alt rezultat."
     ]
   },
   "cards": {

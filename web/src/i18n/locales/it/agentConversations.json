@@ -140,7 +140,8 @@
       "Nel brief di Deep Water, apri <strong>Confronta i piani di ricerca</strong>. Passa da un piano all’altro e modifica le sezioni o l’intervallo di date. Ogni piano conserva le sue modifiche. Avvia quello che preferisci o chiedi al pianificatore di suggerire un altro approccio.",
       "Chiedi all’agente un elenco di documenti, email o record CRM. Seleziona una riga per leggerla sopra la conversazione. Chiudi l’anteprima per tornare alla stessa pagina oppure apri il record completo. L’elenco mostra solo gli elementi a cui hai accesso.",
       "Apri il campo della domanda su un risultato di ricerca web o seleziona un periodo su un grafico che lo consente. Per chiedere informazioni su un intervallo, scegli il periodo finale. Puoi includere fino a sette periodi consecutivi. Scrivi la domanda e inviala al thread delle risposte insieme alla selezione.",
-      "Aprire una nuova pagina di risultati web comporta una ricerca a pagamento. Se chiedi informazioni su un risultato di quella pagina, Nessie verifica di nuovo il tuo accesso e l’agente usa il risultato scelto per rispondere. Per la domanda non viene addebitata una seconda ricerca."
+      "Aprire una nuova pagina di risultati web comporta una ricerca a pagamento. Se chiedi informazioni su un risultato di quella pagina, Nessie verifica di nuovo il tuo accesso e l’agente usa il risultato scelto per rispondere. Per la domanda non viene addebitata una seconda ricerca.",
+      "Dopo 15 minuti dall’apertura di una pagina di risultati, occorre aggiornare il risultato prima di fare una domanda. La domanda rimane nel campo di testo. Scegli <strong>Aggiorna la ricerca</strong> per autorizzare un’altra ricerca a pagamento. Rileggi il risultato e le eventuali modifiche, poi scegli <strong>Conferma e chiedi</strong> per inviare la domanda. Se il risultato è scomparso, puoi usare la bozza con un altro risultato."
     ]
   },
   "cards": {
