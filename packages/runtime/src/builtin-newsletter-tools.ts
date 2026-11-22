@@ -145,8 +145,8 @@ export const NEWSLETTER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Replace a draft\'s whole email: every block, in order, and optionally the style. `baseRevision` is the '
       + '`contentRevision` you last read; when the email changed since, nothing is written and you are told to '
-      + 'read it again. A Picture\'s `pictureId` is one newsletter_campaign_read lists. Returns the new revision '
-      + 'and the blocks\' ids.',
+      + 'read it again. A block\'s `pictureId` is one newsletter_campaign_read lists; leave it out for a '
+      + 'placeholder or name a stock picture by `stockId`. Returns the new revision and the blocks\' ids.',
     id: NEWSLETTER_CONTENT_SET_TOOL_ID,
     label: 'Write Newsletter Email',
     parameters: {

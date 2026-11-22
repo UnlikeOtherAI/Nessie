@@ -121,12 +121,17 @@ const listNamesOf = async (
   select: { id: true, name: true },
 })).map((list) => [list.id, list.name]))
 
-/** Every picture id the authored blocks name, at any depth: the ones the folder is asked about. */
+/**
+ * Every picture id the authored blocks name, at any depth: the ones the folder
+ * is asked about. A picture is any `pictureId` — a Picture's, a Hero's, a
+ * Gallery's or a Products grid's items — so a kind that shows one is asked
+ * about the day it is added.
+ */
 const pictureIdsIn = (value: unknown): string[] => {
   if (Array.isArray(value)) return value.flatMap(pictureIdsIn)
   if (!value || typeof value !== 'object') return []
   const block = value as Record<string, unknown>
-  const own = block['type'] === 'Picture' && Id.safeParse(block['pictureId']).success ? [block['pictureId'] as string] : []
+  const own = Id.safeParse(block['pictureId']).success ? [block['pictureId'] as string] : []
   return [...own, ...Object.values(block).flatMap(pictureIdsIn)]
 }
 
