@@ -184,7 +184,8 @@ export const documentTools = (): McpToolDefinition[] => [
           ? ['nessie_doc_package_read', 'nessie_doc_package_edit'] : page.kind === 'spreadsheet'
             ? ['nessie_sheet_describe', 'nessie_sheet_read_range', 'nessie_sheet_write_range'] : page.kind === 'document'
               ? ['nessie_doc_update'] : []
-      return { page, editingTools }
+      return { page, editingTools, ...(page.kind === 'file' && !page.publishedReadOnly
+        ? { attachmentId: page.latestVersion?.attachmentId ?? null } : {}) }
     },
   },
   {

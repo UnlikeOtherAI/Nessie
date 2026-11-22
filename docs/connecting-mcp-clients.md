@@ -142,6 +142,18 @@ are named `nessie_<surface>_<verb>`:
   Enter challenge keys yourself in Clients › Newsletter › Settings.
   [Signup form tools](standards/newsletter.md#signup-forms-over-mcp) ·
   [Contact form tools](standards/contact-forms.md#mcp).
+- **Outbox:** `nessie_clients_outbox_list` finds drafts, and
+  `nessie_clients_outbox_item_get` opens one with its revision.
+  `nessie_clients_outbox_update` saves the subject and body for review.
+  Sending or scheduling needs **Message customers** permission. If a
+  document needs to be shared, open the draft in **Clients › Outbox** and
+  choose **Send**, or share the document first in **Documents**.
+  [Outbox tool list](standards/clients-outbox.md#mcp)
+- **Files and pictures:** Use `nessie_clients_file_upload` for an attachment
+  ID to pass when starting an email or replying. Email-ready picture uploads
+  and `nessie_clients_email_link_preview` return Markdown to paste into a draft.
+  `nessie_clients_email_media_check` checks the pictures and document links
+  before review. [Pictures, videos and documents in email](standards/email-media.md)
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

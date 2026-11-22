@@ -225,7 +225,7 @@ export const emailDocumentLinks: EmailDocumentLinks = {
     )
     if (!teamId || !pageIds.length) return descriptions
     const scope = { ...person, teamId }
-    const reader = await publicLinkPersonViewer(db, scope)
+    const reader = await publicLinkPersonViewer(db, scope, 'read-or-revoke')
     if (!reader) return descriptions
     const allowed = await documentPublicLinksAllowed(db, scope)
     const origin = allowed ? await readOrigin(db, person.organizationId) : null
