@@ -28,15 +28,11 @@ import type { resolveCustomerProvider } from '../../services/comms/customer-prov
 import type { resolveCrmRecordProvider } from '../../services/comms/crm-records/resolution.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { assignContactIdentity, listIdentitiesForTarget } from '../../services/comms/contacts/assignment.js'
-import {
-  contactStandings,
-  loadVisibleContact,
-  sendContactForbidden,
-} from '../../services/comms/contacts/access.js'
+import { loadActionableContact, loadVisibleContact } from '../../services/comms/contacts/access.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { loadContactDetail } from '../../services/comms/contacts/detail.js'
 import { contactNotFound, sendContactActionError } from '../../services/comms/contacts/errors.js'
-import { countContacts, listContacts, searchContacts } from '../../services/comms/contacts/list.js'
+import { countContacts, listContacts, searchContacts, validateContactListFilters } from '../../services/comms/contacts/list.js'
 import { mergeContacts } from '../../services/comms/contacts/merge.js'
 import { linkContactRecord, unlinkContactRecord } from '../../services/comms/contacts/record-links.js'
 import { splitContactIdentity } from '../../services/comms/contacts/unmerge.js'
@@ -122,20 +118,8 @@ export const registerCommsContactRoutes = (
     const actor = actorFor(request, reply)
     const query = actor && parseInput(CommsContactListQuerySchema, request.query, reply, 'query')
     if (!actor || !query) return reply
-    if (query.view === 'suggestions') {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Merge suggestions are listed by /api/comms/contact-suggestions')
-    }
-    if (query.stage && !query.teamId) {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'A lifecycle stage needs a team')
-    }
-    // A list is one way of narrowing; a stage, an account or a search is another.
-    if (query.listId && (query.stage || query.endpointId || query.q?.trim())) {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'A contact list is read without another filter')
-    }
-    // A stage and a list are CRM records; a contact not in the CRM has neither.
-    if (query.view === 'unlinked' && (query.stage || query.listId)) {
-      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Contacts not in the CRM have no stage or list')
-    }
+    const invalid = validateContactListFilters(query)
+    if (invalid) return sendApiError(reply, invalid.status, invalid.code, invalid.message)
     const scope = await scopeFor(actor, reply, query.teamId)
     if (!scope) return reply
     if (query.endpointId && !scope.endpoints.some((endpoint) => endpoint.id === query.endpointId)) {
@@ -202,29 +186,13 @@ export const registerCommsContactRoutes = (
     return createApiResponse(CommsContactDetailSchema.parse(detail))
   })
 
-  /** A visible contact the caller may act on, or null with the reply sent. */
-  const actionable = async (actor: AuthorizedActionContext, reply: FastifyReply, contactId: string) => {
-    const contact = await loadVisibleContact(prisma, actor, contactId)
-    if (!contact) {
-      helpers.sendKnownError(reply, contactNotFound())
-      return null
-    }
-    const standing = (await contactStandings(prisma, actor, [contact.id])).get(contact.id)!
-    if (!standing.canAct) {
-      sendContactForbidden(reply, standing)
-      return null
-    }
-    return contact
-  }
-
   app.put('/api/comms/contacts/:id/record-link', async (request, reply) => {
     const actor = helpers.mutatorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactLinkInputSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    const contact = await actionable(actor, reply, params.id)
-    if (!contact) return reply
     try {
+      const contact = await loadActionableContact(prisma, actor, params.id)
       const link = await linkContactRecord(contacts, actor, contact, body)
       await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(201).send(createApiResponse(CommsContactRecordLinkSchema.parse(link)))
@@ -254,9 +222,8 @@ export const registerCommsContactRoutes = (
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const body = params && parseInput(CommsContactUnlinkInputSchema, request.body, reply)
     if (!actor || !params || !body) return reply
-    const contact = await actionable(actor, reply, params.id)
-    if (!contact) return reply
     try {
+      const contact = await loadActionableContact(prisma, actor, params.id)
       await unlinkContactRecord(contacts, actor, contact)
       await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(204).send()

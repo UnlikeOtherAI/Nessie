@@ -71,11 +71,12 @@ the audience in one sentence and lists every file unticked unless the draft
 named it. The prompt keeps contact points out of the draft; the person edits
 the rest. See [disclosure boundaries](disclosure-boundaries.md).
 
-## Agents
+## MCP
 
-UI-only for now. An agent that read a Clients conversation is refused a project
-write by the disclosure gate, and the capability is a person's review. A future
-tool calls the same two services and leaves the create to a person's press.
+`nessie_clients_conversation_tickets_list` (`clients_read`) returns the same
+links and hidden count as the conversation’s Tickets chip. To create a linked
+ticket, open the conversation in **Clients → Inbox** and review the draft and
+its audience.
 
 ## Verification
 

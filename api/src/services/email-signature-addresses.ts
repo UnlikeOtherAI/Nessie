@@ -8,7 +8,7 @@ import type { RouteDeps } from '../routes/types.js'
 
 /** Count only addresses visible through the selected team's existing account and agent authority. */
 export const readSignatureAddresses = async (
-  deps: RouteDeps, actor: AuthorizedActionContext, viewer: AccountViewer,
+  deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>, actor: AuthorizedActionContext, viewer: AccountViewer,
 ) => {
   const { prisma } = deps
   const { organizationId, userId, teamId } = viewer

@@ -30,12 +30,13 @@ export const ensureSmsInboxAccess = async (deps: SmsDomainDeps, actor: SmsActor,
     const allocator = await tx.auditLog.findFirst({ where: { organizationId: actor.organizationId,
       resourceType: 'sms', resourceId: current.numberId, action: 'sms.number.allocate', outcome: 'success', actorType: 'user',
       createdAt: { gte: current.startedAt } }, orderBy: { createdAt: 'desc' }, select: { actorId: true } })
-    if (!granted && !explicit && allocator?.actorId === actor.userId) {
+    const restore = !granted && !explicit && allocator?.actorId === actor.userId
+    if (restore) {
       await tx.commsEndpointGrant.create({ data: { endpointId: input.endpointId, userId: actor.userId,
         role: 'manager', grantedByUserId: actor.userId } })
       await advanceCommsEndpointFences(tx, input.endpointId)
       await smsAudit(tx, actor, 'number.inbox-access', current.numberId)
     }
-    return { id: current.numberId }
+    return { id: current.numberId, granted: Boolean(granted) || restore }
   })
 }

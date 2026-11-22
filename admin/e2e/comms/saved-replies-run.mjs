@@ -30,8 +30,12 @@ const run = async () => {
       if (message.type() === 'error') desktopConsoleErrors.push(message.text())
     })
     desktop.page.on('pageerror', (error) => desktopErrors.push(String(error)))
-    desktop.page.on('requestfailed', (request) => desktopErrors.push(
-      `${request.url()}: ${request.failure()?.errorText}`))
+    desktop.page.on('requestfailed', (request) => {
+      const failure = request.failure()?.errorText
+      // Navigating between Clients pages closes the previous page's event stream.
+      if (failure === 'net::ERR_ABORTED' && new URL(request.url()).pathname === '/api/events/stream') return
+      desktopErrors.push(`${request.url()}: ${failure}`)
+    })
     desktop.page.on('response', (response) => {
       if (response.status() >= 400) desktopErrors.push(`${response.status()} ${response.url()}`)
     })
@@ -45,8 +49,6 @@ const run = async () => {
     const phoneFixture = createCommsFixtures()
     const phone = await createCommsPage(browser, phoneFixture, 320, 700)
     contexts.push(phone.context)
-    await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByRole('navigation', { name: 'Clients' }).waitFor()
     await walkSavedRepliesPhone({ adminUrl, errors: [], page: phone.page, shot, consoleErrors: [] })
     process.stdout.write(`Saved replies browser workflow passed. Screenshots: ${shots}\n`)
   } finally {

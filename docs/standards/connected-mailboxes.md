@@ -212,7 +212,6 @@ current agent role, same team, manager grant, live monitor, paused/taken-over
 conversation and send fence. Ambiguous SMTP delivery retains its claim and
 is never automatically retried.
 
-
 An administrator who belongs to the mailbox's team may enroll a team-owned
 `MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
 bounded provider history as operational `CommsConversation`, `CommsStream`, and
@@ -562,6 +561,9 @@ were already written.
   The routes are `/api/mailbox-connections*`; the
   only tuning is `NESSIE_MAILBOX_TIMEOUT_MS` (20s).
 
+## MCP
+
+See [mailbox sign-in over MCP](connected-mailboxes/mcp.md).
 
 ## Structured email results in chat
 
@@ -787,7 +789,6 @@ The canonical Mail path formatter is shared by the worker's doorway and the
 client's card Edit recovery. Private automatic and customer-question grants
 retain their strict single-correspondent inputs. See [Reply all verification](../testing/mail-reply-all.md).
 
-
 ### Conversational incoming actions
 
 `email_account_actions_read` and `email_account_actions_set` are callable builtins
@@ -802,7 +803,6 @@ eligible agent UUID. Folder values may also be `inherit`; unknown folders,
 revoked tools or resource grants, root inheritance and foreign-team accounts
 are refused. The tool never writes mailbox grants, tool policy or Clients roles.
 Mail content and credentials are absent from both tool arguments and results.
-
 
 The focused gate also assembles and authorizes the actual Designer toolset on its
 live requester home DM, denying these verbs unattended and outside that home.

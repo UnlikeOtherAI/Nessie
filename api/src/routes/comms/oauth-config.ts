@@ -199,6 +199,9 @@ export const commsAdminBaseUrl = (config: { mode: string }): string => {
 /** A server-held OIDC nonce, distinct from OAuth state and the PKCE verifier. */
 export const generateOAuthNonce = (): string => randomBytes(32).toString('base64url')
 
+export const commsCallbackAtOrigin = (origin: string, provider: CommsProvider): string =>
+  `${origin}/api/comms/connections/${provider}/callback`
+
 /**
  * Build the callback URL the provider redirects back to. The origin comes
  * from `resolvePublicOrigin`: the configured `api.publicUrl`, or — local
@@ -212,7 +215,7 @@ export const buildCommsCallbackUrl = (
   provider: CommsProvider,
   config: Parameters<typeof resolvePublicOrigin>[1],
 ): string =>
-  `${resolvePublicOrigin(request, config)}/api/comms/connections/${provider}/callback`
+  commsCallbackAtOrigin(resolvePublicOrigin(request, config), provider)
 
 export type BuildAuthorizeUrlInput = {
   config: CommsOAuthProviderConfig

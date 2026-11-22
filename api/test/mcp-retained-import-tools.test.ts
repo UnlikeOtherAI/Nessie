@@ -3,7 +3,7 @@ import test from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import type { AgentAccessScope } from '@prisma/client'
-import { buildNessieMcpServer } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
@@ -17,7 +17,7 @@ test('actual retained MCP registration checks current scopes and never exposes h
   const [a, b] = InMemoryTransport.createLinkedPair()
   try {
     await server.connect(b); await client.connect(a)
-    const definitions = (await client.listTools()).tools.filter(o => o.name.startsWith('nessie_retained_'))
+    const definitions = nessieMcpTools().filter(tool => tool.name.startsWith('nessie_retained_'))
     assert.equal(definitions.length, 8)
     assert.ok(definitions.every(o => !/approve|verification|proof|confirm|lease/.test(o.name)))
     const call = (name: string, args: Record<string, unknown>) => client.callTool({ name: `nessie_${name}`, arguments: args })

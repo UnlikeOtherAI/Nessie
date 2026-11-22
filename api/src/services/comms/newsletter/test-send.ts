@@ -9,7 +9,13 @@ import {
   type OutboundEmail,
 } from '@nessie/agent-mail'
 import type { PrismaClient } from '@prisma/client'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import {
+  readCurrentUoaSelfProfile,
+  UoaOrgRequestRejectedError,
+  UoaOrgRequestUnavailableError,
+  type EncryptionKeyRingInput,
+  type UoaAssuranceResolver,
+} from '@nessie/runtime'
 import type { AuthorizedActionContext, NewsletterTestResult, UiLanguage } from '@nessie/schemas'
 import {
   buildNewsletterMessage,
@@ -26,6 +32,7 @@ import {
   type NewsletterScope,
 } from '@nessie/team-admin'
 
+import { requestUoaReadOf } from '../../request-uoa-read.js'
 import { buildNewsletterSendContext, type NewsletterSendContextDeps } from './send-context.js'
 
 /**
@@ -55,7 +62,28 @@ const isMailFailure = (error: unknown): boolean =>
   || error instanceof MailDialError || error instanceof MailWireError
   || mailboxConnectionTestFailure(error) === 'server_unavailable'
 
-export type NewsletterTestDeps = NewsletterSendContextDeps & { deliver: NewsletterMailboxDeliver }
+export type NewsletterTestDeps = NewsletterSendContextDeps & {
+  deliver: NewsletterMailboxDeliver
+  uoaAssuranceResolver?: UoaAssuranceResolver
+}
+
+const testAddress = async (deps: NewsletterTestDeps, actor: AuthorizedActionContext, userId: string) => {
+  const person = await deps.prisma.user.findUnique({ where: { id: userId }, select: { email: true, uoaSub: true } })
+  const identity = actor.actionContext.uoaIdentity
+  if (!identity && !person?.uoaSub) return normalizeOutboundAddress(person?.email)
+  if (!identity || identity.subject !== person?.uoaSub) return null
+  try {
+    const profile = await readCurrentUoaSelfProfile(identity, {
+      assuranceResolver: deps.uoaAssuranceResolver, uoaReadScope: requestUoaReadOf(actor),
+    })
+    return normalizeOutboundAddress(profile.email)
+  } catch (error) {
+    if (error instanceof UoaOrgRequestRejectedError || error instanceof UoaOrgRequestUnavailableError) {
+      throw new NewsletterError('NEWSLETTER_NOT_READY', 'Your current sign-in email could not be confirmed')
+    }
+    throw error
+  }
+}
 
 export const sendNewsletterTest = async (
   deps: NewsletterTestDeps,
@@ -67,8 +95,7 @@ export const sendNewsletterTest = async (
   const campaign = await loadNewsletterCampaign(prisma, scope, input.campaignId)
   const sender = await requireNewsletterTestable(prisma, scope, campaign)
   // The address the session's own person signs in as; a test never goes anywhere a request names.
-  const person = await prisma.user.findUnique({ where: { id: scope.userId }, select: { email: true } })
-  const to = normalizeOutboundAddress(person?.email)
+  const to = await testAddress(deps, actor, scope.userId)
   if (!to) throw new NewsletterError('NEWSLETTER_TEST_NO_ADDRESS', 'Your account has no email address to send a test to')
 
   const sendContext = await buildNewsletterSendContext(deps, actor, scope, {

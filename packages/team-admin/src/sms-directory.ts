@@ -11,12 +11,15 @@ const strings = z.record(z.string())
 const verification = { state: 'not-required', mode: 'manual', url: null, qrImage: null, expiresAt: null,
   provider: 'Twilio', detail: 'No separate hosted identity requirement is established by this supported regulation' }
 
-/** Product rows are explicitly projected; provider credentials, private prices and blob keys cannot escape. */
+/** The acquisition view keeps organization legal evidence and can limit allocated numbers to one team. */
 export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
-  teams: { id: string; name: string }[], teamId?: string) => {
+  teams: { id: string; name: string }[], teamId?: string, acquisitionTeamId?: string) => {
   if (!teamId) await requireSmsAdmin(deps.prisma, actor)
   const numbers = await deps.prisma.smsNumber.findMany({ where: { organizationId: actor.organizationId,
     ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),
+    ...(acquisitionTeamId ? { allocations: { none: {
+      endedAt: null, endpoint: { teamId: { not: acquisitionTeamId } },
+    } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
     voiceBinding: { include: { agent: { select: { id: true, name: true } } } },
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
@@ -32,7 +35,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       const members = await smsListServiceNumbers(deps.provider, number.serviceSid)
       serviceName = service.friendly_name
       // Cross-team membership details stay private in a selected-team projection.
-      const visible = teamId ? numbers : await deps.prisma.smsNumber.findMany({ where: {
+      const visible = teamId || acquisitionTeamId ? numbers : await deps.prisma.smsNumber.findMany({ where: {
         organizationId: actor.organizationId, serviceSid: number.serviceSid,
       } })
       serviceNumbers = members.filter((member) => visible.some((entry) => entry.providerSid === member.sid))
@@ -100,6 +103,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       })),
     })
   })
+  const visibleNumberIds = new Set(projectedNumbers.map(number => number.id))
   const applications = businesses.flatMap((business) => business.applications.map((application) => {
     const requirements = application.regulationSid ? smsRegulatoryRequirements(SmsRegulationSchema.parse({
       sid: application.regulationSid, iso_country: application.country, number_type: 'mobile',
@@ -116,7 +120,9 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
         kind: application.operations[0].kind, state: application.operations[0].state } : null,
       issues: application.issues, submittedAt: application.submittedAt?.toISOString() ?? null,
       updatedAt: application.updatedAt.toISOString(), validUntil: application.validUntil?.toISOString() ?? null,
-      numberId: application.numbers[0]?.id ?? null, verification, history: [],
+      numberId: application.numbers.find((number) =>
+        !acquisitionTeamId || visibleNumberIds.has(number.id))?.id ?? null,
+      verification, history: [],
     })
   }))
   return { businesses: projectedBusinesses, numbers: projectedNumbers, applications, teams }

@@ -1,12 +1,12 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import { KnowledgeSpaceResponseSchema, SAVED_REPLY_LABEL } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../knowledge/hooks'
 import { knowledgeKeys } from '../knowledge/keys'
 import { savedReplyKeys } from './keys'
 
-export const SAVED_REPLY_LABEL = 'comms-saved-reply'
+export { SAVED_REPLY_LABEL }
 
 export const useTeamReplySpaces = (teamId: string, enabled = true) => {
   const api = useApiClient()
