@@ -199,7 +199,18 @@ export const CommsMessageBubble = ({
   return (
     <div className={`comms-message flex min-w-0 items-center gap-1 ${message.kind === 'outbound' ? 'flex-row-reverse' : ''}`}>
       <div className="grid min-w-0 gap-2">
-      <article className={`min-w-0 ${bubbleClass}`} title={fullDateLabel(message.occurredAt, i18n.language)}>
+      <article
+        className={`min-w-0 ${bubbleClass}`}
+        data-nessie-site-agent-context-only={items.length ? '' : undefined}
+        data-nessie-site-agent-gestures={items.length ? 'context' : undefined}
+        onContextMenu={items.length ? (event) => {
+          if ((event.target as Element).closest(
+            'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+          )) return
+          menu.openAt(event)
+        } : undefined}
+        title={fullDateLabel(message.occurredAt, i18n.language)}
+      >
         {message.deletedByCustomer ? (
           <p className="text-sm italic text-[color:var(--tx3)]" data-message-state="unsent">{t('messages.unsent')}</p>
         ) : (

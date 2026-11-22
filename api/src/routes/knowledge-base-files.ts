@@ -7,17 +7,17 @@ import {
   isMarkdownAttachment,
   MARKDOWN_IMPORT_MAX_BYTES,
   KnowledgeFileVersionConflictError,
+  KnowledgeInferenceOriginError,
 } from '@nessie/knowledge'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { ZIP_LIST_MAX_BYTES, listZipEntries, readZipEntryText } from '../lib/zip.js'
-import { emitAuditEvent } from '../services/audit.js'
-import { KnowledgeFileRowError, storeFileWithRollback } from '../services/knowledge-file-store.js'
+import { KnowledgeFileRowError } from '../services/knowledge-file-store.js'
+import { createKnowledgeFilePage } from '../services/knowledge-file-create.js'
 import { FileVersionPageNotFound, writeKnowledgeFileVersion } from '../services/knowledge-file-version.js'
 import {
-  actorAuthorType,
   attachPageEnvelope,
   createKnowledgeAccess,
   requireAgentCoreDocumentEditAuthority,
@@ -26,7 +26,7 @@ import {
   type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
-import { enqueueKnowledgeExtract } from '../services/knowledge-file-extract.js'
+import { resolveKnowledgeSpaceWrite } from '../services/knowledge-space-write.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
 import { registerKnowledgeBaseAttachmentRoutes } from './knowledge-base-attachments.js'
 import { registerKnowledgeStorageUsageRoutes } from './knowledge-storage-usage.js'
@@ -48,7 +48,7 @@ export const registerKnowledgeBaseFileRoutes = (
   registerKnowledgeStorageUsageRoutes(app, deps)
   registerKnowledgeDocumentContentRoutes(app, deps)
   const { prisma, requireActorContext, fileService } = deps
-  const { provider, buildViewer, accessSpace, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
+  const { provider, buildViewer, denyAccess, accessPageSpace, canReadVersion } = createKnowledgeAccess(deps)
 
   const canReadRequestedVersion = async (
     organizationId: string,
@@ -78,146 +78,38 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!decision) return reply
     const { spaceId } = request.params as { spaceId: string }
     const viewer = await buildViewer(actorContext)
-    const space = await accessSpace(actorContext, spaceId, viewer, 'write', reply)
-    if (!space) return reply
+    const destination = await resolveKnowledgeSpaceWrite(provider, actorContext.tenant.organizationId, spaceId, viewer)
+    if (destination.kind === 'missing') return sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
+    if (destination.kind === 'denied') return denyAccess(reply, 'WRITE_NOT_PERMITTED')
 
     const file = await requireFilePart(request, reply)
     if (!file) return reply
     const mime = file.mimetype || 'application/octet-stream'
     const filename = file.filename || 'upload.bin'
 
-    // Markdown is a file document: bytes are its authority and the provider
-    // reads those stored bytes back through FileService to derive the rendered
-    // body/chunks in the same version write.
-    if (isMarkdownAttachment({ filename, mime })) {
-      const buffer = await readStreamCapped(file.file, MARKDOWN_IMPORT_MAX_BYTES, { drain: true })
-      if (!buffer) {
-        sendApiError(reply, 413, 'FILE_TOO_LARGE', 'Markdown document exceeds the import limit')
-        return reply
-      }
-      const body = Readable.from([buffer]) as Readable & { truncated: boolean }
-      body.truncated = false
-      try {
-        const outcome = await storeFileWithRollback(
-          fileService,
-          {
-            attribution: attributionFromActorContext(actorContext),
-            body,
-            filename,
-            mime,
-            organizationId: actorContext.tenant.organizationId,
-            scope: { projectId: space.projectId, teamId: space.teamId, spaceId: space.id },
-            uploaderId: actorContext.actor.actorId,
-          },
-          (attachmentId) => provider.createPage({
-            attachmentId,
-            authorId: actorContext.actor.actorId,
-            authorType: actorAuthorType(actorContext),
-            createdBy: actorContext.actor.actorId,
-            kind: 'file',
-            organizationId: actorContext.tenant.organizationId,
-            parentPageId: query.parentPageId ?? null,
-            projectId: space.projectId,
-            spaceId,
-            title: query.title ?? filename,
-          }),
-        )
-        if (outcome.kind === 'truncated') {
-          sendApiError(reply, 413, 'FILE_TOO_LARGE', 'Markdown document exceeds the import limit')
-          return reply
-        }
-        const page = outcome.row
-        await emitAuditEvent(prisma, {
-          actorContext,
-          action: 'kb.page.created',
-          resourceType: 'knowledge_page',
-          resourceId: page.id,
-          outcome: 'success',
-          metadata: { spaceId, title: page.title, kind: 'file', importedFrom: 'markdown' },
-          ...requestIds(request),
-        })
-        return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
-      } catch (error) {
-        if (error instanceof KnowledgeFileRowError) {
-          return sendKnowledgeMutationError(request, reply, error.cause, {
-            code: 'KNOWLEDGE_PAGE_INVALID',
-            message: 'Markdown document could not be created',
-            statusCode: 400,
-          })
-        }
-        if (sendFileServiceError(reply, error)) return reply
-        return sendKnowledgeMutationError(request, reply, error, {
-          code: 'KNOWLEDGE_PAGE_INVALID',
-          message: 'Markdown document could not be created',
-          statusCode: 400,
-        })
-      }
-    }
-
-    let outcome
+    const markdown = isMarkdownAttachment({ filename, mime })
     try {
-      outcome = await storeFileWithRollback(
-        fileService,
-        {
-          attribution: attributionFromActorContext(actorContext),
-          organizationId: actorContext.tenant.organizationId,
-          uploaderId: actorContext.actor.actorId,
-          filename,
-          mime,
-          body: file.file,
-          scope: { projectId: space.projectId, teamId: space.teamId, spaceId: space.id },
-        },
-        (attachmentId) =>
-          provider.createPage({
-            organizationId: actorContext.tenant.organizationId,
-            projectId: space.projectId,
-            spaceId,
-            kind: 'file',
-            title: query.title ?? filename,
-            parentPageId: query.parentPageId ?? null,
-            attachmentId,
-            authorId: actorContext.actor.actorId,
-            authorType: actorAuthorType(actorContext),
-            createdBy: actorContext.actor.actorId,
-          }),
-      )
+      const outcome = await createKnowledgeFilePage({ prisma, provider, fileService }, {
+        actor: actorContext, space: destination.space, ...query, filename, mime, body: file.file,
+        auditRequest: requestIds(request),
+      })
+      if (outcome.kind === 'truncated') {
+        return sendApiError(reply, 413, 'FILE_TOO_LARGE', outcome.markdown
+          ? 'Markdown document exceeds the import limit' : 'File exceeds the upload limit')
+      }
+      return reply.code(201).send(createApiResponse(attachPageEnvelope(outcome.row, decision)))
     } catch (error) {
-      if (error instanceof KnowledgeFileRowError) {
-        return sendKnowledgeMutationError(request, reply, error.cause, {
+      if (!(error instanceof KnowledgeFileRowError) && sendFileServiceError(reply, error)) return reply
+      if (error instanceof KnowledgeFileRowError || error instanceof KnowledgeInferenceOriginError || markdown) {
+        const cause = error instanceof KnowledgeFileRowError ? error.cause : error
+        return sendKnowledgeMutationError(request, reply, cause, {
           code: 'KNOWLEDGE_PAGE_INVALID',
-          message: 'File node could not be created',
+          message: markdown ? 'Markdown document could not be created' : 'File node could not be created',
           statusCode: 400,
         })
       }
-      if (sendFileServiceError(reply, error)) return reply
       throw error
     }
-
-    if (outcome.kind === 'truncated') {
-      sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
-      return reply
-    }
-    const { attachmentId, row: page } = outcome
-    await emitAuditEvent(prisma, {
-      actorContext,
-      action: 'kb.page.created',
-      resourceType: 'knowledge_page',
-      resourceId: page.id,
-      outcome: 'success',
-      metadata: { spaceId, title: page.title, kind: 'file' },
-      ...requestIds(request),
-    })
-    if (page.kind === 'file' && page.latestVersion) {
-      await enqueueKnowledgeExtract(prisma, {
-        organizationId: actorContext.tenant.organizationId,
-        pageId: page.id,
-        versionId: page.latestVersion.id,
-        attachmentId,
-        filename,
-        mime,
-      })
-    }
-    return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
   })
 
   // ─── Upload a new version of a file node ──────────────────────────────────

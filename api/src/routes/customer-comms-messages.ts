@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify'
 import { CommsMessageListResponseSchema } from '@nessie/schemas'
-import { retryCommsMessageAttachments } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
+import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
+import { retryReceivedCommsAttachments } from '../services/comms/message-attachment-retry.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage, parseCommsMessageCursor } from '../services/comms/message-page.js'
 import type { RouteDeps } from './types.js'
@@ -29,22 +30,18 @@ export const registerCustomerCommsMessageRoutes = (app: FastifyInstance, deps: R
   })
 
   // Fetch a customer's files again once the download was given up on. Only a
-  // person who manages every channel the conversation is on may ask; anyone
-  // else sees the message exactly as a missing one.
+  // person who manages every channel the conversation is on may ask.
   app.post('/api/comms/messages/:id/attachments/retry', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(ParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    const message = await deps.prisma.commsMessage.findUnique({
-      where: { id: params.id }, select: { conversationId: true },
-    })
-    const access = message ? await loadCommsConversationAccess(deps.prisma, actor, message.conversationId) : null
-    if (!message || !access) return sendApiError(reply, 404, 'NOT_FOUND', 'Message not found')
-    if (!access.permissions.canManage) {
-      return sendApiError(reply, 403, 'FORBIDDEN', 'Only a person who manages this channel can retry its files')
+    try {
+      return createApiResponse(await retryReceivedCommsAttachments(deps.prisma, actor, params.id))
+    } catch (error) {
+      if (!(error instanceof CommsConversationChangeError)) throw error
+      return sendApiError(reply, error.status, error.code, error.message)
     }
-    return createApiResponse({ retried: await retryCommsMessageAttachments(deps.prisma, params.id) })
   })
 }

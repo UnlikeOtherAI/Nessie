@@ -16,6 +16,8 @@ export class SmsDomainError extends Error {
 export type SmsActor = {
   organizationId: string
   userId: string
+  /** Paired number administration is limited to the connection's selected team. */
+  numberTeamId?: string
   /** Mechanical completion of an already admitted, revision-fenced setup operation. */
   auditActorType?: 'system'
   /** Canonical fresh UOA-backed admission, with local-role support only for unbound installs. */
@@ -100,8 +102,38 @@ export const ownSmsApplication = async (client: PrismaClient | Prisma.Transactio
   return application
 }
 
-export const ownSmsNumber = async (client: PrismaClient | Prisma.TransactionClient, actor: SmsActor, id: string) => {
-  const number = await client.smsNumber.findFirst({ where: { id, organizationId: actor.organizationId } })
+export const ownSmsNumber = async (client: PrismaClient | Prisma.TransactionClient, actor: SmsActor, id: string,
+  { allowUnallocated = false } = {}) => {
+  const number = await client.smsNumber.findFirst({ where: { id, organizationId: actor.organizationId,
+    ...(actor.numberTeamId ? { OR: [
+      { allocations: { some: { endedAt: null,
+        endpoint: { organizationId: actor.organizationId, teamId: actor.numberTeamId } } } },
+      ...(allowUnallocated ? [{ allocations: { none: { endedAt: null } } }] : []),
+    ] } : {}),
+  } })
   if (!number) throw new SmsDomainError('NOT_FOUND', 404)
   return number
+}
+
+/** A paired caller can recover operations claimed during the current allocation, including its release. */
+export const requireSmsNumberOperationTeam = async (client: PrismaClient | Prisma.TransactionClient,
+  actor: SmsActor, operation: { numberId: string | null; kind: string; createdAt: Date; input: Prisma.JsonValue }) => {
+  if (!actor.numberTeamId) return
+  if (!operation.numberId) throw new SmsDomainError('NOT_FOUND', 404)
+  const allocation = await client.smsAllocation.findFirst({
+    where: { numberId: operation.numberId },
+    orderBy: [{ endedAt: { sort: 'desc', nulls: 'first' } }, { startedAt: 'desc' }, { id: 'desc' }],
+    include: { endpoint: { select: { organizationId: true, teamId: true } }, number: { select: { status: true } } },
+  })
+  if (!allocation || allocation.endpoint.organizationId !== actor.organizationId
+    || allocation.endpoint.teamId !== actor.numberTeamId) throw new SmsDomainError('NOT_FOUND', 404)
+  const input = operation.input
+  if (operation.kind === 'release' && input && typeof input === 'object' && !Array.isArray(input) && 'allocationId' in input) {
+    if (input.allocationId === allocation.id && (!allocation.endedAt || allocation.number.status === 'released')) return
+    throw new SmsDomainError('NOT_FOUND', 404)
+  }
+  if (allocation.startedAt > operation.createdAt || (allocation.endedAt && (operation.kind !== 'release'
+    || allocation.number.status !== 'released' || allocation.endedAt < operation.createdAt))) {
+    throw new SmsDomainError('NOT_FOUND', 404)
+  }
 }

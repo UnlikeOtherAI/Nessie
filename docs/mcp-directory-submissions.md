@@ -185,8 +185,9 @@ file to upload; these are the answers for each step.
 
 **Connection.** `https://api.nessie.works/mcp`. One URL for everyone.
 
-**Tools.** Synced from the server. Every tool has a `title` and `readOnlyHint`
-or `destructiveHint`; the portal should flag none.
+**Tools.** The directory syncs six tools. Section discovery provides tool
+names, effects and schemas. Each runner has a title and effect annotations
+for the client’s approval prompt. See [Tool sections](standards/paired-agents.md#tool-sections).
 
 **Listing.**
 
@@ -271,7 +272,7 @@ the PR:
 Append to the end of `docs/project--task-management.md`. It has no checks.
 
 ```markdown
-- [Nessie](https://nessie.works/docs/connect): Manage projects, boards and tickets (comments, files, labels, checklists), draft documents and spreadsheets (publishing needs human approval), and run a customer inbox and CRM across email, SMS, Facebook, Instagram and website chat, with contacts, contact lists, newsletter campaigns and contact-form submissions. 73 tools. Endpoint: `https://api.nessie.works/mcp`. Transport: streamable-http. Auth: OAuth 2.1 with dynamic client registration, no API key. Proprietary hosted service. Official MCP Registry id: `works.nessie/nessie`.
+- [Nessie](https://nessie.works/docs/connect): Manage projects, boards and tickets (comments, files, labels, checklists), draft documents and spreadsheets (publishing needs human approval), and run a customer inbox and CRM across email, SMS, Facebook, Instagram and website chat, with contacts, contact lists, newsletter campaigns and contact-form submissions. Six listed tools with section discovery. Endpoint: `https://api.nessie.works/mcp`. Transport: streamable-http. Auth: OAuth 2.1 with dynamic client registration, no API key. Proprietary hosted service. Official MCP Registry id: `works.nessie/nessie`.
 ```
 
 **jaw9c/awesome-remote-mcp-servers**
@@ -302,8 +303,8 @@ it usually skips closed-source servers with no public source, but the section
 already lists hosted official servers such as Tencent Docs and WPS 365. The
 entry describes Nessie in Chinese (projects, boards and tickets; drafts that
 need approval to publish; the customer inbox and CRM) and notes an official
-remote endpoint with OAuth 2.1 and 73 tools.
+remote endpoint with OAuth 2.1 and six listed tools for section discovery and calls.
 
 ```markdown
-| [Nessie](https://nessie.works/docs/connect) | Nessie 官方远程 MCP：管理项目、看板与工单（评论、文件、标签、清单），起草文档与表格（发布需人工审批），处理客户收件箱与 CRM（邮件、短信、Facebook、Instagram、网站聊天、联系人、邮件营销）。 | 官方实现 (UnlikeOtherAI) 🎖️, 远程端点 ☁️ `https://api.nessie.works/mcp`, OAuth 2.1 授权（支持动态客户端注册，无需 API Key）, 73 个工具。 |
+| [Nessie](https://nessie.works/docs/connect) | Nessie 官方远程 MCP：管理项目、看板与工单（评论、文件、标签、清单），起草文档与表格（发布需人工审批），处理客户收件箱与 CRM（邮件、短信、Facebook、Instagram、网站聊天、联系人、邮件营销）。 | 官方实现 (UnlikeOtherAI) 🎖️, 远程端点 ☁️ `https://api.nessie.works/mcp`, OAuth 2.1 授权（支持动态客户端注册，无需 API Key）, 列出六个工具，用于按分类查找和调用。 |
 ```

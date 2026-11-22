@@ -63,6 +63,22 @@ During a rolling deploy, the `outbox_email_media_claim` database check blocks ol
 
 ## Agent contract
 
+Paired programs use `nessie_clients_file_upload` with `clients_write` to get
+an attachment ID for email start or an email or Facebook reply. It uses the
+composer upload's credential scan, metadata handling, accounting and
+thumbnail path. Email-ready PNG, JPEG, GIF and WebP also return Markdown.
+`nessie_clients_email_link_preview` uses the same scope and returns Markdown
+for a linked video still. `nessie_doc_get` and `nessie_doc_source_read`
+return the current attachment ID for a readable Documents file. A picture ID
+can go in the body. Files passed as attachments must also pass the sender's
+ordinary upload ownership and availability checks.
+
+`nessie_clients_email_media_check` uses `clients_read` and reports what the
+person's Outbox Send would do, including documents it would share. The check
+creates no links. MCP email start, reply and Outbox delivery require active
+links. An unshared document is reported as `EMAIL_DOCUMENT_NOT_SHARED` in the
+media refusal details.
+
 The rich email tool descriptions say the body is Markdown and give the forms above. Gmail tools say plain text. Pictures use an attachment ID the agent already holds. A file-page read should supply that ID. A referenced picture or document is a source of the run and goes through run source admission, `assertOutboxSourcesShareable` where applicable, and the send path's live access check. Preparing or revising may publish pictures and check whether documents are readable and of a shareable kind. Direct sends require active links. No agent tool creates one. An agent can prepare a draft for a person to review and send from the Outbox.
 
 ## Verification

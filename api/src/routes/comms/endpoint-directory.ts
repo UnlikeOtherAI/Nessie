@@ -1,9 +1,9 @@
 import type { FastifyInstance } from 'fastify'
-import { CommsEndpointSchema, isAdminActor } from '@nessie/schemas'
+import { CommsEndpointSchema } from '@nessie/schemas'
 import { z } from 'zod'
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { visibleCommsEndpointWhere } from '../../services/comms/access.js'
-import { commsEndpointRecord, commsEndpointRecordInclude } from '../../services/comms/endpoint-record.js'
+import { createApiResponse, parseInput } from '../../lib/api.js'
+import { getClientsChannel } from '../../services/comms/channels.js'
+import { sendCommsChannelError } from './channel-error.js'
 import type { RouteDeps } from '../types.js'
 
 /** The endpoint list's own presenter, restricted to one live directory row. */
@@ -14,10 +14,10 @@ export const registerCommsEndpointDirectoryRoutes = (app: FastifyInstance, deps:
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(paramsSchema, request.params, reply, 'params')
     if (!params) return reply
-    const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: {
-      ...await visibleCommsEndpointWhere(deps.prisma, actor), id: params.id,
-    }, include: commsEndpointRecordInclude(actor.actor.actorId) })
-    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    return createApiResponse(CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })))
+    try {
+      return createApiResponse(CommsEndpointSchema.parse(await getClientsChannel(deps.prisma, actor, params.id)))
+    } catch (error) {
+      return sendCommsChannelError(reply, error)
+    }
   })
 }
