@@ -11,7 +11,9 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
 }) => deps.prisma.$transaction(async (tx) => {
   await requireSmsAdmin(tx, actor)
   await lockSmsNumber(tx, input.numberId)
-  const number = await ownSmsNumber(tx, actor, input.numberId)
+  const number = await ownSmsNumber(tx, actor, input.numberId, {
+    allowUnallocated: input.teamId === actor.numberTeamId,
+  })
   if (number.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
   if (['released', 'suspended', 'unacquired'].includes(number.status)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
   if (await tx.smsOperation.count({ where: { numberId: number.id, kind: 'routing',
@@ -33,7 +35,8 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
       status: 'read_only',
       grants: { create: { userId: actor.userId, role: 'manager', grantedByUserId: actor.userId } },
     } })
-    await tx.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id } })
+    // The allocator proof compares this timestamp with the application-written audit timestamp.
+    await tx.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id, startedAt: new Date() } })
   } else if (allocation && !changedTeam) {
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { label: input.name } })
   }

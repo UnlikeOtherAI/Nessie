@@ -196,3 +196,33 @@ The orchestrator reviews and integrates scoped pushed commits, audits the full
 brief and verification, then opens one final PR. Required checks must pass
 before merge. External entitlement/credential limitations must be explicit;
 they cannot justify simulated success in production.
+
+## Running an SMS number over MCP
+
+Use the SMS directory to find the number and its current revision.
+A paired connection works within its selected team. Organisation administrators
+can edit numbers allocated to that team. Team managers can assign responders and
+personal owners and manage prepaid credit. Refresh the directory before retrying
+a stale revision.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_sms_number_settings_set` | `clients_write` | Change the name and description, assign an unallocated number to the selected team, or unassign it. To move a number, unassign it from its current team and assign it from the destination team. |
+| `nessie_clients_sms_number_pause` | `clients_write` | Pause or resume a number. Resume checks carrier routing and sender readiness. |
+| `nessie_clients_sms_number_release` | `clients_write` | Return the number to the carrier and end monthly billing. |
+| `nessie_clients_sms_number_routing_set` | `clients_write` | Configure carrier routing for the team’s number. |
+| `nessie_clients_sms_number_messaging_set` | `clients_write` | Set smart encoding and message validity on the carrier messaging service. |
+| `nessie_clients_sms_number_destination_set` | `clients_write` | Allow or block a destination country within verified carrier permissions. |
+| `nessie_clients_sms_number_operation_recover` | `clients_write` | Reconcile routing or release, or resume routing using the original operation ID. |
+| `nessie_clients_sms_inbox_access` | `clients_write` | Restore the allocator’s missing initial Inbox grant, subject to any explicit access change. |
+| `nessie_clients_sms_number_agent_candidates_list` | `clients_read` | List eligible responders for the number. |
+| `nessie_clients_sms_number_agent_set` | `clients_write` | Set or clear the text responder and optionally authorize its use of prepaid SMS credit. |
+| `nessie_clients_sms_number_voice_agent_set` | `clients_write` | Set the call responder or turn calling off. |
+| `nessie_clients_sms_number_owner_candidates_list` | `clients_read` | Find active team members and their UOA subjects for personal ownership. |
+| `nessie_clients_sms_number_owner_set` | `clients_write` | Set or clear the number’s personal owner. Use the active team member’s UOA subject. |
+| `nessie_clients_sms_number_prepaid_set` | `clients_write` | Set aside existing credits for incoming texts or authorize the responder to use prepaid credit. |
+| `nessie_clients_sms_number_prepaid_get` | `clients_read` | Check credit set aside, the outgoing grant and any unsettled incoming charges. |
+| `nessie_clients_sms_number_prepaid_reconcile` | `clients_send` | Reconcile outstanding incoming charges against provider receipts and settle confirmed charges. |
+
+Use the same idempotency key to retry a write that takes one. For calls and
+their prepaid admission, see [voice calling](../standards/voice-calling.md#phone-calls-over-mcp).

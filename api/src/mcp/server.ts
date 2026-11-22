@@ -39,6 +39,9 @@ import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsMetaConnectTools } from './tools/clients-meta-connect.js'
 import { clientsMailboxConnectTools } from './tools/clients-mailbox-connect.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
+import { phoneCallTools } from './tools/phone-calls.js'
+import { smsNumberAgentTools } from './tools/sms-number-agents.js'
+import { smsNumberSettingsTools } from './tools/sms-number-settings.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
 import { emailSignatureTools } from './tools/email-signatures.js'
@@ -112,6 +115,9 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsMetaConnectTools(),
   ...clientsMailboxConnectTools(),
   ...clientsChannelAgentTools(),
+  ...smsNumberSettingsTools(),
+  ...smsNumberAgentTools(),
+  ...phoneCallTools(),
   ...clientsContactTools(),
   ...clientsCrmSuggestionTools(),
   ...clientsImportTools(),
