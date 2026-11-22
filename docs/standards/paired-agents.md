@@ -497,8 +497,17 @@ own settings and schedules a meeting on their own calendar.
   `needs_reauthorization`, `ambiguous`). A provider that does not confirm
   answers `outcome: "unknown"` and is never retried: the meeting may exist.
 
+- **Calendars kept in Nessie** ([the standard](nessie-calendars.md)) take
+  the same two scopes: `nessie_calendar_list` reads which calendars the
+  person may read, and `nessie_calendar_create`, `_rename`, `_remove`,
+  `nessie_calendar_event_create`, `_event_update` and `_event_remove` change
+  them, by the `/api/calendars` routes' own functions. Nothing is sent to
+  anybody for these events, so only the meeting tool is open-world.
+
 `api/test/mcp-calendar-tools-db.test.ts` drives the seven tools through an MCP
-client against Postgres with recorded provider answers; it runs in the
+client against Postgres with recorded provider answers, and holds every
+calendar tool to its scope; `api/test/nessie-calendars-db.test.ts` covers the
+Nessie calendar tools. Both run in the
 `test:family-calendar` gate
 ([focused gates](../testing/focused-gates/family-calendar.md)).
 

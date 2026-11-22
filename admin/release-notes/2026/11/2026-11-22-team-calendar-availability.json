@@ -13,6 +13,11 @@
     "A meeting that is on several people's calendars shows as one meeting: pointing at it outlines it on every row, and its details say who else on screen is in it. A meeting somebody declined is no longer counted as their busy time.",
     "The Calendar has Help beside it, with the same guide as nessie.works.",
     "AI apps connected to Nessie (ChatGPT, Claude and others) can read the team calendar, find when people are free together, set your working hours and time off, and schedule a meeting on your calendar. Two new permissions cover this, Read the team calendar and Change your calendar; the second is off unless you turn it on.",
-    "The page assistant can read the Calendar, choose the people and the day, and open the meeting dialog on a free time."
+    "The page assistant can read the Calendar, choose the people and the day, and open the meeting dialog on a free time.",
+    "Calendars can now be kept in Nessie itself: a team calendar for everyone, a project calendar for the people of a project, and your own if you have no Google or Outlook calendar. An event takes time only from the people it names, and nothing is sent to anybody.",
+    "Somebody who keeps their calendar in Nessie is counted in Free for all, instead of showing as \"No calendar connected\".",
+    "Pointing at an event shows a card with its title, whether it is online or in person, the people in it with their pictures, and how many accepted or declined. Pressing it shows the same in full.",
+    "People are added to an event by typing their name, as in a new message.",
+    "The Calendar is more compact, and on a phone the day scrolls sideways under names that stay put."
   ]
 }

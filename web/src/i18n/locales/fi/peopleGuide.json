@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Kalenterisivu, jolla on yksi rivi henkilöä kohden: varatut palkit, viistoraidoitettu aika poissa ja työajan ulkopuolella, kolme riviä, jotka kertovat, miksi kalenteria ei näy, sekä vihreä vapaa palkki ensimmäisellä rivillä.",
       "caption": "Vapaa kaikille näyttää, milloin kaikki, joiden kalenteri voidaan tarkistaa, työskentelevät ja ovat vapaana."
+    },
+    "nessieCalendars": {
+      "alt": "Kalenterisivu, jolla tiimikalenteri on rivinä henkilöiden yläpuolella ja sisältää yhden tapahtuman, sekä sama tapahtuma sen henkilön rivillä, jonka se nimeää.",
+      "caption": "Tiimikalenteri on rivi henkilöiden yläpuolella. Sen tapahtumat vievät aikaa niiltä henkilöiltä, jotka ne nimeävät."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Rivi, jossa lukee <strong>Kalenteria ei ole yhdistetty</strong>, <strong>Kalenteria ei voi lukea juuri nyt</strong> tai <strong>Näyttää tiimille kalenteristaan ei mitään</strong>, ei koskaan lasketa vapaaksi. Voit silti kutsua kyseisen henkilön.",
         "Agentit näkevät tiimin kalenterin vain siltä osin kuin kukin henkilö näyttää sitä, ja vain henkilölle, jonka puolesta ne työskentelevät. Agentti kysyy ennen kuin lähettää kutsuja."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Pidä kalenteria Nessiessä",
+      "text": [
+        "Osa asioista ei ole kenenkään Google- tai Outlook-kalenterissa: yhtiön vapaapäivät, päivystysvuorolista, kokoushuone tai julkaisu. Pidä ne kalenterissa Nessiessä. <strong>Tiimikalenteri</strong> on kaikille tiimin jäsenille, ja <strong>Projektikalenteri</strong> on yhden projektin henkilöille.",
+        "Tapahtuma vie aikaa vain niiltä henkilöiltä, jotka se nimeää. Rastita <strong>Kaikki tiimissä</strong> yhtiön vapaapäivälle, tai älä rastita ketään päivämäärälle, joka on vain muistutus. Mitään ei lähetetä kenellekään."
+      ],
+      "steps": [
+        "Avaa <strong>Kalenteri</strong> ja vieritä kohtaan <strong>Nessiessä pidettävät kalenterit</strong>. Kirjoita nimi kohtaan <strong>Uusi kalenteri</strong>, valitse <strong>Koko tiimi</strong> tai projekti ja paina <strong>Luo kalenteri</strong>.",
+        "Kalenteri näkyy rivinä henkilöiden yläpuolella. Lisää tapahtuma painamalla nimen vieressä olevaa plusta.",
+        "Anna tapahtumalle otsikko ja aika, rastita henkilöt, joilta se vie aikaa, ja paina <strong>Tallenna tapahtuma</strong>. Rastita <strong>He ovat poissa sen takia, esimerkiksi lomalla</strong>, jolloin nämä henkilöt näkyvät poissa olevina.",
+        "Muuta tai poista tapahtuma painamalla sitä. Kalenterin nimen vieressä <strong>Nimeä uudelleen</strong> antaa sille uuden nimen ja <strong>Poista</strong> poistaa sen tapahtumineen."
+      ],
+      "after": [
+        "Ei Google- tai Outlook-kalenteria? Paina <strong>Pidä kalenterisi Nessiessä</strong>. Tiimisi näkee sitten, milloin olet varattu, siltä osin kuin valitset, ja olet mukana kohdassa <strong>Vapaa kaikille</strong>."
       ]
     },
     "supervised": {

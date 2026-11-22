@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Stran Koledar z eno vrstico za vsako osebo: zasedeni bloki, črtkan čas odsotnosti in zunaj delovnega časa, tri vrstice, ki povedo, zakaj koledar ni prikazan, ter zelen prost blok v prvi vrstici.",
       "caption": "Prosti za vse prikazuje, kdaj so vsi, katerih koledar je mogoče preveriti, na delu in prosti."
+    },
+    "nessieCalendars": {
+      "alt": "Stran Koledar z ekipnim koledarjem kot vrstico nad ljudmi, z enim dogodkom, in istim dogodkom v vrstici osebe, ki jo navaja.",
+      "caption": "Ekipni koledar je vrstica nad ljudmi. Njegovi dogodki vzamejo čas od ljudi, ki jih navajajo."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Vrstica, ki pravi <strong>Ni povezanega koledarja</strong>, <strong>Koledarja trenutno ni mogoče prebrati</strong> ali <strong>Ekipi ne prikazuje ničesar iz svojega koledarja</strong>, se nikoli ne šteje kot prosta. Tako osebo lahko še vedno povabite.",
         "Agenti vidijo koledar ekipe samo toliko, kolikor ga vsaka oseba prikazuje, in samo za osebo, za katero delajo. Agent vpraša, preden pošlje povabila."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Hranite koledar v Nessie",
+      "text": [
+        "Nekaterih stvari ni na nobenem koledarju Google ali Outlook: praznikov podjetja, dežurnega razporeda, sejne sobe, lansiranja. Hranite jih v koledarju v Nessie. <strong>Koledar ekipe</strong> je za vse v ekipi, <strong>Koledar projekta</strong> pa za ljudi enega projekta.",
+        "Dogodek vzame čas samo od ljudi, ki jih navede. Za praznik podjetja označite <strong>Vsi v ekipi</strong>, za datum, ki je samo opomnik, pa nikogar. Nikomur ni poslano nič."
+      ],
+      "steps": [
+        "Na <strong>Koledar</strong> se pomaknite do <strong>Koledarji v Nessie</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
+        "Koledar se prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek.",
+        "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Shrani dogodek</strong>. Označite <strong>So odsotni zaradi tega, na primer zaradi dopusta</strong>, da te ljudi prikažete kot odsotne.",
+        "Pritisnite dogodek, da ga spremenite ali odstranite. Ob imenu koledarja <strong>Preimenuj</strong> mu da novo ime, <strong>Odstrani</strong> pa ga odstrani skupaj z dogodki."
+      ],
+      "after": [
+        "Nimate koledarja Google ali Outlook? Pritisnite <strong>Hranite svoj koledar v Nessie</strong>. Vaša ekipa nato vidi, kdaj ste zasedeni, kolikor se sami odločite, vi pa ste všteti v <strong>Prosti za vse</strong>."
       ]
     },
     "supervised": {

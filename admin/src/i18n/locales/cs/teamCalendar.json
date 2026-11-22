@@ -173,6 +173,78 @@
     "agents": {
       "title": "Agenti",
       "body": "Agenti vidí kalendář týmu jen tolik, kolik každý ukazuje, a jen za člověka, pro kterého pracují. Než agent rozešle pozvánky, zeptá se."
+    },
+    "nessie": {
+      "title": "Vedení kalendáře v Nessie",
+      "body1": "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
+      "body2": "Událost bere čas jen lidem, které jmenuje. Pro celofiremní volno zaškrtněte <strong>Všichni v týmu</strong>; u data, které je jen připomínkou, nezaškrtávejte nikoho. Nikomu se nic neposílá.",
+      "step1": "Na stránce <strong>Kalendář</strong> sjeďte k části <strong>Kalendáře vedené v Nessie</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+      "step2": "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu.",
+      "step3": "Dejte události název a čas, zaškrtněte lidi, kterým bere čas, a stiskněte <strong>Uložit událost</strong>. Zaškrtnutím <strong>Jsou po tu dobu pryč, například svátek</strong> se tito lidé ukážou jako nepřítomní.",
+      "step4": "Stisknutím události ji upravíte nebo odeberete. Vedle názvu kalendáře mu tlačítko <strong>Přejmenovat</strong> dá nový název a <strong>Odebrat</strong> ho odebere i s událostmi.",
+      "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
+    }
+  },
+  "nessie": {
+    "title": "Kalendáře vedené v Nessie",
+    "intro": "Pro to, co není v ničím kalendáři Google ani Outlook: dovolené, rozpis služeb, zasedačka, uvedení na trh. Událost bere čas jen lidem, které jmenuje.",
+    "kind": {
+      "team": "Týmový kalendář",
+      "project": "Kalendář projektu",
+      "person": "Váš kalendář v Nessie"
+    },
+    "none": "Zatím žádné týmové ani projektové kalendáře.",
+    "new": "Nový kalendář",
+    "name": "Název",
+    "for": "Pro",
+    "forTeam": "Celý tým",
+    "create": "Vytvořit kalendář",
+    "rename": "Přejmenovat",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "remove": "Odebrat",
+    "removeAsk": "Odebrat kalendář {{name}} i se všemi událostmi? Tento krok nelze vrátit.",
+    "removeConfirm": "Odebrat kalendář",
+    "keepOwn": "Vést svůj kalendář v Nessie",
+    "keepOwnHelp": "Nemáte kalendář Google ani Outlook? Veďte si události tady. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku Volno pro všechny.",
+    "ownKept": "Vedete si kalendář v Nessie. Události, které do něj přidáte, jsou váš vlastní čas.",
+    "addEvent": "Přidat událost",
+    "addEventTo": "Přidat událost do kalendáře {{name}}",
+    "failed": "Uložení se nepodařilo. Zkuste to znovu.",
+    "event": {
+      "new": "Nová událost",
+      "edit": "Upravit událost",
+      "calendar": "Kalendář",
+      "title": "Název",
+      "start": "Začátek",
+      "end": "Konec",
+      "allDay": "Celý den",
+      "place": "Místo nebo odkaz",
+      "people": "Lidé",
+      "peopleHelp": "Událost bere čas lidem, které tu uvedete, a nikomu jinému. Nikomu se nic neposílá.",
+      "everyone": "Všichni v týmu",
+      "away": "Jsou po tu dobu pryč, například svátek",
+      "notes": "Poznámky",
+      "save": "Uložit událost",
+      "remove": "Odebrat událost",
+      "removeAsk": "Odebrat tuto událost?",
+      "titleRequired": "Zadejte název události.",
+      "timeInvalid": "Událost musí skončit později, než začne.",
+      "names": "Účastní se: {{names}}",
+      "everyoneNamed": "Všichni v týmu",
+      "to": "S kým",
+      "addPerson": "Přidat člověka"
+    }
+  },
+  "card": {
+    "online": "Online",
+    "inPerson": "Osobně",
+    "tally": "{{label}}: {{count}}",
+    "reply": {
+      "accepted": "Přijato",
+      "declined": "Odmítnuto",
+      "tentative": "Možná",
+      "pending": "Bez odpovědi"
     }
   }
 }

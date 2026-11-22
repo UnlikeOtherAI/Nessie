@@ -45,7 +45,9 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   `team-calendar-events.test.ts` (no database): a declined meeting left out at
   every level, a person's two copies shown once, each occurrence of a
   repeating meeting its own, rows linked only where both show the title, a
-  busy block never linked, and the provider's name never sent.
+  busy block never linked, the provider's name never sent, and online and
+  each guest's answer shown with the title and the guests, never with a busy
+  block.
 - `@nessie/api`: the week read against Postgres with recorded provider
   answers (each of the four choices, guests only under `guests` and never the
   owner's own address; private events; free and cancelled time; out of office
@@ -71,7 +73,11 @@ pnpm exec turbo run test:family-shell --filter=@nessie/admin
   own hours, time off and sharing written at their own level only, a meeting
   as one event on their own calendar with their own address left out, an
   unconfirmed provider answer told once and not retried, and each refusal's
-  remedy.
+  remedy; and calendars kept in Nessie (`nessie-calendars-db.test.ts`): who
+  creates, reads and changes a person's, the team's and a project's, a person
+  with one counted as known, an event on the rows of the people it names with
+  its title only to its calendar's readers, a holiday away on every row,
+  nothing across teams, and their paired-agent tools.
 - `@nessie/admin` (unit): the family week layout (Monday start, the choices,
   clashes for one person only, all-day spans, items as events in their
   person's colour or the family's, an item without a time at local midnight,
@@ -125,11 +131,18 @@ zone; the one free stretch for the four people who can be checked, and none
 for two hours; a block's details by its owner's choice, a teammate guest by
 name, and one meeting outlined on both rows it is on; the page's own tools
 (inspect, show by reference, a user id refused, the meeting dialog opened on a
-free time); the people filter
+free time); a block's hover card (title, online, a face per guest, the
+tally of answers) and the same card in full; the people filter
 narrowing the rows, the read and the address; a person's week; time off added
 and removed; and a meeting scheduled from the free stretch (the request the
 page sends, fulfilled by the journey because no provider is reachable). At
-390 px: each person above their lane, a day and a week, no sideways scroll.
-Then Czech, and the doorways: the Channels sidebar, Settings › Connected accounts
+390 px: names staying put above lanes that scroll sideways and open on the
+working morning, the reason for an empty lane staying in view, the controls
+in two even rows, the reader's own hours fitting, and no sideways scroll of
+the page.
+It then keeps a calendar in Nessie for Eva (the real API counts her as
+known), creates a team calendar, adds an event from its row naming two people
+through the "To"-style field, reads its hover card and details, changes and
+removes it, and renames and removes the calendar. Then Czech, and the doorways: the Channels sidebar, Settings › Connected accounts
 › Email with four levels, and an address that asks for a meeting once. It
 removes what it seeded.

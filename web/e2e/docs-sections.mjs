@@ -24,7 +24,7 @@ server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
   {
-    ids: ['team-calendar', 'supervised-members', 'mark-a-member-supervised', 'invite-a-supervised-member', 'read-their-conversations',
+    ids: ['team-calendar', 'calendars-kept-in-nessie', 'supervised-members', 'mark-a-member-supervised', 'invite-a-supervised-member', 'read-their-conversations',
       'what-a-supervised-member-cannot-do', 'guidance-hours-and-agents', 'guidance', 'hours', 'agents-they-may-use',
       'alerts-about-a-supervised-member', 'safeguarding'],
     paths: { cs: '/cs/dokumentace/people', en: '/docs/people' },

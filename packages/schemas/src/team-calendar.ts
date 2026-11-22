@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { NessieCalendarSchema } from './nessie-calendar.js'
 import { PersonColourSchema } from './person-settings.js'
 import { WorkingHoursSchema } from './working-hours.js'
 
@@ -23,6 +24,10 @@ export type CalendarVisibility = z.infer<typeof CalendarVisibilitySchema>
 
 /** The most guests one event names; a longer list is cut and says how many more. */
 export const TEAM_CALENDAR_MAX_GUESTS = 20
+
+/** What a guest answered. `pending` is no answer yet. */
+export const GuestReplySchema = z.enum(['accepted', 'declined', 'tentative', 'pending'])
+export type GuestReply = z.infer<typeof GuestReplySchema>
 
 /** A person who never chose shows teammates that they are busy, nothing more. */
 export const DEFAULT_CALENDAR_VISIBILITY: CalendarVisibility = 'busy'
@@ -105,6 +110,20 @@ export const TeamCalendarEventSchema = z.object({
    */
   guests: z.array(z.string()).max(TEAM_CALENDAR_MAX_GUESTS).optional(),
   moreGuests: z.number().int().positive().optional(),
+  /** What each guest answered, in the order of `guests`: present with them, and only then. */
+  guestReplies: z.array(GuestReplySchema).max(TEAM_CALENDAR_MAX_GUESTS).optional(),
+  /**
+   * The event has a video link, or its place is a link: it is held online.
+   * Present only where the title is shown.
+   */
+  online: z.literal(true).optional(),
+  /**
+   * For an event of a calendar kept in Nessie, shown with its title: the
+   * teammates it takes time from, by user id; `everyone` when it names the
+   * whole team.
+   */
+  people: z.array(z.string()).max(100).optional(),
+  everyone: z.literal(true).optional(),
   /**
    * One meeting on more than one person's row in this answer: events carrying
    * the same `meeting` are one meeting. Present only on an event shown with
@@ -206,6 +225,12 @@ export const TeamCalendarWeekSchema = z.object({
   /** The people whose calendars were read: everyone, or those the query named. */
   people: z.array(TeamCalendarPersonSchema),
   items: z.array(TeamCalendarItemSchema),
+  /**
+   * The calendars kept in Nessie that the reader may read in this team (the
+   * team's, the projects' they can open, their own), with their events in the
+   * range. Absent in an answer from before they existed.
+   */
+  calendars: z.array(NessieCalendarSchema).default([]),
 }).strict()
 export type TeamCalendarWeek = z.infer<typeof TeamCalendarWeekSchema>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { findCommonFreeTime } from '@nessie/schemas'
+import { findCommonFreeTime, type NessieCalendar, type NessieCalendarEvent } from '@nessie/schemas'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
@@ -12,14 +12,18 @@ import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { TabBar } from '../../primitives/TabBar'
-import { AvailabilityGrid, type AvailabilityFormats } from './AvailabilityGrid'
+import { AvailabilityGrid, type AvailabilityFormats, type TeamPerson } from './AvailabilityGrid'
 import {
-  layoutAvailability, layoutFreeSlots, nowPosition, personNow, visibleHoursFor, type PersonNow,
+  layoutAvailability, layoutCalendars, layoutFreeSlots, nowPosition, personNow, visibleHoursFor, type PersonNow,
 } from './availability'
+import { CalendarsSection } from './CalendarsSection'
+import { NessieEventDialog, type NessieEventDraft } from './NessieEventDialog'
 import {
   CALENDAR_VIEWS, DEFAULT_MEETING_LENGTH, guestAddressesOf, MEETING_LENGTHS, type CalendarView, type MeetingLength,
 } from './calendar-address'
-import { addDays, dayKey, dayOfKey, localDate, personColours, startOfDay, WORK_ROTATION_COLOURS } from './days'
+import {
+  addDays, dayKey, dayOfKey, localDate, personColours, startOfDay, startOfWeek, WORK_ROTATION_COLOURS,
+} from './days'
 import { OwnCalendarPanel } from './OwnCalendarPanel'
 import { PeopleFilter } from './PeopleFilter'
 import { ScheduleMeetingDialog } from './ScheduleMeetingDialog'
@@ -91,10 +95,11 @@ export const TeamCalendarView = () => {
   const addresses = useTeamGuestAddresses(teamId, namesGuests)
   const nameOf = useCallback((person: { displayName: string | null; self: boolean }) =>
     (person.self ? t('you') : userDisplayLabel(person.displayName)), [t])
-  const guestNames = useMemo(() => new Map(roster.flatMap((person): [string, string][] => {
+  const team = useMemo(() => roster.map((person): TeamPerson => {
     const address = addresses.get(person.userId)
-    return address ? [[address.toLowerCase(), nameOf(person)]] : []
-  })), [addresses, nameOf, roster])
+    const { userId, displayName, self: isReader } = person
+    return { userId, displayName, self: isReader, ...(address ? { address } : {}) }
+  }), [addresses, roster])
 
   // When everyone on screen is free together, from the next quarter hour on: a meeting is never in the past.
   const minutes = Number(length)
@@ -123,12 +128,44 @@ export const TeamCalendarView = () => {
     setScheduling({ start, end: new Date(start.getTime() + minutes * 60_000), guests })
   }
 
+  const locale = i18n.language
+  const formats = useMemo(() => ({
+    grid: {
+      date: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+      day: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric' }),
+      time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+    } satisfies AvailabilityFormats,
+    heading: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+    letter: new Intl.DateTimeFormat(locale, { weekday: 'narrow' }),
+    range: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+  }), [locale])
+
+  // Calendars kept in Nessie: the team's and the projects' as rows above the people, the reader's own on their row.
+  const calendars = useMemo(() => week.data?.calendars ?? [], [week.data])
+  const calendarLanes = useMemo(() => layoutCalendars(calendars, address.days, hours), [address.days, calendars, hours])
+  const changeable = useMemo(() => calendars.filter((calendar) => calendar.canChange), [calendars])
+  const ownCalendar = calendars.find((calendar) => calendar.mine)
+  const ownEvents = useMemo(() => new Set(ownCalendar?.events.map((event) => event.id) ?? []), [ownCalendar])
+  const calendarName = useCallback((calendar: NessieCalendar) =>
+    (calendar.kind === 'person' ? t('nessie.kind.person') : calendar.name ?? ''), [t])
+  const [draft, setDraft] = useState<NessieEventDraft | null>(null)
+  const addEvent = (calendar: NessieCalendar) => {
+    // A new event opens on the next full hour of the day on screen, or of today.
+    const base = todayShown ? now : address.days[0]!
+    const start = todayShown ? new Date(Math.ceil(base.getTime() / (4 * QUARTER_MS)) * 4 * QUARTER_MS)
+      : new Date(base.getFullYear(), base.getMonth(), base.getDate(), 9)
+    setDraft({ calendarId: calendar.id, start, end: new Date(start.getTime() + minutes * 60_000) })
+  }
+  const openEvent = (calendar: NessieCalendar, event: NessieCalendarEvent) =>
+    setDraft({ calendarId: calendar.id, event, start: new Date(event.start), end: new Date(event.end) })
+
   // The page's own tools for an assistant (WebMCP): what is drawn here, and these two handlers.
   const rootRef = useRef<HTMLDivElement | null>(null)
   const snapshot = useMemo((): TeamCalendarSnapshot | null => (week.data ? {
     view: address.view, from: new Date(address.from), to: new Date(address.to), meetingMinutes: minutes,
-    everyone: address.people === null, roster, people, free, nameOf,
-  } : null), [address.from, address.people, address.to, address.view, free, minutes, nameOf, people, roster, week.data])
+    everyone: address.people === null, roster, people, free, nameOf, calendars,
+  } : null), [address.from, address.people, address.to, address.view, calendars, free, minutes, nameOf, people, roster,
+    week.data])
   useTeamCalendarSiteAgent(rootRef, snapshot, { show: address.show, openFreeTime: (slot) => startMeeting(slot) })
 
   // A doorway elsewhere (a client's page) asks for a meeting once, with that client as a guest.
@@ -147,17 +184,6 @@ export const TeamCalendarView = () => {
     }, { replace: true, state })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- consumed once, when the week it needs has arrived
   }, [asked, week.data])
-
-  const locale = i18n.language
-  const formats = useMemo(() => ({
-    grid: {
-      date: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
-      day: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric' }),
-      time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
-    } satisfies AvailabilityFormats,
-    heading: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
-    range: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
-  }), [locale])
 
   const weekView = address.view === 'week'
   const first = address.days[0]!
@@ -213,6 +239,26 @@ export const TeamCalendarView = () => {
         </div>
       </div>
 
+      {/* On a phone, a day at a time: its week as a strip, a tap away from any other day of it. */}
+      {phone && !weekView ? (
+        <div className="tcal-daystrip">
+          {Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(first), index)).map((day) => (
+            <button
+              aria-label={formats.heading.format(day)}
+              aria-pressed={dayKey(day) === dayKey(first)}
+              className="tcal-daystrip-day"
+              data-today={dayKey(day) === todayKey ? '' : undefined}
+              key={dayKey(day)}
+              onClick={() => address.setDay(day)}
+              type="button"
+            >
+              <span aria-hidden="true" className="tcal-daystrip-letter">{formats.letter.format(day)}</span>
+              <span aria-hidden="true" className="tcal-daystrip-date">{day.getDate()}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {invited === null ? null : (
         <p className="tcal-created" role="status">
           {invited === 0 ? t('schedule.createdAlone') : t('schedule.createdInvited', { count: invited })}
@@ -232,8 +278,13 @@ export const TeamCalendarView = () => {
             colours={colours}
             days={address.days}
             formats={formats.grid}
+            calendars={{ lanes: calendarLanes, onAdd: addEvent, onEdit: openEvent }}
             free={{ blocks: freeBlocks, checked: free.checked.length, total: people.length }}
-            guestNames={guestNames}
+            onEditOwn={(eventId) => {
+              const event = ownCalendar?.events.find((candidate) => candidate.id === eventId)
+              if (ownCalendar && event) openEvent(ownCalendar, event)
+            }}
+            ownEvents={ownEvents}
             hours={hours}
             now={now}
             nowPercent={nowPosition(now, address.days, hours)}
@@ -242,6 +293,7 @@ export const TeamCalendarView = () => {
             onPickSlot={(slot) => startMeeting(slot)}
             rows={rows}
             statuses={statuses}
+            team={team}
             todayKey={todayKey}
           />
           <ul aria-label={t('legend.label')} className="tcal-legend">
@@ -250,8 +302,26 @@ export const TeamCalendarView = () => {
             ))}
           </ul>
           <OwnCalendarPanel now={now} self={self} />
+          <CalendarsSection
+            calendarName={calendarName}
+            calendars={calendars}
+            hasProviderCalendar={(self?.connections?.length ?? 0) > 0}
+            onAddEvent={addEvent}
+          />
         </>
       )}
+
+      {draft && changeable.length > 0 ? (
+        <NessieEventDialog
+          calendarName={calendarName}
+          calendars={changeable}
+          draft={draft}
+          // A change of what is being edited is a new dialog, with that event's own values.
+          key={draft.event?.id ?? `new:${draft.calendarId}:${draft.start.getTime()}`}
+          onClose={() => setDraft(null)}
+          people={roster}
+        />
+      ) : null}
 
       {scheduling ? (
         <ScheduleMeetingDialog

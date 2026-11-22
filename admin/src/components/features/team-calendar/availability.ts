@@ -1,6 +1,7 @@
 import {
   busyIntervalsOf, mergeIntervals, subtractIntervals, workingIntervals, zoneOffsetMinutes,
-  type CalendarVisibility, type TeamCalendarEvent, type TeamCalendarPerson, type TimeInterval,
+  type CalendarVisibility, type GuestReply, type NessieCalendar, type NessieCalendarEvent, type TeamCalendarEvent,
+  type TeamCalendarPerson, type TimeInterval,
 } from '@nessie/schemas'
 
 import { addDays, localDate } from './days'
@@ -21,6 +22,8 @@ export type VisibleHours = { from: number; to: number }
 
 export type LaneBlock = {
   key: string
+  /** The event's own id in the answer: the reader's own events keep theirs, so one kept in Nessie can be opened. */
+  id: string
   /**
    * `busy` is an event; `free` is time its owner marked free (drawn, never
    * busy); `away` is time off, here or out of office at the provider.
@@ -41,6 +44,13 @@ export type LaneBlock = {
   moreGuests?: number
   /** The same on every row's block of one meeting; absent when only this row shows it. */
   meeting?: string
+  /** What each guest answered, in the order of `guests`. */
+  guestReplies?: GuestReply[]
+  /** Held online: it has a video link. */
+  online?: true
+  /** For an event of a calendar kept in Nessie: the teammates it names, or everyone. */
+  people?: string[]
+  everyone?: true
 }
 
 /** A stretch of the lane outside the person's working hours. */
@@ -99,7 +109,8 @@ export const visibleHoursFor = (people: readonly TeamCalendarPerson[], days: rea
 }
 
 type Stretch = TimeInterval
-  & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'location' | 'guests' | 'moreGuests' | 'meeting'> & { id: string }
+  & Pick<LaneBlock, 'kind' | 'allDay' | 'title' | 'location' | 'guests' | 'moreGuests' | 'meeting' | 'guestReplies'
+    | 'online' | 'people' | 'everyone'> & { id: string }
 
 const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
   ...person.events.map((event): Stretch => ({
@@ -112,6 +123,10 @@ const stretchesOf = (person: TeamCalendarPerson): Stretch[] => [
     ...(event.guests ? { guests: event.guests } : {}),
     ...(event.moreGuests ? { moreGuests: event.moreGuests } : {}),
     ...(event.meeting ? { meeting: event.meeting } : {}),
+    ...(event.guestReplies ? { guestReplies: event.guestReplies } : {}),
+    ...(event.online ? { online: true as const } : {}),
+    ...(event.people ? { people: event.people } : {}),
+    ...(event.everyone ? { everyone: true as const } : {}),
   })),
   // Time off entered here: away, with nothing more said.
   ...person.timeOff.map((entry, index): Stretch => ({
@@ -147,8 +162,7 @@ const blocksOf = (person: TeamCalendarPerson, days: readonly Date[], hours: Visi
           ? new Date(Math.max(stretch.start.getTime(), window.start.getTime())) : null
       if (!from) continue
       const until = stretch.allDay ? window.end : new Date(Math.min(stretch.end.getTime(), window.end.getTime()))
-      const { id, ...shown } = stretch
-      blocks.push({ ...shown, key: `${person.userId}:${id}:${window.index}`, ...window.position(from, until) })
+      blocks.push({ ...stretch, key: `${person.userId}:${stretch.id}:${window.index}`, ...window.position(from, until) })
     }
   }
   // All-day and away first, so a timed event is drawn over the day it sits in.
@@ -194,6 +208,29 @@ export const othersInMeeting = (
   rows: readonly AvailabilityRow[], block: Pick<LaneBlock, 'meeting'>, userId: string,
 ): AvailabilityRow[] => (block.meeting === undefined ? [] : rows.filter((row) =>
   row.userId !== userId && row.blocks.some((other) => other.meeting === block.meeting)))
+
+/** A team's or a project's calendar kept in Nessie, as a lane of its own above the people. */
+export type CalendarLane = {
+  calendar: NessieCalendar
+  blocks: { key: string; left: number; width: number; event: NessieCalendarEvent }[]
+}
+
+/** Each shared calendar's events, each as the parts of it the shown hours hold. A person's own is on their row. */
+export const layoutCalendars = (
+  calendars: readonly NessieCalendar[], days: readonly Date[], hours: VisibleHours,
+): CalendarLane[] => calendars.filter((calendar) => calendar.kind !== 'person').map((calendar) => ({
+  calendar,
+  blocks: calendar.events.flatMap((event) => {
+    const start = new Date(event.start)
+    const end = new Date(event.end)
+    return windowsOf(days, hours).flatMap((window) => {
+      if (!(start < window.end && end > window.start)) return []
+      const from = new Date(Math.max(start.getTime(), window.start.getTime()))
+      const until = new Date(Math.min(end.getTime(), window.end.getTime()))
+      return [{ key: `${event.id}:${window.index}`, event, ...window.position(from, until) }]
+    })
+  }),
+}))
 
 /** A stretch when everyone who can be checked is free, placed in the lane. */
 export type FreeSlotBlock = { key: string; left: number; width: number; start: Date; end: Date }

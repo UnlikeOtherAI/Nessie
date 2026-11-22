@@ -170,6 +170,78 @@
     "agents": {
       "title": "Agents",
       "body": "Les agents ne voient le calendrier de l’équipe que dans la mesure où chacun le montre, et seulement pour la personne pour laquelle ils travaillent. Un agent demande avant d’envoyer des invitations."
+    },
+    "nessie": {
+      "title": "Tenir un calendrier dans Nessie",
+      "body1": "Certaines choses ne figurent dans aucun calendrier Google ou Outlook : fermeture de l’entreprise, planning d’astreinte, salle de réunion, lancement. Tenez-les dans un calendrier dans Nessie. Un <strong>Calendrier d’équipe</strong> est pour toute l’équipe, un <strong>Calendrier de projet</strong> pour les personnes d’un projet.",
+      "body2": "Un événement ne prend du temps qu’aux personnes qu’il nomme. Cochez <strong>Toute l’équipe</strong> pour une fermeture de l’entreprise, ou ne cochez personne pour une date qui n’est qu’un rappel. Rien n’est envoyé à qui que ce soit.",
+      "step1": "Dans <strong>Calendrier</strong>, faites défiler jusqu’à <strong>Calendriers tenus dans Nessie</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>.",
+      "step2": "Le calendrier apparaît sur une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement.",
+      "step3": "Donnez un titre et une heure à l’événement, cochez les personnes à qui il prend du temps, puis appuyez sur <strong>Enregistrer l’événement</strong>. Cochez <strong>Elles sont absentes pendant ce temps, par exemple un jour férié</strong> pour afficher ces personnes comme absentes.",
+      "step4": "Appuyez sur un événement pour le modifier ou le supprimer. À côté du nom d’un calendrier, <strong>Renommer</strong> lui donne un nouveau nom et <strong>Supprimer</strong> le supprime avec ses événements.",
+      "after": "Pas de calendrier Google ni Outlook ? Appuyez sur <strong>Tenir votre calendrier dans Nessie</strong>. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans <strong>Libre pour tous</strong>."
+    }
+  },
+  "nessie": {
+    "title": "Calendriers tenus dans Nessie",
+    "intro": "Pour ce qui ne figure dans aucun calendrier Google ou Outlook : congés, planning d’astreinte, salle, lancement. Un événement ne prend du temps qu’aux personnes qu’il nomme.",
+    "kind": {
+      "team": "Calendrier d’équipe",
+      "project": "Calendrier de projet",
+      "person": "Votre calendrier dans Nessie"
+    },
+    "none": "Aucun calendrier d’équipe ou de projet pour l’instant.",
+    "new": "Nouveau calendrier",
+    "name": "Nom",
+    "for": "Pour",
+    "forTeam": "Toute l’équipe",
+    "create": "Créer le calendrier",
+    "rename": "Renommer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "remove": "Supprimer",
+    "removeAsk": "Supprimer {{name}} et tous ses événements ? Cette action est définitive.",
+    "removeConfirm": "Supprimer le calendrier",
+    "keepOwn": "Tenir votre calendrier dans Nessie",
+    "keepOwnHelp": "Pas de calendrier Google ni Outlook ? Tenez vos événements ici. Votre équipe voit alors quand vous êtes occupé, dans la mesure que vous choisissez, et vous comptez dans Libre pour tous.",
+    "ownKept": "Vous tenez un calendrier dans Nessie. Les événements que vous y ajoutez sont votre propre temps.",
+    "addEvent": "Ajouter un événement",
+    "addEventTo": "Ajouter un événement à {{name}}",
+    "failed": "L’enregistrement a échoué. Réessayez.",
+    "event": {
+      "new": "Nouvel événement",
+      "edit": "Modifier l’événement",
+      "calendar": "Calendrier",
+      "title": "Titre",
+      "start": "Début",
+      "end": "Fin",
+      "allDay": "Toute la journée",
+      "place": "Lieu ou lien",
+      "people": "Personnes",
+      "peopleHelp": "L’événement prend du temps aux personnes nommées ici, et à personne d’autre. Rien n’est envoyé à qui que ce soit.",
+      "everyone": "Toute l’équipe",
+      "away": "Elles sont absentes pendant ce temps, par exemple un jour férié",
+      "notes": "Notes",
+      "save": "Enregistrer l’événement",
+      "remove": "Supprimer l’événement",
+      "removeAsk": "Supprimer cet événement ?",
+      "titleRequired": "Donnez un titre à l’événement.",
+      "timeInvalid": "L’événement doit se terminer après son début.",
+      "names": "Avec {{names}}",
+      "everyoneNamed": "Toute l’équipe",
+      "to": "Avec",
+      "addPerson": "Ajouter une personne"
+    }
+  },
+  "card": {
+    "online": "En ligne",
+    "inPerson": "En personne",
+    "tally": "{{label}} : {{count}}",
+    "reply": {
+      "accepted": "Accepté",
+      "declined": "Refusé",
+      "tentative": "Peut-être",
+      "pending": "Sans réponse"
     }
   }
 }

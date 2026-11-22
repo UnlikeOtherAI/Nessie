@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Dagatalssíðan með eina röð fyrir hverja manneskju: upptekna reiti, strikaðan tíma utan vinnutíma og í burtu, þrjár raðir sem segja hvers vegna ekkert dagatal sést, og grænan laus reit í fyrstu röðinni.",
       "caption": "Laus fyrir alla sýnir hvenær allir, sem hægt er að athuga dagatal hjá, eru að vinna og lausir."
+    },
+    "nessieCalendars": {
+      "alt": "Dagatalssíðan með teymisdagatal sem röð fyrir ofan fólkið, með einum viðburði, og sami viðburður á röð þeirrar manneskju sem hann nefnir.",
+      "caption": "Teymisdagatal er röð fyrir ofan fólkið. Viðburðir þess taka tíma af þeim sem þeir nefna."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Röð sem segir <strong>Ekkert dagatal tengt</strong>, <strong>Ekki hægt að lesa dagatalið núna</strong> eða <strong>Sýnir teyminu ekkert af dagatalinu sínu</strong> er aldrei talin laus. Þú getur samt boðið þeirri manneskju.",
         "Umboðsmenn sjá dagatal teymisins aðeins eins langt og hver manneskja sýnir það, og aðeins fyrir manneskjuna sem þeir vinna fyrir. Umboðsmaður spyr áður en hann sendir boð."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Haltu dagatal í Nessie",
+      "text": [
+        "Sumt er á dagatali hjá engum, hvorki í Google né Outlook: frídagar fyrirtækisins, bakvaktarskrá, fundarherbergi, útgáfa. Haltu því í dagatali í Nessie. <strong>Teymisdagatal</strong> er fyrir alla í teyminu og <strong>Verkefnadagatal</strong> er fyrir fólkið í einu verkefni.",
+        "Viðburður tekur tíma aðeins af þeim sem hann nefnir. Athugaðu <strong>Allir í teyminu</strong> fyrir frídag fyrirtækisins, eða athugaðu engan fyrir dagsetningu sem er bara áminning. Ekkert er sent til nokkurs."
+      ],
+      "steps": [
+        "Á <strong>Dagatal</strong> skaltu fletta niður að <strong>Dagatöl í Nessie</strong>. Skrifaðu nafn undir <strong>Nýtt dagatal</strong>, veldu <strong>Allt teymið</strong> eða verkefni og ýttu á <strong>Búa til dagatal</strong>.",
+        "Dagatalið birtist sem röð fyrir ofan fólkið. Ýttu á plúsinn við nafnið þess til að bæta við viðburði.",
+        "Gefðu viðburðinum titil og tíma, athugaðu þá sem hann tekur tíma af, og ýttu á <strong>Vista viðburð</strong>. Athugaðu <strong>Þau eru í burtu vegna hans, til dæmis í fríi</strong> til að sýna þá sem í burtu.",
+        "Ýttu á viðburð til að breyta honum eða fjarlægja hann. Við nafn dagatals gefur <strong>Endurnefna</strong> því nýtt nafn og <strong>Fjarlægja</strong> fjarlægir það ásamt viðburðum þess."
+      ],
+      "after": [
+        "Ekkert Google- eða Outlook-dagatal? Ýttu á <strong>Halda dagatalinu þínu í Nessie</strong>. Teymið þitt sér þá hvenær tími þinn er upptekinn, að því marki sem þú velur, og þú telst með í <strong>Laus fyrir alla</strong>."
       ]
     },
     "supervised": {

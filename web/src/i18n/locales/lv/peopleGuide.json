@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Kalendāra lapa ar vienu rindu katram cilvēkam: aizņemti bloki, svītrots laiks prombūtnē un ārpus darba laika, trīs rindas, kas skaidro, kāpēc kalendārs nav rādīts, un zaļš brīvs bloks pirmajā rindā.",
       "caption": "Brīvi visiem rāda, kad visi, kuru kalendāru var pārbaudīt, strādā un ir brīvi."
+    },
+    "nessieCalendars": {
+      "alt": "Lapa Kalendārs ar komandas kalendāru kā rindu virs cilvēkiem, kurā ir viens notikums, un tas pats notikums tā cilvēka rindā, kuru tas nosauc.",
+      "caption": "Komandas kalendārs ir rinda virs cilvēkiem. Tā notikumi aizņem laiku no cilvēkiem, kurus tie nosauc."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Rinda, kurā rakstīts <strong>Kalendārs nav savienots</strong>, <strong>Kalendāru pašlaik nevar nolasīt</strong> vai <strong>Komandai nerāda neko no sava kalendāra</strong>, nekad netiek skaitīta kā brīva. Šo cilvēku joprojām varat uzaicināt.",
         "Aģenti redz komandas kalendāru tikai tik tālu, cik katrs cilvēks to rāda, un tikai cilvēkam, kura labā viņi strādā. Aģents jautā, pirms nosūta uzaicinājumus."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Glabājiet kalendāru Nessie",
+      "text": [
+        "Dažas lietas nav nevienā Google vai Outlook kalendārā: uzņēmuma brīvdienas, dežūru grafiks, sapulču telpa, palaišana. Glabājiet tās kalendārā Nessie. <strong>Komandas kalendārs</strong> ir paredzēts visiem komandas dalībniekiem, bet <strong>Projekta kalendārs</strong> – viena projekta dalībniekiem.",
+        "Notikums aizņem laiku tikai no cilvēkiem, kurus tas nosauc. Atzīmējiet <strong>Visi komandā</strong> uzņēmuma brīvdienai vai neatzīmējiet nevienu datumam, kas ir tikai atgādinājums. Nekas nevienam netiek nosūtīts."
+      ],
+      "steps": [
+        "Lapā <strong>Kalendārs</strong> ritiniet līdz <strong>Kalendāri, ko glabā Nessie</strong>. Ierakstiet nosaukumu zem <strong>Jauns kalendārs</strong>, izvēlieties <strong>Visa komanda</strong> vai projektu un nospiediet <strong>Izveidot kalendāru</strong>.",
+        "Kalendārs parādās kā rinda virs cilvēkiem. Nospiediet plusu blakus tā nosaukumam, lai pievienotu notikumu.",
+        "Piešķiriet notikumam nosaukumu un laiku, atzīmējiet cilvēkus, no kuriem tas aizņem laiku, un nospiediet <strong>Saglabāt notikumu</strong>. Atzīmējiet <strong>Viņi šajā laikā ir prombūtnē, piemēram, atvaļinājumā</strong>, lai šos cilvēkus rādītu kā prombūtnē.",
+        "Nospiediet notikumu, lai to mainītu vai noņemtu. Blakus kalendāra nosaukumam <strong>Pārdēvēt</strong> piešķir jaunu nosaukumu, bet <strong>Noņemt</strong> noņem kalendāru kopā ar tā notikumiem."
+      ],
+      "after": [
+        "Nav Google vai Outlook kalendāra? Nospiediet <strong>Glabāt kalendāru Nessie</strong>. Jūsu komanda tad redz, kad esat aizņemts, tiktāl, cik izvēlaties, un jūs skaitāties <strong>Brīvi visiem</strong>."
       ]
     },
     "supervised": {

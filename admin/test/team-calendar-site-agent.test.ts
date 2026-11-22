@@ -41,6 +41,9 @@ const snapshotOf = (overrides: Partial<TeamCalendarSnapshot> = {}): TeamCalendar
     free: { slots: [{ start: new Date('2026-11-23T14:00:00.000Z'), end: new Date('2026-11-23T16:00:00.000Z') }],
       checked: [JANA, PETR], unknown: [EVA] },
     nameOf: (shown) => (shown.self ? 'You' : shown.displayName ?? ''),
+    calendars: [{ id: 'calendar-id', kind: 'team', name: 'Holidays', projectId: null, mine: false, canChange: true,
+      events: [{ id: 'event-id', calendarId: 'calendar-id', title: 'Kick-off', start: '2026-11-23T09:00:00.000Z',
+        end: '2026-11-23T09:30:00.000Z', allDay: false, away: false, everyone: false, attendees: [PETR] }] }],
     ...overrides,
   }
 }
@@ -50,6 +53,7 @@ type Inspection = {
   team: { ref: string; name: string; you: boolean; onScreen: boolean }[]
   people: { ref: string; name: string; calendar: string; events: Record<string, unknown>[]; timeOff: unknown[] }[]
   freeForAll: { times: { ref: string; start: string; end: string }[]; counted: number; notCounted: number }
+  calendars: unknown[]
 }
 
 const fixture = (initial: TeamCalendarSnapshot | null = snapshotOf()) => {
@@ -90,8 +94,13 @@ test('an inspection reads what the grid draws, by references and never by user i
   assert.equal(seen.people[2]!.calendar, 'hidden')
   assert.equal(seen.people[2]!.timeOff.length, 1, 'time off is told whatever the calendar shows')
   assert.deepEqual([seen.freeForAll.counted, seen.freeForAll.notCounted], [2, 1])
+  assert.deepEqual(seen.calendars, [{ kind: 'team', name: 'Holidays', canChange: true, events: [{ title: 'Kick-off',
+    start: '2026-11-23T09:00:00.000Z', end: '2026-11-23T09:30:00.000Z', allDay: false, away: false, people: ['Petr'] }] }],
+  'a calendar kept in Nessie is read with who each event names, by name')
   const text = JSON.stringify(seen)
-  for (const id of [JANA, PETR, EVA, 'google-id']) assert.equal(text.includes(id), false, 'no user or provider id leaves')
+  for (const id of [JANA, PETR, EVA, 'google-id', 'calendar-id', 'event-id']) {
+    assert.equal(text.includes(id), false, 'no user, provider, calendar or event id leaves')
+  }
   assert.equal(seen.people[0]!.ref, seen.team[0]!.ref, 'a person keeps one reference in the answer')
 })
 

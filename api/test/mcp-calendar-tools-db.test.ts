@@ -27,9 +27,10 @@ import type { McpToolContext } from '../src/mcp/tool-context.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-const READS = ['nessie_calendar_get', 'nessie_calendar_availability_get']
+const READS = ['nessie_calendar_get', 'nessie_calendar_availability_get', 'nessie_calendar_list']
 const WRITES = ['nessie_calendar_working_hours_set', 'nessie_calendar_time_off_add', 'nessie_calendar_time_off_remove',
-  'nessie_calendar_sharing_set', 'nessie_calendar_meeting_create']
+  'nessie_calendar_sharing_set', 'nessie_calendar_meeting_create', 'nessie_calendar_create', 'nessie_calendar_rename',
+  'nessie_calendar_remove', 'nessie_calendar_event_create', 'nessie_calendar_event_update', 'nessie_calendar_event_remove']
 
 test('calendar tools check their scope before reading or changing anything', async () => {
   const tools = nessieMcpTools()

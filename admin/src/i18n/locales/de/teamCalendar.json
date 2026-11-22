@@ -167,6 +167,78 @@
     "agents": {
       "title": "Agenten",
       "body": "Agenten sehen den Kalender des Teams nur so weit, wie jede Person ihn zeigt, und nur für die Person, für die sie arbeiten. Ein Agent fragt nach, bevor er Einladungen verschickt."
+    },
+    "nessie": {
+      "title": "Einen Kalender in Nessie führen",
+      "body1": "Manches steht in keinem Google- oder Outlook-Kalender: Betriebsferien, ein Bereitschaftsplan, ein Besprechungsraum, ein Start. Führen Sie es in einem Kalender in Nessie. Ein <strong>Teamkalender</strong> ist für alle im Team, ein <strong>Projektkalender</strong> für die Personen eines Projekts.",
+      "body2": "Ein Termin beansprucht nur die Zeit der Personen, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder niemanden, wenn das Datum nur eine Erinnerung ist. Es wird nichts verschickt.",
+      "step1": "Scrollen Sie auf <strong>Kalender</strong> zu <strong>In Nessie geführte Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und drücken Sie <strong>Kalender erstellen</strong>.",
+      "step2": "Der Kalender erscheint als Zeile über den Personen. Mit dem Plus neben seinem Namen fügen Sie einen Termin hinzu.",
+      "step3": "Geben Sie dem Termin einen Titel und eine Zeit, haken Sie die Personen an, deren Zeit er beansprucht, und drücken Sie <strong>Termin speichern</strong>. Mit <strong>Sie sind in dieser Zeit abwesend, etwa an einem Feiertag</strong> werden diese Personen als abwesend angezeigt.",
+      "step4": "Drücken Sie auf einen Termin, um ihn zu ändern oder zu entfernen. Neben dem Namen eines Kalenders gibt <strong>Umbenennen</strong> ihm einen neuen Namen, und <strong>Entfernen</strong> entfernt ihn samt seinen Terminen.",
+      "after": "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."
+    }
+  },
+  "nessie": {
+    "title": "In Nessie geführte Kalender",
+    "intro": "Für alles, was in keinem Google- oder Outlook-Kalender steht: Feiertage, ein Dienstplan, ein Raum, ein Start. Ein Termin beansprucht nur die Zeit der Personen, die er nennt.",
+    "kind": {
+      "team": "Teamkalender",
+      "project": "Projektkalender",
+      "person": "Ihr Kalender in Nessie"
+    },
+    "none": "Noch keine Team- oder Projektkalender.",
+    "new": "Neuer Kalender",
+    "name": "Name",
+    "for": "Für",
+    "forTeam": "Das ganze Team",
+    "create": "Kalender erstellen",
+    "rename": "Umbenennen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "remove": "Entfernen",
+    "removeAsk": "{{name}} und alle Termine darin entfernen? Das lässt sich nicht rückgängig machen.",
+    "removeConfirm": "Kalender entfernen",
+    "keepOwn": "Ihren Kalender in Nessie führen",
+    "keepOwnHelp": "Kein Google- oder Outlook-Kalender? Führen Sie Ihre Termine hier. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei „Alle frei“ mit.",
+    "ownKept": "Sie führen einen Kalender in Nessie. Termine, die Sie dort eintragen, sind Ihre eigene Zeit.",
+    "addEvent": "Termin hinzufügen",
+    "addEventTo": "Termin zu {{name}} hinzufügen",
+    "failed": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "event": {
+      "new": "Neuer Termin",
+      "edit": "Termin bearbeiten",
+      "calendar": "Kalender",
+      "title": "Titel",
+      "start": "Beginn",
+      "end": "Ende",
+      "allDay": "Ganztägig",
+      "place": "Ort oder Link",
+      "people": "Personen",
+      "peopleHelp": "Der Termin beansprucht die Zeit der hier genannten Personen und sonst niemandes. Es wird nichts verschickt.",
+      "everyone": "Alle im Team",
+      "away": "Sie sind in dieser Zeit abwesend, etwa an einem Feiertag",
+      "notes": "Notizen",
+      "save": "Termin speichern",
+      "remove": "Termin entfernen",
+      "removeAsk": "Diesen Termin entfernen?",
+      "titleRequired": "Geben Sie dem Termin einen Titel.",
+      "timeInvalid": "Der Termin muss nach seinem Beginn enden.",
+      "names": "Mit {{names}}",
+      "everyoneNamed": "Alle im Team",
+      "to": "Mit",
+      "addPerson": "Person hinzufügen"
+    }
+  },
+  "card": {
+    "online": "Online",
+    "inPerson": "Vor Ort",
+    "tally": "{{label}}: {{count}}",
+    "reply": {
+      "accepted": "Zugesagt",
+      "declined": "Abgesagt",
+      "tentative": "Vielleicht",
+      "pending": "Keine Antwort"
     }
   }
 }

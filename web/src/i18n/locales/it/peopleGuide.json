@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "La pagina Calendario con una riga per persona: blocchi occupati, tratteggio per le assenze e per il tempo fuori orario di lavoro, tre righe che dicono perché non viene mostrato alcun calendario e un blocco verde libero nella prima riga.",
       "caption": "Liberi tutti mostra quando tutte le persone il cui calendario può essere verificato lavorano e sono libere."
+    },
+    "nessieCalendars": {
+      "alt": "La pagina Calendario con un calendario del team come riga sopra le persone, con un evento, e lo stesso evento nella riga di una persona che nomina.",
+      "caption": "Un calendario del team è una riga sopra le persone. I suoi eventi occupano il tempo delle persone che nominano."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Una riga che dice <strong>Nessun calendario collegato</strong>, <strong>Il calendario non può essere letto in questo momento</strong> o <strong>Non mostra al team nulla del suo calendario</strong> non viene mai contata come libera. Puoi comunque invitare quella persona.",
         "Gli agenti vedono il calendario del team solo per quanto ciascuno lo mostra, e solo per la persona per cui lavorano. Un agente chiede prima di inviare gli inviti."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Tenere un calendario in Nessie",
+      "text": [
+        "Alcune cose non sono nel calendario Google o Outlook di nessuno: chiusure aziendali, turni di reperibilità, una sala riunioni, un lancio. Tienile in un calendario in Nessie. Un <strong>Calendario del team</strong> è per tutto il team, un <strong>Calendario di progetto</strong> per le persone di un progetto.",
+        "Un evento occupa il tempo solo delle persone che nomina. Spunta <strong>Tutto il team</strong> per una chiusura aziendale, oppure nessuno per una data che è solo un promemoria. Non viene inviato nulla a nessuno."
+      ],
+      "steps": [
+        "In <strong>Calendario</strong>, scorri fino a <strong>Calendari tenuti in Nessie</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
+        "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento.",
+        "Dai all’evento un titolo e un orario, spunta le persone a cui occupa il tempo e premi <strong>Salva evento</strong>. Spunta <strong>In quel periodo sono assenti, per esempio per una festività</strong> per mostrare quelle persone come assenti.",
+        "Premi un evento per modificarlo o rimuoverlo. Accanto al nome di un calendario, <strong>Rinomina</strong> gli dà un nuovo nome e <strong>Rimuovi</strong> lo rimuove con i suoi eventi."
+      ],
+      "after": [
+        "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
       ]
     },
     "supervised": {

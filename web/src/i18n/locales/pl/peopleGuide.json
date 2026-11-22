@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Strona Kalendarz z jednym wierszem dla każdej osoby: zajęte bloki, zakreskowany czas nieobecności i czas poza godzinami pracy, trzy wiersze wyjaśniające, dlaczego nie pokazano kalendarza, oraz zielony blok wolnego czasu w pierwszym wierszu.",
       "caption": "Wolny dla wszystkich pokazuje, kiedy wszystkie osoby, których kalendarz można sprawdzić, pracują i są wolne."
+    },
+    "nessieCalendars": {
+      "alt": "Strona Kalendarz z kalendarzem zespołu jako wierszem nad osobami, z jednym wydarzeniem, oraz tym samym wydarzeniem w wierszu osoby, którą wymienia.",
+      "caption": "Kalendarz zespołu to wiersz nad osobami. Jego wydarzenia zabierają czas osobom, które wymieniają."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Wiersz z napisem <strong>Nie połączono kalendarza</strong>, <strong>Kalendarza nie można teraz odczytać</strong> albo <strong>Nie pokazuje zespołowi nic ze swojego kalendarza</strong> nigdy nie jest liczony jako wolny. Nadal możesz zaprosić tę osobę.",
         "Agenci widzą kalendarz zespołu tylko w zakresie, w jakim każda osoba go pokazuje, i tylko dla osoby, dla której pracują. Agent pyta, zanim wyśle zaproszenia."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Prowadź kalendarz w Nessie",
+      "text": [
+        "Niektóre rzeczy nie są w niczyim kalendarzu Google ani Outlook: dni wolne całej firmy, grafik dyżurów, sala spotkań, premiera. Prowadź je w kalendarzu w Nessie. <strong>Kalendarz zespołu</strong> jest dla wszystkich w zespole, a <strong>Kalendarz projektu</strong> dla osób jednego projektu.",
+        "Wydarzenie zabiera czas tylko osobom, które wymienia. Zaznacz <strong>Wszyscy w zespole</strong> przy dniu wolnym całej firmy albo nie zaznaczaj nikogo przy dacie, która jest tylko przypomnieniem. Nikomu nic nie zostaje wysłane."
+      ],
+      "steps": [
+        "Na stronie <strong>Kalendarz</strong> przewiń do <strong>Kalendarze prowadzone w Nessie</strong>. Wpisz nazwę pod <strong>Nowy kalendarz</strong>, wybierz <strong>Cały zespół</strong> lub projekt i naciśnij <strong>Utwórz kalendarz</strong>.",
+        "Kalendarz pojawia się jako wiersz nad osobami. Naciśnij plus obok jego nazwy, aby dodać wydarzenie.",
+        "Nadaj wydarzeniu tytuł i godzinę, zaznacz osoby, którym zabiera czas, i naciśnij <strong>Zapisz wydarzenie</strong>. Zaznacz <strong>Są przez to nieobecni, na przykład na urlopie</strong>, aby pokazać te osoby jako nieobecne.",
+        "Naciśnij wydarzenie, aby je zmienić lub usunąć. Obok nazwy kalendarza <strong>Zmień nazwę</strong> nadaje mu nową nazwę, a <strong>Usuń</strong> usuwa go razem z jego wydarzeniami."
+      ],
+      "after": [
+        "Nie masz kalendarza Google ani Outlook? Naciśnij <strong>Prowadź kalendarz w Nessie</strong>. Twój zespół wtedy widzi, kiedy jesteś zajęty, w zakresie, jaki wybierzesz, a ty liczysz się do <strong>Wolny dla wszystkich</strong>."
       ]
     },
     "supervised": {

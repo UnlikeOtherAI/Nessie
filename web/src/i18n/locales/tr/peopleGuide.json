@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Her kişi için bir satır bulunan Takvim sayfası: meşgul bloklar, çalışma saatleri dışındaki ve izindeki çizgili alanlar, takvimin neden gösterilmediğini söyleyen üç satır ve ilk satırda yeşil bir boş blok.",
       "caption": "Herkes boş, takvimi kontrol edilebilen herkesin çalıştığı ve boş olduğu zamanı gösterir."
+    },
+    "nessieCalendars": {
+      "alt": "Takvim sayfasında, kişilerin üstünde bir ekip takvimi satırı ve içinde bir etkinlik var; aynı etkinlik, adını andığı kişinin satırında da görünüyor.",
+      "caption": "Ekip takvimi, kişilerin üstünde bir satırdır. Etkinlikleri, adlarını andıkları kişilerin zamanını alır."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "<strong>Takvim bağlı değil</strong>, <strong>Takvim şu anda okunamıyor</strong> ya da <strong>Ekibe takvimlerinden hiçbir şey göstermiyor</strong> yazan bir satır hiçbir zaman boş sayılmaz. O kişiyi yine de davet edebilirsiniz.",
         "Ajanlar, ekibin takvimini yalnızca her kişinin paylaştığı kadarıyla ve yalnızca adına çalıştıkları kişi için görür. Bir ajan davet göndermeden önce sorar."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Nessie'de bir takvim tutun",
+      "text": [
+        "Bazı şeyler hiçbir kişinin Google ya da Outlook takvimine girmez: şirket tatilleri, nöbet listesi, bir toplantı odası, bir lansman. Bunları Nessie'deki bir takvimde tutun. <strong>Ekip takvimi</strong> ekipteki herkes içindir, <strong>Proje takvimi</strong> ise bir projenin kişileri içindir.",
+        "Bir etkinlik yalnızca adını andığı kişilerin zamanını alır. Şirket tatili için <strong>Ekipteki herkes</strong> kutusunu işaretleyin; yalnızca hatırlatma olan bir tarih için hiç kimseyi işaretlemeyin. Kimseye bir şey gönderilmez."
+      ],
+      "steps": [
+        "<strong>Takvim</strong>'de <strong>Nessie'de tutulan takvimler</strong> bölümüne kaydırın. <strong>Yeni takvim</strong> altına bir ad yazın, <strong>Tüm ekip</strong> ya da bir proje seçin ve <strong>Takvim oluştur</strong> düğmesine basın.",
+        "Takvim, kişilerin üstünde bir satır olarak görünür. Etkinlik eklemek için adının yanındaki artı işaretine basın.",
+        "Etkinliğe bir başlık ve bir saat verin, zamanını alan kişileri işaretleyin ve <strong>Etkinliği kaydet</strong> düğmesine basın. Bu kişileri izinde olarak göstermek için <strong>Tatil gibi bir nedenle izinde olurlar</strong> kutusunu işaretleyin.",
+        "Bir etkinliği değiştirmek ya da kaldırmak için ona basın. Bir takvimin adının yanında <strong>Yeniden adlandır</strong> ona yeni bir ad verir, <strong>Kaldır</strong> ise takvimi etkinlikleriyle birlikte kaldırır."
+      ],
+      "after": [
+        "Google ya da Outlook takviminiz yok mu? <strong>Takvimini Nessie'de tut</strong> düğmesine basın. Ekibiniz, seçtiğiniz kadarıyla ne zaman meşgul olduğunuzu görür ve <strong>Herkes boş</strong> kapsamında sayılırsınız."
       ]
     },
     "supervised": {

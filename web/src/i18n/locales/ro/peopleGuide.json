@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Pagina Calendar cu un rând pentru fiecare persoană: blocuri ocupate, timp hașurat pentru plecare și în afara programului de lucru, trei rânduri care spun de ce nu se arată niciun calendar și un bloc liber verde în primul rând.",
       "caption": "Liber pentru toți arată când toți cei al căror calendar poate fi verificat lucrează și sunt liberi."
+    },
+    "nessieCalendars": {
+      "alt": "Pagina Calendar cu un calendar al echipei sub forma unui rând deasupra persoanelor, cu un eveniment, și același eveniment pe rândul unei persoane pe care o numește.",
+      "caption": "Un calendar al echipei este un rând deasupra persoanelor. Evenimentele sale ocupă timp de la persoanele pe care le numesc."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Un rând care spune <strong>Niciun calendar conectat</strong>, <strong>Calendarul nu poate fi citit acum</strong> sau <strong>Nu arată echipei nimic din calendar</strong> nu se numără niciodată drept liber. Îi puteți trimite în continuare invitație persoanei respective.",
         "Agenții văd calendarul echipei doar în măsura în care fiecare persoană îl arată și doar pentru persoana pentru care lucrează. Un agent cere permisiunea înainte să trimită invitații."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Țineți un calendar în Nessie",
+      "text": [
+        "Unele lucruri nu se află în niciun calendar Google sau Outlook: zilele de sărbătoare ale companiei, un program de gardă, o sală de ședințe, o lansare. Țineți-le într-un calendar din Nessie. Un <strong>Calendar al echipei</strong> este pentru toți din echipă, iar un <strong>Calendar al proiectului</strong> este pentru oamenii unui singur proiect.",
+        "Un eveniment ocupă timp doar de la persoanele pe care le numește. Bifați <strong>Toți din echipă</strong> pentru o zi de sărbătoare a companiei sau nu bifați pe nimeni pentru o dată care este doar un memento. Nu se trimite nimic nimănui."
+      ],
+      "steps": [
+        "În <strong>Calendar</strong>, derulați până la <strong>Calendare păstrate în Nessie</strong>. Scrieți un nume sub <strong>Calendar nou</strong>, alegeți <strong>Toată echipa</strong> sau un proiect și apăsați <strong>Creați calendarul</strong>.",
+        "Calendarul apare ca un rând deasupra persoanelor. Apăsați semnul plus de lângă numele lui ca să adăugați un eveniment.",
+        "Dați evenimentului un titlu și o oră, bifați persoanele de la care ia timp și apăsați <strong>Salvați evenimentul</strong>. Bifați <strong>Sunt plecați în acest timp, de exemplu în concediu</strong> ca să-i arătați ca plecați.",
+        "Apăsați un eveniment ca să-l modificați sau să-l eliminați. Lângă numele unui calendar, <strong>Redenumiți</strong> îi dă un nume nou, iar <strong>Eliminați</strong> îl șterge împreună cu evenimentele sale."
+      ],
+      "after": [
+        "Nu aveți un calendar Google sau Outlook? Apăsați <strong>Păstrați-vă calendarul în Nessie</strong>. Echipa dvs. vede atunci când sunteți ocupat, în măsura pe care o alegeți, și intrați în <strong>Liber pentru toți</strong>."
       ]
     },
     "supervised": {

@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { GoogleCapabilityIdSchema } from '@nessie/schemas'
+import { GoogleCapabilityIdSchema, type GuestReply } from '@nessie/schemas'
 import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessie/comms-connect'
@@ -186,7 +186,29 @@ export const loadUserCalendarCredential = async (
  * server.
  */
 export type ConnectedCalendarEvent = Pick<CalendarEvent, 'id' | 'title' | 'start' | 'end' | 'allDay' | 'location' | 'status'>
-  & { free: boolean; private: boolean; away: boolean; declined: boolean; guests: string[]; meetingKey?: string }
+  & {
+    free: boolean; private: boolean; away: boolean; declined: boolean
+    guests: string[]
+    /** What each guest answered, in the order of `guests`. */
+    guestReplies: GuestReply[]
+    /** It has a video link, or its place is a link. */
+    online: boolean
+    meetingKey?: string
+  }
+
+/** Each provider's word for a reply, as the one the page uses. Anything else is no answer yet. */
+const replyOf = (status: string): GuestReply => {
+  switch (status) {
+    case 'accepted': case 'organizer': return 'accepted'
+    case 'declined': return 'declined'
+    case 'tentative': case 'tentativelyAccepted': return 'tentative'
+    default: return 'pending'
+  }
+}
+
+/** Held online: a video link on the event, or a place that is a link. */
+export const isOnlineEvent = (event: { meetingUri?: string; location?: string | null }): boolean =>
+  Boolean(event.meetingUri) || /^https?:\/\//iu.test(event.location?.trim() ?? '')
 
 const meetingKeyOf = (event: { uid?: string; start: string; allDay: boolean }): { meetingKey?: string } => {
   if (!event.uid || !event.start) return {}
@@ -194,16 +216,22 @@ const meetingKeyOf = (event: { uid?: string; start: string; allDay: boolean }): 
   return { meetingKey: `${event.uid}\n${start}` }
 }
 
-/** The other people on an event: each address once, never the account reading it. */
-const guestsOf = (attendees: readonly { email: string }[], account: string | undefined): string[] => {
+/** The other people on an event and what each answered: each address once, never the account reading it. */
+const guestsOf = (
+  attendees: readonly { email: string; responseStatus: string }[], account: string | undefined,
+): Pick<ConnectedCalendarEvent, 'guests' | 'guestReplies'> => {
   const own = account?.toLowerCase()
   const seen = new Set<string>()
-  return attendees.flatMap(({ email }) => {
+  const others = attendees.filter(({ email }) => {
     const key = email.toLowerCase()
-    if (!email || key === own || seen.has(key)) return []
+    if (!email || key === own || seen.has(key)) return false
     seen.add(key)
-    return [email]
+    return true
   })
+  return {
+    guests: others.map(({ email }) => email),
+    guestReplies: others.map((guest) => replyOf(guest.responseStatus)),
+  }
 }
 
 type CalendarFetch = Parameters<typeof listEvents>[0]
@@ -224,7 +252,7 @@ export const readConnectionCalendarRange = async (
       id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
       ...(event.location ? { location: event.location } : {}), status: event.status,
       free: event.free, private: event.private, away: event.away, declined: event.declined,
-      guests: guestsOf(event.attendees, credential.externalUserId), ...meetingKeyOf(event),
+      ...guestsOf(event.attendees, credential.externalUserId), online: isOnlineEvent(event), ...meetingKeyOf(event),
     }))
   }
   const events = await listEvents(fetchImpl, token, { ...range, maxResults: 100 })
@@ -235,7 +263,7 @@ export const readConnectionCalendarRange = async (
     ...(event.location ? { location: event.location } : {}), status: event.status,
     free: event.free === true, private: event.private === true, away: event.away === true,
     declined: event.declined === true,
-    guests: guestsOf(event.attendees, credential.externalUserId), ...meetingKeyOf(event),
+    ...guestsOf(event.attendees, credential.externalUserId), online: isOnlineEvent(event), ...meetingKeyOf(event),
   }))
 }
 

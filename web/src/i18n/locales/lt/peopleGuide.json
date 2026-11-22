@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Kalendoriaus puslapis su kiekvienam žmogui sava eilute: užimti blokai, brūkšniuotas laikas, kai žmogaus nėra ir kai jis nedirba, trys eilutės, paaiškinančios, kodėl kalendorius nerodomas, ir žalias laisvas blokas pirmoje eilutėje.",
       "caption": "Visiems laisva rodoma, kai visi, kurių kalendorių galima patikrinti, dirba ir yra laisvi."
+    },
+    "nessieCalendars": {
+      "alt": "Kalendoriaus puslapis: komandos kalendorius rodomas kaip eilutė virš žmonių, joje yra vienas įvykis, o tas pats įvykis matomas ir eilutėje žmogaus, kurį jis nurodo.",
+      "caption": "Komandos kalendorius – tai eilutė virš žmonių. Jo įvykiai atima laiką iš jame nurodytų žmonių."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Eilutė su užrašu <strong>Kalendorius neprijungtas</strong>, <strong>Kalendoriaus dabar nepavyksta nuskaityti</strong> arba <strong>Komandai nieko nerodo iš savo kalendoriaus</strong> niekada neskaičiuojama kaip laisva. Vis tiek galite pakviesti tą žmogų.",
         "Agentai mato komandos kalendorių tik tiek, kiek kiekvienas žmogus jo rodo, ir tik tam žmogui, kuriam dirba. Prieš siųsdamas kvietimus agentas klausia."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Laikykite kalendorių Nessie",
+      "text": [
+        "Kai kurių dalykų nėra nei Google, nei Outlook kalendoriuje: bendros įmonės atostogos, budėjimo grafikas, posėdžių kambarys, paleidimas. Laikykite juos kalendoriuje Nessie. <strong>Komandos kalendorius</strong> skirtas visiems komandos nariams, o <strong>Projekto kalendorius</strong> – vieno projekto žmonėms.",
+        "Įvykis atima laiką tik iš jame nurodytų žmonių. Bendroms įmonės atostogoms pažymėkite <strong>Visi komandos nariai</strong>, o jei data tik priminimas, nieko nepažymėkite. Niekam nieko nesiunčiama."
+      ],
+      "steps": [
+        "Atidarykite <strong>Kalendorius</strong> ir slinkite iki <strong>Kalendoriai, laikomi Nessie</strong>. Po <strong>Naujas kalendorius</strong> įveskite pavadinimą, pasirinkite <strong>Visa komanda</strong> arba projektą ir paspauskite <strong>Sukurti kalendorių</strong>.",
+        "Kalendorius rodomas kaip eilutė virš žmonių. Paspauskite pliuso ženklą šalia jo pavadinimo, kad pridėtumėte įvykį.",
+        "Suteikite įvykiui pavadinimą ir laiką, pažymėkite žmones, iš kurių jis atima laiką, ir paspauskite <strong>Išsaugoti įvykį</strong>. Pažymėkite <strong>Jie nėra dėl jo, pavyzdžiui atostogų</strong>, kad tie žmonės būtų rodomi kaip nesantys.",
+        "Paspauskite įvykį, kad jį pakeistumėte arba pašalintumėte. Šalia kalendoriaus pavadinimo <strong>Pervadinti</strong> suteikia jam naują pavadinimą, o <strong>Pašalinti</strong> pašalina jį kartu su įvykiais."
+      ],
+      "after": [
+        "Neturite Google ar Outlook kalendoriaus? Paspauskite <strong>Laikyti kalendorių Nessie</strong>. Tada jūsų komanda mato, kada esate užimtas, tiek, kiek pasirenkate, o jūs įtraukiami į <strong>Visiems laisva</strong>."
       ]
     },
     "supervised": {

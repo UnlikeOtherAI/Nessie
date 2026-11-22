@@ -170,6 +170,78 @@
     "agents": {
       "title": "Agentes",
       "body": "Los agentes ven el calendario del equipo solo hasta donde cada persona lo muestra, y solo en nombre de la persona para la que trabajan. Un agente pregunta antes de enviar invitaciones."
+    },
+    "nessie": {
+      "title": "Llevar un calendario en Nessie",
+      "body1": "Algunas cosas no están en el calendario de Google u Outlook de nadie: cierres de la empresa, turnos de guardia, una sala de reuniones, un lanzamiento. Llévalas en un calendario en Nessie. Un <strong>Calendario del equipo</strong> es para todo el equipo y un <strong>Calendario de proyecto</strong> para las personas de un proyecto.",
+      "body2": "Un evento solo ocupa el tiempo de las personas que nombra. Marca <strong>Todo el equipo</strong> para un cierre de la empresa, o no marques a nadie si la fecha es solo un recordatorio. No se envía nada a nadie.",
+      "step1": "En <strong>Calendario</strong>, baja hasta <strong>Calendarios en Nessie</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto y pulsa <strong>Crear calendario</strong>.",
+      "step2": "El calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento.",
+      "step3": "Pon al evento un título y una hora, marca a las personas a las que ocupa el tiempo y pulsa <strong>Guardar evento</strong>. Marca <strong>Están ausentes durante ese tiempo, por ejemplo un festivo</strong> para mostrar a esas personas como ausentes.",
+      "step4": "Pulsa un evento para cambiarlo o quitarlo. Junto al nombre de un calendario, <strong>Cambiar nombre</strong> le da un nombre nuevo y <strong>Quitar</strong> lo quita con sus eventos.",
+      "after": "¿No tienes calendario de Google ni de Outlook? Pulsa <strong>Llevar tu calendario en Nessie</strong>. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en <strong>Libre para todos</strong>."
+    }
+  },
+  "nessie": {
+    "title": "Calendarios en Nessie",
+    "intro": "Para lo que no está en el calendario de Google u Outlook de nadie: vacaciones, turnos, una sala, un lanzamiento. Un evento solo ocupa el tiempo de las personas que nombra.",
+    "kind": {
+      "team": "Calendario del equipo",
+      "project": "Calendario de proyecto",
+      "person": "Tu calendario en Nessie"
+    },
+    "none": "Todavía no hay calendarios de equipo ni de proyecto.",
+    "new": "Calendario nuevo",
+    "name": "Nombre",
+    "for": "Para",
+    "forTeam": "Todo el equipo",
+    "create": "Crear calendario",
+    "rename": "Cambiar nombre",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "removeAsk": "¿Quitar {{name}} y todos sus eventos? No se puede deshacer.",
+    "removeConfirm": "Quitar calendario",
+    "keepOwn": "Llevar tu calendario en Nessie",
+    "keepOwnHelp": "¿No tienes calendario de Google ni de Outlook? Lleva aquí tus eventos. Tu equipo verá cuándo estás ocupado, en la medida que elijas, y contarás en Libre para todos.",
+    "ownKept": "Llevas un calendario en Nessie. Los eventos que añadas son tu propio tiempo.",
+    "addEvent": "Añadir un evento",
+    "addEventTo": "Añadir un evento a {{name}}",
+    "failed": "No se pudo guardar. Inténtalo de nuevo.",
+    "event": {
+      "new": "Evento nuevo",
+      "edit": "Editar evento",
+      "calendar": "Calendario",
+      "title": "Título",
+      "start": "Empieza",
+      "end": "Termina",
+      "allDay": "Todo el día",
+      "place": "Lugar o enlace",
+      "people": "Personas",
+      "peopleHelp": "El evento ocupa el tiempo de las personas indicadas aquí y de nadie más. No se envía nada a nadie.",
+      "everyone": "Todo el equipo",
+      "away": "Están ausentes durante ese tiempo, por ejemplo un festivo",
+      "notes": "Notas",
+      "save": "Guardar evento",
+      "remove": "Quitar evento",
+      "removeAsk": "¿Quitar este evento?",
+      "titleRequired": "Pon un título al evento.",
+      "timeInvalid": "El evento debe terminar después de empezar.",
+      "names": "Con {{names}}",
+      "everyoneNamed": "Todo el equipo",
+      "to": "Con",
+      "addPerson": "Añadir a una persona"
+    }
+  },
+  "card": {
+    "online": "En línea",
+    "inPerson": "En persona",
+    "tally": "{{label}}: {{count}}",
+    "reply": {
+      "accepted": "Aceptado",
+      "declined": "Rechazado",
+      "tentative": "Quizá",
+      "pending": "Sin respuesta"
     }
   }
 }

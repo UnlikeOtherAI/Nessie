@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "A página Calendário com uma linha por pessoa: blocos ocupados, tempo hachurado de ausência e fora do horário de trabalho, três linhas que dizem porque não se mostra calendário, e um bloco verde de livre na primeira linha.",
       "caption": "Livres para todos mostra quando todas as pessoas cujo calendário pode ser consultado estão a trabalhar e livres."
+    },
+    "nessieCalendars": {
+      "alt": "A página Calendário com um calendário da equipa como uma linha acima das pessoas, com um evento, e o mesmo evento na linha de uma pessoa que ele nomeia.",
+      "caption": "Um calendário da equipa é uma linha acima das pessoas. Os seus eventos ocupam o tempo das pessoas que nomeiam."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Uma linha que diga <strong>Nenhum calendário ligado</strong>, <strong>Não é possível ler o calendário neste momento</strong> ou <strong>Não mostra à equipa nada do calendário</strong> nunca é contada como livre. Pode continuar a convidar essa pessoa.",
         "Os agentes veem o calendário da equipa apenas na medida em que cada pessoa o mostra, e só para a pessoa para quem estão a trabalhar. Um agente pede autorização antes de enviar convites."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Mantenha um calendário no Nessie",
+      "text": [
+        "Há coisas que não estão no Google Calendar nem no Outlook de ninguém: feriados da empresa, uma escala de prevenção, uma sala de reuniões, um lançamento. Mantenha-as num calendário no Nessie. Um <strong>Calendário da equipa</strong> serve toda a equipa, e um <strong>Calendário do projeto</strong> serve as pessoas de um projeto.",
+        "Um evento ocupa o tempo apenas das pessoas que nomeia. Marque <strong>Todas as pessoas da equipa</strong> para um feriado da empresa, ou não marque ninguém para uma data que serve apenas de lembrete. Nada é enviado a ninguém."
+      ],
+      "steps": [
+        "Em <strong>Calendário</strong>, desloque-se até <strong>Calendários mantidos no Nessie</strong>. Escreva um nome em <strong>Novo calendário</strong>, escolha <strong>Toda a equipa</strong> ou um projeto, e carregue em <strong>Criar calendário</strong>.",
+        "O calendário aparece como uma linha acima das pessoas. Carregue no sinal de mais ao lado do nome para adicionar um evento.",
+        "Dê ao evento um título, uma data e uma hora, marque as pessoas cujo tempo ele ocupa, e carregue em <strong>Guardar evento</strong>. Marque <strong>Estão ausentes por causa dele, como num feriado</strong> para mostrar essas pessoas como ausentes.",
+        "Carregue num evento para o alterar ou remover. Ao lado do nome de um calendário, <strong>Renomear</strong> dá-lhe um novo nome e <strong>Remover</strong> remove-o com os seus eventos."
+      ],
+      "after": [
+        "Não tem Google Calendar nem Outlook? Carregue em <strong>Mantenha o seu calendário no Nessie</strong>. A sua equipa vê então quando está ocupado, na medida em que escolher, e conta para <strong>Livres para todos</strong>."
       ]
     },
     "supervised": {

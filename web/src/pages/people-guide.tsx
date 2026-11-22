@@ -23,6 +23,11 @@ const sections: GuideSection[] = [
     key: 'calendar',
   },
   {
+    figures: [{ height: 676, key: 'nessieCalendars', src: '/media/people/team-calendar-nessie.webp', width: 1280 }],
+    id: 'calendars-kept-in-nessie',
+    key: 'nessieCalendars',
+  },
+  {
     id: 'supervised-members',
     key: 'supervised',
     subsections: [

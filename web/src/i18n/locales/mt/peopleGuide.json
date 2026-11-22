@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Il-paġna tal-Kalendarju b’ringiela għal kull persuna: blokki okkupati, ħin b’linji diagonali barra mill-ħinijiet tax-xogħol, tliet ringieli li jgħidu għaliex ma jidher l-ebda kalendarju, u blokk aħdar liberu fl-ewwel ringiela.",
       "caption": "Kulħadd liberu juri meta kulħadd li l-kalendarju tiegħu jista’ jiġi ċċekkjat ikun qed jaħdem u liberu."
+    },
+    "nessieCalendars": {
+      "alt": "Il-paġna tal-Kalendarju b’kalendarju tat-tim bħala ringiela fuq in-nies, b’avveniment wieħed, u l-istess avveniment fuq ir-ringiela ta’ persuna li jsemmi.",
+      "caption": "Kalendarju tat-tim huwa ringiela fuq in-nies. L-avvenimenti tiegħu jieħdu ħin mingħand in-nies li jsemmu."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Ringiela li tgħid <strong>L-ebda kalendarju konness</strong>, <strong>Il-kalendarju ma jistax jinqara issa</strong> jew <strong>Ma juri lit-tim xejn mill-kalendarju tiegħu</strong> qatt ma titqies bħala ħielsa. Tista’ xorta tistieden lil dik il-persuna.",
         "L-aġenti jaraw il-kalendarju tat-tim biss sal-punt li kull persuna turih, u biss għall-persuna li qed jaħdmu għaliha. Aġent jistaqsi qabel jibgħat l-istedini."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Żomm kalendarju f’Nessie",
+      "text": [
+        "Xi affarijiet ma jinsabux fuq ebda kalendarju ta’ Google jew Outlook ta’ ħadd: vaganzi tal-kumpanija, rota ta’ reperibbiltà, kamra tal-laqgħat, tnedija. Żommhom fuq kalendarju f’Nessie. <strong>Kalendarju tat-tim</strong> huwa għal kulħadd fit-tim, u <strong>Kalendarju tal-proġett</strong> huwa għan-nies ta’ proġett wieħed.",
+        "Avveniment jieħu ħin biss mingħand in-nies li jsemmi. Iċċekkja <strong>Kulħadd fit-tim</strong> għal vaganza tal-kumpanija, jew ma tiċċekkja lil ħadd għal data li hija biss tfakkir. Xejn ma jintbagħat lil ħadd."
+      ],
+      "steps": [
+        "Fuq <strong>Kalendarju</strong>, iskrolla sa <strong>Kalendarji miżmuma f’Nessie</strong>. Ikteb isem taħt <strong>Kalendarju ġdid</strong>, agħżel <strong>It-tim kollu</strong> jew proġett, u agħfas <strong>Oħloq kalendarju</strong>.",
+        "Il-kalendarju jidher bħala ringiela fuq in-nies. Agħfas is-sinjal + ħdejn ismu biex iżżid avveniment.",
+        "Agħti l-avveniment titlu u ħin, iċċekkja n-nies li jieħu minnhom il-ħin, u agħfas <strong>Ħażżen l-avveniment</strong>. Iċċekkja <strong>Huma barra għalih, bħal vaganza</strong> biex turi dawk in-nies bħala barra.",
+        "Agħfas avveniment biex tbiddlu jew tneħħih. Ħdejn isem kalendarju, <strong>Ibdel l-isem</strong> jagħtih isem ġdid u <strong>Neħħi</strong> jneħħih mal-avvenimenti tiegħu."
+      ],
+      "after": [
+        "Ma għandekx kalendarju ta’ Google jew Outlook? Agħfas <strong>Żomm il-kalendarju tiegħek f’Nessie</strong>. It-tim tiegħek imbagħad jara meta int okkupat, sal-punt li tagħżel, u int tgħodd f’<strong>Kulħadd liberu</strong>."
       ]
     },
     "supervised": {

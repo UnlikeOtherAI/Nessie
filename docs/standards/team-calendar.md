@@ -171,6 +171,16 @@ sidebar beside Threads and Unread messages, for two reasons:
   "Calendar can't be read right now", "Shows the team nothing of their
   calendar") with "Not counted as free". Under each name, while today is on
   screen: away, busy, not working or free, and until when.
+- **Density.** A row is 38px, an event's text 11px, so a team of thirty fits
+  a screen. What a block cannot hold is on its card.
+- **On a phone** a day is too wide for the screen, so the lanes keep a
+  readable width (an hour is 56px, a day of the week 196px) and scroll
+  sideways together under names that stay at the left edge. They open on the
+  hour before now, or on the working morning of another day. The reason an
+  unknown lane is empty stays in view, the toolbar sits in even rows, and the
+  page itself never scrolls sideways. In the day view the week is a strip of
+  seven days above the lanes: the day on screen is filled, today is in the
+  accent colour, and any other day is one tap away.
 - **Colours** follow the whole roster (`personColours` with the full palette),
   so a person keeps theirs whoever is filtered out.
 - **One implementation.** Days and colours (`days.ts`), the reader's own
@@ -180,6 +190,15 @@ sidebar beside Threads and Unread messages, for two reasons:
   › Email › "Open the team's calendar"; and any address
   `/calendar?schedule=1&guest=<address>`, which opens Schedule a meeting once
   with that guest.
+
+## Calendars kept in Nessie
+
+A person with no provider calendar, the team's holidays, a rota, a project's
+dates: these are kept on calendars in Nessie and read by this same week. Who
+reads and changes them, what a person's own says about their time, and what
+they add to each row are in [calendars kept in Nessie](nessie-calendars.md).
+The week answers with `calendars` (the ones the reader may read, with their
+events) beside `people`.
 
 ## One meeting, several people
 
@@ -211,6 +230,27 @@ several rows.
   address.
 - **Free time is unchanged.** Each person's busy time is their own, so a
   shared meeting takes that hour from each person in it and from nobody else.
+
+## What an event says of itself
+
+Where an event is shown with its title it also says, from the provider:
+
+- **`online`** when it has a video link (Google Meet, a Teams link) or its
+  place is a link. An event with a place and no link is in person.
+- **`guestReplies`**, with `guests` and only then: what each guest answered
+  (`accepted`, `declined`, `tentative`, `pending`), in the same order. Who is
+  in a meeting and what they answered is one level of sharing, the fourth.
+- **`people`** or **`everyone`** for an event of a calendar kept in Nessie:
+  the teammates it takes time from. Nothing was sent, so nobody answered.
+
+A busy block carries none of these: the time, and nothing else.
+
+The page draws them on **an event's card** (`EventCard`): its title, online or
+in person, when and where, a small picture for each teammate in it (an initial
+for a guest from outside), and how many answered what. Pointing at a block or
+reaching it by keyboard shows the short card (`.tcal-hover`, which takes no
+clicks); pressing it opens the same card in full, each person on a line with
+their answer, and Edit where the reader may change the event.
 
 ## A meeting for a group
 

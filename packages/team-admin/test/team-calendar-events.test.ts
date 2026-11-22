@@ -14,6 +14,7 @@ import { linkSharedMeetings, shownEvents } from '../src/team-calendar-events.js'
 const event = (overrides: Partial<ConnectedCalendarEvent>): ConnectedCalendarEvent => ({
   id: 'provider-id', title: 'Demo for Acme', start: '2026-11-23T10:00:00.000Z', end: '2026-11-23T11:00:00.000Z',
   allDay: false, status: 'confirmed', free: false, private: false, away: false, declined: false, guests: [],
+  guestReplies: [], online: false,
   ...overrides,
 })
 const DEMO = 'demo@google.com\n2026-11-23T10:00:00.000Z'
@@ -67,6 +68,19 @@ test('a busy block is never linked: its owner withheld the title, and the other 
   assert.ok(linked.flat().every((entry) => entry.meeting === undefined), 'one titled row links to nothing')
   assert.equal(linked[1]![0]!.title, undefined)
   assert.equal(linked[2]![0]!.title, undefined)
+})
+
+test('who answered what goes with who is in it, and online with the title', () => {
+  const meeting = event({ guests: ['a@example.test', 'b@example.test'], guestReplies: ['accepted', 'declined'], online: true })
+  assert.deepEqual(shownEvents([meeting], 'guests')[0]!.event, {
+    id: 'e0', start: meeting.start, end: meeting.end, allDay: false, title: 'Demo for Acme', online: true,
+    guests: ['a@example.test', 'b@example.test'], guestReplies: ['accepted', 'declined'],
+  })
+  // Titles and places: online is part of the place; who is in it, and what they answered, is not.
+  assert.deepEqual(shownEvents([meeting], 'everything')[0]!.event, {
+    id: 'e0', start: meeting.start, end: meeting.end, allDay: false, title: 'Demo for Acme', online: true })
+  // Only busy: the time, and nothing else.
+  assert.deepEqual(shownEvents([meeting], 'busy')[0]!.event, { id: 'e0', start: meeting.start, end: meeting.end, allDay: false })
 })
 
 test('a meeting only one row holds carries no link', () => {

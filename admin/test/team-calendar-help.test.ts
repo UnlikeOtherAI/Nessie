@@ -19,5 +19,29 @@ test('the Calendar help says what the People guide\'s Calendar section says', ()
     assert.deepEqual([help.steps.step1, help.steps.step2, help.steps.step3, help.steps.step4, help.steps.step5],
       guide.steps, app)
     assert.deepEqual([help.unknown.body, help.agents.body], guide.after, app)
+    const kept = read(`../../web/src/i18n/locales/${site}/peopleGuide.json`).sections.nessieCalendars
+    assert.equal(help.nessie.title, kept.title, app)
+    assert.deepEqual([help.nessie.body1, help.nessie.body2], kept.text, app)
+    assert.deepEqual([help.nessie.step1, help.nessie.step2, help.nessie.step3, help.nessie.step4], kept.steps, app)
+    assert.deepEqual([help.nessie.after], kept.after, app)
+  }
+})
+
+test('every control Help names in bold is a label the app shows, in each language', () => {
+  const strings = (value: unknown, found: string[] = []): string[] => {
+    if (typeof value === 'string') found.push(value)
+    else if (value && typeof value === 'object') Object.values(value).forEach((inner) => strings(inner, found))
+    return found
+  }
+  for (const [app] of LANGUAGES) {
+    const { help, ...page } = read(`../src/i18n/locales/${app}/teamCalendar.json`)
+    const shown = new Set([
+      ...strings(page),
+      ...strings(read(`../src/i18n/locales/${app}/settingsConnections.json`)),
+      ...strings(read(`../src/i18n/locales/${app}/shell.json`)),
+    ])
+    const named = [...strings(help).join(' ').matchAll(/<strong>(.*?)<\/strong>/gu)].map((match) => match[1]!)
+    assert.ok(named.length > 0)
+    assert.deepEqual(named.filter((label) => !shown.has(label)), [], app)
   }
 })

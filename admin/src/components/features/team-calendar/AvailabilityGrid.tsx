@@ -1,15 +1,22 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import type { NessieCalendar, NessieCalendarEvent } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
-import { Popover } from '../../overlays/Popover'
 import {
   clockDifferenceHours, othersInMeeting, zonePlace,
-  type AvailabilityRow, type FreeSlotBlock, type LaneBlock, type LaneState, type PersonNow, type VisibleHours,
+  type AvailabilityRow, type CalendarLane, type FreeSlotBlock, type LaneBlock, type LaneState, type PersonNow,
+  type VisibleHours,
 } from './availability'
+import { CalendarLanes } from './CalendarLanes'
+import type { CardPerson } from './EventCard'
+import { EventCardLayer, useEventCards, type CardTarget } from './EventCards'
 import { dayKey, type PersonColour } from './days'
+
+/** A person of the team, as an event's card names and draws them. */
+export type TeamPerson = { userId: string; displayName: string | null; self: boolean; address?: string }
 
 export type AvailabilityFormats = {
   /** A day heading in the week view: "Mon 23". */
@@ -32,7 +39,8 @@ const REASONS: Record<Exclude<LaneState, 'shown'>, string> = {
  * drawn says why in words, because not knowing is never "free".
  */
 export const AvailabilityGrid = ({
-  rows, days, hours, now, nowPercent, statuses, colours, formats, todayKey, onOpenPerson, free, onPickSlot, guestNames,
+  rows, days, hours, now, nowPercent, statuses, colours, formats, todayKey, onOpenPerson, free, onPickSlot, team,
+  calendars, ownEvents, onEditOwn,
 }: {
   rows: readonly AvailabilityRow[]
   days: readonly Date[]
@@ -52,17 +60,35 @@ export const AvailabilityGrid = ({
    */
   free: { blocks: readonly FreeSlotBlock[]; checked: number; total: number }
   onPickSlot: (slot: { start: Date; end: Date }) => void
-  /** Teammates by the address they are invited at, lower-cased: a guest who is one is named. */
-  guestNames: ReadonlyMap<string, string>
+  /**
+   * The team, by user id, each with the address they are invited at where the
+   * directory shows the reader one: a guest who is a teammate is named and
+   * drawn with their picture, and an event of a Nessie calendar names its people.
+   */
+  team: readonly TeamPerson[]
+  /** The team's and projects' calendars kept in Nessie, drawn above the people in the same lanes. */
+  calendars?: {
+    lanes: readonly CalendarLane[]
+    onAdd: (calendar: NessieCalendar) => void
+    onEdit: (calendar: NessieCalendar, event: NessieCalendarEvent) => void
+  }
+  /** The reader's own events kept in Nessie, by id: their details offer Edit. */
+  ownEvents?: ReadonlySet<string>
+  onEditOwn?: (eventId: string) => void
 }) => {
   const { t, i18n } = useTranslation('teamCalendar')
   const { token } = useAuthSession()
-  const anchorRef = useRef<HTMLElement | null>(null)
-  const [open, setOpen] = useState<{ block: LaneBlock; row: AvailabilityRow } | null>(null)
-  const nameOf = (row: AvailabilityRow) => (row.self ? t('you') : userDisplayLabel(row.displayName))
-  // The meeting under the pointer or the keyboard: every row's block of it is outlined together.
-  const [pointed, setPointed] = useState<string | null>(null)
-  const linked = open?.block.meeting ?? pointed
+  const nameOf = (row: { displayName: string | null; self: boolean }) =>
+    (row.self ? t('you') : userDisplayLabel(row.displayName))
+  // Each event's card: on hover and focus the short one, on press the full one. The meeting under the
+  // pointer or the keyboard, or opened, is outlined on every row that holds it.
+  const cards = useEventCards()
+  const linked = cards.linked
+  const byId = new Map(team.map((person) => [person.userId, person]))
+  const byAddress = new Map(team.flatMap((person) =>
+    (person.address ? [[person.address.toLowerCase(), person] as const] : [])))
+  const teammate = (person: TeamPerson): CardPerson =>
+    ({ key: person.userId, name: nameOf(person), userId: person.userId, displayName: person.displayName })
   const names = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
   const alsoIn = (block: LaneBlock, row: AvailabilityRow): string | null => {
     const others = othersInMeeting(rows, block, row.userId)
@@ -93,6 +119,55 @@ export const AvailabilityGrid = ({
     const onScreen = days.some((day) => dayKey(day) === dayKey(block.start)) && !week
     return onScreen ? range : `${formats.date.format(block.start)}, ${range}`
   }
+  const timesOf = (start: Date, end: Date, allDay: boolean) => {
+    if (allDay) return [formats.date.format(start), t('allDay')].join(', ')
+    const range = t('timeRange', { start: formats.time.format(start), end: formats.time.format(end) })
+    return [formats.date.format(start), range].join(', ')
+  }
+  /** Online when it has a video link; in person when it has a place to be at; unsaid otherwise. */
+  const whereOf = (location: string | undefined, online: boolean) =>
+    (online ? { online: true } : location ? { online: false } : {})
+  const cardOfBlock = (block: LaneBlock, row: AvailabilityRow): CardTarget => {
+    const titled = block.title !== undefined
+    const guests = (block.guests ?? []).map((address, index): CardPerson => {
+      const known = byAddress.get(address.toLowerCase())
+      const reply = block.guestReplies?.[index]
+      return { ...(known ? teammate(known) : { key: address, name: address }), ...(reply ? { reply } : {}) }
+    })
+    const named = (block.people ?? []).flatMap((userId) => {
+      const known = byId.get(userId)
+      return known ? [teammate(known)] : []
+    })
+    const note = !titled && block.kind === 'busy' && !row.self ? t('details.busyOnly', { name: nameOf(row) })
+      : block.kind === 'free' ? t('details.markedFree') : null
+    return {
+      ...(block.meeting ? { meeting: block.meeting } : {}),
+      ...(row.self && ownEvents?.has(block.id) && onEditOwn ? { onEdit: () => onEditOwn(block.id) } : {}),
+      model: {
+        title: whatOf(block), kind: block.kind, titled, when: timesOf(block.start, block.end, block.allDay),
+        ...(block.location ? { where: block.location } : {}),
+        ...(titled ? whereOf(block.location, block.online === true) : {}),
+        owner: nameOf(row), colour: colours.get(row.userId), people: [...guests, ...named],
+        ...(block.everyone ? { everyone: true } : {}), ...(block.moreGuests ? { more: block.moreGuests } : {}),
+        alsoIn: alsoIn(block, row), ...(note ? { note } : {}),
+      },
+    }
+  }
+  const cardOfCalendarEvent = (calendar: NessieCalendar, event: NessieCalendarEvent): CardTarget => ({
+    ...(calendar.canChange && calendars ? { onEdit: () => calendars.onEdit(calendar, event) } : {}),
+    model: {
+      title: event.title, kind: event.away ? 'away' : 'busy', titled: true,
+      when: timesOf(new Date(event.start), new Date(event.end), event.allDay),
+      ...(event.location ? { where: event.location } : {}),
+      ...whereOf(event.location, /^https?:\/\//iu.test(event.location?.trim() ?? '')),
+      owner: calendar.name ?? '',
+      people: event.attendees.flatMap((userId) => {
+        const known = byId.get(userId)
+        return known ? [teammate(known)] : []
+      }),
+      ...(event.everyone ? { everyone: true } : {}), ...(event.notes ? { notes: event.notes } : {}),
+    },
+  })
   const whatOf = (block: LaneBlock) =>
     block.title !== undefined ? block.title || t('untitled')
       : t(block.kind === 'away' ? 'away' : block.kind === 'free' ? 'free' : 'busy')
@@ -170,6 +245,11 @@ export const AvailabilityGrid = ({
         </div>
       </div>
 
+      {calendars ? (
+        <CalendarLanes bind={(calendar, event) => cards.handlers(() => cardOfCalendarEvent(calendar, event))}
+          lanes={calendars.lanes} onAdd={calendars.onAdd} />
+      ) : null}
+
       {rows.map((row) => {
         const name = nameOf(row)
         const line = statusLine(statuses?.get(row.userId)) ?? zoneLine(row)
@@ -205,16 +285,9 @@ export const AvailabilityGrid = ({
                   data-kind={block.kind}
                   data-linked={block.meeting !== undefined && block.meeting === linked ? '' : undefined}
                   data-meeting={block.meeting}
-                  onBlur={() => setPointed(null)}
-                  onFocus={() => setPointed(block.meeting ?? null)}
-                  onPointerEnter={() => setPointed(block.meeting ?? null)}
-                  onPointerLeave={() => setPointed(null)}
                   data-titled={block.title !== undefined ? '' : undefined}
                   key={block.key}
-                  onClick={(event) => {
-                    anchorRef.current = event.currentTarget
-                    setOpen({ block, row })
-                  }}
+                  {...cards.handlers(() => cardOfBlock(block, row))}
                   style={{ left: `${block.left}%`, width: `${block.width}%` }}
                   type="button"
                 >
@@ -244,35 +317,7 @@ export const AvailabilityGrid = ({
         />
       )}
 
-      <Popover
-        anchorRef={anchorRef}
-        className="tcal-details rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
-        label={open ? whatOf(open.block) : t('busy')}
-        onClose={() => setOpen(null)}
-        open={open !== null}
-        placement="bottom-start"
-      >
-        {open ? (
-          <div className="tcal-details-body" data-person-colour={colours.get(open.row.userId)}>
-            <p className="tcal-details-who"><span aria-hidden="true" className="tcal-swatch" />{nameOf(open.row)}</p>
-            <p className="tcal-details-what">{whatOf(open.block)}</p>
-            <p className="tcal-details-when">{whenOf(open.block)}</p>
-            {open.block.location ? <p className="tcal-details-where">{open.block.location}</p> : null}
-            {alsoIn(open.block, open.row) ? <p className="tcal-details-also">{alsoIn(open.block, open.row)}</p> : null}
-            {open.block.guests ? (
-              <p className="tcal-details-guests">
-                {t('details.with', { guests: open.block.guests
-                  .map((address) => guestNames.get(address.toLowerCase()) ?? address).join(', ') })}
-                {open.block.moreGuests ? ' ' + t('details.more', { count: open.block.moreGuests }) : ''}
-              </p>
-            ) : null}
-            {open.block.title === undefined && open.block.kind === 'busy' && !open.row.self ? (
-              <p className="tcal-details-note">{t('details.busyOnly', { name: nameOf(open.row) })}</p>
-            ) : null}
-            {open.block.kind === 'free' ? <p className="tcal-details-note">{t('details.markedFree')}</p> : null}
-          </div>
-        ) : null}
-      </Popover>
+      <EventCardLayer cards={cards} />
     </div>
   )
 }

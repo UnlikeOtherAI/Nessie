@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Siden Kalender med én række pr. person: optaget-blokke, skraveret tid væk og uden for arbejdstid, tre rækker der forklarer, hvorfor ingen kalender vises, og en grøn ledig blok i første række.",
       "caption": "Ledig for alle viser, hvornår alle, hvis kalender kan tjekkes, arbejder og er ledige."
+    },
+    "nessieCalendars": {
+      "alt": "Siden Kalender med en teamkalender som en række over personerne, med én begivenhed, og den samme begivenhed på rækken for den person, den nævner.",
+      "caption": "En teamkalender er en række over personerne. Dens begivenheder optager tid hos de personer, de nævner."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "En række, der siger <strong>Ingen kalender forbundet</strong>, <strong>Kalenderen kan ikke læses lige nu</strong> eller <strong>Viser teamet intet af deres kalender</strong>, tælles aldrig som ledig. Du kan stadig invitere den person.",
         "Agenter ser teamets kalender kun i det omfang, hver person viser den, og kun for den person, de arbejder for. En agent spørger, før den sender invitationer."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Hold en kalender i Nessie",
+      "text": [
+        "Nogle ting står i ingens Google- eller Outlook-kalender: firmafridage, en vagtplan, et mødelokale, en lancering. Hold dem i en kalender i Nessie. En <strong>Teamkalender</strong> er for alle i teamet, og en <strong>Projektkalender</strong> er for de personer i ét projekt.",
+        "En begivenhed optager kun tid hos de personer, den nævner. Sæt kryds ved <strong>Alle i teamet</strong> ved en firmafridag, eller sæt kryds ved ingen ved en dato, der kun er en påmindelse. Der sendes ikke noget til nogen."
+      ],
+      "steps": [
+        "Åbn <strong>Kalender</strong>, og rul ned til <strong>Kalendere i Nessie</strong>. Skriv et navn under <strong>Ny kalender</strong>, vælg <strong>Hele teamet</strong> eller et projekt, og tryk på <strong>Opret kalender</strong>.",
+        "Kalenderen vises som en række over personerne. Tryk på plustegnet ved siden af dens navn for at tilføje en begivenhed.",
+        "Giv begivenheden en titel og et tidspunkt, sæt kryds ved de personer, den optager tid hos, og tryk på <strong>Gem begivenhed</strong>. Sæt kryds ved <strong>De er væk i den, f.eks. en ferie</strong> for at vise disse personer som væk.",
+        "Tryk på en begivenhed for at ændre eller fjerne den. Ved siden af en kalenders navn giver <strong>Omdøb</strong> den et nyt navn, og <strong>Fjern</strong> fjerner den sammen med dens begivenheder."
+      ],
+      "after": [
+        "Ingen Google- eller Outlook-kalender? Tryk på <strong>Hold din kalender i Nessie</strong>. Dit team ser derefter, hvornår du er optaget, i det omfang du vælger, og du tæller med i <strong>Ledig for alle</strong>."
       ]
     },
     "supervised": {
