@@ -184,7 +184,7 @@ export const BLOCK_SETTINGS: Record<NewsletterBlockType, readonly Setting[]> = {
   ],
   Quote: [
     lines('text', 'quotation', 1000), text('name', 'name', 120), text('role', 'role', 160), picture(),
-    choice('align', 'quoteAlign'), colour('background', 'boxColour'), colour('markColor'),
+    choice('align', 'quoteAlign'), size, colour('background', 'boxColour'), colour('markColor'),
   ],
   Person: [
     picture(), text('name', 'name', 120), text('role', 'role', 160), lines('text', 'text', 600),
