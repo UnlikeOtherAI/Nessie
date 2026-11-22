@@ -71,6 +71,22 @@ const stock = async (tab) => {
   await dialog.waitFor({ state: 'detached', timeout: 30_000 })
 }
 
+/** Closes the phone's settings sheet as a person does: Escape from inside it, else a tap outside it. */
+const closeSheet = async (tab) => {
+  const sheet = tab.getByRole('dialog').first()
+  await sheet.getByRole('heading').first().click()
+  await tab.keyboard.press('Escape')
+  try {
+    await sheet.waitFor({ state: 'detached', timeout: 3_000 })
+  } catch {
+    await tab.getByLabel(/^Close /).first().click()
+    await sheet.waitFor({ state: 'detached', timeout: 10_000 })
+  }
+}
+
+/** A frame is pictured whole only while it fits the window, so the window is made as tall as the email. */
+const TALL = 7_000
+
 export const walkEveryBlock = async ({ pathFor, press, see, tab, width }) => {
   const narrow = width < 1024
   const frame = tab.locator('iframe#preview-frame').contentFrame()
@@ -84,18 +100,24 @@ export const walkEveryBlock = async ({ pathFor, press, see, tab, width }) => {
       if (label === 'stock') await stock(tab)
       else await change(tab, label, value)
     }
-    if (narrow) await tab.keyboard.press('Escape')
+    if (narrow) await closeSheet(tab)
   }
   await see(tab, 'Saved')
   const blocks = await frame.locator('.nl-agent-block').count()
   assert.ok(blocks >= STEPS.length, `${blocks} blocks on the canvas`)
-  await frame.locator('.nl-card').screenshot({ animations: 'disabled', path: pathFor(`blocks-canvas-${width}.png`) })
+  const viewport = tab.viewportSize()
+  await tab.setViewportSize({ height: TALL, width })
+  // Nothing selected, so no outline stands between the two pictures.
+  if (!narrow) await tab.getByRole('button', { exact: true, name: 'Email style' }).click()
+  await tab.waitForTimeout(1500)
+  await tab.locator('iframe#preview-frame').screenshot({ animations: 'disabled', path: pathFor(`blocks-canvas-${width}.png`) })
   await press(tab, 'Preview')
   const dialog = tab.getByRole('dialog')
   if (narrow) await dialog.getByRole('radio', { name: 'Phone' }).click()
   await dialog.locator('iframe').waitFor({ timeout: 60_000 })
-  await tab.waitForTimeout(1500)
+  await tab.waitForTimeout(2500)
   await dialog.locator('iframe').screenshot({ animations: 'disabled', path: pathFor(`blocks-arrives-${width}.png`) })
   await tab.keyboard.press('Escape')
+  if (viewport) await tab.setViewportSize(viewport)
   return blocks
 }
