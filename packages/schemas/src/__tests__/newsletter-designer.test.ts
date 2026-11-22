@@ -20,6 +20,8 @@ import {
   NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_COLUMN_LAYOUTS,
   NEWSLETTER_DEFAULT_STYLE,
+  NEWSLETTER_GALLERY_LAYOUTS,
+  NEWSLETTER_SIDE_LAYOUTS,
   NEWSLETTER_SIZES,
   NewsletterEmailDocumentSchema,
   newsletterBlocks,
@@ -33,7 +35,8 @@ import { findNewsletterBlock } from '../newsletter-email-edit.js'
 // way a call is refused in words the model can correct itself by.
 
 const LISTED = '11111111-1111-4111-8111-111111111111'
-const MISPLACED = 'A Section goes only in the email itself, and a column holds no Columns block or Section.'
+const MISPLACED = 'A Section goes only in the email itself; a column holds single blocks and Cards; '
+  + 'a Card holds single blocks only.'
 const IN_EMAIL = '22222222-2222-4222-8222-222222222222'
 const STRANGER = '33333333-3333-4333-8333-333333333333'
 
@@ -96,7 +99,9 @@ test('the tools are the seven of the vocabulary, with the contract\'s own lists'
   assert.deepEqual(block.properties['type']?.enum, [...NEWSLETTER_BLOCK_TYPES])
   assert.deepEqual(block.properties['align']?.enum, [...NEWSLETTER_ALIGNS])
   assert.deepEqual(block.properties['size']?.enum, [...NEWSLETTER_SIZES])
-  assert.deepEqual(block.properties['layout']?.enum, [...NEWSLETTER_COLUMN_LAYOUTS])
+  // One setting is one property, its choices every kind's that has it: a Columns block's, a Person's, a Gallery's.
+  assert.deepEqual(block.properties['layout']?.enum,
+    [...NEWSLETTER_COLUMN_LAYOUTS, ...NEWSLETTER_SIDE_LAYOUTS, ...NEWSLETTER_GALLERY_LAYOUTS])
   assert.equal(run('email_delete_everything', {}).ok, false)
   assert.match(refused('email_delete_everything', {}), /There is no tool "email_delete_everything"\. The tools are: email_set, /)
 })
@@ -152,7 +157,7 @@ test('email_insert_block: last by default, beside a block, or into one side of t
   const nested = made('email_insert_block', {
     block: { type: 'Columns', layout: 'wideLeft', left: [{ type: 'Text', text: 'Left' }], right: [{ type: 'Logo' }] },
   })
-  assert.equal(nested.note, 'Added as Columns-new-1 (Columns: left Text-new-2; right Logo-new-3).')
+  assert.equal(nested.note, 'Added as Columns-new-1 (Columns: left Text-new-2 (Text); right Logo-new-3 (Logo)).')
 })
 
 test('email_insert_block refuses what the email cannot hold, saying what it can', () => {
@@ -170,7 +175,7 @@ test('email_insert_block refuses what the email cannot hold, saying what it can'
   )
   assert.equal(
     refused('email_insert_block', { block: { type: 'Divider' }, into: { block: 'title', side: 'left' } }),
-    'Block "title" is a Heading; only a Section or a Columns block holds blocks.',
+    'Block "title" is a Heading; only a Section, a Card or a Columns block holds blocks.',
   )
   assert.equal(refused('email_insert_block', { block: { type: 'Divider' }, before: 'cta', after: 'title' }), 'Name one place: before, after or into.')
   // A model cannot write a Columns block inside one, a kind that does not exist, or a setting of another kind.
@@ -218,9 +223,9 @@ test('email_update_block changes the settings named and nothing else', () => {
 test('email_update_block refuses a setting the block does not have, and a block that is not there', () => {
   assert.match(
     refused('email_update_block', { id: 'title', url: 'https://acme.example' }),
-    /A Heading block takes: text, level, align\.$/,
+    /A Heading block takes: text, level, align, color\.$/,
   )
-  assert.match(refused('email_update_block', { id: 'cols', left: [] }), /A Columns block takes: layout\.$/)
+  assert.match(refused('email_update_block', { id: 'cols', left: [] }), /A Columns block takes: layout, valign, phone, flip, cellBackground, cellBorder\.$/)
   assert.equal(refused('email_update_block', { id: 'cta' }), 'Name at least one setting to change.')
   assert.match(refused('email_update_block', { id: 'cta', url: 'shop.example' }), /url: A link starts with https/)
   assert.match(refused('email_update_block', { id: 'pic', pictureId: STRANGER }), /is not one of the pictures listed/)
@@ -266,7 +271,7 @@ test('email_set_style takes a real family and real colours', () => {
   assert.deepEqual(style.operation, { op: 'style', style: { accentColor: '#16a34a', fontFamily: 'Playfair Display' } })
   assert.equal(refused('email_set_style', { fontFamily: 'Comic Sans From Space' }), '"Comic Sans From Space" is not a Google Fonts family.')
   assert.match(refused('email_set_style', { accentColor: 'green' }), /accentColor: A colour is six hex digits after a #\./)
-  assert.equal(refused('email_set_style', {}), 'Name the font or a colour to change.')
+  assert.equal(refused('email_set_style', {}), 'Name the font, a colour or the button shape to change.')
   assert.match(refused('email_set_style', { fontSize: 20 }), /Unrecognized key/)
 })
 
@@ -299,7 +304,7 @@ test('email_set writes the whole email, and keeps the style it does not name', (
   assert.equal(
     written.note,
     'The email is replaced. Its blocks: Logo-new-1 (Logo), Heading-new-2 (Heading), Text-new-3 (Text), '
-    + 'Picture-new-4 (Picture), Columns-new-5 (Columns: left Text-new-6; right Button-new-7).',
+    + 'Picture-new-4 (Picture), Columns-new-5 (Columns: left Text-new-6 (Text); right Button-new-7 (Button)).',
   )
   assert.equal(made('email_set', { blocks: [] }).state.document.content.length, 0)
   assert.match(refused('email_set', { blocks: [{ type: 'Picture', pictureId: STRANGER }] }), /is not one of the pictures listed/)

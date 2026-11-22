@@ -209,9 +209,11 @@ test('the email is tables with every text escaped and every web link counted', (
   assert.match(html, /<div style="font-size:16px;line-height:1\.55;"><p style="margin:0;">Hello/)
   assert.match(html, /<li style="margin:0 0 4px 0;"><p style="margin:0;">One<\/p>/)
   assert.match(html, /<p style="margin:12px 0 0 0;text-align:center;">Bye<\/p>/)
-  // Columns keep their shares and stack on a phone.
-  assert.match(html, /class="nl-col nl-col-gap" width="66%"/)
-  assert.match(html, /class="nl-col" width="34%"/)
+  // Columns keep their shares of the row once the gap between them is taken out, and stack on a phone,
+  // where the gap is a cell of its own that becomes the space between them.
+  assert.match(html, /class="nl-col" width="63\.54%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Left/)
+  assert.match(html, /<td class="nl-gap" width="3\.73%"/)
+  assert.match(html, /class="nl-col" width="32\.73%"/)
   assert.match(html, /\.nl-col\{display:block !important;width:100% !important/)
   // Outlook is told the fallback outright.
   assert.match(html, /<!--\[if mso\]>.*Helvetica, Arial/)
@@ -270,10 +272,10 @@ test('a Section is a band from edge to edge; three columns hold a middle, and on
   assert.ok(html.includes(band('#eef1f5', '#1f2937', '0px 0px 8px 8px')))
   // The heading between them keeps the card's padding where it meets a band.
   assert.match(html, /<td class="nl-row nl-row-top nl-row-bottom" style="padding:32px 32px 32px 32px;"><h1/)
-  // Three columns, each but the last with a gap below it on a phone.
-  assert.match(html, /class="nl-col nl-col-gap" width="33\.33%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One/)
-  assert.match(html, /class="nl-col nl-col-gap" width="33\.34%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two/)
-  assert.match(html, /class="nl-col" width="33\.33%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three/)
+  // Three equal columns with a gap cell between each two, which stacks as the space between them on a phone.
+  assert.match(html, /class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"/)
+  assert.match(html, /class="nl-col" width="30\.85%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"/)
+  assert.match(html, /class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three<\/h2><\/td><\/tr><\/table><\/td><\/tr>/)
   assert.deepEqual(renderNewsletterText(banded(), context()).split('\n\n').slice(0, 5),
     ['Acme Coffee', 'October <news>', 'One', 'Two', 'Three'])
   assert.equal(newsletterBandTextColor(NEWSLETTER_DEFAULT_STYLE, '#fde68a'), NEWSLETTER_DEFAULT_STYLE.textColor)
