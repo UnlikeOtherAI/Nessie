@@ -70,6 +70,7 @@ dbTest('MCP access wait requires a current exact grant and resumes its checkpoin
       triggerMessageId: trigger.id, status: 'waiting_input',
     } })
     await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
       organizationId: organization.id, runId: run.id, agentId: agent.id,
       threadId: thread.id, reason: 'access_required', note: 'Wait for the source',
     } })

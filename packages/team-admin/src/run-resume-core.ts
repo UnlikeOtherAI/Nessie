@@ -1,3 +1,4 @@
+import { claimCheckpointForRun, ResumeRollback, type PrepareCheckpointEvidence, type VerifyCheckpointEvidence } from './run-checkpoint-claim.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind } from './personal-guest-booking.js'
 import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
@@ -38,17 +39,8 @@ import {
  * (`entitledToClaim`).
  */
 
-export type RunResumeFailure =
-  | 'already_resumed'
-  | 'busy'
-  | 'invalid_resume_state'
-  | 'run_not_waiting'
-
-export class ResumeRollback extends Error {
-  constructor(readonly reason: RunResumeFailure) {
-    super(reason)
-  }
-}
+export { claimCheckpointForRun, CheckpointEvidenceUnavailable, ResumeRollback, type RunResumeFailure,
+  type PrepareCheckpointEvidence, type VerifyCheckpointEvidence } from './run-checkpoint-claim.js'
 
 /**
  * The caller's own pre-claim gate said no.
@@ -85,7 +77,7 @@ export const resumeSuspendedRun = async (
      */
     entitledToClaim?: () => Promise<boolean>
     /** Check the exact locked note for the actor the queued job will use. A refusal rolls back the claim. */
-    admitNarrative?: (sources: unknown, actor: AuthorizedActionContext) => Promise<boolean>
+    admitNarrative?: VerifyCheckpointEvidence
     /** Provenance merged into the `run.continued` TaskEvent payload. */
     eventPayload?: Record<string, Prisma.InputJsonValue>
     interactive: boolean
@@ -242,7 +234,7 @@ export const resumeSuspendedRun = async (
   }
 
   const checkpoint = await tx.runCheckpoint.findUnique({
-    select: { consumedByRunId: true, id: true },
+    select: { consumedByRunId: true, id: true, reason: true, sources: true },
     where: { runId: input.runId },
   })
   if (!checkpoint || checkpoint.consumedByRunId !== null) {
@@ -269,31 +261,6 @@ export const resumeSuspendedRun = async (
     },
     select: { id: true },
   })
-  const [claimed] = await tx.runCheckpoint.updateManyAndReturn({
-    data: { consumedAt: new Date(), consumedByRunId: continuation.id },
-    where: { consumedByRunId: null, id: checkpoint.id },
-    select: { reason: true, sources: Boolean(input.admitNarrative) },
-  })
-  if (!claimed) throw new ResumeRollback('already_resumed')
-  await transferPersonalSmsRunBinding(tx, { organizationId: input.organizationId,
-    purpose: input.resumeActorContext.actionContext.purpose, agentId: run.agentId,
-    threadId: run.threadId, runId: input.runId, continuationId: continuation.id })
-  // Transfer the owner atomically with the continuation. Expired sessions stay
-  // on the parked run for the reaper to capture and release; they cannot be driven.
-  await tx.cloudBrowserSession.updateMany({
-    where: { runId: input.runId, status: { in: ['allocating', 'active'] }, expiresAt: { gt: new Date() } },
-    data: { runId: continuation.id },
-  })
-  if (run.delegationInvocationId) {
-    await tx.agentDelegation.update({
-      where: { id: run.delegationInvocationId },
-      data: { targetRunId: continuation.id, status: 'working' },
-    })
-  }
-
-  if (claimed.reason === 'paused') await resumeOrdinaryRootPause(tx,
-    run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId, input.runId)
-
   const task = await tx.task.create({
     data: {
       agentId: run.agentId,
@@ -350,9 +317,32 @@ export const resumeSuspendedRun = async (
     ...(input.actorContextExtra ?? {}),
   })
   const pressedBy = UserIdSchema.safeParse(input.resumedByUserId)
-  if (input.admitNarrative && (claimed.reason === 'crash' || !await input.admitNarrative(claimed.sources, actorContext))) {
-    throw new ResumeRollback('invalid_resume_state')
+  if (actorContext.tenant.organizationId !== input.organizationId) throw new ResumeRollback('invalid_resume_state')
+  const verify = input.admitNarrative
+  const claimed = await claimCheckpointForRun(tx, checkpoint, continuation.id,
+    verify && (receipts => verify(tx, receipts, actorContext)))
+  if (!claimed) {
+    throw new ResumeRollback('already_resumed')
   }
+  await transferPersonalSmsRunBinding(tx, { organizationId: input.organizationId,
+    purpose: input.resumeActorContext.actionContext.purpose, agentId: run.agentId,
+    threadId: run.threadId, runId: input.runId, continuationId: continuation.id })
+  // Transfer the owner atomically with the continuation. Expired sessions stay
+  // on the parked run for the reaper to capture and release; they cannot be driven.
+  await tx.cloudBrowserSession.updateMany({
+    where: { runId: input.runId, status: { in: ['allocating', 'active'] }, expiresAt: { gt: new Date() } },
+    data: { runId: continuation.id },
+  })
+  if (run.delegationInvocationId) {
+    await tx.agentDelegation.update({
+      where: { id: run.delegationInvocationId },
+      data: { targetRunId: continuation.id, status: 'working' },
+    })
+  }
+
+  if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx,
+    run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId, input.runId)
+
   const queued = await enqueueRunExecution(
     tx,
     {
@@ -381,7 +371,7 @@ export const resumeSuspendedRun = async (
 
 /** Goal Resume claims only user-paused helper checkpoints through the same core. */
 export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
-  goalBudgetRootRunId: string; actorContext: AuthorizedActionContext
+  goalBudgetRootRunId: string; actorContext: AuthorizedActionContext; prepareEvidence?: PrepareCheckpointEvidence
 }): Promise<{ resumed: string[]; blocked: string[] }> => {
   const candidates = await prisma.agentDelegation.findMany({ where: {
     organizationId: input.actorContext.tenant.organizationId,
@@ -390,10 +380,14 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
     targetRun: { goalBudgetRootRunId: input.goalBudgetRootRunId, status: 'completed',
       pauseRequestedAt: { not: null }, cancelRequestedAt: null,
       checkpoint: { reason: 'paused', consumedByRunId: null } },
-  }, select: { id: true } })
+  }, select: { id: true, targetRunId: true, actorContext: true } })
   const result = { resumed: [] as string[], blocked: [] as string[] }
   for (const candidate of candidates) {
     try {
+      const admitNarrative = candidate.targetRunId && input.prepareEvidence
+        ? await input.prepareEvidence(candidate.targetRunId,
+          AuthorizedActionContextSchema.parse(candidate.actorContext))
+        : undefined
       const resumed = await prisma.$transaction(async (tx) => {
         const root = await tx.run.findUniqueOrThrow({ where: { id: input.goalBudgetRootRunId } })
         if (!root.goalOwnerKind || !root.goalOwnerId) throw new ResumeNotEntitled()
@@ -401,12 +395,12 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
         const record = await tx.agentDelegation.findUniqueOrThrow({ where: { id: candidate.id },
           include: { targetRun: { include: { checkpoint: true } } } })
         const target = record.targetRun
-        if (!target || target.goalBudgetRootRunId !== root.id || target.status !== 'completed'
+        if (!target || target.id !== candidate.targetRunId || target.goalBudgetRootRunId !== root.id || target.status !== 'completed'
           || !target.pauseRequestedAt || target.cancelRequestedAt || record.deliveredAt
           || ['failed', 'cancelled'].includes(record.status) || target.checkpoint?.reason !== 'paused'
           || target.checkpoint.consumedByRunId || !target.triggerMessageId) throw new ResumeRollback('already_resumed')
         const continuation = await resumeSuspendedRun(tx, {
-          organizationId: record.organizationId, runId: target.id, suspendedStatus: null,
+          admitNarrative, organizationId: record.organizationId, runId: target.id, suspendedStatus: null,
           triggerMessageId: target.triggerMessageId, interactive: false,
           resumedByUserId: input.actorContext.actor.actorId,
           resumeActorContext: AuthorizedActionContextSchema.parse(record.actorContext),

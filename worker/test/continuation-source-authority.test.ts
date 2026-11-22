@@ -1,8 +1,10 @@
+import { checkpointSearchEvidence } from './checkpoint-search-evidence.fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { captureRunAuthorityOrigin } from '@nessie/db'
 import test from 'node:test'
-import { matchesActorAuthorityReference } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, matchesActorAuthorityReference,
+  RunAutoContinuationJobPayloadSchema, RUN_AUTO_CONTINUATION_TOPIC } from '@nessie/schemas'
 import { startAutoContinuation } from '../src/run/execute/continuation.js'
 import { HumanAuthorityDeferredError } from '../src/run/human-authority.js'
 import { createContinuationSourceFixture } from './continuation-source.fixture.js'
@@ -19,6 +21,40 @@ dbTest('bound continuation publishes only its exact immutable original without m
   assert.equal(run.continuationOfRunId, f.run.id)
   const checkpoint = await f.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: f.checkpoint.id } })
   assert.equal(checkpoint.consumedByRunId, continued)
+})
+
+dbTest('an automatic continuation rolls back a changed receipt and retries the same source once', async t => {
+  const f = await createContinuationSourceFixture(t)
+  const c = f.continuation
+  const change = await checkpointSearchEvidence(f.prisma, { actor: f.actor, userId: f.user.id,
+    questionId: c.source.messageId, runId: f.run.id, threadId: f.thread.id, channelId: c.stoppedRun.channelId })
+  await change('Changed after the stop')
+  assert.equal(await startAutoContinuation(f.wrap(), c, f.auth.admission), null)
+  await f.unchanged(0, 1)
+  const deferred = await f.prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `run:continue:wait:${f.checkpoint.id}:2`,
+  } })
+  assert.equal(deferred.topic, RUN_AUTO_CONTINUATION_TOPIC)
+  const retry = RunAutoContinuationJobPayloadSchema.parse(deferred.payload)
+  await change('Open until 18:00')
+  const resumed = await startAutoContinuation(f.wrap(), retry, f.auth.admission)
+  assert.ok(resumed)
+  assert.equal(await startAutoContinuation(f.wrap(), c, f.auth.admission), null)
+  const claimed = await f.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: f.checkpoint.id } })
+  assert.equal(claimed.consumedByRunId, resumed)
+})
+
+dbTest('a machine wake cannot consume a note carrying human investigation evidence', async t => {
+  const f = await createContinuationSourceFixture(t, { mode: 'machine' })
+  const reader = AuthorizedActionContextSchema.parse({ tenant: f.actor.tenant,
+    actor: { actorType: 'user', actorId: f.user.id },
+    actionContext: { requestId: randomUUID(), uoaIdentity: f.auth.identity(f.user.id) } })
+  await checkpointSearchEvidence(f.prisma, { actor: reader, userId: f.user.id,
+    questionId: f.continuation.source.messageId, runId: f.run.id, threadId: f.thread.id,
+    channelId: f.continuation.stoppedRun.channelId })
+  await assert.rejects(startAutoContinuation(f.wrap(), f.continuation, f.auth.admission), { reason: 'invalid_resume_state' })
+  await f.unchanged()
+  assert.equal(f.auth.requestCount(), 0)
 })
 
 for (const busy of [false, true]) for (const expired of [false, true]) {

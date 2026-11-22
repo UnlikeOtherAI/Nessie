@@ -1,3 +1,4 @@
+import { claimCheckpointForRun, ResumeRollback } from '@nessie/team-admin'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { viewerSatisfiesBasis, type DisclosureViewer } from '@nessie/runtime'
 import { loadCheckpointHostOutputScopes } from '../executor-host-output.js'
@@ -155,18 +156,18 @@ export const loadRunCheckpointForRun = async (
   for (const candidate of candidates) {
     const basisScopes = await loadCheckpointBasis(prisma, candidate.runId)
     if (!viewerSatisfiesBasis(basisScopes, input.resumer)) continue
-    let checkpoint: LoadedRunCheckpoint
     try {
-      checkpoint = await complete(candidate, basisScopes)
+      const { links } = readNarrativeSources(candidate.sources)
+      const checkpoint = await completeCheckpoint(prisma, candidate, basisScopes, links)
+      const claimed = await claimCheckpointForRun(prisma, candidate, input.runId, async receipts => {
+        await input.authorizeInvestigations(receipts)
+        return true
+      })
+      return claimed ? checkpoint : null
     } catch (error) {
-      if (error instanceof InvestigationUnavailableError) continue
+      if (error instanceof InvestigationUnavailableError || error instanceof ResumeRollback) continue
       throw error
     }
-    const { count } = await prisma.runCheckpoint.updateMany({
-      where: { id: candidate.id, consumedByRunId: null },
-      data: { consumedAt: new Date(), consumedByRunId: input.runId },
-    })
-    return count === 1 ? checkpoint : null
   }
   return null
 }
@@ -221,18 +222,6 @@ export const admitRunCheckpoint = async (
 ): Promise<void> => {
   await admitPrivateConversationLineage(prisma, sink, checkpoint)
   for (const scope of checkpoint.hostOutputScopes) sink.addHostOutputScope(scope)
-}
-
-/** Claim an unconsumed checkpoint for a run. Returns false on a lost race. */
-export const claimCheckpointForRun = async (
-  tx: Prisma.TransactionClient,
-  input: { checkpointId: string; runId: string },
-): Promise<boolean> => {
-  const { count } = await tx.runCheckpoint.updateMany({
-    where: { id: input.checkpointId, consumedByRunId: null },
-    data: { consumedAt: new Date(), consumedByRunId: input.runId },
-  })
-  return count === 1
 }
 
 export const buildCheckpointInjection = (checkpoint: LoadedRunCheckpoint): string => {

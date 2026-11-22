@@ -101,7 +101,9 @@ test('a person\'s reply claims its conversation\'s checkpoint by a single condit
 
   assert.equal(updates.length, 1)
   // The claim is conditional on the row still being unconsumed.
-  assert.deepEqual(updates[0]?.where, { id: 'checkpoint-1', consumedByRunId: null })
+  const expected = checkpointRow()
+  assert.deepEqual(updates[0]?.where, { id: expected.id, consumedByRunId: null, note: expected.note,
+    reason: expected.reason, sources: { equals: expected.sources } })
   assert.equal(updates[0]?.data.consumedByRunId, 'run-2')
 
   // Nothing was claimed for this run, then the conversation: this agent and

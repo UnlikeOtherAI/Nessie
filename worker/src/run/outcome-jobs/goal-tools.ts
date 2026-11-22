@@ -1,3 +1,4 @@
+import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
 import { z } from 'zod'
 import { createConversationGoal, getGoal, updateGoal, publishConversationUpdated } from '@nessie/team-admin'
 import { GoalSpecSchema, UpdateGoalSchema, GoalOwnerSchema } from '@nessie/schemas'
@@ -89,7 +90,7 @@ export const runUpdateGoalTool = async (context: BuiltinToolRuntimeContext, inpu
   delete update.answer
   if (userAmendment) update.sourceRunId = context.run.id
   const view = await updateGoal(context.prisma, context.actorContext, owner, update,
-    userAmendment ? 'user' : 'model', context.run.id)
+    userAmendment ? 'user' : 'model', context.run.id, prepareCheckpointEvidence(context.prisma, context.humanAuthorityAdmission))
   if (context.runContext) context.runContext.run.delegationAwaitingResults =
     await context.prisma.agentDelegation.count({ where: { parentRunId: context.run.id, deliveredAt: null } }) > 0
   if (context.runContext) await publishConversationUpdated(context.realtimeTransport, {

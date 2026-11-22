@@ -10,6 +10,7 @@ import { endRunWaitingOnExpiredCard } from './agent-card-expiry.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AgentCardResumeStateSchema } from './agent-cards.js'
 import { resumeSuspendedRun, ResumeRollback } from '@nessie/team-admin'
+import { prepareCheckpointEvidence } from '@nessie/worker/checkpoint-admission'
 import { firstPartyProviderOf, firstPartyToolDescriptors, readFirstPartyTenant, setAgentExplicitToolAccessEntries } from '@nessie/mcp-manage'
 
 /** The completion sweep also recovers a callback that won before the worker parked. */
@@ -113,6 +114,8 @@ export const settleAppConnectionRequest = async (
   if (expired && !realtime) return
   const presenterRead = connected && actor
     ? await prepareAppConnectionPresenterRead(prisma, actor, requestId) : undefined
+  const admitNarrative = !expired && actor
+    ? await prepareCheckpointEvidence(prisma, humanAuthority)(request.originRunId, actor) : undefined
   let ended: EndedCardRun | null = null
   try {
     await prisma.$transaction(async (tx) => {
@@ -147,6 +150,7 @@ export const settleAppConnectionRequest = async (
         note: `${checkpoint.note}\nConnection result: ${JSON.stringify({ detail, appConnectionRequestId: requestId })}`,
       } })
       const continuation = await resumeSuspendedRun(tx, {
+        admitNarrative,
         eventPayload: { appConnectionRequestId: requestId }, interactive: state.data.interactive,
         organizationId: request.organizationId, queueKeyPrefix: 'run:app-connect',
         resumeActorContext: actor!, resumedByUserId: request.requestedByUserId,

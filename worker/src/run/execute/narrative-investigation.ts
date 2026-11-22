@@ -1,21 +1,13 @@
-import { InvestigationReceiptsSchema, type InvestigationReceipt, type RunExecuteJobPayload } from '@nessie/schemas'
-import { z } from 'zod'
+import { NarrativeCheckpointSourcesSchema, type InvestigationReceipt, type RunExecuteJobPayload } from '@nessie/schemas'
 import { InvestigationReplayError, investigationReceipts, mergeInvestigationCitations,
   resolveInvestigationCitations } from './investigation-receipts.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 // The note and this envelope share one upsert. Older writers replace the entire
 // envelope with their URL array, so an old note never keeps a newer receipt.
-const CheckpointSources = z.object({
-  version: z.literal(1),
-  links: z.array(z.object({ title: z.string().optional(), url: z.string() })),
-  investigationReceipts: InvestigationReceiptsSchema,
-}).strict()
-
 export const readNarrativeSources = (raw: unknown) => {
-  const result = CheckpointSources.safeParse(raw)
-  if (!result.success || new Set(result.data.investigationReceipts.map(r => r.questionId)).size
-    !== result.data.investigationReceipts.length) throw new InvestigationReplayError()
+  const result = NarrativeCheckpointSourcesSchema.safeParse(raw)
+  if (!result.success) throw new InvestigationReplayError()
   return result.data
 }
 

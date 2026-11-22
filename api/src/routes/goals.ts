@@ -1,3 +1,4 @@
+import { prepareCheckpointEvidence } from '@nessie/worker/checkpoint-admission'
 import type { FastifyInstance } from 'fastify'
 import { GoalOwnerSchema, CreateGoalSchema, UpdateGoalSchema } from '@nessie/schemas'
 import { createConversationGoal, getGoal, updateGoal, requireGoalOwner,
@@ -57,7 +58,8 @@ export const registerGoalRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const body = parseInput(UpdateGoalSchema, request.body, reply)
     if (!owner || !body) return reply
     try {
-      const goal = await updateGoal(deps.prisma, context, owner, body)
+      const goal = await updateGoal(deps.prisma, context, owner, body, 'user', undefined,
+        prepareCheckpointEvidence(deps.prisma, deps.humanAuthority))
       await announce(context, owner)
       return createApiResponse(goal)
     } catch (error) { return fail(reply, error) }
