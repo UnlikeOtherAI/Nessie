@@ -34,7 +34,7 @@ export default defineNewsletterDesign({
       previewText: 'Something to read slowly, three small steps for dark mornings and two things we have been using.',
       issue: '*The winter journal* · No. 4',
       heroAlt: 'A quiet moment for the season',
-      eyebrow: 'A NOTE FOR THE SEASON',
+      eyebrow: 'A note for the season',
       title: 'Slowing down with the light',
       reflection: 'In winter the days ask less of us, and it is worth listening. Mornings start later, evenings start sooner, and there is more time in between to look after the small things.\n\nThis month we have been keeping one habit: ten unhurried minutes before the day begins. No phone, no list, just warmth and a little attention.',
       ritualHeading: 'A ritual for dark mornings',
@@ -54,6 +54,8 @@ export default defineNewsletterDesign({
       pick2: 'Ninety minutes with time to rest afterwards. Booked on weekday mornings.',
       pickCta: 'Find out more',
       signoff: '*Until the days grow longer, look after yourself.*\n\nName Surname and everyone at the studio',
+      pick1Price: '£38',
+      pick2Price: '£95',
     },
     'en-US': {
       name: 'Wellness journal',
@@ -62,7 +64,7 @@ export default defineNewsletterDesign({
       previewText: 'Something to read slowly, three small steps for dark mornings, and two things we’ve been using.',
       issue: '*The winter journal* · No. 4',
       heroAlt: 'A quiet moment for the season',
-      eyebrow: 'A NOTE FOR THE SEASON',
+      eyebrow: 'A note for the season',
       title: 'Slowing down with the light',
       reflection: 'In winter the days ask less of us, and it’s worth listening. Mornings start later, evenings start sooner, and there’s more time in between to take care of the small things.\n\nThis month we’ve been keeping one habit: ten unhurried minutes before the day begins. No phone, no list, just warmth and a little attention.',
       ritualHeading: 'A ritual for dark mornings',
@@ -82,6 +84,8 @@ export default defineNewsletterDesign({
       pick2: 'Ninety minutes, with time to rest afterward. Available on weekday mornings.',
       pickCta: 'Learn more',
       signoff: '*Until the days get longer, take care of yourself.*\n\nName Surname and everyone at the studio',
+      pick1Price: '$48',
+      pick2Price: '$120',
     },
     cs: {
       name: 'Zápisník pohody',
@@ -90,7 +94,7 @@ export default defineNewsletterDesign({
       previewText: 'Něco k pomalému čtení, tři malé kroky pro tmavá rána a dvě věci, které teď používáme.',
       issue: '*Zimní zápisník* · č. 4',
       heroAlt: 'Klidná chvíle k ročnímu období',
-      eyebrow: 'ZASTAVENÍ K ROČNÍMU OBDOBÍ',
+      eyebrow: 'Zastavení k ročnímu období',
       title: 'Zpomalit se světlem',
       reflection: 'V zimě od nás dny chtějí méně a stojí za to je poslechnout. Rána začínají později, večery dřív a mezi tím zbývá víc času postarat se o drobnosti.\n\nTento měsíc dodržujeme jediný zvyk: deset klidných minut, než začne den. Bez telefonu, bez seznamu, jen teplo a trocha pozornosti.',
       ritualHeading: 'Rituál pro tmavá rána',
@@ -110,6 +114,8 @@ export default defineNewsletterDesign({
       pick2: 'Devadesát minut a čas na odpočinek po něm. Ve všední dny dopoledne.',
       pickCta: 'Zjistit víc',
       signoff: '*Než se dny zase prodlouží, dávejte na sebe pozor.*\n\nJméno Příjmení a celé studio',
+      pick1Price: '890 Kč',
+      pick2Price: '2 400 Kč',
     },
     de: {
       name: 'Wohlfühl-Journal',
@@ -118,7 +124,7 @@ export default defineNewsletterDesign({
       previewText: 'Etwas zum langsamen Lesen, drei kleine Schritte für dunkle Morgen und zwei Dinge, die wir gerade verwenden.',
       issue: '*Das Winterjournal* · Nr. 4',
       heroAlt: 'Ein ruhiger Moment zur Jahreszeit',
-      eyebrow: 'GEDANKEN ZUR JAHRESZEIT',
+      eyebrow: 'Gedanken zur Jahreszeit',
       title: 'Mit dem Licht langsamer werden',
       reflection: 'Im Winter verlangen die Tage weniger von uns, und es lohnt sich, darauf zu hören. Die Morgen beginnen später, die Abende früher, und dazwischen bleibt mehr Zeit für die kleinen Dinge.\n\nDiesen Monat pflegen wir eine Gewohnheit: zehn ruhige Minuten, bevor der Tag beginnt. Kein Telefon, keine Liste, nur Wärme und ein wenig Aufmerksamkeit.',
       ritualHeading: 'Ein Ritual für dunkle Morgen',
@@ -138,6 +144,8 @@ export default defineNewsletterDesign({
       pick2: 'Neunzig Minuten und danach Zeit zum Ausruhen. An Vormittagen unter der Woche.',
       pickCta: 'Mehr erfahren',
       signoff: '*Bis die Tage wieder länger werden: Passen Sie gut auf sich auf.*\n\nVorname Nachname und das ganze Studio',
+      pick1Price: '42 €',
+      pick2Price: '110 €',
     },
     fr: {
       name: 'Journal bien-être',
@@ -146,7 +154,7 @@ export default defineNewsletterDesign({
       previewText: 'Quelque chose à lire lentement, trois petits gestes pour les matins sombres et deux choses que nous utilisons.',
       issue: '*Le journal d’hiver* · n° 4',
       heroAlt: 'Un moment calme de saison',
-      eyebrow: 'UNE NOTE DE SAISON',
+      eyebrow: 'Une note de saison',
       title: 'Ralentir avec la lumière',
       reflection: 'L’hiver, les journées nous demandent moins, et il vaut la peine de les écouter. Les matins commencent plus tard, les soirs plus tôt, et il reste plus de temps entre les deux pour prendre soin des petites choses.\n\nCe mois-ci, nous gardons une seule habitude : dix minutes sans hâte avant que la journée commence. Pas de téléphone, pas de liste, juste de la chaleur et un peu d’attention.',
       ritualHeading: 'Un rituel pour les matins sombres',
@@ -166,6 +174,8 @@ export default defineNewsletterDesign({
       pick2: 'Quatre-vingt-dix minutes et du temps pour se reposer ensuite. Le matin en semaine.',
       pickCta: 'En savoir plus',
       signoff: '*En attendant que les jours rallongent, prenez soin de vous.*\n\nPrénom Nom et toute l’équipe',
+      pick1Price: '42 €',
+      pick2Price: '110 €',
     },
     it: {
       name: 'Diario del benessere',
@@ -174,7 +184,7 @@ export default defineNewsletterDesign({
       previewText: 'Qualcosa da leggere con calma, tre piccoli gesti per le mattine buie e due cose che stiamo usando.',
       issue: '*Il diario d’inverno* · n. 4',
       heroAlt: 'Un momento tranquillo di stagione',
-      eyebrow: 'UN PENSIERO DI STAGIONE',
+      eyebrow: 'Un pensiero di stagione',
       title: 'Rallentare con la luce',
       reflection: 'D’inverno le giornate ci chiedono meno, e vale la pena ascoltarle. Le mattine cominciano più tardi, le sere prima, e in mezzo resta più tempo per prendersi cura delle piccole cose.\n\nQuesto mese teniamo una sola abitudine: dieci minuti senza fretta prima che la giornata cominci. Niente telefono, niente elenchi, solo calore e un po’ di attenzione.',
       ritualHeading: 'Un rituale per le mattine buie',
@@ -194,6 +204,8 @@ export default defineNewsletterDesign({
       pick2: 'Novanta minuti e poi il tempo di riposare. Le mattine dei giorni feriali.',
       pickCta: 'Scopri di più',
       signoff: '*Finché le giornate non si allungano, abbi cura di te.*\n\nNome Cognome e tutto lo studio',
+      pick1Price: '42 €',
+      pick2Price: '110 €',
     },
     es: {
       name: 'Diario de bienestar',
@@ -202,7 +214,7 @@ export default defineNewsletterDesign({
       previewText: 'Algo para leer despacio, tres pequeños pasos para las mañanas oscuras y dos cosas que estamos usando.',
       issue: '*El diario de invierno* · n.º 4',
       heroAlt: 'Un momento tranquilo de la temporada',
-      eyebrow: 'UNA NOTA DE TEMPORADA',
+      eyebrow: 'Una nota de temporada',
       title: 'Bajar el ritmo con la luz',
       reflection: 'En invierno los días nos piden menos, y merece la pena escucharlos. Las mañanas empiezan más tarde, las tardes acaban antes y entre medias queda más tiempo para cuidar las cosas pequeñas.\n\nEste mes mantenemos un solo hábito: diez minutos sin prisa antes de que empiece el día. Sin móvil, sin lista, solo calor y un poco de atención.',
       ritualHeading: 'Un ritual para las mañanas oscuras',
@@ -222,41 +234,38 @@ export default defineNewsletterDesign({
       pick2: 'Noventa minutos y tiempo para descansar después. Por las mañanas, entre semana.',
       pickCta: 'Saber más',
       signoff: '*Hasta que los días vuelvan a alargarse, cuídate.*\n\nNombre Apellido y todo el estudio',
+      pick1Price: '42 €',
+      pick2Price: '110 €',
     },
   },
   build: ({ c, picture, social, w }) => {
-    // A step of the ritual: its number, its name and one sentence, centred.
-    const step = (number: string, title: string, text: string) => [
-      { type: 'Heading' as const, text: number, level: 'h1' as const, align: 'center' as const, color: c.accent },
-      { type: 'Heading' as const, text: title, level: 'h3' as const, align: 'center' as const },
-      { type: 'Text' as const, text, align: 'center' as const, size: 'sm' as const },
-    ]
-    const pick = (slot: 'item-1' | 'item-2', alt: string, title: string, text: string) => [
-      { type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const, corners: 'rounded' as const },
-      { type: 'Heading' as const, text: title, level: 'h3' as const, align: 'center' as const },
-      { type: 'Text' as const, text, align: 'center' as const, size: 'sm' as const },
-      { type: 'Button' as const, label: w.pickCta, align: 'center' as const, look: 'outline' as const, size: 'sm' as const },
-    ]
+    // A step of the ritual: a quiet symbol, its name and one sentence, centred.
+    const step = (icon: string, title: string, text: string): NewsletterAuthoredBlockInput => ({
+      type: 'Feature', icon, title, text, layout: 'stacked', align: 'center', color: c.soft,
+    })
     const rest: NewsletterAuthoredBlockInput = { type: 'Spacer', height: 'md' }
+    // A pale veil on a light card, a dark one on a dark card, so the picture always belongs to the page.
+    const glow = parseInt(c.card.slice(1, 3), 16) + parseInt(c.card.slice(3, 5), 16) + parseInt(c.card.slice(5, 7), 16)
+    const shade = glow > 384 ? 'light' : 'dark'
     return [
       { type: 'Spacer', height: 'sm' },
       { type: 'Logo', size: 'sm', align: 'center' },
-      { type: 'Text', text: w.issue, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.issue, align: 'center', size: 'sm', quiet: true },
       { type: 'Spacer', height: 'sm' },
-      { type: 'Picture', ...picture('hero-2'), alt: w.heroAlt, width: 'full', corners: 'rounded' },
+      // The season's picture under a pale veil, the title quietly over it.
+      { type: 'Hero', ...picture('hero-2'), alt: w.heroAlt, heading: w.title, text: w.eyebrow, height: 'lg', shade },
       rest,
-      { type: 'Text', text: `**${w.eyebrow}**`, align: 'center', size: 'sm', color: c.accent },
-      { type: 'Heading', text: w.title, level: 'h1', align: 'center' },
       { type: 'Text', text: w.reflection, align: 'center', size: 'lg' },
       { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },
       rest,
       { type: 'Heading', text: w.ritualHeading, level: 'h2', align: 'center' },
-      { type: 'Text', text: w.ritualIntro, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.ritualIntro, align: 'center', size: 'sm', quiet: true },
+      { type: 'Spacer', height: 'sm' },
       {
         type: 'Columns', layout: 'thirds',
-        left: step('1', w.step1Title, w.step1),
-        middle: step('2', w.step2Title, w.step2),
-        right: step('3', w.step3Title, w.step3),
+        left: [step('🍋', w.step1Title, w.step1)],
+        middle: [step('🍃', w.step2Title, w.step2)],
+        right: [step('🌸', w.step3Title, w.step3)],
       },
       rest,
       {
@@ -264,9 +273,10 @@ export default defineNewsletterDesign({
           { type: 'Heading', text: w.picksHeading, level: 'h2', align: 'center' },
           { type: 'Spacer', height: 'sm' },
           {
-            type: 'Columns', layout: 'equal',
-            left: pick('item-1', w.pick1Alt, w.pick1Title, w.pick1),
-            right: pick('item-2', w.pick2Alt, w.pick2Title, w.pick2),
+            type: 'Products', perRow: 2, look: 'outline', items: [
+              { ...picture('item-1'), alt: w.pick1Alt, name: w.pick1Title, price: w.pick1Price, text: w.pick1, buttonLabel: w.pickCta },
+              { ...picture('item-2'), alt: w.pick2Alt, name: w.pick2Title, price: w.pick2Price, text: w.pick2, buttonLabel: w.pickCta },
+            ],
           },
         ],
       },
