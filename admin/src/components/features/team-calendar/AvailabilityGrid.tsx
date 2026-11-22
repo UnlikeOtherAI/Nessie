@@ -58,7 +58,7 @@ export const AvailabilityGrid = ({
    * When everyone whose calendar can be checked is free together: the first
    * row. `checked` of `total` people could be checked; the rest never count as free.
    */
-  free: { blocks: readonly FreeSlotBlock[]; checked: number; total: number }
+  free?: { blocks: readonly FreeSlotBlock[]; checked: number; total: number }
   onPickSlot: (slot: { start: Date; end: Date }) => void
   /**
    * The team, by user id, each with the address they are invited at where the
@@ -213,6 +213,7 @@ export const AvailabilityGrid = ({
         </div>
       </div>
 
+      {free ? (
       <div className="tcal-row tcal-free-row" data-free-slots={free.blocks.length} role="row">
         <div className="tcal-who" role="rowheader">
           <span className="tcal-who-text">
@@ -244,6 +245,7 @@ export const AvailabilityGrid = ({
           })}
         </div>
       </div>
+      ) : null}
 
       {calendars ? (
         <CalendarLanes bind={(calendar, event) => cards.handlers(() => cardOfCalendarEvent(calendar, event))}

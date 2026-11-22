@@ -74,7 +74,7 @@
         "Vsaka oseba sama izbere, kaj ekipa vidi iz njenega koledarja: <strong>Naslove, kraje in goste</strong>, <strong>Naslove in kraje</strong>, <strong>Samo zaseden</strong> ali <strong>Nič</strong>. Te izbire nihče ne more spremeniti namesto nje, tudi lastnik ali skrbnik ne. Delovni čas in odsotnost se vedno prikazujeta."
       ],
       "steps": [
-        "Odprite <strong>Kanali</strong> in pritisnite <strong>Koledar</strong>, pod <strong>Neprebrana sporočila</strong>. Pod <strong>Vaš koledar</strong> pritisnite <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>, da se prikaže tudi vaš čas.",
+        "Odprite <strong>Kanali</strong> in pritisnite <strong>Pregled</strong> pod <strong>Koledarji</strong>. Pod <strong>Vaš koledar</strong> pritisnite <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>, da se prikaže tudi vaš čas. Vaš račun je nato naveden pod <strong>Koledarji</strong>: pritisnite ga, da odprete svoj teden.",
         "Izberite <strong>Dan</strong> ali <strong>Teden</strong>. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
         "Preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>.",
         "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Na <strong>Koledar</strong> se pomaknite do <strong>Koledarji v Nessie</strong>. Pod <strong>Nov koledar</strong> vpišite ime, izberite <strong>Celotna ekipa</strong> ali projekt in pritisnite <strong>Ustvari koledar</strong>.",
-        "Koledar se prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek.",
+        "Koledar se prikaže kot vrstica nad ljudmi. Pritisnite plus ob njegovem imenu, da dodate dogodek. Naveden je tudi pod <strong>Koledarji</strong> v meniju: pritisnite ga tam, da si ogledate samo ta koledar.",
         "Dogodku dajte naslov in čas, označite ljudi, od katerih vzame čas, in pritisnite <strong>Shrani dogodek</strong>. Označite <strong>So odsotni zaradi tega, na primer zaradi dopusta</strong>, da te ljudi prikažete kot odsotne.",
         "Pritisnite dogodek, da ga spremenite ali odstranite. Ob imenu koledarja <strong>Preimenuj</strong> mu da novo ime, <strong>Odstrani</strong> pa ga odstrani skupaj z dogodki."
       ],

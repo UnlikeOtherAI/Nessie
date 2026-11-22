@@ -3,15 +3,16 @@ import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import {
   isAdminActor,
   type AuthorizedActionContext,
-  type NessieCalendar,
   type NessieCalendarCreate,
   type NessieCalendarEvent,
+  type NessieCalendarList,
   type NessieEventWrite,
 } from '@nessie/schemas'
 import {
   createNessieCalendar,
   createNessieEvent,
   listNessieCalendars,
+  listUserCalendarAccounts,
   NessieCalendarError,
   removeNessieCalendar,
   removeNessieEvent,
@@ -54,11 +55,21 @@ const asPerson = async <T>(
   }
 }
 
-/** The calendars the person may read in their team, without events: `GET /api/calendars`'s function. */
+/**
+ * The person's Calendars list: their own provider accounts in this team and
+ * the calendars kept in Nessie they may read, without events.
+ * `GET /api/calendars`'s function.
+ */
 export const listCalendarsForPerson = (
   prisma: PrismaClient, actorContext: AuthorizedActionContext,
-): Promise<NessieCalendarOutcome<NessieCalendar[]>> =>
-  asPerson(actorContext, (viewer) => listNessieCalendars(prisma, viewer))
+): Promise<NessieCalendarOutcome<NessieCalendarList>> =>
+  asPerson(actorContext, async (viewer) => {
+    const [accounts, calendars] = await Promise.all([
+      listUserCalendarAccounts(prisma, viewer),
+      listNessieCalendars(prisma, viewer),
+    ])
+    return { accounts, calendars }
+  })
 
 export const createCalendarForPerson = (
   prisma: PrismaClient, actorContext: AuthorizedActionContext, input: NessieCalendarCreate,

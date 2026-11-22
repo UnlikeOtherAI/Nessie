@@ -74,7 +74,7 @@
         "Ogni persona sceglie che cosa il team vede del suo calendario: <strong>Titoli, luoghi e invitati</strong>, <strong>Titoli e luoghi</strong>, <strong>Solo occupato</strong> o <strong>Niente</strong>. Nessuno può cambiare questa scelta al posto di un altro, nemmeno un proprietario o un amministratore. L’orario di lavoro e le assenze sono sempre mostrati."
       ],
       "steps": [
-        "Apri <strong>Canali</strong> e premi <strong>Calendario</strong>, sotto <strong>Messaggi non letti</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo.",
+        "Apri <strong>Canali</strong> e premi <strong>Panoramica</strong>, sotto <strong>Calendari</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana.",
         "Scegli <strong>Giorno</strong> o <strong>Settimana</strong>. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
         "Controlla <strong>Il tuo orario di lavoro</strong>. All’inizio è dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari, oppure togli la spunta da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>.",
         "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "In <strong>Calendario</strong>, scorri fino a <strong>Calendari tenuti in Nessie</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
-        "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento.",
+        "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento. Compare anche nel menu, sotto <strong>Calendari</strong>: premilo lì per vedere solo quel calendario.",
         "Dai all’evento un titolo e un orario, spunta le persone a cui occupa il tempo e premi <strong>Salva evento</strong>. Spunta <strong>In quel periodo sono assenti, per esempio per una festività</strong> per mostrare quelle persone come assenti.",
         "Premi un evento per modificarlo o rimuoverlo. Accanto al nome di un calendario, <strong>Rinomina</strong> gli dà un nuovo nome e <strong>Rimuovi</strong> lo rimuove con i suoi eventi."
       ],

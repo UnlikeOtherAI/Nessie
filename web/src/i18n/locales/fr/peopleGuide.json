@@ -74,7 +74,7 @@
         "Chaque personne choisit ce que l’équipe voit de son calendrier : <strong>Titres, lieux et invités</strong>, <strong>Titres et lieux</strong>, <strong>Occupé seulement</strong> ou <strong>Rien</strong>. Personne ne peut changer ce choix à sa place, pas même un propriétaire ou un administrateur. Les horaires de travail et les absences sont toujours affichés."
       ],
       "steps": [
-        "Ouvrez <strong>Canaux</strong> et appuyez sur <strong>Calendrier</strong>, sous <strong>Messages non lus</strong>. Sous <strong>Votre calendrier</strong>, appuyez sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong> pour que votre temps apparaisse aussi.",
+        "Ouvrez <strong>Canaux</strong> et appuyez sur <strong>Vue d’ensemble</strong>, sous <strong>Calendriers</strong>. Sous <strong>Votre calendrier</strong>, appuyez sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong> pour que votre temps apparaisse aussi. Votre compte figure ensuite sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine.",
         "Choisissez <strong>Jour</strong> ou <strong>Semaine</strong>. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
         "Vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour où vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>.",
         "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Dans <strong>Calendrier</strong>, faites défiler jusqu’à <strong>Calendriers tenus dans Nessie</strong>. Saisissez un nom sous <strong>Nouveau calendrier</strong>, choisissez <strong>Toute l’équipe</strong> ou un projet, puis appuyez sur <strong>Créer le calendrier</strong>.",
-        "Le calendrier apparaît sur une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement.",
+        "Le calendrier apparaît sur une ligne au-dessus des personnes. Appuyez sur le plus à côté de son nom pour ajouter un événement. Il figure aussi dans le menu, sous <strong>Calendriers</strong> : appuyez dessus pour voir ce calendrier seul.",
         "Donnez un titre et une heure à l’événement, cochez les personnes à qui il prend du temps, puis appuyez sur <strong>Enregistrer l’événement</strong>. Cochez <strong>Elles sont absentes pendant ce temps, par exemple un jour férié</strong> pour afficher ces personnes comme absentes.",
         "Appuyez sur un événement pour le modifier ou le supprimer. À côté du nom d’un calendrier, <strong>Renommer</strong> lui donne un nouveau nom et <strong>Supprimer</strong> le supprime avec ses événements."
       ],

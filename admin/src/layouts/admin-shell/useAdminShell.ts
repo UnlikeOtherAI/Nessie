@@ -300,8 +300,8 @@ export const useAdminShell = () => {
     void navigate('/unread-messages');
   }, [navigate]);
 
-  const navigateToCalendar = useCallback(() => {
-    void navigate('/calendar');
+  const navigateToCalendar = useCallback((search = '') => {
+    void navigate(`/calendar${search}`);
   }, [navigate]);
 
   const navigateToNewConversation = useCallback(() => {

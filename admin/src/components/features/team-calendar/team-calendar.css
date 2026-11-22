@@ -603,3 +603,7 @@
 .tcal-daystrip-day[data-today] .tcal-daystrip-date { font-weight: 700; color: var(--accent); }
 .tcal-daystrip-day[aria-pressed='true'] .tcal-daystrip-date { background: var(--tx); font-weight: 700; color: var(--panel); }
 .tcal-daystrip-day:focus-visible .tcal-daystrip-date { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* One calendar on screen: which, and the way back to all of them. */
+.tcal-focus { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.tcal-focus-name { font-size: 14px; font-weight: 600; color: var(--tx); }

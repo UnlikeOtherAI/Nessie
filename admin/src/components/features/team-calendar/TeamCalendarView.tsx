@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 
 import { useOwnAvailability } from '../../../facades/team-calendar/availability-settings'
+import { useCalendarDirectory } from '../../../facades/team-calendar/nessie-calendars'
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
 import { useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
 import { userDisplayLabel } from '../../../lib/user-display-label'
@@ -65,6 +66,8 @@ export const TeamCalendarView = () => {
   const address = useCalendarAddress(today)
   const [length, setLength] = useTabParam<MeetingLength>('length', MEETING_LENGTHS, DEFAULT_MEETING_LENGTH)
   const week = useTeamCalendarWeek(teamId, address.from, address.to, address.people)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { state } = useLocation()
   const own = useOwnAvailability()
 
   const roster = useMemo(() => week.data?.roster ?? [], [week.data])
@@ -149,6 +152,21 @@ export const TeamCalendarView = () => {
   const calendarName = useCallback((calendar: NessieCalendar) =>
     (calendar.kind === 'person' ? t('nessie.kind.person') : calendar.name ?? ''), [t])
   const [draft, setDraft] = useState<NessieEventDraft | null>(null)
+  // One calendar, when the menu's row for it was pressed: its own lane, and the people its events name.
+  const focused = calendars.find((calendar) => calendar.id === address.calendar) ?? null
+  const shownLanes = focused ? calendarLanes.filter((lane) => lane.calendar.id === focused.id) : calendarLanes
+  const shownRows = !focused ? rows : rows.filter((row) => (focused.kind === 'person' ? row.self
+    : focused.events.some((event) => event.everyone || event.attendees.includes(row.userId))))
+  // One of the reader's own accounts, when the menu's row for it was pressed: their own week is its calendar.
+  const directory = useCalendarDirectory(teamId)
+  const account = directory.data?.accounts.find((held) => held.id === searchParams.get('account')) ?? null
+  /** Back to the overview: everyone, every calendar. */
+  const showAllCalendars = () => setSearchParams((current) => {
+    const next = new URLSearchParams(current)
+    if (next.has('account')) for (const name of ['account', 'people', 'view']) next.delete(name)
+    next.delete('calendar')
+    return next
+  }, { replace: true, state })
   const addEvent = (calendar: NessieCalendar) => {
     // A new event opens on the next full hour of the day on screen, or of today.
     const base = todayShown ? now : address.days[0]!
@@ -163,14 +181,12 @@ export const TeamCalendarView = () => {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const snapshot = useMemo((): TeamCalendarSnapshot | null => (week.data ? {
     view: address.view, from: new Date(address.from), to: new Date(address.to), meetingMinutes: minutes,
-    everyone: address.people === null, roster, people, free, nameOf, calendars,
-  } : null), [address.from, address.people, address.to, address.view, calendars, free, minutes, nameOf, people, roster,
-    week.data])
+    everyone: address.people === null, roster, people, free, nameOf, calendars, calendarId: focused?.id ?? null,
+  } : null), [address.from, address.people, address.to, address.view, calendars, focused?.id, free, minutes, nameOf,
+    people, roster, week.data])
   useTeamCalendarSiteAgent(rootRef, snapshot, { show: address.show, openFreeTime: (slot) => startMeeting(slot) })
 
   // A doorway elsewhere (a client's page) asks for a meeting once, with that client as a guest.
-  const [searchParams, setSearchParams] = useSearchParams()
-  const { state } = useLocation()
   const asked = searchParams.get('schedule') === '1'
   const askedGuests = searchParams.get('guest')
   useEffect(() => {
@@ -265,6 +281,19 @@ export const TeamCalendarView = () => {
         </p>
       )}
 
+      {focused || account ? (
+        <p className="tcal-focus" data-calendar-focus={focused?.id ?? account?.id}>
+          <span className="tcal-focus-name">{focused ? calendarName(focused) : account?.account}</span>
+          <span className="tcal-who-note">
+            {focused ? t(`nessie.kind.${focused.kind}`) : t(`nessie.provider.${account?.provider ?? 'google'}`)}
+          </span>
+          {focused?.canChange ? (
+            <button className="admin-button" onClick={() => addEvent(focused)} type="button">{t('nessie.addEvent')}</button>
+          ) : null}
+          <button className="admin-button" onClick={showAllCalendars} type="button">{t('nessie.showAll')}</button>
+        </p>
+      ) : null}
+
       {week.isError && !week.data ? (
         <div className="tcal-state" role="alert">
           <p>{t('error')}</p>
@@ -278,8 +307,9 @@ export const TeamCalendarView = () => {
             colours={colours}
             days={address.days}
             formats={formats.grid}
-            calendars={{ lanes: calendarLanes, onAdd: addEvent, onEdit: openEvent }}
-            free={{ blocks: freeBlocks, checked: free.checked.length, total: people.length }}
+            calendars={{ lanes: shownLanes, onAdd: addEvent, onEdit: openEvent }}
+            // When everyone is free together is the overview's question, not one calendar's.
+            free={focused ? undefined : { blocks: freeBlocks, checked: free.checked.length, total: people.length }}
             onEditOwn={(eventId) => {
               const event = ownCalendar?.events.find((candidate) => candidate.id === eventId)
               if (ownCalendar && event) openEvent(ownCalendar, event)
@@ -291,7 +321,7 @@ export const TeamCalendarView = () => {
             // A name opens that person's week: one row, seven days.
             onOpenPerson={address.openPersonWeek}
             onPickSlot={(slot) => startMeeting(slot)}
-            rows={rows}
+            rows={shownRows}
             statuses={statuses}
             team={team}
             todayKey={todayKey}

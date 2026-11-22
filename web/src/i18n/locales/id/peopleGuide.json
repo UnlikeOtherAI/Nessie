@@ -74,7 +74,7 @@
         "Setiap orang memilih apa yang dilihat tim dari kalendernya: <strong>Judul, tempat dan tamu</strong>, <strong>Judul dan tempat</strong>, <strong>Hanya sibuk</strong> atau <strong>Tidak ada</strong>. Tidak seorang pun dapat mengubah pilihan itu untuk orang lain, termasuk pemilik atau admin. Jam kerja dan waktu libur selalu ditampilkan."
       ],
       "steps": [
-        "Buka <strong>Saluran</strong> lalu tekan <strong>Kalender</strong>, di bawah <strong>Pesan belum dibaca</strong>. Di bawah <strong>Kalender Anda</strong>, tekan <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong> agar waktu Anda sendiri juga ditampilkan.",
+        "Buka <strong>Saluran</strong> lalu tekan <strong>Ikhtisar</strong> di bawah <strong>Kalender</strong>. Di bawah <strong>Kalender Anda</strong>, tekan <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong> agar waktu Anda sendiri juga ditampilkan. Akun Anda kemudian tercantum di bawah <strong>Kalender</strong>: tekan akun tersebut untuk membuka minggu Anda sendiri.",
         "Pilih <strong>Hari</strong> atau <strong>Minggu</strong>. Tekan <strong>Semua orang</strong> untuk memilih orang yang ingin ditampilkan, atau tekan sebuah nama untuk melihat minggu orang tersebut.",
         "Periksa <strong>Jam kerja Anda</strong>. Awalnya Senin sampai Jumat, 09.00 sampai 17.00: ubah jamnya, atau hapus centang pada hari yang tidak Anda kerjakan. Tambahkan hari libur di bawah <strong>Waktu libur</strong>.",
         "Pilih lama rapat, <strong>30 menit</strong>, <strong>1 jam</strong> atau <strong>2 jam</strong>, lalu tekan blok hijau di <strong>Semua bebas</strong> atau tekan <strong>Jadwalkan rapat</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Pada <strong>Kalender</strong>, gulir ke <strong>Kalender yang disimpan di Nessie</strong>. Ketik nama di bawah <strong>Kalender baru</strong>, pilih <strong>Seluruh tim</strong> atau sebuah proyek, lalu tekan <strong>Buat kalender</strong>.",
-        "Kalender muncul sebagai baris di atas orang-orang. Tekan tanda plus di samping namanya untuk menambahkan acara.",
+        "Kalender muncul sebagai baris di atas orang-orang. Tekan tanda plus di samping namanya untuk menambahkan acara. Kalender ini juga tercantum di bawah <strong>Kalender</strong> pada menu: tekan di sana untuk melihat kalender tersebut saja.",
         "Beri acara judul dan waktu, centang orang-orang yang waktunya dipakai, lalu tekan <strong>Simpan acara</strong>. Centang <strong>Mereka sedang cuti karena acara ini, seperti libur</strong> untuk menampilkan orang-orang itu sebagai sedang cuti.",
         "Tekan sebuah acara untuk mengubah atau menghapusnya. Di samping nama kalender, <strong>Ganti nama</strong> memberinya nama baru, dan <strong>Hapus</strong> menghapusnya beserta acara-acaranya."
       ],

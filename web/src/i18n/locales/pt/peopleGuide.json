@@ -74,7 +74,7 @@
         "Cada pessoa escolhe o que a equipa vê do seu calendário: <strong>Títulos, locais e convidados</strong>, <strong>Títulos e locais</strong>, <strong>Só ocupado</strong> ou <strong>Nada</strong>. Ninguém pode alterar essa escolha por outra pessoa, nem mesmo um proprietário ou administrador. O horário de trabalho e as ausências aparecem sempre."
       ],
       "steps": [
-        "Abra <strong>Canais</strong> e carregue em <strong>Calendário</strong>, abaixo de <strong>Mensagens não lidas</strong>. Em <strong>O seu calendário</strong>, carregue em <strong>Ligar Google Calendar</strong> ou <strong>Ligar Outlook</strong> para que também o seu tempo apareça.",
+        "Abra <strong>Canais</strong> e carregue em <strong>Visão geral</strong>, em <strong>Calendários</strong>. Em <strong>O seu calendário</strong>, carregue em <strong>Ligar Google Calendar</strong> ou <strong>Ligar Outlook</strong> para que também o seu tempo apareça. A sua conta fica depois listada em <strong>Calendários</strong>: carregue nela para abrir a sua própria semana.",
         "Escolha <strong>Dia</strong> ou <strong>Semana</strong>. Carregue em <strong>Todos</strong> para escolher as pessoas a mostrar, ou carregue num nome para ver a semana dessa pessoa.",
         "Verifique <strong>O seu horário de trabalho</strong>. Começa por ser de segunda a sexta-feira, das 09:00 às 17:00: altere as horas ou desmarque um dia em que não trabalha. Adicione férias em <strong>Ausências</strong>.",
         "Escolha a duração da reunião, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, e depois carregue num bloco verde em <strong>Livres para todos</strong> ou carregue em <strong>Agendar uma reunião</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Em <strong>Calendário</strong>, desloque-se até <strong>Calendários mantidos no Nessie</strong>. Escreva um nome em <strong>Novo calendário</strong>, escolha <strong>Toda a equipa</strong> ou um projeto, e carregue em <strong>Criar calendário</strong>.",
-        "O calendário aparece como uma linha acima das pessoas. Carregue no sinal de mais ao lado do nome para adicionar um evento.",
+        "O calendário aparece como uma linha acima das pessoas. Carregue no sinal de mais ao lado do nome para adicionar um evento. Também está listado em <strong>Calendários</strong> no menu: carregue nele aí para ver apenas esse calendário.",
         "Dê ao evento um título, uma data e uma hora, marque as pessoas cujo tempo ele ocupa, e carregue em <strong>Guardar evento</strong>. Marque <strong>Estão ausentes por causa dele, como num feriado</strong> para mostrar essas pessoas como ausentes.",
         "Carregue num evento para o alterar ou remover. Ao lado do nome de um calendário, <strong>Renomear</strong> dá-lhe um novo nome e <strong>Remover</strong> remove-o com os seus eventos."
       ],

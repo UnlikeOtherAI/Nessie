@@ -143,6 +143,6 @@ the page.
 It then keeps a calendar in Nessie for Eva (the real API counts her as
 known), creates a team calendar, adds an event from its row naming two people
 through the "To"-style field, reads its hover card and details, changes and
-removes it, and renames and removes the calendar. Then Czech, and the doorways: the Channels sidebar, Settings › Connected accounts
+removes it, and renames and removes the calendar. The menu lists the new calendar under Calendars, and its row shows that calendar alone until Show all calendars. Then Czech, and the doorways: the Channels sidebar (Calendars › Overview, and the reader's own account, which opens their own week), Settings › Connected accounts
 › Email with four levels, and an address that asks for a meeting once. It
 removes what it seeded.

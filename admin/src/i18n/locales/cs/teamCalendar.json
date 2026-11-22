@@ -160,7 +160,7 @@
     },
     "steps": {
       "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
-      "step1": "Otevřete <strong>Kanály</strong> a stiskněte <strong>Kalendář</strong> pod položkou <strong>Nepřečtené zprávy</strong>. V části <strong>Váš kalendář</strong> stiskněte <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>, aby se zobrazil i váš čas.",
+      "step1": "Otevřete <strong>Kanály</strong> a v části <strong>Kalendáře</strong> stiskněte <strong>Přehled</strong>. V části <strong>Váš kalendář</strong> stiskněte <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>, aby se zobrazil i váš čas. Váš účet se pak objeví v části <strong>Kalendáře</strong>: stisknutím otevřete svůj týden.",
       "step2": "Zvolte <strong>Den</strong> nebo <strong>Týden</strong>. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
       "step3": "Zkontrolujte část <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek od 9:00 do 17:00: změňte časy, nebo zrušte zaškrtnutí u dne, kdy nepracujete. Dovolenou přidáte v části <strong>Volno</strong>.",
       "step4": "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
@@ -179,7 +179,7 @@
       "body1": "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
       "body2": "Událost bere čas jen lidem, které jmenuje. Pro celofiremní volno zaškrtněte <strong>Všichni v týmu</strong>; u data, které je jen připomínkou, nezaškrtávejte nikoho. Nikomu se nic neposílá.",
       "step1": "Na stránce <strong>Kalendář</strong> sjeďte k části <strong>Kalendáře vedené v Nessie</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
-      "step2": "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu.",
+      "step2": "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu. Najdete ho také v nabídce v části <strong>Kalendáře</strong>: stisknutím tam zobrazíte jen tento kalendář.",
       "step3": "Dejte události název a čas, zaškrtněte lidi, kterým bere čas, a stiskněte <strong>Uložit událost</strong>. Zaškrtnutím <strong>Jsou po tu dobu pryč, například svátek</strong> se tito lidé ukážou jako nepřítomní.",
       "step4": "Stisknutím události ji upravíte nebo odeberete. Vedle názvu kalendáře mu tlačítko <strong>Přejmenovat</strong> dá nový název a <strong>Odebrat</strong> ho odebere i s událostmi.",
       "after": "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
@@ -234,6 +234,11 @@
       "everyoneNamed": "Všichni v týmu",
       "to": "S kým",
       "addPerson": "Přidat člověka"
+    },
+    "showAll": "Zobrazit všechny kalendáře",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
     }
   },
   "card": {

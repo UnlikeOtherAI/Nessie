@@ -95,5 +95,25 @@ export const NessieCalendarSchema = z.object({
 }).strict()
 export type NessieCalendar = z.infer<typeof NessieCalendarSchema>
 
-export const NessieCalendarListSchema = z.object({ calendars: z.array(NessieCalendarSchema) }).strict()
+/**
+ * One of the reader's own provider accounts that holds (or could hold) a
+ * calendar in this team: which account it is and whether it can be read.
+ * Nobody else's accounts are ever listed.
+ */
+export const CalendarAccountSchema = z.object({
+  id: z.string(),
+  provider: z.enum(['google', 'microsoft']),
+  account: z.string(),
+  state: z.enum(['connected', 'needs_permission', 'needs_reauthorization']),
+}).strict()
+export type CalendarAccount = z.infer<typeof CalendarAccountSchema>
+
+/**
+ * Everything the reader's Calendars list names: their own provider accounts
+ * and the calendars kept in Nessie they may read.
+ */
+export const NessieCalendarListSchema = z.object({
+  accounts: z.array(CalendarAccountSchema),
+  calendars: z.array(NessieCalendarSchema),
+}).strict()
 export type NessieCalendarList = z.infer<typeof NessieCalendarListSchema>

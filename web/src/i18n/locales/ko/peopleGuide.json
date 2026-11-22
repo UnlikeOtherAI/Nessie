@@ -74,7 +74,7 @@
         "각 사람은 팀이 자신의 캘린더에서 무엇을 볼 수 있을지 직접 고릅니다: <strong>제목, 장소, 참석자</strong>, <strong>제목과 장소</strong>, <strong>바쁜 시간만</strong> 또는 <strong>없음</strong>. 소유자와 관리자를 포함해 누구도 다른 사람의 이 선택을 바꿀 수 없습니다. 근무 시간과 휴가는 항상 표시됩니다."
       ],
       "steps": [
-        "<strong>채널</strong>을 열고 <strong>읽지 않은 메시지</strong> 아래의 <strong>캘린더</strong>를 누르세요. <strong>내 캘린더</strong> 아래에서 <strong>Google Calendar 연결</strong> 또는 <strong>Outlook 연결</strong>을 눌러 내 일정도 보이게 하세요.",
+        "<strong>채널</strong>을 열고 <strong>캘린더</strong> 아래의 <strong>개요</strong>를 누르세요. <strong>내 캘린더</strong> 아래에서 <strong>Google Calendar 연결</strong> 또는 <strong>Outlook 연결</strong>을 눌러 내 일정도 보이게 하세요. 그러면 내 계정이 <strong>캘린더</strong> 아래에 나타납니다. 누르면 내 주간 일정이 열립니다.",
         "<strong>일</strong> 또는 <strong>주</strong>를 고르세요. <strong>모두</strong>를 눌러 표시할 사람을 고르거나, 이름을 눌러 그 사람의 주간 일정을 보세요.",
         "<strong>내 근무 시간</strong>을 확인하세요. 기본값은 월요일부터 금요일, 09:00~17:00입니다. 시간을 바꾸거나, 근무하지 않는 요일의 체크를 해제하세요. 휴가 일정은 <strong>휴가</strong> 아래에서 추가하세요.",
         "회의 길이를 고르세요. <strong>30분</strong>, <strong>1시간</strong> 또는 <strong>2시간</strong>. 그런 다음 <strong>모두 가능</strong>의 초록색 블록을 누르거나 <strong>회의 예약</strong>을 누르세요.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "<strong>캘린더</strong>에서 <strong>Nessie에 보관하는 캘린더</strong>까지 스크롤하세요. <strong>새 캘린더</strong> 아래에 이름을 입력하고, <strong>팀 전체</strong> 또는 프로젝트를 고른 뒤 <strong>캘린더 만들기</strong>를 누르세요.",
-        "캘린더가 사람들 위에 한 행으로 나타납니다. 이름 옆의 더하기(+) 버튼을 눌러 일정을 추가하세요.",
+        "캘린더가 사람들 위에 한 행으로 나타납니다. 이름 옆의 더하기(+) 버튼을 눌러 일정을 추가하세요. 메뉴의 <strong>캘린더</strong> 아래에도 나타나며, 누르면 그 캘린더만 볼 수 있습니다.",
         "일정에 제목과 시간을 입력하고, 시간을 차지하는 사람에게 체크한 뒤 <strong>일정 저장</strong>을 누르세요. 휴가처럼 그 시간에 자리를 비우는 사람이라면 <strong>그 시간에 자리 비움(예: 휴가)</strong>에 체크해 그 사람들을 자리 비움으로 표시하세요.",
         "일정을 누르면 바꾸거나 삭제할 수 있습니다. 캘린더 이름 옆의 <strong>이름 바꾸기</strong>는 새 이름을 붙이고, <strong>삭제</strong>는 캘린더를 그 일정들과 함께 지웁니다."
       ],

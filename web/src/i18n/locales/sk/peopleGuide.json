@@ -74,7 +74,7 @@
         "Každý človek si volí, čo tím vidí z jeho kalendára: <strong>Názvy, miesta a hostia</strong>, <strong>Názvy a miesta</strong>, <strong>Iba obsadený</strong> alebo <strong>Nič</strong>. Nikto nemôže túto voľbu zmeniť za niekoho iného, ani vlastník či správca. Pracovné hodiny a voľno sa vždy zobrazia."
       ],
       "steps": [
-        "Otvorte <strong>Kanály</strong> a stlačte <strong>Kalendár</strong>, pod <strong>Neprečítané správy</strong>. V časti <strong>Váš kalendár</strong> stlačte <strong>Pripojiť Google Calendar</strong> alebo <strong>Pripojiť Outlook</strong>, aby sa ukázal aj váš vlastný čas.",
+        "Otvorte <strong>Kanály</strong> a stlačte <strong>Prehľad</strong> v časti <strong>Kalendáre</strong>. V časti <strong>Váš kalendár</strong> stlačte <strong>Pripojiť Google Calendar</strong> alebo <strong>Pripojiť Outlook</strong>, aby sa ukázal aj váš vlastný čas. Váš účet sa potom zobrazí v časti <strong>Kalendáre</strong>: stlačte ho a otvorí sa váš vlastný týždeň.",
         "Vyberte <strong>Deň</strong> alebo <strong>Týždeň</strong>. Stlačte <strong>Všetci</strong>, ak chcete vybrať ľudí na zobrazenie, alebo stlačte meno a uvidíte týždeň danej osoby.",
         "Skontrolujte <strong>Vaše pracovné hodiny</strong>. Predvolene sú od pondelka do piatka, 9:00 až 17:00: zmeňte časy alebo odškrtnite deň, keď nepracujete. Dovolenku pridajte v časti <strong>Voľno</strong>.",
         "Vyberte, ako dlho bude stretnutie, <strong>30 min</strong>, <strong>1 h</strong> alebo <strong>2 h</strong>, a potom stlačte zelený blok v <strong>Voľný pre všetkých</strong> alebo stlačte <strong>Naplánovať stretnutie</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "V časti <strong>Kalendár</strong> prejdite na <strong>Kalendáre uložené v Nessie</strong>. Pod <strong>Nový kalendár</strong> napíšte názov, vyberte <strong>Celý tím</strong> alebo projekt a stlačte <strong>Vytvoriť kalendár</strong>.",
-        "Kalendár sa zobrazí ako riadok nad ľuďmi. Stlačte plus vedľa jeho názvu a pridajte udalosť.",
+        "Kalendár sa zobrazí ako riadok nad ľuďmi. Stlačte plus vedľa jeho názvu a pridajte udalosť. Nájdete ho aj v časti <strong>Kalendáre</strong> v ponuke: stlačte ho tam, ak chcete vidieť len tento kalendár.",
         "Dajte udalosti názov a čas, odškrtnite ľudí, ktorým zaberá čas, a stlačte <strong>Uložiť udalosť</strong>. Odškrtnite <strong>Sú na ňu mimo práce, napríklad na dovolenke</strong>, aby sa tí ľudia zobrazili ako mimo práce.",
         "Stlačte udalosť, ak ju chcete zmeniť alebo odstrániť. Vedľa názvu kalendára <strong>Premenovať</strong> mu dá nový názov a <strong>Odstrániť</strong> ho odstráni aj s jeho udalosťami."
       ],

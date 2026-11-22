@@ -88,7 +88,8 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
     const body = response.json() as { data?: unknown; error?: { code: string } }
     return { status: response.statusCode, data: body.data as never, code: body.error?.code }
   }
-  const calendarsOf = async () => (await call('GET', '/api/calendars')).data as unknown as { calendars: NessieCalendar[] }
+  const calendarsOf = async () => (await call('GET', '/api/calendars')).data as unknown as {
+    calendars: NessieCalendar[]; accounts: { provider: string; account: string; state: string }[] }
   const week = async () => (await call('GET', `/api/calendar/team-week?from=${FROM}&to=${TO}`)).data as unknown as TeamCalendarWeek
   const rowOf = (read: TeamCalendarWeek, name: (typeof names)[number]) =>
     read.people.find((person) => person.userId === users[name]!.id)!
@@ -213,6 +214,22 @@ dbTest('calendars kept in Nessie: who reads and changes them, and what they add 
   assert.ok(typeof refused.error === 'string', 'a refusal is told in words')
   assert.equal((await run('nessie_calendar_event_remove', context('petr', ['calendar_read', 'calendar_write']),
     { eventId: viaTool.id as string })).id, viaTool.id)
+
+  // ── The list also names the reader's own provider accounts, and nobody else's ──
+  for (const [provider, account, scopes] of [
+    ['google', 'jana@example.test', ['https://www.googleapis.com/auth/calendar.readonly']],
+    ['microsoft', 'jana@outlook.test', ['User.Read']],
+  ] as const) {
+    await prisma.commsConnection.create({ data: { organizationId: org.id, teamId: sales.id, ownerUserId: users.jana!.id,
+      provider, externalTenantId: 'tenant', externalUserId: account, grantedScopes: [...scopes] } })
+  }
+  as('jana')
+  assert.deepEqual((await calendarsOf()).accounts.map((held) => [held.provider, held.account, held.state]), [
+    ['google', 'jana@example.test', 'connected'],
+    ['microsoft', 'jana@outlook.test', 'needs_permission'],
+  ], 'her own accounts, each with whether its calendar can be read')
+  as('petr')
+  assert.deepEqual((await calendarsOf()).accounts, [], 'Petr has no account of his own, and sees none of hers')
 
   // ── Removing a calendar removes its events ──
   as('jana')

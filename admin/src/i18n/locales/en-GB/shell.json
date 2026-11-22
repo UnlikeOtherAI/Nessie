@@ -105,7 +105,9 @@
   "sidebar": {
     "threads": "Threads",
     "unreadMessages": "Unread messages",
-    "calendar": "Calendar",
+    "calendars": "Calendars",
+    "calendarOverview": "Overview",
+    "calendarOwn": "Your calendar",
     "unreadCount": "Unread ({{count}})",
     "createChannel": "Create channel",
     "sharedChannels": "Shared channels",

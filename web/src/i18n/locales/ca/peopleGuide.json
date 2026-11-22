@@ -74,7 +74,7 @@
         "Cada persona tria què veu l’equip del seu calendari: <strong>Títols, llocs i convidats</strong>, <strong>Títols i llocs</strong>, <strong>Només ocupat</strong> o <strong>Res</strong>. Ningú no pot canviar aquesta opció per a una altra persona, ni tan sols un propietari o administrador. L’horari laboral i les absències sempre es mostren."
       ],
       "steps": [
-        "Obre <strong>Canals</strong> i prem <strong>Calendari</strong>, sota <strong>Missatges no llegits</strong>. Sota <strong>El teu calendari</strong>, prem <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong> perquè el teu propi temps també es mostri.",
+        "Obre <strong>Canals</strong> i prem <strong>Visió general</strong> sota <strong>Calendaris</strong>. Sota <strong>El teu calendari</strong>, prem <strong>Connecta Google Calendar</strong> o <strong>Connecta Outlook</strong> perquè el teu propi temps també es mostri. El teu compte apareix després sota <strong>Calendaris</strong>: prem-lo per obrir la teva pròpia setmana.",
         "Tria <strong>Dia</strong> o <strong>Setmana</strong>. Prem <strong>Tothom</strong> per triar les persones que es mostren, o prem un nom per veure la setmana d’aquella persona.",
         "Revisa <strong>El teu horari laboral</strong>. Comença de dilluns a divendres, de les 09:00 a les 17:00: canvia les hores, o desmarca un dia que no treballes. Afegeix les vacances a <strong>Absències</strong>.",
         "Tria la durada de la reunió, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, i després prem un bloc verd de <strong>Lliure per a tothom</strong> o prem <strong>Programa una reunió</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "A <strong>Calendari</strong>, desplaça’t fins a <strong>Calendaris guardats a Nessie</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>.",
-        "El calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment.",
+        "El calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment. També apareix sota <strong>Calendaris</strong> al menú: prem-lo allà per veure només aquest calendari.",
         "Posa un títol i una hora a l’esdeveniment, marca les persones a qui treu temps, i prem <strong>Desa l’esdeveniment</strong>. Marca <strong>Estan fora per a això, com unes vacances</strong> per mostrar aquestes persones com a fora.",
         "Prem un esdeveniment per canviar-lo o treure’l. Al costat del nom d’un calendari, <strong>Canvia el nom</strong> li dona un nom nou i <strong>Elimina</strong> l’elimina amb els seus esdeveniments."
       ],

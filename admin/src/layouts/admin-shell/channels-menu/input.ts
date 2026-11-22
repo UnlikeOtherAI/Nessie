@@ -28,7 +28,19 @@ export type ChannelsMenuInput = {
   onNavigateDm: (userId: string) => void
   onNavigateNewConversation: () => void
   onNavigateProject: (projectId: string) => void
-  onNavigateCalendar: () => void
+  /** Open the Calendar: its overview, or narrowed by the address's query (`?calendar=…`). */
+  onNavigateCalendar: (search?: string) => void
+  /**
+   * The reader's Calendars: their own provider accounts and the calendars kept
+   * in Nessie they may read, with the reader's own id (an account's row opens
+   * their own week) and what the address on screen is narrowed to.
+   */
+  calendars?: {
+    accounts: readonly { id: string; account: string }[]
+    calendars: readonly { id: string; name: string | null }[]
+    readerId: string | null
+    search: string
+  }
   onNavigateThreads: () => void
   onNavigateUnreadMessages: () => void
   onOpenCreateChannel: (target?: CreateChannelTarget) => void

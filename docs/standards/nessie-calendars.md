@@ -98,6 +98,11 @@ their selected team. They are called by:
 - **The page's routes**: `GET` and `POST /api/calendars`, `PATCH` and `DELETE
   /api/calendars/:id`, `POST /api/calendars/:id/events`, `PUT` and `DELETE
   /api/calendars/events/:id`.
+  `GET /api/calendars` answers with the calendars the person may read and,
+  beside them, `accounts`: their own provider accounts in this team (which
+  account, and whether its calendar is `connected`, `needs_permission` or
+  `needs_reauthorization`). It is the menu's Calendars list, and no provider
+  is asked to answer it.
 - **Paired agents** (`calendar_read` to list, `calendar_write` to change):
   `nessie_calendar_list`, `nessie_calendar_create`, `nessie_calendar_rename`,
   `nessie_calendar_remove`, `nessie_calendar_event_create`,
@@ -105,8 +110,10 @@ their selected team. They are called by:
   read with `nessie_calendar_get`
   ([paired agents](paired-agents.md#calendar)).
 - **The page tools**: `calendar_inspect` reads the calendars and who each
-  event names, by name. Adding and changing are the page's own buttons and
-  dialog, which the generic page tools operate.
+  event names, by name, and gives each calendar a reference; `calendar_show`
+  takes one to narrow the page to that calendar, or null to show them all.
+  Adding and changing are the page's own buttons and dialog, which the generic
+  page tools operate.
 
 Nessie's own agents read these calendars through the team's week
 (`calendar_events_list` with `scope: "team"`). They cannot write them yet.
@@ -128,6 +135,10 @@ Nessie's own agents read these calendars through the team's week
   question, and "Keep your calendar in Nessie" for a reader with no provider
   calendar.
 - **The reader's own events** are on their own row; their details offer Edit.
+- **In the menu**, under Calendars: each calendar the reader may read is a row
+  below Overview and their accounts, and pressing it shows that calendar
+  alone ([the Calendar page](team-calendar.md#the-calendar-page)). A person's
+  own is listed as "Your calendar".
 
 ## Not built
 

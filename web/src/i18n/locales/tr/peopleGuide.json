@@ -74,7 +74,7 @@
         "Her kişi ekibin takviminden neyi göreceğini seçer: <strong>Başlıklar, yerler ve katılımcılar</strong>, <strong>Başlıklar ve yerler</strong>, <strong>Yalnızca meşgul</strong> ya da <strong>Hiçbir şey</strong>. Kimse bu seçimi bir başkası için değiştiremez; sahip ya da yönetici de dahil. Çalışma saatleri ve izin günleri her zaman görünür."
       ],
       "steps": [
-        "<strong>Kanallar</strong> bölümünü açın ve <strong>Okunmamış mesajlar</strong>ın altındaki <strong>Takvim</strong>'e basın. <strong>Sizin takviminiz</strong> altında, kendi zamanınızın da görünmesi için <strong>Google Calendar'ı bağla</strong> ya da <strong>Outlook'u bağla</strong> düğmesine basın.",
+        "<strong>Kanallar</strong> bölümünü açın ve <strong>Takvimler</strong>'in altındaki <strong>Genel görünüm</strong>'e basın. <strong>Sizin takviminiz</strong> altında, kendi zamanınızın da görünmesi için <strong>Google Calendar'ı bağla</strong> ya da <strong>Outlook'u bağla</strong> düğmesine basın. Bağladığınız hesap <strong>Takvimler</strong>'in altında listelenir: kendi haftanızı açmak için ona basın.",
         "<strong>Gün</strong> ya da <strong>Hafta</strong> seçin. Gösterilecek kişileri seçmek için <strong>Herkes</strong>'e basın ya da birinin adına basarak o kişinin haftasını görün.",
         "<strong>Çalışma saatleriniz</strong> bölümünü kontrol edin. Varsayılan olarak Pazartesi'den Cuma'ya, 09:00 ile 17:00 arasıdır: saatleri değiştirin ya da çalışmadığınız bir günün işaretini kaldırın. Tatillerinizi <strong>İzin</strong> altına ekleyin.",
         "Toplantının süresini seçin: <strong>30 dk</strong>, <strong>1 sa</strong> ya da <strong>2 sa</strong>. Ardından <strong>Herkes boş</strong> altındaki yeşil bloğa basın ya da <strong>Toplantı planla</strong> düğmesine basın.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "<strong>Takvim</strong>'de <strong>Nessie'de tutulan takvimler</strong> bölümüne kaydırın. <strong>Yeni takvim</strong> altına bir ad yazın, <strong>Tüm ekip</strong> ya da bir proje seçin ve <strong>Takvim oluştur</strong> düğmesine basın.",
-        "Takvim, kişilerin üstünde bir satır olarak görünür. Etkinlik eklemek için adının yanındaki artı işaretine basın.",
+        "Takvim, kişilerin üstünde bir satır olarak görünür. Etkinlik eklemek için adının yanındaki artı işaretine basın. Menüde de <strong>Takvimler</strong>'in altında listelenir: yalnızca o takvimi görmek için ona basın.",
         "Etkinliğe bir başlık ve bir saat verin, zamanını alan kişileri işaretleyin ve <strong>Etkinliği kaydet</strong> düğmesine basın. Bu kişileri izinde olarak göstermek için <strong>Tatil gibi bir nedenle izinde olurlar</strong> kutusunu işaretleyin.",
         "Bir etkinliği değiştirmek ya da kaldırmak için ona basın. Bir takvimin adının yanında <strong>Yeniden adlandır</strong> ona yeni bir ad verir, <strong>Kaldır</strong> ise takvimi etkinlikleriyle birlikte kaldırır."
       ],

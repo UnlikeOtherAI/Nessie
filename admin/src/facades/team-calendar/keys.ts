@@ -5,6 +5,8 @@
 
 export const teamCalendarKeys = {
   all: ['team-calendar'] as const,
+  /** The reader's Calendars list in the selected team: their accounts and the calendars kept in Nessie. */
+  directory: (teamId: string | null) => ['team-calendar', 'directory', teamId ?? 'none'] as const,
   /** One range of the selected team's week, for everyone or the people named; the team is the session's. */
   week: (teamId: string | null, from: string, to: string, people: readonly string[] | null = null) =>
     ['team-calendar', 'week', teamId ?? 'none', from, to, people ? [...people].sort().join(',') : 'everyone'] as const,

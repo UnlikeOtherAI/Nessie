@@ -74,7 +74,7 @@
         "Svaka osoba bira šta tim vidi iz njenog kalendara: <strong>Naslovi, mesta i gosti</strong>, <strong>Naslovi i mesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Niko ne može tu izmenu da napravi umesto nekoga, ni vlasnik ni administrator. Radno vreme i odsustva uvek se prikazuju."
       ],
       "steps": [
-        "Otvorite <strong>Kanali</strong> i pritisnite <strong>Kalendar</strong>, ispod <strong>Nepročitane poruke</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong> da bi se prikazalo i vaše vreme.",
+        "Otvorite <strong>Kanali</strong> i pritisnite <strong>Pregled</strong> pod <strong>Kalendari</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong> da bi se prikazalo i vaše vreme. Vaš nalog se zatim prikazuje pod <strong>Kalendari</strong>: pritisnite ga da otvorite svoju nedelju.",
         "Izaberite <strong>Dan</strong> ili <strong>Sedmica</strong>. Pritisnite <strong>Svi</strong> da izaberete osobe koje želite da vidite, ili pritisnite neko ime da vidite sedmicu te osobe.",
         "Proverite <strong>Vaše radno vreme</strong>. Početno je od ponedeljka do petka, od 09:00 do 17:00: promenite vremena ili isključite dan u kojem ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>.",
         "Izaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Na <strong>Kalendar</strong>, skrolujte do <strong>Kalendari u Nessie</strong>. Upišite ime pod <strong>Novi kalendar</strong>, izaberite <strong>Ceo tim</strong> ili projekat i pritisnite <strong>Kreiraj kalendar</strong>.",
-        "Kalendar se pojavljuje kao red iznad ljudi. Pritisnite plus pored njegovog imena da dodate događaj.",
+        "Kalendar se pojavljuje kao red iznad ljudi. Pritisnite plus pored njegovog imena da dodate događaj. Takođe se nalazi pod <strong>Kalendari</strong> u meniju: pritisnite ga tamo da vidite samo taj kalendar.",
         "Dajte događaju naslov i vreme, označite ljude kojima oduzima vreme i pritisnite <strong>Sačuvaj događaj</strong>. Označite <strong>Odsutni su tokom njega, na primer na odmoru</strong> da te ljude prikažete kao odsutne.",
         "Pritisnite događaj da ga promenite ili uklonite. Pored imena kalendara, <strong>Preimenuj</strong> mu daje novo ime, a <strong>Ukloni</strong> ga uklanja zajedno sa događajima."
       ],

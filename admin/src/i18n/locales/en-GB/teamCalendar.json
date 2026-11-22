@@ -154,7 +154,7 @@
     },
     "steps": {
       "title": "See who is free and schedule a meeting",
-      "step1": "Open <strong>Channels</strong> and press <strong>Calendar</strong>, below <strong>Unread messages</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too.",
+      "step1": "Open <strong>Channels</strong> and press <strong>Overview</strong> under <strong>Calendars</strong>. Under <strong>Your calendar</strong>, press <strong>Connect Google Calendar</strong> or <strong>Connect Outlook</strong> so your own time shows too. Your account is then listed under <strong>Calendars</strong>: press it to open your own week.",
       "step2": "Choose <strong>Day</strong> or <strong>Week</strong>. Press <strong>Everyone</strong> to pick the people to show, or press a name to see that person's week.",
       "step3": "Check <strong>Your working hours</strong>. They start as Monday to Friday, 09:00 to 17:00: change the times, or untick a day you do not work. Add holidays under <strong>Time off</strong>.",
       "step4": "Choose how long the meeting is, <strong>30 min</strong>, <strong>1 h</strong> or <strong>2 h</strong>, then press a green block in <strong>Free for all</strong> or press <strong>Schedule a meeting</strong>.",
@@ -173,7 +173,7 @@
       "body1": "Some things are on nobody’s Google or Outlook calendar: company holidays, an on-call rota, a meeting room, a launch. Keep them on a calendar in Nessie. A <strong>Team calendar</strong> is for everyone in the team, and a <strong>Project calendar</strong> is for the people of one project.",
       "body2": "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or tick nobody for a date that is only a reminder. Nothing is sent to anybody.",
       "step1": "On <strong>Calendar</strong>, scroll to <strong>Calendars kept in Nessie</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
-      "step2": "The calendar appears as a row above the people. Press the plus beside its name to add an event.",
+      "step2": "The calendar appears as a row above the people. Press the plus beside its name to add an event. It is also listed under <strong>Calendars</strong> in the menu: press it there to see that calendar alone.",
       "step3": "Give the event a title and a time, tick the people it takes time from, and press <strong>Save event</strong>. Tick <strong>They are away for it, such as a holiday</strong> to show those people as away.",
       "step4": "Press an event to change or remove it. Beside a calendar’s name, <strong>Rename</strong> gives it a new name and <strong>Remove</strong> removes it with its events.",
       "after": "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
@@ -228,6 +228,11 @@
       "everyoneNamed": "Everyone in the team",
       "to": "With",
       "addPerson": "Add a person"
+    },
+    "showAll": "Show all calendars",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
     }
   },
   "card": {

@@ -62,7 +62,7 @@ export const registerNessieCalendarRoutes = (app: FastifyInstance, deps: RouteDe
     const outcome = await listCalendarsForPerson(prisma, actorContext)
     if (!answered(reply, outcome)) return reply
     reply.header('cache-control', 'private, no-store')
-    return createApiResponse(NessieCalendarListSchema.parse({ calendars: outcome.value }))
+    return createApiResponse(NessieCalendarListSchema.parse(outcome.value))
   })
 
   app.post('/api/calendars', async (request, reply) => {

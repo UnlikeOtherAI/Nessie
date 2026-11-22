@@ -9,8 +9,9 @@ import { addDays, dayKey, dayOfKey, startOfWeek } from './days'
 
 /**
  * What the Calendar page shows, kept in its address so a link reopens the
- * same view: `view` (day or week), `day` (a local date; absent is today) and
- * `people` (user ids; absent is everyone). Each change replaces the entry, as
+ * same view: `view` (day or week), `day` (a local date; absent is today),
+ * `people` (user ids; absent is everyone) and `calendar` (one calendar kept in
+ * Nessie the page is narrowed to; absent is all). Each change replaces the entry, as
  * a tab change does: it alters what the screen shows, not where the reader is.
  */
 export const useCalendarAddress = (today: Date) => {
@@ -19,6 +20,7 @@ export const useCalendarAddress = (today: Date) => {
   const { state } = useLocation()
   const rawDay = searchParams.get('day')
   const rawPeople = searchParams.get('people')
+  const calendar = searchParams.get('calendar')
 
   const day = useMemo(() => (rawDay ? dayOfKey(rawDay) : null) ?? today, [rawDay, today])
   const people = useMemo(() => peopleOfParam(rawPeople), [rawPeople])
@@ -51,6 +53,7 @@ export const useCalendarAddress = (today: Date) => {
   /** Several parts of the address in one change, as a page tool names them. */
   const show = useCallback((change: {
     view?: CalendarView; day?: Date; people?: readonly string[] | null; length?: MeetingLength
+    calendar?: string | null
   }) => {
     write({
       ...(change.view ? { view: change.view === 'day' ? null : change.view } : {}),
@@ -58,6 +61,7 @@ export const useCalendarAddress = (today: Date) => {
       ...(change.people !== undefined
         ? { people: change.people && change.people.length > 0 ? change.people.join(',') : null } : {}),
       ...(change.length ? { length: change.length === DEFAULT_MEETING_LENGTH ? null : change.length } : {}),
+      ...(change.calendar !== undefined ? { calendar: change.calendar } : {}),
     })
   }, [today, write])
 
@@ -74,5 +78,5 @@ export const useCalendarAddress = (today: Date) => {
     setDay(addDays(day, direction * (view === 'day' ? 1 : 7)))
   }, [day, setDay, view])
 
-  return { view, setView, day, setDay, days, from, to, step, people, setPeople, openPersonWeek, show }
+  return { view, setView, day, setDay, days, from, to, step, people, setPeople, openPersonWeek, show, calendar }
 }
