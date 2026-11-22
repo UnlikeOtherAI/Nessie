@@ -33,6 +33,10 @@ export const COMMS_ENDPOINT_HEALTH_SENTENCES: Readonly<Record<CommsEndpointSyncH
   temporarily_unavailable: 'Facebook could not be reached. Nessie will try again.',
 }
 
+/** `lastSyncError` for a WhatsApp number whose token Meta refused. */
+export const COMMS_WHATSAPP_REFUSED_SENTENCE =
+  'WhatsApp stopped accepting Nessie\'s access to this number. Reconnect it.'
+
 /** Why a connection stopped being usable: a code this codebase owns. */
 export const COMMS_META_CONNECTION_REFUSED_REASON = 'provider_refused_access'
 
@@ -98,28 +102,38 @@ export const markCommsMetaConnectionNeedsReauthorization = async (
 
 const claimInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: { endpointId: string; next: CommsEndpointSyncHealth; error: string | null },
+  input: { endpointId: string; next: CommsEndpointSyncHealth; error?: string | null },
 ): Promise<number | null> => {
   const endpoint = await tx.commsEndpoint.findUnique({
     where: { id: input.endpointId },
-    select: { metaPageConnectionId: true },
+    select: { metaPageConnectionId: true, provider: true },
   })
   if (!endpoint) return null
   const connectionId = endpoint.metaPageConnectionId
   const reauthorization = input.next === 'provider_needs_reauthorization'
+  const whatsApp = endpoint.provider === 'whatsapp'
+  const error = input.error !== undefined ? input.error
+    : whatsApp && reauthorization ? COMMS_WHATSAPP_REFUSED_SENTENCE : COMMS_ENDPOINT_HEALTH_SENTENCES[input.next]
   // Both endpoints of one Page share its token, so a refusal seen through one
   // is claimed for both. The connection lock orders two such claims arriving
   // through different endpoints, which would otherwise lock the two endpoint
   // rows in opposite orders, and orders them against a disconnect.
   if (reauthorization && connectionId) await lockCommsMetaConnection(tx, connectionId)
   const [claimed] = await claimOne(
-    tx, Prisma.sql`"id" = ${input.endpointId}::uuid`, input.next, input.error,
+    tx, Prisma.sql`"id" = ${input.endpointId}::uuid`, input.next, error,
   )
   if (!claimed || !reauthorization) return claimed?.health_revision ?? null
+  // A WhatsApp number's subscription is no longer confirmed: replies, agent work and media wait for
+  // the same member, team and number to reconnect (`completeWhatsApp`), which confirms it again.
+  if (whatsApp) {
+    await tx.commsWhatsAppConnection.updateMany({
+      where: { endpointId: input.endpointId }, data: { subscribedAt: null },
+    })
+  }
   const siblings = connectionId ? await claimOne(tx, Prisma.sql`
     "meta_page_connection_id" = ${connectionId}::uuid
     AND "id" <> ${input.endpointId}::uuid
-    AND "status" <> 'disconnected'::"CommsEndpointStatus"`, input.next, input.error) : []
+    AND "status" <> 'disconnected'::"CommsEndpointStatus"`, input.next, error) : []
   if (connectionId) await markCommsMetaConnectionNeedsReauthorization(tx, connectionId)
   for (const transition of [{ id: input.endpointId, health_revision: claimed.health_revision }, ...siblings]) {
     await enqueueReconnectAlert(tx, transition.id, transition.health_revision)
@@ -135,18 +149,14 @@ const claimInTransaction = async (
  * A transition into `provider_needs_reauthorization` also marks the Meta
  * connection, moves the connection's other live endpoint with it, and queues
  * one `clients_attention` alert per endpoint that transitioned — in the same
- * transaction as the claim, so a crash cannot claim without alerting.
+ * transaction as the claim, so a crash cannot claim without alerting. A
+ * WhatsApp number's alert goes to its managers too: the personal owner, or
+ * the member who connected a Team number. Its subscription stops counting as
+ * confirmed, so nothing sends or fetches media until it is reconnected.
  */
 export const claimCommsEndpointHealth = async (
   client: Client,
   input: { endpointId: string; next: CommsEndpointSyncHealth; error?: string | null },
-): Promise<number | null> => {
-  const claim = {
-    endpointId: input.endpointId,
-    next: input.next,
-    error: input.error === undefined ? COMMS_ENDPOINT_HEALTH_SENTENCES[input.next] : input.error,
-  }
-  return '$transaction' in client
-    ? client.$transaction((tx) => claimInTransaction(tx, claim))
-    : claimInTransaction(client, claim)
-}
+): Promise<number | null> => '$transaction' in client
+  ? client.$transaction((tx) => claimInTransaction(tx, input))
+  : claimInTransaction(client, input)

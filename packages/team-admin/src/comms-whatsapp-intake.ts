@@ -83,12 +83,18 @@ export const importWhatsAppEvent = async (prisma: PrismaClient, event: WhatsAppI
       const current = await tx.commsEndpoint.findFirst({ where: { id: source.id, provider: 'whatsapp', status: 'active',
         monitorUserId: source.monitorUserId, monitorAuthorityRevision: source.monitorAuthorityRevision,
         whatsAppConnection: { businessId: event.businessId, phoneId: event.phoneId, tokenCiphertext: { not: null } } },
-        select: { id: true, organizationId: true, teamId: true, externalAccountId: true, audience: true, personalOwnerUserId: true, monitorAuthorizationOrigin: true } })
-      if (!current || !current.audience || (current.audience === 'personal' && current.personalOwnerUserId !== source.monitorUserId)) return
+        select: { id: true, organizationId: true, teamId: true, externalAccountId: true, audience: true,
+          personalOwnerUserId: true, monitorAuthorizationOrigin: true,
+          whatsAppConnection: { select: { subscribedAt: true } } } })
+      if (!current || !current.audience
+        || (current.audience === 'personal' && current.personalOwnerUserId !== source.monitorUserId)) return
       await consume(tx, current.monitorAuthorizationOrigin)
       if (event.kind === 'message') {
         const stored = await storeInbound(tx, current, event)
-        if (stored && current.audience === 'team') await onArrival?.(tx, { ...stored, endpointId: current.id, organizationId: current.organizationId })
+        // A number waiting to be reconnected keeps its messages but wakes no agent until Meta confirms it again.
+        if (stored && current.audience === 'team' && current.whatsAppConnection?.subscribedAt) {
+          await onArrival?.(tx, { ...stored, endpointId: current.id, organizationId: current.organizationId })
+        }
         return stored
       }
       await settleStatus(tx, current, event)
