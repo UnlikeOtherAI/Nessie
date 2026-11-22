@@ -264,7 +264,7 @@ export default defineNewsletterDesign({
     const tip = (slot: Slot, alt: string, label: string, title: string, text: string, flip: boolean) => ({
       type: 'Section' as const, shape: 'box' as const, background: c.soft, padding: 'md' as const, blocks: [{
         type: 'Columns' as const, layout: 'equal' as const, valign: 'middle' as const, flip,
-        left: [{ type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const, corners: 'rounded' as const }],
+        left: [{ type: 'Picture' as const, ...picture(slot), alt, corners: 'rounded' as const }],
         right: [
           { type: 'Badge' as const, text: label, align: 'left' as const, color: c.accent },
           { type: 'Heading' as const, text: title, level: 'h2' as const, align: 'left' as const },
@@ -291,7 +291,8 @@ export default defineNewsletterDesign({
         type: 'Section', background: c.bold, padding: 'lg', blocks: [
           { type: 'Badge', text: w.expertEyebrow, align: 'left', color: c.pop },
           {
-            type: 'Quote', ...picture('person-1'), text: w.expertText, name: w.expertName, role: w.expertRole, align: 'left',
+            type: 'Quote', ...picture('person-1'), text: w.expertText, name: w.expertName,
+            role: w.expertRole, align: 'left',
             markColor: c.pop,
           },
         ],

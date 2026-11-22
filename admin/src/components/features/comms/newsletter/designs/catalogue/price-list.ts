@@ -36,6 +36,7 @@ export default defineNewsletterDesign({
       title: 'Our prices',
       lead: 'Simple, fixed prices. What you see here is what you pay.',
       picAlt: 'Where we work',
+      priceHead: 'Price',
       group1: 'GETTING STARTED',
       s1: 'First consultation',
       s1Text: 'Thirty minutes to look at what you need and agree a plan.',
@@ -74,6 +75,7 @@ export default defineNewsletterDesign({
       title: 'Our prices',
       lead: 'Simple, flat prices. What you see here is what you pay.',
       picAlt: 'Where we work',
+      priceHead: 'Price',
       group1: 'GETTING STARTED',
       s1: 'First consultation',
       s1Text: 'Thirty minutes to look at what you need and agree on a plan.',
@@ -112,6 +114,7 @@ export default defineNewsletterDesign({
       title: 'Náš ceník',
       lead: 'Jednoduché, pevné ceny. Co vidíte tady, to zaplatíte.',
       picAlt: 'Kde pracujeme',
+      priceHead: 'Cena',
       group1: 'NA ZAČÁTEK',
       s1: 'První konzultace',
       s1Text: 'Třicet minut na to, abychom zjistili, co potřebujete, a domluvili postup.',
@@ -150,6 +153,7 @@ export default defineNewsletterDesign({
       title: 'Unsere Preise',
       lead: 'Einfache Festpreise. Was hier steht, zahlen Sie.',
       picAlt: 'Wo wir arbeiten',
+      priceHead: 'Preis',
       group1: 'FÜR DEN ANFANG',
       s1: 'Erstberatung',
       s1Text: 'Dreißig Minuten, um zu sehen, was Sie brauchen, und einen Plan festzulegen.',
@@ -188,6 +192,7 @@ export default defineNewsletterDesign({
       title: 'Nos tarifs',
       lead: 'Des prix simples et fixes. Ce que vous voyez ici, c’est ce que vous payez.',
       picAlt: 'Là où nous travaillons',
+      priceHead: 'Prix',
       group1: 'POUR COMMENCER',
       s1: 'Première consultation',
       s1Text: 'Trente minutes pour voir ce dont vous avez besoin et convenir d’un plan.',
@@ -226,6 +231,7 @@ export default defineNewsletterDesign({
       title: 'I nostri prezzi',
       lead: 'Prezzi semplici e fissi. Quello che vedi qui è quello che paghi.',
       picAlt: 'Dove lavoriamo',
+      priceHead: 'Prezzo',
       group1: 'PER COMINCIARE',
       s1: 'Prima consulenza',
       s1Text: 'Trenta minuti per capire di che cosa hai bisogno e concordare un piano.',
@@ -264,6 +270,7 @@ export default defineNewsletterDesign({
       title: 'Nuestros precios',
       lead: 'Precios sencillos y cerrados. Lo que ves aquí es lo que pagas.',
       picAlt: 'Donde trabajamos',
+      priceHead: 'Precio',
       group1: 'PARA EMPEZAR',
       s1: 'Primera consulta',
       s1Text: 'Treinta minutos para ver lo que necesitas y acordar un plan.',
@@ -295,56 +302,43 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, w }) => {
-    const group = (title: string) => [
-      { type: 'Spacer' as const, height: 'sm' as const },
-      { type: 'Text' as const, text: title, align: 'left' as const, size: 'sm' as const, color: c.accent },
-      { type: 'Divider' as const, color: c.text, thickness: 'sm' as const },
-    ]
-    const row = (name: string, line: string, price: string, last = false) => [
-      {
-        type: 'Columns' as const, layout: 'narrowRight' as const, valign: 'top' as const, phone: 'keep' as const,
-        left: [
-          { type: 'Heading' as const, text: name, level: 'h3' as const, align: 'left' as const },
-          { type: 'Text' as const, text: line, align: 'left' as const, size: 'sm' as const },
-        ],
-        right: [{ type: 'Heading' as const, text: price, level: 'h3' as const, align: 'right' as const }],
-      },
-      ...(last ? [] : [{ type: 'Divider' as const, color: c.line }]),
-    ]
+    const prices = (group: string, rows: Array<[string, string, string]>) => ({
+      type: 'Table' as const, look: 'lines' as const, header: { label: group, value: w.priceHead },
+      rows: rows.map(([label, note, value]) => ({ label, note, value })),
+    })
     return [
       {
-        type: 'Section', background: c.bold, padding: 'lg', blocks: [
-          {
-            type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
-            left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-            right: [{ type: 'Text', text: w.label, align: 'right', size: 'sm' }],
-          },
-          { type: 'Spacer', height: 'sm' },
-          { type: 'Heading', text: w.title, level: 'display', align: 'center' },
-          { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },
-          { type: 'Text', text: w.lead, align: 'center' },
-        ],
+        type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
+        left: [{ type: 'Logo', size: 'sm', align: 'left' }],
+        right: [{ type: 'Badge', text: w.label, align: 'right', color: c.accent }],
       },
-      { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('wide-1'), alt: w.picAlt, width: 'full' }] },
-      ...group(w.group1),
-      ...row(w.s1, w.s1Text, w.s1Price),
-      ...row(w.s2, w.s2Text, w.s2Price, true),
-      ...group(w.group2),
-      ...row(w.s3, w.s3Text, w.s3Price),
-      ...row(w.s4, w.s4Text, w.s4Price),
-      ...row(w.s5, w.s5Text, w.s5Price, true),
-      ...group(w.group3),
-      ...row(w.s6, w.s6Text, w.s6Price),
-      ...row(w.s7, w.s7Text, w.s7Price, true),
+      {
+        type: 'Hero', ...picture('wide-1'), alt: w.picAlt, heading: w.title, text: w.lead,
+        align: 'center', position: 'middle', height: 'md', shade: 'dark',
+      },
+      { type: 'Spacer', height: 'sm' },
+      prices(w.group2, [[w.s3, w.s3Text, w.s3Price], [w.s4, w.s4Text, w.s4Price], [w.s5, w.s5Text, w.s5Price]]),
       { type: 'Spacer', height: 'sm' },
       {
-        type: 'Section', shape: 'box', background: c.soft, padding: 'lg', blocks: [
+        type: 'Columns', layout: 'equal', valign: 'top',
+        left: [{
+          type: 'Card', background: c.soft, padding: 'md', radius: 'md',
+          blocks: [prices(w.group1, [[w.s1, w.s1Text, w.s1Price], [w.s2, w.s2Text, w.s2Price]])],
+        }],
+        right: [{
+          type: 'Card', background: c.soft, padding: 'md', radius: 'md',
+          blocks: [prices(w.group3, [[w.s6, w.s6Text, w.s6Price], [w.s7, w.s7Text, w.s7Price]])],
+        }],
+      },
+      { type: 'Spacer', height: 'sm' },
+      {
+        type: 'Section', background: c.bold, padding: 'lg', blocks: [
           { type: 'Heading', text: w.bookTitle, level: 'h2', align: 'center' },
           { type: 'Text', text: w.bookText, align: 'center' },
-          { type: 'Button', label: w.cta, align: 'center', size: 'lg' },
+          { type: 'Button', label: w.cta, align: 'center', size: 'lg', color: c.pop },
         ],
       },
-      { type: 'Text', text: w.note, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.note, align: 'center', size: 'sm', quiet: true },
     ]
   },
 })
