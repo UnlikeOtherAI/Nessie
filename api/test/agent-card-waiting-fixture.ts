@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
+import { registerRunRoutes } from '../src/routes/runs.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -215,6 +216,7 @@ export const appFor = (prisma: PrismaClient, seed: Pick<WaitingCardSeed, 'actorC
   } as unknown as RouteDeps & { dashboardCredentials: never }
   registerCreateThreadMessageRoute(app, deps)
   registerAgentCardRoutes(app, deps)
+  registerRunRoutes(app, deps)
   return app
 }
 

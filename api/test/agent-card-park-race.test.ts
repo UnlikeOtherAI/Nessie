@@ -79,7 +79,7 @@ const setup = async (t: test.TestContext, legacy = false) => {
     assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: card.responseMessageId } }), 0)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
   }
-  return { prisma, seed, posted, press, park, recover, checkpoint, assertOnce, run, sweep }
+  return { prisma, seed, posted, press, park, recover, checkpoint, assertOnce, run, sweep, app }
 }
 
 for (const order of ['answer first', 'park first', 'concurrent'] as const) {
@@ -173,9 +173,8 @@ dbTest('Stop requested during the note keeps an early answer and starts no conti
   const f = await setup(t)
   const checkpointId = await f.checkpoint(async () => {
     assert.equal((await f.press()).statusCode, 200)
-    await f.prisma.run.update({ where: { id: f.run.id }, data: {
-      cancelRequestedAt: new Date(), cancelRequestedByUserId: f.seed.user.id,
-    } })
+    const stop = await f.app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/cancel` })
+    assert.equal(stop.statusCode, 202)
   })
   await f.park(checkpointId)
   await f.recover()
@@ -186,4 +185,28 @@ dbTest('Stop requested during the note keeps an early answer and starts no conti
   assert.equal(await f.prisma.run.count({ where: { continuationOfRunId: f.run.id } }), 0)
   assert.equal(await f.prisma.message.count({ where: { rootMessageId: f.posted.messageId } }), 1)
   assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: f.posted.cardId } })).status, 'resolved')
+})
+
+dbTest('Stop cancels a card that parks between reading the run and recording the cancellation', async t => {
+  const f = await setup(t)
+  const checkpointId = await f.checkpoint()
+  let parked = false
+  const concurrentClient = f.prisma.$extends({ query: { run: {
+    async updateMany({ args, query }) {
+      if (!parked && args.where?.id === f.run.id && args.where.status === 'running') {
+        parked = true
+        await f.park(checkpointId)
+      }
+      return query(args)
+    },
+  } } })
+  const app = appFor(concurrentClient as unknown as PrismaClient, f.seed, [])
+  t.after(() => app.close())
+  const result = await app.inject({ method: 'POST', url: `/api/runs/${f.run.id}/cancel` })
+  assert.equal(parked, true)
+  assert.equal(result.statusCode, 200, result.body)
+  assert.equal(result.json().data.status, 'cancelled')
+  assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: f.posted.cardId } })).status, 'cancelled')
+  await f.recover()
+  assert.equal(await f.prisma.run.count({ where: { continuationOfRunId: f.run.id } }), 0)
 })

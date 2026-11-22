@@ -207,13 +207,24 @@ export const requestRunCancellation = async (
 
   const now = new Date()
 
-  // Queued or approval-suspended: cancel immediately in one atomic statement so
-  // the (never-executed) run is skipped by the worker's terminal-state guard.
-  const immediate = await prisma.run.updateMany({
-    where: { id: run.id, status: { in: ['pending', 'waiting_approval', 'waiting_input'] } },
-    data: { status: 'cancelled', finishedAt: now, cancelRequestedAt: now, cancelRequestedByUserId: input.cancelledByUserId },
-  })
-  if (immediate.count === 1) {
+  // The worker may start or park after authorization. Compare the status on the
+  // write and retry that decision if the worker won the transition.
+  let status = run.status
+  while (ACTIVE_RUN_STATUSES.includes(status)) {
+    const running = status === 'running'
+    const claimed = await prisma.run.updateMany({
+      where: { id: run.id, status },
+      data: { cancelRequestedAt: now, cancelRequestedByUserId: input.cancelledByUserId,
+        ...(!running && { status: 'cancelled', finishedAt: now }) },
+    })
+    if (claimed.count === 0) {
+      const fresh = await prisma.run.findUnique({ where: { id: run.id }, select: { status: true } })
+      if (!fresh) return { kind: 'not_found' }
+      status = fresh.status
+      continue
+    }
+    if (running) return { kind: 'cancel_requested', agentId: run.agentId, channelId: run.channelId }
+
     await expirePendingToolApprovalsForRun(prisma, run.id)
     const closedCards = await cancelAgentCardsForRun(prisma, run.id)
     await prisma.task.updateMany({ where: { runId: run.id }, data: { status: 'cancelled' } })
@@ -235,20 +246,7 @@ export const requestRunCancellation = async (
     return { kind: 'cancelled', agentId: run.agentId, channelId: run.channelId, closedCards }
   }
 
-  // Running: set the cooperative cancel flag; the agentic loop observes it and
-  // terminalizes the run (records the `run.cancelled` TaskEvent + notice).
-  const running = await prisma.run.updateMany({
-    where: { id: run.id, status: 'running' },
-    data: { cancelRequestedAt: now, cancelRequestedByUserId: input.cancelledByUserId },
-  })
-  if (running.count === 1) {
-    return { kind: 'cancel_requested', agentId: run.agentId, channelId: run.channelId }
-  }
-
-  // Neither branch matched: the run reached a terminal state between the load
-  // and the updates.
-  const fresh = await prisma.run.findUnique({ where: { id: run.id }, select: { status: true } })
-  return { kind: 'already_terminal', status: fresh?.status ?? run.status }
+  return { kind: 'already_terminal', status }
 }
 
 export type PauseRunResult =
