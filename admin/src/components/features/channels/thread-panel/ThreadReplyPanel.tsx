@@ -169,7 +169,7 @@ export const ThreadReplyPanel = ({
   // Escape belongs to the input/mention menu.
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
+      if (event.key !== 'Escape' || event.defaultPrevented || mentionInvite.prompt) {
         return
       }
       const target = event.target as HTMLElement | null
@@ -180,7 +180,7 @@ export const ThreadReplyPanel = ({
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [closeThread])
+  }, [closeThread, mentionInvite.prompt])
 
   // Render the root and replies as one continuous conversation. Rendering them
   // as separate feeds created a reply-count separator directly above the date

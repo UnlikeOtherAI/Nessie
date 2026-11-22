@@ -58,7 +58,7 @@ const sendChannelMemberRefusal = (
         reply,
         403,
         'USER_NOT_IN_ORGANIZATION',
-        'Target user is not a member of this organization',
+        'This person is unavailable in the selected team',
       )
   }
 }
@@ -97,7 +97,7 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
     return reply.code(204).send()
   })
 
-  // Asked before a send: which of the people a draft @mentions cannot read this
+  // Asked before a send: which of the people a draft @mentions have not joined this
   // channel, and whether the author may add them. Read-only; the invite itself
   // is the member write above.
   app.get('/api/channels/:channelId/mention-audience', async (request, reply) => {

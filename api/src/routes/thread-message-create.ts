@@ -26,6 +26,7 @@ import {
 import { CreateThreadMessageBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { projectMessageAuthors } from '../services/message-author-display.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { canSendDirectText } from '../services/direct-text-recipient.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
@@ -115,6 +116,10 @@ export const registerCreateThreadMessageRoute = (
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
+    }
+    if (body.directTextRecipientId
+      && !await canSendDirectText(prisma, actorContext, thread.id, body.directTextRecipientId)) {
+      return sendApiError(reply, 403, 'DIRECT_TEXT_UNAVAILABLE', 'This direct conversation is unavailable.')
     }
     if (body.wireframeContext) {
       if (body.rootMessageId || body.alsoSendToChannel || body.attachmentIds?.length) {
@@ -240,6 +245,8 @@ export const registerCreateThreadMessageRoute = (
       rootMessageId: body.rootMessageId,
       alsoSendToChannel: body.alsoSendToChannel,
       requiresConfirmation: body.requiresConfirmation,
+      directTextRecipientId: body.directTextRecipientId,
+      channelMentionUserIds: body.channelMentionUserIds,
       agentMentions: body.agentMentions?.map((mention) => ({
         agentId: parseAgentId(mention.agentId),
         ...(mention.principalUserId
@@ -247,7 +254,7 @@ export const registerCreateThreadMessageRoute = (
           : {}),
         type: mention.type,
       })),
-      embedding: messageEmbeddingForSender(sharedModelClient, actorContext),
+      embedding: body.directTextRecipientId ? undefined : messageEmbeddingForSender(sharedModelClient, actorContext),
       })
     } catch (error) {
       if (error instanceof TicketReferenceUnavailable) {
