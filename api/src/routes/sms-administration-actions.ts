@@ -3,8 +3,7 @@ import { z } from 'zod'
 import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
   SmsLegalAddress, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
-  configureSmsNumberRouting, reconcileSmsAcquisition, reconcileSmsLegalAddress, SmsDomainError,
-  submitSmsApplication, resumeSmsApplicationSubmission, cancelSmsApplication,
+  configureSmsNumberRouting, SmsDomainError, submitSmsApplication, cancelSmsApplication,
   setSmsDestinationPermission,
   ensureSmsInboxAccess,
 } from '@nessie/team-admin'
@@ -151,23 +150,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   for (const action of ['resume', 'reconcile'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
     if (!actor || !params) return reply
-    return operation(reply, async (sms) => {
-      const persisted = await sms.prisma.smsOperation.findFirst({ where: {
-        id: params.id, organizationId: actor.organizationId,
-      } })
-      if (!persisted) throw new SmsDomainError('NOT_FOUND', 404)
-      if (persisted.kind === 'submission') return resumeSmsApplicationSubmission(sms, actor, deps.fileService,
-        persisted.id, action === 'reconcile')
-      if (persisted.kind === 'routing' || persisted.kind === 'release') {
-        return recoverSmsNumberOperation(sms, actor, { operationId: persisted.id, action })
-      }
-      if (action === 'resume') throw new SmsDomainError('RESUME_UNAVAILABLE')
-      if (persisted.kind === 'acquire') return { state: await reconcileSmsAcquisition(sms, actor, persisted.id) }
-      if (persisted.kind === 'address') {
-        const address = await sms.prisma.smsAddress.findUniqueOrThrow({ where: { operationId: persisted.id } })
-        return { id: (await reconcileSmsLegalAddress(sms, actor, address.id)).id }
-      }
-      throw new SmsDomainError('RECONCILIATION_UNAVAILABLE')
-    })
+    return operation(reply, (sms) => recoverSmsNumberOperation(sms, actor, deps.fileService,
+      { operationId: params.id, action }))
   })
 }

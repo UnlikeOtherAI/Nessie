@@ -400,13 +400,19 @@ conversation note, claim and update routes and tools share
   `nessie_agent_clients_channels_list` (`clients_read`) lists the channels one
   agent is on. Only the channel's manager may read or change its agents.
 - Clients channel tools read sync health and permissions with `clients_read`.
-  `clients_write` covers email enrollment, sync, access changes, handover and
-  lifecycle switches within the user's current channel authority. Provider
+  People who can see a channel can also read its agent activity. `clients_write`
+  covers email enrollment, sync, access changes, handover and disconnection
+  within the user's current channel authority. Provider
   consent and mailbox passwords stay with the person.
   [Channel management](clients-mailbox-enrollment.md#mcp), [Meta and channel agents](clients-meta-channels.md#mcp), [mailbox sign-in](connected-mailboxes.md#mcp).
 - Paired agents manage [SMS numbers and prepaid credit](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
-  within the selected team. [Placing or transferring a call](voice-calling.md#phone-calls-over-mcp)
-  also requires `clients_send`.
+  within the selected team. Setting aside or settling prepaid credits and
+  [placing or transferring a call](voice-calling.md#phone-calls-over-mcp) require `clients_send`.
+- [Telephone profile tools](voice-calling.md#telephone-profile-over-mcp) read or
+  change the connected person’s number and visibility. The person enters the
+  SMS code in Your settings › Profile.
+- [Customer service tools](clients-services.md#mcp) manage a channel’s service
+  definitions and read a conversation’s request outcomes.
 - `nessie_clients_outbox_tracking_get` reads the team switch with `clients_read`.
   `nessie_clients_outbox_tracking_set` needs `clients_write` and team management access. Turning
   it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`
@@ -492,13 +498,17 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
   prepares one from the endpoint's own admission
   (`prepareActorHumanAuthority`) before it calls a service. Without it every
   edit is refused as an inactive membership.
-- **A program names the level, never a model**, as a person does
+- **For text inference, a program names the level**, as a person does
   ([model levels](inference-model-availability.md)), and `visibility` is
   required on create: a private agent can never be made the team's later.
+- [Telephone voice tools](voice-calling.md#agent-telephone-voice-over-mcp) use
+  `agents_read` to read the catalogue and the agent’s choice and `agents_write`
+  to change it. The Personal Assistant follows the same organisation admin
+  check as its Settings page.
 - **What stays with a person in the browser:** an agent's tools and every
   explicit grant (a browser, research, a mailbox, a computer), its channels and
-  triggers, its portrait, transferring it and deleting it. Built-in agents are
-  not listed and cannot be changed. Hiring a [recruit](nessie-recruits.md) from
+  triggers, its portrait, transferring it and deleting it. The ordinary agent
+  list and editor are for team and personal agents. Hiring a [recruit](nessie-recruits.md) from
   the Agent Store stays a person's act too.
 - A refusal comes back as a tool result with the service's own code and words
   (`agentsCall`), so a program can read why and say so.

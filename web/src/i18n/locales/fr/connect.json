@@ -48,6 +48,7 @@
       "<strong>Documents :</strong> lire vos espaces de connaissances, rédiger et modifier des documents et des spreadsheets, et vous demander d’en publier un.",
       "<strong>Clients :</strong> tout ce que vous pouvez faire dans Clients : la boîte de réception clients par e-mail, SMS, Facebook, Instagram et chat du site web ; la boîte d’envoi ; les contacts et fiches clients ; la prospection ; les newsletters ; les formulaires ; les canaux ; les numéros de téléphone et la signature e-mail de l’entreprise. Quelques étapes restent toujours entre vos mains : se connecter sur la page du fournisseur, saisir un mot de passe, payer, partager un document publiquement et répondre à une carte d’approbation."
     ],
+    "phoneVerification": "Pour vérifier votre numéro de téléphone, ouvrez le lien fourni par l’application et saisissez le code reçu par SMS dans Nessie.",
     "start": "Commencez une conversation par quelque chose comme « liste mes projets Nessie »."
   },
   "manage": {

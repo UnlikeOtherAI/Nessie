@@ -48,6 +48,7 @@
       "<strong>Documenti:</strong> leggere i tuoi spazi di conoscenza, redigere e modificare documenti e spreadsheet, e chiederti di pubblicarne uno.",
       "<strong>Clienti:</strong> tutto ciò che puoi fare in Clienti: la posta in arrivo dei clienti tra email, SMS, Facebook, Instagram e chat del sito, la posta in uscita, contatti e schede clienti, contatti con i clienti, newsletter, moduli, canali, numeri di telefono e la firma email aziendale. Alcuni passaggi restano sempre a te: accedere alla pagina del fornitore, digitare una password, pagare, condividere pubblicamente un documento e rispondere a una scheda di approvazione."
     ],
+    "phoneVerification": "Per verificare il tuo numero di telefono, apri il link che ti dà l’app e inserisci il codice ricevuto via SMS in Nessie.",
     "start": "Inizia una conversazione con qualcosa come «elenca i miei progetti Nessie»."
   },
   "manage": {

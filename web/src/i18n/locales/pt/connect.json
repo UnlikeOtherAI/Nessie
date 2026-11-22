@@ -48,6 +48,7 @@
       "<strong>Documentos:</strong> ler os seus espaços de conhecimento, redigir e editar documentos e spreadsheets, e pedir-lhe que publique um.",
       "<strong>Clientes:</strong> tudo o que se pode fazer em Clientes: a caixa de entrada de email, SMS, Facebook, Instagram e chat do site, a Outbox, contactos e registos de clientes, outreach, newsletters, formulários, canais, números de telefone e a assinatura de email da empresa. Alguns passos ficam sempre consigo: iniciar sessão na página do fornecedor, escrever a palavra-passe, pagar, partilhar um documento publicamente e responder a um cartão de aprovação."
     ],
+    "phoneVerification": "Para verificar o seu número de telefone, abra a ligação fornecida pela aplicação e introduza o código recebido por SMS no Nessie.",
     "start": "Inicie uma conversa com algo como «liste os meus projetos do Nessie»."
   },
   "manage": {

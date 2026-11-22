@@ -232,8 +232,10 @@ test('customer messages, calls, SMS purchases and paid settlement require client
       'nessie_clients_email_start', 'nessie_clients_outbox_email_send', 'nessie_clients_outbox_sms_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
       'nessie_clients_phone_call_place', 'nessie_clients_phone_call_transfer',
-      'nessie_clients_reply_send', 'nessie_clients_sms_number_prepaid_reconcile', 'nessie_clients_sms_number_purchase',
+      'nessie_clients_reply_send', 'nessie_clients_sms_number_prepaid_reconcile', 'nessie_clients_sms_number_prepaid_set',
+      'nessie_clients_sms_number_purchase',
       'nessie_clients_sms_payment_continue', 'nessie_clients_sms_start',
+      'nessie_clients_telephone_profile_verification_start',
       'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
       'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
       'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])

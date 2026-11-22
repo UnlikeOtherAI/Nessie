@@ -360,5 +360,31 @@ idempotency key. Keep the key when retrying the same request.
 Set the answering agent or change ownership through the
 [SMS number tools](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp).
 
+### Telephone profile over MCP
+
+These tools use the connected person’s UnlikeOtherAI profile. The verification
+tool returns a link to the code form in **Your settings › Profile** and the time
+the challenge expires. The person opens the link and types the code from the
+SMS. Profile and MCP share the same verification rate limits.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_telephone_profile_get` | `clients_read` | Reads the person’s number, pending number, verification status and visibility. |
+| `nessie_clients_telephone_profile_verification_start` | `clients_send` | Stages the number in international format and sends a prepaid verification SMS. |
+| `nessie_clients_telephone_profile_visibility_set` | `clients_write` | Sets visibility to private or to the team. |
+| `nessie_clients_telephone_profile_remove` | `clients_write` | Removes the person’s telephone number. |
+
+### Agent telephone voice over MCP
+
+The voice tools use the permissions from the agent’s Settings page. A person
+who can see the agent can read its choice. Saving requires edit access, and
+only an organisation admin can set the Personal Assistant’s telephone voice.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_agent_telephone_models_list` | `agents_read` | Lists telephone models and voices available through Ledger. |
+| `nessie_agent_telephone_voice_get` | `agents_read` | Reads the agent’s saved telephone voice choice. |
+| `nessie_agent_telephone_voice_set` | `agents_write` | Saves a supported model and voice or disables the saved choice. |
+
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).

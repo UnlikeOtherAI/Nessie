@@ -186,18 +186,27 @@ are named `nessie_<surface>_<verb>`:
   requires **Message customers**. [Clients conversation tools](standards/clients-conversations.md#mcp)
 - **Clients channels:** Start with `nessie_clients_channel_list` or
   `nessie_clients_channel_get` to check sync, reply status and permissions.
-  A connected program can add a connected mailbox, sync channels you manage,
-  and configure access, monitors and agents. For Meta and personal mailbox
+  A connected program can add a connected mailbox, sync or disconnect channels
+  you manage, and configure access, monitors and agents. It can read agent
+  activity on channels you can see. For Meta and personal mailbox
   sign-in, open the consent address the program gives you. Enter an IMAP or
   SMTP password in the secure email form.
   [Channel management](standards/clients-mailbox-enrollment.md#mcp), [Meta and channel agents](standards/clients-meta-channels.md#mcp), [mailbox sign-in](standards/connected-mailboxes.md#mcp).
 - **SMS numbers and calls.** Use the SMS directory to find the number and its
   current revision. Programs can manage numbers, responders, destinations,
   Inbox access and prepaid credit with the same permissions as in Clients.
-  Placing or transferring a call and settling outstanding SMS charges also
+  Setting aside or settling prepaid credits and placing or transferring a call
   need **Message customers**.
   [SMS number tools](plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
   and [call tools](standards/voice-calling.md#phone-calls-over-mcp).
+- **Telephone profile:** A program can read your profile, change who can see
+  your number or remove it. To verify a number, open the link it returns and
+  enter the SMS code in **Your settings › Profile**.
+  [Telephone profile tools](standards/voice-calling.md#telephone-profile-over-mcp)
+- **Agent telephone voice:** Use `nessie_agent_telephone_models_list` to see
+  available telephone models and voices. A program with **Create and change
+  agents** can save a choice for an agent you can edit.
+  [Telephone voice tools](standards/voice-calling.md#agent-telephone-voice-over-mcp)
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
@@ -243,9 +252,9 @@ are named `nessie_<surface>_<verb>`:
   The person completes checkout and any carrier identity verification.
   [SMS acquisition tools](plans/clients-sms-implementation.md#sms-acquisition-over-mcp)
 - **Customer services:** `nessie_clients_service_channels_list` discovers
-  channels whose services you may manage; list, save, pause/resume and remove
-  use the same rules as the Services section. Existing app/browser/calendar
-  access must already be available.
+  channels whose services you can manage. Use the channel’s Services rules to
+  list, save, pause, resume or remove definitions.
+  [Customer service tools](standards/clients-services.md#mcp)
 - **CRM and photos:** `nessie_clients_crm_catalog_get` discovers the selected
   team's native objects; schema and record list/get/create/update tools expose
   typed fields, including opening hours. Fields, relationships and notes use the

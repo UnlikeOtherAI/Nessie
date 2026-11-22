@@ -48,6 +48,7 @@
       "<strong>Dokumente:</strong> Ihre Wissensbereiche lesen, Dokumente und Spreadsheets entwerfen und bearbeiten und Sie bitten, eines zu veröffentlichen.",
       "<strong>Clients:</strong> alles, was Sie in Clients tun können: das Kundenpostfach über E-Mail, SMS, Facebook, Instagram und Website-Chat, den Postausgang, Kontakte und Kundendaten, Kundenansprache, Newsletter, Formulare, Kanäle, Telefonnummern und die Firmen-E-Mail-Signatur. Einige Schritte bleiben immer Ihnen überlassen: Anmelden auf der Seite des Anbieters, Passwort eingeben, bezahlen, ein Dokument öffentlich teilen und eine Genehmigungskarte beantworten."
     ],
+    "phoneVerification": "Öffne den Link aus der App und gib den SMS-Code in Nessie ein, um deine Telefonnummer zu bestätigen.",
     "start": "Beginnen Sie eine Unterhaltung mit etwas wie „Liste meine Nessie-Projekte auf“."
   },
   "manage": {

@@ -89,6 +89,7 @@ codex mcp login nessie`}</code></pre>
           <li key={item}><Rich text={item} /></li>
         ))}
       </ul>
+      <p>{copy.can.phoneVerification}</p>
       <p>{copy.can.start}</p>
 
       <h2>{copy.manage.heading}</h2>
