@@ -65,7 +65,8 @@ export const CommsOutboxPage = () => {
   const { itemId } = useParams()
   const { search } = useLocation()
   const criteria = outboxCriteria(search)
-  const list = useOutboxItems({ ...(criteria.mine ? { mine: true } : {}), ...(!criteria.allStatuses ? { view: criteria.view } : {}),
+  const list = useOutboxItems({ ...(criteria.mine ? { mine: true } : {}),
+    ...(!criteria.allStatuses ? { view: criteria.view } : {}),
     ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
     ...(criteria.request ? { request: criteria.request } : {}) })
   const summary = useOutboxSummary(true, criteria.mine)

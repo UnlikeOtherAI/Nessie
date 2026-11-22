@@ -125,7 +125,8 @@ const connectedChannel = (organizationId: string, teamId: string,
   OR: [{ provider: { in: ['facebook', 'instagram', 'sms', 'email', 'web'] } },
     { provider: 'whatsapp', audience: 'team', status: 'active', whatsAppConnection: { subscribedAt: { not: null } } }],
   status: { not: 'disconnected' as const },
-  AND: [audience, { personalOwnerUserId: null }, { smsAllocations: { none: { personalOwnerSub: { not: null }, messagingSharedAt: null } } }],
+  AND: [audience, { personalOwnerUserId: null }, { smsAllocations: { none: { personalOwnerSub: { not: null },
+    messagingSharedAt: null } } }],
 })
 
 /** The agent's connected Clients channels inside the selected team. */

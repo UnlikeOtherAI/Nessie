@@ -58,7 +58,8 @@ const mineWhere = async (db: OutboxDb, scope: OutboxReader): Promise<Prisma.Outb
   ] }
 }
 
-const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpointIds: string[], mineFilter: Prisma.Sql) => {
+const outboxLifecycleCounts = async (db: OutboxDb, scope: OutboxTeamScope, endpointIds: string[],
+  mineFilter: Prisma.Sql) => {
   const team = await db.team.findUniqueOrThrow({ where: { id: scope.teamId },
     select: { salesStages: true, salesLifecycleReadyAt: true } })
   if (!team.salesLifecycleReadyAt) return { lifecycleReady: false }
@@ -123,7 +124,8 @@ export const outboxSummary = async (db: OutboxDb, scope: OutboxScope, mine = fal
         ON w.waiting>0
       WHERE r.team_id=${scope.teamId}::uuid AND r.organization_id=${scope.organizationId}::uuid
       ORDER BY r.created_at DESC,r.id DESC LIMIT 20`,
-    outboxLifecycleCounts(db, scope, endpointIds, mineFilter).catch(() => ({ lifecycleReady: false, lifecycleUnavailable: true })),
+    outboxLifecycleCounts(db, scope, endpointIds, mineFilter).catch(() => ({ lifecycleReady: false,
+      lifecycleUnavailable: true })),
   ])
   return { ...lifecycle,
     counts: countsOf(groups.map(row => ({ status: row.status, _count: { _all: row.count } }))), requests }

@@ -49,14 +49,16 @@ export const verifyWhatsAppPhone = async ({ config, fetchImpl }: MetaCallContext
   throw rejected()
 }
 
-export const registerWhatsAppPhone = async ({ config, fetchImpl }: MetaCallContext, phoneId: string, token: string, pin: string) => {
+export const registerWhatsAppPhone = async ({ config, fetchImpl }: MetaCallContext, phoneId: string, token: string,
+  pin: string) => {
   if (!/^\d{6}$/.test(pin)) throw rejected()
   const result = await graphRequest(fetchImpl, config.graphVersion, { method: 'POST', path: '/' + graphId(phoneId) + '/register',
     token, json: { messaging_product: 'whatsapp', pin } })
   if (!isRecord(result) || result.success !== true) throw rejected()
 }
 
-export const subscribeWhatsAppAccount = async ({ config, fetchImpl }: MetaCallContext, businessId: string, token: string) => {
+export const subscribeWhatsAppAccount = async ({ config, fetchImpl }: MetaCallContext, businessId: string,
+  token: string) => {
   const result = await graphRequest(fetchImpl, config.graphVersion, {
     method: 'POST', path: '/' + graphId(businessId) + '/subscribed_apps', token,
   })

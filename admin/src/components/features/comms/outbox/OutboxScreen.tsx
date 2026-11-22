@@ -22,7 +22,8 @@ import {
  * never moves the reader.
  */
 export const OutboxScreen = ({
-  actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, onToggleMine, problem, requests,
+  actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, onToggleMine,
+    problem, requests,
   selectedId, selectedItem, readerStatus, sendError, senders, signatureFor, stageLabel,
     totalCount, truncated = false, nextPage, onListRetry,
 }: {

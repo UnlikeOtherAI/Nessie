@@ -24,7 +24,8 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
   const [failed, setFailed] = useState('')
   const review = useMailboxShareReview(source, open)
   const checked = review.data
-  const pending = shares.data?.requests.find(row => row.own && row.sourceKind === source.kind && row.sourceId === source.id)
+  const pending = shares.data?.requests.find(row =>
+    row.own && row.sourceKind === source.kind && row.sourceId === source.id)
   const team = shares.data?.teamName
   const busy = change.isPending || consent.isPending
   const dismiss = () => { setOpen(false); setPassword(''); setFailed(''); change.reset() }

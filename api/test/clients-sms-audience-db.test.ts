@@ -23,12 +23,14 @@ dbTest('only the SMS owner can share verified outside exchanges, with funded tea
     const business = await prisma.smsBusiness.create({ data: { organizationId, details: {} } })
     const application = await prisma.smsApplication.create({ data: { businessId: business.id, country: 'GB', requirements: {}, fields: {}, issues: [] } })
     const accountSid = 'AC' + randomUUID().replaceAll('-', '')
-    const number = await prisma.smsNumber.create({ data: { organizationId, businessId: business.id, applicationId: application.id, accountSid,
+    const number = await prisma.smsNumber.create({ data: { organizationId, businessId: business.id,
+      applicationId: application.id, accountSid,
       providerSid: 'PN' + randomUUID().replaceAll('-', ''), number: '+447700900123', name: 'FullSend SMS', country: 'GB',
       status: 'active', routingReady: true, registrationReady: true } })
     const endpoint = await prisma.commsEndpoint.create({ data: { organizationId, teamId, provider: 'sms', externalAccountId: randomUUID(),
       address: number.number, label: number.name, status: 'active' } })
-    const allocation = await prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id, personalOwnerSub: ownerSub } })
+    const allocation = await prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id,
+      personalOwnerSub: ownerSub } })
     try {
       const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId } })
       const pa = await prisma.agent.create({ data: { organizationId, teamId, projectId: team.projectId, name: 'Personal Assistant',
@@ -40,7 +42,8 @@ dbTest('only the SMS owner can share verified outside exchanges, with funded tea
         const sender = content === 'Personal request' ? ownerSub : randomUUID()
         const scope = sender === ownerSub ? 'personal_owner' : 'personal_guest'
         const thread = await prisma.thread.create({ data: { channelId: home.id, agentId: pa.id, title: content,
-          metadata: { personalSmsAllocationId: allocation.id, personalSmsScope: scope, personalSmsSenderSubject: sender } } })
+          metadata: { personalSmsAllocationId: allocation.id, personalSmsScope: scope,
+            personalSmsSenderSubject: sender } } })
         const at = new Date(Date.now() - 3_600_000)
         const receipt = await prisma.smsReceipt.create({ data: { kind: 'inbound', accountSid, messageSid: 'SM' + randomUUID().replaceAll('-', ''),
           allocationId: allocation.id, personalOwnerSub: ownerSub, senderAdmissionStatus: 'admitted', senderAccessScope: scope, senderSubject: sender,
@@ -64,9 +67,11 @@ dbTest('only the SMS owner can share verified outside exchanges, with funded tea
         mode: 'auto', agentId: agent.id, grantedByUserId: memberId } })
       const resourceId = randomUUID(), grantId = randomUUID()
       await prisma.smsOperation.create({ data: { organizationId, numberId: number.id, key: randomUUID(), kind: 'prepaid', state: 'active',
-        input: { allocationId: allocation.id, resourceId, grantId, delegateId: delegate.id, delegateRevision: delegate.updatedAt.toISOString() } } })
+        input: { allocationId: allocation.id, resourceId, grantId, delegateId: delegate.id,
+          delegateRevision: delegate.updatedAt.toISOString() } } })
       const binding = { number_id: resourceId, allocation_id: allocation.id, state: 'active' as const }
-      const billing = { readGrant: async () => ({ ...binding, id: grantId, delegate_id: delegate.id, max_segments: 10 }),
+      const billing = { readGrant: async () => ({ ...binding, id: grantId, delegate_id: delegate.id,
+        max_segments: 10 }),
         standingStatus: async () => ({ ...binding, id: randomUUID(), reserved_credits: '10' }) }
       await assert.rejects(shareSmsNumber(deps, teammate, choice, billing))
       const shared = await shareSmsNumber(deps, owner, choice, billing)

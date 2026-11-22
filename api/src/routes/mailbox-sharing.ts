@@ -52,7 +52,8 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(Id, request.params, reply, 'params')
     const reviewed = parseInput(z.object({ teamId: z.string().uuid(), address: z.string().email(),
-      revision: z.number().int().nonnegative(), shareExistingAndFutureMail: z.literal(true) }).strict(), request.body, reply)
+      revision: z.number().int().nonnegative(), shareExistingAndFutureMail: z.literal(true) }).strict(),
+        request.body, reply)
     if (!params || !reviewed) return reply
     return run(reply, () => shareGoogleMailbox(deps.prisma, actor, params.id, reviewed))
   })
@@ -69,7 +70,8 @@ export const registerMailboxSharing = (app: FastifyInstance, deps: RouteDeps) =>
     const rows = canApprove ? await deps.prisma.mailboxShareRequest.findMany({ where: {
       organizationId, teamId, expiresAt: { gt: new Date() },
       ownerUserId: actor.actor.actorId,
-    }, select: { id: true, ownerUserId: true, sourceKind: true, sourceId: true, address: true, verifiedAt: true } }) : []
+    }, select: { id: true, ownerUserId: true, sourceKind: true, sourceId: true, address: true,
+      verifiedAt: true } }) : []
     return createApiResponse({ canApprove, teamName, requests: rows.map((row) => ({
       id: row.id, address: row.address, verified: Boolean(row.verifiedAt), own: row.ownerUserId === actor.actor.actorId,
       ...(row.ownerUserId === actor.actor.actorId ? { sourceId: row.sourceId, sourceKind: row.sourceKind } : {}),

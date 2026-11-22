@@ -122,7 +122,8 @@ export const CommsConversationComposer = ({
   // An expired WhatsApp draft must stay with its recipient, even if a different stream can still send.
   const expiredWhatsApp = chosenStream?.provider === 'whatsapp' && isReplyWindowClosed(chosenStream.replyWindow, now)
     ? chosenStream : undefined
-  const closedStream = !submittedReply ? expiredWhatsApp ?? (replyStreams.length === 0 ? answerable[0] : undefined) : undefined
+  const closedStream = submittedReply ? undefined
+    : expiredWhatsApp ?? (replyStreams.length === 0 ? answerable[0] : undefined)
   const attempt = replyDraft.draft.outboxAttempt
   const selectedStream = replyStreams.find((stream) => stream.id === intendedStreamId)
     ?? [...replyStreams].sort((left, right) => {
@@ -136,7 +137,8 @@ export const CommsConversationComposer = ({
   const selectedEndpoint = allEndpoints.find((endpoint) => endpoint.id === selectedStream?.endpointId)
   const preparing = Boolean(attempt) || prepare.isPending
   const replyToId = selectedStream ? latestStreamInbound(messages, selectedStream.id)?.id : undefined
-  const canReply = conversation.permissions.canReply && !expiredWhatsApp && (replyStreams.length > 0 || Boolean(submittedReply))
+  const canReply = conversation.permissions.canReply && !expiredWhatsApp && (replyStreams.length > 0
+    || Boolean(submittedReply))
   const showReply = canReply || (conversation.permissions.canReply && closedStream?.provider === 'whatsapp')
   const canNote = conversation.permissions.canNote
   const activeMode = (chosenMode ?? 'reply') === 'reply' && showReply ? 'reply' : 'note'
@@ -408,7 +410,8 @@ export const CommsConversationComposer = ({
           onChange={(event) => {
             setNotice('')
             if (activeMode === 'reply') {
-              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value, aiEmail: undefined, streamId: displayStream?.id })
+              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value, aiEmail: undefined,
+                streamId: displayStream?.id })
               typing.edited(event.target.value)
             } else noteDraft.setDraft(event.target.value)
             readSlash(event.target)

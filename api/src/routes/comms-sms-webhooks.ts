@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { captureSmsReceipt, personalSmsOwnerAt, verifySmsWebhook, SmsDomainError, SmsInboundWebhook, SmsE164, smsReadInboundCreation,
+import { captureSmsReceipt, personalSmsOwnerAt, verifySmsWebhook, SmsDomainError, SmsInboundWebhook, SmsE164,
+  smsReadInboundCreation,
   applySmsRegulatoryCallback, smsWebhookAuthToken } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -66,7 +67,8 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             const existing = await deps.prisma.smsReceipt.findUnique({ where: { accountSid_messageSid_kind: {
               accountSid: inbound.AccountSid, messageSid: inbound.MessageSid, kind: 'inbound',
             } }, select: { id: true } })
-            if (!existing && allocation.messagingSharedAt) providerCreatedAt = await smsReadInboundCreation(sms.provider,
+            if (!existing && allocation.messagingSharedAt) providerCreatedAt =
+              await smsReadInboundCreation(sms.provider,
               { messageSid: inbound.MessageSid, from: inbound.From, to: inbound.To })
             const ownerSubject = personalSmsOwnerAt(allocation, providerCreatedAt ?? new Date())
             const verdict = !existing && active && SmsE164.safeParse(inbound.From).success

@@ -99,7 +99,8 @@ dbTest('Gmail sharing binds the reviewed account and brings a held send back to 
       customerAddress: 'client@example.test', conversations: { create: { conversationId: conversation.id } } } })
     const inbound = await prisma.commsMessage.create({ data: { conversationId: conversation.id, streamId: stream.id,
       kind: 'inbound', rfcMessageId: '<first@example.test>', body: 'Hello', occurredAt: new Date() } })
-    const reply = { organizationId, conversationId: conversation.id, streamId: stream.id, inReplyToMessageId: inbound.id,
+    const reply = { organizationId, conversationId: conversation.id, streamId: stream.id,
+      inReplyToMessageId: inbound.id,
       idempotencyKey: randomUUID(), body: 'Reply from the shared address', expectedRevision: conversation.revision,
       expectedSendFenceRevision: conversation.sendFenceRevision, author: { kind: 'person' as const, userId: outsiderId }, authorize: async () => true }
     let calls = 0
@@ -138,7 +139,8 @@ dbTest('a regular teammate may reply on a Team channel whoever is assigned, whil
     } })
     await prisma.commsEndpointGrant.create({ data: { endpointId, userId: outsiderId, role: 'manager', grantedByUserId: memberId } })
     assert.equal(await read(), null)
-    assert.equal((await loadCommsConversationAccess(prisma, actor(organizationId, memberId), conversationId))?.permissions.canAssign, false)
+    assert.equal((await loadCommsConversationAccess(prisma, actor(organizationId, memberId),
+      conversationId))?.permissions.canAssign, false)
   }))
 
 dbTest('only the current owner can share with the team after independent inbox and exact SMTP sender verification', () =>
@@ -179,7 +181,8 @@ dbTest('only the current owner can share with the team after independent inbox a
     const shared = () => prisma.mailboxConnection.findMany({ where: { teamId, address } })
     assert.deepEqual(await shared(), [])
     await assert.rejects(approveMailboxShare(deps, owner, staged.id))
-    const receipt = (to: string, from: string, includeIndependent = true): typeof searchMailbox => async (endpoints, query) => {
+    const receipt = (to: string, from: string, includeIndependent = true): typeof searchMailbox =>
+      async (endpoints, query) => {
       assert.equal(endpoints.address, address)
       assert.equal(query.folder, 'INBOX')
       assert.equal(query.subject, `Nessie mailbox verification ${staged.id}`)

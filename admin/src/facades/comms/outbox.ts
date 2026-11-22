@@ -91,7 +91,8 @@ export const useOutboxVersion = (id: string, version: number) => {
 const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
 
-export type OutboxListFilter = { mine?: boolean; view?: OutboxView; request?: string; conversationId?: string; lifecycle?: string }
+export type OutboxListFilter = { mine?: boolean; view?: OutboxView; request?: string; conversationId?: string;
+  lifecycle?: string }
 
 const filterQuery = (filter: OutboxListFilter): string => {
   const params = new URLSearchParams()

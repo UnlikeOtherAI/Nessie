@@ -56,7 +56,8 @@ dbTest('a member connects a private number, retries subscription without repeati
     await assert.rejects(completeWhatsApp(deps, owner, graph, { ...review, pin }), { code: 'PIN_MISMATCH' })
     wrongPin = false
     await assert.rejects(completeWhatsApp(deps, owner, graph, { ...review, pin }), { code: 'SETUP_PENDING' })
-    const pending = await prisma.commsWhatsAppConnection.findUniqueOrThrow({ where: { phoneId }, include: { endpoint: true } })
+    const pending = await prisma.commsWhatsAppConnection.findUniqueOrThrow({ where: { phoneId },
+      include: { endpoint: true } })
     assert.equal(pending.subscribedAt, null)
     assert.equal(pending.endpoint.status, 'read_only')
     const incoming = { kind: 'message' as const, phoneId, businessId, customerId, messageId: 'wamid.' + randomUUID(),
@@ -101,7 +102,8 @@ dbTest('a member connects a private number, retries subscription without repeati
       include: { messages: { orderBy: { occurredAt: 'asc' } }, conversations: true } })
     assert.deepEqual(teamStream.messages.map(message => message.body), [incoming.text, reply.body])
     assert.ok(teamStream.identityId)
-    assert.ok((await loadCommsConversationAccess(prisma, teammate, teamStream.conversations[0]!.conversationId))?.permissions.canReply)
+    assert.ok((await loadCommsConversationAccess(prisma, teammate,
+      teamStream.conversations[0]!.conversationId))?.permissions.canReply)
     assert.equal(await importWhatsAppEvent(prisma, incoming, {}), undefined)
     const next = await importWhatsAppEvent(prisma, { ...incoming, messageId: 'wamid.after', text: 'New team message' }, {})
     assert.equal(next?.streamId, teamStream.id)

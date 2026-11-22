@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import type { MailboxShareRequest, Prisma, PrismaClient } from '@prisma/client'
 import {
-  buildOutboundMime, createAgentMailTransport, resolveAgentMailReadiness, searchMailbox, sendFromMailbox, testMailboxConnection,
+  buildOutboundMime, createAgentMailTransport, resolveAgentMailReadiness, searchMailbox, sendFromMailbox,
+    testMailboxConnection,
   type AgentMailConfig, type MailboxEndpoints,
 } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, openSecret, sealSecret, toEncryptionKeyRing } from '@nessie/comms-connect'
@@ -155,7 +156,8 @@ export const verifyMailboxShare = async (deps: RouteDeps, actor: AuthorizedActio
     && item.to.some(to => to.toLowerCase() === address))
   const matches = (subject: string, kind: 'inbound' | 'sender', hash: string) => {
     const [tag, nonce, extra] = subject.slice(prefix.length).split(' ')
-    return tag === kind && extra === undefined && Boolean(nonce && /^[a-f0-9]{48}$/.test(nonce) && digest(nonce) === hash)
+    return tag === kind && extra === undefined && Boolean(nonce && /^[a-f0-9]{48}$/.test(nonce)
+      && digest(nonce) === hash)
   }
   const smtpHash = row.smtpChallengeHash
   const received = receipts.some(item => matches(item.subject, 'inbound', row.challengeHash))

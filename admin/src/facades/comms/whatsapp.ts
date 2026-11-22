@@ -12,6 +12,7 @@ export const useWhatsAppStatus = (enabled: boolean) => {
 export const whatsAppSignup = {
   start: z.object({ attempt: z.string(), launchUrl: z.string().url() }),
   number: z.object({ proof: z.string(), address: z.string(), needsRegistration: z.boolean() }),
-  result: z.object({ phoneId: z.string().regex(/^\d+$/), businessId: z.string().regex(/^\d+$/), code: z.string().min(1) }),
+  result: z.object({ phoneId: z.string().regex(/^\d+$/), businessId: z.string().regex(/^\d+$/),
+    code: z.string().min(1) }),
   completed: z.object({ endpointId: z.string().uuid() }),
 }

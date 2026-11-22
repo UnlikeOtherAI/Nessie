@@ -95,8 +95,10 @@ const sendCommsMailboxMessage = async (
   const stream = await prisma.commsStream.findFirst({
     where: { id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
       endpoint: { organizationId: input.organizationId, provider: 'email' } },
-    include: { endpoint: { include: { mailboxConnection: true, gmailConnection: { select: { id: true, status: true, teamId: true,
-      ownerUserId: true, providerAccountId: true, externalUserId: true, authorizationRevision: true, grantedScopes: true, disabledCapabilities: true } } } },
+    include: { endpoint: { include: { mailboxConnection: true, gmailConnection: { select: { id: true, status: true,
+      teamId: true,
+      ownerUserId: true, providerAccountId: true, externalUserId: true, authorizationRevision: true,
+        grantedScopes: true, disabledCapabilities: true } } } },
       conversations: { where: { conversationId: input.conversationId },
         select: { conversation: { select: { topic: true } } } } },
   })
@@ -176,11 +178,14 @@ const sendCommsMailboxMessage = async (
   if (google?.providerAccountId && endpoint.monitorUserId && endpoint.audience === 'team') {
     try {
       const outcome = await sendSharedGmailReply(prisma, input, { endpointId: endpoint.id, teamId: endpoint.teamId,
-        connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId, address: endpoint.address,
+        connectionId: google.id, ownerId: google.ownerUserId, subjectId: google.providerAccountId,
+          address: endpoint.address,
         revision: google.authorizationRevision, scopes: google.grantedScopes, blocked: google.disabledCapabilities,
         recipient: stream.customerAddress, title: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
-        ...(input.inReplyToMessageId ? { threadId: stream.externalStreamId } : {}), replyReference: replyingTo?.rfcMessageId ?? undefined,
-        signed: { ...signed, html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html }, agentAuthority: standing }, deps)
+        ...(input.inReplyToMessageId ? { threadId: stream.externalStreamId } : {}),
+          replyReference: replyingTo?.rfcMessageId ?? undefined,
+        signed: { ...signed, html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html },
+          agentAuthority: standing }, deps)
       return { messageId: outcome.id, deliveryState: outcome.deliveryState }
     } catch (error) {
       throw new CommsMailboxReplyError(409, error instanceof ConnectedMailError ? error.code : 'REPLY_UNAVAILABLE',

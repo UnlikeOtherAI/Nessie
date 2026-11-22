@@ -23,7 +23,8 @@ const membership = async (db: Parameters<typeof canShareMailboxInTeam>[0], actor
 }
 const readProof = <T extends z.ZodType>(deps: RouteDeps, value: string, schema: T): z.infer<T> => {
   try {
-    return schema.parse(JSON.parse(openSecret(deps.encryptionKeyRing, value, AT_REST_SECRET_PURPOSE.whatsAppSetupProof)))
+    return schema.parse(JSON.parse(openSecret(deps.encryptionKeyRing, value,
+      AT_REST_SECRET_PURPOSE.whatsAppSetupProof)))
   } catch { throw new WhatsAppSetupError('SETUP_EXPIRED') }
 }
 
@@ -61,7 +62,8 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
     assertScope(await membership(tx, actor), proof)
     const existing = await tx.commsWhatsAppConnection.findUnique({ where: { phoneId: proof.phoneId },
       select: { endpointId: true, businessId: true, subscribedAt: true, setupRetryAt: true,
-        endpoint: { select: { status: true, audience: true, monitorUserId: true, organizationId: true, teamId: true } } } })
+        endpoint: { select: { status: true, audience: true, monitorUserId: true, organizationId: true,
+          teamId: true } } } })
     if (existing) {
       if (existing.businessId !== proof.businessId || existing.endpoint.teamId !== scope.teamId
         || existing.endpoint.organizationId !== scope.organizationId || existing.endpoint.monitorUserId !== scope.userId
@@ -76,7 +78,8 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
     const lease = { setupClaimId: claimed, setupRetryAt: new Date(Date.now() + 120_000) }
     const credential = sealSecret(deps.encryptionKeyRing, proof.token, AT_REST_SECRET_PURPOSE.whatsAppCredential)
     if (existing) {
-      await tx.commsWhatsAppConnection.update({ where: { endpointId: id }, data: { ...lease, tokenCiphertext: credential } })
+      await tx.commsWhatsAppConnection.update({ where: { endpointId: id }, data: { ...lease,
+        tokenCiphertext: credential } })
     } else {
       await tx.commsEndpoint.create({ data: { id, organizationId: scope.organizationId, teamId: scope.teamId,
         provider: 'whatsapp', externalAccountId: proof.phoneId, address: proof.address, label: proof.address, status: 'read_only',
@@ -84,7 +87,8 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
         personalOwnerUserId: input.audience === 'personal' ? scope.userId : null, monitorUserId: scope.userId,
         monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, scope, actor), syncHealthCode: 'catching_up',
         grants: { create: { role: 'manager', userId: scope.userId, grantedByUserId: scope.userId } },
-        whatsAppConnection: { create: { ...lease, businessId: proof.businessId, phoneId: proof.phoneId, tokenCiphertext: credential } },
+        whatsAppConnection: { create: { ...lease, businessId: proof.businessId, phoneId: proof.phoneId,
+          tokenCiphertext: credential } },
       } })
     }
     return { id, active: false }
@@ -102,7 +106,8 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
     await subscribeWhatsAppAccount(graph, proof.businessId, proof.token)
     await deps.prisma.$transaction(async tx => {
       assertScope(await membership(tx, actor), proof)
-      const result = await tx.commsWhatsAppConnection.updateMany({ where: { endpointId: pending.id, setupClaimId: claimed,
+      const result = await tx.commsWhatsAppConnection.updateMany({ where: { endpointId: pending.id,
+        setupClaimId: claimed,
         endpoint: { status: 'read_only', audience: input.audience, monitorUserId: scope.userId } },
         data: { subscribedAt: new Date(), setupRetryAt: null, setupClaimId: null } })
       if (!result.count) throw new WhatsAppSetupError('SETUP_EXPIRED')

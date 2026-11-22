@@ -51,7 +51,8 @@ export const registerWhatsAppSignupFrame = (app: FastifyInstance, deps: RouteDep
   app.get('/api/comms/whatsapp/signup', { config: { public: true } }, async (request, reply) => {
     const origin = (request.query as Record<string, unknown>).origin
     if (typeof origin !== 'string' || !/^https?:\/\/[a-z\d.-]+(?::\d+)?$/i.test(origin) ||
-      !isOriginAllowed({ origin, allowedOrigins: deps.allowedCorsOrigins, mode: deps.config.mode, teamHostBaseDomain: deps.teamHostBaseDomain })
+      !isOriginAllowed({ origin, allowedOrigins: deps.allowedCorsOrigins, mode: deps.config.mode,
+        teamHostBaseDomain: deps.teamHostBaseDomain })
       || !config || !/^\d+$/.test(config.appId) || !/^\d+$/.test(config.whatsAppLoginConfigId ?? '')
       || !/^v\d+\.\d+$/.test(config.graphVersion)) return reply.code(404).send()
     const digest = createHash('sha256').update(frameScript).digest('base64')

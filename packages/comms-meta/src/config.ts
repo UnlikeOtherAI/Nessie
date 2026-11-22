@@ -69,7 +69,8 @@ export const readMetaAppConfig = (env: Record<string, string | undefined>): Meta
       appSecret,
       webhookVerifyToken,
       loginConfigId: read(env, META_ENV.loginConfigId),
-      ...(read(env, META_ENV.whatsAppLoginConfigId) ? { whatsAppLoginConfigId: read(env, META_ENV.whatsAppLoginConfigId)! } : {}),
+      ...(read(env, META_ENV.whatsAppLoginConfigId)
+        ? { whatsAppLoginConfigId: read(env, META_ENV.whatsAppLoginConfigId)! } : {}),
       graphVersion,
       humanAgentTag: read(env, META_ENV.humanAgentTag) === 'true',
     },

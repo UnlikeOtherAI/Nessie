@@ -10,7 +10,8 @@ const number = z.object({ id: z.string().uuid(), endpointId: z.string().uuid(), 
   label: z.string(), address: z.string() })
 const cursor = z.object({ id: z.string().uuid(), at: z.string().datetime() })
 const threads = z.object({ address: z.string(), next: cursor.nullable(), items: z.array(z.object({
-  id: z.string().uuid(), channelId: z.string().uuid(), title: z.string().nullable(), updatedAt: z.string().datetime() })) })
+  id: z.string().uuid(), channelId: z.string().uuid(), title: z.string().nullable(),
+    updatedAt: z.string().datetime() })) })
 
 export const useClientsSmsNumbers = (audience: Audience, enabled = true) => {
   const api = useApiClient()
