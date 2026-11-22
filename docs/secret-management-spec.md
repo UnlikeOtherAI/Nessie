@@ -440,6 +440,13 @@ structural credential syntax (known provider formats, PEM blocks, JWTs,
 credential-bearing connection URLs, and explicit token assignments); it does
 not use an LLM or infer intent from prose.
 
+The path of an `http(s)` URL is a name, however long its segments run: a
+document id, a profile slug or a content hash. The userinfo before `@` and the
+query string and fragment are still scanned, and Slack, Discord and Telegram
+webhooks, whose secret is their path, have their own structural patterns. A
+length rule that treated any 48-character path run as a key refused a
+LinkedIn connections export over one profile slug, and was removed.
+
 The composer scan happens before a chat request, optimistic message, or draft
 write can survive. Every message composer runs it through one hook,
 `admin/src/components/features/channels/useSecretCapture.ts`, and opens the
