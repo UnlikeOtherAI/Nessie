@@ -17,15 +17,26 @@ const once = async (locator) => {
   assert.equal(await locator.count(), 1)
 }
 
-async function visit(page, fixture) {
-  const [response] = await Promise.all([
-    page.waitForResponse(response => response.request().method() === 'GET'
-      && new URL(response.url()).pathname === `/api/threads/${fixture.threadId}/messages`, { timeout: 120_000 }),
+async function visit(page, fixture, adjustHistory) {
+  const history = url => url.pathname === `/api/threads/${fixture.threadId}/messages`
+  let messages
+  // Capture the authenticated response before Chromium can discard its navigation resources.
+  await page.route(history, async route => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch()
+    assert.equal(response.status(), 200)
+    const json = await response.json()
+    if (adjustHistory) adjustHistory(json.data)
+    messages = new Map(json.data.map(message => [message.id, message]))
+    await route.fulfill({ response, json })
+  })
+  await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'GET' && history(new URL(response.url())),
+      { timeout: 120_000 }),
     page.goto(`${ADMIN_URL}/channels/${fixture.channel.id}`, { waitUntil: 'domcontentloaded' }),
   ])
-  assert.equal(response.status(), 200)
-  const { data } = await response.json()
-  return new Map(data.map(message => [message.id, message]))
+  assert.ok(messages, 'the channel loaded its message history')
+  return messages
 }
 
 async function assertMixed(page, fixture, messages, theme) {
@@ -92,48 +103,53 @@ async function assertHistorical(page, fixture) {
   assert.equal(await list.getByRole('listitem').count(), 0)
 }
 
+async function openTranscriptPage(context, fixture, theme, obsoleteReads) {
+  const { page, errors } = await context.newPage()
+  // Keep the matrix local to this reader. The real session still supplies
+  // the actor, selected team and every other preference.
+  await page.route(url => url.pathname === '/api/auth/me', async route => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch()
+    const json = await response.json()
+    json.data.user.preferences = { ...json.data.user.preferences, theme }
+    await route.fulfill({ response, json })
+  })
+  page.on('request', request => {
+    const { pathname } = new URL(request.url())
+    if ([`/api/gmail/drafts/${fixture.draftId}`, `/api/tasks/${fixture.taskId}`].includes(pathname)) {
+      obsoleteReads.push(pathname)
+    }
+  })
+  return { page, errors }
+}
+
 async function exercise(browser, seed, fixture, name, theme) {
   const context = await openViewportContext(browser, { name, token: seed.token })
   try {
-    const { page, errors } = await context.newPage()
-    // Keep the matrix local to this reader. The real session still supplies
-    // the actor, selected team and every other preference.
-    await page.route(url => url.pathname === '/api/auth/me', async route => {
-      if (route.request().method() !== 'GET') return route.continue()
-      const response = await route.fetch()
-      const json = await response.json()
-      json.data.user.preferences = { ...json.data.user.preferences, theme }
-      await route.fulfill({ response, json })
-    })
     const obsoleteReads = []
-    page.on('request', request => {
-      const { pathname } = new URL(request.url())
-      if ([`/api/gmail/drafts/${fixture.draftId}`, `/api/tasks/${fixture.taskId}`].includes(pathname)) {
-        obsoleteReads.push(pathname)
-      }
-    })
+    const allowedPage = await openTranscriptPage(context, fixture, theme, obsoleteReads)
     await fixture.grant()
-    const allowed = await visit(page, fixture)
-    await assertMixed(page, fixture, allowed, theme)
-    await assertHistorical(page, fixture)
-    await once(row(page, fixture.future).getByRole('link', { name: resultTitle }))
-    await once(row(page, fixture.voice).locator('.chat-surface-part').getByText(fixture.voice.content, { exact: true }))
+    const allowed = await visit(allowedPage.page, fixture)
+    await assertMixed(allowedPage.page, fixture, allowed, theme)
+    await assertHistorical(allowedPage.page, fixture)
+    await once(row(allowedPage.page, fixture.future).getByRole('link', { name: resultTitle }))
+    await once(row(allowedPage.page, fixture.voice).locator('.chat-surface-part').getByText(fixture.voice.content, { exact: true }))
 
     // Revoke this reader's private-source membership while keeping the
     // transcript open to them. Also simulate an unknown catalog and a stale voice node.
     await fixture.revoke()
-    await page.route(url => url.pathname === `/api/threads/${fixture.threadId}/messages`, async route => {
-      if (route.request().method() !== 'GET') return route.continue()
-      const response = await route.fetch()
-      const json = await response.json()
-      const future = json.data.find(message => message.id === fixture.future.id)
+    // Reread in the same signed-in context. A request already in flight in the
+    // first tab cannot be mistaken for the new transcript.
+    assert.deepEqual(allowedPage.errors, [])
+    await allowedPage.page.close()
+    const { page, errors } = await openTranscriptPage(context, fixture, theme, obsoleteReads)
+    const denied = await visit(page, fixture, messages => {
+      const future = messages.find(message => message.id === fixture.future.id)
       future.chatSurface.createSurface.catalogId = 'nessie.works:chat/future'
-      const voice = json.data.find(message => message.id === fixture.voice.id)
+      const voice = messages.find(message => message.id === fixture.voice.id)
       assert.ok(voice.chatSurface.createSurface.components.some(node => node.component === 'VoiceCall'))
       voice.metadata.voiceCall = {}
-      await route.fulfill({ response, json })
     })
-    const denied = await visit(page, fixture)
     const withheld = denied.get(fixture.mixed.id)
     assert.equal(withheld.restricted, true)
     assert.equal(withheld.content, '')
