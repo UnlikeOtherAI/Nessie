@@ -1,324 +1,187 @@
-import { createContext, useContext, type ReactNode } from 'react'
-import type { Config, Field, Slot } from '@puckeditor/core'
+import type { ReactNode } from 'react'
+import type { ComponentConfig, Config, CustomFieldRender, Field, Slot } from '@puckeditor/core'
 import {
-  NEWSLETTER_DEFAULT_BAND,
+  NEWSLETTER_BLOCK_TYPES,
+  NEWSLETTER_COLUMN_SIDES,
   NEWSLETTER_DEFAULT_STYLE,
-  NEWSLETTER_EMAIL_METRICS as M,
-  newsletterBandTextColor,
-  newsletterButtonTextColor,
+  newNewsletterBlock,
   newsletterColumnSides,
-  newsletterFontStack,
-  newsletterFooterColor,
+  newsletterColumnsFor,
+  newsletterSlotHolds,
   type NewsletterBlock,
+  type NewsletterBlockPlaceholders,
   type NewsletterBlockType,
+  type NewsletterColumnSide,
   type NewsletterEmailStyle,
+  type NewsletterSlot,
 } from '@nessie/schemas'
 
+import { BLOCK_GROUPS, blocksIn, type BlockGroup } from './block-catalogue'
+import { BLOCK_SETTINGS, CHOICES } from './block-settings'
 import {
   ButtonBlock,
-  ColumnsBlock,
   DividerBlock,
   HeadingBlock,
   LogoBlock,
   PictureBlock,
-  SectionBlock,
   SpacerBlock,
   TextBlock,
-  canvasCss,
-  type CanvasContext,
 } from './canvas-blocks'
+import { CardBlock, ColumnsBlock, SectionBlock } from './canvas-containers'
+import { EmailPage, useCanvas } from './canvas-page'
+import { ElementBlock } from './ElementBlock'
+import { choiceField } from './fields/ChoiceField'
 import { ColorField } from './fields/ColorField'
-import { FontField } from './fields/FontField'
-import { PictureField } from './fields/PictureField'
-import { renderInlineTextMenu, renderTextMenu } from './rich-text-menu'
-import { NewsletterBlockSurface, useNewsletterSurface } from './newsletter-surfaces'
+import { FontField, HeadingFontField } from './fields/FontField'
+import { NewsletterBlockSurface } from './newsletter-surfaces'
+import { settingFields, settleProps, type SettingWords } from './settings-fields'
+
+export { BuilderCanvasProvider, type BuilderCanvas } from './canvas-page'
 
 /**
  * The builder's configuration for Puck: which blocks exist, what each one's
  * settings are, and how the canvas draws it. The data Puck edits with this is
  * the stored document itself (`NewsletterEmailDocumentSchema`), so every prop
- * name and value here is one the contract names.
+ * name and value here is one the contract names. Each block's fields come
+ * from its declared settings (`block-settings.ts`); the first blocks have
+ * React drawings to type into, every other block is drawn by the email's own
+ * renderer (`ElementBlock`).
  */
 
 /** Every word the builder shows, handed in translated. */
 export type BuilderWords = {
-  align: { center: string; label: string; left: string; right: string }
   blocks: Record<NewsletterBlockType, string>
-  button: { label: string; url: string; urlPlaceholder: string }
-  categories: { content: string; layout: string }
-  columns: { equal: string; label: string; thirds: string; wideLeft: string; wideRight: string }
+  categories: Record<BlockGroup, string>
   footer: { because: string; unsubscribe: string; unsubscribeAll: string }
-  heading: { large: string; level: string; small: string; text: string }
-  logo: { size: string }
-  picture: { alt: string; altHelp: string; choose: string; full: string; half: string; link: string; width: string }
-  placeholders: { button: string; heading: string; text: string }
-  section: { background: string }
-  size: { lg: string; md: string; sm: string }
-  spacer: { height: string }
-  style: { accentColor: string; backgroundColor: string; fontFamily: string; textColor: string }
-  text: { body: string }
+  placeholders: NewsletterBlockPlaceholders
+  settings: SettingWords
+  style: Record<keyof NewsletterEmailStyle, string>
 }
 
-/** What the canvas knows beyond the document; set by the builder around Puck. */
-export type BuilderCanvas = CanvasContext & {
-  /** Whether the email has no block yet, and what the canvas says then. */
-  empty: boolean
-  emptyHint: string
-  footer: BuilderWords['footer']
-  postalAddress: string
-}
-
-const CanvasContextValue = createContext<BuilderCanvas | null>(null)
-export const BuilderCanvasProvider = CanvasContextValue.Provider
-
-/** The email's style, for a block whose look follows it: a band's text colour. */
-const EmailStyleValue = createContext<NewsletterEmailStyle>(NEWSLETTER_DEFAULT_STYLE)
-
-const useCanvas = (): BuilderCanvas => {
-  const value = useContext(CanvasContextValue)
-  if (!value) throw new Error('The email canvas is drawn inside the builder.')
-  return value
-}
-
-/** The page and the white card, in the email's own font and colours, and the footer every email carries. */
-const EmailPage = ({ children, style }: { children: ReactNode; style: NewsletterEmailStyle }) => {
-  const canvas = useCanvas()
-  const surface = useNewsletterSurface(null)
-  const footerColor = newsletterFooterColor(style)
-  return (
-    <div ref={surface} style={{
-      ['--nl-accent' as string]: style.accentColor,
-      ['--nl-accent-text' as string]: newsletterButtonTextColor(style.accentColor),
-      background: style.backgroundColor,
-      color: style.textColor,
-      fontFamily: newsletterFontStack(style.fontFamily),
-      minHeight: '100vh',
-      padding: `${M.pagePadding}px 12px`,
-    }}>
-      {/* The admin CSP permits local fonts only. The selected family uses its
-          installed face or the shared category fallback; outbound email keeps
-          its own web-font stylesheet contract. */}
-      <style>{canvasCss()}</style>
-      {/* The card's padding is its rows' own (`canvasCss`), so a band can reach its edges. */}
-      <div className="nl-card"
-        style={{ background: '#ffffff', borderRadius: M.cardRadius, margin: '0 auto', maxWidth: M.width }}>
-        {canvas.empty ? <p className="nl-empty">{canvas.emptyHint}</p> : null}
-        <EmailStyleValue.Provider value={style}>{children}</EmailStyleValue.Provider>
-      </div>
-      <div style={{
-        color: footerColor, fontSize: M.footer.fontSize, lineHeight: M.footer.lineHeight, margin: '0 auto',
-        maxWidth: M.width, padding: `${M.pagePadding}px 16px 0 16px`, textAlign: 'center',
-      }}>
-        <div>{canvas.footer.because}</div>
-        <div>
-          <span style={{ textDecoration: 'underline' }}>{canvas.footer.unsubscribe}</span>
-          {'  ·  '}
-          <span style={{ textDecoration: 'underline' }}>{canvas.footer.unsubscribeAll}</span>
-        </div>
-        {canvas.postalAddress.trim()
-          ? <div style={{ whiteSpace: 'pre-line' }}>{canvas.postalAddress.trim()}</div> : null}
-      </div>
-    </div>
-  )
-}
-
-const Logo = (props: { align: 'center' | 'left' | 'right'; size: 'lg' | 'md' | 'sm' }) =>
-  <LogoBlock {...props} context={useCanvas()} />
-
-const Picture = (props: {
-  align: 'center' | 'left' | 'right'; alt: string; pictureId: string | null; width: 'full' | 'half'
-}) => <PictureBlock {...props} context={useCanvas()} />
-
-const Section = ({ background, children }: { background: string; children: ReactNode }) => (
-  <SectionBlock background={background} textColor={newsletterBandTextColor(useContext(EmailStyleValue), background)}>
-    {children}
-  </SectionBlock>
-)
-
-type PropsOf<Type extends NewsletterBlockType> = Omit<Extract<NewsletterBlock, { type: Type }>['props'], 'id'>
-
-/** Each block's settings, as the contract names them; what a Section or a Columns block holds are places blocks go. */
-type BuilderBlocks = {
-  [Type in Exclude<NewsletterBlockType, 'Columns' | 'Section'>]: PropsOf<Type>
-} & {
-  Columns: Pick<PropsOf<'Columns'>, 'layout'> & { left: Slot; middle: Slot; right: Slot }
-  Section: Pick<PropsOf<'Section'>, 'background'> & { blocks: Slot }
-}
-
+/** Props as Puck hands them to a render: a block's own, its id, and Puck's additions. */
+type RenderProps = { [key: string]: unknown; id: string }
+type Builder = Config<Record<NewsletterBlockType, Record<string, unknown>>, NewsletterEmailStyle>
 /** The builder's configuration: its blocks, under a page whose props are the email's style. */
-export type BuilderConfig = Config<BuilderBlocks, NewsletterEmailStyle>
+export type BuilderConfig = Builder
+
+/** A block's stored props from what Puck renders with: Puck's own additions left out. */
+const storedProps = ({ editMode: _editMode, puck: _puck, ...props }: RenderProps) => props
+const asBlock = (type: NewsletterBlockType, props: RenderProps) =>
+  ({ props: storedProps(props), type }) as NewsletterBlock
+type Of<Type extends NewsletterBlockType> = Extract<NewsletterBlock, { type: Type }>['props']
+const of = <Type extends NewsletterBlockType>(_type: Type, props: RenderProps) => props as unknown as Of<Type>
+const zone = (slot: unknown) => slot as Slot
+
+/** The kinds a place may not hold, as the stored email's one rule says (`newsletterSlotHolds`). */
+const refused = (container: NewsletterSlot['container']): string[] =>
+  NEWSLETTER_BLOCK_TYPES.filter((type) => !newsletterSlotHolds({ container }, type))
+
+const Logo = (props: RenderProps) => <LogoBlock {...of('Logo', props)} context={useCanvas()} />
+const Picture = (props: RenderProps) => <PictureBlock {...of('Picture', props)} context={useCanvas()} />
+const Button = ({ label, url: _url, ...rest }: Of<'Button'>) => <ButtonBlock {...rest} label={label as ReactNode} />
+const Element = ({ props, type }: { props: RenderProps; type: NewsletterBlockType }) =>
+  <ElementBlock block={asBlock(type, props)} context={useCanvas()} />
+
+const SIDES = ['left', 'middle', 'middleRight', 'right'] as const satisfies readonly NewsletterColumnSide[]
+
+/** How each block is drawn: the first blocks by their own React drawing, every other by the email's renderer. */
+const draw = (type: NewsletterBlockType, props: RenderProps): ReactNode => {
+  switch (type) {
+    case 'Logo': return <Logo {...props} />
+    case 'Heading': {
+      const { text, ...rest } = of('Heading', props)
+      return <HeadingBlock {...rest} text={text as ReactNode} />
+    }
+    case 'Text': {
+      const { html, ...rest } = of('Text', props)
+      return <TextBlock {...rest} html={html as ReactNode} />
+    }
+    case 'Picture': return <Picture {...props} />
+    case 'Button': return <Button {...of('Button', props)} />
+    case 'Divider': return <DividerBlock {...of('Divider', props)} />
+    case 'Spacer': return <SpacerBlock height={of('Spacer', props).height} />
+    case 'Section': {
+      const Blocks = zone(props.blocks)
+      return <SectionBlock {...of('Section', props)}><Blocks minEmptyHeight={72} /></SectionBlock>
+    }
+    case 'Card': {
+      const Blocks = zone(props.blocks)
+      return <CardBlock {...of('Card', props)}><Blocks minEmptyHeight={72} /></CardBlock>
+    }
+    case 'Columns': {
+      const settings = of('Columns', props)
+      const columns = Object.fromEntries(newsletterColumnSides(settings.layout).map((side) => {
+        const Zone = zone(props[side])
+        return [side, <Zone key={side} minEmptyHeight={72} />]
+      }))
+      return <ColumnsBlock {...settings} columns={columns} />
+    }
+    default: return <Element props={props} type={type} />
+  }
+}
+
+/** What a block holds is a place blocks go, never a setting. */
+const slotFields = (type: NewsletterBlockType): Record<string, Field> => {
+  if (type === 'Section') return { blocks: { disallow: refused('section'), type: 'slot' } }
+  if (type === 'Card') return { blocks: { disallow: refused('card'), type: 'slot' } }
+  if (type !== 'Columns') return {}
+  return Object.fromEntries(SIDES.map((side) => [side, { disallow: refused('column'), type: 'slot' } satisfies Field]))
+}
+
+/** A fresh block's settings, as the contract makes one: Puck gives it its id. */
+const withoutId = ({ id: _id, ...props }: RenderProps) => props
+const defaultsFor = (type: NewsletterBlockType, words: NewsletterBlockPlaceholders) =>
+  withoutId(newNewsletterBlock(type, words).props as RenderProps)
+
+const componentFor = (type: NewsletterBlockType, words: BuilderWords): ComponentConfig<Record<string, unknown>> => {
+  const settings = BLOCK_SETTINGS[type]
+  const settle = settings.some((setting) => setting.kind === 'pair')
+  return {
+    defaultProps: defaultsFor(type, words.placeholders),
+    fields: { ...settingFields(settings, words.settings), ...slotFields(type) },
+    label: words.blocks[type],
+    render: (props) => <NewsletterBlockSurface id={props.id}>{draw(type, props as RenderProps)}</NewsletterBlockSurface>,
+    ...(type === 'Columns' ? {
+      // Fewer columns keep every block: a column no longer shown hands its blocks to the one before it.
+      resolveData: ({ props }: { props: Record<string, unknown> }) => {
+        const columns = props as unknown as Of<'Columns'>
+        const shown = newsletterColumnSides(columns.layout)
+        const stray = NEWSLETTER_COLUMN_SIDES.some((side) => !shown.includes(side) && (columns[side]?.length ?? 0) > 0)
+        return stray ? { props: { ...props, ...newsletterColumnsFor(columns.layout, columns) } } : { props }
+      },
+    } : settle ? {
+      resolveData: ({ props }: { props: Record<string, unknown> }) => ({ props: settleProps(settings, props) }),
+    } : {}),
+  }
+}
+
+/** The card colour field: the email's white until a colour is chosen. */
+const CardColorField: CustomFieldRender<string | undefined> = (props) =>
+  <ColorField {...props} onChange={props.onChange} value={props.value ?? '#ffffff'} />
 
 export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
-  const align: Field = {
-    label: words.align.label,
-    options: [
-      { label: words.align.left, value: 'left' },
-      { label: words.align.center, value: 'center' },
-      { label: words.align.right, value: 'right' },
-    ],
-    type: 'radio',
-  }
-  const size = (label: string): Field => ({
-    label,
-    options: [
-      { label: words.size.sm, value: 'sm' },
-      { label: words.size.md, value: 'md' },
-      { label: words.size.lg, value: 'lg' },
-    ],
-    type: 'radio',
-  })
   const colour = (label: string): Field => ({ label, render: ColorField, type: 'custom' })
+  const shapes = choiceField(CHOICES.buttonShape
+    .map((value) => ({ label: words.settings.choice('buttonShape', value), value })), 'rounded')
   return {
-    categories: {
-      content: { components: ['Heading', 'Text', 'Picture', 'Button', 'Logo'], title: words.categories.content },
-      layout: { components: ['Section', 'Columns', 'Divider', 'Spacer'], title: words.categories.layout },
-    },
-    components: {
-      Button: {
-        defaultProps: { align: 'center', label: words.placeholders.button, url: '' },
-        fields: {
-          label: { contentEditable: true, label: words.button.label, type: 'text' },
-          url: { label: words.button.url, placeholder: words.button.urlPlaceholder, type: 'text' },
-          align,
-        },
-        label: words.blocks.Button,
-        render: ({ align: at, id, label }) => <NewsletterBlockSurface id={id}>
-          <ButtonBlock align={at} label={label} />
-        </NewsletterBlockSurface>,
-      },
-      Columns: {
-        defaultProps: { layout: 'equal', left: [], middle: [], right: [] },
-        fields: {
-          layout: {
-            label: words.columns.label,
-            options: [
-              { label: words.columns.equal, value: 'equal' },
-              { label: words.columns.wideLeft, value: 'wideLeft' },
-              { label: words.columns.wideRight, value: 'wideRight' },
-              { label: words.columns.thirds, value: 'thirds' },
-            ],
-            type: 'radio',
-          },
-          // A column holds single blocks: never Columns, never a band.
-          left: { disallow: ['Columns', 'Section'], type: 'slot' },
-          middle: { disallow: ['Columns', 'Section'], type: 'slot' },
-          right: { disallow: ['Columns', 'Section'], type: 'slot' },
-        },
-        label: words.blocks.Columns,
-        render: ({ id, layout, left, middle, right }) => {
-          const zones = { left, middle, right }
-          return (
-            <NewsletterBlockSurface id={id}><ColumnsBlock
-              columns={newsletterColumnSides(layout).map((side) => {
-                const Zone = zones[side]
-                return <Zone key={side} minEmptyHeight={72} />
-              })}
-              layout={layout}
-            /></NewsletterBlockSurface>
-          )
-        },
-        // Three columns falling to two keep the middle's blocks, after the left's (`updateNewsletterBlock`).
-        resolveData: ({ props }) => (props.layout === 'thirds' || props.middle.length === 0 ? { props }
-          : { props: { ...props, left: [...props.left, ...props.middle], middle: [] } }),
-      },
-      Section: {
-        defaultProps: { background: NEWSLETTER_DEFAULT_BAND, blocks: [] },
-        fields: {
-          background: colour(words.section.background),
-          // A band sits in the email itself; it holds blocks and Columns, never another band.
-          blocks: { disallow: ['Section'], type: 'slot' },
-        },
-        label: words.blocks.Section,
-        render: ({ background, blocks: Blocks, id }) => (
-          <NewsletterBlockSurface id={id}>
-            <Section background={background}><Blocks minEmptyHeight={72} /></Section>
-          </NewsletterBlockSurface>
-        ),
-      },
-      Divider: { fields: {}, label: words.blocks.Divider, render: ({ id }) =>
-        <NewsletterBlockSurface id={id}><DividerBlock /></NewsletterBlockSurface> },
-      Heading: {
-        defaultProps: { align: 'left', level: 'h1', text: words.placeholders.heading },
-        fields: {
-          text: { contentEditable: true, label: words.heading.text, type: 'text' },
-          level: {
-            label: words.heading.level,
-            options: [{ label: words.heading.large, value: 'h1' }, { label: words.heading.small, value: 'h2' }],
-            type: 'radio',
-          },
-          align,
-        },
-        label: words.blocks.Heading,
-        render: ({ align: at, id, level, text }) => <NewsletterBlockSurface id={id}>
-          <HeadingBlock align={at} level={level} text={text} />
-        </NewsletterBlockSurface>,
-      },
-      Logo: {
-        defaultProps: { align: 'left', size: 'md' },
-        fields: { size: size(words.logo.size), align },
-        label: words.blocks.Logo,
-        render: ({ align: at, id, size: logoSize }) => <NewsletterBlockSurface id={id}>
-          <Logo align={at} size={logoSize} />
-        </NewsletterBlockSurface>,
-      },
-      Picture: {
-        defaultProps: { align: 'center', alt: '', link: '', pictureId: null, width: 'full' },
-        fields: {
-          pictureId: { label: words.picture.choose, render: PictureField, type: 'custom' },
-          alt: { label: words.picture.alt, placeholder: words.picture.altHelp, type: 'text' },
-          link: { label: words.picture.link, placeholder: words.button.urlPlaceholder, type: 'text' },
-          width: {
-            label: words.picture.width,
-            options: [{ label: words.picture.full, value: 'full' }, { label: words.picture.half, value: 'half' }],
-            type: 'radio',
-          },
-          align,
-        },
-        label: words.blocks.Picture,
-        render: ({ align: at, alt, id, pictureId, width }) => (
-          <NewsletterBlockSurface id={id}>
-            <Picture align={at} alt={alt} pictureId={pictureId} width={width} />
-          </NewsletterBlockSurface>
-        ),
-      },
-      Spacer: {
-        defaultProps: { height: 'md' },
-        fields: { height: size(words.spacer.height) },
-        label: words.blocks.Spacer,
-        render: ({ height, id }) => <NewsletterBlockSurface id={id}>
-          <SpacerBlock height={height} />
-        </NewsletterBlockSurface>,
-      },
-      Text: {
-        defaultProps: { html: `<p>${words.placeholders.text}</p>` },
-        fields: {
-          html: {
-            contentEditable: true,
-            label: words.text.body,
-            // Only what `NEWSLETTER_RICH_TEXT` keeps: the server drops anything else on save.
-            options: { code: false, codeBlock: false, heading: false, horizontalRule: false },
-            renderInlineMenu: renderInlineTextMenu,
-            renderMenu: renderTextMenu,
-            type: 'richtext',
-          },
-        },
-        label: words.blocks.Text,
-        render: ({ html, id }) => <NewsletterBlockSurface id={id}>
-          <TextBlock html={html} />
-        </NewsletterBlockSurface>,
-      },
-    },
+    categories: Object.fromEntries(BLOCK_GROUPS.map((group) => [group, {
+      components: blocksIn(group), title: words.categories[group],
+    }])) as Builder['categories'],
+    components: Object.fromEntries(NEWSLETTER_BLOCK_TYPES.map((type) =>
+      [type, componentFor(type, words)])) as Builder['components'],
     root: {
       defaultProps: { ...NEWSLETTER_DEFAULT_STYLE },
       fields: {
         fontFamily: { label: words.style.fontFamily, render: FontField, type: 'custom' },
+        headingFontFamily: { label: words.style.headingFontFamily, render: HeadingFontField, type: 'custom' },
         accentColor: colour(words.style.accentColor),
         textColor: colour(words.style.textColor),
+        cardColor: { label: words.style.cardColor, render: CardColorField, type: 'custom' },
         backgroundColor: colour(words.style.backgroundColor),
+        buttonShape: { label: words.style.buttonShape, render: shapes, type: 'custom' },
       },
-      render: ({ accentColor, backgroundColor, children, fontFamily, textColor }) => (
-        <EmailPage style={{ accentColor, backgroundColor, fontFamily, textColor }}>{children}</EmailPage>
-      ),
+      render: ({ children, editMode: _editMode, puck: _puck, ...style }) =>
+        <EmailPage style={style as NewsletterEmailStyle}>{children}</EmailPage>,
     },
   }
 }

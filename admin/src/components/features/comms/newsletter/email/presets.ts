@@ -11,6 +11,8 @@ import {
   type NewsletterLeafBlock,
 } from '@nessie/schemas'
 
+import { newsletterPlaceholders } from './placeholders'
+
 /**
  * Nessie's starting points. Each is a whole email a small business sends —
  * an announcement, an invitation, a product update, a monthly digest, a plain
@@ -134,11 +136,7 @@ export const useNewsletterPresets = (): NewsletterPreset[] => {
     const copy = Object.fromEntries(PRESET_IDS.map((id) => [
       id, Object.fromEntries(PRESET_WORDS[id].map((word) => [word, t(`templates.copy.${id}.${word}`)])),
     ])) as PresetCopy
-    const placeholders = {
-      button: t('builder.placeholders.button'),
-      heading: t('builder.placeholders.heading'),
-      text: t('builder.placeholders.text'),
-    }
+    const placeholders = newsletterPlaceholders(t)
     return PRESET_IDS.map((id) => ({
       content: presetDocument(id, copy, placeholders), id, name: t(`templates.names.${id}`),
     }))

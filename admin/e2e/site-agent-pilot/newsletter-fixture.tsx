@@ -13,13 +13,16 @@ import { NewsletterEditor } from '../../src/components/features/comms/newsletter
 import { BuilderCanvasProvider } from '../../src/components/features/comms/newsletter/builder/builder-config'
 import { useBuilderSave } from '../../src/components/features/comms/newsletter/builder/useBuilderSave'
 import { useBuilderWords } from '../../src/components/features/comms/newsletter/builder/useBuilderWords'
+import { canvasRenderContext } from '../../src/components/features/comms/newsletter/builder/canvas-render'
 
 await initializeLocalization()
 const identity = { apiOrigin: location.origin, userId: '78000000-0000-4000-8000-000000000051',
   organizationId: '78000000-0000-4000-8000-000000000052', teamId: '78000000-0000-4000-8000-000000000053' }
 activateTeamContent(identity)
 const campaignId = '78000000-0000-4000-8000-000000000054'
-const placeholders = { heading: 'Newsletter practice', text: 'A visible paragraph to edit.', button: 'Read more' }
+const placeholders = { heading: 'Newsletter practice', text: 'A visible paragraph to edit.', button: 'Read more',
+  answer: 'An answer', caption: 'A caption', label: 'A label', month: 'May', name: 'A name', question: 'A question?',
+  role: 'A role' }
 const partial = newNewsletterBlock('Text', placeholders)
 if (partial.type === 'Text') partial.props.html = '<p>Partially visible paragraph.</p>'
   + Array.from({ length: 40 }, (_, index) => `<p>Line ${index + 1}.</p>`).join('')
@@ -31,6 +34,8 @@ const initial: NewsletterEmailDocument = { ...emptyNewsletterDocument(), content
   ...Array.from({ length: 24 }, () => newNewsletterBlock('Spacer', placeholders)),
   newNewsletterBlock('Heading', { ...placeholders, heading: 'OFFSCREEN_NEWSLETTER_SENTINEL' }),
 ] }
+const canvasRender = canvasRenderContext({ assetOrigin: location.origin, language: 'en-GB', logoUrl: null,
+  noPicture: 'Choose a picture', pictureUrl: () => null, postalAddress: '', teamName: 'Practice team' })
 let content = initial
 let persisted = initial
 let revision = 3
@@ -83,7 +88,7 @@ const Fixture = () => {
     </header>
     <BuilderCanvasProvider value={{ empty: false, emptyHint: 'Add content', footer: words.footer,
       labels: { noPicture: 'Choose a picture' }, logoUrl: null, pictureUrl: () => null,
-      postalAddress: '', teamName: 'Practice team' }}>
+      postalAddress: '', render: canvasRender, teamName: 'Practice team' }}>
       <NewsletterEditor canEdit={editable && save.state !== 'conflict'} content={initial} dictionary={dictionary}
         key={current} onChange={(next) => { content = next; save.change(next) }} saveState={save.state} words={words}>
         <div className="flex h-full min-h-0 flex-1">
