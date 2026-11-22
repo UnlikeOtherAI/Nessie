@@ -2,23 +2,42 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "A channel is an address your customers write to: a chat bubble on your website, your Facebook Page or Instagram account, a shared email address or a mobile number. Connect it once and its messages arrive in the Clients inbox, where your team and the agents you put on the channel answer them."
+      "A channel is an address your customers write to: a chat bubble on your website, your Facebook Page or Instagram account, an email address, a mobile number or a WhatsApp Business number. Connect it once, for yourself or for your team, and its messages arrive in the Clients inbox, where you, your team and the agents you put on the channel answer them."
     ]
   },
   "where": {
     "title": "Where to find it",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Channels</strong> lists every channel, with <strong>Add channel</strong> at the top.",
-      "In the Clients menu, each channel has its own row under <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "In the Clients menu, each channel has its own row under <strong>Inbox</strong> › <strong>Accounts</strong>, and your personal channels are marked <strong>Only you</strong>. The + beside <strong>Inbox</strong> also opens <strong>Add channel</strong>.",
       "Mobile numbers are under <strong>Admin</strong> › <strong>Phone numbers</strong>, and shared email addresses under <strong>Admin</strong> › <strong>Email addresses</strong>. Open your own address under Email addresses to manage its settings. Only organization owners and admins can manage team email addresses and phone numbers."
     ]
   },
   "before": {
     "title": "Before you start",
     "items": [
-      "Team members can add an email channel for an address they control. Other channel types require an organization owner or admin.",
+      "Anyone in the team can add a website chat, an email address, a mobile number or a WhatsApp number. Facebook and Instagram need an organization owner or admin.",
       "For Facebook and Instagram: a Facebook Page you manage with the Messaging task, and, for Instagram, a professional account linked to that Page.",
-      "For email: a shared team address connected under <strong>Admin</strong> › <strong>Email addresses</strong>."
+      "For email: an address you can sign in to. Organization owners and admins can also add a team mailbox connected under <strong>Admin</strong> › <strong>Email addresses</strong>.",
+      "For a mobile number: a number an organization owner or admin has added under <strong>Admin</strong> › <strong>Phone numbers</strong>, for you or for your team.",
+      "For WhatsApp: a WhatsApp Business number you can verify when you sign in with Meta."
+    ]
+  },
+  "audience": {
+    "title": "Personal or team",
+    "text": [
+      "When you add an email address, a mobile number or a WhatsApp number, Nessie asks <strong>Who can use this channel?</strong> Choose before you connect it."
+    ],
+    "items": [
+      "<strong>Personal</strong>, selected to start with: only you can read and reply. The channel is marked <strong>Only you</strong>.",
+      "<strong>Team</strong>: everyone in your team can read and reply, whoever the conversation is assigned to. Assigning a conversation says who is handling it."
+    ],
+    "after": [
+      "Press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name. For WhatsApp, the button is <strong>Connect</strong>.",
+      "Nobody else can open your personal channel: not the person a conversation is assigned to, and not an organization owner or admin. Only you manage it.",
+      "A team channel is managed by the person who connected it and by organization owners and admins in the team. They can reconnect or disconnect it and choose its agents. Disconnecting stops new messages, and what the team already has stays with the team.",
+      "Website chats, Facebook and Instagram are always the team's. On them, and on a team mailbox added from <strong>Admin</strong> › <strong>Email addresses</strong>, the people under <strong>Who can answer</strong> reply.",
+      "You can share a personal channel with the team later. A team channel cannot become personal. See <share>Share a channel with your team</share>."
     ]
   },
   "websiteChat": {
@@ -58,23 +77,78 @@
     ]
   },
   "email": {
-    "title": "Answer a shared email address",
+    "title": "Connect an email address",
     "steps": [
-      "In Add channel, choose Email and connect an address you control. For Gmail, use an app password. People can read the new channel only after you give them access.",
-      "In <strong>Add channel</strong>, press <strong>Choose mailbox</strong> on <strong>Email</strong>, pick the team's mailbox and press <strong>Add mailbox</strong>. Everyone on the team can then read its shared messages.",
-      "The channel starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>.",
-      "Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access."
+      "In <strong>Add channel</strong>, press <strong>Add email address</strong> on <strong>Email</strong>.",
+      "Under <strong>Who can use this channel?</strong>, choose <strong>Personal</strong> or <strong>Team</strong>, then press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name.",
+      "In <strong>Connect email</strong>, enter the address and press <strong>Continue</strong>. A Gmail or Google Workspace address opens Google sign-in, and choosing Google opens it without an address. For any other address, Nessie looks up its secure settings and asks for your password.",
+      "For a team channel, the address's settings then open on <strong>Share with</strong> and your team's name. Finish there, as described in <share>Share a channel with your team</share>."
     ],
     "after": [
       "On email, an agent prepares replies and a person always presses Send.",
-      "In Connect email, choose Google to open Google sign-in without entering an address. For Gmail or a detected Google Workspace address, Continue also opens Google sign-in."
+      "If there are team mailboxes you can add, choosing <strong>Team</strong> lists them under <strong>Mailbox</strong>. Pick one and press <strong>Add mailbox</strong>, or press <strong>Add email address</strong> to connect a new one.",
+      "A team mailbox added that way starts as <strong>Read only</strong>. When nothing else answers from that address any more, fill in <strong>Start sending from Nessie</strong> and press <strong>Activate sending</strong>. Under <strong>Reads incoming mail as</strong>, choose someone who stays on the team; Nessie reads the mailbox with their access.",
+      "An address you share with the team can send replies straight away."
     ]
   },
   "sms": {
     "title": "Add a mobile number",
     "text": [
       "An organization owner or admin adds a number under <strong>Admin</strong> › <strong>Phone numbers</strong> › <strong>Add number</strong>: choose the business and country, send the country's application and wait for approval, then choose a number and pay for it monthly. Choose the team that uses it, and under <strong>Where should incoming texts go?</strong> pick <strong>Clients inbox</strong> or an agent.",
-      "Texts are paid from the team's prepaid credits. Your server must have text messaging set up; if it does not, the page says so."
+      "Anyone who may use a number then connects it in Clients."
+    ],
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>SMS</strong>.",
+      "Under <strong>Who can use this channel?</strong>, choose <strong>Personal</strong> for a number given to you, or <strong>Team</strong> for one of the team's numbers.",
+      "Pick it under <strong>Number</strong> and press <strong>Connect for me</strong> or <strong>Connect for</strong> and your team's name."
+    ],
+    "after": [
+      "Only numbers you may use are listed. When there are none, the dialog says that an organization owner or admin adds phone numbers in <strong>Admin</strong> › <strong>Phone numbers</strong>.",
+      "A personal number opens a list of its conversations, marked <strong>Only you</strong>.",
+      "Texts on a team number are paid from the team's prepaid credits. Your server must have text messaging set up; if it does not, the dialog says so."
+    ]
+  },
+  "whatsapp": {
+    "title": "Connect WhatsApp",
+    "text": [
+      "Answer customers who message your WhatsApp Business number. You sign in with Meta, and Nessie checks the number before any message arrives."
+    ],
+    "steps": [
+      "In <strong>Add channel</strong>, press <strong>Connect</strong> on <strong>WhatsApp</strong>.",
+      "Press <strong>Continue with Meta</strong> and follow Meta's steps to choose your business and number.",
+      "Back in Nessie, check the number. It shows as <strong>Number ending in</strong> and its last four digits.",
+      "If Meta needs the number registered, Nessie asks for its six-digit <strong>WhatsApp PIN</strong>. If the number has no PIN yet, choose one now.",
+      "Under <strong>Who can use this channel?</strong>, choose <strong>Personal</strong> or <strong>Team</strong> and press <strong>Connect</strong>."
+    ],
+    "after": [
+      "The channel opens, and new messages to the number arrive in the Inbox.",
+      "If the PIN does not match, Nessie says so and offers <strong>Open WhatsApp Manager</strong>, where you can reset it.",
+      "If Nessie says <strong>Finishing setup</strong>, press <strong>Retry</strong>. Replies stay off until Meta confirms the number.",
+      "The Meta sign-in lasts 15 minutes. After that, sign in with Meta again.",
+      "You can reply within 24 hours of the customer's last message, in text of up to 4,096 characters. After that, your draft stays in the reply box, but <strong>Send</strong> is off until the customer writes again.",
+      "Photos, voice messages, videos and files that customers send are kept with their message. Replies are text only.",
+      "Nessie never sends a reply twice. If WhatsApp does not confirm that a reply arrived, the message shows <strong>Delivery unconfirmed</strong>.",
+      "Agents work only on a WhatsApp number connected as <strong>Team</strong>."
+    ]
+  },
+  "share": {
+    "title": "Share a channel with your team",
+    "text": [
+      "A personal email address, mobile number or WhatsApp number can become the team's. Sharing works one way: the channel cannot be made personal again."
+    ],
+    "steps": [
+      "Open the channel. For an email address, open its menu under <strong>Inbox</strong> › <strong>Accounts</strong> and choose <strong>Open mailbox settings</strong>, or open it from <strong>Your settings</strong> › <strong>Connected accounts</strong>. For a mobile or WhatsApp number, open it under <strong>Inbox</strong> › <strong>Accounts</strong>.",
+      "Press <strong>Share with</strong> and your team's name.",
+      "Read what the team will get: earlier and future messages, their files and contacts, and the right to reply. Your earlier private notes, drafts and approvals stay with you.",
+      "Press <strong>Share with</strong> and your team's name again to confirm. <strong>Cancel</strong> or <strong>Back</strong> keeps the channel personal."
+    ],
+    "after": [
+      "For Gmail, Nessie may first ask you to press <strong>Continue with Google</strong> to allow reading and sending mail. The team channel then works through your Google connection. Your labels, conversations with agents, Drive and Calendar stay private.",
+      "For any other email address, enter the <strong>Password for the team connection</strong> and press <strong>Send verification emails</strong>. Nessie sends one message to the address and one from it. When both have arrived, press <strong>Check delivery</strong>, then <strong>Share with</strong> and your team's name.",
+      "Sharing a mailbox turns off your private incoming actions on it.",
+      "Sharing a mobile number shares its texts with outside senders and your assistant's replies to them, including any free times it offered. Your own conversations with your assistant stay private. From then on the team pays for replies, so it needs prepaid credits and a team agent that answers the number. If either is missing, the dialog asks you to set them up in <strong>Admin</strong> › <strong>Phone numbers</strong>.",
+      "If your team already has a channel for that email address, the dialog offers <strong>Open team channel</strong> instead, and your own copy stays private.",
+      "If a reply is still being sent, wait until its status updates, then share."
     ]
   },
   "agents": {
@@ -142,17 +216,25 @@
       {
         "term": "Reads only",
         "meaning": "The agent reads the channel’s conversations, its Outbox messages and its outreach. It never answers, drafts or prepares messages."
+      },
+      {
+        "term": "Only you",
+        "meaning": "A personal channel. Only the person who connected it can read and reply."
+      },
+      {
+        "term": "Finishing setup",
+        "meaning": "Meta has not yet confirmed a new WhatsApp number. Replies stay off until it does. Press <strong>Retry</strong> to check again."
       }
     ]
   },
   "good": {
     "title": "Good to know",
     "items": [
-      "WhatsApp is not available as a Clients channel yet.",
-      "Facebook and Instagram allow a reply within 24 hours of the customer's last message.",
+      "A WhatsApp number you connect here is for conversations. It is not offered for Outreach templates under <strong>Submit for approval</strong>.",
+      "Facebook, Instagram and WhatsApp allow a reply within 24 hours of the customer's last message.",
       "A website chat agent reads only the folders you chose, whatever else it may see elsewhere.",
       "An agent sends at most 8 automatic replies an hour and 30 a day to one conversation.",
-      "Mailboxes you connect as yourself, with <strong>Connect a mailbox</strong> under <strong>Mailboxes</strong>, are your own mail. They are not a team channel. If the list is empty, choose <strong>Connect your first mailbox</strong>."
+      "An email address you connect as <strong>Personal</strong> stays your own mail, marked <strong>Only you</strong>. It becomes a team channel only if you share it."
     ]
   }
 }
