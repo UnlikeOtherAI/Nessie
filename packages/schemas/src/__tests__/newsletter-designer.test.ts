@@ -180,7 +180,7 @@ test('email_insert_block refuses what the email cannot hold, saying what it can'
   assert.equal(refused('email_insert_block', { block: { type: 'Divider' }, before: 'cta', after: 'title' }), 'Name one place: before, after or into.')
   // A model cannot write a Columns block inside one, a kind that does not exist, or a setting of another kind.
   assert.match(refused('email_insert_block', { block: { type: 'Columns', left: [{ type: 'Columns' }] } }), /block/)
-  assert.match(refused('email_insert_block', { block: { type: 'Video', url: 'https://x.example' } }), /block/)
+  assert.match(refused('email_insert_block', { block: { type: 'Marquee', url: 'https://x.example' } }), /block/)
   assert.match(refused('email_insert_block', { block: { type: 'Heading', text: 'Hi', url: 'https://x.example' } }), /block/)
   assert.match(refused('email_insert_block', { block: { type: 'Button', label: 'Go', url: 'javascript:alert(1)' } }), /A link starts with https/)
   // A picture is one the team listed, never an id the model made up.
