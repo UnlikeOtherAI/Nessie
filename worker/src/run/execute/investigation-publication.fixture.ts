@@ -10,13 +10,18 @@ import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies } from './types.js'
 
 const id = (n: number) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
-const person = id(1), org = id(2), team = id(3), room = id(4), thread = id(5), run = id(6)
-const original = id(7), steer = id(8), sourceId = id(9)
+const steer = id(8), sourceId = id(9)
 export const snippet = 'Selected evidence visible only to the original reader'
 
-export const investigationFixture = () => {
-  const context = makeContext('Fin')
-  Object.assign(context.channel, { id: room, organizationId: org, teamId: team })
+export const investigationFixture = (ids?: {
+  agentId: string; userId: string; organizationId: string; teamId: string; channelId: string;
+  threadId: string; runId: string; messageId: string; projectId: string
+}) => {
+  const person = ids?.userId ?? id(1), org = ids?.organizationId ?? id(2), team = ids?.teamId ?? id(3)
+  const room = ids?.channelId ?? id(4), thread = ids?.threadId ?? id(5), run = ids?.runId ?? id(6)
+  const original = ids?.messageId ?? id(7)
+  const context = makeContext('Fin', ids?.agentId)
+  Object.assign(context.channel, { id: room, organizationId: org, teamId: team, projectId: ids?.projectId ?? 'p' })
   Object.assign(context.run, { id: run, threadId: thread })
   context.replyRootMessageId = sourceId
   const payload = { messageId: original, actorContext: {
@@ -41,6 +46,7 @@ export const investigationFixture = () => {
   const claims: { payload: unknown }[] = []
   const access = { readable: true }
   const prisma = {
+    run: { findUnique: async () => null },
     message: {
       findFirst: async ({ where }: { where: { id: string } }) =>
         where.id === sourceId ? source : [first, followup].find(q => q.id === where.id) ?? null,

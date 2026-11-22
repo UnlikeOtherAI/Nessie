@@ -1,4 +1,6 @@
 import { mergeInvestigationCitations } from './investigation-receipts.js'
+import { investigationsForRun } from './context-investigations.js'
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
 import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { readContextView } from './context-state-store.js'
@@ -309,6 +311,7 @@ export const prepareRunExecution = async (
     if (!prior) checkpoint = null
     else {
       try {
+        await admitNarrativeInvestigations(deps, payload, context, investigationsForRun(prior))
         await authorizeContextSources(deps, payload, context, prior.sourceReceipts)
         for (const receipt of prior.sourceReceipts) for (const version of receipt.versions) {
           context.consumedSources.recordAdmittedVersion?.(version)

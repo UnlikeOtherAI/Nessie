@@ -8,8 +8,8 @@ type CheckpointRow = { id: string; generation: number; reason: string; note: str
   sources: unknown; consumedByRunId: string | null }
 
 /** Real chart resolution, room grant and dataset loader against local storage and in-memory Prisma rows. */
-export const narrativeFixture = async (t: TestContext) => {
-  const h = investigationFixture()
+export const narrativeFixture = async (t: TestContext, ids?: Parameters<typeof investigationFixture>[0]) => {
+  const h = investigationFixture(ids)
   const { context, deps, payload, source, first, followup } = h
   const root = await mkdtemp(join(tmpdir(), 'nessie-narrative-chart-'))
   const previous = process.env.NESSIE_STORAGE_LOCAL_PATH
