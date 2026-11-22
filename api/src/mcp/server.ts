@@ -28,6 +28,7 @@ import { clientsTemplateTools } from './tools/clients-templates.js'
 import { clientsServiceTools } from './tools/clients-services.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
+import { documentSharingTools } from './tools/document-sharing.js'
 import { documentFileTools } from './tools/document-files.js'
 import { documentPackageTools } from './tools/document-packages.js'
 import { labelTools } from './tools/labels.js'
@@ -72,6 +73,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...labelTools(),
   ...taskTypeTools(),
   ...documentTools(),
+  ...documentSharingTools(),
   ...documentFileTools(),
   ...documentPackageTools(),
   ...documentPublishTools(),
