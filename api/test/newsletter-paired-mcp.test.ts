@@ -9,17 +9,25 @@ import type { AgentAccessScope } from '@prisma/client'
 import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
 import { createNewsletterRouteContext } from '../src/routes/comms/newsletter-context.js'
 import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
+import { registerSavedReplyImportRoute } from '../src/routes/comms/saved-reply-import.js'
+import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
+import { registerKnowledgePageReadRoutes } from '../src/routes/knowledge-page-reads.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import {
+  runKnowledgeInferenceRequestContext, withKnowledgeInferenceActorContext,
+} from '../src/services/knowledge-inference-origin.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { withSmtp } from '../../worker/test/db/clients-email-smtp-fixture.js'
 import { sendNewsletterBatch } from '../../worker/src/control/newsletter/send-batch.js'
 import { API_ORIGIN, AUTH_SECRET, newsletterWorld, picturesFolder, PNG, ROOT, type NewsletterWorld } from './newsletter-fixture.js'
+import { actorFor } from './comms-contacts-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const connect = async (f: NewsletterWorld) => {
   const { app, deps, options, prisma, seed } = f
+  app.addHook('onRequest', (_request, _reply, done) => runKnowledgeInferenceRequestContext(done))
   app.addHook('preHandler', async (request, reply) => {
     if (!request.routeOptions.config.agentCredential) return
     const token = request.headers.authorization?.replace(/^Bearer /, '') ?? ''
@@ -40,7 +48,7 @@ const connect = async (f: NewsletterWorld) => {
       projectId: team.projectId, label: 'Newsletter TCP fixture', scopes })
   }
   const [full, limited, foreign] = await Promise.all([
-    issue(['clients_read', 'clients_write', 'clients_send']),
+    issue(['clients_read', 'clients_write', 'clients_send', 'documents_write']),
     issue(['boards_read']),
     issue(['clients_read', 'clients_write', 'clients_send'], seed.outsider.id, seed.teamB),
   ])
@@ -52,7 +60,7 @@ const connect = async (f: NewsletterWorld) => {
         'content-type': 'application/json', 'mcp-protocol-version': '2025-06-18', connection: 'close',
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call',
-        params: { name: `nessie_newsletter_${tool}`, arguments: args } }),
+        params: { name: tool, arguments: args } }),
       signal: AbortSignal.timeout(15_000),
     })
     const raw = await response.text()
@@ -66,16 +74,74 @@ const connect = async (f: NewsletterWorld) => {
     return payload
   }
   const checked = new Set<string>()
-  const call = async (tool: string, args: Record<string, unknown> = {}) => {
+  const callTool = async (tool: string, args: Record<string, unknown> = {}) => {
     if (!checked.has(tool)) {
       const refused = await requestTool(tool, args, limited)
-      assert.match(refused.scope ?? '', /^clients_(read|write|send)$/, JSON.stringify(refused))
+      assert.match(refused.scope ?? '', /^(clients_(read|write|send)|documents_write)$/, JSON.stringify(refused))
       checked.add(tool)
     }
     return requestTool(tool, args, full)
   }
-  return { call, acrossTeam: (tool: string, args: Record<string, unknown>) => requestTool(tool, args, foreign) }
+  return {
+    callTool,
+    call: (tool: string, args?: Record<string, unknown>) => callTool(`nessie_newsletter_${tool}`, args),
+    acrossTeam: (tool: string, args: Record<string, unknown>) =>
+      requestTool(`nessie_newsletter_${tool}`, args, foreign),
+  }
 }
+
+dbTest('paired uploads and saved reply imports use the real Documents and Clients writers over HTTP', async (t) => {
+  const f = await newsletterWorld(t)
+  const knowledge = createKnowledgeAccess(f.deps)
+  registerSavedReplyImportRoute(f.app, f.deps, knowledge)
+  registerKnowledgePageReadRoutes(f.app, f.deps, knowledge)
+  const { call, callTool } = await connect(f)
+  await seedDefaultPolicies(f.prisma, f.seed.organizationId, f.seed.manager.id)
+  const { folder, project, space } = await picturesFolder(f)
+  await f.prisma.projectMember.createMany({ data: [{ projectId: project.id, userId: f.seed.manager.id }],
+    skipDuplicates: true })
+  const settings = await call('settings_update', {
+    patch: { picturesFolder: { pageId: folder.id, spaceId: space.id } },
+  })
+  assert.equal(settings.picturesFolder.pageId, folder.id)
+  const upload = { spaceId: space.id, parentPageId: folder.id, filename: 'newsletter-fixture.png',
+    mime: 'image/png', contentBase64: PNG.toString('base64') }
+  const picture = await callTool('nessie_doc_file_create', upload)
+  assert.equal(picture.parentPageId, folder.id, JSON.stringify(picture))
+  assert.equal((await callTool('nessie_doc_file_create', { ...upload, spaceId: randomUUID() })).code,
+    'KNOWLEDGE_SPACE_NOT_FOUND')
+  const pictures = await call('pictures_list')
+  assert.ok(pictures.pictures.some((entry: { id: string }) => entry.id === picture.pageId), JSON.stringify(pictures))
+  const file = await f.get(`/api/knowledge-base/pages/${picture.pageId}`)
+  assert.equal(file.statusCode, 200, file.body)
+  assert.equal(file.json().data.latestVersion.attachmentId, picture.attachmentId)
+
+  const tool = 'nessie_clients_saved_reply_import'
+  const row = { sourceId: 'fixture-reply', title: 'Fixture reply', body: 'Original reply.', topic: 'support' }
+  const input = { spaceId: space.id, exportJson: JSON.stringify([row]) }
+  const firstImports = await Promise.all([callTool(tool, input), callTool(tool, input)])
+  assert.ok(firstImports.some(result => result.created === 1), JSON.stringify(firstImports))
+  assert.ok(firstImports.some(result => result.unchanged === 1), JSON.stringify(firstImports))
+  const readback = `/api/knowledge-base/spaces/${space.id}/saved-reply-import`
+  const replay = await f.send('POST', readback, { exportJson: input.exportJson })
+  assert.equal(replay.statusCode, 200, replay.body)
+  assert.deepEqual(replay.json().data, { created: 0, updated: 0, unchanged: 1 })
+  const updated = { ...row, body: 'Updated reply.' }
+  assert.deepEqual(await callTool(tool, { ...input, exportJson: JSON.stringify([updated]) }),
+    { created: 0, updated: 1, unchanged: 0 })
+  const page = await f.prisma.knowledgePage.findFirstOrThrow({
+    where: { spaceId: space.id, title: row.title }, include: { versions: { orderBy: { versionNumber: 'desc' } } },
+  })
+  assert.equal(page.status, 'draft')
+  assert.equal(page.publishedVersionId, null)
+  assert.equal(page.versions[0]?.body, updated.body)
+  await withKnowledgeInferenceActorContext(actorFor(f.seed.organizationId, f.seed.manager.id), () =>
+    knowledge.provider.updatePage(page.id, { organizationId: f.seed.organizationId,
+      authorId: f.seed.manager.id, authorType: 'user', body: 'Local editorial correction.' }))
+  assert.equal((await callTool(tool, input)).code, 'SAVED_REPLY_IMPORT_CONFLICT')
+  assert.equal((await callTool(tool, { ...input, exportJson: JSON.stringify([row, row]) })).code,
+    'INVALID_SAVED_REPLY_EXPORT')
+})
 
 dbTest('paired newsletter tools share the route’s audience, mailbox, content revision and team boundaries', async (t) => {
   const f = await newsletterWorld(t)
@@ -133,11 +199,21 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
     blocks: [{ type: 'Picture', pictureId: randomUUID() }] })
   assert.equal(badPicture.code, 'VALIDATION_ERROR')
   const patched = await call('campaign_update', { ...id, agentId: agent.id,
-    senderConnectionId: sender.id, subject: 'Fixture edition', fromName: 'Test sender' })
+    senderConnectionId: sender.id, subject: 'Fixture edition', fromName: 'Test sender', previewText: 'Preview copy' })
   assert.equal(patched.agentId, agent.id, JSON.stringify(patched))
   const view = await call('campaign_get', id)
   assert.equal(view.designer.blocks[0].text, 'Local **newsletter** test.')
   assert.deepEqual(view.content, (await read(`/campaigns/${campaignId}`)).content)
+  const duplicate = await call('campaign_duplicate', { ...id, name: 'Fixture copy' })
+  assert.equal(duplicate.status, 'draft')
+  assert.notEqual(duplicate.id, campaignId)
+  assert.equal(duplicate.name, 'Fixture copy')
+  for (const field of ['content', 'subject', 'previewText', 'fromName', 'listId', 'senderConnectionId']) {
+    assert.deepEqual(duplicate[field], view[field], field)
+  }
+  assert.deepEqual(duplicate, await read(`/campaigns/${duplicate.id}`))
+  assert.equal((await acrossTeam('campaign_duplicate', { ...id, name: 'Foreign copy' })).code,
+    'NEWSLETTER_CAMPAIGN_NOT_FOUND')
 
   await withSmtp(async (send, messages) => {
     f.world.deliver = async (_, mail) => send({

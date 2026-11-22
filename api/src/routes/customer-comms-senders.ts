@@ -2,14 +2,13 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { CommsSenderRequestSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { readCommsSender, CommsSenderReadError } from '../services/comms/sender-reader.js'
+import { CommsSenderQuerySchema, readCommsSender, CommsSenderReadError } from '../services/comms/sender-reader.js'
 import { CommsSenderRequestError } from '../services/comms/sender-request.js'
 import { prepareCommsSenderRequest } from '../services/comms/sender-prepare.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 const Params = z.object({ id: z.string().uuid() }).strict()
-const Query = z.object({ identityId: z.string().uuid(), endpointId: z.string().uuid().optional(),
-  before: z.string().max(500).optional() }).strict()
+const Query = CommsSenderQuerySchema
 export const registerCustomerCommsSenderRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   app.get('/api/comms/conversations/:id/sender', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)

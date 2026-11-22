@@ -21,9 +21,11 @@ Reading over MCP leaves the person’s unread count alone and sends no read rece
 | `nessie_clients_conversation_update` | `clients_write` | Change the topic, state or assignee. |
 | `nessie_clients_message_disposition_set` | `clients_write` | Mark a customer message No reply needed or restore Needs reply using the conversation’s current revision. |
 | `nessie_clients_conversation_automation_resume` | `clients_send` | Clear the assignee and resume the channel agent, which can answer a waiting customer. Use the current revision. |
-| `nessie_clients_attachment_read` | `clients_read` | Extract bounded text from a received file. Text and Office reads give a continuation offset. PDFs read the first pages of their text layer. Images return file details. |
+| `nessie_clients_attachment_read` | `clients_read` | Extract bounded text from a received file or read PNG, JPEG, GIF, and WebP as image content up to 2 MiB. Text and Office reads give a continuation offset. PDFs read the first pages of their text layer. |
 | `nessie_clients_message_attachments_retry` | `clients_write` | Retry failed file downloads if you manage the channel. |
+| `nessie_clients_sender_get` | `clients_read` | Read sender activity and message ids across accessible conversations. Optionally filter by channel and pass `nextCursor` as `before`. |
 | `nessie_clients_sender_request` | `clients_write` | Ask the channel agent to prepare a reviewed reply for a sender’s emails. Reuse `clientMessageId` on retry. |
+| `nessie_clients_conversation_tickets_list` | `clients_read` | Read linked tickets you can open and the count hidden by access rules. |
 | `nessie_clients_conversation_records_list` | `clients_read` | Read the channel agent’s records and pending stage or next-step proposals. |
 | `nessie_clients_conversation_draft_approval_get` | `clients_read` | Read the frozen email awaiting the granting person’s approval. |
 

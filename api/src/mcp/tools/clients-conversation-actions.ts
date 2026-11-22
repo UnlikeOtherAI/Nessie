@@ -1,9 +1,11 @@
-import { CommsSenderRequestSchema } from '@nessie/schemas'
+import { CommsConversationTicketsSchema, CommsSenderRequestSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { resumeCommsConversationAutomation } from '../../services/comms/conversation-resume.js'
+import { listConversationTickets } from '../../services/comms/conversation-tickets.js'
 import { retryReceivedCommsAttachments } from '../../services/comms/message-attachment-retry.js'
 import { setCommsMessageNoReplyNeeded } from '../../services/comms/message-disposition.js'
+import { CommsSenderQuerySchema, CommsSenderReadError, readCommsSender } from '../../services/comms/sender-reader.js'
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -55,10 +57,34 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     },
   },
   {
+    name: 'nessie_clients_sender_get',
+    title: 'Read a sender’s email history',
+    description: 'Read a sender’s messages and activity across conversations you can open. '
+      + 'Get the conversation and identity ids from nessie_clients_conversation_get. '
+      + 'Pass nextCursor as before to read older messages.',
+    effect: 'read',
+    inputSchema: { conversationId: ConversationIdSchema, ...CommsSenderQuerySchema.shape },
+    run: async (context, { conversationId, ...query }) => {
+      requireScope(context.scopes, 'clients_read')
+      return clientsCall(async () => {
+        try {
+          return await readCommsSender(context.prisma, context.actorContext, {
+            ...CommsSenderQuerySchema.parse(query), anchorId: conversationId as string,
+          }, { markRead: false }) ?? { code: 'NOT_FOUND', error: 'Sender not found' }
+        } catch (error) {
+          if (error instanceof CommsSenderReadError || error instanceof SyntaxError) {
+            return { code: 'VALIDATION_ERROR', error: 'Invalid sender cursor' }
+          }
+          throw error
+        }
+      })
+    },
+  },
+  {
     name: 'nessie_clients_sender_request',
     title: 'Ask the channel agent to prepare a reply',
     description: 'Ask the channel agent to prepare a draft for selected or all emails from a sender. '
-      + 'Use nessie_clients_conversation_get for the conversation, stream identity and message ids. '
+      + 'Use nessie_clients_sender_get for message ids across the sender’s conversations. '
       + 'Write the instruction in plain text and reuse clientMessageId when retrying it. '
       + 'Open the returned reviewPath in Nessie to review the draft as a person.',
     effect: 'write',
@@ -76,6 +102,20 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
         return sent ? { ...sent, reviewPath: reviewPath(conversationId as string) + '?' + query.toString() }
           : { code: 'NOT_FOUND', error: 'Sender not found' }
       })
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_tickets_list',
+    title: 'List tickets linked to a conversation',
+    description: 'List the tickets you can open from a Clients conversation and the number hidden by access rules. '
+      + 'To create a linked ticket, open the conversation in Nessie.',
+    effect: 'read',
+    inputSchema: { conversationId: ConversationIdSchema },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      return clientsCall(async () => CommsConversationTicketsSchema.parse(
+        await listConversationTickets(context.prisma, context.actorContext, input.conversationId as string),
+      ))
     },
   },
   {

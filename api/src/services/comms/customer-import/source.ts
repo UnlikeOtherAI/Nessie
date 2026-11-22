@@ -75,10 +75,13 @@ export const readCustomerImportSource = async (deps: CustomerImportSourceDeps, a
   input: CommsCustomerImportCreate): Promise<ResolvedCustomerImportSource> => {
   if (input.source.kind === 'document') return readCustomerImportDocument(deps, actor, input.source, input.teamId)
   if (input.source.kind !== 'upload') throw new CustomerImportError(400, 'INVALID_SOURCE', 'This source is not a file.')
-  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(input.source.contentBase64)) {
+  const { contentBase64 } = input.source
+  // Repeating a group of four characters can exhaust the regex stack on an
+  // otherwise valid upload. Bound the padding and check the length separately.
+  if (contentBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(contentBase64)) {
     throw new CustomerImportError(400, 'INVALID_SOURCE', 'The uploaded file encoding is invalid.')
   }
-  const bytes = Buffer.from(input.source.contentBase64, 'base64')
+  const bytes = Buffer.from(contentBase64, 'base64')
   if (bytes.length > COMMS_CUSTOMER_IMPORT_LIMITS.bytes) throw new CustomerImportError(400, 'INPUT_TOO_LARGE', 'The spreadsheet exceeds 8 MiB.')
   return { bytes, attachmentId: null, attachmentFingerprint: null, source: { kind: 'upload', filename: input.source.filename,
     hash: hash(bytes), pageId: null, versionId: null, savedAt: null, native: false, label: null } }
