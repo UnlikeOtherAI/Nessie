@@ -79,17 +79,20 @@ idempotently even after membership loss.
   `ACTIVE` and `assertEnterpriseProvisioningActive`. It returns a
   resource-bound access token of at most 120 seconds and the current idle
   deadline. Only `touch: true` slides the deadline.
-- **Admission.** `GET /org/me` accepts the grant kind for a Nessie admission
-  read, reporting roles and the deadline. It reports the actor as
-  grant-derived.
+- **Admission.** The renewal itself answers admission: it returns the
+  person's current org context (role, teams, team roles) and the deadline, so
+  `GET /org/me` is not overloaded with a grant kind.
 - **Never human presence.** An `agent_connection` grant never satisfies
   `global_account_control`, `session:broker`, `token.provision`, step-up,
   team-session issuance or the issuing of another grant. Downstream scopes are
   the explicit list in its mapping (e.g. `ai.invoke` for Ledger), so the
   mapping replaces a separate per-app capability.
 - **Revoke** by handle, idempotent, serialised with renewal. Epoch bumps end
-  every grant without a per-trigger event; Nessie still learns through the
-  existing `POST /api/auth/uoa/revocations` intake.
+  every grant without a per-trigger event; Nessie learns at its next renewal,
+  which every admission performs within the thirty-minute recheck cap.
+- **Built** in UnlikeOtherAI/UnlikeOtherAuthenticator#176 as a dedicated
+  `AgentConnectionGrant` table and `/auth/agent-grants` routes beside the
+  SalesNerd job grants, whose code is product-specific.
 
 ## Nessie changes
 
