@@ -71,6 +71,7 @@ export const SENDERS: NewsletterSender[] = [
 ]
 
 export const SETTINGS: NewsletterSettings = {
+  brand: { industry: null, ownPictures: {}, socialLinks: [] },
   challenge: null,
   followUp: { byList: { [LIST.alumni]: AGENT.mia }, defaultAgentId: AGENT.scout },
   picturesFolder: {
