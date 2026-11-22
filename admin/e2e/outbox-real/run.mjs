@@ -15,6 +15,7 @@ import { submitMentionedRequest } from '../disclosure/fixture.mjs'
 import { ASK, openModel, PUBS, REWRITE } from './model.mjs'
 import { exerciseRichOutbox } from './rich.mjs'
 import { fileURLToPath } from 'node:url'
+import { walkSalesLifecycle } from './sales-lifecycle.mjs'
 
 /**
  * Clients › Outbox on the real stack (docs/standards/clients-outbox.md): the
@@ -32,6 +33,7 @@ import { fileURLToPath } from 'node:url'
  */
 
 const prepareOnly = process.argv.includes('--prepare-only')
+const lifecycleOnly = process.argv.includes('--lifecycle')
 const SHOTS = resolve(process.env.OUTBOX_REAL_SHOTS_DIR ?? resolve(tmpdir(), `outbox-real-${Date.now()}`))
 const smtpCapture = resolve(SHOTS, 'rich-email-smtp.json')
 const url = databaseUrl()
@@ -67,7 +69,7 @@ let api
 let admin
 let browser
 const people = []
-try {
+const run = async () => {
   api = await startApi({ reuseExisting: false, readyTimeoutMs: 420_000,
     entry: fileURLToPath(new URL('./api.mjs', import.meta.url)) })
   admin = await startAdmin({ reuseExisting: false })
@@ -82,6 +84,14 @@ try {
     create: { key: MODEL_TIER_PLAN_SETTING_KEY, updatedByUserId: me.user.id, value: plan },
     update: { updatedByUserId: me.user.id, value: plan },
   })
+
+  if (lifecycleOnly) {
+    const person = await openPerson(browser, token, SHOTS, 'lifecycle')
+    people.push(person)
+    await walkSalesLifecycle({ prisma, person, scope: { ...scope, userId: me.user.id }, token, step })
+    assert.deepEqual(person.errors, [])
+    return
+  }
 
   // The team's SMS number, which the owner manages; the agent is added to it through the channel's own route.
   const sms = await prisma.commsEndpoint.create({ data: { address: '+447700900100', externalAccountId: randomUUID(),
@@ -235,6 +245,10 @@ try {
   await phone.page.waitForTimeout(500)
   await phone.snap('clients-menu')
   for (const person of people) assert.deepEqual(person.errors, [], 'no browser page errors')
+}
+
+try {
+  await run()
   evidence.status = 'passed'
   console.log(`outbox-real: passed; pictures in ${SHOTS}`)
 } catch (error) {

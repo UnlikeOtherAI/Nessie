@@ -1,4 +1,6 @@
-import type { Prisma } from '@prisma/client'
+import { DEFAULT_SALES_STAGES, SalesStageListSchema, type SalesStage } from '@nessie/schemas'
+import { visibleSalesRelationship } from '@nessie/team-admin'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext,
   CommsConversationStageCounts,
@@ -127,4 +129,40 @@ export const commsLifecycleStage = (
   key: string | null,
 ): CommsLifecycleStage | null => {
   return key ? names?.get(key) ?? null : null
+}
+
+/** Null means this team still uses legacy queue reads, including its existing CRM badge. */
+export const readInboxSalesStages = async (prisma: PrismaClient, scope: CommsConversationScope) => {
+  const team = await prisma.team.findFirst({
+    where: { id: { in: scope.teamIds }, project: { organizationId: scope.organizationId } },
+    select: { salesLifecycleReadyAt: true, salesStages: true } })
+  return team?.salesLifecycleReadyAt ? SalesStageListSchema.parse(team.salesStages ?? DEFAULT_SALES_STAGES) : null
+}
+
+/** Resolve only the visible relationships on this page. A multi-party conversation is counted once per
+ * stage. Its badge prefers the requested stage, otherwise the first matching configured stage. */
+export const inboxSalesBadges = async (prisma: PrismaClient, scope: CommsConversationScope,
+  stages: SalesStage[], ids: string[], selected?: string): Promise<Map<string, CommsLifecycleStage>> => {
+  const badges = new Map<string, CommsLifecycleStage>()
+  if (!ids.length) return badges
+  const visible = scope.endpoints.map(e => e.id)
+  const permitted = visibleSalesRelationship(scope.teamIds, visible)
+  const relationships = await prisma.commsConversationStream.findMany({
+    where: { conversationId: { in: ids }, conversation: { organizationId: scope.organizationId },
+      stream: { endpointId: { in: visible }, salesRelationship: permitted } },
+    select: { conversationId: true,
+      stream: { select: { salesRelationship: { where: permitted, select: { stage: true } } } } },
+  })
+  const keys = new Map<string, Set<string>>()
+  for (const { conversationId, stream } of relationships) {
+    if (!stream.salesRelationship) continue
+    const seen = keys.get(conversationId) ?? new Set<string>()
+    seen.add(stream.salesRelationship.stage)
+    keys.set(conversationId, seen)
+  }
+  for (const [id, seen] of keys) {
+    const stage = stages.find(s => seen.has(s.key) && (!selected || selected === s.key))
+    if (stage) badges.set(id, { key: stage.key, label: stage.label, color: stage.color, mark: stage.mark })
+  }
+  return badges
 }

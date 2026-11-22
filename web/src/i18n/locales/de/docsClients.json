@@ -14,6 +14,13 @@
       "Einstellungen für das ganze Team finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong> und <strong>Sprachen & Übersetzung</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Gesprächsverläufe nach Vertriebsphase verfolgen",
+    "text": [
+      "Öffne in Kunden den Lebenszyklus im Postausgang oder Posteingang. Dort erscheinen nur Phasen mit Nachrichten. Nach dem ersten bestätigten Versand bleibt die Nachricht als kalter Kontakt im Postausgang. Antwortet der Kunde, erscheint die gesamte Unterhaltung im Posteingang. Dort kannst du eine Folgenachricht vorbereiten und im Postausgang in derselben Phase prüfen.",
+      "Unter einem Entwurf oder einer gesendeten Nachricht findest du den Versionsverlauf. Teamadmins bearbeiten die Phasen und ihre Beschreibungen unter Admin › Kunden › Kundendatensätze › Vertriebszyklus. Jev ordnet Beziehungen anhand dieser Regeln ein."
+    ]
+  },
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [

@@ -376,7 +376,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         },
         streams: [{ id: ids.stream, endpointId: ids.endpoint,
           subject: 'Launch checklist', customerAddress: 'casey@acme.example', identityId: ids.identity,
-          provider: 'email', customerDisplayName: 'Casey Morgan',
+          provider: 'email', customerDisplayName: 'Casey Morgan', outboxReplyAnchorId: null,
           replyWindow: { state: 'none', closesAt: null, extended: false }, replyLimit: null }],
         contact,
       },
@@ -505,9 +505,15 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/comms/contact-assignments' && method === 'GET') {
       return json(route, { identities: [] })
     }
-    // The Clients menu's Outbox counts: nothing waiting.
+    // The sales queues have two Inbox stages and no waiting Outbox messages.
     if (pathname === '/api/comms/outbox/summary' && method === 'GET') return json(route, {
       counts: { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 }, requests: [],
+      lifecycleReady: true, lifecycle: [],
+      inboxLifecycle: [
+        { key: 'lead', label: 'Lead', mark: 'prospect', color: '#2563eb', instruction: 'Evaluate interest.', count: 1 },
+        { key: 'customer', label: 'Customer', mark: 'client', color: '#15803d',
+          instruction: 'Has an active customer relationship.', count: 1 },
+      ],
     })
     if (pathname === '/api/comms/outbox/items' && method === 'GET') return json(route, { items: [], truncated: false })
     if (pathname === '/api/comms/outreach/batches' && method === 'GET') return json(route, {

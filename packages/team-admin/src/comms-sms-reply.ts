@@ -118,14 +118,15 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS' ? error.code : 'PREPAID_UNAVAILABLE')
     throw error
   }
-  const admitted = await prisma.$transaction(async (tx) => {
+  const admit = (afterFinancialClaim: boolean) => prisma.$transaction(async (tx) => {
     // Number first, then endpoint/stream/conversation: every allocation mutation uses this same order.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-number:${number.id}`}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.endpointId}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
     await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${input.conversationId}::uuid FOR UPDATE`
     const operation = await tx.smsOperation.updateMany({ where: { organizationId: input.organizationId,
-      key: input.idempotencyKey, state: 'reserved' }, data: { state: 'claiming' } })
+      key: input.idempotencyKey, state: afterFinancialClaim ? 'claiming' : 'reserved' },
+    data: { state: afterFinancialClaim ? 'dispatching' : 'claiming' } })
     if (operation.count !== 1) return false
     const [currentNumber, currentAllocation, currentStream, conversation, message, optOut] = await Promise.all([
       tx.smsNumber.findUnique({ where: { id: number.id } }),
@@ -142,17 +143,19 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       || currentAllocation?.endedAt !== null || currentAllocation.endpoint.status !== 'active'
       || currentStream?.sendClaimId !== input.idempotencyKey
       || currentStream.sendClaimFenceRevision !== input.expectedSendFenceRevision
-      || !conversation || message?.deliveryState !== 'pending' || optOut?.optedOut
+      || currentStream.customerAddress !== binding.to
+      || !conversation || message?.deliveryState !== (afterFinancialClaim ? 'dispatching' : 'pending') || optOut?.optedOut
+      || (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, true))
       || !await authorStillSends(tx, input, stream.endpointId, conversation, authority)) {
       await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'failed' })
       return false
     }
-    await tx.commsMessage.update({ where: { clientRequestId: input.idempotencyKey }, data: {
+    if (!afterFinancialClaim) await tx.commsMessage.update({ where: { clientRequestId: input.idempotencyKey }, data: {
       deliveryState: 'dispatching', dispatchedAt: new Date(),
     } })
     return true
   })
-  if (!admitted) {
+  if (!await admit(false)) {
     await prisma.smsOperation.update({ where: { organizationId_key: { organizationId: input.organizationId,
       key: input.idempotencyKey } }, data: { state: 'no_dispatch' } })
     await prepaid.release(binding, null)
@@ -170,7 +173,16 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     await fail('PREPAID_DISPATCH_UNAVAILABLE')
     throw new SmsDomainError('PREPAID_DISPATCH_UNAVAILABLE')
   }
-  await prisma.smsOperation.update({ where: { organizationId_key: {
+  if (input.admitOutboxClaim) {
+    if (!await input.authorize() || !await admit(true)) {
+      await fail('REPLY_UNAVAILABLE')
+      await prisma.smsOperation.update({ where: { organizationId_key: {
+        organizationId: input.organizationId, key: input.idempotencyKey,
+      } }, data: { state: 'no_dispatch' } })
+      await prepaid.release(binding, financialClaim.dispatch_token)
+      throw new SmsDomainError('REPLY_UNAVAILABLE')
+    }
+  } else await prisma.smsOperation.update({ where: { organizationId_key: {
     organizationId: input.organizationId, key: input.idempotencyKey,
   } }, data: { state: 'dispatching' } })
   let response
@@ -200,6 +212,8 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   }
   await prisma.$transaction((tx) => settleSmsProviderStatus(tx, { clientRequestId: input.idempotencyKey,
     accountSid: response.account_sid, messageSid: response.sid, status: response.status,
+    ...(response.date_created && Number.isFinite(Date.parse(response.date_created))
+      ? { providerCreatedAt: new Date(response.date_created) } : {}),
     errorCode: response.error_code === null ? null : `TWILIO_${response.error_code}`,
   }))
   await prisma.smsOperation.update({ where: { organizationId_key: {

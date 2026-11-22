@@ -4,7 +4,7 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog, type BuiltinToolDefinition } from '../src/index.js'
 
 const CASES = [
-  { id: 'clients_list', filters: ['endpointId', 'limit', 'state', 'view', 'assignee', 'onlyUnreplied', 'search',
+  { id: 'clients_list', filters: ['endpointId', 'limit', 'state', 'view', 'assignee', 'lifecycle', 'onlyUnreplied', 'search',
     'since', 'until', 'cursor'], maximum: 100 },
   { id: 'social_comments_list', filters: ['endpointId', 'postId', 'since', 'unanswered', 'limit'], maximum: 50 },
   { id: 'newsletter_campaign_list', filters: ['status', 'limit'], maximum: 100 },

@@ -14,6 +14,13 @@
       "Indstillinger for hele teamet findes under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Gemte svar</strong> og <strong>Sprog & oversættelse</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Følg en samtale gennem salgsfaserne",
+    "text": [
+      "Åbn livscyklussen i udbakken eller indbakken under Kunder. Kun faser med beskeder vises. Efter første bekræftede afsendelse bliver beskeden i udbakken som en kold kontakt. Når kunden svarer, flyttes hele samtalen til indbakken. Her kan du forberede en opfølgning til gennemgang i udbakken i den aktuelle fase.",
+      "Åbn versionshistorikken under en kladde eller sendt besked for at læse tidligere versioner. Teamadministratorer redigerer faser og anvisninger under Administration › Kunder › Kundekartotek › Salgscyklus. Jev bruger anvisningerne til at klassificere relationerne."
+    ]
+  },
   "before": {
     "title": "Før du begynder",
     "items": [

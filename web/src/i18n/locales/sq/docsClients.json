@@ -14,6 +14,13 @@
       "Cilësimet për gjithë ekipin janë nën <strong>Admin</strong> › <strong>Klientët</strong>: <strong>Kanalet</strong>, <strong>Përgjigje të ruajtura</strong> dhe <strong>Gjuhët & përkthimi</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Ndiqni bisedën nëpër fazat e shitjes",
+    "text": [
+      "Te Klientët, hapni ciklin e jetës në kutinë dalëse ose hyrëse. Shfaqen vetëm fazat me mesazhe. Pas konfirmimit të dërgimit të parë, mesazhi mbetet në kutinë dalëse si kontakt i ftohtë. Përgjigjja e klientit e zhvendos të gjithë bisedën në kutinë hyrëse. Aty mund të përgatitni mesazhin vijues për ta kontrolluar në kutinë dalëse në fazën aktuale.",
+      "Versionet e mëparshme gjenden te historiku poshtë draftit ose mesazhit të dërguar. Administratorët e ekipit ndryshojnë fazat dhe udhëzimet te Administrimi › Klientët › Kartelat e klientëve › Cikli i shitjes. Jev i përdor këto udhëzime për të klasifikuar çdo marrëdhënie."
+    ]
+  },
   "before": {
     "title": "Para se të filloni",
     "items": [

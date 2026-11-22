@@ -14,6 +14,13 @@
       "Instellingen voor het hele team staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong> en <strong>Talen & vertaling</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Een gesprek door de verkoopfasen volgen",
+    "text": [
+      "Open in Klanten de levenscyclus in Postvak UIT of Postvak IN. Alleen fasen met berichten zijn zichtbaar. Na de eerste bevestigde verzending blijft het bericht als koud contact in Postvak UIT. Een antwoord van de klant verplaatst het hele gesprek naar Postvak IN. Daar kun je een vervolgbericht voorbereiden en het in de huidige fase in Postvak UIT controleren.",
+      "Onder een concept of verzonden bericht vind je de versiegeschiedenis. Teambeheerders bewerken de fasen en instructies via Beheer › Klanten › Klantgegevens › Verkoopcyclus. Jev gebruikt die instructies om relaties in te delen."
+    ]
+  },
   "before": {
     "title": "Voordat je begint",
     "items": [

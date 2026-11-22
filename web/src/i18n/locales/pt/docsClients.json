@@ -14,6 +14,13 @@
       "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canais</strong>, <strong>Respostas guardadas</strong> e <strong>Idiomas e tradução</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Acompanhar uma conversa pelas etapas de venda",
+    "text": [
+      "Em Clientes, abra o ciclo de vida na caixa de saída ou de entrada. Só aparecem etapas com mensagens. Após a confirmação do primeiro envio, a mensagem fica na caixa de saída como contacto frio. A resposta do cliente move toda a conversa para a caixa de entrada. Aí pode preparar outra mensagem para rever na caixa de saída, na etapa atual.",
+      "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação."
+    ]
+  },
   "before": {
     "title": "Antes de começar",
     "items": [

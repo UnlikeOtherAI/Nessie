@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
-import type { CommsOverviewLifecycle } from '@nessie/schemas'
+import { DEFAULT_SALES_STAGES, type CommsOverviewLifecycle } from '@nessie/schemas'
 
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -55,7 +55,7 @@ type Inbox = {
 }
 
 const withInbox = async (run: (inbox: Inbox) => Promise<void>, options: {
-  beforeAssignees?: () => Promise<void>; onStages?: () => void
+  legacyCrmStages?: boolean; beforeAssignees?: () => Promise<void>; onStages?: () => void
 } = {}) => {
   const seed = await seedContacts(prisma)
   const crm = stubCrm()
@@ -84,6 +84,9 @@ const withInbox = async (run: (inbox: Inbox) => Promise<void>, options: {
     stages: lifecycle, resolveProvider: async () => crm.provider,
   })
   try {
+    if (options.legacyCrmStages) {
+      await prisma.team.update({ where: { id: seed.teamA }, data: { salesLifecycleReadyAt: null } })
+    }
     await run({
       seed,
       crm,
@@ -99,7 +102,7 @@ const withInbox = async (run: (inbox: Inbox) => Promise<void>, options: {
   }
 }
 
-dbTest('stage metadata starts while independent assignee enrichment is held', async () => {
+dbTest('before rollout, CRM stage metadata starts while independent assignee enrichment is held', async () => {
   let stageStarted: () => void = () => undefined
   const stages = new Promise<void>((resolve) => { stageStarted = resolve })
   await withInbox(async ({ seed, get }) => {
@@ -108,6 +111,7 @@ dbTest('stage metadata starts while independent assignee enrichment is held', as
     assert.equal(response.status, 200, JSON.stringify(response.body))
     assert.ok(response.body.data.conversations.some((row) => row.id === heard.conversationId))
   }, {
+    legacyCrmStages: true,
     onStages: stageStarted,
     beforeAssignees: async () => {
       let timeout: ReturnType<typeof setTimeout> | undefined
@@ -167,7 +171,7 @@ dbTest('a row counts the customer messages this person has not read, and opening
   })
 })
 
-dbTest('a row carries its contact’s stage as the team’s CRM names it, and nothing without one', async () => {
+dbTest('before rollout, a row carries its contact’s CRM stage and nothing without one', async () => {
   await withInbox(async ({ seed, crm, get }) => {
     const authority = await seed.authority(seed.teamA, 'hubspot')
     const ada = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'ada@example.test' })
@@ -194,7 +198,26 @@ dbTest('a row carries its contact’s stage as the team’s CRM names it, and no
 
     const opened = await get(`/api/comms/conversations/${ada.conversationId}`)
     assert.deepEqual(opened.body.data.conversation.lifecycle, { key: 'customer', label: 'Customer' })
-  })
+  }, { legacyCrmStages: true })
+})
+
+dbTest('a new team sees its sales stage in both the Inbox row and the open conversation', async () => {
+  await withInbox(async ({ seed, crm, get }) => {
+    const ada = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'ada@example.test' })
+    const authority = await seed.authority(seed.teamA, 'hubspot')
+    crm.records.set('hs-ada', crmRecord('hubspot', 'hs-ada', { displayName: 'Ada', lifecycle: 'customer' }))
+    await seed.link(ada.contactId, authority.id, 'hs-ada')
+    const { key, label, color, mark } = DEFAULT_SALES_STAGES.find(stage => stage.key === 'uncontacted')!
+    const expected = { key, label, color, mark }
+    for (const filter of ['', '&lifecycle=uncontacted']) {
+      const listed = await get('/api/comms/conversations?view=all' + filter)
+      assert.equal(listed.status, 200)
+      assert.deepEqual(rowsOf(listed.body).get(ada.conversationId)?.lifecycle, expected)
+    }
+    const opened = await get(`/api/comms/conversations/${ada.conversationId}`)
+    assert.equal(opened.status, 200)
+    assert.deepEqual(opened.body.data.conversation.lifecycle, expected)
+  }, { onStages: () => assert.fail('A team using sales stages should not need CRM stage metadata') })
 })
 
 dbTest('a stage narrows the Inbox inside the team, and its menu count is the rows it opens', async () => {

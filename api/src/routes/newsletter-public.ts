@@ -73,7 +73,7 @@ export const registerOutboxPixelRoute = (app: FastifyInstance, prisma: RouteDeps
     if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(token)) {
       const since = new Date(Date.now() - 90 * 86_400_000)
       await prisma.outboxItem.updateMany({ where: { pixelToken: token, firstOpenedAt: null,
-        request: { team: { outboxTrackingEnabled: true } },
+        endpoint: { team: { outboxTrackingEnabled: true } },
         OR: [{ status: 'sent', sentAt: { gt: since } }, { status: 'sending', claimedAt: { gt: since } }],
       }, data: { firstOpenedAt: new Date() } })
     }

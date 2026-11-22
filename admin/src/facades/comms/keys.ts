@@ -5,6 +5,8 @@ export const customerCommsKeys = {
   conversations: (filters: Record<string, string>) => ['customer-comms', 'conversations', filters] as const,
   draftApproval: (id: string) => ['customer-comms', 'conversation', id, 'draft-approval'] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
+  conversationLifecycle: (id: string, stream: string) =>
+    ['customer-comms', 'conversation', id, 'lifecycle', stream] as const,
   crmSuggestions: (id: string) => ['customer-comms', 'conversation', id, 'crm-suggestions'] as const,
   conversationServiceRequests: (id: string) => ['customer-comms', 'conversation', id, 'service-requests'] as const,
   conversationRecords: (id: string) => ['customer-comms', 'conversation', id, 'records'] as const,
@@ -54,6 +56,11 @@ export const customerCommsKeys = {
   outboxSummary: ['customer-comms', 'outbox', 'summary'] as const,
   outboxItems: (filter: string) => ['customer-comms', 'outbox', 'items', filter] as const,
   outboxItem: (id: string) => ['customer-comms', 'outbox', 'item', id] as const,
+  outboxLifecycle: ['customer-comms', 'outbox', 'lifecycle'] as const,
+  outboxVersions: (id: string, version: number, status: string) =>
+    ['customer-comms', 'outbox', 'item', id, 'versions', version, status] as const,
+  outboxVersion: (id: string, version: number) =>
+    ['customer-comms', 'outbox', 'item', id, 'version', version] as const,
   outboxRequest: (id: string) => ['customer-comms', 'outbox', 'request', id] as const,
 
   // Everything the Dashboard draws sits under one root, so Refresh refetches

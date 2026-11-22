@@ -84,7 +84,9 @@ dbTest('agent email media publishes a Documents picture, retains its source and 
       assert.ok(context.consumedSources?.admittedVersions?.().some(source => source.kind === 'knowledge_version'))
       await prisma.outboxItem.update({ where: { id: item.id }, data: { status: 'with_agent' } })
       const play = body.replace(`${attachment.id})`, `${attachment.id}#play)`)
-      await runClientsMessageReviseTool(context, { messages: [{ itemId: item.id, body: play, subject: 'Bonjour' }] })
+      await runClientsMessageReviseTool({ ...context, toolCallId: randomUUID() }, {
+        messages: [{ itemId: item.id, body: play, subject: 'Bonjour' }],
+      })
       assert.equal(await prisma.emailBodyImage.count({ where: { sourceAttachmentId: attachment.id } }), 2)
       const send = agentEmailMedia(context, 'send')
       await assert.rejects(send.prepare(body), /Not sent.*Guide de dégustation.*no active public link/u)

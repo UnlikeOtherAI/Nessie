@@ -14,6 +14,13 @@
       "Koko tiimin asetukset ovat kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong>: <strong>Kanavat</strong>, <strong>Tallennetut vastaukset</strong> ja <strong>Kielet ja käännös</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Keskustelun seuraaminen myynnin eri vaiheissa",
+    "text": [
+      "Avaa Asiakkaat ja valitse lähtevien tai saapuneiden viestien elinkaari. Näet vain vaiheet, joissa on viestejä. Ensimmäisen vahvistetun lähetyksen jälkeen viesti jää lähteviin kylmänä kontaktina. Asiakkaan vastaus siirtää koko keskustelun saapuneisiin. Siellä voit valmistella jatkoviestin tarkistettavaksi lähtevissä nykyisessä vaiheessa.",
+      "Aiemmat versiot löytyvät luonnoksen tai lähetetyn viestin alta versiohistoriasta. Tiimin ylläpitäjät muokkaavat vaiheita ja ohjeita kohdassa Hallinta › Asiakkaat › Asiakastiedot › Myynnin elinkaari. Jev luokittelee asiakassuhteet ohjeiden perusteella."
+    ]
+  },
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
