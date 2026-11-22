@@ -1,7 +1,8 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 
 import { AgentCardResumeStateSchema } from './agent-cards.js'
-import { resumeSuspendedRun } from '@nessie/team-admin'
+import { resumeRunWithNarrativeAdmission } from '@nessie/worker/checkpoint-admission'
 
 /**
  * Answering a card, in the two halves every way of answering one shares: a
@@ -44,12 +45,12 @@ export const claimOpenAgentCard = async (
 export const resumeRunWaitingOnCard = async (
   tx: Prisma.TransactionClient,
   card: { id: string; organizationId: string; resumeState: unknown; waitRunId: string | null },
-  resumedByUserId: string,
+  resumedByUserId: string, reader?: AuthorizedActionContext,
 ): Promise<string | null> => {
   if (!card.waitRunId) return null
   const resumeState = AgentCardResumeStateSchema.safeParse(card.resumeState)
   if (!resumeState.success) return null
-  const resumed = await resumeSuspendedRun(tx, {
+  const resumed = await resumeRunWithNarrativeAdmission(tx, {
     eventPayload: { fromCardId: card.id },
     interactive: resumeState.data.interactive,
     organizationId: card.organizationId,
@@ -60,7 +61,7 @@ export const resumeRunWaitingOnCard = async (
     runId: card.waitRunId,
     suspendedStatus: 'waiting_input',
     triggerMessageId: resumeState.data.messageId,
-  })
+  }, reader)
   await tx.agentCard.update({ data: { resumedByRunId: resumed.runId }, where: { id: card.id } })
   return resumed.runId
 }

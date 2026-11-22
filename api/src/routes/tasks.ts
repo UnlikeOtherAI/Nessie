@@ -5,7 +5,8 @@ import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskSta
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
   type UoaRosterDeps,
-  type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards, taskTeamScope,
+  type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards,
+  taskTeamScope, triageWritableTasksWhere,
   TicketSearchCursorError,
 } from '@nessie/team-admin'
 import {
@@ -46,6 +47,7 @@ import { sendTaskActivityError } from './task-activity-gate.js'
 import { withClientConversation } from '../services/comms/conversation-tickets.js'
 import { sendWriteBackError } from './task-write-back-error.js'
 import { getQueryEmbedding } from '../services/search-query-embedding.js'
+import { registerTaskPriorityRoute, triageViewer } from './task-priority.js'
 import type { RouteDeps } from './types.js'
 
 export const registerTaskRoutes = (
@@ -127,6 +129,8 @@ export const registerTaskRoutes = (
   const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
     projectTaskForViewer(prisma, task, taskViewerOf(actorContext, deps.personDisplays))
 
+  registerTaskPriorityRoute(app, deps)
+
   app.get('/api/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -155,6 +159,16 @@ export const registerTaskRoutes = (
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
     )
+    if (ids && tasks.length && actorContext.actor.actorType === 'user') {
+      const writable = await prisma.task.findMany({
+        where: { ...triageWritableTasksWhere(triageViewer(actorContext)), id: { in: tasks.map(task => task.id) } },
+        select: { id: true },
+      })
+      const allowed = new Set(writable.map(task => task.id))
+      return createApiResponse(TaskRecordSchema.array().parse(tasks.map(task => ({
+        ...task, viewerCanSetPriority: allowed.has(task.id),
+      }))))
+    }
     return createApiResponse(TaskRecordSchema.array().parse(tasks))
   })
 

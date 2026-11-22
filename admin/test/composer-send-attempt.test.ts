@@ -133,3 +133,14 @@ test('an offline package edit keeps its original page and explicit shared-output
   const retry = settleComposerSendAttempt(restored!, 'message-key-1', new TypeError('offline'))
   assert.deepEqual(retry.sendAttempt?.extras.wireframeContext, wireframeContext)
 })
+
+
+test('a partial direct send restores only pending recipient keys and the original channel mention set', () => {
+  const userId = '11111111-1111-4111-8111-111111111111'
+  const draft = { ...attemptDraft, sendAttempt: { ...attemptDraft.sendAttempt,
+    extras: { channelMentionUserIds: [] }, directCopies: [{ userId, clientMessageId: 'private-key' }],
+    sourcePosted: true } }
+  const restored = reviveComposerDraft(JSON.parse(JSON.stringify(draft)))
+  assert.deepEqual(restored, draft)
+  assert.deepEqual(settleComposerSendAttempt(restored!, 'message-key-1', new TypeError('offline')), draft)
+})

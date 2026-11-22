@@ -315,6 +315,16 @@ export const VoiceCallMessageMetadataSchema = z.object({
 })
 export type VoiceCallMessageMetadata = z.infer<typeof VoiceCallMessageMetadataSchema>
 
+// Older call records predate the optional compaction flag.
+const recordedCall = VoiceCallMessageMetadataSchema.extend({ compacted: z.boolean().optional() })
+export const readVoiceCallRecord = (metadata: unknown) => {
+  const parsed = recordedCall.safeParse((metadata as { voiceCall?: unknown } | null)?.voiceCall)
+  return parsed.success ? {
+    compacted: parsed.data.compacted === true,
+    transcriptAttachmentId: parsed.data.transcriptAttachmentId,
+  } : null
+}
+
 /** Body for `POST /api/voice/sessions/:id/pa-send`. */
 export const VoiceSendToAssistantRequestSchema = z
   .object({

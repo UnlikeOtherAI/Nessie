@@ -19,9 +19,11 @@ import {
   type OrchestrateDecideJobPayload,
   ChannelDecisionPolicySchema,
   DEFAULT_CHANNEL_DECISION_POLICY,
+  readTicketReference,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
+import { ticketReferenceNeedsWorkKickoff } from './ticket-reference.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
 import type { LearnedMemoryService } from './learned-memory.js'
 import { loadOrchestrationContext } from './orchestrate-context.js'
@@ -256,6 +258,7 @@ export const executeOrchestrateDecideJob = async (
       id: true,
       role: true,
       rootMessageId: true,
+      metadata: true,
       createdAt: true,
       threadId: true,
       userId: true,
@@ -265,6 +268,10 @@ export const executeOrchestrateDecideJob = async (
     },
   })
   if ((triggerMessage?.role ?? role) !== 'user') return
+  // A queued send from an older API can lack the steer stamp. The work thread
+  // belongs to its trigger even after its work ends.
+  if (triggerMessage
+    && await ticketReferenceNeedsWorkKickoff(deps.prisma, triggerMessage.metadata, triggerMessage.threadId)) return
   const parsedPolicy = ChannelDecisionPolicySchema.safeParse(channel.decisionPolicy)
   const policy = parsedPolicy.success ? parsedPolicy.data : DEFAULT_CHANNEL_DECISION_POLICY
   const usePolicy = channel.type === 'standard'
@@ -302,6 +309,15 @@ export const executeOrchestrateDecideJob = async (
       })
     }
     console.warn(`[worker] orchestrate.decide blocked by budget (channel ${channelId}): ${budgetDecision.reason}`)
+    return
+  }
+
+  // A ticket question explicitly addresses the posting agent. Deliver that reply
+  // before the room's ordinary engagement, card-answer and policy decisions.
+  if (triggerMessage && readTicketReference(triggerMessage.metadata)) {
+    if (!triggerMessage.rootMessageId || triggerMessage.threadId !== threadId || agentMentions?.length !== 1) return
+    const decisions = resolveMentionedAgentDecisions(channelAgents, agentMentions)
+    await dispatchOrchestratorDecisions(deps, payload, channel, decisions, null, decideClaimedAt)
     return
   }
 

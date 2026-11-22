@@ -1,4 +1,5 @@
-import { toPersonTurn, withMessageNotes } from './prompt-conversation.js'
+import { withMessageNotes } from './message-notes.js'
+import { toPersonTurn } from './prompt-conversation.js'
 export { loadConversation, renderSteeringTurns } from './prompt-conversation.js'
 import { POLICY_WORK_QUIET_MARK, type ProviderMessage } from '@nessie/runtime'
 import {

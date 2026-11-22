@@ -6,6 +6,7 @@ import {
 } from './orchestrate-one-on-one.fixture.js'
 
 import { judgeOneOnOneTurn, type DecisionModelClient } from '@nessie/runtime'
+import { PERSON_MESSAGE_AUTHORSHIP, parseAgentId, type OrchestrateDecideJobPayload } from '@nessie/schemas'
 
 import { executeOrchestrateDecideJob } from './orchestrate.js'
 import { answerInMainChat, decideOneOnOneTurn } from './orchestrate-one-on-one.js'
@@ -212,6 +213,32 @@ test('when a concurrent delivery pinned first, its judgement is the answer', asy
  * room actually shows.
  */
 const threadedModelAnswer = JSON.stringify({ action: 'reply', agentId: AGENT_ID, replyPlacement: 'thread' })
+
+test('a ticket question in a DM gets its threaded reply without interpreting the selection as a card answer', async () => {
+  const judge = jev({ response: ['acknowledge', 0.99] })
+  const fixture = roomFixture({
+    channel: { type: 'dm', memberCount: 1 }, decisionClient: judge.client,
+    ticketReply: { rootMessageId: E1, metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      ticketReference: { action: 'explain', messageId: E1, taskIds: [E2] } } },
+  })
+  const job: OrchestrateDecideJobPayload = payload('Explain priority')
+  await executeOrchestrateDecideJob(fixture.deps, { ...job, agentMentions: [{ type: 'agent', agentId: parseAgentId(AGENT_ID) }] })
+  assert.deepEqual(judge.calls, [])
+  assert.deepEqual(fixture.modelCalls, [])
+  assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
+})
+
+test('an ordinary wake queued for a ticket-work reference cannot start a sender-authorized run', async () => {
+  const fixture = roomFixture({
+    channel: { type: 'standard', memberCount: 3 }, threadMetadata: { taskId: E2, triggerId: TRIGGER_ID },
+    ticketReply: { rootMessageId: E1, metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      ticketReference: { action: 'send', messageId: E1, taskIds: [E2] } } },
+  })
+  const job: OrchestrateDecideJobPayload = payload('My shortlist')
+  await executeOrchestrateDecideJob(fixture.deps, { ...job, agentMentions: [{ type: 'agent', agentId: parseAgentId(AGENT_ID) }] })
+  assert.deepEqual(fixture.modelCalls, [])
+  assert.deepEqual(fixture.runs, [])
+})
 
 test('a card press wakes the card’s agent without asking Jev or the model', async () => {
   // Jev would only react to "Allow" — which would leave the agent that asked waiting.
