@@ -26,6 +26,8 @@ import {
   OutboxError,
   SelectedTeamManagementError,
   OutreachError,
+  SmsDomainError,
+  SmsProviderError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
 
@@ -63,6 +65,8 @@ import { MessageUploadError } from '../services/message-upload.js'
 import { createChannelSync } from '../services/comms/channels.js'
 import { CommsChannelError } from '../services/comms/channel-error.js'
 import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
+import type { TelephoneModel } from '../services/voice/telephony/phone-paid-admission.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 /**
  * What the Clients tools are built with: the same contact, stage, send and
@@ -127,6 +131,11 @@ export type McpClientsRuntime = {
   }
   stages: CommsStagesReader
   lifecycle?: CommsLifecycleReader
+  numberAdministration?: {
+    deps: RouteDeps
+    sms: CommsSmsRuntime | null
+    resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null>
+  }
 }
 
 const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 'describe'> => {
@@ -139,7 +148,8 @@ export const createMcpClientsRuntime = (
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
     lifecycle?: CommsLifecycleReader; translation?: ReturnType<typeof createCommsTranslationActions>;
     logger?: Parameters<typeof createCompanySignatureService>[1] & Parameters<typeof prepareCommsSenderRequest>[1];
-    whatsapp?: WhatsAppTemplateRuntime | null; outboxTransport?: Pick<OutboxDeps, 'sendMailbox'> },
+    whatsapp?: WhatsAppTemplateRuntime | null; outboxTransport?: Pick<OutboxDeps, 'sendMailbox'>;
+    resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> },
 ): McpClientsRuntime => ({
   ...(input.translation ? { translation: input.translation } : {}),
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
@@ -193,6 +203,7 @@ export const createMcpClientsRuntime = (
   },
   stages: input.stages,
   ...(input.lifecycle ? { lifecycle: input.lifecycle } : {}),
+  numberAdministration: { deps, sms: input.sms, resolveTelephoneModel: input.resolveTelephoneModel },
 })
 
 export const CLIENTS_UNAVAILABLE = {
@@ -237,6 +248,12 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (error instanceof CommsMetaConnectionError) {
     return { code: error.code, error: error.message,
       ...(error.accounts.length ? { details: { accounts: error.accounts } } : {}) }
+  }
+  if (error instanceof SmsProviderError) {
+    return { code: 'SMS_OPERATION_UNAVAILABLE', error: 'Phone number operation unavailable' }
+  }
+  if (error instanceof SmsDomainError || error instanceof UoaBillingError) {
+    return { code: error.code, error: error.message }
   }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }

@@ -404,6 +404,9 @@ conversation note, claim and update routes and tools share
   lifecycle switches within the user's current channel authority. Provider
   consent and mailbox passwords stay with the person.
   [Channel management](clients-mailbox-enrollment.md#mcp), [Meta and channel agents](clients-meta-channels.md#mcp), [mailbox sign-in](connected-mailboxes.md#mcp).
+- Paired agents manage [SMS numbers and prepaid credit](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
+  within the selected team. [Placing or transferring a call](voice-calling.md#phone-calls-over-mcp)
+  also requires `clients_send`.
 - `nessie_clients_outbox_tracking_get` reads the team switch with `clients_read`.
   `nessie_clients_outbox_tracking_set` needs `clients_write` and team management access. Turning
   it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`

@@ -191,6 +191,13 @@ are named `nessie_<surface>_<verb>`:
   sign-in, open the consent address the program gives you. Enter an IMAP or
   SMTP password in the secure email form.
   [Channel management](standards/clients-mailbox-enrollment.md#mcp), [Meta and channel agents](standards/clients-meta-channels.md#mcp), [mailbox sign-in](standards/connected-mailboxes.md#mcp).
+- **SMS numbers and calls.** Use the SMS directory to find the number and its
+  current revision. Programs can manage numbers, responders, destinations,
+  Inbox access and prepaid credit with the same permissions as in Clients.
+  Placing or transferring a call and settling outstanding SMS charges also
+  need **Message customers**.
+  [SMS number tools](plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
+  and [call tools](standards/voice-calling.md#phone-calls-over-mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
