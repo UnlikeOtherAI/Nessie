@@ -50,8 +50,10 @@ const NOTES: Record<string, string> = {
   cellBorder: 'Columns: an outline around each column, as #rrggbb.',
   color: 'The block\'s own colour as #rrggbb. Left out, the colour that reads where it sits; a Button\'s is the accent.',
   features: 'Pricing plan: what it includes, one per line.',
+  height: 'Spacer: sm, md or lg. Hero: sm, md, lg or xl (as tall as a cover).',
   flip: 'Columns: on a desktop the columns run right to left, while a phone stacks them as written; write the picture '
-    + 'first and flip alternate rows, so pictures alternate sides yet always sit above their words on a phone.',
+    + 'first and flip alternate rows, so pictures alternate sides yet always sit above their words on a phone. A column keeps '
+    + 'its width as written: with wideLeft the first column is the wide one whichever side it shows on.',
   icon: 'Feature: an emoji or a single character.',
   layout: 'Columns: thirds is three columns (left, middle, right), quarters four (left, middle, middleRight, right), the '
     + 'rest two; narrowLeft and narrowRight are a quarter beside three quarters. Gallery: row, grid (two across), feature '

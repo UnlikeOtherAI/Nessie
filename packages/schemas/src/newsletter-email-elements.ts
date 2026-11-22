@@ -29,6 +29,8 @@ export const NEWSLETTER_ELEMENT_LIMITS = {
 } as const
 
 export const NEWSLETTER_HERO_SHADES = ['dark', 'light'] as const
+/** `xl` is as tall as a cover: an upright picture keeps most of itself. */
+export const NEWSLETTER_HERO_HEIGHTS = ['sm', 'md', 'lg', 'xl'] as const
 export const NEWSLETTER_QUOTE_ALIGNS = ['left', 'center'] as const
 export const NEWSLETTER_SIDE_LAYOUTS = ['side', 'stacked'] as const
 export const NEWSLETTER_BADGE_SHAPES = ['pill', 'square'] as const
@@ -51,7 +53,7 @@ const Hero = {
   buttonLabel: words(120),
   buttonUrl: LinkSchema,
   heading: words(300),
-  height: SizeSchema,
+  height: z.enum(NEWSLETTER_HERO_HEIGHTS),
   /** Where the words sit over the picture, top to bottom; left out, the middle. */
   position: z.enum(NEWSLETTER_VALIGNS).optional(),
   /** The veil between the picture and the words: dark under white words, light under dark ones. */
@@ -70,6 +72,7 @@ const Quote = {
   markColor: OwnColorSchema,
   name: words(120),
   role: words(160),
+  size: SizeSchema.optional(),
   text: words(1000),
 }
 
