@@ -120,6 +120,13 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Signup and contact forms:** Start with `nessie_newsletter_signup_form_list`
+  or `nessie_contactform_list`. A connected program can create and edit forms,
+  get the embed code or hosted link, and manage signup or submission rows.
+  Resending a signup confirmation needs **Message customers** permission.
+  Enter challenge keys yourself in Clients › Newsletter › Settings.
+  [Signup form tools](standards/newsletter.md#signup-forms-over-mcp) ·
+  [Contact form tools](standards/contact-forms.md#mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

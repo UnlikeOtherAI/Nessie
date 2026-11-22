@@ -1,6 +1,7 @@
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks } from '../services/email-media.js'
+import { PublicOriginConfigError } from '../lib/public-origin.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
@@ -24,6 +25,7 @@ import { CommsConversationChangeError } from '../services/comms/conversation-cha
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { ContactActionError } from '../services/comms/contacts/errors.js'
+import { CustomerImportError } from '../services/comms/customer-import/errors.js'
 import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import { CommsReplyFailure } from '../services/comms/reply.js'
 import type { OutboxDeps } from '../services/comms/outbox.js'
@@ -146,11 +148,15 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (error instanceof OutboxError) {
     return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
   }
+  if (error instanceof NewsletterError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
     || error instanceof ContactActionError
-    || error instanceof NewsletterError
+    || error instanceof CustomerImportError
+    || error instanceof PublicOriginConfigError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError

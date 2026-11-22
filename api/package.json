@@ -155,6 +155,7 @@
     "test:newsletter": "node --test --test-concurrency=2 --import tsx \"test/newsletter-*.test.ts\"",
     "test:contact-forms": "node --test --test-concurrency=2 --import tsx \"test/contact-form*.test.ts\" test/newsletter-consent-audience-db.test.ts",
     "test:newsletter-embed": "node --test --import tsx \"test/newsletter-embed-*.test.ts\"",
+    "test:newsletter-forms-mcp": "node --test --test-concurrency=1 --import tsx test/newsletter-forms-mcp-db.test.ts test/mcp-clients-tools-postgres.test.ts",
     "test:crm-journal": "node --test --test-concurrency=1 --import tsx test/comms-crm-journal.test.ts test/comms-crm-journal-db.test.ts test/comms-crm-records-native-relations.test.ts",
     "test:crm-profiles": "node --test --test-concurrency=2 --import tsx \"test/comms-crm-records-*.test.ts\" \"test/client-profiles-*.test.ts\"",
     "test:hubspot-sync": "node --test --test-concurrency=2 --import tsx \"test/hubspot-sync-*.test.ts\" \"test/comms-crm-records-*.test.ts\" test/comms-customer-providers.test.ts test/comms-deepcrm-resolution.test.ts",
