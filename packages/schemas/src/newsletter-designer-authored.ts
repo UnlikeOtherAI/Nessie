@@ -25,8 +25,16 @@ import {
   NEWSLETTER_SOCIAL_TONES,
   NEWSLETTER_VALIGNS,
   NewsletterEmailStyleSchema,
+  type NewsletterAlign,
   type NewsletterBlockType,
+  type NewsletterCardBlock,
+  type NewsletterColumnLayout,
+  type NewsletterColumnSide,
+  type NewsletterColumnsBlock,
   type NewsletterElementType,
+  type NewsletterLeafBlock,
+  type NewsletterSectionBlock,
+  type NewsletterSize,
 } from './newsletter-email.js'
 import { isNewsletterStockId } from './newsletter-stock.js'
 
@@ -35,6 +43,46 @@ import { isNewsletterStockId } from './newsletter-stock.js'
  * → "Agents"): its kind and its settings, no id, a Text block's words as
  * markup. `newsletter-designer.ts` turns one into the block the email stores.
  */
+
+/**
+ * The written blocks' types are named outright, as the stored blocks' are
+ * (`newsletter-email.ts`): a written block's own settings are checked when it
+ * is parsed, so past its kind and what it holds they are only named here.
+ */
+type Checked<Written> = z.ZodType<Written, z.ZodTypeDef, unknown>
+type Settings = Record<string, unknown>
+
+export type AuthoredText = {
+  align: NewsletterAlign
+  color?: string | undefined
+  quiet?: boolean | undefined
+  size?: NewsletterSize | undefined
+  text: string
+  type: 'Text'
+}
+export type AuthoredLeaf = AuthoredText | ({ type: Exclude<NewsletterLeafBlock['type'], 'Text'> } & Settings)
+export type AuthoredCard = { blocks: AuthoredLeaf[]; type: 'Card' } & Settings
+export type AuthoredColumns = { layout: NewsletterColumnLayout; type: 'Columns' }
+  & Record<NewsletterColumnSide, Array<AuthoredCard | AuthoredLeaf>> & Settings
+export type AuthoredSection = { blocks: Array<AuthoredCard | AuthoredColumns | AuthoredLeaf>; type: 'Section' } & Settings
+/** A block as the designer writes it: no id, and a Text block's words as markup. */
+export type NewsletterAuthoredBlock = AuthoredCard | AuthoredColumns | AuthoredLeaf | AuthoredSection
+
+/** A stored block's own settings as a writer may give them: any of them, and never its id or what it holds. */
+type Written<Block> = Block extends { props: infer Props; type: infer Type }
+  ? { type: Type } & Partial<Omit<Props, 'blocks' | 'id' | NewsletterColumnSide>> : never
+export type NewsletterAuthoredLeafInput = Written<Exclude<NewsletterLeafBlock, { type: 'Text' }>>
+  | (Partial<Omit<AuthoredText, 'text' | 'type'>> & { text: string; type: 'Text' })
+export type NewsletterAuthoredCardInput = Written<NewsletterCardBlock> & { blocks?: NewsletterAuthoredLeafInput[] }
+/** What a column holds, as a design's author types it: for a helper that builds a column. */
+export type NewsletterAuthoredColumnInput = Array<NewsletterAuthoredCardInput | NewsletterAuthoredLeafInput>
+export type NewsletterAuthoredColumnsInput = Written<NewsletterColumnsBlock>
+  & Partial<Record<NewsletterColumnSide, NewsletterAuthoredColumnInput>>
+export type NewsletterAuthoredSectionInput = Written<NewsletterSectionBlock>
+  & { blocks?: Array<NewsletterAuthoredCardInput | NewsletterAuthoredColumnsInput | NewsletterAuthoredLeafInput> }
+/** A block before its defaults are filled in: what a design's author types. */
+export type NewsletterAuthoredBlockInput = NewsletterAuthoredCardInput | NewsletterAuthoredColumnsInput
+  | NewsletterAuthoredLeafInput | NewsletterAuthoredSectionInput
 
 export const AlignSchema = z.enum(NEWSLETTER_ALIGNS)
 const SizeSchema = z.enum(NEWSLETTER_SIZES)
@@ -62,6 +110,7 @@ const BASIC = {
     align: AlignSchema.default('left'),
     size: SizeSchema.optional(),
     color: OwnColor,
+    quiet: z.boolean().optional(),
   },
   Picture: {
     pictureId: z.string().uuid().nullable().default(null),
@@ -140,7 +189,7 @@ const leaf = <Type extends string>(type: Type, shape: z.ZodRawShape) => z.object
 
 const BASIC_TYPES = Object.keys(BASIC) as Array<keyof typeof BASIC>
 
-export const AuthoredLeafSchema = z.union([
+export const AuthoredLeafSchema: Checked<AuthoredLeaf> = z.union([
   z.discriminatedUnion('type', [
     z.object({ type: z.literal('Logo'), ...BASIC.Logo }).strict(),
     z.object({ type: z.literal('Heading'), ...BASIC.Heading }).strict(),
@@ -154,12 +203,11 @@ export const AuthoredLeafSchema = z.union([
   // An element is written with its stored settings; its kind picks the shape.
   z.object({ type: z.enum(NEWSLETTER_ELEMENT_TYPES) }).passthrough().transform((value, context) => {
     const parsed = leaf(value.type, ELEMENTS[value.type]).safeParse(value)
-    if (parsed.success) return parsed.data as { type: NewsletterElementType } & Record<string, unknown>
+    if (parsed.success) return parsed.data as { type: NewsletterElementType } & Settings
     for (const issue of parsed.error.issues) context.addIssue(issue)
     return z.NEVER
   }),
 ])
-export type AuthoredLeaf = z.infer<typeof AuthoredLeafSchema>
 
 /** A Card's own settings, beside what it holds. */
 const CARD_SETTINGS = {
@@ -169,14 +217,13 @@ const CARD_SETTINGS = {
   radius: z.enum(NEWSLETTER_CARD_RADII).optional(),
 }
 
-export const AuthoredCardSchema = z.object({
+export const AuthoredCardSchema: Checked<AuthoredCard> = z.object({
   type: z.literal('Card'),
   ...CARD_SETTINGS,
   blocks: z.array(AuthoredLeafSchema).default([]),
 }).strict()
-export type AuthoredCard = z.infer<typeof AuthoredCardSchema>
 
-const AuthoredColumnChildSchema = z.union([AuthoredCardSchema, AuthoredLeafSchema])
+const AuthoredColumnChildSchema: Checked<AuthoredCard | AuthoredLeaf> = z.union([AuthoredCardSchema, AuthoredLeafSchema])
 
 /** A Columns block's own settings, beside what its columns hold. */
 const COLUMNS_SETTINGS = {
@@ -187,7 +234,7 @@ const COLUMNS_SETTINGS = {
   cellBorder: OwnColor,
 }
 
-export const AuthoredColumnsSchema = z.object({
+export const AuthoredColumnsSchema: Checked<AuthoredColumns> = z.object({
   type: z.literal('Columns'),
   layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS).default('equal'),
   ...COLUMNS_SETTINGS,
@@ -196,7 +243,6 @@ export const AuthoredColumnsSchema = z.object({
   middleRight: z.array(AuthoredColumnChildSchema).default([]),
   right: z.array(AuthoredColumnChildSchema).default([]),
 }).strict()
-export type AuthoredColumns = z.infer<typeof AuthoredColumnsSchema>
 
 const BandSchema = ColorSchema
 
@@ -207,22 +253,16 @@ const SECTION_SETTINGS = {
   border: OwnColor,
 }
 
-const AuthoredSectionSchema = z.object({
+const AuthoredSectionSchema: Checked<AuthoredSection> = z.object({
   type: z.literal('Section'),
   background: BandSchema.default(NEWSLETTER_DEFAULT_BAND),
   ...SECTION_SETTINGS,
   blocks: z.array(z.union([AuthoredCardSchema, AuthoredColumnsSchema, AuthoredLeafSchema])).default([]),
 }).strict()
 
-/** A block as the designer writes it: no id, and a Text block's words as markup. */
-export const NewsletterAuthoredBlockSchema = z.union([
+export const NewsletterAuthoredBlockSchema: Checked<NewsletterAuthoredBlock> = z.union([
   AuthoredSectionSchema, AuthoredColumnsSchema, AuthoredCardSchema, AuthoredLeafSchema,
 ])
-export type NewsletterAuthoredBlock = z.infer<typeof NewsletterAuthoredBlockSchema>
-/** The same block before its defaults are filled in: what a design's author types. */
-export type NewsletterAuthoredBlockInput = z.input<typeof NewsletterAuthoredBlockSchema>
-/** What a column holds, as a design's author types it: for a helper that builds a column. */
-export type NewsletterAuthoredColumnInput = Array<z.input<typeof AuthoredColumnChildSchema>>
 
 /**
  * Each kind's own settings as a writer names them: what the designer's tools

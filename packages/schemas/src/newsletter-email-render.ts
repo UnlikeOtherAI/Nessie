@@ -31,6 +31,7 @@ import {
   newsletterHeadingType,
   newsletterLinkColor,
   newsletterPictureRadius,
+  newsletterQuietColor,
   newsletterSectionSpace,
   newsletterSocialTone,
 } from './newsletter-email-look.js'
@@ -197,10 +198,12 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number, flus
         + `${entry.props.color ? `color:${entry.props.color};` : ''}text-align:${entry.props.align};">`
         + `${esc(entry.props.text)}</${type.tag}>`
     }
-    case 'Text':
+    case 'Text': {
+      const colour = entry.props.color ?? (entry.props.quiet ? newsletterQuietColor(draw.text, draw.surface) : null)
       return `<div style="font-size:${M.text.sizes[entry.props.size ?? 'md']}px;line-height:${M.text.lineHeight};`
-        + `${entry.props.color ? `color:${entry.props.color};` : ''}">`
+        + `${colour ? `color:${colour};` : ''}">`
         + `${newsletterRichTextHtml(entry.props.html, draw)}</div>`
+    }
     case 'Picture': {
       const url = pictureSource(entry.props, draw)
       if (!url) return ''

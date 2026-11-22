@@ -176,6 +176,7 @@ const leafOf = (
     const { align, text, type, ...settings } = authored
     return { type, props: { ...defined(settings), html: newsletterMarkupToHtml(text, align), id } }
   }
+  // A written block was parsed against its kind's own settings, so they are that kind's.
   const { type, ...settings } = authored
   const block = { type, props: { ...defined(settings), id } } as NewsletterLeafBlock
   vetPictures(block, state, context)
@@ -195,7 +196,7 @@ const cardOf = (
       blocks: blocks.map((child) => leafOf(child, state, context)),
       id: (context.newId ?? newNewsletterBlockId)(type),
     },
-  }
+  } as NewsletterCardBlock
 }
 
 const columnsOf = (
@@ -213,7 +214,7 @@ const columnsOf = (
       id: (context.newId ?? newNewsletterBlockId)(type),
       left: held(left), middle: held(middle), middleRight: held(middleRight), right: held(right),
     },
-  }
+  } as NewsletterColumnsBlock
 }
 
 const blockOf = (
@@ -233,7 +234,7 @@ const blockOf = (
       blocks: blocks.map((child): NewsletterSectionChild => (child.type === 'Columns' ? columnsOf(child, state, context)
         : child.type === 'Card' ? cardOf(child, state, context) : leafOf(child, state, context))),
     },
-  }
+  } as NewsletterBlock
 }
 
 /**
