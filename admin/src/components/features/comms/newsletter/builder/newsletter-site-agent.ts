@@ -1,10 +1,12 @@
 import {
   applyNewsletterDesignerOperation, findNewsletterBlock, locateNewsletterBlock, newNewsletterBlock,
-  NEWSLETTER_BLOCK_TYPES, NewsletterEmailDocumentSchema, newsletterBlocks, newsletterHtmlToMarkup,
-  newsletterMarkupToHtml, type NewsletterBlock, type NewsletterBlockPlaceholders,
-  type NewsletterDesignerPlace, type NewsletterEmailDocument,
+  NEWSLETTER_BLOCK_TYPES, NEWSLETTER_COLUMN_SIDES, NewsletterEmailDocumentSchema, newsletterBlocks,
+  newsletterHtmlToMarkup, newsletterMarkupToHtml, type NewsletterBlock, type NewsletterBlockPlaceholders,
+  type NewsletterColumnSide, type NewsletterDesignerPlace, type NewsletterEmailDocument,
 } from '@nessie/schemas'
 import { validateSiteAgentCapabilityInput, type SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
+
+import { changedProps, editableSettings, newsletterChangeProperties, shownSettings } from './newsletter-agent-settings'
 
 const object = (properties: Record<string, unknown>, required: string[] = []) => ({
   type: 'object', additionalProperties: false, properties, required,
@@ -12,15 +14,11 @@ const object = (properties: Record<string, unknown>, required: string[] = []) =>
 const ref = { type: 'string', minLength: 1, maxLength: 80 }
 const text = (maxLength: number) => ({ type: 'string', maxLength })
 const color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' }
-const align = { enum: ['left', 'center', 'right'] }
-const size = { enum: ['sm', 'md', 'lg'] }
 const location = {
-  target: ref, placement: { enum: ['before', 'after', 'inside', 'first'] }, side: { enum: ['left', 'middle', 'right'] },
+  target: ref, placement: { enum: ['before', 'after', 'inside', 'first'] }, side: { enum: [...NEWSLETTER_COLUMN_SIDES] },
 }
-const changes = object({ align, size, height: size, text: text(300), level: { enum: ['h1', 'h2'] },
-  label: text(120), url: text(2000), alt: text(300), link: text(2000), width: { enum: ['full', 'half'] },
-  layout: { enum: ['equal', 'wideLeft', 'wideRight', 'thirds'] }, background: color, markup: text(12_000),
-})
+// Every block's settings, from the builder's own declared table; which belong to which kind the contract decides.
+const changes = object(newsletterChangeProperties())
 const schemas = {
   inspect: object({}),
   select: object({ observation: ref, block: ref }, ['observation', 'block']),
@@ -31,17 +29,18 @@ const schemas = {
     ['observation', 'type', 'placement']),
   remove: object({ observation: ref, block: ref }, ['observation', 'block']),
   style: object({ observation: ref, changes: { ...object({ accentColor: color, backgroundColor: color,
-    textColor: color, fontFamily: text(120) }), minProperties: 1 } }, ['observation', 'changes']),
+    textColor: color, cardColor: color, fontFamily: text(120), headingFontFamily: text(120),
+    buttonShape: { enum: ['square', 'rounded', 'pill'] } }), minProperties: 1 } }, ['observation', 'changes']),
 }
-const held = new Set(['id', 'blocks', 'left', 'middle', 'right', 'pictureId'])
-// Only values represented by the preview are read. Link targets, picture alt
-// drafts and other fields absent from the preview remain in their UI owner.
-const previewFields: Record<NewsletterBlock['type'], readonly string[]> = {
-  Logo: ['align', 'size'], Heading: ['align', 'level', 'text'], Text: [], Picture: ['align', 'width'],
-  Button: ['align', 'label'], Columns: ['layout'], Section: ['background'], Divider: [], Spacer: ['height'],
-}
+/** The blocks that hold others, and so are places an inserted or moved block can go `inside`. */
+const HOLDERS = new Set<NewsletterBlock['type']>(['Section', 'Card', 'Columns'])
 class Refusal extends Error { constructor(readonly code: string) { super(code) } }
 const refuse = (code: string): never => { throw new Refusal(code) }
+/** Every string the inventory carries, cut to a length a turn can hold, in a list as much as alone. */
+const bound = (value: unknown): unknown => (typeof value === 'string' ? value.slice(0, 1200)
+  : Array.isArray(value) ? value.map(bound)
+    : value && typeof value === 'object'
+      ? Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, bound(entry)])) : value)
 
 export type NewsletterVisibleBlock = { id: string; geometry: string }
 export type NewsletterAgentOwner = {
@@ -104,10 +103,9 @@ export const createNewsletterSiteAgentCapabilities = (owner: NewsletterAgentOwne
       return input.placement === 'before' ? { before: target.props.id } : { after: target.props.id }
     }
     complete(target)
-    if (target.type !== 'Section' && target.type !== 'Columns') refuse('newsletter_invalid_destination')
-    if (target.type === 'Section' && input.side) refuse('newsletter_invalid_destination')
-    return { into: { block: target.props.id,
-      ...(input.side ? { side: input.side as 'left' | 'middle' | 'right' } : {}) } }
+    if (!HOLDERS.has(target.type)) refuse('newsletter_invalid_destination')
+    if (target.type !== 'Columns' && input.side) refuse('newsletter_invalid_destination')
+    return { into: { block: target.props.id, ...(input.side ? { side: input.side as NewsletterColumnSide } : {}) } }
   }
   const apply = async (operation: Parameters<typeof applyNewsletterDesignerOperation>[1]) => {
     const result = applyNewsletterDesignerOperation({ document: owner.read(), subject: '', previewText: '' }, operation)
@@ -144,19 +142,16 @@ export const createNewsletterSiteAgentCapabilities = (owner: NewsletterAgentOwne
       const inventory = owner.visible().slice(0, 40).flatMap(({ id }) => {
         const block = findNewsletterBlock(document, id)
         if (!block) return []
-        const props = Object.fromEntries(Object.entries(block.props)
-          .filter(([key]) => previewFields[block.type].includes(key)))
+        const props = shownSettings(block)
         if (block.type === 'Text') props.markup = newsletterHtmlToMarkup(block.props.html)
-        const bounded = Object.fromEntries(Object.entries(props).map(([key, value]) => [key,
-          typeof value === 'string' ? value.slice(0, 1200) : value]))
+        const bounded = bound(props) as Record<string, unknown>
         const cost = new TextEncoder().encode(JSON.stringify(bounded)).length
         if (cost > budget) return []
         budget -= cost
         const ref = crypto.randomUUID()
         blocks.set(ref, id)
         return [{ ref, type: block.type, selected: owner.selected() === id, props: bounded,
-          editableFields: Object.keys(block.props).filter((key) => !held.has(key))
-            .map((key) => key === 'html' ? 'markup' : key),
+          editableFields: editableSettings(block.type),
           truncated: JSON.stringify(props) !== JSON.stringify(bounded) }]
       })
       const withLocations = inventory.map((entry) => {
@@ -177,17 +172,18 @@ export const createNewsletterSiteAgentCapabilities = (owner: NewsletterAgentOwne
       observed = null
       return { status: 'selected' }
     }),
-    definition('edit', 'Edit the selected visible block. Use markup for rich text; raw HTML, picture IDs and held '
-      + 'children are unavailable. The normal autosave owns persistence.', true, (input) => {
+    definition('edit', 'Edit the selected visible block\'s editableFields. Use markup for rich text; raw HTML, pictures '
+      + 'and held children are unavailable. List items keep their pictures and links by position. The normal '
+      + 'autosave owns persistence.', true, (input) => {
       const block = blockOf(input)
       selected(block)
       permitted('edit', block)
       const changes = input.changes as Record<string, unknown>
-      const allowed = new Set(Object.keys(block.props).filter((key) => !held.has(key) && key !== 'html'))
-      if (block.type === 'Text') allowed.add('markup')
+      const allowed = new Set(editableSettings(block.type))
       if (Object.keys(changes).some((key) => !allowed.has(key))) refuse('newsletter_invalid_change')
       if (block.type === 'Columns' && changes.layout !== undefined) complete(block)
-      const { markup, ...props } = changes
+      const { markup, ...rest } = changes
+      const props = changedProps(block, rest)
       if (typeof markup === 'string') props.html = newsletterMarkupToHtml(markup)
       return apply({ op: 'update', id: block.props.id, props })
     }),

@@ -1,37 +1,46 @@
 import type { CSSProperties, ReactNode } from 'react'
 import {
-  NEWSLETTER_COLUMN_WIDTHS,
   NEWSLETTER_EMAIL_METRICS as M,
+  isNewsletterStockId,
+  newsletterButtonLook,
+  newsletterDividerLook,
+  newsletterFontStack,
+  newsletterHeadingType,
+  newsletterLinkColor,
+  newsletterPictureRadius,
+  newsletterQuietColor,
+  newsletterStockPath,
   type NewsletterAlign,
-  type NewsletterColumnLayout,
+  type NewsletterBlock,
+  type NewsletterPictureRef,
   type NewsletterSize,
 } from '@nessie/schemas'
 
+import { useEmailStyle, usePlace, type CanvasContext } from './canvas-place'
+
 /**
- * The blocks as the canvas draws them. The sent email is drawn by
+ * The first blocks as the canvas draws them. The sent email is drawn by
  * `renderNewsletterHtml`; these exist so a block can be typed into and
- * dragged, and they take every size from the same table that renderer reads
- * (`NEWSLETTER_EMAIL_METRICS`), so a block is the size in the inbox that it
- * is here (docs/standards/newsletter.md → "The email").
+ * dragged, and they take every size from the table that renderer reads
+ * (`NEWSLETTER_EMAIL_METRICS`) and every colour nobody chose from the same
+ * rules (`newsletter-email-look.ts`), worked out where the block sits
+ * (`usePlace`), so a block is in the inbox what it is here
+ * (docs/standards/newsletter.md → "The email").
  */
 
-/** What the canvas knows beyond the document: whose email it is and where its pictures are. */
-export type CanvasContext = {
-  /** The words of an empty picture frame. */
-  labels: { noPicture: string }
-  logoUrl: string | null
-  pictureUrl: (pictureId: string) => string | null
-  teamName: string
-}
+type PropsOf<Type extends NewsletterBlock['type']> = Omit<Extract<NewsletterBlock, { type: Type }>['props'], 'id'>
 
 const justify = (align: NewsletterAlign): CSSProperties['justifyContent'] =>
   (align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start')
 
-export const LogoBlock = ({ align, context, size }: {
-  align: NewsletterAlign
-  context: CanvasContext
-  size: NewsletterSize
-}) => {
+/** Where a block's picture is: the team's, else Nessie's from the admin's own origin, else none. */
+export const canvasPictureUrl = (ref: NewsletterPictureRef, context: CanvasContext): string | null => {
+  const origin = context.render.assetOrigin ?? ''
+  return (ref.pictureId ? context.pictureUrl(ref.pictureId) : null)
+    ?? (ref.stockId && isNewsletterStockId(ref.stockId) ? `${origin}${newsletterStockPath(ref.stockId)}` : null)
+}
+
+export const LogoBlock = ({ align, context, size }: PropsOf<'Logo'> & { context: CanvasContext }) => {
   const height = M.logo[size]
   return (
     <div style={{ display: 'flex', justifyContent: justify(align) }}>
@@ -43,137 +52,90 @@ export const LogoBlock = ({ align, context, size }: {
   )
 }
 
-export const HeadingBlock = ({ align, level, text }: {
-  align: NewsletterAlign
-  level: 'h1' | 'h2'
-  text: ReactNode
-}) => {
-  const Tag = level
-  const type = M.heading[level]
+export const HeadingBlock = ({ align, color, level, text }: Omit<PropsOf<'Heading'>, 'text'> & { text: ReactNode }) => {
+  const style = useEmailStyle()
+  const type = newsletterHeadingType(level)
+  const Tag = type.tag
+  const own = style.headingFontFamily && style.headingFontFamily !== style.fontFamily ? style.headingFontFamily : null
   return (
-    <Tag style={{ fontSize: type.fontSize, fontWeight: 700, lineHeight: type.lineHeight, margin: 0, textAlign: align }}>
+    // The phone's smaller title is the sent email's own rule (`nl-display`, `nl-giant`).
+    <Tag className={level === 'display' || level === 'giant' ? `nl-${level}` : undefined} style={{
+      color, fontFamily: own ? newsletterFontStack(own) : undefined, fontSize: type.fontSize, fontWeight: 700,
+      lineHeight: type.lineHeight, margin: 0, textAlign: align,
+    }}>
       {text}
     </Tag>
   )
 }
 
-/** Rich text; the paragraph, list and link styles are the canvas stylesheet's (`canvasCss`). */
-export const TextBlock = ({ html }: { html: ReactNode }) => (
-  <div className="nl-text" style={{ fontSize: M.text.fontSize, lineHeight: M.text.lineHeight }}>{html}</div>
-)
+/** Rich text; the paragraph and list styles are the canvas stylesheet's, its links' colour the one that reads here. */
+export const TextBlock = ({ color, html, quiet, size }: Omit<PropsOf<'Text'>, 'html'> & { html: ReactNode }) => {
+  const style = useEmailStyle()
+  const place = usePlace()
+  return (
+    <div className="nl-text" style={{
+      ['--nl-link' as string]: newsletterLinkColor(style, place.surface),
+      color: color ?? (quiet ? newsletterQuietColor(place.text, place.surface) : undefined),
+      fontSize: M.text.sizes[size ?? 'md'], lineHeight: M.text.lineHeight,
+    }}>
+      {html}
+    </div>
+  )
+}
 
-export const PictureBlock = ({ align, alt, context, pictureId, width }: {
-  align: NewsletterAlign
-  alt: string
+export const PictureBlock = ({ align, alt, context, corners, pictureId, stockId, width }: PropsOf<'Picture'> & {
   context: CanvasContext
-  pictureId: string | null
-  width: 'full' | 'half'
 }) => {
-  const url = pictureId ? context.pictureUrl(pictureId) : null
+  const place = usePlace()
+  const url = canvasPictureUrl({ pictureId, stockId }, context)
+  const radius = newsletterPictureRadius(corners, place.flush && width === 'full')
   return (
     <div style={{ display: 'flex', justifyContent: justify(align) }}>
-      <div style={{ width: width === 'half' ? '50%' : '100%' }}>
+      <div style={{ width: `${M.picture[width] * 100}%` }}>
         {url
-          ? <img alt={alt} src={url} style={{ borderRadius: 4, display: 'block', height: 'auto', width: '100%' }} />
-          : <div className="nl-picture-empty">{context.labels.noPicture}</div>}
+          ? <img alt={alt} src={url} style={{ borderRadius: radius, display: 'block', height: 'auto', width: '100%' }} />
+          : <div className="nl-picture-empty" style={{ borderRadius: radius }}>{context.labels.noPicture}</div>}
       </div>
     </div>
   )
 }
 
-/** The accent and the colour its label is readable in come from the page (`--nl-accent`, `--nl-accent-text`). */
-export const ButtonBlock = ({ align, label }: { align: NewsletterAlign; label: ReactNode }) => (
-  <div style={{ display: 'flex', justifyContent: justify(align) }}>
-    <span style={{
-      background: 'var(--nl-accent)',
-      borderRadius: M.button.radius,
-      color: 'var(--nl-accent-text)',
-      display: 'inline-block',
-      fontSize: M.button.fontSize,
-      fontWeight: 700,
-      lineHeight: 1.2,
-      padding: `${M.button.paddingY}px ${M.button.paddingX}px`,
-    }}>
-      {label}
-    </span>
-  </div>
-)
+/** A button as `newsletterButtonLook` draws it on what it sits on, in the email's own button shape. */
+export const ButtonBlock = ({ align, color, label, look, size, width }: Omit<PropsOf<'Button'>, 'label' | 'url'> & {
+  label: ReactNode
+}) => {
+  const style = useEmailStyle()
+  const place = usePlace()
+  const drawn = newsletterButtonLook(style, place.surface, { color, look, size, width })
+  return (
+    <div style={{ display: 'flex', justifyContent: justify(align) }}>
+      <span style={{
+        background: drawn.background ?? undefined,
+        border: drawn.border ? `2px solid ${drawn.border}` : undefined,
+        borderRadius: drawn.radius,
+        boxSizing: 'border-box',
+        color: drawn.color,
+        display: drawn.full ? 'block' : 'inline-block',
+        fontSize: drawn.fontSize,
+        fontWeight: 700,
+        lineHeight: 1.2,
+        padding: `${drawn.paddingY}px ${drawn.paddingX}px`,
+        textAlign: drawn.full ? 'center' : undefined,
+        width: drawn.full ? '100%' : undefined,
+      }}>
+        {label}
+      </span>
+    </div>
+  )
+}
 
-/** The columns a layout shows, each taking its share of the row. */
-export const ColumnsBlock = ({ columns, layout }: { columns: ReactNode; layout: NewsletterColumnLayout }) => (
-  <div
-    className="nl-columns"
-    style={{ gridTemplateColumns: NEWSLETTER_COLUMN_WIDTHS[layout].map((share) => `${share}fr`).join(' ') }}
-  >
-    {columns}
-  </div>
-)
-
-/**
- * A band of colour from one side of the card to the other, its text in the
- * colour that reads on it (`newsletterBandTextColor`, as the sent email).
- */
-export const SectionBlock = ({ background, children, textColor }: {
-  background: string
-  children: ReactNode
-  textColor: string
-}) => (
-  <div className="nl-band" style={{ background, color: textColor, padding: `${M.band.paddingY}px ${M.cardPadding}px` }}>
-    {children}
-  </div>
-)
-
-export const DividerBlock = () => <hr style={{ border: 0, borderTop: '1px solid #d9dce1', margin: 0 }} />
+export const DividerBlock = ({ align, color, thickness, width }: PropsOf<'Divider'>) => {
+  const look = newsletterDividerLook({ color, thickness, width })
+  return (
+    <div style={{ display: 'flex', justifyContent: justify(align ?? 'center') }}>
+      <hr style={{ border: 0, borderTop: `${look.thickness}px solid ${look.color}`, margin: 0, width: look.width }} />
+    </div>
+  )
+}
 
 export const SpacerBlock = ({ height }: { height: NewsletterSize }) => <div style={{ height: M.spacer[height] }} />
-
-/** The email's own blocks: the drop zone the card holds, each of its children a block's wrapper. */
-const ROWS = '.nl-card > [data-puck-dropzone]'
-const ROW = `${ROWS} > *`
-const BAND = `${ROWS} > :has(> .nl-agent-block > .nl-band)`
-
-/**
- * The canvas's own stylesheet, inside its frame: the rich text's flow (the
- * same gaps `newsletterRichTextHtml` writes inline), the gap between blocks,
- * the card's rows and bands (the spacing `renderNewsletterHtml` gives them),
- * the columns and their stacking on a phone, and the empty picture frame. The
- * frame is the email and not the admin, so its few greys are an email's and
- * no admin token reaches in.
- */
-export const canvasCss = (): string => `
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; }
-[data-puck-dropzone] { display: flex; flex-direction: column; gap: ${M.blockGap}px; }
-${ROWS} { gap: 0; }
-${ROW} { padding: ${M.blockGap}px ${M.cardPadding}px 0; }
-${ROWS} > :first-child, ${BAND} + * { padding-top: ${M.cardPadding}px; }
-${ROWS} > :last-child, ${ROWS} > :has(+ :has(> .nl-agent-block > .nl-band)) { padding-bottom: ${M.cardPadding}px; }
-${BAND} { padding: 0; }
-${ROWS} > :first-child > .nl-agent-block > .nl-band {
-  border-top-left-radius: ${M.cardRadius}px; border-top-right-radius: ${M.cardRadius}px;
-}
-${ROWS} > :last-child > .nl-agent-block > .nl-band {
-  border-bottom-left-radius: ${M.cardRadius}px; border-bottom-right-radius: ${M.cardRadius}px;
-}
-.nl-text p, .nl-text ul, .nl-text ol, .nl-text blockquote { margin: 12px 0 0 0; }
-.nl-text > :first-child, .nl-text [contenteditable] > :first-child, .nl-text li > p { margin-top: 0; }
-.nl-text ul, .nl-text ol { padding: 0 0 0 24px; }
-.nl-text li { margin: 0 0 4px 0; }
-.nl-text blockquote { padding: 0 0 0 12px; border-left: 3px solid #d1d5db; }
-.nl-text a { color: var(--nl-accent); text-decoration: underline; }
-.nl-columns { align-items: start; display: grid; gap: ${M.columnGap}px; }
-.nl-columns > * { min-width: 0; }
-.nl-picture-empty {
-  align-items: center; background: #f3f4f6; border: 1px dashed #c4c8cf; border-radius: 4px; color: #6b7280;
-  display: flex; font-size: 13px; height: 180px; justify-content: center; text-align: center;
-}
-.nl-empty { color: #6b7280; font-size: 14px; margin: 0; padding: ${M.cardPadding}px ${M.cardPadding}px 12px; text-align: center; }
-@media (max-width: ${M.width + 20}px) {
-  ${ROW} { padding-left: ${M.cardPaddingPhone}px; padding-right: ${M.cardPaddingPhone}px; }
-  ${ROWS} > :first-child, ${BAND} + * { padding-top: ${M.cardPaddingPhone}px; }
-  ${ROWS} > :last-child, ${ROWS} > :has(+ :has(> .nl-agent-block > .nl-band)) { padding-bottom: ${M.cardPaddingPhone}px; }
-  ${BAND} { padding: 0; }
-  .nl-band { padding-left: ${M.cardPaddingPhone}px !important; padding-right: ${M.cardPaddingPhone}px !important; }
-  .nl-columns { grid-template-columns: 1fr !important; gap: ${M.blockGap}px; }
-}
-`

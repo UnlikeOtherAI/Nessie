@@ -597,7 +597,14 @@
     "placeholders": {
       "heading": "Your heading",
       "text": "Write your text here. Keep it short: a newsletter is read in a minute.",
-      "button": "Read more"
+      "button": "Read more",
+      "answer": "Write the answer here.",
+      "caption": "A short line",
+      "label": "Label",
+      "month": "May",
+      "name": "Your name",
+      "question": "A question people ask?",
+      "role": "Your role"
     },
     "blocks": {
       "logo": {
@@ -614,7 +621,7 @@
       },
       "image": {
         "name": "Picture",
-        "help": "A picture from your Documents folder."
+        "help": "A picture of yours or one of Nessie’s."
       },
       "button": {
         "name": "Button",
@@ -622,7 +629,7 @@
       },
       "columns": {
         "name": "Columns",
-        "help": "Two or three blocks side by side, such as pictures with their words."
+        "help": "Up to four blocks side by side, such as pictures with their words."
       },
       "divider": {
         "name": "Divider",
@@ -635,58 +642,100 @@
       "section": {
         "name": "Band",
         "help": "A strip of color across the email that holds blocks."
+      },
+      "social": {
+        "name": "Social icons",
+        "help": "Icons that lead to your pages elsewhere."
+      },
+      "card": {
+        "name": "Card",
+        "help": "A box of its own color that holds blocks."
+      },
+      "hero": {
+        "name": "Cover picture",
+        "help": "A picture with a headline and a button over it."
+      },
+      "gallery": {
+        "name": "Gallery",
+        "help": "Several pictures shown together."
+      },
+      "video": {
+        "name": "Video",
+        "help": "A still from a film with a play button."
+      },
+      "feature": {
+        "name": "Feature",
+        "help": "A symbol, a title and a line about one thing."
+      },
+      "badge": {
+        "name": "Label",
+        "help": "A small tag such as New or Sale."
+      },
+      "quote": {
+        "name": "Quotation",
+        "help": "What somebody said, and who said it."
+      },
+      "person": {
+        "name": "Person",
+        "help": "A portrait with a name and a role."
+      },
+      "rating": {
+        "name": "Rating",
+        "help": "Stars out of five and a line beside them."
+      },
+      "stat": {
+        "name": "Number",
+        "help": "A figure that matters and what it counts."
+      },
+      "steps": {
+        "name": "Steps",
+        "help": "Things in order, each with a mark."
+      },
+      "table": {
+        "name": "Table",
+        "help": "Rows of a name and a value, such as prices."
+      },
+      "faq": {
+        "name": "Questions",
+        "help": "Questions people ask, each with its answer."
+      },
+      "event": {
+        "name": "Date",
+        "help": "A day as a calendar page beside what happens."
+      },
+      "progress": {
+        "name": "Progress",
+        "help": "How far along something is."
+      },
+      "menu": {
+        "name": "Links",
+        "help": "A row of links, such as your site’s pages."
+      },
+      "product": {
+        "name": "Product",
+        "help": "One thing for sale with its price and a button."
+      },
+      "products": {
+        "name": "Products",
+        "help": "A grid of things for sale."
+      },
+      "price": {
+        "name": "Price",
+        "help": "What it costs, and what it cost before."
+      },
+      "pricing": {
+        "name": "Plans",
+        "help": "Plans side by side to choose from."
+      },
+      "coupon": {
+        "name": "Voucher",
+        "help": "A code to use at the checkout."
       }
     },
     "settings": {
-      "back": "Blocks",
-      "align": "Alignment",
-      "aligns": {
-        "left": "Left",
-        "center": "Center",
-        "right": "Right"
-      },
-      "size": "Size",
-      "sizes": {
-        "sm": "Small",
-        "md": "Medium",
-        "lg": "Large"
-      },
-      "logoHelp": "Your team’s picture, as set under Admin › Team. Change it there and every email follows.",
-      "text": "Text",
-      "level": "Style",
-      "levels": {
-        "1": "Title",
-        "2": "Section",
-        "h1": "Title",
-        "h2": "Section"
-      },
       "choosePicture": "Choose a picture",
       "changePicture": "Change picture",
-      "alt": "Description",
-      "altHelp": "Read aloud to people who cannot see the picture, and shown when it does not load.",
-      "link": "Opens",
-      "linkHelp": "A web address the picture opens when pressed. Leave empty for none.",
-      "width": "Width",
-      "widths": {
-        "full": "Full width",
-        "half": "Half width"
-      },
-      "label": "Button text",
-      "url": "Opens",
-      "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
-      "dividerHelp": "A divider has nothing to set.",
-      "height": "Height",
-      "pictureFolder": "From Documents › {{path}}",
-      "urlPlaceholder": "https://",
-      "altPlaceholder": "What the picture shows",
-      "columnLayout": "Widths",
-      "columnLayouts": {
-        "equal": "Equal",
-        "wideLeft": "Wider left",
-        "wideRight": "Wider right",
-        "thirds": "Three equal"
-      },
-      "background": "Band color"
+      "urlPlaceholder": "https://"
     },
     "style": {
       "title": "Email style",
@@ -701,7 +750,12 @@
       "fontFallback": "Shows in Apple Mail and on most phones. Gmail and Outlook show {{fallback}} instead.",
       "textColor": "Text",
       "accentColor": "Buttons and links",
-      "backgroundColor": "Background"
+      "backgroundColor": "Background",
+      "buttonShape": "Button corners",
+      "cardColor": "Email color",
+      "headingFont": "Heading font",
+      "sameFont": "Same as the text",
+      "useSameFont": "Use the text’s font"
     },
     "pictures": {
       "title": "Choose a picture",
@@ -714,7 +768,45 @@
       "empty": "No pictures in the folder yet. Upload one.",
       "uploading": "Uploading…",
       "uploadFailed": "The picture could not be uploaded. Try again.",
-      "gone": "This picture is no longer in the folder."
+      "gone": "This picture is no longer in the folder.",
+      "source": "Where the picture comes from",
+      "team": "Your pictures",
+      "stock": "Nessie’s pictures",
+      "none": "No picture",
+      "industry": "Industry",
+      "stockPicture": "{{industry}}: {{slot}}",
+      "industries": {
+        "travel": "Travel",
+        "food": "Food and drink",
+        "fashion": "Fashion",
+        "beauty": "Beauty",
+        "fitness": "Fitness",
+        "technology": "Technology",
+        "construction": "Construction",
+        "property": "Property",
+        "health": "Health",
+        "education": "Education",
+        "business": "Business",
+        "events": "Events"
+      },
+      "slots": {
+        "hero-1": "Scene 1",
+        "hero-2": "Scene 2",
+        "wide-1": "Banner",
+        "story-1": "Story 1",
+        "story-2": "Story 2",
+        "story-3": "Story 3",
+        "item-1": "Close-up 1",
+        "item-2": "Close-up 2",
+        "item-3": "Close-up 3",
+        "item-4": "Close-up 4",
+        "item-5": "Close-up 5",
+        "item-6": "Close-up 6",
+        "tall-1": "Upright",
+        "person-1": "Person 1",
+        "person-2": "Person 2",
+        "person-3": "Person 3"
+      }
     },
     "footer": {
       "because": "You are getting this because you joined {{list}} at {{team}}.",
@@ -758,8 +850,12 @@
       "outline": "Outline"
     },
     "categories": {
-      "content": "Write",
-      "layout": "Arrange"
+      "write": "Write",
+      "arrange": "Arrange",
+      "showcase": "Show off",
+      "people": "People and proof",
+      "information": "Lists and details",
+      "shop": "Shop"
     },
     "actions": {
       "remove": "Remove",
@@ -808,6 +904,244 @@
     "help": {
       "title": "Edit this email",
       "body": "Add blocks and select one to change its text or style. Changes save automatically. Newsletter designer can write and arrange the email with you."
+    },
+    "fields": {
+      "align": "Alignment",
+      "alt": "Picture description",
+      "answer": "Answer",
+      "arrangement": "Arrangement",
+      "badgeText": "Label",
+      "bandColour": "Band color",
+      "border": "Outline",
+      "boxColour": "Box color",
+      "buttonLabel": "Button text",
+      "buttonUrl": "Button opens",
+      "buttonWidth": "Button width",
+      "caption": "Caption",
+      "cardBackground": "Card color",
+      "cellBackground": "Column color",
+      "cellBorder": "Column outline",
+      "code": "Code",
+      "color": "Color",
+      "columnLayout": "Widths",
+      "corners": "Corners",
+      "counts": "What it counts",
+      "day": "Day",
+      "description": "Description",
+      "details": "Details",
+      "featured": "Highlighted",
+      "features": "What it includes",
+      "filmUrl": "Where the film is",
+      "flip": "Right to left on a computer",
+      "header": "Header row",
+      "headerLabel": "Left heading",
+      "headerValue": "Right heading",
+      "heading": "Heading",
+      "height": "Height",
+      "iconShape": "Icon shape",
+      "length": "Length",
+      "level": "Style",
+      "link": "Opens",
+      "linkLabel": "Link text",
+      "look": "Look",
+      "markColor": "Quotation mark color",
+      "marker": "Mark",
+      "menuLinks": "Links",
+      "month": "Month",
+      "name": "Name",
+      "network": "Where it leads",
+      "note": "Note",
+      "number": "Number",
+      "perRow": "In a row",
+      "percent": "Percent done",
+      "period": "Period",
+      "phone": "On a phone",
+      "picture": "Picture",
+      "pictures": "Pictures",
+      "planName": "Plan name",
+      "plans": "Plans",
+      "position": "Words sit",
+      "price": "Price",
+      "priceNote": "Note",
+      "productName": "Name",
+      "products": "Products",
+      "profileUrl": "Address",
+      "progressLabel": "Label",
+      "question": "Question",
+      "questions": "Questions",
+      "quiet": "Quieter tone",
+      "quotation": "Quotation",
+      "ratingText": "Words beside the stars",
+      "role": "Role",
+      "rowLabel": "Name",
+      "rowNote": "Note",
+      "rowValue": "Value",
+      "rows": "Rows",
+      "separator": "Between links",
+      "shade": "Veil",
+      "shape": "Shape",
+      "size": "Size",
+      "socialLinks": "Icons",
+      "space": "Space inside",
+      "stars": "Stars",
+      "stepText": "Text",
+      "stepTitle": "Title",
+      "steps": "Steps",
+      "strength": "Veil strength",
+      "symbol": "Symbol or emoji",
+      "text": "Text",
+      "thickness": "Thickness",
+      "title": "Title",
+      "tone": "Icon color",
+      "total": "Last row is the total",
+      "valign": "Vertical alignment",
+      "was": "Was",
+      "width": "Width",
+      "item": "Item {{index}}"
+    },
+    "choices": {
+      "automatic": "Automatic",
+      "yes": "Yes",
+      "no": "No",
+      "align": {
+        "left": "Left",
+        "center": "Center",
+        "right": "Right"
+      },
+      "badgeShape": {
+        "pill": "Rounded",
+        "square": "Square"
+      },
+      "buttonLook": {
+        "filled": "Filled",
+        "outline": "Outline"
+      },
+      "buttonShape": {
+        "square": "Square",
+        "rounded": "Rounded",
+        "pill": "Pill"
+      },
+      "buttonWidth": {
+        "auto": "Fits the text",
+        "full": "Full width"
+      },
+      "cardRadius": {
+        "none": "Square",
+        "md": "Rounded",
+        "lg": "Very rounded"
+      },
+      "columnLayout": {
+        "equal": "Two equal",
+        "wideLeft": "Wider left",
+        "wideRight": "Wider right",
+        "narrowLeft": "Narrow left",
+        "narrowRight": "Narrow right",
+        "thirds": "Three equal",
+        "quarters": "Four equal"
+      },
+      "corners": {
+        "square": "Square",
+        "rounded": "Rounded",
+        "circle": "Circle"
+      },
+      "dividerWidth": {
+        "full": "Full width",
+        "half": "Half",
+        "short": "Short"
+      },
+      "faqLook": {
+        "lines": "Lines between",
+        "plain": "Plain"
+      },
+      "galleryLayout": {
+        "row": "In a row",
+        "grid": "Two across",
+        "feature": "One large",
+        "masonry": "Wall"
+      },
+      "gridPhone": {
+        "stack": "One under another",
+        "pair": "Two across"
+      },
+      "heroShade": {
+        "dark": "Dark",
+        "light": "Light"
+      },
+      "level": {
+        "giant": "Giant",
+        "display": "Display",
+        "h1": "Title",
+        "h2": "Section",
+        "h3": "Small"
+      },
+      "menuSeparator": {
+        "none": "Space",
+        "dot": "Dot",
+        "pipe": "Line"
+      },
+      "padding": {
+        "none": "None",
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
+      "phoneColumns": {
+        "stack": "One under another",
+        "keep": "Side by side",
+        "pair": "Two across"
+      },
+      "pictureWidth": {
+        "full": "Full width",
+        "half": "Half",
+        "third": "Third",
+        "quarter": "Quarter"
+      },
+      "quoteAlign": {
+        "left": "Left",
+        "center": "Center"
+      },
+      "sectionShape": {
+        "band": "Band",
+        "box": "Box"
+      },
+      "sideLayout": {
+        "side": "Side by side",
+        "stacked": "One above the other"
+      },
+      "size": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
+      "socialShape": {
+        "plain": "Plain",
+        "circle": "In a circle"
+      },
+      "socialTone": {
+        "auto": "Automatic",
+        "dark": "Dark",
+        "light": "Light"
+      },
+      "stepMarker": {
+        "number": "Numbers",
+        "check": "Ticks",
+        "dot": "Dots"
+      },
+      "tableLook": {
+        "lines": "Lines",
+        "striped": "Striped",
+        "plain": "Plain"
+      },
+      "valign": {
+        "top": "Top",
+        "middle": "Middle",
+        "bottom": "Bottom"
+      }
+    },
+    "colour": {
+      "automatic": "Automatic: the color that reads where it sits.",
+      "useAutomatic": "Use the automatic color",
+      "choose": "Choose a color"
     }
   },
   "templates": {

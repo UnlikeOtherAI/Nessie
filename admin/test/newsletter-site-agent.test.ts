@@ -5,7 +5,8 @@ import {
   createNewsletterSiteAgentCapabilities, type NewsletterAgentOwner,
 } from '../src/components/features/comms/newsletter/builder/newsletter-site-agent'
 
-const placeholders = { heading: 'Visible heading', button: 'Open details', text: 'Visible text' }
+const placeholders = { heading: 'Visible heading', button: 'Open details', text: 'Visible text', answer: 'Answer',
+  caption: 'Caption', label: 'Label', month: 'May', name: 'Name', question: 'Question?', role: 'Role' }
 type Inventory = { observation: string; blocks: Array<{ ref: string; type: string; props: Record<string, unknown> }> }
 const setup = () => {
   const heading = newNewsletterBlock('Heading', placeholders)
@@ -83,7 +84,7 @@ test('newsletter schemas reject arbitrary data, cross-type fields, raw HTML and 
   const inventory = await fixture.select()
   const base = { observation: inventory.observation, block: inventory.blocks[0]!.ref }
   for (const changes of [{ html: '<script>bad</script>' }, { id: 'different' }, { blocks: [] },
-    { pictureId: '78000000-0000-4000-8000-000000000023' }, { markup: 'Wrong field' }, { level: 'h3' },
+    { pictureId: '78000000-0000-4000-8000-000000000023' }, { markup: 'Wrong field' }, { level: 'h4' }, { label: 'A Button setting' },
     { text: 'x'.repeat(301) }, { __proto__: { text: 'Injected' } }]) {
     assert.equal((await fixture.invoke('edit', { ...base, changes })).status, 'refused')
   }
