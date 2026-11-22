@@ -22,8 +22,8 @@ import {
  * it sits on, each button against its band, each rule against its background.
  * The colours are the ones the sent email is drawn in
  * (`newsletter-email-look.ts`), so what this passes is what arrives. A
- * template ships only when it reports nothing (docs/standards/newsletter.md →
- * "Templates").
+ * design ships only when it reports nothing (docs/standards/newsletter.md →
+ * "Designs").
  */
 
 export type NewsletterContrastIssue = {

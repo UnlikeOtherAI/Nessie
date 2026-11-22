@@ -284,7 +284,7 @@ export * from './newsletter-designer-operations.js'
 export * from './newsletter-designer.js'
 export * from './newsletter-designer-tools.js'
 export * from './newsletter-email-audit.js'
-export * from './newsletter-template.js'
+export * from './newsletter-design.js'
 export * from './comms-import-sources.js'
 
 export * from './subscription-model-catalog.js'

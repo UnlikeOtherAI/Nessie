@@ -123,7 +123,7 @@ export const newsletterDesignerView = (state: NewsletterDesignerState): {
 export type NewsletterDesignerContext = {
   /** The pictures the designer may place: the team's folder as the request listed it. */
   pictureIds: ReadonlySet<string>
-  /** A caller that has vetted its pictures itself: a template placing a team's own. */
+  /** A caller that has vetted its pictures itself: a design placing a team's own. */
   anyPicture?: boolean
   /** A new block's id; the contract's own generator unless a test says otherwise. */
   newId?: (type: NewsletterBlockType) => string
@@ -210,8 +210,8 @@ const blockOf = (
 
 /**
  * Blocks written in the designer's form as the email stores them: ids
- * assigned, a Text block's markup made rich text. A template is written in
- * this form (`newsletter-template.ts`); its pictures are its caller's to vet.
+ * assigned, a Text block's markup made rich text. A design is written in
+ * this form (`newsletter-design.ts`); its pictures are its caller's to vet.
  */
 export const newsletterBlocksFromAuthored = (
   authored: readonly NewsletterAuthoredBlock[],

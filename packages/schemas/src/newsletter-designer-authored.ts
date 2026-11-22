@@ -27,7 +27,7 @@ import {
 import { isNewsletterStockId } from './newsletter-stock.js'
 
 /**
- * A block as a model — or a template — writes it (docs/standards/newsletter.md
+ * A block as a model — or a design — writes it (docs/standards/newsletter.md
  * → "Agents"): its kind and its settings, no id, a Text block's words as
  * markup. `newsletter-designer.ts` turns one into the block the email stores.
  */
@@ -144,7 +144,7 @@ const AuthoredSectionSchema = z.object({
 /** A block as the designer writes it: no id, and a Text block's words as markup. */
 export const NewsletterAuthoredBlockSchema = z.union([AuthoredLeafSchema, AuthoredColumnsSchema, AuthoredSectionSchema])
 export type NewsletterAuthoredBlock = z.infer<typeof NewsletterAuthoredBlockSchema>
-/** The same block before its defaults are filled in: what a template's author types. */
+/** The same block before its defaults are filled in: what a design's author types. */
 export type NewsletterAuthoredBlockInput = z.input<typeof NewsletterAuthoredBlockSchema>
 
 /**
