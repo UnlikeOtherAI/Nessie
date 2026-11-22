@@ -571,6 +571,8 @@
       "actionError": "No se pudo modificar la llamada."
     },
     "agentCard": {
+      "loadFailed": "No se pudo cargar la tarjeta.",
+      "unavailable": "Esta tarjeta no está disponible.",
       "portrait": {
         "selfQuestion": "¿Qué aspecto te gustaría que tuviera?",
         "agentQuestion": "¿Qué aspecto debería tener {{name}}?",

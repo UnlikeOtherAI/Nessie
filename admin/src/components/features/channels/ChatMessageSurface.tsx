@@ -1,7 +1,5 @@
-import { lazy, Suspense, useMemo, type ReactNode } from 'react'
-import {
-  createChatSurface, readChatComponents, type ChatComponentName,
-} from '@nessie/schemas'
+import { lazy, Suspense, type ReactNode } from 'react'
+import type { ChatComponentName } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { useCarriesTableCard } from '../tables/card/carries-table-card'
@@ -20,7 +18,7 @@ import { ApprovalGate } from './ApprovalGate'
 import { RunStopContinue } from './RunStopContinue'
 import { RunRestart } from './RunRestart'
 import { TodoProgressCard } from './TodoProgressCard'
-import { VoiceCallMessage, readVoiceCallRecord } from './VoiceCallMessage'
+import { VoiceCallMessage, type VoiceCallRecord } from './VoiceCallMessage'
 import { WebSearchResultsCard } from './WebSearchResultsCard'
 import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
@@ -42,6 +40,9 @@ const ScopeRequestCard = lazy(() => import('./ScopeRequestCard')
 
 interface ChatSurfaceProps {
   message: ThreadMessageRecord
+  components: ChatComponentName[] | undefined
+  voiceCall: VoiceCallRecord | null
+  projectedReceipt: boolean
   content: ReactNode
   readOnly: boolean
   displayText: string
@@ -51,35 +52,31 @@ interface ChatSurfaceProps {
 }
 
 const replacesText = new Set<ChatComponentName>([
-  'AgentCard', 'SearchResults', 'Research', 'Outbox', 'Tickets', 'Specialists', 'Outcome', 'VoiceCall',
+  'AgentCard', 'SearchResults', 'Research', 'Outbox', 'Tickets', 'Specialists', 'Outcome',
 ])
 
 /** A catalog node can read only the contribution of its enclosing message.
  * Presenters retain their authenticated queries, field state and action handlers. */
 export function ChatMessageSurface({
-  message, readOnly, content, displayText, isExternalAgent, transcriptAttachment, onOpenThread,
+  message, components, voiceCall, projectedReceipt, readOnly, content, displayText, isExternalAgent, transcriptAttachment, onOpenThread,
 }: ChatSurfaceProps) {
   const { metadata, id } = message
   const tableEnabled = useCarriesTableCard(metadata)
-  const components = useMemo(() => {
-    const wire: unknown = message.chatSurface === undefined
-      ? createChatSurface(id, metadata, message.threadId) : message.chatSurface
-    return wire ? readChatComponents(wire, id, message.threadId) : undefined
-  }, [id, metadata, message.chatSurface, message.threadId])
   if (message.deletedAt || message.restricted) return null
   if (!components) return <>{content}</>
+  const doorway = components.includes('Mail') ? readMailSurfaceDoorway(metadata) : null
+  const mailPreview = doorway && (!projectedReceipt || doorway.mode === 'thread' || Boolean(doorway.threadIds?.length))
   const replace = components.some(name => replacesText.has(name)
-    || (name === 'Table' && tableEnabled) || (name === 'Mail' && !!readMailSurfaceDoorway(metadata)))
+    || (name === 'Table' && tableEnabled) || (name === 'VoiceCall' && !!voiceCall) || (name === 'Mail' && mailPreview))
   const prose = replace ? null : content
 
   function draw(name: ChatComponentName): ReactNode {
     switch (name) {
       case 'MessageReference': return <MessageRefChip metadata={metadata} onOpenThread={onOpenThread} />
-      case 'Approval': return <ApprovalGate metadata={metadata} messageContent={prose} />
+      case 'Approval': return <ApprovalGate projectedReceipt={projectedReceipt} metadata={metadata} messageContent={prose} />
       case 'VoiceCall': {
-        const call = readVoiceCallRecord(metadata)
-        return call && <VoiceCallMessage compacted={call.compacted} content={displayText}
-          transcriptAttachmentId={call.transcriptAttachmentId} transcriptAttachment={transcriptAttachment} />
+        return voiceCall && <VoiceCallMessage compacted={voiceCall.compacted} content={displayText}
+          transcriptAttachmentId={voiceCall.transcriptAttachmentId} transcriptAttachment={transcriptAttachment} />
       }
       case 'IntegrationResults': return <MessageUiCards metadata={metadata} isExternalAgent={isExternalAgent} />
       case 'DashboardWidgets': return readMessageEmbedIds(metadata).map(embedId => (
@@ -88,27 +85,27 @@ export function ChatMessageSurface({
       case 'Dashboard': return <DashboardPresentation threadId={message.threadId}
         metadata={{ dashboardPresentation: metadata?.dashboardPresentation }} />
       case 'Tickets': return <TaskListPresentation metadata={metadata} messageId={id} threadId={message.threadId}
-        rootMessageId={message.rootMessageId ?? undefined} readOnly={readOnly} />
-      case 'ConnectComms': return <CommsConnectCard metadata={metadata} />
-      case 'ConnectEmail': return <EmailAccountConnectCard metadata={metadata} />
-      case 'Mail': return <MailSurfaceDoorwayChip messageId={id} metadata={metadata} />
-      case 'Permissions': return <Suspense fallback={null}><ScopeRequestCard metadata={metadata} /></Suspense>
+        rootMessageId={message.rootMessageId ?? undefined} projectedReceipt={projectedReceipt} readOnly={readOnly} />
+      case 'ConnectComms': return !projectedReceipt && <CommsConnectCard metadata={metadata} />
+      case 'ConnectEmail': return !projectedReceipt && <EmailAccountConnectCard metadata={metadata} />
+      case 'Mail': return mailPreview && <MailSurfaceDoorwayChip projectedReceipt={projectedReceipt} messageId={id} metadata={metadata} />
+      case 'Permissions': return !projectedReceipt && <Suspense fallback={null}><ScopeRequestCard metadata={metadata} /></Suspense>
       case 'RuleReceipt': return <AllowedByRuleCard metadata={metadata} />
-      case 'AppSetup': return <Suspense fallback={null}><AppSetupCard metadata={metadata} /></Suspense>
-      case 'ContinueRun': return <RunStopContinue metadata={metadata} />
-      case 'RestartRun': return <RunRestart metadata={metadata} />
-      case 'AgentCard': return <AgentCardMessage metadata={{ agentCard: metadata?.agentCard }} />
-      case 'Outcome': return <OutcomeJobMessage metadata={metadata} />
+      case 'AppSetup': return !projectedReceipt && <Suspense fallback={null}><AppSetupCard metadata={metadata} /></Suspense>
+      case 'ContinueRun': return !projectedReceipt && <RunStopContinue metadata={metadata} />
+      case 'RestartRun': return !projectedReceipt && <RunRestart metadata={metadata} />
+      case 'AgentCard': return <AgentCardMessage projectedReceipt={projectedReceipt} metadata={{ agentCard: metadata?.agentCard }} />
+      case 'Outcome': return <OutcomeJobMessage projectedReceipt={projectedReceipt} metadata={metadata} />
       case 'Specialists': return <SpecialistTeamMessage metadata={metadata} />
-      case 'SearchResults': return <WebSearchResultsCard metadata={metadata} />
+      case 'SearchResults': return <WebSearchResultsCard projectedReceipt={projectedReceipt} metadata={metadata} />
       case 'Progress': return <TodoProgressCard metadata={metadata} />
       case 'Handoff': return <AgentHandoffDoorway metadata={metadata} />
       case 'Conversation': return <ConversationCard metadata={metadata} />
-      case 'Research': return <ResearchRunCard metadata={metadata} />
-      case 'ResearchNotice': return <ResearchNoticeActions metadata={metadata} />
+      case 'Research': return <ResearchRunCard projectedReceipt={projectedReceipt} metadata={metadata} />
+      case 'ResearchNotice': return <ResearchNoticeActions projectedReceipt={projectedReceipt} metadata={metadata} />
       case 'Outbox': return <OutboxRequestCard metadata={metadata} />
       case 'Table': return tableEnabled && <Suspense fallback={null}><TableCard metadata={metadata} /></Suspense>
-      case 'WorkflowRun': return <WorkflowRunCard metadata={metadata} />
+      case 'WorkflowRun': return <WorkflowRunCard projectedReceipt={projectedReceipt} metadata={metadata} />
       case 'WorkflowPreview': return <WorkflowPreviewCard metadata={{ workflowPreview: metadata?.workflowPreview }} />
       case 'TicketWorkEvent': return null // This event owns the system row in ChannelMessageFeed.
     }

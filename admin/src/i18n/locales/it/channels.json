@@ -571,6 +571,8 @@
       "actionError": "Impossibile modificare la chiamata."
     },
     "agentCard": {
+      "loadFailed": "Impossibile caricare la scheda.",
+      "unavailable": "Questa scheda non è disponibile.",
       "portrait": {
         "selfQuestion": "Che aspetto vorresti che avessi?",
         "agentQuestion": "Che aspetto dovrebbe avere {{name}}?",

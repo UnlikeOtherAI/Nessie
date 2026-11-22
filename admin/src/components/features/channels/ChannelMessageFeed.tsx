@@ -76,7 +76,8 @@ interface ChannelMessageFeedProps {
   bounded?: boolean
   initialPosition?: 'start' | 'end' | 'preserve'
   scopeKey?: string
-  /** A projected exchange can be copied, but has no message mutations. */
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   channelAdminOnlyPosting?: boolean
@@ -170,6 +171,7 @@ export const ChannelMessageFeed = ({
   bounded = false,
   initialPosition,
   scopeKey,
+  projectedReceipt = false,
   readOnly = false,
   revealMessageId,
   authorIdentities,
@@ -411,7 +413,8 @@ export const ChannelMessageFeed = ({
             return (
               <Fragment key={item.message.id}>
                 <ChannelMessageRow
-                  readOnly={readOnly}
+                  projectedReceipt={projectedReceipt}
+                  readOnly={projectedReceipt || readOnly}
                   authorIdentities={authorIdentities}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}

@@ -571,6 +571,8 @@
       "actionError": "Der Anruf konnte nicht geändert werden."
     },
     "agentCard": {
+      "loadFailed": "Die Karte konnte nicht geladen werden.",
+      "unavailable": "Diese Karte ist nicht verfügbar.",
       "portrait": {
         "selfQuestion": "Wie soll ich aussehen?",
         "agentQuestion": "Wie soll {{name}} aussehen?",

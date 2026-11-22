@@ -52,9 +52,9 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
       return { id: record.id, priority: record.priority, updatedAt: record.updatedAt }
     },
   }
-  const render = async (key: number, readOnly = false) => {
+  const render = async (key: number, readOnly = false, projectedReceipt = false) => {
     await act(async () => root.render(h(QueryClientProvider, { client: qc }, h(ApiClientProvider, { client: client as never },
-      h(TaskListPresentation, { key, messageId, threadId, readOnly, metadata: {
+      h(TaskListPresentation, { key, messageId, threadId, readOnly, projectedReceipt, metadata: {
         taskListPresentation: { schemaVersion: 1, taskIds: rows.map(row => row.id) },
       } })))))
   }
@@ -106,6 +106,11 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
     assert.equal(messages[2]!.content, `Why does ticket ${other.id} have this priority?`)
     await render(2, true)
     await waitFor(() => !!container.querySelector('[data-kanban-card]'))
+    assert.equal(button('Explain priority'), undefined)
+    assert.ok(container.querySelector('select[aria-label="Priority for Review invoice"]'))
+    await render(3, false, true)
+    await waitFor(() => !!button('Compare tickets'))
+    await click('Compare tickets')
     assert.equal(button('Explain priority'), undefined)
     assert.equal(container.querySelector('select[aria-label="Priority for Review invoice"]'), null)
   } finally {

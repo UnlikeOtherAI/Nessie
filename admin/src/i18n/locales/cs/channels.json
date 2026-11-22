@@ -573,6 +573,8 @@
       "actionError": "Hovor se nepodařilo upravit."
     },
     "agentCard": {
+      "loadFailed": "Kartu se nepodařilo načíst.",
+      "unavailable": "Tato karta není dostupná.",
       "portrait": {
         "selfQuestion": "Jak byste chtěli, abych vypadal?",
         "agentQuestion": "Jak má vypadat {{name}}?",

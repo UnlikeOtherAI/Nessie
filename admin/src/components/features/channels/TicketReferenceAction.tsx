@@ -12,6 +12,7 @@ export type TicketMessagePlace = {
   messageId?: string
   rootMessageId?: string
   threadId?: string
+  projectedReceipt?: boolean
   readOnly?: boolean
 }
 
@@ -32,8 +33,9 @@ export const TicketReferenceAction = ({ action, tasks, place, refresh }: {
   // A new priority can warrant a fresh explanation. Submitting the same
   // shortlist after an unrelated ticket edit is still the same decision.
   const selection = JSON.stringify([action, action === 'send' ? ids : tasks.map(task => [task.id, task.updatedAt]).sort()])
+  const canPost = !place.projectedReceipt && !place.readOnly && !!place.threadId && !!place.messageId && ids.length > 0
   const submit = async () => {
-    if (busy.current || !place.messageId || !place.threadId || place.readOnly || !ids.length) return
+    if (busy.current || !canPost) return
     busy.current = true
     setPending(true)
     setFailed(false)
@@ -56,7 +58,7 @@ export const TicketReferenceAction = ({ action, tasks, place, refresh }: {
       setPending(false)
     }
   }
-  if (place.readOnly || !place.threadId || !place.messageId || !ids.length) return null
+  if (!canPost) return null
   return <div className="flex flex-wrap items-center gap-1">
     <button className="admin-button admin-button-secondary" disabled={pending || receipt === selection}
       type="button" onClick={() => void submit()}>

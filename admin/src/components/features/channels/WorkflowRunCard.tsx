@@ -30,8 +30,9 @@ const readWorkflowRunCard = (
 }
 
 export const WorkflowRunCard = ({
-  metadata,
+  metadata, projectedReceipt = false,
 }: {
+  projectedReceipt?: boolean
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t } = useTranslation('channels')
@@ -56,7 +57,7 @@ export const WorkflowRunCard = ({
 
   return (
     <div className="mt-2 flex items-center gap-2" data-testid="workflow-run-card">
-      {card.status === 'failed' ? (
+      {!projectedReceipt && card.status === 'failed' ? (
         <button
           className={[
             'inline-flex h-8 items-center justify-center rounded-md px-3',

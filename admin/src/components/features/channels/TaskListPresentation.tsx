@@ -19,7 +19,8 @@ export const TaskListPresentation = ({ metadata, ...place }: Props) => {
   const list = readTaskListPresentation(metadata)
   const context = useTeamContentContext()
   if (!list) return null
-  const storageKey = place.messageId && scopedContentStorageKey(`ticket-shortlist:${place.messageId}`, context)
+  const storageKey = !place.projectedReceipt && place.messageId
+    ? scopedContentStorageKey(`ticket-shortlist:${place.messageId}`, context) : null
   return <TicketList key={storageKey ?? place.messageId ?? list.taskIds.join(',')} taskIds={list.taskIds}
     storageKey={storageKey ?? null} place={place} />
 }
@@ -100,7 +101,7 @@ const TicketList = ({ taskIds, storageKey, place }: {
           </div>
           {(comparing || taskIds.length === 1) && <div className="flex flex-wrap items-center gap-2 px-1">
             {comparing && <span className="min-w-24 text-xs">{project(`task.status.${task.status}`)}</span>}
-            {task.viewerCanSetPriority && !place.readOnly
+            {task.viewerCanSetPriority && !place.projectedReceipt
               ? <TicketPriorityControl task={task} refresh={refresh} />
               : <span className="text-xs">{project('taskDialog.priority.named', { priority: project(`taskDialog.priority.${task.priority}`) })}</span>}
             <TicketReferenceAction action="explain" tasks={[task]} place={place} refresh={refresh} />
@@ -114,7 +115,7 @@ const TicketList = ({ taskIds, storageKey, place }: {
       </div>}
     </>}
     {hidden > 0 && <p className="text-xs">{t('taskList.hidden', { count: hidden })}</p>}
-    {openTaskId && <TicketDialogOverChat onClose={() => setOpenTaskId(null)} taskId={openTaskId} />}
+    {openTaskId && <TicketDialogOverChat readOnly={place.projectedReceipt} onClose={() => setOpenTaskId(null)} taskId={openTaskId} />}
     {pageCount > 1 && <div className="flex items-center gap-2">
       <button aria-label={common('pagination.previousPage')} className="admin-button admin-button-secondary"
         disabled={!page} onClick={() => setPage(page - 1)} type="button">{common('pagination.previous')}</button>

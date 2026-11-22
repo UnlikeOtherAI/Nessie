@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { AgentCardPresenter, AgentCardRespondResult } from '@nessie/schemas'
@@ -30,10 +31,19 @@ export const useWaitingCard = (
 export const useAgentCard = (cardId: string | undefined) => {
   const apiClient = useApiClient()
 
-  return useQuery<AgentCardPresenter>({
+  return useQuery<AgentCardPresenter | null>({
     enabled: Boolean(cardId),
     placeholderData: undefined,
-    queryFn: () => apiClient.get(`/api/agent-cards/${cardId}`),
+    retry: false,
+    queryFn: async () => {
+      try {
+        return await apiClient.get<AgentCardPresenter>(`/api/agent-cards/${cardId}`)
+      } catch (error) {
+        // A denial replaces the cached presenter for every mounted reader.
+        if (error instanceof ApiClientError && [401, 403, 404, 410].includes(error.status)) return null
+        throw error
+      }
+    },
     queryKey: agentCardKeys.card(cardId),
     refetchInterval: (query) => query.state.data?.portrait?.outcome === 'pending' ? 3_000 : false,
   })

@@ -92,22 +92,43 @@ const destinationWithCard = (href: string, cardId: string): string => {
  * Design: docs/plans/2026-09-01-agent-chat-cards.md
  */
 export const AgentCardMessage = ({
-  metadata,
+  metadata, projectedReceipt = false,
 }: {
+  projectedReceipt?: boolean
   metadata: Record<string, unknown> | undefined
 }) => {
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
-  return parsed.success ? <ViewerAgentCard key={parsed.data.agentCard.cardId} cardId={parsed.data.agentCard.cardId} /> : null
+  if (!parsed.success) return null
+  const { cardId } = parsed.data.agentCard
+  return <ViewerAgentCard projectedReceipt={projectedReceipt} key={cardId} cardId={cardId} />
 }
 
-function ViewerAgentCard({ cardId }: { cardId: string }) {
+function ViewerAgentCard({ cardId, projectedReceipt }: { cardId: string; projectedReceipt: boolean }) {
+  const query = useAgentCard(cardId)
+  const { t } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
+  if (query.isPending) return (
+    <div aria-busy="true"><SkeletonBlock className="mt-2 h-16 w-full max-w-sm rounded-lg" /></div>
+  )
+  if (query.isError) return <div role="alert" className="mt-2 text-sm">
+    {t('child.agentCard.loadFailed')}{' '}
+    <button type="button" className="underline" disabled={query.isFetching}
+      onClick={() => void query.refetch()}>{commonT('retry')}</button>
+  </div>
+  if (!query.data) return <p role="status" className="mt-2 text-sm">{t('child.agentCard.unavailable')}</p>
+  const card = clientsQuestionCardLabels(query.data, t)
+  if (card.status === 'cancelled' && card.service?.key === 'mail') return null
+  return <AgentCardForm card={card} projectedReceipt={projectedReceipt}
+    key={projectedReceipt ? 'receipt' : card.action} />
+}
+
+function AgentCardForm({ card, projectedReceipt }: { card: AgentCardPresenter; projectedReceipt: boolean }) {
   const { t, i18n } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
   const bodyRef = useRef<HTMLDivElement>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
-  const query = useAgentCard(cardId)
   const respond = useRespondToAgentCard()
   const pressing = useRef(false)
   const refreshCard = useRefreshAgentCard()
@@ -129,14 +150,8 @@ function ViewerAgentCard({ cardId }: { cardId: string }) {
   // this state to a reload or another device — only means pressing again.
   const [executorReview, setExecutorReview] = useState<AgentCardExecutorReview | null>(null)
 
-  useTranscriptRowRetention(query.data?.status === 'open' && (values !== null
+  useTranscriptRowRetention(card.status === 'open' && (values !== null
     || Object.keys(ownAnswers).length > 0 || Object.keys(secrets).length > 0 || respond.isPending))
-
-  const card = query.data ? clientsQuestionCardLabels(query.data, t) : null
-  if (!card) return query.isPending ? (
-    <div aria-busy="true"><SkeletonBlock className="mt-2 h-16 w-full max-w-sm rounded-lg" /></div>
-  ) : null
-  if (card.status === 'cancelled' && card.service?.key === 'mail') return null
 
   // A settled card shows what the server recorded, never leftover local form
   // state — the two are different facts and only one of them is the answer.
@@ -148,7 +163,7 @@ function ViewerAgentCard({ cardId }: { cardId: string }) {
   const visibleBlocks = visibleAgentCardMailFields(card.blocks, card.service?.key, recipientValues)
     .filter(block => agentCardFieldIsVisible(block, effectiveValues))
   const effectiveOwnAnswers = card.status === 'open' ? ownAnswers : card.resolution?.ownAnswers ?? {}
-  const canRespond = card.action === 'respond'
+  const canRespond = !projectedReceipt && card.action === 'respond'
   const choices = card.blocks.filter((block): block is AgentCardChoiceBlock => block.type === 'choice')
   // A choice is always answered when its card is submitted.
   const choicesAnswered = choices.every((block) =>
@@ -183,11 +198,12 @@ function ViewerAgentCard({ cardId }: { cardId: string }) {
       values: effectiveValues,
     },
   ) => {
-    if (!canRespond || card.status !== 'open' || pressing.current || respond.isPending) return
+    if (card.action !== 'respond' || card.status !== 'open' || pressing.current || respond.isPending) return
     if (href && !submits && !collectsValues) {
       navigate(href)
       return
     }
+    if (projectedReceipt) return
     setSubmissionError(null)
     const activeValues = { ...answered.values }
     for (const block of card.blocks) {
@@ -277,7 +293,7 @@ function ViewerAgentCard({ cardId }: { cardId: string }) {
   // names — the conversation the server finds or makes (`POST /api/dm/:userId`).
   const openComputer = () => {
     const login = card.browserLogin
-    if (!login) return
+    if (!canRespond || !login) return
     setSubmissionError(null)
     const here = signInDoorwayHere(login, card.cardId)
     if (here) {
@@ -294,12 +310,13 @@ function ViewerAgentCard({ cardId }: { cardId: string }) {
   }
 
   const buttons: CardButton[] = []
-  if (card.status === 'open' && canRespond) {
-    if (card.browserLogin) buttons.push({
+  if (card.status === 'open' && card.action === 'respond') {
+    if (canRespond && card.browserLogin) buttons.push({
       command: 'openComputer', key: 'browser', label: t('child.agentCard.openComputer'),
       style: readyToHandBack ? 'secondary' : 'primary', disabled: openDm.isPending || respond.isPending,
     })
     for (const action of card.actions) {
+      if (projectedReceipt && (!action.href || action.submits || action.collectsValues)) continue
       if (quickChoice && action === submitAction) continue
       buttons.push({ command: 'respond', key: action.key,
         label: card.portrait
@@ -382,7 +399,7 @@ function ViewerAgentCard({ cardId }: { cardId: string }) {
     fieldErrors={fieldErrors}
     onChoiceChange={changeChoice}
     onQuickAnswer={(block, answer) => {
-      if (!submitAction) return
+      if (!canRespond || !submitAction) return
       // The pressed option shows as chosen while the press settles.
       press(submitAction.key, true, false, undefined, changeChoice(block, answer))
     }}
