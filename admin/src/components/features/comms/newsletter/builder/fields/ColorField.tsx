@@ -12,6 +12,13 @@ export const ColorField: CustomFieldRender<string> = ({ field, onChange, value }
   </FieldLabel>
 )
 
+/** The card the email is written on: white until a colour is chosen. */
+export const CardColorField: CustomFieldRender<string | undefined> = ({ field, onChange, value }) => (
+  <FieldLabel el="div" label={field.label ?? ''}>
+    <ColourField label={field.label ?? ''} onChange={onChange} value={value ?? '#ffffff'} />
+  </FieldLabel>
+)
+
 /**
  * A colour a block may have of its own. Left automatic, the block takes the
  * colour that reads where it sits, as the sent email works it out; a colour
