@@ -110,10 +110,12 @@ test('only the mounted voice component owns the transcript attachment', async ()
       assert.equal(await renderFiles(createChatSurface(cardId, voice, threadId)), null)
       const malformed = { voiceCall: { ...voice.voiceCall, compacted: 'yes' } }
       assert.match((await renderFiles(createChatSurface(cardId, voice, threadId), malformed))?.textContent ?? '', /transcript.txt/)
+      const restartOnly = createChatSurface(cardId, { runRestart: { runId: cardId, restartable: true } }, threadId)
+      assert.ok(restartOnly)
       for (const wire of [
         { version: 'unsupported' },
         createChatSurface('wrong-message', voice, threadId),
-        createChatSurface(cardId, { runStop: {} }, threadId),
+        restartOnly,
       ]) {
         assert.match((await renderFiles(wire))?.textContent ?? '', /transcript.txt/)
       }
