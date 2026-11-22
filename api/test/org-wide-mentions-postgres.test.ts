@@ -12,9 +12,14 @@ import {
 
 import { listUserAlerts } from '../src/services/alerts.js'
 import { resolveChannelMentionAudience } from '../src/services/channel-mention-audience.js'
+import { canSendDirectText } from '../src/services/direct-text-recipient.js'
+import { findOrCreateDmChannel } from '../src/services/channel-dms.js'
+import { CreateThreadMessageBodySchema } from '../src/contracts/messaging.js'
 import { addMemberToChannel } from '../src/services/channel-members.js'
 import { findPendingAgentInvites, resolveAgentMentionsForSend } from '../src/services/message-agent-mentions.js'
 import { createThreadMessage } from '../src/services/message-create.js'
+import { resolveHumanMessageMentions } from '../src/services/message-human-mentions.js'
+import type { UoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 
 /**
  * Who an @mention can address (`docs/standards/user-alerts.md` → "Who a
@@ -226,7 +231,7 @@ dbTest('inviting the outsider first makes the same send a real mention', async (
       kind: 'resolved',
       // The member already reads the room; a deactivated member and a person
       // outside the organisation are never addressable, so never named.
-      audience: { outsiderUserIds: [outsiderId], viewerCanAddMembers: true },
+      audience: { outsiderUserIds: [outsiderId], viewerCanAddMembers: true, unavailable: true },
     })
 
     assert.deepEqual(
@@ -257,7 +262,7 @@ dbTest('active selected-team people are addressable in a public channel', async 
     })
     assert.deepEqual(audience, {
       kind: 'resolved',
-      audience: { outsiderUserIds: [], viewerCanAddMembers: false },
+      audience: { outsiderUserIds: [outsiderId], viewerCanAddMembers: true },
     })
 
     const result = await createThreadMessage(prisma, {
@@ -273,6 +278,168 @@ dbTest('active selected-team people are addressable in a public channel', async 
     const alerts = await visibleAlerts(prisma, outsiderId)
     assert.equal(alerts.length, 1, 'the bell shows a public-channel mention to a non-member')
     assert.equal(alerts[0]?.channelId, publicChannelId)
+  })
+})
+
+test('direct delivery accepts text and rejects source context or file references', () => {
+  const body = { directTextRecipientId: outsiderId, content: 'Hello', clientMessageId: 'direct-retry' }
+  assert.ok(CreateThreadMessageBodySchema.safeParse(body).success)
+  for (const extra of [{ attachmentIds: [privateChannelId] }, { rootMessageId: privateThreadId },
+    { alsoSendToChannel: true }, { agentMentions: [] }, { channelMentionUserIds: [memberId] }]) {
+    assert.equal(CreateThreadMessageBodySchema.safeParse({ ...body, ...extra }).success, false)
+  }
+})
+
+dbTest('a protected reply sends only its text to a teammate in a separate replayable DM', async () => {
+  await withDb(async (prisma, actor) => {
+    await prisma.channel.update({ where: { id: privateChannelId }, data: { visibility: 'protected' } })
+    const root = await prisma.message.create({ data: { threadId: privateThreadId, role: 'user',
+      userId: authorId, content: 'Private history' } })
+    const content = '@Otto Outsider see you Tuesday'
+    const post = await createThreadMessage(prisma, { actorContext: actor, content, threadId: privateThreadId,
+      userId: authorId, rootMessageId: root.id, channelMentionUserIds: [], clientMessageId: 'reply' })
+    assert.equal(post.kind, 'created')
+    assert.deepEqual(await visibleAlerts(prisma, outsiderId), [])
+    assert.equal(await canSendDirectText(prisma, actor, privateThreadId, outsiderId), false)
+    const dm = await findOrCreateDmChannel(prisma, { actorContext: actor, organizationId: orgId,
+      teamId, currentUserId: authorId, targetUserId: outsiderId })
+    assert.ok(dm)
+    assert.equal(await canSendDirectText(prisma, actor, dm.defaultThreadId, outsiderId), true)
+    assert.equal(await canSendDirectText(prisma, actor, dm.defaultThreadId, memberId), false)
+    const copy = { threadId: dm.defaultThreadId, userId: authorId, actorContext: actor,
+      directTextRecipientId: outsiderId, clientMessageId: 'independent-key', content }
+    const sent = await createThreadMessage(prisma, copy)
+    assert.equal(sent.kind, 'created')
+    if (sent.kind !== 'created') return
+    assert.deepEqual(sent.channelAgents, [])
+    assert.deepEqual(sent.alertedUserIds, [outsiderId])
+    assert.equal(sent.linkedAttachmentCount, 0)
+    assert.equal(sent.message.rootMessageId, null)
+    assert.equal((await createThreadMessage(prisma, copy)).kind, 'replayed')
+    assert.deepEqual(await prisma.message.findMany({ where: { threadId: dm.defaultThreadId },
+      select: { content: true } }), [{ content }])
+    assert.equal(await prisma.channelMember.count({ where: { userId: outsiderId, channelId: privateChannelId } }), 0)
+    await prisma.teamMember.deleteMany({ where: { teamId, userId: outsiderId } })
+    assert.equal(await canSendDirectText(prisma, actor, dm.defaultThreadId, outsiderId), false)
+    assert.deepEqual(await addMemberToChannel(prisma, actor, { channelId: privateChannelId, userId: outsiderId }),
+      { kind: 'target_not_in_organization' })
+  })
+})
+
+dbTest('public channel-only sends suppress outsider alerts for a post and a reply', async () => {
+  await withDb(async (prisma, actor) => {
+    const content = '@Otto Outsider hello'
+    const post = await createThreadMessage(prisma, { actorContext: actor, content, threadId: publicThreadId,
+      userId: authorId, channelMentionUserIds: [] })
+    assert.equal(post.kind, 'created')
+    if (post.kind !== 'created') return
+    const reply = await createThreadMessage(prisma, { actorContext: actor, content, threadId: publicThreadId,
+      userId: authorId, rootMessageId: post.message.id, channelMentionUserIds: [outsiderId] })
+    assert.equal(reply.kind, 'created')
+    assert.deepEqual(await visibleAlerts(prisma, outsiderId), [])
+    assert.equal(await prisma.messageThreadFollow.count({ where: { userId: outsiderId } }), 0)
+    const audience = await resolveChannelMentionAudience(prisma, actorFor(outsiderId), {
+      channelId: publicChannelId, userIds: [memberId] })
+    assert.deepEqual(audience, { kind: 'resolved', audience: { outsiderUserIds: [memberId], viewerCanAddMembers: false } })
+  })
+})
+
+dbTest('selected human IDs distinguish channel members with identical names', async () => {
+  await withDb(async (prisma, actor) => {
+    const channelId = privateChannelId
+    await prisma.user.update({ where: { id: memberId }, data: { displayName: 'Otto Outsider' } })
+    await addMemberToChannel(prisma, actor, { channelId, userId: outsiderId })
+    const post = await createThreadMessage(prisma, { actorContext: actor, content: '@Otto Outsider hello',
+      threadId: privateThreadId, userId: authorId, channelMentionUserIds: [outsiderId] })
+    assert.equal(post.kind, 'created')
+    if (post.kind !== 'created') return
+    assert.deepEqual(post.alertedUserIds, [outsiderId])
+    assert.deepEqual(mentionedUserIdsOf(post.message.metadata), [outsiderId])
+    assert.deepEqual(await visibleAlerts(prisma, memberId), [])
+
+    const send = (content: string) => createThreadMessage(prisma, {
+      actorContext: actor, threadId: privateThreadId, userId: authorId, content,
+      channelMentionUserIds: [memberId, outsiderId],
+    })
+    const ambiguous = await send('@Otto Outsider hello')
+    assert.equal(ambiguous.kind, 'created')
+    assert.deepEqual(ambiguous.alertedUserIds, [])
+    assert.deepEqual(await prisma.messageThreadFollow.findMany({
+      where: { rootMessageId: ambiguous.message.id }, select: { userId: true },
+    }), [{ userId: authorId }])
+    const both = await send('@Otto Outsider, please work with @Otto Outsider')
+    assert.equal(both.kind, 'created')
+    assert.deepEqual(new Set(both.alertedUserIds), new Set([memberId, outsiderId]))
+    assert.deepEqual(new Set(mentionedUserIdsOf(both.message.metadata)), new Set([memberId, outsiderId]))
+  })
+})
+
+dbTest('a channel post, reply and replay bind alerts and follows to the names in the submitted text', async () => {
+  await withDb(async (prisma, actor) => {
+    assert.deepEqual(await addMemberToChannel(prisma, actor, { channelId: privateChannelId, userId: outsiderId }),
+      { kind: 'changed' })
+    const source = { actorContext: actor, threadId: privateThreadId, userId: authorId,
+      channelMentionUserIds: [memberId, outsiderId] }
+    const post = await createThreadMessage(prisma, { ...source, content: 'Checking the @ key' })
+    assert.equal(post.kind, 'created')
+    assert.deepEqual(post.alertedUserIds, [])
+    assert.deepEqual(mentionedUserIdsOf(post.message.metadata), [])
+    const rootMessageId = post.message.id
+    const followers = () => prisma.messageThreadFollow.findMany({ where: { rootMessageId },
+      orderBy: { userId: 'asc' }, select: { userId: true } })
+    assert.deepEqual(await followers(), [{ userId: authorId }])
+
+    const reply = { ...source, rootMessageId, content: 'Please review, @Mia Member.', clientMessageId: 'bound-reply' }
+    const result = await createThreadMessage(prisma, reply)
+    assert.equal(result.kind, 'created')
+    assert.deepEqual(mentionedUserIdsOf(result.message.metadata), [memberId])
+    assert.deepEqual(result.alertedUserIds, [memberId])
+    const replay = await createThreadMessage(prisma, { ...reply, content: '@Otto Outsider too' })
+    assert.equal(replay.kind, 'replayed')
+    assert.equal(replay.message.id, result.message.id)
+    assert.deepEqual(await followers(), [{ userId: authorId }, { userId: memberId }])
+    assert.deepEqual(await visibleAlerts(prisma, outsiderId), [])
+    assert.equal((await visibleAlerts(prisma, memberId)).length, 1)
+    assert.equal(await prisma.userAlert.count({ where: { organizationId: orgId, userId: outsiderId } }), 0)
+
+    const both = await createThreadMessage(prisma, { ...source, rootMessageId,
+      content: '@Mia Member, please review this with @Otto Outsider.',
+      channelMentionUserIds: [memberId, outsiderId, deactivatedId] })
+    assert.equal(both.kind, 'created')
+    assert.deepEqual(both.alertedUserIds, [memberId, outsiderId])
+    assert.deepEqual(await followers(), [{ userId: authorId }, { userId: memberId }, { userId: outsiderId }])
+  })
+})
+
+dbTest('a UOA selection binds only to the name returned to the current viewer in the selected team', async () => {
+  await withDb(async prisma => {
+    const identity = { organizationId: 'mention-binding-org', teamId: 'mention-binding-team',
+      subject: 'mention-binding-viewer', tokenVersion: 2 }
+    const memberSubject = 'mention-binding-recipient'
+    await prisma.organization.update({ where: { id: orgId }, data: { externalOrgId: identity.organizationId } })
+    await prisma.team.update({ where: { id: teamId }, data: { externalOrgId: identity.organizationId,
+      externalTeamId: identity.teamId } })
+    await prisma.user.update({ where: { id: memberId },
+      data: { uoaSub: memberSubject, displayName: null, email: null } })
+    let displayName = 'Current Name'
+    const directory: UoaIdentityDirectory = {
+      listCurrent: async input => {
+        assert.deepEqual(input, { externalOrgId: identity.organizationId, externalTeamId: identity.teamId, identity })
+        return [{ uoaSub: memberSubject, displayName, orgRole: 'member', status: 'ACTIVE' }]
+      },
+      list: async () => { throw new Error('The display cache cannot authorize a mention') },
+      invalidateOrganization: () => {},
+    }
+    const input = { channel: { organizationId: orgId, organization: { externalOrgId: identity.organizationId },
+      members: [{ user: { id: memberId, displayName: null } }] }, teamId, identity, directory,
+      channelMentionUserIds: [memberId] }
+    const resolve = async (content: string) =>
+      (await resolveHumanMessageMentions(prisma, { ...input, content })).userIds
+    assert.deepEqual(await resolve('@Mia Member'), [])
+    assert.deepEqual(await resolve('@Current Name'), [memberId])
+    displayName = 'Renamed Recipient'
+    assert.deepEqual(await resolve('@Current Name'), [])
+    assert.deepEqual(await resolve('@Renamed Recipient'), [memberId])
   })
 })
 

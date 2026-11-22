@@ -1,8 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { WebSearchCard } from '@nessie/schemas'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { WebSearchRequest, WebSearchResponsePayload } from '@nessie/schemas'
 
 import { webSearchKeys } from './keys'
+import { fetchWebSearchPage } from './request'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useMutation } from '../../providers/useContentMutation'
 
 /**
  * A page of web results, fetched because a person asked for it.
@@ -13,22 +15,33 @@ import { useApiClient } from '../../providers/ApiClientProvider'
  * for. Pages stay cached under their own key so paging back is free.
  */
 export const useWebSearchPage = (
-  input: { count: number; page: number; query: string } | null,
+  input: WebSearchRequest | null,
 ) => {
   const apiClient = useApiClient()
 
-  return useQuery<WebSearchCard>({
+  return useQuery<WebSearchResponsePayload>({
     enabled: input !== null,
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      apiClient.post<WebSearchCard>('/api/web-search', {
-        count: input!.count,
-        page: input!.page,
-        query: input!.query,
-      }),
-    queryKey: webSearchKeys.page(input?.query ?? '', input?.page ?? 0, input?.count ?? 0),
+    queryFn: () => fetchWebSearchPage(apiClient, input!),
+    queryKey: webSearchKeys.page(input?.query ?? '', input?.page ?? 0, input?.count ?? 0, input?.source),
     // A page of search results does not change while somebody reads it, and
     // refetching one spends a provider credit.
-    staleTime: 10 * 60 * 1000,
+    staleTime: 'static',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** Only the reader's refresh button starts another metered search on this page. */
+export const useRefreshWebSearchPage = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    retry: false,
+    mutationFn: (request: WebSearchRequest) => fetchWebSearchPage(client, request),
+    onSuccess: (page, request) => {
+      cache.setQueryData(webSearchKeys.page(page.query, page.page, page.count, request.source), page)
+    },
   })
 }

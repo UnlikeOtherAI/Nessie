@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Deine Antwort steht aus",
+    "answer": "Hier antworten",
+    "collapse": "Formular ausblenden",
+    "jump": "Zur Nachricht"
+  },
+  "referenceList": {
+    "documents": "Dokumente",
+    "email": "E-Mails",
+    "crm": "CRM-Einträge",
+    "empty": "Keine Einträge zum Anzeigen.",
+    "unavailable": "Diese Informationen sind nicht verfügbar.",
+    "untitled": "Ohne Titel"
+  },
   "compose": {
     "close": "Neue Nachricht schließen",
     "chooseRecipient": "Wähle mindestens einen Empfänger aus.",
@@ -266,6 +280,7 @@
     "restart": "Neu starten"
   },
   "thinking": {
+    "preparingCard": "Karte wird vorbereitet…",
     "status": {
       "checking_completion": "Ich prüfe, ob die Antwort vollständig ist…",
       "continuing": "Ich setze die angeforderte Arbeit fort…"
@@ -319,6 +334,33 @@
     "loadFailed": "Das Ticket konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
     "dismiss": "Schließen"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorität für {{title}}",
+    "changed": "Aktuelle Priorität: {{current}}. Deine Auswahl: {{intended}}.",
+    "applyLatest": "Auf aktualisiertes Ticket anwenden",
+    "saveFailed": "Die Priorität konnte nicht gespeichert werden. Versuche es erneut.",
+    "sent": "Gesendet",
+    "sendFailed": "Die Tickets konnten nicht gesendet werden. Prüfe die Liste und versuche es erneut.",
+    "compareTickets": "Tickets vergleichen",
+    "filter": "Nach Titel filtern",
+    "sort": "Tickets sortieren",
+    "original": "Ursprüngliche Reihenfolge",
+    "byTitle": "Titel",
+    "onlySelected": "Nur Auswahl",
+    "noMatches": "Keine passenden Tickets.",
+    "select": "{{title}} zur Auswahl hinzufügen",
+    "selected": "Ausgewählt: {{count}}",
+    "action": {
+      "explain": "Priorität erklären",
+      "compare": "Prioritäten vergleichen",
+      "send": "Auswahl senden"
+    },
+    "message": {
+      "explain": "Warum hat Ticket {{ids}} diese Priorität?",
+      "compare": "Wie unterscheiden sich die Prioritäten dieser Tickets? {{ids}}",
+      "send": "Meine Auswahl: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
@@ -530,6 +572,8 @@
       "actionError": "Der Anruf konnte nicht geändert werden."
     },
     "agentCard": {
+      "loadFailed": "Die Karte konnte nicht geladen werden.",
+      "unavailable": "Diese Karte ist nicht verfügbar.",
       "portrait": {
         "selfQuestion": "Wie soll ich aussehen?",
         "agentQuestion": "Wie soll {{name}} aussehen?",
@@ -832,6 +876,25 @@
       "retry": "Erneut versuchen",
       "loadingDraft": "Entwurf wird geladen…"
     },
+    "investigate": {
+      "refreshCost": "Diese Suchergebnisse sind abgelaufen. Beim Aktualisieren wird eine weitere kostenpflichtige Websuche ausgeführt.",
+      "refreshSearch": "Suche aktualisieren",
+      "resultConfirmed": "Dieses Ergebnis steht weiterhin auf der Seite.",
+      "resultChanged": "Dieses Ergebnis hat sich geändert. Prüfe es, bevor du deine Frage sendest.",
+      "resultGone": "„{{title}}“ steht nicht mehr auf dieser Seite. Wähle ein anderes Ergebnis für deine Frage.",
+      "confirmAsk": "Bestätigen und fragen",
+      "refreshFailed": "Die Ergebnisse konnten nicht aktualisiert werden. Deine Frage ist noch da.",
+      "about": "Zu diesem Ergebnis fragen",
+      "aboutTitle": "Frage zu „{{title}}“ stellen",
+      "question": "Deine Frage",
+      "why": "Warum gerade diese Auswahl?",
+      "ask": "Fragen",
+      "sent": "Frage im Thread gesendet.",
+      "failed": "Deine Frage konnte nicht gesendet werden. Öffne die Quelle erneut und versuche es noch einmal.",
+      "period": "Nach einem Zeitraum im Diagramm fragen",
+      "through": "Bis",
+      "selectedPeriod": "Zeitraum im Diagramm: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "Keine Ergebnisse auf dieser Seite.",
       "related": "Ähnliche",
@@ -967,20 +1030,23 @@
     "shareThisReply": "Diese Antwort teilen",
     "alwaysAllowHere": "Hier immer erlauben",
     "mentionInvite": {
-      "title_one": "{{names}} zu #{{channel}} einladen?",
-      "title_other": "Diese Personen zu #{{channel}} einladen?",
-      "body_one": "{{names}} ist nicht in #{{channel}} und kann den Kanal nicht sehen. Durch die Einladung erhält die Person Zugriff auf den Kanal und seinen Verlauf.",
-      "body_other": "{{names}} sind nicht in #{{channel}} und können den Kanal nicht sehen. Durch die Einladung erhalten sie Zugriff auf den Kanal und seinen Verlauf.",
-      "withoutInvite": "Wenn Sie ohne Einladung senden, werden die Personen nicht benachrichtigt und sehen die Nachricht nicht.",
-      "refusal": "Sie können in diesen Kanal keine Personen einladen. Bitten Sie ein Mitglied darum.",
+      "title": "Nachrichtenempfänger",
+      "question": "Wie soll diese Erwähnung zugestellt werden?",
+      "membership": "Außerhalb von #{{channel}}: {{names}}",
+      "direct": "Hier posten und Direktnachricht senden",
+      "directDetail": "Hier posten und jeder erwähnten Person nur den Text als Direktnachricht senden. Dateien bleiben hier. Der Kanalzugriff bleibt unverändert.",
+      "invite": "Zum Kanal hinzufügen und posten",
+      "inviteDetail": "Die erwähnten Personen erhalten Zugriff auf den Kanalverlauf. Danach wird die Nachricht hier gepostet und sie werden benachrichtigt.",
+      "channel": "Nur im Kanal posten",
+      "channelDetail": "Hier posten, ohne jemanden hinzuzufügen. Personen außerhalb des Kanals erhalten keine Benachrichtigung über die Erwähnung.",
       "cancel": "Abbrechen",
-      "sendWithout": "Ohne Einladung senden",
-      "inviting": "Wird eingeladen…",
-      "inviteAndSend": "Einladen und senden",
-      "checkError": "Es konnte nicht geprüft werden, wer diese Unterhaltung sehen kann. Bitte versuchen Sie es erneut.",
-      "addFailed": "{{names}} konnten nicht hinzugefügt werden. Versuchen Sie es erneut oder senden Sie ohne Einladung.",
-      "title_few": "{{names}} in #{{channel}} einladen?",
-      "body_few": "{{names}} sind nicht in #{{channel}} und können den Kanal nicht sehen. Mit der Einladung erhalten sie Zugriff auf den Kanal und seinen Verlauf."
+      "ambiguous": "Wähle die Person im @-Menü aus. Mehrere Teammitglieder haben diesen Namen.",
+      "checkError": "Die Kanalmitgliedschaft konnte nicht geprüft werden. Versuche es erneut.",
+      "addFailed": "Die Nachricht wurde noch nicht gepostet. Noch hinzuzufügen: {{names}}. Wähle erneut „Zum Kanal hinzufügen und posten“.",
+      "unavailable": "Eine erwähnte Person ist in diesem Team nicht mehr verfügbar. Ändere die Erwähnung vor dem Senden.",
+      "announcement": "Dieser Beitrag benachrichtigt das Team außerdem als Kanalankündigung.",
+      "stopRetrying": "Weitere Zustellversuche beenden",
+      "directFailed": "Die Nachricht steht im Kanal. Die Zustellung der Direktnachricht ist unbestätigt. Ein erneuter Versuch erstellt keinen zweiten Kanalbeitrag."
     },
     "documentRef": {
       "open": "Dokument öffnen",

@@ -39,7 +39,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       const controller = await createRunContextController(pipeline.deps, seeded.payload, context)
       await controller.prepare([cover({ role: 'user', content: 'Preserve this assignment.' }, 'direct_prompt')])
       const evidence = { output: 'available text '.repeat(5000) + 'TAIL Ω-009' }
-      const evidenceId = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+      const evidenceId = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
         payload: evidence, sourceReceipts: [currentContextSourceReceipt(context)] })
       const content = JSON.stringify(evidence)
       const head = JSON.parse((await controller.execute({ action: 'evidence', evidenceId }, 'head')).output)
@@ -84,7 +84,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       const returned = JSON.parse((await controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
         parentEvidenceId: parent.evidenceRef, offset: start }, 'returned-tail')).output)
       assert(returned.text.includes('TAIL Ω-009'))
-      const wrong = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+      const wrong = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
         payload: { toolCallId: 'different-outer-tool', workerEvidence },
         sourceReceipts: [currentContextSourceReceipt(context)] })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
@@ -117,7 +117,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         const inheritedDirectory = JSON.parse((await successor.execute({ action: 'evidence_directory',
           parentEvidenceId: parent.evidenceRef }, 'inherited-inline-directory')).output)
         assert.deepEqual(inheritedDirectory, directory)
-        const forged = await retainContextEvidence({ prisma: pipeline.prisma, runId: next.runId,
+        const forged = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: next.runId,
           payload: { toolCallId: workerKey, workerEvidence },
           sourceReceipts: [currentContextSourceReceipt(continued)] })
         await assert.rejects(successor.execute({ action: 'evidence', evidenceId: child.evidenceRef,
@@ -197,7 +197,7 @@ runDatabaseTest('retained explicitly shared posts require their original live ro
         versions: [{ kind: 'message' as const, id: post.id, version: '1', hash: hashJsonValue(post.content),
           sharedIntoChannelId: scope.channelId, sharedByUserId: sharer.id }] }
       receipt.source = { id: `shared-post:${post.id}`, version: '1', hash: contextSourceReceiptHash(receipt) }
-      const evidenceId = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+      const evidenceId = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
         payload: { content: post.content }, sourceReceipts: [receipt] })
       const read = () => readContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId, evidenceId,
         authorize: receipts => authorizeContextSources(pipeline.deps, seeded.payload, context, receipts) })
@@ -229,7 +229,7 @@ runDatabaseTest('archive pages disclose only validated rows and revalidate repla
         const receipt = { ...currentContextSourceReceipt(context), versions: [{ kind: 'message' as const,
           id: message.id, version: '1', hash: hashJsonValue(content) }] }
         receipt.source = { id: `directory-source:${message.id}`, version: '1', hash: contextSourceReceiptHash(receipt) }
-        const id = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+        const id = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
           contextKey: 'directory-fixture', payload: { content }, sourceReceipts: [receipt] })
         records.push({ id, messageId: message.id })
       }

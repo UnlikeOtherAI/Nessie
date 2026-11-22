@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Waiting on you",
+    "answer": "Answer here",
+    "collapse": "Hide form",
+    "jump": "Go to message"
+  },
+  "referenceList": {
+    "documents": "Documents",
+    "email": "Emails",
+    "crm": "CRM records",
+    "empty": "No records to show.",
+    "unavailable": "This information is unavailable.",
+    "untitled": "Untitled"
+  },
   "compose": {
     "close": "Close new message",
     "chooseRecipient": "Choose at least one recipient.",
@@ -266,6 +280,7 @@
     "restart": "Restart"
   },
   "thinking": {
+    "preparingCard": "Preparing a card…",
     "status": {
       "checking_completion": "Checking the answer is complete…",
       "continuing": "Continuing the requested work…"
@@ -319,6 +334,33 @@
     "loadFailed": "Couldn't load that ticket.",
     "retry": "Retry",
     "dismiss": "Dismiss"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priority for {{title}}",
+    "changed": "Current priority is {{current}}. Your choice is {{intended}}.",
+    "applyLatest": "Apply to updated ticket",
+    "saveFailed": "Couldn’t save the priority. Try again.",
+    "sent": "Sent",
+    "sendFailed": "Couldn’t send these tickets. Review the list and try again.",
+    "compareTickets": "Compare tickets",
+    "filter": "Filter by title",
+    "sort": "Sort tickets",
+    "original": "Original order",
+    "byTitle": "Title",
+    "onlySelected": "Shortlist only",
+    "noMatches": "No tickets match.",
+    "select": "Shortlist {{title}}",
+    "selected": "Selected: {{count}}",
+    "action": {
+      "explain": "Explain priority",
+      "compare": "Compare priorities",
+      "send": "Send shortlist"
+    },
+    "message": {
+      "explain": "Why does ticket {{ids}} have this priority?",
+      "compare": "How do the priorities of these tickets compare? {{ids}}",
+      "send": "My shortlist: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
@@ -530,6 +572,8 @@
       "actionError": "Could not update the call."
     },
     "agentCard": {
+      "loadFailed": "Could not load this card.",
+      "unavailable": "This card is unavailable.",
       "portrait": {
         "selfQuestion": "What would you like me to look like?",
         "agentQuestion": "What should {{name}} look like?",
@@ -832,6 +876,25 @@
       "retry": "Retry",
       "loadingDraft": "Loading draft…"
     },
+    "investigate": {
+      "refreshCost": "These results have expired. Refreshing runs another paid web search.",
+      "refreshSearch": "Refresh search",
+      "resultConfirmed": "This result is still on the page.",
+      "resultChanged": "This result has changed. Review it before sending your question.",
+      "resultGone": "“{{title}}” is no longer on this page. Choose another result to use your question.",
+      "confirmAsk": "Confirm and ask",
+      "refreshFailed": "Couldn’t refresh the results. Your question is still here.",
+      "about": "Ask about this result",
+      "aboutTitle": "Ask about {{title}}",
+      "question": "Your question",
+      "why": "Why this one?",
+      "ask": "Ask",
+      "sent": "Question sent to the thread.",
+      "failed": "Couldn’t send your question. Reopen the source and try again.",
+      "period": "Ask about a chart period",
+      "through": "Through",
+      "selectedPeriod": "Chart period: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "No results on this page.",
       "related": "Related",
@@ -967,20 +1030,23 @@
     "shareThisReply": "Share this reply",
     "alwaysAllowHere": "Always allow here",
     "mentionInvite": {
-      "title_one": "Invite {{names}} to #{{channel}}?",
-      "title_other": "Invite them to #{{channel}}?",
-      "body_one": "{{names}} is not in #{{channel}} and can’t see it. Inviting adds them to the channel, including its history.",
-      "body_other": "{{names}} are not in #{{channel}} and can’t see it. Inviting adds them to the channel, including its history.",
-      "withoutInvite": "If you send without inviting, they won’t be notified and won’t see the message.",
-      "refusal": "You can’t add people to this channel. Ask one of its members to invite them.",
+      "title": "Message audience",
+      "question": "How should this mention be delivered?",
+      "membership": "Outside #{{channel}}: {{names}}",
+      "direct": "Post and send a direct message",
+      "directDetail": "Post here and send each person just the message text in a direct message. Files stay here. Channel access stays the same.",
+      "invite": "Add to channel and post",
+      "inviteDetail": "Add the mentioned people so they can read the channel history, then post here and notify them.",
+      "channel": "Post in channel only",
+      "channelDetail": "Post here without adding anyone or sending the people outside this channel a mention notification.",
       "cancel": "Cancel",
-      "sendWithout": "Send without inviting",
-      "inviting": "Inviting…",
-      "inviteAndSend": "Invite and send",
-      "checkError": "Could not check who can see this conversation. Please try again.",
-      "addFailed": "Could not add {{names}}. You can try again or send without inviting.",
-      "title_few": "Invite {{names}} to #{{channel}}?",
-      "body_few": "{{names}} are not in #{{channel}} and can’t see it. Inviting adds them to the channel, including its history."
+      "ambiguous": "Choose the person from the @ menu. More than one teammate has this name.",
+      "checkError": "Couldn’t check channel membership. Try again.",
+      "addFailed": "The message has not been posted. Still to add: {{names}}. Choose Add to channel and post to retry.",
+      "unavailable": "A mentioned person is no longer available in this team. Update the mention before sending.",
+      "announcement": "This post also notifies the team as a channel announcement.",
+      "stopRetrying": "Stop retrying direct messages",
+      "directFailed": "Posted here. Direct delivery is unconfirmed. Retry to finish sending without duplicating the post."
     },
     "documentRef": {
       "open": "Open document",

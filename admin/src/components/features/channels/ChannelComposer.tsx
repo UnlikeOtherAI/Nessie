@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { lazy, Suspense, useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { faBullseye, faPaperclip } from '@fortawesome/free-solid-svg-icons'
@@ -15,7 +15,6 @@ import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { toolbarButtonClass } from './channel-presentation'
 import { ComposerAttachments } from './ComposerAttachments'
 import { ComposerEmojiButton } from './ComposerEmojiButton'
-import { MentionInviteDialog } from './MentionInviteDialog'
 import { SecretCaptureDialog } from './SecretCaptureDialog'
 import type { SecretCapture } from './useSecretCapture'
 import type { MentionInviteController } from './useMentionInviteGate'
@@ -24,6 +23,9 @@ import { VoiceDictationControl } from './VoiceDictationControl'
 import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { useComposerPolicy } from './composer-policy'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
+
+const MentionInviteDialog = lazy(() => import('./MentionInviteDialog')
+  .then(module => ({ default: module.MentionInviteDialog })))
 
 interface ChannelComposerProps {
   /** The editor and Send only — the thought-process dialog's way to steer a run. */
@@ -125,7 +127,7 @@ export const ChannelComposer = ({
   const canSend =
     (message.trim().length > 0 || attachments.attachmentIds.length > 0)
     && !attachments.isUploading
-    && !isSendPending
+    && !isSendPending && !mentionInvite.prompt
     && !voiceDictationBlocksSubmit(voiceState)
 
   // At rest the composer is a single line: just the placeholder and Send. It
@@ -136,7 +138,7 @@ export const ChannelComposer = ({
     || message.trim().length > 0
     || attachments.staged.length > 0
     || attachments.error !== null
-  const composerLocked = isSendPending || hasUnresolvedAttempt
+  const composerLocked = isSendPending || hasUnresolvedAttempt || Boolean(mentionInvite.prompt)
   const sendingLabel = isSendPending ? pendingLabel : undefined
 
   return (
@@ -207,19 +209,14 @@ export const ChannelComposer = ({
           ))}
         </div>
       )}
-      {hasUnresolvedAttempt ? (
-        <>
-          <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
-            {t('composer.sendOutcomeUnknown')}
-          </p>
-          {sendError ? (
-            <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">{sendError}</p>
-          ) : null}
-        </>
-      ) : sendError ? (
+      {sendError || hasUnresolvedAttempt ? (
         <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">
-          {sendError}
+          {sendError ?? t('composer.sendOutcomeUnknown')}
         </p>
+      ) : null}
+      {hasUnresolvedAttempt && mentionInvite.onStopRetryingDirect ? (
+        <button className="admin-button admin-button-secondary" type="button"
+          onClick={mentionInvite.onStopRetryingDirect}>{t('child.mentionInvite.stopRetrying')}</button>
       ) : null}
       <ComposerShell
         className={bare ? 'admin-compose-bare' : undefined}
@@ -396,7 +393,9 @@ export const ChannelComposer = ({
           onSaved={onConfirmSecretCapture}
         />
       ) : null}
-      <MentionInviteDialog controller={mentionInvite} />
+      {mentionInvite.prompt ? (
+        <Suspense fallback={null}><MentionInviteDialog controller={mentionInvite} /></Suspense>
+      ) : null}
     </div>
   )
 }

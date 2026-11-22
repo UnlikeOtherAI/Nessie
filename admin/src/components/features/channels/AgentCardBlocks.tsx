@@ -1,30 +1,21 @@
 import type { PresentedAgentCardBlock } from '@nessie/schemas'
-import { AgentCardPortrait } from './AgentCardPortrait'
-import { AgentCardSummaryBlock } from '../../shared/AgentCardSummaryBlock'
-import { useId } from 'react'
-import { fieldErrorAria, renderFieldError } from '../../shared/FormFieldError'
+import { Fragment, useId, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-
 import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { TabBar } from '../../primitives/TabBar'
+import { Pill } from '../../primitives/Pill'
+import { ChatCardShell } from '../../shared/ChatCardShell'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
-import {
-  AgentCardChoice,
-  choiceAnswerText,
-  type AgentCardChoiceAnswer,
-  type AgentCardChoiceBlock,
-} from './AgentCardChoice'
+import { AgentCardChoice, hasChoiceAnswer, type AgentCardChoiceBlock, type AgentCardChoiceAnswer } from './AgentCardChoice'
 import { AgentCardDiagramBlock } from './AgentCardDiagram'
+import { AgentCardInput } from './AgentCardInput'
+import { AgentCardPortrait } from './AgentCardPortrait'
 import { AgentCardSecret } from './AgentCardSecret'
+import { cardActionEvent, readCardAction, readChoiceChange } from './agent-card-events'
+import { createAgentCardSurface, fieldKey, pickerChoice, type CardFrame, type AgentCardFieldValue } from './agent-card-surface'
 
-/**
- * The body of an agent card: one renderer for the whole closed block
- * vocabulary. A ticket, an email overview, an image with a caption and a form
- * are arrangements of these parts, which is what keeps "universal" from
- * meaning "a component per integration".
- */
+export { choiceAnswerOf, type AgentCardFieldValue } from './agent-card-surface'
 
 const CardImage = ({ alt, attachmentId, caption }: {
   alt: string
@@ -83,338 +74,124 @@ export const AgentCardProse = ({ className, markdown }: {
   </div>
 )
 
-/** A field's answer; a multiple choice holds its chosen option values. */
-export type AgentCardFieldValue = string | number | boolean | string[]
-
-/** One choice's answer, read out of the card's values and own answers. */
-export const choiceAnswerOf = (
-  block: AgentCardChoiceBlock,
-  values: Record<string, AgentCardFieldValue>,
-  ownAnswers: Record<string, string>,
-): AgentCardChoiceAnswer => {
-  const value = values[block.key]
-  return {
-    ownAnswer: ownAnswers[block.key] ?? '',
-    values: Array.isArray(value) ? value : typeof value === 'string' && value ? [value] : [],
-  }
+type Host = {
+  cardId: string
+  frame: CardFrame
+  bodyRef: RefObject<HTMLDivElement | null>
+  brand: ReactNode
+  signIn: ReactNode
+  error: ReactNode
+  review: ReactNode
+  onPress: (key: string) => void
+  onOpenComputer: () => void
+  onOpenHistory?: () => void
 }
 
-/**
- * A short, preselected option set is clearer as the shared compact choice
- * strip. A blank required value and longer sets retain the native select: the
- * latter keeps its placeholder and is the more legible compact picker.
- */
-const canUseChoiceStrip = (
-  block: Extract<PresentedAgentCardBlock, { type: 'input' }>,
-  value: AgentCardFieldValue | undefined,
-): value is string =>
-  block.input === 'select'
-  && typeof value === 'string'
-  && (block.options?.length ?? 0) > 1
-  && (block.options?.length ?? 0) <= 4
-  && (block.options ?? []).every((option) => option.label.length <= 18)
-  && (block.options ?? []).some((option) => option.value === value)
-
-/**
- * A settled card is a record of what was decided, not a form nobody can use.
- * Rendering its inputs as empty disabled controls says "nothing was chosen",
- * which is the opposite of what happened, so the answered values are shown
- * as plain label/value rows instead — and a secret as `provided`, never a value.
- */
-const settledValueText = (
-  block: Extract<PresentedAgentCardBlock, { type: 'input' | 'secret' }>,
-  values: Record<string, AgentCardFieldValue>,
-  providedSecretKeys: string[],
-  secretWords: { notProvided: string; provided: string },
-): string => {
-  if (block.type === 'secret') {
-    return providedSecretKeys.includes(block.key) ? secretWords.provided : secretWords.notProvided
-  }
-  const value = values[block.key]
-  if (value === undefined || value === '') return '—'
-  if (typeof value === 'boolean') return value ? 'yes' : 'no'
-  if (block.input === 'select') {
-    return block.options?.find((option) => option.value === String(value))?.label ?? String(value)
-  }
-  return String(value)
-}
-
-/**
- * Every block that shows something rather than asking for something.
- *
- * It is a component of its own because `details` renders the same vocabulary
- * one level down: without this the folded half would have been a second copy of
- * the text/fields/chips/link renderers, which is precisely the per-arrangement
- * duplication the one-renderer rule exists to prevent.
- */
-const CardStaticBlock = ({ block, detailsOpen = false }: {
-  block: Extract<PresentedAgentCardBlock, { type: 'text' | 'fields' | 'chips' | 'details' | 'image' | 'link' }>
-  detailsOpen?: boolean
-}) => {
-  if (block.type === 'text' || block.type === 'fields' || block.type === 'chips') {
-    return <AgentCardSummaryBlock block={block} renderText={(markdown) =>
-      <AgentCardProse className="agent-card-text" markdown={markdown} />} />
-  }
-  if (block.type === 'details') {
-    // Native <details>: the surface chooses whether wording is visible on load; it is keyboard- and screen-reader-
-    // correct for free, it survives with JavaScript mid-hydration, and the
-    // summary is findable by the browser's own in-page search when open.
-    // stopPropagation because the whole card is a click target for the thread.
-    return (
-      <details className="agent-card-details" open={detailsOpen}>
-        <summary onClick={(event) => event.stopPropagation()}>{block.summary}</summary>
-        <div className="agent-card-details-body">
-          {block.blocks.map((nested, nestedIndex) => (
-            <CardStaticBlock block={nested} detailsOpen={detailsOpen} key={`${nested.type}-${nestedIndex}`} />
-          ))}
-        </div>
-      </details>
-    )
-  }
-  if (block.type === 'image') {
-    return (
-      <CardImage
-        alt={block.alt}
-        attachmentId={block.attachmentId}
-        {...(block.caption === undefined ? {} : { caption: block.caption })}
-      />
-    )
-  }
-  // A path is a doorway inside this app — the sign-in card's "Open the
-  // browser" — and goes through the router, so Back and the phone stack
-  // treat it as a screen rather than a new tab on our own origin.
-  if (block.href.startsWith('/')) {
-    return (
-      <Link
-        className="agent-card-link"
-        onClick={(event) => event.stopPropagation()}
-        to={block.href}
-      >
-        {block.label}
-      </Link>
-    )
-  }
-  return (
-    <a
-      className="agent-card-link"
-      href={block.href}
-      onClick={(event) => event.stopPropagation()}
-      rel="noopener noreferrer"
-      target="_blank"
-    >
-      {block.label}
-    </a>
-  )
-}
-
-export const AgentCardBlocks = ({
-  agentName,
-  blocks,
-  detailsOpen = false,
-  disabled,
-  fieldErrors = {},
-  onChoiceChange,
-  onQuickAnswer,
-  onValueChange,
-  ownAnswers,
-  providedSecretKeys,
-  quickChoiceKey,
-  secrets,
-  settled,
-  onSecretChange,
-  values,
-}: {
-  /** Who is asking, for the line that says the agent never sees a secret. */
+export function AgentCardBlocks(props: {
   agentName: string
   blocks: PresentedAgentCardBlock[]
-  /** Review surfaces reveal the complete wording before the person can approve it. */
+  visibleBlocks?: ReadonlySet<PresentedAgentCardBlock>
   detailsOpen?: boolean
   disabled: boolean
   fieldErrors?: Record<string, string>
   onChoiceChange: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
-  /** Answers the card from an option press or a sent own answer. */
   onQuickAnswer: (block: AgentCardChoiceBlock, answer: AgentCardChoiceAnswer) => void
   onSecretChange: (key: string, value: string) => void
   onValueChange: (key: string, value: AgentCardFieldValue) => void
-  /** Key → the person's own words for a choice. */
   ownAnswers: Record<string, string>
-  /** The one choice whose options answer the card; null for a form. */
   quickChoiceKey: string | null
-  /** Keys of secrets that were supplied, for a settled card. */
   providedSecretKeys: string[]
   secrets: Record<string, string>
-  /** The card reached a terminal state: show what was answered, not controls. */
   settled: boolean
   values: Record<string, AgentCardFieldValue>
-}) => {
+  host?: Host
+}) {
   const { t } = useTranslation('channels')
-  const fieldPrefix = useId()
-  return (
-  <div className="agent-card-blocks">
-    {blocks.map((block, index) => {
-      if (block.type === 'diagram') {
-        return <AgentCardDiagramBlock diagram={block} key={`diagram-${index}`} />
-      }
-      if (block.type === 'portrait') {
-        return <AgentCardPortrait block={block} disabled={disabled} key="portrait" onChange={onValueChange}
-          settled={settled} values={values} />
-      }
-      if (
-        block.type === 'text'
-        || block.type === 'fields'
-        || block.type === 'chips'
-        || block.type === 'details'
-        || block.type === 'image'
-        || block.type === 'link'
-      ) {
-        return <CardStaticBlock block={block} detailsOpen={detailsOpen} key={`${block.type}-${index}`} />
-      }
-      if (block.type === 'choice') {
-        const answer = choiceAnswerOf(block, values, ownAnswers)
-        if (settled) {
-          // The question with what was answered under it. A question is too
-          // long for the label column the other settled rows use.
-          const answered = choiceAnswerText(block, answer)
-          return (
-            <div className="agent-card-choice-answer" key={block.key}>
-              <span>{block.label}</span>
-              {answered ? <span>{answered}</span> : null}
-            </div>
-          )
-        }
-        const quick = quickChoiceKey === block.key
-        return (
-          <AgentCardChoice
-            answer={answer}
-            block={block}
-            disabled={disabled}
-            key={block.key}
-            onChange={(next) => onChoiceChange(block, next)}
-            {...(quick ? { onQuickAnswer: (next: AgentCardChoiceAnswer) => onQuickAnswer(block, next) } : {})}
-            quick={quick}
-          />
-        )
-      }
-      if (settled && (block.type === 'input' || block.type === 'secret')) {
-        return (
-          <div className="agent-card-value-row" key={block.key}>
-            <span>{block.label}</span>
-            <span>
-              {settledValueText(block, values, providedSecretKeys, {
-                notProvided: t('child.agentCard.secretNotProvided'),
-                provided: t('child.agentCard.secretProvided'),
-              })}
-              {block.type === 'secret' && block.delivery === 'page' ? ` · ${block.destinationLabel}` : ''}
-            </span>
-          </div>
-        )
-      }
-      if (block.type === 'secret') {
-        return (
-          <AgentCardSecret
-            agentName={agentName}
-            block={block}
-            disabled={disabled}
-            error={fieldErrors[block.key]}
-            key={block.key}
-            onChange={(value) => onSecretChange(block.key, value)}
-            value={secrets[block.key] ?? ''}
-          />
-        )
-      }
+  const instance = useId()
+  const { blocks, disabled, settled, values, ownAnswers, providedSecretKeys, quickChoiceKey, host } = props
+  const graph = createAgentCardSurface(host ? 'agent-card/' + host.cardId : 'card-preview/' + instance,
+    { blocks, visibleBlocks: props.visibleBlocks, disabled, settled, values, ownAnswers,
+      providedSecretKeys, quickChoiceKey },
+    { provided: t('child.agentCard.secretProvided'), notProvided: t('child.agentCard.secretNotProvided') }, host?.frame)
 
-      const value = values[block.key]
-      const fieldId = `${fieldPrefix}-${block.key}`
-      const error = fieldErrors[block.key]
-      const common = {
-        ...fieldErrorAria(fieldId, error),
-        'data-agent-card-field': block.key,
-        id: fieldId,
-        'aria-required': Boolean(block.required),
-        disabled,
-        onClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+  function render(id: string): ReactNode {
+    const node = graph.nodes.get(id)
+    if (!node) return null
+    const appearance = node['@metadata']?.extensions.nessie_appearance
+    switch (node.component) {
+      case 'Card': return <ChatCardShell className="agent-card-message" testId="agent-card">{render(node.child)}</ChatCardShell>
+      case 'Column':
+      case 'Row':
+      case 'List': {
+        const children = node.children.map(child => <Fragment key={child}>{render(child)}</Fragment>)
+        if (id === 'content') return children
+        if (id === 'body') return <div className={appearance?.className} ref={host?.bodyRef}>{children}</div>
+        const Tag = appearance?.tag ?? 'div'
+        return <Tag className={appearance?.className}>{children}</Tag>
       }
-      if (canUseChoiceStrip(block, value)) {
-        return (
-          <div className="agent-card-input-field" key={block.key}>
-            <span>
-              {block.label}
-              {block.required ? ' *' : ''}
-            </span>
-            <div onClick={(event) => event.stopPropagation()}>
-              <TabBar<string>
-                ariaLabel={block.label}
-                items={(block.options ?? []).map((option) => ({
-                  disabled,
-                  label: option.label,
-                  value: option.value,
-                }))}
-                onChange={(nextValue) => onValueChange(block.key, nextValue)}
-                role="radiogroup"
-                size="sm"
-                value={value}
-              />
-            </div>
-          </div>
-        )
+      case 'Text': {
+        if (appearance?.tone) return <Pill size="sm" tone={appearance.tone}>{node.text}</Pill>
+        const Tag = appearance?.tag ?? 'span'
+        return <Tag className={appearance?.className} role={appearance?.role}>{node.text}</Tag>
       }
-      return (
-        <label className={`agent-card-input-field${block.input === 'checkbox' ? ' agent-card-checkbox-field' : ''}`} key={block.key}>
-          <span>
-            {block.label}
-            {block.required ? ' *' : ''}
-          </span>
-          {block.input === 'textarea' ? (
-            <textarea
-              {...common}
-              className="agent-card-control agent-card-textarea"
-              onChange={(event) => onValueChange(block.key, event.target.value)}
-              maxLength={block.maxLength ?? 500}
-              placeholder={block.placeholder ?? ''}
-              rows={3}
-              value={String(value ?? '')}
-            />
-          ) : block.input === 'select' ? (
-            <select
-              {...common}
-              className="agent-card-control admin-select"
-              onChange={(event) => onValueChange(block.key, event.target.value)}
-              value={String(value ?? '')}
-            >
-              <option value="">{t('child.agentCard.choose')}</option>
-              {(block.options ?? []).map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          ) : block.input === 'checkbox' ? (
-            <input
-              {...common}
-              checked={value === true}
-              onChange={(event) => onValueChange(block.key, event.target.checked)}
-              type="checkbox"
-            />
-          ) : (
-            <input
-              {...common}
-              className="agent-card-control"
-              onChange={(event) =>
-                onValueChange(
-                  block.key,
-                  block.input === 'number' && event.target.value !== '' ? Number(event.target.value) : event.target.value,
-                )
-              }
-              {...(block.input === 'text' ? { maxLength: block.maxLength ?? 500 } : {})}
-              placeholder={block.placeholder ?? ''}
-              type={block.input === 'number' ? 'number' : block.input === 'date' ? 'date' : 'text'}
-              value={String(value ?? '')}
-            />
-          )}
-          {renderFieldError(fieldId, error)}
-        </label>
-      )
-    })}
-  </div>
-  )
+      case 'Markdown': return <AgentCardProse className={appearance?.className ?? ''} markdown={node.markdown} />
+      case 'ServiceMark': return host?.brand
+      case 'BrowserSignIn': return host?.signIn
+      case 'SubmissionError': return host?.error
+      case 'ComputerReview': return host?.review
+      case 'Disclosure': return <details className="agent-card-details" open={props.detailsOpen ?? false}>
+        <summary onClick={event => event.stopPropagation()}>{node.summary}</summary>{render(node.child)}
+      </details>
+      case 'TeamDiagram': return <AgentCardDiagramBlock diagram={node.diagram} />
+      case 'AttachmentImage': return <CardImage alt={node.alt} attachmentId={node.attachmentId} caption={node.caption} />
+      case 'SecureCapture': return <AgentCardSecret agentName={props.agentName} block={node.field}
+        disabled={disabled} error={props.fieldErrors?.[node.field.key]} value={props.secrets[node.field.key] ?? ''}
+        onChange={value => { if (!disabled) props.onSecretChange(node.field.key, value) }} />
+      case 'Portrait': return <AgentCardPortrait block={node.portrait} disabled={disabled} settled={settled}
+        values={values} onChange={(key, value) => { if (!disabled && !settled) props.onValueChange(key, value) }} />
+      case 'Button': {
+        if (node.action.event.name === 'openLink') {
+          const href = node.action.event.context.key
+          return href.startsWith('/')
+            ? <Link className="agent-card-link" onClick={event => event.stopPropagation()} to={href}>{render(node.child)}</Link>
+            : <a className="agent-card-link" href={href} target="_blank" rel="noopener noreferrer"
+                onClick={event => event.stopPropagation()}>{render(node.child)}</a>
+        }
+        return <button aria-label={appearance?.ariaLabel} className={appearance?.className}
+          data-testid={appearance?.testId} disabled={appearance?.disabled}
+          type="button" onClick={event => {
+            event.stopPropagation()
+            const command = readCardAction(graph, cardActionEvent(graph, node))
+            if (command?.name === 'respond') host?.onPress(command.context.key)
+            if (command?.name === 'openComputer') host?.onOpenComputer()
+            if (command?.name === 'openHistory') host?.onOpenHistory?.()
+          }}>{render(node.child)}</button>
+      }
+      case 'ChoicePicker':
+      case 'TextField':
+      case 'DateTimeInput':
+      case 'CheckBox': {
+        const field = node.component === 'ChoicePicker' ? pickerChoice(node) : undefined
+        if (field && node.component === 'ChoicePicker') {
+          const model = graph.surface.createSurface.dataModel
+          const selected = model.fields[field.key]
+          const change = (next: AgentCardChoiceAnswer, submit: boolean) => {
+            const answer = readChoiceChange(graph, node, next)
+            if (!answer) return
+            if (!submit) props.onChoiceChange(field, answer)
+            else if (hasChoiceAnswer(answer) && readCardAction(graph, cardActionEvent(graph, node))?.name === 'quickAnswer') {
+              props.onQuickAnswer(field, answer)
+            }
+          }
+          return <AgentCardChoice block={field} labelInTitle={appearance?.choice?.labelInTitle}
+            answer={{ values: Array.isArray(selected) ? selected : [],
+            ownAnswer: model.ownAnswers[field.key] ?? '' }} quick={!!appearance?.choice?.quickAnswer} disabled={disabled}
+            onChange={next => change(next, false)} onQuickAnswer={next => change(next, true)} />
+        }
+        return <AgentCardInput graph={graph} node={node} error={props.fieldErrors?.[fieldKey(node)]}
+          onChange={props.onValueChange} />
+      }
+    }
+  }
+  return <>{render('root')}</>
 }

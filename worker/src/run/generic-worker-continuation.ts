@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema } from '@nessie/schemas'
+import { prepareCheckpointEvidence } from '../checkpoint-admission.js'
 import { resumeSuspendedRun } from '@nessie/team-admin'
 import { assertGenericWorkerParent } from './generic-worker-assignment.js'
 import { effectiveUserIdOfActor } from './pa-tools/access.js'
@@ -20,6 +21,9 @@ export const extendGenericWorkerAssignment = async (
     humanAuthorityAdmission: context.humanAuthorityAdmission }) : undefined
   await assertDelegationLineageReadable(context.prisma, source, delegationLineage(source),
     { humanAuthority: context.humanAuthorityAdmission })
+  const admitNarrative = source.targetRunId
+    ? await prepareCheckpointEvidence(context.prisma, context.humanAuthorityAdmission)(source.targetRunId,
+      AuthorizedActionContextSchema.parse(source.actorContext)) : undefined
   const resumed = await context.prisma.$transaction(async (tx) => {
     const parent = await assertGenericWorkerParent(tx, context.run.id)
     if (parent.cancelRequestedAt || parent.status === 'cancelled') throw new Error('The coordinator was cancelled.')
@@ -44,6 +48,7 @@ export const extendGenericWorkerAssignment = async (
     const target = await tx.run.findUniqueOrThrow({ where: { id: record.targetRunId } })
     if (!target.triggerMessageId) throw new Error('The original worker input is unavailable.')
     const resumedRun = await resumeSuspendedRun(tx, {
+      admitNarrative: target.id === source.targetRunId ? admitNarrative : undefined,
       organizationId: record.organizationId, runId: target.id, suspendedStatus: 'waiting_input',
       triggerMessageId: target.triggerMessageId, interactive: false, resumedByUserId: null,
       resumeActorContext: AuthorizedActionContextSchema.parse(record.actorContext),

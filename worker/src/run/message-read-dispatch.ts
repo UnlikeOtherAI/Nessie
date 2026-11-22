@@ -28,6 +28,7 @@ export const dispatchMessageReadTool = (
     case 'message_history':
       return wrapTool(inputSummary, () =>
         runMessageHistoryTool(context, {
+          cardRef: args.cardRef ?? undefined,
           before: typeof args.before === 'string' ? args.before : undefined,
           channelId,
           limit: args.limit,

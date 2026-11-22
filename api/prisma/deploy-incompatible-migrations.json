@@ -162,5 +162,13 @@
   {
     "migration": "20261121211500_knowledge_archive_file_cleanup",
     "reason": "Drain previous API and worker processes before enabling deferred archive cleanup and atomic workbook snapshots. Previous writers can remove bytes before archiving, publish stale snapshots and execute queued transfers or imports without rechecking the original authority."
+  },
+  {
+    "migration": "20261122131800_context_investigation_receipts",
+    "reason": "Previous workers save working views and evidence archives without investigation receipts. Drain them before converting their last committed context so Restart can verify it."
+  },
+  {
+    "migration": "20261122131959_pre_investigation_checkpoint_sources",
+    "reason": "Previous workers can park a run with an array of source links. Drain the previous API and workers before converting their final checkpoints so pending approvals and card answers can resume."
   }
 ]

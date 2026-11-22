@@ -74,14 +74,15 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
             return result
           }),
       } as unknown as PrismaClient
-      const id = await retainContextEvidence({ prisma: evidenceTransient, runId: run.id,
+      const id = await retainContextEvidence({ investigations: [], prisma: evidenceTransient, runId: run.id,
         payload, sourceReceipts: [receipt] })
       assert.equal(evidenceAttempts, 2)
       assert.equal(await prisma.runContextEvidence.count({ where: { runId: run.id } }), 1)
       const stricter = { ...receipt, source: { ...receipt.source, id: 'restricted-source' } }
-      assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload, sourceReceipts: [stricter] }), id)
+      assert.equal(await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload, sourceReceipts: [stricter] }), id)
       const anotherVersion = { ...receipt, source: { ...receipt.source, version: '2', hash: 'another-hash' } }
-      assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload,
+      assert.equal(await retainContextEvidence({ investigations: [], prisma, runId: run.id, payload,
         sourceReceipts: [anotherVersion, receipt] }), id)
       const evidence = await readContextEvidence({ prisma, runId: run.id, evidenceId: id,
         authorize: async receipts => assert.deepEqual(receipts.map(row => row.source),
@@ -105,7 +106,8 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
       await commitContextView(prisma, run.id, 0, isolated, workerKey)
       assert.deepEqual(await readContextView(prisma, run.id), state, 'worker must not overwrite parent view')
       assert.deepEqual(await readContextView(prisma, run.id, workerKey), isolated)
-      const childEvidenceId = await retainContextEvidence({ prisma, runId: run.id, contextKey: workerKey,
+      const childEvidenceId = await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, contextKey: workerKey,
         payload, sourceReceipts: [receipt] })
       assert.notEqual(childEvidenceId, id, 'same bytes belong to distinct work namespaces')
       await assert.rejects(readContextEvidence({ prisma, runId: run.id, evidenceId: childEvidenceId,
@@ -113,7 +115,8 @@ runDatabaseTest('context commits preserve exact assignments and evidence recheck
       await assert.rejects(readContextEvidence({ prisma, runId: run.id, contextKey: workerKey, evidenceId: id,
         authorize: () => Promise.resolve() }), /absent/)
       await prisma.run.update({ where: { id: run.id }, data: { executorToken: randomUUID() } })
-      await assert.rejects(retainContextEvidence({ prisma, runId: run.id, payload: { output: 'late' },
+      await assert.rejects(retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload: { output: 'late' },
         sourceReceipts: [receipt] }), /lease/)
     })
   } finally {

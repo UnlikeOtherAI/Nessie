@@ -1,5 +1,5 @@
 import { Skeleton } from '../../primitives/Skeleton'
-import { z } from 'zod'
+import { TodoRefSchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useAgentTodoById } from '../../../facades/agent-todos/hooks'
@@ -7,8 +7,6 @@ import type { AgentTodoRecord, AgentTodoStepRecord } from '@nessie/schemas'
 import { TodoStepMark } from '../agents/todos/TodoStepMark'
 import { Pill } from '../../primitives/Pill'
 import { ChatCardShell } from '../../shared/ChatCardShell'
-
-const TodoRefSchema = z.object({ todoId: z.string().uuid() })
 
 /** How many steps that have not started are shown before the rest fold. */
 const PENDING_SHOWN = 2
