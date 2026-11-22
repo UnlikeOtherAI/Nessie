@@ -407,6 +407,25 @@ conversation note, claim and update routes and tools share
   `nessie_clients_outbox_email_update` (`clients_write`) to save From, To and Cc,
   then `nessie_clients_outbox_email_send` (`clients_send`) to send or schedule
   the reviewed revision. See [Outbox](clients-outbox.md#mcp) for the mailbox and draft checks.
+- `clients_read` also opens individual items and requests
+  (`nessie_clients_outbox_item_get`, `nessie_clients_outbox_request_get`), reads
+  `nessie_clients_outbox_summary`, and opens history with
+  `nessie_clients_outbox_versions_list` and `nessie_clients_outbox_version_get`.
+  With `clients_write`, use `nessie_clients_outbox_update` to save the draft,
+  or `nessie_clients_outbox_send_back`, `nessie_clients_outbox_skip`,
+  `nessie_clients_outbox_restore` and `nessie_clients_outbox_unschedule` to move it.
+  `nessie_clients_outbox_followup_prepare` takes the latest customer message and
+  conversation revisions. `nessie_clients_outbox_sms_send` uses `clients_send`.
+- `nessie_clients_outbox_lifecycle_get` and `nessie_clients_outbox_conversation_stage_get`
+  use `clients_read`. `nessie_clients_outbox_lifecycle_update` and
+  `nessie_clients_outbox_conversation_stage_set` use `clients_write` and retain
+  the team administrator and channel manager checks from Clients.
+- Use `nessie_clients_file_upload` with `clients_write` to upload a file for
+  `nessie_clients_email_start` or `nessie_clients_reply_send`. Email-ready
+  pictures also return Markdown, as does `nessie_clients_email_link_preview`.
+  With `clients_read`, `nessie_clients_email_media_check` shows what a person's
+  Outbox Send would share. Sending over MCP requires an active link for each
+  document. A person can share it in Documents or send it from the Outbox.
 - MCP reaches everything a person does in Clients. A few steps stay with the
   person, and a tool that leads to one returns the address they open: the
   consent click on a provider’s own page (Google, Microsoft, Meta, Mailchimp,
