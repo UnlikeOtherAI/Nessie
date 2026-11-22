@@ -163,7 +163,7 @@ export const updateNewsletterBlock = (
 /** Changes the email's style; a setting changed to `null` goes back to being nobody's choice. */
 export const updateNewsletterStyle = (
   document: NewsletterEmailDocument,
-  patch: { [Key in keyof NewsletterEmailStyle]?: NewsletterEmailStyle[Key] | null },
+  patch: { [Key in keyof NewsletterEmailStyle]?: NewsletterEmailStyle[Key] | null | undefined },
 ): NewsletterEmailDocument => {
   const props = Object.fromEntries(Object.entries({ ...document.root.props, ...patch })
     .filter(([, value]) => value !== null && value !== undefined)) as NewsletterEmailStyle

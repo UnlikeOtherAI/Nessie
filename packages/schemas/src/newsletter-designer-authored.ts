@@ -144,6 +144,8 @@ const AuthoredSectionSchema = z.object({
 /** A block as the designer writes it: no id, and a Text block's words as markup. */
 export const NewsletterAuthoredBlockSchema = z.union([AuthoredLeafSchema, AuthoredColumnsSchema, AuthoredSectionSchema])
 export type NewsletterAuthoredBlock = z.infer<typeof NewsletterAuthoredBlockSchema>
+/** The same block before its defaults are filled in: what a template's author types. */
+export type NewsletterAuthoredBlockInput = z.input<typeof NewsletterAuthoredBlockSchema>
 
 /**
  * A setting as a change names it: left out when it stays, and `null` — for one

@@ -17,6 +17,7 @@ import {
   type NewsletterDesignerOperation,
   type NewsletterDesignerPlace,
   type NewsletterDesignerState,
+  type NewsletterStylePatch,
 } from './newsletter-designer-operations.js'
 import {
   NEWSLETTER_DEFAULT_STYLE,
@@ -37,6 +38,7 @@ export {
   NEWSLETTER_DESIGNER_LINK_RULE,
   NewsletterAuthoredBlockSchema,
   type NewsletterAuthoredBlock,
+  type NewsletterAuthoredBlockInput,
 } from './newsletter-designer-authored.js'
 
 
@@ -233,8 +235,6 @@ const placeOf = (args: { before?: string | undefined; after?: string | undefined
 }
 
 /** A family by its name however it is cased: the catalogue's own spelling is what the email stores. */
-type StylePatch = { [Key in keyof NewsletterEmailStyle]?: NewsletterEmailStyle[Key] | null }
-
 const familyOf = (name: string): string => {
   const font = findNewsletterFont(name)
     ?? newsletterFonts().find((entry) => entry.family.toLowerCase() === name.toLowerCase())
@@ -242,9 +242,9 @@ const familyOf = (name: string): string => {
   return font.family
 }
 
-const styleOf = (args: z.infer<typeof StyleArgsSchema>): StylePatch => {
+const styleOf = (args: z.infer<typeof StyleArgsSchema>): NewsletterStylePatch => {
   const { fontFamily, headingFontFamily, ...rest } = args
-  const style: StylePatch = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined))
+  const style: NewsletterStylePatch = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined))
   if (fontFamily !== undefined) style.fontFamily = familyOf(fontFamily)
   if (headingFontFamily !== undefined) {
     style.headingFontFamily = headingFontFamily === null ? null : familyOf(headingFontFamily)
