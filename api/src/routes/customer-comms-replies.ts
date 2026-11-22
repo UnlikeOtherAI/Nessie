@@ -114,6 +114,7 @@ export const registerCustomerCommsReplyRoutes = (
         assuranceResolver: deps.uoaAssuranceResolver,
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
+        humanAuthority: deps.humanAuthority,
         sms,
         fileService: deps.fileService, publicAssetUrl: deps.config?.storage?.publicAssetUrl,
       }, actor, params.id, input, input.composeMode === 'draft' ? emailMediaPersonForRequest(actor) : undefined)

@@ -1,9 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseMailboxThreadToken, readMailboxMessageParts, type MailboxMessagePart } from '@nessie/agent-mail'
 import type { MetaGraphClient, MetaMessageFile } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { AT_REST_SECRET_PURPOSE, openSecret, safeFetch, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
-  prepareCommsEndpointMonitor,
+  readConnectedMailAttachment, prepareCommsEndpointMonitor, prepareCommsSourceAuthority, CommsSourceAuthorityError,
+  readCommsMediaBody, commsMediaStatusFailure,
   CommsMediaError,
   downloadCommsMedia,
   mailboxDialOptions,
@@ -41,18 +42,58 @@ export type CommsSourceDeps = {
 }
 
 export type CommsSourceMessage = {
+  whatsAppMediaId?: string | null
   providerMessageId: string | null
   stream: {
     externalStreamId: string
     endpoint: {
       id: string; provider: string; organizationId: string; monitorUserId: string | null
-      metaPageConnectionId: string | null; mailboxConnectionId: string | null
+      metaPageConnectionId: string | null; mailboxConnectionId: string | null; gmailConnectionId?: string | null; teamId?: string
     }
   } | null
 }
 
 const gone = () => new CommsMediaError('gone')
 const unavailable = () => new CommsMediaError('unavailable')
+
+const whatsAppSource = (deps: CommsSourceDeps, endpointId: string, mediaId: string | null): CommsFileSource =>
+  async index => {
+    if (index !== 0 || !mediaId || !deps.metaClient?.whatsAppMediaUrl) throw gone()
+    const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: { id: endpointId, status: 'active',
+      provider: 'whatsapp' }, select: { organizationId: true, teamId: true, audience: true, personalOwnerUserId: true,
+      monitorUserId: true, monitorAuthorizationOrigin: true, monitorAuthorityRevision: true } })
+    if (!endpoint?.monitorUserId || !endpoint.audience ||
+      (endpoint.audience === 'personal' && endpoint.personalOwnerUserId !== endpoint.monitorUserId)) throw gone()
+    const scope = { organizationId: endpoint.organizationId, teamId: endpoint.teamId, userId: endpoint.monitorUserId }
+    const credentials = async () => {
+      try {
+        const consume = await prepareCommsSourceAuthority(deps.prisma, scope, endpoint.monitorAuthorizationOrigin,
+          { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
+        return await deps.prisma.$transaction(async tx => {
+          const binding = await tx.commsWhatsAppConnection.findFirst({ where: { endpointId, subscribedAt: { not: null },
+            endpoint: { status: 'active', audience: endpoint.audience, personalOwnerUserId: endpoint.personalOwnerUserId,
+              monitorUserId: scope.userId, monitorAuthorityRevision: endpoint.monitorAuthorityRevision } },
+            select: { phoneId: true, tokenCiphertext: true, endpoint: { select: { monitorAuthorizationOrigin: true } } } })
+          if (!binding?.tokenCiphertext) throw gone()
+          await consume(tx, binding.endpoint.monitorAuthorizationOrigin)
+          return { phoneId: binding.phoneId,
+            token: openSecret(deps.encryptionKeyRing, binding.tokenCiphertext, AT_REST_SECRET_PURPOSE.whatsAppCredential) }
+        })
+      } catch (error) {
+        if (error instanceof CommsSourceAuthorityError) throw error.status === 'denied' ? gone() : unavailable()
+        throw error
+      }
+    }
+    const { url, contentType } = await deps.metaClient.whatsAppMediaUrl({ ...await credentials(), mediaId })
+    const { token } = await credentials()
+    const response = await (deps.fetchImpl ?? safeFetch)(url, { headers: { authorization: 'Bearer ' + token,
+      'accept-encoding': 'identity' }, signal: AbortSignal.timeout(60_000) }, { credentialsPresent: true, maxRedirects: 0 })
+    if (!response.ok) { await response.body?.cancel(); throw commsMediaStatusFailure(response.status) }
+    const bytes = await readCommsMediaBody(response, deps.maxBytes)
+    if (!bytes.length) throw gone()
+    await credentials()
+    return { bytes, contentType: contentType ?? response.headers.get('content-type'), filename: null }
+  }
 
 const metaSource = (
   deps: CommsSourceDeps,
@@ -183,7 +224,22 @@ export const commsFileSource = (
   if (!stream) return async () => { throw gone() }
   const provider = stream.endpoint.provider
   if (provider === 'facebook' || provider === 'instagram') return metaSource(deps, { ...message, stream }, input.sources)
+  if (provider === 'whatsapp') return whatsAppSource(deps, stream.endpoint.id, message.whatsAppMediaId ?? null)
   if (provider === 'sms') return smsSource(deps, message)
+  if (provider === 'email' && stream.endpoint.gmailConnectionId) return async index => {
+    const { endpoint } = stream
+    if (!endpoint.monitorUserId || !endpoint.teamId || !endpoint.gmailConnectionId || !message.providerMessageId) throw gone()
+    const authority = await prepareCommsEndpointMonitor(deps.prisma, endpoint.id,
+      { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
+    if (await authority(deps.prisma) !== 'allowed') throw unavailable()
+    const file = await readConnectedMailAttachment(deps.prisma,
+      { userId: endpoint.monitorUserId, teamId: endpoint.teamId, organizationId: endpoint.organizationId }, {
+        source: 'gmail', accountId: endpoint.gmailConnectionId, threadId: stream.externalStreamId,
+        messageId: message.providerMessageId, attachmentIndex: index,
+      }, { encryptionSecret: deps.encryptionKeyRing, fetchImpl: deps.fetchImpl, sharedGmailHistory: true })
+    if (await authority(deps.prisma) !== 'allowed') throw gone()
+    return { bytes: file.content, contentType: file.contentType, filename: file.filename }
+  }
   if (provider === 'email') return emailSource(deps, { ...message, stream }, input.indexes)
   return async () => { throw gone() }
 }

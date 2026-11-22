@@ -105,6 +105,30 @@ databaseTest('the Outbox reads only the selected team’s items the reader may a
   assert.equal((await w.get(`${ROOT}/requests/${prepared.request.id}`)).statusCode, 404)
 })
 
+databaseTest('Mine narrows both Outbox rows and counts to my requests and assigned conversations', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['assigned@example.test', 'other@example.test'])
+  const [assigned, unrelated] = prepared.created
+  assert.ok(assigned && unrelated)
+  const conversation = await w.prisma.commsConversation.create({ data: {
+    organizationId: w.seed.organizationId, assignedUserId: w.seed.responder.id, topic: 'Assigned question', state: 'needs_reply',
+    streams: { create: { stream: { create: { endpointId: w.seed.endpoints.mail.id,
+      externalStreamId: randomUUID(), customerAddress: 'assigned@example.test' } } } },
+  } })
+  await w.prisma.outboxItem.update({ where: { id: assigned.id }, data: { conversationId: conversation.id } })
+  const mine = async () => {
+    const list = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?mine=true`)).json().data)
+    const summary = OutboxSummarySchema.parse((await w.get(`${ROOT}/summary?mine=true`)).json().data)
+    assert.equal(summary.counts.to_review, list.items.length)
+    return list.items.map((item) => item.id).sort()
+  }
+  assert.deepEqual(await mine(), [assigned.id, unrelated.id].sort())
+  w.as(w.seed.responder.id)
+  assert.deepEqual(await mine(), [assigned.id])
+  w.as(w.seed.outsider.id)
+  assert.deepEqual(await mine(), [])
+})
+
 databaseTest('an edit names its revision, and a send that did not leave comes back saying why', async (t) => {
   const w = await world(t)
   const prepared = await w.prepare(['sarah@crown.example'])

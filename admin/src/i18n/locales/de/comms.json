@@ -1,4 +1,47 @@
 {
+  "phoneShare": {
+    "sms": "Alle in {{team}} können neue SMS an {{number}} lesen und beantworten. Frühere SMS verifizierter externer Absender und die Antworten des Assistenten werden ebenfalls sichtbar, einschließlich mitgeteilter Verfügbarkeiten. Das Team bezahlt die Antworten.",
+    "funding": "Richte unter Admin › Telefonnummern Guthaben und einen finanzierten Team-Agenten für Antworten ein. Versuche es dann erneut.",
+    "action": "Mit {{team}} teilen",
+    "consequence": "Alle in {{team}} können bisherige und künftige WhatsApp-Nachrichten für {{number}} lesen, Kontakte und Dateien sehen und antworten. Der geteilte Verlauf bleibt beim Team.",
+    "private": "Deine bisherigen privaten Notizen, Entwürfe und Freigaben bleiben bei dir.",
+    "sending": "Für eine Antwort fehlt noch die Zustellbestätigung. Versuche es nach der nächsten Statusmeldung erneut."
+  },
+  "smsChannel": {
+    "choose": "Nummer auswählen",
+    "unavailable": "Diese Nummer ist nicht verfügbar.",
+    "privateHistory": "Nachrichten, die du in diesen Unterhaltungen schreibst, bleiben in Nessie.",
+    "empty": "Noch keine SMS.",
+    "more": "Ältere Unterhaltungen anzeigen"
+  },
+  "whatsappSetup": {
+    "description": "Nachrichten empfangen und innerhalb von 24 Stunden antworten.",
+    "meta": "Mit Meta fortfahren",
+    "checking": "Deine WhatsApp-Nummer wird geprüft…",
+    "number": "Nummer mit den Endziffern {{digits}}",
+    "pin": "WhatsApp-PIN",
+    "pinHelp": "Gib die sechsstellige PIN deiner Nummer ein. Wenn sie noch keine hat, lege jetzt eine fest.",
+    "pinMismatch": "Die PIN passt nicht zu dieser Nummer. Du kannst sie im WhatsApp Manager zurücksetzen.",
+    "pinRequired": "Gib die sechsstellige PIN ein, um diese Nummer zu registrieren.",
+    "manager": "WhatsApp Manager öffnen",
+    "limited": "Zu viele Versuche. Versuche es später erneut.",
+    "finishing": "Die Einrichtung läuft. Versuche es erneut, um die Nummer zu prüfen und die Verbindung abzuschließen.",
+    "expired": "Diese Anmeldung ist abgelaufen. Melde dich erneut bei Meta an.",
+    "duplicate": "Diese Nummer ist bereits mit Nessie verbunden.",
+    "member": "Nur ein aktuelles Teammitglied kann diese Nummer verbinden.",
+    "unavailable": "Die Nummer konnte nicht bestätigt werden. Melde dich erneut bei Meta an.",
+    "retry": "Erneut versuchen"
+  },
+  "audience": {
+    "question": "Wer kann diesen Kanal nutzen?",
+    "personal": "Persönlich",
+    "team": "Team",
+    "personalHint": "Nur du kannst Nachrichten lesen und beantworten.",
+    "teamHint": "Alle im Team {{team}} können Nachrichten lesen und beantworten.",
+    "back": "Zurück",
+    "connectPersonal": "Für mich verbinden",
+    "connectTeam": "Für {{team}} verbinden"
+  },
   "navigation": {
     "businesses": "Unternehmen",
     "locations": "Standorte",

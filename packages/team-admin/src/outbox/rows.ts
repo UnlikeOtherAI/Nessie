@@ -1,8 +1,10 @@
+import { commsHumanResponderWhere } from '../comms-human-reply.js'
 import { Prisma } from '@prisma/client'
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { outboxStatusesOfView, type OutboxView } from '@nessie/schemas'
 
 import { visibleSalesRelationship } from '../comms-conversation-query.js'
+import { sharedClientsEndpointWhere } from '../personal-sms-scope.js'
 import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope, type OutboxTeamScope } from './errors.js'
 
 /**
@@ -19,7 +21,7 @@ const outboxEndpointAudience = (scope: OutboxReader): Prisma.CommsEndpointWhereI
 export const outboxReadableWhere = (scope: OutboxReader): Prisma.OutboxItemWhereInput => ({
   organizationId: scope.organizationId,
   teamId: scope.teamId,
-  endpoint: outboxEndpointAudience(scope),
+  endpoint: { ...outboxEndpointAudience(scope), ...sharedClientsEndpointWhere },
 })
 
 /**
@@ -29,10 +31,9 @@ export const outboxReadableWhere = (scope: OutboxReader): Prisma.OutboxItemWhere
  * Sending and scheduling need a live grant on the chosen sender.
  */
 export const outboxAnswerableWhere = (scope: OutboxScope): Prisma.OutboxItemWhereInput => ({
-  organizationId: scope.organizationId,
-  teamId: scope.teamId,
+  AND: [outboxReadableWhere(scope)],
   OR: [
-    { endpoint: { teamId: scope.teamId, grants: { some: { userId: scope.userId } } } },
+    { endpoint: { teamId: scope.teamId, ...commsHumanResponderWhere(scope.userId) } },
     { request: { requestedByUserId: scope.userId } },
   ],
 })
@@ -44,8 +45,7 @@ export const outboxAnswerableWhere = (scope: OutboxScope): Prisma.OutboxItemWher
 export const outboxAgentReadableWhere = (
   scope: OutboxTeamScope & { agentId: string; endpointIds: readonly string[] },
 ): Prisma.OutboxItemWhereInput => ({
-  organizationId: scope.organizationId,
-  teamId: scope.teamId,
+  AND: [outboxReadableWhere(scope)],
   OR: [
     { emailSenderEndpointId: { in: [...scope.endpointIds] } },
     { emailSenderEndpointId: null, endpointId: { in: [...scope.endpointIds] } },
@@ -80,7 +80,7 @@ export const outboxItemInclude = {
 
 export const readableOutboxEndpointIds = async (db: OutboxDb, scope: OutboxReader): Promise<string[]> =>
   (await db.commsEndpoint.findMany({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...outboxEndpointAudience(scope) },
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...outboxEndpointAudience(scope), ...sharedClientsEndpointWhere },
     select: { id: true },
   })).map(row => row.id)
 
@@ -132,13 +132,12 @@ export const outboxSendableEndpoints = async (
   db: OutboxDb, scope: OutboxScope, endpointIds: readonly string[],
 ): Promise<ReadonlySet<string>> => {
   if (endpointIds.length === 0) return new Set()
-  const grants = await db.commsEndpointGrant.findMany({
-    where: { userId: scope.userId, role: { in: ['responder', 'manager'] },
-      endpointId: { in: [...new Set(endpointIds)] },
-      endpoint: { organizationId: scope.organizationId, teamId: scope.teamId, status: 'active' } },
-    select: { endpointId: true },
+  const endpoints = await db.commsEndpoint.findMany({
+    where: { id: { in: [...new Set(endpointIds)] }, organizationId: scope.organizationId, teamId: scope.teamId,
+      status: 'active', ...sharedClientsEndpointWhere, ...commsHumanResponderWhere(scope.userId) },
+    select: { id: true },
   })
-  return new Set(grants.map((grant) => grant.endpointId))
+  return new Set(endpoints.map(endpoint => endpoint.id))
 }
 
 /**

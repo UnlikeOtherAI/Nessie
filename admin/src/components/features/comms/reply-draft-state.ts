@@ -6,6 +6,7 @@ import { z } from 'zod'
 export type ReplyDelivery = 'pending' | 'dispatching' | 'sent' | 'delivery_unknown' | 'failed'
 export type ReplyDraft = {
   body: string
+  streamId?: string
   idempotencyKey: string
   submitted: (CommsReplyInput & { deliveryState: ReplyDelivery | null }) | null
   /** Finished uploads staged for the reply; absent on a draft saved before files could be sent. */
@@ -31,7 +32,8 @@ export const reviveReplyDraft = (value: unknown): ReplyDraft | null => {
   const email = editableEmailSchema.safeParse('aiEmail' in value ? value.aiEmail : undefined)
   const fields = z.array(z.string().max(40)).safeParse('templateFields' in value ? value.templateFields : undefined)
   const outbox = OutboxFollowupInputSchema.safeParse('outboxAttempt' in value ? value.outboxAttempt : undefined)
-  return { ...value as ReplyDraft, outboxAttempt: outbox.success ? outbox.data : undefined,
+  return { ...value as ReplyDraft, streamId: 'streamId' in value && typeof value.streamId === 'string' ? value.streamId : undefined,
+    outboxAttempt: outbox.success ? outbox.data : undefined,
     aiEmail: email.success ? email.data : undefined,
     templateFields: fields.success ? fields.data : undefined }
 }

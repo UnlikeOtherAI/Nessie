@@ -9,6 +9,7 @@ import {
   type CommsServiceCapability,
 } from '@nessie/schemas'
 
+import { sharedClientsEndpointWhere } from './personal-sms-scope.js'
 import { captureCommsSourceAuthority } from './comms-source-authority.js'
 
 /*
@@ -87,7 +88,7 @@ export const findCommsServiceEndpoint = async (
 ): Promise<CommsServiceEndpoint | null> => {
   const [endpoint, grant, member] = await Promise.all([
     client.commsEndpoint.findFirst({
-      where: { id: endpointId, organizationId: writer.organizationId, teamId: writer.teamId },
+      where: { ...sharedClientsEndpointWhere, personalOwnerUserId: null, id: endpointId, organizationId: writer.organizationId, teamId: writer.teamId },
       select: { id: true, organizationId: true, teamId: true, provider: true, status: true, label: true },
     }),
     client.commsEndpointGrant.findUnique({
@@ -111,7 +112,7 @@ export const listCommsServiceEndpoints = async (
   writer: CommsServiceWriter,
 ): Promise<Array<{ id: string; label: string; provider: string }>> => client.commsEndpoint.findMany({
   where: {
-    organizationId: writer.organizationId, teamId: writer.teamId,
+    ...sharedClientsEndpointWhere, personalOwnerUserId: null, organizationId: writer.organizationId, teamId: writer.teamId,
     provider: { in: [...SERVICE_PROVIDERS] },
     status: { not: 'disconnected' },
     ...(writer.organizationAdmin ? {} : { grants: { some: { userId: writer.userId, role: 'manager' } } }),

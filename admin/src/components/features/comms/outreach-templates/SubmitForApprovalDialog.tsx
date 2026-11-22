@@ -36,7 +36,7 @@ export const SubmitForApprovalDialog = ({ onClose, template, variant }: {
   const [category, setCategory] = useState<OutreachProviderCategory>(
     template.purpose === 'marketing' ? 'marketing' : 'utility')
   const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) =>
-    endpoint.provider === 'whatsapp' && endpoint.status === 'active')
+    endpoint.provider === 'whatsapp' && endpoint.whatsAppTemplateSender !== false && endpoint.status === 'active')
   const [endpointId, setEndpointId] = useState('')
   const chosen = channels.find((channel) => channel.id === endpointId)?.id ?? channels[0]?.id
   const [error, setError] = useState('')

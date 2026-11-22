@@ -93,7 +93,7 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
     accounts: [{ id: 'support', label: 'hello@acmecoffee.cz', provider: 'email' }],
     contactCounts: { all: 1936, suggestions: 0, unlinked: 0 },
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
-    onConnectMailbox: () => undefined, onCreateContact: () => undefined, onCreateList: () => undefined,
+    onAddChannel: () => undefined, onCreateContact: () => undefined, onCreateList: () => undefined,
     onDeleteList: () => undefined, pathname, search, t: { comms }, teamOpenCounts: {}, teams: [],
   })
   return (

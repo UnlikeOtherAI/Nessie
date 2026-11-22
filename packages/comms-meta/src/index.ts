@@ -16,6 +16,8 @@ export {
   type MetaProvider,
 } from './client.js'
 export type { MetaSenderAction } from './client-messaging.js'
+export { exchangeWhatsAppCode, registerWhatsAppPhone, sendWhatsAppText, subscribeWhatsAppAccount, verifyWhatsAppPhone } from './client-whatsapp.js'
+export { normalizeWhatsAppWebhook, type WhatsAppInboundEvent } from './whatsapp-webhook.js'
 export { META_LOGIN_PERMISSIONS } from './client-oauth.js'
 export {
   META_PICTURE_MAX_BYTES,

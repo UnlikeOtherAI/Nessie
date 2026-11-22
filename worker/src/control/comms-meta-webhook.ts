@@ -4,6 +4,7 @@ import {
   normalizeMetaCommentWebhook,
   normalizeMetaReceiptWebhook,
   normalizeMetaWebhook,
+  normalizeWhatsAppWebhook,
   type MetaGraphClient,
   type MetaInboundEvent,
   type MetaProvider,
@@ -15,6 +16,7 @@ import {
   claimCommsEndpointHealth,
   importCommsMetaEvents,
   importCommsMetaReceipts,
+  importWhatsAppEvent,
   openCommsMetaPageToken,
   settleCommsCustomerPicture,
   teamScope,
@@ -55,6 +57,13 @@ export const processCommsMetaWebhookJob = async (
   const { client, prisma } = deps
   if (!client) return
   const body = parseBody(payload.rawBody)
+  for (const event of normalizeWhatsAppWebhook(body)) {
+    const authorityDeps = { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver }
+    await importWhatsAppEvent(prisma, event, authorityDeps, async endpointId => {
+      const authority = await prepareClientsReplyAuthority(prisma, endpointId, authorityDeps)
+      return async (tx, arrival) => { await queueClientsReplyRun(tx, arrival, { authority }) }
+    })
+  }
   // A delivery's messages and receipts, by the account they are for.
   type Group = { provider: MetaProvider; accountId: string; events: MetaInboundEvent[]; receipts: MetaReceiptEvent[] }
   const groups = new Map<string, Group>()

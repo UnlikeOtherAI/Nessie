@@ -1,4 +1,47 @@
 {
+  "phoneShare": {
+    "sms": "Tutti in {{team}} potranno leggere i nuovi SMS di {{number}} e rispondere. Vedranno anche i messaggi precedenti con mittenti esterni verificati e le risposte dell’assistente, comprese le disponibilità comunicate. Le risposte saranno a carico del team.",
+    "funding": "In Amministrazione › Numeri di telefono, configura il credito prepagato e autorizza la spesa per l’agente che risponde per il team. Poi riprova.",
+    "action": "Condividi con {{team}}",
+    "consequence": "Tutti in {{team}} potranno leggere i messaggi WhatsApp passati e futuri di {{number}}, vedere i contatti e i file e rispondere. La cronologia condivisa resterà al team.",
+    "private": "Le tue note private, le bozze e le richieste di approvazione precedenti resteranno private.",
+    "sending": "Una risposta è in attesa di conferma di consegna. Riprova quando il suo stato sarà aggiornato."
+  },
+  "smsChannel": {
+    "choose": "Scegli un numero",
+    "unavailable": "Questo numero non è disponibile.",
+    "privateHistory": "I messaggi che scrivi in queste conversazioni rimangono in Nessie.",
+    "empty": "Ancora nessun SMS.",
+    "more": "Mostra le conversazioni precedenti"
+  },
+  "whatsappSetup": {
+    "description": "Ricevi messaggi e rispondi entro 24 ore.",
+    "meta": "Continua con Meta",
+    "checking": "Verifica del numero WhatsApp in corso…",
+    "number": "Numero che termina con {{digits}}",
+    "pin": "PIN di WhatsApp",
+    "pinHelp": "Inserisci il PIN di sei cifre del tuo numero. Se non ne ha ancora uno, sceglilo ora.",
+    "pinMismatch": "Il PIN non corrisponde a questo numero. Puoi reimpostarlo in WhatsApp Manager.",
+    "pinRequired": "Inserisci il PIN di sei cifre per registrare il numero.",
+    "manager": "Apri WhatsApp Manager",
+    "limited": "Troppi tentativi. Riprova più tardi.",
+    "finishing": "Configurazione in corso. Riprova per verificare il numero e completare la connessione.",
+    "expired": "L’accesso è scaduto. Accedi di nuovo con Meta.",
+    "duplicate": "Questo numero è già collegato a Nessie.",
+    "member": "Solo un membro attuale del team può collegare questo numero.",
+    "unavailable": "Impossibile verificare il numero. Accedi di nuovo con Meta.",
+    "retry": "Riprova"
+  },
+  "audience": {
+    "question": "Chi può usare questo canale?",
+    "personal": "Personale",
+    "team": "Team",
+    "personalHint": "Solo tu puoi leggere i messaggi e rispondere.",
+    "teamHint": "Tutti i membri di {{team}} possono leggere i messaggi e rispondere.",
+    "back": "Indietro",
+    "connectPersonal": "Collega per me",
+    "connectTeam": "Collega per {{team}}"
+  },
   "navigation": {
     "businesses": "Aziende",
     "locations": "Sedi",

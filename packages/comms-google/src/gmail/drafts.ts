@@ -326,6 +326,13 @@ export const sendGmailMessage = async (
   message: OutboundMessage,
   threadId?: string,
 ): Promise<{ messageId: string; threadId?: string }> => {
+  return sendPreparedGmailMessage(fetchImpl, accessToken, { raw: buildRawMessage(message), ...(threadId ? { threadId } : {}) })
+}
+
+/** A server-generated MIME message can be shared by the SMTP and Gmail Clients transports. */
+export const sendPreparedGmailMessage = async (
+  fetchImpl: FetchLike, accessToken: string, prepared: PreparedGmailDraft,
+): Promise<{ messageId: string; threadId?: string }> => {
   const { body } = await requestJson(
     fetchImpl,
     'messages.send',
@@ -333,10 +340,7 @@ export const sendGmailMessage = async (
     {
       method: 'POST',
       headers: bearer(accessToken),
-      body: JSON.stringify({
-        raw: buildRawMessage(message),
-        ...(threadId ? { threadId } : {}),
-      }),
+      body: JSON.stringify(prepared),
     },
   )
   const sent = body as { id?: unknown; threadId?: unknown }

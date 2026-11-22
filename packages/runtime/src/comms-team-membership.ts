@@ -2,9 +2,11 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 
 /** A channel with a restricted audience is readable only by its current grantees. */
 export const commsEndpointAudienceWhere = (userId: string): Prisma.CommsEndpointWhereInput => ({
+  smsAllocations: { none: { personalOwnerSub: { not: null }, messagingSharedAt: null } },
   OR: [
-    { grantRequired: false },
-    { grants: { some: { userId } } },
+    { audience: 'personal', personalOwnerUserId: userId },
+    { audience: 'team' },
+    { audience: null, OR: [{ grantRequired: false }, { grants: { some: { userId } } }] },
   ],
 })
 

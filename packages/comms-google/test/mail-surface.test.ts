@@ -158,3 +158,26 @@ test('Gmail mail surface bounds messages before MIME traversal but preserves tru
   assert.equal(conversation.messages.length, 200)
   assert.equal(conversation.messages[0]?.id, 'message-1')
 })
+
+test('team imports never surface a private draft, attachment or snippet from a mixed Gmail thread', async () => {
+  const draft = { id: 'private-draft', labelIds: ['DRAFT', 'SENT'], snippet: 'private draft',
+    internalDate: '3000', payload: { headers: [{ name: 'Subject', value: 'private subject' }],
+      parts: [{ filename: 'private.pdf', body: { attachmentId: 'private-file' } }] } }
+  const incoming = { id: 'delivered', labelIds: ['INBOX'], internalDate: '1000',
+    payload: { headers: [{ name: 'Subject', value: 'Received mail' }] } }
+  const sent = { id: 'reply', labelIds: ['SENT'], internalDate: '2000',
+    payload: { headers: [{ name: 'Subject', value: 'Our reply' }] } }
+  const fetch = async (url: string) => url.includes('/threads?')
+    ? response({ threads: [{ id: 'mixed', snippet: 'private draft' }, { id: 'draft-only' }] })
+    : response({ messages: url.includes('draft-only') ? [draft] : [incoming, sent, draft] })
+  const page = await listGmailMailThreads(fetch, 'token', { pageSize: 25, sharedHistory: true })
+  assert.deepEqual(page.items.map((row) => row.id), ['mixed'])
+  assert.equal(page.items[0]?.messageCount, 2)
+  assert.equal(page.items[0]?.hasAttachments, false)
+  assert.doesNotMatch(JSON.stringify(page), /private/)
+  const thread = await readGmailMailThread(fetch, 'token', 'mixed', true)
+  assert.deepEqual(thread.messages.map((message) => message.id), ['delivered', 'reply'])
+  assert.deepEqual(thread.messages.map((message) => message.providerSent), [false, true])
+  assert.doesNotMatch(JSON.stringify(thread), /private/)
+  assert.equal((await readGmailMailThread(fetch, 'token', 'mixed')).messageCount, 3)
+})

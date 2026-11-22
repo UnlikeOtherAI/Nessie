@@ -89,7 +89,9 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const actor = actorFor(request, reply)
     const scope = actor && await scopeFor(actor, reply)
     if (!scope) return reply
-    return createApiResponse(OutboxSummarySchema.parse(await outboxSummary(deps.prisma, scope)))
+    const query = parseInput(OutboxListQuerySchema.pick({ mine: true }), request.query ?? {}, reply, 'query')
+    if (!query) return reply
+    return createApiResponse(OutboxSummarySchema.parse(await outboxSummary(deps.prisma, scope, query.mine === 'true')))
   })
 
   app.get(`${ROOT}/items`, async (request, reply) => {

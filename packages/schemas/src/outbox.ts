@@ -278,6 +278,7 @@ export type OutboxSummary = z.infer<typeof OutboxSummarySchema>
 export const OutboxListQuerySchema = z.object({
   cursor: z.string().min(1).max(1024).optional(),
   lifecycle: z.string().min(1).max(64).optional(),
+  mine: z.literal('true').optional(),
   view: OutboxViewSchema.optional(),
   request: z.string().uuid().optional(),
   /** The doorway from a conversation: the item it was sent from. */

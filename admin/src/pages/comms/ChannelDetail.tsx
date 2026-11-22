@@ -17,6 +17,7 @@ import { ChannelPeopleSection } from './ChannelPeopleSection'
 import { ChannelRepliesSection } from './ChannelRepliesSection'
 import { ChannelServicesSection } from '../../components/features/comms/services/ChannelServicesSection'
 import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
+import { SharePhoneChannel } from '../../components/features/comms/SharePhoneChannel'
 import { WhatsAppTemplatesLine } from '../../components/features/comms/outreach-templates/WhatsAppTemplatesLine'
 
 const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status: ReactNode }) => (
@@ -122,6 +123,16 @@ export const ChannelDetail = ({ id }: { id: string }) => {
   const endpoint = endpoints.data?.endpoints.find((item) => item.id === id)
   if (endpoints.isLoading) return <Skeleton className="p-4" label={t('accounts.loading')} variant="detail" />
   if (endpoints.isError || !endpoint) return <p className="p-4 text-sm text-[color:var(--danger-text)]">{t('accounts.error')}</p>
+  if (endpoint.provider === 'whatsapp' && endpoint.audience) return (
+    <section className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
+      <ChannelHeading endpoint={endpoint} status={<span>{endpoint.audience === 'personal' ? t('menu.onlyYou') : t('audience.team')}</span>} />
+      <p className="mb-3 text-sm">{t(`accounts.status.${endpoint.status}`)}</p>
+      {endpoint.audience === 'personal' && endpoint.canManage && endpoint.status === 'active' &&
+        <SharePhoneChannel source={{ id: endpoint.id, address: endpoint.address, teamId: endpoint.teamId, provider: 'whatsapp' }} />}
+      {endpoint.canManageAgents && <ChannelAgentsSection endpoint={endpoint} />}
+      {endpoint.canDisconnect && <ChannelDisconnectSection endpoint={endpoint} />}
+    </section>
+  )
   return (
     <section className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
       {isMetaProvider(endpoint.provider) ? <MetaChannel endpoint={endpoint} /> : <EmailChannel endpoint={endpoint} />}
