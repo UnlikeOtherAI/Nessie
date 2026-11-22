@@ -8,7 +8,7 @@ import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLAC
 import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
 import { sourceReceiptFromSink } from './context-source-receipt.js'
 import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
-import { loadMessageCardNotes } from '../message-cards.js'
+import { loadMessageCards } from '../message-cards.js'
 import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/clients-record-card.js'
 import { conversationWindowSize } from './conversation-window.js'
 import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
@@ -17,6 +17,7 @@ import type { StoredConversationMessage } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
+import { withMessageNotes } from './message-notes.js'
 import { threadLabelOf, withThreadLabel } from './thread-token.js'
 import { channelWebhookNote } from './channel-webhook-note.js'
 
@@ -46,18 +47,6 @@ const authoringRequestNote = (metadata: unknown, noteBefore?: string | null) => 
     'Wireframe editor context: ' + JSON.stringify(wireframe.data)
     + '. This person authorizes saved package edits to be shared with package viewers; the conversation stays private.',
   ].filter(Boolean).join('\n') }
-}
-
-export const withMessageNotes = (message: StoredConversationMessage): string => {
-  const notes = [message.attachmentNote, message.cardNote].filter(
-    (note): note is string => Boolean(note),
-  )
-  if (notes.length === 0) {
-    return message.content
-  }
-  return message.content.trim()
-    ? `${message.content}\n${notes.join('\n')}`
-    : notes.join('\n')
 }
 
 // A person's turn, opened by its thread label and carrying any inlined images
@@ -127,6 +116,7 @@ export type ConversationScope = {
  * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
  */
 export type ConversationAdmission = {
+  compactSettledCards?: boolean
   sourceActor?: AuthorizedActionContext
   readPeople?: WorkerPersonReader
   organizationId: string
@@ -176,16 +166,9 @@ export const loadConversation = async (
   return { turns: await admitConversationTurns(prisma, input, ordered), watermark: watermarkAfter(null, ordered) }
 }
 
-/**
- * The shared seam: stored turns, in order, as the run reads them. Withheld
- * turns become the placeholder, admitted ones join the run's sink with their
- * receipts, and their files, card state and pictures are loaded.
- */
-export const admitConversationTurns = async (
-  prisma: PrismaClient,
-  input: ConversationAdmission,
-  ordered: readonly ConversationTurnRow[],
-): Promise<StoredConversationMessage[]> => {
+const admitConversationSources = async (
+  prisma: PrismaClient, input: ConversationAdmission, ordered: readonly ConversationTurnRow[],
+) => {
   // Disclosure predicate. A turn the viewer cannot satisfy becomes a fixed
   // server-authored placeholder rather than vanishing: a silent gap makes the
   // model invent continuity across a hole it cannot see.
@@ -247,9 +230,26 @@ export const admitConversationTurns = async (
     turnReceipts.set(message.id, [sourceReceiptFromSink(`conversation-source:${message.id}`, turnSink)])
   }
 
+  return { readable, turnReceipts, withheldIds }
+}
+
+/**
+ * The shared seam: stored turns, in order, as the run reads them. Withheld
+ * turns become the placeholder, admitted ones join the run's sink with their
+ * receipts, and their files, card state and pictures are loaded.
+ */
+export const admitConversationTurns = async (
+  prisma: PrismaClient,
+  input: ConversationAdmission,
+  ordered: readonly ConversationTurnRow[],
+): Promise<StoredConversationMessage[]> => {
+  const { readable, turnReceipts, withheldIds } = await admitConversationSources(prisma, input, ordered)
   // Attachments and inlined images are loaded only for admitted turns — a
   // withheld turn must not leak through its images or its attachment inventory.
   const notesOf = await loadTurnNotes(prisma, {
+    assistantText: input.compactSettledCards ? new Map(readable
+      .filter(message => message.role === 'assistant')
+      .map(message => [message.id, message.content])) : undefined,
     ...(input.files ? { files: input.files } : {}),
     messageIds: readable.map((message) => message.id),
     organizationId: input.organizationId,
@@ -269,6 +269,7 @@ export const admitConversationTurns = async (
         authorAgentName: null,
       }
     }
+    const notes = notesOf(message.id)
     return {
       content: message.content,
       id: message.id,
@@ -280,10 +281,32 @@ export const admitConversationTurns = async (
       authorAgentId: message.agentId,
       authorAgentName: message.agent?.name ?? null,
       threadLabel: threadLabelOf(message),
-      ...notesOf(message.id),
-      ...authoringRequestNote(message.metadata, notesOf(message.id).cardNote),
+      ...notes,
+      ...authoringRequestNote(message.metadata, notes.cardNote),
     }
   })
+}
+
+/** Expand through the same room, ticket, and disclosure filters as the prompt.
+ * The exact-thread tool has already checked live membership and agent visibility.
+ */
+export const readSettledCard = async (
+  prisma: PrismaClient, reader: ConversationAdmission & ConversationScope, messageId: string,
+): Promise<string | null> => {
+  const row = await prisma.message.findFirst({
+    where: { AND: [roomConversationWhere(reader), { id: messageId, role: 'assistant',
+      agentCards: { some: { organizationId: reader.organizationId, status: { not: 'open' } } } }] },
+    select: CONVERSATION_TURN_SELECT,
+  })
+  if (!row) return null
+  const { readable } = await admitConversationSources(prisma, reader, [row])
+  const admitted = readable[0]
+  if (!admitted) return null
+  const channel = admitted.thread.channel
+  if (channel.type === 'dm' || channel.systemChannelType || channel.visibility !== 'public') {
+    reader.consumedSources.add({ scopeType: 'channel', scopeId: channel.id })
+  }
+  return admitted.content
 }
 
 /** What a run reads of each message in its conversation. */
@@ -376,23 +399,24 @@ const readConversationWindows = async (
 const loadTurnNotes = async (
   prisma: PrismaClient,
   input: { files?: FileService; messageIds: string[]; organizationId: string; readPeople?: WorkerPersonReader
+    assistantText?: ReadonlyMap<string, string>
     /** Customer-run record cards among them, by message: their fields are quoted between markers. */
     recordCards?: ReadonlyMap<string, string> },
-): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
+): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'compactCardContent' | 'images'>> => {
   const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
-  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds, input.readPeople)
-  for (const [messageId, note] of await loadClientsRecordCardNotes(prisma, { organizationId: input.organizationId,
-    cards: input.recordCards ?? new Map(), ...(input.readPeople ? { readPeople: input.readPeople } : {}) })) {
-    cardNotes.set(messageId, [cardNotes.get(messageId), note].filter(Boolean).join('\n'))
-  }
+  const cards = await loadMessageCards(prisma, input.organizationId, input.messageIds, input.readPeople, input.assistantText)
+  const recordNotes = await loadClientsRecordCardNotes(prisma, { organizationId: input.organizationId,
+    cards: input.recordCards ?? new Map(), ...(input.readPeople ? { readPeople: input.readPeople } : {}) })
   const images = input.files
     ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
     : new Map<string, ProviderImage[]>()
   return (messageId) => {
     const note = describeAttachments(attachments.get(messageId) ?? [])
-    const cardNote = cardNotes.get(messageId)
+    const card = cards.get(messageId)
+    const cardNote = [card?.note, recordNotes.get(messageId)].filter(Boolean).join('\n')
     const inlined = images.get(messageId)
     return {
+      ...(card?.compactContent ? { compactCardContent: card.compactContent } : {}),
       ...(note ? { attachmentNote: note } : {}),
       ...(cardNote ? { cardNote } : {}),
       ...(inlined?.length ? { images: inlined } : {}),

@@ -120,6 +120,10 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  /** Re-admit one settled card in this run's conversation at the time of the read. */
+  readSettledCard?: (input: {
+    messageId: string; threadId: string; viewerUserId: string; consumedSources: ConsumedSourceSink
+  }) => Promise<string | null>
   /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
   sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope
 
@@ -471,6 +475,8 @@ export type StoredConversationMessage = {
    * the message is written, and the message itself must never be rewritten.
    */
   cardNote?: string | null
+  /** Model-only replacement for a settled card's exact assistant text twin. */
+  compactCardContent?: string
   /**
    * Attached images, inlined so a vision-capable model can look at them. Only
    * ever set on `user` turns; connectors whose model is text-only drop them and
