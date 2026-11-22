@@ -1,9 +1,9 @@
 import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
- * A seasonal card from a business: a warm band holding the greeting and a
- * framed picture, a short signed thank-you, the holiday opening times in a
- * box, and a quiet sign-off.
+ * A seasonal card from a business: the greeting over a picture, a short
+ * thank-you in a warm band signed with a portrait, the holiday opening times
+ * as a table in a box, and a quiet sign-off.
  */
 export default defineNewsletterDesign({
   id: 'festive-greetings',
@@ -36,7 +36,8 @@ export default defineNewsletterDesign({
       from: 'From all of us, to all of you',
       heroAlt: 'A seasonal picture from our place',
       letter: 'Thank you for coming to see us this year, for your patience on the busy days and for telling your friends about us.\n\nWe are taking a short break to be with our families, and we look forward to seeing you again in January.',
-      signature: '*Name and the whole team*',
+      signName: 'Name Surname',
+      signRole: 'and the whole team',
       hoursTitle: 'Opening over the holidays',
       day1: '24 December', hours1: '9:00–14:00',
       day2: '25 and 26 December', hours2: 'Closed',
@@ -55,7 +56,8 @@ export default defineNewsletterDesign({
       from: 'From all of us, to all of you',
       heroAlt: 'A seasonal picture from our place',
       letter: 'Thank you for coming to see us this year, for your patience on the busy days and for telling your friends about us.\n\nWe are taking a short break to be with our families, and we look forward to seeing you again in January.',
-      signature: '*Name and the whole team*',
+      signName: 'Name Surname',
+      signRole: 'and the whole team',
       hoursTitle: 'Holiday hours',
       day1: 'December 24', hours1: '9 a.m.–2 p.m.',
       day2: 'December 25 and 26', hours2: 'Closed',
@@ -74,7 +76,8 @@ export default defineNewsletterDesign({
       from: 'Od nás všech vám všem',
       heroAlt: 'Sváteční obrázek od nás',
       letter: 'Děkujeme, že jste k nám letos chodili, za trpělivost v rušných dnech i za to, že jste o nás řekli přátelům.\n\nDáváme si krátkou pauzu s rodinami a v lednu se na vás zase těšíme.',
-      signature: '*Jméno a celý tým*',
+      signName: 'Jméno Příjmení',
+      signRole: 'a celý tým',
       hoursTitle: 'Otevírací doba přes svátky',
       day1: '24. prosince', hours1: '9:00–14:00',
       day2: '25. a 26. prosince', hours2: 'Zavřeno',
@@ -93,7 +96,8 @@ export default defineNewsletterDesign({
       from: 'Von uns allen an Sie alle',
       heroAlt: 'Ein festliches Bild von uns',
       letter: 'Danke, dass Sie uns dieses Jahr besucht haben, für Ihre Geduld an vollen Tagen und dafür, dass Sie uns weiterempfohlen haben.\n\nWir machen eine kurze Pause mit unseren Familien und freuen uns, Sie im Januar wiederzusehen.',
-      signature: '*Vorname und das ganze Team*',
+      signName: 'Vorname Nachname',
+      signRole: 'und das ganze Team',
       hoursTitle: 'Öffnungszeiten über die Feiertage',
       day1: '24. Dezember', hours1: '9–14 Uhr',
       day2: '25. und 26. Dezember', hours2: 'Geschlossen',
@@ -112,7 +116,8 @@ export default defineNewsletterDesign({
       from: 'De nous tous, à vous tous',
       heroAlt: 'Une image de fête de chez nous',
       letter: 'Merci d’être venus nous voir cette année, de votre patience les jours d’affluence et d’avoir parlé de nous autour de vous.\n\nNous prenons une courte pause en famille et nous serons heureux de vous retrouver en janvier.',
-      signature: '*Prénom et toute l’équipe*',
+      signName: 'Prénom Nom',
+      signRole: 'et toute l’équipe',
       hoursTitle: 'Nos horaires pendant les fêtes',
       day1: '24 décembre', hours1: '9 h – 14 h',
       day2: '25 et 26 décembre', hours2: 'Fermé',
@@ -131,7 +136,8 @@ export default defineNewsletterDesign({
       from: 'Da tutti noi a tutti voi',
       heroAlt: 'Un’immagine di festa da noi',
       letter: 'Grazie per essere venuti a trovarci quest’anno, per la pazienza nei giorni più affollati e per aver parlato di noi agli amici.\n\nCi prendiamo una breve pausa con le nostre famiglie e non vediamo l’ora di rivedervi a gennaio.',
-      signature: '*Nome e tutto il team*',
+      signName: 'Nome Cognome',
+      signRole: 'e tutto il team',
       hoursTitle: 'Orari durante le feste',
       day1: '24 dicembre', hours1: '9:00–14:00',
       day2: '25 e 26 dicembre', hours2: 'Chiuso',
@@ -150,7 +156,8 @@ export default defineNewsletterDesign({
       from: 'De parte de todos nosotros, para todos vosotros',
       heroAlt: 'Una imagen festiva de nuestra casa',
       letter: 'Gracias por venir a vernos este año, por vuestra paciencia en los días de más jaleo y por hablar de nosotros a vuestros amigos.\n\nNos tomamos un breve descanso con nuestras familias y nos vemos de nuevo en enero.',
-      signature: '*Nombre y todo el equipo*',
+      signName: 'Nombre Apellido',
+      signRole: 'y todo el equipo',
       hoursTitle: 'Horario durante las fiestas',
       day1: '24 de diciembre', hours1: '9:00–14:00',
       day2: '25 y 26 de diciembre', hours2: 'Cerrado',
@@ -161,42 +168,35 @@ export default defineNewsletterDesign({
       closing: 'Nuestros mejores deseos para el año nuevo.',
     },
   },
-  build: ({ c, picture, social, w }) => {
-    const hours = (day: string, time: string) => ({
-      type: 'Columns' as const, layout: 'equal' as const, phone: 'keep' as const, valign: 'middle' as const,
-      left: [{ type: 'Text' as const, text: day, align: 'left' as const }],
-      right: [{ type: 'Text' as const, text: `**${time}**`, align: 'right' as const }],
-    })
-    const rule = { type: 'Divider' as const, color: c.line }
-    return [
-      {
-        type: 'Section', background: c.bold, padding: 'lg', blocks: [
-          { type: 'Logo', size: 'sm', align: 'center' },
-          { type: 'Heading', text: w.greeting, level: 'display', align: 'center' },
-          { type: 'Text', text: w.from, align: 'center', size: 'lg' },
-          { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },
-          { type: 'Picture', ...picture('hero-2'), alt: w.heroAlt, width: 'full', corners: 'rounded' },
-        ],
-      },
-      { type: 'Spacer', height: 'sm' },
-      { type: 'Text', text: w.letter, align: 'center', size: 'lg' },
-      { type: 'Text', text: w.signature, align: 'center' },
-      { type: 'Spacer', height: 'sm' },
-      {
-        type: 'Section', shape: 'box', background: c.soft, border: c.line, padding: 'lg', blocks: [
-          { type: 'Heading', text: w.hoursTitle, level: 'h2', align: 'center' },
-          hours(w.day1, w.hours1), rule,
-          hours(w.day2, w.hours2), rule,
-          hours(w.day3, w.hours3), rule,
-          hours(w.day4, w.hours4), rule,
-          hours(w.day5, w.hours5),
-        ],
-      },
-      { type: 'Button', label: w.cta, align: 'center' },
-      { type: 'Spacer', height: 'sm' },
-      { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },
-      { type: 'Heading', text: w.closing, level: 'h3', align: 'center' },
-      { type: 'Social', links: social, align: 'center', size: 'sm' },
-    ]
-  },
+  build: ({ c, picture, social, w }) => [
+    { type: 'Section', background: c.bold, padding: 'sm', blocks: [{ type: 'Logo', size: 'sm', align: 'center' }] },
+    {
+      type: 'Hero', ...picture('hero-2'), alt: w.heroAlt, heading: w.greeting, text: w.from,
+      height: 'lg', align: 'center', position: 'middle', shade: 'dark',
+    },
+    {
+      type: 'Section', background: c.bold, padding: 'lg', blocks: [
+        { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },
+        { type: 'Text', text: w.letter, align: 'center', size: 'lg' },
+        { type: 'Person', ...picture('person-1'), name: w.signName, role: w.signRole, text: '', layout: 'stacked', align: 'center', size: 'md' },
+      ],
+    },
+    { type: 'Spacer', height: 'sm' },
+    {
+      type: 'Section', shape: 'box', background: c.soft, border: c.line, padding: 'lg', blocks: [
+        { type: 'Heading', text: w.hoursTitle, level: 'h2', align: 'center' },
+        {
+          type: 'Table', look: 'lines', rows: [
+            { label: w.day1, value: w.hours1 }, { label: w.day2, value: w.hours2 }, { label: w.day3, value: w.hours3 },
+            { label: w.day4, value: w.hours4 }, { label: w.day5, value: w.hours5 },
+          ],
+        },
+        { type: 'Spacer', height: 'sm' },
+        { type: 'Button', label: w.cta, align: 'center' },
+      ],
+    },
+    { type: 'Spacer', height: 'sm' },
+    { type: 'Heading', text: w.closing, level: 'h3', align: 'center' },
+    { type: 'Social', links: social, align: 'center', size: 'sm' },
+  ],
 })
