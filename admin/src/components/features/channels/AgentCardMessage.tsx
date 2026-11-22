@@ -31,6 +31,7 @@ import {
 } from './AgentCardBlocks'
 import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock } from './AgentCardChoice'
 import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
+import { useFeedConversation } from './feed-conversation'
 import { ChatCardShell } from '../../shared/ChatCardShell'
 import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
 import { clientsQuestionCardLabels } from './clients-question-card'
@@ -109,6 +110,7 @@ export const AgentCardMessage = ({
 }) => {
   const { t, i18n } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
+  const openPostedRun = useFeedConversation()?.openPostedRun
   const bodyRef = useRef<HTMLDivElement>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
@@ -290,6 +292,14 @@ export const AgentCardMessage = ({
     })
   }
 
+  const statusLabel = t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])
+  const statusPill = (
+    <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
+      {statusLabel}
+    </Pill>
+  )
+  const postingRunId = card.postingRunId
+  const historyLabel = t('thinking.viewProcess', { name: agentName })
   return (
     <ChatCardShell className="agent-card-message" testId="agent-card">
       {/* The agent's own words ride inside the card rather than arriving as a
@@ -317,9 +327,13 @@ export const AgentCardMessage = ({
                 : card.title}
             </h3>
             {!card.portrait || card.status === 'expired' || card.status === 'cancelled' ? (
-              <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
-                {t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])}
-              </Pill>
+              postingRunId && openPostedRun ? (
+                <button type="button" title={historyLabel} aria-label={`${statusLabel}. ${historyLabel}`}
+                  className="rounded-full focus-visible:outline focus-visible:outline-[var(--accent)]"
+                  onClick={() => openPostedRun({ agentId: card.agentId, runId: postingRunId, threadId: card.threadId })}>
+                  {statusPill}
+                </button>
+              ) : statusPill
             ) : null}
           </div>
           {card.subtitle ? (

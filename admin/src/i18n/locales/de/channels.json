@@ -266,6 +266,7 @@
     "restart": "Neu starten"
   },
   "thinking": {
+    "preparingCard": "Karte wird vorbereitet…",
     "status": {
       "checking_completion": "Ich prüfe, ob die Antwort vollständig ist…",
       "continuing": "Ich setze die angeforderte Arbeit fort…"

@@ -266,6 +266,7 @@
     "restart": "Restart"
   },
   "thinking": {
+    "preparingCard": "Preparing a card…",
     "status": {
       "checking_completion": "Checking the answer is complete…",
       "continuing": "Continuing the requested work…"

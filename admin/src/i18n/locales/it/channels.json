@@ -266,6 +266,7 @@
     "restart": "Riavvia"
   },
   "thinking": {
+    "preparingCard": "Preparazione della scheda…",
     "status": {
       "checking_completion": "Verifico che la risposta sia completa…",
       "continuing": "Proseguo con il lavoro richiesto…"

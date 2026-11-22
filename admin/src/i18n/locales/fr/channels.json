@@ -266,6 +266,7 @@
     "restart": "Redémarrer"
   },
   "thinking": {
+    "preparingCard": "Préparation de la carte…",
     "status": {
       "checking_completion": "Vérification que la réponse est complète…",
       "continuing": "Poursuite du travail demandé…"

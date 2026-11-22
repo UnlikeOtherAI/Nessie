@@ -92,6 +92,7 @@ export const loadReadableCard = async (
       resolutionOwnAnswers: true,
       resolutionValues: true,
       responseMessageId: true,
+      run: { select: { id: true, threadId: true } },
       browserLogin: true,
       modelReplacement: true,
       mailCompose: true,
@@ -274,6 +275,7 @@ export const presentAgentCard = async (
       ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
     actions: spec.actions,
+    ...(card.run?.threadId === card.threadId ? { postingRunId: card.run.id } : {}),
     agentId: card.agent.id,
     agentName: card.agent.name,
     blocks: presentAgentCardBlocks(spec, secretLabels).map((block) =>

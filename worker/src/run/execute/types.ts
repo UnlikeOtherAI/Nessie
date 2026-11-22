@@ -120,6 +120,7 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  cardPreviews?: import('./card-preview.js').CardPreviewRecorder
   /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
   sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope
 

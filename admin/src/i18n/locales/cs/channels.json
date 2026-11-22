@@ -266,6 +266,7 @@
     "restart": "Restartovat"
   },
   "thinking": {
+    "preparingCard": "Připravuje se karta…",
     "status": {
       "checking_completion": "Kontroluji, zda je odpověď úplná…",
       "continuing": "Pokračuji v požadované práci…"
