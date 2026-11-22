@@ -15,6 +15,7 @@ import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
+import { iterationKeys } from '../iterations/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
@@ -98,6 +99,10 @@ export const useAgentRealtime = (input: {
   const handleServerMessage = useCallback((message: WsServerMessage) => {
     invalidateApprovalRealtime(queryClient, message)
     if (message.type === 'subscribed') {
+      // Task updates carry invalidations and are not replayed after a disconnect.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.presentedAll })
+      void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
       // Reconnect re-reads OAuth results that arrived while this socket was away.
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
       setRecords(snapshotToRecords(message.snapshot))
@@ -205,6 +210,7 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'task.updated') {
+      void queryClient.invalidateQueries({ queryKey: iterationKeys.all })
       // The socket names no checklist content. Refetching the task and its
       // checklist preserves the REST entitlement check and lets an open
       // Checklist tab stay open while another writer changes a step.
