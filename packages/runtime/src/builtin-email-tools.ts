@@ -1,3 +1,4 @@
+import { EMAIL_SEND_MEDIA_GUIDANCE } from './builtin-email-media-guidance.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const EMAIL_SEND_TOOL_ID = 'email_send'
@@ -20,7 +21,7 @@ export const EMAIL_SEND_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'and threading headers are filled in for you, so pass only `text`. Give '
     + '`to` explicitly to start a new conversation instead. Depending on this '
     + 'mailbox\'s policy a person may have to approve the message before it '
-    + 'leaves; you will be told when that happens.',
+    + 'leaves; you will be told when that happens.' + EMAIL_SEND_MEDIA_GUIDANCE,
   id: EMAIL_SEND_TOOL_ID,
   category: 'agent-mailbox',
   label: 'Send Email',
@@ -39,7 +40,7 @@ export const EMAIL_SEND_TOOL_DEFINITION: BuiltinToolDefinition = {
           'Subject. Omit when replying — the conversation\'s subject is reused.',
         type: 'string',
       },
-      text: { description: 'The message body, as plain text.', type: 'string' },
+      text: { description: 'The message body in Markdown.', type: 'string' },
       to: {
         description:
           'Recipients. Omit when replying to the conversation you are working on.',

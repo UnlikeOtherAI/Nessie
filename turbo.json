@@ -1243,6 +1243,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:email-media-agents": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION"]
+    },
     "test:outbox": {
       "dependsOn": ["^build"],
       "cache": false,

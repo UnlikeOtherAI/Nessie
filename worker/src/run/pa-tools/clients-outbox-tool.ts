@@ -13,6 +13,7 @@ import {
   reviseOutboxItems,
   type AgentClientChannel,
 } from '@nessie/team-admin'
+import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
 import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -22,6 +23,8 @@ import {
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
+import { agentEmailMedia } from './email-body-media.js'
+import { hashJsonValue } from '../tool-util.js'
 export { runClientsOutboxReadTool } from './clients-outbox-read.js'
 
 /*
@@ -92,15 +95,35 @@ export const assertOutboxSourcesShareable = async (
   }
 }
 
+const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, toolName: string,
+  args: Record<string, unknown>, bodies: readonly string[]): Promise<void> => {
+  const media = agentEmailMedia(context, 'review')
+  for (const body of bodies) await media.admit(body)
+  await assertOutboxSourcesShareable(context, toolName, args)
+  // A file or page can move while the approval is checked. A new audience or
+  // private author needs its own admission before a rendition becomes public.
+  const fingerprint = () => hashJsonValue([context.consumedSources?.list() ?? [],
+    context.consumedSources?.privateConversationSources() ?? []])
+  const admitted = fingerprint()
+  for (const body of bodies) await media.prepare(body, () => {
+    if (fingerprint() !== admitted) {
+      throw new Error('Not prepared. The media’s source changed. Read it again before preparing.')
+    }
+  })
+}
+
 export const runClientsMessagePrepareTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolResult> => {
   const parsed = ClientsMessagePrepareInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
-  await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
   const args = parsed.data
+  const mediaBodies = args.messages.map(message => message.body).filter(hasEmailBodyMedia)
+  if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
   const channel = await chooseAgentChannel(context, args.endpointId, isOutboxChannel,
     'You were not added to an SMS or email channel, so there is no account a message could leave from.')
+  if (mediaBodies.length) await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input,
+    channel.provider === 'email' ? mediaBodies : [])
   stampClientsRead(context, [channel])
   const prepared = await context.prisma.$transaction((tx) => prepareOutboxItems(tx, {
     ...scopeOf(context), channel: channel.provider, endpointId: channel.endpointId, messages: args.messages,
@@ -134,15 +157,23 @@ export const runClientsMessageReviseTool = async (
 ): Promise<ToolResult> => {
   const parsed = ClientsMessageReviseInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
-  await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
+  const mediaRevisions = parsed.data.messages.filter(message => hasEmailBodyMedia(message.body))
+  if (!mediaRevisions.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
   // A rewrite is a write on the channel the message leaves from: a channel the agent only reads refuses it.
-  const writable = new Set((await agentClientChannels(context)).map((channel) => channel.endpointId))
+  const channels = await agentClientChannels(context)
+  const writable = new Map(channels.map((channel) => [channel.endpointId, channel.provider]))
   const items = await context.prisma.outboxItem.findMany({
     where: { id: { in: parsed.data.messages.map((message) => message.itemId) },
       organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
-    select: { id: true, endpointId: true },
+    select: { id: true, endpointId: true, status: true, request: { select: { agentId: true } } },
   })
   const readOnly = new Set(items.filter((item) => !writable.has(item.endpointId)).map((item) => item.id))
+  const emailItems = new Set(items.filter(item => writable.get(item.endpointId) === 'email'
+    && item.status === 'with_agent' && item.request.agentId === context.agentId).map(item => item.id))
+  if (mediaRevisions.length) {
+    const bodies = mediaRevisions.filter(message => emailItems.has(message.itemId)).map(message => message.body)
+    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input, bodies)
+  }
   stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
   const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
     parsed.data.messages.filter((message) => !readOnly.has(message.itemId)), new Date()))

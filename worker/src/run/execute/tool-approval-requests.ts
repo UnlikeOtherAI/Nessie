@@ -250,6 +250,8 @@ export const createToolApprovalRequest = async (
         args: input.args,
         interactive: input.interactive,
         messageId: input.messageId,
+        ...(input.toolName === 'mailbox_send' && input.contextExtra?.signedMail
+          ? { signedMail: input.contextExtra.signedMail } : {}),
       } as Prisma.InputJsonValue,
       runId: input.context.run.id,
       taskId: input.context.task.id,

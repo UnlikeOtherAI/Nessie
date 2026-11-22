@@ -27,6 +27,8 @@ const withFile = { ...frozen, attachmentIds: [ids.file], frozenEmailSend: { ...f
 const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
   argsHash?: string; actorType?: 'agent' | 'user'; opened?: string[];
   attachment?: 'valid' | 'missing' | 'removed' | 'wrong-team' | 'unreadable';
+  inlinePicture?: boolean;
+  connectedSignedMail?: unknown;
   requiredApproverUserId?: string | null; role?: 'owner' | 'admin' | 'member'; personal?: boolean } = {}) => {
   const prisma = {
     user: { findUnique: async () => ({ uoaSub: null }) },
@@ -44,11 +46,13 @@ const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
     },
     agentMailbox: { findFirst: async () => ({ id: ids.mailbox, agentId: ids.agent, teamId: ids.team,
       principalUserId: options.personal ? ids.user : null, address: 'research@team.org.nessie.works', displayName: 'Research' }) },
+    mailboxConnection: { findFirst: async () => ({ address: 'connected@example.test' }) },
     approvalRequest: { findFirst: async () => ({ id: ids.approval, agentId: ids.agent,
       argsHash: options.argsHash ?? hashJsonValue(options.args ?? frozen),
       requiredApproverUserId: options.requiredApproverUserId === undefined ? ids.user : options.requiredApproverUserId,
-      context: { emailConversationId: ids.conversation },
-      resumeState: { args: options.args ?? frozen }, status: 'pending', expiresAt: new Date('2036-01-01') }) },
+      context: { emailConversationId: ids.conversation, mailboxConnectionId: ids.mailbox },
+      resumeState: { args: options.args ?? frozen, signedMail: options.connectedSignedMail },
+      status: 'pending', expiresAt: new Date('2036-01-01') }) },
     // A later normal or spam message must never be consulted while reviewing a frozen draft.
     emailMessage: { findFirst: async () => { throw new Error('Preview consulted a newer email') } },
     emailConversation: { findUnique: async () => { throw new Error('Preview consulted mutable conversation') } },
@@ -69,11 +73,13 @@ const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
       assert.ok(JSON.stringify(query).includes(ids.team), 'source ACL must use the selected team')
       return null
     } },
+    emailBodyImage: { findFirst: async () => options.inlinePicture ? { id: ids.file } : null },
   } as unknown as PrismaClient
   const app = Fastify()
   registerAgentEmailDraftRoutes(app, { prisma, fileService: { openStream: async (id: string) => {
     options.opened?.push(id)
-    return options.attachment === 'unreadable' ? null : { stream: Readable.from(Buffer.from('reviewed')) }
+    return options.attachment === 'unreadable' ? null : { stream: Readable.from([Buffer.from('reviewed')]),
+      ...(options.inlinePicture ? { attachment: { filename: 'foto.png', mime: 'image/png', sizeBytes: 8n } } : {}) }
   } }, requireActorContext: () => ({
     actor: { actorId: options.actorId ?? ids.user, actorType: options.actorType ?? 'user',
       roles: [options.role ?? 'owner'] },
@@ -91,6 +97,36 @@ test('hosted preview uses the exact frozen addresses, subject and body without r
     for (const field of ['to', 'cc', 'bcc', 'subject', 'text'] as const) assert.deepEqual(draft[field], frozen[field])
     assert.equal(response.headers['cache-control'], 'private, no-store')
   } finally { await app.close() }
+})
+
+test('hosted approval preview displays the frozen inline picture or gives a readable refusal', async () => {
+  const cid = `img-${ids.file}@nessie`
+  const args = { ...frozen, html: `<img src="cid:${cid}" alt="Fotka pivovaru">`,
+    inlineImages: [{ cid, attachmentId: ids.file, mime: 'image/png', sizeBytes: 8 }] }
+  for (const inlinePicture of [true, false]) {
+    const app = makeApp({ args, inlinePicture })
+    try {
+      const response = await app.inject(`/api/agent-email/approvals/${ids.approval}/draft`)
+      assert.equal(response.statusCode, inlinePicture ? 200 : 409, response.body)
+      if (inlinePicture) {
+        assert.match(response.json().data.html, /src="data:image\/png;base64,cmV2aWV3ZWQ=" alt="Fotka pivovaru"/u)
+      } else assert.match(response.json().error.message, /^Not sent\..*picture/u)
+    } finally { await app.close() }
+  }
+})
+
+test('connected mailbox review uses the stored signed HTML and refuses a malformed snapshot', async () => {
+  const html = '<p>Bonjour.</p><img src="https://media.example.test/approved.png" alt="La photo">'
+  const path = `/api/mailbox-connections/approvals/${ids.approval}/draft`
+  for (const signedMail of [{ text: 'Bonjour.', html }, { text: 'Bonjour.', html: false }]) {
+    const app = makeApp({ connectedSignedMail: signedMail })
+    try {
+      const response = await app.inject(path)
+      const valid = typeof signedMail.html === 'string'
+      assert.equal(response.statusCode, valid ? 200 : 409, response.body)
+      if (valid) assert.equal(response.json().data.html, html)
+    } finally { await app.close() }
+  }
 })
 
 test('hosted preview exposes only the exact frozen authorized attachment selection', async () => {

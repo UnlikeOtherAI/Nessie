@@ -17,7 +17,7 @@ import { dispatchClaimedDraft } from './gmail-draft-dispatch.js'
 import { gmailFetch } from './gmail-draft-transport.js'
 
 export { gmailFetch } from './gmail-draft-transport.js'
-import { fingerprintMessage, fingerprintOf } from './gmail-draft-fingerprint.js'
+import { bindAutomaticReplyHtml, fingerprintMessage, fingerprintOf } from './gmail-draft-fingerprint.js'
 import { preflightGmailDraft, prepareGmailDraftUpdate } from './gmail-draft-preflight.js'
 import {
   toRecord,
@@ -36,8 +36,8 @@ export type GmailDraftDeps = {
   /** Trusted server permission boundary; never supplied by a draft body. */
   authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
   /** Only the exact-message automatic reply server sets this RFC loop-protection header. */
-  automaticReply?: true
-}
+} & ({ automaticReply?: undefined; automaticReplyHtml?: never }
+  | { automaticReply: true; automaticReplyHtml?: string })
 export const loadCredential = async (
   prisma: PrismaClient,
   input: {
@@ -85,8 +85,10 @@ export const composeDraftForUser = async (
     { ...input, capabilityId: 'gmail.compose' },
     deps,
   )
-  const message = await signGmailDraftMessage(prisma, { ...input, connectionId: credential.id,
-    author: input.signatureAuthor })
+  const message = deps.automaticReplyHtml ? input.message
+    : await signGmailDraftMessage(prisma, { ...input, connectionId: credential.id, author: input.signatureAuthor })
+  const fingerprintFor = (threadId?: string) =>
+    bindAutomaticReplyHtml(fingerprintMessage(message, threadId), deps.automaticReplyHtml)
   const prepared = preflightGmailDraft(message, input.providerThreadId)
   const known = await prisma.gmailDraftAction.findUnique({
     where: { connectionId_clientRequestId: { connectionId: credential.id, clientRequestId: input.idempotencyKey } },
@@ -95,10 +97,10 @@ export const composeDraftForUser = async (
   if (known) {
     return knownDraftReplay(
       known,
-      fingerprintMessage(message, known.providerThreadId ?? input.providerThreadId),
+      fingerprintFor(known.providerThreadId ?? input.providerThreadId),
     )
   }
-  const fingerprint = fingerprintMessage(message, input.providerThreadId)
+  const fingerprint = fingerprintFor(input.providerThreadId)
   const now = deps.now?.() ?? new Date()
   let action
   try {
@@ -129,7 +131,7 @@ export const composeDraftForUser = async (
     if (!raced) throw new GmailDraftError('DELIVERY_UNKNOWN')
     return knownDraftReplay(
       raced,
-      fingerprintMessage(message, raced.providerThreadId ?? input.providerThreadId),
+      fingerprintFor(raced.providerThreadId ?? input.providerThreadId),
     )
   }
   const fetchImpl = gmailFetch(deps)
@@ -155,7 +157,7 @@ export const composeDraftForUser = async (
       data: {
         providerDraftId: ref.id,
         providerThreadId,
-        contentFingerprint: fingerprintMessage(message, providerThreadId ?? undefined),
+        contentFingerprint: fingerprintFor(providerThreadId ?? undefined),
         state: 'draft',
         claimedAt: null,
       },
@@ -383,7 +385,7 @@ export const sendDraftForUser = async (
     await releaseValidation()
     throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this unsupported draft in Gmail')
   }
-  const live = fingerprintOf(content)
+  const live = bindAutomaticReplyHtml(fingerprintOf(content), deps.automaticReplyHtml)
   if (live !== expected) {
     await releaseValidation()
     throw new GmailDraftError('DRAFT_CHANGED')
