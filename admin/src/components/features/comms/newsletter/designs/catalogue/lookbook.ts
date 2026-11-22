@@ -2,8 +2,8 @@ import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
  * A lookbook: mostly pictures, read like a magazine. An edge-to-edge opening
- * picture, then upright, wide and close-up pictures in turn, each with a
- * numbered line or two, and one button at the very end.
+ * picture with the season's title over it, then upright, wide and close-up
+ * pictures in turn, each with a numbered line or two, and one button at the end.
  */
 export default defineNewsletterDesign({
   id: 'lookbook',
@@ -211,53 +211,58 @@ export default defineNewsletterDesign({
         right: [{ type: 'Text', text: w.issue, align: 'right', size: 'sm' }],
       }],
     },
-    { type: 'Section', background: c.bold, padding: 'none', blocks: [
-      { type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full' },
-    ] },
-    { type: 'Spacer', height: 'sm' },
-    { type: 'Heading', text: w.title, level: 'display', align: 'left' },
-    { type: 'Text', text: w.intro, align: 'left', size: 'lg' },
-    { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'left' },
+    // The opener: the season's title low on the picture, a light veil so the picture leads.
+    {
+      type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.intro,
+      height: 'lg', align: 'left', position: 'bottom', shade: 'dark',
+    },
+    { type: 'Spacer', height: 'md' },
     // 01: an upright picture with its words beside it.
     {
       type: 'Columns', layout: 'equal', valign: 'middle',
-      left: [{ type: 'Picture', ...picture('tall-1'), alt: w.tallAlt, width: 'full', corners: 'square' }],
+      left: [{ type: 'Picture', ...picture('tall-1'), alt: w.tallAlt, width: 'full' }],
       right: [
-        { type: 'Heading', text: w.look1Num, level: 'h1', align: 'left', color: c.accent },
+        { type: 'Heading', text: w.look1Num, level: 'giant', align: 'left', color: c.accent },
         { type: 'Heading', text: w.look1Title, level: 'h2', align: 'left' },
         { type: 'Text', text: w.look1Text, align: 'left' },
       ],
     },
+    { type: 'Spacer', height: 'md' },
     // 02: a wide picture across the whole email, with a caption under it.
     { type: 'Section', background: c.soft, padding: 'none', blocks: [
       { type: 'Picture', ...picture('hero-2'), alt: w.wideAlt, width: 'full' },
     ] },
-    { type: 'Text', text: w.look2, align: 'left', size: 'sm' },
-    { type: 'Spacer', height: 'sm' },
-    // 03: words first, then the close-up, mirroring the first look.
+    { type: 'Text', text: w.look2, align: 'left', size: 'sm', quiet: true },
+    { type: 'Spacer', height: 'md' },
+    // 03: the close-up on the other side on a desktop, still above its words on a phone.
     {
-      type: 'Columns', layout: 'equal', valign: 'middle',
-      left: [
-        { type: 'Heading', text: w.look3Num, level: 'h1', align: 'left', color: c.accent },
+      type: 'Columns', layout: 'equal', valign: 'middle', flip: true,
+      left: [{ type: 'Picture', ...picture('item-1'), alt: w.itemAlt, width: 'full' }],
+      right: [
+        { type: 'Heading', text: w.look3Num, level: 'giant', align: 'left', color: c.accent },
         { type: 'Heading', text: w.look3Title, level: 'h2', align: 'left' },
         { type: 'Text', text: w.look3Text, align: 'left' },
       ],
-      right: [{ type: 'Picture', ...picture('item-1'), alt: w.itemAlt, width: 'full', corners: 'square' }],
     },
+    { type: 'Spacer', height: 'md' },
     // 04 and 05: two landscapes side by side, each with its caption.
     {
       type: 'Columns', layout: 'equal',
       left: [
-        { type: 'Picture', ...picture('story-1'), alt: w.look4Alt, width: 'full', corners: 'square' },
-        { type: 'Text', text: w.look4, align: 'left', size: 'sm' },
+        { type: 'Picture', ...picture('story-1'), alt: w.look4Alt, width: 'full' },
+        { type: 'Text', text: w.look4, align: 'left', size: 'sm', quiet: true },
       ],
       right: [
-        { type: 'Picture', ...picture('story-2'), alt: w.look5Alt, width: 'full', corners: 'square' },
-        { type: 'Text', text: w.look5, align: 'left', size: 'sm' },
+        { type: 'Picture', ...picture('story-2'), alt: w.look5Alt, width: 'full' },
+        { type: 'Text', text: w.look5, align: 'left', size: 'sm', quiet: true },
       ],
     },
-    { type: 'Divider', color: c.line },
-    { type: 'Button', label: w.cta, align: 'center', size: 'lg' },
-    { type: 'Social', links: social, align: 'center', size: 'sm' },
+    // The one button, on a band of the strong colour that mirrors the masthead.
+    {
+      type: 'Section', background: c.bold, padding: 'lg', blocks: [
+        { type: 'Button', label: w.cta, align: 'center', size: 'lg', color: c.pop },
+        { type: 'Social', links: social, align: 'center', size: 'sm' },
+      ],
+    },
   ],
 })
