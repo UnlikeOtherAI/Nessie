@@ -4,8 +4,8 @@ import { emailHtmlDocument } from './email-html-document'
 import { useEmailHtmlSiteAgent } from './useEmailHtmlSiteAgent'
 
 /** Email CSS belongs to its document. Only the parent measures it; sender scripts cannot run. */
-export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
-  html: string; title: string; imagesLoaded: boolean
+export const EmailHtmlFrame = ({ html, title, imagesLoaded, inlineDataImages = false }: {
+  html: string; title: string; imagesLoaded: boolean; inlineDataImages?: boolean
 }) => {
   const frame = useRef<HTMLIFrameElement>(null)
   const dispose = useRef<(() => void) | undefined>(undefined)
@@ -14,8 +14,8 @@ export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
   useTranscriptRowRetention(focused)
   const rendered = useMemo(() => {
     const id = crypto.randomUUID()
-    return { id, document: emailHtmlDocument(html, imagesLoaded, id) }
-  }, [html, imagesLoaded])
+    return { id, document: emailHtmlDocument(html, imagesLoaded, id, inlineDataImages) }
+  }, [html, imagesLoaded, inlineDataImages])
   useEmailHtmlSiteAgent(frame, rendered.id)
   const loaded = useCallback(() => {
     dispose.current?.()

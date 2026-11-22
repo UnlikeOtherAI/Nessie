@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { EmailDraftPreview } from '@nessie/schemas'
+import { EmailHtmlFrame } from '../mailbox/EmailHtmlFrame'
 
 const RecipientLine = ({ label, recipients }: { label: string; recipients: string[] }) => {
   if (recipients.length === 0) return null
@@ -33,9 +34,16 @@ export const MailboxSendApprovalPreview = ({ draft }: { draft: EmailDraftPreview
         <dd className="whitespace-pre-wrap text-[color:var(--tx)]">{draft.subject}</dd>
       </div>
     </dl>
-    <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-[11px] leading-4 text-[color:var(--tx2)]">
-      {draft.text}
-    </pre>
+    {draft.html !== undefined ? (
+      <div className="mt-3 max-h-64 overflow-auto rounded border border-[color:var(--sep)]">
+        <EmailHtmlFrame html={draft.html} imagesLoaded inlineDataImages
+          title={draft.subject || t('child.emailToSend')} />
+      </div>
+    ) : (
+      <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded border border-[color:var(--sep)] bg-[color:var(--overlay-weak)] p-2 text-[11px] leading-4 text-[color:var(--tx2)]">
+        {draft.text}
+      </pre>
+    )}
     {draft.externalDisclosureSources.length > 0 ? (
       <p className="mt-2 leading-4 text-[color:var(--tx3)]">
         {t('child.externalSources')}{' '}
