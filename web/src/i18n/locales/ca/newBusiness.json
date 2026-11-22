@@ -13,6 +13,19 @@
     "kicker": "Per què funciona",
     "title": "El que cap equip de vendes té temps per fer.",
     "text": "Un bon venedor pot seguir bé unes quantes desenes de compradors. Els nostres agents els segueixen tots, cada dia, i mai no s’obliden de respondre.",
+    "chart": {
+      "person": {
+        "title": "Un venedor",
+        "text": "Unes quantes desenes de compradors, ben seguits"
+      },
+      "agents": {
+        "title": "Els nostres agents",
+        "text": "Tots els compradors, cada dia"
+      },
+      "followed": "Atesos",
+      "missed": "Desatesos",
+      "note": "Cada punt és un comprador del teu mercat."
+    },
     "points": {
       "tenders": {
         "title": "Cada licitació, el dia que es publica",
@@ -34,22 +47,27 @@
     "text": "Un agent és un venedor d’IA amb el seu propi correu electrònic i número de telèfon. Nosaltres configurem els agents i els gestionem amb el teu equip de vendes.",
     "steps": [
       {
+        "stage": "Tot el teu mercat",
         "title": "Tu poses nom al mercat",
         "text": "Explica’ns què vens i qui ho compra. Junts triem els països, els compradors i els portals de licitacions que vigilarem."
       },
       {
+        "stage": "Tot el que és nou, cada dia",
         "title": "Els agents el vigilen",
         "text": "Cada dia llegeixen les noves licitacions, les consultes i les notícies de cada comprador de la teva llista."
       },
       {
+        "stage": "Les oportunitats que encaixen",
         "title": "Troben l’entrada",
         "text": "Per a cada oportunitat esbrinen qui decideix, què s’ha comprat abans i l’enfocament que té més possibilitats d’obtenir resposta."
       },
       {
+        "stage": "Compradors en conversa",
         "title": "Hi contacten",
         "text": "Per correu electrònic, SMS i xarxes socials, començant amb un missatge que has aprovat. Cada resposta es contesta i, quan ningú respon, tornen a escriure."
       },
       {
+        "stage": "Una reunió a la teva agenda",
         "title": "Tu reps la reunió",
         "text": "Quan el comprador està a punt per parlar, l’agent concerta la reunió amb el teu venedor i redacta l’informe."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Redactat per l’agent a partir de tota la conversa i de la seva pròpia recerca."
+    },
+    "timeline": {
+      "title": "Com es va escalfar el client potencial",
+      "span": "Tres setmanes",
+      "weeks": [
+        "Setmana 1",
+        "Setmana 2",
+        "Setmana 3"
+      ],
+      "legend": {
+        "email": "Correu de l’agent",
+        "text": "SMS de l’agent",
+        "reply": "Resposta del comprador",
+        "meeting": "Reunió concertada"
+      }
     },
     "after": "El teu venedor fa la part que només pot fer una persona: la reunió."
   },

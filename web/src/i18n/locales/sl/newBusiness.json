@@ -13,6 +13,19 @@
     "kicker": "Zakaj deluje",
     "title": "Za kar nobena prodajna ekipa nima dovolj časa.",
     "text": "Dober prodajnik zmore ustrezno spremljati nekaj deset kupcev. Naši agenti spremljajo vse, vsak dan, in nikoli ne pozabijo odgovoriti.",
+    "chart": {
+      "person": {
+        "title": "En prodajnik",
+        "text": "Nekaj deset kupcev, ustrezno spremljanih"
+      },
+      "agents": {
+        "title": "Naši agenti",
+        "text": "Vsak kupec, vsak dan"
+      },
+      "followed": "V stiku",
+      "missed": "Brez stika",
+      "note": "Vsaka pika je en kupec na vašem trgu."
+    },
     "points": {
       "tenders": {
         "title": "Vsak razpis na dan objave",
@@ -34,22 +47,27 @@
     "text": "Agent je prodajnik z umetno inteligenco z lastnim e-poštnim naslovom in telefonsko številko. Agente nastavimo in jih vodimo skupaj z vašo prodajno ekipo.",
     "steps": [
       {
+        "stage": "Ves vaš trg",
         "title": "Vi določite trg",
         "text": "Povejte nam, kaj prodajate in kdo to kupuje. Skupaj izberemo države, kupce in portale z razpisi, ki jih bomo spremljali."
       },
       {
+        "stage": "Vse novo, vsak dan",
         "title": "Agenti ga spremljajo",
         "text": "Vsak dan berejo nove razpise, povpraševanja in novice vsakega kupca z vašega seznama."
       },
       {
+        "stage": "Priložnosti, ki ustrezajo",
         "title": "Poiščejo pot do kupca",
         "text": "Pri vsaki priložnosti ugotovijo, kdo odloča, kaj so kupili prej in kateri pristop ima največ možnosti za odgovor."
       },
       {
+        "stage": "Kupci v pogovoru",
         "title": "Vzpostavijo stik",
         "text": "Po e-pošti, SMS-ju in družbenih omrežjih, z uvodnim sporočilom, ki ste ga odobrili. Na vsak odgovor odgovorijo, tistim, ki molčijo, pišejo znova."
       },
       {
+        "stage": "Sestanek v vašem koledarju",
         "title": "Vi dobite sestanek",
         "text": "Ko je kupec pripravljen na pogovor, agent dogovori sestanek z vašim prodajnikom in napiše povzetek."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Agent ga je napisal na podlagi celotnega pogovora in lastne raziskave."
+    },
+    "timeline": {
+      "title": "Kako je lead postal topel",
+      "span": "Trije tedni",
+      "weeks": [
+        "1. teden",
+        "2. teden",
+        "3. teden"
+      ],
+      "legend": {
+        "email": "E-pošta agenta",
+        "text": "SMS agenta",
+        "reply": "Odgovor kupca",
+        "meeting": "Dogovorjen sestanek"
+      }
     },
     "after": "Vaš prodajnik opravi del, ki ga zmore samo človek: sestanek."
   },

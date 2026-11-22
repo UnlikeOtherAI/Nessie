@@ -13,6 +13,19 @@
     "kicker": "Proč to funguje",
     "title": "Na co žádný obchodní tým nemá čas.",
     "text": "Dobrý obchodník dokáže pořádně sledovat několik desítek kupujících. Naši agenti sledují všechny, každý den, a nikdy nezapomenou odpovědět.",
+    "chart": {
+      "person": {
+        "title": "Jeden obchodník",
+        "text": "Pár desítek kupujících, pořádně sledovaných"
+      },
+      "agents": {
+        "title": "Naši agenti",
+        "text": "Každý kupující, každý den"
+      },
+      "followed": "V kontaktu",
+      "missed": "Bez kontaktu",
+      "note": "Každá tečka je jeden kupující na vašem trhu."
+    },
     "points": {
       "tenders": {
         "title": "Každé výběrové řízení v den vyhlášení",
@@ -34,22 +47,27 @@
     "text": "Agent je AI obchodník s vlastní e-mailovou adresou a telefonním číslem. Agenty nastavujeme a provozujeme společně s vaším obchodním týmem.",
     "steps": [
       {
+        "stage": "Celý váš trh",
         "title": "Vy určíte trh",
         "text": "Řekněte nám, co prodáváte a kdo to kupuje. Společně vybereme země, kupující a portály s výběrovými řízeními, které budeme sledovat."
       },
       {
+        "stage": "Vše nové, každý den",
         "title": "Agenti ho sledují",
         "text": "Každý den čtou nová výběrová řízení, poptávky i zprávy o každém kupujícím z vašeho seznamu."
       },
       {
+        "stage": "Příležitosti, které sedí",
         "title": "Najdou cestu dovnitř",
         "text": "U každé příležitosti zjistí, kdo rozhoduje, co se nakupovalo dříve a jaký přístup má největší šanci na odpověď."
       },
       {
+        "stage": "Rozjednaní kupující",
         "title": "Navážou kontakt",
         "text": "E-mailem, SMS a přes sociální sítě, zprávou, kterou jste schválili. Na každou odpověď reagují, a když se nikdo neozve, připomenou se."
       },
       {
+        "stage": "Schůzka ve vašem kalendáři",
         "title": "Vy dostanete schůzku",
         "text": "Když je kupující ochoten mluvit, agent domluví schůzku s vaším obchodníkem a napíše podklad."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Napsal agent z celé konverzace a vlastního průzkumu."
+    },
+    "timeline": {
+      "title": "Jak se lead zahřál",
+      "span": "Tři týdny",
+      "weeks": [
+        "Týden 1",
+        "Týden 2",
+        "Týden 3"
+      ],
+      "legend": {
+        "email": "E-mail od agenta",
+        "text": "SMS od agenta",
+        "reply": "Odpověď kupujícího",
+        "meeting": "Domluvená schůzka"
+      }
     },
     "after": "Váš obchodník udělá to, co zvládne jen člověk: schůzku."
   },

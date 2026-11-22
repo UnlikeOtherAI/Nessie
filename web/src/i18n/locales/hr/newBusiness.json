@@ -13,6 +13,19 @@
     "kicker": "Zašto radi",
     "title": "Ono za što nijedan prodajni tim nema vremena.",
     "text": "Dobar prodavač može kako treba pratiti nekoliko desetaka kupaca. Naši agenti prate sve njih, svaki dan, i nikad ne zaborave odgovoriti.",
+    "chart": {
+      "person": {
+        "title": "Jedan prodavač",
+        "text": "Nekoliko desetaka kupaca, praćenih kako treba"
+      },
+      "agents": {
+        "title": "Naši agenti",
+        "text": "Svaki kupac, svaki dan"
+      },
+      "followed": "Pokriveni",
+      "missed": "Nepokriveni",
+      "note": "Svaka točka je jedan kupac na vašem tržištu."
+    },
     "points": {
       "tenders": {
         "title": "Svaki natječaj, na dan objave",
@@ -34,22 +47,27 @@
     "text": "Agent je AI prodavač s vlastitom adresom e-pošte i brojem telefona. Mi postavljamo agente i vodimo ih zajedno s vašim prodajnim timom.",
     "steps": [
       {
+        "stage": "Cijelo vaše tržište",
         "title": "Vi imenujete tržište",
         "text": "Recite nam što prodajete i tko to kupuje. Zajedno biramo zemlje, kupce i portale natječaja koje ćemo pratiti."
       },
       {
+        "stage": "Sve novo, svaki dan",
         "title": "Agenti ga prate",
         "text": "Svaki dan čitaju nove natječaje, upite i vijesti svakog kupca s vašeg popisa."
       },
       {
+        "stage": "Prilike koje odgovaraju",
         "title": "Pronalaze put do kupca",
         "text": "Za svaku priliku utvrđuju tko odlučuje, što se prije kupovalo i koji pristup najvjerojatnije donosi odgovor."
       },
       {
+        "stage": "Kupci u razgovoru",
         "title": "Uspostavljaju kontakt",
         "text": "E-poštom, SMS-om i društvenim mrežama, počevši porukom koju ste odobrili. Na svaki se odgovor odgovara, a kupcu koji šuti pišu ponovno."
       },
       {
+        "stage": "Sastanak u vašem kalendaru",
         "title": "Vi dobivate sastanak",
         "text": "Kad je kupac spreman razgovarati, agent dogovara sastanak s vašim prodavačem i piše sažetak."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Agent ga je napisao na temelju cijelog razgovora i vlastitog istraživanja."
+    },
+    "timeline": {
+      "title": "Kako se lead zagrijao",
+      "span": "Tri tjedna",
+      "weeks": [
+        "1. tjedan",
+        "2. tjedan",
+        "3. tjedan"
+      ],
+      "legend": {
+        "email": "E-pošta agenta",
+        "text": "SMS agenta",
+        "reply": "Odgovor kupca",
+        "meeting": "Sastanak dogovoren"
+      }
     },
     "after": "Vaš prodavač radi dio koji može samo čovjek: sastanak."
   },

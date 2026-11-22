@@ -13,6 +13,19 @@
     "kicker": "Därför fungerar det",
     "title": "Det som inget säljteam hinner med.",
     "text": "En bra säljare kan följa några dussin köpare ordentligt. Våra agenter följer alla, varje dag, och glömmer aldrig att svara.",
+    "chart": {
+      "person": {
+        "title": "En säljare",
+        "text": "Några dussin köpare, noga uppföljda"
+      },
+      "agents": {
+        "title": "Våra agenter",
+        "text": "Alla köpare, varje dag"
+      },
+      "followed": "Med uppföljning",
+      "missed": "Utan uppföljning",
+      "note": "Varje prick är en köpare på din marknad."
+    },
     "points": {
       "tenders": {
         "title": "Varje upphandling, samma dag den publiceras",
@@ -34,22 +47,27 @@
     "text": "En agent är en AI-säljare med egen e-postadress och eget telefonnummer. Vi sätter upp agenterna och driver dem tillsammans med ditt säljteam.",
     "steps": [
       {
+        "stage": "Hela din marknad",
         "title": "Du anger marknaden",
         "text": "Berätta vad du säljer och vem som köper. Tillsammans väljer vi länder, köpare och upphandlingsportaler att bevaka."
       },
       {
+        "stage": "Allt nytt, varje dag",
         "title": "Agenterna bevakar den",
         "text": "Varje dag läser de nya upphandlingar, förfrågningar och nyheter från varje köpare på din lista."
       },
       {
+        "stage": "Möjligheterna som passar",
         "title": "De hittar vägen in",
         "text": "För varje möjlighet tar de reda på vem som beslutar, vad som köpts tidigare och vilket angreppssätt som troligast ger svar."
       },
       {
+        "stage": "Köpare i samtal",
         "title": "De tar kontakt",
         "text": "Via e-post, sms och sociala medier, med ett inledande meddelande som du har godkänt. Varje svar besvaras, och när ingen svarar skriver agenten igen."
       },
       {
+        "stage": "Ett möte i din kalender",
         "title": "Du får mötet",
         "text": "När en köpare är redo att prata bokar agenten mötet med din säljare och skriver underlaget."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Skrivet av agenten utifrån hela konversationen och dess egen research."
+    },
+    "timeline": {
+      "title": "Så blev leadet varmt",
+      "span": "Tre veckor",
+      "weeks": [
+        "Vecka 1",
+        "Vecka 2",
+        "Vecka 3"
+      ],
+      "legend": {
+        "email": "E-post från agenten",
+        "text": "Sms från agenten",
+        "reply": "Svar från köparen",
+        "meeting": "Bokat möte"
+      }
     },
     "after": "Din säljare gör den del som bara en människa kan göra: mötet."
   },
