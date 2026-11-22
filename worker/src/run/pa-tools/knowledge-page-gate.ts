@@ -16,7 +16,8 @@ import type { DisclosureViewer } from '@nessie/runtime'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { buildSpaceViewerPrincipal } from './access.js'
-import { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
+import { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers,
+  type KnowledgeReadContext } from './knowledge-access-viewers.js'
 export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './knowledge-access-viewers.js'
 import { readMarkdownAttachmentContent } from './knowledge-document-io.js'
 import { readKnowledgeDocumentContent } from './knowledge-document-content.js'
@@ -45,7 +46,7 @@ export type ReadablePage = {
 export type PageGateRefusal = { refused: string }
 
 export const openReadablePage = async (
-  context: BuiltinToolRuntimeContext,
+  context: KnowledgeReadContext,
   pageId: string,
   access?: KnowledgeAccessViewers,
   options: { allowPersonPageShare?: boolean } = {},
@@ -97,7 +98,7 @@ export type ReadableVersion = Prisma.KnowledgePageVersionGetPayload<{ select: ty
 
 /** One version of an opened page, if it is this page's and its own disclosure basis admits the viewer. */
 export const loadReadableVersion = async (
-  context: BuiltinToolRuntimeContext,
+  context: KnowledgeReadContext,
   readable: ReadablePage,
   versionId: string,
 ): Promise<ReadableVersion | PageGateRefusal> => {

@@ -8,6 +8,7 @@ import { resolveMailboxForToolCall, openMailboxEndpoints } from './mailbox-conne
 import { mailboxDialOptions } from './mailbox-connection-endpoints.js'
 import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
 import { signOutgoingMail } from './email-signature.js'
+import { publicEmailHtml } from './email-public-html.js'
 import { composeDraftForUser, sendDraftForUser, loadCredential, gmailFetch } from './gmail-drafts.js'
 import { EmailTriggerReplyError, type EmailReplyOwner } from './email-trigger-reply-authority.js'
 import { prepareEmailTriggerReplyDispatch, type EmailReplyRun } from './email-trigger-reply-dispatch-authority.js'
@@ -42,6 +43,7 @@ export const replyToEmailTriggerArrival = async (
   prisma: PrismaClient, run: EmailReplyRun, input: unknown, deps: ConnectedMailDeps,
   assertDisclosure: (permission: Awaited<ReturnType<typeof prepareEmailTriggerReplyDispatch>>,
     current?: { prisma: Prisma.TransactionClient; owner: EmailReplyOwner }) => Promise<void>,
+  prepareBody?: (body: string) => Promise<void>,
 ) => {
   const args = EmailTriggerReplyInputSchema.parse(input)
   const permission = await prepareEmailTriggerReplyDispatch(prisma, run)
@@ -77,10 +79,11 @@ export const replyToEmailTriggerArrival = async (
     }
     const key = emailTriggerReplySendKey(triggerId, scope.account.id,
       JSON.stringify([message.folder, message.uidValidity, message.uid, original.messageId]))
+    await prepareBody?.(args.text)
     const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, kind: 'mailbox',
       mailboxId: mailbox.connection.id, address: mailbox.connection.address,
       author: { kind: 'agent', agentId: run.agentId }, body: args.text, teamId: owner.teamId,
-      mediaAuthority: deps.emailMediaAuthority ?? 'refuse' })
+      mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
       inlineImages: signed.inlineImages,
@@ -100,13 +103,20 @@ export const replyToEmailTriggerArrival = async (
     connectionId_clientRequestId: { connectionId: scope.account.id, clientRequestId: key },
   } })
   if (settled?.state === 'sent') return { status: 'sent' as const, actionId: settled.id }
+  await prepareBody?.(args.text)
+  const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
+    kind: 'comms', mailboxId: scope.account.id, address: scope.accountAddress,
+    author: { kind: 'agent', agentId: run.agentId }, body: args.text,
+    mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
+  const automaticReplyHtml = await publicEmailHtml(prisma, owner.organizationId, signed)
+  const gmailDeps = { ...deps, automaticReply: true as const, automaticReplyHtml }
   const draft = await composeDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
     userId: owner.userId, connectionId: scope.account.id, idempotencyKey: key, providerThreadId: message.threadId,
     signatureAuthor: { kind: 'agent', agentId: run.agentId },
-    message: { to: [scope.senderAddress], subject: facts.subject, body: args.text,
-      inReplyTo: facts.rfcMessageId, references: [facts.rfcMessageId] } }, deps)
+    message: { to: [scope.senderAddress], subject: facts.subject, body: signed.text,
+      inReplyTo: facts.rfcMessageId, references: [facts.rfcMessageId] } }, gmailDeps)
   return sendDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
     userId: owner.userId, connectionId: scope.account.id, draftActionId: draft.id,
     expectedFingerprint: draft.contentFingerprint },
-  { ...deps, authorizeDispatch: authorizeReplyDispatch, automaticReply: true })
+  { ...gmailDeps, authorizeDispatch: authorizeReplyDispatch })
 }

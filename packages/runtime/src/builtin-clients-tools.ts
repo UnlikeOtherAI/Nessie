@@ -1,3 +1,4 @@
+import { EMAIL_SEND_MEDIA_GUIDANCE } from './builtin-email-media-guidance.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import {
   CLIENTS_BATCH_PROPOSE_TOOL_ID,
@@ -394,13 +395,14 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'clients',
     description:
-      'Send a text reply to the customer, as the business, on the channel the conversation came in on. '
+      'Reply to the customer, as the business, on the channel the conversation came in on. '
       + 'Needs the `replyToken` from your latest `clients_read`; a stale token is refused and you must '
       + 'read again. Returns the delivery state. A person may be asked to approve the reply first. '
       + 'This is the reply path for Clients-enrolled email, including incoming-mail readers with Helps when asked '
       + 'access. Ordinary email requires human Send. Only the fresh server-bound customer-question answer wake '
       + 'may use its intentionally released answer without another Send. Generic incoming wakes and new private '
-      + 'or project material still require approval; neither a receipt nor mailbox_send can bypass that boundary.',
+      + 'or project material still require approval; neither a receipt nor mailbox_send can bypass that boundary.'
+      + EMAIL_SEND_MEDIA_GUIDANCE,
     id: CLIENTS_REPLY_TOOL_ID,
     label: 'Reply To Client',
     parameters: {
@@ -408,7 +410,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         replyToken: { description: 'The replyToken from clients_read.', type: 'string' },
         attachmentIds: { description: 'Stored file IDs to attach to an email reply (up to 10, 25 MiB total).',
           items: { type: 'string' }, maxItems: 10, type: 'array' },
-        text: { description: 'The reply, as plain text in the customer’s language.', type: 'string' },
+        text: { description: 'The reply in the customer’s language, up to 20,000 characters. Email uses Markdown.',
+          type: 'string' },
       },
       required: ['replyToken', 'text'],
       type: 'object',

@@ -5,6 +5,7 @@ import {
   EmailAttachmentIdsSchema,
   CLIENTS_REPLY_PURPOSE,
   CommsConversationStateSchema,
+  OUTBOX_LIMITS,
 } from '@nessie/schemas'
 import {
   COMMS_HANDOVER_REASON_MAX,
@@ -24,7 +25,9 @@ import {
 } from '@nessie/team-admin'
 import type { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { emailMediaAuthorityForAgentRun, loadRunEmailAttachments } from './email-attachments.js'
+import { loadRunEmailAttachments } from './email-attachments.js'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { agentEmailMedia, emailMediaRefusal } from './email-body-media.js'
 import { fileServiceFor } from '../file-service.js'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
@@ -76,7 +79,7 @@ const ReadSchema = z.object({
 const ReplySchema = z.object({
   attachmentIds: EmailAttachmentIdsSchema.optional(),
   replyToken: z.string().max(32_768),
-  text: z.string().trim().min(1).max(10_000),
+  text: z.string().trim().min(1).max(OUTBOX_LIMITS.emailBodyCharacters),
 }).strict()
 
 const HandoverSchema = z.object({
@@ -303,6 +306,8 @@ export const runClientsReplyTool = async (
     throw new Error('File attachments through this tool require an email channel.')
   }
   const files = await loadRunEmailAttachments(context, args.attachmentIds)
+  const media = agentEmailMedia(context, 'send')
+  if (target.channel.provider === 'email' && !replayed) await media.prepare(args.text)
   // The send gate let an automatic reply out only for screened, ordinary customer messages; the claim
   // asks again, after the reply row is claimed, unless a person released this exact call. An email reply
   // is always a person's Send or Share answer, so the claim does not ask there.
@@ -348,7 +353,8 @@ export const runClientsReplyTool = async (
       'This messaging provider is not configured on this deployment, so nothing can be sent.')
     const sent = email
       ? await sendCommsMailboxReply(context.prisma, replyInput, {
-        emailMediaAuthority: emailMediaAuthorityForAgentRun(context.prisma, context.agentId, context.channel),
+        emailMediaAuthority: media.mediaAuthority,
+        emailDocumentLinks: media.documentLinks,
         encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
         files: fileServiceFor(context.prisma),
         ...(context.commsMailboxSend ? { sendMailbox: context.commsMailboxSend } : {}),
@@ -366,6 +372,7 @@ export const runClientsReplyTool = async (
     })
     return sentToCustomer(sent)
   } catch (error) {
+    if (error instanceof EmailMediaError) emailMediaRefusal(error, 'send')
     if (!(error instanceof CommsMetaReplyError) && !(error instanceof SmsDomainError)
       && !(error instanceof CommsMailboxReplyError) && !(error instanceof CommsWebReplyError)) throw error
     if (error.code === 'REPLY_LIMIT_REACHED' && isCustomersWake(context)) {

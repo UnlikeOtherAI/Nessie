@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:email-media-agents": "node --check e2e/outbox-real/api.mjs && node --check e2e/outbox-real/run.mjs && node --check e2e/outbox-real/rich.mjs && node --check e2e/outbox-real/model.mjs",
     "test:e2e:family-calendar": "node --max-old-space-size=2048 e2e/family-calendar/run.mjs",
     "test:e2e:family-me": "node --max-old-space-size=2048 e2e/family-me/run.mjs",
     "test:e2e:family-parents": "node --max-old-space-size=2048 e2e/family-parents/run.mjs",

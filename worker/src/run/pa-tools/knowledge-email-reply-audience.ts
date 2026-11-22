@@ -4,7 +4,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 /** Instruction sources already readable to the approved project's current team audience. */
 export const reviewedProjectInstructionAgents = async (
-  context: BuiltinToolRuntimeContext, disclosureViewer: DisclosureViewer,
+  context: Pick<BuiltinToolRuntimeContext, 'runContext' | 'prisma'>, disclosureViewer: DisclosureViewer,
 ): Promise<ReadonlySet<string>> => {
   const scope = context.runContext?.emailTriggerReply?.scope
   if (!scope?.projectId || disclosureViewer.kind !== 'user'

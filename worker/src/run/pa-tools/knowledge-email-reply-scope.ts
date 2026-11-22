@@ -10,7 +10,7 @@ import { lockReviewedDocumentSources } from './knowledge-email-reply-source-lock
 
 /** A reviewed project is no permission to disclose private material stored inside one of its folders. */
 export const emailReplyKnowledgeVersionAllowed = (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'runContext'>,
   version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>,
   reviewedInstructionAgentIds: ReadonlySet<string> = new Set(),
 ): boolean => {
@@ -22,7 +22,7 @@ export const emailReplyKnowledgeVersionAllowed = (
 }
 
 export const emailReplyKnowledgeSpaceAllowed = (
-  context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord,
+  context: Pick<BuiltinToolRuntimeContext, 'runContext'>, space: KnowledgeSpaceRecord,
 ): boolean => {
   const scope = context.runContext?.emailTriggerReply?.scope
   return !scope || Boolean(scope.projectId && space.projectId === scope.projectId
@@ -31,7 +31,7 @@ export const emailReplyKnowledgeSpaceAllowed = (
 }
 
 export const emailReplyKnowledgePageAllowed = (
-  context: BuiltinToolRuntimeContext, page: KnowledgePageRecord,
+  context: Pick<BuiltinToolRuntimeContext, 'runContext'>, page: KnowledgePageRecord,
 ): boolean => {
   const scope = context.runContext?.emailTriggerReply
   if (!scope) return true

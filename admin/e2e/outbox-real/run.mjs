@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { PrismaClient } from '@prisma/client'
+import { MODEL_TIER_PLAN_SETTING_KEY } from '@nessie/schemas'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, API_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
@@ -12,11 +13,13 @@ import { call, eventually } from '../agent-store-real/http.mjs'
 import { openPerson } from '../agent-store-real/walk.mjs'
 import { submitMentionedRequest } from '../disclosure/fixture.mjs'
 import { ASK, openModel, PUBS, REWRITE } from './model.mjs'
+import { exerciseRichOutbox } from './rich.mjs'
+import { fileURLToPath } from 'node:url'
 
 /**
  * Clients › Outbox on the real stack (docs/standards/clients-outbox.md): the
- * API with its embedded worker, the admin, a fresh database and a scripted
- * model, which is the only double. A person asks an agent on the team's SMS
+ * API with its embedded worker, the admin, a fresh database, a scripted
+ * model and a local SMTP capture. A person asks an agent on the team's SMS
  * channel to prepare introductions; the agent's request card appears in the
  * room; the person reviews them in the Outbox, edits and sends one (this
  * deployment has no SMS provider, so the Outbox says it did not leave),
@@ -24,11 +27,13 @@ import { ASK, openModel, PUBS, REWRITE } from './model.mjs'
  * back with a note the agent rewrites, and skips and restores one. Pictures
  * are taken at 1280 and 390 px. Local and headless only, never in CI.
  *
- *   DATABASE_URL=<fresh migrated database> node e2e/outbox-real/run.mjs
+ * Build @nessie/api and @nessie/worker before running against a fresh migrated database.
+ * Run `pnpm --filter @nessie/admin test:e2e:outbox-real` from the workspace root.
  */
 
 const prepareOnly = process.argv.includes('--prepare-only')
 const SHOTS = resolve(process.env.OUTBOX_REAL_SHOTS_DIR ?? resolve(tmpdir(), `outbox-real-${Date.now()}`))
+const smtpCapture = resolve(SHOTS, 'rich-email-smtp.json')
 const url = databaseUrl()
 if (!url) throw new Error('outbox-real requires DATABASE_URL: a fresh migrated throwaway database')
 const prisma = new PrismaClient({ datasources: { db: { url } } })
@@ -39,6 +44,10 @@ const model = await openModel()
 for (const name of ['UOA_BASE_URL', 'UOA_CLIENT_SECRET', 'UOA_CONFIG_JWT_KID', 'UOA_CONFIG_JWT_PRIVATE_KEY_B64',
   'UOA_CONFIG_URL', 'UOA_DOMAIN', 'LEDGER_PROXY_TOKEN', 'REMEMBER_API_KEY', 'REMEMBER_BASE_URL']) delete process.env[name]
 Object.assign(process.env, {
+  NESSIE_AUTH_SECRET: process.env.NESSIE_AUTH_SECRET ?? 'navigation-e2e-secret-navigation-e2e',
+  NESSIE_MODE: 'local', OUTBOX_REAL_SMTP_CAPTURE: smtpCapture,
+  NESSIE_ADMIN_PUBLIC_URL: ADMIN_URL, NESSIE_STORAGE_PROVIDER: 'filesystem',
+  NESSIE_STORAGE_LOCAL_PATH: resolve(SHOTS, 'storage'),
   LEDGER_PUBLIC_URL: model.url, NESSIE_ADMIN_ORIGIN: ADMIN_URL,
   NESSIE_EMBEDDING_API_KEY: 'outbox-evaluation', NESSIE_EMBEDDING_BASE_URL: model.url,
   NESSIE_EMBEDDING_MODEL: 'outbox-embedding', NESSIE_EMBEDDING_PROVIDER: 'openai',
@@ -59,19 +68,26 @@ let admin
 let browser
 const people = []
 try {
-  api = await startApi({ reuseExisting: false })
+  api = await startApi({ reuseExisting: false, readyTimeoutMs: 420_000,
+    entry: fileURLToPath(new URL('./api.mjs', import.meta.url)) })
   admin = await startAdmin({ reuseExisting: false })
   browser = await launchBrowser()
   const seeded = await seedTeam(api)
   const me = await call('/api/auth/me', { token: seeded.token })
   const scope = { organizationId: me.context.organizationId, projectId: seeded.project.id, teamId: seeded.team.id }
   const token = (await call('/api/auth/switch-context', { body: scope, method: 'POST', token: seeded.token })).token
+  const plan = { creditsPerUsd: null, referenceCredits: 1000, ladders: { eu: [], us: [],
+    global: [{ tier: 'low', provider: 'deepseek', model: 'outbox-agent', effort: 'low', deepEffort: 'medium' }] } }
+  await prisma.installationSetting.upsert({ where: { key: MODEL_TIER_PLAN_SETTING_KEY },
+    create: { key: MODEL_TIER_PLAN_SETTING_KEY, updatedByUserId: me.user.id, value: plan },
+    update: { updatedByUserId: me.user.id, value: plan },
+  })
 
   // The team's SMS number, which the owner manages; the agent is added to it through the channel's own route.
   const sms = await prisma.commsEndpoint.create({ data: { address: '+447700900100', externalAccountId: randomUUID(),
     label: 'Rush Brewery', organizationId: scope.organizationId, provider: 'sms', status: 'active',
     teamId: scope.teamId, grants: { create: { grantedByUserId: me.user.id, role: 'manager', userId: me.user.id } } } })
-  const agent = await call('/api/agents', { body: { model: 'outbox-agent', name: 'Rush Sales', provider: 'deepseek',
+  const agent = await call('/api/agents', { body: { modelTier: 'low', name: 'Rush Sales',
     systemPrompt: 'You find pubs near the brewery and introduce Rush to them.', visibility: 'team' },
   method: 'POST', token })
   await change(`/api/comms/endpoints/${sms.id}/agents/${agent.id}`, { mode: 'on_request' }, 'PUT', token)
@@ -196,6 +212,12 @@ try {
   await page.goto(`${ADMIN_URL}/comms/inbox`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('link', { name: /To review/u }).first().waitFor()
   await snap('clients-menu')
+
+  if (!prepareOnly) {
+    await exerciseRichOutbox({ prisma, model, scope, userId: me.user.id, token, agent, room, page, change,
+      capture: smtpCapture })
+    step('prepared a Documents picture and card, reviewed sharing, and sent both in the SMTP message')
+  }
 
   const phone = await openPerson(browser, token, SHOTS, 'owner-phone', 390)
   people.push(phone)

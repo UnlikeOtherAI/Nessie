@@ -18,7 +18,7 @@ export type EmailPicturePublishDeps = {
 }
 
 export const publishEmailPicture = async (deps: EmailPicturePublishDeps, input: EmailPictureSource & {
-  organizationId: string; teamId: string | null; userId: string
+  organizationId: string; teamId: string | null; userId: string; actorType?: 'agent' | 'user'
 }): Promise<EmailMediaErrorCode | null> => {
   const { db, files, publicAssetUrl } = deps
   const { attachmentId, organizationId, teamId, userId, variant } = input
@@ -41,7 +41,7 @@ export const publishEmailPicture = async (deps: EmailPicturePublishDeps, input: 
   if (!rendition) return 'EMAIL_PICTURE_UNSUPPORTED'
   if (rendition.data.length > EMAIL_MEDIA_LIMITS.pictureSourceBytes) return 'EMAIL_PICTURE_TOO_LARGE'
   const id = randomUUID()
-  const attribution: LedgerAttribution = { actorId: userId, actorType: 'user', organizationId }
+  const attribution: LedgerAttribution = { actorId: userId, actorType: input.actorType ?? 'user', organizationId }
   const { attachment } = await files.store({ attribution, organizationId, uploaderId: null,
     filename: `picture.${rendition.mime.split('/')[1]}`, mime: rendition.mime, body: Readable.from([rendition.data]),
     scope: { teamId }, width: rendition.width, height: rendition.height })

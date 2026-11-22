@@ -14,7 +14,9 @@ import {
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
-import { emailMediaAuthorityForAgentRun, loadRunEmailAttachments } from './email-attachments.js'
+import { loadRunEmailAttachments } from './email-attachments.js'
+import { agentEmailMedia, emailMediaRefusal } from './email-body-media.js'
+import { assertApprovedMailboxBody } from './mailbox-send-approved-body.js'
 import { fileServiceFor } from '../file-service.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
@@ -235,12 +237,16 @@ export const runMailboxSendTool = async (
   }
   const executionId = mailboxSendExecutionId(context.run.id, context.toolCallId)
   const files = await loadRunEmailAttachments(context, args.attachmentIds)
+  const media = agentEmailMedia(context, 'send')
+  await media.prepare(args.text)
   // An agent's send signs with the mailbox's agent identity; the compose override is a person's alone.
   const signed = await signOutgoingMail(context.prisma, { organizationId: context.channel.organizationId,
     kind: 'mailbox', mailboxId: mailbox.connection.id, address: mailbox.connection.address,
     author: { kind: 'agent', agentId: context.agentId }, body: args.text,
-    teamId: context.channel.owningTeamId ?? context.channel.teamId,
-    mediaAuthority: emailMediaAuthorityForAgentRun(context.prisma, context.agentId, context.channel) })
+    teamId: mailbox.connection.teamId,
+    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks })
+    .catch((error: unknown) => emailMediaRefusal(error, 'send'))
+  await assertApprovedMailboxBody(context, input, signed)
   const result = await runAgainstMailbox(context, mailbox, () => dispatchMailboxSendAction(context.prisma, {
     attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
     clientRequestId: executionId,
@@ -258,7 +264,8 @@ export const runMailboxSendTool = async (
     inlineImages: signed.inlineImages,
     organizationId: context.channel.organizationId,
     ownerUserId: actionOwnerUserId,
-  }, { encryptionSecret: encryptionSecret(), files: fileServiceFor(context.prisma) }))
+  }, { encryptionSecret: context.atRestEncryptionKeyRing ?? encryptionSecret(), files: fileServiceFor(context.prisma),
+    sendMailbox: context.commsMailboxSend }))
 
   const recipients = [...args.to, ...(args.cc ?? []), ...(args.bcc ?? [])]
   return {
