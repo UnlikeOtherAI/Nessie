@@ -198,7 +198,9 @@ export default defineNewsletterDesign({
   },
   build: ({ c, picture, social, w }) => {
     const step = (icon: string, title: string, text: string) =>
-      [{ type: 'Feature' as const, icon, title, text, layout: 'stacked' as const, align: 'center' as const }]
+      [{
+        type: 'Feature' as const, icon, title, text, layout: 'stacked' as const, align: 'center' as const,
+      }]
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
@@ -226,7 +228,10 @@ export default defineNewsletterDesign({
           { type: 'Button', label: w.cta, align: 'center', size: 'lg', color: c.pop },
         ],
       },
-      { type: 'Coupon', code: 'FRIEND-4821', title: w.couponTitle, note: w.couponNote, align: 'center', background: c.soft },
+      {
+        type: 'Coupon', code: 'FRIEND-4821', title: w.couponTitle, note: w.couponNote,
+        align: 'center', background: c.soft,
+      },
       { type: 'Text', text: w.conditions, align: 'left', size: 'sm', quiet: true },
       { type: 'Divider', color: c.line },
       { type: 'Social', links: social, align: 'center', iconShape: 'circle', size: 'sm' },
