@@ -30,6 +30,7 @@ import { typingAllowed } from './customer-typing'
 import { useCustomerTyping } from './useCustomerTyping'
 import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
+import { useViewport } from '../../../hooks/useViewport'
 import { InsertTemplate } from './outreach-templates/InsertTemplate'
 import { contactLanguageOf, outreachChannelOf, unresolvedTemplateFields } from './outreach-templates/template-model'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
@@ -72,6 +73,8 @@ export const CommsConversationComposer = ({
   translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
+  // Touch screens give every strip but `xs` a 48px row; the composer's mode switch stays compact there.
+  const { capabilities } = useViewport()
   const prepare = usePrepareOutbox(conversation.id)
   const mutation = useCommsMutation(conversation.id)
   const endpoints = useCommsEndpoints()
@@ -382,7 +385,7 @@ export const CommsConversationComposer = ({
               collapse="never"
               items={[{ label: t('reader.reply'), value: 'reply' }, { label: t('reader.internalNote'), value: 'note' }]}
               onChange={(next) => { closePicker(); setMode(next) }}
-              size="sm"
+              size={capabilities.coarsePointer ? 'xs' : 'sm'}
               value={activeMode}
             /></div>
           ) : <span className="comms-compose-mode">
