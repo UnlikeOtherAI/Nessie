@@ -1,5 +1,5 @@
 import type { DeepWaterBriefView } from '@nessie/schemas'
-import { effectiveBrief, pillarsProblem, reviveBriefEdits, withPillarsEdit, withReportDetailEdit,
+import { NO_EDITS, effectiveBrief, pillarsProblem, reviveBriefEdits, withPillarsEdit, withReportDetailEdit,
   withSettingEdit, type BriefEdits } from './brief-edits'
 import { reportDetail } from './report-detail'
 
@@ -21,18 +21,19 @@ export const briefPlans = (
   if (saved && saved.revision === brief.revision) {
     return { ...saved, options: { ...saved.options, [saved.selected]: edits } }
   }
-  const { settings, pillars } = effectiveBrief(brief, edits)
+  // Seed alternatives from the published revision even if the working plan already has edits.
+  const { settings, pillars } = effectiveBrief(brief, NO_EDITS)
   if (pillarsProblem(pillars)) return null
   const firstSection = pillars.find((pillar) => pillar.trim())
   if (!firstSection) return null
-  const section = withPillarsEdit(brief, edits, [firstSection])
+  const section = withPillarsEdit(brief, NO_EDITS, [firstSection])
   return {
     revision: brief.revision,
     selected: 'working',
     options: {
       working: edits,
       section: withReportDetailEdit(brief, section, reportDetail(settings) === 'detailed' ? 'brief' : 'detailed'),
-      dates: withSettingEdit(brief, edits, 'recency', settings.recency === 'any' ? 'month' : 'any'),
+      dates: withSettingEdit(brief, NO_EDITS, 'recency', settings.recency === 'any' ? 'month' : 'any'),
     },
   }
 }

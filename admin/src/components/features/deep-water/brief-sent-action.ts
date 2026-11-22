@@ -1,7 +1,7 @@
 import type { DeepWaterBriefView, DeepWaterResearchRunView } from '@nessie/schemas'
 import { NO_EDITS, hasLocalEdits, layerEdits, reviveBriefEdits, subtractEdits, type BriefEdits } from './brief-edits'
 import { reviveHeldActionId, type HeldActionId } from './intent-action-ids'
-import { reviveBriefPlans, type BriefPlans } from './brief-plans'
+import { briefPlans, reviveBriefPlans, type BriefPlans, type PlanId } from './brief-plans'
 
 /**
  * What a person's brief draft remembers about the action they last sent, and
@@ -63,6 +63,12 @@ export const EMPTY_BRIEF_DRAFT: BriefDraft = {
   publish: false,
   outputTier: 'full',
   edits: NO_EDITS, held: NO_HELD_ACTION_IDS, message: '', sent: null, unanswered: null,
+}
+
+export const selectBriefPlan = (brief: DeepWaterBriefView, draft: BriefDraft, selected: PlanId): BriefDraft => {
+  const plans = briefPlans(brief, draft.edits, draft.plans)
+  if (!plans || plans.selected === selected) return draft
+  return { ...draft, plans: { ...plans, selected }, edits: plans.options[selected] }
 }
 
 export const isBriefDraftEmpty = (draft: BriefDraft): boolean =>
