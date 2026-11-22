@@ -137,6 +137,16 @@ are named `nessie_<surface>_<verb>`:
   reads an agent you may change, with its sub-agents, as a package: its
   instructions, settings, tools, documents and checklists, and nothing it
   gathered while working.
+- **Email signatures:** Start with `nessie_clients_signature_get` to read the
+  company design and custom fields. An owner or admin can save the design with
+  `nessie_clients_signature_template_set`, upload its logo or banner with
+  `nessie_clients_signature_picture_upload`, and manage fields with
+  `nessie_clients_signature_field_create`, `nessie_clients_signature_field_update`
+  and `nessie_clients_signature_field_delete`.
+  Use `nessie_clients_signature_values_get` and `nessie_clients_signature_values_set`
+  for your details. Use `nessie_clients_signature_address_get` to preview an
+  address and `nessie_clients_signature_address_set` to change its switch if
+  you manage that address. See [email signatures](standards/email-signatures.md#paired-mcp-tools).
 - **Outreach and templates:** `nessie_clients_outreach_list` and
   `nessie_clients_template_list` lead to drafts, batch field values, Review,
   delivery reports, reusable wording, translations and WhatsApp approval
