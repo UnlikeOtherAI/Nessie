@@ -35,6 +35,7 @@ import {
 import { createOutreachServices } from '../services/comms/outreach/create-services.js'
 import { OutreachForbiddenError } from '../services/comms/outreach/authority.js'
 import type { OutreachServices } from '../services/comms/outreach/services.js'
+import type { createCommsTranslationActions } from '../services/comms/translation-actions.js'
 import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
 import { outboxTrackingSettings } from '../services/comms/outbox-tracking.js'
@@ -52,6 +53,7 @@ import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.j
  * (docs/standards/clients-meta-channels.md).
  */
 export type McpClientsRuntime = {
+  translation?: ReturnType<typeof createCommsTranslationActions>
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
     Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
@@ -83,8 +85,10 @@ const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
+    translation?: ReturnType<typeof createCommsTranslationActions>;
     logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
+  ...(input.translation ? { translation: input.translation } : {}),
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
   contacts: createContactServiceDeps({
@@ -146,10 +150,12 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (error instanceof OutboxError) {
     return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
   }
+  if (error instanceof ContactActionError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
-    || error instanceof ContactActionError
     || error instanceof NewsletterError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
