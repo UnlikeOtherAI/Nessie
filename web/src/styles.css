@@ -1364,6 +1364,8 @@ button {
   display: block;
   columns: 2;
   column-gap: 20px;
+  /* The last row's spacing, which no other column has below it. */
+  margin-bottom: -12px;
 }
 
 .n-footer .n-footer-split li {
