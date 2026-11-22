@@ -19,6 +19,7 @@ import {
   indexVersionChunks,
   restoreVersion,
   updatePage,
+  updatePageInTransaction,
   type NativeKnowledgeProviderOptions,
 } from './native-version-writer.js'
 
@@ -259,6 +260,12 @@ const publishPage = async (
 
 export type NativeKnowledgeProvider = KnowledgeProvider & {
   createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
+  getPageInTransaction: (tx: Prisma.TransactionClient, organizationId: string,
+    pageId: string) => Promise<KnowledgePageRecord | null>
+  listVersionsInTransaction: (tx: Prisma.TransactionClient, organizationId: string,
+    pageId: string) => ReturnType<KnowledgeProvider['listVersions']>
+  updatePageInTransaction: (tx: Prisma.TransactionClient, pageId: string,
+    input: Parameters<KnowledgeProvider['updatePage']>[1]) => Promise<KnowledgePageRecord | null>
   /** Undo one archive operation (`native-page-archive.ts`). */
   restoreArchivedPage: (
     organizationId: string, pageId: string, options: RestoreArchivedPageOptions,
@@ -267,6 +274,22 @@ export type NativeKnowledgeProvider = KnowledgeProvider & {
 
 export const supportsKnowledgeCreationReceipts = (provider: KnowledgeProvider): provider is NativeKnowledgeProvider =>
   'createPageInTransaction' in provider && typeof provider.createPageInTransaction === 'function'
+
+const listVersions = async (client: Prisma.TransactionClient, organizationId: string, pageId: string) => {
+  const page = await client.knowledgePage.findFirst({
+    where: { id: pageId, organizationId, deletedAt: null },
+    select: { id: true },
+  })
+  if (!page) return []
+  const versions = await client.knowledgePageVersion.findMany({
+    where: { pageId },
+    orderBy: { versionNumber: 'desc' },
+    include: versionInclude,
+  })
+  return versions
+    .map((version) => mapVersion(version))
+    .filter((version): version is NonNullable<typeof version> => version !== null)
+}
 
 export const createNativeKnowledgeProvider = (
   prisma: PrismaClient,
@@ -284,6 +307,7 @@ export const createNativeKnowledgeProvider = (
   createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
   createSpace: (input) => createSpace(prisma, input),
   getPage: fetchPage.bind(null, prisma),
+  getPageInTransaction: fetchPage,
   getSpace: (organizationId, spaceId) => getSpace(prisma, organizationId, spaceId),
   listPages: (input) => listPages(prisma, input),
   listPageSummaries: (input) => listNativePageSummaries(prisma, input),
@@ -291,21 +315,8 @@ export const createNativeKnowledgeProvider = (
   updateAgentCoreDocuments: (input) => updateAgentCoreDocuments(prisma, options, input),
   listRecentPages: (input) => listNativeRecentPages(prisma, input),
   listSpaces: (input) => listSpaces(prisma, input),
-  listVersions: async (organizationId, pageId) => {
-    const page = await prisma.knowledgePage.findFirst({
-      where: { id: pageId, organizationId, deletedAt: null },
-      select: { id: true },
-    })
-    if (!page) return []
-    const versions = await prisma.knowledgePageVersion.findMany({
-      where: { pageId },
-      orderBy: { versionNumber: 'desc' },
-      include: versionInclude,
-    })
-    return versions
-      .map((version) => mapVersion(version))
-      .filter((version): version is NonNullable<typeof version> => version !== null)
-  },
+  listVersions: (organizationId, pageId) => listVersions(prisma, organizationId, pageId),
+  listVersionsInTransaction: listVersions,
   movePage: (input) => movePage(prisma, input),
   publishPage: (input) => publishPage(prisma, options, input),
   restoreVersion: (input) => restoreVersion(prisma, options, input).then(page => notifyPackageChange(page, options)),
@@ -315,6 +326,7 @@ export const createNativeKnowledgeProvider = (
   searchPagesHybrid: (input) => searchNativePagesHybrid(prisma, input),
   updatePage: (pageId, input) => updatePage(prisma, options, pageId, input)
     .then(page => notifyPackageChange(page, options)),
+  updatePageInTransaction: (tx, pageId, input) => updatePageInTransaction(tx, options, pageId, input),
   updateSpace: (organizationId, spaceId, input, spaceOptions) =>
     updateSpace(prisma, organizationId, spaceId, input, spaceOptions),
 })

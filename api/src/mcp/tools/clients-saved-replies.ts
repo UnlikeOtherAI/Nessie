@@ -3,6 +3,7 @@ import {
   KnowledgePageRevisionConflictError, supportsKnowledgeCreationReceipts,
   type KnowledgePageRecord,
 } from '@nessie/knowledge'
+import { SAVED_REPLY_LABEL, SavedReplyImportBodySchema } from '@nessie/schemas'
 import { z } from 'zod'
 import {
   CreateKnowledgePageBodySchema, KnowledgePageCreationKeySchema,
@@ -10,6 +11,7 @@ import {
 } from '../../contracts/knowledge-base.js'
 import { agentCoreDocumentEditRefusal } from '../../routes/knowledge-base-access.js'
 import { emitAuditEvent } from '../../services/audit.js'
+import { importSavedReplyDrafts, SavedReplyImportError } from '../../services/comms/saved-reply-import.js'
 import { searchKnowledgePagesByKeyword } from '../../services/knowledge-keyword-search.js'
 import { createKnowledgePageWithReceipt } from '../../services/knowledge-page-creations.js'
 import { requireScope } from '../scopes.js'
@@ -17,7 +19,6 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { admitMcpDocument } from './document-access.js'
 import { requestMcpDocumentPublication } from './document-publish.js'
 
-const SAVED_REPLY_LABEL = 'comms-saved-reply'
 const listInput = SearchKnowledgePagesBodySchema.pick({ cursor: true, query: true }).extend({
   spaceId: z.string().uuid(),
 }).strict()
@@ -106,6 +107,24 @@ const createSavedReply = async (context: McpToolContext, input: z.infer<typeof c
 }
 
 export const clientsSavedReplyTools = (): McpToolDefinition[] => [
+  {
+    name: 'nessie_clients_saved_reply_import', title: 'Import saved reply drafts', effect: 'write',
+    description: 'Import a saved-reply JSON export into a writable team Knowledge space from nessie_space_list. '
+      + 'The export contains sourceId, title, body and topic per reply. Review and publish drafts in Knowledge.',
+    inputSchema: { spaceId: z.string().uuid(), ...SavedReplyImportBodySchema.shape },
+    run: async (context, { spaceId, exportJson }) => {
+      requireScope(context.scopes, 'clients_write')
+      const { prisma, actorContext, knowledge, checkPolicy } = context
+      if (!knowledge) return unavailable
+      try {
+        return await importSavedReplyDrafts({ prisma, knowledge, checkPolicy, auditRequest: context.auditRequest },
+          actorContext, spaceId as string, exportJson as string)
+      } catch (error) {
+        if (error instanceof SavedReplyImportError) return { code: error.code, error: error.message }
+        throw error
+      }
+    },
+  },
   {
     name: 'nessie_clients_saved_reply_list', title: 'List saved replies', effect: 'read',
     description: 'Search a selected team’s Knowledge space for saved replies. Use a space ID from '

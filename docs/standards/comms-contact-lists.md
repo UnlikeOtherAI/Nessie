@@ -115,11 +115,14 @@ account, is recorded in
 
 ## MCP
 
-Paired credentials can stage pasted text, a saved Documents spreadsheet, a
-Mailchimp audience or LinkedIn connections in the selected team. The person
+Paired credentials can stage a CSV or XLSX upload, pasted text, a saved Documents
+spreadsheet, a Mailchimp audience or LinkedIn connections in the selected team. The person
 opens the provider sign-in address and approves access there. The import
 tracks its owner, the pinned source version, the live CRM authority and the
 chosen mapping when it writes rows.
+
+HubSpot transfers use the HubSpot agent connector. Add contacts reports HubSpot
+as unconnected and directs people to settings. [HubSpot connector](../hubspot-sync.md)
 
 | Tool | Scope | What it does |
 | --- | --- | --- |
@@ -127,7 +130,7 @@ chosen mapping when it writes rows.
 | `nessie_clients_import_source_connect` | `clients_write` | Start Mailchimp or LinkedIn sign-in and return the provider address. |
 | `nessie_clients_import_source_get` | `clients_read` | Read the outcome of that sign-in. |
 | `nessie_clients_import_source_audiences_list` | `clients_read` | List audiences the completed Mailchimp sign-in can read. |
-| `nessie_clients_import_create` | `clients_write` | Stage people from a source after confirming the selected destination. |
+| `nessie_clients_import_create` | `clients_write` | Stage people from a source after confirming the selected destination. For an upload, pass `filename` and `contentBase64` up to 8 MiB decoded. |
 | `nessie_clients_import_get` | `clients_read` | Read the batch, progress and paged receipts. |
 | `nessie_clients_import_read_next` | `clients_write` | Continue staging a remote source while the batch is reading. |
 | `nessie_clients_import_prepare` | `clients_write` | Detect the worksheet and header row and save a complete suggested mapping. |

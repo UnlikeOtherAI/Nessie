@@ -68,7 +68,7 @@ import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskTypeTools } from './tools/task-types.js'
-import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
+import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
 
 /**
  * The Nessie MCP server.
@@ -259,6 +259,10 @@ export const buildNessieMcpServer = (
         try {
           const payload = await tool.run(resolved.context, toolInput)
           if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
+          if (payload instanceof McpImageResult) {
+            const result = toolResult(payload.metadata)
+            return { ...result, content: [...result.content, payload.image] }
+          }
           return toolResult(payload)
         } catch (error) {
           if (error instanceof McpScopeError) {

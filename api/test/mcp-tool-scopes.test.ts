@@ -91,6 +91,7 @@ test('the tool set covers boards and documents, publishing included', () => {
     'nessie_doc_public_links_policy_get',
     'nessie_doc_public_links_policy_set',
     'nessie_doc_create',
+    'nessie_doc_file_create',
     'nessie_doc_update',
     'nessie_doc_publish',
     'nessie_doc_source_read',
