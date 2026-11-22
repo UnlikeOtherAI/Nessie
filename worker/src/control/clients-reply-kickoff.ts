@@ -35,7 +35,7 @@ export const clientsKickoffConversationId = (metadata: Prisma.JsonValue | null |
 export const clientsKickoffMetadata = (conversationId: string, authority?: CommsEndpointAuthorityBinding | null):
   Prisma.InputJsonValue => clientsAuthorityMetadata(conversationId, authority)
 
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp' }
 
 export type ClientsKickoffFacts = {
   conversationId: string

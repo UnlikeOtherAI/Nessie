@@ -50,7 +50,7 @@ export const CLIENTS_AGENT_NOTE_NOTICE = 'Text between the note markers was writ
 const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
 const PROVIDER_NAMES = {
-  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat',
+  facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email', web: 'Website chat',
 } as const
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {

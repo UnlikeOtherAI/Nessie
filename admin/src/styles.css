@@ -4142,10 +4142,15 @@ form.fb-address {
   overflow: hidden;
 }
 
+/* The label wins the row: a long hint (Shared with a long team name) shortens first. */
 .sidebar-menu-hint {
-  flex-shrink: 0;
+  min-width: 0;
+  flex-shrink: 100;
+  overflow: hidden;
   color: var(--tx3);
   font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-menu-count {
