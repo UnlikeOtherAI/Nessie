@@ -8,7 +8,7 @@ import {
   SizeSchema,
   newsletterBlockSchema as block,
 } from './newsletter-email-primitives.js'
-import { NEWSLETTER_BUTTON_LOOKS, NEWSLETTER_PICTURE_CORNERS } from './newsletter-email-vocabulary.js'
+import { NEWSLETTER_BUTTON_LOOKS, NEWSLETTER_PICTURE_CORNERS, NEWSLETTER_VALIGNS } from './newsletter-email-vocabulary.js'
 
 /**
  * The elements: blocks that are one finished thing — a picture with words over
@@ -52,6 +52,8 @@ const Hero = {
   buttonUrl: LinkSchema,
   heading: words(300),
   height: SizeSchema,
+  /** Where the words sit over the picture, top to bottom; left out, the middle. */
+  position: z.enum(NEWSLETTER_VALIGNS).optional(),
   /** The veil between the picture and the words: dark under white words, light under dark ones. */
   shade: z.enum(NEWSLETTER_HERO_SHADES),
   /** How much of the picture the veil hides; `md` keeps the words readable over any picture. */
