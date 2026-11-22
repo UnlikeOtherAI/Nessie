@@ -206,6 +206,7 @@ const stoppedRun = async (
   await world.prisma.runCheckpoint.create({
     data: {
       agentId: world.agentId, note: 'Working notes.', organizationId: world.organizationId,
+      sources: { version: 1, links: [], investigationReceipts: [] },
       reason: status === 'failed' ? 'token_limit' : status, runId: run.id, threadId: world.threadId,
     },
   })

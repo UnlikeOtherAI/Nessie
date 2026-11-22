@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ToolCatalog, type ProviderMessage } from '@nessie/runtime'
+import { investigationFixture, snippet } from './investigation-publication.fixture.js'
 import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -75,6 +76,7 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
     utilityModel: { effort: 'low' as const, model: 'cheaper-utility', provider: 'openai' } }
   let listings = 0
   let requests = 0
+  let beforeFrame: (() => void) | undefined
   let failListing = false
   let expectedOutput = 393_216
   let advertisedOutput = 393_216
@@ -107,8 +109,9 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
       'the root must reserve the same bound sent over the wire')
     if (body.stream) {
       assert.deepEqual(body.thinking, { type: 'enabled' })
+      beforeFrame?.()
       const chunk = { id: 'fixture', model: body.model, choices: [
-        { index: 0, delta: { content: 'Synthetic answer.' }, finish_reason: 'stop' },
+        { index: 0, delta: { content: beforeFrame ? snippet : 'Synthetic answer.', ...(beforeFrame ? { reasoning_content: 'Pending reasoning' } : {}) }, finish_reason: 'stop' },
       ], usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } }
       return new Response(`data: ${JSON.stringify(chunk)}\n\ndata: [DONE]\n\n`,
         { headers: { 'content-type': 'text/event-stream' } })
@@ -161,4 +164,26 @@ test('main and resumed pinned task workers reserve advertised DeepSeek capacity 
   await assert.rejects(worker.runMain(messages, tools), /catalog request failed/)
   assert.equal(budget.reservations.length, reservations, 'unverified lookup cannot create output liability')
   assert.equal(requests, 5, 'failed catalogue discovery cannot dispatch a paid request')
+
+  // The source is readable at dispatch. Revoke it inside the transport, before the
+  // real provider adapter delivers the first reasoning and visible text frames.
+  const evidence = investigationFixture()
+  await evidence.admitTrigger()
+  expectedProvider = 'deepseek'
+  expectedModel = 'deepseek-v4-flash'
+  expectedOutput = advertisedOutput = 393_216
+  failListing = false
+  beforeFrame = () => { evidence.access.readable = false }
+  const investigation = createRunInference({ ...deps,
+    prisma: Object.assign(Object.create(prisma), evidence.deps.prisma, { $transaction: prisma.$transaction }),
+    realtimeTransport: evidence.deps.realtimeTransport,
+  }, evidence.payload, { ...evidence.context, agent: { ...context.agent, id: evidence.context.agent.id } }, {
+    ...options, thinkingRecorder: {
+      appendReasoning: async (text: string) => { evidence.activity.push(text) },
+    } as ThinkingRecorder,
+  })
+  const draft = await investigation.runMain(messages, tools)
+  assert.equal(draft.outputText, snippet)
+  assert.deepEqual(evidence.activity, [], 'provider text, redactor tail and reasoning never reached public activity')
+  assert.equal(investigation.consumeStreamedFlag(), false)
 })

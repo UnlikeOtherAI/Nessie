@@ -107,6 +107,7 @@ export const EMAIL_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Find correspondence in this agent’s mailbox.',
   parameters: { type: 'object', required: ['query'], properties: {
     query: { type: 'string', description: 'What correspondence to find.' },
+    present: { type: 'boolean', description: 'Show matching emails as a list the person can open in chat.' },
   } },
 }
 
