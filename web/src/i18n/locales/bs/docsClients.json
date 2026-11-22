@@ -96,14 +96,19 @@
   "email": {
     "title": "Napišite e-mail",
     "text": [
-      "Svaki e-mail koji pišete ili provjeravate otvara se u istom uređivaču: novi e-mail, <strong>Napiši nacrt uz AI</strong>, <strong>Izlazno sanduče</strong>, serija kontaktiranja i Pošta. Prikazuje od koga je i kome je, naslov, poruku i potpis kojim završava."
+      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Pošti</strong> iz povezanog sandučeta. Gmail nacrti koriste običan tekst."
     ],
     "steps": [
-      "Napišite poruku. Traka s alatima dodaje podebljano, kurziv, naslove, liste, citate i linkove, a e-mail stiže formatiran. Gmail račun šalje običan tekst, pa njegov uređivač nema traku s alatima.",
-      "Provjerite potpis ispod poruke. To je potpis kompanije s vašim podacima, tačno onakav kakav će biti poslan. U Pošti ga prekidač iznad njega isključuje za jedan e-mail."
+      "Napišite poruku. Traka s alatima dodaje podebljano, kurziv, naslove, liste, citate i linkove.",
+      "Za sliku izaberite <strong>Umetni</strong> › <strong>Slika</strong>, zatim <strong>Ovaj računar</strong> ili <strong>Dokumenti</strong>. Izaberite umetnutu sliku da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>.",
+      "Za video izaberite <strong>Umetni</strong> › <strong>Video</strong>, zatim <strong>Zalijepi link</strong> ili <strong>Dokumenti</strong>. Ako Nessie ne može dobiti kadar, izaberite sliku. Primalac pritišće dugme za reprodukciju na slici da bi otvorio video.",
+      "Za dokument izaberite <strong>Umetni</strong> › <strong>Dokument</strong> i izaberite ga iz <strong>Dokumenata</strong>. E-mail prikazuje karticu koju primalac može otvoriti.",
+      "Provjerite potpis kompanije ispod poruke. U <strong>Pošti</strong> koristite <strong>Potpis kompanije</strong> da promijenite da li se pojavljuje u ovom e-mailu."
     ],
     "after": [
-      "Vlasnik ili administrator organizacije piše potpis kompanije, i sa slikom, u <strong>Admin</strong> › <strong>E-mail adrese</strong> › <strong>Potpis kompanije</strong> i uključuje <strong>Koristi potpis kompanije</strong> za svaku adresu. Svoje podatke unosite u <strong>Vaše postavke</strong> › <strong>Profil</strong>."
+      "Ako nacrt kaže da će slanje podijeliti dokument ili video iz <strong>Dokumenata</strong>, slanje ili zakazivanje pravi link koji svako može otvoriti. Da biste zaustavili rad tog linka, otvorite <publicDocument>kontrole dijeljenja dokumenta</publicDocument> i isključite <strong>Svako s linkom može pregledati</strong>.",
+      "Vlasnik ili administrator organizacije podešava podnožje u <strong>Admin</strong> › <strong>E-mail adrese</strong> › <strong>Potpis kompanije</strong>. Počnite od dizajna ili koristite <strong>Promijeni dizajn</strong>, zatim izaberite raspored, logotip, akcentnu boju, razdjelnik, povezani baner i sitan tekst. Izaberite sliku u podacima potpisa da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svakoj e-mail adresi</strong> da potpis postane zadani za kompaniju. Svaka adresa može sama izabrati pod <strong>Koristi potpis kompanije</strong>.",
+      "Unesite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

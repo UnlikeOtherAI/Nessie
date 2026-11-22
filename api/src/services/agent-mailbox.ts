@@ -17,9 +17,11 @@ export const presentMailbox = (mailbox: MailboxRecord, signature: MailboxSignatu
 
 /** The agent-mailbox read, signature settings included (defaults when none are stored). */
 export const presentMailboxWithSignature = async (
-  prisma: PrismaClient, mailbox: MailboxRecord,
+  prisma: PrismaClient, mailbox: MailboxRecord, organizationId: string,
 ): Promise<AgentMailboxRecord> =>
-  presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id }))
+  presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, {
+    kind: 'agent', mailboxId: mailbox.id, organizationId,
+  }))
 
 export const readableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},

@@ -87,6 +87,8 @@ export const RATE_LIMIT_BUCKETS = {
   contactMarketingAddress: 'contact.marketing.address',
   contactMarketingAddressDay: 'contact.marketing.address_day',
   contactChallengeIp: 'contact.challenge.ip',
+  sharedDocumentIp: 'document.shared.ip',
+  sharedDocumentToken: 'document.shared.token',
 } as const
 
 export type RateLimitBucketName = keyof typeof RATE_LIMIT_BUCKETS

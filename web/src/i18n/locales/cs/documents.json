@@ -162,7 +162,7 @@
     "links": {
       "title": "Pošlete odkaz",
       "text": [
-        "<strong>Kopírovat odkaz</strong> v nabídce dokumentu zkopíruje jeho adresu. <strong>Sdílet odkaz</strong> nahoře v otevřeném dokumentu dělá totéž a na telefonu otevře vlastní sdílecí list telefonu. Odkaz nikdy neuděluje přístup: otevřít ho mohou jen lidé, kteří dokument už vidí."
+        "<strong>Kopírovat odkaz</strong> v nabídce dokumentu zkopíruje jeho adresu. <strong>Sdílet odkaz</strong> nahoře v otevřeném dokumentu dělá totéž a na telefonu otevře sdílecí list telefonu. Příjemce se musí přihlásit a už mít přístup."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Nespuštěné zadání je soukromé. Publikování na research.deepwater.live je ve výchozím stavu vypnuté; jeho zapnutím bude hotová zpráva veřejná.",
         "V části Podrobnost zprávy zvolte Disertace pro vyčerpávající kapitoly s rozsáhlejším zpracováním a kontrolou podkladů. Může trvat déle a nemá pevnou délku. Hloubka výzkumu zůstává samostatná. Pouze shrnutí vynechá závěrečnou zprávu, včetně disertace. Volbou Ponechat výběr na DeepWater vrátíte obě nastavení podrobnosti plánovači."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Sdílejte dokument nebo soubor s někým, kdo nemá účet Nessie. Můžete sdílet dokument týmu nebo projektu, který smíte otevřít a upravovat, nebo dokument, který vlastníte v <strong>Moje dokumenty</strong>, pokud tým sdílení odkazem povoluje. Citlivé dokumenty a dokumenty soukromé pro agenta takto sdílet nelze."
+      ],
+      "steps": [
+        "Otevřete nabídku dokumentu v <strong>Dokumenty</strong> a zvolte <strong>Sdílení…</strong>.",
+        "Zapněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>.",
+        "Stiskněte <strong>Kopírovat</strong> a odešlete odkaz. Příjemce uvidí náhled nebo stažení podle typu souboru.",
+        "Aby odkaz přestal fungovat, vraťte se do <strong>Sdílení…</strong> a vypněte <strong>Kdokoli s odkazem může dokument zobrazit</strong>. Kdo už odkaz má, už jej nemůže otevřít."
+      ],
+      "after": [
+        "Vlastník nebo správce organizace může otevřít <strong>Zabezpečení</strong> › <strong>Sdílení dokumentů</strong>, kde určí, zda je sdílení odkazem povoleno, a ve vybraném týmu může u odkazu použít <strong>Ukončit sdílení</strong>."
+      ],
+      "title": "Sdílení dokumentu odkazem"
     }
   },
   "figures": {

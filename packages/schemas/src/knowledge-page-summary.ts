@@ -57,6 +57,8 @@ export const KnowledgePageSummarySchema = z.object({
   mime: z.string().nullable().optional(),
   sizeBytes: z.string().nullable().optional(),
   shareCount: z.number().int().nonnegative().optional(),
+  // Older saved Finder rows predate this field. Live reads always include it.
+  sharedByLink: z.boolean().optional(),
   indexing: KnowledgeIndexingStateSchema.optional(),
   transfer: KnowledgePageTransferStateSchema.nullable().optional(),
   sourceRef: z.string(),

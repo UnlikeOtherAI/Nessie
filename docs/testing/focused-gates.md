@@ -1,7 +1,9 @@
 # Focused verification gates
 
-App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
+**Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls, list and capability path. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for host binding, cross-origin playback under the shipped media policy, recipient recovery, copy, revocation and the organisation lock. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
 
+App Release Agent: [registration, access, UI and release-skill verification](app-release-agent.md).
+[Rich email delivery, composer, document links and signature verification](focused-gates/rich-email.md).
 [Stripe, UOA database, Nessie funding and billing browser evaluations](billing-evaluation.md).
 Private-agent creation and post-create chat recovery: [API authority and local browser gates](../standards/agent-communications.md#creation-verification).
 
@@ -934,7 +936,6 @@ and `TZ=UTC`, then run `pnpm exec turbo run test:local-inference-enrollment
 --filter=@nessie/api --concurrency=1`. The contract and rollout are recorded in
 [organisation enrolments](../plans/2026-11-10-local-inference-organisation-enrollments.md).
 
-
 ### Conversational GitHub issue triage
 
 The scoped Turbo gate and local desktop/phone journey are in
@@ -961,7 +962,6 @@ The Dev **New session** doorway also requires its Personal Assistant's selected
 model host to be available; that inference dependency is separate from the
 computer's installed coding programs.
 
-
 ## Sponsored serial board research
 
 Use the [focused verification guide](serial-board-research.md) for the database,
@@ -973,7 +973,6 @@ authority, serial-pickup, handoff and browser checks for sponsored board researc
 the real rail and top search control: the redundant rail entry is hidden only
 when search is directly visible, the top search field remains usable, and
 phone navigation stays separate.
-
 
 ## Dashboard discovery and Security tabs
 

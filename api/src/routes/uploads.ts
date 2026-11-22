@@ -262,7 +262,8 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
-      sourceActor: actorContext,
+        allowDocumentFileVersions: true,
+        sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
@@ -293,9 +294,8 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
   // Cheap inline preview of an attachment: a small WebP derivative generated at
   // the FileService chokepoint (images) or by the `attachment.thumbnail` worker
-  // job (PDF first page, oversized/animated images). Same ACL as the original —
-  // deliberately reusing canAccessAttachment, which denies KB blobs here — and
-  // the same immutable caching. 404 when there is no thumbnail so the client
+  // job (PDF first page, oversized/animated images). Same ACL and immutable
+  // caching as the original. 404 when there is no thumbnail so the client
   // falls back to the original (or a download chip).
   app.get('/api/attachments/:id/thumbnail', async (request, reply) => {
     const startedAt = Date.now()
@@ -309,7 +309,8 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
-      sourceActor: actorContext,
+        allowDocumentFileVersions: true,
+        sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
@@ -376,6 +377,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         // A published signature picture is served to recipients (and may have
         // a public copy in the store); the template keeps it until it drops it.
         emailSignatureImages: { none: {} },
+        emailBodyImageRenditions: { none: {} },
       },
       select: { id: true },
     })

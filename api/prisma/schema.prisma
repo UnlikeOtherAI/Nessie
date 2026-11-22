@@ -1797,6 +1797,8 @@ model Organization {
   emailSignatureFields EmailSignatureField[]
   emailSignatureValues EmailSignatureValue[]
   emailSignatureImages EmailSignatureImage[]
+  emailBodyImages EmailBodyImage[]
+  documentPublicLinks DocumentPublicLink[]
   mailboxSignatureSettings MailboxSignatureSetting[]
   siteAgentInstallations SiteAgentInstallation[]
   toolImageAttachments ToolImageAttachment[]
@@ -10182,6 +10184,7 @@ model KnowledgePage {
   personalCoreOverlayFor PersonalAgentCoreOverlay? @relation("PersonalAgentCoreOverlayPage")
   project                Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   shares                 KnowledgePageShare[]
+  publicLinks            DocumentPublicLink[]
   spreadsheetHead        SpreadsheetHead?
   spreadsheetOpBatches   SpreadsheetOpBatch[]
   boardSharedResources   BoardSharedResource[]
@@ -11033,6 +11036,8 @@ model Attachment {
   personalAssistantPortrait PersonalAssistantPortrait?
   documentExtractions DocumentExtraction[]
   emailSignatureImages EmailSignatureImage[]
+  emailBodyImageSources EmailBodyImage[] @relation("EmailBodyImageSource")
+  emailBodyImageRenditions EmailBodyImage[] @relation("EmailBodyImageRendition")
   smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
@@ -15366,6 +15371,8 @@ model CommsMessage {
   replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
+  /// Identifies the authored rich body after its public URLs are frozen in the text part.
+  emailBodyMediaKey  String? @map("email_body_media_key") @db.Char(64)
   /// The operator-language draft retained when `body` is a reviewed translation sent to the client.
   translationSourceBody     String? @map("translation_source_body")
   translationSourceLanguage String? @map("translation_source_language")
@@ -17602,6 +17609,9 @@ model OutboxItem {
   emailTo               String? @map("email_to")
   emailCc               String? @map("email_cc")
   /// The send key of a claim that understood the reviewed email addressing.
+  /// Set at admission. A worker must bind its claim to its fresh send key.
+  emailMediaRequired       Boolean @default(false) @map("email_media_required")
+  emailMediaClaimKey       String? @map("email_media_claim_key") @db.Uuid
   emailAddressingClaimKey String? @map("email_addressing_claim_key") @db.Uuid
   reason            String
   findings          Json      @default("[]") @db.JsonB
@@ -17839,6 +17849,9 @@ model PhoneCallTransfer {
 model EmailSignatureTemplate {
   organizationId String   @id @map("organization_id") @db.Uuid
   bodyMarkdown   String   @default("") @map("body_markdown")
+  /// Null uses the default signature design.
+  design         Json?    @db.JsonB
+  applyToAll     Boolean  @default(true) @map("apply_to_all")
   updatedById    String?  @map("updated_by_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
@@ -17889,6 +17902,8 @@ model EmailSignatureImage {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   attachmentId   String   @map("attachment_id") @db.Uuid
+  width          Int?
+  height         Int?
   /// The store key of this picture's public copy (`public/email-signature/<org>/<attachment>.<ext>`),
   /// set when the template was saved with `storage.publicAssetUrl` configured; null keeps the API mirror.
   publicKey      String?  @map("public_key")
@@ -17901,6 +17916,52 @@ model EmailSignatureImage {
   @@map("email_signature_images")
 }
 
+/// A rendition published under an unguessable id for the lifetime of sent mail.
+model EmailBodyImage {
+  id                    String   @id @default(uuid()) @db.Uuid
+  organizationId        String   @map("organization_id") @db.Uuid
+  sourceAttachmentId    String?  @map("source_attachment_id") @db.Uuid
+  /// plain | play, enforced by a SQL CHECK.
+  variant               String
+  renditionAttachmentId String  @map("rendition_attachment_id") @db.Uuid
+  mime                  String
+  sizeBytes             Int      @map("size_bytes")
+  width                 Int
+  height                Int
+  publicKey             String?  @map("public_key")
+  createdById           String?  @map("created_by_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sourceAttachment    Attachment?  @relation("EmailBodyImageSource", fields: [sourceAttachmentId], references: [id], onDelete: SetNull)
+  renditionAttachment Attachment   @relation("EmailBodyImageRendition", fields: [renditionAttachmentId], references: [id], onDelete: NoAction)
+
+  @@unique([organizationId, sourceAttachmentId, variant], map: "email_body_images_org_source_variant_key")
+  @@index([sourceAttachmentId])
+  @@index([renditionAttachmentId])
+  @@map("email_body_images")
+}
+
+/// Revocation preserves the token's history. SQL allows one active link per page.
+model DocumentPublicLink {
+  id             String    @id @default(uuid()) @db.Uuid
+  token          String    @unique
+  organizationId String    @map("organization_id") @db.Uuid
+  teamId         String?   @map("team_id") @db.Uuid
+  pageId         String    @map("page_id") @db.Uuid
+  createdById    String    @map("created_by_id") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  revokedAt      DateTime? @map("revoked_at")
+  revokedById    String?   @map("revoked_by_id") @db.Uuid
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  page         KnowledgePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, teamId])
+  @@index([pageId])
+  @@map("document_public_links")
+}
+
 /// One mailbox's signature settings. `mailboxKind` is mailbox (MailboxConnection),
 /// comms (CommsConnection) or agent (AgentMailbox); an absent row means the defaults.
 model MailboxSignatureSetting {
@@ -17908,7 +17969,8 @@ model MailboxSignatureSetting {
   organizationId String   @map("organization_id") @db.Uuid
   mailboxKind    String   @map("mailbox_kind")
   mailboxId      String   @map("mailbox_id") @db.Uuid
-  enabled        Boolean  @default(false)
+  /// Null follows the organisation's default.
+  enabled        Boolean?
   /// person | agent — whose details an autonomous agent reply carries.
   agentIdentity  String   @default("agent") @map("agent_identity")
   contactUserId  String?  @map("contact_user_id") @db.Uuid

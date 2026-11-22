@@ -1,10 +1,10 @@
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { useEffect, useRef, useState } from 'react'
-import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointProvider, CommsMessage, CommsMessageAttachment } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
+import { PlayOverlay } from '../../primitives/PlayOverlay'
 import type { ViewableAttachment } from '../../shared/AttachmentViewer'
 import { AttachmentFileButton } from '../../shared/AttachmentFileButton'
 import { useAuthedObjectUrlFromPath, useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
@@ -108,9 +108,7 @@ const Video = ({ file }: { file: StoredFile }) => {
       type="button"
     >
       {poster ? <img alt="" className="absolute inset-0 h-full w-full object-cover" src={poster} /> : null}
-      <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[var(--scrim-strong)] text-[color:var(--tx)]">
-        <Play aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
-      </span>
+      <PlayOverlay />
     </button>
   )
 }

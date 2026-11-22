@@ -13,8 +13,10 @@ import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { emptyReplyDraft, reviveReplyDraft, type ReplyDraft } from './reply-draft-state'
 import { CommsAttachButton, useCommsReplyFiles } from './CommsComposerFiles'
+import { useEmailComposerMedia } from './useEmailComposerMedia'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { EmailComposer } from '../../shared/email-composer/EmailComposer'
+import { emailMediaProblems, useEmailMediaCheck } from '../../shared/email-composer/use-email-media-check'
 import { ComposerSignature } from '../email-signatures/ComposerSignature'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { isSmsCreditRefusal } from '../../../facades/sms/errors'
@@ -43,6 +45,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const navigate = useOpenRoute()
   const sms = useStartSmsConversation()
   const email = useStartEmailConversation()
+  const media = useEmailComposerMedia()
   const isEmail = sender.provider === 'email'
   const lane = isEmail ? 'newEmail' : 'newSms'
   const start = isEmail ? email : sms
@@ -54,6 +57,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
     isEmpty: (value) => !value.to && !value.subject && !value.body && !value.attachments?.length,
   })
   const files = useCommsReplyFiles(draft)
+  const mediaReview = useEmailMediaCheck(isEmail ? media.check : undefined, draft.draft.body, start.error)
   const sending = useRef(false)
   const edit = (field: 'to' | 'subject' | 'body', value: string) => {
     setExistingConversation('')
@@ -61,7 +65,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
     if (start.error) start.reset()
   }
   const send = async () => {
-    if (sending.current) return
+    if (sending.current || mediaReview.blocked) return
     sending.current = true; onBusy(true)
     const input = { endpointId: sender.id, to: draft.draft.to.trim(), body: draft.draft.body,
       idempotencyKey: draft.draft.idempotencyKey }
@@ -77,8 +81,8 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
       void navigate(`/comms/conversations/${encodeURIComponent(result.conversationId)}`
         + `?endpoint=${encodeURIComponent(sender.id)}`)
     } catch (error) {
-      // Only an invalid address or rejected credit reservation proves no ambiguous send must be replayed.
-      if (isSmsCreditRefusal(error)
+      // A definitive refusal can use a fresh key once the person corrects the draft.
+      if ((isEmail && emailMediaProblems(error).length) || isSmsCreditRefusal(error)
         || error instanceof ApiClientError && error.code === 'ADDRESS_INVALID') {
         draft.setDraft((current) => ({ ...current, idempotencyKey: crypto.randomUUID(),
           creditRefused: isSmsCreditRefusal(error) ? true : undefined }))
@@ -118,6 +122,8 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
         body={{ error: fieldErrors.body, label: t('newEmail.message'), maxLength: 100_000, onChange: fix('body'),
           value: draft.draft.body }}
         disabled={busy}
+        media={media}
+        mediaReview={mediaReview}
         fields={[
           { key: 'from', label: t('newEmail.from'), value: sender.address, control: senderControl ?? undefined },
           { key: 'to', label: mailT('compose.to'), value: draft.draft.to, onChange: fix('to'), error: fieldErrors.to,
@@ -146,7 +152,8 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
           onChange={(event) => fix('body')(event.target.value)} required rows={5} value={draft.draft.body} />
       </FormField>
     </>}
-    {creditRefusal ? <BillingRecoveryNotice sms /> : <FormError>{start.error ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
+    {creditRefusal ? <BillingRecoveryNotice sms /> : <FormError>{start.error
+      && !emailMediaProblems(start.error).length ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
       : isEmail && ['NOT_FOUND', 'FORBIDDEN', 'REPLY_UNAVAILABLE'].includes(code) ? 'newEmail.unavailable'
         : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>}
     {existingConversation && <p role="status">{t('newSms.existingSaved')} <Link className="admin-link"
@@ -156,7 +163,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
       <button className="admin-button admin-button-secondary" disabled={busy} onClick={close}
         type="button">{t(lane + '.cancel')}</button>
       <button className="admin-button admin-button-primary" disabled={busy || filesNotReady || !sender.canReply
-        || Boolean(existingConversation)}
+        || mediaReview.blocked || Boolean(existingConversation)}
         type="submit">{t(lane + '.send')}</button>
     </FormActions>
   </form>

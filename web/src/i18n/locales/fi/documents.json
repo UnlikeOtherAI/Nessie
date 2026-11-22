@@ -162,7 +162,7 @@
     "links": {
       "title": "Lähetä linkki",
       "text": [
-        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Linkki ei koskaan anna käyttöoikeutta: vain ihmiset, jotka voivat jo nähdä dokumentin, voivat avata sen."
+        "<strong>Kopioi linkki</strong> dokumentin valikossa kopioi sen osoitteen. <strong>Jaa linkki</strong> avoimen dokumentin yläreunassa tekee saman, ja puhelimella se avaa puhelimen oman jakovalikon. Vastaanottajan täytyy kirjautua sisään, ja hänellä täytyy jo olla pääsy dokumenttiin."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Aloittamaton tutkimuspyyntösi on yksityinen. Julkaiseminen osoitteessa research.deepwater.live on oletuksena pois käytöstä; sen käyttöönotto tekee valmiista raportista julkisen.",
         "Raportin yksityiskohtaisuusvalinta Väitöskirja tarkoittaa kattavia lukuja, laajempaa kirjoittamista ja näytön tarkastelua. Se voi kestää kauemmin, eikä pituus ole kiinteä. Tutkimuksen syvyys valitaan erikseen. Vain yhteenveto ohittaa loppuraportin, myös väitöskirjan. Anna DeepWaterin valita palauttaa molemmat yksityiskohtaisuusasetukset suunnittelijalle."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Jaa dokumentti tai tiedosto henkilölle, jolla ei ole Nessie-tiliä. Voit jakaa tiimin tai projektin dokumentin, jota voit avata ja muokata, tai oman dokumentin kohdasta <strong>Omat dokumentit</strong>, jos tiimisi sallii jakamisen linkillä. Arkaluonteisia dokumentteja ja agentille yksityisiä dokumentteja ei voi jakaa näin."
+      ],
+      "steps": [
+        "Avaa dokumentin valikko kohdassa <strong>Dokumentit</strong> ja valitse <strong>Jakaminen…</strong>.",
+        "Ota käyttöön <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
+        "Paina <strong>Kopioi</strong> ja lähetä linkki. Vastaanottaja näkee esikatselun tai latauksen tiedostotyypistä riippuen.",
+        "Jos haluat, että linkki lakkaa toimimasta, palaa kohtaan <strong>Jakaminen…</strong> ja poista käytöstä <strong>Kuka tahansa linkin kanssa voi katsella</strong>. Kuka tahansa, jolla linkki jo on, ei voi enää avata sitä."
+      ],
+      "after": [
+        "Organisaation omistaja tai ylläpitäjä voi avata kohdan <strong>Tietoturva</strong> › <strong>Dokumenttien jakaminen</strong> ja säätää, onko linkillä jakaminen sallittua, sekä käyttää <strong>Lopeta jakaminen</strong> -toimintoa valitun tiimin linkille."
+      ],
+      "title": "Dokumentin jakaminen linkillä"
     }
   },
   "figures": {

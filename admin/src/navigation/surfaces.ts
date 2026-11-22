@@ -459,19 +459,16 @@ export const SURFACES: Surface[] = [
 // have no section, no depth and no Back. The totality gate reads this list
 // rather than keeping its own copy.
 //
-// The document window is outside for the same structural reason the others
-// are, not as an exemption: it is a whole OS window holding one document, so
-// there is no stack to push onto, no tab bar to light and nowhere for a Back
-// to return to. Its in-shell twin — the same document opened into the pane —
-// is the Knowledge row below, and that one is fully classified. A browser
-// popped out of a conversation is the same kind of window: one live browser
-// above the others, whose in-shell twin is the conversation's Browser column.
+// Standalone document and browser windows have in-shell equivalents in
+// Knowledge and in a conversation's Browser column. Shared links open
+// directly as recipient pages.
 export const OUTSIDE_STACK_PATHS = [
   '/team-archived',
   '/bootstrap',
   '/browser-window/:sessionId',
   '/documents/:spaceId/:pageId',
   '/newsletter/unsubscribe/:token',
+  '/shared/:token',
   '/newsletter/subscribe/:formId',
   '/newsletter/subscribe/:formId/:outcome',
   '/contact/:formId',

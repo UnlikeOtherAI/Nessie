@@ -220,7 +220,8 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/site-agent/pilot' && method === 'GET') return json({ enabled: false, canTeach: false })
     // A company signature the composer draws under the body: on for the team mailbox, off for the rest.
     if (pathname === '/api/email-signature' && method === 'GET') return json({
-      template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\n{EMAIL}', updatedAt: null },
+      template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\n{EMAIL}', design: null, applyToAll: false, updatedAt: null },
+      coverage: { addresses: 3, signing: 1 },
       fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }], canManage: false,
     })
     if (method === 'GET' && ['comms%3Agmail-1', 'mailbox%3Amailbox-1', 'mailbox%3Amailbox-2']

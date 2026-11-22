@@ -96,14 +96,19 @@
   "email": {
     "title": "Eine E-Mail schreiben",
     "text": [
-      "Jede E-Mail, die Sie schreiben oder prüfen, öffnet sich im selben Editor: eine neue E-Mail, <strong>Mit KI entwerfen</strong>, die <strong>Outbox</strong>, ein Outreach-Stapel und Mail. Er zeigt Absender und Empfänger, den Betreff, die Nachricht und die Signatur, mit der sie endet."
+      "Verwenden Sie <strong>Einfügen</strong> in <strong>Kunden</strong> › <strong>Neue E-Mail</strong>, einen E-Mail-Entwurf im <strong>Postausgang</strong>, eine E-Mail, die mit <strong>Mit KI entwerfen</strong> geöffnet wurde, oder wenn Sie in <strong>Mail</strong> aus einem verbundenen Postfach schreiben. Gmail-Entwürfe verwenden reinen Text."
     ],
     "steps": [
-      "Schreiben Sie die Nachricht. Die Werkzeugleiste fügt Fett, Kursiv, Überschriften, Listen, Zitate und Links hinzu, und die E-Mail kommt formatiert an. Ein Gmail-Konto sendet reinen Text, deshalb hat sein Editor keine Werkzeugleiste.",
-      "Prüfen Sie die Signatur unter der Nachricht. Es ist die Firmensignatur mit Ihren Angaben, genau so, wie sie gesendet wird. In Mail lässt der Schalter darüber sie bei einer E-Mail weg."
+      "Schreiben Sie die Nachricht. Die Werkzeugleiste bietet Fett, Kursiv, Überschriften, Listen, Zitate und Links.",
+      "Für ein Bild wählen Sie <strong>Einfügen</strong> › <strong>Bild</strong> und dann <strong>Dieser Computer</strong> oder <strong>Dokumente</strong>. Wählen Sie das eingefügte Bild aus, um <strong>Link hinzufügen</strong> oder <strong>Bild beschreiben</strong> zu verwenden.",
+      "Für ein Video wählen Sie <strong>Einfügen</strong> › <strong>Video</strong> und dann <strong>Link einfügen</strong> oder <strong>Dokumente</strong>. Kann Nessie kein Standbild erzeugen, wählen Sie ein Bild. Die empfangende Person drückt auf die Wiedergabetaste des Bildes, um das Video zu öffnen.",
+      "Für ein Dokument wählen Sie <strong>Einfügen</strong> › <strong>Dokument</strong> und suchen es unter <strong>Dokumente</strong> aus. Die E-Mail zeigt eine Karte, die die empfangende Person öffnen kann.",
+      "Prüfen Sie die Firmensignatur unter der Nachricht. In <strong>Mail</strong> legen Sie mit <strong>Firmensignatur</strong> fest, ob sie in dieser E-Mail erscheint."
     ],
     "after": [
-      "Ein Inhaber oder Admin der Organisation schreibt die Firmensignatur, auch mit Bild, unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> › <strong>Firmensignatur</strong> und schaltet <strong>Firmensignatur verwenden</strong> für jede Adresse ein. Ihre eigenen Angaben tragen Sie unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein."
+      "Wenn der Entwurf angibt, dass das Senden ein Dokument oder Video aus <strong>Dokumente</strong> teilt, erstellt das Senden oder Planen einen Link, den jede Person öffnen kann. Damit dieser Link nicht mehr funktioniert, öffnen Sie <publicDocument>die Teilen-Einstellungen des Dokuments</publicDocument> und schalten <strong>Alle mit dem Link können das Dokument ansehen</strong> aus.",
+      "Ein Inhaber oder Admin der Organisation richtet die Fußzeile unter <strong>Verwaltung</strong> › <strong>E-Mail-Adressen</strong> › <strong>Firmensignatur</strong> ein. Beginnen Sie mit einem Design oder verwenden Sie <strong>Design ändern</strong>, dann wählen Sie Layout, Logo, Akzentfarbe, Trennlinie, verlinktes Banner und Kleingedrucktes. Wählen Sie in den Signaturangaben ein Bild aus, um <strong>Link hinzufügen</strong> oder <strong>Bild beschreiben</strong> zu verwenden. Schalten Sie <strong>Für alle E-Mail-Adressen verwenden</strong> ein, damit sie zur Firmenvorgabe wird. Jede Adresse kann unter <strong>Firmensignatur verwenden</strong> eine eigene Wahl treffen.",
+      "Tragen Sie Ihre eigenen Signaturangaben unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein."
     ]
   },
   "translate": {

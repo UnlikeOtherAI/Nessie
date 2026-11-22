@@ -1,3 +1,4 @@
+import { EMAIL_REVIEW_MEDIA_GUIDANCE } from './builtin-email-media-guidance.js'
 import {
   CLIENTS_MESSAGE_PREPARE_TOOL_ID,
   CLIENTS_MESSAGE_REVISE_TOOL_ID,
@@ -86,7 +87,7 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + `${OUTBOX_LIMITS.smsBodyCharacters} characters. \`sendAt\` only suggests a time. A message to an address `
       + 'the request already holds is not added twice. Returns the request id and what was added, left out as a '
       + 'duplicate, or refused and why. The conversation gets a card saying the messages wait in the Outbox, '
-      + 'so do not announce that again.',
+      + 'so do not announce that again.' + EMAIL_REVIEW_MEDIA_GUIDANCE,
     id: CLIENTS_MESSAGE_PREPARE_TOOL_ID,
     label: 'Prepare Client Messages',
     parameters: {
@@ -113,7 +114,8 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Rewrite messages a person sent back to you from the Outbox with a note. Read them first with '
       + '`clients_outbox_read`: each has its id, its words as they stand — including the person’s own edits — and '
       + 'the note saying what to change. Give each one’s `itemId` and the new `body` (and `subject` for email); '
-      + 'it returns to the person’s To review marked rewritten, beside their note. Nothing is sent.',
+      + 'it returns to the person’s To review marked rewritten, beside their note. Nothing is sent.'
+      + EMAIL_REVIEW_MEDIA_GUIDANCE,
     id: CLIENTS_MESSAGE_REVISE_TOOL_ID,
     label: 'Rewrite Client Messages',
     parameters: {

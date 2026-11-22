@@ -77,6 +77,7 @@ test('no bare vh unit remains in the nine overlay panels', () => {
   const overlayFiles = [
     '../src/components/shared/Dialog.tsx',
     '../src/components/shared/AttachmentViewer.tsx',
+    '../src/components/shared/ImagePdfPreview.tsx',
     '../src/components/features/channels/ThoughtProcessDialog.tsx',
     '../src/components/features/billing/UoaBillingCancellationDialog.tsx',
     '../src/components/features/triggers/TriggerEditorDialog.tsx',
@@ -89,7 +90,7 @@ test('no bare vh unit remains in the nine overlay panels', () => {
     const matches = text.match(/(?<!d)\bvh\b/g) ?? []
     assert.equal(matches.length, 0, `${file} still has a bare vh unit`)
   }
-  // Dialog.tsx and AttachmentViewer.tsx each account for more than one of
+  // Dialog.tsx and the attachment viewer with its image/PDF body account for more than one of
   // the plan's nine — assert the total lands on at least nine dvh conversions
   // across the group (Dialog xl, AttachmentViewer x3, ThoughtProcessDialog,
   // UoaBillingCancellationDialog, TriggerEditorDialog). The DeepWater launcher

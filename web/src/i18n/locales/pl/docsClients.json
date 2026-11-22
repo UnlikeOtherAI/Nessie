@@ -96,14 +96,19 @@
   "email": {
     "title": "Napisz e-mail",
     "text": [
-      "Każdy e-mail, który piszesz lub sprawdzasz, otwiera się w tym samym edytorze: nowy e-mail, <strong>Napisz szkic z AI</strong>, <strong>Skrzynka wychodząca</strong>, partia wysyłkowa i Poczta. Pokazuje nadawcę i odbiorcę, temat, wiadomość i podpis, którym się kończy."
+      "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Poczcie</strong> z podłączonej skrzynki. Szkice Gmaila używają zwykłego tekstu."
     ],
     "steps": [
-      "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki, a e-mail dociera sformatowany. Konto Gmail wysyła zwykły tekst, więc jego edytor nie ma paska narzędzi.",
-      "Sprawdź podpis pod wiadomością. To podpis firmowy z twoimi danymi, dokładnie taki, jaki zostanie wysłany. W Poczcie przełącznik nad nim usuwa go z jednego e-maila."
+      "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki.",
+      "Aby dodać obraz, wybierz <strong>Wstaw</strong> › <strong>Obraz</strong>, a potem <strong>Ten komputer</strong> lub <strong>Dokumenty</strong>. Zaznacz wstawiony obraz, aby użyć <strong>Dodaj link</strong> albo <strong>Opisz obraz</strong>.",
+      "Aby dodać wideo, wybierz <strong>Wstaw</strong> › <strong>Wideo</strong>, a potem <strong>Wklej link</strong> lub <strong>Dokumenty</strong>. Jeśli Nessie nie może pobrać kadru, wybierz obraz. Odbiorca naciska przycisk odtwarzania na obrazie, aby otworzyć wideo.",
+      "Aby dodać dokument, wybierz <strong>Wstaw</strong> › <strong>Dokument</strong> i wskaż go w <strong>Dokumentach</strong>. E-mail pokazuje kartę, którą odbiorca może otworzyć.",
+      "Sprawdź podpis firmowy pod wiadomością. W <strong>Poczcie</strong> użyj <strong>Podpis firmowy</strong>, aby zmienić, czy pojawi się w tym e-mailu."
     ],
     "after": [
-      "Właściciel lub administrator organizacji pisze podpis firmowy, także z obrazkiem, w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpis firmowy</strong> i włącza <strong>Używaj podpisu firmowego</strong> dla każdego adresu. Swoje dane uzupełniasz w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>."
+      "Jeśli szkic mówi, że wysłanie udostępni dokument lub wideo z <strong>Dokumentów</strong>, wysłanie lub zaplanowanie utworzy link, który może otworzyć każdy. Aby go wyłączyć, otwórz <publicDocument>ustawienia udostępniania dokumentu</publicDocument> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>.",
+      "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpis firmowy</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
+      "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

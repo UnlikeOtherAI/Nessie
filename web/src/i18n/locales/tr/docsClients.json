@@ -96,14 +96,19 @@
   "email": {
     "title": "E-posta yazma",
     "text": [
-      "Yazdığınız ya da kontrol ettiğiniz her e-posta aynı düzenleyicide açılır: yeni e-posta, <strong>Yapay zekâ ile taslak yaz</strong>, <strong>Outbox</strong>, toplu iletişim grubu ve Posta. Gönderen ve alıcıyı, konuyu, mesajı ve sonundaki imzayı gösterir."
+      "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Posta</strong> içinde yazarken kullanın. Gmail taslakları düz metin kullanır."
     ],
     "steps": [
-      "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler; e-posta biçimlendirilmiş olarak ulaşır. Gmail hesabı düz metin gönderir, bu yüzden düzenleyicisinde araç çubuğu yoktur.",
-      "Mesajın altındaki imzayı kontrol edin. Bilgilerinizle birlikte şirket imzasıdır, tam gönderileceği gibi görünür. Posta’da üstündeki anahtar onu tek bir e-postadan kaldırır."
+      "Mesajı yazın. Araç çubuğu kalın, italik, başlık, liste, alıntı ve bağlantı ekler.",
+      "Bir resim için <strong>Ekle</strong> › <strong>Resim</strong> seçin, ardından <strong>Bu bilgisayar</strong> ya da <strong>Belgeler</strong> seçeneğini belirleyin. Eklenen resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın.",
+      "Bir video için <strong>Ekle</strong> › <strong>Video</strong> seçin, ardından <strong>Bağlantı yapıştır</strong> ya da <strong>Belgeler</strong> seçeneğini belirleyin. Nessie bir kare görüntü alamazsa bir resim seçin. Alıcı, videoyu açmak için resimdeki oynat düğmesine basar.",
+      "Bir belge için <strong>Ekle</strong> › <strong>Belge</strong> seçin ve <strong>Belgeler</strong> içinden belgeyi seçin. E-posta, alıcının açabileceği bir kart gösterir.",
+      "Mesajın altındaki şirket imzasını kontrol edin. <strong>Posta</strong> içinde, bu e-postada imzanın görünüp görünmeyeceğini değiştirmek için <strong>Şirket imzası</strong> seçeneğini kullanın."
     ],
     "after": [
-      "Kuruluşun sahibi ya da yöneticisi şirket imzasını, görsel dahil, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>Şirket imzası</strong> bölümünde yazar ve her adres için <strong>Şirket imzasını kullan</strong> seçeneğini açar. Kendi bilgilerinizi <strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde doldurursunuz."
+      "Taslakta, gönderimin <strong>Belgeler</strong> içinden bir belgeyi ya da videoyu paylaşacağı yazıyorsa, gönderme ya da planlama herkesin açabileceği bir bağlantı oluşturur. Bu bağlantıyı kaldırmak için <publicDocument>belgenin paylaşım denetimlerini</publicDocument> açın ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın.",
+      "Kuruluşun sahibi ya da yöneticisi, alt bilgiyi <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>Şirket imzası</strong> bölümünde ayarlar. Bir tasarımla başlayın ya da <strong>Tasarımı değiştir</strong> seçeneğini kullanın; ardından düzeni, logoyu, vurgu rengini, ayırıcıyı, bağlantılı afişi ve küçük yazıyı seçin. İmza ayrıntılarında bir resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın. Şirket varsayılanı yapmak için <strong>Tüm e-posta adreslerinde kullan</strong> seçeneğini açın. Her adres, <strong>Şirket imzasını kullan</strong> altında kendi seçimini yapabilir.",
+      "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun."
     ]
   },
   "translate": {

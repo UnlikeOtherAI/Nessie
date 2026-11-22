@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { pageLink } from '../../../lib/document-link'
 import { DocumentLinkShareError, shareDocumentLink } from '../../../lib/share-document-link'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import type { KnowledgePageKind } from '../../../facades/knowledge/hooks'
 
-export type ShareableDocument = { id: string; spaceId: string; title: string }
+export type ShareableDocument = {
+  id: string; spaceId: string; title: string; kind?: KnowledgePageKind; sharedByLink?: boolean
+}
 
 export const useDocumentLinkShare = (document?: ShareableDocument): {
   action?: PageHeaderAction; message: string | null
@@ -25,7 +28,8 @@ export const useDocumentLinkShare = (document?: ShareableDocument): {
   return {
     message,
     action: document ? {
-      id: 'share-document-link', icon: 'share', label: t('shareLink'), title: t('shareLinkHint'), priority: 90, disabled: pending,
+      id: 'share-document-link', icon: 'lock', label: t('publicLinks.internalLink'), title: t('shareLinkHint'),
+      priority: 90, disabled: pending,
       onSelect: () => {
         const target = document
         const stillCurrent = (): boolean => current.current === key

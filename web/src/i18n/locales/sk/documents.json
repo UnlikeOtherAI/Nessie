@@ -162,7 +162,7 @@
     "links": {
       "title": "Pošlite odkaz",
       "text": [
-        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Odkaz nikdy nedáva prístup: dokument môžu otvoriť iba ľudia, ktorí ho už vidia."
+        "<strong>Kopírovať odkaz</strong> v ponuke dokumentu skopíruje jeho adresu. <strong>Zdieľať odkaz</strong> hore v otvorenom dokumente robí to isté a na telefóne otvorí zdieľací panel telefónu. Príjemca sa musí prihlásiť a už mať prístup."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Nespustené zadanie je súkromné. Publikovanie na research.deepwater.live je predvolene vypnuté; po zapnutí bude hotová správa verejná.",
         "V podrobnosti správy voľba Dizertácia vyberie vyčerpávajúce kapitoly s rozsiahlejším spracovaním a kontrolou podkladov. Môže trvať dlhšie a nemá pevnú dĺžku. Hĺbka výskumu zostáva nezávislá. Iba súhrn vynechá záverečnú správu vrátane dizertácie. Nechať vybrať DeepWater vráti obe nastavenia podrobnosti plánovaču."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Zdieľajte dokument alebo súbor s človekom, ktorý nemá účet Nessie. Môžete zdieľať dokument tímu alebo projektu, ktorý môžete otvoriť a upravovať, alebo dokument, ktorý vlastníte v <strong>Moje dokumenty</strong>, ak váš tím zdieľanie odkazom povoľuje. Citlivé dokumenty a dokumenty súkromné pre agenta sa takto zdieľať nedajú."
+      ],
+      "steps": [
+        "Otvorte ponuku dokumentu v <strong>Dokumenty</strong> a zvoľte <strong>Zdieľanie…</strong>.",
+        "Zapnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>.",
+        "Stlačte <strong>Kopírovať</strong> a odošlite odkaz. Príjemca uvidí náhľad alebo sťahovanie podľa typu súboru.",
+        "Ak chcete, aby sa rovnaký odkaz prestal otvárať, vráťte sa do <strong>Zdieľanie…</strong> a vypnite <strong>Ktokoľvek s odkazom môže zobraziť</strong>. Kto už odkaz má, nemôže ho už otvoriť."
+      ],
+      "after": [
+        "Vlastník alebo správca organizácie môže otvoriť <strong>Zabezpečenie</strong> › <strong>Zdieľanie dokumentov</strong>, kde určí, či je zdieľanie odkazom povolené, a vo vybranom tíme môže pri odkaze použiť <strong>Zastaviť zdieľanie</strong>."
+      ],
+      "title": "Zdieľanie dokumentu odkazom"
     }
   },
   "figures": {

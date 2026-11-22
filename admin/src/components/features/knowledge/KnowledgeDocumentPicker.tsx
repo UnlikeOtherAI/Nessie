@@ -11,9 +11,10 @@ import { useSharedWithMe, useKnowledgeRoot, virtualRows } from '../../../facades
 
 /** Documents remains the owner of source files and result folders. */
 export const KnowledgeDocumentPicker = ({
-  label, mode, onSelect, selectedId, selectedSpaceId, disabled = false, spaceLabel,
+  filterPage, label, mode, onSelect, selectedId, selectedSpaceId, disabled = false, spaceLabel,
 }: {
   disabled?: boolean
+  filterPage?: (page: KnowledgePageRecord) => boolean
   label: string
   /** The space field's own label, where "<label> space" does not read well. */
   spaceLabel?: string
@@ -39,7 +40,8 @@ export const KnowledgeDocumentPicker = ({
   const sharedRows = mode === 'any' ? virtualRows(shared.data) : []
   const pages = useKnowledgePages(spaceId || undefined, sharedRoot)
   const options = (pages.data ?? []).filter((page) =>
-    page.spaceId === spaceId && (mode === 'any' ? true : mode === 'folder' ? page.kind === 'folder'
+    page.spaceId === spaceId && (!filterPage || filterPage(page))
+    && (mode === 'any' ? true : mode === 'folder' ? page.kind === 'folder'
       : mode === 'spreadsheet' ? page.kind === 'spreadsheet' : page.kind === 'file' || page.kind === 'spreadsheet'),
   )
   const optionTitle = (page: KnowledgePageRecord) => {

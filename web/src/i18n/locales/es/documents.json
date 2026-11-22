@@ -162,7 +162,7 @@
     "links": {
       "title": "Envía un enlace",
       "text": [
-        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. Un enlace nunca da acceso: solo pueden abrirlo las personas que ya pueden ver el documento."
+        "<strong>Copiar enlace</strong> en el menú de un documento copia su dirección. <strong>Compartir enlace</strong>, arriba de un documento abierto, hace lo mismo, y en un teléfono abre la hoja de compartir del propio teléfono. La persona destinataria necesita iniciar sesión y ya tener acceso."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Tu encargo sin iniciar es privado. La publicación en research.deepwater.live está desactivada por defecto; activarla hace público el informe terminado.",
         "En Detalle del informe, Disertación selecciona capítulos exhaustivos con una redacción más extensa y revisión de las pruebas. Puede tardar más y no tiene una extensión fija. La profundidad de investigación sigue siendo independiente. Solo resumen omite el informe final, incluso con Disertación. Dejar que DeepWater elija devuelve ambas opciones de detalle al planificador."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Comparte un documento o archivo con alguien que no tenga una cuenta de Nessie. Puedes compartir un documento de equipo o de proyecto que puedas abrir y editar, o un documento tuyo en <strong>Mis documentos</strong>, si tu equipo permite compartir por enlace. Los documentos sensibles y los documentos privados de un agente no se pueden compartir de esta manera."
+      ],
+      "steps": [
+        "Abre el menú del documento en <strong>Documentos</strong> y elige <strong>Compartir…</strong>.",
+        "Activa <strong>Cualquiera con el enlace puede ver el documento</strong>.",
+        "Pulsa <strong>Copiar</strong> y envía el enlace. La persona destinataria verá una vista previa o una descarga, según el tipo de archivo.",
+        "Para que el enlace deje de funcionar, vuelve a <strong>Compartir…</strong> y desactiva <strong>Cualquiera con el enlace puede ver el documento</strong>. Quien ya tenga el enlace ya no podrá abrirlo."
+      ],
+      "after": [
+        "Un propietario o administrador de la organización puede abrir <strong>Seguridad</strong> › <strong>Uso compartido de documentos</strong> para controlar si se permite compartir por enlace y usar <strong>Dejar de compartir</strong> en un enlace del equipo seleccionado."
+      ],
+      "title": "Compartir un documento por enlace"
     }
   },
   "figures": {

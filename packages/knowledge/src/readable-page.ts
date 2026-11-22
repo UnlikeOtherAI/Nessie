@@ -6,8 +6,8 @@ import type { KnowledgePageRecord, KnowledgePageVersionRecord, KnowledgeProvider
 type VersionDisclosure = Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
 
 /** Queries loading versions already use the same exact projection decision. */
-export const readableKnowledgePageFromVersions = <T extends KnowledgePageRecord>(
-  page: T, versions: readonly VersionDisclosure[], viewer: DisclosureViewer | null,
+export const projectReadableKnowledgePage = <T extends KnowledgePageRecord>(
+  page: T, allVersionsReadable: boolean, viewer: DisclosureViewer | null,
   publishedOnly = false,
 ): T | null => {
   if (viewer?.kind === 'denied') return null
@@ -15,10 +15,17 @@ export const readableKnowledgePageFromVersions = <T extends KnowledgePageRecord>
     if (!page.publishedVersion || (viewer && !canReadKnowledgePageVersion(page.publishedVersion, viewer))) return null
     return publishedPageProjection(page, true)
   }
-  if (versions.every(version => viewer === null || canReadKnowledgePageVersion(version, viewer))) return page
+  const latestReadable = !viewer || !page.latestVersion || canReadKnowledgePageVersion(page.latestVersion, viewer)
+  if (allVersionsReadable && latestReadable) return page
   if (!viewer || !page.publishedVersion || !canReadKnowledgePageVersion(page.publishedVersion, viewer)) return null
   return publishedPageProjection(page)
 }
+
+export const readableKnowledgePageFromVersions = <T extends KnowledgePageRecord>(
+  page: T, versions: readonly VersionDisclosure[], viewer: DisclosureViewer | null,
+  publishedOnly = false,
+): T | null => projectReadableKnowledgePage(page, versions.every(version =>
+  viewer === null || canReadKnowledgePageVersion(version, viewer)), viewer, publishedOnly)
 
 /** Unversioned metadata and mutation require every retained source. */
 export const allKnowledgePageVersionsReadable = async (

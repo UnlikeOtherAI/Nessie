@@ -96,14 +96,19 @@
   "email": {
     "title": "이메일 쓰기",
     "text": [
-      "작성하거나 검토하는 모든 이메일은 같은 편집기에서 열립니다. 새 이메일, <strong>AI로 초안 작성</strong>, <strong>아웃박스</strong>, 아웃리치 묶음, 메일 모두 그렇습니다. 보내는 사람과 받는 사람, 제목, 본문, 마지막에 붙는 서명이 보입니다."
+      "<strong>삽입</strong>은 <strong>Clients</strong> › <strong>새 이메일</strong>, <strong>아웃박스</strong>의 이메일 초안, <strong>AI로 초안 작성</strong>으로 연 이메일, 또는 연결된 메일박스의 <strong>메일</strong>에서 작성할 때 사용할 수 있습니다. Gmail 초안은 일반 텍스트를 사용합니다."
     ],
     "steps": [
-      "본문을 씁니다. 도구 모음으로 굵게, 기울임꼴, 제목, 목록, 인용, 링크를 넣을 수 있고 이메일은 그 서식대로 도착합니다. Gmail 계정은 일반 텍스트로 보내므로 편집기에 도구 모음이 없습니다.",
-      "본문 아래의 서명을 확인합니다. 내 정보가 들어간 회사 서명이 보내질 모습 그대로 보입니다. 메일에서는 위의 스위치로 한 통에서만 서명을 뺄 수 있습니다."
+      "본문을 씁니다. 도구 모음으로 굵게, 기울임꼴, 제목, 목록, 인용, 링크를 추가할 수 있습니다.",
+      "이미지를 넣으려면 <strong>삽입</strong> › <strong>이미지</strong>를 고른 다음 <strong>이 컴퓨터</strong> 또는 <strong>문서</strong>에서 선택합니다. 삽입한 이미지를 선택하면 <strong>링크 추가</strong>와 <strong>이미지 설명</strong>을 사용할 수 있습니다.",
+      "동영상을 넣으려면 <strong>삽입</strong> › <strong>동영상</strong>을 고른 다음 <strong>링크 붙여넣기</strong> 또는 <strong>문서</strong>를 선택합니다. Nessie가 정지 화면을 가져올 수 없으면 이미지를 고르세요. 받는 사람은 이미지의 재생 버튼을 눌러 동영상을 엽니다.",
+      "문서를 넣으려면 <strong>삽입</strong> › <strong>문서</strong>를 고른 다음 <strong>문서</strong>에서 선택합니다. 이메일에는 받는 사람이 열 수 있는 카드가 표시됩니다.",
+      "본문 아래의 회사 서명을 확인합니다. <strong>메일</strong>에서 <strong>회사 서명</strong>을 사용해 이 이메일에 서명이 표시될지 바꿀 수 있습니다."
     ],
     "after": [
-      "조직의 소유자나 관리자가 <strong>관리</strong> › <strong>이메일 주소</strong> › <strong>회사 서명</strong>에서 이미지를 포함한 회사 서명을 작성하고, 주소마다 <strong>회사 서명 사용</strong>을 켭니다. 내 정보는 <strong>내 설정</strong> › <strong>프로필</strong>에서 입력합니다."
+      "초안에 <strong>문서</strong>의 문서나 동영상을 공유한다고 나와 있다면, 보내거나 예약하는 순간 누구나 열 수 있는 링크가 만들어집니다. 그 링크를 끄려면 <publicDocument>문서의 공유 설정</publicDocument>을 열고 <strong>링크가 있는 모든 사람이 볼 수 있음</strong>을 끕니다.",
+      "조직의 소유자나 관리자는 <strong>관리</strong> › <strong>이메일 주소</strong> › <strong>회사 서명</strong>에서 바닥글을 설정합니다. 디자인에서 시작하거나 <strong>디자인 변경</strong>을 사용한 다음, 레이아웃, 로고, 강조색, 구분선, 링크가 걸린 배너, 작은 글씨를 고릅니다. 서명 세부 정보에서 이미지를 선택하면 <strong>링크 추가</strong>와 <strong>이미지 설명</strong>을 사용할 수 있습니다. <strong>모든 이메일 주소에 사용</strong>을 켜면 회사 기본 서명이 됩니다. 각 주소는 <strong>회사 서명 사용</strong>에서 따로 선택할 수 있습니다.",
+      "<strong>내 설정</strong> › <strong>프로필</strong>에서 내 서명 정보를 입력합니다."
     ]
   },
   "translate": {

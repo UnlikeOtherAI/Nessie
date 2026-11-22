@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import { join } from 'node:path'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { configureEmailTrigger, emailTriggerReplyConsent, prepareEmailTriggerReplyDispatch } from '@nessie/team-admin'
 import { parseInboundEmail } from '@nessie/agent-mail'
 import { EMAIL_TRIGGER_REPLY_PURPOSE, RunExecuteJobPayloadSchema,
@@ -14,6 +18,7 @@ import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
+import { fileServiceFor } from '../../src/run/file-service.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import type { DeepWaterHandoffGuard } from '../../src/run/deepwater-handoff-guard.js'
@@ -23,6 +28,18 @@ import { withSmtp } from './clients-email-smtp-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('canonical setup and trusted IMAP delivery drain each approved arrival alone and dispatch SMTP once', async t => {
   const f = await emailReplyFixture(t)
+  const oldStorage = process.env.NESSIE_STORAGE_LOCAL_PATH
+  const oldOrigin = process.env.NESSIE_ADMIN_PUBLIC_URL
+  const path = await mkdtemp(join(tmpdir(), 'nessie-trigger-rich-email-'))
+  process.env.NESSIE_STORAGE_LOCAL_PATH = path
+  process.env.NESSIE_ADMIN_PUBLIC_URL = 'https://work.example.test'
+  t.after(async () => {
+    if (oldStorage === undefined) delete process.env.NESSIE_STORAGE_LOCAL_PATH
+    else process.env.NESSIE_STORAGE_LOCAL_PATH = oldStorage
+    if (oldOrigin === undefined) delete process.env.NESSIE_ADMIN_PUBLIC_URL
+    else process.env.NESSIE_ADMIN_PUBLIC_URL = oldOrigin
+    await rm(path, { force: true, recursive: true })
+  })
   // Remove only the empty fixture template: the production writer below creates the actual tested watch.
   await f.prisma.agentTrigger.delete({ where: { id: f.trigger.id } })
   const configured = await configureEmailTrigger({ prisma: f.prisma, encryptionKeyRing: EMAIL_REPLY_TEST_KEY },
@@ -33,9 +50,29 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
   if (configured.kind !== 'trigger') throw new Error('Expected a real event watch')
   const id = configured.trigger.id
   const pending = await emailTriggerReplyConsent(f.prisma, f.actor, id,
-    { kind: 'request', input: { senderAccount: f.source.senderAccount } })
+    { kind: 'request', input: { senderAccount: f.source.senderAccount, projectId: f.project.id } })
   await emailTriggerReplyConsent(f.prisma, f.actor, id,
     { kind: 'approve', consentId: pending.requests[0]!.id, duration: '10m' })
+  const scope = { organizationId: f.org.id, teamId: f.team.id, projectId: f.project.id }
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4zxDwHwAFoAJPtrD2LgAAAABJRU5ErkJggg==',
+    'base64')
+  const { attachment } = await fileServiceFor(f.prisma).store({ ...scope, scope, mime: 'image/png',
+    filename: 'plan.png', uploaderId: f.owner.id, body: Readable.from([png]),
+    attribution: { actorType: 'user', actorId: f.owner.id, organizationId: f.org.id } })
+  const space = await f.prisma.knowledgeSpace.create({ data: { ...scope, visibility: 'project',
+    name: 'Project maps', createdBy: f.owner.id } })
+  const addPage = async (title: string, kind: 'file' | 'document', content: { body?: string; attachmentId?: string }) => {
+    const page = await f.prisma.knowledgePage.create({ data: { ...scope, title, kind, spaceId: space.id,
+      visibility: 'project', createdBy: f.owner.id } })
+    const published = await f.prisma.knowledgePageVersion.create({ data: { ...content, pageId: page.id,
+      versionNumber: 1, authorId: f.owner.id, authorType: 'user' } })
+    await f.prisma.knowledgePage.update({ where: { id: page.id },
+      data: { status: 'published', publishedVersionId: published.id } })
+    return page
+  }
+  await addPage('Mapa', 'file', { attachmentId: attachment.id })
+  const guide = await addPage('Horaires', 'document', { body: 'Les horaires du projet.' })
+  const token = Buffer.from(randomUUID().replaceAll('-', '').repeat(2), 'hex').toString('base64url')
   const busy = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id, status: 'running' } })
   await withEmailReplyImap(async imap => withSmtp(async (send, received) => {
     await f.prisma.$transaction(tx => dispatchMailboxArrival(tx, { organizationId: f.org.id,
@@ -103,10 +140,21 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
       assert.equal(denied.decision, 'deny')
       const read = await dispatchMailTool('mailbox_read', { connectionId: f.mailbox.id, uid }, builtin, '')
       assert.equal(read?.success, true, JSON.stringify(read))
-      const args = { text: `Project update ${uid}.`, message: { kind: 'mailbox', uid, uidValidity: 7, folder: 'INBOX' } }
+      const body = `Bonjour.\n\n![Mapa](/api/attachments/${attachment.id})\n\n[Horaires](/documents/${space.id}/${guide.id})`
+      const args = { text: count === 0 ? body : `Project update ${uid}.`,
+        message: { kind: 'mailbox', uid, uidValidity: 7, folder: 'INBOX' } }
       const admission = await authorizeToolExecution(f.prisma, payload.actorContext, context, 'email_trigger_reply',
         args, randomUUID(), auth, { deepWaterHandoffGuard: guard })
       assert.equal(admission.decision, 'allow', JSON.stringify(admission))
+      if (count === 0) {
+        const missing = await dispatchMailTool('email_trigger_reply', { ...args,
+          text: `![Nedostupná mapa](/api/attachments/${randomUUID()})` }, builtin, '')
+        assert.match(missing?.output ?? '', /Not sent.*Nedostupná mapa/u)
+        const unshared = await dispatchMailTool('email_trigger_reply', args, builtin, '')
+        assert.match(unshared?.output ?? '', /Not sent.*Horaires.*no active public link/u)
+        await f.prisma.documentPublicLink.create({ data: { organizationId: f.org.id, teamId: f.team.id,
+          pageId: guide.id, token, createdById: f.owner.id } })
+      }
       for (let retry = 0; retry < 2; retry++) {
         const reply = await dispatchMailTool('email_trigger_reply', args, builtin, '')
         assert.equal(reply?.success, true, JSON.stringify(reply))
@@ -120,6 +168,10 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
       assert.deepEqual(reply.toAddresses, [f.correspondent.address])
       assert.equal(reply.fromAddress, f.mailbox.address)
       assert.equal(reply.inReplyTo, `original-${uids[index]}@example.test`)
+      if (index === 0) {
+        assert.ok(reply.htmlBody?.includes(token))
+        assert.match(received[index]!, /Content-ID: <img-[a-f0-9-]+@nessie>/u)
+      }
     }
     await f.prisma.run.update({ where: { id: previous }, data: { status: 'completed' } })
     const chatRunId = await drainPendingThreadMessages(f.prisma, { agentId: f.agent.id, threadId: f.thread.id })

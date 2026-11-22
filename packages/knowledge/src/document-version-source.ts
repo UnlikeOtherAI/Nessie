@@ -8,14 +8,15 @@ import { TaskSetSourceError } from './task-set-records.js'
 
 import type { TaskSetKnowledgeAccess, TaskSetResolvedSource } from './task-set-access.js'
 
-/** Exact-version content read: current home/share entitlement AND that retained version's basis. */
-export const resolveKnowledgeFileVersionSource = async (
+const readKnowledgeFileVersion = async (
   access: TaskSetKnowledgeAccess, source: Pick<TaskSetSource, 'pageId' | 'versionId'>,
-  options: { requireSpaceRead?: boolean } = {},
-): Promise<TaskSetResolvedSource & { retainedBasisScopes: TaskSetDisclosure['basisScopes']; savedAt: string; native: boolean }> => {
+  options: { requireSpaceRead?: boolean; humanFileTeamId?: string },
+) => {
   const { prisma, organizationId, viewer } = access
   const page = await prisma.knowledgePage.findFirst({
-    where: { id: source.pageId, organizationId, deletedAt: null },
+    where: { id: source.pageId, organizationId, deletedAt: null,
+      ...(options.humanFileTeamId ? { kind: 'file', teamId: options.humanFileTeamId, privateToAgentId: null } : {}),
+    },
     select: {
       id: true, kind: true, status: true, deletedAt: true, sensitivityTier: true, privateToAgentId: true,
       projectId: true, space: { include: spaceInclude },
@@ -39,13 +40,28 @@ export const resolveKnowledgeFileVersionSource = async (
   if (!canReadKnowledgePageVersion(version, access.disclosureViewer)) {
     throw new TaskSetSourceError('authorization_lost', 'The pinned source version is not accessible.')
   }
+  return { page, space, version, attachmentId: version.attachmentId }
+}
+
+/** Download the exact human-readable file version within the selected team. */
+export const readKnowledgeFileVersionAttachment = async (
+  access: TaskSetKnowledgeAccess & { actorType: 'user' }, source: Pick<TaskSetSource, 'pageId' | 'versionId'>,
+  teamId: string,
+): Promise<string> => (await readKnowledgeFileVersion(access, source, { humanFileTeamId: teamId })).attachmentId
+
+/** Exact-version content read and the retained provenance needed to publish a derived source. */
+export const resolveKnowledgeFileVersionSource = async (
+  access: TaskSetKnowledgeAccess, source: Pick<TaskSetSource, 'pageId' | 'versionId'>,
+  options: { requireSpaceRead?: boolean } = {},
+): Promise<TaskSetResolvedSource & { retainedBasisScopes: TaskSetDisclosure['basisScopes']; savedAt: string; native: boolean }> => {
+  const { page, space, version, attachmentId } = await readKnowledgeFileVersion(access, source, options)
   const home = space.ownerAgentId ? { scopeType: 'agent', scopeId: space.ownerAgentId }
     : scopeForVisibility({ ...space, visibility: space.visibility ?? 'project' })
   if (home.scopeType === UNKNOWN_SOURCE_SCOPE_TYPE) {
     throw new TaskSetSourceError('unclassified_input', 'The source home has no disclosure scope.')
   }
   return {
-    attachmentId: version.attachmentId,
+    attachmentId,
     retainedBasisScopes: version.basisScopes, savedAt: version.createdAt, native: page.kind === 'spreadsheet',
     disclosure: {
       classified: true,

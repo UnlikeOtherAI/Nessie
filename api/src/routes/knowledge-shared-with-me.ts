@@ -165,6 +165,7 @@ export const registerKnowledgeSharedWithMeRoutes = (
         createdBy: record.createdBy,
         createdAt: record.createdAt,
         updatedAt: record.updatedAt,
+        sharedByLink: record.sharedByLink === true,
         indexing: indexing.get(record.id) ?? { state: 'not_applicable' },
         home: {
           spaceId: space.id,

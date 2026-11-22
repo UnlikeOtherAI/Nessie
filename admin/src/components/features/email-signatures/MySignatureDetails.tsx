@@ -28,6 +28,8 @@ export const MySignatureDetails = () => {
       <SettingsRow layout="stacked" title={t('mine.previewTitle')}>
         <SignaturePreview
           bodyMarkdown={template}
+          design={overview.data?.template.design}
+          images={overview.data?.images}
           identity={{
             fullName: me.auth.providerType === 'uoa' ? '' : me.user.displayName ?? '',
             email: me.user.email ?? '',

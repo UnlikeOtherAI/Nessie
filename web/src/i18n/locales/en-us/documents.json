@@ -162,7 +162,22 @@
     "links": {
       "title": "Send a link",
       "text": [
-        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. A link never gives access: only people who can already see the document can open it."
+        "<strong>Copy link</strong> in a document’s menu copies its address. <strong>Share link</strong> at the top of an open document does the same, and on a phone it opens the phone’s own share sheet. The recipient needs to sign in and already have access."
+      ]
+    },
+    "publicLinks": {
+      "title": "Share a document by link",
+      "text": [
+        "Share a document or file with someone who does not have a Nessie account. You can share a team or project document you can open and edit, or a document you own in <strong>My Documents</strong>, if your team allows sharing by link. Sensitive documents and documents private to an agent cannot be shared this way."
+      ],
+      "steps": [
+        "Open the document’s menu in <strong>Documents</strong> and choose <strong>Sharing…</strong>.",
+        "Turn on <strong>Anyone with the link can view</strong>.",
+        "Press <strong>Copy</strong> and send the link. The recipient sees a preview or a download, depending on the file type.",
+        "To stop the link working, return to <strong>Sharing…</strong> and turn off <strong>Anyone with the link can view</strong>. Anyone who already has the link can no longer open it."
+      ],
+      "after": [
+        "An organization owner or admin can open <strong>Security</strong> › <strong>Document sharing</strong> to control whether sharing by link is allowed and use <strong>Stop sharing</strong> on a link in the selected team."
       ]
     },
     "organise": {

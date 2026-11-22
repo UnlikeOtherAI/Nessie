@@ -1,5 +1,6 @@
 import { captureMailboxAuthorizerOrigin, type MailboxAuthorityDeps } from '../../control/agent-email/original-authority.js'
 import { loadRunEmailAttachments } from '../pa-tools/email-attachments.js'
+import { agentEmailMedia, emailMediaRefusal, hostedEmailMediaContext } from '../pa-tools/email-body-media.js'
 import { outboundFileManifest } from '../../control/agent-email/outbound-attachments.js'
 import type { FileService } from '@nessie/runtime'
 import { resolveEmailApprover } from './email-approver.js'
@@ -78,11 +79,16 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   const attachments = await loadRunEmailAttachments({ prisma, channel: { ...context.channel,
     organizationId: parseOrganizationId(context.channel.organizationId) },
     actorContext: actor, consumedSources: context.consumedSources }, originalArgs.attachmentIds, files)
+  const media = agentEmailMedia(hostedEmailMediaContext(prisma, context, actor, messageId), 'send', files)
+  await media.prepare(originalArgs.text)
   if (recipients.source) recordEmailSourceReceipt(context.consumedSources, recipients.source)
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((entry) => entry.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
   const signed = await signHostedEmailDraft(prisma, { organizationId: context.channel.organizationId,
-    agentId: context.agent.id, mailbox, text: originalArgs.text })
+    agentId: context.agent.id, mailbox, text: originalArgs.text,
+    teamId: context.channel.owningTeamId ?? context.channel.teamId,
+    mediaAuthority: media.mediaAuthority, documentLinks: media.documentLinks })
+    .catch((error: unknown) => emailMediaRefusal(error, 'send'))
   return capability({ sendKey: `${context.run.id}:${toolCallId}`, args: FrozenHostedEmailArgsSchema.parse({
     to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, ...signed,
     ...(originalArgs.attachmentIds ? { attachmentIds: originalArgs.attachmentIds } : {}),

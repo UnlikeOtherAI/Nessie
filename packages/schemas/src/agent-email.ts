@@ -139,6 +139,8 @@ export const EmailDraftPreviewSchema = z.object({
   text: z.string(),
   /** Bounded authorized file descriptors; absent on older attachment-free previews. */
   attachments: z.array(CommsMessageAttachmentSchema).max(MESSAGE_ATTACHMENT_LIMIT).optional(),
+  /** Authorized draft HTML with inline MIME pictures mapped to browser-readable URLs. */
+  html: z.string().optional(),
   replyReference: z.object({ occurredAt: z.string().datetime(), coveredCount: z.number().int().positive() }).optional(),
   coveredEmails: z.array(z.object({ id: z.string().uuid(), conversationId: z.string().uuid(), subject: z.string(),
     occurredAt: z.string().datetime(), replyTarget: z.boolean() })).optional(),

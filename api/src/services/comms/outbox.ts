@@ -1,3 +1,7 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
+import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
+import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
@@ -6,12 +10,16 @@ import {
   OutboxError,
   outboxItemPeople,
   outboxItemView,
+  outboxMessageFor,
+  requireOutboxRevision,
+  requireOutboxStatus,
   outboxSendableEndpoints,
   outboxSenderIdFor,
   scheduleOutboxItem,
   sendOutboxClaim,
   settleOutboxSend,
   type CommsSmsRuntime,
+  type ConnectedMailDeps,
   type OutboxItemRow,
   type OutboxPersonNames,
   type OutboxScope,
@@ -30,7 +38,15 @@ import { humanSmsPrepaid } from './sms-send.js'
  */
 
 export type OutboxDeps = Pick<RouteDeps, 'authSecret' | 'encryptionKeyRing' | 'fileService' | 'personDisplays'
-  | 'prisma' | 'uoaAssuranceResolver' | 'uoaIdentityDirectory'> & { sms: CommsSmsRuntime | null }
+  | 'prisma' | 'uoaAssuranceResolver' | 'uoaIdentityDirectory'> & {
+  sms: CommsSmsRuntime | null
+  publicAssetUrl?: string | null
+  sendMailbox?: ConnectedMailDeps['sendMailbox']
+  emailDocumentLinks?: Pick<EmailDocumentLinks, 'findActive' | 'describe'>
+    & Partial<Pick<EmailDocumentLinks, 'ensureForPerson'>>
+}
+
+type OutboxViewDeps = Pick<OutboxDeps, 'personDisplays' | 'prisma'>
 
 /** Names are display data from the people directory; one it cannot give is shown as nobody in particular. */
 const personNames = async (
@@ -48,7 +64,7 @@ const personNames = async (
 }
 
 export const outboxItemViews = async (
-  deps: Pick<OutboxDeps, 'personDisplays' | 'prisma'>, actor: AuthorizedActionContext, scope: OutboxScope,
+  deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   rows: readonly OutboxItemRow[],
 ): Promise<OutboxItem[]> => {
   const [sendable, answerable, names] = await Promise.all([
@@ -60,7 +76,7 @@ export const outboxItemViews = async (
 }
 
 export const readOutboxItem = async (
-  deps: Pick<OutboxDeps, 'personDisplays' | 'prisma'>, actor: AuthorizedActionContext, scope: OutboxScope,
+  deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope,
   id: string,
 ): Promise<OutboxItem> =>
   (await outboxItemViews(deps, actor, scope, [await loadOutboxItem(deps.prisma, scope, id)]))[0]!
@@ -80,23 +96,45 @@ const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, s
  * message that did not leave comes back to To review with the reason, and the
  * answer is a refusal naming it.
  */
+const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,
+  id: string, input: OutboxItemUpdate, person?: EmailMediaPerson): Promise<void> => {
+  const row = await loadOutboxItem(deps.prisma, scope, id)
+  requireOutboxStatus(row, ['to_review', 'scheduled'])
+  requireOutboxRevision(row, input.expectedRevision)
+  await requireSender(deps, actor, scope, row, input.message)
+  if (row.channel !== 'email') return
+  if (!(await outboxAnswerableItems(deps.prisma, scope, [id])).has(id)) {
+    throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'You cannot change this message')
+  }
+  await prepareActorEmailMedia(deps, actor, outboxMessageFor('email', input.message).body, person)
+    .catch((error: unknown) => {
+      if (!(error instanceof EmailMediaError)) throw error
+      throw new OutboxError('OUTBOX_SEND_FAILED', error.message, { failure: 'media', refusals: error.refusals })
+    })
+}
+
 export const sendOutboxItemNow = async (
-  deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemUpdate,
+  deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string,
+  input: OutboxItemUpdate, person?: EmailMediaPerson,
 ): Promise<OutboxItem> => {
-  await requireSender(deps, actor, scope, await loadOutboxItem(deps.prisma, scope, id), input.message)
+  await admitOutboxSend(deps, actor, scope, id, input, person)
   const claim = await deps.prisma.$transaction((tx) => claimOutboxItemForSend(tx, scope, id, input))
   const authorize = () => maySendFromCommsEndpoint(deps.prisma, actor, { id: claim.endpointId, teamId: claim.teamId },
     deps.uoaIdentityDirectory)
   const answer = await sendOutboxClaim(deps.prisma, claim, {
     authorize,
     email: deps.authSecret ? { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
-      threadTokenSecret: deps.authSecret } : null,
+      threadTokenSecret: deps.authSecret,
+      sendMailbox: deps.sendMailbox,
+      emailDocumentLinks: deps.emailDocumentLinks ?? createApiEmailDocumentLinks(),
+      emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actor, scope.teamId) } : null,
     sms: deps.sms ? { runtime: deps.sms, prepaid: () => humanSmsPrepaid(deps.prisma, deps.sms!, actor, claim.teamId,
       deps.uoaAssuranceResolver).catch(() => null) } : null,
   })
   const settled = await settleOutboxSend(deps.prisma, claim, answer)
   if (settled.status === 'to_review' || settled.status === 'scheduled') {
-    throw new OutboxError('OUTBOX_SEND_FAILED', 'The message was not sent', { failure: settled.failure })
+    throw new OutboxError('OUTBOX_SEND_FAILED', 'The message was not sent', { failure: settled.failure,
+      ...(answer.kind === 'refused' && answer.refusals ? { refusals: answer.refusals } : {}) })
   }
   return readOutboxItem(deps, actor, scope, id)
 }
@@ -104,9 +142,9 @@ export const sendOutboxItemNow = async (
 /** Send later: the person's authority is captured now and re-admitted when the time comes. */
 export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
-  now: Date = new Date(),
+  now: Date = new Date(), person?: EmailMediaPerson,
 ): Promise<OutboxItem> => {
-  await requireSender(deps, actor, scope, await loadOutboxItem(deps.prisma, scope, id), input.message)
+  await admitOutboxSend(deps, actor, scope, id, input, person)
   await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
     expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
   return readOutboxItem(deps, actor, scope, id)

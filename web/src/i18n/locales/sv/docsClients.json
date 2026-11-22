@@ -96,14 +96,19 @@
   "email": {
     "title": "Skriv ett mejl",
     "text": [
-      "Varje mejl du skriver eller granskar öppnas i samma redigerare: ett nytt mejl, <strong>Skriv utkast med AI</strong>, <strong>Utkorg</strong>, en utskicksbatch och E-post. Den visar avsändare och mottagare, ämnet, meddelandet och signaturen det slutar med."
+      "Använd <strong>Infoga</strong> i <strong>Clients</strong> › <strong>Nytt mejl</strong>, ett mejlutkast i <strong>Utkorg</strong>, ett mejl som öppnats med <strong>Skriv utkast med AI</strong> eller när du skriver i <strong>E-post</strong> från en ansluten brevlåda. Gmail-utkast använder ren text."
     ],
     "steps": [
-      "Skriv meddelandet. Verktygsfältet lägger till fetstil, kursiv, rubriker, listor, citat och länkar, och mejlet kommer fram formaterat. Ett Gmail-konto skickar ren text, så dess redigerare har inget verktygsfält.",
-      "Kontrollera signaturen under meddelandet. Det är företagets signatur med dina uppgifter, exakt som den skickas. I E-post tar reglaget ovanför bort den från ett mejl."
+      "Skriv meddelandet. Verktygsfältet lägger till fetstil, kursiv, rubriker, listor, citat och länkar.",
+      "För en bild väljer du <strong>Infoga</strong> › <strong>Bild</strong> och sedan <strong>Den här datorn</strong> eller <strong>Dokument</strong>. Markera den infogade bilden för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>.",
+      "För en video väljer du <strong>Infoga</strong> › <strong>Video</strong> och sedan <strong>Klistra in en länk</strong> eller <strong>Dokument</strong>. Om Nessie inte kan hämta en stillbild väljer du en bild. Mottagaren trycker på play-knappen på bilden för att öppna videon.",
+      "För ett dokument väljer du <strong>Infoga</strong> › <strong>Dokument</strong> och väljer det under <strong>Dokument</strong>. Mejlet visar ett kort som mottagaren kan öppna.",
+      "Kontrollera företagssignaturen under meddelandet. I <strong>E-post</strong> använder du <strong>Företagssignatur</strong> för att ändra om den visas i det här mejlet."
     ],
     "after": [
-      "En ägare eller administratör i organisationen skriver företagets signatur, även med bild, under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Företagssignatur</strong> och slår på <strong>Använd företagets signatur</strong> för varje adress. Dina egna uppgifter fyller du i under <strong>Dina inställningar</strong> › <strong>Profil</strong>."
+      "Om utkastet säger att skickandet delar ett dokument eller en video från <strong>Dokument</strong>, skapar skickandet eller schemaläggningen en länk som vem som helst kan öppna. För att stänga den länken öppnar du <publicDocument>dokumentets delningsinställningar</publicDocument> och stänger av <strong>Vem som helst med länken kan visa</strong>.",
+      "En ägare eller administratör i organisationen ställer in sidfoten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>Företagssignatur</strong>. Börja från en design eller använd <strong>Ändra design</strong> och välj sedan layout, logotyp, accentfärg, avdelare, länkad banner och småtryck. Markera en bild i signaturuppgifterna för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>. Slå på <strong>Använd på alla e-postadresser</strong> för att göra den till företagets standard. Varje adress kan göra sitt eget val under <strong>Använd företagets signatur</strong>.",
+      "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

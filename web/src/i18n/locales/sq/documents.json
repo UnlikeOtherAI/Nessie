@@ -162,7 +162,7 @@
     "links": {
       "title": "Dërgoni një lidhje",
       "text": [
-        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Një lidhje nuk jep kurrë qasje: vetëm personat që e shohin tashmë dokumentin mund ta hapin."
+        "<strong>Kopjo lidhjen</strong> në menunë e një dokumenti kopjon adresën e tij. <strong>Ndaj lidhjen</strong> në krye të një dokumenti të hapur bën të njëjtën gjë, dhe në telefon hap fletën e ndarjes së telefonit. Marrësi duhet të hyjë në llogarinë e vet dhe të ketë tashmë qasje."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Kërkesa ende e pafilluar është private. Publikimi në research.deepwater.live është i çaktivizuar si parazgjedhje; aktivizimi e bën publik raportin e përfunduar.",
         "Te hollësitë e raportit, Disertacion zgjedh kapituj shterues me hartim më të zgjeruar dhe shqyrtim të provave. Mund të zgjasë më shumë, pa gjatësi të përcaktuar. Thellësia e kërkimit mbetet e pavarur. Vetëm përmbledhje anashkalon raportin përfundimtar, përfshirë disertacionin. Lëre DeepWater të zgjedhë ia kthen planifikuesit të dyja cilësimet e hollësive."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Ndani një dokument ose skedar me dikë që nuk ka llogari Nessie. Mund të ndani një dokument ekipi ose projekti që mund ta hapni dhe ta redaktoni, ose një dokument që zotëroni te <strong>Dokumentet e mia</strong>, nëse ekipi juaj lejon ndarjen me lidhje. Dokumentet e ndjeshme dhe dokumentet private për një agjent nuk mund të ndahen në këtë mënyrë."
+      ],
+      "steps": [
+        "Hapni menunë e dokumentit te <strong>Dokumentet</strong> dhe zgjidhni <strong>Ndarja…</strong>.",
+        "Aktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>.",
+        "Shtypni <strong>Kopjo</strong> dhe dërgoni lidhjen. Marrësi sheh një pamje paraprake ose një shkarkim, në varësi të llojit të skedarit.",
+        "Për ta bërë të njëjtën lidhje të mos hapet më, kthehuni te <strong>Ndarja…</strong> dhe çaktivizoni <strong>Kushdo me lidhjen mund të shikojë</strong>. Kushdo që e ka tashmë lidhjen nuk mund ta hapë më."
+      ],
+      "after": [
+        "Një pronar ose administrator i organizatës mund të hapë <strong>Siguria</strong> › <strong>Ndarja e dokumenteve</strong> për të kontrolluar nëse lejohet ndarja me lidhje, dhe për të përdorur <strong>Ndalo ndarjen</strong> në një lidhje të ekipit të zgjedhur."
+      ],
+      "title": "Ndaj një dokument me lidhje"
     }
   },
   "figures": {

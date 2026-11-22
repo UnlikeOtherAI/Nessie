@@ -79,7 +79,10 @@
     "previewAgent": "Risposta di un agente — al posto del nome va quello dell'agente che risponde",
     "previewPerson": "Con i dati di {{name}}",
     "agentFallbackName": "[Nome dell'agente]",
-    "saveError": "Le impostazioni della firma non sono state salvate. Riprovate."
+    "saveError": "Le impostazioni della firma non sono state salvate. Riprovate.",
+    "followsCompany": "Segue l’impostazione aziendale",
+    "resetToCompany": "Usa l’impostazione aziendale",
+    "addressChoice": "Impostata per questo indirizzo"
   },
   "mine": {
     "title": "I vostri dati per la firma",
@@ -90,9 +93,43 @@
   "compose": {
     "toggle": "Firma aziendale",
     "included": "Questa e-mail termina con la firma aziendale.",
-    "excluded": "Questa e-mail partirà senza la firma aziendale."
+    "excluded": "Questa e-mail partirà senza la firma aziendale.",
+    "addCompany": "Aggiungi una firma aziendale",
+    "addressOff": "La firma è disattivata per questo indirizzo.",
+    "turnOn": "Attiva la firma"
   },
   "preview": {
-    "empty": "Ancora niente da mostrare — scrivete la firma qui sopra."
+    "empty": "Ancora niente da mostrare — scrivete la firma qui sopra.",
+    "desktop": "Computer",
+    "phone": "Telefono"
+  },
+  "design": {
+    "start": "Parti da un modello",
+    "simple": "Semplice",
+    "logoLeft": "Logo a sinistra",
+    "withBanner": "Con un banner",
+    "compact": "Compatto",
+    "change": "Cambia modello",
+    "layout": "Posizione del logo",
+    "stacked": "Sopra i recapiti",
+    "sideBySide": "A sinistra dei recapiti",
+    "accent": "Colore di risalto",
+    "divider": "Mostra una linea divisoria",
+    "logo": "Logo",
+    "logoWidth": "Larghezza del logo (px)",
+    "logoLink": "Link del logo (facoltativo)",
+    "banner": "Banner",
+    "bannerLink": "Link del banner (facoltativo)",
+    "bannerDescription": "Descrizione del banner",
+    "smallPrint": "Testo in piccolo",
+    "uploading": "Caricamento dell’immagine…",
+    "uploadPicture": "Carica immagine ({{picture}})",
+    "replacePicture": "Sostituisci immagine ({{picture}})",
+    "removePicture": "Rimuovi immagine ({{picture}})",
+    "uploadError": "Impossibile caricare l’immagine. Riprova.",
+    "useOnEveryAddress": "Usa per tutti gli indirizzi e-mail",
+    "coverage": "Attiva per {{signing}} indirizzi su {{addresses}}",
+    "coverageUnavailable": "Conteggio degli indirizzi non disponibile",
+    "invalid": "Controlla la larghezza del logo e i link delle immagini."
   }
 }

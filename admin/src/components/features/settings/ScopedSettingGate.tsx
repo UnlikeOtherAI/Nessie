@@ -63,12 +63,14 @@ export const scopedSettingLockReason = (setting: ResolvedSetting | undefined): s
 export const ScopedSettingGate = ({
   children,
   setting,
+  notice,
 }: {
   children: ReactNode
   setting: ResolvedSetting | undefined
+  notice?: ReactNode
 }) => {
   useTranslation('settings')
-  return <InertGate reason={scopedSettingLockReason(setting)}>{children}</InertGate>
+  return <InertGate reason={scopedSettingLockReason(setting)} notice={notice}>{children}</InertGate>
 }
 
 /**

@@ -162,7 +162,7 @@
     "links": {
       "title": "Skicka en länk",
       "text": [
-        "<strong>Kopiera länk</strong> i ett dokuments meny kopierar dess adress. <strong>Dela länk</strong> överst i ett öppet dokument gör detsamma, och i en telefon öppnas telefonens egen delningsmeny. En länk ger aldrig åtkomst: bara personer som redan kan se dokumentet kan öppna det."
+        "<strong>Kopiera länk</strong> i ett dokuments meny kopierar dess adress. <strong>Dela länk</strong> överst i ett öppet dokument gör detsamma, och i en telefon öppnas telefonens egen delningsmeny. Mottagaren måste logga in och redan ha åtkomst."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Ditt ännu inte startade researchuppdrag är privat. Publicering på research.deepwater.live är avstängd som standard; när du aktiverar den blir den färdiga rapporten offentlig.",
         "Under rapportdetaljer väljer Avhandling uttömmande kapitel med mer omfattande utarbetning och granskning av belägg. Det kan ta längre tid, utan fast längd. Forskningsdjupet väljs separat. Endast sammanfattning hoppar över slutrapporten, även avhandlingen. Låt DeepWater välja lämnar tillbaka båda detaljinställningarna till planeraren."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Dela ett dokument eller en fil med någon som inte har ett Nessie-konto. Du kan dela ett team- eller projektdokument som du kan öppna och redigera, eller ett dokument du äger under <strong>Mina dokument</strong>, om ditt team tillåter delning med länk. Känsliga dokument och dokument som är privata för en agent kan inte delas på det här sättet."
+      ],
+      "steps": [
+        "Öppna dokumentets meny under <strong>Dokument</strong> och välj <strong>Delning…</strong>.",
+        "Slå på <strong>Vem som helst med länken kan visa</strong>.",
+        "Tryck på <strong>Kopiera</strong> och skicka länken. Mottagaren ser en förhandsvisning eller en nedladdning, beroende på filtyp.",
+        "För att samma länk ska sluta fungera går du tillbaka till <strong>Delning…</strong> och stänger av <strong>Vem som helst med länken kan visa</strong>. Den som redan har länken kan inte längre öppna den."
+      ],
+      "after": [
+        "En ägare eller administratör i organisationen kan öppna <strong>Säkerhet</strong> › <strong>Dokumentdelning</strong> för att styra om delning med länk är tillåten, och använda <strong>Sluta dela</strong> på en länk i det valda teamet."
+      ],
+      "title": "Dela ett dokument med en länk"
     }
   },
   "figures": {

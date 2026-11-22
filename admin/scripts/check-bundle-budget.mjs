@@ -32,8 +32,14 @@ export const BUDGETS = {
   // their bell rows, and schemas the index holds because a lazy page uses them (member rules, supervision
   // outcomes: 3.4 kB that subpath exports would take out). The hosted image measured entry 4,210,241 raw /
   // 1,279,490 gzip and initial 4,876,973 raw / 1,486,180 gzip, so every budget moves by about 1.2 per cent.
-  entry: { raw: 4_260_000, gzip: 1_296_000 },
-  initial: { raw: 4_935_000, gzip: 1_504_000 },
+  // 2026-11-22: rich email (PR 1848). Every screen that can write or show an email reaches the shared editor and
+  // composer statically, so their picture, video and document controls, the live media check, the signature
+  // design renderer the composer previews with, the Share dialog's link section and the schemas behind them
+  // (email media, document links, signature design) join what every screen loads. The insert dialogs and the
+  // shared-document page are lazy. The hosted image measured entry 4,260,486 raw / 1,297,139 gzip and initial
+  // 4,935,129 raw / 1,504,349 gzip, 0.1 per cent over, so every budget moves by about 1.2 per cent.
+  entry: { raw: 4_310_000, gzip: 1_312_000 },
+  initial: { raw: 4_995_000, gzip: 1_522_000 },
 }
 
 const assetPaths = (html, pattern) => [...html.matchAll(pattern)].map((match) => match[1])
