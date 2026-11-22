@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [
-      "Clients hija fejn tgħix kull konversazzjoni ma’ klijent, kwalunkwe kanal minnu ġiet: email, messaġġ tat-test, Facebook, Instagram jew il-chat fuq il-websajt tiegħek. It-tim tiegħek u l-aġenti tiegħek jaħdmu fl-istess inbox, sabiex persuna tkun tista’ tara x’qal aġent, tieħu konversazzjoni u tgħaddiha lura."
+      "Clients hija fejn tgħix kull konversazzjoni ma’ klijent, kwalunkwe kanal minnu ġiet: email, messaġġ tat-test, WhatsApp, Facebook, Instagram jew il-chat fuq il-websajt tiegħek. It-tim tiegħek u l-aġenti tiegħek jaħdmu fl-istess inbox, sabiex persuna tkun tista’ tara x’qal aġent, tieħu konversazzjoni u tgħaddiha lura."
     ]
   },
   "where": {
     "title": "Fejn issibha",
     "items": [
       "Agħfas <strong>Clients</strong> fin-navigazzjoni ewlenija. Tiftaħ fuq il-<strong>Dashboard</strong>.",
-      "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad ringiela għal kull kanal taħt <strong>Kontijiet</strong> u waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>.",
+      "Il-menu tal-Clients għandu <strong>Inbox</strong> b’<strong>Kollha</strong>, <strong>Tiegħi</strong> u <strong>Mhux assenjat</strong>, imbagħad ringiela għal kull kanal taħt <strong>Kontijiet</strong> u waħda għal kull stadju taħt <strong>Ċiklu tal-ħajja</strong>. Il-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>, u l-+ ħdejn <strong>Inbox</strong> jiftaħ <strong>Żid kanal</strong>.",
       "<strong>Kompiti</strong>, fuq nett tal-menu, jelenka l-follow-ups li t-tim tiegħek għandu jagħmel.",
       "L-issettjar għat-tim kollu jinsab taħt <strong>Amministrazzjoni</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Tweġibiet imsejvin</strong> u <strong>Lingwi u traduzzjoni</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Qabel ma tibda",
     "items": [
       "L-ewwel darba li tiftaħ il-Clients, joffri <strong>Ipprova Clients b’xejn għal xahar</strong>. Xejn ma jitħallas sakemm tagħżel pjan.",
-      "Konversazzjonijiet jaslu ladarba jkun konness kanal. Amministratur jagħmel dan darba; ara <channels>Kanali tal-klijenti</channels>."
+      "Konversazzjonijiet jaslu ladarba jkun konness kanal. Kulħadd fit-tim jista’ jikkonnettja wieħed, għalih jew għat-tim; ara <channels>Kanali tal-klijenti</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Tiegħi",
-        "meaning": "Konversazzjonijiet assenjati lilek."
+        "meaning": "Konversazzjonijiet fuq il-kanali personali tiegħek, u konversazzjonijiet tat-tim assenjati lilek. Fl-<strong>Outbox</strong>, <strong>Tiegħi</strong> iżomm il-messaġġi ppreparati fuq il-kanali personali tiegħek, għat-talbiet tiegħek u fil-konversazzjonijiet assenjati lilek."
       },
       {
         "term": "Mhux assenjat",
@@ -187,17 +187,21 @@
       {
         "term": "Kunsinna mhux ikkonfermata",
         "meaning": "Il-kanal ħa t-tweġiba tiegħek imma qatt ma qal jekk waslitx."
+      },
+      {
+        "term": "Tiegħi biss",
+        "meaning": "Kanal personali. Ħadd ieħor ma jista’ jaqra jew jirrispondi għall-konverżazzjonijiet tiegħu, għalhekk qatt ma jiġu assenjati: il-konverżazzjoni turi <strong>Tiegħi biss</strong> fejn konverżazzjoni tat-tim turi min qed jittrattaha."
       }
     ]
   },
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "L-amministraturi jikkonnettjaw il-kanali; kulħadd fit-tim jista’ jwieġeb, jassenja u jsolvi.",
+      "Kulħadd fit-tim jista’ jikkonnettja kanal, għalih jew għat-tim; Facebook u Instagram jeħtieġu sid jew amministratur tal-organizzazzjoni. Fuq kanal konness bħala <strong>Tat-tim</strong>, kulħadd fit-tim jista’ jwieġeb, minkejja min hu assenjat il-konverżazzjoni.",
       "Aġent jibgħat biss numru limitat ta’ tweġibiet awtomatiċi kull siegħa u kuljum lil konversazzjoni waħda, imbagħad jieqaf u jgħid hekk.",
-      "Facebook u Instagram jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent. Il-kaxxa tat-tweġiba tgħidlek meta dak iż-żmien ikun għadda.",
-      "Taħt Klijenti, iftaħ il-kaxxa tal-posta deħlin u agħżel Kontijiet. Il-kaxxi tal-posta personali tiegħek jidhru ħdejn il-kanali tat-tim. Iftaħ is-settings ta’ kaxxa tal-posta mill-menu tagħha.",
-      "Fis-settings tal-kaxxa tal-posta tista’ tagħti aċċess lil aġent partikolari, tittrasferixxi s-sjieda lil persuna oħra jew tħalli lit-tim jaqra l-messaġġi u l-annessi eżistenti u futuri. Is-sid il-ġdid tal-kont tal-Gmail irid jidħol fil-kont. Il-kapaċità li tibgħat mill-kaxxa tal-posta tat-tim tiġi attivata separatament."
+      "Facebook, Instagram u WhatsApp jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent. Il-kaxxa tat-tweġiba tgħidlek meta dak iż-żmien ikun għadda.",
+      "Taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>, il-kanali personali tiegħek jidhru ħdejn il-kanali tat-tim, immarkati <strong>Tiegħi biss</strong>. Iftaħ il-menu ta’ kaxxa tal-posta personali u agħżel <strong>Iftaħ settings tal-kaxxa tal-posta</strong> biex timmaniġġjaha.",
+      "Fis-settings tal-kaxxa tal-posta tista’ tagħti aċċess lil aġent partikolari, tittrasferixxi s-sjieda lil persuna oħra jew taqsam il-kaxxa tal-posta mat-tim tiegħek; ara <share>Aqsam kanal mat-tim tiegħek</share>. Is-sid il-ġdid tal-Gmail irid jidħol."
     ]
   }
 }

@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Para que serve",
     "text": [
-      "Os Clientes é onde vive cada conversa com um cliente, seja qual for o canal por onde entrou: email, mensagem de texto, Facebook, Instagram ou o chat do seu site. A sua equipa e os seus agentes trabalham na mesma caixa de entrada, por isso uma pessoa pode ver o que um agente disse, assumir uma conversa e devolvê-la."
+      "Os Clientes é onde vive cada conversa com um cliente, seja qual for o canal por onde entrou: email, mensagem de texto, WhatsApp, Facebook, Instagram ou o chat do seu site. A sua equipa e os seus agentes trabalham na mesma caixa de entrada, por isso uma pessoa pode ver o que um agente disse, assumir uma conversa e devolvê-la."
     ]
   },
   "where": {
     "title": "Onde o encontrar",
     "items": [
       "Carregue em <strong>Clientes</strong> na navegação principal. Abre-se no <strong>Painel</strong>.",
-      "O menu de Clientes tem a <strong>Caixa de entrada</strong> com <strong>Todas</strong>, <strong>Minhas</strong> e <strong>Não atribuídas</strong>, depois uma linha por canal em <strong>Contas</strong> e uma por fase em <strong>Ciclo de vida</strong>.",
+      "O menu de Clientes tem a <strong>Caixa de entrada</strong> com <strong>Todas</strong>, <strong>Minhas</strong> e <strong>Não atribuídas</strong>, depois uma linha por canal em <strong>Contas</strong> e uma por fase em <strong>Ciclo de vida</strong>. Os seus canais pessoais estão marcados com <strong>Só você</strong>, e o + ao lado de <strong>Caixa de entrada</strong> abre <strong>Adicionar canal</strong>.",
       "<strong>Tarefas</strong>, no topo do menu, lista os seguimentos que a sua equipa tem de fazer.",
       "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canais</strong>, <strong>Respostas guardadas</strong> e <strong>Idiomas e tradução</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Antes de começar",
     "items": [
       "Na primeira vez que abre os Clientes, é-lhe oferecido <strong>Experimentar os Clientes grátis durante um mês</strong>. Não é cobrado nada até escolher um plano.",
-      "As conversas chegam assim que um canal está ligado. Um administrador faz isso uma vez; veja <channels>Canais dos clientes</channels>."
+      "As conversas chegam assim que um canal está ligado. Qualquer pessoa da equipa pode ligar um, para si ou para a equipa; veja <channels>Canais dos clientes</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Minhas",
-        "meaning": "Conversas atribuídas a si."
+        "meaning": "Conversas nos seus canais pessoais e conversas de equipa atribuídas a si. Na <strong>Outbox</strong>, <strong>Minhas</strong> guarda as mensagens preparadas nos seus canais pessoais, para os seus próprios pedidos e nas conversas atribuídas a si."
       },
       {
         "term": "Não atribuídas",
@@ -187,17 +187,21 @@
       {
         "term": "Entrega não confirmada",
         "meaning": "O canal aceitou a sua resposta, mas nunca indicou se chegou."
+      },
+      {
+        "term": "Só você",
+        "meaning": "Um canal pessoal. Mais ninguém pode ler nem responder às suas conversas, por isso nunca são atribuídas: a conversa mostra <strong>Só você</strong> onde uma conversa de equipa mostra quem a está a tratar."
       }
     ]
   },
   "good": {
     "title": "Bom saber",
     "items": [
-      "Os administradores ligam os canais; qualquer pessoa da equipa pode responder, atribuir e resolver.",
+      "Qualquer pessoa da equipa pode ligar um canal, para si ou para a equipa; o Facebook e o Instagram exigem um proprietário ou administrador da organização. Num canal ligado como <strong>Equipa</strong>, todos na equipa podem responder, independentemente de quem a conversa está atribuída.",
       "Um agente envia apenas um número limitado de respostas automáticas por hora e por dia para uma mesma conversa, depois pára e indica-o.",
-      "O Facebook e o Instagram só permitem uma resposta até 24 horas depois da última mensagem do cliente. A caixa de resposta indica quando essa janela fechou.",
-      "Em Clientes, abra Caixa de entrada → Contas. As suas caixas de correio pessoais aparecem junto aos canais da equipa. Abra o menu de uma caixa para aceder às definições.",
-      "Nas definições da caixa de correio, pode dar acesso a um agente específico, transferir a propriedade para outra pessoa ou permitir que a equipa leia as mensagens e os anexos existentes e futuros. O novo titular da conta Gmail tem de iniciar sessão. O envio a partir da caixa da equipa é ativado separadamente."
+      "O Facebook, o Instagram e o WhatsApp só permitem uma resposta até 24 horas depois da última mensagem do cliente. A caixa de resposta indica quando essa janela fechou.",
+      "Em Clientes, abra <strong>Caixa de entrada</strong> › <strong>Contas</strong>. As suas caixas de correio pessoais aparecem junto aos canais da equipa, marcadas com <strong>Só você</strong>. Abra o menu de uma caixa de correio pessoal e escolha <strong>Abrir definições da caixa de correio</strong> para a gerir.",
+      "Nas definições da caixa de correio pode dar acesso a um agente específico, transferir a propriedade para outra pessoa ou partilhar a caixa com a equipa; veja <share>Partilhar um canal com a sua equipa</share>. O novo titular de uma conta Gmail tem de iniciar sessão."
     ]
   }
 }

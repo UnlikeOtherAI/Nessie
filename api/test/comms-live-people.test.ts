@@ -28,6 +28,8 @@ test('comms assignees use the exact current roster without profile or membership
         return [{ id, uoaSub: 'person', createdAt: now, updatedAt: now, statuses: [], channelMembers: [] }]
       },
     },
+    // A channel from before Personal/Team, so its responders still come from grants.
+    commsEndpoint: { findMany: async () => [{ id, audience: null }] },
     commsEndpointGrant: { groupBy: async () => [{ userId: id, _count: { endpointId: 1 } }] },
   } as unknown as PrismaClient
   const directory = { listCurrent: async (input: { identity: unknown; externalTeamId: string }) => {

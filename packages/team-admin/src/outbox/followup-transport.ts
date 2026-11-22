@@ -1,3 +1,5 @@
+import { commsEndpointAudienceWhere } from '@nessie/runtime'
+import { humanMayDispatchReply } from '../comms-human-reply.js'
 import type { OutboxItem, Prisma } from '@prisma/client'
 import { newsletterSkippedEmails } from '../newsletter-suppression.js'
 import { OutboxError } from './errors.js'
@@ -51,11 +53,14 @@ export async function resolveOutboxFollowupAnchor(db: Prisma.TransactionClient, 
   if (inbound) return inbound
   const prior = await db.commsMessage.findFirst({ where: { ...scope, kind: 'outbound', deliveryState: 'sent',
     ...(input.channel === 'sms' ? { providerMessageId: { not: null } } : {}) },
-    orderBy, select: { ...select, sendActionId: true,
-      stream: { select: { endpoint: { select: { mailboxConnectionId: true } } } } } })
+    orderBy, select: { ...select, sendActionId: true, providerMessageId: true, dispatchedAt: true,
+      clientRequestId: true,
+      stream: { select: { endpoint: { select: { mailboxConnectionId: true, gmailConnectionId: true } } } } } })
   if (!prior) return null
   if (input.channel === 'email') {
     const connectionId = prior.stream?.endpoint.mailboxConnectionId
+    if (prior.stream?.endpoint.gmailConnectionId && prior.providerMessageId && prior.dispatchedAt
+      && prior.clientRequestId && prior.rfcMessageId) return prior
     if (!connectionId || !prior.sendActionId || !prior.rfcMessageId || !await db.mailboxSendAction.count({
       where: { connectionId, id: prior.sendActionId, messageId: prior.rfcMessageId, state: 'sent' },
     })) return null
@@ -74,16 +79,20 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
   const scope = { conversationId: binding.conversationId, streamId: binding.streamId }
   const stream = await tx.commsStream.findFirst({ where: { id: scope.streamId, endpointId: input.endpointId,
     endpoint: { teamId: input.teamId, organizationId: input.organizationId, status: 'active',
-      grants: { some: { userId: input.userId, role: { in: ['responder', 'manager'] } } },
-      ...(input.channel === 'email' ? { provider: 'email', mailboxConnection: { status: 'active', teamId: input.teamId } }
-        : { provider: 'sms' }) },
+      ...(input.channel === 'email' ? { provider: 'email', OR: [
+        { mailboxConnection: { status: 'active', teamId: input.teamId } },
+        { audience: 'team', gmailConnection: { status: 'active', teamId: input.teamId } }] } : { provider: 'sms' }) },
     conversations: { some: { conversationId: scope.conversationId, conversation: {
-      organizationId: input.organizationId, assignedUserId: input.userId,
+      organizationId: input.organizationId,
       revision: binding.expectedRevision + (channelClaimed ? 1 : 0),
         sendFenceRevision: binding.expectedSendFenceRevision,
-      streams: { every: { stream: { endpoint: { organizationId: input.organizationId, teamId: input.teamId } } } },
-    } } } }, select: { customerAddress: true } })
-  if (!stream || stream.customerAddress.toLowerCase() !== input.primary.toLowerCase()) throw changed()
+      streams: { every: { stream: { endpoint: { organizationId: input.organizationId, teamId: input.teamId,
+        ...commsEndpointAudienceWhere(input.userId) } } } },
+    } } } }, select: { customerAddress: true, conversations: { where: { conversationId: scope.conversationId },
+      select: { conversation: { select: { assignedUserId: true } } } } } })
+  if (!stream || !await humanMayDispatchReply(tx, input.endpointId, input.userId,
+    stream.conversations[0]?.conversation.assignedUserId ?? null)
+    || stream.customerAddress.toLowerCase() !== input.primary.toLowerCase()) throw changed()
   const anchor = await resolveOutboxFollowupAnchor(tx, { ...scope, channel: input.channel })
   if (anchor?.id !== binding.inReplyToMessageId) throw changed()
   if (input.channel === 'email' && (await newsletterSkippedEmails(tx, { emails: input.recipients,

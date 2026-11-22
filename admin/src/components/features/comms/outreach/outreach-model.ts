@@ -62,9 +62,10 @@ export const isCancellable = (batch: Pick<OutreachBatchSummary, 'cancelRequested
 export const outreachChannelOf = (endpoint: Pick<CommsEndpoint, 'provider'>): OutreachChannel | null =>
   OUTREACH_CHANNELS.find((channel) => channel === endpoint.provider) ?? null
 
+/** A WhatsApp number connected through Meta answers one customer at a time; batches use a template sender. */
 export const sendableEndpoints = (endpoints: readonly CommsEndpoint[]): CommsEndpoint[] =>
   endpoints.filter((endpoint) => outreachChannelOf(endpoint) !== null && endpoint.status === 'active'
-    && endpoint.canReply)
+    && endpoint.canReply && (endpoint.provider !== 'whatsapp' || endpoint.whatsAppTemplateSender !== false))
 
 /** Newest first: by when it went, is due, or was last touched. */
 export const batchMoment = (batch: Pick<OutreachBatchSummary, 'scheduledFor' | 'sentAt' | 'updatedAt'>): string =>

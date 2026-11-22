@@ -2,23 +2,25 @@
   "purpose": {
     "title": "K čemu to slouží",
     "text": [
-      "Kanál je adresa, na kterou vám píšou zákazníci: bublina chatu na vašem webu, vaše Facebook Page nebo účet Instagram, sdílená e-mailová adresa nebo mobilní číslo. Připojíte ho jednou a jeho zprávy dorazí do schránky Klientů, kde je vyřizují váš tým a agenti, které na kanál zařadíte."
+      "Kanál je adresa, na kterou vám píšou zákazníci: bublina chatu na vašem webu, vaše Facebook Page nebo účet Instagram, e-mailová adresa, mobilní číslo nebo číslo WhatsApp Business. Připojíte ho jednou, pro sebe nebo pro svůj tým, a jeho zprávy dorazí do Doručených v Klientech, kde na ně odpovídáte vy, váš tým a agenti, které na kanál zařadíte."
     ]
   },
   "where": {
     "title": "Kde to najdete",
     "items": [
       "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanály</strong> vypisuje každý kanál a nahoře je <strong>Přidat kanál</strong>.",
-      "V menu Klientů má každý kanál vlastní řádek pod <strong>Schránka</strong> › <strong>Účty</strong>.",
+      "V menu Klientů má každý kanál vlastní řádek pod <strong>Doručené</strong> › <strong>Účty</strong> a vaše osobní kanály jsou označené <strong>Jen vy</strong>. Znaménko + vedle <strong>Doručené</strong> otevře také <strong>Přidat kanál</strong>.",
       "Mobilní čísla jsou pod <strong>Admin</strong> › <strong>Telefonní čísla</strong> a sdílené e-mailové adresy pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. V seznamu e-mailových adres otevřete svou adresu a upravte její nastavení. Týmové e-mailové adresy a telefonní čísla mohou spravovat pouze vlastníci a správci organizace."
     ]
   },
   "before": {
     "title": "Než začnete",
     "items": [
-      "Členové týmu mohou přidat e-mailový kanál pro adresu, kterou spravují. Jiné typy kanálů přidává vlastník nebo správce organizace.",
+      "Kdokoli v týmu může přidat chat na webu, e-mailovou adresu, mobilní číslo nebo číslo WhatsApp. Facebook a Instagram vyžadují vlastníka nebo správce organizace.",
       "Pro Facebook a Instagram: Facebook Page, kterou spravujete s úkolem Zprávy, a u Instagramu profesionální účet propojený s touto Page.",
-      "Pro e-mail: sdílená týmová adresa připojená v <strong>Admin</strong> › <strong>E-mailové adresy</strong>."
+      "Pro e-mail: adresa, do které se umíte přihlásit. Vlastníci a správci organizace mohou navíc přidat týmovou schránku připojenou v <strong>Správa</strong> › <strong>E-mailové adresy</strong>.",
+      "Pro mobilní číslo: číslo, které vlastník nebo správce organizace přidal v <strong>Správa</strong> › <strong>Telefonní čísla</strong>, pro vás nebo pro váš tým.",
+      "Pro WhatsApp: číslo WhatsApp Business, které můžete ověřit při přihlášení přes Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Odpovídejte ze sdílené e-mailové adresy",
+    "title": "Připojte e-mailovou adresu",
     "steps": [
-      "V nabídce Přidat kanál vyberte E-mail a připojte adresu, kterou spravujete. Pro Gmail použijte heslo aplikace. Nový kanál mohou číst jen lidé, kterým udělíte přístup.",
-      "V <strong>Přidat kanál</strong> stiskněte u <strong>E-mail</strong> tlačítko <strong>Vybrat schránku</strong>, vyberte týmovou schránku a stiskněte <strong>Přidat schránku</strong>. Všichni v týmu pak mohou číst její sdílené zprávy.",
-      "Kanál začíná jako <strong>Pouze pro čtení</strong>. Až z té adresy nic jiného neodpovídá, vyplňte <strong>Začít odesílat z Nessie</strong> a stiskněte <strong>Aktivovat odesílání</strong>.",
-      "V části <strong>Přijímané e-maily čte jako</strong> vyberte někoho, kdo v týmu zůstane; Nessie schránku čte s jeho přístupem."
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>E-mail</strong> tlačítko <strong>Přidat e-mailovou adresu</strong>.",
+      "V části <strong>Pro koho je to?</strong> zvolte <strong>Osobní</strong>, nebo <strong>Týmový</strong>, a pak stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu.",
+      "V <strong>Připojit e-mail</strong> zadejte adresu a stiskněte <strong>Pokračovat</strong>. Adresa Gmailu nebo Google Workspace otevře přihlášení ke Googlu a výběr Googlu ho otevře i bez zadání adresy. U každé jiné adresy Nessie vyhledá její zabezpečená nastavení a požádá o heslo.",
+      "U týmového kanálu se pak nastavení adresy otevřou na <strong>Sdílet s týmem</strong> a názvu vašeho týmu. Dokončete to tam, jak je popsáno v <share>Sdílení kanálu s týmem</share>."
     ],
     "after": [
       "U e-mailu agent připravuje odpovědi a člověk vždy stiskne Odeslat.",
-      "V dialogu Připojit e-mail zvolte Google a otevře se přihlášení ke Googlu bez zadání adresy. U Gmailu nebo rozpoznané adresy Google Workspace otevře přihlášení také tlačítko Pokračovat."
+      "Pokud můžete přidat týmové schránky, výběr <strong>Týmový</strong> je vypíše pod <strong>Schránka</strong>. Vyberte jednu a stiskněte <strong>Přidat schránku</strong>, nebo stiskněte <strong>Přidat e-mailovou adresu</strong> a připojte novou.",
+      "Týmová schránka přidaná tímto způsobem začíná jako <strong>Pouze pro čtení</strong>. Až z té adresy nic jiného neodpovídá, vyplňte <strong>Začít odesílat z Nessie</strong> a stiskněte <strong>Aktivovat odesílání</strong>. V části <strong>Příchozí poštu čte jako</strong> vyberte někoho, kdo v týmu zůstane; Nessie schránku čte s jeho přístupem.",
+      "Adresa, kterou sdílíte s týmem, může odesílat odpovědi hned."
     ]
   },
   "sms": {
     "title": "Přidejte mobilní číslo",
     "text": [
       "Vlastník nebo správce organizace přidá číslo v <strong>Admin</strong> › <strong>Telefonní čísla</strong> › <strong>Přidat číslo</strong>: vyberte firmu a zemi, odešlete žádost pro danou zemi a počkejte na schválení, pak vyberte číslo a zaplaťte za něj měsíčně. Zvolte tým, který jej používá, a pod <strong>Kam mají příchozí SMS směřovat?</strong> vyberte <strong>Schránku Klientů</strong> nebo agenta.",
-      "SMS se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, stránka to řekne."
+      "Kdo smí číslo používat, ho pak připojí v Klientech."
+    ],
+    "steps": [
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>SMS</strong> tlačítko <strong>Připojit</strong>.",
+      "V části <strong>Pro koho je to?</strong> zvolte <strong>Osobní</strong> pro číslo, které jste dostali, nebo <strong>Týmový</strong> pro jedno z čísel týmu.",
+      "Vyberte ho v části <strong>Číslo</strong> a stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu."
+    ],
+    "after": [
+      "Zobrazují se jen čísla, která smíte používat. Když žádná nejsou, dialog řekne, že vlastník nebo správce organizace přidává telefonní čísla v <strong>Správa</strong> › <strong>Telefonní čísla</strong>.",
+      "Osobní číslo otevře seznam svých konverzací, označených <strong>Jen vy</strong>.",
+      "Zprávy na týmové číslo se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, dialog to řekne."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Pouze čte",
         "meaning": "Agent čte konverzace kanálu, jeho zprávy v K odeslání a jeho oslovování. Nikdy neodpovídá, nepřipravuje koncepty ani zprávy."
+      },
+      {
+        "term": "Jen vy",
+        "meaning": "Osobní kanál. Číst na něj a odpovídat může jen ten, kdo ho připojil."
+      },
+      {
+        "term": "Dokončujeme nastavení",
+        "meaning": "Meta zatím nepotvrdila nové číslo WhatsApp. Odpovědi zůstanou vypnuté, dokud to neudělá. Pro novou kontrolu stiskněte <strong>Zkusit znovu</strong>."
       }
     ]
   },
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "WhatsApp zatím není dostupný jako kanál Klientů.",
-      "Facebook a Instagram dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka.",
+      "Číslo WhatsApp, které zde připojíte, slouží ke konverzacím. Nenabízí se pro šablony Outreach v části <strong>Odeslat ke schválení</strong>.",
+      "Facebook, Instagram a WhatsApp dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka.",
       "Agent chatu na webu čte jen složky, které jste zvolili, ať by mohl vidět cokoli jiného.",
       "Agent odešle nejvýše 8 automatických odpovědí za hodinu a 30 za den jedné konverzaci.",
-      "Schránky, které připojíte na svůj vlastní účet tlačítkem <strong>Připojit schránku</strong> v části <strong>Poštovní schránky</strong>, jsou vaše osobní pošta. Nejsou to týmový kanál. Pokud je seznam prázdný, zvolte <strong>Připojte první schránku</strong>."
+      "E-mailová adresa, kterou připojíte jako <strong>Osobní</strong>, zůstane vaší vlastní poštou označenou <strong>Jen vy</strong>. Stane se týmovým kanálem, jen když ji sdílíte."
+    ]
+  },
+  "audience": {
+    "title": "Osobní, nebo týmový",
+    "text": [
+      "Když přidáte e-mailovou adresu, mobilní číslo nebo číslo WhatsApp, Nessie se zeptá <strong>Pro koho je to?</strong> Před připojením zvolte."
+    ],
+    "items": [
+      "<strong>Osobní</strong>, vybráno jako výchozí: jen vy můžete číst a odpovídat. Kanál je označen <strong>Jen vy</strong>.",
+      "<strong>Týmový</strong>: všichni v týmu mohou číst a odpovídat, bez ohledu na to, komu je konverzace přiřazena. Přiřazení konverzace ukazuje, kdo ji vyřizuje."
+    ],
+    "after": [
+      "Stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu. U WhatsApp je tlačítko <strong>Připojit</strong>.",
+      "Váš osobní kanál nikdo jiný neotevře: ani člověk, kterému je konverzace přiřazena, ani vlastník nebo správce organizace. Spravujete ho jen vy.",
+      "Týmový kanál spravuje ten, kdo ho připojil, a vlastníci a správci organizace v týmu. Mohou ho znovu připojit nebo odpojit a vybrat jeho agenty. Odpojením se zastaví nové zprávy a to, co tým již má, zůstane týmu.",
+      "Chaty na webu, Facebook a Instagram jsou vždy týmové. U nich a u týmové schránky přidané v <strong>Správa</strong> › <strong>E-mailové adresy</strong> odpovídají lidé uvedení pod <strong>Kdo může odpovídat</strong>.",
+      "Osobní kanál můžete s týmem sdílet i později. Týmový kanál se nedá změnit na osobní. Viz <share>Sdílení kanálu s týmem</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Připojte WhatsApp",
+    "text": [
+      "Odpovídejte zákazníkům, kteří píšou na vaše číslo WhatsApp Business. Přihlásíte se přes Meta a Nessie číslo zkontroluje dřív, než dorazí první zpráva."
+    ],
+    "steps": [
+      "V <strong>Přidat kanál</strong> stiskněte u <strong>WhatsApp</strong> tlačítko <strong>Připojit</strong>.",
+      "V části <strong>Pro koho je to?</strong> zvolte <strong>Osobní</strong>, nebo <strong>Týmový</strong>, a stiskněte <strong>Připojit pro mě</strong>, nebo <strong>Připojit pro tým</strong> a název vašeho týmu.",
+      "Stiskněte <strong>Pokračovat přes Meta</strong> a podle kroků Meta vyberte svou firmu a číslo.",
+      "Zpátky v Nessie zkontrolujte číslo. Zobrazí se jako <strong>Číslo končící na</strong> a jeho poslední čtyři číslice, vedle něj vaše volba <strong>Osobní</strong>, nebo <strong>Týmový</strong>.",
+      "Pokud Meta potřebuje číslo zaregistrovat, Nessie požádá o jeho šestimístný <strong>PIN pro WhatsApp</strong>. Pokud číslo zatím PIN nemá, zvolte si ho teď. Dokončete stisknutím tlačítka znovu."
+    ],
+    "after": [
+      "Kanál se otevře a nové zprávy na toto číslo přijdou do Doručených.",
+      "Pokud se PIN neshoduje, Nessie to řekne a nabídne <strong>Otevřít Správce WhatsAppu</strong>, kde ho můžete resetovat.",
+      "Pokud Nessie řekne <strong>Dokončujeme nastavení</strong>, stiskněte <strong>Zkusit znovu</strong>. Odpovědi zůstanou vypnuté, dokud Meta číslo nepotvrdí.",
+      "Přihlášení přes Meta trvá 15 minut. Poté se přihlaste přes Meta znovu.",
+      "Odpovědět můžete do 24 hodin od poslední zprávy zákazníka, text může mít až 4 096 znaků. Poté zůstane váš koncept v poli pro odpověď, ale tlačítko <strong>Odeslat</strong> je vypnuté, dokud zákazník znovu nenapíše.",
+      "Fotografie, hlasové zprávy, videa a soubory, které zákazníci pošlou, se uchovají spolu s jejich zprávou. Odpovědi jsou jen textové.",
+      "Nessie nikdy neodešle odpověď dvakrát. Pokud WhatsApp nepotvrdí, že odpověď došla, zpráva ukáže <strong>Doručení nepotvrzeno</strong>.",
+      "Agenti pracují jen s číslem WhatsApp připojeným jako <strong>Týmový</strong>."
+    ]
+  },
+  "share": {
+    "title": "Sdílení kanálu s týmem",
+    "text": [
+      "Osobní e-mailová adresa, mobilní číslo nebo číslo WhatsApp se může stát týmovým. Sdílení funguje jen jedním směrem: kanál už nelze znovu nastavit jako osobní."
+    ],
+    "steps": [
+      "Otevřete kanál. U e-mailové adresy otevřete její nabídku v <strong>Doručené</strong> › <strong>Účty</strong> a zvolte <strong>Otevřít nastavení schránky</strong>, nebo ji otevřete z <strong>Vaše nastavení</strong> › <strong>Připojené účty</strong>. U mobilního čísla nebo čísla WhatsApp ho otevřete v <strong>Doručené</strong> › <strong>Účty</strong>.",
+      "Stiskněte <strong>Sdílet s týmem</strong> a název vašeho týmu.",
+      "Přečtěte si, co tým dostane: dřívější i budoucí zprávy, jejich soubory a kontakty a právo odpovídat. Vaše dřívější soukromé poznámky, koncepty a schválení zůstanou u vás.",
+      "Pro potvrzení znovu stiskněte <strong>Sdílet s týmem</strong> a název vašeho týmu. <strong>Zrušit</strong> ponechá kanál osobní."
+    ],
+    "after": [
+      "U Gmailu vás Nessie možná nejdřív požádá o stisknutí <strong>Pokračovat přes Google</strong>, aby mohla číst a odesílat poštu. Týmový kanál pak funguje přes vaše připojení ke Googlu. Vaše štítky, konverzace s agenty, Disk a Kalendář zůstanou soukromé.",
+      "U jiné e-mailové adresy zadejte <strong>Heslo pro připojení týmu</strong> a stiskněte <strong>Odeslat ověřovací zprávy</strong>. Nessie pošle jednu zprávu na tu adresu a jednu z ní. Až obě dorazí, stiskněte <strong>Ověřit doručení</strong> a pak <strong>Sdílet s týmem</strong> a název vašeho týmu.",
+      "Sdílením schránky na ní vypnete své soukromé akce pro příchozí poštu.",
+      "Sdílením mobilního čísla se jeho zprávy sdílejí s odesílateli zvenku a s odpověďmi vašeho asistenta, včetně volných termínů, které nabídl. Vaše vlastní konverzace s asistentem zůstanou soukromé. Od té chvíle platí odpovědi tým, takže potřebuje předplacené kredity a týmového agenta, který na číslo odpovídá. Pokud něco z toho chybí, dialog vás požádá o nastavení v <strong>Správa</strong> › <strong>Telefonní čísla</strong>.",
+      "Pokud váš tým už pro tu e-mailovou adresu kanál má, dialog místo toho nabídne <strong>Otevřít týmový kanál</strong> a vaše vlastní kopie zůstane soukromá.",
+      "Pokud se ještě odesílá odpověď, počkejte, až se její stav aktualizuje, a pak sdílejte."
     ]
   }
 }

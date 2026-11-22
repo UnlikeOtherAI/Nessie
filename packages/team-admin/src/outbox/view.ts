@@ -19,6 +19,8 @@ import type { OutboxItemRow } from './rows.js'
  */
 
 export type OutboxPersonNames = ReadonlyMap<string, string | null>
+/** The audience of each sending channel, by endpoint id; a channel without one is absent. */
+export type OutboxSenderAudiences = ReadonlyMap<string, 'personal' | 'team'>
 
 const Findings = z.array(OutboxFindingSchema)
 const Evidence = z.array(OutboxEvidenceSchema)
@@ -45,8 +47,10 @@ export const outboxFrom = (endpoint: OutboxItemRow['endpoint']): string =>
  */
 export const outboxItemView = (
   row: OutboxItemRow,
-  input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
+  input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string>
+    audiences?: OutboxSenderAudiences },
 ): OutboxItem => {
+  const fromAudience = input.audiences?.get(row.emailSenderEndpointId ?? row.endpointId)
   const channel = row.channel === 'sms' ? 'sms' : 'email'
   const trackingDisabledBy = outboxTrackingDisabledBy(row.endpoint.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
@@ -74,6 +78,7 @@ export const outboxItemView = (
     },
     agent: row.request?.agent ?? null,
     from: row.emailSenderAddress ?? outboxFrom(row.endpoint),
+    ...(fromAudience ? { fromAudience } : {}),
     preparedAt: iso(row.createdAt),
     reason: row.reason,
     findings: Findings.safeParse(row.findings).data ?? [],

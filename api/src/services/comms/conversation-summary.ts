@@ -14,7 +14,7 @@ type SummaryStream = {
     customerDisplayName: string | null
     /** Their network picture, stored by the profile lookup (Facebook, Instagram). */
     customerPictureAttachmentId: string | null
-    endpoint: { provider: CommsEndpoint['provider'] }
+    endpoint: { provider: CommsEndpoint['provider']; audience: CommsConversationSummary['audience'] }
   }
 }
 
@@ -28,6 +28,13 @@ type SummarySource = {
   resolutionOutcome: string | null
   revision: number
   streams: SummaryStream[]
+}
+
+/** Personal wins over team: one personal channel keeps the whole conversation its owner's. */
+const summaryAudience = (streams: SummaryStream[]): CommsConversationSummary['audience'] => {
+  const audiences = streams.map(({ stream }) => stream.endpoint.audience)
+  if (audiences.includes('personal')) return 'personal'
+  return audiences.length > 0 && audiences.every(audience => audience === 'team') ? 'team' : null
 }
 
 /**
@@ -60,6 +67,7 @@ export const commsConversationSummary = (
     topic: conversation.topic,
     state: conversation.state,
     endpointId: first.endpointId,
+    audience: summaryAudience(conversation.streams),
     provider: first.endpoint.provider,
     customerLabel: contactLabel ?? first.customerDisplayName ?? (contact?.label || first.customerAddress),
     contactId: contact?.id ?? null,

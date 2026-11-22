@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Kam tai skirta",
     "text": [
-      "Kanalas — tai adresas, kuriuo jums rašo klientai: pokalbių langelis jūsų svetainėje, jūsų Facebook puslapis ar Instagram paskyra, bendras el. pašto adresas ar mobilusis numeris. Prijunkite jį vieną kartą, ir jo žinutės atkeliauja į Klientų gautuosius, kur jas atsako jūsų komanda ir agentai, kuriuos prie kanalo priskyrėte."
+      "Kanalas — tai adresas, kuriuo jums rašo klientai: pokalbių langelis jūsų svetainėje, jūsų Facebook puslapis ar Instagram paskyra, bendras el. pašto adresas, mobilusis numeris ar WhatsApp Business numeris. Prijunkite jį vieną kartą, sau ar savo komandai, ir jo žinutės atkeliauja į Klientų gautuosius, kur jas atsako jūs, jūsų komanda ir agentai, kuriuos prie kanalo priskyrėte."
     ]
   },
   "where": {
     "title": "Kur tai rasti",
     "items": [
       "<strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> išvardija kiekvieną kanalą, o viršuje — <strong>Pridėti kanalą</strong>.",
-      "Klientų meniu kiekvienas kanalas turi savo eilutę po <strong>Gautieji</strong> › <strong>Paskyros</strong>.",
+      "Klientų meniu kiekvienas kanalas turi savo eilutę po <strong>Gautieji</strong> › <strong>Paskyros</strong>, o jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>. Šalia <strong>Gautieji</strong> esantis + atveria ir <strong>Pridėti kanalą</strong>.",
       "Mobilieji numeriai yra <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, o bendri el. pašto adresai — <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Norėdami tvarkyti nustatymus, el. pašto adresų sąraše atidarykite savo adresą. Komandos el. pašto adresus ir telefono numerius gali tvarkyti tik organizacijos savininkai ir administratoriai."
     ]
   },
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Komandos nariai gali pridėti valdomo adreso el. pašto kanalą. Kitų tipų kanalus prideda organizacijos savininkas arba administratorius.",
+      "Bet kas iš komandos gali pridėti svetainės pokalbį, el. pašto adresą, mobilųjį numerį ar WhatsApp numerį. Facebook ir Instagram reikia organizacijos savininko arba administratoriaus.",
       "Facebook ir Instagram atveju: Facebook puslapis, kuriuo valdote su Žinučių užduotimi, o Instagram atveju — profesionali paskyra, susieta su tuo puslapiu.",
-      "El. paštui: bendras komandos adresas, prijungtas per <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>."
+      "El. paštui: adresas, prie kurio galite prisijungti. Organizacijos savininkai ir administratoriai taip pat gali pridėti komandos pašto dėžutę, prijungtą skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>.",
+      "Mobiliajam numeriui: numeris, kurį organizacijos savininkas arba administratorius pridėjo skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>, jums ar jūsų komandai.",
+      "WhatsApp: WhatsApp Business numeris, kurį galite patvirtinti prisijungdami per Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Atsakykite į bendrą el. pašto adresą",
+    "title": "Prijunkite el. pašto adresą",
     "steps": [
-      "Pridėdami kanalą pasirinkite el. paštą ir prijunkite adresą, kurį valdote. Gmail naudokite programos slaptažodį. Naują kanalą gali skaityti tik žmonės, kuriems suteiksite prieigą.",
-      "Skiltyje <strong>Pridėti kanalą</strong> paspauskite <strong>Pasirinkti pašto dėžutę</strong> prie <strong>El. paštas</strong>, pasirinkite komandos pašto dėžutę ir paspauskite <strong>Pridėti pašto dėžutę</strong>. Visi komandos nariai tuomet gali skaityti jos bendras žinutes.",
-      "Kanalas prasideda kaip <strong>Tik skaitymui</strong>. Kai iš to adreso nebeatsako nieko kito, užpildykite <strong>Pradėti siųsti iš Nessie</strong> ir paspauskite <strong>Aktyvuoti siuntimą</strong>.",
-      "Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; „Nessie“ skaito pašto dėžutę su jo prieiga."
+      "Lange <strong>Pridėti kanalą</strong> spauskite <strong>Pridėti el. pašto adresą</strong> prie <strong>El. paštas</strong>.",
+      "Skiltyje <strong>Kam tai skirta?</strong> pasirinkite <strong>Asmeninis</strong> arba <strong>Komanda</strong>, tada spauskite <strong>Prijungti man</strong> arba <strong>Prijungti</strong> ir komandos pavadinimą.",
+      "Lange <strong>Prijungti el. paštą</strong> įveskite adresą ir spauskite <strong>Tęsti</strong>. Gmail ar Google Workspace adresas atveria Google prisijungimą, o pasirinkus Google jis atveriamas be adreso. Bet kuriam kitam adresui Nessie ieško saugių nustatymų ir paprašo jūsų slaptažodžio.",
+      "Komandos kanalo to adreso nustatymai tada atsidaro su <strong>Bendrinti su</strong> ir komandos pavadinimu. Užbaikite ten, kaip aprašyta skiltyje <share>Kanalo bendrinimas su komanda</share>."
     ],
     "after": [
       "El. paštu agentas parengia atsakymus, o žmogus visada paspaudžia Siųsti.",
-      "El. pašto prijungimo lange pasirinkite Google, kad atidarytumėte Google prisijungimą neįvedę adreso. Gmail arba atpažinto Google Workspace adreso atveju Tęsti taip pat atidaro Google prisijungimą."
+      "Jei yra komandos pašto dėžučių, kurias galite pridėti, pasirinkus <strong>Komanda</strong> jos išvardijamos skiltyje <strong>Pašto dėžutė</strong>. Pasirinkite vieną ir spauskite <strong>Pridėti pašto dėžutę</strong> arba spauskite <strong>Pridėti el. pašto adresą</strong>, kad prijungtumėte naują.",
+      "Taip pridėta komandos pašto dėžutė pradeda kaip <strong>Tik skaitymui</strong>. Kai iš to adreso nebeatsako nieko kito, užpildykite <strong>Pradėti siųsti iš Nessie</strong> ir spauskite <strong>Aktyvuoti siuntimą</strong>. Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; Nessie skaito pašto dėžutę su jo prieiga.",
+      "Adresas, kurį bendrinate su komanda, gali siųsti atsakymus iš karto."
     ]
   },
   "sms": {
     "title": "Pridėkite mobilųjį numerį",
     "text": [
       "Organizacijos savininkas ar administratorius prideda numerį skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong> › <strong>Pridėti numerį</strong>: pasirenka verslą ir šalį, siunčia tos šalies paraišką ir laukia patvirtinimo, tada pasirenka numerį ir moka už jį kas mėnesį. Pasirinkite komandą, kuri juo naudojasi, ir skiltyje <strong>Kur turėtų eiti gaunamos SMS?</strong> pasirinkite <strong>Klientų gautuosius</strong> arba agentą.",
-      "SMS apmokamos iš komandos išankstinių kreditų. Jūsų serveryje turi būti nustatyti SMS pranešimai; jei ne, puslapis tai nurodo."
+      "Kas gali naudoti numerį, jį prijungia Klientuose."
+    ],
+    "steps": [
+      "Lange <strong>Pridėti kanalą</strong> spauskite <strong>Prijungti</strong> prie <strong>SMS</strong>.",
+      "Skiltyje <strong>Kam tai skirta?</strong> pasirinkite <strong>Asmeninis</strong> numeriui, kuris suteiktas jums, arba <strong>Komanda</strong> vienam iš komandos numerių.",
+      "Pasirinkite jį skiltyje <strong>Numeris</strong> ir spauskite <strong>Prijungti man</strong> arba <strong>Prijungti</strong> ir komandos pavadinimą."
+    ],
+    "after": [
+      "Rodomi tik numeriai, kuriuos galite naudoti. Jei jų nėra, dialogas nurodo, kad organizacijos savininkas ar administratorius prideda telefono numerius skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>.",
+      "Asmeninis numeris atveria jo pokalbių sąrašą, pažymėtą <strong>Tik jums</strong>.",
+      "SMS komandos numeriu apmokamos iš komandos išankstinių kreditų. Jūsų serveryje turi būti nustatytas SMS siuntimas; jei ne, dialogas tai nurodo."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Tik skaito",
         "meaning": "Agentas skaito kanalo pokalbius, jo Siuntimo dėžutės žinutes ir jo siuntimo partijas. Jis niekada neatsako, nerengia juodraščių ir neruošia žinučių."
+      },
+      {
+        "term": "Tik jums",
+        "meaning": "Asmeninis kanalas. Atsakyti ir skaityti pokalbius gali tik asmuo, kuris jį prijungė."
+      },
+      {
+        "term": "Baigiama sąranka",
+        "meaning": "Meta dar nepatvirtino naujo WhatsApp numerio. Kol nepatvirtins, atsakymai išjungti. Spauskite <strong>Bandyti dar kartą</strong>, kad patikrintumėte dar kartą."
       }
     ]
   },
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "WhatsApp kaip Klientų kanalas kol kas nepasiekiamas.",
-      "Facebook ir Instagram leidžia atsakyti per 24 valandas nuo paskutinės kliento žinutės.",
+      "Čia prijungtas WhatsApp numeris skirtas pokalbiams. Jis nepasiūlomas Outreach šablonams skiltyje <strong>Pateikti patvirtinti</strong>.",
+      "Facebook, Instagram ir WhatsApp leidžia atsakyti per 24 valandas nuo paskutinės kliento žinutės.",
       "Svetainės pokalbio agentas skaito tik aplankus, kuriuos pasirinkote, kad ir ką galėtų matyti kitur.",
       "Agentas siunčia ne daugiau nei 8 automatinius atsakymus per valandą ir 30 per dieną vienam pokalbiui.",
-      "Pašto dėžutės, kurias prijungiate kaip save, pridedamos skiltyje <strong>Pašto dėžutės</strong> su <strong>Prijungti pašto dėžutę</strong>, yra jūsų asmeninis paštas. Jos nėra komandos kanalas. Jei sąrašas tuščias, pasirinkite <strong>Prijungti pirmąją pašto dėžutę</strong>."
+      "El. pašto adresas, prijungtas kaip <strong>Asmeninis</strong>, lieka jūsų pašto dėžute, pažymėta <strong>Tik jums</strong>. Jis tampa komandos kanalu tik tada, kai jį bendrinate."
+    ]
+  },
+  "audience": {
+    "title": "Asmeninis ar komandos",
+    "text": [
+      "Pridedant el. pašto adresą, mobilųjį numerį ar WhatsApp numerį Nessie klausia <strong>Kam tai skirta?</strong> Prieš prijungdami pasirinkite."
+    ],
+    "items": [
+      "<strong>Asmeninis</strong>, pasirinktas pradžioje: tik jūs galite skaityti ir atsakyti. Kanalas pažymėtas <strong>Tik jums</strong>.",
+      "<strong>Komanda</strong>: visi jūsų komandos nariai gali skaityti ir atsakyti, kam bebūtų priskirtas pokalbis. Priskyrus pokalbį matyti, kas jį tvarko."
+    ],
+    "after": [
+      "Spauskite <strong>Prijungti man</strong> arba <strong>Prijungti</strong> ir jūsų komandos pavadinimą. WhatsApp mygtukas yra <strong>Prijungti</strong>.",
+      "Niekas kitas negali atverti jūsų asmeninio kanalo: nei žmogus, kuriam priskirtas pokalbis, nei organizacijos savininkas ar administratorius. Jį tvarkote tik jūs.",
+      "Komandos kanalą tvarko jį prijungęs asmuo ir organizacijos savininkai bei administratoriai komandoje. Jie gali jį iš naujo prijungti ar atjungti ir pasirinkti jo agentus. Atjungus nustoja ateiti naujos žinutės, o tai, ką komanda jau turi, lieka komandai.",
+      "Svetainės pokalbiai, Facebook ir Instagram visada priklauso komandai. Juose ir pašto dėžutėje, pridėtoje iš <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>, atsako žmonės, esantys skiltyje <strong>Kas gali atsakyti</strong>.",
+      "Asmeninį kanalą vėliau galite bendrinti su komanda. Komandos kanalo paversti asmeniniu negalima. Žr. <share>Kanalo bendrinimas su komanda</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Prijungti WhatsApp",
+    "text": [
+      "Atsakykite klientams, kurie rašo į jūsų WhatsApp Business numerį. Prisijungiate per Meta, o Nessie patikrina numerį prieš gaunant bet kokias žinutes."
+    ],
+    "steps": [
+      "Lange <strong>Pridėti kanalą</strong> spauskite <strong>Prijungti</strong> prie <strong>WhatsApp</strong>.",
+      "Skiltyje <strong>Kam tai skirta?</strong> pasirinkite <strong>Asmeninis</strong> arba <strong>Komanda</strong> ir spauskite <strong>Prijungti man</strong> arba <strong>Prijungti</strong> ir komandos pavadinimą.",
+      "Spauskite <strong>Tęsti su Meta</strong> ir vykdykite Meta nurodymus, kad pasirinktumėte savo verslą ir numerį.",
+      "Grįžę į Nessie patikrinkite numerį. Jis rodomas kaip <strong>Numeris baigiasi</strong> ir paskutiniai keturi skaitmenys, o šalia – jūsų pasirinkimas <strong>Asmeninis</strong> arba <strong>Komanda</strong>.",
+      "Jei Meta reikia, kad numeris būtų registruotas, Nessie paprašys šešiaženklio <strong>WhatsApp PIN</strong> kodo. Jei numeris dar neturi PIN kodo, pasirinkite jį dabar. Norėdami baigti, dar kartą spauskite mygtuką."
+    ],
+    "after": [
+      "Kanalas atsidaro, o nauji žinutės į šį numerį atkeliauja į Gautuosius.",
+      "Jei PIN kodas nesutampa, Nessie tai praneša ir siūlo <strong>Atidaryti WhatsApp Manager</strong>, kur galite jį iš naujo nustatyti.",
+      "Jei Nessie rodo <strong>Baigiama sąranka</strong>, spauskite <strong>Bandyti dar kartą</strong>. Atsakymai išjungti, kol Meta nepatvirtins numerio.",
+      "Meta prisijungimas galioja 15 minučių. Po to prisijunkite prie Meta iš naujo.",
+      "Galite atsakyti per 24 valandas nuo paskutinės kliento žinutės, tekstu iki 4 096 simbolių. Po to jūsų juodraštis lieka atsakymo lauke, bet <strong>Siųsti</strong> išjungtas, kol klientas nerašys dar kartą.",
+      "Klientų siunčiamos nuotraukos, balso žinutės, vaizdo įrašai ir failai saugomi kartu su jų žinute. Atsakymai – tik tekstiniai.",
+      "Nessie niekada nesiunčia atsakymo du kartus. Jei WhatsApp nepatvirtina, kad atsakymas gautas, žinutėje rodoma <strong>Pristatymas nepatvirtintas</strong>.",
+      "Agentai veikia tik su WhatsApp numeriu, prijungtu kaip <strong>Komanda</strong>."
+    ]
+  },
+  "share": {
+    "title": "Kanalo bendrinimas su komanda",
+    "text": [
+      "Asmeninis el. pašto adresas, mobilusis numeris ar WhatsApp numeris gali tapti komandos. Bendrinimas veikia viena kryptimi: kanalo nebegalima padaryti asmeninio."
+    ],
+    "steps": [
+      "Atidarykite kanalą. El. pašto adresui atidarykite jo meniu skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong> ir pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong>, arba atidarykite jį iš <strong>Jūsų nustatymai</strong> › <strong>Prijungtos paskyros</strong>. Mobiliajam ar WhatsApp numeriui atidarykite jį skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong>.",
+      "Spauskite <strong>Bendrinti su</strong> ir komandos pavadinimą.",
+      "Perskaitykite, ką gaus komanda: ankstesnes ir būsimas žinutes, jų failus ir kontaktus bei teisę atsakyti. Jūsų ankstesnės asmeninės pastabos, juodraščiai ir patvirtinimai lieka su jumis.",
+      "Dar kartą spauskite <strong>Bendrinti su</strong> ir komandos pavadinimą, kad patvirtintumėte. <strong>Atšaukti</strong> palieka kanalą asmeninį."
+    ],
+    "after": [
+      "Gmail atveju Nessie gali pirmiausia paprašyti spausti <strong>Tęsti su Google</strong>, kad leistumėte skaityti ir siųsti laiškus. Komandos kanalas tada veikia per jūsų Google ryšį. Jūsų etiketės, pokalbiai su agentais, Drive ir Calendar lieka privatūs.",
+      "Bet kuriam kitam el. pašto adresui įveskite <strong>Slaptažodis komandos ryšiui</strong> ir spauskite <strong>Siųsti patvirtinimo laiškus</strong>. Nessie išsiunčia vieną žinutę į adresą ir vieną iš jo. Kai abi atkeliauja, spauskite <strong>Patikrinti pristatymą</strong>, tada <strong>Bendrinti su</strong> ir komandos pavadinimą.",
+      "Pašto dėžutės bendrinimas išjungia jūsų asmeninius gaunamųjų veiksmus joje.",
+      "Mobiliojo numerio bendrinimas perduoda jo SMS išorės siuntėjams ir jūsų asistento atsakymus jiems, įskaitant visus pasiūlytus laisvus laikus. Jūsų pokalbiai su asistentu lieka privatūs. Nuo tada atsakymus apmoka komanda, todėl reikia išankstinių kreditų ir komandos agento, kuris atsako į šį numerį. Jei ko nors trūksta, dialogas paprašo tai nustatyti skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>.",
+      "Jei jūsų komanda jau turi kanalą tam el. pašto adresui, dialogas vietoj to siūlo <strong>Atidaryti komandos kanalą</strong>, o jūsų kopija lieka privati.",
+      "Jei atsakymas dar siunčiamas, palaukite, kol atsinaujins jo būsena, tada bendrinkite."
     ]
   }
 }

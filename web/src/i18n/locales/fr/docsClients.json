@@ -2,14 +2,14 @@
   "purpose": {
     "title": "À quoi cela sert",
     "text": [
-      "Clients regroupe chaque conversation avec un client, quel que soit le canal par lequel elle est arrivée : e-mail, SMS, Facebook, Instagram ou le chat de votre site web. Votre équipe et vos agents travaillent dans la même boîte de réception : une personne peut donc voir ce qu’a dit un agent, reprendre une conversation et la rendre ensuite à l’agent."
+      "Clients regroupe chaque conversation avec un client, quel que soit le canal d’arrivée : e-mail, SMS, WhatsApp, Facebook, Instagram ou le chat de votre site web. Votre équipe et vos agents travaillent dans la même boîte de réception : une personne peut donc voir ce qu’a dit un agent, reprendre une conversation et la rendre ensuite à l’agent."
     ]
   },
   "where": {
     "title": "Où le trouver",
     "items": [
       "Appuyez sur <strong>Clients</strong> dans la navigation principale. Il s’ouvre sur le <strong>Tableau de bord</strong>.",
-      "Le menu Clients comporte <strong>Boîte de réception</strong> avec <strong>Toutes</strong>, <strong>Les miennes</strong> et <strong>Non assignées</strong>, puis une ligne par canal sous <strong>Comptes</strong>, et une par étape sous <strong>Cycle de vie</strong>.",
+      "Le menu Clients comporte <strong>Boîte de réception</strong> avec <strong>Tous</strong>, <strong>Les miens</strong> et <strong>Non attribués</strong>, puis une ligne par canal sous <strong>Comptes</strong>, et une par étape sous <strong>Cycle de vie</strong>. Vos canaux personnels sont marqués <strong>Vous uniquement</strong>, et le + à côté de <strong>Boîte de réception</strong> ouvre <strong>Ajouter un canal</strong>.",
       "<strong>Tâches</strong>, en haut du menu, liste les relances que votre équipe doit effectuer.",
       "Les réglages de toute l’équipe se trouvent sous <strong>Admin</strong> › <strong>Clients</strong> : <strong>Canaux</strong>, <strong>Réponses enregistrées</strong> et <strong>Langues & traduction</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Avant de commencer",
     "items": [
       "La première fois que vous ouvrez Clients, il propose <strong>Essayer Clients gratuitement pendant un mois</strong>. Rien n’est facturé tant que vous ne choisissez pas une offre.",
-      "Les conversations arrivent dès qu’un canal est connecté. Un administrateur le fait une seule fois ; voir <channels>Canaux clients</channels>."
+      "Les conversations arrivent dès qu’un canal est connecté. Tout membre de l’équipe peut en connecter un, pour lui-même ou pour l’équipe ; voir <channels>Canaux clients</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Les miennes",
-        "meaning": "Conversations qui vous sont assignées."
+        "meaning": "Conversations sur vos canaux personnels et conversations d’équipe qui vous sont attribuées. Dans la <strong>Boîte d'envoi</strong>, <strong>Les miens</strong> conserve les messages préparés sur vos canaux personnels, pour vos propres demandes et dans les conversations qui vous sont attribuées."
       },
       {
         "term": "Non assignées",
@@ -187,17 +187,21 @@
       {
         "term": "Remise non confirmée",
         "meaning": "Le canal a accepté votre réponse, mais n’a jamais indiqué si elle était arrivée."
+      },
+      {
+        "term": "Vous uniquement",
+        "meaning": "Un canal personnel. Personne d’autre ne peut lire ni répondre à ses conversations, qui ne sont donc jamais attribuées : la conversation affiche <strong>Vous uniquement</strong> là où une conversation d’équipe indique qui la traite."
       }
     ]
   },
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "Les administrateurs connectent les canaux ; tous les membres de l’équipe peuvent répondre, assigner et résoudre.",
+      "Tout membre de l’équipe peut connecter un canal, pour lui-même ou pour l’équipe ; Facebook et Instagram nécessitent un propriétaire ou un administrateur de l’organisation. Sur un canal connecté en tant qu’<strong>Équipe</strong>, tous les membres de l’équipe peuvent répondre, quelle que soit la personne à qui la conversation est attribuée.",
       "Un agent n’envoie qu’un nombre limité de réponses automatiques par heure et par jour à une même conversation, puis se met en pause et l’indique.",
-      "Facebook et Instagram n’autorisent une réponse que dans les 24 heures suivant le dernier message du client. La zone de réponse vous indique quand cette fenêtre est fermée.",
-      "Dans Clients, ouvrez Boîte de réception → Comptes. Vos boîtes personnelles apparaissent à côté des canaux de l’équipe. Ouvrez le menu d’une boîte pour accéder à ses paramètres.",
-      "Dans les paramètres de la boîte mail, vous pouvez autoriser un agent précis, transférer la boîte à une autre personne ou permettre à l’équipe de lire les messages et pièces jointes déjà reçus et à venir. La personne qui reprend une boîte Gmail doit s’y connecter. L’envoi depuis la boîte de l’équipe s’active séparément."
+      "Facebook, Instagram et WhatsApp n’autorisent une réponse que dans les 24 heures suivant le dernier message du client. La zone de réponse vous indique quand cette fenêtre est fermée.",
+      "Dans <strong>Boîte de réception</strong> › <strong>Comptes</strong>, vos canaux personnels apparaissent à côté des canaux d’équipe, marqués <strong>Vous uniquement</strong>. Ouvrez le menu d’une boîte mail personnelle et choisissez <strong>Ouvrir les réglages de la boîte</strong> pour la gérer.",
+      "Dans les réglages de la boîte mail, vous pouvez autoriser un agent précis, transférer la propriété à une autre personne ou partager la boîte avec votre équipe ; voir <share>Partager un canal avec votre équipe</share>. Un nouveau propriétaire Gmail doit se connecter."
     ]
   }
 }

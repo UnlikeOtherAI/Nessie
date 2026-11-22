@@ -145,9 +145,9 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
         <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{account.status.sentence}</p>
       )}
       <KindSections account={account} onGone={onGone} />
-      {account.scope === 'person' && account.actions.includes('open_mail')
-        && (account.service === 'google' || account.kind === 'mailbox') && (
-        <ShareMailbox source={{ kind: account.service === 'google' ? 'gmail' : 'mailbox',
+      {account.scope === 'person' && (account.service === 'google'
+        || account.kind === 'mailbox' && account.actions.includes('open_mail')) && (
+        <ShareMailbox key={account.id} source={{ kind: account.service === 'google' ? 'gmail' : 'mailbox',
           id: rawId(account), address: account.label }} />
       )}
       {account.service === 'google' && account.actions.includes('open_mail') && (

@@ -176,7 +176,9 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
           description={t('permissions.description')}
           title={t('permissions.title')}
         >
-          <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
+          <div id={isGoogle ? 'google-mail-permissions' : undefined} tabIndex={-1}>
+            <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
+          </div>
         </Section>
       ) : null}
       {isGoogle && detail.data ? (

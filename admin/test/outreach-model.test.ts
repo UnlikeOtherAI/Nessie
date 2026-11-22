@@ -76,8 +76,12 @@ test('only connected SMS, email and WhatsApp channels the reader may send on are
     endpoint({ id: 'sms' }), endpoint({ id: 'mail', provider: 'email' }), endpoint({ id: 'wa', provider: 'whatsapp' }),
     endpoint({ id: 'fb', provider: 'facebook' }), endpoint({ id: 'off', status: 'disconnected' }),
     endpoint({ canReply: false, id: 'readonly' }),
+    // A number connected through Meta answers one customer at a time; a template sender sends batches.
+    endpoint({ id: 'wa-meta', provider: 'whatsapp', whatsAppTemplateSender: false }),
+    endpoint({ id: 'wa-template', provider: 'whatsapp', whatsAppTemplateSender: true }),
+    endpoint({ id: 'mail-flag', provider: 'email', whatsAppTemplateSender: false }),
   ])
-  assert.deepEqual(offered.map((row) => row.id), ['sms', 'mail', 'wa'])
+  assert.deepEqual(offered.map((row) => row.id), ['sms', 'mail', 'wa', 'wa-template', 'mail-flag'])
 })
 
 test('a message needs words, real fields and an email subject; WhatsApp needs a template', () => {
