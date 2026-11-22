@@ -27,8 +27,8 @@ const settings = async (f: NewsletterWorld) =>
 dbTest('settings are the team’s: the footer’s address and who follows up, by default and by list', async (t) => {
   const f = await newsletterWorld(t)
   const blank = {
-    brand: NEWSLETTER_EMPTY_BRAND, challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null,
-    postalAddress: '',
+    brand: NEWSLETTER_EMPTY_BRAND, challenge: null, followUp: { byList: {}, defaultAgentId: null },
+    picturesFolder: null, postalAddress: '',
   }
   assert.deepEqual(await settings(f), blank)
 

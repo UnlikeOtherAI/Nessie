@@ -68,7 +68,7 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
   },
   Heading: {
     block: { type: 'Heading', props: props('heading', { align: 'center', level: 'giant', text: 'Twenty-four May' }) },
-    html: [/<h1 class="nl-giant" style="margin:0;font-size:60px;line-height:1\.02;font-weight:700;text-align:center;">Twenty-four May/],
+    html: [new RegExp(String.raw`<h1 class="nl-giant" style="margin:0;font-size:60px;line-height:1\.02;font-weight:700;text-align:center;">Twenty-four May`)],
     text: ['Twenty-four May'],
   },
   Text: {
@@ -80,19 +80,19 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
     block: { type: 'Picture', props: props('picture', {
       align: 'center', alt: 'A cup', link: 'https://acme.test/cup', pictureId: null, stockId: 'food/item-1', width: 'half',
     }) },
-    html: [/<a href="https:\/\/acme\.test\/cup#counted"[^>]*><img src="https:\/\/app\.test\/newsletter-stock\/food\/item-1\.jpg" width="268" alt="A cup"/],
+    html: [new RegExp(String.raw`<a href="https:\/\/acme\.test\/cup#counted"[^>]*><img src="https:\/\/app\.test\/newsletter-stock\/food\/item-1\.jpg" width="268" alt="A cup"`)],
     text: ['A cup: https://acme.test/cup#counted'],
   },
   Button: {
     block: { type: 'Button', props: props('button', { align: 'left', label: 'Order now', look: 'outline', url: 'https://acme.test/order' }) },
-    html: [/<td style="border:2px solid #4f46e5;border-radius:6px;"><a href="https:\/\/acme\.test\/order#counted"[^>]*>Order now</],
+    html: [new RegExp(String.raw`<td style="border:2px solid #4f46e5;border-radius:6px;"><a href="https:\/\/acme\.test\/order#counted"[^>]*>Order now<`)],
     text: ['Order now: https://acme.test/order#counted'],
   },
   Social: {
     block: { type: 'Social', props: props('social', {
       align: 'center', iconShape: 'circle', links: [{ network: 'instagram', url: 'https://instagram.com/acme' }],
     }) },
-    html: [/<img src="https:\/\/app\.test\/newsletter-social\/dark-circle\/instagram\.png" width="32" height="32" alt="Instagram"/],
+    html: [new RegExp(String.raw`<img src="https:\/\/app\.test\/newsletter-social\/dark-circle\/instagram\.png" width="32" height="32" alt="Instagram"`)],
     text: ['Instagram: https://instagram.com/acme#counted'],
   },
   Divider: {
@@ -114,12 +114,12 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
     block: { type: 'Section', props: props('section', {
       background: '#1e293b', blocks: [{ type: 'Heading', props: props('band', { align: 'left', level: 'h2', text: 'In a band' }) }],
     }) },
-    html: [/bgcolor="#1e293b" style="background:#1e293b;color:#ffffff;[^"]*"><table[^>]*><tr><td[^>]*><h2[^>]*>In a band/],
+    html: [new RegExp(String.raw`bgcolor="#1e293b" style="background:#1e293b;color:#ffffff;[^"]*"><table[^>]*><tr><td[^>]*><h2[^>]*>In a band`)],
     text: ['In a band'],
   },
   Card: {
     block: { type: 'Card', props: props('card', { background: '#fef3c7', blocks: [text('in-card', 'In a card')], border: '#d97706' }) },
-    html: [/<td bgcolor="#fef3c7" style="background:#fef3c7;border:1px solid #d97706;border-radius:8px;padding:16px 16px;color:#1f2937;">/],
+    html: [new RegExp(String.raw`<td bgcolor="#fef3c7" style="background:#fef3c7;border:1px solid #d97706;border-radius:8px;padding:16px 16px;color:#1f2937;">`)],
     text: ['In a card'],
   },
   Hero: {
@@ -127,7 +127,7 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
       align: 'center', alt: 'A beach', buttonLabel: 'Book', buttonUrl: 'https://acme.test/book', heading: 'Off to the coast',
       height: 'md', pictureId: null, shade: 'dark', stockId: 'travel/hero-1', text: 'Three nights by the sea',
     }) },
-    html: [/background="https:\/\/app\.test\/newsletter-stock\/travel\/hero-1\.jpg"/, /<td height="320" valign="middle"/,
+    html: [new RegExp(String.raw`background="https:\/\/app\.test\/newsletter-stock\/travel\/hero-1\.jpg"`), /<td height="320" valign="middle"/,
       /color:#ffffff;">Off to the coast<\/h1>/, /href="https:\/\/acme\.test\/book#counted"[^>]*>Book</],
     text: ['Off to the coast', 'Three nights by the sea', 'Book: https://acme.test/book#counted'],
   },
@@ -192,7 +192,7 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
         { alt: 'A cake', link: '', pictureId: null, stockId: 'food/item-3' },
       ],
     }) },
-    html: [/assets\/beans".*newsletter-stock\/food\/item-2\.jpg".*<\/tr><\/table><\/td><\/tr><tr>.*newsletter-stock\/food\/item-3\.jpg"/s],
+    html: [new RegExp(String.raw`assets\/beans".*newsletter-stock\/food\/item-2\.jpg".*<\/tr><\/table><\/td><\/tr><tr>.*newsletter-stock\/food\/item-3\.jpg"`, 's')],
     text: ['Beans: https://acme.test/beans#counted'],
   },
   Video: {
@@ -230,7 +230,7 @@ const KINDS: Record<NewsletterBlockType, Kind> = {
   },
   Product: {
     block: { type: 'Product', props: props('product', { ...item('Ethiopia', 'food/item-4', 'https://acme.test/eth'), layout: 'side' }) },
-    html: [/<td class="nl-col nl-col-gap" width="40%"[^>]*><a href="https:\/\/acme\.test\/eth#counted"[^>]*><img src="https:\/\/app\.test\/newsletter-stock\/food\/item-4\.jpg"/],
+    html: [new RegExp(String.raw`<td class="nl-col nl-col-gap" width="40%"[^>]*><a href="https:\/\/acme\.test\/eth#counted"[^>]*><img src="https:\/\/app\.test\/newsletter-stock\/food\/item-4\.jpg"`)],
     text: ['Ethiopia: 12', 'Ethiopia beans', 'Buy: https://acme.test/eth#counted'],
   },
   Products: {
@@ -268,18 +268,24 @@ test('without the admin\'s origin a stock picture is left out and Social is writ
   // A team's own picture needs no origin: it has an address of its own.
   assert.match(renderNewsletterHtml(alone(KINDS.Person.block), offline), /assets\/beans/)
   // Where both are named, the team's picture is the one shown.
-  const both = { ...KINDS.Picture.block, props: { ...KINDS.Picture.block.props, pictureId: PICTURE } } as NewsletterBlock
+  const both = {
+    ...KINDS.Picture.block, props: { ...KINDS.Picture.block.props, pictureId: PICTURE },
+  } as NewsletterBlock
   assert.match(renderNewsletterHtml(alone(both), context()), /<img src="https:\/\/api\.test\/assets\/beans"/)
 })
 
 /** Every kind once, the containers nested as deep as the contract lets them go. */
 const everything = (): NewsletterEmailDocument => {
-  const { Card, Columns, Section, ...rest } = Object.fromEntries(Object.entries(KINDS).map(([type, kind]) => [type, kind.block]))
+  const { Card, Columns, Section, ...rest } = Object.fromEntries(Object.entries(KINDS)
+    .map(([type, kind]) => [type, kind.block]))
   const leaves = Object.values(rest)
   return NewsletterEmailDocumentSchema.parse({
     content: [
       ...leaves.slice(0, 10),
-      { ...Section, props: { ...Section?.props, blocks: [{ ...Columns, props: { ...Columns?.props, right: [Card] } }] } },
+      {
+        ...Section,
+        props: { ...Section?.props, blocks: [{ ...Columns, props: { ...Columns?.props, right: [Card] } }] },
+      },
       ...leaves.slice(10),
     ],
     root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
@@ -287,7 +293,8 @@ const everything = (): NewsletterEmailDocument => {
 }
 
 test('an element\'s pictures and links are read wherever it sits, each once and in reading order', () => {
-  const pictures = Object.fromEntries(Object.entries(KINDS).map(([type, kind]) => [type, newsletterBlockPictures(kind.block)]))
+  const pictures = Object.fromEntries(Object.entries(KINDS)
+    .map(([type, kind]) => [type, newsletterBlockPictures(kind.block)]))
   assert.deepEqual(Object.keys(pictures).filter((type) => (pictures[type]?.length ?? 0) > 0).sort(),
     ['Gallery', 'Hero', 'Person', 'Picture', 'Product', 'Products', 'Quote', 'Video'])
   assert.deepEqual(pictures['Gallery']?.map((picture) => picture.stockId ?? picture.pictureId), [PICTURE, 'food/item-2', 'food/item-3'])
@@ -321,7 +328,9 @@ test('the warnings read an element as the block it is: a picture missing, a butt
     assert.deepEqual(newsletterContentWarnings(alone(kind.block)), type === 'Menu' ? ['buttonWithoutLink'] : [], type)
   }
   const warn = (type: NewsletterBlockType, change: Record<string, unknown>) =>
-    newsletterContentWarnings(alone({ ...KINDS[type].block, props: { ...KINDS[type].block.props, ...change } } as NewsletterBlock))
+    newsletterContentWarnings(alone({
+      ...KINDS[type].block, props: { ...KINDS[type].block.props, ...change },
+    } as NewsletterBlock))
   // A picture is the point of a hero, a film, a gallery and things for sale; a stock picture is one.
   assert.deepEqual(warn('Hero', { stockId: undefined }), ['pictureMissing'])
   assert.deepEqual(warn('Video', { stockId: undefined }), ['pictureMissing'])

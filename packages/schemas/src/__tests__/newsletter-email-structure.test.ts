@@ -152,7 +152,8 @@ test('four columns fall to three, two and one place without losing a block', () 
   assert.deepEqual(ids(three.props.left), ['a'])
 
   // A stored email from before four columns has no `middleRight`, and stays valid.
-  const stored = JSON.parse(JSON.stringify(email())) as { content: Array<{ props: { blocks?: Array<{ props: Record<string, unknown> }> } }> }
+  type Loose = { content: Array<{ props: { blocks?: Array<{ props: Record<string, unknown> }> } }> }
+  const stored = JSON.parse(JSON.stringify(email())) as Loose
   const columns = stored.content[0]?.props.blocks?.[0]
   assert.ok(columns)
   columns.props['layout'] = 'thirds'
@@ -219,8 +220,8 @@ test('columns paired on a phone go two across, kept ones stay side by side', () 
 
 test('columns drawn as cards keep their gaps, their own colour and outline, and their room inside', () => {
   const html = drawn({ cellBackground: '#1e293b', cellBorder: '#334155', valign: 'middle', left: [picture('inside')], right: [text('words')] })
-  assert.match(html, /<table [^>]*width="100%" style="border-collapse:separate;"><tr><td class="nl-col nl-cell" width="48\.13%" valign="middle" bgcolor="#1e293b"/)
-  assert.match(html, /style="width:48\.13%;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:16px;color:#ffffff;">/)
+  assert.match(html, new RegExp(String.raw`<table [^>]*width="100%" style="border-collapse:separate;"><tr><td class="nl-col nl-cell" width="48\.13%" valign="middle" bgcolor="#1e293b"`))
+  assert.match(html, new RegExp(String.raw`style="width:48\.13%;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:16px;color:#ffffff;">`))
   assert.equal(html.match(/<td class="nl-gap"/g)?.length, 1)
   // 258 pixels a column, less its padding and outline: a full picture is 224 wide, and fills a phone.
   assert.match(html, /<table class="nl-pic" [^>]*width="224"/)

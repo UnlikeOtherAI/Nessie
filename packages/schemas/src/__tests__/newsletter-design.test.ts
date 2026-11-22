@@ -35,7 +35,8 @@ const PALETTES: NewsletterDesignPalette[] = [
   { id: 'citrus', page: '#f4f6ec', card: '#ffffff', text: '#20261a', accent: '#3f6212', soft: '#f0f5dd', bold: '#1a2e05', pop: '#facc15', line: '#d4dcc0' },
 ]
 
-const copy = Object.fromEntries(UiLanguageSchema.options.map((language) => [language, { ...words }])) as Record<UiLanguage, Words>
+const copy = Object.fromEntries(UiLanguageSchema.options.map((language) => [language, { ...words }])) as
+  Record<UiLanguage, Words>
 
 const good = (): NewsletterDesign<Words> => defineNewsletterDesign<Words>({
   id: 'kit-check',
@@ -116,7 +117,9 @@ type Broken = [name: string, change: (design: NewsletterDesign<Words>) => Newsle
 
 const withCopy = (design: NewsletterDesign<Words>, language: UiLanguage, change: Partial<Words> | null) => ({
   ...design,
-  copy: { ...design.copy, [language]: change === null ? undefined : { ...design.copy[language], ...change } } as Record<UiLanguage, Words>,
+  copy: {
+    ...design.copy, [language]: change === null ? undefined : { ...design.copy[language], ...change },
+  } as Record<UiLanguage, Words>,
 })
 const building = (design: NewsletterDesign<Words>, extra: (input: Parameters<NewsletterDesign<Words>['build']>[0]) =>
   ReturnType<NewsletterDesign<Words>['build']>) => ({ ...design, build: (input: Parameters<NewsletterDesign<Words>['build']>[0]) =>

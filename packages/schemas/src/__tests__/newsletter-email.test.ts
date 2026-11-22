@@ -273,9 +273,9 @@ test('a Section is a band from edge to edge; three columns hold a middle, and on
   // The heading between them keeps the card's padding where it meets a band.
   assert.match(html, /<td class="nl-row nl-row-top nl-row-bottom" style="padding:32px 32px 32px 32px;"><h1/)
   // Three equal columns with a gap cell between each two, which stacks as the space between them on a phone.
-  assert.match(html, /class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"/)
-  assert.match(html, /class="nl-col" width="30\.85%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"/)
-  assert.match(html, /class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three<\/h2><\/td><\/tr><\/table><\/td><\/tr>/)
+  assert.match(html, new RegExp(String.raw`class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>One<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"`))
+  assert.match(html, new RegExp(String.raw`class="nl-col" width="30\.85%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Two<\/h2><\/td><\/tr><\/table><\/td><td class="nl-gap"`))
+  assert.match(html, new RegExp(String.raw`class="nl-col" width="30\.84%"[^>]*><table[^>]*><tr><td[^>]*><h2[^>]*>Three<\/h2><\/td><\/tr><\/table><\/td><\/tr>`))
   assert.deepEqual(renderNewsletterText(banded(), context()).split('\n\n').slice(0, 5),
     ['Acme Coffee', 'October <news>', 'One', 'Two', 'Three'])
   assert.equal(newsletterBandTextColor(NEWSLETTER_DEFAULT_STYLE, '#fde68a'), NEWSLETTER_DEFAULT_STYLE.textColor)
