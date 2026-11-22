@@ -348,7 +348,8 @@ export default defineNewsletterDesign({
           { type: 'Heading', text: w.hoursTitle, level: 'h3', align: 'left' },
           {
             type: 'Table', look: 'plain', rows: [
-              { label: w.h1Day, value: w.h1Time }, { label: w.h2Day, value: w.h2Time }, { label: w.h3Day, value: w.h3Time },
+              { label: w.h1Day, value: w.h1Time }, { label: w.h2Day, value: w.h2Time },
+              { label: w.h3Day, value: w.h3Time },
             ],
           },
         ],
