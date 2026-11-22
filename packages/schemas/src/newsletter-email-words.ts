@@ -48,7 +48,10 @@ export const NEWSLETTER_FOOTER_WORDS: Record<UiLanguage, NewsletterFooterWords> 
   },
 }
 
-/** What an icon is called where it cannot be seen: a network's own name, or the sender's word for a website or an address. */
+/**
+ * What an icon is called where it cannot be seen: a network's own name, or the
+ * sender's word for a website or an address.
+ */
 export const NEWSLETTER_SOCIAL_WORDS: Record<UiLanguage, { email: string; website: string }> = {
   cs: { email: 'E-mail', website: 'Web' },
   de: { email: 'E-Mail', website: 'Website' },
@@ -66,5 +69,7 @@ export const newsletterSocialName = (network: NewsletterSocialNetwork, language:
 export const newsletterFooterWordsFor = (language: UiLanguage, teamName: string): NewsletterFooterWords => {
   const words = NEWSLETTER_FOOTER_WORDS[language]
   const named = (text: string) => text.replaceAll('{{team}}', teamName)
-  return { because: named(words.because), unsubscribe: named(words.unsubscribe), unsubscribeAll: named(words.unsubscribeAll) }
+  return {
+    because: named(words.because), unsubscribe: named(words.unsubscribe), unsubscribeAll: named(words.unsubscribeAll),
+  }
 }
