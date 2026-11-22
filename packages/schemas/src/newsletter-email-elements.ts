@@ -28,7 +28,8 @@ export const NEWSLETTER_ELEMENT_LIMITS = {
   faqItems: 12, galleryPictures: 9, menuLinks: 8, pricingPlans: 4, productItems: 8, stepsItems: 10, tableRows: 30,
 } as const
 
-export const NEWSLETTER_HERO_SHADES = ['dark', 'light'] as const
+/** `auto` follows where the Hero sits: a dark veil on a dark email, a light one on a light email. */
+export const NEWSLETTER_HERO_SHADES = ['dark', 'light', 'auto'] as const
 /** `xl` is as tall as a cover: an upright picture keeps most of itself. */
 export const NEWSLETTER_HERO_HEIGHTS = ['sm', 'md', 'lg', 'xl'] as const
 export const NEWSLETTER_QUOTE_ALIGNS = ['left', 'center'] as const

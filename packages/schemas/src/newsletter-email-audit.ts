@@ -4,7 +4,12 @@ import {
   type NewsletterEmailDocument,
   type NewsletterEmailStyle,
 } from './newsletter-email.js'
-import { NEWSLETTER_ELEMENT_METRICS, NEWSLETTER_HERO_BASE, NEWSLETTER_HERO_INK } from './newsletter-email-elements-render.js'
+import {
+  NEWSLETTER_ELEMENT_METRICS,
+  NEWSLETTER_HERO_BASE,
+  NEWSLETTER_HERO_INK,
+  newsletterHeroShade,
+} from './newsletter-email-elements-render.js'
 import {
   NEWSLETTER_DARK_TEXT,
   NEWSLETTER_LIGHT_TEXT,
@@ -105,9 +110,10 @@ const auditBlock = (entry: NewsletterBlock, where: Where, issues: NewsletterCont
     }
     case 'Hero': {
       // The veil over the least helpful picture there could be: white under white words, black under dark ones.
-      const ink = NEWSLETTER_HERO_INK[entry.props.shade]
+      const shade = newsletterHeroShade(entry.props.shade, surface)
+      const ink = NEWSLETTER_HERO_INK[shade]
       const veil = NEWSLETTER_ELEMENT_METRICS.hero.veil[entry.props.strength ?? 'md']
-      const worst = entry.props.shade === 'dark'
+      const worst = shade === 'dark'
         ? mixNewsletterColors('#ffffff', NEWSLETTER_HERO_BASE.dark, veil) : mixNewsletterColors('#000000', '#ffffff', veil)
       if (entry.props.heading.trim()) check('heading', ink, worst, LARGE_TEXT)
       if (entry.props.text.trim() || entry.props.eyebrow?.trim()) check('text', ink, worst, TEXT)

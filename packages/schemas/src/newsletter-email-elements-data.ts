@@ -29,7 +29,7 @@ export const NEWSLETTER_ELEMENT_METRICS = {
   event: { leaf: 72 },
   feature: { tile: 44 },
   // At `md` the veil keeps a line of body text readable over a white picture; `sm` is for a headline alone.
-  hero: { height: { lg: 420, md: 320, sm: 220, xl: 560 }, veil: { lg: 0.75, md: 0.62, sm: 0.45 } },
+  hero: { height: { lg: 420, md: 320, sm: 220, xl: 560 }, veil: { lg: 0.75, md: 0.62, sm: 0.5 } },
   marker: 32,
   portrait: { lg: 96, md: 72, sm: 48 },
   price: { lg: 44, md: 32, sm: 22 },
