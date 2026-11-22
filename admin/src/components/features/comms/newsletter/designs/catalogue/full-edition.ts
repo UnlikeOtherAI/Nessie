@@ -358,12 +358,12 @@ export default defineNewsletterDesign({
         right: [{ type: 'Text', text: w.issue, align: 'right', size: 'sm' }],
       }],
     },
-    // A band with no space of its own: the picture meets the email's edges.
-    { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full' }] },
-    { type: 'Text', text: w.eyebrow, align: 'center', size: 'sm', color: c.accent },
-    { type: 'Heading', text: w.title, level: 'display', align: 'center' },
-    { type: 'Text', text: w.lead, align: 'center', size: 'lg' },
-    { type: 'Button', label: w.cta, align: 'center', size: 'lg' },
+    // A hero: the lead story's picture from edge to edge, its headline, a line and the button over it.
+    {
+      type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.lead, buttonLabel: w.cta,
+      height: 'lg', align: 'center', shade: 'dark',
+    },
+    { type: 'Badge', text: w.eyebrow, align: 'center' },
     { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },
     { type: 'Heading', text: w.storiesHeading, level: 'h2', align: 'left' },
     // Two columns drawn as cards.
@@ -402,10 +402,10 @@ export default defineNewsletterDesign({
     {
       type: 'Section', background: c.pop, blocks: [{
         type: 'Columns', layout: 'quarters', phone: 'keep',
-        left: [{ type: 'Heading', text: w.stat1, level: 'h1', align: 'center' }, { type: 'Text', text: w.stat1Label, align: 'center', size: 'sm' }],
-        middle: [{ type: 'Heading', text: w.stat2, level: 'h1', align: 'center' }, { type: 'Text', text: w.stat2Label, align: 'center', size: 'sm' }],
-        middleRight: [{ type: 'Heading', text: w.stat3, level: 'h1', align: 'center' }, { type: 'Text', text: w.stat3Label, align: 'center', size: 'sm' }],
-        right: [{ type: 'Heading', text: w.stat4, level: 'h1', align: 'center' }, { type: 'Text', text: w.stat4Label, align: 'center', size: 'sm' }],
+        left: [{ type: 'Stat', value: w.stat1, label: w.stat1Label, align: 'center' }],
+        middle: [{ type: 'Stat', value: w.stat2, label: w.stat2Label, align: 'center' }],
+        middleRight: [{ type: 'Stat', value: w.stat3, label: w.stat3Label, align: 'center' }],
+        right: [{ type: 'Stat', value: w.stat4, label: w.stat4Label, align: 'center' }],
       }],
     },
     // A round portrait beside a quotation, centred on each other.
