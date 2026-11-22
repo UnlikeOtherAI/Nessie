@@ -26,18 +26,42 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   }
 }>
 
+const sharedGmail = (endpoint: CommsEndpointRecordRow): boolean => endpoint.gmailProviderAccountId !== null
+
+const sourceConnection = (endpoint: CommsEndpointRecordRow, senderActive: boolean): CommsEndpoint['connection'] => {
+  if ((endpoint.provider === 'facebook' || endpoint.provider === 'instagram') && endpoint.metaPageConnection) return {
+    status: endpoint.metaPageConnection.status,
+    lastVerifiedAt: endpoint.metaPageConnection.lastVerifiedAt?.toISOString() ?? null,
+  }
+  const whatsApp = endpoint.provider === 'whatsapp' && endpoint.whatsAppConnection !== null
+  if (!whatsApp && !(endpoint.provider === 'email' && sharedGmail(endpoint))) return null
+  if (endpoint.status === 'disconnected') return { status: 'disconnected', lastVerifiedAt: null }
+  // Meta refused the number's token; a shared Gmail lost its grant, or the sync found its owner without team access.
+  const lost = whatsApp ? endpoint.syncHealthCode === 'provider_needs_reauthorization'
+    : !senderActive || endpoint.syncHealthCode === 'monitor_needs_reauthorization'
+  return { status: lost ? 'needs_reauthorization' : 'active', lastVerifiedAt: null }
+}
+
 /**
  * One endpoint as one viewer sees it. Pure, so that every provider's record is
  * built in this one place.
  *
- * An email endpoint's sender is its mailbox connection; a Facebook or
- * Instagram endpoint's is its Page connection; a website chat has no provider
- * to call, so it sends while it is active. Only a Meta endpoint can be
+ * An email endpoint's sender is its mailbox connection, or the owner's Google
+ * grant for a shared Gmail; a Facebook or Instagram endpoint's is its Page
+ * connection; a direct WhatsApp number's is its confirmed Meta subscription; a
+ * website chat has no provider to call, so it sends while it is active. Meta,
+ * direct WhatsApp, shared Gmail and Clients-only mailbox channels are
  * disconnected here; email, Meta and website chat channels can be given
- * agents. Email lifecycle belongs to its shared mailbox, a website chat's to
- * its own page. A website chat replies from creation, but counts as a Clients
- * channel only from the first time its code loads on an allowed website, which
- * is when the public config route stamps `senderActivatedAt` (`activatedAt`).
+ * agents. Other email lifecycle belongs to its shared mailbox, a website
+ * chat's to its own page. A website chat replies from creation, but counts as
+ * a Clients channel only from the first time its code loads on an allowed
+ * website, which is when the public config route stamps `senderActivatedAt`
+ * (`activatedAt`).
+ *
+ * `connection` is the state of the source a channel depends on: the Page
+ * connection, a WhatsApp number's Meta access, or the Google grant behind a
+ * shared Gmail, which needs reconnecting once the grant or its owner's team
+ * access is gone.
  */
 export const commsEndpointRecord = (
   endpoint: CommsEndpointRecordRow,
@@ -54,6 +78,7 @@ export const commsEndpointRecord = (
       ? number?.status === 'active' && number.routingReady && number.registrationReady
       : web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
   const manages = (endpoint.audience === 'team' && viewer.isAdmin) || role === 'manager' && (viewer.isAdmin || endpoint.audience !== null || web || (endpoint.provider === 'email' && endpoint.grantRequired))
+  const source = sourceConnection(endpoint, senderActive)
   return {
     id: endpoint.id,
     label: endpoint.label,
@@ -82,14 +107,11 @@ export const commsEndpointRecord = (
     lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
-    canDisconnect: (meta || (endpoint.provider === 'email' && endpoint.grantRequired)) && manages,
+    // A shared personal number's channel handed its connection to the Team channel, so it has none to disconnect.
+    canDisconnect: (meta || (endpoint.provider === 'email' && (endpoint.grantRequired || sharedGmail(endpoint)))
+      || (endpoint.provider === 'whatsapp' && endpoint.whatsAppConnection !== null)) && manages,
     canManageAgents: (meta || web || endpoint.provider === 'email' || (endpoint.provider === 'whatsapp' && endpoint.audience === 'team' && senderActive)) && manages && endpoint.status !== 'disconnected',
-    connection: meta && endpoint.metaPageConnection
-      ? {
-        status: endpoint.metaPageConnection.status,
-        lastVerifiedAt: endpoint.metaPageConnection.lastVerifiedAt?.toISOString() ?? null,
-      }
-      : null,
+    connection: source,
     roomChannelId: endpoint.roomChannelId,
     commentsAllowed: (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
       && endpoint.metaPageConnection !== null

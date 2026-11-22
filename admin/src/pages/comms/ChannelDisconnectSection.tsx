@@ -5,9 +5,10 @@ import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { useDisconnectCommsEndpoint } from '../../facades/comms/meta'
 
 /**
- * Stops a Facebook or Instagram channel. The page stays where it is and reads
- * Disconnected afterwards: the conversations are still in the Inbox, and the
- * channel can be connected again from the same place.
+ * Stops a Facebook or Instagram channel, a WhatsApp number, a shared Gmail or
+ * a Clients-only mailbox. The page stays where it is and reads Disconnected
+ * afterwards: the conversations are still in the Inbox, and the channel can be
+ * connected again from the same place.
  */
 export const ChannelDisconnectSection = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')

@@ -171,6 +171,7 @@
     "channelState": {
       "connected": "Conectado",
       "read_only": "Solo lectura",
+      "finishing_setup": "Terminando la configuración",
       "needs_reconnecting": "Hay que reconectar",
       "disconnected": "Desconectado"
     },
@@ -178,6 +179,15 @@
       "needsReconnecting": "Facebook ya no acepta el acceso de Nessie a esta cuenta. No están llegando mensajes nuevos.",
       "askAdministrator": "Pide a un administrador que lo vuelva a conectar.",
       "reconnect": "Reconectar"
+    },
+    "whatsapp": {
+      "finishing": "La configuración no ha terminado. Las respuestas y los agentes siguen desactivados hasta que WhatsApp confirme este número.",
+      "finishSetup": "Terminar la configuración",
+      "needsReconnecting": "WhatsApp ha dejado de aceptar el acceso de Nessie a este número. Las respuestas están en pausa hasta que se vuelva a conectar."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie no puede leer ni enviar este correo hasta que su propietario vuelva a conectar la cuenta de Google desde la que lo compartió.",
+      "askOwner": "Pide a la persona que lo compartió que lo vuelva a conectar."
     },
     "metaHealth": {
       "title": "Mensajes entrantes",

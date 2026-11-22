@@ -1,10 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseMailboxThreadToken, readMailboxMessageParts, type MailboxMessagePart } from '@nessie/agent-mail'
-import type { MetaGraphClient, MetaMessageFile } from '@nessie/comms-meta'
+import { MetaGraphError, type MetaGraphClient, type MetaMessageFile } from '@nessie/comms-meta'
 import { AT_REST_SECRET_PURPOSE, openSecret, safeFetch, type EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   readConnectedMailAttachment, prepareCommsEndpointMonitor, prepareCommsSourceAuthority, CommsSourceAuthorityError,
-  readCommsMediaBody, commsMediaStatusFailure,
+  readCommsMediaBody, commsMediaStatusFailure, claimCommsEndpointHealth,
   CommsMediaError,
   downloadCommsMedia,
   mailboxDialOptions,
@@ -87,7 +87,13 @@ const whatsAppSource = (deps: CommsSourceDeps, endpointId: string, mediaId: stri
         throw error
       }
     }
-    const { url, contentType } = await deps.metaClient.whatsAppMediaUrl({ ...await credentials(), mediaId })
+    const located = await deps.metaClient.whatsAppMediaUrl({ ...await credentials(), mediaId }).catch(async (error) => {
+      // Meta refused the number's token: the channel needs reconnecting, and its owner hears it once.
+      if (!(error instanceof MetaGraphError) || error.code !== 'NEEDS_REAUTHORIZATION') throw error
+      await claimCommsEndpointHealth(deps.prisma, { endpointId, next: 'provider_needs_reauthorization' })
+      throw gone()
+    })
+    const { url, contentType } = located
     const { token } = await credentials()
     const response = await (deps.fetchImpl ?? safeFetch)(url, { headers: { authorization: 'Bearer ' + token,
       'accept-encoding': 'identity' }, signal: AbortSignal.timeout(60_000) }, { credentialsPresent: true, maxRedirects: 0 })
