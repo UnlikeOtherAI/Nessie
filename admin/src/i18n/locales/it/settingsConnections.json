@@ -964,7 +964,8 @@
     "openChannel": "Apri il canale del team",
     "sendInProgress": "È in corso l’invio di un messaggio. Riprova a condividere la casella al termine dell’invio.",
     "membershipRequired": "Devi far parte di questo team per condividere una casella di posta.",
-    "title": "Condividere {{address}} con {{team}}?"
+    "title": "Condividere {{address}} con {{team}}?",
+    "oneWay": "Non potrai più renderlo personale."
   },
   "mailboxTransfer": {
     "googleConsequence": "{{name}} deve accedere a questo indirizzo Gmail entro 24 ore. Fino ad allora mantieni l’accesso. Dopo l’accettazione la tua connessione Google verrà chiusa, inclusi Calendar e Drive. Viene trasferita solo la posta. Le autorizzazioni degli agenti e gli invii in sospeso vengono annullati.",

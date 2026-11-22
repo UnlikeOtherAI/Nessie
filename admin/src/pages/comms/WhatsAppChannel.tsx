@@ -43,7 +43,8 @@ export const WhatsAppChannel = ({ endpoint, audience }: {
     <section className="min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
       <ChannelHeading
         endpoint={endpoint}
-        status={<span>{audience === 'personal' ? t('menu.onlyYou') : t('audience.team')}</span>}
+        status={<span>{audience === 'personal' ? t('audience.onlyYou')
+          : t('audience.sharedWithTeam', { team: team?.name ?? '' })}</span>}
       />
       <Pill data-testid="channel-state" tone={CHANNEL_STATE_TONE[state]} uppercase={false}>
         {t(`accounts.channelState.${state}`)}

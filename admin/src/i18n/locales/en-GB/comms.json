@@ -5,7 +5,8 @@
     "action": "Share with {{team}}",
     "consequence": "Everyone in {{team}} can read past and future WhatsApp exchanges on {{number}}, see their contacts and files, and reply. Shared history stays with the team.",
     "private": "Your earlier private notes, drafts and approvals stay with you.",
-    "sending": "A reply is awaiting delivery confirmation. Try again after its status updates."
+    "sending": "A reply is awaiting delivery confirmation. Try again after its status updates.",
+    "oneWay": "You can’t make it personal again."
   },
   "smsChannel": {
     "choose": "Choose a number",

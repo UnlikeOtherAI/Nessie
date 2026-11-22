@@ -964,7 +964,8 @@
     "openChannel": "Teamkanal öffnen",
     "sendInProgress": "Dieses Postfach sendet gerade eine Nachricht. Versuchen Sie es nach dem Versand erneut.",
     "membershipRequired": "Sie müssen Mitglied dieses Teams sein, um ein Postfach zu teilen.",
-    "title": "{{address}} mit {{team}} teilen?"
+    "title": "{{address}} mit {{team}} teilen?",
+    "oneWay": "Danach können Sie ihn nicht wieder persönlich machen."
   },
   "mailboxTransfer": {
     "googleConsequence": "{{name}} muss sich innerhalb von 24 Stunden bei dieser Gmail-Adresse anmelden. Bis dahin behalten Sie den Zugriff. Bei Annahme endet Ihre Google-Verbindung, einschließlich Kalender und Drive. Nur die E-Mails werden übertragen. Agentenberechtigungen und ausstehende Sendevorgänge enden.",

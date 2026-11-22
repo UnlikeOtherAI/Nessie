@@ -5,7 +5,8 @@
     "action": "Mit {{team}} teilen",
     "consequence": "Alle in {{team}} können bisherige und künftige WhatsApp-Nachrichten für {{number}} lesen, Kontakte und Dateien sehen und antworten. Der geteilte Verlauf bleibt beim Team.",
     "private": "Deine bisherigen privaten Notizen, Entwürfe und Freigaben bleiben bei dir.",
-    "sending": "Für eine Antwort fehlt noch die Zustellbestätigung. Versuche es nach der nächsten Statusmeldung erneut."
+    "sending": "Für eine Antwort fehlt noch die Zustellbestätigung. Versuche es nach der nächsten Statusmeldung erneut.",
+    "oneWay": "Danach können Sie ihn nicht wieder persönlich machen."
   },
   "smsChannel": {
     "choose": "Nummer auswählen",

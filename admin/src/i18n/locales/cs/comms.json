@@ -5,7 +5,8 @@
     "action": "Sdílet s týmem {{team}}",
     "consequence": "Všichni v týmu {{team}} budou moci číst dosavadní i budoucí zprávy WhatsApp na čísle {{number}}, vidět kontakty a soubory a odpovídat. Sdílená historie týmu zůstane.",
     "private": "Vaše dřívější soukromé poznámky, koncepty a žádosti o schválení zůstanou jen vám.",
-    "sending": "Čeká se na potvrzení odeslané odpovědi. Zkuste to znovu po aktualizaci jejího stavu."
+    "sending": "Čeká se na potvrzení odeslané odpovědi. Zkuste to znovu po aktualizaci jejího stavu.",
+    "oneWay": "Potom ho už nemůžete vrátit na osobní."
   },
   "smsChannel": {
     "choose": "Vyberte číslo",

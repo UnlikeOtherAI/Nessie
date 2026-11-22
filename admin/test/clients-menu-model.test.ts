@@ -78,6 +78,9 @@ const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   assert.ok(found, `no row ${id}`)
   return found
 }
+/** A personal row's trailing lock names its audience in its title; a team row has none. */
+const onlyYouTitle = (row: SidebarMenuRow): string | undefined =>
+  React.isValidElement<{ title?: string }>(row.trailing) ? row.trailing.props.title : undefined
 
 test('Inbox stages require matching conversations and contact directory labels do not need counts', () => {
   const model = build({ inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
@@ -328,7 +331,7 @@ test('a personal mailbox opens from Accounts with no team channels and never sel
   let settings = ''
   const model = build({ accounts: [], onMailboxSettings: (mailbox) => { settings = mailbox.id } })
   const personal = named(rows(model, 'inbox'), 'mailbox:gmail:a1')
-  assert.equal(personal.hint, 'Only you')
+  assert.equal(onlyYouTitle(personal), 'Only you')
   assert.equal(personal.to, '/mail/gmail/a1')
   assert.ok(personal.menu && 'items' in personal.menu)
   personal.menu.items[0]?.onPress()
@@ -342,8 +345,9 @@ test('an enrolled mailbox uses the channel once and keeps a separate personal ac
       { address: 'support@example.test', id: 'm', label: 'Support', scope: 'shared', source: 'mailbox' },
       { address: 'support@example.test', id: 'g', label: 'Support', scope: 'personal', source: 'gmail' },
     ] })
-  assert.deepEqual(rows(model, 'inbox').filter((row) => row.label === 'Support').map((row) => [row.to, row.hint]), [
-    ['/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', 'Shared with Product'],
+  assert.deepEqual(rows(model, 'inbox').filter((row) => row.label === 'Support')
+    .map((row) => [row.to, onlyYouTitle(row)]), [
+    ['/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', undefined],
   ])
 })
 

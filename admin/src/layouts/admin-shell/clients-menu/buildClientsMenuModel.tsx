@@ -240,17 +240,19 @@ export const buildClientsMenuModel = ({
   // All opens them side by side, with their states and Connect a mailbox.
   const byMailbox = new Map(accounts.filter((account) => account.mailboxConnectionId)
     .map((account) => [account.mailboxConnectionId, account]))
-  const teamHint = (account: ClientsMenuAccount | undefined) => {
-    const team = teams.find((team) => team.id === account?.teamId)
-    return team ? t.comms('menu.sharedMailboxTeam', { team: team.name }) : t.comms('menu.teamMailbox')
-  }
+  // A personal row carries a lock that says Only you; a team row needs no mark, the Inbox is the team's.
+  const onlyYou = (
+    <span className="text-[color:var(--tx3)]" title={t.comms('menu.onlyYou')}>
+      <Icon name="lock" size="sm" />
+      <span className="sr-only">{t.comms('menu.onlyYou')}</span>
+    </span>
+  )
   const channelRow = (account: ClientsMenuAccount): SidebarMenuRow => ({
     ...queue(`account:${account.id}`, account.label,
       account.provider === 'email' ? { icon: 'mail' } : (
         <CommsProviderMark labelled provider={account.provider} size={16} />
       ), { endpoint: account.id, view: 'all' }),
-    hint: account.audience === 'personal' ? t.comms('menu.onlyYou')
-      : account.provider === 'email' || account.audience === 'team' ? teamHint(account) : undefined,
+    trailing: account.audience === 'personal' ? onlyYou : undefined,
     badge: accountAttention?.[account.id] ? {
       count: accountAttention[account.id]!,
       label: t.comms('menu.attentionCount', { count: accountAttention[account.id] }),
@@ -271,7 +273,7 @@ export const buildClientsMenuModel = ({
       id: mailboxOrderId(mailbox),
       kind: 'row',
       label: mailbox.label,
-      hint: mailbox.scope === 'personal' ? t.comms('menu.onlyYou') : teamHint(undefined),
+
       menu,
       leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
       selection: pathname === to || pathname.startsWith(`${to}/`) ? 'current' : undefined,
@@ -281,7 +283,7 @@ export const buildClientsMenuModel = ({
           <Icon name="circleAlert" size="sm" />
           <span className="sr-only">{mailbox.problem}</span>
         </span>
-      ) : undefined,
+      ) : mailbox.scope === 'personal' ? onlyYou : undefined,
     }
   })
   const hasMailboxes = mailboxRows.length > 0
@@ -292,7 +294,7 @@ export const buildClientsMenuModel = ({
     ...(personalSms ?? []).map((number): SidebarMenuRow => {
       const to = `/comms/accounts/${encodeURIComponent(number.endpointId)}`
       return { id: 'sms:' + number.endpointId, kind: 'row', label: number.address, to,
-        leading: <CommsProviderMark labelled provider="sms" size={16} />, hint: t.comms('menu.onlyYou'),
+        leading: <CommsProviderMark labelled provider="sms" size={16} />, trailing: onlyYou,
         selection: pathname === to ? 'current' : undefined }
     }),
   ]
