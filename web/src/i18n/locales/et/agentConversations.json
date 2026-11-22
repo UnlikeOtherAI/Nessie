@@ -137,7 +137,10 @@
     "title": "Kaardid ja turvaline sisestus",
     "items": [
       "Agendid kasutavad kaarte kõige jaoks, mille üle pead otsustama või mida pead täitma: e-kirja mustand, mida saata, valik variantide vahel, plaan kinnitamiseks.",
-      "Kaardi nupu vajutamine kirjutab vestlusse tavalise sõnumi sinu nimel, nii et kõik näevad, mis otsustati ja kes seda tegi.",
+      "Vali vestluses valgel kaardil sobiv vastus. Mõnel kaardil saad valida mitu vastust. Pärast vastuse saatmist on vestluses näha, kes vastas.",
+      "Sinu valik võib avada lisavälja, näiteks ruumi määramiseks kohapealse kohtumise puhul. Kui muudad valikut ja väli kaob, jäetakse sellele väljale sisestatu arvestamata.",
+      "Ava üksikasjad, et vaadata kaardi andmeid ilma agendilt uut sõnumit küsimata.",
+      "Vanemaid sõnumeid saad endiselt teksti järgi otsida, isegi kui nende kaartidel enam nuppe pole.",
       "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse.",
       "Kui agent ei saa midagi avada, sest selleks on vaja kontot, näiteks linki failile privaatses hoidlas, pakub ta ühendust kaardil. Vali rakendus ja logi sisse otse kaardil; seda saad kasutada ainult sina. Kui sinu soov vajab seda ühendust, jätkab agent kohe, kui ühendus töötab.",
       "Kaart soovitab rakendusi, mille Nessie on teinud või üle vaadanud, sinu organisatsiooni enda rakendusi ja rakendusi, mille oled juba ühendanud. Rakendust, mida Nessie pole üle vaadanud, soovitatakse ainult siis, kui selle avaldab teenuse enda tegija, ja agent ütleb sulle, et Nessie pole seda üle vaadanud.",

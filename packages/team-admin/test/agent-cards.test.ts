@@ -44,6 +44,19 @@ const formSpec: AgentCardSpec = {
   title: 'Deploy hotfix',
 }
 
+test('a conditional field is required and retained only for the selected branch', () => {
+  const spec: AgentCardSpec = { ...formSpec, blocks: [
+    { type: 'input', input: 'checkbox', key: 'onsite', label: 'Meet in person' },
+    { type: 'input', input: 'text', key: 'room', label: 'Room', required: true,
+      showWhen: { field: 'onsite', equals: true } },
+  ] }
+  const submit = (values: Record<string, unknown>) =>
+    validateAgentCardSubmission({ actionKey: 'send', spec, values, secrets: {} }).values
+  assert.deepEqual(submit({ onsite: false, room: 'Old room' }), { onsite: false })
+  assert.deepEqual(submit({ onsite: true, room: 'North' }), { onsite: true, room: 'North' })
+  assert.throws(() => submit({ onsite: true }), AgentCardValueError)
+})
+
 test('a submitting press validates and returns the values', () => {
   const result = validateAgentCardSubmission({
     actionKey: 'send',

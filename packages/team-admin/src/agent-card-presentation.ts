@@ -213,16 +213,17 @@ export type AgentCardNoteState = {
  * without anybody rewriting the message.
  */
 export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
-  const buttons = state.spec.actions.map((action) => {
-    const tool = state.preparedTools?.[action.key]
-    return tool ? `${action.label} (runs ${tool})` : action.label
-  }).join(', ')
-  const parts = [`card "${state.spec.title}"`, `buttons: ${buttons}`]
+  const parts = [`card "${state.spec.title}"`]
   const choices = state.spec.blocks.flatMap((block) => (block.type === 'choice' ? [block] : []))
   const who = state.resolvedByName ?? 'someone'
   const when = state.resolvedAtLabel ? ` ${state.resolvedAtLabel}` : ''
 
   if (state.status === 'open') {
+    const buttons = state.spec.actions.map(action => {
+      const tool = state.preparedTools?.[action.key]
+      return tool ? `${action.label} (runs ${tool})` : action.label
+    })
+    parts.push(`buttons: ${buttons.join(', ')}`)
     parts.push(
       state.waitingForNames.length > 0
         ? `open, waiting for ${state.waitingForNames.join(', ')}`
@@ -256,9 +257,15 @@ export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
         : state.preparedOutcome === 'running'
         ? `${tool} started as prepared`
         : `${tool} did not finish as prepared; the agent took over`)
+    } else if (tool) {
+      parts.push(`selected prepared call ${tool}; execution not yet recorded`)
     }
   } else {
     parts.push(state.status)
+    if (state.resolvedActionKey) {
+      const selected = state.spec.actions.find(action => action.key === state.resolvedActionKey)
+      parts.push(`selected ${selected?.label ?? state.resolvedActionKey} by ${who}${when}`)
+    }
   }
 
   return `[${parts.join(' · ')}]`

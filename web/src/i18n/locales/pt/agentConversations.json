@@ -137,7 +137,10 @@
     "title": "Cartões e entrada segura",
     "items": [
       "Os agentes usam cartões para tudo o que deve decidir ou preencher: um rascunho de email para enviar, uma escolha entre opções, um plano para aprovar.",
-      "Carregar num botão de um cartão escreve na conversa uma mensagem normal da sua parte, para que todos vejam o que foi decidido e por quem.",
+      "Escolha uma opção no cartão branco da conversa. Alguns cartões permitem escolher várias opções. Depois de enviar a resposta, a conversa mostra quem respondeu.",
+      "A sua escolha pode fazer aparecer outro campo, como o da sala para uma reunião presencial. Se mudar de opção e o campo desaparecer, o que tiver escrito nesse campo é ignorado.",
+      "Expanda os detalhes para consultar os dados do cartão sem pedir outra mensagem ao agente.",
+      "Pode continuar a pesquisar o texto de mensagens antigas, mesmo que os botões dos respetivos cartões já não estejam disponíveis.",
       "Quando um site ou um serviço precisa de uma palavra-passe ou de um código, o agente publica um cartão de entrada segura. O que escrever segue diretamente para onde é necessário; o agente nunca o vê e nunca aparece na conversa.",
       "Quando um agente não consegue abrir algo porque é preciso uma conta, como uma ligação para um ficheiro num repositório privado, propõe a ligação num cartão. Escolha a aplicação e inicie sessão dentro do próprio cartão; só você o pode usar. Se o seu pedido precisar dessa ligação, o agente continua assim que ela funcionar.",
       "O cartão sugere aplicações criadas ou revistas pela Nessie, as aplicações da sua própria organização e as que já ligou. Uma aplicação que a Nessie não reviu só é sugerida quando é publicada pelo próprio criador do serviço, e o agente indica-lhe que a Nessie não a reviu.",

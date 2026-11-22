@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Deine Antwort steht aus",
+    "answer": "Hier antworten",
+    "collapse": "Formular ausblenden",
+    "jump": "Zur Nachricht"
+  },
+  "referenceList": {
+    "documents": "Dokumente",
+    "email": "E-Mails",
+    "crm": "CRM-Einträge",
+    "empty": "Keine Einträge zum Anzeigen.",
+    "unavailable": "Diese Informationen sind nicht verfügbar.",
+    "untitled": "Ohne Titel"
+  },
   "compose": {
     "close": "Neue Nachricht schließen",
     "chooseRecipient": "Wähle mindestens einen Empfänger aus.",
@@ -319,6 +333,33 @@
     "loadFailed": "Das Ticket konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
     "dismiss": "Schließen"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorität für {{title}}",
+    "changed": "Aktuelle Priorität: {{current}}. Deine Auswahl: {{intended}}.",
+    "applyLatest": "Auf aktualisiertes Ticket anwenden",
+    "saveFailed": "Die Priorität konnte nicht gespeichert werden. Versuche es erneut.",
+    "sent": "Gesendet",
+    "sendFailed": "Die Tickets konnten nicht gesendet werden. Prüfe die Liste und versuche es erneut.",
+    "compareTickets": "Tickets vergleichen",
+    "filter": "Nach Titel filtern",
+    "sort": "Tickets sortieren",
+    "original": "Ursprüngliche Reihenfolge",
+    "byTitle": "Titel",
+    "onlySelected": "Nur Auswahl",
+    "noMatches": "Keine passenden Tickets.",
+    "select": "{{title}} zur Auswahl hinzufügen",
+    "selected": "Ausgewählt: {{count}}",
+    "action": {
+      "explain": "Priorität erklären",
+      "compare": "Prioritäten vergleichen",
+      "send": "Auswahl senden"
+    },
+    "message": {
+      "explain": "Warum hat Ticket {{ids}} diese Priorität?",
+      "compare": "Wie unterscheiden sich die Prioritäten dieser Tickets? {{ids}}",
+      "send": "Meine Auswahl: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",

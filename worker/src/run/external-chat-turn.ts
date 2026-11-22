@@ -4,7 +4,7 @@ import {
   mcpTransportAudience, parseChatToolResult,
 } from '@nessie/mcp-manage'
 import { attributionFromActorContext, buildExternalProductContext, recordConnectorUsage } from '@nessie/runtime'
-import type { IntegrationUiCard, AgentFailureNotice, RunExecuteJobPayload } from '@nessie/schemas'
+import { BASIC_CHAT_CAPABILITIES, type IntegrationChatResult, type AgentFailureNotice, type RunExecuteJobPayload } from '@nessie/schemas'
 import { tagInboundUserMessage, writeConversationId } from './external-conversation-store.js'
 import type { ExternalTarget } from './external-conversation-target.js'
 import type { ExternalChatCaller } from './external-conversation.js'
@@ -21,7 +21,7 @@ const looksLikeAuthError = (text: string): boolean => AUTH_ERROR_PATTERN.test(te
 export type ExternalTurnOutcome = {
   content: string
   agentFailureNotice?: AgentFailureNotice
-  uiCards: IntegrationUiCard[]
+  uiCards: IntegrationChatResult[]
   external?: { product: string; conversationId: string | null; turnId: string | null }
   runStatus: 'completed' | 'failed'
   agentStatus: 'idle' | 'error'
@@ -81,7 +81,7 @@ export const dispatchExternalChatTurn = async (
       )
       transport = applyMcpRequestIdentity(transport, identityHeaders)
     }
-    result = await callChat({ transport, args })
+    result = await callChat({ transport, args, meta: { 'nessie.works/a2ui': BASIC_CHAT_CAPABILITIES } })
   } catch (error) {
     await recordUsage(false)
     const message = error instanceof Error ? error.message : String(error)

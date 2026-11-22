@@ -300,9 +300,8 @@ const main = async () => {
     await secondDialog.waitFor({ state: 'hidden' })
     await waitForTaskLocation(desktopPage.page, project.id, boardB.id, boardBTask.id, false)
 
-    // The watcher message stores only a ticket pointer. Its old board value is
-    // deliberately wrong here: the click must resolve the live ticket and land
-    // on the board it occupies now, through the normal project detail route.
+    // The message stores ticket IDs. Opening a listed ticket must resolve its
+    // current placement and show the normal ticket dialog over this chat.
     const chatTask = await api('/api/tasks', {
       body: { boardId: boardA.id, projectId: project.id, title: `Chat ticket ${runId}` },
       method: 'POST',
@@ -315,11 +314,9 @@ const main = async () => {
         data: {
           content: `Ticket update ${chatTask.title}`,
           metadata: {
-            taskPresentation: {
-              boardId: boardA.id,
-              changes: ['status'],
+            taskListPresentation: {
               schemaVersion: 1,
-              taskId: chatTask.id,
+              taskIds: [chatTask.id],
             },
           },
           role: 'assistant',
@@ -330,11 +327,10 @@ const main = async () => {
       await messagePrisma.$disconnect()
     }
     await desktopPage.page.goto(`${ADMIN_URL}/channels/${seed.channels[0].id}`, { waitUntil: 'domcontentloaded' })
-    const chatTicket = desktopPage.page.locator('a').filter({ hasText: chatTask.title })
+    const chatTicket = desktopPage.page.getByTestId('task-list-card')
+      .getByRole('button').filter({ hasText: chatTask.title })
     await chatTicket.waitFor({ timeout: 60_000 })
-    // The card is already mounted and has read the task on board A. Moving it
-    // now proves the project entry refreshes that shared id-keyed query rather
-    // than opening the card's minute-old cached placement.
+    // Move the ticket after the list loads to exercise the live detail read.
     await api(`/api/tasks/${chatTask.id}/move`, {
       body: { columnId: boardBFirstColumn.id }, method: 'POST', token: seed.token,
     })
@@ -347,15 +343,14 @@ const main = async () => {
       'the entitled detail endpoint returns the server placement pin for cold navigation',
     )
     await chatTicket.click()
-    await waitForTaskLocation(desktopPage.page, project.id, boardB.id, chatTask.id, true)
     await waitForTaskDetail(desktopPage.page, chatTask)
     await shot(desktopPage.page, 'desktop-chat-ticket-detail')
-    await desktopPage.page.goBack()
-    await desktopPage.page.waitForURL(new RegExp(`/channels/${seed.channels[0].id}$`, 'u'))
+    await desktopPage.page.keyboard.press('Escape')
+    await desktopPage.page.getByRole('dialog', { name: 'Task details' }).waitFor({ state: 'hidden' })
     assert.equal(
       await desktopPage.page.getByRole('dialog', { name: 'Task details' }).count(),
       0,
-      'Back closes the ticket detail once and returns to the chat card',
+      'Closing the ticket returns to the chat card',
     )
 
     // A cold ticket link must not depend on the board page's capped, filtered

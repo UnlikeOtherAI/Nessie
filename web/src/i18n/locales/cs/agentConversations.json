@@ -137,7 +137,10 @@
     "title": "Karty a bezpečné zadání",
     "items": [
       "Agenti používají karty pro vše, o čem máte rozhodnout nebo co máte vyplnit: koncept e-mailu k odeslání, volbu mezi možnostmi, plán ke schválení.",
-      "Stisknutí tlačítka na kartě zapíše do konverzace běžnou zprávu od vás, takže každý vidí, co bylo rozhodnuto a kým.",
+      "Na bílé kartě v konverzaci vyberte možnost. Některé karty umožňují vybrat více možností. Po odeslání odpovědi je v konverzaci vidět, kdo odpověděl.",
+      "Podle vaší volby se může objevit další pole, třeba pro místnost při osobní schůzce. Pokud volbu změníte a pole zmizí, jeho obsah se při odeslání nepoužije.",
+      "Rozbalte podrobnosti a prohlédněte si údaje na kartě, aniž byste agenta žádali o další zprávu.",
+      "Text starších zpráv můžete dál vyhledat, i když už tlačítka na jejich kartách nejsou k dispozici.",
       "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví.",
       "Když agent nemůže něco otevřít, protože k tomu potřebuje účet, například odkaz na soubor v soukromém repozitáři, nabídne připojení v kartě. Vyberte aplikaci a přihlaste se přímo v kartě; použít ji můžete jen vy. Pokud vaše žádost toto připojení potřebuje, agent pokračuje, jakmile začne fungovat.",
       "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala.",
