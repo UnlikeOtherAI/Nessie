@@ -5,6 +5,8 @@ import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { WebSearchResponseSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
+import { fetchWebSearchPage } from '../../admin/src/facades/web-search/request.js'
+import { createApiClient } from '../../packages/client-core/src/api-client.js'
 import { CreateThreadMessageBodySchema } from '../src/contracts/messaging.js'
 import { admitInvestigation, InvestigationRefused } from '../src/routes/message-investigation.js'
 import { registerWebSearchRoutes } from '../src/routes/web-search.js'
@@ -28,7 +30,9 @@ const SERPER_BODY = {
   ],
 }
 
-const buildApp = async (options: { configured?: boolean; overrides?: Partial<RouteDeps>; providerBody?: () => typeof SERPER_BODY } = {}) => {
+const buildApp = async (options: {
+  configured?: boolean; overrides?: Partial<RouteDeps>; providerBody?: () => typeof SERPER_BODY
+} = {}) => {
   const signed: Array<Record<string, unknown>> = []
   const requests: Array<{ url: string; body: unknown }> = []
   const prisma = {
@@ -57,7 +61,15 @@ const buildApp = async (options: { configured?: boolean; overrides?: Partial<Rou
   await app.ready()
 
   const realFetch = globalThis.fetch
+  const baseUrl = 'https://nessie.example.test'
   globalThis.fetch = (async (url: unknown, init: RequestInit) => {
+    const target = new URL(String(url))
+    if (target.origin === baseUrl) {
+      assert.equal(init.method, 'POST')
+      const response = await app.inject({ method: 'POST', url: target.pathname + target.search,
+        headers: Object.fromEntries(new Headers(init.headers)), payload: String(init.body) })
+      return new Response(response.body, { status: response.statusCode, headers: { 'content-type': 'application/json' } })
+    }
     requests.push({ url: String(url), body: JSON.parse(String(init.body)) })
     return new Response(JSON.stringify(options.providerBody?.() ?? SERPER_BODY), {
       status: 200,
@@ -67,6 +79,7 @@ const buildApp = async (options: { configured?: boolean; overrides?: Partial<Rou
 
   return {
     app,
+    client: createApiClient({ baseUrl, token: 'fixture' }),
     deps,
     requests,
     signed,
@@ -98,6 +111,7 @@ test('a page is fetched through Ledger and answered as a card', async () => {
 
       assert.equal(response.statusCode, 200, response.body)
       const card = JSON.parse(response.body)
+      assert.equal(card.data, undefined)
       assert.equal(card.schemaVersion, 1)
       assert.equal(card.page, 3)
       assert.equal(card.provider, 'serper')
@@ -186,9 +200,11 @@ test('a paged question admits exactly the displayed row with no additional Ledge
       assert.equal((await fetchPage(3)).statusCode, 409)
       assert.equal(harness.requests.length, 0)
 
-      const response = await fetchPage(2)
-      assert.equal(response.statusCode, 200, response.body)
-      const page = WebSearchResponseSchema.parse(response.json())
+      const page = await fetchWebSearchPage(harness.client, {
+        query: posted.query, count: posted.count, page: 2, source,
+      })
+      assert.equal(page.page, 2)
+      assert.equal(harness.requests.length, 1)
       const result = page.results[0]!
       const receipt = page.pageReceipts!.results[0]!
       const selection = { kind: 'search', messageId: source.messageId, query: page.query, page: page.page, url: result.url }
@@ -250,7 +266,8 @@ test('a paged question admits exactly the displayed row with no additional Ledge
       assert.equal(harness.requests.length, 3)
 
       providerBody = { ...SERPER_BODY, organic: [{ ...SERPER_BODY.organic[0]!, snippet: 'Revised excerpt' }] }
-      const updated = WebSearchResponseSchema.parse((await refresh()).json())
+      const updated = await fetchWebSearchPage(harness.client, { query: related.query, count: posted.count,
+        page: relatedPage.page, source: { ...source, refreshEvidence } })
       const updatedSelection = { ...selection, query: related.query, page: relatedPage.page }
       const pagedEvidence = { result: updated.results[0]!, receipt: updated.pageReceipts!.results[0]! }
       assert.equal(pagedEvidence.result.snippet, 'Revised excerpt')

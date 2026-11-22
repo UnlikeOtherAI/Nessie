@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { checkBudget, WebSearchError } from '@nessie/runtime'
 import { readWebSearchCard, WebSearchRequestSchema, type AuthorizedActionContext, type WebSearchRequest } from '@nessie/schemas'
 import { findInvestigationSource } from '@nessie/team-admin'
-import { parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import { issueSearchPageReceipts, mayFetchSearchPage, searchPageBinding } from '../services/search-page-receipt.js'
 import { isWebSearchConfigured, searchWebForPerson } from '../services/web-search.js'
@@ -38,7 +38,7 @@ const authorizeCardPage = async (deps: RouteDeps, viewer: AuthorizedActionContex
 export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { requireActorContext } = deps
 
-  app.post('/api/web-search', async (request, reply) => {
+  app.post<{ Querystring: { response?: string } }>('/api/web-search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -54,8 +54,8 @@ export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): 
 
     const card = await readSearchPage(deps, actorContext, search, request.id, reply)
     if (!card) return reply
-    return reply.send(binding
-      ? { ...card, pageReceipts: issueSearchPageReceipts(deps.authSecret, binding, card) } : card)
+    const page = binding ? { ...card, pageReceipts: issueSearchPageReceipts(deps.authSecret, binding, card) } : card
+    return reply.send(request.query.response === 'envelope' ? createApiResponse(page) : page)
   })
 }
 
