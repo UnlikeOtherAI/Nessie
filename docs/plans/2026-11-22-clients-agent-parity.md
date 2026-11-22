@@ -117,11 +117,56 @@ the `documents.publicLinks` scoped setting route.
   person shares.
 - Scope: `documents_read` / `documents_write`.
 
-## Tranche D onward — gaps the Clients review finds
+## What stays with a person
 
-Five reviewers read the Clients section area by area against `main` and list
-every action with its MCP tool and its WebMCP reach. Each gap they confirm
-becomes a tranche here with its owner and files before work starts.
+The first review (five reviewers, one per area, against `main`) found the
+standing line in [paired agents](../standards/paired-agents.md) — "linking,
+merging and splitting contacts, imports, channel setup and every OAuth
+connection stay with a person in the browser" — had no reason behind most of
+it. It is replaced. MCP does all of those. Only these steps stay with a person,
+and each tool that leads to one returns the address the person opens:
+
+- the consent click on a provider's own page (Google, Microsoft, Meta,
+  Mailchimp, LinkedIn);
+- typing a password or secret (IMAP and SMTP credentials, the form challenge
+  secret), which never passes through a tool argument;
+- paying (an SMS number checkout) and identity verification with the carrier;
+- creating a public document link;
+- answering an approval that is human-only today (outreach batch approval, a
+  customer run's record proposal, approving an agent's customer email);
+- publishing a Knowledge page, saved replies included (agents draft, a person
+  publishes);
+- hiring a Nessie recruit;
+- read receipts and typing (a program's read never tells a customer anything).
+
+Newsletter **Send**, **Schedule**, **Resend** and **Resume** move to MCP under
+`clients_send`, as Outreach Send and Resume already are: a paired credential is
+a person who ticked that scope. [Newsletter](../standards/newsletter.md) changes
+with it.
+
+In WebMCP, a native file input stays the human-picker boundary. Every flow that
+needs a file has an MCP route.
+
+## Tranches D to M — the review's gaps
+
+Each tranche owns new tool files under `api/src/mcp/tools/` plus the existing
+files named. Documentation: the full tool list goes in the owning standard's
+MCP section; `docs/standards/paired-agents.md` gets one bullet per tranche
+linking there. Test databases for D onward are on `127.0.0.1:55434`.
+
+| Tranche | Branch | Database, ports | Scope of work | Existing files it may edit |
+| --- | --- | --- | --- | --- |
+| D Conversations | `feat/clients-parity-d-conversations` | `parity_d`, 5640/5641 | List filters (`endpointId`, `teamId`, `assignee`, `stage`) and row facts (automation, latest delivery, lifecycle); everything the reader shows in `nessie_clients_conversation_get` (contact, translation, language policy, reply window and limit, Outbox anchor, automation, message disposition, delivery error, translation source, attachment ids); No reply needed / Needs reply; Resume the agent; read and retry a received attachment; the sender view's Prepare request; read an agent's record proposals and drafted email awaiting a person. **WebMCP:** the per-message menu (`CommsMessageBubble.tsx`) is `opacity: 0` until hover, so page tools never see it; use the context-gesture pattern of `ChannelMessageRow.tsx`. | `clients-conversations.ts`, `CommsMessageBubble.tsx`, its styles |
+| E Translation | `feat/clients-parity-e-translation` | `parity_e`, 5650/5651 | Team translation settings, a person's Clients languages and mode, a conversation's translation switch, translate one message, translate a reply draft, a contact's language policy, and `translationSource` on `nessie_clients_reply_send`. | `clients-send.ts` (that one input only) |
+| F Contacts and records | `feat/clients-parity-f-contacts` | `parity_f`, 5660/5661 | Assign an address or number to a person, business or location; link and unlink a contact to a CRM record; merge, split, unmerge, retry the CRM merge; merge suggestions list, dismiss, reopen; the assignments read; `stage` and `endpointId` filters and counts on the contact list; delete and restore a CRM record and list or read deleted ones. | `clients-contacts.ts`, `clients-crm.ts`, `packages/schemas` CRM write schema |
+| G CRM suggestions and imports | `feat/clients-parity-g-imports` | `parity_g`, 5670/5671 | Message CRM suggestion cards: list, retry, add or cancel, confirm, reconcile. Add contacts: create an import from pasted text or a Documents spreadsheet, preview, map, choose people and list, run pages, retry a row, cancel, read issues. A Mailchimp or LinkedIn import starts with a person's sign-in; after that MCP can drive it. | none |
+| H Stages, overview, saved replies | `feat/clients-parity-h-stages` | `parity_h`, 5680/5681 | Sales stages (read, change with replacements) and one conversation's stage (read, correct); the Clients dashboard reads (counts, queue, team, trend, lifecycle, stages, account attention); saved replies (list, create as a labelled draft with a publish request, update) and creating a team space. | `documents.ts` only if the space tool belongs there |
+| I Newsletter | `feat/clients-parity-i-newsletter` | `parity_i`, 5690/5691 | Write the email (`writeNewsletterContent`) and list pictures; `agentId` on campaign update; senders, agents and saved templates (list, save, delete); delete a draft; test send; unschedule; settings (not the challenge secret); a person's subscriber alerts; a CRM record's newsletter standing, consent and suppression; and Send, Schedule, Resend, Resume under `clients_send`. | `clients-newsletter.ts`, `docs/standards/newsletter.md` |
+| J Forms | `feat/clients-parity-j-forms` | `parity_j`, 5700/5701 | Signup forms: list, read with embed code, properties, create, update, delete; signups list, resend, remove. Contact forms: read one with embed code, create, update, delete; delete a submission. | the existing contact form tool file |
+| K Channels | `feat/clients-parity-k-channels` | `parity_k`, 5710/5711 | Channel detail (health, last sync, replies, manage rights); add an email channel from a connected mailbox; Sync now; access grants (list, candidates, set, remove), monitor, shared-mailbox handover; Facebook/Instagram replies switch and disconnect; agent activity list and thread; `questionChannelId` on `nessie_clients_channel_agent_set` and an agent candidates list; Facebook/Instagram connect start (returns the consent address), read and complete; connect an email address: OAuth start returns the consent address, IMAP credentials stay a person's secure form. | `clients-send.ts` (`nessie_clients_channel_list` output only), `clients-channel-agents.ts` |
+| L Website chat | `feat/clients-parity-l-website-chat` | `parity_l`, 5720/5721 | Create, read (with snippet and key), update (look, translations, intake, answers, limits, allowed websites, show or hide), rotate key, remove, folder candidates, enable the support agent. | none |
+| M1 SMS numbers: applications and purchase | `feat/clients-parity-m1-sms-apply` | `parity_m1`, 5730/5731 | Status, directory, countries, eligibility, register lookup, inventory and prices; applications (start, save, business and address, requirements, regulatory document upload by base64, submit, refresh, cancel, start identity verification); choose and purchase a number (returns the checkout address), payment status, continue, cancel payment. | none |
+| M2 SMS numbers: running a number | `feat/clients-parity-m2-sms-run` | `parity_m2`, 5740/5741 | Name and settings, pause, release, routing, messaging, destinations; answering agent for texts and calls; personal owner; prepaid set-aside, check, reconcile; Inbox access; calls (place, end, transfer, history, usage) under `clients_send`. | none |
 
 ## Orchestrator
 
