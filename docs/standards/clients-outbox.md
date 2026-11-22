@@ -327,6 +327,19 @@ seconds while an item is being sent. Every answer refreshes them all.
 
 ## MCP
 
+Use `nessie_clients_sales_stages_get` (`clients_read`) to read the team's
+sales stages and rules version. `nessie_clients_sales_stages_update`
+(`clients_write`) saves the full ordered list of stages for a team owner or
+admin. Send the version you read. To archive a stage in use, supply its active
+replacement by key.
+
+`nessie_clients_conversation_sales_stage_get` (`clients_read`) reads a
+conversation stream's stage, generation and available choices.
+`nessie_clients_conversation_sales_stage_update` (`clients_write`) saves a
+correction with that generation. Both calls require management access to the
+relationship's channels and contact. Find the stream using
+`nessie_clients_conversation_get`.
+
 - `nessie_clients_outbox_list` gives the draft ID, current revision and saved addressing.
 - `nessie_clients_outbox_email_senders_list` lists mailboxes this person can send from in the selected team.
 - `nessie_clients_outbox_email_update` saves `endpointId`, `to` and `cc` on a waiting draft.

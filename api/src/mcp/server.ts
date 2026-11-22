@@ -19,6 +19,9 @@ import { clientsFollowupTools } from './tools/clients-followups.js'
 import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
 import { clientsCrmDecisionTools } from './tools/clients-crm-decisions.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
+import { clientsLifecycleTools } from './tools/clients-lifecycle.js'
+import { clientsOverviewTools } from './tools/clients-overview.js'
+import { clientsSavedReplyTools } from './tools/clients-saved-replies.js'
 import { clientsOutboxTools } from './tools/clients-outbox.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
@@ -78,6 +81,9 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...spreadsheetTools(),
   ...(features.tables ? tableTools() : []),
   ...clientsConversationTools(),
+  ...clientsLifecycleTools(),
+  ...clientsOverviewTools(),
+  ...clientsSavedReplyTools(),
   ...clientsSendTools(),
   ...clientsChannelAgentTools(),
   ...clientsContactTools(),
