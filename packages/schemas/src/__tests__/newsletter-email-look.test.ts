@@ -8,6 +8,8 @@ import {
   type NewsletterBlock,
   type NewsletterEmailDocument,
   type NewsletterEmailStyle,
+  type NewsletterLeafBlock,
+  type NewsletterSectionChild,
 } from '../newsletter-email.js'
 import { auditNewsletterContrast } from '../newsletter-email-audit.js'
 import {
@@ -50,7 +52,7 @@ const context: NewsletterRenderContext = {
 }
 
 const band = (background: string, blocks: NewsletterBlock[]): NewsletterBlock =>
-  ({ type: 'Section', props: { id: 'band', background, blocks } })
+  ({ type: 'Section', props: { id: 'band', background, blocks: blocks as NewsletterSectionChild[] } })
 
 test('a filled button\'s label takes the more readable of white and near-black', () => {
   for (const colour of ['#4f46e5', '#fde68a', '#22c55e', '#808080', '#000000', '#ffffff', '#ef4444', '#0ea5e9']) {
@@ -209,7 +211,7 @@ test('words over a picture are checked against the least helpful picture there c
 test('a block is checked against what it sits on, however deep, and the footer against the page', () => {
   const inDark = (block: NewsletterBlock) => [band('#ffffff', [{
     type: 'Columns',
-    props: { id: 'cols', layout: 'equal', left: [{ type: 'Card', props: { id: 'card', background: '#111827', blocks: [block] } }],
+    props: { id: 'cols', layout: 'equal', left: [{ type: 'Card', props: { id: 'card', background: '#111827', blocks: [block as NewsletterLeafBlock] } }],
       middle: [], middleRight: [], right: [] },
   }])]
   // The email's own text colour on a dark card is replaced by what reads there; its own colour is not.

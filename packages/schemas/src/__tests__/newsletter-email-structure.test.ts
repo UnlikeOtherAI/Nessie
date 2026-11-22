@@ -11,6 +11,7 @@ import {
   type NewsletterBlock,
   type NewsletterBlockType,
   type NewsletterEmailDocument,
+  type NewsletterLeafBlock,
 } from '../newsletter-email.js'
 import {
   findNewsletterBlock,
@@ -28,7 +29,7 @@ import { renderNewsletterHtml, renderNewsletterText, type NewsletterRenderContex
 // Section only in the email itself, Columns in four places at most, a Card of
 // single blocks wherever a single block goes — and how columns are drawn.
 
-const text = (id: string, words = id): NewsletterBlock => ({ type: 'Text', props: { id, html: `<p>${words}</p>` } })
+const text = (id: string, words = id): NewsletterLeafBlock => ({ type: 'Text', props: { id, html: `<p>${words}</p>` } })
 const ids = (list: readonly NewsletterBlock[]) => list.map((entry) => entry.props.id)
 
 /** A band holding four columns, a card in one of them; a card in the email itself below. */
@@ -172,7 +173,7 @@ const context: NewsletterRenderContext = {
 }
 
 const PICTURE = '11111111-1111-4111-8111-111111111111'
-const picture = (id: string): NewsletterBlock => ({
+const picture = (id: string): NewsletterLeafBlock => ({
   type: 'Picture', props: { id, align: 'center', alt: id, link: '', pictureId: PICTURE, width: 'full' },
 })
 

@@ -26,6 +26,7 @@ import {
   newsletterStockId,
   newsletterStockPath,
   parseNewsletterStockId,
+  type NewsletterStockId,
 } from '../newsletter-stock.js'
 
 // Every kind of block the contract knows (docs/standards/newsletter.md → "The
@@ -52,8 +53,8 @@ const context = (overrides: Partial<NewsletterRenderContext> = {}): NewsletterRe
 })
 
 const props = <Props extends object>(id: string, settings: Props) => ({ id, ...settings })
-const text = (id: string, words: string): NewsletterBlock => ({ type: 'Text', props: { id, html: `<p>${words}</p>` } })
-const item = (name: string, stockId: string, url: string) => ({
+const text = (id: string, words: string): NewsletterLeafBlock => ({ type: 'Text', props: { id, html: `<p>${words}</p>` } })
+const item = (name: string, stockId: NewsletterStockId, url: string) => ({
   pictureId: null, stockId, alt: name, buttonLabel: 'Buy', buttonUrl: url, name, price: '12', text: `${name} beans`, was: '',
 })
 
