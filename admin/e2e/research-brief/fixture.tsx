@@ -102,8 +102,6 @@ const ComposerStrip = ({ place, testId, text = COMPOSER_TEXT }: {
 
 const CARDS = [RUN.draft, RUN.agentDraft, RUN.running, RUN.done, RUN.summary, RUN.failed, RUN.hidden]
 
-const OLD_CARD_ROOT = '60000000-0000-4000-8000-000000000097'
-
 /** An older DeepWater card, from before briefs, in a reply thread of another conversation (a drawer, an inbox card). */
 const OLDER_CARD = {
   uiCards: [{
@@ -118,7 +116,7 @@ const OLDER_CARD = {
 const OlderCard = () => (
   <FeedConversationContext.Provider value={{ channelId: DM_CHANNEL }}>
     <div data-testid="older-card">
-      <MessageUiCards metadata={OLDER_CARD} place={{ rootMessageId: OLD_CARD_ROOT, threadId: DM_THREAD }} />
+      <MessageUiCards metadata={OLDER_CARD} />
     </div>
   </FeedConversationContext.Provider>
 )

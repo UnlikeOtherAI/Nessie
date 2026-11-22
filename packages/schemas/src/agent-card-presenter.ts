@@ -90,6 +90,8 @@ export const createAgentCardPresenterSchema = (parts: {
     }).strict().optional(),
     cardId: z.string().uuid(),
     messageId: z.string().uuid(),
+    /** The posting run, only when its thought log belongs to this conversation. */
+    postingRunId: z.string().uuid().optional(),
     threadId: z.string().uuid(),
     agentId: z.string().uuid(),
     agentName: z.string().nullable(),

@@ -37,6 +37,16 @@
       "Bir ajan sizi <strong>@</strong> ile andığında ya da yanıtlamanız için sizi belirten bir kart paylaştığında, zil simgenizde bir kayıt oluşur ve cihazlarınıza bir kişi sizi andığında gelen bildirimin aynısı gelir. <strong>Ayarlar › Bildirimler › Anmalar</strong>, cihazlardaki bildirimi açar ya da kapatır. Kanalı sessize almak da bildirimi durdurur; zil simgenizdeki kayıt kalır."
     ]
   },
+  "mentionTeammate": {
+    "title": "Kanala katılmamış bir ekip arkadaşından bahsetme",
+    "intro": "Kanal gönderisinde veya dizideki yanıtta @ yazın, ekip arkadaşınızı seçin ve Gönder’e basın. Kişi kanal üyesi değilse Nessie, herkese açık kanallarda bile yalnızca sizin görebileceğiniz bir kart gösterir. Her seçenek özgün mesajınızı yazdığınız yerde yayımlar.",
+    "choices": [
+      "<strong>Yayımla ve doğrudan mesaj gönder</strong> seçeneği, yazdığınız metnin bir kopyasını da kişiye bire bir sohbette gönderir. Kişi kanala katılmaz, dosyalar ve kanal geçmişi gönderilmez.",
+      "<strong>Kanala ekle ve yayımla</strong> seçeneği, yetkiniz varsa kişiyi üye olarak ekler. Böylece kanaldaki mesajları ve kendisinden bahsettiğinizi görebilir.",
+      "<strong>Yalnızca kanalda yayımla</strong> seçeneği kişiyi kanal dışında bırakır. Bu seçim doğrudan mesaj veya @ ile bahsetme için ek bildirim göndermez. Zorunlu ekip duyuruları ve gerekli onaylar için ayrı bildirim kuralları geçerlidir."
+    ],
+    "cancel": "Yazmaya devam etmek için seçim yapmadan önce kartı kapatın, Escape tuşuna basın veya geri dönün. Taslağınız ve ekleriniz korunur."
+  },
   "webhooks": {
     "title": "Diğer araçlardan uyarı gönderin",
     "intro": "İzleme sisteminiz, bir derleme sunucusu ya da bir betik gibi bir araca bir kanalda kendi adresini verin. Aracın oraya gönderdiği her şey, kanalda seçtiğiniz adla bir mesaj olarak görünür.",
@@ -133,11 +143,28 @@
     "title": "Bir aracının görünümünü değiştirme",
     "text": "Sohbette aracıdan avatarını değiştirmesini isteyin. Portre oluşturmak için bir stil seçin veya varsayılan simgeyi koruyun. Kişisel asistanınızın portresini yalnızca siz görebilirsiniz."
   },
+  "results": {
+    "title": "Sohbetteki sonuçlarla çalışma",
+    "items": [
+      "Talep listesinde <strong>Talepleri karşılaştır</strong> seçeneğini seçin. Listeyi filtreleyin veya sıralayın ve istediklerinizi işaretleyin. Talep listesinin paylaşıldığı dizide seçimlerinizi paylaşın veya ajandan öncelikleri karşılaştırmasını isteyin. Yetkiniz varsa yeni bir öncelik seçip kaydedin.",
+      "Deep Water araştırma taslağında <strong>Araştırma planlarını karşılaştır</strong> bölümünü açın. Planlar arasında geçiş yapıp bölümleri veya tarih aralığını düzenleyin. Her plan kendi değişikliklerini korur. Seçtiğiniz planı başlatın veya farklı bir yaklaşım isteyin.",
+      "Belge, e-posta veya CRM kayıtlarının listesini isteyin. Bir satırı seçerek sohbetin üzerinde önizleyin. Aynı sayfaya dönmek için önizlemeyi kapatın veya kaydın tamamını açın. Yalnızca erişebildiğiniz öğeler görünür.",
+      "Bir web arama sonucundaki soru alanını açın veya bu seçeneği sunan bir grafikte dönem seçin. Bir aralık hakkında soru sormak için bitiş dönemini seçin. Art arda en fazla yedi dönem seçebilirsiniz. Sorunuzu yazıp seçiminizle birlikte yanıt dizisine gönderin.",
+      "Yeni bir web arama sonuçları sayfasını açmak bir arama olarak ücretlendirilir. O sayfadaki bir sonuç hakkında soru sorduğunuzda Nessie erişiminizi tekrar denetler ve ajan seçilen sonuca dayanarak yanıt verir. Bu soru için ikinci bir arama ücreti alınmaz.",
+      "Sonuç sayfasını açtıktan 15 dakika sonra soru sorabilmek için sonucu yenilemeniz gerekir. Yazdığınız soru kutuda kalır. Bir ücretli aramaya daha izin vermek için <strong>Aramayı yenile</strong> seçeneğini seçin. Dönen sonucu ve varsa değişiklikleri inceleyin, ardından soruyu göndermek için <strong>Onayla ve sor</strong> düğmesine basın. Sonuç artık görünmüyorsa başka bir sonuç seçip taslağınızı kullanabilirsiniz."
+    ]
+  },
   "cards": {
     "title": "Kartlar ve güvenli giriş",
     "items": [
       "Ajanlar, karar vermeniz ya da doldurmanız gereken her şey için kart kullanır: gönderilecek bir e-posta taslağı, seçenekler arasında bir tercih, onaylanacak bir plan.",
-      "Bir kartta bir düğmeye basmak, sohbete sizden sıradan bir mesaj yazar; böylece herkes neyin ne zaman ve kim tarafından kararlaştırıldığını görür.",
+      "Sohbetteki beyaz karttan bir seçenek belirleyin. Bazı kartlarda birden fazla seçenek belirleyebilirsiniz. Yanıtınızı gönderdiğinizde sohbette kimin yanıt verdiği görünür.",
+      "Seçiminize bağlı olarak ek bir alan açılabilir. Örneğin yüz yüze görüşmeyi seçtiğinizde toplantı odası alanı görünebilir. Seçiminizi değiştirince alan kaybolursa o alana yazdığınız yanıt dikkate alınmaz.",
+      "Karttaki verileri incelemek için ayrıntıları açın. Bunun için ajandan yeni bir mesaj istemeniz gerekmez.",
+      "Kartlardaki düğmeler artık görünmese bile eski mesajların metninde arama yapabilirsiniz.",
+      "Aynı sohbette önceki bir karar hakkında soru sorabilirsiniz. Ajan, okuma yetkisi olan kart ayrıntılarını yeniden açabilir.",
+      "Mesaj kutusunun üstündeki <strong>Yanıtınız bekleniyor</strong> bölümünde yanıtlayabileceğiniz bir kart görünür. Orada yanıt verin veya ilk mesaja gidin.",
+      "Ajan kartı hazırlarken başlık ve kısa bir alıntı görebilirsiniz. Kart yayımlandıktan sonra kullanılabilir düğmelere basabilirsiniz. Kartın durumu onu yayımlayan çalışmaya bağlantı veriyorsa ajanın bu sohbetteki düşünce sürecini görmek için durumu seçin.",
       "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez.",
       "Bir ajan, özel bir depodaki bir dosyanın bağlantısı gibi, hesap gerektirdiği için bir şeyi açamadığında, bağlantıyı bir kartta önerir. Uygulamayı seçin ve doğrudan kartın içinde oturum açın; kartı yalnızca siz kullanabilirsiniz. İsteğiniz bu bağlantıya ihtiyaç duyuyorsa ajan, bağlantı çalışır çalışmaz devam eder.",
       "Kart; Nessie’nin yaptığı ya da incelediği uygulamaları, kuruluşunuzun kendi uygulamalarını ve zaten bağladığınız uygulamaları önerir. Nessie’nin incelemediği bir uygulama yalnızca hizmeti yapan şirketin kendisi yayımladığında önerilir ve ajan size Nessie’nin onu incelemediğini söyler.",

@@ -37,6 +37,16 @@
       "Når en agent nevner deg med <strong>@</strong>, eller legger ut et kort som peker ut deg til å svare, får du en oppføring i varselklokken din og det samme varselet på enhetene dine som når en person nevner deg. <strong>Innstillinger › Varsler › Omtaler</strong> slår varselet på enhetene av eller på. Det stopper også når du demper kanalen; oppføringen i varselklokken blir stående."
     ]
   },
+  "mentionTeammate": {
+    "title": "Nevn en kollega som ikke er medlem av kanalen",
+    "intro": "Skriv @ i et kanalinnlegg eller et svar i en tråd, velg personen og trykk Send. Hvis personen ikke er medlem av kanalen, viser Nessie et kort som bare du kan se, også i en offentlig kanal. Alle valgene publiserer den opprinnelige meldingen der du skrev den.",
+    "choices": [
+      "<strong>Publiser og send en direktemelding</strong> sender også én kopi av teksten du skrev til personen i en privat samtale. Personen blir ikke medlem, og filer og kanalhistorikk følger ikke med.",
+      "<strong>Legg til i kanalen og publiser</strong> legger til personen som medlem hvis du har tillatelse. Da kan personen lese kanalen og se omtalen din.",
+      "<strong>Publiser bare i kanalen</strong> lar personen stå utenfor kanalen. Dette valget sender ingen direktemelding eller noe ekstra varsel om @omtalen. Obligatoriske teamkunngjøringer og påkrevde bekreftelser har egne varslingsregler."
+    ],
+    "cancel": "Lukk kortet, trykk på Escape eller gå tilbake før du velger hvis du vil fortsette å skrive. Utkast og vedlegg blir beholdt."
+  },
   "webhooks": {
     "title": "Send varsler fra andre verktøy",
     "intro": "Gi et verktøy, for eksempel overvåkingen din, en byggeserver eller et skript, sin egen adresse i en kanal. Alt det sender dit, vises i kanalen som en melding under navnet du valgte.",
@@ -133,11 +143,28 @@
     "title": "Endre utseendet til en agent",
     "text": "Be agenten i en samtale om å bytte avatar. Velg en stil for å lage et portrett, eller behold standardikonet. Bare du kan se portrettet til din personlige assistent."
   },
+  "results": {
+    "title": "Bruk resultater i samtalen",
+    "items": [
+      "Velg <strong>Sammenlign saker</strong> i sakslisten. Filtrer eller sorter listen, og kryss av sakene du vil ta med. Del utvalget eller be agenten sammenligne prioritetene i tråden der sakslisten ble lagt ut. Hvis du har tilgang, kan du velge en ny prioritet og lagre den.",
+      "Åpne <strong>Sammenlign forskningsplaner</strong> i forskningsutkastet fra Deep Water. Bytt plan og rediger avsnittene eller tidsperioden. Hver plan beholder sine egne endringer. Start den valgte planen eller be om en annen tilnærming.",
+      "Be om en liste over dokumenter, e-poster eller CRM-oppføringer. Velg en rad for å lese den over samtalen. Lukk forhåndsvisningen for å gå tilbake til samme side, eller åpne hele oppføringen. Du ser bare det du har tilgang til.",
+      "Åpne spørsmålsfeltet ved et nettsøkeresultat, eller velg en periode i en graf som støtter det. Velg en sluttperiode for å spørre om et intervall. Du kan ta med opptil sju sammenhengende perioder. Skriv spørsmålet og send det sammen med valget til svartråden.",
+      "Å åpne en ny side med nettsøkeresultater koster ett søk. Hvis du spør om et resultat på siden, sjekker Nessie tilgangen din på nytt, og agenten bruker det valgte resultatet til å svare. Du betaler ikke for et nytt søk for det spørsmålet.",
+      "Når det har gått 15 minutter siden du åpnet resultatsiden, må resultatet oppdateres. Spørsmålet ditt blir stående i feltet. Velg <strong>Oppdater søket</strong> for å godkjenne ett nytt betalt søk. Se gjennom resultatet og eventuelle endringer, og velg deretter <strong>Bekreft og spør</strong> for å sende spørsmålet. Hvis resultatet er borte, kan du bruke utkastet på et annet resultat."
+    ]
+  },
   "cards": {
     "title": "Kort og sikker inntasting",
     "items": [
       "Agenter bruker kort til alt du bør bestemme eller fylle ut: et e-postutkast som skal sendes, et valg mellom alternativer, en plan som skal godkjennes.",
-      "Når du trykker på en knapp på et kort, skrives en vanlig melding fra deg inn i samtalen, slik at alle kan se hva som ble bestemt, og av hvem.",
+      "Velg et alternativ på det hvite kortet i samtalen. Noen kort lar deg velge flere. Når du sender svaret, viser samtalen hvem som svarte.",
+      "Valget ditt kan få frem et nytt felt, for eksempel for rommet hvis møtet skal holdes fysisk. Hvis du endrer valget og feltet forsvinner, blir svaret i det feltet ignorert.",
+      "Åpne detaljene for å se nærmere på dataene på kortet uten å be agenten om en ny melding.",
+      "Du kan fortsatt søke i teksten i eldre meldinger, selv om knappene på kortene er borte.",
+      "Du kan spørre om en tidligere beslutning i samme samtale. Agenten kan åpne kortdetaljene den har lesetilgang til på nytt.",
+      "Over meldingsfeltet viser <strong>Venter på deg</strong> et kort du kan svare på. Svar der, eller gå til den opprinnelige meldingen.",
+      "Mens agenten forbereder kortet, kan du se en tittel og et utdrag. Bruk knappene etter at kortet er publisert. Hvis statusen lenker til kjøringen som publiserte kortet, kan du velge den for å se agentens tankegang i samtalen.",
       "Når en nettside eller en tjeneste trenger et passord eller en kode, legger agenten ut et kort for sikker inntasting. Det du skriver, går rett dit det trengs; agenten ser det aldri, og det vises aldri i samtalen.",
       "Når en agent ikke kan åpne noe fordi det krever en konto, for eksempel en lenke til en fil i et privat repository, tilbyr den tilkoblingen i et kort. Velg appen og logg inn direkte i kortet; bare du kan bruke det. Hvis forespørselen din trenger tilkoblingen, fortsetter agenten så snart den virker.",
       "Kortet foreslår apper som Nessie har laget eller gjennomgått, organisasjonens egne apper og apper du allerede har koblet til. En app som Nessie ikke har gjennomgått, foreslås bare når tjenestens egen utvikler publiserer den, og agenten forteller deg at Nessie ikke har gjennomgått den.",

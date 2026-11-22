@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AgentCardMessageMetadataSchema } from '@nessie/schemas'
 import type {
   AgentRecord,
   PersonalAssistantPresenceParticipant,
@@ -76,7 +77,8 @@ interface ChannelMessageFeedProps {
   bounded?: boolean
   initialPosition?: 'start' | 'end' | 'preserve'
   scopeKey?: string
-  /** A projected exchange can be copied, but has no message mutations. */
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   channelAdminOnlyPosting?: boolean
@@ -170,6 +172,7 @@ export const ChannelMessageFeed = ({
   bounded = false,
   initialPosition,
   scopeKey,
+  projectedReceipt = false,
   readOnly = false,
   revealMessageId,
   authorIdentities,
@@ -181,7 +184,7 @@ export const ChannelMessageFeed = ({
   feedItems,
   historyStatus,
   optimisticMessages,
-  pendingMessages,
+  pendingMessages: streamingMessages,
   agentMap,
   agentById,
   meDisplayName,
@@ -216,8 +219,19 @@ export const ChannelMessageFeed = ({
   steering,
 }: ChannelMessageFeedProps) => {
   const { t } = useTranslation('channels')
+  // The durable message can arrive via WebSocket before the thread SSE closes
+  // its preview. Match the actual card, including parallel posts by one run.
+  const hasCardPreviews = streamingMessages.some((run) => run.cardPreviews?.length)
+  const postedCards = useMemo(() => new Set(!hasCardPreviews ? [] : feedItems.flatMap((item) => {
+    if (item.kind !== 'message' || !item.message.metadata?.agentCard) return []
+    const card = AgentCardMessageMetadataSchema.shape.agentCard.safeParse(item.message.metadata.agentCard)
+    return card.success ? [card.data.cardId] : []
+  })), [hasCardPreviews, feedItems])
+  const pendingMessages = useMemo(() => postedCards.size === 0 ? streamingMessages : streamingMessages.map((run) =>
+    run.cardPreviews?.some((event) => postedCards.has(event.cardId))
+      ? { ...run, cardPreviews: run.cardPreviews.filter((event) => !postedCards.has(event.cardId)) } : run),
+  [streamingMessages, postedCards])
   const getPresence = usePresenceLookup()
-  const conversation = useMemo(() => (channelId ? { channelId } : null), [channelId])
   const personalAssistantPresenceByIdentity = useMemo(
     () => indexPersonalAssistantPresences(personalAssistantPresences),
     [personalAssistantPresences],
@@ -283,6 +297,8 @@ export const ChannelMessageFeed = ({
     token,
     steering,
   )
+  const conversation = useMemo(() => channelId
+    ? { channelId, openPostedRun: readOnly ? undefined : openPostedRun } : null, [channelId, openPostedRun, readOnly])
   // Thread-anchored runs render under the message their reply will hang from;
   // only the channel feed shows those, since a reply panel is already scoped.
   const pendingByRoot = useMemo(
@@ -411,7 +427,8 @@ export const ChannelMessageFeed = ({
             return (
               <Fragment key={item.message.id}>
                 <ChannelMessageRow
-                  readOnly={readOnly}
+                  projectedReceipt={projectedReceipt}
+                  readOnly={projectedReceipt || readOnly}
                   authorIdentities={authorIdentities}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}

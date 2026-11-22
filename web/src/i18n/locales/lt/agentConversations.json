@@ -37,6 +37,16 @@
       "Kai agentas pažymi jus su <strong>@</strong> arba paskelbia kortelę, kurioje nurodyta, kad atsakyti turite jūs, gaunate įrašą savo varpelyje ir tokį patį pranešimą į savo įrenginius, kaip ir tada, kai jus pažymi žmogus. <strong>Nustatymai › Pranešimai › Paminėjimai</strong> įjungia ar išjungia pranešimą į įrenginius. Jį sustabdo ir kanalo nutildymas; įrašas varpelyje lieka."
     ]
   },
+  "mentionTeammate": {
+    "title": "Paminėkite komandos narį, kuris nėra prisijungęs prie kanalo",
+    "intro": "Kanalo žinutėje arba atsakyme gijoje įrašykite @, pasirinkite žmogų ir paspauskite siuntimo mygtuką. Jei jis nėra kanalo narys, „Nessie“ tik jums parodo kortelę, net jei kanalas viešas. Pasirinkus bet kurį veiksmą pradinė žinutė paskelbiama ten, kur ją rašėte.",
+    "choices": [
+      "<strong>Paskelbti ir nusiųsti asmeninę žinutę</strong> taip pat nusiunčia žmogui vieną jūsų įrašyto teksto kopiją privačiame pokalbyje. Jis netampa kanalo nariu, o failai ir kanalo istorija nesiunčiami.",
+      "<strong>Pridėti prie kanalo ir paskelbti</strong> prideda žmogų kaip narį, jei turite leidimą. Tuomet jis gali skaityti kanalą ir matyti paminėjimą.",
+      "<strong>Paskelbti tik kanale</strong> palieka žmogų už kanalo ribų. Šis pasirinkimas nesiunčia asmeninės žinutės ar papildomo pranešimo dėl paminėjimo ženklu @. Privalomiems komandos skelbimams ir reikalaujamiems patvirtinimams taikomos atskiros pranešimų taisyklės."
+    ],
+    "cancel": "Norėdami toliau rašyti, prieš pasirinkdami užverkite kortelę, paspauskite Escape arba grįžkite atgal. Juodraštis ir priedai išlieka."
+  },
   "webhooks": {
     "title": "Įspėjimų siuntimas iš kitų įrankių",
     "intro": "Suteikite įrankiui, pavyzdžiui, savo stebėsenos sistemai, kompiliavimo serveriui ar scenarijui, atskirą adresą kanale. Viskas, ką jis ten siunčia, kanale rodoma kaip žinutė jūsų pasirinktu vardu.",
@@ -133,11 +143,28 @@
     "title": "Agento išvaizdos keitimas",
     "text": "Pokalbyje paprašykite agento pakeisti savo avatarą. Pasirinkite stilių portretui sukurti arba palikite numatytąją piktogramą. Savo asmeninio asistento portretą matote tik jūs."
   },
+  "results": {
+    "title": "Darbas su rezultatais pokalbyje",
+    "items": [
+      "Užduočių sąraše pasirinkite <strong>Palyginti užduotis</strong>. Filtruokite arba rūšiuokite sąrašą ir pažymėkite norimas užduotis. Pasidalykite atrinktomis užduotimis arba paprašykite agento palyginti prioritetus toje gijoje, kurioje paskelbtas sąrašas. Jei turite leidimą, pasirinkite ir išsaugokite naują prioritetą.",
+      "Deep Water tyrimo apraše atverkite <strong>Palyginti tyrimo planus</strong>. Perjunkite planus ir keiskite skyrius arba laikotarpį. Kiekvienas planas išsaugo savo pakeitimus. Pradėkite pasirinktą planą arba paprašykite kitokio pasiūlymo.",
+      "Paprašykite dokumentų, el. laiškų arba CRM įrašų sąrašo. Pasirinkę eilutę peržiūrėsite įrašą virš pokalbio. Užverkite peržiūrą, kad grįžtumėte į tą patį puslapį, arba atverkite visą įrašą. Matysite tik jums prieinamus elementus.",
+      "Atverkite klausimo lauką prie žiniatinklio paieškos rezultato arba pasirinkite laikotarpį tai leidžiančioje diagramoje. Norėdami klausti apie intervalą, pasirinkite paskutinį laikotarpį. Galite įtraukti iki septynių iš eilės einančių laikotarpių. Įrašykite klausimą ir išsiųskite jį su pasirinktu elementu į atsakymų giją.",
+      "Atvėrus naują žiniatinklio rezultatų puslapį, mokama už vieną paiešką. Jei klausiate apie to puslapio rezultatą, „Nessie“ dar kartą patikrina prieigą, o agentas atsako remdamasis pasirinktu rezultatu. Už šį klausimą antras paieškos mokestis netaikomas.",
+      "Praėjus 15 minučių po rezultatų puslapio atvėrimo, rezultatą reikia atnaujinti. Jūsų klausimas lieka lauke. Pasirinkite <strong>Atnaujinti paiešką</strong>, kad patvirtintumėte dar vieną mokamą paiešką. Peržiūrėkite gautą rezultatą ir galimus pakeitimus, tada pasirinkite <strong>Patvirtinti ir klausti</strong>, kad išsiųstumėte klausimą. Jei rezultato nebėra, parengtą klausimą galite panaudoti su kitu rezultatu."
+    ]
+  },
   "cards": {
     "title": "Kortelės ir saugus įvedimas",
     "items": [
       "Agentai naudoja korteles viskam, dėl ko turėtumėte nuspręsti ar ką nors užpildyti: laiškų juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
-      "Paspaudus kortelės mygtuką, į pokalbį įrašoma įprasta jūsų žinutė, kad visi matytų, kas ir kas nusprendė.",
+      "Baltoje pokalbio kortelėje pasirinkite atsakymą. Kai kuriose kortelėse galima pasirinkti kelis variantus. Išsiuntus atsakymą, pokalbyje matyti, kas atsakė.",
+      "Atsižvelgiant į pasirinkimą, gali atsirasti papildomas laukas, pavyzdžiui, susitikimo patalpai nurodyti, jei susitinkate gyvai. Jei pakeitus pasirinkimą laukas dingsta, jo turinys ignoruojamas.",
+      "Išskleiskite išsamią informaciją, kad peržiūrėtumėte kortelės duomenis neprašydami agento naujos žinutės.",
+      "Senesnių žinučių vis dar galite ieškoti pagal tekstą, net jei jų kortelėse mygtukų nebėra.",
+      "Apie ankstesnį sprendimą galite paklausti tame pačiame pokalbyje. Agentas gali iš naujo atverti kortelės duomenis, kuriuos turi teisę skaityti.",
+      "Virš žinutės lauko <strong>Laukiama jūsų atsakymo</strong> rodoma kortelė, į kurią galite atsakyti. Atsakykite ten arba pereikite prie pradinės žinutės.",
+      "Kol agentas rengia kortelę, galite matyti jos pavadinimą ir ištrauką. Paskelbus kortelę galima naudoti mygtukus. Jei būsena susieta su kortelę paskelbusia užduotimi, pasirinkite ją, kad pokalbyje matytumėte agento minčių eigą.",
       "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje.",
       "Kai agentas negali ko nors atidaryti, nes tam reikia paskyros, pavyzdžiui, nuorodos į failą privačioje saugykloje, jis pasiūlo prisijungimą kortelėje. Pasirinkite programą ir prisijunkite tiesiai kortelėje; ja galite naudotis tik jūs. Jei jūsų prašymui reikia šio ryšio, agentas tęsia, vos tik jis pradeda veikti.",
       "Kortelėje siūlomos Nessie sukurtos arba peržiūrėtos programos, jūsų organizacijos nuosavos programos ir programos, kurias jau prijungėte. Programa, kurios Nessie nėra peržiūrėjusi, siūloma tik tada, kai ją skelbia pats paslaugos kūrėjas, o agentas jums pasako, kad Nessie jos nėra peržiūrėjusi.",

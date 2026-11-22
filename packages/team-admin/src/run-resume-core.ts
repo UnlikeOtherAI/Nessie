@@ -84,6 +84,8 @@ export const resumeSuspendedRun = async (
      * run that withholds the notes from itself anyway.
      */
     entitledToClaim?: () => Promise<boolean>
+    /** Check the exact locked note for the actor the queued job will use. A refusal rolls back the claim. */
+    admitNarrative?: (sources: unknown, actor: AuthorizedActionContext) => Promise<boolean>
     /** Provenance merged into the `run.continued` TaskEvent payload. */
     eventPayload?: Record<string, Prisma.InputJsonValue>
     interactive: boolean
@@ -240,7 +242,7 @@ export const resumeSuspendedRun = async (
   }
 
   const checkpoint = await tx.runCheckpoint.findUnique({
-    select: { consumedByRunId: true, id: true, reason: true },
+    select: { consumedByRunId: true, id: true },
     where: { runId: input.runId },
   })
   if (!checkpoint || checkpoint.consumedByRunId !== null) {
@@ -267,11 +269,12 @@ export const resumeSuspendedRun = async (
     },
     select: { id: true },
   })
-  const claimed = await tx.runCheckpoint.updateMany({
+  const [claimed] = await tx.runCheckpoint.updateManyAndReturn({
     data: { consumedAt: new Date(), consumedByRunId: continuation.id },
     where: { consumedByRunId: null, id: checkpoint.id },
+    select: { reason: true, sources: Boolean(input.admitNarrative) },
   })
-  if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
+  if (!claimed) throw new ResumeRollback('already_resumed')
   await transferPersonalSmsRunBinding(tx, { organizationId: input.organizationId,
     purpose: input.resumeActorContext.actionContext.purpose, agentId: run.agentId,
     threadId: run.threadId, runId: input.runId, continuationId: continuation.id })
@@ -288,7 +291,7 @@ export const resumeSuspendedRun = async (
     })
   }
 
-  if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx,
+  if (claimed.reason === 'paused') await resumeOrdinaryRootPause(tx,
     run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId, input.runId)
 
   const task = await tx.task.create({
@@ -347,6 +350,9 @@ export const resumeSuspendedRun = async (
     ...(input.actorContextExtra ?? {}),
   })
   const pressedBy = UserIdSchema.safeParse(input.resumedByUserId)
+  if (input.admitNarrative && (claimed.reason === 'crash' || !await input.admitNarrative(claimed.sources, actorContext))) {
+    throw new ResumeRollback('invalid_resume_state')
+  }
   const queued = await enqueueRunExecution(
     tx,
     {

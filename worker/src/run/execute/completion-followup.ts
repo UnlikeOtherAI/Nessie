@@ -1,3 +1,4 @@
+import { investigationFollowup } from './investigation-followup.js'
 import { readAgentMessageNotice } from '@nessie/schemas'
 import { admitContextAgentCore } from './agent-core-admission.js'
 import {
@@ -68,7 +69,7 @@ export const executeRunCompletionFollowup = async (
     context.channel.id,
     suffix,
   )
-  const { delivery } = payload
+  const { delivery, needsEvidence, currentAnswer } = await investigationFollowup(deps, payload, context)
   await authority.assertCurrent()
 
   if (delivery.kind === 'reaction' || delivery.kind === 'silent') {
@@ -172,7 +173,7 @@ export const executeRunCompletionFollowup = async (
 
   try {
     await authority.assertCurrent()
-    if (context.run.personalInferenceSnapshot == null) {
+    if (!needsEvidence && context.run.personalInferenceSnapshot == null) {
       await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
     }
   } catch (error) {
@@ -187,19 +188,17 @@ export const executeRunCompletionFollowup = async (
       runId: context.run.id,
     })
   }
-  await authority.assertCurrent()
   await markRunPlanFinished(deps.prisma, {
     artifacts: { iterations: payload.iterations, toolCallsUsed: payload.toolCallsUsed },
     planId: payload.planId,
     rootStepId: payload.rootStepId,
     success: true,
-    summary: payload.responseText.slice(0, 500),
+    summary: (await currentAnswer()).slice(0, 500),
   })
-  await authority.assertCurrent()
   await markDelegationStepFinished(deps.prisma, {
     artifacts: {
       iterations: payload.iterations,
-      responseText: payload.responseText,
+      responseText: await currentAnswer(),
       runId: context.run.id,
       taskId: context.task.id,
     },
@@ -207,10 +206,9 @@ export const executeRunCompletionFollowup = async (
     planStepId: payload.source.parentPlanStepId,
     success: true,
   })
-  await authority.assertCurrent()
   await maybeContinueParentWorkflow(deps, payload.source, {
     output: {
-      responseText: payload.responseText,
+      responseText: await currentAnswer(),
       runId: context.run.id,
       taskId: context.task.id,
     },

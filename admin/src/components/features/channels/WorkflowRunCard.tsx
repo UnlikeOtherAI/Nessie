@@ -1,7 +1,7 @@
+import { readWorkflowRunCard } from '@nessie/schemas'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { useRetryWorkflowRun } from '../../../facades/workflows/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -16,22 +16,10 @@ import { useToasts } from '../../../providers/ToastProvider'
  * never Resume, which is Stage 2's partial-resume API and does not exist yet.
  */
 
-const WorkflowRunCardSchema = z.object({
-  installationId: z.string().uuid(),
-  status: z.enum(['completed', 'failed']),
-  workflowRunId: z.string().uuid(),
-})
-
-const readWorkflowRunCard = (
-  metadata: Record<string, unknown> | undefined,
-): z.infer<typeof WorkflowRunCardSchema> | null => {
-  const parsed = WorkflowRunCardSchema.safeParse(metadata?.workflowRun)
-  return parsed.success ? parsed.data : null
-}
-
 export const WorkflowRunCard = ({
-  metadata,
+  metadata, projectedReceipt = false,
 }: {
+  projectedReceipt?: boolean
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t } = useTranslation('channels')
@@ -56,7 +44,7 @@ export const WorkflowRunCard = ({
 
   return (
     <div className="mt-2 flex items-center gap-2" data-testid="workflow-run-card">
-      {card.status === 'failed' ? (
+      {!projectedReceipt && card.status === 'failed' ? (
         <button
           className={[
             'inline-flex h-8 items-center justify-center rounded-md px-3',

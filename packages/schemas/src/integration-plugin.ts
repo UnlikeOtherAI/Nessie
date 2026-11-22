@@ -88,6 +88,14 @@ export const ProductSurfaceSchema = z.discriminatedUnion('type', [
 ])
 export type ProductSurface = z.infer<typeof ProductSurfaceSchema>
 
+export const IntegrationUiCardKindSchema = z.enum(['integration', 'security_review', 'project_board'])
+
+const pluginCard = z.object({
+  kind: IntegrationUiCardKindSchema,
+  label: NonEmptyStringSchema,
+  status: IntegrationPluginSurfaceStatusSchema,
+})
+
 export const IntegrationPluginManifestSchema = z.object({
   apiVersion: z.literal('integrations.nessie.io/v1'),
   kind: z.literal('NessieIntegrationPlugin'),
@@ -128,11 +136,9 @@ export const IntegrationPluginManifestSchema = z.object({
       label: NonEmptyStringSchema,
       status: IntegrationPluginSurfaceStatusSchema,
     })),
-    cards: z.array(z.object({
-      kind: z.enum(['integration', 'deep_research', 'security_review', 'project_board']),
-      label: NonEmptyStringSchema,
-      status: IntegrationPluginSurfaceStatusSchema,
-    })),
+    // An older manifest may still advertise the retired launcher alongside live cards.
+    cards: z.preprocess(value => Array.isArray(value)
+      ? value.filter(entry => entry?.kind !== 'deep_research') : value, z.array(pluginCard)),
     controls: z.array(z.object({
       id: NonEmptyStringSchema,
       label: NonEmptyStringSchema,

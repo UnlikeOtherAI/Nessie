@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import { gunzip, gzip } from 'node:zlib'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { GoalMetadata, GoalOwner } from '@nessie/schemas'
+import type { GoalMetadata, GoalOwner, InvestigationReceipt } from '@nessie/schemas'
+import { mergeStoredInvestigations, type BlockInvestigations } from './context-investigations.js'
+import { InvestigationReplayError } from './investigation-receipts.js'
 import type { ContextManifest, ContextSource } from '@deep/agent'
 import { hashJsonValue, validateContextManifest } from '@deep/agent'
 import type { AdmittedSourceVersion, BasisScope, PrivateConversationSource } from './disclosure-basis.js'
@@ -24,6 +26,7 @@ export type ContextSourceReceipt = {
 }
 export type StoredContextView = {
   version: 1
+  investigations?: BlockInvestigations
   goalRevision?: number
   manifest: ContextManifest
   sourceReceipts: ContextSourceReceipt[]
@@ -132,9 +135,18 @@ export const commitContextView = async (
   })
 }
 
+type EvidenceSources = { version: 1; receipts: ContextSourceReceipt[]; investigations: InvestigationReceipt[] }
+const evidenceSources = (raw: unknown): EvidenceSources => {
+  const row = raw as Partial<EvidenceSources> | null
+  if (row?.version !== 1 || !Array.isArray(row.receipts)) throw new InvestigationReplayError()
+  return { version: 1, receipts: row.receipts, investigations: mergeStoredInvestigations([row.investigations]) }
+}
+export type EvidenceInvestigationReader = (receipts: InvestigationReceipt[], sourceRunId: string) => Promise<void>
+
 /** Whole original result/group commits before its working representation can be shortened. */
 export const retainContextEvidence = async (input: {
   prisma: PrismaClient; runId: string; payload: object; sourceReceipts: ContextSourceReceipt[]; contextKey?: string
+  investigations: InvestigationReceipt[]
   /** Tests scale the allowance down (`ExecutionDependencies.contextEvidenceAllowanceBytes`); production omits it. */
   allowanceBytes?: number | undefined
 }): Promise<string> => {
@@ -151,11 +163,12 @@ export const retainContextEvidence = async (input: {
       where: { runId_contextKey_contentHash: { runId: input.runId, contextKey: input.contextKey ?? 'root',
         contentHash } }, select: { id: true, sources: true, metadataBytes: true, retiredAt: true } })
     const receipts = new Map<string, ContextSourceReceipt>()
-    for (const receipt of [...(prior ? prior.sources as unknown as ContextSourceReceipt[] : []),
-      ...input.sourceReceipts]) {
+    const stored = prior ? evidenceSources(prior.sources) : null
+    for (const receipt of [...(stored?.receipts ?? []), ...input.sourceReceipts]) {
       receipts.set(hashJsonValue(receipt), receipt)
     }
-    const sources = [...receipts.values()]
+    const sources: EvidenceSources = { version: 1, receipts: [...receipts.values()],
+      investigations: mergeStoredInvestigations([stored?.investigations ?? [], input.investigations]) }
     const metadataBytes = Buffer.byteLength(JSON.stringify(sources), 'utf8')
     // Only retained originals count: a retired row is its receipts, which the
     // run's disclosure needs whatever the run's length.
@@ -187,11 +200,17 @@ export const retainContextEvidence = async (input: {
 export const readContextEvidence = async (input: {
   prisma: PrismaClient; runId: string; evidenceId: string; contextKey?: string
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void>
+  authorizeInvestigations?: EvidenceInvestigationReader
 }): Promise<unknown> => {
   const row = await input.prisma.runContextEvidence.findFirst({
     where: { id: input.evidenceId, runId: input.runId, contextKey: input.contextKey ?? 'root' } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this assignment')
-  await input.authorize(row.sources as unknown as ContextSourceReceipt[])
+  const sources = evidenceSources(row.sources)
+  await input.authorize(sources.receipts)
+  if (sources.investigations.length) {
+    if (!input.authorizeInvestigations) throw new InvestigationReplayError()
+    await input.authorizeInvestigations(sources.investigations, row.runId)
+  }
   if (row.retiredAt) throw new ContextEvidenceRetiredError()
   const bytes = await decompress(row.payload, { maxOutputLength: MAX_RUN_EVIDENCE_BYTES })
   if (bytes.byteLength !== row.bytes || createHash('sha256').update(bytes).digest('hex') !== row.contentHash) {
