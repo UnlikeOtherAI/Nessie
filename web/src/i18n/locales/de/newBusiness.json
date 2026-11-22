@@ -120,6 +120,14 @@
           "text": "Nachweise Ihrer Liefertreue und zwei Kunden, die sie anrufen kann."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Für Sie bereit",
+        "spec": "Deren Spezifikation für die Bestellung im nächsten Jahr",
+        "quote": "Angebotsentwurf zur Prüfung",
+        "thread": "Der gesamte Austausch bisher",
+        "invite": "Kalendereinladung"
+      },
       "source": "Vom Agenten geschrieben, aus dem gesamten Gespräch und seiner eigenen Recherche."
     },
     "timeline": {

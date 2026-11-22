@@ -120,6 +120,14 @@
           "text": "Prehľad vašich dodávok a dvoch zákazníkov, ktorým môže zavolať."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Pripravené pre vás",
+        "spec": "Ich špecifikácia budúcoročnej objednávky",
+        "quote": "Návrh ceny na vašu kontrolu",
+        "thread": "Celá komunikácia doteraz",
+        "invite": "Pozvánka do kalendára"
+      },
       "source": "Napísal ho agent z celej komunikácie a vlastného prieskumu."
     },
     "timeline": {

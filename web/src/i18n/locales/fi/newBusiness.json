@@ -120,6 +120,14 @@
           "text": "Toimitushistoriasi ja kaksi asiakasta, joille hän voi soittaa."
         }
       ],
+      "contact": "Yhteystiedot",
+      "files": {
+        "title": "Valmiina sinulle",
+        "spec": "Heidän vaatimusmäärittelynsä ensi vuoden tilaukselle",
+        "quote": "Tarjousluonnos, valmiina tarkistettavaksesi",
+        "thread": "Koko keskustelu tähän asti",
+        "invite": "Kalenterikutsu"
+      },
       "source": "Agentin kirjoittama koko keskustelun ja oman selvityksensä pohjalta."
     },
     "timeline": {

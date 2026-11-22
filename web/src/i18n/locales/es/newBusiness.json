@@ -120,6 +120,14 @@
           "text": "Tu historial de entregas y dos clientes a los que ella pueda llamar."
         }
       ],
+      "contact": "Contacto",
+      "files": {
+        "title": "Listo para ti",
+        "spec": "Su especificación para el pedido del año que viene",
+        "quote": "Borrador de presupuesto para que lo revises",
+        "thread": "Toda la conversación hasta ahora",
+        "invite": "Invitación de calendario"
+      },
       "source": "Redactado por el agente a partir de toda la conversación y de su propia investigación."
     },
     "timeline": {
