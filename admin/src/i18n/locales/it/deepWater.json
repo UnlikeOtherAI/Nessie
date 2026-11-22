@@ -57,6 +57,13 @@
     "readyReason": "è pronto",
     "researchButtonReason": "Ricerca con DeepWater — {{reason}}"
   },
+  "plans": {
+    "compare": "Confronta i piani di ricerca",
+    "working": "Piano di lavoro",
+    "section": "Studio di un capitolo",
+    "dates": "Altro intervallo di date",
+    "suggest": "Suggerisci un approccio diverso"
+  },
   "brief": {
     "continue": "Continua il brief",
     "view": "Visualizza il brief",

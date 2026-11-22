@@ -1,3 +1,4 @@
+import { WaitingOnYou } from '../WaitingOnYou'
 import { Skeleton } from '../../../primitives/Skeleton'
 import {
   useCallback,
@@ -364,6 +365,9 @@ export const ThreadReplyPanel = ({
               </div>
             ) : (
               <>
+                {activeThreadId && openRootMessageId ? <WaitingOnYou channelId={activeChannel.id}
+                  threadId={activeThreadId} rootMessageId={openRootMessageId}
+                  onJump={({ messageId }) => messageJump.jumpToMessage(messageId)} /> : null}
                 <AlsoSendToChannel
                   checked={alsoSendToChannel}
                   disabled={isSendPending || hasUnresolvedAttempt}

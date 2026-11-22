@@ -1,4 +1,4 @@
-import { CLIENTS_CRM_READ_TOOL_ID, clientsOutreachActionWrites, presentCrmCatalog, presentCrmDirectory,
+import { CLIENTS_CRM_READ_TOOL_ID, clientsOutreachActionWrites, CrmDirectorySchema, presentCrmCatalog, presentCrmDirectory,
   presentCrmObject, presentCrmRecordDetail, presentCrmProfileProposal,
   type CommsContactAgentRequest } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -8,6 +8,7 @@ import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { canonicalClientsManagement } from '../execute/clients-write-target.js'
 import { clientsReadRefusal } from '../execute/clients-agent-access.js'
 import { clientsReadPerson, readClientsAsPerson } from './clients-carried-person.js'
+import { postReferenceList } from './reference-list.js'
 
 /** Model arguments never contain the actor, team or internal transport proof. */
 export const runClientsManagementTool = async (toolName: string, context: BuiltinToolRuntimeContext,
@@ -51,6 +52,17 @@ export const runClientsManagementTool = async (toolName: string, context: Builti
   context.consumedSources?.add({ scopeType: 'user', scopeId: resolveEffectiveUserId(context)! })
   let presented = result
   if (management.tool === 'clients_crm_read') {
+    if (management.input.action === 'list' && management.input.present) {
+      const kind = management.input.object.kind
+      const records = CrmDirectorySchema.parse(result).records.slice(0, 20).map(row => ({
+        kind, teamId: row.teamId, authorityId: row.authorityId, authorityVersion: row.authorityVersion, provider: row.provider,
+        objectId: row.objectId, recordId: row.id,
+      }))
+      if (records.length) {
+        const posted = await postReferenceList(context, { kind: 'crm', records })
+        return { outputPreview: JSON.stringify({ directory: presentCrmDirectory(result), posted }) }
+      }
+    }
     const { action } = management.input
     presented = action === 'catalog' ? presentCrmCatalog(result) : action === 'schema' ? presentCrmObject(result)
       : action === 'get' ? presentCrmRecordDetail(result) : presentCrmDirectory(result)

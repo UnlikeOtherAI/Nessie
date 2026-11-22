@@ -224,11 +224,15 @@ export const createRunInference = (
         onInferenceAttempt: async ({ invocationId }) => {
           await context.assertHumanAuthority?.()
           alive()
+          if (streaming) await context.cardPreviews?.reset()
           documentStream?.beginInvocation(invocationId)
         },
         onToolCallDelta: async (event) => {
           await context.assertHumanAuthority?.()
           alive()
+          if (streaming && event.toolName === 'card_post' && event.id) {
+            await context.cardPreviews?.start(event.id)
+          }
           documentStream?.handleToolCallDelta(event)
         },
         onVisibleReasoningDelta: async (chunk) => {
@@ -293,6 +297,7 @@ export const createRunInference = (
         toolCalls: mpr.toolCalls,
       }
     } catch (error) {
+      if (streaming) await context.cardPreviews?.reset()
       if (idle?.signal.aborted && !signal?.aborted) throw idle.signal.reason
       throw error
     } finally {

@@ -1,7 +1,9 @@
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import {
   AgentCardMessageMetadataSchema,
+  agentCardFieldIsVisible,
   findQuickAnswerChoice,
   type AgentCardExecutorReview,
   type AgentCardPresenter,
@@ -10,7 +12,6 @@ import { ApiClientError } from '@nessie/client-core'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-
 
 import {
   useAgentCard,
@@ -22,16 +23,16 @@ import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
 import { AppIcon } from '../apps/AppIcon'
 import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../executors/ExecutorReviewDialogs'
-import { Pill, type PillTone } from '../../primitives/Pill'
+import type { PillTone } from '../../primitives/Pill'
 import {
   AgentCardBlocks,
-  AgentCardProse,
   choiceAnswerOf,
   type AgentCardFieldValue,
 } from './AgentCardBlocks'
 import { hasChoiceAnswer, type AgentCardChoiceAnswer, type AgentCardChoiceBlock } from './AgentCardChoice'
 import { AgentCardSignIn, signInDoorwayHere, signInPill, signInState } from './AgentCardSignIn'
-import { ChatCardShell } from '../../shared/ChatCardShell'
+import type { CardButton } from './agent-card-surface'
+import { useFeedConversation } from './feed-conversation'
 import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-field-validation'
 import { clientsQuestionCardLabels } from './clients-question-card'
 import { visibleAgentCardMailFields } from './agent-card-mail-fields'
@@ -51,19 +52,8 @@ const statusTone: Record<AgentCardPresenter['status'], PillTone> = {
   resolved: 'success',
 }
 
-const actionClass = (style: 'primary' | 'secondary' | 'danger'): string =>
-  [
-    'inline-flex h-8 items-center justify-center rounded-md px-3 text-xs font-semibold',
-    'disabled:cursor-not-allowed disabled:opacity-50',
-    style === 'primary'
-      ? 'bg-[var(--accent)] text-[var(--on-accent)]'
-      : style === 'danger'
-        ? 'bg-[var(--danger)] text-[var(--on-accent)]'
-        : 'border border-[color:var(--sep)] bg-[var(--overlay-weak)] text-[color:var(--tx2)]',
-  ].join(' ')
-
 const seedValues = (card: AgentCardPresenter): Record<string, AgentCardFieldValue> => {
-  const seeded: Record<string, AgentCardFieldValue> = {}
+  const seeded: Record<string, AgentCardFieldValue> = Object.create(null)
   for (const block of card.blocks) {
     if (block.type === 'input' && block.default !== undefined) {
       seeded[block.key] = block.default
@@ -107,16 +97,21 @@ export const AgentCardMessage = ({
 }: {
   metadata: Record<string, unknown> | undefined
 }) => {
+  const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
+  return parsed.success ? <ViewerAgentCard key={parsed.data.agentCard.cardId} cardId={parsed.data.agentCard.cardId} /> : null
+}
+
+function ViewerAgentCard({ cardId }: { cardId: string }) {
+  const openPostedRun = useFeedConversation()?.openPostedRun
   const { t, i18n } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
   const bodyRef = useRef<HTMLDivElement>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const parsed = AgentCardMessageMetadataSchema.safeParse(metadata)
-  const cardId = parsed.success ? parsed.data.agentCard.cardId : undefined
   const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
   const query = useAgentCard(cardId)
   const respond = useRespondToAgentCard()
+  const pressing = useRef(false)
   const refreshCard = useRefreshAgentCard()
   const openDm = useOpenDm()
 
@@ -139,9 +134,10 @@ export const AgentCardMessage = ({
   useTranscriptRowRetention(query.data?.status === 'open' && (values !== null
     || Object.keys(ownAnswers).length > 0 || Object.keys(secrets).length > 0 || respond.isPending))
 
-  if (!cardId) return null
   const card = query.data ? clientsQuestionCardLabels(query.data, t) : null
-  if (!card) return null
+  if (!card) return query.isPending ? (
+    <div aria-busy="true"><SkeletonBlock className="mt-2 h-16 w-full max-w-sm rounded-lg" /></div>
+  ) : null
   if (card.status === 'cancelled' && card.service?.key === 'mail') return null
 
   // A settled card shows what the server recorded, never leftover local form
@@ -152,6 +148,7 @@ export const AgentCardMessage = ({
   // field visible while editing it; Edit opens Mail to add a new Cc or Bcc.
   const recipientValues = card.status === 'open' ? seedValues(card) : effectiveValues
   const visibleBlocks = visibleAgentCardMailFields(card.blocks, card.service?.key, recipientValues)
+    .filter(block => agentCardFieldIsVisible(block, effectiveValues))
   const effectiveOwnAnswers = card.status === 'open' ? ownAnswers : card.resolution?.ownAnswers ?? {}
   const canRespond = card.action === 'respond'
   const choices = card.blocks.filter((block): block is AgentCardChoiceBlock => block.type === 'choice')
@@ -188,12 +185,18 @@ export const AgentCardMessage = ({
       values: effectiveValues,
     },
   ) => {
+    if (!canRespond || card.status !== 'open' || pressing.current || respond.isPending) return
     if (href && !submits && !collectsValues) {
       navigate(href)
       return
     }
     setSubmissionError(null)
-    const missing = missingAgentCardFields(card.blocks, answered.values, secrets, submits, Boolean(collectsValues))
+    const activeValues = { ...answered.values }
+    for (const block of card.blocks) {
+      if (block.type === 'input' && !agentCardFieldIsVisible(block, answered.values)) delete activeValues[block.key]
+    }
+    const missing = missingAgentCardFields(card.blocks.filter(block => agentCardFieldIsVisible(block, answered.values)),
+      activeValues, secrets, submits, Boolean(collectsValues))
     setFieldErrors(Object.fromEntries(missing.map((key) => [key, commonT('required')])))
     if (missing.length > 0) {
       focusField(missing[0])
@@ -204,6 +207,7 @@ export const AgentCardMessage = ({
         .map(([key, text]) => [key, text.trim()] as const)
         .filter(([, text]) => text.length > 0),
     )
+    pressing.current = true
     respond.mutate(
       {
         actionKey,
@@ -213,13 +217,14 @@ export const AgentCardMessage = ({
           ? {
               ownAnswers: typed,
               secrets: collectsValues ? {} : secrets,
-              values: card.portrait ? portraitCardActiveValues(answered.values) : answered.values,
+              values: card.portrait ? portraitCardActiveValues(activeValues) : activeValues,
             }
           : {}),
       },
       {
         // Keep the API-authored refusal by the still-open form. A toast leaves
         // before a person can correct a masked field and offers no context.
+        onSettled: () => { pressing.current = false },
         onError: (error) => {
           const refused = refusedAgentCardFields(error, card.blocks)
           if (refused.length > 0) {
@@ -241,7 +246,7 @@ export const AgentCardMessage = ({
           if (result.status === 'open') setExecutorReview(result.executorReview)
           if (href) {
             navigate(destinationWithCard(href, card.cardId), {
-              state: { agentCardFormValues: effectiveValues, agentCardId: card.cardId },
+              state: { agentCardFormValues: activeValues, agentCardId: card.cardId },
             })
           }
         },
@@ -290,163 +295,56 @@ export const AgentCardMessage = ({
     })
   }
 
-  return (
-    <ChatCardShell className="agent-card-message" testId="agent-card">
-      {/* The agent's own words ride inside the card rather than arriving as a
-          separate message before it, so a person reads the sentence and the
-          buttons that answer it as one thing. */}
-      {card.message ? (
-        <AgentCardProse className="agent-card-prose" markdown={card.message} />
-      ) : null}
-      <header className="agent-card-header">
-        {card.service ? (
-          <AppIcon
-            displayName={card.service.label}
-            iconUrl={card.service.iconUrl}
-            size="badge"
-          />
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <div className="agent-card-title-row">
-            <h3 className="agent-card-title">
-              {card.portrait
-                ? card.portrait.self ? t('child.agentCard.portrait.selfQuestion')
-                  : card.portrait.targetName
-                    ? t('child.agentCard.portrait.agentQuestion', { name: card.portrait.targetName })
-                    : card.title
-                : card.title}
-            </h3>
-            {!card.portrait || card.status === 'expired' || card.status === 'cancelled' ? (
-              <Pill size="sm" tone={signIn?.tone ?? statusTone[card.status]}>
-                {t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status])}
-              </Pill>
-            ) : null}
-          </div>
-          {card.subtitle ? (
-            <p className="agent-card-subtitle">{card.subtitle}</p>
-          ) : null}
-        </div>
-      </header>
+  const buttons: CardButton[] = []
+  if (card.status === 'open' && canRespond) {
+    if (card.browserLogin) buttons.push({
+      command: 'openComputer', key: 'browser', label: t('child.agentCard.openComputer'),
+      style: readyToHandBack ? 'secondary' : 'primary', disabled: openDm.isPending || respond.isPending,
+    })
+    for (const action of card.actions) {
+      if (quickChoice && action === submitAction) continue
+      buttons.push({ command: 'respond', key: action.key,
+        label: card.portrait
+          ? t(action.submits ? 'child.agentCard.portrait.generate' : 'child.agentCard.portrait.useDefault')
+          : action.label,
+        style: card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style,
+        disabled: respond.isPending || (action.submits && (!choicesAnswered || (!!card.portrait && !effectiveValues.portraitStyle))),
+      })
+    }
+  }
+  const time = (at: string) => new Date(at).toLocaleTimeString(i18n.resolvedLanguage ?? 'en-GB',
+    { hour: '2-digit', minute: '2-digit' })
+  let receipt: string | undefined
+  if (card.status === 'open') {
+    if (!canRespond) receipt = card.waitingFor.length
+      ? t('child.agentCard.waitingFor', { names: card.waitingFor.join(', ') }) : t('child.agentCard.waitingForAnswer')
+  } else if (card.portrait?.outcome) receipt = t(`child.agentCard.portrait.outcome.${card.portrait.outcome}`)
+  else if (card.chatAnswer) receipt = [card.chatAnswer.byName, time(card.chatAnswer.at)].filter(Boolean).join(' · ')
+  else if (card.resolution) {
+    const label = card.resolution.byName ? t('child.agentCard.actionBy',
+      { action: card.resolution.actionLabel, name: card.resolution.byName }) : card.resolution.actionLabel
+    receipt = label + ' · ' + time(card.resolution.at)
+  } else receipt = t(statusKey[card.status])
 
-      <div className="agent-card-body" ref={bodyRef}>
-        <AgentCardBlocks
-          agentName={agentName}
-          blocks={visibleBlocks}
-          disabled={!canRespond || respond.isPending}
-          fieldErrors={fieldErrors}
-          onChoiceChange={changeChoice}
-          onQuickAnswer={(block, answer) => {
-            if (!submitAction) return
-            // The pressed option shows as chosen while the press settles.
-            press(submitAction.key, true, false, undefined, changeChoice(block, answer))
-          }}
-          ownAnswers={effectiveOwnAnswers}
-          providedSecretKeys={Object.keys(card.resolution?.secrets ?? {})}
-          quickChoiceKey={quickChoice?.key ?? null}
-          settled={card.status !== 'open'}
-          onSecretChange={(key, value) =>
-            {
-              setSubmissionError(null)
-              clearFieldError(key)
-              setSecrets((current) => ({ ...current, [key]: value }))
-            }
-          }
-          onValueChange={(key, value) =>
-            {
-              setSubmissionError(null)
-              clearFieldError(key)
-              setValues((current) => ({ ...(current ?? seedValues(card)), [key]: value }))
-            }
-          }
-          secrets={secrets}
-          values={effectiveValues}
-        />
-      </div>
-
-      {card.browserLogin && card.status === 'open' ? (
-        <AgentCardSignIn agentName={agentName} login={card.browserLogin} />
-      ) : null}
-
-      <FormError className="agent-card-error">{submissionError}</FormError>
-
-      <footer className="agent-card-footer">
-        {card.status === 'open' ? (
-          canRespond ? (
-            <>
-              {card.browserLogin ? (
-                // The one thing to do next is primary: open the computer, and
-                // once they have signed in and closed it, Done.
-                <button
-                  className={actionClass(readyToHandBack ? 'secondary' : 'primary')}
-                  data-testid="agent-card-open-computer"
-                  disabled={openDm.isPending || respond.isPending}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    openComputer()
-                  }}
-                  type="button"
-                >
-                  {t('child.agentCard.openComputer')}
-                </button>
-              ) : null}
-              {card.actions.filter((action) => !(quickChoice && action === submitAction)).map((action) => (
-              <button
-                className={`${actionClass(card.browserLogin ? (readyToHandBack ? 'primary' : 'secondary') : action.style)}${card.portrait ? ' min-h-11' : ''}`}
-                data-testid={`agent-card-action-${action.key}`}
-                disabled={respond.isPending || (action.submits && (
-                  !choicesAnswered || (!!card.portrait && !effectiveValues.portraitStyle)
-                ))}
-                key={action.key}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  press(action.key, action.submits, action.collectsValues, action.href)
-                }}
-                type="button"
-              >
-                {card.portrait
-                  ? action.submits ? t('child.agentCard.portrait.generate') : t('child.agentCard.portrait.useDefault')
-                  : action.label}
-              </button>
-              ))}
-            </>
-          ) : (
-            <span className="text-xs text-[color:var(--tx2)]">
-              {card.waitingFor.length > 0
-                ? t('child.agentCard.waitingFor', { names: card.waitingFor.join(', ') })
-                : t('child.agentCard.waitingForAnswer')}
-            </span>
-          )
-        ) : card.portrait?.outcome ? (
-          <span className="text-xs text-[color:var(--tx2)]" role="status">
-            {t(`child.agentCard.portrait.outcome.${card.portrait.outcome}`)}
-          </span>
-        ) : card.chatAnswer ? (
-          // Who answered in words, and when. Their message is the answer.
-          <span className="text-xs text-[color:var(--tx2)]">
-            {[card.chatAnswer.byName, new Date(card.chatAnswer.at).toLocaleTimeString(
-              i18n.resolvedLanguage ?? 'en-GB',
-              { hour: '2-digit', minute: '2-digit' },
-            )].filter(Boolean).join(' · ')}
-          </span>
-        ) : card.resolution ? (
-          // Who and when. The submitted values render in the body above, so
-          // repeating them here would say everything twice.
-          <span className="text-xs text-[color:var(--tx2)]">
-            {card.resolution.byName
-              ? t('child.agentCard.actionBy', { action: card.resolution.actionLabel, name: card.resolution.byName })
-              : card.resolution.actionLabel}
-            {` · ${new Date(card.resolution.at).toLocaleTimeString(i18n.resolvedLanguage ?? 'en-GB', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}`}
-          </span>
-        ) : (
-          <span className="text-xs text-[color:var(--tx2)]">
-            {t(statusKey[card.status])}
-          </span>
-        )}
-      </footer>
-      {executorReview ? (
+  const showStatus = !card.portrait || card.status === 'expired' || card.status === 'cancelled'
+  const postingRunId = card.postingRunId
+  const historyLabel = postingRunId && openPostedRun ? t('thinking.viewProcess', { name: agentName }) : undefined
+  return <AgentCardBlocks
+    host={{
+      cardId: card.cardId, bodyRef,
+      frame: {
+        message: card.message, subtitle: card.subtitle,
+        title: card.portrait?.self ? t('child.agentCard.portrait.selfQuestion')
+          : card.portrait?.targetName ? t('child.agentCard.portrait.agentQuestion', { name: card.portrait.targetName }) : card.title,
+        status: showStatus ? { label: t(card.chatAnswer ? chatAnswerKey(card.status) : signIn?.key ?? statusKey[card.status]),
+          tone: signIn?.tone ?? statusTone[card.status], historyLabel } : undefined,
+        brand: !!card.service, signIn: !!card.browserLogin && card.status === 'open', review: !!executorReview,
+        error: !!submissionError, buttons, receipt, announceReceipt: !!card.portrait?.outcome, portrait: !!card.portrait,
+      },
+      brand: card.service && <AppIcon displayName={card.service.label} iconUrl={card.service.iconUrl} size="badge" />,
+      signIn: card.browserLogin && <AgentCardSignIn agentName={agentName} login={card.browserLogin} />,
+      error: <FormError className="agent-card-error">{submissionError}</FormError>,
+      review: executorReview ? (
         // The dialog portals out of the card, but React still bubbles its
         // clicks through here, and the whole card is a click target for the
         // thread. Closing it re-reads the card: a confirm or a reject closed
@@ -474,7 +372,42 @@ export const AgentCardMessage = ({
             />
           )}
         </div>
-      ) : null}
-    </ChatCardShell>
-  )
+      ) : null,
+      onOpenComputer: openComputer,
+      onOpenHistory: () => {
+        if (postingRunId) openPostedRun?.({ agentId: card.agentId, runId: postingRunId, threadId: card.threadId })
+      },
+      onPress: key => {
+        const action = card.actions.find(candidate => candidate.key === key)
+        if (action) press(action.key, action.submits, action.collectsValues, action.href)
+      },
+    }}
+    agentName={agentName}
+    blocks={card.blocks}
+    visibleBlocks={new Set(visibleBlocks)}
+    disabled={!canRespond || respond.isPending}
+    fieldErrors={fieldErrors}
+    onChoiceChange={changeChoice}
+    onQuickAnswer={(block, answer) => {
+      if (!submitAction) return
+      // The pressed option shows as chosen while the press settles.
+      press(submitAction.key, true, false, undefined, changeChoice(block, answer))
+    }}
+    ownAnswers={effectiveOwnAnswers}
+    providedSecretKeys={Object.keys(card.resolution?.secrets ?? {})}
+    quickChoiceKey={quickChoice?.key ?? null}
+    settled={card.status !== 'open'}
+    onSecretChange={(key, value) => {
+      setSubmissionError(null)
+      clearFieldError(key)
+      setSecrets(current => ({ ...current, [key]: value }))
+    }}
+    onValueChange={(key, value) => {
+      setSubmissionError(null)
+      clearFieldError(key)
+      setValues(current => ({ ...(current ?? seedValues(card)), [key]: value }))
+    }}
+    secrets={secrets}
+    values={effectiveValues}
+  />
 }

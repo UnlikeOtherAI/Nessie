@@ -1,11 +1,11 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
-import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
+import { type AuthorizedActionContext, isAdminActor, ProjectIdSchema, TaskIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
   type UoaRosterDeps,
-  type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards, taskTeamScope,
+  setTicketPriority, triageWritableTasksWhere, type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards, taskTeamScope,
   TicketSearchCursorError,
 } from '@nessie/team-admin'
 import {
@@ -18,6 +18,7 @@ import {
   SearchTasksQuerySchema,
   ticketSearchFiltersOf,
   SetTaskIterationBodySchema,
+  SetTaskPriorityBodySchema,
   TaskIdsFilterSchema,
   TaskRecordSchema,
   TaskDetailRecordSchema,
@@ -127,6 +128,11 @@ export const registerTaskRoutes = (
   const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
     projectTaskForViewer(prisma, task, taskViewerOf(actorContext, deps.personDisplays))
 
+  const triageViewer = (actor: AuthorizedActionContext) => ({
+    organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
+    userId: actor.actor.actorId, isOrganizationAdmin: isAdminActor(actor),
+  })
+
   app.get('/api/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -155,6 +161,16 @@ export const registerTaskRoutes = (
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,
     )
+    if (ids && tasks.length && actorContext.actor.actorType === 'user') {
+      const writable = await prisma.task.findMany({
+        where: { ...triageWritableTasksWhere(triageViewer(actorContext)), id: { in: tasks.map(task => task.id) } },
+        select: { id: true },
+      })
+      const allowed = new Set(writable.map(task => task.id))
+      return createApiResponse(TaskRecordSchema.array().parse(tasks.map(task => ({
+        ...task, viewerCanSetPriority: allowed.has(task.id),
+      }))))
+    }
     return createApiResponse(TaskRecordSchema.array().parse(tasks))
   })
 
@@ -460,6 +476,22 @@ export const registerTaskRoutes = (
       return reply
     }
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
+  })
+
+  app.post('/api/tasks/:taskId/priority', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return reply
+    const taskId = parseInput(TaskIdSchema, (request.params as { taskId: string }).taskId, reply, 'taskId')
+    const body = taskId && parseInput(SetTaskPriorityBodySchema, request.body, reply)
+    if (!taskId || !body) return reply
+    const task = await getTask(prisma, taskId, actor.tenant.organizationId, await taskVisibilityFor(actor),
+      actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
+    if (!task) return sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
+    const result = await setTicketPriority(prisma, triageViewer(actor), task, body, taskEventOriginFor(request))
+    if (result === 'forbidden') return sendApiError(reply, 403, 'TASK_READ_ONLY', 'You cannot change this priority.')
+    if (result === 'stale') return sendApiError(reply, 409, 'TASK_REVISION_CHANGED', 'Read the current ticket before saving.')
+    await announce(actor, task)
+    return createApiResponse({ id: taskId, priority: body.priority, updatedAt: result.updatedAt })
   })
 
   app.patch('/api/tasks/:taskId', async (request, reply) => {

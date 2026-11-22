@@ -1,10 +1,24 @@
 # What Nessie chat needs to display
 
-Source snapshot: `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9`. This is a migration inventory. It describes the existing transcript and proposes where each part belongs in A2UI v1.0. The mapping targets the authenticated channel feed, DMs, conversations and replies. The last sections cover other transcript surfaces and the surrounding chat UI.
+## Migration status
+
+The authenticated chat feed uses a Nessie A2UI catalogue to select the parts of a message to display. A message surface identifies the thread and message. Nessie components resolve the underlying records and actions for the viewer through their existing presenters. The message keeps its stored text for search and history. Plain text messages need no surface.
+
+The catalogue covers Nessie's chat components and uses a bounded set of Basic components. An entry labelled “Basic” in the inventory below is a proposed mapping. It does not establish support for the entire Basic catalogue, arbitrary third-party components or the same renderer in independent clients. The host still owns the composer, delivery state, navigation and protected dialogs. See [the six retired paths and their replacements](nessie-chat-card-triggers.md#what-changed).
+
+### Message projection cost
+
+On Maxis with Node 24.19.0, a 50-message fixture included ten each of agent forms, document lists, ten-ticket lists, integration results and ten-result searches. After five warm-up pages, the median time to construct a page of surfaces was 0.46 ms across 40 samples. The 95th percentile was 1.15 ms. Validating the received graphs took 0.47 ms at the median and 0.62 ms at the 95th percentile. The 50 envelopes occupied 24,461 bytes of uncompressed JSON. These local timings exclude database queries, network transfer, viewer-specific presenter requests and rendering.
+
+The worker keeps these graphs out of the model prompt. A per-viewer agent card still needs its authorised presenter. Changing that request pattern would need measurements of presenter latency and a check that revocation still takes effect while a conversation is open.
+
+## Source inventory before migration
+
+The tables below describe the transcript at `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9` and propose where each part belongs in A2UI v1.0. Source links point to that revision, including readers removed during migration. The mapping targets the authenticated channel feed, DMs, conversations and replies. The last sections cover other transcript surfaces and the surrounding chat UI.
 
 A single message can contribute several entries. For example, an approval, an attachment and a reply count can coexist. Conversely, several tool calls can produce the same visual. Count distinct rendering contracts and meaningful variants, rather than tool names, individual messages or every possible arrangement of blocks.
 
-For current posting paths, required settings and historical readers, see [which chat cards can still be triggered](nessie-chat-card-triggers.md).
+For the tools, settings and historical readers at the same revision, see [the source audit](nessie-chat-card-triggers.md#source-audit-before-migration).
 
 ## How to read the mapping
 
@@ -18,7 +32,7 @@ Negotiate the supported catalogue IDs and select the catalogue when creating the
 
 ## Agent-authored card vocabulary
 
-The message holds a card ID. Nessie fetches the presenter for the current viewer. Its status, allowed actions, responses, brand and sign-in state can change after posting. The current schema permits 12 blocks and four footer actions. [Schema](../../packages/schemas/src/agent-card.ts) · [Presenter](../../admin/src/components/features/channels/AgentCardMessage.tsx) · [Block renderer](../../admin/src/components/features/channels/AgentCardBlocks.tsx)
+The message holds a card ID. Nessie fetches the presenter for the current viewer. Its status, allowed actions, responses, brand and sign-in state can change after posting. The current schema permits 12 blocks and four footer actions. [Schema](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/packages/schemas/src/agent-card.ts) · [Presenter](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/channels/AgentCardMessage.tsx) · [Block renderer](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/channels/AgentCardBlocks.tsx)
 
 | Existing block or slot | A2UI mapping | Behavior to carry over |
 | --- | --- | --- |
@@ -39,7 +53,7 @@ The message holds a card ID. Nessie fetches the presenter for the current viewer
 
 ## Persisted channel and conversation messages
 
-The owning dispatcher is [ChannelMessageBody](../../admin/src/components/features/channels/ChannelMessageBody.tsx). [ChannelMessageFeed](../../admin/src/components/features/channels/ChannelMessageFeed.tsx) also has branches that bypass it. Names in the first column identify renderers or metadata at this revision.
+The owning dispatcher is [ChannelMessageBody](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/channels/ChannelMessageBody.tsx). [ChannelMessageFeed](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/channels/ChannelMessageFeed.tsx) also has branches that bypass it. Names in the first column identify renderers or metadata at this revision.
 
 | Existing display | A2UI mapping | What the viewer sees or can do |
 | --- | --- | --- |
@@ -105,20 +119,20 @@ The owning dispatcher is [ChannelMessageBody](../../admin/src/components/feature
 | ExecutorConversation and ExecutorSessionRequests | Computer session message parts and tool labels, answerable approval/question/secret requests, grouped earlier requests, interruption and delivery/refusal | Custom session/request presenters with host authority. |
 | T3SessionHistory | Separate projected coding history: user/assistant/reasoning, proposed plan, to-do list, command input/output, file change/diff, system notice, interrupt request/result, error, compaction, handoff, subagent, approval/user-input/secret/link request, unavailable item | Custom read-only history and scoped item detail. Do not turn a projected request into an actionable grant. |
 
-[Channel feed and overlays](../../admin/src/components/features/channels/workspace/ChannelOverlays.tsx) · [Shared message rendering](../../admin/src/components/shared/MessageMarkdown.tsx) · [Session history](../../admin/src/components/features/executors/session/T3SessionHistory.tsx) · [Product ideas and pilot](nessie-chat-interaction-ideas.md)
+[Channel feed and overlays](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/channels/workspace/ChannelOverlays.tsx) · [Shared message rendering](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/shared/MessageMarkdown.tsx) · [Session history](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/executors/session/T3SessionHistory.tsx) · [Product ideas and pilot](nessie-chat-interaction-ideas.md)
 
 ## Trace a display back to its producer
 
 | Producer | Contract and receiving surface |
 | --- | --- |
-| [Card post tool](../../worker/src/run/pa-tools/agent-card-post.ts), [response service](../../api/src/services/agent-card-response.ts) | Durable card reference, per-viewer presenter and immutable response. The worker builds a separate [model-state note](../../worker/src/run/message-cards.ts). |
-| [Ticket list](../../worker/src/run/pa-tools/ticket-list-card.ts), [dashboard presentation](../../worker/src/run/pa-tools/dashboard-presentation.ts) | Tool results identify the work or dashboard. The renderer re-reads scoped records when someone opens chat. |
-| [Mail presentation](../../worker/src/run/pa-tools/mail-presentation.ts), [outbox request](../../worker/src/run/pa-tools/outbox-request-card.ts) | Mail doorway and outbox reference feed separate mail/read and send-review presenters. |
-| [Handoff](../../worker/src/run/pa-tools/agent-handoff.ts), [conversation start](../../worker/src/run/pa-tools/agent-conversation-start.ts), [specialists](../../worker/src/run/pa-tools/agent-specialists.ts) | Conversation and specialist work have their own scoped doorways. |
-| [Search](../../worker/src/run/web-search-card.ts), [research messages](../../worker/src/control/deepwater-messages.ts) | A search page can be paged or refined in place. A research reference resolves the current run and notice actions. |
-| [Workflow authoring](../../worker/src/run/pa-tools/workflow-authoring.ts), [workflow events](../../worker/src/control/workflow-run-events.ts), [ticket work records](../../packages/executor-manage/src/ticket-work-records.ts) | Preview, terminal run and system event are different transcript entries. |
-| [App setup](../../worker/src/run/pa-tools/app-setup.ts), [approval cards](../../packages/team-admin/src/approval-card.ts) | Show configured setup/recovery or the approval authorized for the reader. A card press revalidates current state on the server. |
-| [External chat turn](../../worker/src/run/external-chat-turn.ts), [handoff builders](../../api/src/routes/integrations/handoff-builders.ts) | Validate integration cards individually and preserve activity versus result treatment. |
+| [Card post tool](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/agent-card-post.ts), [response service](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/api/src/services/agent-card-response.ts) | Durable card reference, per-viewer presenter and immutable response. The worker builds a separate [model-state note](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/message-cards.ts). |
+| [Ticket list](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/ticket-list-card.ts), [dashboard presentation](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/dashboard-presentation.ts) | Tool results identify the work or dashboard. The renderer re-reads scoped records when someone opens chat. |
+| [Mail presentation](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/mail-presentation.ts), [outbox request](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/outbox-request-card.ts) | Mail doorway and outbox reference feed separate mail/read and send-review presenters. |
+| [Handoff](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/agent-handoff.ts), [conversation start](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/agent-conversation-start.ts), [specialists](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/agent-specialists.ts) | Conversation and specialist work have their own scoped doorways. |
+| [Search](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/web-search-card.ts), [research messages](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/control/deepwater-messages.ts) | A search page can be paged or refined in place. A research reference resolves the current run and notice actions. |
+| [Workflow authoring](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/workflow-authoring.ts), [workflow events](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/control/workflow-run-events.ts), [ticket work records](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/packages/executor-manage/src/ticket-work-records.ts) | Preview, terminal run and system event are different transcript entries. |
+| [App setup](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/pa-tools/app-setup.ts), [approval cards](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/packages/team-admin/src/approval-card.ts) | Show configured setup/recovery or the approval authorized for the reader. A card press revalidates current state on the server. |
+| [External chat turn](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/external-chat-turn.ts), [handoff builders](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/api/src/routes/integrations/handoff-builders.ts) | Validate integration cards individually and preserve activity versus result treatment. |
 
 ## Discovery record
 

@@ -137,7 +137,10 @@
     "title": "Kártyák és biztonságos bevitel",
     "items": [
       "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
-      "Ha egy kártya gombját megnyomja, az a beszélgetésbe Öntől származó szokásos üzenetként íródik be, így mindenki láthatja, mit döntöttek el és ki döntött.",
+      "Válasszon egy lehetőséget a beszélgetésben megjelenő fehér kártyán. Egyes kártyákon több lehetőséget is megjelölhet. A válasz elküldése után a beszélgetésben látható, hogy ki válaszolt.",
+      "A választástól függően újabb mező jelenhet meg, például a helyiség neve személyes találkozó esetén. Ha módosítja a választását, és a mező eltűnik, a rendszer figyelmen kívül hagyja a mezőbe írt választ.",
+      "Nyissa meg a részleteket a kártya adatainak megtekintéséhez. Ehhez nem kell új üzenetet kérnie az ügynöktől.",
+      "A régebbi üzenetek szövege továbbra is kereshető, akkor is, ha a kártyák gombjai már nem érhetők el.",
       "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
       "Ha egy ügynök nem tud megnyitni valamit, mert fiók kell hozzá, például egy privát tárolóban lévő fájl hivatkozását, egy kártyán felajánlja a kapcsolódást. Válassza ki az alkalmazást, és jelentkezzen be közvetlenül a kártyán; csak Ön használhatja. Ha a kérésének szüksége van erre a kapcsolatra, az ügynök folytatja, amint a kapcsolat működik.",
       "A kártya a Nessie által készített vagy ellenőrzött alkalmazásokat, a szervezete saját alkalmazásait és a már összekapcsolt alkalmazásokat javasolja. Olyan alkalmazást, amelyet a Nessie nem ellenőrzött, csak akkor javasol, ha maga a szolgáltatás készítője teszi közzé, és az ügynök elmondja Önnek, hogy a Nessie nem ellenőrizte.",

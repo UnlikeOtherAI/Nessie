@@ -39,6 +39,8 @@ const newestFirst = (rows: ChunkRow[], take: number): ChunkRow[] =>
   [...rows].sort((left, right) => Number(right.id - left.id)).slice(0, take)
 
 const makeApp = (input: {
+  previewRows?: Array<{ id: bigint; eventName: string; data: unknown }>
+  postedCardIds?: string[]
   chunks?: ChunkRow[]
   runInThread?: boolean
   runningRuns?: Array<{
@@ -92,6 +94,8 @@ const makeApp = (input: {
       // The disclosure gate resolves the run's channel to evaluate scope grants.
       findUnique: async () => ({ agentId, thread: { channelId } }),
     },
+    threadStreamEvent: { findMany: async () => input.previewRows ?? [] },
+    agentCard: { findMany: async () => (input.postedCardIds ?? []).map((id) => ({ id })) },
     runThinkingChunk: {
       findMany: async (args: { take: number }) => newestFirst(input.chunks ?? [], args.take),
     },
@@ -254,6 +258,27 @@ test('the thread bootstrap reports live runs with their anchor and last chunk id
   } finally {
     await app.close()
   }
+})
+
+test('reconnect recovers current copy, discards prior attempts, closes and already posted cards', async () => {
+  const card = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`
+  const frame = (id: number, n: number, phase: 'display' | 'closed' | 'preparing') => ({
+    id: BigInt(id), eventName: 'stream.thinking.tool', data: { runId, cardId: card(n), content: '',
+      preview: phase === 'display' ? { phase, title: 'Estimate' } : { phase } },
+  })
+  const app = makeApp({
+    runningRuns: [{ id: runId, agentId, replyRootMessageId: null, startedAt: new Date() }],
+    postedCardIds: [card(1)],
+    previewRows: [frame(9, 3, 'display'), frame(8, 2, 'closed'), frame(7, 1, 'display'),
+      frame(6, 2, 'preparing'), { eventName: 'stream.start', id: 5n, data: { runId } }, frame(4, 4, 'display')],
+  })
+  try {
+    const response = await app.inject({ method: 'GET', url: `/api/threads/${threadId}/thinking` })
+    assert.equal(response.statusCode, 200)
+    const run = response.json().data.runs[0]
+    assert.deepEqual(run.cardPreviews, [frame(9, 3, 'display').data])
+    assert.equal(run.cardPreviewWatermark, '9')
+  } finally { await app.close() }
 })
 
 test('a thread with no live runs bootstraps to an empty list', async () => {
