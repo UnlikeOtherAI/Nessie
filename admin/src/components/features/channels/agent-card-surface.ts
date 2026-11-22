@@ -38,6 +38,7 @@ type Appearance = {
   maxLength?: number
   disabled?: boolean
   choice?: {
+    labelInTitle: boolean
     descriptions: (string | undefined)[]
     ownAnswer?: Path
     quickAnswer?: Action
@@ -142,7 +143,9 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     return add(id, { component, children }, appearance)
   }
   function recorded(id: string, label: string, value: string, choice = false) {
-    const children = [text(id + '-label', label)]
+    const children = choice && label === frame?.title ? [] : [
+      text(id + '-label', label, choice ? { className: 'agent-card-choice-answer-label' } : undefined),
+    ]
     if (value || !choice) children.push(text(id + '-value', value))
     return group(id, choice ? 'Column' : 'Row', children,
       { className: choice ? 'agent-card-choice-answer' : 'agent-card-value-row' })
@@ -196,6 +199,7 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
           const selected = Array.isArray(value) ? value : typeof value === 'string' && value ? [value] : []
           dataModel.fields[block.key] = selected
           const choice = block.type === 'choice' ? {
+            labelInTitle: block.label === frame?.title,
             descriptions: block.options.map(option => option.description),
             ownAnswer: block.allowOwnAnswer !== false ? { '@path': '/ownAnswers/' + block.key } : undefined,
             quickAnswer: state.quickChoiceKey === block.key ? action('quickAnswer', block.key) : undefined,

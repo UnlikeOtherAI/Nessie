@@ -25,15 +25,15 @@ export const CARD_POST_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'is required. Use wait:true only when blocked on the answer. A DM reply can answer in words. '
     + 'Put covering prose in card.message. A press settles the card once. Dismiss with submits:false. '
     + 'To continue a partial non-secret form in Nessie, use an internal href, submits:false and collectsValues:true. '
-    + 'An input may use showWhen:{field,equals} with an earlier checkbox or select. '
+    + 'An input may use showWhen:{field,equals} with an earlier unconditional checkbox or select. '
     + 'Secrets go directly to their declared destination; never ask for centrally managed Browserbase credentials.',
   parameters: {
     type: 'object',
     properties: {
       card: {
         type: 'object',
-        description: 'For a question use {macro:"choice.v1",title,options:[label,...],submit:buttonLabel,multiple?:true}.'
-          + ' Otherwise use a full card.',
+        description: 'For a question use {macro:"choice.v1",title,options:[label,...],submit:buttonLabel}. '
+          + 'Use message for optional context and multiple:true to allow several answers. Otherwise use a full card.',
         anyOf: [
           { required: ['macro', 'title', 'options', 'submit'] },
           { required: ['schemaVersion', 'title', 'blocks', 'actions'] },

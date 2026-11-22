@@ -73,7 +73,8 @@ export function agentCardFieldIsVisible(
   values: Record<string, unknown>,
 ): boolean {
   if (block.type !== 'input' || !block.showWhen) return true
-  const value = values[block.showWhen.field]
+  const source = block.showWhen.field
+  const value = Object.hasOwn(values, source) ? values[source] : undefined
   // A checkbox without a default starts unchecked and has no stored value until toggled.
   if (value === undefined && block.showWhen.equals === false) return true
   return (typeof value === 'string' ? value.trim() : value) === block.showWhen.equals
@@ -404,11 +405,12 @@ export type PreparedCardExecution = z.infer<typeof PreparedCardExecutionSchema>
 const ChoiceMacroSchema = z.object({
   macro: z.literal('choice.v1'),
   title: z.string(),
+  message: z.string().optional(),
   options: z.array(z.string()).min(2).max(12),
   submit: z.string(),
   multiple: z.boolean().optional(),
-}).strict().transform(({ title, options, submit, multiple }) => ({
-  schemaVersion: 1, title,
+}).strict().transform(({ title, message, options, submit, multiple }) => ({
+  schemaVersion: 1, title, ...(message === undefined ? {} : { message }),
   blocks: [{ type: 'choice', key: 'answer', label: title, mode: multiple ? 'multiple' : 'single',
     options: options.map(label => ({ value: label, label })) }],
   actions: [{ key: 'submit', label: submit, style: 'primary', submits: true }],

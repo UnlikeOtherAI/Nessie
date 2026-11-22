@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createChatSurface, readChatComponents, chatCatalogDefinition } from '../chat-surface.js'
-import { AgentCardSpecSchema, CardPostToolInputSchema, agentCardFieldIsVisible } from '../agent-card.js'
+import { AGENT_CARD_MAX_MESSAGE_CHARS, AgentCardSpecSchema, CardPostToolInputSchema, agentCardFieldIsVisible } from '../agent-card.js'
 
 const id = '24ba74b6-104b-4a8e-a74b-b5739e64e3c5'
 const thread = '30728d9c-6641-42ef-9c4f-6f968dec5479'
@@ -42,6 +42,10 @@ test('a compact question expands through the same card contract and cannot name 
   const parsed = CardPostToolInputSchema.parse(macro)
   assert.deepEqual(AgentCardSpecSchema.parse(parsed.card), parsed.card)
   assert.equal(parsed.wait, true)
+  const withMessage = (message: string) => CardPostToolInputSchema.safeParse({ card: { ...macro.card, message } })
+  assert.deepEqual(withMessage(' Context ').data?.card, { ...parsed.card, message: 'Context' })
+  assert.equal(withMessage(' ').success, false)
+  assert.equal(withMessage('x'.repeat(AGENT_CARD_MAX_MESSAGE_CHARS + 1)).success, false)
   assert.ok(JSON.stringify(macro).length < JSON.stringify(parsed).length / 2)
   assert.equal(CardPostToolInputSchema.safeParse({ card: { ...macro.card, actions: [] } }).success, false)
   assert.equal(CardPostToolInputSchema.safeParse({ card: { ...macro.card, macro: 'unknown' } }).success, false)
