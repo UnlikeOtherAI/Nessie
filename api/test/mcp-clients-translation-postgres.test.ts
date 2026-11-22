@@ -169,7 +169,7 @@ dbTest('paired tools translate and send in the selected Clients team', async (t)
   const translationChoice = { conversationId, mode: 'translate', targetLanguage: 'en' }
   const choice = await call('nessie_clients_conversation_translation_set', translationChoice)
   assert.equal(choice.active, true)
-  assert.deepEqual((await read(`/api/comms/conversations/${conversationId}`)).conversation.translation, choice)
+  assert.deepEqual((await read(`/api/comms/conversations/${conversationId}`)).translation, choice)
   assert.equal((await call('nessie_clients_conversation_translation_set',
     { ...translationChoice, conversationId: hiddenConversation.id })).code, 'NOT_FOUND')
 
