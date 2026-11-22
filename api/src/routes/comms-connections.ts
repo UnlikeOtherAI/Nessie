@@ -18,6 +18,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import type { RouteDeps } from './types.js'
 import { registerCommsOAuthRoutes } from './comms/oauth-routes.js'
+import { registerGmailTransferRoutes } from './comms/gmail-transfer-routes.js'
 import {
   isProviderCapability,
   serializeConnectionDetail,
@@ -34,6 +35,7 @@ export const registerCommsConnectionRoutes = (
   // of this surface that is public, state-token authenticated, and provider
   // protocol shaped.
   registerCommsOAuthRoutes(app, deps)
+  registerGmailTransferRoutes(app, deps)
 
   const loadOwnedConnection = async (
     tenant: { organizationId: string; teamId?: string | null | undefined },
@@ -158,7 +160,7 @@ export const registerCommsConnectionRoutes = (
     const disabledCapabilities = [...new Set(body.disabledCapabilities)]
     await prisma.commsConnection.update({
       where: { id: connection.id },
-      data: { disabledCapabilities },
+      data: { disabledCapabilities, authorizationRevision: { increment: 1 } },
     })
     await emitAuditEvent(prisma, {
       actorContext,

@@ -16,7 +16,7 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Adăugarea unui canal este treaba unui proprietar sau administrator al organizației.",
+      "Membrii echipei pot adăuga un canal de e-mail pentru o adresă pe care o gestionează. Celelalte tipuri de canale necesită un proprietar sau administrator al organizației.",
       "Pentru Facebook și Instagram: o pagină de Facebook pe care o administrați cu sarcina Messaging și, pentru Instagram, un cont profesional legat de acea pagină.",
       "Pentru e-mail: o adresă de echipă comună, conectată sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Răspundeți unei adrese de e-mail comune",
     "steps": [
+      "Când adăugați un canal, alegeți E-mail și conectați o adresă pe care o gestionați. Pentru Gmail, folosiți o parolă de aplicație. Numai persoanele cărora le acordați acces pot citi noul canal.",
       "În <strong>Adăugați canal</strong>, apăsați <strong>Alegeți căsuța de e-mail</strong> la <strong>E-mail</strong>, alegeți cutia poștală a echipei și apăsați <strong>Adăugați căsuță de e-mail</strong>. Toți din echipă pot citi apoi mesajele ei comune.",
       "Canalul începe ca <strong>Doar citire</strong>. Când nimic altceva nu mai răspunde din acea adresă, completați <strong>Începeți trimiterea din Nessie</strong> și apăsați <strong>Activați trimiterea</strong>.",
       "La <strong>Citește e-mailurile primite ca</strong>, alegeți pe cineva care rămâne în echipă; Nessie citește cutia poștală cu accesul acelei persoane."

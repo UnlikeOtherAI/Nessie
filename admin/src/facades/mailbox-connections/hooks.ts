@@ -1,5 +1,6 @@
 import { MailboxTransferRecipientsSchema, MailboxTransferResultSchema } from '@nessie/schemas'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
 import { useMutation } from '../../providers/useContentMutation'
 
 import type {
@@ -161,14 +162,16 @@ export const useSetMailboxAgentAccess = () => {
   })
 }
 
-export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean) => {
+const transferBase = (gmail?: boolean) => gmail ? '/api/comms/google' : '/api/mailbox-connections'
+
+export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean, gmail = false) => {
   const apiClient = useApiClient()
   return useQuery({
     enabled,
     staleTime: 0,
-    queryFn: () => apiClient.get(`/api/mailbox-connections/${connectionId}/transfer-recipients`,
+    queryFn: () => apiClient.get(`${transferBase(gmail)}/${connectionId}/transfer-recipients`,
       MailboxTransferRecipientsSchema),
-    queryKey: mailboxConnectionKeys.recipients(connectionId),
+    queryKey: mailboxConnectionKeys.recipients(connectionId, gmail ? 'gmail' : 'mailbox'),
   })
 }
 
@@ -176,10 +179,17 @@ export const useTransferPrivateMailbox = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { connectionId: string; recipientUserId: string }) =>
-      apiClient.post(`/api/mailbox-connections/${input.connectionId}/transfer`, {
+    mutationFn: async (input: { connectionId: string; recipientUserId: string; gmail?: boolean }) => {
+      const url = `${transferBase(input.gmail)}/${input.connectionId}/transfer`
+      if (input.gmail) {
+        await apiClient.post(url, { recipientUserId: input.recipientUserId }, undefined,
+          z.object({ pending: z.literal(true) }))
+        return
+      }
+      await apiClient.post(url, {
         recipientUserId: input.recipientUserId,
-      }, undefined, MailboxTransferResultSchema),
+      }, undefined, MailboxTransferResultSchema)
+    },
     onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
@@ -189,4 +199,22 @@ export const useTransferPrivateMailbox = () => {
       queryClient.removeQueries({ queryKey: connectedMailKeys.all })
     },
   })
+}
+
+const transferList = z.object({ transfers: z.array(z.object({
+  id: z.string().uuid(), address: z.string(), expiresAt: z.string(), incoming: z.boolean(),
+  sourceId: z.string().optional(),
+})) })
+
+export const useGmailTransfers = () => {
+  const client = useApiClient()
+  return useQuery({ queryKey: mailboxConnectionKeys.transfers,
+    queryFn: () => client.get('/api/comms/google/transfers', transferList), staleTime: 0 })
+}
+
+export const useCancelGmailTransfer = () => {
+  const client = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({ mutationFn: (id: string) => client.post(`/api/comms/google/transfers/${id}/cancel`, {}),
+    onSuccess: () => cache.invalidateQueries({ queryKey: mailboxConnectionKeys.transfers }) })
 }

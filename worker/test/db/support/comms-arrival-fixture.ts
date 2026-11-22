@@ -71,6 +71,9 @@ export const seedCommsArrival = async (t: TestContext) => {
       surfacePolicy: 'dm_only',
     },
   })
+  await prisma.gmailMailboxAgentAccess.create({ data: {
+    connectionId: connection.id, ownerUserId: owner.id, agentId: agent.id,
+  } })
   await prisma.commsConnection.update({ where: { id: connection.id }, data: {
     mailAutomationSettings: { version: 1, teams: { [team.id]: { defaultAction: 'none', folderActions: {},
       routingTriggerIds: {} } } },

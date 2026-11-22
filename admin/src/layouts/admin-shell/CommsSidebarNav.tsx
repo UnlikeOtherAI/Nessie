@@ -21,6 +21,7 @@ import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { useOutboxSummary } from '../../facades/comms/outbox'
 import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
+import { useOpenMailSettings } from '../../components/features/connected-mail/useOpenMailSettings'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
 import { isReactNativeWebView } from '../../lib/native-shell'
@@ -114,6 +115,7 @@ export const CommsSidebarNav = () => {
   const { t: outboxT } = useTranslation('commsOutbox')
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
+  const openMailboxSettings = useOpenMailSettings()
 
   return (
     <>
@@ -141,6 +143,7 @@ export const CommsSidebarNav = () => {
           }),
           mailboxOrder: mailboxOrder.order,
           onReorderMailboxes: mailboxOrder.reorder,
+          onMailboxSettings: openMailboxSettings,
           onConnectMailbox: () => setConnectingMailbox(true),
           lists: lists.data,
           onCreateContact: addContacts,

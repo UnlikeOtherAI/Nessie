@@ -4,16 +4,14 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { visibleCommsTeamIds } from './access.js'
 
 /**
- * The endpoint when this request's person manages it: an organisation
- * administrator on one of their visible teams who holds the endpoint's
- * `manager` grant. Null otherwise, which every route answers as not found.
+ * A live member manages a restricted email channel when it grants them
+ * manager access. Team-visible channels retain the administrator requirement.
  */
 export const findManagedCommsEndpoint = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   id: string,
 ) => {
-  if (!isAdminActor(actor)) return null
   const teamIds = await visibleCommsTeamIds(prisma, actor)
   return prisma.commsEndpoint.findFirst({
     where: {
@@ -21,6 +19,7 @@ export const findManagedCommsEndpoint = async (
       organizationId: actor.tenant.organizationId,
       teamId: { in: teamIds },
       grants: { some: { userId: actor.actor.actorId, role: 'manager' } },
+      ...(isAdminActor(actor) ? {} : { provider: 'email', grantRequired: true }),
     },
     include: { mailboxConnection: true, metaPageConnection: true },
   })

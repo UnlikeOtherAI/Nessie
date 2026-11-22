@@ -11,7 +11,7 @@ import { call } from '../navigation/lib/seed.mjs'
  * make without a provider on the wire are written directly; the agent is made
  * through the product's own route. Everything is removed again by `cleanup`.
  */
-export const seedAccounts = async (seed) => {
+export const seedAccounts = async (seed, { includeRecipient = false } = {}) => {
   const suffix = Date.now().toString(36)
   const me = await call('/api/auth/me', { token: seed.token })
   const userId = me.user.id
@@ -24,6 +24,7 @@ export const seedAccounts = async (seed) => {
   })
 
   const prisma = new PrismaClient()
+  let recipient
   const created = { browsers: [], comms: [], mailboxes: [], plans: [], tickets: [] }
   const mailbox = {
     imapHost: 'imap.example.test',
@@ -33,8 +34,16 @@ export const seedAccounts = async (seed) => {
     smtpPort: 587,
   }
   try {
+    if (includeRecipient) {
+      const org = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId } })
+      if (org.externalOrgId) throw new Error('Account fixtures require an unbound test organisation.')
+      recipient = await prisma.user.create({ data: { displayName: `Mailbox recipient ${suffix}`,
+        email: `mailbox-recipient-${suffix}@example.test`, organizationMembers: { create: { organizationId, role: 'member' } },
+        teamMembers: { create: { teamId } } } })
+    }
     const google = await prisma.commsConnection.create({
       data: {
+        providerAccountId: `google-account-${suffix}`,
         externalTenantId: 'example.com',
         externalUserId: `alex+${suffix}@example.com`,
         grantedScopes: [
@@ -133,6 +142,7 @@ export const seedAccounts = async (seed) => {
     })
     return {
       agent,
+      recipient,
       cleanup: async () => {
         await prisma.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: { in: created.mailboxes } } })
         await prisma.mailboxConnection.deleteMany({ where: { id: { in: created.mailboxes } } })
@@ -140,9 +150,10 @@ export const seedAccounts = async (seed) => {
         await prisma.boardSourceConnection.deleteMany({ where: { id: { in: created.tickets } } })
         await prisma.modelSubscription.deleteMany({ where: { id: { in: created.plans } } })
         await prisma.cloudBrowserConnection.deleteMany({ where: { id: { in: created.browsers } } })
+        if (recipient) await prisma.user.delete({ where: { id: recipient.id } })
         await prisma.$disconnect()
         // Made through the product's route, so removed through it too.
-        await call(`/api/agents/${agent.id}`, { method: 'DELETE', token: seed.token })
+        await call(`/api/agents/${agent.id}?deleteDocuments=true`, { method: 'DELETE', token: seed.token })
       },
       ids: {
         companyBrowser: companyBrowser.id,
@@ -164,8 +175,9 @@ export const seedAccounts = async (seed) => {
       teamId,
     }
   } catch (error) {
+    if (recipient) await prisma.user.delete({ where: { id: recipient.id } })
     await prisma.$disconnect()
-    await call(`/api/agents/${agent.id}`, { method: 'DELETE', token: seed.token }).catch(() => undefined)
+    await call(`/api/agents/${agent.id}?deleteDocuments=true`, { method: 'DELETE', token: seed.token }).catch(() => undefined)
     throw error
   }
 }

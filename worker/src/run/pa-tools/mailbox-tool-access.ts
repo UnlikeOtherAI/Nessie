@@ -1,5 +1,6 @@
+import { recordPrivateMailRead } from './mail-presentation-access.js'
 import {
-  isPrivateMailboxOwnershipCurrent, MailboxAccessError, mailboxConnectionFailureMessage,
+  MailboxAccessError, mailboxConnectionFailureMessage,
   markMailboxNeedsReauthorization, resolveMailboxForToolCall, isCredentialRejection,
   type ReachableMailbox,
 } from '@nessie/team-admin'
@@ -19,7 +20,8 @@ export const useMailbox = async (
   if (mailbox.basis.scopeType === 'team' && mailbox.basis.scopeId !== resolveRunTeamId(context)) {
     throw new MailboxAccessError('MAILBOX_NOT_FOUND', 'That mailbox is outside the selected team.')
   }
-  context.consumedSources?.add(mailbox.basis)
+  if (mailbox.basis.scopeType === 'user') recordPrivateMailRead(context, mailbox.basis.scopeId)
+  else context.consumedSources?.add(mailbox.basis)
   return mailbox
 }
 
@@ -35,7 +37,9 @@ export const runAgainstMailbox = async <T>(
 ): Promise<T> => {
   try {
     const result = await work()
-    if (!await isPrivateMailboxOwnershipCurrent(context.prisma, mailbox.connection)) {
+    const current = await useMailbox(context, mailbox.connection.id)
+    if (current.connection.ownershipRevision !== mailbox.connection.ownershipRevision
+      || current.basis.scopeId !== mailbox.basis.scopeId || current.basis.scopeType !== mailbox.basis.scopeType) {
       throw new MailboxAccessError('MAILBOX_NOT_FOUND', 'That mailbox is no longer one I can use.')
     }
     return result

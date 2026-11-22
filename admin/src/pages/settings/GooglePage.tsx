@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { GoogleConnect } from '../../components/features/google/GoogleConnect'
+import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
 import { Dialog } from '../../components/shared/Dialog'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -32,6 +33,7 @@ export const GooglePage = () => {
       title="Google"
     >
       <div className="settings-content-stack">
+        <GmailTransferRequests />
         {notice ? <p role="status">{notice.message}</p> : null}
         <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={accounts}>
           {() => rows.length > 0

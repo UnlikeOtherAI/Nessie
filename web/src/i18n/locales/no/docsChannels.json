@@ -16,7 +16,7 @@
   "before": {
     "title": "Før du begynner",
     "items": [
-      "Det er en eier eller administrator i organisasjonen som legger til en kanal.",
+      "Teammedlemmer kan legge til en e-postkanal for en adresse de kontrollerer. Andre kanaltyper krever en eier eller administrator i organisasjonen.",
       "For Facebook og Instagram: en Facebook-side du administrerer med oppgaven Meldinger, og for Instagram en profesjonell konto koblet til den siden.",
       "For e-post: en delt teamadresse koblet til under <strong>Admin</strong> › <strong>E-postadresser</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Svar på en delt e-postadresse",
     "steps": [
+      "Velg e-post når du legger til en kanal, og koble til en adresse du kontrollerer. Bruk et app-passord for Gmail. Bare personer du gir tilgang, kan lese den nye kanalen.",
       "Under <strong>Legg til kanal</strong> trykker du på <strong>Velg postboks</strong> ved <strong>E-post</strong>, velger teamets postboks og trykker på <strong>Legg til postboks</strong>. Alle i teamet kan da lese de delte meldingene.",
       "Kanalen starter som <strong>Kun lesing</strong>. Når ingenting annet svarer fra den adressen lenger, fyller du inn <strong>Start å sende fra Nessie</strong> og trykker på <strong>Aktiver sending</strong>.",
       "Under <strong>Leser innkommende post som</strong> velger du noen som blir på teamet; Nessie leser postboksen med vedkommendes tilgang."

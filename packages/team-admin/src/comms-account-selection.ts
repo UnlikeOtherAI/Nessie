@@ -20,6 +20,8 @@ const toStringArray = (value: Prisma.JsonValue): string[] =>
     : []
 
 export type LoadUserGoogleCredentialInput = {
+  /** Trusted acting agent when this is an agent tool. Only used for Gmail capabilities. */
+  gmailAgentId?: string
   organizationId: string
   /** The team the call is made in: only an account connected in it is used. */
   teamId: string
@@ -101,7 +103,7 @@ export const listUserGoogleConnections = async (
 
 export type SelectUserGoogleConnectionInput = Pick<
   LoadUserGoogleCredentialInput,
-  'capabilityId' | 'connectionId' | 'organizationId' | 'requiredScopes' | 'teamId' | 'userId'
+  'gmailAgentId' | 'capabilityId' | 'connectionId' | 'organizationId' | 'requiredScopes' | 'teamId' | 'userId'
 >
 
 /**
@@ -115,9 +117,10 @@ export type SelectUserGoogleConnectionInput = Pick<
  * all typed refusals, never a best guess.
  */
 export const selectOwnedCommsConnection = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'commsConnection'>,
   input: {
     provider: 'google' | 'microsoft'
+    gmailAgentId?: string
     organizationId: string
     teamId: string
     userId: string
@@ -128,14 +131,20 @@ export const selectOwnedCommsConnection = async (
     capabilityId?: string
   },
 ): Promise<{ id: string }> => {
+  const ownedAccount = {
+    organizationId: input.organizationId,
+    ownerUserId: input.userId,
+    teamId: input.teamId,
+    provider: input.provider,
+    status: { not: 'disconnected' },
+    ...(input.connectionId ? { id: input.connectionId } : {}),
+  } satisfies Prisma.CommsConnectionWhereInput
   const connections = await prisma.commsConnection.findMany({
     where: {
-      organizationId: input.organizationId,
-      ownerUserId: input.userId,
-      teamId: input.teamId,
-      provider: input.provider,
-      status: { not: 'disconnected' },
-      ...(input.connectionId ? { id: input.connectionId } : {}),
+      ...ownedAccount,
+      ...(input.gmailAgentId ? {
+        mailboxAgentAccess: { some: { agentId: input.gmailAgentId, ownerUserId: input.userId } },
+      } : {}),
     },
     orderBy: { updatedAt: 'desc' },
     select: {
@@ -146,7 +155,10 @@ export const selectOwnedCommsConnection = async (
     },
   })
   if (connections.length === 0) {
-    throw new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
+    const needsAgentGrant = input.gmailAgentId && await prisma.commsConnection.findFirst({
+      where: ownedAccount, select: { id: true },
+    })
+    throw new CommsCredentialCoordinatorError(needsAgentGrant ? 'MAILBOX_AGENT_NOT_ALLOWED' : 'CONNECTION_NOT_FOUND')
   }
 
   const scoped = connections.filter((connection) => input.grants(toStringArray(connection.grantedScopes)))
@@ -178,7 +190,7 @@ export const selectOwnedCommsConnection = async (
 
 /** Google's selection: every required scope present, exactly as Google returned it. */
 export const selectUserGoogleConnection = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'commsConnection'>,
   input: SelectUserGoogleConnectionInput,
 ): Promise<{ id: string }> => {
   // Before any account is read: a capability the operator has not approved
@@ -188,6 +200,7 @@ export const selectUserGoogleConnection = async (
   }
   return selectOwnedCommsConnection(prisma, {
     provider: 'google',
+    ...(input.gmailAgentId && input.capabilityId?.startsWith('gmail.') ? { gmailAgentId: input.gmailAgentId } : {}),
     organizationId: input.organizationId,
     teamId: input.teamId,
     userId: input.userId,
@@ -210,13 +223,18 @@ export const loadUserGoogleCommsCredential = async (
   input: LoadUserGoogleCredentialInput,
 ): Promise<ConnectorConnectionContext> => {
   const selected = await selectUserGoogleConnection(prisma, input)
-  return loadSelectedCommsCredential(prisma, {
+  const credential = await loadSelectedCommsCredential(prisma, {
     connectionId: selected.id,
     provider: 'google',
     encryptionSecret: input.encryptionSecret,
     ...(input.connector ? { connector: input.connector } : {}),
     ...(input.now ? { now: input.now } : {}),
   })
+  if (input.gmailAgentId && input.capabilityId?.startsWith('gmail.')) {
+    // Refresh can wait on the provider while the owner revokes this grant.
+    await selectUserGoogleConnection(prisma, { ...input, connectionId: selected.id })
+  }
+  return credential
 }
 
 

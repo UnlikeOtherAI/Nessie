@@ -189,7 +189,8 @@
       "Los administradores conectan los canales; cualquiera del equipo puede responder, asignar y resolver.",
       "Un agente envía solo un número limitado de respuestas automáticas por hora y por día a una misma conversación; después se pausa y lo indica.",
       "Facebook e Instagram permiten responder solo dentro de las 24 horas siguientes al último mensaje del cliente. El cuadro de respuesta te indica cuándo se ha cerrado esa ventana.",
-      "Los buzones conectados como tú mismo están en <strong>Buzones</strong>, en el mismo menú. Son tu propio correo, no la bandeja del equipo."
+      "En Clientes, abre Bandeja de entrada → Cuentas. Tus buzones personales aparecen junto a los canales del equipo. Abre el menú de un buzón para acceder a sus ajustes.",
+      "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o permitir que el equipo lea los mensajes y adjuntos existentes y futuros. El nuevo titular de Gmail debe iniciar sesión. El envío desde el buzón del equipo se activa por separado."
     ]
   }
 }

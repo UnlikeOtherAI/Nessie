@@ -189,7 +189,8 @@
       "Els administradors connecten els canals; qualsevol persona de l'equip pot respondre, assignar i resoldre.",
       "Un agent només envia un nombre limitat de respostes automàtiques per hora i per dia a una mateixa conversa, després s'atura i ho diu.",
       "Facebook i Instagram permeten respondre només dins de les 24 hores posteriors al darrer missatge del client. La caixa de resposta t'indica quan aquesta finestra s'ha tancat.",
-      "Les bústies connectades com a tu mateix són a <strong>Bústies</strong> dins del mateix menú. És el teu propi correu, no la safata d'entrada de l'equip."
+      "A Clients, obriu Safata d’entrada → Comptes. Les bústies personals apareixen al costat dels canals de l’equip. Obriu la configuració d’una bústia des del seu menú.",
+      "A la configuració de la bústia pots donar accés a un agent, transferir-ne la propietat a una altra persona o permetre que l’equip llegeixi els missatges i els fitxers adjunts actuals i futurs. El nou propietari d’un compte de Gmail ha d’iniciar-hi sessió. L’enviament des de la bústia de l’equip s’activa per separat."
     ]
   }
 }

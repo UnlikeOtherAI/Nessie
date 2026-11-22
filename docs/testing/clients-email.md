@@ -21,6 +21,13 @@ answer in its original-customer reply without another Send; generic receipts,
 ordinary cards and private PA consent cannot supply that authority. See
 [the question continuation gate](clients-questions.md).
 
+The Clients-only mailbox journey starts at **Add channel → Email**. The
+member's Gmail fixture reaches the app-password form and obtains its own
+restricted manager grant through enrollment. The PostgreSQL access test
+checks directory, Inbox and direct-conversation reads with and without a
+grant, then removes team membership while the grant remains. The ordinary
+shared-mailbox test still checks team-visible reads.
+
 Support draft approvals render the canonical read-only email form in the agent
 conversation. `GET /api/comms/approvals/:approvalId/draft` resolves recipients,
 subject and the full frozen body under the named human's selected-team and

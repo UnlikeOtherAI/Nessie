@@ -72,7 +72,7 @@ mailbox grants it cannot use.
 
 ### Shared mailbox enrollment in Clients
 
-Whole-mailbox No action means no generic mailbox-reader wake. An activated
+See [how members connect a Clients-only mailbox](clients-mailbox-enrollment.md). Whole-mailbox No action means no generic mailbox-reader wake. An activated
 Clients channel retains its explicit Draft intake, including accounts with absent
 settings or a legacy root Inherit. No mailbox-policy backfill or new grant is
 needed: the canonical Clients role remains its sole authority. Legacy auto rows

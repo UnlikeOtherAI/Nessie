@@ -1,3 +1,4 @@
+import { enrollReadOnlyMailbox } from '../services/comms/enroll-mailbox.js'
 import type { FastifyInstance } from 'fastify'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -19,7 +20,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { eligibleCommsAssignees, visibleCommsTeamIds } from '../services/comms/access.js'
+import { eligibleCommsAssignees, visibleCommsEndpointWhere, visibleCommsTeamIds } from '../services/comms/access.js'
 import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
 import { commsEndpointRecord, commsEndpointRecordInclude } from '../services/comms/endpoint-record.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -66,24 +67,22 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!actor || !requireUserActor(actor, reply)) return reply
     const teamIds = await visibleCommsTeamIds(prisma, actor)
     const endpoints = await prisma.commsEndpoint.findMany({
-      where: {
-        organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds },
-      },
+      where: await visibleCommsEndpointWhere(prisma, actor),
       include: commsEndpointRecordInclude(actor.actor.actorId),
       orderBy: { label: 'asc' },
     })
-    const availableMailboxes = isAdminActor(actor)
-      ? await prisma.mailboxConnection.findMany({
-        where: {
-          organizationId: actor.tenant.organizationId,
-          teamId: { in: teamIds },
-          commsEndpoint: null,
-        },
-        select: { id: true, label: true, address: true, teamId: true },
-        orderBy: { label: 'asc' },
-      })
-      : []
+    const availableMailboxes = await prisma.mailboxConnection.findMany({
+      where: {
+        organizationId: actor.tenant.organizationId,
+        teamId: { in: teamIds },
+        commsEndpoint: null,
+        ...(isAdminActor(actor)
+          ? { OR: [{ clientsOnly: false }, { createdByUserId: actor.actor.actorId }] }
+          : { clientsOnly: true, createdByUserId: actor.actor.actorId }),
+      },
+      select: { id: true, label: true, address: true, teamId: true, clientsOnly: true },
+      orderBy: { label: 'asc' },
+    })
     const viewer = { isAdmin: isAdminActor(actor) }
     return createApiResponse(CommsEndpointListResponseSchema.parse({
       endpoints: endpoints.map((endpoint) => commsEndpointRecord(endpoint, viewer)),
@@ -91,6 +90,7 @@ export const registerCustomerCommsEndpointRoutes = (
         id: mailbox.id,
         label: mailbox.label,
         address: mailbox.address,
+        ...(mailbox.clientsOnly ? { clientsOnly: true } : {}),
         teamId: mailbox.teamId,
       })),
     }))
@@ -102,62 +102,37 @@ export const registerCustomerCommsEndpointRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     if (!requireMailMutationRequest(request, reply, deps)) return reply
-    if (!isAdminActor(actor)) {
-      return sendApiError(reply, 403, 'FORBIDDEN', 'Only an administrator can enrol a shared mailbox')
-    }
     const input = parseInput(CommsEndpointEnrollInputSchema, request.body, reply)
     if (!input) return reply
+    const teamIds = await visibleCommsTeamIds(prisma, actor)
+    const isAdmin = isAdminActor(actor)
     const mailbox = await prisma.mailboxConnection.findFirst({
       where: {
         id: input.mailboxConnectionId,
         organizationId: actor.tenant.organizationId,
-        teamId: { not: null },
+        teamId: { in: teamIds },
+        ...(isAdmin
+          ? { OR: [{ clientsOnly: false }, { createdByUserId: actor.actor.actorId }] }
+          : { clientsOnly: true, createdByUserId: actor.actor.actorId }),
       },
     })
     if (!mailbox?.teamId) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Shared mailbox not found')
     }
-    const teamId = mailbox.teamId
-    const teamIds = await visibleCommsTeamIds(prisma, actor)
-    if (!teamIds.includes(teamId)) {
-      return sendApiError(reply, 403, 'FORBIDDEN', 'Join this team before enrolling its mailbox')
+    if (mailbox.clientsOnly && (mailbox.status !== 'active' || !mailbox.lastVerifiedAt)) {
+      return sendApiError(reply, 409, 'CONNECTION_NOT_ACTIVE', 'Verify the mailbox before adding it to Clients')
     }
+    const teamId = mailbox.teamId
     const endpoint = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${mailbox.id}))`
       const existing = await tx.commsEndpoint.findUnique({
         where: { mailboxConnectionId: mailbox.id },
+        include: { grants: { where: { userId: actor.actor.actorId }, select: { id: true } } },
       })
-      if (existing) return existing
-      const created = await tx.commsEndpoint.create({ data: {
-        organizationId: actor.tenant.organizationId,
-        teamId,
-        provider: 'email',
-        externalAccountId: mailbox.id,
-        mailboxConnectionId: mailbox.id,
-        label: mailbox.label,
-        address: mailbox.address,
-        monitorUserId: actor.actor.actorId,
-        monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, {
-          organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
-        }, actor),
-        // Enrollment starts with read-only history. Sending authority is a
-        // separate account cutover, after its prior sender is stopped.
-        status: 'read_only',
-        grants: { create: {
-          userId: actor.actor.actorId,
-          role: 'manager',
-          grantedByUserId: actor.actor.actorId,
-        } },
-      } })
-      await tx.commsActivity.create({ data: {
-        organizationId: actor.tenant.organizationId,
-        endpointId: created.id,
-        actorUserId: actor.actor.actorId,
-        kind: 'endpoint_enrolled',
-        detail: { mailboxConnectionId: mailbox.id },
-      } })
-      return created
+      if (existing) return existing.grantRequired && existing.grants.length === 0 ? null : existing
+      return enrollReadOnlyMailbox(tx, actor, teamId, mailbox, { grantRequired: mailbox.clientsOnly })
     })
+    if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     return createApiResponse({ id: endpoint.id })
   })
 
@@ -168,12 +143,10 @@ export const registerCustomerCommsEndpointRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const body = parseInput(SyncInputSchema, request.body, reply)
     if (!params || !body) return reply
-    const teamIds = await visibleCommsTeamIds(prisma, actor)
     const endpoint = await prisma.commsEndpoint.findFirst({
       where: {
+        ...await visibleCommsEndpointWhere(prisma, actor),
         id: params.id,
-        organizationId: actor.tenant.organizationId,
-        teamId: { in: teamIds },
       },
     })
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
@@ -398,7 +371,8 @@ export const registerCustomerCommsEndpointRoutes = (
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
       if (targetMembership && !(await consumeTeamMembershipSnapshot(tx, targetMembership, {
         organizationId: actor.tenant.organizationId, teamId: endpoint.teamId,
-      })).some(member => member.userId === input.monitorUserId && ['owner', 'admin'].includes(member.role))) return false
+      })).some(member => member.userId === input.monitorUserId
+        && (endpoint.grantRequired || ['owner', 'admin'].includes(member.role)))) return false
       const currentGrant = await tx.commsEndpointGrant.findUnique({
         where: { endpointId_userId: {
           endpointId: endpoint.id, userId: input.monitorUserId,

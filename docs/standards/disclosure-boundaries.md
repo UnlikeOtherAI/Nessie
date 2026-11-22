@@ -96,6 +96,8 @@ read, and rule 4 never applies to it.
 
 ## How the rest of this file applies them
 
+- In shared rooms, private mail, attachments, draft cards and replies stay scoped to the owner, including when an authorized agent reads the mailbox.
+
 - **A read that enters a run's context feeds the disclosure sink, in the same
   change.** An agent reaches material its audience cannot, and what stops it
   laundering that into a shared room is provenance: `ConsumedSourceSink`

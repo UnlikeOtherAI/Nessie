@@ -72,7 +72,11 @@ databaseTest('private assistant grants exclude team mail, other owners and other
   h.as('member')
   const listed = (await grants(h, h.ids.mailboxPersonal)).agents.map((row) => row.agentId)
   assert.ok(listed.includes(assistant.id))
-  for (const denied of [designer]) {
+  const foreignAgent = await prisma.agent.create({ data: {
+    name: 'Other team', organizationId: h.ids.organizationId, teamId: h.ids.foreignTeam, visibility: 'team',
+  } })
+  const hiddenAgent = { id: h.ids.agentOthers }
+  for (const denied of [designer, foreignAgent, hiddenAgent]) {
     assert.ok(!listed.includes(denied.id))
     assert.equal((await allow(h, h.ids.mailboxPersonal, denied.id, true)).statusCode, 404)
   }
@@ -131,6 +135,7 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
   })
   await held
   const pendingGrant = setMailboxAgentAccess(prisma, {
+    teamId: h.ids.team,
     organizationId: h.ids.organizationId, connectionId: h.ids.mailboxPersonal,
     agentId: assistant.id, grantedByUserId: h.ids.users.member, allowed: true,
   })
@@ -141,6 +146,7 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
   await rejection
   assert.equal(await prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: h.ids.mailboxPersonal } }), 0)
   await setMailboxAgentAccess(prisma, {
+    teamId: h.ids.team,
     organizationId: h.ids.organizationId, connectionId: h.ids.mailboxPersonal,
     agentId: assistant.id, grantedByUserId: h.ids.users.other, allowed: true,
   })

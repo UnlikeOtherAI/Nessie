@@ -1,3 +1,4 @@
+import { GmailTransferRequests } from '../../components/features/mailbox-connections/GmailTransferRequests'
 import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
@@ -185,6 +186,7 @@ const ConnectedAccounts = () => {
 
         {tab === 'mail' ? (
           <>
+            <GmailTransferRequests />
             {list(t('page.mailAccountsLabel'), t('page.emailEmpty'))}
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               <Link className="text-[color:var(--lnk)] hover:underline" to={settingsPath('/settings/google')}>{t('googlePage.manage')}</Link>

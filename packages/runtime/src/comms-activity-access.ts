@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { isLiveCommsTeamMember } from './comms-team-membership.js'
+import { commsEndpointAudienceWhere, isLiveCommsTeamMember } from './comms-team-membership.js'
 import { resolveLiveEntitlements } from './uoa-live-entitlements.js'
 
 type ActivityViewer = {
@@ -41,6 +41,7 @@ export const resolveCommsActivityRoomAccess = async (
       organizationId: input.organizationId,
       teamId: input.teamId,
       roomChannel: { is: commsActivityChannelWhere(input) },
+      ...commsEndpointAudienceWhere(input.userId),
     },
     select: { status: true, grants: { where: { userId: input.userId }, select: { role: true } } },
   })

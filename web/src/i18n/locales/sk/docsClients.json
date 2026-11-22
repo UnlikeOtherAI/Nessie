@@ -189,7 +189,8 @@
       "Kanály pripájajú správcovia; každý v tíme môže odpovedať, priradiť a vyriešiť.",
       "Agent odošle len obmedzený počet automatických odpovedí za hodinu a za deň do jednej konverzácie, potom sa pozastaví a povie to.",
       "Facebook a Instagram umožňujú odpoveď iba do 24 hodín od poslednej správy zákazníka. Pole odpovede vám povie, kedy toto okno uzavrelo.",
-      "Schránky pripojené na vaše meno sú pod <strong>Schránkami</strong> v tej istej ponuke. Sú to vaša vlastná pošta, nie schránka tímu."
+      "V časti Klienti otvorte Doručená pošta → Účty. Svoje osobné schránky nájdete vedľa tímových kanálov. Nastavenia schránky otvoríte z jej ponuky.",
+      "V nastaveniach schránky môžete povoliť prístup konkrétnemu agentovi, previesť vlastníctvo na inú osobu alebo umožniť tímu čítať doterajšie aj budúce správy a prílohy. Nový vlastník schránky Gmail sa musí prihlásiť. Odosielanie z tímovej schránky sa povoľuje samostatne."
     ]
   }
 }

@@ -54,18 +54,26 @@ const writeMailbox = async (
   deps: RouteDeps,
   reply: FastifyReply,
   actor: AuthorizedActionContext,
-  input: { agentId: string; allowed: boolean; connectionId: string },
+  input: { agentId: string; allowed: boolean; connectionId: string; source?: 'gmail' },
 ): Promise<WriteOutcome> => {
   try {
-    const connection = await loadManageableMailboxConnection(deps.prisma, {
-      actor: mailboxActingMember(actor),
-      connectionId: input.connectionId,
-      organizationId: actor.tenant.organizationId,
-    })
+    if (input.source === 'gmail') {
+      if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
+        sendApiError(reply, 403, 'USER_REQUIRED', 'Only the mailbox owner can change agent access.')
+        return 'refused'
+      }
+    } else {
+      await loadManageableMailboxConnection(deps.prisma, {
+        actor: mailboxActingMember(actor), connectionId: input.connectionId,
+        organizationId: actor.tenant.organizationId,
+      })
+    }
     await setMailboxAgentAccess(deps.prisma, {
+      actorContext: actor, teamId: selectedTeamIdOf(actor.tenant),
       agentId: input.agentId,
       allowed: input.allowed,
-      connectionId: connection.id,
+      connectionId: input.connectionId,
+      ...(input.source ? { source: input.source } : {}),
       grantedByUserId: actor.actor.actorId,
       organizationId: actor.tenant.organizationId,
     })
@@ -74,8 +82,8 @@ const writeMailbox = async (
       actorContext: actor,
       metadata: { agentId: input.agentId },
       outcome: 'success',
-      resourceId: connection.id,
-      resourceType: 'mailbox_connection',
+      resourceId: input.connectionId,
+      resourceType: input.source === 'gmail' ? 'comms_connection' : 'mailbox_connection',
     })
     return 'written'
   } catch (error) {
@@ -171,6 +179,18 @@ export const writeAccountAgentAccess = async (
   input: { agentId: string; allowed: boolean },
 ): Promise<WriteOutcome> => {
   switch (target.kind) {
+    case 'comms': {
+      const connection = await deps.prisma.commsConnection.findFirst({
+        where: { id: target.id, organizationId: actor.tenant.organizationId,
+          ownerUserId: actor.actor.actorId, teamId: selectedTeamIdOf(actor.tenant) }, select: { provider: true },
+      })
+      if (!connection) {
+        sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
+        return 'refused'
+      }
+      if (connection.provider !== 'google') return refuseNotGrantable(reply, NOT_GRANTABLE.comms!)
+      return writeMailbox(deps, reply, actor, { ...input, connectionId: target.id, source: 'gmail' })
+    }
     case 'mailbox':
       return writeMailbox(deps, reply, actor, { ...input, connectionId: target.id })
     case 'app':
