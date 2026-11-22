@@ -1,4 +1,4 @@
-import { WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { InvestigationSelectionSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import {
   AgentIdSchema,
   AttachmentRecordSchema,
@@ -278,6 +278,7 @@ export const CreateThreadMessageBodySchema = z
     /** Exact account-owned browser selected in the composer. */
     kelpieDeviceId: z.string().uuid().optional(),
     nativeBrowserClientId: z.string().uuid().optional(),
+    investigation: InvestigationSelectionSchema.optional(),
     wireframeContext: WireframeAuthoringContextSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { EvidenceQuestion, type InvestigationPlace } from './EvidenceQuestion'
 import {
   readWebSearchCard,
   WEB_SEARCH_CARD_MAX_PAGE,
@@ -52,7 +53,7 @@ const SearchGlyph = () => (
   </svg>
 )
 
-const ResultRow = ({ result }: { result: WebSearchCardResult }) => (
+const ResultRow = ({ result, children }: { result: WebSearchCardResult; children?: ReactNode }) => (
   <li className="min-w-0">
     {result.source ? (
       <div className="truncate text-[11px] text-[color:var(--tx3)]">{result.source}</div>
@@ -73,6 +74,7 @@ const ResultRow = ({ result }: { result: WebSearchCardResult }) => (
         {result.snippet}
       </p>
     ) : null}
+    {children}
   </li>
 )
 
@@ -110,7 +112,9 @@ const AnswerPanel = ({ card }: { card: WebSearchCard }) => {
 
 export const WebSearchResultsCard = ({
   metadata,
+  place,
 }: {
+  place?: InvestigationPlace
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t } = useTranslation('channels')
@@ -118,6 +122,12 @@ export const WebSearchResultsCard = ({
   // The query can move off the posted one when a related search is followed,
   // so both halves of "which search am I looking at" are held together.
   const [view, setView] = useState<{ page: number; query: string } | null>(null)
+
+  const [selectedUrl, setSelectedUrl] = useState<string | null>(null)
+  const changePage = (next: { page: number; query: string }) => {
+    setSelectedUrl(null)
+    setView(next)
+  }
 
   const isPosted =
     posted !== null
@@ -127,7 +137,7 @@ export const WebSearchResultsCard = ({
   )
 
   if (!posted) return null
-  const card = isPosted ? posted : fetched.data ?? null
+  const card = isPosted ? posted : fetched.isPlaceholderData || fetched.isError ? null : fetched.data ?? null
   const page = view?.page ?? posted.page
   const query = view?.query ?? posted.query
   const canGoBack = page > 1
@@ -149,7 +159,16 @@ export const WebSearchResultsCard = ({
           {card.results.length > 0 ? (
             <ul className="flex list-none flex-col gap-3 p-0">
               {card.results.map((result) => (
-                <ResultRow key={result.url} result={result} />
+                <ResultRow key={result.url} result={result}>
+                  {place && <button className={pagerButtonClass} type="button" aria-expanded={selectedUrl === result.url}
+                    aria-label={t('child.investigate.aboutTitle', { title: result.title })}
+                    onClick={() => setSelectedUrl(selectedUrl === result.url ? null : result.url)}>
+                    {t('child.investigate.about')}
+                  </button>}
+                  {place && selectedUrl === result.url && <EvidenceQuestion key={result.url} place={place} selection={{
+                    kind: 'search', messageId: place.messageId, url: result.url, query: card.query, page: card.page,
+                  }} />}
+                </ResultRow>
               ))}
             </ul>
           ) : (
@@ -162,7 +181,7 @@ export const WebSearchResultsCard = ({
                 <button
                   className={`${pagerButtonClass} font-normal`}
                   key={related}
-                  onClick={() => setView({ page: 1, query: related })}
+                  onClick={() => changePage({ page: 1, query: related })}
                   type="button"
                 >
                   {related}
@@ -183,7 +202,7 @@ export const WebSearchResultsCard = ({
         <button
           className={pagerButtonClass}
           disabled={!canGoBack || fetched.isFetching}
-          onClick={() => setView({ page: page - 1, query })}
+          onClick={() => changePage({ page: page - 1, query })}
           type="button"
         >
           {t('child.webSearch.previous')}
@@ -192,7 +211,7 @@ export const WebSearchResultsCard = ({
         <button
           className={pagerButtonClass}
           disabled={!canGoOn || fetched.isFetching}
-          onClick={() => setView({ page: page + 1, query })}
+          onClick={() => changePage({ page: page + 1, query })}
           type="button"
         >
           {t('child.webSearch.next')}

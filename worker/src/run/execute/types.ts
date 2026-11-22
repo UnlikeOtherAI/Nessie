@@ -119,7 +119,10 @@ export type ExecutionDependencies = {
   subscriptionSecrets?: SubscriptionSecretStore | null
 }
 
+export type InvestigationCitation = { url: string; label: string; questionId: string; evidenceHash: string }
+
 export type RunContext = {
+  investigationCitations?: InvestigationCitation[]
   /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
   sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope
 
@@ -435,6 +438,7 @@ export type ReplyPlacement = {
 }
 
 export type StoredConversationMessage = {
+  investigationCitation?: InvestigationCitation
   /** Exact turn lineage admitted by the conversation adapter; never serialized to a provider. */
   contextSourceReceipts?: import('./context-state-store.js').ContextSourceReceipt[]
   content: string

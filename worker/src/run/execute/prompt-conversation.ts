@@ -1,6 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { WorkerPersonReader } from '../person-displays.js'
-import { ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { investigationNote } from './investigation-note.js'
+import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
@@ -13,7 +14,7 @@ import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/cl
 import { conversationWindowSize } from './conversation-window.js'
 import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
-import type { StoredConversationMessage } from './types.js'
+import type { InvestigationCitation, StoredConversationMessage } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
@@ -46,6 +47,16 @@ const authoringRequestNote = (metadata: unknown, noteBefore?: string | null) => 
     'Wireframe editor context: ' + JSON.stringify(wireframe.data)
     + '. This person authorizes saved package edits to be shared with package viewers; the conversation stays private.',
   ].filter(Boolean).join('\n') }
+}
+
+const recordInvestigationSource = (sink: ConsumedSourceSink, evidence: Awaited<ReturnType<typeof investigationNote>> | null) => {
+  const source = evidence?.source
+  if (!source) return
+  const lineage = conversationTurnLineage(source, source.thread.channel)
+  sink.add({ scopeType: 'channel', scopeId: source.thread.channel.id })
+  sink.addAll(lineage.basisScopes)
+  for (const origin of lineage.disclosureSources) sink.addPrivateConversationSource(origin)
+  sink.recordAdmittedVersion?.({ kind: 'message', id: source.id, version: '1', hash: hashJsonValue(source.content) })
 }
 
 export const withMessageNotes = (message: StoredConversationMessage): string => {
@@ -127,6 +138,8 @@ export type ConversationScope = {
  * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
  */
 export type ConversationAdmission = {
+  triggerMessageId?: string
+
   sourceActor?: AuthorizedActionContext
   readPeople?: WorkerPersonReader
   organizationId: string
@@ -220,6 +233,14 @@ export const admitConversationTurns = async (
     ...restricting,
   ])
 
+  // The evidence belongs to the question currently being answered. Earlier investigations do
+  // not re-fetch charts or replace an ordinary conversation's original search transcript.
+  const trigger = readable.find(message => message.id === input.triggerMessageId && message.role === 'user')
+  const investigation = readInvestigation(trigger?.metadata)
+  const selectedNote = trigger && investigation ? await investigationNote(prisma, investigation, {
+    ...input, threadId: trigger.threadId, channelId: trigger.thread.channel.id,
+  }) : null
+
   // Transitive inheritance. A reply built from the transcript rather than from
   // retrieval would otherwise compute an empty basis, so "summarise that" would
   // launder a restricted turn into an unrestricted one in a single turn. Every
@@ -231,6 +252,7 @@ export const admitConversationTurns = async (
     const sharedBy = roomShared.get(message.id)
     const turnSink = createConsumedSourceSink()
     for (const sink of [input.consumedSources, turnSink]) {
+      if (trigger?.id === message.id) recordInvestigationSource(sink, selectedNote)
       sink.recordAdmittedVersion?.({ kind: 'message', id: message.id,
         version: '1', hash: hashJsonValue(message.content),
         ...(sharedBy ? { sharedIntoChannelId: message.thread.channel.id, sharedByUserId: sharedBy } : {}),
@@ -270,8 +292,12 @@ export const admitConversationTurns = async (
       }
     }
     return {
-      content: message.content,
+      content: investigation?.selection.kind === 'search' && message.id === investigation.selection.messageId
+        ? 'Search results. The following question identifies the selected source.' : message.content,
       id: message.id,
+      ...(trigger?.id === message.id && selectedNote?.citation ? {
+        investigationCitation: { ...selectedNote.citation, questionId: message.id, evidenceHash: hashJsonValue(selectedNote.note) },
+      } : {}),
       contextSourceReceipts: turnReceipts.get(message.id),
       role: message.role,
       applicationNotice: message.role === 'assistant' && typeof message.metadata === 'object'
@@ -281,7 +307,7 @@ export const admitConversationTurns = async (
       authorAgentName: message.agent?.name ?? null,
       threadLabel: threadLabelOf(message),
       ...notesOf(message.id),
-      ...authoringRequestNote(message.metadata, notesOf(message.id).cardNote),
+      ...authoringRequestNote(message.metadata, [notesOf(message.id).cardNote, trigger?.id === message.id ? selectedNote?.note : null].filter(Boolean).join('\n')),
     }
   })
 }
@@ -293,6 +319,7 @@ export const CONVERSATION_TURN_SELECT = {
   createdAt: true,
   role: true,
   rootMessageId: true,
+  threadId: true,
   agentId: true,
   metadata: true,
   onBehalfOfUserId: true,
@@ -409,6 +436,9 @@ const loadTurnNotes = async (
 export const renderSteeringTurns = async (
   prisma: PrismaClient,
   input: {
+    lineages?: ReadonlyMap<string, ConsumedSourceSink>
+    citations?: Map<string, InvestigationCitation>
+    investigationContext?: { sourceActor?: AuthorizedActionContext; threadId: string; channelId: string }
     files: FileService
     readPeople?: WorkerPersonReader
     messages: ReadonlyArray<{ content: string; id: string; metadata?: unknown }>
@@ -421,12 +451,22 @@ export const renderSteeringTurns = async (
     organizationId: input.organizationId,
     readPeople: input.readPeople,
   })
-  return new Map(input.messages.map((message): [string, ProviderMessage] => [
-    message.id,
-    redactMessageContent(toPersonTurn(
-      { content: message.content, id: message.id, role: 'user', ...notesOf(message.id),
-        ...authoringRequestNote(message.metadata, notesOf(message.id).cardNote) },
-      'steering_message',
-    )),
-  ]))
+  const turns = new Map<string, ProviderMessage>()
+  for (const message of input.messages) {
+    const investigation = readInvestigation(message.metadata)
+    const selectedNote = investigation && input.investigationContext
+      ? await investigationNote(prisma, investigation, { ...input, ...input.investigationContext }) : null
+    if (selectedNote?.citation) input.citations?.set(message.id, {
+      ...selectedNote.citation, questionId: message.id, evidenceHash: hashJsonValue(selectedNote.note),
+    })
+    const sink = input.lineages?.get(message.id)
+    if (sink) recordInvestigationSource(sink, selectedNote)
+    const notes = notesOf(message.id)
+    turns.set(message.id, redactMessageContent(toPersonTurn({
+      content: message.content, id: message.id, role: 'user', ...notes,
+      ...(sink && selectedNote?.source ? { contextSourceReceipts: [sourceReceiptFromSink('investigation:' + message.id, sink)] } : {}),
+      ...authoringRequestNote(message.metadata, [notes.cardNote, selectedNote?.note].filter(Boolean).join('\n')),
+    }, 'steering_message')))
+  }
+  return turns
 }

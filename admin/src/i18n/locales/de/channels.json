@@ -832,6 +832,18 @@
       "retry": "Erneut versuchen",
       "loadingDraft": "Entwurf wird geladen…"
     },
+    "investigate": {
+      "about": "Zu diesem Ergebnis fragen",
+      "aboutTitle": "Frage zu „{{title}}“ stellen",
+      "question": "Deine Frage",
+      "why": "Warum gerade diese Auswahl?",
+      "ask": "Fragen",
+      "sent": "Frage im Thread gesendet.",
+      "failed": "Deine Frage konnte nicht gesendet werden. Öffne die Quelle erneut und versuche es noch einmal.",
+      "period": "Nach einem Zeitraum im Diagramm fragen",
+      "through": "Bis",
+      "selectedPeriod": "Zeitraum im Diagramm: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "Keine Ergebnisse auf dieser Seite.",
       "related": "Ähnliche",
