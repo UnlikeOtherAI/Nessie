@@ -15,7 +15,8 @@ import { QueryState } from '../../components/shared/QueryState'
 import {
   useCreateSavedReply, useSavedReplies, useTeamReplySpaces,
 } from '../../facades/comms-saved-replies/hooks'
-import { importSavedReplies, parseSavedReplyExport } from '../../facades/comms-saved-replies/import'
+import { importSavedReplies } from '../../facades/comms-saved-replies/import'
+import { SAVED_REPLY_EXPORT_MAX_BYTES } from '@nessie/schemas'
 import { savedReplyKeys } from '../../facades/comms-saved-replies/keys'
 import { useCreateKnowledgeSpace, usePublishKnowledgePage } from '../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../facades/knowledge/keys'
@@ -73,9 +74,8 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
     setNotice('')
     setImporting(true)
     try {
-      if (file.size > 2_000_000) throw new Error('Export exceeds size limit')
-      const rows = parseSavedReplyExport(await file.text())
-      const result = await importSavedReplies(api, selectedSpace.id, rows)
+      if (file.size > SAVED_REPLY_EXPORT_MAX_BYTES) throw new Error('Export exceeds size limit')
+      const result = await importSavedReplies(api, selectedSpace.id, await file.text())
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: savedReplyKeys.all }),
         queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(selectedSpace.id) }),

@@ -14,6 +14,10 @@ editor, picker and import behavior.
 | `nessie_clients_saved_reply_list` | `clients_read` | Search documents labelled `comms-saved-reply` in a team space from `nessie_space_list`. Pass `nextCursor` to continue. |
 | `nessie_clients_saved_reply_create` | `clients_write` | Create a labelled Markdown draft in a writable team space. It returns the document address and opens a publication approval for the granting person when they have publication access. Reuse the same `creationKey` UUID to retry. |
 | `nessie_clients_saved_reply_update` | `clients_write` | Save a draft edit with the page revision from the list. The person can open the returned document address to publish the edited version. |
+| `nessie_clients_saved_reply_import` | `clients_write` | Import a JSON export of up to 1,000 replies and 2,000,000 bytes into a writable team space. Reconcile by source id and content hash. Review drafts in Knowledge. |
 
 The publication request uses the same approval as `nessie_doc_publish`.
 A person publishes each version before it becomes available in the picker.
+The import uses the same service as **Clients → Saved replies → Import**.
+It returns counts for created, updated and unchanged replies. An archived match
+or a locally edited reply body stops the import for review in Knowledge.

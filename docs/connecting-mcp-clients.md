@@ -111,7 +111,8 @@ are named `nessie_<surface>_<verb>`:
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types and checklists. Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
 - **Documents:** `nessie_space_list` → `nessie_doc_list`, then
   `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
-  `nessie_doc_publish`, which asks you to approve publishing. A document
+  `nessie_doc_publish`, which asks you to approve publishing. Use
+  `nessie_doc_file_create` to upload a file to a Documents space. A document
   created without naming a space goes to your own My Docs.
 - **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
   state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
@@ -128,8 +129,9 @@ are named `nessie_<surface>_<verb>`:
   can only reply on a conversation assigned to you, so claim it first.
 - **Message CRM suggestions and Add contacts.** Start with
   `nessie_clients_crm_suggestion_list` on a conversation to act on a card. Use
-  `nessie_clients_import_create` to stage contacts, then map the columns, choose
-  people and a contact list, confirm and run the import. For Mailchimp or
+  `nessie_clients_import_create` to stage contacts, including from an uploaded
+  CSV or XLSX. Then map the columns, choose people and a contact list, confirm
+  and run the import. For Mailchimp or
   LinkedIn, open the address from `nessie_clients_import_source_connect` and
   sign in before the agent stages the contacts. See the tools for
   [CRM suggestions](standards/clients-crm-message-suggestions.md#mcp) and
@@ -144,6 +146,8 @@ are named `nessie_<surface>_<verb>`:
 - **Outbox:** `nessie_clients_outbox_list` finds drafts, and
   `nessie_clients_outbox_item_get` opens one with its revision.
   `nessie_clients_outbox_update` saves the subject and body for review.
+  `nessie_clients_outbox_followup_prepare` prepares an email or SMS reply to
+  the latest customer message for review.
   Sending or scheduling needs **Message customers** permission. If a
   document needs to be shared, open the draft in **Clients › Outbox** and
   choose **Send**, or share the document first in **Documents**.
@@ -163,8 +167,9 @@ are named `nessie_<surface>_<verb>`:
   `nessie_clients_sales_stages_update` or correct one conversation’s stage with
   `nessie_clients_conversation_sales_stage_update` using the version or
   generation from its read tool. Use `nessie_clients_saved_reply_list`,
-  `nessie_clients_saved_reply_create` and `nessie_clients_saved_reply_update`
-  to work on reusable replies in a team space. Use `nessie_space_create` if you
+  `nessie_clients_saved_reply_create`, `nessie_clients_saved_reply_update` and
+  `nessie_clients_saved_reply_import` to work on reusable replies in a team space.
+  Use `nessie_space_create` if you
   need a team space. A person publishes a reply before it appears in the
   [composer picker](standards/clients-saved-replies.md#mcp).
 - **Website chat** — create a chat with `nessie_clients_website_chat_create` or
@@ -174,14 +179,17 @@ are named `nessie_<surface>_<verb>`:
   answer folders and reply settings. Open Clients → Channels in Nessie to see
   the chat and its install status. [Website chat tools](plans/2026-10-16-website-chat/api.md#mcp)
 - **Newsletter:** Use `nessie_newsletter_campaign_list` to find a campaign or
-  `nessie_newsletter_campaign_create` to start a draft. You can write the email,
+  `nessie_newsletter_campaign_create` to start a draft or
+  `nessie_newsletter_campaign_duplicate` to copy a campaign. You can write the email,
   choose a follow-up agent, manage templates and read reports. Grant **Message
   customers** to allow test sends, Send, Schedule, Resend and Resume under
   your access. The [newsletter tool list](standards/newsletter.md#paired-mcp-programs)
   explains audience review and the browser step for entering a form challenge secret.
-- **Clients Inbox:** Filter by channel, assignee or CRM stage. Read received
-  files and drafts awaiting you, change whether a message needs a reply, or
-  ask the channel agent to prepare a reply. Open the tool’s review path in
+- **Clients Inbox:** Filter by channel, assignee or CRM stage. Use
+  `nessie_clients_sender_get` for a sender’s history and
+  `nessie_clients_conversation_tickets_list` for a conversation’s linked tickets.
+  Read received files, images and drafts awaiting you. Change whether a message
+  needs a reply or ask the channel agent to prepare one. Open the tool’s review path in
   Nessie to decide a proposal or approve an email. Resuming automatic replies
   requires **Message customers**. [Clients conversation tools](standards/clients-conversations.md#mcp)
 - **Clients channels:** Start with `nessie_clients_channel_list` or

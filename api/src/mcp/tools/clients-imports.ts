@@ -40,9 +40,9 @@ const People = z.object({ ...Import, afterOrdinal: AfterOrdinal,
 const SignIn = z.object({
   sessionId: z.string().uuid().describe('The session id from nessie_clients_import_source_connect.'),
 })
-const { options: [, document, text, mailchimp, linkedin] } = CommsCustomerImportCreateSchema.shape.source
+const { options: [upload, document, text, mailchimp, linkedin] } = CommsCustomerImportCreateSchema.shape.source
 const Create = CommsCustomerImportCreateSchema.omit({ teamId: true })
-  .extend({ source: z.discriminatedUnion('kind', [document, text, mailchimp, linkedin]) })
+  .extend({ source: z.discriminatedUnion('kind', [upload, document, text, mailchimp, linkedin]) })
 
 type ImportRuntime = NonNullable<McpClientsRuntime['imports']>
 type ImportCall = ImportRuntime & {
@@ -99,7 +99,8 @@ export const clientsImportTools = (): McpToolDefinition[] => [
   importTool({
     name: 'nessie_clients_import_create', title: 'Stage a contact import', effect: 'write', openWorld: true,
     inputSchema: Create.shape,
-    description: 'Stage people from pasted text, a saved Documents spreadsheet, a Mailchimp audience or LinkedIn. '
+    description: 'Stage people from a base64 CSV or XLSX upload up to 8 MiB, pasted text, '
+      + 'a saved Documents spreadsheet, a Mailchimp audience or LinkedIn. '
       + 'Confirm the selected team is the destination. Use nessie_clients_import_documents_list to find a spreadsheet, '
       + 'or nessie_clients_import_source_connect to start provider sign-in.',
   }, ({ service, actor, teamId }, input) => createCustomerImport(service, actor, { ...Create.parse(input), teamId })),

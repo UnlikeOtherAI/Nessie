@@ -42,6 +42,7 @@ import { createConversationRecordsReader } from '../services/comms/conversation-
 import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
 import { prepareCommsSenderRequest, type CommsSenderPrepare } from '../services/comms/sender-prepare.js'
 import { CommsSenderRequestError } from '../services/comms/sender-request.js'
+import { CommsTicketError } from '../services/comms/conversation-ticket-context.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -274,6 +275,7 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
     || error instanceof CrmSuggestionDecisionError
     || error instanceof PublicOriginConfigError
     || error instanceof CommsSenderRequestError
+    || error instanceof CommsTicketError
     || error instanceof ClientsDraftPreviewError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure

@@ -254,6 +254,7 @@ export { buildNessieResourcePath } from './resource-links.js'
 export * from './comms-crm-records.js'
 
 export * from './comms-customer-imports.js'
+export * from './comms-saved-reply-import.js'
 export * from './comms-contact-lists.js'
 export * from './newsletter.js'
 export * from './outreach.js'

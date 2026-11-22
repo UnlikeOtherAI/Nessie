@@ -68,7 +68,8 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
     name: 'nessie_newsletter_content_set', title: 'Write a newsletter email', effect: 'write',
     description: 'Replace a draft’s email using the contentRevision from nessie_newsletter_campaign_get as baseRevision. '
       + 'Use designer blocks without ids, markup in Text.text, Sections at the top level and Columns with '
-      + 'equal, wideLeft, wideRight or thirds layout. Get Picture.pictureId from nessie_newsletter_pictures_list.',
+      + 'equal, wideLeft, wideRight or thirds layout. Find the pictures folder with nessie_newsletter_settings_get, '
+      + 'upload with nessie_doc_file_create, and get Picture.pictureId from nessie_newsletter_pictures_list.',
     inputSchema: ContentInput.shape,
     run: (context, input) => withNewsletter(context, 'clients_write', async (scope) => {
       const { campaignId, baseRevision, blocks, style } = ContentInput.parse(input)

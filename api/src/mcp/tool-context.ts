@@ -177,6 +177,14 @@ export type KnowledgeAccess = {
  */
 export type McpToolEffect = 'read' | 'write' | 'delete'
 
+/** A tool's bounded image with the metadata that accompanies it. */
+export class McpImageResult {
+  constructor(
+    readonly metadata: Record<string, unknown>,
+    readonly image: { type: 'image'; data: string; mimeType: string },
+  ) {}
+}
+
 export type McpToolDefinition = {
   /** A bounded canonical result whose error/receipt semantics survive the MCP adapter. */
   returnsMcpResult?: true

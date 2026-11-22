@@ -1,10 +1,15 @@
 import { Readable } from 'node:stream'
-import { isAgentCoreDocumentPage, isMarkdownAttachment, KnowledgeFileVersionConflictError } from '@nessie/knowledge'
+import { isAgentCoreDocumentPage, isKnowledgeConflictError, isMarkdownAttachment,
+  KnowledgeFileVersionConflictError, KnowledgeInferenceOriginError } from '@nessie/knowledge'
 import { collectStream } from '@nessie/runtime'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
+import { createKnowledgeFilePage } from '../../services/knowledge-file-create.js'
 import { KnowledgeFileRowError } from '../../services/knowledge-file-store.js'
 import { writeKnowledgeFileVersion } from '../../services/knowledge-file-version.js'
+import { resolveKnowledgeSpaceWrite } from '../../services/knowledge-space-write.js'
+import { clientsCall } from '../clients-runtime.js'
+import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { openMcpDocument } from './document-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
@@ -14,6 +19,63 @@ const base64 = z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
 
 /** Original bytes are editable for every uploaded format; no extracted-text conversion is written back. */
 export const documentFileTools = (): McpToolDefinition[] => [
+  {
+    name: 'nessie_doc_file_create', title: 'Upload a file to Documents', effect: 'write',
+    description: 'Create a Documents file page from a complete base64 file up to 10 MiB. '
+      + 'Use nessie_space_list to find the destination and optionally give a folder page id as parentPageId.',
+    inputSchema: { spaceId: z.string().uuid(), parentPageId: z.string().uuid().optional(),
+      filename: z.string().trim().min(1).max(255)
+        .refine(value => !/[/\\\p{Cc}]/u.test(value), 'Supply a filename without a path or control characters.'),
+      mime: z.string().trim().max(255).regex(/^[\w!#$&^.+-]+\/[\w!#$&^.+-]+$/),
+      contentBase64: base64 },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'documents_write')
+      const { actorContext: actor, prisma, knowledge, fileService } = context
+      if (!knowledge || !fileService) return { code: 'STORAGE_UNAVAILABLE', error: 'Document storage is unavailable.' }
+      const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')
+      if (!decision.allowed) {
+        return { code: 'POLICY_DENIED', error: `Knowledge base access denied: ${decision.reasonCode}` }
+      }
+      const { provider } = knowledge
+      const viewer = await knowledge.buildViewer(actor)
+      const destination = await resolveKnowledgeSpaceWrite(provider, actor.tenant.organizationId,
+        input.spaceId as string, viewer)
+      if (destination.kind === 'missing') return { code: 'KNOWLEDGE_SPACE_NOT_FOUND', error: 'Space not found.' }
+      if (destination.kind === 'denied') {
+        return { code: 'WRITE_NOT_PERMITTED', error: 'You cannot write to this space.' }
+      }
+      const content = input.contentBase64 as string
+      const bytes = Buffer.from(content, 'base64')
+      if (bytes.toString('base64') !== content) return { code: 'VALIDATION_ERROR', error: 'Use canonical base64.' }
+      if (bytes.length > MCP_ATTACHMENT_MAX_BYTES) {
+        return { code: 'FILE_TOO_LARGE', error: 'Files sent through MCP are limited to 10 MiB.' }
+      }
+      return clientsCall(async () => {
+        try {
+          const outcome = await createKnowledgeFilePage({ prisma, provider, fileService }, {
+            actor, space: destination.space, filename: input.filename as string, mime: input.mime as string,
+            body: Object.assign(Readable.from([bytes]), { truncated: false }),
+            parentPageId: input.parentPageId as string | undefined, auditRequest: context.auditRequest,
+          })
+          if (outcome.kind === 'truncated') return { code: 'FILE_TOO_LARGE', error: 'File exceeds the upload limit.' }
+          const { id, spaceId, parentPageId, title, latestVersion } = outcome.row
+          return { pageId: id, spaceId, parentPageId, title, versionId: latestVersion?.id ?? null,
+            attachmentId: outcome.attachmentId }
+        } catch (error) {
+          if (error instanceof KnowledgeInferenceOriginError) {
+            return {
+              code: error.code, error: 'Knowledge indexing requires an originating user and active team context.',
+            }
+          }
+          if (!(error instanceof KnowledgeFileRowError)) throw error
+          if (isKnowledgeConflictError(error.cause)) {
+            return { code: 'KNOWLEDGE_MUTATION_CONFLICT', error: error.cause.message }
+          }
+          return { code: 'KNOWLEDGE_PAGE_INVALID', error: 'File node could not be created.' }
+        }
+      })
+    },
+  },
   {
     name: 'nessie_doc_source_read', title: 'Read original document bytes', effect: 'read',
     description: 'Read an uploaded document’s original bytes, including PDF, Word, Excel, PowerPoint, images '

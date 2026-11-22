@@ -369,8 +369,9 @@ conversation note, claim and update routes and tools share
   read delivery. Test send, Send, Schedule, Resend and Resume require
   `clients_send` and the same authority as in Clients › Newsletter.
   See the [paired newsletter tools](newsletter.md#paired-mcp-programs).
-- [Clients conversations](clients-conversations.md#mcp) covers the Inbox filters,
-  message dispositions, resuming the channel agent, received files, and draft review.
+- [Clients conversations](clients-conversations.md#mcp) covers Inbox filters,
+  sender history, linked tickets, message dispositions, resuming the channel agent,
+  received files and images, and draft review.
 - Channel services, outreach batches and message templates use the same
   selected-team services as their UI. `clients_read` discovers channels,
   definitions, batch reports, templates and service-request outcomes;
@@ -385,12 +386,11 @@ conversation note, claim and update routes and tools share
   a second CRM store or substitute a generic note for typed hours. Photo
   interpretation belongs to the model; see the [photo journey](../testing/clients-mcp-photo.md).
 - Paired clients can review and act on [message CRM suggestions](clients-crm-message-suggestions.md#mcp)
-  and run [Add contacts imports](comms-contact-lists.md#mcp). The person opens
-  the provider address for Mailchimp or LinkedIn sign-in.
+  and run [Add contacts imports](comms-contact-lists.md#mcp), including file uploads.
+  The person opens the provider address for Mailchimp or LinkedIn sign-in.
 - Paired agents can manage [sales stages](clients-outbox.md#mcp), read the
-  [Clients dashboard](clients-dashboard.md#mcp) and draft
-  [saved replies](clients-saved-replies.md#mcp) in the selected team. A person
-  publishes each saved reply.
+  [Clients dashboard](clients-dashboard.md#mcp) and draft or import
+  [saved replies](clients-saved-replies.md#mcp) in the selected team. A person publishes each saved reply.
 - Which agents work a channel follows the channel page's Agents section and
   the agent's Access tab: `nessie_clients_channel_agents_list` (`clients_read`)
   reads a channel's agents, their roles and instructions;

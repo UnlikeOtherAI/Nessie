@@ -14,6 +14,7 @@ import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
 import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
 import { registerCommsConversationRecordRoutes } from '../src/routes/comms/conversation-records.js'
+import { registerCommsConversationTicketRoutes } from '../src/routes/comms/conversation-tickets.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
 import { registerCustomerCommsSenderRoutes } from '../src/routes/customer-comms-senders.js'
@@ -21,6 +22,7 @@ import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
+import { PNG } from './newsletter-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -43,6 +45,8 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       translationSourceLanguage: 'en', translationTargetLanguage: 'cs',
     } })
     const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+    const ticket = await prisma.task.create({ data: { organizationId, projectId, title: 'Check the printer' } })
+    await prisma.commsConversationTicket.create({ data: { organizationId, conversationId, taskId: ticket.id } })
     const identity = await prisma.commsContactIdentity.create({ data: {
       organizationId, teamId, contactId: contact.id, provider: 'email', senderKey: 'customer@example.test',
       firstSeenAt: message.occurredAt, lastSeenAt: message.occurredAt,
@@ -56,8 +60,13 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       organizationId, commsMessageId: message.id, kind: 'file', filename: 'report.txt',
       mime: 'text/plain', sizeBytes: BigInt(bytes.length), storageKey: randomUUID(),
     } })
+    const image = await prisma.attachment.create({ data: {
+      organizationId, commsMessageId: message.id, kind: 'image', filename: 'printer.png',
+      mime: 'image/png', sizeBytes: BigInt(PNG.length), storageKey: randomUUID(),
+    } })
     await prisma.commsMessage.update({ where: { id: message.id }, data: {
-      attachmentSummary: [{ kind: 'file', attachmentId: attachment.id }, { kind: 'file', fetch: 'failed' }],
+      attachmentSummary: [{ kind: 'file', attachmentId: attachment.id },
+        { kind: 'image', attachmentId: image.id }, { kind: 'file', fetch: 'failed' }],
     } })
     const agent = await prisma.agent.create({ data: { organizationId, teamId, name: 'Support',
       visibility: 'team', agentKind: 'shared' } })
@@ -72,7 +81,8 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       rateLimiter: { guard: async () => ({ allowed: true, retryAfterSeconds: 0 }) },
       personDisplays: createLivePersonDisplayResolver(),
       fileService: { openStream: async (id: string) => id === attachment.id
-        ? { attachment, stream: Readable.from([bytes]) } : null } as unknown as FileService,
+        ? { attachment, stream: Readable.from([bytes]) }
+        : id === image.id ? { attachment: image, stream: Readable.from([PNG]) } : null } as unknown as FileService,
       buildChannelRealtimeScopes: () => [],
       realtimeHub: { publishWs: async () => {} },
     } as unknown as RouteDeps
@@ -90,6 +100,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
     registerCustomerCommsReplyRoutes(app, deps)
     registerCustomerCommsSenderRoutes(app, deps)
     registerCommsConversationRecordRoutes(app, deps)
+    registerCommsConversationTicketRoutes(app, deps)
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
     const clients: Client[] = []
     let preparedMessageId: string | undefined
@@ -101,10 +112,14 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       clients.push(client)
       await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin),
         { requestInit: { headers: { Authorization: 'Bearer ' + token } } }))
-      return async (tool: string, args: Record<string, unknown>) => {
+      return async (tool: string, args: Record<string, unknown>, expectedImage?: Buffer) => {
         const result = await client.callTool({ name: 'nessie_clients_' + tool, arguments: args })
-        const content = (result.content as { text: string }[])[0]?.text
+        const blocks = result.content as Array<{ text?: string }>
+        const content = blocks[0]?.text
         assert.ok(content?.startsWith('{'), `${tool}: ${content}`)
+        if (expectedImage) assert.deepEqual(blocks[1], {
+          type: 'image', data: expectedImage.toString('base64'), mimeType: 'image/png',
+        })
         return JSON.parse(content)
       }
     }
@@ -135,12 +150,39 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.equal((await noClients('conversation_get', { conversationId })).scope, 'clients_read')
       assert.equal(detail.conversation.contact.id, contact.id)
       assert.equal(detail.clientLanguagePolicy.preferredLanguage, 'en')
-      assert.deepEqual(detail.messages[0].attachmentIds, [attachment.id])
+      assert.deepEqual(detail.messages[0].attachmentIds, [attachment.id, image.id])
       assert.equal(detail.messages[0].replyDisposition, 'needs_reply')
       const failed = detail.messages.find((row: { id: string }) => row.id === reply.id)
       assert.equal(failed.deliveryErrorCode, 'PROVIDER_REJECTED')
       assert.equal(failed.translationSource.body, 'We have a guide.')
-      assert.equal(await prisma.commsConversationRead.count({ where: { conversationId } }), 0)
+      const older = await prisma.commsConversation.create({ data: {
+        organizationId, state: 'resolved', topic: 'Earlier printer support',
+      } })
+      const olderStream = await prisma.commsStream.create({ data: {
+        endpointId, identityId: identity.id, externalStreamId: 'older-email-thread',
+        customerAddress: identity.senderKey,
+        conversations: { create: { conversationId: older.id } },
+      } })
+      const olderMessage = await prisma.commsMessage.create({ data: {
+        conversationId: older.id, streamId: olderStream.id, kind: 'inbound', body: 'An earlier printer question.',
+        occurredAt: new Date(message.occurredAt.getTime() - 60_000),
+      } })
+      const sender = { conversationId, identityId: identity.id, endpointId }
+      assert.equal((await noClients('sender_get', sender)).scope, 'clients_read')
+      const history = await call('sender_get', sender)
+      assert.ok(history.messages.some((row: { id: string }) => row.id === message.id), JSON.stringify(history))
+      assert.ok(history.messages.some((row: { id: string }) => row.id === olderMessage.id), JSON.stringify(history))
+      assert.equal((await call('sender_get', { ...sender, before: 'invalid' })).code, 'VALIDATION_ERROR')
+      const readCount = await prisma.commsConversationRead.count({
+        where: { conversationId: { in: [conversationId, older.id] } },
+      })
+      assert.equal(readCount, 0)
+      assert.deepEqual(history, await get(`/sender?identityId=${identity.id}&endpointId=${endpointId}`))
+      assert.equal((await noClients('conversation_tickets_list', { conversationId })).scope, 'clients_read')
+      const linked = await call('conversation_tickets_list', { conversationId })
+      assert.deepEqual(linked, await get('/tickets'))
+      assert.equal(linked.tickets[0]?.taskId, ticket.id, JSON.stringify(linked))
+      assert.equal((await call('conversation_tickets_list', { conversationId: randomUUID() })).code, 'NOT_FOUND')
       assert.equal((await call('conversation_get', { conversationId: randomUUID() })).code, 'NOT_FOUND')
       const reader = await get()
       assert.deepEqual(detail.conversation.streams[0].replyWindow, reader.conversation.streams[0].replyWindow)
@@ -151,6 +193,9 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.match(file.content, /continue with offset=7/)
       assert.match((await call('attachment_read', { attachmentId: attachment.id, offset: 7 })).content, / report/)
       assert.equal((await call('attachment_read', { attachmentId: randomUUID() })).code, 'ATTACHMENT_NOT_FOUND')
+      assert.equal((await call('attachment_read', { attachmentId: image.id }, PNG)).id, image.id)
+      await prisma.attachment.update({ where: { id: image.id }, data: { sizeBytes: BigInt(2 * 1024 * 1024 + 1) } })
+      assert.equal((await call('attachment_read', { attachmentId: image.id })).code, 'ATTACHMENT_TOO_LARGE')
 
       const retry = { messageId: message.id }
       assert.equal((await ro('message_attachments_retry', retry)).scope, 'clients_write')
