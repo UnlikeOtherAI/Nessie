@@ -832,6 +832,18 @@
       "retry": "Réessayer",
       "loadingDraft": "Chargement du brouillon…"
     },
+    "investigate": {
+      "about": "Poser une question sur ce résultat",
+      "aboutTitle": "Poser une question sur « {{title}} »",
+      "question": "Votre question",
+      "why": "Pourquoi ce choix ?",
+      "ask": "Demander",
+      "sent": "Question envoyée dans le fil.",
+      "failed": "Impossible d’envoyer votre question. Rouvrez la source et réessayez.",
+      "period": "Poser une question sur une période du graphique",
+      "through": "Jusqu’à",
+      "selectedPeriod": "Période du graphique : {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "Aucun résultat sur cette page.",
       "related": "Associées",

@@ -834,6 +834,18 @@
       "retry": "Zkusit znovu",
       "loadingDraft": "Načítání konceptu…"
     },
+    "investigate": {
+      "about": "Zeptat se na tento výsledek",
+      "aboutTitle": "Zeptat se na „{{title}}“",
+      "question": "Vaše otázka",
+      "why": "Proč právě tato volba?",
+      "ask": "Zeptat se",
+      "sent": "Otázka byla odeslána do vlákna.",
+      "failed": "Otázku se nepodařilo odeslat. Otevřete zdroj znovu a zkuste to ještě jednou.",
+      "period": "Zeptat se na období v grafu",
+      "through": "Do období",
+      "selectedPeriod": "Období v grafu: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "Na této stránce nejsou žádné výsledky.",
       "related": "Související",

@@ -127,6 +127,7 @@ export const prepareRunExecution = async (
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
   const reader: ConversationReader = {
+    triggerMessageId: payload.messageId,
     sourceActor: payload.actorContext,
     readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
       organizationId: context.channel.organizationId,
@@ -147,6 +148,8 @@ export const prepareRunExecution = async (
   }
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
+  const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
+  if (citation) context.investigationCitations = [citation]
   // Every kickoff is built from the ticket: the run has read its project, so
   // what it writes outside that project's audience carries the project's basis.
   if (ticketWork) context.consumedSources.add({ scopeId: ticketWork.projectId, scopeType: 'project' })

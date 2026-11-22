@@ -174,6 +174,11 @@ export const createThreadMessage = async (
   const { agentMentions, channelAgents: resolvedChannelAgents,
     mentionedAgentIds } = resolvedAgentMentions
 
+  if (input.admitInvestigation && (resolvedChannelAgents.length === 0 || agentMentions.some(mention =>
+    !resolvedChannelAgents.some(agent => agent.id === mention.agentId && agent.principalUserId === mention.principalUserId)))) {
+    return { kind: 'invalid_agent_mention' }
+  }
+
   const mentions = await resolveHumanMessageMentions(prisma, {
     channel:thread.channel,content:input.content,teamId:mentionTeamId,
     identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
@@ -187,9 +192,11 @@ export const createThreadMessage = async (
   // Built here from server-resolved facts only; no client metadata reaches a
   // row, so `authorship` cannot arrive from a request body.
   const authorship = input.authorship === PERSON_MESSAGE_AUTHORSHIP ? { authorship: input.authorship } : {}
+  const investigation = await input.admitInvestigation?.()
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(investigation ? { investigation } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
       ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),

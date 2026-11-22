@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import {
-  isResearchRunRefMessage, readOutboxRequestRef, readSpecialistTeamRef, readTaskListPresentation,
+  chartIntervalLabel, isResearchRunRefMessage, readInvestigation, readOutboxRequestRef, readSpecialistTeamRef, readTaskListPresentation,
 } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
@@ -125,6 +125,7 @@ export const ChannelMessageBody = ({
   resolveThreadParticipant,
 }: ChannelMessageBodyProps) => {
   const { t } = useTranslation('channels')
+  const selectedEvidence = message.role === 'user' ? readInvestigation(message.metadata)?.selection : undefined
   const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
   const displayContent = agentMessageDisplayText(message)
   const voiceCall = readVoiceCallRecord(message.metadata)
@@ -149,6 +150,11 @@ export const ChannelMessageBody = ({
   const outcomeJobId = readOutcomeJobId(message.metadata)
   const threadRootMessageId = message.rootMessageId ?? message.id
   const broadcastRootId = getReplyBroadcastRootId(message.metadata)
+  const investigationPlace = !readOnly && !message.restricted && !message.deletedAt && !message.requiresConfirmation ? {
+    messageId: message.id, threadId: message.threadId, rootMessageId: threadRootMessageId,
+    agentId: message.agentId ?? undefined, principalUserId: message.onBehalfOfUserId ?? undefined,
+    openReplies: onOpenThread,
+  } : undefined
   const openThread =
     onOpenThread && !isEditingMessage && !message.requiresConfirmation
       ? () => onOpenThread(threadRootMessageId) : undefined
@@ -197,6 +203,13 @@ export const ChannelMessageBody = ({
         />
       ) : (
         <>
+          {selectedEvidence?.kind === 'search' && (
+            <a href={selectedEvidence.url} target="_blank" rel="noreferrer noopener"
+              className="block truncate text-xs underline">{selectedEvidence.url}</a>
+          )}
+          {selectedEvidence?.kind === 'chart' && (
+            <p className="text-xs">{t('child.investigate.selectedPeriod', { period: chartIntervalLabel(selectedEvidence) })}</p>
+          )}
           <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
           {/* A card message's `content` is the same card rendered as plain text.
               Other clients and the model use it; the feed renders the card once. */}
@@ -246,7 +259,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage
         ? readMessageEmbedIds(message.metadata).map((embedId) => (
           <div className="mt-2" key={embedId}>
-            <EmbeddedWidget embedId={embedId} surface="message" />
+            <EmbeddedWidget embedId={embedId} surface="message" place={investigationPlace} />
           </div>
         ))
         : null}
@@ -271,7 +284,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}
       {!isEditingMessage ? <OutcomeJobMessage metadata={message.metadata} /> : null}
       {!isEditingMessage ? <SpecialistTeamMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <WebSearchResultsCard metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <WebSearchResultsCard metadata={message.metadata} place={investigationPlace} /> : null}
       {!isEditingMessage ? <TodoProgressCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <DocumentRefChip metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AgentHandoffDoorway metadata={message.metadata} /> : null}

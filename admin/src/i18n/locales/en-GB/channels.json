@@ -832,6 +832,18 @@
       "retry": "Retry",
       "loadingDraft": "Loading draft…"
     },
+    "investigate": {
+      "about": "Ask about this result",
+      "aboutTitle": "Ask about {{title}}",
+      "question": "Your question",
+      "why": "Why this one?",
+      "ask": "Ask",
+      "sent": "Question sent to the thread.",
+      "failed": "Couldn’t send your question. Reopen the source and try again.",
+      "period": "Ask about a chart period",
+      "through": "Through",
+      "selectedPeriod": "Chart period: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "No results on this page.",
       "related": "Related",

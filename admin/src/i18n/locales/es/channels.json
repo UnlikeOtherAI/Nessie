@@ -832,6 +832,18 @@
       "retry": "Reintentar",
       "loadingDraft": "Cargando borrador…"
     },
+    "investigate": {
+      "about": "Preguntar sobre este resultado",
+      "aboutTitle": "Preguntar sobre «{{title}}»",
+      "question": "Tu pregunta",
+      "why": "¿Por qué esta selección?",
+      "ask": "Preguntar",
+      "sent": "Pregunta enviada al hilo.",
+      "failed": "No se pudo enviar tu pregunta. Vuelve a abrir la fuente e inténtalo de nuevo.",
+      "period": "Preguntar sobre un periodo del gráfico",
+      "through": "Hasta",
+      "selectedPeriod": "Periodo del gráfico: {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "No hay resultados en esta página.",
       "related": "Relacionados",
