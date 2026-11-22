@@ -25,6 +25,8 @@ import { clientsConversationTools } from './tools/clients-conversations.js'
 import { clientsLifecycleTools } from './tools/clients-lifecycle.js'
 import { clientsOverviewTools } from './tools/clients-overview.js'
 import { clientsSavedReplyTools } from './tools/clients-saved-replies.js'
+import { clientsConversationActionTools } from './tools/clients-conversation-actions.js'
+import { clientsReceivedAttachmentTools } from './tools/clients-received-attachments.js'
 import { clientsOutboxTools } from './tools/clients-outbox.js'
 import { clientsTranslationTools } from './tools/clients-translation.js'
 import { clientsOutboxReviewTools } from './tools/clients-outbox-review.js'
@@ -95,6 +97,8 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsLifecycleTools(),
   ...clientsOverviewTools(),
   ...clientsSavedReplyTools(),
+  ...clientsConversationActionTools(),
+  ...clientsReceivedAttachmentTools(),
   ...clientsSendTools(),
   ...clientsChannelAgentTools(),
   ...clientsContactTools(),
