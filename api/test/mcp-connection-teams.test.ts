@@ -38,9 +38,9 @@ test('a connection in one team takes no team, and runs in it', async () => {
     teams: [team(TEAM_A, 'A', true)],
   })
   try {
-    const { tools } = await client.listTools()
-    const projectList = tools.find((tool) => tool.name === 'nessie_project_list')!
-    assert.equal('teamId' in (projectList.inputSchema.properties ?? {}), false)
+    const { tools } = parsed(await client.callTool({ name: 'nessie_tool_section_get',
+      arguments: { tools: ['nessie_project_list'] } }))
+    assert.equal('teamId' in (tools[0].inputSchema.properties ?? {}), false)
     await client.callTool({ name: 'nessie_project_list', arguments: {} })
     assert.deepEqual(asked.map((chosen) => chosen?.teamId), [TEAM_A])
   } finally {
@@ -58,9 +58,14 @@ test('a connection in several teams requires one on every call', async () => {
     teams: [team(TEAM_A, 'A', true), team(TEAM_B, 'B')],
   })
   try {
-    const { tools } = await client.listTools()
-    const projectList = tools.find((tool) => tool.name === 'nessie_project_list')!
-    assert.ok(projectList.inputSchema.required?.includes('teamId'), 'the schema says a team is required')
+    const { tools } = parsed(await client.callTool({ name: 'nessie_tool_section_get',
+      arguments: { tools: ['nessie_project_list'] } }))
+    assert.ok(tools[0].inputSchema.required?.includes('teamId'), 'the schema says a team is required')
+    const runner = (await client.listTools()).tools.find(tool => tool.name === 'nessie_tool_run_read')
+    assert.ok(runner?.inputSchema.required?.includes('teamId'))
+    const missing = await client.callTool({ name: 'nessie_tool_run_read',
+      arguments: { name: 'nessie_project_list', arguments: { teamId: TEAM_A } } })
+    assert.equal(missing.isError, true, 'a nested team id cannot stand in for the runner team id')
 
     const listed = parsed(await client.callTool({ name: 'nessie_team_list', arguments: {} }))
     assert.deepEqual(listed.teams, [
@@ -76,7 +81,9 @@ test('a connection in several teams requires one on every call', async () => {
     assert.equal(parsed(foreign).code, 'TEAM_NOT_CONNECTED')
 
     await client.callTool({ name: 'nessie_project_list', arguments: { teamId: TEAM_B } })
-    assert.deepEqual(asked, [TEAM_B], 'only the named team is entered; nothing defaults')
+    await client.callTool({ name: 'nessie_tool_run_read',
+      arguments: { name: 'nessie_project_list', teamId: TEAM_B, arguments: { teamId: TEAM_A } } })
+    assert.deepEqual(asked, [TEAM_B, TEAM_B], 'only the explicitly selected team is entered')
   } finally {
     await close()
   }

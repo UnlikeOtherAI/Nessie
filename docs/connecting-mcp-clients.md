@@ -99,12 +99,17 @@ the same Programs page. The protected-resource document at
 
 ## What a connected program can do
 
-Start a conversation with something like "list my Nessie projects". The tools
-are named `nessie_<surface>_<verb>`:
+Start a conversation with something like “List my Nessie projects.” A
+connected app sees six tools. It can use `nessie_tool_section_list` to find
+Projects and tickets, then `nessie_tool_section_get` for the
+`nessie_project_list` inputs. It passes that name and its arguments to
+`nessie_tool_run_read`. Changes and deletions use `nessie_tool_run_write`
+and `nessie_tool_run_delete` respectively. Scripts can also call a tool by
+its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
 
-- **Teams:** on a connection to more than one team, `nessie_team_list` names
-  them and every other tool takes the `teamId` it works in. Nothing moves
-  between teams in one call.
+- **Teams:** `nessie_team_list` names the teams this connection can reach. For
+  a connection to several teams, pass the selected `teamId` on the runner call
+  or as a direct tool argument.
 
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
