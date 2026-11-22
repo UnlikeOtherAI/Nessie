@@ -365,6 +365,8 @@ conversation note, claim and update routes and tools share
   ([`newsletter.md`](newsletter.md)). There is no tool that sends, schedules,
   unschedules, tests, resends or deletes a campaign, and none writes the
   email's blocks — that stays in the designer.
+- [Clients conversations](clients-conversations.md#mcp) covers the Inbox filters,
+  message dispositions, resuming the channel agent, received files, and draft review.
 - Channel services, outreach batches and message templates use the same
   selected-team services as their UI. `clients_read` discovers channels,
   definitions, batch reports, templates and service-request outcomes;
