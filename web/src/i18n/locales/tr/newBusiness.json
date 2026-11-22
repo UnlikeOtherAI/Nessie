@@ -13,6 +13,19 @@
     "kicker": "Neden işe yarar",
     "title": "Hiçbir satış ekibinin zaman bulamadığı iş.",
     "text": "İyi bir satış temsilcisi birkaç düzine alıcıyı düzgün takip edebilir. Ajanlarımız hepsini her gün takip eder ve yanıt vermeyi asla unutmaz.",
+    "chart": {
+      "person": {
+        "title": "Bir satış temsilcisi",
+        "text": "Birkaç düzine alıcı, düzgün takip ediliyor"
+      },
+      "agents": {
+        "title": "Ajanlarımız",
+        "text": "Her alıcı, her gün"
+      },
+      "followed": "İlgi gören",
+      "missed": "İlgi görmeyen",
+      "note": "Her nokta, pazarınızdaki bir alıcıdır."
+    },
     "points": {
       "tenders": {
         "title": "Her ihale, yayımlandığı gün",
@@ -34,22 +47,27 @@
     "text": "Ajan, kendi e-posta adresi ve telefon numarası olan bir yapay zekâ satış temsilcisidir. Ajanları biz kurar, satış ekibinizle birlikte yönetiriz.",
     "steps": [
       {
+        "stage": "Tüm pazarınız",
         "title": "Pazarı siz belirlersiniz",
         "text": "Ne sattığınızı ve kimin satın aldığını söyleyin. İzlenecek ülkeleri, alıcıları ve ihale portallarını birlikte seçeriz."
       },
       {
+        "stage": "Her gün gelen yenilikler",
         "title": "Ajanlar pazarı izler",
         "text": "Listenizdeki her alıcının yeni ihalelerini, taleplerini ve haberlerini her gün okurlar."
       },
       {
+        "stage": "Size uyan fırsatlar",
         "title": "Giriş yolunu bulurlar",
         "text": "Her fırsat için kararı kimin verdiğini, daha önce neyin satın alındığını ve yanıt alma ihtimali en yüksek yaklaşımı belirlerler."
       },
       {
+        "stage": "Görüşme yapılan alıcılar",
         "title": "İletişime geçerler",
         "text": "E-posta, kısa mesaj ve sosyal medya ile, sizin onayladığınız bir mesajla başlayarak. Her yanıt cevaplanır; yanıt gelmediğinde ajan yeniden yazar."
       },
       {
+        "stage": "Takviminizde bir toplantı",
         "title": "Toplantıyı siz alırsınız",
         "text": "Alıcı konuşmaya hazır olduğunda ajan, satış temsilcinizle toplantıyı ayarlar ve brifingi yazar."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Ajan, tüm yazışmaya ve kendi araştırmasına dayanarak yazdı."
+    },
+    "timeline": {
+      "title": "Potansiyel müşteri nasıl ısındı",
+      "span": "Üç hafta",
+      "weeks": [
+        "1. hafta",
+        "2. hafta",
+        "3. hafta"
+      ],
+      "legend": {
+        "email": "Ajanın e-postası",
+        "text": "Ajanın kısa mesajı",
+        "reply": "Alıcının yanıtı",
+        "meeting": "Ayarlanan toplantı"
+      }
     },
     "after": "Satış temsilciniz yalnızca bir insanın yapabileceği işi yapar: toplantıyı."
   },

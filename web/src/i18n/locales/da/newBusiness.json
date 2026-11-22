@@ -13,6 +13,19 @@
     "kicker": "Derfor virker det",
     "title": "Det, intet salgsteam har tid til.",
     "text": "En dygtig sælger kan følge nogle få dusin købere ordentligt. Vores agenter følger dem alle, hver dag, og glemmer aldrig at svare.",
+    "chart": {
+      "person": {
+        "title": "Én sælger",
+        "text": "Nogle få dusin købere, fulgt ordentligt"
+      },
+      "agents": {
+        "title": "Vores agenter",
+        "text": "Alle købere, hver dag"
+      },
+      "followed": "Fulgt op",
+      "missed": "Ikke fulgt op",
+      "note": "Hver prik er én køber på dit marked."
+    },
     "points": {
       "tenders": {
         "title": "Hvert udbud, samme dag det offentliggøres",
@@ -34,22 +47,27 @@
     "text": "En agent er en AI-sælger med sin egen mailadresse og sit eget telefonnummer. Vi sætter agenterne op og kører dem sammen med dit salgsteam.",
     "steps": [
       {
+        "stage": "Hele dit marked",
         "title": "Du udpeger markedet",
         "text": "Fortæl os, hvad du sælger, og hvem der køber det. Sammen vælger vi lande, købere og udbudsportaler, der skal overvåges."
       },
       {
+        "stage": "Alt nyt, hver dag",
         "title": "Agenterne overvåger det",
         "text": "Hver dag læser de nye udbud, henvendelser og nyheder fra alle købere på din liste."
       },
       {
+        "stage": "De muligheder, der passer",
         "title": "De finder vejen ind",
         "text": "For hver mulighed finder de ud af, hvem der beslutter, hvad der er købt før, og hvilken tilgang der har størst chance for at få svar."
       },
       {
+        "stage": "Købere i dialog",
         "title": "De tager kontakt",
         "text": "Pr. mail, sms og sociale medier, med en åbningsbesked, du har godkendt. Hvert svar besvares, og når en køber ikke svarer, skriver agenten igen."
       },
       {
+        "stage": "Et møde i din kalender",
         "title": "Du får mødet",
         "text": "Når en køber er klar til at tale, booker agenten mødet med din sælger og skriver brieffet."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Skrevet af agenten ud fra hele samtalen og dens egen research."
+    },
+    "timeline": {
+      "title": "Sådan blev leadet varmt",
+      "span": "Tre uger",
+      "weeks": [
+        "Uge 1",
+        "Uge 2",
+        "Uge 3"
+      ],
+      "legend": {
+        "email": "Mail fra agenten",
+        "text": "Sms fra agenten",
+        "reply": "Svar fra køberen",
+        "meeting": "Booket møde"
+      }
     },
     "after": "Din sælger tager sig af den del, kun et menneske kan: mødet."
   },

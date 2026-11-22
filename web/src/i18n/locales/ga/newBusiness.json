@@ -13,6 +13,19 @@
     "kicker": "Cén fáth a n-oibríonn sé",
     "title": "An rud nach bhfuil go leor ama ag aon fhoireann díolacháin dó.",
     "text": "Is féidir le díoltóir maith cúpla scór ceannaitheoir a leanúint i gceart. Leanann ár ngníomhairí iad go léir, gach lá, agus ní dhéanann siad dearmad freagra a scríobh riamh.",
+    "chart": {
+      "person": {
+        "title": "Díoltóir amháin",
+        "text": "Cúpla scór ceannaitheoir, leanta i gceart"
+      },
+      "agents": {
+        "title": "Ár ngníomhairí",
+        "text": "Gach ceannaitheoir, gach lá"
+      },
+      "followed": "I dteagmháil",
+      "missed": "Gan teagmháil",
+      "note": "Is ceannaitheoir amháin i do mhargadh gach ponc."
+    },
     "points": {
       "tenders": {
         "title": "Gach tairiscint, an lá a fhoilsítear í",
@@ -34,22 +47,27 @@
     "text": "Is díoltóir AI é gníomhaire a bhfuil seoladh ríomhphoist agus uimhir ghutháin dá chuid féin aige. Cuirimid na gníomhairí ar bun agus reáchtálaimid iad le d’fhoireann díolacháin.",
     "steps": [
       {
+        "stage": "Do mhargadh iomlán",
         "title": "Ainmníonn tú an margadh",
         "text": "Inis dúinn cad a dhíolann tú agus cé a cheannaíonn é. Le chéile roghnaímid na tíortha, na ceannaitheoirí agus na tairseacha tairisceana ar a ndéanfar faire."
       },
       {
+        "stage": "Gach rud nua, gach lá",
         "title": "Déanann na gníomhairí faire air",
         "text": "Gach lá léann siad na tairiscintí nua, na fiosruithe agus an nuacht ó gach ceannaitheoir ar do liosta."
       },
       {
+        "stage": "Na deiseanna a oireann",
         "title": "Aimsíonn siad an bealach isteach",
         "text": "I gcás gach deise oibríonn siad amach cé a dhéanann an cinneadh, cad a ceannaíodh roimhe seo, agus an cur chuige is dóchúla a fhaighfidh freagra."
       },
       {
+        "stage": "Ceannaitheoirí i gcomhrá",
         "title": "Téann siad i dteagmháil",
         "text": "Trí ríomhphost, teachtaireacht téacs agus na meáin shóisialta, ag tosú le teachtaireacht a cheadaigh tú. Freagraítear gach teachtaireacht a thagann isteach, agus nuair nach dtagann freagra, scríobhtar arís."
       },
       {
+        "stage": "Cruinniú i do fhéilire",
         "title": "Faigheann tú an cruinniú",
         "text": "Nuair a bhíonn ceannaitheoir réidh le labhairt, cuireann an gníomhaire an cruinniú in áirithe le do dhíoltóir agus scríobhann sé an achoimre."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Scríofa ag an ngníomhaire ón gcomhrá ar fad agus óna thaighde féin."
+    },
+    "timeline": {
+      "title": "Conas a théigh an lead",
+      "span": "Trí seachtaine",
+      "weeks": [
+        "Seachtain 1",
+        "Seachtain 2",
+        "Seachtain 3"
+      ],
+      "legend": {
+        "email": "Ríomhphost ón ngníomhaire",
+        "text": "Teachtaireacht téacs ón ngníomhaire",
+        "reply": "Freagra ón gceannaitheoir",
+        "meeting": "Cruinniú in áirithe"
+      }
     },
     "after": "Déanann do dhíoltóir an chuid nach féidir ach le duine a dhéanamh: an cruinniú."
   },

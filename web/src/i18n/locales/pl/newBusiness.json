@@ -13,6 +13,19 @@
     "kicker": "Dlaczego to działa",
     "title": "Na to żaden zespół sprzedaży nie ma czasu.",
     "text": "Dobry handlowiec potrafi porządnie śledzić kilkudziesięciu kupców. Nasi agenci śledzą wszystkich, codziennie, i nigdy nie zapominają odpisać.",
+    "chart": {
+      "person": {
+        "title": "Jeden handlowiec",
+        "text": "Kilkudziesięciu kupców, pod dobrą opieką"
+      },
+      "agents": {
+        "title": "Nasi agenci",
+        "text": "Każdy kupiec, codziennie"
+      },
+      "followed": "Pod opieką",
+      "missed": "Bez opieki",
+      "note": "Każda kropka to jeden kupiec na twoim rynku."
+    },
     "points": {
       "tenders": {
         "title": "Każdy przetarg w dniu publikacji",
@@ -34,22 +47,27 @@
     "text": "Agent to sprzedawca AI z własnym adresem e-mail i numerem telefonu. My konfigurujemy agentów i prowadzimy ich razem z twoim zespołem sprzedaży.",
     "steps": [
       {
+        "stage": "Cały twój rynek",
         "title": "Ty wskazujesz rynek",
         "text": "Powiedz nam, co sprzedajesz i kto to kupuje. Razem wybieramy kraje, kupców i portale przetargowe do obserwacji."
       },
       {
+        "stage": "Wszystko, co nowe, codziennie",
         "title": "Agenci go obserwują",
         "text": "Codziennie czytają nowe przetargi, zapytania i wiadomości od każdego kupca z twojej listy."
       },
       {
+        "stage": "Okazje, które pasują",
         "title": "Znajdują drogę do kupca",
         "text": "Przy każdej okazji ustalają, kto decyduje, co kupowano wcześniej i jakie podejście ma największe szanse na odpowiedź."
       },
       {
+        "stage": "Kupcy w rozmowie",
         "title": "Nawiązują kontakt",
         "text": "E-mailem, SMS-em i w mediach społecznościowych, zaczynając od wiadomości przez ciebie zatwierdzonej. Na każdą odpowiedź odpowiadają, a gdy nikt nie odpisuje, piszą ponownie."
       },
       {
+        "stage": "Spotkanie w twoim kalendarzu",
         "title": "Ty dostajesz spotkanie",
         "text": "Gdy kupiec jest gotowy do rozmowy, agent umawia spotkanie z twoim handlowcem i pisze notatkę."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Napisana przez agenta na podstawie całej rozmowy i jego własnych badań."
+    },
+    "timeline": {
+      "title": "Jak lead się rozgrzał",
+      "span": "Trzy tygodnie",
+      "weeks": [
+        "Tydzień 1",
+        "Tydzień 2",
+        "Tydzień 3"
+      ],
+      "legend": {
+        "email": "E-mail od agenta",
+        "text": "SMS od agenta",
+        "reply": "Odpowiedź kupca",
+        "meeting": "Spotkanie umówione"
+      }
     },
     "after": "Twój handlowiec robi to, co potrafi tylko człowiek: spotkanie."
   },

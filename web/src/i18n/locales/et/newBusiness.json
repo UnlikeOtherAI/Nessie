@@ -13,6 +13,19 @@
     "kicker": "Miks see töötab",
     "title": "See, milleks ühelgi müügimeeskonnal pole aega.",
     "text": "Hea müügiinimene suudab korralikult jälgida paari tosinat ostjat. Meie agendid jälgivad kõiki, iga päev, ega unusta kunagi vastata.",
+    "chart": {
+      "person": {
+        "title": "Üks müügiinimene",
+        "text": "Paar tosinat ostjat, korralikult jälgitud"
+      },
+      "agents": {
+        "title": "Meie agendid",
+        "text": "Iga ostja, iga päev"
+      },
+      "followed": "Kontaktis",
+      "missed": "Kontaktita",
+      "note": "Iga punkt on üks ostja sinu turul."
+    },
     "points": {
       "tenders": {
         "title": "Iga hange samal päeval, kui see avaldatakse",
@@ -34,22 +47,27 @@
     "text": "Agent on tehisintellektist müügiinimene, kellel on oma e-posti aadress ja oma telefoninumber. Meie seadistame agendid ja juhime neid koos sinu müügimeeskonnaga.",
     "steps": [
       {
+        "stage": "Sinu kogu turg",
         "title": "Sina nimetad turu",
         "text": "Ütle meile, mida sa müüd ja kes seda ostab. Valime koos riigid, ostjad ja hangete portaalid, mida jälgida."
       },
       {
+        "stage": "Kõik uus, iga päev",
         "title": "Agendid jälgivad seda",
         "text": "Iga päev loevad nad uusi hankeid, päringuid ja uudiseid kõigilt sinu nimekirjas olevatelt ostjatelt."
       },
       {
+        "stage": "Sobivad võimalused",
         "title": "Nad leiavad tee sisse",
         "text": "Iga võimaluse puhul selgitavad nad välja, kes otsustab, mida on varem ostetud ja milline lähenemine annab suurima tõenäosusega vastuse."
       },
       {
+        "stage": "Ostjad vestluses",
         "title": "Nad võtavad ühendust",
         "text": "E-kirja, tekstisõnumi ja sotsiaalmeedia kaudu, alustades sinu kinnitatud sõnumiga. Igale vastusele vastatakse ja kui ostja vaikib, kirjutatakse talle uuesti."
       },
       {
+        "stage": "Kohtumine sinu kalendris",
         "title": "Sina saad kohtumise",
         "text": "Kui ostja on valmis rääkima, paneb agent kohtumise sinu müügiinimesega paika ja kirjutab lühiülevaate."
       }
@@ -104,6 +122,21 @@
         }
       ],
       "source": "Agendi kirjutatud kogu vestluse ja tema enda uuringu põhjal."
+    },
+    "timeline": {
+      "title": "Kuidas huviline soojaks sai",
+      "span": "Kolm nädalat",
+      "weeks": [
+        "Nädal 1",
+        "Nädal 2",
+        "Nädal 3"
+      ],
+      "legend": {
+        "email": "Agendi e-kiri",
+        "text": "Agendi tekstisõnum",
+        "reply": "Ostja vastus",
+        "meeting": "Kohtumine paigas"
+      }
     },
     "after": "Sinu müügiinimene teeb selle osa, mida saab teha ainult inimene: kohtumise."
   },
