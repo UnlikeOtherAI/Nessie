@@ -23,7 +23,7 @@ const checkpointRow = (over: Record<string, unknown> = {}) => ({
   note: '## State\nhalf done',
   reason: 'token_limit',
   runId: 'run-1',
-  sources: [{ title: 'A', url: 'https://example.com/a' }],
+  sources: { version: 1, links: [{ title: 'A', url: 'https://example.com/a' }], investigationReceipts: [] },
   ...over,
 })
 
@@ -80,6 +80,7 @@ const reply = (resumer: ReturnType<typeof person> | null = person()) => ({
   agentId: 'agent-1',
   principalUserId: null,
   resumer,
+  authorizeInvestigations: async () => {},
   rootMessageId: 'root-1',
   runId: 'run-2',
   threadId: 'thread-1',
@@ -100,7 +101,9 @@ test('a person\'s reply claims its conversation\'s checkpoint by a single condit
 
   assert.equal(updates.length, 1)
   // The claim is conditional on the row still being unconsumed.
-  assert.deepEqual(updates[0]?.where, { id: 'checkpoint-1', consumedByRunId: null })
+  const expected = checkpointRow()
+  assert.deepEqual(updates[0]?.where, { id: expected.id, consumedByRunId: null, note: expected.note,
+    reason: expected.reason, sources: { equals: expected.sources } })
   assert.equal(updates[0]?.data.consumedByRunId, 'run-2')
 
   // Nothing was claimed for this run, then the conversation: this agent and
@@ -168,6 +171,18 @@ test('a reply leaves a checkpoint its person may not read for one who may', asyn
   assert.equal(updates.length, 1)
 })
 
+test('a reply leaves unproven narrative unclaimed and an explicit continuation refuses it', async () => {
+  const updates: UpdateManyArg[] = []
+  const old = { sources: [{ url: 'https://example.com' }] }
+  assert.equal(await loadRunCheckpointForRun(
+    prismaWith({ row: checkpointRow(old), updateCount: 1, updates }), reply(),
+  ), null)
+  assert.deepEqual(updates, [])
+  await assert.rejects(loadRunCheckpointForRun(
+    prismaWith({ row: checkpointRow({ ...old, consumedByRunId: 'run-2' }), updateCount: 0 }), reply(null),
+  ), /could not be verified/)
+})
+
 test('the injected block is explicitly untrusted and lists sources verbatim', () => {
   const injection = buildCheckpointInjection({
     sourceRunId: 'run-1',
@@ -212,6 +227,7 @@ test('persisting a checkpoint upserts on runId and emits run.checkpointed', asyn
   } as unknown as PrismaClient
 
   const id = await persistRunCheckpoint(prisma, {
+    investigation: {},
     agentId: 'agent-1',
     basis: [],
     disclosureSources: [],
@@ -331,6 +347,7 @@ test('persisting a modern checkpoint stores its body and source union in one tra
   } as unknown as PrismaClient
 
   await persistRunCheckpoint(prisma, {
+    investigation: {},
     agentId: 'agent-1',
     basis: [{ scopeId: 'private-room', scopeType: 'channel' }],
     disclosureSources: [{ sourceAuthorUserId: 'author-b', sourceChannelId: 'private-room' }],

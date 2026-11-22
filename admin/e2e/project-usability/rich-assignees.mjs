@@ -159,7 +159,7 @@ export const exerciseRichBoardAssignees = async ({
     const remoteOption = listbox.getByRole('option', { name: new RegExp(REMOTE_NAME, 'u') })
     assert.equal(await listbox.getByRole('group', { name: 'Not mapped' }).count(), 1, 'remote people have their own Not mapped group')
     assert.match(await remoteOption.innerText(), /Not mapped.*Linear/u, 'remote option names its mapping state and provider')
-    assert.equal(await remoteOption.locator('svg[data-icon="user-slash"]').count(), 1, 'remote option uses the unmapped-person icon')
+    assert.equal(await remoteOption.locator('svg.lucide-user-round-x').count(), 1, 'remote option uses the unmapped-person icon')
 
     const search = assigneeSearch(page)
     await search.fill('no fixture person has this name')
@@ -198,7 +198,7 @@ export const exerciseRichBoardAssignees = async ({
     await selectedRemoteLabel.waitFor()
     assert.equal(await selectedRemoteLabel.innerText(), REMOTE_NAME, 'selected remote person stays named in the trigger')
     assert.equal(await selectedRemoteLabel.getAttribute('title'), REMOTE_NAME, 'selected remote person exposes their full name')
-    assert.equal(await trigger.locator('svg[data-icon="user-slash"]').count(), 1, 'selected remote person keeps the unmapped-person icon')
+    assert.equal(await trigger.locator('svg.lucide-user-round-x').count(), 1, 'selected remote person keeps the unmapped-person icon')
     const remoteCard = page.locator('[data-kanban-card]').filter({ hasText: REMOTE_TITLE })
     await remoteCard.waitFor()
     assert.equal(await remoteCard.locator('svg[data-icon="user-slash"]').count(), 1, 'remote card keeps its unmapped-person icon')

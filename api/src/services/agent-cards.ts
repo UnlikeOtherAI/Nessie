@@ -1,16 +1,15 @@
+import { canReadCardMessage, cardMessageAccessSelect } from './agent-card-message-access.js'
 import { clientsQuestionDelivery } from './clients-question-delivery.js'
 import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
-import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
-import { z } from 'zod'
+import { applyReplyBookkeeping } from '@nessie/runtime'
 import {
   MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
   AgentPortraitCardRequestSchema,
   portraitCardJobKey,
-  AuthorizedActionContextSchema,
   BrowserSignInCardRecordSchema,
   parseChannelId,
   parseThreadId,
@@ -79,19 +78,13 @@ export const loadReadableCard = async (
       createdAt: true,
       expiresAt: true,
       id: true,
-      message: {
-        select: {
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-          id: true,
-          rootMessageId: true,
-        },
-      },
+      message: { select: cardMessageAccessSelect },
       messageId: true,
       organizationId: true,
       resolutionOwnAnswers: true,
       resolutionValues: true,
       responseMessageId: true,
+      run: { select: { id: true, threadId: true } },
       browserLogin: true,
       modelReplacement: true,
       mailCompose: true,
@@ -122,19 +115,7 @@ export const loadReadableCard = async (
   )
   if (!thread) return null
 
-  if (card.message.basisScopes.length > 0) {
-    const readable = await canUserReadDisclosureBasis(prisma, {
-      agentId: card.agentId,
-      basis: card.message.basisScopes,
-      channelId: card.channelId,
-      disclosureSources: card.message.disclosureSources,
-      messageId: card.messageId,
-      organizationId: card.organizationId, sourceActor: input.sourceActor,
-      uoaIdentity: input.uoaIdentity,
-      userId: input.userId,
-    })
-    if (!readable) return null
-  }
+  if (!await canReadCardMessage(prisma, card, input)) return null
 
   return card
 }
@@ -274,6 +255,7 @@ export const presentAgentCard = async (
       ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
     actions: spec.actions,
+    ...(card.run?.threadId === card.threadId ? { postingRunId: card.run.id } : {}),
     agentId: card.agent.id,
     agentName: card.agent.name,
     blocks: presentAgentCardBlocks(spec, secretLabels).map((block) =>
@@ -336,18 +318,7 @@ export const presentAgentCard = async (
   }
 }
 
-/**
- * What a card-waiting run needs to come back. Written by the worker when the
- * run parked, and parsed rather than trusted: it is Json on the row, exactly
- * like `ApprovalRequest.resumeState`.
- */
-export const AgentCardResumeStateSchema = z
-  .object({
-    actorContext: AuthorizedActionContextSchema,
-    interactive: z.boolean(),
-    messageId: z.string().min(1),
-  })
-  .strict()
+export { AgentCardResumeStateSchema } from '@nessie/worker/parked-card'
 
 export type RespondFailure =
   | { code: 'CARD_NOT_RESPONDENT'; message: string }

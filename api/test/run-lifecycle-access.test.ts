@@ -192,7 +192,7 @@ const createRun = async (
         organizationId: orgId,
         reason: 'token_limit',
         runId: run.id,
-        sources: [],
+        sources: { version: 1, links: [], investigationReceipts: [] },
         threadId: input.threadId,
       },
     })

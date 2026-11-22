@@ -88,7 +88,9 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     await assert.rejects(updateGoal(prisma, context, goal.owner, { revision: 2, action: 'complete' },
       'model', root.id), { code: 'GOAL_USER_PAUSED' })
     await prisma.run.update({ where: { id: child.id }, data: { status: 'completed', finishedAt: new Date() } })
-    await prisma.runCheckpoint.create({ data: { organizationId: organization.id, runId: child.id,
+    await prisma.runCheckpoint.create({ data: {
+      sources: { version: 1, links: [], investigationReceipts: [] },
+      organizationId: organization.id, runId: child.id,
       agentId: agent.id, threadId: childThread.id, rootMessageId: childMessage.id,
       reason: 'paused', note: 'Continue the same admitted eclipse assignment.' } })
     await updateGoal(prisma, context, goal.owner, { revision: 2, action: 'resume' })

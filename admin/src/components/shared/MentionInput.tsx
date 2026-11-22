@@ -10,6 +10,7 @@ import {
 import type { AgentMention, AgentVisibility } from '@nessie/schemas'
 
 import {
+  collectMentionRanges,
   decorateMarkdownEditor,
   extractEditorText,
   insertMarkdownEditorText,
@@ -47,6 +48,7 @@ export type { AgentMention } from '@nessie/schemas'
 export type MentionInputHandle = {
   clear: () => void
   focus: () => void
+  getMentionRanges: () => ReturnType<typeof collectMentionRanges>
   getAgentMentions: () => AgentMention[]
   getText: () => string
   insertAtSign: () => void
@@ -300,6 +302,9 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
       },
       getText() {
         return editorRef.current ? extractEditorText(editorRef.current) : ''
+      },
+      getMentionRanges() {
+        return editorRef.current ? collectMentionRanges(editorRef.current) : []
       },
       getAgentMentions() {
         return readAgentMentions(editorRef.current)

@@ -37,6 +37,16 @@
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu na kojoj ste imenovani da odgovorite, dobijate unos u svom zvonu i isto obavještenje na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavještenja › Spominjanja</strong> uključuje ili isključuje obavještenje na uređajima. Utišavanje kanala ga također zaustavlja; unos u zvonu ostaje."
     ]
   },
+  "mentionTeammate": {
+    "title": "Spomenite osobu iz tima koja nije član kanala",
+    "intro": "U objavi na kanalu ili odgovoru u niti upišite @, odaberite osobu i pritisnite Pošalji. Ako nije član kanala, Nessie prikazuje karticu samo vama, čak i na javnom kanalu. Svaki izbor objavljuje izvornu poruku tamo gdje ste je napisali.",
+    "choices": [
+      "<strong>Objavi i pošalji direktnu poruku</strong> šalje osobi i jednu kopiju teksta koji ste upisali u privatnom razgovoru. Osoba ostaje izvan kanala, a datoteke i historija kanala se ne šalju.",
+      "<strong>Dodaj na kanal i objavi</strong> dodaje osobu među članove ako imate dozvolu. Tada može čitati kanal i vidjeti da ste je spomenuli.",
+      "<strong>Objavi samo na kanalu</strong> ostavlja osobu izvan kanala. Ovaj izbor ne šalje direktnu poruku ni dodatnu obavijest zbog spominjanja pomoću znaka @. Obavezne objave za tim i tražene potvrde imaju svoja pravila obavještavanja."
+    ],
+    "cancel": "Za nastavak uređivanja zatvorite karticu, pritisnite Escape ili se vratite prije odabira. Nacrt i prilozi ostaju sačuvani."
+  },
   "webhooks": {
     "title": "Slanje upozorenja iz drugih alata",
     "intro": "Dajte alatu, kao što je vaš nadzor, build server ili skripta, vlastitu adresu na kanalu. Sve što pošalje na nju pojavljuje se na kanalu kao poruka pod imenom koje ste odabrali.",
@@ -133,11 +143,28 @@
     "title": "Promjena izgleda agenta",
     "text": "Zamolite agenta u razgovoru da promijeni avatar. Odaberite stil za izradu portreta ili zadržite zadanu ikonu. Samo vi vidite portret svog ličnog asistenta."
   },
+  "results": {
+    "title": "Rad s rezultatima u razgovoru",
+    "items": [
+      "Na listi tiketa odaberite <strong>Uporedi tikete</strong>. Filtrirajte ili sortirajte listu i označite tikete za uži izbor. Na kartici podijelite uži izbor ili zatražite poređenje prioriteta u niti u kojoj je lista tiketa objavljena. Ako imate dozvolu, možete odabrati novi prioritet i sačuvati ga.",
+      "U prijedlogu istraživanja Deep Water otvorite <strong>Uporedi planove istraživanja</strong>. Prelazite između planova i mijenjajte odjeljke ili vremenski raspon. Svaki plan čuva svoje izmjene. Pokrenite odabrani plan ili zatražite drugačiji pristup.",
+      "Zatražite listu dokumenata, e-poruka ili CRM zapisa. Odaberite red za pregled iznad razgovora. Zatvorite pregled da se vratite na istu stranicu ili otvorite cijeli zapis. Vidite samo stavke kojima imate pristup.",
+      "Otvorite polje za pitanje uz rezultat pretrage ili odaberite period na grafikonu koji to omogućava. Za raspon odaberite završni period. Možete obuhvatiti do sedam uzastopnih perioda. Upišite pitanje i pošaljite ga s odabirom u nit odgovora.",
+      "Otvaranje nove stranice rezultata web-pretrage naplaćuje se kao jedna pretraga. Ako pitate za rezultat s te stranice, Nessie ponovo provjerava vaš pristup, a agent koristi odabrani rezultat za odgovor. Pitanje ne donosi dodatnu naplatu pretrage.",
+      "Nakon 15 minuta rezultat sa stranice koju ste otvorili treba osvježiti. Pitanje ostaje u polju. Odaberite <strong>Osvježi pretragu</strong> da odobrite još jednu plaćenu pretragu. Pregledajte vraćeni rezultat i eventualne izmjene pa odaberite <strong>Potvrdi i pitaj</strong> da pošaljete pitanje. Ako rezultata više nema, odaberite drugi i iskoristite već napisano pitanje."
+    ]
+  },
   "cards": {
     "title": "Kartice i siguran unos",
     "items": [
       "Agenti koriste kartice za sve što treba da odlučite ili popunite: nacrt e-poruke za slanje, izbor između opcija, plan koji treba odobriti.",
-      "Pritisak na dugme na kartici upisuje običnu poruku od vas u razgovor, pa svako može vidjeti šta je odlučeno i ko je to odlučio.",
+      "Na bijeloj kartici u razgovoru odaberite opciju. Na nekim karticama možete odabrati više opcija. Kada pošaljete odgovor, u razgovoru se vidi ko je odgovorio.",
+      "Ovisno o izboru, može se prikazati dodatno polje, recimo za prostoriju ako se sastajete uživo. Ako promijenite izbor i polje nestane, odgovor iz tog polja se zanemaruje.",
+      "Otvorite detalje da pregledate podatke na kartici bez traženja nove poruke od agenta.",
+      "Tekst starijih poruka možete pretraživati čak i kada dugmad na njihovim karticama više nisu dostupna.",
+      "U istom razgovoru možete pitati za raniju odluku. Agent može ponovo otvoriti detalje kartice kojima ima pristup.",
+      "Iznad polja za poruku <strong>Čeka se vaš odgovor</strong> prikazuje karticu na koju možete odgovoriti. Odgovorite tu ili otvorite izvornu poruku da pročitate razgovor.",
+      "Dok agent priprema karticu, mogu se prikazati naslov i odlomak. Nakon objave možete koristiti dostupnu dugmad. Ako status vodi do zadatka koji je objavio karticu, odaberite ga da vidite tok razmišljanja agenta u razgovoru.",
       "Kad web stranica ili usluga traži lozinku ili kod, agent objavljuje karticu za siguran unos. Ono što ukucate ide direktno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
       "Kad agent ne može otvoriti nešto jer je potreban račun, naprimjer link na datoteku u privatnom repozitoriju, ponudi povezivanje u kartici. Odaberite aplikaciju i prijavite se u samoj kartici; samo je vi možete koristiti. Ako vašem zahtjevu treba ta veza, agent nastavlja čim ona proradi.",
       "Kartica predlaže aplikacije koje Nessie pravi ili pregleda, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregleda predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala.",

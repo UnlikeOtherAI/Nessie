@@ -9,12 +9,6 @@ const readSource = (relativePath: string): string =>
 test('the shared composer announces send failures and uncertain outcomes', () => {
   const composer = readSource('../src/components/features/channels/ChannelComposer.tsx')
 
-  assert.match(
-    composer,
-    /hasUnresolvedAttempt \? \([\s\S]*?role="alert"[\s\S]*?composer\.sendOutcomeUnknown/,
-  )
-  assert.match(
-    composer,
-    /: sendError \? \([\s\S]*?role="alert"[\s\S]*?\{sendError\}[\s\S]*?\) : null/,
-  )
+  assert.match(composer, /sendError \|\| hasUnresolvedAttempt \? \([\s\S]*?role="alert"/)
+  assert.match(composer, /sendError \?\? t\('composer\.sendOutcomeUnknown'\)/)
 })

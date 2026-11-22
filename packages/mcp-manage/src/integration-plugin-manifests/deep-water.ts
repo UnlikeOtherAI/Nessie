@@ -55,7 +55,6 @@ export const deepWaterIntegrationPluginManifest = {
       { id: 'research-sources', label: 'Sources and evidence', status: 'planned' },
     ],
     cards: [
-      { kind: 'deep_research', label: 'Research progress/result', status: 'available' },
       { kind: 'integration', label: 'Usage and setup status', status: 'available' },
     ],
     controls: [

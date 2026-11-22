@@ -127,6 +127,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
       const basis = runReplyBasis(contextIn(launchRoom, sink))
       assert.deepEqual(basis, [], 'the reply basis subtracts the launch room, so it cannot carry the stamp')
       await persistRunCheckpoint(prisma, {
+        investigation: {},
         agentId, basis, disclosureSources: [], generation, note: 'Kelpie said: HOST-OUTPUT-CANARY',
         organizationId, reason: 'token_limit', rootMessageId: null, runId: run.runId, sources: [],
         taskId: run.taskId, threadId: thread.id,
@@ -134,6 +135,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     }
     // The owner's "Keep going" in the conversation the notes came from.
     const ownersReply = (runId: string, threadId: string) => ({
+      authorizeInvestigations: async () => {},
       agentId,
       principalUserId: null,
       resumer: { kind: 'user' as const, scopes: [], userId: ownerId },
@@ -229,6 +231,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
       agentId, inputSummary: 'q=release notes', runId: quiet.id, startedAt: new Date(), toolName: 'kb_search',
     } })
     await persistRunCheckpoint(prisma, {
+      investigation: {},
       agentId, basis: [], disclosureSources: [], generation: 1, note: 'Nothing from a machine.',
       organizationId, reason: 'token_limit', rootMessageId: null, runId: quiet.id, sources: [],
       taskId: quietTask.id, threadId: quietThread.id,

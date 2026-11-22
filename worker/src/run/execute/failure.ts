@@ -18,6 +18,7 @@ import { isInteractiveRun } from './continuation.js'
 import { noteSubscriptionFailure } from './subscription-health.js'
 import { tellRequesterDeepWaterWakeFailed } from '../../control/deepwater-wake-failure.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
+import { hasInvestigation } from './investigation-receipts.js'
 import { createAgentMessage } from './agent-message.js'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
 
@@ -75,7 +76,8 @@ export const handleRunExecutionFailure = async (
     terminalMessageMetadata?: Record<string, unknown>
   },
 ): Promise<void> => {
-  const messageText =
+  const selectedEvidence = hasInvestigation(context)
+  const messageText = selectedEvidence ? 'The investigation did not complete.' :
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
   const failureReason = classifyError(input.error)
   let terminalMessageMetadata = failureReason === 'credits_exhausted'
@@ -114,12 +116,12 @@ export const handleRunExecutionFailure = async (
   const fallbackMessageId = `run-error:${context.run.id}`
   let terminalMessageId = fallbackMessageId
   let terminalContent =
-    input.terminalMessage ?? (input.error instanceof LocalInferenceDispatchError
+    (selectedEvidence ? undefined : input.terminalMessage) ?? (input.error instanceof LocalInferenceDispatchError
       ? input.error.notice : failureNoticeKeyForReason(failureReason, {
       rootInputAllowanceDenied: rootInputAllowanceDenied(input.error),
       ...(input.error instanceof LocalInferenceDispatchError ? { localInferenceNotice: input.error.notice } : {}),
     }))
-  if (!input.terminalMessage) {
+  if (!input.terminalMessage || selectedEvidence) {
     terminalMessageMetadata = { ...terminalMessageMetadata, agentFailureNotice: {
       key: terminalContent,
       ...(['provider_rejected', 'image_rejected'].includes(failureReason) ? {
@@ -127,9 +129,9 @@ export const handleRunExecutionFailure = async (
         ...(context.agent.model ? { model: context.agent.model } : {}),
       } : {}),
       // "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
-      ...(input.error instanceof WorkIdleError
+      ...(!selectedEvidence && input.error instanceof WorkIdleError
         ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
-      ...(input.error instanceof LocalInferenceDispatchError ? input.error.noticeDetail : {}),
+      ...(!selectedEvidence && input.error instanceof LocalInferenceDispatchError ? input.error.noticeDetail : {}),
     } }
   }
   // A repaired service must have a doorway back to the original request.
