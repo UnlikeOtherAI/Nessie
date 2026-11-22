@@ -57,7 +57,7 @@ const NOTES: Record<string, string> = {
   icon: 'Feature: an emoji or a single character.',
   layout: 'Columns: thirds is three columns (left, middle, right), quarters four (left, middle, middleRight, right), the '
     + 'rest two; narrowLeft and narrowRight are a quarter beside three quarters. Gallery: row, grid (two across), feature '
-    + '(one large over the rest) or masonry. Person, Feature, Product: side (picture beside words) or stacked.',
+    + '(one large over the rest) or masonry; a row or grid wants pictures of one shape. Person, Feature, Product: side (picture beside words) or stacked.',
   level: 'Heading: giant and display are oversized titles, h1 the email\'s title, h2 a section, h3 a small heading.',
   link: `Where a press leads. ${LINK_RULE}`,
   links: 'Social: each a network and its url. Menu: each a label and its url.',
@@ -66,7 +66,7 @@ const NOTES: Record<string, string> = {
   pictureId: 'An id from the pictures listed. Left out with no stockId, the picture is a placeholder the person fills.',
   position: 'Hero: where the words sit over the picture: top, middle (the default) or bottom.',
   quiet: 'Text: a quieter tone for a date, a caption or small print; it stays readable wherever it sits.',
-  shade: 'Hero: the veil over the picture: dark under white words, light under dark words.',
+  shade: 'Hero: the veil over the picture: dark under white words, light under dark words, auto whichever suits the email\'s colours.',
   shape: 'Section: a band from edge to edge (the default) or a box inside the margins. Badge: pill or square.',
   stockId: `One of Nessie's stock pictures, as industry/place. Industries: ${NEWSLETTER_STOCK_INDUSTRIES.join(', ')}. `
     + `Places: ${NEWSLETTER_STOCK_SLOT_IDS.join(', ')} (hero and wide are landscape scenes, story a smaller scene, item a `

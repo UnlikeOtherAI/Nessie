@@ -244,16 +244,13 @@ export default defineNewsletterDesign({
       type: 'Feature', icon, title, text, layout: 'stacked', align: 'center', color: c.soft,
     })
     const rest: NewsletterAuthoredBlockInput = { type: 'Spacer', height: 'md' }
-    // A pale veil on a light card, a dark one on a dark card, so the picture always belongs to the page.
-    const glow = parseInt(c.card.slice(1, 3), 16) + parseInt(c.card.slice(3, 5), 16) + parseInt(c.card.slice(5, 7), 16)
-    const shade = glow > 384 ? 'light' : 'dark'
     return [
       { type: 'Spacer', height: 'sm' },
       { type: 'Logo', size: 'sm', align: 'center' },
       { type: 'Text', text: w.issue, align: 'center', size: 'sm', quiet: true },
       { type: 'Spacer', height: 'sm' },
-      // The season's picture under a pale veil, the title quietly over it.
-      { type: 'Hero', ...picture('hero-2'), alt: w.heroAlt, heading: w.title, text: w.eyebrow, height: 'lg', shade },
+      // The season's picture under a veil that follows the card (pale on a light one, dark on a dark one).
+      { type: 'Hero', ...picture('hero-2'), alt: w.heroAlt, heading: w.title, text: w.eyebrow, height: 'lg', shade: 'auto' },
       rest,
       { type: 'Text', text: w.reflection, align: 'center', size: 'lg' },
       { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'center' },

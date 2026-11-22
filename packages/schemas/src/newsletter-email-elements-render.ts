@@ -29,10 +29,15 @@ import {
   drawTable,
   priceWords,
 } from './newsletter-email-elements-data.js'
-import type { NewsletterElementBlock, NewsletterElementOf as Of } from './newsletter-email-elements.js'
+import type {
+  NEWSLETTER_HERO_SHADES,
+  NewsletterElementBlock,
+  NewsletterElementOf as Of,
+} from './newsletter-email-elements.js'
 import {
   newsletterAccentOn,
   newsletterFaintColor,
+  newsletterLuminance,
   newsletterPictureRadius,
   newsletterQuietColor,
 } from './newsletter-email-look.js'
@@ -71,10 +76,14 @@ const pictured = (input: {
 
 export const NEWSLETTER_HERO_INK = { dark: '#ffffff', light: '#111827' } as const
 export const NEWSLETTER_HERO_BASE = { dark: '#111827', light: '#f3f4f6' } as const
+/** The veil a Hero is drawn with: its own, or the one that suits the surface it sits on. */
+export const newsletterHeroShade = (shade: (typeof NEWSLETTER_HERO_SHADES)[number], surface: string): 'dark' | 'light' =>
+  (shade === 'auto' ? (newsletterLuminance(surface) < 0.4 ? 'dark' : 'light') : shade)
 
 const drawHero = ({ props }: Of<'Hero'>, draw: Draw, flush: boolean): string => {
-  const ink = NEWSLETTER_HERO_INK[props.shade]
-  const base = NEWSLETTER_HERO_BASE[props.shade]
+  const shade = newsletterHeroShade(props.shade, draw.surface)
+  const ink = NEWSLETTER_HERO_INK[shade]
+  const base = NEWSLETTER_HERO_BASE[shade]
   const alpha = E.hero.veil[props.strength ?? 'md']
   const large = props.height !== 'sm'
   const type = M.heading[large ? 'display' : 'h1']
@@ -94,7 +103,7 @@ const drawHero = ({ props }: Of<'Hero'>, draw: Draw, flush: boolean): string => 
     align: props.align, base, height: E.hero.height[props.height], inner: `${eyebrow}${heading}${text}${button}`,
     padding: flush ? M.cardPadding : 24, radius: flush ? 0 : M.cardRadius, src: pictureSource(props, draw),
     valign: props.position,
-    veil: props.shade === 'dark' ? `rgba(17,24,39,${alpha})` : `rgba(255,255,255,${alpha})`,
+    veil: shade === 'dark' ? `rgba(17,24,39,${alpha})` : `rgba(255,255,255,${alpha})`,
   })
 }
 
@@ -123,15 +132,17 @@ const drawGallery = ({ props }: Of<'Gallery'>, draw: Draw, available: number): s
   if (pictures.length === 0) return ''
   const radius = newsletterPictureRadius(props.corners, false)
   const half = GALLERY_GAP / 2
+  // A gap is a cell of its own, so every picture in a row is exactly as wide as the next.
+  const gapShare = (GALLERY_GAP / Math.max(available, 1)) * 100
+  const gapCell = `<td width="${gapShare.toFixed(2)}%" style="width:${gapShare.toFixed(2)}%;font-size:0;line-height:0;">&nbsp;</td>`
   const row = (items: typeof pictures): string => {
-    const share = (100 / items.length).toFixed(2)
+    const share = ((100 - gapShare * (items.length - 1)) / items.length).toFixed(2)
     const width = Math.floor((available - GALLERY_GAP * (items.length - 1)) / items.length)
-    return `<table ${TABLE} width="100%"><tr>${items.map((picture, index) =>
-      `<td width="${share}%" valign="top" style="width:${share}%;padding:0 ${index === items.length - 1 ? 0 : half}px 0 `
-      + `${index === 0 ? 0 : half}px;">${pictureTag({
+    return `<table ${TABLE} width="100%"><tr>${items.map((picture) =>
+      `<td width="${share}%" valign="top" style="width:${share}%;">${pictureTag({
         alt: picture.alt, radius, src: picture.src, width,
         ...(picture.link.trim() ? { href: trackedLink(picture.link, draw) } : {}),
-      })}</td>`).join('')}</tr></table>`
+      })}</td>`).join(gapCell)}</tr></table>`
   }
   if (props.layout === 'masonry') {
     // Each picture goes to the shortest column so far; a stock picture's shape is known, another's taken as square.
