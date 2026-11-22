@@ -24,20 +24,24 @@ export const investigationReceipts = (citations: readonly InvestigationCitation[
   return parsed.data
 }
 
-export const withSteerCitations = (
-  context: RunContext, taken: readonly { investigationCitation?: InvestigationCitation }[],
+export const sameInvestigation = (a: InvestigationReceipt, b: InvestigationReceipt): boolean =>
+  a.questionId === b.questionId && a.sourceMessageId === b.sourceMessageId && a.evidenceHash === b.evidenceHash
+
+export const mergeInvestigationCitations = (
+  context: RunContext, incoming: readonly (InvestigationCitation | undefined)[],
 ) => {
   const byQuestion = new Map((context.investigationCitations ?? []).map(c => [c.questionId, c]))
-  for (const { investigationCitation: citation } of taken) {
+  for (const citation of incoming) {
     if (!citation) continue
     const previous = byQuestion.get(citation.questionId)
-    if (previous && (previous.sourceMessageId !== citation.sourceMessageId
-      || previous.evidenceHash !== citation.evidenceHash)) {
+    if (previous && !sameInvestigation(previous, citation)) {
       throw new InvestigationReplayError()
     }
     byQuestion.set(citation.questionId, citation)
   }
-  return [...byQuestion.values()]
+  const merged = [...byQuestion.values()]
+  investigationReceipts(merged)
+  return merged
 }
 
 /** The person's current room access, including rooms owned by a dashboard, endpoint or mailbox. */
@@ -82,11 +86,11 @@ const assertRoomReadable = async (
 }
 
 /** Rebuild citation text exclusively from the current authenticated question and its source. */
-export const revalidateInvestigation = async (
+export const resolveInvestigationCitations = async (
   deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
-  receipts: readonly InvestigationReceipt[] = context.investigationCitations ?? [],
+  receipts: readonly InvestigationReceipt[],
 ) => {
-  if (!receipts.length) return
+  if (!receipts.length) return []
   await context.assertHumanAuthority?.()
   await assertRoomReadable(deps, payload, context)
   const scope = { threadId: context.run.threadId, channelId: context.channel.id,
@@ -94,7 +98,21 @@ export const revalidateInvestigation = async (
     sourceActor: payload.actorContext, files: fileServiceFor(deps.prisma) }
   const citations: InvestigationCitation[] = []
   for (const receipt of receipts) citations.push(await assertInvestigationStillReadable(deps.prisma, receipt, scope))
-  context.investigationCitations = citations
+  return citations
+}
+
+export const revalidateInvestigation = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  receipts: readonly InvestigationReceipt[] = context.investigationCitations ?? [],
+) => {
+  if (!receipts.length) return
+  const before = context.investigationCitations ?? []
+  const verified = await resolveInvestigationCitations(deps, payload, context, receipts)
+  const current = context.investigationCitations ?? []
+  if (current.length !== before.length || current.some((citation, i) => !sameInvestigation(citation, before[i]!))) {
+    throw new InvestigationReplayError()
+  }
+  context.investigationCitations = verified
 }
 
 /** Compare the snapshot to the durable steering claims, even if setup can no longer see a selected question. */
@@ -106,6 +124,7 @@ export const restoreInvestigations = async (
   if (!parsed.success) throw new InvestigationReplayError()
   const receipts = parsed.data ?? []
   const expected = new Set(receipts.map(r => r.questionId))
+  const inherited = context.inheritedInvestigationReceipts ?? []
   const steers = await steeredMessageIdsOfRun(deps.prisma, context.run.id, { requireIntactClaims: true })
   const ids = new Set([payload.messageId, ...steers])
   const questions = await deps.prisma.message.findMany({
@@ -115,7 +134,8 @@ export const restoreInvestigations = async (
   // An old working view may already have compacted away the selection. Never infer its hash
   // from today's source or accept model-written links as proof of the original admission.
   if (questions.length !== ids.size || expected.size !== receipts.length
-    || receipts.some(r => !ids.has(r.questionId))
+    || inherited.some(parent => !receipts.some(r => sameInvestigation(r, parent)))
+    || receipts.some(r => !ids.has(r.questionId) && !inherited.some(parent => sameInvestigation(r, parent)))
     || questions.some(q => expected.has(q.id)
       ? q.id !== payload.messageId && !watermarkIncludes(snapshot?.conversationWatermark, q)
       : (q.metadata && typeof q.metadata === 'object' && 'investigation' in q.metadata) || (!parsed.data && q.editedAt))) {

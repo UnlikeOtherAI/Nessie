@@ -1,4 +1,4 @@
-import { restoreInvestigations, revalidateInvestigation } from './investigation-receipts.js'
+import { restoreInvestigations } from './investigation-receipts.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -61,7 +61,6 @@ export const executeClaimedRun = async (
     trigger: input.trigger,
   })
 
-  context.assertInvestigationCurrent = () => revalidateInvestigation(deps, payload, context)
   if (resumeState || recoverDurableView) {
     await restoreInvestigations(deps, payload, context, resumeState ?? undefined)
   }

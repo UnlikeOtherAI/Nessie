@@ -223,7 +223,7 @@ test('peer continuations retain channel placement and the original requester', a
           note: 'Verified working notes.',
           reason: 'token_limit',
           runId: ids.run,
-          sources: [{ title: 'Source', url: 'https://example.test/source' }],
+          sources: { version: 1, links: [{ title: 'Source', url: 'https://example.test/source' }], investigationReceipts: [] },
         }
       },
       // The writing run consumed no checkpoint of its own.
@@ -240,6 +240,7 @@ test('peer continuations retain channel placement and the original requester', a
     principalUserId: null,
     // An auto-continuation is unattended: it resumes only what was claimed for it.
     resumer: null,
+    authorizeInvestigations: async () => {},
     rootMessageId: resolveReplyRootMessageId(
       { id: ids.trigger, rootMessageId: null },
       null,

@@ -1,4 +1,4 @@
-import { investigationReceipts, InvestigationReplayError, withSteerCitations } from './investigation-receipts.js'
+import { investigationReceipts, InvestigationReplayError, mergeInvestigationCitations } from './investigation-receipts.js'
 import { readInvestigation } from '@nessie/schemas'
 import { QueueRetryAfterError, type ProviderMessage } from '@nessie/runtime'
 import { recordSteeringInputChunk, type SteeringSlot } from '@nessie/db'
@@ -157,7 +157,8 @@ const deliver = async (
     }
     await persistCurrentRunBasis(tx, context)
     const state = { ...stateWith(framed(reads)), conversationWatermark: watermark,
-      investigationReceipts: investigationReceipts(withSteerCitations(context, taken)) }
+      investigationReceipts: investigationReceipts(mergeInvestigationCitations(context,
+        taken.map(steer => steer.investigationCitation))) }
     if (!await input.crashCheckpoint.writeWithin(tx, state)) throw new ArrivalsNotDurable(context.run.id)
     return { chunks, reads, taken, watermark }
   })
@@ -175,7 +176,8 @@ const deliver = async (
     if (!landed) throw error
     return landed
   })
-  context.investigationCitations = withSteerCitations(context, delivered.taken)
+  context.investigationCitations = mergeInvestigationCitations(context,
+    delivered.taken.map(steer => steer.investigationCitation))
   await markTaken(deps, context, delivered.taken.flatMap((steer) => chatIdOf(steer) ?? []))
   for (const chunk of delivered.chunks) await input.thoughtLog.publishMessage(chunk)
   return { turns: framed(delivered.reads), watermark: delivered.watermark }

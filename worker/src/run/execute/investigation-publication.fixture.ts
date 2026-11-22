@@ -84,5 +84,5 @@ export const investigationFixture = () => {
     context.investigationCitations = [turn.investigationCitation]
   }
   return { access, activity, admitTrigger, arrivals: arrivals!, callbacks, context, deps, payload,
-    result, writes, original, steer }
+    result, writes, original, steer, first, followup, source }
 }
