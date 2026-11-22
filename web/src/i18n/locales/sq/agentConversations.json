@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publiko dhe dërgo një mesazh të drejtpërdrejtë</strong> i dërgon kolegut edhe një kopje të tekstit që keni shkruar në një bisedë private. Ai mbetet jashtë kanalit dhe nuk i dërgohen skedarë apo historiku i kanalit.",
       "<strong>Shto në kanal dhe publiko</strong> e shton kolegun si anëtar nëse keni leje. Kështu ai mund ta lexojë kanalin dhe të shohë përmendjen.",
-      "<strong>Publiko vetëm në kanal</strong> e lë kolegun jashtë kanalit. Nuk merr mesazh të drejtpërdrejtë apo njoftim për përmendjen."
+      "<strong>Publiko vetëm në kanal</strong> e lë kolegun jashtë kanalit. Kjo zgjedhje nuk dërgon mesazh të drejtpërdrejtë apo njoftim shtesë për përmendjen me @. Njoftimet e detyrueshme të ekipit dhe konfirmimet e kërkuara kanë rregullat e tyre të njoftimit."
     ],
     "cancel": "Për të vazhduar shkrimin, mbyllni kartelën, shtypni Escape ose kthehuni pas përpara se të zgjidhni. Drafti dhe bashkëngjitjet ruhen."
   },

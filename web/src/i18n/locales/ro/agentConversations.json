@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publicați și trimiteți un mesaj direct</strong> îi trimite persoanei și o copie a textului tastat, într-o conversație privată. Persoana rămâne în afara canalului, iar mesajul direct nu include fișiere sau istoricul canalului.",
       "<strong>Adăugați în canal și publicați</strong> adaugă persoana ca membră dacă aveți permisiune. Astfel poate citi canalul și vedea mențiunea.",
-      "<strong>Publicați numai în canal</strong> lasă persoana în afara canalului. Nu primește mesaj direct sau notificare despre mențiune."
+      "<strong>Publicați numai în canal</strong> lasă persoana în afara canalului. Această opțiune nu trimite un mesaj direct sau o alertă suplimentară pentru mențiunea cu @. Anunțurile obligatorii ale echipei și confirmările necesare au propriile reguli de notificare."
     ],
     "cancel": "Pentru a continua să scrieți, închideți cardul, apăsați Escape sau reveniți înainte de a alege. Ciorna și atașamentele se păstrează."
   },

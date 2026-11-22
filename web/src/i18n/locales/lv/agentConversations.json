@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publicēt un nosūtīt privātu ziņu</strong> nosūta cilvēkam arī vienu ievadītā teksta kopiju privātā sarunā. Viņš nekļūst par kanāla dalībnieku, un faili vai kanāla vēsture netiek nosūtīti.",
       "<strong>Pievienot kanālam un publicēt</strong> pievieno cilvēku kā dalībnieku, ja jums ir atļauja. Tad viņš var lasīt kanāla ziņas un redzēt pieminējumu.",
-      "<strong>Publicēt tikai kanālā</strong> atstāj cilvēku ārpus kanāla. Viņš nesaņem ne privātu ziņu, ne paziņojumu par pieminēšanu."
+      "<strong>Publicēt tikai kanālā</strong> atstāj cilvēku ārpus kanāla. Šī izvēle nenosūta privātu ziņu vai papildu paziņojumu par pieminēšanu ar @. Obligātajiem komandas paziņojumiem un prasītajiem apstiprinājumiem ir savi paziņošanas noteikumi."
     ],
     "cancel": "Lai turpinātu rakstīt, pirms izvēles aizveriet kartīti, nospiediet Escape vai atgriezieties iepriekšējā skatā. Melnraksts un pielikumi saglabājas."
   },

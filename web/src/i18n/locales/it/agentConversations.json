@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Pubblica e invia un messaggio diretto</strong> invia alla persona anche una copia del testo digitato, in una chat individuale. La persona resta fuori dal canale e il messaggio diretto non comprende file o cronologia del canale.",
       "<strong>Aggiungi al canale e pubblica</strong> aggiunge la persona come membro se hai l’autorizzazione. Potrà leggere il canale e vedere la menzione.",
-      "<strong>Pubblica solo nel canale</strong> lascia la persona fuori dal canale. Non riceverà né un messaggio diretto né una notifica della menzione."
+      "<strong>Pubblica solo nel canale</strong> lascia la persona fuori dal canale. Questa scelta non invia messaggi diretti né avvisi aggiuntivi per la menzione con @. Gli annunci obbligatori del team e le conferme richieste seguono regole di notifica proprie."
     ],
     "cancel": "Per continuare a scrivere, chiudi la scheda, premi Esc o torna indietro prima di scegliere. La bozza e gli allegati rimangono disponibili."
   },

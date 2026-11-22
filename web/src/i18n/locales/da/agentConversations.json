@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Slå op og send en direkte besked</strong> sender også personen én kopi af den tekst, du skrev, i en privat samtale. Personen bliver ikke medlem, og filer og kanalhistorik følger ikke med.",
       "<strong>Føj til kanalen og slå op</strong> tilføjer personen som medlem, hvis du har tilladelse. Så kan personen læse kanalen og se din omtale.",
-      "<strong>Slå kun op i kanalen</strong> lader personen stå uden for kanalen. Personen får ingen direkte besked eller notifikation om omtalen."
+      "<strong>Slå kun op i kanalen</strong> lader personen stå uden for kanalen. Dette valg sender ingen direkte besked eller ekstra notifikation om @omtalen. Obligatoriske teammeddelelser og påkrævede bekræftelser har deres egne regler for notifikationer."
     ],
     "cancel": "Luk kortet, tryk på Escape, eller gå tilbage inden valget, hvis du vil skrive videre. Kladden og de vedhæftede filer bliver bevaret."
   },

@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Birta og senda einkaskilaboð</strong> sendir viðkomandi líka eitt eintak af textanum sem þú slóst inn í einkasamtali. Viðkomandi bætist ekki í rásina og hvorki skrár né fyrri samtöl rásarinnar fylgja.",
       "<strong>Bæta við rás og birta</strong> bætir viðkomandi í rásina ef þú hefur heimild. Þá getur viðkomandi lesið rásina og séð að þú nefndir hann.",
-      "<strong>Birta aðeins í rásinni</strong> heldur viðkomandi utan rásarinnar. Engin einkaskilaboð eða tilkynning um að þú hafir nefnt viðkomandi eru send."
+      "<strong>Birta aðeins í rásinni</strong> heldur viðkomandi utan rásarinnar. Þessi valkostur sendir hvorki einkaskilaboð né viðbótartilkynningu vegna @merkingarinnar. Sérstakar tilkynningareglur gilda um skyldutilkynningar til teymisins og áskildar staðfestingar."
     ],
     "cancel": "Til að halda áfram að skrifa skaltu loka spjaldinu, ýta á Escape eða fara til baka áður en þú velur. Drögin og viðhengin haldast."
   },

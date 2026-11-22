@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publicar y enviar un mensaje directo</strong> envía además a esa persona una copia del texto que escribiste en un chat individual. No incluye archivos ni el historial del canal, y la persona sigue fuera del canal.",
       "<strong>Añadir al canal y publicar</strong> incorpora a la persona al canal si tienes permiso. Así podrá leer el canal y ver tu mención.",
-      "<strong>Publicar solo en el canal</strong> deja a la persona fuera del canal. No recibe ningún mensaje directo ni aviso de mención."
+      "<strong>Publicar solo en el canal</strong> deja a la persona fuera del canal. Esta opción no envía un mensaje directo ni un aviso adicional por la mención con @. Los anuncios obligatorios del equipo y las confirmaciones requeridas tienen sus propias reglas de notificación."
     ],
     "cancel": "Para seguir editando, cierra la tarjeta, pulsa Escape o vuelve atrás antes de elegir. Se conservan el borrador y los archivos adjuntos."
   },

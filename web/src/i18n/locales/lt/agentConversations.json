@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Paskelbti ir nusiųsti asmeninę žinutę</strong> taip pat nusiunčia žmogui vieną jūsų įrašyto teksto kopiją privačiame pokalbyje. Jis netampa kanalo nariu, o failai ir kanalo istorija nesiunčiami.",
       "<strong>Pridėti prie kanalo ir paskelbti</strong> prideda žmogų kaip narį, jei turite leidimą. Tuomet jis gali skaityti kanalą ir matyti paminėjimą.",
-      "<strong>Paskelbti tik kanale</strong> palieka žmogų už kanalo ribų. Jis negauna asmeninės žinutės ar pranešimo apie paminėjimą."
+      "<strong>Paskelbti tik kanale</strong> palieka žmogų už kanalo ribų. Šis pasirinkimas nesiunčia asmeninės žinutės ar papildomo pranešimo dėl paminėjimo ženklu @. Privalomiems komandos skelbimams ir reikalaujamiems patvirtinimams taikomos atskiros pranešimų taisyklės."
     ],
     "cancel": "Norėdami toliau rašyti, prieš pasirinkdami užverkite kortelę, paspauskite Escape arba grįžkite atgal. Juodraštis ir priedai išlieka."
   },

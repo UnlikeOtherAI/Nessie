@@ -43,7 +43,7 @@
     "choices": [
       "A <strong>Közzététel és közvetlen üzenet küldése</strong> a beírt szöveg egy példányát külön, négyszemközti beszélgetésben is elküldi. Az illető nem lesz csatornatag, és sem fájlokat, sem csatornaelőzményeket nem kap.",
       "A <strong>Hozzáadás a csatornához és közzététel</strong> tagként hozzáadja az illetőt, ha Önnek van erre jogosultsága. Így olvashatja a csatornát és láthatja az említést.",
-      "A <strong>Közzététel csak a csatornán</strong> esetén az illető a csatornán kívül marad. Nem kap közvetlen üzenetet vagy értesítést az említésről."
+      "A <strong>Közzététel csak a csatornán</strong> esetén az illető a csatornán kívül marad. Ez a választás nem küld közvetlen üzenetet vagy külön értesítést a @-említésről. A kötelező csapatközleményekre és a szükséges visszaigazolásokra saját értesítési szabályok vonatkoznak."
     ],
     "cancel": "A szerkesztés folytatásához választás előtt zárja be a kártyát, nyomja meg az Escape billentyűt vagy lépjen vissza. A piszkozat és a mellékletek megmaradnak."
   },

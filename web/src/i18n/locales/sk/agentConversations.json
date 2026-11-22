@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Zverejniť a poslať priamu správu</strong> pošle kolegovi aj jednu kópiu zadaného textu v súkromnom chate. Súbory ani história kanála sa neposielajú a kolega sa nestane členom.",
       "<strong>Pridať do kanála a zverejniť</strong> pridá kolegu medzi členov, ak na to máte oprávnenie. Potom si môže prečítať kanál a vidieť vašu zmienku.",
-      "<strong>Zverejniť iba v kanáli</strong> ponechá kolegu mimo kanála. Nedostane priamu správu ani oznámenie o zmienke."
+      "<strong>Zverejniť iba v kanáli</strong> ponechá kolegu mimo kanála. Táto voľba neodošle priamu správu ani ďalšie upozornenie na zmienku pomocou @. Povinné tímové oznámenia a vyžadované potvrdenia majú vlastné pravidlá upozorňovania."
     ],
     "cancel": "Ak chcete pokračovať v písaní, pred výberom kartu zavrite, stlačte Escape alebo sa vráťte späť. Koncept aj prílohy sa zachovajú."
   },

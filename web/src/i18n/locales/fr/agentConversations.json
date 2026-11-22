@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publier et envoyer un message privé</strong> envoie aussi à la personne une copie du texte que vous avez saisi, dans une conversation individuelle. Elle ne rejoint pas le canal et le message direct ne contient ni fichiers ni historique du canal.",
       "<strong>Ajouter au canal et publier</strong> ajoute la personne aux membres si vous en avez le droit. Elle peut alors lire le canal et voir votre mention.",
-      "<strong>Publier uniquement dans le canal</strong> laisse la personne en dehors du canal. Elle ne reçoit ni message direct ni notification de mention."
+      "<strong>Publier uniquement dans le canal</strong> laisse la personne en dehors du canal. Ce choix n’envoie ni message privé ni alerte supplémentaire pour la mention avec @. Les annonces obligatoires de l’équipe et les confirmations requises ont leurs propres règles de notification."
     ],
     "cancel": "Pour poursuivre la rédaction, fermez la carte, appuyez sur Échap ou revenez en arrière avant de choisir. Votre brouillon et vos pièces jointes sont conservés."
   },
