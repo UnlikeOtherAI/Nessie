@@ -174,7 +174,8 @@ export const BLOCK_SETTINGS: Record<NewsletterBlockType, readonly Setting[]> = {
     colour('cellBackground'), colour('cellBorder'),
   ],
   Hero: [
-    picture(), alt(), text('heading', 'heading', 300), lines('text', 'text', 600), text('buttonLabel', 'buttonLabel', 120),
+    picture(), alt(), text('eyebrow', 'eyebrow', 60), text('heading', 'heading', 300), lines('text', 'text', 600),
+    text('buttonLabel', 'buttonLabel', 120),
     link('buttonUrl', 'buttonUrl'), choice('height', 'size', { label: 'height' }),
     choice('position', 'valign', { fallback: 'middle', label: 'position' }), choice('shade', 'heroShade', { label: 'shade' }),
     choice('strength', 'size', { fallback: 'md', label: 'strength' }), align,
