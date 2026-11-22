@@ -20,7 +20,8 @@ export const StoredReferenceListSchema = z.discriminatedUnion('kind', [
   })).max(20) }).strict(),
 ])
 export type StoredReferenceList = z.infer<typeof StoredReferenceListSchema>
-export type ReferenceListRow = { id: string; title: string }
+/** Scope IDs are returned only for visible rows, to match directory change notifications. */
+export type ReferenceListRow = { id: string; title: string; spaceId?: string; agentId?: string }
 export type ReferenceListDetail = ReferenceListRow & (
   | { kind: 'documents'; spaceId: string; text: string }
   | { kind: 'email'; agentId: string; conversationId: string; text: string }

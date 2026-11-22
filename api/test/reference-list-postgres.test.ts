@@ -8,7 +8,7 @@ import { seedKnowledgeCreation } from './support/knowledge-creation-fixture.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('the list and detail endpoints apply current document and message access on every read', async t => {
-  const { prisma, org, project, team, actor, app, create, provider, markSuccessful } = await seedKnowledgeCreation(t)
+  const { prisma, org, project, team, actor, app, create, provider, space, markSuccessful } = await seedKnowledgeCreation(t)
   let reader = actor
   await prisma.teamMember.create({ data: { teamId: team.id, userId: actor.actor.actorId } })
   await prisma.policyRule.create({ data: { organizationId: org.id, scope: 'organization', scopeId: org.id,
@@ -39,14 +39,15 @@ dbTest('the list and detail endpoints apply current document and message access 
   const get = (query = '') => app.inject({ method: 'GET', url: `/api/messages/${message.id}/reference-list${query}` })
   const before = await get()
   assert.equal(before.statusCode, 200, before.body)
-  assert.deepEqual(before.json().data, [{ id: hidden, title: 'Withdrawn document' }, { id: page, title: 'Shared document' }])
+  const shared = { id: page, title: 'Shared document', spaceId: space.id }
+  assert.deepEqual(before.json().data, [{ id: hidden, title: 'Withdrawn document', spaceId: personal.id }, shared])
   const colleague = await prisma.user.create({ data: { displayName: 'Reader', email: `${randomUUID()}@test.local` } })
   try {
     await prisma.organizationMember.create({ data: { organizationId: org.id, userId: colleague.id, role: 'member' } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: colleague.id } })
     reader = { ...actor, actor: { actorType: 'user', actorId: colleague.id, roles: ['member'] },
       actionContext: { requestId: randomUUID() } }
-    assert.deepEqual((await get()).json().data, [{ id: page, title: 'Shared document' }])
+    assert.deepEqual((await get()).json().data, [shared])
     assert.equal((await get(`?item=${hidden}`)).statusCode, 404)
   } finally {
     reader = actor
@@ -54,7 +55,7 @@ dbTest('the list and detail endpoints apply current document and message access 
   }
   await prisma.knowledgePage.update({ where: { id: hidden }, data: { deletedAt: new Date() } })
   const visible = await get()
-  assert.deepEqual(visible.json().data, [{ id: page, title: 'Shared document' }])
+  assert.deepEqual(visible.json().data, [shared])
   assert.equal(visible.headers['cache-control'], 'private, no-store')
   assert.equal((await get(`?item=${page}`)).json().data.text, 'Readable contents')
   assert.equal((await get(`?item=${hidden}`)).statusCode, 404)

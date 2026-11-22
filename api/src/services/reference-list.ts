@@ -49,10 +49,10 @@ export const readReferenceRows = async (deps: RouteDeps, actor: AuthorizedAction
       const readable = await readableKnowledgePage(access.provider, page, access.buildDisclosureViewer(viewer),
         sources.publishedOnly)
       if (!readable) return null
-      const row = { id, title: readable.title }
+      const row = { id, title: readable.title, spaceId: readable.spaceId }
       if (!item) return row
       const version = readable.publishedReadOnly ? readable.publishedVersion : readable.latestVersion
-      return { ...row, kind: 'documents', spaceId: readable.spaceId,
+      return { ...row, kind: 'documents',
         text: htmlToPlainText(version?.body || readable.summary || '').slice(0, 4000) }
     })
   }
@@ -72,8 +72,8 @@ export const readReferenceRows = async (deps: RouteDeps, actor: AuthorizedAction
     return [...new Set(ids)].flatMap(id => {
       const message = byId.get(id)
       if (!message) return []
-      const row = { id, title: message.subject }
-      return [item ? { ...row, kind: 'email' as const, agentId: sources.agentId, conversationId: message.conversationId,
+      const row = { id, title: message.subject, agentId: sources.agentId }
+      return [item ? { ...row, kind: 'email' as const, conversationId: message.conversationId,
         text: (message.textBody || message.snippet || '').slice(0, 4000) } : row]
     })
   }
