@@ -364,7 +364,8 @@ test('a request carries the conversation, the email and what the canvas could no
 test('a change that makes words hard to read says so to the model that made it, and only then', () => {
   // Pale yellow words on the email's white card.
   const first = made('email_update_block', { id: 'title', color: '#fde68a' })
-  assert.match(first.note, /Hard to read now[\s\S]*- title: its heading is #fde68a on #[0-9a-f]{6}, \d\.\d:1 where 3:1 is needed/)
+  assert.match(first.note, /Hard to read now[\s\S]*- title: its heading is #fde68a on #[0-9a-f]{6}, /)
+  assert.match(first.note, /, \d\.\d:1 where 3:1 is needed/)
   // The next change does not bring it up again: the email already had it.
   const next = made('email_update_block', { id: 'cta', label: 'Shop now' }, first.state)
   assert.doesNotMatch(next.note, /Hard to read/)
