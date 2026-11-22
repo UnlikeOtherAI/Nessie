@@ -2,11 +2,15 @@ import { z } from 'zod'
 
 import { NEWSLETTER_LIMITS } from './newsletter.js'
 import {
-  isNewsletterLinkAddress,
-  newsletterHtmlToMarkup,
-  newsletterMarkupToHtml,
-  newsletterRichTextAlign,
-} from './newsletter-designer-markup.js'
+  AlignSchema,
+  CHANGES,
+  NewsletterAuthoredBlockSchema,
+  StyleArgsSchema,
+  type AuthoredColumns,
+  type AuthoredLeaf,
+  type NewsletterAuthoredBlock,
+} from './newsletter-designer-authored.js'
+import { newsletterHtmlToMarkup, newsletterMarkupToHtml, newsletterRichTextAlign } from './newsletter-designer-markup.js'
 import {
   NewsletterDesignerIntoSchema,
   applyNewsletterDesignerOperation,
@@ -15,13 +19,8 @@ import {
   type NewsletterDesignerState,
 } from './newsletter-designer-operations.js'
 import {
-  NEWSLETTER_ALIGNS,
-  NEWSLETTER_COLUMN_LAYOUTS,
-  NEWSLETTER_DEFAULT_BAND,
-  NEWSLETTER_EMAIL_LIMITS,
-  NEWSLETTER_SIZES,
+  NEWSLETTER_DEFAULT_STYLE,
   NewsletterEmailDocumentSchema,
-  NewsletterEmailStyleSchema,
   newNewsletterBlockId,
   newsletterBlocks,
   newsletterColumnSides,
@@ -34,6 +33,13 @@ import {
 import { findNewsletterBlock } from './newsletter-email-edit.js'
 import { findNewsletterFont, newsletterFonts } from './newsletter-fonts.js'
 
+export {
+  NEWSLETTER_DESIGNER_LINK_RULE,
+  NewsletterAuthoredBlockSchema,
+  type NewsletterAuthoredBlock,
+} from './newsletter-designer-authored.js'
+
+
 /**
  * The newsletter designer's whole vocabulary (docs/standards/newsletter.md →
  * "Agents"): seven tools that edit the email open on the canvas, and what a
@@ -43,96 +49,13 @@ import { findNewsletterFont, newsletterFonts } from './newsletter-fonts.js'
  * the browser applies. Nothing here saves: the builder's own save does.
  */
 
-const AlignSchema = z.enum(NEWSLETTER_ALIGNS)
-const SizeSchema = z.enum(NEWSLETTER_SIZES)
 const BlockRefSchema = z.string().min(1).max(80)
-export const NEWSLETTER_DESIGNER_LINK_RULE = 'A link starts with https://, http://, mailto: or tel:.'
-const LINK_RULE = NEWSLETTER_DESIGNER_LINK_RULE
-const LinkSchema = z.string().trim().max(NEWSLETTER_EMAIL_LIMITS.urlCharacters)
-  .refine((value) => value === '' || isNewsletterLinkAddress(value), LINK_RULE)
-
-/** Each kind's own settings, as a model writes them. The canvas's defaults are the defaults here. */
-const AUTHORED = {
-  Logo: { align: AlignSchema.default('left'), size: SizeSchema.default('md') },
-  Heading: {
-    text: z.string().max(NEWSLETTER_EMAIL_LIMITS.headingCharacters),
-    level: z.enum(['h1', 'h2']).default('h1'),
-    align: AlignSchema.default('left'),
-  },
-  // Markup is shorter than the rich text it becomes; the stored limit is checked on the email.
-  Text: { text: z.string().max(NEWSLETTER_EMAIL_LIMITS.textCharacters), align: AlignSchema.default('left') },
-  Picture: {
-    pictureId: z.string().uuid().nullable().default(null),
-    alt: z.string().max(NEWSLETTER_EMAIL_LIMITS.pictureAltCharacters).default(''),
-    link: LinkSchema.default(''),
-    width: z.enum(['full', 'half']).default('full'),
-    align: AlignSchema.default('center'),
-  },
-  Button: {
-    label: z.string().max(NEWSLETTER_EMAIL_LIMITS.buttonLabelCharacters),
-    url: LinkSchema.default(''),
-    align: AlignSchema.default('center'),
-  },
-  Divider: {},
-  Spacer: { height: SizeSchema.default('md') },
-} as const
-
-const AuthoredLeafSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('Logo'), ...AUTHORED.Logo }).strict(),
-  z.object({ type: z.literal('Heading'), ...AUTHORED.Heading }).strict(),
-  z.object({ type: z.literal('Text'), ...AUTHORED.Text }).strict(),
-  z.object({ type: z.literal('Picture'), ...AUTHORED.Picture }).strict(),
-  z.object({ type: z.literal('Button'), ...AUTHORED.Button }).strict(),
-  z.object({ type: z.literal('Divider'), ...AUTHORED.Divider }).strict(),
-  z.object({ type: z.literal('Spacer'), ...AUTHORED.Spacer }).strict(),
-])
-type AuthoredLeaf = z.infer<typeof AuthoredLeafSchema>
-
-const AuthoredColumnsSchema = z.object({
-  type: z.literal('Columns'),
-  layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS).default('equal'),
-  left: z.array(AuthoredLeafSchema).default([]),
-  middle: z.array(AuthoredLeafSchema).default([]),
-  right: z.array(AuthoredLeafSchema).default([]),
-}).strict()
-type AuthoredColumns = z.infer<typeof AuthoredColumnsSchema>
-
-const BandSchema = NewsletterEmailStyleSchema.shape.backgroundColor
-
-const AuthoredSectionSchema = z.object({
-  type: z.literal('Section'),
-  background: BandSchema.default(NEWSLETTER_DEFAULT_BAND),
-  blocks: z.array(z.union([AuthoredLeafSchema, AuthoredColumnsSchema])).default([]),
-}).strict()
-
-/** A block as the designer writes it: no id, and a Text block's words as markup. */
-export const NewsletterAuthoredBlockSchema = z.union([AuthoredLeafSchema, AuthoredColumnsSchema, AuthoredSectionSchema])
-export type NewsletterAuthoredBlock = z.infer<typeof NewsletterAuthoredBlockSchema>
-
-/** What a change to a block of each kind may name; what a block holds is changed block by block. */
-const CHANGES = {
-  ...Object.fromEntries(Object.entries(AUTHORED).map(([type, shape]) => [
-    type,
-    z.object(Object.fromEntries(Object.entries(shape).map(([key, field]) => [
-      key, (field instanceof z.ZodDefault ? field.removeDefault() : field).optional(),
-    ]))).strict(),
-  ])),
-  Columns: z.object({ layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS).optional() }).strict(),
-  Section: z.object({ background: BandSchema.optional() }).strict(),
-} as Record<NewsletterBlockType, z.AnyZodObject>
 
 const PlaceShape = {
   before: BlockRefSchema.optional(),
   after: BlockRefSchema.optional(),
   into: NewsletterDesignerIntoSchema.optional(),
 }
-
-const StyleArgsSchema = z.object({
-  fontFamily: z.string().trim().min(1).max(100).optional(),
-  accentColor: NewsletterEmailStyleSchema.shape.accentColor.optional(),
-  backgroundColor: NewsletterEmailStyleSchema.shape.backgroundColor.optional(),
-  textColor: NewsletterEmailStyleSchema.shape.textColor.optional(),
-}).strict()
 
 const ARGS = {
   email_set: z.object({ style: StyleArgsSchema.optional(), blocks: z.array(NewsletterAuthoredBlockSchema) }).strict(),
@@ -157,20 +80,22 @@ type ViewBlock = { id: string; type: NewsletterBlockType } & Record<string, unkn
 
 const viewOf = (entry: NewsletterBlock): ViewBlock => {
   if (entry.type === 'Text') {
-    const { html, id } = entry.props
+    const { html, id, ...settings } = entry.props
     const align = newsletterRichTextAlign(html)
-    return { id, type: entry.type, text: newsletterHtmlToMarkup(html), ...(align && align !== 'left' ? { align } : {}) }
+    return {
+      id, type: entry.type, text: newsletterHtmlToMarkup(html), ...(align && align !== 'left' ? { align } : {}), ...settings,
+    }
   }
   if (entry.type === 'Columns') {
-    const { id, layout } = entry.props
+    const { id, left: _left, middle: _middle, middleRight: _middleRight, right: _right, ...settings } = entry.props
     return {
-      id, type: entry.type, layout,
-      ...Object.fromEntries(newsletterColumnSides(layout).map((side) => [side, entry.props[side].map(viewOf)])),
+      id, type: entry.type, ...settings,
+      ...Object.fromEntries(newsletterColumnSides(settings.layout).map((side) => [side, entry.props[side].map(viewOf)])),
     }
   }
   if (entry.type === 'Section') {
-    const { background, blocks, id } = entry.props
-    return { id, type: entry.type, background, blocks: blocks.map(viewOf) }
+    const { blocks, id, ...settings } = entry.props
+    return { id, type: entry.type, ...settings, blocks: blocks.map(viewOf) }
   }
   const { id, ...settings } = entry.props
   return { id, type: entry.type, ...settings }
@@ -183,11 +108,10 @@ export const newsletterDesignerView = (state: NewsletterDesignerState): {
   style: NewsletterEmailStyle
   blocks: ViewBlock[]
 } => {
-  const { accentColor, backgroundColor, fontFamily, textColor } = state.document.root.props
   return {
     subject: state.subject,
     previewText: state.previewText,
-    style: { accentColor, backgroundColor, fontFamily, textColor },
+    style: { ...state.document.root.props },
     blocks: state.document.content.map(viewOf),
   }
 }
@@ -197,6 +121,8 @@ export const newsletterDesignerView = (state: NewsletterDesignerState): {
 export type NewsletterDesignerContext = {
   /** The pictures the designer may place: the team's folder as the request listed it. */
   pictureIds: ReadonlySet<string>
+  /** A caller that has vetted its pictures itself: a template placing a team's own. */
+  anyPicture?: boolean
   /** A new block's id; the contract's own generator unless a test says otherwise. */
   newId?: (type: NewsletterBlockType) => string
 }
@@ -219,11 +145,15 @@ const parse = <Schema extends z.ZodTypeAny>(schema: Schema, value: unknown): z.i
 
 /** A picture the designer names is one it was shown, or one the email already shows. */
 const vetPicture = (pictureId: string | null, state: NewsletterDesignerState, context: NewsletterDesignerContext) => {
-  if (pictureId === null || context.pictureIds.has(pictureId)) return
+  if (pictureId === null || context.anyPicture || context.pictureIds.has(pictureId)) return
   const inEmail = newsletterBlocks(state.document).some((entry) =>
     entry.type === 'Picture' && entry.props.pictureId === pictureId)
   if (!inEmail) throw new Refusal(`"${pictureId}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`)
 }
+
+/** Settings without the ones nobody chose: a stored block leaves those out. */
+const defined = <Settings extends Record<string, unknown>>(settings: Settings): Settings =>
+  Object.fromEntries(Object.entries(settings).filter(([, value]) => value !== undefined)) as Settings
 
 const leafOf = (
   authored: AuthoredLeaf,
@@ -232,27 +162,30 @@ const leafOf = (
 ): NewsletterLeafBlock => {
   const id = (context.newId ?? newNewsletterBlockId)(authored.type)
   if (authored.type === 'Text') {
-    return { type: authored.type, props: { html: newsletterMarkupToHtml(authored.text, authored.align), id } }
+    const { align, text, type, ...settings } = authored
+    return { type, props: { ...defined(settings), html: newsletterMarkupToHtml(text, align), id } }
   }
   if (authored.type === 'Picture') vetPicture(authored.pictureId, state, context)
   const { type, ...settings } = authored
-  return { type, props: { ...settings, id } } as NewsletterLeafBlock
+  return { type, props: { ...defined(settings), id } } as NewsletterLeafBlock
 }
 
 const columnsOf = (
   authored: AuthoredColumns,
   state: NewsletterDesignerState,
   context: NewsletterDesignerContext,
-): NewsletterColumnsBlock => ({
-  type: authored.type,
-  props: {
-    id: (context.newId ?? newNewsletterBlockId)(authored.type),
-    layout: authored.layout,
-    left: authored.left.map((child) => leafOf(child, state, context)),
-    middle: authored.middle.map((child) => leafOf(child, state, context)),
-    right: authored.right.map((child) => leafOf(child, state, context)),
-  },
-})
+): NewsletterColumnsBlock => {
+  const { left, middle, middleRight, right, type, ...settings } = authored
+  const held = (side: readonly AuthoredLeaf[]) => side.map((child) => leafOf(child, state, context))
+  return {
+    type,
+    props: {
+      ...defined(settings),
+      id: (context.newId ?? newNewsletterBlockId)(type),
+      left: held(left), middle: held(middle), middleRight: held(middleRight), right: held(right),
+    },
+  }
+}
 
 const blockOf = (
   authored: NewsletterAuthoredBlock,
@@ -261,15 +194,30 @@ const blockOf = (
 ): NewsletterBlock => {
   if (authored.type === 'Columns') return columnsOf(authored, state, context)
   if (authored.type !== 'Section') return leafOf(authored, state, context)
+  const { blocks, type, ...settings } = authored
   return {
-    type: authored.type,
+    type,
     props: {
-      id: (context.newId ?? newNewsletterBlockId)(authored.type),
-      background: authored.background,
-      blocks: authored.blocks.map((child) =>
+      ...defined(settings),
+      id: (context.newId ?? newNewsletterBlockId)(type),
+      blocks: blocks.map((child) =>
         (child.type === 'Columns' ? columnsOf(child, state, context) : leafOf(child, state, context))),
     },
   }
+}
+
+/**
+ * Blocks written in the designer's form as the email stores them: ids
+ * assigned, a Text block's markup made rich text. A template is written in
+ * this form (`newsletter-template.ts`); its pictures are its caller's to vet.
+ */
+export const newsletterBlocksFromAuthored = (
+  authored: readonly NewsletterAuthoredBlock[],
+  newId?: (type: NewsletterBlockType) => string,
+): NewsletterBlock[] => {
+  const context: NewsletterDesignerContext = { anyPicture: true, pictureIds: new Set(), ...(newId ? { newId } : {}) }
+  const state: NewsletterDesignerState = { document: { content: [], root: { props: NEWSLETTER_DEFAULT_STYLE } }, previewText: '', subject: '' }
+  return authored.map((block) => blockOf(block, state, context))
 }
 
 const placeOf = (args: { before?: string | undefined; after?: string | undefined
@@ -285,16 +233,23 @@ const placeOf = (args: { before?: string | undefined; after?: string | undefined
 }
 
 /** A family by its name however it is cased: the catalogue's own spelling is what the email stores. */
-const styleOf = (args: z.infer<typeof StyleArgsSchema>): Partial<NewsletterEmailStyle> => {
-  const { fontFamily, ...colours } = args
-  const style: Partial<NewsletterEmailStyle> = Object.fromEntries(
-    Object.entries(colours).filter(([, value]) => value !== undefined),
-  )
-  if (fontFamily === undefined) return style
-  const font = findNewsletterFont(fontFamily)
-    ?? newsletterFonts().find((entry) => entry.family.toLowerCase() === fontFamily.toLowerCase())
-  if (!font) throw new Refusal(`"${fontFamily}" is not a Google Fonts family.`)
-  return { ...style, fontFamily: font.family }
+type StylePatch = { [Key in keyof NewsletterEmailStyle]?: NewsletterEmailStyle[Key] | null }
+
+const familyOf = (name: string): string => {
+  const font = findNewsletterFont(name)
+    ?? newsletterFonts().find((entry) => entry.family.toLowerCase() === name.toLowerCase())
+  if (!font) throw new Refusal(`"${name}" is not a Google Fonts family.`)
+  return font.family
+}
+
+const styleOf = (args: z.infer<typeof StyleArgsSchema>): StylePatch => {
+  const { fontFamily, headingFontFamily, ...rest } = args
+  const style: StylePatch = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined))
+  if (fontFamily !== undefined) style.fontFamily = familyOf(fontFamily)
+  if (headingFontFamily !== undefined) {
+    style.headingFontFamily = headingFontFamily === null ? null : familyOf(headingFontFamily)
+  }
+  return style
 }
 
 const TEXT_ALIGN = /<p\b[^>]*>/gi
@@ -318,11 +273,13 @@ const changesOf = (
   if (Object.keys(changes).length === 0) throw new Refusal('Name at least one setting to change.')
   if (entry.type === 'Picture' && typeof changes['pictureId'] === 'string') vetPicture(changes['pictureId'], state, context)
   if (entry.type !== 'Text') return { id, props: changes }
-  const align = AlignSchema.optional().parse(changes['align']) ?? newsletterRichTextAlign(entry.props.html) ?? 'left'
-  const html = typeof changes['text'] === 'string'
-    ? newsletterMarkupToHtml(changes['text'], align)
+  const { align: at, text, ...settings } = changes
+  if (at === undefined && text === undefined) return { id, props: settings }
+  const align = AlignSchema.optional().parse(at) ?? newsletterRichTextAlign(entry.props.html) ?? 'left'
+  const html = typeof text === 'string'
+    ? newsletterMarkupToHtml(text, align)
     : entry.props.html.replace(TEXT_ALIGN, align === 'left' ? '<p>' : `<p style="text-align: ${align}">`)
-  return { id, props: { html } }
+  return { id, props: { ...settings, html } }
 }
 
 const idsOf = (blocks: readonly NewsletterBlock[]): string =>
@@ -367,7 +324,7 @@ const resolve = (
       return { operation: { op: 'remove', id: parse(ARGS.email_remove_block, args).id }, note: 'Removed.' }
     case 'email_set_style': {
       const style = styleOf(parse(ARGS.email_set_style, args))
-      if (Object.keys(style).length === 0) throw new Refusal('Name the font or a colour to change.')
+      if (Object.keys(style).length === 0) throw new Refusal('Name the font, a colour or the button shape to change.')
       return { operation: { op: 'style', style }, note: 'The style is changed.' }
     }
     case 'email_set_subject': {

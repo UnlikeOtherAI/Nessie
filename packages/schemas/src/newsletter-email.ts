@@ -222,7 +222,7 @@ export type NewsletterSocialLink = z.infer<typeof SocialLinkSchema>
 const SocialBlockSchema = block('Social', {
   align: AlignSchema,
   links: z.array(SocialLinkSchema).max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
-  shape: z.enum(NEWSLETTER_SOCIAL_SHAPES).optional(),
+  iconShape: z.enum(NEWSLETTER_SOCIAL_SHAPES).optional(),
   size: SizeSchema.optional(),
   tone: z.enum(NEWSLETTER_SOCIAL_TONES).optional(),
 })

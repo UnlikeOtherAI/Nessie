@@ -53,15 +53,20 @@ const MetaShape = {
   subject: z.string().max(NEWSLETTER_LIMITS.subjectCharacters).optional(),
 }
 
+/** The style's settings that change; one of its optional settings named `null` is no longer chosen. */
+const StylePatchSchema = NewsletterEmailStyleSchema.partial().extend({
+  buttonShape: NewsletterEmailStyleSchema.shape.buttonShape.nullable(),
+  cardColor: NewsletterEmailStyleSchema.shape.cardColor.nullable(),
+  headingFontFamily: NewsletterEmailStyleSchema.shape.headingFontFamily.nullable(),
+})
+
 export const NewsletterDesignerOperationSchema = z.discriminatedUnion('op', [
-  z.object({
-    op: z.literal('set'), content: z.array(NewsletterBlockSchema), style: NewsletterEmailStyleSchema.partial().optional(),
-  }).strict(),
+  z.object({ op: z.literal('set'), content: z.array(NewsletterBlockSchema), style: StylePatchSchema.optional() }).strict(),
   z.object({ op: z.literal('insert'), block: NewsletterBlockSchema, place: NewsletterDesignerPlaceSchema }).strict(),
   z.object({ op: z.literal('update'), id: BlockRefSchema, props: z.record(z.unknown()) }).strict(),
   z.object({ op: z.literal('move'), id: BlockRefSchema, place: NewsletterDesignerPlaceSchema }).strict(),
   z.object({ op: z.literal('remove'), id: BlockRefSchema }).strict(),
-  z.object({ op: z.literal('style'), style: NewsletterEmailStyleSchema.partial() }).strict(),
+  z.object({ op: z.literal('style'), style: StylePatchSchema }).strict(),
   z.object({ op: z.literal('meta'), ...MetaShape }).strict(),
 ])
 export type NewsletterDesignerOperation = z.infer<typeof NewsletterDesignerOperationSchema>
@@ -115,10 +120,7 @@ const edit = (
   operation: Exclude<NewsletterDesignerOperation, { op: 'meta' }>,
 ): NewsletterEmailDocument | string => {
   switch (operation.op) {
-    case 'set': return {
-      content: operation.content,
-      root: { props: { ...document.root.props, ...operation.style } },
-    }
+    case 'set': return updateNewsletterStyle({ ...document, content: operation.content }, operation.style ?? {})
     case 'style': return updateNewsletterStyle(document, operation.style)
     case 'remove': return findNewsletterBlock(document, operation.id)
       ? removeNewsletterBlock(document, operation.id)
