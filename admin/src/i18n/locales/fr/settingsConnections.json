@@ -964,7 +964,8 @@
     "openChannel": "Ouvrir le canal de l’équipe",
     "sendInProgress": "Un message est en cours d’envoi. Réessayez de partager cette boîte mail une fois l’envoi terminé.",
     "membershipRequired": "Vous devez être membre de cette équipe pour partager une boîte mail.",
-    "title": "Partager {{address}} avec {{team}} ?"
+    "title": "Partager {{address}} avec {{team}} ?",
+    "oneWay": "Vous ne pourrez plus le rendre personnel."
   },
   "mailboxTransfer": {
     "googleConsequence": "{{name}} doit se connecter à cette adresse Gmail sous 24 heures. Vous conservez votre accès jusque-là. À l’acceptation, votre connexion Google, y compris Agenda et Drive, prendra fin. Seuls les e-mails seront transférés. Les autorisations des agents et les envois en attente seront annulés.",

@@ -40,8 +40,8 @@ const ChannelCard = ({ action, badge, body, marks, note, testId, title }: {
     <div className="flex items-center gap-2">
       <span className="flex items-center gap-1">{marks}</span>
       <span className="text-sm font-semibold text-[color:var(--tx)]">{title}</span>
-      {badge ? <span className="comms-audience-pill ml-auto">{badge}</span> : null}
     </div>
+    {badge ? <span className="comms-audience-pill self-start">{badge}</span> : null}
     {body && <p className="flex-1 text-sm text-[color:var(--tx2)]">{body}</p>}
     {note ? <p className="text-xs text-[color:var(--tx3)]">{note}</p> : null}
     {action ? <div className="flex items-center gap-2">{action}</div> : null}
@@ -115,7 +115,8 @@ export const AddChannelDialog = ({
   const title = smsOpen ? 'accounts.add.sms' : whatsAppOpen ? 'accounts.add.whatsapp'
     : emailStep ? 'accounts.add.mailbox' : 'accounts.add.title'
   return (
-    <Dialog description={t('accounts.add.lead')} onClose={close} open={open} size="lg" title={t(title)}>
+    <Dialog description={title === 'accounts.add.title' && !webOpen ? t('accounts.add.lead') : undefined}
+      onClose={close} open={open} size="lg" title={t(title)}>
       {smsOpen && team ? <SmsConnectForm team={team.name} onBack={() => setSmsOpen(false)} onConnected={openChannel} />
         : whatsAppOpen && team ? (
           <WhatsAppConnectForm team={team.name} onBack={() => setWhatsAppOpen(false)} onConnected={openChannel} />

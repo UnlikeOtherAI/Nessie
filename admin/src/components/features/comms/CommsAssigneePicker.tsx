@@ -94,7 +94,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       <span className="comms-compact-button pointer-events-none min-w-0" data-testid="reader-only-you"
         title={t('audience.personalHint')}>
         <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
-        <span className="comms-assignee-name truncate">{t('audience.onlyYou')}</span>
+        <span className="truncate">{t('audience.onlyYou')}</span>
       </span>
     )
   }

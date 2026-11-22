@@ -92,7 +92,7 @@ export const ShareMailbox = ({ source }: { source: PrivateMailSource }) => {
           : checked.endpointId ? <p>{t('mailShare.alreadyShared', { address: checked.address, team })}</p>
             : <>
               <p>{t('mailShare.audience', { address: checked.address, team })}</p>
-              <p>{t('mailShare.retention')}</p>
+              <p>{t('mailShare.retention')} {t('mailShare.oneWay')}</p>
               {source.kind === 'gmail' && <p>{t('mailShare.googleScope')}</p>}
               {pending && !pending.verified && <p role="status">{t('mailShare.sent', { address: checked.address })}</p>}
               {needsPassword && <label className="grid gap-1">{t('mailShare.password')}

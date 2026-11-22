@@ -964,7 +964,8 @@
     "openChannel": "Open team channel",
     "sendInProgress": "This mailbox is sending a message. Try sharing again when the send has finished.",
     "membershipRequired": "You need to be a current member of this team to share a mailbox.",
-    "title": "Share {{address}} with {{team}}?"
+    "title": "Share {{address}} with {{team}}?",
+    "oneWay": "You can’t make it personal again."
   },
   "mailboxTransfer": {
     "googleConsequence": "{{name}} must sign in to this Gmail address within 24 hours. Until then you keep access. On acceptance, your Google connection closes, including Calendar and Drive. Only mail transfers. Agent permissions and pending sends end.",

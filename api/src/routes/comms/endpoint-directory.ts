@@ -14,8 +14,9 @@ export const registerCommsEndpointDirectoryRoutes = (app: FastifyInstance, deps:
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(paramsSchema, request.params, reply, 'params')
     if (!params) return reply
+    // A personal channel shared with the team is listed once, as the team channel it became.
     const endpoint = await deps.prisma.commsEndpoint.findFirst({ where: {
-      ...await visibleCommsEndpointWhere(deps.prisma, actor), id: params.id,
+      ...await visibleCommsEndpointWhere(deps.prisma, actor), id: params.id, promotedToEndpointId: null,
     }, include: commsEndpointRecordInclude(actor.actor.actorId) })
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
     return createApiResponse(CommsEndpointSchema.parse(commsEndpointRecord(endpoint, { isAdmin: isAdminActor(actor) })))

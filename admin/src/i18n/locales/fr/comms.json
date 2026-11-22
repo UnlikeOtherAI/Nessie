@@ -5,7 +5,8 @@
     "action": "Partager avec {{team}}",
     "consequence": "Toute l’équipe {{team}} pourra lire les échanges WhatsApp passés et futurs du {{number}}, voir les contacts et les fichiers et répondre. L’historique partagé restera accessible à l’équipe.",
     "private": "Vos notes privées, brouillons et demandes d’approbation antérieurs restent privés.",
-    "sending": "Une réponse attend la confirmation de livraison. Réessayez après la mise à jour de son statut."
+    "sending": "Une réponse attend la confirmation de livraison. Réessayez après la mise à jour de son statut.",
+    "oneWay": "Vous ne pourrez plus le rendre personnel."
   },
   "smsChannel": {
     "choose": "Choisissez un numéro",

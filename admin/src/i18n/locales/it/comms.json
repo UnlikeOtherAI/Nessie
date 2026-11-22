@@ -5,7 +5,8 @@
     "action": "Condividi con {{team}}",
     "consequence": "Tutti in {{team}} potranno leggere i messaggi WhatsApp passati e futuri di {{number}}, vedere i contatti e i file e rispondere. La cronologia condivisa resterà al team.",
     "private": "Le tue note private, le bozze e le richieste di approvazione precedenti resteranno private.",
-    "sending": "Una risposta è in attesa di conferma di consegna. Riprova quando il suo stato sarà aggiornato."
+    "sending": "Una risposta è in attesa di conferma di consegna. Riprova quando il suo stato sarà aggiornato.",
+    "oneWay": "Non potrai più renderlo personale."
   },
   "smsChannel": {
     "choose": "Scegli un numero",

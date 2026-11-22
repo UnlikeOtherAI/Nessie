@@ -45,9 +45,9 @@ export const SharePhoneChannel = ({ source }: { source: Source }) => {
     <Dialog open={open} title={t('audience.shareTitle', { address: source.address, team: team.name })}
       onClose={() => { if (!busy) setOpen(false) }}>
       <p>{t(source.provider === 'sms' ? 'phoneShare.sms' : 'phoneShare.consequence', { number: source.address, team: team.name })}</p>
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('phoneShare.private')}</p>
+      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('phoneShare.private')} {t('phoneShare.oneWay')}</p>
       {error && <p role="alert">{error}</p>}
-      <FormActions>
+      <FormActions className="mt-5">
         <button type="button" className="admin-button admin-button-secondary" disabled={busy}
           onClick={() => setOpen(false)}>{t('audience.cancel')}</button>
         <button type="button" className="admin-button admin-button-primary" disabled={busy}

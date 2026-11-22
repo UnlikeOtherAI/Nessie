@@ -8,6 +8,7 @@ import { WebsiteChannelRows, useWebsiteChannels } from '../../components/feature
 import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
+import { useSessionTeam } from '../../facades/projects/hooks'
 import { EndpointHealthLabel } from './ChannelIncomingSection'
 
 const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
@@ -45,8 +46,15 @@ export const ChannelList = ({ onAdd, selectedId, wide = false }: {
   wide?: boolean
 }) => {
   const { t } = useTranslation('comms')
+  const team = useSessionTeam()
   const endpoints = useCommsEndpoints()
   const rows = endpoints.data?.endpoints ?? []
+  // A number named after itself says who reads it instead of repeating itself.
+  const subtitle = (endpoint: CommsEndpoint) => endpoint.address && endpoint.address !== endpoint.label
+    ? endpoint.address
+    : endpoint.audience === 'personal' ? t('audience.onlyYou')
+      : endpoint.audience === 'team' && team ? t('audience.sharedWithTeam', { team: team.name })
+        : endpoint.address || (isWebsiteChatProvider(endpoint.provider) ? t('accounts.webNoSite') : '')
   const websites = useWebsiteChannels()
   return (
     <aside className={`min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] ${wide ? '' : 'md:w-[280px] md:shrink-0'}`}>
@@ -80,9 +88,7 @@ export const ChannelList = ({ onAdd, selectedId, wide = false }: {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{endpoint.label}</div>
-                <div className="truncate text-xs text-[color:var(--tx3)]">
-                  {endpoint.address || (isWebsiteChatProvider(endpoint.provider) ? t('accounts.webNoSite') : '')}
-                </div>
+                <div className="truncate text-xs text-[color:var(--tx3)]">{subtitle(endpoint)}</div>
                 <ChannelStateLine endpoint={endpoint} />
                 <EndpointHealthLabel endpoint={endpoint} />
               </div>
