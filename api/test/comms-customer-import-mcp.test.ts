@@ -51,6 +51,16 @@ dbTest('paired MCP stages and imports five people, replays one write and reads b
   assert.equal((await run('prepare', { importId: saved.id })).selection?.headerRow, 1)
   assert.equal((await run('cancel', { importId: saved.id })).state, 'cancelled')
 
+  const uploadSource = { kind: 'upload', filename: 'Contacts.csv',
+    contentBase64: Buffer.from('Name,Email\nSample person,sample@example.test\n').toString('base64') }
+  assert.equal((await run<{ code: string }>('create', { destinationConfirmed: true,
+    source: { ...uploadSource, contentBase64: '!!!' } })).code, 'INVALID_SOURCE')
+  const uploaded = await run('create', { destinationConfirmed: true, source: uploadSource })
+  assert.equal(uploaded.source.kind, 'upload')
+  const uploadPreview = await run('prepare', { importId: uploaded.id })
+  assert.equal(uploadPreview.selection?.headerRow, 1)
+  assert.equal((await run('cancel', { importId: uploaded.id })).state, 'cancelled')
+
   const batch = await run('create', { destinationConfirmed: true,
     source: { kind: 'text', text: people.map(person => `${person.firstName} ${person.email}`).join('\n') } })
   assert.equal(batch.state, 'source', JSON.stringify(batch))

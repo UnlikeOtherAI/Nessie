@@ -628,6 +628,7 @@ The same selected-team services back those screens and the following
 | --- | --- | --- |
 | `campaign_list`, `campaign_get` | `clients_read` | List campaigns and read a campaign’s email, designer view and content revision |
 | `campaign_create`, `campaign_update`, `campaign_delete` | `clients_write` | Start a draft, change campaign fields including its follow-up agent, and delete a draft |
+| `campaign_duplicate` | `clients_write` | Copy a campaign into a new draft with its email, subject, preview text, from name, list and sender |
 | `pictures_list` | `clients_read` | List the available pictures in the team’s Documents folder |
 | `content_set` | `clients_write` | Write the full email from designer blocks without ids, at the last read `baseRevision` |
 | `senders_list`, `agents_list`, `templates_list` | `clients_read` | Discover eligible mailboxes, follow-up agents and saved designs |
@@ -645,6 +646,10 @@ The same selected-team services back those screens and the following
 | `subscriber_alerts_update` | `clients_write` | Set your own subscriber alert preference |
 | `record_get` | `clients_read` | Read a CRM record’s marketing consent, suppressions and recent campaigns |
 | `record_consent_set`, `suppression_remove` | `clients_write` | Record marketing consent and remove a suppression entry |
+
+Read the configured pictures folder with `settings_get`. Upload a picture
+there with `nessie_doc_file_create` (`documents_write`), then use its
+`pictures_list` id in a Picture block.
 
 Resolve and review the audience as the sender before sending or scheduling.
 The same sender access, audience freshness, consent, funding and authorization

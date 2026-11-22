@@ -1,5 +1,6 @@
 import {
   ContactFormSubmissionQuerySchema,
+  NewsletterDuplicateSchema,
   NewsletterCampaignUpdateSchema,
   NewsletterRecipientQuerySchema,
   newsletterDesignerView,
@@ -16,7 +17,9 @@ import { z } from 'zod'
 
 import { listSubmissions, markSubmissionRead, readSubmission } from '../../services/comms/contact-forms/service.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
-import { createCampaign, deleteCampaign, updateCampaign } from '../../services/comms/newsletter/service.js'
+import {
+  createCampaign, deleteCampaign, duplicateCampaign, updateCampaign,
+} from '../../services/comms/newsletter/service.js'
 import { NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -91,6 +94,17 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
           start,
         }))
     },
+  },
+  {
+    name: 'nessie_newsletter_campaign_duplicate',
+    title: 'Duplicate a newsletter campaign',
+    description: 'Make a draft copy of a campaign, including the email, subject, preview text, from name, contact list '
+      + 'and sender. Get the campaign id from nessie_newsletter_campaign_list and give the copy a name.',
+    effect: 'write',
+    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterDuplicateSchema.shape },
+    run: (context, { campaignId, ...input }) => withNewsletter(context, 'clients_write', (scope) =>
+      duplicateCampaign(context.prisma, context.actorContext, scope, campaignId as string,
+        NewsletterDuplicateSchema.parse(input).name)),
   },
   {
     description:

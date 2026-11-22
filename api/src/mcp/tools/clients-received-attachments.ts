@@ -3,17 +3,22 @@ import { DIRECT_DOCUMENT_READ_MAX_BYTES } from '@nessie/schemas'
 import { documentReadKind, readLocalAttachmentContent } from '@nessie/worker/attachment-content'
 import { z } from 'zod'
 
+import { readStreamCapped } from '../../lib/markdown.js'
 import { requireScope } from '../scopes.js'
-import type { McpToolDefinition } from '../tool-context.js'
+import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
 
 const notFound = { code: 'ATTACHMENT_NOT_FOUND', error: 'Received attachment not found.' }
+const imageMimes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp'])
+const maxImageBytes = 2 * 1024 * 1024
+const imageTooLarge = { code: 'ATTACHMENT_TOO_LARGE', error: 'Images over 2 MiB can be opened in the Inbox.' }
 
 export const clientsReceivedAttachmentTools = (): McpToolDefinition[] => [{
   name: 'nessie_clients_attachment_read',
   title: 'Read a received customer attachment',
   description: 'Read a received attachment by id from nessie_clients_conversation_get. '
     + 'Returns bounded text for text and Office files, or the first pages of a PDF with a text layer. '
-    + 'Continue text or Office files with the returned character offset. Images and other files return metadata.',
+    + 'Continue text or Office files with the returned character offset. PNG, JPEG, GIF and WebP up to 2 MiB '
+    + 'return image content with metadata. Other binary files return metadata.',
   effect: 'read',
   inputSchema: {
     attachmentId: z.string().uuid(),
@@ -46,18 +51,26 @@ export const clientsReceivedAttachmentTools = (): McpToolDefinition[] => [{
     if (!receivedMessage) return notFound
     const { id, filename, mime, kind, sizeBytes } = attachment
     const metadata = { id, filename, mime, kind, sizeBytes: sizeBytes.toString() }
+    const imageMime = mime.split(';', 1)[0]!.trim().toLowerCase()
+    const isImage = imageMimes.has(imageMime)
     const reader = documentReadKind(filename, mime)
-    if (reader === 'binary') return metadata
-    if (reader !== 'text' && sizeBytes > DIRECT_DOCUMENT_READ_MAX_BYTES) {
+    if (isImage && sizeBytes > maxImageBytes) return imageTooLarge
+    if (!isImage && reader === 'binary') return metadata
+    if (!isImage && reader !== 'text' && sizeBytes > DIRECT_DOCUMENT_READ_MAX_BYTES) {
       return { code: 'ATTACHMENT_TOO_LARGE', error: 'This attachment is too large to extract. Open it in the Inbox.' }
     }
-    if (reader === 'pdf' && input.offset !== undefined && input.offset !== 0) {
+    if (!isImage && reader === 'pdf' && input.offset !== undefined && input.offset !== 0) {
       return { code: 'INVALID_OFFSET', error: 'PDF reads start at the first page.' }
     }
     if (!fileService) return { code: 'STORAGE_UNAVAILABLE', error: 'File storage is unavailable.' }
     try {
       const opened = await fileService.openStream(id, organizationId)
       if (!opened) return { code: 'ATTACHMENT_UNAVAILABLE', error: 'The stored file is unavailable.' }
+      if (isImage) {
+        const bytes = await readStreamCapped(opened.stream, maxImageBytes)
+        if (!bytes) return imageTooLarge
+        return new McpImageResult(metadata, { type: 'image', data: bytes.toString('base64'), mimeType: imageMime })
+      }
       const lines = await readLocalAttachmentContent(opened.stream, attachment, {
         offset: input.offset, limit: input.limit,
       })
