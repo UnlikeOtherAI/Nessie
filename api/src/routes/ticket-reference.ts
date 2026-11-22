@@ -10,14 +10,19 @@ export class TicketReferenceUnavailable extends Error {}
 /** A receipt names ticket IDs only. Both the source audience and the sender's live ticket grants must permit them. */
 export const admitTicketReference = async (deps: RouteDeps, actor: AuthorizedActionContext, input: {
   intent: TicketReferenceIntent; channelId: string; threadId: string; rootMessageId?: string
+  work?: { agentId: string; wakes: boolean; projectId: string }
 }): Promise<{ intent: TicketReferenceIntent; target: AgentMention }> => {
   const { intent } = input
   const { organizationId, teamId } = actor.tenant
   if (!teamId) throw new TicketReferenceUnavailable()
   const source = await findInvestigationSource(deps.prisma, {
     messageId: intent.messageId, threadId: input.threadId, channelId: input.channelId, organizationId, teamId,
+    ...(input.work ? { work: { ...input.work, ownerUserId: actor.actor.actorId } } : {}),
   })
   if (!source?.agentId || source.role !== 'assistant' || input.rootMessageId !== (source.rootMessageId ?? source.id)) {
+    throw new TicketReferenceUnavailable()
+  }
+  if (input.work && (!input.work.wakes || source.agentId !== input.work.agentId || source.onBehalfOfUserId)) {
     throw new TicketReferenceUnavailable()
   }
   if (source.basisScopes.length && !await canUserReadDisclosureBasis(deps.prisma, {

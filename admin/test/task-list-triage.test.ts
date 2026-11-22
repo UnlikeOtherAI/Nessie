@@ -31,9 +31,11 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
   type SentMessage = { clientMessageId: string; content: string; rootMessageId: string;
     ticketReference: { action: string; messageId: string; taskIds: string[] } }
   const messages: SentMessage[] = []
+  let workGate: { viewerCanPost: boolean; messageOutcome: string } | null = null
   const client = {
     get: async (path: string) => {
       if (path === '/api/projects') return []
+      if (path === `/api/threads/${threadId}/ticket-work`) return workGate
       assert.ok(path.startsWith('/api/tasks?ids='))
       const ids = new URL(path, dom.window.location.origin).searchParams.get('ids')!.split(',')
       return rows.filter(row => ids.includes(row.id)).map(row => ({ ...row }))
@@ -112,6 +114,13 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
     assert.deepEqual(messages[2]!.ticketReference, { action: 'explain', messageId, taskIds: [other.id] })
     assert.equal(messages[2]!.rootMessageId, messageId)
     assert.equal(messages[2]!.content, `Why does ticket ${other.id} have this priority?`)
+    workGate = { viewerCanPost: true, messageOutcome: 'work_ended' }
+    await act(async () => { await qc.invalidateQueries() })
+    await waitFor(() => !button('Explain priority'))
+    assert.equal(button('Send shortlist'), undefined)
+    assert.ok(container.querySelector('select[aria-label="Priority for Review invoice"]'))
+    assert.ok(container.querySelector('input[aria-label="Shortlist Review invoice"]'))
+    assert.ok(container.querySelector('[data-kanban-card]'))
     await render(2, true)
     await waitFor(() => !!container.querySelector('[data-kanban-card]'))
     assert.equal(button('Explain priority'), undefined)

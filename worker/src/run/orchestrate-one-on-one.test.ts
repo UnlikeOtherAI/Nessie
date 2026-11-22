@@ -228,6 +228,18 @@ test('a ticket question in a DM gets its threaded reply without interpreting the
   assert.deepEqual(fixture.runs, [{ replyPlacement: 'thread' }])
 })
 
+test('an ordinary wake queued for a ticket-work reference cannot start a sender-authorized run', async () => {
+  const fixture = roomFixture({
+    channel: { type: 'standard', memberCount: 3 }, threadMetadata: { taskId: E2, triggerId: TRIGGER_ID },
+    ticketReply: { rootMessageId: E1, metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+      ticketReference: { action: 'send', messageId: E1, taskIds: [E2] } } },
+  })
+  const job: OrchestrateDecideJobPayload = payload('My shortlist')
+  await executeOrchestrateDecideJob(fixture.deps, { ...job, agentMentions: [{ type: 'agent', agentId: parseAgentId(AGENT_ID) }] })
+  assert.deepEqual(fixture.modelCalls, [])
+  assert.deepEqual(fixture.runs, [])
+})
+
 test('a card press wakes the card’s agent without asking Jev or the model', async () => {
   // Jev would only react to "Allow" — which would leave the agent that asked waiting.
   const judge = jev({ response: ['acknowledge', 0.99], engagement: ['none', 0.99] })
