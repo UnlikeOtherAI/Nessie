@@ -3,6 +3,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
 import { ChannelDecisionPolicyError } from '@nessie/team-admin'
+import { prepareNarrativeReader, resumeRunWithNarrativeAdmission } from '@nessie/worker/checkpoint-admission'
 
 import { canUserReadRunBasis } from './run-disclosure.js'
 import { resolveRunReplayContext } from './run-policy-replay.js'
@@ -15,7 +16,6 @@ import {
 import {
   ResumeNotEntitled,
   ResumeRollback,
-  resumeSuspendedRun,
 } from '@nessie/team-admin'
 
 // Why a terminal run cannot be continued. All three map to the single
@@ -112,8 +112,11 @@ export const continueRun = async (
     const ownerGrant = await prepareRunOwnerGrant(prisma, {
       organizationId: input.organizationId, runId: run.id,
     }, input.humanAuthority)
+    const reader = await prepareNarrativeReader(prisma, { id: run.id }, {
+      actor: replay.actorContext, admission: input.humanAuthority,
+    })
     const resumed = await prisma.$transaction((tx) =>
-      resumeSuspendedRun(tx, {
+      resumeRunWithNarrativeAdmission(tx, {
         ownerGrant,
         // Read outside the claim transaction on purpose: run basis scopes are
         // written by the run that produced them, never by this one, so there
@@ -138,7 +141,7 @@ export const continueRun = async (
         // so there is no parked status to claim.
         suspendedStatus: null,
         triggerMessageId,
-      }))
+      }, reader))
     return {
       kind: 'continued',
       runId: resumed.runId,
@@ -154,9 +157,7 @@ export const continueRun = async (
     if (error instanceof ResumeRollback) {
       if (error.reason === 'busy') return { kind: 'busy' }
       if (error.reason === 'already_resumed') return { kind: 'checkpoint_consumed' }
-      // `invalid_resume_state` here means the trigger message vanished between
-      // the load and the claim; `run_not_waiting` cannot occur with a null
-      // `suspendedStatus`.
+      // The original trigger or selected evidence is unavailable.
       return { kind: 'not_continuable', detail: 'input_unavailable', status: run.status }
     }
     throw error
