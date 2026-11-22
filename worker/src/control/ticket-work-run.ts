@@ -64,10 +64,11 @@ type PendingKickoff = { messageId: string; metadata: Prisma.JsonValue }
 /** The kickoff still pending for this record in its thread, if there is one. */
 export const findPendingKickoff = async (
   tx: Prisma.TransactionClient,
-  input: { agentId: string; threadId: string; workId: string },
+  input: { agentId: string; threadId: string; workId: string; replyRootMessageId?: string },
 ): Promise<PendingKickoff | null> => {
   const pendings = await tx.runThreadPendingMessage.findMany({
-    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null },
+    where: { agentId: input.agentId, threadId: input.threadId, principalUserId: null,
+      message: { rootMessageId: input.replyRootMessageId ?? null } },
     orderBy: { seq: 'asc' },
     select: { messageId: true, actorContext: true, message: { select: { metadata: true } } },
   })
@@ -200,7 +201,9 @@ export const queueTicketWorkRun = async (
       ...(privateAgent?.visibility === 'private' ? [{ scopeType: 'agent' as const, scopeId: trigger.agentId }] : [])],
   })
 
-  const pending = await findPendingKickoff(tx, { agentId: trigger.agentId, threadId: work.threadId, workId: work.id })
+  // A reply to one list cannot fold into a kickoff that will answer a different root.
+  const replyRootMessageId = input.event.replyRootMessageId
+  const pending = await findPendingKickoff(tx, { agentId: trigger.agentId, threadId: work.threadId, workId: work.id, replyRootMessageId })
   if (pending) {
     const events = [...kickoffEvents(pending.metadata), kickoffEvent(input.event)]
     const facts = await loadTicketWorkKickoffFacts(tx, { workId: work.id, wakeNumber: record.wakeCount, trigger })
@@ -231,6 +234,7 @@ export const queueTicketWorkRun = async (
   const kickoff = await tx.message.create({
     data: {
       threadId: work.threadId,
+      ...(replyRootMessageId ? { rootMessageId: replyRootMessageId } : {}),
       role: 'system',
       content,
       metadata: {

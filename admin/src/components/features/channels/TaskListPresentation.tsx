@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { readTaskListPresentation, TASK_LIST_PRESENTATION_PAGE_SIZE as PAGE_SIZE } from '@nessie/schemas'
 import { type TaskRecord, useListedTasks } from '../../../facades/tasks/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
+import { useTicketWorkThreadGate } from '../../../facades/ticket-work/hooks'
 import { scopedContentStorageKey } from '../../../lib/team-content-context'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { SkeletonBlock } from '../../primitives/Skeleton'
@@ -44,6 +45,8 @@ const TicketList = ({ taskIds, storageKey, place }: {
   const sourcePage = Math.min(requestedPage, Math.ceil(taskIds.length / PAGE_SIZE) - 1)
   const ids = comparing ? taskIds : taskIds.slice(sourcePage * PAGE_SIZE, (sourcePage + 1) * PAGE_SIZE)
   const query = useListedTasks(ids)
+  const gate = useTicketWorkThreadGate(place.threadId, Boolean(place.messageId && !place.readOnly && !place.projectedReceipt))
+  const canSendReference = gate.isSuccess && (gate.data === null || gate.data.viewerCanPost && gate.data.messageOutcome === 'wakes')
   const { data: projects = [] } = useProjects()
   const byId = new Map<string, TaskRecord>((query.data ?? []).map(task => [task.id, task]))
   const records = ids.flatMap(id => byId.get(id) ?? [])
@@ -64,6 +67,7 @@ const TicketList = ({ taskIds, storageKey, place }: {
     } catch { /* Keep this session's selection. */ }
   }
   const refresh = () => { void query.refetch() }
+  const refreshReference = () => { refresh(); void gate.refetch() }
   return <ChatCardShell className="grid grid-cols-1 gap-2" testId="task-list-card">
     <div className="flex flex-wrap items-center gap-2 px-1">
       <strong className="min-w-0 truncate text-sm">{projectName ?? t('taskList.title')}</strong>
@@ -107,14 +111,14 @@ const TicketList = ({ taskIds, storageKey, place }: {
             {task.viewerCanSetPriority && !place.projectedReceipt
               ? <TicketPriorityControl task={task} refresh={refresh} />
               : <span className="text-xs">{project('taskDialog.priority.named', { priority: project(`taskDialog.priority.${task.priority}`) })}</span>}
-            <TicketReferenceAction action="explain" tasks={[task]} place={place} refresh={refresh} />
+            {canSendReference && <TicketReferenceAction action="explain" tasks={[task]} place={place} refresh={refreshReference} />}
           </div>}
         </li>)}
       </ul>
       {comparing && selected.length > 0 && <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs">{t('ticketTriage.selected', { count: selected.length })}</span>
-        <TicketReferenceAction action="send" tasks={selected} place={place} refresh={refresh} />
-        {selected.length > 1 && <TicketReferenceAction action="compare" tasks={selected} place={place} refresh={refresh} />}
+        {canSendReference && <TicketReferenceAction action="send" tasks={selected} place={place} refresh={refreshReference} />}
+        {canSendReference && selected.length > 1 && <TicketReferenceAction action="compare" tasks={selected} place={place} refresh={refreshReference} />}
       </div>}
     </>}
     {hidden > 0 && <p className="text-xs">{t('taskList.hidden', { count: hidden })}</p>}

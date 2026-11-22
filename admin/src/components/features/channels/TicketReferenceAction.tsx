@@ -49,7 +49,8 @@ export const TicketReferenceAction = ({ action, tasks, place, refresh }: {
       })
       setReceipt(selection)
     } catch (error) {
-      if (error instanceof ApiClientError && error.code === 'TICKET_REFERENCE_UNAVAILABLE') refresh()
+      if (error instanceof ApiClientError && (error.code === 'TICKET_REFERENCE_UNAVAILABLE'
+        || error.code === 'TICKET_WORK_THREAD_READ_ONLY')) refresh()
       setFailed(true)
     } finally {
       busy.current = false

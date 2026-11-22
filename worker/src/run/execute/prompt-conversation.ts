@@ -1,7 +1,8 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { WorkerPersonReader } from '../person-displays.js'
 import { investigationNote } from './investigation-note.js'
-import { readTicketReference, readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { ticketReferenceNote } from '../ticket-reference.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
@@ -38,9 +39,7 @@ const emailRequestNote = (metadata: unknown, cardNote?: string | null) => {
 }
 
 const authoringRequestNote = (metadata: unknown, content: string, noteBefore?: string | null) => {
-  const reference = readTicketReference(metadata)
-  const ticketNote = reference && !reference.taskIds.every(id => content.includes(id))
-    ? `Ticket selection (${reference.action}): ${reference.taskIds.join(', ')}` : null
+  const ticketNote = ticketReferenceNote(metadata, content)
   const cardNote = channelWebhookNote(metadata, [noteBefore, ticketNote].filter(Boolean).join('\n'))
   const email = { ...(cardNote ? { cardNote } : {}), ...emailRequestNote(metadata, cardNote) }
   const wireframe = WireframeAuthoringContextSchema.safeParse(

@@ -10,6 +10,7 @@ import {
   detectSecrets,
   readInvestigation,
   readTicketReference,
+  ticketWorkThreadRefOf,
   isAdminActor,
   parseAgentId,
   parseUserId,
@@ -19,6 +20,7 @@ import {
 import {
   canPostInTicketWorkThread,
   findTicketWorkThread,
+  loadTicketWorkThreadGate,
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { CreateThreadMessageBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
@@ -147,12 +149,13 @@ export const registerCreateThreadMessageRoute = (
         'Set goal requires a signed-in person posting to an agent conversation.')
       return reply
     }
-    if (workThread && !(await canPostInTicketWorkThread(prisma, {
-      thread: workThread,
-      userId: actorContext.actor.actorId,
-      // The request's own UOA-verified role, not a local row that may lag it.
-      isOrganizationAdmin: isAdminActor(actorContext),
-    }))) {
+    const workViewer = { userId: actorContext.actor.actorId, isOrganizationAdmin: isAdminActor(actorContext) }
+    const workReferenceGate = workThread && body.ticketReference ? await loadTicketWorkThreadGate(prisma, {
+      ...workViewer, threadId, organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }) : null
+    if (workThread && !(body.ticketReference ? workReferenceGate?.viewerCanPost
+      : await canPostInTicketWorkThread(prisma, { ...workViewer, thread: workThread }))) {
       sendApiError(reply, 403, 'TICKET_WORK_THREAD_READ_ONLY', TICKET_WORK_THREAD_READ_ONLY_SENTENCE)
       return reply
     }
@@ -198,7 +201,10 @@ export const registerCreateThreadMessageRoute = (
       || body.explicitGoalIntent || body.wireframeContext || body.kelpieDeviceId || body.nativeBrowserClientId)) {
       return sendApiError(reply, 400, 'INVALID_TICKET_REFERENCE', 'Send the selected tickets in their original reply thread.')
     }
-    const ticketWorkSteer = Boolean(workThread) && !ticketReference
+    if (ticketReference && !workThread && ticketWorkThreadRefOf(thread.metadata)) {
+      return sendApiError(reply, 409, 'TICKET_REFERENCE_UNAVAILABLE', 'The selected tickets are no longer available in this conversation.')
+    }
+    const ticketWorkSteer = Boolean(workThread)
     const selection = body.investigation
     const admitEvidence = selection ? () => admitInvestigation(deps, actorContext, {
       selection, channelId: thread.channel.id, threadId: thread.id,
@@ -218,6 +224,8 @@ export const registerCreateThreadMessageRoute = (
       ...(admitEvidence ? { admitInvestigation: admitEvidence } : {}),
       ...(ticketReference ? { admitTicketReference: () => admitTicketReference(deps, actorContext, {
         intent: ticketReference, channelId: thread.channel.id, threadId, rootMessageId: body.rootMessageId,
+        ...(workThread ? { work: { agentId: workThread.agentId, projectId: workThread.projectId,
+          wakes: workReferenceGate?.messageOutcome === 'wakes' } } : {}),
       }) } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
