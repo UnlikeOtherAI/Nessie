@@ -396,8 +396,15 @@ conversation note, claim and update routes and tools share
   `nessie_clients_outbox_email_update` (`clients_write`) to save From, To and Cc,
   then `nessie_clients_outbox_email_send` (`clients_send`) to send or schedule
   the reviewed revision. See [Outbox](clients-outbox.md#mcp) for the mailbox and draft checks.
-- Linking, merging and splitting contacts, imports, channel setup and every
-  OAuth connection stay with a person in the browser.
+- MCP reaches everything a person does in Clients. A few steps stay with the
+  person, and a tool that leads to one returns the address they open: the
+  consent click on a provider’s own page (Google, Microsoft, Meta, Mailchimp,
+  LinkedIn); typing a password or secret, which never passes through a tool
+  argument; paying for an SMS number and the carrier’s identity check;
+  creating a public document link; answering an approval card that is
+  human-only; publishing a Knowledge page, saved replies included; and hiring
+  a Nessie recruit. A program’s read never sends a read receipt or a typing
+  indicator.
 
 ## Agents
 

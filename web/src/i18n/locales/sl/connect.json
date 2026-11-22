@@ -46,7 +46,7 @@
     "items": [
       "<strong>Naloge:</strong> najde projekte in table, ustvarja, ureja in premika naloge, komentira, priloži datoteke ter upravlja oznake, vrste nalog in kontrolne sezname.",
       "<strong>Dokumenti:</strong> bere vaše prostore znanja, pripravlja in ureja dokumente ter spreadsheete ter vas prosi, naj objavite enega.",
-      "<strong>Clients:</strong> bere in obdeluje stranke v nabiralniku za e-pošto, SMS, Facebook, Instagram in klepet na spletnem mestu; vodi stike in sezname stikov; pripravlja kampanje e-novic, ki jih vedno pošlje oseba; bere oddane obrazce za stike."
+      "<strong>Clients:</strong> vse, kar je mogoče narediti v Clients: nabiralnik za e-pošto, SMS, Facebook, Instagram in klepet na spletnem mestu, Outbox, stiki in podatki o strankah, outreach, e-novice, obrazci, kanali, telefonske številke in podjetni e-podpis. Nekateri koraki vedno ostanejo pri vas: prijava na strani ponudnika, vpis gesla, plačilo, javno deljenje dokumenta in odgovor na kartico za odobritev."
     ],
     "start": "Začnite pogovor z nečim takim kot „izpiši moje projekte v Nessie“."
   },
