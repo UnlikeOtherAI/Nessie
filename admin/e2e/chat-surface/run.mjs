@@ -9,6 +9,7 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
 import { launcherLabel, resultTitle, resultUrl, retiredTitle, withChatFixture } from './fixture.mjs'
 import { seedChatRecords } from './record-fixture.mjs'
 import { compareTickets, openDocuments } from './record-interactions.mjs'
+import { exerciseMentionDelivery } from './mention-delivery.mjs'
 
 const row = (page, message) => page.locator(`article[data-message-id="${message.id}"]`)
 const once = async (locator) => {
@@ -196,6 +197,7 @@ try {
     }
     await exerciseRecords(browser, prisma, seed, fixture)
   })
+  await exerciseMentionDelivery(browser, prisma, seed)
 } finally {
   await browser?.close()
   await prisma.$disconnect()
