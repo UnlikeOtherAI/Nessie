@@ -55,6 +55,9 @@ export const RATE_LIMIT_BUCKETS = {
   triggerWebhookIp: 'trigger.webhook.ip',
   commsWebhookIp: 'comms.webhook.ip',
   boardSourceWebhookIp: 'board_source.webhook.ip',
+  channelWebhookIp: 'channel.webhook.ip',
+  // Handler-applied, keyed by the webhook rather than the address.
+  channelWebhookHook: 'channel.webhook.hook',
   agentEmailInboundIp: 'agent_email.inbound.ip',
   executorDaemonSessionIp: 'executor.daemon_session.ip',
   // The one daemon route that carries bytes, with a body limit raised to a
@@ -271,6 +274,7 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/voice/telephone/answer', 'commsWebhookIp'],
   ['/api/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
   ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
+  ['/api/channel-webhooks/:token', 'channelWebhookIp'],
   ['/api/integrations/email/inbound', 'agentEmailInboundIp'],
 ])
 

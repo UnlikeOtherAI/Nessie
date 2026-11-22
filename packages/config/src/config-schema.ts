@@ -403,6 +403,10 @@ export const NessieConfigSchema = z.object({
       triggerWebhookIp: RateLimitRuleSchema.default({ max: 120, windowMs: 60_000 }),
       commsWebhookIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
       boardSourceWebhookIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
+      // Incoming channel webhooks (docs/standards/channel-webhooks.md): per
+      // sending address, and per webhook so one noisy tool cannot bury a room.
+      channelWebhookIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
+      channelWebhookHook: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
       agentEmailInboundIp: RateLimitRuleSchema.default({ max: 600, windowMs: 60_000 }),
       // The executor daemon's session routes (claim/heartbeat/descriptor/
       // command poll + receipt/enrollment submit). `executorDaemonIp` above

@@ -18,6 +18,7 @@ import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { threadLabelOf, withThreadLabel } from './thread-token.js'
+import { channelWebhookNote } from './channel-webhook-note.js'
 
 
 const emailRequestNote = (metadata: unknown, cardNote?: string | null) => {
@@ -34,8 +35,9 @@ const emailRequestNote = (metadata: unknown, cardNote?: string | null) => {
     + JSON.stringify(request.data.references)].filter(Boolean).join('\n') } : {}
 }
 
-const authoringRequestNote = (metadata: unknown, cardNote?: string | null) => {
-  const email = emailRequestNote(metadata, cardNote)
+const authoringRequestNote = (metadata: unknown, noteBefore?: string | null) => {
+  const cardNote = channelWebhookNote(metadata, noteBefore)
+  const email = { ...(cardNote ? { cardNote } : {}), ...emailRequestNote(metadata, cardNote) }
   const wireframe = WireframeAuthoringContextSchema.safeParse(
     metadata && typeof metadata === 'object' && 'wireframeContext' in metadata ? metadata.wireframeContext : null,
   )

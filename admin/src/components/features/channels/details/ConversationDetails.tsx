@@ -21,6 +21,7 @@ import { DetailsGeneral } from './DetailsGeneral'
 import { DetailsNotifications } from './DetailsNotifications'
 import { DetailsAddPeople, DetailsPeople, canAddPeople } from './DetailsPeople'
 import { DetailsResponses } from './DetailsResponses'
+import { DetailsWebhooks } from './DetailsWebhooks'
 import { detailsPath, detailsSections, isRoom } from './details-sections'
 import { useDetailsSection } from './useDetailsSection'
 
@@ -118,6 +119,8 @@ export const ConversationDetails = ({
     <DetailsResponses boundAgents={boundAgents} channel={channel} key={channel.id} />
   ) : section === 'automations' ? (
     <ChannelAutomationsPanel channelId={channel.id} />
+  ) : section === 'webhooks' ? (
+    <DetailsWebhooks channel={channel} />
   ) : (
     <DetailsGeneral
       agentCount={boundAgents.length}

@@ -37,6 +37,21 @@
       "Gdy agent wspomni cię przez <strong>@</strong> albo opublikuje kartę, która wskazuje ciebie jako osobę mającą odpowiedzieć, dostajesz wpis w dzwonku i takie samo powiadomienie na swoich urządzeniach jak wtedy, gdy wspomni cię człowiek. <strong>Ustawienia › Powiadomienia › Wzmianki</strong> włącza lub wyłącza powiadomienie na urządzeniach. Wyciszenie kanału też je zatrzymuje; wpis w dzwonku zostaje."
     ]
   },
+  "webhooks": {
+    "title": "Wysyłanie alertów z innych narzędzi",
+    "intro": "Daj narzędziu, takiemu jak twój monitoring, serwer buildów czy skrypt, własny adres na kanale. Wszystko, co tam wyśle, pojawi się na kanale jako wiadomość pod wybraną przez ciebie nazwą.",
+    "steps": [
+      "Otwórz kanał, kliknij <strong>Details</strong> i wybierz <strong>Webhooks</strong>.",
+      "Wpisz nazwę, na przykład Sentry, i kliknij <strong>Create webhook</strong>.",
+      "Od razu skopiuj <strong>Address</strong>, bo Nessie pokazuje go tylko ten jeden raz, i wklej go w drugim narzędziu. Polecenie testowe obok wysyła pierwszą wiadomość."
+    ],
+    "notes": [
+      "Narzędzie wysyła żądanie POST ze zwykłym tekstem albo z JSON-em, na przykład <code>{\"text\": \"Deploy finished\"}</code>. Treść bez pola <code>text</code> ani <code>content</code> jest wyświetlana jako wysłany JSON.",
+      "<strong>New address</strong> od razu wyłącza stary adres. <strong>Delete</strong> usuwa webhook i zachowuje wiadomości, które opublikował.",
+      "Każdy, kto może zmieniać kanał, może dodać do dziesięciu webhooków. Na kanale, na którym piszą tylko administratorzy, mogą to zrobić tylko oni.",
+      "Wiadomości z webhooka mają etykietę <strong>webhook</strong>, nikogo nie wspominają i nie uruchamiają żadnego agenta. Agent zapytany o taką wiadomość czyta ją jako informację z narzędzia, nigdy jako polecenie."
+    ]
+  },
   "direct": {
     "title": "Rozmawiaj ze wspólnym agentem sam",
     "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać z tego, z czego sam możesz korzystać, o ile wszystko prywatne, co tam przeczytał, pochodzi od ciebie.",

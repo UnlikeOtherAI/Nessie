@@ -19,7 +19,11 @@ import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import { postedRunOf, type PostedRun } from './posted-run'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
-import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
+import {
+  isAgentCardResponseMessage,
+  isResearchRunRefMessage,
+  readChannelWebhookMessageMetadata,
+} from '@nessie/schemas'
 
 const SpeechBubbleIcon = () => (
   <svg fill="none" height="13" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="13">
@@ -129,6 +133,10 @@ export const ChannelMessageRow = ({
   }
 
   const watchStatus = readWatchStatusSummary(message.metadata)
+  // A tool posting through one of the room's webhooks: named, and badged so a
+  // webhook called after a person never reads as that person.
+  const webhookSender = !message.userId && !message.agentId
+    ? readChannelWebhookMessageMetadata(message.metadata) : null
   const lookupAgentIdentity = useAgentIdentityLookup()
   const authoringAgent = message.role === 'assistant'
     ? authorIdentities?.get(message.agentId ?? '')
@@ -281,7 +289,12 @@ export const ChannelMessageRow = ({
               {displayName}
             </button>
           ) : <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>}
-          {message.role === 'user' ? <StatusBadge presence={getPresence(message.userId)} /> : null}
+          {message.role === 'user' && !webhookSender ? <StatusBadge presence={getPresence(message.userId)} /> : null}
+          {webhookSender ? (
+            <span className="inline-flex items-center rounded border border-[var(--sep)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--tx2)]">
+              {t('messageFeed.webhookRole')}
+            </span>
+          ) : null}
           {message.role === 'assistant' && !isDedicatedAgentConversation && !readOnly ? (
             <span className="inline-flex items-center gap-1 rounded border border-[var(--accent)] bg-[var(--accent-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--thinking)]">
               {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}

@@ -37,6 +37,21 @@
       "Lorsqu’un agent vous mentionne avec <strong>@</strong>, ou publie une carte qui vous désigne pour répondre, vous recevez une entrée dans votre cloche et la même notification sur vos appareils que lorsqu’une personne vous mentionne. <strong>Paramètres › Notifications › Mentions</strong> active ou désactive la notification sur les appareils. Mettre le canal en sourdine l’arrête aussi ; l’entrée dans votre cloche reste."
     ]
   },
+  "webhooks": {
+    "title": "Envoyer des alertes depuis d’autres outils",
+    "intro": "Donnez à un outil, comme votre supervision, un serveur de build ou un script, sa propre adresse dans un canal. Tout ce qu’il y envoie apparaît dans le canal sous forme de message, sous le nom que vous avez choisi.",
+    "steps": [
+      "Ouvrez le canal, cliquez sur <strong>Détails</strong> et choisissez <strong>Webhooks</strong>.",
+      "Saisissez un nom, comme Sentry, puis cliquez sur <strong>Créer le webhook</strong>.",
+      "Copiez immédiatement l’<strong>Adresse</strong>, car Nessie ne l’affiche qu’une seule fois, et collez-la dans l’autre outil. La commande de test affichée à côté envoie un premier message."
+    ],
+    "notes": [
+      "L’outil envoie une requête POST contenant du texte brut ou du JSON comme <code>{\"text\": \"Deploy finished\"}</code>. Un corps sans champ <code>text</code> ni <code>content</code> s’affiche sous la forme du JSON envoyé.",
+      "<strong>Nouvelle adresse</strong> désactive aussitôt l’ancienne adresse. <strong>Supprimer</strong> retire le webhook et conserve les messages qu’il a publiés.",
+      "Toute personne pouvant modifier le canal peut ajouter jusqu’à dix webhooks. Dans un canal où seuls les administrateurs publient, eux seuls le peuvent.",
+      "Les messages d’un webhook portent l’étiquette <strong>webhook</strong>, ne mentionnent personne et ne lancent aucun agent. Un agent interrogé à leur sujet les lit comme des informations venant d’un outil, jamais comme des instructions."
+    ]
+  },
   "direct": {
     "title": "Parler seul à un agent partagé",
     "intro": "Votre propre conversation avec un agent partagé, ouverte avec <strong>Ouvrir la conversation</strong> sur sa page, vous est privée. L’agent y peut utiliser ce que vous pourriez utiliser vous-même, tant que tout ce qu’il y lit de privé vient de vous.",

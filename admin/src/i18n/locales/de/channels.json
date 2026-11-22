@@ -148,7 +148,8 @@
     "messageFrom": "Nachricht von {{name}}",
     "openAuthor": "{{name}} öffnen",
     "showAll": "Alles anzeigen",
-    "showLess": "Weniger anzeigen"
+    "showLess": "Weniger anzeigen",
+    "webhookRole": "Webhook"
   },
   "header": {
     "personalAssistant": "Persönlicher Assistent",
@@ -1212,7 +1213,8 @@
       "agents": "Agents",
       "notifications": "Benachrichtigungen",
       "responses": "Antworten der Agents",
-      "automations": "Automatisierungen"
+      "automations": "Automatisierungen",
+      "webhooks": "Webhooks"
     },
     "visibility": {
       "public": "Öffentlich",
@@ -1226,7 +1228,40 @@
     "peopleCount_few": "{{count}} Personen",
     "agentCount": "{{count}} Agents",
     "agentCount_few": "{{count}} Agents",
-    "nameRequired": "Ein Kanal braucht einen Namen. Bis dahin behält er den bisherigen."
+    "nameRequired": "Ein Kanal braucht einen Namen. Bis dahin behält er den bisherigen.",
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Lassen Sie ein anderes Tool hier Warnungen posten, etwa ein Monitoring, einen Build-Server oder Ihr eigenes Skript. Jeder Webhook hat eine eigene Adresse, und jede Nachricht, die an sie gesendet wird, erscheint in diesem Channel unter dem Namen des Webhooks.",
+      "addressReady": "{{name}} ist bereit",
+      "addressOnce": "Kopieren Sie die Adresse jetzt. Nessie zeigt sie nur dieses eine Mal. Wenn Sie sie verlieren, geben Sie dem Webhook eine neue Adresse.",
+      "address": "Adresse",
+      "tryIt": "Testnachricht aus einem Terminal senden",
+      "testMessage": "Hallo von meinem Webhook",
+      "done": "Fertig",
+      "loadFailed": "Die Webhooks konnten nicht geladen werden.",
+      "archived": "Dieser Channel ist archiviert. Stellen Sie ihn wieder her, um Webhooks hinzuzufügen.",
+      "limit": "Dieser Channel hat {{max}} Webhooks, mehr sind nicht möglich. Löschen Sie einen, um einen weiteren hinzuzufügen.",
+      "add": "Webhook hinzufügen",
+      "name": "Name",
+      "namePlaceholder": "Sentry, Grafana…",
+      "nameHelp": "Wird als Absender jeder Nachricht angezeigt, die der Webhook postet.",
+      "create": "Webhook erstellen",
+      "createFailed": "Der Webhook konnte nicht erstellt werden.",
+      "endsIn": "Adresse endet auf …{{hint}}",
+      "lastMessage": "Letzte Nachricht {{when}}",
+      "noMessages": "Noch keine Nachrichten",
+      "addedBy": "Hinzugefügt von {{name}}",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "rename": "Umbenennen",
+      "newAddress": "Neue Adresse",
+      "delete": "Löschen",
+      "changeFailed": "Der Webhook konnte nicht geändert werden.",
+      "newAddressQuestion": "Diesem Webhook eine neue Adresse geben?",
+      "newAddressBody": "Die aktuelle Adresse von {{name}} funktioniert sofort nicht mehr. Tools, die sie noch verwenden, erhalten einen Fehler, bis Sie ihnen die neue geben.",
+      "deleteQuestion": "Diesen Webhook löschen?",
+      "deleteBody": "Tools, die {{name}} verwenden, können hier nicht mehr posten. Bereits gepostete Nachrichten bleiben im Channel."
+    }
   },
   "reminders": {
     "title": "Erinnerungen zur Nachverfolgung",

@@ -914,7 +914,7 @@ before changing this boundary.
 
 ## Message reply threads (#233)
 
-Reply threads, where a run replies versus what it reads, one-on-one rooms, conversations with an agent and liveness follow [reply threads](docs/standards/reply-threads.md); read it before writing code here.
+Reply threads, where a run replies versus what it reads, one-on-one rooms, conversations with an agent and liveness follow [reply threads](docs/standards/reply-threads.md); read it before writing code here. A room's incoming webhooks (Details › Webhooks) follow [channel webhooks](docs/standards/channel-webhooks.md).
 
 ## Web Push & user alerts
 

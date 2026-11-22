@@ -37,6 +37,21 @@
       "Keď vás agent označí <strong>@</strong> alebo zverejní kartu, ktorá vás menuje ako toho, kto má odpovedať, dostanete záznam vo svojom zvončeku a rovnaké upozornenie na svoje zariadenia, ako keď vás označí človek. <strong>Nastavenia › Upozornenia › Zmienky</strong> zapína alebo vypína upozornenie na zariadeniach. Zastaví ho aj stlmenie kanála; záznam vo zvončeku zostane."
     ]
   },
+  "webhooks": {
+    "title": "Posielanie upozornení z iných nástrojov",
+    "intro": "Dajte nástroju, napríklad vášmu monitoringu, build serveru alebo skriptu, vlastnú adresu v kanáli. Všetko, čo na ňu pošle, sa v kanáli zobrazí ako správa pod menom, ktoré ste zvolili.",
+    "steps": [
+      "Otvorte kanál, stlačte <strong>Details</strong> a vyberte <strong>Webhooks</strong>.",
+      "Zadajte názov, napríklad Sentry, a stlačte <strong>Create webhook</strong>.",
+      "Hneď skopírujte <strong>Address</strong>, pretože Nessie ju ukáže len tentoraz, a vložte ju do druhého nástroja. Testovací príkaz vedľa nej pošle prvú správu."
+    ],
+    "notes": [
+      "Nástroj posiela požiadavku POST s obyčajným textom alebo s JSON, napríklad <code>{\"text\": \"Deploy finished\"}</code>. Telo bez poľa <code>text</code> alebo <code>content</code> sa zobrazí ako odoslaný JSON.",
+      "<strong>New address</strong> starú adresu okamžite zruší. <strong>Delete</strong> odstráni webhook a správy, ktoré poslal, ponechá.",
+      "Ktokoľvek, kto môže kanál upravovať, môže pridať až desať webhookov. V kanáli, kde píšu len správcovia, to môžu len oni.",
+      "Správy z webhooku majú štítok <strong>webhook</strong>, nikoho neoznačujú a nespúšťajú žiadneho agenta. Agent, ktorého sa na takúto správu opýtate, ju číta ako informáciu z nástroja, nikdy ako pokyn."
+    ]
+  },
   "direct": {
     "title": "Pracujte so zdieľaným agentom sami",
     "intro": "Vaša vlastná konverzácia so zdieľaným agentom, ktorú otvoríte tlačidlom <strong>Otvoriť konverzáciu</strong> na jeho stránke, je súkromná. Agent v nej smie používať to, čo smiete používať vy, ak všetko súkromné, čo tam čítal, pochádza od vás.",

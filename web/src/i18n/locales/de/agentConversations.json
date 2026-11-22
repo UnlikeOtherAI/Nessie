@@ -37,6 +37,21 @@
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
   },
+  "webhooks": {
+    "title": "Benachrichtigungen aus anderen Tools senden",
+    "intro": "Geben Sie einem Tool, etwa Ihrem Monitoring, einem Build-Server oder einem Skript, eine eigene Adresse in einem Kanal. Alles, was es dorthin sendet, erscheint im Kanal als Nachricht unter dem Namen, den Sie gewählt haben.",
+    "steps": [
+      "Öffnen Sie den Kanal, klicken Sie auf <strong>Details</strong> und wählen Sie <strong>Webhooks</strong>.",
+      "Geben Sie einen Namen ein, etwa Sentry, und klicken Sie auf <strong>Webhook erstellen</strong>.",
+      "Kopieren Sie die <strong>Adresse</strong> sofort, denn Nessie zeigt sie nur dieses eine Mal, und fügen Sie sie in das andere Tool ein. Der Testbefehl daneben sendet eine erste Nachricht."
+    ],
+    "notes": [
+      "Das Tool sendet eine POST-Anfrage mit reinem Text oder mit JSON wie <code>{\"text\": \"Deploy finished\"}</code>. Ein Inhalt ohne das Feld <code>text</code> oder <code>content</code> wird als das gesendete JSON angezeigt.",
+      "<strong>Neue Adresse</strong> sperrt die alte Adresse sofort. <strong>Löschen</strong> entfernt den Webhook und behält die Nachrichten, die er gesendet hat.",
+      "Wer den Kanal ändern darf, kann bis zu zehn Webhooks hinzufügen. In einem Kanal, in dem nur Admins schreiben, können nur sie das.",
+      "Nachrichten von einem Webhook tragen die Kennzeichnung <strong>Webhook</strong>, erwähnen niemanden und starten keinen Agenten. Ein Agent, der nach einer solchen Nachricht gefragt wird, liest sie als Information aus einem Tool, nie als Anweisung."
+    ]
+  },
   "direct": {
     "title": "Allein mit einem geteilten Agenten sprechen",
     "intro": "Ihre eigene Unterhaltung mit einem geteilten Agenten, die Sie auf seiner Seite mit <strong>Unterhaltung öffnen</strong> beginnen, ist nur für Sie sichtbar. Dort kann der Agent nutzen, was Sie selbst nutzen könnten, solange alles Private, was er dort gelesen hat, von Ihnen stammt.",
