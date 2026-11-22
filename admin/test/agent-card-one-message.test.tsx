@@ -14,8 +14,11 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../src/provide
 import { MailApprovalForm } from '../src/components/features/channels/MailApprovalForm.js'
 import { AgentCardMessage } from '../src/components/features/channels/AgentCardMessage.js'
 import { agentCardKeys } from '../src/facades/agent-cards/keys.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 /**
  * One message, not two.
@@ -175,6 +178,31 @@ test('a quick choice has a single answer control per option and no second submit
   const waiting = new JSDOM(render({ ...card, action: 'none' })).window.document
   assert.ok(waiting.querySelector('fieldset[disabled]'))
   assert.equal(waiting.querySelectorAll('.agent-card-footer button').length, 0)
+})
+
+test('a choice titled with its question keeps one visible question and a named group', () => {
+  const title = 'Which report?'
+  const card: AgentCardPresenter = { ...baseCard, title, message: 'Both reports are ready.', blocks: [
+    { type: 'choice', label: title, mode: 'single', key: 'report', options: [
+      { label: 'March', value: 'mar' }, { label: 'April', value: 'apr' },
+    ] },
+  ] }
+  const doc = new JSDOM(render(card)).window.document
+  assert.equal(doc.body.textContent?.split(title).length, 2)
+  assert.equal(doc.querySelector('h3')?.textContent, title)
+  assert.equal(doc.querySelector('fieldset')?.getAttribute('aria-label'), title)
+  assert.equal(doc.querySelector('fieldset [role="group"]')?.getAttribute('aria-label'), title)
+  assert.equal(doc.querySelector('.agent-card-choice-hint')?.textContent, 'Choose one')
+  assert.equal(doc.querySelector('.agent-card-prose')?.textContent, card.message)
+  const different = new JSDOM(render({ ...card, title: 'Reports' })).window.document
+  assert.equal(different.querySelector('legend')?.textContent, title)
+
+  const receipt = new JSDOM(render({ ...card, action: 'none', status: 'resolved',
+    resolution: { actionKey: 'accept', actionLabel: 'Accept', at: '2026-10-13T12:00:00Z',
+      byUserId: null, byName: null, secrets: {}, values: { report: 'apr' } },
+  })).window.document
+  assert.equal(receipt.body.textContent?.split(title).length, 2)
+  assert.equal(receipt.querySelector('.agent-card-choice-answer')?.textContent, 'April')
 })
 
 test('conditional fields use the visible binding value and keep the original label and required state on SSR', () => {

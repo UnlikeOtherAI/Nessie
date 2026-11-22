@@ -179,7 +179,8 @@ export function AgentCardBlocks(props: {
               props.onQuickAnswer(field, answer)
             }
           }
-          return <AgentCardChoice block={field} answer={{ values: Array.isArray(selected) ? selected : [],
+          return <AgentCardChoice block={field} labelInTitle={appearance?.choice?.labelInTitle}
+            answer={{ values: Array.isArray(selected) ? selected : [],
             ownAnswer: model.ownAnswers[field.key] ?? '' }} quick={!!appearance?.choice?.quickAnswer} disabled={disabled}
             onChange={next => change(next, false)} onQuickAnswer={next => change(next, true)} />
         }

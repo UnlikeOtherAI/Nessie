@@ -46,6 +46,7 @@ export const AgentCardChoice = ({
   answer,
   block,
   disabled,
+  labelInTitle,
   onChange,
   onQuickAnswer,
   quick,
@@ -53,6 +54,7 @@ export const AgentCardChoice = ({
   answer: AgentCardChoiceAnswer
   block: AgentCardChoiceBlock
   disabled: boolean
+  labelInTitle?: boolean
   onChange: (answer: AgentCardChoiceAnswer) => void
   /** Present only for a quick-answer card. */
   onQuickAnswer?: (answer: AgentCardChoiceAnswer) => void
@@ -108,11 +110,12 @@ export const AgentCardChoice = ({
 
   return (
     <fieldset
+      aria-label={labelInTitle ? block.label : undefined}
       className="agent-card-choice"
       data-testid={`agent-card-choice-${block.key}`}
       disabled={disabled}
     >
-      <legend className="agent-card-choice-label">{block.label}</legend>
+      {labelInTitle ? null : <legend className="agent-card-choice-label">{block.label}</legend>}
       <p className="agent-card-choice-hint" id={hintId}>
         {t(single ? 'child.agentCard.chooseOne' : 'child.agentCard.chooseAny')}
       </p>
