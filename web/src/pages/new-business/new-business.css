@@ -30,30 +30,6 @@
   margin-top: 30px;
 }
 
-/* Who we already do this for: one line, so it reads as a fact and not a logo wall. */
-.n-nb-proof {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  max-width: 720px;
-  margin: 36px auto 0;
-  padding: 10px 18px;
-  border-radius: 999px;
-  box-sizing: border-box;
-  background: var(--n-foam);
-  color: var(--n-ink);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: start;
-}
-
-.n-nb-proof svg {
-  flex: none;
-  color: #06a17b;
-  font-size: 17px;
-}
-
 /* The page's white sections follow one another, so they sit closer than the
    homepage's, which alternate with dark bands. */
 .n-nb-section {
@@ -580,10 +556,6 @@
 @media (max-width: 600px) {
   .n-nb-head {
     padding-top: 56px;
-  }
-
-  .n-nb-proof {
-    border-radius: 16px;
   }
 
   .n-nb-section {

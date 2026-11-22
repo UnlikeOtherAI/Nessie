@@ -13,7 +13,6 @@ import {
   faBeerMugEmpty,
   faBolt,
   faBuilding,
-  faCircleCheck,
   faCommentSms,
   faCompassDrafting,
   faEnvelope,
@@ -101,10 +100,6 @@ export const NewBusinessPage = () => {
           <Button href={contactUrl}>{copy.head.cta}</Button>
           <a className="n-btn n-btn-ghost" href="#how">{copy.head.how}</a>
         </div>
-        <p className="n-nb-proof">
-          <FontAwesomeIcon aria-hidden="true" icon={faCircleCheck} />
-          {copy.head.proof}
-        </p>
       </section>
 
       <section className="n-nb-section" id="why">
