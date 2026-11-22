@@ -11,6 +11,7 @@ import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { commsAdminBaseUrl } from './comms/oauth-config.js'
 import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
@@ -157,6 +158,7 @@ export const registerMcpEndpointRoutes = (
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,
+        publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
         agents,
         sitePages,
         checkPolicy: (client, actor, resourceType, action) =>

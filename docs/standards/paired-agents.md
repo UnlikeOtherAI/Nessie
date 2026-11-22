@@ -339,6 +339,10 @@ protected-resource document rather than in the standard metadata.
 
 ## Clients
 
+- [Newsletter signup forms](newsletter.md#signup-forms-over-mcp) and
+  [contact forms](contact-forms.md#mcp) use the selected team's form editor
+  permissions. Resending a signup confirmation requires `clients_send`.
+
 Three scopes reach Clients: `clients_read` (the inbox, contacts, contact
 lists, newsletters and contact forms), `clients_write` (notes, taking,
 assigning and closing conversations, contact lists, preparing newsletters) and
