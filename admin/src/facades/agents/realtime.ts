@@ -100,6 +100,9 @@ export const useAgentRealtime = (input: {
     if (message.type === 'subscribed') {
       // Reconnect re-reads OAuth results that arrived while this socket was away.
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
+      if (threadIdRef.current) {
+        void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(threadIdRef.current) })
+      }
       setRecords(snapshotToRecords(message.snapshot))
       queryClient.setQueryData<AgentRecord[] | undefined>(
         agentKeys.all,
@@ -261,6 +264,11 @@ export const useAgentRealtime = (input: {
       return
     }
 
+    if (message.event === 'message.new' || message.event === 'message.reply' || message.event === 'card.updated'
+      || message.event === 'message.updated' || message.event === 'message.disclosure.changed') {
+      void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(message.data.threadId) })
+    }
+
     if (message.event === 'message.new') {
       if (message.data.agentId) {
         invalidateAgentCaches(message.data.agentId)
@@ -315,9 +323,6 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    // A card reached a terminal state. Only the card's own query is invalidated:
-    // the press also wrote a reply, which refreshes the thread through
-    // `message.reply` like any other message.
     if (message.event === 'app.connection.updated') {
       void queryClient.invalidateQueries({
         queryKey: appConnectionRequestKeys.card(message.data.requestId),

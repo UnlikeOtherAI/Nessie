@@ -1,4 +1,10 @@
 {
+  "waitingCard": {
+    "label": "Čeká se na vás",
+    "answer": "Odpovědět zde",
+    "collapse": "Skrýt formulář",
+    "jump": "Přejít na zprávu"
+  },
   "compose": {
     "close": "Zavřít novou zprávu",
     "chooseRecipient": "Vyberte alespoň jednoho příjemce.",

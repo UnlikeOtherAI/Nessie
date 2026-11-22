@@ -1,4 +1,10 @@
 {
+  "waitingCard": {
+    "label": "Pendiente de tu respuesta",
+    "answer": "Responder aquí",
+    "collapse": "Ocultar formulario",
+    "jump": "Ir al mensaje"
+  },
   "compose": {
     "close": "Cerrar mensaje nuevo",
     "chooseRecipient": "Elige al menos un destinatario.",
