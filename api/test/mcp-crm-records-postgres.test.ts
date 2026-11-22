@@ -19,7 +19,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('the bounded CRM surface exposes typed product actions without native forwarding or approval bypass', () => {
   const tools = clientsCrmTools()
-  assert.equal(tools.length, 20)
+  assert.equal(tools.length, 22)
   assert.ok(tools.every(tool => !/tool_call/u.test(tool.name)))
   const confirmation = tools.find(tool => tool.name === 'nessie_clients_crm_record_confirm')!
   assert.deepEqual(Object.keys(confirmation.inputSchema).sort(), ['confirmation', 'kind', 'objectId'])
@@ -35,6 +35,12 @@ test('the bounded CRM surface exposes typed product actions without native forwa
   assert.ok(tools.every(tool => !('teamId' in tool.inputSchema) && !('provider' in tool.inputSchema)))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_catalog_get' && tool.effect === 'read'))
   assert.ok(tools.some(tool => tool.name === 'nessie_clients_crm_record_update' && tool.effect === 'write'))
+  for (const operation of ['delete', 'restore']) {
+    const tool = tools.find(entry => entry.name === `nessie_clients_crm_record_${operation}`)!
+    assert.equal(tool.openWorld, true)
+    assert.equal(tool.inputSchema.record!.safeParse({ authorityVersion: 'v1', schemaVersion: 's1',
+      version: '1', confirmed: false }).success, false)
+  }
   const create = tools.find(tool => tool.name === 'nessie_clients_crm_record_create')!
   assert.equal(create.inputSchema.record!.safeParse({ authorityVersion: 'v1', schemaVersion: 's1',
     values: { name: 'Missing key' } }).success, false, 'new public creates require a stable caller UUID')
@@ -123,7 +129,7 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   }
   const { client, call } = await connect(['clients_read', 'clients_write'])
   const listed = await client.listTools()
-  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 31)
+  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 33)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.notEqual(redactDetectedSecrets(schemaVersion), schemaVersion, 'raw fingerprints reproduce the live mask')

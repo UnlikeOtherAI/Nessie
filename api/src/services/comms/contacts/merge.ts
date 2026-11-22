@@ -163,11 +163,12 @@ export const mergeContacts = async (
       where: { id: survivor.id, teamId: survivor.teamId, mergedIntoId: null, revision: input.survivorRevision },
       data: { revision: { increment: 1 } },
     })
+    if (kept.count !== 1) throw await guardFailure(tx, merged.id)
     const redirected = await tx.commsContact.updateMany({
       where: { id: merged.id, teamId: survivor.teamId, mergedIntoId: null, revision: input.mergedRevision },
       data: { mergedIntoId: survivor.id, revision: { increment: 1 } },
     })
-    if (kept.count !== 1 || redirected.count !== 1) throw await guardFailure(tx, merged.id)
+    if (redirected.count !== 1) throw await guardFailure(tx, merged.id)
     const identities = await tx.commsContactIdentity.findMany({
       where: { contactId: merged.id }, select: { id: true },
     })
