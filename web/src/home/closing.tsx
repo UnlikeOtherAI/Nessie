@@ -1,15 +1,16 @@
-import { faDownload, faPlay } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faDownload, faPlay } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   downloadUrl,
   footerColumns,
+  footerFeature,
   legalLinks,
   contactUrl,
   stories,
 } from './content'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
-import { docsPages } from '../pages/docs-tree'
+import { docsCategoryCopy, docsCategoryHref, docsTree } from '../pages/docs-tree'
 import { Button, openCookieEvent } from './ui'
 
 export function Stories() {
@@ -67,25 +68,41 @@ export function FinalCta() {
 
 export function Footer() {
   const get = useNamespaces(['common', 'pageMeta'])
-  const copy = get('common').footer
-  // The documentation column is the docs sidebar's list, so a new docs page
-  // reaches the footer the moment it is registered.
-  const docsLinks = docsPages().map((page) => ({ href: page.path, key: page.path, label: page.copy(get).navLabel }))
+  const common = get('common')
+  const copy = common.footer
+  const feature = common.nav.solutions.items[footerFeature.key]
+  // The documentation column is the docs categories, each landing on its
+  // section of the docs home; listing every page ran it five times longer
+  // than any other column. A new category reaches the footer on its own.
+  const docsLinks = docsTree().map(({ category }) => ({
+    href: docsCategoryHref(category),
+    key: category,
+    label: docsCategoryCopy(get, category).label,
+  }))
   return (
     <footer className="n-footer">
       <div className="n-container">
         <div className="n-footer-grid">
-          <LocalLink className="n-brand" to="/">
-            <img alt="" src="/nessie-mark.svg" />
-            nessie
-          </LocalLink>
+          <div className="n-footer-lead">
+            <LocalLink className="n-brand" to="/">
+              <img alt="" src="/nessie-mark.svg" />
+              nessie
+            </LocalLink>
+            <LocalLink className="n-footer-feature" newTab to={footerFeature.href}>
+              <strong>
+                {feature.label}
+                <FontAwesomeIcon icon={faArrowRight} />
+              </strong>
+              <span>{feature.summary}</span>
+            </LocalLink>
+          </div>
           {footerColumns.map((column) => {
             const labels: Record<string, string> = copy[column.key]
             const links = column.key === 'documentation'
               ? docsLinks
               : column.links.map((link) => ({ href: link.href, key: link.key, label: labels[link.key] }))
             return (
-              <div key={column.key}>
+              <div className={'split' in column ? 'n-footer-split' : undefined} key={column.key}>
                 <h4>{labels.title}</h4>
                 <ul>
                   {links.map((link) => (
