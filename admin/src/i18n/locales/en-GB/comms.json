@@ -171,6 +171,7 @@
     "channelState": {
       "connected": "Connected",
       "read_only": "Read only",
+      "finishing_setup": "Finishing setup",
       "needs_reconnecting": "Needs reconnecting",
       "disconnected": "Disconnected"
     },
@@ -178,6 +179,15 @@
       "needsReconnecting": "Facebook stopped accepting Nessie's access to this account. New messages aren't arriving.",
       "askAdministrator": "Ask an administrator to reconnect it.",
       "reconnect": "Reconnect"
+    },
+    "whatsapp": {
+      "finishing": "Setup isn't finished. Replies and agents stay off until WhatsApp confirms this number.",
+      "finishSetup": "Finish setup",
+      "needsReconnecting": "WhatsApp stopped accepting Nessie's access to this number. Replies are paused until it's reconnected."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie can't read or send this mail until its owner reconnects the Google account it was shared from.",
+      "askOwner": "Ask the person who shared it to reconnect it."
     },
     "metaHealth": {
       "title": "Incoming messages",

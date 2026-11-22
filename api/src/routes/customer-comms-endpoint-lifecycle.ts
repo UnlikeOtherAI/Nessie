@@ -12,6 +12,7 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { disconnectClientsWhatsApp, disconnectSharedGmail } from '../services/comms/channel-disconnect.js'
 import { findManagedCommsEndpoint } from '../services/comms/endpoint-manager.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -29,7 +30,9 @@ const refused = (reply: FastifyReply, error: unknown) => {
 /**
  * A Facebook or Instagram channel's own switches: whether Nessie sends
  * replies, and disconnecting it (docs/plans/2026-09-28-comms/meta-channels.md
- * §7). An email channel's sender follows its handover form instead.
+ * §7). An email channel's sender follows its handover form instead. The same
+ * Disconnect ends a direct WhatsApp number, a shared Gmail and a Clients-only
+ * mailbox; their history stays with the channel's audience.
  */
 export const registerCustomerCommsEndpointLifecycleRoutes = (
   app: FastifyInstance,
@@ -69,6 +72,13 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
     if (!params || !input) return reply
     const endpoint = await findManagedCommsEndpoint(prisma, actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    const target = { endpointId: endpoint.id, organizationId: endpoint.organizationId, userId: actor.actor.actorId }
+    if (endpoint.provider === 'whatsapp' || (endpoint.provider === 'email' && endpoint.gmailProviderAccountId)) {
+      const disconnected = endpoint.provider === 'whatsapp'
+        ? await disconnectClientsWhatsApp(prisma, target) : await disconnectSharedGmail(prisma, target)
+      return disconnected ? createApiResponse({ disconnected: true })
+        : sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    }
     if (endpoint.provider === 'email' && endpoint.grantRequired) {
       const disconnected = await disconnectClientsEmail(prisma, {
         endpointId: endpoint.id, organizationId: endpoint.organizationId,
