@@ -38,6 +38,8 @@ export type NewsletterRenderContext = {
   pictureUrl: (pictureId: string) => string | null
   postalAddress: string
   previewText: string
+  /** A design drawn at a card's size shows the small copies of Nessie's stock pictures. */
+  smallStockPictures?: boolean
   /** A preview draws a Social icon whose address is not written yet; a sent email leaves it out. */
   showUnlinkedSocial?: boolean
   subject: string
@@ -92,7 +94,7 @@ export const headingFamily = (draw: NewsletterDraw): string =>
 export const pictureSource = (ref: NewsletterPictureRef, draw: NewsletterDraw, standIn = true): string | null => {
   const { context } = draw
   const stock = ref.stockId && isNewsletterStockId(ref.stockId) && context.assetOrigin
-    ? `${context.assetOrigin}${newsletterStockPath(ref.stockId)}` : null
+    ? `${context.assetOrigin}${newsletterStockPath(ref.stockId, context.smallStockPictures === true)}` : null
   return (ref.pictureId ? context.pictureUrl(ref.pictureId) : null) ?? stock
     ?? (standIn ? context.missingPictureUrl ?? null : null)
 }

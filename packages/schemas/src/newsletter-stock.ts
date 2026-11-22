@@ -66,7 +66,11 @@ export const isNewsletterStockId = (value: string): value is NewsletterStockId =
  * origin. A sent email names these addresses for good, so a file here is
  * never renamed or replaced by a different picture.
  */
-export const newsletterStockPath = (stockId: NewsletterStockId): string => `/newsletter-stock/${stockId}.jpg`
+export const newsletterStockPath = (stockId: NewsletterStockId, small = false): string => {
+  const [industry, slot] = stockId.split('/')
+  // A small copy of each picture sits beside it, for a design drawn at a card's size.
+  return `/newsletter-stock/${industry}/${small ? 'thumb/' : ''}${slot}.jpg`
+}
 
 export const newsletterSocialIconPath = (
   network: NewsletterSocialNetwork,

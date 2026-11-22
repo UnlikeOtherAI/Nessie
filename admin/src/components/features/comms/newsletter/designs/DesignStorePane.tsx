@@ -22,6 +22,7 @@ import {
 } from './design-choice'
 import { DesignPreview } from './DesignPreview'
 import { DESIGN_THUMBNAIL, DesignThumbnail } from './DesignThumbnail'
+import { IndustryStrip } from './IndustryStrip'
 import { useNewsletterDesigns } from './registry'
 
 /** A design as a person leaves the store with it: the email it becomes, and what they chose of it. */
@@ -131,8 +132,8 @@ export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse,
   const cardWidth = viewport.atLeast.sm ? DESIGN_THUMBNAIL.width : PHONE_CARD
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <IndustryStrip brand={brand} onChange={choosePictures} value={pictures} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[color:var(--sep)] px-4 py-3">
-        {picker}
         <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
           <span className="shrink-0">{t('designs.kind')}</span>
           <Select aria-label={t('designs.kind')}

@@ -10,16 +10,17 @@ export const DESIGN_THUMBNAIL = { height: 304, width: 232 } as const
 
 // Laid out at a desktop's width, as Preview does, then drawn small.
 const LAYOUT_WIDTH = NEWSLETTER_EMAIL_METRICS.width + NEWSLETTER_EMAIL_METRICS.pagePadding * 2
-const SCALE = DESIGN_THUMBNAIL.width / LAYOUT_WIDTH
 
 /**
  * A design drawn small but true: the email itself, clipped to a card. It is
  * drawn only once its card has come into view, so a store of fifty designs
  * lays out the handful a person is looking at.
  */
-export const DesignThumbnail = ({ document, pictureUrl }: {
+export const DesignThumbnail = ({ document, pictureUrl, width = DESIGN_THUMBNAIL.width }: {
   document: NewsletterEmailDocument
   pictureUrl?: (pictureId: string) => string | null
+  /** The card's width; its height keeps the card's shape. */
+  width?: number
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const box = useRef<HTMLDivElement>(null)
@@ -34,12 +35,15 @@ export const DesignThumbnail = ({ document, pictureUrl }: {
     observer.observe(element)
     return () => observer.disconnect()
   }, [seen])
-  const context = useEmailPreviewContext({ pictureUrl, previewText: '', subject: '' })
+  const context = useEmailPreviewContext({ pictureUrl, previewText: '', small: true, subject: '' })
+  const height = Math.round(width * DESIGN_THUMBNAIL.height / DESIGN_THUMBNAIL.width)
   const html = useMemo(() => (seen ? renderNewsletterHtml(document, context) : ''), [context, document, seen])
   return (
     <div aria-hidden="true" className="overflow-hidden rounded bg-[color:var(--overlay-weak)]" ref={box}
-      style={DESIGN_THUMBNAIL}>
-      {seen ? <EmailHtmlFrame html={html} scale={SCALE} title={t('preview.title')} width={LAYOUT_WIDTH} /> : null}
+      style={{ height, width }}>
+      {seen
+        ? <EmailHtmlFrame html={html} scale={width / LAYOUT_WIDTH} title={t('preview.title')} width={LAYOUT_WIDTH} />
+        : null}
     </div>
   )
 }
