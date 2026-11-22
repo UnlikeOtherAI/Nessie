@@ -186,6 +186,7 @@
     "test:folder-sync": "node scripts/run-tests.mjs unit test/folder-sync-surfaces.test.ts",
     "test:e2e:folder-sync": "node e2e/folder-sync/run.mjs",
     "test:e2e:newsletter": "node e2e/newsletter/run.mjs",
+    "test:e2e:newsletter-designs": "node e2e/newsletter/run-designs.mjs",
     "test:e2e:shared-document": "node e2e/shared-document/run.mjs",
     "test:ui:shared-document": "node scripts/run-tests.mjs ui test/shared-document.test.tsx",
     "test:e2e:outreach": "node e2e/outreach/run.mjs",
