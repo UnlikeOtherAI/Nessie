@@ -28,7 +28,7 @@ const WaitingCardPrompt = ({ card, onJump }: { card: WaitingCardRef; onJump: Pro
   const { t } = useTranslation('channels')
   const [expanded, setExpanded] = useState(false)
   const presenter = useAgentCard(card.cardId)
-  if (!presenter.isSuccess || presenter.data.action !== 'respond') return null
+  if (!presenter.isSuccess || presenter.data?.action !== 'respond') return null
   return (
     <section aria-label={t('waitingCard.label')} className="mx-5 mb-2 shrink-0">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">

@@ -1,6 +1,7 @@
+import { resolveMessageSurface } from './resolve-message-surface'
 import { ChatMessageSurface } from './ChatMessageSurface'
 import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
@@ -13,13 +14,13 @@ import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CollapsibleMessageText } from './CollapsibleMessageText'
 import type { ResolveReactorName } from './ReactionPills'
 import { RestrictedMessageCard, type DisclosureDuration } from './RestrictedMessageCard'
-import { readVoiceCallRecord } from './VoiceCallMessage'
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
 import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
 
 interface ChannelMessageBodyProps {
-  /** A projected exchange can be copied, but has no message mutations. */
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
   readOnly?: boolean
   message: ThreadMessageRecord
   /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
@@ -58,6 +59,7 @@ interface ChannelMessageBodyProps {
 // edit state. Keeping the payload together means a new card does not change
 // author identity or navigation behavior.
 export const ChannelMessageBody = ({
+  projectedReceipt = false,
   readOnly = false,
   message,
   folded = false,
@@ -88,7 +90,10 @@ export const ChannelMessageBody = ({
   const { t } = useTranslation('channels')
   const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
   const displayContent = agentMessageDisplayText(message)
-  const voiceCall = readVoiceCallRecord(message.metadata)
+  const { id, threadId, metadata, chatSurface } = message
+  const surface = useMemo(() => resolveMessageSurface(id, threadId, metadata, chatSurface),
+    [id, threadId, metadata, chatSurface])
+  const voiceCall = !isEditingMessage && !message.restricted && !message.deletedAt ? surface.voiceCall : null
   const attachments = useMessageAttachments((message.attachmentCount ?? 1) > 0 ? message.id : null)
   const transcriptAttachment = voiceCall?.transcriptAttachmentId
     ? attachments.find((attachment) => attachment.id === voiceCall.transcriptAttachmentId)
@@ -146,6 +151,9 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           <ChatMessageSurface
             message={message}
+            components={surface.components}
+            voiceCall={voiceCall}
+            projectedReceipt={projectedReceipt}
             readOnly={readOnly}
             displayText={displayContent}
             isExternalAgent={isExternalAgentConversation && message.role === 'assistant'}
@@ -163,7 +171,7 @@ export const ChannelMessageBody = ({
               </CollapsibleMessageText>
             )}
           />
-          {message.restrictedSources && shareRestrictedMessage ? (
+          {!projectedReceipt && message.restrictedSources && shareRestrictedMessage ? (
             <div className="mt-2">
               <RestrictedMessageCard
                 allowStanding={message.canShareStanding ?? false}
@@ -218,7 +226,7 @@ export const ChannelMessageBody = ({
           onStartEdit={onStartEdit}
         />
       ) : null}
-      {message.requiresConfirmation && !message.deletedAt ? (
+      {!projectedReceipt && message.requiresConfirmation && !message.deletedAt ? (
         <AnnouncementConfirmationControl messageId={message.id}
           isAuthor={message.userId === meUserId}
           canViewStatus={message.userId === meUserId || viewerCanConfigureAnnouncements === true} />

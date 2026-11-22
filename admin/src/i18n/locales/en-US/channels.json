@@ -571,6 +571,8 @@
       "actionError": "Could not update the call."
     },
     "agentCard": {
+      "loadFailed": "Could not load this card.",
+      "unavailable": "This card is unavailable.",
       "portrait": {
         "selfQuestion": "What would you like me to look like?",
         "agentQuestion": "What should {{name}} look like?",

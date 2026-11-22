@@ -571,6 +571,8 @@
       "actionError": "Impossible de modifier l’appel."
     },
     "agentCard": {
+      "loadFailed": "Impossible de charger cette carte.",
+      "unavailable": "Cette carte est indisponible.",
       "portrait": {
         "selfQuestion": "À quoi veux-tu que je ressemble ?",
         "agentQuestion": "À quoi devrait ressembler {{name}} ?",

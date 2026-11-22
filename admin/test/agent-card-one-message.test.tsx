@@ -63,7 +63,7 @@ const apiClient = {
 // The card is seeded into the cache rather than fetched: this asks what the
 // real component draws for a given presenter, which is the only fact under
 // test here.
-const render = (card: AgentCardPresenter): string => {
+const render = (card: AgentCardPresenter | null, projectedReceipt = false): string => {
   const queryClient = new QueryClient({ defaultOptions: {
     queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
   } })
@@ -81,6 +81,7 @@ const render = (card: AgentCardPresenter): string => {
           createElement(AuthSessionContext.Provider,
             { value: { token: null } as unknown as AuthSessionContextValue },
             createElement(AgentCardMessage, {
+              projectedReceipt,
               metadata: { agentCard: { cardId: CARD_ID, schemaVersion: 1 } },
             })),
         ),
@@ -192,4 +193,17 @@ test('conditional fields use the visible binding value and keep the original lab
       assert.equal(note.maxLength, 27)
     }
   }
+})
+
+test('projected receipts keep the viewer-scoped card and omit its response buttons', () => {
+  const doc = new JSDOM(render(baseCard, true)).window.document
+  assert.equal(doc.querySelector('.agent-card-title')?.textContent, baseCard.title)
+  assert.equal(doc.querySelector('[data-testid^="agent-card-action-"]'), null)
+  const detail = new JSDOM(render({ ...baseCard, actions: [...baseCard.actions,
+    { key: 'view', href: '/projects', label: 'View project', style: 'secondary', submits: false },
+  ] }, true)).window.document
+  assert.equal(detail.querySelector('[data-testid="agent-card-action-view"]')?.textContent, 'View project')
+  const denied = new JSDOM(render(null)).window.document
+  assert.equal(denied.querySelector('[data-testid="agent-card"]'), null)
+  assert.match(denied.body.textContent ?? '', /This card is unavailable/)
 })

@@ -13,10 +13,10 @@ import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailCo
 import { EmailMessageBody } from '../mailbox/EmailMessageBody'
 import { ChatCardShell } from '../../shared/ChatCardShell'
 
-type Props = { doorway: MailSurfaceDoorwayMetadata }
+type Props = { projectedReceipt?: boolean; doorway: MailSurfaceDoorwayMetadata }
 
 /** One durable selection; the provider and the current viewer still own its content. */
-export const EmailChatCard = ({ doorway }: Props) => {
+export const EmailChatCard = ({ doorway, projectedReceipt }: Props) => {
   const { t } = useTranslation('channels')
   const accounts = useConnectedMailAccounts()
   const account = !accounts.isError && accounts.data?.find((candidate) =>
@@ -28,7 +28,7 @@ export const EmailChatCard = ({ doorway }: Props) => {
       {threadIds.length > 1 ? <p className="chat-card-header">{t('child.mailDoorway.selectedConversations')}</p> : null}
       {accounts.isLoading ? <Skeleton className="p-3" label={t('child.mailDoorway.loadingMail')} variant="list" /> : account ? (
         <ul className="email-chat-list">
-          {threadIds.map((threadId) => <EmailChatRow doorway={doorway} key={threadId}
+          {threadIds.map((threadId) => <EmailChatRow projectedReceipt={projectedReceipt} doorway={doorway} key={threadId}
             ownAddress={account.address} threadId={threadId} />)}
         </ul>
       ) : <p className="p-3 text-sm" role="status">{t('child.mailDoorway.emailUnavailable')}</p>}
@@ -36,7 +36,7 @@ export const EmailChatCard = ({ doorway }: Props) => {
   )
 }
 
-const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: string; threadId: string }) => {
+const EmailChatRow = ({ doorway, ownAddress, threadId, projectedReceipt }: Props & { ownAddress: string; threadId: string }) => {
   const { t, i18n } = useTranslation('channels')
   const navigate = useOpenRoute()
   const layout = useNavigationLayout()
@@ -56,7 +56,7 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
       const result = await conversation.refetch({ throwOnError: true })
       if (result.data) {
         setExpanded(true)
-        if (full && layout === 'single') navigate(`${mailPath(address)}/threads/${encodeURIComponent(threadId)}`)
+        if (full && layout === 'single' && !projectedReceipt) navigate(`${mailPath(address)}/threads/${encodeURIComponent(threadId)}`)
         else setOpen(full)
       }
     } catch { setExpanded(false); setOpen(false) }
@@ -95,7 +95,7 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
           <ConnectedMailConversationView
             scopeKey={JSON.stringify([address.source, address.accountId, address.folder, readable!.id])}
-            conversation={readable!} ownAddress={ownAddress} onReply={(reply, mode) => {
+            conversation={readable!} ownAddress={ownAddress} onReply={projectedReceipt ? undefined : (reply, mode) => {
             setOpen(false)
             navigate(mailReplyPath(address, reply, mode))
           }} />

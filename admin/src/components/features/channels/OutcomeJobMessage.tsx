@@ -32,7 +32,7 @@ const JobLink = ({ href, children }: { href: string | undefined; children: React
 }
 
 /** One viewer-scoped job detail body, reused in the originating chat and Sub-agents. */
-export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGraph?: boolean }) => {
+export const OutcomeJobDetails = ({ id, showGraph = true, projectedReceipt = false }: { id: string; showGraph?: boolean; projectedReceipt?: boolean }) => {
   const { t } = useTranslation('specialistTeams')
   const query = useOutcomeJob(id)
   const graph = useOutcomeJobGraph(showGraph ? id : null)
@@ -60,7 +60,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
           </div>
           <span className="text-xs font-medium text-[color:var(--tx2)]">{t(`outcome.status.${job.status}`)}</span>
         </div>
-        {job.goal ? <GoalControls goal={job.goal} /> : null}
+        {job.goal ? <GoalControls projectedReceipt={projectedReceipt} goal={job.goal} /> : null}
         {job.setup ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3">
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--tx2)]">
             <span>{t('outcome.setup', { status: t(`outcome.setupStatus.${job.setup.status}`) })}</span>
@@ -84,7 +84,7 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
           <ul className="grid gap-1">{waitingAccess.map((block) => <li key={block.id}>
             {block.operation} · {block.resourceRef} · {block.status}
             {block.setupHref ? <> · <JobLink href={block.setupHref}>{t('outcome.openSetup')}</JobLink></> : null}
-            {block.status === 'waiting' ? <> · <button className="text-[color:var(--lnk)] hover:underline"
+            {!projectedReceipt && block.status === 'waiting' ? <> · <button className="text-[color:var(--lnk)] hover:underline"
               disabled={resume.isPending} onClick={() => {
                 setActionError(null)
                 resume.mutate({ jobId: id, blockId: block.id }, {
@@ -103,13 +103,13 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
         <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)] pt-3">
           {graphHref ? <JobLink href={graphHref}>{t('outcome.openTeamWork')}</JobLink> : null}
           {originHref && job.setup?.status === 'approved' ? <JobLink href={originHref}>{t('outcome.openConversation')}</JobLink> : null}
-          {job.canSaveTeam ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={save.isPending}
+          {!projectedReceipt && job.canSaveTeam ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={save.isPending}
             onClick={() => { setActionError(null); save.mutate(id, { onError: (error) => setActionError(formErrorMessage(error, t('outcome.saveError'))) }) }}
             type="button">{t(save.isPending ? 'outcome.saving' : 'outcome.saveTeam')}</button> : null}
-          {job.canFinish ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={finish.isPending}
+          {!projectedReceipt && job.canFinish ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={finish.isPending}
             onClick={() => { setActionError(null); finish.mutate(id, { onError: (error) => setActionError(formErrorMessage(error, t('outcome.finishError'))) }) }}
             type="button">{t(finish.isPending ? 'outcome.finishing' : 'outcome.finish')}</button> : null}
-          {job.canStop && !job.goal ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
+          {!projectedReceipt && job.canStop && !job.goal ? <button className="admin-button admin-button-secondary admin-button-compact" disabled={stop.isPending}
             onClick={() => { setActionError(null); stop.mutate(job.id, {
               onError: (error) => setActionError(formErrorMessage(error, t('outcome.stopError'))),
               onSuccess: () => void query.refetch(),
@@ -118,12 +118,12 @@ export const OutcomeJobDetails = ({ id, showGraph = true }: { id: string; showGr
         {actionError ? <p className="text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
       </div> : null}
     </QueryState>
-    {query.isError && safeGoal.data ? <GoalControls goal={safeGoal.data} /> : null}
+    {query.isError && safeGoal.data ? <GoalControls projectedReceipt={projectedReceipt} goal={safeGoal.data} /> : null}
   </>
 }
 
 /** Chat stores only an opaque id; current access decides every rendered detail. */
-export const OutcomeJobMessage = ({ metadata }: { metadata: unknown }) => {
+export const OutcomeJobMessage = ({ metadata, projectedReceipt = false }: { metadata: unknown; projectedReceipt?: boolean }) => {
   const id = readOutcomeJobId(metadata)
-  return id ? <ChatCardShell testId="outcome-job"><OutcomeJobDetails id={id} /></ChatCardShell> : null
+  return id ? <ChatCardShell testId="outcome-job"><OutcomeJobDetails id={id} projectedReceipt={projectedReceipt} /></ChatCardShell> : null
 }

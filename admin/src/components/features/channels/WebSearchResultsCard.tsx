@@ -109,8 +109,9 @@ const AnswerPanel = ({ card }: { card: WebSearchCard }) => {
 }
 
 export const WebSearchResultsCard = ({
-  metadata,
+  metadata, projectedReceipt = false,
 }: {
+  projectedReceipt?: boolean
   metadata: Record<string, unknown> | undefined
 }) => {
   const { t } = useTranslation('channels')
@@ -121,15 +122,15 @@ export const WebSearchResultsCard = ({
 
   const isPosted =
     posted !== null
-    && (view === null || (view.page === posted.page && view.query === posted.query))
+    && (projectedReceipt || view === null || (view.page === posted.page && view.query === posted.query))
   const fetched = useWebSearchPage(
     posted && !isPosted && view ? { count: posted.count, page: view.page, query: view.query } : null,
   )
 
   if (!posted) return null
   const card = isPosted ? posted : fetched.data ?? null
-  const page = view?.page ?? posted.page
-  const query = view?.query ?? posted.query
+  const page = isPosted ? posted.page : view?.page ?? posted.page
+  const query = isPosted ? posted.query : view?.query ?? posted.query
   const canGoBack = page > 1
   const canGoOn = (card?.hasMore ?? false) && page < WEB_SEARCH_CARD_MAX_PAGE
 
@@ -155,7 +156,7 @@ export const WebSearchResultsCard = ({
           ) : (
             <p className="text-xs text-[color:var(--tx2)]">{t('child.webSearch.searchNoResults')}</p>
           )}
-          {card.related?.length ? (
+          {!projectedReceipt && card.related?.length ? (
             <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[color:var(--sep)] pt-2.5">
               <span className="text-[11px] text-[color:var(--tx3)]">{t('child.webSearch.related')}</span>
               {card.related.map((related) => (
@@ -179,7 +180,7 @@ export const WebSearchResultsCard = ({
         <p className="text-xs text-[color:var(--tx2)]">{t('child.webSearch.searching')}</p>
       )}
 
-      <div className="mt-3 flex items-center gap-2 border-t border-[color:var(--sep)] pt-2.5">
+      {!projectedReceipt && <div className="mt-3 flex items-center gap-2 border-t border-[color:var(--sep)] pt-2.5">
         <button
           className={pagerButtonClass}
           disabled={!canGoBack || fetched.isFetching}
@@ -197,7 +198,7 @@ export const WebSearchResultsCard = ({
         >
           {t('child.webSearch.next')}
         </button>
-      </div>
+      </div>}
     </div>
   )
 }
