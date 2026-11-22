@@ -47,18 +47,23 @@ export type OutreachBatchOrigin =
 const isChannel = (provider: string): provider is OutreachChannel =>
   (OUTREACH_CHANNELS as readonly string[]).includes(provider)
 
-/** The channel a batch goes out from: an active Clients endpoint of the team that sends SMS, email or WhatsApp. */
+/**
+ * The channel a batch goes out from: an active Clients endpoint of the team that sends SMS, email or WhatsApp.
+ * A WhatsApp batch goes out from a template sender; a number connected through Meta's Cloud API
+ * (`whatsAppConnection`) answers one customer at a time and is never a batch sender.
+ */
 export const requireOutreachEndpoint = async (db: OutreachDb, scope: OutreachTeamScope, endpointId: string) => {
   const endpoint = await db.commsEndpoint.findFirst({ where: { id: endpointId, organizationId: scope.organizationId,
-    teamId: scope.teamId }, select: { id: true, provider: true, status: true } })
+    teamId: scope.teamId }, select: { id: true, provider: true, status: true,
+    whatsAppConnection: { select: { endpointId: true } } } })
   if (!endpoint) throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'Choose a channel of this team')
-  if (!isChannel(endpoint.provider)) {
-    throw new OutreachError('OUTREACH_CHANNEL_UNSUPPORTED', 'Batches go out by SMS, email or WhatsApp')
+  if (!isChannel(endpoint.provider) || endpoint.whatsAppConnection) {
+    throw new OutreachError('OUTREACH_CHANNEL_UNSUPPORTED', 'Batches go out by SMS, email or a WhatsApp template sender')
   }
   if (endpoint.status !== 'active') {
     throw new OutreachError('OUTREACH_SENDER_UNAVAILABLE', 'This channel is not sending')
   }
-  return { ...endpoint, provider: endpoint.provider }
+  return { id: endpoint.id, provider: endpoint.provider, status: endpoint.status }
 }
 
 type Wording = Pick<OutreachBatchInput, 'body' | 'scheduledFor' | 'subject' | 'templateId'>
