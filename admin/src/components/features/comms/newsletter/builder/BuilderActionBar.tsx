@@ -7,16 +7,25 @@ import { newsletterSlotHolds, type NewsletterBlockType } from '@nessie/schemas'
 const usePuck = createUsePuck()
 
 /**
- * Puck's name for the email itself as a place blocks go. A band's is
- * `<block id>:blocks`, a column's `<block id>:<side>`.
+ * Puck's name for the email itself as a place blocks go. A band's and a
+ * card's is `<block id>:blocks`, a column's `<block id>:<side>`.
  */
 export const ROOT_ZONE = 'root:default-zone'
 
-/** Whether a zone takes a block of this kind: the stored email's own rule (`newsletterSlotHolds`). */
-export const zoneHolds = (zone: string, type: NewsletterBlockType): boolean => newsletterSlotHolds(
-  { container: zone === ROOT_ZONE ? 'root' : zone.endsWith(':blocks') ? 'section' : 'column' },
-  type,
-)
+/**
+ * Whether a zone takes a block of this kind: the stored email's own rule
+ * (`newsletterSlotHolds`). A `:blocks` zone is a Section's or a Card's, told
+ * apart by the block that holds it.
+ */
+export const zoneHolds = (
+  zone: string,
+  type: NewsletterBlockType,
+  holderOf: (id: string) => { type: string } | undefined,
+): boolean => {
+  if (zone === ROOT_ZONE) return newsletterSlotHolds({ container: 'root' }, type)
+  const holder = holderOf(zone.split(':')[0] ?? '')?.type
+  return newsletterSlotHolds({ container: holder === 'Card' ? 'card' : holder === 'Section' ? 'section' : 'column' }, type)
+}
 
 /**
  * The bar over the selected block: Puck's own (its name, duplicate, remove,

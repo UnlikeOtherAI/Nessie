@@ -192,6 +192,8 @@ const me = {
     organizationId: 'org', organizationName: 'Acme',
     projects: [{ projectId: 'project', projectName: 'Acme', teams: [{ teamId: TEAM.id, teamName: TEAM.name }] }],
   }],
+  // An agent's picture asks whose assistant it is by the viewer's own id.
+  user: { id: '70000000-0000-4000-8000-000000000001' },
 }
 
 const client = createApiClient({ baseUrl: '', token: 'newsletter-fixture' })

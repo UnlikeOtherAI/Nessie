@@ -2,19 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { Drawer } from '@puckeditor/core'
 import type { NewsletterBlockType } from '@nessie/schemas'
 
-import { Icon, type IconName } from '../../../../primitives/icons'
-import { BLOCK_KEYS } from './useBuilderWords'
+import { Icon } from '../../../../primitives/icons'
+import { BLOCK_CATALOGUE, BLOCK_GROUPS, BLOCK_KEYS, blocksIn } from './block-catalogue'
 
-const ICONS: Record<NewsletterBlockType, IconName> = {
-  Button: 'button', Columns: 'columns', Divider: 'minus', Heading: 'heading', Logo: 'team', Picture: 'image',
-  Section: 'rows', Spacer: 'spacer', Text: 'textBlock',
-}
-
-/** What a person writes with first, then what arranges it. */
-const GROUPS: ReadonlyArray<{ key: 'content' | 'layout'; types: readonly NewsletterBlockType[] }> = [
-  { key: 'content', types: ['Heading', 'Text', 'Picture', 'Button', 'Logo'] },
-  { key: 'layout', types: ['Section', 'Columns', 'Divider', 'Spacer'] },
-]
+/**
+ * What a person writes with first, then what arranges it, then the elements
+ * by what they are for, so thirty-one blocks stay findable.
+ */
+const GROUPS = BLOCK_GROUPS.map((key) => ({ key, types: blocksIn(key) }))
 
 /**
  * The blocks an email is made of. Each one drags onto the canvas, and can be
@@ -51,7 +46,7 @@ export const BlockList = ({ narrow = false, onAdd }: {
                     role="button"
                     tabIndex={0}
                   >
-                    <span className="text-[color:var(--tx2)]"><Icon name={ICONS[type]} size="md" /></span>
+                    <span className="text-[color:var(--tx2)]"><Icon name={BLOCK_CATALOGUE[type].icon} size="md" /></span>
                     <span className="min-w-0">
                       <span className="block text-sm text-[color:var(--tx)]">{t(`builder.blocks.${BLOCK_KEYS[type]}.name`)}</span>
                       <span className="block truncate text-xs text-[color:var(--tx3)]">
