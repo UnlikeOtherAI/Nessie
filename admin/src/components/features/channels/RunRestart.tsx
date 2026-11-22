@@ -1,20 +1,10 @@
-import { z } from 'zod'
+import { readRunRestart } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useRestartRun } from '../../../facades/runs/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useToasts } from '../../../providers/ToastProvider'
 
-const RunRestartSchema = z.object({
-  restartable: z.literal(true),
-  runId: z.string().min(1),
-})
-
-export const readRunRestart = (
-  metadata: Record<string, unknown> | undefined,
-): z.infer<typeof RunRestartSchema> | null => {
-  const parsed = RunRestartSchema.safeParse(metadata?.runRestart)
-  return parsed.success ? parsed.data : null
-}
+export { readRunRestart }
 
 /** Restart the original request after repairing its model connection. */
 export const RunRestart = ({

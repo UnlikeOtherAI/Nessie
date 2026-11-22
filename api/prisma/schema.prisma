@@ -4091,6 +4091,7 @@ enum MessageEmbeddingSource {
 }
 
 model Message {
+  referenceList MessageReferenceList?
   /// Server-derived optional embedding provenance; omission never downgrades.
   embeddingSource MessageEmbeddingSource? @map("embedding_source")
   // One validated channel-classification outcome, reused on queue redelivery.
@@ -4161,6 +4162,15 @@ model Message {
   @@index([agentId, createdAt(sort: Desc), id(sort: Desc)], map: "messages_agent_id_created_at_id_keyset_idx")
   @@index([rootMessageId, createdAt])
   @@map("messages")
+}
+
+// Private source locators. Feed and search projections only see the public marker.
+model MessageReferenceList {
+  messageId String  @id @map("message_id") @db.Uuid
+  sources   Json    @db.JsonB
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@map("message_reference_lists")
 }
 
 /// A derived semantic projection of the canonical Message.  It intentionally

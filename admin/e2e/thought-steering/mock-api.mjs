@@ -178,6 +178,8 @@ export const createMockApi = () => {
       ])
     }
     if (method === 'GET' && path === '/api/personal-assistant') return json(route, null)
+    if (method === 'GET' && Object.keys(main).some(thread => path === `/api/threads/${thread}/waiting-card`)
+      && url.searchParams.has('channelId')) return json(route, { card: null })
     if (method === 'GET' && path === `/api/attachments/${ids.finAvatar}`) {
       return route.fulfill({ contentType: 'image/svg+xml', body:
         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#2563eb"/><text x="6" y="18" fill="white">F</text></svg>' })

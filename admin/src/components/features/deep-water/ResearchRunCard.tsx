@@ -40,12 +40,14 @@ const Withheld = ({ children }: { children: string }) => (
   </div>
 )
 
-export const ResearchRunCard = ({ metadata }: { metadata: Record<string, unknown> | undefined }) => {
+export const ResearchRunCard = ({
+  metadata, projectedReceipt = false
+}: { metadata: Record<string, unknown> | undefined; projectedReceipt?: boolean }) => {
   const runId = readResearchRunRef(metadata)
-  return runId ? <ResolvedResearchRunCard key={runId} runId={runId} /> : null
+  return runId ? <ResolvedResearchRunCard projectedReceipt={projectedReceipt} key={runId} runId={runId} /> : null
 }
 
-const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
+const ResolvedResearchRunCard = ({ runId, projectedReceipt }: { runId: string; projectedReceipt: boolean }) => {
   const { t } = useTranslation('deepWater')
   const { me } = useAuthSession()
   const query = useResearchRun(runId)
@@ -81,7 +83,7 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
         </div>
         <p className="break-words text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
         {/* A research card is posted in the conversation its research was asked in. */}
-        <ResearchRunBody meUserId={meUserId} run={run} shownIn="its_conversation" />
+        <ResearchRunBody projectedReceipt={projectedReceipt} meUserId={meUserId} run={run} shownIn="its_conversation" />
       </div>
     </ChatCardShell>
   )
@@ -93,17 +95,19 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
  * blocked delivery its Retry, a failed research its Start again — read live
  * from the run, so an action that no longer applies is gone.
  */
-export const ResearchNoticeActions = ({ metadata }: { metadata: Record<string, unknown> | undefined }) => {
+export const ResearchNoticeActions = ({
+  metadata, projectedReceipt = false
+}: { metadata: Record<string, unknown> | undefined; projectedReceipt?: boolean }) => {
   const parsed = DeepWaterNoticeMessageMetadataSchema.safeParse(
     metadata?.deepWaterNotice === undefined ? null : { deepWaterNotice: metadata.deepWaterNotice },
   )
   if (!parsed.success) return null
   const { kind, runId } = parsed.data.deepWaterNotice
   if (kind !== 'result' && kind !== 'blocked' && kind !== 'failed') return null
-  return <ResolvedNoticeActions key={runId} runId={runId} />
+  return <ResolvedNoticeActions projectedReceipt={projectedReceipt} key={runId} runId={runId} />
 }
 
-const ResolvedNoticeActions = ({ runId }: { runId: string }) => {
+const ResolvedNoticeActions = ({ runId, projectedReceipt }: { runId: string; projectedReceipt: boolean }) => {
   const { me } = useAuthSession()
   const doorway = useResearchBriefDoorway()
   const query = useResearchRun(runId)
@@ -113,6 +117,7 @@ const ResolvedNoticeActions = ({ runId }: { runId: string }) => {
     <div className="mt-2" data-testid="research-notice-actions">
       <ResearchRunOutcome
         actionsOnly
+        projectedReceipt={projectedReceipt}
         meUserId={me?.user.id ?? null}
         onStartAgain={doorway.openNew}
         run={run}

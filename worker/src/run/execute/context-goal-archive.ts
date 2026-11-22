@@ -22,7 +22,7 @@ export const retainGoalRevisionArchives = async (deps: ExecutionDependencies, ru
   contextKey: string, assignment: { owner: GoalOwner; archivedBlocks: ArchivedBlock[] }): Promise<void> => {
   for (const block of assignment.archivedBlocks) {
     const receipt = goalRevisionReceipt(assignment.owner, block)
-    await retainContextEvidence({ prisma: deps.prisma,
+    await retainContextEvidence({ prisma: deps.prisma, investigations: [],
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId, contextKey,
       payload: { kind: 'goal_revision', owner: assignment.owner, ...block }, sourceReceipts: [receipt] })
   }

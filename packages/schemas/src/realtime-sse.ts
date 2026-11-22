@@ -45,6 +45,23 @@ export const DOCUMENT_STREAM_ERROR_REASONS = [
 export const DocumentStreamErrorReasonSchema = z.enum(DOCUMENT_STREAM_ERROR_REASONS)
 export type DocumentStreamErrorReason = (typeof DOCUMENT_STREAM_ERROR_REASONS)[number]
 
+// The server reserves the real card id before publication. A preview has no
+// card spec, actions, links or field values. Revisions only move forward.
+export const StreamCardPreviewEventSchema = z.object({
+  runId: RunIdSchema,
+  cardId: z.string().uuid(),
+  content: z.literal(''),
+  preview: z.discriminatedUnion('phase', [
+    z.object({ phase: z.literal('preparing') }).strict(),
+    z.object({
+      phase: z.literal('display'), title: z.string().min(1).max(120),
+      detail: z.string().min(1).max(300).optional(),
+    }).strict(),
+    z.object({ phase: z.literal('closed') }).strict(),
+  ]),
+}).strict()
+export type StreamCardPreviewEvent = z.infer<typeof StreamCardPreviewEventSchema>
+
 export type SseEventMap = {
   // `rootMessageId` is the resolved reply anchor for this run (null = the reply
   // lands top-level in the channel), so a client can place the live "thinking"
@@ -63,7 +80,7 @@ export type SseEventMap = {
   // against the REST thought log.
   'stream.reasoning': { runId: RunId; content: string; chunkId?: string }
   // One tool invocation line of the thought process (`toolName: inputSummary`).
-  'stream.thinking.tool': { runId: RunId; content: string; chunkId?: string }
+  'stream.thinking.tool': { runId: RunId; content: string; chunkId?: string } | StreamCardPreviewEvent
   // Human-readable platform activity, distinct from model reasoning.
   'stream.thinking.status': { runId: RunId; content: ThinkingStatus; chunkId?: string }
   // A message the run read mid-run, as its durable chunk. Never the text: the
@@ -192,15 +209,19 @@ export const StreamReasoningEventSchema = z.object({
   chunkId: NonEmptyStringSchema.optional(),
 })
 export type StreamReasoningEvent = z.infer<typeof StreamReasoningEventSchema>
-export const StreamThinkingToolEventSchema = z.object({
+const StreamToolLineEventSchema = z.object({
   runId: RunIdSchema,
   content: z.string(),
   chunkId: NonEmptyStringSchema.optional(),
 })
+// Older replicas accept the content-free tool update and ignore its extra
+// fields. A malformed preview cannot fall back to an ordinary tool line.
+export const StreamThinkingToolEventSchema = z.union([StreamCardPreviewEventSchema,
+  StreamToolLineEventSchema.extend({ preview: z.never().optional(), cardId: z.never().optional() })])
 export type StreamThinkingToolEvent = z.infer<typeof StreamThinkingToolEventSchema>
 export const ThinkingStatusSchema = z.enum(['checking_completion', 'continuing'])
 export type ThinkingStatus = z.infer<typeof ThinkingStatusSchema>
-export const StreamThinkingStatusEventSchema = StreamThinkingToolEventSchema.extend({ content: ThinkingStatusSchema })
+export const StreamThinkingStatusEventSchema = StreamToolLineEventSchema.extend({ content: ThinkingStatusSchema })
 export type StreamThinkingStatusEvent = z.infer<typeof StreamThinkingStatusEventSchema>
 // No `content` key on purpose: zod strips an undeclared one, so a publisher
 // that handed over the text would still put nothing of it on the wire.

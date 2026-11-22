@@ -37,6 +37,16 @@
       "Quando un agente ti menziona con <strong>@</strong>, o pubblica una scheda che indica te per la risposta, ricevi una voce nella tua campanella e la stessa notifica sui tuoi dispositivi di quando ti menziona una persona. <strong>Impostazioni › Notifiche › Menzioni</strong> attiva o disattiva la notifica sui dispositivi. Anche silenziare il canale la ferma; la voce nella campanella resta."
     ]
   },
+  "mentionTeammate": {
+    "title": "Menzionare una persona del team che non fa parte del canale",
+    "intro": "In un messaggio del canale o in una risposta nel thread, digita @, seleziona la persona e premi Invia. Se non fa parte del canale, Nessie mostra una scheda visibile solo a te, anche nei canali pubblici. Tutte le opzioni pubblicano il messaggio originale dove lo hai scritto.",
+    "choices": [
+      "<strong>Pubblica e invia un messaggio diretto</strong> invia alla persona anche una copia del testo digitato, in una chat individuale. La persona resta fuori dal canale e il messaggio diretto non comprende file o cronologia del canale.",
+      "<strong>Aggiungi al canale e pubblica</strong> aggiunge la persona come membro se hai l’autorizzazione. Potrà leggere il canale e vedere la menzione.",
+      "<strong>Pubblica solo nel canale</strong> lascia la persona fuori dal canale. Questa scelta non invia messaggi diretti né avvisi aggiuntivi per la menzione con @. Gli annunci obbligatori del team e le conferme richieste seguono regole di notifica proprie."
+    ],
+    "cancel": "Per continuare a scrivere, chiudi la scheda, premi Esc o torna indietro prima di scegliere. La bozza e gli allegati rimangono disponibili."
+  },
   "webhooks": {
     "title": "Inviare avvisi da altri strumenti",
     "intro": "Assegna a uno strumento, come il tuo sistema di monitoraggio, un server di build o uno script, un indirizzo tutto suo in un canale. Tutto ciò che invia lì compare nel canale come messaggio con il nome che hai scelto.",
@@ -133,11 +143,28 @@
     "title": "Cambiare l’aspetto di un agente",
     "text": "Chiedi all’agente in una conversazione di cambiare il suo avatar. Scegli uno stile per generare un ritratto oppure mantieni l’icona predefinita. Solo tu puoi vedere il ritratto del tuo assistente personale."
   },
+  "results": {
+    "title": "Lavorare con i risultati nella conversazione",
+    "items": [
+      "In un elenco di ticket scegli <strong>Confronta ticket</strong>. Filtra o ordina l’elenco e spunta i ticket che ti interessano. Dalla scheda puoi condividere la selezione o chiedere all’agente di confrontare le priorità nel thread in cui è stato pubblicato l’elenco. Se hai il permesso, puoi scegliere una nuova priorità e salvarla.",
+      "Nel brief di Deep Water, apri <strong>Confronta i piani di ricerca</strong>. Passa da un piano all’altro e modifica le sezioni o l’intervallo di date. Ogni piano conserva le sue modifiche. Avvia quello che preferisci o chiedi al pianificatore di suggerire un altro approccio.",
+      "Chiedi all’agente un elenco di documenti, email o record CRM. Seleziona una riga per leggerla sopra la conversazione. Chiudi l’anteprima per tornare alla stessa pagina oppure apri il record completo. L’elenco mostra solo gli elementi a cui hai accesso.",
+      "Apri il campo della domanda su un risultato di ricerca web o seleziona un periodo su un grafico che lo consente. Per chiedere informazioni su un intervallo, scegli il periodo finale. Puoi includere fino a sette periodi consecutivi. Scrivi la domanda e inviala al thread delle risposte insieme alla selezione.",
+      "Aprire una nuova pagina di risultati web comporta una ricerca a pagamento. Se chiedi informazioni su un risultato di quella pagina, Nessie verifica di nuovo il tuo accesso e l’agente usa il risultato scelto per rispondere. Per la domanda non viene addebitata una seconda ricerca.",
+      "Dopo 15 minuti dall’apertura di una pagina di risultati, occorre aggiornare il risultato prima di fare una domanda. La domanda rimane nel campo di testo. Scegli <strong>Aggiorna la ricerca</strong> per autorizzare un’altra ricerca a pagamento. Rileggi il risultato e le eventuali modifiche, poi scegli <strong>Conferma e chiedi</strong> per inviare la domanda. Se il risultato è scomparso, puoi usare la bozza con un altro risultato."
+    ]
+  },
   "cards": {
     "title": "Schede e inserimento sicuro",
     "items": [
       "Gli agenti usano le schede per tutto ciò che devi decidere o compilare: una bozza di email da inviare, una scelta tra opzioni, un piano da approvare.",
-      "Premere un pulsante su una scheda scrive nella conversazione un normale messaggio da parte tua, così tutti possono vedere che cosa è stato deciso e da chi.",
+      "Scegli un’opzione sulla scheda bianca nella conversazione. Alcune schede consentono più scelte. Quando invii la risposta, nella conversazione si vede chi ha risposto.",
+      "In base alla scelta può comparire un altro campo, ad esempio quello della sala per una riunione in presenza. Se cambi opzione e il campo scompare, il suo contenuto viene ignorato.",
+      "Espandi i dettagli per consultare i dati della scheda senza chiedere un altro messaggio all’agente.",
+      "Puoi ancora cercare il testo dei messaggi precedenti, anche se i pulsanti delle relative schede non sono più disponibili.",
+      "Puoi chiedere informazioni su una decisione precedente nella stessa conversazione. L’agente può riaprire i dettagli della scheda che è autorizzato a leggere.",
+      "Sopra la casella del messaggio, <strong>In attesa della tua risposta</strong> mostra una scheda a cui puoi rispondere. Scegli Rispondi qui oppure Vai al messaggio per rileggere lo scambio originale.",
+      "Mentre l’agente prepara una scheda, potresti vederne il titolo e un estratto. Usa i controlli dopo la pubblicazione. Se lo stato rimanda all’esecuzione che ha pubblicato la scheda, selezionalo per leggere il ragionamento dell’agente nella conversazione.",
       "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione.",
       "Quando un agente non riesce ad aprire qualcosa perché serve un account, ad esempio un link a un file in un repository privato, ti propone la connessione in una scheda. Scegli l’app e accedi direttamente nella scheda; solo tu puoi usarla. Se la tua richiesta ha bisogno di quella connessione, l’agente riprende appena funziona.",
       "La scheda suggerisce le app create o verificate da Nessie, le app proprie della tua organizzazione e quelle che hai già collegato. Un’app che Nessie non ha verificato viene suggerita solo quando la pubblica lo stesso produttore del servizio, e l’agente ti dice che Nessie non l’ha verificata.",

@@ -405,6 +405,11 @@ Consequences worth knowing:
     pre-rename API/worker container before Prisma runs, verifies none remain,
     and only then migrates and boots the compatible generation.
 
+  The chat evidence upgrade uses this drain for both working context and saved
+  checkpoint notes. An old worker can finish a card or approval as it shuts
+  down. Migrating after that final write preserves the pending answer and the
+  source information its continuation needs.
+
   When you genuinely need an incompatible migration, you have two options, and
   the lint failure message names both: split the change into
   **expand/backfill/contract across two releases** (see

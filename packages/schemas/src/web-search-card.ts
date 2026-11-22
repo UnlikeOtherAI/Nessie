@@ -104,6 +104,18 @@ export const readWebSearchCard = (metadata: unknown): WebSearchCard | null => {
   return parsed.success ? parsed.data : null
 }
 
+const PageReceiptSchema = z.string().max(64).regex(/^\d{13}\.[A-Za-z0-9_-]{43}$/)
+
+/** Display/submit deadline only. The server verifies the signature and scope. */
+export const searchReceiptExpiresAt = (receipt: string): number => Number(receipt.split('.')[0])
+
+/** Only the selected row and its receipt travel with the question. */
+export const PagedSearchEvidenceSchema = z.object({
+  result: WebSearchCardResultSchema,
+  receipt: PageReceiptSchema,
+}).strict()
+export type PagedSearchEvidence = z.infer<typeof PagedSearchEvidenceSchema>
+
 /**
  * `POST /api/web-search` — the card's pager, and the only human-initiated
  * search door. It runs the same Ledger-routed search the builtin tool runs,
@@ -114,9 +126,24 @@ export const WebSearchRequestSchema = z
     query: z.string().trim().min(1).max(400),
     page: z.number().int().min(1).max(WEB_SEARCH_CARD_MAX_PAGE).optional(),
     count: z.number().int().min(1).max(WEB_SEARCH_CARD_MAX_RESULTS).optional(),
+    source: z.object({
+      threadId: z.string().uuid(),
+      messageId: z.string().uuid(),
+      navigationReceipt: PageReceiptSchema.optional(),
+      refreshEvidence: PagedSearchEvidenceSchema.optional(),
+    }).strict().refine(source => !(source.navigationReceipt && source.refreshEvidence)).optional(),
   })
   .strict()
 export type WebSearchRequest = z.infer<typeof WebSearchRequestSchema>
 
-export const WebSearchResponseSchema = WebSearchCardSchema
+export const WebSearchResponseSchema = WebSearchCardSchema.extend({
+  pageReceipts: z.object({
+    results: z.array(PageReceiptSchema).max(WEB_SEARCH_CARD_MAX_RESULTS),
+    navigation: z.array(z.object({
+      query: WebSearchCardSchema.shape.query,
+      page: WebSearchCardSchema.shape.page,
+      receipt: PageReceiptSchema,
+    }).strict()).max(WEB_SEARCH_CARD_MAX_RELATED + 2),
+  }).strict().optional(),
+})
 export type WebSearchResponsePayload = z.infer<typeof WebSearchResponseSchema>

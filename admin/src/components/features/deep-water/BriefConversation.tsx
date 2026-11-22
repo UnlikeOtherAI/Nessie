@@ -183,6 +183,14 @@ export const BriefConversation = ({
             value={message}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              className="admin-button admin-button-secondary min-h-11!"
+              disabled={!ready}
+              onClick={() => send(t('plans.suggest'))}
+              type="button"
+            >
+              {t('plans.suggest')}
+            </button>
             <span className="text-xs text-[color:var(--tx3)]">
               {replying ? t('conversation.sendWhenReplied', { planner: brief.planner.displayName }) : null}
             </span>

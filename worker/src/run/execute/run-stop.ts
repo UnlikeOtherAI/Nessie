@@ -117,6 +117,7 @@ export const prepareRunStop = async (
         },
       )
     checkpointId = await persistRunCheckpoint(deps.prisma, {
+      investigation: context,
       agentId: context.agent.id,
       // The note is built from the run's raw transcript including verbatim tool
       // output, so it inherits what the run consumed.
@@ -212,6 +213,7 @@ export const prepareWindDownHandover = async (
         goal: input.goal, lastAssistantText: input.loopResult.finalText, messages: input.loopResult.messages,
       })
     const checkpointId = await persistRunCheckpoint(deps.prisma, {
+      investigation: context,
       agentId: context.agent.id,
       basis: runReplyBasis(context),
       disclosureSources: context.consumedSources.privateConversationSources(),
