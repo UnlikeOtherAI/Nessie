@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, CrmObject } from '@nessie/schemas'
+import { registerCommsCrmMessageSuggestionRoutes } from '../src/routes/comms/crm-message-suggestions.js'
+import { connectClientsMcp } from './mcp-clients-parity-fixture.js'
+import type { AuthorizedActionContext, CommsCrmSuggestion, CrmObject } from '@nessie/schemas'
 import { confirmSuggestionRecord, createSuggestionRecord, preflightSuggestionRecord,
   reconcileSuggestionRecord, restoreDefinitiveRefusal } from '../src/services/comms/crm-message-suggestion-actions.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
@@ -411,6 +413,44 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     'explicit Retry can requeue with a live CRM card')
     assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
       startsWith: `comms-crm-suggestion-review:${contextMessage.id}:viewer:` } } }), 1)
+    const mcpAdd = await make({ kind: 'person', displayName: 'MCP Add', values: { name: 'MCP Add' } })
+    const mcpCancel = await make({ kind: 'person', displayName: 'MCP Cancel', values: { name: 'MCP Cancel' } })
+    const mcpReconcile = await make({ kind: 'person', displayName: 'Casey Morgan', values: { name: 'Casey Morgan' } })
+    await prisma.commsCrmMessageSuggestion.update({ where: { id: mcpReconcile.id }, data: { status: 'unknown' } })
+    const service = { prisma, crm: agentCrm, profile: {} as never, logger: { warn: () => undefined },
+      publish: async () => undefined }
+    const { call, url } = await connectClientsMcp(t, { prisma, actor, projectId: project.id,
+      externalOrgId: org.externalOrgId!, externalTeamId: team.externalTeamId! }, { crmSuggestions: service },
+    (app, deps) => registerCommsCrmMessageSuggestionRoutes(app, deps, service))
+    const list = await call<{ suggestions: CommsCrmSuggestion[] }>('nessie_clients_crm_suggestion_list',
+      { conversationId: conversation.id })
+    assert.equal(list.suggestions.find(item => item.id === mcpAdd.id)?.canAct, true)
+    assert.equal(list.suggestions.find(item => item.id === mcpAdd.id)?.canAlways, false)
+    const retry = await call<{ reviewStatus: string }>('nessie_clients_crm_suggestion_retry',
+      { conversationId: conversation.id, messageId: message.id })
+    assert.ok(['pending', 'deferred'].includes(retry.reviewStatus))
+    const accepted = await call<{ state: string; continuation: string }>('nessie_clients_crm_suggestion_decide',
+      { suggestionId: mcpAdd.id, action: 'create' })
+    assert.equal(accepted.state, 'confirmation', JSON.stringify(accepted))
+    const confirmedOverMcp = await call<{ suggestion: CommsCrmSuggestion }>('nessie_clients_crm_suggestion_confirm',
+      { suggestionId: mcpAdd.id, continuation: accepted.continuation, confirmed: true })
+    assert.equal(confirmedOverMcp.suggestion.status, 'created')
+    await prisma.commsEndpointGrant.update({ where: { id: managerGrant.id }, data: { role: 'responder' } })
+    const denied = await call<{ code: string }>('nessie_clients_crm_suggestion_decide',
+      { suggestionId: mcpCancel.id, action: 'cancel' })
+    assert.equal(denied.code, 'CRM_SUGGESTION_NOT_AUTHORIZED')
+    await prisma.commsEndpointGrant.update({ where: { id: managerGrant.id }, data: { role: 'manager' } })
+    const cancelled = await call<{ suggestion: CommsCrmSuggestion }>('nessie_clients_crm_suggestion_decide',
+      { suggestionId: mcpCancel.id, action: 'cancel' })
+    assert.equal(cancelled.suggestion.status, 'cancelled')
+    const reconciledOverMcp = await call<{ suggestion: CommsCrmSuggestion }>('nessie_clients_crm_suggestion_reconcile',
+      { suggestionId: mcpReconcile.id, recordId: 'casey-1' })
+    assert.equal(reconciledOverMcp.suggestion.status, 'created')
+    const readback = await fetch(`${url}/api/comms/conversations/${conversation.id}/crm-suggestions`)
+    assert.equal(readback.status, 200)
+    const { data } = await readback.json() as { data: { suggestions: CommsCrmSuggestion[] } }
+    assert.equal(data.suggestions.find(item => item.id === mcpAdd.id)?.status, 'created')
+    assert.equal(data.suggestions.find(item => item.id === mcpCancel.id)?.status, 'cancelled')
     await prisma.commsCrmAuthority.update({ where: { id: authority.id },
       data: { connectionRef: 'a-different-crm-account' } })
     await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, phone),

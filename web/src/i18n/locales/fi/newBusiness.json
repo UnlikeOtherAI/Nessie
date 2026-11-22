@@ -6,13 +6,25 @@
       "Myyjäsi tekevät kaupat."
     ],
     "cta": "Ota yhteyttä",
-    "how": "Katso, miten se toimii",
-    "proof": "Teemme jo B2B-myyntiä näin yhdelle Euroopan suurimmista autokonserneista."
+    "how": "Katso, miten se toimii"
   },
   "why": {
     "kicker": "Miksi se toimii",
     "title": "Se, mihin myyntitiimillä ei riitä aikaa.",
     "text": "Hyvä myyjä pystyy seuraamaan kunnolla muutamaa kymmentä ostajaa. Agenttimme seuraavat kaikkia joka päivä, eivätkä koskaan unohda vastata.",
+    "chart": {
+      "person": {
+        "title": "Yksi myyjä",
+        "text": "Muutama kymmenen ostajaa, seurattu kunnolla"
+      },
+      "agents": {
+        "title": "Agenttimme",
+        "text": "Jokainen ostaja, joka päivä"
+      },
+      "followed": "Hoidetut",
+      "missed": "Hoitamattomat",
+      "note": "Jokainen piste on yksi ostaja sinun markkinallasi."
+    },
     "points": {
       "tenders": {
         "title": "Jokainen tarjouspyyntö julkaisupäivänä",
@@ -34,22 +46,27 @@
     "text": "Agentti on tekoälymyyjä, jolla on oma sähköpostiosoite ja puhelinnumero. Otamme agentit käyttöön ja pyöritämme niitä yhdessä myyntitiimisi kanssa.",
     "steps": [
       {
+        "stage": "Koko markkinasi",
         "title": "Sinä nimeät markkinan",
         "text": "Kerro, mitä myyt ja kuka sitä ostaa. Valitsemme yhdessä maat, ostajat ja seurattavat tarjouspyyntöportaalit."
       },
       {
+        "stage": "Kaikki uusi, joka päivä",
         "title": "Agentit seuraavat sitä",
         "text": "Joka päivä ne lukevat uudet tarjouspyynnöt, tiedustelut ja uutiset jokaiselta listallasi olevalta ostajalta."
       },
       {
+        "stage": "Sopivat mahdollisuudet",
         "title": "Ne löytävät reitin sisään",
         "text": "Jokaisesta mahdollisuudesta ne selvittävät, kuka päättää, mitä aiemmin on ostettu ja millä lähestymistavalla vastaus on todennäköisin."
       },
       {
+        "stage": "Ostajat keskustelussa",
         "title": "Ne ottavat yhteyttä",
         "text": "Sähköpostilla, tekstiviestillä ja sosiaalisessa mediassa, avaten hyväksymälläsi viestillä. Jokaiseen vastaukseen vastataan, ja jos vastausta ei tule, kirjoitetaan uudelleen."
       },
       {
+        "stage": "Tapaaminen kalenterissasi",
         "title": "Sinä saat tapaamisen",
         "text": "Kun ostaja on valmis keskustelemaan, agentti varaa tapaamisen myyjällesi ja kirjoittaa tiivistelmän."
       }
@@ -103,7 +120,30 @@
           "text": "Toimitushistoriasi ja kaksi asiakasta, joille hän voi soittaa."
         }
       ],
+      "contact": "Yhteystiedot",
+      "files": {
+        "title": "Valmiina sinulle",
+        "spec": "Heidän vaatimusmäärittelynsä ensi vuoden tilaukselle",
+        "quote": "Tarjousluonnos, valmiina tarkistettavaksesi",
+        "thread": "Koko keskustelu tähän asti",
+        "invite": "Kalenterikutsu"
+      },
       "source": "Agentin kirjoittama koko keskustelun ja oman selvityksensä pohjalta."
+    },
+    "timeline": {
+      "title": "Miten liidi lämpeni",
+      "span": "Kolme viikkoa",
+      "weeks": [
+        "Viikko 1",
+        "Viikko 2",
+        "Viikko 3"
+      ],
+      "legend": {
+        "email": "Agentin sähköposti",
+        "text": "Agentin tekstiviesti",
+        "reply": "Ostajan vastaus",
+        "meeting": "Tapaaminen varattu"
+      }
     },
     "after": "Myyjäsi hoitaa sen osan, jonka vain ihminen voi hoitaa: tapaamisen."
   },

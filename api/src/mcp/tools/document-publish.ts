@@ -12,7 +12,7 @@ import {
   TooManyPendingApprovalsError,
 } from '../../services/approvals.js'
 import { requireScope } from '../scopes.js'
-import type { McpToolDefinition } from '../tool-context.js'
+import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { NOT_AVAILABLE, PAGE_UNREACHABLE } from './documents.js'
 
 /**
@@ -55,147 +55,155 @@ export const documentPublishTools = (): McpToolDefinition[] => [
     title: 'Ask to publish a document',
     name: 'nessie_doc_publish',
     run: async (context, input) => {
-      // Publishing grants nothing, so this is not the publish permission — it is
-      // the document permission. Without it a credential holding only
-      // `boards_read` could name a page id, learn from the answer whether that
-      // document is reachable, and put a request in front of a person, none of
-      // which its grant covers. `documents_write` is the scope that says this
-      // agent works on documents at all, and asking for one to go live is part
-      // of that work.
       requireScope(context.scopes, 'documents_write')
-      const access = context.knowledge
-      if (!access) return NOT_AVAILABLE
-
-      // `approve`, not `edit`. Publishing is a different decision from writing,
-      // and the policy engine already says so — this is the gate on whether the
-      // granting human could publish this page at all. It is not a substitute
-      // for the approval below: the question that gate answers is "may this
-      // account publish here", and the question left over is "did a person
-      // actually decide to publish *this*".
-      const decision = await context.checkPolicy(
-        context.prisma,
-        context.actorContext,
-        'knowledge_page',
-        'approve',
-      )
-      if (!decision.allowed) {
-        return { error: `Knowledge base access denied: ${decision.reasonCode}` }
-      }
-
-      const organizationId = context.actorContext.tenant.organizationId
-      const pageId = input.pageId as string
-      const existing = await access.provider.getPage(organizationId, pageId)
-      if (!existing) return PAGE_UNREACHABLE
-
-      const space = await access.provider.getSpace(organizationId, existing.spaceId)
-      const viewer = await access.buildViewer(context.actorContext)
-      if (!space || !canWriteSpace(space, viewer)) return PAGE_UNREACHABLE
-      if ((await access.filterReadablePages(viewer, [existing])).length === 0) {
-        return PAGE_UNREACHABLE
-      }
-
-      const versionId = existing.latestVersion?.id
-      if (!versionId) {
-        return { error: 'That page has no draft to publish.' }
-      }
-
-      const credentialId = context.actorContext.actionContext.agentCredentialId
-      if (!credentialId) {
-        // Every call on this endpoint arrives on a credential, so this is
-        // unreachable rather than a case — but publishing straight through
-        // because a marker was missing is the exact failure this tool exists to
-        // prevent, so it refuses rather than assuming.
-        return { error: 'This call carries no agent credential, so it cannot request publication.' }
-      }
-
-      // One request per draft, even if the agent polls or two replicas race:
-      // the check and the create happen under one lock inside the approvals
-      // service, which is where that concern belongs.
-      let opened: Awaited<ReturnType<typeof createApprovalRequestOnce>>
-      try {
-        opened = await createApprovalRequestOnce(context.prisma, {
-          action: APPROVAL_ACTIONS.knowledgePagePublish,
-          actorContext: context.actorContext,
-          context: {
-            pageId: existing.id,
-            spaceId: existing.spaceId,
-            title: existing.title,
-            versionId,
-          },
-          lockKey: `mcp-doc-publish:${credentialId}:${pageId}:${versionId}`,
-          matches: (pending) =>
-            pending.context?.['pageId'] === pageId
-            && pending.context?.['versionId'] === versionId,
-          reason:
-            (input.reason as string | undefined)?.trim()
-            || 'Requested by a paired agent through the MCP endpoint.',
-          requester: {
-            agentAccessCredentialId: credentialId,
-            requiredApproverUserId: context.actorContext.actor.actorId,
-          },
-        })
-      } catch (error) {
-        // A refusal the agent can act on — it names the actual problem and what
-        // would clear it — rather than a stack trace it will retry into a loop.
-        if (error instanceof TooManyPendingApprovalsError) {
-          return { error: error.message, retryable: false }
-        }
-        throw error
-      }
-
-      const { approval, created } = opened
-
-      if (created) {
-        // A paired credential has no channel — a program on somebody's laptop
-        // asked — so the one conversation this can belong to is the assistant
-        // conversation of the person whose account it borrowed. Nothing else
-        // surfaces it: the approvals page it used to wait on is gone.
-        const targets = await resolveApprovalCardTargets(context.prisma, {
-          approverUserIds: [context.actorContext.actor.actorId],
-          organizationId: context.actorContext.tenant.organizationId,
-          teamId: selectedTeamIdOf(context.actorContext.tenant),
-          originChannelId: null,
-          originThreadId: null,
-        })
-        const cards = await postApprovalCards(context.prisma, {
-          agentId: null,
-          content: `A paired agent working as you asked to publish **${existing.title}**.`,
-          gate: {
-            action: APPROVAL_ACTIONS.knowledgePagePublish,
-            approvalId: approval.id,
-            status: 'pending',
-          },
-          targets,
-        })
-        // The bell needs somewhere to go. This request was opened with no
-        // channel, so its alert had none either and used to link to the
-        // approvals page; now it links to the conversation the card is in.
-        const card = cards[0]
-        if (card) {
-          await context.prisma.userAlert.updateMany({
-            data: { channelId: card.channelId },
-            where: { approvalRequestId: approval.id, channelId: null },
-          })
-        }
-      }
-
-      if (!created) {
-        return {
-          status: 'awaiting_approval',
-          approvalId: approval.id,
-          message:
-            'Publication was already requested for this draft and is waiting for '
-            + `${PUBLISH_APPROVER_HINT}.`,
-        }
-      }
-
-      return {
-        status: 'awaiting_approval',
-        approvalId: approval.id,
-        message:
-          'Publication requested. Agents draft; a person publishes — this is now '
-          + `waiting for ${PUBLISH_APPROVER_HINT}.`,
-      }
+      return requestMcpDocumentPublication(context, input.pageId as string, {
+        reason: input.reason as string | undefined,
+      })
     },
   },
 ]
+
+export const requestMcpDocumentPublication = async (
+  context: McpToolContext,
+  pageId: string,
+  { reason, expectedVersionId, expectedSpaceId }:
+    { reason?: string; expectedVersionId?: string; expectedSpaceId?: string } = {},
+) => {
+  const access = context.knowledge
+  if (!access) return NOT_AVAILABLE
+
+  // `approve`, not `edit`. Publishing is a different decision from writing,
+  // and the policy engine already says so — this is the gate on whether the
+  // granting human could publish this page at all. It is not a substitute
+  // for the approval below: the question that gate answers is "may this
+  // account publish here", and the question left over is "did a person
+  // actually decide to publish *this*".
+  const decision = await context.checkPolicy(
+    context.prisma,
+    context.actorContext,
+    'knowledge_page',
+    'approve',
+  )
+  if (!decision.allowed) {
+    return { error: `Knowledge base access denied: ${decision.reasonCode}` }
+  }
+
+  const organizationId = context.actorContext.tenant.organizationId
+  const existing = await access.provider.getPage(organizationId, pageId)
+  if (!existing) return PAGE_UNREACHABLE
+
+  const space = await access.provider.getSpace(organizationId, existing.spaceId)
+  const viewer = await access.buildViewer(context.actorContext)
+  if (!space || !canWriteSpace(space, viewer)) return PAGE_UNREACHABLE
+  if ((await access.filterReadablePages(viewer, [existing])).length === 0) {
+    return PAGE_UNREACHABLE
+  }
+
+  const versionId = existing.latestVersion?.id
+  if (!versionId) {
+    return { error: 'That page has no draft to publish.' }
+  }
+
+  if ((expectedVersionId && versionId !== expectedVersionId)
+    || (expectedSpaceId && existing.spaceId !== expectedSpaceId)) {
+    return { error: 'This draft changed before publication could be requested.', retryable: true }
+  }
+
+  const credentialId = context.actorContext.actionContext.agentCredentialId
+  if (!credentialId) {
+    // Every call on this endpoint arrives on a credential, so this is
+    // unreachable rather than a case — but publishing straight through
+    // because a marker was missing is the exact failure this tool exists to
+    // prevent, so it refuses rather than assuming.
+    return { error: 'This call carries no agent credential, so it cannot request publication.' }
+  }
+
+  // One request per draft, even if the agent polls or two replicas race:
+  // the check and the create happen under one lock inside the approvals
+  // service, which is where that concern belongs.
+  let opened: Awaited<ReturnType<typeof createApprovalRequestOnce>>
+  try {
+    opened = await createApprovalRequestOnce(context.prisma, {
+      action: APPROVAL_ACTIONS.knowledgePagePublish,
+      actorContext: context.actorContext,
+      context: {
+        pageId: existing.id,
+        spaceId: existing.spaceId,
+        title: existing.title,
+        versionId,
+      },
+      lockKey: `mcp-doc-publish:${credentialId}:${pageId}:${versionId}`,
+      matches: (pending) =>
+        pending.context?.['pageId'] === pageId
+        && pending.context?.['versionId'] === versionId,
+      reason:
+        reason?.trim()
+        || 'Requested by a paired agent through the MCP endpoint.',
+      requester: {
+        agentAccessCredentialId: credentialId,
+        requiredApproverUserId: context.actorContext.actor.actorId,
+      },
+    })
+  } catch (error) {
+    // A refusal the agent can act on — it names the actual problem and what
+    // would clear it — rather than a stack trace it will retry into a loop.
+    if (error instanceof TooManyPendingApprovalsError) {
+      return { error: error.message, retryable: false }
+    }
+    throw error
+  }
+
+  const { approval, created } = opened
+
+  if (created) {
+    // A paired credential has no channel — a program on somebody's laptop
+    // asked — so the one conversation this can belong to is the assistant
+    // conversation of the person whose account it borrowed. Nothing else
+    // surfaces it: the approvals page it used to wait on is gone.
+    const targets = await resolveApprovalCardTargets(context.prisma, {
+      approverUserIds: [context.actorContext.actor.actorId],
+      organizationId: context.actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(context.actorContext.tenant),
+      originChannelId: null,
+      originThreadId: null,
+    })
+    const cards = await postApprovalCards(context.prisma, {
+      agentId: null,
+      content: `A paired agent working as you asked to publish **${existing.title}**.`,
+      gate: {
+        action: APPROVAL_ACTIONS.knowledgePagePublish,
+        approvalId: approval.id,
+        status: 'pending',
+      },
+      targets,
+    })
+    // The bell needs somewhere to go. This request was opened with no
+    // channel, so its alert had none either and used to link to the
+    // approvals page; now it links to the conversation the card is in.
+    const card = cards[0]
+    if (card) {
+      await context.prisma.userAlert.updateMany({
+        data: { channelId: card.channelId },
+        where: { approvalRequestId: approval.id, channelId: null },
+      })
+    }
+  }
+
+  if (!created) {
+    return {
+      status: 'awaiting_approval',
+      approvalId: approval.id,
+      message:
+        'Publication was already requested for this draft and is waiting for '
+        + `${PUBLISH_APPROVER_HINT}.`,
+    }
+  }
+
+  return {
+    status: 'awaiting_approval',
+    approvalId: approval.id,
+    message:
+      'Publication requested. Agents draft; a person publishes — this is now '
+      + `waiting for ${PUBLISH_APPROVER_HINT}.`,
+  }
+}

@@ -1302,8 +1302,75 @@ button {
 
 .n-footer-grid {
   display: grid;
-  grid-template-columns: 1.4fr repeat(4, 1fr);
+  /* The logo and the featured page, then four columns; Solutions (split) takes two tracks. */
+  grid-template-columns: minmax(0, 1.6fr) repeat(5, minmax(0, 1fr));
   gap: 32px;
+}
+
+.n-footer-lead {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  justify-items: start;
+}
+
+.n-footer-feature {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--n-radius);
+  background: var(--n-foam);
+  color: var(--n-ink);
+  text-decoration: none;
+}
+
+.n-footer-feature:hover,
+.n-footer-feature:focus-visible {
+  border-color: var(--n-sea);
+}
+
+.n-footer-feature strong {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.n-footer-feature svg {
+  flex: none;
+  color: var(--n-sea);
+  font-size: 12px;
+}
+
+[dir="rtl"] .n-footer-feature svg {
+  transform: scaleX(-1);
+}
+
+.n-footer-feature span {
+  color: var(--n-muted);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.n-footer-split {
+  grid-column: span 2;
+}
+
+/* Down one column, then the next, so a label that wraps leaves no gap beside it. */
+.n-footer .n-footer-split ul {
+  display: block;
+  columns: 2;
+  column-gap: 20px;
+  /* The last row's spacing, which no other column has below it. */
+  margin-bottom: -12px;
+}
+
+.n-footer .n-footer-split li {
+  padding-bottom: 12px;
+  break-inside: avoid;
 }
 
 .n-footer h4 {
@@ -1437,10 +1504,22 @@ button {
 /* Responsive */
 @media (max-width: 1024px) {
   .n-ai-grid,
-  .n-story-grid,
-
-  .n-footer-grid {
+  .n-story-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* The logo and feature take a row of their own above the columns. */
+  .n-footer-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .n-footer-lead {
+    grid-column: 1 / -1;
+  }
+
+  .n-footer-feature {
+    max-width: 400px;
   }
 
   .n-cookie {
@@ -1487,6 +1566,9 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .n-footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
@@ -1498,6 +1580,10 @@ button {
   .n-story-grid,
   .n-footer-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .n-footer-split {
+    grid-column: 1 / -1;
   }
 
   .n-track {

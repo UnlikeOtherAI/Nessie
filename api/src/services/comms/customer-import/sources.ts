@@ -7,7 +7,7 @@ import { requireImportHuman } from './store.js'
 /** Candidate metadata never leaves this service until live exact-version access passes. */
 export const listCustomerImportSources = async (deps: CustomerImportSourceDeps, actor: AuthorizedActionContext,
   query?: string, cursor?: string) => {
-  requireImportHuman(actor)
+  requireImportHuman(actor, deps.allowPairedAccess)
   const access = await deps.accessFor(actor)
   const candidates = await deps.prisma.knowledgePage.findMany({
     where: { organizationId: actor.tenant.organizationId, deletedAt: null, space: { deletedAt: null },

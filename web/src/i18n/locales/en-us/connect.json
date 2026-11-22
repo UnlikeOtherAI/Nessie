@@ -46,8 +46,9 @@
     "items": [
       "<strong>Tickets:</strong> find projects and boards, create, edit and move tickets, comment, attach files, and manage labels, ticket types and checklists.",
       "<strong>Documents:</strong> read your knowledge spaces, draft and edit documents and spreadsheets, and ask you to publish one.",
-      "<strong>Clients:</strong> read and work the customer inbox across email, SMS, Facebook, Instagram and website chat; keep contacts and contact lists; prepare newsletter campaigns, which a person always sends; and read contact form submissions."
+      "<strong>Clients:</strong> everything you can do in Clients: the inbox across email, SMS, Facebook, Instagram and website chat, the Outbox, contacts and customer records, outreach, newsletters, forms, channels, phone numbers and the company email signature. A few steps always stay with you: signing in on a provider’s own page, typing a password, paying, sharing a document publicly and answering an approval card."
     ],
+    "phoneVerification": "To verify your phone number, open the link your connected app gives you and enter the SMS code in Nessie.",
     "start": "Start a conversation with something like “list my Nessie projects”."
   },
   "manage": {

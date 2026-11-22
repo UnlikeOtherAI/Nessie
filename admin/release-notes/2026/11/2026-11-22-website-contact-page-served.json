@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "The website's Contact us page loads again",
+  "changes": [
+    "nessie.works/contact now opens the website's Contact us page. It had been handed to the Nessie app, which showed an empty page and led Google to report it as not found. Hosted contact forms at nessie.works/contact/<form> still open in the app."
+  ]
+}

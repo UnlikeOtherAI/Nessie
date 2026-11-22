@@ -7,21 +7,19 @@ import { importNow, type CustomerImportDeps } from './deps.js'
 import { authorizeCustomerImportDocument, importAttachmentFingerprint } from './source.js'
 import { sealImportStaging, type CustomerImportStaging } from './staging.js'
 
-export const requireImportHuman = (actor: AuthorizedActionContext): void => {
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
+export const requireImportHuman = (actor: AuthorizedActionContext, allowPairedAccess = false): void => {
+  if (actor.actor.actorType !== 'user' || (actor.actionContext.agentCredentialId && !allowPairedAccess)) {
     throw new CustomerImportError(403, 'IMPORT_HUMAN_REQUIRED', 'Spreadsheet imports require the current signed-in person.')
   }
 }
 /**
- * Who may add people to a team's CRM through Nessie: the signed-in person
- * themselves, never an agent's credential, reading the team's CRM as one of
- * its live members. An import starts here, and so does writing a newsletter
- * signup's record; both answer its refusal the same way.
+ * The caller needs live access to the selected team's CRM. Only the scoped
+ * MCP entry point may admit a paired credential as its granting person.
  */
 export const requireCustomerImportAuthority = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string,
+  prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string, allowPairedAccess = false,
 ): Promise<CommsCrmAuthority> => {
-  requireImportHuman(actor)
+  requireImportHuman(actor, allowPairedAccess)
   const authority = await loadVisibleCustomerAuthority(prisma, actor, teamId)
   if (!authority) throw new CustomerImportError(404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found.')
   return authority
@@ -40,9 +38,12 @@ export const renewCustomerImportLease = async (
   if (updated.count !== 1) throw new CustomerImportError(409, 'IMPORT_LEASE_LOST', 'The import claim expired. Read progress before continuing.')
 }
 export const loadCustomerImport = async (deps: CustomerImportDeps, actor: AuthorizedActionContext, id: string) => {
-  requireImportHuman(actor)
+  requireImportHuman(actor, deps.source.allowPairedAccess)
+  const teamId = actor.tenant.teamId
+  if (!teamId) throw new CustomerImportError(404, 'IMPORT_NOT_FOUND', 'Import not found.')
   const batch = await deps.prisma.commsCustomerImportBatch.findFirst({ where: {
     id, organizationId: actor.tenant.organizationId, ownerSubject: actor.actor.actorId,
+    teamId,
   } })
   if (!batch) throw new CustomerImportError(404, 'IMPORT_NOT_FOUND', 'Import not found.')
   const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, batch.teamId)

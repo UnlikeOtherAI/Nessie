@@ -6,13 +6,25 @@
       "Os seus vendedores fecham o contrato."
     ],
     "cta": "Fale connosco",
-    "how": "Veja como funciona",
-    "proof": "Já gerimos as vendas B2B desta forma para um dos maiores grupos automóveis da Europa."
+    "how": "Veja como funciona"
   },
   "why": {
     "kicker": "Porque funciona",
     "title": "O que nenhuma equipa comercial tem tempo para fazer.",
     "text": "Um bom vendedor consegue acompanhar bem algumas dezenas de compradores. Os nossos agentes acompanham todos, todos os dias, e nunca se esquecem de responder.",
+    "chart": {
+      "person": {
+        "title": "Um vendedor",
+        "text": "Algumas dezenas de compradores, bem acompanhados"
+      },
+      "agents": {
+        "title": "Os nossos agentes",
+        "text": "Todos os compradores, todos os dias"
+      },
+      "followed": "Acompanhados",
+      "missed": "Sem acompanhamento",
+      "note": "Cada ponto é um comprador do seu mercado."
+    },
     "points": {
       "tenders": {
         "title": "Todos os concursos, no dia da publicação",
@@ -34,22 +46,27 @@
     "text": "Um agente é um vendedor de IA com endereço de email e número de telefone próprios. Nós configuramos os agentes e fazemos a sua gestão em conjunto com a sua equipa comercial.",
     "steps": [
       {
+        "stage": "Todo o seu mercado",
         "title": "Indica o mercado",
         "text": "Diga-nos o que vende e quem compra. Escolhemos em conjunto os países, os compradores e os portais de concursos a acompanhar."
       },
       {
+        "stage": "Tudo o que é novo, todos os dias",
         "title": "Os agentes acompanham-no",
         "text": "Todos os dias leem os novos concursos, os pedidos e as notícias de cada comprador da sua lista."
       },
       {
+        "stage": "As oportunidades que encaixam",
         "title": "Encontram a porta de entrada",
         "text": "Em cada oportunidade, descobrem quem decide, o que já foi comprado e a abordagem com mais probabilidade de obter resposta."
       },
       {
+        "stage": "Compradores em conversa",
         "title": "Estabelecem contacto",
         "text": "Por email, SMS e redes sociais, começando com uma mensagem que aprovou. Cada resposta recebe réplica e, quando ninguém responde, voltam a escrever."
       },
       {
+        "stage": "Uma reunião na sua agenda",
         "title": "Fica com a reunião",
         "text": "Quando um comprador está pronto para falar, o agente marca a reunião com o seu vendedor e escreve o briefing."
       }
@@ -103,7 +120,30 @@
           "text": "O seu historial de entregas e dois clientes a quem ela possa ligar."
         }
       ],
+      "contact": "Contacto",
+      "files": {
+        "title": "Pronto para si",
+        "spec": "A especificação deles para a encomenda do próximo ano",
+        "quote": "Orçamento provisório para rever",
+        "thread": "Toda a conversa até agora",
+        "invite": "Convite de calendário"
+      },
       "source": "Escrito pelo agente a partir de toda a conversa e da sua própria pesquisa."
+    },
+    "timeline": {
+      "title": "Como o potencial cliente aqueceu",
+      "span": "Três semanas",
+      "weeks": [
+        "Semana 1",
+        "Semana 2",
+        "Semana 3"
+      ],
+      "legend": {
+        "email": "Email do agente",
+        "text": "SMS do agente",
+        "reply": "Resposta do comprador",
+        "meeting": "Reunião marcada"
+      }
     },
     "after": "O seu vendedor faz a parte que só uma pessoa pode fazer: a reunião."
   },

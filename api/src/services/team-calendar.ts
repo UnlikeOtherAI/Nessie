@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
-import { ScopedSettingError } from '@nessie/runtime'
 import {
   CALENDAR_VISIBILITY_SETTING_KEY,
   MeetingCreatedSchema,
@@ -35,7 +34,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
-import { writeAuditedScopedSetting } from './scoped-setting-write.js'
+import { writeScopedSettingView } from './scoped-setting-management.js'
 
 /**
  * The Calendar's functions, each called as one person
@@ -232,15 +231,12 @@ const writeOwnCalendarSetting = async (
 ): Promise<OwnSettingOutcome> => {
   const refusal = personalOnlySettingRefusal({ key, scope: 'user', locked: false, value })
   if (refusal) return { ok: false, message: refusal.message }
-  try {
-    await writeAuditedScopedSetting(prisma, actorContext, {
-      key, scope: 'user', locked: false, teamId: null, userId: actorContext.actor.actorId, value,
-    })
-    return { ok: true }
-  } catch (error) {
-    if (error instanceof ScopedSettingError) return { ok: false, message: error.message }
-    throw error
-  }
+  // The write and its audit record, in the function the settings route calls; a locked level is its refusal.
+  const written = await writeScopedSettingView(prisma, actorContext, {
+    key, scope: 'user', locked: false, organizationId: actorContext.tenant.organizationId, teamId: null,
+    updatedByUserId: actorContext.actor.actorId, userId: actorContext.actor.actorId, value: (value ?? null) as never,
+  })
+  return 'code' in written ? { ok: false, message: written.error } : { ok: true }
 }
 
 export const setOwnWorkingHours = (

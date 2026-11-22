@@ -238,6 +238,12 @@ export type WebsiteChatCreateInput = z.infer<typeof WebsiteChatCreateInputSchema
 
 export const WebsiteChatCreateResponseSchema = z.object({ endpointId: z.string().uuid() }).strict()
 
+export const WebsiteChatRemoveInputSchema = z.object({ remove: z.literal(true) }).strict()
+
+/** The script tag a website uses to load the widget with its public key. */
+export const buildWebsiteChatSnippet = (scriptUrl: string, key: string): string =>
+  `<script src="${scriptUrl}" data-key="${key}" async></script>`
+
 /** `POST /api/comms/website-chat/:endpointId/support`: the team's Support agent, now replying automatically. */
 export const WebsiteChatSupportEnabledSchema = z.object({
   agentId: z.string().uuid(),

@@ -1,7 +1,9 @@
 import {
   ContactFormSubmissionQuerySchema,
+  NewsletterDuplicateSchema,
   NewsletterCampaignUpdateSchema,
   NewsletterRecipientQuerySchema,
+  newsletterDesignerView,
   type NewsletterCampaignStart,
 } from '@nessie/schemas'
 import {
@@ -15,26 +17,20 @@ import { z } from 'zod'
 
 import { listSubmissions, markSubmissionRead, readSubmission } from '../../services/comms/contact-forms/service.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
-import { createCampaign, updateCampaign } from '../../services/comms/newsletter/service.js'
+import {
+  createCampaign, deleteCampaign, duplicateCampaign, updateCampaign,
+} from '../../services/comms/newsletter/service.js'
 import { NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
+import { clientsNewsletterContentTools } from './clients-newsletter-content.js'
+import { CampaignIdSchema, withNewsletter } from './clients-newsletter-runtime.js'
+import { clientsNewsletterSendingTools } from './clients-newsletter-sending.js'
+import { clientsNewsletterSettingsTools } from './clients-newsletter-settings.js'
 
-/**
- * Clients › Newsletter and contact forms.
- *
- * A program prepares a campaign; a person sends it
- * (docs/standards/newsletter.md). So there is no tool here that sends,
- * schedules, unschedules, sends a test, resends or deletes — the same line
- * Nessie's own agents stop at. The email itself is written in the newsletter
- * designer; a campaign started here can begin from a template or from a copy
- * of another campaign. Each tool calls the function the newsletter or contact
- * form route calls, which also leaves that route's audit entry.
- */
-
-const CampaignIdSchema = z.string().uuid().describe('A campaign id from nessie_newsletter_campaign_list.')
 const FormIdSchema = z.string().uuid().describe('A form id from nessie_contactform_list.')
 
+/** Paired credentials with an explicit clients_send grant can send as their person. */
 export const clientsNewsletterTools = (): McpToolDefinition[] => [
   {
     description: 'List the team’s newsletter campaigns: drafts, scheduled, sending and sent.',
@@ -45,7 +41,8 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
       const scope = await newsletterScope(context.prisma, context.actorContext)
-      return { campaigns: scope ? await listNewsletterCampaigns(context.prisma, scope) : [] }
+      if (!scope) return NOT_IN_CLIENTS
+      return { campaigns: await listNewsletterCampaigns(context.prisma, scope) }
     },
   },
   {
@@ -58,13 +55,17 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'clients_read')
       const scope = await newsletterScope(context.prisma, context.actorContext)
       if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => readNewsletterCampaign(context.prisma, scope, input.campaignId as string))
+      return clientsCall(async () => {
+        const campaign = await readNewsletterCampaign(context.prisma, scope, input.campaignId as string)
+        return { ...campaign, designer: newsletterDesignerView({
+          document: campaign.content, subject: campaign.subject, previewText: campaign.previewText,
+        }) }
+      })
     },
   },
   {
     description:
-      'Start a draft newsletter campaign, blank or from a template or a copy of another campaign. A person '
-      + 'reviews and sends it in Nessie; nothing is sent from here.',
+      'Start a draft newsletter campaign, blank or from a template or another campaign’s email.',
     effect: 'write',
     inputSchema: {
       fromCampaignId: z.string().uuid().optional().describe('Start from a copy of this campaign’s email.'),
@@ -86,26 +87,33 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
           : { kind: 'blank' }
       const scope = await newsletterScope(context.prisma, context.actorContext)
       if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => createCampaign(context.prisma, context.actorContext, scope, {
-        listId: (input.listId as string | null | undefined) ?? null,
-        name: input.name as string,
-        start,
-      }))
+      return clientsCall(() => createCampaign(context.prisma, context.actorContext,
+        { ...scope, actorContext: context.actorContext }, {
+          listId: (input.listId as string | null | undefined) ?? null,
+          name: input.name as string,
+          start,
+        }))
     },
   },
   {
+    name: 'nessie_newsletter_campaign_duplicate',
+    title: 'Duplicate a newsletter campaign',
+    description: 'Make a draft copy of a campaign, including the email, subject, preview text, from name, contact list '
+      + 'and sender. Get the campaign id from nessie_newsletter_campaign_list and give the copy a name.',
+    effect: 'write',
+    inputSchema: { campaignId: CampaignIdSchema, ...NewsletterDuplicateSchema.shape },
+    run: (context, { campaignId, ...input }) => withNewsletter(context, 'clients_write', (scope) =>
+      duplicateCampaign(context.prisma, context.actorContext, scope, campaignId as string,
+        NewsletterDuplicateSchema.parse(input).name)),
+  },
+  {
     description:
-      'Change a campaign’s name, subject, preview text, from name, list or sender; null clears. The list, '
-      + 'sender, from name, subject and preview text change only while it is a draft.',
+      'Change a campaign’s name or follow-up agent. For a draft you can also change the subject, preview text, '
+      + 'from name, list and sender. Find agents with nessie_newsletter_agents_list. Pass null to clear the agent, list or sender.',
     effect: 'write',
     inputSchema: {
       campaignId: CampaignIdSchema,
-      fromName: z.string().trim().max(200).optional(),
-      listId: z.string().uuid().nullable().optional(),
-      name: z.string().trim().min(1).max(200).optional(),
-      previewText: z.string().trim().max(500).optional(),
-      senderConnectionId: z.string().uuid().nullable().optional().describe('A mailbox this account may send from.'),
-      subject: z.string().trim().max(500).optional(),
+      ...NewsletterCampaignUpdateSchema.innerType().shape,
     },
     title: 'Update a newsletter campaign',
     name: 'nessie_newsletter_campaign_update',
@@ -117,8 +125,8 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       if (!patch.success) return { code: 'VALIDATION_ERROR', error: patch.error.issues[0]?.message ?? 'Invalid change.' }
       const scope = await newsletterScope(context.prisma, context.actorContext)
       if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => updateCampaign(context.prisma, context.actorContext, scope,
-        campaignId as string, patch.data))
+      return clientsCall(() => updateCampaign(context.prisma, context.actorContext,
+        { ...scope, actorContext: context.actorContext }, campaignId as string, patch.data))
     },
   },
   {
@@ -162,6 +170,18 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
         NewsletterRecipientQuerySchema.parse(query)))
     },
   },
+  {
+    name: 'nessie_newsletter_campaign_delete', title: 'Delete a newsletter draft', effect: 'delete',
+    description: 'Delete a draft campaign by id from nessie_newsletter_campaign_list.',
+    inputSchema: { campaignId: CampaignIdSchema },
+    run: (context, { campaignId }) => withNewsletter(context, 'clients_write', async (scope) => {
+      await deleteCampaign(context.prisma, context.actorContext, scope, CampaignIdSchema.parse(campaignId))
+      return { deleted: true }
+    }),
+  },
+  ...clientsNewsletterContentTools(),
+  ...clientsNewsletterSendingTools(),
+  ...clientsNewsletterSettingsTools(),
   {
     description: 'List the team’s contact forms.',
     effect: 'read',

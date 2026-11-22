@@ -1,6 +1,7 @@
 import type { FastifyReply } from 'fastify'
 
 import { sendApiError } from '../../../lib/api.js'
+import type { ContactStanding } from './access.js'
 
 /**
  * A refusal a contact service names (contact-identities/api.md §3). Services
@@ -19,6 +20,11 @@ export class ContactActionError extends Error {
     super(message)
   }
 }
+
+export const contactForbidden = (standing: ContactStanding): ContactActionError =>
+  new ContactActionError(403, 'CONTACT_FORBIDDEN', standing.missing.length > 0
+    ? `Only a manager of ${standing.missing.map((endpoint) => endpoint.label).join(', ')} can change this contact.`
+    : 'Only a manager of the contact’s channels can change this contact.', { endpoints: standing.missing })
 
 export const contactNotFound = (): ContactActionError =>
   new ContactActionError(404, 'CONTACT_NOT_FOUND', 'Contact not found')

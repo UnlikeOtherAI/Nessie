@@ -6,13 +6,25 @@
       "Ihr Vertrieb macht den Abschluss."
     ],
     "cta": "Sprechen Sie uns an",
-    "how": "So funktioniert es",
-    "proof": "Wir betreiben den B2B-Vertrieb auf diese Weise bereits für einen der größten Automobilkonzerne Europas."
+    "how": "So funktioniert es"
   },
   "why": {
     "kicker": "Warum es funktioniert",
     "title": "Wofür kein Vertriebsteam genug Zeit hat.",
     "text": "Ein guter Vertriebsmitarbeiter kann ein paar Dutzend Käufer richtig betreuen. Unsere Agenten betreuen alle, jeden Tag, und vergessen nie, zu antworten.",
+    "chart": {
+      "person": {
+        "title": "Ein Vertriebsmitarbeiter",
+        "text": "Ein paar Dutzend Käufer, richtig betreut"
+      },
+      "agents": {
+        "title": "Unsere Agenten",
+        "text": "Jeder Käufer, jeden Tag"
+      },
+      "followed": "Betreut",
+      "missed": "Nicht betreut",
+      "note": "Jeder Punkt ist ein Käufer in Ihrem Markt."
+    },
     "points": {
       "tenders": {
         "title": "Jede Ausschreibung, am Tag der Veröffentlichung",
@@ -34,22 +46,27 @@
     "text": "Ein Agent ist ein KI-Vertriebsmitarbeiter mit eigener E-Mail-Adresse und eigener Telefonnummer. Wir richten die Agenten ein und betreiben sie gemeinsam mit Ihrem Vertriebsteam.",
     "steps": [
       {
+        "stage": "Ihr ganzer Markt",
         "title": "Sie nennen den Markt",
         "text": "Sagen Sie uns, was Sie verkaufen und wer es kauft. Gemeinsam wählen wir die Länder, die Käufer und die Vergabeportale, die beobachtet werden."
       },
       {
+        "stage": "Alles Neue, jeden Tag",
         "title": "Die Agenten beobachten ihn",
         "text": "Jeden Tag lesen sie die neuen Ausschreibungen, die Anfragen und die Nachrichten aller Käufer auf Ihrer Liste."
       },
       {
+        "stage": "Die Chancen, die passen",
         "title": "Agenten finden den Zugang",
         "text": "Für jede Gelegenheit klären sie, wer entscheidet, was bisher gekauft wurde und mit welcher Ansprache eine Antwort am wahrscheinlichsten ist."
       },
       {
+        "stage": "Käufer im Gespräch",
         "title": "Agenten nehmen Kontakt auf",
         "text": "Per E-Mail, SMS und über soziale Medien, mit einer Nachricht, die Sie freigegeben haben. Jede Antwort wird beantwortet, und wer nicht antwortet, bekommt eine weitere Nachricht."
       },
       {
+        "stage": "Ein Termin in Ihrem Kalender",
         "title": "Sie bekommen den Termin",
         "text": "Ist ein Käufer gesprächsbereit, vereinbart der Agent den Termin mit Ihrem Vertriebsmitarbeiter und schreibt das Briefing."
       }
@@ -103,7 +120,30 @@
           "text": "Nachweise Ihrer Liefertreue und zwei Kunden, die sie anrufen kann."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Für Sie bereit",
+        "spec": "Deren Spezifikation für die Bestellung im nächsten Jahr",
+        "quote": "Angebotsentwurf zur Prüfung",
+        "thread": "Der gesamte Austausch bisher",
+        "invite": "Kalendereinladung"
+      },
       "source": "Vom Agenten geschrieben, aus dem gesamten Gespräch und seiner eigenen Recherche."
+    },
+    "timeline": {
+      "title": "Wie der Lead warm wurde",
+      "span": "Drei Wochen",
+      "weeks": [
+        "Woche 1",
+        "Woche 2",
+        "Woche 3"
+      ],
+      "legend": {
+        "email": "E-Mail vom Agenten",
+        "text": "SMS vom Agenten",
+        "reply": "Antwort des Käufers",
+        "meeting": "Termin gebucht"
+      }
     },
     "after": "Ihr Vertriebsmitarbeiter übernimmt, was nur ein Mensch kann: den Termin."
   },

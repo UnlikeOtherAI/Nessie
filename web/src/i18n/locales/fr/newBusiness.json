@@ -6,13 +6,25 @@
       "Vos commerciaux concluent la vente."
     ],
     "cta": "Parlons-en",
-    "how": "Voir comment ça marche",
-    "proof": "Nous assurons déjà ainsi les ventes B2B de l’un des plus grands groupes automobiles d’Europe."
+    "how": "Voir comment ça marche"
   },
   "why": {
     "kicker": "Pourquoi ça marche",
     "title": "Ce qu’aucune équipe commerciale n’a le temps de faire.",
     "text": "Un bon commercial peut suivre correctement quelques dizaines d’acheteurs. Nos agents les suivent tous, chaque jour, et n’oublient jamais de répondre.",
+    "chart": {
+      "person": {
+        "title": "Un commercial",
+        "text": "Quelques dizaines d’acheteurs, bien suivis"
+      },
+      "agents": {
+        "title": "Nos agents",
+        "text": "Chaque acheteur, chaque jour"
+      },
+      "followed": "Suivis",
+      "missed": "Non suivis",
+      "note": "Chaque point est un acheteur de votre marché."
+    },
     "points": {
       "tenders": {
         "title": "Chaque appel d’offres, le jour de sa publication",
@@ -34,22 +46,27 @@
     "text": "Un agent est un commercial IA, avec sa propre adresse e-mail et son propre numéro de téléphone. Nous mettons les agents en place et les pilotons avec votre équipe commerciale.",
     "steps": [
       {
+        "stage": "Tout votre marché",
         "title": "Vous nommez le marché",
         "text": "Dites-nous ce que vous vendez et qui l’achète. Ensemble, nous choisissons les pays, les acheteurs et les portails d’appels d’offres à surveiller."
       },
       {
+        "stage": "Toutes les nouveautés, chaque jour",
         "title": "Les agents le surveillent",
         "text": "Chaque jour, ils lisent les nouveaux appels d’offres, les demandes et les actualités de chaque acheteur de votre liste."
       },
       {
+        "stage": "Les opportunités qui conviennent",
         "title": "Ils trouvent la porte d’entrée",
         "text": "Pour chaque opportunité, ils identifient qui décide, ce qui a été acheté avant et l’approche la plus susceptible d’obtenir une réponse."
       },
       {
+        "stage": "Acheteurs en discussion",
         "title": "Ils prennent contact",
         "text": "Par e-mail, SMS et réseaux sociaux, en commençant par un message que vous avez approuvé. Ils répondent à chaque message reçu et relancent chaque acheteur resté silencieux."
       },
       {
+        "stage": "Un rendez-vous dans votre agenda",
         "title": "Vous obtenez le rendez-vous",
         "text": "Quand un acheteur est prêt à discuter, l’agent fixe le rendez-vous avec votre commercial et rédige la fiche."
       }
@@ -103,7 +120,30 @@
           "text": "Votre historique de livraisons et deux clients qu’elle peut appeler."
         }
       ],
+      "contact": "Coordonnées",
+      "files": {
+        "title": "Prêt pour vous",
+        "spec": "Leur cahier des charges pour la commande de l’an prochain",
+        "quote": "Devis provisoire, à vérifier par vous",
+        "thread": "Toute la conversation jusqu’ici",
+        "invite": "Invitation au calendrier"
+      },
       "source": "Rédigée par l’agent à partir de toute la conversation et de ses propres recherches."
+    },
+    "timeline": {
+      "title": "Comment le prospect s’est réchauffé",
+      "span": "Trois semaines",
+      "weeks": [
+        "Semaine 1",
+        "Semaine 2",
+        "Semaine 3"
+      ],
+      "legend": {
+        "email": "E-mail de l’agent",
+        "text": "SMS de l’agent",
+        "reply": "Réponse de l’acheteur",
+        "meeting": "Rendez-vous réservé"
+      }
     },
     "after": "Votre commercial fait ce que seule une personne peut faire : le rendez-vous."
   },

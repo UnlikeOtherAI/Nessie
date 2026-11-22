@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "nessie.works: a shorter footer that features Winning new business",
+  "changes": [
+    "The website footer's Documentation column now lists the six documentation categories instead of every page. Each one opens its section of the documentation home.",
+    "Solutions flows into two short columns, so no footer column runs longer than six rows.",
+    "Winning new business sits under the Nessie logo as a featured link with a one-line summary, in all 41 languages.",
+    "Nothing changes inside the Nessie app."
+  ]
+}
