@@ -1,9 +1,9 @@
 import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
- * One product in the spotlight: an upright picture beside its name, price and
- * button on a quiet band, then three short facts on a strong band that stay
- * three across on a phone.
+ * One product in the spotlight: an upright picture beside its name, price,
+ * rating and button on a quiet band, how many have gone, then three short
+ * facts on a strong band that stay three across on a phone.
  */
 export default defineNewsletterDesign({
   id: 'back-in-stock',
@@ -15,7 +15,7 @@ export default defineNewsletterDesign({
     { id: 'slate', page: '#090d12', card: '#121820', text: '#e7ecf2', accent: '#7dd3fc', soft: '#1a222d', bold: '#123049', pop: '#7dd3fc', line: '#2e3a49' },
     { id: 'mint', page: '#dfefe8', card: '#ffffff', text: '#10261e', accent: '#0f6b4f', soft: '#e6f4ee', bold: '#0f6b4f', pop: '#34c38f', line: '#cce3d9' },
     { id: 'tangerine', page: '#fbe6d8', card: '#ffffff', text: '#24140b', accent: '#b23a09', soft: '#fff0e6', bold: '#24140b', pop: '#ff7a2f', line: '#f1d6c3' },
-    { id: 'navy', page: '#e1e6ef', card: '#ffffff', text: '#111a2e', accent: '#1d3a8a', soft: '#eaf0fb', bold: '#111a2e', pop: '#f2c14e', line: '#d3dbe9' },
+    { id: 'navy', page: '#e1e6ef', card: '#ffffff', text: '#111a2e', accent: '#1d3a8a', soft: '#eaf0fb', bold: '#111a2e', pop: '#e5a823', line: '#d3dbe9' },
     { id: 'rose-clay', page: '#f2e3dd', card: '#fffaf8', text: '#2e1a17', accent: '#953a2c', soft: '#f8e9e3', bold: '#5c2a22', pop: '#d98a6c', line: '#ead1c8' },
   ],
   fonts: [
@@ -31,9 +31,13 @@ export default defineNewsletterDesign({
       summary: 'One product in the spotlight: an upright picture beside its name, price and button, then three short facts.',
       subject: 'It’s back in stock',
       previewText: 'The one that sold out in nine days is back, in every size, for now.',
-      badge: '**BACK IN STOCK**',
+      badge: 'Back in stock',
       title: 'The one that sold out',
-      price: '**£85** · sizes XS to XL',
+      amount: '£85',
+      priceNote: 'Sizes XS to XL',
+      rating: '4.8 out of 5 from 320 reviews',
+      stockLabel: 'Already ordered',
+      stockCaption: '84 of the 200 we made',
       text: 'It sold out in nine days last spring. We have made more, but not many, so if you missed it last time, now is the moment.',
       cta: 'Get yours',
       tallAlt: 'The product that is back in stock',
@@ -50,9 +54,13 @@ export default defineNewsletterDesign({
       summary: 'One product in the spotlight: an upright picture beside its name, price and button, then three short facts.',
       subject: 'It’s back in stock',
       previewText: 'The one that sold out in nine days is back, in every size, for now.',
-      badge: '**BACK IN STOCK**',
+      badge: 'Back in stock',
       title: 'The one that sold out',
-      price: '**$85** · sizes XS to XL',
+      amount: '$85',
+      priceNote: 'Sizes XS to XL',
+      rating: '4.8 out of 5 from 320 reviews',
+      stockLabel: 'Already ordered',
+      stockCaption: '84 of the 200 we made',
       text: 'It sold out in nine days last spring. We made more, but not many, so if you missed it last time, now is the moment.',
       cta: 'Get yours',
       tallAlt: 'The product that is back in stock',
@@ -69,9 +77,13 @@ export default defineNewsletterDesign({
       summary: 'Jeden produkt v hlavní roli: obrázek na výšku vedle názvu, ceny a tlačítka, pod ním tři krátká fakta.',
       subject: 'Je zpátky skladem',
       previewText: 'Ten, který se vyprodal za devět dní, je zpět ve všech velikostech. Zatím.',
-      badge: '**ZNOVU SKLADEM**',
+      badge: 'Znovu skladem',
       title: 'Ten, co se vyprodal',
-      price: '**2 190 Kč** · velikosti XS až XL',
+      amount: '2 190 Kč',
+      priceNote: 'Velikosti XS až XL',
+      rating: '4,8 z 5 podle 320 hodnocení',
+      stockLabel: 'Už objednáno',
+      stockCaption: '84 z 200 kusů, které jsme vyrobili',
       text: 'Loni na jaře zmizel za devět dní. Vyrobili jsme další, ale ne mnoho. Pokud jste ho minule nestihli, teď je ta chvíle.',
       cta: 'Chci ho',
       tallAlt: 'Produkt, který je znovu skladem',
@@ -88,9 +100,13 @@ export default defineNewsletterDesign({
       summary: 'Ein Produkt im Mittelpunkt: ein Hochformat neben Name, Preis und Button, darunter drei kurze Fakten.',
       subject: 'Es ist wieder da',
       previewText: 'Das Stück, das in neun Tagen ausverkauft war, ist zurück, in allen Größen. Noch.',
-      badge: '**WIEDER AUF LAGER**',
+      badge: 'Wieder auf Lager',
       title: 'Das, was ausverkauft war',
-      price: '**85 €** · Größen XS bis XL',
+      amount: '85 €',
+      priceNote: 'Größen XS bis XL',
+      rating: '4,8 von 5 aus 320 Bewertungen',
+      stockLabel: 'Schon bestellt',
+      stockCaption: '84 der 200 Stück, die wir gefertigt haben',
       text: 'Im letzten Frühjahr war es nach neun Tagen weg. Wir haben nachproduziert, aber nicht viel. Wer es verpasst hat: jetzt ist der Moment.',
       cta: 'Jetzt sichern',
       tallAlt: 'Das Produkt, das wieder auf Lager ist',
@@ -107,9 +123,13 @@ export default defineNewsletterDesign({
       summary: 'Un produit à l’honneur : une image en hauteur à côté du nom, du prix et du bouton, puis trois faits courts.',
       subject: 'Il est de retour en stock',
       previewText: 'Celui qui s’est vendu en neuf jours revient, dans toutes les tailles. Pour l’instant.',
-      badge: '**DE RETOUR EN STOCK**',
+      badge: 'De retour en stock',
       title: 'Celui qui était épuisé',
-      price: '**85 €** · du XS au XL',
+      amount: '85 €',
+      priceNote: 'Du XS au XL',
+      rating: '4,8 sur 5 d’après 320 avis',
+      stockLabel: 'Déjà commandés',
+      stockCaption: '84 des 200 pièces fabriquées',
       text: 'Au printemps dernier, il est parti en neuf jours. Nous en avons refait, mais peu. Si vous l’aviez manqué, c’est le moment.',
       cta: 'Je le veux',
       tallAlt: 'Le produit de retour en stock',
@@ -126,9 +146,13 @@ export default defineNewsletterDesign({
       summary: 'Un prodotto in primo piano: un’immagine verticale accanto a nome, prezzo e pulsante, poi tre brevi dati.',
       subject: 'È di nuovo disponibile',
       previewText: 'Quello andato esaurito in nove giorni è tornato, in tutte le taglie. Per ora.',
-      badge: '**DI NUOVO DISPONIBILE**',
+      badge: 'Di nuovo disponibile',
       title: 'Quello andato esaurito',
-      price: '**85 €** · taglie dalla XS alla XL',
+      amount: '85 €',
+      priceNote: 'Taglie dalla XS alla XL',
+      rating: '4,8 su 5 da 320 recensioni',
+      stockLabel: 'Già ordinati',
+      stockCaption: '84 dei 200 pezzi prodotti',
       text: 'La scorsa primavera è finito in nove giorni. Ne abbiamo prodotti altri, ma pochi. Se l’hai perso l’ultima volta, è il momento.',
       cta: 'Lo voglio',
       tallAlt: 'Il prodotto di nuovo disponibile',
@@ -145,9 +169,13 @@ export default defineNewsletterDesign({
       summary: 'Un producto protagonista: una imagen vertical junto a su nombre, precio y botón, y tres datos breves debajo.',
       subject: 'Ha vuelto al stock',
       previewText: 'El que se agotó en nueve días ha vuelto, en todas las tallas. Por ahora.',
-      badge: '**DE NUEVO EN STOCK**',
+      badge: 'De nuevo en stock',
       title: 'El que se agotó',
-      price: '**85 €** · tallas de la XS a la XL',
+      amount: '85 €',
+      priceNote: 'Tallas de la XS a la XL',
+      rating: '4,8 de 5 según 320 opiniones',
+      stockLabel: 'Ya pedidos',
+      stockCaption: '84 de las 200 unidades fabricadas',
       text: 'La primavera pasada se agotó en nueve días. Hemos hecho más, pero no muchos. Si te lo perdiste, este es el momento.',
       cta: 'Lo quiero',
       tallAlt: 'El producto que vuelve a estar en stock',
@@ -160,38 +188,41 @@ export default defineNewsletterDesign({
       closing: '¿Dudas con la talla? Responde a este correo y te ayudamos a elegir.',
     },
   },
-  build: ({ c, picture, social, w }) => {
-    const fact = (value: string, label: string) => [
-      { type: 'Heading' as const, text: value, level: 'h2' as const, align: 'center' as const },
-      { type: 'Text' as const, text: label, align: 'center' as const, size: 'sm' as const },
-    ]
-    return [
-      // The spotlight: the product upright on a quiet band, everything about it beside it.
-      {
-        type: 'Section', background: c.soft, padding: 'lg', blocks: [{ type: 'Logo', size: 'sm', align: 'left' }, {
+  build: ({ c, picture, social, w }) => [
+    // The spotlight: the product upright on a quiet band, everything about it beside it.
+    {
+      type: 'Section', background: c.soft, padding: 'lg', blocks: [
+        { type: 'Logo', size: 'sm', align: 'left' },
+        { type: 'Spacer', height: 'sm' },
+        {
           type: 'Columns', layout: 'equal', valign: 'middle',
           left: [{ type: 'Picture', ...picture('tall-1'), alt: w.tallAlt, width: 'full', corners: 'rounded' }],
           right: [
-            { type: 'Text', text: w.badge, align: 'left', size: 'sm', color: c.accent },
+            { type: 'Badge', text: w.badge, align: 'left', color: c.pop },
             { type: 'Heading', text: w.title, level: 'h1', align: 'left' },
-            { type: 'Text', text: w.price, align: 'left', size: 'lg' },
+            { type: 'Price', amount: w.amount, note: w.priceNote, size: 'md' },
+            { type: 'Rating', stars: 5, text: w.rating, align: 'left', size: 'sm' },
             { type: 'Text', text: w.text, align: 'left', size: 'sm' },
             { type: 'Button', label: w.cta, align: 'left', size: 'lg', width: 'full' },
           ],
-        }],
-      },
-      // Three facts that settle the last doubts, on the strong colour, kept three across on a phone.
-      {
-        type: 'Section', background: c.bold, padding: 'md', blocks: [{
-          type: 'Columns', layout: 'thirds', phone: 'keep',
-          left: fact(w.fact1, w.fact1Label),
-          middle: fact(w.fact2, w.fact2Label),
-          right: fact(w.fact3, w.fact3Label),
-        }],
-      },
-      { type: 'Spacer', height: 'sm' },
-      { type: 'Text', text: w.closing, align: 'center', size: 'sm' },
-      { type: 'Social', links: social, align: 'center', size: 'sm' },
-    ]
-  },
+        },
+      ],
+    },
+    // How many are left: the honest reason to decide today.
+    { type: 'Spacer', height: 'sm' },
+    { type: 'Progress', label: w.stockLabel, caption: w.stockCaption, value: 42 },
+    { type: 'Spacer', height: 'sm' },
+    // Three facts that settle the last doubts, on the strong colour, kept three across on a phone.
+    {
+      type: 'Section', background: c.bold, padding: 'md', blocks: [{
+        type: 'Columns', layout: 'thirds', phone: 'keep',
+        left: [{ type: 'Stat', value: w.fact1, label: w.fact1Label, size: 'sm' }],
+        middle: [{ type: 'Stat', value: w.fact2, label: w.fact2Label, size: 'sm' }],
+        right: [{ type: 'Stat', value: w.fact3, label: w.fact3Label, size: 'sm' }],
+      }],
+    },
+    { type: 'Spacer', height: 'sm' },
+    { type: 'Text', text: w.closing, align: 'center', size: 'sm', quiet: true },
+    { type: 'Social', links: social, align: 'center', size: 'sm' },
+  ],
 })
