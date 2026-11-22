@@ -35,7 +35,8 @@ const jsonOf = (field: z.ZodTypeAny): Json => {
   if (field instanceof z.ZodObject) {
     return {
       type: 'object',
-      properties: Object.fromEntries(Object.entries(field.shape as z.ZodRawShape).map(([key, inner]) => [key, jsonOf(inner)])),
+      properties: Object.fromEntries(Object.entries(field.shape as z.ZodRawShape)
+        .map(([key, inner]) => [key, jsonOf(inner)])),
     }
   }
   return { type: 'string' }

@@ -117,7 +117,9 @@ export const buttonTable = (props: ButtonProps, draw: NewsletterDraw): string =>
 }
 
 /** A picture as an `img` that fills the room it is given, optionally a link. */
-export const pictureTag = (input: { alt: string; href?: string; radius: number; src: string; width: number }): string => {
+export const pictureTag = (
+  input: { alt: string; href?: string; radius: number; src: string; width: number },
+): string => {
   const image = `<img src="${esc(input.src)}" width="${input.width}" alt="${esc(input.alt)}" `
     + `style="display:block;width:100%;height:auto;border:0;border-radius:${input.radius}px;">`
   return input.href ? `<a href="${esc(input.href)}" target="_blank" style="text-decoration:none;">${image}</a>` : image

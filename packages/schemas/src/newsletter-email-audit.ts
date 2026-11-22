@@ -57,7 +57,8 @@ const auditBlock = (entry: NewsletterBlock, where: Where, issues: NewsletterCont
   const check = (what: NewsletterContrastIssue['what'], foreground: string, background: string, needed: number): void => {
     const ratio = newsletterContrast(foreground, background)
     if (ratio + 1e-9 < needed) {
-      issues.push({ background, blockId: entry.props.id, foreground, needed, ratio: Math.round(ratio * 100) / 100, what })
+      const rounded = Math.round(ratio * 100) / 100
+      issues.push({ background, blockId: entry.props.id, foreground, needed, ratio: rounded, what })
     }
   }
   const accent = (own: string | undefined, at: Where, needed = SHAPE) =>

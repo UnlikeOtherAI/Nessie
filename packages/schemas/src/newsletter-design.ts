@@ -130,7 +130,10 @@ export type NewsletterDesignChoice = {
 
 export type NewsletterDesignEmail = { document: NewsletterEmailDocument; previewText: string; subject: string }
 
-/** The email a design becomes for one choice of palette, fonts, language and pictures. Throws on a design that is not valid. */
+/**
+ * The email a design becomes for one choice of palette, fonts, language and
+ * pictures. Throws on a design that is not valid.
+ */
 export const instantiateNewsletterDesign = <Words extends Record<string, string>>(
   design: NewsletterDesign<Words>,
   choice: NewsletterDesignChoice,
@@ -142,7 +145,9 @@ export const instantiateNewsletterDesign = <Words extends Record<string, string>
   const picture = (slot: NewsletterStockSlot): NewsletterDesignPicture => {
     const own = choice.ownPictures?.[slot]
     if (own) return { pictureId: own }
-    return choice.industry ? { pictureId: null, stockId: newsletterStockId(choice.industry, slot) } : { pictureId: null }
+    return choice.industry
+      ? { pictureId: null, stockId: newsletterStockId(choice.industry, slot) }
+      : { pictureId: null }
   }
   const social = choice.social && choice.social.length > 0 ? choice.social : NEWSLETTER_DESIGN_SOCIAL
   const authored = NewsletterAuthoredBlockSchema.array().parse(design.build({ c: palette, picture, social, w: words }))

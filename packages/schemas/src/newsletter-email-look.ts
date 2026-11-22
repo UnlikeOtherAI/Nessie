@@ -124,7 +124,8 @@ export const newsletterButtonLook = (
   props: ButtonProps,
 ): NewsletterButtonLookResolved => {
   const colour = props.color
-    ?? (newsletterContrast(style.accentColor, surface) >= 1.3 ? style.accentColor : newsletterSurfaceTextColor(style, surface))
+    ?? (newsletterContrast(style.accentColor, surface) >= 1.3
+      ? style.accentColor : newsletterSurfaceTextColor(style, surface))
   const size = M.button.sizes[props.size ?? 'md']
   const shared = { ...size, full: props.width === 'full', radius: M.button.radii[style.buttonShape ?? 'rounded'] }
   return props.look === 'outline'
