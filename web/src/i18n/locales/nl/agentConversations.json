@@ -37,6 +37,16 @@
       "Wanneer een agent je noemt met <strong>@</strong>, of een kaart plaatst waarop jij moet antwoorden, krijg je een item in je bel en dezelfde melding op je apparaten als wanneer een persoon je noemt. Met <strong>Instellingen › Meldingen › Vermeldingen</strong> zet je de melding op je apparaten aan of uit. Als je het kanaal dempt, stopt die melding ook; het item in je bel blijft staan."
     ]
   },
+  "mentionTeammate": {
+    "title": "Een teamgenoot noemen die geen lid is van het kanaal",
+    "intro": "Typ @ in een kanaalbericht of een antwoord in een thread, kies de persoon en druk op Verzenden. Is de persoon geen lid, dan laat Nessie alleen jou een kaart zien, ook in een openbaar kanaal. Bij elke keuze wordt je oorspronkelijke bericht geplaatst waar je het schreef.",
+    "choices": [
+      "<strong>Plaatsen en een privébericht sturen</strong> stuurt de persoon ook één kopie van je getypte tekst in een een-op-eengesprek. Bestanden en kanaalgeschiedenis gaan niet mee en de persoon wordt geen lid van het kanaal.",
+      "<strong>Toevoegen aan kanaal en plaatsen</strong> voegt de persoon als lid toe als je daartoe bevoegd bent. Die kan het kanaal lezen en je vermelding zien.",
+      "<strong>Alleen in kanaal plaatsen</strong> laat de persoon buiten het kanaal. Deze keuze stuurt geen privébericht of extra melding voor de @vermelding. Voor verplichte teamaankondigingen en vereiste bevestigingen gelden eigen meldingsregels."
+    ],
+    "cancel": "Sluit de kaart, druk op Escape of ga terug voordat je kiest om verder te schrijven. Je concept en bijlagen blijven bewaard."
+  },
   "webhooks": {
     "title": "Meldingen versturen vanuit andere tools",
     "intro": "Geef een tool, zoals je monitoring, een buildserver of een script, een eigen adres in een kanaal. Alles wat die tool daarheen stuurt, verschijnt in het kanaal als bericht onder de naam die je hebt gekozen.",
@@ -133,11 +143,28 @@
     "title": "Het uiterlijk van een agent wijzigen",
     "text": "Vraag de agent in een gesprek om zijn avatar te wijzigen. Kies een stijl om een portret te maken of behoud het standaardpictogram. Alleen jij ziet het portret van je persoonlijke assistent."
   },
+  "results": {
+    "title": "Werken met resultaten in het gesprek",
+    "items": [
+      "Kies <strong>Tickets vergelijken</strong> in een ticketlijst. Filter of sorteer de lijst en vink tickets aan voor je selectie. Deel de selectie of vraag de agent de prioriteiten te vergelijken in de thread waarin de ticketlijst is geplaatst. Als je toestemming hebt, kun je een nieuwe prioriteit kiezen en opslaan.",
+      "Open <strong>Onderzoeksplannen vergelijken</strong> in de Deep Water-onderzoeksopzet. Wissel van plan en pas onderdelen of perioden aan. Elk plan bewaart zijn eigen wijzigingen. Start het gewenste plan of vraag om een andere aanpak.",
+      "Vraag om een lijst met documenten, e-mails of CRM-records. Selecteer een rij om de inhoud boven het gesprek te lezen. Sluit de voorvertoning om naar dezelfde pagina terug te gaan of open het volledige record. Je ziet alleen items waartoe je toegang hebt.",
+      "Open het vraagveld bij een webzoekresultaat of kies een periode in een grafiek die dat ondersteunt. Kies een eindperiode om naar een reeks te vragen. Je kunt maximaal zeven opeenvolgende perioden selecteren. Typ je vraag en verstuur deze met je selectie naar de antwoordthread.",
+      "Een nieuwe pagina met webzoekresultaten openen kost één betaalde zoekopdracht. Stel je een vraag over een resultaat op die pagina, dan controleert Nessie je toegang opnieuw en gebruikt de agent het gekozen resultaat voor het antwoord. Voor die vraag wordt geen tweede zoekopdracht in rekening gebracht.",
+      "Een kwartier nadat je de pagina hebt geopend, moet je het resultaat vernieuwen om er een vraag over te stellen. Je vraag blijft in het tekstveld staan. Kies <strong>Zoekopdracht vernieuwen</strong> om toestemming te geven voor één extra betaalde zoekopdracht. Bekijk het resultaat en eventuele wijzigingen en kies <strong>Bevestigen en vragen</strong> om je vraag te versturen. Is het resultaat verdwenen, dan kun je je conceptvraag bij een ander resultaat gebruiken."
+    ]
+  },
   "cards": {
     "title": "Kaarten en veilige invoer",
     "items": [
       "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
-      "Op een knop op een kaart drukken zet een gewoon bericht van jou in het gesprek, zodat iedereen kan zien wat er is besloten en door wie.",
+      "Kies een optie op de witte kaart in het gesprek. Op sommige kaarten kun je meerdere opties kiezen. Na het versturen van je antwoord is in het gesprek te zien wie heeft geantwoord.",
+      "Afhankelijk van je keuze kan er een extra veld verschijnen, bijvoorbeeld voor de ruimte bij een bijeenkomst op locatie. Als je een andere optie kiest en het veld verdwijnt, telt je invoer in dat veld niet mee.",
+      "Klap de details uit om de gegevens op de kaart te bekijken zonder de agent om een nieuw bericht te vragen.",
+      "Je kunt de tekst van oudere berichten nog steeds doorzoeken, ook als de knoppen op de kaarten verdwenen zijn.",
+      "Je kunt in hetzelfde gesprek vragen naar een eerdere beslissing. De agent kan de kaartgegevens waarvoor hij leesrechten heeft opnieuw openen.",
+      "Boven het berichtveld toont <strong>Wacht op jouw antwoord</strong> een kaart waarop je kunt antwoorden. Antwoord daar of ga naar het oorspronkelijke bericht.",
+      "Terwijl de agent een kaart voorbereidt, zie je soms alvast de titel en een fragment. Na plaatsing kun je de knoppen gebruiken. Als de status verwijst naar de taak die de kaart plaatste, kun je die selecteren om de gedachtegang van de agent in dit gesprek te bekijken.",
       "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
       "Als een agent iets niet kan openen omdat er een account voor nodig is, zoals een link naar een bestand in een privérepository, biedt hij de koppeling aan in een kaart. Kies de app en meld je direct in de kaart aan; alleen jij kunt hem gebruiken. Heeft je verzoek die koppeling nodig, dan gaat de agent verder zodra die werkt.",
       "De kaart stelt apps voor die Nessie heeft gemaakt of beoordeeld, de eigen apps van je organisatie en apps die je al hebt gekoppeld. Een app die Nessie niet heeft beoordeeld, wordt alleen voorgesteld als de maker van de dienst hem zelf publiceert, en de agent vertelt je dat Nessie hem niet heeft beoordeeld.",

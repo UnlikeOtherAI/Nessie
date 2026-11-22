@@ -1,3 +1,5 @@
+import type { StreamCardPreviewEvent } from '@nessie/schemas'
+import { applyCardPreview } from '../../src/facades/threads/card-previews'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +25,7 @@ declare global {
   interface Window {
     __steeringFixture?: {
       // A `stream.thinking.*` event for a live run.
+      cardPreview: (event: StreamCardPreviewEvent) => void
       appendThinking: (runId: string, entry: ThinkingEntry) => void
       // `stream.done`: the bubble leaves; an open thought process keeps its record.
       endRun: (runId: string) => void
@@ -50,6 +53,7 @@ export const Conversation = ({ fixture }: { fixture: FixtureCase }) => {
 
   useEffect(() => {
     window.__steeringFixture = {
+      cardPreview: (event) => setPending((runs) => applyCardPreview(runs, event)),
       appendThinking: (runId, entry) => setPending((current) => current.map((run) => run.runId === runId
         ? { ...run, thinking: appendThinkingEntry(run.thinking, entry) } : run)),
       endRun: (runId) => setPending((current) => current.filter((run) => run.runId !== runId)),

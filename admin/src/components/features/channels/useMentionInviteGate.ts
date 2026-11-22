@@ -1,159 +1,133 @@
-import { userDisplayLabel } from '../../../lib/user-display-label'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-
-import {
-  useAddChannelMember,
-  useChannelMentionAudienceCheck,
-} from '../../../facades/channels/hooks'
+import { useAddChannelMember, useChannelMentionAudienceCheck } from '../../../facades/channels/hooks'
 import { useUsers } from '../../../facades/users/hooks'
 import type { ChannelRecord, UserRecord } from '../../../lib/api-client'
-import type { AgentMention } from '../../shared/MentionInput'
-import { channelMayAskToInvite, findMentionedNonMemberIds } from './mention-invite'
+import { userDisplayLabel } from '../../../lib/user-display-label'
+import type { collectMentionRanges } from '../../../lib/markdown-editor'
+import { channelMayAskToInvite, mentionedPeople, type MentionChoice, type MentionDelivery } from './mention-invite'
 
-/**
- * The invite-before-send question (docs/standards/user-alerts.md → "Who a
- * mention can address").
- *
- * A draft that @mentions somebody who cannot read a private or protected
- * channel stops before it is sent, and the author chooses: invite them through
- * the ordinary member write, then send; or send without inviting, in which case
- * the server addresses nobody outside the channel. Public channels, DMs and
- * system conversations never ask — the server says so, and the client skips
- * DMs and system conversations only to save the round trip.
- */
+export class MentionAudienceError extends Error {}
+
 export type MentionInvitePrompt = {
-  agentMentions: AgentMention[]
+  announcement?: boolean
   canInvite: boolean
   channelLabel: string
   outsiders: UserRecord[]
-  text: string
+  surfaceId: string
 }
-
 export type MentionInviteController = {
   prompt: MentionInvitePrompt | null
   pending: boolean
   error: string | null
-  onInviteAndSend: () => void
-  onSendWithoutInviting: () => void
+  onChoose: (choice: MentionChoice) => void
   onCancel: () => void
+  onStopRetryingDirect?: () => void
 }
 
-/**
- * The gate of a composer whose @mentions can only name the conversation's own
- * members — the New message page, where the entities are its recipients and
- * the send makes each of them a member. It never asks, so it never holds a
- * draft.
- */
 export const NO_MENTION_INVITE: MentionInviteController = {
-  error: null,
-  onCancel: () => undefined,
-  onInviteAndSend: () => undefined,
-  onSendWithoutInviting: () => undefined,
-  pending: false,
-  prompt: null,
+  prompt: null, pending: false, error: null, onChoose: () => {}, onCancel: () => {},
 }
 
-type Deliver = (text: string, agentMentions: AgentMention[]) => Promise<void>
+type Held = MentionInvitePrompt & {
+  scope: string
+  ids: string[]
+  remainingInvites: Set<string>
+  send: (audience: MentionDelivery) => Promise<void>
+}
 
 export const useMentionInviteGate = (input: {
+  announcement: boolean
   activeChannel: ChannelRecord | null
   currentUserId: string | undefined
-  deliver: Deliver
-  restoreDraft: (text: string) => void
+  draftKey: string | null
+  threadId: string | undefined
 }) => {
-  const { activeChannel, currentUserId, deliver, restoreDraft } = input
+  const { activeChannel, currentUserId } = input
   const { t, i18n } = useTranslation('channels')
-  const { data: users = [] } = useUsers()
+  const directory = useUsers()
   const checkAudience = useChannelMentionAudienceCheck()
   const addMember = useAddChannelMember()
-  const [prompt, setPrompt] = useState<MentionInvitePrompt | null>(null)
-  const [pending, setPending] = useState(false)
+  const scope = JSON.stringify([currentUserId, activeChannel?.id, input.threadId, input.draftKey])
+  const active = useRef<string | null>(scope)
+  active.current = scope
+  const [held, setHeld] = useState<Held | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  /**
-   * Resolves `true` when the send may go ahead now, `false` when it was held
-   * for the question (or the check failed and the draft was put back).
-   */
-  const clearToSend = useCallback(
-    async (text: string, agentMentions: AgentMention[]): Promise<boolean> => {
-      if (!channelMayAskToInvite(activeChannel)) return true
-      const candidateIds = findMentionedNonMemberIds(text, users, {
-        channelId: activeChannel.id,
-        currentUserId,
-      })
-      if (candidateIds.length === 0) return true
-      try {
-        const audience = await checkAudience(activeChannel.id, candidateIds)
-        if (audience.outsiderUserIds.length === 0) return true
-        const byId = new Map(users.map((user) => [user.id, user]))
-        setError(null)
-        setPrompt({
-          agentMentions,
-          canInvite: audience.viewerCanAddMembers,
-          channelLabel: activeChannel.label,
-          outsiders: audience.outsiderUserIds.flatMap((id) => byId.get(id) ?? []),
-          text,
-        })
-      } catch {
-        // Unanswered is not "nobody": put the draft back rather than guess.
-        restoreDraft(text)
-        throw new Error(t('child.mentionInvite.checkError'))
-      }
-      restoreDraft(text)
-      return false
-    },
-    [activeChannel, checkAudience, currentUserId, restoreDraft, t, users],
-  )
-
-  const send = useCallback(
-    async (held: MentionInvitePrompt) => {
-      setPrompt(null)
-      setError(null)
-      await deliver(held.text, held.agentMentions)
-    },
-    [deliver],
-  )
-
-  const onInviteAndSend = useCallback(() => {
-    const held = prompt
-    if (!held || !activeChannel || !held.canInvite || pending) return
-    setPending(true)
+  const lock = useRef(false)
+  useEffect(() => {
+    active.current = scope
+    setHeld(null)
     setError(null)
-    void (async () => {
-      const failed: string[] = []
-      for (const person of held.outsiders) {
-        try {
-          await addMember.mutateAsync({ channelId: activeChannel.id, userId: person.id })
-        } catch {
-          failed.push(userDisplayLabel(person.displayName))
+    return () => { active.current = null }
+  }, [scope])
+
+  const check = useCallback(async (text: string, ranges: ReturnType<typeof collectMentionRanges>,
+    send: (audience?: MentionDelivery) => Promise<void>) => {
+    if (!channelMayAskToInvite(activeChannel) || !text.includes('@')) return send()
+    if (lock.current || held) return
+    lock.current = true
+    setBusy(true)
+    try {
+      const users = directory.data ?? (await directory.refetch({ throwOnError: true })).data
+      if (!users) throw new MentionAudienceError(t('child.mentionInvite.checkError'))
+      const people = mentionedPeople(text, ranges, users)
+      if (people.ambiguous) throw new MentionAudienceError(t('child.mentionInvite.ambiguous'))
+      const ids = people.ids.filter(id => id !== currentUserId)
+      const audience = ids.length ? await checkAudience(activeChannel.id, ids) : null
+      if (active.current !== scope) return
+      if (audience?.unavailable) throw new MentionAudienceError(t('child.mentionInvite.unavailable'))
+      if (!audience?.outsiderUserIds.length) return await send({ channelMentionUserIds: ids })
+      const outsiderIds = new Set(audience.outsiderUserIds)
+      const outsiders = users.filter(user => outsiderIds.has(user.id))
+      if (outsiders.length !== outsiderIds.size) throw new MentionAudienceError(t('child.mentionInvite.checkError'))
+      setError(null)
+      setHeld({ scope, ids, send, outsiders, remainingInvites: outsiderIds, announcement: input.announcement,
+        surfaceId: 'mention-audience/' + input.threadId + '/' + input.draftKey,
+        canInvite: audience.viewerCanAddMembers, channelLabel: activeChannel.label })
+    } finally {
+      setBusy(false)
+      lock.current = false
+    }
+  }, [activeChannel, checkAudience, currentUserId, directory, held, input.announcement, input.draftKey,
+    input.threadId, scope, t])
+
+  const onChoose = async (choice: MentionChoice) => {
+    if (!held || active.current !== held.scope || !activeChannel || lock.current) return
+    if (choice === 'invite' && !held.canInvite) return
+    lock.current = true
+    setBusy(true)
+    setError(null)
+    const outsiders = held.outsiders.map(person => person.id)
+    try {
+      if (choice === 'invite') {
+        for (const userId of held.remainingInvites) {
+          if (active.current !== held.scope) return
+          try {
+            await addMember.mutateAsync({ channelId: activeChannel.id, userId })
+            held.remainingInvites.delete(userId)
+          } catch {
+            const names = held.outsiders.filter(p => held.remainingInvites.has(p.id))
+              .map(p => userDisplayLabel(p.displayName))
+            setHeld({ ...held, outsiders: held.outsiders.filter(p => held.remainingInvites.has(p.id)) })
+            setError(t('child.mentionInvite.addFailed', { names: new Intl.ListFormat(i18n.language).format(names) }))
+            return
+          }
         }
       }
-      setPending(false)
-      if (failed.length > 0) {
-        setError(t('child.mentionInvite.addFailed', {
-          names: new Intl.ListFormat(i18n.resolvedLanguage ?? 'en-GB', { style: 'long', type: 'conjunction' }).format(failed),
-        }))
-        return
-      }
-      await send(held)
-    })()
-  }, [activeChannel, addMember, i18n.resolvedLanguage, pending, prompt, send, t])
+      if (active.current !== held.scope) return
+      setHeld(null)
+      await held.send({ channelMentionUserIds: choice === 'invite' ? held.ids : held.ids.filter(id => !outsiders.includes(id)),
+        ...(choice === 'direct' ? { directUserIds: outsiders } : {}) })
+    } finally {
+      lock.current = false
+      setBusy(false)
+    }
+  }
 
-  const onSendWithoutInviting = useCallback(() => {
-    if (prompt && !pending) void send(prompt)
-  }, [pending, prompt, send])
-
-  const onCancel = useCallback(() => {
-    if (pending) return
-    setPrompt(null)
-    setError(null)
-  }, [pending])
-
-  const controller = useMemo<MentionInviteController>(
-    () => ({ error, onCancel, onInviteAndSend, onSendWithoutInviting, pending, prompt }),
-    [error, onCancel, onInviteAndSend, onSendWithoutInviting, pending, prompt],
-  )
-
-  return { clearToSend, controller }
+  const controller: MentionInviteController = {
+    error, pending: busy, prompt: held?.scope === scope ? held : null, onChoose,
+    onCancel: () => { if (!lock.current) { setHeld(null); setError(null) } },
+  }
+  return { check, controller }
 }

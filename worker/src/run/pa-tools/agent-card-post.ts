@@ -61,6 +61,8 @@ export const postAgentCard = async (
   context: CardPostContext,
   runContext: RunContext,
   input: {
+    /** Reserved by the run's preview for this authorized card_post call. */
+    previewCardId?: string
     card: AgentCardSpec
     expiresAt: Date | null
     /** A prepared executor access change the card opens a review of. */
@@ -147,6 +149,7 @@ export const postAgentCard = async (
         ...(input.mailCompose ? { mailCompose: MailComposeCardRecordSchema.parse(input.mailCompose) } : {}),
         ...(input.portraitRequest ? { portraitRequest: input.portraitRequest } : {}),
         runId: context.run.id,
+        ...(input.previewCardId ? { id: input.previewCardId } : {}),
         spec: input.card as unknown as Prisma.InputJsonValue,
         threadId: context.run.threadId,
       },

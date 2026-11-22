@@ -1,5 +1,7 @@
 import {
   IntegrationUiCardSchema,
+  readIntegrationUiCards,
+  type IntegrationChatResult,
   type IntegrationUiCard,
   type IntegrationUiCardStatus,
 } from '@nessie/schemas'
@@ -11,9 +13,8 @@ import {
  * DeepSignal returns JSON text content shaped
  * `{ conversationId, userTurnId?, turnId, reply, activities[], cards[] }`.
  * `activities` are typed tool/skill events; `cards` are generative UI specs.
- * Both are mapped onto `IntegrationUiCardSchema` so the existing `MessageUiCards`
- * component renders them with no product-specific code. `turnId` is the
- * colleague (assistant) turn id; `userTurnId` is the id DeepSignal assigned to
+ * Validated Basic surfaces and normalized legacy cards share the `MessageUiCards`
+ * component. `turnId` is the colleague (assistant) turn id; `userTurnId` is the id DeepSignal assigned to
  * the user turn that drove this exchange — the worker driver tags the inbound
  * user message with it so history re-hydration dedupes both roles (plan §6).
  * Everything here is defensive: a plain-text tool result degrades to a bare
@@ -164,6 +165,7 @@ const mapFields = (value: unknown): IntegrationUiCard['fields'] => {
 const mapActions = (value: unknown): IntegrationUiCard['actions'] => {
   const actions = asArray(value).flatMap((raw) => {
     if (!isRecord(raw)) return []
+    if (raw.type !== undefined && raw.type !== 'link') return []
     const label = firstString(raw, ['label', 'title', 'text'])
     if (!label) return []
     const href = firstString(raw, ['href', 'url'])
@@ -226,16 +228,17 @@ const cardToCard = (productSlug: string, raw: unknown): IntegrationUiCard | null
 export const mapChatResultToUiCards = (
   productSlug: string,
   result: Pick<ExternalChatResult, 'activities' | 'cards'>,
-): IntegrationUiCard[] => [
+): IntegrationChatResult[] => readIntegrationUiCards({ uiCards: [
   ...result.activities.flatMap((raw) => {
     const card = activityToCard(productSlug, raw)
     return card ? [card] : []
   }),
-  ...result.cards.flatMap((raw) => {
+  ...result.cards.flatMap((raw): unknown[] => {
+    if (isRecord(raw) && ('version' in raw || 'createSurface' in raw)) return [raw]
     const card = cardToCard(productSlug, raw)
     return card ? [card] : []
   }),
-]
+] })
 
 /** A single "you need to (re-)connect" card for the setup / auth-expired paths. */
 export const needsSetupCard = (

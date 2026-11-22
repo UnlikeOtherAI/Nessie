@@ -1,3 +1,7 @@
+import { blockInvestigationMap, indexContextInvestigations, investigationsForBlocks,
+  recheckContextInvestigations } from './context-investigations.js'
+import { investigationReceipts } from './investigation-receipts.js'
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { projectContextGroup, projectProviderView, withContextOrigins } from './context-message-origin.js'
 import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
@@ -94,6 +98,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await assertEmailReplyPredecessor(deps.prisma, context.emailTriggerReply, parentId)
   }
   const inherited = view ? null : options.inherited ?? await inheritProtectedRunContext(deps, payload, context, goal)
+  const authorizeInvestigations = (receipts: import('@nessie/schemas').InvestigationReceipt[], sourceRunId: string) =>
+    sourceRunId === context.run.id ? recheckContextInvestigations(deps, payload, context, receipts)
+      : admitNarrativeInvestigations(deps, payload, context, receipts)
+  const authorizeViewInvestigations = (state: StoredContextView) =>
+    recheckContextInvestigations(deps, payload, context,
+      investigationsForBlocks(state, state.manifest.blocks.filter(b => b.retention !== 'archived')))
   let lastProjection: { hash: string; length: number } | null = null
   const receiptsFor = (state: StoredContextView): typeof state.sourceReceipts =>
     receiptsForContextBlocks(state, state.manifest.blocks.filter(block => block.retention !== 'archived'))
@@ -113,11 +123,13 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   const authorize = async (state: StoredContextView): Promise<void> => {
     await refreshGoal()
     await authorizeContextSources(deps, payload, context, receiptsFor(state))
+    await authorizeViewInvestigations(state)
   }
   context.assertContextSources = async () => {
     await refreshGoal()
     await authorizeContextSources(deps, payload, context,
       view ? receiptsFor(view) : [currentContextSourceReceipt(context)])
+    if (view) await authorizeViewInvestigations(view)
   }
   context.captureContextSourceReceipts = async () => {
     await refreshGoal()
@@ -125,14 +137,18 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       ...(view ? receiptsFor(view) : inherited?.sourceReceipts ?? []),
       ...(goal?.admittedBlocks.map(block => goalRevisionReceipt(goal!.owner, block)) ?? [])]
     await authorizeContextSources(deps, payload, context, receipts)
+    if (view) await authorizeViewInvestigations(view)
     return structuredClone([...new Map(receipts.map(receipt => [hashJsonValue(receipt), receipt])).values()])
   }
   const save = async (next: StoredContextView): Promise<void> => {
+    next.investigations = indexContextInvestigations(view, next, context, inherited?.investigations)
     next.sourceReceipts = [...new Map(next.sourceReceipts.map(receipt => [hashJsonValue(receipt), receipt])).values()]
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
+    const byBlock = blockInvestigationMap(next, next.manifest.blocks)
     for (const block of next.manifest.blocks) {
       block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma,
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
+        investigations: byBlock.get(block.id)!,
         payload: { id: block.id, messages: block.messages }, sourceReceipts: receiptsForContextBlocks(next, [block]) })
       const content = block.messages.map(message => message.content ?? '').join('\n')
       spans.set(`block:${block.id}`, { source: { id: `block:${block.id}`, version: block.hash,
@@ -179,6 +195,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       for (const source of groupReceipts) sourceReceipts.set(hashJsonValue(source), source)
       const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
+        investigations: investigationReceipts(context.investigationCitations),
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
       const block = admitContextBlock({ id, messages: normalized, scope,
         kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
@@ -212,6 +229,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     await authorize(view)
     return retainContextEvidence({ prisma: deps.prisma,
       allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
+      investigations: investigationReceipts(context.investigationCitations),
       payload: { kind: 'provider_request', ...input }, sourceReceipts: receiptsFor(view) })
   }
   context.admitProviderContext = async messages => {
@@ -265,8 +283,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
             blocks: [...view.manifest.blocks, ...blocks.blocks] }) })
       }
     }
-    if (terminal) await authorizeContextSources(deps, payload, context, receiptsFor(view!))
-    else await authorize(view!)
+    if (terminal) {
+      await authorizeContextSources(deps, payload, context, receiptsFor(view!))
+      await authorizeViewInvestigations(view!)
+    } else await authorize(view!)
     const result = projectProviderView(view!.manifest)
     lastProjection = { hash: messageHash(result), length: result.length }
     return result
@@ -286,7 +306,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const inlineEvidenceScope = async (parentEvidenceId: string) => {
     const origin = await readInheritedContextEvidenceEnvelope({ prisma: deps.prisma, runId: context.run.id,
-      contextKey, scope, evidenceId: parentEvidenceId,
+      contextKey, scope, evidenceId: parentEvidenceId, authorizeInvestigations,
       authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
     const parent = z.object({ toolCallId: z.string(), workerKey: z.string().optional(),
       workerEvidence: z.object({ runId: z.string(),
@@ -303,12 +323,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     route: { assignmentId?: string; parentEvidenceId?: string },
     authorize: (receipts: ContextSourceReceipt[]) => Promise<void>): Promise<unknown> => {
     if (route.assignmentId && route.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
-    if (route.assignmentId) return readReturnedWorkerEvidence({ deps, payload, context,
+    if (route.assignmentId) return readReturnedWorkerEvidence({ deps, payload, context, authorizeInvestigations,
       assignmentId: route.assignmentId, evidenceId, authorize })
     if (route.parentEvidenceId) return readContextEvidence({ prisma: deps.prisma,
-      ...await inlineEvidenceScope(route.parentEvidenceId), evidenceId, authorize })
+      ...await inlineEvidenceScope(route.parentEvidenceId), evidenceId, authorize, authorizeInvestigations })
     return readInheritedContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey, scope,
-      evidenceId, authorize })
+      evidenceId, authorize, authorizeInvestigations })
   }
   const textSourcesForEdit = async (edit: ManagedContextEdit): Promise<ManagedContextSourceText[]> => {
     const texts: ManagedContextSourceText[] = []
@@ -333,8 +353,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       && !retained.has(block.id))) {
       if (!block.evidenceRef) throw new ContextDurabilityError('Evidence did not commit before eviction')
       const evidence = await readContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
-        evidenceId: block.evidenceRef, authorize: receipts => authorizeContextSources(deps, payload, context,
-          receipts) })
+        evidenceId: block.evidenceRef, authorizeInvestigations,
+        authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
       if (!evidence || typeof evidence !== 'object' || !('messages' in evidence)
         || hashJsonValue(evidence.messages) !== block.hash) throw new ContextDurabilityError('Evicted group evidence does not resolve')
     }
@@ -419,13 +439,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       if (page.assignmentId && page.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
       const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
       if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
-        deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit, authorize })) }
+        deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit,
+        authorize, authorizeInvestigations })) }
       if (!page.parentEvidenceId) return { success: true, output: JSON.stringify(await listInheritedContextEvidence({
         prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor,
-        limit: page.limit, authorize })) }
+        limit: page.limit, authorize, authorizeInvestigations })) }
       const location = await inlineEvidenceScope(page.parentEvidenceId)
       return { success: true, output: JSON.stringify(await listContextEvidencePage({ prisma: deps.prisma,
-        where: location, cursor: page.cursor, limit: page.limit, authorize })) }
+        where: location, cursor: page.cursor, limit: page.limit, authorize, authorizeInvestigations })) }
     }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const range = z.object({ offset: z.number().int().nonnegative().default(0),

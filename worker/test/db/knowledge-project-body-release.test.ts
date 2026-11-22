@@ -131,7 +131,8 @@ dbTest('existing published v4 requires exact human body release; confined read a
   assert.ok(proof)
   const evidenceId = await withRunExecutorFence(run.id, async () => {
     assert.equal((await claimRunForExecution(f.prisma, run.id)).claimed, true)
-    return retainContextEvidence({ prisma: f.prisma, runId: run.id, payload: { inputAuthority: proof, message },
+    return retainContextEvidence({ investigations: [],
+      prisma: f.prisma, runId: run.id, payload: { inputAuthority: proof, message },
       sourceReceipts: [sourceReceipt] })
   })
   context.assertContextSources = async () => {
