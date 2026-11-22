@@ -30,9 +30,9 @@ const settle = async (tab) => {
       && [...frame.contentDocument.images].every((image) => image.complete)), null, { timeout: 60_000 })
   await tab.waitForTimeout(500)
 }
-const shoot = async (tab, name) => {
+const shoot = async (tab, name, options = {}) => {
   await settle(tab)
-  await tab.screenshot({ animations: 'disabled', path: resolve(output, name) })
+  await tab.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
 }
 /** The email the large preview is showing, as its markup. */
 const previewed = (dialog) => dialog.locator('iframe[srcdoc]').first().getAttribute('srcdoc')
@@ -111,7 +111,7 @@ try {
     const brand = tab.getByRole('heading', { name: 'Your brand' })
     await brand.waitFor({ timeout: 120_000 })
     await brand.scrollIntoViewIfNeeded()
-    await shoot(tab, `brand-${width}.png`)
+    await shoot(tab, `brand-${width}.png`, { fullPage: true })
 
     assert.deepEqual(errors, [], `page errors at ${width}px`)
     await context.close()
