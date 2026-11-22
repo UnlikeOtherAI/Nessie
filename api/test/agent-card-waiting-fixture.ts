@@ -209,6 +209,7 @@ export const appFor = (prisma: PrismaClient, seed: WaitingCardSeed, published: P
       },
     },
     requireActorContext: () => seed.actorContext,
+    requireUserActor: (actor: AuthorizedActionContext) => actor.actor.actorType === 'user',
     sharedModelClient: null,
   } as unknown as RouteDeps & { dashboardCredentials: never }
   registerCreateThreadMessageRoute(app, deps)

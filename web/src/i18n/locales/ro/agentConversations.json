@@ -137,7 +137,10 @@
     "title": "Carduri și introducere securizată",
     "items": [
       "Agenții folosesc carduri pentru tot ce trebuie să decideți sau să completați: un proiect de e-mail de trimis, o alegere între variante, un plan de aprobat.",
-      "Apăsarea unui buton de pe un card scrie în conversație un mesaj obișnuit din partea dvs., astfel încât toată lumea să vadă ce s-a hotărât și de către cine.",
+      "Alegeți o opțiune pe cardul alb din conversație. Unele carduri permit mai multe alegeri. După ce trimiteți răspunsul, în conversație se vede cine a răspuns.",
+      "În funcție de alegere, poate apărea un câmp suplimentar, de exemplu pentru sală în cazul unei întâlniri față în față. Dacă schimbați opțiunea și câmpul dispare, răspunsul introdus acolo este ignorat.",
+      "Deschideți detaliile pentru a consulta datele de pe card fără să cereți un alt mesaj de la agent.",
+      "Puteți căuta în continuare în textul mesajelor mai vechi, chiar dacă butoanele de pe cardurile lor au dispărut.",
       "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație.",
       "Când un agent nu poate deschide ceva pentru că este nevoie de un cont, de exemplu un link către un fișier dintr-un depozit privat, vă propune conectarea într-un card. Alegeți aplicația și conectați-vă direct în card; doar dumneavoastră îl puteți folosi. Dacă solicitarea dumneavoastră are nevoie de această conexiune, agentul continuă imediat ce aceasta funcționează.",
       "Cardul sugerează aplicații create sau verificate de Nessie, aplicațiile proprii ale organizației dumneavoastră și aplicațiile pe care le-ați conectat deja. O aplicație pe care Nessie nu a verificat-o este sugerată doar atunci când o publică chiar producătorul serviciului, iar agentul vă spune că Nessie nu a verificat-o.",

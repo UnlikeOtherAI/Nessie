@@ -58,6 +58,7 @@ const CHAT_TOOL_NAME = 'chat'
 export type ExternalChatCaller = (input: {
   transport: McpTransportConfig
   args: Record<string, unknown>
+  meta: Record<string, unknown>
 }) => Promise<ToolDispatchResult>
 
 export type ExternalConversationOptions = {
@@ -69,7 +70,7 @@ const defaultSecretResolver = new EnvSecretResolver()
 
 const defaultCallChat: ExternalChatCaller = (input) =>
   dispatchTool({
-    spec: { transport: 'mcp', connection: input.transport, toolName: CHAT_TOOL_NAME },
+    spec: { transport: 'mcp', connection: input.transport, toolName: CHAT_TOOL_NAME, meta: input.meta },
     args: input.args,
     // Auth headers are already baked into `transport` by the catalog authConfig;
     // pass no bearer here (mirrors how the toolset dispatches).

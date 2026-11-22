@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "À vous de répondre",
+    "answer": "Répondre ici",
+    "collapse": "Masquer le formulaire",
+    "jump": "Aller au message"
+  },
+  "referenceList": {
+    "documents": "Documents",
+    "email": "E-mails",
+    "crm": "Fiches CRM",
+    "empty": "Aucune fiche à afficher.",
+    "unavailable": "Ces informations sont indisponibles.",
+    "untitled": "Sans titre"
+  },
   "compose": {
     "close": "Fermer le nouveau message",
     "chooseRecipient": "Choisissez au moins un destinataire.",
@@ -319,6 +333,33 @@
     "loadFailed": "Impossible de charger ce ticket.",
     "retry": "Réessayer",
     "dismiss": "Fermer"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorité de {{title}}",
+    "changed": "Priorité actuelle : {{current}}. Votre choix : {{intended}}.",
+    "applyLatest": "Appliquer au ticket mis à jour",
+    "saveFailed": "Impossible d’enregistrer la priorité. Réessayez.",
+    "sent": "Envoyé",
+    "sendFailed": "Impossible d’envoyer les tickets. Vérifiez la liste et réessayez.",
+    "compareTickets": "Comparer les tickets",
+    "filter": "Filtrer par titre",
+    "sort": "Trier les tickets",
+    "original": "Ordre initial",
+    "byTitle": "Titre",
+    "onlySelected": "Ma sélection uniquement",
+    "noMatches": "Aucun ticket ne correspond.",
+    "select": "Sélectionner {{title}}",
+    "selected": "Sélection : {{count}}",
+    "action": {
+      "explain": "Expliquer la priorité",
+      "compare": "Comparer les priorités",
+      "send": "Envoyer la sélection"
+    },
+    "message": {
+      "explain": "Pourquoi le ticket {{ids}} a-t-il cette priorité ?",
+      "compare": "Comment se comparent les priorités de ces tickets ? {{ids}}",
+      "send": "Ma sélection : {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",

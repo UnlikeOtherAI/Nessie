@@ -137,7 +137,10 @@
     "title": "Cartes et saisie sécurisée",
     "items": [
       "Les agents utilisent des cartes pour tout ce que vous devez décider ou compléter : un brouillon d’e-mail à envoyer, un choix entre plusieurs options, un plan à approuver.",
-      "Appuyer sur un bouton d’une carte écrit un message ordinaire de votre part dans la conversation, afin que chacun voie ce qui a été décidé et par qui.",
+      "Choisissez une option sur la carte blanche dans la conversation. Certaines cartes permettent plusieurs choix. Une fois la réponse envoyée, la conversation indique qui a répondu.",
+      "Votre choix peut faire apparaître un champ, par exemple la salle pour une réunion en présentiel. Si vous changez de choix et que le champ disparaît, la valeur que vous y avez saisie est ignorée.",
+      "Dépliez les détails pour consulter les données de la carte sans demander un autre message à l’agent.",
+      "Vous pouvez toujours retrouver les anciens messages en recherchant leur texte, même si les boutons de leurs cartes ont disparu.",
       "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation.",
       "Lorsqu’un agent ne peut pas ouvrir quelque chose parce qu’un compte est nécessaire, par exemple un lien vers un fichier dans un dépôt privé, il vous propose la connexion dans une carte. Choisissez l’application et connectez-vous directement dans la carte ; vous seul pouvez l’utiliser. Si votre demande a besoin de cette connexion, l’agent reprend dès qu’elle fonctionne.",
       "La carte propose les applications créées ou vérifiées par Nessie, les applications propres à votre organisation et celles que vous avez déjà connectées. Une application que Nessie n’a pas vérifiée n’est proposée que si l’éditeur du service la publie lui-même, et l’agent vous précise que Nessie ne l’a pas vérifiée.",

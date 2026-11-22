@@ -14,6 +14,7 @@ import {
   RunStatusSchema,
   ThreadIdSchema,
   ThreadRecordSchema,
+  ChatSurfaceSchema,
   ToolCallAttachmentSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -66,6 +67,7 @@ export const ThreadMessageRecordSchema = z.object({
   lastReplyAt: TimestampSchema.nullish(),
   replyParticipantIds: z.array(z.string().uuid()).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
+  chatSurface: ChatSurfaceSchema.optional(),
   reactions: MessageReactionRecordSchema.array().optional(),
   // How many files this message carries. Lets the feed skip the per-message
   // attachment fetch entirely for the (overwhelming) majority that carry none.

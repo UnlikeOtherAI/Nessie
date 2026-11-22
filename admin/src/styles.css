@@ -5963,6 +5963,17 @@ button.reaction-pill-active:focus-visible {
 /* Structured messages are compact sheets inside the chat stream, rather than
    miniature settings forms. `--panel` is the semantic paper surface: it is
    white in light themes and remains legible in dark/high-contrast themes. */
+/* Cards keep a light reading surface inside every conversation theme. Empty
+   or unauthorized presenters must not leave a visible box in the transcript. */
+.chat-surface-part:not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  background-color: var(--panel);
+  color: var(--tx);
+  border-radius: var(--radius-lg);
+}
+.chat-surface-part:empty { display: none; }
+
 .chat-card {
   max-width: 42rem;
   margin-top: 8px;

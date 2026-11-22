@@ -332,6 +332,7 @@
     "test:e2e:team-avatar-visual": "node e2e/team-avatar-visual/run.mjs",
     "test:e2e:tool-screenshots": "node e2e/tool-screenshots/run.mjs",
     "test:e2e:thought-steering": "node e2e/thought-steering/run.mjs",
+    "test:e2e:chat-surface": "node e2e/chat-surface/run.mjs",
     "test:e2e:research-brief": "node e2e/research-brief/run.mjs",
     "test:e2e:model-tiers": "node e2e/model-tiers/run.mjs",
     "test:e2e:models-policy": "node e2e/models-home/policy-read.mjs",

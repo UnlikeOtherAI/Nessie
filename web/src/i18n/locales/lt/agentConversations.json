@@ -137,7 +137,10 @@
     "title": "Kortelės ir saugus įvedimas",
     "items": [
       "Agentai naudoja korteles viskam, dėl ko turėtumėte nuspręsti ar ką nors užpildyti: laiškų juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
-      "Paspaudus kortelės mygtuką, į pokalbį įrašoma įprasta jūsų žinutė, kad visi matytų, kas ir kas nusprendė.",
+      "Baltoje pokalbio kortelėje pasirinkite atsakymą. Kai kuriose kortelėse galima pasirinkti kelis variantus. Išsiuntus atsakymą, pokalbyje matyti, kas atsakė.",
+      "Atsižvelgiant į pasirinkimą, gali atsirasti papildomas laukas, pavyzdžiui, susitikimo patalpai nurodyti, jei susitinkate gyvai. Jei pakeitus pasirinkimą laukas dingsta, jo turinys ignoruojamas.",
+      "Išskleiskite išsamią informaciją, kad peržiūrėtumėte kortelės duomenis neprašydami agento naujos žinutės.",
+      "Senesnių žinučių vis dar galite ieškoti pagal tekstą, net jei jų kortelėse mygtukų nebėra.",
       "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje.",
       "Kai agentas negali ko nors atidaryti, nes tam reikia paskyros, pavyzdžiui, nuorodos į failą privačioje saugykloje, jis pasiūlo prisijungimą kortelėje. Pasirinkite programą ir prisijunkite tiesiai kortelėje; ja galite naudotis tik jūs. Jei jūsų prašymui reikia šio ryšio, agentas tęsia, vos tik jis pradeda veikti.",
       "Kortelėje siūlomos Nessie sukurtos arba peržiūrėtos programos, jūsų organizacijos nuosavos programos ir programos, kurias jau prijungėte. Programa, kurios Nessie nėra peržiūrėjusi, siūloma tik tada, kai ją skelbia pats paslaugos kūrėjas, o agentas jums pasako, kad Nessie jos nėra peržiūrėjusi.",

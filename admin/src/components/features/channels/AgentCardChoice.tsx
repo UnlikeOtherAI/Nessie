@@ -29,21 +29,7 @@ const drawsAsChips = (block: AgentCardChoiceBlock): boolean =>
   block.options.length <= CHIP_LIMIT
   && block.options.every((option) => !option.description && option.label.length <= CHIP_LABEL_LIMIT)
 
-/**
- * What a settled card says a choice was answered with: the chosen options'
- * labels, then the person's own words in quotation marks. Empty when the
- * card closed without one.
- */
-export const choiceAnswerText = (
-  block: AgentCardChoiceBlock,
-  answer: AgentCardChoiceAnswer,
-): string => {
-  const labels = answer.values.map(
-    (value) => block.options.find((option) => option.value === value)?.label ?? value,
-  )
-  const own = answer.ownAnswer.trim()
-  return [...labels, ...(own ? [`“${own}”`] : [])].join(', ')
-}
+export { choiceAnswerText } from './agent-card-surface'
 
 /**
  * A question with listed answers.

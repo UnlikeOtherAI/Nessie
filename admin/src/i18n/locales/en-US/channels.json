@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Waiting on you",
+    "answer": "Answer here",
+    "collapse": "Hide form",
+    "jump": "Go to message"
+  },
+  "referenceList": {
+    "documents": "Documents",
+    "email": "Emails",
+    "crm": "CRM records",
+    "empty": "No records to show.",
+    "unavailable": "This information is unavailable.",
+    "untitled": "Untitled"
+  },
   "compose": {
     "close": "Close new message",
     "chooseRecipient": "Choose at least one recipient.",
@@ -319,6 +333,33 @@
     "loadFailed": "Couldn't load that ticket.",
     "retry": "Retry",
     "dismiss": "Dismiss"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priority for {{title}}",
+    "changed": "Current priority is {{current}}. Your choice is {{intended}}.",
+    "applyLatest": "Apply to updated ticket",
+    "saveFailed": "Couldn’t save the priority. Try again.",
+    "sent": "Sent",
+    "sendFailed": "Couldn’t send these tickets. Review the list and try again.",
+    "compareTickets": "Compare tickets",
+    "filter": "Filter by title",
+    "sort": "Sort tickets",
+    "original": "Original order",
+    "byTitle": "Title",
+    "onlySelected": "Shortlist only",
+    "noMatches": "No tickets match.",
+    "select": "Shortlist {{title}}",
+    "selected": "Selected: {{count}}",
+    "action": {
+      "explain": "Explain priority",
+      "compare": "Compare priorities",
+      "send": "Send shortlist"
+    },
+    "message": {
+      "explain": "Why does ticket {{ids}} have this priority?",
+      "compare": "How do the priorities of these tickets compare? {{ids}}",
+      "send": "My shortlist: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
