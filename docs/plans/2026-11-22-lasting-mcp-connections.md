@@ -1,6 +1,6 @@
 # Lasting MCP connections
 
-Status: plan, not built. Owner decision: follow the industry standard.
+Status: plan approved 2026-11-22, not built. Owner decision: follow the industry standard.
 Reviewed adversarially before build; its findings are folded in below.
 
 ## The problem
@@ -161,10 +161,10 @@ re-pair to opt in to refresh.
 4. Update [UOA session assurance](../standards/uoa-session-assurance.md#agent-credentials)
    and [paired agents](../standards/paired-agents.md) to the shipped model.
 
-## Open questions for the owner
+## Owner decisions (2026-11-22)
 
-- Default absolute cap: none (this plan, as Google and Microsoft) or one year
-  (GitHub OAuth apps; bounds a full server compromise at the cost of a yearly
-  reconnect).
-- Removal from one team: end only that team's grant (this plan), or the whole
-  multi-team connection.
+- **No default absolute cap**, as Google and Microsoft. An organisation or an
+  enterprise SSO policy may still set a maximum lifetime.
+- **Removal from one team ends only that team's grant.** The connection keeps
+  working in its other teams; replay, the person's Revoke and an epoch bump
+  still end every grant on the connection.
