@@ -24,7 +24,8 @@ const membership = async (db: Parameters<typeof canShareMailboxInTeam>[0], actor
 }
 const readProof = <T extends z.ZodType>(deps: RouteDeps, value: string, schema: T): z.infer<T> => {
   try {
-    return schema.parse(JSON.parse(openSecret(deps.encryptionKeyRing, value, AT_REST_SECRET_PURPOSE.whatsAppSetupProof)))
+    return schema.parse(JSON.parse(openSecret(deps.encryptionKeyRing, value,
+      AT_REST_SECRET_PURPOSE.whatsAppSetupProof)))
   } catch { throw new WhatsAppSetupError('SETUP_EXPIRED') }
 }
 
@@ -119,7 +120,8 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
         personalOwnerUserId: input.audience === 'personal' ? scope.userId : null, monitorUserId: scope.userId,
         monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, scope, actor), syncHealthCode: 'catching_up',
         grants: { create: { role: 'manager', userId: scope.userId, grantedByUserId: scope.userId } },
-        whatsAppConnection: { create: { ...lease, businessId: proof.businessId, phoneId: proof.phoneId, tokenCiphertext: credential } },
+        whatsAppConnection: { create: { ...lease, businessId: proof.businessId, phoneId: proof.phoneId,
+          tokenCiphertext: credential } },
       } })
     }
     return { id, active: false }
@@ -142,7 +144,8 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
       await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${pending.id}::uuid FOR UPDATE`
       assertScope(await membership(tx, actor), proof)
       // A number Meta stopped accepting keeps receiving while it is reconnected, so it may still be active.
-      const result = await tx.commsWhatsAppConnection.updateMany({ where: { endpointId: pending.id, setupClaimId: claimed,
+      const result = await tx.commsWhatsAppConnection.updateMany({ where: { endpointId: pending.id,
+        setupClaimId: claimed,
         endpoint: { status: { in: ['read_only', 'active'] }, audience: input.audience, monitorUserId: scope.userId } },
         data: { subscribedAt: new Date(), setupRetryAt: null, setupClaimId: null } })
       if (!result.count) throw new WhatsAppSetupError('SETUP_EXPIRED')

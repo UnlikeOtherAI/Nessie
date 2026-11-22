@@ -97,7 +97,7 @@ export const WhatsAppConnectForm = ({ team, onBack, onConnected, audience: chose
     setAudience(undefined); setAttempt(undefined); setNumber(undefined); setError('')
   }
   const message = error && <p role="alert" className="text-sm text-[color:var(--danger-text)]">
-    {t('whatsappSetup.' + error)} {error === 'pinMismatch' &&
+    {t(`whatsappSetup.${error}`)} {error === 'pinMismatch' &&
       <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noreferrer">
         {t('whatsappSetup.manager')}</a>}
   </p>
