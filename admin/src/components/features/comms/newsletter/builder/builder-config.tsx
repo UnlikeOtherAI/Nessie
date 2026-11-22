@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { ComponentConfig, Config, CustomFieldRender, Field, Slot } from '@puckeditor/core'
+import type { ComponentConfig, Config, Field, SlotComponent } from '@puckeditor/core'
 import {
   NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_COLUMN_SIDES,
@@ -31,7 +31,7 @@ import { CardBlock, ColumnsBlock, SectionBlock } from './canvas-containers'
 import { EmailPage, useCanvas } from './canvas-page'
 import { ElementBlock } from './ElementBlock'
 import { choiceField } from './fields/ChoiceField'
-import { ColorField } from './fields/ColorField'
+import { CardColorField, ColorField } from './fields/ColorField'
 import { FontField, HeadingFontField } from './fields/FontField'
 import { NewsletterBlockSurface } from './newsletter-surfaces'
 import { settingFields, settleProps, type SettingWords } from './settings-fields'
@@ -70,7 +70,7 @@ const asBlock = (type: NewsletterBlockType, props: RenderProps) =>
   ({ props: storedProps(props), type }) as NewsletterBlock
 type Of<Type extends NewsletterBlockType> = Extract<NewsletterBlock, { type: Type }>['props']
 const of = <Type extends NewsletterBlockType>(_type: Type, props: RenderProps) => props as unknown as Of<Type>
-const zone = (slot: unknown) => slot as Slot
+const zone = (slot: unknown) => slot as SlotComponent
 
 /** The kinds a place may not hold, as the stored email's one rule says (`newsletterSlotHolds`). */
 const refused = (container: NewsletterSlot['container']): string[] =>
@@ -154,10 +154,6 @@ const componentFor = (type: NewsletterBlockType, words: BuilderWords): Component
     } : {}),
   }
 }
-
-/** The card colour field: the email's white until a colour is chosen. */
-const CardColorField: CustomFieldRender<string | undefined> = (props) =>
-  <ColorField {...props} onChange={props.onChange} value={props.value ?? '#ffffff'} />
 
 export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
   const colour = (label: string): Field => ({ label, render: ColorField, type: 'custom' })

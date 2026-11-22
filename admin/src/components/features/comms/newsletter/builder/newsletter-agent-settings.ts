@@ -76,7 +76,8 @@ const mergeProperties = (one: Record<string, Schema>, other: Record<string, Sche
 
 /** Every setting any block has, as the agent writes a change to it. */
 export const newsletterChangeProperties = (): Record<string, Schema> => ({
-  ...NEWSLETTER_BLOCK_TYPES.map((type) => propertiesOf(BLOCK_SETTINGS[type])).reduce(mergeProperties, {}),
+  ...NEWSLETTER_BLOCK_TYPES.map((type) => propertiesOf(BLOCK_SETTINGS[type]))
+    .reduce<Record<string, Schema>>((all, next) => mergeProperties(all, next), {}),
   markup: { type: 'string', maxLength: MARKUP_CHARACTERS },
 })
 
