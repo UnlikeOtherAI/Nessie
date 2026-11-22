@@ -1,6 +1,7 @@
 # Lasting MCP connections
 
 Status: plan, not built. Owner decision: follow the industry standard.
+Reviewed adversarially before build; its findings are folded in below.
 
 ## The problem
 
@@ -9,9 +10,8 @@ agent) stops working on a fixed date, used or not. Every connection is pinned
 to the proof of the UnlikeOtherAI (UOA) sign-in its approver was using, and
 that proof has an absolute deadline: thirty days for a remembered login, seven
 otherwise. `AGENT_CREDENTIAL_TTL_MS` (ninety days) is only a ceiling above it.
-A connection approved on 22 November 2026 dies on 22 December 2026, even if
-it ran every minute in between. The person then has to approve it again, and
-an unattended agent simply stops.
+A connection approved on 22 November 2026 dies on 22 December 2026 even if it
+ran every minute in between.
 
 [UOA session assurance](../standards/uoa-session-assurance.md#agent-credentials)
 already names the gap: "A separate long-lived delegation needs an explicit UOA
@@ -22,123 +22,149 @@ that design.
 
 | Source | Rule |
 |---|---|
-| RFC 9700 (OAuth 2.0 Security BCP, §2.2.2, §4.14) | Public-client refresh tokens MUST be sender-constrained or rotated; replay of a rotated token is detected and revokes the active one; refresh tokens SHOULD expire after client inactivity; MAY be revoked on security events such as password change or logout. |
-| MCP authorization, 2026-07-28 security considerations | Short-lived access tokens (SHOULD); authorization servers MUST rotate refresh tokens for public clients (OAuth 2.1 §4.3.1); secure token storage. |
-| Microsoft Entra | Refresh token "max inactive time" 90 days, extended on every use. |
-| Atlassian | Rotating refresh token, 90 days, reset on every use; 10-minute reuse leeway before breach detection; revoked on password change. |
-| Google | Non-rotating refresh token with no fixed clock; dies after six months unused, on password change for Gmail scopes, or on revocation. |
-| GitHub | App user tokens: 8-hour access, rotating 6-month refresh. OAuth apps: no clock, revoked after one year unused. |
+| RFC 9700 (OAuth 2.0 Security BCP, §2.2.2, §4.14) | Public-client refresh tokens MUST be sender-constrained or rotated; replay of any invalidated token from the chain revokes the active one; refresh tokens SHOULD expire after client inactivity; MAY be revoked on security events. |
+| MCP authorization, 2026-07-28 security considerations | Short-lived access tokens (SHOULD); authorization servers MUST rotate refresh tokens for public clients (OAuth 2.1 §4.3.1). |
+| Microsoft Entra | Refresh token max inactive time 90 days, extended on use. |
+| Atlassian | Rotating refresh token, 90 days reset on use, revoked on password change. |
+| Google | No fixed clock; revoked after six months unused or on security events. |
+| GitHub | App user tokens: 8-hour access, rotating 6-month refresh. OAuth apps: revoked after one year unused. |
+| UOA's own OAuth refresh (`schema.oauth.ts`) | Rotating family; predecessor within 120 s returns the same successor; later reuse revokes the family and bumps the credential epoch. |
 
 The common shape: **short-lived access tokens, rotating refresh tokens with
-replay detection, and a grant that expires only after a period of disuse or
-on revocation, never on a calendar date.**
+chain-wide replay detection, and a grant that ends on disuse or revocation,
+not on a calendar date.**
 
-## Decision
+## Decisions
 
-1. **A connection lasts until it is revoked or goes 90 days unused.** No
-   absolute date. Ninety days matches Microsoft and Atlassian and the existing
-   local ceiling.
-2. **Every connection uses short-lived access tokens and a rotating refresh
-   token**, the OAuth clients as today and the device grant too (RFC 8628
-   §3.5 returns a refresh token beside the access token). Access tokens live
-   one hour.
-3. **A replayed, already-rotated refresh token revokes the connection**
-   (RFC 9700), after a short leeway for a lost response (Atlassian uses ten
-   minutes; we use the same).
-4. **UOA owns the long-lived authority.** Nessie does not stretch the session
-   proof. At approval, Nessie asks UOA for an **agent delegation**: a durable,
-   revocable UOA grant for one person, one organisation, one team and one
-   connection, issued to Nessie as a confidential client. UOA decides whether
-   it is still valid on every check and keeps the 90-day idle clock.
-5. **Everything that revokes a person's access today still revokes the
-   connection at once**: UOA removing them from the team or organisation,
-   UOA account suspension, `User.tokenVersion` bumps (forced sign-out,
-   password change), the person's own Revoke, an organisation owner's Revoke.
-   Signing out of one browser does not revoke connections, as at Google,
-   Microsoft and Atlassian.
+1. **A connection lasts until revoked or 90 days unused.** No calendar date by
+   default. An organisation can set a maximum lifetime (UOA policy, shipped in
+   the first release, not deferred); an enterprise SSO policy can impose one.
+2. **Only the program's own use keeps it alive.** An MCP call or a refresh
+   slides the idle deadline. Revocation intake, reconciliation walks and
+   background work signing as the person never do.
+3. **Short-lived access tokens and rotating refresh tokens** (one hour) for
+   OAuth clients, and for device-grant clients that ask for them.
+4. **Replay of any retired refresh token** beyond a 120-second leeway revokes
+   the connection in Nessie and its grants in UOA.
+5. **UOA owns the long-lived authority, as an agent-connection job grant.** It
+   is not session proof and never passes for it.
+6. **Revocation is epoch- and membership-bound, not a list of events.** The
+   grant records UOA's credential epoch (`tv`); renewal rechecks epoch, role,
+   team membership and, for SSO sign-ins, the enterprise policy and
+   provisioning state. Password reset, 2FA change, "sign out everywhere",
+   removal from the team or organisation, SSO deprovisioning and the person's
+   or an owner's Revoke all end it. Signing out of one browser does not.
 
-## UOA changes
+## UOA: an `agent_connection` job grant
 
-A new grant type beside session assurance, not a change to it. Session
-assurance keeps its absolute deadline and its rule that a refresh never
-manufactures or extends proof.
+Reuse the job-grant family (`API/src/routes/root/llm-job-grants.ts`,
+`/auth/job-grants`) rather than a new grant type or an extension of
+`/org/assurance/validate`. It is already person-bound, issued to a confidential
+client with a persisted encrypted handle, recovers lost responses by request
+id, rechecks mapping, role, epoch and membership on renewal, and revokes
+idempotently even after membership loss.
 
-- **Issue.** `POST /org/agent-delegations`, authenticated as the Nessie
-  confidential client and carrying the approver's **live, unexpired session
-  assurance** for that exact organisation and team. Returns a delegation id,
-  a confidential reference (shown once, server-to-server only), and its idle
-  deadline. One delegation per (connection, team); a connection with extra
-  teams holds one per team, each issued from a session in that team, as the
-  existing several-teams rule requires.
-- **Validate and touch.** The existing `POST /org/assurance/validate` (and
-  `GET /org/me` reporting) accepts a delegation reference. An allowed answer
-  slides the idle deadline to now + 90 days, at most once per hour per
-  delegation, and returns the new deadline. Denied and unavailable keep their
-  current meaning.
-- **Sign as the person.** A delegation is accepted wherever a subject
-  assertion's assurance is accepted today (Ledger billing, model calls,
-  embedding jobs), so background work an agent starts keeps signing as its
-  person.
-- **Revoke.** By id from Nessie (the person's or an owner's Revoke); in bulk
-  by UOA on removal from the team or organisation, account suspension,
-  credential reset and "sign out everywhere". Revocations reach Nessie
-  through the existing `POST /api/auth/uoa/revocations` intake.
-- **Expire.** After 90 days without a successful validate. A hard expiry or
-  revocation is final; renewal never revives one.
-- **Policy.** Delegations are a per-app capability (`agent_delegation`) a UOA
-  superuser enables for Nessie, so other UOA apps do not gain it. An
-  organisation-level maximum lifetime is deferred until a customer asks.
+- **Purpose `agent_connection`.** Differs from `research_job` only in
+  lifetime: an idle deadline (now + 90 days on each *touching* renewal) under
+  an optional organisation or SSO-policy cap, instead of a fixed
+  `authorized_until`.
+- **Issue** with Nessie's domain bearer and a fresh subject assertion from the
+  approver's **live** session proof for that organisation and team, binding
+  `request_id` = (Nessie authorization request id, team). Same request id and
+  binding returns the same handle.
+- **Renew** (`touch: true | false`) rechecks the
+  `ConfidentialDelegationMapping` for the downstream resource, the user's
+  epoch, role and current team membership, and for an SSO-sourced grant the
+  source method, connection revision and generation, external identity
+  `ACTIVE` and `assertEnterpriseProvisioningActive`. It returns a
+  resource-bound access token of at most 120 seconds and the current idle
+  deadline. Only `touch: true` slides the deadline.
+- **Admission.** `GET /org/me` accepts the grant kind for a Nessie admission
+  read, reporting roles and the deadline. It reports the actor as
+  grant-derived.
+- **Never human presence.** An `agent_connection` grant never satisfies
+  `global_account_control`, `session:broker`, `token.provision`, step-up,
+  team-session issuance or the issuing of another grant. Downstream scopes are
+  the explicit list in its mapping (e.g. `ai.invoke` for Ledger), so the
+  mapping replaces a separate per-app capability.
+- **Revoke** by handle, idempotent, serialised with renewal. Epoch bumps end
+  every grant without a per-trigger event; Nessie still learns through the
+  existing `POST /api/auth/uoa/revocations` intake.
 
 ## Nessie changes
 
-- **Custody.** The delegation reference is stored like session assurance: an
-  encrypted `UoaAssuranceCredential` row, marked as a delegation, under the
-  `uoa.assurance` key ring, its random local id the only value carried in
-  `AgentAccessCredential.uoaIdentity`. Queued work keeps carrying that id, so
-  signing is unchanged downstream. Only delegation rows may have their
-  `expiresAt` moved, and only to the deadline UOA returned.
-- **Admission.** `readDelegatedCredentialAuthority` validates the delegation
-  instead of the approver's session proof, keeps the thirty-minute recheck
-  cap and live roles, and returns UOA's deadline.
-- **Idle clock.** `AgentAccessCredential.expiresAt` becomes the idle deadline:
-  set from UOA's answer, never computed locally beyond it, written with a
-  conditional update so N replicas converge. `lastUsedAt` stays the display.
-- **Tokens.** Device-grant redemption issues an hour-long `nag1_` access token
-  and a `nagr1_` refresh token, refreshed at `POST /mcp/auth/token` with
-  `grant_type=refresh_token` (and the existing OAuth token route for OAuth
-  clients). Refresh rotates both, re-validates the delegation, and slides the
-  idle deadline.
-- **Replay detection.** Keep the hash of the previous refresh token and when
-  it was superseded. Presenting it within ten minutes returns the current pair
-  again (lost-response recovery); presenting it later revokes the connection
-  and alerts the person once.
-- **Consent and Programs page.** The pairing panel says the program works
-  "until you revoke it, or after 90 days without use" instead of a date. The
-  Programs list shows "Last used …" and "Expires if unused until …". A
-  connection ended by idle expiry, replay or UOA revocation says which, and
-  offers Reconnect. Every string translated; nessie.works/docs Security ›
-  Programs updated.
-- **Existing connections.** No silent upgrade: they hold no delegation and no
-  consent to one. They keep working until their current date; the Programs
-  page offers Reconnect from seven days before it.
+- **Issue inside redemption.** The grant is requested inside the device-grant
+  redemption or authorization-code exchange transaction, from the approval's
+  captured proof, with the idempotency key above. If the local transaction
+  rolls back, Nessie revokes the handle. Additional teams each issue their own
+  grant from a session in that team, as the several-teams rule requires.
+- **Custody.** The handle is stored encrypted under the `uoa.assurance` key
+  ring in a custody row of its own kind; its random local id is what
+  `AgentAccessCredential.uoaIdentity` and `AgentAccessCredentialTeam.uoaIdentity`
+  carry, so queued work keeps one id. The idle deadline is cached once, on
+  that row, written by a monotonic conditional update; UOA's answer is the
+  authority. The expired-custody sweep revokes in UOA before erasing.
+- **Admission.** `readDelegatedCredentialAuthority` and per-tool team
+  admission (`admitAgentTeam`) renew the grant with `touch: true` instead of
+  reading the approver's session proof. The thirty-minute recheck cap and
+  live roles are unchanged. The actor context is marked grant-derived, and
+  every check that requires a human's live custody (pairing approval,
+  executor owner confirmation, voice device issuance, account control)
+  refuses it.
+- **Background signing.** Work an agent starts signs downstream calls with a
+  renewed resource-bound token (`touch: false`) instead of the approver's
+  session proof.
+- **Refresh tokens.** Each connection has a refresh chain id. Every retired
+  refresh-token hash is kept until the connection ends. Refresh takes a row
+  lock (`SELECT … FOR UPDATE`), rotates both tokens, and renews the grant with
+  `touch: true`. The successor pair is kept encrypted for 120 seconds so a
+  predecessor presented in that window gets the same successor back; any
+  retired token after it revokes the connection, revokes its UOA grants and
+  alerts the person once.
+- **Device grant.** `POST /mcp/auth/device` takes an opt-in
+  `"refresh": true`. With it, redemption returns a one-hour `nag1_` access
+  token and a `nagr1_` refresh token, refreshed at `POST /mcp/auth/token` with
+  `grant_type=refresh_token`. Without it, behaviour is unchanged: one bearer
+  until the approver's proof expires, never extended, so static-header CLIs
+  keep working exactly as today.
+- **Every new connection alerts its person** (a `UserAlert` naming the
+  program, its redirect host or "device code", and its teams), because a
+  phished device code now becomes lasting access. The existing pairing
+  setting in the settings cascade already lets an organisation switch pairing
+  off.
+- **Consent and Programs.** The panel says the program works "until you
+  revoke it, or after 90 days without use" (or until the organisation's
+  maximum). Programs shows "Last used …" and, per team, "Expires if unused
+  until …". A connection ended by idle expiry, replay, epoch or policy says
+  which. All strings translated; nessie.works/docs Security › Programs updated.
+
+## Existing connections
+
+No silent upgrade: they hold no grant and no consent to one. Programs offers
+**Keep connected** on each: the person's live session issues the grant, shows
+the new consent text, and swaps the custody id in place, so ChatGPT and
+Claude keep their tokens and need no reconnect. Device-grant connections
+re-pair to opt in to refresh.
 
 ## Delivery order
 
-1. UOA: delegation model, issue/validate/revoke, per-app capability, revocation
-   events, tests; deploy behind the capability being off for every app.
-2. Nessie: custody, admission, idle clock, device-grant refresh, replay
-   detection behind a deployment flag that needs the UOA capability; focused
-   `test:mcp-oauth` and device-grant tests, migration.
-3. Enable the capability for Nessie, then the flag; consent and Programs copy,
-   docs, release note.
+1. UOA: `agent_connection` purpose, idle and capped lifetime, `touch`,
+   SSO-policy rechecks, `/org/me` grant admission, human-presence exclusions,
+   tests; deployed with no mapping enabled.
+2. Nessie: issuance in redemption, custody, admission and team admission,
+   grant-derived actor marking, background signing, refresh chains with
+   leeway and replay revocation, device-grant opt-in, alerts — behind a
+   deployment flag; focused `test:mcp-oauth`, device-grant, team-admission
+   and multi-replica refresh-race tests; migration.
+3. Enable the mapping for Nessie, then the flag; consent and Programs copy,
+   Keep connected, docs, release note.
 4. Update [UOA session assurance](../standards/uoa-session-assurance.md#agent-credentials)
-   and [paired agents](../standards/paired-agents.md) to describe the shipped
-   model, and remove "a local refresh cannot extend the proof" only where it
-   no longer applies.
+   and [paired agents](../standards/paired-agents.md) to the shipped model.
 
-## Open questions
+## Open questions for the owner
 
-- Ninety days idle, no absolute cap: confirm, or add an absolute cap (e.g.
-  one year) for organisations that require it.
-- Whether removal from a single team should end only that team's delegation
-  or the whole multi-team connection.
+- Default absolute cap: none (this plan, as Google and Microsoft) or one year
+  (GitHub OAuth apps; bounds a full server compromise at the cost of a yearly
+  reconnect).
+- Removal from one team: end only that team's grant (this plan), or the whole
+  multi-team connection.
