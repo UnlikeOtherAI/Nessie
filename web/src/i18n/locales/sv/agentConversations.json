@@ -137,7 +137,10 @@
     "title": "Kort och säker inmatning",
     "items": [
       "Agenter använder kort för allt du ska bestämma eller fylla i: ett e-postutkast att skicka, ett val mellan alternativ, en plan att godkänna.",
-      "När du trycker på en knapp på ett kort skrivs ett vanligt meddelande från dig i konversationen, så att alla kan se vad som beslutades och av vem.",
+      "Välj ett alternativ på det vita kortet i samtalet. På vissa kort kan du välja flera. När du skickar ditt svar syns det i samtalet vem som svarade.",
+      "Beroende på vad du väljer kan ett nytt fält visas, till exempel för lokalen vid ett möte på plats. Om du ändrar ditt val och fältet försvinner räknas det du skrev där inte med.",
+      "Fäll ut detaljerna för att granska uppgifterna på kortet utan att be agenten om ett nytt meddelande.",
+      "Du kan fortfarande söka i texten i äldre meddelanden även om knapparna på korten har försvunnit.",
       "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen.",
       "När en agent inte kan öppna något eftersom det krävs ett konto, till exempel en länk till en fil i ett privat repository, erbjuder den anslutningen i ett kort. Välj appen och logga in direkt i kortet; bara du kan använda det. Om din begäran behöver anslutningen fortsätter agenten så snart den fungerar.",
       "Kortet föreslår appar som Nessie har gjort eller granskat, organisationens egna appar och appar du redan har anslutit. En app som Nessie inte har granskat föreslås bara när tjänstens egen utvecklare publicerar den, och agenten berättar för dig att Nessie inte har granskat den.",

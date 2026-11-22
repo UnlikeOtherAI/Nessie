@@ -137,7 +137,10 @@
     "title": "Kortit ja suojattu syöttö",
     "items": [
       "Agentit käyttävät kortteja kaikkeen, mistä sinun pitää päättää tai mitä sinun pitää täyttää: lähetettävä sähköpostiluonnos, valinta vaihtoehtojen välillä tai hyväksyttävä suunnitelma.",
-      "Kortin painikkeen painaminen kirjoittaa keskusteluun tavallisen viestin sinulta, joten kaikki näkevät, mistä päätettiin ja kuka päätti.",
+      "Valitse keskustelun valkoiselta kortilta sopiva vaihtoehto. Joillakin korteilla voit valita useita. Kun lähetät vastauksesi, keskustelusta näkee, kuka vastasi.",
+      "Valintasi voi tuoda näkyviin lisäkentän, esimerkiksi huoneen lähitapaamista varten. Jos muutat valintaasi ja kenttä katoaa, siihen antamasi vastaus jätetään huomiotta.",
+      "Avaa lisätiedot, niin voit tarkastella kortin tietoja pyytämättä agentilta uutta viestiä.",
+      "Voit yhä hakea vanhoja viestejä niiden tekstin perusteella, vaikka korttien painikkeet olisivat poistuneet.",
       "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa.",
       "Kun agentti ei voi avata jotakin, koska siihen tarvitaan tili, esimerkiksi linkkiä yksityisen repositorion tiedostoon, se tarjoaa yhteyttä kortilla. Valitse sovellus ja kirjaudu sisään suoraan kortilla; vain sinä voit käyttää sitä. Jos pyyntösi tarvitsee tämän yhteyden, agentti jatkaa heti, kun yhteys toimii.",
       "Kortti ehdottaa sovelluksia, jotka Nessie on tehnyt tai tarkistanut, organisaatiosi omia sovelluksia ja sovelluksia, jotka olet jo yhdistänyt. Sovellusta, jota Nessie ei ole tarkistanut, ehdotetaan vain, kun palvelun oma tekijä julkaisee sen, ja agentti kertoo sinulle, ettei Nessie ole tarkistanut sitä.",

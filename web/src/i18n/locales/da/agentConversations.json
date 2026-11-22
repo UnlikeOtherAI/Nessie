@@ -137,7 +137,10 @@
     "title": "Kort og sikker indtastning",
     "items": [
       "Agenter bruger kort til alt, du bør beslutte eller udfylde: et mailudkast, der skal sendes, et valg mellem muligheder, en plan der skal godkendes.",
-      "Når du trykker på en knap på et kort, skriver det en almindelig besked fra dig i samtalen, så alle kan se, hvad der blev besluttet, og af hvem.",
+      "Vælg en mulighed på det hvide kort i samtalen. Nogle kort lader dig vælge flere. Når du sender dit svar, viser samtalen, hvem der svarede.",
+      "Dit valg kan få et nyt felt til at dukke op, f.eks. et lokale til et fysisk møde. Hvis du ændrer dit valg, og feltet forsvinder, ses der bort fra dit svar i det felt.",
+      "Fold detaljerne ud for at se kortets data uden at bede agenten om en ny besked.",
+      "Du kan stadig søge i teksten i ældre beskeder, selv om knapperne på kortene er væk.",
       "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen.",
       "Når en agent ikke kan åbne noget, fordi det kræver en konto, for eksempel et link til en fil i et privat repository, tilbyder den forbindelsen i et kort. Vælg appen, og log ind direkte i kortet; kun du kan bruge det. Hvis din anmodning kræver forbindelsen, fortsætter agenten, så snart den virker.",
       "Kortet foreslår apps, som Nessie har lavet eller gennemgået, din organisations egne apps og apps, du allerede har forbundet. En app, som Nessie ikke har gennemgået, foreslås kun, når tjenestens egen udvikler udgiver den, og agenten fortæller dig, at Nessie ikke har gennemgået den.",
