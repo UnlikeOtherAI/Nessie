@@ -1,7 +1,8 @@
-import { lazy, Suspense, useMemo, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  chartIntervalLabel, createChatSurface, readChatComponents, readInvestigation, readReferenceList, type ChatComponentName,
+  chartIntervalLabel, readInvestigation, readReferenceList, readVoiceCallRecord,
+  resolveMessageChatComponents, type ChatComponentName,
 } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
@@ -21,7 +22,7 @@ import { ApprovalGate } from './ApprovalGate'
 import { RunStopContinue } from './RunStopContinue'
 import { RunRestart } from './RunRestart'
 import { TodoProgressCard } from './TodoProgressCard'
-import { VoiceCallMessage, readVoiceCallRecord } from './VoiceCallMessage'
+import { VoiceCallMessage } from './VoiceCallMessage'
 import { WebSearchResultsCard } from './WebSearchResultsCard'
 import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
@@ -64,13 +65,11 @@ export function ChatMessageSurface({
   const { metadata, id } = message
   const { t } = useTranslation('channels')
   const tableEnabled = useCarriesTableCard(metadata)
-  const components = useMemo(() => {
-    const wire: unknown = message.chatSurface === undefined
-      ? createChatSurface(id, metadata, message.threadId, message.role) : message.chatSurface
-    return wire ? readChatComponents(wire, id, message.threadId) : undefined
-  }, [id, metadata, message.chatSurface, message.threadId, message.role])
+  const components = useMemo(() => resolveMessageChatComponents(
+    message.chatSurface, id, message.threadId, metadata, message.role,
+  ), [id, metadata, message.chatSurface, message.threadId, message.role])
   if (message.deletedAt || message.restricted) return null
-  if (!components) return <>{content}</>
+  if (!components?.length) return <>{content}</>
   const investigationPlace = !readOnly && !message.requiresConfirmation ? {
     messageId: id, threadId: message.threadId, rootMessageId: message.rootMessageId ?? id,
     agentId: message.agentId ?? undefined, principalUserId: message.onBehalfOfUserId ?? undefined,
@@ -134,9 +133,10 @@ export function ChatMessageSurface({
   }
   return (
     <>
-      {components.includes('MessageReference') ? draw('MessageReference') : null}
-      {components.includes('Approval') ? null : prose}
-      {components.map(name => name === 'MessageReference' ? null : (
+      {!components.includes('MessageReference') && !components.includes('Approval') ? prose : null}
+      {components.map(name => name === 'MessageReference' ? (
+        <Fragment key={name}>{draw(name)}{components.includes('Approval') ? null : prose}</Fragment>
+      ) : (
         <div className="chat-surface-part" data-theme="daylight" key={name}>{draw(name)}</div>
       ))}
     </>

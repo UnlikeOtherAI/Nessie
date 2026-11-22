@@ -377,3 +377,4 @@ export * from './internal-events/board-issue-arrived.js'
 
 export * from './billing-access.js'
 export * from './chat-surface.js'
+export * from './chat-component-refs.js'

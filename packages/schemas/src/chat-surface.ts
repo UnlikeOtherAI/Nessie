@@ -2,11 +2,25 @@ import { BASIC_CATALOG_ID, readIntegrationUiCards } from './basic-chat-surface.j
 import { z } from 'zod'
 import { AgentCardMessageMetadataSchema } from './agent-card-message-schema.js'
 import { readOutboxRequestRef } from './outbox.js'
-import { isResearchRunRefMessage } from './deep-water-message-metadata.js'
+import { DeepWaterNoticeMessageMetadataSchema, isResearchRunRefMessage } from './deep-water-message-metadata.js'
 import { readSpecialistTeamRef } from './specialist-team-ref.js'
 import { readTaskListPresentation } from './task-list-presentation.js'
 import { readReferenceList } from './reference-list.js'
-import { readInvestigation } from './message-investigation.js'
+import { readInvestigation, readMessageEmbedIds } from './message-investigation.js'
+import { AppSetupCardSchema } from './app-connection-request.js'
+import { ApprovalGateMetadataSchema } from './approval-records.js'
+import { MessageRefMetadataSchema } from './channel-decision-snapshot.js'
+import { readOutcomeJobId, readRunRestart, readRunStop, readWorkflowRunCard, TodoRefSchema } from './chat-component-refs.js'
+import { MailSurfaceDoorwayMetadataSchema } from './connected-mail.js'
+import { readConversationRef } from './conversation-ref.js'
+import { DashboardPresentationMessageMetadataSchema } from './dashboard-presentation.js'
+import { AgentHandoffDoorwayMetadataSchema } from './agent-handoff.js'
+import { GoogleCapabilityIdSchema } from './google-capability-ids.js'
+import { MicrosoftCapabilityIdSchema } from './microsoft-capability-ids.js'
+import { readTableCardRef } from './team-data/pointers.js'
+import { TicketWorkThreadEventSchema } from './ticket-work-thread.js'
+import { readVoiceCallRecord } from './voice.js'
+import { WorkflowPreviewMessageMetadataSchema } from './workflow-preview.js'
 import { readWebSearchCard } from './web-search-card.js'
 
 /** This catalog's product components read their own message and use the viewer's
@@ -76,10 +90,12 @@ export type ChatSurface = z.infer<typeof ChatSurfaceSchema>
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-function carriesComponent(name: ChatComponentName, metadata: Record<string, unknown>, role?: string): boolean {
+function carriesComponent(
+  name: typeof messageParts[keyof typeof messageParts], metadata: Record<string, unknown>, role?: string,
+): boolean {
   switch (name) {
     case 'IntegrationResults': return readIntegrationUiCards(metadata).length > 0
-    case 'DashboardWidgets': return Array.isArray(metadata.dashboardEmbeds) && metadata.dashboardEmbeds.length > 0
+    case 'DashboardWidgets': return readMessageEmbedIds(metadata).length > 0
     case 'AgentCard': return AgentCardMessageMetadataSchema.shape.agentCard.safeParse(metadata.agentCard).success
     case 'Tickets': return !!readTaskListPresentation(metadata)
     case 'RecordList': return role === 'assistant' && !!readReferenceList(metadata)
@@ -88,10 +104,46 @@ function carriesComponent(name: ChatComponentName, metadata: Record<string, unkn
     case 'SearchResults': return !!readWebSearchCard(metadata)
     case 'Research': return isResearchRunRefMessage(metadata)
     case 'Outbox': return !!readOutboxRequestRef(metadata)
-    case 'Outcome': return typeof metadata.outcomeJobId === 'string' && metadata.outcomeJobId.length > 0
-    case 'VoiceCall': return isRecord(metadata.voiceCall)
-    default: return true
+    case 'Outcome': return !!readOutcomeJobId(metadata)
+    case 'VoiceCall': return !!readVoiceCallRecord(metadata)
+    case 'MessageReference': return MessageRefMetadataSchema.safeParse(metadata.messageRef).success
+    case 'Approval': return ApprovalGateMetadataSchema.safeParse(metadata.approvalGate).success
+    case 'Dashboard': return DashboardPresentationMessageMetadataSchema.shape.dashboardPresentation.safeParse(metadata.dashboardPresentation).success
+    case 'Mail': return MailSurfaceDoorwayMetadataSchema.safeParse(metadata.mailSurfaceDoorway).success
+    case 'AppSetup': return AppSetupCardSchema.safeParse(metadata.appSetupCard).success
+    case 'ContinueRun': return !!readRunStop(metadata)
+    case 'RestartRun': return !!readRunRestart(metadata)
+    case 'Progress': return TodoRefSchema.safeParse(metadata.todoRef).success
+    case 'Handoff': return AgentHandoffDoorwayMetadataSchema.safeParse(metadata.agentHandoffDoorway).success
+    case 'Conversation': return !!readConversationRef(metadata)
+    case 'ResearchNotice': return DeepWaterNoticeMessageMetadataSchema.shape.deepWaterNotice.safeParse(metadata.deepWaterNotice).success
+    case 'Table': return !!readTableCardRef(metadata)
+    case 'WorkflowRun': return !!readWorkflowRunCard(metadata)
+    case 'WorkflowPreview': return WorkflowPreviewMessageMetadataSchema.shape.workflowPreview.safeParse(metadata.workflowPreview).success
+    case 'TicketWorkEvent': return role === 'system' && TicketWorkThreadEventSchema.safeParse(metadata.ticketWorkEvent).success
   }
+}
+
+function cardComponent(card: unknown): ChatComponentName | undefined {
+  if (!isRecord(card)) return
+  switch (card.kind) {
+    case 'comms_connect':
+    case 'email_account_connect': return cardKinds[card.kind]
+    case 'google_scope_request': return GoogleCapabilityIdSchema.safeParse(card.capabilityId).success ? 'Permissions' : undefined
+    case 'microsoft_scope_request': return MicrosoftCapabilityIdSchema.safeParse(card.capabilityId).success ? 'Permissions' : undefined
+    case 'allowed_by_rule': return typeof card.headline === 'string' ? 'RuleReceipt' : undefined
+  }
+}
+
+function messageComponents(metadata: unknown, role?: string): ChatComponentName[] {
+  if (!isRecord(metadata)) return []
+  const children: ChatComponentName[] = []
+  for (const [key, name] of entries) {
+    if (metadata[key] != null && carriesComponent(name, metadata, role)) children.push(name)
+  }
+  const card = cardComponent(metadata.card)
+  if (card) children.push(card)
+  return children
 }
 
 /** Expand the existing compact, server-authored references only at the display
@@ -99,15 +151,7 @@ function carriesComponent(name: ChatComponentName, metadata: Record<string, unkn
 export function createChatSurface(
   messageId: string, metadata: unknown, threadId: string, role?: string,
 ): ChatSurface | undefined {
-  if (!isRecord(metadata)) return
-  const children: ChatComponentName[] = []
-  for (const [key, name] of entries) {
-    if (metadata[key] != null && carriesComponent(name, metadata, role)) children.push(name)
-  }
-  const kind = isRecord(metadata.card) ? metadata.card.kind : undefined
-  if (typeof kind === 'string' && Object.hasOwn(cardKinds, kind)) {
-    children.push(cardKinds[kind as keyof typeof cardKinds])
-  }
+  const children = messageComponents(metadata, role)
   if (!children.length) return
   return {
     version: '1.0',
@@ -142,6 +186,18 @@ export function readChatComponents(
     result.push(node.component)
   }
   return result
+}
+
+/** Older servers omit the graph. A supplied graph determines the order, but
+ * each node still needs its source on the message before replacing transcript text. */
+export function resolveMessageChatComponents(
+  wire: unknown, messageId: string, threadId: string, metadata: unknown, role: string,
+): ChatComponentName[] | undefined {
+  if (wire === undefined) return messageComponents(metadata, role)
+  const ordered = readChatComponents(wire, messageId, threadId)
+  if (!ordered) return
+  const available = messageComponents(metadata, role)
+  return ordered.filter(name => available.includes(name))
 }
 
 // Published from the same component vocabulary the wire reader enforces.

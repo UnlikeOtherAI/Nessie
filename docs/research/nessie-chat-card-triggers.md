@@ -15,6 +15,22 @@ The migration retires six paths from the source audit below. Older posts keep th
 
 The allowed-by-rule receipt still has a writer. Its writer omitted two optional display fields at the audited revision.
 
+## Current catalog checks
+
+The [dispatch matrix](../../packages/schemas/src/__tests__/chat-catalog-triggers.test.ts) exercises every published component with representative message metadata. It checks sibling order, the enclosing thread and message IDs, and fallback when one contribution is unusable. System ticket events occupy a dedicated feed row. Table cards also require the viewer's Tables feature.
+
+| Display | Producer and presenter checks |
+| --- | --- |
+| Document, email and CRM lists | The [list writer](../../worker/src/run/pa-tools/reference-list.ts) posts the kind and version. The [email list test](../../admin/test/reference-list-presentation.test.tsx) opens a detail on the second page and returns to the same row. |
+| Selected search result or chart period | The [admission route](../../api/src/routes/message-investigation.ts) resolves the selected source before the person's reply can carry it. The [admission test](../../api/test/message-investigation.test.ts) checks the source thread, reply root and team. The [chart tests](../../packages/schemas/src/__tests__/message-investigation.test.ts) cover ambiguous periods and omitted columns. |
+| Approvals | The [DeepCRM gate test](../../admin/test/deep-crm-approval-gate.test.tsx) renders the role the provider requested, including the older message format. The [Clients reply test](../../admin/test/clients-email-approval-review.test.tsx) covers exact and failed reads of the frozen draft. The [mail preview test](../../admin/test/mail-send-approval-preview-ui.test.tsx) covers HTML and plain text. The [ticket publication test](../../worker/test/db/ticket-publication-approval.test.ts) exercises the worker gate. |
+| Agent cards and tickets | The [agent-card test](../../admin/test/agent-card-one-message.test.tsx) renders the proposal, answers and conditional fields. The [ticket triage test](../../admin/test/task-list-triage.test.ts) exercises saving after a stale revision and retrying a shortlist. |
+| Provider permissions and standing-rule receipts | The [Google](../../admin/e2e/google-permissions/run.mjs) and [Microsoft](../../admin/e2e/microsoft-permissions/run.mjs) journeys use provider-specific fixtures. The [receipt reader test](../../admin/test/allowed-by-rule-card.test.ts) covers optional rule and detail fields. |
+| Earlier messages, results and voice | The [mixed-message journey](../../admin/e2e/chat-surface/run.mjs) covers references, search, integration results, withdrawn access, historical markers and stale voice metadata. The [voice writer test](../../api/test/voice-transcript-durability.test.ts) covers revocation during recording. |
+| Ticket-work events | Wakes and stops come from [work records](../../packages/executor-manage/src/ticket-work-records.ts), document wakes from the [document trigger](../../worker/src/control/document-trigger-run.ts), and reminder cancellation from [agent reminders](../../packages/team-admin/src/agent-reminders.ts). The [event schema tests](../../packages/schemas/src/__tests__/ticket-work-thread.test.ts) and [feed reader](../../admin/src/components/features/ticket-work/TicketWorkEventRow.tsx) specify the admitted payload and role. |
+
+The [tool inventory regression](../../worker/src/run/tool-discovery-inventory.test.ts) covers the retired standing-policy preparation tool. The five other retired paths above are message markers or integration actions.
+
 ## Source audit before migration
 
 The tables below describe revision `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9`. **Current** in these tables means a registered tool, route or event at that revision could write the payload that a mounted renderer accepted. **Compatibility** means a saved payload still had a reader. **No writer found** means the audit found a reader or fixture but could not trace a fresh post. The audit used source only. It did not measure production usage.

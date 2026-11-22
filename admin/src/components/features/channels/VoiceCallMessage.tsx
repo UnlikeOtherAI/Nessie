@@ -97,31 +97,6 @@ const SpokenTurns = ({ body }: { body: string[] }) => {
   )
 }
 
-export type VoiceCallRecord = {
-  compacted: boolean
-  transcriptAttachmentId: string | null
-}
-
-/**
- * Reads the server-written `metadata.voiceCall`, or null when the message is
- * not a call record.
- *
- * Structural, never a reading of the text: the API writes this key itself when
- * it records a hang-up. Records written before compaction shipped carry no
- * `compacted` flag and read as the fallback shape, which is exactly what they
- * are.
- */
-export const readVoiceCallRecord = (metadata: unknown): VoiceCallRecord | null => {
-  const voiceCall = (metadata as { voiceCall?: unknown } | undefined)?.voiceCall
-  if (!voiceCall || typeof voiceCall !== 'object') return null
-  const record = voiceCall as { compacted?: unknown; transcriptAttachmentId?: unknown }
-  return {
-    compacted: record.compacted === true,
-    transcriptAttachmentId:
-      typeof record.transcriptAttachmentId === 'string' ? record.transcriptAttachmentId : null,
-  }
-}
-
 export type VoiceCallMessageProps = {
   /** True when the body is a generated compaction rather than raw turns. */
   compacted: boolean

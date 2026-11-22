@@ -47,6 +47,9 @@ export async function withChatFixture(prisma, seed, run) {
       organizationId, messageId: mixed.id, scopeType: 'channel', scopeId: source.id,
     } })
     const future = await post('A newer client can show this search.', { webSearch: search })
+    const voice = await post('Voice call · 1 minute', { voiceCall: {
+      voiceSessionId: randomUUID(), durationMs: 60000, turnCount: 0, transcriptAttachmentId: null, compacted: false,
+    } })
     const draftId = randomUUID()
     const taskId = randomUUID()
     const historical = [
@@ -64,7 +67,7 @@ export async function withChatFixture(prisma, seed, run) {
     })
     const membership = { userId: me.user.id, channelId: source.id }
     await run({
-      channel, threadId, earlier, mixed, future, historical, unavailable, draftId, taskId,
+      channel, threadId, earlier, mixed, future, voice, historical, unavailable, draftId, taskId,
       grant: () => prisma.channelMember.create({ data: membership }),
       revoke: () => prisma.channelMember.delete({ where: { channelId_userId: membership } }),
     })

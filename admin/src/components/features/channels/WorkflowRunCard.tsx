@@ -1,7 +1,7 @@
+import { readWorkflowRunCard } from '@nessie/schemas'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
-import { z } from 'zod'
 
 import { useRetryWorkflowRun } from '../../../facades/workflows/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -15,19 +15,6 @@ import { useToasts } from '../../../providers/ToastProvider'
  * offers Retry (a full re-run, which exists today) and a link to the run —
  * never Resume, which is Stage 2's partial-resume API and does not exist yet.
  */
-
-const WorkflowRunCardSchema = z.object({
-  installationId: z.string().uuid(),
-  status: z.enum(['completed', 'failed']),
-  workflowRunId: z.string().uuid(),
-})
-
-const readWorkflowRunCard = (
-  metadata: Record<string, unknown> | undefined,
-): z.infer<typeof WorkflowRunCardSchema> | null => {
-  const parsed = WorkflowRunCardSchema.safeParse(metadata?.workflowRun)
-  return parsed.success ? parsed.data : null
-}
 
 export const WorkflowRunCard = ({
   metadata,

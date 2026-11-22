@@ -1,3 +1,4 @@
+import { readOutcomeJobId } from '@nessie/schemas'
 import { GoalControls } from './GoalControls'
 import { useGoalView } from '../../../facades/outcome-jobs/goal-hooks'
 import { Link } from 'react-router-dom'
@@ -10,12 +11,6 @@ import { useConversation } from '../../../facades/threads/hooks'
 import { QueryState } from '../../shared/QueryState'
 import { SpecialistTeamDiagram } from '../../shared/SpecialistTeamDiagram'
 import { ChatCardShell } from '../../shared/ChatCardShell'
-
-export const readOutcomeJobId = (metadata: unknown): string | null => {
-  if (!metadata || typeof metadata !== 'object') return null
-  const id = (metadata as Record<string, unknown>).outcomeJobId
-  return typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id) ? id : null
-}
 
 const JobLink = ({ href, children }: { href: string | undefined; children: ReactNode }) => {
   if (!href) return <span>{children}</span>

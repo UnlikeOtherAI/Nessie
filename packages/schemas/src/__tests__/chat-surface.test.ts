@@ -6,7 +6,7 @@ import { AgentCardSpecSchema, CardPostToolInputSchema, agentCardFieldIsVisible }
 const id = '24ba74b6-104b-4a8e-a74b-b5739e64e3c5'
 const thread = '30728d9c-6641-42ef-9c4f-6f968dec5479'
 const metadata = { taskListPresentation: { schemaVersion: 1, taskIds: [id] },
-  agentCard: { cardId: id, schemaVersion: 1 }, runStop: { runId: id }, arbitrary: 'private text' }
+  agentCard: { cardId: id, schemaVersion: 1 }, runStop: { runId: id, checkpointId: id, continuable: true, stopReason: 'wound_down' }, arbitrary: 'private text' }
 
 test('the wire exposes source references and ordered components for the projected message', () => {
   const surface = createChatSurface(id, metadata, thread)!
