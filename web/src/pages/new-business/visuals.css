@@ -1,0 +1,435 @@
+/* The new-business page's pictures and charts (pages/new-business/*.tsx): the
+   drawing under the title, who gets followed, the five steps as a funnel, the
+   three weeks before the meeting and the example markets' pictures.
+   Blue is the agents' work, green the result a salesperson receives, orange
+   the buyer's side of the conversation; each also has an icon, a lane or a
+   label, so no colour is read alone. */
+
+/* Under the title: many buyers watched, one meeting won. */
+.n-nb-hero-art {
+  display: block;
+  width: 100%;
+  max-width: 1040px;
+  height: auto;
+  margin: 44px auto 0;
+}
+
+/* Who gets followed: the same market twice, one dot per buyer. */
+.n-nb-coverage {
+  margin: 48px 0 0;
+}
+
+.n-nb-coverage-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.n-nb-coverage-panel {
+  padding: 24px 24px 26px;
+  border: 1px solid var(--n-line);
+  border-radius: 16px;
+}
+
+.n-nb-coverage-agents {
+  border-color: transparent;
+  background: var(--n-foam);
+}
+
+.n-nb-coverage-panel h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.n-nb-coverage-panel p {
+  margin-top: 4px;
+  color: var(--n-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.n-nb-dots {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 22px;
+}
+
+.n-nb-dot-on {
+  fill: var(--n-sea);
+}
+
+.n-nb-dot-off {
+  fill: #d5deea;
+}
+
+.n-nb-coverage figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: center;
+  margin-top: 14px;
+  color: var(--n-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.n-nb-key {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--n-text);
+  font-weight: 600;
+}
+
+.n-nb-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.n-nb-swatch-on {
+  background: var(--n-sea);
+}
+
+.n-nb-swatch-off {
+  background: #d5deea;
+}
+
+.n-nb-coverage-note {
+  margin-inline-start: auto;
+}
+
+/* The five steps as one funnel: each band is a slice of the same shape, as
+   tall as its step's words, with the site's 2px white gap between slices. */
+.n-nb-funnel {
+  margin: 56px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-nb-funnel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: 48px;
+}
+
+.n-nb-funnel-band {
+  --n-nb-band-top: var(--n-nb-top);
+  --n-nb-band-bottom: var(--n-nb-bottom);
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+  background: #8db5f7;
+  color: var(--n-ink);
+  font-size: 22px;
+  font-weight: 700;
+  clip-path: polygon(
+    calc(50% - var(--n-nb-band-top) / 2) 0,
+    calc(50% + var(--n-nb-band-top) / 2) 0,
+    calc(50% + var(--n-nb-band-bottom) / 2) 100%,
+    calc(50% - var(--n-nb-band-bottom) / 2) 100%
+  );
+}
+
+.n-nb-funnel-row:first-child .n-nb-funnel-band {
+  margin-top: 0;
+}
+
+/* One blue, light to dark, as the market narrows; the last band is the meeting. */
+.n-nb-funnel-row:nth-child(2) .n-nb-funnel-band {
+  background: #5b95f7;
+}
+
+.n-nb-funnel-row:nth-child(3) .n-nb-funnel-band {
+  background: #2c79f8;
+  color: #fff;
+}
+
+.n-nb-funnel-row:nth-child(4) .n-nb-funnel-band {
+  background: #0257d4;
+  color: #fff;
+}
+
+.n-nb-funnel-row:nth-child(5) .n-nb-funnel-band {
+  background: #12a876;
+}
+
+.n-nb-funnel-text {
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--n-line);
+}
+
+.n-nb-funnel-row:last-child .n-nb-funnel-text {
+  border-bottom: 0;
+}
+
+p.n-nb-stage {
+  color: var(--n-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.n-nb-funnel-text h3 {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.n-nb-funnel-text p:last-child {
+  margin-top: 6px;
+  color: var(--n-muted);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* The three weeks before the meeting: the agent's lane above, the buyer's below. */
+.n-nb-timeline {
+  grid-column: 1 / -1;
+}
+
+.n-nb-lanes {
+  padding: 18px 20px 6px;
+}
+
+.n-nb-lane {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.n-nb-lane-name {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.n-nb-lane-track {
+  position: relative;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-nb-lane-track::before {
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--n-line);
+  content: '';
+}
+
+.n-nb-event {
+  --n-nb-kind: var(--n-sea);
+  position: absolute;
+  top: 50%;
+  margin-top: -15px;
+  margin-inline-start: -15px;
+}
+
+.n-nb-event > span,
+.n-nb-legend-mark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--n-nb-kind);
+  color: #fff;
+}
+
+.n-nb-event > span {
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 2px #fff;
+  font-size: 13px;
+}
+
+.n-nb-event-email,
+.n-nb-event-text {
+  --n-nb-kind: var(--n-sea);
+}
+
+.n-nb-event-reply {
+  --n-nb-kind: #d97706;
+}
+
+.n-nb-event-meeting {
+  --n-nb-kind: #12a876;
+}
+
+/* The week marks sit under the lanes' line, not under their names. */
+.n-nb-weeks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 4px;
+  padding-inline-start: 166px;
+  color: var(--n-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.n-nb-weeks span {
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--n-line);
+}
+
+.n-nb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 14px 0 0;
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--n-line);
+  font-size: 14px;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.n-nb-legend li {
+  --n-nb-kind: var(--n-sea);
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.n-nb-legend .n-nb-event-reply {
+  --n-nb-kind: #d97706;
+}
+
+.n-nb-legend .n-nb-event-meeting {
+  --n-nb-kind: #12a876;
+}
+
+.n-nb-legend-mark {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
+/* The example markets: each card opens with its picture, edge to edge. */
+.n-nb-case-art {
+  display: block;
+  width: calc(100% + 48px);
+  max-width: none;
+  height: auto;
+  margin: -24px -24px 0;
+  border-radius: 15px 15px 0 0;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .n-nb-funnel-row {
+    grid-template-columns: 120px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  /* A narrow column keeps the funnel's shape but not its full taper, or the last band would not hold its number. */
+  .n-nb-funnel-band {
+    --n-nb-band-top: calc(40% + var(--n-nb-top) * 0.6);
+    --n-nb-band-bottom: calc(40% + var(--n-nb-bottom) * 0.6);
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .n-nb-coverage {
+    margin-top: 32px;
+  }
+
+  .n-nb-coverage-panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .n-nb-coverage-panel {
+    padding: 18px;
+  }
+
+  .n-nb-coverage-panel h3 {
+    font-size: 18px;
+  }
+
+  .n-nb-coverage-note {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+
+  .n-nb-funnel {
+    margin-top: 36px;
+  }
+
+  .n-nb-funnel-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .n-nb-funnel-band {
+    font-size: 16px;
+  }
+
+  .n-nb-funnel-text {
+    padding: 16px 0 18px;
+  }
+
+  .n-nb-funnel-text h3 {
+    font-size: 18px;
+  }
+
+  .n-nb-funnel-text p:last-child {
+    font-size: 15.5px;
+  }
+
+  /* On a phone the lane's name sits over its line. */
+  .n-nb-lanes {
+    padding: 14px 16px 4px;
+  }
+
+  .n-nb-lane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .n-nb-lane-name {
+    font-size: 13px;
+  }
+
+  .n-nb-lane-track {
+    margin-inline: 4px;
+  }
+
+  .n-nb-event {
+    margin-top: -12px;
+    margin-inline-start: -12px;
+  }
+
+  .n-nb-event > span {
+    width: 24px;
+    height: 24px;
+    font-size: 10.5px;
+  }
+
+  .n-nb-weeks {
+    padding-inline: 4px;
+  }
+
+  .n-nb-legend {
+    padding: 12px 16px 16px;
+    font-size: 13.5px;
+  }
+
+  .n-nb-case-art {
+    width: calc(100% + 36px);
+    margin: -18px -18px 0;
+    aspect-ratio: 2 / 1;
+  }
+}

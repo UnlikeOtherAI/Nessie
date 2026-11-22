@@ -12,6 +12,19 @@
     "kicker": "Hvorfor det fungerer",
     "title": "Det ingen salgsteam har tid til.",
     "text": "En god selger kan følge noen titalls kjøpere ordentlig. Agentene våre følger dem alle, hver dag, og glemmer aldri å svare.",
+    "chart": {
+      "person": {
+        "title": "Én selger",
+        "text": "Noen titalls kjøpere, fulgt ordentlig"
+      },
+      "agents": {
+        "title": "Agentene våre",
+        "text": "Hver kjøper, hver dag"
+      },
+      "followed": "Fulgt opp",
+      "missed": "Ikke fulgt opp",
+      "note": "Hver prikk er én kjøper i markedet ditt."
+    },
     "points": {
       "tenders": {
         "title": "Hvert anbud, samme dag det publiseres",
@@ -33,22 +46,27 @@
     "text": "En agent er en AI-selger med egen e-postadresse og eget telefonnummer. Vi setter opp agentene og driver dem sammen med salgsteamet ditt.",
     "steps": [
       {
+        "stage": "Hele markedet ditt",
         "title": "Du navngir markedet",
         "text": "Fortell oss hva du selger og hvem som kjøper det. Sammen velger vi land, kjøpere og anbudsportaler vi skal følge."
       },
       {
+        "stage": "Alt nytt, hver dag",
         "title": "Agentene følger med",
         "text": "Hver dag leser de nye anbud, henvendelser og nyheter fra hver kjøper på listen din."
       },
       {
+        "stage": "Mulighetene som passer",
         "title": "De finner veien inn",
         "text": "For hver mulighet finner de ut hvem som bestemmer, hva som er kjøpt før, og hvilken tilnærming som mest sannsynlig gir svar."
       },
       {
+        "stage": "Kjøpere i samtale",
         "title": "De tar kontakt",
         "text": "På e-post, SMS og sosiale medier, med en åpningsmelding du har godkjent. Hvert svar besvares, og når ingen svarer, skriver agenten igjen."
       },
       {
+        "stage": "Et møte i kalenderen din",
         "title": "Du får møtet",
         "text": "Når en kjøper er klar til å snakke, avtaler agenten møtet med selgeren din og skriver briefingen."
       }
@@ -103,6 +121,21 @@
         }
       ],
       "source": "Skrevet av agenten ut fra hele samtalen og egen research."
+    },
+    "timeline": {
+      "title": "Slik ble leadet varmt",
+      "span": "Tre uker",
+      "weeks": [
+        "Uke 1",
+        "Uke 2",
+        "Uke 3"
+      ],
+      "legend": {
+        "email": "E-post fra agenten",
+        "text": "SMS fra agenten",
+        "reply": "Svar fra kjøperen",
+        "meeting": "Møtet er booket"
+      }
     },
     "after": "Selgeren din tar den delen bare et menneske kan ta: møtet."
   },

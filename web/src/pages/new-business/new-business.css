@@ -155,63 +155,6 @@
   font-weight: 700;
 }
 
-/* Five steps on one line; each number is joined to the next. */
-.n-nb-steps {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  margin: 56px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.n-nb-step {
-  position: relative;
-}
-
-.n-nb-step:not(:last-child)::after {
-  position: absolute;
-  top: 20px;
-  inset-inline-start: 52px;
-  width: calc(100% - 36px);
-  height: 3px;
-  border-radius: 2px;
-  background: #cfe0f7;
-  content: '';
-}
-
-.n-nb-step-num {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--n-ink);
-  color: #fff;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-/* The last step is the result. */
-.n-nb-step:last-child .n-nb-step-num {
-  background: #22a55a;
-}
-
-.n-nb-step h3 {
-  margin-top: 18px;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.n-nb-step p {
-  margin-top: 8px;
-  color: var(--n-muted);
-  font-size: 15px;
-  line-height: 1.55;
-}
-
 /* How the agents reach people; the dashed chips are not delivered yet and
    are labelled once, as a group. */
 .n-nb-channels {
@@ -518,38 +461,10 @@
   }
 }
 
-/* On a narrow screen the steps run down the page, numbers on one side. */
 @media (max-width: 900px) {
   .n-nb-points,
   .n-nb-handover-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .n-nb-steps {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    margin-top: 40px;
-  }
-
-  .n-nb-step {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    column-gap: 16px;
-  }
-
-  .n-nb-step-num {
-    grid-row: span 2;
-  }
-
-  .n-nb-step h3 {
-    margin-top: 9px;
-  }
-
-  .n-nb-step:not(:last-child)::after {
-    top: 52px;
-    inset-inline-start: 20px;
-    width: 3px;
-    height: calc(100% - 36px);
   }
 }
 
@@ -574,8 +489,7 @@
   }
 
   /* A phone reads a list: the icon beside the title, the sentence under both. */
-  .n-nb-point,
-  .n-nb-case:not(.n-nb-case-yours) {
+  .n-nb-point {
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr);
     gap: 10px 12px;
@@ -583,27 +497,28 @@
     padding: 18px;
   }
 
-  .n-nb-point .n-nb-icon,
-  .n-nb-case .n-nb-icon {
+  .n-nb-point .n-nb-icon {
     width: 36px;
     height: 36px;
     border-radius: 10px;
     font-size: 15px;
   }
 
-  .n-nb-point h3,
-  .n-nb-case h3 {
+  .n-nb-point h3 {
     margin-top: 0;
     font-size: 18px;
   }
 
-  .n-nb-point p,
-  .n-nb-case p {
+  .n-nb-case h3 {
+    font-size: 18px;
+  }
+
+  .n-nb-point p {
     grid-column: 1 / -1;
     margin-top: 0;
   }
 
-  .n-nb-case-yours {
+  .n-nb-case {
     padding: 18px;
   }
 

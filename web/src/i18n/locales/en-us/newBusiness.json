@@ -12,6 +12,19 @@
     "kicker": "Why it works",
     "title": "What no sales team has the hours for.",
     "text": "A good salesperson can follow a few dozen buyers properly. Our agents follow all of them, every day, and never forget to write back.",
+    "chart": {
+      "person": {
+        "title": "One salesperson",
+        "text": "A few dozen buyers, followed properly"
+      },
+      "agents": {
+        "title": "Our agents",
+        "text": "Every buyer, every day"
+      },
+      "followed": "Followed",
+      "missed": "Not followed",
+      "note": "Each dot is one buyer in your market."
+    },
     "points": {
       "tenders": {
         "title": "Every tender, the day it opens",
@@ -33,22 +46,27 @@
     "text": "An agent is an AI salesperson with its own email address and phone number. We set the agents up and run them with your sales team.",
     "steps": [
       {
+        "stage": "Your whole market",
         "title": "You name the market",
         "text": "Tell us what you sell and who buys it. Together we choose the countries, the buyers and the tender portals to watch."
       },
       {
+        "stage": "Everything new, every day",
         "title": "The agents watch it",
         "text": "Every day they read the new tenders, the inquiries and the news from every buyer on your list."
       },
       {
+        "stage": "The opportunities that fit",
         "title": "They find the way in",
         "text": "For each opportunity they work out who decides, what was bought before, and the approach most likely to get an answer."
       },
       {
+        "stage": "Buyers in conversation",
         "title": "They make contact",
         "text": "By email, text message and social media, opening with a message you approved. Every reply is answered and every silence followed up."
       },
       {
+        "stage": "A meeting on your calendar",
         "title": "You get the meeting",
         "text": "When a buyer is ready to talk, the agent books the meeting with your salesperson and writes the brief."
       }
@@ -103,6 +121,21 @@
         }
       ],
       "source": "Written by the agent from the whole conversation and its own research."
+    },
+    "timeline": {
+      "title": "How the lead got warm",
+      "span": "Three weeks",
+      "weeks": [
+        "Week 1",
+        "Week 2",
+        "Week 3"
+      ],
+      "legend": {
+        "email": "Email from the agent",
+        "text": "Text from the agent",
+        "reply": "Reply from the buyer",
+        "meeting": "Meeting booked"
+      }
     },
     "after": "Your salesperson does the part only a person can do: the meeting."
   },

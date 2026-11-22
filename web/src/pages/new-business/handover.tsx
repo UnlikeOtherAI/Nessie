@@ -6,10 +6,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ReactNode } from 'react'
 
 import { useCopy } from '../../i18n/catalog'
-
-const agent = 'Scout'
-const person = { initials: 'PS', name: 'Priya Shah' }
-const company = 'Northway Group'
+import { agent, company, person } from './example'
+import { Timeline } from './timeline'
 
 const Message = ({ children, from, role, time }: {
   children: ReactNode
@@ -78,6 +76,8 @@ export const Handover = () => {
         </dl>
         <p className="n-nb-brief-source">{brief.source}</p>
       </figure>
+
+      <Timeline />
     </div>
   )
 }
