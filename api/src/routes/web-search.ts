@@ -1,10 +1,30 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import { checkBudget, WebSearchError } from '@nessie/runtime'
-import { WebSearchRequestSchema, type AuthorizedActionContext, type WebSearchRequest } from '@nessie/schemas'
+import { readWebSearchCard, WebSearchRequestSchema, type AuthorizedActionContext, type WebSearchRequest } from '@nessie/schemas'
+import { findInvestigationSource } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
+import { findThreadForUser } from '../services/message-read-state.js'
+import { issueSearchPageReceipts, mayFetchSearchPage, searchPageBinding } from '../services/search-page-receipt.js'
 import { isWebSearchConfigured, searchWebForPerson } from '../services/web-search.js'
 import type { RouteDeps } from './types.js'
+
+const authorizeCardPage = async (deps: RouteDeps, viewer: AuthorizedActionContext, request: WebSearchRequest,
+  source: NonNullable<WebSearchRequest['source']>) => {
+  const { actor, tenant, actionContext } = viewer
+  if (!tenant.teamId || actor.actorType !== 'user') return null
+  const thread = await findThreadForUser(deps.prisma, source.threadId, actor.actorId, tenant.organizationId,
+    tenant.teamId, actionContext.uoaIdentity, actionContext.uoaTeamRoles, viewer)
+  if (!thread) return null
+  const location = { channelId: thread.channel.id, threadId: source.threadId, messageId: source.messageId }
+  const message = await findInvestigationSource(deps.prisma, {
+    ...location, organizationId: tenant.organizationId, teamId: tenant.teamId,
+  })
+  const posted = message?.role === 'assistant' && readWebSearchCard(message.metadata)
+  if (!posted) return null
+  const binding = searchPageBinding(viewer, location, posted)
+  return mayFetchSearchPage(deps.authSecret, binding, posted, request) ? binding : null
+}
 
 /**
  * `POST /api/web-search` — the one door a *person* searches the web through.
@@ -25,12 +45,20 @@ export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): 
     const body = parseInput(WebSearchRequestSchema, request.body, reply)
     if (!body) return reply
 
-    const card = await readSearchPage(deps, actorContext, body, request.id, reply)
-    return card ? reply.send(card) : reply
+    const { source, ...search } = body
+    const binding = source && await authorizeCardPage(deps, actorContext, body, source)
+    if (source && !binding) {
+      sendApiError(reply, 409, 'EVIDENCE_UNAVAILABLE', 'This evidence is no longer available in this conversation.')
+      return reply
+    }
+
+    const card = await readSearchPage(deps, actorContext, search, request.id, reply)
+    if (!card) return reply
+    return reply.send(binding ? { ...card, pageReceipts: issueSearchPageReceipts(deps.authSecret, binding, card) } : card)
   })
 }
 
-export const readSearchPage = async (
+const readSearchPage = async (
   { ledgerIdentity, prisma }: Pick<RouteDeps, 'ledgerIdentity' | 'prisma'>, actorContext: AuthorizedActionContext,
   body: WebSearchRequest, requestId: string, reply: FastifyReply,
 ) => {

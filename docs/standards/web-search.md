@@ -102,11 +102,14 @@ agent's call. That route:
   costs money is still a cost — and answers `402 BUDGET_EXCEEDED` when blocked;
 - answers `503 WEB_SEARCH_UNCONFIGURED` on a deployment with no Ledger, because
   a pager that silently 500s is worse than one that says why;
-- returns exactly the same `WebSearchCard` the tool posts, so a page fetched by
-  a click and a page fetched by an agent are the same object.
+- returns the same result fields as the posted card. When the request includes
+  a source thread and message, it verifies access and issues 15-minute receipts
+  for each result and each available pager or related-search destination.
 
-Each page is cached in the browser under its own key (`webSearchKeys.page`), so
-paging back to a page already read is free rather than a second metered search.
+The browser caches pages by source card, query, page and count. Asking about a
+paged result sends its row and receipt. The message route checks current source
+access, the posted card, viewer, organisation, team, query, page and signed row
+before storing the selected evidence. Asking makes no further Ledger request.
 
 ## Files
 

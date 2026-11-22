@@ -187,7 +187,7 @@ export const registerCreateThreadMessageRoute = (
     const selection = body.investigation
     const admitEvidence = selection ? () => admitInvestigation(deps, actorContext, {
       selection, channelId: thread.channel.id, threadId: thread.id,
-      rootMessageId: body.rootMessageId, requestId: request.id,
+      rootMessageId: body.rootMessageId, pagedEvidence: body.pagedEvidence,
     }, reply) : undefined
 
     let result
@@ -256,7 +256,9 @@ export const registerCreateThreadMessageRoute = (
         return reply
       }
       const originalMetadata = result.message.metadata
-      if (JSON.stringify(readInvestigation(originalMetadata)?.selection) !== JSON.stringify(body.investigation)) {
+      const originalEvidence = readInvestigation(originalMetadata)
+      if (JSON.stringify(originalEvidence?.selection) !== JSON.stringify(body.investigation)
+        || (body.pagedEvidence && JSON.stringify(originalEvidence?.pagedResult) !== JSON.stringify(body.pagedEvidence.result))) {
         sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send refers to different evidence.')
         return reply
       }

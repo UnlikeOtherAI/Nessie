@@ -28,7 +28,7 @@ test('admission binds the URL to its posted page, source thread, reply root and 
       const actor = { tenant: { organizationId: 'org', teamId } } as AuthorizedActionContext
       return await admitInvestigation(deps, actor, {
         selection: InvestigationSelectionSchema.parse(request.body), threadId: 'thread', channelId: 'room',
-        rootMessageId, requestId: request.id,
+        rootMessageId,
       }, reply)
     } catch (error) {
       if (error instanceof InvestigationRefused) return reply

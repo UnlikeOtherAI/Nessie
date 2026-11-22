@@ -121,26 +121,33 @@ export const WebSearchResultsCard = ({
   const posted = readWebSearchCard(metadata)
   // The query can move off the posted one when a related search is followed,
   // so both halves of "which search am I looking at" are held together.
-  const [view, setView] = useState<{ page: number; query: string } | null>(null)
+  const [view, setView] = useState<{ page: number; query: string; navigationReceipt?: string } | null>(null)
 
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null)
-  const changePage = (next: { page: number; query: string }) => {
-    setSelectedUrl(null)
-    setView(next)
-  }
-
   const isPosted =
     posted !== null
     && (projectedReceipt || view === null || (view.page === posted.page && view.query === posted.query))
   const fetched = useWebSearchPage(
-    posted && !isPosted && view ? { count: posted.count, page: view.page, query: view.query } : null,
+    posted && !isPosted && view ? {
+      count: posted.count, page: view.page, query: view.query,
+      ...(place && { source: {
+        threadId: place.threadId, messageId: place.messageId,
+        ...(view.navigationReceipt && { navigationReceipt: view.navigationReceipt }),
+      } }),
+    } : null,
   )
 
   if (!posted) return null
-  const card = isPosted ? posted : fetched.isPlaceholderData || fetched.isError ? null : fetched.data ?? null
+  const fetchedPage = isPosted || fetched.isPlaceholderData || fetched.isError ? undefined : fetched.data
+  const card = isPosted ? posted : fetchedPage
+  const changePage = (next: { page: number; query: string }) => {
+    const navigation = fetchedPage?.pageReceipts?.navigation.find(item => item.page === next.page && item.query === next.query)
+    setSelectedUrl(null)
+    setView({ ...next, navigationReceipt: navigation?.receipt })
+  }
   const page = isPosted ? posted.page : view?.page ?? posted.page
   const query = isPosted ? posted.query : view?.query ?? posted.query
-  const canGoBack = page > 1
+  const canGoBack = !!card && page > 1
   const canGoOn = (card?.hasMore ?? false) && page < WEB_SEARCH_CARD_MAX_PAGE
 
   return (
@@ -158,18 +165,23 @@ export const WebSearchResultsCard = ({
           <AnswerPanel card={card} />
           {card.results.length > 0 ? (
             <ul className="flex list-none flex-col gap-3 p-0">
-              {card.results.map((result) => (
-                <ResultRow key={result.url} result={result}>
-                  {place && <button className={pagerButtonClass} type="button" aria-expanded={selectedUrl === result.url}
-                    aria-label={t('child.investigate.aboutTitle', { title: result.title })}
-                    onClick={() => setSelectedUrl(selectedUrl === result.url ? null : result.url)}>
-                    {t('child.investigate.about')}
-                  </button>}
-                  {place && selectedUrl === result.url && <EvidenceQuestion key={result.url} place={place} selection={{
-                    kind: 'search', messageId: place.messageId, url: result.url, query: card.query, page: card.page,
-                  }} />}
-                </ResultRow>
-              ))}
+              {card.results.map((result, index) => {
+                const receipt = fetchedPage?.pageReceipts?.results[index]
+                const canAsk = isPosted || Boolean(receipt)
+                return (
+                  <ResultRow key={result.url} result={result}>
+                    {place && canAsk && <button className={pagerButtonClass} type="button" aria-expanded={selectedUrl === result.url}
+                      aria-label={t('child.investigate.aboutTitle', { title: result.title })}
+                      onClick={() => setSelectedUrl(selectedUrl === result.url ? null : result.url)}>
+                      {t('child.investigate.about')}
+                    </button>}
+                    {place && canAsk && selectedUrl === result.url && <EvidenceQuestion place={place}
+                      pagedEvidence={receipt ? { result, receipt } : undefined} selection={{
+                        kind: 'search', messageId: place.messageId, url: result.url, query: card.query, page: card.page,
+                      }} />}
+                  </ResultRow>
+                )
+              })}
             </ul>
           ) : (
             <p className="text-xs text-[color:var(--tx2)]">{t('child.webSearch.searchNoResults')}</p>
@@ -192,7 +204,10 @@ export const WebSearchResultsCard = ({
         </>
       ) : fetched.isError ? (
         <p className="text-xs text-[color:var(--danger)]">
-          {t('child.webSearch.pageLoadError', { page: posted.page })}
+          {t('child.webSearch.pageLoadError', { page: posted.page })}{' '}
+          <button type="button" className={pagerButtonClass} onClick={() => changePage({ page: posted.page, query: posted.query })}>
+            {posted.query} · {t('child.webSearch.pageNumber', { page: posted.page })}
+          </button>
         </p>
       ) : (
         <p className="text-xs text-[color:var(--tx2)]">{t('child.webSearch.searching')}</p>
