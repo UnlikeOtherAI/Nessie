@@ -113,6 +113,13 @@ are named `nessie_<surface>_<verb>`:
   `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
   `nessie_doc_publish`, which asks you to approve publishing. A document
   created without naming a space goes to your own My Docs.
+- **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
+  state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
+  you have permission. Organisation owners and admins can use
+  `nessie_doc_public_link_list` for the selected team and
+  `nessie_doc_public_links_policy_get` / `nessie_doc_public_links_policy_set`
+  for the organisation or team policy. Create a link from the document's
+  **Share** dialog or by sending a prepared email in **Clients › Outbox**.
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
 - **Clients:** `nessie_clients_conversation_list` → `nessie_clients_conversation_get`,
   then notes, claiming, assigning and closing conversations; contacts and

@@ -57,6 +57,8 @@ export type McpToolContext = {
    * signing material.
    */
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaOrgRequestDeps['assuranceResolver']
+  auditRequest?: { ipAddress: string; userAgent?: string | undefined }
   /** Same admitted gateway as the session routes. Absent until that owner is integrated. */
   codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway
   encryptionKeyRing: EncryptionKeyRingInput
