@@ -25,6 +25,7 @@ import { clientsSendTools } from './tools/clients-send.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
+import { clientsWebsiteChatTools } from './tools/clients-website-chat.js'
 import { clientsServiceTools } from './tools/clients-services.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
@@ -89,6 +90,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsOutreachTools(),
   ...clientsOutboxTools(),
   ...clientsTemplateTools(),
+  ...clientsWebsiteChatTools(),
   ...clientsServiceTools(),
   ...sitePageTools(),
   ...agentTools(),
