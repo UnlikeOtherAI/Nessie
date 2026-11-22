@@ -120,6 +120,14 @@
           "text": "Savo pristatymo rodiklius ir du klientus, kuriems ji galėtų paskambinti."
         }
       ],
+      "contact": "Kontaktai",
+      "files": {
+        "title": "Paruošta jums",
+        "spec": "Jų specifikacija kitų metų užsakymui",
+        "quote": "Kainos pasiūlymo juodraštis jūsų peržiūrai",
+        "thread": "Visas pokalbis iki šiol",
+        "invite": "Kalendoriaus kvietimas"
+      },
       "source": "Parašė agentas pagal visą pokalbį ir savo atliktą tyrimą."
     },
     "timeline": {

@@ -120,6 +120,14 @@
           "text": "Din leveranshistorik och två kunder som hon kan ringa."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Klart åt dig",
+        "spec": "Deras specifikation för nästa års order",
+        "quote": "Prisutkast för dig att granska",
+        "thread": "Hela konversationen hittills",
+        "invite": "Kalenderinbjudan"
+      },
       "source": "Skrivet av agenten utifrån hela konversationen och dess egen research."
     },
     "timeline": {

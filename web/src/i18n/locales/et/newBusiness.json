@@ -120,6 +120,14 @@
           "text": "Oma tarnenäitajad ja kaks klienti, kellele ta saab helistada."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Valmis sulle",
+        "spec": "Nende spetsifikatsioon järgmise aasta tellimusele",
+        "quote": "Pakkumise mustand sinu kontrollida",
+        "thread": "Kogu seni peetud vestlus",
+        "invite": "Kalendrikutse"
+      },
       "source": "Agendi kirjutatud kogu vestluse ja tema enda uuringu põhjal."
     },
     "timeline": {

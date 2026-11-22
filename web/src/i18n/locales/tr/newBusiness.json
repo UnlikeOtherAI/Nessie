@@ -120,6 +120,14 @@
           "text": "Teslimat sicilinizi ve arayabileceği iki müşterinizi."
         }
       ],
+      "contact": "İletişim",
+      "files": {
+        "title": "Sizin için hazır",
+        "spec": "Gelecek yılın siparişi için şartnameleri",
+        "quote": "Kontrol etmeniz için fiyat taslağı",
+        "thread": "Şimdiye kadarki tüm yazışma",
+        "invite": "Takvim daveti"
+      },
       "source": "Ajan, tüm yazışmaya ve kendi araştırmasına dayanarak yazdı."
     },
     "timeline": {

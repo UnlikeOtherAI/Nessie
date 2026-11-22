@@ -120,6 +120,14 @@
           "text": "El teu historial de lliuraments i dos clients als quals pot trucar."
         }
       ],
+      "contact": "Contacte",
+      "files": {
+        "title": "A punt per a tu",
+        "spec": "La seva especificació per a la comanda de l’any vinent",
+        "quote": "Esborrany de pressupost perquè el revisis",
+        "thread": "Tota la conversa fins ara",
+        "invite": "Invitació al calendari"
+      },
       "source": "Redactat per l’agent a partir de tota la conversa i de la seva pròpia recerca."
     },
     "timeline": {

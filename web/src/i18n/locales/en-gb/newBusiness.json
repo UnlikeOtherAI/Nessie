@@ -120,6 +120,14 @@
           "text": "Your delivery record and two customers she can call."
         }
       ],
+      "contact": "Contact",
+      "files": {
+        "title": "Ready for you",
+        "spec": "Their specification for next year’s order",
+        "quote": "Draft quote, ready for you to check",
+        "thread": "The whole conversation so far",
+        "invite": "Calendar invitation"
+      },
       "source": "Written by the agent from the whole conversation and its own research."
     },
     "timeline": {

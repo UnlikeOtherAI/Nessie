@@ -15,7 +15,7 @@ import '../src/pages/registry'
 import { linkTags } from '../src/i18n/link-tags'
 import { Rich } from '../src/i18n/rich'
 import { NewBusinessPage } from '../src/pages/new-business'
-import { conversation } from '../src/pages/new-business/example'
+import { briefFiles, buyer, conversation } from '../src/pages/new-business/example'
 import { englishCopy } from './support/catalogs'
 
 const render = (page: ReactNode): string => renderToStaticMarkup(<MemoryRouter>{page}</MemoryRouter>)
@@ -97,4 +97,18 @@ test('the three weeks on the timeline are the three weeks the brief sums up', ()
   assert.ok(conversation.every(({ day }) => day >= 1 && day <= 21), 'every day falls inside the three weeks')
   const html = render(<NewBusinessPage />)
   assert.equal(count(html, 'class="n-nb-event '), conversation.length)
+})
+
+test('the brief hands over a meeting that is ready: how to reach the buyer and the files to open', () => {
+  const html = render(<NewBusinessPage />)
+  const brief = html.slice(html.indexOf('class="n-nb-brief"'), html.indexOf('class="n-nb-brief-source"'))
+  assert.ok(brief.includes(`<dt>${copy.handover.brief.contact}</dt>`))
+  assert.ok(brief.includes(buyer.email) && brief.includes(buyer.phone))
+  // Example details only: a reserved domain and the UK range kept for drama.
+  assert.match(buyer.email, /@[\w.-]+\.example$/)
+  assert.match(buyer.phone.replace(/\s/g, ''), /^\+447700900\d{3}$/)
+  assert.equal(count(brief, 'class="n-nb-file"'), briefFiles.length)
+  for (const { key } of briefFiles) assert.ok(brief.includes(copy.handover.brief.files[key]), key)
+  // Drawn as files, not links: an example has nothing to download.
+  assert.ok(!brief.includes('<a '), 'the brief links somewhere')
 })
