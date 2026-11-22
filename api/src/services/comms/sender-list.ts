@@ -52,9 +52,10 @@ const after = (row: SenderListGroup, cursor: CommsConversationCursor): boolean =
   return difference > 0 || difference === 0 && row.id.localeCompare(cursor.id) * direction > 0
 }
 export const loadCommsSenderList = async (
-  prisma: PrismaClient, where: Prisma.CommsConversationWhereInput, sort: CommsConversationSort, cursor?: string,
+  prisma: PrismaClient, where: Prisma.CommsConversationWhereInput,
+    sort: CommsConversationSort, cursor?: string, binding?: string,
 ) => {
-  const parsed = cursor ? decodeCommsConversationCursor(cursor, sort) : null
+  const parsed = cursor ? decodeCommsConversationCursor(cursor, sort, binding) : null
   // Validate with the shared cursor contract; its id is the projection identity.
   if (cursor && !parsed) throw new Error('INVALID_SENDER_CURSOR')
   const rows = await prisma.commsConversation.findMany({ where, select: {
@@ -67,5 +68,5 @@ export const loadCommsSenderList = async (
   const page = groups.slice(0, 50)
   const last = page.at(-1)
   return { groups: page,
-    ...(groups.length > 50 && last ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}) }
+    ...(groups.length > 50 && last ? { nextCursor: encodeCommsConversationCursor(sort, last, binding) } : {}) }
 }

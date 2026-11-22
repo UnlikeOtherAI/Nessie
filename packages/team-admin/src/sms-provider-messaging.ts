@@ -6,6 +6,7 @@ import { smsMessageSid } from './sms-provider-media.js'
 
 const Message = z.object({
   sid: smsSid('SM'), account_sid: smsSid('AC'), from: SmsInboundSender, to: SmsE164,
+  date_created: z.string().nullable().optional(),
   status: z.string(), error_code: z.number().int().nullable(),
 })
 export const smsSendText = async (context: SmsProviderContext, input: {

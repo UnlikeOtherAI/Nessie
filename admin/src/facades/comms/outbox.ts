@@ -1,10 +1,13 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import {
   OutboxItemListSchema,
   OutboxItemSchema,
   OutboxTrackingSettingsSchema,
   OutboxRequestSchema,
   OutboxSummarySchema,
+  OutboxVersionDetailSchema,
+  OutboxVersionPageSchema,
+  EditableSalesStageSchema, SalesRulesSchema, type SalesRulesUpdate, type SalesStageCorrection,
   type OutboxItem,
   type OutboxItemList,
   type OutboxMessage,
@@ -22,6 +25,35 @@ import { customerCommsKeys } from './keys'
  * and every answer is one of these mutations.
  */
 const ROOT = '/api/comms/outbox'
+export const useConversationSalesStage = (conversationId: string, streamId: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const path = `/api/comms/conversations/${encodeURIComponent(conversationId)}/lifecycle`
+  const query = useQuery({
+    queryKey: customerCommsKeys.conversationLifecycle(conversationId, streamId),
+    queryFn: async () => EditableSalesStageSchema.parse(await api.get(path + '?' + new URLSearchParams({ streamId }))),
+    refetchInterval: 15_000,
+  })
+  const update = useMutation({
+    mutationFn: (input: SalesStageCorrection) => api.patch(path, input),
+    onSuccess: () => client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+  })
+  return { query, update }
+}
+export const useSalesLifecycleSettings = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const key = customerCommsKeys.outboxLifecycle
+  const query = useQuery({ queryKey: key, queryFn: async () => SalesRulesSchema.parse(await api.get(ROOT + '/lifecycle')) })
+  const update = useMutation({
+    mutationFn: async (changes: SalesRulesUpdate) => SalesRulesSchema.parse(await api.patch(ROOT + '/lifecycle', changes)),
+    onSuccess: async saved => {
+      client.setQueryData(key, saved)
+      await client.invalidateQueries({ queryKey: customerCommsKeys.all })
+    },
+  })
+  return { query, update }
+}
 export const useOutboxTrackingSettings = () => {
   const api = useApiClient()
   const client = useQueryClient()
@@ -40,16 +72,32 @@ export const useOutboxTrackingSettings = () => {
 
 const itemPath = (id: string) => `${ROOT}/items/${encodeURIComponent(id)}`
 
+export const useOutboxVersions = ({ id, status, contentVersion }: OutboxItem) => {
+  const api = useApiClient()
+  return useInfiniteQuery({ queryKey: customerCommsKeys.outboxVersions(id, contentVersion ?? 1, status),
+    initialPageParam: null as number | null,
+    getNextPageParam: (page: ReturnType<typeof OutboxVersionPageSchema.parse>) => page.nextBefore ?? undefined,
+    queryFn: async ({ pageParam }) => OutboxVersionPageSchema.parse(await api.get(
+      itemPath(id) + '/versions' + (pageParam === null ? '' : '?before=' + pageParam))) })
+}
+
+export const useOutboxVersion = (id: string, version: number) => {
+  const api = useApiClient()
+  return useQuery({ queryKey: customerCommsKeys.outboxVersion(id, version),
+    queryFn: async () => OutboxVersionDetailSchema.parse(await api.get(itemPath(id) + '/versions/' + version)) })
+}
+
 /** A message being sent changes by the second; everything else as agents prepare, by the half minute. */
 const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
 
-export type OutboxListFilter = { view?: OutboxView; request?: string; conversationId?: string }
+export type OutboxListFilter = { view?: OutboxView; request?: string; conversationId?: string; lifecycle?: string }
 
 const filterQuery = (filter: OutboxListFilter): string => {
   const params = new URLSearchParams()
   if (filter.view) params.set('view', filter.view)
   if (filter.request) params.set('request', filter.request)
+  if (filter.lifecycle) params.set('lifecycle', filter.lifecycle)
   if (filter.conversationId) params.set('conversationId', filter.conversationId)
   return params.toString()
 }
@@ -66,18 +114,27 @@ export const useOutboxSummary = (enabled = true) => {
   })
 }
 
-/** One list, optionally one request's; or the item a conversation was sent from. */
+/** Refresh from page one so a send or reply can move a row across a former cursor. */
 export const useOutboxItems = (filter: OutboxListFilter, enabled = true) => {
   const api = useApiClient()
   const query = filterQuery(filter)
-  return useQuery({
+  return useInfiniteQuery({
     enabled,
     queryKey: customerCommsKeys.outboxItems(query),
-    placeholderData: keepPreviousData,
-    refetchInterval: (state) =>
-      state.state.data?.items.some((item) => item.status === 'sending') ? MOVING_POLL_MS : POLL_MS,
-    queryFn: async (): Promise<OutboxItemList> =>
-      OutboxItemListSchema.parse(await api.get(`${ROOT}/items${query ? `?${query}` : ''}`)),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page: OutboxItemList) => page.nextCursor ?? undefined,
+    refetchInterval: state => state.state.data?.pages.some(page => page.items.some(item => item.status === 'sending'))
+      ? MOVING_POLL_MS : POLL_MS,
+    queryFn: async ({ pageParam }): Promise<OutboxItemList> => {
+      const params = new URLSearchParams(query)
+      if (pageParam) params.set('cursor', pageParam)
+      return OutboxItemListSchema.parse(await api.get(`${ROOT}/items${params.size ? `?${params}` : ''}`))
+    },
+    select: ({ pages }) => {
+      const byId = new Map<string, OutboxItem>()
+      for (const page of pages) for (const item of page.items) if (!byId.has(item.id)) byId.set(item.id, item)
+      return { items: [...byId.values()], truncated: pages.at(-1)?.truncated ?? false }
+    },
   })
 }
 
@@ -131,16 +188,21 @@ export const useUpdateOutboxItem = () => {
   const client = useQueryClient()
   const refresh = useRefreshOnError()
   return useMutation({
-    mutationFn: async ({ id, ...body }: Answer & { message: OutboxMessage }) => {
-      const item = itemOf(await api.patch(itemPath(id), body))
-      client.setQueryData(customerCommsKeys.outboxItem(id), item)
-      client.setQueriesData<OutboxItemList>(
+    mutationFn: async ({ id, ...body }: Answer & {
+      message: OutboxMessage; editSession: string; idempotencyKey: string
+    }) => itemOf(await api.patch(itemPath(id), body)),
+    onSuccess: (item) => {
+      client.setQueryData<OutboxItem>(customerCommsKeys.outboxItem(item.id), current =>
+        current && current.revision > item.revision ? current : item)
+      client.setQueriesData<InfiniteData<OutboxItemList>>(
         { queryKey: customerCommsKeys.outboxItems('').slice(0, -1) },
         (list) => list && ({
-          ...list, items: list.items.map((row) => row.id === item.id && row.revision <= item.revision ? item : row),
+          ...list,
+          pages: list.pages.map((page) => ({
+            ...page, items: page.items.map((row) => row.id === item.id && row.revision <= item.revision ? item : row),
+          })),
         }),
       )
-      return item
     },
     onError: refresh,
   })

@@ -14,6 +14,8 @@ import {
   useSyncCommsEndpoint,
 } from '../../../facades/comms/hooks'
 import { useCommsStages, useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { salesStageText } from './sales-stage-text'
+import { ReplacementStageLink } from './ReplacementStageLink'
 import { retainCommsReadAfterError } from '../../../facades/comms/refresh'
 import { useCommsTeams } from '../../../facades/comms/teams'
 import { useNow } from '../../../hooks/useNow'
@@ -43,15 +45,22 @@ import { useSmsInboxAccess } from '../../../facades/sms/inbox-access'
  */
 export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; selectedId?: string }) => {
   const { t } = useTranslation('comms')
+  const { t: sales } = useTranslation('commsOutbox')
   const [params, setParams] = useSearchParams()
   const queryString = params.toString()
   const criteria = commsInboxCriteria(queryString)
   const view = readInboxView(criteria.view)
   const state = readInboxState(criteria.state)
   const [sort, setSort] = useState<CommsConversationSort>(loadInboxSort)
-  const filters = useMemo(() => ({ ...commsInboxListFilters(commsInboxCriteria(queryString), sort), groupBy: 'sender' }), [queryString, sort])
+  const filters = useMemo(() => {
+    const selection = commsInboxCriteria(queryString)
+    const filters = commsInboxListFilters(selection, sort)
+    if (!selection.lifecycle) filters.groupBy = 'sender'
+    return filters
+  }, [queryString, sort])
   const conversations = useCommsConversations(filters)
   const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
+  const salesStage = rows.find(row => row.lifecycle?.key === criteria.lifecycle)?.lifecycle
   const refreshFailed = retainCommsReadAfterError(conversations)
   const endpoints = useCommsEndpoints()
   const { teams } = useCommsTeams()
@@ -91,7 +100,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const [addingChannel, setAddingChannel] = useState(false)
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
-    criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.stage || criteria.search
+    criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.stage
+      || criteria.lifecycle || criteria.search
     || (criteria.state && criteria.state !== 'open') || criteria.unreplied === 'true' || view !== 'all',
   )
   const empty = noChannels ? (
@@ -107,7 +117,9 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       {t('queue.noChannels')}
     </EmptyState>
   ) : (
-    <EmptyState className="m-3">{narrowed ? t('queue.empty') : t('queue.nothingWaiting')}</EmptyState>
+    <EmptyState className="m-3">{narrowed ? t('queue.empty') : t('queue.nothingWaiting')}
+      {criteria.lifecycle && <ReplacementStageLink stageKey={criteria.lifecycle} open={key => setFilter('lifecycle', key)} />}
+    </EmptyState>
   )
 
   return (
@@ -135,6 +147,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
           endpoints: endpoints.data?.endpoints ?? [],
           members: roster.data?.members ?? [],
           stageLabel,
+          lifecycleLabel: salesStage ? salesStageText(sales, salesStage, 'label') : undefined,
           teams,
         }}
       />
@@ -169,7 +182,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
           // A stage is read from the CRM, so a failure under one is the CRM's.
-          errorLabel={criteria.stage ? t('queue.stageError') : t('queue.error')}
+          errorLabel={criteria.stage || criteria.lifecycle ? t('queue.stageError') : t('queue.error')}
           loadingLabel={t('queue.loading')}
           query={{ ...conversations, isError: conversations.isError && !refreshFailed }}
         >

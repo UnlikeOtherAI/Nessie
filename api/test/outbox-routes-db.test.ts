@@ -228,3 +228,27 @@ databaseTest('MCP and HTTP share tracking permissions, revision checks and perma
   assert.deepEqual((await w.get(pixel)).rawPayload, a.rawPayload)
   assert.equal((await w.item(id)).firstOpenedAt, undefined)
 })
+
+databaseTest('history pages share the parent read boundary and resolve authors when opened', async (t) => {
+  const w = await world(t)
+  const id = (await w.prepare(['history@example.test'])).created[0]!.id
+  const path = ROOT + '/items/' + id
+  const versions = path + '/versions'
+  const save = (expectedRevision: number, body: string) => w.send('PATCH', path, {
+    expectedRevision, message: { subject: 'Revision', body },
+  })
+  assert.deepEqual((await w.get(versions)).json().data.versions, [])
+  assert.equal((await save(0, 'First human edit')).statusCode, 200)
+  assert.equal((await save(1, 'Second human edit')).statusCode, 200)
+  const page = (await w.get(versions)).json().data
+  assert.deepEqual(page.versions.map((row: { version: number }) => row.version), [2, 1])
+  assert.equal(page.versions[0].authorId, w.seed.manager.id)
+  assert.equal(page.versions[0].authorName, w.seed.manager.displayName)
+  assert.equal(page.versions[1].authorName, 'Rush Sales')
+  assert.equal('body' in page.versions[0], false)
+  assert.equal((await w.get(versions + '?before=2')).json().data.versions.length, 1)
+  assert.equal((await w.get(versions + '/2')).json().data.body, 'First human edit')
+  w.as(w.seed.outsider.id)
+  assert.equal((await w.get(versions)).statusCode, 404)
+  assert.equal((await w.get(versions + '/2')).statusCode, 404)
+})

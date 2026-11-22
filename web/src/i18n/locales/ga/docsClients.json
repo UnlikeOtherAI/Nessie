@@ -14,6 +14,13 @@
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Comhrá a leanúint trí chéimeanna an díolacháin",
+    "text": [
+      "Faoi Chliaint, oscail an saolré sa bhosca amach nó sa bhosca isteach. Ní thaispeántar ach céimeanna a bhfuil teachtaireachtaí iontu. Tar éis an chéad seoladh deimhnithe fanann an teachtaireacht sa bhosca amach mar theagmhálaí fuar. Bogann freagra an chliaint an comhrá ar fad go dtí an bosca isteach. Is féidir teachtaireacht leantach a ullmhú ansin agus í a sheiceáil sa bhosca amach ag an gcéim reatha.",
+      "Tá na leaganacha roimhe seo sa stair faoin dréacht nó faoin teachtaireacht seolta. Cuireann riarthóirí foirne na céimeanna agus na treoracha in eagar faoi Riarachán › Cliaint › Taifid cliant › Saolré díolacháin. Úsáideann Jev na treoracha chun gach caidreamh a rangú."
+    ]
+  },
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [

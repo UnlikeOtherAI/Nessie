@@ -167,6 +167,7 @@ export const ConnectedMailMessageSchema = z.object({
   arrivedAt: z.string().datetime().nullable().optional(),
   attachments: z.array(ConnectedMailAttachmentSchema).max(100),
   inReplyTo: z.string().max(1000).nullable(),
+  references: z.array(z.string().max(1000)).optional(),
 })
 export type ConnectedMailMessage = z.infer<typeof ConnectedMailMessageSchema>
 

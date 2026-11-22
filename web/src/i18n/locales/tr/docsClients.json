@@ -14,6 +14,13 @@
       "Tüm ekip için ayarlar <strong>Yönetici</strong> › <strong>Clients</strong> altındadır: <strong>Kanallar</strong>, <strong>Kayıtlı yanıtlar</strong> ve <strong>Diller ve çeviri</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Görüşmeyi satış aşamalarında takip edin",
+    "text": [
+      "Müşteriler bölümünde Giden Kutusu veya Gelen Kutusu içindeki yaşam döngüsünü açın. Yalnızca mesaj içeren aşamalar görünür. İlk gönderim onaylanınca mesaj soğuk temas olarak Giden Kutusu’nda kalır. Müşteri yanıt verdiğinde görüşmenin tamamı Gelen Kutusu’na taşınır. Burada bir takip mesajı hazırlayıp mevcut aşamada Giden Kutusu’nda inceleyebilirsiniz.",
+      "Önceki sürümleri okumak için taslağın veya gönderilmiş mesajın altındaki değişiklik geçmişini açın. Ekip yöneticileri aşamaları ve talimatları Yönetim › Müşteriler › Müşteri kayıtları › Satış yaşam döngüsü bölümünde düzenler. Jev her ilişkiyi bu talimatlara göre sınıflandırır."
+    ]
+  },
   "before": {
     "title": "Başlamadan önce",
     "items": [

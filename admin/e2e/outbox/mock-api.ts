@@ -1,4 +1,6 @@
 import {
+  DEFAULT_SALES_STAGES,
+  SalesRulesUpdateSchema,
   OutboxItemRevisionSchema,
   OutboxItemScheduleSchema,
   OutboxItemSendBackSchema,
@@ -101,11 +103,21 @@ const countsOf = (items: readonly OutboxItem[]): OutboxViewCounts => {
 }
 
 export const installOutboxApi = (seed: readonly OutboxItem[],
-  options: { changed?: boolean; held?: boolean; unsaved?: boolean;
+  options: { changed?: boolean; held?: boolean; unsaved?: boolean; readonly?: boolean;
     mediaRefusals?: (message: OutboxItem['message']) => EmailMediaRefusal[] } = {}): void => {
-  let items = seed.map((item) => ({ ...item }))
+  let stages = DEFAULT_SALES_STAGES
+  let version = 0
+  let items: OutboxItem[] = seed.map(item => {
+    const lifecycle = item.lifecycle ?? (item.status === 'sent' ? 'cold' : 'uncontacted')
+    const stage = stages.find(candidate => candidate.key === lifecycle)
+    return { ...item, ...(item.id === ID.bell ? { contentVersion: 22 } : {}), lifecycle,
+      ...(stage ? { lifecycleStage: { key: stage.key, label: stage.label,
+        color: stage.color, mark: stage.mark } } : {}) }
+  })
   let enabled = true
   let changedByOther = false
+  let olderFailed = false
+  let detailFailed = false
   const at = () => new Date().toISOString()
   const find = (id: string): OutboxItem => {
     const found = items.find((item) => item.id === id)
@@ -132,6 +144,17 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
 
   const routes: Array<{ method: string; pattern: RegExp; handle: (match: RegExpMatchArray, body: unknown,
     query: URLSearchParams) => unknown }> = [
+    { method: 'GET', pattern: /^\/lifecycle$/, handle: () => ({
+      stages, version, retired: { interested: 'cold' }, canManage: !options.readonly,
+    }) },
+    { method: 'PATCH', pattern: /^\/lifecycle$/, handle: (_, body) => {
+      if (options.readonly) throw new Refusal(403, 'OUTBOX_NOT_AUTHORIZED')
+      const update = parse(SalesRulesUpdateSchema, body, 'Stage settings')
+      if (update.version !== version) throw new Refusal(409, 'OUTBOX_REVISION_CONFLICT')
+      stages = update.stages
+      version++
+      return { stages, version, canManage: true }
+    } },
     { method: 'GET', pattern: /^\/tracking$/, handle: () => ({ enabled, canManage: true }) },
     { method: 'PATCH', pattern: /^\/tracking$/, handle: (_, body) => {
       enabled = (body as { enabled: boolean }).enabled
@@ -139,6 +162,12 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
     } },
     { method: 'GET', pattern: /^\/summary$/, handle: () => ({
       counts: countsOf(items),
+      lifecycleReady: true,
+      lifecycle: stages.flatMap(stage => {
+        const count = items.filter(item => item.lifecycle === stage.key && item.status !== 'skipped').length
+        return count ? [{ ...stage, count }] : []
+      }),
+      inboxLifecycle: [],
       requests: REQUESTS.map((request) => ({ agentName: request.agentName, id: request.id, title: request.title,
         waiting: items.filter((item) => item.requestId === request.id && item.status === 'to_review').length }))
         .filter((request) => request.waiting > 0),
@@ -147,11 +176,35 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       const conversationId = query.get('conversationId')
       const view = query.get('view') as OutboxView | null
       const request = query.get('request')
+      const stage = query.get('lifecycle')
       return { items: items.filter((item) => (conversationId ? item.sent?.conversationId === conversationId
-        : outboxViewOfStatus(item.status) === (view ?? 'to_review')) && (!request || item.requestId === request)),
+        : stage && !view ? item.status !== 'skipped' : outboxViewOfStatus(item.status) === (view ?? 'to_review'))
+        && (!stage || item.lifecycle === stage && item.status !== 'skipped') && (!request || item.requestId === request)),
       truncated: false }
     } },
     { method: 'GET', pattern: /^\/items\/([^/]+)$/, handle: (match) => find(match[1]!) },
+    { method: 'GET', pattern: /^\/items\/([^/]+)\/versions$/, handle: (match, _body, query) => {
+      const item = find(match[1]!)
+      const before = Number(query.get('before') ?? ((item.contentVersion ?? 1) + 1))
+      if (query.has('before') && !olderFailed) {
+        olderFailed = true
+        throw new Refusal(503, 'INTERNAL_ERROR')
+      }
+      const versions = Array.from({ length: Math.min(20, before - 1) }, (_, i) => ({
+        version: before - 1 - i, savedAt: item.preparedAt, authorKind: 'agent', authorId: item.agent?.id ?? null,
+      }))
+      return { versions, nextBefore: before > 21 ? versions.at(-1)?.version : null }
+    } },
+    { method: 'GET', pattern: /^\/items\/([^/]+)\/versions\/(\d+)$/, handle: (match) => {
+      const item = find(match[1]!)
+      if (!detailFailed) {
+        detailFailed = true
+        throw new Refusal(503, 'INTERNAL_ERROR')
+      }
+      return { version: Number(match[2]), authorKind: 'agent', authorId: item.agent?.id ?? null,
+        savedAt: item.preparedAt, subject: 'Original subject', body: 'Original draft for the Bell',
+        to: 'before@bell.example', cc: null }
+    } },
     { method: 'GET', pattern: /^\/requests\/([^/]+)$/, handle: (match) => {
       const request = REQUESTS.find((entry) => entry.id === match[1])
       if (!request) throw new Refusal(404, 'OUTBOX_REQUEST_NOT_FOUND')
@@ -180,6 +233,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       }
       return write(match[1]!, (item) => ({
         ...withMessage(item, input.message), failure: undefined, scheduled: undefined,
+        lifecycle: item.lifecycle === 'uncontacted' ? 'cold' : item.lifecycle,
         sent: { at: at(), by: REVIEWER, conversationId: CONVERSATION_ID }, status: 'sent' }))
     } },
     { method: 'POST', pattern: /^\/items\/([^/]+)\/schedule$/, handle: (match, body) => {

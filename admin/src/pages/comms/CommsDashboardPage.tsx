@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { ConversationsCard } from '../../components/features/comms/dashboard/ConversationsCard'
 import { readDashboardRange, readDashboardTab, readMemberStatus, readPage } from '../../components/features/comms/dashboard/dashboard-format'
@@ -187,6 +187,10 @@ export const CommsDashboardPage = () => {
               waitingWebsiteChats={waitingWebsiteChats}
             />
           ) : cards}
+          {authorities.data?.teams.some(team => team.id === activeTeamId && team.canConfigure) &&
+            <Link className="admin-button admin-button-secondary mt-4" to="/comms/sales-lifecycle">
+              {t('commsOutbox:sales.edit')}
+            </Link>}
         </div>
       </div>
       <AddChannelDialog

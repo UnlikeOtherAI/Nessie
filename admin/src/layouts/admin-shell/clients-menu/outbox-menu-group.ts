@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next'
+import type { CommsLifecycleStage } from '@nessie/schemas'
+import { lifecycleMenu, OUTBOX_LIFECYCLE_EXPANSION_ID, type ClientsMenuStageState } from './lifecycle-menu'
 
 import {
   OUTBOX_PATH, OUTBOX_VIEWS, outboxCriteria, outboxPath, type OutboxCriteria, type OutboxView,
@@ -13,11 +15,12 @@ const VIEW_ICONS: Record<OutboxView, IconName> = {
 /** The lists a person works carry a count; how many were sent or skipped is not news. */
 const COUNTED: ReadonlySet<OutboxView> = new Set(['to_review', 'scheduled', 'with_agent'])
 
-/** What the Outbox section shows: each list's size, and the requests messages are waiting from. */
+/** Status counts and the visible stages in the team's configured order. */
 export type ClientsMenuOutbox = {
   counts: Readonly<Record<OutboxView, number>>
-  /** Requests with messages waiting for review, each with how many. */
-  requests: ReadonlyArray<{ id: string; title: string; waiting: number }>
+  stages?: ReadonlyArray<CommsLifecycleStage & { count: number }>
+  stageState?: ClientsMenuStageState | undefined
+  lifecycleLabel?: string
   t: TFunction<'commsOutbox'>
 }
 
@@ -26,18 +29,12 @@ const under = (pathname: string): boolean => pathname === OUTBOX_PATH || pathnam
 const current = (row: OutboxCriteria, pathname: string, search: string): boolean => {
   if (!under(pathname)) return false
   const shown = outboxCriteria(search)
-  return shown.view === row.view && (shown.request ?? '') === (row.request ?? '')
+  return shown.view === row.view && shown.lifecycle === row.lifecycle && (shown.request ?? '') === (row.request ?? '')
 }
 
-/**
- * Clients › Outbox, above the Inbox: what agents prepared and nobody has
- * sent yet sits over what customers wrote. Only the lists a person works
- * carry a count — To review, Scheduled and With the agent; how many were
- * sent or skipped is not news. The requests appear while more than one has
- * messages waiting, so a reviewer can finish one before starting the next.
- */
+/** Request-specific links still open their original queue from the request card. */
 export const outboxMenuGroup = (
-  { counts, requests, t }: ClientsMenuOutbox, pathname: string, search: string,
+  { counts, stages = [], lifecycleLabel, stageState, t }: ClientsMenuOutbox, pathname: string, search: string,
 ): SidebarMenuGroup => {
   const row = (
     id: string, label: string, icon: IconName, criteria: OutboxCriteria, count?: number,
@@ -50,15 +47,15 @@ export const outboxMenuGroup = (
     selection: current(criteria, pathname, search) ? 'current' : undefined,
     to: outboxPath(criteria),
   })
-  const waitingRequests = requests.filter((request) => request.waiting > 0)
   const items: SidebarMenuItem[] = [
     ...OUTBOX_VIEWS.map((view) => row(`outbox:${view}`, t(`views.${view}`), VIEW_ICONS[view], { view },
       COUNTED.has(view) ? counts[view] : undefined)),
-    ...(waitingRequests.length > 1 ? [
-      { id: 'outbox:requests', kind: 'heading' as const, label: t('menu.requests') },
-      ...waitingRequests.map((request) => row(`outbox:request:${request.id}`, request.title, 'list',
-        { request: request.id, view: 'to_review' }, request.waiting)),
-    ] : []),
+    ...(lifecycleLabel ? lifecycleMenu(OUTBOX_LIFECYCLE_EXPANSION_ID, lifecycleLabel, stages, stageState,
+      (stage, count) => ({
+        ...row('outbox:stage:' + stage.key, stage.label, 'list',
+          { lifecycle: stage.key, allStatuses: true, view: 'to_review' }, count),
+        selection: under(pathname) && outboxCriteria(search).lifecycle === stage.key ? 'current' : undefined,
+      })) : []),
   ]
   return { header: { label: t('title') }, id: 'outbox', items: { items, status: 'ready' } }
 }

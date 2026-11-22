@@ -14,6 +14,13 @@
       "Le impostazioni per l’intero team si trovano in <strong>Admin</strong> › <strong>Clienti</strong>: <strong>Canali</strong>, <strong>Risposte salvate</strong> e <strong>Lingue e traduzione</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Seguire una conversazione nelle fasi di vendita",
+    "text": [
+      "In Clienti, apri il ciclo di vita nella posta in uscita o in arrivo. Compaiono solo le fasi con messaggi. Dopo la conferma del primo invio, il messaggio resta in uscita come contatto freddo. Alla risposta del cliente, l’intera conversazione passa nella posta in arrivo. Da lì puoi preparare un altro messaggio da rivedere in uscita nella fase corrente.",
+      "La cronologia sotto la bozza o il messaggio inviato mostra le versioni precedenti. Gli amministratori del team modificano le fasi e le istruzioni in Amministrazione › Clienti › Schede clienti › Ciclo di vendita. Jev usa queste istruzioni per classificare ogni rapporto."
+    ]
+  },
   "before": {
     "title": "Prima di iniziare",
     "items": [

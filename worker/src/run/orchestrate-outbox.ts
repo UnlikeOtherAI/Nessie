@@ -20,7 +20,7 @@ export const resolveOutboxSendBackDecisions = async (
   if (input.role !== 'user') return null
   const item = await prisma.outboxItem.findFirst({ where: { sentBackMessageId: input.messageId },
     select: { request: { select: { agentId: true } } } })
-  const agent = item ? input.channelAgents.find((candidate) => candidate.id === item.request.agentId) : undefined
+  const agent = item ? input.channelAgents.find((candidate) => candidate.id === item.request?.agentId) : undefined
   if (!agent) return null
   return [{
     action: 'reply',

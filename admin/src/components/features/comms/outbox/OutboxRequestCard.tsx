@@ -1,9 +1,9 @@
-import { ApiClientError } from '@nessie/client-core'
 import { outboxRequestPath, readOutboxRequestRef } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { useOutboxRequest } from '../../../../facades/comms/outbox'
+import { commsReadAccessDenied } from '../../../../facades/comms/refresh'
 import { Icon } from '../../../primitives/icons'
 import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { ChatCardShell } from '../../../shared/ChatCardShell'
@@ -31,11 +31,11 @@ const ResolvedOutboxRequestCard = ({ requestId }: { requestId: string }) => {
       </ChatCardShell>
     )
   }
-  if (!query.data) {
-    const missing = query.error instanceof ApiClientError && query.error.status === 404
+  const withheld = commsReadAccessDenied(query)
+  if (!query.data || withheld) {
     return (
       <ChatCardShell testId="outbox-request-card">
-        <p className="text-xs text-[color:var(--tx3)]">{missing ? t('card.withheld') : t('card.failed')}</p>
+        <p className="text-xs text-[color:var(--tx3)]">{withheld ? t('card.withheld') : t('card.failed')}</p>
       </ChatCardShell>
     )
   }

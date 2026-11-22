@@ -62,6 +62,9 @@ const sendCommsMailboxMessage = async (
   prisma: PrismaClient,
   input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId'> & {
     inReplyToMessageId: string | null; additionalTo?: string[]; cc?: string[]
+    reviewedSubject?: string
+    reviewedPrimary?: string
+    admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
   },
   deps: ConnectedMailDeps,
 ) => {
@@ -76,7 +79,7 @@ const sendCommsMailboxMessage = async (
         : isStoredBodyOf(previous.body, input.body, false))
       || previous.replyToMessageId !== input.inReplyToMessageId
       || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
-      || (input.inReplyToMessageId === null && (
+      || ((input.inReplyToMessageId === null || input.admitOutboxClaim) && (
         JSON.stringify(previous.additionalToAddresses ?? []) !== JSON.stringify(input.additionalTo ?? [])
         || JSON.stringify(previous.ccAddresses ?? []) !== JSON.stringify(input.cc ?? [])))
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
@@ -95,6 +98,8 @@ const sendCommsMailboxMessage = async (
         select: { conversation: { select: { topic: true } } } } },
   })
   const endpoint = stream?.endpoint
+  if (input.admitOutboxClaim
+    && stream?.customerAddress.toLowerCase() !== input.reviewedPrimary?.toLowerCase()) throw changed()
   const connection = endpoint?.mailboxConnection
   if (!stream || !endpoint || endpoint.status !== 'active' || !connection || connection.status !== 'active'
     || connection.teamId !== endpoint.teamId || !await input.authorize()) throw unavailable()
@@ -109,7 +114,8 @@ const sendCommsMailboxMessage = async (
     ownerUserId = role.grantorUserId
   } else ownerUserId = input.author.userId
   const replyingTo = input.inReplyToMessageId === null ? null : await prisma.commsMessage.findFirst({ where: {
-    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
+    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId,
+    ...(input.admitOutboxClaim ? { kind: { in: ['inbound', 'outbound'] } } : { kind: 'inbound' }),
     providerDeletedAt: null,
     ...(input.author.kind === 'agent' && !input.coveredMessageIds ? { noReplyNeededAt: null, importedAt: null } : {}),
   } })
@@ -122,12 +128,12 @@ const sendCommsMailboxMessage = async (
     } }))) {
     throw changed()
   }
-  const latest = input.coveredMessageIds ? null : await prisma.commsMessage.findFirst({
+  const latest = input.coveredMessageIds || input.admitOutboxClaim ? null : await prisma.commsMessage.findFirst({
     where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
       ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true },
   })
-  if (!input.coveredMessageIds && latest?.id !== replyingTo?.id) throw changed()
+  if (!input.admitOutboxClaim && !input.coveredMessageIds && latest?.id !== replyingTo?.id) throw changed()
   if (input.coveredMessageIds) {
     if (!replyingTo || !input.coveredMessageIds.includes(replyingTo.id)
       || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
@@ -169,7 +175,7 @@ const sendCommsMailboxMessage = async (
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
       mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress, ...(input.additionalTo ?? [])],
         ...(input.cc?.length ? { cc: input.cc } : {}),
-        subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
+        subject: input.reviewedSubject ?? (stream.subject || stream.conversations[0]?.conversation.topic || ''),
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
       html: input.openPixelUrl ? withOpenPixel(signed, input.openPixelUrl) : signed.html,
       inlineImages: signed.inlineImages,
@@ -177,6 +183,7 @@ const sendCommsMailboxMessage = async (
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
         authorizeDraftSend: input.authorizeDraftSend,
+        admitOutboxClaim: input.admitOutboxClaim,
         authorizeSavedAgent: standing,
         authorizeCurrentActor: async () => await input.authorize() && (input.author.kind === 'person'
           || standing !== undefined && await standing(prisma)) },
@@ -213,6 +220,13 @@ const sendCommsMailboxMessage = async (
 /** Replies and first human emails share exactly one claim, SMTP admission and recovery path. */
 export const sendCommsMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput, deps: ConnectedMailDeps) =>
   sendCommsMailboxMessage(prisma, input, deps)
+
+/** Only a reviewed Outbox claim may continue a sent email before a customer replies. */
+export const sendOutboxMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput & {
+  author: { kind: 'person'; userId: string }; reviewedSubject: string; reviewedPrimary: string
+  additionalTo?: string[]; cc?: string[]
+  admitOutboxClaim: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
+}, deps: ConnectedMailDeps) => sendCommsMailboxMessage(prisma, input, deps)
 
 export const sendCommsMailboxFirstMessage = (prisma: PrismaClient,
   input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId' | 'coveredMessageIds' | 'replyCoverage' | 'author'> & {

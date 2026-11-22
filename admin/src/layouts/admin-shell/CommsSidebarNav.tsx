@@ -12,13 +12,14 @@ import { useContactLists } from '../../facades/comms-contact-lists/hooks'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import {
   useCommsAccountAttention, useCommsCounts, useCommsOverviewLifecycle, useCommsStages,
-  useCommsStageCounts, useCommsTeamOpenCounts,
+  useCommsTeamOpenCounts,
 } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsReadAccessDenied, retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { useOutboxSummary } from '../../facades/comms/outbox'
+import { salesStageText } from '../../components/features/comms/sales-stage-text'
 import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 import { useOpenMailSettings } from '../../components/features/connected-mail/useOpenMailSettings'
@@ -50,7 +51,7 @@ export const CommsSidebarNav = () => {
   const { t: finance } = useTranslation('finance')
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
-  const { recordsExpanded, controller, inboxExpanded, inboxLifecycleExpanded } = useClientsMenuExpansion()
+  const { recordsExpanded, controller, inboxExpanded } = useClientsMenuExpansion()
   // A team's count is read while its row is on screen: under an open Inbox,
   // and only where there is more than one team to tell apart.
   const teamsListed = inboxExpanded && teams.length > 1
@@ -86,17 +87,8 @@ export const CommsSidebarNav = () => {
   const lifecycle = useCommsOverviewLifecycle(stageTeam, recordsExpanded)
   const recordStageCounts = new Map(lifecycle.data?.state === 'ready'
     ? lifecycle.data.stages.map((stage) => [stage.key, stage.count]) : [])
-  // The Inbox's stage queues are the selected team's CRM stages, read while
-  // the Inbox is open and has an account to hold conversations; their counts
-  // only once there are stages to count.
   const accounts = endpoints.filter((endpoint) => endpoint.canRead)
   const attention = useCommsAccountAttention(accounts.length > 0)
-  const stagesListed = inboxLifecycleExpanded && accounts.length > 0
-  const inboxLifecycle = useCommsStages('', stagesListed)
-  const inboxStageList = inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
-  const stageCounts = useCommsStageCounts('', stagesListed && Boolean(inboxStageList?.length))
-  const openInStage = new Map(stageCounts.data?.state === 'ready'
-    ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
   const stageState = (query: ReturnType<typeof useCommsStages>, enabled: boolean):
   ClientsMenuStageState | undefined => {
     if (!enabled) return undefined
@@ -112,7 +104,19 @@ export const CommsSidebarNav = () => {
   }
   // The Outbox section is always drawn: its home says what it is for before any agent has prepared a message.
   const outbox = useOutboxSummary()
+  const visibleSummary = commsReadAccessDenied(outbox) ? undefined : outbox.data
+  const salesStageState: ClientsMenuStageState | undefined = commsReadAccessDenied(outbox)
+    ? { status: 'denied', message: comms('dashboard.lifecycle.denied') }
+    : outbox.isError || outbox.data?.lifecycleUnavailable ? { status: 'error', message: comms('dashboard.lifecycle.error'),
+      retryLabel: comms('dashboard.lifecycle.retry'), onRetry: () => { void outbox.refetch() },
+      retainRows: retainCommsReadAfterError(outbox) }
+    : outbox.isPending || outbox.data?.lifecycleReady === false
+      ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
   const { t: outboxT } = useTranslation('commsOutbox')
+  const localStages = (stages: NonNullable<typeof visibleSummary>['lifecycle']) =>
+    stages?.map(stage => ({ ...stage, label: salesStageText(outboxT, stage, 'label') })) ?? []
+  const waitingForRollout = visibleSummary?.lifecycleReady === false && !visibleSummary.lifecycleUnavailable
+  const emptyOutbox = visibleSummary && Object.entries(visibleSummary.counts).every(([status, count]) => status === 'skipped' || count === 0)
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
   const openMailboxSettings = useOpenMailSettings()
@@ -127,11 +131,8 @@ export const CommsSidebarNav = () => {
           contactCounts: contactCounts.data,
           counts: counts.data,
           hasCrm,
-          inboxStages: inboxStageList
-            ? { stages: inboxStageList.map((stage) => ({ ...stage, count: openInStage.get(stage.key) })) }
-            : null,
-          inboxStageDoorway: !inboxLifecycle.data,
-          inboxStageState: stageState(inboxLifecycle, stagesListed),
+          inboxStages: { stages: localStages(visibleSummary?.inboxLifecycle) },
+          inboxStageState: waitingForRollout && counts.isSuccess && counts.data.all === 0 ? undefined : salesStageState,
           recordsStageState: stageState(recordStages, recordsExpanded),
           lifecycle: recordStages.data?.state === 'ready'
             ? { stages: recordStages.data.stages.map((stage) => ({
@@ -149,8 +150,9 @@ export const CommsSidebarNav = () => {
           onCreateContact: addContacts,
           onCreateList: () => setListDialog({ kind: 'new' }),
           onDeleteList: (id) => setListDialog({ id, kind: 'delete' }),
-          outbox: { counts: outbox.data?.counts ?? NO_OUTBOX_COUNTS, requests: outbox.data?.requests ?? [],
-            t: outboxT },
+          outbox: { counts: visibleSummary?.counts ?? NO_OUTBOX_COUNTS,
+            stageState: waitingForRollout && emptyOutbox ? undefined : salesStageState,
+            t: outboxT, stages: localStages(visibleSummary?.lifecycle), lifecycleLabel: comms('navigation.lifecycle') },
           pathname,
           search,
           t: { comms },

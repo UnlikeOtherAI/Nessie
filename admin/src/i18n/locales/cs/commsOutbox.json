@@ -1,4 +1,79 @@
 {
+  "followup": {
+    "prepare": "Připravit k odeslání",
+    "retry": "Ověřit připravený koncept",
+    "prepared": "{{channel}} · připraveno {{time}}",
+    "openSent": "Otevřít odeslanou zprávu v sekci K odeslání",
+    "stale": "Konverzace se změnila. Před přípravou další zprávy si ji znovu přečtěte.",
+    "changed": "Konverzace se změnila. Přečtěte si poslední zprávu a zkuste to znovu.",
+    "refused": "Koncept se nepodařilo připravit. Váš text tu zůstal.",
+    "unknown": "Koncept už možná je v sekci K odeslání. Ověřte ho a pokračujte."
+  },
+  "sales": {
+    "address": "Adresa",
+    "correctionFailed": "Fázi se nepodařilo uložit. Zkontrolujte aktuální fázi a zkuste to znovu.",
+    "title": "Fáze obchodního vztahu",
+    "name": "Název fáze",
+    "guidance": "Kdy tuto fázi použít",
+    "color": "Barva",
+    "face": "Výraz",
+    "newStage": "Nová fáze",
+    "add": "Přidat fázi",
+    "save": "Uložit změny",
+    "failed": "Změny se nepodařilo uložit. Zkontrolujte náhradu za každou archivovanou fázi a zkuste to znovu.",
+    "all": "Všechny stavy",
+    "marks": {
+      "uncontacted": "Neoslovený kontakt",
+      "cold": "Oslovený bez zájmu",
+      "prospect": "Zájemce",
+      "client": "Klient",
+      "rejected": "Odmítnuto",
+      "cancelled": "Zrušeno",
+      "other": "Ostatní"
+    },
+    "up": "Posunout nahoru",
+    "down": "Posunout dolů",
+    "archive": "Archivovat fázi",
+    "replace": "Přesunout stávající přiřazení do fáze",
+    "choose": "Vyberte fázi",
+    "unused": "Archivovat jen nepoužívanou fázi",
+    "conflict": "Jiný správce změnil fáze. Níže vidíte aktuální nastavení. Před opětovným použitím svého textu je zkontrolujte.",
+    "reapply": "Použít můj text",
+    "useLatest": "Ponechat aktuální nastavení",
+    "edit": "Upravit fáze obchodního vztahu",
+    "saved": "Fáze byly uloženy.",
+    "invalid": "Každá fáze musí mít název a pravidlo. Pokud jsou všechna pole vyplněná, zkraťte pravidla.",
+    "guidanceFor": "Kdy použít fázi {{name}}",
+    "archived": "Archivovat fázi {{name}}",
+    "instructions": {
+      "uncontacted": "První oslovení dosud nebylo přijato k odeslání a konverzace nezačala. Průzkum ani koncepty se za kontakt nepovažují.",
+      "cold": "Kontakt již proběhl, ale nic podstatného nesvědčí o zájmu. Běžné potvrzení samo o sobě nestačí.",
+      "prospect": "Osoba projevila zájem, požádala o podrobnosti nebo souhlasila s dalším krokem.",
+      "client": "Nákup, dohoda nebo jiný spolehlivý doklad potvrzuje aktivní zákaznický vztah.",
+      "rejected": "Osoba výslovně odmítla oslovení nebo požádala o ukončení kontaktu.",
+      "cancelled": "Dříve dohodnutý prodej, služba nebo spolupráce byly zrušeny.",
+      "other": "Vztah zjevně nespadá do ostatních fází. Samotná nejistota nestačí."
+    }
+  },
+  "history": {
+    "failed": "Historii verzí se nepodařilo načíst.",
+    "itemFailed": "Zprávu se nepodařilo otevřít.",
+    "agent": "Agent",
+    "person": "Člen týmu",
+    "unknownAuthor": "Neznámý autor",
+    "unknownTime": "Čas uložení není znám",
+    "compare": "Než znovu použijete své změny, zkontrolujte níže uloženou zprávu.",
+    "local": "Vaše neuložené změny",
+    "reapply": "Znovu použít mé změny",
+    "discard": "Zahodit mé změny",
+    "title": "Historie verzí",
+    "version": "Verze {{version}}",
+    "to": "Komu: {{address}}",
+    "cc": "Kopie: {{address}}",
+    "retry": "Zkusit znovu",
+    "loading": "Načítání…",
+    "older": "Starší verze"
+  },
   "tracking": {
     "title": "Sledování e-mailů",
     "label": "Sledovat otevření",
@@ -36,6 +111,8 @@
     "requests": "Požadavky"
   },
   "queue": {
+    "more": "Načíst další zprávy",
+    "unavailable": "Zprávy se nepodařilo načíst.",
     "count_one": "{{count}} zpráva",
     "count_few": "{{count}} zprávy",
     "count_other": "{{count}} zpráv",
@@ -44,6 +121,8 @@
     "truncated": "Zobrazuje se prvních 500. Vyřiďte je a uvidíte další."
   },
   "empty": {
+    "lifecycle": "Žádné zprávy v této fázi neodpovídají vašim filtrům.",
+    "openQueue": "Otevřít frontu",
     "firstTitle": "Zatím není co kontrolovat",
     "firstBody": "Když agenta požádáte, aby zprávy připravil, ale neodesílal – třeba představení pro každou hospodu, kterou najde –, každá na vás počká tady i s důvody a podklady agenta. Nic neodejde, dokud nestisknete Odeslat nebo ji nenaplánujete.",
     "to_review": "Všechny zprávy jsou vyřízené. Nové se tu objeví, jakmile je agenti připraví.",

@@ -109,6 +109,7 @@ import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-a
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
 import { registerCustomerCommsEndpointServiceRoutes } from './routes/customer-comms-endpoint-services.js'
 import { registerCustomerCommsWebsiteChatRoutes } from './routes/customer-comms-website-chat.js'
+import { registerOutboxFollowupRoute } from './routes/comms/outbox-followup.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
@@ -345,6 +346,7 @@ export const registerApiRoutes = (
   registerCustomerCommsEndpointAgentRoutes(app, deps)
   registerCustomerCommsEndpointServiceRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
+  registerOutboxFollowupRoute(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
   const whatsappTemplates = resolveWhatsAppTemplateRuntime(process.env,
     { warn: (message) => app.log.warn(message) })

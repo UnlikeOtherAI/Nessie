@@ -342,3 +342,42 @@ test('a structured report matches its mailbox attempt and recipient even before 
   assert.equal(await report('failed', '5.1.1'), 'failed_address')
   assert.equal(await report('delayed', '4.2.2'), 'failed_address')
 })
+
+test('content checkpoints serialize editors, replay their own retries and freeze the reviewed send', async (t) => {
+  const f = await outboxFixture(t)
+  const [prepared] = (await f.prepare([f.message('history@example.test')])).created
+  const id = prepared!.id
+  const session = randomUUID()
+  const edit = (body: string, expectedRevision: number, editSession = session, actor = f.reviewer.id) =>
+    f.prisma.$transaction(tx => updateOutboxItemMessage(tx, f.scope(actor), id, {
+      expectedRevision, editSession, message: { body, subject: 'History' },
+    }))
+  const checkpoints = () => f.prisma.outboxItemVersion.findMany({ where: { itemId: id }, orderBy: { version: 'asc' } })
+  await Promise.all([edit('First', 0), edit('First', 0)])
+  await assert.rejects(edit('Reused key', 0), refusal('OUTBOX_REVISION_CONFLICT'))
+  await assert.rejects(edit('No permission', 1, session, f.teammate.id), refusal('OUTBOX_NOT_AUTHORIZED'))
+  const race = await Promise.allSettled([edit('First continued', 1), edit('Competing change', 1)])
+  assert.equal(race.filter(result => result.status === 'fulfilled').length, 1)
+  const current = await f.prisma.outboxItem.findUniqueOrThrow({ where: { id } })
+  assert.equal(current.revision, 2)
+  assert.equal(current.contentVersion, 2)
+  assert.deepEqual((await checkpoints()).map(row => [row.version, row.authorId]), [[1, f.agent.id]])
+  await edit('Second editor', 2, session, f.requester.id)
+  assert.equal((await checkpoints())[1]?.body, current.body)
+  const claim = await f.prisma.$transaction(tx => claimOutboxItemForSend(tx, f.scope(), id, {
+    expectedRevision: 3, message: { body: 'Final', subject: 'History', cc: 'copy@example.test' },
+  }))
+  const final = (await checkpoints()).at(-1)!
+  assert.equal(final.version, 4)
+  assert.deepEqual([final.body, final.to, final.cc, final.authorId], [
+    'Final', 'history@example.test', 'copy@example.test', f.reviewer.id,
+  ])
+  await assert.rejects(f.prisma.outboxItemVersion.update({ where: { itemId_version: { itemId: id, version: 1 } },
+    data: { body: 'corrupt' } }))
+  await assert.rejects(f.prisma.outboxItem.update({ where: { id }, data: { body: 'unreviewed' } }))
+  await settleOutboxSend(f.prisma, claim, { kind: 'refused', code: 'sender' })
+  const reopened = await f.prisma.outboxItem.findUniqueOrThrow({ where: { id } })
+  assert.equal(reopened.status, 'to_review')
+  await edit('After failed send', reopened.revision)
+  assert.equal((await checkpoints()).find(row => row.version === final.version)?.body, 'Final')
+})

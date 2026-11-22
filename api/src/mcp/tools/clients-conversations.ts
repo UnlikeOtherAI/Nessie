@@ -1,5 +1,5 @@
 import {
-  CommsConversationSortSchema,
+  SalesStageSchema, CommsConversationSortSchema,
   CommsConversationStateFilterSchema,
   CommsConversationStateSchema,
   CommsConversationViewSchema,
@@ -48,6 +48,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
     inputSchema: {
       contactId: z.string().uuid().optional().describe('Only conversations with this contact.'),
       cursor: z.string().min(1).max(500).optional().describe('`nextCursor` from the previous page.'),
+      lifecycle: SalesStageSchema.shape.key.optional().describe('Open conversations at this operational sales stage.'),
       onlyUnreplied: z.boolean().optional().describe('Only conversations with a customer message waiting.'),
       search: z.string().trim().min(1).max(200).optional(),
       sort: CommsConversationSortSchema.optional(),
@@ -66,6 +67,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
         query: {
           sort: (input.sort as z.infer<typeof CommsConversationSortSchema> | undefined) ?? 'waiting',
           view: (input.view as z.infer<typeof CommsConversationViewSchema> | undefined) ?? 'all',
+          ...(typeof input.lifecycle === 'string' ? { lifecycle: input.lifecycle } : {}),
           ...(typeof input.contactId === 'string' ? { contact: input.contactId } : {}),
           ...(typeof input.cursor === 'string' ? { cursor: input.cursor } : {}),
           ...(input.onlyUnreplied === true ? { onlyUnreplied: 'true' as const } : {}),
@@ -79,6 +81,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       if (result.state === 'invalid_cursor') return { code: 'INVALID_CURSOR', error: 'That cursor is not valid.' }
       if (result.state === 'not_found') return { code: 'NOT_IN_CLIENTS', error: 'This team has no Clients inbox for this account.' }
       if (result.state === 'crm_unavailable') return { code: 'CRM_UNAVAILABLE', error: 'The CRM could not be read.' }
+      if (result.state === 'lifecycle_unavailable') return { code: 'LIFECYCLE_UNAVAILABLE', error: 'Sales stages are unavailable for this team.' }
       return {
         conversations: result.value.conversations.map((conversation) => ({
           assignedTo: conversation.assignedUserLabel,
@@ -86,6 +89,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
           contactId: conversation.contactId,
           customer: conversation.customerLabel,
           id: conversation.id,
+          ...(input.lifecycle ? { lifecycle: conversation.lifecycle } : {}),
           latestMessage: conversation.latestMessage,
           latestMessageAt: conversation.latestMessageAt,
           provider: conversation.provider,

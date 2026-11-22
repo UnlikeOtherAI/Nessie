@@ -9,7 +9,6 @@ import { MailProviderMark } from '../../../components/features/mailbox/MailProvi
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
-  type SidebarMenuChildren,
   type SidebarMenuGroup,
   type SidebarMenuItem,
   type SidebarMenuModel,
@@ -20,6 +19,8 @@ import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import { outboxMenuGroup, type ClientsMenuOutbox } from './outbox-menu-group'
+import { INBOX_LIFECYCLE_EXPANSION_ID, lifecycleMenu, stageChildren, type ClientsMenuStageState } from './lifecycle-menu'
+export { INBOX_LIFECYCLE_EXPANSION_ID, type ClientsMenuStageState } from './lifecycle-menu'
 import {
   COMMS_NEWSLETTER_ROWS,
   COMMS_OUTREACH_ROWS,
@@ -67,7 +68,6 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 /** Businesses' section id, likewise. */
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
 export const ACCOUNTS_EXPANSION_ID = 'inbox-accounts'
-export const INBOX_LIFECYCLE_EXPANSION_ID = 'inbox-lifecycle'
 /**
  * People's lifecycle fold. Its id is the one Records' fold had, so the choice a
  * reader saved before People replaced All and Records still holds.
@@ -96,26 +96,10 @@ export type ClientsMenuLifecycle = {
   teamId: string
 }
 
-/**
- * The Inbox's lifecycle stages: the team's CRM stages in its own order, each
- * with the open conversations in it once that read has landed.
- */
+/** Operational sales stages in the team's configured order. */
 export type ClientsMenuInboxStages = {
   stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
-
-export type ClientsMenuStageState =
-  (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean })
-  | { status: 'denied'; message: string }
-
-/** Shared notes can sit beside existing rows when only their refresh failed. */
-const stageChildren = (id: string, items: SidebarMenuItem[], state?: ClientsMenuStageState): SidebarMenuChildren =>
-  state?.status === 'denied' ? { status: 'ready', items: [{
-    id: `${id}:denied`, kind: 'note', tone: 'error', text: state.message,
-  }] } : state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
-    id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
-    action: { label: state.retryLabel, onPress: state.onRetry },
-  }] } : state ?? { status: 'ready', items }
 
 const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={stage} />
 
@@ -142,8 +126,6 @@ export type ClientsMenuInput = {
    * has a CRM; nothing otherwise (inbox.md §2).
    */
   inboxStages?: ClientsMenuInboxStages | null
-  /** Keep the disclosure reachable before its first read, including when folded. */
-  inboxStageDoorway?: boolean
   inboxStageState?: ClientsMenuStageState | undefined
   recordsStageState?: ClientsMenuStageState | undefined
   /** Mailboxes connected as the reader; absent until the read lands. */
@@ -185,7 +167,6 @@ export const buildClientsMenuModel = ({
   counts,
   hasCrm = false,
   inboxStages,
-  inboxStageDoorway,
   inboxStageState,
   recordsStageState,
   lifecycle,
@@ -248,20 +229,9 @@ export const buildClientsMenuModel = ({
     to,
   })
 
-  // Lifecycle stages as queues, as Respond.io's Inbox has them: one row per
-  // stage of the team's CRM, counting the open conversations it opens, under
-  // the accounts. Without an account no conversation can be in a stage, so
-  // the rows would open onto nothing.
-  const hasStageDoorway = inboxStageDoorway || inboxStageState || inboxStages?.stages.length
-  const stageQueues: SidebarMenuItem[] = hasStageDoorway && accounts.length > 0
-    ? [{
-        id: INBOX_LIFECYCLE_EXPANSION_ID, kind: 'fold', label: t.comms('navigation.lifecycle'),
-        indentChildren: true, startsOpen: true,
-        children: stageChildren('inbox-stages', (inboxStages?.stages ?? []).map((stage) =>
-          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
-            stage.count)), inboxStageState),
-      }]
-    : []
+  const stageQueues = lifecycleMenu(INBOX_LIFECYCLE_EXPANSION_ID, t.comms('navigation.lifecycle'),
+    inboxStages?.stages ?? [], inboxStageState, (stage, count) =>
+      queue(`inbox-stage:${stage.key}`, stage.label, undefined, { lifecycle: stage.key, view: 'all' }, count))
 
   // Each mailbox is its own door, marked with its service. One that cannot be
   // read stays listed with the reason, so the way to fix it is not hidden.
@@ -339,7 +309,7 @@ export const buildClientsMenuModel = ({
       : []),
     ...(accountRows.length > 0
       ? [{
-          id: ACCOUNTS_EXPANSION_ID, kind: 'fold' as const, label: t.comms('navigation.accounts'),
+          id: ACCOUNTS_EXPANSION_ID, kind: 'fold' as const, label: t.comms('navigation.accounts').toLocaleUpperCase(),
           indentChildren: true, startsOpen: true,
           children: {
             status: 'ready' as const,

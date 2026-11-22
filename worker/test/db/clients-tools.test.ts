@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { COMMS_ATTENTION_ALERT_TOPIC } from '@nessie/schemas'
+import { COMMS_ATTENTION_ALERT_TOPIC, DEFAULT_SALES_STAGES } from '@nessie/schemas'
 import { decodeClientsReplyToken } from '@nessie/team-admin'
 
 import {
@@ -112,6 +112,9 @@ databaseTest('a read stamps its team first, quotes the customer between markers 
     })
     assert.deepEqual(context.consumedSources?.list(), [{ scopeType: 'team', scopeId: team.teamId }])
     assert.match(output, /^Conversation \S+ with the customer "Jana Nováková" on Harbour Books on Facebook\./)
+    const lifecycle = /^Clients lifecycle for this participant: (.+)$/m.exec(output)
+    assert.ok(lifecycle)
+    assert.deepEqual(JSON.parse(lifecycle[1]!).stages, DEFAULT_SALES_STAGES)
     assert.match(output, /State: needs a reply\. Handled by: no person; the channel's agent answers\./)
     assert.match(output, /Reply window: a reply is possible until \d{4}-\d{2}-\d{2}T/)
     assert.equal(output.split(CLIENTS_CUSTOMER_TEXT_NOTICE).length, 2, 'the notice once per call')
@@ -161,7 +164,9 @@ databaseTest('a read that fails after its stamp has still stamped the run', asyn
         })
         : Reflect.get(target, property, receiver),
     }) as PrismaClient
-    await assert.rejects(runClientsReadTool({ ...context, prisma: failing }, { conversationId }), /connection lost mid-read/)
+    await assert.rejects(
+      runClientsReadTool({ ...context, prisma: failing }, { conversationId }), /connection lost mid-read/,
+    )
     assert.equal(context.consumedSources?.list().length, 1)
     assert.equal(context.consumedSources?.list()[0]!.scopeType, 'team')
   })

@@ -113,6 +113,8 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
   const addressField = {
     inputMode: 'email' as const, maxLength: OUTBOX_LIMITS.addressListCharacters, placeholder: t('message.addressList'),
   }
+  // A human follow-up replies on the conversation's existing stream.
+  const canAddress = editable && item.requestId !== null
   const originalRecipient = to === item.recipient.address
   return (
     <EmailComposer
@@ -126,19 +128,19 @@ const OutboxEmail = ({ disabled, editable, item, media, mediaReview, onChange, s
         onChange: editable ? (body) => onChange({ ...item.message, body }) : undefined,
         value: item.message.body,
       }}
-      cc={editable || cc ? {
+      cc={canAddress || cc ? {
         ...addressField, key: 'cc', label: t('brief.cc'), value: cc,
-        onChange: editable ? editAddress('cc') : undefined,
+        onChange: canAddress ? editAddress('cc') : undefined,
         error: editable && invalidCc ? t('message.invalidAddresses') : undefined,
       } : undefined}
       fields={[
         { ...addressField, key: 'to', label: t('brief.to'),
-          value: !editable && originalRecipient ? recipientLine(item, who) : to,
-          detail: !editable && originalRecipient ? item.recipient.address : undefined,
-          onChange: editable ? editAddress('to') : undefined,
+          value: !canAddress && originalRecipient ? recipientLine(item, who) : to,
+          detail: !canAddress && originalRecipient ? item.recipient.address : undefined,
+          onChange: canAddress ? editAddress('to') : undefined,
           error: editable && invalidTo ? t('message.invalidAddresses') : undefined },
         { key: 'from', label: t('brief.from'), value: sender?.address ?? item.from,
-          control: editable && senders?.length ? (
+          control: canAddress && senders?.length ? (
             <Select aria-label={t('brief.from')} className="email-composer-input email-composer-sender" disabled={disabled}
               value={senderId}
               onChange={(event) => onChange({ ...item.message, senderEndpointId: event.target.value })}>

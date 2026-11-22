@@ -79,14 +79,10 @@ const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   return found
 }
 
-test('stage doorways survive a folded cold read and labels do not need counts', () => {
-  const cold = items(build({ inboxStageDoorway: true }), 'inbox')
-    .find((item) => item.id === 'inbox-lifecycle')
-  assert.ok(cold?.kind === 'fold')
-  assert.equal(cold.children.status, 'ready')
+test('Inbox stages require matching conversations and contact directory labels do not need counts', () => {
   const model = build({ inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
     lifecycle: { teamId: 'product', stages: [{ key: 'lead', label: 'Lead' }] } })
-  assert.equal(named(rows(model, 'inbox'), 'inbox-stage:lead').count, undefined)
+  assert.equal(rows(model, 'inbox').some(row => row.id === 'inbox-stage:lead'), false)
   assert.equal(named(rows(model, 'contacts'), 'stage:lead').count, undefined)
 })
 
@@ -104,7 +100,7 @@ test('stage pending and unavailable states use the shared menu status while othe
 })
 
 test('a transient stage refresh keeps links beside Retry, while a refusal replaces them', () => {
-  const input = { inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
+  const input = { inboxStages: { stages: [{ key: 'lead', label: 'Lead', count: 1 }] },
     lifecycle: { teamId: 'product', stages: [{ key: 'lead', label: 'Lead' }] } }
   const error = { status: 'error' as const, message: 'Couldn’t refresh stages.', retryLabel: 'Retry', onRetry: () => undefined }
   const retained = build({ ...input, inboxStageState: { ...error, retainRows: true },
@@ -117,7 +113,7 @@ test('a transient stage refresh keeps links beside Retry, while a refusal replac
   assert.equal(rows(denied, 'contacts').some((row) => row.id === 'stage:lead'), false)
   const fold = items(denied, 'inbox').find((item) => item.id === 'inbox-lifecycle')
   assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
-  assert.deepEqual(fold.children.items, [{ id: 'inbox-stages:denied', kind: 'note', tone: 'error', text: refusal.message }])
+  assert.deepEqual(fold.children.items, [{ id: 'inbox-lifecycle:denied', kind: 'note', tone: 'error', text: refusal.message }])
 })
 
 test('Clients keeps work destinations; configuration belongs to Admin', () => {
@@ -190,7 +186,7 @@ test('Inbox holds the three views, teams and accounts', () => {
     '— Teams',
     'Billing',
     'Product',
-    'Accounts',
+    'ACCOUNTS',
   ])
   assert.deepEqual(
     rowsOf(held).map((row) => row.to),
@@ -431,14 +427,12 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
   const said = (item: SidebarMenuItem) =>
     item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said).slice(6), [
-    'Accounts', 'Lifecycle',
+    'ACCOUNTS', 'LIFECYCLE',
   ], 'the stage queues close the Inbox section; Mailboxes is a section of its own')
   const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
-    ['/comms/inbox?view=all&stage=lead', { label: '2 open conversations', text: '2' }],
-    ['/comms/inbox?view=all&stage=customer', undefined],
-    ['/comms/inbox?view=all&stage=new_trial', undefined],
-  ], 'open conversations in each stage, said only above zero and once the read has landed')
+    ['/comms/inbox?view=all&lifecycle=lead', { label: '2 open conversations', text: '2' }],
+  ], 'each visible stage opens the conversations included in its count')
   for (const stage of stages) {
     assert.ok(React.isValidElement<{ stage: { key: string } }>(stage.leading))
     assert.equal(stage.leading.props.stage.key, stage.id.slice('inbox-stage:'.length),
@@ -446,14 +440,14 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
   }
   const current = (search: string) => rows(build({ inboxStages: INBOX_STAGES, search }), 'inbox')
     .filter((row) => row.selection === 'current').map((row) => row.id)
-  assert.deepEqual(current('?view=all&stage=lead'), ['inbox-stage:lead'], 'a stage is not the whole Inbox')
-  assert.deepEqual(current('?view=all&stage=lead&state=all'), [], 'nor is every state in it')
+  assert.deepEqual(current('?view=all&lifecycle=lead'), ['inbox-stage:lead'])
+  assert.deepEqual(current('?view=all&lifecycle=lead&state=all'), [])
 })
 
-test('without stages to list — the Inbox folded, no CRM, or no account — there is no Lifecycle heading', () => {
+test('the Inbox omits the whole lifecycle fold when every count is zero or absent', () => {
   const cases: Array<Partial<ClientsMenuInput>> = [
     { inboxStages: null }, { inboxStages: undefined }, { inboxStages: { stages: [] } },
-    { accounts: [], inboxStages: INBOX_STAGES },
+    { inboxStages: { stages: [{ key: 'cold', label: 'Cold', count: 0 }] } },
   ]
   for (const overrides of cases) {
     const ids = items(build(overrides), 'inbox').map((item) => item.id)
@@ -533,7 +527,7 @@ test('Accounts and Inbox Lifecycle use independent small folds and actionable ne
   const held = items(build({ inboxStages: INBOX_STAGES, accountAttention: { support: 3, sales: 0 } }), 'inbox')
   const folds = held.filter((item) => item.kind === 'fold')
   assert.deepEqual(folds.map((item) => [item.id, item.label, item.startsOpen, item.indentChildren]), [
-    ['inbox-accounts', 'Accounts', true, true], ['inbox-lifecycle', 'Lifecycle', true, true],
+    ['inbox-accounts', 'ACCOUNTS', true, true], ['inbox-lifecycle', 'LIFECYCLE', true, true],
   ])
   const accounts = rowsOf(held).filter((row) => row.id.startsWith('account:'))
   assert.deepEqual(accounts.map((row) => [row.id, row.badge]), [

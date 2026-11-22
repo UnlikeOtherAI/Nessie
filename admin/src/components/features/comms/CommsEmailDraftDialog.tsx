@@ -36,13 +36,14 @@ export const usePrepareCommsEmailDraft = (conversationId: string, draft: UseDraf
 
 /** The email widget owns immediate persistence of its edits and dismissal. */
 export const CommsEmailDraftDialog = ({
-  draft, open, pending, sending = false, error, attachments, sendError, signature, onClose, onSend,
+  draft, open, pending, sending = false, error, attachments, sendError, signature, prepareAction, onClose, onSend,
 }: {
   draft: UseDraftResult<ReplyDraft>; open: boolean; pending: boolean; error: string | null
   attachments: ReactNode
   sendError?: unknown
   sending?: boolean
   /** The signature the person sending it signs with, under the body. */
+  prepareAction?: ReactNode
   signature?: ReactNode
   onClose: () => void; onSend: (email: CommsEmailDraft) => void
 }) => {
@@ -65,5 +66,6 @@ export const CommsEmailDraftDialog = ({
         onClose()
       }}
       onSend={() => { if (email) onSend(email) }} />
+    {prepareAction}
   </Dialog>
 }
