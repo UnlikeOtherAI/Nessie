@@ -56,11 +56,12 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
   route('GET', new RegExp(`^${ROOT}/settings$`), () => state.settings),
   route('PUT', new RegExp(`^${ROOT}/settings$`), ({ body }) => {
     const patch = parse(NewsletterSettingsUpdateSchema, body, 'Settings update')
-    const { challenge, picturesFolder, postalAddress, defaultAgentId } = patch
+    const { brand, challenge, picturesFolder, postalAddress, defaultAgentId } = patch
     const folder = picturesFolder
       ? FOLDERS.find((row) => row.pageId === picturesFolder.pageId && row.spaceId === picturesFolder.spaceId) : null
     if (picturesFolder && !folder) throw new Refusal(404, 'NEWSLETTER_PICTURES_FOLDER_NOT_FOUND')
     state.settings = {
+      brand: brand === undefined ? state.settings.brand : { ...state.settings.brand, ...brand },
       challenge: challenge === undefined ? state.settings.challenge : challenge === null ? null : {
         provider: challenge.provider,
         secretSet: Boolean(challenge.secret)

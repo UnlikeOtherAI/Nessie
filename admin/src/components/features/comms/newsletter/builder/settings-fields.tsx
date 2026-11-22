@@ -91,7 +91,10 @@ export const settingFields = (settings: readonly Setting[], words: SettingWords)
  * A block's props as the contract takes them, after a field changed them: a
  * table's header row, half filled in, has both its words or neither.
  */
-export const settleProps = <Props extends Record<string, unknown>>(settings: readonly Setting[], props: Props): Props => {
+export const settleProps = <Props extends Record<string, unknown>>(
+  settings: readonly Setting[],
+  props: Props,
+): Props => {
   const pairs = settings.filter((setting) => setting.kind === 'pair')
   if (pairs.length === 0) return props
   const next: Record<string, unknown> = { ...props }

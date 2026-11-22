@@ -101,7 +101,8 @@ export const ColumnsBlock = ({ cellBackground, cellBorder, columns, flip, layout
       {sides.map((side, index) => (
         <div key={side} style={card ? {
           background: cellBackground, border: cellBorder ? `1px solid ${cellBorder}` : undefined,
-          borderRadius: M.cell.radius, color: cellBackground ? newsletterSurfaceTextColor(style, cellBackground) : undefined,
+          borderRadius: M.cell.radius,
+          color: cellBackground ? newsletterSurfaceTextColor(style, cellBackground) : undefined,
           padding: M.cell.padding,
         } : undefined}>
           <PlaceProvider value={placeInside({

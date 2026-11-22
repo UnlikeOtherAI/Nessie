@@ -140,7 +140,8 @@ const componentFor = (type: NewsletterBlockType, words: BuilderWords): Component
     defaultProps: defaultsFor(type, words.placeholders),
     fields: { ...settingFields(settings, words.settings), ...slotFields(type) },
     label: words.blocks[type],
-    render: (props) => <NewsletterBlockSurface id={props.id}>{draw(type, props as RenderProps)}</NewsletterBlockSurface>,
+    render: (props) =>
+      <NewsletterBlockSurface id={props.id}>{draw(type, props as RenderProps)}</NewsletterBlockSurface>,
     ...(type === 'Columns' ? {
       // Fewer columns keep every block: a column no longer shown hands its blocks to the one before it.
       resolveData: ({ props }: { props: Record<string, unknown> }) => {
