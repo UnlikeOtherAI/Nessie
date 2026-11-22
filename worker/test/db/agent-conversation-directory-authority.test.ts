@@ -130,7 +130,7 @@ runDatabaseTest('private history with an unknown author remains readable, retain
         { sourceAuthorUserId: null, sourceChannelId: scope.channelId },
       ])
       const receipt = currentContextSourceReceipt(context)
-      const evidenceId = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+      const evidenceId = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
         payload: { content: history.outputPreview }, sourceReceipts: [receipt] })
       const read = () => readContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId, evidenceId,
         authorize: receipts => authorizeContextSources(pipeline.deps, seeded.payload, context, receipts) })

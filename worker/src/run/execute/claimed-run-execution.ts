@@ -1,4 +1,7 @@
 import { restoreInvestigations } from './investigation-receipts.js'
+import { readContextView } from './context-state-store.js'
+import { assertSnapshotIncludesView, inheritedInvestigationsForRun } from './context-investigations.js'
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -62,6 +65,11 @@ export const executeClaimedRun = async (
   })
 
   if (resumeState || recoverDurableView) {
+    const view = await readContextView(deps.prisma, context.run.id)
+    if (view) {
+      assertSnapshotIncludesView(view, resumeState?.investigationReceipts ?? [])
+      await admitNarrativeInvestigations(deps, payload, context, inheritedInvestigationsForRun(view))
+    }
     await restoreInvestigations(deps, payload, context, resumeState ?? undefined)
   }
 

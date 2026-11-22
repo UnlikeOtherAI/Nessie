@@ -1,4 +1,5 @@
 import { admitNarrativeInvestigations } from './narrative-investigation.js'
+import { admitContextInvestigations } from './context-investigations.js'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
@@ -62,6 +63,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
       await admitContextPredecessor({ prisma: tx as PrismaClient, sourceRunId: source.id,
         successorRunId: context.run.id, scope, view, pendingClaim: true })
       try {
+        await admitContextInvestigations(deps, payload, staged, view, carriedRunContextBlocks(view, true))
         await authorizeContextSources(deps, payload, context,
           receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
       } catch (error) {

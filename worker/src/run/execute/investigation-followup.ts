@@ -2,6 +2,9 @@ import type { RunCompletionFollowupJobPayload } from '@nessie/schemas'
 import { InvestigationUnavailableError } from './investigation-note.js'
 import { restoreInvestigations, revalidateInvestigation, sameInvestigation } from './investigation-receipts.js'
 import { readNarrativeAncestry } from './narrative-investigation.js'
+import { investigationsForRun, mergeStoredInvestigations } from './context-investigations.js'
+import { inheritProtectedRunContext } from './context-assignment.js'
+import { ContextDurabilityError, readContextView } from './context-state-store.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Room broadcasts and push carry only a refetch marker. Each downstream summary rechecks its bytes. */
@@ -12,9 +15,15 @@ export const investigationFollowup = async (
   let traceable = true
   try {
     const inherited = await readNarrativeAncestry(deps, context)
-    traceable = inherited.every(parent => payload.investigationReceipts?.some(r => sameInvestigation(r, parent)))
+    const stored = await readContextView(deps.prisma, context.run.id)
+    // A pre-execution local refusal, for example, has no working context to carry.
+    const parent = stored ? null : await inheritProtectedRunContext(deps, payload.source, context)
+    const working = stored ? investigationsForRun(stored)
+      : mergeStoredInvestigations([...(parent?.investigations.values() ?? [])])
+    traceable = [...inherited, ...working].every(parent => payload.investigationReceipts
+      ?.some(r => sameInvestigation(r, parent)))
   } catch (error) {
-    if (!(error instanceof InvestigationUnavailableError)) throw error
+    if (!(error instanceof InvestigationUnavailableError || error instanceof ContextDurabilityError)) throw error
     traceable = false
   }
   if (traceable && payload.investigationReceipts === undefined) {
