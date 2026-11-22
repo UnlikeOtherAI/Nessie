@@ -14,3 +14,10 @@ test('the isolated mail document activates only filtered styles and fences scrip
   assert.match(emailHtmlDocument(body, true, renderId), /img-src https: http: blob:/)
   assert.ok(document.includes(`data-nessie-email-render="${renderId}"`))
 })
+
+test('the approval preview allows embedded pictures as well as published renditions', () => {
+  const picture = '<img src="data:image/png;base64,YQ==" alt="Picture">'
+  const document = emailHtmlDocument(picture, true, '17000000-0000-4000-8000-000000000001', true)
+  assert.match(document, /img-src https: http: blob: data:;/)
+  assert.ok(document.includes(picture))
+})

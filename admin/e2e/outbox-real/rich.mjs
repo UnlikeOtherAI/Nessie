@@ -58,9 +58,14 @@ export const exerciseRichOutbox = async ({
   }, 180_000)
   assert.equal(await prisma.emailBodyImage.count({ where: { sourceAttachmentId: attachment.id } }), 1)
   assert.equal(await prisma.documentPublicLink.count({ where: { pageId: guide.id } }), 0)
+  const showsPicture = () => eventually(async () => {
+    const image = page.getByTestId('outbox-email').getByRole('img', { name: 'Fotka pivovaru', exact: true })
+    assert.equal(await image.evaluate((node) => node.complete && node.naturalWidth > 0), true)
+  })
   await page.goto(`${ADMIN_URL}/comms/outbox/${item.id}`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('markdown-document-card').filter({ hasText: 'Tasting guide' })
     .getByText('When you send this, anyone with the link can open it.').waitFor()
+  await showsPicture()
   await page.getByRole('button', { name: 'Send email', exact: true }).click()
   await eventually(async () => {
     const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })
@@ -73,4 +78,6 @@ export const exerciseRichOutbox = async ({
   assert.ok(delivery.html.includes(link.token), 'the delivered document card uses the public link')
   assert.ok(delivery.decodedHtml.includes(link.token), 'the link survived MIME encoding and SMTP')
   assert.ok(delivery.raw.includes(`Content-ID: <${delivery.contentIds[0]}>`))
+  await page.goto(`${ADMIN_URL}/comms/outbox/${item.id}?view=sent`, { waitUntil: 'domcontentloaded' })
+  await showsPicture()
 }
