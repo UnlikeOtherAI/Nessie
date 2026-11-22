@@ -3,7 +3,7 @@ import { canReadDashboardConversation } from '@nessie/dashboard'
 import {
   agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
 } from '@nessie/db'
-import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
+import { ticketWorkThreadRefOf, type AuthorizedActionContext, type RunStatus } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
 // Statuses a run can be in while it is still live — the set the status surface
@@ -73,12 +73,15 @@ export const loadRunForActor = async (
   prisma: PrismaClient,
   runId: string,
   actor: { organizationId: string; teamId: string; userId: string; sourceActor?: AuthorizedActionContext },
+  options?: { ordinaryReplay: true },
 ): Promise<AccessibleRun | null> => {
   const run = await prisma.run.findFirst({
     where: {
       id: runId,
+      ...(options?.ordinaryReplay ? { ticketWorkId: null } : {}),
       agent: { AND: [agentWorkingInTeamWhere(actor.teamId), buildAgentVisibilityWhere(actor)] },
       thread: {
+        ...(options?.ordinaryReplay ? { ticketWork: { none: {} } } : {}),
         channel: {
           organizationId: actor.organizationId,
           ...channelInTeamWhere(actor.teamId),
@@ -103,6 +106,7 @@ export const loadRunForActor = async (
       thread: {
         select: {
           channelId: true,
+          metadata: Boolean(options?.ordinaryReplay),
           channel: { select: { dashboardId: true, systemChannelType: true } },
         },
       },
@@ -110,6 +114,8 @@ export const loadRunForActor = async (
     },
   })
   if (!run) return null
+  // Ticket-work retries go through the trigger's live work, review and board grants.
+  if (options?.ordinaryReplay && ticketWorkThreadRefOf(run.thread.metadata)) return null
   if (run.thread.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     ...actor, dashboardId: run.thread.channel.dashboardId,
   }))) return null

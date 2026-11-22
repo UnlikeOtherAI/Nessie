@@ -133,11 +133,28 @@
     "title": "Cuma gníomhaire a athrú",
     "text": "Iarr ar an ngníomhaire in comhrá a abhatar a athrú. Roghnaigh stíl chun portráid a ghiniúint nó coinnigh an deilbhín réamhshocraithe. Is tusa amháin a fheiceann portráid do chúntóra phearsanta."
   },
+  "results": {
+    "title": "Úsáid torthaí sa chomhrá",
+    "items": [
+      "Roghnaigh <strong>Cuir ticéid i gcomparáid</strong> ar liosta ticéad. Scag nó sórtáil an liosta agus cuir tic leis na cinn atá uait. Roinn do ghearrliosta nó iarr ar an ngníomhaire na tosaíochtaí a chur i gcomparáid sa snáithe inar foilsíodh liosta na dticéad. Má tá cead agat, roghnaigh tosaíocht nua agus sábháil í.",
+      "Oscail <strong>Cuir pleananna taighde i gcomparáid</strong> san achoimre Deep Water. Athraigh idir na pleananna agus cuir na rannáin nó na dátaí in eagar. Coinníonn gach plean a chuid athruithe. Tosaigh an plean atá uait nó iarr cur chuige eile.",
+      "Iarr liosta doiciméad, ríomhphost nó taifead CRM. Roghnaigh ró chun é a léamh os cionn an chomhrá. Dún an réamhamharc chun filleadh ar an leathanach céanna nó oscail an taifead iomlán. Ní fheiceann tú ach na míreanna a bhfuil rochtain agat orthu.",
+      "Oscail réimse na ceiste ar thoradh cuardaigh gréasáin nó roghnaigh tréimhse ar chairt má tá an rogha sin ann. Chun ceist a chur faoi raon, roghnaigh an tréimhse dheireanach. Féadfaidh tú suas le seacht dtréimhse as a chéile a chur san áireamh. Scríobh do cheist agus seol í in éineacht le do rogha chuig snáithe na bhfreagraí.",
+      "Gearrtar táille aon chuardaigh amháin nuair a osclaíonn tú leathanach nua torthaí gréasáin. Má chuireann tú ceist faoi thoradh ar an leathanach sin, seiceálann Nessie do chead rochtana arís agus úsáideann an gníomhaire an toradh roghnaithe chun freagra a thabhairt. Ní ghearrtar an dara táille chuardaigh as an gceist.",
+      "Tar éis 15 nóiméad, ní mór toradh ón leathanach a d’oscail tú a athnuachan. Fanann do cheist sa bhosca. Roghnaigh <strong>Athnuaigh an cuardach</strong> chun cuardach íoctha amháin eile a údarú. Léigh an toradh agus aon athruithe air, ansin roghnaigh <strong>Deimhnigh agus cuir an cheist</strong> chun í a sheoladh. Mura bhfuil an toradh ann a thuilleadh, is féidir do dhréacht a úsáid le toradh eile."
+    ]
+  },
   "cards": {
     "title": "Cártaí agus iontráil shábháilte",
     "items": [
       "Úsáideann gníomhairí cártaí le haghaidh gach rud ar cheart duit cinneadh a dhéanamh air nó a líonadh: dréacht ríomhphoist le seoladh, rogha idir roinnt roghanna, plean le ceadú.",
-      "Nuair a bhrúnn tú cnaipe ar chárta, scríobhtar teachtaireacht ghnáthach uait sa chomhrá, ionas gur féidir le gach duine a fheiceáil cad a socraíodh agus cé a socraigh é.",
+      "Roghnaigh freagra ar an gcárta bán sa chomhrá. Ar roinnt cártaí is féidir níos mó ná freagra amháin a roghnú. Nuair a sheolann tú do fhreagra, feictear sa chomhrá cé a d’fhreagair.",
+      "Ag brath ar do rogha, seans go bhfeicfidh tú réimse eile, mar shampla don seomra má tá cruinniú ar an láthair agat. Má athraíonn tú do rogha agus má imíonn an réimse, déantar neamhaird den fhreagra a chuir tú ann.",
+      "Oscail na sonraí chun an t-eolas ar an gcárta a scrúdú gan teachtaireacht eile a iarraidh ar an ngníomhaire.",
+      "Is féidir téacs na seanteachtaireachtaí a chuardach fós, fiú mura bhfuil na cnaipí ar a gcártaí le feiceáil a thuilleadh.",
+      "Is féidir leat ceist a chur faoi chinneadh a rinneadh níos luaithe sa chomhrá céanna. Is féidir leis an ngníomhaire sonraí an chárta a bhfuil cead léite aige orthu a oscailt arís.",
+      "Os cionn bhosca na teachtaireachta, taispeánann <strong>Ag fanacht leat</strong> cárta ar féidir leat é a fhreagairt. Freagair ansin nó téigh go dtí an teachtaireacht bhunaidh.",
+      "Agus an cárta á ullmhú, seans go bhfeicfidh tú teideal agus sliocht. Úsáid na cnaipí tar éis a fhoilsithe. Má tá nasc sa stádas leis an obair a d’fhoilsigh an cárta, roghnaigh é chun smaointeoireacht an ghníomhaire a fheiceáil sa chomhrá.",
       "Nuair a theastaíonn pasfhocal nó cód ó shuíomh gréasáin nó ó sheirbhís, postálann an gníomhaire cárta iontrála sábháilte. Téann an méid a chlóscríobhann tú díreach chuig an áit a dteastaíonn sé; ní fheiceann an gníomhaire riamh é agus ní bhíonn sé le feiceáil sa chomhrá.",
       "Nuair nach féidir le gníomhaire rud a oscailt mar go bhfuil cuntas ag teastáil, mar shampla nasc chuig comhad i stór príobháideach, tairgeann sé an nasc i gcárta. Roghnaigh an aip agus sínigh isteach sa chárta féin; is tusa amháin a fhéadann é a úsáid. Má tá an nasc sin ag teastáil le d’iarratas, leanann an gníomhaire ar aghaidh a luaithe a oibríonn sé.",
       "Molann an cárta aipeanna a rinne Nessie nó a d’athbhreithnigh sí, aipeanna d’eagraíochta féin agus aipeanna atá nasctha agat cheana. Ní mholtar aip nár athbhreithnigh Nessie ach amháin nuair a fhoilsíonn déantóir na seirbhíse féin í, agus insíonn an gníomhaire duit nár athbhreithnigh Nessie í.",

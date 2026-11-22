@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "Deine Antwort steht aus",
+    "answer": "Hier antworten",
+    "collapse": "Formular ausblenden",
+    "jump": "Zur Nachricht"
+  },
+  "referenceList": {
+    "documents": "Dokumente",
+    "email": "E-Mails",
+    "crm": "CRM-Einträge",
+    "empty": "Keine Einträge zum Anzeigen.",
+    "unavailable": "Diese Informationen sind nicht verfügbar.",
+    "untitled": "Ohne Titel"
+  },
   "compose": {
     "close": "Neue Nachricht schließen",
     "chooseRecipient": "Wähle mindestens einen Empfänger aus.",
@@ -266,6 +280,7 @@
     "restart": "Neu starten"
   },
   "thinking": {
+    "preparingCard": "Karte wird vorbereitet…",
     "status": {
       "checking_completion": "Ich prüfe, ob die Antwort vollständig ist…",
       "continuing": "Ich setze die angeforderte Arbeit fort…"
@@ -319,6 +334,33 @@
     "loadFailed": "Das Ticket konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
     "dismiss": "Schließen"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorität für {{title}}",
+    "changed": "Aktuelle Priorität: {{current}}. Deine Auswahl: {{intended}}.",
+    "applyLatest": "Auf aktualisiertes Ticket anwenden",
+    "saveFailed": "Die Priorität konnte nicht gespeichert werden. Versuche es erneut.",
+    "sent": "Gesendet",
+    "sendFailed": "Die Tickets konnten nicht gesendet werden. Prüfe die Liste und versuche es erneut.",
+    "compareTickets": "Tickets vergleichen",
+    "filter": "Nach Titel filtern",
+    "sort": "Tickets sortieren",
+    "original": "Ursprüngliche Reihenfolge",
+    "byTitle": "Titel",
+    "onlySelected": "Nur Auswahl",
+    "noMatches": "Keine passenden Tickets.",
+    "select": "{{title}} zur Auswahl hinzufügen",
+    "selected": "Ausgewählt: {{count}}",
+    "action": {
+      "explain": "Priorität erklären",
+      "compare": "Prioritäten vergleichen",
+      "send": "Auswahl senden"
+    },
+    "message": {
+      "explain": "Warum hat Ticket {{ids}} diese Priorität?",
+      "compare": "Wie unterscheiden sich die Prioritäten dieser Tickets? {{ids}}",
+      "send": "Meine Auswahl: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
@@ -530,6 +572,8 @@
       "actionError": "Der Anruf konnte nicht geändert werden."
     },
     "agentCard": {
+      "loadFailed": "Die Karte konnte nicht geladen werden.",
+      "unavailable": "Diese Karte ist nicht verfügbar.",
       "portrait": {
         "selfQuestion": "Wie soll ich aussehen?",
         "agentQuestion": "Wie soll {{name}} aussehen?",
@@ -831,6 +875,25 @@
       "couldNotLoad": "Dieser Entwurf konnte nicht geladen werden.",
       "retry": "Erneut versuchen",
       "loadingDraft": "Entwurf wird geladen…"
+    },
+    "investigate": {
+      "refreshCost": "Diese Suchergebnisse sind abgelaufen. Beim Aktualisieren wird eine weitere kostenpflichtige Websuche ausgeführt.",
+      "refreshSearch": "Suche aktualisieren",
+      "resultConfirmed": "Dieses Ergebnis steht weiterhin auf der Seite.",
+      "resultChanged": "Dieses Ergebnis hat sich geändert. Prüfe es, bevor du deine Frage sendest.",
+      "resultGone": "„{{title}}“ steht nicht mehr auf dieser Seite. Wähle ein anderes Ergebnis für deine Frage.",
+      "confirmAsk": "Bestätigen und fragen",
+      "refreshFailed": "Die Ergebnisse konnten nicht aktualisiert werden. Deine Frage ist noch da.",
+      "about": "Zu diesem Ergebnis fragen",
+      "aboutTitle": "Frage zu „{{title}}“ stellen",
+      "question": "Deine Frage",
+      "why": "Warum gerade diese Auswahl?",
+      "ask": "Fragen",
+      "sent": "Frage im Thread gesendet.",
+      "failed": "Deine Frage konnte nicht gesendet werden. Öffne die Quelle erneut und versuche es noch einmal.",
+      "period": "Nach einem Zeitraum im Diagramm fragen",
+      "through": "Bis",
+      "selectedPeriod": "Zeitraum im Diagramm: {{period}}"
     },
     "webSearch": {
       "searchNoResults": "Keine Ergebnisse auf dieser Seite.",

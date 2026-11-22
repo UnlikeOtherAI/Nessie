@@ -4,7 +4,7 @@ import type { GoalView } from '@nessie/schemas'
 import { useGoalControl } from '../../../facades/outcome-jobs/goal-hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
-export const GoalControls = ({ goal }: { goal: GoalView }) => {
+export const GoalControls = ({ goal, projectedReceipt = false }: { goal: GoalView; projectedReceipt?: boolean }) => {
   const { t } = useTranslation('specialistTeams')
   const control = useGoalControl()
   const [failure, setFailure] = useState<string | null>(null)
@@ -21,14 +21,14 @@ export const GoalControls = ({ goal }: { goal: GoalView }) => {
     <ul className="list-inside list-disc text-xs">{goal.criteria.map((criterion) =>
       <li key={criterion.id}>{criterion.requirement}</li>)}</ul>
     <div className="flex flex-wrap gap-2">
-      {goal.canPause ? <button className="admin-button admin-button-secondary admin-button-compact"
+      {!projectedReceipt && goal.canPause ? <button className="admin-button admin-button-secondary admin-button-compact"
         disabled={control.isPending} type="button" onClick={() => press('pause')}>{t('goal.pause')}</button> : null}
-      {goal.canResume ? <button className="admin-button admin-button-secondary admin-button-compact"
+      {!projectedReceipt && goal.canResume ? <button className="admin-button admin-button-secondary admin-button-compact"
         disabled={control.isPending} type="button" onClick={() => press('resume')}>{t('goal.resume')}</button> : null}
-      {goal.canStop ? <button className="admin-button admin-button-secondary admin-button-compact"
+      {!projectedReceipt && goal.canStop ? <button className="admin-button admin-button-secondary admin-button-compact"
         disabled={control.isPending} type="button" onClick={() => press('stop')}>{t('goal.stop')}</button> : null}
     </div>
-    {goal.canStop && goal.criteria.length ? <p className="text-xs text-[color:var(--tx2)]">
+    {!projectedReceipt && goal.canStop && goal.criteria.length ? <p className="text-xs text-[color:var(--tx2)]">
       {t('goal.amendHint')}</p> : null}
     {failure ? <p role="alert" className="text-xs text-[color:var(--danger-text)]">{failure}</p> : null}
   </div>

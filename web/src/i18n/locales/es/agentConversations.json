@@ -133,11 +133,28 @@
     "title": "Cambiar el aspecto de un agente",
     "text": "Pide al agente en una conversación que cambie su avatar. Elige un estilo para generar un retrato o conserva el icono predeterminado. Solo tú puedes ver el retrato de tu asistente personal."
   },
+  "results": {
+    "title": "Trabajar con resultados en la conversación",
+    "items": [
+      "En una lista de tickets, elige <strong>Comparar tickets</strong>. Filtra u ordena la lista y marca los tickets que te interesen. Desde la tarjeta, comparte la selección o pide al agente que compare las prioridades en el hilo donde se publicó la lista. Si tienes permiso, puedes elegir una prioridad nueva y guardarla.",
+      "En el documento de preparación de Deep Water, abre <strong>Comparar planes de investigación</strong>. Cambia de plan y edita sus capítulos o intervalos de fechas. Cada plan conserva sus cambios. Inicia el que prefieras o pide al planificador que sugiera otro enfoque.",
+      "Pide al agente una lista de documentos, correos o registros del CRM. Selecciona una fila para leerla sobre la conversación. Cierra la vista para volver a la misma página de la lista o abre el registro completo. Solo aparecen los elementos a los que tienes acceso.",
+      "Abre el campo de preguntas de un resultado de búsqueda web o selecciona un periodo en un gráfico que ofrezca esa opción. Para preguntar por un intervalo, elige el periodo final. Puedes incluir hasta siete periodos consecutivos. Escribe tu pregunta y envíala al hilo de respuestas junto con tu selección.",
+      "Abrir una página nueva de resultados web consume una búsqueda de pago. Si preguntas por un resultado de esa página, Nessie vuelve a comprobar tu acceso y el agente usa el resultado elegido para responder. No se cobra una segunda búsqueda por esa pregunta.",
+      "Cuando han pasado 15 minutos desde que abriste la página, tienes que actualizar el resultado para preguntar por él. La pregunta sigue en el campo de texto. Elige <strong>Actualizar búsqueda</strong> para autorizar una búsqueda de pago más. Revisa el resultado y los posibles cambios y pulsa <strong>Confirmar y preguntar</strong> para enviar la pregunta. Si el resultado ha desaparecido, puedes usar el borrador con otro."
+    ]
+  },
   "cards": {
     "title": "Tarjetas y entrada segura",
     "items": [
       "Los agentes usan tarjetas para todo lo que debes decidir o completar: un borrador de correo para enviar, una elección entre opciones, un plan que aprobar.",
-      "Al pulsar un botón de una tarjeta se escribe un mensaje normal tuyo en la conversación, de modo que todos pueden ver qué se decidió y quién lo decidió.",
+      "Elige una opción en la tarjeta blanca de la conversación. Algunas tarjetas permiten elegir varias. Al enviar la respuesta, en la conversación se ve quién ha respondido.",
+      "Según lo que elijas, puede aparecer otro campo, como la sala para una reunión presencial. Si cambias de opción y el campo desaparece, se descarta lo que hayas escrito en él.",
+      "Despliega los detalles para consultar los datos de la tarjeta sin pedirle otro mensaje al agente.",
+      "Puedes seguir buscando el texto de mensajes antiguos aunque los botones de sus tarjetas ya no aparezcan.",
+      "Puedes preguntar por una decisión anterior en la misma conversación. El agente puede volver a abrir los detalles de la tarjeta que tiene permiso para leer.",
+      "Encima del cuadro de mensaje, <strong>Pendiente de tu respuesta</strong> muestra una tarjeta que puedes contestar. Elige Responder aquí o usa Ir al mensaje para leer la conversación original.",
+      "Mientras el agente prepara una tarjeta, puedes ver el título y un extracto. Los controles están disponibles cuando se publica. Si el estado enlaza con la ejecución que publicó la tarjeta, selecciónalo para ver el razonamiento del agente en la conversación.",
       "Cuando una web o un servicio necesita una contraseña o un código, el agente publica una tarjeta de entrada segura. Lo que escribes va directamente a donde se necesita; el agente nunca lo ve y nunca aparece en la conversación.",
       "Cuando un agente no puede abrir algo porque necesita una cuenta, como un enlace a un archivo de un repositorio privado, te ofrece la conexión en una tarjeta. Elige la aplicación e inicia sesión dentro de la tarjeta; solo tú puedes usarla. Si tu petición necesita esa conexión, el agente continúa en cuanto funciona.",
       "La tarjeta sugiere aplicaciones creadas o revisadas por Nessie, las aplicaciones propias de tu organización y las que ya has conectado. Una aplicación que Nessie no ha revisado solo se sugiere cuando la publica el propio creador del servicio, y el agente te dice que Nessie no la ha revisado.",

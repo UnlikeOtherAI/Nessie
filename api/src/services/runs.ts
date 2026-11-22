@@ -6,6 +6,7 @@ import {
   parseTaskId,
   parseThreadId,
   parseUserId,
+  ticketWorkThreadRefOf,
   withActionContext,
   withDelegatedSystemDmIdentity,
   type AuthorizedActionContext,
@@ -116,7 +117,8 @@ export const listRestartableRuns = async (
     where: {
       agent: { AND: [agentWorkingInTeamWhere(teamId), buildAgentVisibilityWhere({ organizationId, userId })] },
       status: { in: RESTARTABLE_RUN_STATUSES },
-      thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } },
+      thread: { ticketWork: { none: {} }, channel: { organizationId, ...channelInTeamWhere(teamId) } },
+      ticketWorkId: null,
       triggerMessageId: { not: null },
     },
     orderBy: { finishedAt: 'desc' },
@@ -128,7 +130,7 @@ export const listRestartableRuns = async (
       finishedAt: true,
       createdAt: true,
       threadId: true,
-      thread: { select: { channelId: true } },
+      thread: { select: { channelId: true, metadata: true } },
       agent: { select: { name: true } },
       triggerMessage: { select: { metadata: true } },
       checkpoint: { select: { id: true, consumedByRunId: true } },
@@ -138,7 +140,7 @@ export const listRestartableRuns = async (
   })
 
   return runs
-    .filter((run) => handoffProductSlug(run.triggerMessage?.metadata ?? null) === null)
+    .filter((run) => !ticketWorkThreadRefOf(run.thread.metadata) && handoffProductSlug(run.triggerMessage?.metadata ?? null) === null)
     .map((run) => ({
       id: run.id,
       agentId: run.agentId,
@@ -317,7 +319,7 @@ export const restartRun = async (
     organizationId: input.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
-  })
+  }, { ordinaryReplay: true })
   if (!run) return { kind: 'not_found' }
   if (run.goalOwnerId) return { kind: 'not_restartable', status: run.status }
 

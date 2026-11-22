@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import { findInvestigationSource } from '@nessie/team-admin'
 
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
@@ -28,6 +29,18 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   } as never)
   const read = () => app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
   try {
+    const card = await s.prisma.message.create({ data: {
+      threadId: s.thread.id, role: 'assistant', agentId: s.agent.id, content: 'Tickets',
+      metadata: { taskListPresentation: { schemaVersion: 1, taskIds: [s.task.id] } },
+      basisScopes: { create: { scopeType: 'project', scopeId: s.project.id, organizationId: s.org.id } },
+    } })
+    const source = { messageId: card.id, threadId: s.thread.id, channelId: s.channel.id,
+      organizationId: s.org.id, teamId: s.team.id }
+    const work = { agentId: s.agent.id, projectId: s.project.id, ownerUserId: s.user.id }
+    assert.equal(await findInvestigationSource(s.prisma, source), null)
+    assert.equal((await findInvestigationSource(s.prisma, { ...source, work }))?.id, card.id)
+    assert.equal(await findInvestigationSource(s.prisma, { ...source, work: { ...work, ownerUserId: outsider.id } }), null)
+    assert.equal(await findInvestigationSource(s.prisma, { ...source, work: { ...work, projectId: randomUUID() } }), null)
     await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: {
       status: 'done', endedAt: new Date(), endedReason: 'left_flow', stateReason: 'left_flow',
     } })

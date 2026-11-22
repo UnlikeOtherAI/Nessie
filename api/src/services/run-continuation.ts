@@ -62,7 +62,7 @@ export const continueRun = async (
     organizationId: input.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,
-  })
+  }, { ordinaryReplay: true })
   if (!run) return { kind: 'not_found' }
 
   // A PA presence belongs to its principal, even though colleagues can read

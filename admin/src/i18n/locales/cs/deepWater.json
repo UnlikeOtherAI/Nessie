@@ -57,6 +57,13 @@
     "readyReason": "je připravena",
     "researchButtonReason": "Výzkum s DeepWater — {{reason}}"
   },
+  "plans": {
+    "compare": "Porovnat plány výzkumu",
+    "working": "Pracovní plán",
+    "section": "Výzkum jedné kapitoly",
+    "dates": "Jiné časové období",
+    "suggest": "Navrhni jiný přístup"
+  },
   "brief": {
     "continue": "Pokračovat v zadání",
     "view": "Zobrazit zadání",

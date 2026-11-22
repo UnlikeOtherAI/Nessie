@@ -4,5 +4,8 @@
 // test/query-key-invariants.test.ts.
 
 export const agentCardKeys = {
+  waitingIn: (threadId: string) => ['agent-cards', 'waiting', threadId] as const,
+  waiting: (threadId: string, channelId: string, rootMessageId?: string, userId?: string, teamId?: string | null) =>
+    ['agent-cards', 'waiting', threadId, channelId, rootMessageId ?? null, userId ?? null, teamId ?? null] as const,
   card: (cardId?: string) => ['agent-cards', cardId ?? null] as const,
 }

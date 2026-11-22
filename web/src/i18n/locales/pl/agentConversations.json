@@ -133,11 +133,28 @@
     "title": "Zmiana wyglądu agenta",
     "text": "Poproś agenta w rozmowie o zmianę awatara. Wybierz styl, aby wygenerować portret, lub zachowaj domyślną ikonę. Tylko Ty widzisz portret swojego osobistego asystenta."
   },
+  "results": {
+    "title": "Praca z wynikami w rozmowie",
+    "items": [
+      "Na liście zgłoszeń wybierz <strong>Porównaj zgłoszenia</strong>. Filtruj lub sortuj listę i zaznacz interesujące Cię pozycje. Udostępnij wybrane zgłoszenia lub poproś agenta o porównanie priorytetów w wątku, w którym opublikowano listę. Jeśli masz uprawnienia, wybierz nowy priorytet i zapisz go.",
+      "W opisie badania Deep Water otwórz <strong>Porównaj plany badania</strong>. Przełączaj plany i edytuj ich sekcje lub zakresy dat. Każdy plan zachowuje własne zmiany. Uruchom wybrany plan lub poproś o inne podejście.",
+      "Poproś o listę dokumentów, e-maili lub rekordów CRM. Wybierz wiersz, aby otworzyć podgląd nad rozmową. Zamknij go, aby wrócić na tę samą stronę, albo otwórz pełny rekord. Lista pokazuje tylko dostępne Ci pozycje.",
+      "Otwórz pole pytania przy wyniku wyszukiwania w sieci lub wybierz okres na wykresie, jeśli ma taką opcję. Aby zapytać o przedział, wybierz okres końcowy. Możesz uwzględnić do siedmiu kolejnych okresów. Wpisz pytanie i wyślij je wraz z wyborem do wątku odpowiedzi.",
+      "Otwarcie nowej strony wyników wyszukiwania w sieci kosztuje tyle co jedno wyszukanie. Gdy zapytasz o wynik z tej strony, Nessie ponownie sprawdzi Twój dostęp, a agent odpowie na podstawie wybranego wyniku. Za to pytanie nie jest naliczana druga opłata za wyszukanie.",
+      "Po 15 minutach od otwarcia strony wyników trzeba odświeżyć wynik przed zadaniem pytania. Treść pytania pozostaje w polu. Wybierz <strong>Odśwież wyszukiwanie</strong>, aby zatwierdzić jeszcze jedno płatne wyszukanie. Sprawdź zwrócony wynik i ewentualne zmiany, a następnie wybierz <strong>Potwierdź i zapytaj</strong>, aby wysłać pytanie. Jeśli wyniku już nie ma, możesz wykorzystać zapisane pytanie przy innym."
+    ]
+  },
   "cards": {
     "title": "Karty i bezpieczne wprowadzanie danych",
     "items": [
       "Agenci używają kart do wszystkiego, co powinieneś rozstrzygnąć lub uzupełnić: szkicu e-maila do wysłania, wyboru między opcjami, planu do zatwierdzenia.",
-      "Naciśnięcie przycisku na karcie zapisuje w rozmowie zwykłą wiadomość od ciebie, dzięki czemu wszyscy widzą, co zostało ustalone i przez kogo.",
+      "Wybierz opcję na białej karcie w rozmowie. Niektóre karty pozwalają wybrać kilka opcji. Po wysłaniu odpowiedzi w rozmowie widać, kto odpowiedział.",
+      "W zależności od wyboru może pojawić się dodatkowe pole, na przykład na nazwę sali przy spotkaniu stacjonarnym. Jeśli zmienisz wybór i pole zniknie, wpisana w nim odpowiedź zostanie pominięta.",
+      "Rozwiń szczegóły, aby obejrzeć dane na karcie bez proszenia agenta o kolejną wiadomość.",
+      "Starsze wiadomości nadal można wyszukiwać po treści, nawet jeśli przyciski na ich kartach już zniknęły.",
+      "O wcześniejszą decyzję możesz zapytać w tej samej rozmowie. Agent może ponownie otworzyć szczegóły karty, do których ma dostęp.",
+      "Nad polem wiadomości sekcja <strong>Czeka na Twoją odpowiedź</strong> pokazuje kartę, na którą możesz odpowiedzieć. Odpowiedz na miejscu lub przejdź do pierwotnej wiadomości.",
+      "Gdy agent przygotowuje kartę, możesz zobaczyć jej tytuł i fragment. Przyciski są dostępne po publikacji. Jeśli status odsyła do zadania, w którym opublikowano kartę, wybierz go, aby zobaczyć tok rozumowania agenta w tej rozmowie.",
       "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia.",
       "Gdy agent nie może czegoś otworzyć, bo potrzebne jest konto, na przykład linku do pliku w prywatnym repozytorium, proponuje połączenie na karcie. Wybierz aplikację i zaloguj się bezpośrednio na karcie; tylko ty możesz z niej skorzystać. Jeśli twoja prośba wymaga tego połączenia, agent kontynuuje, gdy tylko zacznie ono działać.",
       "Karta proponuje aplikacje stworzone lub sprawdzone przez Nessie, własne aplikacje twojej organizacji i aplikacje, które już połączyłeś. Aplikacja niesprawdzona przez Nessie jest proponowana tylko wtedy, gdy publikuje ją sam twórca usługi, a agent mówi ci, że Nessie jej nie sprawdzała.",
