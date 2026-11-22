@@ -4,11 +4,13 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import {
+  NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_DEFAULT_STYLE,
   NEWSLETTER_DESIGNER_TOOL_NAMES,
   NewsletterDesignerChatRequestSchema,
   NewsletterDesignerOperationSchema,
   applyNewsletterDesignerOperation,
+  newsletterBlocks,
   type AuthorizedActionContext,
   type NewsletterDesignerOperation,
   type NewsletterDesignerState,
@@ -206,6 +208,64 @@ test('a request in any language or spelling reaches the model as written, and it
   })
 })
 
+test('the model is told the blocks there are, the ones that hold others among them', async () => {
+  const { sent } = await chat(request('hi'), [says('Hello.')])
+  const rules = sent[0]?.messages[0]?.content ?? ''
+  for (const kind of [...NEWSLETTER_BLOCK_TYPES]) assert.match(rules, new RegExp(`\\b${kind}\\b`), kind)
+  assert.match(rules, /Section is a band of colour across the email, or a box, and goes only in the email itself/)
+  assert.match(rules, /name that setting null/)
+})
+
+test('an element, a Card and a cleared setting reach the canvas, however the request is worded', async () => {
+  // A heading with a colour of its own, which the request takes back.
+  const coloured = (): NewsletterEmailDocument => {
+    const document = email()
+    const [title] = document.content
+    assert.ok(title?.type === 'Heading')
+    title.props.color = '#b45309'
+    return document
+  }
+  const asked = [
+    'add a hero with our offer, a card with the opening hours, and drop the heading colour',
+    'přidej hero s nabídkou, kartu s otevírací dobou a zruš barvu nadpisu',
+    'pls ad a hero w/ the ofer + a kard w opening hrs, n lose the heding colr',
+    'füg bitte nen Hero mit dem Angebot ein, ne Karte mit den Öffnungszeiten und nimm die Farbe vom Titel weg',
+  ]
+  const canvases: string[] = []
+  for (const content of asked) {
+    const { operations, sent } = await chat(request(content, { document: coloured() }), [
+      calls(
+        ['email_insert_block', { block: { type: 'Hero', heading: 'Two cups for one', buttonLabel: 'Come by',
+          stockId: 'food/hero-1', alt: 'A table of coffee' }, before: 'title' }],
+        ['email_insert_block', { block: { type: 'Card', background: '#f3ead8', blocks: [
+          { type: 'Heading', text: 'Opening hours', level: 'h3' },
+          { type: 'Table', rows: [{ label: 'Mon–Fri', value: '7–18' }, { label: 'Sat', value: '8–14' }] },
+        ] }, after: 'intro' }],
+        ['email_update_block', { id: 'title', color: null }],
+      ),
+      says('Done.'),
+    ])
+    assert.deepEqual(sent[0]?.messages.at(-1), { role: 'user', content })
+    assert.deepEqual(operations.map((operation) => operation.op), ['insert', 'insert', 'update'])
+    assert.deepEqual(operations[2], { op: 'update', id: 'title', props: { color: null } })
+    const canvas = operations.reduce<NewsletterDesignerState>((state, operation) => {
+      const applied = applyNewsletterDesignerOperation(state, operation)
+      return applied.ok ? applied.state : assert.fail(applied.reason)
+    }, { document: coloured(), subject: 'New beans', previewText: '' })
+    assert.deepEqual(canvas.document.content.map((entry) => entry.type), ['Hero', 'Heading', 'Text', 'Card'])
+    const [hero, title, , card] = canvas.document.content
+    assert.ok(hero?.type === 'Hero' && hero.props.stockId === 'food/hero-1' && hero.props.shade === 'dark')
+    assert.ok(title?.type === 'Heading')
+    assert.equal('color' in title.props, false, 'a setting named null is left out, as if nobody had chosen it')
+    assert.ok(card?.type === 'Card')
+    assert.deepEqual(card.props.blocks.map((entry) => entry.type), ['Heading', 'Table'])
+    // New ids differ by request; everything else is the same email.
+    const ids = newsletterBlocks(canvas.document).map((entry) => entry.props.id).filter((id) => !['title', 'intro'].includes(id))
+    canvases.push(ids.reduce((json, id, index) => json.replaceAll(id, `new-${index}`), JSON.stringify(canvas.document)))
+  }
+  for (const canvas of canvases) assert.equal(canvas, canvases[0])
+})
+
 test('a call that cannot be made is answered with why, the canvas is not told, and the model corrects itself', async () => {
   const { operations, sent, streamed } = await chat(request('zkrať nadpis'), [
     calls(['email_update_block', { id: 'Heading-1', text: 'Říjen' }]),
@@ -215,7 +275,7 @@ test('a call that cannot be made is answered with why, the canvas is not told, a
   ])
   const answers = (turn: number) => sent[turn]?.messages.filter((message) => message.role === 'tool').map((message) => message.content)
   assert.deepEqual(answers(1), ['Not changed: There is no block "Heading-1". The blocks are: title, intro.'])
-  assert.match(answers(2)?.[1] ?? '', /^Not changed: .*A Heading block takes: text, level, align\.$/)
+  assert.match(answers(2)?.[1] ?? '', /^Not changed: .*A Heading block takes: text, level, align, color\.$/)
   assert.deepEqual(answers(3)?.[2], 'Changed.')
   // Only the change that could be made reached the canvas.
   assert.deepEqual(operations, [{ op: 'update', id: 'title', props: { text: 'Říjen' } }])
