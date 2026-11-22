@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { walkDissertation } from './steps-dissertation.mjs'
+import { walkBriefPlans, walkPlanSuggestion } from './steps-plans.mjs'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
@@ -243,6 +244,11 @@ try {
     const dissertation = await open(dissertationContext, summaryStartQuery.replace('&start=lost-once', ''))
     await walkDissertation(dissertation)
     await dissertationContext.close()
+    const plansContext = await browser.newContext({ viewport: { width, height: 900 } })
+    await routeServer(plansContext)
+    await walkBriefPlans(await open(plansContext, summaryStartQuery))
+    await walkPlanSuggestion(await open(plansContext, summaryStartQuery.replace('&preserveDraft=1', '')))
+    await plansContext.close()
   }
   await walkLostSummaryStart(await open(desktop, summaryStartQuery), snap)
   await lostAnswer.close()

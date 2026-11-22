@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+
+const posts = (page) => page.evaluate(() => window.__research.calls.filter(call => call.method === 'POST'))
+
+export async function walkBriefPlans(page) {
+  const dialog = page.getByTestId('research-brief-dialog')
+  const comparison = dialog.getByTestId('research-brief-plans')
+  await comparison.locator('summary').click()
+  const choose = name => comparison.locator('label').filter({ hasText: name }).click()
+  const chapters = dialog.getByTestId('research-brief-pillars').getByRole('textbox')
+  await chapters.first().fill('Costs in rented homes')
+  await choose('Single-section study')
+  assert.equal(await chapters.count(), 1)
+  assert.equal(await chapters.first().inputValue(), 'Costs and grants')
+  await chapters.first().fill('Measured winter performance')
+  await choose('Alternative date range')
+  assert.equal(await chapters.count(), 3)
+  await dialog.getByTestId('research-brief-advanced').locator('summary').click()
+  const recency = dialog.locator('[data-setting="recency"] select')
+  assert.equal(await recency.inputValue(), 'month')
+  await recency.selectOption('week')
+  await choose('Working plan')
+  assert.equal(await chapters.first().inputValue(), 'Costs in rented homes')
+  assert.equal(await recency.inputValue(), 'any')
+  await choose('Single-section study')
+  assert.equal(await chapters.first().inputValue(), 'Measured winter performance')
+  assert.match(await comparison.innerText(), /Measured winter performance/)
+  await choose('Alternative date range')
+  assert.equal(await recency.inputValue(), 'week')
+  assert.deepEqual(await posts(page), [])
+
+  await chapters.nth(1).fill('Performance in historic homes')
+  const preview = await chapters.evaluateAll(inputs => inputs.map(input => input.value))
+  const publish = dialog.getByRole('switch', { name: 'Publish on research.deepwater.live' })
+  await publish.click()
+  const start = dialog.getByRole('button', { name: 'Start full report', exact: true })
+  await start.click()
+  await dialog.getByRole('alert').waitFor()
+  const initial = await posts(page)
+  assert.equal(initial.length, 1)
+  const [first] = initial
+  assert.ok(first.path.endsWith('/start'))
+  assert.deepEqual(first.body, { actionId: first.body.actionId, revision: 2,
+    settings: { recency: 'week' }, pillars: preview, public: true })
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await comparison.getByText(/Compare research plans · Alternative date range/).waitFor()
+  assert.equal(await publish.getAttribute('aria-checked'), 'true')
+  await start.click()
+  await dialog.getByText('Starting the research…', { exact: true }).waitFor()
+  const retried = await posts(page)
+  assert.equal(retried.length, 1)
+  const [retry] = retried
+  assert.ok(retry.path.endsWith('/start'))
+  assert.deepEqual(retry.body, first.body)
+}
+
+export async function walkPlanSuggestion(page) {
+  const dialog = page.getByTestId('research-brief-dialog')
+  const suggest = dialog.getByRole('button', { name: 'Suggest a different approach' })
+  assert.deepEqual(await posts(page), [])
+  await suggest.click()
+  await dialog.getByTestId('research-brief-replying').waitFor()
+  const sent = await posts(page)
+  assert.equal(sent.length, 1)
+  assert.ok(sent[0].path.endsWith('/messages'))
+  assert.equal(sent[0].body.message, 'Suggest a different approach')
+  assert.ok(await suggest.isDisabled())
+}
