@@ -215,7 +215,7 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   assert.equal(scheduled.payload.message.cc, args.cc[0])
 })
 
-test('every message to a customer needs clients_send, and nothing else does', async () => {
+test('customer messages and SMS purchases require clients_send', async () => {
   // Run every tool without clients_send. Other tools fail later on the empty context.
   const held = (['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read',
     'clients_write'] as AgentAccessScope[])
@@ -231,7 +231,8 @@ test('every message to a customer needs clients_send, and nothing else does', as
     ['nessie_clients_conversation_automation_resume',
       'nessie_clients_email_start', 'nessie_clients_outbox_email_send', 'nessie_clients_outbox_sms_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
-      'nessie_clients_reply_send', 'nessie_clients_sms_start',
+      'nessie_clients_reply_send', 'nessie_clients_sms_number_purchase',
+      'nessie_clients_sms_payment_continue', 'nessie_clients_sms_start',
       'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
       'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
       'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])
