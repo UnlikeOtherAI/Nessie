@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Stranica Kalendar s jednim retkom po osobi: obojeni blokovi zauzetosti, šrafirano vrijeme odsutnosti i izvan radnog vremena, tri retka koji objašnjavaju zašto se kalendar ne prikazuje i zeleni slobodni blok u prvom retku.",
       "caption": "Svi slobodni pokazuje kada su svi čiji se kalendar može provjeriti na poslu i slobodni."
+    },
+    "nessieCalendars": {
+      "alt": "Stranica Kalendar s kalendarom tima kao retkom iznad ljudi, s jednim događajem, i isti događaj u retku osobe koju navodi.",
+      "caption": "Kalendar tima je redak iznad ljudi. Njegovi događaji uzimaju vrijeme od ljudi koje navode."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Redak s porukom <strong>Nije povezan kalendar</strong>, <strong>Kalendar se trenutačno ne može očitati</strong> ili <strong>Tim ne vidi ništa iz njihova kalendara</strong> nikada se ne računa kao slobodan. Tu osobu i dalje možete pozvati.",
         "Agenti vide kalendar tima samo koliko svaka osoba prikazuje i samo za osobu za koju rade. Agent traži potvrdu prije slanja pozivnica."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Vodite kalendar u aplikaciji Nessie",
+      "text": [
+        "Neke stvari nisu ni u čijem Google ili Outlook kalendaru: dani kada cijela tvrtka ne radi, dežurni raspored, sobe za sastanke, lansiranje. Vodite ih u kalendaru u aplikaciji Nessie. <strong>Kalendar tima</strong> namijenjen je svima u timu, a <strong>Kalendar projekta</strong> ljudima jednog projekta.",
+        "Događaj uzima vrijeme samo od ljudi koje navodi. Označite <strong>Svi u timu</strong> za dan kada cijela tvrtka ne radi, ili ne označite nikoga za datum koji je samo podsjetnik. Ništa se ne šalje nikome."
+      ],
+      "steps": [
+        "Na stranici <strong>Kalendar</strong> pomaknite se do <strong>Kalendari u aplikaciji Nessie</strong>. Upišite naziv pod <strong>Novi kalendar</strong>, odaberite <strong>Cijeli tim</strong> ili projekt i pritisnite <strong>Stvori kalendar</strong>.",
+        "Kalendar se pojavljuje kao redak iznad ljudi. Pritisnite plus pored njegova naziva da dodate događaj.",
+        "Dajte događaju naslov i vrijeme, označite ljude od kojih uzima vrijeme i pritisnite <strong>Spremi događaj</strong>. Označite <strong>Odsutni su tada, primjerice zbog godišnjeg odmora</strong> da te osobe prikažete kao odsutne.",
+        "Pritisnite događaj da ga promijenite ili uklonite. Pored naziva kalendara, <strong>Preimenuj</strong> mu daje novi naziv, a <strong>Ukloni</strong> ga uklanja zajedno s njegovim događajima."
+      ],
+      "after": [
+        "Nemate Google ili Outlook kalendar? Pritisnite <strong>Vodi svoj kalendar u aplikaciji Nessie</strong>. Vaš tim tada vidi kada ste zauzeti, u mjeri koju vi odaberete, i računate se u <strong>Svi slobodni</strong>."
       ]
     },
     "supervised": {

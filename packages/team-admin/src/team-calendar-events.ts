@@ -33,10 +33,17 @@ export type ShownEvent = { event: TeamCalendarEvent; meetingKey?: string }
 const toInstant = (value: string, allDay: boolean): string =>
   allDay ? value.slice(0, 10) : new Date(value).toISOString()
 
-const guestFields = (guests: readonly string[]): Pick<TeamCalendarEvent, 'guests' | 'moreGuests'> => {
-  if (guests.length === 0) return {}
-  const more = guests.length - TEAM_CALENDAR_MAX_GUESTS
-  return { guests: guests.slice(0, TEAM_CALENDAR_MAX_GUESTS), ...(more > 0 ? { moreGuests: more } : {}) }
+const guestFields = (
+  event: Pick<ConnectedCalendarEvent, 'guests' | 'guestReplies'>,
+): Pick<TeamCalendarEvent, 'guests' | 'moreGuests' | 'guestReplies'> => {
+  if (event.guests.length === 0) return {}
+  const more = event.guests.length - TEAM_CALENDAR_MAX_GUESTS
+  return {
+    guests: event.guests.slice(0, TEAM_CALENDAR_MAX_GUESTS),
+    // What each of them answered goes with who they are, and never without.
+    guestReplies: event.guestReplies.slice(0, TEAM_CALENDAR_MAX_GUESTS),
+    ...(more > 0 ? { moreGuests: more } : {}),
+  }
 }
 
 export const shownEvents = (events: readonly ConnectedCalendarEvent[], mode: ShownEventsMode): ShownEvent[] => {
@@ -67,7 +74,9 @@ export const shownEvents = (events: readonly ConnectedCalendarEvent[], mode: Sho
           ...(event.location ? { location: event.location } : {}),
           // Free time is told apart wherever the event itself is shown, so no page counts it as busy.
           ...(event.free ? { free: true as const } : {}),
-          ...(mode === 'own' || mode === 'guests' ? guestFields(event.guests) : {}),
+          // Online or in person is part of where it is: shown with the title and place.
+          ...(event.online ? { online: true as const } : {}),
+          ...(mode === 'own' || mode === 'guests' ? guestFields(event) : {}),
         },
         ...(event.meetingKey ? { meetingKey: event.meetingKey } : {}),
       }

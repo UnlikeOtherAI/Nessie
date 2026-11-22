@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "The Calendar page with one row per person: busy blocks, hatched time away and outside working hours, three rows that say why no calendar is shown, and a green free block in the first row.",
       "caption": "Free for all shows when everyone whose calendar can be checked is working and free."
+    },
+    "nessieCalendars": {
+      "alt": "The Calendar page with a team calendar as a row above the people, holding one event, and the same event on the row of a person it names.",
+      "caption": "A team calendar is a row above the people. Its events take time from the people they name."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "A row that says <strong>No calendar connected</strong>, <strong>Calendar can't be read right now</strong> or <strong>Shows the team nothing of their calendar</strong> is never counted as free. You can still invite that person.",
         "Agents see the team's calendar only as far as each person shows it, and only for the person they are working for. An agent asks before it sends invitations."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Keep a calendar in Nessie",
+      "text": [
+        "Some things are on nobody’s Google or Outlook calendar: company holidays, an on-call rota, a meeting room, a launch. Keep them on a calendar in Nessie. A <strong>Team calendar</strong> is for everyone in the team, and a <strong>Project calendar</strong> is for the people of one project.",
+        "An event takes time only from the people it names. Tick <strong>Everyone in the team</strong> for a company holiday, or tick nobody for a date that is only a reminder. Nothing is sent to anybody."
+      ],
+      "steps": [
+        "On <strong>Calendar</strong>, scroll to <strong>Calendars kept in Nessie</strong>. Type a name under <strong>New calendar</strong>, choose <strong>The whole team</strong> or a project, and press <strong>Create calendar</strong>.",
+        "The calendar appears as a row above the people. Press the plus beside its name to add an event.",
+        "Give the event a title and a time, tick the people it takes time from, and press <strong>Save event</strong>. Tick <strong>They are away for it, such as a holiday</strong> to show those people as away.",
+        "Press an event to change or remove it. Beside a calendar’s name, <strong>Rename</strong> gives it a new name and <strong>Remove</strong> removes it with its events."
+      ],
+      "after": [
+        "No Google or Outlook calendar? Press <strong>Keep your calendar in Nessie</strong>. Your team then sees when you are busy, as far as you choose, and you count in <strong>Free for all</strong>."
       ]
     },
     "supervised": {

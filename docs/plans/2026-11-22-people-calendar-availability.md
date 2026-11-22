@@ -220,11 +220,15 @@ Each step ships with its docs section, translations and focused gate.
    and the Clients and conversation doorways.
 4. **CalDAV and calendar links**, read first; CalDAV create and change after.
 
-## 9. Next: calendars kept in Nessie
+## 9. Calendars kept in Nessie
 
-Proposed on 22 November 2026, not built. To be done before step 4, because it
-fixes "No calendar connected" for every team, while CalDAV helps only people
-on iCloud, Fastmail and similar.
+Built on 22 November 2026 as far as [the standard](../standards/nessie-calendars.md)
+says: the three owners and their rules, events that take time from the people
+they name, the week, the page, the paired-agent tools and the page tools. Not
+built: the subscribe link, invitations by email, repeating events, reminders,
+and writing by Nessie's own agents. It came before step 4 because it fixes
+"No calendar connected" for every team, while CalDAV helps only people on
+iCloud, Fastmail and similar.
 
 A calendar stored in Nessie, read through the same seam as Google and
 Microsoft, so the page, the four sharing levels, Free for all, the MCP tools

@@ -1,5 +1,5 @@
 import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
-import type { CommonFreeTime, TeamCalendarPerson, TeamCalendarRosterPerson } from '@nessie/schemas'
+import type { CommonFreeTime, NessieCalendar, TeamCalendarPerson, TeamCalendarRosterPerson } from '@nessie/schemas'
 
 import { CALENDAR_VIEWS, MEETING_LENGTHS, type CalendarView, type MeetingLength } from './calendar-address'
 import { dayOfKey } from './days'
@@ -29,6 +29,8 @@ export type TeamCalendarSnapshot = {
   people: readonly TeamCalendarPerson[]
   free: Pick<CommonFreeTime, 'slots' | 'checked' | 'unknown'>
   nameOf: (person: { displayName: string | null; self: boolean }) => string
+  /** The calendars kept in Nessie the reader may read, with their events on screen. */
+  calendars: readonly NessieCalendar[]
 }
 
 export type TeamCalendarPageTools = {
@@ -80,8 +82,8 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
   return [{
     name: 'calendar_inspect',
     description: 'Read the Calendar as it is on screen: the day or week shown, each person’s row (busy, away and '
-      + 'free time as far as that person shows the team, their working hours and time off) and the times in '
-      + '"Free for all". A row whose `calendar` is not `connected` is unknown, never free. Events with the same '
+      + 'free time as far as that person shows the team, their working hours and time off), the calendars kept in '
+      + 'Nessie with their events, and the times in "Free for all". A row whose `calendar` is not `connected` is unknown, never free. Events with the same '
       + '`meeting` are one meeting on several rows. References are temporary; inspect again after any change.',
     inputSchema: schema({}), annotations: annotations(true),
     execute: () => {
@@ -104,6 +106,16 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
           timeOff: person.timeOff.map((entry) => ({ start: entry.start, end: entry.end })),
           events: person.events.slice(0, MAX_EVENTS).map(eventOf),
           ...(person.events.length > MAX_EVENTS ? { moreEvents: person.events.length - MAX_EVENTS } : {}),
+        })),
+        // Calendars kept in Nessie: the team's, a project's, the reader's own. Each event names who it takes time from.
+        calendars: shown.calendars.map((calendar) => ({
+          kind: calendar.kind, ...(calendar.name ? { name: calendar.name } : {}), canChange: calendar.canChange,
+          events: calendar.events.slice(0, MAX_EVENTS).map((event) => ({
+            title: event.title, start: event.start, end: event.end, allDay: event.allDay,
+            ...(event.location ? { location: event.location } : {}), away: event.away,
+            people: event.everyone ? 'everyone' : shown.roster
+              .filter((person) => event.attendees.includes(person.userId)).map((person) => shown.nameOf(person)),
+          })),
         })),
         freeForAll: {
           times: shown.free.slots.map((slot) => ({

@@ -19,8 +19,10 @@
 // own tools for an assistant (WebMCP), the people filter and the address it
 // writes, a person's week, the meeting length,
 // working hours set for the reader, time off added and removed, a meeting
-// scheduled from the free stretch (the request the page sends), Czech, and
-// the doorways from the Channels sidebar and Settings › Connected accounts.
+// scheduled from the free stretch (the request the page sends), Czech, the
+// doorways from the Channels sidebar and Settings › Connected accounts, and
+// calendars kept in Nessie: Eva's own makes her time known, and a team
+// calendar is created, given an event that names people, changed and removed.
 // Screenshots go to TEAM_CALENDAR_EVIDENCE_DIR, outside the checkout. Exit 0
 // only when every check ran and passed.
 import assert from 'node:assert/strict'
@@ -128,6 +130,8 @@ const cleanup = async (prisma, session) => {
   const ids = users.map((user) => user.id)
   await prisma.commsConnection.deleteMany({ where: { organizationId, externalUserId: { endsWith: `@${SUFFIX}` } } })
   await prisma.scopedSetting.deleteMany({ where: { organizationId, key: { in: KEYS } } })
+  // Calendars kept in Nessie by this journey: the team ones by name; a person's own goes with the person.
+  await prisma.nessieCalendar.deleteMany({ where: { organizationId, name: { startsWith: 'Journey ' } } })
   if (ids.length > 0) await prisma.user.deleteMany({ where: { id: { in: ids } } })
 }
 
@@ -141,7 +145,8 @@ const providerDay = () => ({
   Jana: [
     { id: 'e0', start: at(9), end: at(9, 30), allDay: false, title: 'Stand-up' },
     { id: 'e1', start: at(10), end: at(11), allDay: false, title: 'Demo for Acme', location: 'Video call',
-      guests: ['karel@acme.test', `petr@${SUFFIX}`, `lucie@${SUFFIX}`], meeting: 'm1' },
+      guests: ['karel@acme.test', `petr@${SUFFIX}`, `lucie@${SUFFIX}`], meeting: 'm1',
+      guestReplies: ['accepted', 'declined', 'pending'], online: true },
     { id: 'e2', start: at(14), end: at(15), allDay: false, title: 'Brightside call', guests: ['office@brightside.test'] },
   ],
   Petr: [
@@ -285,7 +290,8 @@ try {
     if (await helpTab.count() > 0) await helpTab.click()
     await rail.getByText(en.help.steps.title).waitFor()
     assert.ok(await rail.getByText(en.help.shows.title).isVisible())
-    assert.equal(await rail.locator('ol > li').count(), 5, "the guide's five steps")
+    assert.equal(await rail.locator('ol > li').count(), 9, "the guide's steps: five to schedule, four to keep a calendar")
+    assert.ok(await rail.getByText(en.help.nessie.title).isVisible())
     assert.ok(await rail.locator('strong', { hasText: en.freeTime.title }).first().isVisible(), 'control names are emphasised')
     assert.equal(await rail.locator('a[href="https://nessie.works/docs/people#team-calendar"]').count(), 1)
     await page.waitForTimeout(400)
@@ -332,15 +338,42 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('.tcal-free-row .tcal-free').length === 1)
     check('1280 px: the free stretch is where the four checked people are working and free; two hours do not fit')
 
-    // A block's details follow its owner's choice.
+    // Pointing at a block shows its card: title, online or in person, who is in it, and who answered what.
+    await row(page, 'Jana').getByText('Demo for Acme').hover()
+    const hoverCard = page.locator('.tcal-hover')
+    await hoverCard.getByText('Demo for Acme').waitFor()
+    assert.ok(await hoverCard.getByText(en.card.online, { exact: true }).isVisible())
+    assert.equal(await hoverCard.locator('.tcal-card-face').count(), 3, 'a face for each guest')
+    assert.equal(await hoverCard.locator('.tcal-card-face img, .tcal-card-face [data-user-avatar], .tcal-card-face svg')
+      .count() >= 2, true, 'teammates are drawn with their pictures')
+    const tallyOf = (label, count) => en.card.tally.replace('{{label}}', label).replace('{{count}}', String(count))
+    for (const reply of ['accepted', 'declined', 'pending']) {
+      assert.ok(await hoverCard.getByText(tallyOf(en.card.reply[reply], 1)).isVisible(), `the tally counts ${reply}`)
+    }
+    assert.equal(await hoverCard.evaluate((card) => getComputedStyle(card).pointerEvents), 'none')
+    await page.waitForTimeout(300)
+    await shot(page, '1280-hover-card', false)
+    await page.mouse.move(0, 0)
+    await hoverCard.waitFor({ state: 'detached' })
+    // Only busy stays only busy on hover too.
+    await row(page, 'Petr').locator('.tcal-block').nth(1).hover()
+    await hoverCard.getByText(en.busy, { exact: true }).waitFor()
+    assert.equal(await hoverCard.locator('.tcal-card-face').count(), 0)
+    await page.mouse.move(0, 0)
+    await hoverCard.waitFor({ state: 'detached' })
+
+    // A block's details follow its owner's choice: the same card, in full.
     await row(page, 'Jana').getByText('Demo for Acme').click()
     const details = page.locator('.tcal-details')
     await details.getByText('Demo for Acme').waitFor()
     assert.notEqual(await details.evaluate((panel) => getComputedStyle(panel).backgroundColor), 'rgba(0, 0, 0, 0)',
       'the details are drawn on a panel, not over the grid')
     assert.ok(await details.getByText('Video call').isVisible())
-    // A guest who is a teammate is named; one outside the team stays an address.
-    assert.ok(await details.getByText(en.details.with.replace('{{guests}}', 'karel@acme.test, Petr, Lucie')).isVisible())
+    // Each guest on a line: a teammate by name, one outside the team by address, each with what they answered.
+    assert.deepEqual(await details.locator('.tcal-card-name').allTextContents(), ['karel@acme.test', 'Petr', 'Lucie'])
+    assert.deepEqual(await details.locator('.tcal-card-people .tcal-card-reply').evaluateAll(
+      (marks) => marks.map((mark) => mark.dataset.reply)), ['accepted', 'declined', 'pending'])
+    assert.ok(await details.getByText(en.card.online, { exact: true }).isVisible())
     // The meeting is on Lucie's calendar too: both blocks are outlined, and the details say who else is in it.
     assert.ok(await details.getByText(en.details.alsoIn.replace('{{names}}', 'Lucie')).isVisible())
     assert.equal(await page.locator('.tcal-block[data-linked]').count(), 2)
@@ -349,19 +382,27 @@ try {
     await shot(page, '1280-details-guests', false)
     await page.keyboard.press('Escape')
     await details.waitFor({ state: 'detached' })
-    // Focus is back on the block, which keeps its meeting outlined for a keyboard reader; leaving it clears it.
-    assert.equal(await page.locator('.tcal-block[data-linked]').count(), 2)
+    // With the details closed nothing is outlined; pointing at one row's block outlines the other's with it.
     await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
     await page.waitForFunction(() => document.querySelectorAll('.tcal-block[data-linked]').length === 0)
     await row(page, 'Lucie').locator('.tcal-block[data-meeting]').hover()
-    assert.equal(await row(page, 'Jana').locator('.tcal-block[data-linked]').count(), 1, 'pointing at one row\'s block outlines the other\'s')
+    await row(page, 'Jana').locator('.tcal-block[data-linked]').waitFor()
     await page.mouse.move(0, 0)
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-block[data-linked]').length === 0)
+    // A keyboard reader gets the same: reaching a block by Tab outlines its meeting and shows its card.
+    await row(page, 'Jana').locator('.tcal-who-name').focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await page.locator('.tcal-hover').getByText('Demo for Acme').waitFor()
+    assert.equal(await page.locator('.tcal-block[data-linked]').count(), 2)
+    await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur())
+    await page.locator('.tcal-hover').waitFor({ state: 'detached' })
     await row(page, 'Petr').locator('.tcal-block').nth(1).click()
     await details.getByText(en.details.busyOnly).waitFor()
     assert.ok(await details.getByText(en.busy, { exact: true }).isVisible())
     await page.keyboard.press('Escape')
     await details.waitFor({ state: 'detached' })
-    check('1280 px: Jana\'s block names its guests and who else is in the meeting; Petr\'s says only that he is busy')
+    check('1280 px: a hover card and full details show guests, replies and online; Petr\'s says only that he is busy')
 
     // The page's own tools for an assistant (WebMCP), called through the registry the app publishes them in.
     // The dev server serves the registry module at its file address, so this import is the app's own instance.
@@ -528,6 +569,16 @@ try {
     assert.ok(reason.x >= 0 && reason.x + reason.width <= 390, 'the reason stays in view')
     await shot(page, '390-day-afternoon')
     await scroller.evaluate((grid) => { grid.scrollLeft = 0 })
+    // The week is a strip of days: the one on screen is pressed, and another is a tap away.
+    const strip = page.locator('.tcal-daystrip-day')
+    assert.equal(await strip.count(), 7)
+    assert.equal(await page.locator('.tcal-daystrip-day[aria-pressed="true"]').count(), 1)
+    const other = page.locator('.tcal-daystrip-day[aria-pressed="false"]').last()
+    await other.click()
+    await page.waitForFunction((shown) => new URL(location.href).searchParams.get('day') !== shown, dayKey)
+    assert.equal(await page.locator('.tcal-daystrip-day[aria-pressed="true"]').count(), 1)
+    await goto(page, `/calendar?day=${dayKey}`)
+    await row(page, 'Jana').locator('.tcal-block').first().waitFor()
     // The controls sit in even rows, each the full width of its half.
     const controls = await page.locator('.tcal-controls > *').evaluateAll((items) => items.map((item) => {
       const box = item.getBoundingClientRect()
@@ -594,6 +645,109 @@ try {
     assert.deepEqual(doorway.errors, [])
     await close(doorway.context)
     check('an address asking for a meeting opens Schedule a meeting once, with its guest')
+  }
+
+  // ── Calendars kept in Nessie ────────────────────────────────────────────
+  {
+    // Eva has no Google or Outlook calendar. She keeps hers in Nessie, with one event of her own.
+    const { organizationId, teamId } = session.me.context
+    const evaOwn = await prisma.nessieCalendar.create({ data: { organizationId, teamId, ownerKind: 'person',
+      ownerUserId: people.Eva.id, name: '', createdByUserId: people.Eva.id } })
+    await prisma.nessieCalendarEvent.create({ data: { calendarId: evaOwn.id, organizationId, teamId, title: 'Dentist',
+      startsAt: new Date(at(14)), endsAt: new Date(at(15)), createdByUserId: people.Eva.id } })
+    const withEva = await request(`/api/calendar/team-week?from=${from}&to=${to}`)
+    const eva = withEva.json.data.people.find((person) => person.displayName === 'Eva')
+    assert.equal(eva.calendar, 'connected', 'a person who keeps a calendar in Nessie is a person whose time is known')
+    assert.deepEqual(eva.events.map((event) => [event.start, event.title]), [[at(14), undefined]],
+      'and her own event is shown as far as she chose: only busy')
+    check('the real API: a calendar kept in Nessie makes a person\'s time known, under their own choice')
+
+    const { context, errors, page } = await open({ width: 1280 })
+    await goto(page, `/calendar?day=${dayKey}`)
+    await row(page, 'Eva').locator('.tcal-block[data-kind="busy"]').waitFor()
+    assert.equal(await row(page, 'Eva').getAttribute('data-state'), 'shown')
+    assert.ok(await page.locator('.tcal-free-row').getByText(
+      en.freeTime.checked.replace('{{checked}}', '5').replace('{{total}}', '7')).isVisible(), 'Eva is counted now')
+    const section = page.locator('[data-nessie-calendars]')
+    await section.scrollIntoViewIfNeeded()
+    assert.ok(await section.getByText(en.nessie.none).isVisible())
+    assert.equal(await section.getByRole('button', { name: en.nessie.keepOwn }).count(), 0,
+      'the reader has a provider calendar, so is not offered one of their own here')
+
+    // A team calendar: created, and at once a row above the people.
+    await section.getByPlaceholder(en.nessie.name).fill('Journey holidays')
+    await section.getByRole('button', { name: en.nessie.create }).click()
+    const lane = page.locator('.tcal-calendar-row', { hasText: 'Journey holidays' })
+    await lane.waitFor()
+    assert.ok(await lane.getByText(en.nessie.kind.team).isVisible())
+
+    // An event that names Eva and Jana, opened from the row's plus.
+    await lane.getByRole('button', { name: en.nessie.addEventTo.replace('{{name}}', 'Journey holidays') }).click()
+    const dialog = page.getByRole('dialog', { name: en.nessie.event.new })
+    await dialog.waitFor()
+    await dialog.getByLabel(en.nessie.event.title).fill('Offsite')
+    // People are typed and picked, as the recipients of a message are.
+    const toField = dialog.getByLabel(en.nessie.event.to, { exact: true })
+    for (const name of ['Eva', 'Jan']) {
+      await toField.fill(name)
+      await dialog.locator('button', { hasText: name }).first().waitFor()
+      await toField.press('Enter')
+    }
+    assert.equal(await dialog.getByRole('checkbox').count(), 3, 'no checkbox per person: all day, everyone, away')
+    await page.waitForTimeout(300)
+    await shot(page, '1280-nessie-event-dialog', false)
+    await dialog.getByRole('button', { name: en.nessie.event.save }).click()
+    await dialog.waitFor({ state: 'detached' })
+    await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).waitFor()
+    // It takes Eva's time, with its title: it is the team's own calendar. Nobody else's row changes.
+    await row(page, 'Eva').locator('.tcal-block[data-titled]', { hasText: 'Offsite' }).waitFor()
+    assert.equal(await row(page, 'Petr').locator('.tcal-block[data-titled]').count(), 0)
+    const offsite = await prisma.nessieCalendarEvent.findFirst({ where: { teamId, title: 'Offsite' } })
+    assert.deepEqual([...offsite.attendeeUserIds].sort(), [people.Eva.id, people.Jana.id].sort())
+    assert.equal(offsite.startsAt.toISOString(), at(9), 'a new event opens at nine on the day on screen')
+    await page.locator('.tcal-toolbar').scrollIntoViewIfNeeded()
+    await page.waitForTimeout(300)
+    await shot(page, '1280-nessie-calendars')
+    check('1280 px: a team calendar is created and its event takes time from the people it names')
+
+    // Its block shows its card on hover and its details on press; Edit is in the details.
+    await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).hover()
+    await page.locator('.tcal-hover').getByText('Offsite').waitFor()
+    assert.equal(await page.locator('.tcal-hover .tcal-card-face').count(), 2, 'the two people it names')
+    await page.mouse.move(0, 0)
+    await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).click()
+    const eventDetails = page.locator('.tcal-details')
+    assert.deepEqual((await eventDetails.locator('.tcal-card-name').allTextContents()).sort(), ['Eva', 'Jana'])
+    await eventDetails.getByRole('button', { name: en.nessie.event.edit }).click()
+    const editing = page.getByRole('dialog', { name: en.nessie.event.edit })
+    await editing.getByLabel(en.nessie.event.title).fill('Offsite, moved')
+    await editing.getByRole('button', { name: en.nessie.event.save }).click()
+    await editing.waitFor({ state: 'detached' })
+    await lane.locator('.tcal-calendar-event', { hasText: 'Offsite, moved' }).waitFor()
+    await lane.locator('.tcal-calendar-event').click()
+    await eventDetails.getByRole('button', { name: en.nessie.event.edit }).click()
+    await editing.getByRole('button', { name: en.nessie.event.remove }).click()
+    await editing.getByText(en.nessie.event.removeAsk).waitFor()
+    await editing.getByRole('button', { name: en.nessie.remove, exact: true }).click()
+    await editing.waitFor({ state: 'detached' })
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-calendar-event').length === 0)
+    assert.equal(await prisma.nessieCalendarEvent.count({ where: { teamId, title: { startsWith: 'Offsite' } } }), 0)
+
+    // The calendar itself: a new name, then removal after a question.
+    await section.scrollIntoViewIfNeeded()
+    const listed = section.locator('.tcal-calendars-list > li')
+    await listed.getByRole('button', { name: en.nessie.rename }).click()
+    await listed.getByLabel(en.nessie.name).fill('Journey team')
+    await listed.getByRole('button', { name: en.nessie.save }).click()
+    await page.locator('.tcal-calendar-row', { hasText: 'Journey team' }).waitFor()
+    await listed.getByRole('button', { name: en.nessie.remove, exact: true }).click()
+    await listed.getByText(en.nessie.removeAsk.replace('{{name}}', 'Journey team')).waitFor()
+    await listed.getByRole('button', { name: en.nessie.removeConfirm }).click()
+    await page.waitForFunction(() => document.querySelectorAll('.tcal-calendar-row').length === 0)
+    assert.equal(await prisma.nessieCalendar.count({ where: { teamId, ownerKind: 'team' } }), 0)
+    assert.deepEqual(errors, [])
+    await close(context)
+    check('1280 px: an event is changed and removed, and a calendar renamed and removed, each removal after a question')
   }
 
   // Every read the browser made was the selected team's: nobody outside it appears.

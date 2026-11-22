@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Stránka Kalendář s jedním řádkem pro každého člověka: obsazené bloky, šrafovaná doba nepřítomnosti a mimo pracovní dobu, tři řádky s důvodem, proč se kalendář nezobrazuje, a zelený blok volna v prvním řádku.",
       "caption": "Volno pro všechny ukazuje, kdy všichni, jejichž kalendář lze ověřit, pracují a mají volno."
+    },
+    "nessieCalendars": {
+      "alt": "Stránka Kalendář s týmovým kalendářem jako řádkem nad lidmi, v němž je jedna událost, a s toutéž událostí v řádku člověka, kterého jmenuje.",
+      "caption": "Týmový kalendář je řádek nad lidmi. Jeho události berou čas lidem, které jmenují."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Řádek, u kterého stojí <strong>Žádný připojený kalendář</strong>, <strong>Kalendář teď nejde přečíst</strong> nebo <strong>Neukazuje týmu ze svého kalendáře nic</strong>, se nikdy nepočítá jako volno. Toho člověka ale pozvat můžete.",
         "Agenti vidí kalendář týmu jen tolik, kolik každý ukazuje, a jen za člověka, pro kterého pracují. Než agent rozešle pozvánky, zeptá se."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Vedení kalendáře v Nessie",
+      "text": [
+        "Některé věci nejsou v ničím kalendáři Google ani Outlook: celofiremní volno, rozpis služeb, zasedačka, uvedení na trh. Veďte je v kalendáři v Nessie. <strong>Týmový kalendář</strong> je pro všechny v týmu a <strong>Kalendář projektu</strong> pro lidi z jednoho projektu.",
+        "Událost bere čas jen lidem, které jmenuje. Pro celofiremní volno zaškrtněte <strong>Všichni v týmu</strong>; u data, které je jen připomínkou, nezaškrtávejte nikoho. Nikomu se nic neposílá."
+      ],
+      "steps": [
+        "Na stránce <strong>Kalendář</strong> sjeďte k části <strong>Kalendáře vedené v Nessie</strong>. Do pole <strong>Nový kalendář</strong> napište název, zvolte <strong>Celý tým</strong> nebo projekt a stiskněte <strong>Vytvořit kalendář</strong>.",
+        "Kalendář se objeví jako řádek nad lidmi. Událost přidáte tlačítkem plus vedle jeho názvu.",
+        "Dejte události název a čas, zaškrtněte lidi, kterým bere čas, a stiskněte <strong>Uložit událost</strong>. Zaškrtnutím <strong>Jsou po tu dobu pryč, například svátek</strong> se tito lidé ukážou jako nepřítomní.",
+        "Stisknutím události ji upravíte nebo odeberete. Vedle názvu kalendáře mu tlačítko <strong>Přejmenovat</strong> dá nový název a <strong>Odebrat</strong> ho odebere i s událostmi."
+      ],
+      "after": [
+        "Nemáte kalendář Google ani Outlook? Stiskněte <strong>Vést svůj kalendář v Nessie</strong>. Tým pak uvidí, kdy máte obsazeno, v rozsahu, který si zvolíte, a budete se počítat do řádku <strong>Volno pro všechny</strong>."
       ]
     },
     "supervised": {

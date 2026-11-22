@@ -42,7 +42,7 @@ file inputs remain an explicit human-picker boundary.
 | Uploaded document | Original source chunks and browser-local staging followed by a version-fenced ordinary file upload, regardless of format |
 | Wireframe preview | Package file inspection and atomic revision-fenced edits through the existing package owner |
 | Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
-| Team calendar | Inspect the rows, linked meetings and free times the grid draws; choose view, day, people and meeting length in one address change; open the meeting dialog on a free time. References only, nothing sent: see [the team calendar](../standards/team-calendar.md#tools-for-programs-the-page-webmcp-and-the-server-mcp) |
+| Team calendar | Inspect the rows, linked meetings, calendars kept in Nessie and free times the grid draws; choose view, day, people and meeting length in one address change; open the meeting dialog on a free time. References only, nothing sent: see [the team calendar](../standards/team-calendar.md#tools-for-programs-the-page-webmcp-and-the-server-mcp) |
 | Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
 | Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |
 | Native coding-session page | Authored current-page recent reads, request fields, native actions and receipt recovery; qualification and T3/source/resource gaps remain open in [session WebMCP](session-webmcp.md) |

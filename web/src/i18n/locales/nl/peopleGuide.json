@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "De pagina Agenda met één rij per persoon: bezette blokken, gearceerde tijd buiten werktijden en weg, drie rijen die aangeven waarom er geen agenda wordt getoond, en een groen vrij blok in de eerste rij.",
       "caption": "Vrij voor iedereen toont wanneer iedereen wiens agenda gecontroleerd kan worden aan het werk en vrij is."
+    },
+    "nessieCalendars": {
+      "alt": "De pagina Agenda met een teamagenda als rij boven de personen, met één afspraak, en dezelfde afspraak op de rij van een persoon die erin wordt genoemd.",
+      "caption": "Een teamagenda is een rij boven de personen. De afspraken nemen tijd in van de personen die ze noemen."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Een rij met <strong>Geen agenda gekoppeld</strong>, <strong>Agenda kan nu niet worden gelezen</strong> of <strong>Toont het team niets van hun agenda</strong> telt nooit als vrij. Je kunt die persoon wel nog uitnodigen.",
         "Agents zien de agenda van het team alleen voor zover elke persoon die toont, en alleen voor de persoon voor wie ze werken. Een agent vraagt eerst toestemming voordat die uitnodigingen verstuurt."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Houd een agenda bij in Nessie",
+      "text": [
+        "Sommige dingen staan in niemands Google- of Outlook-agenda: bedrijfsvrije dagen, een wachtrooster, een vergaderruimte, een lancering. Houd ze bij in een agenda in Nessie. Een <strong>Teamagenda</strong> is voor iedereen in het team, en een <strong>Projectagenda</strong> is voor de mensen van één project.",
+        "Een afspraak neemt alleen tijd in van de mensen die erin worden genoemd. Vink <strong>Iedereen in het team</strong> aan voor een bedrijfsvrije dag, of vink niemand aan voor een datum die alleen een herinnering is. Er wordt niets naar iemand verstuurd."
+      ],
+      "steps": [
+        "Ga naar <strong>Agenda</strong> en scrol naar <strong>Agenda’s in Nessie</strong>. Typ een naam onder <strong>Nieuwe agenda</strong>, kies <strong>Het hele team</strong> of een project, en druk op <strong>Agenda aanmaken</strong>.",
+        "De agenda verschijnt als rij boven de personen. Druk op het plusteken naast de naam om een afspraak toe te voegen.",
+        "Geef de afspraak een titel en een tijd, vink de personen aan die er tijd voor nemen, en druk op <strong>Afspraak opslaan</strong>. Vink <strong>Ze zijn ervoor weg, zoals bij vakantie</strong> aan om die personen als weg te tonen.",
+        "Druk op een afspraak om die te wijzigen of te verwijderen. Naast de naam van een agenda geeft <strong>Hernoemen</strong> de agenda een nieuwe naam, en <strong>Verwijderen</strong> verwijdert de agenda met haar afspraken."
+      ],
+      "after": [
+        "Geen Google- of Outlook-agenda? Druk op <strong>Houd je agenda in Nessie</strong>. Je team ziet dan wanneer je bezet bent, voor zover jij kiest, en je telt mee in <strong>Vrij voor iedereen</strong>."
       ]
     },
     "supervised": {

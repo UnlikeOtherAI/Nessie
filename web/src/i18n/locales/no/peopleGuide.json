@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Kalender-siden med én rad per person: opptatte blokker, skravert tid borte og utenfor arbeidstid, tre rader som sier hvorfor ingen kalender vises, og en grønn ledig blokk på den første raden.",
       "caption": "Ledig for alle viser når alle hvis kalender kan sjekkes, jobber og er ledige."
+    },
+    "nessieCalendars": {
+      "alt": "Kalender-siden med en teamkalender som en rad over personene, med én hendelse, og den samme hendelsen på raden til en person den nevner.",
+      "caption": "En teamkalender er en rad over personene. Hendelsene tar tid fra personene de nevner."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "En rad som sier <strong>Ingen kalender koblet til</strong>, <strong>Kalenderen kan ikke leses akkurat nå</strong> eller <strong>Viser teamet ingenting av kalenderen sin</strong>, telles aldri som ledig. Du kan fortsatt invitere den personen.",
         "Agenter ser teamets kalender bare så langt hver person viser den, og bare for personen de jobber for. En agent spør før den sender invitasjoner."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Hold en kalender i Nessie",
+      "text": [
+        "Noen ting står i ingens Google- eller Outlook-kalender: dager hele firmaet har fri, en vaktplan, et møterom, en lansering. Hold dem i en kalender i Nessie. En <strong>Teamkalender</strong> er for alle i teamet, og en <strong>Prosjektkalender</strong> er for personene i ett prosjekt.",
+        "En hendelse tar bare tid fra personene den nevner. Kryss av for <strong>Alle i teamet</strong> for en dag hele firmaet har fri, eller kryss av for ingen for en dato som bare er en påminnelse. Ingenting sendes til noen."
+      ],
+      "steps": [
+        "Under <strong>Kalender</strong> blar du til <strong>Kalendere i Nessie</strong>. Skriv et navn under <strong>Ny kalender</strong>, velg <strong>Hele teamet</strong> eller et prosjekt, og trykk på <strong>Opprett kalender</strong>.",
+        "Kalenderen vises som en rad over personene. Trykk på plusstegnet ved siden av navnet for å legge til en hendelse.",
+        "Gi hendelsen en tittel og et tidspunkt, kryss av for personene den tar tid fra, og trykk på <strong>Lagre hendelse</strong>. Kryss av for <strong>De er borte i den, for eksempel ferie</strong> for å vise disse personene som borte.",
+        "Trykk på en hendelse for å endre eller fjerne den. Ved siden av navnet på en kalender gir <strong>Gi nytt navn</strong> den et nytt navn, og <strong>Fjern</strong> fjerner den sammen med hendelsene sine."
+      ],
+      "after": [
+        "Ingen Google- eller Outlook-kalender? Trykk på <strong>Behold kalenderen din i Nessie</strong>. Teamet ditt ser da når du er opptatt, så langt du selv velger, og du telles med i <strong>Ledig for alle</strong>."
       ]
     },
     "supervised": {

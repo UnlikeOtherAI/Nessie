@@ -1,7 +1,16 @@
 import type {
-  AuthorizedActionContext, CalendarVisibility, MeetingCreate, WorkingHours,
+  AuthorizedActionContext, CalendarVisibility, MeetingCreate, NessieCalendarCreate, NessieEventWrite, WorkingHours,
 } from '@nessie/schemas'
 
+import {
+  createCalendarForPerson,
+  createEventForPerson,
+  listCalendarsForPerson,
+  removeCalendarForPerson,
+  removeEventForPerson,
+  renameCalendarForPerson,
+  updateEventForPerson,
+} from '../services/nessie-calendars.js'
 import {
   addOwnTimeOff,
   readOwnAvailability,
@@ -35,6 +44,19 @@ export type McpCalendarRuntime = {
     ReturnType<typeof setOwnCalendarSharing>
   /** `POST /api/calendar/meetings`'s function. */
   schedule: (actor: AuthorizedActionContext, meeting: MeetingCreate) => ReturnType<typeof scheduleMeetingForPerson>
+  /** Calendars kept in Nessie: the `/api/calendars` routes' functions. */
+  calendars: {
+    list: (actor: AuthorizedActionContext) => ReturnType<typeof listCalendarsForPerson>
+    create: (actor: AuthorizedActionContext, input: NessieCalendarCreate) => ReturnType<typeof createCalendarForPerson>
+    rename: (actor: AuthorizedActionContext, calendarId: string, name: string) =>
+      ReturnType<typeof renameCalendarForPerson>
+    remove: (actor: AuthorizedActionContext, calendarId: string) => ReturnType<typeof removeCalendarForPerson>
+    createEvent: (actor: AuthorizedActionContext, calendarId: string, input: NessieEventWrite) =>
+      ReturnType<typeof createEventForPerson>
+    updateEvent: (actor: AuthorizedActionContext, eventId: string, input: NessieEventWrite) =>
+      ReturnType<typeof updateEventForPerson>
+    removeEvent: (actor: AuthorizedActionContext, eventId: string) => ReturnType<typeof removeEventForPerson>
+  }
 }
 
 export const createMcpCalendarRuntime = (
@@ -48,4 +70,13 @@ export const createMcpCalendarRuntime = (
   removeTimeOff: (actor, id) => removeOwnTimeOff(deps.prisma, actor, id),
   setSharing: (actor, sharing) => setOwnCalendarSharing(deps.prisma, actor, sharing),
   schedule: (actor, meeting) => scheduleMeetingForPerson(deps, actor, meeting, options),
+  calendars: {
+    list: (actor) => listCalendarsForPerson(deps.prisma, actor),
+    create: (actor, input) => createCalendarForPerson(deps.prisma, actor, input),
+    rename: (actor, calendarId, name) => renameCalendarForPerson(deps.prisma, actor, calendarId, name),
+    remove: (actor, calendarId) => removeCalendarForPerson(deps.prisma, actor, calendarId),
+    createEvent: (actor, calendarId, input) => createEventForPerson(deps.prisma, actor, calendarId, input),
+    updateEvent: (actor, eventId, input) => updateEventForPerson(deps.prisma, actor, eventId, input),
+    removeEvent: (actor, eventId) => removeEventForPerson(deps.prisma, actor, eventId),
+  },
 })

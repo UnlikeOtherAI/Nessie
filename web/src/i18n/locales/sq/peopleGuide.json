@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Faqja Kalendari me një rresht për çdo person: blloqe të zëna, kohë me vija diagonale jashtë orarit të punës dhe kur personi është larg, tre rreshta që thonë pse nuk shfaqet asnjë kalendar, dhe një bllok jeshil i lirë në rreshtin e parë.",
       "caption": "I lirë për të gjithë tregon kur të gjithë ata, kalendarët e të cilëve mund të kontrollohen, janë në punë dhe të lirë."
+    },
+    "nessieCalendars": {
+      "alt": "Faqja Kalendari me një kalendar ekipi si rresht mbi personat, që mban një ngjarje, dhe e njëjta ngjarje në rreshtin e personit që emëron.",
+      "caption": "Një kalendar ekipi është një rresht mbi personat. Ngjarjet e tij zënë kohë nga personat që emërojnë."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Një rresht që thotë <strong>Nuk ka kalendar të lidhur</strong>, <strong>Kalendari nuk mund të lexohet tani</strong> ose <strong>Nuk i shfaq ekipit asgjë nga kalendari i vet</strong> nuk llogaritet kurrë si i lirë. Mund ta ftoni edhe atë person.",
         "Agjentët e shohin kalendarin e ekipit vetëm aq sa e shfaq secili person, dhe vetëm për personin për të cilin punojnë. Një agjent pyet para se të dërgojë ftesa."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Mbaj një kalendar në Nessie",
+      "text": [
+        "Disa gjëra nuk janë në kalendarin Google ose Outlook të askujt: pushimet e kompanisë, orari i gatishmërisë, një dhomë takimesh, një lansim. Mbaji ato në një kalendar në Nessie. Një <strong>Kalendar i ekipit</strong> është për gjithë ekipin, ndërsa një <strong>Kalendar i projektit</strong> është për njerëzit e një projekti.",
+        "Një ngjarje zë kohë vetëm nga personat që emëron. Vendos shenjën te <strong>Gjithë ekipi</strong> për një pushim të kompanisë, ose mos vendos shenjë te askush për një datë që është vetëm kujtesë. Asgjë nuk i dërgohet askujt."
+      ],
+      "steps": [
+        "Te <strong>Kalendari</strong>, lëviz te <strong>Kalendarët e mbajtur në Nessie</strong>. Shkruaj një emër nën <strong>Kalendar i ri</strong>, zgjidh <strong>I gjithë ekipi</strong> ose një projekt, dhe shtyp <strong>Krijo kalendarin</strong>.",
+        "Kalendari shfaqet si një rresht mbi personat. Shtyp shenjën + pranë emrit të tij për të shtuar një ngjarje.",
+        "Jepi ngjarjes një titull dhe një kohë, vendos shenjën te personat që zë kohë, dhe shtyp <strong>Ruaj ngjarjen</strong>. Vendos shenjën te <strong>Janë larg për të, si një pushim</strong> për t’i shfaqur ata personat si larg.",
+        "Shtyp një ngjarje për ta ndryshuar ose hequr. Pranë emrit të një kalendari, <strong>Riemëro</strong> i jep një emër të ri dhe <strong>Hiq</strong> e heq bashkë me ngjarjet e tij."
+      ],
+      "after": [
+        "Nuk ke kalendar Google ose Outlook? Shtyp <strong>Mbaje kalendarin tënd në Nessie</strong>. Ekipi yt atëherë sheh kur je i zënë, aq sa zgjedh ti, dhe ti llogaritesh te <strong>I lirë për të gjithë</strong>."
       ]
     },
     "supervised": {

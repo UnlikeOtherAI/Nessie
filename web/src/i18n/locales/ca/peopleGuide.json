@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "La pàgina Calendari amb una fila per persona: blocs ocupats, temps ratllat d’absència i fora de l’horari laboral, tres files que diuen per què no es mostra cap calendari, i un bloc verd de lliure a la primera fila.",
       "caption": "Lliure per a tothom mostra quan tots els que tenen el calendari comprovable estan treballant i lliures."
+    },
+    "nessieCalendars": {
+      "alt": "La pàgina Calendari amb un calendari d’equip com a fila sobre les persones, amb un esdeveniment, i el mateix esdeveniment a la fila de la persona a qui nomena.",
+      "caption": "Un calendari d’equip és una fila sobre les persones. Els seus esdeveniments treuen temps de les persones que nomenen."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Una fila que diu <strong>No hi ha cap calendari connectat</strong>, <strong>El calendari no es pot llegir ara mateix</strong> o <strong>No mostra a l’equip res del seu calendari</strong> mai no es compta com a lliure. Encara pots convidar aquella persona.",
         "Els agents només veuen el calendari de l’equip en la mesura que cada persona el mostra, i només per a la persona per a qui treballen. Un agent demana permís abans d’enviar invitacions."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Guarda un calendari a Nessie",
+      "text": [
+        "Hi ha coses que no són al calendari de ningú de Google o d’Outlook: festius d’empresa, un torn de guàrdia, una sala de reunions, un llançament. Guarda-les en un calendari a Nessie. Un <strong>Calendari d’equip</strong> és per a tothom de l’equip, i un <strong>Calendari de projecte</strong> és per a les persones d’un projecte.",
+        "Un esdeveniment només treu temps de les persones que nomena. Marca <strong>Tothom de l’equip</strong> per a un festiu d’empresa, o no marquis ningú per a una data que només és un recordatori. No s’envia res a ningú."
+      ],
+      "steps": [
+        "A <strong>Calendari</strong>, desplaça’t fins a <strong>Calendaris guardats a Nessie</strong>. Escriu un nom sota <strong>Calendari nou</strong>, tria <strong>Tot l’equip</strong> o un projecte, i prem <strong>Crea calendari</strong>.",
+        "El calendari apareix com una fila sobre les persones. Prem el signe més al costat del seu nom per afegir un esdeveniment.",
+        "Posa un títol i una hora a l’esdeveniment, marca les persones a qui treu temps, i prem <strong>Desa l’esdeveniment</strong>. Marca <strong>Estan fora per a això, com unes vacances</strong> per mostrar aquestes persones com a fora.",
+        "Prem un esdeveniment per canviar-lo o treure’l. Al costat del nom d’un calendari, <strong>Canvia el nom</strong> li dona un nom nou i <strong>Elimina</strong> l’elimina amb els seus esdeveniments."
+      ],
+      "after": [
+        "No tens calendari de Google o d’Outlook? Prem <strong>Guarda el teu calendari a Nessie</strong>. Aleshores el teu equip veu quan estàs ocupat, en la mesura que tu triis, i tu hi comptes a <strong>Lliure per a tothom</strong>."
       ]
     },
     "supervised": {

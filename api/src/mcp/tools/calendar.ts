@@ -7,6 +7,7 @@ import {
 import { z } from 'zod'
 
 import type { McpCalendarRuntime } from '../calendar-runtime.js'
+import { nessieCalendarTools } from './nessie-calendars.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
@@ -37,13 +38,16 @@ const withCalendar = async (
 const refused = (outcome: { message: string }, extra: Record<string, unknown> = {}) =>
   ({ error: outcome.message, ...extra })
 
-export const calendarTools = (): McpToolDefinition[] => [
+export const calendarTools = (): McpToolDefinition[] => [...teamCalendarTools(), ...nessieCalendarTools()]
+
+const teamCalendarTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_calendar_get', title: 'Read the team calendar', effect: 'read',
     description: 'Read the selected team’s days: one entry per person with their events as far as that person '
       + 'shows the team (title and guests, title only, busy time only, or nothing), their working hours and time '
       + 'off, and the tickets due. Events carrying the same `meeting` are one meeting on several people’s '
-      + 'calendars. `calendar` says when a person’s calendar is hidden, not connected or unreadable: never treat '
+      + 'calendars. `calendars` are the calendars kept in Nessie (the team’s, a project’s, your own) with their '
+      + 'events. `calendar` says when a person’s calendar is hidden, not connected or unreadable: never treat '
       + 'that as free. Pass `freeMinutes` to also get the times everyone who can be checked is working and free '
       + `together. At most ${TEAM_CALENDAR_MAX_RANGE_DAYS} days.`,
     inputSchema: {

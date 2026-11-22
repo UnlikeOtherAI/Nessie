@@ -14,6 +14,7 @@ import { readCalendarVisibilities } from './calendar-visibility.js'
 import { readTimeOff, readWorkingHours } from './person-availability.js'
 import { readPersonColours } from './person-settings.js'
 import { linkSharedMeetings, shownEvents, type ShownEvent } from './team-calendar-events.js'
+import { readNessieWeek } from './team-calendar-nessie.js'
 import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
@@ -145,9 +146,11 @@ const readPerson = async (
   deps: TeamCalendarWeekDeps,
   input: { person: TeamPerson; self: boolean; sharing: CalendarVisibility; colour: PersonColour | null;
     workingHours: WorkingHours | null; timeOff: TeamCalendarTimeOff[];
+    /** The person's own events kept in Nessie; null when they keep no calendar there. */
+    nessie: ConnectedCalendarEvent[] | null
     rows: ConnectionRow[]; range: { timeMin: string; timeMax: string } },
 ): Promise<{ row: TeamCalendarPerson; shown: ShownEvent[] }> => {
-  const { person, self, sharing, colour, workingHours, timeOff, rows, range } = input
+  const { person, self, sharing, colour, workingHours, timeOff, nessie, rows, range } = input
   // The colour, the hours and the time off are the person's own to tell the
   // team, shown with their name whatever they show of their calendar
   // (docs/standards/person-settings.md).
@@ -161,9 +164,15 @@ const readPerson = async (
   const withOwn = (value: TeamCalendarPerson, shown: ShownEvent[] = []) =>
     ({ row: connections ? { ...value, connections } : value, shown })
 
+  // `nothing` returned above, so a teammate's choice here is one of the three that show something.
+  const mode = self ? 'own' : sharing === 'nothing' ? 'busy' : sharing
   if (readable.length === 0) {
     // A calendar that needs signing in again cannot be read: say so, never "no calendar".
     const calendarRows = rows.filter((row) => calendarCapabilityUsable(row, 'calendar.read'))
+    // A calendar kept in Nessie is a calendar: with no provider calendar beside it, the person's time is known.
+    if (calendarRows.length === 0 && nessie) {
+      return withOwn({ ...base, calendar: 'connected', events: [] }, shownEvents(nessie, mode))
+    }
     const calendar = calendarRows.length > 0 ? 'unavailable'
       // The missing permission is the owner's to fix; a teammate learns only that nothing is connected.
       : self && rows.length > 0 ? 'needs_permission' : 'not_connected'
@@ -175,11 +184,12 @@ const readPerson = async (
   if (results.some((outcome) => outcome.state !== 'connected')) {
     return withOwn({ ...base, calendar: 'unavailable', events: [] })
   }
-  const events = results.flatMap((outcome) => (outcome.state === 'connected' ? outcome.events : []))
-  // `nothing` returned above, so a teammate's choice here is one of the three that show something.
+  const events = [
+    ...results.flatMap((outcome) => (outcome.state === 'connected' ? outcome.events : [])),
+    ...(nessie ?? []),
+  ]
   // The events are filled in once every person is read: one meeting is on several people's rows.
-  return withOwn({ ...base, calendar: 'connected', events: [] },
-    shownEvents(events, self ? 'own' : sharing === 'nothing' ? 'busy' : sharing))
+  return withOwn({ ...base, calendar: 'connected', events: [] }, shownEvents(events, mode))
 }
 
 export const readTeamCalendarWeek = async (
@@ -201,7 +211,7 @@ export const readTeamCalendarWeek = async (
   const userIds = selected.map((person) => person.userId)
 
   const range = { timeMin: new Date(input.from).toISOString(), timeMax: new Date(input.to).toISOString() }
-  const [rows, visibilities, colours, workingHours, timeOff] = await Promise.all([
+  const [rows, visibilities, colours, workingHours, timeOff, nessie] = await Promise.all([
     deps.prisma.commsConnection.findMany({
       where: {
         organizationId, teamId: input.teamId, ownerUserId: { in: userIds },
@@ -216,10 +226,16 @@ export const readTeamCalendarWeek = async (
     readPersonColours(deps.prisma, { organizationId, userIds: people.map((person) => person.userId) }),
     readWorkingHours(deps.prisma, { organizationId, userIds }),
     readTimeOff(deps.prisma, { organizationId, userIds, from: new Date(range.timeMin), to: new Date(range.timeMax) }),
+    // Calendars kept in Nessie: each person's own, and the team's and projects' as far as the reader may read them.
+    readNessieWeek(deps.prisma, {
+      organizationId, teamId: input.teamId, viewerId, userIds,
+      from: new Date(range.timeMin), to: new Date(range.timeMax),
+      accessibleProjectIds: deps.taskVisibility.accessibleProjectIds,
+    }),
   ])
   const readerFirst = (list: readonly TeamPerson[]): TeamPerson[] => [...list].sort((left, right) =>
     Number(right.userId === viewerId) - Number(left.userId === viewerId))
-  const read = await Promise.all(readerFirst(selected).map((person) => readPerson(deps, {
+  const own = await Promise.all(readerFirst(selected).map((person) => readPerson(deps, {
     person,
     self: person.userId === viewerId,
     // Missing from the map cannot happen for a listed person; if it ever did, nothing is shown.
@@ -230,9 +246,12 @@ export const readTeamCalendarWeek = async (
     timeOff: (timeOff.get(person.userId) ?? []).map((entry) => ({
       ...(person.userId === viewerId ? { id: entry.id } : {}), start: entry.start, end: entry.end,
     })),
+    nessie: nessie.personal(person.userId),
     rows: rows.filter((row) => row.ownerUserId === person.userId),
     range,
   })))
+  // An event on the team's or a project's calendar takes time from the people it names.
+  const read = nessie.withShared(own)
   const linked = linkSharedMeetings(read.map((entry) => entry.shown))
   const result = read.map((entry, index) => ({ ...entry.row, events: linked[index] ?? [] }))
 
@@ -261,5 +280,5 @@ export const readTeamCalendarWeek = async (
     userId: person.userId, displayName: person.displayName, self: person.userId === viewerId,
     colour: colours.get(person.userId) ?? null,
   }))
-  return { from: range.timeMin, to: range.timeMax, roster, people: result, items }
+  return { from: range.timeMin, to: range.timeMax, roster, people: result, items, calendars: nessie.calendars }
 }

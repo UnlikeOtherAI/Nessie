@@ -4,7 +4,7 @@
 
 .tcal {
   --tcal-who: 208px;
-  --tcal-row: 48px;
+  --tcal-row: 38px;
   display: grid;
   gap: 16px;
   min-width: 0;
@@ -67,12 +67,12 @@
 .tcal-filter-reset { justify-self: start; }
 
 /* A person's colour, wherever a row, a swatch or a block names one. */
-:is(.tcal, .tcal-filter-panel, .tcal-details) [data-person-colour='orange'] { --tcal-c: var(--person-orange); }
-:is(.tcal, .tcal-filter-panel, .tcal-details) [data-person-colour='blue'] { --tcal-c: var(--person-blue); }
-:is(.tcal, .tcal-filter-panel, .tcal-details) [data-person-colour='green'] { --tcal-c: var(--person-green); }
-:is(.tcal, .tcal-filter-panel, .tcal-details) [data-person-colour='violet'] { --tcal-c: var(--person-violet); }
-:is(.tcal, .tcal-filter-panel, .tcal-details) [data-person-colour='pink'] { --tcal-c: var(--person-pink); }
-:is(.tcal, .tcal-filter-panel, .tcal-details) [data-person-colour='sun'] { --tcal-c: var(--person-sun); }
+:is(.tcal, .tcal-filter-panel, .tcal-details, .tcal-hover) [data-person-colour='orange'] { --tcal-c: var(--person-orange); }
+:is(.tcal, .tcal-filter-panel, .tcal-details, .tcal-hover) [data-person-colour='blue'] { --tcal-c: var(--person-blue); }
+:is(.tcal, .tcal-filter-panel, .tcal-details, .tcal-hover) [data-person-colour='green'] { --tcal-c: var(--person-green); }
+:is(.tcal, .tcal-filter-panel, .tcal-details, .tcal-hover) [data-person-colour='violet'] { --tcal-c: var(--person-violet); }
+:is(.tcal, .tcal-filter-panel, .tcal-details, .tcal-hover) [data-person-colour='pink'] { --tcal-c: var(--person-pink); }
+:is(.tcal, .tcal-filter-panel, .tcal-details, .tcal-hover) [data-person-colour='sun'] { --tcal-c: var(--person-sun); }
 .tcal-swatch {
   flex: none;
   width: 10px;
@@ -102,7 +102,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 6px 10px;
+  padding: 4px 10px;
   border-right: 1px solid var(--line);
 }
 .tcal-who-text { display: grid; min-width: 0; }
@@ -175,8 +175,8 @@
 
 .tcal-block {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: 5px;
+  bottom: 5px;
   display: flex;
   align-items: center;
   min-width: 3px;
@@ -231,8 +231,8 @@
 .tcal-free-title { font-size: 13px; font-weight: 600; color: var(--tx); }
 .tcal-free {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: 5px;
+  bottom: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -397,11 +397,11 @@
   left: 0;
   width: fit-content;
   max-width: 100cqw;
-  padding: 8px 10px 2px;
+  padding: 6px 10px 1px;
   border-right: 0;
 }
 .tcal[data-layout='single'] .tcal-who-text { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px; }
-.tcal[data-layout='single'] .tcal-lane { display: flex; align-items: center; height: 44px; }
+.tcal[data-layout='single'] .tcal-lane { display: flex; align-items: center; height: 32px; }
 .tcal[data-layout='single'] .tcal-scale-hour, .tcal[data-layout='single'] .tcal-scale-day { font-size: 12px; }
 /* The reason a lane is empty stays in view, wherever the lanes are scrolled to. */
 .tcal[data-layout='single'] .tcal-unknown {
@@ -444,3 +444,162 @@
 .tcal-schedule-refusal { display: grid; justify-items: start; gap: 8px; font-size: 13px; color: var(--tx); }
 .tcal-schedule-refusal p { margin: 0; }
 .tcal-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ── Calendars kept in Nessie: the team's and the projects', above the people ── */
+.tcal-calendar-row { --tcal-c: var(--accent); }
+.tcal-calendar-row .tcal-who { justify-content: space-between; }
+.tcal-calendar-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tcal-calendar-add { flex: none; padding: 2px 6px; }
+.tcal-details-edit { justify-self: start; margin-top: 4px; }
+
+.tcal-calendars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px 32px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.tcal[data-layout='single'] .tcal-calendars { padding: 12px; }
+.tcal-calendars-about, .tcal-calendars-manage { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.tcal-calendars-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tcal-calendars-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tcal-calendars-name { display: grid; flex: 1 1 10em; min-width: 0; font-size: 13px; font-weight: 600; color: var(--tx); }
+.tcal-calendars-ask { flex: 1 1 14em; font-size: 13px; color: var(--tx); }
+.tcal-calendars-new {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  align-items: end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* An event's people: who it takes time from. */
+.tcal-event-people { display: grid; gap: 8px; margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.tcal-event-people legend { padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--tx); }
+.tcal-event-people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 12px;
+  max-height: 180px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.tcal-dialog-remove { margin-right: auto; }
+.tcal-dialog-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--tx); }
+
+/* ── Density: a row is as tall as it needs, and an event's words are small ── */
+.tcal-block, .tcal-free { font-size: 11px; line-height: 1.2; }
+.tcal-who-name, .tcal-calendar-name { font-size: 12.5px; }
+.tcal-who-note { font-size: 11px; line-height: 1.2; }
+
+/* ── An event's card: the hover card, and the same card in full in the details ── */
+.tcal-hover {
+  position: fixed;
+  z-index: var(--layer-tooltip);
+  width: min(280px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border: 1px solid var(--sep);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px var(--scrim);
+  pointer-events: none;
+}
+.tcal-details { width: min(340px, calc(100vw - 32px)); }
+.tcal-card { display: grid; gap: 4px; min-width: 0; }
+.tcal-card p, .tcal-card ul { margin: 0; }
+.tcal-card-owner { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--tx2); }
+.tcal-card-title { font-size: 13px; font-weight: 600; color: var(--tx); overflow-wrap: anywhere; }
+.tcal-card[data-full] .tcal-card-title { font-size: 15px; }
+.tcal-card-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.tcal-card-chips:empty { display: none; }
+.tcal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tx3) 14%, var(--panel));
+  font-size: 11px;
+  color: var(--tx2);
+}
+.tcal-chip[data-where='online'] { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); color: var(--accent); }
+.tcal-chip[data-kind='away'] { background: color-mix(in srgb, var(--tx3) 24%, var(--panel)); }
+.tcal-card-line { font-size: 12px; color: var(--tx); overflow-wrap: anywhere; }
+.tcal-card-where { color: var(--tx2); }
+.tcal-card-note, .tcal-card-notes { font-size: 11.5px; color: var(--tx2); overflow-wrap: anywhere; }
+.tcal-card-notes { padding-top: 4px; border-top: 1px solid var(--line); white-space: pre-wrap; }
+.tcal-card-faces { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: 2px; }
+.tcal-card-face { position: relative; display: inline-flex; }
+.tcal-card-more { font-size: 11px; color: var(--tx2); }
+.tcal-card-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--tx3) 22%, var(--panel));
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--tx2);
+}
+.tcal-card[data-full] .tcal-card-initial { width: 22px; height: 22px; }
+.tcal-card-people { display: grid; gap: 4px; max-height: 220px; padding: 2px 0; overflow-y: auto; list-style: none; }
+.tcal-card-people li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--tx); }
+.tcal-card-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What somebody answered: a small mark, on their picture in the short card and at the end of their line in full. */
+.tcal-card-reply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--tx3);
+}
+.tcal-card-face .tcal-card-reply { position: absolute; right: -4px; bottom: -4px; width: 12px; height: 12px; }
+.tcal-card-reply[data-reply='accepted'] { color: var(--success, var(--accent)); }
+.tcal-card-reply[data-reply='declined'] { color: var(--danger); }
+.tcal-card-tally { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11px; color: var(--tx2); }
+.tcal-card-tally [data-reply='accepted'] { color: var(--success, var(--accent)); }
+.tcal-card-tally [data-reply='declined'] { color: var(--danger-text, var(--danger)); }
+
+/* ── A phone's week strip: seven days, the one on screen filled, today in the accent ── */
+.tcal-daystrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.tcal-daystrip-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--tx);
+  cursor: pointer;
+}
+.tcal-daystrip-letter { font-size: 11px; font-weight: 600; color: var(--tx2); }
+.tcal-daystrip-date {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.tcal-daystrip-day[data-today] .tcal-daystrip-date { font-weight: 700; color: var(--accent); }
+.tcal-daystrip-day[aria-pressed='true'] .tcal-daystrip-date { background: var(--tx); font-weight: 700; color: var(--panel); }
+.tcal-daystrip-day:focus-visible .tcal-daystrip-date { outline: 2px solid var(--accent); outline-offset: 2px; }

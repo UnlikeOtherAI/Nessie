@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Die Kalenderseite mit einer Zeile pro Person: beschäftigte Blöcke, schraffierte Abwesenheit und Zeit außerhalb der Arbeitszeit, drei Zeilen, die sagen, warum kein Kalender gezeigt wird, und ein grüner freier Block in der ersten Zeile.",
       "caption": "Alle frei zeigt, wann alle, deren Kalender geprüft werden kann, arbeiten und frei sind."
+    },
+    "nessieCalendars": {
+      "alt": "Die Kalenderseite mit einem Teamkalender als Zeile über den Personen, darin ein Termin, und demselben Termin in der Zeile einer Person, die er nennt.",
+      "caption": "Ein Teamkalender ist eine Zeile über den Personen. Seine Termine beanspruchen die Zeit der Personen, die sie nennen."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Eine Zeile mit <strong>Kein Kalender verbunden</strong>, <strong>Der Kalender kann gerade nicht gelesen werden</strong> oder <strong>Zeigt dem Team nichts aus dem Kalender</strong> zählt nie als frei. Einladen können Sie die Person trotzdem.",
         "Agenten sehen den Kalender des Teams nur so weit, wie jede Person ihn zeigt, und nur für die Person, für die sie arbeiten. Ein Agent fragt nach, bevor er Einladungen verschickt."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Einen Kalender in Nessie führen",
+      "text": [
+        "Manches steht in keinem Google- oder Outlook-Kalender: Betriebsferien, ein Bereitschaftsplan, ein Besprechungsraum, ein Start. Führen Sie es in einem Kalender in Nessie. Ein <strong>Teamkalender</strong> ist für alle im Team, ein <strong>Projektkalender</strong> für die Personen eines Projekts.",
+        "Ein Termin beansprucht nur die Zeit der Personen, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder niemanden, wenn das Datum nur eine Erinnerung ist. Es wird nichts verschickt."
+      ],
+      "steps": [
+        "Scrollen Sie auf <strong>Kalender</strong> zu <strong>In Nessie geführte Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und drücken Sie <strong>Kalender erstellen</strong>.",
+        "Der Kalender erscheint als Zeile über den Personen. Mit dem Plus neben seinem Namen fügen Sie einen Termin hinzu.",
+        "Geben Sie dem Termin einen Titel und eine Zeit, haken Sie die Personen an, deren Zeit er beansprucht, und drücken Sie <strong>Termin speichern</strong>. Mit <strong>Sie sind in dieser Zeit abwesend, etwa an einem Feiertag</strong> werden diese Personen als abwesend angezeigt.",
+        "Drücken Sie auf einen Termin, um ihn zu ändern oder zu entfernen. Neben dem Namen eines Kalenders gibt <strong>Umbenennen</strong> ihm einen neuen Namen, und <strong>Entfernen</strong> entfernt ihn samt seinen Terminen."
+      ],
+      "after": [
+        "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."
       ]
     },
     "supervised": {

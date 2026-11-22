@@ -462,7 +462,7 @@ when one changes, the same turn updates it, not this section.
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
   both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
   Clients services, outreach batches, templates, follow-ups, personal watches and typed CRM record actions mirror the UI; batch Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
-  `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents, and `calendar_read`/`calendar_write` the [team calendar](docs/standards/team-calendar.md), through the functions their screens call. `https://nessie.works/mcp` is a
+  `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents, and `calendar_read`/`calendar_write` the [team calendar](docs/standards/team-calendar.md) and [calendars kept in Nessie](docs/standards/nessie-calendars.md), through the functions their screens call. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is

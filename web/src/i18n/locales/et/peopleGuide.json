@@ -4,6 +4,10 @@
     "calendar": {
       "alt": "Kalendri leht, kus on iga inimese kohta üks rida: hõivatud plokid, kriipsutatud aeg eemalolekul ja väljaspool tööaega, kolm rida, mis ütlevad, miks kalendrit ei näidata, ning roheline vaba plokk esimeses reas.",
       "caption": "Kõik vabad näitab, millal kõik inimesed, kelle kalendrit saab kontrollida, töötavad ja on vabad."
+    },
+    "nessieCalendars": {
+      "alt": "Kalendri leht, kus meeskonnakalender on reana inimeste kohal ja sama sündmus on ka selle inimese real, keda see nimetab.",
+      "caption": "Meeskonnakalender on reana inimeste kohal. Selle sündmused võtavad aega nendelt inimestelt, keda nad nimetavad."
     }
   },
   "sections": {
@@ -79,6 +83,22 @@
       "after": [
         "Rida, kus on kirjas <strong>Kalender pole ühendatud</strong>, <strong>Kalendrit ei saa praegu lugeda</strong> või <strong>Ei näita meeskonnale oma kalendrist midagi</strong>, ei lähe kunagi vabaks ajaks. Selle inimese võid siiski kutsuda.",
         "Agendid näevad meeskonna kalendrit ainult sel määral, kui iga inimene seda näitab, ja ainult selle inimese jaoks, kelle heaks nad töötavad. Enne kutsete saatmist küsib agent luba."
+      ]
+    },
+    "nessieCalendars": {
+      "title": "Pea kalendrit Nessies",
+      "text": [
+        "Mõned asjad ei ole kellegi Google’i ega Outlooki kalendris: ettevõtte puhkepäevad, valvegraafik, koosolekuruum, toote turule toomine. Pea neid Nessie kalendris. <strong>Meeskonna kalender</strong> on kõigi meeskonna liikmete jaoks ja <strong>Projekti kalender</strong> ühe projekti inimeste jaoks.",
+        "Sündmus võtab aega ainult nendelt inimestelt, keda ta nimetab. Märgi <strong>Kogu meeskond</strong> ettevõtte puhkepäeva puhul või ära märgi kedagi kuupäeva puhul, mis on ainult meeldetuletus. Kellelegi ei saadeta midagi."
+      ],
+      "steps": [
+        "Ava <strong>Kalender</strong> ja keri jaotiseni <strong>Nessie kalendrid</strong>. Kirjuta jaotises <strong>Uus kalender</strong> nimi, vali <strong>Kogu meeskond</strong> või projekt ja vajuta <strong>Loo kalender</strong>.",
+        "Kalender ilmub inimeste kohale reana. Vajuta selle nime kõrval plussi, et lisada sündmus.",
+        "Anna sündmusele pealkiri ja aeg, märgi inimesed, kellelt see aega võtab, ja vajuta <strong>Salvesta sündmus</strong>. Märgi <strong>Nad on selle ajal eemal, näiteks puhkusel</strong>, et need inimesed kuvataks eemalolevatena.",
+        "Sündmuse muutmiseks või eemaldamiseks vajuta sellele. Kalendri nime kõrval annab <strong>Nimeta ümber</strong> sellele uue nime ja <strong>Eemalda</strong> eemaldab kalendri koos sündmustega."
+      ],
+      "after": [
+        "Google’i või Outlooki kalendrit pole? Vajuta <strong>Hoia oma kalendrit Nessies</strong>. Sinu meeskond näeb siis, millal oled hõivatud, sellel määral, kui ise valid, ja sind arvestatakse jaotises <strong>Kõik vabad</strong>."
       ]
     },
     "supervised": {
