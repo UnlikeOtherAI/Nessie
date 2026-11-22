@@ -133,6 +133,15 @@
     "title": "Zmena vzhľadu agenta",
     "text": "Požiadajte agenta v konverzácii, aby si zmenil avatar. Vyberte štýl na vytvorenie portrétu alebo si ponechajte predvolenú ikonu. Portrét svojho osobného asistenta vidíte iba vy."
   },
+  "results": {
+    "title": "Práca s výsledkami v konverzácii",
+    "items": [
+      "V zozname tiketov vyberte <strong>Porovnať tikety</strong>. Zoznam môžete filtrovať alebo triediť a označiť tikety do užšieho výberu. Odošlite výber alebo požiadajte agenta o porovnanie priorít. Ak máte oprávnenie, vyberte novú prioritu a uložte ju.",
+      "V zadaní Deep Water otvorte <strong>Porovnať plány výskumu</strong>. Prepínajte medzi plánmi a upravujte kapitoly alebo obdobia. Každý plán si zachová svoje úpravy. Spustite zvolený plán alebo požiadajte o iný prístup.",
+      "Požiadajte o zoznam dokumentov, e-mailov alebo záznamov CRM. Výberom riadka otvoríte náhľad nad konverzáciou. Zatvorte ho, aby ste sa vrátili na rovnakú stranu, alebo otvorte celý záznam. Vidíte len dostupné položky.",
+      "Otvorte pole na otázku pri výsledku vyhľadávania na webe alebo vyberte obdobie v grafe, ktorý to umožňuje. Ak sa chcete opýtať na interval, vyberte koncové obdobie. Môžete zahrnúť najviac sedem po sebe idúcich období. Napíšte otázku a odošlite ju spolu s výberom do vlákna odpovedí."
+    ]
+  },
   "cards": {
     "title": "Karty a bezpečné zadanie",
     "items": [
@@ -141,6 +150,9 @@
       "Podľa výberu sa môže zobraziť ďalšie pole, napríklad na zadanie miestnosti pri osobnom stretnutí. Ak zmeníte výber a pole zmizne, jeho obsah sa pri odoslaní nezohľadní.",
       "Rozbaľte podrobnosti a prezrite si údaje na karte bez toho, aby ste od agenta žiadali ďalšiu správu.",
       "Staršie správy môžete aj naďalej vyhľadávať podľa textu, aj keď už tlačidlá na ich kartách nie sú k dispozícii.",
+      "Na skoršie rozhodnutie sa môžete opýtať v tej istej konverzácii. Agent si môže znova otvoriť podrobnosti karty, ku ktorým má prístup.",
+      "Nad poľom správy sa pod označením <strong>Čaká sa na vás</strong> zobrazí karta, na ktorú môžete odpovedať. Odpovedzte priamo tam alebo prejdite na pôvodnú správu.",
+      "Kým agent pripravuje kartu, môžete vidieť jej názov a úryvok. Po zverejnení použite dostupné tlačidlá. Ak stav odkazuje na beh, ktorý kartu zverejnil, vyberte ho a pozrite si postup agenta v tejto konverzácii.",
       "Keď web alebo služba potrebuje heslo alebo kód, agent zverejní kartu bezpečného zadania. Čo napíšete, ide priamo tam, kde je to potrebné; agent to nikdy nevidí a v konverzácii sa to nezobrazí.",
       "Keď agent nemôže niečo otvoriť, pretože na to potrebuje účet, napríklad odkaz na súbor v súkromnom repozitári, ponúkne pripojenie v karte. Vyberte aplikáciu a prihláste sa priamo v karte; použiť ju môžete len vy. Ak vaša požiadavka toto pripojenie potrebuje, agent pokračuje, len čo začne fungovať.",
       "Karta navrhuje aplikácie vytvorené alebo skontrolované Nessie, vlastné aplikácie vašej organizácie a aplikácie, ktoré už máte pripojené. Aplikáciu, ktorú Nessie neskontrolovala, navrhne len vtedy, keď ju vydáva priamo tvorca danej služby, a agent vám povie, že ju Nessie neskontrolovala.",

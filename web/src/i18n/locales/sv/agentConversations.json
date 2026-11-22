@@ -133,6 +133,15 @@
     "title": "Ändra en agents utseende",
     "text": "Be agenten i en konversation att ändra sin avatar. Välj en stil för att skapa ett porträtt eller behåll standardikonen. Bara du kan se porträttet av din personliga assistent."
   },
+  "results": {
+    "title": "Arbeta med resultat i samtalet",
+    "items": [
+      "Välj <strong>Jämför ärenden</strong> i en ärendelista. Filtrera eller sortera listan och kryssa för de ärenden du vill ta med. Skicka ditt urval eller be agenten jämföra prioriteringarna. Om du har behörighet kan du välja en ny prioritet och spara den.",
+      "Öppna <strong>Jämför forskningsplaner</strong> i underlaget från Deep Water. Växla mellan planerna och ändra avsnitt eller datumintervall. Varje plan behåller sina ändringar. Starta den valda planen eller be om ett annat upplägg.",
+      "Be om en lista med dokument, mejl eller CRM-poster. Välj en rad för att läsa den ovanpå samtalet. Stäng förhandsvisningen för att återgå till samma sida eller öppna hela posten. Du ser bara sådant du har åtkomst till.",
+      "Öppna frågefältet vid ett webbsökresultat eller välj en period i ett diagram som har det alternativet. Välj en slutperiod om frågan gäller ett intervall. Du kan ta med upp till sju perioder i följd. Skriv frågan och skicka den tillsammans med ditt val till svarstråden."
+    ]
+  },
   "cards": {
     "title": "Kort och säker inmatning",
     "items": [
@@ -141,6 +150,9 @@
       "Beroende på vad du väljer kan ett nytt fält visas, till exempel för lokalen vid ett möte på plats. Om du ändrar ditt val och fältet försvinner räknas det du skrev där inte med.",
       "Fäll ut detaljerna för att granska uppgifterna på kortet utan att be agenten om ett nytt meddelande.",
       "Du kan fortfarande söka i texten i äldre meddelanden även om knapparna på korten har försvunnit.",
+      "Du kan fråga om ett tidigare beslut i samma samtal. Agenten kan öppna de kortuppgifter som den har rätt att läsa igen.",
+      "Ovanför meddelandefältet visar <strong>Väntar på dig</strong> ett kort som du kan besvara. Svara där eller gå till det ursprungliga meddelandet.",
+      "Medan agenten förbereder kortet kan du se rubriken och ett utdrag. Använd knapparna när kortet har publicerats. Om statusen länkar till körningen som publicerade kortet kan du välja den för att se hur agenten resonerade i samtalet.",
       "När en webbplats eller en tjänst behöver ett lösenord eller en kod lägger agenten upp ett kort för säker inmatning. Det du skriver går direkt dit det behövs; agenten ser det aldrig och det visas aldrig i konversationen.",
       "När en agent inte kan öppna något eftersom det krävs ett konto, till exempel en länk till en fil i ett privat repository, erbjuder den anslutningen i ett kort. Välj appen och logga in direkt i kortet; bara du kan använda det. Om din begäran behöver anslutningen fortsätter agenten så snart den fungerar.",
       "Kortet föreslår appar som Nessie har gjort eller granskat, organisationens egna appar och appar du redan har anslutit. En app som Nessie inte har granskat föreslås bara när tjänstens egen utvecklare publicerar den, och agenten berättar för dig att Nessie inte har granskat den.",

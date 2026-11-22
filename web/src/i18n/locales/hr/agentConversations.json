@@ -133,6 +133,15 @@
     "title": "Promjena izgleda agenta",
     "text": "Zamolite agenta u razgovoru da promijeni avatar. Odaberite stil za izradu portreta ili zadržite zadanu ikonu. Samo vi vidite portret svog osobnog asistenta."
   },
+  "results": {
+    "title": "Rad s rezultatima u razgovoru",
+    "items": [
+      "Na popisu tiketa odaberite <strong>Usporedi tikete</strong>. Filtrirajte ili razvrstajte popis i označite tikete za uži izbor. Pošaljite izbor ili zatražite usporedbu prioriteta. Ako imate dopuštenje, odaberite novi prioritet i spremite ga.",
+      "U prijedlogu istraživanja Deep Water otvorite <strong>Usporedi planove istraživanja</strong>. Prelazite između planova i mijenjajte odjeljke ili razdoblje. Svaki plan zadržava svoje izmjene. Pokrenite odabrani plan ili zatražite drukčiji pristup.",
+      "Zatražite popis dokumenata, e-poruka ili CRM zapisa. Odaberite redak za pregled iznad razgovora. Zatvorite pregled za povratak na istu stranicu ili otvorite cijeli zapis. Vidite samo stavke kojima imate pristup.",
+      "Otvorite polje za pitanje uz rezultat pretraživanja ili odaberite razdoblje na grafikonu koji to omogućuje. Za raspon odaberite završno razdoblje. Možete obuhvatiti do sedam uzastopnih razdoblja. Upišite pitanje i pošaljite ga s odabirom u nit odgovora."
+    ]
+  },
   "cards": {
     "title": "Kartice i sigurni unos",
     "items": [
@@ -141,6 +150,9 @@
       "Ovisno o odabiru, može se prikazati dodatno polje, primjerice za prostoriju ako se sastajete uživo. Ako promijenite odabir i polje nestane, zanemaruje se ono što ste u njega upisali.",
       "Otvorite pojedinosti kako biste pregledali podatke na kartici bez traženja nove poruke od agenta.",
       "Tekst starijih poruka možete i dalje pretraživati čak i kad gumbi na njihovim karticama više nisu dostupni.",
+      "O ranijoj odluci možete pitati u istom razgovoru. Agent može ponovno otvoriti pojedinosti kartice kojima ima pristup.",
+      "Iznad polja za poruku <strong>Čeka se vaš odgovor</strong> prikazuje karticu na koju možete odgovoriti. Odgovorite ondje ili otvorite izvornu poruku.",
+      "Dok agent priprema karticu, mogu se prikazati naslov i ulomak. Nakon objave možete koristiti dostupne gumbe. Ako status vodi do zadatka koji je objavio karticu, odaberite ga kako biste vidjeli tijek razmišljanja agenta u razgovoru.",
       "Kad web-stranica ili servis traži lozinku ili kôd, agent objavljuje sigurnu karticu za unos. Ono što upišete ide izravno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
       "Kad agent ne može otvoriti nešto jer je za to potreban račun, na primjer poveznicu na datoteku u privatnom repozitoriju, ponudi povezivanje u kartici. Odaberite aplikaciju i prijavite se u samoj kartici; samo je vi možete koristiti. Ako vašem zahtjevu treba ta veza, agent nastavlja čim ona proradi.",
       "Kartica predlaže aplikacije koje Nessie izrađuje ili pregledava, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregledava predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala.",
