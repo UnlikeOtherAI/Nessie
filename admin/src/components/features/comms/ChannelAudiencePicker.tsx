@@ -5,10 +5,18 @@ import { FormActions } from '../../shared/FormActions'
 
 export type ClientsChannelAudience = 'personal' | 'team'
 
-export const ChannelAudiencePicker = ({ team, onBack, onContinue, onAudienceChange, children, disabled = false, locked, submitLabel }: {
+/**
+ * Who can read and reply on a new channel: Personal, selected first, or Team.
+ * Both explanations stay on screen. `initial` with `locked` repeats a choice
+ * already made, beside the account it is about to apply to.
+ */
+export const ChannelAudiencePicker = ({
+  team, onBack, onContinue, onAudienceChange, children, disabled = false, initial, locked, submitLabel,
+}: {
   onAudienceChange?: (audience: ClientsChannelAudience) => void
   children?: ReactNode
   disabled?: boolean
+  initial?: ClientsChannelAudience
   locked?: boolean
   submitLabel?: string
   team: string
@@ -16,7 +24,7 @@ export const ChannelAudiencePicker = ({ team, onBack, onContinue, onAudienceChan
   onContinue: (audience: ClientsChannelAudience) => void
 }) => {
   const { t } = useTranslation('comms')
-  const [audience, setAudience] = useState<ClientsChannelAudience>('personal')
+  const [audience, setAudience] = useState<ClientsChannelAudience>(initial ?? 'personal')
   return <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); onContinue(audience) }}>
     {children}
     <fieldset className="grid gap-2" disabled={locked}>

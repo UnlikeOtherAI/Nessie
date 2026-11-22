@@ -963,7 +963,8 @@
     "alreadyShared": "Adresa {{address}} už má v týmu {{team}} svůj kanál. Vaše osobní kopie zůstane soukromá.",
     "openChannel": "Otevřít týmový kanál",
     "sendInProgress": "Ze schránky se právě odesílá zpráva. Zkuste ji sdílet, až odesílání skončí.",
-    "membershipRequired": "Schránku mohou sdílet pouze současní členové týmu."
+    "membershipRequired": "Schránku mohou sdílet pouze současní členové týmu.",
+    "title": "Sdílet {{address}} s týmem {{team}}?"
   },
   "mailboxTransfer": {
     "googleConsequence": "{{name}} se musí k této adrese Gmail přihlásit do 24 hodin. Do té doby máte přístup vy. Přijetím skončí vaše připojení ke Googlu včetně Kalendáře a Disku. Převede se pouze pošta. Oprávnění agentů a čekající odeslání zaniknou.",

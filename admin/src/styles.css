@@ -9462,6 +9462,20 @@ textarea.email-composer-plain {
   line-height: 16px;
 }
 
+/* Who can read a conversation or message: Only you, or Shared with the team. */
+.comms-audience-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 1px 8px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
 /* The contact's lifecycle stage on a queue row, in its stage's tone. */
 .comms-stage-pill {
   border-radius: 999px;

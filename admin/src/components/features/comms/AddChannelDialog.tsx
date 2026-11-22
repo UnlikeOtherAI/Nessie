@@ -23,8 +23,10 @@ import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
  * One network in the catalogue: its mark, its name, what it brings into the
  * Inbox, and the one way to connect it — or the sentence saying why not yet.
  */
-const ChannelCard = ({ action, body, marks, note, testId, title }: {
+const ChannelCard = ({ action, badge, body, marks, note, testId, title }: {
   action?: ReactNode
+  /** Who can read the channel when only one audience is possible: Shared with the team. */
+  badge?: string
   body?: string
   marks: ReactNode
   note?: string
@@ -38,6 +40,7 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
     <div className="flex items-center gap-2">
       <span className="flex items-center gap-1">{marks}</span>
       <span className="text-sm font-semibold text-[color:var(--tx)]">{title}</span>
+      {badge ? <span className="comms-audience-pill ml-auto">{badge}</span> : null}
     </div>
     {body && <p className="flex-1 text-sm text-[color:var(--tx2)]">{body}</p>}
     {note ? <p className="text-xs text-[color:var(--tx3)]">{note}</p> : null}
@@ -78,6 +81,7 @@ export const AddChannelDialog = ({
   const connect = useMetaConnectFlow()
   const enroll = useEnrollCommsEndpoint()
   const team = useSessionTeam()
+  const teamOnly = team ? t('audience.sharedWithTeam', { team: team.name }) : undefined
   const [emailStep, setEmailStep] = useState<'audience' | 'existing' | ClientsChannelAudience | null>(null)
   const close = () => { setEmailStep(null); setWhatsAppOpen(false); setSmsOpen(false); setWebOpen(false); setMailboxId(''); onClose() }
   const [webOpen, setWebOpen] = useState(false)
@@ -107,13 +111,15 @@ export const AddChannelDialog = ({
         void navigate(emailStep === 'team' ? settings + '?reviewChannel=team' : settings)
       }} />
   }
+  const openChannel = (id: string) => { close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`) }
+  const title = smsOpen ? 'accounts.add.sms' : whatsAppOpen ? 'accounts.add.whatsapp'
+    : emailStep ? 'accounts.add.mailbox' : 'accounts.add.title'
   return (
-    <Dialog description={t('accounts.add.lead')} onClose={close} open={open} size="lg" title={t(smsOpen ? 'accounts.add.sms' : whatsAppOpen ? 'accounts.add.whatsapp' : emailStep ? 'accounts.add.mailbox' : 'accounts.add.title')}>
-      {smsOpen && team ? <SmsConnectForm team={team.name} onBack={() => setSmsOpen(false)} onConnected={id => {
-        close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`)
-      }} /> : whatsAppOpen && team ? <WhatsAppConnectForm team={team.name} onBack={() => setWhatsAppOpen(false)} onConnected={id => {
-        close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`)
-      }} /> : emailStep === 'audience' && team ? (
+    <Dialog description={t('accounts.add.lead')} onClose={close} open={open} size="lg" title={t(title)}>
+      {smsOpen && team ? <SmsConnectForm team={team.name} onBack={() => setSmsOpen(false)} onConnected={openChannel} />
+        : whatsAppOpen && team ? (
+          <WhatsAppConnectForm team={team.name} onBack={() => setWhatsAppOpen(false)} onConnected={openChannel} />
+        ) : emailStep === 'audience' && team ? (
         <ChannelAudiencePicker team={team.name} onBack={() => setEmailStep(null)}
           onContinue={(audience) => setEmailStep(audience === 'team' && hasMailboxes ? 'existing' : audience)} />
       ) : emailStep === 'existing' ? null : webOpen ? (
@@ -139,6 +145,7 @@ export const AddChannelDialog = ({
               {t('accounts.add.webAction')}
             </button>
           )}
+          badge={teamOnly}
           body={t('accounts.add.webDescription')}
           marks={<CommsProviderMark provider="web" size={20} />}
           testId="add-channel-web-card"
@@ -164,10 +171,12 @@ export const AddChannelDialog = ({
               {connect.busy ? t('accounts.add.metaOpening') : t('accounts.add.connect')}
             </button>
           )}
+          badge={teamOnly}
           body={t('accounts.add.metaDescription')}
           marks={<><CommsProviderMark provider="facebook" size={20} /><CommsProviderMark provider="instagram" size={20} /></>}
           note={metaUnavailable ? t('accounts.add.metaNotConfigured')
-            : connect.error === 'failed' ? t('accounts.add.metaFailed') : undefined}
+            : !canManageNumbers ? t('accounts.add.metaAdminOnly')
+              : connect.error === 'failed' ? t('accounts.add.metaFailed') : undefined}
           testId="add-channel-meta-card"
           title={t('accounts.add.meta')}
         />

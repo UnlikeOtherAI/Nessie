@@ -40,15 +40,18 @@ export const SharePhoneChannel = ({ source }: { source: Source }) => {
   if (!team || team.id !== source.teamId) return null
   const action = t('phoneShare.action', { team: team.name })
   return <>
-    <button type="button" className="admin-button admin-button-secondary" onClick={() => { setError(''); setOpen(true) }}>{action}</button>
-    <Dialog open={open} title={action} onClose={() => { if (!busy) setOpen(false) }}>
+    <button type="button" className="admin-button admin-button-secondary"
+      onClick={() => { setError(''); setOpen(true) }}>{action}</button>
+    <Dialog open={open} title={t('audience.shareTitle', { address: source.address, team: team.name })}
+      onClose={() => { if (!busy) setOpen(false) }}>
       <p>{t(source.provider === 'sms' ? 'phoneShare.sms' : 'phoneShare.consequence', { number: source.address, team: team.name })}</p>
       <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('phoneShare.private')}</p>
       {error && <p role="alert">{error}</p>}
       <FormActions>
         <button type="button" className="admin-button admin-button-secondary" disabled={busy}
-          onClick={() => setOpen(false)}>{t('audience.back')}</button>
-        <button type="button" className="admin-button admin-button-primary" disabled={busy} onClick={() => void share()}>{action}</button>
+          onClick={() => setOpen(false)}>{t('audience.cancel')}</button>
+        <button type="button" className="admin-button admin-button-primary" disabled={busy}
+          onClick={() => void share()}>{action}</button>
       </FormActions>
     </Dialog>
   </>

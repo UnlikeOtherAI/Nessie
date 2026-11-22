@@ -33,14 +33,18 @@
     "retry": "Erneut versuchen"
   },
   "audience": {
-    "question": "Wer kann diesen Kanal nutzen?",
+    "question": "Für wen ist das?",
     "personal": "Persönlich",
     "team": "Team",
     "personalHint": "Nur du kannst Nachrichten lesen und beantworten.",
     "teamHint": "Alle im Team {{team}} können Nachrichten lesen und beantworten.",
     "back": "Zurück",
     "connectPersonal": "Für mich verbinden",
-    "connectTeam": "Für {{team}} verbinden"
+    "connectTeam": "Für {{team}} verbinden",
+    "onlyYou": "Nur Sie",
+    "sharedWithTeam": "Geteilt mit {{team}}",
+    "shareTitle": "{{address}} mit {{team}} teilen?",
+    "cancel": "Abbrechen"
   },
   "navigation": {
     "businesses": "Unternehmen",
@@ -144,7 +148,7 @@
       "metaOpening": "Facebook wird geöffnet…",
       "metaFailed": "Facebook ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
       "mailbox": "E-Mail",
-      "mailboxDescription": "E-Mails an ein Postfach, das Ihr Team teilt.",
+      "mailboxDescription": "E-Mails an Ihre eigene Adresse oder an eine, die Ihr Team teilt.",
       "mailboxUnavailable": "Ihr Team hat noch keine geteilte E-Mail-Adresse.",
       "mailboxLabel": "Postfach",
       "mailboxOption": "{{label}} · {{address}}",
@@ -156,12 +160,13 @@
       "mailboxChoose": "Postfach wählen",
       "mailboxConnect": "E-Mail-Adresse hinzufügen",
       "sms": "SMS",
-      "smsDescription": "SMS an eine Mobilnummer, von der Ihr Team sendet.",
+      "smsDescription": "SMS an Ihre eigene Mobilnummer oder an eine, von der Ihr Team sendet.",
       "smsAction": "Telefonnummern",
       "web": "Website-Chat",
       "webDescription": "Eine Chat-Blase auf Ihrer eigenen Website. Besucher schreiben Ihnen hier; Sie antworten aus dem Posteingang oder überlassen es einem Agenten.",
       "webAction": "Website-Chat hinzufügen",
-      "webAdminOnly": "Kanäle fügt eine Administratorin oder ein Administrator hinzu."
+      "webAdminOnly": "Kanäle fügt eine Administratorin oder ein Administrator hinzu.",
+      "metaAdminOnly": "Facebook und Instagram verbinden Inhaber oder Administratoren der Organisation."
     },
     "channelState": {
       "connected": "Verbunden",

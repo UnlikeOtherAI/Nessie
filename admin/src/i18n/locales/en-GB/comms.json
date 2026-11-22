@@ -33,14 +33,18 @@
     "retry": "Retry"
   },
   "audience": {
-    "question": "Who can use this channel?",
+    "question": "Who is this for?",
     "personal": "Personal",
     "team": "Team",
     "personalHint": "Only you can read and reply.",
     "teamHint": "Everyone in {{team}} can read and reply.",
     "back": "Back",
     "connectPersonal": "Connect for me",
-    "connectTeam": "Connect for {{team}}"
+    "connectTeam": "Connect for {{team}}",
+    "onlyYou": "Only you",
+    "sharedWithTeam": "Shared with {{team}}",
+    "shareTitle": "Share {{address}} with {{team}}?",
+    "cancel": "Cancel"
   },
   "navigation": {
     "businesses": "Businesses",
@@ -144,7 +148,7 @@
       "metaOpening": "Opening Facebook…",
       "metaFailed": "Facebook couldn't be reached. Try again in a moment.",
       "mailbox": "Email",
-      "mailboxDescription": "Email sent to a mailbox your team shares.",
+      "mailboxDescription": "Email sent to your own address or to one your team shares.",
       "mailboxUnavailable": "Your team has no shared email address yet.",
       "mailboxLabel": "Mailbox",
       "mailboxOption": "{{label}} · {{address}}",
@@ -156,12 +160,13 @@
       "mailboxChoose": "Choose mailbox",
       "mailboxConnect": "Add email address",
       "sms": "SMS",
-      "smsDescription": "Texts to a mobile number your team sends from.",
+      "smsDescription": "Texts to your own mobile number or to one your team sends from.",
       "smsAction": "Phone numbers",
       "web": "Website chat",
       "webDescription": "A chat bubble on your own website. Visitors write to you here; you answer from the Inbox or let an agent.",
       "webAction": "Add website chat",
-      "webAdminOnly": "An administrator adds channels."
+      "webAdminOnly": "An administrator adds channels.",
+      "metaAdminOnly": "An organisation owner or admin connects Facebook and Instagram."
     },
     "channelState": {
       "connected": "Connected",

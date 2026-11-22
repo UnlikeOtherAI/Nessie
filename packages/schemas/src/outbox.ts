@@ -207,6 +207,8 @@ export const OutboxItemSchema = z.object({
   agent: z.object({ id: z.string().uuid(), name: z.string() }).strict().nullable(),
   /** The team's account it leaves from: an address, or a number and its name. */
   from: z.string(),
+  /** Who can read that account: only its owner, or the whole team; absent for channels set up before audiences. */
+  fromAudience: z.enum(['personal', 'team']).optional(),
   preparedAt: z.string().datetime(),
   reason: z.string(),
   findings: z.array(OutboxFindingSchema),

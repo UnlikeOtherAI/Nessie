@@ -1,6 +1,6 @@
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useRef } from 'react'
-import { ChevronDown, UserRound } from 'lucide-react'
+import { ChevronDown, Lock, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
@@ -88,6 +88,16 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
     : <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
   const name = holder ? holderName : t('reader.unassigned')
   const busy = mutation.claim.isPending || mutation.update.isPending
+  // A personal channel's conversation belongs to its owner; nobody is assigned to it.
+  if (conversation.audience === 'personal') {
+    return (
+      <span className="comms-compact-button pointer-events-none min-w-0" data-testid="reader-only-you"
+        title={t('audience.personalHint')}>
+        <Lock aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
+        <span className="comms-assignee-name truncate">{t('audience.onlyYou')}</span>
+      </span>
+    )
+  }
   if (items.length === 0) {
     return (
       <span className="comms-compact-button pointer-events-none min-w-0" title={t('reader.assigneeButton', { name })}>
