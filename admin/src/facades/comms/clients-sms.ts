@@ -16,7 +16,7 @@ const threads = z.object({ address: z.string(), next: cursor.nullable(), items: 
 export const useClientsSmsNumbers = (audience: Audience, enabled = true) => {
   const api = useApiClient()
   const { me } = useAuthSession()
-  return useQuery({ queryKey: [...customerCommsKeys.all, 'sms-numbers', me?.user.id, me?.context.teamId, audience],
+  return useQuery({ queryKey: customerCommsKeys.smsNumbers(me?.user.id, me?.context.teamId, audience),
     enabled: enabled && Boolean(me?.user.id && me.context.teamId),
     queryFn: () => api.get('/api/comms/sms/numbers?audience=' + audience, z.array(number)) })
 }
@@ -32,7 +32,7 @@ export const useClientsSmsConnection = () => {
 export const usePersonalSmsThreads = (endpointId: string) => {
   const api = useApiClient()
   const { me } = useAuthSession()
-  return useInfiniteQuery({ queryKey: [...customerCommsKeys.all, 'personal-sms', me?.user.id, me?.context.teamId, endpointId],
+  return useInfiniteQuery({ queryKey: customerCommsKeys.personalSms(me?.user.id, me?.context.teamId, endpointId),
     enabled: Boolean(me?.user.id && me.context.teamId), initialPageParam: null as z.infer<typeof cursor> | null,
     queryFn: ({ pageParam }) => api.get('/api/comms/sms/numbers/' + encodeURIComponent(endpointId) + '/messages'
       + (pageParam ? '?' + new URLSearchParams(pageParam) : ''), threads),

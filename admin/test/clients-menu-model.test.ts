@@ -321,7 +321,8 @@ test('Accounts includes each connected mailbox with its scope, service mark and 
     assert.equal(row.leading.props.source, ['gmail', 'mailbox'][index])
   }
   const [readable, unreadable] = held
-  assert.equal(readable?.trailing, undefined)
+  // A readable personal mailbox carries only its Only you lock; a problem takes the slot.
+  assert.equal(readable && onlyYouTitle(readable), 'Only you')
   const trailing = unreadable?.trailing
   assert.ok(React.isValidElement<{ title: string }>(trailing))
   assert.equal(trailing.props.title, 'Needs reconnecting')

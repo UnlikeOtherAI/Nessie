@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useClientsSmsConnection, useClientsSmsNumbers } from '../../../facades/comms/clients-sms'
+import { claimError } from '../../../lib/claimed-errors'
 import { ChannelAudiencePicker, type ClientsChannelAudience } from './ChannelAudiencePicker'
 
 export const SmsConnectForm = ({ team, onBack, onConnected }: {
@@ -18,8 +19,9 @@ export const SmsConnectForm = ({ team, onBack, onConnected }: {
     onAudienceChange={value => { setAudience(value); setId(''); connect.reset() }}
     disabled={!selected || numbers.isError || connect.isPending}
     onContinue={value => {
+      // A refusal shows as the form's own alert below, not the app-wide error.
       if (selected && value === audience) connect.mutate({ audience, id: selected.id, revision: selected.revision },
-        { onSuccess: result => onConnected(result.endpointId) })
+        { onSuccess: result => onConnected(result.endpointId), onError: claimError })
     }}>
     {numbers.isSuccess && options.length === 0 ? <p>{sms('channel.adminOnly')}</p> : null}
     {options.length > 0 && <label className="grid gap-2">{sms('number')}
