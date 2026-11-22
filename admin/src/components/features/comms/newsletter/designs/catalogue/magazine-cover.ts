@@ -219,37 +219,33 @@ export default defineNewsletterDesign({
   },
   build: ({ c, picture, social, w }) => {
     // One department: its picture, its label, a title, a line and a link.
-    type Slot = 'story-1' | 'story-2' | 'story-3'
-    const department = (slot: Slot, alt: string, label: string, title: string, text: string) => [
-      { type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const, align: 'left' as const },
-      { type: 'Text' as const, text: `**${label}**`, align: 'left' as const, size: 'sm' as const, color: c.accent },
+    const department = (slot: 'story-1' | 'story-2' | 'story-3', alt: string, label: string, title: string, text: string) => [
+      { type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const },
+      { type: 'Badge' as const, text: label, align: 'left' as const, shape: 'square' as const },
       { type: 'Heading' as const, text: title, level: 'h3' as const, align: 'left' as const },
       { type: 'Text' as const, text, align: 'left' as const, size: 'sm' as const },
       { type: 'Button' as const, label: w.read, align: 'left' as const, look: 'outline' as const, size: 'sm' as const },
     ]
     return [
-      // The masthead and the title, on the cover's own colour.
+      // The masthead: the logo and the issue number on the cover's own colour.
       {
-        type: 'Section', background: c.bold, padding: 'md', blocks: [
-          {
-            type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
-            left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-            right: [{ type: 'Text', text: `**${w.issue}**`, align: 'right', size: 'sm' }],
-          },
-          { type: 'Text', text: `**${w.kicker}**`, align: 'left', size: 'sm' },
-          { type: 'Heading', text: w.title, level: 'display', align: 'left' },
-        ],
+        type: 'Section', background: c.bold, padding: 'sm', blocks: [{
+          type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
+          left: [{ type: 'Logo', size: 'sm', align: 'left' }],
+          right: [{ type: 'Text', text: `**${w.issue}**`, align: 'right', size: 'sm' }],
+        }],
       },
-      // The cover picture, upright and edge to edge.
-      { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('tall-1'), alt: w.coverAlt, width: 'full' }] },
+      // The cover: an upright picture edge to edge, the title and the cover lines over it.
       {
-        type: 'Section', background: c.bold, padding: 'lg', blocks: [
-          { type: 'Text', text: w.coverLines, align: 'left', size: 'lg' },
-          { type: 'Button', label: w.cta, align: 'left', size: 'lg', color: c.pop },
-        ],
+        type: 'Hero', ...picture('tall-1'), alt: w.coverAlt, heading: w.title, text: w.coverLines, buttonLabel: w.cta,
+        height: 'lg', align: 'left', position: 'bottom', shade: 'dark', strength: 'md',
       },
       { type: 'Spacer', height: 'sm' },
-      { type: 'Heading', text: w.inside, level: 'h2', align: 'left' },
+      {
+        type: 'Columns', layout: 'equal', valign: 'bottom', phone: 'keep',
+        left: [{ type: 'Heading', text: w.inside, level: 'h2', align: 'left' }],
+        right: [{ type: 'Text', text: w.kicker, align: 'right', size: 'sm', quiet: true }],
+      },
       { type: 'Divider', color: c.text, thickness: 'md' },
       {
         type: 'Columns', layout: 'thirds',
@@ -257,9 +253,14 @@ export default defineNewsletterDesign({
         middle: department('story-2', w.alt2, w.dept2, w.title2, w.text2),
         right: department('story-3', w.alt3, w.dept3, w.title3, w.text3),
       },
-      { type: 'Divider', color: c.line },
-      { type: 'Text', text: `*${w.nextIssue}*`, align: 'center', size: 'sm' },
-      { type: 'Social', links: social, align: 'center', size: 'sm' },
+      { type: 'Spacer', height: 'sm' },
+      // The back page: when the next issue comes, on the cover's colour.
+      {
+        type: 'Section', background: c.bold, padding: 'md', blocks: [
+          { type: 'Text', text: w.nextIssue, align: 'center', size: 'sm' },
+          { type: 'Social', links: social, align: 'center', size: 'sm' },
+        ],
+      },
     ]
   },
 })

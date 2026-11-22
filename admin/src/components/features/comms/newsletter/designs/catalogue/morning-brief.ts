@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
  * A short numbered briefing read before the working day starts: five items of
@@ -47,8 +47,9 @@ export default defineNewsletterDesign({
       item4Text: 'Our open afternoon is on 18 March from 3 pm. Bring a colleague.',
       item5Title: 'Worth reading',
       item5Text: 'A short guide to getting more out of what you already have, written by our team.',
-      portraitAlt: 'Portrait of the person who writes the brief',
-      signoff: '**Name Surname**, editor\n\nThat’s the brief. If we missed something, reply to this email. We read every answer.',
+      editor: 'Name Surname',
+      role: 'Editor',
+      signoff: 'That’s the brief. If we missed something, reply to this email. We read every answer.',
       cta: 'Past briefs',
     },
     'en-US': {
@@ -70,8 +71,9 @@ export default defineNewsletterDesign({
       item4Text: 'Our open house is on March 18, starting at 3 p.m. Bring a colleague.',
       item5Title: 'Worth reading',
       item5Text: 'A short guide to getting more out of what you already have, written by our team.',
-      portraitAlt: 'Portrait of the person who writes the brief',
-      signoff: '**Name Surname**, editor\n\nThat’s the brief. If we missed something, reply to this email. We read every answer.',
+      editor: 'Name Surname',
+      role: 'Editor',
+      signoff: 'That’s the brief. If we missed something, reply to this email. We read every answer.',
       cta: 'Past briefs',
     },
     cs: {
@@ -93,8 +95,9 @@ export default defineNewsletterDesign({
       item4Text: 'Den otevřených dveří bude 18. března od tří odpoledne. Vezměte s sebou kolegu.',
       item5Title: 'Stojí za přečtení',
       item5Text: 'Krátký návod, jak vytěžit víc z toho, co už máte. Napsal ho náš tým.',
-      portraitAlt: 'Portrét autora přehledu',
-      signoff: '**Jméno Příjmení**, editor\n\nTo je pro dnešek vše. Pokud nám něco uteklo, odpovězte na tento e-mail. Čteme každou odpověď.',
+      editor: 'Jméno Příjmení',
+      role: 'Editor',
+      signoff: 'To je pro dnešek vše. Pokud nám něco uteklo, odpovězte na tento e-mail. Čteme každou odpověď.',
       cta: 'Starší přehledy',
     },
     de: {
@@ -116,8 +119,9 @@ export default defineNewsletterDesign({
       item4Text: 'Unser Tag der offenen Tür ist am 18. März ab 15 Uhr. Bringen Sie gern jemanden mit.',
       item5Title: 'Lesenswert',
       item5Text: 'Eine kurze Anleitung, wie Sie mehr aus dem machen, was Sie schon haben. Von unserem Team.',
-      portraitAlt: 'Porträt der Person, die das Briefing schreibt',
-      signoff: '**Vorname Nachname**, Redaktion\n\nDas war das Briefing. Fehlt etwas? Antworten Sie einfach auf diese E-Mail. Wir lesen jede Antwort.',
+      editor: 'Vorname Nachname',
+      role: 'Redaktion',
+      signoff: 'Das war das Briefing. Fehlt etwas? Antworten Sie einfach auf diese E-Mail. Wir lesen jede Antwort.',
       cta: 'Frühere Ausgaben',
     },
     fr: {
@@ -139,8 +143,9 @@ export default defineNewsletterDesign({
       item4Text: 'Notre après-midi portes ouvertes a lieu le 18 mars à partir de 15 h. Venez avec un collègue.',
       item5Title: 'À lire',
       item5Text: 'Un petit guide pour mieux profiter de ce que vous avez déjà, écrit par notre équipe.',
-      portraitAlt: 'Portrait de la personne qui rédige le point',
-      signoff: '**Prénom Nom**, rédaction\n\nC’est tout pour aujourd’hui. Un oubli ? Répondez à cet e-mail : nous lisons chaque réponse.',
+      editor: 'Prénom Nom',
+      role: 'Rédaction',
+      signoff: 'C’est tout pour aujourd’hui. Un oubli ? Répondez à cet e-mail : nous lisons chaque réponse.',
       cta: 'Les points précédents',
     },
     it: {
@@ -162,8 +167,9 @@ export default defineNewsletterDesign({
       item4Text: 'Il pomeriggio a porte aperte è il 18 marzo dalle 15. Porta un collega.',
       item5Title: 'Da leggere',
       item5Text: 'Una breve guida per sfruttare meglio quello che hai già, scritta dal nostro team.',
-      portraitAlt: 'Ritratto di chi scrive il punto',
-      signoff: '**Nome Cognome**, redazione\n\nPer oggi è tutto. Ci è sfuggito qualcosa? Rispondi a questa email: leggiamo ogni risposta.',
+      editor: 'Nome Cognome',
+      role: 'Redazione',
+      signoff: 'Per oggi è tutto. Ci è sfuggito qualcosa? Rispondi a questa email: leggiamo ogni risposta.',
       cta: 'Numeri precedenti',
     },
     es: {
@@ -185,49 +191,43 @@ export default defineNewsletterDesign({
       item4Text: 'La tarde de puertas abiertas es el 18 de marzo a partir de las 15:00. Ven con un compañero.',
       item5Title: 'Para leer',
       item5Text: 'Una guía breve para sacar más partido a lo que ya tienes, escrita por nuestro equipo.',
-      portraitAlt: 'Retrato de quien escribe el resumen',
-      signoff: '**Nombre Apellido**, redacción\n\nEso es todo por hoy. ¿Se nos ha escapado algo? Responde a este correo: leemos todas las respuestas.',
+      editor: 'Nombre Apellido',
+      role: 'Redacción',
+      signoff: 'Eso es todo por hoy. ¿Se nos ha escapado algo? Responde a este correo: leemos todas las respuestas.',
       cta: 'Resúmenes anteriores',
     },
   },
-  build: ({ c, picture, w }) => {
-    // One numbered item: the figure down the left, the words beside it, side by side on a phone too.
-    const item = (figure: string, title: string, text: string): NewsletterAuthoredBlockInput => ({
-      type: 'Columns', layout: 'narrowLeft', phone: 'keep',
-      left: [{ type: 'Heading', text: figure, level: 'h1', align: 'left', color: c.accent }],
-      right: [{ type: 'Heading', text: title, level: 'h3', align: 'left' }, { type: 'Text', text, align: 'left' }],
-    })
-    const rule: NewsletterAuthoredBlockInput = { type: 'Divider', color: c.line }
-    return [
-      // A masthead strip: the logo and the day, side by side on a phone too.
-      {
-        type: 'Section', background: c.bold, padding: 'sm', blocks: [{
-          type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
-          left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-          right: [{ type: 'Text', text: `**${w.issue}**`, align: 'right', size: 'sm' }],
-        }],
-      },
-      { type: 'Spacer', height: 'sm' },
-      { type: 'Text', text: `**${w.kicker}**`, align: 'left', size: 'sm', color: c.accent },
-      { type: 'Heading', text: w.title, level: 'h1', align: 'left' },
-      { type: 'Text', text: w.intro, align: 'left', size: 'lg' },
-      { type: 'Divider', color: c.text, thickness: 'sm' },
-      item('1', w.item1Title, w.item1Text), rule,
-      item('2', w.item2Title, w.item2Text), rule,
-      item('3', w.item3Title, w.item3Text), rule,
-      item('4', w.item4Title, w.item4Text), rule,
-      item('5', w.item5Title, w.item5Text),
-      // The sign-off: a small portrait of whoever wrote it, on a quiet band.
-      {
-        type: 'Section', background: c.soft, padding: 'md', blocks: [
-          {
-            type: 'Columns', layout: 'narrowLeft', valign: 'middle', phone: 'keep',
-            left: [{ type: 'Picture', ...picture('person-1'), alt: w.portraitAlt, width: 'full', corners: 'circle' }],
-            right: [{ type: 'Text', text: w.signoff, align: 'left', size: 'sm' }],
-          },
-          { type: 'Button', label: w.cta, align: 'left', look: 'outline', size: 'sm' },
-        ],
-      },
-    ]
-  },
+  build: ({ c, picture, w }) => [
+    // A masthead strip: the logo and the day, side by side on a phone too.
+    {
+      type: 'Section', background: c.bold, padding: 'sm', blocks: [{
+        type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
+        left: [{ type: 'Logo', size: 'sm', align: 'left' }],
+        right: [{ type: 'Text', text: `**${w.issue}**`, align: 'right', size: 'sm' }],
+      }],
+    },
+    { type: 'Spacer', height: 'sm' },
+    { type: 'Badge', text: w.kicker, align: 'left', color: c.accent, shape: 'square' },
+    { type: 'Heading', text: w.title, level: 'h1', align: 'left' },
+    { type: 'Text', text: w.intro, align: 'left', size: 'lg' },
+    { type: 'Divider', color: c.text, thickness: 'sm' },
+    // The five items, numbered down the left: the whole brief.
+    {
+      type: 'Steps', marker: 'number', color: c.accent, items: [
+        { title: w.item1Title, text: w.item1Text },
+        { title: w.item2Title, text: w.item2Text },
+        { title: w.item3Title, text: w.item3Text },
+        { title: w.item4Title, text: w.item4Text },
+        { title: w.item5Title, text: w.item5Text },
+      ],
+    },
+    { type: 'Divider', color: c.line },
+    // The sign-off: a small portrait of whoever wrote it, on a quiet band.
+    {
+      type: 'Section', background: c.soft, padding: 'md', blocks: [
+        { type: 'Person', ...picture('person-1'), name: w.editor, role: w.role, text: w.signoff, size: 'sm' },
+        { type: 'Button', label: w.cta, align: 'left', look: 'outline', size: 'sm' },
+      ],
+    },
+  ],
 })

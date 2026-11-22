@@ -2,9 +2,10 @@ import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@ness
 
 /**
  * A quarterly update for customers or investors: a strong opening band with
- * the period and the headline, a quiet band of four numbers, three dated
- * milestones as outlined cards, a numbered list of what comes next beside an
- * upright picture, and a closing band signed by whoever runs the business.
+ * the period and the headline, a quiet band of four numbers (two by two on a
+ * phone), three dated milestones hanging from a rule like marks on a
+ * timeline, a numbered list of what comes next beside an upright picture, and
+ * a closing band signed by whoever runs the business.
  */
 export default defineNewsletterDesign({
   id: 'company-update',
@@ -46,11 +47,15 @@ export default defineNewsletterDesign({
       date2: 'AUGUST', milestone2: 'A new service', text2: 'Two hundred customers moved to it in the first month.',
       date3: 'SEPTEMBER', milestone3: 'Faster answers', text3: 'Most questions now get a reply within four hours.',
       nextTitle: 'What comes next',
-      nextList: '1. Online booking, so nobody has to call\n2. Our full prices published on the website\n3. Two more people in customer support',
       nextAlt: 'The team at work',
       closingTitle: 'Questions about this update?',
-      closingText: 'Reply to this email or book twenty minutes with me. I would rather hear it from you directly.\n\n**Name Surname**, managing director',
+      closingText: 'Reply to this email or book twenty minutes with me. I would rather hear it from you directly.',
       cta: 'Book a call',
+      next1: 'Online booking, so nobody has to call',
+      next2: 'Our full prices published on the website',
+      next3: 'Two more people in customer support',
+      leader: 'Name Surname',
+      leaderRole: 'Managing director',
     },
     'en-US': {
       name: 'Quarterly update',
@@ -70,11 +75,15 @@ export default defineNewsletterDesign({
       date2: 'AUGUST', milestone2: 'A new service', text2: 'Two hundred customers moved to it in the first month.',
       date3: 'SEPTEMBER', milestone3: 'Faster answers', text3: 'Most questions now get a reply within four hours.',
       nextTitle: 'What comes next',
-      nextList: '1. Online booking, so nobody has to call\n2. Our full pricing published on the website\n3. Two more people in customer support',
       nextAlt: 'The team at work',
       closingTitle: 'Questions about this update?',
-      closingText: 'Reply to this email or book twenty minutes with me. I’d rather hear it from you directly.\n\n**Name Surname**, CEO',
+      closingText: 'Reply to this email or book twenty minutes with me. I’d rather hear it from you directly.',
       cta: 'Book a call',
+      next1: 'Online booking, so nobody has to call',
+      next2: 'Our full pricing published on the website',
+      next3: 'Two more people in customer support',
+      leader: 'Name Surname',
+      leaderRole: 'CEO',
     },
     cs: {
       name: 'Čtvrtletní zpráva',
@@ -94,11 +103,15 @@ export default defineNewsletterDesign({
       date2: 'SRPEN', milestone2: 'Nová služba', text2: 'Během prvního měsíce na ni přešlo dvě stě zákazníků.',
       date3: 'ZÁŘÍ', milestone3: 'Rychlejší odpovědi', text3: 'Na většinu dotazů teď odpovídáme do čtyř hodin.',
       nextTitle: 'Co bude dál',
-      nextList: '1. Rezervace online, aby nikdo nemusel volat\n2. Kompletní ceník na webu\n3. Dva noví lidé do zákaznické podpory',
       nextAlt: 'Tým při práci',
       closingTitle: 'Máte k této zprávě otázky?',
-      closingText: 'Odpovězte na tento e-mail nebo si se mnou domluvte dvacet minut. Raději to uslyším přímo od vás.\n\n**Jméno Příjmení**, jednatel',
+      closingText: 'Odpovězte na tento e-mail nebo si se mnou domluvte dvacet minut. Raději to uslyším přímo od vás.',
       cta: 'Domluvit hovor',
+      next1: 'Rezervace online, aby nikdo nemusel volat',
+      next2: 'Kompletní ceník na webu',
+      next3: 'Dva noví lidé do zákaznické podpory',
+      leader: 'Jméno Příjmení',
+      leaderRole: 'Jednatel',
     },
     de: {
       name: 'Quartalsbericht',
@@ -118,11 +131,15 @@ export default defineNewsletterDesign({
       date2: 'AUGUST', milestone2: 'Ein neuer Service', text2: 'Zweihundert Kunden sind im ersten Monat umgestiegen.',
       date3: 'SEPTEMBER', milestone3: 'Schnellere Antworten', text3: 'Die meisten Fragen beantworten wir jetzt innerhalb von vier Stunden.',
       nextTitle: 'Wie es weitergeht',
-      nextList: '1. Online-Buchung, damit niemand anrufen muss\n2. Alle Preise vollständig auf der Website\n3. Zwei weitere Leute im Kundenservice',
       nextAlt: 'Das Team bei der Arbeit',
       closingTitle: 'Fragen zu diesem Bericht?',
-      closingText: 'Antworten Sie auf diese E-Mail oder buchen Sie zwanzig Minuten mit mir. Ich höre es lieber direkt von Ihnen.\n\n**Vorname Nachname**, Geschäftsführung',
+      closingText: 'Antworten Sie auf diese E-Mail oder buchen Sie zwanzig Minuten mit mir. Ich höre es lieber direkt von Ihnen.',
       cta: 'Termin buchen',
+      next1: 'Online-Buchung, damit niemand anrufen muss',
+      next2: 'Alle Preise vollständig auf der Website',
+      next3: 'Zwei weitere Leute im Kundenservice',
+      leader: 'Vorname Nachname',
+      leaderRole: 'Geschäftsführung',
     },
     fr: {
       name: 'Point trimestriel',
@@ -142,11 +159,15 @@ export default defineNewsletterDesign({
       date2: 'AOÛT', milestone2: 'Un nouveau service', text2: 'Deux cents clients l’ont adopté dès le premier mois.',
       date3: 'SEPTEMBRE', milestone3: 'Des réponses plus rapides', text3: 'La plupart des questions reçoivent une réponse en moins de quatre heures.',
       nextTitle: 'La suite',
-      nextList: '1. La réservation en ligne, pour ne plus avoir à appeler\n2. Tous nos tarifs publiés sur le site\n3. Deux personnes de plus au service client',
       nextAlt: 'L’équipe au travail',
       closingTitle: 'Des questions sur ce point ?',
-      closingText: 'Répondez à cet e-mail ou réservez vingt minutes avec moi. Je préfère l’entendre directement de vous.\n\n**Prénom Nom**, direction générale',
+      closingText: 'Répondez à cet e-mail ou réservez vingt minutes avec moi. Je préfère l’entendre directement de vous.',
       cta: 'Réserver un appel',
+      next1: 'La réservation en ligne, pour ne plus avoir à appeler',
+      next2: 'Tous nos tarifs publiés sur le site',
+      next3: 'Deux personnes de plus au service client',
+      leader: 'Prénom Nom',
+      leaderRole: 'Direction générale',
     },
     it: {
       name: 'Aggiornamento trimestrale',
@@ -166,11 +187,15 @@ export default defineNewsletterDesign({
       date2: 'AGOSTO', milestone2: 'Un nuovo servizio', text2: 'Duecento clienti l’hanno scelto già nel primo mese.',
       date3: 'SETTEMBRE', milestone3: 'Risposte più rapide', text3: 'Quasi tutte le domande ora ricevono risposta entro quattro ore.',
       nextTitle: 'I prossimi passi',
-      nextList: '1. Prenotazioni online, così nessuno deve telefonare\n2. Tutti i prezzi pubblicati sul sito\n3. Due persone in più nell’assistenza clienti',
       nextAlt: 'Il team al lavoro',
       closingTitle: 'Domande su questo aggiornamento?',
-      closingText: 'Rispondi a questa email o prenota venti minuti con me. Preferisco sentirlo direttamente da te.\n\n**Nome Cognome**, amministratore delegato',
+      closingText: 'Rispondi a questa email o prenota venti minuti con me. Preferisco sentirlo direttamente da te.',
       cta: 'Prenota una chiamata',
+      next1: 'Prenotazioni online, così nessuno deve telefonare',
+      next2: 'Tutti i prezzi pubblicati sul sito',
+      next3: 'Due persone in più nell’assistenza clienti',
+      leader: 'Nome Cognome',
+      leaderRole: 'Amministratore delegato',
     },
     es: {
       name: 'Informe trimestral',
@@ -190,23 +215,24 @@ export default defineNewsletterDesign({
       date2: 'AGOSTO', milestone2: 'Un servicio nuevo', text2: 'Doscientos clientes se pasaron a él en el primer mes.',
       date3: 'SEPTIEMBRE', milestone3: 'Respuestas más rápidas', text3: 'La mayoría de las consultas reciben respuesta en menos de cuatro horas.',
       nextTitle: 'Lo que viene',
-      nextList: '1. Reservas en línea, para que nadie tenga que llamar\n2. Todos nuestros precios publicados en la web\n3. Dos personas más en atención al cliente',
       nextAlt: 'El equipo trabajando',
       closingTitle: '¿Preguntas sobre este informe?',
-      closingText: 'Responde a este correo o reserva veinte minutos conmigo. Prefiero oírlo directamente de ti.\n\n**Nombre Apellido**, dirección general',
+      closingText: 'Responde a este correo o reserva veinte minutos conmigo. Prefiero oírlo directamente de ti.',
       cta: 'Reservar una llamada',
+      next1: 'Reservas en línea, para que nadie tenga que llamar',
+      next2: 'Todos nuestros precios publicados en la web',
+      next3: 'Dos personas más en atención al cliente',
+      leader: 'Nombre Apellido',
+      leaderRole: 'Dirección general',
     },
   },
   build: ({ c, picture, w }) => {
     type Cell = Extract<NewsletterAuthoredBlockInput, { type: 'Columns' }>['left']
-    const stat = (figure: string, label: string): Cell => [
-      { type: 'Heading', text: figure, level: 'h1', align: 'left', color: c.accent },
-      { type: 'Text', text: label, align: 'left', size: 'sm' },
-    ]
+    const stat = (value: string, label: string): Cell => [{ type: 'Stat', value, label, align: 'left', color: c.accent }]
     // A milestone hangs from a rule in the accent, like a mark on a timeline.
     const milestone = (date: string, title: string, text: string): Cell => [
       { type: 'Divider', color: c.accent, thickness: 'md' },
-      { type: 'Text', text: `**${date}**`, align: 'left', size: 'sm', color: c.accent },
+      { type: 'Badge', text: date, align: 'left', shape: 'square', look: 'outline', color: c.accent },
       { type: 'Heading', text: title, level: 'h3', align: 'left' },
       { type: 'Text', text, align: 'left', size: 'sm' },
     ]
@@ -224,12 +250,13 @@ export default defineNewsletterDesign({
           { type: 'Text', text: w.intro, align: 'left' },
         ],
       },
-      // The four numbers, two by two on a phone.
+      // The four numbers in a row, two by two on a phone.
       {
-        type: 'Section', background: c.soft, padding: 'lg', blocks: [
-          { type: 'Columns', layout: 'equal', phone: 'keep', left: stat(w.stat1, w.label1), right: stat(w.stat2, w.label2) },
-          { type: 'Columns', layout: 'equal', phone: 'keep', left: stat(w.stat3, w.label3), right: stat(w.stat4, w.label4) },
-        ],
+        type: 'Section', background: c.soft, padding: 'lg', blocks: [{
+          type: 'Columns', layout: 'quarters', phone: 'pair',
+          left: stat(w.stat1, w.label1), middle: stat(w.stat2, w.label2),
+          middleRight: stat(w.stat3, w.label3), right: stat(w.stat4, w.label4),
+        }],
       },
       { type: 'Heading', text: w.milestonesTitle, level: 'h2', align: 'left' },
       {
@@ -243,15 +270,20 @@ export default defineNewsletterDesign({
         type: 'Columns', layout: 'wideLeft', valign: 'middle',
         left: [
           { type: 'Heading', text: w.nextTitle, level: 'h2', align: 'left' },
-          { type: 'Text', text: w.nextList, align: 'left' },
+          {
+            type: 'Steps', marker: 'number', color: c.accent,
+            items: [{ title: w.next1, text: '' }, { title: w.next2, text: '' }, { title: w.next3, text: '' }],
+          },
         ],
         right: [{ type: 'Picture', ...picture('tall-1'), alt: w.nextAlt, width: 'full' }],
       },
       { type: 'Spacer', height: 'sm' },
+      // The closing word, signed by whoever runs the business.
       {
         type: 'Section', background: c.bold, padding: 'lg', blocks: [
           { type: 'Heading', text: w.closingTitle, level: 'h2', align: 'left' },
           { type: 'Text', text: w.closingText, align: 'left' },
+          { type: 'Person', ...picture('person-1'), name: w.leader, role: w.leaderRole, text: '', size: 'sm' },
           { type: 'Button', label: w.cta, align: 'left', color: c.pop },
         ],
       },

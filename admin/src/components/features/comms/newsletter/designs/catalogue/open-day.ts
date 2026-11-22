@@ -1,9 +1,10 @@
 import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
- * Come and visit: the place in a picture, an open invitation, the day's
- * timetable as three cards on a quiet band, what to bring beside a picture,
- * and a strong band with the address and a button for directions.
+ * Come and visit: the invitation over a picture of the place, the date on a
+ * calendar leaf, the day's timetable as three cards on a quiet band, what to
+ * bring as a checklist beside a picture, and a strong band with the address
+ * and a button for directions.
  */
 export default defineNewsletterDesign({
   id: 'open-day',
@@ -32,7 +33,9 @@ export default defineNewsletterDesign({
       summary: 'Come and visit: the place in a picture, the day’s timetable, what to bring, the address and a button for directions.',
       subject: 'Open day on Saturday 9 May: come and look round',
       previewText: 'Doors open 10:00 to 15:00. No need to book; here is how the day runs.',
-      date: 'Saturday 9 May · 10:00–15:00',
+      badge: 'Open day',
+      month: 'May', eventTitle: 'Saturday, 10:00 to 15:00',
+      eventDetails: 'Tours every half hour, free parking on the day.',
       heroAlt: 'The place you are invited to visit',
       title: 'Come and see us on Saturday',
       lead: 'Walk round at your own pace, meet the people you would work with every day and ask anything you like. No need to book, and bring whoever you want.',
@@ -42,7 +45,7 @@ export default defineNewsletterDesign({
       t3: '14:00', w3: 'Time for one-to-one conversations before we close at 15:00.',
       bringTitle: 'What to bring',
       bringAlt: 'Something to bring on the day',
-      bring: '- Your questions, written down\n- Comfortable shoes for the tour\n- Any papers you would like us to look at\n- A friend or family member, if you like',
+      b1: 'Your questions, written down', b2: 'Comfortable shoes for the tour', b3: 'Any papers you would like us to look at', b4: 'A friend or family member, if you like',
       findTitle: 'How to find us',
       address: '**12 Park Road, Bristol BS8 1AB**\n\nFive minutes from the bus station. Free parking on the day behind the main building.',
       directions: 'Get directions',
@@ -53,7 +56,9 @@ export default defineNewsletterDesign({
       summary: 'Come and visit: the place in a picture, the day’s schedule, what to bring, the address and a button for directions.',
       subject: 'Open house on Saturday, May 9: come take a look',
       previewText: 'Doors open 10 a.m. to 3 p.m. No need to register; here is how the day works.',
-      date: 'Saturday, May 9 · 10 a.m.–3 p.m.',
+      badge: 'Open house',
+      month: 'May', eventTitle: 'Saturday, 10 a.m. to 3 p.m.',
+      eventDetails: 'Tours every half hour, free parking.',
       heroAlt: 'The place you are invited to visit',
       title: 'Come see us on Saturday',
       lead: 'Walk around at your own pace, meet the people you would work with every day and ask anything you like. No need to register, and bring whoever you want.',
@@ -63,7 +68,7 @@ export default defineNewsletterDesign({
       t3: '2:00', w3: 'Time for one-on-one conversations before we close at 3.',
       bringTitle: 'What to bring',
       bringAlt: 'Something to bring on the day',
-      bring: '- Your questions, written down\n- Comfortable shoes for the tour\n- Any paperwork you would like us to look at\n- A friend or family member, if you like',
+      b1: 'Your questions, written down', b2: 'Comfortable shoes for the tour', b3: 'Any paperwork you would like us to look at', b4: 'A friend or family member, if you like',
       findTitle: 'How to find us',
       address: '**12 Park Road, Portland, OR 97205**\n\nFive minutes from the transit center. Free parking that day behind the main building.',
       directions: 'Get directions',
@@ -74,7 +79,9 @@ export default defineNewsletterDesign({
       summary: 'Přijďte se podívat: místo na obrázku, program dne, co si vzít s sebou, adresa a tlačítko s navigací.',
       subject: 'Den otevřených dveří v sobotu 9. května',
       previewText: 'Otevřeno od 10:00 do 15:00. Není třeba se hlásit; tady je, jak den poběží.',
-      date: 'Sobota 9. května · 10:00–15:00',
+      badge: 'Den otevřených dveří',
+      month: 'květen', eventTitle: 'Sobota, 10:00–15:00',
+      eventDetails: 'Prohlídky každou půlhodinu, parkování zdarma.',
       heroAlt: 'Místo, kam vás zveme',
       title: 'Přijďte se k nám v sobotu podívat',
       lead: 'Projděte si všechno vlastním tempem, poznejte lidi, se kterými byste se denně potkávali, a zeptejte se na cokoli. Hlásit se nemusíte a vzít můžete kohokoli.',
@@ -84,7 +91,7 @@ export default defineNewsletterDesign({
       t3: '14:00', w3: 'Čas na rozhovory mezi čtyřma očima, zavíráme v 15:00.',
       bringTitle: 'Co si vzít s sebou',
       bringAlt: 'Něco, co se vám ten den hodí',
-      bring: '- Své otázky, klidně sepsané\n- Pohodlné boty na prohlídku\n- Dokumenty, na které se máme podívat\n- Přítele nebo někoho z rodiny, pokud chcete',
+      b1: 'Své otázky, klidně sepsané', b2: 'Pohodlné boty na prohlídku', b3: 'Dokumenty, na které se máme podívat', b4: 'Přítele nebo někoho z rodiny, pokud chcete',
       findTitle: 'Jak nás najdete',
       address: '**Parková 12, 602 00 Brno**\n\nPět minut od autobusového nádraží. Ten den parkování zdarma za hlavní budovou.',
       directions: 'Navigovat',
@@ -95,7 +102,9 @@ export default defineNewsletterDesign({
       summary: 'Besuchen Sie uns: der Ort im Bild, der Ablauf des Tages, was Sie mitbringen, die Adresse und ein Button zur Route.',
       subject: 'Tag der offenen Tür am Samstag, 9. Mai',
       previewText: 'Geöffnet von 10 bis 15 Uhr. Keine Anmeldung nötig; so läuft der Tag ab.',
-      date: 'Samstag, 9. Mai · 10–15 Uhr',
+      badge: 'Tag der offenen Tür',
+      month: 'Mai', eventTitle: 'Samstag, 10 bis 15 Uhr',
+      eventDetails: 'Führungen jede halbe Stunde, Parken kostenlos.',
       heroAlt: 'Der Ort, zu dem wir Sie einladen',
       title: 'Schauen Sie am Samstag vorbei',
       lead: 'Sehen Sie sich in Ruhe um, lernen Sie die Menschen kennen, mit denen Sie täglich zu tun hätten, und fragen Sie, was Sie möchten. Ohne Anmeldung, gern mit Begleitung.',
@@ -105,7 +114,7 @@ export default defineNewsletterDesign({
       t3: '14:00', w3: 'Zeit für Einzelgespräche, bevor wir um 15 Uhr schließen.',
       bringTitle: 'Was Sie mitbringen',
       bringAlt: 'Etwas für den Besuch',
-      bring: '- Ihre Fragen, am besten notiert\n- Bequeme Schuhe für den Rundgang\n- Unterlagen, die wir uns ansehen sollen\n- Gern Freunde oder Familie',
+      b1: 'Ihre Fragen, am besten notiert', b2: 'Bequeme Schuhe für den Rundgang', b3: 'Unterlagen, die wir uns ansehen sollen', b4: 'Gern Freunde oder Familie',
       findTitle: 'So finden Sie uns',
       address: '**Parkstraße 12, 04109 Leipzig**\n\nFünf Minuten vom Busbahnhof. An diesem Tag kostenlose Parkplätze hinter dem Hauptgebäude.',
       directions: 'Route anzeigen',
@@ -116,7 +125,9 @@ export default defineNewsletterDesign({
       summary: 'Venez nous voir : le lieu en image, le déroulé de la journée, quoi apporter, l’adresse et un bouton d’itinéraire.',
       subject: 'Portes ouvertes le samedi 9 mai : venez visiter',
       previewText: 'Ouvert de 10 h à 15 h. Inutile de réserver ; voici le déroulé de la journée.',
-      date: 'Samedi 9 mai · 10 h – 15 h',
+      badge: 'Portes ouvertes',
+      month: 'mai', eventTitle: 'Samedi, de 10 h à 15 h',
+      eventDetails: 'Visites toutes les demi-heures, parking gratuit.',
       heroAlt: 'Le lieu où nous vous invitons',
       title: 'Venez nous voir samedi',
       lead: 'Visitez à votre rythme, rencontrez les personnes que vous croiseriez chaque jour et posez toutes vos questions. Sans réservation, et venez accompagné si vous le souhaitez.',
@@ -126,7 +137,7 @@ export default defineNewsletterDesign({
       t3: '14 h', w3: 'Des échanges individuels avant la fermeture à 15 h.',
       bringTitle: 'Quoi apporter',
       bringAlt: 'Quelque chose à apporter ce jour-là',
-      bring: '- Vos questions, notées à l’avance\n- Des chaussures confortables pour la visite\n- Les documents que vous voulez nous montrer\n- Un ami ou un proche, si vous le souhaitez',
+      b1: 'Vos questions, notées à l’avance', b2: 'Des chaussures confortables pour la visite', b3: 'Les documents que vous voulez nous montrer', b4: 'Un ami ou un proche, si vous le souhaitez',
       findTitle: 'Comment nous trouver',
       address: '**12 rue du Parc, 69006 Lyon**\n\nÀ cinq minutes de la gare routière. Parking gratuit ce jour-là derrière le bâtiment principal.',
       directions: 'Itinéraire',
@@ -137,7 +148,9 @@ export default defineNewsletterDesign({
       summary: 'Vieni a trovarci: il posto in un’immagine, il programma della giornata, cosa portare, l’indirizzo e le indicazioni.',
       subject: 'Porte aperte sabato 9 maggio: vieni a vedere',
       previewText: 'Aperto dalle 10 alle 15. Non serve prenotare; ecco come si svolge la giornata.',
-      date: 'Sabato 9 maggio · 10:00–15:00',
+      badge: 'Porte aperte',
+      month: 'maggio', eventTitle: 'Sabato, dalle 10:00 alle 15:00',
+      eventDetails: 'Visite ogni mezz’ora, parcheggio gratuito.',
       heroAlt: 'Il luogo dove ti invitiamo',
       title: 'Vieni a trovarci sabato',
       lead: 'Gira con calma, conosci le persone che incontreresti ogni giorno e chiedi tutto quello che vuoi. Non serve prenotare e puoi portare chi vuoi.',
@@ -147,7 +160,7 @@ export default defineNewsletterDesign({
       t3: '14:00', w3: 'Tempo per colloqui individuali prima della chiusura alle 15.',
       bringTitle: 'Cosa portare',
       bringAlt: 'Qualcosa da portare quel giorno',
-      bring: '- Le tue domande, magari scritte\n- Scarpe comode per la visita\n- I documenti che vuoi farci vedere\n- Un amico o un familiare, se vuoi',
+      b1: 'Le tue domande, magari scritte', b2: 'Scarpe comode per la visita', b3: 'I documenti che vuoi farci vedere', b4: 'Un amico o un familiare, se vuoi',
       findTitle: 'Come trovarci',
       address: '**Via del Parco 12, 40124 Bologna**\n\nA cinque minuti dalla stazione degli autobus. Quel giorno parcheggio gratuito dietro l’edificio principale.',
       directions: 'Indicazioni stradali',
@@ -158,7 +171,9 @@ export default defineNewsletterDesign({
       summary: 'Ven a conocernos: el lugar en una imagen, el horario del día, qué traer, la dirección y un botón para llegar.',
       subject: 'Puertas abiertas el sábado 9 de mayo: ven a vernos',
       previewText: 'Abierto de 10:00 a 15:00. No hace falta reservar; así será el día.',
-      date: 'Sábado 9 de mayo · 10:00–15:00',
+      badge: 'Puertas abiertas',
+      month: 'mayo', eventTitle: 'Sábado, de 10:00 a 15:00',
+      eventDetails: 'Visitas cada media hora, aparcamiento gratis.',
       heroAlt: 'El lugar al que te invitamos',
       title: 'Ven a vernos el sábado',
       lead: 'Recorre todo a tu ritmo, conoce a las personas con las que tratarías cada día y pregunta lo que quieras. No hace falta reservar y puedes venir acompañado.',
@@ -168,7 +183,7 @@ export default defineNewsletterDesign({
       t3: '14:00', w3: 'Tiempo para hablar en persona antes de cerrar a las 15:00.',
       bringTitle: 'Qué traer',
       bringAlt: 'Algo que traer ese día',
-      bring: '- Tus preguntas, mejor apuntadas\n- Calzado cómodo para la visita\n- Los documentos que quieras enseñarnos\n- Un amigo o un familiar, si quieres',
+      b1: 'Tus preguntas, mejor apuntadas', b2: 'Calzado cómodo para la visita', b3: 'Los documentos que quieras enseñarnos', b4: 'Un amigo o un familiar, si quieres',
       findTitle: 'Cómo llegar',
       address: '**Calle del Parque 12, 46004 Valencia**\n\nA cinco minutos de la estación de autobuses. Ese día, aparcamiento gratuito detrás del edificio principal.',
       directions: 'Cómo llegar',
@@ -182,13 +197,16 @@ export default defineNewsletterDesign({
     ]
     return [
       {
-        type: 'Columns', layout: 'wideRight', valign: 'middle', phone: 'keep',
+        type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
         left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-        right: [{ type: 'Text', text: `**${w.date}**`, align: 'right', size: 'sm' }],
+        right: [{ type: 'Badge', text: w.badge, align: 'right' }],
       },
-      { type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full', corners: 'rounded' },
-      { type: 'Heading', text: w.title, level: 'display', align: 'left' },
-      { type: 'Text', text: w.lead, align: 'left', size: 'lg' },
+      {
+        type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.lead,
+        height: 'lg', align: 'left', position: 'bottom', shade: 'dark',
+      },
+      { type: 'Spacer', height: 'sm' },
+      { type: 'Event', month: w.month, day: '9', title: w.eventTitle, details: w.eventDetails },
       { type: 'Spacer', height: 'sm' },
       {
         type: 'Section', background: c.soft, padding: 'lg', blocks: [
@@ -201,11 +219,15 @@ export default defineNewsletterDesign({
       },
       { type: 'Spacer', height: 'sm' },
       {
-        type: 'Columns', layout: 'wideRight', valign: 'middle', phone: 'keep',
+        type: 'Columns', layout: 'wideRight', valign: 'middle',
         left: [{ type: 'Picture', ...picture('item-1'), alt: w.bringAlt, width: 'full', corners: 'rounded' }],
         right: [
           { type: 'Heading', text: w.bringTitle, level: 'h2', align: 'left' },
-          { type: 'Text', text: w.bring, align: 'left' },
+          {
+            type: 'Steps', marker: 'check', color: c.accent, items: [
+              { title: w.b1, text: '' }, { title: w.b2, text: '' }, { title: w.b3, text: '' }, { title: w.b4, text: '' },
+            ],
+          },
         ],
       },
       { type: 'Spacer', height: 'sm' },
@@ -216,7 +238,7 @@ export default defineNewsletterDesign({
           { type: 'Button', label: w.directions, align: 'left', size: 'lg', color: c.pop },
         ],
       },
-      { type: 'Text', text: w.closing, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.closing, align: 'center', size: 'sm', quiet: true },
       { type: 'Social', links: social, align: 'center', size: 'sm' },
     ]
   },

@@ -38,6 +38,7 @@ export default defineNewsletterDesign({
       title: 'Three-bedroom house with a south-facing garden',
       address: 'Example Road, Town',
       price: '£425,000',
+      priceNote: 'Asking price',
       fact1: '3',
       fact1Label: 'bedrooms',
       fact2: '2',
@@ -74,6 +75,7 @@ export default defineNewsletterDesign({
       title: 'Three-bedroom house with a sunny backyard',
       address: 'Example Road, Town, ST',
       price: '$525,000',
+      priceNote: 'Asking price',
       fact1: '3',
       fact1Label: 'bedrooms',
       fact2: '2',
@@ -110,6 +112,7 @@ export default defineNewsletterDesign({
       title: 'Rodinný dům 4+1 se zahradou na jih',
       address: 'Ukázková, Město',
       price: '9 950 000 Kč',
+      priceNote: 'Požadovaná cena',
       fact1: '3',
       fact1Label: 'ložnice',
       fact2: '2',
@@ -146,6 +149,7 @@ export default defineNewsletterDesign({
       title: 'Einfamilienhaus mit Südgarten',
       address: 'Musterweg, Musterstadt',
       price: '495.000 €',
+      priceNote: 'Kaufpreis',
       fact1: '5',
       fact1Label: 'Zimmer',
       fact2: '2',
@@ -182,6 +186,7 @@ export default defineNewsletterDesign({
       title: 'Maison familiale avec jardin plein sud',
       address: 'Rue de l’Exemple, Ville',
       price: '465 000 €',
+      priceNote: 'Prix demandé',
       fact1: '3',
       fact1Label: 'chambres',
       fact2: '2',
@@ -218,6 +223,7 @@ export default defineNewsletterDesign({
       title: 'Casa con tre camere e giardino esposto a sud',
       address: 'Via dell’Esempio, Città',
       price: '445.000 €',
+      priceNote: 'Prezzo richiesto',
       fact1: '3',
       fact1Label: 'camere',
       fact2: '2',
@@ -254,6 +260,7 @@ export default defineNewsletterDesign({
       title: 'Casa de tres dormitorios con jardín orientado al sur',
       address: 'Calle Ejemplo, Ciudad',
       price: '425.000 €',
+      priceNote: 'Precio de venta',
       fact1: '3',
       fact1Label: 'dormitorios',
       fact2: '2',
@@ -281,36 +288,27 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    const fact = (value: string, label: string) => [
-      { type: 'Heading' as const, text: value, level: 'h2' as const, align: 'center' as const },
-      { type: 'Text' as const, text: label, align: 'center' as const, size: 'sm' as const },
-    ]
-    const home = (slot: 'story-1' | 'story-2', alt: string, title: string, facts: string, price: string) => [
-      { type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const, corners: 'square' as const },
-      { type: 'Heading' as const, text: title, level: 'h3' as const, align: 'left' as const },
-      { type: 'Text' as const, text: facts, align: 'left' as const, size: 'sm' as const },
-      { type: 'Heading' as const, text: price, level: 'h2' as const, align: 'left' as const, color: c.accent },
-      { type: 'Button' as const, label: w.details, align: 'left' as const, look: 'outline' as const, size: 'sm' as const },
-    ]
+    const fact = (value: string, label: string) => [{ type: 'Stat' as const, value, label }]
+    const home = (slot: 'story-1' | 'story-2', alt: string, name: string, text: string, price: string) =>
+      ({ ...picture(slot), alt, name, text, price, buttonLabel: w.details })
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
         left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-        right: [{ type: 'Text', text: w.label, align: 'right', size: 'sm' }],
+        right: [{ type: 'Badge', text: w.label, align: 'right', color: c.accent }],
       },
-      { type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full', corners: 'square' },
-      { type: 'Text', text: w.eyebrow, align: 'left', size: 'sm', color: c.accent },
       {
-        type: 'Columns', layout: 'wideLeft', valign: 'bottom',
-        left: [
-          { type: 'Heading', text: w.title, level: 'h1', align: 'left' },
-          { type: 'Text', text: w.address, align: 'left' },
-        ],
-        right: [{ type: 'Heading', text: w.price, level: 'h1', align: 'right', color: c.accent }],
+        type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.address,
+        align: 'left', position: 'bottom', height: 'lg', shade: 'dark',
+      },
+      {
+        type: 'Columns', layout: 'wideLeft', valign: 'middle', phone: 'keep',
+        left: [{ type: 'Badge', text: w.eyebrow, align: 'left', shape: 'square', look: 'outline', color: c.accent }],
+        right: [{ type: 'Price', amount: w.price, was: '', note: w.priceNote, align: 'right', color: c.accent }],
       },
       {
         type: 'Section', background: c.soft, padding: 'md', blocks: [{
-          type: 'Columns', layout: 'quarters', valign: 'top', phone: 'keep',
+          type: 'Columns', layout: 'quarters', valign: 'top', phone: 'pair',
           left: fact(w.fact1, w.fact1Label),
           middle: fact(w.fact2, w.fact2Label),
           middleRight: fact(w.fact3, w.fact3Label),
@@ -321,11 +319,11 @@ export default defineNewsletterDesign({
       { type: 'Button', label: w.cta, align: 'left', size: 'lg', width: 'full' },
       { type: 'Spacer', height: 'sm' },
       { type: 'Heading', text: w.moreTitle, level: 'h2', align: 'left' },
-      { type: 'Divider', color: c.line },
       {
-        type: 'Columns', layout: 'equal', valign: 'top',
-        left: home('story-1', w.home1Alt, w.home1Title, w.home1Facts, w.home1Price),
-        right: home('story-2', w.home2Alt, w.home2Title, w.home2Facts, w.home2Price),
+        type: 'Products', perRow: 2, background: c.soft, look: 'outline', items: [
+          home('story-1', w.home1Alt, w.home1Title, w.home1Facts, w.home1Price),
+          home('story-2', w.home2Alt, w.home2Title, w.home2Facts, w.home2Price),
+        ],
       },
       { type: 'Spacer', height: 'sm' },
       {
@@ -335,7 +333,7 @@ export default defineNewsletterDesign({
           { type: 'Button', label: w.sellCta, align: 'center', color: c.pop },
         ],
       },
-      { type: 'Text', text: w.note, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.note, align: 'center', size: 'sm', quiet: true },
       { type: 'Social', links: social, align: 'center', size: 'sm' },
     ]
   },

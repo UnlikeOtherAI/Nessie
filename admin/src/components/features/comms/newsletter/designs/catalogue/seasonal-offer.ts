@@ -1,9 +1,9 @@
 import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
- * A season's offers: a banner picture edge to edge, one headline, then three
- * offers as cards in a row, each with its picture, name, price line and
- * button, and a band that says when the offers end.
+ * A season's offers: the headline over a banner picture, then the three
+ * offers as product cards in a row, each with its picture, name, price, the
+ * old price struck through and a button, and a band that says when they end.
  */
 export default defineNewsletterDesign({
   id: 'seasonal-offer',
@@ -36,9 +36,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'A picture for the season',
       title: 'Three ways to make the most of spring',
       lead: 'We have picked three things we love at this time of year and priced them for the season. They run until the end of April.',
-      o1Alt: 'The first offer', o1Name: 'Weekend break', o1Price: '**from £149**\nusually £189',
-      o2Alt: 'The second offer', o2Name: 'Full day', o2Price: '**from £89**\nusually £110',
-      o3Alt: 'The third offer', o3Name: 'Gift for two', o3Price: '**from £59**\nusually £75',
+      o1Alt: 'The first offer', o1Name: 'Weekend break', o1Price: 'from £149', o1Was: '£189', o1Text: 'Two days to slow down, for two.',
+      o2Alt: 'The second offer', o2Name: 'Full day', o2Price: 'from £89', o2Was: '£110', o2Text: 'Everything we offer, in one day.',
+      o3Alt: 'The third offer', o3Name: 'Gift for two', o3Price: 'from £59', o3Was: '£75', o3Text: 'A voucher they can use until June.',
       book: 'Book this',
       endTitle: 'The offers end on 30 April',
       endText: 'Book by then and use them any time until the end of June.',
@@ -54,9 +54,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'A picture for the season',
       title: 'Three ways to make the most of spring',
       lead: 'We picked three things we love this time of year and priced them for the season. They run through the end of April.',
-      o1Alt: 'The first offer', o1Name: 'Weekend getaway', o1Price: '**from $179**\nregularly $229',
-      o2Alt: 'The second offer', o2Name: 'Full day', o2Price: '**from $109**\nregularly $135',
-      o3Alt: 'The third offer', o3Name: 'Gift for two', o3Price: '**from $69**\nregularly $89',
+      o1Alt: 'The first offer', o1Name: 'Weekend getaway', o1Price: 'from $179', o1Was: '$229', o1Text: 'Two days to slow down, for two.',
+      o2Alt: 'The second offer', o2Name: 'Full day', o2Price: 'from $109', o2Was: '$135', o2Text: 'Everything we offer, in one day.',
+      o3Alt: 'The third offer', o3Name: 'Gift for two', o3Price: 'from $69', o3Was: '$89', o3Text: 'A gift card they can use through June.',
       book: 'Book this',
       endTitle: 'Offers end April 30',
       endText: 'Book by then and use them any time through the end of June.',
@@ -72,9 +72,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'Obrázek k sezoně',
       title: 'Tři způsoby, jak si užít jaro',
       lead: 'Vybrali jsme tři věci, které máme v tuhle roční dobu nejradši, a nacenili je na sezonu. Platí do konce dubna.',
-      o1Alt: 'První nabídka', o1Name: 'Víkend', o1Price: '**od 3 690 Kč**\nběžně 4 690 Kč',
-      o2Alt: 'Druhá nabídka', o2Name: 'Celý den', o2Price: '**od 2 190 Kč**\nběžně 2 790 Kč',
-      o3Alt: 'Třetí nabídka', o3Name: 'Dárek pro dva', o3Price: '**od 1 490 Kč**\nběžně 1 890 Kč',
+      o1Alt: 'První nabídka', o1Name: 'Víkend', o1Price: 'od 3 690 Kč', o1Was: '4 690 Kč', o1Text: 'Dva dny na zpomalení, pro dva.',
+      o2Alt: 'Druhá nabídka', o2Name: 'Celý den', o2Price: 'od 2 190 Kč', o2Was: '2 790 Kč', o2Text: 'Vše, co nabízíme, za jeden den.',
+      o3Alt: 'Třetí nabídka', o3Name: 'Dárek pro dva', o3Price: 'od 1 490 Kč', o3Was: '1 890 Kč', o3Text: 'Poukaz, který lze využít do června.',
       book: 'Rezervovat',
       endTitle: 'Nabídka končí 30. dubna',
       endText: 'Rezervujte do té doby a využijte ji kdykoli do konce června.',
@@ -90,9 +90,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'Ein Bild zur Saison',
       title: 'Drei Arten, den Frühling zu genießen',
       lead: 'Wir haben drei Dinge ausgesucht, die wir in dieser Jahreszeit besonders mögen, und sie für die Saison günstiger gemacht. Sie gelten bis Ende April.',
-      o1Alt: 'Das erste Angebot', o1Name: 'Wochenende', o1Price: '**ab 169 €**\nsonst 219 €',
-      o2Alt: 'Das zweite Angebot', o2Name: 'Ganzer Tag', o2Price: '**ab 99 €**\nsonst 125 €',
-      o3Alt: 'Das dritte Angebot', o3Name: 'Für zwei', o3Price: '**ab 65 €**\nsonst 85 €',
+      o1Alt: 'Das erste Angebot', o1Name: 'Wochenende', o1Price: 'ab 169 €', o1Was: '219 €', o1Text: 'Zwei Tage zum Durchatmen, zu zweit.',
+      o2Alt: 'Das zweite Angebot', o2Name: 'Ganzer Tag', o2Price: 'ab 99 €', o2Was: '125 €', o2Text: 'Alles, was wir anbieten, an einem Tag.',
+      o3Alt: 'Das dritte Angebot', o3Name: 'Für zwei', o3Price: 'ab 65 €', o3Was: '85 €', o3Text: 'Ein Gutschein, einlösbar bis Juni.',
       book: 'Jetzt buchen',
       endTitle: 'Die Angebote enden am 30. April',
       endText: 'Buchen Sie bis dahin und lösen Sie sie bis Ende Juni ein.',
@@ -108,9 +108,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'Une image de saison',
       title: 'Trois façons de profiter du printemps',
       lead: 'Nous avons choisi trois choses que nous aimons à cette période de l’année, à prix de saison. Elles sont valables jusqu’à fin avril.',
-      o1Alt: 'La première offre', o1Name: 'Week-end', o1Price: '**dès 169 €**\nau lieu de 219 €',
-      o2Alt: 'La deuxième offre', o2Name: 'Journée', o2Price: '**dès 99 €**\nau lieu de 125 €',
-      o3Alt: 'La troisième offre', o3Name: 'Cadeau duo', o3Price: '**dès 65 €**\nau lieu de 85 €',
+      o1Alt: 'La première offre', o1Name: 'Week-end', o1Price: 'dès 169 €', o1Was: '219 €', o1Text: 'Deux jours pour ralentir, à deux.',
+      o2Alt: 'La deuxième offre', o2Name: 'Journée', o2Price: 'dès 99 €', o2Was: '125 €', o2Text: 'Tout ce que nous proposons, en une journée.',
+      o3Alt: 'La troisième offre', o3Name: 'Cadeau duo', o3Price: 'dès 65 €', o3Was: '85 €', o3Text: 'Un bon à utiliser jusqu’en juin.',
       book: 'Réserver',
       endTitle: 'Les offres prennent fin le 30 avril',
       endText: 'Réservez d’ici là et profitez-en jusqu’à fin juin.',
@@ -126,9 +126,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'Un’immagine di stagione',
       title: 'Tre modi per godersi la primavera',
       lead: 'Abbiamo scelto tre cose che amiamo in questo periodo dell’anno e le abbiamo messe a prezzo di stagione. Valgono fino a fine aprile.',
-      o1Alt: 'La prima offerta', o1Name: 'Weekend', o1Price: '**da 169 €**\ndi solito 219 €',
-      o2Alt: 'La seconda offerta', o2Name: 'Giornata', o2Price: '**da 99 €**\ndi solito 125 €',
-      o3Alt: 'La terza offerta', o3Name: 'Regalo a due', o3Price: '**da 65 €**\ndi solito 85 €',
+      o1Alt: 'La prima offerta', o1Name: 'Weekend', o1Price: 'da 169 €', o1Was: '219 €', o1Text: 'Due giorni per rallentare, in due.',
+      o2Alt: 'La seconda offerta', o2Name: 'Giornata', o2Price: 'da 99 €', o2Was: '125 €', o2Text: 'Tutto quello che offriamo, in un giorno.',
+      o3Alt: 'La terza offerta', o3Name: 'Regalo a due', o3Price: 'da 65 €', o3Was: '85 €', o3Text: 'Un buono da usare entro giugno.',
       book: 'Prenota',
       endTitle: 'Le offerte finiscono il 30 aprile',
       endText: 'Prenota entro quella data e usale quando vuoi fino a fine giugno.',
@@ -144,9 +144,9 @@ export default defineNewsletterDesign({
       bannerAlt: 'Una imagen de temporada',
       title: 'Tres maneras de disfrutar la primavera',
       lead: 'Hemos elegido tres cosas que nos encantan en esta época del año y les hemos puesto precio de temporada. Valen hasta finales de abril.',
-      o1Alt: 'La primera oferta', o1Name: 'Fin de semana', o1Price: '**desde 169 €**\nantes 219 €',
-      o2Alt: 'La segunda oferta', o2Name: 'Día completo', o2Price: '**desde 99 €**\nantes 125 €',
-      o3Alt: 'La tercera oferta', o3Name: 'Regalo para dos', o3Price: '**desde 65 €**\nantes 85 €',
+      o1Alt: 'La primera oferta', o1Name: 'Fin de semana', o1Price: 'desde 169 €', o1Was: '219 €', o1Text: 'Dos días para bajar el ritmo, para dos.',
+      o2Alt: 'La segunda oferta', o2Name: 'Día completo', o2Price: 'desde 99 €', o2Was: '125 €', o2Text: 'Todo lo que ofrecemos, en un día.',
+      o3Alt: 'La tercera oferta', o3Name: 'Regalo para dos', o3Price: 'desde 65 €', o3Was: '85 €', o3Text: 'Un vale para usar hasta junio.',
       book: 'Reservar',
       endTitle: 'Las ofertas terminan el 30 de abril',
       endText: 'Reserva antes de esa fecha y disfrútalas cuando quieras hasta finales de junio.',
@@ -155,28 +155,24 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, w }) => {
-    const offer = (slot: 'item-1' | 'item-2' | 'item-3', alt: string, name: string, price: string) => [
-      { type: 'Picture' as const, ...picture(slot), alt, width: 'full' as const, corners: 'rounded' as const },
-      { type: 'Heading' as const, text: name, level: 'h3' as const, align: 'center' as const },
-      { type: 'Text' as const, text: price, align: 'center' as const, size: 'sm' as const },
-      { type: 'Button' as const, label: w.book, align: 'center' as const, size: 'sm' as const, width: 'full' as const },
-    ]
+    const offer = (slot: 'item-1' | 'item-2' | 'item-3', alt: string, name: string, price: string, was: string, text: string) =>
+      [{ type: 'Product' as const, ...picture(slot), alt, name, price, was, text, buttonLabel: w.book, layout: 'stacked' as const }]
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
         left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-        right: [{ type: 'Text', text: `**${w.badge}**`, align: 'right', size: 'sm', color: c.accent }],
+        right: [{ type: 'Badge', text: w.badge, align: 'right' }],
       },
-      { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('wide-1'), alt: w.bannerAlt, width: 'full' }] },
-      { type: 'Spacer', height: 'sm' },
-      { type: 'Heading', text: w.title, level: 'display', align: 'center' },
-      { type: 'Text', text: w.lead, align: 'center' },
+      {
+        type: 'Hero', ...picture('wide-1'), alt: w.bannerAlt, heading: w.title, text: w.lead,
+        height: 'md', align: 'left', position: 'bottom', shade: 'dark',
+      },
       { type: 'Spacer', height: 'sm' },
       {
-        type: 'Columns', layout: 'thirds', cellBackground: c.soft, cellBorder: c.line,
-        left: offer('item-1', w.o1Alt, w.o1Name, w.o1Price),
-        middle: offer('item-2', w.o2Alt, w.o2Name, w.o2Price),
-        right: offer('item-3', w.o3Alt, w.o3Name, w.o3Price),
+        type: 'Columns', layout: 'thirds', cellBackground: c.soft,
+        left: offer('item-1', w.o1Alt, w.o1Name, w.o1Price, w.o1Was, w.o1Text),
+        middle: offer('item-2', w.o2Alt, w.o2Name, w.o2Price, w.o2Was, w.o2Text),
+        right: offer('item-3', w.o3Alt, w.o3Name, w.o3Price, w.o3Was, w.o3Text),
       },
       { type: 'Spacer', height: 'sm' },
       {
@@ -186,7 +182,7 @@ export default defineNewsletterDesign({
           { type: 'Button', label: w.endCta, align: 'center', size: 'lg', color: c.pop },
         ],
       },
-      { type: 'Text', text: w.terms, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.terms, align: 'center', size: 'sm', quiet: true },
     ]
   },
 })

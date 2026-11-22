@@ -163,13 +163,13 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    // One link: a small square picture in the narrow column, its words in the wide one.
+    // One link: a small square picture in the narrow column, its kind as a label, its words in the wide one.
     type Link = (slot: NewsletterStockSlot, label: string, title: string, text: string) => NewsletterAuthoredBlockInput
     const link: Link = (slot, label, title, text) => ({
       type: 'Columns', layout: 'narrowLeft', phone: 'keep',
       left: [{ type: 'Picture', ...picture(slot), alt: w.pictureAlt, width: 'full', corners: 'rounded' }],
       right: [
-        { type: 'Text', text: `**${label}**`, align: 'left', size: 'sm', color: c.accent },
+        { type: 'Badge', text: label, align: 'left', shape: 'square' },
         { type: 'Heading', text: title, level: 'h3', align: 'left' },
         { type: 'Text', text, align: 'left', size: 'sm' },
         { type: 'Button', label: w.open, align: 'left', look: 'outline', size: 'sm' },
@@ -190,7 +190,7 @@ export default defineNewsletterDesign({
       link('item-2', w.label2, w.title2, w.text2), rule,
       link('item-3', w.label3, w.title3, w.text3), rule,
       link('item-4', w.label4, w.title4, w.text4), rule,
-      link('person-1', w.label5, w.title5, w.text5),
+      link('item-5', w.label5, w.title5, w.text5),
       { type: 'Spacer', height: 'sm' },
       {
         type: 'Section', shape: 'box', background: c.soft, border: c.line, blocks: [
