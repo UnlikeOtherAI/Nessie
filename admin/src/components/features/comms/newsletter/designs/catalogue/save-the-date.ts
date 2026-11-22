@@ -1,7 +1,7 @@
 import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
- * Save the date: almost nothing. A very large date in the accent colour, a
+ * Save the date: almost nothing. A giant date in the accent colour, a
  * line of what and where, one picture edge to edge, a quiet promise of the
  * details to come and a single button. The logo signs it at the bottom.
  */
@@ -139,12 +139,12 @@ export default defineNewsletterDesign({
     { type: 'Divider', color: c.pop, thickness: 'sm', width: 'short', align: 'center' },
     { type: 'Spacer', height: 'sm' },
     { type: 'Text', text: `**${w.day}**`, align: 'center', size: 'sm', color: c.accent },
-    { type: 'Heading', text: w.date, level: 'display', align: 'center', color: c.accent },
+    { type: 'Heading', text: w.date, level: 'giant', align: 'center', color: c.accent },
     { type: 'Heading', text: w.year, level: 'h2', align: 'center', color: c.accent },
     { type: 'Spacer', height: 'sm' },
     { type: 'Divider', color: c.pop, thickness: 'sm', width: 'short', align: 'center' },
     { type: 'Text', text: w.what, align: 'center', size: 'lg' },
-    { type: 'Text', text: w.where, align: 'center', size: 'sm' },
+    { type: 'Text', text: w.where, align: 'center', quiet: true },
     { type: 'Spacer', height: 'md' },
     { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('hero-2'), alt: w.heroAlt, width: 'full' }] },
     { type: 'Spacer', height: 'md' },

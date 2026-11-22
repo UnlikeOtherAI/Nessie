@@ -1,10 +1,11 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput, type NewsletterStockSlot } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredCardInput, type NewsletterStockSlot } from '@nessie/schemas'
 
 /**
  * A curated list: a centred introduction from whoever chose it, then six
- * recommendations two by two on a quiet band, each a picture, what kind of
- * thing it is, a title, a line and a small outline button, and a closing band
- * asking for next month's suggestions.
+ * recommendations as cards in two columns on a quiet band, each card as tall
+ * as its words so the columns end unevenly, each a square picture, what kind
+ * of thing it is, a title, a line and a small outline button; and a closing
+ * band asking for next month's suggestions.
  */
 export default defineNewsletterDesign({
   id: 'reading-list',
@@ -177,31 +178,39 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    type Cell = Extract<NewsletterAuthoredBlockInput, { type: 'Columns' }>['left']
-    // One recommendation: its picture, what kind of thing it is, a title, a line and a small button.
-    const pick = (slot: NewsletterStockSlot, kind: string, title: string, text: string): Cell => [
-      { type: 'Picture', ...picture(slot), alt: w.pictureAlt, width: 'full', corners: 'rounded' },
-      { type: 'Text', text: `**${kind}**`, align: 'left', size: 'sm', color: c.accent },
-      { type: 'Heading', text: title, level: 'h3', align: 'left' },
-      { type: 'Text', text, align: 'left', size: 'sm' },
-      { type: 'Button', label: w.more, align: 'left', look: 'outline', size: 'sm' },
-    ]
+    // One recommendation as a card: its picture, what kind of thing it is, a title, a line and a small button.
+    type Pick = (slot: NewsletterStockSlot, kind: string, title: string, text: string) => NewsletterAuthoredCardInput
+    const pick: Pick = (slot, kind, title, text) => ({
+      type: 'Card', background: c.card, radius: 'md', padding: 'sm', blocks: [
+        { type: 'Picture', ...picture(slot), alt: w.pictureAlt, width: 'full', corners: 'rounded' },
+        { type: 'Badge', text: kind, align: 'left', color: c.accent },
+        { type: 'Heading', text: title, level: 'h3', align: 'left' },
+        { type: 'Text', text, align: 'left', size: 'sm' },
+        { type: 'Button', label: w.more, align: 'left', look: 'outline', size: 'sm' },
+      ],
+    })
     return [
       { type: 'Logo', size: 'sm', align: 'center' },
       { type: 'Text', text: `**${w.kicker}**`, align: 'center', size: 'sm', color: c.accent },
       { type: 'Heading', text: w.title, level: 'display', align: 'center' },
       { type: 'Text', text: w.intro, align: 'center', size: 'lg' },
-      { type: 'Text', text: w.byline, align: 'center', size: 'sm' },
+      { type: 'Text', text: w.byline, align: 'center', size: 'sm', quiet: true },
       { type: 'Spacer', height: 'sm' },
-      // The six, two by two on a quiet band, side by side on a phone too.
+      // The six as two stacks of cards on a quiet band, two across on a phone too.
       {
-        type: 'Section', background: c.soft, padding: 'lg', blocks: [
-          { type: 'Columns', layout: 'equal', phone: 'keep', left: pick('item-1', w.kind1, w.title1, w.text1), right: pick('item-2', w.kind2, w.title2, w.text2) },
-          { type: 'Spacer', height: 'sm' },
-          { type: 'Columns', layout: 'equal', phone: 'keep', left: pick('item-3', w.kind3, w.title3, w.text3), right: pick('item-4', w.kind4, w.title4, w.text4) },
-          { type: 'Spacer', height: 'sm' },
-          { type: 'Columns', layout: 'equal', phone: 'keep', left: pick('story-1', w.kind5, w.title5, w.text5), right: pick('story-2', w.kind6, w.title6, w.text6) },
-        ],
+        type: 'Section', background: c.soft, padding: 'md', blocks: [{
+          type: 'Columns', layout: 'equal', phone: 'keep',
+          left: [
+            pick('item-1', w.kind1, w.title1, w.text1),
+            pick('item-3', w.kind3, w.title3, w.text3),
+            pick('item-5', w.kind5, w.title5, w.text5),
+          ],
+          right: [
+            pick('item-2', w.kind2, w.title2, w.text2),
+            pick('item-4', w.kind4, w.title4, w.text4),
+            pick('item-6', w.kind6, w.title6, w.text6),
+          ],
+        }],
       },
       {
         type: 'Section', background: c.bold, padding: 'lg', blocks: [

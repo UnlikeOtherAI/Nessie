@@ -1,9 +1,9 @@
 import { defineNewsletterDesign } from '@nessie/schemas'
 
 /**
- * A thank-you after an event: a short note, four pictures (one wide, three
- * beneath it), a band of three numbers, and "how was it?" as three small
- * buttons side by side, then where to find the rest of the photos.
+ * A thank-you after an event: the thanks over the best picture, a band of
+ * three numbers, four more pictures (one large over three) with where to find the rest,
+ * and "how was it?" as three small buttons side by side.
  */
 export default defineNewsletterDesign({
   id: 'after-the-event',
@@ -38,6 +38,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'A moment from the event',
       photo3Alt: 'Another moment from the event',
       photo4Alt: 'A third moment from the event',
+      photo5Alt: 'A fourth moment from the event',
       n1: '320', l1: 'people came',
       n2: '14', l2: 'talks and sessions',
       n3: '£4,200', l3: 'raised for charity',
@@ -62,6 +63,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'A moment from the event',
       photo3Alt: 'Another moment from the event',
       photo4Alt: 'A third moment from the event',
+      photo5Alt: 'A fourth moment from the event',
       n1: '320', l1: 'people came',
       n2: '14', l2: 'talks and sessions',
       n3: '$5,000', l3: 'raised for charity',
@@ -86,6 +88,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'Chvíle z akce',
       photo3Alt: 'Další chvíle z akce',
       photo4Alt: 'Třetí chvíle z akce',
+      photo5Alt: 'Čtvrtá chvíle z akce',
       n1: '320', l1: 'lidí přišlo',
       n2: '14', l2: 'přednášek a lekcí',
       n3: '98 000 Kč', l3: 'vybráno na dobrou věc',
@@ -110,6 +113,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'Ein Moment der Veranstaltung',
       photo3Alt: 'Ein weiterer Moment der Veranstaltung',
       photo4Alt: 'Ein dritter Moment der Veranstaltung',
+      photo5Alt: 'Ein vierter Moment der Veranstaltung',
       n1: '320', l1: 'Gäste',
       n2: '14', l2: 'Vorträge und Kurse',
       n3: '4.200 €', l3: 'für den guten Zweck',
@@ -134,6 +138,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'Un moment de l’événement',
       photo3Alt: 'Un autre moment de l’événement',
       photo4Alt: 'Un troisième moment de l’événement',
+      photo5Alt: 'Un quatrième moment de l’événement',
       n1: '320', l1: 'participants',
       n2: '14', l2: 'conférences et ateliers',
       n3: '4 200 €', l3: 'collectés pour une association',
@@ -158,6 +163,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'Un momento dell’evento',
       photo3Alt: 'Un altro momento dell’evento',
       photo4Alt: 'Un terzo momento dell’evento',
+      photo5Alt: 'Un quarto momento dell’evento',
       n1: '320', l1: 'partecipanti',
       n2: '14', l2: 'interventi e lezioni',
       n3: '4.200 €', l3: 'raccolti in beneficenza',
@@ -182,6 +188,7 @@ export default defineNewsletterDesign({
       photo2Alt: 'Un momento del evento',
       photo3Alt: 'Otro momento del evento',
       photo4Alt: 'Un tercer momento del evento',
+      photo5Alt: 'Un cuarto momento del evento',
       n1: '320', l1: 'asistentes',
       n2: '14', l2: 'charlas y sesiones',
       n3: '4.200 €', l3: 'recaudados con fines solidarios',
@@ -197,31 +204,33 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    const stat = (value: string, label: string) => [
-      { type: 'Heading' as const, text: value, level: 'h1' as const, align: 'center' as const },
-      { type: 'Text' as const, text: label, align: 'center' as const, size: 'sm' as const },
-    ]
+    const stat = (value: string, label: string) => [{ type: 'Stat' as const, value, label, align: 'center' as const }]
     const vote = (label: string) => [
       { type: 'Button' as const, label, align: 'center' as const, size: 'sm' as const, width: 'full' as const, look: 'outline' as const },
     ]
     return [
-      { type: 'Logo', size: 'sm', align: 'left' },
-      { type: 'Heading', text: w.title, level: 'display', align: 'left' },
-      { type: 'Text', text: w.lead, align: 'left', size: 'lg' },
-      { type: 'Picture', ...picture('hero-2'), alt: w.photo1Alt, width: 'full', corners: 'rounded' },
+      { type: 'Section', background: c.bold, padding: 'sm', blocks: [{ type: 'Logo', size: 'sm', align: 'left' }] },
       {
-        type: 'Columns', layout: 'thirds', phone: 'keep',
-        left: [{ type: 'Picture', ...picture('story-1'), alt: w.photo2Alt, width: 'full', corners: 'rounded' }],
-        middle: [{ type: 'Picture', ...picture('story-2'), alt: w.photo3Alt, width: 'full', corners: 'rounded' }],
-        right: [{ type: 'Picture', ...picture('story-3'), alt: w.photo4Alt, width: 'full', corners: 'rounded' }],
+        type: 'Hero', ...picture('hero-2'), alt: w.photo1Alt, heading: w.title, text: w.lead,
+        height: 'lg', align: 'left', position: 'bottom', shade: 'dark',
       },
-      { type: 'Spacer', height: 'sm' },
       {
         type: 'Section', background: c.bold, padding: 'lg', blocks: [{
           type: 'Columns', layout: 'thirds', valign: 'top',
           left: stat(w.n1, w.l1), middle: stat(w.n2, w.l2), right: stat(w.n3, w.l3),
         }],
       },
+      { type: 'Spacer', height: 'sm' },
+      {
+        type: 'Gallery', layout: 'feature', corners: 'rounded', pictures: [
+          { ...picture('hero-1'), alt: w.photo2Alt }, { ...picture('story-1'), alt: w.photo3Alt },
+          { ...picture('story-2'), alt: w.photo4Alt }, { ...picture('story-3'), alt: w.photo5Alt },
+        ],
+      },
+      { type: 'Spacer', height: 'sm' },
+      { type: 'Heading', text: w.photosTitle, level: 'h2', align: 'left' },
+      { type: 'Text', text: w.photosText, align: 'left' },
+      { type: 'Button', label: w.photosCta, align: 'left' },
       { type: 'Spacer', height: 'sm' },
       {
         type: 'Section', shape: 'box', background: c.soft, border: c.line, padding: 'lg', blocks: [
@@ -231,13 +240,8 @@ export default defineNewsletterDesign({
         ],
       },
       { type: 'Spacer', height: 'sm' },
-      { type: 'Heading', text: w.photosTitle, level: 'h2', align: 'left' },
-      { type: 'Text', text: w.photosText, align: 'left' },
-      { type: 'Button', label: w.photosCta, align: 'left' },
-      { type: 'Spacer', height: 'sm' },
-      { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'left' },
-      { type: 'Text', text: w.closing, align: 'left', size: 'sm' },
-      { type: 'Social', links: social, align: 'left', size: 'sm' },
+      { type: 'Text', text: w.closing, align: 'center', size: 'sm', quiet: true },
+      { type: 'Social', links: social, align: 'center', size: 'sm' },
     ]
   },
 })
