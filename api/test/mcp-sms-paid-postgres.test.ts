@@ -354,6 +354,7 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
       ['agent_telephone_voice_get', 'agents_read', { agentId: agent.id }],
       ['agent_telephone_voice_set', 'agents_write', selectVoice],
       ['telephone_profile_get', 'clients_read', {}],
+      ['telephone_profile_set', 'clients_write', { number: to }],
       ['telephone_profile_verification_start', 'clients_send', { number: to }],
       ['telephone_profile_visibility_set', 'clients_write', { visibility: 'team' }],
       ['telephone_profile_remove', 'clients_write', {}],
@@ -388,7 +389,11 @@ test('paired credit and call tools use signed UOA admission, Ledger entitlement 
     assert.equal((await browser(profilePath)).phone.visibility, 'team')
     assert.deepEqual(await invoke('telephone_profile_remove', {}), { phone: null })
     assert.deepEqual(await browser(profilePath), { phone: null, canVerify: false })
-    t.diagnostic('Verified all seven paired telephone tools and their scope refusals, Profile code admission, and browser API readback.')
+    await invoke('telephone_profile_set', { number: to })
+    const saved = (await browser(profilePath)).phone
+    assert.ok(saved && [saved.number, saved.pendingNumber].includes(to), JSON.stringify(saved))
+    assert.deepEqual(await invoke('telephone_profile_remove', {}), { phone: null })
+    t.diagnostic('Verified all eight paired telephone tools and their scope refusals, Profile code admission, and browser API readback.')
 
     const { revision } = await prisma.smsNumber.findUniqueOrThrow({ where: { id: numberId } })
     const responder = { numberId, agentId: agent.id, revision, mode: 'draft', prepaidConsent: true }

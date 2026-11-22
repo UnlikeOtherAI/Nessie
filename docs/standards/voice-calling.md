@@ -370,6 +370,7 @@ SMS. Profile and MCP share the same verification rate limits.
 | Tool | Scope | What it does |
 | --- | --- | --- |
 | `nessie_clients_telephone_profile_get` | `clients_read` | Reads the person’s number, pending number, verification status and visibility. |
+| `nessie_clients_telephone_profile_set` | `clients_write` | Saves a number without verifying it, as Profile does when the team cannot send a code. |
 | `nessie_clients_telephone_profile_verification_start` | `clients_send` | Stages the number in international format and sends a prepaid verification SMS. |
 | `nessie_clients_telephone_profile_visibility_set` | `clients_write` | Sets visibility to private or to the team. |
 | `nessie_clients_telephone_profile_remove` | `clients_write` | Removes the person’s telephone number. |
