@@ -1,10 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { ReferenceListMarker, ReferenceListRow } from '@nessie/schemas'
+import type { ReferenceListRow } from '@nessie/schemas'
 import type { WsServerMessage } from '../agents/realtime-snapshot'
-
-const root = 'chat-reference-list'
-export const referenceListKey = (generation: string, kind: ReferenceListMarker['kind'], messageId: string) =>
-  [root, generation, kind, messageId] as const
+import { referenceListKeys } from './keys'
 
 // A page-share deletion emits knowledge-page for the shared page. Space
 // membership and agent stewardship have their own scoped directory events.
@@ -25,7 +22,7 @@ const hintFor = (message?: WsServerMessage): Hint | null => {
 export const refreshReferenceLists = async (cache: QueryClient, generation: string, message?: WsServerMessage) => {
   const hint = hintFor(message)
   if (!hint) return
-  const active = cache.getQueryCache().findAll({ queryKey: [root, generation], type: 'active' })
+  const active = cache.getQueryCache().findAll({ queryKey: referenceListKeys.viewer(generation), type: 'active' })
   // CRM notifications omit record IDs. Recheck only messages with an open CRM detail.
   const openCrmMessages = new Set(hint.kind === 'crm'
     ? active.filter(q => q.queryKey[2] === 'crm' && typeof q.queryKey[4] === 'string').map(q => q.queryKey[3])
