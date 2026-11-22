@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Per a què serveix",
     "text": [
-      "Clients és on viu cada conversa amb un client, pel canal que sigui: correu electrònic, SMS, Facebook, Instagram o el xat de la teva web. El teu equip i els teus agents treballen a la mateixa safata d'entrada, de manera que una persona pot veure què ha dit un agent, prendre una conversa i tornar-la."
+      "Clients és on viu cada conversa amb un client, pel canal que sigui: correu electrònic, SMS, WhatsApp, Facebook, Instagram o el xat de la teva web. El teu equip i els teus agents treballen a la mateixa safata d'entrada, de manera que una persona pot veure què ha dit un agent, prendre una conversa i tornar-la."
     ]
   },
   "where": {
     "title": "On trobar-ho",
     "items": [
       "Prem <strong>Clients</strong> a la navegació principal. S'obre al <strong>Tauler</strong>.",
-      "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>.",
+      "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>. Els teus canals personals estan marcats amb <strong>Només tu</strong>, i el + al costat de <strong>Safata d'entrada</strong> obre <strong>Afegeix un canal</strong>.",
       "<strong>Tasques</strong>, a la part superior del menú, enumera els seguiments que ha de fer el teu equip.",
       "La configuració de tot l'equip és a <strong>Admin</strong> › <strong>Clients</strong>: <strong>Canals</strong>, <strong>Respostes desades</strong> i <strong>Idiomes i traducció</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Abans de començar",
     "items": [
       "La primera vegada que obres Clients, t'ofereix <strong>Prova Clients gratis durant un mes</strong>. No es cobra res fins que triïs un pla.",
-      "Les converses arriben quan s'ha connectat un canal. Un administrador ho fa una vegada; consulta <channels>Canals de clients</channels>."
+      "Les converses arriben quan s'ha connectat un canal. Qualsevol persona de l'equip pot connectar-ne un, per a si mateixa o per a l'equip; consulta <channels>Canals de clients</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Les meves",
-        "meaning": "Converses assignades a tu."
+        "meaning": "Converses dels teus canals personals i converses d'equip assignades a tu. A la <strong>Safata de sortida</strong>, <strong>Les meves</strong> guarda els missatges preparats en els teus canals personals, per a les teves pròpies peticions i a les converses assignades a tu."
       },
       {
         "term": "Sense assignar",
@@ -187,17 +187,21 @@
       {
         "term": "Lliurament no confirmat",
         "meaning": "El canal ha acceptat la teva resposta però mai no ha indicat si ha arribat."
+      },
+      {
+        "term": "Només tu",
+        "meaning": "Un canal personal. Ningú més no pot llegir ni respondre les seves converses, així que mai no s'assignen: la conversa mostra <strong>Només tu</strong> on una conversa d'equip mostra qui la gestiona."
       }
     ]
   },
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "Els administradors connecten els canals; qualsevol persona de l'equip pot respondre, assignar i resoldre.",
+      "Qualsevol persona de l'equip pot connectar un canal, per a si mateixa o per a l'equip; Facebook i Instagram requereixen un propietari o administrador de l'organització. En un canal connectat com a <strong>Equip</strong>, tothom de l'equip pot respondre, sigui quina sigui la persona a qui s'ha assignat la conversa.",
       "Un agent només envia un nombre limitat de respostes automàtiques per hora i per dia a una mateixa conversa, després s'atura i ho diu.",
-      "Facebook i Instagram permeten respondre només dins de les 24 hores posteriors al darrer missatge del client. La caixa de resposta t'indica quan aquesta finestra s'ha tancat.",
-      "A Clients, obriu Safata d’entrada → Comptes. Les bústies personals apareixen al costat dels canals de l’equip. Obriu la configuració d’una bústia des del seu menú.",
-      "A la configuració de la bústia pots donar accés a un agent, transferir-ne la propietat a una altra persona o permetre que l’equip llegeixi els missatges i els fitxers adjunts actuals i futurs. El nou propietari d’un compte de Gmail ha d’iniciar-hi sessió. L’enviament des de la bústia de l’equip s’activa per separat."
+      "Facebook, Instagram i WhatsApp permeten respondre només dins de les 24 hores posteriors a l'últim missatge del client. La caixa de resposta t'indica quan aquesta finestra s'ha tancat.",
+      "A <strong>Safata d'entrada</strong> › <strong>Comptes</strong>, les teves bústies personals apareixen al costat dels canals de l'equip, marcades amb <strong>Només tu</strong>. Obre el menú d'una bústia personal i tria <strong>Obre la configuració de la bústia</strong> per gestionar-la.",
+      "A la configuració de la bústia pots permetre que un agent concret hi accedeixi, transferir-ne la propietat a una altra persona, o compartir la bústia amb el teu equip; consulta <share>Comparteix un canal amb el teu equip</share>. El nou propietari d'un Gmail ha d'iniciar sessió."
     ]
   }
 }

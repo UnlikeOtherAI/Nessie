@@ -2,23 +2,25 @@
   "purpose": {
     "title": "它的用途",
     "text": [
-      "渠道是客户写信所用的地址：你网站上的聊天气泡、你的 Facebook 主页或 Instagram 账户、共享的电子邮箱地址，或一个手机号码。只需连接一次，它的消息就会进入“客户”收件箱，由你的团队以及你安排在该渠道上的智能体进行回复。"
+      "渠道是客户写信所用的地址：你网站上的聊天气泡、你的 Facebook 主页或 Instagram 账户、电子邮箱地址、手机号码，或 WhatsApp Business 号码。只需连接一次，无论是为你自己还是为团队，它的消息都会进入“客户”收件箱，由你、你的团队以及你安排在该渠道上的智能体进行回复。"
     ]
   },
   "where": {
     "title": "在哪里找到它",
     "items": [
       "<strong>管理后台</strong> › <strong>客户</strong> › <strong>渠道</strong>列出所有渠道，顶部有<strong>添加渠道</strong>。",
-      "在“客户”菜单中，每个渠道在<strong>收件箱</strong> › <strong>账户</strong>下都有自己的一行。",
+      "在“客户”菜单中，每个渠道在<strong>收件箱</strong> › <strong>账户</strong>下都有自己的一行，你的个人渠道标有<strong>只有你</strong>。<strong>收件箱</strong>旁边的 + 也可以打开<strong>添加渠道</strong>。",
       "手机号码位于<strong>管理后台</strong> › <strong>电话号码</strong>下，共享电子邮箱地址位于<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下。 打开电子邮件地址列表中的个人地址，即可管理其设置。只有组织所有者和管理员可以管理团队电子邮件地址和电话号码。"
     ]
   },
   "before": {
     "title": "开始之前",
     "items": [
-      "团队成员可以为自己管理的地址添加电子邮件渠道。其他类型的渠道需要组织所有者或管理员添加。",
+      "团队中的任何人都可以添加网站聊天、电子邮箱地址、手机号码或 WhatsApp 号码。Facebook 和 Instagram 需要组织所有者或管理员来添加。",
       "对于 Facebook 和 Instagram：你需要管理一个 Facebook 主页并具有“消息”任务权限；若要使用 Instagram，则需要一个关联到该主页的专业账户。",
-      "对于电子邮件：需要在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接一个团队共享地址。"
+      "电子邮箱：你可以登录的地址。组织所有者和管理员还可以添加在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接的团队邮箱。",
+      "手机号码：组织所有者或管理员在<strong>管理后台</strong> › <strong>电话号码</strong>下为你或团队添加的号码。",
+      "WhatsApp：你在使用 Meta 登录时可以验证的 WhatsApp Business 号码。"
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "回复共享电子邮箱地址",
+    "title": "连接电子邮箱地址",
     "steps": [
-      "添加渠道时选择电子邮件，并连接由你管理的地址。Gmail 需要使用应用专用密码。只有你授予访问权限的人才能阅读这个新渠道。",
-      "在<strong>添加渠道</strong>中，在<strong>电子邮件</strong>上按下<strong>选择邮箱</strong>，选择团队的邮箱，然后按下<strong>添加邮箱</strong>。此后，团队中的每个人都可以阅读其共享消息。",
-      "该渠道起初为<strong>只读</strong>。当该地址不再有其他任何工具回复时，请填写<strong>开始从 Nessie 发送</strong>，然后按下<strong>启用发送</strong>。",
-      "在<strong>以谁的身份读取来信</strong>下，选择一位会留在团队中的人；Nessie 将以此人的权限读取该邮箱。"
+      "在<strong>添加渠道</strong>中，点击<strong>电子邮件</strong>下的<strong>添加电子邮箱地址</strong>。",
+      "在<strong>这是给谁的？</strong>下选择<strong>个人</strong>或<strong>团队</strong>，然后点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。",
+      "在<strong>连接电子邮件</strong>中输入地址并点击<strong>继续</strong>。Gmail 或 Google Workspace 地址会打开 Google 登录页面；选择 Google 则无需输入地址即可打开该页面。对于其他地址，Nessie 会查找其安全设置并要求你输入密码。",
+      "对于团队渠道，该地址的设置随后会打开到<strong>共享给</strong>和你的团队名称。请按<share>与团队共享渠道</share>中的说明在那里完成设置。"
     ],
     "after": [
       "对于电子邮件，智能体会准备回复，并始终由人按下发送。",
-      "在连接邮箱对话框中选择 Google，无需输入地址即可打开 Google 登录页面。对于 Gmail 或已识别的 Google Workspace 地址，点击继续也会打开 Google 登录页面。"
+      "如果有可添加的团队邮箱，选择<strong>团队</strong>后会在<strong>邮箱</strong>下列出它们。选择一个并点击<strong>添加邮箱</strong>，或点击<strong>添加电子邮箱地址</strong>以连接新邮箱。",
+      "以这种方式添加的团队邮箱起初为<strong>只读</strong>。当该地址不再有其他任何工具回复时，请填写<strong>开始从 Nessie 发送</strong>，然后点击<strong>启用发送</strong>。在<strong>以谁的身份读取来信</strong>下，选择一位会留在团队中的人；Nessie 将以此人的权限读取该邮箱。",
+      "与团队共享的电子邮箱地址可以立即发送回复。"
     ]
   },
   "sms": {
     "title": "添加手机号码",
     "text": [
       "组织所有者或管理员可在<strong>管理后台</strong> › <strong>电话号码</strong> › <strong>添加号码</strong>下添加号码：选择企业和国家，提交该国的申请并等待审批，然后选择一个号码并按月付费。选择使用该号码的团队，并在<strong>来信应发送到哪里？</strong>下选择<strong>客户收件箱</strong>或某个智能体。",
-      "短信费用从团队的预付积分中扣除。你的服务器必须已设置短信功能；如果没有设置，页面会说明此事。"
+      "有权使用某个号码的人，随后在“客户”中连接该号码。"
+    ],
+    "steps": [
+      "在<strong>添加渠道</strong>中，点击<strong>短信</strong>下的<strong>连接</strong>。",
+      "在<strong>这是给谁的？</strong>下，为分配给你的号码选择<strong>个人</strong>，为团队的号码之一选择<strong>团队</strong>。",
+      "在<strong>号码</strong>下选择它，然后点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。"
+    ],
+    "after": [
+      "只会列出你可以使用的号码。如果没有可用号码，对话框会说明组织所有者或管理员需要在<strong>管理后台</strong> › <strong>电话号码</strong>中添加号码。",
+      "个人号码会打开其对话列表，并标有<strong>只有你</strong>。",
+      "团队号码上的短信费用从团队的预付积分中扣除。你的服务器必须已设置短信功能；如果没有设置，对话框会说明此事。"
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "只读",
         "meaning": "智能体会读取渠道的对话、发件箱中的消息和外联。它从不作答、起草或准备消息。"
+      },
+      {
+        "term": "只有你",
+        "meaning": "个人渠道。只有连接它的人可以阅读和回复。"
+      },
+      {
+        "term": "正在完成设置",
+        "meaning": "Meta 尚未确认新的 WhatsApp 号码。在其确认之前，回复功能保持关闭。点击<strong>重试</strong>可再次检查。"
       }
     ]
   },
   "good": {
     "title": "值得了解的事项",
     "items": [
-      "WhatsApp 目前还不能作为“客户”渠道使用。",
-      "Facebook 和 Instagram 只允许在客户最后一条消息之后的 24 小时内回复。",
+      "你在此连接的 WhatsApp 号码用于对话。它不会出现在<strong>提交审批</strong>下的 Outreach 模板中。",
+      "Facebook、Instagram 和 WhatsApp 允许在客户最后一条消息之后的 24 小时内回复。",
       "网站聊天智能体只读取你选定的文件夹，无论它在其他地方还可能看到什么。",
       "一个智能体对同一段对话每小时最多发送 8 条自动回复，每天最多 30 条。",
-      "你以自己的身份连接的邮箱（在<strong>邮箱</strong>下使用<strong>连接邮箱</strong>）属于你个人的邮件，并非团队渠道。 如果列表为空，请选择<strong>连接你的第一个邮箱</strong>。"
+      "你以<strong>个人</strong>身份连接的电子邮箱地址仍是你自己的邮件，标有<strong>只有你</strong>。只有在你共享它之后，它才会成为团队渠道。"
+    ]
+  },
+  "audience": {
+    "title": "个人还是团队",
+    "text": [
+      "添加电子邮箱地址、手机号码或 WhatsApp 号码时，Nessie 会询问<strong>这是给谁的？</strong>连接前请先选择。"
+    ],
+    "items": [
+      "<strong>个人</strong>，默认选中：只有你可以阅读和回复。该渠道会标有<strong>只有你</strong>。",
+      "<strong>团队</strong>：团队中的每个人都可以阅读和回复，无论对话指派给谁。指派对话会说明由谁负责处理。"
+    ],
+    "after": [
+      "点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。对于 WhatsApp，按钮为<strong>连接</strong>。",
+      "其他人都无法打开你的个人渠道：包括对话被指派的人，以及组织所有者或管理员。只有你可以管理它。",
+      "团队渠道由连接它的人以及团队中的组织所有者和管理员管理。他们可以重新连接或断开连接，并选择其智能体。断开连接会停止新消息，但团队已有的内容仍归团队所有。",
+      "网站聊天、Facebook 和 Instagram 始终属于团队。对于这些渠道，以及从<strong>管理后台</strong> › <strong>电子邮箱地址</strong>添加的团队邮箱，<strong>谁可以回复</strong>下列出的人员负责回复。",
+      "你之后可以与团队共享个人渠道。团队渠道不能变为个人渠道。参阅<share>与团队共享渠道</share>。"
+    ]
+  },
+  "whatsapp": {
+    "title": "连接 WhatsApp",
+    "text": [
+      "回复发送到你的 WhatsApp Business 号码的客户。你使用 Meta 登录，Nessie 会在任何消息到达之前检查该号码。"
+    ],
+    "steps": [
+      "在<strong>添加渠道</strong>中，点击<strong>WhatsApp</strong>下的<strong>连接</strong>。",
+      "在<strong>这是给谁的？</strong>下选择<strong>个人</strong>或<strong>团队</strong>，然后点击<strong>为我连接</strong>或<strong>为</strong>并选择你的团队名称。",
+      "点击<strong>使用 Meta 继续</strong>，并按照 Meta 的步骤选择你的企业和号码。",
+      "回到 Nessie，检查号码。它会显示为<strong>尾号为</strong>后跟后四位数字，旁边是你选择的<strong>个人</strong>或<strong>团队</strong>。",
+      "如果 Meta 需要注册该号码，Nessie 会要求输入其六位数的<strong>WhatsApp PIN</strong>。如果该号码还没有 PIN，请现在设置一个。再次点击按钮即可完成。"
+    ],
+    "after": [
+      "渠道会打开，发送到该号码的新消息将进入收件箱。",
+      "如果 PIN 不匹配，Nessie 会告知并提供<strong>打开 WhatsApp Manager</strong>，你可以在那里重置它。",
+      "如果 Nessie 显示<strong>正在完成设置</strong>，请点击<strong>重试</strong>。在 Meta 确认该号码之前，回复功能保持关闭。",
+      "Meta 登录有效期为 15 分钟。之后请重新使用 Meta 登录。",
+      "你可以在客户最后一条消息之后的 24 小时内回复，文本最多 4,096 个字符。之后，你的草稿会保留在回复框中，但在客户再次发消息之前，<strong>发送</strong>按钮不可用。",
+      "客户发送的照片、语音消息、视频和文件会与其消息一并保存。回复仅限文本。",
+      "Nessie 绝不会重复发送回复。如果 WhatsApp 未确认回复已送达，该消息会显示<strong>投递未确认</strong>。",
+      "智能体只在以<strong>团队</strong>身份连接的 WhatsApp 号码上工作。"
+    ]
+  },
+  "share": {
+    "title": "与团队共享渠道",
+    "text": [
+      "个人电子邮箱地址、手机号码或 WhatsApp 号码可以变为团队的。共享是单向的：渠道无法再变回个人渠道。"
+    ],
+    "steps": [
+      "打开该渠道。对于电子邮箱地址，请在<strong>收件箱</strong> › <strong>账户</strong>下打开其菜单并选择<strong>打开邮箱设置</strong>，或从<strong>你的设置</strong> › <strong>已连接账户</strong>中打开。对于手机号码或 WhatsApp 号码，请在<strong>收件箱</strong> › <strong>账户</strong>下打开。",
+      "点击<strong>共享给</strong>并选择你的团队名称。",
+      "阅读团队将获得的内容：早前和之后的消息、其中的文件和联系人，以及回复的权利。你之前的私人备注、草稿和审批仍归你所有。",
+      "再次点击<strong>共享给</strong>并选择你的团队名称以确认。点击<strong>取消</strong>则渠道保持为个人渠道。"
+    ],
+    "after": [
+      "对于 Gmail，Nessie 可能会先要求你点击<strong>使用 Google 继续</strong>，以允许读取和发送邮件。团队渠道随后通过你的 Google 连接运行。你的标签、与智能体的对话、云端硬盘和日历保持私密。",
+      "对于其他电子邮箱地址，请输入<strong>团队连接的密码</strong>并点击<strong>发送验证邮件</strong>。Nessie 会向该地址发送一封邮件，并从该地址发送一封。两封都送达后，点击<strong>检查投递</strong>，然后点击<strong>共享给</strong>并选择你的团队名称。",
+      "共享邮箱会关闭你在其上的私人传入操作。",
+      "共享手机号码会将其短信，以及你的助手对外部发件人的回复（包括其提供的任何可用时间），与团队共享。你与助手之间的对话仍然私密。此后由团队支付回复费用，因此需要预付积分以及一个负责回复该号码的团队智能体。如果缺少其中任何一项，对话框会要求你在<strong>管理后台</strong> › <strong>电话号码</strong>中进行设置。",
+      "如果你的团队已有该电子邮箱地址的渠道，对话框会改为提供<strong>打开团队渠道</strong>，你自己的副本仍保持私密。",
+      "如果回复仍在发送中，请等待其状态更新后再共享。"
     ]
   }
 }

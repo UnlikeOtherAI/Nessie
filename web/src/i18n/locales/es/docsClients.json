@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Para qué sirve",
     "text": [
-      "Clientes es donde vive cada conversación con un cliente, sea cual sea el canal por el que entró: correo, SMS, Facebook, Instagram o el chat de tu web. Tu equipo y tus agentes trabajan en la misma bandeja, así que una persona puede ver lo que dijo un agente, tomar una conversación y devolverla."
+      "Clientes es donde vive cada conversación con un cliente, sea cual sea el canal por el que entró: correo, SMS, WhatsApp, Facebook, Instagram o el chat de tu web. Tu equipo y tus agentes trabajan en la misma bandeja, así que una persona puede ver lo que dijo un agente, tomar una conversación y devolverla."
     ]
   },
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
       "Pulsa <strong>Clientes</strong> en la navegación principal. Se abre en el <strong>Panel</strong>.",
-      "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>.",
+      "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>. Tus canales personales aparecen marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
       "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
       "Los ajustes de todo el equipo están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong> e <strong>Idiomas y traducción</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Antes de empezar",
     "items": [
       "La primera vez que abres Clientes, ofrece <strong>Prueba Clientes gratis durante un mes</strong>. No se cobra nada hasta que elijas un plan.",
-      "Las conversaciones llegan una vez conectado un canal. Un administrador lo hace una vez; consulta <channels>Canales de clientes</channels>."
+      "Las conversaciones llegan una vez conectado un canal. Cualquiera del equipo puede conectar uno, para sí mismo o para el equipo; consulta <channels>Canales de clientes</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mías",
-        "meaning": "Conversaciones asignadas a ti."
+        "meaning": "Conversaciones de tus canales personales y conversaciones de equipo asignadas a ti. En la <strong>Bandeja de salida</strong>, <strong>Mías</strong> incluye los mensajes preparados en tus canales personales, para tus propias peticiones y en las conversaciones asignadas a ti."
       },
       {
         "term": "Sin asignar",
@@ -187,17 +187,21 @@
       {
         "term": "Entrega sin confirmar",
         "meaning": "El canal aceptó tu respuesta, pero nunca indicó si llegó."
+      },
+      {
+        "term": "Solo tú",
+        "meaning": "Un canal personal. Nadie más puede leer ni responder a sus conversaciones, así que nunca se asignan: la conversación muestra <strong>Solo tú</strong> donde una conversación de equipo muestra quién la gestiona."
       }
     ]
   },
   "good": {
     "title": "Conviene saber",
     "items": [
-      "Los administradores conectan los canales; cualquiera del equipo puede responder, asignar y resolver.",
+      "Cualquiera del equipo puede conectar un canal, para sí mismo o para el equipo; Facebook e Instagram requieren un propietario o administrador de la organización. En un canal conectado como <strong>Equipo</strong>, todos en el equipo pueden responder, sea cual sea la persona asignada a la conversación.",
       "Un agente envía solo un número limitado de respuestas automáticas por hora y por día a una misma conversación; después se pausa y lo indica.",
-      "Facebook e Instagram permiten responder solo dentro de las 24 horas siguientes al último mensaje del cliente. El cuadro de respuesta te indica cuándo se ha cerrado esa ventana.",
-      "En Clientes, abre Bandeja de entrada → Cuentas. Tus buzones personales aparecen junto a los canales del equipo. Abre el menú de un buzón para acceder a sus ajustes.",
-      "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o permitir que el equipo lea los mensajes y adjuntos existentes y futuros. El nuevo titular de Gmail debe iniciar sesión. El envío desde el buzón del equipo se activa por separado."
+      "Facebook, Instagram y WhatsApp permiten responder solo dentro de las 24 horas posteriores al último mensaje del cliente. El cuadro de respuesta te indica cuándo se ha cerrado esa ventana.",
+      "En <strong>Bandeja de entrada</strong> › <strong>Cuentas</strong>, tus canales personales aparecen junto a los canales del equipo, marcados con <strong>Solo tú</strong>. Abre el menú de un buzón personal y elige <strong>Abrir ajustes del buzón</strong> para gestionarlo.",
+      "En los ajustes del buzón puedes dar acceso a un agente concreto, transferir la titularidad a otra persona o compartir el buzón con tu equipo; consulta <share>Compartir un canal con tu equipo</share>. El nuevo titular de Gmail debe iniciar sesión."
     ]
   }
 }

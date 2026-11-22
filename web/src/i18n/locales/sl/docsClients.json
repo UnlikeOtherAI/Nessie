@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Clients je mesto, kjer živi vsak pogovor s stranko, po kateremkoli kanalu je prispel: e-pošta, SMS, Facebook, Instagram ali klepet na vašem spletnem mestu. Vaša ekipa in vaši agenti delajo v istem nabiralniku, zato lahko oseba vidi, kaj je agent rekel, prevzame pogovor in ga vrne."
+      "Clients je mesto, kjer živi vsak pogovor s stranko, po kateremkoli kanalu je prispel: e-pošta, SMS, WhatsApp, Facebook, Instagram ali klepet na vašem spletnem mestu. Vaša ekipa in vaši agenti delajo v istem nabiralniku, zato lahko oseba vidi, kaj je agent rekel, prevzame pogovor in ga vrne."
     ]
   },
   "where": {
     "title": "Kje ga najdete",
     "items": [
       "Pritisnite <strong>Clients</strong> v glavni navigaciji. Odpre se na <strong>Pregledu</strong>.",
-      "Meni Clients ima <strong>Nabiralnik</strong> z <strong>Vsi</strong>, <strong>Moji</strong> in <strong>Nedodeljeni</strong>, nato po eno vrstico za vsak kanal pod <strong>Računi</strong> in po eno za vsako stopnjo pod <strong>Življenjski cikel</strong>.",
+      "Meni Clients ima <strong>Nabiralnik</strong> z <strong>Vsi</strong>, <strong>Moji</strong> in <strong>Nedodeljeni</strong>, nato po eno vrstico za vsak kanal pod <strong>Računi</strong> in po eno za vsako stopnjo pod <strong>Življenjski cikel</strong>. Osebni kanali so označeni z <strong>Samo vi</strong>, gumb + ob <strong>Nabiralniku</strong> pa odpre <strong>Dodaj kanal</strong>.",
       "<strong>Naloge</strong> na vrhu menija našteva naknadna opravila, ki jih mora ekipa opraviti.",
       "Nastavitve za celotno ekipo so pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Shranjeni odgovori</strong> in <strong>Jeziki in prevajanje</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Preden začnete",
     "items": [
       "Ko prvič odprete Clients, ponudi <strong>Preizkusite Clients za mesec dni brezplačno</strong>. Nič ni zaračunano, dokler ne izberete načrta.",
-      "Pogovori prispejo, ko je kanal povezan. Skrbnik to naredi enkrat; glejte <channels>Kanali za stranke</channels>."
+      "Pogovori prispejo, ko je kanal povezan. Povezati ga lahko kdorkoli v ekipi, zase ali za ekipo; glejte <channels>Kanali za stranke</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Moji",
-        "meaning": "Pogovori, dodeljeni vam."
+        "meaning": "Pogovori na vaših osebnih kanalih in ekipni pogovori, dodeljeni vam. V <strong>Izhodnem predalu</strong> <strong>Moji</strong> hrani sporočila, pripravljena na vaših osebnih kanalih, za vaše lastne zahteve in v pogovorih, dodeljenih vam."
       },
       {
         "term": "Nedodeljeni",
@@ -187,17 +187,21 @@
       {
         "term": "Dostava ni potrjena",
         "meaning": "Kanal je sprejel vaš odgovor, vendar ni nikoli sporočil, ali je prispel."
+      },
+      {
+        "term": "Samo vi",
+        "meaning": "Osebni kanal. Nihče drug ne more brati ali odgovarjati na njegove pogovore, zato niso nikoli dodeljeni: pogovor tu kaže <strong>Samo vi</strong>, kjer ekipni pogovor kaže, kdo ga vodi."
       }
     ]
   },
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "Skrbniki povezujejo kanale; vsak v ekipi lahko odgovarja, dodeljuje in razrešuje.",
+      "Kdorkoli v ekipi lahko poveže kanal, zase ali za ekipo; Facebook in Instagram zahtevata lastnika ali skrbnika organizacije. Na kanalu, povezanem kot <strong>Ekipni</strong>, lahko odgovarja vsa ekipa, ne glede na to, komu je pogovor dodeljen.",
       "Agent pošlje samo omejeno število samodejnih odgovorov na uro in na dan enemu pogovoru, nato se ustavi in to pove.",
-      "Facebook in Instagram dovolita odgovor samo v 24 urah po zadnjem sporočilu stranke. Polje za odgovor pove, kdaj se je to okno zaprlo.",
-      "V razdelku Stranke odprite Prejeto → Računi. Osebni poštni predali so prikazani poleg kanalov ekipe. Nastavitve predala odprete v njegovem meniju.",
-      "V nastavitvah nabiralnika lahko dovolite dostop določenemu agentu, prenesete lastništvo na drugo osebo ali ekipi omogočite branje obstoječih in prihodnjih sporočil ter prilog. Novi lastnik Gmailovega nabiralnika se mora prijaviti. Pošiljanje iz ekipnega nabiralnika se omogoči posebej."
+      "Facebook, Instagram in WhatsApp dovolijo odgovor samo v 24 urah od zadnjega sporočila stranke. Polje za odgovor vam pove, kdaj se je to okno zaprlo.",
+      "Pod <strong>Nabiralnik</strong> › <strong>Računi</strong> so vaši osebni kanali prikazani poleg ekipnih, označeni z <strong>Samo vi</strong>. Odprite meni osebnega poštnega predala in izberite <strong>Odpri nastavitve poštnega predala</strong>, da ga upravljate.",
+      "V nastavitvah poštnega predala lahko dovolite dostop določenemu agentu, prenesete lastništvo na drugo osebo ali predal delite z ekipo; glejte <share>Deljenje kanala z ekipo</share>. Novi lastnik Gmaila se mora prijaviti."
     ]
   }
 }

@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Mihin se on tarkoitettu",
     "text": [
-      "Clients on paikka, jossa jokainen keskustelu asiakkaan kanssa elää, kanavasta riippumatta: sähköposti, tekstiviesti, Facebook, Instagram tai verkkosivusi chat. Tiimisi ja agenttisi työskentelevät samassa postilaatikossa, joten henkilö näkee, mitä agentti sanoi, voi ottaa keskustelun haltuunsa ja palauttaa sen."
+      "Clients on paikka, jossa jokainen keskustelu asiakkaan kanssa elää, kanavasta riippumatta: sähköposti, tekstiviesti, WhatsApp, Facebook, Instagram tai verkkosivusi chat. Tiimisi ja agenttisi työskentelevät samassa postilaatikossa, joten henkilö näkee, mitä agentti sanoi, voi ottaa keskustelun haltuunsa ja palauttaa sen."
     ]
   },
   "where": {
     "title": "Mistä sen löytää",
     "items": [
       "Paina päävalikon <strong>Clients</strong>-kohtaa. Se avautuu <strong>Yleiskatsaukseen</strong>.",
-      "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>.",
+      "Clients-valikossa on <strong>Postilaatikko</strong>, jossa ovat <strong>Kaikki</strong>, <strong>Minun</strong> ja <strong>Kohdistamattomat</strong>, sitten yksi rivi kullekin kanavalle kohdassa <strong>Tilit</strong> ja yksi kullekin vaiheelle kohdassa <strong>Elinkaari</strong>. Henkilökohtaiset kanavasi on merkitty <strong>Vain sinä</strong>, ja <strong>Postilaatikko</strong>-kohdan vieressä oleva + avaa kohdan <strong>Lisää kanava</strong>.",
       "<strong>Tehtävät</strong>, valikon yläreunassa, listaa tiimisi seurantatehtävät.",
       "Koko tiimin asetukset ovat kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong>: <strong>Kanavat</strong>, <strong>Tallennetut vastaukset</strong> ja <strong>Kielet ja käännös</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Ennen kuin aloitat",
     "items": [
       "Kun avaat Clientsin ensimmäisen kerran, se tarjoaa <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>. Mitään ei veloiteta, ennen kuin valitset tilauksen.",
-      "Keskustelut saapuvat, kun kanava on yhdistetty. Ylläpitäjä tekee sen kerran; katso <channels>Asiakaskanavat</channels>."
+      "Keskustelut saapuvat, kun kanava on yhdistetty. Kuka tahansa tiimissä voi yhdistää kanavan itselleen tai tiimille; katso <channels>Asiakaskanavat</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Minun",
-        "meaning": "Sinulle kohdistetut keskustelut."
+        "meaning": "Henkilökohtaisilla kanavillasi olevat keskustelut ja sinulle kohdistetut tiimikeskustelut. <strong>Lähtevät</strong>-kohdassa <strong>Minun</strong> pitää luonnokset, jotka olet valmistellut henkilökohtaisilla kanavillasi, omia pyyntöjäsi varten ja sinulle kohdistetuissa keskusteluissa."
       },
       {
         "term": "Kohdistamattomat",
@@ -187,17 +187,21 @@
       {
         "term": "Toimitusta ei vahvistettu",
         "meaning": "Kanava otti vastauksesi vastaan, mutta ei koskaan kertonut, oliko se perillä."
+      },
+      {
+        "term": "Vain sinä",
+        "meaning": "Henkilökohtainen kanava. Kukaan muu ei voi lukea tai vastata sen keskusteluihin, joten niitä ei koskaan kohdisteta: keskustelussa lukee <strong>Vain sinä</strong>, kun tiimin keskustelussa näkyy, kuka sitä hoitaa."
       }
     ]
   },
   "good": {
     "title": "Hyvä tietää",
     "items": [
-      "Ylläpitäjät yhdistävät kanavat; kaikki tiimissä voivat vastata, kohdistaa ja ratkaista.",
+      "Kuka tahansa tiimissä voi yhdistää kanavan itselleen tai tiimille; Facebook ja Instagram edellyttävät organisaation omistajaa tai ylläpitäjää. Kanavalla, joka on yhdistetty tyypillä <strong>Tiimi</strong>, kaikki tiimissä voivat vastata, riippumatta siitä, kenelle keskustelu on kohdistettu.",
       "Agentti lähettää vain rajoitetun määrän automaattisia vastauksia tunnissa ja päivässä yhteen keskusteluun, sitten se pysähtyy ja kertoo siitä.",
-      "Facebook ja Instagram sallivat vastauksen vain 24 tunnin sisällä asiakkaan viimeisimmästä viestistä. Vastauskenttä kertoo, kun tämä aika on päättynyt.",
-      "Avaa Asiakkaat → Saapuneet → Tilit. Henkilökohtaiset postilaatikkosi näkyvät tiimin kanavien vieressä. Avaa postilaatikon asetukset sen valikosta.",
-      "Postilaatikon asetuksissa voit antaa tietylle agentille käyttöoikeuden, siirtää omistajuuden toiselle henkilölle tai antaa tiimin lukea nykyiset ja tulevat viestit liitteineen. Uuden Gmail-omistajan on kirjauduttava sisään. Lähettäminen tiimin postilaatikosta otetaan käyttöön erikseen."
+      "Facebook, Instagram ja WhatsApp sallivat vastauksen vain 24 tunnin sisällä asiakkaan viimeisimmästä viestistä. Vastauskenttä kertoo, kun tämä aika on päättynyt.",
+      "Kohdassa <strong>Postilaatikko</strong> › <strong>Tilit</strong> henkilökohtaiset postilaatikkosi näkyvät tiimikanavien vieressä, merkittynä <strong>Vain sinä</strong>. Avaa postilaatikon valikko ja valitse <strong>Avaa postilaatikon asetukset</strong> sen hallitsemiseksi.",
+      "Postilaatikon asetuksissa voit sallia tietyn agentin, siirtää omistajuuden toiselle henkilölle tai jakaa postilaatikon tiimin kanssa; katso <share>Kanavan jakaminen tiimin kanssa</share>. Uuden Gmail-omistajan on kirjauduttava sisään."
     ]
   }
 }
