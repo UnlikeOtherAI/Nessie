@@ -44,7 +44,11 @@ export {
   NewsletterAuthoredBlockSchema,
   type NewsletterAuthoredBlock,
   type NewsletterAuthoredBlockInput,
+  type NewsletterAuthoredCardInput,
   type NewsletterAuthoredColumnInput,
+  type NewsletterAuthoredColumnsInput,
+  type NewsletterAuthoredLeafInput,
+  type NewsletterAuthoredSectionInput,
 } from './newsletter-designer-authored.js'
 
 

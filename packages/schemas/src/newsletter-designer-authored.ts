@@ -68,9 +68,14 @@ export type AuthoredSection = { blocks: Array<AuthoredCard | AuthoredColumns | A
 /** A block as the designer writes it: no id, and a Text block's words as markup. */
 export type NewsletterAuthoredBlock = AuthoredCard | AuthoredColumns | AuthoredLeaf | AuthoredSection
 
+/** A setting that is a list, as a writer may give it: each item with any of its own settings, the rest defaulted. */
+type Loose<Value> = Value extends ReadonlyArray<infer Item>
+  ? Array<Item extends ReadonlyArray<unknown> ? Loose<Item>
+    : Item extends object ? { [Key in keyof Item]?: Loose<Item[Key]> } : Item>
+  : Value
 /** A stored block's own settings as a writer may give them: any of them, and never its id or what it holds. */
 type Written<Block> = Block extends { props: infer Props; type: infer Type }
-  ? { type: Type } & Partial<Omit<Props, 'blocks' | 'id' | NewsletterColumnSide>> : never
+  ? { type: Type } & { [Key in Exclude<keyof Props, 'blocks' | 'id' | NewsletterColumnSide>]?: Loose<Props[Key]> } : never
 export type NewsletterAuthoredLeafInput = Written<Exclude<NewsletterLeafBlock, { type: 'Text' }>>
   | (Partial<Omit<AuthoredText, 'text' | 'type'>> & { text: string; type: 'Text' })
 export type NewsletterAuthoredCardInput = Written<NewsletterCardBlock> & { blocks?: NewsletterAuthoredLeafInput[] }
