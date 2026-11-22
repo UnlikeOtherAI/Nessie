@@ -81,16 +81,17 @@ const readString = (
  * named for the action — Send for an email, Approve otherwise — and Cancel.
  */
 export const ApprovalGate = ({
-  metadata, messageContent = null,
+  metadata, messageContent = null, projectedReceipt = false,
 }: {
   metadata: Record<string, unknown> | undefined
+  projectedReceipt?: boolean
   messageContent?: ReactNode
 }) => {
   const { t } = useTranslation('channels')
   const { t: comms } = useTranslation('comms')
   const gate = readApprovalGate(metadata)
   const { approval, clients } = useApprovalPresentation(gate)
-  const active = gate?.status === 'pending' && approval.data?.status === 'pending'
+  const active = !projectedReceipt && gate?.status === 'pending' && approval.data?.status === 'pending'
   const mailSendTool = gate?.toolName === 'email_send' || gate?.toolName === 'mailbox_send'
     || gate?.toolName === 'gmail_draft_send' || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
     ? gate.toolName : undefined
@@ -105,7 +106,7 @@ export const ApprovalGate = ({
   // (a Google Doc's text, a Sheet's cells): shown open, never behind a toggle.
   const isContentPreview = approval.data?.context?.['contentPreview'] === true
   const ticketDraft = useTicketPublicationDraft(isTicketPublication ? gate?.approvalId : undefined,
-    Boolean(isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
+    Boolean(!projectedReceipt && isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
   const [readyFiles, setReadyFiles] = useState<{ approvalId?: string; ids: string[] }>({ ids: [] })
   const onFileState = useCallback((id: string, ready: boolean) => {
     setReadyFiles((previous) => {
@@ -124,6 +125,37 @@ export const ApprovalGate = ({
   const resolveActor = useActorNames({ people: false })
 
   if (!gate) return messageContent
+  const context = approval.data?.context ?? null
+  const pageId = readString(context, 'pageId')
+  const spaceId = readString(context, 'spaceId')
+  const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
+    ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
+    : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
+      ? { href: `/admin/agents/${approval.data.agentId}?tab=activity`, label: t('child.approvalGate.openTodos') }
+      : null
+
+  const openSubject = openable ? (
+    <div className="mt-2">
+      <button
+        className="admin-button admin-button-secondary admin-button-compact"
+        data-testid="approval-gate-open-subject"
+        onClick={() => navigate(openable.href)}
+        type="button"
+      >
+        {openable.label}
+      </button>
+    </div>
+  ) : null
+  const status = approval.data?.status ?? gate.status
+  const statusLabel = t(`child.approvalGate.status${status.replace(/^./, (char) => char.toUpperCase())}`)
+  if (projectedReceipt) {
+    // A read here can authorize the subject link. Answering the request belongs to its original conversation.
+    return <div className="mt-2 text-sm" data-testid="approval-receipt">
+      {approval.data && clients.kind !== 'unknown' && <p>{readString(context, 'headline') ?? approval.data.reason}</p>}
+      <span>{approval.isError || clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable') : statusLabel}</span>
+      {openSubject}
+    </div>
+  }
   // DeepCRM decides who may answer its own requests, and records a note with
   // the decision: its rows, viewer states and buttons are its own card's. The
   // request row's action decides as well as the card's, because a worker of
@@ -153,7 +185,6 @@ export const ApprovalGate = ({
     return <CommsRecordApprovalCard context={approval.data?.context} fallback={comms('records.cardFallback')} />
   }
 
-  const context = approval.data?.context ?? null
   // Server-authored: a plain-language description beats the tool id, and the
   // audience line is what the person is really being asked about.
   const headline = readString(context, 'headline')
@@ -170,14 +201,6 @@ export const ApprovalGate = ({
   const asker = approval.data?.agentId
     ? resolveActor('agent', approval.data.agentId)
     : null
-  const pageId = readString(context, 'pageId')
-  const spaceId = readString(context, 'spaceId')
-  const openable = gate.action === 'knowledge.page.publish' && pageId && spaceId
-    ? { href: `/knowledge-base?spaceId=${spaceId}&pageId=${pageId}`, label: t('child.approvalGate.openPage') }
-    : gate.action === 'agent.todo_template.publish' && approval.data?.agentId
-      ? { href: `/admin/agents/${approval.data.agentId}?tab=activity`, label: 'Open to-dos' }
-      : null
-
   const submit = (resolution: Resolution) => {
     resolve.mutate(
       { id: gate.approvalId, resolution },
@@ -257,18 +280,7 @@ export const ApprovalGate = ({
       {/* The doorway to the thing being decided. It used to sit on the
           approvals list; it belongs with the question, because "should this be
           published" is not answerable without being able to open it. */}
-      {openable ? (
-        <div className="mt-2">
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            data-testid="approval-gate-open-subject"
-            onClick={() => navigate(openable.href)}
-            type="button"
-          >
-            {openable.label}
-          </button>
-        </div>
-      ) : null}
+      {openSubject}
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
       ) : null}
@@ -325,7 +337,7 @@ export const ApprovalGate = ({
         </div>
       ) : (
         <p className="mt-2 text-xs font-semibold text-[color:var(--tx3)]">
-          {t(`child.approvalGate.status${(approval.data?.status ?? gate.status).replace(/^./, (char) => char.toUpperCase())}`)}
+          {statusLabel}
         </p>
       )}
       {/* Stopping the asking belongs here, not on a separate settings trip:

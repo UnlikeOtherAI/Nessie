@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
+import { useMessageAttachmentSource } from '../../shared/message-attachment-source'
+import { attachmentPath, downloadAuthedPath, type AttachmentRecord } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { HoverHint } from '../../primitives/HoverHint'
@@ -113,8 +114,10 @@ export type VoiceCallRecord = {
  */
 export const readVoiceCallRecord = (metadata: unknown): VoiceCallRecord | null => {
   const voiceCall = (metadata as { voiceCall?: unknown } | undefined)?.voiceCall
-  if (!voiceCall || typeof voiceCall !== 'object') return null
+  if (!voiceCall || typeof voiceCall !== 'object' || Array.isArray(voiceCall)) return null
   const record = voiceCall as { compacted?: unknown; transcriptAttachmentId?: unknown }
+  if (record.compacted !== undefined && typeof record.compacted !== 'boolean') return null
+  if (record.transcriptAttachmentId != null && typeof record.transcriptAttachmentId !== 'string') return null
   return {
     compacted: record.compacted === true,
     transcriptAttachmentId:
@@ -136,12 +139,13 @@ export type VoiceCallMessageProps = {
 const TranscriptDownload = ({ attachment }: { attachment: AttachmentRecord }) => {
   const { t } = useTranslation('channels')
   const { token } = useAuthSession()
+  const source = useMessageAttachmentSource()
   const [downloading, setDownloading] = useState(false)
   const size = formatBytes(Number(attachment.sizeBytes))
 
   const download = () => {
     setDownloading(true)
-    downloadAuthedPath(`/api/attachments/${attachment.id}`, attachment.filename, token)
+    downloadAuthedPath(source?.filePath(attachment.id) ?? attachmentPath(attachment.id), attachment.filename, token)
       .catch(() => undefined)
       .finally(() => setDownloading(false))
   }

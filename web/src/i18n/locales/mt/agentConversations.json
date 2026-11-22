@@ -133,11 +133,26 @@
     "title": "Ibdel id-dehra ta’ aġent",
     "text": "Itlob lill-aġent f’konverżazzjoni biex ibiddel l-avatar tiegħu. Agħżel stil biex tiġġenera ritratt jew żomm l-ikona awtomatika. Int biss tista’ tara r-ritratt tal-assistent personali tiegħek."
   },
+  "results": {
+    "title": "Uża r-riżultati fil-konversazzjoni",
+    "items": [
+      "Fil-lista tal-biljetti agħżel <strong>Qabbel il-biljetti</strong>. Iffiltra jew ordna l-lista u mmarka l-biljetti li trid. Ibgħat l-għażla jew itlob lill-aġent iqabbel il-prijoritajiet. Jekk għandek permess, agħżel prijorità ġdida u ssejvjaha.",
+      "Fil-qosor tar-riċerka ta’ Deep Water iftaħ <strong>Qabbel il-pjanijiet tar-riċerka</strong>. Aqleb bejn il-pjanijiet u biddel it-taqsimiet jew il-medda tad-dati. Kull pjan iżomm il-bidliet tiegħu. Ibda l-pjan li trid jew itlob approċċ ieħor.",
+      "Itlob lista ta’ dokumenti, emails jew rekords tas-CRM. Agħżel ringiela biex taqraha fuq il-konversazzjoni. Agħlaq il-previżjoni biex terġa’ lura fl-istess paġna jew iftaħ ir-rekord sħiħ. Tara biss dak li għandek aċċess għalih.",
+      "Iftaħ il-kaxxa tal-mistoqsija f’riżultat ta’ tfittxija jew agħżel perjodu fuq graff li joffri din l-għażla. Biex tistaqsi dwar medda, agħżel l-aħħar perjodu. Tista’ tinkludi sa seba’ perjodi wara xulxin. Ikteb il-mistoqsija u ibgħatha mal-għażla tiegħek fil-konversazzjoni tat-tweġibiet."
+    ]
+  },
   "cards": {
     "title": "Kartuni u dħul sikur",
     "items": [
       "L-aġenti jużaw kartuni għal kull ħaġa li għandek tiddeċiedi jew timla: abbozz ta’ email biex tibgħat, għażla bejn opzjonijiet, pjan biex tapprova.",
-      "Meta tagħfas buttuna f’kartuna, tikteb messaġġ normali minn tiegħek fil-konversazzjoni, sabiex kulħadd jara x’ġie deċiż u minn min.",
+      "Agħżel għażla mill-karta bajda fil-konversazzjoni. Xi karti jħalluk tagħżel aktar minn waħda. Meta tibgħat it-tweġiba, fil-konversazzjoni jidher min wieġeb.",
+      "Skont l-għażla tiegħek jista’ jidher qasam ieħor, pereżempju għall-kamra jekk il-laqgħa tkun wiċċ imb wiċċ. Jekk tibdel l-għażla u l-qasam jisparixxi, dak li ktibt fih ma jitqiesx.",
+      "Iftaħ id-dettalji biex tara d-data fuq il-karta mingħajr ma titlob messaġġ ieħor mingħand l-aġent.",
+      "Xorta tista’ tfittex fit-test ta’ messaġġi qodma, anke meta l-buttuni tal-karti tagħhom ma jibqgħux jidhru.",
+      "Tista’ tistaqsi dwar deċiżjoni preċedenti fl-istess konversazzjoni. L-aġent jista’ jerġa’ jiftaħ id-dettalji tal-karta li għandu permess jaqra.",
+      "Fuq il-kaxxa tal-messaġġ, <strong>Qed jistenna t-tweġiba tiegħek</strong> jurik karta li tista’ twieġeb. Wieġeb hemmhekk jew mur fil-messaġġ oriġinali.",
+      "Waqt li l-aġent iħejji karta, tista’ tara t-titlu u silta minnha. Uża l-buttuni wara li tiġi ppubblikata. Jekk l-istatus iwassal għall-ħidma li ppubblikat il-karta, agħżlu biex tara l-ħsieb tal-aġent fil-konversazzjoni.",
       "Meta sit web jew servizz jitlob password jew kodiċi, l-aġent jippubblika kartuna ta’ dħul sikur. Dak li tiktbu jmur direttament fejn hu meħtieġ; l-aġent qatt ma jarah u qatt ma jidher fil-konversazzjoni.",
       "Meta aġent ma jistax jiftaħ xi ħaġa għax teħtieġ kont, bħal link għal fajl f’repożitorju privat, joffrilek il-konnessjoni f’kartuna. Agħżel l-app u idħol direttament fil-kartuna; int biss tista’ tużaha. Jekk it-talba tiegħek teħtieġ dik il-konnessjoni, l-aġent ikompli hekk kif taħdem.",
       "Il-kartuna tissuġġerixxi apps magħmula jew riveduti minn Nessie, l-apps tal-organizzazzjoni tiegħek stess u apps li diġà qabbadt. App li Nessie ma rrevedietx tiġi ssuġġerita biss meta jippubblikaha l-produttur tas-servizz innifsu, u l-aġent jgħidlek li Nessie ma rrevedietx.",

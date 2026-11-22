@@ -180,7 +180,8 @@ export const createRunLoopLifecycle = (
               }
             : {
                 agentId: parseAgentId(context.agent.id),
-                inputSummary: offeredName === 'system_tool_feedback' ? 'System procedure feedback' : summarizeToolInput(_args),
+                inputSummary: offeredName === 'card_post' ? 'Preparing a card'
+                  : offeredName === 'system_tool_feedback' ? 'System procedure feedback' : summarizeToolInput(_args),
                 runId: parseRunId(context.run.id),
                 toolName,
               },
@@ -200,6 +201,7 @@ export const createRunLoopLifecycle = (
         providerCallId,
         outcome,
       ) => {
+        if (normalizeToolName(toolName) === 'card_post') await context.cardPreviews?.discard(providerCallId)
         if (context.mailAutomation && !success && !outcome?.correctable) {
           context.mailAutomationNeedsAttention = true
           context.mailAutomationToolFailed = true

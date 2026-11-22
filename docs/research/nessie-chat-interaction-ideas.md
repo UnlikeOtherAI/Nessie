@@ -1,5 +1,39 @@
 # More interactive chat with fewer model turns
 
+These proposals use revision `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9` as their baseline. The migration gives interactive cards a white surface. In a form, a selection or checkbox can reveal a follow-up input. On submission, Nessie ignores fields hidden by the final selection. People can expand details already on a card without asking the agent another question. See [the migration inventory](nessie-chat-a2ui.md#migration-status) for the rendering boundary.
+
+## What it costs to reopen a settled card
+
+The model-facing definition of `card_post` takes 1,034 tokens, down from 1,918 at the source-audit revision. Posting a two-option question with `choice.v1` takes 31 argument tokens, compared with 82 for the expanded form. These measurements on Maxis use `o200k_base` on compact JSON for the function definition and tool arguments respectively. They exclude provider wrappers and billing.
+
+On Maxis, a deterministic worker replay counted the text sent back as history after each of ten cards. Keeping a compact decision and message reference for eligible settled cards reduced cumulative history from **8,195 to 6,501 tokens (20.7%)**, or 30,283 to 17,210 characters. The replay checked the decision, submitted values, refusals, execution outcomes and secret receipts. The original message text remained available for an authorised detail read. [Replay harness at the measured revision](https://github.com/UnlikeOtherAI/Nessie/blob/965be06e30fdefdf722081671ace984fd82966ee/worker/test-harness/settled-card-history.mjs)
+
+| Text counted with `gpt-tokenizer@3.4.0/cl100k_base` | Full history | Compact history |
+| --- | ---: | ---: |
+| Ten successive histories, summed | 8,195 tokens | 6,501 tokens |
+| One subsequent question that needs the rationale from the first card | 1,468 tokens | 2,445 tokens |
+| Ten histories plus that question, including the history tool description on every request | 12,149 tokens | 11,946 tokens |
+
+The follow-up cost **977 extra tokens** because it needed a detail read and a second request with the evidence. With the tool description included throughout, the net saving for this sequence was **203 tokens (1.7%)**. The harness checked that the reopened text contained the rationale. It did not call a model or measure answer quality, provider overhead, other tools, system prompts, caching, latency or billing.
+
+## Other workflows
+
+The public conversation guide describes the controls in the implementation. The measurements above are from the worker replay. The source evidence below establishes the paths through the code. Signed-in browser and agent acceptance are separate checks.
+
+| Workflow | Implemented behaviour and source |
+| --- | --- |
+| Find an unanswered card | The channel and reply composers look up the oldest card this viewer can answer. The person can fill it in above the composer or jump to the message. [Waiting prompt](https://github.com/UnlikeOtherAI/Nessie/blob/dde3a97d6d34e66609f845f8507a702dccaa8ad2/admin/src/components/features/channels/WaitingOnYou.tsx) |
+| Compare tickets | Sort, filter and shortlist on the client. Saving a priority checks write access and the ticket revision. Sharing the shortlist or asking about a priority posts a message. [Ticket list](https://github.com/UnlikeOtherAI/Nessie/blob/391efd5e1d8f30e0381cd1717f191ba5ae278721/admin/src/components/features/channels/TaskListPresentation.tsx) |
+| Compare research plans | The working plan, one-section study and alternative date range each retain local edits. Start submits the selected settings and chapters. Asking for another approach sends a planner message. [Plan comparison](https://github.com/UnlikeOtherAI/Nessie/blob/be31fe88f9dc7922f97f088f063cd2bde0f2bf19/admin/src/components/features/deep-water/BriefPlanComparison.tsx) |
+| Open a record | A document, hosted mailbox or CRM list opens a viewer-scoped detail over chat. Closing it preserves the list page. [Record list](https://github.com/UnlikeOtherAI/Nessie/blob/e3523a6f2fedea806d6c3b663f3ea4a14719f4b7/admin/src/components/features/channels/ReferenceListPresentation.tsx) |
+| Ask about evidence | A web search result or up to seven consecutive plotted periods can accompany a question. Submitting posts it to the reply thread. The worker checks the selected evidence is still readable before citing the result URL or chart message. [Selection contract](https://github.com/UnlikeOtherAI/Nessie/blob/3fcb6a37720ec88b63579a913750dc55bd6936a9/packages/schemas/src/message-investigation.ts) · [Worker evidence check](https://github.com/UnlikeOtherAI/Nessie/blob/3fcb6a37720ec88b63579a913750dc55bd6936a9/worker/src/run/execute/investigation-note.ts) |
+| Preview a card | An in-flight post can show a read-only title and excerpt. The posted card exposes the viewer's authorised actions. Its status can link to the originating run's thought process in that conversation. [Preview](https://github.com/UnlikeOtherAI/Nessie/blob/cef3001d51e10580168d1850fbba85018935b382/admin/src/components/features/channels/InFlightCard.tsx) · [Posted status](https://github.com/UnlikeOtherAI/Nessie/blob/cef3001d51e10580168d1850fbba85018935b382/admin/src/components/features/channels/AgentCardMessage.tsx) |
+| Display an external result | An integrated agent can supply a text reply with a bounded, display-only Basic surface. The supported component types are Column, Row, Card, Text and Divider. [External result contract](../external-tool-integration.md) |
+
+## Original proposals and acceptance criteria
+
+The proposals below predate implementation. Their success criteria remain targets unless accompanied by a measurement.
+
 Start with a ticket someone needs to triage. Let them change an allowed field, inspect evidence, or ask why the ticket matters, all from its existing chat message. Those three gestures need different execution paths. The client can expand evidence it already has. The API can validate and apply a field change. The agent is useful for the open question.
 
 **Appearance.** Use the A2UI renderer's typography, spacing, corners, control shapes and layout defaults. Apply a white surface at the card boundary with legible dark text. On a white conversation background, use a subtle border for separation. Keep focus, disabled, error and selected states distinct inside that surface. Apply the theme once in the renderer so the model spends zero tokens specifying colours. For the first pilot, carry the white-card preference into dark chat and check contrast there with the surrounding transcript.
@@ -24,8 +58,8 @@ For the pilot, replay the same tasks against today's UI and the prototype with t
 2. **Show follow-up fields only when needed.** For “Meet online / In person”, choosing “In person” reveals the room field immediately. Derive visibility and validation from the same small rule. Exclude a hidden field's stale value on submission. The entire form still takes one submission.
 3. **Give record lists a common presentation.** A tool returning documents, emails or CRM records can emit a scoped list reference. The server re-reads the rows for the viewer. Open an item over chat and return to the same position. Counts and titles must respect the viewer's access.
 4. **Render a stable preview while an agent prepares a complex card.** Show a skeleton and validated display-only sections as they become available. Enable actions only after the durable card is posted. Test time to readable content and recovery from an interrupted stream.
-5. **Let external agents target the same catalogue.** Translate a supported external surface into approved Nessie components. Preserve the historic integration cards' product labels, timeline roles and Deep Water action. Test unsupported components on an older client against the existing text twin.
+5. **Let external agents target the same catalogue.** Translate a supported external surface into approved Nessie components. Preserve the integration cards' product labels and timeline roles. Omit the retired Deep Water launcher action. Test unsupported components on an older client against the existing text twin.
 
-Fable also suggested explanatory text under each choice. The existing schema already supports this as `option.description`; use it to tell people what a choice will do. Tables and charts already have dashboard renderers. A comparison block can reuse those views. [Choice schema](../../packages/schemas/src/agent-card-choice.ts) · [Dashboard widgets](../../admin/src/components/features/dashboards/DashboardWidgetCard.tsx)
+Fable also suggested explanatory text under each choice. The existing schema already supports this as `option.description`; use it to tell people what a choice will do. Tables and charts already have dashboard renderers. A comparison block can reuse those views. [Choice schema](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/packages/schemas/src/agent-card-choice.ts) · [Dashboard widgets](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/admin/src/components/features/dashboards/DashboardWidgetCard.tsx)
 
-[Current display inventory](nessie-chat-a2ui.md) · [Worker context projection](../../worker/src/run/message-cards.ts) · [Current card response path](../../api/src/services/agent-card-response.ts) · [A2UI catalogue and binding contract](https://a2ui.org/concepts/catalogs/)
+[Source inventory](nessie-chat-a2ui.md) · [Worker context projection](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/worker/src/run/message-cards.ts) · [Baseline card response path](https://github.com/UnlikeOtherAI/Nessie/blob/1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9/api/src/services/agent-card-response.ts) · [A2UI catalogue and binding contract](https://a2ui.org/concepts/catalogs/)

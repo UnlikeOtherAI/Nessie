@@ -14,7 +14,6 @@ const THREAD = '40000000-0000-4000-8000-000000000002'
 const DM_CHANNEL = '40000000-0000-4000-8000-000000000003'
 const DM_THREAD = '40000000-0000-4000-8000-000000000004'
 const REPLY_ROOT = '60000000-0000-4000-8000-000000000099'
-const OLD_CARD_ROOT = '60000000-0000-4000-8000-000000000097'
 const DRAFT = '50000000-0000-4000-8000-000000000001'
 const RUNNING = '50000000-0000-4000-8000-000000000006'
 
@@ -54,44 +53,6 @@ export const walkInbox = async (page) => {
   await page.getByTestId('research-brief-replying').waitFor()
   assert.deepEqual((await created(page)).body.origin, {
     channelId: DM_CHANNEL, kind: 'thread', rootMessageId: REPLY_ROOT, threadId: DM_THREAD,
-  })
-}
-
-/**
- * An older card on a screen with no brief host hands its question to its own
- * conversation in router state: the reply thread opens with the question in a
- * new brief, the state is dropped from that entry at once, so Back and
- * Forward return to the conversation — never to a half-filled form — and the
- * brief comes back under the card's reply thread.
- */
-export const walkHandedQuestion = async (page, snap) => {
-  const target = `/channels/${DM_CHANNEL}/threads/${DM_THREAD}/replies/${OLD_CARD_ROOT}`
-  const runAgain = () => page.getByTestId('older-card').getByRole('button', { name: 'Run again' }).click()
-  await runAgain()
-  const form = page.getByTestId('research-brief-new')
-  assert.equal(await form.getByRole('textbox').first().inputValue(), 'Heat pump grants for landlords')
-  await page.waitForFunction((path) => {
-    const here = window.__research.location()
-    return here.pathname === path && here.state === null
-  }, target)
-  await snap(page, '20-handed-question.png')
-
-  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).first().click()
-  await form.waitFor({ state: 'detached' })
-  await page.evaluate(() => window.__research.go(-1))
-  await page.getByTestId('research-elsewhere').waitFor()
-  await page.evaluate(() => window.__research.go(1))
-  await page.getByTestId('research-thread').waitFor()
-  await page.evaluate(() => new Promise((done) => setTimeout(done, 400)))
-  assert.equal(await page.getByTestId('research-brief-new').count(), 0, 'Forward does not reopen the handed question')
-
-  await page.evaluate(() => window.__research.go(-1))
-  await page.getByTestId('research-elsewhere').waitFor()
-  await runAgain()
-  await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
-  await page.getByTestId('research-brief-replying').waitFor()
-  assert.deepEqual((await created(page)).body.origin, {
-    channelId: DM_CHANNEL, kind: 'thread', rootMessageId: OLD_CARD_ROOT, threadId: DM_THREAD,
   })
 }
 

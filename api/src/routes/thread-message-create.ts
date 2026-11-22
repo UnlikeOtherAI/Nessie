@@ -1,3 +1,4 @@
+import { admitInvestigation, InvestigationRefused } from './message-investigation.js'
 import { admitWireframeMessageContext } from './wireframe-message-context.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -6,6 +7,7 @@ import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runt
 import {
   CHAT_MESSAGE_MAX_CHARS,
   detectSecrets,
+  readInvestigation,
   isAdminActor,
   parseAgentId,
   parseUserId,
@@ -176,6 +178,18 @@ export const registerCreateThreadMessageRoute = (
         ? headerKey.trim().slice(0, 200)
         : undefined)
 
+    if (body.investigation && (!body.content?.trim() || body.content.length > 1000
+      || body.alsoSendToChannel || body.attachmentIds?.length || body.wireframeContext || body.explicitGoalIntent
+      || body.requiresConfirmation || actorContext.actor.actorType !== 'user')) {
+      sendApiError(reply, 400, 'INVALID_INVESTIGATION', 'Ask a question about one item in its reply thread.')
+      return reply
+    }
+    const selection = body.investigation
+    const admitEvidence = selection ? () => admitInvestigation(deps, actorContext, {
+      selection, channelId: thread.channel.id, threadId: thread.id,
+      rootMessageId: body.rootMessageId, requestId: request.id,
+    }, reply) : undefined
+
     let result
     try {
       result = await createThreadMessage(prisma, {
@@ -186,6 +200,7 @@ export const registerCreateThreadMessageRoute = (
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+      ...(admitEvidence ? { admitInvestigation: admitEvidence } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
@@ -209,6 +224,7 @@ export const registerCreateThreadMessageRoute = (
       embedding: messageEmbeddingForSender(sharedModelClient, actorContext),
       })
     } catch (error) {
+      if (error instanceof InvestigationRefused) return reply
       if (error instanceof ChannelPostForbiddenError) {
         sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
         return reply
@@ -240,6 +256,10 @@ export const registerCreateThreadMessageRoute = (
         return reply
       }
       const originalMetadata = result.message.metadata
+      if (JSON.stringify(readInvestigation(originalMetadata)?.selection) !== JSON.stringify(body.investigation)) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send refers to different evidence.')
+        return reply
+      }
       const originalKelpieDevice = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata) ? originalMetadata.kelpieDeviceId : undefined
       const originalBrowserClient = typeof originalMetadata === 'object' && originalMetadata !== null

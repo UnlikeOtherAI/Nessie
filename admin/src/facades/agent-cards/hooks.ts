@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { AgentCardPresenter, AgentCardRespondResult } from '@nessie/schemas'
@@ -6,14 +7,43 @@ import { threadKeys } from '../threads/keys'
 import { agentCardKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
+export type WaitingCardRef = { cardId: string; messageId: string; rootMessageId: string | null }
+
+export const useWaitingCard = (
+  channelId: string, threadId: string, rootMessageId?: string, userId?: string, teamId?: string | null,
+) => {
+  const api = useApiClient()
+  const params = new URLSearchParams({ channelId })
+  if (rootMessageId) params.set('rootMessageId', rootMessageId)
+  return useQuery<{ card: WaitingCardRef | null }>({
+    enabled: Boolean(userId && teamId),
+    placeholderData: undefined,
+    queryKey: agentCardKeys.waiting(threadId, channelId, rootMessageId, userId, teamId),
+    queryFn: () => api.get(`/api/threads/${threadId}/waiting-card?${params}`),
+    // Recover from missed close events and time-based expiry in an open tab.
+    refetchInterval: query => query.state.data?.card ? 30_000 : false,
+    refetchOnReconnect: 'always',
+    refetchOnWindowFocus: 'always',
+  })
+}
+
 /** The card id is opaque; the server resolves every viewer-scoped fact. */
 export const useAgentCard = (cardId: string | undefined) => {
   const apiClient = useApiClient()
 
-  return useQuery<AgentCardPresenter>({
+  return useQuery<AgentCardPresenter | null>({
     enabled: Boolean(cardId),
     placeholderData: undefined,
-    queryFn: () => apiClient.get(`/api/agent-cards/${cardId}`),
+    retry: false,
+    queryFn: async () => {
+      try {
+        return await apiClient.get<AgentCardPresenter>(`/api/agent-cards/${cardId}`)
+      } catch (error) {
+        // A denial replaces the cached presenter for every mounted reader.
+        if (error instanceof ApiClientError && [401, 403, 404, 410].includes(error.status)) return null
+        throw error
+      }
+    },
     queryKey: agentCardKeys.card(cardId),
     refetchInterval: (query) => query.state.data?.portrait?.outcome === 'pending' ? 3_000 : false,
   })
@@ -77,6 +107,7 @@ export const useRespondToAgentCard = () => {
     // refreshing only on success left a resolved card looking pressable.
     onSettled: (_result, _error, input) => {
       void queryClient.invalidateQueries({ queryKey: agentCardKeys.card(input.cardId) })
+      void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(input.threadId) })
       // An answer wrote a real reply, so the feed and the reply panel refresh
       // through the path they already use for any other message. (A review
       // card's press writes none; the refresh is merely redundant there.)
