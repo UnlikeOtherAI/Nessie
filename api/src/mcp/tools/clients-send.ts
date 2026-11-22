@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { CommsEmailStartInputSchema, SmsConversationStartInputSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { listClientsChannels } from '../../services/comms/channels.js'
+import { listClientsChannelDetails } from '../../services/comms/channels.js'
 import { prepareCommsEmailDraft } from '../../services/comms/email-draft.js'
 import { startHumanEmailConversation } from '../../services/comms/email-start.js'
 import { sendHumanCommsReply } from '../../services/comms/reply.js'
@@ -57,7 +57,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
   {
     description:
       'List the team’s Clients channels — email accounts, SMS numbers, Facebook and Instagram pages, website '
-      + 'chats — and this account’s role on each (`responder` or `manager` can send). Use an email or SMS '
+      + 'chats — with sync health, reply status, permissions and your role on each. Use an email or SMS '
       + 'channel id with nessie_clients_email_start or nessie_clients_sms_start.',
     effect: 'read',
     inputSchema: {},
@@ -65,7 +65,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_channel_list',
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
-      return listClientsChannels(context.prisma, context.actorContext)
+      return listClientsChannelDetails(context.prisma, context.actorContext)
     },
   },
   {

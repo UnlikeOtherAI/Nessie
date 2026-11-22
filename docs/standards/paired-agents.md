@@ -386,6 +386,11 @@ conversation note, claim and update routes and tools share
   `nessie_clients_channel_agent_remove` (`clients_write`) takes it off; and
   `nessie_agent_clients_channels_list` (`clients_read`) lists the channels one
   agent is on. Only the channel's manager may read or change its agents.
+- Clients channel tools read sync health and permissions with `clients_read`.
+  `clients_write` covers email enrollment, sync, access changes, handover and
+  lifecycle switches within the user's current channel authority. Provider
+  consent and mailbox passwords stay with the person.
+  [Channel management](clients-mailbox-enrollment.md#mcp), [Meta and channel agents](clients-meta-channels.md#mcp), [mailbox sign-in](connected-mailboxes.md#mcp).
 - `nessie_clients_outbox_tracking_get` reads the team switch with `clients_read`.
   `nessie_clients_outbox_tracking_set` needs `clients_write` and team management access. Turning
   it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`

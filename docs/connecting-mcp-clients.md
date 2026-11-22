@@ -120,6 +120,13 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Clients channels:** Start with `nessie_clients_channel_list` or
+  `nessie_clients_channel_get` to check sync, reply status and permissions.
+  A connected program can add a connected mailbox, sync channels you manage,
+  and configure access, monitors and agents. For Meta and personal mailbox
+  sign-in, open the consent address the program gives you. Enter an IMAP or
+  SMTP password in the secure email form.
+  [Channel management](standards/clients-mailbox-enrollment.md#mcp), [Meta and channel agents](standards/clients-meta-channels.md#mcp), [mailbox sign-in](standards/connected-mailboxes.md#mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
