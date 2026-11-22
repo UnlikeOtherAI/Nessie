@@ -13,15 +13,17 @@ import { TabBar } from '../../../primitives/TabBar'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { DeleteTemplateDialog } from './CampaignDialogs'
+import type { ChosenDesign } from './designs/DesignStorePane'
+import { DesignThumbnail } from './designs/DesignThumbnail'
+import { NEWSLETTER_DESIGN_COUNT } from './designs/registry'
 import { EmailThumbnail } from './email/EmailThumbnail'
 import { EmailWireframe } from './email/EmailWireframe'
 import type { NewsletterLayout } from './email/layouts'
-import type { NewsletterPreset } from './email/presets'
 
 export const BLANK = 'blank'
 export const PAST = 'past'
 export const layoutKey = (id: string) => `layout:${id}`
-export const presetKey = (id: string) => `preset:${id}`
+export const designKey = (id: string) => `design:${id}`
 export const templateKey = (id: string) => `template:${id}`
 
 /** One starting point, drawn small: a label over a hidden radio, so the card is what a person presses. */
@@ -56,14 +58,17 @@ type Tab = 'designs' | 'layouts' | 'past' | 'saved'
 
 export type StartingPointsProps = {
   chosen: string
+  /** The design somebody chose in the store, if any. */
+  design: ChosenDesign | null
   layouts: readonly NewsletterLayout[]
+  /** Opens the design store, a step of the dialog this sits in. */
+  onBrowse: () => void
   onChoose: (value: string) => void
   onPastId: (id: string) => void
   /** The chosen past campaign as it was sent, to draw it. */
   past: { content: NewsletterEmailDocument; sent: NewsletterSendContext | null } | null
   pastCampaigns: readonly NewsletterCampaignSummary[]
   pastId: string
-  presets: readonly NewsletterPreset[]
   templates: { failed: boolean; onRetry: () => void; saved: readonly NewsletterTemplate[] }
 }
 
@@ -76,12 +81,12 @@ export type StartingPointsProps = {
  * template can be deleted here, after it asks.
  */
 export const StartingPoints = ({
-  chosen, layouts, onChoose, onPastId, past, pastCampaigns, pastId, presets, templates,
+  chosen, design, layouts, onBrowse, onChoose, onPastId, past, pastCampaigns, pastId, templates,
 }: StartingPointsProps) => {
   const { t } = useTranslation('commsNewsletter')
   const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null)
   // The tab the current choice is on, so a person reopening the choice sees it.
-  const [tab, setTab] = useState<Tab>(() => (chosen.startsWith('preset:') ? 'designs'
+  const [tab, setTab] = useState<Tab>(() => (chosen.startsWith('design:') ? 'designs'
     : chosen.startsWith('template:') ? 'saved' : chosen === PAST ? 'past' : 'layouts'))
   // A phone gets the short names, so the four stay a strip a thumb can reach.
   const tabs: Array<{ compactLabel?: string; count?: number; label: string; value: Tab }> = [
@@ -114,11 +119,18 @@ export const StartingPoints = ({
             ))}
           </Grid>
         ) : shown === 'designs' ? (
-          <Grid>
-            {presets.map((preset) => card(
-              presetKey(preset.id), preset.name, <EmailThumbnail document={preset.content} />,
-            ))}
-          </Grid>
+          <div className="grid gap-3">
+            <p className="text-sm text-[color:var(--tx2)]">{t('designs.lead')}</p>
+            {design ? (
+              <div className="flex flex-wrap items-center gap-3">
+                {card(designKey(design.design.id), design.name,
+                  <DesignThumbnail document={design.email.document} width={150} />)}
+              </div>
+            ) : null}
+            <button className="admin-button admin-button-secondary justify-self-start" onClick={onBrowse} type="button">
+              {design ? t('designs.browseAgain') : t('designs.browse', { count: NEWSLETTER_DESIGN_COUNT })}
+            </button>
+          </div>
         ) : shown === 'saved' ? (
           <>
             <Grid>

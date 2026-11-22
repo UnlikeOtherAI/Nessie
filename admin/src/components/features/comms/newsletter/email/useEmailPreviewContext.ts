@@ -31,6 +31,8 @@ export const useEmailPreviewContext = (input: {
   pictureUrl?: (pictureId: string) => string | null
   previewText: string
   sent?: NewsletterSendContext | null
+  /** Drawn at a card's size: Nessie's stock pictures come as their small copies. */
+  small?: boolean
   subject: string
 }): NewsletterRenderContext => {
   const { i18n } = useTranslation()
@@ -38,7 +40,7 @@ export const useEmailPreviewContext = (input: {
   const settings = useNewsletterSettings(!sent)
   const team = useNewsletterTeam(!sent)
   const language = UiLanguageSchema.safeParse(i18n.language)
-  const { pictureUrl, previewText, subject } = input
+  const { pictureUrl, previewText, small, subject } = input
   return useMemo(() => newsletterPreviewContext({
     // Nessie's own pictures, icons and fonts are files of the admin itself.
     assetOrigin: window.location.origin,
@@ -49,8 +51,9 @@ export const useEmailPreviewContext = (input: {
     pictureUrl: sent ? (id) => sent.pictures[id] ?? null : pictureUrl ?? (() => null),
     postalAddress: sent?.postalAddress ?? settings.data?.postalAddress ?? '',
     previewText,
+    smallStockPictures: small === true,
     subject,
     teamName: sent?.teamName ?? team.name,
-  }), [language.data, language.success, pictureUrl, previewText, sent, settings.data?.postalAddress, subject,
+  }), [language.data, language.success, pictureUrl, previewText, sent, settings.data?.postalAddress, small, subject,
     team.logoUrl, team.name])
 }

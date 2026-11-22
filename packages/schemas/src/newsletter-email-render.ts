@@ -423,7 +423,7 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
 /** A preview's context: nothing counted, nothing unsubscribed, links as they were written. */
 export const newsletterPreviewContext = (
   input: Pick<NewsletterRenderContext, 'assetOrigin' | 'fontStylesheet' | 'language' | 'logoUrl' | 'missingPictureUrl'
-    | 'pictureUrl' | 'postalAddress' | 'previewText' | 'subject' | 'teamName'>,
+    | 'pictureUrl' | 'postalAddress' | 'previewText' | 'smallStockPictures' | 'subject' | 'teamName'>,
 ): NewsletterRenderContext => ({
   ...input,
   openPixelUrl: null,
