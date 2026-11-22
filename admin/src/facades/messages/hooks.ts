@@ -59,6 +59,7 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 
 /** Extra routing fields for posting a reply into a message thread (#233). */
 export interface SendMessageThreadExtras {
+  ticketReference?: import('@nessie/schemas').TicketReferenceIntent
   investigation?: import('@nessie/schemas').InvestigationSelection
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string

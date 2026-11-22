@@ -129,7 +129,7 @@ export const registerTaskRoutes = (
   const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
     projectTaskForViewer(prisma, task, taskViewerOf(actorContext, deps.personDisplays))
 
-  registerTaskPriorityRoute(app, deps, announce)
+  registerTaskPriorityRoute(app, deps)
 
   app.get('/api/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
