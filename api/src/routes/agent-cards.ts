@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { registerChatCatalogRoutes } from './chat-catalogs.js'
 import { findWaitingCard } from '../services/agent-card-waiting.js'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { sendEmailMediaError } from '../services/email-media.js'
 import type { FastifyInstance } from "fastify";
 import type { CredentialStore } from "@nessie/dashboard";
-import { AgentCardRespondBodySchema, chatCatalogDefinition } from "@nessie/schemas";
+import { AgentCardRespondBodySchema } from "@nessie/schemas";
 import { selectedTeamIdOf } from "@nessie/db";
 
 import { createApiResponse, parseInput, sendApiError } from "../lib/api.js";
@@ -38,10 +39,7 @@ export const registerAgentCardRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps;
 
-  app.get("/api/agent-cards/catalog", async (request, reply) => {
-    if (!requireActorContext(request, reply)) return reply;
-    return reply.send(chatCatalogDefinition);
-  });
+  registerChatCatalogRoutes(app, requireActorContext)
 
   app.get('/api/threads/:threadId/waiting-card', async (request, reply) => {
     const actor = requireActorContext(request, reply)

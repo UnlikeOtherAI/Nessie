@@ -109,13 +109,14 @@ export function AgentCardBlocks(props: {
   const instance = useId()
   const { blocks, disabled, settled, values, ownAnswers, providedSecretKeys, quickChoiceKey, host } = props
   const graph = createAgentCardSurface(host ? 'agent-card/' + host.cardId : 'card-preview/' + instance,
-    { blocks, visibleBlocks: props.visibleBlocks, disabled, settled, values, ownAnswers, providedSecretKeys, quickChoiceKey },
+    { blocks, visibleBlocks: props.visibleBlocks, disabled, settled, values, ownAnswers,
+      providedSecretKeys, quickChoiceKey },
     { provided: t('child.agentCard.secretProvided'), notProvided: t('child.agentCard.secretNotProvided') }, host?.frame)
 
   function render(id: string): ReactNode {
     const node = graph.nodes.get(id)
     if (!node) return null
-    const appearance = node['@metadata']?.extensions.nessie
+    const appearance = node['@metadata']?.extensions.nessie_appearance
     switch (node.component) {
       case 'Card': return <ChatCardShell className="agent-card-message" testId="agent-card">{render(node.child)}</ChatCardShell>
       case 'Column':
@@ -155,7 +156,8 @@ export function AgentCardBlocks(props: {
             : <a className="agent-card-link" href={href} target="_blank" rel="noopener noreferrer"
                 onClick={event => event.stopPropagation()}>{render(node.child)}</a>
         }
-        return <button className={appearance?.className} data-testid={appearance?.testId} disabled={appearance?.disabled}
+        return <button className={appearance?.className} data-testid={appearance?.testId}
+          disabled={appearance?.disabled}
           type="button" onClick={event => {
             event.stopPropagation()
             const command = readCardAction(graph, cardActionEvent(graph, node))
@@ -183,7 +185,8 @@ export function AgentCardBlocks(props: {
             ownAnswer: model.ownAnswers[field.key] ?? '' }} quick={!!appearance?.choice?.quickAnswer} disabled={disabled}
             onChange={next => change(next, false)} onQuickAnswer={next => change(next, true)} />
         }
-        return <AgentCardInput graph={graph} node={node} error={props.fieldErrors?.[fieldKey(node)]} onChange={props.onValueChange} />
+        return <AgentCardInput graph={graph} node={node} error={props.fieldErrors?.[fieldKey(node)]}
+          onChange={props.onValueChange} />
       }
     }
   }

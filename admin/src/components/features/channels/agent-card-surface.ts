@@ -1,4 +1,4 @@
-import type { PresentedAgentCardBlock } from '@nessie/schemas'
+import { AGENT_CARD_CATALOG_ID, BASIC_CATALOG_ID, type PresentedAgentCardBlock } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
 
 export type AgentCardFieldValue = string | number | boolean | string[]
@@ -71,7 +71,7 @@ type Component =
 export type CardNode = Component & {
   id: string
   '@catalogId'?: string
-  '@metadata'?: { extensions: { nessie: Appearance } }
+  '@metadata'?: { extensions: { nessie_appearance: Appearance } }
 }
 
 type CardState = {
@@ -85,7 +85,6 @@ type CardState = {
   quickChoiceKey: string | null
 }
 
-const BASIC = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'
 const basicComponents = new Set(['Column', 'Row', 'Card', 'List', 'Text', 'Button', 'TextField', 'ChoicePicker',
   'DateTimeInput', 'CheckBox'])
 const action = (name: Command, key: string): Action => ({ event: { name, context: { key } } })
@@ -103,7 +102,7 @@ export function choiceAnswerText(block: Block<'choice'>, answer: ReturnType<type
 }
 
 export function pickerChoice(node: CardNode & Picker): Block<'choice'> | undefined {
-  const choice = node['@metadata']?.extensions.nessie.choice
+  const choice = node['@metadata']?.extensions.nessie_appearance.choice
   if (!choice) return
   return {
     type: 'choice', key: fieldKey(node), label: node.label,
@@ -131,8 +130,8 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     fields: Object.create(null), ownAnswers: Object.create(null),
   }
   function add(id: string, node: Component, appearance?: Appearance) {
-    components.push({ id, ...node, ...(basicComponents.has(node.component) ? { '@catalogId': BASIC } : {}),
-      ...(appearance ? { '@metadata': { extensions: { nessie: appearance } } } : {}) })
+    components.push({ id, ...node, ...(basicComponents.has(node.component) ? { '@catalogId': BASIC_CATALOG_ID } : {}),
+      ...(appearance ? { '@metadata': { extensions: { nessie_appearance: appearance } } } : {}) })
     return id
   }
   function text(id: string, value: string, appearance?: Appearance) {
@@ -142,8 +141,8 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     return add(id, { component, children }, appearance)
   }
   function recorded(id: string, label: string, value: string, choice = false) {
-    const children = [text(id + '-label', label)]
-    if (value || !choice) children.push(text(id + '-value', value))
+    const children = [text('label_' + id, label)]
+    if (value || !choice) children.push(text('value_' + id, value))
     return group(id, choice ? 'Column' : 'Row', children,
       { className: choice ? 'agent-card-choice-answer' : 'agent-card-value-row' })
   }
@@ -151,24 +150,24 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     switch (block.type) {
       case 'text': return add(id, { component: 'Markdown', markdown: block.markdown }, { className: 'agent-card-text' })
       case 'fields': return group(id, 'List', block.items.map((item, index) => {
-        const row = id + '-' + index
-        return group(row, 'Row', [text(row + '-label', item.label, { tag: 'dt' }),
-          text(row + '-value', item.value, { tag: 'dd' })], { className: 'contents' })
+        const row = id + '_' + index
+        return group(row, 'Row', [text('label_' + row, item.label, { tag: 'dt' }),
+          text('value_' + row, item.value, { tag: 'dd' })], { className: 'contents' })
       }), { tag: 'dl', className: 'agent-card-fields' })
       case 'chips': {
-        const children = block.label ? [text(id + '-label', block.label, { className: 'agent-card-chips-label' })] : []
-        children.push(group(id + '-items', 'Row', block.items.map((item, i) =>
-          text(id + '-' + i, item, { tag: 'li' })), { tag: 'ul' }))
+        const children = block.label ? [text('label_' + id, block.label, { className: 'agent-card-chips-label' })] : []
+        children.push(group(id + '_items', 'Row', block.items.map((item, i) =>
+          text(id + '_' + i, item, { tag: 'li' })), { tag: 'ul' }))
         return group(id, 'Column', children, { className: 'agent-card-chips' })
       }
       case 'details': return add(id, { component: 'Disclosure', summary: block.summary,
-        child: group(id + '-body', 'Column', block.blocks.map((child, i) => compile(child, id + '-' + i)),
+        child: group(id + '_body', 'Column', block.blocks.map((child, i) => compile(child, id + '_' + i)),
           { className: 'agent-card-details-body' }) })
       case 'image': return add(id, { component: 'AttachmentImage', attachmentId: block.attachmentId,
         alt: block.alt, caption: block.caption })
       case 'link': {
         if (!isCardLink(block.href)) return text(id, block.label)
-        return add(id, { component: 'Button', child: text(id + '-label', block.label),
+        return add(id, { component: 'Button', child: text('label_' + id, block.label),
           action: action('openLink', block.href), variant: 'borderless' })
       }
       case 'diagram': return add(id, { component: 'TeamDiagram', diagram: block })
@@ -220,7 +219,7 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
   }
   const body = group(frame ? 'blocks' : 'root', 'Column',
     state.blocks.flatMap((block, i) => state.visibleBlocks && !state.visibleBlocks.has(block)
-      ? [] : [compile(block, 'key' in block ? 'field-' + block.key : 'block-' + i)]),
+      ? [] : [compile(block, 'key' in block ? 'field_' + block.key : 'block_' + i)]),
     { className: 'agent-card-blocks' })
   if (frame) {
     const content: string[] = []
@@ -228,7 +227,7 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     const header = frame.brand ? [add('brand', { component: 'ServiceMark' })] : []
     const title = [text('title', frame.title, { tag: 'h3', className: 'agent-card-title' })]
     if (frame.status) title.push(text('status', frame.status.label, { tone: frame.status.tone }))
-    const heading = [group('title-row', 'Row', title, { className: 'agent-card-title-row' })]
+    const heading = [group('title_row', 'Row', title, { className: 'agent-card-title-row' })]
     if (frame.subtitle) heading.push(text('subtitle', frame.subtitle, { tag: 'p', className: 'agent-card-subtitle' }))
     header.push(group('heading', 'Column', heading, { className: 'min-w-0 flex-1' }))
     content.push(group('header', 'Row', header, { tag: 'header', className: 'agent-card-header' }),
@@ -236,8 +235,8 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     if (frame.signIn) content.push(add('login', { component: 'BrowserSignIn' }))
     if (frame.error) content.push(add('error', { component: 'SubmissionError' }))
     const footer = frame.buttons.map(button => {
-      const id = button.command + '-' + button.key
-      return add(id, { component: 'Button', child: text(id + '-label', button.label), action: action(button.command, button.key),
+      const id = button.command + '_' + button.key
+      return add(id, { component: 'Button', child: text('label_' + id, button.label), action: action(button.command, button.key),
         variant: button.style === 'primary' ? 'primary' : 'default' }, { disabled: button.disabled,
         className: actionClass(button.style, frame.portrait), testId: button.command === 'openComputer'
           ? 'agent-card-open-computer' : 'agent-card-action-' + button.key })
@@ -249,7 +248,7 @@ export function createAgentCardSurface(surfaceId: string, state: CardState,
     add('root', { component: 'Card', child: group('content', 'Column', content) })
   }
   return {
-    surface: { version: '1.0' as const, createSurface: { surfaceId, catalogId: 'nessie.works:agentCard/v1',
+    surface: { version: '1.0' as const, createSurface: { surfaceId, catalogId: AGENT_CARD_CATALOG_ID,
       sendDataModel: false as const, components, dataModel } },
     nodes: new Map(components.map(node => [node.id, node])),
   }

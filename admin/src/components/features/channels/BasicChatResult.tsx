@@ -26,13 +26,16 @@ export function BasicChatResult({ surface, statusTone }: { surface: ResultSurfac
         return <span key={id} className={node.variant === 'caption' ? 'break-words text-xs' : 'break-words text-sm'}>{value}</span>
       }
       case 'Button': {
-        const href = node.action.functionCall.args.url
         const className = node.variant === 'primary'
           ? 'rounded-md bg-[var(--accent)] px-3 py-2 font-semibold text-[var(--on-accent)]'
           : 'rounded-md border border-[var(--sep)] px-3 py-2 font-semibold text-[var(--tx2)]'
-        return href.startsWith('/')
-          ? <ChannelButton key={id} className={className} href={href}>{render(node.child)}</ChannelButton>
-          : <a key={id} className={className} href={href} rel="noopener noreferrer" target="_blank">{render(node.child)}</a>
+        return 'event' in node.action
+          ? <ChannelButton key={id} className={className} href={node.action.event.context.path}>
+            {render(node.child)}
+          </ChannelButton>
+          : <a key={id} className={className} href={node.action.functionCall.args.url} rel="noopener noreferrer" target="_blank">
+            {render(node.child)}
+          </a>
       }
     }
   }

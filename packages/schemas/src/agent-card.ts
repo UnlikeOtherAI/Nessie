@@ -446,7 +446,7 @@ export type CardPostToolOutput = z.infer<typeof CardPostToolOutputSchema>
  * human label, because an instance id is not the viewer's business and the
  * client only needs to know the field is a secret.
  */
-const PresentedSecretBlockSchema = z
+export const PresentedSecretBlockSchema = z
   .object({
     type: z.literal('secret'),
     key: AgentCardKeySchema,

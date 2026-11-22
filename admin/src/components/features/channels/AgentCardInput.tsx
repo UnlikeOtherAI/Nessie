@@ -16,7 +16,7 @@ export function AgentCardInput({ graph, node, error, onChange }: {
   const path = node.value['@path']
   const key = fieldKey(node)
   const value = graph.surface.createSurface.dataModel.fields[key]
-  const appearance = node['@metadata']?.extensions.nessie
+  const appearance = node['@metadata']?.extensions.nessie_appearance
   const disabled = Boolean(appearance?.disabled)
   const label = <span>{node.label}{appearance?.required ? ' *' : ''}</span>
   const common = {

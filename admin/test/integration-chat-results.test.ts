@@ -19,7 +19,7 @@ test('flat result fields, labels and reviewed actions are composed from Basic no
   }, 'result0', 'DeepSignal', 'Completed')
   assert.equal(surface.createSurface.catalogId, BASIC_CATALOG_ID)
   assert.deepEqual(surface.createSurface.components.filter(node => node.component === 'Button').map(node =>
-    node.action.functionCall.args.url), ['https://example.com/report'])
+    'functionCall' in node.action && node.action.functionCall.args.url), ['https://example.com/report'])
   const html = renderToStaticMarkup(createElement(BasicChatResult, { surface }))
   for (const text of ['DeepSignal', 'Completed', 'Risk report', 'Ready', 'Signals', 'Three', 'Read report', 'Unavailable']) {
     assert.ok(html.includes(text), text)

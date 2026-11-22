@@ -1,5 +1,7 @@
 import { BASIC_CATALOG_ID, readIntegrationUiCards } from './basic-chat-surface.js'
 import { z } from 'zod'
+import { CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
+export { AGENT_CARD_CATALOG_ID, CHAT_CATALOG_ID, catalogDiscovery, chatCatalogPaths, catalogDefinitions } from './chat-catalog.js'
 import { AgentCardMessageMetadataSchema } from './agent-card-message-schema.js'
 import { readOutboxRequestRef } from './outbox.js'
 import { isResearchRunRefMessage } from './deep-water-message-metadata.js'
@@ -9,7 +11,6 @@ import { readWebSearchCard } from './web-search-card.js'
 
 /** This catalog's product components read their own message and use the viewer's
  * normal resource endpoints. No form value or resource snapshot travels here. */
-export const CHAT_CATALOG_ID = 'nessie.works:chat/v1'
 const messageParts = {
   messageRef: 'MessageReference',
   approvalGate: 'Approval',
@@ -52,10 +53,11 @@ const names = new Set<string>([...Object.values(messageParts), ...Object.values(
 const entries = Object.entries(messageParts)
 const nameSchema = z.custom<ChatComponentName>(value => typeof value === 'string' && names.has(value))
 const sourceBinding = z.object({ '@path': z.literal('/source') }).strict()
-const childNode = z.object({ id: z.string(), component: nameSchema, source: sourceBinding }).strict()
+const componentId = z.string().regex(/^[\p{XID_Start}_][\p{XID_Continue}]*$/u)
+const childNode = z.object({ id: componentId, component: nameSchema, source: sourceBinding }).strict()
 const columnNode = z.object({
   id: z.literal('root'), component: z.literal('Column'), '@catalogId': z.literal(BASIC_CATALOG_ID),
-  children: z.array(z.string()).max(names.size),
+  children: z.array(componentId).max(names.size),
 }).strict()
 
 export const ChatSurfaceSchema = z.object({
@@ -136,25 +138,23 @@ export function readChatComponents(
   return result
 }
 
-// Published from the same component vocabulary the wire reader enforces.
+// Generate the published vocabulary from the same registry used for projection.
+const components = Object.fromEntries([...names].map(component => [component, {
+  type: 'object',
+  properties: { component: { const: component }, source: { const: { '@path': '/source' } } },
+  required: ['component', 'source'],
+}]))
+
 export const chatCatalogDefinition = {
-  '$schema': 'https://a2ui.org/specification/v1_0/json/catalog_definition.json',
-  catalogId: CHAT_CATALOG_ID,
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  $id: 'https://api.nessie.works' + chatCatalogPaths.chat,
   protocolVersion: '1.0',
+  catalogId: CHAT_CATALOG_ID,
   title: 'Nessie conversation cards',
-  description: 'Product components resolve source.messageId in source.threadId using the signed-in viewer. '
-    + 'Reuse the enclosing projected message or GET /api/threads/{threadId}/messages/{messageId}.',
-  components: Object.fromEntries([...names].map(component => [component, {
-    type: 'object',
-    properties: {
-      component: { const: component },
-      source: { type: 'object', properties: { '@path': { const: '/source' } },
-        required: ['@path'], additionalProperties: false },
-    },
-    required: ['component', 'source'],
-  }])),
-  '$defs': {
-    anyComponent: { oneOf: [...names].map(name => ({ '$ref': '#/components/' + name })) },
-    anyFunction: false,
-  },
+  description: 'Resolve /source against the enclosing viewer-projected thread message. '
+    + 'GET /api/threads/{threadId}/messages includes visible TicketWorkEvent system rows. '
+    + 'GET /api/threads/{threadId}/messages/{messageId} serves non-system messages only.',
+  metadata: { extensions: { nessie_catalogs: catalogDiscovery } },
+  components,
+  $defs: catalogDefinitions(components),
 }
