@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import type { WebSearchRequest, WebSearchResponsePayload } from '@nessie/schemas'
 
 import { webSearchKeys } from './keys'
+import { fetchWebSearchPage } from './request'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 
@@ -21,7 +22,7 @@ export const useWebSearchPage = (
   return useQuery<WebSearchResponsePayload>({
     enabled: input !== null,
     placeholderData: keepPreviousData,
-    queryFn: () => apiClient.post<WebSearchResponsePayload>('/api/web-search', input!),
+    queryFn: () => fetchWebSearchPage(apiClient, input!),
     queryKey: webSearchKeys.page(input?.query ?? '', input?.page ?? 0, input?.count ?? 0, input?.source),
     // A page of search results does not change while somebody reads it, and
     // refetching one spends a provider credit.
@@ -38,7 +39,7 @@ export const useRefreshWebSearchPage = () => {
   const cache = useQueryClient()
   return useMutation({
     retry: false,
-    mutationFn: (request: WebSearchRequest) => client.post<WebSearchResponsePayload>('/api/web-search', request),
+    mutationFn: (request: WebSearchRequest) => fetchWebSearchPage(client, request),
     onSuccess: (page, request) => {
       cache.setQueryData(webSearchKeys.page(page.query, page.page, page.count, request.source), page)
     },

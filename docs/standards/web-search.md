@@ -106,6 +106,9 @@ agent's call. That route:
   a source thread and message, it verifies access and issues 15-minute receipts
   for each result and each available pager or related-search destination.
 
+The endpoint returns the card directly by default. The admin requests
+`?response=envelope` to read the card and its receipts under `data` using the shared API client.
+
 Opening a new results page calls the search provider once. The browser caches
 pages by source card, query, page and count. Choosing **Ask about this result**
 sends the selected row and its receipt. Nessie checks current source access,
