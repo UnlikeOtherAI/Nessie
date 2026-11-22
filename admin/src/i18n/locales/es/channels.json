@@ -877,6 +877,13 @@
       "loadingDraft": "Cargando borrador…"
     },
     "investigate": {
+      "refreshCost": "Estos resultados han caducado. Al actualizarlos se hará otra búsqueda de pago en la web.",
+      "refreshSearch": "Actualizar búsqueda",
+      "resultConfirmed": "Este resultado sigue en la página.",
+      "resultChanged": "Este resultado ha cambiado. Revísalo antes de enviar tu pregunta.",
+      "resultGone": "«{{title}}» ya no aparece en esta página. Elige otro resultado para hacer tu pregunta.",
+      "confirmAsk": "Confirmar y preguntar",
+      "refreshFailed": "No se han podido actualizar los resultados. Tu pregunta sigue aquí.",
       "about": "Preguntar sobre este resultado",
       "aboutTitle": "Preguntar sobre «{{title}}»",
       "question": "Tu pregunta",

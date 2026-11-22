@@ -113,6 +113,12 @@ the posted card, viewer, organisation, team, query, page and signed row before
 recording the evidence. The model answers in the reply thread. Asking incurs
 no additional provider search charge.
 
+After 15 minutes, the reader can choose **Refresh search** to pay for another
+search of the same page. Nessie checks current access and the signed prior
+result before fetching. It keeps the draft question while the reader reviews
+the refreshed result and chooses **Confirm and ask**. If the URL has gone, the
+reader can select another result for the draft. Expiry alone starts no search.
+
 ## Files
 
 | Concern | File |

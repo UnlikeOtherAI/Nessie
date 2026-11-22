@@ -2,7 +2,7 @@ import type { FastifyReply } from 'fastify'
 import { findInvestigationSource } from '@nessie/team-admin'
 import { readMessageEmbedIds, readWebSearchCard, type AuthorizedActionContext, type InvestigationRecord, type InvestigationSelection, type PagedSearchEvidence } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
-import { searchPageBinding, verifySearchResultReceipt } from '../services/search-page-receipt.js'
+import { searchPageBinding, searchResultReceiptStatus } from '../services/search-page-receipt.js'
 import type { RouteDeps } from './types.js'
 
 export class InvestigationRefused extends Error {}
@@ -37,6 +37,10 @@ export const admitInvestigation = async (deps: RouteDeps, actor: AuthorizedActio
   const evidence = input.pagedEvidence
   if (!evidence) return unavailable()
   const binding = searchPageBinding(actor, { ...input, messageId: selection.messageId }, posted)
-  return verifySearchResultReceipt(deps.authSecret, binding, selection, evidence)
-    ? { selection, pagedResult: evidence.result } : unavailable()
+  const status = searchResultReceiptStatus(deps.authSecret, binding, selection, evidence)
+  if (status === 'expired') {
+    sendApiError(reply, 409, 'SEARCH_EVIDENCE_EXPIRED', 'Refresh the search and review the result before asking.')
+    throw new InvestigationRefused()
+  }
+  return status === 'current' ? { selection, pagedResult: evidence.result } : unavailable()
 }

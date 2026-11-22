@@ -28,7 +28,7 @@ const SERPER_BODY = {
   ],
 }
 
-const buildApp = async (options: { configured?: boolean; overrides?: Partial<RouteDeps> } = {}) => {
+const buildApp = async (options: { configured?: boolean; overrides?: Partial<RouteDeps>; providerBody?: () => typeof SERPER_BODY } = {}) => {
   const signed: Array<Record<string, unknown>> = []
   const requests: Array<{ url: string; body: unknown }> = []
   const prisma = {
@@ -59,7 +59,7 @@ const buildApp = async (options: { configured?: boolean; overrides?: Partial<Rou
   const realFetch = globalThis.fetch
   globalThis.fetch = (async (url: unknown, init: RequestInit) => {
     requests.push({ url: String(url), body: JSON.parse(String(init.body)) })
-    return new Response(JSON.stringify(SERPER_BODY), {
+    return new Response(JSON.stringify(options.providerBody?.() ?? SERPER_BODY), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
@@ -161,7 +161,9 @@ test('a paged question admits exactly the displayed row with no additional Ledge
   } as unknown as PrismaClient
 
   await withLedgerEnv(async () => {
-    const harness = await buildApp({ overrides: { authSecret: 'test-page-receipt-key', prisma, requireActorContext: context } })
+    let providerBody = SERPER_BODY
+    const harness = await buildApp({ providerBody: () => providerBody,
+      overrides: { authSecret: 'test-page-receipt-key', prisma, requireActorContext: context } })
     const askApp = Fastify()
     askApp.post<{ Params: { threadId: string } }>('/:threadId', async (request, reply) => {
       const { investigation, pagedEvidence, rootMessageId } = CreateThreadMessageBodySchema.parse(request.body)
@@ -228,11 +230,39 @@ test('a paged question admits exactly the displayed row with no additional Ledge
       assert.equal((await fetchPage(3, posted.query, next.receipt)).statusCode, 200)
       const related = page.pageReceipts!.navigation.find(item => item.query === 'loch depth')!
       assert.equal((await fetchPage(1, related.query)).statusCode, 409)
-      assert.equal((await fetchPage(1, related.query, related.receipt)).statusCode, 200)
+      const relatedPage = WebSearchResponseSchema.parse((await fetchPage(1, related.query, related.receipt)).json())
+      const refreshEvidence = { result: relatedPage.results[0]!, receipt: relatedPage.pageReceipts!.results[0]! }
+      const refresh = (query = related.query) => harness.app.inject({ method: 'POST', url: '/api/web-search',
+        payload: { count: posted.count, page: relatedPage.page, query, source: { ...source, refreshEvidence } } })
       t.mock.timers.tick(15 * 60 * 1000)
-      assert.equal((await ask()).statusCode, 409)
+      const expired = await ask()
+      assert.equal(expired.statusCode, 409)
+      assert.equal(expired.json().error.code, 'SEARCH_EVIDENCE_EXPIRED')
+      assert.equal((await ask({ pagedEvidence: { result, receipt: forged } })).json().error.code, 'EVIDENCE_UNAVAILABLE')
       assert.equal((await fetchPage(3, posted.query, next.receipt)).statusCode, 409)
+      assert.equal((await refresh('different query')).statusCode, 409)
+      viewer.tenant.teamId = otherId
+      assert.equal((await refresh()).statusCode, 409)
+      viewer.tenant.teamId = teamId
+      readable = false
+      assert.equal((await refresh()).statusCode, 409)
+      readable = true
       assert.equal(harness.requests.length, 3)
+
+      providerBody = { ...SERPER_BODY, organic: [{ ...SERPER_BODY.organic[0]!, snippet: 'Revised excerpt' }] }
+      const updated = WebSearchResponseSchema.parse((await refresh()).json())
+      const updatedSelection = { ...selection, query: related.query, page: relatedPage.page }
+      const pagedEvidence = { result: updated.results[0]!, receipt: updated.pageReceipts!.results[0]! }
+      assert.equal(pagedEvidence.result.snippet, 'Revised excerpt')
+      assert.deepEqual((await ask({ investigation: updatedSelection, pagedEvidence })).json(), {
+        selection: updatedSelection, pagedResult: pagedEvidence.result,
+      })
+      assert.equal(harness.requests.length, 4)
+      providerBody = { ...SERPER_BODY, organic: [] }
+      const empty = WebSearchResponseSchema.parse((await refresh()).json())
+      assert.deepEqual(empty.pageReceipts!.results, [])
+      assert.equal((await ask({ investigation: updatedSelection, pagedEvidence: refreshEvidence })).json().error.code, 'SEARCH_EVIDENCE_EXPIRED')
+      assert.equal(harness.requests.length, 5)
     } finally {
       await askApp.close()
       await harness.close()

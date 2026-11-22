@@ -877,6 +877,13 @@
       "loadingDraft": "Chargement du brouillon…"
     },
     "investigate": {
+      "refreshCost": "Ces résultats ont expiré. Les actualiser lance une nouvelle recherche web payante.",
+      "refreshSearch": "Actualiser la recherche",
+      "resultConfirmed": "Ce résultat figure toujours sur la page.",
+      "resultChanged": "Ce résultat a changé. Vérifiez-le avant d’envoyer votre question.",
+      "resultGone": "« {{title}} » ne figure plus sur cette page. Choisissez un autre résultat pour poser votre question.",
+      "confirmAsk": "Confirmer et poser la question",
+      "refreshFailed": "Impossible d’actualiser les résultats. Votre question est toujours là.",
       "about": "Poser une question sur ce résultat",
       "aboutTitle": "Poser une question sur « {{title}} »",
       "question": "Votre question",

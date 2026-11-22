@@ -877,6 +877,13 @@
       "loadingDraft": "Loading draft…"
     },
     "investigate": {
+      "refreshCost": "These results have expired. Refreshing runs another paid web search.",
+      "refreshSearch": "Refresh search",
+      "resultConfirmed": "This result is still on the page.",
+      "resultChanged": "This result has changed. Review it before sending your question.",
+      "resultGone": "“{{title}}” is no longer on this page. Choose another result to use your question.",
+      "confirmAsk": "Confirm and ask",
+      "refreshFailed": "Couldn’t refresh the results. Your question is still here.",
       "about": "Ask about this result",
       "aboutTitle": "Ask about {{title}}",
       "question": "Your question",

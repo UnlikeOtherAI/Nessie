@@ -877,6 +877,13 @@
       "loadingDraft": "Entwurf wird geladen…"
     },
     "investigate": {
+      "refreshCost": "Diese Suchergebnisse sind abgelaufen. Beim Aktualisieren wird eine weitere kostenpflichtige Websuche ausgeführt.",
+      "refreshSearch": "Suche aktualisieren",
+      "resultConfirmed": "Dieses Ergebnis steht weiterhin auf der Seite.",
+      "resultChanged": "Dieses Ergebnis hat sich geändert. Prüfe es, bevor du deine Frage sendest.",
+      "resultGone": "„{{title}}“ steht nicht mehr auf dieser Seite. Wähle ein anderes Ergebnis für deine Frage.",
+      "confirmAsk": "Bestätigen und fragen",
+      "refreshFailed": "Die Ergebnisse konnten nicht aktualisiert werden. Deine Frage ist noch da.",
       "about": "Zu diesem Ergebnis fragen",
       "aboutTitle": "Frage zu „{{title}}“ stellen",
       "question": "Deine Frage",
