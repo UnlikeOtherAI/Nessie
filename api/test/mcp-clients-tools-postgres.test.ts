@@ -202,7 +202,7 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   assert.equal(scheduled.payload.message.cc, args.cc[0])
 })
 
-test('every message to a customer needs clients_send, and nothing else does', async () => {
+test('only customer sends and paid dispatch or charge settlement need clients_send', async () => {
   // Run every tool without clients_send. Other tools fail later on the empty context.
   const held = (['boards_read', 'boards_write', 'documents_read', 'documents_write', 'clients_read',
     'clients_write'] as AgentAccessScope[])
@@ -217,7 +217,8 @@ test('every message to a customer needs clients_send, and nothing else does', as
   assert.deepEqual(needSend.sort(),
     ['nessie_clients_email_start', 'nessie_clients_outbox_email_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
-      'nessie_clients_reply_send', 'nessie_clients_sms_start'])
+      'nessie_clients_phone_call_place', 'nessie_clients_phone_call_transfer',
+      'nessie_clients_reply_send', 'nessie_clients_sms_number_prepaid_reconcile', 'nessie_clients_sms_start'])
 })
 
 test('a program is never Meta’s human agent', () => {

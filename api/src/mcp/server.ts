@@ -23,6 +23,9 @@ import { clientsOutboxTools } from './tools/clients-outbox.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
+import { phoneCallTools } from './tools/phone-calls.js'
+import { smsNumberAgentTools } from './tools/sms-number-agents.js'
+import { smsNumberSettingsTools } from './tools/sms-number-settings.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
 import { clientsServiceTools } from './tools/clients-services.js'
@@ -80,6 +83,9 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsConversationTools(),
   ...clientsSendTools(),
   ...clientsChannelAgentTools(),
+  ...smsNumberSettingsTools(),
+  ...smsNumberAgentTools(),
+  ...phoneCallTools(),
   ...clientsContactTools(),
   ...clientsCrmTools(),
   ...clientsFollowupTools(),

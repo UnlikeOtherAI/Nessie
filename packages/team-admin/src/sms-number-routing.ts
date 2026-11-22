@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { stableStringify } from '@nessie/db'
 import { SmsDomainError, lockSmsNumber, ownSmsNumber, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { requireSmsNumberOperationTeam } from './sms-domain.js'
 import { configureSmsNumberRegion } from './sms-provider-region.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import { smsConfigureNumber, smsReadNumberRouting } from './sms-provider-numbers.js'
@@ -41,6 +42,7 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     const prior = await tx.smsOperation.findUnique({ where: {
       organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } } })
     if (prior) {
+      await requireSmsNumberOperationTeam(tx, actor, prior)
       if (prior.kind !== 'routing' || stableStringify(prior.input) !== stableStringify(
         input)) throw new SmsDomainError('OPERATION_KEY_REUSED')
       return { operation: prior, execute: false, number, allocation: null }
@@ -109,6 +111,7 @@ export const resumeSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActo
     } } } })
   const number = operation?.number, allocation = number?.allocations[0]
   if (!operation || !number?.providerSid || !allocation) throw new SmsDomainError('NOT_FOUND', 404)
+  await requireSmsNumberOperationTeam(deps.prisma, actor, operation)
   if (number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('NUMBER_PROVIDER_MISMATCH')
   if (operation.state === 'succeeded') return { state: 'succeeded' }
   if (['released', 'suspended', 'unacquired'].includes(number.status)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
@@ -162,6 +165,7 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     } } } })
   const number = operation?.number, allocation = number?.allocations[0]
   if (!operation || !number?.providerSid || !allocation) throw new SmsDomainError('NOT_FOUND', 404)
+  await requireSmsNumberOperationTeam(deps.prisma, actor, operation)
   if (number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('NUMBER_PROVIDER_MISMATCH')
   if (operation.state === 'succeeded') return { state: 'succeeded' }
   const services = await smsFindMessagingService(deps.provider, `Nessie ${operation.id}`)

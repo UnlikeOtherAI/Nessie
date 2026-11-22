@@ -386,6 +386,9 @@ conversation note, claim and update routes and tools share
   `nessie_clients_channel_agent_remove` (`clients_write`) takes it off; and
   `nessie_agent_clients_channels_list` (`clients_read`) lists the channels one
   agent is on. Only the channel's manager may read or change its agents.
+- Paired agents manage [SMS numbers and prepaid credit](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
+  within the selected team. [Placing or transferring a call](voice-calling.md#phone-calls-over-mcp)
+  also requires `clients_send`.
 - `nessie_clients_outbox_tracking_get` reads the team switch with `clients_read`.
   `nessie_clients_outbox_tracking_set` needs `clients_write` and team management access. Turning
   it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`

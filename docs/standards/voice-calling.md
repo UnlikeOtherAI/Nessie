@@ -341,5 +341,24 @@ Assistant conversation and context. That lower-assurance call principal is
 explicit; sensitive actions require stronger proof under their own policy.
 Unknown external callers have no member authority.
 
+### Phone calls over MCP
+
+Use the selected team’s SMS directory to find a voice-enabled number. Team
+managers place and transfer calls through the same prepaid admission as the Call
+and Transfer buttons. Each call or transfer takes an E.164 destination and an
+idempotency key. Keep the key when retrying the same request.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_phone_call_list` | `clients_read` | Read recent calls the granting person can see in this team. |
+| `nessie_clients_phone_call_history_get` | `clients_read` | Read a call’s status and assistant-generated text, available only to its participant. |
+| `nessie_clients_phone_call_usage_get` | `clients_read` | Read monthly usage for a team the granting person manages. |
+| `nessie_clients_phone_call_place` | `clients_send` | Place a prepaid call using the number’s configured responder and permitted destination. |
+| `nessie_clients_phone_call_end` | `clients_write` | End a connected call in a team the granting person manages. |
+| `nessie_clients_phone_call_transfer` | `clients_send` | Transfer a connected call after checking destination and remaining prepaid time. |
+
+Set the answering agent or change ownership through the
+[SMS number tools](../plans/clients-sms-implementation.md#running-an-sms-number-over-mcp).
+
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).
