@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { parseAgentId, parseUserId, type InvestigationSelection } from '@nessie/schemas'
+import { parseAgentId, parseUserId, type InvestigationSelection, type PagedSearchEvidence } from '@nessie/schemas'
 import { useSendMessage } from '../../../facades/messages/hooks'
 import { newChannelConversationMessageId } from './channel-conversation-draft'
 
@@ -14,9 +14,10 @@ export interface InvestigationPlace {
 }
 
 /** Mount for the selected item only. Opening or changing the selection never sends a message. */
-export const EvidenceQuestion = ({ place, selection }: {
+export const EvidenceQuestion = ({ place, selection, pagedEvidence }: {
   place: InvestigationPlace
   selection: InvestigationSelection
+  pagedEvidence?: PagedSearchEvidence
 }) => {
   const { t } = useTranslation('channels')
   const send = useSendMessage(place.threadId)
@@ -34,6 +35,7 @@ export const EvidenceQuestion = ({ place, selection }: {
       attempt.current = { id: newChannelConversationMessageId(), question: content }
     send.mutate({
       content, investigation: selection, rootMessageId: place.rootMessageId, clientMessageId: attempt.current.id,
+      ...(pagedEvidence && { pagedEvidence }),
       ...(place.agentId ? { agentMentions: [{
         type: 'agent', agentId: parseAgentId(place.agentId), ...(place.principalUserId ? { principalUserId: parseUserId(place.principalUserId) } : {}),
       }] } : {}),

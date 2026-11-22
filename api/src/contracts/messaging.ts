@@ -1,4 +1,4 @@
-import { InvestigationSelectionSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { InvestigationSelectionSchema, PagedSearchEvidenceSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import {
   AgentIdSchema,
   AttachmentRecordSchema,
@@ -284,6 +284,7 @@ export const CreateThreadMessageBodySchema = z
     kelpieDeviceId: z.string().uuid().optional(),
     nativeBrowserClientId: z.string().uuid().optional(),
     investigation: InvestigationSelectionSchema.optional(),
+    pagedEvidence: PagedSearchEvidenceSchema.optional(),
     wireframeContext: WireframeAuthoringContextSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
@@ -293,6 +294,9 @@ export const CreateThreadMessageBodySchema = z
     // rather than posting a second copy. Also accepted as an `Idempotency-Key`
     // request header; the body field wins when both are present.
     clientMessageId: z.string().min(1).max(200).optional(),
+  })
+  .refine(body => !body.pagedEvidence || body.investigation?.kind === 'search', {
+    message: 'Paged evidence requires a search investigation.',
   })
   .refine(
     (body) =>
