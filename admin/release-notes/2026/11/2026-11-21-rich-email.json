@@ -7,5 +7,6 @@
     "Insert a document card in an email. Sending can turn on sharing by link if you have permission, and you can stop sharing in Documents.",
     "Turn on Anyone with the link can view in a document’s Share dialog to let people open it without an account; turn it off to stop the link working. Owners and admins see every shared document, and can stop any of them, in Security › Document sharing.",
     "Give your company signature a layout, logo, accent colour, divider, linked banner and small print. Use on every email address sets the company default, and individual addresses can make their own choice."
-  ]
+  ],
+  "pullRequest": 1848
 }
