@@ -150,7 +150,8 @@ const tool = (name: NewsletterDesignerToolName, description: string, properties:
 
 /** The tools as an OpenAI-compatible request declares them. Their enums are the contract's own lists. */
 export const NEWSLETTER_DESIGNER_TOOLS = [
-  tool('email_set', 'Replace the whole email: every block, in order, and optionally the style.', {
+  tool('email_set', 'Replace the whole email: every block, in order, and optionally the style. The subject line and '
+    + 'preview text are not part of it: email_set_subject changes those.', {
     blocks: { type: 'array', items: BLOCK, description: NEWSLETTER_DESIGNER_BLOCK_REFERENCE },
     style: { type: 'object', properties: STYLE },
   }, ['blocks']),
