@@ -14,6 +14,7 @@ import {
   draftAfterSend,
   isBriefDraftEmpty,
   reviveBriefDraft,
+  selectBriefPlan,
   sendAgainMessage,
   settleSentAction,
   type BriefDraft,
@@ -21,7 +22,7 @@ import {
   type SentBriefAction,
 } from './brief-sent-action'
 import type { HeldActionId } from './intent-action-ids'
-import { briefPlans, type PlanId } from './brief-plans'
+import type { PlanId } from './brief-plans'
 import { useStoredIntentActionId } from './useIntentActionId'
 
 /**
@@ -140,11 +141,7 @@ export const useBriefDraft = (brief: DeepWaterBriefView) => {
     /** What Send again sends after the planner could not answer, or null when nothing is known. */
     sendAgain: sendAgainMessage(draft.unanswered, brief),
     setEdits,
-    selectPlan: (selected: PlanId) => setDraft(current => {
-      const plans = briefPlans(brief, current.edits, current.plans)
-      if (!plans || (current.plans?.revision === plans.revision && current.plans.selected === selected)) return current
-      return { ...current, plans: { ...plans, selected }, edits: plans.options[selected] }
-    }),
+    selectPlan: (selected: PlanId) => setDraft(current => selectBriefPlan(brief, current, selected)),
     setMessage,
     setPublish: (publish: boolean) => setDraft(current => ({ ...current, publish })),
     setOutputTier: (outputTier: BriefDraft['outputTier']) => setDraft((current) => ({ ...current, outputTier })),

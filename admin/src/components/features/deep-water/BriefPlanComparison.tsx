@@ -31,8 +31,7 @@ export const BriefPlanComparison = ({ brief, plans, onSelect }: {
     || options.some(option => option.facts[key] !== options[0]!.facts[key])
 
   return (
-    <details className="border-b border-[color:var(--sep)] pb-2" data-testid="research-brief-plans"
-      onToggle={event => { if (event.currentTarget.open) onSelect(plans.selected) }}>
+    <details className="border-b border-[color:var(--sep)] pb-2" data-testid="research-brief-plans">
       <summary className="cursor-pointer py-3 text-sm font-medium text-[color:var(--tx)]">
         {t('plans.compare')} · {t(`plans.${plans.selected}`)}
       </summary>
