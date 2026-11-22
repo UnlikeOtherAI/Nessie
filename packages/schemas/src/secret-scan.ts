@@ -200,9 +200,6 @@ const IDENTIFIER_LABEL = new RegExp(
  */
 const IDENTIFIER_PREFIX = /^(?:sec|ref|run|req|job|evt|msg|css|obj|txn|nessie)[_-]/i
 
-/** A run this long is opaque enough to be a credential wherever it appears. */
-const ALWAYS_CREDENTIAL_LENGTH = 48
-
 type RunPosition = { content: string; index: number }
 
 const precededByIdentifierLabel = (at: RunPosition): boolean =>
@@ -243,11 +240,13 @@ const ENTROPY_RUNS: {
  *
  * A long opaque path segment is usually a document id — a Google Docs key, a
  * Drive file id, an S3 object key — and masking it destroys the very links the
- * system prompt tells every agent to produce. Three things are deliberately
- * NOT excluded, because in a URL they are credentials and not names: the
- * userinfo before `@`, the query string and fragment, and a run long enough to
- * be a credential wherever it sits. A webhook whose secret IS its path is
- * matched by its own structural pattern above, which never consults this list.
+ * system prompt tells every agent to produce. Two things are deliberately NOT
+ * excluded, because in a URL they are credentials and not names: the userinfo
+ * before `@`, and the query string and fragment. Length does not make a path
+ * segment a key: a profile slug or a content hash runs past 48 characters, and
+ * treating those as credentials refused whole contact exports. A webhook whose
+ * secret IS its path is matched by its own structural pattern above, which
+ * never consults this list.
  */
 const urlPathSpans = (content: string): [number, number][] => {
   const spans: [number, number][] = []
@@ -274,10 +273,7 @@ const highEntropyTokens = (content: string): DetectedSecret[] => {
     for (let match = run.expression.exec(content); match; match = run.expression.exec(content)) {
       const value = match[0]
       if (!run.accept(value, { content, index: match.index })) continue
-      if (
-        value.length < ALWAYS_CREDENTIAL_LENGTH
-        && urlPaths.some(([from, to]) => match.index >= from && match.index < to)
-      ) continue
+      if (urlPaths.some(([from, to]) => match.index >= from && match.index < to)) continue
       candidates.push({
         type: 'high_entropy_token',
         prefix: prefixFor(value, 'high_entropy_token'),

@@ -192,4 +192,9 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
       values: { name: 'Native approval' } } })
   assert.deepEqual(approval.payload, { state: 'approval_required' })
   assert.equal(rows.size, 1, 'native approval is not replayed or confirmed by the MCP adapter')
+  const standard = await call('record_create', { kind: 'businesses',
+    record: { idempotencyKey: randomUUID(), authorityVersion: current.authorityVersion,
+      schemaVersion: current.schemaVersion, values: { name: 'Standard mapping café' } } })
+  assert.equal(standard.isError, false, JSON.stringify(standard.payload))
+  assert.equal(standard.payload.state, 'done', 'a standard kind needs no objectId to create')
 })
