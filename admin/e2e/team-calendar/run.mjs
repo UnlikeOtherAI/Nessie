@@ -63,7 +63,9 @@ const at = (hours, minutes = 0) => {
   const probe = new Date(Date.UTC(workingDay.getFullYear(), workingDay.getMonth(), workingDay.getDate(), 12))
   const offset = Number(new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hour: '2-digit', hourCycle: 'h23' })
     .format(probe)) - 12
-  return new Date(Date.UTC(workingDay.getFullYear(), workingDay.getMonth(), workingDay.getDate(), hours - offset, minutes)).toISOString()
+  return new Date(Date.UTC(
+    workingDay.getFullYear(), workingDay.getMonth(), workingDay.getDate(), hours - offset, minutes,
+  )).toISOString()
 }
 const weekHours = (timeZone) => {
   const day = { start: '09:00', end: '17:00' }
@@ -189,7 +191,8 @@ try {
 
   const open = async ({ width, language = 'en-GB' }) => {
     const context = await browser.newContext({
-      deviceScaleFactor: 1, hasTouch: width === 390, locale: language, timezoneId: ZONE, viewport: { width, height: 900 },
+      deviceScaleFactor: 1, hasTouch: width === 390, locale: language, timezoneId: ZONE,
+      viewport: { width, height: 900 },
     })
     await context.addInitScript((token) => localStorage.setItem('nessie.admin.token', token), session.token)
     // A read still in flight when the context closes is dropped, not a failure.

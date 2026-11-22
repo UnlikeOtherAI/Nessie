@@ -82,9 +82,13 @@ export const registerTeamCalendarMeetingRoutes = (
       return reply
     }
     // Each address once; the organiser is on their own event already.
-    const own = credential.externalUserId.toLowerCase()
-    const guests = [...new Map(meeting.guests.map((guest) => [guest.toLowerCase(), guest])).entries()]
-      .filter(([key]) => key !== own).map(([, guest]) => guest)
+    const seen = new Set([credential.externalUserId.toLowerCase()])
+    const guests = meeting.guests.filter((guest) => {
+      const key = guest.toLowerCase()
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
     try {
       const event = await createCalendarEvent(options.fetch ?? calendarFetch, credential, {
         title: meeting.title,

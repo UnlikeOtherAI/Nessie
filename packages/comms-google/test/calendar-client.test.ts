@@ -1,7 +1,32 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createEvent, queryFreeBusy, type FetchLike } from '../src/calendar/client.js'
+import { createEvent, listEvents, queryFreeBusy, type FetchLike } from '../src/calendar/client.js'
+
+test('reads out of office and a working location for what they are', async () => {
+  const fetchImpl: FetchLike = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ items: [
+      { id: 'meeting', summary: 'Review', status: 'confirmed',
+        start: { dateTime: '2026-11-23T10:00:00+00:00' }, end: { dateTime: '2026-11-23T11:00:00+00:00' } },
+      { id: 'ooo', summary: 'Out of office', status: 'confirmed', eventType: 'outOfOffice',
+        start: { dateTime: '2026-11-24T09:00:00+00:00' }, end: { dateTime: '2026-11-24T17:00:00+00:00' } },
+      { id: 'home', summary: 'Home', status: 'confirmed', eventType: 'workingLocation', transparency: 'transparent',
+        start: { date: '2026-11-25' }, end: { date: '2026-11-26' } },
+    ] }),
+    text: async () => '',
+  })
+  const events = await listEvents(fetchImpl, 'test-access-token', {
+    timeMin: '2026-11-23T00:00:00Z', timeMax: '2026-11-30T00:00:00Z',
+  })
+  assert.deepEqual(events.map((event) => [event.id, event.away ?? false, event.workingLocation ?? false]), [
+    ['meeting', false, false],
+    ['ooo', true, false],
+    // Where its owner works that day: a marker, not an event.
+    ['home', false, true],
+  ])
+})
 
 test('creates an event with Google Meet and preserves the returned schedule', async () => {
   let request: { body?: string; headers?: Record<string, string>; url: string } | undefined

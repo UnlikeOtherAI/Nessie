@@ -87,7 +87,21 @@ test('lists a range of the default calendar in UTC and reads the documented even
     status: 'confirmed',
     free: false,
     private: false,
+    away: false,
   }])
+})
+
+test('reads an event shown as "away" as out of office', async () => {
+  const { fetch } = recorder([{ status: 200, body: { value: [
+    { ...DOCUMENTED_EVENT, id: 'oof', showAs: 'oof' },
+    { ...DOCUMENTED_EVENT, id: 'elsewhere', showAs: 'workingElsewhere' },
+  ] } }])
+  const events = await listMicrosoftEvents(fetch, 'token', { timeMin: '2017-04-15T00:00:00Z', timeMax: '2017-04-16T00:00:00Z' })
+  assert.deepEqual(events.map((event) => [event.id, event.away, event.free]), [
+    ['oof', true, false],
+    // Working elsewhere is still working: busy, and not away.
+    ['elsewhere', false, false],
+  ])
 })
 
 test('reads an all-day, private and free event for what it is', async () => {
