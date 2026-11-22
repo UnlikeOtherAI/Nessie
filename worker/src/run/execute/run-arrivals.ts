@@ -122,7 +122,8 @@ const deliver = async (
   // The conversation first, then the steers: a steer written in between is
   // taken now and its message is read past by the mark, never read twice.
   const arrived = await readArrivedRows(deps.prisma, input.reader, from)
-  const steers = input.slot ? await findSteers(deps, context, input.slot, input.reader.readPeople) : []
+  const steers = input.slot
+    ? await findSteers(deps, context, input.slot, input.reader.readPeople, input.reader.sourceActor) : []
   const steerMessageIds = new Set(steers.flatMap((steer) => chatIdOf(steer) ?? []))
   const arrivals = await admitArrivals(deps.prisma, input.reader,
     arrived.rows.filter((row) => !steerMessageIds.has(row.id)))
@@ -164,6 +165,9 @@ const deliver = async (
     if (!landed) throw error
     return landed
   })
+  for (const steer of delivered.taken) {
+    if (steer.investigationCitation) (context.investigationCitations ??= []).push(steer.investigationCitation)
+  }
   await markTaken(deps, context, delivered.taken.flatMap((steer) => chatIdOf(steer) ?? []))
   for (const chunk of delivered.chunks) await input.thoughtLog.publishMessage(chunk)
   return { turns: framed(delivered.reads), watermark: delivered.watermark }

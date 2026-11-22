@@ -94,7 +94,7 @@ const workerCard = (action: string) => ({
   },
 })
 
-const render = (metadata: Record<string, unknown>, approval: ApprovalRequestRecord): Document => {
+const render = (metadata: Record<string, unknown>, approval: ApprovalRequestRecord, projectedReceipt = false): Document => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
@@ -111,7 +111,7 @@ const render = (metadata: Record<string, unknown>, approval: ApprovalRequestReco
             createElement(ApiClientProvider, { client: apiClient },
               createElement(ToastProvider, null,
                 createElement(AgentIdentityProvider, null,
-                  createElement(ApprovalGate, { metadata })))))))))
+                  createElement(ApprovalGate, { metadata, projectedReceipt })))))))))
     return new JSDOM(`<body>${html}</body>`).window.document
   } finally {
     client.clear()
@@ -135,4 +135,12 @@ test('a card the previous worker stamped tool.invoke still draws as DeepCRM\'s f
   const doc = render(workerCard('tool.invoke'), row('owner'))
   assert.ok(doc.querySelector('[data-deep-crm-kind="approval"]'))
   assert.match(doc.body.textContent ?? '', /Only a team owner other than/)
+})
+
+test('a projected pending approval shows its live reason and decision status without approval controls', () => {
+  const doc = render(workerCard('deepcrm.tool.continue'), row('owner'), true)
+  const receipt = doc.querySelector('[data-testid="approval-receipt"]')
+  assert.match(receipt?.textContent ?? '', /Approve erasing Anna Novak/)
+  assert.match(receipt?.textContent ?? '', /Pending/)
+  assert.equal(receipt?.querySelector('button'), null)
 })

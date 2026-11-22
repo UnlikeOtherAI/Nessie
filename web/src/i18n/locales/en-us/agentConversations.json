@@ -133,11 +133,26 @@
     "title": "Change an agent’s appearance",
     "text": "Ask the agent in a conversation to change its avatar. Choose a style to generate a portrait, or keep the default icon. Only you can see your Personal Assistant’s portrait."
   },
+  "results": {
+    "title": "Work with results in chat",
+    "items": [
+      "On a ticket list, choose <strong>Compare tickets</strong>. Filter or sort the list and tick tickets to shortlist them. Send the shortlist to share it, or ask the agent to compare priorities. To change a priority yourself, choose the new value and save it if you have permission.",
+      "In a Deep Water brief, open <strong>Compare research plans</strong>. Switch between plans and edit their sections or date ranges. Each plan keeps its edits. Start the plan you want, or ask the planner to suggest a different approach.",
+      "Ask the agent to show a list of documents, emails or CRM records. Select a row to read it over the conversation. Close it to return to the same page, or open the full record. The list only shows items you can access.",
+      "Choose Ask about this result beneath a web search result, or select a period on a time-series chart in the conversation. To ask about a range, choose an end period. You can include up to seven consecutive periods. Enter your question and press Ask to send it to the reply thread with your selection."
+    ]
+  },
   "cards": {
     "title": "Cards and secure entry",
     "items": [
       "Agents use cards for anything you should decide or fill in: an email draft to send, a choice between options, a plan to approve.",
-      "Pressing a button on a card writes an ordinary message from you into the conversation, so everybody can see what was decided and by whom.",
+      "On a white card in the conversation, choose an option. Some cards let you choose several. When you submit your answer, the conversation shows who answered.",
+      "Your choice can reveal another field, such as a room for an in-person meeting. If you change your choice and the field disappears, your answer to that field is ignored.",
+      "Expand the details to inspect the data on a card without requesting another message from the agent.",
+      "You can still search for the text of older posts, even when their card controls are gone.",
+      "You can ask about an earlier decision in the same conversation. The agent can reopen the card details it has permission to read.",
+      "Above the message box, <strong>Waiting on you</strong> shows a card you can answer. Choose Answer here to fill it in, or Go to message to read the original exchange.",
+      "While the agent prepares a card, you may see its title and an excerpt. Use the controls once the card is posted. When the status links to the posting run, select it to see the agent’s thought process in this conversation.",
       "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation.",
       "When an agent cannot open something because it needs an account, such as a link to a file in a private repository, it offers the connection in a card. Choose the app and sign in inside the card; only you can use it. If your request needs that connection, the agent carries on once it works.",
       "The card suggests apps Nessie made or reviewed, your organization’s own apps and apps you have already connected. An app Nessie has not reviewed is suggested only when the maker of the service publishes it, and the agent tells you that Nessie has not reviewed it.",

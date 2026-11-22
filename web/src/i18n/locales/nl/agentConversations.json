@@ -133,11 +133,26 @@
     "title": "Het uiterlijk van een agent wijzigen",
     "text": "Vraag de agent in een gesprek om zijn avatar te wijzigen. Kies een stijl om een portret te maken of behoud het standaardpictogram. Alleen jij ziet het portret van je persoonlijke assistent."
   },
+  "results": {
+    "title": "Werken met resultaten in het gesprek",
+    "items": [
+      "Kies <strong>Tickets vergelijken</strong> in een ticketlijst. Filter of sorteer de lijst en vink tickets aan voor je selectie. Verstuur de selectie of vraag de agent de prioriteiten te vergelijken. Als je toestemming hebt, kun je een nieuwe prioriteit kiezen en opslaan.",
+      "Open <strong>Onderzoeksplannen vergelijken</strong> in de Deep Water-onderzoeksopzet. Wissel van plan en pas onderdelen of perioden aan. Elk plan bewaart zijn eigen wijzigingen. Start het gewenste plan of vraag om een andere aanpak.",
+      "Vraag om een lijst met documenten, e-mails of CRM-records. Selecteer een rij om de inhoud boven het gesprek te lezen. Sluit de voorvertoning om naar dezelfde pagina terug te gaan of open het volledige record. Je ziet alleen items waartoe je toegang hebt.",
+      "Open het vraagveld bij een webzoekresultaat of kies een periode in een grafiek die dat ondersteunt. Kies een eindperiode om naar een reeks te vragen. Je kunt maximaal zeven opeenvolgende perioden selecteren. Typ je vraag en verstuur deze met je selectie naar de antwoordthread."
+    ]
+  },
   "cards": {
     "title": "Kaarten en veilige invoer",
     "items": [
       "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
-      "Op een knop op een kaart drukken zet een gewoon bericht van jou in het gesprek, zodat iedereen kan zien wat er is besloten en door wie.",
+      "Kies een optie op de witte kaart in het gesprek. Op sommige kaarten kun je meerdere opties kiezen. Na het versturen van je antwoord is in het gesprek te zien wie heeft geantwoord.",
+      "Afhankelijk van je keuze kan er een extra veld verschijnen, bijvoorbeeld voor de ruimte bij een bijeenkomst op locatie. Als je een andere optie kiest en het veld verdwijnt, telt je invoer in dat veld niet mee.",
+      "Klap de details uit om de gegevens op de kaart te bekijken zonder de agent om een nieuw bericht te vragen.",
+      "Je kunt de tekst van oudere berichten nog steeds doorzoeken, ook als de knoppen op de kaarten verdwenen zijn.",
+      "Je kunt in hetzelfde gesprek vragen naar een eerdere beslissing. De agent kan de kaartgegevens waarvoor hij leesrechten heeft opnieuw openen.",
+      "Boven het berichtveld toont <strong>Wacht op jouw antwoord</strong> een kaart waarop je kunt antwoorden. Antwoord daar of ga naar het oorspronkelijke bericht.",
+      "Terwijl de agent een kaart voorbereidt, zie je soms alvast de titel en een fragment. Na plaatsing kun je de knoppen gebruiken. Als de status verwijst naar de taak die de kaart plaatste, kun je die selecteren om de gedachtegang van de agent in dit gesprek te bekijken.",
       "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
       "Als een agent iets niet kan openen omdat er een account voor nodig is, zoals een link naar een bestand in een privérepository, biedt hij de koppeling aan in een kaart. Kies de app en meld je direct in de kaart aan; alleen jij kunt hem gebruiken. Heeft je verzoek die koppeling nodig, dan gaat de agent verder zodra die werkt.",
       "De kaart stelt apps voor die Nessie heeft gemaakt of beoordeeld, de eigen apps van je organisatie en apps die je al hebt gekoppeld. Een app die Nessie niet heeft beoordeeld, wordt alleen voorgesteld als de maker van de dienst hem zelf publiceert, en de agent vertelt je dat Nessie hem niet heeft beoordeeld.",

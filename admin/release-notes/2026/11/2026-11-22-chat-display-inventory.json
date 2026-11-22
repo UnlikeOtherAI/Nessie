@@ -1,7 +1,12 @@
 {
   "schema": 1,
-  "title": "Mapped the content Nessie can display in chat",
+  "title": "Answer cards, compare tickets and ask about results in chat",
   "changes": [
-    "Added an engineering catalogue of chat cards, messages and controls, with proposed A2UI mappings and ideas for fewer model calls. The app behaves as before."
+    "Choose an option on a white chat card. A choice can reveal a follow-up field. If a different choice hides the field, its contents are left out of your answer.",
+    "Waiting on you above the message box lets you answer an outstanding card or return to its original message. A card being prepared can show a title and excerpt before its controls are available.",
+    "Compare tickets, send a shortlist or ask about priorities. If you can edit a ticket, you can save its priority from the list.",
+    "Compare and edit research plans in a Deep Water brief before starting one. Preview a document, email or CRM record from a list in chat and return to the same page.",
+    "Ask a follow-up about one web search result or up to seven consecutive periods on a time-series chart. Your question goes to the reply thread with the selection.",
+    "Expand details without asking for another message. Older posts remain searchable, and you can ask the agent about an earlier card decision in the same conversation."
   ]
 }

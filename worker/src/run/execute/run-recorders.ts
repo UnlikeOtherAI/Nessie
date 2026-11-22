@@ -4,6 +4,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { readMarkdownDocument } from '../pa-tools/knowledge-document-io.js'
 import { persistRunBasis, runReplyBasis, runReplyIsRestricted } from './agent-message.js'
+import { createCardPreviewRecorder } from './card-preview.js'
 import { createDocumentStreamRecorder, type DocumentStreamRecorder } from './document-stream.js'
 import { currentExecutorToken } from './lifecycle.js'
 import { createThinkingRecorder, type ThinkingRecorder } from './thinking-recorder.js'
@@ -75,6 +76,14 @@ export const createRunRecorders = (
   // whole basis — a share into this room lifts neither — so their live lanes
   // close on the whole basis too, not on what restricts the reply in its room.
   const restrictedRecord = (): boolean => runReplyIsRestricted(context) || runReplyBasis(context).length > 0
+
+  context.cardPreviews = createCardPreviewRecorder({
+    isRestricted: () => Boolean(context.mailAutomation || context.emailTriggerReply) || restrictedRecord(),
+    runId: context.run.id,
+    publish: async (event) => {
+      await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.thinking.tool', event)
+    },
+  })
 
   // Durable thought log + coalesced live thinking events.
   const thinkingRecorder = createThinkingRecorder({

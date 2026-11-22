@@ -44,7 +44,7 @@ export const prepareExternalEmailPrompt = async (
 /** Structured errors/setup/empty answers remain operations notices; they never become email drafts. */
 export const externalEmailDraftEligible = (outcome: ExternalTurnOutcome): boolean =>
   outcome.runStatus === 'completed' && outcome.replyAvailable === true && Boolean(outcome.external)
-  && !outcome.uiCards.some((card) => card.kind === 'integration'
+  && !outcome.uiCards.some((card) => 'kind' in card && card.kind === 'integration'
     && (card.status === 'failed' || card.status === 'needs_setup'))
 
 export const stageExternalEmailReply = async (

@@ -133,11 +133,26 @@
     "title": "Agento išvaizdos keitimas",
     "text": "Pokalbyje paprašykite agento pakeisti savo avatarą. Pasirinkite stilių portretui sukurti arba palikite numatytąją piktogramą. Savo asmeninio asistento portretą matote tik jūs."
   },
+  "results": {
+    "title": "Darbas su rezultatais pokalbyje",
+    "items": [
+      "Užduočių sąraše pasirinkite <strong>Palyginti užduotis</strong>. Filtruokite arba rūšiuokite sąrašą ir pažymėkite norimas užduotis. Nusiųskite atrinktas užduotis arba paprašykite palyginti prioritetus. Jei turite leidimą, pasirinkite ir išsaugokite naują prioritetą.",
+      "Deep Water tyrimo apraše atverkite <strong>Palyginti tyrimo planus</strong>. Perjunkite planus ir keiskite skyrius arba laikotarpį. Kiekvienas planas išsaugo savo pakeitimus. Pradėkite pasirinktą planą arba paprašykite kitokio pasiūlymo.",
+      "Paprašykite dokumentų, el. laiškų arba CRM įrašų sąrašo. Pasirinkę eilutę peržiūrėsite įrašą virš pokalbio. Užverkite peržiūrą, kad grįžtumėte į tą patį puslapį, arba atverkite visą įrašą. Matysite tik jums prieinamus elementus.",
+      "Atverkite klausimo lauką prie žiniatinklio paieškos rezultato arba pasirinkite laikotarpį tai leidžiančioje diagramoje. Norėdami klausti apie intervalą, pasirinkite paskutinį laikotarpį. Galite įtraukti iki septynių iš eilės einančių laikotarpių. Įrašykite klausimą ir išsiųskite jį su pasirinktu elementu į atsakymų giją."
+    ]
+  },
   "cards": {
     "title": "Kortelės ir saugus įvedimas",
     "items": [
       "Agentai naudoja korteles viskam, dėl ko turėtumėte nuspręsti ar ką nors užpildyti: laiškų juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
-      "Paspaudus kortelės mygtuką, į pokalbį įrašoma įprasta jūsų žinutė, kad visi matytų, kas ir kas nusprendė.",
+      "Baltoje pokalbio kortelėje pasirinkite atsakymą. Kai kuriose kortelėse galima pasirinkti kelis variantus. Išsiuntus atsakymą, pokalbyje matyti, kas atsakė.",
+      "Atsižvelgiant į pasirinkimą, gali atsirasti papildomas laukas, pavyzdžiui, susitikimo patalpai nurodyti, jei susitinkate gyvai. Jei pakeitus pasirinkimą laukas dingsta, jo turinys ignoruojamas.",
+      "Išskleiskite išsamią informaciją, kad peržiūrėtumėte kortelės duomenis neprašydami agento naujos žinutės.",
+      "Senesnių žinučių vis dar galite ieškoti pagal tekstą, net jei jų kortelėse mygtukų nebėra.",
+      "Apie ankstesnį sprendimą galite paklausti tame pačiame pokalbyje. Agentas gali iš naujo atverti kortelės duomenis, kuriuos turi teisę skaityti.",
+      "Virš žinutės lauko <strong>Laukiama jūsų atsakymo</strong> rodoma kortelė, į kurią galite atsakyti. Atsakykite ten arba pereikite prie pradinės žinutės.",
+      "Kol agentas rengia kortelę, galite matyti jos pavadinimą ir ištrauką. Paskelbus kortelę galima naudoti mygtukus. Jei būsena susieta su kortelę paskelbusia užduotimi, pasirinkite ją, kad pokalbyje matytumėte agento minčių eigą.",
       "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje.",
       "Kai agentas negali ko nors atidaryti, nes tam reikia paskyros, pavyzdžiui, nuorodos į failą privačioje saugykloje, jis pasiūlo prisijungimą kortelėje. Pasirinkite programą ir prisijunkite tiesiai kortelėje; ja galite naudotis tik jūs. Jei jūsų prašymui reikia šio ryšio, agentas tęsia, vos tik jis pradeda veikti.",
       "Kortelėje siūlomos Nessie sukurtos arba peržiūrėtos programos, jūsų organizacijos nuosavos programos ir programos, kurias jau prijungėte. Programa, kurios Nessie nėra peržiūrėjusi, siūloma tik tada, kai ją skelbia pats paslaugos kūrėjas, o agentas jums pasako, kad Nessie jos nėra peržiūrėjusi.",

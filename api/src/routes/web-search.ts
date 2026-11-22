@@ -1,7 +1,7 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import { checkBudget, WebSearchError } from '@nessie/runtime'
-import { WebSearchRequestSchema } from '@nessie/schemas'
+import { WebSearchRequestSchema, type AuthorizedActionContext, type WebSearchRequest } from '@nessie/schemas'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { isWebSearchConfigured, searchWebForPerson } from '../services/web-search.js'
 import type { RouteDeps } from './types.js'
@@ -16,7 +16,7 @@ import type { RouteDeps } from './types.js'
  * an interactive model call passes — a click that costs money is still a cost.
  */
 export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { ledgerIdentity, prisma, requireActorContext } = deps
+  const { requireActorContext } = deps
 
   app.post('/api/web-search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -25,44 +25,52 @@ export const registerWebSearchRoutes = (app: FastifyInstance, deps: RouteDeps): 
     const body = parseInput(WebSearchRequestSchema, request.body, reply)
     if (!body) return reply
 
-    if (!isWebSearchConfigured(ledgerIdentity)) {
-      sendApiError(
-        reply,
-        503,
-        'WEB_SEARCH_UNCONFIGURED',
-        'Web search is not configured on this deployment.',
-      )
-      return reply
-    }
-
-    const budgetDecision = await checkBudget(
-      prisma,
-      {
-        organizationId: actorContext.tenant.organizationId,
-        projectId: actorContext.tenant.projectId,
-        teamId: actorContext.tenant.teamId,
-      },
-      { isHuman: true },
-    )
-    if (budgetDecision.action === 'block') {
-      sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
-      return reply
-    }
-
-    try {
-      const card = await searchWebForPerson({
-        actorContext,
-        ledgerIdentity: ledgerIdentity!,
-        request: body,
-        requestId: request.id,
-      })
-      return reply.send(card)
-    } catch (error) {
-      if (error instanceof WebSearchError) {
-        sendApiError(reply, 502, 'WEB_SEARCH_FAILED', error.message)
-        return reply
-      }
-      throw error
-    }
+    const card = await readSearchPage(deps, actorContext, body, request.id, reply)
+    return card ? reply.send(card) : reply
   })
+}
+
+export const readSearchPage = async (
+  { ledgerIdentity, prisma }: Pick<RouteDeps, 'ledgerIdentity' | 'prisma'>, actorContext: AuthorizedActionContext,
+  body: WebSearchRequest, requestId: string, reply: FastifyReply,
+) => {
+  if (!isWebSearchConfigured(ledgerIdentity)) {
+    sendApiError(
+      reply,
+      503,
+      'WEB_SEARCH_UNCONFIGURED',
+      'Web search is not configured on this deployment.',
+    )
+    return null
+  }
+
+  const budgetDecision = await checkBudget(
+    prisma,
+    {
+      organizationId: actorContext.tenant.organizationId,
+      projectId: actorContext.tenant.projectId,
+      teamId: actorContext.tenant.teamId,
+    },
+    { isHuman: true },
+  )
+  if (budgetDecision.action === 'block') {
+    sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
+    return null
+  }
+
+  try {
+    const card = await searchWebForPerson({
+      actorContext,
+      ledgerIdentity: ledgerIdentity!,
+      request: body,
+      requestId,
+    })
+    return card
+  } catch (error) {
+    if (error instanceof WebSearchError) {
+      sendApiError(reply, 502, 'WEB_SEARCH_FAILED', error.message)
+      return null
+    }
+    throw error
+  }
 }

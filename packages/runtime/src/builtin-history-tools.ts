@@ -9,8 +9,8 @@ export const HISTORY_LOOKUP_TOOL_ID = 'history_lookup'
  * `message_search` can only confirm a phrase somebody already guessed: every
  * term must match, stop words are dropped, and it never lists what was said.
  * This is the other half — a page of the conversation as it happened. It
- * returns nothing a search could not: same channels, same unrestricted rows,
- * same provenance on the read.
+ * pages the same unrestricted rows as search. A settled-card reference reopens
+ * one message through the current thread's full conversation admission.
  *
  * Spec: docs/plans/2026-09-27-history-lookup-and-cache-stable-context.md.
  */
@@ -35,6 +35,10 @@ export const MESSAGE_HISTORY_TOOL_DEFINITION: BuiltinToolDefinition = {
       threadId: {
         type: 'string',
         description: 'Optional exact conversation id from agent_conversations_list, checked for the current requester.',
+      },
+      cardRef: {
+        type: 'string',
+        description: 'Expand a cardRef from this chat. Continue with nextCardRef.',
       },
       before: {
         type: 'string',

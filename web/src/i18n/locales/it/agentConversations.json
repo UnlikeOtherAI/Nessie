@@ -133,11 +133,26 @@
     "title": "Cambiare l’aspetto di un agente",
     "text": "Chiedi all’agente in una conversazione di cambiare il suo avatar. Scegli uno stile per generare un ritratto oppure mantieni l’icona predefinita. Solo tu puoi vedere il ritratto del tuo assistente personale."
   },
+  "results": {
+    "title": "Lavorare con i risultati nella conversazione",
+    "items": [
+      "In un elenco di ticket scegli <strong>Confronta ticket</strong>. Filtra o ordina l’elenco e spunta i ticket che ti interessano. Invia la selezione per condividerla o chiedi all’agente di confrontare le priorità. Se hai il permesso, puoi scegliere una nuova priorità e salvarla.",
+      "Nel brief di Deep Water, apri <strong>Confronta i piani di ricerca</strong>. Passa da un piano all’altro e modifica le sezioni o l’intervallo di date. Ogni piano conserva le sue modifiche. Avvia quello che preferisci o chiedi al pianificatore di suggerire un altro approccio.",
+      "Chiedi all’agente un elenco di documenti, email o record CRM. Seleziona una riga per leggerla sopra la conversazione. Chiudi l’anteprima per tornare alla stessa pagina oppure apri il record completo. L’elenco mostra solo gli elementi a cui hai accesso.",
+      "Apri il campo della domanda su un risultato di ricerca web o seleziona un periodo su un grafico che lo consente. Per chiedere informazioni su un intervallo, scegli il periodo finale. Puoi includere fino a sette periodi consecutivi. Scrivi la domanda e inviala al thread delle risposte insieme alla selezione."
+    ]
+  },
   "cards": {
     "title": "Schede e inserimento sicuro",
     "items": [
       "Gli agenti usano le schede per tutto ciò che devi decidere o compilare: una bozza di email da inviare, una scelta tra opzioni, un piano da approvare.",
-      "Premere un pulsante su una scheda scrive nella conversazione un normale messaggio da parte tua, così tutti possono vedere che cosa è stato deciso e da chi.",
+      "Scegli un’opzione sulla scheda bianca nella conversazione. Alcune schede consentono più scelte. Quando invii la risposta, nella conversazione si vede chi ha risposto.",
+      "In base alla scelta può comparire un altro campo, ad esempio quello della sala per una riunione in presenza. Se cambi opzione e il campo scompare, il suo contenuto viene ignorato.",
+      "Espandi i dettagli per consultare i dati della scheda senza chiedere un altro messaggio all’agente.",
+      "Puoi ancora cercare il testo dei messaggi precedenti, anche se i pulsanti delle relative schede non sono più disponibili.",
+      "Puoi chiedere informazioni su una decisione precedente nella stessa conversazione. L’agente può riaprire i dettagli della scheda che è autorizzato a leggere.",
+      "Sopra la casella del messaggio, <strong>In attesa della tua risposta</strong> mostra una scheda a cui puoi rispondere. Scegli Rispondi qui oppure Vai al messaggio per rileggere lo scambio originale.",
+      "Mentre l’agente prepara una scheda, potresti vederne il titolo e un estratto. Usa i controlli dopo la pubblicazione. Se lo stato rimanda all’esecuzione che ha pubblicato la scheda, selezionalo per leggere il ragionamento dell’agente nella conversazione.",
       "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione.",
       "Quando un agente non riesce ad aprire qualcosa perché serve un account, ad esempio un link a un file in un repository privato, ti propone la connessione in una scheda. Scegli l’app e accedi direttamente nella scheda; solo tu puoi usarla. Se la tua richiesta ha bisogno di quella connessione, l’agente riprende appena funziona.",
       "La scheda suggerisce le app create o verificate da Nessie, le app proprie della tua organizzazione e quelle che hai già collegato. Un’app che Nessie non ha verificato viene suggerita solo quando la pubblica lo stesso produttore del servizio, e l’agente ti dice che Nessie non l’ha verificata.",
