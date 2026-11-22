@@ -1,19 +1,22 @@
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord, consumeActorHumanAuthority, prepareActorHumanAuthority,
   matchesCapturedHumanAuthority, loadUoaDelegatedIdentitySettings,
   type HumanAuthorityAdmission, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { kelpieRunBlockedSql, kelpieTerminal, kelpieToolPolicyAllows,
   type KelpieJobRecord, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
-import { ResumeNotEntitled, ResumeRollback, resumeSuspendedRun } from './run-resume-core.js'
+import { ResumeNotEntitled, ResumeRollback, resumeSuspendedRun, type VerifyCheckpointEvidence } from './run-resume-core.js'
+
+type KelpieResumeDeps = ResolveLiveEntitlementsDeps & { humanAuthority?: HumanAuthorityAdmission;
+  checkpointEvidenceFor?: (reader: AuthorizedActionContext) => VerifyCheckpointEvidence }
 
 const ResumeState = z.object({ actorContext: AuthorizedActionContextSchema,
   interactive: z.literal(true), messageId: z.string().uuid() })
 
 /** The terminal receipt and wake claim commit together; repeated receipts create no second run. */
 export const resumeKelpieJobInTransaction = async (tx: Prisma.TransactionClient, jobId: string,
-  authority: ResolveLiveEntitlementsDeps & { preparedActor?: import('@nessie/schemas').AuthorizedActionContext } = {},
+  authority: KelpieResumeDeps & { preparedActor?: AuthorizedActionContext } = {},
 ): Promise<void> => {
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${jobId}`}, 0))`)
   const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT * FROM kelpie_jobs WHERE id = ${jobId}::uuid`)
@@ -59,6 +62,7 @@ export const resumeKelpieJobInTransaction = async (tx: Prisma.TransactionClient,
   await tx.$executeRawUnsafe('SAVEPOINT kelpie_resume')
   try {
     const resumed = await resumeSuspendedRun(tx, {
+      admitNarrative: authority.checkpointEvidenceFor?.(actorContext),
       organizationId: job.organization_id, runId: job.wait_run_id, suspendedStatus: 'waiting_input',
       triggerMessageId: messageId, interactive: true, resumedByUserId: null,
       resumeActorContext: actorContext, queueKeyPrefix: 'run:kelpie', eventPayload: { kelpieJobId: job.id },
@@ -77,7 +81,7 @@ export const resumeKelpieJobInTransaction = async (tx: Prisma.TransactionClient,
 
 /** Each terminal write keeps its receipt even when this independently prepared wake is denied. */
 export const createKelpieResumeHook = (prisma: import('@prisma/client').PrismaClient,
-  deps: ResolveLiveEntitlementsDeps & { humanAuthority?: HumanAuthorityAdmission } = {},
+  deps: KelpieResumeDeps = {},
 ): KelpieTerminalHook => {
   const noop: KelpieTerminalHook = async () => undefined
   return Object.assign(noop, { prepare: async (jobId: string): Promise<KelpieTerminalHook> => {

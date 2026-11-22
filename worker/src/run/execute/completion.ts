@@ -1,3 +1,5 @@
+import { hasInvestigation, investigationReceipts, revalidateInvestigation } from './investigation-receipts.js'
+import { citeInvestigatedEvidence } from './investigation-citation.js'
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { Prisma } from '@prisma/client'
 import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction,
@@ -63,6 +65,8 @@ export const completeRunExecution = async (
     if (error instanceof ConnectedMailPresentationError && !error.retryable) return null
     throw error
   })
+  await revalidateInvestigation(deps, payload, context)
+  const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
     deps.prisma,
@@ -89,7 +93,7 @@ export const completeRunExecution = async (
         }
       }
       if (!deliverMail) delivery = { kind: 'silent' }
-      else if (await recordDelegationCompletion(tx, context, input.responseText)) {
+      else if (await recordDelegationCompletion(tx, context, responseText)) {
         delivery = { kind: 'silent' }
       } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
@@ -109,20 +113,20 @@ export const completeRunExecution = async (
       } else if (input.rollingWatch) {
         const fold = await foldWatchStatus(tx, context, {
           agentId: context.agent.id,
-          content: input.responseText,
+          content: responseText,
           lastRunId: context.run.id,
           now: completedAt,
           threadId: context.run.threadId,
           triggerId: input.rollingWatch.triggerId,
         })
         delivery = {
-          content: input.responseText,
+          content: responseText,
           editedAt: fold.editedAt.toISOString(),
           kind: 'watch',
           messageId: fold.messageId,
-          restricted: fold.restricted,
+          restricted: hasInvestigation(context) || fold.restricted,
         }
-      } else if (input.concludedQuietly || input.responseText.trim().length === 0) {
+      } else if (input.concludedQuietly || responseText.trim().length === 0) {
         // Nothing was said, so nothing is posted. An agent that answers with a
         // card has already put its whole turn in the conversation, and an empty
         // bubble behind it is the second message this exists to remove. The
@@ -175,7 +179,7 @@ export const completeRunExecution = async (
         const assistantMessage = await createAgentMessage(tx, context, delegatedOwnerId
           ? {
               clientMessageId: `run-reply:${context.run.id}`,
-              content: input.responseText,
+              content: responseText,
               metadata: {
                 ...extraMetadata,
                 delegatedByAgentId: context.agent.id,
@@ -188,7 +192,7 @@ export const completeRunExecution = async (
           : {
               clientMessageId: `run-reply:${context.run.id}`,
               agentId: context.agent.id,
-              content: input.responseText,
+              content: responseText,
               role: 'assistant',
               threadId: context.run.threadId,
               ...(Object.keys(extraMetadata).length > 0
@@ -228,7 +232,7 @@ export const completeRunExecution = async (
           createdAt: assistantMessage.createdAt.toISOString(),
           kind: 'message',
           messageId: assistantMessage.id,
-          restricted: assistantMessage.basis.length > 0,
+          restricted: hasInvestigation(context) || assistantMessage.basis.length > 0,
           role: delegatedOwnerId ? 'user' : 'assistant',
           ...(reply
             ? {
@@ -246,9 +250,10 @@ export const completeRunExecution = async (
       const followup = {
         completedAt: completedAt.toISOString(),
         delivery,
+        investigationReceipts: investigationReceipts(context.investigationCitations),
         iterations: input.iterations,
         planId: planContext.planId,
-        responseText: input.responseText,
+        responseText,
         rootStepId: planContext.rootStepId,
         source: payload,
         toolCallsUsed: input.toolCallsUsed,

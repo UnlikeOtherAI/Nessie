@@ -181,6 +181,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })
   const source = RunExecuteJobPayloadSchema.parse(job.payload)
   const checkpoint = (runId: string, taskId: string) => persistRunCheckpoint(prisma, {
+    investigation: {},
     agentId: s.agentId, organizationId: s.organizationId, runId, taskId, threadId: work.threadId,
     basis: [{ scopeType: 'project', scopeId: s.projectId }, { scopeType: 'agent', scopeId: privateResearch.id }],
     disclosureSources: [], generation: 1, note: 'Private working notes', reason: 'token_limit',

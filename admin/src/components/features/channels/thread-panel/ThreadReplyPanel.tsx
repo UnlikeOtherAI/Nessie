@@ -1,3 +1,4 @@
+import { WaitingOnYou } from '../WaitingOnYou'
 import { Skeleton } from '../../../primitives/Skeleton'
 import {
   useCallback,
@@ -168,7 +169,7 @@ export const ThreadReplyPanel = ({
   // Escape belongs to the input/mention menu.
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') {
+      if (event.key !== 'Escape' || event.defaultPrevented || mentionInvite.prompt) {
         return
       }
       const target = event.target as HTMLElement | null
@@ -179,7 +180,7 @@ export const ThreadReplyPanel = ({
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [closeThread])
+  }, [closeThread, mentionInvite.prompt])
 
   // Render the root and replies as one continuous conversation. Rendering them
   // as separate feeds created a reply-count separator directly above the date
@@ -364,6 +365,9 @@ export const ThreadReplyPanel = ({
               </div>
             ) : (
               <>
+                {activeThreadId && openRootMessageId ? <WaitingOnYou channelId={activeChannel.id}
+                  threadId={activeThreadId} rootMessageId={openRootMessageId}
+                  onJump={({ messageId }) => messageJump.jumpToMessage(messageId)} /> : null}
                 <AlsoSendToChannel
                   checked={alsoSendToChannel}
                   disabled={isSendPending || hasUnresolvedAttempt}

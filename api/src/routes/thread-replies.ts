@@ -9,11 +9,13 @@ import {
   messageInclude,
 } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
+import { registerReferenceListRoutes } from './reference-list.js'
 import type { RouteDeps } from './types.js'
 
 // Message-level reply threads (#233): single-message read (with the viewer's
 // follow state) and explicit follow/unfollow of a reply thread.
 export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerReferenceListRoutes(app, deps)
   const { prisma, requireActorContext } = deps
 
   app.get('/api/threads/:threadId/messages/:messageId', async (request, reply) => {

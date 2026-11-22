@@ -37,6 +37,16 @@
       "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
     ]
   },
+  "mentionTeammate": {
+    "title": "Nefndu liðsfélaga sem hefur ekki gengið í rásina",
+    "intro": "Sláðu inn @ í færslu á rásinni eða svari í þræði, veldu liðsfélagann og ýttu á Senda. Ef viðkomandi er ekki í rásinni sýnir Nessie spjald sem aðeins þú sérð, jafnvel í opinberri rás. Allir valkostir birta upphaflegu skilaboðin þar sem þú skrifaðir þau.",
+    "choices": [
+      "<strong>Birta og senda einkaskilaboð</strong> sendir viðkomandi líka eitt eintak af textanum sem þú slóst inn í einkasamtali. Viðkomandi bætist ekki í rásina og hvorki skrár né fyrri samtöl rásarinnar fylgja.",
+      "<strong>Bæta við rás og birta</strong> bætir viðkomandi í rásina ef þú hefur heimild. Þá getur viðkomandi lesið rásina og séð að þú nefndir hann.",
+      "<strong>Birta aðeins í rásinni</strong> heldur viðkomandi utan rásarinnar. Þessi valkostur sendir hvorki einkaskilaboð né viðbótartilkynningu vegna @merkingarinnar. Sérstakar tilkynningareglur gilda um skyldutilkynningar til teymisins og áskildar staðfestingar."
+    ],
+    "cancel": "Til að halda áfram að skrifa skaltu loka spjaldinu, ýta á Escape eða fara til baka áður en þú velur. Drögin og viðhengin haldast."
+  },
   "webhooks": {
     "title": "Sendu tilkynningar úr öðrum tólum",
     "intro": "Gefðu tóli, til dæmis vöktunarkerfinu þínu, smíðaþjóni eða skriftu, eigið vistfang í rás. Allt sem það sendir þangað birtist í rásinni sem skilaboð undir nafninu sem þú valdir.",
@@ -133,11 +143,28 @@
     "title": "Breyta útliti fulltrúa",
     "text": "Biddu fulltrúann í samtali að breyta auðkennismynd sinni. Veldu stíl til að búa til andlitsmynd eða haltu sjálfgefna tákninu. Aðeins þú sérð mynd persónulega aðstoðarmannsins þíns."
   },
+  "results": {
+    "title": "Vinna með niðurstöður í samtali",
+    "items": [
+      "Veldu <strong>Bera saman verkbeiðnir</strong> á lista yfir verkbeiðnir. Síaðu eða raðaðu listanum og merktu við þær sem þú vilt velja. Deildu listanum eða biddu umboðsmanninn að bera saman forgang í þræðinum þar sem verkbeiðnalistinn birtist. Ef þú hefur heimild geturðu valið nýjan forgang og vistað.",
+      "Opnaðu <strong>Bera saman rannsóknaráætlanir</strong> í rannsóknarlýsingu Deep Water. Skiptu á milli áætlana og breyttu köflum eða tímabili. Hver áætlun heldur sínum breytingum. Ræstu valda áætlun eða biddu um aðra nálgun.",
+      "Biddu um lista yfir skjöl, tölvupóst eða CRM-færslur. Veldu línu til að lesa hana ofan á samtalinu. Lokaðu forskoðuninni til að fara aftur á sömu síðu eða opnaðu alla færsluna. Þú sérð aðeins það sem þú hefur aðgang að.",
+      "Opnaðu spurningareitinn við leitarniðurstöðu eða veldu tímabil á grafi sem býður upp á það. Veldu lokatímabil til að spyrja um lengra bil. Þú getur valið allt að sjö samfelld tímabil. Skrifaðu spurningu og sendu hana með valinu í svarþráðinn.",
+      "Ein greidd leit fer fram þegar þú opnar nýja síðu með vefleitarniðurstöðum. Ef þú spyrð um niðurstöðu á síðunni athugar Nessie aðgang þinn aftur og umboðsmaðurinn notar valda niðurstöðu til að svara. Engin önnur leit er gjaldfærð vegna spurningarinnar.",
+      "Þegar 15 mínútur eru liðnar frá því að þú opnaðir niðurstöðusíðuna þarf að endurnýja niðurstöðuna. Spurningin þín helst í reitnum. Veldu <strong>Endurnýja leit</strong> til að samþykkja eina greidda leit í viðbót. Farðu yfir niðurstöðuna og hugsanlegar breytingar og veldu síðan <strong>Staðfesta og spyrja</strong> til að senda spurninguna. Ef niðurstaðan er horfin geturðu notað drögin með annarri niðurstöðu."
+    ]
+  },
   "cards": {
     "title": "Spjöld og örugg innsláttur",
     "items": [
       "Umboðsmenn nota spjöld fyrir allt sem þú ættir að ákveða eða fylla út: drög að tölvupósti til sendingar, val milli valkosta, áætlun til samþykktar.",
-      "Þegar þú ýtir á hnapp á spjaldi skrifast venjuleg skilaboð frá þér í samtalið, þannig að allir geta séð hvað var ákveðið og af hverjum.",
+      "Veldu svar á hvíta spjaldinu í samtalinu. Á sumum spjöldum má velja fleiri en eitt svar. Þegar þú sendir svarið sést í samtalinu hver svaraði.",
+      "Val þitt getur birt nýjan reit, til dæmis fyrir fundarherbergi ef fólk hittist á staðnum. Ef þú breytir valinu og reiturinn hverfur er svarið í honum hunsað.",
+      "Opnaðu nánari upplýsingar til að skoða gögnin á spjaldinu án þess að biðja umboðsmanninn um önnur skilaboð.",
+      "Þú getur enn leitað í texta eldri skilaboða þótt hnapparnir á spjöldum þeirra séu horfnir.",
+      "Þú getur spurt um fyrri ákvörðun í sama samtali. Umboðsmaðurinn getur opnað aftur þær upplýsingar á spjaldinu sem hann má lesa.",
+      "Fyrir ofan skilaboðareitinn sýnir <strong>Bíður eftir þér</strong> spjald sem þú getur svarað. Svaraðu þar eða farðu í upprunalegu skilaboðin.",
+      "Á meðan umboðsmaðurinn útbýr spjald geturðu séð titil og útdrátt. Hnapparnir verða virkir þegar spjaldið birtist. Ef staðan tengist keyrslunni sem birti spjaldið geturðu valið hana til að sjá hvernig umboðsmaðurinn hugsaði í samtalinu.",
       "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu.",
       "Þegar umboðsmaður getur ekki opnað eitthvað af því að til þess þarf aðgang, til dæmis tengil á skrá í lokuðu safni, býður hann tenginguna á spjaldi. Veldu forritið og skráðu þig inn beint á spjaldinu; aðeins þú getur notað það. Ef beiðnin þín þarf þessa tengingu heldur umboðsmaðurinn áfram um leið og hún virkar.",
       "Spjaldið stingur upp á forritum sem Nessie hefur gert eða yfirfarið, eigin forritum fyrirtækisins þíns og forritum sem þú hefur þegar tengt. Forriti sem Nessie hefur ekki yfirfarið er aðeins stungið upp á þegar framleiðandi þjónustunnar gefur það sjálfur út, og umboðsmaðurinn segir þér að Nessie hafi ekki yfirfarið það.",

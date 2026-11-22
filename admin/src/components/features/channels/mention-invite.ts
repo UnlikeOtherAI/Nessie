@@ -1,52 +1,44 @@
 import type { ChannelRecord, UserRecord } from '../../../lib/api-client'
+import type { collectMentionRanges } from '../../../lib/markdown-editor'
 
-/**
- * Who a draft addresses, read the way the server reads it.
- *
- * `resolveMessageMentions` (`@nessie/runtime`) treats `@<display name>`
- * followed by a boundary as a mention. The composer uses the same structural
- * rule to find the people a draft names, so the pre-send question is asked
- * about exactly the people the server would alert — no more, no fewer. Whether
- * any of them cannot read the channel is then the server's answer
- * (`GET /api/channels/:channelId/mention-audience`), never decided here.
- */
-
-const escapeRegExp = (value: string): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-const mentionsName = (text: string, name: string): boolean =>
-  name.length > 0
-  && new RegExp(`@${escapeRegExp(name)}(?:\\s|$|[^\\w])`, 'i').test(text)
-
-/**
- * Every active person in the organisation directory. Deactivated people are
- * only present in an owner's management view, and are never addressable.
- */
 export const mentionableUsers = (users: UserRecord[]): UserRecord[] =>
-  users.filter((user) => !user.deactivatedAt)
+  users.filter(user => !user.deactivatedAt)
 
-/**
- * A DM's pair is fixed and a system conversation (the Personal Assistant's
- * home) belongs to nobody else, so neither ever asks about an invite.
- */
 export const channelMayAskToInvite = (channel: ChannelRecord | null): channel is ChannelRecord =>
-  channel !== null && channel.type !== 'dm' && !channel.systemChannelType
+  channel !== null && channel.type === 'standard' && !channel.systemChannelType
 
-/**
- * The people a draft @mentions who are not already known to be in the channel.
- * Known members are skipped only to save a round trip; everyone else goes to
- * the server, which decides.
- */
-export const findMentionedNonMemberIds = (
-  text: string,
-  users: UserRecord[],
-  input: { channelId: string; currentUserId: string | undefined },
-): string[] => {
-  if (!text.includes('@')) return []
-  return mentionableUsers(users)
-    .filter((user) =>
-      user.id !== input.currentUserId
-      && !user.channelIds.includes(input.channelId)
-      && user.displayName !== null && mentionsName(text, user.displayName))
-    .map((user) => user.id)
+/** Picked tags keep their identity. Resolve only the remaining plain text by name.
+ * Ambiguous typed names must be picked before they can address anyone. */
+export function mentionedPeople(text: string, ranges: ReturnType<typeof collectMentionRanges>, users: UserRecord[]) {
+  let plain = text
+  const selected = new Set<string>()
+  for (const range of [...ranges].reverse()) {
+    if (text.slice(range.start, range.end) !== range.text) continue
+    plain = plain.slice(0, range.start) + ' ' + plain.slice(range.end)
+    if (range.type === 'user') selected.add(range.id)
+  }
+  const byName = new Map<string, string[]>()
+  for (const user of mentionableUsers(users)) {
+    if (!user.displayName) continue
+    const name = user.displayName.toLowerCase()
+    byName.set(name, [...(byName.get(name) ?? []), user.id])
+  }
+  // Prefer the longest complete name ("Alex Smith" over "Alex").
+  const names = [...byName.keys()].sort((a, b) => b.length - a.length)
+  for (const token of plain.matchAll(/@/g)) {
+    const tail = plain.slice(token.index + 1).toLowerCase()
+    const match = names.find(name => tail.startsWith(name) && !/^\w/.test(tail.slice(name.length)))
+    if (!match) continue
+    const ids = byName.get(match)!
+    if (ids.length > 1) return { ambiguous: true, ids: [] }
+    selected.add(ids[0]!)
+  }
+  return { ambiguous: false, ids: [...selected] }
 }
+
+export type MentionDelivery = {
+  channelMentionUserIds: string[]
+  directUserIds?: string[]
+}
+
+export type MentionChoice = 'direct' | 'invite' | 'channel'

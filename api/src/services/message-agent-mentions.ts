@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere } from '@nessie/db'
 import { mentionedAgentIdsFromContent } from '@nessie/runtime'
-import { AgentMentionSchema, type AgentMention } from '@nessie/schemas'
+import { AgentMentionSchema, readTicketReference, type AgentMention } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
 import { ChannelPostForbiddenError } from './channel-posting-policy.js'
@@ -68,8 +68,11 @@ export const resolveAgentMentionsForSend = async (
   const ordinaryMentionIds = [...new Set(agentMentions
     .filter((mention) => mention.principalUserId === undefined)
     .map((mention) => mention.agentId))]
+  // The person's PA home has one permanent binding without a presence principal.
+  // Cards there address that same DM recipient by its agent id.
+  const paHome = channel.systemChannelType === 'personal_assistant' && channel.agentBindings.length === 1
   const boundOrdinaryAgents = channel.agentBindings.flatMap((binding) =>
-    !binding.principalUserId && binding.agent.agentKind !== 'personal_assistant'
+    !binding.principalUserId && (binding.agent.agentKind !== 'personal_assistant' || paHome)
       ? [{ id: binding.agent.id, name: binding.agent.name }]
       : [],
   )
@@ -176,7 +179,8 @@ export const findPendingAgentInvitesForStoredMessage = async (
 ): Promise<Array<{ id: string; name: string }>> => {
   // Replaying a committed post remains successful even if its destination has
   // since become read-only or a single-agent system conversation.
-  if (input.channel.adminOnlyPosting || input.channel.systemChannelType) return []
+  if (input.channel.adminOnlyPosting || input.channel.systemChannelType
+    || readTicketReference(input.message.metadata)) return []
   const content = input.message.content
   const agentMentions = storedAgentMentionsOf(input.message)
   const resolved = await resolveAgentMentionsForSend(prisma, {
@@ -221,6 +225,7 @@ export const replayMessageWithPendingAgentInvites = async (
 
 export const replayMessageWithoutPendingAgentInvitesIfUnaddressed = (
   message: MessageWithReactions,
-) => !message.content.includes('@') && storedAgentMentionsOf(message).length === 0
+) => (readTicketReference(message.metadata) !== undefined
+  || (!message.content.includes('@') && storedAgentMentionsOf(message).length === 0))
   ? { kind: 'replayed' as const, message, pendingAgentInvites: [] }
   : null

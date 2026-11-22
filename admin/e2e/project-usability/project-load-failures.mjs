@@ -56,9 +56,9 @@ export const exerciseProjectLoadFailures = async ({
   try {
     failBoards = true
     await page.goto(`${adminUrl}/projects/${project.id}/board`, { waitUntil: 'domcontentloaded' })
-    const boardFailure = page.getByText('Failed to load boards.')
+    const boardFailure = page.getByText("Couldn't load boards.").filter({ has: page.getByRole('button', { name: 'Retry', exact: true }) })
     await boardFailure.waitFor()
-    await page.getByText("Couldn't load boards.").waitFor()
+    await page.getByText('Could not load boards.', { exact: true }).waitFor()
     assert.equal(
       await page.getByText('There are no boards yet.', { exact: true }).count(),
       0,

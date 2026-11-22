@@ -1,3 +1,4 @@
+import { admitContextInvestigations, blockInvestigationMap } from './context-investigations.js'
 import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import { CLIENTS_REPLY_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
@@ -115,7 +116,8 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
       sources: receiptsForContextBlocks(inherited, [block]).map(receipt => receipt.source) }))
   const sourceReceipts = receiptsForContextBlocks(inherited, blocks)
   await authorizeContextSources(deps, payload, context, sourceReceipts)
-  return { blocks, sourceReceipts }
+  await admitContextInvestigations(deps, payload, context, inherited, blocks)
+  return { blocks, sourceReceipts, investigations: blockInvestigationMap(inherited, blocks) }
 }
 
 /** Frozen admitted source instructions, not a reload of mutable agent/document settings. */
@@ -138,6 +140,7 @@ export const goalAttachedInstructionContext = async (deps: ExecutionDependencies
     const selected = frozen.length ? frozen : originals
     const attachedReceipts = receiptsForContextBlocks(source, selected)
     await authorizeContextSources(deps, payload, context, attachedReceipts)
+    await admitContextInvestigations(deps, payload, context, source, selected)
     for (const receipt of attachedReceipts) receipts.set(hashJsonValue(receipt), receipt)
     for (const block of selected) {
       blocks.push({ ...structuredClone(block), scope, evidenceRef: undefined,

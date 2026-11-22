@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
+import { registerRunRoutes } from '../src/routes/runs.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -129,6 +130,7 @@ export const seedWaitingCard = async (
     data: {
       agentId: agent.id,
       note: 'Asked which receipts are business expenses; waiting for the answer.',
+      sources: { version: 1, links: [], investigationReceipts: [] },
       organizationId: organization.id,
       reason: 'card_response',
       rootMessageId: root?.id ?? null,
@@ -194,7 +196,7 @@ export const cleanupWaitingCard = async (prisma: PrismaClient, seed: WaitingCard
 }
 
 /** The real send and press routes on real deps; only the realtime hub records rather than publishes. */
-export const appFor = (prisma: PrismaClient, seed: WaitingCardSeed, published: Published[]): FastifyInstance => {
+export const appFor = (prisma: PrismaClient, seed: Pick<WaitingCardSeed, 'actorContext'>, published: Published[]): FastifyInstance => {
   const app = Fastify({ logger: false })
   const deps = {
     ...createRequestHelpers(prisma),
@@ -209,10 +211,12 @@ export const appFor = (prisma: PrismaClient, seed: WaitingCardSeed, published: P
       },
     },
     requireActorContext: () => seed.actorContext,
+    requireUserActor: (actor: AuthorizedActionContext) => actor.actor.actorType === 'user',
     sharedModelClient: null,
   } as unknown as RouteDeps & { dashboardCredentials: never }
   registerCreateThreadMessageRoute(app, deps)
   registerAgentCardRoutes(app, deps)
+  registerRunRoutes(app, deps)
   return app
 }
 

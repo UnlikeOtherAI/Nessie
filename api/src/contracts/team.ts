@@ -131,6 +131,7 @@ export const ChannelMentionAudienceUserIdsSchema = z
   .max(MAX_MENTION_AUDIENCE_USER_IDS)
 
 export const ChannelMentionAudienceRecordSchema = z.object({
+  unavailable: z.literal(true).optional(),
   outsiderUserIds: z.array(UserIdSchema),
   viewerCanAddMembers: z.boolean(),
 })

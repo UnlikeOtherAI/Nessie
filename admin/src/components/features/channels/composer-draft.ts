@@ -31,6 +31,8 @@ export type ComposerDraft = {
     creditBudgetIntent?: RunCreditBudgetIntent
     creditBudgetIntentInvalid?: true
     explicitGoalIntent?: true
+    sourcePosted?: true
+    directCopies?: Array<{ userId: string; clientMessageId: string }>
     extras: SendMessageThreadExtras
     requiresConfirmation?: true
     /**
@@ -136,8 +138,13 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     : RunCreditBudgetIntentSchema.safeParse(rawAttempt.creditBudgetIntent)
   const rawExtras = rawAttempt && isRecord(rawAttempt.extras) ? rawAttempt.extras : null
   const wireframeContext = WireframeAuthoringContextSchema.safeParse(rawExtras?.wireframeContext)
+  const channelMentions = z.array(z.string().uuid()).max(50).safeParse(rawExtras?.channelMentionUserIds)
+  const directCopies = z.array(z.object({ userId: z.string().uuid(), clientMessageId: z.string().min(1).max(200) }))
+    .max(50).safeParse(rawAttempt?.directCopies)
   const extras: SendMessageThreadExtras | null = rawExtras
     ? {
+      ...(rawExtras.channelMentionUserIds !== undefined
+        ? { channelMentionUserIds: channelMentions.success ? channelMentions.data : [] } : {}),
       ...(typeof rawExtras.rootMessageId === 'string' ? { rootMessageId: rawExtras.rootMessageId } : {}),
       ...(typeof rawExtras.alsoSendToChannel === 'boolean'
         ? { alsoSendToChannel: rawExtras.alsoSendToChannel } : {}),
@@ -158,6 +165,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
     ? {
       agentMentions: rawAttempt.agentMentions as AgentMention[],
       clientMessageId: rawAttempt.clientMessageId,
+      ...(directCopies.success && rawAttempt.sourcePosted === true ? { sourcePosted: true as const } : {}),
+      ...(directCopies.success ? { directCopies: directCopies.data } : {}),
       ...(typeof rawAttempt.content === 'string' ? { content: rawAttempt.content } : {}),
       ...(creditBudgetIntent?.success ? { creditBudgetIntent: creditBudgetIntent.data } : {}),
       ...(rawAttempt.creditBudgetIntentInvalid === true

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, exponentialBackoffMs, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
+import { CheckpointEvidenceUnavailable, claimCheckpointForRun, inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
   CLIENTS_SERVICE_PURPOSE,
   parseAgentId,
@@ -18,7 +18,7 @@ import { consumePreparedWorkerAuthority, createWorkerHumanAuthority } from '../h
 import { enqueueQueueJob, enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy, lockThreadRunSlot } from '../thread-serialization.js'
 import { resolveAutoContinuations } from '../run-budget.js'
-import { claimCheckpointForRun } from './checkpoint.js'
+import { checkpointEvidenceFor } from '../../checkpoint-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 // Non-interactive continuation (spec §5).
@@ -49,6 +49,24 @@ export const shouldAutoContinue = (input: {
 const AUTO_CONTINUATION_ATTEMPTS = 12
 const autoContinuationWaitMs = (attempt: number): number =>
   exponentialBackoffMs({ attempt: attempt - 1, baseMs: 15_000, capMs: 5 * 60_000 })
+
+const deferAutoContinuation = async (
+  db: Pick<PrismaClient, '$executeRaw'>, continuation: RunAutoContinuationJobPayload,
+): Promise<null> => {
+  if (continuation.attempt < AUTO_CONTINUATION_ATTEMPTS) {
+    const attempt = continuation.attempt + 1
+    await enqueueQueueJob(db, {
+      delayMs: autoContinuationWaitMs(continuation.attempt),
+      idempotencyKey: `run:continue:wait:${continuation.checkpointId}:${attempt}`,
+      payload: { ...continuation, attempt },
+      topic: RUN_AUTO_CONTINUATION_TOPIC,
+    })
+  } else {
+    console.warn(`[worker] run ${continuation.stoppedRun.id} stopped waiting to auto-continue; `
+      + 'its checkpoint stays for a Continue press or reply')
+  }
+  return null
+}
 
 /** The continuation a stopped run plans for itself, from its own job and context. */
 export const enqueueAutoContinuation = async (
@@ -103,7 +121,7 @@ export const startAutoContinuation = async (
     const { source, stoppedRun } = continuation
     const checkpoint = await tx.runCheckpoint.findUnique({
       where: { id: continuation.checkpointId },
-      select: { consumedByRunId: true },
+      select: { id: true, consumedByRunId: true, reason: true, sources: true },
     })
     if (!checkpoint || checkpoint.consumedByRunId !== null) return null
 
@@ -128,20 +146,7 @@ export const startAutoContinuation = async (
       ...(stoppedRun.principalUserId ? { principalUserId: stoppedRun.principalUserId } : {}),
       threadId: stoppedRun.threadId,
     })) {
-      if (continuation.attempt < AUTO_CONTINUATION_ATTEMPTS) {
-        await enqueueQueueJob(tx, {
-          delayMs: autoContinuationWaitMs(continuation.attempt),
-          idempotencyKey: `run:continue:wait:${continuation.checkpointId}:${continuation.attempt + 1}`,
-          payload: { ...continuation, attempt: continuation.attempt + 1 },
-          topic: RUN_AUTO_CONTINUATION_TOPIC,
-        })
-      } else {
-        console.warn(
-          `[worker] run ${stoppedRun.id} stopped waiting to auto-continue; `
-          + 'its checkpoint stays for a Continue press or reply',
-        )
-      }
-      return null
+      return deferAutoContinuation(tx, continuation)
     }
 
     const run = await tx.run.create({
@@ -173,7 +178,14 @@ export const startAutoContinuation = async (
       select: { id: true },
     })
 
-    if (!await claimCheckpointForRun(tx, { checkpointId: continuation.checkpointId, runId: run.id })) {
+    const actorContext = withActionContext(source.actorContext, {
+      agentId: parseAgentId(stoppedRun.agentId),
+      channelId: parseChannelId(stoppedRun.channelId),
+      taskId: parseTaskId(task.id),
+      threadId: parseThreadId(stoppedRun.threadId),
+    })
+    const verify = checkpointEvidenceFor(originalActor)
+    if (!await claimCheckpointForRun(tx, checkpoint, run.id, receipts => verify(tx, receipts, actorContext))) {
       // Someone else already claimed the checkpoint; there is nothing for this
       // continuation to resume from, so roll the whole unit back.
       throw new Error('CHECKPOINT_ALREADY_CONSUMED')
@@ -186,12 +198,7 @@ export const startAutoContinuation = async (
     await enqueueRunExecution(
       tx,
       {
-        actorContext: withActionContext(source.actorContext, {
-          agentId: parseAgentId(stoppedRun.agentId),
-          channelId: parseChannelId(stoppedRun.channelId),
-          taskId: parseTaskId(task.id),
-          threadId: parseThreadId(stoppedRun.threadId),
-        }),
+        actorContext,
         agentId: source.agentId,
         ...(stoppedRun.principalUserId ? { principalUserId: stoppedRun.principalUserId } : {}),
         interactive: false,
@@ -218,6 +225,10 @@ export const startAutoContinuation = async (
     })
 
     return run.id
+  }).catch((error: unknown) => {
+    if (error instanceof CheckpointEvidenceUnavailable && prepared.status === 'allowed') {
+      return deferAutoContinuation(prisma, continuation)
+    }
+    throw error
   })
-
 }

@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { canModifyChannel, isGroupDm, loadTeamProjectScope } from '@nessie/team-admin'
+import { canModifyChannel, isGroupDm, listLiveTeamPeople, loadTeamProjectScope } from '@nessie/team-admin'
 
 import { emitAuditEvent } from './audit.js'
 
@@ -132,26 +133,26 @@ export const addMemberToChannel = async (
   )
   if (refusal) return refusal
 
-  // The channel is already proven to be in this organisation, so the target is
-  // checked against the same one: a cross-org user can never be added.
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: actorContext.tenant.organizationId, userId: input.userId },
-  })
-  if (!isOrgMember) return { kind: 'target_not_in_organization' }
+  const people = await listLiveTeamPeople(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
+  if (!people.some(person => person.userId === input.userId)) return { kind: 'target_not_in_organization' }
 
-  await prisma.channelMember.upsert({
-    where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
-    create: { channelId: input.channelId, userId: input.userId },
-    update: {},
+  const added = await prisma.channelMember.createMany({
+    data: [{ channelId: input.channelId, userId: input.userId }], skipDuplicates: true,
   })
-  await emitAuditEvent(prisma, {
-    actorContext,
-    action: 'channel.member_added',
-    resourceId: input.channelId,
-    resourceType: 'channel',
-    outcome: 'success',
-    metadata: { memberUserId: input.userId },
-  })
+  if (added.count) {
+    await emitAuditEvent(prisma, {
+      actorContext,
+      action: 'channel.member_added',
+      resourceId: input.channelId,
+      resourceType: 'channel',
+      outcome: 'success',
+      metadata: { memberUserId: input.userId },
+    })
+  }
   return { kind: 'changed' }
 }
 
