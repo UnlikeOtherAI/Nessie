@@ -100,6 +100,8 @@ export type McpToolContext = {
    */
   knowledge: KnowledgeAccess | null
   prisma: PrismaClient
+  /** Resolve the API origin for a provider callback using the HTTP origin policy. */
+  publicOrigin?: string
   /**
    * The realtime hub the routes publish through, so a comment an agent adds
    * refreshes an open ticket dialog exactly as a person's does. Optional for

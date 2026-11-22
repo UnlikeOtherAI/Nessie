@@ -10,6 +10,8 @@ import { CustomerImportError } from './errors.js'
 export type CustomerImportSourceDescriptor = z.infer<typeof CommsCustomerImportSourceSchema>
 export type CustomerImportSourceDeps = {
   prisma: PrismaClient; fileService: Pick<FileService, 'openStream'>;
+  /** Granted only by the scoped paired-agent entry point. */
+  allowPairedAccess?: boolean;
   accessFor: (actor: AuthorizedActionContext) => Promise<TaskSetKnowledgeAccess>;
 }
 export type ResolvedCustomerImportSource = {

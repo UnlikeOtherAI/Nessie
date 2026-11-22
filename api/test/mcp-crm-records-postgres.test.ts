@@ -123,7 +123,9 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
   }
   const { client, call } = await connect(['clients_read', 'clients_write'])
   const listed = await client.listTools()
-  assert.equal(listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_')).length, 31)
+  const recordTools = listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_'))
+    .filter(tool => !tool.name.startsWith('nessie_clients_crm_suggestion_'))
+  assert.equal(recordTools.length, 31)
   const selected = { kind: 'businesses', objectId: 'company-object' }
   const schema = (await call('schema_get', selected)).payload
   assert.notEqual(redactDetectedSecrets(schemaVersion), schemaVersion, 'raw fingerprints reproduce the live mask')
