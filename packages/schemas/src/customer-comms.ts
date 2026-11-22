@@ -136,6 +136,7 @@ export const CommsEndpointListResponseSchema = z.object({
   endpoints: z.array(CommsEndpointSchema),
   availableMailboxes: z.array(z.object({
     id: z.string().uuid(),
+    clientsOnly: z.boolean().optional(),
     label: z.string(),
     address: z.string(),
     teamId: z.string().uuid(),

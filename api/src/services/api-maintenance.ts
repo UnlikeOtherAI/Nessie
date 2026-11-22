@@ -84,8 +84,12 @@ export const runRefreshCredentialSweep = async (
   initial = false,
 ): Promise<void> => {
   try {
-    await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, () =>
-      sweepExpiredUoaSessionCredentials(prisma))
+    await withSweepLock(lockPool, REFRESH_CREDENTIAL_SWEEP_LOCK, async () => {
+      await sweepExpiredUoaSessionCredentials(prisma)
+      const expired = { expiresAt: { lte: new Date() } }
+      await prisma.mailboxShareRequest.deleteMany({ where: expired })
+      await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
+    })
   } catch {
     console.error(
       initial

@@ -31,6 +31,9 @@ const serviceName = (value: string | null): string => {
 
 const callbackErrorCopy = (service: string): Record<string, string> => ({
   access_denied: i18n.t('page.callbackIncomplete', { ns: 'settingsConnections' }),
+  scope_mismatch: i18n.t('mailboxTransfer.scopeMismatch', { ns: 'settingsConnections' }),
+  transfer_busy: i18n.t('mailboxTransfer.busy', { ns: 'settingsConnections' }),
+  transfer_unavailable: i18n.t('mailboxTransfer.failed', { ns: 'settingsConnections' }),
   account_mismatch: i18n.t('page.accountMismatch', { ns: 'settingsConnections' }),
   connect_failed: i18n.t('page.serviceConnectFailed', { ns: 'settingsConnections', service }),
   connector_unavailable: i18n.t('page.serviceUnavailable', { ns: 'settingsConnections', service }),

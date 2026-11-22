@@ -83,6 +83,7 @@ const makeContext = (
   destination: typeof SHARED_ROOM | typeof OWNERS_ASSISTANT_DM = SHARED_ROOM,
   {
     withRunContext = true,
+    mailboxAgentAllowed = true,
     /** The owner's own Personal Assistant conversation, and who is in it. */
     ownersHomeMembers = [USER] as string[] | null,
   } = {},
@@ -131,7 +132,9 @@ const makeContext = (
       },
     },
     commsConnection: {
-      findMany: async () => connections,
+      findMany: async ({ where }: { where: { mailboxAgentAccess?: unknown } }) =>
+        where.mailboxAgentAccess && !mailboxAgentAllowed ? [] : connections,
+      findFirst: async () => connections[0] ?? null,
       findUnique: async ({ where }: { where: { id: string } }) => {
         const connection = connections.find((entry) => entry.id === where.id)
         return connection ? withoutCredential(connection) : null
@@ -278,6 +281,17 @@ for (const { ask, capabilityId, read } of READS_WITH_NO_CONNECTION) {
     ])
   }))
 }
+
+test('an owned mailbox without the agent grant asks for access without posting a connect card',
+  () => withAuthSecret(async () => {
+    const { cards, context, homeCards } = makeContext([connectionWith(getGoogleCapability('gmail.read').scopes)],
+      SHARED_ROOM, { mailboxAgentAllowed: false })
+
+    const message = await rejectionOf(runGmailSearchTool(context, {}))
+    assert.match(message, /allow me under Agents with access/)
+    assert.deepEqual(homeCards, [])
+    assert.deepEqual(cards, [])
+  }))
 
 test('a connection whose credential row is gone asks to connect again', () => withAuthSecret(async () => {
   const { context, homeCards } = makeContext([connectionWith(getGoogleCapability('gmail.read').scopes)])

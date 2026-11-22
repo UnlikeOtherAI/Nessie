@@ -16,7 +16,7 @@
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Iż-żieda ta’ kanal teħtieġ sid tal-organizzazzjoni jew amministratur.",
+      "Il-membri tat-tim jistgħu jżidu kanal tal-email għal indirizz li jikkontrollaw. Tipi oħra ta’ kanali jeħtieġu sid jew amministratur tal-organizzazzjoni.",
       "Għall-Facebook u l-Instagram: Facebook Page li tmexxi bit-task tal-Messaging, u, għall-Instagram, account professjonali marbut ma’ dik il-Page.",
       "Għall-email: indirizz tat-tim kondiviż konness taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Wieġeb għal indirizz tal-email kondiviż",
     "steps": [
+      "Meta żżid kanal, agħżel Email u qabbad indirizz li tikkontrolla. Għal Gmail, uża password tal-app. Il-kanal il-ġdid jistgħu jaqrawh biss il-persuni li tagħtihom aċċess.",
       "F’<strong>Żid kanal</strong>, agħfas <strong>Agħżel kaxxa tal-posta</strong> fuq <strong>Email</strong>, agħżel il-kaxxa tal-posta tat-tim u agħfas <strong>Żid kaxxa tal-posta</strong>. Kulħadd fit-tim imbagħad jista’ jaqra l-messaġġi kondiviżi tagħha.",
       "Il-kanal jibda bħala <strong>Qari biss</strong>. Meta ħadd ieħor ma jwieġeb minn dak l-indirizz iktar, imla <strong>Ibda tibgħat minn Nessie</strong> u agħfas <strong>Attiva t-tibgħit</strong>.",
       "Taħt <strong>Taqra l-posta li tasal bħala</strong>, agħżel xi ħadd li jibqa’ fit-tim; Nessie jaqra l-kaxxa bl-aċċess tiegħu."

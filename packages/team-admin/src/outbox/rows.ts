@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { outboxStatusesOfView, type OutboxView } from '@nessie/schemas'
 
 import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope, type OutboxTeamScope } from './errors.js'
@@ -9,9 +10,12 @@ import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope, type 
  * The predicate is a parameter of the list and the item read, so an agent's
  * reader (`outboxAgentReadableWhere`) goes through the same functions.
  */
-export const outboxReadableWhere = (scope: OutboxTeamScope): Prisma.OutboxItemWhereInput => ({
+type OutboxReader = OutboxTeamScope & { userId?: string }
+
+export const outboxReadableWhere = (scope: OutboxReader): Prisma.OutboxItemWhereInput => ({
   organizationId: scope.organizationId,
   teamId: scope.teamId,
+  endpoint: scope.userId ? commsEndpointAudienceWhere(scope.userId) : { grantRequired: false },
 })
 
 /**
@@ -41,7 +45,7 @@ export const outboxAgentReadableWhere = (
   OR: [
     { emailSenderEndpointId: { in: [...scope.endpointIds] } },
     { emailSenderEndpointId: null, endpointId: { in: [...scope.endpointIds] } },
-    { request: { agentId: scope.agentId } },
+    { request: { agentId: scope.agentId }, endpoint: { grantRequired: false } },
   ],
 })
 
@@ -72,7 +76,7 @@ export const outboxItemInclude = {
 export type OutboxItemRow = Prisma.OutboxItemGetPayload<{ include: typeof outboxItemInclude }>
 
 export const loadOutboxItem = async (
-  db: OutboxDb, scope: OutboxTeamScope, id: string, readable: Prisma.OutboxItemWhereInput = outboxReadableWhere(scope),
+  db: OutboxDb, scope: OutboxReader, id: string, readable: Prisma.OutboxItemWhereInput = outboxReadableWhere(scope),
 ): Promise<OutboxItemRow> => {
   const row = await db.outboxItem.findFirst({ where: { AND: [{ id }, readable] }, include: outboxItemInclude })
   if (!row) throw outboxItemNotFound()

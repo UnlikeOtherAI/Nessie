@@ -11,6 +11,7 @@ import {
 } from '@nessie/comms-connect'
 
 import { toInputJson } from '../../db/prisma-json.js'
+import { GmailTransferError, type prepareGmailCutover } from './gmail-transfer.js'
 
 /**
  * Persist the outcome of a successful provider `connect()` into durable state:
@@ -23,6 +24,7 @@ import { toInputJson } from '../../db/prisma-json.js'
  * key) and re-activates a previously disconnected connection.
  */
 export type PersistConnectedAccountInput = {
+  cutover?: Awaited<ReturnType<typeof prepareGmailCutover>>
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   organizationId: string
   /** The team the flow was started in; the same account in another team is another row. */
@@ -67,6 +69,20 @@ export const persistConnectedAccount = async (
   ])
 
   return prisma.$transaction(async (tx) => {
+    if (input.provider === 'google' && connect.providerAccountId) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${connect.providerAccountId}, 0))`
+      if (input.cutover) await input.cutover.retire(tx)
+      else {
+        const retired = await tx.commsConnection.count({ where: {
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId, provider: 'google',
+          providerAccountId: connect.providerAccountId, transferredAt: { not: null },
+        } })
+        if (retired && !await tx.commsConnection.count({ where: {
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId, provider: 'google',
+          providerAccountId: connect.providerAccountId, transferredAt: null, status: 'active',
+        } })) throw new GmailTransferError('transfer_unavailable')
+      }
+    }
     const authorizationOrigin = await captureCommsSourceAuthority(tx, { organizationId: input.organizationId,
       teamId: input.teamId, userId: input.userId }, input.sourceActor)
     const connection = await tx.commsConnection.upsert({
@@ -96,6 +112,7 @@ export const persistConnectedAccount = async (
           : {}),
       },
       update: {
+        authorizationRevision: { increment: 1 },
         authorizationOrigin,
         status: 'active',
         grantedScopes,
@@ -153,6 +170,7 @@ export const persistConnectedAccount = async (
 
     // Connecting again is the explicit recovery: the account works again.
     await recordCommsConnectionHealth(tx, { connectionId: connection.id, reason: null })
+    await input.cutover?.finish(tx, connection.id)
     return connection.id
   })
 }

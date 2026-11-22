@@ -1,11 +1,15 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { captureCommsSourceAuthority } from './comms-source-authority.js'
+import { isLiveCommsTeamMember } from './comms-team-membership.js'
 import {
   ImapError,
   MailDialError,
   MailWireError,
   normalizeAddress,
   resolveMailboxEndpoints,
+  parseMailboxDiscoveryAddress,
+  providerForDomain,
   SmtpError,
   type MailboxLegResolution,
   type MailboxResolution,
@@ -298,6 +302,7 @@ export type CreateMailboxConnectionInput = {
   organizationId: string
   actor: ActingMember
   scope: MailboxConnectionScope
+  clientsOnly?: true
   /** Required for team scope; user scope always binds to the acting person. */
   teamId?: string | null
   label: string
@@ -334,37 +339,57 @@ export const createMailboxConnection = async (
   input: CreateMailboxConnectionInput,
   options: { encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
 ): Promise<MailboxConnectionRecord> => {
-  if (input.scope === 'team' && !MANAGER_ROLES.has(input.actor.role)) {
-    throw new MailboxConnectionError(
-      'not_permitted',
-      'Only an owner or admin can connect a shared mailbox for a team.',
-    )
-  }
   const address = normalizeAddress(input.address)
   if (!address) {
     throw new MailboxConnectionError('invalid_address', 'That is not a valid email address.')
   }
   const teamId = input.scope === 'team' ? (input.teamId ?? null) : null
+  const restrictedSetup = input.scope === 'team' && input.clientsOnly === true
+  if (input.scope === 'team' && !restrictedSetup && !MANAGER_ROLES.has(input.actor.role)) {
+    throw new MailboxConnectionError('not_permitted', 'Only an owner or admin can connect a shared mailbox for a team.')
+  }
+  const membership = {
+    organizationId: input.organizationId,
+    teamId: input.actor.teamId,
+    userId: input.actor.userId,
+    uoaTeamRoles: input.actor.sourceActor?.actionContext.uoaTeamRoles,
+  }
   if (input.scope === 'team') {
     if (!teamId) {
       throw new MailboxConnectionError('team_not_found', 'Choose a team for this mailbox.')
     }
     await assertTeamInOrganization(prisma, input.organizationId, teamId, input.actor.teamId)
+    if (restrictedSetup && !await isLiveCommsTeamMember(prisma, membership)) {
+      throw new MailboxConnectionError('not_permitted', 'Join this team before connecting a mailbox.')
+    }
   }
 
   const username = input.username?.trim() || address
+  if (restrictedSetup && username.toLowerCase() !== address) {
+    throw new MailboxConnectionError('invalid_address', 'Sign in with the address you want to connect.')
+  }
+  const domain = restrictedSetup ? parseMailboxDiscoveryAddress(address).domain : null
+  const provider = domain ? providerForDomain(domain) : undefined
+  const registered = provider?.passwordConfig
+  if (domain && !registered && [input.server, input.imapHost, input.smtpHost].some((host) => {
+    const hostname = host?.trim().toLowerCase().replace(/\.$/, '')
+    return hostname && hostname !== domain && !hostname.endsWith('.' + domain)
+  })) {
+    throw new MailboxConnectionError('not_permitted', 'Use a mail server on your email address’s domain.')
+  }
+  const password = provider?.family === 'google' ? input.password.replaceAll(' ', '') : input.password
   const resolution = await resolveMailboxEndpoints(
     {
       address,
-      password: input.password,
+      password,
       username,
       ...(input.server ? { server: input.server } : {}),
-      imap: {
+      imap: registered?.imap ?? {
         host: input.imapHost ?? null,
         port: input.imapPort ?? null,
         security: input.imapSecurity ?? null,
       },
-      smtp: {
+      smtp: registered?.smtp ?? {
         host: input.smtpHost ?? null,
         port: input.smtpPort ?? null,
         security: input.smtpSecurity ?? null,
@@ -378,12 +403,16 @@ export const createMailboxConnection = async (
 
   try {
     const created = await prisma.$transaction(async (tx) => {
+      if (restrictedSetup && !await isLiveCommsTeamMember(tx, membership)) {
+        throw new MailboxConnectionError('not_permitted', 'Join this team before connecting a mailbox.')
+      }
       const connection = await tx.mailboxConnection.create({
         data: {
           address,
           authorizationOrigin: await captureCommsSourceAuthority(tx, { organizationId: input.organizationId,
             teamId: input.actor.teamId, userId: input.actor.userId }, input.actor.sourceActor),
           createdByUserId: input.actor.userId,
+          clientsOnly: restrictedSetup,
           imapHost: imap.host,
           imapPort: imap.port,
           imapSecurity: imap.security,
@@ -403,7 +432,7 @@ export const createMailboxConnection = async (
           connectionId: connection.id,
           secretCiphertext: sealSecret(
             options.encryptionSecret,
-            input.password,
+            password,
             AT_REST_SECRET_PURPOSE.mailboxCredential,
           ),
           keyVersion: toEncryptionKeyRing(options.encryptionSecret).activeVersion,
@@ -435,16 +464,29 @@ export const listMailboxConnectionsForUser = async (
   prisma: PrismaClient,
   input: { organizationId: string; actor: ActingMember },
 ): Promise<MailboxConnectionRecord[]> => {
-  const member = MANAGER_ROLES.has(input.actor.role) || Boolean(await prisma.teamMember.findFirst({
-    select: { teamId: true },
-    where: {
-      teamId: input.actor.teamId,
-      team: { project: { organizationId: input.organizationId } },
-      userId: input.actor.userId,
-    },
-  }))
+  const org = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  let member = false
+  if (org?.externalOrgId) {
+    const actor = input.actor.sourceActor
+    if (actor?.actor.actorId === input.actor.userId && actor.tenant.organizationId === input.organizationId
+      && actor.tenant.teamId === input.actor.teamId) {
+      const decision = await consumeActorHumanAuthority(prisma, actor)
+      member = decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+        && decision.entitlements.teamIds.includes(input.actor.teamId)
+    }
+  } else if (org) {
+    member = MANAGER_ROLES.has(input.actor.role) || Boolean(await prisma.teamMember.findFirst({
+      select: { teamId: true },
+      where: {
+        teamId: input.actor.teamId, team: { project: { organizationId: input.organizationId } },
+        userId: input.actor.userId,
+      },
+    }))
+  }
   const teamWhere: Prisma.MailboxConnectionWhereInput = member
-    ? { teamId: input.actor.teamId }
+    ? { teamId: input.actor.teamId, OR: [{ clientsOnly: false }, { createdByUserId: input.actor.userId }] }
     : { id: { in: [] } }
 
   const rows = await prisma.mailboxConnection.findMany({

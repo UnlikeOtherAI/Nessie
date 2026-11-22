@@ -16,7 +16,7 @@
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Për të shtuar një kanal duhet një pronar ose administrator i organizatës.",
+      "Anëtarët e ekipit mund të shtojnë një kanal emaili për një adresë që kontrollojnë. Për llojet e tjera të kanaleve duhet një pronar ose administrator i organizatës.",
       "Për Facebook dhe Instagram: një Faqe në Facebook që menaxhoni me detyrën e Mesazheve, dhe, për Instagram, një llogari profesionale të lidhur me atë Faqe.",
       "Për email: një adresë e përbashkët e ekipit e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Përgjigjuni një adrese të përbashkët emaili",
     "steps": [
+      "Kur të shtoni një kanal, zgjidhni Email dhe lidhni një adresë që kontrolloni. Për Gmail përdorni një fjalëkalim aplikacioni. Vetëm personat të cilëve u jepni qasje mund ta lexojnë kanalin e ri.",
       "Te <strong>Shto kanal</strong>, shtypni <strong>Zgjidh kutinë postare</strong> te <strong>Email</strong>, zgjidhni kutinë postare të ekipit dhe shtypni <strong>Shto kutinë postare</strong>. Gjithë ekipi mund t’i lexojë atëherë mesazhet e saj të përbashkëta.",
       "Kanali fillon si <strong>Vetëm lexim</strong>. Kur asgjë tjetër nuk përgjigjet më nga ajo adresë, plotësoni <strong>Fillo dërgimin nga Nessie</strong> dhe shtypni <strong>Aktivizo dërgimin</strong>.",
       "Te <strong>Lexon postën hyrëse si</strong>, zgjidhni dikë që mbetet në ekip; Nessie e lexon kutinë postare me qasjen e tij."

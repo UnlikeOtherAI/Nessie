@@ -16,7 +16,7 @@
   "before": {
     "title": "Prima di iniziare",
     "items": [
-      "Aggiungere un canale richiede un proprietario o amministratore dell’organizzazione.",
+      "I membri del team possono aggiungere un canale email per un indirizzo che gestiscono. Gli altri tipi di canale richiedono un proprietario o un amministratore dell’organizzazione.",
       "Per Facebook e Instagram: una pagina Facebook che gestisci con l’attività Messaggistica, e, per Instagram, un account professionale collegato a quella pagina.",
       "Per l’email: un indirizzo condiviso del team collegato in <strong>Admin</strong> › <strong>Indirizzi email</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Rispondere a un indirizzo email condiviso",
     "steps": [
+      "Quando aggiungi un canale, scegli Email e collega un indirizzo che gestisci. Per Gmail, usa una password per l’app. Solo le persone a cui dai accesso possono leggere il nuovo canale.",
       "In <strong>Aggiungi canale</strong>, premi <strong>Scegli casella</strong> su <strong>Email</strong>, seleziona la casella del team e premi <strong>Aggiungi casella</strong>. Tutti nel team possono poi leggere i suoi messaggi condivisi.",
       "Il canale parte come <strong>Solo lettura</strong>. Quando nient’altro risponde più da quell’indirizzo, compila <strong>Inizia a inviare da Nessie</strong> e premi <strong>Attiva l’invio</strong>.",
       "In <strong>Legge la posta in arrivo come</strong>, scegli qualcuno che resta nel team; Nessie legge la casella con il suo accesso."

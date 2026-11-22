@@ -16,7 +16,7 @@
   "before": {
     "title": "Abans de començar",
     "items": [
-      "Afegir un canal és feina d'un propietari o administrador de l'organització.",
+      "Els membres de l’equip poden afegir un canal de correu amb una adreça que controlen. Els altres tipus de canal requereixen un propietari o administrador de l’organització.",
       "Per a Facebook i Instagram: una pàgina de Facebook que gestiones amb la tasca de Missatgeria, i, per a Instagram, un compte professional vinculat a aquesta pàgina.",
       "Per al correu: una adreça compartida de l'equip connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Respon una adreça de correu compartida",
     "steps": [
+      "A Afegeix un canal, tria Correu electrònic i connecta una adreça que controlis. Per a Gmail, fes servir una contrasenya d’aplicació. Només les persones a qui donis accés podran llegir el canal nou.",
       "A <strong>Afegeix un canal</strong>, prem <strong>Tria la bústia</strong> a <strong>Correu electrònic</strong>, tria la bústia de l'equip i prem <strong>Afegeix la bústia</strong>. Després, tots els membres de l'equip poden llegir-ne els missatges compartits.",
       "El canal comença com a <strong>Només lectura</strong>. Quan ja no responi res més des d'aquesta adreça, omple <strong>Comença a enviar des de Nessie</strong> i prem <strong>Activa l'enviament</strong>.",
       "A <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés."

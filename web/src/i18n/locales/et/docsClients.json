@@ -189,7 +189,8 @@
       "Administraatorid ühendavad kanaleid; kõik meeskonnas saavad vastata, määrata ja lahendada.",
       "Agent saadab ühele vestlusele ainult piiratud arvu automaatseid vastuseid tunnis ja päevas, siis peatub ja ütleb seda.",
       "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuse kast ütleb sulle, millal see aken on sulgunud.",
-      "Postkastid, mille ühendad iseendana, asuvad samas menüüs jaotises <strong>Postkastid</strong>. Need on sinu isiklik post, mitte meeskonna postkast."
+      "Ava jaotises Kliendid postkast ja seejärel kontod. Sinu isiklikud postkastid asuvad meeskonna kanalite kõrval. Postkasti seaded leiad selle menüüst.",
+      "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda postkasti üle teisele inimesele või lubada tiimil lugeda olemasolevaid ja tulevasi kirju koos manustega. Gmaili uus omanik peab sisse logima. Tiimi postkastist saatmine lubatakse eraldi."
     ]
   }
 }

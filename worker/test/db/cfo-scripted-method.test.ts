@@ -22,6 +22,7 @@ import { executeBuiltinTool } from '../../src/run/tools.js'
 import { buildPdf } from '../pdf-fixture.js'
 import { answerOf, seedSpreadsheetRun } from './spreadsheet-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { seedGrantedGmailMailbox } from './support/gmail-mailbox-fixture.js'
 
 // C4: scripted loop integration, not a full executor or a judgement of the CFO
 // prompt. Card response/resumption is proved separately through the real API.
@@ -80,6 +81,9 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
     sheets: [{ name: 'Purchases', rows: [['Source', 'Amount', 'Evidence', 'Xero bill', 'Status']] }],
   }, context)).pageId
   const receipt = buildPdf(['Receipt INV-1042', 'Makita drill GBP 42.00 including VAT GBP 7.00'])
+  const mailbox = await seedGrantedGmailMailbox(f.prisma, {
+    agentId: f.agentId, organizationId: f.organizationId, ownerUserId: f.userId, teamId: f.teamId,
+  })
   let attachmentId = ''
   let todoId = ''
   let drafted = false
@@ -115,8 +119,7 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
     const args = JSON.parse(JSON.stringify(raw).replaceAll('__FILE__', attachmentId).replaceAll('__TODO__', todoId))
     if (name === 'gmail_attachment_save') {
       const result = await runGmailAttachmentSaveTool(context, args, {
-        credentialFor: async () => ({ credential: { accessToken: 'fixture' }, externalUserId: 'fixture@example.test',
-          id: 'fixture-mailbox', ownerUserId: f.userId }) as never,
+        credentialFor: async () => ({ ...mailbox, credential: { accessToken: 'fixture' } }) as never,
         getGmailAttachment: async () => receipt,
         getGmailMessage: async () => ({ attachments: [{ attachmentId: 'mail-part', filename: 'receipt.pdf',
           mimeType: 'application/pdf', sizeBytes: receipt.length }], body: 'Receipt', cc: [], from: 'shop@example.test',

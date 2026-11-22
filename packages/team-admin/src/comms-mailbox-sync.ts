@@ -227,7 +227,7 @@ export const syncCommsMailboxEndpoint = async (
           // The channel identity the customer wrote from, created with its
           // contact on first sight (contact-identities/identity-model.md §2).
           // 'Unknown sender' has no address and so no identity.
-          const identity = await resolveContactIdentity(tx, {
+          const identity = endpoint.grantRequired ? null : await resolveContactIdentity(tx, {
             id: endpoint.id,
             organizationId: input.organizationId,
             teamId: endpoint.teamId,
@@ -311,7 +311,7 @@ export const syncCommsMailboxEndpoint = async (
             if (JSON.stringify(matchingOutbound.ccAddresses) !== JSON.stringify(message.cc)) {
               await tx.commsMessage.update({ where: { id: matchingOutbound.id },
                 data: { ccAddresses: message.cc } })
-              if (!imported && !suppressed) await queueCommsCrmSuggestionReview(tx,
+              if (!endpoint.grantRequired && !imported && !suppressed) await queueCommsCrmSuggestionReview(tx,
                 matchingOutbound.id, `cc:${message.id}`)
             }
             continue
@@ -344,14 +344,14 @@ export const syncCommsMailboxEndpoint = async (
             where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
             select: { id: true },
           })
-          if (!imported && !suppressed) await queueCommsCrmSuggestionReview(tx, newMessage.id)
+          if (!endpoint.grantRequired && !imported && !suppressed) await queueCommsCrmSuggestionReview(tx, newMessage.id)
           if (kind === 'inbound' && !imported && !suppressed) await queueCommsMessageScreening(tx, newMessage.id)
           // A newsletter that came back is settled on its recipient, once: here,
           // where the notification is first stored (docs/standards/newsletter.md).
           if (kind === 'inbound' && message.deliveryReport) {
             await recordOutboxDeliveryReport(tx, { connectionId: accountId, endpointId: endpoint.id,
               teamId: endpoint.teamId, report: message.deliveryReport })
-            await recordNewsletterDeliveryReport(tx, {
+            if (!endpoint.grantRequired) await recordNewsletterDeliveryReport(tx, {
               organizationId: input.organizationId, report: message.deliveryReport, teamId: endpoint.teamId,
             })
           }

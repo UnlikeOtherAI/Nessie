@@ -81,6 +81,7 @@ export const useCommsConnection = (id: string | null) => {
  * callers that manage their own flow retain ownership of its launch and refresh.
  */
 export type StartCommsConnectionInput = {
+  mailboxTransferId?: string
   provider: CommsProvider
   nativeReturn?: CommsConnectionStartRequest['nativeReturn']
   /**
@@ -106,6 +107,7 @@ export const useStartCommsConnection = () => {
       const normalized: StartCommsConnectionInput =
         typeof input === 'string' ? { provider: input } : input
       const body: Record<string, unknown> = {}
+      if (normalized.mailboxTransferId) body.mailboxTransferId = normalized.mailboxTransferId
       if (normalized.capabilities) body.capabilities = normalized.capabilities
       if (normalized.connectionId) body.connectionId = normalized.connectionId
       if (normalized.loginHint) body.loginHint = normalized.loginHint
