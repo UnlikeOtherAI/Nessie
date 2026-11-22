@@ -1,6 +1,35 @@
 import { z } from 'zod'
 
+import {
+  NEWSLETTER_ALIGNS,
+  NEWSLETTER_BUTTON_LOOKS,
+  NEWSLETTER_BUTTON_SHAPES,
+  NEWSLETTER_BUTTON_WIDTHS,
+  NEWSLETTER_COLUMN_LAYOUTS,
+  NEWSLETTER_COLUMN_SIDES,
+  NEWSLETTER_DIVIDER_WIDTHS,
+  NEWSLETTER_HEADING_LEVELS,
+  NEWSLETTER_PADDINGS,
+  NEWSLETTER_PHONE_COLUMNS,
+  NEWSLETTER_PICTURE_CORNERS,
+  NEWSLETTER_PICTURE_WIDTHS,
+  NEWSLETTER_SECTION_SHAPES,
+  NEWSLETTER_SIZES,
+  NEWSLETTER_SOCIAL_NAMES,
+  NEWSLETTER_SOCIAL_NETWORKS,
+  NEWSLETTER_SOCIAL_SHAPES,
+  NEWSLETTER_SOCIAL_TONES,
+  NEWSLETTER_VALIGNS,
+  type NewsletterBlockType,
+  type NewsletterColumnLayout,
+  type NewsletterColumnSide,
+} from './newsletter-email-vocabulary.js'
+import { escapeNewsletterHtml, newsletterHtmlLinks, newsletterHtmlToText } from './newsletter-email-text.js'
 import { NEWSLETTER_DEFAULT_FONT, findNewsletterFont } from './newsletter-fonts.js'
+import { isNewsletterStockId } from './newsletter-stock.js'
+
+export * from './newsletter-email-vocabulary.js'
+export * from './newsletter-email-text.js'
 
 /**
  * The email a campaign sends, as the builder edits it and the sender renders
@@ -16,29 +45,13 @@ import { NEWSLETTER_DEFAULT_FONT, findNewsletterFont } from './newsletter-fonts.
  * (docs/standards/newsletter.md → "The email").
  */
 
-export const NEWSLETTER_ALIGNS = ['left', 'center', 'right'] as const
-export type NewsletterAlign = (typeof NEWSLETTER_ALIGNS)[number]
-
-export const NEWSLETTER_BLOCK_TYPES = [
-  'Logo', 'Heading', 'Text', 'Picture', 'Button', 'Columns', 'Section', 'Divider', 'Spacer',
-] as const
-export type NewsletterBlockType = (typeof NEWSLETTER_BLOCK_TYPES)[number]
-
-export const NEWSLETTER_SIZES = ['sm', 'md', 'lg'] as const
-export type NewsletterSize = (typeof NEWSLETTER_SIZES)[number]
-
-export const NEWSLETTER_COLUMN_LAYOUTS = ['equal', 'wideLeft', 'wideRight', 'thirds'] as const
-export type NewsletterColumnLayout = (typeof NEWSLETTER_COLUMN_LAYOUTS)[number]
-
-export const NEWSLETTER_COLUMN_SIDES = ['left', 'middle', 'right'] as const
-export type NewsletterColumnSide = (typeof NEWSLETTER_COLUMN_SIDES)[number]
-
 /** What one email may hold; a document past these is refused, never trimmed. */
 export const NEWSLETTER_EMAIL_LIMITS = {
   blocks: 200,
   buttonLabelCharacters: 120,
   headingCharacters: 300,
   pictureAltCharacters: 300,
+  socialLinks: 12,
   /** The rich text of one Text block, markup included. */
   textCharacters: 20_000,
   urlCharacters: 2_000,
@@ -49,20 +62,44 @@ export const NEWSLETTER_EMAIL_LIMITS = {
  * so a block is the size in the inbox that it was on the canvas.
  */
 export const NEWSLETTER_EMAIL_METRICS = {
-  /** A Section's own space above and below what it holds. */
-  band: { paddingY: 24 },
+  /** A Section's own space above and below what it holds; `paddingY` is the size nobody chose. */
+  band: { padding: { lg: 40, md: 24, none: 0, sm: 12 }, paddingY: 24 },
   blockGap: 16,
-  button: { fontSize: 15, paddingX: 22, paddingY: 12, radius: 6 },
+  /** A box's space at its sides, and its corners. */
+  box: { paddingX: 24, radius: 8 },
+  button: {
+    fontSize: 15, paddingX: 22, paddingY: 12, radius: 6,
+    radii: { pill: 999, rounded: 6, square: 0 },
+    sizes: {
+      lg: { fontSize: 17, paddingX: 30, paddingY: 16 },
+      md: { fontSize: 15, paddingX: 22, paddingY: 12 },
+      sm: { fontSize: 13, paddingX: 14, paddingY: 8 },
+    },
+  },
   cardPadding: 32,
   cardPaddingPhone: 16,
   cardRadius: 8,
+  /** A column drawn as a card: its own space inside, and its corners. */
+  cell: { padding: 16, radius: 8 },
   columnGap: 20,
+  divider: { short: 80, thickness: { lg: 4, md: 2, sm: 1 } },
   footer: { fontSize: 12, lineHeight: 1.6 },
-  heading: { h1: { fontSize: 28, lineHeight: 1.2 }, h2: { fontSize: 20, lineHeight: 1.3 } },
+  heading: {
+    display: { fontSize: 40, lineHeight: 1.1 },
+    /** A display heading on a phone, where forty pixels is two words a line. */
+    displayPhone: 30,
+    h1: { fontSize: 28, lineHeight: 1.2 },
+    h2: { fontSize: 20, lineHeight: 1.3 },
+    h3: { fontSize: 16, lineHeight: 1.35 },
+  },
   logo: { lg: 80, md: 56, sm: 40 },
   pagePadding: 24,
+  /** The share of the room a picture takes. */
+  picture: { full: 1, half: 0.5, quarter: 0.25, third: 1 / 3 },
+  pictureRadius: 4,
+  social: { gap: 12, lg: 40, md: 32, sm: 24 },
   spacer: { lg: 48, md: 32, sm: 16 },
-  text: { fontSize: 16, lineHeight: 1.55 },
+  text: { fontSize: 16, lineHeight: 1.55, sizes: { lg: 18, md: 16, sm: 13 } },
   /** The email's width on a desktop, and the width previews show a phone at. */
   width: 600,
   widthPhone: 360,
@@ -71,14 +108,40 @@ export const NEWSLETTER_EMAIL_METRICS = {
 /** The share of the row each column takes, left to right, in percent. */
 export const NEWSLETTER_COLUMN_WIDTHS: Record<NewsletterColumnLayout, readonly number[]> = {
   equal: [50, 50],
+  narrowLeft: [25, 75],
+  narrowRight: [75, 25],
+  quarters: [25, 25, 25, 25],
   thirds: [33.33, 33.34, 33.33],
   wideLeft: [66, 34],
   wideRight: [34, 66],
 }
 
-/** The columns a layout shows, left to right: only three columns have a middle. */
+/** The columns a layout shows, left to right: three have a middle, four a second one beside it. */
 export const newsletterColumnSides = (layout: NewsletterColumnLayout): readonly NewsletterColumnSide[] =>
-  (layout === 'thirds' ? NEWSLETTER_COLUMN_SIDES : ['left', 'right'])
+  (layout === 'quarters' ? NEWSLETTER_COLUMN_SIDES
+    : layout === 'thirds' ? ['left', 'middle', 'right'] : ['left', 'right'])
+
+type ColumnLists<Held> = Record<NewsletterColumnSide, Held[]>
+
+/**
+ * What each column holds once the layout is `layout`: a column the layout no
+ * longer shows hands its blocks to the nearest one before it that it does, so
+ * fewer columns never lose a block.
+ */
+export const newsletterColumnsFor = <Held>(
+  layout: NewsletterColumnLayout,
+  held: ColumnLists<Held>,
+): ColumnLists<Held> => {
+  const shown = new Set(newsletterColumnSides(layout))
+  const next: ColumnLists<Held> = { left: [], middle: [], middleRight: [], right: [...held.right] }
+  let keeper: NewsletterColumnSide = 'left'
+  for (const side of NEWSLETTER_COLUMN_SIDES) {
+    if (side === 'right') continue
+    if (shown.has(side)) keeper = side
+    next[keeper] = [...next[keeper], ...held[side]]
+  }
+  return next
+}
 
 /** A new Section's band: a quiet grey that reads as a band behind any text colour. */
 export const NEWSLETTER_DEFAULT_BAND = '#e4e9f0'
@@ -112,62 +175,125 @@ const block = <Type extends NewsletterBlockType, Props extends z.ZodRawShape>(ty
   z.object({ props: z.object({ id: BlockIdSchema, ...props }), type: z.literal(type) })
 
 /** The team's own picture: nothing to upload, it is already there. */
+/**
+ * A setting nobody has chosen is left out, and the email is drawn as it was
+ * before the setting existed: every stored email stays valid and looks the same.
+ */
+const OwnColorSchema = HexColorSchema.optional()
+
 const LogoBlockSchema = block('Logo', { align: AlignSchema, size: SizeSchema })
 const HeadingBlockSchema = block('Heading', {
   align: AlignSchema,
-  level: z.enum(['h1', 'h2']),
+  /** Its own colour; left out, the colour that reads where it sits. */
+  color: OwnColorSchema,
+  level: z.enum(NEWSLETTER_HEADING_LEVELS),
   text: z.string().max(NEWSLETTER_EMAIL_LIMITS.headingCharacters),
 })
 /** Rich text: paragraphs, lists, bold, italic, underline, links (`NEWSLETTER_RICH_TEXT`). */
-const TextBlockSchema = block('Text', { html: z.string().max(NEWSLETTER_EMAIL_LIMITS.textCharacters) })
+const TextBlockSchema = block('Text', {
+  color: OwnColorSchema,
+  html: z.string().max(NEWSLETTER_EMAIL_LIMITS.textCharacters),
+  size: SizeSchema.optional(),
+})
 /** A picture from the team's pictures folder in Documents, by its page id. */
 const PictureBlockSchema = block('Picture', {
   align: AlignSchema,
   alt: z.string().max(NEWSLETTER_EMAIL_LIMITS.pictureAltCharacters),
+  corners: z.enum(NEWSLETTER_PICTURE_CORNERS).optional(),
   link: LinkSchema,
   pictureId: z.string().uuid().nullable(),
-  width: z.enum(['full', 'half']),
+  /** One of Nessie's own pictures (`newsletter-stock.ts`), shown while `pictureId` names none of the team's. */
+  stockId: z.string().refine(isNewsletterStockId, 'Not one of the stock pictures.').optional(),
+  width: z.enum(NEWSLETTER_PICTURE_WIDTHS),
 })
 const ButtonBlockSchema = block('Button', {
   align: AlignSchema,
+  /** Its own colour; left out, the email's accent. */
+  color: OwnColorSchema,
   label: z.string().max(NEWSLETTER_EMAIL_LIMITS.buttonLabelCharacters),
+  look: z.enum(NEWSLETTER_BUTTON_LOOKS).optional(),
+  size: SizeSchema.optional(),
   url: LinkSchema,
+  width: z.enum(NEWSLETTER_BUTTON_WIDTHS).optional(),
 })
-const DividerBlockSchema = block('Divider', {})
+const SocialLinkSchema = z.object({ network: z.enum(NEWSLETTER_SOCIAL_NETWORKS), url: LinkSchema })
+export type NewsletterSocialLink = z.infer<typeof SocialLinkSchema>
+/** A row of icons, each leading to one of the team's own pages elsewhere. */
+const SocialBlockSchema = block('Social', {
+  align: AlignSchema,
+  links: z.array(SocialLinkSchema).max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
+  shape: z.enum(NEWSLETTER_SOCIAL_SHAPES).optional(),
+  size: SizeSchema.optional(),
+  tone: z.enum(NEWSLETTER_SOCIAL_TONES).optional(),
+})
+const DividerBlockSchema = block('Divider', {
+  align: AlignSchema.optional(),
+  color: OwnColorSchema,
+  thickness: SizeSchema.optional(),
+  width: z.enum(NEWSLETTER_DIVIDER_WIDTHS).optional(),
+})
 const SpacerBlockSchema = block('Spacer', { height: SizeSchema })
 
 const LeafBlockSchema = z.discriminatedUnion('type', [
-  LogoBlockSchema, HeadingBlockSchema, TextBlockSchema, PictureBlockSchema, ButtonBlockSchema,
+  LogoBlockSchema, HeadingBlockSchema, TextBlockSchema, PictureBlockSchema, ButtonBlockSchema, SocialBlockSchema,
   DividerBlockSchema, SpacerBlockSchema,
 ])
 export type NewsletterLeafBlock = z.infer<typeof LeafBlockSchema>
 
-/** Blocks side by side. `middle` holds blocks only in three columns, and is empty otherwise. */
+/**
+ * Blocks side by side. `middle` holds blocks in three and four columns and
+ * `middleRight` in four; each is empty otherwise. With `cellBackground` or
+ * `cellBorder` each column is a card of its own.
+ */
 const ColumnsBlockSchema = block('Columns', {
+  cellBackground: OwnColorSchema,
+  cellBorder: OwnColorSchema,
   layout: z.enum(NEWSLETTER_COLUMN_LAYOUTS),
   left: z.array(LeafBlockSchema),
   middle: z.array(LeafBlockSchema),
+  middleRight: z.array(LeafBlockSchema).default([]),
+  phone: z.enum(NEWSLETTER_PHONE_COLUMNS).optional(),
   right: z.array(LeafBlockSchema),
+  valign: z.enum(NEWSLETTER_VALIGNS).optional(),
 })
 export type NewsletterColumnsBlock = z.infer<typeof ColumnsBlockSchema>
 
 const SectionChildSchema = z.union([LeafBlockSchema, ColumnsBlockSchema])
 export type NewsletterSectionChild = z.infer<typeof SectionChildSchema>
 
-/** A band of colour from one edge of the email to the other, around the blocks it holds. */
-const SectionBlockSchema = block('Section', { background: HexColorSchema, blocks: z.array(SectionChildSchema) })
+/**
+ * A band of colour from one edge of the email to the other, around the blocks
+ * it holds. As a `box` it keeps the email's margins and has corners, and it
+ * may have a border.
+ */
+const SectionBlockSchema = block('Section', {
+  background: HexColorSchema,
+  blocks: z.array(SectionChildSchema),
+  border: OwnColorSchema,
+  padding: z.enum(NEWSLETTER_PADDINGS).optional(),
+  shape: z.enum(NEWSLETTER_SECTION_SHAPES).optional(),
+})
 export type NewsletterSectionBlock = z.infer<typeof SectionBlockSchema>
 
 export const NewsletterBlockSchema = z.union([LeafBlockSchema, ColumnsBlockSchema, SectionBlockSchema])
 export type NewsletterBlock = z.infer<typeof NewsletterBlockSchema>
 
+const FontFamilySchema = z.string()
+  .refine((family) => findNewsletterFont(family) !== null, 'Not a Google Fonts family.')
+
 export const NewsletterEmailStyleSchema = z.object({
   /** Buttons and links. */
   accentColor: HexColorSchema,
-  /** The page behind the email's white card. */
+  /** The page behind the email's card. */
   backgroundColor: HexColorSchema,
+  /** Every button's corners; left out, rounded. */
+  buttonShape: z.enum(NEWSLETTER_BUTTON_SHAPES).optional(),
+  /** The card the email is written on; left out, white. */
+  cardColor: OwnColorSchema,
   /** A Google Fonts family (`newsletter-fonts.ts`). */
-  fontFamily: z.string().refine((family) => findNewsletterFont(family) !== null, 'Not a Google Fonts family.'),
+  fontFamily: FontFamilySchema,
+  /** The headings' own family; left out, they are set in `fontFamily`. */
+  headingFontFamily: FontFamilySchema.optional(),
   textColor: HexColorSchema,
 })
 export type NewsletterEmailStyle = z.infer<typeof NewsletterEmailStyleSchema>
@@ -182,7 +308,7 @@ export const NEWSLETTER_DEFAULT_STYLE: NewsletterEmailStyle = {
 /** Every block in reading order, a Section or a Columns block before what it holds. */
 const flatten = (blocks: readonly NewsletterBlock[]): NewsletterBlock[] =>
   blocks.flatMap((entry) => (entry.type === 'Columns'
-    ? [entry, ...entry.props.left, ...entry.props.middle, ...entry.props.right]
+    ? [entry, ...NEWSLETTER_COLUMN_SIDES.flatMap((side) => entry.props[side])]
     : entry.type === 'Section' ? [entry, ...flatten(entry.props.blocks)] : [entry]))
 
 export const NewsletterEmailDocumentSchema = z.object({
@@ -196,10 +322,10 @@ export const NewsletterEmailDocumentSchema = z.object({
   if (new Set(all.map((entry) => entry.props.id)).size !== all.length) {
     context.addIssue({ code: 'custom', message: 'Two blocks share an id.' })
   }
-  const strayMiddle = (entry: NewsletterBlock) =>
-    entry.type === 'Columns' && entry.props.layout !== 'thirds' && entry.props.middle.length > 0
-  if (all.some(strayMiddle)) {
-    context.addIssue({ code: 'custom', message: 'Only three columns hold blocks in the middle.' })
+  const stray = (entry: NewsletterBlock) => entry.type === 'Columns' && NEWSLETTER_COLUMN_SIDES.some((side) =>
+    entry.props[side].length > 0 && !newsletterColumnSides(entry.props.layout).includes(side))
+  if (all.some(stray)) {
+    context.addIssue({ code: 'custom', message: 'Only three and four columns hold blocks in the middle.' })
   }
 })
 export type NewsletterEmailDocument = z.infer<typeof NewsletterEmailDocumentSchema>
@@ -215,6 +341,11 @@ export const newsletterBlocks = (document: NewsletterEmailDocument): NewsletterB
 export const newNewsletterBlockId = (type: NewsletterBlockType): string =>
   `${type}-${globalThis.crypto.randomUUID()}`
 
+/** What a new Social block shows until its addresses are written. */
+export const NEWSLETTER_NEW_SOCIAL_LINKS: readonly NewsletterSocialLink[] = [
+  { network: 'facebook', url: '' }, { network: 'instagram', url: '' }, { network: 'linkedin', url: '' },
+]
+
 /** A fresh block of a kind, with the words a first-time person can replace. */
 export type NewsletterBlockPlaceholders = { button: string; heading: string; text: string }
 
@@ -229,42 +360,14 @@ export const newNewsletterBlock = (
     case 'Text': return { props: { html: `<p>${escapeNewsletterHtml(placeholder.text)}</p>`, id }, type }
     case 'Picture': return { props: { align: 'center', alt: '', id, link: '', pictureId: null, width: 'full' }, type }
     case 'Button': return { props: { align: 'center', id, label: placeholder.button, url: '' }, type }
-    case 'Columns': return { props: { id, layout: 'equal', left: [], middle: [], right: [] }, type }
+    case 'Social':
+      return { props: { align: 'center', id, links: NEWSLETTER_NEW_SOCIAL_LINKS.map((link) => ({ ...link })) }, type }
+    case 'Columns': return { props: { id, layout: 'equal', left: [], middle: [], middleRight: [], right: [] }, type }
     case 'Section': return { props: { background: NEWSLETTER_DEFAULT_BAND, blocks: [], id }, type }
     case 'Divider': return { props: { id }, type }
     case 'Spacer': return { props: { height: 'md', id }, type }
   }
 }
-
-export const escapeNewsletterHtml = (value: string): string =>
-  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
-
-const ENTITIES: Record<string, string> = { amp: '&', apos: "'", gt: '>', lt: '<', nbsp: ' ', quot: '"' }
-
-/** The words of a piece of rich text, with a line per paragraph and list item. */
-export const newsletterHtmlToText = (html: string): string =>
-  html
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<\/(p|li|blockquote|ul|ol)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (whole, name: string) => {
-      if (name.startsWith('#x') || name.startsWith('#X')) return String.fromCodePoint(Number.parseInt(name.slice(2), 16))
-      if (name.startsWith('#')) return String.fromCodePoint(Number(name.slice(1)))
-      return ENTITIES[name.toLowerCase()] ?? whole
-    })
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-
-const ANCHOR = /<a\s[^>]*?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi
-
-/** The links written into a piece of rich text, in order, each with the words it is on. */
-export const newsletterHtmlLinks = (html: string): Array<{ label: string; url: string }> =>
-  [...html.matchAll(ANCHOR)].map((match) => ({
-    label: newsletterHtmlToText(match[2] ?? ''),
-    url: newsletterHtmlToText(match[1] ?? ''),
-  }))
 
 /** The text a recipient reads, in order: what a search and an agent see. */
 export const newsletterDocumentText = (document: NewsletterEmailDocument): string =>
@@ -297,6 +400,11 @@ export const newsletterLinks = (document: NewsletterEmailDocument): NewsletterLi
   for (const entry of newsletterBlocks(document)) {
     if (entry.type === 'Button') add(entry.props.url, entry.props.label)
     else if (entry.type === 'Picture') add(entry.props.link, entry.props.alt)
+    else if (entry.type === 'Social') {
+      for (const link of entry.props.links) {
+        add(link.url, link.network === 'website' || link.network === 'email' ? '' : NEWSLETTER_SOCIAL_NAMES[link.network])
+      }
+    }
     else if (entry.type === 'Text') for (const link of newsletterHtmlLinks(entry.props.html)) add(link.url, link.label)
   }
   return found
@@ -312,15 +420,22 @@ export const newsletterUsesLogo = (document: NewsletterEmailDocument): boolean =
   newsletterBlocks(document).some((entry) => entry.type === 'Logo')
 
 /** What a person should look at before sending: blocks that would arrive empty or lead nowhere. */
-export const NEWSLETTER_CONTENT_WARNINGS = ['buttonWithoutLink', 'pictureMissing', 'emptyText'] as const
+export const NEWSLETTER_CONTENT_WARNINGS = [
+  'buttonWithoutLink', 'pictureMissing', 'emptyText', 'socialWithoutLink',
+] as const
 export type NewsletterContentWarning = (typeof NEWSLETTER_CONTENT_WARNINGS)[number]
 
 export const newsletterContentWarnings = (document: NewsletterEmailDocument): NewsletterContentWarning[] => {
   const all = newsletterBlocks(document)
   const warnings: NewsletterContentWarning[] = []
   if (all.some((entry) => entry.type === 'Button' && !entry.props.url.trim())) warnings.push('buttonWithoutLink')
-  if (all.some((entry) => entry.type === 'Picture' && !entry.props.pictureId)) warnings.push('pictureMissing')
+  if (all.some((entry) => entry.type === 'Picture' && !entry.props.pictureId && !entry.props.stockId)) {
+    warnings.push('pictureMissing')
+  }
   if (all.some((entry) => (entry.type === 'Heading' && !entry.props.text.trim())
     || (entry.type === 'Text' && !newsletterHtmlToText(entry.props.html)))) warnings.push('emptyText')
+  if (all.some((entry) => entry.type === 'Social' && entry.props.links.some((link) => !link.url.trim()))) {
+    warnings.push('socialWithoutLink')
+  }
   return warnings
 }
