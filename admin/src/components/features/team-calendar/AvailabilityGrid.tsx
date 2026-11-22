@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { userDisplayLabel } from '../../../lib/user-display-label'
@@ -6,7 +6,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { Popover } from '../../overlays/Popover'
 import {
-  clockDifferenceHours, zonePlace,
+  clockDifferenceHours, othersInMeeting, zonePlace,
   type AvailabilityRow, type FreeSlotBlock, type LaneBlock, type LaneState, type PersonNow, type VisibleHours,
 } from './availability'
 import { dayKey, type PersonColour } from './days'
@@ -32,7 +32,7 @@ const REASONS: Record<Exclude<LaneState, 'shown'>, string> = {
  * drawn says why in words, because not knowing is never "free".
  */
 export const AvailabilityGrid = ({
-  rows, days, hours, now, nowPercent, statuses, colours, formats, todayKey, onOpenPerson, free, onPickSlot,
+  rows, days, hours, now, nowPercent, statuses, colours, formats, todayKey, onOpenPerson, free, onPickSlot, guestNames,
 }: {
   rows: readonly AvailabilityRow[]
   days: readonly Date[]
@@ -52,18 +52,41 @@ export const AvailabilityGrid = ({
    */
   free: { blocks: readonly FreeSlotBlock[]; checked: number; total: number }
   onPickSlot: (slot: { start: Date; end: Date }) => void
+  /** Teammates by the address they are invited at, lower-cased: a guest who is one is named. */
+  guestNames: ReadonlyMap<string, string>
 }) => {
-  const { t } = useTranslation('teamCalendar')
+  const { t, i18n } = useTranslation('teamCalendar')
   const { token } = useAuthSession()
   const anchorRef = useRef<HTMLElement | null>(null)
   const [open, setOpen] = useState<{ block: LaneBlock; row: AvailabilityRow } | null>(null)
+  const nameOf = (row: AvailabilityRow) => (row.self ? t('you') : userDisplayLabel(row.displayName))
+  // The meeting under the pointer or the keyboard: every row's block of it is outlined together.
+  const [pointed, setPointed] = useState<string | null>(null)
+  const linked = open?.block.meeting ?? pointed
+  const names = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
+  const alsoIn = (block: LaneBlock, row: AvailabilityRow): string | null => {
+    const others = othersInMeeting(rows, block, row.userId)
+    return others.length > 0 ? t('details.alsoIn', { names: names.format(others.map(nameOf)) }) : null
+  }
   const week = days.length > 1
   const hourCount = hours.to - hours.from
   // A day shows its hours; a week shows its days, each split at the same hours.
   const divisions = week ? days.length : hourCount
   const labelEvery = !week && hourCount > 14 ? 2 : 1
-
-  const nameOf = (row: AvailabilityRow) => (row.self ? t('you') : userDisplayLabel(row.displayName))
+  // Where the lanes scroll sideways (a phone), they open on the hour before now, or on the working
+  // morning of another day, or on today in a week: what a person came to see, not seven in the morning.
+  const gridRef = useRef<HTMLDivElement | null>(null)
+  const firstDay = dayKey(days[0]!)
+  const opensAt = nowPercent !== null
+    ? week ? Math.floor((nowPercent / 100) * divisions) / divisions : Math.max(0, nowPercent / 100 - 1 / divisions)
+    : week ? 0 : Math.max(0, (8 - hours.from) / hourCount)
+  const opensAtRef = useRef(opensAt)
+  useLayoutEffect(() => { opensAtRef.current = opensAt })
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (grid && grid.scrollWidth > grid.clientWidth) grid.scrollLeft = Math.round(opensAtRef.current * grid.scrollWidth)
+    // Once per view and day shown: the minute hand moving must not pull the lanes back.
+  }, [firstDay, week, hours.from, hours.to])
   const whenOf = (block: LaneBlock) => {
     if (block.allDay) return t('allDay')
     const range = t('timeRange', { start: formats.time.format(block.start), end: formats.time.format(block.end) })
@@ -96,6 +119,7 @@ export const AvailabilityGrid = ({
       aria-label={t('grid.label')}
       className="tcal-grid"
       data-view={week ? 'week' : 'day'}
+      ref={gridRef}
       role="table"
       style={{ '--tcal-divisions': divisions } as CSSProperties}
     >
@@ -148,7 +172,7 @@ export const AvailabilityGrid = ({
 
       {rows.map((row) => {
         const name = nameOf(row)
-        const line = (row.state === 'shown' ? statusLine(statuses?.get(row.userId)) : null) ?? zoneLine(row)
+        const line = statusLine(statuses?.get(row.userId)) ?? zoneLine(row)
         return (
           <div
             className="tcal-row"
@@ -172,12 +196,19 @@ export const AvailabilityGrid = ({
                 <span aria-hidden="true" className="tcal-shade" key={shade.key}
                   style={{ left: `${shade.left}%`, width: `${shade.width}%` }} />
               ))}
-              {row.state === 'shown' ? row.blocks.map((block) => (
+              {row.blocks.map((block) => (
                 <button
-                  aria-label={[name, whenOf(block), whatOf(block), block.location].filter(Boolean).join(', ')}
+                  aria-label={[name, whenOf(block), whatOf(block), block.location, alsoIn(block, row)]
+                    .filter(Boolean).join(', ')}
                   className="tcal-block"
                   data-all-day={block.allDay ? '' : undefined}
                   data-kind={block.kind}
+                  data-linked={block.meeting !== undefined && block.meeting === linked ? '' : undefined}
+                  data-meeting={block.meeting}
+                  onBlur={() => setPointed(null)}
+                  onFocus={() => setPointed(block.meeting ?? null)}
+                  onPointerEnter={() => setPointed(block.meeting ?? null)}
+                  onPointerLeave={() => setPointed(null)}
                   data-titled={block.title !== undefined ? '' : undefined}
                   key={block.key}
                   onClick={(event) => {
@@ -192,7 +223,8 @@ export const AvailabilityGrid = ({
                       : block.allDay || block.kind === 'away' ? whatOf(block) : ''}
                   </span>
                 </button>
-              )) : (
+              ))}
+              {row.state === 'shown' ? null : (
                 <p className="tcal-unknown">
                   <span>{t(REASONS[row.state])}</span>
                   <span className="tcal-unknown-note">{t('row.notCountedFree')}</span>
@@ -214,7 +246,7 @@ export const AvailabilityGrid = ({
 
       <Popover
         anchorRef={anchorRef}
-        className="tcal-details"
+        className="tcal-details rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
         label={open ? whatOf(open.block) : t('busy')}
         onClose={() => setOpen(null)}
         open={open !== null}
@@ -226,9 +258,11 @@ export const AvailabilityGrid = ({
             <p className="tcal-details-what">{whatOf(open.block)}</p>
             <p className="tcal-details-when">{whenOf(open.block)}</p>
             {open.block.location ? <p className="tcal-details-where">{open.block.location}</p> : null}
+            {alsoIn(open.block, open.row) ? <p className="tcal-details-also">{alsoIn(open.block, open.row)}</p> : null}
             {open.block.guests ? (
               <p className="tcal-details-guests">
-                {t('details.with', { guests: open.block.guests.join(', ') })}
+                {t('details.with', { guests: open.block.guests
+                  .map((address) => guestNames.get(address.toLowerCase()) ?? address).join(', ') })}
                 {open.block.moreGuests ? ' ' + t('details.more', { count: open.block.moreGuests }) : ''}
               </p>
             ) : null}

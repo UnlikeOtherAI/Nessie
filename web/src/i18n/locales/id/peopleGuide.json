@@ -1,5 +1,11 @@
 {
   "intro": "Orang menunjukkan siapa saja di tim tempat Anda bekerja. Dari sini Anda mengundang orang baru dan memantau undangan yang masih menunggu. Pemilik dan admin organisasi juga mengelola semua orang di organisasi pada halaman yang sama.",
+  "figures": {
+    "calendar": {
+      "alt": "Halaman Kalender dengan satu baris untuk setiap orang: blok sibuk, waktu bergaris untuk waktu cuti dan di luar jam kerja, tiga baris yang menjelaskan mengapa tidak ada kalender yang ditampilkan, dan blok bebas hijau di baris pertama.",
+      "caption": "Semua bebas menunjukkan kapan semua orang yang kalendernya dapat diperiksa sedang bekerja dan bebas."
+    }
+  },
   "sections": {
     "where": {
       "title": "Lokasinya",
@@ -55,6 +61,24 @@
       "text": [
         "Orang yang aksesnya dijeda tidak ditampilkan dalam daftar. Untuk melihatnya, aktifkan <strong>Tampilkan nonaktif</strong> di ujung baris tab, pada <strong>Anggota</strong> atau <strong>Semua di organisasi</strong>. Daftar kemudian menampilkan orang yang dinonaktifkan sebagai pengganti yang aktif.",
         "Untuk mengembalikan akses seseorang, pemilik atau admin menyalakan sakelar, membuka orang itu di <strong>Semua di organisasi</strong>, dan menekan <strong>Aktifkan lagi di organisasi</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Lihat siapa yang sedang bebas dan jadwalkan rapat",
+      "text": [
+        "<strong>Kalender</strong> menampilkan waktu tim Anda dalam satu halaman: satu baris untuk setiap orang, dengan jam dalam sehari di sepanjang baris. Blok berwarna adalah waktu ketika orang itu sibuk. Waktu bergaris adalah waktu ketika mereka sedang cuti atau tidak bekerja. Blok hijau di baris pertama, <strong>Semua bebas</strong>, adalah waktu ketika semua orang di layar sedang bekerja dan bebas.",
+        "Setiap orang memilih apa yang dilihat tim dari kalendernya: <strong>Judul, tempat dan tamu</strong>, <strong>Judul dan tempat</strong>, <strong>Hanya sibuk</strong> atau <strong>Tidak ada</strong>. Tidak seorang pun dapat mengubah pilihan itu untuk orang lain, termasuk pemilik atau admin. Jam kerja dan waktu libur selalu ditampilkan."
+      ],
+      "steps": [
+        "Buka <strong>Saluran</strong> lalu tekan <strong>Kalender</strong>, di bawah <strong>Pesan belum dibaca</strong>. Di bawah <strong>Kalender Anda</strong>, tekan <strong>Hubungkan Google Calendar</strong> atau <strong>Hubungkan Outlook</strong> agar waktu Anda sendiri juga ditampilkan.",
+        "Pilih <strong>Hari</strong> atau <strong>Minggu</strong>. Tekan <strong>Semua orang</strong> untuk memilih orang yang ingin ditampilkan, atau tekan sebuah nama untuk melihat minggu orang tersebut.",
+        "Periksa <strong>Jam kerja Anda</strong>. Awalnya Senin sampai Jumat, 09.00 sampai 17.00: ubah jamnya, atau hapus centang pada hari yang tidak Anda kerjakan. Tambahkan hari libur di bawah <strong>Waktu libur</strong>.",
+        "Pilih lama rapat, <strong>30 menit</strong>, <strong>1 jam</strong> atau <strong>2 jam</strong>, lalu tekan blok hijau di <strong>Semua bebas</strong> atau tekan <strong>Jadwalkan rapat</strong>.",
+        "Beri rapat judul, periksa tamunya, lalu tekan <strong>Buat dan undang</strong>. Rapat masuk ke kalender Anda sendiri, dan kalender Anda yang mengirim undangannya."
+      ],
+      "after": [
+        "Baris yang berisi <strong>Belum ada kalender terhubung</strong>, <strong>Kalender tidak dapat dibaca saat ini</strong> atau <strong>Tidak menampilkan apa pun dari kalendernya kepada tim</strong> tidak pernah dihitung sebagai bebas. Anda tetap dapat mengundang orang itu.",
+        "Agen hanya melihat kalender tim sejauh setiap orang menampilkannya, dan hanya untuk orang yang sedang mereka kerjakan. Agen meminta izin sebelum mengirim undangan."
       ]
     },
     "supervised": {

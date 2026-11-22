@@ -1,5 +1,11 @@
 {
   "intro": "Personer viser hvem som er i teamet du jobber i. Derfra inviterer du en ny person og følger invitasjoner som fortsatt venter. Eiere og administratorer i organisasjonen administrerer også alle i organisasjonen på samme side.",
+  "figures": {
+    "calendar": {
+      "alt": "Kalender-siden med én rad per person: opptatte blokker, skravert tid borte og utenfor arbeidstid, tre rader som sier hvorfor ingen kalender vises, og en grønn ledig blokk på den første raden.",
+      "caption": "Ledig for alle viser når alle hvis kalender kan sjekkes, jobber og er ledige."
+    }
+  },
   "sections": {
     "where": {
       "title": "Slik finner du det",
@@ -55,6 +61,24 @@
       "text": [
         "Personer som har fått tilgangen satt på pause, er utelatt fra listene. For å se dem slår du på <strong>Vis inaktive</strong> på slutten av faneraden, på <strong>Medlemmer</strong> eller <strong>Alle i organisasjonen</strong>. Listen viser da de deaktiverte personene i stedet for de aktive.",
         "For å gi noen tilgangen tilbake slår en eier eller administrator på bryteren, åpner personen under <strong>Alle i organisasjonen</strong> og trykker på <strong>Reaktiver i organisasjonen</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Se hvem som er ledig, og planlegg et møte",
+      "text": [
+        "<strong>Kalender</strong> viser teamets tid på én side: en rad for hver person, med timene i døgnet utover. En fargeblokk er tid den personen er opptatt. Skravert tid er tid de er borte eller ikke jobber. En grønn blokk på den første raden, <strong>Ledig for alle</strong>, er tid da alle på skjermen jobber og er ledige.",
+        "Hver person velger hva teamet får se av kalenderen sin: <strong>Titler, steder og gjester</strong>, <strong>Titler og steder</strong>, <strong>Bare opptatt</strong> eller <strong>Ingenting</strong>. Ingen kan endre det valget for noen andre, heller ikke en eier eller administrator. Arbeidstid og fravær vises alltid."
+      ],
+      "steps": [
+        "Åpne <strong>Kanaler</strong> og trykk på <strong>Kalender</strong>, under <strong>Uleste meldinger</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Koble til Google Calendar</strong> eller <strong>Koble til Outlook</strong>, så vises også din egen tid.",
+        "Velg <strong>Dag</strong> eller <strong>Uke</strong>. Trykk på <strong>Alle</strong> for å velge hvem som skal vises, eller trykk på et navn for å se den personens uke.",
+        "Sjekk <strong>Din arbeidstid</strong>. Den starter som mandag til fredag, 09:00 til 17:00: endre tidene, eller fjern haken for en dag du ikke jobber. Legg til ferie under <strong>Fravær</strong>.",
+        "Velg hvor lenge møtet er, <strong>30 min</strong>, <strong>1 t</strong> eller <strong>2 t</strong>, og trykk deretter på en grønn blokk i <strong>Ledig for alle</strong>, eller trykk på <strong>Planlegg et møte</strong>.",
+        "Gi møtet en tittel, sjekk gjestene og trykk på <strong>Opprett og inviter</strong>. Møtet legges i din egen kalender, og kalenderen din sender invitasjonene."
+      ],
+      "after": [
+        "En rad som sier <strong>Ingen kalender koblet til</strong>, <strong>Kalenderen kan ikke leses akkurat nå</strong> eller <strong>Viser teamet ingenting av kalenderen sin</strong>, telles aldri som ledig. Du kan fortsatt invitere den personen.",
+        "Agenter ser teamets kalender bare så langt hver person viser den, og bare for personen de jobber for. En agent spør før den sender invitasjoner."
       ]
     },
     "supervised": {

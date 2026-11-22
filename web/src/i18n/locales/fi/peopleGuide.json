@@ -1,5 +1,11 @@
 {
   "intro": "Ihmiset näyttää, keitä on tiimissä, jossa työskentelet. Sieltä kutsut uuden henkilön ja seuraat vastaanottamattomia kutsuja. Organisaation omistajat ja ylläpitäjät hallitsevat samalla sivulla myös kaikkia organisaatiossa.",
+  "figures": {
+    "calendar": {
+      "alt": "Kalenterisivu, jolla on yksi rivi henkilöä kohden: varatut palkit, viistoraidoitettu aika poissa ja työajan ulkopuolella, kolme riviä, jotka kertovat, miksi kalenteria ei näy, sekä vihreä vapaa palkki ensimmäisellä rivillä.",
+      "caption": "Vapaa kaikille näyttää, milloin kaikki, joiden kalenteri voidaan tarkistaa, työskentelevät ja ovat vapaana."
+    }
+  },
   "sections": {
     "where": {
       "title": "Mistä löydät sen",
@@ -55,6 +61,24 @@
       "text": [
         "Henkilöt, joiden käyttöoikeus on keskeytetty, jäävät listoilta pois. Nähdäksesi heidät kytke päälle <strong>Näytä epäaktiiviset</strong> välilehtirivin lopussa, välilehdillä <strong>Jäsenet</strong> tai <strong>Kaikki organisaatiossa</strong>. Lista näyttää silloin käytöstä poistetut aktiivisten sijaan.",
         "Palauttaaksesi jollekulle käyttöoikeuden omistaja tai ylläpitäjä kytkee kytkimen päälle, avaa henkilön kohdassa <strong>Kaikki organisaatiossa</strong> ja painaa <strong>Ota uudelleen käyttöön organisaatiossa</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Katso, kuka on vapaana, ja sovi palaveri",
+      "text": [
+        "<strong>Kalenteri</strong> näyttää tiimisi ajan yhdellä sivulla: rivi jokaiselle henkilölle ja päivän tunnit vaakasuunnassa. Väritetty palkki on aikaa, jolloin henkilö on varattu. Viistoraidoitettu aika on aikaa, jolloin hän on poissa tai ei työskentele. Ensimmäisellä rivillä oleva vihreä palkki, <strong>Vapaa kaikille</strong>, on aikaa, jolloin kaikki näytöllä olevat työskentelevät ja ovat vapaana.",
+        "Jokainen päättää, mitä tiimi näkee hänen kalenteristaan: <strong>Otsikot, paikat ja vieraat</strong>, <strong>Otsikot ja paikat</strong>, <strong>Vain varattu</strong> tai <strong>Ei mitään</strong>. Kukaan ei voi muuttaa toisen valintaa, ei edes omistaja tai ylläpitäjä. Työajat ja vapaa-aika näkyvät aina."
+      ],
+      "steps": [
+        "Avaa <strong>Kanavat</strong> ja paina <strong>Kalenteri</strong> kohdasta <strong>Lukemattomat viestit</strong> alapuolella. Kohdassa <strong>Oma kalenteri</strong> paina <strong>Yhdistä Google Calendar</strong> tai <strong>Yhdistä Outlook</strong>, jotta myös oma aikasi näkyy.",
+        "Valitse <strong>Päivä</strong> tai <strong>Viikko</strong>. Paina <strong>Kaikki</strong> valitaksesi näytettävät henkilöt tai paina nimeä nähdäksesi hänen viikkonsa.",
+        "Tarkista <strong>Sinun työaikasi</strong>. Ne alkavat oletuksena maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rastitus päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>.",
+        "Valitse palaverin kesto, <strong>30 min</strong>, <strong>1 h</strong> tai <strong>2 h</strong>, ja paina sitten vihreää palkkia kohdassa <strong>Vapaa kaikille</strong> tai paina <strong>Sovi palaveri</strong>.",
+        "Anna palaverille otsikko, tarkista vieraat ja paina <strong>Luo ja kutsu</strong>. Palaveri menee omaan kalenteriisi, ja kalenterisi lähettää kutsut."
+      ],
+      "after": [
+        "Rivi, jossa lukee <strong>Kalenteria ei ole yhdistetty</strong>, <strong>Kalenteria ei voi lukea juuri nyt</strong> tai <strong>Näyttää tiimille kalenteristaan ei mitään</strong>, ei koskaan lasketa vapaaksi. Voit silti kutsua kyseisen henkilön.",
+        "Agentit näkevät tiimin kalenterin vain siltä osin kuin kukin henkilö näyttää sitä, ja vain henkilölle, jonka puolesta ne työskentelevät. Agentti kysyy ennen kuin lähettää kutsuja."
       ]
     },
     "supervised": {

@@ -842,7 +842,9 @@
       "codingSessionsRead": "Lire les conversations de programmation",
       "codingSessionsExecute": "Contrôler les travaux de programmation",
       "agentsRead": "Lire les agents",
-      "agentsWrite": "Créer et modifier des agents"
+      "agentsWrite": "Créer et modifier des agents",
+      "calendarRead": "Lire le calendrier",
+      "calendarWrite": "Modifier votre calendrier"
     },
     "pair": "Associer un agent",
     "title": "Agents associés",
@@ -941,6 +943,14 @@
       "agents_write": {
         "label": "Créer et modifier des agents",
         "detail": "Créer des agents qui vous appartiennent, modifier les instructions et le niveau de modèle des agents que vous pouvez modifier, et leur donner des sous-agents. Désactivé tant que vous ne l’activez pas."
+      },
+      "calendar_read": {
+        "label": "Lire le calendrier de l’équipe",
+        "detail": "Voir le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences."
+      },
+      "calendar_write": {
+        "label": "Modifier votre calendrier",
+        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations. Désactivé tant que vous ne l’activez pas."
       }
     },
     "revokedAt": "révoqué le {{date}}",

@@ -56,6 +56,7 @@
   "details": {
     "busyOnly": "Il team vede solo l’orario.",
     "markedFree": "Segnato come libero, quindi non contato come occupato.",
+    "alsoIn": "Partecipano anche: {{names}}",
     "with": "Con {{guests}}",
     "more_one": "e {{count}} altro",
     "more_many": "e altri {{count}}",
@@ -143,6 +144,32 @@
       "needs_permission": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche.",
       "needs_reauthorization": "Devi accedere di nuovo al tuo calendario.",
       "ambiguous": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
+    }
+  },
+  "help": {
+    "shows": {
+      "title": "Che cosa mostra",
+      "body": "<strong>Calendario</strong> mostra il tempo del tuo team in una sola pagina: una riga per persona, con le ore della giornata in orizzontale. Un blocco colorato è un momento in cui la persona è occupata. Il tratteggio indica il tempo in cui è assente o non lavora. Un blocco verde nella prima riga, <strong>Liberi tutti</strong>, è un momento in cui tutte le persone mostrate lavorano e sono libere."
+    },
+    "sharing": {
+      "title": "Chi vede cosa",
+      "body": "Ogni persona sceglie che cosa il team vede del suo calendario: <strong>Titoli, luoghi e invitati</strong>, <strong>Titoli e luoghi</strong>, <strong>Solo occupato</strong> o <strong>Niente</strong>. Nessuno può cambiare questa scelta al posto di un altro, nemmeno un proprietario o un amministratore. L’orario di lavoro e le assenze sono sempre mostrati."
+    },
+    "steps": {
+      "title": "Vedere chi è libero e pianificare una riunione",
+      "step1": "Apri <strong>Canali</strong> e premi <strong>Calendario</strong>, sotto <strong>Messaggi non letti</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo.",
+      "step2": "Scegli <strong>Giorno</strong> o <strong>Settimana</strong>. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
+      "step3": "Controlla <strong>Il tuo orario di lavoro</strong>. All’inizio è dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari, oppure togli la spunta da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>.",
+      "step4": "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
+      "step5": "Dai un titolo alla riunione, controlla gli invitati e premi <strong>Crea e invita</strong>. La riunione viene aggiunta al tuo calendario, ed è il tuo calendario a inviare gli inviti."
+    },
+    "unknown": {
+      "title": "Mai contato come libero",
+      "body": "Una riga che dice <strong>Nessun calendario collegato</strong>, <strong>Il calendario non può essere letto in questo momento</strong> o <strong>Non mostra al team nulla del suo calendario</strong> non viene mai contata come libera. Puoi comunque invitare quella persona."
+    },
+    "agents": {
+      "title": "Agenti",
+      "body": "Gli agenti vedono il calendario del team solo per quanto ciascuno lo mostra, e solo per la persona per cui lavorano. Un agente chiede prima di inviare gli inviti."
     }
   }
 }

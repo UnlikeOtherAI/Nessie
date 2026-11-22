@@ -120,6 +120,14 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
             selection: input.pathname === '/unread-messages' ? 'current' : undefined,
             unread: input.unreadMessageCount,
           },
+          {
+            // Who in the team is free: the people of these conversations, by their time.
+            id: 'calendar',
+            kind: 'row',
+            label: t.shell('sidebar.calendar'),
+            onSelect: () => input.onNavigateCalendar(),
+            selection: input.pathname === '/calendar' ? 'current' : undefined,
+          },
         ],
         status: 'ready',
       },

@@ -1,5 +1,11 @@
 {
   "intro": "Ljudi prikazuju ko je u timu u kojem radite. Odatle pozivate nove osobe i pratite pozivnice koje još čekaju. Vlasnici i administratori organizacije ovde takođe upravljaju svim osobama u organizaciji.",
+  "figures": {
+    "calendar": {
+      "alt": "Stranica Kalendar sa jednim redom po osobi: zauzeti blokovi, šrafirano vreme odsustva i van radnog vremena, tri reda koji objašnjavaju zašto se kalendar ne prikazuje i zeleni slobodni blok u prvom redu.",
+      "caption": "Svi slobodni prikazuje kada su svi čiji se kalendar može proveriti zaposleni i slobodni."
+    }
+  },
   "sections": {
     "where": {
       "title": "Gde to pronaći",
@@ -55,6 +61,24 @@
       "text": [
         "Osobe kojima je pristup privremeno zaustavljen isključene su sa spiskova. Da biste ih videli, uključite <strong>Prikaži neaktivne</strong> na kraju reda kartica, na <strong>Članovi</strong> ili <strong>Svi u organizaciji</strong>. Spisak tada prikazuje deaktivirane osobe umesto aktivnih.",
         "Da biste nekome vratili pristup, vlasnik ili administrator uključuje prekidač, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovo aktiviraj u organizaciji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Pogledajte ko je slobodan i zakažite sastanak",
+      "text": [
+        "<strong>Kalendar</strong> na jednoj stranici prikazuje vreme vašeg tima: red za svaku osobu, sa satima dana poredanim preko. Obojeni blok je vreme u kojem je ta osoba zauzeta. Šrafirano vreme je vreme u kojem je odsutna ili ne radi. Zeleni blok u prvom redu, <strong>Svi slobodni</strong>, označava vreme u kojem su svi prikazani zaposleni i slobodni.",
+        "Svaka osoba bira šta tim vidi iz njenog kalendara: <strong>Naslovi, mesta i gosti</strong>, <strong>Naslovi i mesta</strong>, <strong>Samo zauzeto</strong> ili <strong>Ništa</strong>. Niko ne može tu izmenu da napravi umesto nekoga, ni vlasnik ni administrator. Radno vreme i odsustva uvek se prikazuju."
+      ],
+      "steps": [
+        "Otvorite <strong>Kanali</strong> i pritisnite <strong>Kalendar</strong>, ispod <strong>Nepročitane poruke</strong>. Pod <strong>Vaš kalendar</strong> pritisnite <strong>Povežite Google Calendar</strong> ili <strong>Povežite Outlook</strong> da bi se prikazalo i vaše vreme.",
+        "Izaberite <strong>Dan</strong> ili <strong>Sedmica</strong>. Pritisnite <strong>Svi</strong> da izaberete osobe koje želite da vidite, ili pritisnite neko ime da vidite sedmicu te osobe.",
+        "Proverite <strong>Vaše radno vreme</strong>. Početno je od ponedeljka do petka, od 09:00 do 17:00: promenite vremena ili isključite dan u kojem ne radite. Godišnji odmor dodajte pod <strong>Odsustva</strong>.",
+        "Izaberite koliko traje sastanak, <strong>30 min</strong>, <strong>1 h</strong> ili <strong>2 h</strong>, zatim pritisnite zeleni blok u <strong>Svi slobodni</strong> ili pritisnite <strong>Zakaži sastanak</strong>.",
+        "Dajte sastanku naslov, proverite goste i pritisnite <strong>Kreiraj i pozovi</strong>. Sastanak se upisuje u vaš kalendar, a vaš kalendar šalje pozivnice."
+      ],
+      "after": [
+        "Red na kojem piše <strong>Nema povezanog kalendara</strong>, <strong>Kalendar trenutno nije moguće pročitati</strong> ili <strong>Timu ne prikazuje ništa iz svog kalendara</strong> nikada se ne računa kao slobodan. I dalje možete pozvati tu osobu.",
+        "Agenti vide kalendar tima samo koliko svaka osoba prikazuje i samo za osobu za koju rade. Agent pita pre nego što pošalje pozivnice."
       ]
     },
     "supervised": {

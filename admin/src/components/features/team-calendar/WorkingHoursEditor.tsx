@@ -29,7 +29,8 @@ export const WorkingHoursEditor = () => {
   const own = useOwnAvailability()
   const save = useSetWorkingHours()
   const [draft, setDraft] = useState<WorkingHours | null>(null)
-  const [setForYou, setSetForYou] = useState(false)
+  // This visit gave the person their first hours: said in one line once they are stored.
+  const [defaulted, setDefaulted] = useState(false)
   // A refused save is said under the hours; the next one that works clears it.
   const [failed, setFailed] = useState(false)
   const started = useRef(false)
@@ -38,11 +39,16 @@ export const WorkingHoursEditor = () => {
   useEffect(() => {
     if (!own.isLoaded || own.hasHours || started.current) return
     started.current = true
-    save.mutate(defaultWorkingHours(deviceTimeZone()), {
-      onError: () => setFailed(true),
-      onSuccess: () => setSetForYou(true),
-    })
+    try {
+      void save.mutateAsync(defaultWorkingHours(deviceTimeZone()))
+        .then(() => setDefaulted(true))
+        .catch(() => setFailed(true))
+    } catch {
+      // The team on screen changed under the write: nothing was sent, so the next render tries again.
+      started.current = false
+    }
   }, [own.hasHours, own.isLoaded, save])
+  const setForYou = defaulted && own.hasHours
 
   // A stored row that no longer reads as hours is shown as the usual week, for the person to save over.
   const hours = draft ?? own.hours ?? (own.isLoaded && own.hasHours ? defaultWorkingHours(deviceTimeZone()) : null)

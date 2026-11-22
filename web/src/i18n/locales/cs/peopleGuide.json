@@ -1,5 +1,11 @@
 {
   "intro": "Stránka Lidé ukazuje, kdo je v týmu, ve kterém pracujete. Odtud pozvete nového člověka a sledujete pozvání, která ještě čekají. Vlastníci a správci organizace tady spravují i všechny ostatní lidi v organizaci.",
+  "figures": {
+    "calendar": {
+      "alt": "Stránka Kalendář s jedním řádkem pro každého člověka: obsazené bloky, šrafovaná doba nepřítomnosti a mimo pracovní dobu, tři řádky s důvodem, proč se kalendář nezobrazuje, a zelený blok volna v prvním řádku.",
+      "caption": "Volno pro všechny ukazuje, kdy všichni, jejichž kalendář lze ověřit, pracují a mají volno."
+    }
+  },
   "sections": {
     "where": {
       "title": "Kde to najdete",
@@ -55,6 +61,24 @@
       "text": [
         "Lidé, jejichž přístup je pozastaven, nejsou v seznamech. Chcete-li je vidět, zapněte <strong>Zobrazit neaktivní</strong> na konci řádku záložek, na záložce <strong>Členové</strong> nebo <strong>Všichni v organizaci</strong>. Seznam pak místo aktivních lidí ukáže deaktivované.",
         "Chce-li někomu vlastník nebo správce vrátit přístup, zapne přepínač, otevře danou osobu na záložce <strong>Všichni v organizaci</strong> a stiskne <strong>Znovu aktivovat v organizaci</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Zjistěte, kdo má čas, a naplánujte schůzku",
+      "text": [
+        "<strong>Kalendář</strong> ukazuje čas celého týmu na jedné stránce: každý člověk má svůj řádek a napříč běží hodiny dne. Barevný blok je doba, kdy má daný člověk obsazeno. Šrafovaně je doba, kdy je pryč nebo nepracuje. Zelený blok v prvním řádku, <strong>Volno pro všechny</strong>, je doba, kdy všichni na obrazovce pracují a mají volno.",
+        "Každý si sám volí, co tým z jeho kalendáře uvidí: <strong>Názvy, místa a hosté</strong>, <strong>Názvy a místa</strong>, <strong>Jen obsazené časy</strong> nebo <strong>Nic</strong>. Tuhle volbu za něj nikdo změnit nemůže, ani vlastník nebo správce. Pracovní doba a volno se zobrazují vždy."
+      ],
+      "steps": [
+        "Otevřete <strong>Kanály</strong> a stiskněte <strong>Kalendář</strong> pod položkou <strong>Nepřečtené zprávy</strong>. V části <strong>Váš kalendář</strong> stiskněte <strong>Připojit Kalendář Google</strong> nebo <strong>Připojit Outlook</strong>, aby se zobrazil i váš čas.",
+        "Zvolte <strong>Den</strong> nebo <strong>Týden</strong>. Tlačítkem <strong>Všichni</strong> vyberete, koho zobrazit, a stisknutím jména uvidíte týden toho člověka.",
+        "Zkontrolujte část <strong>Vaše pracovní doba</strong>. Na začátku je to pondělí až pátek od 9:00 do 17:00: změňte časy, nebo zrušte zaškrtnutí u dne, kdy nepracujete. Dovolenou přidáte v části <strong>Volno</strong>.",
+        "Zvolte délku schůzky, <strong>30 min</strong>, <strong>1 h</strong> nebo <strong>2 h</strong>, a pak stiskněte zelený blok v řádku <strong>Volno pro všechny</strong>, nebo tlačítko <strong>Naplánovat schůzku</strong>.",
+        "Dejte schůzce název, zkontrolujte hosty a stiskněte <strong>Vytvořit a pozvat</strong>. Schůzka se uloží do vašeho kalendáře a pozvánky rozešle váš kalendář."
+      ],
+      "after": [
+        "Řádek, u kterého stojí <strong>Žádný připojený kalendář</strong>, <strong>Kalendář teď nejde přečíst</strong> nebo <strong>Neukazuje týmu ze svého kalendáře nic</strong>, se nikdy nepočítá jako volno. Toho člověka ale pozvat můžete.",
+        "Agenti vidí kalendář týmu jen tolik, kolik každý ukazuje, a jen za člověka, pro kterého pracují. Než agent rozešle pozvánky, zeptá se."
       ]
     },
     "supervised": {

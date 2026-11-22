@@ -26,6 +26,8 @@ export type AgentAccessScope =
   | 'coding_sessions_execute'
   | 'agents_read'
   | 'agents_write'
+  | 'calendar_read'
+  | 'calendar_write'
 
 export type PendingAgentAuthorization = {
   clientName: string

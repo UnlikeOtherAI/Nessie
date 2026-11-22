@@ -108,7 +108,9 @@
         "clientsSend": "Rud ar bith a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chliceáiltear riamh é mura gcliceálann an duine é",
         "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú. Ní chliceáiltear riamh é mura gcliceálann an duine é",
         "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
-        "agentsWrite": "Gníomhairí a chruthú, a dtreoracha agus a leibhéal samhla a athrú, agus fo-ghníomhairí a thabhairt dóibh. Ní chliceáiltear riamh é mura gcliceálann an duine é"
+        "agentsWrite": "Gníomhairí a chruthú, a dtreoracha agus a leibhéal samhla a athrú, agus fo-ghníomhairí a thabhairt dóibh. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
+        "calendarWrite": "Do uaireanta oibre, am saoire agus cad a fheiceann d'fhoireann de do fhéilire, agus cruinniú a sceidealú ar do fhéilire, rud a sheolann cuireadh chuig a haíonna. Ní chliceáiltear riamh é mura gcliceálann an duine é"
       },
       "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
       "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."

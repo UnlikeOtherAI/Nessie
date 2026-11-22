@@ -28,6 +28,7 @@ export type ChannelsMenuInput = {
   onNavigateDm: (userId: string) => void
   onNavigateNewConversation: () => void
   onNavigateProject: (projectId: string) => void
+  onNavigateCalendar: () => void
   onNavigateThreads: () => void
   onNavigateUnreadMessages: () => void
   onOpenCreateChannel: (target?: CreateChannelTarget) => void

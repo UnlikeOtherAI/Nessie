@@ -14203,6 +14203,13 @@ enum AgentAccessScope {
   /// Create and change agents and their sub-agents. Never granted unless the
   /// person ticks it (docs/standards/paired-agents.md).
   agents_write
+  /// See the team's calendar as far as each person shows it, and the person's
+  /// own working hours and time off.
+  calendar_read
+  /// Change the person's own working hours, time off and what the team sees,
+  /// and schedule a meeting on their calendar, which invites its guests. Never
+  /// granted unless the person ticks it (docs/standards/paired-agents.md).
+  calendar_write
 }
 
 enum AgentAuthorizationStatus {

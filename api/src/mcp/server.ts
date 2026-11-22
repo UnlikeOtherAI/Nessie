@@ -11,6 +11,7 @@ import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { agentTemplateTools } from './tools/agent-templates.js'
 import { agentTools } from './tools/agents.js'
+import { calendarTools } from './tools/calendar.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
@@ -93,6 +94,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...sitePageTools(),
   ...agentTools(),
   ...agentTemplateTools(),
+  ...calendarTools(),
 ]
 
 /**
@@ -169,6 +171,9 @@ export const buildNessieMcpServer = (
         + 'Agents are the team’s AI colleagues: nessie_agent_list reads them, nessie_agent_create and '
         + 'nessie_agent_update shape one, and nessie_agent_team_get shows which sub-agents an agent hands work to. '
         + 'nessie_agent_sub_agent_hire gives an agent a ready-made sub-agent (a low-cost web researcher) in one step. '
+        + 'The team calendar shows who is busy, away or free as far as each person shows it: nessie_calendar_get '
+        + 'reads it and finds when people are free together, and nessie_calendar_meeting_create puts a meeting '
+        + 'on the person’s own calendar, which invites its guests. '
         + 'Every tool runs as the person who '
         + 'approved this credential and can reach only what they can reach.'
         + (multiTeam

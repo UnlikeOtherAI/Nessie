@@ -3,7 +3,7 @@ import type { PersonColour, TeamCalendarRosterPerson } from '@nessie/schemas'
 /**
  * Local days and people's colours, shared by every drawing of the team's week
  * (docs/standards/team-calendar.md): the family Calendar's seven columns and
- * Clients › Calendar's rows of people. Pure, so both are tested without a
+ * the Calendar page's rows of people. Pure, so both are tested without a
  * browser.
  */
 

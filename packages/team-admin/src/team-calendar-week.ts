@@ -13,7 +13,7 @@ import {
 import { readCalendarVisibilities } from './calendar-visibility.js'
 import { readTimeOff, readWorkingHours } from './person-availability.js'
 import { readPersonColours } from './person-settings.js'
-import { shownEvents } from './team-calendar-events.js'
+import { linkSharedMeetings, shownEvents, type ShownEvent } from './team-calendar-events.js'
 import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
@@ -146,19 +146,20 @@ const readPerson = async (
   input: { person: TeamPerson; self: boolean; sharing: CalendarVisibility; colour: PersonColour | null;
     workingHours: WorkingHours | null; timeOff: TeamCalendarTimeOff[];
     rows: ConnectionRow[]; range: { timeMin: string; timeMax: string } },
-): Promise<TeamCalendarPerson> => {
+): Promise<{ row: TeamCalendarPerson; shown: ShownEvent[] }> => {
   const { person, self, sharing, colour, workingHours, timeOff, rows, range } = input
   // The colour, the hours and the time off are the person's own to tell the
   // team, shown with their name whatever they show of their calendar
   // (docs/standards/person-settings.md).
   const base = { userId: person.userId, displayName: person.displayName, self, sharing, colour, workingHours, timeOff }
   // Nothing shown is nothing read: the provider is not even asked.
-  if (!self && sharing === 'nothing') return { ...base, calendar: 'hidden', events: [] }
+  if (!self && sharing === 'nothing') return { row: { ...base, calendar: 'hidden', events: [] }, shown: [] }
   const readable = rows.filter((row) => row.status === 'active' && calendarCapabilityUsable(row, 'calendar.read'))
   const outcomes = new Map(await Promise.all(readable.map(async (row) =>
     [row.id, await readOne(deps, row, range)] as const)))
   const connections = self ? rows.map((row) => ownConnection(row, outcomes.get(row.id))) : undefined
-  const withOwn = <T extends object>(value: T) => (connections ? { ...value, connections } : value)
+  const withOwn = (value: TeamCalendarPerson, shown: ShownEvent[] = []) =>
+    ({ row: connections ? { ...value, connections } : value, shown })
 
   if (readable.length === 0) {
     // A calendar that needs signing in again cannot be read: say so, never "no calendar".
@@ -175,12 +176,10 @@ const readPerson = async (
     return withOwn({ ...base, calendar: 'unavailable', events: [] })
   }
   const events = results.flatMap((outcome) => (outcome.state === 'connected' ? outcome.events : []))
-  return withOwn({
-    ...base,
-    calendar: 'connected',
-    // `nothing` returned above, so a teammate's choice here is one of the three that show something.
-    events: shownEvents(events, self ? 'own' : sharing === 'nothing' ? 'busy' : sharing),
-  })
+  // `nothing` returned above, so a teammate's choice here is one of the three that show something.
+  // The events are filled in once every person is read: one meeting is on several people's rows.
+  return withOwn({ ...base, calendar: 'connected', events: [] },
+    shownEvents(events, self ? 'own' : sharing === 'nothing' ? 'busy' : sharing))
 }
 
 export const readTeamCalendarWeek = async (
@@ -220,7 +219,7 @@ export const readTeamCalendarWeek = async (
   ])
   const readerFirst = (list: readonly TeamPerson[]): TeamPerson[] => [...list].sort((left, right) =>
     Number(right.userId === viewerId) - Number(left.userId === viewerId))
-  const result = await Promise.all(readerFirst(selected).map((person) => readPerson(deps, {
+  const read = await Promise.all(readerFirst(selected).map((person) => readPerson(deps, {
     person,
     self: person.userId === viewerId,
     // Missing from the map cannot happen for a listed person; if it ever did, nothing is shown.
@@ -234,6 +233,8 @@ export const readTeamCalendarWeek = async (
     rows: rows.filter((row) => row.ownerUserId === person.userId),
     range,
   })))
+  const linked = linkSharedMeetings(read.map((entry) => entry.shown))
+  const result = read.map((entry, index) => ({ ...entry.row, events: linked[index] ?? [] }))
 
   const tasks = await deps.prisma.task.findMany({
     where: {

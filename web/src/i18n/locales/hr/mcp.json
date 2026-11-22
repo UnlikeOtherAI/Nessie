@@ -108,7 +108,9 @@
         "clientsSend": "Sve što kupac prima: odgovor, prvu e-poštu ili tekstualnu poruku. Nikad se ne označava osim ako to osoba označi",
         "websiteTools": "Alati stranice registrirane web-stranice vašeg tima, koji rade u hostanom pregledniku kojim možete upravljati. Nikad se ne označava osim ako to osoba označi",
         "agentsRead": "Agenti koje vidite, kako je svaki postavljen i kojim podagentima predaje posao",
-        "agentsWrite": "Stvaranje agenata, mijenjanje njihovih uputa i razine modela te dodjeljivanje podagenata. Nikad se ne označava osim ako to osoba označi"
+        "agentsWrite": "Stvaranje agenata, mijenjanje njihovih uputa i razine modela te dodjeljivanje podagenata. Nikad se ne označava osim ako to osoba označi",
+        "calendarRead": "Kalendar vašeg tima koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni te vaše radno vrijeme i odsutnosti",
+        "calendarWrite": "Vaše radno vrijeme, odsutnosti i ono što vaš tim vidi od vašeg kalendara te zakazivanje sastanka u vašem kalendaru koji šalje pozivnice gostima. Nikad se ne označava osim ako to osoba označi"
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za vanjske pratitelje ne postoji zasebna obitelj alata. Ploča je ploča bez obzira na to potječu li zadaci iz Nessieja ili se zrcale iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kojeg dolazi. Razlikuje se pisanje: ploča zrcaljena iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sustav posjeduje zadatak i da ponavljanje neće pomoći."

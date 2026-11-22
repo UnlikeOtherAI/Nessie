@@ -11,7 +11,6 @@ import {
   resolveScopedSettings,
   SCOPED_SETTING_ERROR_CODES,
   ScopedSettingError,
-  writeScopedSetting,
   type SettingScope,
 } from '@nessie/runtime'
 
@@ -42,7 +41,7 @@ import {
   WriteScopedSettingBodySchema,
 } from '../contracts/scoped-settings.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { writeAuditedScopedSetting } from '../services/scoped-setting-write.js'
 import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { RouteDeps } from './types.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
@@ -429,33 +428,16 @@ export const registerScopedSettingsRoutes = (
     }
 
     try {
-      const resolved = await writeScopedSetting(prisma, {
+      // The write and its audit record, in the one function every writer for a person calls.
+      const resolved = await writeAuditedScopedSetting(prisma, actorContext, {
         key,
         locked: body.locked,
-        organizationId,
         scope: body.scope,
         teamId: body.teamId ?? null,
-        updatedByUserId: userId,
         userId: body.scope === 'user'
           ? (isAdminAuthoredScopedSettingKey(key) ? body.userId ?? null : userId)
           : null,
-        value: (body.value ?? null) as never,
-      })
-      // A scoped setting is policy: which level it was written at, and whether
-      // it was locked against the levels below, is the part a later audit needs.
-      // The value itself rides along redacted by key like any other metadata.
-      await emitAuditEvent(prisma, {
-        actorContext,
-        action: 'setting.scoped.written',
-        resourceType: 'scoped_setting',
-        resourceId: key,
-        outcome: 'success',
-        metadata: {
-          locked: body.locked ?? false,
-          scope: body.scope,
-          setAtScope: resolved.setAtScope,
-          ...(body.scope === 'team' && body.teamId ? { teamId: body.teamId } : {}),
-        },
+        value: body.value,
       })
       return createApiResponse(
         ResolvedSettingListSchema.parse({

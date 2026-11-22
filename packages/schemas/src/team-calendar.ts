@@ -105,6 +105,14 @@ export const TeamCalendarEventSchema = z.object({
    */
   guests: z.array(z.string()).max(TEAM_CALENDAR_MAX_GUESTS).optional(),
   moreGuests: z.number().int().positive().optional(),
+  /**
+   * One meeting on more than one person's row in this answer: events carrying
+   * the same `meeting` are one meeting. Present only on an event shown with
+   * its title, and only when another person's row shows it with its title
+   * too, so it says nothing the two rows do not already say side by side. The
+   * value is made for this answer and names nothing at the provider.
+   */
+  meeting: z.string().optional(),
 }).strict()
 export type TeamCalendarEvent = z.infer<typeof TeamCalendarEventSchema>
 

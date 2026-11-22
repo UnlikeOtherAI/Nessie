@@ -3,15 +3,15 @@ import test from 'node:test'
 import { defaultWorkingHours, type TeamCalendarEvent, type TeamCalendarPerson } from '@nessie/schemas'
 
 import {
-  clockDifferenceHours, DEFAULT_VISIBLE_HOURS, layoutAvailability, layoutFreeSlots, nowPosition, personNow,
-  visibleHoursFor, zonePlace,
+  clockDifferenceHours, DEFAULT_VISIBLE_HOURS, layoutAvailability, layoutFreeSlots, nowPosition, othersInMeeting,
+  personNow, visibleHoursFor, zonePlace,
 } from '../src/components/features/team-calendar/availability'
 import { guestAddressesOf, peopleOfParam } from '../src/components/features/team-calendar/calendar-address'
 import {
   addDays, dayKey, dayOfKey, personColours, startOfWeek, WORK_ROTATION_COLOURS,
 } from '../src/components/features/team-calendar/days'
 
-// Clients › Calendar's layout: one lane per person, time across
+// The Calendar page's layout: one lane per person, time across
 // (docs/standards/team-calendar.md). Monday 23 November 2026, local time.
 const MONDAY = new Date(2026, 10, 23)
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 10, 23 + day, hours, minutes)
@@ -121,7 +121,15 @@ test('a calendar that is not shown is a reason, never an empty lane', () => {
     person('mine', { self: true, calendar: 'needs_permission' }),
   ], [MONDAY], DEFAULT_VISIBLE_HOURS)
   assert.deepEqual(rows.map((row) => row.state), ['hidden', 'not_connected', 'unavailable', 'needs_permission'])
-  assert.ok(rows.every((row) => row.blocks.length === 0 && row.shades.length === 0))
+  assert.ok(rows.every((row) => row.blocks.length === 0 && row.shades.length === 0), 'no event is drawn, the unreadable one included')
+  // Hours and time off are the person's to tell the team: drawn whatever the calendar shows.
+  const [away] = layoutAvailability([person('tomas', {
+    sharing: 'nothing', calendar: 'hidden', workingHours: defaultWorkingHours(HERE),
+    timeOff: [{ start: at(0, 12).toISOString(), end: at(0, 20).toISOString() }],
+  })], [MONDAY], DEFAULT_VISIBLE_HOURS)
+  assert.equal(away!.state, 'hidden')
+  assert.deepEqual(away!.blocks.map((block) => block.kind), ['away'])
+  assert.equal(away!.shades.length, 2)
 })
 
 test('now is a place in the lane only while it is on screen', () => {
@@ -150,6 +158,9 @@ test('what a person is doing now: away, busy, not working or free, until when', 
   assert.deepEqual(personNow(allDay, now), { kind: 'busy', until: at(1, 0) })
   assert.equal(personNow(person('f', { calendar: 'unavailable' }), now), null, 'not knowing is never free')
   assert.equal(personNow(person('g', { calendar: 'hidden', sharing: 'nothing' }), now), null)
+  assert.deepEqual(personNow(person('g', { calendar: 'hidden', sharing: 'nothing',
+    timeOff: [{ start: at(0, 8).toISOString(), end: at(0, 12).toISOString() }] }), now), { kind: 'away', until: at(0, 12) },
+  'time off is told whatever the calendar shows')
   // Away wins over a meeting; time off counts as away.
   const away = person('h', {
     events: [timed('1', at(0, 10), at(0, 11))],
@@ -222,4 +233,21 @@ test('a team larger than a family takes its colours from the whole palette, chos
   const colours = personColours(roster, WORK_ROTATION_COLOURS)
   assert.equal(colours.get('b'), 'green')
   assert.deepEqual(['a', 'c', 'd', 'e', 'f', 'g'].map((id) => colours.get(id)), ['blue', 'violet', 'orange', 'pink', 'sun', 'blue'])
+})
+
+test('one meeting on several rows names the other people in it, in row order', () => {
+  const demo = (id: string) => timed(id, at(0, 10), at(0, 11), { title: 'Demo', meeting: 'm1' })
+  const rows = layoutAvailability([
+    person('jana', { sharing: 'guests', events: [demo('a'), timed('alone', at(0, 13), at(0, 14), { title: 'Focus' })] }),
+    person('petr', { sharing: 'everything', events: [demo('b')] }),
+    // A busy block is never told to be the same meeting: its owner shows no title.
+    person('lucie', { events: [timed('c', at(0, 10), at(0, 11))] }),
+    person('marek', { sharing: 'everything', events: [demo('d')] }),
+  ], [MONDAY], DEFAULT_VISIBLE_HOURS)
+  const [jana, , lucie] = rows
+  const shared = jana!.blocks.find((block) => block.title === 'Demo')!
+  assert.equal(shared.meeting, 'm1')
+  assert.deepEqual(othersInMeeting(rows, shared, 'jana').map((row) => row.userId), ['petr', 'marek'])
+  assert.deepEqual(othersInMeeting(rows, jana!.blocks.find((block) => block.title === 'Focus')!, 'jana'), [])
+  assert.deepEqual(othersInMeeting(rows, lucie!.blocks[0]!, 'lucie'), [], 'a block with no meeting matches nobody')
 })

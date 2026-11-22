@@ -1,5 +1,11 @@
 {
   "intro": "Njerëzit tregojnë kush është në ekipën ku punoni. Që andej ftoni një person të ri dhe ndiqni ftesat që presin ende. Pronarët dhe administratorët e organizatës menaxhojnë gjithashtu të gjithë në organizatë në të njëjtën faqe.",
+  "figures": {
+    "calendar": {
+      "alt": "Faqja Kalendari me një rresht për çdo person: blloqe të zëna, kohë me vija diagonale jashtë orarit të punës dhe kur personi është larg, tre rreshta që thonë pse nuk shfaqet asnjë kalendar, dhe një bllok jeshil i lirë në rreshtin e parë.",
+      "caption": "I lirë për të gjithë tregon kur të gjithë ata, kalendarët e të cilëve mund të kontrollohen, janë në punë dhe të lirë."
+    }
+  },
   "sections": {
     "where": {
       "title": "Ku ta gjeni",
@@ -55,6 +61,24 @@
       "text": [
         "Personat me qasje të pezulluar lihen jashtë listave. Për t’i parë, ndizni <strong>Shfaq joaktivët</strong> në fund të rreshtit të skedave, te <strong>Anëtarët</strong> ose <strong>Të gjithë në organizatë</strong>. Lista tregon atëherë personat e çaktivizuar në vend të atyre aktivë.",
         "Për t’i kthyer qasjen dikujt, një pronar ose administrator ndez çelësin, hap personin te <strong>Të gjithë në organizatë</strong> dhe shtyp <strong>Riaktivizo në organizatë</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Shikoni kush është i lirë dhe planifikoni një takim",
+      "text": [
+        "<strong>Kalendari</strong> tregon kohën e ekipit tuaj në një faqe: një rresht për çdo person, me orët e ditës përgjatë. Një bllok me ngjyrë është koha kur ai person është i zënë. Koha me vija diagonale është koha kur ai është larg ose nuk punon. Një bllok jeshil në rreshtin e parë, <strong>I lirë për të gjithë</strong>, është koha kur të gjithë ata që shihen në ekran janë në punë dhe të lirë.",
+        "Çdo person zgjedh çfarë sheh ekipi nga kalendari i tij: <strong>Titujt, vendet dhe të ftuarit</strong>, <strong>Titujt dhe vendet</strong>, <strong>Vetëm të zënë</strong> ose <strong>Asgjë</strong>. Askush nuk mund ta ndryshojë këtë zgjedhje për dikë tjetër, as një pronar apo administrator. Orari i punës dhe mungesat shfaqen gjithmonë."
+      ],
+      "steps": [
+        "Hapni <strong>Kanalet</strong> dhe shtypni <strong>Kalendari</strong>, nën <strong>Mesazhet e palexuara</strong>. Te <strong>Kalendari yt</strong>, shtypni <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>, që edhe koha juaj të shfaqet.",
+        "Zgjidhni <strong>Dita</strong> ose <strong>Java</strong>. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
+        "Kontrolloni <strong>Orari yt i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>.",
+        "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>.",
+        "Jepini takimit një titull, kontrolloni të ftuarit dhe shtypni <strong>Krijo dhe fto</strong>. Takimi shkon në kalendarin tuaj, dhe kalendari juaj dërgon ftesat."
+      ],
+      "after": [
+        "Një rresht që thotë <strong>Nuk ka kalendar të lidhur</strong>, <strong>Kalendari nuk mund të lexohet tani</strong> ose <strong>Nuk i shfaq ekipit asgjë nga kalendari i vet</strong> nuk llogaritet kurrë si i lirë. Mund ta ftoni edhe atë person.",
+        "Agjentët e shohin kalendarin e ekipit vetëm aq sa e shfaq secili person, dhe vetëm për personin për të cilin punojnë. Një agjent pyet para se të dërgojë ftesa."
       ]
     },
     "supervised": {

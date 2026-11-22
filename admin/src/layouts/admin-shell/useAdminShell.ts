@@ -300,6 +300,10 @@ export const useAdminShell = () => {
     void navigate('/unread-messages');
   }, [navigate]);
 
+  const navigateToCalendar = useCallback(() => {
+    void navigate('/calendar');
+  }, [navigate]);
+
   const navigateToNewConversation = useCallback(() => {
     void navigate('/channels/new', {
       state: newChannelComposeLocationState(`${location.pathname}${location.search}${location.hash}`),
@@ -451,6 +455,7 @@ export const useAdminShell = () => {
     navigateToChannel,
     navigateToThreads,
     navigateToUnreadMessages,
+    navigateToCalendar,
     navigateToDm,
     navigateToNewAgent,
     navigateToNewConversation,

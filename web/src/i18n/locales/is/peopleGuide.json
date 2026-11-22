@@ -1,5 +1,11 @@
 {
   "intro": "Fólk sýnir hver er í teyminu sem þú vinnur í. Þar býður þú einhverjum nýjum og fylgist með boðum sem bíða enn. Eigendur og stjórnendur stofnunarinnar stjórna líka öllum í stofnuninni á sömu síðu.",
+  "figures": {
+    "calendar": {
+      "alt": "Dagatalssíðan með eina röð fyrir hverja manneskju: upptekna reiti, strikaðan tíma utan vinnutíma og í burtu, þrjár raðir sem segja hvers vegna ekkert dagatal sést, og grænan laus reit í fyrstu röðinni.",
+      "caption": "Laus fyrir alla sýnir hvenær allir, sem hægt er að athuga dagatal hjá, eru að vinna og lausir."
+    }
+  },
   "sections": {
     "where": {
       "title": "Hvar þetta er",
@@ -55,6 +61,24 @@
       "text": [
         "Fólk sem hefur aðgang í bið er ekki á listunum. Til að sjá það kveikirðu á <strong>Sýna óvirka</strong> í enda fliparaðarinnar, á <strong>Meðlimir</strong> eða <strong>Allir í stofnuninni</strong>. Listinn sýnir þá óvirkjaða fólkið í stað þeirra virku.",
         "Til að gefa einhverjum aðganginn aftur kveikir eigandi eða stjórnandi á rofanum, opnar manneskjuna undir <strong>Allir í stofnuninni</strong> og ýtir á <strong>Virkja aftur í stofnuninni</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Sjáðu hver er laus og skipuleggðu fund",
+      "text": [
+        "<strong>Dagatal</strong> sýnir tíma teymisins á einni síðu: röð fyrir hverja manneskju, með klukkustundum dagsins þvert yfir. Litaður reitur er tími sem viðkomandi er upptekinn. Strikaður tími er tími sem viðkomandi er í burtu eða vinnur ekki. Grænn reitur í fyrstu röðinni, <strong>Laus fyrir alla</strong>, er tími þegar allir á skjánum eru að vinna og lausir.",
+        "Hver manneskja velur hvað teymið sér af dagatalinu sínu: <strong>Titlar, staðir og gestir</strong>, <strong>Titlar og staðir</strong>, <strong>Aðeins upptekinn</strong> eða <strong>Ekkert</strong>. Enginn getur breytt þessu vali fyrir aðra, ekki heldur eigandi eða stjórnandi. Vinnutími og frí birtast alltaf."
+      ],
+      "steps": [
+        "Opnaðu <strong>Rásir</strong> og ýttu á <strong>Dagatal</strong>, fyrir neðan <strong>Ólesin skilaboð</strong>. Undir <strong>Dagatalið þitt</strong> skaltu ýta á <strong>Tengja Google Calendar</strong> eða <strong>Tengja Outlook</strong> svo að þinn eigin tími sjáist líka.",
+        "Veldu <strong>Dagur</strong> eða <strong>Vika</strong>. Ýttu á <strong>Allir</strong> til að velja hverjir eiga að sjást, eða ýttu á nafn til að sjá vikuna hjá þeirri manneskju.",
+        "Athugaðu <strong>Vinnutíminn þinn</strong>. Hann byrjar sem mánudagur til föstudags, 09:00 til 17:00: breyttu tímunum eða taktu hakið af degi sem þú vinnur ekki. Bættu við frídögum undir <strong>Frí</strong>.",
+        "Veldu hversu löng fundurinn er, <strong>30 mín</strong>, <strong>1 klst</strong> eða <strong>2 klst</strong>, og ýttu síðan á grænan reit í <strong>Laus fyrir alla</strong> eða ýttu á <strong>Skipuleggja fund</strong>.",
+        "Gefðu fundinum titil, athugaðu gestina og ýttu á <strong>Búa til og bjóða</strong>. Fundurinn fer í þitt eigið dagatal og dagatalið þitt sendir boðin."
+      ],
+      "after": [
+        "Röð sem segir <strong>Ekkert dagatal tengt</strong>, <strong>Ekki hægt að lesa dagatalið núna</strong> eða <strong>Sýnir teyminu ekkert af dagatalinu sínu</strong> er aldrei talin laus. Þú getur samt boðið þeirri manneskju.",
+        "Umboðsmenn sjá dagatal teymisins aðeins eins langt og hver manneskja sýnir það, og aðeins fyrir manneskjuna sem þeir vinna fyrir. Umboðsmaður spyr áður en hann sendir boð."
       ]
     },
     "supervised": {

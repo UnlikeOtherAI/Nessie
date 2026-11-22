@@ -129,3 +129,24 @@ export const findCommonFreeTime = (input: {
     .slice(0, FREE_TIME_MAX_SLOTS)
   return answer
 }
+
+/**
+ * `findCommonFreeTime` as a program reads it (an agent's tool, a paired
+ * agent's): instants as text, and who was and was not counted. The reader's
+ * own hours stand in for a person who set none.
+ */
+export const commonFreeTimeAnswer = (
+  people: readonly TeamCalendarPerson[],
+  range: { from: Date; to: Date; minutes: number },
+) => {
+  const free = findCommonFreeTime({
+    people, ...range, fallbackHours: people.find((person) => person.self)?.workingHours ?? null,
+  })
+  return {
+    slots: free.slots.map((slot) => ({ start: slot.start.toISOString(), end: slot.end.toISOString() })),
+    checked: free.checked,
+    // Not counted as free: their calendars are hidden, unreadable or not connected.
+    unknown: free.unknown,
+    hoursNotSet: free.hoursNotSet,
+  }
+}

@@ -108,7 +108,9 @@
         "clientsSend": "Sve što kupac dobija: odgovor, prvi e-mail ili tekst. Nikad se ne štrikira osim ako to osoba ne uradi",
         "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati. Nikad se ne štrikira osim ako to osoba ne uradi",
         "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
-        "agentsWrite": "Kreiranje agenata, promjena njihovih uputstava i nivoa modela, i dodjeljivanje pod-agenata. Nikad nije označeno, osim ako osoba ne označi."
+        "agentsWrite": "Kreiranje agenata, promjena njihovih uputstava i nivoa modela, i dodjeljivanje pod-agenata. Nikad nije označeno, osim ako osoba ne označi.",
+        "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
+        "calendarWrite": "Vaše radno vrijeme, odsustva i ono što tim vidi u vašem kalendaru, te zakazivanje sastanka u vašem kalendaru sa pozivnicama za goste. Nikad nije označeno, osim ako osoba ne označi."
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."

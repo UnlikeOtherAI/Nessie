@@ -108,7 +108,9 @@
         "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-pošto ali SMS. Nikoli ni označeno, dokler ga oseba ne označi",
         "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi",
         "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
-        "agentsWrite": "Ustvarjanje agentov, spreminjanje njihovih navodil in ravni modela ter dodeljevanje podagentov. Nikoli ni označeno, dokler oseba ne označi"
+        "agentsWrite": "Ustvarjanje agentov, spreminjanje njihovih navodil in ravni modela ter dodeljevanje podagentov. Nikoli ni označeno, dokler oseba ne označi",
+        "calendarRead": "Koledar vaše ekipe, kakor ga vsaka oseba prikazuje, kdaj so ljudje skupaj prosti ter vaš lastni delovni čas in dopust",
+        "calendarWrite": "Vaš delovni čas, dopust in to, kaj ekipa vidi iz vašega koledarja, ter načrtovanje sestanka v vašem koledarju, ki povabi goste. Nikoli ni označeno, dokler oseba ne označi"
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
       "trackers": "Za zunanje sledilnike ni ločene družine orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessie ali se zrcalijo iz Linearja, Jire, GitHuba ali Trella, zato en nabor orodij pokriva oboje, vsaka naloga pa pove, katera je. Razlika je pri pisanju: tabla, zrcaljena iz vira samo za branje, zavrne pisanje z besedami in agentu sporoči, da ima drugi sistem nalogo v lasti in da ponovni poskus ne bo pomagal."

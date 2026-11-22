@@ -1,5 +1,11 @@
 {
   "intro": "Osebe prikazujejo, kdo je v ekipi, v kateri delate. Od tam povabite novo osebo in spremljate povabila, ki še čakajo. Lastniki in skrbniki organizacije tukaj upravljajo tudi vse osebe v organizaciji.",
+  "figures": {
+    "calendar": {
+      "alt": "Stran Koledar z eno vrstico za vsako osebo: zasedeni bloki, črtkan čas odsotnosti in zunaj delovnega časa, tri vrstice, ki povedo, zakaj koledar ni prikazan, ter zelen prost blok v prvi vrstici.",
+      "caption": "Prosti za vse prikazuje, kdaj so vsi, katerih koledar je mogoče preveriti, na delu in prosti."
+    }
+  },
   "sections": {
     "where": {
       "title": "Kje to najti",
@@ -55,6 +61,24 @@
       "text": [
         "Osebe, ki imajo začasno ustavljen dostop, so skrite na seznamih. Če jih želite videti, vklopite <strong>Pokaži neaktivne</strong> na koncu vrstice zavihkov, na <strong>Člani</strong> ali <strong>Vsi v organizaciji</strong>. Seznam nato prikaže deaktivirane osebe namesto aktivnih.",
         "Če želite komu vrniti dostop, lastnik ali skrbnik vklopi stikalo, odpre osebo na <strong>Vsi v organizaciji</strong> in pritisne <strong>Ponovno aktiviraj v organizaciji</strong>."
+      ]
+    },
+    "calendar": {
+      "title": "Preverite, kdo je prost, in načrtujte sestanek",
+      "text": [
+        "<strong>Koledar</strong> na eni strani prikazuje čas vaše ekipe: vrstico za vsako osebo, ure dneva pa vodoravno. Obarvan blok je čas, ko je oseba zasedena. Črtkan čas je čas, ko je oseba odsotna ali ne dela. Zelen blok v prvi vrstici, <strong>Prosti za vse</strong>, je čas, ko so vsi na zaslonu na delu in prosti.",
+        "Vsaka oseba sama izbere, kaj ekipa vidi iz njenega koledarja: <strong>Naslove, kraje in goste</strong>, <strong>Naslove in kraje</strong>, <strong>Samo zaseden</strong> ali <strong>Nič</strong>. Te izbire nihče ne more spremeniti namesto nje, tudi lastnik ali skrbnik ne. Delovni čas in odsotnost se vedno prikazujeta."
+      ],
+      "steps": [
+        "Odprite <strong>Kanali</strong> in pritisnite <strong>Koledar</strong>, pod <strong>Neprebrana sporočila</strong>. Pod <strong>Vaš koledar</strong> pritisnite <strong>Poveži Google Calendar</strong> ali <strong>Poveži Outlook</strong>, da se prikaže tudi vaš čas.",
+        "Izberite <strong>Dan</strong> ali <strong>Teden</strong>. Pritisnite <strong>Vsi</strong>, da izberete osebe, ki jih želite prikazati, ali pritisnite ime, da vidite teden te osebe.",
+        "Preverite <strong>Vaš delovni čas</strong>. Privzeto je od ponedeljka do petka, od 9.00 do 17.00: spremenite ure ali odznačite dan, ko ne delate. Dopust dodajte pod <strong>Odsotnost</strong>.",
+        "Izberite, kako dolg je sestanek: <strong>30 min</strong>, <strong>1 h</strong> ali <strong>2 h</strong>, nato pritisnite zelen blok pod <strong>Prosti za vse</strong> ali pritisnite <strong>Načrtuj sestanek</strong>.",
+        "Sestanku dajte naslov, preverite goste in pritisnite <strong>Ustvari in povabi</strong>. Sestanek se doda vašemu koledarju, vaš koledar pa pošlje povabila."
+      ],
+      "after": [
+        "Vrstica, ki pravi <strong>Ni povezanega koledarja</strong>, <strong>Koledarja trenutno ni mogoče prebrati</strong> ali <strong>Ekipi ne prikazuje ničesar iz svojega koledarja</strong>, se nikoli ne šteje kot prosta. Tako osebo lahko še vedno povabite.",
+        "Agenti vidijo koledar ekipe samo toliko, kolikor ga vsaka oseba prikazuje, in samo za osebo, za katero delajo. Agent vpraša, preden pošlje povabila."
       ]
     },
     "supervised": {

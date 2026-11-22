@@ -105,6 +105,7 @@
   "sidebar": {
     "threads": "Fils de discussion",
     "unreadMessages": "Messages non lus",
+    "calendar": "Calendrier",
     "unreadCount": "Non lus ({{count}})",
     "createChannel": "Créer un canal",
     "sharedChannels": "Canaux partagés",

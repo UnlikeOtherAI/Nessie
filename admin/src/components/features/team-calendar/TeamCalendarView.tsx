@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { findCommonFreeTime } from '@nessie/schemas'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,8 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 
 import { useOwnAvailability } from '../../../facades/team-calendar/availability-settings'
 import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
+import { useTeamGuestAddresses } from '../../../facades/team-calendar/meetings'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -15,13 +17,15 @@ import {
   layoutAvailability, layoutFreeSlots, nowPosition, personNow, visibleHoursFor, type PersonNow,
 } from './availability'
 import {
-  CALENDAR_VIEWS, guestAddressesOf, MEETING_LENGTHS, type CalendarView, type MeetingLength,
+  CALENDAR_VIEWS, DEFAULT_MEETING_LENGTH, guestAddressesOf, MEETING_LENGTHS, type CalendarView, type MeetingLength,
 } from './calendar-address'
 import { addDays, dayKey, dayOfKey, localDate, personColours, startOfDay, WORK_ROTATION_COLOURS } from './days'
 import { OwnCalendarPanel } from './OwnCalendarPanel'
 import { PeopleFilter } from './PeopleFilter'
 import { ScheduleMeetingDialog } from './ScheduleMeetingDialog'
+import type { TeamCalendarSnapshot } from './team-calendar-site-agent'
 import { useCalendarAddress } from './useCalendarAddress'
+import { useTeamCalendarSiteAgent } from './useTeamCalendarSiteAgent'
 import './team-calendar.css'
 
 const LEGEND = ['titled', 'busy', 'free', 'off', 'unknown'] as const
@@ -38,7 +42,7 @@ const useNow = (): Date => {
 }
 
 /**
- * Clients › Calendar: who in the team is free, one row per person with time
+ * The Calendar page: who in the team is free, one row per person with time
  * across, for a day or a week, narrowed to the people the address names, with
  * the stretches everyone is free together and a meeting scheduled from one.
  * It draws the team's week read and nothing else
@@ -55,12 +59,18 @@ export const TeamCalendarView = () => {
   const todayKey = dayKey(now)
   const today = useMemo(() => dayOfKey(todayKey) ?? startOfDay(new Date()), [todayKey])
   const address = useCalendarAddress(today)
-  const [length, setLength] = useTabParam<MeetingLength>('length', MEETING_LENGTHS, '60')
+  const [length, setLength] = useTabParam<MeetingLength>('length', MEETING_LENGTHS, DEFAULT_MEETING_LENGTH)
   const week = useTeamCalendarWeek(teamId, address.from, address.to, address.people)
   const own = useOwnAvailability()
 
   const roster = useMemo(() => week.data?.roster ?? [], [week.data])
-  const people = useMemo(() => week.data?.people ?? [], [week.data])
+  const people = useMemo(() => {
+    const read = week.data?.people ?? []
+    // The answer on screen may still be the one before the last change of people:
+    // narrowing shows at once, from the rows already read.
+    const named = address.people
+    return named ? read.filter((person) => named.includes(person.userId)) : read
+  }, [address.people, week.data])
   // Colours follow the whole team, so a person keeps theirs whoever is filtered out.
   const colours = useMemo(() => personColours(roster, WORK_ROTATION_COLOURS), [roster])
   const hours = useMemo(() => visibleHoursFor(people, address.days), [address.days, people])
@@ -74,6 +84,17 @@ export const TeamCalendarView = () => {
     })
     return new Map(entries)
   }, [now, people, todayShown])
+
+  // A guest who is a teammate is named, by the address the directory already shows the reader.
+  // Asked only while an event on screen names its guests.
+  const namesGuests = people.some((person) => person.events.some((event) => event.guests !== undefined))
+  const addresses = useTeamGuestAddresses(teamId, namesGuests)
+  const nameOf = useCallback((person: { displayName: string | null; self: boolean }) =>
+    (person.self ? t('you') : userDisplayLabel(person.displayName)), [t])
+  const guestNames = useMemo(() => new Map(roster.flatMap((person): [string, string][] => {
+    const address = addresses.get(person.userId)
+    return address ? [[address.toLowerCase(), nameOf(person)]] : []
+  })), [addresses, nameOf, roster])
 
   // When everyone on screen is free together, from the next quarter hour on: a meeting is never in the past.
   const minutes = Number(length)
@@ -101,6 +122,14 @@ export const TeamCalendarView = () => {
     setInvited(null)
     setScheduling({ start, end: new Date(start.getTime() + minutes * 60_000), guests })
   }
+
+  // The page's own tools for an assistant (WebMCP): what is drawn here, and these two handlers.
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const snapshot = useMemo((): TeamCalendarSnapshot | null => (week.data ? {
+    view: address.view, from: new Date(address.from), to: new Date(address.to), meetingMinutes: minutes,
+    everyone: address.people === null, roster, people, free, nameOf,
+  } : null), [address.from, address.people, address.to, address.view, free, minutes, nameOf, people, roster, week.data])
+  useTeamCalendarSiteAgent(rootRef, snapshot, { show: address.show, openFreeTime: (slot) => startMeeting(slot) })
 
   // A doorway elsewhere (a client's page) asks for a meeting once, with that client as a guest.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -139,7 +168,7 @@ export const TeamCalendarView = () => {
   const self = people.find((person) => person.self)
 
   return (
-    <div className="tcal" data-layout={phone ? 'single' : 'split'}>
+    <div className="tcal" data-layout={phone ? 'single' : 'split'} ref={rootRef}>
       <div className="tcal-toolbar">
         <div className="tcal-dates">
           <button aria-label={t(weekView ? 'previousWeek' : 'previousDay')} className="admin-button tcal-arrow"
@@ -159,6 +188,7 @@ export const TeamCalendarView = () => {
           <TabBar<CalendarView>
             ariaLabel={t('view.label')}
             collapse="never"
+            fullWidth={phone}
             items={CALENDAR_VIEWS.map((view) => ({ label: t(`view.${view}`), value: view }))}
             onChange={address.setView}
             role="radiogroup"
@@ -167,6 +197,7 @@ export const TeamCalendarView = () => {
           <TabBar<MeetingLength>
             ariaLabel={t('freeTime.length')}
             collapse="never"
+            fullWidth={phone}
             items={MEETING_LENGTHS.map((value) => ({ label: t(`freeTime.minutes.${value}`), value }))}
             onChange={setLength}
             role="radiogroup"
@@ -202,11 +233,12 @@ export const TeamCalendarView = () => {
             days={address.days}
             formats={formats.grid}
             free={{ blocks: freeBlocks, checked: free.checked.length, total: people.length }}
+            guestNames={guestNames}
             hours={hours}
             now={now}
             nowPercent={nowPosition(now, address.days, hours)}
             // A name opens that person's week: one row, seven days.
-            onOpenPerson={(userId) => { address.setPeople([userId]); address.setView('week') }}
+            onOpenPerson={address.openPersonWeek}
             onPickSlot={(slot) => startMeeting(slot)}
             rows={rows}
             statuses={statuses}
