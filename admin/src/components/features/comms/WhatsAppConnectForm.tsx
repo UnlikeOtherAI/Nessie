@@ -10,8 +10,9 @@ import { ChannelAudiencePicker, type ClientsChannelAudience } from './ChannelAud
 const refusal: Record<string, string> = { NUMBER_IN_USE: 'duplicate', SETUP_EXPIRED: 'expired', MEMBER_REQUIRED: 'member',
   TRY_LATER: 'limited', PIN_REQUIRED: 'pinRequired', PIN_MISMATCH: 'pinMismatch', SETUP_PENDING: 'finishing' }
 
-export const WhatsAppConnectForm = ({ team, onBack, onConnected }: {
-  team: string; onBack: () => void; onConnected: (id: string) => void
+/** `audience` resumes or reconnects an existing channel: its audience is already chosen and only repeated. */
+export const WhatsAppConnectForm = ({ team, onBack, onConnected, audience: chosen }: {
+  team: string; onBack: () => void; onConnected: (id: string) => void; audience?: ClientsChannelAudience
 }) => {
   const { t } = useTranslation('comms')
   const api = useApiClient()
@@ -27,7 +28,7 @@ export const WhatsAppConnectForm = ({ team, onBack, onConnected }: {
   const [locked, setLocked] = useState(false)
   const [restart, setRestart] = useState(0)
   // Chosen before Meta's sign-in, then repeated beside the verified number.
-  const [audience, setAudience] = useState<ClientsChannelAudience>()
+  const [audience, setAudience] = useState<ClientsChannelAudience | undefined>(chosen)
   useEffect(() => {
     active.current = true
     return () => { active.current = false }
@@ -91,7 +92,10 @@ export const WhatsAppConnectForm = ({ team, onBack, onConnected }: {
   const reset = () => {
     setAttempt(undefined); setNumber(undefined); setError(''); setLocked(false); setRestart(n => n + 1)
   }
-  const chooseAgain = () => { setAudience(undefined); setAttempt(undefined); setNumber(undefined); setError('') }
+  const chooseAgain = () => {
+    if (chosen) { onBack(); return }
+    setAudience(undefined); setAttempt(undefined); setNumber(undefined); setError('')
+  }
   const message = error && <p role="alert" className="text-sm text-[color:var(--danger-text)]">
     {t('whatsappSetup.' + error)} {error === 'pinMismatch' &&
       <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noreferrer">

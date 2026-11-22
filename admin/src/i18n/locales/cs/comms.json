@@ -171,6 +171,7 @@
     "channelState": {
       "connected": "Připojeno",
       "read_only": "Pouze pro čtení",
+      "finishing_setup": "Dokončuje se nastavení",
       "needs_reconnecting": "Je třeba znovu připojit",
       "disconnected": "Odpojeno"
     },
@@ -178,6 +179,15 @@
       "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto účtu. Nové zprávy nepřicházejí.",
       "askAdministrator": "Požádejte administrátora, aby ho znovu připojil.",
       "reconnect": "Znovu připojit"
+    },
+    "whatsapp": {
+      "finishing": "Nastavení není dokončené. Odpovědi a agenti zůstanou vypnutí, dokud WhatsApp toto číslo nepotvrdí.",
+      "finishSetup": "Dokončit nastavení",
+      "needsReconnecting": "WhatsApp přestal přijímat přístup Nessie k tomuto číslu. Odpovědi jsou pozastavené, dokud ho znovu nepřipojíte."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie nemůže tuto poštu číst ani odesílat, dokud její vlastník znovu nepřipojí účet Google, ze kterého ji sdílel.",
+      "askOwner": "Požádejte toho, kdo ji sdílel, aby ji znovu připojil."
     },
     "metaHealth": {
       "title": "Příchozí zprávy",

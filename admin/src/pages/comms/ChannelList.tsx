@@ -20,12 +20,14 @@ const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       </div>
     )
   }
-  if (!isMetaProvider(endpoint.provider)) {
+  // A channel with a source connection — a Page, a Meta WhatsApp number, a shared Gmail — says what to act on.
+  if (!isMetaProvider(endpoint.provider) && !endpoint.connection) {
     return <div className="mt-1 text-xs text-[color:var(--tx3)]">{t(`accounts.status.${endpoint.status}`)}</div>
   }
   const state = channelState(endpoint)
+  const attention = state === 'needs_reconnecting' || state === 'finishing_setup'
   return (
-    <div className={`mt-1 text-xs ${state === 'needs_reconnecting' ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
+    <div className={`mt-1 text-xs ${attention ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--tx3)]'}`}>
       {t(`accounts.channelState.${state}`)}
     </div>
   )
