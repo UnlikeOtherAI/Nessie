@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publicera och skicka ett direktmeddelande</strong> skickar också en kopia av texten du skrev till personen i en enskild chatt. Personen går inte med i kanalen och varken filer eller kanalhistorik följer med.",
       "<strong>Lägg till i kanalen och publicera</strong> lägger till personen som medlem om du har behörighet. Då kan personen läsa kanalen och se ditt omnämnande.",
-      "<strong>Publicera endast i kanalen</strong> låter personen stå utanför kanalen. Personen får inget direktmeddelande eller meddelande om omnämnandet."
+      "<strong>Publicera endast i kanalen</strong> låter personen stå utanför kanalen. Valet skickar inget direktmeddelande eller någon extra avisering om @omnämnandet. Obligatoriska teammeddelanden och krav på bekräftelse har egna aviseringsregler."
     ],
     "cancel": "Stäng kortet, tryck på Escape eller gå tillbaka innan du väljer om du vill fortsätta skriva. Utkastet och bilagorna finns kvar."
   },

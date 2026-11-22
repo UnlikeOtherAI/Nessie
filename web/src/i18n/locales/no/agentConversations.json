@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publiser og send en direktemelding</strong> sender også én kopi av teksten du skrev til personen i en privat samtale. Personen blir ikke medlem, og filer og kanalhistorikk følger ikke med.",
       "<strong>Legg til i kanalen og publiser</strong> legger til personen som medlem hvis du har tillatelse. Da kan personen lese kanalen og se omtalen din.",
-      "<strong>Publiser bare i kanalen</strong> lar personen stå utenfor kanalen. Personen får ingen direktemelding eller varsel om omtalen."
+      "<strong>Publiser bare i kanalen</strong> lar personen stå utenfor kanalen. Dette valget sender ingen direktemelding eller noe ekstra varsel om @omtalen. Obligatoriske teamkunngjøringer og påkrevde bekreftelser har egne varslingsregler."
     ],
     "cancel": "Lukk kortet, trykk på Escape eller gå tilbake før du velger hvis du vil fortsette å skrive. Utkast og vedlegg blir beholdt."
   },

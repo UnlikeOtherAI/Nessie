@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publicar e enviar uma mensagem direta</strong> também envia à pessoa uma cópia do texto que escreveu numa conversa individual. A pessoa continua fora do canal e a mensagem direta não inclui ficheiros nem o histórico do canal.",
       "<strong>Adicionar ao canal e publicar</strong> adiciona a pessoa como membro se tiver permissão. Assim, poderá ler o canal e ver a menção.",
-      "<strong>Publicar apenas no canal</strong> mantém a pessoa fora do canal. Não recebe mensagem direta nem notificação da menção."
+      "<strong>Publicar apenas no canal</strong> mantém a pessoa fora do canal. Esta opção não envia uma mensagem direta nem um aviso adicional pela menção com @. Os avisos obrigatórios da equipa e as confirmações exigidas seguem as suas próprias regras de notificação."
     ],
     "cancel": "Para continuar a escrever, feche o cartão, prima Escape ou volte atrás antes de escolher. O rascunho e os anexos são preservados."
   },

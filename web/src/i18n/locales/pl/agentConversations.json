@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Opublikuj i wyślij wiadomość prywatną</strong> wysyła tej osobie także jedną kopię wpisanego tekstu w rozmowie prywatnej. Pliki i historia kanału nie są przesyłane, a osoba nie zostaje członkiem kanału.",
       "<strong>Dodaj do kanału i opublikuj</strong> dodaje osobę jako członka, jeśli masz uprawnienia. Może wtedy czytać kanał i zobaczyć wzmiankę.",
-      "<strong>Opublikuj tylko na kanale</strong> pozostawia tę osobę poza kanałem. Nie dostanie wiadomości prywatnej ani powiadomienia o wzmiance."
+      "<strong>Opublikuj tylko na kanale</strong> pozostawia tę osobę poza kanałem. Ta opcja nie wysyła wiadomości prywatnej ani dodatkowego powiadomienia o wzmiance z użyciem @. Obowiązkowe ogłoszenia zespołowe i wymagane potwierdzenia mają własne reguły powiadamiania."
     ],
     "cancel": "Aby kontynuować pisanie, zamknij kartę, naciśnij Escape lub wróć przed wyborem opcji. Szkic i załączniki zostaną zachowane."
   },

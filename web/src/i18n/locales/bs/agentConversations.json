@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Objavi i pošalji direktnu poruku</strong> šalje osobi i jednu kopiju teksta koji ste upisali u privatnom razgovoru. Osoba ostaje izvan kanala, a datoteke i historija kanala se ne šalju.",
       "<strong>Dodaj na kanal i objavi</strong> dodaje osobu među članove ako imate dozvolu. Tada može čitati kanal i vidjeti da ste je spomenuli.",
-      "<strong>Objavi samo na kanalu</strong> ostavlja osobu izvan kanala. Ne dobija direktnu poruku ni obavijest o spominjanju."
+      "<strong>Objavi samo na kanalu</strong> ostavlja osobu izvan kanala. Ovaj izbor ne šalje direktnu poruku ni dodatnu obavijest zbog spominjanja pomoću znaka @. Obavezne objave za tim i tražene potvrde imaju svoja pravila obavještavanja."
     ],
     "cancel": "Za nastavak uređivanja zatvorite karticu, pritisnite Escape ili se vratite prije odabira. Nacrt i prilozi ostaju sačuvani."
   },

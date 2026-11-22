@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Yayımla ve doğrudan mesaj gönder</strong> seçeneği, yazdığınız metnin bir kopyasını da kişiye bire bir sohbette gönderir. Kişi kanala katılmaz, dosyalar ve kanal geçmişi gönderilmez.",
       "<strong>Kanala ekle ve yayımla</strong> seçeneği, yetkiniz varsa kişiyi üye olarak ekler. Böylece kanaldaki mesajları ve kendisinden bahsettiğinizi görebilir.",
-      "<strong>Yalnızca kanalda yayımla</strong> seçeneği kişiyi kanal dışında bırakır. Kişi doğrudan mesaj veya bahsetme bildirimi almaz."
+      "<strong>Yalnızca kanalda yayımla</strong> seçeneği kişiyi kanal dışında bırakır. Bu seçim doğrudan mesaj veya @ ile bahsetme için ek bildirim göndermez. Zorunlu ekip duyuruları ve gerekli onaylar için ayrı bildirim kuralları geçerlidir."
     ],
     "cancel": "Yazmaya devam etmek için seçim yapmadan önce kartı kapatın, Escape tuşuna basın veya geri dönün. Taslağınız ve ekleriniz korunur."
   },

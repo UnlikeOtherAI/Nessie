@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Plaatsen en een privébericht sturen</strong> stuurt de persoon ook één kopie van je getypte tekst in een een-op-eengesprek. Bestanden en kanaalgeschiedenis gaan niet mee en de persoon wordt geen lid van het kanaal.",
       "<strong>Toevoegen aan kanaal en plaatsen</strong> voegt de persoon als lid toe als je daartoe bevoegd bent. Die kan het kanaal lezen en je vermelding zien.",
-      "<strong>Alleen in kanaal plaatsen</strong> laat de persoon buiten het kanaal. Die krijgt geen privébericht of melding van de vermelding."
+      "<strong>Alleen in kanaal plaatsen</strong> laat de persoon buiten het kanaal. Deze keuze stuurt geen privébericht of extra melding voor de @vermelding. Voor verplichte teamaankondigingen en vereiste bevestigingen gelden eigen meldingsregels."
     ],
     "cancel": "Sluit de kaart, druk op Escape of ga terug voordat je kiest om verder te schrijven. Je concept en bijlagen blijven bewaard."
   },

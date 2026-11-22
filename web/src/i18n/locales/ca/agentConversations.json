@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Publica i envia un missatge directe</strong> també envia a la persona una còpia del text que has escrit en un xat individual. No s’hi inclouen fitxers ni l’historial del canal i la persona continua fora del canal.",
       "<strong>Afegeix al canal i publica</strong> incorpora la persona com a membre si tens permís. Així podrà llegir el canal i veure la menció.",
-      "<strong>Publica només al canal</strong> deixa la persona fora del canal. No rep cap missatge directe ni cap avís de menció."
+      "<strong>Publica només al canal</strong> deixa la persona fora del canal. Aquesta opció no envia cap missatge directe ni cap avís addicional per la menció amb @. Els anuncis obligatoris de l’equip i les confirmacions requerides tenen les seves pròpies regles de notificació."
     ],
     "cancel": "Per continuar editant, tanca la targeta, prem Esc o torna enrere abans de triar. Es conserven l’esborrany i els fitxers adjunts."
   },

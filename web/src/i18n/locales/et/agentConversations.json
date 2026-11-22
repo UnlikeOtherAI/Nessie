@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Postita ja saada otsesõnum</strong> saadab inimesele ka ühe koopia sinu kirjutatud tekstist eravestluses. Ta jääb kanalist välja ning faile ja kanali ajalugu kaasa ei saadeta.",
       "<strong>Lisa kanalisse ja postita</strong> lisab inimese liikmeks, kui sul on selleks õigus. Seejärel saab ta kanalit lugeda ja mainimist näha.",
-      "<strong>Postita ainult kanalisse</strong> jätab inimese kanalist välja. Talle ei saadeta otsesõnumit ega mainimisteadet."
+      "<strong>Postita ainult kanalisse</strong> jätab inimese kanalist välja. See valik ei saada otsesõnumit ega lisateavitust @-mainimise kohta. Kohustuslike tiimiteadaannete ja nõutud kinnituste puhul kehtivad eraldi teavitusreeglid."
     ],
     "cancel": "Kirjutamise jätkamiseks sulge kaart, vajuta Escape või mine enne valimist tagasi. Mustand ja manused jäävad alles."
   },

@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Post and send a direct message</strong> also sends the person one copy of the text you typed in a one-to-one chat. It leaves them outside the channel and keeps files and channel history out of the direct message.",
       "<strong>Add to channel and post</strong> adds the person as a member if you have permission, so they can read the channel and see your mention.",
-      "<strong>Post in channel only</strong> leaves the person outside the channel. They receive no direct message or mention notification."
+      "<strong>Post in channel only</strong> leaves the person outside the channel. This choice sends no direct message or extra @mention alert. Mandatory team announcements and required confirmations follow their own notification rules."
     ],
     "cancel": "To keep editing, close the card, press Escape or go back before choosing. Your draft and attachments stay in place."
   },

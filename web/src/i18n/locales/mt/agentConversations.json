@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Ippubblika u ibgħat messaġġ dirett</strong> tibgħat ukoll kopja waħda tat-test li ttajpjajt lill-persuna f’konversazzjoni privata. Il-persuna tibqa’ barra mill-kanal u ma jintbagħtux fajls jew l-istorja tal-kanal.",
       "<strong>Żid mal-kanal u ppubblika</strong> żżid lill-persuna bħala membru jekk għandek permess. Imbagħad tkun tista’ taqra l-kanal u tara fejn semmejtha.",
-      "<strong>Ippubblika fil-kanal biss</strong> tħalli lill-persuna barra mill-kanal. Ma tirċevix messaġġ dirett jew avviż li semmejtha."
+      "<strong>Ippubblika fil-kanal biss</strong> tħalli lill-persuna barra mill-kanal. Din l-għażla ma tibgħatx messaġġ dirett jew avviż ieħor minħabba li semmejt lill-persuna b’@. L-avviżi obbligatorji tat-tim u l-konfermi meħtieġa għandhom ir-regoli tagħhom għan-notifiki."
     ],
     "cancel": "Biex tkompli tikteb, agħlaq il-karta, agħfas Escape jew mur lura qabel tagħżel. L-abbozz u l-annessi jibqgħu f’posthom."
   },

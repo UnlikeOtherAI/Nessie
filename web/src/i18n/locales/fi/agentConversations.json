@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Julkaise ja lähetä yksityisviesti</strong> lähettää henkilölle lisäksi yhden kopion kirjoittamastasi tekstistä kahdenkeskiseen keskusteluun. Häntä ei lisätä kanavalle, eikä tiedostoja tai kanavahistoriaa lähetetä mukana.",
       "<strong>Lisää kanavalle ja julkaise</strong> lisää henkilön jäseneksi, jos sinulla on siihen oikeus. Hän voi silloin lukea kanavaa ja nähdä maininnan.",
-      "<strong>Julkaise vain kanavalla</strong> jättää henkilön kanavan ulkopuolelle. Hän ei saa yksityisviestiä eikä ilmoitusta maininnasta."
+      "<strong>Julkaise vain kanavalla</strong> jättää henkilön kanavan ulkopuolelle. Tämä valinta ei lähetä yksityisviestiä eikä erillistä ilmoitusta @maininnasta. Tiimin pakollisilla tiedotteilla ja vaadituilla vahvistuksilla on omat ilmoitussääntönsä."
     ],
     "cancel": "Jos haluat jatkaa kirjoittamista, sulje kortti, paina Esc tai palaa takaisin ennen valintaa. Luonnos ja liitteet säilyvät."
   },

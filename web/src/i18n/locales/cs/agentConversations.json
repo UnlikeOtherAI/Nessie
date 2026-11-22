@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Odeslat sem i přímou zprávou</strong> navíc pošle kolegovi do soukromého chatu jednu kopii vámi napsaného textu. Soubory ani historie kanálu se neposílají a kolega se nestane členem kanálu.",
       "<strong>Přidat do kanálu a odeslat</strong> přidá kolegu mezi členy, pokud k tomu máte oprávnění. Pak si může přečíst kanál i vaši zmínku.",
-      "<strong>Odeslat pouze do kanálu</strong> ponechá kolegu mimo kanál. Nedostane přímou zprávu ani upozornění na zmínku."
+      "<strong>Odeslat pouze do kanálu</strong> ponechá kolegu mimo kanál. Tato volba neodešle přímou zprávu ani další upozornění kvůli zmínce pomocí @. Povinná týmová oznámení a vyžadovaná potvrzení mají vlastní pravidla upozorňování."
     ],
     "cancel": "Pokud chcete zprávu upravit, před výběrem kartu zavřete, stiskněte Escape nebo se vraťte zpět. Rozepsaná zpráva i přílohy zůstanou zachované."
   },

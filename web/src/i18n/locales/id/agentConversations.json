@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Posting dan kirim pesan langsung</strong> juga mengirim satu salinan teks yang Anda ketik ke percakapan pribadi dengan rekan tersebut. Ia tidak bergabung di kanal, dan file maupun riwayat kanal tidak ikut dikirim.",
       "<strong>Tambahkan ke kanal dan posting</strong> menambahkan rekan sebagai anggota jika Anda memiliki izin. Ia kemudian dapat membaca kanal dan melihat sebutan Anda.",
-      "<strong>Posting hanya di kanal</strong> membiarkan rekan tetap di luar kanal. Ia tidak mendapat pesan langsung atau notifikasi sebutan."
+      "<strong>Posting hanya di kanal</strong> membiarkan rekan tetap di luar kanal. Pilihan ini tidak mengirim pesan langsung atau notifikasi tambahan untuk sebutan @. Pengumuman wajib tim dan konfirmasi yang diwajibkan mengikuti aturan notifikasinya masing-masing."
     ],
     "cancel": "Untuk melanjutkan penyuntingan, tutup kartu, tekan Escape, atau kembali sebelum memilih. Draf dan lampiran Anda tetap tersimpan."
   },

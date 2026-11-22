@@ -43,7 +43,7 @@
     "choices": [
       "<strong>Objavi in pošlji neposredno sporočilo</strong> pošlje osebi tudi eno kopijo vnesenega besedila v zasebnem pogovoru. Oseba ne postane član kanala, datoteke in zgodovina kanala pa se ne pošljejo.",
       "<strong>Dodaj v kanal in objavi</strong> doda osebo med člane, če imate dovoljenje. Nato lahko bere kanal in vidi vašo omembo.",
-      "<strong>Objavi samo v kanalu</strong> pusti osebo zunaj kanala. Ne prejme neposrednega sporočila ali obvestila o omembi."
+      "<strong>Objavi samo v kanalu</strong> pusti osebo zunaj kanala. Ta izbira ne pošlje neposrednega sporočila ali dodatnega obvestila zaradi omembe z znakom @. Za obvezne objave ekipe in zahtevane potrditve veljajo ločena pravila obveščanja."
     ],
     "cancel": "Če želite nadaljevati pisanje, pred izbiro zaprite kartico, pritisnite Escape ali se vrnite nazaj. Osnutek in priponke se ohranijo."
   },
