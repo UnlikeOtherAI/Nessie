@@ -494,10 +494,9 @@ campaign's row lock.
 Campaign lists preserve the requested status, including drafts, and do not imply
 further reads or writes; see [communication list scope](agent-communication-scope.md).
 
-An agent prepares a campaign; a person sends it. Every button short of Send
-is a function in `@nessie/team-admin` that its route and its builtin tool
-both call ([personal-assistant tools](personal-assistant-tools.md)). The
-nine tools (`packages/runtime/src/builtin-newsletter-tools.ts`, handlers in
+A builtin agent run prepares a campaign for a person to send. The
+[Personal Assistant](personal-assistant-tools.md) calls the same
+`@nessie/team-admin` functions as the browser routes for these nine tools (`packages/runtime/src/builtin-newsletter-tools.ts`, handlers in
 `worker/src/run/pa-tools/newsletter-*.ts`):
 
 | Tool | The route's function |
@@ -511,12 +510,10 @@ nine tools (`packages/runtime/src/builtin-newsletter-tools.ts`, handlers in
 | `newsletter_recipients_read` | `listNewsletterRecipients`, the route's own `NewsletterRecipientQuerySchema` |
 | `newsletter_template_list` / `_save` | `listNewsletterTemplates` / `saveNewsletterTemplate` (a campaign's email) |
 
-There is no tool that sends, schedules, unschedules, sends a test, resends or
-deletes. Working out who a campaign goes to reads the CRM as a signed-in
-person, which a run is not, and an email to a whole list is the one press
-here that cannot be taken back. An agent that has a draft ready says so and
-links the campaign (`/comms/newsletter/campaigns/<id>`); the person opens it,
-sees who it goes to, and presses Send.
+A builtin run links its draft at `/comms/newsletter/campaigns/<id>` for a
+person to review and send. Working out the audience requires the sender’s
+CRM authority. A paired MCP credential can act as that person when they
+explicitly grant `clients_send`.
 
 - **As the person, in the run's team.** A tool acts for the person the run
   carries (`effectiveUserId`, or a person's own turn), inside the run's team
@@ -617,6 +614,44 @@ beside it (`BuilderLayout.tsx`).
   this route run on, and `admin/src/facades/designer/chat-stream.ts` the
   transport both hooks share (`useDesignerChat`,
   `useNewsletterDesignerChat`). Neither has a copy of its own.
+
+## Paired MCP programs
+
+In Clients › Newsletter, open a campaign to write and send it or save its
+email as a template. Open Settings to choose a follow-up agent, pictures
+folder, postal address or signup challenge. Open a CRM record to see marketing
+consent and suppressions.
+The same selected-team services back those screens and the following
+`nessie_newsletter_*` tools.
+
+| Tool suffix | Scope | What it does |
+| --- | --- | --- |
+| `campaign_list`, `campaign_get` | `clients_read` | List campaigns and read a campaign’s email, designer view and content revision |
+| `campaign_create`, `campaign_update`, `campaign_delete` | `clients_write` | Start a draft, change campaign fields including its follow-up agent, and delete a draft |
+| `pictures_list` | `clients_read` | List the available pictures in the team’s Documents folder |
+| `content_set` | `clients_write` | Write the full email from designer blocks without ids, at the last read `baseRevision` |
+| `senders_list`, `agents_list`, `templates_list` | `clients_read` | Discover eligible mailboxes, follow-up agents and saved designs |
+| `template_save`, `template_delete` | `clients_write` | Save a design from the campaign’s content document and delete a saved design |
+| `campaign_audience_resolve` | `clients_write` | Resolve the audience as the caller until ready, with recipient and skip counts |
+| `campaign_test_send`, `campaign_send`, `campaign_schedule` | `clients_send` | Send a test to the caller’s own email, send now or schedule for later |
+| `campaign_unschedule` | `clients_write` | Return a scheduled campaign to draft and discard the resolved audience |
+| `campaign_resend` | `clients_send` | Create a draft for unopened recipients, new list members or both |
+| `campaign_send_authorization_get` | `clients_read` | Read the held-send authorization and review inputs |
+| `campaign_resume` | `clients_send` | Review and resume a held send at the exact authorization epoch and content revision |
+| `report_read`, `recipients_list` | `clients_read` | Read delivery, tracking, resend counts and recipient details |
+| `settings_get` | `clients_read` | Read newsletter settings and get the browser address for entering the form challenge secret |
+| `settings_update`, `list_agent_set` | `clients_write` | Change newsletter defaults, per-list follow-up, pictures folder, postal address, and the challenge provider and site key |
+| `subscriber_alerts_get`, `subscriber_alert_agents_list` | `clients_read` | Read your own subscriber alert settings and eligible agents |
+| `subscriber_alerts_update` | `clients_write` | Set your own subscriber alert preference |
+| `record_get` | `clients_read` | Read a CRM record’s marketing consent, suppressions and recent campaigns |
+| `record_consent_set`, `suppression_remove` | `clients_write` | Record marketing consent and remove a suppression entry |
+
+Resolve and review the audience as the sender before sending or scheduling.
+The same sender access, audience freshness, consent, funding and authorization
+checks apply as in the browser. A resend creates a draft with its own audience
+review. A held send can resume only after the route’s review of the remaining
+recipients under current authority. Enter a form challenge secret yourself
+at the browser address returned by the settings tools.
 
 ## Signup forms
 
@@ -814,6 +849,9 @@ fingerprint while the seven semantic definitions remain stable.
   no sleep or retry selects a favorable schedule. Failed fixtures retain their
   IDs and rows; only successful scoped cleanup deletes them, and Prisma always
   disconnects. The full newsletter gate remains the broader subsystem check.
+- `pnpm exec turbo run test:newsletter-mcp --filter=@nessie/api` with
+  `DATABASE_URL` and `TZ=UTC` checks newsletter actions and refusals over
+  `/mcp` using paired credentials, API readbacks and a local SMTP fixture.
 - `pnpm exec turbo run test:newsletter` with `DATABASE_URL` and `TZ=UTC`
   exported: the schemas, agent-mail, team-admin, API and worker suites. The
   worker's (`worker/test/db/newsletter-*.test.ts`) cover the follow-up job and

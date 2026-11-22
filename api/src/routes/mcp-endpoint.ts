@@ -161,6 +161,7 @@ export const registerMcpEndpointRoutes = (
         actorContext: teamActor,
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
+        publicOrigin: codingSessionServices.publicOrigin,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,

@@ -31,6 +31,7 @@ import { createAddressSignatureService } from '../services/email-signature-addre
 import { createCompanySignatureService, SignatureActionError } from '../services/email-signature-company.js'
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
+import { createNewsletterRouteContext, type NewsletterRouteContext } from '../routes/comms/newsletter-context.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
@@ -82,6 +83,9 @@ export type McpClientsRuntime = {
     secretResolver: ReturnType<typeof createMcpSecretResolver>
   }
   contacts: ContactServiceDeps
+  newsletter?: Pick<NewsletterRouteContext, 'adminOrigin' | 'contacts' | 'sending'> & {
+    secretStore: RouteDeps['mcpSecretStore']
+  }
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
   /** The channel agents service the channel page uses; optional for partial test runtimes. */
@@ -138,6 +142,7 @@ export const createMcpClientsRuntime = (
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
+  newsletter: { ...createNewsletterRouteContext(deps, {}), secretStore: deps.mcpSecretStore },
   modelClient: deps.sharedModelClient ?? null,
   rateLimiter: deps.rateLimiter,
   outbox: { ...input.outboxTransport, emailDocumentLinks: createMcpEmailDocumentLinks(),

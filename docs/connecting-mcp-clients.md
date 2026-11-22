@@ -123,8 +123,7 @@ are named `nessie_<surface>_<verb>`:
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
 - **Clients:** `nessie_clients_conversation_list` → `nessie_clients_conversation_get`,
   then notes, claiming, assigning and closing conversations; contacts and
-  contact lists; newsletter campaigns (prepared here, sent by a person in
-  Nessie) and contact form submissions. **Message customers** — replying, or a
+  contact lists and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
 - **Message CRM suggestions and Add contacts.** Start with
@@ -174,6 +173,12 @@ are named `nessie_<surface>_<verb>`:
   revision. A channel manager can change the design, intake, allowed websites,
   answer folders and reply settings. Open Clients → Channels in Nessie to see
   the chat and its install status. [Website chat tools](plans/2026-10-16-website-chat/api.md#mcp)
+- **Newsletter:** Use `nessie_newsletter_campaign_list` to find a campaign or
+  `nessie_newsletter_campaign_create` to start a draft. You can write the email,
+  choose a follow-up agent, manage templates and read reports. Grant **Message
+  customers** to allow test sends, Send, Schedule, Resend and Resume under
+  your access. The [newsletter tool list](standards/newsletter.md#paired-mcp-programs)
+  explains audience review and the browser step for entering a form challenge secret.
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
