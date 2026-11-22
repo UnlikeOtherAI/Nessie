@@ -108,7 +108,7 @@ export default defineNewsletterDesign({
     { type: 'Spacer', height: 'sm' },
     { type: 'Logo', size: 'sm', align: 'left' },
     { type: 'Spacer', height: 'md' },
-    { type: 'Text', text: w.date, align: 'left', size: 'sm' },
+    { type: 'Text', text: w.date, align: 'left', size: 'sm', quiet: true },
     { type: 'Heading', text: w.title, level: 'h1', align: 'left' },
     { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'left' },
     { type: 'Text', text: w.letter, align: 'left', size: 'lg' },
