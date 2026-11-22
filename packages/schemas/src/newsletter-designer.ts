@@ -6,6 +6,7 @@ import {
   CHANGES,
   NewsletterAuthoredBlockSchema,
   StyleArgsSchema,
+  type AuthoredCard,
   type AuthoredColumns,
   type AuthoredLeaf,
   type NewsletterAuthoredBlock,
@@ -22,15 +23,18 @@ import {
 import {
   NEWSLETTER_DEFAULT_STYLE,
   NewsletterEmailDocumentSchema,
-  newNewsletterBlockId,
-  newsletterBlocks,
   newsletterColumnSides,
   type NewsletterBlock,
   type NewsletterBlockType,
+  type NewsletterCardBlock,
+  type NewsletterColumnChild,
   type NewsletterColumnsBlock,
   type NewsletterEmailStyle,
   type NewsletterLeafBlock,
+  type NewsletterSectionChild,
 } from './newsletter-email.js'
+import { newNewsletterBlockId } from './newsletter-email-fresh.js'
+import { newsletterBlockPictures, newsletterPictureIds } from './newsletter-email-read.js'
 import { findNewsletterBlock } from './newsletter-email-edit.js'
 import { findNewsletterFont, newsletterFonts } from './newsletter-fonts.js'
 
@@ -95,7 +99,7 @@ const viewOf = (entry: NewsletterBlock): ViewBlock => {
       ...Object.fromEntries(newsletterColumnSides(settings.layout).map((side) => [side, entry.props[side].map(viewOf)])),
     }
   }
-  if (entry.type === 'Section') {
+  if (entry.type === 'Section' || entry.type === 'Card') {
     const { blocks, id, ...settings } = entry.props
     return { id, type: entry.type, ...settings, blocks: blocks.map(viewOf) }
   }
@@ -148,9 +152,13 @@ const parse = <Schema extends z.ZodTypeAny>(schema: Schema, value: unknown): z.i
 /** A picture the designer names is one it was shown, or one the email already shows. */
 const vetPicture = (pictureId: string | null, state: NewsletterDesignerState, context: NewsletterDesignerContext) => {
   if (pictureId === null || context.anyPicture || context.pictureIds.has(pictureId)) return
-  const inEmail = newsletterBlocks(state.document).some((entry) =>
-    entry.type === 'Picture' && entry.props.pictureId === pictureId)
-  if (!inEmail) throw new Refusal(`"${pictureId}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`)
+  if (newsletterPictureIds(state.document).includes(pictureId)) return
+  throw new Refusal(`"${pictureId}" is not one of the pictures listed. Use a listed id, or leave pictureId out.`)
+}
+
+/** Every picture a new block names is one the designer may place. */
+const vetPictures = (block: NewsletterBlock, state: NewsletterDesignerState, context: NewsletterDesignerContext) => {
+  for (const picture of newsletterBlockPictures(block)) vetPicture(picture.pictureId, state, context)
 }
 
 /** Settings without the ones nobody chose: a stored block leaves those out. */
@@ -167,9 +175,26 @@ const leafOf = (
     const { align, text, type, ...settings } = authored
     return { type, props: { ...defined(settings), html: newsletterMarkupToHtml(text, align), id } }
   }
-  if (authored.type === 'Picture') vetPicture(authored.pictureId, state, context)
   const { type, ...settings } = authored
-  return { type, props: { ...defined(settings), id } } as NewsletterLeafBlock
+  const block = { type, props: { ...defined(settings), id } } as NewsletterLeafBlock
+  vetPictures(block, state, context)
+  return block
+}
+
+const cardOf = (
+  authored: AuthoredCard,
+  state: NewsletterDesignerState,
+  context: NewsletterDesignerContext,
+): NewsletterCardBlock => {
+  const { blocks, type, ...settings } = authored
+  return {
+    type,
+    props: {
+      ...defined(settings),
+      blocks: blocks.map((child) => leafOf(child, state, context)),
+      id: (context.newId ?? newNewsletterBlockId)(type),
+    },
+  }
 }
 
 const columnsOf = (
@@ -178,7 +203,8 @@ const columnsOf = (
   context: NewsletterDesignerContext,
 ): NewsletterColumnsBlock => {
   const { left, middle, middleRight, right, type, ...settings } = authored
-  const held = (side: readonly AuthoredLeaf[]) => side.map((child) => leafOf(child, state, context))
+  const held = (side: ReadonlyArray<AuthoredCard | AuthoredLeaf>): NewsletterColumnChild[] =>
+    side.map((child) => (child.type === 'Card' ? cardOf(child, state, context) : leafOf(child, state, context)))
   return {
     type,
     props: {
@@ -195,6 +221,7 @@ const blockOf = (
   context: NewsletterDesignerContext,
 ): NewsletterBlock => {
   if (authored.type === 'Columns') return columnsOf(authored, state, context)
+  if (authored.type === 'Card') return cardOf(authored, state, context)
   if (authored.type !== 'Section') return leafOf(authored, state, context)
   const { blocks, type, ...settings } = authored
   return {
@@ -202,8 +229,8 @@ const blockOf = (
     props: {
       ...defined(settings),
       id: (context.newId ?? newNewsletterBlockId)(type),
-      blocks: blocks.map((child) =>
-        (child.type === 'Columns' ? columnsOf(child, state, context) : leafOf(child, state, context))),
+      blocks: blocks.map((child): NewsletterSectionChild => (child.type === 'Columns' ? columnsOf(child, state, context)
+        : child.type === 'Card' ? cardOf(child, state, context) : leafOf(child, state, context))),
     },
   }
 }
@@ -271,7 +298,8 @@ const changesOf = (
   }
   const changes = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined))
   if (Object.keys(changes).length === 0) throw new Refusal('Name at least one setting to change.')
-  if (entry.type === 'Picture' && typeof changes['pictureId'] === 'string') vetPicture(changes['pictureId'], state, context)
+  // The pictures a change names are vetted as the block's would be.
+  vetPictures({ ...entry, props: { ...entry.props, ...changes } } as NewsletterBlock, state, context)
   if (entry.type !== 'Text') return { id, props: changes }
   const { align: at, text, ...settings } = changes
   if (at === undefined && text === undefined) return { id, props: settings }
@@ -284,10 +312,12 @@ const changesOf = (
 
 const idsOf = (blocks: readonly NewsletterBlock[]): string =>
   blocks.map((entry) => {
-    if (entry.type === 'Section') return `${entry.props.id} (Section: ${idsOf(entry.props.blocks) || 'empty'})`
+    if (entry.type === 'Section' || entry.type === 'Card') {
+      return `${entry.props.id} (${entry.type}: ${idsOf(entry.props.blocks) || 'empty'})`
+    }
     if (entry.type !== 'Columns') return `${entry.props.id} (${entry.type})`
     const columns = newsletterColumnSides(entry.props.layout)
-      .map((side) => `${side} ${entry.props[side].map((child) => child.props.id).join(', ') || 'empty'}`)
+      .map((side) => `${side} ${idsOf(entry.props[side]) || 'empty'}`)
     return `${entry.props.id} (Columns: ${columns.join('; ')})`
   }).join(', ')
 

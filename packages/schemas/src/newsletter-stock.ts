@@ -32,8 +32,10 @@ export const NEWSLETTER_STOCK_SLOTS = {
   'item-4': { height: 800, width: 800 },
   /** An upright picture beside text. */
   'tall-1': { height: 1000, width: 800 },
-  /** A person: who writes, who was helped. */
+  /** A person: who writes, who was helped, who speaks. Three, so a row of people is three people. */
   'person-1': { height: 600, width: 600 },
+  'person-2': { height: 600, width: 600 },
+  'person-3': { height: 600, width: 600 },
 } as const
 export type NewsletterStockSlot = keyof typeof NEWSLETTER_STOCK_SLOTS
 

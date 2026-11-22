@@ -8,7 +8,10 @@ export const NEWSLETTER_ALIGNS = ['left', 'center', 'right'] as const
 export type NewsletterAlign = (typeof NEWSLETTER_ALIGNS)[number]
 
 export const NEWSLETTER_BLOCK_TYPES = [
-  'Logo', 'Heading', 'Text', 'Picture', 'Button', 'Social', 'Columns', 'Section', 'Divider', 'Spacer',
+  'Logo', 'Heading', 'Text', 'Picture', 'Button', 'Social', 'Columns', 'Section', 'Card', 'Divider', 'Spacer',
+  // The elements (`newsletter-email-elements.ts`).
+  'Hero', 'Quote', 'Person', 'Stat', 'Badge', 'Menu', 'Steps', 'Table', 'Coupon', 'Rating', 'Event', 'Gallery',
+  'Video', 'Feature', 'Progress', 'Faq', 'Price', 'Pricing', 'Product', 'Products',
 ] as const
 export type NewsletterBlockType = (typeof NEWSLETTER_BLOCK_TYPES)[number]
 
@@ -24,7 +27,8 @@ export type NewsletterColumnLayout = (typeof NEWSLETTER_COLUMN_LAYOUTS)[number]
 export const NEWSLETTER_COLUMN_SIDES = ['left', 'middle', 'middleRight', 'right'] as const
 export type NewsletterColumnSide = (typeof NEWSLETTER_COLUMN_SIDES)[number]
 
-export const NEWSLETTER_HEADING_LEVELS = ['display', 'h1', 'h2', 'h3'] as const
+/** `giant` and `display` are titles larger than a heading: a date, a price, the one line of a cover. */
+export const NEWSLETTER_HEADING_LEVELS = ['giant', 'display', 'h1', 'h2', 'h3'] as const
 export type NewsletterHeadingLevel = (typeof NEWSLETTER_HEADING_LEVELS)[number]
 
 export const NEWSLETTER_PICTURE_WIDTHS = ['full', 'half', 'third', 'quarter'] as const
@@ -50,10 +54,15 @@ export type NewsletterSectionShape = (typeof NEWSLETTER_SECTION_SHAPES)[number]
 export const NEWSLETTER_PADDINGS = ['none', 'sm', 'md', 'lg'] as const
 export type NewsletterPadding = (typeof NEWSLETTER_PADDINGS)[number]
 
+/** The blocks that hold others. A Section sits in the email itself; a Card goes wherever a single block does. */
+export const NEWSLETTER_CONTAINER_TYPES = ['Section', 'Columns', 'Card'] as const
+export const NEWSLETTER_CARD_RADII = ['none', 'md', 'lg'] as const
+export type NewsletterCardRadius = (typeof NEWSLETTER_CARD_RADII)[number]
+
 export const NEWSLETTER_VALIGNS = ['top', 'middle', 'bottom'] as const
 export type NewsletterValign = (typeof NEWSLETTER_VALIGNS)[number]
-/** What columns do on a phone: one under another, or side by side as on a desktop. */
-export const NEWSLETTER_PHONE_COLUMNS = ['stack', 'keep'] as const
+/** What columns do on a phone: one under another, side by side as on a desktop, or two across. */
+export const NEWSLETTER_PHONE_COLUMNS = ['stack', 'keep', 'pair'] as const
 export type NewsletterPhoneColumns = (typeof NEWSLETTER_PHONE_COLUMNS)[number]
 
 /** The places a Social block's icons lead. `website` and `email` are the team's own. */

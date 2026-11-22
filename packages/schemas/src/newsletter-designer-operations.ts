@@ -33,7 +33,7 @@ import {
 
 const BlockRefSchema = z.string().min(1).max(80)
 
-/** The end of a Section, or of one column of a Columns block (which names its side). */
+/** The end of a Section or a Card, or of one column of a Columns block (which names its side). */
 export const NewsletterDesignerIntoSchema = z.object({
   block: BlockRefSchema,
   side: z.enum(NEWSLETTER_COLUMN_SIDES).optional(),
@@ -103,7 +103,10 @@ const targetOf = (
     const holder = findNewsletterBlock(document, id)
     if (!holder) return noBlock(document, id)
     if (holder.type === 'Section') return { index: holder.props.blocks.length, slot: { container: 'section', id } }
-    if (holder.type !== 'Columns') return `Block "${id}" is a ${holder.type}; only a Section or a Columns block holds blocks.`
+    if (holder.type === 'Card') return { index: holder.props.blocks.length, slot: { container: 'card', id } }
+    if (holder.type !== 'Columns') {
+      return `Block "${id}" is a ${holder.type}; only a Section, a Card or a Columns block holds blocks.`
+    }
     const sides = newsletterColumnSides(holder.props.layout)
     if (!side || !sides.includes(side)) return `Name a side of Columns block "${id}": ${sides.join(', ')}.`
     return { index: holder.props[side].length, slot: { container: 'column', id, side } }
@@ -114,7 +117,8 @@ const targetOf = (
   return { index: where.index + ('after' in place ? 1 : 0), slot: where.slot }
 }
 
-const MISPLACED = 'A Section goes only in the email itself, and a column holds no Columns block or Section.'
+const MISPLACED = 'A Section goes only in the email itself; a column holds single blocks and Cards; '
+  + 'a Card holds single blocks only.'
 
 const edit = (
   document: NewsletterEmailDocument,

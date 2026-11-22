@@ -52,6 +52,24 @@ export const newsletterReadableOn = (surface: string): string =>
 /** A filled button's label: white or near-black, whichever reads better on the button. */
 export const newsletterButtonTextColor = (button: string): string => newsletterReadableOn(button)
 
+/** Text one step quieter than `text` — a role, a note, a caption — while that is still easy to read. */
+export const newsletterQuietColor = (text: string, surface: string): string => {
+  const quiet = mixNewsletterColors(text, surface, 0.35)
+  return newsletterContrast(quiet, surface) >= 4.5 ? quiet : text
+}
+
+/** A hairline or a track on a surface: the text's colour, most of the way to the surface. */
+export const newsletterFaintColor = (text: string, surface: string, share = 0.85): string =>
+  mixNewsletterColors(text, surface, share)
+
+/**
+ * The accent for a shape or large mark on a surface — a badge, a step's
+ * number, a row of stars: the accent while it stands off the surface by
+ * `needed`, else the text's colour.
+ */
+export const newsletterAccentOn = (style: NewsletterEmailStyle, surface: string, text: string, needed = 1.5): string =>
+  (newsletterContrast(style.accentColor, surface) >= needed ? style.accentColor : text)
+
 /** The card the email is written on: white until the style says otherwise. */
 export const newsletterCardColor = (style: NewsletterEmailStyle): string => style.cardColor ?? '#ffffff'
 
@@ -119,7 +137,7 @@ export const newsletterHeadingType = (level: NewsletterHeadingLevel): {
   fontSize: number
   lineHeight: number
   tag: 'h1' | 'h2' | 'h3'
-} => ({ ...M.heading[level], tag: level === 'display' ? 'h1' : level })
+} => ({ ...M.heading[level], tag: level === 'display' || level === 'giant' ? 'h1' : level })
 
 type SectionProps = Pick<Extract<NewsletterBlock, { type: 'Section' }>['props'], 'padding' | 'shape'>
 
