@@ -111,7 +111,7 @@ test('every Text block is reduced wherever it sits: in a Card, in each of four c
       { props: { blocks: [text('in-card')], id: 'card' }, type: 'Card' },
       {
         props: {
-          id: 'four', layout: 'quarters', left: [text('one')], middle: [text('two')], middleRight: [text('three')],
+          id: 'columns', layout: 'quarters', left: [text('one')], middle: [text('two')], middleRight: [text('three')],
           right: [{ props: { blocks: [text('four')], id: 'held' }, type: 'Card' }],
         },
         type: 'Columns',
