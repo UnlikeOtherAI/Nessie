@@ -9,15 +9,17 @@ import {
   type NewsletterSettingsUpdate,
 } from '@nessie/schemas'
 
+import { nextNewsletterBrand, readNewsletterBrand } from './newsletter-brand.js'
 import type { NewsletterDb } from './newsletter-campaign-view.js'
 import { NewsletterError, type NewsletterScope } from './newsletter-errors.js'
 import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
 
 /**
  * What every newsletter of a team shares (docs/standards/newsletter.md →
- * "Pictures", "Follow-up", "Keeping the forms clean"): who is told what
- * recipients did, the Documents folder its pictures are kept in, the postal
- * address in the footer, and the managed challenge its forms may ask.
+ * "Pictures", "Follow-up", "Keeping the forms clean", "Designs"): who is told
+ * what recipients did, the Documents folder its pictures are kept in, the
+ * postal address in the footer, the managed challenge its forms may ask, and
+ * the brand its designs are shown with.
  */
 
 /** The team's managed challenge as kept: its secret by reference into the sealed store, never itself. */
@@ -142,13 +144,14 @@ export const readNewsletterSettings = async (db: NewsletterDb, scope: Newsletter
   const [settings, followUp, picturesFolder, challenge] = await Promise.all([
     db.newsletterSettings.findFirst({
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { postalAddress: true },
+      select: { brand: true, postalAddress: true },
     }),
     readNewsletterFollowUp(db, scope),
     readNewsletterPicturesFolder(db, scope),
     readNewsletterChallengeSettings(db, scope),
   ])
   return {
+    brand: await readNewsletterBrand(db, scope, settings?.brand),
     challenge: challenge
       ? { provider: challenge.provider, secretSet: challenge.secretRef !== null, siteKey: challenge.siteKey }
       : null,
@@ -190,7 +193,7 @@ export const updateNewsletterSettings = async (
   await prisma.$transaction(async (tx) => {
     const current = await tx.newsletterSettings.findFirst({
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { challengeProvider: true, challengeSecretRef: true, defaultAgentId: true },
+      select: { brand: true, challengeProvider: true, challengeSecretRef: true, defaultAgentId: true },
     })
     if (patch.defaultAgentId && patch.defaultAgentId !== current?.defaultAgentId) {
       await chooseNewsletterFollowUpAgent(tx, scope, patch.defaultAgentId)
@@ -218,6 +221,11 @@ export const updateNewsletterSettings = async (
       create: { organizationId: scope.organizationId, teamId: scope.teamId, ...changes },
       update: changes,
     })
+    // The brand's pictures are the folder's as this write leaves it, so they are checked after it is written.
+    if (patch.brand) {
+      const brand = await nextNewsletterBrand(tx, scope, current?.brand, patch.brand)
+      await tx.newsletterSettings.update({ where: { teamId: scope.teamId }, data: { brand: brand as unknown as Prisma.InputJsonValue } })
+    }
   })
   return readNewsletterSettings(prisma, scope)
 }
