@@ -159,6 +159,15 @@ are named `nessie_<surface>_<verb>`:
   With Clients write permission and channel-manager access, a paired program
   can assign addresses or numbers, link or unlink records, merge or split contacts,
   and dismiss or reopen suggestions. See the [contact tools](standards/comms-contacts.md#mcp).
+- **Sales stages, dashboard and saved replies:** Read the dashboard and Inbox
+  menu with `nessie_clients_overview_get`. Update the team’s stage list with
+  `nessie_clients_sales_stages_update` or correct one conversation’s stage with
+  `nessie_clients_conversation_sales_stage_update` using the version or
+  generation from its read tool. Use `nessie_clients_saved_reply_list`,
+  `nessie_clients_saved_reply_create` and `nessie_clients_saved_reply_update`
+  to work on reusable replies in a team space. Use `nessie_space_create` if you
+  need a team space. A person publishes a reply before it appears in the
+  [composer picker](standards/clients-saved-replies.md#mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

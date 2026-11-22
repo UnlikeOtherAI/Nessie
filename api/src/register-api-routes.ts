@@ -355,6 +355,7 @@ export const registerApiRoutes = (
   // After the Clients runtimes, which its Clients tools share with the routes above.
   registerMcpEndpointRoutes(app, deps, spreadsheetContext,
     createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages,
+      lifecycle: commsLifecycle,
       logger: app.log, translation, whatsapp: whatsappTemplates, outboxTransport: overrides.outboxTransport }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   // WhatsApp template approval: the AWS End User Messaging Social client is read once, here.
