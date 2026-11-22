@@ -624,6 +624,23 @@ Signup forms, their confirmation email, the embed script, marketing consent
 and the layers that keep the forms clean follow
 [newsletter signup forms](newsletter-signup-forms.md).
 
+### Signup forms over MCP
+
+- `clients_read` grants `nessie_newsletter_signup_form_list`,
+  `nessie_newsletter_signup_form_get` (including `embedCode` and `pageUrl`),
+  `nessie_newsletter_signup_form_properties` (CRM field options), and
+  `nessie_newsletter_signup_list` (entries and confirmation status).
+- `clients_write` grants `nessie_newsletter_signup_form_create`,
+  `nessie_newsletter_signup_form_update`, `nessie_newsletter_signup_form_delete`,
+  and `nessie_newsletter_signup_delete`. To change fields, read the form and
+  send the complete ordered field array in `changes.fields`.
+- `clients_send` grants `nessie_newsletter_signup_resend`, which queues
+  another confirmation email for a pending signup.
+
+Enter challenge keys in Clients › Newsletter › Settings. If the keys are
+missing when a tool enables a challenge, its refusal includes
+`challengeSetupUrl` for the person to open.
+
 Members can opt into new subscriber agent messages or email and choose per-subscriber,
 daily or weekly delivery in Clients › Newsletter › Settings; the event,
 team-scoped entitlement and local-time delivery rules are in

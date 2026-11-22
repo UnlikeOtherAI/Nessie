@@ -124,7 +124,8 @@ databaseTest('a program reads and works the inbox as its person, inside their te
 })
 
 test('newsletters are prepared, never sent, from a program', () => {
-  const newsletter = nessieMcpTools().map((tool) => tool.name).filter((name) => name.startsWith('nessie_newsletter_'))
+  const newsletter = nessieMcpTools().map((tool) => tool.name)
+    .filter((name) => name.startsWith('nessie_newsletter_') && !name.startsWith('nessie_newsletter_signup_'))
   assert.ok(newsletter.length > 0)
   for (const name of newsletter) {
     assert.doesNotMatch(name, /send|schedule|test|resend|delete/, `${name} would do what only a person may`)
@@ -217,7 +218,7 @@ test('every message to a customer needs clients_send, and nothing else does', as
   assert.deepEqual(needSend.sort(),
     ['nessie_clients_email_start', 'nessie_clients_outbox_email_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
-      'nessie_clients_reply_send', 'nessie_clients_sms_start'])
+      'nessie_clients_reply_send', 'nessie_clients_sms_start', 'nessie_newsletter_signup_resend'])
 })
 
 test('a program is never Meta’s human agent', () => {

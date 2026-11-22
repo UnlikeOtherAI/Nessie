@@ -8,6 +8,7 @@ import { CrmRecordError } from '../services/comms/crm-records/provider.js'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks } from '../services/email-media.js'
+import { PublicOriginConfigError } from '../lib/public-origin.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
@@ -172,12 +173,15 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (error instanceof ContactActionError) {
     return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
   }
+  if (error instanceof NewsletterError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
     || error instanceof CustomerImportError
     || error instanceof CrmSuggestionDecisionError
-    || error instanceof NewsletterError
+    || error instanceof PublicOriginConfigError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
     || error instanceof OutreachError
