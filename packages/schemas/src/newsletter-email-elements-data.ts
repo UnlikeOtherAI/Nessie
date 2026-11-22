@@ -28,7 +28,8 @@ export const NEWSLETTER_ELEMENT_METRICS = {
   coupon: { codeSize: 28, padding: 20 },
   event: { leaf: 72 },
   feature: { tile: 44 },
-  hero: { height: { lg: 420, md: 320, sm: 220 }, veil: { lg: 0.7, md: 0.55, sm: 0.4 } },
+  // At `md` the veil keeps a line of body text readable over a white picture; `sm` is for a headline alone.
+  hero: { height: { lg: 420, md: 320, sm: 220 }, veil: { lg: 0.75, md: 0.62, sm: 0.45 } },
   marker: 32,
   portrait: { lg: 96, md: 72, sm: 48 },
   price: { lg: 44, md: 32, sm: 22 },
