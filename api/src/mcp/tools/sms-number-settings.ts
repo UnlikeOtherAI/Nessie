@@ -4,6 +4,7 @@ import {
   type CommsSmsRuntime, type SmsActor,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import type { FileService } from '@nessie/runtime'
 import { admitSmsAdministration } from '../../services/comms/sms-authority.js'
 import {
   recoverSmsNumberOperation, SmsNumberDestinationInput, SmsNumberId, SmsNumberKeyInput,
@@ -14,7 +15,7 @@ import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
 const withAdministration = async <T>(context: McpToolContext,
-  work: (sms: CommsSmsRuntime, actor: SmsActor, teamId: string) => Promise<T>) => {
+  work: (sms: CommsSmsRuntime, actor: SmsActor, teamId: string, files: FileService) => Promise<T>) => {
   requireScope(context.scopes, 'clients_write')
   const runtime = context.clients?.numberAdministration
   if (!runtime) return CLIENTS_UNAVAILABLE
@@ -24,8 +25,9 @@ const withAdministration = async <T>(context: McpToolContext,
     const admitted = await admitSmsAdministration(runtime.deps, runtime.sms, context.actorContext)
     const teamId = context.actorContext.tenant.teamId
     if (!teamId) throw new SmsDomainError('TEAM_REQUIRED')
-    return work(runtime.sms, { ...admitted, numberTeamId: teamId,
-      authorizeTargetTeam: async (target) => target === teamId && admitted.authorizeTargetTeam(target) }, teamId)
+    const scoped = { ...admitted, numberTeamId: teamId,
+      authorizeTargetTeam: async (target: string) => target === teamId && admitted.authorizeTargetTeam(target) }
+    return work(runtime.sms, scoped, teamId, runtime.deps.fileService)
   })
 }
 
@@ -88,11 +90,11 @@ export const smsNumberSettingsTools = (): McpToolDefinition[] => [
       setSmsDestinationPermission(sms, actor, destination.parse(input))),
   },
   {
-    name: 'nessie_clients_sms_number_operation_recover', title: 'Recover SMS routing or release', effect: 'write', openWorld: true,
-    description: 'Reconcile a routing or release operation against the carrier, or resume routing from its existing resources. Use the operation ID returned by routing, messaging settings or release.',
+    name: 'nessie_clients_sms_number_operation_recover', title: 'Recover an SMS operation', effect: 'write', openWorld: true,
+    description: 'Reconcile an SMS application submission, number acquisition, legal address, routing or release. Use the existing operation ID and choose resume for a submission or routing operation that can continue.',
     inputSchema: operation.shape,
-    run: (context, input) => withAdministration(context, (sms, actor) =>
-      recoverSmsNumberOperation(sms, actor, operation.parse(input))),
+    run: (context, input) => withAdministration(context, (sms, actor, _teamId, files) =>
+      recoverSmsNumberOperation(sms, actor, files, operation.parse(input))),
   },
   {
     name: 'nessie_clients_sms_inbox_access', title: 'Restore initial SMS Inbox access', effect: 'write',

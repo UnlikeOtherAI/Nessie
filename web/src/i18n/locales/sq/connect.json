@@ -48,6 +48,7 @@
       "<strong>Dokumentet:</strong> lexon hapësirat tuaja të njohurive, harton dhe redakton dokumente dhe spreadsheet-e, dhe të kërkon të publikosh një të tillë.",
       "<strong>Klientët:</strong> gjithçka që mund të bëhet në Klientët: kutinë hyrëse për email, SMS, Facebook, Instagram dhe bisedën e faqes, Outbox-in, kontaktet dhe regjistrimet e klientëve, outreach, buletinet, formularët, kanalet, numrat e telefonit dhe nënshkrimin e email-it të kompanisë. Disa hapa mbeten gjithmonë te ju: hyrja në faqen e ofruesit, shkrimi i fjalëkalimit, pagesa, ndarja publike e një dokumenti dhe përgjigjja te një kartelë miratimi."
     ],
+    "phoneVerification": "Për të verifikuar numrin e telefonit, hapni lidhjen që ju jep aplikacioni dhe vendosni kodin e SMS-së në Nessie.",
     "start": "Nisni një bisedë me diçka si “listo projektet e mia në Nessie”."
   },
   "manage": {

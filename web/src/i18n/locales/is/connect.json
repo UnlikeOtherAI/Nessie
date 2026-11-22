@@ -48,6 +48,7 @@
       "<strong>Skjöl:</strong> lesa þekkingarsvæðin þín, semja og breyta skjölum og spreadsheet, og biðja þig um að birta skjal.",
       "<strong>Viðskiptavinir:</strong> allt sem þú getur gert í Clients: pósthólf viðskiptavina yfir tölvupóst, SMS, Facebook, Instagram og spjall á vefsíðu; Outbox; tengiliðir og skrár viðskiptavina; samskipti við viðskiptavini; fréttabréf; eyðublöð; rásir; símanúmer og tölvupóstundirskrift fyrirtækisins. Nokkur skref eru alltaf í þínum höndum: innskráning á síðu þjónustuveitanda, innslátt lykilorðs, greiðsla, opinber deiling skjals og svar við samþykktarkorti."
     ],
+    "phoneVerification": "Til að staðfesta símanúmerið þitt skaltu opna hlekkinn sem forritið gefur þér og slá inn SMS-kóðann í Nessie.",
     "start": "Hefðu samtal með einhverju á borð við „listaðu verkefnin mín í Nessie“."
   },
   "manage": {

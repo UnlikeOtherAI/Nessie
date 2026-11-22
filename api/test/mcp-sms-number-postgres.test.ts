@@ -20,7 +20,7 @@ const scopes: Record<string, AgentAccessScope> = {
   sms_number_voice_agent_set: 'clients_write',
   sms_number_owner_candidates_list: 'clients_read',
   sms_number_owner_set: 'clients_write',
-  sms_number_prepaid_set: 'clients_write',
+  sms_number_prepaid_set: 'clients_send',
   sms_number_prepaid_get: 'clients_read',
   sms_number_prepaid_reconcile: 'clients_send',
   phone_call_list: 'clients_read',

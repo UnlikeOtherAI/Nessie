@@ -14,6 +14,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   let telephoneReview = false
   let telephoneSenderReady = false
   let telephone = null
+  const telephoneChallengeId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   const telephoneCalls = []
   const voiceCalls = []
   const server = http.createServer(async (req, res) => {
@@ -131,6 +132,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return
       }
       if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
+      if (telephoneReview && path === '/api/settings/scoped' && req.method === 'GET') return json({ settings: [] })
       if (telephoneReview && path === '/api/organizations/current' && req.method === 'GET') {
         return json({ id: '22222222-2222-4222-8222-222222222222', name: 'Sample organisation',
           logoAttachmentId: null, nameManagedExternally: true, theme: null,
@@ -149,9 +151,10 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (path.endsWith('/start') && req.method === 'POST' && telephoneSenderReady
           && body.number === (telephone?.pendingNumber ?? telephone?.number)) {
-          return json({ challengeId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', expiresAt: '2036-10-21T12:00:00.000Z' })
+          return json({ challengeId: telephoneChallengeId, expiresAt: '2036-10-21T12:00:00.000Z' })
         }
         if (path.endsWith('/verify') && req.method === 'POST' && body.code === '123456'
+          && body.challengeId === telephoneChallengeId
           && telephone?.pendingNumber) {
           telephone = { number: telephone.pendingNumber, pendingNumber: null,
             verifiedAt: '2026-10-21T12:00:00.000Z', visibility: 'private' }

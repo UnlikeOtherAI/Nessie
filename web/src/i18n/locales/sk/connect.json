@@ -48,6 +48,7 @@
       "<strong>Dokumenty:</strong> čítať vaše znalostné priestory, pripravovať a upravovať dokumenty a spreadsheety a požiadať vás o zverejnenie jedného z nich.",
       "<strong>Clients:</strong> všetko, čo sa dá robiť v Clients: zákaznícku schránku pre e-mail, SMS, Facebook, Instagram a webový chat, Outbox, kontakty a zákaznícke záznamy, outreach, newslettery, formuláre, kanály, telefónne čísla a firemný podpis e-mailu. Niektoré kroky zostávajú vždy na vás: prihlásenie na stránke poskytovateľa, zadanie hesla, platba, verejné zdieľanie dokumentu a odpoveď na schvaľovaciu kartu."
     ],
+    "phoneVerification": "Ak chcete overiť telefónne číslo, otvorte odkaz z aplikácie a v Nessie zadajte kód z SMS.",
     "start": "Začnite konverzáciu niečím ako „vypíš moje projekty v Nessie“."
   },
   "manage": {

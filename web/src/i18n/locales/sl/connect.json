@@ -48,6 +48,7 @@
       "<strong>Dokumenti:</strong> bere vaše prostore znanja, pripravlja in ureja dokumente ter spreadsheete ter vas prosi, naj objavite enega.",
       "<strong>Clients:</strong> vse, kar je mogoče narediti v Clients: nabiralnik za e-pošto, SMS, Facebook, Instagram in klepet na spletnem mestu, Outbox, stiki in podatki o strankah, outreach, e-novice, obrazci, kanali, telefonske številke in podjetni e-podpis. Nekateri koraki vedno ostanejo pri vas: prijava na strani ponudnika, vpis gesla, plačilo, javno deljenje dokumenta in odgovor na kartico za odobritev."
     ],
+    "phoneVerification": "Za potrditev telefonske številke odprite povezavo iz aplikacije in v Nessie vnesite kodo iz SMS-a.",
     "start": "Začnite pogovor z nečim takim kot „izpiši moje projekte v Nessie“."
   },
   "manage": {

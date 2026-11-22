@@ -48,6 +48,7 @@
       "<strong>Dokumenter:</strong> læse dine vidensområder, skrive og redigere dokumenter og spreadsheets og bede dig udgive et.",
       "<strong>Clients:</strong> alt, du kan gøre i Clients: kundeindbakken på tværs af mail, SMS, Facebook, Instagram og chat på hjemmesiden, Outbox, kontakter og kundeoplysninger, kundehenvendelser, nyhedsbreve, formularer, kanaler, telefonnumre og virksomhedens mailsignatur. Nogle trin bliver altid hos dig: log ind på en udbyders egen side, skriv en adgangskode, betal, del et dokument offentligt og svar på et godkendelseskort."
     ],
+    "phoneVerification": "Bekræft dit telefonnummer ved at åbne linket fra appen og indtaste sms-koden i Nessie.",
     "start": "Start en samtale med noget som „vis mine Nessie-projekter“."
   },
   "manage": {

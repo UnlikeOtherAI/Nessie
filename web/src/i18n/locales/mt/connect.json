@@ -48,6 +48,7 @@
       "<strong>Dokumenti:</strong> jaqra l-ispazji tal-għarfien tiegħek, jabbozza u jeditja dokumenti u spreadsheets, u jitlobek tippubblika wieħed.",
       "<strong>Clients:</strong> kull ma tista’ tagħmel fil-Clients: l-inbox tal-klijenti fuq email, SMS, Facebook, Instagram u chat tal-websajt, l-Outbox, kuntatti u rekords tal-klijenti, outreach, newsletters, formoli, kanali, numri tat-telefon u l-firma tal-email tal-kumpanija. Xi passi dejjem jibqgħu f’idejk: id-dħul fil-paġna tal-fornitur, it-tajpjar tal-password, il-ħlas, il-kondiviżjoni pubblika ta’ dokument, u t-tweġiba għal kard ta’ approvazzjoni."
     ],
+    "phoneVerification": "Biex tivverifika n-numru tat-telefon tiegħek, iftaħ il-link li tagħtik l-app u daħħal il-kodiċi tal-SMS f’Nessie.",
     "start": "Ibda konversazzjoni b’xi ħaġa bħal “elenka l-proġetti Nessie tiegħi”."
   },
   "manage": {

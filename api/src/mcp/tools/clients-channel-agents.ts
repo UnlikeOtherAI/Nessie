@@ -5,7 +5,6 @@ import { z } from 'zod'
 
 import { listCommsActivityHistory } from '../../services/comms/activity-history.js'
 import { loadCommsAccountActivity } from '../../services/comms/account-activity.js'
-import { requireManagedChannel } from '../../services/comms/channel-access.js'
 import { CommsChannelError } from '../../services/comms/channel-error.js'
 import { endpointId } from './clients-channels.js'
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
@@ -60,14 +59,13 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_channel_activity_list', title: 'List channel agent activity', effect: 'read',
-    description: 'List agent activity threads on a Clients channel you manage. Use nessie_clients_channel_activity_get to open one.',
+    description: 'List agent activity threads on a Clients channel you can see. Use nessie_clients_channel_activity_get to open one.',
     inputSchema: { endpointId, ...PaginationParamsSchema.shape },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
       const { endpointId: id, ...query } = input
       return clientsCall(async () => {
-        const channel = await requireManagedChannel(context.prisma, context.actorContext, endpointId.parse(id))
-        const result = await listCommsActivityHistory(context.prisma, context.actorContext, channel.id,
+        const result = await listCommsActivityHistory(context.prisma, context.actorContext, endpointId.parse(id),
           PaginationParamsSchema.parse(query))
         if (!result) throw new CommsChannelError(404, 'NOT_FOUND', 'Account activity not found')
         return { ...CommsActivityHistorySchema.parse(result.data), meta: result.meta }
@@ -76,16 +74,13 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_channel_activity_get', title: 'Read channel agent activity', effect: 'read',
-    description: 'Read the activity room and exact thread from nessie_clients_channel_activity_list on a channel you manage.',
+    description: 'Read the activity room and exact thread from nessie_clients_channel_activity_list on a channel you can see.',
     inputSchema: { endpointId, threadId: z.string().uuid() },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
       return clientsCall(async () => {
-        const channel = await requireManagedChannel(
-          context.prisma, context.actorContext, endpointId.parse(input.endpointId),
-        )
-        const result = await loadCommsAccountActivity(context.prisma, context.actorContext, channel.id,
-          z.string().uuid().parse(input.threadId))
+        const result = await loadCommsAccountActivity(context.prisma, context.actorContext,
+          endpointId.parse(input.endpointId), z.string().uuid().parse(input.threadId))
         if (!result) throw new CommsChannelError(404, 'NOT_FOUND', 'Account activity not found')
         return CommsAccountActivitySchema.parse(result)
       })
