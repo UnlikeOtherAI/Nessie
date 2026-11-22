@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { readReferenceList, type ReferenceListDetail, type ReferenceListMarker, type ReferenceListRow } from '@nessie/schemas'
 import { crmRecordPath } from '../../../facades/comms-crm/records'
-import { referenceListKey } from '../../../facades/channels/reference-list-realtime'
+import { referenceListKeys } from '../../../facades/channels/keys'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
@@ -38,10 +38,11 @@ const ReferenceList = ({ kind, messageId, generation }: {
   const [requestedPage, setPage] = useTranscriptRowState(`references:${generation}:page`, 0)
   const [selected, setSelected] = useState<string | null>(null)
   const url = `/api/messages/${encodeURIComponent(messageId)}/reference-list`
-  const queryKey = referenceListKey(generation, kind, messageId)
+  const queryKey = referenceListKeys.list(generation, kind, messageId)
   const list = useQuery({ queryKey, queryFn: () => api.get<ReferenceListRow[]>(url),
     gcTime: 0, staleTime: 0, retry: false, refetchOnMount: 'always' })
-  const detail = useQuery({ queryKey: [...queryKey, selected], enabled: selected !== null,
+  const detail = useQuery({
+    queryKey: referenceListKeys.detail(generation, kind, messageId, selected), enabled: selected !== null,
     queryFn: () => api.get<ReferenceListDetail>(url + '?' + new URLSearchParams({ item: selected! })),
     // Folder grants can change on an ancestor, and a provider can revoke CRM
     // access without a Nessie event. Recheck only the detail on screen.
@@ -50,7 +51,7 @@ const ReferenceList = ({ kind, messageId, generation }: {
   const refreshList = list.refetch
   useEffect(() => {
     if (!selected || !(detail.error instanceof ApiClientError) || ![403, 404].includes(detail.error.status)) return
-    const key = referenceListKey(generation, kind, messageId)
+    const key = referenceListKeys.list(generation, kind, messageId)
     if (!cache.getQueryData<ReferenceListRow[]>(key)?.some(row => row.id === selected)) return
     cache.setQueryData<ReferenceListRow[]>(key, rows => rows?.filter(row => row.id !== selected))
     void refreshList()

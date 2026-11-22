@@ -48,7 +48,8 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
       }
       assert.equal(path, `/api/tasks/${record.id}/priority`)
       edits.push(body)
-      if (edits.length === 1) {
+      if (edits.length === 1) throw new Error('Priority save unavailable')
+      if (edits.length === 2) {
         record.priority = 'low'
         record.updatedAt = '2026-11-02T00:00:00.000Z'
         throw new ApiClientError('Ticket changed', 'TASK_REVISION_CHANGED', 409)
@@ -86,12 +87,16 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
       priority.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
     })
     await click('Save')
+    await waitFor(() => container.querySelector('[role="alert"]')?.textContent === 'Couldn’t save the priority. Try again.')
+    assert.equal(priority.value, 'urgent')
+    await click('Save')
     await waitFor(() => !!button('Apply to updated ticket'))
     assert.equal(priority.value, 'urgent')
     assert.match(container.textContent!, /Current priority is Low. Your choice is Urgent/)
     await click('Apply to updated ticket')
     await waitFor(() => !button('Apply to updated ticket'))
     assert.deepEqual(edits, [
+      { priority: 'urgent', expectedRevision: '2026-11-01T00:00:00.000Z', expectedPriority: 'medium' },
       { priority: 'urgent', expectedRevision: '2026-11-01T00:00:00.000Z', expectedPriority: 'medium' },
       { priority: 'urgent', expectedRevision: '2026-11-02T00:00:00.000Z', expectedPriority: 'low' },
     ])
