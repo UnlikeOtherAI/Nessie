@@ -4,6 +4,8 @@ Source snapshot: `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9`. This is a migration
 
 A single message can contribute several entries. For example, an approval, an attachment and a reply count can coexist. Conversely, several tool calls can produce the same visual. Count distinct rendering contracts and meaningful variants, rather than tool names, individual messages or every possible arrangement of blocks.
 
+For current posting paths, required settings and historical readers, see [which chat cards can still be triggered](nessie-chat-card-triggers.md).
+
 ## How to read the mapping
 
 | Mapping | Meaning for Nessie |
