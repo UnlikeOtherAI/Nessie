@@ -220,6 +220,7 @@ export const registerCreateThreadMessageRoute = (
     try {
       result = await createThreadMessage(prisma, {
         identityDirectory:deps.uoaIdentityDirectory,
+        humanAuthority: deps.humanAuthority,
       // A signed-in session's composer send — the web admin, the desktop shell
       // and the iOS/Android WebView all post here. Session tokens only: agent
       // and voice credentials are refused on this route by the auth hook.

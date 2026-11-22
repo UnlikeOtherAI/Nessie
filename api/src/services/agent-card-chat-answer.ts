@@ -1,11 +1,12 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type ChannelSystemType, type PrismaClient } from '@prisma/client'
 import { isOneOnOneAgentRoom } from '@nessie/runtime'
-import { AgentCardSpecSchema, type AgentCardSpec, type AuthorizedActionContext } from '@nessie/schemas'
-import { findTicketWorkThread } from '@nessie/team-admin'
+import { AgentCardSpecSchema, PERSON_MESSAGE_AUTHORSHIP, type AgentCardSpec } from '@nessie/schemas'
+import { findTicketWorkThread, ResumeRollback } from '@nessie/team-admin'
+import { prepareNarrativeReader } from '@nessie/worker/checkpoint-admission'
 
 import { claimOpenAgentCard, resumeRunWaitingOnCard } from './agent-card-claim.js'
 import type { ClosedAgentCard } from './agent-card-closed-announce.js'
-import { ResumeRollback } from '@nessie/team-admin'
+import type { CreateThreadMessageInput } from './message-create-contract.js'
 
 /**
  * A typed reply answers a waiting card
@@ -13,7 +14,7 @@ import { ResumeRollback } from '@nessie/team-admin'
  *
  * In a conversation whose only person is the one talking and whose one agent
  * is the card's, a top-level message from a respondent, sent while that
- * agent's run is parked on a `wait: true` card, resumes the run with that
+ * agent has posted a `wait: true` card, resumes the run after parking with that
  * message as the answer. It is structural: nothing reads the message to decide
  * whether it is an answer — in that room the waiting agent is the only one it
  * can be for. Anywhere else, or when any condition fails, the message pends
@@ -40,88 +41,83 @@ const wordsCanAnswer = (card: WaitingCard, spec: AgentCardSpec): boolean =>
   && card.executorWorkspacePromotionId === null
   && !spec.blocks.some((block) => block.type === 'secret')
 
-/**
- * Inside the send's own transaction, after the message row is written: claim
- * the room agent's waiting card with that message as its answer and resume the
- * run, or return null and leave the message to its ordinary path. The claim is
- * the same conditional UPDATE a press makes, so a press racing the message has
- * one winner, and the caller must not also wake the agent for this message —
- * the resumed run is its answer.
- */
-export const answerWaitingCardInChat = async (
-  tx: Prisma.TransactionClient,
-  input: {
-    channel: {
-      members: readonly unknown[]
-      organizationId: string
-      systemChannelType: string | null
-      type: string
-    }
-    channelAgents: readonly { id: string }[]
-    reader?: AuthorizedActionContext
-    messageId: string
-    threadId: string
-    userId: string
-  },
-): Promise<ChatAnsweredCard | null> => {
-  const room = {
-    memberCount: input.channel.members.length,
-    systemChannelType: input.channel.systemChannelType,
-    type: input.channel.type,
+/** Pin the open card the send observed. A later card in the same room cannot take these words.
+ * Prepare the original reader outside the send transaction, once the parked state exists. */
+export const prepareWaitingCardChatAnswer = async (
+  prisma: PrismaClient, input: CreateThreadMessageInput,
+  channel: { id: string; members: readonly { user: { id: string } }[]; organizationId: string;
+    systemChannelType: ChannelSystemType | null; teamId: string; type: string },
+  channelAgents: readonly { id: string; principalUserId?: string }[],
+) => {
+  const agent = channelAgents[0]
+  if (!agent || !isOneOnOneAgentRoom({ ...channel, memberCount: channel.members.length }, channelAgents)
+    || channel.members[0]?.user.id !== input.userId || input.ticketWorkSteer || input.admitTicketReference
+    || input.admitInvestigation || input.explicitGoalIntent || input.wireframeContext || input.clientsEmailRequest
+    || input.directTextRecipientId || input.creditBudgetIntent
+    || input.agentMentions?.some(mention =>
+      mention.agentId !== agent.id || mention.principalUserId !== agent.principalUserId)) return null
+
+  const member = { userId: input.userId }
+  const binding = { agentId: agent.id, principalUserId: agent.principalUserId ?? null }
+  const room: Prisma.ChannelWhereInput = {
+    type: 'dm', teamId: channel.teamId, systemChannelType: channel.systemChannelType,
+    members: { some: member, every: member }, agentBindings: { some: binding, every: binding },
   }
-  const agent = input.channelAgents[0]
-  if (!agent || !isOneOnOneAgentRoom(room, input.channelAgents)) return null
-  const now = new Date()
-  const card = await tx.agentCard.findFirst({
-    where: {
-      agentId: agent.id,
-      organizationId: input.channel.organizationId,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      status: 'open',
-      threadId: input.threadId,
-      waitRun: { is: { status: 'waiting_input' } },
-    },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      browserLogin: true,
-      channelId: true,
-      executorAccessChangeId: true,
-      executorWorkspacePromotionId: true,
-      expiresAt: true,
-      id: true,
-      message: { select: { basisScopes: { select: { scopeId: true }, take: 1 } } },
-      messageId: true,
-      organizationId: true,
-      respondentUserIds: true,
-      resumeState: true,
-      spec: true,
-      threadId: true,
-      waitRunId: true,
-    },
+  const typed = input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.actorContext?.actor.actorType === 'user'
+    && input.actorContext.actor.actorId === input.userId && Boolean(input.content.trim())
+  const waitStates: Prisma.AgentCardWhereInput[] = [
+    { waitRun: { is: { status: 'waiting_input', cancelRequestedAt: null } } },
+  ]
+  if (typed) waitStates.push({
+    channel: room,
+    resumeState: { equals: Prisma.DbNull }, waitRunId: { equals: prisma.agentCard.fields.runId },
+    waitRun: { is: { status: 'running', cancelRequestedAt: null, agentId: agent.id, threadId: input.threadId,
+      OR: [{ principalUserId: null }, { principalUserId: input.userId }] } },
   })
-  if (!card) return null
-  if (card.respondentUserIds.length > 0 && !card.respondentUserIds.includes(input.userId)) return null
-  // A press inherits the card message's disclosure basis; a typed message
-  // does not, so a restricted card is answered only by pressing it.
-  if (card.message.basisScopes.length > 0) return null
-  // A ticket's work thread is steered through its own path, never by a card.
-  if (await findTicketWorkThread(tx, input.threadId)) return null
+  const scope: Prisma.AgentCardWhereInput = {
+    agentId: agent.id, threadId: input.threadId, channelId: channel.id, organizationId: channel.organizationId,
+    message: { threadId: input.threadId, deletedAt: null, basisScopes: { none: {} },
+      OR: [{ rootMessageId: null }, { rootMessage: { deletedAt: null } }] },
+    OR: [{ respondentUserIds: { isEmpty: true } }, { respondentUserIds: { has: input.userId } }],
+    AND: [{ OR: waitStates }],
+  }
+  const card = await prisma.agentCard.findFirst({
+    where: { AND: [scope, { status: 'open', OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }] },
+    orderBy: { createdAt: 'desc' },
+    select: { id: true, channelId: true, threadId: true, organizationId: true, messageId: true,
+      waitRunId: true, waitRun: { select: { status: true } }, expiresAt: true, resumeState: true,
+      browserLogin: true, executorAccessChangeId: true, executorWorkspacePromotionId: true, spec: true },
+  })
+  if (!card?.waitRunId) return null
   const spec = AgentCardSpecSchema.safeParse(card.spec)
   if (!spec.success) return null
-  const status = wordsCanAnswer(card, spec.data) ? 'resolved' : 'cancelled'
+  const waitingForPark = card.waitRun?.status === 'running'
+  const reader = waitingForPark ? undefined : await prepareNarrativeReader(prisma, { id: card.waitRunId },
+    { actor: input.actorContext, admission: input.humanAuthority })
+  const status: ChatAnsweredCard['status'] = wordsCanAnswer(card, spec.data) ? 'resolved' : 'cancelled'
+  // Recheck the observed audience even if the worker parks before the send claims the card.
+  return { card, scope: waitingForPark ? { ...scope, channel: room } : scope, reader, waitingForPark, status }
+}
 
+/** Store the person's own message as the answer under the same one-use claim as a button press. */
+export const answerWaitingCardInChat = async (
+  tx: Prisma.TransactionClient, prepared: Awaited<ReturnType<typeof prepareWaitingCardChatAnswer>>,
+  messageId: string, userId: string,
+): Promise<ChatAnsweredCard | null> => {
+  if (!prepared || await findTicketWorkThread(tx, prepared.card.threadId)) return null
+  const { card, scope, status, reader, waitingForPark } = prepared
   // A claim that wins and then cannot resume its run — the run moved on, its
   // checkpoint was taken — is undone on its own, and the message pends as it
   // would have anyway. Only the resume core's own refusals are caught.
   await tx.$executeRaw(Prisma.sql`SAVEPOINT agent_card_chat_answer`)
   try {
     const claimed = await claimOpenAgentCard(tx, card, {
-      resolvedAt: now,
-      resolvedByUserId: input.userId,
-      responseMessageId: input.messageId,
+      resolvedAt: new Date(),
+      resolvedByUserId: userId,
+      responseMessageId: messageId,
       status,
-    })
-    if (claimed && (await resumeRunWaitingOnCard(tx, card, input.userId, input.reader)) === null) {
+    }, { ...scope, waitRunId: card.waitRunId })
+    if (claimed && !waitingForPark && (await resumeRunWaitingOnCard(tx, card, userId, reader)) === null) {
       throw new ResumeRollback('invalid_resume_state')
     }
     await tx.$executeRaw(Prisma.sql`RELEASE SAVEPOINT agent_card_chat_answer`)
@@ -138,6 +134,7 @@ export const answerWaitingCardInChat = async (
   } catch (error) {
     if (!(error instanceof ResumeRollback)) throw error
     await tx.$executeRaw(Prisma.sql`ROLLBACK TO SAVEPOINT agent_card_chat_answer`)
+    await tx.$executeRaw(Prisma.sql`RELEASE SAVEPOINT agent_card_chat_answer`)
     return null
   }
 }

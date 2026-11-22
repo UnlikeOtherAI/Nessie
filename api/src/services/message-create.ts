@@ -1,10 +1,9 @@
-import { prepareNarrativeReader } from '@nessie/worker/checkpoint-admission'
+import { reconcileParkedCardBestEffort } from '@nessie/worker/parked-card'
 import { resolveHumanMessageMentions } from './message-human-mentions.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
-  isOneOnOneAgentRoom,
   createMentionUserAlerts,
   followReplyThread,
   notificationPreview,
@@ -36,7 +35,7 @@ import {
   replayMessageWithPendingAgentInvites,
   resolveAgentMentionsForSend,
 } from './message-agent-mentions.js'
-import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
+import { answerWaitingCardInChat, prepareWaitingCardChatAnswer, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
 import { replayMessageByClientKey, isDuplicateClientKey } from './message-replay.js'
@@ -392,11 +391,7 @@ export const createThreadMessage = async (
     broadcastMessage = txResult.broadcast
     replyRoot = { rootMessageId, metadata: txResult.metadata }
   } else {
-    const room = { ...thread.channel, memberCount: thread.channel.members.length }
-    const reader = isOneOnOneAgentRoom(room, resolvedChannelAgents)
-      ? await prepareNarrativeReader(prisma, { threadId: input.threadId, agentId: resolvedChannelAgents[0]!.id,
-        status: 'waiting_input' }, { actor: input.actorContext })
-      : undefined
+    const candidate = await prepareWaitingCardChatAnswer(prisma, input, thread.channel, resolvedChannelAgents)
     // Top-level posts atomically establish a follow and durable mention alerts.
     const txResult = await prisma.$transaction(async (tx) => {
       const channelPolicy = await prepareChannelMessageInsert(tx, {
@@ -471,10 +466,7 @@ export const createThreadMessage = async (
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })
-      const answered = await answerWaitingCardInChat(tx, {
-        channel: thread.channel, channelAgents: resolvedChannelAgents, reader,
-        messageId: created.id, threadId: input.threadId, userId: input.userId,
-      })
+      const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered) })
       return {
@@ -511,6 +503,11 @@ export const createThreadMessage = async (
     alertedUserIds = txResult.alertedUserIds
     conversationTitle = txResult.conversationTitle
     answeredCard = txResult.answered ?? undefined
+    // Parking can commit between the initial card read and the message claim. Both sides
+    // reconcile the same durable answer so whichever commits last can wake the run.
+    if (answeredCard && candidate?.waitingForPark) {
+      await reconcileParkedCardBestEffort(prisma, answeredCard.id, input.humanAuthority)
+    }
   }
 
   const pendingAgentInvites = ticketReference || input.directTextRecipientId

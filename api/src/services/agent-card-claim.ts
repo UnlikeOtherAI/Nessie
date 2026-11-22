@@ -20,12 +20,14 @@ export const claimOpenAgentCard = async (
   tx: Prisma.TransactionClient,
   card: { expiresAt: Date | null; id: string; mailCompose?: unknown },
   data: Prisma.AgentCardUncheckedUpdateManyInput,
+  scope?: Prisma.AgentCardWhereInput,
 ): Promise<boolean> => {
   const claimed = await tx.agentCard.updateMany({
     data,
     where: {
       id: card.id,
       status: 'open',
+      ...(scope ? { AND: [scope] } : {}),
       ...(card.mailCompose ? { resolvedActionKey: null } : {}),
       ...(card.expiresAt ? { expiresAt: { gt: new Date() } } : {}),
     },
