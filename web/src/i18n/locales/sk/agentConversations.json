@@ -37,6 +37,16 @@
       "Keď vás agent označí <strong>@</strong> alebo zverejní kartu, ktorá vás menuje ako toho, kto má odpovedať, dostanete záznam vo svojom zvončeku a rovnaké upozornenie na svoje zariadenia, ako keď vás označí človek. <strong>Nastavenia › Upozornenia › Zmienky</strong> zapína alebo vypína upozornenie na zariadeniach. Zastaví ho aj stlmenie kanála; záznam vo zvončeku zostane."
     ]
   },
+  "mentionTeammate": {
+    "title": "Spomeňte kolegu, ktorý nie je členom kanála",
+    "intro": "V príspevku do kanála alebo v odpovedi vo vlákne napíšte @, vyberte kolegu a stlačte Odoslať. Ak nie je členom kanála, Nessie zobrazí kartu, ktorú vidíte iba vy. Platí to aj vo verejnom kanáli. Každá možnosť zverejní pôvodnú správu tam, kde ste ju napísali.",
+    "choices": [
+      "<strong>Zverejniť a poslať priamu správu</strong> pošle kolegovi aj jednu kópiu zadaného textu v súkromnom chate. Súbory ani história kanála sa neposielajú a kolega sa nestane členom.",
+      "<strong>Pridať do kanála a zverejniť</strong> pridá kolegu medzi členov, ak na to máte oprávnenie. Potom si môže prečítať kanál a vidieť vašu zmienku.",
+      "<strong>Zverejniť iba v kanáli</strong> ponechá kolegu mimo kanála. Nedostane priamu správu ani oznámenie o zmienke."
+    ],
+    "cancel": "Ak chcete pokračovať v písaní, pred výberom kartu zavrite, stlačte Escape alebo sa vráťte späť. Koncept aj prílohy sa zachovajú."
+  },
   "webhooks": {
     "title": "Posielanie upozornení z iných nástrojov",
     "intro": "Dajte nástroju, napríklad vášmu monitoringu, build serveru alebo skriptu, vlastnú adresu v kanáli. Všetko, čo na ňu pošle, sa v kanáli zobrazí ako správa pod menom, ktoré ste zvolili.",

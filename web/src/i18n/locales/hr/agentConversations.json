@@ -37,6 +37,16 @@
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobivate stavku u svom zvonu i istu obavijest na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavijesti › Spominjanja</strong> uključuje ili isključuje obavijest na uređajima. Zaustavlja je i utišavanje kanala; stavka u zvonu ostaje."
     ]
   },
+  "mentionTeammate": {
+    "title": "Spomenite osobu iz tima koja nije član kanala",
+    "intro": "U objavi na kanalu ili odgovoru u niti upišite @, odaberite osobu i pritisnite Pošalji. Ako nije član kanala, Nessie prikazuje karticu samo vama, čak i na javnom kanalu. Svakim se izborom izvorna poruka objavljuje ondje gdje ste je napisali.",
+    "choices": [
+      "<strong>Objavi i pošalji izravnu poruku</strong> šalje osobi i jednu kopiju upisanog teksta u razgovoru udvoje. Osoba ostaje izvan kanala, a datoteke i povijest kanala ne šalju se.",
+      "<strong>Dodaj na kanal i objavi</strong> dodaje osobu među članove ako imate dopuštenje. Tada može čitati kanal i vidjeti da ste je spomenuli.",
+      "<strong>Objavi samo na kanalu</strong> ostavlja osobu izvan kanala. Ne prima izravnu poruku ni obavijest o spominjanju."
+    ],
+    "cancel": "Za nastavak pisanja zatvorite karticu, pritisnite Escape ili se vratite prije odabira. Skica i privitci ostaju sačuvani."
+  },
   "webhooks": {
     "title": "Slanje upozorenja iz drugih alata",
     "intro": "Dajte alatu, primjerice svom nadzoru, build poslužitelju ili skripti, vlastitu adresu u kanalu. Sve što on pošalje na nju pojavljuje se u kanalu kao poruka pod imenom koje ste odabrali.",

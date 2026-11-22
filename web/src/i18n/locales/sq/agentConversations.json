@@ -37,6 +37,16 @@
       "Kur një agjent ju përmend me <strong>@</strong>, ose poston një kartelë që ju cakton juve për t’u përgjigjur, merrni një hyrje në zilen tuaj dhe të njëjtin njoftim në pajisjet tuaja si kur ju përmend një person. <strong>Cilësimet › Njoftimet › Përmendjet</strong> e ndez ose e fik njoftimin në pajisje. Edhe heshtja e kanalit e ndalon; hyrja në zilen tuaj mbetet."
     ]
   },
+  "mentionTeammate": {
+    "title": "Përmendni një koleg që nuk është anëtar i kanalit",
+    "intro": "Në një postim të kanalit ose në një përgjigje brenda një vargu, shkruani @, zgjidhni kolegun dhe shtypni Dërgo. Nëse nuk është anëtar i kanalit, Nessie shfaq një kartelë që e shihni vetëm ju, edhe në një kanal publik. Çdo zgjedhje publikon mesazhin fillestar aty ku e keni shkruar.",
+    "choices": [
+      "<strong>Publiko dhe dërgo një mesazh të drejtpërdrejtë</strong> i dërgon kolegut edhe një kopje të tekstit që keni shkruar në një bisedë private. Ai mbetet jashtë kanalit dhe nuk i dërgohen skedarë apo historiku i kanalit.",
+      "<strong>Shto në kanal dhe publiko</strong> e shton kolegun si anëtar nëse keni leje. Kështu ai mund ta lexojë kanalin dhe të shohë përmendjen.",
+      "<strong>Publiko vetëm në kanal</strong> e lë kolegun jashtë kanalit. Nuk merr mesazh të drejtpërdrejtë apo njoftim për përmendjen."
+    ],
+    "cancel": "Për të vazhduar shkrimin, mbyllni kartelën, shtypni Escape ose kthehuni pas përpara se të zgjidhni. Drafti dhe bashkëngjitjet ruhen."
+  },
   "webhooks": {
     "title": "Dërgoni sinjalizime nga mjete të tjera",
     "intro": "Jepini një mjeti, si sistemi juaj i monitorimit, një server ndërtimi ose një skript, adresën e vet në një kanal. Çdo gjë që dërgon atje shfaqet në kanal si mesazh me emrin që keni zgjedhur.",

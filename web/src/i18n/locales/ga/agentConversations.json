@@ -37,6 +37,16 @@
       "Nuair a luann gníomhaire thú le <strong>@</strong>, nó nuair a phostálann sé cárta a ainmníonn thú chun freagra a thabhairt, faigheann tú iontráil i do chloigín agus an fógra céanna ar do ghléasanna is a fhaigheann tú nuair a luann duine thú. Casann <strong>Socruithe › Fógraí › Luanna</strong> an fógra ar na gléasanna air nó as. Stopann balbhú an chainéil é freisin; fanann an iontráil i do chloigín."
     ]
   },
+  "mentionTeammate": {
+    "title": "Luaigh duine den fhoireann nach ball den chainéal é",
+    "intro": "Clóscríobh @ i bpostáil sa chainéal nó i bhfreagra i snáithe, roghnaigh an duine agus brúigh Seol. Mura bhfuil an duine ina bhall den chainéal, taispeánann Nessie cárta duitse amháin, fiú i gcainéal poiblí. Le gach rogha, foilsítear an teachtaireacht bhunaidh san áit ar scríobh tú í.",
+    "choices": [
+      "Seolann <strong>Foilsigh agus seol teachtaireacht dhíreach</strong> cóip amháin den téacs a chlóscríobh tú chuig an duine i gcomhrá príobháideach freisin. Fanann an duine lasmuigh den chainéal agus ní sheoltar comhaid ná stair an chainéil.",
+      "Cuireann <strong>Cuir leis an gcainéal agus foilsigh</strong> an duine leis an gcainéal mar bhall má tá cead agat. Is féidir leis an duine an cainéal agus an tagairt a léamh ansin.",
+      "Fágann <strong>Foilsigh sa chainéal amháin</strong> an duine lasmuigh den chainéal. Ní fhaigheann an duine teachtaireacht dhíreach ná fógra faoin tagairt."
+    ],
+    "cancel": "Chun leanúint den scríobh, dún an cárta, brúigh Escape nó téigh ar ais sula roghnaíonn tú. Coinnítear do dhréacht agus do cheangaltáin."
+  },
   "webhooks": {
     "title": "Seol foláirimh ó uirlisí eile",
     "intro": "Tabhair a seoladh féin i gcainéal d’uirlis, mar shampla do chóras monatóireachta, freastalaí tógála nó script. Taispeántar gach rud a sheolann sí ann sa chainéal mar theachtaireacht faoin ainm a roghnaigh tú.",

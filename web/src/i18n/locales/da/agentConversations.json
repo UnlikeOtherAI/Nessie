@@ -37,6 +37,16 @@
       "Når en agent nævner dig med <strong>@</strong> eller sender et kort, der udpeger dig til at svare, får du et punkt i din klokke og den samme notifikation på dine enheder, som når en person nævner dig. <strong>Indstillinger › Notifikationer › Omtaler</strong> slår notifikationen på dine enheder til eller fra. Den stopper også, hvis du slår lyden fra for kanalen; punktet i din klokke bliver stående."
     ]
   },
+  "mentionTeammate": {
+    "title": "Nævn en kollega, der ikke er medlem af kanalen",
+    "intro": "Skriv @ i et kanalopslag eller et svar i en tråd, vælg personen, og tryk på Send. Hvis personen ikke er medlem, viser Nessie et kort, som kun du kan se, også i offentlige kanaler. Uanset dit valg bliver beskeden slået op dér, hvor du skrev den.",
+    "choices": [
+      "<strong>Slå op og send en direkte besked</strong> sender også personen én kopi af den tekst, du skrev, i en privat samtale. Personen bliver ikke medlem, og filer og kanalhistorik følger ikke med.",
+      "<strong>Føj til kanalen og slå op</strong> tilføjer personen som medlem, hvis du har tilladelse. Så kan personen læse kanalen og se din omtale.",
+      "<strong>Slå kun op i kanalen</strong> lader personen stå uden for kanalen. Personen får ingen direkte besked eller notifikation om omtalen."
+    ],
+    "cancel": "Luk kortet, tryk på Escape, eller gå tilbage inden valget, hvis du vil skrive videre. Kladden og de vedhæftede filer bliver bevaret."
+  },
   "webhooks": {
     "title": "Send advarsler fra andre værktøjer",
     "intro": "Giv et værktøj, f.eks. din overvågning, en build-server eller et script, sin egen adresse i en kanal. Alt, hvad det sender dertil, vises i kanalen som en besked under det navn, du har valgt.",

@@ -37,6 +37,16 @@
       "Når en agent nevner deg med <strong>@</strong>, eller legger ut et kort som peker ut deg til å svare, får du en oppføring i varselklokken din og det samme varselet på enhetene dine som når en person nevner deg. <strong>Innstillinger › Varsler › Omtaler</strong> slår varselet på enhetene av eller på. Det stopper også når du demper kanalen; oppføringen i varselklokken blir stående."
     ]
   },
+  "mentionTeammate": {
+    "title": "Nevn en kollega som ikke er medlem av kanalen",
+    "intro": "Skriv @ i et kanalinnlegg eller et svar i en tråd, velg personen og trykk Send. Hvis personen ikke er medlem av kanalen, viser Nessie et kort som bare du kan se, også i en offentlig kanal. Alle valgene publiserer den opprinnelige meldingen der du skrev den.",
+    "choices": [
+      "<strong>Publiser og send en direktemelding</strong> sender også én kopi av teksten du skrev til personen i en privat samtale. Personen blir ikke medlem, og filer og kanalhistorikk følger ikke med.",
+      "<strong>Legg til i kanalen og publiser</strong> legger til personen som medlem hvis du har tillatelse. Da kan personen lese kanalen og se omtalen din.",
+      "<strong>Publiser bare i kanalen</strong> lar personen stå utenfor kanalen. Personen får ingen direktemelding eller varsel om omtalen."
+    ],
+    "cancel": "Lukk kortet, trykk på Escape eller gå tilbake før du velger hvis du vil fortsette å skrive. Utkast og vedlegg blir beholdt."
+  },
   "webhooks": {
     "title": "Send varsler fra andre verktøy",
     "intro": "Gi et verktøy, for eksempel overvåkingen din, en byggeserver eller et skript, sin egen adresse i en kanal. Alt det sender dit, vises i kanalen som en melding under navnet du valgte.",

@@ -37,6 +37,16 @@
       "Quando un agente ti menziona con <strong>@</strong>, o pubblica una scheda che indica te per la risposta, ricevi una voce nella tua campanella e la stessa notifica sui tuoi dispositivi di quando ti menziona una persona. <strong>Impostazioni › Notifiche › Menzioni</strong> attiva o disattiva la notifica sui dispositivi. Anche silenziare il canale la ferma; la voce nella campanella resta."
     ]
   },
+  "mentionTeammate": {
+    "title": "Menzionare una persona del team che non fa parte del canale",
+    "intro": "In un messaggio del canale o in una risposta nel thread, digita @, seleziona la persona e premi Invia. Se non fa parte del canale, Nessie mostra una scheda visibile solo a te, anche nei canali pubblici. Tutte le opzioni pubblicano il messaggio originale dove lo hai scritto.",
+    "choices": [
+      "<strong>Pubblica e invia un messaggio diretto</strong> invia alla persona anche una copia del testo digitato, in una chat individuale. La persona resta fuori dal canale e il messaggio diretto non comprende file o cronologia del canale.",
+      "<strong>Aggiungi al canale e pubblica</strong> aggiunge la persona come membro se hai l’autorizzazione. Potrà leggere il canale e vedere la menzione.",
+      "<strong>Pubblica solo nel canale</strong> lascia la persona fuori dal canale. Non riceverà né un messaggio diretto né una notifica della menzione."
+    ],
+    "cancel": "Per continuare a scrivere, chiudi la scheda, premi Esc o torna indietro prima di scegliere. La bozza e gli allegati rimangono disponibili."
+  },
   "webhooks": {
     "title": "Inviare avvisi da altri strumenti",
     "intro": "Assegna a uno strumento, come il tuo sistema di monitoraggio, un server di build o uno script, un indirizzo tutto suo in un canale. Tutto ciò che invia lì compare nel canale come messaggio con il nome che hai scelto.",

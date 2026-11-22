@@ -37,6 +37,16 @@
       "Lorsqu’un agent vous mentionne avec <strong>@</strong>, ou publie une carte qui vous désigne pour répondre, vous recevez une entrée dans votre cloche et la même notification sur vos appareils que lorsqu’une personne vous mentionne. <strong>Paramètres › Notifications › Mentions</strong> active ou désactive la notification sur les appareils. Mettre le canal en sourdine l’arrête aussi ; l’entrée dans votre cloche reste."
     ]
   },
+  "mentionTeammate": {
+    "title": "Mentionner une personne de l’équipe qui n’a pas rejoint le canal",
+    "intro": "Dans un message du canal ou une réponse dans un fil, tapez @, sélectionnez la personne et appuyez sur Envoyer. Si elle n’est pas membre du canal, Nessie affiche une carte que vous seul voyez, même dans un canal public. Quel que soit votre choix, le message d’origine est publié là où vous l’avez écrit.",
+    "choices": [
+      "<strong>Publier et envoyer un message privé</strong> envoie aussi à la personne une copie du texte que vous avez saisi, dans une conversation individuelle. Elle ne rejoint pas le canal et le message direct ne contient ni fichiers ni historique du canal.",
+      "<strong>Ajouter au canal et publier</strong> ajoute la personne aux membres si vous en avez le droit. Elle peut alors lire le canal et voir votre mention.",
+      "<strong>Publier uniquement dans le canal</strong> laisse la personne en dehors du canal. Elle ne reçoit ni message direct ni notification de mention."
+    ],
+    "cancel": "Pour poursuivre la rédaction, fermez la carte, appuyez sur Échap ou revenez en arrière avant de choisir. Votre brouillon et vos pièces jointes sont conservés."
+  },
   "webhooks": {
     "title": "Envoyer des alertes depuis d’autres outils",
     "intro": "Donnez à un outil, comme votre supervision, un serveur de build ou un script, sa propre adresse dans un canal. Tout ce qu’il y envoie apparaît dans le canal sous forme de message, sous le nom que vous avez choisi.",

@@ -37,6 +37,16 @@
       "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
     ]
   },
+  "mentionTeammate": {
+    "title": "Maini tiimikaaslast, kes pole kanaliga liitunud",
+    "intro": "Kirjuta kanalipostitusse või lõime vastusesse @, vali tiimikaaslane ja vajuta saatmisnuppu. Kui ta pole kanali liige, näitab Nessie ainult sulle kaarti. See kehtib ka avalikes kanalites. Iga valik postitab algse sõnumi sinna, kuhu selle kirjutasid.",
+    "choices": [
+      "<strong>Postita ja saada otsesõnum</strong> saadab inimesele ka ühe koopia sinu kirjutatud tekstist eravestluses. Ta jääb kanalist välja ning faile ja kanali ajalugu kaasa ei saadeta.",
+      "<strong>Lisa kanalisse ja postita</strong> lisab inimese liikmeks, kui sul on selleks õigus. Seejärel saab ta kanalit lugeda ja mainimist näha.",
+      "<strong>Postita ainult kanalisse</strong> jätab inimese kanalist välja. Talle ei saadeta otsesõnumit ega mainimisteadet."
+    ],
+    "cancel": "Kirjutamise jätkamiseks sulge kaart, vajuta Escape või mine enne valimist tagasi. Mustand ja manused jäävad alles."
+  },
   "webhooks": {
     "title": "Teavituste saatmine teistest tööriistadest",
     "intro": "Anna tööriistale, näiteks oma jälgimissüsteemile, build-serverile või skriptile, kanalis oma aadress. Kõik, mis see sinna saadab, ilmub kanalisse sõnumina sinu valitud nime all.",

@@ -37,6 +37,16 @@
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
   },
+  "mentionTeammate": {
+    "title": "Ein Teammitglied erwähnen, das dem Kanal noch nicht beigetreten ist",
+    "intro": "Tippen Sie in einem Kanalbeitrag oder einer Thread-Antwort @, wählen Sie die Person aus und drücken Sie auf Senden. Ist sie kein Kanalmitglied, zeigt Nessie eine Karte, die nur Sie sehen, auch in einem öffentlichen Kanal. Bei jeder Auswahl erscheint Ihre ursprüngliche Nachricht dort, wo Sie sie verfasst haben.",
+    "choices": [
+      "<strong>Hier posten und Direktnachricht senden</strong> schickt der Person zusätzlich eine Kopie Ihres eingegebenen Textes im Einzelchat. Dateien und Kanalverlauf werden nicht mitgeschickt. Die Person wird kein Kanalmitglied.",
+      "<strong>Zum Kanal hinzufügen und posten</strong> nimmt die Person in den Kanal auf, sofern Sie dazu berechtigt sind. Sie kann den Kanal und Ihre Erwähnung lesen.",
+      "<strong>Nur im Kanal posten</strong> lässt die Mitgliedschaft unverändert. Die Person erhält weder eine Direktnachricht noch eine Benachrichtigung über die Erwähnung."
+    ],
+    "cancel": "Um weiterzuschreiben, schließen Sie die Karte vor der Auswahl, drücken Sie Escape oder gehen Sie zurück. Ihr Entwurf und die Anhänge bleiben erhalten."
+  },
   "webhooks": {
     "title": "Benachrichtigungen aus anderen Tools senden",
     "intro": "Geben Sie einem Tool, etwa Ihrem Monitoring, einem Build-Server oder einem Skript, eine eigene Adresse in einem Kanal. Alles, was es dorthin sendet, erscheint im Kanal als Nachricht unter dem Namen, den Sie gewählt haben.",

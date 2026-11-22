@@ -37,6 +37,16 @@
       "När en agent nämner dig med <strong>@</strong>, eller publicerar ett kort som pekar ut dig att svara, får du en post i din klocka och samma avisering på dina enheter som när en person nämner dig. <strong>Inställningar › Aviseringar › Omnämnanden</strong> slår på eller av aviseringen på enheterna. Den stoppas också om du tystar kanalen; posten i din klocka finns kvar."
     ]
   },
+  "mentionTeammate": {
+    "title": "Nämn en kollega som inte har gått med i kanalen",
+    "intro": "Skriv @ i ett kanalinlägg eller ett svar i en tråd, välj personen och tryck på Skicka. Om personen inte är medlem visar Nessie ett kort som bara du kan se, även i en offentlig kanal. Oavsett vad du väljer publiceras ditt ursprungliga meddelande där du skrev det.",
+    "choices": [
+      "<strong>Publicera och skicka ett direktmeddelande</strong> skickar också en kopia av texten du skrev till personen i en enskild chatt. Personen går inte med i kanalen och varken filer eller kanalhistorik följer med.",
+      "<strong>Lägg till i kanalen och publicera</strong> lägger till personen som medlem om du har behörighet. Då kan personen läsa kanalen och se ditt omnämnande.",
+      "<strong>Publicera endast i kanalen</strong> låter personen stå utanför kanalen. Personen får inget direktmeddelande eller meddelande om omnämnandet."
+    ],
+    "cancel": "Stäng kortet, tryck på Escape eller gå tillbaka innan du väljer om du vill fortsätta skriva. Utkastet och bilagorna finns kvar."
+  },
   "webhooks": {
     "title": "Skicka aviseringar från andra verktyg",
     "intro": "Ge ett verktyg, till exempel din övervakning, en byggserver eller ett skript, en egen adress i en kanal. Allt det skickar dit visas i kanalen som ett meddelande under namnet du valde.",
