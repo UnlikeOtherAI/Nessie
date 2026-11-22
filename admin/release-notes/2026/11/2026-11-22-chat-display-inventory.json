@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Mapped the content Nessie can display in chat",
+  "changes": [
+    "Added an engineering catalogue of chat cards, messages and controls, with proposed A2UI mappings and ideas for fewer model calls. The app behaves as before."
+  ]
+}
