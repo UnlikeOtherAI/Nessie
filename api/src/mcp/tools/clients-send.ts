@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { CommsEmailStartInputSchema, SmsConversationStartInputSchema } from '@nessie/schemas'
+import { EMAIL_SEND_MEDIA_GUIDANCE } from '@nessie/runtime'
+import {
+  COMMS_REPLY_ATTACHMENT_LIMIT, CommsEmailStartInputSchema, CommsReplyInputSchema, SmsConversationStartInputSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
 import { listClientsChannels } from '../../services/comms/channels.js'
@@ -11,6 +14,7 @@ import { emitAuditEvent } from '../../services/audit.js'
 import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { admitClientsPerson } from './clients-person.js'
 
 /**
  * Messaging a customer, as the person — a reply on any channel, a first email
@@ -23,8 +27,7 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
  * exactly what the person's Send needs: the conversation assigned to them,
  * a responder grant on the channel, the reply to the customer's latest
  * message, the revisions they read. A program is never Meta's human agent
- * (`McpClientsRuntime`). Files are not sent from here: a reply's attachments
- * are a person's own uploads.
+ * (`McpClientsRuntime`). Attachments go through the person's own file checks.
  *
  * Each send is also audited under the program's credential, because the
  * message itself is authored as the person.
@@ -72,7 +75,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
     description:
       'Draft an email reply with Nessie’s model, from the conversation’s history and an optional starting '
       + 'text. Nothing is sent: pass the draft to nessie_clients_reply_send, after showing it to the person. '
-      + 'Email streams only.',
+      + 'Email streams only.' + EMAIL_SEND_MEDIA_GUIDANCE,
     effect: 'write',
     inputSchema: {
       body: z.string().max(100_000).optional().describe('Words to start from.'),
@@ -107,10 +110,14 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       'Send a reply to a customer, as this account, on the conversation’s stream — email, SMS, Facebook, '
       + 'Instagram or website chat. It answers the stream’s latest customer message and needs the revisions '
       + 'from nessie_clients_conversation_get; it is refused if the conversation moved on, is not assigned '
-      + 'to this account (claim it first), or the channel cannot send. The customer receives it.',
+      + 'to this account (claim it first), or the channel cannot send. For email and Facebook, pass your own '
+      + 'attachment IDs from nessie_clients_file_upload.'
+      + EMAIL_SEND_MEDIA_GUIDANCE,
     effect: 'write',
+    openWorld: true,
     inputSchema: {
-      body: z.string().trim().min(1).max(100_000),
+      attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).optional(),
+      body: z.string().max(100_000),
       conversationId: z.string().uuid(),
       expectedRevision: z.number().int().positive(),
       expectedSendFenceRevision: z.number().int().positive(),
@@ -124,20 +131,20 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'clients_send')
       const clients = context.clients
       if (!clients) return CLIENTS_UNAVAILABLE
-      const conversationId = input.conversationId as string
+      const { conversationId, ...fields } = input
+      const reply = CommsReplyInputSchema.safeParse({
+        ...fields, idempotencyKey: fields.idempotencyKey ?? randomUUID(),
+      })
+      if (!reply.success) return { code: 'VALIDATION_ERROR', error: reply.error.issues[0]!.message }
+      const admitted = await admitClientsPerson(context, reply.data.body)
+      if ('error' in admitted) return admitted
       const sent = await clientsCall(() => sendHumanCommsReply(
-        { ...clients.send, prisma: context.prisma },
-        context.actorContext,
-        conversationId,
-        {
-          attachmentIds: [],
-          body: input.body as string,
-          expectedRevision: input.expectedRevision as number,
-          expectedSendFenceRevision: input.expectedSendFenceRevision as number,
-          idempotencyKey: (input.idempotencyKey as string | undefined) ?? randomUUID(),
-          inReplyToMessageId: input.inReplyToMessageId as string,
-          streamId: input.streamId as string,
-        },
+        { ...clients.send, prisma: context.prisma, publicAssetUrl: clients.outbox?.publicAssetUrl,
+          uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
+          assuranceResolver: clients.outbox?.uoaAssuranceResolver },
+        admitted.actor,
+        conversationId as string,
+        reply.data,
       ))
       return audited(context, 'reply', sent, { conversationId, streamId: input.streamId })
     },
@@ -145,10 +152,13 @@ export const clientsSendTools = (): McpToolDefinition[] => [
   {
     description:
       'Email a customer first, from one of the team’s email channels (nessie_clients_channel_list), as this '
-      + 'account. It opens a new conversation. The customer receives it.',
+      + 'account. It opens a new conversation. Pass attachment IDs from nessie_clients_file_upload to include files.'
+      + EMAIL_SEND_MEDIA_GUIDANCE,
     effect: 'write',
+    openWorld: true,
     // The inbox's own fields, so a first email is checked exactly as the person's is.
     inputSchema: {
+      attachmentIds: CommsEmailStartInputSchema.shape.attachmentIds,
       body: CommsEmailStartInputSchema.shape.body,
       endpointId: CommsEmailStartInputSchema.shape.endpointId,
       idempotencyKey: IdempotencyKeySchema,
@@ -161,22 +171,24 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'clients_send')
       const clients = context.clients
       if (!clients) return CLIENTS_UNAVAILABLE
+      const email = CommsEmailStartInputSchema.safeParse({
+        ...input, idempotencyKey: input.idempotencyKey ?? randomUUID(),
+      })
+      if (!email.success) return { code: 'VALIDATION_ERROR', error: email.error.issues[0]!.message }
+      const admitted = await admitClientsPerson(context, email.data.body)
+      if ('error' in admitted) return admitted
       const started = await clientsCall(() => startHumanEmailConversation(
         {
           encryptionSecret: clients.send.encryptionSecret,
           fileService: clients.send.fileService,
           prisma: context.prisma,
+          publicAssetUrl: clients.outbox?.publicAssetUrl,
+          sendMailbox: clients.outbox?.sendMailbox,
           threadTokenSecret: clients.send.threadTokenSecret,
+          uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
         },
-        context.actorContext,
-        {
-          attachmentIds: [],
-          body: input.body as string,
-          endpointId: input.endpointId as string,
-          idempotencyKey: (input.idempotencyKey as string | undefined) ?? randomUUID(),
-          subject: input.subject as z.infer<typeof CommsEmailStartInputSchema>['subject'],
-          to: input.to as z.infer<typeof CommsEmailStartInputSchema>['to'],
-        },
+        admitted.actor,
+        email.data,
       ))
       return audited(context, 'email', started, { endpointId: input.endpointId })
     },

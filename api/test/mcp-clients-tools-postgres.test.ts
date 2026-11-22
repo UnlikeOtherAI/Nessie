@@ -215,7 +215,7 @@ test('every message to a customer needs clients_send, and nothing else does', as
     }
   }
   assert.deepEqual(needSend.sort(),
-    ['nessie_clients_email_start', 'nessie_clients_outbox_email_send',
+    ['nessie_clients_email_start', 'nessie_clients_outbox_email_send', 'nessie_clients_outbox_sms_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
       'nessie_clients_reply_send', 'nessie_clients_sms_start'])
 })

@@ -20,6 +20,8 @@ import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
 import { clientsCrmDecisionTools } from './tools/clients-crm-decisions.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
 import { clientsOutboxTools } from './tools/clients-outbox.js'
+import { clientsOutboxReviewTools } from './tools/clients-outbox-review.js'
+import { clientsEmailMediaTools } from './tools/clients-email-media.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
@@ -88,6 +90,8 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsNewsletterTools(),
   ...clientsOutreachTools(),
   ...clientsOutboxTools(),
+  ...clientsOutboxReviewTools(),
+  ...clientsEmailMediaTools(),
   ...clientsTemplateTools(),
   ...clientsServiceTools(),
   ...sitePageTools(),

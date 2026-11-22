@@ -52,7 +52,8 @@ export const documentFileTools = (): McpToolDefinition[] => [
       try {
         bytes = await collectStream(opened.stream)
       } finally { opened.stream.destroy() }
-      return { versionId, filename: opened.attachment.filename, mime: opened.attachment.mime, sizeBytes,
+      return { versionId, attachmentId: opened.attachment.id,
+        filename: opened.attachment.filename, mime: opened.attachment.mime, sizeBytes,
         offset, contentBase64: bytes.toString('base64'),
         nextOffset: offset + bytes.length < sizeBytes ? offset + bytes.length : null }
     },

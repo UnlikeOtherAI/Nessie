@@ -30,6 +30,7 @@ export const registerCustomerCommsReplyRoutes = (
   deps: RouteDeps,
   meta: CommsMetaRuntime | null = null,
   sms: CommsSmsRuntime | null = null,
+  mail?: Pick<Parameters<typeof startHumanEmailConversation>[0], 'sendMailbox'>,
 ): void => {
   const metaReplies = meta
     ? { client: meta.client, humanAgentTag: meta.config.humanAgentTag } : null
@@ -44,6 +45,7 @@ export const registerCustomerCommsReplyRoutes = (
         prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, encryptionSecret: deps.encryptionKeyRing,
         threadTokenSecret: deps.authSecret, fileService: deps.fileService,
         publicAssetUrl: deps.config?.storage?.publicAssetUrl,
+        sendMailbox: mail?.sendMailbox,
       }, actor, input, emailMediaPersonForRequest(actor))))
     } catch (error) {
       if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)

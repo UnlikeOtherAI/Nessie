@@ -153,6 +153,7 @@ export const registerMcpEndpointRoutes = (
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
+        requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,

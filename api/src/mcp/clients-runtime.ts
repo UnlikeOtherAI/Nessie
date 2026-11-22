@@ -3,7 +3,8 @@ import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks } from '../services/email-media.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
+import { FileTooLargeError, PreparedUoaReadExpired, QuotaExceededError, type FileService,
+  type ModelClient } from '@nessie/runtime'
 import {
   CommsMailboxReplyError,
   CommsEndpointAgentError,
@@ -38,6 +39,7 @@ import type { OutreachServices } from '../services/comms/outreach/services.js'
 import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
 import { outboxTrackingSettings } from '../services/comms/outbox-tracking.js'
+import { MessageUploadError } from '../services/message-upload.js'
 import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
 
 /**
@@ -62,7 +64,9 @@ export type McpClientsRuntime = {
   endpointAgents?: CommsEndpointAgentAccess
   whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
-  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory' | 'publicAssetUrl'> & {
+  rateLimiter?: RouteDeps['rateLimiter']
+  outbox?: Pick<OutboxDeps, 'uoaAssuranceResolver' | 'uoaIdentityDirectory' | 'publicAssetUrl' | 'sendMailbox'>
+    & Pick<RouteDeps, 'buildChannelRealtimeScopes' | 'realtimeHub'> & {
     emailDocumentLinks?: Pick<EmailDocumentLinks, 'findActive' | 'describe'>
   }
   send: {
@@ -83,7 +87,8 @@ const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
-    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
+    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null;
+    outboxTransport?: Pick<OutboxDeps, 'sendMailbox'> },
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
@@ -94,8 +99,10 @@ export const createMcpClientsRuntime = (
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
   }),
   modelClient: deps.sharedModelClient ?? null,
-  outbox: { emailDocumentLinks: createMcpEmailDocumentLinks(),
+  rateLimiter: deps.rateLimiter,
+  outbox: { ...input.outboxTransport, emailDocumentLinks: createMcpEmailDocumentLinks(),
     publicAssetUrl: deps.config?.storage?.publicAssetUrl,
+    buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes, realtimeHub: deps.realtimeHub,
     uoaAssuranceResolver: deps.uoaAssuranceResolver, uoaIdentityDirectory: deps.uoaIdentityDirectory },
   outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),
   services: createCommsEndpointServiceAccess(deps),
@@ -140,6 +147,9 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
 type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof MessageUploadError) return { code: error.code, error: error.message }
+  if (error instanceof QuotaExceededError) return { code: 'STORAGE_QUOTA_EXCEEDED', error: error.message }
+  if (error instanceof FileTooLargeError) return { code: 'FILE_TOO_LARGE', error: error.message }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }
