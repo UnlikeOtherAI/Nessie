@@ -11,6 +11,7 @@ import {
   knowledgeExtractRetryJobKey,
   latestKnowledgeExtractJob,
   listNativeLatestPages,
+  ProjectDocumentsUnavailableError,
   replaceKnowledgePageVersionChunks,
   type KnowledgePageRecord,
   ROOT_SHARED_SPACE_CAP,
@@ -460,11 +461,16 @@ export const registerKnowledgeFinderRoutes = (
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
-    const { spaceId, created } = await ensureProjectDocumentsSpace(prisma, {
+    const ensured = await ensureProjectDocumentsSpace(prisma, {
       organizationId: actorContext.tenant.organizationId,
       projectId: params.projectId,
       actorId: actorContext.actor.actorId,
+    }).catch((error: unknown) => {
+      if (error instanceof ProjectDocumentsUnavailableError) return null
+      throw error
     })
+    if (!ensured) return sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+    const { spaceId, created } = ensured
     const space = await provider.getSpace(actorContext.tenant.organizationId, spaceId)
     if (!space) {
       sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')

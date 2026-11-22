@@ -3,6 +3,7 @@ import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 
 import { canWriteSpace, type SpaceViewer } from './access.js'
+import { ProjectDocumentsUnavailableError } from './errors.js'
 import { ensureMyDocsSpace, ensureProjectDocumentsSpace } from './provisioning.js'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from './types.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
@@ -179,16 +180,23 @@ export const buildKnowledgeRoot = async (
   const ensured = await mapInBatches(
     projects.filter((project) => !projectSpaceIdByProjectId.has(project.id)),
     ROOT_PROVISION_BATCH,
-    async (project) => ({
-      projectId: project.id,
-      spaceId: (await ensureProjectDocumentsSpace(prisma, {
-        actorId: input.userId,
-        organizationId: input.organizationId,
-        projectId: project.id,
-      })).spaceId,
-    }),
+    async (project) => {
+      try {
+        const { spaceId } = await ensureProjectDocumentsSpace(prisma, {
+          actorId: input.userId,
+          organizationId: input.organizationId,
+          projectId: project.id,
+        })
+        return { projectId: project.id, spaceId }
+      } catch (error) {
+        if (error instanceof ProjectDocumentsUnavailableError) return null
+        throw error
+      }
+    },
   )
-  for (const entry of ensured) projectSpaceIdByProjectId.set(entry.projectId, entry.spaceId)
+  for (const entry of ensured) {
+    if (entry) projectSpaceIdByProjectId.set(entry.projectId, entry.spaceId)
+  }
 
   const readableById = new Map(sharedPage.data.map((space) => [space.id, space]))
   for (const space of existing) readableById.set(space.id, mapSpace(space))

@@ -115,7 +115,7 @@
       "Pod <strong>Obriši projekat</strong>, izaberite <strong>Obriši projekat</strong>, zatim <strong>Obriši</strong>."
     ],
     "after": [
-      "Brisanje se ne može poništiti. Nessie odbija dok projekat još ima dokumente ili računare podijeljene s njim, i vodi vas do svakog, pa se ništa ne izgubi slučajno. Projekat koji preslikava tim ne može se obrisati. Kad ga samo želite skloniti, umjesto toga ga arhivirajte."
+      "Brisanje se ne može poništiti. Nessie odbija dok projekat još ima dokumente ili računare podijeljene s njim, i vodi vas do svakog, pa se ništa ne izgubi slučajno. Projekat koji preslikava tim ne može se obrisati. Kad ga samo želite skloniti, umjesto toga ga arhivirajte. Nakon što premjestite ili izbrišete preostale dokumente, pokušajte ponovo izbrisati projekt."
     ]
   },
   "words": {

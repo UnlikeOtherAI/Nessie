@@ -115,7 +115,7 @@
       "Sotto <strong>Elimina progetto</strong>, scegli <strong>Elimina progetto</strong>, poi <strong>Elimina</strong>."
     ],
     "after": [
-      "L’eliminazione non può essere annullata. Nessie la rifiuta finché il progetto contiene ancora documenti o ha computer condivisi con esso, e ti collega a ciascuno, così nulla va perso per sbaglio. Un progetto che replica un team non può essere eliminato. Quando vuoi solo toglierlo di mezzo, archivialo invece."
+      "L’eliminazione non può essere annullata. Nessie la rifiuta finché il progetto contiene ancora documenti o ha computer condivisi con esso, e ti collega a ciascuno, così nulla va perso per sbaglio. Un progetto che replica un team non può essere eliminato. Quando vuoi solo toglierlo di mezzo, archivialo invece. Dopo aver spostato o eliminato i documenti rimanenti, prova a eliminare di nuovo il progetto."
     ]
   },
   "words": {

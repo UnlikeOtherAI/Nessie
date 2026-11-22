@@ -12,6 +12,13 @@ export class KnowledgeFileVersionConflictError extends KnowledgeConflictError {
   }
 }
 
+export class ProjectDocumentsUnavailableError extends KnowledgeConflictError {
+  constructor() {
+    super('Project not found')
+    this.name = 'ProjectDocumentsUnavailableError'
+  }
+}
+
 export const isKnowledgeConflictError = (
   error: unknown,
 ): error is KnowledgeConflictError => error instanceof KnowledgeConflictError
