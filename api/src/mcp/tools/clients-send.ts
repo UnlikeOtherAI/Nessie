@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { CommsEmailStartInputSchema, SmsConversationStartInputSchema } from '@nessie/schemas'
+import {
+  CommsEmailStartInputSchema, CommsReplyTranslationSourceSchema, SmsConversationStartInputSchema,
+  type CommsReplyTranslationSource,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
 import { listClientsChannels } from '../../services/comms/channels.js'
@@ -117,6 +120,8 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       idempotencyKey: IdempotencyKeySchema,
       inReplyToMessageId: z.string().uuid().describe('The stream’s `latestCustomerMessageId`.'),
       streamId: z.string().uuid(),
+      translationSource: CommsReplyTranslationSourceSchema.optional()
+        .describe('For a translated reply, pass the original body and the source and target language tags. Use the translated text as body.'),
     },
     title: 'Send a reply to a customer',
     name: 'nessie_clients_reply_send',
@@ -137,6 +142,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
           idempotencyKey: (input.idempotencyKey as string | undefined) ?? randomUUID(),
           inReplyToMessageId: input.inReplyToMessageId as string,
           streamId: input.streamId as string,
+          translationSource: input.translationSource as CommsReplyTranslationSource | undefined,
         },
       ))
       return audited(context, 'reply', sent, { conversationId, streamId: input.streamId })

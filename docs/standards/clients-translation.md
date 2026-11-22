@@ -129,6 +129,29 @@ the model call and again before publication. A visitor never supplies an
 identity or arbitrary text to translate. A disabled policy or failed call
 leaves the authored welcome visible and creates no successful cache entry.
 
+## MCP
+
+Use these tools in the selected Clients team. Language tags use BCP 47, for
+example `en-GB` or `vi`.
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_translation_settings_get` | `clients_read` | Reads the switch, model level and revision. Administrators also see available levels. |
+| `nessie_clients_translation_settings_update` | `clients_write` | Changes the switch and level as a team administrator. Pass the revision as `expectedRevision` and choose an offered level when enabling. |
+| `nessie_clients_language_preferences_get` | `clients_read` | Reads your saved Clients language preferences. Unset fields are omitted and the app uses its defaults. |
+| `nessie_clients_language_preferences_update` | `clients_write` | Patches your `clientsSpokenLanguages`, `clientsTranslationLanguage` and `clientsTranslationMode`. Omitted fields keep their values. |
+| `nessie_clients_conversation_translation_set` | `clients_write` | Sets your conversation override to `inherit`, `translate` or `original`. Pass a target language with `translate`. |
+| `nessie_clients_message_translate` | `clients_write` | Translates a message you can read. A cache miss uses the team's model credits. |
+| `nessie_clients_reply_translate` | `clients_write` | Translates a Markdown reply draft in a conversation you can reply to, using the team's model credits. |
+| `nessie_clients_contact_language_policy_get` | `clients_read` | Reads a visible contact's declared languages, preferred reply language, handling and revision. |
+| `nessie_clients_contact_language_policy_set` | `clients_write` | Replaces the contact policy using its current revision. Requires a manager grant on every channel that reached the contact. |
+| `nessie_clients_reply_send` | `clients_send` | Sends the translated Markdown as `body`. Include the original Markdown as `translationSource.body` with `sourceLanguage` and `targetLanguage` when sending a translation. |
+
+The message and draft tools use the same model level, residency and funding
+admission as Clients. Read the conversation with
+`nessie_clients_conversation_get` to get message IDs and the revisions needed
+to send a reply.
+
 ## Local verification
 
 After applying the migration to an exclusive test database, verify:
