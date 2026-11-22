@@ -14,6 +14,8 @@ import { agentTools } from './tools/agents.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
+import { clientsCrmSuggestionTools } from './tools/clients-crm-suggestions.js'
+import { clientsImportTools } from './tools/clients-imports.js'
 import { clientsCrmTools } from './tools/clients-crm.js'
 import { clientsFollowupTools } from './tools/clients-followups.js'
 import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
@@ -81,6 +83,8 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsSendTools(),
   ...clientsChannelAgentTools(),
   ...clientsContactTools(),
+  ...clientsCrmSuggestionTools(),
+  ...clientsImportTools(),
   ...clientsCrmTools(),
   ...clientsFollowupTools(),
   ...clientsCrmProfileTools(),

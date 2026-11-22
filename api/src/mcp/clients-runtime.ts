@@ -1,3 +1,10 @@
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import { createCustomerImportDeps } from '../services/comms/customer-import/create-deps.js'
+import { CustomerImportError } from '../services/comms/customer-import/errors.js'
+import { readImportSourceApps } from '../services/comms/import-sources/connect.js'
+import { createCrmMessageSuggestionDeps } from '../services/comms/crm-message-suggestion-service.js'
+import { CrmSuggestionDecisionError } from '../services/comms/crm-message-suggestion-decisions.js'
+import { CrmRecordError } from '../services/comms/crm-records/provider.js'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks } from '../services/email-media.js'
@@ -55,6 +62,12 @@ export type McpClientsRuntime = {
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
     Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
+  crmSuggestions?: ReturnType<typeof createCrmMessageSuggestionDeps>
+  imports?: {
+    service: ReturnType<typeof createCustomerImportDeps>
+    apps: ReturnType<typeof readImportSourceApps>
+    secretResolver: ReturnType<typeof createMcpSecretResolver>
+  }
   contacts: ContactServiceDeps
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
@@ -87,6 +100,12 @@ export const createMcpClientsRuntime = (
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
+  crmSuggestions: createCrmMessageSuggestionDeps(deps, input.logger ?? console),
+  imports: {
+    service: createCustomerImportDeps(deps, true),
+    apps: readImportSourceApps(process.env),
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+  },
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
@@ -149,6 +168,8 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
+    || error instanceof CustomerImportError
+    || error instanceof CrmSuggestionDecisionError
     || error instanceof ContactActionError
     || error instanceof NewsletterError
     || error instanceof CommsMailboxReplyError
@@ -167,6 +188,7 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
     || error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
     return { code: 'AUTHORIZATION_UNAVAILABLE', error: 'Account authority must be refreshed. Try again.' }
   }
+  if (error instanceof CrmRecordError) return { code: error.code, error: error.code }
   if (error instanceof CustomerProviderError) return { code: `CRM_${error.code}`, error: error.message }
   throw error
 }

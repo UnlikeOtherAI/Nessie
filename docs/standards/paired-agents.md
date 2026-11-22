@@ -378,6 +378,9 @@ conversation note, claim and update routes and tools share
   Clients product actions and DeepCRM's native MCP under the same selected UOA team. Nessie does not introduce
   a second CRM store or substitute a generic note for typed hours. Photo
   interpretation belongs to the model; see the [photo journey](../testing/clients-mcp-photo.md).
+- Paired clients can review and act on [message CRM suggestions](clients-crm-message-suggestions.md#mcp)
+  and run [Add contacts imports](comms-contact-lists.md#mcp). The person opens
+  the provider address for Mailchimp or LinkedIn sign-in.
 - Which agents work a channel follows the channel page's Agents section and
   the agent's Access tab: `nessie_clients_channel_agents_list` (`clients_read`)
   reads a channel's agents, their roles and instructions;
