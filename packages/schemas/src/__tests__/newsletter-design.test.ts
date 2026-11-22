@@ -55,7 +55,9 @@ const good = (): NewsletterDesign<Words> => defineNewsletterDesign<Words>({
     { type: 'Columns', layout: 'quarters', left: [{ type: 'Stat', value: '12', label: w.stat }],
       middle: [{ type: 'Stat', value: '4', label: w.stat }], middleRight: [{ type: 'Stat', value: '9', label: w.stat }],
       right: [{ type: 'Stat', value: '1', label: w.stat }] },
-    { type: 'Products', items: [{ ...picture('item-1'), alt: w.alt, name: w.product, price: '29', buttonLabel: w.cta }] },
+    { type: 'Products', items: [{
+      ...picture('item-1'), alt: w.alt, name: w.product, price: '29', was: '', text: '', buttonLabel: w.cta, buttonUrl: '',
+    }] },
     { type: 'Social', links: social },
   ],
 })
