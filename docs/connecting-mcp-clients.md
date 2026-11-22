@@ -135,6 +135,13 @@ are named `nessie_<surface>_<verb>`:
   sign in before the agent stages the contacts. See the tools for
   [CRM suggestions](standards/clients-crm-message-suggestions.md#mcp) and
   [contact imports](standards/comms-contact-lists.md#mcp).
+- **Signup and contact forms:** Start with `nessie_newsletter_signup_form_list`
+  or `nessie_contactform_list`. A connected program can create and edit forms,
+  get the embed code or hosted link, and manage signup or submission rows.
+  Resending a signup confirmation needs **Message customers** permission.
+  Enter challenge keys yourself in Clients › Newsletter › Settings.
+  [Signup form tools](standards/newsletter.md#signup-forms-over-mcp) ·
+  [Contact form tools](standards/contact-forms.md#mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

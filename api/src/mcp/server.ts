@@ -14,6 +14,7 @@ import { agentTools } from './tools/agents.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
+import { clientsContactFormAdminTools } from './tools/clients-contact-form-admin.js'
 import { clientsCrmSuggestionTools } from './tools/clients-crm-suggestions.js'
 import { clientsImportTools } from './tools/clients-imports.js'
 import { clientsCrmTools } from './tools/clients-crm.js'
@@ -25,6 +26,7 @@ import { clientsOutboxTools } from './tools/clients-outbox.js'
 import { clientsTranslationTools } from './tools/clients-translation.js'
 import { clientsNewsletterTools } from './tools/clients-newsletter.js'
 import { clientsSendTools } from './tools/clients-send.js'
+import { clientsSignupFormTools } from './tools/clients-signup-forms.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
@@ -88,6 +90,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsContactTools(),
   ...clientsCrmSuggestionTools(),
   ...clientsImportTools(),
+  ...clientsContactFormAdminTools(),
   ...clientsCrmTools(),
   ...clientsFollowupTools(),
   ...clientsCrmProfileTools(),
@@ -97,6 +100,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsOutboxTools(),
   ...clientsTranslationTools(),
   ...clientsTemplateTools(),
+  ...clientsSignupFormTools(),
   ...clientsServiceTools(),
   ...sitePageTools(),
   ...agentTools(),

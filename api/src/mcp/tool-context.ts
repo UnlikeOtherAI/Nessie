@@ -13,7 +13,7 @@ import type {
   FileService,
   PgRealtimeTransport,
 } from '@nessie/runtime'
-import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
+import type { AuthorizedActionContext, NewsletterSignupOrigins, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
 import type { McpAgentsRuntime } from './agents-runtime.js'
 import type { McpClientsRuntime } from './clients-runtime.js'
@@ -67,6 +67,7 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say Clients is unavailable.
    */
   clients?: McpClientsRuntime | null
+  publicFormOrigins?: NewsletterSignupOrigins
   /**
    * What the agent tools are built with (`McpAgentsRuntime`). Optional for
    * partial test contexts; absent, those tools say agents are unavailable.
