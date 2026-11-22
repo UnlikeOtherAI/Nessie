@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredCardInput } from '@nessie/schemas'
 
 /**
  * A new course announced: what a student will be able to do, the modules in
@@ -358,7 +358,7 @@ export default defineNewsletterDesign({
   },
   build: ({ c, picture, social, w }) => {
     // One thing a student will be able to do, as a card: two to a row, one under another on a phone.
-    const outcome = (icon: string, title: string, text: string): NewsletterAuthoredLeafInput => ({
+    const outcome = (icon: string, title: string, text: string): NewsletterAuthoredCardInput => ({
       type: 'Card', background: c.soft, radius: 'md', blocks: [{ type: 'Feature', icon, title, text, layout: 'stacked' }],
     })
     return [
