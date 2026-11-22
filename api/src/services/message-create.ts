@@ -163,16 +163,23 @@ export const createThreadMessage = async (
   // An agent summoned by name comes from the team the sender stands in, whose
   // rooms are the only ones they reach (docs/standards/team-model.md).
   const mentionTeamId = selectedTeamIdOf(input.actorContext?.tenant)
+  const ticketReference = await input.admitTicketReference?.()
+  if (ticketReference && !input.rootMessageId) return { kind: 'invalid_root' }
+  const target = ticketReference?.target
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
     channel: thread.channel,
     content: input.content,
     teamId: mentionTeamId,
     userId: input.userId,
-    agentMentions: input.agentMentions,
+    agentMentions: target ? [target] : input.agentMentions,
   })
   if (resolvedAgentMentions.kind === 'invalid') return { kind: 'invalid_agent_mention' }
-  const { agentMentions, channelAgents: resolvedChannelAgents,
-    mentionedAgentIds } = resolvedAgentMentions
+  const { agentMentions, mentionedAgentIds } = resolvedAgentMentions
+  const resolvedChannelAgents = target ? resolvedAgentMentions.channelAgents.filter(agent =>
+    agent.id === target.agentId && agent.principalUserId === target.principalUserId) : resolvedAgentMentions.channelAgents
+  if (target && resolvedChannelAgents.length !== 1) {
+    return { kind: 'invalid_agent_mention' }
+  }
 
   if (input.admitInvestigation && (resolvedChannelAgents.length === 0 || agentMentions.some(mention =>
     !resolvedChannelAgents.some(agent => agent.id === mention.agentId
@@ -198,6 +205,7 @@ export const createThreadMessage = async (
     mentions: mergedMentions,
     ...authorship,
     ...(investigation ? { investigation } : {}),
+    ...(ticketReference ? { ticketReference: ticketReference.intent } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
       ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
@@ -490,7 +498,7 @@ export const createThreadMessage = async (
     answeredCard = txResult.answered ?? undefined
   }
 
-  const pendingAgentInvites = await findPendingAgentInvites(prisma, {
+  const pendingAgentInvites = ticketReference ? [] : await findPendingAgentInvites(prisma, {
     channel: thread.channel,
     content: input.content,
     teamId: mentionTeamId,

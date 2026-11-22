@@ -28,7 +28,9 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
   const threadId = randomUUID()
   const rows = [record, other]
   const edits: unknown[] = []
-  const messages: Array<{ clientMessageId: string; content: string }> = []
+  type SentMessage = { clientMessageId: string; content: string; rootMessageId: string;
+    ticketReference: { action: string; messageId: string; taskIds: string[] } }
+  const messages: SentMessage[] = []
   const client = {
     get: async (path: string) => {
       if (path === '/api/projects') return []
@@ -36,8 +38,7 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
       const ids = new URL(path, dom.window.location.origin).searchParams.get('ids')!.split(',')
       return rows.filter(row => ids.includes(row.id)).map(row => ({ ...row }))
     },
-    post: async (path: string, body: { priority: string;
-      expectedRevision: string; content: string; clientMessageId: string }) => {
+    post: async (path: string, body: SentMessage & { priority: string; expectedRevision: string }) => {
       if (path === `/api/threads/${threadId}/messages`) {
         messages.push(body)
         if (messages.length === 1) throw new Error('Response lost')
@@ -102,10 +103,14 @@ test('ticket triage retains a stale choice, saves after review, and retries a sh
     await click('Send shortlist')
     await waitFor(() => !!button('Sent'))
     assert.equal(messages.length, 2)
-    assert.equal(messages[0]!.clientMessageId, messages[1]!.clientMessageId)
+    assert.deepEqual(messages[0], messages[1])
+    assert.equal(messages[1]!.rootMessageId, messageId)
+    assert.deepEqual(messages[1]!.ticketReference, { action: 'send', messageId, taskIds: [record.id] })
     assert.equal(messages[1]!.content, `My shortlist: ${record.id}`)
     await click('Explain priority')
     await waitFor(() => messages.length === 3)
+    assert.deepEqual(messages[2]!.ticketReference, { action: 'explain', messageId, taskIds: [other.id] })
+    assert.equal(messages[2]!.rootMessageId, messageId)
     assert.equal(messages[2]!.content, `Why does ticket ${other.id} have this priority?`)
     await render(2, true)
     await waitFor(() => !!container.querySelector('[data-kanban-card]'))

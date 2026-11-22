@@ -1,7 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { WorkerPersonReader } from '../person-displays.js'
 import { investigationNote } from './investigation-note.js'
-import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
+import { readTicketReference, readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
@@ -37,8 +37,11 @@ const emailRequestNote = (metadata: unknown, cardNote?: string | null) => {
     + JSON.stringify(request.data.references)].filter(Boolean).join('\n') } : {}
 }
 
-const authoringRequestNote = (metadata: unknown, noteBefore?: string | null) => {
-  const cardNote = channelWebhookNote(metadata, noteBefore)
+const authoringRequestNote = (metadata: unknown, content: string, noteBefore?: string | null) => {
+  const reference = readTicketReference(metadata)
+  const ticketNote = reference && !reference.taskIds.every(id => content.includes(id))
+    ? `Ticket selection (${reference.action}): ${reference.taskIds.join(', ')}` : null
+  const cardNote = channelWebhookNote(metadata, [noteBefore, ticketNote].filter(Boolean).join('\n'))
   const email = { ...(cardNote ? { cardNote } : {}), ...emailRequestNote(metadata, cardNote) }
   const wireframe = WireframeAuthoringContextSchema.safeParse(
     metadata && typeof metadata === 'object' && 'wireframeContext' in metadata ? metadata.wireframeContext : null,
@@ -311,7 +314,7 @@ export const admitConversationTurns = async (
       authorAgentName: message.agent?.name ?? null,
       threadLabel: threadLabelOf(message),
       ...notes,
-      ...authoringRequestNote(message.metadata, [notes.cardNote, trigger?.id === message.id ? selectedNote?.note : null]
+      ...authoringRequestNote(message.metadata, message.content, [notes.cardNote, trigger?.id === message.id ? selectedNote?.note : null]
         .filter(Boolean).join('\n')),
     }
   })
@@ -494,7 +497,7 @@ export const renderSteeringTurns = async (
     turns.set(message.id, redactMessageContent(toPersonTurn({
       content: message.content, id: message.id, role: 'user', ...notes,
       ...(sink && selectedNote?.source ? { contextSourceReceipts: [sourceReceiptFromSink('investigation:' + message.id, sink)] } : {}),
-      ...authoringRequestNote(message.metadata, [notes.cardNote, selectedNote?.note].filter(Boolean).join('\n')),
+      ...authoringRequestNote(message.metadata, message.content, [notes.cardNote, selectedNote?.note].filter(Boolean).join('\n')),
     }, 'steering_message')))
   }
   return turns

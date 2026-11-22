@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/executor-protocol/messaging'
 
 /**
  * A list of tickets on a message, so an agent's answer about a board can be
@@ -42,6 +43,22 @@ export const TaskListPresentationSchema = z
   })
   .strict()
 export type TaskListPresentation = z.infer<typeof TaskListPresentationSchema>
+
+export const TicketReferenceIntentSchema = z.object({
+  messageId: z.string().uuid(),
+  action: z.enum(['explain', 'compare', 'send']),
+  taskIds: TaskListPresentationSchema.shape.taskIds,
+}).strict().refine(value => value.action === 'send'
+  || (value.action === 'explain' ? value.taskIds.length === 1 : value.taskIds.length >= 2),
+  'Select one ticket to explain or at least two to compare')
+export type TicketReferenceIntent = z.infer<typeof TicketReferenceIntentSchema>
+
+export const readTicketReference = (metadata: unknown): TicketReferenceIntent | undefined => {
+  if (!metadata || typeof metadata !== 'object' || !('ticketReference' in metadata)
+    || !('authorship' in metadata) || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP) return undefined
+  const parsed = TicketReferenceIntentSchema.safeParse(metadata.ticketReference)
+  return parsed.success ? parsed.data : undefined
+}
 
 export const TaskListPresentationMessageMetadataSchema = z
   .object({ taskListPresentation: TaskListPresentationSchema })

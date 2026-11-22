@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { setTicketPriority, triageWritableTasksWhere } from '../src/task-triage.js'
+import { setTicketPriority, TICKET_PRIORITY_NOTIFY_TOPIC, triageWritableTasksWhere } from '../src/task-triage.js'
 import { seedTaskActivity } from './task-activity-db-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -27,7 +27,8 @@ databaseTest('a priority edit rechecks its viewer and revision, emits once, and 
     assert.equal(await write('urgent', initial, { ...viewer, userId: seed.outsiderId }), 'forbidden')
     assert.equal(await write('urgent', initial, { ...viewer, teamId: randomUUID(), isOrganizationAdmin: true }), 'forbidden')
 
-    const outcomes = await Promise.all([write('urgent'), write('low')])
+    const secondViewer = { ...viewer, userId: seed.secondMemberId }
+    const outcomes = await Promise.all([write('urgent'), write('low', initial, secondViewer)])
     assert.equal(outcomes.filter(result => result === 'stale').length, 1)
     assert.equal(outcomes.filter(result => typeof result === 'object').length, 1)
     const accepted = await read(initial.id)
@@ -45,6 +46,8 @@ databaseTest('a priority edit rechecks its viewer and revision, emits once, and 
     assert.equal(await write('urgent', beforeRevocation), 'forbidden')
     assert.equal(await db.taskEvent.count({ where: events }), 2)
   } finally {
+    await db.queueJob.deleteMany({ where: { topic: TICKET_PRIORITY_NOTIFY_TOPIC,
+      payload: { path: ['taskId'], equals: seed.nativeTaskId } } })
     await seed.cleanup()
     await db.$disconnect()
   }

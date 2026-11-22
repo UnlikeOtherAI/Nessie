@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSendMessage } from '../../../facades/messages/hooks'
-import { readListedTasks, type TaskRecord } from '../../../facades/tasks/hooks'
+import { ApiClientError } from '@nessie/client-core'
+import { CHAT_MESSAGE_MAX_CHARS, type TicketReferenceIntent } from '@nessie/schemas'
+import type { TaskRecord } from '../../../facades/tasks/hooks'
 import { sha256Hex } from '../../../lib/sha256-hex'
-import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
-import { isCurrentTeamContent } from '../../../lib/team-content-context'
 
-type Action = 'explain' | 'compare' | 'send'
+type Action = TicketReferenceIntent['action']
 export type TicketMessagePlace = {
   messageId?: string
   rootMessageId?: string
@@ -21,7 +21,6 @@ export const TicketReferenceAction = ({ action, tasks, place, refresh }: {
   action: Action; tasks: TaskRecord[]; place: TicketMessagePlace; refresh: () => void
 }) => {
   const { t } = useTranslation('channels')
-  const client = useApiClient()
   const context = useTeamContentContext()
   const send = useSendMessage(place.threadId)
   const busy = useRef(false)
@@ -35,23 +34,22 @@ export const TicketReferenceAction = ({ action, tasks, place, refresh }: {
   const selection = JSON.stringify([action, action === 'send' ? ids : tasks.map(task => [task.id, task.updatedAt]).sort()])
   const canPost = !place.projectedReceipt && !place.readOnly && !!place.threadId && !!place.messageId && ids.length > 0
   const submit = async () => {
-    if (busy.current || !canPost) return
+    if (busy.current || !canPost || !place.messageId) return
     busy.current = true
     setPending(true)
     setFailed(false)
     try {
-      const current = new Set((await readListedTasks(client, ids)).map(task => task.id))
-      if (!ids.every(id => current.has(id))) {
-        refresh()
-        setFailed(true)
-        return
-      }
-      if (!isCurrentTeamContent(context)) return
       const clientMessageId = `ticket:${sha256Hex(JSON.stringify([context.key, place.threadId, place.messageId, selection]))}`
-      await send.mutateAsync({ clientMessageId, rootMessageId: place.rootMessageId,
-        content: t(`ticketTriage.message.${action}`, { ids: references }) })
+      const fullText = t(`ticketTriage.message.${action}`, { ids: references })
+      await send.mutateAsync({
+        clientMessageId, rootMessageId: place.rootMessageId ?? place.messageId,
+        ticketReference: { action, messageId: place.messageId, taskIds: ids },
+        content: fullText.length <= CHAT_MESSAGE_MAX_CHARS ? fullText
+          : [t(`ticketTriage.action.${action}`), t('ticketTriage.selected', { count: ids.length })].join(' · '),
+      })
       setReceipt(selection)
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiClientError && error.code === 'TICKET_REFERENCE_UNAVAILABLE') refresh()
       setFailed(true)
     } finally {
       busy.current = false
