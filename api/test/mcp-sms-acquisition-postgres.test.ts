@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { SmsDirectorySchema, SmsInventorySchema, SmsStatusSchema } from '@nessie/schemas'
+import { nessieMcpTools } from '../src/mcp/server.js'
 import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 
@@ -198,9 +199,8 @@ dbTest('paired SMS tools share the application, evidence and checkout routes wit
       assert.equal(fixture.transport.requests.some(row => row.method === 'POST'
         && row.path.endsWith('/IncomingPhoneNumbers.json')), false, 'An open checkout does not acquire a number')
 
-      const listed = await rpc(manager.token, 'tools/list')
-      const purchaseTool = listed.tools.find((tool: { name: string }) => tool.name === rpcTool('number_purchase'))
-      assert.equal(purchaseTool.annotations.readOnlyHint, false)
+      const purchaseTool = nessieMcpTools().find(tool => tool.name === rpcTool('number_purchase'))
+      assert.equal(purchaseTool?.effect, 'write')
       for (const [name, args] of inputs) {
         const refused = await call(unscoped.token, name, args)
         assert.equal(refused.isError, true, name)

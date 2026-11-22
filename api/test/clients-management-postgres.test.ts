@@ -8,7 +8,7 @@ import { createCommsContactAgentOperation } from '../src/services/comms/contacts
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
 import { prepareClientsManagementActor } from '../src/services/comms/clients-management-authority.js'
 import { createMcpClientsRuntime } from '../src/mcp/clients-runtime.js'
-import { buildNessieMcpServer } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { commsStagesReaderFor } from '../src/routes/comms/overview.js'
 import { outreachWorld } from './outreach-fixture.js'
@@ -92,7 +92,7 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
         objectId: randomUUID(), recordId: randomUUID() } },
   } })
   assert.equal(JSON.parse((forbiddenWrite.content as { text: string }[])[0]!.text).scope, 'clients_write')
-  const names = (await client.listTools()).tools.map(tool => tool.name)
+  const names = nessieMcpTools().map(tool => tool.name)
   for (const name of ['task_search', 'task_list', 'task_get', 'task_people', 'task_create', 'task_change',
     'crm_watch_targets_get', 'crm_watch_get', 'crm_watch_save']) assert.ok(names.includes(`nessie_clients_${name}`))
   const watch = await client.callTool({ name: 'nessie_clients_crm_watch_get', arguments: { recordId: randomUUID() } })

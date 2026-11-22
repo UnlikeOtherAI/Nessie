@@ -314,11 +314,10 @@ remount it finds the approval again (`GET …/authorization/in-progress`, within
 the request's ten minutes) and decides the next step from the server's record
 (`authorization-team-steps.ts`).
 
-On a connection with more than one team every tool takes a required `teamId`,
-and `nessie_team_list` names them; a call runs in that one team and never
-across two. A connection in one team keeps the tool schemas it always had. The
-device grant stays single-team: a CLI agent pairs from the team it is pointed
-at.
+On a multi-team connection, `nessie_team_list` names the connected teams.
+Pass a required `teamId` on a runner call or as a direct tool argument. Each
+call runs in the selected team. Section discovery is available across the
+connection. The device grant pairs from a single team.
 
 ### RFC 8628 device authorization grant — CLI agents with no browser
 
@@ -532,12 +531,34 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
 client against Postgres; the focused gate is `test:sub-agent-templates`
 ([focused gates](../testing/focused-gates.md)).
 
+## Tool sections
+
+A connected app sees six tools in `tools/list`.
+
+1. Use `nessie_team_list` to find connected teams.
+2. Use `nessie_tool_section_list` to find a section and see its tool names and
+   titles.
+3. Use `nessie_tool_section_get` with a `section` id or a `tools` list of names.
+   It returns each tool's description, effect and JSON input schema.
+4. Call `nessie_tool_run_read`, `nessie_tool_run_write` or `nessie_tool_run_delete`
+   according to the effect. Pass `{ name, arguments }` and put `teamId` beside
+   those fields on a multi-team connection. A wrong-effect refusal names the
+   runner to use.
+
+The sections are Projects and tickets, Documents, Tables (when enabled),
+Agents, Coding sessions, Website, Clients · Inbox, Clients · Outbox and email,
+Clients · People and CRM, Clients · Campaigns, Clients · Channels, and
+Clients · Phone. Document sharing is in Documents.
+
+Scripts can still call a section tool directly by name with `tools/call`.
+Direct calls and runners use the same team, scope, access and result handling.
+Section discovery gives schema information. Running a tool still requires
+the scope it declares, including `clients_send` for customer messages,
+newsletter sending, spending and calls.
+
 ## The tools
 
-`nessie_project_list` is where an agent starts — every board and ticket tool
-takes a `projectId`, and before it there was no way to learn one. On a
-connection that reaches several teams, `nessie_team_list` comes first, and
-every other tool names its team with `teamId`.
+For boards and tickets, use `nessie_project_list` to find the `projectId`.
 `nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
 provisioned by `ensureMyDocsSpace` under the same policy as the admin's My Docs
 route: spaces are created lazily, so an agent working for somebody who had

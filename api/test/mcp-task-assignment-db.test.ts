@@ -58,7 +58,7 @@ dbTest('paired MCP discovers selected-team assignees and assigns/unassigns throu
   t.after(async () => { await client.close(); await server.close() })
   await server.connect(service)
   await client.connect(caller)
-  const advertised = (await client.listTools()).tools.map(tool => tool.name)
+  const advertised = nessieMcpTools().map(tool => tool.name)
   assert.ok(advertised.includes('nessie_task_assignee_list') && advertised.includes('nessie_task_assign'))
   const call = (name: string, args: Record<string, unknown>) => client.callTool({ name, arguments: args })
   const listing = await call('nessie_task_assignee_list', { taskId: task.id })
