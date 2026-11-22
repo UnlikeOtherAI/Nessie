@@ -20,12 +20,15 @@ import {
   CommsSourceAuthorityError,
   CustomerProviderError,
   NewsletterError,
+  MailboxSignatureSettingsError,
   OutboxError,
   SelectedTeamManagementError,
   OutreachError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
 
+import { createAddressSignatureService } from '../services/email-signature-address-settings.js'
+import { createCompanySignatureService, SignatureActionError } from '../services/email-signature-company.js'
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
@@ -66,6 +69,11 @@ export type McpClientsRuntime = {
   translation?: ReturnType<typeof createCommsTranslationActions>
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
     Promise<{ enabled: boolean; canManage: boolean }>
+  signatures?: {
+    company: ReturnType<typeof createCompanySignatureService>
+    addresses: ReturnType<typeof createAddressSignatureService>
+    files: Pick<RouteDeps, 'prisma' | 'fileService'>
+  }
   crm?: McpCrmRuntime
   crmSuggestions?: ReturnType<typeof createCrmMessageSuggestionDeps>
   imports?: {
@@ -105,11 +113,16 @@ export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
     lifecycle?: CommsLifecycleReader; translation?: ReturnType<typeof createCommsTranslationActions>;
-    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null;
+    logger?: Parameters<typeof createCompanySignatureService>[1]; whatsapp?: WhatsAppTemplateRuntime | null;
     outboxTransport?: Pick<OutboxDeps, 'sendMailbox'> },
 ): McpClientsRuntime => ({
   ...(input.translation ? { translation: input.translation } : {}),
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
+  signatures: {
+    company: createCompanySignatureService(deps, input.logger ?? console),
+    addresses: createAddressSignatureService(deps),
+    files: deps,
+  },
   crm: createMcpCrmRuntime(deps),
   crmSuggestions: createCrmMessageSuggestionDeps(deps, input.logger ?? console),
   imports: {
@@ -176,8 +189,12 @@ type ClientsRefusal = { code: string; error: string; details?: Record<string, un
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (error instanceof MessageUploadError) return { code: error.code, error: error.message }
+  if (error instanceof SignatureActionError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
   if (error instanceof QuotaExceededError) return { code: 'STORAGE_QUOTA_EXCEEDED', error: error.message }
   if (error instanceof FileTooLargeError) return { code: 'FILE_TOO_LARGE', error: error.message }
+  if (error instanceof MailboxSignatureSettingsError) return { code: error.code, error: error.message }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }

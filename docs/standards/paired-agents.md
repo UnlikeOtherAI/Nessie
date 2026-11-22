@@ -440,6 +440,14 @@ conversation note, claim and update routes and tools share
   human-only; publishing a Knowledge page, saved replies included; and hiring
   a Nessie recruit. A program’s read never sends a read receipt or a typing
   indicator.
+- Email signatures use `nessie_clients_signature_get`, `nessie_clients_signature_values_get`
+  and `nessie_clients_signature_address_get` with `clients_read`. With
+  `clients_write`, use `nessie_clients_signature_template_set`,
+  `nessie_clients_signature_field_create`, `nessie_clients_signature_field_update`,
+  `nessie_clients_signature_field_delete`, `nessie_clients_signature_values_set`,
+  `nessie_clients_signature_picture_upload` and `nessie_clients_signature_address_set`.
+  The [email signature standard](email-signatures.md#paired-mcp-tools) covers
+  who can change each setting and how to preview an address.
 
 ## Agents
 
