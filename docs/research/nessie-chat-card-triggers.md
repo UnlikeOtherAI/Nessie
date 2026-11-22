@@ -17,6 +17,20 @@ The allowed-by-rule receipt still has a writer. Its writer omitted two optional 
 
 ## Current catalog checks
 
+The published message catalog has 31 components. Some can appear together on one message. The list below describes source reachability. It supplies no production posting or click counts.
+
+| When a person sees it | Catalog components |
+| --- | --- |
+| An agent asks for input, presents an approval, or records a standing-rule decision | `AgentCard`, `Approval`, `RuleReceipt` |
+| Someone needs to connect an app or mailbox, grant a provider permission, or review a mail action | `AppSetup`, `ConnectComms`, `ConnectEmail`, `Permissions`, `Mail`, `Outbox` |
+| A message refers to a conversation, an earlier message, a handoff, a voice call, or a specialist team | `Conversation`, `MessageReference`, `Handoff`, `VoiceCall`, `Specialists` |
+| An agent posts search or integration results, presents records, or a reader asks about selected evidence | `SearchResults`, `IntegrationResults`, `RecordList`, `SelectedEvidence` |
+| A message presents tickets, a table, a dashboard, or individual dashboard widgets | `Tickets`, `Table`, `Dashboard`, `DashboardWidgets` |
+| A run posts progress or an outcome, offers continuation or restart, or previews or starts a workflow | `Progress`, `Outcome`, `ContinueRun`, `RestartRun`, `WorkflowPreview`, `WorkflowRun` |
+| A research run or ticket-work event has a durable update | `Research`, `ResearchNotice`, `TicketWorkEvent` |
+
+Mentioning a nonmember invokes the same choice renderer directly in the sender’s composer. Reading channel membership determines whether to show it. This uses no model turn and adds no catalog entry.
+
 The [dispatch matrix](../../packages/schemas/src/__tests__/chat-catalog-triggers.test.ts) exercises every published component with representative message metadata. It checks sibling order, the enclosing thread and message IDs, and fallback when one contribution is unusable. System ticket events occupy a dedicated feed row. Table cards also require the viewer's Tables feature.
 
 | Display | Producer and presenter checks |
