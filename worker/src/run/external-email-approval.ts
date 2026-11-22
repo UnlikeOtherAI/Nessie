@@ -85,7 +85,7 @@ export const parkExternalEmailDraft = async (
     toolName: 'email_send', contextExtra: { ...gate.contextExtra, emailConversationId: context.emailConversationId },
     prepare: async (tx) => {
       await lockExternalEmailSources(tx, args, prepared)
-      checkpointId = await persistRunCheckpoint(tx, { agentId: context.agent.id, generation: 1,
+      checkpointId = await persistRunCheckpoint(tx, { investigation: context, agentId: context.agent.id, generation: 1,
         note: 'External email draft awaits approval.',
         organizationId: context.channel.organizationId, reason: 'approval_required',
         rootMessageId: context.replyRootMessageId ?? null, runId: context.run.id, sources: [], taskId: context.task.id,

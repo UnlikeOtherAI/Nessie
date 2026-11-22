@@ -1,6 +1,7 @@
 import type { RunCompletionFollowupJobPayload } from '@nessie/schemas'
 import { InvestigationUnavailableError } from './investigation-note.js'
-import { restoreInvestigations, revalidateInvestigation } from './investigation-receipts.js'
+import { restoreInvestigations, revalidateInvestigation, sameInvestigation } from './investigation-receipts.js'
+import { readNarrativeAncestry } from './narrative-investigation.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Room broadcasts and push carry only a refetch marker. Each downstream summary rechecks its bytes. */
@@ -9,7 +10,14 @@ export const investigationFollowup = async (
 ) => {
   let delivery = payload.delivery
   let traceable = true
-  if (payload.investigationReceipts === undefined) {
+  try {
+    const inherited = await readNarrativeAncestry(deps, context)
+    traceable = inherited.every(parent => payload.investigationReceipts?.some(r => sameInvestigation(r, parent)))
+  } catch (error) {
+    if (!(error instanceof InvestigationUnavailableError)) throw error
+    traceable = false
+  }
+  if (traceable && payload.investigationReceipts === undefined) {
     // Old jobs may contain an evidence answer but have no original digest.
     try { await restoreInvestigations(deps, payload.source, context, undefined) } catch (error) {
       if (!(error instanceof InvestigationUnavailableError)) throw error

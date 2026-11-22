@@ -1,3 +1,4 @@
+import { mergeInvestigationCitations } from './investigation-receipts.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
 import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { readContextView } from './context-state-store.js'
@@ -28,7 +29,7 @@ import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import {
   admitRunCheckpoint,
   buildCheckpointInjection,
-  loadRunCheckpointForRun,
+  loadClaimedNarrativeCheckpoint,
 } from './checkpoint.js'
 import {
   buildMemoryContext,
@@ -161,7 +162,7 @@ export const prepareRunExecution = async (
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
   const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
-  if (citation) context.investigationCitations = [citation]
+  if (citation) context.investigationCitations = mergeInvestigationCitations(context, [citation])
   // Every kickoff is built from the ticket: the run has read its project, so
   // what it writes outside that project's audience carries the project's basis.
   if (ticketWork) context.consumedSources.add({ scopeId: ticketWork.projectId, scopeType: 'project' })
@@ -246,14 +247,7 @@ export const prepareRunExecution = async (
     // prompts remain byte-identical and exclude generic checkpoint injection.
     input.isHandoffTurn || context.emailTriggerReply
       ? Promise.resolve(null)
-      : loadRunCheckpointForRun(deps.prisma, {
-        agentId: context.agent.id,
-        principalUserId: context.run.principalUserId ?? null,
-        resumer: null,
-        rootMessageId: context.replyRootMessageId ?? null,
-        runId: context.run.id,
-        threadId: context.run.threadId,
-      }),
+      : loadClaimedNarrativeCheckpoint(deps, payload, context),
     // Tool names are structural registry ids, not model-provided prose. The
     // continuation still replans through the model, but this durable fact makes
     // it deliberately re-issue the one call the human approved.

@@ -64,6 +64,7 @@ export const persistSuspensionCheckpoint = async (
     messages: input.messages,
   })
   const checkpointId = await persistRunCheckpoint(deps.prisma, {
+    investigation: context,
     agentId: context.agent.id,
     basis: runReplyBasis(context),
     disclosureSources: context.consumedSources.privateConversationSources(),

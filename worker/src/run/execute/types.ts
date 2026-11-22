@@ -127,6 +127,8 @@ export type RunContext = {
     messageId: string; threadId: string; viewerUserId: string; consumedSources: ConsumedSourceSink
   }) => Promise<string | null>
   investigationCitations?: InvestigationCitation[]
+  /** Narrative evidence already verified for this successor, including questions from older runs. */
+  inheritedInvestigationReceipts?: import('@nessie/schemas').InvestigationReceipt[]
   /** Reads the run's current (including steered) selection before a durable content write. */
   assertInvestigationCurrent?: () => Promise<void>
   cardPreviews?: import('./card-preview.js').CardPreviewRecorder
