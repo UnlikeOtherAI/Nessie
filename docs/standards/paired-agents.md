@@ -486,6 +486,20 @@ the nessie.works proxy above that ceiling.
 `GET` and `DELETE /mcp` answer 405: the transport is stateless and keeps no
 stream or session, which is the Streamable HTTP specification's answer to both.
 
+### Document sharing
+
+- `nessie_doc_public_link_get` and `nessie_doc_public_link_list` use
+  `documents_read`. The first reads a document the person can open. The second
+  lists the selected team's unrevoked links for an organisation owner or admin.
+- `nessie_doc_public_link_revoke` uses `documents_write` and revokes a link
+  the person can manage as a document editor or organisation owner or admin.
+- `nessie_doc_public_links_policy_get` and `nessie_doc_public_links_policy_set`
+  use `documents_read` and `documents_write` respectively. The same owner or
+  admin authority and locks apply as in **Security › Document sharing**.
+
+Create a link in the document's **Share** dialog or when sending a prepared
+email from **Clients › Outbox**. See [document public links](document-public-links.md).
+
 ## Discovery
 
 What an agent can learn before it has an address, or before it connects, is

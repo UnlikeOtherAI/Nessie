@@ -151,6 +151,8 @@ export const registerMcpEndpointRoutes = (
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
+        uoaAssuranceResolver: deps.uoaAssuranceResolver,
+        auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
         codingSessions,
