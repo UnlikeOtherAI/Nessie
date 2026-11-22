@@ -46,7 +46,8 @@ export const PlaceProvider = PlaceValue.Provider
 
 /** The email's own card: its colour, the email's text colour, and the room between its margins. */
 export const rootPlace = (style: NewsletterEmailStyle): CanvasPlace => ({
-  flush: false, room: M.width - M.cardPadding * 2, root: true, surface: newsletterCardColor(style), text: style.textColor,
+  flush: false, room: M.width - M.cardPadding * 2, root: true, surface: newsletterCardColor(style),
+  text: style.textColor,
 })
 
 export const usePlace = (): CanvasPlace => {

@@ -95,7 +95,8 @@ export const PicturePicker = ({ onClose, onPick, value }: {
       ) : (
         <ul className="grid max-h-[55vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
           {pictures.map((picture) => (
-            <Tile key={picture.id} onPick={() => onPick({ pictureId: picture.id, stockId: undefined })} picture={picture}
+            <Tile key={picture.id} onPick={() => onPick({ pictureId: picture.id, stockId: undefined })}
+              picture={picture}
               selected={picture.id === value.pictureId} />
           ))}
         </ul>

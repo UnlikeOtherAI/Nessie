@@ -1,5 +1,6 @@
 import {
   NEWSLETTER_DEFAULT_STYLE,
+  NEWSLETTER_EMPTY_BRAND,
   NEWSLETTER_UNSUBSCRIBE_REASONS,
   emptyNewsletterDocument,
   emptyNewsletterSkipped,
@@ -71,6 +72,7 @@ export const SENDERS: NewsletterSender[] = [
 ]
 
 export const SETTINGS: NewsletterSettings = {
+  brand: NEWSLETTER_EMPTY_BRAND,
   challenge: null,
   followUp: { byList: { [LIST.alumni]: AGENT.mia }, defaultAgentId: AGENT.scout },
   picturesFolder: {
