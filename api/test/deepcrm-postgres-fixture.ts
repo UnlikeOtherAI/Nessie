@@ -322,6 +322,7 @@ export const seedParkedDeepCrmApproval = async (
     data: {
       agentId: s.sharedAgentId, generation: 1, note: 'Parked on DeepCRM.', organizationId: s.organizationId,
       reason: 'approval_required', runId: run.id, threadId: thread.id,
+      sources: { version: 1, links: [], investigationReceipts: [] },
     },
   })
   const args = { survivor_id: 'rec_a', merged_ids: ['rec_b'] }

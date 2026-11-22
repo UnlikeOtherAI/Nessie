@@ -44,9 +44,15 @@ export const mergeInvestigationCitations = (
   return merged
 }
 
+type InvestigationContext = {
+  channel: Pick<RunContext['channel'], 'organizationId' | 'id'>
+  run: Pick<RunContext['run'], 'threadId'>
+  assertHumanAuthority?: RunContext['assertHumanAuthority']
+}
+
 /** The person's current room access, including rooms owned by a dashboard, endpoint or mailbox. */
 const assertRoomReadable = async (
-  deps: ExecutionDependencies, payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: RunContext,
+  deps: Pick<ExecutionDependencies, 'prisma'>, payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: InvestigationContext,
 ) => {
   const sourceActor = payload.actorContext
   const userId = effectiveUserIdOfActor(sourceActor)
@@ -87,7 +93,7 @@ const assertRoomReadable = async (
 
 /** Rebuild citation text exclusively from the current authenticated question and its source. */
 export const resolveInvestigationCitations = async (
-  deps: ExecutionDependencies, payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: RunContext,
+  deps: Pick<ExecutionDependencies, 'prisma'>, payload: Pick<RunExecuteJobPayload, 'actorContext'>, context: InvestigationContext,
   receipts: readonly InvestigationReceipt[],
 ) => {
   if (!receipts.length) return []

@@ -1,8 +1,10 @@
+import { prepareNarrativeReader } from '@nessie/worker/checkpoint-admission'
 import { resolveHumanMessageMentions } from './message-human-mentions.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
+  isOneOnOneAgentRoom,
   createMentionUserAlerts,
   followReplyThread,
   notificationPreview,
@@ -384,6 +386,11 @@ export const createThreadMessage = async (
     broadcastMessage = txResult.broadcast
     replyRoot = { rootMessageId, metadata: txResult.metadata }
   } else {
+    const room = { ...thread.channel, memberCount: thread.channel.members.length }
+    const reader = isOneOnOneAgentRoom(room, resolvedChannelAgents)
+      ? await prepareNarrativeReader(prisma, { threadId: input.threadId, agentId: resolvedChannelAgents[0]!.id,
+        status: 'waiting_input' }, { actor: input.actorContext })
+      : undefined
     // Top-level posts atomically establish a follow and durable mention alerts.
     const txResult = await prisma.$transaction(async (tx) => {
       const channelPolicy = await prepareChannelMessageInsert(tx, {
@@ -459,7 +466,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
       })
       const answered = await answerWaitingCardInChat(tx, {
-        channel: thread.channel, channelAgents: resolvedChannelAgents,
+        channel: thread.channel, channelAgents: resolvedChannelAgents, reader,
         messageId: created.id, threadId: input.threadId, userId: input.userId,
       })
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,

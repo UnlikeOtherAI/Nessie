@@ -56,6 +56,25 @@ const responseContent = async (prisma: PrismaClient, body: string) => {
   return (await prisma.message.findUniqueOrThrow({ where: { id: responseMessageId } })).content
 }
 
+runDatabaseTest('an unverified checkpoint leaves the choice card open and its resume available', async t => {
+  const { app, prisma, seed } = await withSeed(t)
+  const where = { runId: seed.run.id }
+  await prisma.runCheckpoint.update({ where, data: { sources: [] } })
+  const answer = () => press(app, seed, { actionKey: 'send', values: { expenses: ['ink'] } })
+  const refused = await answer()
+  assert.equal(refused.statusCode, 409, refused.body)
+  const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: seed.card.id } })
+  assert.equal(card.status, 'open')
+  assert.equal(card.responseMessageId, null)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seed.run.id } })).status, 'waiting_input')
+  assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where })).consumedByRunId, null)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 0)
+  await prisma.runCheckpoint.update({ where, data: { sources: { version: 1, links: [], investigationReceipts: [] } } })
+  const accepted = await answer()
+  assert.equal(accepted.statusCode, 200, accepted.body)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: seed.run.id } }), 1)
+})
+
 runDatabaseTest('a multiple choice stores option values and own words apart, and reads as labels', async (t) => {
   const { app, prisma, seed } = await withSeed(t)
   const pressed = await press(app, seed, {

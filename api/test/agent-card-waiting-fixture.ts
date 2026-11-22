@@ -129,6 +129,7 @@ export const seedWaitingCard = async (
     data: {
       agentId: agent.id,
       note: 'Asked which receipts are business expenses; waiting for the answer.',
+      sources: { version: 1, links: [], investigationReceipts: [] },
       organizationId: organization.id,
       reason: 'card_response',
       rootMessageId: root?.id ?? null,

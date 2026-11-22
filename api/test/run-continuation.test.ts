@@ -143,7 +143,7 @@ const createStoppedRun = async (
         organizationId: seed.organizationId,
         reason: 'token_limit',
         runId: run.id,
-        sources: [{ url: 'https://example.com/a', title: 'A' }],
+        sources: { version: 1, links: [{ url: 'https://example.com/a', title: 'A' }], investigationReceipts: [] },
         threadId: seed.threadId,
       },
     })
