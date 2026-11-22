@@ -28,6 +28,26 @@ test('hierarchy reads use canonical UOA data without a durable membership or lab
   assert.equal(result.uoaTeams?.[0]?.teamId, identity.teamId)
 })
 
+test('pending invitations carry the interface for their exact UOA team', async () => {
+  const family = { orgId: 'family-org', teamId: 'family-team', teamName: 'Family' }
+  const work = { orgId: 'work-org', teamId: 'work-team', teamName: 'Work' }
+  const prisma = { team: { findMany: async () => [] }, scopedSetting: { findMany: async () => [{
+    value: 'family', team: { externalOrgId: family.orgId, externalTeamId: family.teamId },
+  }] } }
+  const result = await loadUoaTeamDirectory(prisma as never, 'product-reference', {
+    identity, organizationId: 'local-container', providerType: 'uoa',
+  }, depsFor({ ...directory, org: {
+    ...directory.org, pending_invites: [
+      { inviteId: 'family-invite', ...family },
+      { inviteId: 'work-invite', ...work },
+    ],
+  } }))
+  assert.deepEqual(result.uoaPendingInvites?.map(({ inviteId, interface: scope }) => ({ inviteId, scope })), [
+    { inviteId: 'family-invite', scope: 'family' },
+    { inviteId: 'work-invite', scope: 'work' },
+  ])
+})
+
 test('a failed later read never reuses a prior hierarchy answer', async () => {
   await readCurrentUoaTeamDirectory(identity, depsFor(directory))
   await assert.rejects(readCurrentUoaTeamDirectory(identity, depsFor({}, 503)), UoaOrgRequestUnavailableError)

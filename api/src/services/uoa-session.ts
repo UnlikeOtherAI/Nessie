@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { UoaAssuranceInput } from './uoa-assurance.js'
 import { sameOriginalAssurance } from './uoa-refresh-original.js'
 import type { SsoTheme } from '../contracts/auth.js'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { TeamInterfaceSchema, type TeamInterface, type UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
 import {
   resolveExternalTeamSelection,
@@ -13,7 +13,9 @@ import {
 import {
   UOA_SIGN_IN_THEMES,
   clientHash,
+  nativeTeamEntryInterface,
   signInInterfaceOf,
+  TEAM_ENTRY_INTERFACE_PARAM,
   ensureExchangeRedirectUrl,
   loadUoaSettings,
   themedConfigUrl,
@@ -35,6 +37,7 @@ export type {
 } from './uoa-team-directory.js'
 
 type UoaTokenResponse = {
+  team_interface?: unknown
   assurance_ref?: unknown
   assurance_expires_at?: unknown
   access_token?: unknown
@@ -48,6 +51,7 @@ export type UoaSessionExchange = {
   /** Short-lived UOA bearer token; server-side only and never persisted. */
   accessToken: string
   configUrl: string
+  teamEntryInterface?: TeamInterface
   identity: ExternalAuthIdentity & {
     externalSubject: string
     uoaTokenVersion: number
@@ -215,6 +219,10 @@ export const parseUoaSessionExchange = (
   ) {
     throw new Error('[uoa] token response carried an incomplete session proof')
   }
+  const entryInterface = TeamInterfaceSchema.safeParse(new URL(configUrl).searchParams.get(TEAM_ENTRY_INTERFACE_PARAM))
+  if (entryInterface.success && payload.team_interface !== entryInterface.data) {
+    throw new Error('[uoa] token response did not confirm the requested app team scope')
+  }
   const assuranceRef = trimString(payload.assurance_ref)
   const assuranceId = trimString(claims.assurance_id)
   const expiresAt = typeof payload.assurance_expires_at === 'string'
@@ -232,6 +240,7 @@ export const parseUoaSessionExchange = (
   return { accessToken, exchange: {
     accessToken,
     configUrl,
+    ...(entryInterface.success ? { teamEntryInterface: entryInterface.data } : {}),
     ...(assurance ? { assurance } : {}),
     identity: {
       ...identity,
@@ -272,8 +281,11 @@ export const ensureStoredConfigUrl = (
     // A family sign-in's config names the family's look and nothing else.
     const signInInterfaces = actual.searchParams.getAll(SIGN_IN_INTERFACE_PARAM)
     actual.searchParams.delete(SIGN_IN_INTERFACE_PARAM)
+    const entryInterfaces = actual.searchParams.getAll(TEAM_ENTRY_INTERFACE_PARAM)
+    actual.searchParams.delete(TEAM_ENTRY_INTERFACE_PARAM)
     if (
       actual.toString() !== expected.toString()
+      || entryInterfaces.length > 1 || entryInterfaces.some((value) => !TeamInterfaceSchema.safeParse(value).success)
       || signInInterfaces.length > 1 || signInInterfaces.some((value) => value !== 'family')
       || organizationIds.length > 1
       || (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId))
@@ -312,7 +324,8 @@ export const exchangeUoaSession = async (
   }
 
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
-  const configUrl = themedConfigUrl(settings, input.theme, input.organizationId, signInInterfaceOf(input.redirectUri))
+  const configUrl = themedConfigUrl(settings, input.theme, input.organizationId, signInInterfaceOf(input.redirectUri),
+    nativeTeamEntryInterface(input.redirectUri))
   tokenUrl.searchParams.set('config_url', configUrl)
 
   const response = await safeFetch(tokenUrl, {

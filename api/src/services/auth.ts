@@ -234,20 +234,7 @@ const uoaTeamDirectoryFromEntries = (
   return teams.length > 0 ? teams : undefined
 }
 
-/**
- * Each UOA team's interface comes from the local team that mirrors it; a team
- * with no local mirror yet keeps `work`.
- */
-const withLocalTeamInterfaces = async (
-  prisma: PrismaClient,
-  teams: MeResponse['uoaTeams'],
-): Promise<MeResponse['uoaTeams']> => {
-  if (!teams?.length) return teams
-  const interfaceOf = await readUoaTeamInterfaces(prisma, teams)
-  return teams.map((team) => ({ ...team, interface: interfaceOf(team) }))
-}
-
-// Live UOA hierarchy only; no local membership or name fallback.
+/** Live UOA directory with Nessie's interface attached to teams and invitations. */
 export const loadUoaTeamDirectory = async (
   prisma: PrismaClient,
   _userId: string,
@@ -270,9 +257,11 @@ export const loadUoaTeamDirectory = async (
     directory.entries,
     session.identity?.teamId,
   )
+  const inviteRows = directory.pendingInvites
+  const interfaceOf = await readUoaTeamInterfaces(prisma, [...(teams ?? []), ...(inviteRows ?? [])])
   return {
-    uoaPendingInvites: directory.pendingInvites,
-    uoaTeams: await withLocalTeamInterfaces(prisma, teams),
+    uoaPendingInvites: inviteRows?.map((invite) => ({ ...invite, interface: interfaceOf(invite) })),
+    uoaTeams: teams?.map((team) => ({ ...team, interface: interfaceOf(team) })),
   }
 }
 

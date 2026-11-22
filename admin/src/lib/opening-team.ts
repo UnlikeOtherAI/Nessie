@@ -1,6 +1,7 @@
 import type { MeResponse } from '@nessie/schemas'
 
 import type { EntryIdentity } from './entry-stage-store'
+import { nativeTeamInterface } from './native-shell'
 
 type TeamTarget = { organizationId: string; teamId: string }
 
@@ -16,7 +17,8 @@ export const openingTeamIdentity = (input: {
   /** `null` names no team at all; omitted means the session's active team. */
   target?: TeamTarget | null
 }): EntryIdentity | null => {
-  const teams = input.me?.uoaTeams ?? []
+  const scope = nativeTeamInterface()
+  const teams = (input.me?.uoaTeams ?? []).filter((team) => !scope || team.interface === scope)
   const entry = input.target === undefined
     ? teams.find((team) => team.active)
     : input.target

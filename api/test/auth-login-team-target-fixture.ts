@@ -223,8 +223,11 @@ export const stubUoaUpstream = (
       } })
     }
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
+      const configUrl = new URL(url).searchParams.get('config_url')
+      const teamInterface = configUrl ? new URL(configUrl).searchParams.get('teamInterface') : null
       return json({
         access_token: token,
+        ...(teamInterface ? { team_interface: teamInterface } : {}),
         assurance_ref: 'fixture-original-ref',
         assurance_expires_at: new Date(Date.now() + 600_000).toISOString(),
         expires_in: 600,

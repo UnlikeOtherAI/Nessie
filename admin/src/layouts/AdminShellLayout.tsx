@@ -22,7 +22,8 @@ import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDraw
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
 import { isDesktopApp } from '../lib/desktop';
-import { isReactNativeWebView } from '../lib/native-shell';
+import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
+import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout,
   useNativeAndroidApp,
@@ -126,6 +127,13 @@ export const AdminShellLayout = () => {
     // A program's sign-in link is carried through /login and back
     // (navigation/sign-in-continuation.ts); every other arrival starts over.
     return <Navigate to="/login" replace state={signInContinuationState(location)} />;
+  }
+
+  // A remembered session can arrive from the other app. Resolve the correct
+  // team before mounting its navigation, team queries or content.
+  const appInterface = nativeTeamInterface();
+  if (appInterface && appInterface !== (family ? 'family' : 'work')) {
+    return <NativeTeamEntry key={appInterface} me={me} teamInterface={appInterface} />;
   }
 
   return (

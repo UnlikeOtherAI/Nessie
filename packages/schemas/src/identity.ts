@@ -294,6 +294,7 @@ export const UoaPendingTeamInviteSchema = z.object({
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
   teamName: z.string().min(1),
+  interface: TeamInterfaceFieldSchema.optional(),
   // The inviting ORGANISATION's name, when UOA supplies it. An invitation can
   // come from an organisation the recipient does not belong to yet, and two
   // organisations on one domain routinely both own a team called "General" —
