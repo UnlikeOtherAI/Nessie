@@ -18,6 +18,7 @@ import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import { registerSharedDocumentRoutes } from '../src/routes/shared-documents.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { createRateLimiter } from '../src/services/rate-limit.js'
+import { withUoaEnv } from './uoa-auth.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const origin = 'http://localhost:5643'
@@ -129,8 +130,10 @@ const makeFixture = async (t: TestContext) => {
     owner: { organizationId, teamId: team.id, userId: ownerId, actorContext: context(ownerId, team.id) } }
 }
 
-const tokenOf = (response: { json: <T>() => T }) =>
-  new URL(response.json<{ data: DocumentPublicLink }>().data.url).pathname.split('/').at(-1)!
+const tokenOf = (response: { statusCode: number; body: string; json: <T>() => T }) => {
+  assert.equal(response.statusCode, 200, response.body)
+  return new URL(response.json<{ data: DocumentPublicLink }>().data.url).pathname.split('/').at(-1)!
+}
 
 dbTest('document link admission follows the owner, selected team, document kind and locked policy', async t => {
   const f = await makeFixture(t)
@@ -197,15 +200,6 @@ dbTest('document link admission follows the owner, selected team, document kind 
 })
 
 dbTest('the anonymous view opens only at the owning organisation host or its configured shared origin', async t => {
-  // As in the tenant-host route fixture, UOA address resolution uses a pinned test transport.
-  process.env.UOA_DOMAIN ??= 'api.example.test'
-  process.env.UOA_CONFIG_URL ??= 'https://api.example.test/api/auth/sso/config'
-  process.env.UOA_JWKS_URL ??= 'https://api.example.test/.well-known/jwks.json'
-  process.env.UOA_REDIRECT_URL ??= 'https://nessie.test/login'
-  process.env.UOA_CONFIG_JWT_KID ??= 'test-kid'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 ??= Buffer.from('not-a-real-key').toString('base64')
-  process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
-
   const f = await makeFixture(t)
   const page = await f.makePage()
   await f.makeVersion(page.id, 'Organisation document')
@@ -228,18 +222,22 @@ dbTest('the anonymous view opens only at the owning organisation host or its con
 
   assert.equal((await tenantApp.inject(viewPath(token))).statusCode, 200, 'an unbound org uses the shared origin')
   await f.prisma.organization.update({ where: { id: f.organizationId }, data: { externalOrgId } })
-  const opened = await tenantApp.inject(viewPath(token, 'own.nessie.test:443'))
-  assert.equal(opened.statusCode, 200, opened.body)
-  assert.equal(opened.json().data.organizationName, null)
-  const refused = [publicPaths.api(token), viewPath(token), ...['other.nessie.test', 'missing.nessie.test',
-    'foreign.example.test', 'own.nessie.test/path', 'own.nessie.test:65536', 'https://own.nessie.test',
-    'own.nessie.test\n', 'own..nessie.test'].map(host => viewPath(token, host))]
-  for (const url of refused) {
-    const response = await tenantApp.inject(url)
-    assert.deepEqual([response.statusCode, response.body, response.headers['x-robots-tag'],
-      response.headers['cache-control']], [404, '', 'noindex', 'no-store'], url)
-  }
-  assert.equal((await tenantApp.inject(publicPaths.content(token))).statusCode, 200)
+  // Only the bound host lookup needs UOA configuration. In a UOA deployment
+  // the local fixture's unbound people must be denied.
+  await withUoaEnv(async () => {
+    const opened = await tenantApp.inject(viewPath(token, 'own.nessie.test:443'))
+    assert.equal(opened.statusCode, 200, opened.body)
+    assert.equal(opened.json().data.organizationName, null)
+    const refused = [publicPaths.api(token), viewPath(token), ...['other.nessie.test', 'missing.nessie.test',
+      'foreign.example.test', 'own.nessie.test/path', 'own.nessie.test:65536', 'https://own.nessie.test',
+      'own.nessie.test\n', 'own..nessie.test'].map(host => viewPath(token, host))]
+    for (const url of refused) {
+      const response = await tenantApp.inject(url)
+      assert.deepEqual([response.statusCode, response.body, response.headers['x-robots-tag'],
+        response.headers['cache-control']], [404, '', 'noindex', 'no-store'], url)
+    }
+    assert.equal((await tenantApp.inject(publicPaths.content(token))).statusCode, 200)
+  })
 })
 
 dbTest('the unique active-page index arbitrates concurrent creation and audits once', async t => {
