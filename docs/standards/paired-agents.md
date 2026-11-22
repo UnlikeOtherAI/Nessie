@@ -361,10 +361,10 @@ conversation note, claim and update routes and tools share
   own agents do ([`clients-meta-channels.md`](clients-meta-channels.md)).
   Reading tells a customer nothing: no read receipt, no typing bubble, and a
   program's read does not mark the conversation read for the person.
-- **A program prepares a newsletter; a person sends it**
-  ([`newsletter.md`](newsletter.md)). There is no tool that sends, schedules,
-  unschedules, tests, resends or deletes a campaign, and none writes the
-  email's blocks — that stays in the designer.
+- **Newsletter** tools draft emails, configure follow-up, review audiences and
+  read delivery. Test send, Send, Schedule, Resend and Resume require
+  `clients_send` and the same authority as in Clients › Newsletter.
+  See the [paired newsletter tools](newsletter.md#paired-mcp-programs).
 - Channel services, outreach batches and message templates use the same
   selected-team services as their UI. `clients_read` discovers channels,
   definitions, batch reports, templates and service-request outcomes;

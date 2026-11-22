@@ -154,6 +154,7 @@ export const registerMcpEndpointRoutes = (
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
         codingSessions,
+        publicOrigin: codingSessionServices.publicOrigin,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,

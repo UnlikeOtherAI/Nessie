@@ -51,6 +51,8 @@ export type McpToolContext = {
   }>
   personDisplays?: LivePersonDisplayResolver
   actorContext: AuthorizedActionContext
+  /** The API’s canonical public origin, used in newsletter links and assets. */
+  publicOrigin?: string
   /**
    * The deployment at-rest key ring. Task mutations build their board-source
    * write-back collaborator from it so provider credentials stay separate from
