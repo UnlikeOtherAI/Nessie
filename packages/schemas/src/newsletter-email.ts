@@ -18,11 +18,16 @@ import {
   NEWSLETTER_SOCIAL_SHAPES,
   NEWSLETTER_SOCIAL_TONES,
   NEWSLETTER_VALIGNS,
+  type NewsletterCardRadius,
   type NewsletterColumnLayout,
   type NewsletterColumnSide,
+  type NewsletterPadding,
+  type NewsletterPhoneColumns,
+  type NewsletterSectionShape,
+  type NewsletterValign,
 } from './newsletter-email-vocabulary.js'
 import { NEWSLETTER_DEFAULT_FONT, findNewsletterFont } from './newsletter-fonts.js'
-import { NewsletterElementBlockSchemas } from './newsletter-email-elements.js'
+import { NewsletterElementBlockSchemas, type NewsletterElementBlock } from './newsletter-email-elements.js'
 import {
   AlignSchema,
   HexColorSchema,
@@ -171,6 +176,8 @@ const HeadingBlockSchema = block('Heading', {
 const TextBlockSchema = block('Text', {
   color: OwnColorSchema,
   html: z.string().max(NEWSLETTER_EMAIL_LIMITS.textCharacters),
+  /** A quieter tone for a date, a caption, the small print: as quiet as still reads where it sits. */
+  quiet: z.boolean().optional(),
   size: SizeSchema.optional(),
 })
 /** A picture from the team's pictures folder in Documents, by its page id. */
@@ -210,36 +217,76 @@ const DividerBlockSchema = block('Divider', {
 })
 const SpacerBlockSchema = block('Spacer', { height: SizeSchema })
 
-const LeafBlockSchema = z.discriminatedUnion('type', [
+const BasicLeafSchema = z.discriminatedUnion('type', [
   LogoBlockSchema, HeadingBlockSchema, TextBlockSchema, PictureBlockSchema, ButtonBlockSchema, SocialBlockSchema,
-  DividerBlockSchema, SpacerBlockSchema, ...NewsletterElementBlockSchemas,
+  DividerBlockSchema, SpacerBlockSchema,
 ])
-export type NewsletterLeafBlock = z.infer<typeof LeafBlockSchema>
+/** The first blocks: the parts an email is assembled from. */
+export type NewsletterBasicBlock = z.infer<typeof BasicLeafSchema>
+/** A single block: one that holds no other. */
+export type NewsletterLeafBlock = NewsletterBasicBlock | NewsletterElementBlock
+
+/**
+ * The blocks that hold others name their types outright, and their schemas
+ * are held to those names: thirty kinds nested four deep is more than a
+ * compiler will write out as an inferred type.
+ */
+type Checked<Block> = z.ZodType<Block, z.ZodTypeDef, unknown>
+
+const LeafBlockSchema: Checked<NewsletterLeafBlock> = z.union([
+  BasicLeafSchema, z.discriminatedUnion('type', [...NewsletterElementBlockSchemas]),
+])
 
 /**
  * A container for single blocks, with a colour, an outline and corners of its
  * own. It goes wherever a single block does — the email, a Section, a column —
  * so a column can hold several, each a card.
  */
-const CardBlockSchema = block('Card', {
+export type NewsletterCardBlock = {
+  props: {
+    background?: string | undefined
+    blocks: NewsletterLeafBlock[]
+    border?: string | undefined
+    id: string
+    padding?: NewsletterPadding | undefined
+    radius?: NewsletterCardRadius | undefined
+  }
+  type: 'Card'
+}
+const CardBlockSchema: Checked<NewsletterCardBlock> = block('Card', {
   background: OwnColorSchema,
   blocks: z.array(LeafBlockSchema),
   border: OwnColorSchema,
   padding: z.enum(NEWSLETTER_PADDINGS).optional(),
   radius: z.enum(NEWSLETTER_CARD_RADII).optional(),
 })
-export type NewsletterCardBlock = z.infer<typeof CardBlockSchema>
 
 /** What a column holds: single blocks and Cards. */
-const ColumnChildSchema = z.union([LeafBlockSchema, CardBlockSchema])
-export type NewsletterColumnChild = z.infer<typeof ColumnChildSchema>
+export type NewsletterColumnChild = NewsletterCardBlock | NewsletterLeafBlock
+const ColumnChildSchema: Checked<NewsletterColumnChild> = z.union([LeafBlockSchema, CardBlockSchema])
 
 /**
  * Blocks side by side. `middle` holds blocks in three and four columns and
  * `middleRight` in four; each is empty otherwise. With `cellBackground` or
  * `cellBorder` each column is a card of its own.
  */
-const ColumnsBlockSchema = block('Columns', {
+export type NewsletterColumnsBlock = {
+  props: {
+    cellBackground?: string | undefined
+    cellBorder?: string | undefined
+    flip?: boolean | undefined
+    id: string
+    layout: NewsletterColumnLayout
+    left: NewsletterColumnChild[]
+    middle: NewsletterColumnChild[]
+    middleRight: NewsletterColumnChild[]
+    phone?: NewsletterPhoneColumns | undefined
+    right: NewsletterColumnChild[]
+    valign?: NewsletterValign | undefined
+  }
+  type: 'Columns'
+}
+const ColumnsBlockSchema: Checked<NewsletterColumnsBlock> = block('Columns', {
   cellBackground: OwnColorSchema,
   cellBorder: OwnColorSchema,
   /**
@@ -256,27 +303,38 @@ const ColumnsBlockSchema = block('Columns', {
   right: z.array(ColumnChildSchema),
   valign: z.enum(NEWSLETTER_VALIGNS).optional(),
 })
-export type NewsletterColumnsBlock = z.infer<typeof ColumnsBlockSchema>
 
-const SectionChildSchema = z.union([LeafBlockSchema, CardBlockSchema, ColumnsBlockSchema])
-export type NewsletterSectionChild = z.infer<typeof SectionChildSchema>
+export type NewsletterSectionChild = NewsletterCardBlock | NewsletterColumnsBlock | NewsletterLeafBlock
+const SectionChildSchema: Checked<NewsletterSectionChild> = z.union([LeafBlockSchema, CardBlockSchema, ColumnsBlockSchema])
 
 /**
  * A band of colour from one edge of the email to the other, around the blocks
  * it holds. As a `box` it keeps the email's margins and has corners, and it
  * may have a border.
  */
-const SectionBlockSchema = block('Section', {
+export type NewsletterSectionBlock = {
+  props: {
+    background: string
+    blocks: NewsletterSectionChild[]
+    border?: string | undefined
+    id: string
+    padding?: NewsletterPadding | undefined
+    shape?: NewsletterSectionShape | undefined
+  }
+  type: 'Section'
+}
+const SectionBlockSchema: Checked<NewsletterSectionBlock> = block('Section', {
   background: HexColorSchema,
   blocks: z.array(SectionChildSchema),
   border: OwnColorSchema,
   padding: z.enum(NEWSLETTER_PADDINGS).optional(),
   shape: z.enum(NEWSLETTER_SECTION_SHAPES).optional(),
 })
-export type NewsletterSectionBlock = z.infer<typeof SectionBlockSchema>
 
-export const NewsletterBlockSchema = z.union([LeafBlockSchema, CardBlockSchema, ColumnsBlockSchema, SectionBlockSchema])
-export type NewsletterBlock = z.infer<typeof NewsletterBlockSchema>
+export type NewsletterBlock = NewsletterSectionBlock | NewsletterSectionChild
+export const NewsletterBlockSchema: Checked<NewsletterBlock> = z.union([
+  LeafBlockSchema, CardBlockSchema, ColumnsBlockSchema, SectionBlockSchema,
+])
 
 const FontFamilySchema = z.string()
   .refine((family) => findNewsletterFont(family) !== null, 'Not a Google Fonts family.')
@@ -311,7 +369,9 @@ const flatten = (blocks: readonly NewsletterBlock[]): NewsletterBlock[] =>
     ? [entry, ...flatten(NEWSLETTER_COLUMN_SIDES.flatMap((side) => entry.props[side]))]
     : entry.type === 'Section' || entry.type === 'Card' ? [entry, ...flatten(entry.props.blocks)] : [entry]))
 
-export const NewsletterEmailDocumentSchema = z.object({
+export type NewsletterEmailDocument = { content: NewsletterBlock[]; root: { props: NewsletterEmailStyle } }
+
+export const NewsletterEmailDocumentSchema: Checked<NewsletterEmailDocument> = z.object({
   content: z.array(NewsletterBlockSchema),
   root: z.object({ props: NewsletterEmailStyleSchema }),
 }).superRefine((document, context) => {
@@ -328,7 +388,6 @@ export const NewsletterEmailDocumentSchema = z.object({
     context.addIssue({ code: 'custom', message: 'Only three and four columns hold blocks in the middle.' })
   }
 })
-export type NewsletterEmailDocument = z.infer<typeof NewsletterEmailDocumentSchema>
 
 export const emptyNewsletterDocument = (): NewsletterEmailDocument => ({
   content: [],
