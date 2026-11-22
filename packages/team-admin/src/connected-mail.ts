@@ -60,6 +60,8 @@ export class ConnectedMailError extends Error {
 }
 
 export type ConnectedMailDeps = {
+  /** Server-selected policy for an explicitly shared Gmail channel; never parsed from a reader's request. */
+  sharedGmailHistory?: boolean
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   /** Signing-only token root for IMAP thread delivery; never used at rest. */
   threadTokenSecret?: string
@@ -282,7 +284,8 @@ export const listConnectedMailThreads = async (
   if (input.source === 'gmail') {
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
-      const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, input)
+      const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, { ...input,
+        sharedHistory: deps.sharedGmailHistory === true })
       await gmailCredential(prisma, actor, input.accountId, deps)
       return validatedPage({ ...page, items: mapThreads(page.items) })
     } catch (error) {
@@ -332,7 +335,7 @@ export const readConnectedMailConversation = async (
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
       const conversation = await readGmailMailThread(
-        gmailFetch(deps), credential.credential.accessToken, input.threadId,
+        gmailFetch(deps), credential.credential.accessToken, input.threadId, deps.sharedGmailHistory === true,
       )
       await gmailCredential(prisma, actor, input.accountId, deps)
       return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))

@@ -127,7 +127,8 @@
     "with_agent": "Nessun messaggio è presso un agente. Un messaggio rimandato con una nota aspetta qui finché l'agente non lo riscrive.",
     "sent": "Dalla posta in uscita non è stato ancora inviato nulla.",
     "skipped": "Nessun messaggio è stato saltato.",
-    "scheduled": "Non è programmato niente. Un messaggio che programmi aspetta qui finché non parte."
+    "scheduled": "Non è programmato niente. Un messaggio che programmi aspetta qui finché non parte.",
+    "mine": "In questo elenco non ci sono messaggi per te."
   },
   "row": {
     "rewritten": "Riscritto",

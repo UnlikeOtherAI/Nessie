@@ -1,10 +1,19 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 
-/** A channel with a restricted audience is readable only by its current grantees. */
+/**
+ * Who reads a channel: a Personal one only its owner, a Team one everyone in
+ * the team, and one set up before audiences existed (null) whoever it does
+ * not restrict or has granted. Every comparison with the nullable `audience`
+ * is guarded by `audience IS NOT NULL`, because callers also use this inside
+ * Prisma's `every`, which compiles to `NOT EXISTS (… WHERE NOT condition)`: a
+ * condition that is NULL instead of false would admit the row.
+ */
 export const commsEndpointAudienceWhere = (userId: string): Prisma.CommsEndpointWhereInput => ({
+  smsAllocations: { none: { personalOwnerSub: { not: null }, messagingSharedAt: null } },
   OR: [
-    { grantRequired: false },
-    { grants: { some: { userId } } },
+    { AND: [{ audience: { not: null } }, { audience: 'personal' }, { personalOwnerUserId: userId }] },
+    { AND: [{ audience: { not: null } }, { audience: 'team' }] },
+    { audience: null, OR: [{ grantRequired: false }, { grants: { some: { userId } } }] },
   ],
 })
 

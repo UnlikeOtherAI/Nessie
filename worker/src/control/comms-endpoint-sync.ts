@@ -49,7 +49,8 @@ export const sweepCommsEndpoints = async (
       provider: 'email',
       status: { in: ['active', 'read_only'] },
       monitorUserId: { not: null },
-      mailboxConnection: { teamId: { not: null } },
+      OR: [{ mailboxConnection: { teamId: { not: null } } },
+        { audience: 'team', gmailConnectionId: { not: null }, gmailProviderAccountId: { not: null } }],
       ...(payload.afterId ? { id: { gt: payload.afterId } } : {}),
     },
     orderBy: { id: 'asc' },
@@ -102,7 +103,7 @@ export const syncEnrolledCommsEndpoint = async (
       endpointId: endpoint.id,
       organizationId: endpoint.organizationId,
       actorUserId: monitorUserId,
-      history: false,
+      history: payload.history === true,
       monitorOnly: true,
       reconcile: payload.reconcile,
       ...(payload.folder && payload.uidFrom && payload.uidUntil && payload.uidValidity ? {
@@ -117,6 +118,7 @@ export const syncEnrolledCommsEndpoint = async (
           await queueClientsReplyRun(tx, arrival, { authority: replyAuthority })
         }
       },
+      sourceAuthority: { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.assuranceResolver },
       encryptionSecret: deps.encryptionSecret,
       threadTokenSecret: deps.threadTokenSecret,
       authorizeRead: async () => {
@@ -144,17 +146,20 @@ export const syncEnrolledCommsEndpoint = async (
         event: 'comms.contacts.updated', data: {},
       })
     }
-    if (result.continuationNeeded && result.nextCursor) {
+    if ((result.continuationNeeded || payload.history) && result.nextCursor) {
       const cursorDigest = createHash('sha256').update(result.nextCursor).digest('hex')
       await enqueueQueueJob(deps.prisma, {
         topic: COMMS_ENDPOINT_SYNC_TOPIC,
         payload: payload.folder
-          ? { ...payload, reconcile: false, cursor: result.nextCursor } : { endpointId: endpoint.id },
-        idempotencyKey: `comms-endpoint-sync:${endpoint.id}:continue:${cursorDigest}`,
+          ? { ...payload, reconcile: false, cursor: result.nextCursor } : { endpointId: endpoint.id,
+            ...(payload.history ? { history: true } : {}) },
+        idempotencyKey: `comms-endpoint-sync:${endpoint.id}:continue:${payload.history ? 'history:' : ''}${cursorDigest}`,
       })
     }
   } catch (error) {
+    // Recorded on the channel as needing its owner's access again; retrying cannot restore it.
     if (error instanceof CommsMailboxReadAuthorizationError) return
+    if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return
     if (error instanceof CommsMailboxReadUnavailableError) throw error
     if (error instanceof CommsMailboxSyncInProgressError) throw error
     if (error instanceof CommsMailboxSyncClaimLostError) return

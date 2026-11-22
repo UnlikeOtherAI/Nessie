@@ -1,3 +1,4 @@
+import { commsHumanResponderWhere } from '../comms-human-reply.js'
 import type { Prisma } from '@prisma/client'
 import { parseOutboxEmailAddresses, type OutboxMessage } from '@nessie/schemas'
 
@@ -9,8 +10,9 @@ type EmailAddressing = Pick<OutboxItemRow, 'emailSenderEndpointId' | 'emailSende
 const emailSenderWhere = (scope: OutboxScope): Prisma.CommsEndpointWhereInput => ({
   organizationId: scope.organizationId, teamId: scope.teamId, provider: 'email',
   grantRequired: false,
-  status: 'active', mailboxConnection: { status: 'active', teamId: scope.teamId },
-  grants: { some: { userId: scope.userId, role: { in: ['responder', 'manager'] } } },
+  status: 'active', AND: [commsHumanResponderWhere(scope.userId), { OR: [
+    { mailboxConnection: { status: 'active', teamId: scope.teamId } },
+    { audience: 'team', gmailConnection: { status: 'active', teamId: scope.teamId } }] }],
 })
 
 export const listOutboxEmailSenders = (db: OutboxDb, scope: OutboxScope) => db.commsEndpoint.findMany({

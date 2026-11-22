@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
 import { DeleteListDialog, NewListDialog } from '../../components/features/comms/contacts/ContactListDialogs'
-import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
+import { AddChannelDialog } from '../../components/features/comms/AddChannelDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactLists } from '../../facades/comms-contact-lists/hooks'
@@ -14,9 +14,11 @@ import {
   useCommsAccountAttention, useCommsCounts, useCommsOverviewLifecycle, useCommsStages,
   useCommsTeamOpenCounts,
 } from '../../facades/comms/overview'
+import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsReadAccessDenied, retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
+import { useClientsSmsNumbers } from '../../facades/comms/clients-sms'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { useOutboxSummary } from '../../facades/comms/outbox'
 import { salesStageText } from '../../components/features/comms/sales-stage-text'
@@ -45,10 +47,11 @@ export const CommsSidebarNav = () => {
   const navigate = useOpenRoute()
   // Which list dialog is open: a new list, or one of the team's being deleted. A list is renamed on its page.
   const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' } | null>(null)
-  const [connectingMailbox, setConnectingMailbox] = useState(false)
+  const [addingChannel, setAddingChannel] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
   const { t: finance } = useTranslation('finance')
+  const channelOptions = useCommsEndpoints(addingChannel)
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
   const { recordsExpanded, controller, inboxExpanded } = useClientsMenuExpansion()
@@ -103,7 +106,7 @@ export const CommsSidebarNav = () => {
     return query.isPending ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
   }
   // The Outbox section is always drawn: its home says what it is for before any agent has prepared a message.
-  const outbox = useOutboxSummary()
+  const outbox = useOutboxSummary(true, pathname.startsWith('/comms/outbox') && new URLSearchParams(search).get('mine') === 'true')
   const visibleSummary = commsReadAccessDenied(outbox) ? undefined : outbox.data
   const salesStageState: ClientsMenuStageState | undefined = commsReadAccessDenied(outbox)
     ? { status: 'denied', message: comms('dashboard.lifecycle.denied') }
@@ -117,6 +120,7 @@ export const CommsSidebarNav = () => {
     stages?.map(stage => ({ ...stage, label: salesStageText(outboxT, stage, 'label') })) ?? []
   const waitingForRollout = visibleSummary?.lifecycleReady === false && !visibleSummary.lifecycleUnavailable
   const emptyOutbox = visibleSummary && Object.entries(visibleSummary.counts).every(([status, count]) => status === 'skipped' || count === 0)
+  const personalSms = useClientsSmsNumbers('personal')
   const mailAccounts = useConnectedMailAccounts()
   const mailboxOrder = useMailboxOrder()
   const openMailboxSettings = useOpenMailSettings()
@@ -138,6 +142,7 @@ export const CommsSidebarNav = () => {
             ? { stages: recordStages.data.stages.map((stage) => ({
                 ...stage, count: recordStageCounts.get(stage.key),
               })), teamId: recordStages.data.teamId } : null,
+          personalSms: personalSms.isError ? [] : personalSms.data,
           mailboxes: mailAccounts.data?.map((account) => {
             const problem = mailboxProblem(account)
             return { ...account, problem: problem ? mailboxProblemStatus(problem, mail) : undefined }
@@ -145,7 +150,7 @@ export const CommsSidebarNav = () => {
           mailboxOrder: mailboxOrder.order,
           onReorderMailboxes: mailboxOrder.reorder,
           onMailboxSettings: openMailboxSettings,
-          onConnectMailbox: () => setConnectingMailbox(true),
+          onAddChannel: () => setAddingChannel(true),
           lists: lists.data,
           onCreateContact: addContacts,
           onCreateList: () => setListDialog({ kind: 'new' }),
@@ -178,7 +183,8 @@ export const CommsSidebarNav = () => {
           // The list on screen is gone: its page would say so, so go to everyone instead.
           onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
       ) : null}
-      <ConnectMailboxDialog onClose={() => setConnectingMailbox(false)} open={connectingMailbox} />
+      <AddChannelDialog availableMailboxes={channelOptions.data?.availableMailboxes ?? []}
+        onClose={() => setAddingChannel(false)} open={addingChannel} />
     </>
   )
 }

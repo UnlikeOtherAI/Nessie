@@ -2,13 +2,15 @@ import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { captureCommsSourceAuthority } from '@nessie/team-admin'
 
-export const enrollReadOnlyMailbox = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
-  teamId: string, mailbox: { id: string; label: string; address: string }, { grantRequired = false } = {}) => {
+export const enrollMailbox = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  teamId: string, mailbox: { id: string; label: string; address: string },
+  { sending = 'read_only', grantRequired = false }: { sending?: 'active' | 'read_only'; grantRequired?: boolean } = {}) => {
   const created = await tx.commsEndpoint.create({ data: {
     organizationId: actor.tenant.organizationId,
     teamId,
     provider: 'email',
     grantRequired,
+    ...(sending === 'active' ? { audience: 'team' as const, sharedAt: new Date() } : {}),
     externalAccountId: mailbox.id,
     mailboxConnectionId: mailbox.id,
     label: mailbox.label,
@@ -17,9 +19,8 @@ export const enrollReadOnlyMailbox = async (tx: Prisma.TransactionClient, actor:
     monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, {
       organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
     }, actor),
-    // Enrollment starts with read-only history. Sending authority is a
-    // separate account cutover, after its prior sender is stopped.
-    status: 'read_only',
+    status: sending,
+    ...(sending === 'active' ? { senderActivatedAt: new Date(), senderActivatedByUserId: actor.actor.actorId } : {}),
     grants: { create: {
       userId: actor.actor.actorId,
       role: 'manager',

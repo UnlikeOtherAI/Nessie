@@ -22,7 +22,8 @@ import {
  * never moves the reader.
  */
 export const OutboxScreen = ({
-  actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, problem, requests,
+  actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, onToggleMine,
+    problem, requests,
   selectedId, selectedItem, readerStatus, sendError, senders, signatureFor, stageLabel,
     totalCount, truncated = false, nextPage, onListRetry,
 }: {
@@ -40,6 +41,7 @@ export const OutboxScreen = ({
   now: number
   /** Back from a message to its list, where the two do not fit side by side. */
   onBack: () => void
+  onToggleMine?: (() => void) | undefined
   onClearRequest: () => void
   /** Why the last answer on the open message was refused. */
   problem?: string
@@ -88,6 +90,7 @@ export const OutboxScreen = ({
             onListRetry={onListRetry}
             now={now}
             onClearRequest={onClearRequest}
+            onToggleMine={onToggleMine}
             requests={requests}
             resize={adjacentReader ? {
               max: widths.queueMax,

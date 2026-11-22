@@ -70,7 +70,7 @@ export type ClientsSendGateDecision = {
 
 const HOUR_MS = 60 * 60 * 1000
 const PROVIDER_NAMES: Readonly<Record<string, string>> = {
-  facebook: 'Facebook', instagram: 'Instagram', web: 'Website chat',
+  facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', web: 'Website chat',
 }
 
 /** Why the person is being asked, in their words. Never the customer's name or the draft. */

@@ -35,7 +35,7 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
     mailboxes: [{ address: 'me@example.test', id: 'a1', label: 'Me', scope: 'personal', source: 'gmail' }],
     onMailboxSettings: () => undefined,
-    onConnectMailbox: () => undefined,
+    onAddChannel: () => undefined,
     onCreateContact: () => undefined,
     onCreateList: () => undefined,
     onDeleteList: () => undefined,
@@ -78,6 +78,9 @@ const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   assert.ok(found, `no row ${id}`)
   return found
 }
+/** A personal row's trailing lock names its audience in its title; a team row has none. */
+const onlyYouTitle = (row: SidebarMenuRow): string | undefined =>
+  React.isValidElement<{ title?: string }>(row.trailing) ? row.trailing.props.title : undefined
 
 test('Inbox stages require matching conversations and contact directory labels do not need counts', () => {
   const model = build({ inboxStages: { stages: [{ key: 'lead', label: 'Lead' }] },
@@ -287,18 +290,14 @@ test('one team lists no Teams heading, and no account no Accounts heading', () =
   )
 })
 
-test('An empty mailbox list makes the first connection visible and actionable', () => {
+test('The empty Inbox offers channel setup before any mailbox is connected', () => {
   let presses = 0
-  const model = build({ mailboxes: [], onConnectMailbox: () => { presses += 1 } })
-  assert.equal(model.groups.at(-1)?.id, 'mailboxes')
-  const header = group(model, 'mailboxes').header
-  assert.equal(header?.collapsible, false)
-  assert.equal(header?.action, undefined)
-  const [first] = rows(model, 'mailboxes')
-  assert.deepEqual(rows(model, 'mailboxes').map((row) => row.label), ['Connect your first mailbox'])
-  first?.onSelect?.({} as React.MouseEvent<HTMLElement>)
+  const model = build({ mailboxes: [], onAddChannel: () => { presses += 1 } })
+  const action = group(model, 'inbox').header?.action
+  assert.ok(action)
+  action.onPress()
   assert.equal(presses, 1)
-  assert.ok(!build({ mailboxes: undefined }).groups.some((entry) => entry.id === 'mailboxes'))
+  assert.ok(!model.groups.some((entry) => entry.id === 'mailboxes'))
 })
 
 test('Accounts includes each connected mailbox with its scope, service mark and connection problem', () => {
@@ -322,7 +321,8 @@ test('Accounts includes each connected mailbox with its scope, service mark and 
     assert.equal(row.leading.props.source, ['gmail', 'mailbox'][index])
   }
   const [readable, unreadable] = held
-  assert.equal(readable?.trailing, undefined)
+  // A readable personal mailbox carries only its Only you lock; a problem takes the slot.
+  assert.equal(readable && onlyYouTitle(readable), 'Only you')
   const trailing = unreadable?.trailing
   assert.ok(React.isValidElement<{ title: string }>(trailing))
   assert.equal(trailing.props.title, 'Needs reconnecting')
@@ -332,7 +332,7 @@ test('a personal mailbox opens from Accounts with no team channels and never sel
   let settings = ''
   const model = build({ accounts: [], onMailboxSettings: (mailbox) => { settings = mailbox.id } })
   const personal = named(rows(model, 'inbox'), 'mailbox:gmail:a1')
-  assert.equal(personal.hint, 'Only you')
+  assert.equal(onlyYouTitle(personal), 'Only you')
   assert.equal(personal.to, '/mail/gmail/a1')
   assert.ok(personal.menu && 'items' in personal.menu)
   personal.menu.items[0]?.onPress()
@@ -346,17 +346,18 @@ test('an enrolled mailbox uses the channel once and keeps a separate personal ac
       { address: 'support@example.test', id: 'm', label: 'Support', scope: 'shared', source: 'mailbox' },
       { address: 'support@example.test', id: 'g', label: 'Support', scope: 'personal', source: 'gmail' },
     ] })
-  assert.deepEqual(rows(model, 'inbox').filter((row) => row.label === 'Support').map((row) => [row.to, row.hint]), [
-    ['/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', 'Shared with Product'],
+  assert.deepEqual(rows(model, 'inbox').filter((row) => row.label === 'Support')
+    .map((row) => [row.to, onlyYouTitle(row)]), [
+    ['/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', undefined],
   ])
 })
 
-test('Mailboxes has a separately actionable plus that opens the connect chooser', () => {
+test('The Inbox plus opens the channel chooser', () => {
   let presses = 0
-  const action = group(build({ onConnectMailbox: () => { presses += 1 } }), 'mailboxes').header?.action
+  const action = group(build({ onAddChannel: () => { presses += 1 } }), 'inbox').header?.action
   assert.ok(action)
   assert.equal(action.icon, 'plus')
-  assert.equal(action.label, 'Connect a mailbox')
+  assert.equal(action.label, 'Add channel')
   action.onPress()
   assert.equal(presses, 1)
 })

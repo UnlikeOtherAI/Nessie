@@ -11,14 +11,14 @@ export type CommsMailboxSyncWindow = {
 export const readCommsMailboxPages = async (
   prisma: PrismaClient,
   actor: Actor,
-  input: CommsMailboxSyncWindow & { accountId: string; history: boolean },
+  input: CommsMailboxSyncWindow & { accountId: string; history: boolean; source?: 'mailbox' | 'gmail' },
   endpoint: { historyCursor: string | null; liveCursor: string | null },
   deps: ConnectedMailDeps & { listThreads?: typeof listConnectedMailThreads },
   assertAuthorized: () => Promise<void>,
 ) => {
   const list = deps.listThreads ?? listConnectedMailThreads
   if (input.folder && (!input.uidRange || input.history)) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
-  const page = await list(prisma, actor, { source: 'mailbox', accountId: input.accountId, pageSize: 25,
+  const page = await list(prisma, actor, { source: input.source ?? 'mailbox', accountId: input.accountId, pageSize: 25,
     ...(input.folder ? { folder: input.folder, uidRange: input.uidRange, cursor: input.cursor }
       : input.history && endpoint.historyCursor ? { cursor: endpoint.historyCursor } : {}),
   }, deps)
@@ -30,7 +30,7 @@ export const readCommsMailboxPages = async (
       await assertAuthorized()
       try {
         pages.push(await list(prisma, actor, {
-          source: 'mailbox', accountId: input.accountId, pageSize: 25, cursor: continuation,
+          source: input.source ?? 'mailbox', accountId: input.accountId, pageSize: 25, cursor: continuation,
         }, deps))
       } catch (error) {
         if (!(error instanceof ConnectedMailError) || error.code !== 'STALE_CURSOR') throw error
@@ -38,7 +38,7 @@ export const readCommsMailboxPages = async (
         if (continuation) {
           await assertAuthorized()
           pages.push(await list(prisma, actor, {
-            source: 'mailbox', accountId: input.accountId, pageSize: 25, cursor: continuation,
+            source: input.source ?? 'mailbox', accountId: input.accountId, pageSize: 25, cursor: continuation,
           }, deps))
         }
       }

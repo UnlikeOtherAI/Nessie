@@ -53,6 +53,7 @@ export type GmailMailConversation = {
     bodyFormat: 'text' | 'html'
     blockedRemoteContent: boolean
     unread: boolean
+    providerSent?: boolean
     attachments: { filename: string; contentType: string; sizeBytes: number }[]
     messageId: string | null
     inReplyTo: string | null
@@ -74,6 +75,14 @@ type Message = {
   labelIds?: unknown
   snippet?: unknown
   payload?: Part & { headers?: Header[] }
+}
+
+/** A mixed Gmail thread can contain a private draft beside received or sent messages. */
+export const isTeamMailMessage = (raw: unknown): boolean => {
+  if (!raw || typeof raw !== 'object' || !('labelIds' in raw) || !Array.isArray(raw.labelIds)) return false
+  const labels = raw.labelIds
+  return !labels.includes('DRAFT') && !labels.includes('TRASH') && !labels.includes('SPAM')
+    && (labels.includes('INBOX') || labels.includes('SENT'))
 }
 
 const header = (headers: Header[] | undefined, name: string): string => {
@@ -134,6 +143,7 @@ const collect = (root: Part | undefined, into: {
 const toMessage = (
   raw: unknown,
   fallbackThreadId: string,
+  sharedHistory: boolean,
 ): GmailMailConversation['messages'][number] | null => {
   const message = raw as Message
   if (typeof message.id !== 'string') return null
@@ -162,6 +172,7 @@ const toMessage = (
     subject: bounded(header(message.payload?.headers, 'Subject') || '(no subject)', MAX_HEADER_CHARS),
     threadId: typeof message.threadId === 'string' ? message.threadId : fallbackThreadId,
     to: recipients(header(message.payload?.headers, 'To')),
+    ...(sharedHistory ? { providerSent: Array.isArray(message.labelIds) && message.labelIds.includes('SENT') } : {}),
     unread: Array.isArray(message.labelIds) && message.labelIds.includes('UNREAD'),
   }
 }
@@ -228,12 +239,13 @@ const mapBounded = async <T, R>(
 export const listGmailMailThreads = async (
   fetchImpl: FetchLike,
   accessToken: string,
-  input: { cursor?: string; pageSize: number; query?: string; unreadOnly?: boolean },
+  input: { cursor?: string; pageSize: number; query?: string; unreadOnly?: boolean; sharedHistory?: boolean },
 ): Promise<GmailMailThreadPage> => {
   const params: Record<string, string> = {
     maxResults: String(Math.min(Math.max(input.pageSize, 1), 100)),
   }
-  const query = queryFor(input.query, input.unreadOnly)
+  const query = queryFor(input.sharedHistory ? ['{in:inbox in:sent}', input.query].filter(Boolean).join(' ')
+    : input.query, input.unreadOnly)
   if (query) params.q = query
   if (input.cursor) params.pageToken = input.cursor
   const listedResponse = await requestJson(
@@ -257,11 +269,10 @@ export const listGmailMailThreads = async (
       metadataThreadUrl(ref.id),
       { headers: { authorization: `Bearer ${accessToken}` } },
     )
-    return metadataSummary(
-      ref.id,
-      ref.snippet,
-      (response.body as { messages?: unknown[] }).messages ?? [],
-    )
+    const messages = (response.body as { messages?: unknown[] }).messages ?? []
+    return input.sharedHistory
+      ? metadataSummary(ref.id, undefined, messages.filter(isTeamMailMessage))
+      : metadataSummary(ref.id, ref.snippet, messages)
   })
   const items = summaries.filter((summary): summary is GmailMailThreadPage['items'][number] => Boolean(summary))
   return {
@@ -276,6 +287,7 @@ export const readGmailMailThread = async (
   fetchImpl: FetchLike,
   accessToken: string,
   threadId: string,
+  sharedHistory = false,
 ): Promise<GmailMailConversation> => {
   const response = await requestJson(
     fetchImpl,
@@ -284,11 +296,12 @@ export const readGmailMailThread = async (
     { headers: { authorization: `Bearer ${accessToken}` } },
   )
   const { body } = response
-  const rawMessages = (body as { messages?: unknown[] }).messages ?? []
+  const allMessages = (body as { messages?: unknown[] }).messages ?? []
+  const rawMessages = sharedHistory ? allMessages.filter(isTeamMailMessage) : allMessages
   const earlierMessagesMayExist = rawMessages.length > MAX_MESSAGES
   const normalized = rawMessages.slice(-MAX_MESSAGES)
     .flatMap((message) => {
-      const normalized = toMessage(message, threadId)
+      const normalized = toMessage(message, threadId, sharedHistory)
       return normalized ? [normalized] : []
     })
     .sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? ''))

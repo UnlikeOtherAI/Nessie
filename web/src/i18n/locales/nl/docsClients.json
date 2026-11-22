@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Waarvoor het dient",
     "text": [
-      "Clients is waar elk gesprek met een klant leeft, ongeacht het kanaal waarlangs het binnenkwam: e-mail, sms, Facebook, Instagram of de chat op je website. Je team en je agents werken in dezelfde inbox, zodat een persoon kan zien wat een agent heeft gezegd, een gesprek kan overnemen en het weer kan teruggeven."
+      "Clients is waar elk gesprek met een klant leeft, ongeacht het kanaal waarlangs het binnenkwam: e-mail, sms, WhatsApp, Facebook, Instagram of de chat op je website. Je team en je agents werken in dezelfde inbox, zodat een persoon kan zien wat een agent heeft gezegd, een gesprek kan overnemen en het weer kan teruggeven."
     ]
   },
   "where": {
     "title": "Waar je het vindt",
     "items": [
       "Druk in de hoofdnavigatie op <strong>Clients</strong>. Het opent op het <strong>Dashboard</strong>.",
-      "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>.",
+      "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Inbox</strong> opent <strong>Kanaal toevoegen</strong>.",
       "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
       "Instellingen voor het hele team staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong> en <strong>Talen & vertaling</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Voordat je begint",
     "items": [
       "De eerste keer dat je Clients opent, biedt het <strong>Probeer Clients een maand gratis</strong> aan. Er wordt niets in rekening gebracht totdat je een abonnement kiest.",
-      "Gesprekken komen binnen zodra een kanaal is gekoppeld. Een beheerder doet dat één keer; zie <channels>Klantkanalen</channels>."
+      "Gesprekken komen binnen zodra een kanaal is gekoppeld. Iedereen in het team kan er een koppelen, voor zichzelf of voor het team; zie <channels>Klantkanalen</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mijn",
-        "meaning": "Gesprekken die aan jou zijn toegewezen."
+        "meaning": "Gesprekken op je persoonlijke kanalen, en teamgesprekken die aan jou zijn toegewezen. In de <strong>Outbox</strong> bewaart <strong>Mijn</strong> de berichten die zijn voorbereid op je persoonlijke kanalen, voor je eigen verzoeken en in gesprekken die aan jou zijn toegewezen."
       },
       {
         "term": "Niet toegewezen",
@@ -187,17 +187,21 @@
       {
         "term": "Levering niet bevestigd",
         "meaning": "Het kanaal heeft je antwoord aangenomen, maar heeft nooit gezegd of het is aangekomen."
+      },
+      {
+        "term": "Alleen jij",
+        "meaning": "Een persoonlijk kanaal. Niemand anders kan de gesprekken lezen of beantwoorden, dus ze worden nooit toegewezen: het gesprek toont <strong>Alleen jij</strong> waar een teamgesprek toont wie het behandelt."
       }
     ]
   },
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "Beheerders koppelen kanalen; iedereen in het team kan antwoorden, toewijzen en afhandelen.",
+      "Iedereen in het team kan een kanaal koppelen, voor zichzelf of voor het team; Facebook en Instagram vereisen een eigenaar of beheerder van de organisatie. Op een kanaal dat als <strong>Team</strong> is gekoppeld, kan iedereen in het team antwoorden, ongeacht aan wie het gesprek is toegewezen.",
       "Een agent verstuurt slechts een beperkt aantal automatische antwoorden per uur en per dag naar één gesprek, pauzeert daarna en zegt dat.",
-      "Facebook en Instagram staan een antwoord alleen toe binnen 24 uur na het laatste bericht van de klant. Het antwoordvak laat je zien wanneer dat venster is gesloten.",
-      "Open bij Klanten de Inbox en kies Accounts. Je persoonlijke postvakken staan naast de teamkanalen. Open het menu van een postvak om naar de instellingen te gaan.",
-      "In de postvakinstellingen kun je een specifieke agent toegang geven, het eigendom overdragen aan iemand anders of het team bestaande en toekomstige berichten en bijlagen laten lezen. De nieuwe eigenaar van een Gmail-postvak moet inloggen. Verzenden vanuit het teampostvak schakel je apart in."
+      "Facebook, Instagram en WhatsApp staan een antwoord alleen toe binnen 24 uur na het laatste bericht van de klant. Het antwoordvak laat je zien wanneer dat venster is gesloten.",
+      "Open onder <strong>Inbox</strong> › <strong>Accounts</strong>. Je persoonlijke kanalen staan naast de teamkanalen, gemarkeerd met <strong>Alleen jij</strong>. Open het menu van een persoonlijk postvak en kies <strong>Postbusinstellingen openen</strong> om het te beheren.",
+      "In de postbusinstellingen kun je een specifieke agent toegang geven, het eigendom overdragen aan iemand anders of de postbus met je team delen; zie <share>Een kanaal met je team delen</share>. Een nieuwe Gmail-eigenaar moet inloggen."
     ]
   }
 }

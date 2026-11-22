@@ -11,8 +11,21 @@ const state = z.object({ teamName: z.string(), canApprove: z.boolean(), requests
   sourceId: z.string().optional(), sourceKind: z.enum(['gmail', 'mailbox']).optional(),
 })) })
 export type PrivateMailSource = { id: string; kind: 'gmail' | 'mailbox'; address: string }
+const reviewSchema = z.object({ teamId: z.string().uuid(), address: z.string(), revision: z.number(),
+  canShare: z.boolean(), consent: z.array(z.enum(['gmail.read', 'gmail.send', 'gmail.compose'])).optional(), endpointId: z.string().uuid().nullable() })
+type ShareReview = z.infer<typeof reviewSchema>
+
+export const useMailboxShareReview = (source: PrivateMailSource, enabled: boolean) => {
+  const api = useApiClient()
+  const kind = source.kind === 'gmail' ? 'google' : 'mailbox'
+  return useQuery({ queryKey: mailboxConnectionKeys.shareReview(kind, source.id), enabled,
+    queryFn: () => api.get(`/api/mailbox-shares/${kind}/${encodeURIComponent(source.id)}`, reviewSchema),
+    staleTime: 0, refetchOnWindowFocus: true })
+}
+
 type Change = { action: 'stage'; source: PrivateMailSource; password: string }
   | { action: 'verify' | 'approve' | 'cancel'; id: string }
+  | { action: 'google'; id: string; review: ShareReview }
 
 export const useMailboxShares = () => {
   const api = useApiClient()
@@ -24,11 +37,20 @@ export const useChangeMailboxShare = () => {
   const api = useApiClient()
   const cache = useQueryClient()
   return useMutation({ gcTime: 0, mutationFn: async (input: Change) => {
+    if (input.action === 'google') {
+      const { teamId, address, revision } = input.review
+      return api.post<{ endpointId: string }>(`/api/mailbox-shares/google/${encodeURIComponent(input.id)}`,
+        { teamId, address, revision, shareExistingAndFutureMail: true })
+    }
+    if (input.action === 'approve') {
+      return api.post<{ endpointId: string }>(`/api/mailbox-shares/${encodeURIComponent(input.id)}/approve`, {})
+    }
     if (input.action === 'stage') {
       await api.post('/api/mailbox-shares', { id: input.source.id, kind: input.source.kind,
         password: input.password, shareExistingAndFutureMail: true })
     } else await api.post(`/api/mailbox-shares/${input.id}/${input.action}`, {})
   }, onSuccess: () => Promise.all([
+    cache.invalidateQueries({ queryKey: mailboxConnectionKeys.shares }),
     cache.invalidateQueries({ queryKey: mailboxConnectionKeys.list }),
     cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() }),
     cache.invalidateQueries({ queryKey: customerCommsKeys.all }),

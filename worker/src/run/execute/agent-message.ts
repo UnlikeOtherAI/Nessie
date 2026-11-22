@@ -98,8 +98,8 @@ type ReplyDestinationContext = Pick<
  * everything after the flip is withheld until the finished message is read
  * through the disclosure predicate.
  */
-export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
-  computeReplyBasis(
+export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] => {
+  const basis = computeReplyBasis(
     context.consumedSources.list(),
     destinationFor(context),
     context.boundAgentIds,
@@ -107,6 +107,11 @@ export const runReplyBasis = (context: ReplyDestinationContext): BasisScope[] =>
     // conversation is not privileged here — the rest of its mailbox still is.
     context.emailConversationId ?? null,
   )
+  // A supervisor may read the conversation later. Keep the existing owner predicate on private material.
+  const owner = context.soleReaderUserId
+  if (owner && context.consumedSources.retainsOwnerScope(owner)) basis.push({ scopeType: 'user', scopeId: owner })
+  return basis
+}
 
 const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scopeId}`
 

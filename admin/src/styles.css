@@ -4142,10 +4142,23 @@ form.fb-address {
   overflow: hidden;
 }
 
-.sidebar-menu-hint {
+/*
+ * The label wins the row: it keeps its full width (up to the row's) and a long
+ * hint, such as Shared with a long team name, takes what is left.
+ */
+.sidebar-menu-label:has(> .sidebar-menu-hint) > .truncate {
+  max-width: 100%;
   flex-shrink: 0;
+}
+
+.sidebar-menu-hint {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
   color: var(--tx3);
   font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-menu-count {
@@ -9460,6 +9473,20 @@ textarea.email-composer-plain {
   color: var(--tx2);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* Who can read a conversation or message: Only you, or Shared with the team. */
+.comms-audience-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 1px 8px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 /* The contact's lifecycle stage on a queue row, in its stage's tone. */

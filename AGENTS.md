@@ -668,8 +668,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
 - Outbound email uses one [company signature](docs/standards/email-signatures.md), appended when the body is fixed, and one [email composer](docs/standards/email-composer.md).
   Body pictures, video stills, document links and send admission follow [email media](docs/standards/email-media.md).
-- **A Facebook Page or Instagram account is a Clients channel through Meta's
-  official API only.** One sealed token per Page, one owning organisation per
+- **A Facebook Page, Instagram account or WhatsApp number is a Clients channel
+  through Meta's official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send
   marked `dispatching` before Meta is called and never re-sent when its outcome
   is uncertain, and an agent that answers only on a channel it was added to,

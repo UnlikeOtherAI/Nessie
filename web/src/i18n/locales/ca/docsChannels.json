@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Per a què serveix",
     "text": [
-      "Un canal és una adreça a la qual t'escriuen els teus clients: una bombolla de xat a la teva web, la teva pàgina de Facebook o el teu compte d'Instagram, una adreça de correu compartida o un número de mòbil. El connectes una vegada, i els seus missatges arriben a la safata de Clients, on el teu equip i els agents que hi poses les responen."
+      "Un canal és una adreça a la qual t'escriuen els teus clients: una bombolla de xat a la teva web, la teva pàgina de Facebook o el teu compte d'Instagram, una adreça de correu electrònic, un número de mòbil o un número de WhatsApp Business. El connectes una vegada, per a tu o per al teu equip, i els seus missatges arriben a la safata d'entrada de Clients, on els responen tu, el teu equip i els agents que hi posis."
     ]
   },
   "where": {
     "title": "On trobar-ho",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong> enumera tots els canals, amb <strong>Afegeix un canal</strong> a la part superior.",
-      "Al menú de Clients, cada canal té la seva pròpia fila sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>.",
+      "Al menú de Clients, cada canal té la seva pròpia fila sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>, i els teus canals personals estan marcats amb <strong>Només tu</strong>. El + al costat de <strong>Safata d'entrada</strong> també obre <strong>Afegeix un canal</strong>.",
       "Els números de mòbil són a <strong>Admin</strong> › <strong>Números de telèfon</strong>, i les adreces de correu compartides a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Obre la teva adreça a la llista d’adreces electròniques per gestionar-ne la configuració. Només els propietaris i administradors de l’organització poden gestionar les adreces electròniques de l’equip i els números de telèfon."
     ]
   },
   "before": {
     "title": "Abans de començar",
     "items": [
-      "Els membres de l’equip poden afegir un canal de correu amb una adreça que controlen. Els altres tipus de canal requereixen un propietari o administrador de l’organització.",
+      "Qualsevol persona de l'equip pot afegir un xat web, una adreça de correu, un número de mòbil o un número de WhatsApp. Facebook i Instagram requereixen un propietari o administrador de l'organització.",
       "Per a Facebook i Instagram: una pàgina de Facebook que gestiones amb la tasca de Missatgeria, i, per a Instagram, un compte professional vinculat a aquesta pàgina.",
-      "Per al correu: una adreça compartida de l'equip connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>."
+      "Per al correu: una adreça en què pugueu iniciar sessió. Els propietaris i administradors de l'organització també poden afegir una bústia d'equip connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>.",
+      "Per a un número de mòbil: un número que un propietari o administrador de l'organització ha afegit a <strong>Admin</strong> › <strong>Números de telèfon</strong>, per a tu o per al teu equip.",
+      "Per a WhatsApp: un número de WhatsApp Business que pots verificar en iniciar sessió amb Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Respon una adreça de correu compartida",
+    "title": "Connecta una adreça de correu",
     "steps": [
-      "A Afegeix un canal, tria Correu electrònic i connecta una adreça que controlis. Per a Gmail, fes servir una contrasenya d’aplicació. Només les persones a qui donis accés podran llegir el canal nou.",
-      "A <strong>Afegeix un canal</strong>, prem <strong>Tria la bústia</strong> a <strong>Correu electrònic</strong>, tria la bústia de l'equip i prem <strong>Afegeix la bústia</strong>. Després, tots els membres de l'equip poden llegir-ne els missatges compartits.",
-      "El canal comença com a <strong>Només lectura</strong>. Quan ja no responi res més des d'aquesta adreça, omple <strong>Comença a enviar des de Nessie</strong> i prem <strong>Activa l'enviament</strong>.",
-      "A <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés."
+      "A <strong>Afegeix un canal</strong>, prem <strong>Afegeix una adreça de correu</strong> a <strong>Correu electrònic</strong>.",
+      "Sota <strong>Per a qui és?</strong>, tria <strong>Personal</strong> o <strong>Equip</strong>, i després prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip.",
+      "A <strong>Connecta el correu</strong>, introdueix l'adreça i prem <strong>Continua</strong>. Una adreça de Gmail o de Google Workspace obre l'inici de sessió de Google, i triar Google l'obre sense adreça. Per a qualsevol altra adreça, Nessie busca la seva configuració segura i demana la contrasenya.",
+      "Per a un canal d'equip, la configuració de l'adreça s'obre després a <strong>Comparteix amb</strong> i el nom del teu equip. Acaba-ho allà, tal com es descriu a <share>Comparteix un canal amb el teu equip</share>."
     ],
     "after": [
       "Al correu, un agent prepara les respostes i una persona sempre prem Envia.",
-      "A Connecta el correu, tria Google per obrir l’inici de sessió de Google sense introduir cap adreça. Per a Gmail o una adreça de Google Workspace detectada, Continua també obre l’inici de sessió de Google."
+      "Si hi ha bústies d'equip que pots afegir, triar <strong>Equip</strong> les llista a <strong>Bústia</strong>. Tria'n una i prem <strong>Afegeix la bústia</strong>, o prem <strong>Afegeix una adreça de correu</strong> per connectar-ne una de nova.",
+      "Una bústia d'equip afegida d'aquesta manera comença com a <strong>Només lectura</strong>. Quan ja no respongui res més des d'aquesta adreça, omple <strong>Comença a enviar des de Nessie</strong> i prem <strong>Activa l'enviament</strong>. Sota <strong>Llegeix el correu entrant com a</strong>, tria algú que es mantingui a l'equip; Nessie llegeix la bústia amb el seu accés.",
+      "Una adreça que comparteixes amb l'equip pot enviar respostes de seguida."
     ]
   },
   "sms": {
     "title": "Afegeix un número de mòbil",
     "text": [
       "Un propietari o administrador de l'organització afegeix un número a <strong>Admin</strong> › <strong>Números de telèfon</strong> › <strong>Afegeix un número</strong>: tria l'empresa i el país, envia la sol·licitud del país i espera l'aprovació, després tria un número i paga'l mensualment. Tria l'equip que l'utilitza, i a <strong>On han d'anar els SMS entrants?</strong> tria la <strong>Safata d'entrada de Clients</strong> o un agent.",
-      "Els SMS es paguen amb els crèdits prepagats de l'equip. El teu servidor ha de tenir configurada la missatgeria SMS; si no ho està, la pàgina ho indica."
+      "Qualsevol que pugui fer servir un número el connecta després a Clients."
+    ],
+    "steps": [
+      "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>SMS</strong>.",
+      "Sota <strong>Per a qui és?</strong>, tria <strong>Personal</strong> per a un número que t'han donat, o <strong>Equip</strong> per a un dels números de l'equip.",
+      "Tria'l a <strong>Número</strong> i prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip."
+    ],
+    "after": [
+      "Només es mostren els números que pots fer servir. Quan no n'hi ha cap, el diàleg diu que un propietari o administrador de l'organització afegeix números de telèfon a <strong>Admin</strong> › <strong>Números de telèfon</strong>.",
+      "Un número personal obre una llista de les seves converses, marcades amb <strong>Només tu</strong>.",
+      "Els SMS d'un número d'equip es paguen amb els crèdits prepagats de l'equip. El teu servidor ha de tenir configurada la missatgeria SMS; si no ho està, el diàleg ho indica."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Només lectura",
         "meaning": "L'agent llegeix les converses del canal, els seus missatges de la Safata de sortida i el seu contacte. Mai no respon, redacta ni prepara missatges."
+      },
+      {
+        "term": "Només tu",
+        "meaning": "Un canal personal. Només la persona que el va connectar pot llegir-lo i respondre."
+      },
+      {
+        "term": "Acabant la configuració",
+        "meaning": "Meta encara no ha confirmat un número de WhatsApp nou. Les respostes continuen desactivades fins que ho faci. Prem <strong>Torna-ho a provar</strong> per comprovar-ho de nou."
       }
     ]
   },
   "good": {
     "title": "Per saber-ho",
     "items": [
-      "WhatsApp encara no està disponible com a canal de Clients.",
-      "Facebook i Instagram permeten respondre dins de les 24 hores posteriors al darrer missatge del client.",
+      "El número de WhatsApp que connectes aquí és per a converses. No s'ofereix per a plantilles d'Outreach sota <strong>Envia per aprovar</strong>.",
+      "Facebook, Instagram i WhatsApp permeten respondre dins de les 24 hores posteriors a l'últim missatge del client.",
       "L'agent d'un xat web només llegeix les carpetes que has triat, encara que pugui veure altres coses en un altre lloc.",
       "Un agent envia com a màxim 8 respostes automàtiques per hora i 30 al dia a una mateixa conversa.",
-      "Les bústies que connectes com a tu mateix, amb <strong>Connecta una bústia</strong> a <strong>Bústies</strong>, són el teu propi correu. No són un canal d'equip. Si la llista és buida, tria <strong>Connecta la teva primera bústia</strong>."
+      "Una adreça de correu que connectes com a <strong>Personal</strong> continua sent el teu correu propi, marcat amb <strong>Només tu</strong>. Només es converteix en un canal d'equip si la comparteixes."
+    ]
+  },
+  "audience": {
+    "title": "Personal o d'equip",
+    "text": [
+      "Quan afegeixes una adreça de correu, un número de mòbil o un número de WhatsApp, Nessie pregunta <strong>Per a qui és?</strong> Tria abans de connectar-lo."
+    ],
+    "items": [
+      "<strong>Personal</strong>, seleccionat per defecte: només tu pots llegir i respondre. El canal està marcat amb <strong>Només tu</strong>.",
+      "<strong>Equip</strong>: tothom de l'equip pot llegir i respondre, sigui quina sigui la persona a qui s'ha assignat la conversa. Assignar una conversa indica qui la gestiona."
+    ],
+    "after": [
+      "Prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip. Per a WhatsApp, el botó és <strong>Connecta</strong>.",
+      "Ningú més no pot obrir el teu canal personal: ni la persona a qui s'ha assignat una conversa, ni un propietari o administrador de l'organització. Només tu el gestiones.",
+      "Un canal d'equip el gestiona la persona que el va connectar i els propietaris i administradors de l'organització de l'equip. Poden tornar-lo a connectar o desconnectar-lo i triar-ne els agents. Desconnectar-lo atura els missatges nous, i el que l'equip ja té es queda a l'equip.",
+      "Els xats web, Facebook i Instagram són sempre de l'equip. En aquests, i en una bústia d'equip afegida des de <strong>Admin</strong> › <strong>Adreces de correu</strong>, responen les persones que hi ha sota <strong>Qui pot respondre</strong>.",
+      "Més endavant pots compartir un canal personal amb l'equip. Un canal d'equip no pot tornar-se personal. Consulta <share>Comparteix un canal amb el teu equip</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Connecta WhatsApp",
+    "text": [
+      "Respon els clients que escriuen al teu número de WhatsApp Business. Inicies sessió amb Meta, i Nessie comprova el número abans que arribi cap missatge."
+    ],
+    "steps": [
+      "A <strong>Afegeix un canal</strong>, prem <strong>Connecta</strong> a <strong>WhatsApp</strong>.",
+      "Sota <strong>Per a qui és?</strong>, tria <strong>Personal</strong> o <strong>Equip</strong> i prem <strong>Connecta per a mi</strong> o <strong>Connecta per a</strong> i el nom del teu equip.",
+      "Prem <strong>Continua amb Meta</strong> i segueix els passos de Meta per triar el teu negoci i número.",
+      "De tornada a Nessie, comprova el número. Apareix com a <strong>Número acabat en</strong> i els seus quatre últims dígits, amb la teva elecció de <strong>Personal</strong> o <strong>Equip</strong> al costat.",
+      "Si Meta necessita que el número estigui registrat, Nessie demana el seu <strong>PIN de WhatsApp</strong> de sis dígits. Si el número encara no té PIN, tria'n un ara. Torna a prémer el botó per acabar."
+    ],
+    "after": [
+      "El canal s'obre, i els missatges nous al número arriben a la Safata d'entrada.",
+      "Si el PIN no coincideix, Nessie ho diu i ofereix <strong>Obre WhatsApp Manager</strong>, on el pots restablir.",
+      "Si Nessie diu <strong>Acabant la configuració</strong>, prem <strong>Torna-ho a provar</strong>. Les respostes continuen desactivades fins que Meta confirmi el número.",
+      "L'inici de sessió amb Meta dura 15 minuts. Després, torna a iniciar sessió amb Meta.",
+      "Pots respondre dins de les 24 hores posteriors a l'últim missatge del client, amb un text de fins a 4.096 caràcters. Després, el teu esborrany es queda a la caixa de resposta, però <strong>Envia</strong> està desactivat fins que el client torni a escriure.",
+      "Les fotos, els missatges de veu, els vídeos i els fitxers que envien els clients es guarden amb el seu missatge. Les respostes són només de text.",
+      "Nessie mai no envia una resposta dues vegades. Si WhatsApp no confirma que la resposta ha arribat, el missatge mostra <strong>Lliurament no confirmat</strong>.",
+      "Els agents només treballen amb un número de WhatsApp connectat com a <strong>Equip</strong>."
+    ]
+  },
+  "share": {
+    "title": "Comparteix un canal amb el teu equip",
+    "text": [
+      "Una adreça de correu personal, un número de mòbil o un número de WhatsApp pot passar a ser de l'equip. Compartir funciona en un sol sentit: el canal no es pot tornar personal."
+    ],
+    "steps": [
+      "Obre el canal. Per a una adreça de correu, obre'n el menú sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong> i tria <strong>Obre la configuració de la bústia</strong>, o obre'l des de <strong>La teva configuració</strong> › <strong>Comptes connectats</strong>. Per a un número de mòbil o de WhatsApp, obre'l sota <strong>Safata d'entrada</strong> › <strong>Comptes</strong>.",
+      "Prem <strong>Comparteix amb</strong> i el nom del teu equip.",
+      "Llegeix què rebrà l'equip: missatges anteriors i futurs, els seus fitxers i contactes, i el dret a respondre. Les teves notes privades anteriors, esborranys i aprovacions es queden amb tu.",
+      "Torna a prémer <strong>Comparteix amb</strong> i el nom del teu equip per confirmar. <strong>Cancel·la</strong> manté el canal personal."
+    ],
+    "after": [
+      "Per a Gmail, Nessie et pot demanar primer que premis <strong>Continua amb Google</strong> per permetre llegir i enviar correu. El canal de l'equip llavors funciona amb la teva connexió de Google. Les teves etiquetes, les converses amb agents, Drive i Calendar continuen privats.",
+      "Per a qualsevol altra adreça de correu, introdueix la <strong>Contrasenya per a la connexió de l'equip</strong> i prem <strong>Envia els correus de verificació</strong>. Nessie envia un missatge a l'adreça i un des d'aquesta. Quan n'hagin arribat tots dos, prem <strong>Comprova el lliurament</strong>, i després <strong>Comparteix amb</strong> i el nom del teu equip.",
+      "Compartir una bústia desactiva les teves accions privades d'entrada en aquesta bústia.",
+      "Compartir un número de mòbil comparteix els seus SMS amb remitents externs i les respostes del teu assistent a aquests, incloses les franges lliures que hagi ofert. Les teves converses pròpies amb l'assistent continuen privades. A partir d'aleshores, l'equip paga les respostes, de manera que necessita crèdits prepagats i un agent d'equip que respongui el número. Si en falta algun, el diàleg et demana que els configuris a <strong>Admin</strong> › <strong>Números de telèfon</strong>.",
+      "Si el teu equip ja té un canal per a aquesta adreça de correu, el diàleg ofereix <strong>Obre el canal de l'equip</strong>, i la teva còpia pròpia es queda privada.",
+      "Si encara s'està enviant una resposta, espera que s'actualitzi el seu estat i després comparteix."
     ]
   }
 }

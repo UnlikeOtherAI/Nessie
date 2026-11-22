@@ -42,6 +42,7 @@ export type MailboxConnectionFormProps = {
    */
   onConnected?: (connection: MailboxConnectionRecord) => void
   /** Opens straight onto the address step, for a flow chosen in another dialog. */
+  googleReturnTo?: string | undefined
   initialProvider?: 'icloud'
   startOpen?: boolean
   /** Every way the dialog closes: cancel, connected, or handed to Google. */
@@ -132,7 +133,8 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
-  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, startOpen = false,
+  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo,
+  startOpen = false,
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()
@@ -289,6 +291,7 @@ export const useMailboxConnection = ({
       if (provider === 'google') {
         await authorization.authorize({
           provider,
+          ...(googleReturnTo ? { returnTo: googleReturnTo } : {}),
           capabilities: ['gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify'],
           ...(loginHint && isUsableEmailAddress(loginHint) ? { loginHint } : {}),
         })

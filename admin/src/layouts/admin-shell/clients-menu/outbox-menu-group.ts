@@ -45,7 +45,7 @@ export const outboxMenuGroup = (
     label,
     leading: { icon },
     selection: current(criteria, pathname, search) ? 'current' : undefined,
-    to: outboxPath(criteria),
+    to: outboxPath({ ...criteria, mine: pathname.startsWith(OUTBOX_PATH) && outboxCriteria(search).mine === true }),
   })
   const items: SidebarMenuItem[] = [
     ...OUTBOX_VIEWS.map((view) => row(`outbox:${view}`, t(`views.${view}`), VIEW_ICONS[view], { view },
