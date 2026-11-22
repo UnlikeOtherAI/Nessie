@@ -396,6 +396,11 @@ conversation note, claim and update routes and tools share
   `nessie_clients_outbox_email_update` (`clients_write`) to save From, To and Cc,
   then `nessie_clients_outbox_email_send` (`clients_send`) to send or schedule
   the reviewed revision. See [Outbox](clients-outbox.md#mcp) for the mailbox and draft checks.
+- Paired tools list and filter People, assign identities, link records, and manage
+  merges and suggestions under the People page's access rules. The CRM tools also
+  read deleted records and soft-delete or restore them with the record editor's
+  revision and confirmation checks. See [contact tools](comms-contacts.md#mcp)
+  and [record lifecycle tools](clients-crm-records.md#mcp).
 - Linking, merging and splitting contacts, imports, channel setup and every
   OAuth connection stay with a person in the browser.
 

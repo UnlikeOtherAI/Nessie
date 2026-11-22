@@ -24,6 +24,7 @@ import { CommsConversationChangeError } from '../services/comms/conversation-cha
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { ContactActionError } from '../services/comms/contacts/errors.js'
+import { CrmRecordError } from '../services/comms/crm-records/provider.js'
 import type { CommsStagesReader } from '../services/comms/overview-lifecycle.js'
 import { CommsReplyFailure } from '../services/comms/reply.js'
 import type { OutboxDeps } from '../services/comms/outbox.js'
@@ -88,6 +89,8 @@ export const createMcpClientsRuntime = (
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
   contacts: createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
@@ -140,6 +143,10 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
 type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof ContactActionError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
+  if (error instanceof CrmRecordError) return { code: error.code, error: error.code }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }
@@ -149,7 +156,6 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
-    || error instanceof ContactActionError
     || error instanceof NewsletterError
     || error instanceof CommsMailboxReplyError
     || error instanceof CommsSmsSendFailure
