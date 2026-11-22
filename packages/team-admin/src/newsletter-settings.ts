@@ -224,7 +224,9 @@ export const updateNewsletterSettings = async (
     // The brand's pictures are the folder's as this write leaves it, so they are checked after it is written.
     if (patch.brand) {
       const brand = await nextNewsletterBrand(tx, scope, current?.brand, patch.brand)
-      await tx.newsletterSettings.update({ where: { teamId: scope.teamId }, data: { brand: brand as unknown as Prisma.InputJsonValue } })
+      await tx.newsletterSettings.update({
+        where: { teamId: scope.teamId }, data: { brand: brand as unknown as Prisma.InputJsonValue },
+      })
     }
   })
   return readNewsletterSettings(prisma, scope)

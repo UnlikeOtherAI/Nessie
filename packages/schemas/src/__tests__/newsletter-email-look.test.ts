@@ -75,8 +75,10 @@ test('a button is its own colour, else the accent, else the text\'s colour where
   const onAccent = newsletterButtonLook(STYLE, STYLE.accentColor, {})
   assert.deepEqual([onAccent.background, onAccent.color], ['#ffffff', NEWSLETTER_DARK_TEXT])
   const outline = newsletterButtonLook(STYLE, '#ffffff', { look: 'outline', size: 'lg', width: 'full' })
-  assert.deepEqual(outline, { background: null, border: STYLE.accentColor, color: STYLE.accentColor, fontSize: 17, full: true,
-    paddingX: 30, paddingY: 16, radius: 6 })
+  assert.deepEqual(outline, {
+    background: null, border: STYLE.accentColor, color: STYLE.accentColor, fontSize: 17, full: true,
+    paddingX: 30, paddingY: 16, radius: 6,
+  })
   assert.equal(newsletterButtonLook({ ...STYLE, buttonShape: 'pill' }, '#ffffff', { size: 'sm' }).radius, 999)
   assert.equal(newsletterButtonLook({ ...STYLE, buttonShape: 'square' }, '#ffffff', {}).radius, 0)
 })
@@ -87,7 +89,7 @@ test('a link is the accent where it reads, else the text\'s own colour, and is u
   const html = renderNewsletterHtml(email([band('#4f46e5', [
     { type: 'Text', props: { id: 't', html: '<p>See <a href="https://acme.test">the menu</a></p>' } },
   ])]), context)
-  assert.match(html, /<a href="https:\/\/acme\.test" target="_blank" style="color:#ffffff;text-decoration:underline;">the menu<\/a>/)
+  assert.match(html, new RegExp(String.raw`<a href="https:\/\/acme\.test" target="_blank" style="color:#ffffff;text-decoration:underline;">the menu<\/a>`))
 })
 
 test('Social icons are the tone asked for, else the one that reads on what they sit on', () => {

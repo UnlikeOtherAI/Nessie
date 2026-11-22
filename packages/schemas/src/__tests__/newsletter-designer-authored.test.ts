@@ -110,7 +110,8 @@ test('what a writer leaves out is what the canvas would have chosen', () => {
       assert.equal(NewsletterAuthoredBlockSchema.safeParse({ type }).success, false, `${type} names what it lists`)
     }
     const block = stored({ type, ...least[type] })
-    assert.ok(NewsletterEmailDocumentSchema.safeParse({ content: [block], root: { props: NEWSLETTER_DEFAULT_STYLE } }).success, type)
+    const document = { content: [block], root: { props: NEWSLETTER_DEFAULT_STYLE } }
+    assert.ok(NewsletterEmailDocumentSchema.safeParse(document).success, type)
   }
 })
 
@@ -140,7 +141,8 @@ test('a setting every block of its kind has cannot be taken back, nor a kind\'s 
   assert.match(refused('email_update_block', { id: 'card', blocks: [] }), /Unrecognized key\(s\) in object: 'blocks'\. A Card block takes: background, border, padding, radius\.$/)
   assert.match(refused('email_update_block', { id: 'hero', stockId: 'food/hero-99' }), /^stockId: Not one of the stock pictures\./)
   // What a written block holds is checked as it is parsed: a Card holds single blocks, and nothing holds a Section.
-  const refusedBlock = (block: unknown) => assert.equal(NewsletterAuthoredBlockSchema.safeParse(block).success, false, JSON.stringify(block))
+  const refusedBlock = (block: unknown) =>
+    assert.equal(NewsletterAuthoredBlockSchema.safeParse(block).success, false, JSON.stringify(block))
   refusedBlock({ type: 'Card', blocks: [{ type: 'Card' }] })
   refusedBlock({ type: 'Card', blocks: [{ type: 'Columns' }] })
   refusedBlock({ type: 'Columns', left: [{ type: 'Columns' }] })
@@ -179,7 +181,8 @@ test('an element goes into a Card and into a fourth column, and the model is tol
   assert.deepEqual(view.blocks[1], {
     id: 'card', type: 'Card', background: '#f3ead8', border: '#d6c7a7', padding: 'lg', blocks: [{ id: 'hours', type: 'Text', text: 'Open daily' }],
   })
-  assert.deepEqual(Object.keys(view.blocks[2] ?? {}).filter((key) => (NEWSLETTER_COLUMN_SIDES as readonly string[]).includes(key)),
+  const sides = NEWSLETTER_COLUMN_SIDES as readonly string[]
+  assert.deepEqual(Object.keys(view.blocks[2] ?? {}).filter((key) => sides.includes(key)),
     [...NEWSLETTER_COLUMN_SIDES])
 })
 
