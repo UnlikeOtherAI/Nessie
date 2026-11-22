@@ -140,7 +140,8 @@
       "Avaa Deep Waterin tutkimustoimeksiannossa <strong>Vertaa tutkimussuunnitelmia</strong>. Vaihda suunnitelmaa ja muokkaa osioita tai ajanjaksoa. Kukin suunnitelma säilyttää omat muutoksensa. Käynnistä haluamasi suunnitelma tai pyydä toista lähestymistapaa.",
       "Pyydä luettelo asiakirjoista, sähköposteista tai CRM-tietueista. Valitse rivi, niin esikatselu avautuu keskustelun päälle. Sulje esikatselu palataksesi samalle sivulle tai avaa koko tietue. Näet vain kohteet, joihin sinulla on pääsy.",
       "Avaa verkkohakutuloksen kysymyskenttä tai valitse ajanjakso kaaviosta, jossa on tämä toiminto. Voit kysyä pidemmästä aikavälistä valitsemalla viimeisen jakson. Mukaan voi ottaa enintään seitsemän peräkkäistä jaksoa. Kirjoita kysymys ja lähetä se valintasi kanssa vastausketjuun.",
-      "Uuden verkkohakutulossivun avaaminen kuluttaa yhden maksullisen haun. Jos kysyt sivun tuloksesta, Nessie tarkistaa käyttöoikeutesi uudelleen ja agentti käyttää valittua tulosta vastauksessaan. Kysymyksestä ei veloiteta toista hakua."
+      "Uuden verkkohakutulossivun avaaminen kuluttaa yhden maksullisen haun. Jos kysyt sivun tuloksesta, Nessie tarkistaa käyttöoikeutesi uudelleen ja agentti käyttää valittua tulosta vastauksessaan. Kysymyksestä ei veloiteta toista hakua.",
+      "Kun tulossivun avaamisesta on kulunut 15 minuuttia, tulos pitää päivittää. Kirjoittamasi kysymys säilyy kentässä. Valitsemalla <strong>Päivitä haku</strong> hyväksyt yhden uuden maksullisen haun. Tarkista tulos ja mahdolliset muutokset. Lähetä kysymys valitsemalla <strong>Vahvista ja kysy</strong>. Jos tulosta ei enää ole, voit käyttää luonnosta toisen tuloksen kanssa."
     ]
   },
   "cards": {

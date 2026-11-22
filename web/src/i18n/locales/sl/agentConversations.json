@@ -140,7 +140,8 @@
       "V osnutku raziskave Deep Water odprite <strong>Primerjaj raziskovalne načrte</strong>. Preklapljajte med načrti in urejajte poglavja ali datumski razpon. Vsak načrt ohrani svoje spremembe. Zaženite izbrani načrt ali prosite za drugačen pristop.",
       "Prosite za seznam dokumentov, e-pošte ali zapisov CRM. Izberite vrstico za predogled nad pogovorom. Zaprite predogled za vrnitev na isto stran ali odprite celoten zapis. Vidite le elemente, do katerih imate dostop.",
       "Odprite polje za vprašanje ob rezultatu spletnega iskanja ali izberite obdobje na grafikonu, ki to omogoča. Za vprašanje o razponu izberite končno obdobje. Vključite lahko do sedem zaporednih obdobij. Vnesite vprašanje in ga skupaj z izborom pošljite v nit odgovorov.",
-      "Odpiranje nove strani spletnih rezultatov se obračuna kot eno iskanje. Če vprašate o rezultatu s te strani, Nessie znova preveri vaš dostop in agent za odgovor uporabi izbrani rezultat. Za vprašanje se drugo iskanje ne zaračuna."
+      "Odpiranje nove strani spletnih rezultatov se obračuna kot eno iskanje. Če vprašate o rezultatu s te strani, Nessie znova preveri vaš dostop in agent za odgovor uporabi izbrani rezultat. Za vprašanje se drugo iskanje ne zaračuna.",
+      "Po 15 minutah od odprtja strani z rezultati je treba rezultat osvežiti. Vprašanje ostane v vnosnem polju. Izberite <strong>Osveži iskanje</strong>, da odobrite še eno plačljivo iskanje. Preglejte vrnjeni rezultat in morebitne spremembe, nato izberite <strong>Potrdi in vprašaj</strong>, da pošljete vprašanje. Če rezultata ni več, lahko osnutek uporabite pri drugem rezultatu."
     ]
   },
   "cards": {

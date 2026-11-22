@@ -140,7 +140,8 @@
       "Deep Water tyrimo apraše atverkite <strong>Palyginti tyrimo planus</strong>. Perjunkite planus ir keiskite skyrius arba laikotarpį. Kiekvienas planas išsaugo savo pakeitimus. Pradėkite pasirinktą planą arba paprašykite kitokio pasiūlymo.",
       "Paprašykite dokumentų, el. laiškų arba CRM įrašų sąrašo. Pasirinkę eilutę peržiūrėsite įrašą virš pokalbio. Užverkite peržiūrą, kad grįžtumėte į tą patį puslapį, arba atverkite visą įrašą. Matysite tik jums prieinamus elementus.",
       "Atverkite klausimo lauką prie žiniatinklio paieškos rezultato arba pasirinkite laikotarpį tai leidžiančioje diagramoje. Norėdami klausti apie intervalą, pasirinkite paskutinį laikotarpį. Galite įtraukti iki septynių iš eilės einančių laikotarpių. Įrašykite klausimą ir išsiųskite jį su pasirinktu elementu į atsakymų giją.",
-      "Atvėrus naują žiniatinklio rezultatų puslapį, mokama už vieną paiešką. Jei klausiate apie to puslapio rezultatą, „Nessie“ dar kartą patikrina prieigą, o agentas atsako remdamasis pasirinktu rezultatu. Už šį klausimą antras paieškos mokestis netaikomas."
+      "Atvėrus naują žiniatinklio rezultatų puslapį, mokama už vieną paiešką. Jei klausiate apie to puslapio rezultatą, „Nessie“ dar kartą patikrina prieigą, o agentas atsako remdamasis pasirinktu rezultatu. Už šį klausimą antras paieškos mokestis netaikomas.",
+      "Praėjus 15 minučių po rezultatų puslapio atvėrimo, rezultatą reikia atnaujinti. Jūsų klausimas lieka lauke. Pasirinkite <strong>Atnaujinti paiešką</strong>, kad patvirtintumėte dar vieną mokamą paiešką. Peržiūrėkite gautą rezultatą ir galimus pakeitimus, tada pasirinkite <strong>Patvirtinti ir klausti</strong>, kad išsiųstumėte klausimą. Jei rezultato nebėra, parengtą klausimą galite panaudoti su kitu rezultatu."
     ]
   },
   "cards": {

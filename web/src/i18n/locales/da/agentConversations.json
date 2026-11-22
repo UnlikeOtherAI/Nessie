@@ -140,7 +140,8 @@
       "Åbn <strong>Sammenlign forskningsplaner</strong> i oplægget fra Deep Water. Skift plan, og rediger afsnit eller datointerval. Hver plan beholder sine ændringer. Start den ønskede plan, eller bed om en anden tilgang.",
       "Bed om en liste over dokumenter, mails eller CRM-poster. Vælg en række for at læse den over samtalen. Luk visningen for at vende tilbage til samme side, eller åbn hele posten. Du ser kun poster, du har adgang til.",
       "Åbn spørgsmålsfeltet ved et webresultat, eller vælg en periode på en graf, hvis den tilbyder det. Vælg en slutperiode for at spørge om et interval på op til syv på hinanden følgende perioder. Skriv spørgsmålet, og send det med dit valg til svartråden.",
-      "Når du åbner en ny side med webresultater, betaler du for én søgning. Spørger du om et resultat på siden, kontrollerer Nessie din adgang igen, og agenten bruger det valgte resultat til at svare. Spørgsmålet udløser ingen ekstra betaling for søgning."
+      "Når du åbner en ny side med webresultater, betaler du for én søgning. Spørger du om et resultat på siden, kontrollerer Nessie din adgang igen, og agenten bruger det valgte resultat til at svare. Spørgsmålet udløser ingen ekstra betaling for søgning.",
+      "Når der er gået 15 minutter, skal et resultat fra en side, du har åbnet, opdateres. Dit spørgsmål bliver i feltet. Vælg <strong>Opdater søgning</strong> for at godkende endnu en betalt søgning. Gennemgå resultatet og eventuelle ændringer, og vælg <strong>Bekræft og spørg</strong> for at sende spørgsmålet. Hvis resultatet er væk, kan du bruge kladden til et andet resultat."
     ]
   },
   "cards": {

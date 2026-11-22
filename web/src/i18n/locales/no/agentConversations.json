@@ -140,7 +140,8 @@
       "Åpne <strong>Sammenlign forskningsplaner</strong> i forskningsutkastet fra Deep Water. Bytt plan og rediger avsnittene eller tidsperioden. Hver plan beholder sine egne endringer. Start den valgte planen eller be om en annen tilnærming.",
       "Be om en liste over dokumenter, e-poster eller CRM-oppføringer. Velg en rad for å lese den over samtalen. Lukk forhåndsvisningen for å gå tilbake til samme side, eller åpne hele oppføringen. Du ser bare det du har tilgang til.",
       "Åpne spørsmålsfeltet ved et nettsøkeresultat, eller velg en periode i en graf som støtter det. Velg en sluttperiode for å spørre om et intervall. Du kan ta med opptil sju sammenhengende perioder. Skriv spørsmålet og send det sammen med valget til svartråden.",
-      "Å åpne en ny side med nettsøkeresultater koster ett søk. Hvis du spør om et resultat på siden, sjekker Nessie tilgangen din på nytt, og agenten bruker det valgte resultatet til å svare. Du betaler ikke for et nytt søk for det spørsmålet."
+      "Å åpne en ny side med nettsøkeresultater koster ett søk. Hvis du spør om et resultat på siden, sjekker Nessie tilgangen din på nytt, og agenten bruker det valgte resultatet til å svare. Du betaler ikke for et nytt søk for det spørsmålet.",
+      "Når det har gått 15 minutter siden du åpnet resultatsiden, må resultatet oppdateres. Spørsmålet ditt blir stående i feltet. Velg <strong>Oppdater søket</strong> for å godkjenne ett nytt betalt søk. Se gjennom resultatet og eventuelle endringer, og velg deretter <strong>Bekreft og spør</strong> for å sende spørsmålet. Hvis resultatet er borte, kan du bruke utkastet på et annet resultat."
     ]
   },
   "cards": {
