@@ -46,7 +46,7 @@
     "items": [
       "<strong>Ticéid:</strong> tionscadail agus clár a aimsiú, ticéid a chruthú, a chur in eagar agus a bhogadh, tuairimí a scríobh, comhaid a cheangal, agus lipéid, cineálacha ticéad agus liostaí seiceála a bhainistiú.",
       "<strong>Doiciméid:</strong> do spásanna eolais a léamh, dréachtaí agus spreadsheets a dhréachtú agus a chur in eagar, agus iarraidh ort ceann a fhoilsiú.",
-      "<strong>Clients:</strong> bosca isteach na gcustaiméirí a léamh agus a oibriú ar fud ríomhphoist, SMS, Facebook, Instagram agus comhrá suímh ghréasáin; teagmhálaithe agus liostaí teagmhálaithe a choinneáil; feachtais nuachlitreach a ullmhú, a sheolann duine i gcónaí; agus foirmeacha teagmhála a léamh."
+      "<strong>Clients:</strong> gach rud is féidir leat a dhéanamh i Clients: bosca isteach na gcustaiméirí ar fud ríomhphoist, SMS, Facebook, Instagram agus comhrá suímh ghréasáin; an Outbox; teagmhálaithe agus taifid custaiméirí; teagmháil le custaiméirí; nuachlitreacha; foirmeacha; cainéil; uimhreacha gutháin agus sínithe ríomhphoist na cuideachta. Fanann céimeanna áirithe leat i gcónaí: logáil isteach ar leathanach an tsoláthraí féin, pasfhocal a chlóscríobh, íocaíocht a dhéanamh, doiciméad a roinnt go poiblí agus freagra a thabhairt ar chárta formheasa."
     ],
     "start": "Tosaigh comhrá le rud éigin mar “liostaigh mo thionscadail Nessie”."
   },

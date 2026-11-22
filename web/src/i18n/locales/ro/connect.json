@@ -46,7 +46,7 @@
     "items": [
       "<strong>Tichete:</strong> găsește proiecte și panouri, creează, editează și mută tichete, comentează, atașează fișiere și gestionează etichete, tipuri de tichete și liste de verificare.",
       "<strong>Documente:</strong> citește spațiile dvs. de cunoștințe, redactează și editează documente și spreadsheet-uri și vă cere să publicați unul.",
-      "<strong>Clienți:</strong> citește și lucrează căsuța de intrare a clienților prin e-mail, SMS, Facebook, Instagram și chatul de pe site; ține contacte și liste de contacte; pregătește campanii de buletine informative, pe care le trimite întotdeauna o persoană; și citește trimiterile din formularele de contact."
+      "<strong>Clienți:</strong> tot ce se poate face în Clienți: căsuța de intrare pentru e-mail, SMS, Facebook, Instagram și chatul de pe site, Outbox-ul, contactele și fișele clienților, outreach, buletinele informative, formularele, canalele, numerele de telefon și semnătura de e-mail a companiei. Câțiva pași rămân mereu în sarcina ta: autentificarea pe pagina furnizorului, introducerea parolei, plata, partajarea publică a unui document și răspunsul la un card de aprobare."
     ],
     "start": "Începeți o conversație cu ceva de genul „listează-mi proiectele Nessie”."
   },

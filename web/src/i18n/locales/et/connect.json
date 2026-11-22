@@ -46,7 +46,7 @@
     "items": [
       "<strong>Piletid:</strong> leida projekte ja tahvleid, luua, muuta ja liigutada pileteid, kommenteerida, lisada faile ning hallata silte, pileti tüüpe ja kontrollnimekirju.",
       "<strong>Dokumendid:</strong> lugeda oma teadmistealasid, koostada ja muuta dokumente ning spreadsheeteid ning paluda sinult dokumendi avaldamist.",
-      "<strong>Kliendid:</strong> lugeda ja töödelda kliendipostkasti e-posti, SMS-i, Facebooki, Instagrami ja veebivestluse kaudu; hoida kontakte ja kontaktiloendeid; koostada uudiskirjakampaaniaid, mida saadab alati inimene; ning lugeda kontaktivormide esitusi."
+      "<strong>Kliendid:</strong> kõik, mida saad teha jaotises Kliendid: kliendipostkast e-posti, SMS-i, Facebooki, Instagrami ja veebivestluse kaudu, Outbox, kontaktid ja kliendikirjed, kliendisuhtlus, uudiskirjad, vormid, kanalid, telefoninumbrid ja ettevõtte e-posti allkiri. Mõned sammud jäävad alati sinu enda teha: sisselogimine teenusepakkuja lehel, parooli sisestamine, maksmine, dokumendi avalik jagamine ja kinnituskaardile vastamine."
     ],
     "start": "Alusta vestlust näiteks lausega „loetle mu Nessie projektid“."
   },
