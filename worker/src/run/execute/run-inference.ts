@@ -1,3 +1,4 @@
+import { hasInvestigation, revalidateInvestigation } from './investigation-receipts.js'
 import type { RunInference, RunUtilityOptions } from './run-inference-contract.js'
 export { hasDocumentComposeTool, type RunInference, type RunUtilityOptions } from './run-inference-contract.js'
 import { startHumanAuthorityMonitor } from '../human-authority-monitor.js'
@@ -132,12 +133,16 @@ export const createRunInference = (
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     await context.assertHumanAuthority?.()
+    // Keep the provider's streaming transport and idle clock. Only the final, rechecked
+    // reply may expose selected evidence; intermediate text and tool bytes stay private.
+    const publishFrames = streaming && !hasInvestigation(context)
+    if (hasInvestigation(context)) await revalidateInvestigation(deps, payload, context)
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()
       const publishSafeLocalText = async (content: string): Promise<void> => {
         await context.assertHumanAuthority?.()
-        if (!streaming || runReplyIsRestricted(context)) return
+        if (!publishFrames || runReplyIsRestricted(context)) return
         const safe = streamRedactor.push(content)
         if (!safe) return
         currentTurnStreamed = true
@@ -154,7 +159,7 @@ export const createRunInference = (
         // none, and so does an agent whose effort is `none`.
         onReasoningDelta: async (chunk) => {
           await context.assertHumanAuthority?.()
-          if (!streaming) return
+          if (!publishFrames) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
         onTextDelta: async (content) => {
@@ -185,7 +190,7 @@ export const createRunInference = (
       if (!localTextReceived && result.outputText) await publishSafeLocalText(result.outputText)
       await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
-      if (tail && streaming && !runReplyIsRestricted(context)) {
+      if (tail && publishFrames && !runReplyIsRestricted(context)) {
         currentTurnStreamed = true
         await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
           content: tail,
@@ -194,7 +199,7 @@ export const createRunInference = (
       }
       return result
     }
-    const documentStream = streaming ? deps.documentStream : undefined
+    const documentStream = publishFrames ? deps.documentStream : undefined
     // A streamed call lives while it streams: every delta â€” text, reasoning,
     // a tool call's arguments â€” restarts the idle limit, and only a call silent
     // for all of it is cut off. The run's Stop and Pause arrive in `signal`.
@@ -224,13 +229,13 @@ export const createRunInference = (
         onInferenceAttempt: async ({ invocationId }) => {
           await context.assertHumanAuthority?.()
           alive()
-          if (streaming) await context.cardPreviews?.reset()
+          if (publishFrames) await context.cardPreviews?.reset()
           documentStream?.beginInvocation(invocationId)
         },
         onToolCallDelta: async (event) => {
           await context.assertHumanAuthority?.()
           alive()
-          if (streaming && event.toolName === 'card_post' && event.id) {
+          if (publishFrames && event.toolName === 'card_post' && event.id) {
             await context.cardPreviews?.start(event.id)
           }
           documentStream?.handleToolCallDelta(event)
@@ -238,13 +243,13 @@ export const createRunInference = (
         onVisibleReasoningDelta: async (chunk) => {
           await context.assertHumanAuthority?.()
           alive()
-          if (!streaming) return
+          if (!publishFrames) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
         onVisibleTextDelta: async (chunk) => {
           await context.assertHumanAuthority?.()
           alive()
-          if (!streaming) return
+          if (!publishFrames) return
           currentTurnStreamed = true
           // The SSE stream is one broadcast to everyone watching the thread, so
           // it cannot be filtered per viewer the way the finished message is.
@@ -276,7 +281,7 @@ export const createRunInference = (
       // done, or the live lane ends short of the message it was previewing.
       await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
-      if (tail && streaming && !runReplyIsRestricted(context)) {
+      if (tail && publishFrames && !runReplyIsRestricted(context)) {
         await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
           content: tail,
           runId: parseRunId(context.run.id),
@@ -297,7 +302,7 @@ export const createRunInference = (
         toolCalls: mpr.toolCalls,
       }
     } catch (error) {
-      if (streaming) await context.cardPreviews?.reset()
+      if (publishFrames) await context.cardPreviews?.reset()
       if (idle?.signal.aborted && !signal?.aborted) throw idle.signal.reason
       throw error
     } finally {

@@ -1,3 +1,4 @@
+import { restoreInvestigations, revalidateInvestigation } from './investigation-receipts.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -59,6 +60,11 @@ export const executeClaimedRun = async (
     steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
   })
+
+  context.assertInvestigationCurrent = () => revalidateInvestigation(deps, payload, context)
+  if (resumeState || recoverDurableView) {
+    await restoreInvestigations(deps, payload, context, resumeState ?? undefined)
+  }
 
   // A global agent's authority is generated, never written: the design
   // catalogue renders from the live tool definitions, this organisation's

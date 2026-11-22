@@ -133,10 +133,19 @@ const RunCompletionDeliverySchema = z.discriminatedUnion('kind', [
   }),
 ])
 
+/** Pointers and the digest of the exact selected evidence admitted into the model transcript. */
+export const InvestigationReceiptsSchema = z.array(z.object({
+  questionId: z.string().uuid(),
+  sourceMessageId: z.string().uuid(),
+  evidenceHash: z.string().regex(/^[0-9a-f]{64}$/),
+}).strict()).max(64)
+export type InvestigationReceipt = z.infer<typeof InvestigationReceiptsSchema>[number]
+
 /** Required work queued atomically with a successful run's terminal commit. */
 export const RunCompletionFollowupJobPayloadSchema = z.object({
   completedAt: TimestampSchema,
   delivery: RunCompletionDeliverySchema,
+  investigationReceipts: InvestigationReceiptsSchema.optional(),
   iterations: z.number().int().nonnegative(),
   planId: z.string().uuid(),
   responseText: z.string(),

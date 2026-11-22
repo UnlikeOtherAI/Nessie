@@ -14,7 +14,7 @@ const card: WebSearchCard = {
 }
 const selection = { kind: 'search' as const, messageId: '00000000-0000-4000-8000-000000000007', page: 1, query: card.query, url: card.results[7]!.url }
 const input = { organizationId: 'org', channelId: 'room', threadId: 'thread',
-  sourceActor: { tenant: { organizationId: 'org', teamId: 'team' } } as AuthorizedActionContext }
+  sourceActor: { tenant: { organizationId: 'org', teamId: 'team' }, actionContext: {}, actor: { actorType: 'user', actorId: 'person' } } as AuthorizedActionContext }
 
 const read = (record: InvestigationRecord, readable = true) => investigationNote({
   message: { findFirst: async ({ where }: { where: Record<string, unknown> }) => {
@@ -57,9 +57,9 @@ test('a source removed after prompt assembly prevents publishing its answer', as
   const { note, citation } = await read({ selection })
   assert.ok(citation)
   const prisma = { message: { findFirst: async ({ where }: { where: { id: string } }) =>
-    where.id === 'question' ? { metadata: { authorship: 'person', investigation: { selection } } } : null,
+    where.id === 'question' ? { role: 'user', userId: 'person', metadata: { authorship: 'person', investigation: { selection } } } : null,
   } } as unknown as PrismaClient
   await assert.rejects(assertInvestigationStillReadable(prisma, {
-    ...citation, evidenceHash: hashJsonValue(note), questionId: 'question',
+    ...citation, evidenceHash: hashJsonValue(note), questionId: 'question', sourceMessageId: selection.messageId,
   }, { ...input, files: {} as import('@nessie/runtime').FileService }), /no longer readable/)
 })

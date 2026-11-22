@@ -300,6 +300,7 @@ export const admitConversationTurns = async (
       id: message.id,
       ...(trigger?.id === message.id && selectedNote?.citation ? {
         investigationCitation: { ...selectedNote.citation, questionId: message.id,
+          sourceMessageId: selectedNote.source.id,
           evidenceHash: hashJsonValue(selectedNote.note) },
       } : {}),
       contextSourceReceipts: turnReceipts.get(message.id),
@@ -486,7 +487,8 @@ export const renderSteeringTurns = async (
     const selectedNote = investigation && input.investigationContext
       ? await investigationNote(prisma, investigation, { ...input, ...input.investigationContext }) : null
     if (selectedNote?.citation) input.citations?.set(message.id, {
-      ...selectedNote.citation, questionId: message.id, evidenceHash: hashJsonValue(selectedNote.note),
+      ...selectedNote.citation, questionId: message.id, sourceMessageId: selectedNote.source.id,
+      evidenceHash: hashJsonValue(selectedNote.note),
     })
     const sink = input.lineages?.get(message.id)
     if (sink) recordInvestigationSource(sink, selectedNote)

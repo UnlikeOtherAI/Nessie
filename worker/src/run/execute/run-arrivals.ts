@@ -1,4 +1,6 @@
-import type { ProviderMessage } from '@nessie/runtime'
+import { investigationReceipts, InvestigationReplayError, withSteerCitations } from './investigation-receipts.js'
+import { readInvestigation } from '@nessie/schemas'
+import { QueueRetryAfterError, type ProviderMessage } from '@nessie/runtime'
 import { recordSteeringInputChunk, type SteeringSlot } from '@nessie/db'
 
 import type { LoopArrivals } from '../agentic-loop-types.js'
@@ -154,20 +156,26 @@ const deliver = async (
       chunks.push({ chunkId, messageId: entry.messageId })
     }
     await persistCurrentRunBasis(tx, context)
-    const state = { ...stateWith(framed(reads)), conversationWatermark: watermark }
+    const state = { ...stateWith(framed(reads)), conversationWatermark: watermark,
+      investigationReceipts: investigationReceipts(withSteerCitations(context, taken)) }
     if (!await input.crashCheckpoint.writeWithin(tx, state)) throw new ArrivalsNotDurable(context.run.id)
     return { chunks, reads, taken, watermark }
   })
   const delivered = await claim().catch(async (error: unknown) => {
     // A commit whose acknowledgement was lost may still have landed. What it
     // took decides: its steers are gone from the queue and its chunks exist.
+    // A fresh reading is not proof of the bytes in a committed selection. If the
+    // claim is ambiguous, restart from the sealed transcript instead of rebuilding it.
+    if (steers.some(steer => steer.investigationCitation
+      || (steer.candidate.kind === 'chat' && readInvestigation(steer.candidate.message.metadata)))) {
+      if (error instanceof ArrivalsNotDurable || error instanceof InvestigationReplayError) throw error
+      throw new QueueRetryAfterError('The evidence checkpoint commit could not be confirmed.', 1_000)
+    }
     const landed = await landedDelivery(deps, context.run.id, { arrived, arrivals, steers })
     if (!landed) throw error
     return landed
   })
-  for (const steer of delivered.taken) {
-    if (steer.investigationCitation) (context.investigationCitations ??= []).push(steer.investigationCitation)
-  }
+  context.investigationCitations = withSteerCitations(context, delivered.taken)
   await markTaken(deps, context, delivered.taken.flatMap((steer) => chatIdOf(steer) ?? []))
   for (const chunk of delivered.chunks) await input.thoughtLog.publishMessage(chunk)
   return { turns: framed(delivered.reads), watermark: delivered.watermark }
@@ -239,6 +247,7 @@ export const createRunArrivals = (
         watermark = delivered.watermark
         return delivered.turns
       } catch (error) {
+        if (error instanceof InvestigationReplayError || error instanceof QueueRetryAfterError) throw error
         console.warn('[worker] could not hand what arrived to run', context.run.id, error)
         return []
       }

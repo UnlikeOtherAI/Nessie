@@ -2,7 +2,9 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import { findInvestigationSource } from '@nessie/team-admin'
 import { hashJsonValue } from '@deep/agent'
-import type { InvestigationCitation } from './types.js'
+import type { InvestigationReceipt } from '@nessie/schemas'
+import { effectiveUserIdOfActor } from '../pa-tools/access.js'
+import { FatalToolExecutionError } from '../tool-execution-errors.js'
 import { readInvestigation, chartIntervalLabel, buildChannelMessagePath, readMessageEmbedIds, readWebSearchCard, type AuthorizedActionContext, type InvestigationRecord } from '@nessie/schemas'
 
 export const investigationNote = async (prisma: PrismaClient, record: InvestigationRecord, input: {
@@ -40,17 +42,23 @@ export const investigationNote = async (prisma: PrismaClient, record: Investigat
     citation: { url: result.url, label: result.title } }
 }
 
+export class InvestigationUnavailableError extends FatalToolExecutionError {}
+
 /** A grant, result, or live chart can change while the agent is preparing its answer. */
-export const assertInvestigationStillReadable = async (prisma: PrismaClient, citation: InvestigationCitation, input: {
+export const assertInvestigationStillReadable = async (prisma: PrismaClient, receipt: InvestigationReceipt, input: {
   organizationId: string; channelId: string; threadId: string; sourceActor: AuthorizedActionContext; files: FileService
 }) => {
-  const question = await prisma.message.findFirst({
-    where: { id: citation.questionId, threadId: input.threadId, role: 'user', deletedAt: null },
-    select: { metadata: true },
+  const teamId = input.sourceActor.tenant.teamId
+  const question = teamId && await findInvestigationSource(prisma, {
+    ...input, teamId, messageId: receipt.questionId,
   })
-  const record = readInvestigation(question?.metadata)
-  const current = record ? await investigationNote(prisma, record, input) : null
-  if (!current?.citation || hashJsonValue(current.note) !== citation.evidenceHash) {
-    throw new Error('The investigated evidence changed or is no longer readable.')
+  const requester = effectiveUserIdOfActor(input.sourceActor)
+  const record = requester && question && question.userId === requester && question.role === 'user'
+    ? readInvestigation(question.metadata) : null
+  const current = record?.selection.messageId === receipt.sourceMessageId
+    ? await investigationNote(prisma, record, input) : null
+  if (!current?.citation || hashJsonValue(current.note) !== receipt.evidenceHash) {
+    throw new InvestigationUnavailableError('The investigated evidence changed or is no longer readable.')
   }
+  return { ...receipt, ...current.citation }
 }

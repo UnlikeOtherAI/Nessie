@@ -11,6 +11,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { hasInvestigation } from './investigation-receipts.js'
 import { buildScopes } from './scopes.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -112,7 +113,8 @@ export const recordToolEnd = async (
   actorContext: AuthorizedActionContext,
   input: ToolEndInput,
 ): Promise<string> => {
-  const persist = (database: PrismaClient | Prisma.TransactionClient) => persistToolOutcome(database, context, input)
+  const activity = hasInvestigation(context) ? { ...input, toolName: 'tool', inputSummary: '', outputPreview: '' } : input
+  const persist = (database: PrismaClient | Prisma.TransactionClient) => persistToolOutcome(database, context, activity)
   const toolCallId = context.mailAutomation && !input.success && (input.correctable || input.toolCallRecordId)
     ? await deps.prisma.$transaction(persist) : await persist(deps.prisma)
 
@@ -144,7 +146,7 @@ export const recordToolEnd = async (
       durationMs: input.durationMs,
       runId: parseRunId(context.run.id),
       success: input.success,
-      toolName: input.toolName,
+      toolName: activity.toolName,
     },
     event: 'agent.tool.end',
   })
