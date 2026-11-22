@@ -345,7 +345,10 @@ export default defineNewsletterDesign({
       { type: 'Spacer', height: 'sm' },
       { type: 'Heading', text: w.commentaryTitle, level: 'h2', align: 'left' },
       { type: 'Text', text: w.commentary, align: 'left' },
-      { type: 'Person', ...picture('person-1'), name: w.managerName, role: w.managerRole, text: '', layout: 'side', size: 'sm' },
+      {
+        type: 'Person', ...picture('person-1'), name: w.managerName, role: w.managerRole, text: '',
+        layout: 'side', size: 'sm',
+      },
       { type: 'Spacer', height: 'sm' },
       {
         type: 'Columns', layout: 'equal', valign: 'top',
