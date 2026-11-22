@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import { recordKnowledgeChange } from './change-journal.js'
+import { ProjectDocumentsUnavailableError } from './errors.js'
 
 const MY_DOCS_SPACE_NAME = 'My Docs'
 const PROJECT_DOCS_SPACE_NAME = 'Project Documents'
@@ -162,7 +163,11 @@ export const ensureProjectDocumentsSpaceInTransaction = async (
 ): Promise<EnsureSpaceResult> => {
   // Match archive's project-before-folder lock order. A first-time reader
   // must finish provisioning before an archive freezes the namespace.
-  await tx.$executeRaw(Prisma.sql`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR SHARE`)
+  const [project] = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM projects WHERE id = ${input.projectId}::uuid
+      AND organization_id = ${input.organizationId}::uuid AND deleted_at IS NULL FOR SHARE
+  `
+  if (!project) throw new ProjectDocumentsUnavailableError()
   await tx.$executeRaw(Prisma.sql`
     SELECT pg_advisory_xact_lock(
       hashtext(${input.projectId}),

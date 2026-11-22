@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { recordKnowledgeChanges, SYSTEM_KNOWLEDGE_CHANGE_ACTOR } from '@nessie/knowledge'
 
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
 
@@ -20,10 +21,9 @@ import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fenc
  * that do not pass through the project's own entitlement, so hiding the project
  * would not hide them:
  *
- * - **Knowledge spaces and pages** (`KnowledgeSpace.project`,
- *   `KnowledgePage.project`, both Cascade). `KnowledgePage` carries its own
- *   `deletedAt`, so the knowledge base has a recoverable delete of its own; the
- *   FK would take every page, version and chunk past it without asking.
+ * - **Live knowledge pages and separately managed spaces.** An empty
+ *   Project Documents home is archived with its project. Previously deleted
+ *   rows are retained without blocking deletion.
  * - **Executors** (`Executor.project`, Restrict). The database already refuses
  *   this one. Before, it surfaced as an unhandled P2003 → 500 instead of the
  *   409 the channel case got.
@@ -32,9 +32,6 @@ import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fenc
  *   under it — makes the local mirror diverge from the authority in the
  *   destructive direction, and UOA is never told. Unbind or delete the team in
  *   UOA first.
- *
- * The counts and the stamps run in one transaction, so a knowledge page created
- * between the two cannot slip under a project that is being hidden.
  */
 
 export type ProjectDeletionBlockCode =
@@ -77,7 +74,7 @@ const collectBlocks = (counts: {
     blocks.push(blockedBy(
       'PROJECT_HAS_KNOWLEDGE',
       knowledge,
-      "Move or delete the project's knowledge spaces and pages before deleting it",
+      "Move or delete the project's remaining documents and separately managed spaces before deleting it",
     ))
   }
   if (counts.executors > 0) {
@@ -108,6 +105,9 @@ export const deleteProject = async (
 ): Promise<DeleteProjectResult> => {
   try {
     return await prisma.$transaction(async (tx): Promise<DeleteProjectResult> => {
+      // Serialize project deletion with Project Documents provisioning.
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid
+        AND organization_id = ${input.organizationId}::uuid AND deleted_at IS NULL FOR NO KEY UPDATE`
       const project = await tx.project.findFirst({
         where: {
           // A channel-root project is the organisation's invisible container
@@ -122,8 +122,6 @@ export const deleteProject = async (
           _count: {
             select: {
               executors: true,
-              knowledgePages: true,
-              knowledgeSpaces: true,
             },
           },
           teams: {
@@ -134,11 +132,31 @@ export const deleteProject = async (
       })
       if (!project) return { kind: 'not_found' }
 
+      // Document writers hold a SHARE lock on the destination space. Wait
+      // for those writes before counting, and keep the space locked to commit.
+      const homes = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id FROM knowledge_spaces
+        WHERE project_id = ${project.id}::uuid AND organization_id = ${input.organizationId}::uuid
+          AND visibility = 'project' AND deleted_at IS NULL
+          AND owner_agent_id IS NULL AND private_to_agent_id IS NULL
+          AND metadata @> '{"projectDocuments": true}'::jsonb
+        ORDER BY id FOR NO KEY UPDATE
+      `
+      const homeIds = homes.map(home => home.id)
       const blocks = collectBlocks({
         executors: project._count.executors,
         externalTeams: project.teams.length,
-        knowledgePages: project._count.knowledgePages,
-        knowledgeSpaces: project._count.knowledgeSpaces,
+        knowledgePages: await tx.knowledgePage.count({
+          where: {
+            projectId: project.id,
+            deletedAt: null,
+            status: { not: 'archived' },
+            space: { deletedAt: null },
+          },
+        }),
+        knowledgeSpaces: await tx.knowledgeSpace.count({
+          where: { projectId: project.id, deletedAt: null, id: { notIn: homeIds } },
+        }),
       })
       if (blocks.length > 0) return { kind: 'blocked', blocks }
 
@@ -155,6 +173,18 @@ export const deleteProject = async (
         data: { deletedAt: now },
       })
       await tx.project.update({ where: { id: project.id }, data: { deletedAt: now } })
+      if (homeIds.length > 0) {
+        await tx.knowledgeSpace.updateMany({
+          where: { id: { in: homeIds } },
+          data: { deletedAt: now },
+        })
+        await recordKnowledgeChanges(tx, homeIds.map(spaceId => ({
+          organizationId: input.organizationId,
+          spaceId,
+          kind: 'space_archived' as const,
+          actor: input.actorUserId ? { type: 'user', id: input.actorUserId } : SYSTEM_KNOWLEDGE_CHANGE_ACTOR,
+        })))
+      }
       return { kind: 'deleted' }
     })
   } catch (error) {

@@ -115,7 +115,7 @@
       "Pod <strong>Odstrániť projekt</strong> vyberte <strong>Odstrániť projekt</strong> a potom <strong>Odstrániť</strong>."
     ],
     "after": [
-      "Odstránenie sa nedá vrátiť späť. Nessie to odmietne, kým projekt stále obsahuje dokumenty alebo sú s ním zdieľané počítače, a odkáže vás na každý z nich, takže sa nič nestratí omylom. Projekt zrkadliaci tím sa odstrániť nedá. Keď ho chcete len mať mimo cesty, namiesto toho ho archivujte."
+      "Odstránenie sa nedá vrátiť späť. Nessie to odmietne, kým projekt stále obsahuje dokumenty alebo sú s ním zdieľané počítače, a odkáže vás na každý z nich, takže sa nič nestratí omylom. Projekt zrkadliaci tím sa odstrániť nedá. Keď ho chcete len mať mimo cesty, namiesto toho ho archivujte. Po presunutí alebo odstránení zostávajúcich dokumentov skúste projekt odstrániť znova."
     ]
   },
   "words": {

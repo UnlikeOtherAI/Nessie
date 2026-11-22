@@ -115,7 +115,7 @@
       "Em <strong>Eliminar projeto</strong>, escolha <strong>Eliminar projeto</strong>, depois <strong>Eliminar</strong>."
     ],
     "after": [
-      "Eliminar não pode ser desfeito. O Nessie recusa enquanto o projeto ainda tiver documentos ou computadores partilhados com ele, e liga-o a cada um deles, para que nada se perca por acidente. Um projeto que espelha uma equipa não pode ser eliminado. Quando só quer tirá-lo de lado, arquive-o."
+      "Eliminar não pode ser desfeito. O Nessie recusa enquanto o projeto ainda tiver documentos ou computadores partilhados com ele, e liga-o a cada um deles, para que nada se perca por acidente. Um projeto que espelha uma equipa não pode ser eliminado. Quando só quer tirá-lo de lado, arquive-o. Depois de mover ou eliminar os documentos restantes, tente eliminar o projeto novamente."
     ]
   },
   "words": {

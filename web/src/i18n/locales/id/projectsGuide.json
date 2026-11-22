@@ -115,7 +115,7 @@
       "Di bawah <strong>Hapus proyek</strong>, pilih <strong>Hapus proyek</strong>, lalu <strong>Hapus</strong>."
     ],
     "after": [
-      "Penghapusan tidak dapat dibatalkan. Nessie menolak selama proyek masih memuat dokumen atau memiliki komputer yang dibagikan dengannya, dan menautkan Anda ke masing-masing, sehingga tidak ada yang hilang secara tidak sengaja. Proyek yang mencerminkan sebuah tim tidak dapat dihapus. Jika Anda hanya ingin menyingkirkannya, arsipkan saja."
+      "Penghapusan tidak dapat dibatalkan. Nessie menolak selama proyek masih memuat dokumen atau memiliki komputer yang dibagikan dengannya, dan menautkan Anda ke masing-masing, sehingga tidak ada yang hilang secara tidak sengaja. Proyek yang mencerminkan sebuah tim tidak dapat dihapus. Jika Anda hanya ingin menyingkirkannya, arsipkan saja. Setelah memindahkan atau menghapus dokumen yang tersisa, coba hapus proyek lagi."
     ]
   },
   "words": {
