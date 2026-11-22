@@ -12,6 +12,8 @@ export const renderEmailPictureCell = (input: {
   share?: string
   /** The corners in pixels; four when nobody says. */
   radius?: number
+  /** A class for the cell's table: a newsletter's stylesheet widens a column's picture on a phone by it. */
+  className?: string
 }): string => {
   const { src, width, height, description, href, halfWidth } = input
   const dimensions = height === undefined ? '' : ` height="${height}"`
@@ -20,6 +22,6 @@ export const renderEmailPictureCell = (input: {
   const linked = href !== undefined
     ? `<a href="${escape(href)}" target="_blank" style="text-decoration:none;">${image}</a>`
     : image
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="${width}" `
+  return `<table${input.className ? ` class="${input.className}"` : ''} role="presentation" cellpadding="0" cellspacing="0" border="0" width="${width}" `
     + `style="width:${input.share ?? (halfWidth ? '50%' : '100%')};max-width:${width}px;"><tr><td>${linked}</td></tr></table>`
 }

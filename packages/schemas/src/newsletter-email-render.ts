@@ -124,6 +124,8 @@ export const newsletterRichTextHtml = (
 const aligned = (align: NewsletterAlign, inner: string): string =>
   `<table ${TABLE} width="100%"><tr><td align="${align}">${inner}</td></tr></table>`
 
+/** The narrowest column whose picture grows with it on a phone; a small portrait stays small. */
+const PHONE_FILL = 200
 const PICTURE_SHARES = { full: '100%', half: '50%', quarter: '25%', third: '33.33%' } as const
 
 type Columns = Extract<NewsletterBlock, { type: 'Columns' }>
@@ -208,6 +210,8 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number, flus
       if (!url) return ''
       const width = Math.round(available * M.picture[entry.props.width])
       return aligned(entry.props.align, renderEmailPictureCell({
+        // A picture that fills a column worth filling fills it on a phone too, where the column is the email's width.
+        ...(entry.props.width === 'full' && width >= PHONE_FILL ? { className: 'nl-pic' } : {}),
         description: entry.props.alt,
         href: entry.props.link.trim() ? trackedLink(entry.props.link, draw) : undefined,
         radius: newsletterPictureRadius(entry.props.corners, flush && entry.props.width === 'full'),
@@ -389,6 +393,7 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
     `.nl-row-bottom{padding-bottom:${M.cardPaddingPhone}px !important;}`,
     '.nl-col{display:block !important;width:100% !important;padding:0 !important;}',
     `.nl-col-gap{padding-bottom:${M.blockGap}px !important;}`,
+    '.nl-col .nl-pic,.nl-col .nl-pic img{max-width:100% !important;}',
     `.nl-cell{box-sizing:border-box;padding:${M.cell.padding}px !important;}`,
     `.nl-gap{display:block !important;width:100% !important;height:${M.blockGap}px !important;}`,
     `.nl-box{padding-left:${M.cardPaddingPhone}px !important;padding-right:${M.cardPaddingPhone}px !important;}`,
