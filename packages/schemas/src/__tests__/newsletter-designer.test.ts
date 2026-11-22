@@ -49,6 +49,7 @@ const email = (): NewsletterEmailDocument => ({
         layout: 'equal',
         left: [{ type: 'Picture', props: { id: 'pic', align: 'center', alt: 'Beans', link: '', pictureId: IN_EMAIL, width: 'full' } }],
         middle: [],
+        middleRight: [],
         right: [{ type: 'Text', props: { id: 'side', html: '<p>From Ethiopia.</p>' } }],
       },
     },

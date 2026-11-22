@@ -70,9 +70,16 @@ export const newsletterBandTextColor = newsletterSurfaceTextColor
 export const newsletterLinkColor = (style: NewsletterEmailStyle, surface: string): string =>
   (newsletterContrast(style.accentColor, surface) >= 3 ? style.accentColor : newsletterSurfaceTextColor(style, surface))
 
-/** The footer's quieter text: what reads on the page, most of the way to full strength. */
-export const newsletterFooterColor = (style: NewsletterEmailStyle): string =>
-  mixNewsletterColors(newsletterSurfaceTextColor(style, style.backgroundColor), style.backgroundColor, 0.35)
+/**
+ * The footer's quieter text: what reads on the page, most of the way to full
+ * strength — and at full strength on a page where the quieter one would be
+ * hard to read.
+ */
+export const newsletterFooterColor = (style: NewsletterEmailStyle): string => {
+  const full = newsletterSurfaceTextColor(style, style.backgroundColor)
+  const quiet = mixNewsletterColors(full, style.backgroundColor, 0.35)
+  return newsletterContrast(quiet, style.backgroundColor) >= 4.5 ? quiet : full
+}
 
 type ButtonProps = Pick<Extract<NewsletterBlock, { type: 'Button' }>['props'], 'color' | 'look' | 'size' | 'width'>
 

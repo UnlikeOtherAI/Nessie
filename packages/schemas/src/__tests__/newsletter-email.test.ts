@@ -62,6 +62,7 @@ const columns: NewsletterBlock = {
     layout: 'wideLeft',
     left: [{ props: { align: 'left', id: 'cl', level: 'h2', text: 'Left' }, type: 'Heading' }],
     middle: [],
+    middleRight: [],
     right: [{ props: { align: 'left', id: 'cr', label: 'Right', url: '' }, type: 'Button' }],
   },
   type: 'Columns',
@@ -120,7 +121,7 @@ test('a stored document is validated: known blocks, unique ids, a real font, hex
   const nested = sample()
   const outer = nested.content.find((entry) => entry.type === 'Columns')
   assert.ok(outer && outer.type === 'Columns')
-  ;(outer.props.left as unknown[]).push({ props: { id: 'x', layout: 'equal', left: [], middle: [], right: [] }, type: 'Columns' })
+  ;(outer.props.left as unknown[]).push({ props: { id: 'x', layout: 'equal', left: [], middle: [], middleRight: [], right: [] }, type: 'Columns' })
   assert.equal(NewsletterEmailDocumentSchema.safeParse(nested).success, false)
   const script = sample()
   ;(script.content[4] as { props: { url: string } }).props.url = 'javascript:alert(1)'
@@ -230,6 +231,7 @@ const banded = (): NewsletterEmailDocument => structuredClone({
             layout: 'thirds',
             left: [{ props: { align: 'left', id: 'one', level: 'h2', text: 'One' }, type: 'Heading' }],
             middle: [{ props: { align: 'left', id: 'two', level: 'h2', text: 'Two' }, type: 'Heading' }],
+            middleRight: [],
             right: [{ props: { align: 'left', id: 'tri', level: 'h2', text: 'Three' }, type: 'Heading' }],
           },
           type: 'Columns',

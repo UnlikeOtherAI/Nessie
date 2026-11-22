@@ -54,19 +54,20 @@ const MetaShape = {
 }
 
 /** The style's settings that change; one of its optional settings named `null` is no longer chosen. */
-const StylePatchSchema = NewsletterEmailStyleSchema.partial().extend({
+export const NewsletterStylePatchSchema = NewsletterEmailStyleSchema.partial().extend({
   buttonShape: NewsletterEmailStyleSchema.shape.buttonShape.nullable(),
   cardColor: NewsletterEmailStyleSchema.shape.cardColor.nullable(),
   headingFontFamily: NewsletterEmailStyleSchema.shape.headingFontFamily.nullable(),
 })
+export type NewsletterStylePatch = z.infer<typeof NewsletterStylePatchSchema>
 
 export const NewsletterDesignerOperationSchema = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('set'), content: z.array(NewsletterBlockSchema), style: StylePatchSchema.optional() }).strict(),
+  z.object({ op: z.literal('set'), content: z.array(NewsletterBlockSchema), style: NewsletterStylePatchSchema.optional() }).strict(),
   z.object({ op: z.literal('insert'), block: NewsletterBlockSchema, place: NewsletterDesignerPlaceSchema }).strict(),
   z.object({ op: z.literal('update'), id: BlockRefSchema, props: z.record(z.unknown()) }).strict(),
   z.object({ op: z.literal('move'), id: BlockRefSchema, place: NewsletterDesignerPlaceSchema }).strict(),
   z.object({ op: z.literal('remove'), id: BlockRefSchema }).strict(),
-  z.object({ op: z.literal('style'), style: StylePatchSchema }).strict(),
+  z.object({ op: z.literal('style'), style: NewsletterStylePatchSchema }).strict(),
   z.object({ op: z.literal('meta'), ...MetaShape }).strict(),
 ])
 export type NewsletterDesignerOperation = z.infer<typeof NewsletterDesignerOperationSchema>
