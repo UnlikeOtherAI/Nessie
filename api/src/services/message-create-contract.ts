@@ -81,6 +81,8 @@ export type CreateThreadMessageInput = {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
   nativeBrowserClientId?: string
+  directTextRecipientId?: string
+  channelMentionUserIds?: string[]
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send

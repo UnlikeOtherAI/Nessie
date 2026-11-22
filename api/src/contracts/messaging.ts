@@ -292,11 +292,19 @@ export const CreateThreadMessageBodySchema = z
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),
+    // Only the DM write sees this assertion of its intended person pair.
+    directTextRecipientId: z.string().uuid().optional(),
+    // A composer can narrow the server-resolved mentions to selected room members.
+    channelMentionUserIds: z.array(z.string().uuid()).max(50).optional(),
     // Idempotency key minted by the client for one unsent draft. A retried send
     // carrying the same key resolves to the message the first attempt created
     // rather than posting a second copy. Also accepted as an `Idempotency-Key`
     // request header; the body field wins when both are present.
     clientMessageId: z.string().min(1).max(200).optional(),
+  })
+  .refine(body => !body.directTextRecipientId || (!!body.clientMessageId && !!body.content?.trim()
+    && Object.keys(body).every(key => ['content', 'clientMessageId', 'directTextRecipientId'].includes(key))), {
+    message: 'A direct text copy contains only the authored text, recipient and send key.',
   })
   .refine(body => !body.pagedEvidence || body.investigation?.kind === 'search', {
     message: 'Paged evidence requires a search investigation.',

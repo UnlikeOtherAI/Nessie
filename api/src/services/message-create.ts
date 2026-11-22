@@ -141,6 +141,11 @@ export const createThreadMessage = async (
     })
   }
   if (!thread) return { kind: 'thread_not_found' }
+  if (input.directTextRecipientId && (thread.agentId || thread.channel.agentBindings.length
+    || thread.channel.type !== 'dm' || thread.channel.members.length !== 2
+    || !thread.channel.members.some(member => member.user.id === input.directTextRecipientId))) {
+    throw new ChannelPostForbiddenError('The direct conversation has changed.')
+  }
   await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
@@ -191,6 +196,7 @@ export const createThreadMessage = async (
 
   const mentions = await resolveHumanMessageMentions(prisma, {
     channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    channelMentionUserIds: input.directTextRecipientId ? [input.directTextRecipientId] : input.channelMentionUserIds,
     identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
 
@@ -500,13 +506,14 @@ export const createThreadMessage = async (
     answeredCard = txResult.answered ?? undefined
   }
 
-  const pendingAgentInvites = ticketReference ? [] : await findPendingAgentInvites(prisma, {
-    channel: thread.channel,
-    content: input.content,
-    teamId: mentionTeamId,
-    userId: input.userId,
-    resolved: resolvedAgentMentions,
-  })
+  const pendingAgentInvites = ticketReference || input.directTextRecipientId
+    ? [] : await findPendingAgentInvites(prisma, {
+      channel: thread.channel,
+      content: input.content,
+      teamId: mentionTeamId,
+      userId: input.userId,
+      resolved: resolvedAgentMentions,
+    })
 
   return {
     kind: 'created',

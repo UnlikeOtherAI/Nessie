@@ -59,6 +59,7 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 
 /** Extra routing fields for posting a reply into a message thread (#233). */
 export interface SendMessageThreadExtras {
+  channelMentionUserIds?: string[]
   ticketReference?: import('@nessie/schemas').TicketReferenceIntent
   investigation?: import('@nessie/schemas').InvestigationSelection
   pagedEvidence?: import('@nessie/schemas').PagedSearchEvidence
@@ -130,6 +131,7 @@ export const useSendMessageToThread = () => {
       attachmentIds?: string[]
       clientMessageId?: string
       content: string
+      directTextRecipientId?: string
       creditBudgetIntent?: { limitCredits: string }
       explicitGoalIntent?: true
       /**
@@ -147,6 +149,7 @@ export const useSendMessageToThread = () => {
         attachmentIds: input.attachmentIds,
         clientMessageId: input.clientMessageId,
         content: input.content,
+        ...(input.directTextRecipientId ? { directTextRecipientId: input.directTextRecipientId } : {}),
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
         ...(input.explicitGoalIntent ? { explicitGoalIntent: true } : {}),
       })),
