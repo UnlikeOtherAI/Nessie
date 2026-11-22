@@ -7,5 +7,6 @@
     "Some steps always stay with you: signing in on a provider’s page, typing a password, paying, and answering an approval card. When the app reaches one, it gives you the link to open.",
     "Agents using page tools can now reach the menu on each message in a Clients conversation, such as No reply needed.",
     "A connected AI app now sees Nessie’s tools in sections and opens only the section it needs, so its working memory is not filled with hundreds of tools it is not using."
-  ]
+  ],
+  "pullRequest": 1862
 }
