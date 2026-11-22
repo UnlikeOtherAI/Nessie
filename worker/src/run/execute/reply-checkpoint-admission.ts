@@ -1,3 +1,4 @@
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
@@ -27,11 +28,13 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
     context.channel.owningTeamId ?? context.channel.teamId, entitlements)
   if (viewer.kind === 'denied') return
+  const staged = { ...context }
   const fields = await deps.prisma.$transaction(async tx => {
     const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: { status: true } })
     if (admitted.status !== 'pending') return null
     const checkpoint = await loadRunCheckpointForRun(tx as PrismaClient, {
       agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
+      authorizeInvestigations: receipts => admitNarrativeInvestigations(deps, payload, staged, receipts),
       resumer: viewer, rootMessageId: context.replyRootMessageId ?? null,
       runId: context.run.id, threadId: context.run.threadId, ordinaryReplyOnly: true,
     })
@@ -83,6 +86,8 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   })
   if (fields) {
     Object.assign(context.run, fields)
+    context.investigationCitations = staged.investigationCitations
+    context.inheritedInvestigationReceipts = staged.inheritedInvestigationReceipts
     // loadRunContext ran before the reply acquired its predecessor. Apply the
     // same existing cloud-route projection before funding or provider setup.
     Object.assign(context.agent, pinnedRunCloudModelFields(fields))

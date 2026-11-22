@@ -17,6 +17,7 @@ import {
 import { attributionFromActorContext, type DisclosureViewer } from '@nessie/runtime'
 import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/schemas'
 import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
+import { postReferenceList } from './reference-list.js'
 import { buildWorkerKnowledgeOrigin } from './knowledge-provider.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -116,7 +117,7 @@ const resolveQueryEmbedding = async (
 export const runKbSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: { query: string; spaceId?: string; projectId?: string; taskId?: string;
-    limit?: unknown; publishedOnly?: boolean },
+    limit?: unknown; publishedOnly?: boolean; present?: boolean },
 ): Promise<ToolExecutionResult> => {
   const query = input.query.trim()
   if (!query) {
@@ -187,6 +188,9 @@ export const runKbSearchTool = async (
   ).filter((space): space is KnowledgeSpaceRecord => space !== null)
   recordKnowledgeSpaceRead(context, hitSpaces)
   for (const hit of readableHits) await recordPageVersionRead(context, hit.page)
+  const posted = input.present ? await postReferenceList(context, {
+    kind: 'documents', publishedOnly, pageIds: readableHits.map(hit => hit.page.id),
+  }) : null
 
   const lines = readableHits.map((hit, index) =>
     [
@@ -202,7 +206,7 @@ export const runKbSearchTool = async (
   return {
     inputSummary: `query=${query}`,
     knowledgeDiscovery: { kind: 'search', matches: readableHits.length },
-    outputPreview: lines.join('\n'),
+    outputPreview: [...lines, ...(posted ? [posted] : [])].join('\n'),
     toolName: 'kb_search',
   }
 }

@@ -24,6 +24,7 @@ import type { McpTransportConfig } from '@nessie/schemas'
 export type McpDispatchInput = {
   transport: McpTransportConfig
   toolName: string
+  meta?: Record<string, unknown>
   args: unknown
   /** Optional ms timeout for the `tools/call` round-trip. */
   timeoutMs?: number
@@ -104,6 +105,7 @@ export const runMcpTool = async (
     connectionId = await manager.open(toConnectionSpec(input.transport))
     return await manager.callTool(connectionId, input.toolName, input.args, {
       timeoutMs: input.timeoutMs,
+      meta: input.meta,
       abort: input.abort,
     })
   } finally {

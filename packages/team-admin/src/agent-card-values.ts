@@ -1,5 +1,6 @@
 import {
   AGENT_CARD_DEFAULT_INPUT_MAX_CHARS,
+  agentCardFieldIsVisible,
   AGENT_CARD_OWN_ANSWER_MAX_CHARS,
   AgentPortraitCardValuesSchema,
   choiceAllowsOwnAnswer,
@@ -172,9 +173,17 @@ export const validateAgentCardSubmission = (input: {
   const values: Record<string, AgentCardValue> = {}
   const ownAnswers: Record<string, string> = {}
   const missing: { key: string; label: string }[] = []
+  const controllers = new Set(inputBlocks.flatMap(block => block.showWhen ? [block.showWhen.field] : []))
   for (const block of inputBlocks) {
-    const raw = input.values[block.key]
-    if (isAbsent(raw)) {
+    // The schema requires each controller to precede its dependent. Evaluate
+    // the condition against the same validated values that the receipt records.
+    if (!agentCardFieldIsVisible(block, values)) continue
+    const submitted = Object.hasOwn(input.values, block.key)
+    const controller = controllers.has(block.key)
+    const fallback = controller && !block.required ? block.default : undefined
+    const raw = submitted ? input.values[block.key] : fallback
+    // A select can be cleared. A submitted checkbox controller must be boolean.
+    if (isAbsent(raw) && !(controller && submitted && block.input === 'checkbox')) {
       if (action.submits && block.required) missing.push(block)
       continue
     }

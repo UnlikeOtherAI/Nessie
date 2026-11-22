@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "In attesa della tua risposta",
+    "answer": "Rispondi qui",
+    "collapse": "Nascondi modulo",
+    "jump": "Vai al messaggio"
+  },
+  "referenceList": {
+    "documents": "Documenti",
+    "email": "Email",
+    "crm": "Record CRM",
+    "empty": "Nessun record da mostrare.",
+    "unavailable": "Queste informazioni non sono disponibili.",
+    "untitled": "Senza titolo"
+  },
   "compose": {
     "close": "Chiudi il nuovo messaggio",
     "chooseRecipient": "Scegli almeno un destinatario.",
@@ -266,6 +280,7 @@
     "restart": "Riavvia"
   },
   "thinking": {
+    "preparingCard": "Preparazione della scheda…",
     "status": {
       "checking_completion": "Verifico che la risposta sia completa…",
       "continuing": "Proseguo con il lavoro richiesto…"
@@ -319,6 +334,33 @@
     "loadFailed": "Impossibile caricare il ticket.",
     "retry": "Riprova",
     "dismiss": "Chiudi"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorità di {{title}}",
+    "changed": "Priorità attuale: {{current}}. La tua scelta: {{intended}}.",
+    "applyLatest": "Applica al ticket aggiornato",
+    "saveFailed": "Impossibile salvare la priorità. Riprova.",
+    "sent": "Inviato",
+    "sendFailed": "Impossibile inviare i ticket. Controlla l’elenco e riprova.",
+    "compareTickets": "Confronta ticket",
+    "filter": "Filtra per titolo",
+    "sort": "Ordina ticket",
+    "original": "Ordine originale",
+    "byTitle": "Titolo",
+    "onlySelected": "Solo selezionati",
+    "noMatches": "Nessun ticket corrispondente.",
+    "select": "Seleziona {{title}}",
+    "selected": "Selezionati: {{count}}",
+    "action": {
+      "explain": "Spiega la priorità",
+      "compare": "Confronta priorità",
+      "send": "Invia selezione"
+    },
+    "message": {
+      "explain": "Perché il ticket {{ids}} ha questa priorità?",
+      "compare": "Come si confrontano le priorità di questi ticket? {{ids}}",
+      "send": "La mia selezione: {{ids}}"
+    }
   },
   "taskList": {
     "title": "Ticket",
@@ -530,6 +572,8 @@
       "actionError": "Impossibile modificare la chiamata."
     },
     "agentCard": {
+      "loadFailed": "Impossibile caricare la scheda.",
+      "unavailable": "Questa scheda non è disponibile.",
       "portrait": {
         "selfQuestion": "Che aspetto vorresti che avessi?",
         "agentQuestion": "Che aspetto dovrebbe avere {{name}}?",
@@ -831,6 +875,25 @@
       "couldNotLoad": "Impossibile caricare questa bozza.",
       "retry": "Riprova",
       "loadingDraft": "Caricamento bozza…"
+    },
+    "investigate": {
+      "refreshCost": "Questi risultati sono scaduti. Aggiornarli avvia una nuova ricerca sul web a pagamento.",
+      "refreshSearch": "Aggiorna la ricerca",
+      "resultConfirmed": "Questo risultato è ancora nella pagina.",
+      "resultChanged": "Questo risultato è cambiato. Controllalo prima di inviare la domanda.",
+      "resultGone": "«{{title}}» non compare più in questa pagina. Scegli un altro risultato per porre la tua domanda.",
+      "confirmAsk": "Conferma e chiedi",
+      "refreshFailed": "Impossibile aggiornare i risultati. La tua domanda è ancora qui.",
+      "about": "Chiedi informazioni su questo risultato",
+      "aboutTitle": "Fai una domanda su «{{title}}»",
+      "question": "La tua domanda",
+      "why": "Perché questa scelta?",
+      "ask": "Chiedi",
+      "sent": "Domanda inviata nella discussione.",
+      "failed": "Impossibile inviare la domanda. Riapri la fonte e riprova.",
+      "period": "Fai una domanda su un periodo del grafico",
+      "through": "Fino a",
+      "selectedPeriod": "Periodo del grafico: {{period}}"
     },
     "webSearch": {
       "searchNoResults": "Nessun risultato in questa pagina.",

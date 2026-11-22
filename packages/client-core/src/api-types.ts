@@ -186,6 +186,7 @@ export type MessageAuthor = {
 }
 
 export type ThreadMessageRecord = {
+  chatSurface?: import('@nessie/schemas').ChatSurface
   isAnnouncement?: boolean
   requiresConfirmation?: boolean
   agentId?: string | null

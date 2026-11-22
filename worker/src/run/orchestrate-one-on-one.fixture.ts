@@ -135,6 +135,8 @@ export const roomFixture = (options: {
   channel: { memberCount: number; systemChannelType?: string | null; type: 'dm' | 'standard' }
   decisionClient?: DecisionModelClient
   modelAnswer?: string
+  ticketReply?: { rootMessageId: string; metadata: unknown }
+  threadMetadata?: unknown
   /** The trigger is the answer to this agent's card, pressed under it. */
   pressedCardOf?: string
   /**
@@ -198,10 +200,12 @@ export const roomFixture = (options: {
           id: TRIGGER_ID,
           role: 'user',
           rootMessageId: options.pressedCardOf ? CARD_MESSAGE_ID : null,
+          ...options.ticketReply,
           thread: { agentId: null, startedByUserId: null },
           threadId: THREAD_ID,
         }),
       },
+      thread: { findUnique: async () => ({ metadata: options.threadMetadata, _count: { ticketWork: 0 } }) },
       agentCard: {
         findUnique: async ({ where }: { where: { responseMessageId: string } }) => {
           cardReads += 1

@@ -220,7 +220,7 @@ export class McpConnection {
   async callTool(
     name: string,
     args: unknown,
-    opts: CallOptions & { continuation?: McpToolCallContinuation } = {},
+    opts: CallOptions & { continuation?: McpToolCallContinuation; meta?: Record<string, unknown> } = {},
   ): Promise<McpToolResult> {
     const client = this.requireClient()
     const timeoutMs = opts.timeoutMs ?? DEFAULT_CALL_TIMEOUT_MS
@@ -233,7 +233,9 @@ export class McpConnection {
       arguments?: Record<string, unknown>
       inputResponses?: Record<string, unknown>
       requestState?: string
+      _meta?: Record<string, unknown>
     } = { name }
+    if (opts.meta) params._meta = opts.meta
     if (args !== undefined && args !== null) {
       if (typeof args !== 'object') {
         throw classifyError(new Error('tool arguments must be an object or undefined'))

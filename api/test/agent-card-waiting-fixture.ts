@@ -194,7 +194,7 @@ export const cleanupWaitingCard = async (prisma: PrismaClient, seed: WaitingCard
 }
 
 /** The real send and press routes on real deps; only the realtime hub records rather than publishes. */
-export const appFor = (prisma: PrismaClient, seed: WaitingCardSeed, published: Published[]): FastifyInstance => {
+export const appFor = (prisma: PrismaClient, seed: Pick<WaitingCardSeed, 'actorContext'>, published: Published[]): FastifyInstance => {
   const app = Fastify({ logger: false })
   const deps = {
     ...createRequestHelpers(prisma),
@@ -209,6 +209,7 @@ export const appFor = (prisma: PrismaClient, seed: WaitingCardSeed, published: P
       },
     },
     requireActorContext: () => seed.actorContext,
+    requireUserActor: (actor: AuthorizedActionContext) => actor.actor.actorType === 'user',
     sharedModelClient: null,
   } as unknown as RouteDeps & { dashboardCredentials: never }
   registerCreateThreadMessageRoute(app, deps)
