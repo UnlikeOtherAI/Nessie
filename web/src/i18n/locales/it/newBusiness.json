@@ -120,6 +120,14 @@
           "text": "Il tuo storico delle consegne e due clienti che lei può chiamare."
         }
       ],
+      "contact": "Contatto",
+      "files": {
+        "title": "Pronto per te",
+        "spec": "Il loro capitolato per l’ordine del prossimo anno",
+        "quote": "Bozza di preventivo, pronta per il tuo controllo",
+        "thread": "Tutta la conversazione finora",
+        "invite": "Invito sul calendario"
+      },
       "source": "Scritto dall’agente sulla base dell’intera conversazione e delle proprie ricerche."
     },
     "timeline": {

@@ -120,6 +120,14 @@
           "text": "Savu piegāžu rādītājus un divus klientus, kuriem viņa var piezvanīt."
         }
       ],
+      "contact": "Kontakti",
+      "files": {
+        "title": "Sagatavots jums",
+        "spec": "Viņu specifikācija nākamā gada pasūtījumam",
+        "quote": "Cenu piedāvājuma melnraksts jūsu pārbaudei",
+        "thread": "Visa saruna līdz šim",
+        "invite": "Kalendāra ielūgums"
+      },
       "source": "Uzrakstījis aģents, pamatojoties uz visu sarunu un savu izpēti."
     },
     "timeline": {

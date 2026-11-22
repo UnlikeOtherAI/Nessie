@@ -120,6 +120,14 @@
           "text": "Do thaifead seachadta agus beirt chustaiméirí a bhféadfadh sí glaoch orthu."
         }
       ],
+      "contact": "Teagmháil",
+      "files": {
+        "title": "Réidh duit",
+        "spec": "A sonraíocht don ordú an bhliain seo chugainn",
+        "quote": "Dréachtluachan, réidh duit le seiceáil",
+        "thread": "An comhrá ar fad go dtí seo",
+        "invite": "Cuireadh féilire"
+      },
       "source": "Scríofa ag an ngníomhaire ón gcomhrá ar fad agus óna thaighde féin."
     },
     "timeline": {

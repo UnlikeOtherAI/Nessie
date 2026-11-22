@@ -120,6 +120,14 @@
           "text": "Dane o twojej terminowości i dwóch klientów, do których może zadzwonić."
         }
       ],
+      "contact": "Kontakt",
+      "files": {
+        "title": "Gotowe dla ciebie",
+        "spec": "Ich specyfikacja zamówienia na przyszły rok",
+        "quote": "Wstępna wycena do sprawdzenia",
+        "thread": "Cała rozmowa do tej pory",
+        "invite": "Zaproszenie do kalendarza"
+      },
       "source": "Napisana przez agenta na podstawie całej rozmowy i jego własnych badań."
     },
     "timeline": {

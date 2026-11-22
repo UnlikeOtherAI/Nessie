@@ -120,6 +120,14 @@
           "text": "Je leverprestaties en twee klanten die zij kan bellen."
         }
       ],
+      "contact": "Contact",
+      "files": {
+        "title": "Klaar voor je",
+        "spec": "Hun specificatie voor de bestelling van volgend jaar",
+        "quote": "Conceptofferte om te controleren",
+        "thread": "Het hele gesprek tot nu toe",
+        "invite": "Agenda-uitnodiging"
+      },
       "source": "Geschreven door de agent op basis van het hele gesprek en eigen onderzoek."
     },
     "timeline": {

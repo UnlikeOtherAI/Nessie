@@ -120,6 +120,14 @@
           "text": "O seu historial de entregas e dois clientes a quem ela possa ligar."
         }
       ],
+      "contact": "Contacto",
+      "files": {
+        "title": "Pronto para si",
+        "spec": "A especificação deles para a encomenda do próximo ano",
+        "quote": "Orçamento provisório para rever",
+        "thread": "Toda a conversa até agora",
+        "invite": "Convite de calendário"
+      },
       "source": "Escrito pelo agente a partir de toda a conversa e da sua própria pesquisa."
     },
     "timeline": {

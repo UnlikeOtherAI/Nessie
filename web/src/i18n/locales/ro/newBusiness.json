@@ -120,6 +120,14 @@
           "text": "Istoricul tău de livrări și doi clienți pe care îi poate suna."
         }
       ],
+      "contact": "Date de contact",
+      "files": {
+        "title": "Pregătit pentru tine",
+        "spec": "Specificația lor pentru comanda de anul viitor",
+        "quote": "Ciornă de ofertă, de verificat",
+        "thread": "Toată conversația de până acum",
+        "invite": "Invitație în calendar"
+      },
       "source": "Scrisă de agent pe baza întregii conversații și a propriei cercetări."
     },
     "timeline": {
