@@ -253,8 +253,8 @@ runDatabaseTest('a person\'s agent prepares a draft: start it, address it, write
   const [card, gallery, grid] = (await contentOf(prisma, elements)).document.content
   assert.ok(card?.type === 'Card' && card.props.blocks[0]?.type === 'Hero' && card.props.blocks[0].props.pictureId === team.beans)
   assert.ok(gallery?.type === 'Gallery')
-  assert.deepEqual(gallery.props.pictures.map((picture) => picture.pictureId ?? picture.stockId), [team.beans, null])
-  assert.equal(gallery.props.pictures[1]?.stockId, 'food/item-2')
+  assert.deepEqual(gallery.props.pictures.map((picture) => [picture.pictureId, picture.stockId ?? null]),
+    [[team.beans, null], [null, 'food/item-2']])
   assert.ok(grid?.type === 'Products' && grid.props.items[0]?.pictureId === team.beans)
   for (const blocks of [
     [{ type: 'Hero', pictureId: team.outside }],
