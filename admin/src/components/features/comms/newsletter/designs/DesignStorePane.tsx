@@ -1,0 +1,187 @@
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  NEWSLETTER_DESIGN_CATEGORIES,
+  NEWSLETTER_STOCK_INDUSTRIES,
+  UiLanguageSchema,
+  type NewsletterBrand,
+  type NewsletterDesign,
+  type NewsletterDesignCategory,
+  type NewsletterDesignEmail,
+  type UiLanguage,
+} from '@nessie/schemas'
+
+import { useViewport } from '../../../../../hooks/useViewport'
+import { Input, Select } from '../../../../shared/FormControls'
+import {
+  designEmail,
+  firstDesignChoice,
+  hasOwnPictures,
+  type DesignChoice,
+  type DesignPictures,
+} from './design-choice'
+import { DesignPreview } from './DesignPreview'
+import { DESIGN_THUMBNAIL, DesignThumbnail } from './DesignThumbnail'
+import { useNewsletterDesigns } from './registry'
+
+/** A design as a person leaves the store with it: the email it becomes, and what they chose of it. */
+export type ChosenDesign = {
+  choice: DesignChoice
+  design: NewsletterDesign
+  email: NewsletterDesignEmail
+  name: string
+}
+
+const PHONE_CARD = 156
+
+/** A design's words in the reader's language. */
+const copyOf = (design: NewsletterDesign, language: UiLanguage) => design.copy[language]
+
+/**
+ * The design store (docs/standards/newsletter.md → "Designs"): every design
+ * Nessie has, drawn as itself with the pictures of the industry a person
+ * names — or the team's own — so nobody has to imagine their newsletter
+ * through somebody else's trade. A card opens the design large, where its
+ * colour schemes and font pairs are tried before it is used. It is a step of
+ * the dialog that asks what to start from, never a dialog of its own.
+ */
+export const DesignStorePane = ({ brand, initial, onPictures, onSettings, onUse, pictureUrl }: {
+  brand: NewsletterBrand
+  /** The design chosen before, to open on it again. */
+  initial?: { choice: DesignChoice; id: string } | null
+  /** Somebody named an industry: the team's designs are shown with it from now on. */
+  onPictures: (pictures: DesignPictures) => void
+  /** Opens where the team's own pictures and pages are kept; absent where the reader cannot go there. */
+  onSettings?: () => void
+  onUse: (chosen: ChosenDesign) => void
+  pictureUrl?: (pictureId: string) => string | null
+}) => {
+  const { i18n, t } = useTranslation('commsNewsletter')
+  const parsed = UiLanguageSchema.safeParse(i18n.language)
+  const language: UiLanguage = parsed.success ? parsed.data : 'en-GB'
+  const viewport = useViewport()
+  const { designs, failed, retry } = useNewsletterDesigns()
+  const [pictures, setPictures] = useState<DesignPictures>(initial?.choice.pictures ?? brand.industry ?? 'each')
+  const [category, setCategory] = useState<'all' | NewsletterDesignCategory>('all')
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState<{ choice: DesignChoice; id: string } | null>(initial ?? null)
+
+  const choosePictures = (next: DesignPictures) => {
+    setPictures(next)
+    setOpen((current) => (current ? { ...current, choice: { ...current.choice, pictures: next } } : current))
+    onPictures(next)
+  }
+
+  const picker = (
+    <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
+      <span className="shrink-0">{t('designs.pictures')}</span>
+      <Select aria-label={t('designs.pictures')} onChange={(event) => choosePictures(event.target.value as DesignPictures)}
+        value={pictures}>
+        <option value="each">{t('designs.picturesEach')}</option>
+        {hasOwnPictures(brand) ? <option value="own">{t('designs.picturesOwn')}</option> : null}
+        {NEWSLETTER_STOCK_INDUSTRIES.map((industry) => (
+          <option key={industry} value={industry}>{t(`designs.industries.${industry}`)}</option>
+        ))}
+      </Select>
+    </label>
+  )
+
+  // Each card's email, made once for the pictures and language on screen.
+  const emails = useMemo(() => new Map((designs ?? []).map((design) =>
+    [design.id, designEmail(design, firstDesignChoice(design, pictures), brand, language)])),
+  [brand, designs, language, pictures])
+
+  const shown = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase(language)
+    return (designs ?? []).filter((design) => {
+      if (category !== 'all' && design.category !== category) return false
+      if (!needle) return true
+      const copy = copyOf(design, language)
+      return `${copy.name} ${copy.summary}`.toLocaleLowerCase(language).includes(needle)
+    })
+  }, [category, designs, language, query])
+
+  if (failed) {
+    return (
+      <p className="px-4 py-6 text-sm text-[color:var(--danger-text)]">
+        {t('designs.failed')}{' '}
+        <button className="underline" onClick={retry} type="button">{t('actions.retry')}</button>
+      </p>
+    )
+  }
+  if (!designs) return <p className="px-4 py-6 text-sm text-[color:var(--tx3)]">{t('designs.loading')}</p>
+
+  const opened = open ? designs.find((design) => design.id === open.id) ?? null : null
+  if (open && opened) {
+    const email = designEmail(opened, open.choice, brand, language)
+    return (
+      <DesignPreview
+        choice={open.choice}
+        design={opened}
+        email={email}
+        onBack={() => setOpen(null)}
+        onChoice={(choice) => setOpen({ choice, id: opened.id })}
+        onUse={() => onUse({ choice: open.choice, design: opened, email, name: copyOf(opened, language).name })}
+        pictureUrl={pictureUrl}
+        pictures={picker}
+      />
+    )
+  }
+
+  const cardWidth = viewport.atLeast.sm ? DESIGN_THUMBNAIL.width : PHONE_CARD
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[color:var(--sep)] px-4 py-3">
+        {picker}
+        <label className="flex items-center gap-2 text-xs text-[color:var(--tx2)]">
+          <span className="shrink-0">{t('designs.kind')}</span>
+          <Select aria-label={t('designs.kind')}
+            onChange={(event) => setCategory(event.target.value as 'all' | NewsletterDesignCategory)} value={category}>
+            <option value="all">{t('designs.kindAll')}</option>
+            {NEWSLETTER_DESIGN_CATEGORIES.map((kind) => (
+              <option key={kind} value={kind}>{t(`designs.categories.${kind}`)}</option>
+            ))}
+          </Select>
+        </label>
+        <div className="min-w-[10rem] flex-1">
+          <Input aria-label={t('designs.search')} onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('designs.search')} type="search" value={query} />
+        </div>
+        {onSettings ? (
+          <button className="text-xs text-[color:var(--accent-text)] underline" onClick={onSettings} type="button">
+            {t('designs.brandLink')}
+          </button>
+        ) : null}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        {shown.length === 0 ? <p className="text-sm text-[color:var(--tx3)]">{t('designs.none')}</p> : (
+          <ul className="grid justify-center gap-4"
+            style={{ gridTemplateColumns: `repeat(auto-fill, ${cardWidth + 16}px)` }}>
+            {shown.map((design) => {
+              const copy = copyOf(design, language)
+              const email = emails.get(design.id)
+              return (
+                <li key={design.id}>
+                  <button
+                    className="grid w-full gap-2 rounded-md border border-[color:var(--sep)] p-2 text-left transition-colors hover:border-[color:var(--border-strong)] hover:bg-[color:var(--overlay-weak)]"
+                    onClick={() => setOpen({ choice: firstDesignChoice(design, pictures), id: design.id })}
+                    type="button"
+                  >
+                    {email ? <DesignThumbnail document={email.document} pictureUrl={pictureUrl} width={cardWidth} /> : null}
+                    <span className="truncate text-sm font-medium text-[color:var(--tx)]">{copy.name}</span>
+                    <span className="flex items-center gap-1" aria-hidden="true">
+                      {design.palettes.slice(0, 8).map((palette) => (
+                        <span className="h-3 w-3 rounded-full" key={palette.id}
+                          style={{ background: palette.accent, boxShadow: `inset 0 0 0 1px ${palette.line}` }} />
+                      ))}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}

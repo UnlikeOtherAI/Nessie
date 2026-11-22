@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import { useNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
+import { hostedFontHref } from '../designs/hosted-fonts'
 import { useNewsletterTeam } from './useNewsletterTeam'
 
 /** A grey frame with a picture mark: what a preview shows where a picture has not been chosen. */
@@ -39,6 +40,9 @@ export const useEmailPreviewContext = (input: {
   const language = UiLanguageSchema.safeParse(i18n.language)
   const { pictureUrl, previewText, subject } = input
   return useMemo(() => newsletterPreviewContext({
+    // Nessie's own pictures, icons and fonts are files of the admin itself.
+    assetOrigin: window.location.origin,
+    fontStylesheet: (family) => hostedFontHref(family),
     language: sent?.language ?? (language.success ? language.data : 'en-GB'),
     logoUrl: sent ? sent.logoUrl : team.logoUrl,
     missingPictureUrl: PLACEHOLDER,
