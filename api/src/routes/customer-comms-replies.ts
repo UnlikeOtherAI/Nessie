@@ -72,6 +72,7 @@ export const registerCustomerCommsReplyRoutes = (
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (actor.actionContext.agentCredentialId) return sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
     const params = parseInput(z.object({ approvalId: z.string().uuid() }).strict(), request.params, reply, 'params')
     if (!params) return reply
     try {
@@ -88,6 +89,7 @@ export const registerCustomerCommsReplyRoutes = (
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (actor.actionContext.agentCredentialId) return sendApiError(reply, 404, 'NOT_FOUND', 'Draft not found')
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {

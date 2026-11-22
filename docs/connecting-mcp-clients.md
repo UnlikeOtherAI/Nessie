@@ -120,6 +120,11 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Clients Inbox:** Filter by channel, assignee or CRM stage. Read received
+  files and drafts awaiting you, change whether a message needs a reply, or
+  ask the channel agent to prepare a reply. Open the tool’s review path in
+  Nessie to decide a proposal or approve an email. Resuming automatic replies
+  requires **Message customers**. [Clients conversation tools](standards/clients-conversations.md#mcp)
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

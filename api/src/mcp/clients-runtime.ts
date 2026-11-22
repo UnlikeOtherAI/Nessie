@@ -20,6 +20,10 @@ import {
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
+import { createConversationRecordsReader } from '../services/comms/conversation-records-reader.js'
+import { ClientsDraftPreviewError, readClientsDraftPreview, readConversationClientsDraftPreview } from '../services/comms/draft-preview.js'
+import { prepareCommsSenderRequest, type CommsSenderPrepare } from '../services/comms/sender-prepare.js'
+import { CommsSenderRequestError } from '../services/comms/sender-request.js'
 import { CommsConversationChangeError } from '../services/comms/conversation-changes.js'
 import { resolveCommsConversationScope } from '../services/comms/conversation-query.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -55,6 +59,10 @@ export type McpClientsRuntime = {
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
     Promise<{ enabled: boolean; canManage: boolean }>
   crm?: McpCrmRuntime
+  records?: ReturnType<typeof createConversationRecordsReader>
+  readDraft?: (actor: AuthorizedActionContext, conversationId: string, approvalId?: string) =>
+    ReturnType<typeof readConversationClientsDraftPreview>
+  prepareSender?: CommsSenderPrepare
   contacts: ContactServiceDeps
   outreach: OutreachServices
   services: ReturnType<typeof createCommsEndpointServiceAccess>
@@ -83,12 +91,23 @@ const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
-    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
+    logger?: Parameters<typeof createOutreachServices>[1]['logger'] & Parameters<typeof prepareCommsSenderRequest>[1];
+    whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
+  records: createConversationRecordsReader(deps),
+  readDraft: (actor, conversationId, approvalId) => {
+    const authority = { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }
+    return approvalId
+      ? readClientsDraftPreview(deps.prisma, actor, approvalId, conversationId, deps.fileService, authority)
+      : readConversationClientsDraftPreview(deps.prisma, actor, conversationId, deps.fileService, authority)
+  },
+  prepareSender: prepareCommsSenderRequest(deps, input.logger ?? console),
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays: deps.personDisplays,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
@@ -149,6 +168,8 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (
     error instanceof CommsReplyFailure
     || error instanceof CommsConversationChangeError
+    || error instanceof CommsSenderRequestError
+    || error instanceof ClientsDraftPreviewError
     || error instanceof ContactActionError
     || error instanceof NewsletterError
     || error instanceof CommsMailboxReplyError

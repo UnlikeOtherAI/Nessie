@@ -3,8 +3,8 @@ import { z } from 'zod'
 import { CommsSenderRequestSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readCommsSender, CommsSenderReadError } from '../services/comms/sender-reader.js'
-import { requestCommsSenderReply, CommsSenderRequestError } from '../services/comms/sender-request.js'
-import { deliverCreatedMessage } from '../services/message-delivery.js'
+import { CommsSenderRequestError } from '../services/comms/sender-request.js'
+import { prepareCommsSenderRequest } from '../services/comms/sender-prepare.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 const Params = z.object({ id: z.string().uuid() }).strict()
@@ -36,13 +36,8 @@ export const registerCustomerCommsSenderRoutes = (app: FastifyInstance, deps: Ro
     const input = parseInput(CommsSenderRequestSchema, request.body, reply)
     if (!params || !query || !input) return reply
     try {
-      const sent = await requestCommsSenderReply(deps.prisma, actor, params.id, query.identityId,
-        CommsSenderRequestSchema.parse(input),deps.uoaIdentityDirectory,
-        { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })
-      if (!sent) return sendApiError(reply, 404, 'NOT_FOUND', 'Sender not found')
-      if (sent.result.kind === 'created') await deliverCreatedMessage(deps,
-        { actorContext: actor, log: request.log, result: sent.result, thread: sent.thread })
-      return createApiResponse({ threadId: sent.threadId, messageId: sent.messageId })
+      const sent = await prepareCommsSenderRequest(deps, request.log)(actor, params.id, query.identityId, input)
+      return sent ? createApiResponse(sent) : sendApiError(reply, 404, 'NOT_FOUND', 'Sender not found')
     } catch (error) {
       if (error instanceof CommsSenderRequestError) return sendApiError(reply, error.status, error.code, error.message)
       throw error
