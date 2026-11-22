@@ -221,7 +221,7 @@ runDatabaseTest('continue: a paused run resumes from the checkpoint its pause wr
       organizationId: seed.organizationId,
       reason: 'paused',
       runId: run.id,
-      sources: [],
+      sources: { version: 1, links: [], investigationReceipts: [] },
       taskId: run.taskId,
       threadId: seed.threadId,
     },
@@ -249,6 +249,7 @@ runDatabaseTest('continue: a legacy paused checkpoint cannot invent a missing ro
   const seed = await seedTeam(prisma, t)
   const run = await createRun(prisma, seed, 'completed')
   const checkpoint = await prisma.runCheckpoint.create({ data: { agentId: seed.agentId,
+    sources: { version: 1, links: [], investigationReceipts: [] },
     generation: 1, note: 'Unreconciled earlier work.', organizationId: seed.organizationId,
     reason: 'paused', runId: run.id, taskId: run.taskId, threadId: seed.threadId } })
   await assert.rejects(() => continueRun(prisma, actorFor(seed), {

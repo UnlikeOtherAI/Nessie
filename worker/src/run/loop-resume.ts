@@ -74,6 +74,8 @@ export type RecordedToolResult = {
  * ask the provider again.
  */
 export type LoopResumeState = {
+  /** Sealed with the messages and conversation watermark, including an explicit empty set. */
+  investigationReceipts?: import('@nessie/schemas').InvestigationReceipt[]
   discoveryContinuation?: import('./discovery-continuation.js').DiscoveryContinuationState
   /** Catalog selections only; fresh setup rechecks availability on restore. */
   activeToolIds?: string[]

@@ -11,6 +11,7 @@ import {
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import {
+  createChatSurface,
   parseAgentId,
   parseThreadId,
   parseUserId,
@@ -102,8 +103,10 @@ const mapThreadMessageRecord = (
   // status text, run-stop reasons, document references, embed ids — and the
   // admin renders cards from it *outside* the placeholder branch, including an
   // actionable Continue button. A withheld row carries none of it.
+  chatSurface: withheld || message.deletedAt
+    ? undefined : createChatSurface(message.id, message.metadata, message.threadId, message.role),
   metadata:
-    !withheld
+    !message.deletedAt && !withheld
     && message.metadata
     && typeof message.metadata === 'object'
     && !Array.isArray(message.metadata)

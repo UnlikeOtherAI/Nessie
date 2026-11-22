@@ -15,7 +15,9 @@ import { ExecutorCapabilityDescriptorSchema, IMPLEMENTED_EXECUTOR_OPERATION_KEYS
 import { claimOutcomeJobAccessContinuation, isProjectAccessibleToUser,
   OutcomeJobError, requireOutcomeJob } from '@nessie/team-admin'
 import { canUserReadRunBasis } from './run-disclosure.js'
-import { resumeSuspendedRun } from '@nessie/team-admin'
+import { resumeSuspendedRun, ResumeRollback } from '@nessie/team-admin'
+import { prepareCheckpointEvidence } from '@nessie/worker/checkpoint-admission'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 
 type Db = Prisma.TransactionClient
 
@@ -157,8 +159,9 @@ export const resumeOutcomeJobAccess = async (
   prisma: PrismaClient,
   context: AuthorizedActionContext,
   outcomeJobId: string,
-  blockId: string,
+  blockId: string, admission?: HumanAuthorityAdmission,
 ) => claimOutcomeJobAccessContinuation(prisma, context, outcomeJobId, blockId, {
+  prepareEvidence: prepareCheckpointEvidence(prisma, admission),
   verify: async (tx, block) => {
     if (!block.runId) return false
     const selectedTeamId = selectedTeamIdOf(context.tenant)
@@ -195,7 +198,7 @@ export const resumeOutcomeJobAccess = async (
     }
     return false
   },
-  resume: async (tx, block) => {
+  resume: async (tx, block, admitNarrative) => {
     if (!block.runId) throw new OutcomeJobError('OUTCOME_JOB_RUN_INVALID', 'Blocked run is missing.', 409)
     const run = await tx.run.findUnique({ where: { id: block.runId },
       select: { triggerMessageId: true, threadId: true } })
@@ -215,7 +218,7 @@ export const resumeOutcomeJobAccess = async (
         + 'Check the existing tool effect ledger before any repeated write.',
     } })
     const resumed = await resumeSuspendedRun(tx, {
-      eventPayload: { outcomeAccessBlockId: block.id,
+      admitNarrative, eventPayload: { outcomeAccessBlockId: block.id,
         completedEffects: block.completedEffects as Prisma.InputJsonValue,
         operationKey: block.operationKey },
       interactive: false, organizationId: context.tenant.organizationId,
@@ -225,4 +228,9 @@ export const resumeOutcomeJobAccess = async (
     })
     return resumed
   },
+}).catch(error => {
+  if (error instanceof ResumeRollback && error.reason === 'invalid_resume_state') {
+    throw new OutcomeJobError('OUTCOME_JOB_CHECKPOINT_INVALID', 'The access wait has no resumable checkpoint.', 409)
+  }
+  throw error
 })

@@ -1,7 +1,8 @@
+import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
 import { specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, parseAgentId, parseRunId, parseTaskId, parseThreadId } from '@nessie/schemas'
-import { admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
+import { claimCheckpointForRun, admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
 import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
@@ -64,6 +65,8 @@ export const returnDelegationResults = async (
       // result bytes are put back into the coordinator's context.
     }
   }
+  const verify = await prepareCheckpointEvidence(prisma, deps.humanAuthority)(source.parentRunId,
+    AuthorizedActionContextSchema.parse(source.actorContext))
   await prisma.$transaction(async (tx) => {
     const goalBinding = await admitGoalResume(tx, original, source.id)
     await lockDelegationJob(tx, source.rootRunId)
@@ -192,15 +195,22 @@ export const returnDelegationResults = async (
       status: 'pending', threadId: parent.threadId, triggerMessageId: message.id,
       replyPlacement: parent.replyPlacement, replyRootMessageId: parent.replyRootMessageId,
     } })
-    if (checkpoint) await tx.runCheckpoint.update({ where: { id: checkpoint.id }, data: {
-      consumedAt: new Date(), consumedByRunId: run.id,
-    } })
     if (snapshots.length) await tx.runCoreDocumentSnapshot.createMany({
       data: snapshots.map((snapshot) => ({ ...snapshot, runId: run.id })),
     })
     const task = await tx.task.create({ data: {
       agentId: parent.agentId, organizationId: source.organizationId, purpose: 'Review delegated results', runId: run.id, status: 'inbox',
     } })
+    const channel = parent.thread.channel
+    const actorContext = delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
+      agentId: parent.agentId, channelId: channel.id, organizationId: source.organizationId,
+      projectId: channel.projectId, teamId: channelRoomTeamId(channel), taskId: task.id,
+      threadId: parent.threadId,
+    })
+    if (checkpoint && !await claimCheckpointForRun(tx, checkpoint, run.id,
+      receipts => verify(tx, receipts, actorContext))) {
+      throw new Error('CHECKPOINT_ALREADY_CONSUMED')
+    }
     await tx.agentDelegation.updateMany({ where: { id: { in: items.map((item) => item.id) } }, data: {
       continuationRunId: run.id, deliveredAt: new Date(),
     } })
@@ -208,13 +218,8 @@ export const returnDelegationResults = async (
       where: { id: parent.delegationInvocationId }, data: {
       targetRunId: run.id, status: 'working', resultText: null,
     } })
-    const channel = parent.thread.channel
     await enqueueRunExecution(tx, {
-      actorContext: delegationActor(AuthorizedActionContextSchema.parse(source.actorContext), {
-        agentId: parent.agentId, channelId: channel.id, organizationId: source.organizationId,
-        projectId: channel.projectId, teamId: channelRoomTeamId(channel), taskId: task.id,
-        threadId: parent.threadId,
-      }),
+      actorContext,
       agentId: parseAgentId(parent.agentId), interactive: false, messageId: message.id,
       ...(parent.principalUserId ? { principalUserId: parent.principalUserId } : {}),
       runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(parent.threadId),

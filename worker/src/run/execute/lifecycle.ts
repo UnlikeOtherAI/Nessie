@@ -304,10 +304,10 @@ export const updateRunStatus = async (prisma: PrismaClient, runId: string, statu
 }
 
 /** Park with the exact approval/checkpoint transaction; effects release the ambient fence only after commit. */
-export const parkRunApprovalInTransaction = async (tx: Prisma.TransactionClient, prisma: PrismaClient,
-  runId: string): Promise<() => Promise<void>> => {
-  const persisted = await persistRunStatus(tx, runId, 'waiting_approval')
-  return () => finishRunStatusEffects(prisma, runId, 'waiting_approval', null, persisted)
+export const parkRunInTransaction = async (tx: Prisma.TransactionClient, prisma: PrismaClient,
+  runId: string, status: 'waiting_approval' | 'waiting_input'): Promise<() => Promise<void>> => {
+  const persisted = await persistRunStatus(tx, runId, status)
+  return () => finishRunStatusEffects(prisma, runId, status, null, persisted)
 }
 
 export type RunClaim =

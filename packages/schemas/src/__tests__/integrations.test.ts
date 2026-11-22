@@ -168,59 +168,13 @@ test('DeepWaterResearchLaunchRequestSchema keeps launcher controls MCP-safe', ()
   )
 })
 
-test('Deep Water chat cards can prefill the reviewed research launcher only', () => {
-  const card = IntegrationUiCardSchema.parse({
-    actions: [
-      {
-        label: 'Review research',
-        preset: {
-          depth: 'deep',
-          outputLanguage: 'fr',
-          query: 'Compare European geothermal funding models.',
-          searchesPerPillar: 6,
-          sections: 10,
-        },
-        type: 'open_deep_water_research_launcher',
-        variant: 'primary',
-      },
-    ],
-    kind: 'deep_research',
-    productSlug: 'deep-water',
-    status: 'idle',
-    title: 'Geothermal funding research',
-  })
-
-  assert.equal(card.actions?.[0]?.type, 'open_deep_water_research_launcher')
-  assert.equal(card.actions?.[0]?.preset?.outputLanguage, 'fr')
-  assert.equal(card.actions?.[0]?.preset?.sections, 10)
-  // Cards authored before titles were dropped still render: the preset schema
-  // is strict, so rejecting their stored `title` would blank an old message.
-  assert.equal(
-    IntegrationUiCardSchema.safeParse({
-      actions: [
-        {
-          label: 'Run again',
-          preset: { depth: 'deep', query: 'x', title: 'Legacy card title' },
-          type: 'open_deep_water_research_launcher',
-        },
-      ],
-      kind: 'deep_research',
-      productSlug: 'deep-water',
-      status: 'idle',
-      title: 'Legacy card',
-    }).success,
-    true,
-  )
-  assert.equal(
-    IntegrationUiCardSchema.safeParse({
-      actions: [{ label: 'Open launcher', type: 'open_deep_water_research_launcher' }],
-      kind: 'integration',
-      productSlug: 'deeptest',
-      status: 'idle',
-      title: 'Wrong product',
-    }).success,
-    false,
-  )
+test('retired research cards and launcher actions are rejected by current writers', () => {
+  const result = { kind: 'integration', status: 'completed', title: 'Report ready' }
+  assert.equal(IntegrationUiCardSchema.safeParse({ ...result, kind: 'deep_research' }).success, false)
+  assert.equal(IntegrationUiCardSchema.safeParse({ ...result, actions: [
+    { label: 'Run again', type: 'open_deep_water_research_launcher' },
+  ] }).success, false)
+  assert.equal(IntegrationUiCardSchema.safeParse(result).success, true)
 })
 
 test('DeepWaterResearchRunRecordSchema accepts durable Deep Water run projection', () => {
@@ -349,6 +303,11 @@ test('IntegrationPluginManifestSchema defaults surfaces to an empty array', () =
     usage: { ledger: 'none', connectorType: null, costFields: [] },
   }
   assert.deepEqual(IntegrationPluginManifestSchema.parse(manifest).surfaces, [])
+  const liveCard = { kind: 'integration', label: 'Report', status: 'available' }
+  const oldCards = [liveCard, { ...liveCard, kind: 'deep_research' }]
+  assert.deepEqual(IntegrationPluginManifestSchema.parse({
+    ...manifest, ui: { ...manifest.ui, cards: oldCards },
+  }).ui.cards, [liveCard])
   const withSurface = IntegrationPluginManifestSchema.parse({
     ...manifest,
     surfaces: [{

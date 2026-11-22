@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { readRunStop } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useContinueRun } from '../../../facades/runs/hooks'
@@ -14,23 +14,6 @@ import { useToasts } from '../../../providers/ToastProvider'
  * button is an affordance, not a requirement — replying in the thread resumes
  * the same checkpoint through the ordinary run path.
  */
-const RunStopSchema = z.object({
-  checkpointId: z.string().min(1).optional(),
-  continuable: z.boolean(),
-  runId: z.string().min(1),
-  stopReason: z.string().min(1),
-})
-
-const readRunStop = (
-  metadata: Record<string, unknown> | undefined,
-): z.infer<typeof RunStopSchema> | null => {
-  const parsed = RunStopSchema.safeParse(metadata?.runStop)
-  if (!parsed.success) return null
-  // Nothing to resume from without an unconsumed checkpoint id.
-  if (!parsed.data.continuable || !parsed.data.checkpointId) return null
-  return parsed.data
-}
-
 export const RunStopContinue = ({
   metadata,
 }: {
