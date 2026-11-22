@@ -16,7 +16,7 @@
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "Csatorna hozzáadásához a szervezet tulajdonosa vagy adminisztrátora szükséges.",
+      "A csapattagok az általuk kezelt címhez e-mail-csatornát adhatnak hozzá. Más csatornatípusokhoz a szervezet tulajdonosa vagy rendszergazdája szükséges.",
       "Facebook és Instagram esetén: egy Facebook-oldal, amelyet az Üzenetküldés feladattal kezel, és Instagram esetén egy ahhoz az oldalhoz kapcsolt profi fiók.",
       "E-mail esetén: egy közös csapat-cím, amelyet az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztattak."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Közös e-mail-cím megválaszolása",
     "steps": [
+      "Csatorna hozzáadásakor válaszd az E-mail lehetőséget, és csatlakoztass egy általad kezelt címet. A Gmailhez használj alkalmazásjelszót. Az új csatornát csak azok olvashatják, akiknek hozzáférést adsz.",
       "A <strong>Csatorna hozzáadása</strong> részben nyomja meg a <strong>Postafiók kiválasztása</strong> gombot az <strong>E-mail</strong> alatt, válassza ki a csapat postafiókját, és nyomja meg a <strong>Postafiók hozzáadása</strong> gombot. A csapat minden tagja ezután olvashatja a közös üzeneteit.",
       "A csatorna <strong>Csak olvasható</strong> állapotban indul. Amikor onnan már semmi más nem válaszol, töltse ki a <strong>Küldés indítása a Nessie-ből</strong> részt, és nyomja meg a <strong>Küldés aktiválása</strong> gombot.",
       "A <strong>Bejövő leveleket így olvassa</strong> alatt válasszon olyan személyt, aki a csapatban marad; a Nessie az ő hozzáférésével olvassa a postafiókot."

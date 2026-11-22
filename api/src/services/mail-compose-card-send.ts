@@ -43,7 +43,8 @@ export const sendMailComposeCard = async (
     throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
   }
   const actor = { organizationId: actorContext.tenant.organizationId,
-    teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }
+    teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId,
+    uoaTeamRoles: actorContext.actionContext.uoaTeamRoles }
   const accounts = await listConnectedMailAccounts(deps.prisma, actor)
   if (!accounts.some((account) => account.id === record.data.accountId
     && account.source === record.data.source && account.canSend)) throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')

@@ -29,7 +29,7 @@ export const settleCommsReply = async (
     select: {
       id: true, conversationId: true, streamId: true, replyCoverage: true,
       deliveryState: true,
-      stream: { select: { endpointId: true } },
+      stream: { select: { endpointId: true, endpoint: { select: { grantRequired: true } } } },
     },
   })
   if (!outbound?.streamId || !outbound.stream) return
@@ -99,7 +99,7 @@ export const settleCommsReply = async (
   if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
 
   if (input.deliveryState === 'sent') {
-    await queueCommsCrmSuggestionReview(tx, outbound.id)
+    if (!outbound.stream.endpoint.grantRequired) await queueCommsCrmSuggestionReview(tx, outbound.id)
     await tx.commsMessage.updateMany({
       where: {
         kind: 'inbound',

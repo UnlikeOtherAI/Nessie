@@ -38,11 +38,12 @@ export const prepareCommsAgentEndpointAuthority = async (
 ): Promise<(tx: Prisma.TransactionClient) => Promise<boolean>> => {
   const [endpoint, role] = await Promise.all([
     prisma.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
-      organizationId: true, teamId: true, provider: true, status: true,
+      organizationId: true, teamId: true, provider: true, status: true, grantRequired: true,
     } }),
     findAgentChannelRole(prisma, input),
   ])
   if (!endpoint || !role || !commsAgentRoleAllows(role.mode, input.access)
+    || (endpoint.grantRequired && !input.expectedBinding)
     || endpoint.organizationId !== input.organizationId || endpoint.teamId !== input.teamId
     || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
 

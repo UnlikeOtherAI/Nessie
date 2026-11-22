@@ -4,6 +4,7 @@ type MailboxRow = {
   id: string
   organizationId: string
   status: string
+  clientsOnly?: boolean
   ownerUserId: string | null
   teamId: string | null
 }
@@ -12,7 +13,7 @@ type AgentArm = { systemManaged: boolean; agentKind?: string; delegationMode?: s
 type AgentQuery = { where: { id: string; organizationId: string; deletedAt: null; OR: AgentArm[] };
   select: { systemManaged: true } }
 type MailboxQuery = { orderBy: { createdAt: string }; where: {
-  organizationId: string; status: string; ownerUserId?: string | null; teamId?: null;
+  organizationId: string; status: string; clientsOnly: boolean; ownerUserId?: string | null; teamId?: null;
   agentAccess: { some: { agentId: string; grantedByUserId?: string | null } }
 } }
 
@@ -53,11 +54,13 @@ export const createMailboxReachDelegates = <T extends MailboxRow>(input: {
         ...(agent.systemManaged ? { grantedByUserId: effectiveUserId } : {}) }
       assert.deepEqual(query, {
         orderBy: { createdAt: 'asc' },
-        where: { organizationId: agent.organizationId, status: 'active', agentAccess: { some: grant },
+        where: { organizationId: agent.organizationId, status: 'active', clientsOnly: false,
+          agentAccess: { some: grant },
           ...(agent.systemManaged ? { ownerUserId: effectiveUserId, teamId: null } : {}) },
       }, 'mailbox lookup must retain explicit grants and the private PA owner/issuer restriction')
       return input.connections().filter(row => row.organizationId === query.where.organizationId
         && row.status === query.where.status
+        && (row.clientsOnly ?? false) === query.where.clientsOnly
         && (query.where.ownerUserId === undefined || row.ownerUserId === query.where.ownerUserId)
         && (query.where.teamId === undefined || row.teamId === query.where.teamId)
         && input.grants().some(access => access.connectionId === row.id && access.agentId === grant.agentId

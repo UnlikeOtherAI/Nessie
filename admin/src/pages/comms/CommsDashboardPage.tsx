@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { ConversationsCard } from '../../components/features/comms/dashboard/ConversationsCard'
 import { readDashboardRange, readDashboardTab, readMemberStatus, readPage } from '../../components/features/comms/dashboard/dashboard-format'
@@ -14,7 +14,6 @@ import { isFirstTime } from '../../components/features/comms/setup/clients-setup
 import { Icon } from '../../components/primitives/icons'
 import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
@@ -40,7 +39,6 @@ export const CommsDashboardPage = () => {
   const single = useNavigationLayout() === 'single'
   const [params, setParams] = useSearchParams()
   const { me } = useAuthSession()
-  const isAdmin = useIsOrganizationAdmin()
   const endpointsQuery = useCommsEndpoints()
   const authorities = useCustomerAuthorities()
   const { canConfigureCrm, endpoints, isLoading: teamsLoading, teams, waitingWebsiteChats } = useCommsTeams()
@@ -182,13 +180,17 @@ export const CommsDashboardPage = () => {
         <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
           {!setup.loaded ? null : firstTime ? (
             <ClientsSetupGuide
-              canAddChannel={isAdmin}
+              canAddChannel={Boolean(activeTeamId)}
               channels={endpoints}
               mailboxesAvailable={(endpointsQuery.data?.availableMailboxes.length ?? 0) > 0}
               onAddChannel={() => setAddingChannel(true)}
               waitingWebsiteChats={waitingWebsiteChats}
             />
           ) : cards}
+          {authorities.data?.teams.some(team => team.id === activeTeamId && team.canConfigure) &&
+            <Link className="admin-button admin-button-secondary mt-4" to="/comms/sales-lifecycle">
+              {t('commsOutbox:sales.edit')}
+            </Link>}
         </div>
       </div>
       <AddChannelDialog

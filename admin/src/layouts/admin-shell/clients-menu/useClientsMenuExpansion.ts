@@ -4,6 +4,7 @@ import type { SidebarMenuExpansionController } from '../../../components/shared/
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { isCurrentTeamContent, scopedContentStorageKey } from '../../../lib/team-content-context'
 import { useCookieBackedSidebarSections } from '../useCookieBackedSidebarSections'
+import { OUTBOX_LIFECYCLE_EXPANSION_ID } from './lifecycle-menu'
 import {
   ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, BUSINESSES_EXPANSION_ID,
   CONTACTS_EXPANSION_ID, INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, OUTREACH_EXPANSION_ID, PEOPLE_EXPANSION_ID,
@@ -11,7 +12,7 @@ import {
 } from './buildClientsMenuModel'
 
 const IDS: readonly string[] = [
-  ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, OUTBOX_EXPANSION_ID,
+  ACCOUNTS_EXPANSION_ID, INBOX_LIFECYCLE_EXPANSION_ID, OUTBOX_LIFECYCLE_EXPANSION_ID, OUTBOX_EXPANSION_ID,
   INBOX_EXPANSION_ID, NEWSLETTER_EXPANSION_ID, OUTREACH_EXPANSION_ID, CONTACTS_EXPANSION_ID, PEOPLE_EXPANSION_ID,
   BUSINESSES_EXPANSION_ID,
   MAILBOXES_EXPANSION_ID,

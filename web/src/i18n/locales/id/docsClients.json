@@ -14,6 +14,13 @@
       "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Ikuti percakapan melalui tahap penjualan",
+    "text": [
+      "Di Klien, buka siklus hidup di Kotak Keluar atau Kotak Masuk. Hanya tahap yang berisi pesan yang muncul. Setelah pengiriman pertama dikonfirmasi, pesan tetap di Kotak Keluar sebagai kontak dingin. Balasan pelanggan memindahkan seluruh percakapan ke Kotak Masuk. Dari sana, siapkan pesan lanjutan untuk ditinjau di Kotak Keluar pada tahap saat ini.",
+      "Buka riwayat revisi di bawah draf atau pesan terkirim untuk membaca versi sebelumnya. Admin tim mengubah tahap dan petunjuk di Admin › Klien › Catatan pelanggan › Siklus penjualan. Jev menggunakan petunjuk tersebut untuk mengelompokkan setiap hubungan pelanggan."
+    ]
+  },
   "before": {
     "title": "Sebelum Anda mulai",
     "items": [
@@ -189,7 +196,8 @@
       "Administrator menghubungkan saluran; setiap orang di tim dapat menjawab, menugaskan, dan menyelesaikan.",
       "Agen hanya mengirim sejumlah terbatas balasan otomatis per jam dan per hari ke satu percakapan, lalu berhenti dan menyebutkannya.",
       "Facebook dan Instagram hanya mengizinkan balasan dalam 24 jam sejak pesan terakhir pelanggan. Kotak balasan memberi tahu Anda ketika jendela itu sudah tertutup.",
-      "Kotak surat yang dihubungkan atas nama diri sendiri berada di <strong>Kotak surat</strong> dalam menu yang sama. Itu surat pribadi Anda, bukan kotak masuk tim."
+      "Di Klien, buka Kotak masuk → Akun. Kotak surat pribadi Anda muncul di samping kanal tim. Buka pengaturan kotak surat melalui menunya.",
+      "Di pengaturan kotak surat, Anda dapat memberikan akses kepada agen tertentu, mengalihkan kepemilikan kepada orang lain, atau mengizinkan tim membaca pesan dan lampiran yang sudah ada maupun yang akan datang. Pemilik baru Gmail harus login. Pengiriman dari kotak surat tim diaktifkan secara terpisah."
     ]
   }
 }

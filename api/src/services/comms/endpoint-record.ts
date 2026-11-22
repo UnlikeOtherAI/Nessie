@@ -49,7 +49,7 @@ export const commsEndpointRecord = (
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
       : web || (endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active')
-  const manages = role === 'manager' && viewer.isAdmin
+  const manages = role === 'manager' && (viewer.isAdmin || (endpoint.provider === 'email' && endpoint.grantRequired))
   return {
     id: endpoint.id,
     label: endpoint.label,
@@ -76,7 +76,7 @@ export const commsEndpointRecord = (
     lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
-    canDisconnect: meta && manages,
+    canDisconnect: (meta || (endpoint.provider === 'email' && endpoint.grantRequired)) && manages,
     canManageAgents: (meta || web || endpoint.provider === 'email') && manages && endpoint.status !== 'disconnected',
     connection: meta && endpoint.metaPageConnection
       ? {

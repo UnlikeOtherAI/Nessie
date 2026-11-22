@@ -163,7 +163,10 @@ export type RunContext = {
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean
-  deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
+  deferredMailDoorway?: {
+    pointer: import('@nessie/schemas').MailPresentToolInput
+    prepare: () => Promise<{ authorizePost: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<void> }>
+  }
   assertContextSources?: () => Promise<void>
   captureContextSourceReceipts?: () => Promise<import('./context-state-store.js').ContextSourceReceipt[]>
   archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';

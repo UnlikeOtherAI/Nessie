@@ -37,6 +37,21 @@
       "Når en agent nævner dig med <strong>@</strong> eller sender et kort, der udpeger dig til at svare, får du et punkt i din klokke og den samme notifikation på dine enheder, som når en person nævner dig. <strong>Indstillinger › Notifikationer › Omtaler</strong> slår notifikationen på dine enheder til eller fra. Den stopper også, hvis du slår lyden fra for kanalen; punktet i din klokke bliver stående."
     ]
   },
+  "webhooks": {
+    "title": "Send advarsler fra andre værktøjer",
+    "intro": "Giv et værktøj, f.eks. din overvågning, en build-server eller et script, sin egen adresse i en kanal. Alt, hvad det sender dertil, vises i kanalen som en besked under det navn, du har valgt.",
+    "steps": [
+      "Åbn kanalen, tryk på <strong>Details</strong>, og vælg <strong>Webhooks</strong>.",
+      "Skriv et navn, f.eks. Sentry, og tryk på <strong>Create webhook</strong>.",
+      "Kopiér <strong>Address</strong> med det samme, fordi Nessie kun viser den denne ene gang, og indsæt den i det andet værktøj. Testkommandoen ved siden af sender en første besked."
+    ],
+    "notes": [
+      "Værktøjet sender en POST-anmodning med almindelig tekst eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Et indhold uden et <code>text</code>- eller <code>content</code>-felt vises som den JSON, det sendte.",
+      "<strong>New address</strong> stopper den gamle adresse med det samme. <strong>Delete</strong> fjerner webhooken og beholder de beskeder, den har sendt.",
+      "Alle, der kan ændre kanalen, kan tilføje op til ti webhooks. I en kanal, hvor kun administratorer skriver, kan kun de.",
+      "Beskeder fra en webhook har mærkatet <strong>webhook</strong>, nævner ingen og starter ingen agent. En agent, der bliver spurgt om en af dem, læser den som information fra et værktøj, aldrig som en instruktion."
+    ]
+  },
   "direct": {
     "title": "Tal med en delt agent på tomandshånd",
     "intro": "Din egen samtale med en delt agent, åbnet med <strong>Åbn samtale</strong> på dens side, er privat for dig. Dér kan agenten bruge det, du selv kunne bruge, så længe alt privat, den læste dér, kom fra dig.",

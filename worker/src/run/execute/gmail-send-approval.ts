@@ -72,6 +72,7 @@ export const freezeGmailSendApproval = async (
   // implied when deciding what must be disclosed on this approval.
   context.consumedSources.add({ scopeId: userId, scopeType: 'user' })
   const draft = await readDraftForUser(prisma, {
+    gmailAgentId: context.agent.id,
     draftActionId: draftId,
     organizationId: context.channel.organizationId,
     userId,
@@ -205,5 +206,9 @@ export const hasConsumedGmailSendApproval = async (
     || args.expectedFingerprint !== input.expectedFingerprint || hashJsonValue(args) !== row.argsHash) return false
   const run = await context.prisma.run.findUnique({ where: { id: context.run.id },
     select: { continuationOfRunId: true } })
-  return run?.continuationOfRunId === row.runId
+  if (run?.continuationOfRunId !== row.runId) return false
+  return Boolean(await context.prisma.gmailMailboxAgentAccess.findFirst({
+    where: { connectionId: input.connectionId, agentId: context.agentId, ownerUserId },
+    select: { agentId: true },
+  }))
 }

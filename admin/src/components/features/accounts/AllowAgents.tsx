@@ -78,7 +78,7 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
           <div className="grid gap-3" data-testid="allow-agents">
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               {switchable
-                ? t('accountsPresentation.switchRule')
+                ? t(data.toolsLabel === 'Gmail tools' ? 'accountsPresentation.gmailSwitchRule' : 'accountsPresentation.switchRule')
                 : data.manageReason}
             </p>
             {switchable && !data.canManage && data.manageReason ? (

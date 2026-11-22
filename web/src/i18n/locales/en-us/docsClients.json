@@ -14,6 +14,13 @@
       "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Follow a conversation through the sales stages",
+    "text": [
+      "In Clients, open Lifecycle in Outbox or Inbox. Only stages with messages appear. After the first send is accepted, the message stays in Outbox as Contacted · Cold. A customer reply moves the whole thread to Inbox. Prepare a follow-up there to review it in Outbox at the current stage.",
+      "Open Revision history below a draft or sent message to read earlier versions. Team admins edit stages and their instructions under Admin › Clients › Customer records › Sales lifecycle. Jev uses those instructions to classify each relationship."
+    ]
+  },
   "before": {
     "title": "Before you start",
     "items": [
@@ -189,7 +196,8 @@
       "Administrators connect channels; everyone on the team can answer, assign and resolve.",
       "An agent sends only a limited number of automatic replies an hour and a day to one conversation, then pauses and says so.",
       "Facebook and Instagram allow a reply only within 24 hours of the customer's last message. The reply box tells you when that window has closed.",
-      "Mailboxes connected as yourself are under <strong>Mailboxes</strong> in the same menu. They are your own mail, not the team's inbox."
+      "Open Clients → Inbox → Accounts. Your personal mailboxes appear beside team channels, marked Only you. Open a mailbox’s menu to go to its settings.",
+      "In mailbox settings you can allow a specific agent, transfer ownership to another person, or let the team read existing and future messages and attachments. A new Gmail owner must sign in. Sending from a team mailbox is enabled separately."
     ]
   }
 }

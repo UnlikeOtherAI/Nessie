@@ -148,7 +148,8 @@
     "messageFrom": "Message de {{name}}",
     "openAuthor": "Ouvrir {{name}}",
     "showAll": "Tout afficher",
-    "showLess": "Afficher moins"
+    "showLess": "Afficher moins",
+    "webhookRole": "webhook"
   },
   "header": {
     "personalAssistant": "Assistant personnel",
@@ -1212,7 +1213,8 @@
       "agents": "Agents",
       "notifications": "Notifications",
       "responses": "Réponses des agents",
-      "automations": "Automatisations"
+      "automations": "Automatisations",
+      "webhooks": "Webhooks"
     },
     "visibility": {
       "public": "Public",
@@ -1226,7 +1228,40 @@
     "peopleCount_few": "{{count}} personnes",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents",
-    "nameRequired": "Un canal a besoin d’un nom. D’ici là, il garde l’ancien."
+    "nameRequired": "Un canal a besoin d’un nom. D’ici là, il garde l’ancien.",
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Laissez un autre outil publier des alertes ici, comme une supervision, un serveur de build ou votre propre script. Chaque webhook a sa propre adresse, et chaque message qui lui est envoyé apparaît dans ce canal sous le nom du webhook.",
+      "addressReady": "{{name}} est prêt",
+      "addressOnce": "Copiez l’adresse maintenant. Nessie ne l’affiche que cette fois. Si vous la perdez, donnez une nouvelle adresse au webhook.",
+      "address": "Adresse",
+      "tryIt": "Envoyer un message de test depuis un terminal",
+      "testMessage": "Bonjour depuis mon webhook",
+      "done": "Terminé",
+      "loadFailed": "Impossible de charger les webhooks.",
+      "archived": "Ce canal est archivé. Restaurez-le pour ajouter des webhooks.",
+      "limit": "Ce canal a {{max}} webhooks, le maximum possible. Supprimez-en un pour en ajouter un autre.",
+      "add": "Ajouter un webhook",
+      "name": "Nom",
+      "namePlaceholder": "Sentry, Grafana…",
+      "nameHelp": "Affiché comme expéditeur de chaque message publié par le webhook.",
+      "create": "Créer le webhook",
+      "createFailed": "Impossible de créer le webhook.",
+      "endsIn": "L’adresse se termine par …{{hint}}",
+      "lastMessage": "Dernier message {{when}}",
+      "noMessages": "Aucun message pour l’instant",
+      "addedBy": "Ajouté par {{name}}",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "rename": "Renommer",
+      "newAddress": "Nouvelle adresse",
+      "delete": "Supprimer",
+      "changeFailed": "Impossible de modifier le webhook.",
+      "newAddressQuestion": "Donner une nouvelle adresse à ce webhook ?",
+      "newAddressBody": "L’adresse actuelle de {{name}} cesse de fonctionner immédiatement. Les outils qui l’utilisent encore recevront une erreur jusqu’à ce que vous leur donniez la nouvelle.",
+      "deleteQuestion": "Supprimer ce webhook ?",
+      "deleteBody": "Les outils qui utilisent {{name}} ne pourront plus publier ici. Les messages déjà publiés restent dans le canal."
+    }
   },
   "reminders": {
     "title": "Rappels de suivi",

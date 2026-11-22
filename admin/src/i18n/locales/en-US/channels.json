@@ -148,7 +148,8 @@
     "messageFrom": "Message from {{name}}",
     "openAuthor": "Open {{name}}",
     "showAll": "Show all",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "webhookRole": "webhook"
   },
   "header": {
     "personalAssistant": "Personal Assistant",
@@ -1212,7 +1213,8 @@
       "agents": "Agents",
       "notifications": "Notifications",
       "responses": "How agents respond",
-      "automations": "Automations"
+      "automations": "Automations",
+      "webhooks": "Webhooks"
     },
     "visibility": {
       "public": "Public",
@@ -1226,7 +1228,40 @@
     "peopleCount_few": "{{count}} people",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents",
-    "nameRequired": "A channel needs a name. Until it has one, it keeps the old name."
+    "nameRequired": "A channel needs a name. Until it has one, it keeps the old name.",
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Let another tool post alerts here, such as monitoring, a build server or your own script. Each webhook has its own address, and every message sent to it appears in this channel under the webhook’s name.",
+      "addressReady": "{{name}} is ready",
+      "addressOnce": "Copy the address now. Nessie shows it only this once. If you lose it, give the webhook a new address.",
+      "address": "Address",
+      "tryIt": "Send a test message from a terminal",
+      "testMessage": "Hello from my webhook",
+      "done": "Done",
+      "loadFailed": "The webhooks could not be loaded.",
+      "archived": "This channel is archived. Restore it to add webhooks.",
+      "limit": "This channel has {{max}} webhooks, the most it can have. Delete one to add another.",
+      "add": "Add a webhook",
+      "name": "Name",
+      "namePlaceholder": "Sentry, Grafana…",
+      "nameHelp": "Shown as the sender of every message the webhook posts.",
+      "create": "Create webhook",
+      "createFailed": "The webhook could not be created.",
+      "endsIn": "Address ends in …{{hint}}",
+      "lastMessage": "Last message {{when}}",
+      "noMessages": "No messages yet",
+      "addedBy": "Added by {{name}}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "rename": "Rename",
+      "newAddress": "New address",
+      "delete": "Delete",
+      "changeFailed": "The webhook could not be changed.",
+      "newAddressQuestion": "Give this webhook a new address?",
+      "newAddressBody": "The current address of {{name}} stops working at once. Tools still using it get an error until you give them the new one.",
+      "deleteQuestion": "Delete this webhook?",
+      "deleteBody": "Tools using {{name}} can no longer post here. Messages it already posted stay in the channel."
+    }
   },
   "reminders": {
     "title": "Follow-up reminders",

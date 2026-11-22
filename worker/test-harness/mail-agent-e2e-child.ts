@@ -100,6 +100,7 @@ const main = async (): Promise<void> => {
       smtpHost: MAIL_HOST, smtpPort: 13465, smtpSecurity: 'tls', username: 'agent',
     }, { encryptionSecret: pipeline.deps.atRestEncryptionKeyRing })
     await setMailboxAgentAccess(pipeline.prisma, {
+      teamId: scope.teamId,
       agentId: agent.id, allowed: true, connectionId: connection.id,
       grantedByUserId: scope.userId, organizationId: scope.organizationId,
     })
@@ -113,6 +114,7 @@ const main = async (): Promise<void> => {
       'a personal mailbox is unavailable to a different effective user',
     )
     await setMailboxAgentAccess(pipeline.prisma, {
+      teamId: scope.teamId,
       agentId: agent.id, allowed: false, connectionId: connection.id,
       grantedByUserId: scope.userId, organizationId: scope.organizationId,
     })
@@ -125,6 +127,7 @@ const main = async (): Promise<void> => {
       'revoking the agent access row prevents mailbox use immediately',
     )
     await setMailboxAgentAccess(pipeline.prisma, {
+      teamId: scope.teamId,
       agentId: agent.id, allowed: true, connectionId: connection.id,
       grantedByUserId: scope.userId, organizationId: scope.organizationId,
     })

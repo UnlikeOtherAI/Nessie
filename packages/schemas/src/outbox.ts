@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { ConnectedMailComposeInputSchema } from './connected-mail.js'
+import { SalesStageCountSchema } from './sales-lifecycle.js'
+import { CommsLifecycleStageSchema } from './customer-comms.js'
 
 /**
  * Clients › Outbox: the contract between the admin, the API, the worker and
@@ -152,6 +154,17 @@ export const OutboxMessageSchema = z.object({
   to: z.string().max(OUTBOX_LIMITS.addressListCharacters).optional(),
   cc: z.string().max(OUTBOX_LIMITS.addressListCharacters).optional(),
 }).strict()
+/** Prepare one reply to the reviewed inbound message on the selected stream. */
+export const OutboxFollowupInputSchema = z.object({
+  streamId: z.string().uuid(),
+  inReplyToMessageId: z.string().uuid(),
+  expectedRevision: z.number().int().positive(),
+  expectedSendFenceRevision: z.number().int().positive(),
+  message: OutboxMessageSchema.pick({ body: true, subject: true }),
+  idempotencyKey: z.string().uuid(),
+}).strict()
+export type OutboxFollowupInput = z.infer<typeof OutboxFollowupInputSchema>
+
 export type OutboxMessage = z.infer<typeof OutboxMessageSchema>
 
 export const parseOutboxEmailAddresses = (value: string, field: 'to' | 'cc') => {
@@ -165,6 +178,7 @@ const PersonMarkSchema = z.object({ at: z.string().datetime(), by: z.string().nu
 export const OutboxTrackingSettingsSchema = z.object({ enabled: z.boolean(), canManage: z.boolean() }).strict()
 
 export const OutboxItemSchema = z.object({
+  staleFollowupConversationId: z.string().uuid().optional(),
   trackingDisabledBy: z.enum(['team', 'server']).optional(),
   trackingAllowed: z.boolean().optional(),
   pixelIssued: z.boolean().optional(),
@@ -172,13 +186,16 @@ export const OutboxItemSchema = z.object({
   deliveryReport: z.enum(['failed', 'failed_address', 'failed_temporary', 'failed_full',
     'failed_policy', 'delayed', 'delivered', 'relayed', 'expanded', 'delivery_unknown']).optional(),
   id: z.string().uuid(),
-  requestId: z.string().uuid(),
+  requestId: z.string().uuid().nullable(),
   /** What the person asked for: "Pubs within ten miles". */
-  requestTitle: z.string(),
+  requestTitle: z.string().nullable(),
   endpointId: z.string().uuid(),
   channel: OutboxChannelSchema,
   status: OutboxItemStatusSchema,
   revision: z.number().int().nonnegative(),
+  contentVersion: z.number().int().positive().optional(),
+  lifecycle: z.string().optional(),
+  lifecycleStage: CommsLifecycleStageSchema.optional(),
   recipient: z.object({
     address: z.string(),
     business: z.string().optional(),
@@ -187,7 +204,7 @@ export const OutboxItemSchema = z.object({
     /** Keeps one person's generated face the same as in the Inbox. */
     seed: z.string(),
   }).strict(),
-  agent: z.object({ id: z.string().uuid(), name: z.string() }).strict(),
+  agent: z.object({ id: z.string().uuid(), name: z.string() }).strict().nullable(),
   /** The team's account it leaves from: an address, or a number and its name. */
   from: z.string(),
   preparedAt: z.string().datetime(),
@@ -197,14 +214,15 @@ export const OutboxItemSchema = z.object({
   /** The message as it will be sent, including a person's edits. */
   message: OutboxMessageSchema,
   /** The agent's own latest version. */
-  agentMessage: OutboxMessageSchema,
+  agentMessage: OutboxMessageSchema.nullable(),
   /** When the agent suggested it should go, if it did. */
   suggestedSendAt: z.string().datetime().optional(),
   /** The agent rewrote it after a note; the note is `sentBack`. */
   rewritten: z.boolean(),
   sentBack: PersonMarkSchema.extend({ note: z.string() }).strict().optional(),
   scheduled: PersonMarkSchema.optional(),
-  sent: PersonMarkSchema.extend({ conversationId: z.string().uuid().nullable() }).strict().optional(),
+  sent: PersonMarkSchema.extend({ conversationId: z.string().uuid().nullable(),
+    messageId: z.string().uuid().nullable().optional() }).strict().optional(),
   skipped: PersonMarkSchema.optional(),
   failure: z.object({ at: z.string().datetime(), code: OutboxFailureSchema }).strict().optional(),
   /** Whether the reader may send or schedule it from its channel now. */
@@ -227,6 +245,7 @@ export type OutboxViewCounts = z.infer<typeof OutboxViewCountsSchema>
 
 export const OutboxItemListSchema = z.object({
   items: z.array(OutboxItemSchema),
+  nextCursor: z.string().nullable().optional(),
   /** More items are in this list than one read returns. */
   truncated: z.boolean(),
 }).strict()
@@ -245,6 +264,10 @@ export type OutboxRequest = z.infer<typeof OutboxRequestSchema>
 
 /** The Clients menu's Outbox section: each list's size and the requests with messages waiting. */
 export const OutboxSummarySchema = z.object({
+  lifecycleReady: z.boolean().optional(),
+  lifecycleUnavailable: z.boolean().optional(),
+  lifecycle: z.array(SalesStageCountSchema).optional(),
+  inboxLifecycle: z.array(SalesStageCountSchema).optional(),
   counts: OutboxViewCountsSchema,
   requests: z.array(z.object({
     id: z.string().uuid(), title: z.string(), agentName: z.string(), waiting: count,
@@ -253,6 +276,8 @@ export const OutboxSummarySchema = z.object({
 export type OutboxSummary = z.infer<typeof OutboxSummarySchema>
 
 export const OutboxListQuerySchema = z.object({
+  cursor: z.string().min(1).max(1024).optional(),
+  lifecycle: z.string().min(1).max(64).optional(),
   view: OutboxViewSchema.optional(),
   request: z.string().uuid().optional(),
   /** The doorway from a conversation: the item it was sent from. */
@@ -262,9 +287,20 @@ export type OutboxListQuery = z.infer<typeof OutboxListQuerySchema>
 
 const revision = z.number().int().nonnegative()
 
-export const OutboxItemUpdateSchema = z.object({ expectedRevision: revision, message: OutboxMessageSchema }).strict()
-export const OutboxItemSendSchema = OutboxItemUpdateSchema
-export const OutboxItemScheduleSchema = OutboxItemUpdateSchema.extend({ sendAt: z.string().datetime() }).strict()
+export const OutboxVersionHeaderSchema = z.object({
+  version: z.number().int().positive(), savedAt: z.string().datetime().nullable(),
+  authorName: z.string().nullable().optional(),
+  authorKind: z.enum(['person', 'agent']).nullable(), authorId: z.string().uuid().nullable(),
+}).strict()
+export const OutboxVersionDetailSchema = OutboxVersionHeaderSchema.extend({
+  subject: z.string().nullable(), body: z.string(), to: z.string(), cc: z.string().nullable(),
+}).strict()
+export const OutboxVersionPageSchema = z.object({ versions: z.array(OutboxVersionHeaderSchema),
+  nextBefore: z.number().int().positive().nullable() }).strict()
+export const OutboxItemUpdateSchema = z.object({ expectedRevision: revision, message: OutboxMessageSchema,
+  editSession: z.string().uuid().optional(), idempotencyKey: z.string().uuid().optional() }).strict()
+export const OutboxItemSendSchema = OutboxItemUpdateSchema.omit({ idempotencyKey: true })
+export const OutboxItemScheduleSchema = OutboxItemSendSchema.extend({ sendAt: z.string().datetime() }).strict()
 export const OutboxItemRevisionSchema = z.object({ expectedRevision: revision }).strict()
 export const OutboxItemSendBackSchema = z.object({
   expectedRevision: revision,

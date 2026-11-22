@@ -25,6 +25,8 @@ const READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 test('account listing asks only for the person’s own Google and live team mailbox rows', async () => {
   const seen: unknown[] = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: TEAM_ID }) },
     commsConnection: { findMany: async (args: unknown) => {
       seen.push(args)
       return []
@@ -39,12 +41,33 @@ test('account listing asks only for the person’s own Google and live team mail
   }), [])
   assert.match(JSON.stringify(seen[0]), new RegExp(`"ownerUserId":"${USER_ID}"`))
   assert.match(JSON.stringify(seen[0]), new RegExp(`"organizationId":"${ORGANIZATION_ID}"`))
-  assert.match(JSON.stringify(seen[1]), new RegExp(`"members":\{"some":\{"userId":"${USER_ID}"`))
   assert.match(JSON.stringify(seen[1]), new RegExp(`"teamId":"${TEAM_ID}"`))
+})
+
+test('a bound team needs current UOA admission to list shared mail alongside private mail', async () => {
+  const mailboxQueries: unknown[] = []
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
+    team: { findFirst: async ({ where }: { where: { externalTeamId: { in: string[] } } }) =>
+      where.externalTeamId.in.includes('sales') ? { id: TEAM_ID } : null },
+    commsConnection: { findMany: async () => [] },
+    mailboxConnection: { findMany: async (query: unknown) => { mailboxQueries.push(query); return [] } },
+  } as unknown as PrismaClient
+  const actor = { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }
+  await listConnectedMailAccounts(prisma, actor)
+  await listConnectedMailAccounts(prisma, { ...actor, uoaTeamRoles: { other: 'owner' } })
+  await listConnectedMailAccounts(prisma, { ...actor, uoaTeamRoles: { sales: 'member' } })
+  const owned = { ownerUserId: USER_ID, teamId: null }
+  const shared = { ownerUserId: null, teamId: TEAM_ID, clientsOnly: false }
+  assert.deepEqual(mailboxQueries, [[owned], [owned], [owned, shared]].map((OR) => ({
+    where: { organizationId: ORGANIZATION_ID, OR },
+  })))
 })
 
 test('account listing classifies non-active mailbox credentials without exposing an unknown state', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: TEAM_ID }) },
     commsConnection: { findMany: async () => [] },
     mailboxConnection: { findMany: async () => [{
       address: 'support@example.test', id: CONNECTION_ID, label: 'Support', ownerUserId: null,
@@ -100,6 +123,33 @@ test('a Gmail 401 transitions the selected live connection to reauthorization', 
     where: { id: CONNECTION_ID, status: { not: 'disconnected' } },
   }])
   assert.deepEqual(health.map((values) => values.slice(0, 2)), [['sign_in_again', CONNECTION_ID]])
+})
+
+test('disconnecting during a Gmail listing withholds the late provider result', async () => {
+  let connected = true
+  const prisma = { commsConnection: {
+    findMany: async () => connected ? [{
+      disabledCapabilities: [], grantedScopes: [READ_SCOPE], id: CONNECTION_ID, status: 'active',
+    }] : [],
+    findUnique: async () => ({
+      credential: {
+        accessTokenCiphertext: sealSecret('test-secret', 'access-token', 'comms.credential'),
+        expiresAt: null, refreshTokenCiphertext: null,
+      },
+      disabledCapabilities: [], externalTenantId: 'tenant', externalUserId: 'person@example.test',
+      grantedScopes: [READ_SCOPE], id: CONNECTION_ID, organizationId: ORGANIZATION_ID,
+      ownerUserId: USER_ID, provider: 'google', status: 'active',
+    }),
+  } } as unknown as PrismaClient
+  await assert.rejects(() => listConnectedMailThreads(prisma, {
+    organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID,
+  }, { accountId: CONNECTION_ID, pageSize: 25, source: 'gmail' }, {
+    encryptionSecret: 'test-secret',
+    fetchImpl: async () => {
+      connected = false
+      return { json: async () => ({ threads: [] }), ok: true, status: 200, text: async () => '{}' }
+    },
+  }), (error: unknown) => error instanceof ConnectedMailError && error.code === 'NOT_FOUND')
 })
 
 test('an SMTP failure is delivery_unknown and the same idempotency key never dials again', async () => {

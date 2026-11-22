@@ -12,9 +12,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
-  SelectedTeamManagementError,
-  listOutboxItems,
-  OutboxError,
+  readOutboxPage,
   outboxRequestView,
   outboxSummary,
   restoreOutboxItem,
@@ -25,16 +23,18 @@ import {
   type ConnectedMailDeps,
   type OutboxScope,
 } from '@nessie/team-admin'
-import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import { outboxTrackingSettings } from '../../services/comms/outbox-tracking.js'
+import { registerSalesLifecycleRoutes } from './sales-lifecycle.js'
 import { z } from 'zod'
+import { registerOutboxHistory } from './outbox-history.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow } from '../../services/comms/outbox.js'
 import { emailMediaPersonForRequest } from '../../services/email-media.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
-import { requireMailMutationRequest } from '../connected-mail.js'
+import { outboxRouteAccess } from './outbox-access.js'
 import type { RouteDeps } from '../types.js'
 
 /**
@@ -51,14 +51,8 @@ const IdParams = z.object({ id: z.string().uuid() }).strict()
 export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
   transport?: Pick<ConnectedMailDeps, 'sendMailbox'>) => {
   const outboxDeps = { ...deps, ...transport, sms, publicAssetUrl: deps.config?.storage?.publicAssetUrl }
-  const actorFor = (request: FastifyRequest, reply: FastifyReply): AuthorizedActionContext | null => {
-    const actor = deps.requireActorContext(request, reply)
-    return actor && deps.requireUserActor(actor, reply) ? actor : null
-  }
-  const mutatorFor = (request: FastifyRequest, reply: FastifyReply) => {
-    const actor = actorFor(request, reply)
-    return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
-  }
+  const access = outboxRouteAccess(deps)
+  const { actorFor, mutatorFor, fail } = access
   const scopeFor = async (actor: AuthorizedActionContext, reply: FastifyReply): Promise<OutboxScope | null> => {
     const scope = await resolveCommsConversationScope(deps.prisma, actor)
     const teamId = scope?.teamIds[0]
@@ -68,15 +62,9 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     }
     return { organizationId: scope.organizationId, teamId, userId: scope.actorUserId }
   }
-  const fail = (reply: FastifyReply, error: unknown): FastifyReply => {
-    if (error instanceof SelectedTeamManagementError) {
-      return sendApiError(reply, error.status, error.code, 'Team access unavailable')
-    }
-    if (error instanceof OutboxError) {
-      return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
-    }
-    throw error
-  }
+  registerSalesLifecycleRoutes(app, deps, access)
+
+  registerOutboxHistory(app, deps, actorFor, scopeFor)
 
   app.get(`${ROOT}/tracking`, async (request, reply) => {
     const actor = actorFor(request, reply)
@@ -109,9 +97,15 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
     const query = actor && parseInput(OutboxListQuerySchema, request.query ?? {}, reply, 'query')
     const scope = actor && query && await scopeFor(actor, reply)
     if (!actor || !query || !scope) return reply
-    const { rows, truncated } = await listOutboxItems(deps.prisma, scope, query)
+    if (query.lifecycle && !await deps.prisma.team.count({
+      where: { id: scope.teamId, project: { organizationId: scope.organizationId },
+        salesLifecycleReadyAt: { not: null } },
+    })) return sendApiError(reply, 503, 'LIFECYCLE_UNAVAILABLE', 'Lifecycle grouping is unavailable')
+    const page = await readOutboxPage(deps.prisma, scope, query)
+    if (!page) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid Outbox cursor')
+    const { rows, truncated, nextCursor } = page
     return createApiResponse(OutboxItemListSchema.parse({ items: await outboxItemViews(deps, actor, scope, rows),
-      truncated }))
+      truncated, nextCursor }))
   })
 
   app.get(`${ROOT}/items/:id`, async (request, reply) => {

@@ -32,6 +32,8 @@ export const shouldDiscoverMailbox = (screen: MailboxOnboardingStep): boolean =>
 export const isUsableEmailAddress = (value: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
 
+export const isKnownGmailAddress = (address: string): boolean => /@(?:gmail\.com|googlemail\.com)$/i.test(address)
+
 export const isHighConfidenceDiscovery = (result: MailboxDiscoveryResult): boolean =>
   !result.ui.requiresManualSettings
   && !result.ui.requiresProviderConfirmation

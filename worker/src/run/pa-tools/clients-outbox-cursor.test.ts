@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { decodeOutboxCursor, encodeOutboxCursor, type CursorFilters } from './clients-outbox-read.js'
+import { decodeOutboxCursor, encodeOutboxCursor, type CursorFilters } from './clients-outbox-cursor.js'
 
 /*
  * `clients_outbox_read` pages by a keyset bound to the read it was given for
@@ -10,13 +10,15 @@ import { decodeOutboxCursor, encodeOutboxCursor, type CursorFilters } from './cl
  */
 
 const ITEM = '00000000-0000-4000-8000-000000000001'
-const FILTERS: CursorFilters = { view: 'sent', requestId: null, conversationId: null,
+const FILTERS: CursorFilters = { view: 'sent', binding: 'org.team.agent', lifecycle: null, requestId: null, conversationId: null,
   since: '2026-11-01T00:00:00.000Z', until: null }
 
 test('a cursor resumes only the read it was given for', () => {
   const at = new Date('2026-11-09T10:00:00.000Z')
   const cursor = encodeOutboxCursor(FILTERS, { at, id: ITEM })
   assert.deepEqual(decodeOutboxCursor(cursor, FILTERS), { at, id: ITEM })
+  assert.equal(decodeOutboxCursor(cursor, { ...FILTERS, binding: 'org.another-team.agent' }), null)
+  assert.equal(decodeOutboxCursor(cursor, { ...FILTERS, lifecycle: 'prospect' }), null)
   assert.equal(decodeOutboxCursor(cursor, { ...FILTERS, view: 'skipped' }), null)
   assert.equal(decodeOutboxCursor(cursor, { ...FILTERS, requestId: ITEM }), null)
   assert.equal(decodeOutboxCursor(cursor, { ...FILTERS, conversationId: ITEM }), null)

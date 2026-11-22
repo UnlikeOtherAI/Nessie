@@ -14,6 +14,13 @@
       "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Śledzenie rozmowy na etapach sprzedaży",
+    "text": [
+      "W sekcji Klienci otwórz cykl życia w skrzynce nadawczej lub odbiorczej. Zobaczysz tylko etapy z wiadomościami. Po potwierdzeniu pierwszej wysyłki wiadomość pozostaje w nadawczej jako zimny kontakt. Odpowiedź klienta przenosi cały wątek do odbiorczej. Możesz tam przygotować kolejną wiadomość i sprawdzić ją w nadawczej na bieżącym etapie.",
+      "Historia pod szkicem lub wysłaną wiadomością zawiera poprzednie wersje. Administratorzy zespołu edytują etapy i instrukcje w Administracja › Klienci › Kartoteki klientów › Cykl sprzedaży. Jev przypisuje relacje do etapów na podstawie tych instrukcji."
+    ]
+  },
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
@@ -189,7 +196,8 @@
       "Administratorzy łączą kanały; każdy w zespole może odpowiadać, przydzielać i rozwiązywać sprawy.",
       "Agent wysyła tylko ograniczoną liczbę automatycznych odpowiedzi na godzinę i na dzień do jednej rozmowy, a potem się wstrzymuje i o tym informuje.",
       "Facebook i Instagram pozwalają na odpowiedź tylko w ciągu 24 godzin od ostatniej wiadomości klienta. Pole odpowiedzi informuje, gdy to okno się zamknęło.",
-      "Skrzynki połączone jako ty znajdują się w <strong>Skrzynkach</strong> w tym samym menu. To twoja prywatna poczta, a nie skrzynka odbiorcza zespołu."
+      "W sekcji Klienci otwórz Skrzynka odbiorcza → Konta. Twoje prywatne skrzynki znajdziesz obok kanałów zespołu. Ustawienia skrzynki otworzysz z jej menu.",
+      "W ustawieniach skrzynki możesz przyznać dostęp wybranemu agentowi, przekazać skrzynkę innej osobie lub zezwolić zespołowi na czytanie dotychczasowych i przyszłych wiadomości wraz z załącznikami. Nowy właściciel konta Gmail musi się zalogować. Wysyłanie ze skrzynki zespołu włącza się osobno."
     ]
   }
 }

@@ -16,7 +16,7 @@
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Kanāla pievienošanu veic organizācijas īpašnieks vai administrators.",
+      "Komandas dalībnieki var pievienot e-pasta kanālu adresei, kuru viņi pārvalda. Citu veidu kanāliem nepieciešams organizācijas īpašnieks vai administrators.",
       "Facebook un Instagram gadījumā: Facebook lapa, ko pārvaldāt ar uzdevumu Messaging, un Instagram gadījumā profesionāls konts, kas saistīts ar šo lapu.",
       "E-pasta gadījumā: koplietota komandas adrese, kas savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Atbildiet uz koplietotu e-pasta adresi",
     "steps": [
+      "Pievienojot kanālu, izvēlieties e-pastu un pievienojiet adresi, kuru pārvaldāt. Gmail izmantojiet lietotnes paroli. Jauno kanālu var lasīt tikai personas, kurām piešķirat piekļuvi.",
       "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Izvēlēties pastkasti</strong> pie <strong>E-pasts</strong>, izvēlieties komandas pastkasti un nospiediet <strong>Pievienot pastkasti</strong>. Tad visi komandā var lasīt tās koplietotās ziņas.",
       "Kanāls sākas kā <strong>Tikai lasīt</strong>. Kad neviens cits no šīs adreses vairs neatbild, aizpildiet <strong>Sākt sūtīt no Nessie</strong> un nospiediet <strong>Aktivizēt sūtīšanu</strong>.",
       "Sadaļā <strong>Ienākošo pastu lasa kā</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi."

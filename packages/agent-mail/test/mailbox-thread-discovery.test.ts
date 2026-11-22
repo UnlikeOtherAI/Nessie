@@ -116,6 +116,7 @@ test('list and reader agree when the provider does not index structural thread h
   assert.equal(page.items.length, 2, 'matching subjects do not join unrelated messages')
   const detail = await readMailboxMailConversation(endpoints, { accountId: 'fixture', threadId: thread.id }, options)
   assert.deepEqual(detail?.messages.map((row) => row.id), ['182', '183'])
+  assert.deepEqual(detail?.messages.map(row => row.references), [[], [root]])
   assert.deepEqual(detail?.messages.map((row) => row.body), ['Rendered 182', 'Rendered 183'])
   assert.equal(detail?.earlierMessagesMayExist, false)
   assert.ok(bodyUids.includes(183), 'the unread reply was actually rendered')

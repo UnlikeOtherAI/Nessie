@@ -43,7 +43,7 @@ export const registerPrivateMailboxTransferRoutes = (
   app.get('/api/mailbox-connections/:id/transfer-recipients', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    if (actor.actor.actorType !== 'user') {
+    if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
       return sendApiError(reply, 403, 'FORBIDDEN', 'Only the owner can transfer a mailbox.')
     }
     const params = parseInput(IdSchema, request.params, reply)
@@ -61,7 +61,7 @@ export const registerPrivateMailboxTransferRoutes = (
   app.post('/api/mailbox-connections/:id/transfer', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    if (actor.actor.actorType !== 'user') {
+    if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) {
       return sendApiError(reply, 403, 'FORBIDDEN', 'Only the owner can transfer a mailbox.')
     }
     if (!requireMailMutationRequest(request, reply, deps)) return reply

@@ -56,11 +56,11 @@ test('an edit is noticed in either field, and a suggested time is offered only w
   assert.equal(outboxSuggestedTime({}, now), null)
 })
 
-test('the menu counts only the lists a person works, and names requests only when there are several', () => {
+test('the Outbox lists current work by stage and preserves its five status queues', () => {
   const t = ((key: string, options?: { count?: number }) =>
     options?.count === undefined ? key : `${key}:${options.count}`) as unknown as TFunction<'commsOutbox'>
   const counts = { scheduled: 2, sent: 9, skipped: 4, to_review: 5, with_agent: 1 }
-  const one = outboxMenuGroup({ counts, requests: [{ id: REQUEST, title: 'Pubs', waiting: 5 }], t },
+  const one = outboxMenuGroup({ counts, stages: [], lifecycleLabel: 'Lifecycle', t },
     '/comms/outbox', '?view=scheduled')
   if (one.items.status !== 'ready') throw new Error('the Outbox section is always ready')
   const rows = one.items.items.filter((row: SidebarMenuItem): row is SidebarMenuRow => row.kind === 'row')
@@ -68,9 +68,27 @@ test('the menu counts only the lists a person works, and names requests only whe
     ['outbox:to_review', 'outbox:scheduled', 'outbox:with_agent', 'outbox:sent', 'outbox:skipped'])
   assert.deepEqual(rows.map((row) => row.count?.text), ['5', '2', '1', undefined, undefined])
   assert.equal(rows.find((row) => row.selection === 'current')?.id, 'outbox:scheduled')
-  const several = outboxMenuGroup({ counts, requests: [{ id: REQUEST, title: 'Pubs', waiting: 3 },
-    { id: OTHER, title: 'Bottle shops', waiting: 2 }], t }, '/comms/inbox', '')
+  assert.equal(one.items.items.length, 5)
+  const several = outboxMenuGroup({ counts, stages: [{ key: 'cold', label: 'Cold', count: 5 },
+    { key: 'client', label: 'Client', count: 0 }], lifecycleLabel: 'Lifecycle', t },
+    '/comms/outbox', '?view=scheduled&lifecycle=cold')
   if (several.items.status !== 'ready') throw new Error('the Outbox section is always ready')
-  assert.ok(several.items.items.some((row) => row.id === 'outbox:requests'))
-  assert.ok(several.items.items.some((row) => row.id === `outbox:request:${OTHER}`))
+  const fold = several.items.items.at(-1)
+  assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
+  assert.equal(fold.label, 'LIFECYCLE')
+  const stages = fold.children.items.filter((row): row is SidebarMenuRow => row.kind === 'row')
+  assert.deepEqual(stages.map(row => [row.label, row.count?.text, row.selection, row.to]),
+    [['Cold', '5', 'current', '/comms/outbox?lifecycle=cold']])
+})
+
+test('a stage opens all live statuses and keeps an explicit status across item navigation', () => {
+  const all = outboxCriteria('?lifecycle=prospect')
+  const filtered = outboxCriteria('?view=to_review&lifecycle=prospect')
+  assert.equal(outboxPath(all), '/comms/outbox?lifecycle=prospect')
+  assert.deepEqual(outboxCriteria('?view=skipped&lifecycle=prospect'), all)
+  assert.equal(outboxItemPath('a', filtered), '/comms/outbox/a?view=to_review&lifecycle=prospect')
+  const rows = [item('a', 'sent'), item('b', 'scheduled'), item('c', 'skipped'), item('d', 'to_review')]
+    .map(row => ({ ...row, lifecycle: 'prospect' }))
+  assert.deepEqual(outboxItemsIn(rows, all).map(row => row.id), ['a', 'b', 'd'])
+  assert.deepEqual(outboxItemsIn(rows, filtered).map(row => row.id), ['d'])
 })

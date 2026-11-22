@@ -116,7 +116,16 @@ runDatabaseTest('a Google account: what Google allows, the agent’s own tools, 
   const google = `comms:${h.ids.comms}`
   const without = result(await check(h, google, h.ids.agentShared))
   assert.equal(without.steps.find((step) => step.id === 'provider')?.outcome, 'pass')
-  assert.equal(firstFailure(without)?.reason.code, 'google_tools_off')
+  assert.equal(firstFailure(without)?.reason.code, 'no_access_row')
+
+  const grant = await h.app.inject({
+    method: 'PUT',
+    payload: { allowed: true },
+    url: `/api/accounts/${google}/agents/${h.ids.agentShared}`,
+  })
+  assert.equal(grant.statusCode, 200, grant.body)
+  const granted = result(await check(h, google, h.ids.agentShared))
+  assert.equal(firstFailure(granted)?.reason.code, 'google_tools_off')
 
   await prisma.agent.update({
     data: { toolPolicy: { gmail_search: true, mailbox_read: true } },

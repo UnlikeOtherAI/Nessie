@@ -51,6 +51,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 type CreateScope = 'organization' | 'team' | 'family'
 
 type CreateTeamDialogProps = {
+  allowFamily?: boolean
   /** The active organisation's name, so the team tab can say where. */
   organizationName?: string | null
   /** Hidden when the person is not in a UOA-linked team. */
@@ -60,6 +61,7 @@ type CreateTeamDialogProps = {
 }
 
 export const CreateTeamDialog = ({
+  allowFamily = true,
   canCreateTeam,
   onClose,
   open,
@@ -177,7 +179,7 @@ export const CreateTeamDialog = ({
               value: 'team' as const,
             }] : []),
             { label: t('teams.newOrganization'), value: 'organization' as const },
-            { label: t('teams.family'), value: 'family' as const },
+            ...(allowFamily ? [{ label: t('teams.family'), value: 'family' as const }] : []),
           ]}
           onChange={(next) => {
             if (pending) return

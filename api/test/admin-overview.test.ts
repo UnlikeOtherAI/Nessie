@@ -140,9 +140,14 @@ test('retired team browser credentials are absent from company account attention
   assert.deepEqual(await companyAccountsNeedingAttention(prisma, overviewViewer), [
     { count: 1, kind: 'accounts_need_attention', teamId },
   ])
-  // Only the company's accounts are read — a person's own are theirs to fix,
-  // never an administrator's item — and only the selected team's.
-  assert.deepEqual(wheres.mailboxes, { organizationId, teamId })
+  assert.deepEqual(wheres.mailboxes, {
+    organizationId,
+    AND: [{ teamId }, { OR: [
+      { clientsOnly: false },
+      { teamId, commsEndpoint: null, createdByUserId: overviewViewer.userId },
+      { teamId, commsEndpoint: { grants: { some: { userId: overviewViewer.userId } } } },
+    ] }],
+  })
   assert.equal(wheres.browsers, undefined)
 })
 

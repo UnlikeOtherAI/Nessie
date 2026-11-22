@@ -9,7 +9,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
-import { agentTodoInventoryWhere } from '@nessie/team-admin'
+import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie/team-admin'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
@@ -57,6 +57,12 @@ export const completeRunExecution = async (
   // problem and records that the credential was actually used.
   await noteSubscriptionSuccess(deps, context)
 
+  const doorway = input.mailOutcome === 'notify' ? context.deferredMailDoorway : undefined
+  // A delayed notification gets a fresh receipt, even if the run outlived the original one.
+  const access = await doorway?.prepare().catch((error: unknown) => {
+    if (error instanceof ConnectedMailPresentationError && !error.retryable) return null
+    throw error
+  })
   const completedAt = new Date()
   await commitSuccessfulRun(
     deps.prisma,
@@ -74,7 +80,16 @@ export const completeRunExecution = async (
         payload: { outcome: input.mailOutcome, runId: context.run.id },
       } })
       let delivery: RunCompletionFollowupJobPayload['delivery']
-      if (await recordDelegationCompletion(tx, context, input.responseText)) {
+      let deliverMail = true
+      if (doorway) {
+        deliverMail = Boolean(access)
+        try { await access?.authorizePost(tx) } catch (error) {
+          if (!(error instanceof ConnectedMailPresentationError) || error.retryable) throw error
+          deliverMail = false
+        }
+      }
+      if (!deliverMail) delivery = { kind: 'silent' }
+      else if (await recordDelegationCompletion(tx, context, input.responseText)) {
         delivery = { kind: 'silent' }
       } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
@@ -153,6 +168,7 @@ export const completeRunExecution = async (
         const earlier = context.oneOnOnePlan?.earlier
         const extraMetadata = {
           ...(input.messageMetadata ?? {}),
+          ...(doorway ? { mailSurfaceDoorway: doorway.pointer } : {}),
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),
           ...(earlier?.reference === 'link' ? { messageRef: { messageId: earlier.messageId } } : {}),
         }

@@ -16,7 +16,7 @@
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Kanalą pridėti gali organizacijos savininkas ar administratorius.",
+      "Komandos nariai gali pridėti valdomo adreso el. pašto kanalą. Kitų tipų kanalus prideda organizacijos savininkas arba administratorius.",
       "Facebook ir Instagram atveju: Facebook puslapis, kuriuo valdote su Žinučių užduotimi, o Instagram atveju — profesionali paskyra, susieta su tuo puslapiu.",
       "El. paštui: bendras komandos adresas, prijungtas per <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Atsakykite į bendrą el. pašto adresą",
     "steps": [
+      "Pridėdami kanalą pasirinkite el. paštą ir prijunkite adresą, kurį valdote. Gmail naudokite programos slaptažodį. Naują kanalą gali skaityti tik žmonės, kuriems suteiksite prieigą.",
       "Skiltyje <strong>Pridėti kanalą</strong> paspauskite <strong>Pasirinkti pašto dėžutę</strong> prie <strong>El. paštas</strong>, pasirinkite komandos pašto dėžutę ir paspauskite <strong>Pridėti pašto dėžutę</strong>. Visi komandos nariai tuomet gali skaityti jos bendras žinutes.",
       "Kanalas prasideda kaip <strong>Tik skaitymui</strong>. Kai iš to adreso nebeatsako nieko kito, užpildykite <strong>Pradėti siųsti iš Nessie</strong> ir paspauskite <strong>Aktyvuoti siuntimą</strong>.",
       "Skiltyje <strong>Gautus laiškus skaito kaip</strong> pasirinkite žmogų, kuris lieka komandoje; „Nessie“ skaito pašto dėžutę su jo prieiga."

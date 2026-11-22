@@ -14,6 +14,13 @@
       "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Sparade svar</strong> och <strong>Språk och översättning</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Följ ett samtal genom säljfaserna",
+    "text": [
+      "Öppna livscykeln i utkorgen eller inkorgen under Kunder. Bara faser med meddelanden visas. Efter den första bekräftade sändningen ligger meddelandet kvar i utkorgen som en kall kontakt. När kunden svarar flyttas hela samtalet till inkorgen. Där kan du förbereda en uppföljning och granska den i utkorgen i den aktuella fasen.",
+      "Tidigare versioner finns i versionshistoriken under ett utkast eller skickat meddelande. Teamadministratörer ändrar faser och instruktioner under Administration › Kunder › Kundregister › Säljcykel. Jev använder instruktionerna för att klassificera kundrelationerna."
+    ]
+  },
   "before": {
     "title": "Innan du börjar",
     "items": [
@@ -189,7 +196,8 @@
       "Administratörer ansluter kanaler; alla i teamet kan svara, tilldela och lösa.",
       "En agent skickar bara ett begränsat antal automatiska svar per timme och per dygn till en och samma konversation, och pausar sedan och säger det.",
       "Facebook och Instagram tillåter ett svar bara inom 24 timmar från kundens senaste meddelande. Svarsrutan säger när det fönstret har stängt.",
-      "Postlådor som anslutits som dig själv finns under <strong>Postlådor</strong> i samma meny. De är din egen post, inte teamets inkorg."
+      "Öppna Kunder → Inkorg → Konton. Dina personliga brevlådor visas bredvid teamets kanaler. Öppna en brevlådas inställningar via dess meny.",
+      "I brevlådans inställningar kan du ge en viss agent åtkomst, överföra ägarskapet till en annan person eller låta teamet läsa befintliga och framtida meddelanden och bilagor. Den nya ägaren av ett Gmail-konto måste logga in. Att skicka från teamets brevlåda aktiveras separat."
     ]
   }
 }

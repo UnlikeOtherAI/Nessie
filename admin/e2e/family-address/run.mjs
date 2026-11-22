@@ -81,14 +81,31 @@ try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
     try {
       await context.addInitScript(() => {
-        window.ReactNativeWebView = { postMessage() {} }
+        window.ReactNativeWebView ??= { postMessage() {} }
         window.__nessieNativeAdminOrigin = location.origin
-        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
+        window.__nessieNativeShell ??= { platform: 'ios', formFactor: 'phone' }
       })
-      const shell = createSidebarMenuFixtures()
       let signedIn = false
+      let restoreFamilyMembership = false
+      let otherInterfaceOnly = false
+      let switched = false
+      let switchingToWork = false
+      let switchAttempts = 0
+      const familyMemberSession = (fixture) => ({
+        ...fixture,
+        auth: { ...fixture.auth, providerId: 'uoa', providerType: 'uoa' },
+        context: { ...fixture.context, teamInterface: switched ? 'family' : 'work' },
+        uoaTeams: [
+          ...(!otherInterfaceOnly || !switched ? [{ ...workTeam, active: !switched }] : []),
+          ...(!otherInterfaceOnly || switched ? [{ ...familyTeam, active: switched }] : []),
+        ],
+      })
+      const shell = createSidebarMenuFixtures({
+        session: (fixture) => restoreFamilyMembership ? familyMemberSession(fixture) : fixture,
+      })
       await context.route('**/api/**', route => {
-        const path = new URL(route.request().url()).pathname
+        const request = route.request()
+        const path = new URL(request.url()).pathname
         if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
           signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
         if (!signedIn && (path === '/api/auth/refresh' || path === '/api/auth/me')) {
@@ -97,6 +114,21 @@ try {
         if (path === '/api/auth/providers') return route.fulfill({ json: { data: [
           { providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false },
         ] } })
+        if (path === '/api/auth/uoa/team') {
+          const { organizationId, teamId } = request.postDataJSON()
+          const target = switchingToWork ? workTeam : familyTeam
+          assert.equal(organizationId, target.organizationId)
+          assert.equal(teamId, target.teamId)
+          switchAttempts += 1
+          if (switchAttempts === 1) return route.fulfill({
+            status: 500, json: { error: { code: 'INTERNAL', message: 'Switch temporarily failed' } },
+          })
+          switched = !switchingToWork
+          return route.fulfill({ json: { data: { token: jwt(teamId), me: familyMemberSession(fixtureMe) } } })
+        }
+        if (request.method() === 'POST') {
+          assert.notEqual(path, '/api/teams/organizations', 'Restoring membership never creates a family')
+        }
         return shell.respond(route)
       })
       const page = await context.newPage()
@@ -131,6 +163,70 @@ try {
       await work.getByRole('link', { name: 'Back to channels' }).click()
       await work.waitForURL(url => url.pathname.startsWith('/channels'))
       console.log('PASS a signed-in person can return to Channels from a broken link')
+
+      restoreFamilyMembership = true
+      await page.addInitScript(() => {
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone', app: 'family' }
+      })
+      await page.evaluate((token) => localStorage.setItem('nessie.admin.token', token), jwt(workTeam.teamId))
+      await page.goto(FAMILY_ORIGIN + '/app')
+      const retry = page.getByRole('button', { name: 'Try again' })
+      await retry.waitFor()
+      assert.equal(await page.locator('[data-family-shell]').count(), 0)
+      await retry.click()
+      const familyChat = page.getByRole('heading', { name: 'Chat', exact: true })
+      try {
+        await familyChat.waitFor()
+      } catch (error) {
+        console.error(`Family restore stopped at ${page.url()} after ${switchAttempts} switch requests`)
+        console.error(await page.locator('body').innerText())
+        throw error
+      }
+      assert.equal(new URL(page.url()).pathname, '/app/family/chat')
+      await page.screenshot({ path: resolve(proofDir, 'installed-family-chat.png') })
+      await page.reload()
+      await familyChat.waitFor()
+      assert.equal(switchAttempts, 2, 'Opening the already-selected family does not switch again')
+      console.log('PASS installed Family retries a failed team switch and opens the existing family')
+
+      const workApp = await context.newPage()
+      await workApp.addInitScript((token) => {
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone', app: 'nessie', navigationTabs: true }
+        window.ReactNativeWebView = { postMessage(raw) {
+          const message = JSON.parse(raw)
+          if (message.type === 'nessie:navigation-tabs') window.workProofTabs = message.tabs.map((tab) => tab.id)
+        } }
+        window.localStorage.setItem('nessie.admin.token', token)
+      }, jwt(familyTeam.teamId))
+      switchingToWork = true
+      await workApp.goto(ADMIN_URL + '/channels')
+      try {
+        await workApp.waitForFunction(() => window.workProofTabs?.includes('channels'))
+      } catch (error) {
+        console.error(`Work restore stopped at ${workApp.url()} after ${switchAttempts} switch requests`)
+        console.error(await workApp.locator('body').innerText())
+        throw error
+      }
+      assert.equal(switchAttempts, 3, 'The work app switched to the existing work team')
+
+      switched = true
+      otherInterfaceOnly = true
+      await workApp.goto(ADMIN_URL + '/channels')
+      await workApp.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+      assert.equal(await workApp.locator('[data-family-shell]').count(), 0)
+      await workApp.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await workApp.waitForURL((url) => url.pathname === '/login' && url.searchParams.get('intent') === 'add-account')
+      await workApp.close()
+
+      switched = false
+      await page.evaluate((token) => localStorage.setItem('nessie.admin.token', token), jwt(workTeam.teamId))
+      await page.goto(FAMILY_ORIGIN + '/app')
+      await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+      assert.equal(await page.locator('[data-family-shell]').count(), 0)
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      await page.waitForURL((url) => url.pathname === '/app/login' && url.searchParams.get('intent') === 'add-account')
+      assert.equal(switchAttempts, 3, 'No team switch when the account has only the other interface')
+      console.log('PASS both installed apps keep other-interface-only accounts outside team content')
     } finally { await context.close() }
   }
   for (const viewport of viewports) {

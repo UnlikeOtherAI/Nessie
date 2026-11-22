@@ -13,7 +13,7 @@ import { useTeamAvatarRevision } from '../../facades/team/hooks'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 import { TeamAvatar } from '../../components/shared/TeamAvatar'
 import { startExternalSignIn } from '../../lib/external-auth'
-import { isReactNativeWebView } from '../../lib/native-shell'
+import { isReactNativeWebView, nativeTeamInterface } from '../../lib/native-shell'
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
@@ -78,12 +78,14 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const [menuOpened, setMenuOpened] = useState(false)
   const signedInAccounts = useSignedInAccounts({ enabled: Boolean(me) && menuOpened })
 
-  const ownTeams = useMemo(() => teamsFromMe(me), [me])
+  const scope = nativeTeamInterface()
+  const ownTeams = useMemo(() => teamsFromMe(me, scope), [me, scope])
   const teams = useMemo(
-    () => teamsAcrossAccounts(me, signedInAccounts.data ?? []),
-    [me, signedInAccounts.data],
+    () => teamsAcrossAccounts(me, signedInAccounts.data ?? [], scope),
+    [me, scope, signedInAccounts.data],
   )
-  const invitations = me?.uoaPendingInvites ?? []
+  const invitations = (me?.uoaPendingInvites ?? [])
+    .filter((invite) => !scope || invite.interface === scope)
   // With no team and no invitation, the providers decide whether the trigger
   // exists at all, so that one case still reads them up front.
   const { data: providers = [] } = useAuthProviders({
@@ -300,6 +302,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         />
       )}
       <TeamMenu
+        allowFamily={!scope}
         nativeChrome={variant === 'native-bridge'}
         activeTeamId={activeTeamId}
         anchorRef={anchorRef}
@@ -313,7 +316,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         onClose={closeMenu}
         onSelect={(team) => void handleSelect(team)}
         open={open && !openingTeam}
-        ssoProviderId={ssoProviderId}
+        ssoProviderId={scope === 'family' ? null : ssoProviderId}
         token={token}
         teams={teams}
         placement={nativeTablet ? 'bottom-start' : 'right'}
@@ -321,6 +324,7 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
       {createOpen ? (
         <Suspense fallback={null}>
           <CreateTeamDialog
+            allowFamily={!scope}
             canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
             onClose={() => setCreateOpen(false)}
             open

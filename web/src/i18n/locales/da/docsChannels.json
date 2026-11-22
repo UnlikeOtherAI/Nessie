@@ -16,7 +16,7 @@
   "before": {
     "title": "Før du begynder",
     "items": [
-      "At tilføje en kanal kræver en organisationsejer eller administrator.",
+      "Teammedlemmer kan tilføje en mailkanal for en adresse, de selv administrerer. Andre kanaltyper kræver en ejer eller administrator af organisationen.",
       "For Facebook og Instagram: en Facebook-side, du administrerer med opgaven Beskeder, og for Instagram en professionel konto knyttet til den side.",
       "For mail: en delt teamadresse, forbundet under <strong>Admin</strong> › <strong>Mailadresser</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Svar på en delt mailadresse",
     "steps": [
+      "Vælg Mail under Tilføj kanal, og tilknyt en adresse, du administrerer. Brug en appadgangskode til Gmail. Kun personer, du giver adgang, kan læse den nye kanal.",
       "Under <strong>Tilføj kanal</strong> trykker du på <strong>Vælg postkasse</strong> ved <strong>Mail</strong>, vælger teamets postkasse og trykker på <strong>Tilføj postkasse</strong>. Alle i teamet kan så læse dens delte beskeder.",
       "Kanalen starter som <strong>Kun læsning</strong>. Når intet andet længere svarer fra den adresse, udfylder du <strong>Begynd at sende fra Nessie</strong> og trykker på <strong>Aktivér afsendelse</strong>.",
       "Under <strong>Læser indgående mail som</strong> vælger du en person, der bliver i teamet; Nessie læser postkassen med hendes adgang."

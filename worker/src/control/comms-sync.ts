@@ -239,6 +239,9 @@ export const executeCommsIncrementalSweepJob = async (
   deps: Pick<CommsSyncDeps, 'prisma'>,
   payload: CommsIncrementalSweepJobPayload,
 ): Promise<void> => {
+  if (payload.provider === 'google') await deps.prisma.mailboxShareRequest.deleteMany({
+    where: { expiresAt: { lte: new Date() } },
+  })
   const polling = listIncrementalPollingConnectors().find(
     (connector) => connector.provider === payload.provider,
   )

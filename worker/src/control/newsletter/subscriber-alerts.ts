@@ -168,7 +168,7 @@ const subscriberEmailSender = async (prisma: PrismaClient, preference: Preferenc
   }
   const mailboxes = await prisma.mailboxConnection.findMany({
     where: { organizationId: preference.organizationId, teamId: preference.teamId,
-      status: 'active', credential: { isNot: null },
+      clientsOnly: false, status: 'active', credential: { isNot: null },
       ...(sourceMailboxId ? { id: { not: sourceMailboxId } } : {}) },
     orderBy: { id: 'asc' }, select: { id: true },
   })

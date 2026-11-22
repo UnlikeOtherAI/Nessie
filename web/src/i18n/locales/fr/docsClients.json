@@ -14,6 +14,13 @@
       "Les réglages de toute l’équipe se trouvent sous <strong>Admin</strong> › <strong>Clients</strong> : <strong>Canaux</strong>, <strong>Réponses enregistrées</strong> et <strong>Langues & traduction</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Suivre une conversation au fil des étapes de vente",
+    "text": [
+      "Dans Clients, ouvrez le cycle de vie dans la boîte d’envoi ou de réception. Seules les étapes contenant des messages apparaissent. Après le premier envoi confirmé, le message reste dans la boîte d’envoi comme contact froid. Une réponse du client déplace toute la conversation dans la boîte de réception. Vous pouvez y préparer une relance à vérifier dans la boîte d’envoi, à l’étape en cours.",
+      "L’historique sous le brouillon ou le message envoyé donne accès aux versions précédentes. Les administrateurs de l’équipe modifient les étapes et leurs consignes dans Administration › Clients › Fiches clients › Cycle de vente. Jev suit ces consignes pour classer chaque relation."
+    ]
+  },
   "before": {
     "title": "Avant de commencer",
     "items": [
@@ -189,7 +196,8 @@
       "Les administrateurs connectent les canaux ; tous les membres de l’équipe peuvent répondre, assigner et résoudre.",
       "Un agent n’envoie qu’un nombre limité de réponses automatiques par heure et par jour à une même conversation, puis se met en pause et l’indique.",
       "Facebook et Instagram n’autorisent une réponse que dans les 24 heures suivant le dernier message du client. La zone de réponse vous indique quand cette fenêtre est fermée.",
-      "Les boîtes reliées en votre nom se trouvent sous <strong>Boîtes</strong> dans le même menu. Il s’agit de votre propre courrier, et non de la boîte de réception de l’équipe."
+      "Dans Clients, ouvrez Boîte de réception → Comptes. Vos boîtes personnelles apparaissent à côté des canaux de l’équipe. Ouvrez le menu d’une boîte pour accéder à ses paramètres.",
+      "Dans les paramètres de la boîte mail, vous pouvez autoriser un agent précis, transférer la boîte à une autre personne ou permettre à l’équipe de lire les messages et pièces jointes déjà reçus et à venir. La personne qui reprend une boîte Gmail doit s’y connecter. L’envoi depuis la boîte de l’équipe s’active séparément."
     ]
   }
 }

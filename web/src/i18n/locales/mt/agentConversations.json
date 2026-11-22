@@ -37,6 +37,21 @@
       "Meta aġent isemmik b’<strong>@</strong>, jew jippubblika kartuna li ssemmi lilek biex twieġeb, tirċievi dħul fil-kampnella tiegħek u l-istess notifika fuq l-apparati tiegħek bħal meta ssemmik persuna. <strong>Impostazzjonijiet › Notifiki › Menzjonijiet</strong> jixgħel jew jitfi n-notifika fuq l-apparati. Jekk issikket il-kanal, din tieqaf ukoll; id-dħul fil-kampnella jibqa’."
     ]
   },
+  "webhooks": {
+    "title": "Ibgħat twissijiet minn għodod oħra",
+    "intro": "Agħti lil għodda, bħas-sistema ta’ monitoraġġ tiegħek, server tal-build jew script, l-indirizz tagħha stess f’kanal. Kull ma tibgħat hemm jidher fil-kanal bħala messaġġ taħt l-isem li għażilt.",
+    "steps": [
+      "Iftaħ il-kanal, agħfas <strong>Details</strong> u agħżel <strong>Webhooks</strong>.",
+      "Ikteb isem, bħal Sentry, u agħfas <strong>Create webhook</strong>.",
+      "Ikkopja l-<strong>Address</strong> minnufih, għax Nessie jurih darba biss, u waħħlu fl-għodda l-oħra. Il-kmand tat-test ħdejh jibgħat l-ewwel messaġġ."
+    ],
+    "notes": [
+      "L-għodda tibgħat talba POST b’test sempliċi jew b’JSON bħal <code>{\"text\": \"Deploy finished\"}</code>. Korp mingħajr qasam <code>text</code> jew <code>content</code> jintwera bħala l-JSON li bagħtet.",
+      "<strong>New address</strong> iwaqqaf l-indirizz il-qadim minnufih. <strong>Delete</strong> ineħħi l-webhook u jżomm il-messaġġi li bagħat.",
+      "Kull min jista’ jibdel il-kanal jista’ jżid sa għaxar webhooks. F’kanal fejn jiktbu l-amministraturi biss, huma biss jistgħu.",
+      "Il-messaġġi minn webhook iġibu t-tikketta <strong>webhook</strong>, ma jsemmu lil ħadd u ma jibdew l-ebda aġent. Aġent li jiġi mistoqsi dwar wieħed minnhom jaqrah bħala informazzjoni minn għodda, qatt bħala istruzzjoni."
+    ]
+  },
   "direct": {
     "title": "Kellem aġent maqsum waħdek",
     "intro": "Il-konversazzjoni tiegħek stess ma’ aġent maqsum, miftuħa b’<strong>Iftaħ il-konversazzjoni</strong> fuq il-paġna tiegħu, hija privata għalik. Hemm l-aġent jista’ juża dak li tista’ tuża int stess, basta kull ma jaqra privat hemm ġej minnek.",

@@ -37,6 +37,21 @@
       "当智能体用 <strong>@</strong> 提及你，或发布一张指定由你回答的卡片时，你的通知铃中会出现一条记录，你的设备也会收到与他人提及你时相同的通知。<strong>设置 › 通知 › 提及</strong>可以开启或关闭设备上的通知。将频道静音也会停止该通知；通知铃中的记录会保留。"
     ]
   },
+  "webhooks": {
+    "title": "从其他工具发送提醒",
+    "intro": "为监控系统、构建服务器或脚本等工具在频道中分配一个专属地址。它发送到这里的所有内容，都会以你选择的名称作为消息显示在频道中。",
+    "steps": [
+      "打开频道，点击<strong>Details</strong>，然后选择<strong>Webhooks</strong>。",
+      "输入一个名称，例如 Sentry，然后点击<strong>Create webhook</strong>。",
+      "请立即复制<strong>Address</strong>，因为 Nessie 只会显示这一次，然后将其粘贴到另一个工具中。旁边的测试命令会发送第一条消息。"
+    ],
+    "notes": [
+      "工具发送 POST 请求，内容可以是纯文本，也可以是 <code>{\"text\": \"Deploy finished\"}</code> 这样的 JSON。没有 <code>text</code> 或 <code>content</code> 字段的请求体会按其发送的 JSON 原样显示。",
+      "<strong>New address</strong> 会立即停用旧地址。<strong>Delete</strong> 会移除 Webhook，但保留它已发布的消息。",
+      "任何可以修改频道的人都可以添加最多十个 Webhook。在只有管理员可以发帖的频道中，只有管理员可以添加。",
+      "来自 Webhook 的消息带有<strong>webhook</strong>标签，不会提及任何人，也不会启动任何智能体。被问及此类消息的智能体会将其视为来自工具的信息，绝不会当作指令。"
+    ]
+  },
   "direct": {
     "title": "单独与共享智能体交谈",
     "intro": "在共享智能体的页面上用<strong>打开对话</strong>开启的你自己的对话，只有你能看到。在那里，智能体可以使用你自己能使用的内容，前提是它在那里读到的所有私密内容都来自你。",

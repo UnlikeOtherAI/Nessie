@@ -1,4 +1,5 @@
 export * from './agent-mailbox-display.js'
+export { disconnectClientsEmail } from './comms-email-disconnect.js'
 export {
   AgentMailboxError,
   assertMailboxEligible,
@@ -77,7 +78,7 @@ export {
   verifyMailboxConnection,
 } from './mailbox-connection-management.js'
 
-export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
+export { hasGmailMailboxScopes, mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 
 export {
   MailboxCredentialMissingError,

@@ -22,6 +22,8 @@ import type {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useEventStream } from '../realtime/event-stream'
 import { gmailKeys } from '../gmail/keys'
+import { accountKeys } from '../accounts/keys'
+import { mailboxConnectionKeys } from '../mailbox-connections/keys'
 import type { GmailDraftActionStatus } from '../gmail/hooks'
 import { connectedMailKeys } from './keys'
 import { mailReadRetryDelay, retryMailRead } from './mail-retry'
@@ -53,6 +55,22 @@ export const mailFolderSearch = (address: MailAddress): string =>
  */
 export const useConnectedMailAccounts = (enabled = true) => {
   const apiClient = useApiClient()
+  const cache = useQueryClient()
+  useEventStream({ enabled, onFrame: (frame) => {
+    if (frame.event !== 'mail.changed' || typeof frame.data !== 'string') return
+    let parsed
+    try { parsed = MailChangedEventSchema.safeParse(JSON.parse(frame.data)) } catch { return }
+    if (!parsed.success) return
+    if (parsed.data.accessEnded) {
+      const { source, accountId } = parsed.data
+      cache.removeQueries({ queryKey: connectedMailKeys.all,
+        predicate: ({ queryKey }) => queryKey[2] === source && queryKey[3] === accountId })
+      cache.removeQueries({ queryKey: gmailKeys.all })
+      void cache.invalidateQueries({ queryKey: accountKeys.all })
+    }
+    void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+    void cache.invalidateQueries({ queryKey: mailboxConnectionKeys.transfers })
+  } })
   return useQuery<ConnectedMailAccountRecord[]>({
     enabled,
     queryKey: connectedMailKeys.accounts(),
