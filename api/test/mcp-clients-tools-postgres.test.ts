@@ -230,10 +230,10 @@ test('every message to a customer needs clients_send, and nothing else does', as
   assert.deepEqual(needSend.sort(),
     ['nessie_clients_email_start', 'nessie_clients_outbox_email_send', 'nessie_clients_outbox_sms_send',
       'nessie_clients_outreach_resume', 'nessie_clients_outreach_send',
-      'nessie_clients_reply_send', 'nessie_clients_sms_start', 'nessie_newsletter_signup_resend',
+      'nessie_clients_reply_send', 'nessie_clients_sms_start',
       'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
       'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
-      'nessie_newsletter_campaign_test_send'])
+      'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])
 })
 
 test('a program is never Meta’s human agent', () => {
