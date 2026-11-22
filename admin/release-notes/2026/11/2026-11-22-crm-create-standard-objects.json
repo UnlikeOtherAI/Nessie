@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Connected AI apps can add CRM people and businesses again",
+  "changes": [
+    "Creating a person or business through Nessie MCP without naming the CRM object failed with a generic error. It now creates the record on the team's standard people or businesses object."
+  ]
+}
