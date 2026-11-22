@@ -48,3 +48,6 @@ export const fingerprintMessage = (message: OutboundMessage, threadId?: string):
     threadId,
     attachmentIds: (message.attachments ?? []).map(attachmentFingerprint),
   })
+
+export const bindAutomaticReplyHtml = (fingerprint: string, html?: string): string =>
+  html ? createHash('sha256').update(JSON.stringify([fingerprint, html])).digest('hex') : fingerprint

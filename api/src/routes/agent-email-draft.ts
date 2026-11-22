@@ -1,8 +1,10 @@
 import { emailPictureAuthorityForAgent } from '@nessie/dashboard'
-import { EmailMediaError } from '@nessie/team-admin/email-media'
-import { sendEmailMediaError } from '../services/email-media.js'
+import { describeEmailMediaRefusals, EmailMediaError } from '@nessie/team-admin/email-media'
+import { findActiveEmailDocumentLinks } from '@nessie/team-admin/document-public-links'
+import { emailDraftPreviewHtml } from '../services/email-draft-preview-html.js'
 import { createHash } from 'node:crypto'
-import { FrozenHostedEmailArgsSchema, isAdminActor, type CommsMessageAttachment } from '@nessie/schemas'
+import { FrozenHostedEmailArgsSchema, FrozenMailboxSignedBodySchema, isAdminActor,
+  type CommsMessageAttachment } from '@nessie/schemas'
 import { hashJsonValue } from '@nessie/runtime'
 import { signOutgoingMail } from '@nessie/team-admin'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
@@ -37,6 +39,7 @@ const ResumeStateSchema = z.object({
     text: z.string(),
     to: z.array(z.string()).optional(),
   }),
+  signedMail: FrozenMailboxSignedBodySchema.optional(),
 })
 
 const GmailResumeStateSchema = z.object({
@@ -66,6 +69,7 @@ const sendDraftPreview = (
     bcc: string[]
     cc: string[]
     expiresAt: Date
+    html?: string
     externalDisclosureSources: string[]
     mailboxAddress: string
     status: string
@@ -79,6 +83,7 @@ const sendDraftPreview = (
   bcc: input.bcc,
   cc: input.cc,
   expiresAt: input.expiresAt.toISOString(),
+  ...(input.html ? { html: input.html } : {}),
   externalDisclosureSources: input.externalDisclosureSources,
   mailboxAddress: input.mailboxAddress,
   status: input.status,
@@ -175,8 +180,11 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
     }
     // The preview and send share the exact server-frozen recipients and body.
     // Arrival of a later email cannot change what the person authorizes.
+    const preview = await emailDraftPreviewHtml(deps, actorContext.tenant.organizationId, draft)
+    if (preview.mediaRefusal) return sendApiError(reply, 409, 'EMAIL_MEDIA_REFUSED', preview.mediaRefusal)
     return sendDraftPreview(reply, {
       approvalId: approval.id, attachments, bcc: draft.bcc, cc: draft.cc, expiresAt: approval.expiresAt,
+      html: preview.html,
       externalDisclosureSources: externalSources, mailboxAddress: mailbox.address,
       status: approval.status, subject: draft.subject, text: parsed.data.args.text, to: draft.to,
     })
@@ -238,27 +246,32 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
         )
       : []
     // The tool signs at send with the mailbox's agent identity; the approver reads the same signature.
-    let text = parsed.data.args.text
-    if (approval.agentId) {
+    const frozen = parsed.data.signedMail
+    let signed: z.infer<typeof FrozenMailboxSignedBodySchema> = frozen ?? { text: parsed.data.args.text }
+    if (!frozen && approval.agentId) {
       const organizationId = actorContext.tenant.organizationId
       const mediaAuthority = approval.channelId ? emailPictureAuthorityForAgent(prisma, {
         agentId: approval.agentId, channelId: approval.channelId, organizationId, teamId: approval.teamId,
       }) : 'refuse'
       try {
-        text = (await signOutgoingMail(prisma, {
+        signed = await signOutgoingMail(prisma, {
           organizationId, kind: 'mailbox', mailboxId: connectionId, address: mailbox.address,
-          author: { kind: 'agent', agentId: approval.agentId }, body: text, teamId: approval.teamId, mediaAuthority,
-        })).text
+          author: { kind: 'agent', agentId: approval.agentId }, body: signed.text,
+          teamId: approval.teamId, mediaAuthority,
+          documentLinks: { findActive: findActiveEmailDocumentLinks },
+        })
       } catch (error) {
-        if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
-        throw error
+        if (!(error instanceof EmailMediaError)) throw error
+        return sendApiError(reply, 409, error.code, describeEmailMediaRefusals(error.refusals, 'send'))
       }
     }
+    const preview = await emailDraftPreviewHtml(deps, actorContext.tenant.organizationId, signed)
+    if (preview.mediaRefusal) return sendApiError(reply, 409, 'EMAIL_MEDIA_REFUSED', preview.mediaRefusal)
     return sendDraftPreview(reply, {
       approvalId: approval.id, bcc: parsed.data.args.bcc ?? [], cc: parsed.data.args.cc ?? [],
       expiresAt: approval.expiresAt, externalDisclosureSources: externalSources,
       mailboxAddress: mailbox.address, status: approval.status, subject: parsed.data.args.subject ?? '',
-      text, to: parsed.data.args.to ?? [],
+      text: signed.text, to: parsed.data.args.to ?? [], html: preview.html,
     })
   })
 

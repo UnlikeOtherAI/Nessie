@@ -4,7 +4,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 /** The durable run owns the scope; model arguments never supply it. */
 export const privateTicketAuthorityFor = async (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'agentId' | 'actorContext' | 'run' | 'channel'>,
 ): Promise<PrivateTicketWorkAuthority | null> => {
   const agent = await context.prisma.agent.findUnique({ where: { id: context.agentId }, select: { visibility: true } })
   if (agent?.visibility !== 'private') return null

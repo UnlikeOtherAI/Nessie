@@ -263,3 +263,17 @@ export const emailDocumentLinks: EmailDocumentLinks = {
     return { ok: true, target: { pageId, url: link.url, title, viewer, mime, sizeBytes } }
   },
 }
+
+/** Admission of an already-readable document to a reviewed email, without a person or link-creation authority. */
+export const readShareableEmailDocument = async (
+  db: Prisma.TransactionClient, scope: PublicLinkTeam, pageId: string,
+) => {
+  const page = await readPublicLinkPage(db, scope, pageId)
+  if (!page || page.space.ownerAgentId !== null || publicLinkPageBlock(page)
+    || !await documentPublicLinksAllowed(db, scope)) return null
+  const content = await readPublicDocumentContent(db, page)
+  const versionId = publicDocumentProjection(page)?.latestVersion?.id
+  return content && versionId ? { title: content.view.title, versionId } : null
+}
+
+export const findActiveEmailDocumentLinks: EmailDocumentLinks['findActive'] = emailDocumentLinks.findActive

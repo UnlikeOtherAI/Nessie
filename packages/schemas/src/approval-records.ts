@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { EmailInlineImagesSchema } from './email-media.js'
 
 import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import {
@@ -140,12 +141,19 @@ export type ApprovalContext = z.infer<typeof ApprovalContextSchema>
  * run's actor and frozen call, and for a DeepCRM continuation the call DeepCRM
  * must see re-issued with its `requestState` echoed.
  */
+export const FrozenMailboxSignedBodySchema = z.object({
+  text: z.string(),
+  html: z.string().optional(),
+  inlineImages: EmailInlineImagesSchema.optional(),
+}).strict()
+
 export const ApprovalResumeStateSchema = z.object({
   actorContext: AuthorizedActionContextSchema,
   args: z.record(z.unknown()),
   interactive: z.boolean(),
   messageId: z.string().min(1),
   deepCrm: DeepCrmApprovalResumeStateSchema.optional(),
+  signedMail: FrozenMailboxSignedBodySchema.optional(),
 }).strict()
 export type ApprovalResumeState = z.infer<typeof ApprovalResumeStateSchema>
 
