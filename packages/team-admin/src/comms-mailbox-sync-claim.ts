@@ -26,7 +26,7 @@ const SYNC_LEASE_MS = 10 * 60 * 1000
 /** The mailbox the endpoint must still read from: a shared IMAP connection, or a shared Gmail grant. */
 export type CommsMailboxSyncBinding =
   | { mailboxConnectionId: string }
-  | { gmailConnectionId: string; gmailProviderAccountId: string }
+  | { gmailConnectionId: string; gmailProviderAccountId: string | null }
 
 export const claimCommsMailboxSync = async (prisma: PrismaClient, input: {
   endpointId: string
