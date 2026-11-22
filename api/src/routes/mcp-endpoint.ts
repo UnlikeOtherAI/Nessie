@@ -143,11 +143,12 @@ export const registerMcpEndpointRoutes = (
         return reply
       }
 
+      const publicOrigin = resolvePublicOrigin(request, deps.config)
       // Implementation inventory only. The gateway never captures this request's
       // actor; each call passes the freshly admitted selected-team context below.
       const codingSessionServices = { prisma,
         humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
-        publicOrigin: resolvePublicOrigin(request, deps.config) }
+        publicOrigin }
       const codingSessions = createT3CodingSessionToolGateway(codingSessionServices)
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.

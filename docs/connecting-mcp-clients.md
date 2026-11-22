@@ -168,6 +168,12 @@ are named `nessie_<surface>_<verb>`:
   to work on reusable replies in a team space. Use `nessie_space_create` if you
   need a team space. A person publishes a reply before it appears in the
   [composer picker](standards/clients-saved-replies.md#mcp).
+- **Website chat** — create a chat with `nessie_clients_website_chat_create` or
+  find an existing one with `nessie_clients_channel_list`. Use
+  `nessie_clients_website_chat_get` for its HTML embed snippet and current
+  revision. A channel manager can change the design, intake, allowed websites,
+  answer folders and reply settings. Open Clients → Channels in Nessie to see
+  the chat and its install status. [Website chat tools](plans/2026-10-16-website-chat/api.md#mcp)
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

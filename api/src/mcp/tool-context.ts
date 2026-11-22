@@ -103,7 +103,7 @@ export type McpToolContext = {
    */
   knowledge: KnowledgeAccess | null
   prisma: PrismaClient
-  /** Resolve the API origin for a provider callback using the HTTP origin policy. */
+  /** The API origin from the HTTP origin policy, for provider callbacks and website chat embeds. */
   publicOrigin?: string
   /**
    * The realtime hub the routes publish through, so a comment an agent adds
