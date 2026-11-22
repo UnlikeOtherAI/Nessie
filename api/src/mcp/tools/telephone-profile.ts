@@ -43,6 +43,15 @@ export const telephoneProfileTools = (): McpToolDefinition[] => [
       readTelephoneProfile(deps, sms, actor)),
   },
   {
+    name: 'nessie_clients_telephone_profile_set', title: 'Save your telephone number', effect: 'write', openWorld: true,
+    description: 'Save a telephone number on the connected person’s profile without verifying it, as Your settings › '
+      + 'Profile does when this team cannot send a code. Use nessie_clients_telephone_profile_verification_start '
+      + 'instead when nessie_clients_telephone_profile_get says a code can be sent.',
+    inputSchema: { number: TelephoneProfileNumber.describe('The telephone number in international format, such as +447700900123.') },
+    run: (context, input) => withProfile(context, 'clients_write', ({ deps }, actor) =>
+      changeTelephoneProfile(deps, actor, { action: 'set', number: TelephoneProfileNumber.parse(input.number) })),
+  },
+  {
     name: 'nessie_clients_telephone_profile_verification_start', title: 'Send a telephone verification code',
     effect: 'write', openWorld: true,
     description: 'Start verification of a telephone number and send its code by SMS. Give the person the verification URL so they can enter the code in Your settings › Profile.',
