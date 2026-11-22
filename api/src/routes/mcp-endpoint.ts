@@ -157,6 +157,7 @@ export const registerMcpEndpointRoutes = (
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
         clients,
+        publicOrigin: codingSessionServices.publicOrigin,
         agents,
         sitePages,
         checkPolicy: (client, actor, resourceType, action) =>

@@ -65,6 +65,8 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say Clients is unavailable.
    */
   clients?: McpClientsRuntime | null
+  /** API origin resolved by the same trusted policy as browser OAuth starts. */
+  publicOrigin?: string
   /**
    * What the agent tools are built with (`McpAgentsRuntime`). Optional for
    * partial test contexts; absent, those tools say agents are unavailable.
