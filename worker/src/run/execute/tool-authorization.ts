@@ -15,6 +15,7 @@ import {
   parseEmailTriggerSetupArgs,
 } from '@nessie/runtime'
 import { admitRunAttachmentRead } from '../first-party-attachments.js'
+import { admitSendBodyMedia } from '../pa-tools/email-body-media.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
 import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
@@ -140,8 +141,6 @@ export const authorizeToolExecution = async (
     return { decision: 'allow', executionArgs: args, toolActorContext }
   }
 
-  // Receipt metadata is admitted before the existing external-content gate;
-  // opening bytes only at dispatch would stamp private provenance too late.
   const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
   if (['email_send', 'mailbox_send', 'gmail_draft_create', 'gmail_draft_update', 'clients_reply'].includes(toolName)) {
     for (const id of EmailAttachmentIdsSchema.parse(args.attachmentIds ?? [])) {
@@ -163,6 +162,8 @@ export const authorizeToolExecution = async (
     }, args.attachmentId)
   }
 
+  const mediaDenial = await admitSendBodyMedia(prisma, context, toolActorContext, toolName, args)
+  if (mediaDenial) return mediaDenial
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
   // A browser write is judged by the session it targets, read before any browser code runs.
@@ -193,10 +194,7 @@ export const authorizeToolExecution = async (
     }
   }
 
-  // Batch preparation verifies structural policy but has no durable dispatch.
-  // A share judgement binds model-inferred intent to the one message that will
-  // actually be sent, so it runs only when this authorization invocation will
-  // execute. Rechecking structural facts below remains mandatory at dispatch.
+  // Only execution judges the exact message for export. Batch preflight checks structure.
   const disclosureShareAuthorized = auth.consumeApprovalProof === false
     ? false
     : await maybeAuthorizeDisclosureShare({
@@ -276,7 +274,10 @@ export const authorizeToolExecution = async (
     }) }
   }
 
+  const emailPolicy = toolName === 'email_send' && !toolActorContext.approval
+    ? await evaluateToolInvokePolicy(prisma, toolActorContext, context, toolName, args) : undefined
   const hostedEmailSend = toolName === 'email_send'
+    && (emailPolicy?.allowed !== false || emailPolicy.reason === 'approval_required')
     ? await resolveHostedEmailSend(prisma, context, toolActorContext, args, toolCallId, auth.resumeState?.messageId)
     : undefined
   if (hostedEmailSend) args = hostedEmailSend.args
@@ -292,7 +293,7 @@ export const authorizeToolExecution = async (
   if (resumedGmail) args = resumedGmail.authorizationArgs
   if (resumedPublication) args = resumedPublication.authorizationArgs
 
-  let rawPolicyDecision = await evaluateToolInvokePolicy(
+  let rawPolicyDecision = emailPolicy ?? await evaluateToolInvokePolicy(
     prisma,
     toolActorContext,
     context,

@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { Notice } from '../../../primitives/Notice'
+import type { EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
+import { useEmailMediaCheck } from '../../../shared/email-composer/use-email-media-check'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { formatMoment } from '../newsletter/newsletter-format'
 import { providerName } from '../provider-names'
@@ -40,7 +42,7 @@ export type OutboxReaderActions = {
  * and can be sent now or taken back; an answered one says what happened.
  */
 export const OutboxReader = ({
-  actions, busy = false, item, justSent, now, othersWaiting, problem, senders, signature,
+  actions, busy = false, item, justSent, media, now, othersWaiting, problem, sendError, senders, signature,
 }: {
   /** The company signature the email will leave with, drawn under its body while it waits. */
   signature?: ReactNode
@@ -50,10 +52,12 @@ export const OutboxReader = ({
   item: OutboxItem
   /** The person the previous message just went to, said once on the next one. */
   justSent?: string
+  media?: EmailComposerMedia
   now: number
   othersWaiting: number
   /** Why the last answer was refused. */
   problem?: string
+  sendError?: unknown
   senders?: readonly OutboxEmailSender[]
 }) => {
   const { t, i18n } = useTranslation('commsOutbox')
@@ -71,6 +75,8 @@ export const OutboxReader = ({
   const invalidAddresses = addressing?.invalidTo || addressing?.invalidCc
   // What the reader may do comes from the server per item; a control they cannot use is not drawn.
   const answering = (waiting || item.status === 'scheduled') && item.canChange
+  const mediaReview = useEmailMediaCheck(email && answering ? media?.check : undefined, item.message.body, sendError)
+  const sendDisabled = busy || invalidAddresses || mediaReview.blocked
   const suggested = waiting ? outboxSuggestedTime(item, now) : null
   const answer = async (run: () => Promise<boolean>) => {
     if (await run()) setDialog(null)
@@ -98,7 +104,8 @@ export const OutboxReader = ({
           {problem && !dialog ? <Notice role="alert" size="sm" tone="danger">{problem}</Notice> : null}
           {waiting && item.failure && !problem ? (
             <Notice size="sm" tone="danger">
-              {t('notice.notSent', { time: when(item.failure.at) })} {t(`failure.${item.failure.code}`)}
+              {t('notice.notSent', { time: when(item.failure.at) })}{' '}
+              {item.failure.code === 'media' && mediaReview.blocked ? null : t(`failure.${item.failure.code}`)}
             </Notice>
           ) : null}
           {waiting && item.rewritten && item.sentBack ? (
@@ -157,8 +164,9 @@ export const OutboxReader = ({
             <Notice size="sm" tone="neutral">{t('notice.cannotSend', { from: item.from })}</Notice>
           ) : null}
         </div>
-        <OutboxMessageEditor editable={waiting && item.canChange && !busy} item={item} onChange={actions.onChange}
-          senders={senders}
+        <OutboxMessageEditor disabled={busy} editable={waiting && item.canChange} item={item} media={media}
+          mediaReview={answering ? mediaReview : undefined}
+          onChange={actions.onChange} senders={senders}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
         <OutboxReasoning item={item} />
       </div>
@@ -183,14 +191,14 @@ export const OutboxReader = ({
           )}
           <span className="flex-1" />
           {canSend && waiting ? (
-            <button className="admin-button admin-button-secondary" disabled={busy || invalidAddresses}
+            <button className="admin-button admin-button-secondary" disabled={sendDisabled}
               onClick={() => setDialog('schedule')}
               type="button">
               {t('actions.schedule')}
             </button>
           ) : null}
           {canSend ? (
-            <button className="admin-button admin-button-primary" disabled={busy || invalidAddresses}
+            <button className="admin-button admin-button-primary" disabled={sendDisabled}
               onClick={actions.onSend} type="button">
               {item.status === 'scheduled' ? t('actions.sendNow') : t(SEND_LABEL[item.channel])}
             </button>
@@ -215,7 +223,7 @@ export const OutboxReader = ({
           name={outboxDeliveryName(item)}
           now={now}
           onClose={() => setDialog(null)}
-          onSchedule={(sendAt) => void answer(() => actions.onSchedule(sendAt))}
+          onSchedule={(sendAt) => { if (!sendDisabled) void answer(() => actions.onSchedule(sendAt)) }}
           problem={problem}
         />
       ) : null}

@@ -162,7 +162,7 @@
     "links": {
       "title": "Pošaljite link",
       "text": [
-        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podijeli link</strong> pri vrhu otvorenog dokumenta radi isto, a na telefonu otvara sopstveni meni za dijeljenje telefona. Link nikad ne daje pristup: samo osobe koje već mogu vidjeti dokument mogu ga otvoriti."
+        "<strong>Kopiraj link</strong> u meniju dokumenta kopira njegovu adresu. <strong>Podijeli link</strong> pri vrhu otvorenog dokumenta radi isto, a na telefonu otvara vlastiti meni za dijeljenje telefona. Primalac se mora prijaviti i već imati pristup."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Nepokrenuti nacrt istraživanja je privatan. Objavljivanje na research.deepwater.live podrazumijevano je isključeno; uključivanjem završeni izvještaj postaje javan.",
         "U detaljima izvještaja, Disertacija bira iscrpna poglavlja s opširnijom obradom i provjerom dokaza. Može potrajati duže, bez određene dužine. Dubina istraživanja ostaje nezavisna. Samo sažetak preskače završni izvještaj, uključujući disertaciju. Prepustite izbor DeepWateru vraća obje postavke detalja planerima istraživanja."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Podijelite dokument ili datoteku s osobom koja nema Nessie nalog. Možete podijeliti dokument tima ili projekta koji možete otvoriti i uređivati, ili dokument koji je vaš u <strong>Mojim dokumentima</strong>, ako vaš tim dozvoljava dijeljenje linkom. Osjetljivi dokumenti i dokumenti privatni za agenta ne mogu se dijeliti na ovaj način."
+      ],
+      "steps": [
+        "Otvorite meni dokumenta u <strong>Dokumentima</strong> i izaberite <strong>Dijeljenje…</strong>.",
+        "Uključite <strong>Svako s linkom može pregledati</strong>.",
+        "Pritisnite <strong>Kopiraj</strong> i pošaljite link. Primalac vidi pregled ili preuzimanje, zavisno od vrste datoteke.",
+        "Da bi link prestao raditi, vratite se na <strong>Dijeljenje…</strong> i isključite <strong>Svako s linkom može pregledati</strong>. Svako ko već ima link više ga ne može otvoriti."
+      ],
+      "after": [
+        "Vlasnik ili administrator organizacije može otvoriti <strong>Sigurnost</strong> › <strong>Dijeljenje dokumenata</strong> da kontroliše da li je dijeljenje linkom dozvoljeno i da koristi <strong>Prekini dijeljenje</strong> za link u izabranom timu."
+      ],
+      "title": "Dijeljenje dokumenta linkom"
     }
   },
   "figures": {

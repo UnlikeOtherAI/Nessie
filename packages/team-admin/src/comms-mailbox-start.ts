@@ -1,3 +1,4 @@
+import { resolveEmailBodyMedia } from './email-media-resolve.js'
 import type { PrismaClient } from '@prisma/client'
 import { CommsMailboxReplyError, sendCommsMailboxFirstMessage,
   type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
@@ -39,12 +40,15 @@ export const startCommsMailboxConversation = async (
       || stream.subject !== input.subject || (previous && previous.authorUserId !== input.author.userId))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
+    const resolvedBodyMedia = previous || input.bodyMedia === false ? undefined
+      : await resolveEmailBodyMedia(tx, { ...input, documentLinks: deps.emailDocumentLinks,
+        authority: deps.emailMediaAuthority ?? 'refuse' })
     stream ??= await tx.commsStream.create({ data: { endpointId: endpoint.id,
       externalStreamId: 'outbound:' + input.idempotencyKey, customerAddress: input.to, subject: input.subject,
       conversations: { create: { conversation: { create: { organizationId: input.organizationId,
         topic: input.subject, state: 'waiting_on_customer', assignedUserId: input.author.userId } } } },
     }, include: { conversations: true } })
-    return { conversationId: stream.conversations[0]!.conversationId, streamId: stream.id }
+    return { conversationId: stream.conversations[0]!.conversationId, streamId: stream.id, resolvedBodyMedia }
   })
   const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: opened.conversationId },
     select: { revision: true, sendFenceRevision: true } })

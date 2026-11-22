@@ -368,6 +368,8 @@ export const NessieConfigSchema = z.object({
       contactMarketingAddress: RateLimitRuleSchema.default({ max: 1, windowMs: 5 * 60_000 }),
       contactMarketingAddressDay: RateLimitRuleSchema.default({ max: 5, windowMs: 24 * 60 * 60_000 }),
       contactChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
+      sharedDocumentIp: RateLimitRuleSchema.default({ max: 300, windowMs: 60_000 }),
+      sharedDocumentToken: RateLimitRuleSchema.default({ max: 1_200, windowMs: 60_000 }),
       // SSO authorize-URL minting used to borrow `mcpOauthIp`'s thresholds
       // because it had no rule of its own; it is a different surface and now
       // carries one (2026-09-05 review, FO3-7). Same starting numbers.

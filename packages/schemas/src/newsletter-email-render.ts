@@ -1,3 +1,4 @@
+import { renderEmailPictureCell } from './email-picture-cell.js'
 import type { UiLanguage } from './identity.js'
 import {
   NEWSLETTER_COLUMN_WIDTHS,
@@ -138,8 +139,10 @@ const isWebLink = (url: string) => /^https?:\/\//i.test(url.trim())
 
 type Draw = { context: NewsletterRenderContext; stack: string; style: NewsletterEmailStyle }
 
-const linkHref = (url: string, draw: Draw): string =>
-  esc(isWebLink(url) ? draw.context.trackLink(url.trim()) : url.trim())
+const trackedLink = (url: string, draw: Draw): string =>
+  isWebLink(url) ? draw.context.trackLink(url.trim()) : url.trim()
+
+const linkHref = (url: string, draw: Draw): string => esc(trackedLink(url, draw))
 
 /**
  * A Text block's markup with the styles a mail app needs written on each tag.
@@ -190,14 +193,9 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number): str
         ?? context.missingPictureUrl ?? null
       if (!url) return ''
       const width = Math.round(entry.props.width === 'half' ? available / 2 : available)
-      const image = `<img src="${esc(url)}" width="${width}" alt="${esc(entry.props.alt)}" `
-        + `style="display:block;width:100%;max-width:${width}px;height:auto;border:0;border-radius:4px;">`
-      const linked = entry.props.link.trim()
-        ? `<a href="${linkHref(entry.props.link, draw)}" target="_blank" style="text-decoration:none;">${image}</a>`
-        : image
-      return aligned(entry.props.align,
-        `<table ${TABLE} width="${width}" style="width:${entry.props.width === 'half' ? '50%' : '100%'};`
-        + `max-width:${width}px;"><tr><td>${linked}</td></tr></table>`)
+      return aligned(entry.props.align, renderEmailPictureCell({ src: url, width, description: entry.props.alt,
+        href: entry.props.link.trim() ? trackedLink(entry.props.link, draw) : undefined,
+        halfWidth: entry.props.width === 'half' }))
     }
     case 'Button': {
       const text = newsletterButtonTextColor(style.accentColor)

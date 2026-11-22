@@ -96,14 +96,19 @@
   "email": {
     "title": "Scrieți un e-mail",
     "text": [
-      "Fiecare e-mail pe care îl scrieți sau îl verificați se deschide în același editor: un e-mail nou, <strong>Redactează cu AI</strong>, <strong>Cutia de ieșire</strong>, un lot de outreach și Mail. Arată expeditorul și destinatarul, subiectul, mesajul și semnătura cu care se încheie."
+      "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mail</strong> dintr-o căsuță conectată. Ciornele Gmail folosesc text simplu."
     ],
     "steps": [
-      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri, iar e-mailul ajunge formatat. Un cont Gmail trimite text simplu, așa că editorul lui nu are bară de instrumente.",
-      "Verificați semnătura de sub mesaj. Este semnătura companiei cu datele dvs., exact cum va fi trimisă. În Mail, comutatorul de deasupra o scoate dintr-un singur e-mail."
+      "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri.",
+      "Pentru o imagine, alegeți <strong>Inserare</strong> › <strong>Imagine</strong>, apoi <strong>Acest computer</strong> sau <strong>Documente</strong>. Selectați imaginea inserată ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>.",
+      "Pentru un videoclip, alegeți <strong>Inserare</strong> › <strong>Video</strong>, apoi <strong>Lipiți un link</strong> sau <strong>Documente</strong>. Dacă Nessie nu poate obține un cadru, alegeți o imagine. Destinatarul apasă butonul de redare de pe imagine ca să deschidă videoclipul.",
+      "Pentru un document, alegeți <strong>Inserare</strong> › <strong>Document</strong> și selectați-l din <strong>Documente</strong>. E-mailul afișează un card pe care destinatarul îl poate deschide.",
+      "Verificați semnătura companiei de sub mesaj. În <strong>Mail</strong>, folosiți <strong>Semnătura companiei</strong> ca să schimbați dacă apare în acest e-mail."
     ],
     "after": [
-      "Un proprietar sau administrator al organizației scrie semnătura companiei, inclusiv cu imagine, în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnătura companiei</strong> și activează <strong>Folosește semnătura companiei</strong> pentru fiecare adresă. Datele proprii le completați în <strong>Setările dvs.</strong> › <strong>Profil</strong>."
+      "Dacă ciorna spune că trimiterea va partaja un document sau un videoclip din <strong>Documente</strong>, trimiterea sau programarea creează un link pe care îl poate deschide oricine. Ca să dezactivați acest link, deschideți <publicDocument>setările de partajare ale documentului</publicDocument> și dezactivați <strong>Oricine are linkul poate vedea</strong>.",
+      "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnătura companiei</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
+      "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

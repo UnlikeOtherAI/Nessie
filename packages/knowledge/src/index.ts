@@ -90,6 +90,8 @@ export {
   isSpaceInViewerTeam,
   loadSpaceViewer,
   pageSharedWithUser,
+  canShareKnowledgePageWithPerson,
+  isPersonalKnowledgeSpace,
   readableKnowledgeSpaceWhere,
   sharedPageIdsSql,
 } from './access.js'
@@ -328,6 +330,7 @@ export {
   allKnowledgePageVersionsReadable,
   readableKnowledgePage,
   readableKnowledgePageFromVersions,
+  projectReadableKnowledgePage,
 } from './readable-page.js'
 export { readablePageTree } from './readable-page-tree.js'
 export { listNativePageSummaries } from './native-page-summaries.js'
@@ -369,7 +372,7 @@ export type { TaskSetArtifactDeps, TaskSetArtifactReceipt } from './task-set-art
 export type { TaskSetArtifactRow, TaskSetArtifactFormat } from './task-set-output-render.js'
 export { validateTaskSetArtifactRow } from './task-set-output-render.js'
 
-export { resolveKnowledgeFileVersionSource } from './document-version-source.js'
+export { readKnowledgeFileVersionAttachment, resolveKnowledgeFileVersionSource } from './document-version-source.js'
 export { ensureKnowledgeFolder, knowledgeFolderAudienceKey, loadKnowledgeFolderAudience } from './ensure-folder.js'
 
 export { lockNativePage } from './native-page-lock.js'

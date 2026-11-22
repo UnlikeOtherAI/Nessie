@@ -133,6 +133,7 @@
     "every_other": "Usa questa nota anche per gli altri {{count}} messaggi in attesa di questa richiesta"
   },
   "failure": {
+    "media": "Controlla le immagini e i link di questa email prima di riprovare.",
     "credits": "Il team ha finito il credito SMS.",
     "address": "Non si può inviare a questo indirizzo o numero.",
     "held": "Con questo numero esiste già una conversazione che non gestisci tu. Aprila invece dalla posta in arrivo.",

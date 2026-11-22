@@ -162,7 +162,7 @@
     "links": {
       "title": "Bir bağlantı gönderin",
       "text": [
-        "Bir belgenin menüsündeki <strong>Bağlantıyı kopyala</strong>, adresini kopyalar. Açık bir belgenin üstündeki <strong>Bağlantıyı paylaş</strong> aynısını yapar; telefonda ise telefonun kendi paylaşım sayfasını açar. Bir bağlantı asla erişim vermez: yalnızca belgeyi zaten görebilen kişiler açabilir."
+        "Bir belgenin menüsündeki <strong>Bağlantıyı kopyala</strong>, adresini kopyalar. Açık bir belgenin üstündeki <strong>Bağlantıyı paylaş</strong> aynısını yapar; telefonda ise telefonun kendi paylaşım sayfasını açar. Alıcının oturum açması ve belgeye zaten erişimi olması gerekir."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Henüz başlatılmamış araştırma talebiniz özeldir. research.deepwater.live üzerinde yayınlama varsayılan olarak kapalıdır; açıldığında tamamlanan rapor herkese açık olur.",
         "Rapor ayrıntısında Tez, kapsamlı bölümlerle daha geniş yazım ve kanıt incelemesini seçer. Daha uzun sürebilir; sabit bir uzunluğu yoktur. Araştırma derinliği bağımsız kalır. Yalnızca özet, tez dâhil nihai raporun yazımını atlar. DeepWater seçsin, her iki ayrıntı ayarını da planlayıcıya geri verir."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Nessie hesabı olmayan biriyle bir belge ya da dosya paylaşın. Ekibiniz bağlantıyla paylaşıma izin veriyorsa, açabildiğiniz ve düzenleyebildiğiniz bir ekip ya da proje belgesini, ya da <strong>Belgelerim</strong> içindeki kendi belgenizi paylaşabilirsiniz. Hassas belgeler ve bir ajana özel belgeler bu yolla paylaşılamaz."
+      ],
+      "steps": [
+        "<strong>Belgeler</strong> içinde belgenin menüsünü açın ve <strong>Paylaşım…</strong> seçeneğini seçin.",
+        "<strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini açın.",
+        "<strong>Kopyala</strong> düğmesine basın ve bağlantıyı gönderin. Alıcı, dosya türüne göre bir önizleme ya da indirme görür.",
+        "Aynı bağlantının açılmasını durdurmak için <strong>Paylaşım…</strong> bölümüne dönün ve <strong>Bağlantıya sahip herkes görüntüleyebilir</strong> seçeneğini kapatın. Bağlantıya zaten sahip olanlar artık açamaz."
+      ],
+      "after": [
+        "Bir kuruluşun sahibi ya da yöneticisi, bağlantıyla paylaşımın izinli olup olmadığını denetlemek için <strong>Güvenlik</strong> › <strong>Belge paylaşımı</strong> bölümünü açabilir ve seçili ekipteki bir bağlantıda <strong>Paylaşmayı durdur</strong> seçeneğini kullanabilir."
+      ],
+      "title": "Bir belgeyi bağlantıyla paylaşın"
     }
   },
   "figures": {

@@ -60,6 +60,8 @@ export const OUTBOX_FAILURES = [
   'rejected',
   /** Sending was cut off before the sender answered; nothing left. */
   'interrupted',
+  /** A picture or linked document became unavailable. */
+  'media',
 ] as const
 export const OutboxFailureSchema = z.enum(OUTBOX_FAILURES)
 export type OutboxFailure = z.infer<typeof OutboxFailureSchema>

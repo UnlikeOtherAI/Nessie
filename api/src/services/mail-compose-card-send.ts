@@ -1,3 +1,5 @@
+import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
+import { createApiEmailDocumentLinks, emailMediaPersonForRequest, prepareActorEmailMedia } from './email-media.js'
 import { isDeepStrictEqual } from 'node:util'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -29,7 +31,7 @@ const recipients = (value: unknown): string[] => typeof value === 'string'
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
   deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'fileService' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
-    & { authSecret?: string },
+    & { authSecret?: string; config?: RouteDeps['config'] },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
   values: Record<string, unknown>,
@@ -53,6 +55,9 @@ export const sendMailComposeCard = async (
   })
   if (!parsed.success) throw new MailComposeCardSendError('CARD_INVALID_VALUES')
   const mail = parsed.data
+  if (record.data.source === 'mailbox' && !card.resolvedActionKey) await prepareActorEmailMedia(
+    { ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl }, actorContext, mail.body,
+    emailMediaPersonForRequest(actorContext))
   const frozenValues = JSON.parse(JSON.stringify(mail)) as Record<string, unknown>
   // Freeze the exact human submission before provider I/O. A lost response can
   // replay the same durable action; an edited retry cannot reuse its send key.
@@ -78,7 +83,8 @@ export const sendMailComposeCard = async (
       resourceType: 'agent_card', resourceId: card.id, metadata: { source: record.data.source } })
   })
   const serviceDeps = { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
-    threadTokenSecret: deps.authSecret, ...transport }
+    threadTokenSecret: deps.authSecret, emailDocumentLinks: createApiEmailDocumentLinks(),
+    emailMediaAuthority: emailPictureAuthorityForPerson(deps.prisma, actorContext, actor.teamId), ...transport }
   if (record.data.source === 'mailbox') {
     const connection = await mailboxForActor(deps.prisma, actor, record.data.accountId)
     if (record.data.inReplyToUid) {

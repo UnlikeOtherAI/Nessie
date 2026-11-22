@@ -96,14 +96,19 @@
   "email": {
     "title": "Een e-mail schrijven",
     "text": [
-      "Elke e-mail die je schrijft of controleert, opent in dezelfde editor: een nieuwe e-mail, <strong>Met AI concipiëren</strong>, de <strong>Outbox</strong>, een outreachbatch en Mail. Je ziet afzender en ontvanger, het onderwerp, het bericht en de handtekening waarmee het eindigt."
+      "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Mail</strong> opstelt vanuit een gekoppelde mailbox. Gmail-concepten gebruiken platte tekst."
     ],
     "steps": [
-      "Schrijf het bericht. De werkbalk voegt vet, cursief, koppen, lijsten, citaten en links toe, en de e-mail komt opgemaakt aan. Een Gmail-account verstuurt platte tekst, dus de editor heeft daar geen werkbalk.",
-      "Controleer de handtekening onder het bericht. Het is de bedrijfshandtekening met jouw gegevens, precies zoals die verstuurd wordt. In Mail laat de schakelaar erboven hem weg bij één e-mail."
+      "Schrijf het bericht. De werkbalk voegt vet, cursief, koppen, lijsten, citaten en links toe.",
+      "Kies voor een afbeelding <strong>Invoegen</strong> › <strong>Afbeelding</strong> en dan <strong>Deze computer</strong> of <strong>Documenten</strong>. Selecteer de ingevoegde afbeelding om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken.",
+      "Kies voor een video <strong>Invoegen</strong> › <strong>Video</strong> en dan <strong>Link plakken</strong> of <strong>Documenten</strong>. Als Nessie geen stilstaand beeld kan ophalen, kies je een afbeelding. De ontvanger drukt op de afspeelknop op de afbeelding om de video te openen.",
+      "Kies voor een document <strong>Invoegen</strong> › <strong>Document</strong> en selecteer het in <strong>Documenten</strong>. De e-mail toont een kaart die de ontvanger kan openen.",
+      "Controleer de bedrijfshandtekening onder het bericht. Gebruik in <strong>Mail</strong> <strong>Bedrijfshandtekening</strong> om te wijzigen of die bij deze e-mail staat."
     ],
     "after": [
-      "Een eigenaar of beheerder van de organisatie schrijft de bedrijfshandtekening, ook met afbeelding, in <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>Bedrijfshandtekening</strong> en zet <strong>Bedrijfshandtekening gebruiken</strong> aan voor elk adres. Je eigen gegevens vul je in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>."
+      "Als het concept meldt dat verzenden een document of video uit <strong>Documenten</strong> deelt, maakt verzenden of inplannen een link die iedereen kan openen. Om die link te stoppen, open je <publicDocument>de deelinstellingen van het document</publicDocument> en zet je <strong>Iedereen met de link kan bekijken</strong> uit.",
+      "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>Bedrijfshandtekening</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
+      "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>."
     ]
   },
   "translate": {

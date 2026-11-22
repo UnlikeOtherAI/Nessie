@@ -131,6 +131,7 @@ Promise<OutreachChannelAnswer> => {
     : null
   await startCommsEmailConversation(deps.prisma, {
     author: { kind: 'person', userId: message.epoch.userId }, authorize: message.authorize,
+    bodyMedia: false,
     body: compliance ? `${message.body}\n\n${compliance.footer}` : message.body,
     endpointId: message.batch.endpointId, idempotencyKey: message.sendKey,
     ...(compliance ? { listUnsubscribe: compliance.listUnsubscribe } : {}),

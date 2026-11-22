@@ -168,6 +168,13 @@ family, and opens a file in the shared viewer. Checks:
 
 ## Outbound email files
 
+`FileService.publishPublicObject` makes separate accounted copies under
+`public/` for [signature pictures](email-signatures.md#public-copy-lifecycle)
+and [email body renditions](email-media.md#prepare-resolve-and-render).
+Both check the configured asset URL anonymously. The signature updates its
+published set on save. Body renditions keep their own attachment and public
+copy for sent mail even when the original upload is removed.
+
 Email senders share a bounded FileService byte reader (10 files, 25 MiB total).
 For a person, the ordinary live attachment ACL is authoritative. An autonomous
 agent may reuse its own same-team hosted mailbox files or pending exports whose

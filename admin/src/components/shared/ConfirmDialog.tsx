@@ -94,6 +94,7 @@ export const ConfirmDialog = ({
   return (
     <Dialog
       blocking={blocking}
+      largeClose
       dismissDisabled={pending}
       initialFocusRef={cancelRef}
       onClose={onCancel}

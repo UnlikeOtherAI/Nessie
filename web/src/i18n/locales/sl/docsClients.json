@@ -96,14 +96,19 @@
   "email": {
     "title": "Napišite e-pošto",
     "text": [
-      "Vsako e-sporočilo, ki ga pišete ali preverjate, se odpre v istem urejevalniku: novo e-sporočilo, <strong>Osnutek z UI</strong>, <strong>Odhodni nabiralnik</strong>, serija obveščanja in Pošta. Prikazuje pošiljatelja in prejemnika, zadevo, sporočilo in podpis, s katerim se konča."
+      "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Pošta</strong> iz povezanega poštnega predala. Osnutki v Gmailu uporabljajo navadno besedilo."
     ],
     "steps": [
-      "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave, e-sporočilo pa prispe oblikovano. Račun Gmail pošilja navadno besedilo, zato njegov urejevalnik nima orodne vrstice.",
-      "Preverite podpis pod sporočilom. To je podpis podjetja z vašimi podatki, natanko tak, kot bo poslan. V Pošti ga stikalo nad njim izklopi za eno e-sporočilo."
+      "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave.",
+      "Za sliko izberite <strong>Vstavi</strong> › <strong>Slika</strong>, nato <strong>Ta računalnik</strong> ali <strong>Dokumenti</strong>. Če izberete vstavljeno sliko, lahko uporabite <strong>Dodaj povezavo</strong> ali <strong>Opiši sliko</strong>.",
+      "Za video izberite <strong>Vstavi</strong> › <strong>Video</strong>, nato <strong>Prilepi povezavo</strong> ali <strong>Dokumenti</strong>. Če Nessie ne more pridobiti posnetka, izberite sliko. Prejemnik pritisne gumb za predvajanje na sliki, da odpre video.",
+      "Za dokument izberite <strong>Vstavi</strong> › <strong>Dokument</strong> in ga izberite v <strong>Dokumenti</strong>. E-sporočilo prikaže kartico, ki jo prejemnik lahko odpre.",
+      "Preverite podpis podjetja pod sporočilom. V <strong>Pošta</strong> uporabite <strong>Podpis podjetja</strong>, če želite spremeniti, ali se prikaže v tem e-sporočilu."
     ],
     "after": [
-      "Lastnik ali skrbnik organizacije napiše podpis podjetja, tudi s sliko, v <strong>Admin</strong> › <strong>E-poštni naslovi</strong> › <strong>Podpis podjetja</strong> in za vsak naslov vklopi <strong>Uporabi podpis podjetja</strong>. Svoje podatke vnesete v <strong>Vaše nastavitve</strong> › <strong>Profil</strong>."
+      "Če osnutek pravi, da bo pošiljanje delilo dokument ali video iz <strong>Dokumenti</strong>, pošiljanje ali načrtovanje ustvari povezavo, ki jo lahko odpre kdorkoli. Če želite povezavo ukiniti, odprite <publicDocument>nastavitve deljenja dokumenta</publicDocument> in izklopite <strong>Kdorkoli s povezavo lahko ogleda</strong>.",
+      "Lastnik ali skrbnik organizacije nastavi nogo v <strong>Admin</strong> › <strong>E-poštni naslovi</strong> › <strong>Podpis podjetja</strong>. Začnite z oblikovno predlogo ali uporabite <strong>Spremeni oblikovanje</strong>, nato izberite postavitev, logotip, barvo poudarka, ločilnico, povezan banner in drobni tisk. V podatkih podpisa izberite sliko, da uporabite <strong>Dodaj povezavo</strong> ali <strong>Opiši sliko</strong>. Vklopite <strong>Uporabi pri vseh e-poštnih naslovih</strong>, da bo privzeti podpis podjetja. Vsak naslov se lahko sam odloči pod <strong>Uporabi podpis podjetja</strong>.",
+      "Svoje podatke podpisa vnesete v <strong>Vaše nastavitve</strong> › <strong>Profil</strong>."
     ]
   },
   "translate": {

@@ -111,8 +111,10 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
         if (!scope) return NOT_IN_CLIENTS
         const query = OutboxListQuerySchema.parse(input)
         const { rows, truncated } = await listOutboxItems(context.prisma, scope, query)
-        return { items: await outboxItemViews({ personDisplays, prisma: context.prisma }, context.actorContext, scope,
-          rows), truncated }
+        const items = await outboxItemViews(
+          { personDisplays, prisma: context.prisma }, context.actorContext, scope, rows,
+        )
+        return { items, truncated }
       })
     },
   },

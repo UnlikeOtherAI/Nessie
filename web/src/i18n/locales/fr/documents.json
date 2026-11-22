@@ -162,7 +162,7 @@
     "links": {
       "title": "Envoyer un lien",
       "text": [
-        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Un lien ne donne jamais d’accès : seules les personnes qui peuvent déjà voir le document peuvent l’ouvrir."
+        "<strong>Copier le lien</strong> dans le menu d’un document copie son adresse. <strong>Partager le lien</strong>, en haut d’un document ouvert, fait de même, et sur un téléphone il ouvre la feuille de partage du téléphone. Le destinataire doit se connecter et déjà avoir accès."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Votre demande non démarrée reste privée. La publication sur research.deepwater.live est désactivée par défaut ; l’activer rend le rapport terminé public.",
         "Dans Niveau de détail du rapport, Dissertation sélectionne des chapitres exhaustifs avec une rédaction approfondie et un examen des éléments probants. Cela peut prendre plus de temps, sans longueur fixe. La profondeur de recherche reste indépendante. Synthèse uniquement omet le rapport final, y compris pour Dissertation. Laisser DeepWater choisir rend les deux choix de détail au planificateur."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Partagez un document ou un fichier avec une personne qui n’a pas de compte Nessie. Vous pouvez partager un document d’équipe ou de projet que vous pouvez ouvrir et modifier, ou un document dont vous êtes propriétaire dans <strong>Mes documents</strong>, si votre équipe autorise le partage par lien. Les documents sensibles et les documents privés d’un agent ne peuvent pas être partagés de cette façon."
+      ],
+      "steps": [
+        "Ouvrez le menu du document dans <strong>Documents</strong> et choisissez <strong>Partage…</strong>.",
+        "Activez <strong>Toute personne disposant du lien peut consulter le document</strong>.",
+        "Appuyez sur <strong>Copier</strong> et envoyez le lien. Le destinataire voit un aperçu ou un téléchargement, selon le type de fichier.",
+        "Pour que le lien ne fonctionne plus, revenez à <strong>Partage…</strong> et désactivez <strong>Toute personne disposant du lien peut consulter le document</strong>. Les personnes qui disposent déjà du lien ne peuvent plus l’ouvrir."
+      ],
+      "after": [
+        "Un propriétaire ou un administrateur de l’organisation peut ouvrir <strong>Sécurité</strong> › <strong>Partage des documents</strong> pour autoriser ou non le partage par lien, et utiliser <strong>Arrêter le partage</strong> sur un lien de l’équipe sélectionnée."
+      ],
+      "title": "Partager un document par lien"
     }
   },
   "figures": {

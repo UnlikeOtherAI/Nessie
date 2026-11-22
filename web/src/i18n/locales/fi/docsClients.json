@@ -96,14 +96,19 @@
   "email": {
     "title": "Kirjoita sähköposti",
     "text": [
-      "Jokainen sähköposti, jonka kirjoitat tai tarkistat, avautuu samaan editoriin: uusi sähköposti, <strong>Luonnostele tekoälyllä</strong>, <strong>Lähtevät</strong>, tavoitteluerä ja Posti. Siinä näkyvät lähettäjä ja vastaanottaja, aihe, viesti ja allekirjoitus, johon viesti päättyy."
+      "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Postissa</strong> yhdistetystä postilaatikosta. Gmail-luonnokset käyttävät pelkkää tekstiä."
     ],
     "steps": [
-      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit, ja sähköposti saapuu muotoiltuna. Gmail-tili lähettää pelkkää tekstiä, joten sen editorissa ei ole työkaluriviä.",
-      "Tarkista allekirjoitus viestin alla. Se on yrityksen allekirjoitus sinun tiedoillasi täsmälleen sellaisena kuin se lähtee. Postissa sen yläpuolella oleva kytkin jättää sen pois yhdestä sähköpostista."
+      "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit.",
+      "Kuvaa varten valitse <strong>Lisää</strong> › <strong>Kuva</strong> ja sitten <strong>Tämä tietokone</strong> tai <strong>Dokumentit</strong>. Valitse lisätty kuva, niin voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>.",
+      "Videota varten valitse <strong>Lisää</strong> › <strong>Video</strong> ja sitten <strong>Liitä linkki</strong> tai <strong>Dokumentit</strong>. Jos Nessie ei saa videosta kuvakaappausta, valitse kuva. Vastaanottaja avaa videon painamalla kuvan toistopainiketta.",
+      "Dokumenttia varten valitse <strong>Lisää</strong> › <strong>Dokumentti</strong> ja valitse se kohdasta <strong>Dokumentit</strong>. Sähköpostissa näkyy kortti, jonka vastaanottaja voi avata.",
+      "Tarkista yrityksen allekirjoitus viestin alla. Kohdassa <strong>Posti</strong> voit käyttää <strong>Yrityksen allekirjoitus</strong> -valintaa, jolla muutat, näkyykö allekirjoitus tässä sähköpostissa."
     ],
     "after": [
-      "Organisaation omistaja tai ylläpitäjä kirjoittaa yrityksen allekirjoituksen, myös kuvan kanssa, kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Yrityksen allekirjoitus</strong> ja ottaa käyttöön <strong>Käytä yrityksen allekirjoitusta</strong> jokaiselle osoitteelle. Omat tietosi täytät kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>."
+      "Jos luonnoksessa lukee, että lähettäminen jakaa dokumentin tai videon kohdasta <strong>Dokumentit</strong>, lähettäminen tai ajastaminen luo linkin, jonka kuka tahansa voi avata. Voit estää linkin toimimisen avaamalla <publicDocument>dokumentin jakoasetukset</publicDocument> ja poistamalla käytöstä kohdan <strong>Kuka tahansa linkin kanssa voi katsella</strong>.",
+      "Organisaation omistaja tai ylläpitäjä määrittää alatunnisteen kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong> › <strong>Yrityksen allekirjoitus</strong>. Aloita mallista tai valitse <strong>Vaihda malli</strong>, valitse sitten asettelu, logo, korostusväri, erotin, linkitetty banneri ja pienellä kirjoitettu osa. Valitse allekirjoituksen tiedoissa kuva, jotta voit käyttää toimintoa <strong>Lisää linkki</strong> tai <strong>Kuvaile kuva</strong>. Ota käyttöön <strong>Käytä kaikissa sähköpostiosoitteissa</strong>, jolloin siitä tulee yrityksen oletus. Jokainen osoite voi tehdä oman valintansa kohdassa <strong>Käytä yrityksen allekirjoitusta</strong>.",
+      "Täytä omat allekirjoitustietosi kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>."
     ]
   },
   "translate": {

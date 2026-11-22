@@ -139,6 +139,10 @@ export const saveDownloadBlob = async (
   assertCurrentTeamContent(context)
   if (await downloadNativeFile(blob, filename, context.signal)) return
   assertCurrentTeamContent(context)
+  saveBrowserDownloadBlob(blob, filename)
+}
+
+export const saveBrowserDownloadBlob = (blob: Blob, filename: string): void => {
   const objectUrl = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = objectUrl

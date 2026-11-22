@@ -162,7 +162,7 @@
     "links": {
       "title": "Siųskite nuorodą",
       "text": [
-        "<strong>Kopijuoti nuorodą</strong> dokumento meniu nukopijuoja jo adresą. <strong>Bendrinti nuorodą</strong> atidaryto dokumento viršuje daro tą patį, o telefone atveria telefono bendrinimo langą. Nuoroda niekada nesuteikia prieigos: dokumentą gali atverti tik tie, kurie jau gali jį matyti."
+        "<strong>Kopijuoti nuorodą</strong> dokumento meniu nukopijuoja jo adresą. <strong>Bendrinti nuorodą</strong> atidaryto dokumento viršuje daro tą patį, o telefone atidaro telefono bendrinimo langą. Gavėjas turi prisijungti ir jau turėti prieigą."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Dar nepradėta užduotis yra privati. Skelbimas svetainėje research.deepwater.live pagal nutylėjimą išjungtas; jį įjungus baigta ataskaita tampa vieša.",
         "Ataskaitos išsamumo parinktis Disertacija reiškia išsamius skyrius, platesnį teksto rengimą ir įrodymų peržiūrą. Tai gali užtrukti ilgiau, apimtis nėra fiksuota. Tyrimo gylis pasirenkamas atskirai. Tik santrauka praleidžia galutinę ataskaitą, įskaitant disertaciją. Leisti pasirinkti DeepWater grąžina abi išsamumo parinktis planuotojui."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Bendrinkite dokumentą ar failą su asmeniu, neturinčiu Nessie paskyros. Galite bendrinti komandos ar projekto dokumentą, kurį galite atidaryti ir redaguoti, arba savo dokumentą skiltyje <strong>Mano dokumentai</strong>, jei jūsų komanda leidžia bendrinti nuoroda. Neskelbtini dokumentai ir agento privatūs dokumentai tokiu būdu bendrinti negali."
+      ],
+      "steps": [
+        "Atidarykite dokumento meniu skiltyje <strong>Dokumentai</strong> ir pasirinkite <strong>Bendrinimas…</strong>.",
+        "Įjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>.",
+        "Paspauskite <strong>Kopijuoti</strong> ir išsiųskite nuorodą. Gavėjas, priklausomai nuo failo tipo, pamatys peržiūrą arba galės atsisiųsti failą.",
+        "Kad ta pati nuoroda nebeatsidarytų, grįžkite į <strong>Bendrinimas…</strong> ir išjunkite <strong>Kas turi nuorodą, gali peržiūrėti</strong>. Kas jau turi nuorodą, nebegali jos atidaryti."
+      ],
+      "after": [
+        "Organizacijos savininkas ar administratorius gali atidaryti <strong>Saugumas</strong> › <strong>Dokumentų bendrinimas</strong>, kad valdytų, ar leidžiama bendrinti nuoroda, ir pasirinktoje komandoje naudoti <strong>Nustoti bendrinti</strong> nuorodai."
+      ],
+      "title": "Dokumento bendrinimas nuoroda"
     }
   },
   "figures": {

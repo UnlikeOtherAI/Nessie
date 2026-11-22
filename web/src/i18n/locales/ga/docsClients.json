@@ -96,14 +96,19 @@
   "email": {
     "title": "Scríobh ríomhphost",
     "text": [
-      "Osclaítear gach ríomhphost a scríobhann tú nó a sheiceálann tú san eagarthóir céanna: ríomhphost nua, <strong>Dréachtaigh le AI</strong>, an <strong>Bosca Amach</strong>, baisc chur chun cinn agus Ríomhphost. Taispeánann sé cé uaidh agus cé chuige, an t-ábhar, an teachtaireacht agus an síniú a chríochnaíonn é."
+      "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Ríomhphost</strong> ó bhosca poist nasctha. Úsáideann dréacht Gmail gnáth-théacs."
     ],
     "steps": [
-      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis, agus sroicheann an ríomhphost formáidithe. Seolann cuntas Gmail gnáth-théacs, mar sin níl barra uirlisí ina eagarthóir.",
-      "Seiceáil an síniú faoin teachtaireacht. Is é síniú na cuideachta é le do shonraí, díreach mar a sheolfar é. In Ríomhphost, fágann an lasc os a chionn as ríomhphost amháin é."
+      "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis.",
+      "Le haghaidh pictiúir, roghnaigh <strong>Cuir isteach</strong> › <strong>Pictiúr</strong>, ansin <strong>An ríomhaire seo</strong> nó <strong>Doiciméid</strong>. Roghnaigh an pictiúr cuimsithe chun <strong>Cuir nasc leis</strong> nó <strong>Déan cur síos ar an bpictiúr</strong> a úsáid.",
+      "Le haghaidh físe, roghnaigh <strong>Cuir isteach</strong> › <strong>Físeán</strong>, ansin <strong>Greamaigh nasc</strong> nó <strong>Doiciméid</strong>. Mura féidir le Nessie íomhá stad a fháil, roghnaigh pictiúr. Brúnn an faighteoir cnaipe an seinnte ar an bpictiúr chun an físeán a oscailt.",
+      "Le haghaidh doiciméid, roghnaigh <strong>Cuir isteach</strong> › <strong>Doiciméad</strong> agus roghnaigh é ó <strong>Doiciméid</strong>. Taispeánann an ríomhphost cárta is féidir leis an bhfaighteoir a oscailt.",
+      "Seiceáil síniú na cuideachta faoin teachtaireacht. In <strong>Ríomhphost</strong>, bain úsáid as <strong>Síniú na cuideachta</strong> chun athrú an bhfeicfear é ar an ríomhphost seo."
     ],
     "after": [
-      "Scríobhann úinéir nó riarthóir na heagraíochta síniú na cuideachta, pictiúr san áireamh, in <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> › <strong>Síniú na cuideachta</strong> agus casann sé <strong>Úsáid síniú na cuideachta</strong> air do gach seoladh. Líonann tú do shonraí féin in <strong>Do shocruithe</strong> › <strong>Próifíl</strong>."
+      "Mura ndeir an dréacht go roinnfidh an seoladh doiciméad nó físeán ó <strong>Doiciméid</strong>, cruthaíonn an seoladh nó an sceidealú nasc ar féidir le duine ar bith é a oscailt. Chun an nasc sin a chur as feidhm, oscail <publicDocument>rialuithe roinnte an doiciméid</publicDocument> agus cas as <strong>Is féidir le gach duine a bhfuil an nasc acu féachaint</strong>.",
+      "Socraíonn úinéir nó riarthóir na heagraíochta an bun-tuairisc in <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> › <strong>Síniú na cuideachta</strong>. Tosaigh ó dhearadh nó úsáid <strong>Athraigh dearadh</strong>, ansin roghnaigh leagan amach, lógó, dath aicinne, scoilteán, meirge nasctha agus clóchló beag. Roghnaigh pictiúr sna sonraí síniú chun <strong>Cuir nasc leis</strong> nó <strong>Déan cur síos ar an bpictiúr</strong> a úsáid. Cas <strong>Úsáid ar gach seoladh ríomhphoist</strong> air chun é a dhéanamh mar réamhshocrú na cuideachta. Is féidir le gach seoladh a rogha féin a dhéanamh faoi <strong>Úsáid síniú na cuideachta</strong>.",
+      "Líon isteach do shonraí síniú féin in <strong>Do shocruithe</strong> › <strong>Próifíl</strong>."
     ]
   },
   "translate": {

@@ -139,9 +139,10 @@ type KnowledgeContextValue = {
 }
 
 const KnowledgeContext = createContext<KnowledgeContextValue | null>(null)
+export const useOptionalKnowledge = () => useContext(KnowledgeContext)
 
 export const useKnowledge = (): KnowledgeContextValue => {
-  const value = useContext(KnowledgeContext)
+  const value = useOptionalKnowledge()
   if (!value) {
     throw new Error('useKnowledge must be used within a KnowledgeProvider')
   }

@@ -6,7 +6,7 @@ import { useAuthedObjectUrlStateFromPath } from '../../hooks/useAuthedFile'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
 import { StreamingMediaPreview } from './StreamingMediaPreview'
-import { PdfPreview } from './PdfPreview'
+import { ImagePdfPreview } from './ImagePdfPreview'
 import { RetryableTextFilePreview } from './TextFilePreview'
 import { QueryState } from './QueryState'
 import { attachmentPreviewKind } from './attachment-preview-kind'
@@ -205,7 +205,7 @@ const AttachmentViewerDialog = ({
 }
 
 const MediaPreview = ({ attachment, path, kind, retry, token }: {
-  attachment: ViewableAttachment; path: string; kind: string; retry: () => void; token: string | null
+  attachment: ViewableAttachment; path: string; kind: 'image' | 'pdf'; retry: () => void; token: string | null
 }) => {
   const { t } = useTranslation('common')
   const source = useAuthedObjectUrlStateFromPath(path, token, kind === 'pdf' ? PDF_MIME : undefined)
@@ -213,12 +213,8 @@ const MediaPreview = ({ attachment, path, kind, retry, token }: {
   return (
     <QueryState errorLabel={t('textPreview.unavailable')} loadingLabel={t('textPreview.loading')}
       query={{ isError: source.error || imageFailed, isLoading: source.loading, refetch: retry }}>
-      {() => kind === 'pdf' ? (
-        <div className="h-[calc(100dvh-7rem)] w-full sm:h-[calc(100dvh-9rem)]">
-          <PdfPreview title={attachment.filename} url={source.url!} />
-        </div>
-      ) : <img alt={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
-        onError={() => setImageFailed(true)} src={source.url!} />}
+      {() => <ImagePdfPreview kind={kind} url={source.url!} title={attachment.filename}
+        onError={() => setImageFailed(true)} />}
     </QueryState>
   )
 }

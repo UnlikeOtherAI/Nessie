@@ -18,7 +18,6 @@ import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
 import type { FastifyInstance } from 'fastify'
-
 import { registerActivityRoutes } from './routes/activity.js'
 import { registerAgentCommunicationRoutes } from './routes/agent-communications.js'
 import { registerAgentConversationRoutes } from './routes/agent-conversations.js'
@@ -123,6 +122,7 @@ import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
+import { registerEmailMediaRoutes } from './routes/email-media.js'
 import { registerEmailSignatureRoutes } from './routes/email-signature.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
@@ -165,6 +165,7 @@ import { registerKnowledgeLinkRoutes } from './routes/knowledge-links.js'
 import { registerKnowledgeRecentPagesRoutes } from './routes/knowledge-recent-pages.js'
 import { registerKnowledgeSharedWithMeRoutes } from './routes/knowledge-shared-with-me.js'
 import { registerKnowledgeShareRoutes } from './routes/knowledge-shares.js'
+import { registerKnowledgePublicLinkRoutes } from './routes/knowledge-public-links.js'
 import { registerKnowledgeSpreadsheetRoutes } from './routes/knowledge-spreadsheets.js'
 import { createSpreadsheetRouteContext } from './routes/knowledge-spreadsheets-context.js'
 import { registerKnowledgeSummaryRoutes } from './routes/knowledge-summary.js'
@@ -228,9 +229,9 @@ import {
   buildDashboardEgressPolicy,
   createDashboardCredentialStore,
 } from './services/dashboard-runtime.js'
-
 export const registerApiRoutes = (
   app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null
+    outboxTransport?: Parameters<typeof registerCommsOutboxRoutes>[3]
     resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> } = {},
 ): void => {
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
@@ -325,7 +326,7 @@ export const registerApiRoutes = (
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
   // Outreach prices a batch's texts through the SMS runtime above.
   registerCommsOutreachRoutes(app, deps, commsSms)
-  registerCommsOutboxRoutes(app, deps, commsSms)
+  registerCommsOutboxRoutes(app, deps, commsSms, overrides.outboxTransport)
   registerTablesRoutes(app, deps)
   const resolveTelephoneModel = overrides.resolveTelephoneModel
     ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))
@@ -372,6 +373,7 @@ export const registerApiRoutes = (
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
   registerEmailSignatureRoutes(app, deps)
+  registerEmailMediaRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = createKelpieResumeHook(deps.prisma, { humanAuthority: deps.humanAuthority })
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
@@ -485,6 +487,7 @@ export const registerApiRoutes = (
   registerKnowledgeRecentPagesRoutes(app, deps)
   registerKnowledgeSharedWithMeRoutes(app, deps)
   registerKnowledgeShareRoutes(app, deps)
+  registerKnowledgePublicLinkRoutes(app, deps)
   registerKnowledgeSpreadsheetRoutes(app, deps, spreadsheetContext)
   registerKnowledgeSummaryRoutes(app, deps)
   registerKnowledgeTaskRoutes(app, deps, spreadsheetContext)

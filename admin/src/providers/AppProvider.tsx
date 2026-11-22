@@ -1,5 +1,5 @@
 import { RouterProvider } from 'react-router-dom'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
 import { TenantRoutingUnavailable } from '../layouts/tenant/TenantRoutingUnavailable'
 import { TeamOpeningProvider } from '../layouts/admin-shell/TeamOpeningProvider'
@@ -22,6 +22,11 @@ import { ShellEnvironmentProvider } from './ShellEnvironmentProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
 import { teamArchiveReceiptBasename } from '../lib/team-archive'
+import { isSharedDocumentLocation } from '../lib/shared-document-location'
+
+/** The page a document's public link opens: never part of what a signed-in screen downloads. */
+const SharedDocumentEntry = lazy(() =>
+  import('../router-shared-document').then((module) => ({ default: module.SharedDocumentEntry })))
 
 // DesktopWindowFrame wraps everything the app draws, the entry stage included:
 // on the frameless Windows and Linux shells the window controls, the drag area
@@ -51,6 +56,9 @@ export const AppProvider = () => {
     }
     window.history.replaceState(window.history.state, '', path)
   }, [])
+  if (isSharedDocumentLocation(window.location.pathname)) {
+    return <Suspense fallback={null}><SharedDocumentEntry /></Suspense>
+  }
   return (
     <ShellEnvironmentProvider>
       <QueryProvider>

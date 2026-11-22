@@ -3,6 +3,18 @@
 // are documented in src/lib/query-keys.ts and enforced by
 // test/query-key-invariants.test.ts.
 
+export const documentPublicLinkKeys = {
+  all: ['document-public-links'] as const,
+  detail: (pageId?: string) => ['document-public-links', 'detail', pageId ?? 'none'] as const,
+  list: () => ['document-public-links', 'list'] as const,
+}
+
+export const sharedDocumentKeys = {
+  all: ['shared-document'] as const,
+  view: (token: string) => ['shared-document', token, 'view'] as const,
+  content: (token: string, viewer: string) => ['shared-document', token, 'content', viewer] as const,
+}
+
 export const knowledgeKeys = {
   rootNavigation: ['knowledge-root', 'navigation'] as const,
   spaceNavigation: (id?: string) => ['knowledge-spaces', id ?? 'none', 'navigation'] as const,

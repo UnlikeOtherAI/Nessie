@@ -162,7 +162,7 @@
     "links": {
       "title": "Wyślij link",
       "text": [
-        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania telefonu. Link nigdy nie daje dostępu: tylko osoby, które już widzą dokument, mogą go otworzyć."
+        "<strong>Kopiuj link</strong> w menu dokumentu kopiuje jego adres. <strong>Udostępnij link</strong> na górze otwartego dokumentu robi to samo, a na telefonie otwiera systemowe okno udostępniania. Odbiorca musi się zalogować i mieć już dostęp."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Zlecenie przed uruchomieniem jest prywatne. Publikacja na research.deepwater.live jest domyślnie wyłączona; jej włączenie udostępnia gotowy raport publicznie.",
         "W szczegółowości raportu Rozprawa wybiera wyczerpujące rozdziały z obszerniejszym opracowaniem i przeglądem dowodów. Może to potrwać dłużej, bez stałej długości. Głębokość badania pozostaje niezależna. Tylko podsumowanie pomija raport końcowy, także rozprawę. Pozwól wybrać DeepWater oddaje oba ustawienia szczegółowości planiście."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Udostępnij dokument lub plik komuś, kto nie ma konta Nessie. Możesz udostępnić dokument zespołu lub projektu, który możesz otwierać i edytować, albo dokument, którego jesteś właścicielem w <strong>Moje dokumenty</strong>, jeśli zespół zezwala na udostępnianie linkiem. Poufnych dokumentów i dokumentów prywatnych agenta w ten sposób udostępnić nie można."
+      ],
+      "steps": [
+        "Otwórz menu dokumentu w <strong>Dokumenty</strong> i wybierz <strong>Udostępnianie…</strong>.",
+        "Włącz <strong>Każdy z linkiem może wyświetlić</strong>.",
+        "Naciśnij <strong>Kopiuj</strong> i wyślij link. Odbiorca zobaczy podgląd lub pobieranie, zależnie od typu pliku.",
+        "Aby ten sam link przestał działać, wróć do <strong>Udostępnianie…</strong> i wyłącz <strong>Każdy z linkiem może wyświetlić</strong>. Osoby, które już mają link, nie mogą go już otworzyć."
+      ],
+      "after": [
+        "Właściciel lub administrator organizacji może otworzyć <strong>Bezpieczeństwo</strong> › <strong>Udostępnianie dokumentów</strong>, aby określić, czy udostępnianie linkiem jest dozwolone, i użyć <strong>Zatrzymaj udostępnianie</strong> przy linku w wybranym zespole."
+      ],
+      "title": "Udostępnij dokument przez link"
     }
   },
   "figures": {

@@ -192,14 +192,12 @@ runDatabaseTest('a message carries its attachment count so the feed can skip fet
   )
 })
 
-runDatabaseTest('the thumbnail endpoint refuses a knowledge-base blob', async () => {
+runDatabaseTest('the thumbnail endpoint refuses an unversioned Documents drawer attachment', async () => {
   await withHarness(
     (seed) => seed.senderId,
     async ({ app, fileService, prisma, seed }) => {
       const { attachment } = await storeImage(fileService, seed, seed.senderId)
-      // Same ACL as the original download: the generic attachment routes
-      // deliberately do not serve KB blobs (their own routes enforce space
-      // access), and the thumbnail must not be a way around that.
+      // A drawer attachment without an admitted file version stays behind the Documents routes.
       await prisma.attachment.update({
         where: { id: attachment.id },
         data: { knowledgePageId: randomUUID() },

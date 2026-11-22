@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:document-public-links": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:model-ladder": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:agent-portraits": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:sub-agent-templates": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -372,6 +373,7 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/team-admin#test:email-signatures": { "dependsOn": ["^build"], "cache": false },
     "@nessie/api#test:email-attachments": {
       "dependsOn": ["^build", "@nessie/worker#test:email-attachments"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -1234,6 +1236,18 @@
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:email-media": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:email-media-agents": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_KEY_RING", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION"]
     },
     "test:outbox": {
       "dependsOn": ["^build"],

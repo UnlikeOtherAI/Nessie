@@ -1,0 +1,51 @@
+import { useQuery } from '@tanstack/react-query'
+import { createApiResponseSchema, DOCUMENT_PUBLIC_LINK_PATHS, SharedDocumentViewSchema } from '@nessie/schemas'
+import { getBaseUrl } from '../../lib/api-client'
+import { sharedDocumentKeys } from './keys'
+
+const envelope = createApiResponseSchema(SharedDocumentViewSchema)
+export const sharedDocumentAddress = (path: string): string => `${getBaseUrl()}${path}`
+export const sharedDocumentContentPath = (token: string): string =>
+  DOCUMENT_PUBLIC_LINK_PATHS.content(encodeURIComponent(token))
+
+class SharedDocumentHttpError extends Error {
+  constructor(readonly status: number) {
+    super('Shared document request failed')
+  }
+}
+
+export const sharedDocumentIsMissing = (error: unknown): boolean =>
+  error instanceof SharedDocumentHttpError && error.status === 404
+
+export const readSharedDocumentResponse = async (
+  path: string, signal?: AbortSignal, range?: string,
+): Promise<Response> => {
+  const response = await fetch(sharedDocumentAddress(path), {
+    credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', signal,
+    headers: range ? { Range: range } : undefined,
+  })
+  if (!response.ok) throw new SharedDocumentHttpError(response.status)
+  return response
+}
+
+export const useSharedDocumentView = (token: string) => useQuery({
+  queryKey: sharedDocumentKeys.view(token),
+  gcTime: 0,
+  retry: false,
+  queryFn: async ({ signal }) => {
+    const path = DOCUMENT_PUBLIC_LINK_PATHS.api(encodeURIComponent(token), window.location.host)
+    const response = await readSharedDocumentResponse(path, signal)
+    return envelope.parse(await response.json()).data
+  },
+})
+
+export const useSharedDocumentContent = (token: string, viewer: 'markdown' | 'image' | 'pdf' | null) => useQuery({
+  queryKey: sharedDocumentKeys.content(token, viewer ?? 'none'),
+  enabled: viewer !== null,
+  gcTime: 0,
+  retry: false,
+  queryFn: async ({ signal }) => {
+    const response = await readSharedDocumentResponse(sharedDocumentContentPath(token), signal)
+    return viewer === 'markdown' ? response.text() : response.blob()
+  },
+})

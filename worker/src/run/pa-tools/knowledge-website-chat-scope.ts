@@ -23,7 +23,7 @@ export const NO_FOLDERS_ON_THIS_CHANNEL = 'This chat answers from no document fo
   + 'search or read. Hand the conversation to a person for anything you cannot answer from the conversation.'
 
 /** The run's folder fence, or null when the run is not a website visitor's wake. */
-export const websiteChatAnswerSpaceIds = (context: BuiltinToolRuntimeContext): readonly string[] | null =>
+export const websiteChatAnswerSpaceIds = (context: Pick<BuiltinToolRuntimeContext, 'runContext'>): readonly string[] | null =>
   context.runContext?.websiteChatAnswerSpaceIds ?? null
 
 /** Whether the run may read inside this space: always, unless a fence leaves it out. */
@@ -33,7 +33,9 @@ export const websiteChatSpaceAllowed = (context: BuiltinToolRuntimeContext, spac
 }
 
 /** Why the fence refuses a read in this space, or null when it does not. */
-export const websiteChatSpaceRefusal = (context: BuiltinToolRuntimeContext, spaceId: string): string | null => {
+export const websiteChatSpaceRefusal = (
+  context: Pick<BuiltinToolRuntimeContext, 'runContext'>, spaceId: string,
+): string | null => {
   const fence = websiteChatAnswerSpaceIds(context)
   if (fence === null || fence.includes(spaceId)) return null
   return fence.length === 0 ? NO_FOLDERS_ON_THIS_CHANNEL : FOLDER_NOT_ON_THIS_CHANNEL
@@ -46,7 +48,7 @@ export const websiteChatSpaceRefusal = (context: BuiltinToolRuntimeContext, spac
  * taken off the page stops being read at once. Empty for every other run.
  */
 export const websiteChatAnswerReadGrant = async (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'runContext' | 'prisma'>,
 ): Promise<ReadonlySet<string>> => {
   const fence = websiteChatAnswerSpaceIds(context)
   const conversationId = context.runContext?.commsConversationId ?? null

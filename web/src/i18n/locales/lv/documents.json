@@ -162,7 +162,7 @@
     "links": {
       "title": "Nosūtiet saiti",
       "text": [
-        "<strong>Kopēt saiti</strong> dokumenta izvēlnē nokopē tā adresi. <strong>Kopīgot saiti</strong> atvērta dokumenta augšā dara to pašu, un tālrunī tas atver tālruņa pašu kopīgošanas paneli. Saite nekad nedod piekļuvi: tikai personas, kas jau var redzēt dokumentu, var to atvērt."
+        "<strong>Kopēt saiti</strong> dokumenta izvēlnē nokopē tā adresi. <strong>Kopīgot saiti</strong> atvērta dokumenta augšā dara to pašu, bet tālrunī atver tālruņa kopīgošanas paneli. Saņēmējam jāpiesakās un jau jābūt piekļuvei."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Vēl nesākts uzdevums ir privāts. Publicēšana vietnē research.deepwater.live pēc noklusējuma ir izslēgta; tās ieslēgšana padara pabeigto ziņojumu publisku.",
         "Pārskata detalizācijas izvēle Disertācija nozīmē izsmeļošas nodaļas ar plašāku izstrādi un pierādījumu pārbaudi. Tas var aizņemt ilgāku laiku; apjoms nav fiksēts. Pētījuma dziļums paliek atsevišķa izvēle. Tikai kopsavilkums izlaiž gala pārskatu, arī disertāciju. Ļaut DeepWater izvēlēties atdod abus detalizācijas iestatījumus plānotājam."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Kopīgojiet dokumentu vai failu ar personu, kurai nav Nessie konta. Varat kopīgot komandas vai projekta dokumentu, ko varat atvērt un rediģēt, vai dokumentu, kas jums pieder sadaļā <strong>Mani dokumenti</strong>, ja jūsu komanda atļauj kopīgošanu ar saiti. Konfidenciālus dokumentus un dokumentus, kas aģentam ir privāti, šādi kopīgot nevar."
+      ],
+      "steps": [
+        "Atveriet dokumenta izvēlni sadaļā <strong>Dokumenti</strong> un izvēlieties <strong>Kopīgošana…</strong>.",
+        "Ieslēdziet <strong>Ikviens ar saiti var skatīt</strong>.",
+        "Nospiediet <strong>Kopēt</strong> un nosūtiet saiti. Saņēmējs redz priekšskatījumu vai lejupielādi atkarībā no faila veida.",
+        "Lai šī pati saite vairs neatvērtos, atgriezieties pie <strong>Kopīgošana…</strong> un izslēdziet <strong>Ikviens ar saiti var skatīt</strong>. Ikviens, kam jau ir saite, to vairs nevarēs atvērt."
+      ],
+      "after": [
+        "Organizācijas īpašnieks vai administrators var atvērt <strong>Drošība</strong> › <strong>Dokumentu kopīgošana</strong>, lai kontrolētu, vai kopīgošana ar saiti ir atļauta, un izmantot <strong>Pārtraukt kopīgošanu</strong> saitei atlasītajā komandā."
+      ],
+      "title": "Dokumenta kopīgošana ar saiti"
     }
   },
   "figures": {

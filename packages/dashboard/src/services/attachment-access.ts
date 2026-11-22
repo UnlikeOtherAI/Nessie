@@ -12,6 +12,7 @@ import {
 import { canAccessCommsMessageAttachment } from './comms-attachment-access.js'
 import { canAccessDashboardSourceAttachment } from './dashboard-attachment-access.js'
 import { canReadDashboardConversation } from './dashboard-conversations.js'
+import { canReadDocumentAttachment } from './document-attachment-access.js'
 
 /**
  * Who may read a stored file — the one predicate.
@@ -310,6 +311,8 @@ export const canAccessAttachment = async (
     uoaIdentity?: UoaSessionIdentity
     /** The team roles UOA returned at the request's admission; a Clients file needs them when bound. */
     uoaTeamRoles?: Record<string, string>
+    /** Callers that consume a Documents file version under its own read rules. */
+    allowDocumentFileVersions?: true
   },
 ): Promise<boolean> => {
   if (attachment.organizationId !== input.organizationId) return false
@@ -408,16 +411,14 @@ export const canAccessAttachment = async (
       isOrganizationAdmin: input.isOrganizationAdmin ?? await isOrganizationAdmin(prisma, input),
     }, attachment.taskId)
   }
-  // Knowledge-base blobs (drawer attachments or file-node version objects) are
-  // space-access-controlled and must only be served via the KB download routes,
-  // which enforce canReadSpace. Deny them on this generic org-scoped endpoint so
-  // a bare attachment id cannot bypass per-space ACLs.
-  if (attachment.knowledgePageId) return false
+  // Documents file versions run their own access check before uploader and public-asset access.
+  if (attachment.knowledgePageId) return input.allowDocumentFileVersions === true
+    && canReadDocumentAttachment(prisma, attachment, input)
   const kbVersion = await prisma.knowledgePageVersion.findFirst({
     where: { attachmentId: attachment.id },
     select: { id: true },
   })
-  if (kbVersion) return false
+  if (kbVersion) return input.allowDocumentFileVersions === true && canReadDocumentAttachment(prisma, attachment, input)
   const customerPicture = await canAccessCommsCustomerPicture(prisma, attachment.id, input)
   if (customerPicture !== null) return customerPicture
   // The uploader can always fetch their own pending upload; everyone else only

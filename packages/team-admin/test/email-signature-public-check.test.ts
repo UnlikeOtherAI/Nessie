@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  signaturePublicObjectUrl,
-  unreadableSignaturePublicImages,
+  publicEmailImageUrl,
+  unreadablePublicEmailImages,
   type PublicImageProbe,
 } from '../src/email-signature-public-check.js'
 
@@ -11,10 +11,10 @@ const BASE = 'https://assets.nessie.test/nessie/'
 const KEY = 'public/email-signature/org-1/logo.png'
 
 const check = (probe: PublicImageProbe, sizeBytes = 5910) =>
-  unreadableSignaturePublicImages(probe, { publicAssetUrl: BASE, images: [{ publicKey: KEY, sizeBytes }] })
+  unreadablePublicEmailImages(probe, { publicAssetUrl: BASE, images: [{ publicKey: KEY, sizeBytes }] })
 
 test('the public URL is the base without its trailing slash, then the key', () => {
-  assert.equal(signaturePublicObjectUrl(BASE, KEY), 'https://assets.nessie.test/nessie/public/email-signature/org-1/logo.png')
+  assert.equal(publicEmailImageUrl(BASE, KEY), 'https://assets.nessie.test/nessie/public/email-signature/org-1/logo.png')
 })
 
 test('a copy a stranger reads back exactly is readable', async () => {
@@ -23,7 +23,7 @@ test('a copy a stranger reads back exactly is readable', async () => {
     seen.push(url)
     return { status: 200, contentType: 'image/png', bytes: 5910 }
   }), [])
-  assert.deepEqual(seen, [signaturePublicObjectUrl(BASE, KEY)])
+  assert.deepEqual(seen, [publicEmailImageUrl(BASE, KEY)])
 })
 
 test('every way a provider can refuse the anonymous read counts as unreadable', async () => {

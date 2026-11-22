@@ -1,3 +1,4 @@
+import { EMAIL_SEND_MEDIA_GUIDANCE } from './builtin-email-media-guidance.js'
 import { z } from 'zod'
 import { EmailTriggerReplyRequestSchema, EmailTriggerReplyInputSchema } from '@nessie/schemas'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
@@ -42,7 +43,7 @@ export const EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'messageId and threadId, plus your reply text. The server derives the original thread, From and pinned '
       + 'To recipient. No subject, recipient, forwarding, attachment, CC/BCC or initiated mail is allowed. '
       + 'Other arrivals, manual runs and interactive turns cannot borrow permission. Ordinary sends keep '
-      + 'their existing approval rules. Remain silent when there is no actionable result.',
+      + 'their existing approval rules. Remain silent when there is no actionable result.' + EMAIL_SEND_MEDIA_GUIDANCE,
     parameters: { type: 'object', required: ['text', 'message'], properties: {
       text: { type: 'string' }, message: { type: 'object', properties: {
         kind: { enum: ['mailbox', 'provider'] }, uid: { type: 'integer' }, uidValidity: { type: 'integer' },

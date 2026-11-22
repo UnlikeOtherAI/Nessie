@@ -1,3 +1,4 @@
+import { EMAIL_SEND_MEDIA_GUIDANCE } from './builtin-email-media-guidance.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const MAILBOX_SEARCH_TOOL_ID = 'mailbox_search'
@@ -144,7 +145,8 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Send an email from a connected mailbox. It goes out as that mailbox’s own '
       + 'address — you cannot send as anybody else. A person is asked to approve '
       + 'it before it leaves; you will be told when that happens. Clients-enrolled mailboxes refuse this '
-      + 'ordinary send; use your separate Clients channel access, clients_read signed receipt and clients_reply.',
+      + 'ordinary send; use your separate Clients channel access, clients_read signed receipt and clients_reply.'
+      + EMAIL_SEND_MEDIA_GUIDANCE,
     category: 'email-calendar',
     id: MAILBOX_SEND_TOOL_ID,
     label: 'Send From Mailbox',
@@ -164,7 +166,7 @@ export const MAILBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'number',
         },
         subject: { type: 'string' },
-        text: { description: 'The message body, as plain text.', type: 'string' },
+        text: { description: 'The message body in Markdown.', type: 'string' },
         to: { items: { type: 'string' }, type: 'array' },
       },
       required: ['to', 'subject', 'text'],

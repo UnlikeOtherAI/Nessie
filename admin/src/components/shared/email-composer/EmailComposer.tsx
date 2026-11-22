@@ -1,8 +1,20 @@
 import { useId, useState, type ReactNode } from 'react'
+import { parseEmailDocumentAddress, parseEmailPictureSource } from '@nessie/schemas'
 
 import { MarkdownEditor } from '../markdown-editor/MarkdownEditor'
+import { MarkdownDocumentCard } from '../markdown-editor/MarkdownDocumentCard'
+import { MarkdownPicture } from '../markdown-editor/MarkdownPicture'
+import { EmailMediaReviewContext } from '../markdown-editor/email-media-review-context'
 import { MessageMarkdown } from '../MessageMarkdown'
+import { EmailMediaInsert } from './EmailMediaInsert'
+import { EmailMediaNotice } from './EmailMediaNotice'
+import type { EmailComposerMedia } from './email-composer-media'
+import type { EmailMediaReview } from './use-email-media-check'
 
+export type { EmailComposerMedia } from './email-composer-media'
+
+const readPicture = ({ src, alt }: { src?: string; alt?: string }) =>
+  src && parseEmailPictureSource(src) ? <MarkdownPicture alt={alt} src={src} /> : undefined
 /**
  * One line of the letter's head: From, To, Cc, Bcc or the subject. With
  * `onChange` it is a field; without, it is the value as text, so a frozen
@@ -58,7 +70,7 @@ export type EmailComposerBody = {
  * shorter than a real email and grows with it.
  */
 export const EmailComposer = ({
-  attachments, body, cc, disabled = false, fields, signature, testId,
+  attachments, body, cc, disabled = false, fields, media, mediaReview, sharedMedia, signature, summarizeSharing, testId,
 }: {
   /** Files going with the email, drawn inside the frame under the signature. */
   attachments?: ReactNode
@@ -67,8 +79,15 @@ export const EmailComposer = ({
   cc?: EmailComposerField
   disabled?: boolean
   fields: readonly EmailComposerField[]
+  /** Enables Picture, Video and Document in an editable rich body. */
+  media?: EmailComposerMedia
+  /** The server's media review, shared with the surface's Send controls. */
+  mediaReview?: EmailMediaReview
+  /** Shows the recipient's access line on cards in an answered message. */
+  sharedMedia?: boolean
   /** The signature block (`ComposerSignature`), drawn under the body as it will be sent. */
   signature?: ReactNode
+  summarizeSharing?: boolean
   testId?: string
 }) => {
   const id = useId()
@@ -98,17 +117,22 @@ export const EmailComposer = ({
           </div>
         </div>
       ) : <ComposerRow disabled={disabled} field={field} id={`${id}-${field.key}`} key={field.key} />)}
+      <EmailMediaReviewContext.Provider value={mediaReview}>
       <div className="email-composer-body">
         {!editable ? (
           <div className="email-composer-read" aria-label={body.label} role="document">
             {format === 'rich' && body.value.trim() ? (
               <div className="kb-prose">
-                <MessageMarkdown renderInlineText={(text) => text}>{body.value}</MessageMarkdown>
+                <MessageMarkdown renderImage={readPicture} renderInlineText={(text) => text}
+                  renderStandaloneLink={({ href, text }) => parseEmailDocumentAddress(href)
+                    ? <MarkdownDocumentCard href={href} shared={sharedMedia} title={text} /> : undefined}>
+                  {body.value}
+                </MessageMarkdown>
               </div>
             ) : <p className="whitespace-pre-wrap">{body.value}</p>}
           </div>
         ) : format === 'rich' ? (
-          <RichBody body={body} disabled={disabled} />
+          <RichBody body={body} disabled={disabled} media={media} />
         ) : (
           <textarea
             aria-label={body.label}
@@ -123,13 +147,19 @@ export const EmailComposer = ({
         {body.error ? <span className="email-composer-error px-3 pb-2" role="alert">{body.error}</span> : null}
         {body.help && editable ? <span className="block px-3 pb-2 text-xs text-[color:var(--tx3)]">{body.help}</span> : null}
       </div>
+      </EmailMediaReviewContext.Provider>
       {signature ? <div className="email-composer-signature">{signature}</div> : null}
       {attachments ? <div className="email-composer-attachments">{attachments}</div> : null}
+      {mediaReview ? <div className="px-3 py-2 empty:hidden">
+        <EmailMediaNotice review={mediaReview} summarizeSharing={summarizeSharing} />
+      </div> : null}
     </div>
   )
 }
 
-const RichBody = ({ body, disabled }: { body: EmailComposerBody; disabled: boolean }) => {
+const RichBody = ({ body, disabled, media }: {
+  body: EmailComposerBody; disabled: boolean; media?: EmailComposerMedia
+}) => {
   const normalize = body.normalize
   // What the editor last wrote, in its own spelling; shown while the stored value is still its normalized form.
   const [written, setWritten] = useState(body.value)
@@ -138,11 +168,15 @@ const RichBody = ({ body, disabled }: { body: EmailComposerBody; disabled: boole
     <MarkdownEditor
       ariaLabel={body.label}
       disabled={disabled}
+      documentCards={Boolean(media)}
       onChange={(markdown) => {
         setWritten(markdown)
         body.onChange?.(normalize ? normalize(markdown) : markdown)
       }}
+      onUploadImage={media?.uploadPicture}
+      pictureControls={Boolean(media)}
       placeholder={body.placeholder}
+      renderInsertControls={media ? (editor) => <EmailMediaInsert editor={editor} media={media} /> : undefined}
       value={value}
     />
   )

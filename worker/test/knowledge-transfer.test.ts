@@ -183,11 +183,12 @@ const enqueueAndStamp = async (
   seeded: Seed,
   payload: KnowledgeTransferJobPayload,
 ): Promise<void> => {
+  const startedAt = new Date().toISOString()
   await seeded.prisma.$executeRaw(Prisma.sql`
     UPDATE knowledge_pages
     SET metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object('transfer',
       jsonb_build_object('transferId', ${payload.transferId}, 'operation', ${payload.operation},
-                         'targetSpaceId', ${payload.target.spaceId}, 'startedAt', now()::text))
+                         'targetSpaceId', ${payload.target.spaceId}, 'startedAt', ${startedAt}::text))
     WHERE id = ${seeded.rootId}::uuid
   `)
   const topic = payload.authority ? KNOWLEDGE_TRANSFER_TOPIC : LEGACY_KNOWLEDGE_TRANSFER_TOPIC

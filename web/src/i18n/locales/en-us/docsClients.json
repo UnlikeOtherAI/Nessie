@@ -96,14 +96,19 @@
   "email": {
     "title": "Write an email",
     "text": [
-      "Every email you write or check opens in the same editor: a new email, <strong>Draft with AI</strong>, the <strong>Outbox</strong>, an outreach batch and Mail. It shows who the email is from and to, the subject, the message and the signature it ends with."
+      "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Mail</strong> from a connected mailbox. Gmail drafts use plain text."
     ],
     "steps": [
-      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links, and the email arrives formatted. A Gmail account sends plain text, so its editor has no toolbar.",
-      "Check the signature under the message. It is the company signature with your details, exactly as it will be sent. In Mail, the switch above it leaves it off one email."
+      "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links.",
+      "For a picture, choose <strong>Insert</strong> › <strong>Picture</strong>, then <strong>This computer</strong> or <strong>Documents</strong>. Select the inserted picture to use <strong>Add link</strong> or <strong>Describe the picture</strong>.",
+      "For a video, choose <strong>Insert</strong> › <strong>Video</strong>, then <strong>Paste a link</strong> or <strong>Documents</strong>. If Nessie cannot get a still, choose a picture. The recipient presses the play button on the picture to open the video.",
+      "For a document, choose <strong>Insert</strong> › <strong>Document</strong> and pick it from <strong>Documents</strong>. The email shows a card the recipient can open.",
+      "Check the company signature below the message. In <strong>Mail</strong>, use <strong>Company signature</strong> to change whether it appears on this email."
     ],
     "after": [
-      "An organization owner or admin writes the company signature, picture included, in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong> and turns on <strong>Use the company signature</strong> for each address. You fill in your own details in <strong>Your settings</strong> › <strong>Profile</strong>."
+      "If the draft says sending will share a document or a video from <strong>Documents</strong>, sending or scheduling creates a link anyone can open. To stop that link working, open <publicDocument>the document’s sharing controls</publicDocument> and turn off <strong>Anyone with the link can view</strong>.",
+      "An organization owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Company signature</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent color, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
+      "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>."
     ]
   },
   "translate": {

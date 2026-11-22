@@ -1,6 +1,13 @@
 import { z } from 'zod'
 
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { EMAIL_MEDIA_LIMITS } from './email-media.js'
+
+export {
+  EmailInlineImageSchema as SignatureInlineImageSchema,
+  EmailInlineImagesSchema as SignatureInlineImagesSchema,
+  type EmailInlineImage as SignatureInlineImage,
+} from './email-media.js'
 
 /**
  * Company email signature: one organisation-wide template, admin-managed, that
@@ -39,14 +46,49 @@ export const SignatureFieldSchema = z
   .strict()
 export type SignatureField = z.infer<typeof SignatureFieldSchema>
 
+const signatureDesignLink = z.string().max(EMAIL_MEDIA_LIMITS.linkCharacters)
+  .url().regex(/^(?:https?:\/\/|mailto:|tel:)\S+$/i).nullable()
+
+export const SignatureDesignSchema = z.object({
+  layout: z.enum(['stacked', 'sideBySide']),
+  logo: z.object({
+    attachmentId: z.string().uuid(),
+    width: z.number().int().min(24).max(300),
+    link: signatureDesignLink,
+  }).strict().nullable(),
+  accentColor: z.string().regex(/^#[0-9a-f]{6}$/i).length(7).nullable(),
+  divider: z.boolean(),
+  banner: z.object({
+    attachmentId: z.string().uuid(),
+    description: z.string().max(EMAIL_MEDIA_LIMITS.descriptionCharacters),
+    link: signatureDesignLink,
+  }).strict().nullable(),
+  smallPrint: z.string().max(2000),
+}).strict()
+export type SignatureDesign = z.infer<typeof SignatureDesignSchema>
+
+export const DEFAULT_SIGNATURE_DESIGN: SignatureDesign = {
+  layout: 'stacked',
+  logo: null,
+  accentColor: null,
+  divider: false,
+  banner: null,
+  smallPrint: '',
+}
+
 export const SignatureTemplateSchema = z
   .object({
     /** Markdown with `{KEY}` merge fields; images are `/api/attachments/<id>` uploads. */
     bodyMarkdown: z.string().max(20000),
+    design: SignatureDesignSchema.nullable(),
+    applyToAll: z.boolean(),
     updatedAt: TimestampSchema.nullable(),
   })
   .strict()
 export type SignatureTemplate = z.infer<typeof SignatureTemplateSchema>
+
+export const hasSignatureContent = ({ bodyMarkdown, design }: Pick<SignatureTemplate, 'bodyMarkdown' | 'design'>) =>
+  Boolean(bodyMarkdown.trim() || design?.logo || design?.banner || design?.smallPrint.trim())
 
 /** GET /api/email-signature — readable by every signed-in member of the organisation. */
 export const SignatureOverviewSchema = z
@@ -55,13 +97,28 @@ export const SignatureOverviewSchema = z
     fields: z.array(SignatureFieldSchema),
     /** Whether the caller may edit the template and fields (org owner/admin). */
     canManage: z.boolean(),
+    coverage: z.object({
+      addresses: z.number().int().nonnegative(),
+      signing: z.number().int().nonnegative(),
+    }).strict().nullable(),
+    images: z.array(z.object({
+      attachmentId: z.string().uuid(),
+      imageId: z.string().uuid(),
+      publicUrl: z.string().url().optional(),
+      width: z.number().int().positive().nullable(),
+      height: z.number().int().positive().nullable(),
+    }).strict()).optional(),
   })
   .strict()
 export type SignatureOverview = z.infer<typeof SignatureOverviewSchema>
 
 /** PUT /api/email-signature/template (admin). */
 export const UpdateSignatureTemplateBodySchema = z
-  .object({ bodyMarkdown: z.string().max(20000) })
+  .object({
+    bodyMarkdown: z.string().max(20000),
+    design: SignatureDesignSchema.nullable().optional(),
+    applyToAll: z.boolean().optional(),
+  })
   .strict()
 export type UpdateSignatureTemplateBody = z.infer<typeof UpdateSignatureTemplateBodySchema>
 
@@ -119,6 +176,8 @@ export const MailboxSignatureSettingsSchema = z
   .object({
     /** The "use the company signature" switch. */
     enabled: z.boolean(),
+    source: z.enum(['company', 'address']).optional(),
+    canManage: z.boolean().optional(),
     /** Autonomous agent replies: a person's contact details, or the agent itself. */
     agentIdentity: SignatureAgentIdentitySchema,
     /** Whose details autonomous replies carry while `agentIdentity` is `person`. */
@@ -135,7 +194,8 @@ export type MailboxSignatureSettings = z.infer<typeof MailboxSignatureSettingsSc
 /** PUT body: any subset, merged into the stored settings. */
 export const UpdateMailboxSignatureSettingsBodySchema = z
   .object({
-    enabled: z.boolean().optional(),
+    /** Null returns the switch to the organisation's default. */
+    enabled: z.boolean().nullable().optional(),
     agentIdentity: SignatureAgentIdentitySchema.optional(),
     contactUserId: NonEmptyStringSchema.nullable().optional(),
     agentSubtitle: z.string().max(200).nullable().optional(),
@@ -197,21 +257,3 @@ export const signatureTemplateKeys = (bodyMarkdown: string): string[] => {
   }
   return keys
 }
-
-/**
- * A signature picture that rides inside the email as a `cid:` inline part.
- * Attachments are immutable, so where a send's body is fixed the snapshot is
- * this mapping, never the bytes: the HTML carries `cid:` and the bytes are read
- * from the attachment when the MIME is built (docs/standards/email-signatures.md).
- */
-export const SignatureInlineImageSchema = z
-  .object({
-    /** The bare Content-ID the HTML names as `cid:<cid>`. */
-    cid: z.string().regex(/^sig-[0-9a-f-]{36}@nessie$/),
-    attachmentId: z.string().uuid(),
-    mime: z.string().min(1).max(100),
-    sizeBytes: z.number().int().positive(),
-  })
-  .strict()
-export type SignatureInlineImage = z.infer<typeof SignatureInlineImageSchema>
-export const SignatureInlineImagesSchema = z.array(SignatureInlineImageSchema).min(1).max(20)

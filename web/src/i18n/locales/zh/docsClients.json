@@ -96,14 +96,19 @@
   "email": {
     "title": "写邮件",
     "text": [
-      "你撰写或检查的每封邮件都在同一个编辑器中打开：新邮件、<strong>用 AI 起草</strong>、<strong>发件箱</strong>、外展批次和邮件。它显示发件人和收件人、主题、正文以及邮件结尾的签名。"
+      "<strong>插入</strong>可用于 <strong>Clients</strong> › <strong>新邮件</strong>、<strong>发件箱</strong>中的邮件草稿、用<strong>用 AI 起草</strong>打开的邮件，或在已连接的邮箱中通过 <strong>邮件</strong> 撰写时。Gmail 草稿使用纯文本。"
     ],
     "steps": [
-      "撰写正文。工具栏可添加粗体、斜体、标题、列表、引用和链接，邮件送达时保留这些格式。Gmail 账户发送纯文本，因此其编辑器没有工具栏。",
-      "检查正文下方的签名。这是带有你个人信息的公司签名，与发送出去的完全一致。在邮件中，签名上方的开关可让某一封邮件不带签名。"
+      "撰写正文。工具栏可添加粗体、斜体、标题、列表、引用和链接。",
+      "插入图片时，选择<strong>插入</strong> › <strong>图片</strong>，然后选择<strong>这台计算机</strong>或<strong>文档</strong>。选中插入的图片后，可使用<strong>添加链接</strong>或<strong>描述图片</strong>。",
+      "插入视频时，选择<strong>插入</strong> › <strong>视频</strong>，然后选择<strong>粘贴链接</strong>或<strong>文档</strong>。如果 Nessie 无法获取静态画面，请选择一张图片。收件人按下图片上的播放按钮即可打开视频。",
+      "插入文档时，选择<strong>插入</strong> › <strong>文档</strong>，然后从<strong>文档</strong>中选取。邮件中会显示一张卡片，收件人可以打开它。",
+      "检查邮件正文下方的公司签名。在<strong>邮件</strong>中，可使用<strong>公司签名</strong>更改此邮件是否显示签名。"
     ],
     "after": [
-      "组织的所有者或管理员在 <strong>管理后台</strong> › <strong>邮箱地址</strong> › <strong>公司签名</strong> 中编写公司签名（可包含图片），并为每个地址开启 <strong>使用公司签名</strong>。你自己的信息在 <strong>你的设置</strong> › <strong>个人资料</strong> 中填写。"
+      "如果草稿显示发送时会共享<strong>文档</strong>中的文档或视频，那么发送或定时发送会创建任何人都能打开的链接。要停用该链接，请打开<publicDocument>该文档的共享设置</publicDocument>，然后关闭<strong>拥有链接的任何人都可以查看</strong>。",
+      "组织的所有者或管理员在<strong>管理后台</strong> › <strong>邮箱地址</strong> › <strong>公司签名</strong>中设置页脚。可以从某个设计开始，或使用<strong>更改设计</strong>，然后选择版式、徽标、强调色、分隔线、带链接的横幅和小字内容。在签名详情中选择图片后，可使用<strong>添加链接</strong>或<strong>描述图片</strong>。开启<strong>用于每个邮箱地址</strong>，即可将其设为公司默认签名。每个地址都可以在<strong>使用公司签名</strong>下自行选择。",
+      "在<strong>你的设置</strong> › <strong>个人资料</strong>中填写你自己的签名信息。"
     ]
   },
   "translate": {

@@ -1,3 +1,5 @@
+import { agentEmailMedia, emailMediaRefusal } from './email-body-media.js'
+import { EmailTriggerReplyInputSchema } from '@nessie/schemas'
 import type { PreparedBodyDisclosureRead } from '@nessie/knowledge'
 import { parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
@@ -52,17 +54,23 @@ export const runEmailTriggerReplyTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const preparedReleases = new Map<string, PreparedBodyDisclosureRead>()
+  const media = agentEmailMedia(context, 'send')
+  const input = EmailTriggerReplyInputSchema.parse(args)
   const result = await replyToEmailTriggerArrival(context.prisma, { runId: context.run.id,
     agentId: context.agentId, threadId: context.run.threadId, organizationId: context.channel.organizationId,
     interactive: context.run.interactive === true }, args, {
     encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
     sendMailbox: context.commsMailboxSend, readMailboxMessage: context.commsMailboxRead,
     files: fileServiceFor(context.prisma),
+    emailMediaAuthority: media.mediaAuthority, emailDocumentLinks: media.documentLinks,
   },
   async (permission, current) => {
     const sink = context.consumedSources
     if (!sink || !context.runContext) throw new EmailTriggerReplyError()
-    if (!current) await context.runContext.assertContextSources?.()
+    if (!current) {
+      await context.runContext.assertContextSources?.()
+      await media.admit(input.text)
+    }
     const sourceContext = current ? { ...context, prisma: current.prisma as PrismaClient } : context
     const reviewedDocumentSources = await emailReplyReviewedDocumentSources(
       sourceContext, current?.owner.liveEntitlements, preparedReleases,
@@ -75,7 +83,7 @@ export const runEmailTriggerReplyTool = async (
       && !reviewedDocumentSources.has(`${source.scopeType}:${source.scopeId}`))
       || sink.privateConversationSources().some(source => source.sourceChannelId !== permission.scope.targetChannelId
         || source.sourceAuthorUserId !== permission.owner.userId)) throw new EmailTriggerReplyError()
-  })
+  }, media.prepare).catch((error: unknown) => emailMediaRefusal(error, 'send'))
   return { toolName: 'email_trigger_reply', inputSummary: 'Reply to the delivered email arrival',
     outputPreview: JSON.stringify(result) }
 }

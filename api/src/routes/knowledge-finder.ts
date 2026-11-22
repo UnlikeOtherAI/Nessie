@@ -182,9 +182,12 @@ export const registerKnowledgeFinderRoutes = (
       publishedProjection: false,
       includeRowFacts: false,
     })
-    const readable = new Set(rows.map((page) => page.id))
+    const readable = new Map(rows.map((page) => [page.id, page]))
     return createApiResponse(
-      result.data.filter((row) => readable.has(row.id)),
+      result.data.flatMap((row) => {
+        const page = readable.get(row.id)
+        return page ? [{ ...row, sharedByLink: page.sharedByLink === true }] : []
+      }),
       toKnowledgePaginationMeta(result.meta),
     )
   })

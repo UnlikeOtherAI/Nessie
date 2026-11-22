@@ -321,6 +321,8 @@ export const AuditActionSchema = z.enum([
   // Revoking is a hard delete, so these three entries are the whole history a
   // share leaves behind.
   'kb.page.shared',
+  'kb.page.public_link_created',
+  'kb.page.public_link_revoked',
   'kb.page.share_changed',
   'kb.page.unshared',
   'kb.librarian.ensured',

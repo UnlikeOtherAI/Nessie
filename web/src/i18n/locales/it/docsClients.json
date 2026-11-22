@@ -96,14 +96,19 @@
   "email": {
     "title": "Scrivere un’email",
     "text": [
-      "Ogni email che scrivi o controlli si apre nello stesso editor: una nuova email, <strong>Redigi con l’IA</strong>, l’<strong>Outbox</strong>, un lotto di outreach e Posta. Mostra mittente e destinatario, l’oggetto, il messaggio e la firma con cui termina."
+      "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta</strong> da una casella collegata. Le bozze Gmail usano testo semplice."
     ],
     "steps": [
-      "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link, e l’email arriva formattata. Un account Gmail invia testo semplice, quindi il suo editor non ha la barra degli strumenti.",
-      "Controlla la firma sotto il messaggio. È la firma aziendale con i tuoi dati, esattamente come verrà inviata. In Posta, l’interruttore sopra la toglie da una sola email."
+      "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link.",
+      "Per un’immagine, scegli <strong>Inserisci</strong> › <strong>Immagine</strong>, poi <strong>Questo computer</strong> o <strong>Documenti</strong>. Seleziona l’immagine inserita per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>.",
+      "Per un video, scegli <strong>Inserisci</strong> › <strong>Video</strong>, poi <strong>Incolla un link</strong> o <strong>Documenti</strong>. Se Nessie non riesce a ottenere un fermo immagine, scegli un’immagine. Il destinatario preme il pulsante di riproduzione sull’immagine per aprire il video.",
+      "Per un documento, scegli <strong>Inserisci</strong> › <strong>Documento</strong> e selezionalo da <strong>Documenti</strong>. L’email mostra una scheda che il destinatario può aprire.",
+      "Controlla la firma aziendale sotto il messaggio. In <strong>Posta</strong>, usa <strong>Firma aziendale</strong> per cambiare se compare in questa email."
     ],
     "after": [
-      "Un proprietario o amministratore dell’organizzazione scrive la firma aziendale, immagine compresa, in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firma aziendale</strong> e attiva <strong>Usa la firma aziendale</strong> per ogni indirizzo. I tuoi dati li inserisci in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>."
+      "Se la bozza indica che l’invio condividerà un documento o un video da <strong>Documenti</strong>, inviando o programmando si crea un link che chiunque può aprire. Per far smettere di funzionare quel link, apri <publicDocument>i controlli di condivisione del documento</publicDocument> e disattiva <strong>Chiunque abbia il link può visualizzare il documento</strong>.",
+      "Un proprietario o amministratore dell’organizzazione configura il piè di pagina in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firma aziendale</strong>. Parti da un modello o usa <strong>Cambia modello</strong>, poi scegli impaginazione, logo, colore di accento, separatore, banner con link e note in piccolo. Seleziona un’immagine nei dati della firma per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>. Attiva <strong>Usa per tutti gli indirizzi e-mail</strong> per renderla la firma predefinita dell’azienda. Ogni indirizzo può fare una scelta propria in <strong>Usa la firma aziendale</strong>.",
+      "Compila i tuoi dati nella firma in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>."
     ]
   },
   "translate": {

@@ -162,7 +162,7 @@
     "links": {
       "title": "Kirim tautan",
       "text": [
-        "<strong>Salin tautan</strong> di menu dokumen menyalin alamatnya. <strong>Bagikan tautan</strong> di bagian atas dokumen yang terbuka melakukan hal yang sama, dan di ponsel membuka lembar berbagi milik ponsel. Tautan tidak pernah memberi akses: hanya orang yang sudah dapat melihat dokumen yang dapat membukanya."
+        "<strong>Salin tautan</strong> di menu dokumen menyalin alamatnya. <strong>Bagikan tautan</strong> di bagian atas dokumen yang terbuka melakukan hal yang sama, dan di ponsel membuka lembar berbagi milik ponsel. Penerima perlu masuk dan sudah memiliki akses."
       ]
     },
     "organise": {
@@ -280,6 +280,21 @@
         "Permintaan riset yang belum dimulai bersifat pribadi. Publikasi di research.deepwater.live dinonaktifkan secara bawaan; mengaktifkannya membuat laporan yang selesai menjadi publik.",
         "Pada detail laporan, Disertasi memilih bab menyeluruh dengan penyusunan lebih luas dan peninjauan bukti. Prosesnya dapat lebih lama, tanpa panjang yang tetap. Kedalaman riset tetap terpisah. Hanya ringkasan melewati penyusunan laporan akhir, termasuk disertasi. Biarkan DeepWater memilih mengembalikan kedua pengaturan detail kepada perencana."
       ]
+    },
+    "publicLinks": {
+      "text": [
+        "Bagikan dokumen atau file kepada seseorang yang tidak memiliki akun Nessie. Anda dapat membagikan dokumen tim atau proyek yang bisa Anda buka dan sunting, atau dokumen milik Anda di <strong>Dokumen Saya</strong>, jika tim Anda mengizinkan berbagi dengan tautan. Dokumen sensitif dan dokumen privat milik agen tidak dapat dibagikan dengan cara ini."
+      ],
+      "steps": [
+        "Buka menu dokumen di <strong>Dokumen</strong> dan pilih <strong>Berbagi…</strong>.",
+        "Aktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>.",
+        "Tekan <strong>Salin</strong> dan kirim tautannya. Penerima melihat pratinjau atau unduhan, tergantung jenis file.",
+        "Untuk membuat tautan berhenti berfungsi, kembali ke <strong>Berbagi…</strong> dan nonaktifkan <strong>Siapa pun dengan tautan dapat melihat</strong>. Siapa pun yang sudah memiliki tautan tidak dapat membukanya lagi."
+      ],
+      "after": [
+        "Pemilik atau admin organisasi dapat membuka <strong>Keamanan</strong> › <strong>Berbagi dokumen</strong> untuk mengendalikan apakah berbagi dengan tautan diizinkan, dan memakai <strong>Hentikan berbagi</strong> pada tautan di tim yang dipilih."
+      ],
+      "title": "Bagikan dokumen dengan tautan"
     }
   },
   "figures": {

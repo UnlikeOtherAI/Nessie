@@ -24,6 +24,7 @@ import { documentsTreeIcon, found, namedWith, openOnTreePress } from './document
 import { NewFolderRow } from './NewFolderRow'
 import { TablesIcon } from '../../tables/TablesIcon'
 import { pageExpansionId } from './useDocumentsTreeExpansion'
+import { SharedByLinkMark } from '../SharedByLinkMark'
 
 type ReadState = 'loading' | 'failed' | 'ready'
 
@@ -160,10 +161,13 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
         }),
         selection: page.id === selectedPageId ? (page.kind === 'package' ? 'ancestor' : 'current') : undefined,
         // Published is the quiet default; a draft says so.
-        trailing: draft ? (
-          <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
-            {t('draft')}
-          </Pill>
+        trailing: draft || page.sharedByLink ? (
+          <span className="flex items-center gap-1">
+            {draft ? <Pill radius="chip" size="sm" title={t('draftNotPublished')} tone="warning" uppercase={false}>
+              {t('draft')}
+            </Pill> : null}
+            {page.sharedByLink ? <SharedByLinkMark /> : null}
+          </span>
         ) : undefined,
         ...(holds ? {
           children: page.kind === 'package'

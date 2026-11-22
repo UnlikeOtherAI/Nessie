@@ -28,6 +28,7 @@ import { AuditLogPage } from '../AuditLogPage'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { FormField } from '../../components/shared/FormField'
 import { Input } from '../../components/shared/FormControls'
+import { SessionDocumentPublicLinkSettings } from '../../components/features/knowledge/DocumentPublicLinkSettings'
 
 const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
@@ -151,7 +152,7 @@ const useProgramsArrival = (name: 'authorize' | 'code', tab: string, selectTab: 
 }
 
 const PERSONAL_TABS = ['keys', 'programs', 'devices'] as const
-type SecurityTab = (typeof PERSONAL_TABS)[number] | 'sso' | 'audit'
+type SecurityTab = (typeof PERSONAL_TABS)[number] | 'sso' | 'audit' | 'document-sharing'
 
 // The audit log's filters and its page belong to that tab's list, and Keys'
 // status strip to Keys: coming back to either starts it afresh.
@@ -173,6 +174,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const { t } = useTranslation('settings')
   const { t: tc } = useTranslation('settingsConnections')
   const { t: shellT } = useTranslation('shell')
+  const { t: documentsT } = useTranslation('knowledgeContent')
   const { me } = useAuthSession()
   const { data: sessions = [], isLoading } = useSessions()
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -183,6 +185,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const showOrganisation = organisation && (isOrganizationAdmin || administers)
   const tabs: readonly SecurityTab[] = [
     ...PERSONAL_TABS, ...(showSso ? ['sso' as const] : []), ...(showOrganisation ? ['audit' as const] : []),
+    ...(organisation && administers ? ['document-sharing' as const] : []),
   ]
 
   const [tab, selectTab] = useTabParam('tab', tabs, 'keys', { clears: TAB_OWNED_PARAMS })
@@ -198,6 +201,7 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   const labels: Record<SecurityTab, string> = {
     audit: shellT('adminNav.items.auditLog'),
     devices: t('security.activeSessions'),
+    'document-sharing': documentsT('publicLinks.documentSharing'),
     keys: t('secrets.title'),
     programs: t('security.nessieMcp'),
     sso: t('sso.title'),
@@ -208,6 +212,9 @@ export const SecurityPage = ({ organisation = false }: { organisation?: boolean 
   if (tab === 'keys') return <SecretsPanel host={host} />
   if (tab === 'sso') return <OrganizationSsoPage host={host} />
   if (tab === 'audit') return <AuditLogPage host={host} />
+  if (tab === 'document-sharing') return <SettingsPanel host={host} title={labels[tab]}>
+    <SessionDocumentPublicLinkSettings />
+  </SettingsPanel>
   return <>
     {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} host={host}
       linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
