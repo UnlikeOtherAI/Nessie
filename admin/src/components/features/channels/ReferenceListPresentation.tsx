@@ -1,8 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { readReferenceList, type ReferenceListDetail, type ReferenceListMarker, type ReferenceListRow } from '@nessie/schemas'
 import { crmRecordPath } from '../../../facades/comms-crm/records'
+import { referenceListKey } from '../../../facades/channels/reference-list-realtime'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
@@ -31,20 +33,32 @@ const ReferenceList = ({ kind, messageId, generation }: {
 }) => {
   const { t } = useTranslation(['channels', 'common'])
   const api = useApiClient()
+  const cache = useQueryClient()
   const navigate = useOpenRoute()
   const [requestedPage, setPage] = useTranscriptRowState(`references:${generation}:page`, 0)
   const [selected, setSelected] = useState<string | null>(null)
   const url = `/api/messages/${encodeURIComponent(messageId)}/reference-list`
-  const queryKey = ['chat-reference-list', generation, messageId]
+  const queryKey = referenceListKey(generation, kind, messageId)
   const list = useQuery({ queryKey, queryFn: () => api.get<ReferenceListRow[]>(url),
     gcTime: 0, staleTime: 0, retry: false, refetchOnMount: 'always' })
   const detail = useQuery({ queryKey: [...queryKey, selected], enabled: selected !== null,
     queryFn: () => api.get<ReferenceListDetail>(url + '?' + new URLSearchParams({ item: selected! })),
+    // Folder grants can change on an ancestor, and a provider can revoke CRM
+    // access without a Nessie event. Recheck only the detail on screen.
+    refetchInterval: selected ? 30_000 : false, refetchIntervalInBackground: false,
     gcTime: 0, staleTime: 0, retry: false, refetchOnMount: 'always' })
+  const refreshList = list.refetch
+  useEffect(() => {
+    if (!selected || !(detail.error instanceof ApiClientError) || ![403, 404].includes(detail.error.status)) return
+    const key = referenceListKey(generation, kind, messageId)
+    if (!cache.getQueryData<ReferenceListRow[]>(key)?.some(row => row.id === selected)) return
+    cache.setQueryData<ReferenceListRow[]>(key, rows => rows?.filter(row => row.id !== selected))
+    void refreshList()
+  }, [cache, detail.error, generation, kind, messageId, selected, refreshList])
   const rows = list.isSuccess ? list.data : []
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const page = Math.min(requestedPage, pageCount - 1)
-  const active = detail.isSuccess && !detail.isFetching && detail.data.id === selected
+  const active = detail.isSuccess && (detail.isFetchedAfterMount || detail.fetchStatus === 'idle') && detail.data.id === selected
     && rows.some(row => row.id === selected)
     ? detail.data : null
   const close = () => { setSelected(null); void list.refetch() }

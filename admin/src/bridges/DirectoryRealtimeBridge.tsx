@@ -7,6 +7,7 @@ import { useApiClient } from '../providers/ApiClientProvider'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { subscribeAgentActivity } from '../facades/agents/activity-socket'
 import { refreshAgentRecord } from '../facades/agents/record-realtime'
+import { refreshReferenceLists } from '../facades/channels/reference-list-realtime'
 import { refreshDirectoryRecord } from '../facades/navigation-directory/refresh'
 import { refreshClientsDirectory } from '../facades/comms/directory'
 import { refreshKnowledgeDirectory } from '../facades/knowledge/directory-realtime'
@@ -26,18 +27,24 @@ export const DirectoryRealtimeBridge = () => {
   useEffect(() => {
     if (!token || !organizationId || !userId) return
     const context = readTeamContentContext()
-    const reconcile = () => { if (isCurrentTeamContent(context)) void reconcileChannelDocuments(cache) }
+    const reconcile = () => {
+      if (!isCurrentTeamContent(context)) return
+      void refreshReferenceLists(cache, context.generation)
+      void reconcileChannelDocuments(cache)
+    }
     const stopForeground = subscribeToAppForeground(reconcile)
     window.addEventListener('online', reconcile)
     const subscription = subscribeAgentActivity(token, {
       scope: { organizationId, userId, channelIds: [], dashboardIds: [] },
       onState: () => undefined,
       onMessage: (message) => {
+        if (!isCurrentTeamContent(context)) return
         if (message.type === 'subscribed') {
           if (connected.current) reconcile()
           connected.current = true
           return
         }
+        void refreshReferenceLists(cache, context.generation, message)
         if (message.type !== 'event' || message.event !== 'directory.updated') return
         const event = message.data
         if (event.kind === 'person') {
