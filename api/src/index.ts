@@ -67,6 +67,7 @@ export { createCorsOriginChecker } from './lib/server-context.js'
 
 export const buildApp = async (
   options: { serverContext?: ServerContext;
+    outboxTransport?: NonNullable<Parameters<typeof registerApiRoutes>[2]>['outboxTransport'];
     smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
 ) => {
   const serverContext = options.serverContext ?? createDefaultServerContext()
@@ -348,7 +349,7 @@ export const buildApp = async (
     teamData,
   }
 
-  registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime })
+  registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime, outboxTransport: options.outboxTransport })
 
   // ─── Inference control plane routes ─────────────────────────────────────
   registerInferenceControlPlaneRoutes(app, {
@@ -433,7 +434,9 @@ export const buildApp = async (
     clientsIdentityOperation: createCommsContactAgentOperation(deps), realtimeHub }
 }
 
-export const startApiServer = async () => {
+export const startApiServer = async (
+  options: Pick<NonNullable<Parameters<typeof buildApp>[0]>, 'outboxTransport'> = {},
+) => {
   let serverContext: ServerContext
   try {
     serverContext = createDefaultServerContext()
@@ -454,7 +457,7 @@ export const startApiServer = async () => {
   await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
 
   const { app, lifecycle, localInferenceFrames, clientsIdentityOperation, realtimeHub } = await buildApp({
-    serverContext,
+    serverContext, ...options,
   })
   const initialBootstrapState = await resolveBootstrapState()
   if (initialBootstrapState) {
