@@ -1,7 +1,5 @@
-import { Readable } from 'node:stream'
-
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { detectSecrets, isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import { isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import {
   type AttachmentDownload,
   attachmentDisposition,
@@ -19,7 +17,7 @@ import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
 import { selectedTeamIdOf } from '@nessie/db'
-import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
+import { SecretUploadError, storeUploadForActor } from '../services/attachment-upload.js'
 import { canAccessAttachment, canAccessMessageAttachment } from '@nessie/dashboard'
 import type { RouteDeps } from './types.js'
 
@@ -173,52 +171,17 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const mime = file.mimetype || 'application/octet-stream'
     const filename = file.filename || 'upload.bin'
-    const organizationId = actorContext.tenant.organizationId
-
-    // Inspect the bytes before object storage. UTF-8 conversion is deliberate:
-    // it catches every textual format (including a pasted .txt file) without
-    // trusting the caller-provided MIME type. Binary formats get their raw
-    // byte stream checked for embedded ASCII credential syntax as a fallback.
     const upload = await readStreamCapped(file.file, MESSAGE_UPLOAD_BYTES)
     if (!upload || file.file.truncated) {
       sendApiError(reply, 413, 'FILE_TOO_LARGE', `File exceeds the ${MESSAGE_UPLOAD_BYTES} byte upload limit`)
       return reply
     }
-    if (detectSecrets(upload.toString('utf8')).length > 0) {
-      sendApiError(
-        reply,
-        422,
-        'SECRET_INTERCEPTED',
-        'A possible credential was intercepted before this file was stored. Save it through Secrets instead.',
-      )
-      return reply
-    }
-
     try {
-      const { attachment, bytesWritten } = await fileService.store({
-        attribution: attributionFromActorContext(actorContext),
-        organizationId,
-        uploaderId: actorContext.actor.actorId,
-        filename,
-        mime,
-        body: Readable.from(upload),
-      })
-
-      void recordStorageTransferUsage(prisma, {
-        attribution: attributionFromActorContext(actorContext),
-        bytes: bytesWritten,
-        latencyMs: Date.now() - startedAt,
-        metadata: { attachmentId: attachment.id, source: 'api.uploads' },
-        operation: 'upload',
-      }).catch(() => undefined)
-
-      const stored = await enqueueAttachmentThumbnail(prisma, attachment)
-
-      return reply.code(201).send(createApiResponse(toAttachmentRecord(stored)))
+      const stored = await storeUploadForActor(deps, actorContext, { upload, mime, filename, startedAt })
+      return reply.code(201).send(createApiResponse(stored))
     } catch (error) {
-      if (sendFileServiceError(reply, error)) {
-        return reply
-      }
+      if (error instanceof SecretUploadError) return sendApiError(reply, 422, error.code, error.message)
+      if (sendFileServiceError(reply, error)) return reply
       throw error
     }
   })

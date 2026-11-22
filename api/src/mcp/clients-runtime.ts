@@ -3,7 +3,7 @@ import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks } from '../services/email-media.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { PreparedUoaReadExpired, type FileService, type ModelClient } from '@nessie/runtime'
+import { FileTooLargeError, PreparedUoaReadExpired, QuotaExceededError, type FileService, type ModelClient } from '@nessie/runtime'
 import {
   CommsMailboxReplyError,
   CommsEndpointAgentError,
@@ -11,12 +11,16 @@ import {
   CommsSourceAuthorityError,
   CustomerProviderError,
   NewsletterError,
+  MailboxSignatureSettingsError,
   OutboxError,
   SelectedTeamManagementError,
   OutreachError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
 
+import { SecretUploadError } from '../services/attachment-upload.js'
+import { createAddressSignatureService } from '../services/email-signature-address-settings.js'
+import { createCompanySignatureService, SignatureActionError } from '../services/email-signature-company.js'
 import type { CommsMetaRuntime } from '../routes/comms/meta-runtime.js'
 import type { RouteDeps } from '../routes/types.js'
 import { deepCrmConnectionFor } from '../services/comms/customer-provider-resolution.js'
@@ -54,6 +58,11 @@ import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.j
 export type McpClientsRuntime = {
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
     Promise<{ enabled: boolean; canManage: boolean }>
+  signatures?: {
+    company: ReturnType<typeof createCompanySignatureService>
+    addresses: ReturnType<typeof createAddressSignatureService>
+    files: Pick<RouteDeps, 'prisma' | 'fileService'>
+  }
   crm?: McpCrmRuntime
   contacts: ContactServiceDeps
   outreach: OutreachServices
@@ -83,9 +92,14 @@ const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
-    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
+    logger?: Parameters<typeof createCompanySignatureService>[1]; whatsapp?: WhatsAppTemplateRuntime | null },
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
+  signatures: {
+    company: createCompanySignatureService(deps, input.logger ?? console),
+    addresses: createAddressSignatureService(deps),
+    files: deps,
+  },
   crm: createMcpCrmRuntime(deps),
   contacts: createContactServiceDeps({
     prisma: deps.prisma,
@@ -140,6 +154,14 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
 type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof SignatureActionError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
+  if (error instanceof QuotaExceededError) return { code: 'STORAGE_QUOTA_EXCEEDED', error: error.message }
+  if (error instanceof FileTooLargeError) return { code: 'FILE_TOO_LARGE', error: error.message }
+  if (error instanceof SecretUploadError || error instanceof MailboxSignatureSettingsError) {
+    return { code: error.code, error: error.message }
+  }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }
