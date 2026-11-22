@@ -390,6 +390,8 @@ conversation note, claim and update routes and tools share
   `nessie_clients_outbox_tracking_set` needs `clients_write` and team management access. Turning
   it off deletes recorded opens and retires outstanding pixels. `nessie_clients_outbox_message_tracking_set`
   requires `clients_write`, permission to edit the waiting email and its current revision.
+- The [website chat tools](../plans/2026-10-16-website-chat/api.md#mcp) mirror Clients → Channels.
+  Reads require `clients_read`. Creation and changes require `clients_write` and the same access as the page.
 - `nessie_clients_outbox_list` (`clients_read`) reads one Clients › Outbox list
   for the selected team with the reviewed revision. `nessie_clients_outbox_email_senders_list`
   (`clients_read`) lists the mailboxes the caller can send from. Use

@@ -98,6 +98,8 @@ export type McpToolContext = {
    */
   knowledge: KnowledgeAccess | null
   prisma: PrismaClient
+  /** The API origin used for website chat embeds. */
+  publicOrigin?: string
   /**
    * The realtime hub the routes publish through, so a comment an agent adds
    * refreshes an open ticket dialog exactly as a person's does. Optional for
