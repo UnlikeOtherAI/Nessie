@@ -52,6 +52,8 @@ const Hero = {
   alt: words(300),
   buttonLabel: words(120),
   buttonUrl: LinkSchema,
+  /** A few words above the heading: a date, a kind, an issue. */
+  eyebrow: words(60).optional(),
   heading: words(300),
   height: z.enum(NEWSLETTER_HERO_HEIGHTS),
   /** Where the words sit over the picture, top to bottom; left out, the middle. */

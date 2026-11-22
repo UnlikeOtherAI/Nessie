@@ -50,7 +50,7 @@ export const newsletterBlockWords = (entry: NewsletterBlock): string[] => {
     case 'Heading': return [entry.props.text]
     case 'Text': return [newsletterHtmlToText(entry.props.html)]
     case 'Button': return [entry.props.label]
-    case 'Hero': return [entry.props.heading, entry.props.text, entry.props.buttonLabel]
+    case 'Hero': return [entry.props.eyebrow ?? '', entry.props.heading, entry.props.text, entry.props.buttonLabel]
     case 'Quote': return [entry.props.text, entry.props.name, entry.props.role]
     case 'Person': return [entry.props.name, entry.props.role, entry.props.text]
     case 'Stat': return [`${entry.props.value} ${entry.props.label}`]

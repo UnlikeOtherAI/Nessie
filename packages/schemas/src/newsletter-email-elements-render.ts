@@ -78,6 +78,9 @@ const drawHero = ({ props }: Of<'Hero'>, draw: Draw, flush: boolean): string => 
   const alpha = E.hero.veil[props.strength ?? 'md']
   const large = props.height !== 'sm'
   const type = M.heading[large ? 'display' : 'h1']
+  const eyebrow = props.eyebrow?.trim()
+    ? `<div style="margin:0 0 10px 0;font-size:${M.text.sizes.sm}px;font-weight:700;letter-spacing:0.08em;`
+      + `line-height:1.4;text-transform:uppercase;color:${ink};">${esc(props.eyebrow)}</div>` : ''
   const heading = props.heading.trim()
     ? `<h1${large ? ' class="nl-display"' : ''} style="margin:0;${headingFamily(draw)}font-size:${type.fontSize}px;`
       + `line-height:${type.lineHeight};font-weight:700;color:${ink};">${esc(props.heading)}</h1>` : ''
@@ -88,7 +91,7 @@ const drawHero = ({ props }: Of<'Hero'>, draw: Draw, flush: boolean): string => 
     ? `<div style="margin:20px 0 0 0;">${aligned(props.align,
       buttonTable({ color: ink, label: props.buttonLabel, url: props.buttonUrl }, { ...draw, surface: base, text: ink }))}</div>` : ''
   return pictured({
-    align: props.align, base, height: E.hero.height[props.height], inner: `${heading}${text}${button}`,
+    align: props.align, base, height: E.hero.height[props.height], inner: `${eyebrow}${heading}${text}${button}`,
     padding: flush ? M.cardPadding : 24, radius: flush ? 0 : M.cardRadius, src: pictureSource(props, draw),
     valign: props.position,
     veil: props.shade === 'dark' ? `rgba(17,24,39,${alpha})` : `rgba(255,255,255,${alpha})`,
