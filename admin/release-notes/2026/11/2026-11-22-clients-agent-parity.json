@@ -5,6 +5,7 @@
     "An AI app you connect to Nessie, such as Claude or ChatGPT, can now do what you do in Clients: work the inbox and the Outbox, keep contacts and customer records, run outreach, newsletters and forms, set up channels, website chat and phone numbers, and edit the company email signature.",
     "It can add pictures, video stills, document cards and attached files to the emails it sends or prepares, and it can stop sharing a document by link. Sharing a document by link still takes your own click.",
     "Some steps always stay with you: signing in on a provider’s page, typing a password, paying, and answering an approval card. When the app reaches one, it gives you the link to open.",
-    "Agents using page tools can now reach the menu on each message in a Clients conversation, such as No reply needed."
+    "Agents using page tools can now reach the menu on each message in a Clients conversation, such as No reply needed.",
+    "A connected AI app now sees Nessie’s tools in sections and opens only the section it needs, so its working memory is not filled with hundreds of tools it is not using."
   ]
 }
