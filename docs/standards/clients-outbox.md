@@ -354,8 +354,6 @@ and schedule tool records the action under the MCP credential's audit identity.
 | --- | --- |
 | `clients_read` | `nessie_clients_outbox_item_get` opens the body and current revision. `nessie_clients_outbox_summary` and `nessie_clients_outbox_request_get` read the counts and request card. `nessie_clients_outbox_versions_list` and `nessie_clients_outbox_version_get` read saved versions. |
 | `clients_write` | `nessie_clients_outbox_update` saves the draft, and `nessie_clients_outbox_send_back`, `nessie_clients_outbox_skip`, `nessie_clients_outbox_restore` and `nessie_clients_outbox_unschedule` move it using the current revision. `nessie_clients_outbox_followup_prepare` prepares a reply to a conversation's latest customer message. |
-| `clients_read` | `nessie_clients_outbox_lifecycle_get` reads the team's rules. `nessie_clients_outbox_conversation_stage_get` reads the stage of a stream whose channels the caller manages. |
-| `clients_write` | `nessie_clients_outbox_lifecycle_update` saves rules using their version and requires team administrator access. `nessie_clients_outbox_conversation_stage_set` uses the stream's generation and requires channel manager access. |
 | `clients_send` | `nessie_clients_outbox_sms_send` sends or schedules a text using the reviewed revision and saved number. |
 
 Email drafts use [Markdown media](email-media.md). An MCP send requires existing

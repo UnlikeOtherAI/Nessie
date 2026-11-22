@@ -1,9 +1,8 @@
 import {
   OutboxFollowupInputSchema, OutboxItemRevisionSchema, OutboxItemSendBackSchema, OutboxItemUpdateSchema,
-  SalesRulesUpdateSchema, SalesStageCorrectionSchema,
 } from '@nessie/schemas'
 import { EMAIL_REVIEW_MEDIA_GUIDANCE } from '@nessie/runtime'
-import { OutboxError, outboxRequestView, outboxSummary, restoreOutboxItem, skipOutboxItem, unscheduleOutboxItem,
+import { outboxRequestView, outboxSummary, restoreOutboxItem, skipOutboxItem, unscheduleOutboxItem,
   updateOutboxItemMessage, type OutboxScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -11,7 +10,6 @@ import { prepareHumanOutboxFollowup } from '../../services/comms/outbox-followup
 import { OutboxVersionNumberSchema, readOutboxVersion, readOutboxVersions } from '../../services/comms/outbox-history.js'
 import { sendOutboxItemBack } from '../../services/comms/outbox-send-back.js'
 import { readOutboxItem } from '../../services/comms/outbox.js'
-import { conversationSalesStage, salesLifecycleSettings } from '../../services/comms/sales-lifecycle.js'
 import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -26,8 +24,6 @@ const VersionInput = ItemInput.extend({ version: OutboxVersionNumberSchema })
 const RequestInput = z.object({ requestId: z.string().uuid() })
 const ConversationInput = z.object({ conversationId: z.string().uuid() })
 const FollowupInput = OutboxFollowupInputSchema.merge(ConversationInput)
-const StageInput = SalesStageCorrectionSchema.merge(ConversationInput)
-const StageReadInput = StageInput.pick({ conversationId: true, streamId: true })
 
 export const withOutboxScope = async <T>(context: McpToolContext,
   required: 'clients_read' | 'clients_write' | 'clients_send',
@@ -39,14 +35,6 @@ export const withOutboxScope = async <T>(context: McpToolContext,
     return scope ? run(scope) : NOT_IN_CLIENTS
   })
 }
-
-const withLifecycle = <T>(context: McpToolContext, required: 'clients_read' | 'clients_write',
-  run: (deps: Parameters<typeof salesLifecycleSettings>[0]) => Promise<T>,
-) => withOutboxScope(context, required, async () => {
-  const outbox = context.clients?.outbox
-  return outbox ? run({ prisma: context.prisma, uoaAssuranceResolver: outbox.uoaAssuranceResolver })
-    : CLIENTS_UNAVAILABLE
-})
 
 const stateChanges = [
   { name: 'nessie_clients_outbox_skip', title: 'Skip an Outbox item',
@@ -157,49 +145,6 @@ export const clientsOutboxReviewTools = (): McpToolDefinition[] => [
     run: (context, input) => withOutboxScope(context, 'clients_write', async () => {
       const { conversationId, ...draft } = FollowupInput.parse(input)
       return prepareHumanOutboxFollowup(context.prisma, context.actorContext, conversationId, draft)
-    }),
-  },
-  {
-    name: 'nessie_clients_outbox_lifecycle_get', title: 'Read Outbox lifecycle rules', effect: 'read',
-    description: 'Read the selected team’s lifecycle stages, rules version and whether you can change them.',
-    inputSchema: {},
-    run: (context) => withLifecycle(context, 'clients_read', (deps) =>
-      salesLifecycleSettings(deps, context.actorContext)),
-  },
-  {
-    name: 'nessie_clients_outbox_lifecycle_update', title: 'Edit Outbox lifecycle rules', effect: 'write',
-    description: 'Change the team’s lifecycle stages as a team administrator using the version from '
-      + 'nessie_clients_outbox_lifecycle_get. Specify an active replacement for each retired stage still in use.',
-    inputSchema: SalesRulesUpdateSchema.shape,
-    run: (context, input) => withLifecycle(context, 'clients_write', (deps) =>
-      salesLifecycleSettings(deps, context.actorContext, SalesRulesUpdateSchema.parse(input))),
-  },
-  {
-    name: 'nessie_clients_outbox_conversation_stage_get', title: 'Read a conversation’s lifecycle stage', effect: 'read',
-    description: 'Read the lifecycle stage and generation for a stream from nessie_clients_conversation_get '
-      + 'whose channels you manage.',
-    inputSchema: StageReadInput.shape,
-    run: (context, input) => withLifecycle(context, 'clients_read', async (deps) => {
-      const { conversationId, streamId } = StageReadInput.parse(input)
-      try {
-        return await conversationSalesStage(deps, context.actorContext, conversationId, streamId)
-      } catch (error) {
-        // The browser hides the correction control for missing and inaccessible relationships alike.
-        if (error instanceof OutboxError && (error.status === 403 || error.status === 404)) {
-          return { code: 'OUTBOX_ITEM_NOT_FOUND', error: 'Conversation or relationship not found' }
-        }
-        throw error
-      }
-    }),
-  },
-  {
-    name: 'nessie_clients_outbox_conversation_stage_set', title: 'Set a conversation’s lifecycle stage', effect: 'write',
-    description: 'Correct the stage for a conversation stream whose channels you manage. '
-      + 'Read its generation with nessie_clients_outbox_conversation_stage_get first.',
-    inputSchema: StageInput.shape,
-    run: (context, input) => withLifecycle(context, 'clients_write', async (deps) => {
-      const { conversationId, ...correction } = StageInput.parse(input)
-      return conversationSalesStage(deps, context.actorContext, conversationId, correction.streamId, correction)
     }),
   },
 ]

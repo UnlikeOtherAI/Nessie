@@ -425,10 +425,6 @@ conversation note, claim and update routes and tools share
   `nessie_clients_outbox_restore` and `nessie_clients_outbox_unschedule` to move it.
   `nessie_clients_outbox_followup_prepare` takes the latest customer message and
   conversation revisions. `nessie_clients_outbox_sms_send` uses `clients_send`.
-- `nessie_clients_outbox_lifecycle_get` and `nessie_clients_outbox_conversation_stage_get`
-  use `clients_read`. `nessie_clients_outbox_lifecycle_update` and
-  `nessie_clients_outbox_conversation_stage_set` use `clients_write` and retain
-  the team administrator and channel manager checks from Clients.
 - Use `nessie_clients_file_upload` with `clients_write` to upload a file for
   `nessie_clients_email_start` or `nessie_clients_reply_send`. Email-ready
   pictures also return Markdown, as does `nessie_clients_email_link_preview`.
