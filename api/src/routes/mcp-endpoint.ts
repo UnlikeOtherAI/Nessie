@@ -181,6 +181,7 @@ export const registerMcpEndpointRoutes = (
         isProjectAccessibleToActor,
         knowledge,
         prisma,
+        publicOrigin: codingSessionServices.publicOrigin,
         realtime: deps.realtimeHub,
         scopes: credential.scopes,
         spreadsheet: spreadsheetContext?.service ?? null,

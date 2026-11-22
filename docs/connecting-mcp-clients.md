@@ -127,6 +127,14 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Message CRM suggestions and Add contacts.** Start with
+  `nessie_clients_crm_suggestion_list` on a conversation to act on a card. Use
+  `nessie_clients_import_create` to stage contacts, then map the columns, choose
+  people and a contact list, confirm and run the import. For Mailchimp or
+  LinkedIn, open the address from `nessie_clients_import_source_connect` and
+  sign in before the agent stages the contacts. See the tools for
+  [CRM suggestions](standards/clients-crm-message-suggestions.md#mcp) and
+  [contact imports](standards/comms-contact-lists.md#mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,
