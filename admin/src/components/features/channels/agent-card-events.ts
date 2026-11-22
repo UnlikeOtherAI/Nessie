@@ -14,13 +14,13 @@ export function readCardAction(graph: AgentCardGraph, event: unknown) {
     || !record(context) || Object.keys(context).length !== 1 || typeof timestamp !== 'string'
     || !Number.isFinite(Date.parse(timestamp))) return
   const node = graph.nodes.get(sourceComponentId)
-  if (!node || node['@metadata']?.extensions.nessie.disabled) return
-  const action = node.component === 'Button' ? node.action : node['@metadata']?.extensions.nessie.choice?.quickAnswer
+  if (!node || node['@metadata']?.extensions.nessie_appearance.disabled) return
+  const action = node.component === 'Button' ? node.action : node['@metadata']?.extensions.nessie_appearance.choice?.quickAnswer
   if (action && name === action.event.name && context.key === action.event.context.key) return action.event
 }
 
 export function cardActionEvent(graph: AgentCardGraph, node: CardNode) {
-  const action = node.component === 'Button' ? node.action : node['@metadata']?.extensions.nessie.choice?.quickAnswer
+  const action = node.component === 'Button' ? node.action : node['@metadata']?.extensions.nessie_appearance.choice?.quickAnswer
   if (!action) return
   return { version: '1.0', action: { ...action.event, timestamp: new Date().toISOString(),
     sourceComponentId: node.id, surfaceId: graph.surface.createSurface.surfaceId } }
@@ -31,12 +31,12 @@ export function cardActionEvent(graph: AgentCardGraph, node: CardNode) {
 export function readCardBinding(graph: AgentCardGraph, sourceId: string, path: string, value: unknown) {
   const node = graph.nodes.get(sourceId)
   if (!node || !('value' in node) || path !== node.value['@path']
-    || node['@metadata']?.extensions.nessie.disabled) return
+    || node['@metadata']?.extensions.nessie_appearance.disabled) return
   if (node.component === 'ChoicePicker') {
     if (!Array.isArray(value) || value.length > node.options.length
       || (node.variant === 'mutuallyExclusive' && value.length > 1)) return
     const selected = node.options.filter(option => value.includes(option.value)).map(option => option.value)
-    if (selected.length === value.length) return node['@metadata']?.extensions.nessie.choice ? selected : selected[0] ?? ''
+    if (selected.length === value.length) return node['@metadata']?.extensions.nessie_appearance.choice ? selected : selected[0] ?? ''
     return
   }
   if (node.component === 'CheckBox') return typeof value === 'boolean' ? value : undefined
@@ -52,11 +52,11 @@ export function readCardBinding(graph: AgentCardGraph, sourceId: string, path: s
     if (!/^-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) return
     return Number.isFinite(Number(value)) ? Number(value) : undefined
   }
-  return value.length <= (node['@metadata']?.extensions.nessie.maxLength ?? 500) ? value : undefined
+  return value.length <= (node['@metadata']?.extensions.nessie_appearance.maxLength ?? 500) ? value : undefined
 }
 
 export function readChoiceChange(graph: AgentCardGraph, node: CardNode & Picker, input: unknown) {
-  const choice = node['@metadata']?.extensions.nessie.choice
+  const choice = node['@metadata']?.extensions.nessie_appearance.choice
   if (graph.nodes.get(node.id) !== node || !choice || !record(input) || typeof input.ownAnswer !== 'string'
     || input.ownAnswer.length > AGENT_CARD_OWN_ANSWER_MAX_CHARS
     || (input.ownAnswer && !choice.ownAnswer)) return

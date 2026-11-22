@@ -6,6 +6,14 @@ The authenticated chat feed uses a Nessie A2UI catalogue to select the parts of 
 
 The catalogue covers Nessie's chat components and uses a bounded set of Basic components. An entry labelled “Basic” in the inventory below is a proposed mapping. It does not establish support for the entire Basic catalogue, arbitrary third-party components or the same renderer in independent clients. The host still owns the composer, delivery state, navigation and protected dialogs. See [the six retired paths and their replacements](nessie-chat-card-triggers.md#what-changed).
 
+### Resolve a chat surface
+
+Fetch `GET /api/agent-cards/catalog` on the viewer’s Nessie instance with their normal API credentials. Its `metadata.extensions.nessie_catalogs` maps each catalog ID to its definition. Fetch the upstream Basic definition without credentials. Follow the entry for `nessie.works:agentCard/v1` to read the nested presenter catalog. A component’s `@catalogId` selects its catalog explicitly. Other components use the surface’s `catalogId`.
+
+Resolve `/source` against the enclosing projected message. The paginated thread feed at `GET /api/threads/{threadId}/messages` includes visible `TicketWorkEvent` system rows. The individual message endpoint at `GET /api/threads/{threadId}/messages/{messageId}` excludes system rows. For an agent card, the message holds the card reference and `GET /api/agent-cards/{cardId}` returns the viewer’s permitted presenter.
+
+The nested catalog defines the product components and the shape of bound field values and action events under `$defs.PresenterDataModel` and `$defs.PresenterActionEvent`. Basic controls use the Basic catalog. The client checks every action against the current enabled control, and the server checks permission when applying the response.
+
 ## Source inventory before migration
 
 The tables below describe the transcript at `1ad8c689ea9df5f71f3ccc36a8c3c6d234363ad9` and propose where each part belongs in A2UI v1.0. Source links point to that revision, including readers removed during migration. The mapping targets the authenticated channel feed, DMs, conversations and replies. The last sections cover other transcript surfaces and the surrounding chat UI.

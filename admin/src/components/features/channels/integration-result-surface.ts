@@ -9,6 +9,7 @@ type LinkButton = {
   child: string
   variant: 'primary' | 'default'
   action: { functionCall: { '@call': 'openUrl'; args: { url: string } } }
+    | { event: { name: 'openChannel'; context: { path: string } } }
 }
 export type ResultSurface = {
   version: '1.0'
@@ -50,7 +51,8 @@ export function integrationResultSurface(card: IntegrationUiCard, surfaceId: str
       const url = integrationActionHref(action.href, card.kind)
       if (url) {
         nodes.push({ id, component: 'Button', child, variant: action.variant === 'primary' ? 'primary' : 'default',
-          action: { functionCall: { '@call': 'openUrl', args: { url } } } })
+          action: url.startsWith('/') ? { event: { name: 'openChannel', context: { path: url } } }
+            : { functionCall: { '@call': 'openUrl', args: { url } } } })
         actions.push(id)
       } else {
         actions.push(child)

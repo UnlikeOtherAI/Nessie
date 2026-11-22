@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { IntegrationUiCardSchema, type IntegrationUiCard } from './integrations.js'
 
-export const BASIC_CATALOG_ID = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'
+import { BASIC_CATALOG_ID } from './chat-catalog.js'
+export { BASIC_CATALOG_ID } from './chat-catalog.js'
 export const BASIC_CHAT_CAPABILITIES = {
   version: '1.0',
   supportedCatalogIds: [BASIC_CATALOG_ID],

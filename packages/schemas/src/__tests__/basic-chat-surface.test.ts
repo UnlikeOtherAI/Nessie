@@ -25,6 +25,9 @@ test('mixed results preserve ordered flat cards, unique bounded graphs and survi
 test('malformed, oversized, interactive and foreign graphs leave other results intact', () => {
   const good = create([column, headline])
   const hostile = [
+    ...['bad-id', '2nd', 'bad id', 'a'.repeat(65)].map(id =>
+      create([{ ...column, children: [id] }, { ...headline, id }])),
+    create([column, { ...headline, '@catalogId': BASIC_CATALOG_ID }]),
     create([column]), create([column, headline, headline]), create([column, headline, { ...headline, id: 'orphan' }]),
     create([{ ...column, children: ['root'] }]), create([{ ...column, children: ['headline', 'headline'] }, headline]),
     create([column, { ...headline, text: { '@path': '/missing' } }]),
