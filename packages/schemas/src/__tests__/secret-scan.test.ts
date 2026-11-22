@@ -137,8 +137,7 @@ test('the assignment grammar stays linear on a pathological whitespace run', () 
 
 test('a credential that lives in a URL is caught wherever the URL puts it', () => {
   // The document-id exclusion must not become a hiding place: a webhook's whole
-  // secret IS its path, userinfo is a credential by definition, and a run long
-  // enough to be a key is one wherever it sits.
+  // secret IS its path, and userinfo is a credential by definition.
   // Assembled rather than written out, for the same reason the fixtures above
   // are: a literal webhook URL here is indistinguishable from a real one, and
   // push protection rejects the commit. That it does is the point of the test.
@@ -150,10 +149,20 @@ test('a credential that lives in a URL is caught wherever the URL puts it', () =
     `${telegram}/sendMessage`,
     slack,
     'https://AbCdEf1234567890AbCdEf1234567890xyz:x@api.example.com/v1',
-    `http://example.com/${'9f8e7d6c5b4a39281706f5e4d3c2b1a0'.repeat(2)}/verify`,
   ]
 
   for (const sample of cases) assert.ok(detectSecrets(sample).length > 0, sample)
+})
+
+test('a long URL path segment is a name, not a key', () => {
+  // A LinkedIn export refused a whole CSV over one 60-character profile slug:
+  // path length alone made it a "credential". Content-addressed paths are as long.
+  const names = [
+    'https://www.linkedin.com/in/denis-kondopoulos-mba-mbcs-citp-ceng-cim-google-cert-4546153',
+    `https://cdn.example.com/blobs/${'9f8e7d6c5b4a39281706f5e4d3c2b1a0'.repeat(2)}/file.tgz`,
+  ]
+
+  for (const sample of names) assert.deepEqual(detectSecrets(sample), [], sample)
 })
 
 test('an identifier keeps its bytes even when it is shaped like a key', () => {
