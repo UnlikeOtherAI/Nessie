@@ -33,6 +33,7 @@ import {
   type NewsletterLeafBlock,
   type NewsletterSectionChild,
 } from './newsletter-email.js'
+import { auditNewsletterContrast, type NewsletterContrastIssue } from './newsletter-email-audit.js'
 import { newNewsletterBlockId } from './newsletter-email-fresh.js'
 import { newsletterBlockPictures, newsletterPictureIds } from './newsletter-email-read.js'
 import { findNewsletterBlock } from './newsletter-email-edit.js'
@@ -390,10 +391,32 @@ export const resolveNewsletterDesignerCall = (
   }
 }
 
+const READABILITY_SHOWN = 6
+const issueKey = (issue: NewsletterContrastIssue): string =>
+  `${issue.blockId}/${issue.what}/${issue.foreground}/${issue.background}`
+
+/**
+ * What a change made hard to read, said to the model that made it so it can
+ * put it right in the same turn: only pairs the change brought, never ones
+ * the email already had, so a person's own choice of colours is not argued
+ * with on every call.
+ */
+const readabilityNote = (before: NewsletterDesignerState, after: NewsletterDesignerState): string => {
+  const had = new Set(auditNewsletterContrast(before.document).map(issueKey))
+  const brought = auditNewsletterContrast(after.document).filter((issue) => !had.has(issueKey(issue)))
+  if (brought.length === 0) return ''
+  const lines = brought.slice(0, READABILITY_SHOWN).map((issue) =>
+    `- ${issue.blockId}: its ${issue.what} is ${issue.foreground} on ${issue.background}, ${issue.ratio.toFixed(1)}:1 `
+    + `where ${issue.needed}:1 is needed`)
+  const more = brought.length > READABILITY_SHOWN ? `\n- and ${brought.length - READABILITY_SHOWN} more` : ''
+  return `\nHard to read now, so change these colours (a block's own color, a background, or the style):\n${lines.join('\n')}${more}`
+}
+
 /**
  * One tool call resolved and made on a copy of the email: what the server
  * does with every call, so its answer to the model is whether the change can
- * be made, and the operation it hands the browser is one that could.
+ * be made, and the operation it hands the browser is one that could. The
+ * answer also names what the change made hard to read.
  */
 export const runNewsletterDesignerCall = (
   name: string,
@@ -407,7 +430,10 @@ export const runNewsletterDesignerCall = (
   if (!resolved.ok) return resolved
   const applied = applyNewsletterDesignerOperation(state, resolved.operation)
   if (!applied.ok) return applied
-  return { ok: true, state: applied.state, operation: resolved.operation, note: resolved.note }
+  return {
+    ok: true, state: applied.state, operation: resolved.operation,
+    note: `${resolved.note}${readabilityNote(state, applied.state)}`,
+  }
 }
 
 // ─── The request ───────────────────────────────────────────────────────────
