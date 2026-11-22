@@ -135,6 +135,8 @@ export const moveNewsletterBlock = (
   const where = locateNewsletterBlock(document, id)
   const entry = findNewsletterBlock(document, id)
   if (!where || !entry || !newsletterSlotHolds(target.slot, entry.type)) return document
+  // A place that is not there is refused before the block leaves its own, or it would be lost.
+  if (!listAt(document, target.slot)) return document
   // A block cannot be moved into itself or into something it holds.
   if ('id' in target.slot && (target.slot.id === id || newsletterBlocks({ ...document, content: [entry] })
     .some((held) => 'id' in target.slot && held.props.id === target.slot.id))) return document

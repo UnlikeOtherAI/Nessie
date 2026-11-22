@@ -35,7 +35,8 @@ const bare = (field: z.ZodTypeAny): z.ZodTypeAny => {
 const shapeWords = (field: z.ZodTypeAny): string => {
   const inner = bare(field)
   if (inner instanceof z.ZodObject) {
-    return `{${Object.entries(inner.shape as z.ZodRawShape).map(([key, value]) => settingWords(key, value)).join(', ')}}`
+    const settings = Object.entries(inner.shape as z.ZodRawShape).map(([key, value]) => settingWords(key, value))
+    return `{${settings.join(', ')}}`
   }
   if (inner instanceof z.ZodArray) return `[${shapeWords(inner.element as z.ZodTypeAny)}]`
   if (inner instanceof z.ZodEnum) return (inner.options as string[]).join('|')
@@ -137,7 +138,9 @@ const PLACE = {
 }
 const STYLE = {
   fontFamily: { type: 'string', description: 'A Google Fonts family, by its name.' },
-  headingFontFamily: { type: 'string', description: 'The headings\' own Google Fonts family; left out, they use fontFamily.' },
+  headingFontFamily: {
+    type: 'string', description: 'The headings\' own Google Fonts family; left out, they use fontFamily.',
+  },
   accentColor: { type: 'string', description: 'Buttons and links, as #rrggbb.' },
   backgroundColor: { type: 'string', description: 'The page behind the email, as #rrggbb.' },
   cardColor: { type: 'string', description: 'The card the email is written on, as #rrggbb; left out, white.' },

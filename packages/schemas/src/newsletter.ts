@@ -318,7 +318,9 @@ export const NewsletterBrandSchema = z.object({
   /** Null until somebody on the team picks one. */
   industry: z.enum(NEWSLETTER_STOCK_INDUSTRIES).nullable(),
   /** The team's own pictures by place: files of its pictures folder, by Documents page id. */
-  ownPictures: z.record(z.enum(NEWSLETTER_STOCK_SLOT_IDS as [NewsletterStockSlot, ...NewsletterStockSlot[]]), z.string().uuid()),
+  ownPictures: z.record(
+    z.enum(NEWSLETTER_STOCK_SLOT_IDS as [NewsletterStockSlot, ...NewsletterStockSlot[]]), z.string().uuid(),
+  ),
   socialLinks: z.array(NewsletterSocialLinkSchema).max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
 }).strict()
 export type NewsletterBrand = z.infer<typeof NewsletterBrandSchema>

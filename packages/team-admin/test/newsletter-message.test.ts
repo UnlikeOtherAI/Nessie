@@ -86,3 +86,18 @@ test('a returned message names its recipient by the Message-ID it quotes', () =>
   assert.equal(newsletterRecipientIdInText('Message-ID: <nessie-1234@acme.test>'), null)
   assert.equal(newsletterRecipientIdInText(''), null)
 })
+
+test('a stock picture and the Social icons are files of the admin\'s public folder, in a send and in a test', () => {
+  const pictured: NewsletterEmailDocument = {
+    content: [
+      { props: { align: 'center', alt: 'A cup', id: 'p', link: '', pictureId: null, stockId: 'food/item-1', width: 'full' }, type: 'Picture' },
+      { props: { align: 'center', id: 's', links: [{ network: 'instagram', url: 'https://instagram.com/acme' }] }, type: 'Social' },
+    ],
+    root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
+  }
+  for (const recipient of [{ id: RECIPIENT }, null]) {
+    const message = buildNewsletterMessage({ ...input(recipient), campaign: { ...input(recipient).campaign, content: pictured } }, 'nl-x@acme.test')
+    assert.match(message.html ?? '', /<img src="https:\/\/app\.nessie\.test\/newsletter-stock\/food\/item-1\.jpg"/)
+    assert.match(message.html ?? '', /<img src="https:\/\/app\.nessie\.test\/newsletter-social\/dark\/instagram\.png"/)
+  }
+})

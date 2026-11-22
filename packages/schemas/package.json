@@ -107,7 +107,7 @@
     "test:outbox": "node --test --import tsx src/__tests__/outbox.test.ts",
     "test:clients-management": "node --test --import tsx src/__tests__/clients-management.test.ts",
     "test:contact-forms": "node --test --import tsx src/__tests__/contact-form-render.test.ts src/__tests__/contact-form-email.test.ts",
-    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
+    "test:newsletter": "node --test --import tsx src/__tests__/newsletter-email.test.ts src/__tests__/newsletter-email-kinds.test.ts src/__tests__/newsletter-email-structure.test.ts src/__tests__/newsletter-email-look.test.ts src/__tests__/newsletter-design.test.ts src/__tests__/newsletter-activity.test.ts src/__tests__/newsletter-designer.test.ts src/__tests__/newsletter-designer-authored.test.ts src/__tests__/newsletter-designer-markup.test.ts src/__tests__/newsletter-signup-email.test.ts",
     "test:wireframe-packages": "node --test --import tsx src/__tests__/document-package.test.ts src/__tests__/collaboration-presence.test.ts",
     "test:appearance-navigation": "node --test --import tsx src/__tests__/navigation-preferences.test.ts",
     "test:t3-session-foundation": "node --test --import tsx src/__tests__/t3-session-receipts.test.ts src/__tests__/t3-finite-read.test.ts",

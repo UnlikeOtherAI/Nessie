@@ -21,6 +21,7 @@ import {
   type NewsletterStylePatch,
 } from './newsletter-designer-operations.js'
 import {
+  NEWSLETTER_COLUMN_SIDES,
   NEWSLETTER_DEFAULT_STYLE,
   NewsletterEmailDocumentSchema,
   newsletterColumnSides,
@@ -99,10 +100,12 @@ const viewOf = (entry: NewsletterBlock): ViewBlock => {
     }
   }
   if (entry.type === 'Columns') {
-    const { id, left: _left, middle: _middle, middleRight: _middleRight, right: _right, ...settings } = entry.props
+    const settings = Object.fromEntries(Object.entries(entry.props)
+      .filter(([key]) => key !== 'id' && !(NEWSLETTER_COLUMN_SIDES as readonly string[]).includes(key)))
     return {
-      id, type: entry.type, ...settings,
-      ...Object.fromEntries(newsletterColumnSides(settings.layout).map((side) => [side, entry.props[side].map(viewOf)])),
+      id: entry.props.id, type: entry.type, ...settings,
+      ...Object.fromEntries(newsletterColumnSides(entry.props.layout)
+        .map((side) => [side, entry.props[side].map(viewOf)])),
     }
   }
   if (entry.type === 'Section' || entry.type === 'Card') {
@@ -278,7 +281,8 @@ const familyOf = (name: string): string => {
 
 const styleOf = (args: z.infer<typeof StyleArgsSchema>): NewsletterStylePatch => {
   const { fontFamily, headingFontFamily, ...rest } = args
-  const style: NewsletterStylePatch = Object.fromEntries(Object.entries(rest).filter(([, value]) => value !== undefined))
+  const style: NewsletterStylePatch = Object.fromEntries(Object.entries(rest)
+    .filter(([, value]) => value !== undefined))
   if (fontFamily !== undefined) style.fontFamily = familyOf(fontFamily)
   if (headingFontFamily !== undefined) {
     style.headingFontFamily = headingFontFamily === null ? null : familyOf(headingFontFamily)
