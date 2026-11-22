@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
 
 /**
  * An appeal that starts with one person rather than a cause: their story and
@@ -302,7 +302,7 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    const stat = (value: string, label: string): NewsletterAuthoredBlockInput => ({ type: 'Stat', value, label, color: c.pop })
+    const stat = (value: string, label: string): NewsletterAuthoredLeafInput => ({ type: 'Stat', value, label, color: c.pop })
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',

@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
 
 /**
  * A calm, unhurried letter for a salon, spa or practice: a reflection on the
@@ -240,10 +240,10 @@ export default defineNewsletterDesign({
   },
   build: ({ c, picture, social, w }) => {
     // A step of the ritual: a quiet symbol, its name and one sentence, centred.
-    const step = (icon: string, title: string, text: string): NewsletterAuthoredBlockInput => ({
+    const step = (icon: string, title: string, text: string): NewsletterAuthoredLeafInput => ({
       type: 'Feature', icon, title, text, layout: 'stacked', align: 'center', color: c.soft,
     })
-    const rest: NewsletterAuthoredBlockInput = { type: 'Spacer', height: 'md' }
+    const rest: NewsletterAuthoredLeafInput = { type: 'Spacer', height: 'md' }
     return [
       { type: 'Spacer', height: 'sm' },
       { type: 'Logo', size: 'sm', align: 'center' },

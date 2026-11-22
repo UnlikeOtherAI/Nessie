@@ -1,4 +1,8 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import {
+  defineNewsletterDesign,
+  type NewsletterAuthoredColumnsInput,
+  type NewsletterAuthoredLeafInput,
+} from '@nessie/schemas'
 
 /**
  * A software team's product update: what is new, improved and fixed, each
@@ -268,8 +272,8 @@ export default defineNewsletterDesign({
   },
   build: ({ c, picture, social, w }) => {
     // A small label beside its list; on a phone the label sits above.
-    type Block = NewsletterAuthoredBlockInput
-    const group = (badge: Block, items: Block): Block => ({
+    type Leaf = NewsletterAuthoredLeafInput
+    const group = (badge: Leaf, items: Leaf): NewsletterAuthoredColumnsInput => ({
       type: 'Columns', layout: 'narrowLeft', left: [badge], right: [items],
     })
     return [

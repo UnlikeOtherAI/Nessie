@@ -1,4 +1,8 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import {
+  defineNewsletterDesign,
+  type NewsletterAuthoredColumnsInput,
+  type NewsletterAuthoredLeafInput,
+} from '@nessie/schemas'
 
 /**
  * A travel business's weekly letter: one destination told large, three trips
@@ -311,7 +315,7 @@ export default defineNewsletterDesign({
     // A trip: its picture, and beside it what it is, what it costs and the button. Every other trip flips sides.
     const trip = (
       slot: 'story-1' | 'story-2' | 'story-3', alt: string, title: string, text: string, amount: string, was: string, flip: boolean,
-    ): NewsletterAuthoredBlockInput => ({
+    ): NewsletterAuthoredColumnsInput => ({
       type: 'Columns', layout: 'equal', valign: 'middle', flip,
       left: [{ type: 'Picture', ...picture(slot), alt, width: 'full', corners: 'rounded' }],
       right: [
@@ -321,7 +325,7 @@ export default defineNewsletterDesign({
         { type: 'Button', label: w.book, align: 'left', size: 'sm' },
       ],
     })
-    const stat = (value: string, label: string): NewsletterAuthoredBlockInput => ({ type: 'Stat', value, label, align: 'center', size: 'sm' })
+    const stat = (value: string, label: string): NewsletterAuthoredLeafInput => ({ type: 'Stat', value, label, align: 'center', size: 'sm' })
     return [
       {
         type: 'Section', background: c.bold, padding: 'sm', blocks: [{

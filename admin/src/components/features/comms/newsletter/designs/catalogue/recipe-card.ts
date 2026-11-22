@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
 
 /**
  * One recipe, set out the way a cook reads it: the dish and what it takes,
@@ -372,7 +372,7 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    const fact = (value: string, label: string): NewsletterAuthoredBlockInput => ({ type: 'Stat', value, label, align: 'center', size: 'sm' })
+    const fact = (value: string, label: string): NewsletterAuthoredLeafInput => ({ type: 'Stat', value, label, align: 'center', size: 'sm' })
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',

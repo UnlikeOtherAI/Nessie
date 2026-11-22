@@ -40,9 +40,11 @@ const Tile = ({ onPick, picture, selected }: { onPick: () => void; picture: News
  * one clears the other. Where the folder is, and where to change it, is said
  * in one line.
  */
-export const PicturePicker = ({ onClose, onPick, value }: {
+export const PicturePicker = ({ onClose, onPick, teamOnly = false, value }: {
   onClose: () => void
   onPick: (picture: NewsletterPictureRef) => void
+  /** Only the team's own pictures: for a place that is the team's own by definition, its brand pictures. */
+  teamOnly?: boolean
   value: NewsletterPictureRef
 }) => {
   const { t } = useTranslation('commsNewsletter')
@@ -107,18 +109,20 @@ export const PicturePicker = ({ onClose, onPick, value }: {
   return (
     <Dialog onClose={onClose} open size="lg" title={t('builder.pictures.title')}>
       <div className="grid gap-4 pt-3">
-        <TabBar
-          ariaLabel={t('builder.pictures.source')}
-          items={[
-            { label: t('builder.pictures.team'), value: 'team' as const },
-            { label: t('builder.pictures.stock'), value: 'stock' as const },
-          ]}
-          onChange={setSource}
-          role="radiogroup"
-          size="sm"
-          value={source}
-        />
-        {source === 'team' ? team : (
+        {teamOnly ? null : (
+          <TabBar
+            ariaLabel={t('builder.pictures.source')}
+            items={[
+              { label: t('builder.pictures.team'), value: 'team' as const },
+              { label: t('builder.pictures.stock'), value: 'stock' as const },
+            ]}
+            onChange={setSource}
+            role="radiogroup"
+            size="sm"
+            value={source}
+          />
+        )}
+        {teamOnly || source === 'team' ? team : (
           <StockPictures onPick={(stockId) => onPick({ pictureId: null, stockId })} value={value.stockId} />
         )}
       </div>

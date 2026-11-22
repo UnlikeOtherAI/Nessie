@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredLeafInput } from '@nessie/schemas'
 
 /**
  * One finished project, shown the way a builder or a studio would walk a
@@ -295,7 +295,7 @@ export default defineNewsletterDesign({
     },
   },
   build: ({ c, picture, social, w }) => {
-    const fact = (value: string, label: string): NewsletterAuthoredBlockInput => ({ type: 'Stat', value, label, color: c.pop })
+    const fact = (value: string, label: string): NewsletterAuthoredLeafInput => ({ type: 'Stat', value, label, color: c.pop })
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',

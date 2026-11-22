@@ -139,8 +139,11 @@ const OwnPictures = ({ brand }: { brand: NewsletterBrand }) => {
       <FormError>{error}</FormError>
       {picking ? (
         <PicturePicker onClose={() => setPicking(null)}
-          onPick={(id) => { write({ ...brand.ownPictures, [picking]: id }); setPicking(null) }}
-          value={brand.ownPictures[picking] ?? null} />
+          onPick={({ pictureId }) => {
+            if (pictureId) write({ ...brand.ownPictures, [picking]: pictureId })
+            setPicking(null)
+          }}
+          teamOnly value={{ pictureId: brand.ownPictures[picking] ?? null }} />
       ) : null}
     </div>
   )
