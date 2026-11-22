@@ -414,7 +414,9 @@ export default defineNewsletterDesign({
       { type: 'Heading', text: w.methodHeading, level: 'h1', align: 'left' },
       { type: 'Divider', color: c.pop, thickness: 'md', width: 'short', align: 'left' },
       { type: 'Steps', marker: 'number', items: [
-        { title: w.step1, text: w.step1Text }, { title: w.step2, text: w.step2Text }, { title: w.step3, text: w.step3Text },
+        { title: w.step1, text: w.step1Text },
+        { title: w.step2, text: w.step2Text },
+        { title: w.step3, text: w.step3Text },
         { title: w.step4, text: w.step4Text }, { title: w.step5, text: w.step5Text },
       ] },
       { type: 'Spacer', height: 'sm' },

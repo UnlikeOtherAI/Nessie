@@ -346,7 +346,8 @@ export default defineNewsletterDesign({
       {
         type: 'Section', background: c.soft, padding: 'sm', blocks: [{
           type: 'Columns', layout: 'thirds', phone: 'keep',
-          left: [stat(w.fact1, w.fact1Label)], middle: [stat(w.fact2, w.fact2Label)], right: [stat(w.fact3, w.fact3Label)],
+          left: [stat(w.fact1, w.fact1Label)], middle: [stat(w.fact2, w.fact2Label)],
+          right: [stat(w.fact3, w.fact3Label)],
         }],
       },
       { type: 'Spacer', height: 'sm' },
