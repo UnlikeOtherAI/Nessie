@@ -18,7 +18,6 @@ import {
   NEWSLETTER_SOCIAL_SHAPES,
   NEWSLETTER_SOCIAL_TONES,
   NEWSLETTER_VALIGNS,
-  type NewsletterBlockType,
   type NewsletterColumnLayout,
   type NewsletterColumnSide,
 } from './newsletter-email-vocabulary.js'
@@ -39,6 +38,8 @@ export * from './newsletter-email-vocabulary.js'
 export * from './newsletter-email-text.js'
 export * from './newsletter-email-primitives.js'
 export * from './newsletter-email-elements.js'
+export * from './newsletter-email-fresh.js'
+export * from './newsletter-email-read.js'
 
 /**
  * The email a campaign sends, as the builder edits it and the sender renders
