@@ -4,14 +4,12 @@ import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping } from '@nessie/runtime'
-import { z } from 'zod'
 import {
   MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
   AgentPortraitCardRequestSchema,
   portraitCardJobKey,
-  AuthorizedActionContextSchema,
   BrowserSignInCardRecordSchema,
   parseChannelId,
   parseThreadId,
@@ -320,18 +318,7 @@ export const presentAgentCard = async (
   }
 }
 
-/**
- * What a card-waiting run needs to come back. Written by the worker when the
- * run parked, and parsed rather than trusted: it is Json on the row, exactly
- * like `ApprovalRequest.resumeState`.
- */
-export const AgentCardResumeStateSchema = z
-  .object({
-    actorContext: AuthorizedActionContextSchema,
-    interactive: z.boolean(),
-    messageId: z.string().min(1),
-  })
-  .strict()
+export { AgentCardResumeStateSchema } from '@nessie/worker/parked-card'
 
 export type RespondFailure =
   | { code: 'CARD_NOT_RESPONDENT'; message: string }

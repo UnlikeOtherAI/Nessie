@@ -1,3 +1,4 @@
+import { reconcileParkedCards } from '@nessie/worker/parked-card'
 import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
 import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
@@ -110,6 +111,7 @@ const runAgentCardSweep = async (
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
+      await reconcileParkedCards(prisma, humanAuthority)
       await sweepExpiredAgentCards({ ...realtime, prisma })
       await sweepAppConnectionContinuations(prisma, { ...realtime, prisma }, humanAuthority)
     })

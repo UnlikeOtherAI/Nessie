@@ -119,6 +119,7 @@ export const requestBrowserLogin = async (
     actions: [{ key: 'done', label: 'Done', style: 'primary', submits: true }],
   }
   const created = await postAgentCard(context, runContext, {
+    wait: true,
     browserLogin: { agentBrowserId: browser.id, mode: 'session', service, session: choice.kind, sites },
     card,
     expiresAt: null,
