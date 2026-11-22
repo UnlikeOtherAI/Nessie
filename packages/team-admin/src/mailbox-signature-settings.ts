@@ -91,11 +91,13 @@ export const writeMailboxSignatureSettings = async (
 export const mailConnectionSignatureSettings = async (
   prisma: PrismaClient, viewer: MailConnectionSettingsViewer, target: { id: string; kind: AccountKind },
   write?: UpdateMailboxSignatureSettingsBody, actor?: AuthorizedActionContext,
-): Promise<MailboxSignatureSettings | 'forbidden' | null> =>
+): Promise<{ settings: MailboxSignatureSettings; address: string } | 'forbidden' | null> =>
   withMailConnectionSettingsAccess(prisma, viewer, target, actor, async (tx, access) => {
-    if (!write) return { ...await readMailboxSignatureSettings(tx, { organizationId: viewer.organizationId,
-      kind: access.kind, mailboxId: access.id }), canManage: access.canManage }
-    if (!access.canManage) return 'forbidden' as const
-    return { ...await writeMailboxSignatureSettings(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId,
-      userId: viewer.userId, kind: access.kind, mailboxId: access.id, write }), canManage: true }
+    if (write && !access.canManage) return 'forbidden' as const
+    const settings = write
+      ? await writeMailboxSignatureSettings(tx, { organizationId: viewer.organizationId, teamId: viewer.teamId,
+        userId: viewer.userId, kind: access.kind, mailboxId: access.id, write })
+      : await readMailboxSignatureSettings(tx, { organizationId: viewer.organizationId,
+        kind: access.kind, mailboxId: access.id })
+    return { address: access.address, settings: { ...settings, canManage: access.canManage } }
   })

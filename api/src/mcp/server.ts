@@ -35,6 +35,7 @@ import { clientsSignupFormTools } from './tools/clients-signup-forms.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
+import { emailSignatureTools } from './tools/email-signatures.js'
 import { clientsServiceTools } from './tools/clients-services.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
@@ -112,6 +113,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsTemplateTools(),
   ...clientsSignupFormTools(),
   ...clientsServiceTools(),
+  ...emailSignatureTools(),
   ...sitePageTools(),
   ...agentTools(),
   ...agentTemplateTools(),
