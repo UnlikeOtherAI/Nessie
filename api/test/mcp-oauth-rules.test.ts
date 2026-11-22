@@ -131,6 +131,7 @@ test('every MCP tool that only looks is declared a read', async () => {
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
     'nessie_clients_outbox_summary', 'nessie_clients_email_media_check',
+    'nessie_clients_website_chat_folder_candidates',
     'nessie_table_query',
   ])
   for (const tool of nessieMcpTools()) {

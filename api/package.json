@@ -185,7 +185,7 @@
     "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-settings.test.ts test/connected-mail-routes.test.ts test/agent-card-press-after-commit.test.ts test/email-trigger-setup-routes.test.ts test/comms-endpoint-agents-postgres.test.ts",
     "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/connected-mail-routes.test.ts test/gmail-draft-status-route.test.ts test/gmail-send-approval-draft.test.ts",
     "test:clients-questions": "node --test --test-concurrency=1 --import tsx test/clients-questions.test.ts test/clients-question-bound-authority.test.ts test/clients-question-recovery.test.ts test/agent-card-choice-press.test.ts test/agent-card-press-after-commit.test.ts",
-    "test:website-chat-admin": "node --test --test-concurrency=1 --import tsx test/website-chat-admin-postgres.test.ts test/website-chat-channel-postgres.test.ts test/website-chat-script.test.ts",
+    "test:website-chat-admin": "node --test --test-concurrency=1 --import tsx test/website-chat-admin-postgres.test.ts test/website-chat-channel-postgres.test.ts test/website-chat-script.test.ts test/mcp-clients-website-chat-postgres.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/gmail-send-approval-draft.test.ts test/gmail-draft-status-route.test.ts test/gmail-human-send-route.test.ts",
     "dev:chatgpt-installed-fixture": "node --import tsx test/fixtures/chatgpt-installed-journey.ts",
     "test:chatgpt-model": "node --test --test-concurrency=1 --import tsx test/personal-connection-model.test.ts",
