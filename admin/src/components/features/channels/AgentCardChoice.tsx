@@ -29,21 +29,7 @@ const drawsAsChips = (block: AgentCardChoiceBlock): boolean =>
   block.options.length <= CHIP_LIMIT
   && block.options.every((option) => !option.description && option.label.length <= CHIP_LABEL_LIMIT)
 
-/**
- * What a settled card says a choice was answered with: the chosen options'
- * labels, then the person's own words in quotation marks. Empty when the
- * card closed without one.
- */
-export const choiceAnswerText = (
-  block: AgentCardChoiceBlock,
-  answer: AgentCardChoiceAnswer,
-): string => {
-  const labels = answer.values.map(
-    (value) => block.options.find((option) => option.value === value)?.label ?? value,
-  )
-  const own = answer.ownAnswer.trim()
-  return [...labels, ...(own ? [`“${own}”`] : [])].join(', ')
-}
+export { choiceAnswerText } from './agent-card-surface'
 
 /**
  * A question with listed answers.
@@ -60,6 +46,7 @@ export const AgentCardChoice = ({
   answer,
   block,
   disabled,
+  labelInTitle,
   onChange,
   onQuickAnswer,
   quick,
@@ -67,6 +54,7 @@ export const AgentCardChoice = ({
   answer: AgentCardChoiceAnswer
   block: AgentCardChoiceBlock
   disabled: boolean
+  labelInTitle?: boolean
   onChange: (answer: AgentCardChoiceAnswer) => void
   /** Present only for a quick-answer card. */
   onQuickAnswer?: (answer: AgentCardChoiceAnswer) => void
@@ -122,11 +110,12 @@ export const AgentCardChoice = ({
 
   return (
     <fieldset
+      aria-label={labelInTitle ? block.label : undefined}
       className="agent-card-choice"
       data-testid={`agent-card-choice-${block.key}`}
       disabled={disabled}
     >
-      <legend className="agent-card-choice-label">{block.label}</legend>
+      {labelInTitle ? null : <legend className="agent-card-choice-label">{block.label}</legend>}
       <p className="agent-card-choice-hint" id={hintId}>
         {t(single ? 'child.agentCard.chooseOne' : 'child.agentCard.chooseAny')}
       </p>

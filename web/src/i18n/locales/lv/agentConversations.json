@@ -133,11 +133,27 @@
     "title": "Aģenta izskata maiņa",
     "text": "Sarunā palūdziet aģentam mainīt savu avatāru. Izvēlieties stilu, lai izveidotu portretu, vai saglabājiet noklusējuma ikonu. Sava personīgā asistenta portretu redzat tikai jūs."
   },
+  "results": {
+    "title": "Darbs ar rezultātiem sarunā",
+    "items": [
+      "Pieteikumu sarakstā izvēlieties <strong>Salīdzināt pieteikumus</strong>. Filtrējiet vai kārtojiet sarakstu un atzīmējiet vajadzīgos pieteikumus. Kopīgojiet atlasītos pieteikumus vai lūdziet aģentam salīdzināt prioritātes pavedienā, kurā saraksts publicēts. Ja jums ir atļauja, izvēlieties jaunu prioritāti un saglabājiet to.",
+      "Deep Water pētījuma aprakstā atveriet <strong>Salīdzināt pētījuma plānus</strong>. Pārslēdzieties starp plāniem un labojiet sadaļas vai datumu diapazonu. Katrā plānā saglabājas tā labojumi. Sāciet izvēlēto plānu vai lūdziet citu pieeju.",
+      "Lūdziet dokumentu, e-pasta ziņu vai CRM ierakstu sarakstu. Izvēlieties rindu, lai to apskatītu virs sarunas. Aizveriet priekšskatījumu, lai atgrieztos tajā pašā lapā, vai atveriet pilnu ierakstu. Redzami tikai jums pieejamie ieraksti.",
+      "Atveriet jautājuma lauku pie tīmekļa meklēšanas rezultāta vai izvēlieties periodu diagrammā, kur tas iespējams. Lai jautātu par intervālu, izvēlieties beigu periodu. Var iekļaut līdz septiņiem secīgiem periodiem. Ierakstiet jautājumu un nosūtiet to kopā ar izvēli uz atbilžu pavedienu.",
+      "Jaunas tīmekļa meklēšanas rezultātu lapas atvēršana tiek uzskaitīta kā viena maksas meklēšana. Ja jautājat par rezultātu šajā lapā, Nessie vēlreiz pārbauda jūsu piekļuvi un aģents atbild, izmantojot atlasīto rezultātu. Par jautājumu otru meklēšanas maksu nepiemēro."
+    ]
+  },
   "cards": {
     "title": "Kartītes un drošā ievade",
     "items": [
       "Aģenti izmanto kartītes visam, par ko jums jālemj vai kas jāaizpilda: e-pasta melnrakstam, kas jānosūta, izvēlei starp variantiem, plānam, ko apstiprināt.",
-      "Nospiežot pogu kartītē, sarunā no jums tiek ierakstīta parasta ziņa, lai ikviens varētu redzēt, kas ir nolemts un kurš to izlēma.",
+      "Sarunas baltajā kartītē izvēlieties atbildi. Dažās kartītēs var izvēlēties vairākus variantus. Pēc atbildes nosūtīšanas sarunā ir redzams, kurš atbildēja.",
+      "Atkarībā no izvēles var parādīties papildu lauks, piemēram, telpai, ja tikšanās plānota klātienē. Ja maināt izvēli un lauks pazūd, tajā ievadītā atbilde netiek ņemta vērā.",
+      "Izvērsiet detalizēto informāciju, lai apskatītu kartītes datus, neprasot aģentam jaunu ziņu.",
+      "Vecākas ziņas joprojām var atrast pēc teksta, arī tad, ja to kartītēs vairs nav pogu.",
+      "Par agrāku lēmumu varat jautāt tajā pašā sarunā. Aģents var atkārtoti atvērt kartītes datus, kurus tam atļauts lasīt.",
+      "Virs ziņas lauka sadaļā <strong>Gaida jūsu atbildi</strong> redzama kartīte, uz kuru varat atbildēt. Atbildiet turpat vai atveriet sākotnējo ziņu.",
+      "Kamēr aģents gatavo kartīti, var būt redzams tās nosaukums un fragments. Pēc publicēšanas izmantojiet pieejamās pogas. Ja statuss ved uz uzdevumu, kurā kartīte publicēta, izvēlieties to, lai sarunā apskatītu aģenta domu gaitu.",
       "Kad tīmekļa vietnei vai pakalpojumam nepieciešama parole vai kods, aģents ievieto drošas ievades kartīti. Ierakstītais nonāk tieši tur, kur tas vajadzīgs; aģents to nekad neredz, un tas nekad nepārādās sarunā.",
       "Kad aģents nevar kaut ko atvērt, jo tam vajadzīgs konts, piemēram, saiti uz failu privātā repozitorijā, tas piedāvā savienojumu kartītē. Izvēlieties lietotni un pierakstieties tieši kartītē; to varat izmantot tikai jūs. Ja jūsu pieprasījumam šis savienojums ir vajadzīgs, aģents turpina, tiklīdz tas darbojas.",
       "Kartītē tiek ieteiktas Nessie izveidotas vai pārskatītas lietotnes, jūsu organizācijas pašas lietotnes un lietotnes, kuras jau esat savienojis. Lietotne, ko Nessie nav pārskatījusi, tiek ieteikta tikai tad, ja to publicē pats pakalpojuma veidotājs, un aģents jums pasaka, ka Nessie to nav pārskatījusi.",

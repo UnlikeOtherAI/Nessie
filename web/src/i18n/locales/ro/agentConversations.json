@@ -133,11 +133,27 @@
     "title": "Schimbarea aspectului unui agent",
     "text": "Cere-i agentului în conversație să își schimbe avatarul. Alege un stil pentru a genera un portret sau păstrează pictograma implicită. Doar tu poți vedea portretul asistentului tău personal."
   },
+  "results": {
+    "title": "Lucrul cu rezultatele în conversație",
+    "items": [
+      "În lista de tichete alegeți <strong>Comparați tichetele</strong>. Filtrați sau sortați lista și bifați tichetele dorite. Partajați selecția sau cereți agentului să compare prioritățile în firul în care a fost publicată lista de tichete. Dacă aveți permisiune, alegeți o prioritate nouă și salvați-o.",
+      "În schița Deep Water deschideți <strong>Comparați planurile de cercetare</strong>. Comutați între planuri și editați secțiunile sau intervalul de date. Fiecare plan își păstrează modificările. Porniți planul ales sau cereți o altă abordare.",
+      "Cereți o listă de documente, e-mailuri sau înregistrări CRM. Selectați un rând pentru previzualizare deasupra conversației. Închideți previzualizarea pentru a reveni la aceeași pagină sau deschideți înregistrarea completă. Vedeți doar elementele la care aveți acces.",
+      "Deschideți câmpul de întrebare al unui rezultat de căutare web sau alegeți o perioadă pe un grafic care permite acest lucru. Pentru un interval, alegeți ultima perioadă. Puteți include până la șapte perioade consecutive. Scrieți întrebarea și trimiteți-o cu selecția în firul de răspunsuri.",
+      "Deschiderea unei pagini noi de rezultate web se taxează ca o singură căutare. Dacă întrebați despre un rezultat din acea pagină, Nessie vă verifică din nou accesul, iar agentul folosește rezultatul ales pentru a răspunde. Întrebarea nu atrage o a doua taxă de căutare."
+    ]
+  },
   "cards": {
     "title": "Carduri și introducere securizată",
     "items": [
       "Agenții folosesc carduri pentru tot ce trebuie să decideți sau să completați: un proiect de e-mail de trimis, o alegere între variante, un plan de aprobat.",
-      "Apăsarea unui buton de pe un card scrie în conversație un mesaj obișnuit din partea dvs., astfel încât toată lumea să vadă ce s-a hotărât și de către cine.",
+      "Alegeți o opțiune pe cardul alb din conversație. Unele carduri permit mai multe alegeri. După ce trimiteți răspunsul, în conversație se vede cine a răspuns.",
+      "În funcție de alegere, poate apărea un câmp suplimentar, de exemplu pentru sală în cazul unei întâlniri față în față. Dacă schimbați opțiunea și câmpul dispare, răspunsul introdus acolo este ignorat.",
+      "Deschideți detaliile pentru a consulta datele de pe card fără să cereți un alt mesaj de la agent.",
+      "Puteți căuta în continuare în textul mesajelor mai vechi, chiar dacă butoanele de pe cardurile lor au dispărut.",
+      "Puteți întreba despre o decizie anterioară în aceeași conversație. Agentul poate redeschide detaliile cardului pe care are permisiunea să le citească.",
+      "Deasupra casetei de mesaj, <strong>Se așteaptă răspunsul dvs.</strong> afișează un card la care puteți răspunde. Răspundeți acolo sau deschideți mesajul inițial.",
+      "În timp ce agentul pregătește cardul, puteți vedea titlul și un fragment. Folosiți butoanele disponibile după publicare. Dacă starea trimite la execuția care a publicat cardul, selectați-o pentru a vedea raționamentul agentului în conversație.",
       "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație.",
       "Când un agent nu poate deschide ceva pentru că este nevoie de un cont, de exemplu un link către un fișier dintr-un depozit privat, vă propune conectarea într-un card. Alegeți aplicația și conectați-vă direct în card; doar dumneavoastră îl puteți folosi. Dacă solicitarea dumneavoastră are nevoie de această conexiune, agentul continuă imediat ce aceasta funcționează.",
       "Cardul sugerează aplicații create sau verificate de Nessie, aplicațiile proprii ale organizației dumneavoastră și aplicațiile pe care le-ați conectat deja. O aplicație pe care Nessie nu a verificat-o este sugerată doar atunci când o publică chiar producătorul serviciului, iar agentul vă spune că Nessie nu a verificat-o.",

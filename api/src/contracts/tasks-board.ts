@@ -60,6 +60,12 @@ export const CreateTaskBodySchema = z.object({
   parentTaskId: z.string().uuid().optional(),
 })
 
+export const SetTaskPriorityBodySchema = z.object({
+  expectedRevision: z.string().datetime(),
+  expectedPriority: TaskPrioritySchema,
+  priority: TaskPrioritySchema,
+}).strict()
+
 export const UpdateTaskBodySchema = z.object({
   title: NonEmptyStringSchema.optional(),
   purpose: z.string().nullable().optional(),

@@ -1,3 +1,5 @@
+import { admitTicketReference, TicketReferenceUnavailable } from './ticket-reference.js'
+import { admitInvestigation, InvestigationRefused } from './message-investigation.js'
 import { admitWireframeMessageContext } from './wireframe-message-context.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -6,6 +8,8 @@ import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runt
 import {
   CHAT_MESSAGE_MAX_CHARS,
   detectSecrets,
+  readInvestigation,
+  readTicketReference,
   isAdminActor,
   parseAgentId,
   parseUserId,
@@ -176,6 +180,31 @@ export const registerCreateThreadMessageRoute = (
         ? headerKey.trim().slice(0, 200)
         : undefined)
 
+    if (body.investigation && (!body.content?.trim() || body.content.length > 1000
+      || body.alsoSendToChannel || body.attachmentIds?.length || body.wireframeContext || body.explicitGoalIntent
+      || body.requiresConfirmation || actorContext.actor.actorType !== 'user')) {
+      sendApiError(reply, 400, 'INVALID_INVESTIGATION', 'Ask a question about one item in its reply thread.')
+      return reply
+    }
+    const ticketReference = body.ticketReference
+    // Old ticket cards posted a plain top-level message with this reserved send-key
+    // format. Fail closed during rollout instead of answering an unrelated parked card.
+    if (!ticketReference && /^ticket:[a-f0-9]{64}$/.test(clientMessageId ?? '')) {
+      return sendApiError(reply, 409, 'TICKET_REFERENCE_REQUIRED', 'Refresh the conversation before sending these tickets.')
+    }
+    if (ticketReference && (!body.rootMessageId || !clientMessageId || !body.content?.trim()
+      || actorContext.actor.actorType !== 'user' || body.agentMentions?.length || body.attachmentIds?.length
+      || body.alsoSendToChannel || body.requiresConfirmation || body.investigation || body.creditBudgetIntent
+      || body.explicitGoalIntent || body.wireframeContext || body.kelpieDeviceId || body.nativeBrowserClientId)) {
+      return sendApiError(reply, 400, 'INVALID_TICKET_REFERENCE', 'Send the selected tickets in their original reply thread.')
+    }
+    const ticketWorkSteer = Boolean(workThread) && !ticketReference
+    const selection = body.investigation
+    const admitEvidence = selection ? () => admitInvestigation(deps, actorContext, {
+      selection, channelId: thread.channel.id, threadId: thread.id,
+      rootMessageId: body.rootMessageId, pagedEvidence: body.pagedEvidence,
+    }, reply) : undefined
+
     let result
     try {
       result = await createThreadMessage(prisma, {
@@ -186,11 +215,15 @@ export const registerCreateThreadMessageRoute = (
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+      ...(admitEvidence ? { admitInvestigation: admitEvidence } : {}),
+      ...(ticketReference ? { admitTicketReference: () => admitTicketReference(deps, actorContext, {
+        intent: ticketReference, channelId: thread.channel.id, threadId, rootMessageId: body.rootMessageId,
+      }) } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
       ...(body.nativeBrowserClientId ? { nativeBrowserClientId: body.nativeBrowserClientId } : {}),
-      ...(workThread ? { ticketWorkSteer: true as const } : {}),
+      ...(ticketWorkSteer ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
       threadId: thread.id,
@@ -209,6 +242,10 @@ export const registerCreateThreadMessageRoute = (
       embedding: messageEmbeddingForSender(sharedModelClient, actorContext),
       })
     } catch (error) {
+      if (error instanceof TicketReferenceUnavailable) {
+        return sendApiError(reply, 409, 'TICKET_REFERENCE_UNAVAILABLE', 'The selected tickets are no longer available in this conversation.')
+      }
+      if (error instanceof InvestigationRefused) return reply
       if (error instanceof ChannelPostForbiddenError) {
         sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
         return reply
@@ -240,6 +277,16 @@ export const registerCreateThreadMessageRoute = (
         return reply
       }
       const originalMetadata = result.message.metadata
+      if (JSON.stringify(readTicketReference(originalMetadata)) !== JSON.stringify(ticketReference)
+        || (ticketReference && result.message.rootMessageId !== body.rootMessageId)) {
+        return sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send refers to a different ticket selection.')
+      }
+      const originalEvidence = readInvestigation(originalMetadata)
+      if (JSON.stringify(originalEvidence?.selection) !== JSON.stringify(body.investigation)
+        || (body.pagedEvidence && JSON.stringify(originalEvidence?.pagedResult) !== JSON.stringify(body.pagedEvidence.result))) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send refers to different evidence.')
+        return reply
+      }
       const originalKelpieDevice = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata) ? originalMetadata.kelpieDeviceId : undefined
       const originalBrowserClient = typeof originalMetadata === 'object' && originalMetadata !== null
@@ -303,7 +350,7 @@ export const registerCreateThreadMessageRoute = (
     await deliverCreatedMessage(
       { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
       { actorContext, log: request.log, result, thread,
-        ticketWorkThread: workThread !== null },
+        ticketWorkThread: ticketWorkSteer },
     )
 
     return reply.code(201).send(
