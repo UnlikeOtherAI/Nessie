@@ -23,10 +23,10 @@ const read = (record: InvestigationRecord, readable = true) => investigationNote
     assert.equal(where.deletedAt, null)
     assert.deepEqual(where.thread, { channelId: 'room', channel: { organizationId: 'org' } })
     assert.deepEqual(where.disclosureSources, { every: { sourceChannelId: 'room' } })
-    assert.deepEqual(where.basisScopes, { every: { OR: [
+    assert.deepEqual(where.OR, [{ basisScopes: { every: { OR: [
       { scopeType: 'channel', scopeId: 'room' }, { scopeType: 'team', scopeId: 'team' },
       { scopeType: 'organization', scopeId: 'org' },
-    ] } })
+    ] } } }])
     return readable ? { role: 'assistant', metadata: { webSearch: card } } : null
   } },
 } as unknown as PrismaClient, record, input)
