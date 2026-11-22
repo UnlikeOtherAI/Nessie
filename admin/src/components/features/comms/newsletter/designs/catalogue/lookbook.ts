@@ -211,7 +211,9 @@ export default defineNewsletterDesign({
         right: [{ type: 'Text', text: w.issue, align: 'right', size: 'sm' }],
       }],
     },
-    { type: 'Section', background: c.bold, padding: 'none', blocks: [{ type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full' }] },
+    { type: 'Section', background: c.bold, padding: 'none', blocks: [
+      { type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full' },
+    ] },
     { type: 'Spacer', height: 'sm' },
     { type: 'Heading', text: w.title, level: 'display', align: 'left' },
     { type: 'Text', text: w.intro, align: 'left', size: 'lg' },
@@ -227,7 +229,9 @@ export default defineNewsletterDesign({
       ],
     },
     // 02: a wide picture across the whole email, with a caption under it.
-    { type: 'Section', background: c.soft, padding: 'none', blocks: [{ type: 'Picture', ...picture('hero-2'), alt: w.wideAlt, width: 'full' }] },
+    { type: 'Section', background: c.soft, padding: 'none', blocks: [
+      { type: 'Picture', ...picture('hero-2'), alt: w.wideAlt, width: 'full' },
+    ] },
     { type: 'Text', text: w.look2, align: 'left', size: 'sm' },
     { type: 'Spacer', height: 'sm' },
     // 03: words first, then the close-up, mirroring the first look.

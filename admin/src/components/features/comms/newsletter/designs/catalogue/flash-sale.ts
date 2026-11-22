@@ -70,7 +70,7 @@ export default defineNewsletterDesign({
       previewText: 'Na každý produkt, bez kódu. Výprodej končí v neděli o půlnoci.',
       ends: '**Končí v neděli o půlnoci**',
       eyebrow: 'BLESKOVÝ VÝPRODEJ · 48 HODIN',
-      title: 'SLEVA 40 % NA VŠECHNO',
+      title: 'SLEVA 40 % NA VŠECHNO',
       lead: 'Každý produkt, každá velikost, dokud zásoby stačí. Cena se sníží v košíku, žádný kód nepotřebujete.',
       cta: 'Nakupovat ve slevě',
       r1Title: 'Bez kódu',
@@ -88,7 +88,7 @@ export default defineNewsletterDesign({
       previewText: 'Auf jedes Produkt, ohne Code. Der Sale endet Sonntag um Mitternacht.',
       ends: '**Endet Sonntag um Mitternacht**',
       eyebrow: 'BLITZ-SALE · 48 STUNDEN',
-      title: '40 % AUF ALLES',
+      title: '40 % AUF ALLES',
       lead: 'Jedes Produkt, jede Größe, solange der Vorrat reicht. Der Preis sinkt an der Kasse, ganz ohne Code.',
       cta: 'Zum Sale',
       r1Title: 'Ohne Code',
@@ -106,7 +106,7 @@ export default defineNewsletterDesign({
       previewText: 'Sur tous les produits, sans code. La vente se termine dimanche à minuit.',
       ends: '**Se termine dimanche à minuit**',
       eyebrow: 'VENTE FLASH · 48 HEURES',
-      title: '−40 % SUR TOUT',
+      title: '−40 % SUR TOUT',
       lead: 'Tous les produits, toutes les tailles, dans la limite des stocks. Le prix baisse au panier, sans code.',
       cta: 'Voir les offres',
       r1Title: 'Sans code',
@@ -142,7 +142,7 @@ export default defineNewsletterDesign({
       previewText: 'En todos los productos, sin código. La venta termina el domingo a medianoche.',
       ends: '**Termina el domingo a medianoche**',
       eyebrow: 'VENTA FLASH · 48 HORAS',
-      title: '40 % EN TODO',
+      title: '40 % EN TODO',
       lead: 'Todos los productos, todas las tallas, hasta agotar existencias. El precio baja al pagar, sin código.',
       cta: 'Ver las ofertas',
       r1Title: 'Sin código',
@@ -156,7 +156,9 @@ export default defineNewsletterDesign({
   },
   build: ({ c, social, w }) => [
     // The deadline first: the one thing that makes this email urgent.
-    { type: 'Section', background: c.pop, padding: 'sm', blocks: [{ type: 'Text', text: w.ends, align: 'center', size: 'sm' }] },
+    { type: 'Section', background: c.pop, padding: 'sm', blocks: [
+      { type: 'Text', text: w.ends, align: 'center', size: 'sm' },
+    ] },
     // The offer: as large as the email sets type, with the only filled button.
     {
       type: 'Section', background: c.bold, padding: 'lg', blocks: [
