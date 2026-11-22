@@ -63,15 +63,21 @@ export const setTeamInterface = (teamId, teamInterface) => {
   }
 }
 
-/** Sign in and make the signed-in team a family. */
-export const prepareLocalFamily = async (apiServer) => {
+/** Sign in on the local install: the session's token, the signed-in person and their selected team. */
+export const prepareLocalSession = async (apiServer) => {
   if (!databaseUrl()) throw new Error('Export DATABASE_URL for the local database first')
   const session = await signIn(apiServer)
   const me = await request('/api/auth/me', { token: session.token })
   const teamId = me?.context.teamId
   if (!teamId) throw new Error('The signed-in session has no selected team')
-  setTeamInterface(teamId, 'family')
   return { ...session, me, teamId }
+}
+
+/** Sign in and make the signed-in team a family. */
+export const prepareLocalFamily = async (apiServer) => {
+  const session = await prepareLocalSession(apiServer)
+  setTeamInterface(session.teamId, 'family')
+  return session
 }
 
 const main = async () => {

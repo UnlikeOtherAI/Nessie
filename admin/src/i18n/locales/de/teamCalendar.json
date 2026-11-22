@@ -1,0 +1,145 @@
+{
+  "title": "Kalender",
+  "previousDay": "Vorheriger Tag",
+  "nextDay": "Nächster Tag",
+  "previousWeek": "Vorherige Woche",
+  "nextWeek": "Nächste Woche",
+  "today": "Heute",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "Ganztägig",
+  "busy": "Beschäftigt",
+  "free": "Frei",
+  "away": "Abwesend",
+  "notWorking": "Außerhalb der Arbeitszeit",
+  "untitled": "Ohne Titel",
+  "you": "Sie",
+  "loading": "Die Kalender aller werden geladen…",
+  "error": "Der Kalender konnte nicht geladen werden.",
+  "tryAgain": "Erneut versuchen",
+  "saveFailed": "Das wurde nicht gespeichert. Versuchen Sie es erneut.",
+  "view": {
+    "label": "Angezeigter Zeitraum",
+    "day": "Tag",
+    "week": "Woche"
+  },
+  "grid": {
+    "label": "Wer Zeit hat",
+    "person": "Person"
+  },
+  "people": {
+    "label": "Angezeigte Personen",
+    "everyone": "Alle",
+    "some_one": "{{count}} von {{total}} Person",
+    "some_other": "{{count}} von {{total}} Personen",
+    "search": "Person suchen",
+    "noMatch": "Niemand mit diesem Namen.",
+    "showEveryone": "Alle anzeigen"
+  },
+  "row": {
+    "openWeek": "Woche von {{name}} anzeigen",
+    "hidden": "Zeigt dem Team nichts aus dem Kalender",
+    "notConnected": "Kein Kalender verbunden",
+    "unavailable": "Der Kalender kann gerade nicht gelesen werden",
+    "needsPermission": "Ihr Konto ist ohne Kalender verbunden",
+    "notCountedFree": "Zählt nicht als frei"
+  },
+  "now": {
+    "line": "Jetzt, {{time}}",
+    "busyUntil": "Beschäftigt bis {{time}}",
+    "freeUntil": "Frei bis {{time}}",
+    "freeToday": "Für den Rest des Tages frei",
+    "awayUntil": "Abwesend bis {{time}}",
+    "notWorkingUntil": "Außerhalb der Arbeitszeit bis {{time}}"
+  },
+  "details": {
+    "busyOnly": "Das Team sieht nur die Zeit.",
+    "markedFree": "Als frei markiert und zählt daher nicht als beschäftigt.",
+    "with": "Mit {{guests}}",
+    "more_one": "und {{count}} weitere Person",
+    "more_other": "und {{count}} weitere"
+  },
+  "legend": {
+    "label": "Was die Zeilen zeigen",
+    "titled": "Beschäftigt, mit Angabe",
+    "busy": "Beschäftigt",
+    "free": "Als frei markiert",
+    "off": "Außerhalb der Arbeitszeit oder abwesend",
+    "unknown": "Nicht erkennbar"
+  },
+  "yours": {
+    "title": "Ihr Kalender",
+    "connected": "{{account}} wird angezeigt.",
+    "notConnected": "Verbinden Sie Ihren Kalender, dann erscheint Ihre Zeit hier neben der aller anderen.",
+    "noProvider": "Kalender können hier noch nicht verbunden werden.",
+    "connectGoogle": "Google Kalender verbinden",
+    "connectMicrosoft": "Outlook verbinden",
+    "needsPermission": "{{account}} ist nur für E-Mail verbunden. Erlauben Sie den Kalender, damit er hier erscheint.",
+    "needsReconnect": "Bei {{account}} müssen Sie sich erneut anmelden.",
+    "unavailable": "{{account}} kann gerade nicht gelesen werden. Es erscheint wieder, sobald es geht.",
+    "allowCalendar": "Kalender erlauben",
+    "reconnect": "Erneut anmelden"
+  },
+  "zone": {
+    "ahead": "{{place}}, {{hours}} Std. voraus",
+    "behind": "{{place}}, {{hours}} Std. zurück"
+  },
+  "hours": {
+    "title": "Ihre Arbeitszeiten",
+    "setForYou": "Für Sie ist Montag bis Freitag, 09:00 bis 17:00 Uhr eingestellt. Sie können das hier jederzeit ändern.",
+    "from": "{{day}} ab",
+    "until": "{{day}} bis",
+    "zone": "Zeitzone",
+    "invalid": "Jeder Tag braucht ein Ende nach seinem Beginn, und mindestens ein Tag muss ein Arbeitstag sein."
+  },
+  "timeOff": {
+    "title": "Abwesenheit",
+    "shown": "Ihr Team sieht Sie in dieser Zeit als abwesend, ohne Angabe eines Grundes.",
+    "from": "Von",
+    "until": "Bis",
+    "add": "Abwesenheit hinzufügen",
+    "remove": "Entfernen",
+    "removeLabel": "Abwesenheit entfernen, {{range}}",
+    "invalid": "Das Ende muss nach dem Beginn liegen und höchstens ein Jahr danach."
+  },
+  "freeTime": {
+    "title": "Alle frei",
+    "checked": "{{checked}} von {{total}} können geprüft werden",
+    "nobody": "Kein Kalender kann geprüft werden",
+    "slot": "Alle sind frei, {{when}}. Termin planen",
+    "length": "Dauer des Termins",
+    "minutes": {
+      "30": "30 Min.",
+      "60": "1 Std.",
+      "120": "2 Std."
+    }
+  },
+  "schedule": {
+    "open": "Termin planen",
+    "title": "Termin planen",
+    "what": "Titel",
+    "start": "Beginn",
+    "end": "Ende",
+    "guests": "Gäste",
+    "guestsHelp": "E-Mail-Adressen, durch Kommas getrennt. Jeder Gast erhält eine Einladung aus Ihrem Kalender.",
+    "noAddress": "Für {{names}} ist keine Adresse bekannt. Ergänzen Sie sie, um sie einzuladen.",
+    "where": "Ort oder Link",
+    "howItWorks": "Der Termin wird in Ihrem eigenen Kalender angelegt. Gäste beantworten die Einladung in ihrem.",
+    "cancel": "Abbrechen",
+    "create": "Anlegen und einladen",
+    "titleRequired": "Geben Sie dem Termin einen Titel.",
+    "guestsInvalid": "Prüfen Sie die Gäste: Jeder muss eine E-Mail-Adresse sein, und es sind höchstens {{max}} möglich.",
+    "timeInvalid": "Der Termin muss nach seinem Beginn enden.",
+    "failed": "Der Kalender hat den Termin nicht angenommen. Sehen Sie in Ihrem Kalender nach, bevor Sie es erneut versuchen: Er könnte dort stehen.",
+    "createdAlone": "Der Termin steht in Ihrem Kalender.",
+    "createdInvited_one": "Der Termin steht in Ihrem Kalender, und {{count}} Gast wurde eingeladen.",
+    "createdInvited_other": "Der Termin steht in Ihrem Kalender, und {{count}} Gäste wurden eingeladen.",
+    "openAccounts": "Verbundene Konten öffnen",
+    "refusal": {
+      "not_connected": "Verbinden Sie einen Kalender, um von hier aus einen Termin zu planen.",
+      "needs_permission": "Ihr Kalender ist nur zum Lesen verbunden. Erlauben Sie zuerst Änderungen.",
+      "needs_reauthorization": "Bei Ihrem Kalender müssen Sie sich erneut anmelden.",
+      "ambiguous": "Sie haben mehr als einen Kalender verbunden. Trennen Sie den, den Sie nicht möchten, und versuchen Sie es erneut."
+    }
+  }
+}

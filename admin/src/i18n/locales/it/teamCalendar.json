@@ -1,0 +1,148 @@
+{
+  "title": "Calendario",
+  "previousDay": "Giorno precedente",
+  "nextDay": "Giorno successivo",
+  "previousWeek": "Settimana precedente",
+  "nextWeek": "Settimana successiva",
+  "today": "Oggi",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "Tutto il giorno",
+  "busy": "Occupato",
+  "free": "Libero",
+  "away": "Assente",
+  "notWorking": "Fuori orario di lavoro",
+  "untitled": "Senza titolo",
+  "you": "Tu",
+  "loading": "Carico i calendari di tutti…",
+  "error": "Non è stato possibile caricare il calendario.",
+  "tryAgain": "Riprova",
+  "saveFailed": "Il salvataggio non è riuscito. Riprova.",
+  "view": {
+    "label": "Periodo mostrato",
+    "day": "Giorno",
+    "week": "Settimana"
+  },
+  "grid": {
+    "label": "Chi è libero",
+    "person": "Persona"
+  },
+  "people": {
+    "label": "Persone mostrate",
+    "everyone": "Tutti",
+    "some_one": "{{count}} persona su {{total}}",
+    "some_many": "{{count}} persone su {{total}}",
+    "some_other": "{{count}} persone su {{total}}",
+    "search": "Trova una persona",
+    "noMatch": "Nessuno con questo nome.",
+    "showEveryone": "Mostra tutti"
+  },
+  "row": {
+    "openWeek": "Mostra la settimana di {{name}}",
+    "hidden": "Non mostra al team nulla del suo calendario",
+    "notConnected": "Nessun calendario collegato",
+    "unavailable": "Il calendario non può essere letto in questo momento",
+    "needsPermission": "Il tuo account è collegato senza il calendario",
+    "notCountedFree": "Non contato come libero"
+  },
+  "now": {
+    "line": "Adesso, {{time}}",
+    "busyUntil": "Occupato fino alle {{time}}",
+    "freeUntil": "Libero fino alle {{time}}",
+    "freeToday": "Libero per il resto della giornata",
+    "awayUntil": "Assente fino alle {{time}}",
+    "notWorkingUntil": "Fuori orario di lavoro fino alle {{time}}"
+  },
+  "details": {
+    "busyOnly": "Il team vede solo l’orario.",
+    "markedFree": "Segnato come libero, quindi non contato come occupato.",
+    "with": "Con {{guests}}",
+    "more_one": "e {{count}} altro",
+    "more_many": "e altri {{count}}",
+    "more_other": "e altri {{count}}"
+  },
+  "legend": {
+    "label": "Cosa mostrano le righe",
+    "titled": "Occupato, con il dettaglio",
+    "busy": "Occupato",
+    "free": "Segnato come libero",
+    "off": "Fuori orario di lavoro o assente",
+    "unknown": "Non si può sapere"
+  },
+  "yours": {
+    "title": "Il tuo calendario",
+    "connected": "Viene mostrato {{account}}.",
+    "notConnected": "Collega il tuo calendario e il tuo tempo comparirà qui insieme a quello degli altri.",
+    "noProvider": "Qui non è ancora possibile collegare i calendari.",
+    "connectGoogle": "Collega Google Calendar",
+    "connectMicrosoft": "Collega Outlook",
+    "needsPermission": "{{account}} è collegato solo per la posta. Consenti il calendario per mostrarlo qui.",
+    "needsReconnect": "Devi accedere di nuovo a {{account}}.",
+    "unavailable": "{{account}} non può essere letto in questo momento. Tornerà visibile appena possibile.",
+    "allowCalendar": "Consenti il calendario",
+    "reconnect": "Accedi di nuovo"
+  },
+  "zone": {
+    "ahead": "{{place}}, {{hours}} h avanti",
+    "behind": "{{place}}, {{hours}} h indietro"
+  },
+  "hours": {
+    "title": "Il tuo orario di lavoro",
+    "setForYou": "Per te è impostato dal lunedì al venerdì, dalle 9:00 alle 17:00. Puoi cambiarlo qui quando vuoi.",
+    "from": "{{day}} dalle",
+    "until": "{{day}} fino alle",
+    "zone": "Fuso orario",
+    "invalid": "Ogni giorno deve finire dopo l’inizio, e almeno un giorno deve essere lavorativo."
+  },
+  "timeOff": {
+    "title": "Assenze",
+    "shown": "In questo periodo il team ti vede come assente, senza un motivo.",
+    "from": "Dal",
+    "until": "Al",
+    "add": "Aggiungi un’assenza",
+    "remove": "Rimuovi",
+    "removeLabel": "Rimuovi l’assenza, {{range}}",
+    "invalid": "La fine deve essere dopo l’inizio e al massimo un anno dopo."
+  },
+  "freeTime": {
+    "title": "Liberi tutti",
+    "checked": "Si possono verificare {{checked}} su {{total}}",
+    "nobody": "Nessun calendario può essere verificato",
+    "slot": "Sono tutti liberi, {{when}}. Pianifica una riunione",
+    "length": "Durata della riunione",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Pianifica una riunione",
+    "title": "Pianifica una riunione",
+    "what": "Titolo",
+    "start": "Inizio",
+    "end": "Fine",
+    "guests": "Invitati",
+    "guestsHelp": "Indirizzi email separati da virgole. Ogni invitato riceve un invito dal tuo calendario.",
+    "noAddress": "Non conosciamo l’indirizzo di {{names}}. Aggiungilo per invitarli.",
+    "where": "Luogo o link",
+    "howItWorks": "La riunione viene aggiunta al tuo calendario. Gli invitati rispondono all’invito nel loro.",
+    "cancel": "Annulla",
+    "create": "Crea e invita",
+    "titleRequired": "Dai un titolo alla riunione.",
+    "guestsInvalid": "Controlla gli invitati: ognuno deve essere un indirizzo email e possono essere al massimo {{max}}.",
+    "timeInvalid": "La riunione deve finire dopo l’inizio.",
+    "failed": "Il calendario non ha accettato la riunione. Controlla il calendario prima di riprovare: potrebbe esserci già.",
+    "createdAlone": "La riunione è nel tuo calendario.",
+    "createdInvited_one": "La riunione è nel tuo calendario ed è stato invitato {{count}} invitato.",
+    "createdInvited_many": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
+    "createdInvited_other": "La riunione è nel tuo calendario e sono stati invitati {{count}} invitati.",
+    "openAccounts": "Apri Account collegati",
+    "refusal": {
+      "not_connected": "Collega un calendario per pianificare una riunione da qui.",
+      "needs_permission": "Il tuo calendario è collegato in sola lettura. Consenti prima le modifiche.",
+      "needs_reauthorization": "Devi accedere di nuovo al tuo calendario.",
+      "ambiguous": "Hai più di un calendario collegato. Scollega quello che non vuoi, poi riprova."
+    }
+  }
+}

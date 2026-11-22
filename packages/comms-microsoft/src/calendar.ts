@@ -42,6 +42,8 @@ export type MicrosoftCalendarEvent = {
   free: boolean
   /** Marked private or confidential: its details stay its owner's. */
   private: boolean
+  /** Shown as "away" (`showAs: oof`): its owner is out of office. */
+  away: boolean
 }
 
 type DateTimeTimeZone = { dateTime?: unknown; timeZone?: unknown }
@@ -115,6 +117,7 @@ const toEvent = (raw: unknown): MicrosoftCalendarEvent[] => {
     status: event.isCancelled === true ? 'cancelled' : 'confirmed',
     free: event.showAs === 'free',
     private: sensitivity === 'private' || sensitivity === 'confidential',
+    away: event.showAs === 'oof',
   }]
 }
 

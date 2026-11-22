@@ -1,23 +1,24 @@
 import { randomUUID } from 'node:crypto'
 
 import {
-  createEvent,
   deleteEvent,
   listCalendars,
   listEvents,
   patchEvent,
   queryFreeBusy,
   respondToEvent,
+  type CalendarEvent,
 } from '@nessie/comms-google'
 import {
-  createMicrosoftEvent,
   deleteMicrosoftEvent,
   listMicrosoftBusyBlocks,
   listMicrosoftCalendars,
   listMicrosoftEvents,
   respondToMicrosoftEvent,
   updateMicrosoftEvent,
+  type MicrosoftCalendarEvent,
 } from '@nessie/comms-microsoft'
+import { createCalendarEvent, MeetLinkUnsupportedError } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -37,6 +38,9 @@ export { calendarFetch } from '../../google-calendar-transport.js'
  */
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+
+/** An event of whichever calendar the person connected: each provider reports its own markings. */
+type ProviderEvent = CalendarEvent | MicrosoftCalendarEvent
 
 const EventsListSchema = z.object({
   calendarId: z.string().optional(),
@@ -118,7 +122,7 @@ export const runCalendarEventsListTool = async (
   const token = credential.credential.accessToken
   // Microsoft reads a range only; an open range is the coming week.
   const timeMin = args.timeMin ?? new Date().toISOString()
-  const events = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+  const events = await onCalendar<ProviderEvent[]>(context, credential, () => credential.provider === 'microsoft'
     ? listMicrosoftEvents(calendarFetch, token, {
         ...args, timeMin, timeMax: args.timeMax ?? new Date(Date.parse(timeMin) + WEEK_MS).toISOString(),
         maxResults: 100,
@@ -186,37 +190,24 @@ export const runCalendarEventCreateTool = async (
   const userId = resolveGoogleActingUserId(context)
   const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
-  const token = credential.credential.accessToken
-  if (credential.provider === 'microsoft') {
-    if (args.addMeet) {
+  // The one create the Calendar page's "Schedule a meeting" calls too.
+  const event = await onCalendar(context, credential, () => createCalendarEvent(calendarFetch, credential, args, {
+    // Fresh per attempt: each provider keys a repeated create on its id.
+    transactionId: randomUUID(), conferenceRequestId: randomUUID(),
+  })).catch((error: unknown) => {
+    if (error instanceof MeetLinkUnsupportedError) {
       throw new Error('A Google Meet link can only be added to a Google calendar event. Create the event '
         + 'without one, or add a link with meeting_link_create.')
     }
-    // Fresh per attempt: Graph keys a retried create on it and returns the first event.
-    const event = await onCalendar(context, credential, () => createMicrosoftEvent(calendarFetch, token, {
-      calendarId: args.calendarId, title: args.title, start: args.start, end: args.end,
-      description: args.description, location: args.location, attendees: args.attendees,
-      transactionId: randomUUID(),
-    }))
+    throw error
+  })
+  if (credential.provider === 'microsoft') {
     return {
       inputSummary: `${args.title} ${args.start}`,
       outputPreview: JSON.stringify(event),
       toolName: 'calendar_event_create',
     }
   }
-  const event = await onCalendar(context, credential, () => createEvent(
-    calendarFetch,
-    token,
-    {
-      ...args,
-      // Fresh per attempt: Google keys the async conference creation on it, and
-      // reusing one would return the previous conference instead of a new link.
-      ...(args.addMeet ? { conferenceRequestId: randomUUID() } : {}),
-      // No attendees means nothing to notify; asking Google to mail nobody
-      // saves a pointless notification round trip.
-      sendUpdates: (args.attendees ?? []).length > 0 ? 'all' : 'none',
-    },
-  ))
   return {
     inputSummary: `${args.title} ${args.start}`,
     outputPreview: JSON.stringify({
@@ -240,7 +231,7 @@ export const runCalendarEventUpdateTool = async (
   const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
   const token = credential.credential.accessToken
-  const event = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+  const event = await onCalendar<ProviderEvent>(context, credential, () => credential.provider === 'microsoft'
     ? updateMicrosoftEvent(calendarFetch, token, args)
     : patchEvent(calendarFetch, token, args))
   return {
@@ -278,7 +269,7 @@ export const runCalendarEventRespondTool = async (
   const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
   const token = credential.credential.accessToken
-  const event = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+  const event = await onCalendar<ProviderEvent>(context, credential, () => credential.provider === 'microsoft'
     // Graph answers on the token's own mailbox: nobody else's reply can be sent.
     ? respondToMicrosoftEvent(calendarFetch, token, args)
     : respondToEvent(calendarFetch, token, {

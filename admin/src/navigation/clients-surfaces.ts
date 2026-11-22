@@ -16,6 +16,15 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     intent: { state: ['assignee', 'state', 'cursor', 'trail', 'page', 'direction', 'limit', 'scope'] },
   },
   {
+    // Clients › Calendar: who in the team is free. The day or week on screen
+    // and the people shown live in the address, so a link reopens the view.
+    fillsViewport: true, depth: 1, pattern: /^\/comms\/calendar$/,
+    root: commsRoot, section: 'comms', type: 'detail',
+    parentOf: () => ({ label: 'Back to Clients', pathname: commsRoot }),
+    // `schedule` and `guest` are a doorway's request for a meeting, consumed once.
+    intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length'] },
+  },
+  {
     // The email builder: a flow over its campaign, whose Back is Done.
     fillsViewport: true,
     depth: 3,

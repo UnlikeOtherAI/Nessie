@@ -3,27 +3,20 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import type { TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
 
-import {
-  addDays,
-  dayKey,
-  dueInstant,
-  layoutWeek,
-  personColours,
-  personLine,
-  startOfWeek,
-  weekDays,
-} from '../src/family/calendar/week'
+import { addDays, dayKey, personColours, startOfWeek, weekDays } from '../src/components/features/team-calendar/days'
+import { dueInstant, layoutWeek, personLine } from '../src/family/calendar/week'
 
 // Monday 16 November 2026, local time.
 const MONDAY = new Date(2026, 10, 16)
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 10, 16 + day, hours, minutes).toISOString()
 
 const person = (userId: string, overrides: Partial<TeamCalendarPerson> = {}): TeamCalendarPerson => ({
-  userId, displayName: userId, self: false, sharing: 'busy', colour: null, calendar: 'connected', events: [], ...overrides,
+  userId, displayName: userId, self: false, sharing: 'busy', colour: null, calendar: 'connected', events: [],
+  workingHours: null, timeOff: [], ...overrides,
 })
 
 const week = (people: TeamCalendarPerson[], items: TeamCalendarWeek['items'] = []): TeamCalendarWeek => ({
-  from: MONDAY.toISOString(), to: addDays(MONDAY, 7).toISOString(), people, items,
+  from: MONDAY.toISOString(), to: addDays(MONDAY, 7).toISOString(), roster: [], people, items,
 })
 
 test('a week starts on the local Monday, whatever day it is asked from', () => {

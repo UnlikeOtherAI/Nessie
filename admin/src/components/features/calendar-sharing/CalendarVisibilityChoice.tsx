@@ -6,6 +6,7 @@ import { useCalendarVisibility, useSetCalendarVisibility } from '../../../facade
 
 export type CalendarVisibilityLabels = {
   ariaLabel: string
+  guests: string
   everything: string
   busy: string
   nothing: string
@@ -14,7 +15,8 @@ export type CalendarVisibilityLabels = {
   saveFailed: string
 }
 
-const CHOICES: readonly CalendarVisibility[] = ['everything', 'busy', 'nothing']
+/** From the most shown to the least. */
+const CHOICES: readonly CalendarVisibility[] = ['guests', 'everything', 'busy', 'nothing']
 
 /**
  * What the people in the person's team see of their connected calendar: the

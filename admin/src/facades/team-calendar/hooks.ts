@@ -17,16 +17,19 @@ import { teamCalendarKeys } from './keys'
  * The selected team's week (`GET /api/calendar/team-week`): each member's
  * calendar as far as they show it, and the dated tickets the reader can see.
  * Read fresh for every range and never kept beyond the query cache, so a
- * teammate's changed choice shows on the next read.
+ * teammate's changed choice shows on the next read. `people` narrows the read
+ * to those people's calendars; the answer's roster still names everybody.
  */
-export const useTeamCalendarWeek = (teamId: string | null, from: string, to: string) => {
+export const useTeamCalendarWeek = (
+  teamId: string | null, from: string, to: string, people: readonly string[] | null = null,
+) => {
   const apiClient = useApiClient()
   return useQuery({
     enabled: Boolean(teamId),
     placeholderData: keepPreviousData,
-    queryKey: teamCalendarKeys.week(teamId, from, to),
+    queryKey: teamCalendarKeys.week(teamId, from, to, people),
     queryFn: () => apiClient.get<TeamCalendarWeek>(
-      `/api/calendar/team-week?${new URLSearchParams({ from, to }).toString()}`),
+      `/api/calendar/team-week?${new URLSearchParams({ from, to, ...(people ? { people: people.join(',') } : {}) }).toString()}`),
     // Someone else's choice can change at any time; a stale week would show it late.
     staleTime: 30_000,
   })

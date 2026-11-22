@@ -406,6 +406,7 @@ export const CommsActivityPage = lazy(() =>
 )
 
 export const CommsTasksPage = lazy(() => import('./pages/comms/CommsTasksPage').then(m => ({ default: m.CommsTasksPage })))
+export const CommsCalendarPage = lazy(() => import('./pages/comms/CommsCalendarPage').then(m => ({ default: m.CommsCalendarPage })))
 export const CommsTaskDetailPage = lazy(() => import('./pages/comms/CommsTaskDetailPage').then(m => ({ default: m.CommsTaskDetailPage })))
 
 export const FinancePage = lazy(() => import('./pages/FinancePage').then(m => ({ default: m.FinancePage })))

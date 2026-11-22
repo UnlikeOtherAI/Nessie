@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { TeamCalendarQuerySchema, TeamCalendarWeekSchema } from '@nessie/schemas'
+import { TeamCalendarQuerySchema, TeamCalendarWeekSchema, teamCalendarPeopleOf } from '@nessie/schemas'
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { calendarFetch } from '@nessie/team-admin/google-calendar-transport'
 import { readTeamCalendarWeek, TeamCalendarAccessError, type TeamCalendarWeekDeps } from '@nessie/team-admin'
@@ -8,9 +8,9 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 /**
- * `GET /api/calendar/team-week?from&to`: the selected team's shared view of a
- * range of days, for any team. The family Calendar draws it; the work
- * interface reads the same route. docs/standards/team-calendar.md.
+ * `GET /api/calendar/team-week?from&to&people`: the selected team's shared
+ * view of a range of days, for any team. The family Calendar and Clients ›
+ * Calendar both draw it. docs/standards/team-calendar.md.
  */
 export const registerTeamCalendarRoutes = (
   app: FastifyInstance,
@@ -43,6 +43,7 @@ export const registerTeamCalendarRoutes = (
         teamId: selectedTeamIdOf(actorContext.tenant),
         from: query.from,
         to: query.to,
+        people: teamCalendarPeopleOf(query),
       })
       // Read now for this reader; no shared cache may keep another person's week.
       reply.header('cache-control', 'private, no-store')

@@ -177,9 +177,25 @@ export const loadUserCalendarCredential = async (
   }
 }
 
-/** One event of a person's calendar, provider-neutral, with its owner's markings. */
+/**
+ * One event of a person's calendar, provider-neutral, with its owner's
+ * markings: free, private, away (out of office), and who it is with, by
+ * address, the account's own left out.
+ */
 export type ConnectedCalendarEvent = Pick<CalendarEvent, 'id' | 'title' | 'start' | 'end' | 'allDay' | 'location' | 'status'>
-  & { free: boolean; private: boolean }
+  & { free: boolean; private: boolean; away: boolean; guests: string[] }
+
+/** The other people on an event: each address once, never the account reading it. */
+const guestsOf = (attendees: readonly { email: string }[], account: string | undefined): string[] => {
+  const own = account?.toLowerCase()
+  const seen = new Set<string>()
+  return attendees.flatMap(({ email }) => {
+    const key = email.toLowerCase()
+    if (!email || key === own || seen.has(key)) return []
+    seen.add(key)
+    return [email]
+  })
+}
 
 type CalendarFetch = Parameters<typeof listEvents>[0]
 
@@ -190,7 +206,7 @@ type CalendarFetch = Parameters<typeof listEvents>[0]
  */
 export const readConnectionCalendarRange = async (
   fetchImpl: CalendarFetch,
-  credential: Pick<CalendarCredential, 'provider' | 'credential'>,
+  credential: Pick<CalendarCredential, 'provider' | 'credential'> & { externalUserId?: string },
   range: { timeMin: string; timeMax: string },
 ): Promise<ConnectedCalendarEvent[]> => {
   const token = credential.credential.accessToken
@@ -198,15 +214,18 @@ export const readConnectionCalendarRange = async (
     return (await listMicrosoftEvents(fetchImpl, token, range)).map((event) => ({
       id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
       ...(event.location ? { location: event.location } : {}), status: event.status,
-      free: event.free, private: event.private,
+      free: event.free, private: event.private, away: event.away,
+      guests: guestsOf(event.attendees, credential.externalUserId),
     }))
   }
   const events = await listEvents(fetchImpl, token, { ...range, maxResults: 100 })
   if (events.length >= 100) throw new CalendarRangeTooLargeError()
-  return events.map((event) => ({
+  // A working-location marker says where its owner works that day; it is not an event.
+  return events.filter((event) => !event.workingLocation).map((event) => ({
     id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
     ...(event.location ? { location: event.location } : {}), status: event.status,
-    free: event.free === true, private: event.private === true,
+    free: event.free === true, private: event.private === true, away: event.away === true,
+    guests: guestsOf(event.attendees, credential.externalUserId),
   }))
 }
 

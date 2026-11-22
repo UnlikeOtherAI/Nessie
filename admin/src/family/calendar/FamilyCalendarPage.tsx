@@ -14,7 +14,8 @@ import { DayView } from './DayView'
 import { PeopleCard } from './PeopleCard'
 import { WeekGrid } from './WeekGrid'
 import { YourCalendarCard } from './YourCalendarCard'
-import { addDays, dayKey, entryPeopleOf, layoutWeek, personColours, startOfWeek, weekDays } from './week'
+import { addDays, dayKey, entryPeopleOf, personColours, startOfWeek, weekDays } from '../../components/features/team-calendar/days'
+import { layoutWeek } from './week'
 import './family-calendar.css'
 
 /**
