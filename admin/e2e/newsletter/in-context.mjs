@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {
   CommsContactListSchema,
+  NEWSLETTER_EMPTY_BRAND,
   NewsletterRecordStandingSchema,
   NewsletterSettingsSchema,
 } from '@nessie/schemas'
@@ -20,7 +21,7 @@ const LIST = CommsContactListSchema.parse({
   count: 1, createdAt: '2026-01-12T09:00:00.000Z', id: '50000000-0000-4000-8000-000000000001', name: 'Newsletter',
 })
 const SETTINGS = NewsletterSettingsSchema.parse({
-  challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '',
+  brand: NEWSLETTER_EMPTY_BRAND, challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '',
 })
 const standing = () => NewsletterRecordStandingSchema.parse({
   consent: { at: '2026-06-06T08:12:00.000Z', source: 'unsubscribe', state: 'declined' },

@@ -42,11 +42,22 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     return result.value
   }
   const choose = async (type) => {
-    const inventory = await observe()
-    const block = inventory.blocks.find((item) => item.type === type)
-    assert.ok(block, `No visible ${type}`)
-    const result = await action('newsletter_select', { observation: inventory.observation, block: block.ref })
-    assert.equal(result.value.status, 'selected', JSON.stringify(result))
+    // Observe and select in one browser task, for the reason `action` gives: a round trip between them can
+    // see the preview's geometry move and retire the observation it was holding.
+    const result = await page.evaluate(async (type) => {
+      const fixture = window.__newsletterSiteAgentFixture
+      const run = async (name, args) => {
+        const inventory = await fixture.inspect()
+        const tool = inventory.value.capabilities.find((item) => item.name === name)
+        return fixture.execute({ ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint,
+          arguments: args })
+      }
+      const seen = await run('newsletter_inspect', {})
+      const block = seen.value.blocks.find((item) => item.type === type)
+      if (!block) return { status: 'failed', error: `No visible ${type}` }
+      return run('newsletter_select', { observation: seen.value.observation, block: block.ref })
+    }, type)
+    assert.equal(result.value?.status, 'selected', JSON.stringify(result))
     // Selection scrolls the Puck preview. Observe only after its write-lease geometry settles.
     await page.evaluate(async () => {
       const frame = document.querySelector('iframe')
@@ -73,6 +84,8 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
   try {
     assert.equal((await page.goto(`${origin}/e2e/site-agent-pilot/newsletter.html`))?.status(), 200)
     await page.waitForFunction(async () => {
+      // The fixture's module registers itself once its locale catalogs have loaded.
+      if (!window.__newsletterSiteAgentFixture) return false
       const inventory = await window.__newsletterSiteAgentFixture.inspect()
       return inventory.status === 'observed' && inventory.value.capabilities?.length === 7
     })

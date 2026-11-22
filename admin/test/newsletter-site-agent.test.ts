@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { emptyNewsletterDocument, findNewsletterBlock, newNewsletterBlock, type NewsletterBlock } from '@nessie/schemas'
+import {
+  NEWSLETTER_BLOCK_TYPES, emptyNewsletterDocument, findNewsletterBlock, newNewsletterBlock, newsletterBlocks,
+  type NewsletterBlock,
+} from '@nessie/schemas'
 import {
   createNewsletterSiteAgentCapabilities, type NewsletterAgentOwner,
 } from '../src/components/features/comms/newsletter/builder/newsletter-site-agent'
 
-const placeholders = { heading: 'Visible heading', button: 'Open details', text: 'Visible text' }
+const placeholders = { heading: 'Visible heading', button: 'Open details', text: 'Visible text', answer: 'Answer',
+  caption: 'Caption', label: 'Label', month: 'May', name: 'Name', question: 'Question?', role: 'Role' }
 type Inventory = { observation: string; blocks: Array<{ ref: string; type: string; props: Record<string, unknown> }> }
 const setup = () => {
   const heading = newNewsletterBlock('Heading', placeholders)
@@ -83,7 +87,7 @@ test('newsletter schemas reject arbitrary data, cross-type fields, raw HTML and 
   const inventory = await fixture.select()
   const base = { observation: inventory.observation, block: inventory.blocks[0]!.ref }
   for (const changes of [{ html: '<script>bad</script>' }, { id: 'different' }, { blocks: [] },
-    { pictureId: '78000000-0000-4000-8000-000000000023' }, { markup: 'Wrong field' }, { level: 'h3' },
+    { pictureId: '78000000-0000-4000-8000-000000000023' }, { markup: 'Wrong field' }, { level: 'h4' }, { label: 'A Button setting' },
     { text: 'x'.repeat(301) }, { __proto__: { text: 'Injected' } }]) {
     assert.equal((await fixture.invoke('edit', { ...base, changes })).status, 'refused')
   }
@@ -209,4 +213,60 @@ test('an empty newsletter can start through the owner, while nested placement an
     assert.equal((await fixture.invoke('insert', { ...args, type: 'Heading' })).reason,
       'newsletter_operation_not_permitted')
     assert.equal(fixture.state.applied, 1)
+  })
+
+test('every kind can be inserted, a Card and a fourth column take blocks, and lists are edited by their words',
+  async () => {
+    const fixture = setup()
+    for (const type of NEWSLETTER_BLOCK_TYPES) {
+      const inventory = await fixture.observe()
+      const last = inventory.blocks.at(-1)!
+      const result = await fixture.invoke('insert', { observation: inventory.observation, type, target: last.ref,
+        placement: 'after' })
+      assert.equal(result.status, 'applied_locally', `${type}: ${JSON.stringify(result)}`)
+      fixture.state.visible = newsletterBlocks(fixture.state.document).map((entry) => entry.props.id)
+    }
+    assert.equal(fixture.state.document.content.length, 3 + NEWSLETTER_BLOCK_TYPES.length)
+    // One block in view at a time, so the inventory's size budget never decides what this test can see.
+    const only = (type: string) => {
+      const found = fixture.state.document.content.find((entry) => entry.type === type)!
+      fixture.state.visible = newsletterBlocks({ ...fixture.state.document, content: [found] })
+        .map((entry) => entry.props.id)
+      return found
+    }
+    only('Card')
+    let inventory = await fixture.observe()
+    const card = inventory.blocks.find((entry) => entry.type === 'Card')!
+    assert.equal((await fixture.invoke('insert', { observation: inventory.observation, type: 'Stat', target: card.ref,
+      placement: 'inside' })).status, 'applied_locally')
+    only('Card')
+    inventory = await fixture.observe()
+    assert.equal((await fixture.invoke('insert', { observation: inventory.observation, type: 'Columns',
+      target: inventory.blocks.find((entry) => entry.type === 'Card')!.ref, placement: 'inside' })).reason,
+    'newsletter_invalid_change')
+    const columns = only('Columns')
+    fixture.state.selected = columns.props.id
+    inventory = await fixture.observe()
+    let block = inventory.blocks.find((entry) => entry.type === 'Columns')!
+    assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: block.ref,
+      changes: { layout: 'quarters', phone: 'pair', valign: 'middle' } })).status, 'applied_locally')
+    inventory = await fixture.observe()
+    block = inventory.blocks.find((entry) => entry.type === 'Columns')!
+    assert.equal((await fixture.invoke('insert', { observation: inventory.observation, type: 'Badge', target: block.ref,
+      placement: 'inside', side: 'middleRight' })).status, 'applied_locally')
+    const placed = findNewsletterBlock(fixture.state.document, columns.props.id)
+    assert.equal(placed?.type === 'Columns' ? placed.props.middleRight[0]?.type : null, 'Badge')
+    const steps = only('Steps')
+    fixture.state.selected = steps.props.id
+    inventory = await fixture.observe()
+    block = inventory.blocks.find((entry) => entry.type === 'Steps')!
+    assert.ok((block as unknown as { editableFields: string[] }).editableFields.includes('items'))
+    assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: block.ref,
+      changes: { items: [{ title: 'Erst', text: 'Dann' }], marker: 'check' } })).status, 'applied_locally')
+    const edited = findNewsletterBlock(fixture.state.document, steps.props.id)
+    assert.deepEqual(edited?.type === 'Steps' ? edited.props.items : null, [{ title: 'Erst', text: 'Dann' }])
+    inventory = await fixture.observe()
+    block = inventory.blocks.find((entry) => entry.type === 'Steps')!
+    assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: block.ref,
+      changes: { stars: 3 } })).reason, 'newsletter_invalid_change')
   })
