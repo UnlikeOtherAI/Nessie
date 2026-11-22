@@ -66,6 +66,9 @@ export const AgentConversationsPage = () => {
       <h3 id="cards">{copy.cards.title}</h3>
       <RichItems items={copy.cards.items} />
 
+      <h3 id="chat-results">{copy.results.title}</h3>
+      <RichItems items={copy.results.items} />
+
       <h3 id="agent-appearance">{copy.appearance.title}</h3>
       <p>{copy.appearance.text}</p>
 

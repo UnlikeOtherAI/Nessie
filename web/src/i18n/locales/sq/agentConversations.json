@@ -133,6 +133,15 @@
     "title": "Ndryshimi i pamjes së një agjenti",
     "text": "Kërkoji agjentit në një bisedë të ndryshojë avatarin. Zgjidh një stil për të krijuar një portret ose mbaj ikonën e parazgjedhur. Vetëm ti mund ta shohësh portretin e asistentit tënd personal."
   },
+  "results": {
+    "title": "Puna me rezultatet në bisedë",
+    "items": [
+      "Në listën e kërkesave zgjidhni <strong>Krahasoni kërkesat</strong>. Filtroni ose renditni listën dhe shënoni ato që ju interesojnë. Dërgoni përzgjedhjen ose kërkoni krahasimin e përparësive. Nëse keni leje, zgjidhni një përparësi të re dhe ruajeni.",
+      "Te përmbledhja e Deep Water hapni <strong>Krahasoni planet e kërkimit</strong>. Kaloni nga një plan në tjetrin dhe ndryshoni seksionet ose periudhën. Çdo plan ruan ndryshimet e veta. Nisni planin e zgjedhur ose kërkoni një qasje tjetër.",
+      "Kërkoni listën e dokumenteve, të emaileve ose të regjistrimeve CRM. Zgjidhni një rresht për ta parë mbi bisedë. Mbyllni pamjen për t’u kthyer në të njëjtën faqe ose hapni regjistrimin e plotë. Shihni vetëm elementet ku keni qasje.",
+      "Hapni fushën e pyetjes te një rezultat kërkimi në internet ose zgjidhni periudhën në një grafik që e lejon këtë. Për të pyetur për një interval, zgjidhni periudhën e fundit. Mund të përfshini deri në shtatë periudha radhazi. Shkruani pyetjen dhe dërgojeni bashkë me përzgjedhjen te vargu i përgjigjeve."
+    ]
+  },
   "cards": {
     "title": "Kartelat dhe hyrja e sigurt",
     "items": [
@@ -141,6 +150,9 @@
       "Në varësi të zgjedhjes suaj mund të shfaqet një fushë tjetër, për shembull për sallën e një takimi me prani fizike. Nëse ndryshoni zgjedhjen dhe fusha zhduket, përgjigjja që keni shkruar atje shpërfillet.",
       "Hapni hollësitë për të parë të dhënat në kartelë pa i kërkuar agjentit një mesazh tjetër.",
       "Mund të vazhdoni të kërkoni në tekstin e mesazheve të vjetra edhe kur butonat në kartelat e tyre nuk shfaqen më.",
+      "Mund të pyesni për një vendim të mëparshëm në të njëjtën bisedë. Agjenti mund të rihapë hollësitë e kartelës që ka leje të lexojë.",
+      "Sipër kutisë së mesazhit, <strong>Në pritje të përgjigjes suaj</strong> shfaq një kartelë së cilës mund t’i përgjigjeni. Përgjigjuni aty ose hapni mesazhin fillestar.",
+      "Ndërsa agjenti përgatit kartelën, mund të shihni titullin dhe një fragment. Përdorni butonat pasi të publikohet. Nëse statusi lidhet me detyrën që publikoi kartelën, zgjidheni për të parë arsyetimin e agjentit në bisedë.",
       "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë.",
       "Kur një agjent nuk mund të hapë diçka sepse i duhet një llogari, për shembull një lidhje te një skedar në një depo private, ai ofron lidhjen në një kartelë. Zgjidhni aplikacionin dhe hyni drejtpërdrejt te kartela; vetëm ju mund ta përdorni. Nëse kërkesa juaj ka nevojë për këtë lidhje, agjenti vazhdon sapo ajo të funksionojë.",
       "Kartela sugjeron aplikacione të krijuara ose të shqyrtuara nga Nessie, aplikacionet e vetë organizatës suaj dhe aplikacione që i keni lidhur tashmë. Një aplikacion që Nessie nuk e ka shqyrtuar sugjerohet vetëm kur e publikon vetë krijuesi i shërbimit, dhe agjenti ju thotë se Nessie nuk e ka shqyrtuar.",
