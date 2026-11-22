@@ -499,7 +499,7 @@ own settings and schedules a meeting on their own calendar.
 
 - **Calendars kept in Nessie** ([the standard](nessie-calendars.md)) take
   the same two scopes: `nessie_calendar_list` reads which calendars the
-  person may read, and `nessie_calendar_create`, `_rename`, `_remove`,
+  person may read and which of their own accounts hold a calendar, and `nessie_calendar_create`, `_rename`, `_remove`,
   `nessie_calendar_event_create`, `_event_update` and `_event_remove` change
   them, by the `/api/calendars` routes' own functions. Nothing is sent to
   anybody for these events, so only the meeting tool is open-world.

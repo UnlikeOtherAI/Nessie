@@ -99,6 +99,53 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     ...people(input.sidebarPeople.filter((person) => !person.isViewer)),
   ]
 
+  /**
+   * Calendars: the overview (who in the team is free), then each of the
+   * reader's own accounts and each calendar kept in Nessie they may read. An
+   * account opens the reader's own week; a calendar narrows the page to it, a week at a time.
+   */
+  const calendarsGroup = (): SidebarMenuGroup => {
+    const onPage = input.pathname === '/calendar'
+    const query = new URLSearchParams(input.calendars?.search ?? '')
+    const account = onPage ? query.get('account') : null
+    const calendar = onPage ? query.get('calendar') : null
+    const current = (selected: boolean) => (selected ? 'current' as const : undefined)
+    const own = input.calendars?.readerId
+    return {
+      domId: 'sidebar-nav-calendars',
+      header: { label: t.shell('sidebar.calendars') },
+      id: 'calendars',
+      items: {
+        items: [
+          {
+            id: 'calendar-overview',
+            kind: 'row',
+            label: t.shell('sidebar.calendarOverview'),
+            onSelect: () => input.onNavigateCalendar(),
+            selection: current(onPage && !account && !calendar),
+          },
+          ...(input.calendars?.accounts ?? []).map((held) => ({
+            id: `calendar-account-${held.id}`,
+            kind: 'row' as const,
+            label: held.account,
+            onSelect: () => input.onNavigateCalendar(
+              `?${new URLSearchParams({ account: held.id, view: 'week', ...(own ? { people: own } : {}) }).toString()}`),
+            selection: current(account === held.id),
+          })),
+          ...(input.calendars?.calendars ?? []).map((held) => ({
+            id: `calendar-${held.id}`,
+            kind: 'row' as const,
+            label: held.name ?? t.shell('sidebar.calendarOwn'),
+            onSelect: () => input.onNavigateCalendar(
+              `?${new URLSearchParams({ calendar: held.id, view: 'week' }).toString()}`),
+            selection: current(calendar === held.id),
+          })),
+        ],
+        status: 'ready',
+      },
+    }
+  }
+
   const groups: SidebarMenuGroup[] = [
     {
       id: 'top',
@@ -120,18 +167,11 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
             selection: input.pathname === '/unread-messages' ? 'current' : undefined,
             unread: input.unreadMessageCount,
           },
-          {
-            // Who in the team is free: the people of these conversations, by their time.
-            id: 'calendar',
-            kind: 'row',
-            label: t.shell('sidebar.calendar'),
-            onSelect: () => input.onNavigateCalendar(),
-            selection: input.pathname === '/calendar' ? 'current' : undefined,
-          },
         ],
         status: 'ready',
       },
     },
+    calendarsGroup(),
     ...(input.visibleStarredEntries.length === 0 ? [] : [{
       domId: 'sidebar-nav-starred',
       header: {

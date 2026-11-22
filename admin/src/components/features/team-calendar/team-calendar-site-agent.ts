@@ -31,12 +31,17 @@ export type TeamCalendarSnapshot = {
   nameOf: (person: { displayName: string | null; self: boolean }) => string
   /** The calendars kept in Nessie the reader may read, with their events on screen. */
   calendars: readonly NessieCalendar[]
+  /** The one calendar the page is narrowed to; null while it shows them all. */
+  calendarId: string | null
 }
 
 export type TeamCalendarPageTools = {
   /** What the page shows now; null while it shows nothing a tool may read. */
   snapshot: () => TeamCalendarSnapshot | null
-  show: (change: { view?: CalendarView; day?: Date; people?: readonly string[] | null; length?: MeetingLength }) => void
+  show: (change: {
+    view?: CalendarView; day?: Date; people?: readonly string[] | null; length?: MeetingLength
+    calendar?: string | null
+  }) => void
   /** Open the meeting dialog on a free time, as pressing its green block does. */
   openFreeTime: (slot: { start: Date; end: Date }) => void
 }
@@ -48,7 +53,10 @@ const schema = (properties: Record<string, unknown>, extra: Record<string, unkno
 })
 const failed = (error: string) => ({ status: 'failed', error })
 
-type Lease = { kind: 'person'; userId: string } | { kind: 'free'; start: Date; end: Date }
+type Lease =
+  | { kind: 'person'; userId: string }
+  | { kind: 'free'; start: Date; end: Date }
+  | { kind: 'calendar'; calendarId: string }
 
 const eventOf = (event: TeamCalendarPerson['events'][number]) => ({
   start: event.start, end: event.end, allDay: event.allDay,
@@ -109,7 +117,10 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
         })),
         // Calendars kept in Nessie: the team's, a project's, the reader's own. Each event names who it takes time from.
         calendars: shown.calendars.map((calendar) => ({
+          ref: lease({ kind: 'calendar', calendarId: calendar.id }),
           kind: calendar.kind, ...(calendar.name ? { name: calendar.name } : {}), canChange: calendar.canChange,
+          // The page is narrowed to this calendar: its row in the menu was pressed, or calendar_show named it.
+          ...(calendar.id === shown.calendarId ? { shownAlone: true } : {}),
           events: calendar.events.slice(0, MAX_EVENTS).map((event) => ({
             title: event.title, start: event.start, end: event.end, allDay: event.allDay,
             ...(event.location ? { location: event.location } : {}), away: event.away,
@@ -130,13 +141,15 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
   }, {
     name: 'calendar_show',
     description: 'Choose what the Calendar shows, as its own controls do: the day or week view, the day, the people '
-      + '(references from calendar_inspect; an empty list shows everyone) and the meeting length "Free for all" '
-      + 'looks for. Nothing is saved or sent. Inspect again afterwards.',
+      + '(references from calendar_inspect; an empty list shows everyone), one calendar kept in Nessie to narrow the '
+      + 'page to (its reference; null shows every calendar again) and the meeting length "Free for all" looks for. '
+      + 'Nothing is saved or sent. Inspect again afterwards.',
     inputSchema: schema({
       view: { type: 'string', enum: [...CALENDAR_VIEWS] },
       day: { type: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$', description: 'A local date, YYYY-MM-DD.' },
       people: { type: 'array', items: reference, maxItems: 100 },
       meetingMinutes: { type: 'integer', enum: MEETING_LENGTHS.map(Number) },
+      calendar: { type: ['string', 'null'], minLength: 1, maxLength: 80 },
     }, { minProperties: 1 }),
     annotations: annotations(false),
     execute: (args) => {
@@ -163,6 +176,11 @@ export const createTeamCalendarCapabilities = (page: TeamCalendarPageTools): Sit
         const length = MEETING_LENGTHS.find((candidate) => Number(candidate) === args.meetingMinutes)
         if (!length) return failed('calendar_meeting_length_unknown')
         change.length = length
+      }
+      if (args.calendar !== undefined) {
+        const target = args.calendar === null ? null : resolve(args.calendar)
+        if (args.calendar !== null && target?.kind !== 'calendar') return failed('current_calendar_reference_required')
+        change.calendar = target?.kind === 'calendar' ? target.calendarId : null
       }
       if (Object.keys(change).length === 0) return failed('calendar_change_required')
       release()

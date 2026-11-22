@@ -74,7 +74,7 @@
         "Jokainen päättää, mitä tiimi näkee hänen kalenteristaan: <strong>Otsikot, paikat ja vieraat</strong>, <strong>Otsikot ja paikat</strong>, <strong>Vain varattu</strong> tai <strong>Ei mitään</strong>. Kukaan ei voi muuttaa toisen valintaa, ei edes omistaja tai ylläpitäjä. Työajat ja vapaa-aika näkyvät aina."
       ],
       "steps": [
-        "Avaa <strong>Kanavat</strong> ja paina <strong>Kalenteri</strong> kohdasta <strong>Lukemattomat viestit</strong> alapuolella. Kohdassa <strong>Oma kalenteri</strong> paina <strong>Yhdistä Google Calendar</strong> tai <strong>Yhdistä Outlook</strong>, jotta myös oma aikasi näkyy.",
+        "Avaa <strong>Kanavat</strong> ja paina kohtaa <strong>Yleiskatsaus</strong> kohdassa <strong>Kalenterit</strong>. Kohdassa <strong>Oma kalenteri</strong> paina <strong>Yhdistä Google Calendar</strong> tai <strong>Yhdistä Outlook</strong>, jotta myös oma aikasi näkyy. Tilisi on sen jälkeen listattu kohdassa <strong>Kalenterit</strong>: paina sitä avataksesi oman viikkosi.",
         "Valitse <strong>Päivä</strong> tai <strong>Viikko</strong>. Paina <strong>Kaikki</strong> valitaksesi näytettävät henkilöt tai paina nimeä nähdäksesi hänen viikkonsa.",
         "Tarkista <strong>Sinun työaikasi</strong>. Ne alkavat oletuksena maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rastitus päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>.",
         "Valitse palaverin kesto, <strong>30 min</strong>, <strong>1 h</strong> tai <strong>2 h</strong>, ja paina sitten vihreää palkkia kohdassa <strong>Vapaa kaikille</strong> tai paina <strong>Sovi palaveri</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Avaa <strong>Kalenteri</strong> ja vieritä kohtaan <strong>Nessiessä pidettävät kalenterit</strong>. Kirjoita nimi kohtaan <strong>Uusi kalenteri</strong>, valitse <strong>Koko tiimi</strong> tai projekti ja paina <strong>Luo kalenteri</strong>.",
-        "Kalenteri näkyy rivinä henkilöiden yläpuolella. Lisää tapahtuma painamalla nimen vieressä olevaa plusta.",
+        "Kalenteri näkyy rivinä henkilöiden yläpuolella. Lisää tapahtuma painamalla nimen vieressä olevaa plusta. Se on myös listattu valikossa kohdassa <strong>Kalenterit</strong>: paina sitä nähdäksesi vain tämän kalenterin.",
         "Anna tapahtumalle otsikko ja aika, rastita henkilöt, joilta se vie aikaa, ja paina <strong>Tallenna tapahtuma</strong>. Rastita <strong>He ovat poissa sen takia, esimerkiksi lomalla</strong>, jolloin nämä henkilöt näkyvät poissa olevina.",
         "Muuta tai poista tapahtuma painamalla sitä. Kalenterin nimen vieressä <strong>Nimeä uudelleen</strong> antaa sille uuden nimen ja <strong>Poista</strong> poistaa sen tapahtumineen."
       ],

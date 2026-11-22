@@ -298,11 +298,13 @@ export const SURFACES: Surface[] = [
   {
     // The team's calendar: who is free. The day or week on screen, the people
     // shown and the meeting length live in the address, so a link reopens the
-    // view; `schedule` and `guest` are a doorway's request for a meeting,
-    // consumed once (docs/standards/team-calendar.md).
+    // view; `calendar` narrows it to one calendar kept in Nessie and `account`
+    // names the reader's own account the menu opened; `schedule` and `guest`
+    // are a doorway's request for a meeting, consumed once
+    // (docs/standards/team-calendar.md).
     depth: 1,
     fillsViewport: true,
-    intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length'] },
+    intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length', 'calendar', 'account'] },
     parentOf: toChannels,
     pattern: /^\/calendar$/,
     root: CHANNELS_ROOT,

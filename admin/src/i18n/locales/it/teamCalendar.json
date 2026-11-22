@@ -157,7 +157,7 @@
     },
     "steps": {
       "title": "Vedere chi è libero e pianificare una riunione",
-      "step1": "Apri <strong>Canali</strong> e premi <strong>Calendario</strong>, sotto <strong>Messaggi non letti</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo.",
+      "step1": "Apri <strong>Canali</strong> e premi <strong>Panoramica</strong>, sotto <strong>Calendari</strong>. In <strong>Il tuo calendario</strong>, premi <strong>Collega Google Calendar</strong> o <strong>Collega Outlook</strong> per mostrare anche il tuo tempo. Il tuo account compare poi sotto <strong>Calendari</strong>: premilo per aprire la tua settimana.",
       "step2": "Scegli <strong>Giorno</strong> o <strong>Settimana</strong>. Premi <strong>Tutti</strong> per scegliere le persone da mostrare, oppure premi un nome per vedere la settimana di quella persona.",
       "step3": "Controlla <strong>Il tuo orario di lavoro</strong>. All’inizio è dal lunedì al venerdì, dalle 9:00 alle 17:00: cambia gli orari, oppure togli la spunta da un giorno in cui non lavori. Aggiungi le ferie in <strong>Assenze</strong>.",
       "step4": "Scegli la durata della riunione, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, poi premi un blocco verde in <strong>Liberi tutti</strong> oppure premi <strong>Pianifica una riunione</strong>.",
@@ -176,7 +176,7 @@
       "body1": "Alcune cose non sono nel calendario Google o Outlook di nessuno: chiusure aziendali, turni di reperibilità, una sala riunioni, un lancio. Tienile in un calendario in Nessie. Un <strong>Calendario del team</strong> è per tutto il team, un <strong>Calendario di progetto</strong> per le persone di un progetto.",
       "body2": "Un evento occupa il tempo solo delle persone che nomina. Spunta <strong>Tutto il team</strong> per una chiusura aziendale, oppure nessuno per una data che è solo un promemoria. Non viene inviato nulla a nessuno.",
       "step1": "In <strong>Calendario</strong>, scorri fino a <strong>Calendari tenuti in Nessie</strong>. Scrivi un nome sotto <strong>Nuovo calendario</strong>, scegli <strong>Tutto il team</strong> o un progetto e premi <strong>Crea calendario</strong>.",
-      "step2": "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento.",
+      "step2": "Il calendario compare come riga sopra le persone. Premi il più accanto al suo nome per aggiungere un evento. Compare anche nel menu, sotto <strong>Calendari</strong>: premilo lì per vedere solo quel calendario.",
       "step3": "Dai all’evento un titolo e un orario, spunta le persone a cui occupa il tempo e premi <strong>Salva evento</strong>. Spunta <strong>In quel periodo sono assenti, per esempio per una festività</strong> per mostrare quelle persone come assenti.",
       "step4": "Premi un evento per modificarlo o rimuoverlo. Accanto al nome di un calendario, <strong>Rinomina</strong> gli dà un nuovo nome e <strong>Rimuovi</strong> lo rimuove con i suoi eventi.",
       "after": "Nessun calendario Google o Outlook? Premi <strong>Tieni il tuo calendario in Nessie</strong>. Il team vede quando sei occupato, per quanto scegli tu, e vieni contato in <strong>Liberi tutti</strong>."
@@ -231,6 +231,11 @@
       "everyoneNamed": "Tutto il team",
       "to": "Con",
       "addPerson": "Aggiungi una persona"
+    },
+    "showAll": "Mostra tutti i calendari",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
     }
   },
   "card": {

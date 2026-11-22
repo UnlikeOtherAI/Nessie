@@ -9,6 +9,7 @@ import { NATIVE_LIST_SURFACE_EVENT } from '../../lib/native-chrome-theme';
 import { isReactNativeWebView } from '../../lib/native-shell';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
 import { useAuthSession } from '../../providers/AuthSessionProvider';
+import { useCalendarDirectory } from '../../facades/team-calendar/nessie-calendars';
 import { usePresenceLookup } from '../../providers/PresenceProvider';
 import { agentOfRoom, buildChannelsMenuModel } from './channels-menu/buildChannelsMenuModel';
 import { useChannelsMenuExpansion } from './channels-menu/useChannelsMenuExpansion';
@@ -33,7 +34,7 @@ type SidebarNavProps = {
   dmCollapsed: boolean;
   onNavigateAgent: (agentId: string) => void;
   onNavigateChannel: (channelId: string) => void;
-  onNavigateCalendar: () => void;
+  onNavigateCalendar: (search?: string) => void;
   onNavigateThreads: () => void;
   onNavigateUnreadMessages: () => void;
   onNavigateDm: (userId: string) => void;
@@ -84,8 +85,8 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { t: agents } = useTranslation('agents');
   const { t: common } = useTranslation('common');
   const { t: conversations } = useTranslation('agentConversations');
-  const { pathname } = useLocation();
-  const { token } = useAuthSession();
+  const { pathname, search } = useLocation();
+  const { me, token } = useAuthSession();
   const navigationStyle = useNavigationStyle();
   const navigation = usePhoneNavigation();
   const getPresence = usePresenceLookup();
@@ -135,8 +136,18 @@ export const SidebarNav = (props: SidebarNavProps) => {
     sidebarProjectsLoaded,
   });
 
+  // The reader's Calendars: their own accounts and the calendars kept in Nessie they may read.
+  const calendarDirectory = useCalendarDirectory(me?.context.teamId ?? null);
+  const calendars = useMemo(() => ({
+    accounts: calendarDirectory.data?.accounts ?? [],
+    calendars: calendarDirectory.data?.calendars ?? [],
+    readerId: me?.user.id ?? null,
+    search,
+  }), [calendarDirectory.data, me?.user.id, search]);
+
   const model = buildChannelsMenuModel({
     ...shown,
+    calendars,
     openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
     collapsedProjectIds,
     getPresence,

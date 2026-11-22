@@ -2,7 +2,7 @@
 
 Authoritative standard for calendar visibility, working hours, time off, the
 team's week and a meeting for a group. A work team draws the week as
-**Calendar**, in the Channels sidebar; a family draws it as its Calendar. It
+**Calendar**, under Calendars in the Channels sidebar; a family draws it as its Calendar. It
 is a capability of every team
 ([family build contract](../plans/2026-11-17-family-teams/build.md)).
 
@@ -152,7 +152,7 @@ Disclosure: this read is the exception named in
 The work team's page (`/calendar`, `TeamCalendarPage`,
 `admin/src/components/features/team-calendar/`): who is free, one row per
 person with time across. It is a page of the Channels section, listed in its
-sidebar beside Threads and Unread messages, for two reasons:
+sidebar as Overview under Calendars, for two reasons:
 
 - **Not a rail section.** The native apps accept only the section ids they
   know, so a new rail section would need a native release.
@@ -162,8 +162,8 @@ sidebar beside Threads and Unread messages, for two reasons:
 
 - **Day and week.** A day shows its hours (07:00 to 20:00, widened to the hour
   by any event outside them); a week shows seven days, each at the same
-  hours. `view`, `day`, `people` and `length` live in the address, so a link
-  reopens the same view. A name opens that person's week.
+  hours. `view`, `day`, `people`, `length` and `calendar` live in the
+  address, so a link reopens the same view. A name opens that person's week.
 - **What a lane draws** (`availability.ts`, pure and unit-tested): a busy
   block in the person's colour, titled where its owner shows what it is; time
   marked free, outlined; away and time outside working hours, hatched; and for
@@ -186,7 +186,20 @@ sidebar beside Threads and Unread messages, for two reasons:
 - **One implementation.** Days and colours (`days.ts`), the reader's own
   calendar steps (`useOwnCalendar`) and the sharing choice are shared with the
   family's Calendar, which keeps its own seven-column frame.
-- **Doorways.** The Channels sidebar › Calendar; Settings › Connected accounts
+- **The menu's Calendars section** (`calendarsGroup` in
+  `buildChannelsMenuModel.tsx`): **Overview** opens the page; below it are the
+  reader's own provider accounts and each calendar kept in Nessie they may
+  read, from one read (`GET /api/calendars`, `useCalendarDirectory`). Nobody
+  else's account is ever listed. An account's row opens the reader's own week
+  (`?account=<id>&view=week&people=<reader>`): a person has one calendar
+  account the week reads, so their own week is that account's calendar, and an
+  account that needs the calendar allowed or a new sign-in says so under Your
+  calendar there. A calendar's row narrows the page to it, a week at a time
+  (`?calendar=<id>&view=week`): its own lane, the people its events on screen
+  name, and no Free for all, which is the overview's question. The line above
+  the grid names what the page is narrowed to and has Show all calendars. The
+  section folds like Projects and Channels, remembered on the device.
+- **Doorways.** The Channels sidebar › Calendars › Overview; Settings › Connected accounts
   › Email › "Open the team's calendar"; and any address
   `/calendar?schedule=1&guest=<address>`, which opens Schedule a meeting once
   with that guest.
@@ -303,12 +316,13 @@ functions.
   page tools (`team-calendar-site-agent.ts`, through
   `useSiteAgentCapabilities`): `calendar_inspect` reads what the grid draws
   (the view, each row as far as its person shows the team, working hours, time
-  off, linked meetings, and the times in Free for all); `calendar_show`
-  chooses the view, the day, the people and the meeting length in one change
-  of the address; `calendar_open_free_time` opens the meeting dialog on a free
-  time, as pressing its green block does. People and times are named by
-  references an inspection mints, never by user id, and a reference ends when
-  the page shows something else. The tools send nothing: the meeting is
+  off, linked meetings, the calendars kept in Nessie, and the times in Free for
+  all); `calendar_show` chooses the view, the day, the people, the meeting
+  length and the one calendar the page is narrowed to (or all of them again)
+  in one change of the address; `calendar_open_free_time` opens the meeting
+  dialog on a free time, as pressing its green block does. People, calendars
+  and times are named by references an inspection mints, never by an id, and
+  a reference ends when the page shows something else. The tools send nothing: the meeting is
   created by the dialog's own button, and working hours, time off and sharing
   are ordinary form controls the generic page tools already operate.
 - **Through the server (MCP).** A paired program holds `calendar_read` and

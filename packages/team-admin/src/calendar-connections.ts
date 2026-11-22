@@ -143,6 +143,35 @@ export class MicrosoftCalendarConnectionError extends CommsCredentialCoordinator
   }
 }
 
+/**
+ * The person's own calendar accounts in this team, as the Calendars list names
+ * them: which account, and whether its calendar can be read, needs the
+ * calendar allowed, or needs signing in again. No provider is asked.
+ */
+export const listUserCalendarAccounts = async (
+  prisma: Pick<PrismaClient, 'commsConnection'>,
+  input: { organizationId: string; teamId: string; userId: string },
+): Promise<{ id: string; provider: CalendarProvider; account: string
+  state: 'connected' | 'needs_permission' | 'needs_reauthorization' }[]> => {
+  const rows = await prisma.commsConnection.findMany({
+    where: {
+      organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId,
+      provider: { in: [...CALENDAR_PROVIDERS] }, status: { not: 'disconnected' },
+    },
+    orderBy: { createdAt: 'asc' },
+    select: {
+      id: true, provider: true, status: true, externalUserId: true, grantedScopes: true, disabledCapabilities: true,
+    },
+  })
+  return rows.map((row) => ({
+    id: row.id,
+    provider: row.provider as CalendarProvider,
+    account: row.externalUserId,
+    state: row.status === 'needs_reauthorization' ? 'needs_reauthorization'
+      : calendarCapabilityUsable(row, 'calendar.read') ? 'connected' : 'needs_permission',
+  }))
+}
+
 export type CalendarCredential = ConnectorConnectionContext & { provider: CalendarProvider }
 
 /** Select, then open only that account's credential, refreshing it through the one coordinator. */

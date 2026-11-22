@@ -8,7 +8,7 @@ this plan keeps the reasoning and what is left.
 
 | Plan | Built |
 | --- | --- |
-| A rail section named Calendar | **Calendar** in the Channels sidebar, `/calendar`, beside Threads and Unread messages. Not a rail section: the native apps accept only the section ids they know, so a new one needs a native release. Not in Clients: every `/comms` address sits behind the Clients introduction until a team starts Clients, and the calendar is for every team. |
+| A rail section named Calendar | A **Calendars** section in the Channels sidebar: **Overview** is the page (`/calendar`), and below it are the reader's own accounts and each calendar kept in Nessie they may read, each of which narrows the page. Not a rail section: the native apps accept only the section ids they know, so a new one needs a native release. Not in Clients: every `/comms` address sits behind the Clients introduction until a team starts Clients, and the calendar is for every team. |
 | Time off in a table of its own | A personal setting, `person.timeOff`, beside `person.workingHours`: no migration, no new routes, and the same rules as the person's other settings. |
 | A new agent tool, `calendar_find_time` | `calendar_events_list` with `scope: "team"` takes `people` and `freeMinutes`. No new tool to grant. |
 | A project in the people filter | Not built. The filter is by person. |

@@ -154,7 +154,7 @@
     },
     "steps": {
       "title": "Sehen, wer Zeit hat, und einen Termin planen",
-      "step1": "Öffnen Sie <strong>Kanäle</strong> und drücken Sie <strong>Kalender</strong>, unter <strong>Ungelesene Nachrichten</strong>. Drücken Sie unter <strong>Ihr Kalender</strong> auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>, damit auch Ihre Zeit erscheint.",
+      "step1": "Öffnen Sie <strong>Kanäle</strong> und drücken Sie unter <strong>Kalender</strong> auf <strong>Übersicht</strong>. Drücken Sie unter <strong>Ihr Kalender</strong> auf <strong>Google Kalender verbinden</strong> oder <strong>Outlook verbinden</strong>, damit auch Ihre Zeit erscheint. Ihr Konto steht danach unter <strong>Kalender</strong>: Drücken Sie darauf, um Ihre eigene Woche zu öffnen.",
       "step2": "Wählen Sie <strong>Tag</strong> oder <strong>Woche</strong>. Mit <strong>Alle</strong> wählen Sie die angezeigten Personen aus; ein Klick auf einen Namen zeigt die Woche dieser Person.",
       "step3": "Prüfen Sie <strong>Ihre Arbeitszeiten</strong>. Sie beginnen mit Montag bis Freitag, 09:00 bis 17:00 Uhr: Ändern Sie die Zeiten oder entfernen Sie das Häkchen bei einem Tag, an dem Sie nicht arbeiten. Urlaub tragen Sie unter <strong>Abwesenheit</strong> ein.",
       "step4": "Wählen Sie die Dauer des Termins, <strong>30 Min.</strong>, <strong>1 Std.</strong> oder <strong>2 Std.</strong>, und drücken Sie dann auf einen grünen Block in <strong>Alle frei</strong> oder auf <strong>Termin planen</strong>.",
@@ -173,7 +173,7 @@
       "body1": "Manches steht in keinem Google- oder Outlook-Kalender: Betriebsferien, ein Bereitschaftsplan, ein Besprechungsraum, ein Start. Führen Sie es in einem Kalender in Nessie. Ein <strong>Teamkalender</strong> ist für alle im Team, ein <strong>Projektkalender</strong> für die Personen eines Projekts.",
       "body2": "Ein Termin beansprucht nur die Zeit der Personen, die er nennt. Haken Sie für Betriebsferien <strong>Alle im Team</strong> an, oder niemanden, wenn das Datum nur eine Erinnerung ist. Es wird nichts verschickt.",
       "step1": "Scrollen Sie auf <strong>Kalender</strong> zu <strong>In Nessie geführte Kalender</strong>. Geben Sie unter <strong>Neuer Kalender</strong> einen Namen ein, wählen Sie <strong>Das ganze Team</strong> oder ein Projekt und drücken Sie <strong>Kalender erstellen</strong>.",
-      "step2": "Der Kalender erscheint als Zeile über den Personen. Mit dem Plus neben seinem Namen fügen Sie einen Termin hinzu.",
+      "step2": "Der Kalender erscheint als Zeile über den Personen. Mit dem Plus neben seinem Namen fügen Sie einen Termin hinzu. Er steht auch im Menü unter <strong>Kalender</strong>: Drücken Sie dort darauf, um nur diesen Kalender zu sehen.",
       "step3": "Geben Sie dem Termin einen Titel und eine Zeit, haken Sie die Personen an, deren Zeit er beansprucht, und drücken Sie <strong>Termin speichern</strong>. Mit <strong>Sie sind in dieser Zeit abwesend, etwa an einem Feiertag</strong> werden diese Personen als abwesend angezeigt.",
       "step4": "Drücken Sie auf einen Termin, um ihn zu ändern oder zu entfernen. Neben dem Namen eines Kalenders gibt <strong>Umbenennen</strong> ihm einen neuen Namen, und <strong>Entfernen</strong> entfernt ihn samt seinen Terminen.",
       "after": "Kein Google- oder Outlook-Kalender? Drücken Sie <strong>Ihren Kalender in Nessie führen</strong>. Ihr Team sieht dann, wann Sie beschäftigt sind, soweit Sie es wählen, und Sie zählen bei <strong>Alle frei</strong> mit."
@@ -228,6 +228,11 @@
       "everyoneNamed": "Alle im Team",
       "to": "Mit",
       "addPerson": "Person hinzufügen"
+    },
+    "showAll": "Alle Kalender anzeigen",
+    "provider": {
+      "google": "Google Calendar",
+      "microsoft": "Outlook"
     }
   },
   "card": {

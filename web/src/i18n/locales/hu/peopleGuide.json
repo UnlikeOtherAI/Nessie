@@ -74,7 +74,7 @@
         "Mindenki maga választja ki, mit lát a csapat a saját naptárából: <strong>Címek, helyek és vendégek</strong>, <strong>Címek és helyek</strong>, <strong>Csak foglalt</strong> vagy <strong>Semmi</strong>. Ezt a választást senki nem módosíthatja más helyett, még a tulajdonos vagy az adminisztrátor sem. A munkaidő és a szabadság mindig látszik."
       ],
       "steps": [
-        "Nyissa meg a <strong>Csatornák</strong> menüt, és nyomja meg a <strong>Naptár</strong> pontot, az <strong>Olvasatlan üzenetek</strong> alatt. A <strong>Saját naptár</strong> alatt nyomja meg a <strong>Google Calendar csatlakoztatása</strong> vagy az <strong>Outlook csatlakoztatása</strong> gombot, hogy a saját ideje is megjelenjen.",
+        "Nyissa meg a <strong>Csatornák</strong> menüt, és a <strong>Naptárak</strong> alatt nyomja meg az <strong>Áttekintés</strong> pontot. A <strong>Saját naptár</strong> alatt nyomja meg a <strong>Google Calendar csatlakoztatása</strong> vagy az <strong>Outlook csatlakoztatása</strong> gombot, hogy a saját ideje is megjelenjen. A fiókja ezután a <strong>Naptárak</strong> alatt szerepel: nyomja meg, hogy megnyissa a saját heti nézetét.",
         "Válassza a <strong>Nap</strong> vagy a <strong>Hét</strong> nézetet. Nyomja meg a <strong>Mindenki</strong> gombot a megjelenítendő személyek kiválasztásához, vagy nyomjon egy nevet, ha csak annak a személynek a heti beosztását szeretné látni.",
         "Ellenőrizze az <strong>Az Ön munkaideje</strong> részt. Alapértelmezés szerint hétfőtől péntekig, 09:00-tól 17:00-ig tart: módosíthatja az időpontokat, vagy kiveheti a pipát azokról a napokról, amikor nem dolgozik. Szabadságot a <strong>Szabadság</strong> alatt adhat hozzá.",
         "Válassza ki, mennyi ideig tartson a megbeszélés: <strong>30 perc</strong>, <strong>1 óra</strong> vagy <strong>2 óra</strong>, majd nyomjon egy zöld blokkra a <strong>Mindenki szabad</strong> sorban, vagy nyomja meg a <strong>Megbeszélés ütemezése</strong> gombot.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "A <strong>Naptár</strong> oldalon görgessen a <strong>Nessie-ben vezetett naptárak</strong> részhez. Írjon be nevet az <strong>Új naptár</strong> alá, válassza az <strong>Az egész csapat</strong> lehetőséget vagy egy projektet, majd nyomja meg a <strong>Naptár létrehozása</strong> gombot.",
-        "A naptár sorként jelenik meg az emberek fölött. A neve melletti plusz jelre nyomva adhat hozzá eseményt.",
+        "A naptár sorként jelenik meg az emberek fölött. A neve melletti plusz jelre nyomva adhat hozzá eseményt. A menüben a <strong>Naptárak</strong> alatt is szerepel: nyomja meg ott, hogy csak ezt a naptárat lássa.",
         "Adjon eseménynek címet és időpontot, pipálja be azokat a személyeket, akiknek az idejét elveszi, majd nyomja meg az <strong>Esemény mentése</strong> gombot. Pipálja be a <strong>Távol vannak, például szabadság miatt</strong> opciót, hogy ezek a személyek távollévőként jelenjenek meg.",
         "Egy eseményre nyomva módosíthatja vagy törölheti. A naptár neve melletti <strong>Átnevezés</strong> új nevet ad neki, a <strong>Törlés</strong> pedig eltávolítja az eseményeivel együtt."
       ],

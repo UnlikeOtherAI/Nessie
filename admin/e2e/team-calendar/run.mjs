@@ -58,8 +58,9 @@ const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
 
 // The next working day after today, in the browser's zone: every free stretch on it is still ahead.
 const workingDay = (() => {
-  const day = new Date()
-  day.setHours(0, 0, 0, 0)
+  // Today as the browser's zone has it: this machine's own clock may still be on the day before.
+  const [year, month, date] = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date()).split('-').map(Number)
+  const day = new Date(year, month - 1, date)
   do { day.setDate(day.getDate() + 1) } while (day.getDay() === 0 || day.getDay() === 6)
   return day
 })()
@@ -622,11 +623,29 @@ try {
   {
     const doorway = await open({ width: 1280 })
     await goto(doorway.page, '/threads')
-    await doorway.page.getByRole('link', { name: sidebar.calendar, exact: true })
-      .or(doorway.page.getByRole('button', { name: sidebar.calendar, exact: true })).first().click()
+    const calendarsMenu = doorway.page.locator('#sidebar-nav-calendars')
+    await calendarsMenu.getByRole('button', { name: sidebar.calendarOverview, exact: true }).click()
     await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
     await doorway.page.getByRole('heading', { level: 1, name: en.title }).waitFor()
-    check('the Channels sidebar opens Calendar, beside Threads and Unread messages')
+    assert.equal(await calendarsMenu.getByRole('button', { name: sidebar.calendarOverview, exact: true })
+      .getAttribute('aria-current'), 'page')
+    // The reader's own account is listed below it, and opens their own week.
+    const ownAccount = calendarsMenu.getByRole('button', { name: `owner@${SUFFIX}`, exact: true })
+    await ownAccount.click()
+    await doorway.page.locator('.tcal-grid[data-view="week"]').waitFor()
+    await doorway.page.locator('.tcal-focus').getByText(`owner@${SUFFIX}`).waitFor()
+    assert.equal(await doorway.page.locator('.tcal-row[data-self]').count(), 1)
+    assert.equal(await doorway.page.locator('.tcal-row[data-state]').count(), 1, 'their own row alone')
+    assert.equal(await ownAccount.getAttribute('aria-current'), 'page')
+    assert.equal(await calendarsMenu.getByRole('button', { name: sidebar.calendarOverview, exact: true })
+      .getAttribute('aria-current'), null, 'one row is current at a time')
+    await doorway.page.mouse.move(700, 600)
+    await doorway.page.waitForTimeout(400)
+    await shot(doorway.page, '1280-menu-account')
+    await doorway.page.locator('.tcal-focus').getByRole('button', { name: en.nessie.showAll }).click()
+    await doorway.page.waitForURL(`${ADMIN_URL}/calendar`)
+    await doorway.page.locator('.tcal-grid[data-view="day"]').waitFor()
+    check('the Channels sidebar has Calendars: Overview opens the page, and an own account opens the reader\'s week')
 
     await goto(doorway.page, '/settings/accounts?tab=mail')
     const panel = doorway.page.locator('section[aria-labelledby="calendar-sharing-title"]')
@@ -709,6 +728,28 @@ try {
     await page.waitForTimeout(300)
     await shot(page, '1280-nessie-calendars')
     check('1280 px: a team calendar is created and its event takes time from the people it names')
+
+    // The menu lists the new calendar under Calendars; its row narrows the page to it, a week at a time.
+    const journeyCalendar = await prisma.nessieCalendar.findFirst({ where: { teamId, name: 'Journey holidays' } })
+    const menuRow = page.locator('#sidebar-nav-calendars').getByRole('button', { name: 'Journey holidays', exact: true })
+    await menuRow.click()
+    await page.waitForURL(`${ADMIN_URL}/calendar?calendar=${journeyCalendar.id}&view=week`)
+    await page.locator('.tcal-focus').getByText('Journey holidays').waitFor()
+    assert.equal(await menuRow.getAttribute('aria-current'), 'page')
+    // On the day of its event: its own lane, the two people the event names, and no "Free for all".
+    await goto(page, `/calendar?day=${dayKey}&calendar=${journeyCalendar.id}`)
+    await page.locator('.tcal-focus').getByText('Journey holidays').waitFor()
+    await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).waitFor()
+    assert.equal(await page.locator('.tcal-calendar-row').count(), 1)
+    assert.deepEqual((await page.locator('.tcal-row[data-state] .tcal-who-name').allTextContents()).sort(), ['Eva', 'Jana'])
+    assert.equal(await page.locator('.tcal-free-row').count(), 0)
+    await page.waitForTimeout(300)
+    await shot(page, '1280-menu-calendar')
+    await page.locator('.tcal-focus').getByRole('button', { name: en.nessie.showAll }).click()
+    await page.locator('.tcal-free-row').waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('calendar'), null)
+    assert.equal(await page.locator('.tcal-row[data-state]').count(), 7)
+    check('1280 px: the menu lists the calendar, and its row shows that calendar alone until Show all calendars')
 
     // Its block shows its card on hover and its details on press; Edit is in the details.
     await lane.locator('.tcal-calendar-event', { hasText: 'Offsite' }).hover()

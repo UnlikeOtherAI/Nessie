@@ -74,7 +74,7 @@
         "Çdo person zgjedh çfarë sheh ekipi nga kalendari i tij: <strong>Titujt, vendet dhe të ftuarit</strong>, <strong>Titujt dhe vendet</strong>, <strong>Vetëm të zënë</strong> ose <strong>Asgjë</strong>. Askush nuk mund ta ndryshojë këtë zgjedhje për dikë tjetër, as një pronar apo administrator. Orari i punës dhe mungesat shfaqen gjithmonë."
       ],
       "steps": [
-        "Hapni <strong>Kanalet</strong> dhe shtypni <strong>Kalendari</strong>, nën <strong>Mesazhet e palexuara</strong>. Te <strong>Kalendari yt</strong>, shtypni <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>, që edhe koha juaj të shfaqet.",
+        "Hapni <strong>Kanalet</strong> dhe shtypni <strong>Përmbledhje</strong> nën <strong>Kalendarë</strong>. Te <strong>Kalendari yt</strong>, shtypni <strong>Lidh Google Calendar</strong> ose <strong>Lidh Outlook</strong>, që edhe koha juaj të shfaqet. Llogaria juaj listohet më pas nën <strong>Kalendarë</strong>: shtypeni për të hapur javën tuaj.",
         "Zgjidhni <strong>Dita</strong> ose <strong>Java</strong>. Shtypni <strong>Të gjithë</strong> për të zgjedhur personat që do të shfaqen, ose shtypni një emër për të parë javën e atij personi.",
         "Kontrolloni <strong>Orari yt i punës</strong>. Fillon nga e hëna deri të premten, nga 09:00 deri në 17:00: ndryshoni orët, ose hiqni shenjën te një ditë që nuk punoni. Shtoni pushimet te <strong>Mungesa</strong>.",
         "Zgjidhni sa zgjat takimi, <strong>30 min</strong>, <strong>1 orë</strong> ose <strong>2 orë</strong>, pastaj shtypni një bllok jeshil te <strong>I lirë për të gjithë</strong> ose shtypni <strong>Planifiko një takim</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Te <strong>Kalendari</strong>, lëviz te <strong>Kalendarët e mbajtur në Nessie</strong>. Shkruaj një emër nën <strong>Kalendar i ri</strong>, zgjidh <strong>I gjithë ekipi</strong> ose një projekt, dhe shtyp <strong>Krijo kalendarin</strong>.",
-        "Kalendari shfaqet si një rresht mbi personat. Shtyp shenjën + pranë emrit të tij për të shtuar një ngjarje.",
+        "Kalendari shfaqet si një rresht mbi personat. Shtyp shenjën + pranë emrit të tij për të shtuar një ngjarje. Ai listohet gjithashtu nën <strong>Kalendarë</strong> në menu: shtypeni atje për të parë vetëm atë kalendar.",
         "Jepi ngjarjes një titull dhe një kohë, vendos shenjën te personat që zë kohë, dhe shtyp <strong>Ruaj ngjarjen</strong>. Vendos shenjën te <strong>Janë larg për të, si një pushim</strong> për t’i shfaqur ata personat si larg.",
         "Shtyp një ngjarje për ta ndryshuar ose hequr. Pranë emrit të një kalendari, <strong>Riemëro</strong> i jep një emër të ri dhe <strong>Hiq</strong> e heq bashkë me ngjarjet e tij."
       ],

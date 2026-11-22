@@ -74,7 +74,7 @@
         "Varje person väljer vad teamet ser av sin kalender: <strong>Titlar, platser och gäster</strong>, <strong>Titlar och platser</strong>, <strong>Endast upptagen</strong> eller <strong>Ingenting</strong>. Ingen kan ändra det valet åt någon annan, inte ens en ägare eller administratör. Arbetstider och ledighet visas alltid."
       ],
       "steps": [
-        "Öppna <strong>Kanaler</strong> och tryck på <strong>Kalender</strong>, under <strong>Olästa meddelanden</strong>. Under <strong>Din kalender</strong> trycker du på <strong>Anslut Google Calendar</strong> eller <strong>Anslut Outlook</strong> så att även din egen tid visas.",
+        "Öppna <strong>Kanaler</strong> och tryck på <strong>Översikt</strong> under <strong>Kalendrar</strong>. Under <strong>Din kalender</strong> trycker du på <strong>Anslut Google Calendar</strong> eller <strong>Anslut Outlook</strong> så att även din egen tid visas. Ditt konto visas sedan under <strong>Kalendrar</strong>: tryck på det för att öppna din egen vecka.",
         "Välj <strong>Dag</strong> eller <strong>Vecka</strong>. Tryck på <strong>Alla</strong> för att välja vilka personer som ska visas, eller tryck på ett namn för att se den personens vecka.",
         "Kontrollera <strong>Dina arbetstider</strong>. De börjar som måndag till fredag, 09:00 till 17:00: ändra tiderna, eller avmarkera en dag du inte arbetar. Lägg till semester under <strong>Ledighet</strong>.",
         "Välj hur långt mötet ska vara, <strong>30 min</strong>, <strong>1 h</strong> eller <strong>2 h</strong>, och tryck sedan på ett grönt block i <strong>Ledig för alla</strong> eller tryck på <strong>Boka ett möte</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Bläddra ner till <strong>Kalendrar i Nessie</strong> på <strong>Kalender</strong>. Skriv ett namn under <strong>Ny kalender</strong>, välj <strong>Hela teamet</strong> eller ett projekt och tryck på <strong>Skapa kalender</strong>.",
-        "Kalendern visas som en rad ovanför personerna. Tryck på plusset bredvid dess namn för att lägga till en händelse.",
+        "Kalendern visas som en rad ovanför personerna. Tryck på plusset bredvid dess namn för att lägga till en händelse. Den finns också under <strong>Kalendrar</strong> i menyn: tryck på den där för att se just den kalendern.",
         "Ge händelsen en titel och en tid, markera de personer den tar tid från och tryck på <strong>Spara händelse</strong>. Markera <strong>De är borta under den, till exempel en semester</strong> för att visa dem som borta.",
         "Tryck på en händelse för att ändra eller ta bort den. Bredvid en kalenders namn ger <strong>Byt namn</strong> den ett nytt namn, och <strong>Ta bort</strong> tar bort den tillsammans med dess händelser."
       ],

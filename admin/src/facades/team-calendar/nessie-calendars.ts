@@ -1,5 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query'
-import type { NessieCalendarCreate, NessieCalendarEvent, NessieEventWrite } from '@nessie/schemas'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { NessieCalendarCreate, NessieCalendarEvent, NessieCalendarList, NessieEventWrite } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
@@ -11,6 +11,22 @@ import { teamCalendarKeys } from './keys'
  * calendars and their events are read with the team's week, so every change
  * here reads the week again.
  */
+/**
+ * The reader's Calendars list (`GET /api/calendars`): their own provider
+ * accounts in the selected team and the calendars kept in Nessie they may
+ * read. The menu's Calendars section lists it; it is read again whenever a
+ * calendar is created, renamed or removed.
+ */
+export const useCalendarDirectory = (teamId: string | null) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: Boolean(teamId),
+    queryKey: teamCalendarKeys.directory(teamId),
+    queryFn: () => apiClient.get<NessieCalendarList>('/api/calendars'),
+    staleTime: 60_000,
+  })
+}
+
 export const useNessieCalendarActions = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()

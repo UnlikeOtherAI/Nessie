@@ -57,12 +57,12 @@ const EVENT_WORDS = 'Give a title, a start and a later end; attendees are user i
 export const nessieCalendarTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_calendar_list', title: 'List calendars kept in Nessie', effect: 'read', inputSchema: {},
-    description: 'List the calendars kept in Nessie that the granting person may read in the selected team: the '
-      + 'team’s (every member reads and changes them), a project’s (people who can open the project) and their '
-      + 'own. `canChange` says whether they may add events. Events come with nessie_calendar_get.',
-    run: (context) => withCalendars(context, 'calendar_read', async (calendars) => {
-      const outcome = await calendars.list(context.actorContext)
-      return outcome.ok ? { ok: true, value: { calendars: outcome.value } } : outcome
+    description: 'List the granting person’s calendars in the selected team: `calendars` kept in Nessie (the '
+      + 'team’s, which every member reads and changes; a project’s, for people who can open the project; their '
+      + 'own) and `accounts`, their own Google or Outlook accounts and whether each calendar can be read. '
+      + '`canChange` says whether they may add events. Events come with nessie_calendar_get.',
+    run: (context) => withCalendars(context, 'calendar_read', (calendars) => {
+      return calendars.list(context.actorContext)
     }),
   },
   {

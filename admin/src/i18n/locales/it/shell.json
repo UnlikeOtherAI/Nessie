@@ -105,7 +105,9 @@
   "sidebar": {
     "threads": "Conversazioni",
     "unreadMessages": "Messaggi non letti",
-    "calendar": "Calendario",
+    "calendars": "Calendari",
+    "calendarOverview": "Panoramica",
+    "calendarOwn": "Il tuo calendario",
     "unreadCount": "Non letti ({{count}})",
     "createChannel": "Crea canale",
     "sharedChannels": "Canali condivisi",

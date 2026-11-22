@@ -74,7 +74,7 @@
         "Hver person vælger, hvad teamet ser af deres kalender: <strong>Titler, steder og gæster</strong>, <strong>Titler og steder</strong>, <strong>Kun optaget</strong> eller <strong>Intet</strong>. Ingen kan ændre det valg for en anden, heller ikke en ejer eller administrator. Arbejdstider og fravær vises altid."
       ],
       "steps": [
-        "Åbn <strong>Kanaler</strong> og tryk på <strong>Kalender</strong>, under <strong>Ulæste beskeder</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Forbind Google Calendar</strong> eller <strong>Forbind Outlook</strong>, så din egen tid også vises.",
+        "Åbn <strong>Kanaler</strong> og tryk på <strong>Oversigt</strong> under <strong>Kalendere</strong>. Under <strong>Din kalender</strong> trykker du på <strong>Forbind Google Calendar</strong> eller <strong>Forbind Outlook</strong>, så din egen tid også vises. Din konto vises så under <strong>Kalendere</strong>: tryk på den for at åbne din egen uge.",
         "Vælg <strong>Dag</strong> eller <strong>Uge</strong>. Tryk på <strong>Alle</strong> for at vælge de personer, der skal vises, eller tryk på et navn for at se den persons uge.",
         "Tjek <strong>Dine arbejdstider</strong>. De starter som mandag til fredag, kl. 09.00 til 17.00: ændr tidspunkterne, eller fjern markeringen ved en dag, du ikke arbejder. Tilføj ferie under <strong>Fravær</strong>.",
         "Vælg hvor lang mødet er, <strong>30 min</strong>, <strong>1 t</strong> eller <strong>2 t</strong>, og tryk derefter på en grøn blok i <strong>Ledig for alle</strong> eller tryk på <strong>Planlæg et møde</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Åbn <strong>Kalender</strong>, og rul ned til <strong>Kalendere i Nessie</strong>. Skriv et navn under <strong>Ny kalender</strong>, vælg <strong>Hele teamet</strong> eller et projekt, og tryk på <strong>Opret kalender</strong>.",
-        "Kalenderen vises som en række over personerne. Tryk på plustegnet ved siden af dens navn for at tilføje en begivenhed.",
+        "Kalenderen vises som en række over personerne. Tryk på plustegnet ved siden af dens navn for at tilføje en begivenhed. Den står også under <strong>Kalendere</strong> i menuen: tryk på den dér for kun at se den kalender.",
         "Giv begivenheden en titel og et tidspunkt, sæt kryds ved de personer, den optager tid hos, og tryk på <strong>Gem begivenhed</strong>. Sæt kryds ved <strong>De er væk i den, f.eks. en ferie</strong> for at vise disse personer som væk.",
         "Tryk på en begivenhed for at ændre eller fjerne den. Ved siden af en kalenders navn giver <strong>Omdøb</strong> den et nyt navn, og <strong>Fjern</strong> fjerner den sammen med dens begivenheder."
       ],

@@ -74,7 +74,7 @@
         "Cada persona elige qué ve el equipo de su calendario: <strong>Títulos, lugares e invitados</strong>, <strong>Títulos y lugares</strong>, <strong>Solo ocupado</strong> o <strong>Nada</strong>. Nadie puede cambiar esa elección por otra persona, ni siquiera un propietario o un administrador. El horario de trabajo y las ausencias se muestran siempre."
       ],
       "steps": [
-        "Abre <strong>Canales</strong> y pulsa <strong>Calendario</strong>, debajo de <strong>Mensajes sin leer</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo.",
+        "Abre <strong>Canales</strong> y pulsa <strong>Resumen</strong>, en <strong>Calendarios</strong>. En <strong>Tu calendario</strong>, pulsa <strong>Conectar Google Calendar</strong> o <strong>Conectar Outlook</strong> para que también se muestre tu tiempo. Tu cuenta aparece después en <strong>Calendarios</strong>: púlsala para abrir tu propia semana.",
         "Elige <strong>Día</strong> o <strong>Semana</strong>. Pulsa <strong>Todos</strong> para elegir a quién mostrar, o pulsa un nombre para ver la semana de esa persona.",
         "Revisa <strong>Tu horario de trabajo</strong>. Empieza de lunes a viernes, de 9:00 a 17:00: cambia las horas, o desmarca un día en que no trabajes. Añade las vacaciones en <strong>Ausencias</strong>.",
         "Elige cuánto dura la reunión, <strong>30 min</strong>, <strong>1 h</strong> o <strong>2 h</strong>, y luego pulsa un bloque verde en <strong>Libre para todos</strong> o pulsa <strong>Programar una reunión</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "En <strong>Calendario</strong>, baja hasta <strong>Calendarios en Nessie</strong>. Escribe un nombre en <strong>Calendario nuevo</strong>, elige <strong>Todo el equipo</strong> o un proyecto y pulsa <strong>Crear calendario</strong>.",
-        "El calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento.",
+        "El calendario aparece como una fila encima de las personas. Pulsa el más junto a su nombre para añadir un evento. También aparece en el menú, en <strong>Calendarios</strong>: púlsalo ahí para ver solo ese calendario.",
         "Pon al evento un título y una hora, marca a las personas a las que ocupa el tiempo y pulsa <strong>Guardar evento</strong>. Marca <strong>Están ausentes durante ese tiempo, por ejemplo un festivo</strong> para mostrar a esas personas como ausentes.",
         "Pulsa un evento para cambiarlo o quitarlo. Junto al nombre de un calendario, <strong>Cambiar nombre</strong> le da un nombre nuevo y <strong>Quitar</strong> lo quita con sus eventos."
       ],

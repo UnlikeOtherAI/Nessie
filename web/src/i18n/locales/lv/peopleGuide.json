@@ -74,7 +74,7 @@
         "Katrs cilvēks izvēlas, ko komanda redz no viņa kalendāra: <strong>Nosaukumi, vietas un viesi</strong>, <strong>Nosaukumi un vietas</strong>, <strong>Tikai aizņemts</strong> vai <strong>Nekas</strong>. Nevienu citu izvēli nevar mainīt, pat ne īpašnieks vai administrators. Darba laiks un prombūtne vienmēr ir redzami."
       ],
       "steps": [
-        "Atveriet <strong>Kanāli</strong> un nospiediet <strong>Kalendārs</strong>, zem <strong>Nelasītie ziņojumi</strong>. Sadaļā <strong>Jūsu kalendārs</strong> nospiediet <strong>Savienot Google Calendar</strong> vai <strong>Savienot Outlook</strong>, lai redzētu arī savu laiku.",
+        "Atveriet <strong>Kanāli</strong> un sadaļā <strong>Kalendāri</strong> nospiediet <strong>Pārskats</strong>. Sadaļā <strong>Jūsu kalendārs</strong> nospiediet <strong>Savienot Google Calendar</strong> vai <strong>Savienot Outlook</strong>, lai redzētu arī savu laiku. Pēc tam jūsu konts ir uzskaitīts sadaļā <strong>Kalendāri</strong>: nospiediet to, lai atvērtu savu nedēļu.",
         "Izvēlieties <strong>Diena</strong> vai <strong>Nedēļa</strong>. Nospiediet <strong>Visi</strong>, lai izvēlētos cilvēkus, ko rādīt, vai nospiediet vārdu, lai redzētu šīs personas nedēļu.",
         "Pārbaudiet <strong>Jūsu darba laiks</strong>. Sākotnēji tas ir no pirmdienas līdz piektdienai, no 09:00 līdz 17:00. Mainiet laikus vai noņemiet atzīmi no dienas, kurā nestrādājat. Brīvdienas pievienojiet zem <strong>Prombūtne</strong>.",
         "Izvēlieties sapulces ilgumu: <strong>30 min</strong>, <strong>1 h</strong> vai <strong>2 h</strong>, pēc tam nospiediet zaļu bloku rindā <strong>Brīvi visiem</strong> vai nospiediet <strong>Ieplānot sapulci</strong>.",
@@ -93,7 +93,7 @@
       ],
       "steps": [
         "Lapā <strong>Kalendārs</strong> ritiniet līdz <strong>Kalendāri, ko glabā Nessie</strong>. Ierakstiet nosaukumu zem <strong>Jauns kalendārs</strong>, izvēlieties <strong>Visa komanda</strong> vai projektu un nospiediet <strong>Izveidot kalendāru</strong>.",
-        "Kalendārs parādās kā rinda virs cilvēkiem. Nospiediet plusu blakus tā nosaukumam, lai pievienotu notikumu.",
+        "Kalendārs parādās kā rinda virs cilvēkiem. Nospiediet plusu blakus tā nosaukumam, lai pievienotu notikumu. Tas ir uzskaitīts arī sadaļā <strong>Kalendāri</strong> izvēlnē: nospiediet to tur, lai redzētu tikai šo kalendāru.",
         "Piešķiriet notikumam nosaukumu un laiku, atzīmējiet cilvēkus, no kuriem tas aizņem laiku, un nospiediet <strong>Saglabāt notikumu</strong>. Atzīmējiet <strong>Viņi šajā laikā ir prombūtnē, piemēram, atvaļinājumā</strong>, lai šos cilvēkus rādītu kā prombūtnē.",
         "Nospiediet notikumu, lai to mainītu vai noņemtu. Blakus kalendāra nosaukumam <strong>Pārdēvēt</strong> piešķir jaunu nosaukumu, bet <strong>Noņemt</strong> noņem kalendāru kopā ar tā notikumiem."
       ],
