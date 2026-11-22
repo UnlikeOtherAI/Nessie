@@ -1,6 +1,20 @@
 # People's time: who is free, on one page, from any calendar
 
-Status: design, 22 November 2026. Nothing here is built yet.
+Status: steps 1 to 3 are built; step 4 (CalDAV and calendar links) is not.
+The rules as built are in [the team calendar](../standards/team-calendar.md);
+this plan keeps the reasoning and what is left.
+
+## As built, and where it differs from this plan
+
+| Plan | Built |
+| --- | --- |
+| A rail section, `/calendar` | **Clients › Calendar**, `/comms/calendar`. The native apps accept only the section ids they know, so a new rail section needs a native release. |
+| Time off in a table of its own | A personal setting, `person.timeOff`, beside `person.workingHours`: no migration, no new routes, and the same rules as the person's other settings. |
+| A new agent tool, `calendar_find_time` | `calendar_events_list` with `scope: "team"` takes `people` and `freeMinutes`. No new tool to grant. |
+| A project in the people filter | Not built. The filter is by person. |
+| Doorways from a Clients record, a conversation and Admin › People | Not built. The Calendar is reached from the Clients menu and from Settings › Connected accounts, and any address `?schedule=1&guest=<address>` opens Schedule a meeting with that guest, which is what a record's button would link to. |
+| The same tools for paired agents | Not built. |
+| CalDAV and calendar links (step 4) | Not built. Google and Microsoft only. |
 
 People are the scarce resource; agents work at any hour. This plan gives a
 work team one page that shows who is free, lets each person decide what the

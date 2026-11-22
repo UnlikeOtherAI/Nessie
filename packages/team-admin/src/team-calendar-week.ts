@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, CalendarVisibility, PersonColour, TeamCalendarEvent, TeamCalendarItem,
-  TeamCalendarOwnConnection, TeamCalendarPerson, TeamCalendarWeek } from '@nessie/schemas'
+import type { AuthorizedActionContext, CalendarVisibility, PersonColour, TeamCalendarItem,
+  TeamCalendarOwnConnection, TeamCalendarPerson, TeamCalendarTimeOff, TeamCalendarWeek, WorkingHours } from '@nessie/schemas'
 import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import {
   CALENDAR_PROVIDERS,
@@ -11,7 +11,9 @@ import {
   type ConnectedCalendarEvent,
 } from './calendar-connections.js'
 import { readCalendarVisibilities } from './calendar-visibility.js'
+import { readTimeOff, readWorkingHours } from './person-availability.js'
 import { readPersonColours } from './person-settings.js'
+import { shownEvents } from './team-calendar-events.js'
 import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
@@ -30,6 +32,8 @@ import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './
  *   connection in this team, so a changed choice applies on the next read.
  * - It never leaves the selected team: members are the team's current roster,
  *   connections are the ones connected in this team.
+ * - A person's working hours and time off are theirs to tell the team, so
+ *   they are shown whatever the person shows of their calendar.
  *
  * One read for every reader: `GET /api/calendar/team-week` (the Calendar
  * page) and `calendar_events_list` with `scope: 'team'` (an agent reading for
@@ -91,37 +95,6 @@ const currentTeamPeople = async (
   return [...people.values()]
 }
 
-const toInstant = (value: string, allDay: boolean): string =>
-  allDay ? value.slice(0, 10) : new Date(value).toISOString()
-
-/**
- * What the reader may see of one event. The owner sees it whole. Everybody
- * else sees, under "everything", its title, time and place, unless the owner
- * marked it private at the provider, which leaves a busy block; under "only
- * busy", a block for time the owner is busy and nothing for time marked free.
- */
-const shownEvents = (
-  events: ConnectedCalendarEvent[],
-  mode: 'own' | Exclude<CalendarVisibility, 'nothing'>,
-): TeamCalendarEvent[] => {
-  const live = events
-    .filter((event) => event.status !== 'cancelled' && event.start && event.end)
-    .filter((event) => mode !== 'busy' || !event.free)
-    .sort((left, right) => left.start.localeCompare(right.start))
-  return live.map((event, index) => {
-    const times = {
-      start: toInstant(event.start, event.allDay), end: toInstant(event.end, event.allDay), allDay: event.allDay,
-    }
-    if (mode === 'own') {
-      return { id: event.id, ...times, title: event.title, ...(event.location ? { location: event.location } : {}) }
-    }
-    // Teammates get position ids, not the provider's: nothing to look up elsewhere.
-    const id = `e${index}`
-    if (mode === 'busy' || event.private) return { id, ...times }
-    return { id, ...times, title: event.title, ...(event.location ? { location: event.location } : {}) }
-  })
-}
-
 type ConnectionRow = {
   id: string
   provider: string
@@ -144,7 +117,12 @@ const readOne = async (
     const credential = await loadCommsSyncCredential(deps.prisma, {
       connectionId: row.id, encryptionSecret: deps.encryptionKeyRing,
     })
-    return { state: 'connected', events: await readConnectionCalendarRange(deps.fetch, { provider, credential: credential.credential }, range) }
+    return {
+      state: 'connected',
+      events: await readConnectionCalendarRange(deps.fetch, {
+        provider, credential: credential.credential, externalUserId: row.externalUserId,
+      }, range),
+    }
   } catch (error) {
     deps.onReadFailure?.({ connectionId: row.id, provider, error })
     // A refusal that names a remedy is the owner's to hear about, once.
@@ -166,12 +144,14 @@ const ownConnection = (row: ConnectionRow, outcome: ReadOutcome | undefined): Te
 const readPerson = async (
   deps: TeamCalendarWeekDeps,
   input: { person: TeamPerson; self: boolean; sharing: CalendarVisibility; colour: PersonColour | null;
+    workingHours: WorkingHours | null; timeOff: TeamCalendarTimeOff[];
     rows: ConnectionRow[]; range: { timeMin: string; timeMax: string } },
 ): Promise<TeamCalendarPerson> => {
-  const { person, self, sharing, colour, rows, range } = input
-  // The colour is the person's own choice, shown to the team with their name,
-  // whatever they show of their calendar (docs/standards/person-settings.md).
-  const base = { userId: person.userId, displayName: person.displayName, self, sharing, colour }
+  const { person, self, sharing, colour, workingHours, timeOff, rows, range } = input
+  // The colour, the hours and the time off are the person's own to tell the
+  // team, shown with their name whatever they show of their calendar
+  // (docs/standards/person-settings.md).
+  const base = { userId: person.userId, displayName: person.displayName, self, sharing, colour, workingHours, timeOff }
   // Nothing shown is nothing read: the provider is not even asked.
   if (!self && sharing === 'nothing') return { ...base, calendar: 'hidden', events: [] }
   const readable = rows.filter((row) => row.status === 'active' && calendarCapabilityUsable(row, 'calendar.read'))
@@ -198,22 +178,31 @@ const readPerson = async (
   return withOwn({
     ...base,
     calendar: 'connected',
-    events: shownEvents(events, self ? 'own' : sharing === 'everything' ? 'everything' : 'busy'),
+    // `nothing` returned above, so a teammate's choice here is one of the three that show something.
+    events: shownEvents(events, self ? 'own' : sharing === 'nothing' ? 'busy' : sharing),
   })
 }
 
 export const readTeamCalendarWeek = async (
   deps: TeamCalendarWeekDeps,
-  input: { actorContext: AuthorizedActionContext; teamId: string; from: string; to: string },
+  input: {
+    actorContext: AuthorizedActionContext; teamId: string; from: string; to: string
+    /** Read only these people's calendars; absent or null reads everyone's. */
+    people?: readonly string[] | null
+  },
 ): Promise<TeamCalendarWeek> => {
   const organizationId = input.actorContext.tenant.organizationId
   const viewerId = input.actorContext.actor.actorId
   const scope = { organizationId, teamId: input.teamId }
   const people = await currentTeamPeople(deps.prisma, input.actorContext, scope, deps.assuranceResolver)
   if (!people.some((person) => person.userId === viewerId)) throw new TeamCalendarAccessError('denied')
-  const userIds = people.map((person) => person.userId)
+  // A name outside the roster selects nobody: the filter narrows the team, it never reaches past it.
+  const named = input.people ? new Set(input.people) : null
+  const selected = named ? people.filter((person) => named.has(person.userId)) : people
+  const userIds = selected.map((person) => person.userId)
 
-  const [rows, visibilities, colours] = await Promise.all([
+  const range = { timeMin: new Date(input.from).toISOString(), timeMax: new Date(input.to).toISOString() }
+  const [rows, visibilities, colours, workingHours, timeOff] = await Promise.all([
     deps.prisma.commsConnection.findMany({
       where: {
         organizationId, teamId: input.teamId, ownerUserId: { in: userIds },
@@ -224,17 +213,24 @@ export const readTeamCalendarWeek = async (
         grantedScopes: true, disabledCapabilities: true },
     }),
     readCalendarVisibilities(deps.prisma, { organizationId, userIds }),
-    readPersonColours(deps.prisma, { organizationId, userIds }),
+    // Everybody's colour: the roster names the whole team, whoever is read.
+    readPersonColours(deps.prisma, { organizationId, userIds: people.map((person) => person.userId) }),
+    readWorkingHours(deps.prisma, { organizationId, userIds }),
+    readTimeOff(deps.prisma, { organizationId, userIds, from: new Date(range.timeMin), to: new Date(range.timeMax) }),
   ])
-  const range = { timeMin: new Date(input.from).toISOString(), timeMax: new Date(input.to).toISOString() }
-  const ordered = [...people].sort((left, right) =>
+  const readerFirst = (list: readonly TeamPerson[]): TeamPerson[] => [...list].sort((left, right) =>
     Number(right.userId === viewerId) - Number(left.userId === viewerId))
-  const result = await Promise.all(ordered.map((person) => readPerson(deps, {
+  const result = await Promise.all(readerFirst(selected).map((person) => readPerson(deps, {
     person,
     self: person.userId === viewerId,
     // Missing from the map cannot happen for a listed person; if it ever did, nothing is shown.
     sharing: visibilities.get(person.userId) ?? 'nothing',
     colour: colours.get(person.userId) ?? null,
+    workingHours: workingHours.get(person.userId) ?? null,
+    // The id names a stretch in its owner's list, so only its owner is given it.
+    timeOff: (timeOff.get(person.userId) ?? []).map((entry) => ({
+      ...(person.userId === viewerId ? { id: entry.id } : {}), start: entry.start, end: entry.end,
+    })),
     rows: rows.filter((row) => row.ownerUserId === person.userId),
     range,
   })))
@@ -260,5 +256,9 @@ export const readTeamCalendarWeek = async (
     projectId: task.projectId,
   }] : [])
 
-  return { from: range.timeMin, to: range.timeMax, people: result, items }
+  const roster = readerFirst(people).map((person) => ({
+    userId: person.userId, displayName: person.displayName, self: person.userId === viewerId,
+    colour: colours.get(person.userId) ?? null,
+  }))
+  return { from: range.timeMin, to: range.timeMax, roster, people: result, items }
 }

@@ -1,0 +1,145 @@
+{
+  "title": "Calendar",
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "previousWeek": "Previous week",
+  "nextWeek": "Next week",
+  "today": "Today",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "All day",
+  "busy": "Busy",
+  "free": "Free",
+  "away": "Away",
+  "notWorking": "Not working",
+  "untitled": "No title",
+  "you": "You",
+  "loading": "Getting everyone's calendar…",
+  "error": "The calendar couldn't be loaded.",
+  "tryAgain": "Try again",
+  "saveFailed": "That didn't save. Try again.",
+  "view": {
+    "label": "Time shown",
+    "day": "Day",
+    "week": "Week"
+  },
+  "grid": {
+    "label": "Who is free",
+    "person": "Person"
+  },
+  "people": {
+    "label": "People shown",
+    "everyone": "Everyone",
+    "some_one": "{{count}} of {{total}} person",
+    "some_other": "{{count}} of {{total}} people",
+    "search": "Find a person",
+    "noMatch": "Nobody by that name.",
+    "showEveryone": "Show everyone"
+  },
+  "row": {
+    "openWeek": "Show {{name}}'s week",
+    "hidden": "Shows the team nothing of their calendar",
+    "notConnected": "No calendar connected",
+    "unavailable": "Calendar can't be read right now",
+    "needsPermission": "Your account is connected without its calendar",
+    "notCountedFree": "Not counted as free"
+  },
+  "now": {
+    "line": "Now, {{time}}",
+    "busyUntil": "Busy until {{time}}",
+    "freeUntil": "Free until {{time}}",
+    "freeToday": "Free for the rest of today",
+    "awayUntil": "Away until {{time}}",
+    "notWorkingUntil": "Not working until {{time}}"
+  },
+  "details": {
+    "busyOnly": "Only the time is shown to the team.",
+    "markedFree": "Marked as free, so it is not counted as busy.",
+    "with": "With {{guests}}",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
+  },
+  "legend": {
+    "label": "What the rows show",
+    "titled": "Busy, with what it is",
+    "busy": "Busy",
+    "free": "Marked free",
+    "off": "Not working or away",
+    "unknown": "Can't tell"
+  },
+  "yours": {
+    "title": "Your calendar",
+    "connected": "Showing {{account}}.",
+    "notConnected": "Connect your calendar and your time shows here with everyone else's.",
+    "noProvider": "Calendars can't be connected here yet.",
+    "connectGoogle": "Connect Google Calendar",
+    "connectMicrosoft": "Connect Outlook",
+    "needsPermission": "{{account}} is connected for email only. Allow the calendar to show it here.",
+    "needsReconnect": "{{account}} needs you to sign in again.",
+    "unavailable": "{{account}} can't be read right now. It will show again when it can.",
+    "allowCalendar": "Allow calendar",
+    "reconnect": "Sign in again"
+  },
+  "zone": {
+    "ahead": "{{place}}, {{hours}} h ahead",
+    "behind": "{{place}}, {{hours}} h behind"
+  },
+  "hours": {
+    "title": "Your working hours",
+    "setForYou": "These are set to Monday to Friday, 09:00 to 17:00 for you. Change them here whenever you like.",
+    "from": "{{day}} from",
+    "until": "{{day}} until",
+    "zone": "Time zone",
+    "invalid": "Each day needs an end later than its start, and at least one day has to be a working day."
+  },
+  "timeOff": {
+    "title": "Time off",
+    "shown": "Your team sees you as away for this time, with no reason given.",
+    "from": "From",
+    "until": "Until",
+    "add": "Add time off",
+    "remove": "Remove",
+    "removeLabel": "Remove time off, {{range}}",
+    "invalid": "The end has to be after the start, and within a year of it."
+  },
+  "freeTime": {
+    "title": "Free for all",
+    "checked": "{{checked}} of {{total}} can be checked",
+    "nobody": "Nobody's calendar can be checked",
+    "slot": "Everyone is free, {{when}}. Schedule a meeting",
+    "length": "Meeting length",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Schedule a meeting",
+    "title": "Schedule a meeting",
+    "what": "Title",
+    "start": "Starts",
+    "end": "Ends",
+    "guests": "Guests",
+    "guestsHelp": "Email addresses, separated by commas. Each guest gets an invitation from your calendar.",
+    "noAddress": "No address is known for {{names}}. Add theirs to invite them.",
+    "where": "Place or link",
+    "howItWorks": "The meeting goes on your own calendar. Guests answer the invitation in theirs.",
+    "cancel": "Cancel",
+    "create": "Create and invite",
+    "titleRequired": "Give the meeting a title.",
+    "guestsInvalid": "Check the guests: each has to be an email address, and there can be at most {{max}}.",
+    "timeInvalid": "The meeting has to end after it starts.",
+    "failed": "The calendar did not take the meeting. Check your calendar before trying again: it may be there.",
+    "createdAlone": "The meeting is on your calendar.",
+    "createdInvited_one": "The meeting is on your calendar and {{count}} guest was invited.",
+    "createdInvited_other": "The meeting is on your calendar and {{count}} guests were invited.",
+    "openAccounts": "Open Connected accounts",
+    "refusal": {
+      "not_connected": "Connect a calendar to schedule a meeting from here.",
+      "needs_permission": "Your calendar is connected for reading only. Allow changes to it first.",
+      "needs_reauthorization": "Your calendar needs you to sign in again.",
+      "ambiguous": "You have more than one calendar connected. Disconnect the one you do not want, then try again."
+    }
+  }
+}

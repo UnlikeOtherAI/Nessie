@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useCommsConnections } from '../../../facades/connections/hooks'
 import { useConnectCalendar } from '../../../facades/team-calendar/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { CalendarVisibilityChoice } from './CalendarVisibilityChoice'
 
 /**
@@ -12,6 +13,7 @@ import { CalendarVisibilityChoice } from './CalendarVisibilityChoice'
  */
 export const CalendarSharingPanel = () => {
   const { t } = useTranslation('settingsConnections')
+  const openRoute = useOpenRoute()
   const connections = useCommsConnections()
   const calendar = useConnectCalendar()
   const microsoft = (connections.data?.connections ?? []).filter((connection) =>
@@ -30,14 +32,25 @@ export const CalendarSharingPanel = () => {
       <div className="grid gap-1">
         <h2 className="text-base font-semibold text-[color:var(--tx)]" id="calendar-sharing-title">{t('calendarSharing.title')}</h2>
         <p className="text-sm text-[color:var(--tx2)]">{t('calendarSharing.description')}</p>
+        {/* Where the choice shows: the team's calendar, with everyone's time side by side. */}
+        <button
+          className="justify-self-start text-sm font-medium text-[color:var(--accent)] underline-offset-2 hover:underline"
+          data-calendar-doorway=""
+          onClick={() => void openRoute('/comms/calendar')}
+          type="button"
+        >
+          {t('calendarSharing.openTeamCalendar')}
+        </button>
       </div>
       <CalendarVisibilityChoice
         labels={{
           ariaLabel: t('calendarSharing.title'),
+          guests: t('calendarSharing.guests'),
           everything: t('calendarSharing.everything'),
           busy: t('calendarSharing.busy'),
           nothing: t('calendarSharing.nothing'),
           help: {
+            guests: t('calendarSharing.guestsHelp'),
             everything: t('calendarSharing.everythingHelp'),
             busy: t('calendarSharing.busyHelp'),
             nothing: t('calendarSharing.nothingHelp'),

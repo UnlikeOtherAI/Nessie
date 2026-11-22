@@ -1,0 +1,235 @@
+import { useEffect, useMemo, useState } from 'react'
+import { findCommonFreeTime } from '@nessie/schemas'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { useLocation, useSearchParams } from 'react-router-dom'
+
+import { useOwnAvailability } from '../../../facades/team-calendar/availability-settings'
+import { useTeamCalendarWeek } from '../../../facades/team-calendar/hooks'
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { useTabParam } from '../../../navigation/useTabParam'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { TabBar } from '../../primitives/TabBar'
+import { AvailabilityGrid, type AvailabilityFormats } from './AvailabilityGrid'
+import {
+  layoutAvailability, layoutFreeSlots, nowPosition, personNow, visibleHoursFor, type PersonNow,
+} from './availability'
+import {
+  CALENDAR_VIEWS, guestAddressesOf, MEETING_LENGTHS, type CalendarView, type MeetingLength,
+} from './calendar-address'
+import { addDays, dayKey, dayOfKey, localDate, personColours, startOfDay, WORK_ROTATION_COLOURS } from './days'
+import { OwnCalendarPanel } from './OwnCalendarPanel'
+import { PeopleFilter } from './PeopleFilter'
+import { ScheduleMeetingDialog } from './ScheduleMeetingDialog'
+import { useCalendarAddress } from './useCalendarAddress'
+import './team-calendar.css'
+
+const LEGEND = ['titled', 'busy', 'free', 'off', 'unknown'] as const
+const QUARTER_MS = 15 * 60_000
+
+/** The clock, re-read each minute so "now" and each person's status move by themselves. */
+const useNow = (): Date => {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return now
+}
+
+/**
+ * Clients › Calendar: who in the team is free, one row per person with time
+ * across, for a day or a week, narrowed to the people the address names, with
+ * the stretches everyone is free together and a meeting scheduled from one.
+ * It draws the team's week read and nothing else
+ * (docs/standards/team-calendar.md), so it shows of each person exactly what
+ * they chose to show.
+ */
+export const TeamCalendarView = () => {
+  const { t, i18n } = useTranslation('teamCalendar')
+  const { me } = useAuthSession()
+  const teamId = me?.context.teamId ?? null
+  const phone = useNavigationLayout() === 'single'
+  const now = useNow()
+  // Today changes with the date, not with the minute, so the address and the read stay put all day.
+  const todayKey = dayKey(now)
+  const today = useMemo(() => dayOfKey(todayKey) ?? startOfDay(new Date()), [todayKey])
+  const address = useCalendarAddress(today)
+  const [length, setLength] = useTabParam<MeetingLength>('length', MEETING_LENGTHS, '60')
+  const week = useTeamCalendarWeek(teamId, address.from, address.to, address.people)
+  const own = useOwnAvailability()
+
+  const roster = useMemo(() => week.data?.roster ?? [], [week.data])
+  const people = useMemo(() => week.data?.people ?? [], [week.data])
+  // Colours follow the whole team, so a person keeps theirs whoever is filtered out.
+  const colours = useMemo(() => personColours(roster, WORK_ROTATION_COLOURS), [roster])
+  const hours = useMemo(() => visibleHoursFor(people, address.days), [address.days, people])
+  const rows = useMemo(() => layoutAvailability(people, address.days, hours), [address.days, hours, people])
+  const todayShown = address.days.some((day) => dayKey(day) === todayKey)
+  const statuses = useMemo(() => {
+    if (!todayShown) return null
+    const entries = people.flatMap((person): [string, PersonNow][] => {
+      const status = personNow(person, now)
+      return status ? [[person.userId, status]] : []
+    })
+    return new Map(entries)
+  }, [now, people, todayShown])
+
+  // When everyone on screen is free together, from the next quarter hour on: a meeting is never in the past.
+  const minutes = Number(length)
+  const nextQuarter = Math.ceil(now.getTime() / QUARTER_MS) * QUARTER_MS
+  const free = useMemo(() => {
+    const rangeEnd = addDays(address.days[address.days.length - 1]!, 1)
+    const from = new Date(Math.max(address.days[0]!.getTime(), nextQuarter))
+    return findCommonFreeTime({
+      people, from, to: rangeEnd, minutes,
+      // The reader's own hours stand in for somebody who set none.
+      fallbackHours: own.hours,
+      allDay: localDate,
+    })
+  }, [address.days, minutes, nextQuarter, own.hours, people])
+  const freeBlocks = useMemo(() => layoutFreeSlots(free.slots, address.days, hours), [address.days, free.slots, hours])
+
+  // The meeting being scheduled: its time, and any address a doorway brought (a client's).
+  const [scheduling, setScheduling] = useState<{ start: Date; end: Date; guests: string[] } | null>(null)
+  const [invited, setInvited] = useState<number | null>(null)
+  const startMeeting = (slot: { start: Date; end: Date } | null, guests: string[] = []) => {
+    // A free stretch is usually longer than the meeting: the meeting opens at its start.
+    const start = slot?.start ?? free.slots[0]?.start ?? new Date(Math.ceil(now.getTime() / (4 * QUARTER_MS)) * 4 * QUARTER_MS)
+    setInvited(null)
+    setScheduling({ start, end: new Date(start.getTime() + minutes * 60_000), guests })
+  }
+
+  // A doorway elsewhere (a client's page) asks for a meeting once, with that client as a guest.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { state } = useLocation()
+  const asked = searchParams.get('schedule') === '1'
+  const askedGuests = searchParams.get('guest')
+  useEffect(() => {
+    if (!asked || !week.data) return
+    startMeeting(null, guestAddressesOf(askedGuests ?? ''))
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.delete('schedule')
+      next.delete('guest')
+      return next
+    }, { replace: true, state })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the request is consumed once, when the week it needs has arrived
+  }, [asked, week.data])
+
+  const locale = i18n.language
+  const formats = useMemo(() => ({
+    grid: {
+      date: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }),
+      day: new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric' }),
+      time: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+    } satisfies AvailabilityFormats,
+    heading: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+    range: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+  }), [locale])
+
+  const weekView = address.view === 'week'
+  const first = address.days[0]!
+  const last = address.days[address.days.length - 1]!
+  const heading = weekView
+    ? t('weekRange', { start: formats.range.format(first), end: formats.range.format(last) })
+    : formats.heading.format(first)
+  const self = people.find((person) => person.self)
+
+  return (
+    <div className="tcal" data-layout={phone ? 'single' : 'split'}>
+      <div className="tcal-toolbar">
+        <div className="tcal-dates">
+          <button aria-label={t(weekView ? 'previousWeek' : 'previousDay')} className="admin-button tcal-arrow"
+            onClick={() => address.step(-1)} type="button">
+            <ChevronLeft aria-hidden="true" size={16} strokeWidth={1.8} />
+          </button>
+          <p aria-live="polite" className="tcal-heading">{heading}</p>
+          <button aria-label={t(weekView ? 'nextWeek' : 'nextDay')} className="admin-button tcal-arrow"
+            onClick={() => address.step(1)} type="button">
+            <ChevronRight aria-hidden="true" size={16} strokeWidth={1.8} />
+          </button>
+          {todayShown ? null : (
+            <button className="admin-button" onClick={() => address.setDay(today)} type="button">{t('today')}</button>
+          )}
+        </div>
+        <div className="tcal-controls">
+          <TabBar<CalendarView>
+            ariaLabel={t('view.label')}
+            collapse="never"
+            items={CALENDAR_VIEWS.map((view) => ({ label: t(`view.${view}`), value: view }))}
+            onChange={address.setView}
+            role="radiogroup"
+            value={address.view}
+          />
+          <TabBar<MeetingLength>
+            ariaLabel={t('freeTime.length')}
+            collapse="never"
+            items={MEETING_LENGTHS.map((value) => ({ label: t(`freeTime.minutes.${value}`), value }))}
+            onChange={setLength}
+            role="radiogroup"
+            value={length}
+          />
+          {roster.length > 0 ? (
+            <PeopleFilter colours={colours} onChange={address.setPeople} roster={roster} selected={address.people} />
+          ) : null}
+          <button className="admin-button admin-button-primary" disabled={!week.data}
+            onClick={() => startMeeting(null)} type="button">
+            {t('schedule.open')}
+          </button>
+        </div>
+      </div>
+
+      {invited === null ? null : (
+        <p className="tcal-created" role="status">
+          {invited === 0 ? t('schedule.createdAlone') : t('schedule.createdInvited', { count: invited })}
+        </p>
+      )}
+
+      {week.isError && !week.data ? (
+        <div className="tcal-state" role="alert">
+          <p>{t('error')}</p>
+          <button className="admin-button" onClick={() => void week.refetch()} type="button">{t('tryAgain')}</button>
+        </div>
+      ) : week.isLoading && !week.data ? (
+        <p className="tcal-state">{t('loading')}</p>
+      ) : (
+        <>
+          <AvailabilityGrid
+            colours={colours}
+            days={address.days}
+            formats={formats.grid}
+            free={{ blocks: freeBlocks, checked: free.checked.length, total: people.length }}
+            hours={hours}
+            now={now}
+            nowPercent={nowPosition(now, address.days, hours)}
+            // A name opens that person's week: one row, seven days.
+            onOpenPerson={(userId) => { address.setPeople([userId]); address.setView('week') }}
+            onPickSlot={(slot) => startMeeting(slot)}
+            rows={rows}
+            statuses={statuses}
+            todayKey={todayKey}
+          />
+          <ul aria-label={t('legend.label')} className="tcal-legend">
+            {LEGEND.map((key) => (
+              <li data-legend={key} key={key}><span aria-hidden="true" className="tcal-legend-mark" />{t(`legend.${key}`)}</li>
+            ))}
+          </ul>
+          <OwnCalendarPanel now={now} self={self} />
+        </>
+      )}
+
+      {scheduling ? (
+        <ScheduleMeetingDialog
+          guests={scheduling.guests}
+          // The people on screen are the meeting's teammates; the organiser is on their own event already.
+          onClose={() => setScheduling(null)}
+          onCreated={(count) => { setScheduling(null); setInvited(count) }}
+          people={roster.filter((person) => people.some((shown) => shown.userId === person.userId))}
+          slot={scheduling}
+          teamId={teamId}
+        />
+      ) : null}
+    </div>
+  )
+}

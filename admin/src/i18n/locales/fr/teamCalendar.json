@@ -1,0 +1,148 @@
+{
+  "title": "Calendrier",
+  "previousDay": "Jour précédent",
+  "nextDay": "Jour suivant",
+  "previousWeek": "Semaine précédente",
+  "nextWeek": "Semaine suivante",
+  "today": "Aujourd’hui",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "Toute la journée",
+  "busy": "Occupé",
+  "free": "Libre",
+  "away": "Absent",
+  "notWorking": "Hors horaires de travail",
+  "untitled": "Sans titre",
+  "you": "Vous",
+  "loading": "Chargement des calendriers de chacun…",
+  "error": "Le calendrier n’a pas pu être chargé.",
+  "tryAgain": "Réessayer",
+  "saveFailed": "L’enregistrement a échoué. Réessayez.",
+  "view": {
+    "label": "Période affichée",
+    "day": "Jour",
+    "week": "Semaine"
+  },
+  "grid": {
+    "label": "Qui est libre",
+    "person": "Personne"
+  },
+  "people": {
+    "label": "Personnes affichées",
+    "everyone": "Tout le monde",
+    "some_one": "{{count}} personne sur {{total}}",
+    "some_many": "{{count}} personnes sur {{total}}",
+    "some_other": "{{count}} personnes sur {{total}}",
+    "search": "Trouver une personne",
+    "noMatch": "Personne de ce nom.",
+    "showEveryone": "Afficher tout le monde"
+  },
+  "row": {
+    "openWeek": "Afficher la semaine de {{name}}",
+    "hidden": "Ne montre rien de son calendrier à l’équipe",
+    "notConnected": "Aucun calendrier connecté",
+    "unavailable": "Le calendrier ne peut pas être lu pour le moment",
+    "needsPermission": "Votre compte est connecté sans son calendrier",
+    "notCountedFree": "Non compté comme libre"
+  },
+  "now": {
+    "line": "Maintenant, {{time}}",
+    "busyUntil": "Occupé jusqu’à {{time}}",
+    "freeUntil": "Libre jusqu’à {{time}}",
+    "freeToday": "Libre pour le reste de la journée",
+    "awayUntil": "Absent jusqu’à {{time}}",
+    "notWorkingUntil": "Hors horaires de travail jusqu’à {{time}}"
+  },
+  "details": {
+    "busyOnly": "L’équipe ne voit que l’horaire.",
+    "markedFree": "Marqué comme libre, donc non compté comme occupé.",
+    "with": "Avec {{guests}}",
+    "more_one": "et {{count}} autre",
+    "more_many": "et {{count}} autres",
+    "more_other": "et {{count}} autres"
+  },
+  "legend": {
+    "label": "Ce que montrent les lignes",
+    "titled": "Occupé, avec le détail",
+    "busy": "Occupé",
+    "free": "Marqué libre",
+    "off": "Hors horaires de travail ou absent",
+    "unknown": "Impossible à dire"
+  },
+  "yours": {
+    "title": "Votre calendrier",
+    "connected": "{{account}} est affiché.",
+    "notConnected": "Connectez votre calendrier et votre temps apparaîtra ici avec celui des autres.",
+    "noProvider": "Les calendriers ne peuvent pas encore être connectés ici.",
+    "connectGoogle": "Connecter Google Agenda",
+    "connectMicrosoft": "Connecter Outlook",
+    "needsPermission": "{{account}} est connecté pour l’e-mail uniquement. Autorisez le calendrier pour l’afficher ici.",
+    "needsReconnect": "Vous devez vous reconnecter à {{account}}.",
+    "unavailable": "{{account}} ne peut pas être lu pour le moment. Il réapparaîtra dès que possible.",
+    "allowCalendar": "Autoriser le calendrier",
+    "reconnect": "Se reconnecter"
+  },
+  "zone": {
+    "ahead": "{{place}}, {{hours}} h d’avance",
+    "behind": "{{place}}, {{hours}} h de retard"
+  },
+  "hours": {
+    "title": "Vos horaires de travail",
+    "setForYou": "Ils sont réglés pour vous du lundi au vendredi, de 9 h à 17 h. Modifiez-les ici quand vous voulez.",
+    "from": "{{day}} à partir de",
+    "until": "{{day}} jusqu’à",
+    "zone": "Fuseau horaire",
+    "invalid": "Chaque jour doit se terminer après son début, et au moins un jour doit être travaillé."
+  },
+  "timeOff": {
+    "title": "Absences",
+    "shown": "Votre équipe vous voit comme absent pendant cette période, sans motif.",
+    "from": "Du",
+    "until": "Au",
+    "add": "Ajouter une absence",
+    "remove": "Retirer",
+    "removeLabel": "Retirer l’absence, {{range}}",
+    "invalid": "La fin doit être après le début, et au plus un an plus tard."
+  },
+  "freeTime": {
+    "title": "Libre pour tous",
+    "checked": "{{checked}} sur {{total}} peuvent être vérifiés",
+    "nobody": "Aucun calendrier ne peut être vérifié",
+    "slot": "Tout le monde est libre, {{when}}. Planifier une réunion",
+    "length": "Durée de la réunion",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Planifier une réunion",
+    "title": "Planifier une réunion",
+    "what": "Titre",
+    "start": "Début",
+    "end": "Fin",
+    "guests": "Invités",
+    "guestsHelp": "Adresses e-mail séparées par des virgules. Chaque invité reçoit une invitation de votre calendrier.",
+    "noAddress": "Aucune adresse connue pour {{names}}. Ajoutez la leur pour les inviter.",
+    "where": "Lieu ou lien",
+    "howItWorks": "La réunion est ajoutée à votre propre calendrier. Les invités répondent à l’invitation dans le leur.",
+    "cancel": "Annuler",
+    "create": "Créer et inviter",
+    "titleRequired": "Donnez un titre à la réunion.",
+    "guestsInvalid": "Vérifiez les invités : chacun doit être une adresse e-mail, et il peut y en avoir {{max}} au plus.",
+    "timeInvalid": "La réunion doit se terminer après son début.",
+    "failed": "Le calendrier n’a pas accepté la réunion. Vérifiez votre calendrier avant de réessayer : elle y est peut-être.",
+    "createdAlone": "La réunion est dans votre calendrier.",
+    "createdInvited_one": "La réunion est dans votre calendrier et {{count}} invité a été convié.",
+    "createdInvited_many": "La réunion est dans votre calendrier et {{count}} invités ont été conviés.",
+    "createdInvited_other": "La réunion est dans votre calendrier et {{count}} invités ont été conviés.",
+    "openAccounts": "Ouvrir les comptes connectés",
+    "refusal": {
+      "not_connected": "Connectez un calendrier pour planifier une réunion d’ici.",
+      "needs_permission": "Votre calendrier est connecté en lecture seule. Autorisez d’abord les modifications.",
+      "needs_reauthorization": "Vous devez vous reconnecter à votre calendrier.",
+      "ambiguous": "Vous avez plusieurs calendriers connectés. Déconnectez celui dont vous ne voulez pas, puis réessayez."
+    }
+  }
+}

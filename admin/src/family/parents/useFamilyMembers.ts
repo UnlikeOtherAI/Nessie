@@ -15,7 +15,7 @@ import { useMemberInvitations } from '../../facades/users/member-roster'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { personColours, type PersonColour } from '../calendar/week'
+import { personColours, type PersonColour } from '../../components/features/team-calendar/days'
 
 /** How a family names a member: a team admin is a parent, a supervised member a child, anyone else a grown-up. */
 export type FamilyRole = 'parent' | 'grown-up' | 'child'

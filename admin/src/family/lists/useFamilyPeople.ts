@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useTaskAssignees } from '../../facades/tasks/hooks'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { personColours, type PersonColour } from '../calendar/week'
+import { personColours, type PersonColour } from '../../components/features/team-calendar/days'
 
 export type FamilyPerson = { userId: string; name: string; colour: PersonColour; self: boolean }
 

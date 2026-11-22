@@ -65,6 +65,10 @@ export type CalendarEvent = {
   free?: boolean
   /** Private or confidential: its details stay its owner's. */
   private?: boolean
+  /** An out-of-office event (`eventType: outOfOffice`): its owner is away. */
+  away?: boolean
+  /** A working-location marker (`eventType: workingLocation`): where its owner works, not an event. */
+  workingLocation?: boolean
 }
 
 type RawEvent = {
@@ -75,6 +79,7 @@ type RawEvent = {
   status?: unknown
   transparency?: unknown
   visibility?: unknown
+  eventType?: unknown
   hangoutLink?: unknown
   start?: { dateTime?: unknown; date?: unknown }
   end?: { dateTime?: unknown; date?: unknown }
@@ -142,6 +147,8 @@ const toEvent = (raw: unknown): CalendarEvent[] => {
     status: typeof event.status === 'string' ? event.status : 'confirmed',
     ...(event.transparency === 'transparent' ? { free: true } : {}),
     ...(event.visibility === 'private' || event.visibility === 'confidential' ? { private: true } : {}),
+    ...(event.eventType === 'outOfOffice' ? { away: true } : {}),
+    ...(event.eventType === 'workingLocation' ? { workingLocation: true } : {}),
   }]
 }
 

@@ -1,0 +1,151 @@
+{
+  "title": "Kalendář",
+  "previousDay": "Předchozí den",
+  "nextDay": "Další den",
+  "previousWeek": "Předchozí týden",
+  "nextWeek": "Další týden",
+  "today": "Dnes",
+  "weekRange": "{{start}} – {{end}}",
+  "timeRange": "{{start}} – {{end}}",
+  "allDay": "Celý den",
+  "busy": "Zaneprázdněn",
+  "free": "Volno",
+  "away": "Pryč",
+  "notWorking": "Mimo pracovní dobu",
+  "untitled": "Bez názvu",
+  "you": "Vy",
+  "loading": "Načítám kalendáře všech…",
+  "error": "Kalendář se nepodařilo načíst.",
+  "tryAgain": "Zkusit znovu",
+  "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+  "view": {
+    "label": "Zobrazený čas",
+    "day": "Den",
+    "week": "Týden"
+  },
+  "grid": {
+    "label": "Kdo má čas",
+    "person": "Osoba"
+  },
+  "people": {
+    "label": "Zobrazení lidé",
+    "everyone": "Všichni",
+    "some_one": "{{count}} z {{total}} lidí",
+    "some_few": "{{count}} z {{total}} lidí",
+    "some_many": "{{count}} z {{total}} lidí",
+    "some_other": "{{count}} z {{total}} lidí",
+    "search": "Najít člověka",
+    "noMatch": "Nikdo takový tu není.",
+    "showEveryone": "Zobrazit všechny"
+  },
+  "row": {
+    "openWeek": "Zobrazit týden: {{name}}",
+    "hidden": "Neukazuje týmu ze svého kalendáře nic",
+    "notConnected": "Žádný připojený kalendář",
+    "unavailable": "Kalendář teď nejde přečíst",
+    "needsPermission": "Váš účet je připojený bez kalendáře",
+    "notCountedFree": "Nepočítá se jako volno"
+  },
+  "now": {
+    "line": "Teď, {{time}}",
+    "busyUntil": "Zaneprázdněn do {{time}}",
+    "freeUntil": "Volno do {{time}}",
+    "freeToday": "Po zbytek dne volno",
+    "awayUntil": "Pryč do {{time}}",
+    "notWorkingUntil": "Mimo pracovní dobu do {{time}}"
+  },
+  "details": {
+    "busyOnly": "Tým vidí jen čas.",
+    "markedFree": "Označeno jako volno, takže se nepočítá jako zaneprázdnění.",
+    "with": "Účastní se: {{guests}}",
+    "more_one": "a {{count}} další",
+    "more_few": "a {{count}} další",
+    "more_many": "a {{count}} dalších",
+    "more_other": "a {{count}} dalších"
+  },
+  "legend": {
+    "label": "Co řádky ukazují",
+    "titled": "Zaneprázdněn, s popisem",
+    "busy": "Zaneprázdněn",
+    "free": "Označeno jako volno",
+    "off": "Mimo pracovní dobu nebo pryč",
+    "unknown": "Nelze zjistit"
+  },
+  "yours": {
+    "title": "Váš kalendář",
+    "connected": "Zobrazuje se {{account}}.",
+    "notConnected": "Připojte svůj kalendář a váš čas se tu ukáže spolu s ostatními.",
+    "noProvider": "Kalendáře tu zatím připojit nejde.",
+    "connectGoogle": "Připojit Kalendář Google",
+    "connectMicrosoft": "Připojit Outlook",
+    "needsPermission": "Účet {{account}} je připojený jen pro e-mail. Povolte kalendář, aby se tu zobrazil.",
+    "needsReconnect": "K účtu {{account}} se musíte znovu přihlásit.",
+    "unavailable": "Účet {{account}} teď nejde přečíst. Zobrazí se, až to půjde.",
+    "allowCalendar": "Povolit kalendář",
+    "reconnect": "Přihlásit se znovu"
+  },
+  "zone": {
+    "ahead": "{{place}}, o {{hours}} h napřed",
+    "behind": "{{place}}, o {{hours}} h pozadu"
+  },
+  "hours": {
+    "title": "Vaše pracovní doba",
+    "setForYou": "Nastavili jsme vám pondělí až pátek od 9:00 do 17:00. Kdykoli si to tady můžete změnit.",
+    "from": "{{day}} od",
+    "until": "{{day}} do",
+    "zone": "Časové pásmo",
+    "invalid": "Každý den musí končit později, než začíná, a aspoň jeden den musí být pracovní."
+  },
+  "timeOff": {
+    "title": "Volno",
+    "shown": "Tým vás v tomto čase uvidí jako nepřítomného, bez udání důvodu.",
+    "from": "Od",
+    "until": "Do",
+    "add": "Přidat volno",
+    "remove": "Odebrat",
+    "removeLabel": "Odebrat volno, {{range}}",
+    "invalid": "Konec musí být po začátku a nejvýše rok po něm."
+  },
+  "freeTime": {
+    "title": "Volno pro všechny",
+    "checked": "Ověřit lze {{checked}} z {{total}}",
+    "nobody": "Žádný kalendář nejde ověřit",
+    "slot": "Všichni mají volno, {{when}}. Naplánovat schůzku",
+    "length": "Délka schůzky",
+    "minutes": {
+      "30": "30 min",
+      "60": "1 h",
+      "120": "2 h"
+    }
+  },
+  "schedule": {
+    "open": "Naplánovat schůzku",
+    "title": "Naplánovat schůzku",
+    "what": "Název",
+    "start": "Začátek",
+    "end": "Konec",
+    "guests": "Hosté",
+    "guestsHelp": "E-mailové adresy oddělené čárkami. Každý host dostane pozvánku z vašeho kalendáře.",
+    "noAddress": "Neznáme adresu těchto lidí: {{names}}. Doplňte ji, abyste je pozvali.",
+    "where": "Místo nebo odkaz",
+    "howItWorks": "Schůzka se uloží do vašeho kalendáře. Hosté na pozvánku odpoví ve svém.",
+    "cancel": "Zrušit",
+    "create": "Vytvořit a pozvat",
+    "titleRequired": "Dejte schůzce název.",
+    "guestsInvalid": "Zkontrolujte hosty: každý musí být e-mailová adresa a může jich být nejvýše {{max}}.",
+    "timeInvalid": "Schůzka musí končit později, než začíná.",
+    "failed": "Kalendář schůzku nepřijal. Než to zkusíte znovu, podívejte se do kalendáře: může tam být.",
+    "createdAlone": "Schůzka je ve vašem kalendáři.",
+    "createdInvited_one": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosta.",
+    "createdInvited_few": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosty.",
+    "createdInvited_many": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hosta.",
+    "createdInvited_other": "Schůzka je ve vašem kalendáři a pozvali jsme {{count}} hostů.",
+    "openAccounts": "Otevřít Připojené účty",
+    "refusal": {
+      "not_connected": "Abyste odsud mohli naplánovat schůzku, připojte kalendář.",
+      "needs_permission": "Váš kalendář je připojený jen pro čtení. Nejdřív v něm povolte změny.",
+      "needs_reauthorization": "Ke kalendáři se musíte znovu přihlásit.",
+      "ambiguous": "Máte připojených víc kalendářů. Odpojte ten, který nechcete, a zkuste to znovu."
+    }
+  }
+}
