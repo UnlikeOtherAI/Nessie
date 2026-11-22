@@ -67,11 +67,12 @@ const merge = (one: Schema, other: Schema): Schema => {
   return { anyOf: choices.filter((choice, index) => choices.findIndex((entry) => same(entry, choice)) === index) }
 }
 
-const mergeProperties = (one: Record<string, Schema>, other: Record<string, Schema>) =>
-  Object.fromEntries([...new Set([...Object.keys(one), ...Object.keys(other)])].map((key) => {
+const mergeProperties = (one: Record<string, Schema>, other: Record<string, Schema>): Record<string, Schema> =>
+  Object.fromEntries([...new Set([...Object.keys(one), ...Object.keys(other)])].flatMap((key) => {
     const left = one[key]
     const right = other[key]
-    return [key, left && right ? merge(left, right) : left ?? right]
+    const joined = left && right ? merge(left, right) : left ?? right
+    return joined ? [[key, joined]] : []
   }))
 
 /** Every setting any block has, as the agent writes a change to it. */

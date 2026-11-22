@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { walkEveryBlock } from './builder-blocks.mjs'
 import { walkInContext } from './in-context.mjs'
 
 /**
@@ -109,6 +110,8 @@ const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.NEWSLETTER_FLOW !== '0'
 const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
+// NEWSLETTER_BLOCKS=0 skips adding every one of the 31 blocks to an empty draft and comparing it with Preview.
+const everyBlock = process.env.NEWSLETTER_BLOCKS !== '0'
 // NEWSLETTER_IN_CONTEXT=0 skips the record page and the list's door, which compile the whole admin.
 const inContext = process.env.NEWSLETTER_IN_CONTEXT !== '0'
 // NEWSLETTER_WIDTHS=390 reruns one width while its pictures are being fixed.
@@ -262,6 +265,13 @@ try {
       await see(tab, 'Emails are spread between 1 and 4 a.m. in Europe/London.')
       assert.equal(await tab.getByRole('combobox', { name: 'How often' }).inputValue(), 'daily')
       await shoot(tab, `subscriber-alerts-choice-${width}.png`, { fullPage: true })
+    }
+
+    if (everyBlock) {
+      await open(tab, `${BLANK}/content`, 'designer=0')
+      await see(tab, 'No subject yet')
+      await walkEveryBlock({ pathFor: (name) => resolve(output, name), press, see, tab, width })
+      shots += 2
     }
 
     if (flow) {
