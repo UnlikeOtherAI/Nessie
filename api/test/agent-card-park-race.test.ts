@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AgentCardSpecSchema, RunExecuteJobPayloadSchema, parseOrganizationId } from '@nessie/schemas'
@@ -12,9 +13,14 @@ import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { appFor, CHOICE_SPEC, cleanupWaitingCard, seedWaitingCard } from './agent-card-waiting-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const setup = async (t: test.TestContext, legacy = false) => {
+const setup = async (t: test.TestContext, legacy = false, audience?: 'another respondent' | 'member joins') => {
   const prisma = new PrismaClient()
-  const seed = await seedWaitingCard(prisma)
+  const seed = await seedWaitingCard(prisma, { otherPerson: Boolean(audience) })
+  if (seed.other) {
+    await prisma.channelMember.delete({ where: {
+      channelId_userId: { channelId: seed.channel.id, userId: seed.other.id },
+    } })
+  }
   const thread = await prisma.thread.create({ data: { channelId: seed.channel.id } })
   const trigger = await prisma.message.create({ data: {
     role: 'user', content: 'Classify the receipt', threadId: thread.id, userId: seed.user.id,
@@ -44,7 +50,8 @@ const setup = async (t: test.TestContext, legacy = false) => {
   })
   const posted = await postAgentCard({ ...deps, run, agentId: seed.agent.id,
     channel: { ...seed.channel, organizationId: parseOrganizationId(seed.organization.id) } }, context, {
-    card: AgentCardSpecSchema.parse(CHOICE_SPEC), expiresAt: null, respondentUserIds: [], wait: !legacy,
+    card: AgentCardSpecSchema.parse(CHOICE_SPEC), expiresAt: null, wait: !legacy,
+    respondentUserIds: audience === 'another respondent' ? [seed.other!.id] : [],
   })
   const cardId = posted.cardId
   const press = (expense = 'ink') => app.inject({ method: 'POST', url: `/api/agent-cards/${cardId}/respond`,
@@ -79,7 +86,144 @@ const setup = async (t: test.TestContext, legacy = false) => {
     assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: card.responseMessageId } }), 0)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
   }
-  return { prisma, seed, posted, press, park, recover, checkpoint, assertOnce, run, sweep }
+  const send = (payload: Record<string, unknown>) =>
+    app.inject({ method: 'POST', url: `/api/threads/${thread.id}/messages`, payload })
+  return { prisma, seed, posted, press, park, recover, checkpoint, assertOnce, run, sweep, send }
+}
+
+dbTest('a typed answer during checkpoint generation resumes once and keeps other messages on their own routes', async t => {
+  const f = await setup(t)
+  const { cardId } = f.posted
+  const card = () => f.prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
+  const ordinaryJobs = (id: string) => f.prisma.queueJob.count({ where: { idempotencyKey: 'orchestrate:' + id } })
+  const writing = Promise.withResolvers<void>()
+  const finish = Promise.withResolvers<void>()
+  const note = f.checkpoint(async () => { writing.resolve(); await finish.promise })
+  await writing.promise
+  let answerId: string
+  let checkpointId: string
+  try {
+    const ticket = await f.prisma.task.create({ data: { title: 'Expense audit', organizationId: f.seed.organization.id,
+      teamId: f.seed.team.id } })
+    const url = 'https://example.org/expenses'
+    const source = await f.prisma.message.create({ data: { threadId: f.run.threadId, agentId: f.seed.agent.id,
+      role: 'assistant', content: 'Expense audit', metadata: {
+        taskListPresentation: { schemaVersion: 1, taskIds: [ticket.id] },
+        webSearch: { schemaVersion: 1, provider: 'fixture', query: 'expenses', page: 1, count: 1, hasMore: false,
+          results: [{ title: 'Expenses', position: 1, url }] },
+      } } })
+    const scoped = [
+      { content: 'Unrelated follow-up' },
+      { content: 'Explain the ticket', ticketReference: { action: 'explain', messageId: source.id, taskIds: [ticket.id] } },
+      { content: 'Explain the result', investigation: { kind: 'search', messageId: source.id, query: 'expenses', page: 1, url } },
+    ]
+    for (const request of scoped) {
+      const response = await f.send({ ...request, rootMessageId: source.id, clientMessageId: randomUUID() })
+      assert.equal(response.statusCode, 201, response.body)
+      const { message } = response.json().data
+      assert.equal(message.rootMessageId, source.id)
+      assert.equal(await ordinaryJobs(message.id), 1)
+      assert.equal((await card()).status, 'open')
+    }
+    const request = {
+      content: 'Only the printer ink.', clientMessageId: randomUUID(), nativeBrowserClientId: randomUUID(),
+    }
+    const typed = await f.send(request)
+    assert.equal(typed.statusCode, 201, typed.body)
+    answerId = typed.json().data.message.id
+    const replay = await f.send(request)
+    assert.equal(replay.statusCode, 200, replay.body)
+    assert.equal(replay.json().data.message.id, answerId)
+    assert.equal((await f.press()).statusCode, 409)
+    const stored = await card()
+    assert.equal(stored.status, 'resolved')
+    assert.equal(stored.responseMessageId, answerId)
+    assert.equal(stored.resolvedByUserId, f.seed.user.id)
+    assert.equal(stored.resolvedActionKey, null)
+    assert.equal(stored.resumeState, null)
+    assert.equal(stored.resumedByRunId, null)
+    assert.equal(await f.prisma.runCheckpoint.count({ where: { runId: f.run.id } }), 0)
+    assert.equal(await ordinaryJobs(answerId), 0)
+    assert.equal(await f.prisma.runThreadPendingMessage.count({ where: { messageId: answerId } }), 0)
+    const next = await f.send({ content: 'One more receipt arrived.' })
+    assert.equal(next.statusCode, 201, next.body)
+    assert.equal(await ordinaryJobs(next.json().data.message.id), 1)
+  } finally {
+    finish.resolve()
+    checkpointId = await note
+  }
+  await f.park(checkpointId)
+  await Promise.all([f.recover(), f.recover()])
+  const stored = await card()
+  assert.ok(stored.resumedByRunId)
+  assert.equal(stored.responseMessageId, answerId)
+  assert.equal(await ordinaryJobs(answerId), 0)
+  assert.equal(await f.prisma.run.count({ where: { continuationOfRunId: f.run.id } }), 1)
+  assert.equal(await f.prisma.queueJob.count({ where: { runId: stored.resumedByRunId, topic: 'run.execute' } }), 1)
+  const checkpoint = await f.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: f.run.id } })
+  assert.equal(checkpoint.consumedByRunId, stored.resumedByRunId)
+})
+
+const sendAfterCardRead = async (
+  t: test.TestContext, f: Awaited<ReturnType<typeof setup>>, afterRead: () => Promise<void>,
+) => {
+  const observed = Promise.withResolvers<void>()
+  const proceed = Promise.withResolvers<void>()
+  const db = f.prisma.$extends({ query: { agentCard: { async findFirst({ args, query }) {
+    const card = await query(args)
+    if (card?.id === f.posted.cardId) { observed.resolve(); await proceed.promise }
+    return card
+  } } } })
+  const app = appFor(db as unknown as PrismaClient, f.seed, [])
+  t.after(() => app.close())
+  const sending = app.inject({ method: 'POST', url: `/api/threads/${f.run.threadId}/messages`,
+    payload: { content: 'Printer ink only.' } }).then(result => result)
+  try {
+    await Promise.race([observed.promise, sending.then(result => assert.fail('Send missed the reserved card: ' + result.body))])
+    await afterRead()
+  } finally { proceed.resolve() }
+  const typed = await sending
+  assert.equal(typed.statusCode, 201, typed.body)
+  return typed.json().data.message.id as string
+}
+
+dbTest('parking between the typed send’s card read and its claim still wakes the run', async t => {
+  const f = await setup(t)
+  const checkpointId = await f.checkpoint()
+  const messageId = await sendAfterCardRead(t, f, async () => {
+    await f.park(checkpointId)
+    assert.equal((await f.prisma.run.findUniqueOrThrow({ where: { id: f.run.id } })).status, 'waiting_input')
+  })
+  const card = await f.prisma.agentCard.findUniqueOrThrow({ where: { id: f.posted.cardId } })
+  assert.equal(card.responseMessageId, messageId)
+  assert.ok(card.resumedByRunId)
+  assert.equal(await f.prisma.run.count({ where: { continuationOfRunId: f.run.id } }), 1)
+  assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: 'orchestrate:' + messageId } }), 0)
+})
+
+dbTest('another person joining after card lookup keeps a typed send on its ordinary route', async t => {
+  const f = await setup(t, false, 'member joins')
+  const messageId = await sendAfterCardRead(t, f, async () => {
+    await f.prisma.channelMember.create({ data: { channelId: f.seed.channel.id, userId: f.seed.other!.id } })
+  })
+  const card = await f.prisma.agentCard.findUniqueOrThrow({ where: { id: f.posted.cardId } })
+  assert.equal(card.status, 'open')
+  assert.equal(card.responseMessageId, null)
+  assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: 'orchestrate:' + messageId } }), 1)
+})
+
+for (const kind of ['non-waiting', 'another respondent'] as const) {
+  dbTest(`a top-level reply stays ordinary during an active run for a card marked ${kind}`, async t => {
+    const f = kind === 'non-waiting' ? await setup(t, true) : await setup(t, false, kind)
+    const response = await f.send({ content: 'Printer ink only.' })
+    assert.equal(response.statusCode, 201, response.body)
+    const card = await f.prisma.agentCard.findUniqueOrThrow({ where: { id: f.posted.cardId } })
+    assert.equal(card.status, 'open')
+    assert.equal(card.responseMessageId, null)
+    const messageId = response.json().data.message.id
+    assert.equal(await f.prisma.queueJob.count({ where: { idempotencyKey: 'orchestrate:' + messageId } }), 1)
+    assert.equal(await f.prisma.run.count({ where: { continuationOfRunId: f.run.id } }), 0)
+  })
 }
 
 for (const order of ['answer first', 'park first', 'concurrent'] as const) {

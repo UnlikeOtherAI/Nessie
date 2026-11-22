@@ -438,11 +438,13 @@ this standard, not an exception to it.
 - **A typed reply answers a waiting card.** In a conversation whose only
   person is the one talking and whose one agent is the card's
   (`isOneOnOneAgentRoom`, `@nessie/runtime` — the orchestrator's own
-  definition), a top-level message from one of the card's respondents, sent
-  while that agent's run is parked `waiting_input` on a `wait: true` card
-  (`AgentCard.waitRunId`), resumes the run with that message as the answer
-  (`answerWaitingCardInChat`, `api/src/services/agent-card-chat-answer.ts`,
-  inside the send's own transaction in `createThreadMessage`). It is
+  definition), a respondent can type a top-level answer as soon as the
+  agent posts a `wait: true` card. The send pins that card and commits the
+  person's message and its claim together (`answerWaitingCardInChat`).
+  If the agent is still writing the checkpoint, the answer stays on the
+  card until the run parks. Both the send and the park then check whether
+  that answer can resume the run. If the run was already parked when the
+  send found the card, the send resumes it in its own transaction. It is
   structural: nothing reads the message to decide whether it is an answer — in
   that room the waiting agent is the only one it can be for. The card is
   claimed by the press's own conditional UPDATE and the run brought back by

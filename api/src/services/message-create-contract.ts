@@ -42,7 +42,7 @@ export type CreateThreadMessageResult =
       // every other send.
       conversationTitle?: string
       // Set only when this top-level message answered the room agent's
-      // waiting card and resumed its run (`agent-card-chat-answer.ts`): the
+      // waiting card and reserved its continuation (`agent-card-chat-answer.ts`): the
       // run is already its answer, so nothing else may wake an agent for it.
       answeredCard?: ChatAnsweredCard
     }
@@ -60,6 +60,7 @@ export type CreateThreadMessageResult =
     }
 
 export type CreateThreadMessageInput = {
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   identityDirectory?: import('./uoa-identity-directory.js').UoaIdentityDirectory
   /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */
   clientsEmailRequest?: import('@nessie/schemas').ClientsEmailRequest
