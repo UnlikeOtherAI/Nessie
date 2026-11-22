@@ -9,7 +9,7 @@ import type { AgentAccessScope } from '@prisma/client'
 import type { AuthorizedActionContext, CrmField, CrmRecord } from '@nessie/schemas'
 import { redactDetectedSecrets } from '@nessie/schemas'
 
-import { buildNessieMcpServer } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import { clientsCrmTools } from '../src/mcp/tools/clients-crm.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { createCrmRecordService } from '../src/services/comms/crm-records/service.js'
@@ -127,9 +127,8 @@ dbTest('public MCP edits typed records with team, scope and version checks', asy
     }
     return { client, call }
   }
-  const { client, call } = await connect(['clients_read', 'clients_write'])
-  const listed = await client.listTools()
-  const recordTools = listed.tools.filter(tool => tool.name.startsWith('nessie_clients_crm_'))
+  const { call } = await connect(['clients_read', 'clients_write'])
+  const recordTools = nessieMcpTools().filter(tool => tool.name.startsWith('nessie_clients_crm_'))
     .filter(tool => !tool.name.startsWith('nessie_clients_crm_suggestion_'))
   assert.equal(recordTools.length, 33)
   const selected = { kind: 'businesses', objectId: 'company-object' }

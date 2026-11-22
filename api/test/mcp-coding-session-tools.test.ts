@@ -37,8 +37,9 @@ test('registered MCP wire checks scopes each call and preserves same-ID retry an
   try {
     await server.connect(serverTransport)
     await client.connect(clientTransport)
-    const listed = await client.listTools()
-    assert.ok(listed.tools.some(tool => tool.name === name))
+    const listed = await client.callTool({ name: 'nessie_tool_section_get', arguments: { tools: [name] } })
+    const catalogue = JSON.parse((listed.content as { text: string }[])[0]!.text)
+    assert.equal(catalogue.tools[0]?.name, name)
     const invoke = () => client.callTool({ name, arguments: { arguments: args } })
     assert.equal((await invoke()).isError, true)
     scopes = ['coding_sessions_read']
@@ -47,7 +48,8 @@ test('registered MCP wire checks scopes each call and preserves same-ID retry an
     scopes = ['coding_sessions_execute']
     const first = await invoke()
     assert.equal(first.isError, false)
-    assert.deepEqual(await invoke(), first)
+    assert.deepEqual(await client.callTool({ name: 'nessie_tool_run_write',
+      arguments: { name, arguments: { arguments: args } } }), first)
     assert.equal(calls.length, 2)
     assert.deepEqual(calls[0], calls[1])
     loseReply = true
@@ -91,8 +93,9 @@ test('registered refs tool has a write hint but authorizes the exact decoded ref
   try {
     await server.connect(serverTransport)
     await client.connect(clientTransport)
-    const descriptor = (await client.listTools()).tools.find(tool => tool.name === `nessie_${refs}`)
-    assert.equal(descriptor?.annotations?.readOnlyHint, false)
+    const listed = await client.callTool({ name: 'nessie_tool_section_get', arguments: { tools: [`nessie_${refs}`] } })
+    const catalogue = JSON.parse((listed.content as { text: string }[])[0]!.text)
+    assert.equal(catalogue.tools[0]?.effect, 'write')
     const schema = await client.callTool({ name: 'nessie_coding_session_schema_get', arguments: { toolName: refs } })
     assert.notEqual(schema.isError, true)
     assert.match(JSON.stringify(schema), /conditional-refresh/)
