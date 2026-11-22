@@ -1,8 +1,8 @@
-import { stableStringify } from '@nessie/db'
 import { z } from 'zod'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 import { SmsDomainError, lockSmsNumber, ownSmsNumber, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { requireSmsNumberOperationTeam } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import { smsReleaseNumber, smsReadOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadNumberRouting } from './sms-provider-numbers.js'
@@ -64,6 +64,7 @@ export const pauseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, input
 
 const Release = z.object({ numberId: z.string().uuid(), revision: z.number().int().nonnegative(),
   idempotencyKey: z.string().uuid() }).strict()
+const ReleaseRecord = Release.extend({ allocationId: z.string().uuid().nullable().optional() })
 
 /** Release is claimed and fencing is committed before the destructive provider call. */
 export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Release>) => {
@@ -76,7 +77,10 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
       where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
     })
     if (previous) {
-      if (previous.kind !== 'release' || stableStringify(previous.input) !== stableStringify(input)) {
+      await requireSmsNumberOperationTeam(tx, actor, previous)
+      const recorded = previous.kind === 'release' ? ReleaseRecord.safeParse(previous.input) : null
+      if (!recorded?.success || recorded.data.numberId !== input.numberId
+        || recorded.data.revision !== input.revision || recorded.data.idempotencyKey !== input.idempotencyKey) {
         throw new SmsDomainError('OPERATION_KEY_REUSED')
       }
       return { operation: previous, providerSid: null }
@@ -97,7 +101,8 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
     await tx.smsNumber.update({ where: { id: number.id }, data: { status: 'suspended', revision: { increment: 1 } } })
     const operation = await tx.smsOperation.create({ data: {
       organizationId: actor.organizationId, actorUserId: actor.userId, numberId: number.id,
-      key: input.idempotencyKey, kind: 'release', state: 'dispatching', input,
+      key: input.idempotencyKey, kind: 'release', state: 'dispatching',
+      input: { ...input, allocationId: allocation?.id ?? null },
     } })
     await smsAudit(tx, actor, 'number.release.claim', number.id)
     return { operation, providerSid: number.providerSid }
@@ -152,6 +157,7 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
     id: operationId, organizationId: actor.organizationId, kind: 'release',
   }, include: { number: true } })
   if (!operation?.number?.providerSid) throw new SmsDomainError('NOT_FOUND', 404)
+  await requireSmsNumberOperationTeam(deps.prisma, actor, operation)
   if (operation.number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError(
     'PROVIDER_ACCOUNT_CHANGED')
   if (operation.state === 'succeeded') return 'succeeded'
@@ -163,6 +169,7 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
   const reconciled = await deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, operation.numberId!)
     const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id }, include: { number: true } })
+    await requireSmsNumberOperationTeam(tx, actor, current)
     if (current.state === 'succeeded' || current.number?.status === 'released') return 'succeeded'
     if (current.state !== operation.state || current.number?.revision !== operation.number!.revision) {
       throw new SmsDomainError('OPERATION_CHANGED')

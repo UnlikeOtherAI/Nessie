@@ -120,6 +120,13 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **SMS numbers and calls.** Use the SMS directory to find the number and its
+  current revision. Programs can manage numbers, responders, destinations,
+  Inbox access and prepaid credit with the same permissions as in Clients.
+  Placing or transferring a call and settling outstanding SMS charges also
+  need **Message customers**.
+  [SMS number tools](plans/clients-sms-implementation.md#running-an-sms-number-over-mcp)
+  and [call tools](standards/voice-calling.md#phone-calls-over-mcp).
 - **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
   can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
   work to. With **Create and change agents**, which starts unticked,

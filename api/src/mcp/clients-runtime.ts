@@ -14,6 +14,8 @@ import {
   OutboxError,
   SelectedTeamManagementError,
   OutreachError,
+  SmsDomainError,
+  SmsProviderError,
   type CommsSmsRuntime,
 } from '@nessie/team-admin'
 
@@ -39,6 +41,8 @@ import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
 import { outboxTrackingSettings } from '../services/comms/outbox-tracking.js'
 import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
+import type { TelephoneModel } from '../services/voice/telephony/phone-paid-admission.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 /**
  * What the Clients tools are built with: the same contact, stage, send and
@@ -73,6 +77,11 @@ export type McpClientsRuntime = {
     threadTokenSecret: string
   }
   stages: CommsStagesReader
+  numberAdministration?: {
+    deps: RouteDeps
+    sms: CommsSmsRuntime | null
+    resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null>
+  }
 }
 
 const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 'describe'> => {
@@ -83,7 +92,8 @@ const createMcpEmailDocumentLinks = (): Pick<EmailDocumentLinks, 'findActive' | 
 export const createMcpClientsRuntime = (
   deps: RouteDeps,
   input: { meta: CommsMetaRuntime | null; sms: CommsSmsRuntime | null; stages: CommsStagesReader;
-    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null },
+    logger?: Parameters<typeof createOutreachServices>[1]['logger']; whatsapp?: WhatsAppTemplateRuntime | null;
+    resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> },
 ): McpClientsRuntime => ({
   trackingSettings: (actor, enabled) => outboxTrackingSettings(deps, actor, enabled),
   crm: createMcpCrmRuntime(deps),
@@ -109,6 +119,7 @@ export const createMcpClientsRuntime = (
     threadTokenSecret: deps.authSecret,
   },
   stages: input.stages,
+  numberAdministration: { deps, sms: input.sms, resolveTelephoneModel: input.resolveTelephoneModel },
 })
 
 export const CLIENTS_UNAVAILABLE = {
@@ -140,6 +151,12 @@ export const newsletterScope = async (prisma: PrismaClient, actor: AuthorizedAct
 type ClientsRefusal = { code: string; error: string; details?: Record<string, unknown> }
 
 export const clientsRefusal = (error: unknown): ClientsRefusal => {
+  if (error instanceof SmsProviderError) {
+    return { code: 'SMS_OPERATION_UNAVAILABLE', error: 'Phone number operation unavailable' }
+  }
+  if (error instanceof SmsDomainError || error instanceof UoaBillingError) {
+    return { code: error.code, error: error.message }
+  }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }
