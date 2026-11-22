@@ -26,6 +26,9 @@ import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsOutreachTools } from './tools/clients-outreach.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
 import { clientsServiceTools } from './tools/clients-services.js'
+import { smsApplicationTools } from './tools/sms-applications.js'
+import { smsNumberReadTools } from './tools/sms-numbers-read.js'
+import { smsPurchaseTools } from './tools/sms-purchase.js'
 import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
 import { documentFileTools } from './tools/document-files.js'
@@ -90,6 +93,9 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsOutboxTools(),
   ...clientsTemplateTools(),
   ...clientsServiceTools(),
+  ...smsNumberReadTools(),
+  ...smsApplicationTools(),
+  ...smsPurchaseTools(),
   ...sitePageTools(),
   ...agentTools(),
   ...agentTemplateTools(),

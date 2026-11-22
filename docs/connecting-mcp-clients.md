@@ -142,6 +142,12 @@ are named `nessie_<surface>_<verb>`:
   delivery reports, reusable wording, translations and WhatsApp approval
   submission. Sending or resuming a batch needs Message customers permission
   and its exact reviewed revision.
+- **SMS numbers** use `nessie_clients_sms_directory` to find applications and
+  `nessie_clients_sms_inventory` to read available numbers and prices. An
+  organization admin can prepare and submit an application, then use
+  `nessie_clients_sms_number_purchase` to open checkout with `clients_send`.
+  The person completes checkout and any carrier identity verification.
+  [SMS acquisition tools](plans/clients-sms-implementation.md#sms-acquisition-over-mcp)
 - **Customer services:** `nessie_clients_service_channels_list` discovers
   channels whose services you may manage; list, save, pause/resume and remove
   use the same rules as the Services section. Existing app/browser/calendar
