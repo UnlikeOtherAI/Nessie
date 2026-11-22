@@ -72,6 +72,7 @@ const seed = async (t: test.TestContext) => {
     await prisma.runCheckpoint.create({
       data: {
         agentId: agent.id, note: 'wait', organizationId: organization.id, reason: 'waiting_input',
+        sources: { version: 1, links: [], investigationReceipts: [] },
         runId: run.id, threadId: thread.id,
       },
     })

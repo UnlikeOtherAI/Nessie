@@ -64,6 +64,11 @@ export type CreateThreadMessageInput = {
   /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */
   clientsEmailRequest?: import('@nessie/schemas').ClientsEmailRequest
 
+  admitTicketReference?: () => Promise<{
+    intent: import('@nessie/schemas').TicketReferenceIntent
+    target: AgentMention
+  }>
+  admitInvestigation?: () => Promise<import('@nessie/schemas').InvestigationRecord>
   content: string
   attachmentIds?: string[]
   threadId: string
@@ -76,6 +81,8 @@ export type CreateThreadMessageInput = {
   wireframeContext?: import('@nessie/schemas').WireframeAuthoringContext
   kelpieDeviceId?: string
   nativeBrowserClientId?: string
+  directTextRecipientId?: string
+  channelMentionUserIds?: string[]
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send

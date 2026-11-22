@@ -43,7 +43,8 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
       // Three old originals fill three quarters of the allowance.
       const old: string[] = []
       for (const label of ['first', 'second', 'third']) {
-        old.push(await retainContextEvidence({ prisma, runId: run.id, payload: original(label, slice),
+        old.push(await retainContextEvidence({ investigations: [],
+          prisma, runId: run.id, payload: original(label, slice),
           sourceReceipts: [receipt(`source-${label}`)] }))
       }
       // An hour old, a minute apart, in the order they arrived.
@@ -66,9 +67,11 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
       }
 
       // Two more originals go past the allowance: the run keeps going.
-      const fourth = await retainContextEvidence({ prisma, runId: run.id, payload: original('fourth', slice),
+      const fourth = await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload: original('fourth', slice),
         sourceReceipts: [receipt('source-fourth')] })
-      const fifth = await retainContextEvidence({ prisma, runId: run.id, payload: original('fifth', slice),
+      const fifth = await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload: original('fifth', slice),
         sourceReceipts: [receipt('source-fifth')] })
       const rows = await prisma.runContextEvidence.findMany({ where: { runId: run.id },
         select: { id: true, retiredAt: true, bytes: true, metadataBytes: true } })
@@ -107,13 +110,15 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
       assert.deepEqual(after, before)
 
       // The same original arriving again is retained again.
-      assert.equal(await retainContextEvidence({ prisma, runId: run.id, payload: original('second', slice),
+      assert.equal(await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload: original('second', slice),
         sourceReceipts: [receipt('source-second')] }), old[1])
       assert.deepEqual(await readContextEvidence({ prisma, runId: run.id, evidenceId: old[1]!, authorize: open }),
         original('second', slice))
 
       // Only recent or referenced originals left: the run ends with a named reason and no queue retry.
-      const overflow = await retainContextEvidence({ prisma, runId: run.id, payload: original('sixth', slice * 2),
+      const overflow = await retainContextEvidence({ investigations: [],
+        prisma, runId: run.id, payload: original('sixth', slice * 2),
         sourceReceipts: [receipt('source-sixth')] }).catch((error: unknown) => error)
       assert(overflow instanceof ContextEvidenceCapacityError)
       assert.equal(failureNoticeKeyForReason(classifyError(overflow)), 'context_evidence_capacity')

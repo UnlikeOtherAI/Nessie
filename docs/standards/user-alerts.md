@@ -150,9 +150,8 @@ candidates. A context-free machine run does not acquire a human directory.
   `listOpenChannelMentionCandidates`; UOA-backed API and worker paths reuse
   their owning application's live roster and profile readers.
   `isOpenMentionChannel` (`@nessie/runtime`) is the one definition: public, not
-  a DM, not a system conversation. The API's message create and the worker's
-  agent-authored `createMessageMentionAlerts` both use it, so a person and an
-  agent address exactly the same people.
+  a DM, not a system conversation. A person's channel composer further narrows
+  delivery to the IDs admitted for that send.
 - **A private or protected channel addresses members only.** A non-member named
   there is not in `metadata.mentions.userIds`, so they get no `UserAlert` row,
   no reply-thread follow, no `alert.created`, and — because push recipients are
@@ -172,23 +171,21 @@ candidates. A context-free machine run does not acquire a human directory.
   (`deep-water-<kind>:<runId>`), follows the reply thread and queues the push in
   the notice's own transaction, and publishes `alert.created` after commit —
   never by parsing an `@` out of the text.
-- **Invite before sending.** Before a draft that @mentions people is posted in
-  a standard channel, the composer (`useMentionInviteGate`) asks
-  `GET /api/channels/:channelId/mention-audience?userIds=…` which of them cannot
-  read the room (`resolveChannelMentionAudience`). The invite preview reads the
-  current selected-team roster under the original human proof, without consulting
-  historical UOA membership copies. The server answers: an open
-  channel, a DM and a system conversation have no outsiders (no prompt — DM
-  membership is fixed); a private or protected channel's outsiders are the
-  named active members with no `ChannelMember` row; an unknown id is dropped,
-  and a reader who cannot see the channel gets `404 CHANNEL_NOT_FOUND`.
-  `viewerCanAddMembers` is `canModifyChannel`, the gate
-  `POST /api/channels/:channelId/members` applies, so the dialog never offers
-  an invite the write would refuse — it says so and offers only "Send without
-  inviting". **Invite and send** adds each person through that member write,
-  then posts; **Send without inviting** posts unchanged; **Cancel** puts the
-  draft back. Project membership plays no part: a channel's readers are decided
-  by its visibility and membership alone (`getVisibleChannel`).
+- **A person chooses how to reach a nonmember.** The channel and reply composers
+  send the selected teammate IDs to `GET /api/channels/:channelId/mention-audience`.
+  The read checks current team membership and channel membership in public and
+  protected channels. A sender-only A2UI choice card appears before posting.
+  Its three actions all keep the original post or reply. Direct delivery also
+  sends just the authored text to each person's one-to-one DM. Files stay on the
+  original post. Adding people uses the normal membership write and grants
+  access to channel history. Only a sender with membership-management rights
+  sees that option. Posting here alone omits outsiders from mention alerts.
+  Dismissing the card keeps the draft and files. The client retains a separate
+  idempotency key for each DM until delivery is acknowledged.
+- **The selected IDs narrow the channel post's alerts.** The message writer
+  checks current team and channel membership. The audience decision and DM
+  recipients stay out of shared message metadata. Older senders and
+  agent-authored messages retain the open-channel resolution above.
 
 - **An agent's mention rings as a person's does.** The API queues the push
   with a person's message; an agent's message is written by the worker, where

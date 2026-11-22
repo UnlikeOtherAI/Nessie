@@ -154,15 +154,16 @@ let openDoorwayMessageId: string | null = null
 
 /** A message-local, content-free pointer. It rechecks entitlement before an
  * offer and disables the live body query until the shared overlay is visible. */
-export const MailSurfaceDoorwayChip = ({ messageId, metadata }: {
+export const MailSurfaceDoorwayChip = ({ messageId, metadata, projectedReceipt = false }: {
+  projectedReceipt?: boolean
   messageId: string
   metadata: Record<string, unknown> | undefined
 }) => {
   const doorway = readMailSurfaceDoorway(metadata)
   if (doorway && (doorway.mode === 'thread' || doorway.threadIds?.length)) {
-    return <EmailChatCard doorway={doorway} />
+    return <EmailChatCard projectedReceipt={projectedReceipt} doorway={doorway} />
   }
-  return <MailSurfaceLauncher messageId={messageId} metadata={metadata} />
+  return !projectedReceipt && <MailSurfaceLauncher messageId={messageId} metadata={metadata} />
 }
 
 const MailSurfaceLauncher = ({ messageId, metadata }: {

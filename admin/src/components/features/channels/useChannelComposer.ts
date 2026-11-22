@@ -7,6 +7,7 @@ import {
 import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput'
 import {
   useSendMessage,
+  useSendMessageToThread,
   useUploadAttachment,
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
@@ -31,7 +32,9 @@ import {
   type StagedAttachment,
 } from './useComposerAttachments'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
-import { useMentionInviteGate } from './useMentionInviteGate'
+import { useOpenDm } from '../../../facades/channels/hooks'
+import type { MentionDelivery } from './mention-invite'
+import { MentionAudienceError, useMentionInviteGate, type MentionInviteController } from './useMentionInviteGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
   secretCaptureProjectId,
@@ -70,6 +73,8 @@ export const useChannelComposer = ({
 }: UseChannelComposerParams) => {
   const { t } = useTranslation('channels')
   const sendMessage = useSendMessage(activeThreadId)
+  const openDm = useOpenDm()
+  const sendDirect = useSendMessageToThread()
   const uploadAttachment = useUploadAttachment()
   const attachments = useComposerAttachments()
   // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
@@ -174,7 +179,12 @@ export const useChannelComposer = ({
       rawText: string,
       agentMentions: AgentMention[] = [],
       extraAttachments: StagedAttachment[] = [],
-      options: { ownsSendLock?: boolean; preserveDraftText?: boolean; explicitGoalIntent?: true } = {},
+      options: {
+        ownsSendLock?: boolean
+        preserveDraftText?: boolean
+        explicitGoalIntent?: true
+        audience?: MentionDelivery
+      } = {},
     ) => {
       if (sendInFlightRef.current && !options.ownsSendLock) return
       const text = rawText.trim()
@@ -220,7 +230,10 @@ export const useChannelComposer = ({
         agentMentions,
         clientMessageId: newClientMessageId(),
         content: attemptText,
-        extras: sendExtras,
+        extras: { ...sendExtras,
+          ...(options.audience ? { channelMentionUserIds: options.audience.channelMentionUserIds } : {}) },
+        ...(options.audience?.directUserIds?.length ? { directCopies: options.audience.directUserIds.map(userId =>
+          ({ userId, clientMessageId: newClientMessageId() })) } : {}),
         ...(options.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
         ...(requiresConfirmation && activeChannel.adminOnlyPosting && !sendExtras.rootMessageId
           ? { requiresConfirmation: true as const } : {}),
@@ -234,6 +247,7 @@ export const useChannelComposer = ({
         activeDraftContextRef.current === attemptDraftContext
         && activeDraftContextRef.current.draftKey === attemptDraftKey
         && activeAttemptIdRef.current === sendAttempt.clientMessageId
+      let posted = false
       try {
         if (!isRetry) {
           setDraft((current) => ({
@@ -247,7 +261,7 @@ export const useChannelComposer = ({
           await draft.flush()
         }
         // Attachment-only posts appear on the refetch instead of an optimistic bubble.
-        if (attemptText && !deliver) {
+        if (attemptText && !deliver && !sendAttempt.directCopies?.length) {
           const optimistic: OptimisticMessage = {
             clientId: sendAttempt.clientMessageId,
             content: attemptText,
@@ -286,6 +300,33 @@ export const useChannelComposer = ({
           ...sendAttempt.extras,
           ...(sendAttempt.requiresConfirmation ? { requiresConfirmation: true } : {}),
         })
+        if (sendAttempt.directCopies?.length) {
+          posted = true
+          if (!isCurrentAttempt()) return
+          setDraft(current => current.sendAttempt?.clientMessageId === sendAttempt.clientMessageId
+            ? { ...current, sendAttempt: { ...current.sendAttempt, sourcePosted: true } } : current)
+          await draft.flush()
+          if (result?.message.content !== attemptText || result.message.deletedAt) {
+            throw new Error('The source message changed before direct delivery')
+          }
+        }
+        // These are independent person-to-person writes. The source, files, reply
+        // root and channel metadata are never part of the DM request.
+        for (const copy of sendAttempt.directCopies ?? []) {
+          if (!isCurrentAttempt()) return
+          const dm = await openDm.mutateAsync(copy.userId)
+          if (!isCurrentAttempt()) return
+          await sendDirect.mutateAsync({ threadId: dm.defaultThreadId, content: attemptText,
+            clientMessageId: copy.clientMessageId, directTextRecipientId: copy.userId })
+          if (!isCurrentAttempt()) return
+          setDraft(current => {
+            const attempt = current.sendAttempt
+            if (attempt?.clientMessageId !== sendAttempt.clientMessageId) return current
+            return { ...current, sendAttempt: { ...attempt,
+              directCopies: attempt.directCopies?.filter(recipient => recipient.userId !== copy.userId) } }
+          })
+          await draft.flush()
+        }
         if (!isCurrentAttempt()) return
         // Staged files are dropped only once they are safely linked, so a
         // failed send keeps them for a retry. The draft goes with them: a sent
@@ -319,7 +360,7 @@ export const useChannelComposer = ({
         if (delivered) delivered()
       } catch (error) {
         if (!isCurrentAttempt()) return
-        const definitiveRefusal = isDefinitiveSendRefusal(error) && !isRetry
+        const definitiveRefusal = !posted && isDefinitiveSendRefusal(error) && !isRetry
         if (definitiveRefusal) {
           setOptimisticMessages((current) =>
             current.filter((entry) => entry.clientId !== sendAttempt.clientMessageId),
@@ -332,13 +373,13 @@ export const useChannelComposer = ({
           )
         }
         setDraft((current) =>
-          settleComposerSendAttempt(current, sendAttempt.clientMessageId, error, isRetry),
+          settleComposerSendAttempt(current, sendAttempt.clientMessageId, error, isRetry || posted),
         )
         if (definitiveRefusal) {
           activeAttemptIdRef.current = null
           sendAttemptLockedRef.current = false
         }
-        setSendError(error instanceof MessageNotSentError ? error.message
+        setSendError(posted ? t('child.mentionInvite.directFailed') : error instanceof MessageNotSentError ? error.message
           : definitiveRefusal || isSendAccessRefusal(error)
             ? formErrorMessage(error, t('child.sendError')) : null)
       } finally {
@@ -347,26 +388,18 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, attachments, clearDraft, deliver, draft, draftKey, interceptSecret, sendMessage,
+    [activeChannel, attachments, clearDraft, deliver, draft, draftKey, interceptSecret, openDm, sendDirect, sendMessage,
       getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
       setPendingInviteMessageIds, setOptimisticMessages, t],
   )
 
-  const restoreDraft = useCallback((text: string) => {
-    setMessage(text)
-    mentionRef.current?.setText(text)
-  }, [setMessage])
   const mentionGate = useMentionInviteGate({
-    activeChannel,
-    currentUserId,
-    deliver: deliverText,
-    restoreDraft,
+    activeChannel, currentUserId, draftKey, threadId: activeThreadId,
+    announcement: Boolean(requiresConfirmation ||
+      (activeChannel?.mandatoryAnnouncements && activeChannel.viewerCanConfigureAnnouncements)),
   })
-  const { clearToSend } = mentionGate
+  const { check } = mentionGate
 
-  // Asks before a post that @mentions somebody who cannot read the channel.
-  // A draft the delivery path would refuse anyway (too long, carrying a
-  // secret, empty) goes straight there, so its own dialog comes first.
   const sendText = useCallback(
     async (rawText: string, agentMentions: AgentMention[] = [],
       options: { explicitGoalIntent?: true } = {}) => {
@@ -375,17 +408,22 @@ export const useChannelComposer = ({
         return
       }
       const text = rawText.trim()
-      if (text && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
+      if (!deliver && text && text.length <= CHAT_MESSAGE_MAX_CHARS && !detectSecrets(text)[0]) {
         try {
-          if (!(await clearToSend(text, agentMentions))) return
+          const editor = mentionRef.current
+          const editorText = editor?.getText()
+          const sameText = editorText !== undefined && editorText.trim() === text
+          return await check(sameText ? editorText : rawText, sameText ? editor!.getMentionRanges() : [],
+            audience => deliverText(rawText, agentMentions, [], { ...options, audience }))
         } catch (error) {
-          setSendError(formErrorMessage(error, t('child.sendError')))
+          setSendError(error instanceof MentionAudienceError ? error.message
+            : formErrorMessage(error, t('child.mentionInvite.checkError')))
           return
         }
       }
       await deliverText(rawText, agentMentions, [], options)
     },
-    [clearToSend, deliverText, draft.draft, t],
+    [check, deliver, deliverText, draft.draft, t],
   )
 
   const insertEmoji = useCallback((emoji: string) => {
@@ -458,6 +496,20 @@ export const useChannelComposer = ({
     && deliveringAttempt.context === activeDraftContextRef.current
     && deliveringAttempt.clientMessageId === draft.draft.sendAttempt?.clientMessageId
 
+  const mentionInvite: MentionInviteController = {
+    ...mentionGate.controller,
+    onStopRetryingDirect: draft.draft.sendAttempt?.sourcePosted ? () => {
+      if (sendInFlightRef.current || !draft.readDraft().sendAttempt?.sourcePosted) return
+      // The source already owns the files. End only the unacknowledged DM retries.
+      attachments.clearStaged()
+      clearDraft()
+      activeAttemptIdRef.current = null
+      sendAttemptLockedRef.current = false
+      setRequiresConfirmation(false)
+      setSendError(null)
+    } : undefined,
+  }
+
   return {
     message,
     requiresConfirmation,
@@ -467,9 +519,11 @@ export const useChannelComposer = ({
     oversizePaste,
     setOversizePaste,
     mentionRef,
-    isSendPending: sendMessage.isPending || isSendingAsFile || isDeliveringCurrentAttempt,
+    isSendPending: mentionGate.controller.pending || sendMessage.isPending
+      || isSendingAsFile || isDeliveringCurrentAttempt,
     hasUnresolvedAttempt: Boolean(draft.draft.sendAttempt) && !isDeliveringCurrentAttempt,
-    sendError,
+    sendError: sendError ?? (!isDeliveringCurrentAttempt && draft.draft.sendAttempt?.sourcePosted
+      ? t('child.mentionInvite.directFailed') : null),
     attachments,
     insertEmoji,
     sendText,
@@ -483,6 +537,6 @@ export const useChannelComposer = ({
     secretCapture,
     confirmSecretCapture,
     dismissSecretCapture,
-    mentionInvite: mentionGate.controller,
+    mentionInvite,
   }
 }

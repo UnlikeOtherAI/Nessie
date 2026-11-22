@@ -1,64 +1,26 @@
+import { resolveMessageSurface } from './resolve-message-surface'
+import { ChatMessageSurface } from './ChatMessageSurface'
 import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
-import {
-  isResearchRunRefMessage, readOutboxRequestRef, readSpecialistTeamRef, readTaskListPresentation,
-} from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
-import { SpecialistTeamMessage } from './SpecialistTeamMessage'
 import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
-import { AgentCardMessage } from './AgentCardMessage'
-import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
-import { AgentHandoffDoorway } from './AgentHandoffDoorway'
-import { AllowedByRuleCard } from './AllowedByRuleCard'
-import { CommsConnectCard } from './CommsConnectCard'
-import { ConversationCard } from './ConversationCard'
-import { DocumentRefChip } from './DocumentRefChip'
-import { EmailAccountConnectCard } from './EmailAccountConnectCard'
-import { GmailDraftCard } from './GmailDraftCard'
-import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CollapsibleMessageText } from './CollapsibleMessageText'
-import { MessageRefChip } from './MessageRefChip'
-import { MessageUiCards } from './MessageUiCards'
 import type { ResolveReactorName } from './ReactionPills'
 import { RestrictedMessageCard, type DisclosureDuration } from './RestrictedMessageCard'
-import { ApprovalGate } from './ApprovalGate'
-import { RunStopContinue } from './RunStopContinue'
-import { RunRestart } from './RunRestart'
-import { TodoProgressCard } from './TodoProgressCard'
-import { VoiceCallMessage, readVoiceCallRecord } from './VoiceCallMessage'
-import { WebSearchResultsCard } from './WebSearchResultsCard'
-import { WorkflowPreviewCard } from './WorkflowPreviewCard'
-import { WorkflowRunCard } from './WorkflowRunCard'
-import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
-import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
-import { useCarriesTableCard } from '../tables/card/carries-table-card'
-import { DashboardPresentation } from '../dashboards/DashboardPresentation'
-import { TaskPresentation } from './TaskPresentation'
-import { TaskListPresentation } from './TaskListPresentation'
-import { EmbeddedWidget, readMessageEmbedIds } from '../dashboards/EmbeddedWidget'
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
 import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
 
-// Ordinary messages do not load app connection UI or start its setup hooks.
-const AppSetupCard = lazy(() => import('./AppSetupCard')
-  .then(module => ({ default: module.AppSetupCard })))
-// Nor do they load the table card and the Tables hooks behind it.
-const TableCard = lazy(() => import('../tables/card/TableCard')
-  .then(module => ({ default: module.TableCard })))
-// Nor the provider permission card, with its product marks and both permission catalogs.
-const ScopeRequestCard = lazy(() => import('./ScopeRequestCard')
-  .then(module => ({ default: module.ScopeRequestCard })))
-
 interface ChannelMessageBodyProps {
-  /** A projected exchange can be copied, but has no message mutations. */
+  /** A historical reader can inspect this message without acting on its resources. */
+  projectedReceipt?: boolean
   readOnly?: boolean
   message: ThreadMessageRecord
   /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
@@ -97,6 +59,7 @@ interface ChannelMessageBodyProps {
 // edit state. Keeping the payload together means a new card does not change
 // author identity or navigation behavior.
 export const ChannelMessageBody = ({
+  projectedReceipt = false,
   readOnly = false,
   message,
   folded = false,
@@ -127,26 +90,14 @@ export const ChannelMessageBody = ({
   const { t } = useTranslation('channels')
   const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
   const displayContent = agentMessageDisplayText(message)
-  const voiceCall = readVoiceCallRecord(message.metadata)
+  const { id, threadId, metadata, chatSurface, role } = message
+  const surface = useMemo(() => resolveMessageSurface(id, threadId, metadata, chatSurface, role),
+    [id, threadId, metadata, chatSurface, role])
+  const voiceCall = !isEditingMessage && !message.restricted && !message.deletedAt ? surface.voiceCall : null
   const attachments = useMessageAttachments((message.attachmentCount ?? 1) > 0 ? message.id : null)
   const transcriptAttachment = voiceCall?.transcriptAttachmentId
     ? attachments.find((attachment) => attachment.id === voiceCall.transcriptAttachmentId)
     : undefined
-  const carriesAgentCard = Boolean(
-    (message.metadata as { agentCard?: unknown } | undefined)?.agentCard,
-  )
-  const carriesWebSearchCard = Boolean(
-    (message.metadata as { webSearch?: unknown } | undefined)?.webSearch,
-  )
-  // A research card's text is its plain-text twin for search and models; the
-  // feed renders the card, which reads the run live for this viewer.
-  const carriesResearchCard = isResearchRunRefMessage(message.metadata)
-  const carriesOutboxCard = readOutboxRequestRef(message.metadata) !== null
-  const carriesTableCard = useCarriesTableCard(message.metadata)
-  // A ticket list's text is the same list in words, for search and the model.
-  const carriesTaskList = readTaskListPresentation(message.metadata) !== null
-  const specialistTeam = readSpecialistTeamRef(message.metadata)
-  const outcomeJobId = readOutcomeJobId(message.metadata)
   const threadRootMessageId = message.rootMessageId ?? message.id
   const broadcastRootId = getReplyBroadcastRootId(message.metadata)
   const openThread =
@@ -197,33 +148,30 @@ export const ChannelMessageBody = ({
         />
       ) : (
         <>
-          <MessageRefChip metadata={message.metadata} onOpenThread={onOpenThread} />
-          {/* A card message's `content` is the same card rendered as plain text.
-              Other clients and the model use it; the feed renders the card once. */}
           {creditRefusal ? <BillingRecoveryNotice /> : null}
-          <ApprovalGate metadata={message.metadata}
-            messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard
-            || carriesOutboxCard || carriesTableCard || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
-            || readMailSurfaceDoorway(message.metadata) ? null : (
-            <CollapsibleMessageText folded={folded}>
-              <MessageMarkdown
-                allowRemoteImages={message.role === 'user' && Boolean(message.userId)
-                  && message.author?.id === message.userId && !message.agentId}
-                renderInlineText={renderContent}
-              >
-                {displayContent}
-              </MessageMarkdown>
-            </CollapsibleMessageText>
-          )} />
-          {voiceCall ? (
-            <VoiceCallMessage
-              compacted={voiceCall.compacted}
-              content={displayContent}
-              transcriptAttachmentId={voiceCall.transcriptAttachmentId}
-              transcriptAttachment={transcriptAttachment}
-            />
-          ) : null}
-          {message.restrictedSources && shareRestrictedMessage ? (
+          <ChatMessageSurface
+            message={message}
+            components={surface.components}
+            voiceCall={voiceCall}
+            projectedReceipt={projectedReceipt}
+            readOnly={readOnly}
+            displayText={displayContent}
+            isExternalAgent={isExternalAgentConversation && message.role === 'assistant'}
+            transcriptAttachment={transcriptAttachment}
+            onOpenThread={onOpenThread}
+            content={creditRefusal ? null : (
+              <CollapsibleMessageText folded={folded}>
+                <MessageMarkdown
+                  allowRemoteImages={message.role === 'user' && Boolean(message.userId)
+                    && message.author?.id === message.userId && !message.agentId}
+                  renderInlineText={renderContent}
+                >
+                  {displayContent}
+                </MessageMarkdown>
+              </CollapsibleMessageText>
+            )}
+          />
+          {!projectedReceipt && message.restrictedSources && shareRestrictedMessage ? (
             <div className="mt-2">
               <RestrictedMessageCard
                 allowStanding={message.canShareStanding ?? false}
@@ -236,54 +184,6 @@ export const ChannelMessageBody = ({
           ) : null}
         </>
       )}
-      {!isEditingMessage ? (
-        <MessageUiCards
-          isExternalAgent={isExternalAgentConversation && message.role === 'assistant'}
-          metadata={message.metadata}
-          place={{ rootMessageId: message.rootMessageId ?? null, threadId: message.threadId }}
-        />
-      ) : null}
-      {!isEditingMessage
-        ? readMessageEmbedIds(message.metadata).map((embedId) => (
-          <div className="mt-2" key={embedId}>
-            <EmbeddedWidget embedId={embedId} surface="message" />
-          </div>
-        ))
-        : null}
-      {!isEditingMessage ? <DashboardPresentation metadata={message.metadata} threadId={message.threadId} /> : null}
-      {!isEditingMessage ? <TaskPresentation metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <TaskListPresentation metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <CommsConnectCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <EmailAccountConnectCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <GmailDraftCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? (
-        <MailSurfaceDoorwayChip messageId={message.id} metadata={message.metadata} />
-      ) : null}
-      {!isEditingMessage && Boolean(message.metadata?.card) ? (
-        <Suspense fallback={null}><ScopeRequestCard metadata={message.metadata} /></Suspense>
-      ) : null}
-      {!isEditingMessage ? <AllowedByRuleCard metadata={message.metadata} /> : null}
-      {!isEditingMessage && Boolean(message.metadata?.appSetupCard) ? (
-        <Suspense fallback={null}><AppSetupCard metadata={message.metadata} /></Suspense>
-      ) : null}
-      {!isEditingMessage ? <RunStopContinue metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <RunRestart metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AgentCardMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <OutcomeJobMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <SpecialistTeamMessage metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <WebSearchResultsCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <TodoProgressCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <DocumentRefChip metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <AgentHandoffDoorway metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ConversationCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ResearchRunCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <ResearchNoticeActions metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <OutboxRequestCard metadata={message.metadata} /> : null}
-      {!isEditingMessage && carriesTableCard ? (
-        <Suspense fallback={null}><TableCard metadata={message.metadata} /></Suspense>
-      ) : null}
-      {!isEditingMessage ? <WorkflowRunCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <WorkflowPreviewCard metadata={message.metadata} /> : null}
       {(message.attachmentCount ?? 1) > 0 ? (
         <MessageAttachments
           attachments={attachments}
@@ -326,7 +226,7 @@ export const ChannelMessageBody = ({
           onStartEdit={onStartEdit}
         />
       ) : null}
-      {message.requiresConfirmation && !message.deletedAt ? (
+      {!projectedReceipt && message.requiresConfirmation && !message.deletedAt ? (
         <AnnouncementConfirmationControl messageId={message.id}
           isAuthor={message.userId === meUserId}
           canViewStatus={message.userId === meUserId || viewerCanConfigureAnnouncements === true} />

@@ -1,3 +1,4 @@
+import { revalidateInvestigation } from './investigation-receipts.js'
 import { judgeMailAutomationOutcome, restoreMailAutomationDeliveryState } from './mail-automation-outcome.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -52,6 +53,7 @@ export const handleRunLoopOutcome = async (
     streamStarted: boolean
   },
 ): Promise<RunLoopOutcome> => {
+  await revalidateInvestigation(deps, payload, context)
   const responseText = stripLeadingSectionTag(input.loopResult.finalText)
 
   if (input.loopResult.pendingApproval && !input.handoffLocator) {
