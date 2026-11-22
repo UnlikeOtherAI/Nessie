@@ -29,10 +29,11 @@ export const NEWSLETTER_ELEMENT_METRICS = {
   event: { leaf: 72 },
   feature: { tile: 44 },
   // At `md` the veil keeps a line of body text readable over a white picture; `sm` is for a headline alone.
-  hero: { height: { lg: 420, md: 320, sm: 220 }, veil: { lg: 0.75, md: 0.62, sm: 0.45 } },
+  hero: { height: { lg: 420, md: 320, sm: 220, xl: 560 }, veil: { lg: 0.75, md: 0.62, sm: 0.45 } },
   marker: 32,
   portrait: { lg: 96, md: 72, sm: 48 },
   price: { lg: 44, md: 32, sm: 22 },
+  quote: { lg: 26, md: 20, sm: 16 },
   progress: 12,
   rating: { lg: 34, md: 26, sm: 20 },
   stat: { lg: 56, md: 40, sm: 28 },
@@ -92,7 +93,7 @@ export const drawSteps = ({ props }: Of<'Steps'>, draw: Draw): string => {
     const below = index === items.length - 1 ? 0 : M.blockGap
     return `<tr><td width="${column}" valign="top" style="width:${column}px;padding:${props.marker === 'dot' ? 7 : 0}px 0 ${below}px 0;">`
       + `${marker(index)}</td><td valign="top" style="padding:${props.marker === 'dot' ? 0 : 4}px 0 ${below}px 12px;">`
-      + `${item.title.trim() ? `<div style="font-size:${M.text.fontSize}px;font-weight:700;line-height:1.4;">${esc(item.title)}</div>` : ''}`
+      + `${item.title.trim() ? `<div style="${headingFamily(draw)}font-size:${M.text.fontSize}px;font-weight:700;line-height:1.4;">${esc(item.title)}</div>` : ''}`
       + `${item.text.trim() ? `<div style="margin:2px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(item.text)}</div>` : ''}`
       + '</td></tr>'
   })
@@ -169,8 +170,9 @@ export const drawFeature = ({ props }: Of<'Feature'>, draw: Draw): string => {
   const tile = props.color ?? newsletterFaintColor(draw.style.accentColor, draw.surface)
   const icon = `<table ${TABLE} style="border-collapse:separate;"><tr><td width="${size}" height="${size}" align="center" `
     + `valign="middle" bgcolor="${tile}" style="width:${size}px;height:${size}px;border-radius:10px;background:${tile};`
-    + `font-size:22px;line-height:${size}px;">${esc(props.icon)}</td></tr></table>`
-  const words = `<div style="font-size:${M.text.fontSize}px;font-weight:700;line-height:1.4;">${esc(props.title)}</div>`
+    // A character, unlike an emoji, takes a colour: the one that reads on its tile.
+    + `color:${newsletterReadableOn(tile)};font-size:22px;font-weight:700;line-height:${size}px;">${esc(props.icon)}</td></tr></table>`
+  const words = `<div style="${headingFamily(draw)}font-size:${M.text.fontSize}px;font-weight:700;line-height:1.4;">${esc(props.title)}</div>`
     + `${props.text.trim() ? `<div style="margin:2px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(props.text)}</div>` : ''}`
   if (props.layout === 'stacked') {
     return `<div style="text-align:${props.align};">${aligned(props.align, icon)}<div style="margin:10px 0 0 0;">${words}</div></div>`
@@ -202,7 +204,7 @@ export const drawFaq = ({ props }: Of<'Faq'>, draw: Draw): string => {
   return `<table ${TABLE} width="100%">${items.map((item, index) =>
     `<tr><td style="padding:${index === 0 ? 0 : 14}px 0 ${index === items.length - 1 ? 0 : 14}px 0;`
     + `${ruled && index > 0 ? `border-top:1px solid ${line(draw)};` : ''}">`
-    + `<div style="font-size:${M.text.fontSize}px;font-weight:700;line-height:1.4;">${esc(item.question)}</div>`
+    + `<div style="${headingFamily(draw)}font-size:${M.text.fontSize}px;font-weight:700;line-height:1.4;">${esc(item.question)}</div>`
     + `<div style="margin:4px 0 0 0;font-size:15px;line-height:${M.text.lineHeight};">${htmlLines(item.answer)}</div></td></tr>`).join('')}</table>`
 }
 

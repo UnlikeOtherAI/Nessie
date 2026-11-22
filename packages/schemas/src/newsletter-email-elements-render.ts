@@ -184,7 +184,8 @@ const drawQuote = ({ props }: Of<'Quote'>, draw: Draw): string => {
     + '</tr></table>')}</div>` : ''
   const body = `<div style="text-align:${props.align};"><div style="font-family:Georgia,'Times New Roman',serif;`
     + `font-size:44px;line-height:0.8;color:${mark};">&ldquo;</div>`
-    + `<div style="margin:6px 0 0 0;font-size:20px;line-height:1.45;font-style:italic;">${htmlLines(props.text)}</div>${by}</div>`
+    + `<div style="margin:6px 0 0 0;font-size:${E.quote[props.size ?? 'md']}px;line-height:1.45;font-style:italic;">`
+    + `${htmlLines(props.text)}</div>${by}</div>`
   if (!props.background) return body
   return `<table ${TABLE} width="100%" style="border-collapse:separate;"><tr><td bgcolor="${props.background}" `
     + `style="background:${props.background};border-radius:${M.box.radius}px;padding:${M.box.paddingX}px;color:${inside.text};">`
@@ -205,7 +206,7 @@ const productCard = (item: Item, sale: Sale, draw: Draw, available: number): str
     alt: item.alt, radius: M.pictureRadius, src, width,
     ...(item.buttonUrl.trim() ? { href: trackedLink(item.buttonUrl, draw) } : {}),
   }) : ''
-  const words = `<div style="font-size:${M.text.fontSize}px;font-weight:700;line-height:1.3;">${esc(item.name)}</div>`
+  const words = `<div style="${headingFamily(inside)}font-size:${M.text.fontSize}px;font-weight:700;line-height:1.3;">${esc(item.name)}</div>`
     + `${item.price.trim() ? `<div style="margin:4px 0 0 0;">${priceWords({ align: 'left', amount: item.price, note: '', size: 18, was: item.was }, inside)}</div>` : ''}`
     + `${item.text.trim() ? `<div style="margin:6px 0 0 0;font-size:14px;line-height:1.5;">${htmlLines(item.text)}</div>` : ''}`
     + `${item.buttonLabel.trim() ? `<div style="margin:12px 0 0 0;">${buttonTable({
@@ -225,18 +226,28 @@ const drawProducts = ({ props }: Of<'Products'>, draw: Draw, available: number):
   const items = props.items.filter((item) => item.name.trim() || item.pictureId || item.stockId)
   if (items.length === 0) return ''
   const across = props.perRow
-  const share = (100 / across).toFixed(2)
-  const half = M.columnGap / 2
-  const room = Math.floor((available - M.columnGap * (across - 1)) / across)
-  const cell = props.phone === 'pair' ? 'nl-col-pair' : 'nl-col nl-col-gap'
+  const pixels = (available - M.columnGap * (across - 1)) / across
+  const percent = (width: number) => `${Math.round(width / available * 10000) / 100}%`
+  const pair = props.phone === 'pair'
+  // Side by side each card is its cell, so every card in a row is as tall as the tallest; two across on a
+  // phone the cells are spaced by their own padding, so the card is drawn inside its cell instead.
+  const onCell = props.background && !pair ? props.background : undefined
+  const inside = onCell ? drawOn(draw, onCell) : draw
+  const sale: Sale = { background: onCell ? undefined : props.background, layout: 'stacked', look: props.look }
+  const gap = `<td class="${pair ? 'nl-gap-none' : 'nl-gap'}" width="${percent(M.columnGap)}" style="width:${percent(M.columnGap)};`
+    + 'font-size:0;line-height:0;">&nbsp;</td>'
   const rows: string[] = []
   for (let start = 0; start < items.length; start += across) {
     const cells = Array.from({ length: across }, (_unused, index) => {
       const item = items[start + index]
-      return `<td class="${cell}" width="${share}%" valign="top" style="width:${share}%;padding:0 ${index === across - 1 ? 0 : half}px 0 `
-        + `${index === 0 ? 0 : half}px;">${item ? productCard(item, { ...props, layout: 'stacked' }, draw, room) : ''}</td>`
+      const card = item && onCell
+        ? ` bgcolor="${onCell}" style="width:${percent(pixels)};background:${onCell};border-radius:${M.cell.radius}px;`
+          + `padding:${M.cell.padding}px;color:${inside.text};"`
+        : ` style="width:${percent(pixels)};"`
+      return `<td class="${pair ? 'nl-col-pair' : `nl-col${onCell ? ' nl-cell' : ''}`}" width="${percent(pixels)}" valign="top"${card}>`
+        + `${item ? productCard(item, sale, inside, Math.round(pixels) - (onCell ? M.cell.padding * 2 : 0)) : ''}</td>`
     })
-    rows.push(`<table ${TABLE} width="100%"><tr>${cells.join('')}</tr></table>`)
+    rows.push(`<table ${TABLE} width="100%" style="border-collapse:separate;"><tr>${cells.join(gap)}</tr></table>`)
   }
   return `<table ${TABLE} width="100%">${rows.map((html, index) =>
     `<tr><td style="padding:0 0 ${index === rows.length - 1 ? 0 : M.blockGap}px 0;">${html}</td></tr>`).join('')}</table>`
@@ -259,7 +270,7 @@ const drawPricing = ({ props }: Of<'Pricing'>, draw: Draw, available: number): s
     }, draw)}</div>` : ''
     return `<td class="nl-col nl-cell" width="${share}" valign="top" style="width:${share};`
       + `border:${plan.featured ? `2px solid ${colour}` : `1px solid ${rule}`};border-radius:${M.cell.radius}px;`
-      + `padding:${M.cell.padding}px;"><div style="font-size:15px;font-weight:700;line-height:1.3;">${esc(plan.name)}</div>`
+      + `padding:${M.cell.padding}px;"><div style="${headingFamily(draw)}font-size:15px;font-weight:700;line-height:1.3;">${esc(plan.name)}</div>`
       + `<div style="margin:6px 0 0 0;">${priceWords({ align: 'left', amount: plan.price, note: plan.period, size: E.price.md, was: '' }, draw)}</div>`
       + `${features}${button}</td>`
   })
