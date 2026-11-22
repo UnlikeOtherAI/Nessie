@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 import { UiLanguageSchema } from './identity.js'
-import { NewsletterEmailDocumentSchema } from './newsletter-email.js'
+import { NEWSLETTER_EMAIL_LIMITS, NewsletterEmailDocumentSchema, NewsletterSocialLinkSchema } from './newsletter-email.js'
+import { NEWSLETTER_STOCK_INDUSTRIES, NEWSLETTER_STOCK_SLOT_IDS, type NewsletterStockSlot } from './newsletter-stock.js'
 import { NewsletterUnsubscribeReasonSchema, type NewsletterUnsubscribeScope } from './newsletter-recipient.js'
 
 export * from './newsletter-recipient.js'
@@ -307,7 +308,25 @@ export const NewsletterChallengeSettingsUpdateSchema = z.object({
 }).strict()
 export type NewsletterChallengeSettingsUpdate = z.infer<typeof NewsletterChallengeSettingsUpdateSchema>
 
+/**
+ * What a team's newsletters carry of the team itself, whichever design they
+ * start from (docs/standards/newsletter.md → "Designs"): the industry whose
+ * stock pictures a design is shown with, the team's own pictures for the same
+ * places, and its pages elsewhere for a Social block.
+ */
+export const NewsletterBrandSchema = z.object({
+  /** Null until somebody on the team picks one. */
+  industry: z.enum(NEWSLETTER_STOCK_INDUSTRIES).nullable(),
+  /** The team's own pictures by place: files of its pictures folder, by Documents page id. */
+  ownPictures: z.record(z.enum(NEWSLETTER_STOCK_SLOT_IDS as [NewsletterStockSlot, ...NewsletterStockSlot[]]), z.string().uuid()),
+  socialLinks: z.array(NewsletterSocialLinkSchema).max(NEWSLETTER_EMAIL_LIMITS.socialLinks),
+}).strict()
+export type NewsletterBrand = z.infer<typeof NewsletterBrandSchema>
+
+export const NEWSLETTER_EMPTY_BRAND: NewsletterBrand = { industry: null, ownPictures: {}, socialLinks: [] }
+
 export const NewsletterSettingsSchema = z.object({
+  brand: NewsletterBrandSchema,
   /** Null until the team enters a provider's keys. */
   challenge: NewsletterChallengeSettingsSchema.nullable(),
   followUp: NewsletterFollowUpSchema,
@@ -319,6 +338,8 @@ export const NewsletterSettingsSchema = z.object({
 export type NewsletterSettings = z.infer<typeof NewsletterSettingsSchema>
 
 export const NewsletterSettingsUpdateSchema = z.object({
+  /** The parts of the brand that change; each named part is replaced whole. */
+  brand: NewsletterBrandSchema.partial(),
   /** Null removes the provider; a form that asked for a challenge then stops asking. */
   challenge: NewsletterChallengeSettingsUpdateSchema.nullable(),
   defaultAgentId: z.string().uuid().nullable(),

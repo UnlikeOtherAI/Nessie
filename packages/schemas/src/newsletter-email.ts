@@ -199,7 +199,8 @@ const ButtonBlockSchema = block('Button', {
   url: LinkSchema,
   width: z.enum(NEWSLETTER_BUTTON_WIDTHS).optional(),
 })
-const SocialLinkSchema = z.object({ network: z.enum(NEWSLETTER_SOCIAL_NETWORKS), url: LinkSchema })
+export const NewsletterSocialLinkSchema = z.object({ network: z.enum(NEWSLETTER_SOCIAL_NETWORKS), url: LinkSchema })
+const SocialLinkSchema = NewsletterSocialLinkSchema
 export type NewsletterSocialLink = z.infer<typeof SocialLinkSchema>
 /** A row of icons, each leading to one of the team's own pages elsewhere. */
 const SocialBlockSchema = block('Social', {
