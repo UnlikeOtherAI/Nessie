@@ -348,9 +348,10 @@ test('a stock picture is an industry and a place, and a block holds no other nam
     'food/__proto__', '../food/hero-1']) {
     assert.equal(isNewsletterStockId(wrong), false, wrong)
   }
-  const named = (stockId: string) => NewsletterEmailDocumentSchema.safeParse(alone({
-    ...KINDS.Picture.block, props: { ...KINDS.Picture.block.props, stockId },
-  } as NewsletterBlock)).success
+  const named = (stockId: string) => NewsletterEmailDocumentSchema.safeParse({
+    content: [{ ...KINDS.Picture.block, props: { ...KINDS.Picture.block.props, stockId } }],
+    root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
+  }).success
   assert.equal(named('beauty/person-3'), true)
   assert.equal(named('food/hero-9'), false)
   assert.equal(newsletterSocialIconPath('x', 'light', 'plain'), '/newsletter-social/light/x.png')
