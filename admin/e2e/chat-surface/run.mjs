@@ -1,5 +1,5 @@
-// With DATABASE_URL set to a migrated local fixture database:
-// pnpm --filter @nessie/admin exec node e2e/chat-surface/run.mjs
+// With DATABASE_URL set to a freshly migrated, disposable loopback database:
+// pnpm --filter @nessie/admin test:e2e:chat-surface
 import assert from 'node:assert/strict'
 import { PrismaClient } from '@prisma/client'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
@@ -7,6 +7,8 @@ import { ADMIN_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { launcherLabel, resultTitle, resultUrl, retiredTitle, withChatFixture } from './fixture.mjs'
+import { seedChatRecords } from './record-fixture.mjs'
+import { compareTickets, openDocuments } from './record-interactions.mjs'
 
 const row = (page, message) => page.locator(`article[data-message-id="${message.id}"]`)
 const once = async (locator) => {
@@ -144,11 +146,36 @@ async function exercise(browser, seed, fixture, name, theme) {
   }
 }
 
-assert.ok(databaseUrl(), 'set DATABASE_URL to a migrated local fixture database')
+async function exerciseRecords(browser, prisma, seed, fixture) {
+  const records = await seedChatRecords(prisma, seed, fixture.threadId)
+  const context = await openViewportContext(browser, { name: 'phone', token: seed.token })
+  try {
+    const { page, errors } = await context.newPage()
+    const messages = await visit(page, fixture)
+    const documentMessage = messages.get(records.documents.id)
+    assert.deepEqual(documentMessage.metadata.referenceList, { schemaVersion: 1, kind: 'documents' })
+    const serialized = JSON.stringify(documentMessage)
+    for (const { id, title } of records.pages) {
+      assert.ok(!serialized.includes(id) && !serialized.includes(title), 'transcript must omit private document locators and titles')
+    }
+    assert.ok(!serialized.includes('Press run instructions'))
+    await compareTickets(page, row(page, records.tickets).getByTestId('task-list-card'), records,
+      { token: seed.token, threadId: fixture.threadId })
+    await openDocuments(page, row(page, records.documents).getByTestId('reference-list'), records, seed.token)
+    assert.deepEqual(errors, [])
+    console.log('Chat ticket shortlist, concurrent priority edit and document share revocation passed on phone')
+  } finally {
+    await context.close()
+  }
+}
+
+const database = new URL(databaseUrl() || 'about:blank')
+assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(database.hostname), 'use a disposable loopback database')
 const prisma = new PrismaClient()
-const api = await startApi({ reuseExisting: false })
-let admin, browser
+let api, admin, browser
 try {
+  assert.equal(await prisma.user.count(), 0, 'use a freshly migrated, unbootstrapped database')
+  api = await startApi({ reuseExisting: false })
   const seed = await seedTeam(api)
   admin = await startAdmin({ reuseExisting: false })
   browser = await launchBrowser()
@@ -156,6 +183,7 @@ try {
     for (const name of ['desktop', 'phone']) {
       for (const theme of ['daylight', 'midnight']) await exercise(browser, seed, fixture, name, theme)
     }
+    await exerciseRecords(browser, prisma, seed, fixture)
   })
 } finally {
   await browser?.close()
