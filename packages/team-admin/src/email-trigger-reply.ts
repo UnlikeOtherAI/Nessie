@@ -20,7 +20,7 @@ export const emailTriggerReplySendKey = (triggerId: string, accountId: string, m
 }
 
 export const readEmailReplyProviderFacts = async (prisma: PrismaClient,
-  owner: { organizationId: string; teamId: string; userId: string }, accountId: string,
+  owner: { organizationId: string; teamId: string; userId: string; gmailAgentId?: string }, accountId: string,
   message: { messageId: string; threadId: string }, deps: ConnectedMailDeps,
 ) => {
   const credential = await loadCredential(prisma, { ...owner, connectionId: accountId,
@@ -93,7 +93,8 @@ export const replyToEmailTriggerArrival = async (
   const message = args.message
   if (payload['messageId'] !== message.messageId || payload['threadId'] !== message.threadId
     || payload['automationExcluded'] === true) throw new EmailTriggerReplyError()
-  const facts = await readEmailReplyProviderFacts(prisma, owner, scope.account.id, message, deps)
+  const gmailOwner = { ...owner, gmailAgentId: run.agentId }
+  const facts = await readEmailReplyProviderFacts(prisma, gmailOwner, scope.account.id, message, deps)
   if (!facts.rfcMessageId || facts.fromAddressCount !== 1 || facts.fromAddress !== scope.senderAddress
     || facts.replyToAddress && facts.replyToAddress !== scope.senderAddress || facts.classification !== 'normal'
     || !facts.toAddresses.includes(scope.accountAddress)) throw new EmailTriggerReplyError()
@@ -110,13 +111,13 @@ export const replyToEmailTriggerArrival = async (
     mediaAuthority: deps.emailMediaAuthority ?? 'refuse', documentLinks: deps.emailDocumentLinks })
   const automaticReplyHtml = await publicEmailHtml(prisma, owner.organizationId, signed)
   const gmailDeps = { ...deps, automaticReply: true as const, automaticReplyHtml }
-  const draft = await composeDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
-    userId: owner.userId, connectionId: scope.account.id, idempotencyKey: key, providerThreadId: message.threadId,
+  const draft = await composeDraftForUser(prisma, {
+    ...gmailOwner, connectionId: scope.account.id, idempotencyKey: key, providerThreadId: message.threadId,
     signatureAuthor: { kind: 'agent', agentId: run.agentId },
     message: { to: [scope.senderAddress], subject: facts.subject, body: signed.text,
       inReplyTo: facts.rfcMessageId, references: [facts.rfcMessageId] } }, gmailDeps)
-  return sendDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
-    userId: owner.userId, connectionId: scope.account.id, draftActionId: draft.id,
+  return sendDraftForUser(prisma, {
+    ...gmailOwner, connectionId: scope.account.id, draftActionId: draft.id,
     expectedFingerprint: draft.contentFingerprint },
   { ...gmailDeps, authorizeDispatch: authorizeReplyDispatch })
 }

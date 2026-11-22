@@ -37,6 +37,21 @@
       "När en agent nämner dig med <strong>@</strong>, eller publicerar ett kort som pekar ut dig att svara, får du en post i din klocka och samma avisering på dina enheter som när en person nämner dig. <strong>Inställningar › Aviseringar › Omnämnanden</strong> slår på eller av aviseringen på enheterna. Den stoppas också om du tystar kanalen; posten i din klocka finns kvar."
     ]
   },
+  "webhooks": {
+    "title": "Skicka aviseringar från andra verktyg",
+    "intro": "Ge ett verktyg, till exempel din övervakning, en byggserver eller ett skript, en egen adress i en kanal. Allt det skickar dit visas i kanalen som ett meddelande under namnet du valde.",
+    "steps": [
+      "Öppna kanalen, klicka på <strong>Details</strong> och välj <strong>Webhooks</strong>.",
+      "Skriv ett namn, till exempel Sentry, och klicka på <strong>Create webhook</strong>.",
+      "Kopiera <strong>Address</strong> direkt, eftersom Nessie bara visar den den här enda gången, och klistra in den i det andra verktyget. Testkommandot bredvid skickar ett första meddelande."
+    ],
+    "notes": [
+      "Verktyget skickar en POST-begäran med vanlig text eller med JSON som <code>{\"text\": \"Deploy finished\"}</code>. Ett innehåll utan fältet <code>text</code> eller <code>content</code> visas som den JSON det skickade.",
+      "<strong>New address</strong> stoppar den gamla adressen direkt. <strong>Delete</strong> tar bort webhooken och behåller meddelandena den har skickat.",
+      "Alla som kan ändra kanalen kan lägga till upp till tio webhooks. I en kanal där bara administratörer skriver kan bara de göra det.",
+      "Meddelanden från en webhook har etiketten <strong>webhook</strong>, nämner ingen och startar ingen agent. En agent som får frågor om ett sådant meddelande läser det som information från ett verktyg, aldrig som en instruktion."
+    ]
+  },
   "direct": {
     "title": "Prata med en delad agent på tu man hand",
     "intro": "Din egen konversation med en delad agent, som du öppnar med <strong>Öppna konversation</strong> på dess sida, är privat för dig. Där kan agenten använda det du själv skulle få använda, så länge allt privat den läste där kom från dig.",

@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
-import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
+import { useAuthSession } from '../providers/AuthSessionProvider'
 import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
 import { useWebsiteChannels } from '../components/features/comms/newsletter/signup/WebsiteChannels'
 import { isWebsiteChatProvider } from '../components/features/comms/provider-names'
@@ -17,15 +17,14 @@ import { WebsiteChatPage } from './comms/WebsiteChatPage'
 
 /**
  * Admin › Clients › Channels: the list of channels beside the one that is open. Adding
- * a channel is the screen's one primary action, offered to administrators
- * wherever the list is on screen.
+ * a channel is the screen's primary action whenever the team list is visible.
  */
 export const CommsAccountsPage = () => {
   const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
   const layout = useNavigationLayout()
-  const isAdmin = useIsOrganizationAdmin()
+  const canAdd = Boolean(useAuthSession().me?.context.teamId)
   const endpoints = useCommsEndpoints()
   const websites = useWebsiteChannels()
   const [adding, setAdding] = useState(false)
@@ -37,7 +36,7 @@ export const CommsAccountsPage = () => {
   // width; its page stands alone with Back to Channels.
   const selected = id ? endpoints.data?.endpoints.find((endpoint) => endpoint.id === id) : undefined
   if (selected && isWebsiteChatProvider(selected.provider)) return <WebsiteChatPage endpoint={selected} key={id} />
-  const actions: PageHeaderAction[] = isAdmin && showList ? [{
+  const actions: PageHeaderAction[] = canAdd && showList ? [{
     icon: 'plus',
     id: 'add-channel',
     label: t('accounts.add.action'),
@@ -55,7 +54,7 @@ export const CommsAccountsPage = () => {
         <div className="admin-content-page-stack grid gap-8">
           <div className="record-list-frame flex min-h-[26rem]">
             {showList ? (
-              <ChannelList onAdd={isAdmin ? () => setAdding(true) : undefined} selectedId={id} wide={none} />
+              <ChannelList onAdd={canAdd ? () => setAdding(true) : undefined} selectedId={id} wide={none} />
             ) : null}
             {id ? <ChannelDetail id={id} key={id} /> : layout === 'split' && !none ? (
               <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('accounts.select')}</div>

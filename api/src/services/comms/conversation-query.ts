@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { CommsConversationScope } from '@nessie/team-admin'
 
-import { commsEndpointsForTeams, visibleCommsTeamIds } from './access.js'
+import { visibleCommsEndpointWhere, visibleCommsTeamIds } from './access.js'
 
 /**
  * A person's Clients scope. The query itself — `commsConversationWhere`, its
@@ -32,7 +32,11 @@ export const resolveCommsConversationScope = async (
     organizationId,
     actorUserId: actor.actor.actorId,
     teamIds,
-    endpoints: await commsEndpointsForTeams(prisma, organizationId, teamIds),
+    endpoints: await prisma.commsEndpoint.findMany({
+      where: await visibleCommsEndpointWhere(prisma, actor),
+      select: { id: true, teamId: true },
+      orderBy: { id: 'asc' },
+    }),
   }
 }
 

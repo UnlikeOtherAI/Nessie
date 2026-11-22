@@ -38,6 +38,7 @@ export const resolveNewsletterSender = async (
     where: {
       id: owner.senderConnectionId,
       organizationId: owner.organizationId,
+      clientsOnly: false,
       status: 'active',
       teamId: owner.teamId,
     },

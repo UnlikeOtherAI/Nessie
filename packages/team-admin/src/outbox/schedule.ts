@@ -15,6 +15,7 @@ import {
 import { OutboxError, type OutboxScope } from './errors.js'
 import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
 import { outboxMessageFor } from './message.js'
+import { checkReviewedFollowup } from './followup-transport.js'
 import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
 /**
@@ -59,6 +60,7 @@ export const scheduleOutboxItem = async (
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
   const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
+  await checkReviewedFollowup(tx, row, scope.userId, endpointId, recipients)
   if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }
@@ -69,6 +71,7 @@ export const scheduleOutboxItem = async (
   const scheduleId = randomUUID()
   await tx.outboxItem.update({ where: { id }, data: {
     ...addressing,
+    contentAuthorId: scope.userId, contentAuthorKind: 'person', contentSession: null,
     ...(recipients ? { emailTo: recipients.to.join(', '), emailCc: recipients.cc.join(', ') } : {}),
     emailMediaRequired: row.channel === 'email' && hasEmailBodyMedia(words.body),
     emailMediaClaimKey: null,

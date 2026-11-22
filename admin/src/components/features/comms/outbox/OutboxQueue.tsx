@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next'
+import { OUTBOX_VIEWS } from '@nessie/schemas'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../../shared/ColumnEdgeResizer'
 import { EmptyState } from '../../../shared/EmptyState'
 import { FilterChipList } from '../FilterChipList'
+import { ReplacementStageLink } from '../ReplacementStageLink'
 import { OutboxQueueRow } from './OutboxQueueRow'
 import {
-  outboxItemPath, outboxItemsIn, type OutboxCriteria, type OutboxItem, type OutboxRequest,
+  outboxItemPath, outboxItemsIn, outboxPath, type OutboxCriteria, type OutboxItem, type OutboxRequest, type OutboxView,
 } from './outbox-model'
 
 /**
@@ -16,7 +19,8 @@ import {
  * nothing at all means no agent has prepared one yet.
  */
 export const OutboxQueue = ({
-  criteria, firstTime, items, loading = false, now, onClearRequest, requests, resize, selectedId, truncated = false,
+  criteria, firstTime, items, loading = false, nextPage, now, onClearRequest, onListRetry, requests, resize,
+  selectedId, stageLabel, truncated = false,
 }: {
   criteria: OutboxCriteria
   /** No agent has prepared anything for this reader yet. */
@@ -29,9 +33,14 @@ export const OutboxQueue = ({
   requests: readonly OutboxRequest[]
   resize?: ColumnEdgeResize
   selectedId?: string
+  stageLabel?: string | undefined
+  nextPage?: { busy: boolean; open: () => void } | undefined
+  onListRetry?: (() => void) | undefined
   truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
+  const { t: comms } = useTranslation('comms')
+  const navigate = useOpenRoute()
   const rows = outboxItemsIn(items, criteria)
   const request = requests.find((entry) => entry.id === criteria.request)
   // A request's name on every row says nothing once the list is that request.
@@ -44,7 +53,13 @@ export const OutboxQueue = ({
       style={resize ? { width: resize.width } : undefined}
     >
       <div className="comms-queue-header flex h-11 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-3">
-        <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>
+        {criteria.lifecycle && <span className="min-w-0 flex-1 truncate text-sm font-semibold">{stageLabel ?? comms('navigation.lifecycle')}</span>}
+        {criteria.lifecycle ? <select aria-label={t('sales.all')} className="min-w-0 max-w-[55%] text-sm" value={criteria.allStatuses ? '' : criteria.view}
+          onChange={event => void navigate(outboxPath({ ...criteria, view: (event.target.value || 'to_review') as OutboxView,
+            allStatuses: !event.target.value }))}>
+          <option value="">{t('sales.all')}</option>
+          {OUTBOX_VIEWS.filter(view => view !== 'skipped').map(view => <option key={view} value={view}>{t(`views.${view}`)}</option>)}
+        </select> : <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>}
         {rows.length > 0 ? (
           <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">
             {t('queue.count', { count: rows.length })}
@@ -59,21 +74,33 @@ export const OutboxQueue = ({
         />
       ) : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
-        {loading ? null : firstTime ? (
+        {onListRetry && <p role="alert" className="m-3 text-sm">{t('queue.unavailable')}{' '}
+          <button type="button" className="text-[color:var(--lnk)] underline" onClick={onListRetry}>{t('history.retry')}</button>
+        </p>}
+        {loading || (onListRetry && !rows.length) ? null : firstTime ? (
           <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>
         ) : rows.length === 0 ? (
-          <EmptyState className="m-3">{t(`empty.${criteria.view}`)}</EmptyState>
+          <EmptyState className="m-3">{criteria.lifecycle ? <>
+            <span>{t('empty.lifecycle')}</span>{' '}
+            <ReplacementStageLink stageKey={criteria.lifecycle}
+              open={lifecycle => void navigate(outboxPath({ ...criteria, lifecycle }))} />
+            <button className="text-[color:var(--lnk)] underline" type="button"
+              onClick={() => void navigate(outboxPath({ view: criteria.view }))}>{t('empty.openQueue')}</button>
+          </> : t(`empty.${criteria.view}`)}</EmptyState>
         ) : rows.map((item) => (
           <OutboxQueueRow
             item={item}
             key={item.id}
             now={now}
-            requestTitle={showRequest ? titles.get(item.requestId) : undefined}
+            requestTitle={showRequest && item.requestId ? titles.get(item.requestId) : undefined}
+            showStatus={Boolean(criteria.lifecycle && criteria.allStatuses)}
             selected={item.id === selectedId}
             to={outboxItemPath(item.id, criteria)}
           />
         ))}
-        {truncated ? <p className="px-3 py-3 text-xs text-[color:var(--tx3)]">{t('queue.truncated')}</p> : null}
+        {nextPage ? <button className="admin-button admin-button-secondary m-3" disabled={nextPage.busy}
+          type="button" onClick={nextPage.open}>{t('queue.more')}</button>
+          : truncated ? <p className="px-3 py-3 text-xs text-[color:var(--tx3)]">{t('queue.truncated')}</p> : null}
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
     </aside>

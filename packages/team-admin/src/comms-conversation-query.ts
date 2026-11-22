@@ -8,6 +8,18 @@ import {
   type CommsConversationView,
 } from '@nessie/schemas'
 import { z } from 'zod'
+export { queueCursorBinding } from './queue-cursor.js'
+
+/** A relationship can depend on messages from several endpoints, even when its item is team-readable. */
+export const visibleSalesRelationship = (teamIds: string[],
+  endpointIds: readonly string[]): Prisma.SalesRelationshipWhereInput => ({
+  teamId: { in: teamIds },
+  team: { salesLifecycleReadyAt: { not: null } },
+  stageConfirmed: true,
+  endpointId: { in: [...endpointIds] },
+  sources: { some: {}, every: { endpointId: { in: [...endpointIds] } } },
+  evidenceEndpoints: { none: { endpointId: { notIn: [...endpointIds] } } },
+})
 
 /**
  * The one definition of "which conversations" in Clients
@@ -30,6 +42,7 @@ export type CommsConversationScope = {
 }
 
 export type CommsConversationCriteria = {
+  lifecycle?: string | undefined
   view?: CommsConversationView | undefined
   state?: CommsConversationStateFilter | undefined
   onlyUnreplied?: 'true' | 'false' | undefined
@@ -57,6 +70,7 @@ export const commsScopeTeamIds = (scope: CommsConversationScope): string[] =>
 export const commsConversationWhere = (
   scope: CommsConversationScope,
   criteria: CommsConversationCriteria,
+  membership: 'queue' | 'history' = 'queue',
 ): Prisma.CommsConversationWhereInput => {
   const visible = scope.endpoints.map((endpoint) => endpoint.id)
   // Every predicate is its own AND term: spreading two conditions on the same
@@ -65,9 +79,16 @@ export const commsConversationWhere = (
     { streams: { some: { stream: { endpointId: { in: visible } } } } },
     { streams: { every: { stream: { endpointId: { in: visible } } } } },
   ]
+  if (membership === 'queue') and.push({
+    OR: [{ awaitingFirstReply: false },
+      { streams: { every: { stream: { endpoint: { team: { salesLifecycleReadyAt: null } } } } } }],
+  })
   if (criteria.endpointId) {
     and.push({ streams: { some: { stream: { endpointId: criteria.endpointId } } } })
   }
+  if (criteria.lifecycle) and.push({ state: { in: [...COMMS_OPEN_STATES] } }, { streams: { some: { stream: {
+    salesRelationship: { ...visibleSalesRelationship(scope.teamIds, visible), stage: criteria.lifecycle },
+  } } } })
   if (criteria.teamId) {
     and.push({ streams: { some: { stream: { endpoint: { teamId: criteria.teamId } } } } })
   }
@@ -137,6 +158,7 @@ export const commsConversationOrder = (
 export const COMMS_INBOX_ORDER = commsConversationOrder('waiting')
 
 const CursorSchema = z.object({
+  binding: z.string().optional(),
   sort: CommsConversationSortSchema,
   at: z.string().datetime().nullable(),
   id: z.string().uuid(),
@@ -146,9 +168,9 @@ export type CommsConversationCursor = z.infer<typeof CursorSchema>
 type CursorRow = { id: string; oldestNeedsReplyAt: Date | null; latestMessageAt: Date | null }
 
 /** The position after `row`, carrying the order it was taken in. */
-export const encodeCommsConversationCursor = (sort: CommsConversationSort, row: CursorRow): string =>
+export const encodeCommsConversationCursor = (sort: CommsConversationSort, row: CursorRow, binding?: string): string =>
   Buffer.from(JSON.stringify({
-    sort,
+    sort, binding,
     at: row[SORTS[sort].key]?.toISOString() ?? null,
     id: row.id,
   })).toString('base64url')
@@ -161,10 +183,11 @@ export const encodeCommsConversationCursor = (sort: CommsConversationSort, row: 
 export const decodeCommsConversationCursor = (
   value: string,
   sort: CommsConversationSort,
+  binding?: string,
 ): CommsConversationCursor | null => {
   try {
     const cursor = CursorSchema.parse(JSON.parse(Buffer.from(value, 'base64url').toString('utf8')))
-    return cursor.sort === sort ? cursor : null
+    return cursor.sort === sort && cursor.binding === binding ? cursor : null
   } catch {
     return null
   }

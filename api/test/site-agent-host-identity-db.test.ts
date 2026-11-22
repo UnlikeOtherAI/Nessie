@@ -29,8 +29,13 @@ test('host signing key accepts only a public pinned RSA key', async () => {
 dbTest('visitor handoffs are single-use, origin/tenant/session bound and never create a human account', async () => {
   const f = await setup()
   try {
-    const before = await f.prisma.user.count()
-    const jwt = await f.assertion()
+    const sub = randomUUID()
+    const fixtureUsers = { OR: [
+      { uoaSub: sub },
+      { organizationMembers: { some: { organizationId: f.sponsor.tenant.organizationId } } },
+    ] }
+    const before = await f.prisma.user.count({ where: fixtureUsers })
+    const jwt = await f.assertion({ sub })
     const grant = await issueSiteAgentHostHandoff(f.prisma, f.admission, f.installation.publicId, jwt)
     await assert.rejects(issueSiteAgentHostHandoff(f.prisma, f.admission, f.installation.publicId, jwt))
     await assert.rejects(f.redeem(grant.token, 'https://other.example.test'))
@@ -48,7 +53,7 @@ dbTest('visitor handoffs are single-use, origin/tenant/session bound and never c
     await assert.rejects(f.issue({ installationId: randomUUID() }))
     await assert.rejects(f.issue({ exp: Math.floor(Date.now() / 1000) - 1 }))
     await assert.rejects(f.issue({ exp: Math.floor(Date.now() / 1000) + 120 }))
-    assert.equal(await f.prisma.user.count(), before)
+    assert.equal(await f.prisma.user.count({ where: fixtureUsers }), before)
   } finally { await f.close() }
 })
 

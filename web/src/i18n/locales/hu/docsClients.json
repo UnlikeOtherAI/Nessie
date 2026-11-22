@@ -14,6 +14,13 @@
       "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Csatornák</strong>, <strong>Mentett válaszok</strong> és <strong>Nyelvek és fordítás</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "A beszélgetés követése az értékesítési szakaszokban",
+    "text": [
+      "Az Ügyfelek területen nyissa meg az életciklust a kimenő vagy a beérkező üzenetek között. Csak az üzenetet tartalmazó szakaszok láthatók. Az első visszaigazolt küldés után az üzenet hideg kapcsolatként a kimenő üzenetek között marad. Az ügyfél válasza az egész beszélgetést áthelyezi a beérkező üzenetek közé. Ott előkészítheti a következő üzenetet, amelyet az aktuális szakaszban a kimenő üzenetek között ellenőrizhet.",
+      "A korábbi változatokat a piszkozat vagy az elküldött üzenet alatti verzióelőzményekben találja. A csapatadminisztrátorok az Adminisztráció › Ügyfelek › Ügyféladatok › Értékesítési életciklus alatt szerkesztik a szakaszokat és az útmutatásokat. Jev ezek alapján sorolja be a kapcsolatokat."
+    ]
+  },
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
@@ -189,7 +196,8 @@
       "Csatornákat az adminisztrátorok csatlakoztatnak; a csapat bármely tagja válaszolhat, hozzárendelhet és lezárhat.",
       "Egy ügynök egy beszélgetésbe csak korlátozott számú automatikus választ küld óránként és naponta, majd szünetel, és ezt megmondja.",
       "A Facebook és az Instagram csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
-      "A saját nevében csatlakoztatott postafiókok ugyanebben a menüben a <strong>Postafiókok</strong> alatt vannak. Ezek az Ön saját levelei, nem a csapat postafiókja."
+      "Az Ügyfelek alatt nyissa meg a Beérkezett üzenetek → Fiókok menüt. Saját postafiókjai a csapat csatornái mellett jelennek meg. A postafiók beállításait a menüjéből érheti el.",
+      "A postafiók beállításaiban hozzáférést adhatsz egy adott ügynöknek, átadhatod a tulajdonjogot másnak, vagy engedélyezheted a csapatnak a meglévő és a jövőbeli üzenetek és mellékletek olvasását. A Gmail-fiók új tulajdonosának be kell jelentkeznie. A csapat postafiókjából való küldést külön kell engedélyezni."
     ]
   }
 }

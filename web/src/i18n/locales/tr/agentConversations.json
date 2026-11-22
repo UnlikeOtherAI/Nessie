@@ -37,6 +37,21 @@
       "Bir ajan sizi <strong>@</strong> ile andığında ya da yanıtlamanız için sizi belirten bir kart paylaştığında, zil simgenizde bir kayıt oluşur ve cihazlarınıza bir kişi sizi andığında gelen bildirimin aynısı gelir. <strong>Ayarlar › Bildirimler › Anmalar</strong>, cihazlardaki bildirimi açar ya da kapatır. Kanalı sessize almak da bildirimi durdurur; zil simgenizdeki kayıt kalır."
     ]
   },
+  "webhooks": {
+    "title": "Diğer araçlardan uyarı gönderin",
+    "intro": "İzleme sisteminiz, bir derleme sunucusu ya da bir betik gibi bir araca bir kanalda kendi adresini verin. Aracın oraya gönderdiği her şey, kanalda seçtiğiniz adla bir mesaj olarak görünür.",
+    "steps": [
+      "Kanalı açın, <strong>Details</strong> düğmesine basın ve <strong>Webhooks</strong> seçeneğini belirleyin.",
+      "Sentry gibi bir ad yazın ve <strong>Create webhook</strong> düğmesine basın.",
+      "<strong>Address</strong> değerini hemen kopyalayıp diğer araca yapıştırın, çünkü Nessie onu yalnızca bu seferlik gösterir. Yanındaki test komutu ilk mesajı gönderir."
+    ],
+    "notes": [
+      "Araç, düz metin ya da <code>{\"text\": \"Deploy finished\"}</code> gibi bir JSON içeren bir POST isteği gönderir. <code>text</code> veya <code>content</code> alanı olmayan bir gövde, gönderilen JSON olarak gösterilir.",
+      "<strong>New address</strong> eski adresi hemen durdurur. <strong>Delete</strong> webhook’u kaldırır ve gönderdiği mesajları korur.",
+      "Kanalı değiştirebilen herkes en fazla on webhook ekleyebilir. Yalnızca yöneticilerin mesaj yazabildiği bir kanalda bunu yalnızca onlar yapabilir.",
+      "Bir webhook’tan gelen mesajlar <strong>webhook</strong> etiketi taşır, kimseden bahsetmez ve hiçbir ajanı başlatmaz. Bu mesajlardan biri hakkında soru sorulan bir ajan onu bir araçtan gelen bilgi olarak okur, asla talimat olarak değil."
+    ]
+  },
   "direct": {
     "title": "Paylaşılan bir ajanla tek başınıza konuşun",
     "intro": "Paylaşılan bir ajanla kendi görüşmeniz, ajanın sayfasındaki <strong>Görüşmeyi aç</strong> ile açılır ve yalnızca size aittir. Orada ajan, sizin kullanabildiğiniz her şeyi kullanabilir; yeter ki orada okuduğu özel her şey sizden gelmiş olsun.",

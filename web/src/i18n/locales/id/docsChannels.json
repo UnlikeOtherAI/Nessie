@@ -16,7 +16,7 @@
   "before": {
     "title": "Sebelum Anda mulai",
     "items": [
-      "Menambahkan saluran memerlukan pemilik atau admin organisasi.",
+      "Anggota tim dapat menambahkan kanal email untuk alamat yang mereka kelola. Jenis kanal lainnya memerlukan pemilik atau admin organisasi.",
       "Untuk Facebook dan Instagram: sebuah Halaman Facebook yang Anda kelola dengan tugas Pesan, dan untuk Instagram, akun profesional yang ditautkan ke Halaman itu.",
       "Untuk email: alamat tim bersama yang terhubung di <strong>Admin</strong> › <strong>Alamat email</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Jawab alamat email bersama",
     "steps": [
+      "Saat menambahkan kanal, pilih Email dan hubungkan alamat yang Anda kelola. Untuk Gmail, gunakan sandi aplikasi. Hanya orang yang Anda beri akses yang dapat membaca kanal baru.",
       "Di <strong>Tambah saluran</strong>, tekan <strong>Pilih kotak surat</strong> pada <strong>Email</strong>, pilih kotak surat tim, dan tekan <strong>Tambah kotak surat</strong>. Setiap orang di tim kemudian dapat membaca pesan bersamanya.",
       "Saluran dimulai sebagai <strong>Hanya baca</strong>. Saat tidak ada lagi yang menjawab dari alamat itu, isi <strong>Mulai kirim dari Nessie</strong> dan tekan <strong>Aktifkan pengiriman</strong>.",
       "Di <strong>Membaca surat masuk sebagai</strong>, pilih seseorang yang tetap berada di tim; Nessie membaca kotak surat dengan aksesnya."

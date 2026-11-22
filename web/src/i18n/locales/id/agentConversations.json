@@ -37,6 +37,21 @@
       "Saat agen menyebut Anda dengan <strong>@</strong>, atau mengirim kartu yang menunjuk Anda untuk menjawab, Anda mendapat entri di lonceng Anda dan notifikasi yang sama di perangkat Anda seperti saat seseorang menyebut Anda. <strong>Pengaturan › Notifikasi › Sebutan</strong> menghidupkan atau mematikan notifikasi di perangkat. Membisukan saluran juga menghentikannya; entri di lonceng Anda tetap ada."
     ]
   },
+  "webhooks": {
+    "title": "Kirim peringatan dari alat lain",
+    "intro": "Berikan alamat sendiri di sebuah saluran kepada alat seperti sistem pemantauan Anda, server build, atau skrip. Semua yang dikirimnya ke sana muncul di saluran sebagai pesan dengan nama yang Anda pilih.",
+    "steps": [
+      "Buka saluran, tekan <strong>Details</strong>, lalu pilih <strong>Webhooks</strong>.",
+      "Ketik nama, misalnya Sentry, lalu tekan <strong>Create webhook</strong>.",
+      "Segera salin <strong>Address</strong>, karena Nessie hanya menampilkannya kali ini, lalu tempelkan ke alat lain tersebut. Perintah uji di sebelahnya mengirim pesan pertama."
+    ],
+    "notes": [
+      "Alat itu mengirim permintaan POST berisi teks biasa atau JSON seperti <code>{\"text\": \"Deploy finished\"}</code>. Isi tanpa kolom <code>text</code> atau <code>content</code> ditampilkan sebagai JSON yang dikirimnya.",
+      "<strong>New address</strong> langsung menghentikan alamat lama. <strong>Delete</strong> menghapus webhook dan tetap menyimpan pesan yang telah dikirimnya.",
+      "Siapa pun yang dapat mengubah saluran dapat menambahkan hingga sepuluh webhook. Di saluran yang hanya boleh diisi oleh admin, hanya admin yang dapat melakukannya.",
+      "Pesan dari webhook diberi label <strong>webhook</strong>, tidak menyebut siapa pun, dan tidak menjalankan agen apa pun. Agen yang ditanya tentang pesan semacam itu membacanya sebagai informasi dari alat, bukan sebagai instruksi."
+    ]
+  },
   "direct": {
     "title": "Berbicara dengan agen bersama secara pribadi",
     "intro": "Percakapan Anda sendiri dengan agen bersama, yang dibuka dengan <strong>Buka percakapan</strong> di halamannya, bersifat pribadi untuk Anda. Di sana agen dapat memakai apa yang dapat Anda pakai sendiri, selama semua yang bersifat pribadi yang dibacanya di sana berasal dari Anda.",

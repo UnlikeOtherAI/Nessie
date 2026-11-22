@@ -14,6 +14,13 @@
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Comhrá a leanúint trí chéimeanna an díolacháin",
+    "text": [
+      "Faoi Chliaint, oscail an saolré sa bhosca amach nó sa bhosca isteach. Ní thaispeántar ach céimeanna a bhfuil teachtaireachtaí iontu. Tar éis an chéad seoladh deimhnithe fanann an teachtaireacht sa bhosca amach mar theagmhálaí fuar. Bogann freagra an chliaint an comhrá ar fad go dtí an bosca isteach. Is féidir teachtaireacht leantach a ullmhú ansin agus í a sheiceáil sa bhosca amach ag an gcéim reatha.",
+      "Tá na leaganacha roimhe seo sa stair faoin dréacht nó faoin teachtaireacht seolta. Cuireann riarthóirí foirne na céimeanna agus na treoracha in eagar faoi Riarachán › Cliaint › Taifid cliant › Saolré díolacháin. Úsáideann Jev na treoracha chun gach caidreamh a rangú."
+    ]
+  },
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [
@@ -189,7 +196,8 @@
       "Nascann riarthóirí cainéil; is féidir le gach duine san fhoireann freagairt, sannadh agus réiteach.",
       "Seolann gníomhaire líon teoranta de fhreagraí uathoibríocha in aghaidh na huaire agus an lae do chomhrá amháin, ansin cuireann sé ar sos é agus deir sé sin.",
       "Ceadaíonn Facebook agus Instagram freagra laistigh de 24 uair an chloig ó theachtaireacht dheireanach an chustaiméara amháin. Insíonn an bosca freagartha duit nuair a dhúnann an fhuinneog sin.",
-      "Tá boscaí poist a nascann tú mar thú féin faoi <strong>Boscaí poist</strong> sa roghchlár céanna. Is do do phost féin iad, ní bosca isteach na foirne."
+      "Faoi Chliaint, oscail Bosca isteach → Cuntais. Tá do bhoscaí poist pearsanta taobh le cainéil na foirne. Oscail socruithe bosca poist óna roghchlár.",
+      "I socruithe an bhosca ríomhphoist, is féidir leat rochtain a thabhairt do ghníomhaire ar leith, úinéireacht a aistriú chuig duine eile, nó cead a thabhairt don fhoireann teachtaireachtaí agus ceangaltáin atá ann cheana agus a thiocfaidh amach anseo a léamh. Ní mór d’úinéir nua Gmail síniú isteach. Cuirtear seoladh ó bhosca na foirne ar siúl ar leithligh."
     ]
   }
 }

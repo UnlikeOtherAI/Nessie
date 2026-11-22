@@ -106,8 +106,9 @@ try {
     try {
       await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
-      const accounts = menu.getByRole('button', { name: 'Accounts', exact: true })
-      const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true }).first()
+      const inbox = menu.locator('#sidebar-menu-clients-inbox')
+      const accounts = inbox.getByRole('button', { name: /^accounts$/i })
+      const lifecycle = inbox.getByRole('button', { name: /^lifecycle$/i })
       await accounts.waitFor()
       await accounts.click()
       await lifecycle.click()
@@ -180,11 +181,15 @@ try {
       await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}/activity?thread=${threadId}`,
         { waitUntil: 'domcontentloaded' })
       await page.waitForURL(`**/activity/threads/${threadId}`)
-      await page.getByText(message.content, { exact: true }).waitFor()
+      const activeActivity = width < 768
+        ? page.locator('[data-phone-navigation-layer="current"]:not([aria-hidden="true"])')
+        : page
+      await activeActivity.getByText(message.content, { exact: true }).waitFor()
       await page.goto(`${adminUrl}/comms/accounts/${fixture.ids.endpoint}/activity/threads/${threadId}`
         + `/replies/${message.id}`,
         { waitUntil: 'domcontentloaded' })
-      await page.getByText(message.content, { exact: true }).last().waitFor()
+      const replies = page.getByTestId('thread-panel-replies')
+      await replies.getByText(message.content, { exact: true }).waitFor()
       assert(new URL(page.url()).pathname.startsWith('/comms/accounts/'), 'Reply detail left Clients')
       assert(await page.getByRole('textbox').count() === 0, 'Reply detail unexpectedly has a chat composer')
       await page.screenshot({ path: join(shots, `clients-owned-replies-${width}.png`), fullPage: true })

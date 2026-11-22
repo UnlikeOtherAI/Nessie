@@ -1,4 +1,5 @@
 import {
+  DEFAULT_SALES_STAGES, SalesStageListSchema,
   OutboxEvidenceSchema,
   OutboxFailureSchema,
   OutboxFindingSchema,
@@ -47,17 +48,23 @@ export const outboxItemView = (
   input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
 ): OutboxItem => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
-  const trackingDisabledBy = outboxTrackingDisabledBy(row.request.team.outboxTrackingEnabled)
+  const trackingDisabledBy = outboxTrackingDisabledBy(row.endpoint.team.outboxTrackingEnabled)
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
+  const relationship = row.salesRelationship
+  const stage = relationship && SalesStageListSchema.parse(relationship.team.salesStages ?? DEFAULT_SALES_STAGES)
+    .find(candidate => candidate.key === relationship.stage)
   const failure = OutboxFailureSchema.safeParse(row.failureCode)
   return {
     id: row.id,
     requestId: row.requestId,
-    requestTitle: row.request.title,
+    requestTitle: row.request?.title ?? null,
     endpointId: row.emailSenderEndpointId ?? row.endpointId,
     channel,
     status: OutboxItemStatusSchema.parse(row.status),
     revision: row.revision,
+    contentVersion: row.contentVersion,
+    ...(stage ? { lifecycle: stage.key,
+      lifecycleStage: { key: stage.key, label: stage.label, mark: stage.mark, color: stage.color } } : {}),
     recipient: {
       address: row.recipientAddress,
       ...(row.recipientBusiness ? { business: row.recipientBusiness } : {}),
@@ -65,7 +72,7 @@ export const outboxItemView = (
       ...(row.recipientRole ? { role: row.recipientRole } : {}),
       seed: row.recipientAddress.trim().toLowerCase(),
     },
-    agent: { id: row.request.agent.id, name: row.request.agent.name },
+    agent: row.request?.agent ?? null,
     from: row.emailSenderAddress ?? outboxFrom(row.endpoint),
     preparedAt: iso(row.createdAt),
     reason: row.reason,
@@ -85,13 +92,14 @@ export const outboxItemView = (
       ...(row.firstOpenedAt ? { firstOpenedAt: iso(row.firstOpenedAt) } : {}),
       deliveryReport: OutboxItemSchema.shape.deliveryReport.parse(row.deliveryReport ?? undefined),
     } : {}),
-    agentMessage: { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },
+    agentMessage: row.agentBody === null ? null : { ...(channel === 'email' ? { subject: row.agentSubject ?? '' } : {}), body: row.agentBody },
     ...(row.suggestedSendAt ? { suggestedSendAt: iso(row.suggestedSendAt) } : {}),
     rewritten: row.rewrittenAt !== null,
     ...(sentBack && row.sentBackNote ? { sentBack: { ...sentBack, note: row.sentBackNote } } : {}),
     ...(row.status === 'scheduled' ? { scheduled: mark(row.scheduledFor, row.scheduledByUserId, input.names) } : {}),
     ...((row.status === 'sent' || row.status === 'sending') && row.sentAt
-      ? { sent: { ...mark(row.sentAt, row.sentByUserId, input.names)!, conversationId: row.conversationId } } : {}),
+      ? { sent: { ...mark(row.sentAt, row.sentByUserId, input.names)!, conversationId: row.conversationId,
+        messageId: row.messageId } } : {}),
     ...(row.status === 'skipped' ? { skipped: mark(row.skippedAt, row.skippedByUserId, input.names) } : {}),
     ...(failure.success && row.failedAt ? { failure: { at: iso(row.failedAt), code: failure.data } } : {}),
     canSend: input.answerable.has(row.id) && input.sendable.has(row.emailSenderEndpointId ?? row.endpointId),

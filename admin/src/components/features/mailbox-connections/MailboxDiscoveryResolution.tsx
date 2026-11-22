@@ -24,6 +24,7 @@ import { MailboxTechnicalDetails } from './MailboxTechnicalDetails'
 type MailboxDiscoveryResolutionProps = {
   address: string
   error: string | null
+  googleAppPassword?: boolean
   label: string
   onBack: () => void
   onClose: () => void
@@ -86,6 +87,7 @@ const AppPasswordGuidance = ({ result }: { result: MailboxDiscoveryResult }) => 
 export const MailboxDiscoveryResolution = ({
   address,
   error,
+  googleAppPassword = false,
   label,
   onBack,
   onClose,
@@ -185,7 +187,7 @@ export const MailboxDiscoveryResolution = ({
   }
 
   if (screen !== 'password') return null
-  const appPassword = result.authentication.strategy === 'app_password'
+  const appPassword = googleAppPassword || result.authentication.strategy === 'app_password'
   /**
    * The password screen no longer requires a discovered configuration. When we
    * have one it is sent and the connect is a single exact attempt; when we do

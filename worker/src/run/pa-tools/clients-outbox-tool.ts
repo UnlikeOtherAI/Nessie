@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   CLIENTS_MESSAGE_PREPARE_TOOL_ID,
   CLIENTS_MESSAGE_REVISE_TOOL_ID,
@@ -21,7 +22,7 @@ import {
   consumeCrmWriteDisclosure, teamAudienceBeyondTeamReadable, teamAudienceRefusal,
 } from '../execute/crm-write-disclosure.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
-import { agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
+import { type ChannelChecks, agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
 import { agentEmailMedia } from './email-body-media.js'
 import { hashJsonValue } from '../tool-util.js'
@@ -54,6 +55,9 @@ const refusal = (error: unknown): Error => {
   }
   return new Error(`${error.message}.`)
 }
+
+const callKey = (context: BuiltinToolRuntimeContext, input: Record<string, unknown>) =>
+  createHash('sha256').update(JSON.stringify([context.run.id, context.toolCallId ?? input])).digest('hex')
 
 const scopeOf = (context: BuiltinToolRuntimeContext) => ({
   agentId: context.agentId, organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
@@ -120,14 +124,26 @@ export const runClientsMessagePrepareTool = async (
   const args = parsed.data
   const mediaBodies = args.messages.map(message => message.body).filter(hasEmailBodyMedia)
   if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
+  const checks: ChannelChecks = new Map()
   const channel = await chooseAgentChannel(context, args.endpointId, isOutboxChannel,
-    'You were not added to an SMS or email channel, so there is no account a message could leave from.')
+    'You were not added to an SMS or email channel, so there is no account a message could leave from.', checks)
   if (mediaBodies.length) await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input,
     channel.provider === 'email' ? mediaBodies : [])
   stampClientsRead(context, [channel])
+  const batchKey = args.idempotencyKey ?? callKey(context, input)
+  const readableEndpointIds = args.messages.some(message => message.inReplyToMessageId)
+    ? (await agentClientChannels(context, 'read')).map(channel => channel.endpointId) : undefined
+  const messages = args.messages.map((message, index) => {
+    if (message.intentId || message.replacesItemId || !(args.planningToken || args.idempotencyKey)) return message
+    const intentId = createHash('sha256').update(JSON.stringify([batchKey, index])).digest('hex')
+    return { ...message, intentId }
+  })
   const prepared = await context.prisma.$transaction((tx) => prepareOutboxItems(tx, {
-    ...scopeOf(context), channel: channel.provider, endpointId: channel.endpointId, messages: args.messages,
-    now: new Date(), request: args.requestId ? { id: args.requestId } : { title: args.request! },
+    ...scopeOf(context), channel: channel.provider, endpointId: channel.endpointId, messages,
+    ...(readableEndpointIds ? { readableEndpointIds } : {}),
+    now: new Date(), idempotencyKey: batchKey, recheck: checks.get(channel.endpointId),
+    request: args.requestId ? { id: args.requestId } : { title: args.request!,
+      planningToken: args.planningToken ?? batchKey, allowLegacyReplay: !args.planningToken },
     requestedByUserId: context.run.interactive ? resolveEffectiveUserId(context) ?? null : null,
     runId: context.run.id, teamId: channel.teamId, threadId: context.run.threadId,
   })).catch((error: unknown) => { throw refusal(error) })
@@ -140,11 +156,12 @@ export const runClientsMessagePrepareTool = async (
     }
   }
   const result = {
-    added: prepared.created.length, duplicates: prepared.duplicates, outbox: outboxRequestPath(prepared.request.id),
+    added: prepared.created.length, items: prepared.created, replaced: prepared.replaced,
+      duplicates: prepared.duplicates, outbox: outboxRequestPath(prepared.request.id),
     refused: prepared.refused, requestId: prepared.request.id,
   }
   const sentence = prepared.created.length === 0
-    ? 'Nothing new was added.'
+    ? prepared.replaced.length ? `${prepared.replaced.length} existing draft(s) updated for review.` : 'Nothing new was added.'
     : `${prepared.created.length} ${prepared.created.length === 1 ? 'message waits' : 'messages wait'} in Clients › `
       + `Outbox for “${prepared.request.title}”, from ${channelName(channel)}. Nothing was sent; a person reviews `
       + 'each one and sends it now or at a time they choose.'
@@ -160,25 +177,34 @@ export const runClientsMessageReviseTool = async (
   const mediaRevisions = parsed.data.messages.filter(message => hasEmailBodyMedia(message.body))
   if (!mediaRevisions.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
   // A rewrite is a write on the channel the message leaves from: a channel the agent only reads refuses it.
-  const channels = await agentClientChannels(context)
-  const writable = new Map(channels.map((channel) => [channel.endpointId, channel.provider]))
-  const items = await context.prisma.outboxItem.findMany({
-    where: { id: { in: parsed.data.messages.map((message) => message.itemId) },
-      organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
-    select: { id: true, endpointId: true, status: true, request: { select: { agentId: true } } },
-  })
-  const readOnly = new Set(items.filter((item) => !writable.has(item.endpointId)).map((item) => item.id))
-  const emailItems = new Set(items.filter(item => writable.get(item.endpointId) === 'email'
-    && item.status === 'with_agent' && item.request.agentId === context.agentId).map(item => item.id))
+  const checks: ChannelChecks = new Map()
+  const channels = await agentClientChannels(context, 'write', false, checks)
+  const writable = new Map(channels.map(channel => [channel.endpointId, channel.provider]))
+  const writableEndpoints = [...writable.keys()]
   if (mediaRevisions.length) {
-    const bodies = mediaRevisions.filter(message => emailItems.has(message.itemId)).map(message => message.body)
+    const items = await context.prisma.outboxItem.findMany({
+      where: { id: { in: mediaRevisions.map(message => message.itemId) },
+        organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
+      select: { id: true, endpointId: true, emailSenderEndpointId: true, status: true, revision: true,
+        request: { select: { agentId: true } } },
+    })
+    const byId = new Map(items.map(item => [item.id, item]))
+    const bodies = mediaRevisions.flatMap(message => {
+      const item = byId.get(message.itemId)
+      if (!item || item.request?.agentId !== context.agentId
+        || writable.get(item.emailSenderEndpointId ?? item.endpointId) !== 'email') return []
+      const current = message.expectedRevision === item.revision
+      if (item.status === 'to_review' ? !current
+        : item.status !== 'with_agent' || message.expectedRevision !== undefined && !current) return []
+      return [message.body]
+    })
     await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input, bodies)
   }
   stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
   const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
-    parsed.data.messages.filter((message) => !readOnly.has(message.itemId)), new Date()))
-  const refused = [...result.refused, ...[...readOnly].map((itemId) => ({ itemId,
-    reason: 'you only read the channel it leaves from' }))]
+    parsed.data.messages, new Date(), { writableEndpoints, checks,
+      key: parsed.data.idempotencyKey ?? callKey(context, input) }))
+  const { refused } = result
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
       + 'To review, beside the person’s note. Nothing was sent.'

@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import {
   EmailRecipientSchema,
@@ -9,6 +10,7 @@ import {
 
 import { smsStartAddress } from '../comms-sms-start.js'
 import { OutboxError } from './errors.js'
+import { prepareOutboxReplyBinding } from './followup-transport.js'
 import { outboxMessageFor } from './message.js'
 
 /**
@@ -25,7 +27,10 @@ export type OutboxAgentScope = { organizationId: string; teamId: string; agentId
 export type OutboxPrepareInput = OutboxAgentScope & {
   endpointId: string
   channel: OutboxChannel
-  request: { id: string } | { title: string }
+  request: { id: string } | { title: string; planningToken?: string; allowLegacyReplay?: boolean }
+  idempotencyKey?: string
+  recheck?: (tx: Tx) => Promise<boolean>
+  readableEndpointIds?: readonly string[]
   /** The live person whose turn this is; null on a run nobody is live in. */
   requestedByUserId: string | null
   threadId: string | null
@@ -37,6 +42,7 @@ export type OutboxPrepareInput = OutboxAgentScope & {
 export type OutboxPrepareResult = {
   request: { id: string; title: string; threadId: string | null; cardMessageId: string | null; created: boolean }
   created: Array<{ id: string; address: string }>
+  replaced: string[]
   /** Already in the request, or twice in this call. */
   duplicates: string[]
   /** Not added, and why, in words the agent can act on. */
@@ -59,11 +65,23 @@ const requestFor = async (tx: Tx, input: OutboxPrepareInput) => {
     return { ...found, created: false }
   }
   const title = input.request.title.trim().slice(0, OUTBOX_LIMITS.titleCharacters)
-  // One request per run and title: a second call in the same turn adds to it.
-  const existing = input.runId ? await tx.outboxRequest.findFirst({ where: { createdInRunId: input.runId, title,
-    organizationId: input.organizationId, teamId: input.teamId, agentId: input.agentId }, select }) : null
+  const planningToken = input.request.planningToken ?? null
+  if (input.runId) {
+    const identity = JSON.stringify([input.runId, planningToken, planningToken ? null : title])
+    await tx.$queryRaw(Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${identity}, 0))`)
+  }
+  const existing = input.runId ? await tx.outboxRequest.findFirst({ where: { createdInRunId: input.runId,
+    planningToken, ...(planningToken ? {} : { title }), organizationId: input.organizationId,
+    teamId: input.teamId, agentId: input.agentId }, select }) : null
+  if (!existing && input.runId && planningToken && input.request.allowLegacyReplay) {
+    const old = await tx.outboxRequest.findFirst({ where: { createdInRunId: input.runId, title,
+      organizationId: input.organizationId, teamId: input.teamId, agentId: input.agentId,
+        planningToken: null }, select })
+    if (old) return { ...old, created: false }
+  }
   if (existing) return { ...existing, created: false }
-  const created = await tx.outboxRequest.create({ data: { agentId: input.agentId, createdInRunId: input.runId,
+  const created = await tx.outboxRequest.create({ data: { agentId: input.agentId,
+    createdInRunId: input.runId, planningToken,
     organizationId: input.organizationId, requestedByUserId: input.requestedByUserId, teamId: input.teamId,
     threadId: input.threadId, title }, select })
   return { ...created, created: true }
@@ -84,11 +102,58 @@ const suggestedTime = (value: string | undefined, now: Date): Date | null | 'pas
   return at
 }
 
+const digestOf = (value: unknown) => createHash('sha256').update(JSON.stringify(value,
+  (_, part: unknown) => part && typeof part === 'object' && !Array.isArray(part)
+    ? Object.fromEntries(Object.entries(part).sort(([a], [b]) => a.localeCompare(b))) : part)).digest('hex')
+
+/** Bind a retry key to the caller and full batch, including changes to its item set. */
+const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operation: string, digest: string) => {
+  // ON CONFLICT waits for a concurrent first user of the same key.
+  await tx.$executeRaw(Prisma.sql`INSERT INTO outbox_agent_mutations(team_id, agent_id, key, operation, digest)
+    VALUES (${scope.teamId}::uuid, ${scope.agentId}::uuid, ${key}, ${operation}, ${digest}) ON CONFLICT DO NOTHING`)
+  const [bound] = await tx.$queryRaw<Array<{ digest: string; operation: string }>>(Prisma.sql`
+    SELECT digest, operation FROM outbox_agent_mutations WHERE team_id = ${scope.teamId}::uuid
+      AND agent_id = ${scope.agentId}::uuid AND key = ${key}`)
+  if (bound?.operation !== operation || bound.digest !== digest) {
+    throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This mutation key was used for different input')
+  }
+}
+
 export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Promise<OutboxPrepareResult> => {
+  const digest = digestOf([input.endpointId, input.request, 'title' in input.request ? input.runId : null, input.messages])
+  if (input.idempotencyKey) await bindMutation(tx, input, input.idempotencyKey, 'prepare', digest)
   const request = await requestFor(tx, input)
   await tx.$queryRaw(Prisma.sql`SELECT id FROM outbox_requests WHERE id = ${request.id}::uuid FOR UPDATE`)
-  const held = await tx.outboxItem.findMany({ where: { requestId: request.id }, select: { recipientAddress: true } })
-  const seen = new Set(held.map((row) => row.recipientAddress))
+  if (input.recheck && !await input.recheck(tx)) {
+    throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'You can no longer prepare on this channel')
+  }
+  const held = await tx.outboxItem.findMany({ where: { requestId: request.id }, select: {
+    id: true, recipientAddress: true, intentId: true, intentDigest: true,
+    endpointId: true, emailSenderEndpointId: true, emailTo: true, recipientName: true,
+    recipientBusiness: true, recipientRole: true,
+  } })
+  const seen = new Set(held.map(row => row.recipientAddress))
+  const intents = new Map(held.flatMap(row => row.intentId ? [[row.intentId, row.intentDigest] as const] : []))
+  const replaced: string[] = []
+  for (const message of input.messages) {
+    if (!message.replacesItemId) continue
+    const row = held.find(item => item.id === message.replacesItemId)
+    if (!row || (row.emailSenderEndpointId ?? row.endpointId) !== input.endpointId
+        || (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
+          !== outboxAddress(input.channel, message.to.address)) {
+      throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Replacement requires the original request, current sender and primary recipient')
+    }
+  }
+  if (input.idempotencyKey) {
+    const receipt = await tx.outboxPrepareMutation.findUnique({ where: {
+      requestId_key: { requestId: request.id, key: input.idempotencyKey },
+    } })
+    if (receipt) {
+      if (receipt.digest !== digest) throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This prepare key was used for different input')
+      const result = receipt.result as unknown as OutboxPrepareResult
+      return { ...result, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
+    }
+  }
   const duplicates: string[] = []
   const refused: OutboxPrepareResult['refused'] = []
   const rows: Prisma.OutboxItemCreateManyInput[] = []
@@ -99,7 +164,28 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
         ? 'not a mobile number in international form, like +447700900123' : 'not an email address' })
       continue
     }
-    if (seen.has(address)) {
+    if (message.replacesItemId) {
+      const target = held.find(row => row.id === message.replacesItemId)!
+      if (message.findings || message.evidence || message.sendAt || message.to.name !== target.recipientName
+          || (message.to.business && message.to.business !== target.recipientBusiness)
+          || (message.to.role && message.to.role !== target.recipientRole)) {
+        refused.push({ address, reason: 'Replace the words and reason only. The recipient, evidence and schedule stay with the original item.' })
+        continue
+      }
+      const result = await reviseOutboxItems(tx, input, [{ itemId: message.replacesItemId,
+        expectedRevision: message.expectedRevision, subject: message.subject,
+          body: message.body, reason: message.reason }],
+        input.now, { writableEndpoints: [input.endpointId], requestId: request.id, address })
+      if (result.revised.length) replaced.push(message.replacesItemId)
+      else refused.push({ address, reason: result.refused[0]!.reason })
+      continue
+    }
+    const intentDigest = digestOf([input.endpointId, message])
+    if (message.intentId && intents.has(message.intentId) && intents.get(message.intentId) !== intentDigest) {
+      refused.push({ address, reason: 'This send intent already has different content. Replace its item explicitly.' })
+      continue
+    }
+    if (message.intentId ? intents.has(message.intentId) : seen.has(address)) {
       duplicates.push(address)
       continue
     }
@@ -122,8 +208,17 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       refused.push({ address, reason: error.message })
       continue
     }
+    const binding = message.inReplyToMessageId
+      ? await prepareOutboxReplyBinding(tx, input, address, message.inReplyToMessageId) : null
+    if (message.inReplyToMessageId && !binding) {
+      refused.push({ address, reason: 'Read the latest message on this recipient’s channel before preparing a follow-up.' })
+      continue
+    }
     seen.add(address)
+    if (message.intentId) intents.set(message.intentId, intentDigest)
     rows.push({
+      id: randomUUID(), ...binding, intentId: message.intentId ?? null,
+        intentDigest: message.intentId ? intentDigest : null,
       agentBody: words.body, agentSubject: words.subject, body: words.body, channel: input.channel,
       endpointId: input.endpointId, evidence: (message.evidence ?? []) as Prisma.InputJsonValue,
       findings: (message.findings ?? []) as Prisma.InputJsonValue, organizationId: input.organizationId,
@@ -138,13 +233,12 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       { max: OUTBOX_LIMITS.itemsPerRequest })
   }
   if (rows.length > 0) await tx.outboxItem.createMany({ data: rows })
-  const created = rows.length === 0 ? [] : await tx.outboxItem.findMany({
-    where: { requestId: request.id, recipientAddress: { in: rows.map((row) => row.recipientAddress) } },
-    select: { id: true, recipientAddress: true }, orderBy: { createdAt: 'asc' },
-  })
-  return { created: created.map((row) => ({ address: row.recipientAddress, id: row.id })), duplicates, refused,
-    request: { cardMessageId: request.cardMessageId, created: request.created, id: request.id,
-      threadId: request.threadId, title: request.title } }
+  const result = { created: rows.map(row => ({ address: row.recipientAddress, id: row.id! })),
+    duplicates, refused, replaced, request }
+  if (input.idempotencyKey) await tx.outboxPrepareMutation.create({ data: {
+    requestId: request.id, key: input.idempotencyKey, digest, result,
+  } })
+  return result
 }
 
 /**
@@ -155,18 +249,65 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
  */
 export const reviseOutboxItems = async (
   tx: Tx, scope: OutboxAgentScope, revisions: readonly OutboxRevision[], now: Date,
+  options: {
+    key?: string
+    checks?: ReadonlyMap<string, (tx: Tx) => Promise<boolean>>
+    writableEndpoints?: readonly string[]
+    requestId?: string
+    address?: string
+  } = {},
 ): Promise<{ revised: string[]; refused: Array<{ itemId: string; reason: string }> }> => {
   const revised: string[] = []
   const refused: Array<{ itemId: string; reason: string }> = []
+  if (options.key) await bindMutation(tx, scope, options.key, 'revise', digestOf(revisions))
+  // Lock in stable order when two batches overlap, before checking revision or replay.
+  if (revisions.length) await tx.$queryRaw(Prisma.sql`SELECT i.id FROM outbox_items i
+    JOIN outbox_requests r ON r.id = i.request_id WHERE i.id IN (${Prisma.join(revisions.map(r => Prisma.sql`${r.itemId}::uuid`))})
+      AND i.organization_id = ${scope.organizationId}::uuid AND i.team_id = ${scope.teamId}::uuid
+      AND r.agent_id = ${scope.agentId}::uuid ORDER BY i.id FOR UPDATE OF i`)
+  const checked = new Map<string, boolean>()
   for (const revision of revisions) {
     const row = await tx.outboxItem.findFirst({ where: { id: revision.itemId, organizationId: scope.organizationId,
-      teamId: scope.teamId, request: { agentId: scope.agentId } }, select: { channel: true, status: true } })
+      teamId: scope.teamId, request: { agentId: scope.agentId },
+        ...(options.requestId ? {requestId: options.requestId} : {}) },
+      select: { channel: true, status: true, revision: true, endpointId: true, emailSenderEndpointId: true,
+        emailTo: true, recipientAddress: true } })
     if (!row) {
       refused.push({ itemId: revision.itemId, reason: 'no message of yours has that id' })
       continue
     }
-    if (row.status !== 'with_agent') {
-      refused.push({ itemId: revision.itemId, reason: 'it is not waiting for a rewrite; a person already answered it' })
+    const sender = row.emailSenderEndpointId ?? row.endpointId
+    if (options.checks && !checked.has(sender)) {
+      checked.set(sender, Boolean(await options.checks.get(sender)?.(tx)))
+    }
+    if ((options.writableEndpoints && !options.writableEndpoints.includes(sender)) || checked.get(sender) === false) {
+      refused.push({ itemId: revision.itemId, reason: 'you only read the channel it leaves from' })
+      continue
+    }
+    if (options.address && (row.emailTo ?? row.recipientAddress).split(/[,;]/)[0]?.trim().toLowerCase()
+      !== options.address) {
+      refused.push({ itemId: revision.itemId, reason: 'the primary recipient changed' })
+      continue
+    }
+    const digest = digestOf(revision)
+    if (options.key) {
+      const receipt = await tx.outboxRevisionMutation.findUnique({ where: {
+        itemId_key: { itemId: revision.itemId, key: options.key },
+      } })
+      if (receipt) {
+        if (receipt.digest === digest) revised.push(revision.itemId)
+        else refused.push({ itemId: revision.itemId, reason: 'this revision key was used for different input' })
+        continue
+      }
+    }
+    const statusReason: Record<string, string> = { scheduled: 'a person must cancel the schedule first',
+      skipped: 'a person must reopen this item first', sending: 'this item is being sent', sent: 'this item was sent' }
+    if (row.status !== 'with_agent' && !(row.status === 'to_review' && revision.expectedRevision !== undefined)) {
+      refused.push({ itemId: revision.itemId, reason: statusReason[row.status] ?? 'read the current revision before replacing this draft' })
+      continue
+    }
+    if (revision.expectedRevision !== undefined && revision.expectedRevision !== row.revision) {
+      refused.push({ itemId: revision.itemId, reason: 'the draft changed; read its current revision' })
       continue
     }
     let words
@@ -177,13 +318,18 @@ export const reviseOutboxItems = async (
       refused.push({ itemId: revision.itemId, reason: error.message })
       continue
     }
-    const moved = await tx.outboxItem.updateMany({ where: { id: revision.itemId, status: 'with_agent' }, data: {
+    const moved = await tx.outboxItem.updateMany({ where: { id: revision.itemId, status: row.status,
+      revision: revision.expectedRevision ?? row.revision }, data: {
+      contentSession: null, contentAuthorId: scope.agentId, contentAuthorKind: 'agent',
       agentBody: words.body, agentSubject: words.subject, body: words.body, failedAt: null, failureCode: null,
       ...(revision.reason ? { reason: revision.reason } : {}), revision: { increment: 1 }, rewrittenAt: now,
       status: 'to_review', subject: words.subject,
     } })
-    if (moved.count === 1) revised.push(revision.itemId)
-    else refused.push({ itemId: revision.itemId, reason: 'a person answered it meanwhile' })
+    if (moved.count === 1) {
+      revised.push(revision.itemId)
+      if (options.key) await tx.outboxRevisionMutation.create(
+        { data: { itemId: revision.itemId, key: options.key, digest } })
+    } else refused.push({ itemId: revision.itemId, reason: 'a person answered it meanwhile' })
   }
   return { refused, revised }
 }

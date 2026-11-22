@@ -119,10 +119,16 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       const attachments = pendingCommsAttachments(smsInboundMedia(receipt.fields as Record<string, unknown>, {
         accountSid: event.AccountSid, messageSid: event.MessageSid,
       }).map((media) => commsAttachmentKindOfMime(media?.contentType)))
+      const inboundFacts = { salesInboundKind: 'customer', salesParticipant: event.From, salesTransportAt: occurredAt }
       const created = await tx.commsMessage.createMany({ data: [{ streamId: stream.id, conversationId,
+        ...inboundFacts,
         kind: 'inbound', body: event.Body, providerMessageId: event.MessageSid, occurredAt,
         ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
       }], skipDuplicates: true })
+      if (created.count === 0 && recovered) await tx.commsMessage.updateMany({
+        where: { conversationId, streamId: stream.id, kind: 'inbound', providerMessageId: event.MessageSid,
+          salesInboundKind: null, providerDeletedAt: null }, data: inboundFacts,
+      })
       if (created.count > 0) {
         const oldest = await tx.commsMessage.findFirst({ where: { conversationId, kind: 'inbound',
           repliedAt: null, noReplyNeededAt: null, importedAt: null }, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],

@@ -26,6 +26,7 @@ export type CommsCredentialCoordinatorErrorCode =
   | 'NEEDS_REAUTHORIZATION'
   /** Granted at Google, but switched off locally on this connection. */
   | 'CAPABILITY_BLOCKED'
+  | 'MAILBOX_AGENT_NOT_ALLOWED'
   /** Two of the caller's accounts qualify; the caller must name one. */
   | 'AMBIGUOUS_ACCOUNT'
   /** The installation's Google sign-in is not approved for this capability yet; nobody can grant it. */
@@ -329,9 +330,10 @@ export const markCommsConnectionNeedsReauthorization = async (
   prisma: PrismaClient,
   connectionId: string,
 ): Promise<void> => {
-  await prisma.commsConnection.updateMany({
+  const changed = await prisma.commsConnection.updateMany({
     where: { id: connectionId, status: { not: 'disconnected' } },
     data: { status: 'needs_reauthorization' },
   })
+  if (!changed.count) return
   await recordCommsConnectionHealth(prisma, { connectionId, reason: 'sign_in_again' })
 }

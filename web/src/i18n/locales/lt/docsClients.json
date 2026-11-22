@@ -14,6 +14,13 @@
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Pokalbio stebėjimas pagal pardavimo etapus",
+    "text": [
+      "Klientų skiltyje atverkite siunčiamų arba gautų laiškų gyvavimo ciklą. Matomi tik tie etapai, kuriuose yra žinučių. Patvirtinus pirmą siuntimą, žinutė lieka siunčiamų laiškų aplanke kaip šaltasis kontaktas. Klientui atsakius visas pokalbis perkeliamas į gautus laiškus. Ten galite parengti kitą žinutę ir peržiūrėti ją siunčiamų laiškų aplanke tame pačiame etape.",
+      "Ankstesnes versijas rasite pakeitimų istorijoje po juodraščiu ar išsiųsta žinute. Komandos administratoriai keičia etapus ir nurodymus skiltyje Administravimas › Klientai › Klientų kortelės › Pardavimo ciklas. Pagal šiuos nurodymus Jev priskiria santykiui etapą."
+    ]
+  },
   "before": {
     "title": "Prieš pradedant",
     "items": [
@@ -189,7 +196,8 @@
       "Administratoriai prijungia kanalus; visi komandos nariai gali atsakyti, priskirti ir išspręsti.",
       "Agentas siunčia tik ribotą automatinių atsakymų kiekį per valandą ir per dieną vienam pokalbiui, tada sustoja ir apie tai praneša.",
       "Facebook ir Instagram leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
-      "Pašto dėžutės, prijungtos kaip jūs patys, yra skiltyje <strong>Pašto dėžutės</strong> tame pačiame meniu. Tai jūsų asmeninis paštas, o ne komandos gautieji."
+      "Skiltyje „Klientai“ atverkite gautuosius laiškus ir pasirinkite „Paskyros“. Jūsų asmeninės pašto dėžutės rodomos šalia komandos kanalų. Dėžutės nustatymus atverkite jos meniu.",
+      "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba leisti komandai skaityti esamus ir būsimus laiškus bei jų priedus. Naujasis „Gmail“ savininkas turi prisijungti. Siuntimas iš komandos pašto dėžutės įjungiamas atskirai."
     ]
   }
 }

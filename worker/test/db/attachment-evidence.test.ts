@@ -21,6 +21,7 @@ import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { buildPdf } from '../pdf-fixture.js'
 import { deleteThreadQueueJobs, runDatabaseTest } from './support.js'
+import { seedGrantedGmailMailbox } from './support/gmail-mailbox-fixture.js'
 
 /**
  * Evidence a run brings in, against real rows and the real FileService
@@ -225,15 +226,15 @@ const gmailMessage = (attachments: GmailMessageDetail['attachments']): GmailMess
   to: ['person@example.test'],
 })
 
-const mailboxOf = (s: Seed) => async (_context: unknown, capabilityId: string, userId: string) => {
-  assert.equal(capabilityId, 'gmail.read')
-  assert.equal(userId, s.personId)
-  return {
-    credential: { accessToken: 'access-token' },
-    externalUserId: 'person@example.test',
-    id: 'connection-1',
-    ownerUserId: s.personId,
-  } as never
+const mailboxOf = async (prisma: PrismaClient, s: Seed) => {
+  const account = await seedGrantedGmailMailbox(prisma, {
+    agentId: s.agentId, organizationId: s.organizationId, ownerUserId: s.personId, teamId: s.teamId,
+  })
+  return async (_context: unknown, capabilityId: string, userId: string) => {
+    assert.equal(capabilityId, 'gmail.read')
+    assert.equal(userId, account.ownerUserId)
+    return { ...account, credential: { accessToken: 'access-token' } } as never
+  }
 }
 
 const savedId = (output: string): string => {
@@ -250,7 +251,7 @@ withSeed('E1: a PDF receipt saved from the mailbox is its owner\'s file and read
   const asked: Array<number | undefined> = []
 
   const saved = await runGmailAttachmentSaveTool(save, { attachmentId: 'att-1', messageId: 'gmail-message-1' }, {
-    credentialFor: mailboxOf(s),
+    credentialFor: await mailboxOf(prisma, s),
     getGmailAttachment: async (_fetch, token, input) => {
       assert.equal(token, 'access-token')
       assert.equal(input.attachmentId, 'att-1')
@@ -335,7 +336,7 @@ withSeed('E1: an attachment id Gmail has since re-minted is still saved under th
   const save = toolContext(prisma, s, { userId: s.personId, where: 'home' })
 
   const saved = await runGmailAttachmentSaveTool(save, { attachmentId: 'att-read-earlier', messageId: 'gmail-message-1' }, {
-    credentialFor: mailboxOf(s),
+    credentialFor: await mailboxOf(prisma, s),
     getGmailAttachment: async (_fetch, _token, input) => {
       assert.equal(input.attachmentId, 'att-read-earlier', 'the id the model holds still fetches the bytes')
       return receipt

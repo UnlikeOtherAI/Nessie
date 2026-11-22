@@ -218,6 +218,7 @@ const prismaStub = (captured: { where?: unknown }) => ({
       return []
     },
   },
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   teamMember: { findFirst: async () => ({ teamId: 'team-1' }) },
 }) as unknown as Parameters<typeof listManageableMailboxConnectionsForUser>[0]
 
@@ -243,7 +244,7 @@ test('an owner manages the selected team’s shared mailboxes, never another tea
 
   const where = captured.where as { OR: { teamId?: unknown; ownerUserId?: string }[] }
   assert.deepEqual(where.OR[0], { ownerUserId: 'boss' })
-  assert.deepEqual(where.OR[1], { teamId: 'team-1' })
+  assert.deepEqual(where.OR[1], { teamId: 'team-1', clientsOnly: false })
 })
 
 test('the manageable list is narrower than the visible one for a member', async () => {
@@ -254,7 +255,8 @@ test('the manageable list is narrower than the visible one for a member', async 
   })
   const visibleWhere = visible.where as { OR: { teamId?: string }[] }
 
-  // Visibility reaches the member's selected team; authority does not.
-  assert.deepEqual(visibleWhere.OR[1], { teamId: 'team-1' })
+  assert.deepEqual(visibleWhere.OR[1], {
+    teamId: 'team-1', OR: [{ clientsOnly: false }, { createdByUserId: 'member' }],
+  })
   assert.ok(mailboxRows.length === 2)
 })

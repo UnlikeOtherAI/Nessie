@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client'
+import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { outboxStatusesOfView, type OutboxView } from '@nessie/schemas'
 
+import { visibleSalesRelationship } from '../comms-conversation-query.js'
 import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope, type OutboxTeamScope } from './errors.js'
 
 /**
@@ -9,9 +11,15 @@ import { OutboxError, outboxItemNotFound, type OutboxDb, type OutboxScope, type 
  * The predicate is a parameter of the list and the item read, so an agent's
  * reader (`outboxAgentReadableWhere`) goes through the same functions.
  */
-export const outboxReadableWhere = (scope: OutboxTeamScope): Prisma.OutboxItemWhereInput => ({
+type OutboxReader = OutboxTeamScope & { userId?: string }
+
+const outboxEndpointAudience = (scope: OutboxReader): Prisma.CommsEndpointWhereInput =>
+  scope.userId ? commsEndpointAudienceWhere(scope.userId) : { grantRequired: false }
+
+export const outboxReadableWhere = (scope: OutboxReader): Prisma.OutboxItemWhereInput => ({
   organizationId: scope.organizationId,
   teamId: scope.teamId,
+  endpoint: outboxEndpointAudience(scope),
 })
 
 /**
@@ -41,7 +49,7 @@ export const outboxAgentReadableWhere = (
   OR: [
     { emailSenderEndpointId: { in: [...scope.endpointIds] } },
     { emailSenderEndpointId: null, endpointId: { in: [...scope.endpointIds] } },
-    { request: { agentId: scope.agentId } },
+    { request: { agentId: scope.agentId }, endpoint: { grantRequired: false } },
   ],
 })
 
@@ -59,22 +67,45 @@ export const outboxListWhere = (
 })
 
 export const outboxItemInclude = {
+  salesRelationship: { select: { stage: true, team: { select: { salesStages: true } } } },
   request: {
     select: {
-      team: { select: { outboxTrackingEnabled: true } },
       id: true, title: true, agentId: true, requestedByUserId: true, threadId: true, cardMessageId: true,
       agent: { select: { id: true, name: true } },
     },
   },
-  endpoint: { select: { id: true, address: true, label: true, provider: true, status: true, teamId: true } },
+  endpoint: { select: { team: { select: { outboxTrackingEnabled: true } }, id: true,
+    address: true, label: true, provider: true, status: true, teamId: true } },
 } satisfies Prisma.OutboxItemInclude
+
+export const readableOutboxEndpointIds = async (db: OutboxDb, scope: OutboxReader): Promise<string[]> =>
+  (await db.commsEndpoint.findMany({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...outboxEndpointAudience(scope) },
+    select: { id: true },
+  })).map(row => row.id)
+
+/** Request ownership gives an agent the item, but only its channel coverage gives it derived evidence. */
+export const outboxStageScope = async (db: OutboxDb, scope: OutboxReader, endpointIds?: readonly string[]) =>
+  visibleSalesRelationship([scope.teamId], endpointIds ?? await readableOutboxEndpointIds(db, scope))
+
+export const outboxVisibleInclude = (where: Prisma.SalesRelationshipWhereInput) => ({
+  ...outboxItemInclude, salesRelationship: { ...outboxItemInclude.salesRelationship, where },
+})
 
 export type OutboxItemRow = Prisma.OutboxItemGetPayload<{ include: typeof outboxItemInclude }>
 
 export const loadOutboxItem = async (
-  db: OutboxDb, scope: OutboxTeamScope, id: string, readable: Prisma.OutboxItemWhereInput = outboxReadableWhere(scope),
+  db: OutboxDb, scope: OutboxReader, id: string, readable?: Prisma.OutboxItemWhereInput,
+    evidenceEndpointIds?: readonly string[],
 ): Promise<OutboxItemRow> => {
-  const row = await db.outboxItem.findFirst({ where: { AND: [{ id }, readable] }, include: outboxItemInclude })
+  const stage = await outboxStageScope(db, scope, evidenceEndpointIds ?? (readable ? [] : undefined))
+  const row = await db.outboxItem.findFirst({
+    where: { AND: [
+      { id, organizationId: scope.organizationId, teamId: scope.teamId },
+      readable ?? outboxReadableWhere(scope),
+    ] },
+    include: outboxVisibleInclude(stage),
+  })
   if (!row) throw outboxItemNotFound()
   return row
 }

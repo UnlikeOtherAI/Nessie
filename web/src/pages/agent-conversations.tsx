@@ -33,6 +33,11 @@ export const AgentConversationsPage = () => {
       <h2 id="channels">{copy.channels.title}</h2>
       <RichItems items={copy.channels.items} />
 
+      <h3 id="channel-webhooks">{copy.webhooks.title}</h3>
+      <p>{copy.webhooks.intro}</p>
+      <RichSteps items={copy.webhooks.steps} />
+      <RichItems items={copy.webhooks.notes} />
+
       <h2 id="direct-conversations">{copy.direct.title}</h2>
       <p><Rich text={copy.direct.intro} /></p>
       <RichItems items={copy.direct.items} />

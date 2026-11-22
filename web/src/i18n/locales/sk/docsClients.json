@@ -14,6 +14,13 @@
       "Nastavenia pre celý tím sú pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanály</strong>, <strong>Uložené odpovede</strong> a <strong>Jazyky a preklad</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Sledovanie rozhovoru vo fázach predaja",
+    "text": [
+      "V časti Klienti otvorte životný cyklus v odchádzajúcich alebo prijatých správach. Zobrazia sa iba fázy so správami. Po potvrdení prvého odoslania zostane správa medzi odchádzajúcimi ako studený kontakt. Odpoveď zákazníka presunie celé vlákno medzi prijaté. Odtiaľ môžete pripraviť ďalšiu správu na kontrolu medzi odchádzajúcimi v aktuálnej fáze.",
+      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy."
+    ]
+  },
   "before": {
     "title": "Predtým, než začnete",
     "items": [
@@ -189,7 +196,8 @@
       "Kanály pripájajú správcovia; každý v tíme môže odpovedať, priradiť a vyriešiť.",
       "Agent odošle len obmedzený počet automatických odpovedí za hodinu a za deň do jednej konverzácie, potom sa pozastaví a povie to.",
       "Facebook a Instagram umožňujú odpoveď iba do 24 hodín od poslednej správy zákazníka. Pole odpovede vám povie, kedy toto okno uzavrelo.",
-      "Schránky pripojené na vaše meno sú pod <strong>Schránkami</strong> v tej istej ponuke. Sú to vaša vlastná pošta, nie schránka tímu."
+      "V časti Klienti otvorte Doručená pošta → Účty. Svoje osobné schránky nájdete vedľa tímových kanálov. Nastavenia schránky otvoríte z jej ponuky.",
+      "V nastaveniach schránky môžete povoliť prístup konkrétnemu agentovi, previesť vlastníctvo na inú osobu alebo umožniť tímu čítať doterajšie aj budúce správy a prílohy. Nový vlastník schránky Gmail sa musí prihlásiť. Odosielanie z tímovej schránky sa povoľuje samostatne."
     ]
   }
 }

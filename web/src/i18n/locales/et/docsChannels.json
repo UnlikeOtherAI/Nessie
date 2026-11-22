@@ -16,7 +16,7 @@
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Kanali lisamiseks on vaja organisatsiooni omanikku või administraatorit.",
+      "Tiimiliikmed saavad lisada e-posti kanali aadressile, mida nad haldavad. Muud tüüpi kanaleid lisab organisatsiooni omanik või administraator.",
       "Facebooki ja Instagrami puhul: Facebooki leht, mida haldad ülesandega Sõnumid, ning Instagrami puhul sellele lehele lingitud professionaalne konto.",
       "E-posti puhul: jagatud meeskonna aadress, mis on ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Vasta jagatud e-posti aadressile",
     "steps": [
+      "Vali kanali lisamisel e-post ja ühenda aadress, mida haldad. Gmaili jaoks kasuta rakenduse parooli. Uut kanalit saavad lugeda ainult inimesed, kellele annad juurdepääsu.",
       "Jaotises <strong>Lisa kanal</strong> vajuta <strong>E-posti</strong> juures <strong>Vali postkast</strong>, vali meeskonna postkast ja vajuta <strong>Lisa postkast</strong>. Kõik meeskonnas saavad seejärel lugeda selle jagatud sõnumeid.",
       "Kanal algab olekuga <strong>Ainult lugemine</strong>. Kui sellelt aadressilt ei vasta enam miski muu, täida <strong>Alusta saatmist Nessiest</strong> ja vajuta <strong>Aktiveeri saatmine</strong>.",
       "Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga."

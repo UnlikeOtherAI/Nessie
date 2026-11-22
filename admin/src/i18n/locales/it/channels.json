@@ -148,7 +148,8 @@
     "messageFrom": "Messaggio di {{name}}",
     "openAuthor": "Apri {{name}}",
     "showAll": "Mostra tutto",
-    "showLess": "Mostra meno"
+    "showLess": "Mostra meno",
+    "webhookRole": "webhook"
   },
   "header": {
     "personalAssistant": "Assistente personale",
@@ -1212,7 +1213,8 @@
       "agents": "Agenti",
       "notifications": "Notifiche",
       "responses": "Risposte degli agenti",
-      "automations": "Automazioni"
+      "automations": "Automazioni",
+      "webhooks": "Webhook"
     },
     "visibility": {
       "public": "Pubblico",
@@ -1226,7 +1228,40 @@
     "peopleCount_few": "{{count}} persone",
     "agentCount": "{{count}} agenti",
     "agentCount_few": "{{count}} agenti",
-    "nameRequired": "Un canale ha bisogno di un nome. Fino ad allora mantiene quello precedente."
+    "nameRequired": "Un canale ha bisogno di un nome. Fino ad allora mantiene quello precedente.",
+    "webhooks": {
+      "title": "Webhook",
+      "description": "Lascia che un altro strumento pubblichi qui degli avvisi, come un sistema di monitoraggio, un server di build o un tuo script. Ogni webhook ha un proprio indirizzo e ogni messaggio inviato a quell’indirizzo compare in questo canale con il nome del webhook.",
+      "addressReady": "{{name}} è pronto",
+      "addressOnce": "Copia subito l’indirizzo. Nessie lo mostra solo questa volta. Se lo perdi, assegna al webhook un nuovo indirizzo.",
+      "address": "Indirizzo",
+      "tryIt": "Invia un messaggio di prova da un terminale",
+      "testMessage": "Ciao dal mio webhook",
+      "done": "Fatto",
+      "loadFailed": "Impossibile caricare i webhook.",
+      "archived": "Questo canale è archiviato. Ripristinalo per aggiungere webhook.",
+      "limit": "Questo canale ha {{max}} webhook, il massimo consentito. Eliminane uno per aggiungerne un altro.",
+      "add": "Aggiungi un webhook",
+      "name": "Nome",
+      "namePlaceholder": "Sentry, Grafana…",
+      "nameHelp": "Mostrato come mittente di ogni messaggio pubblicato dal webhook.",
+      "create": "Crea webhook",
+      "createFailed": "Impossibile creare il webhook.",
+      "endsIn": "L’indirizzo termina con …{{hint}}",
+      "lastMessage": "Ultimo messaggio {{when}}",
+      "noMessages": "Ancora nessun messaggio",
+      "addedBy": "Aggiunto da {{name}}",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "rename": "Rinomina",
+      "newAddress": "Nuovo indirizzo",
+      "delete": "Elimina",
+      "changeFailed": "Impossibile modificare il webhook.",
+      "newAddressQuestion": "Assegnare un nuovo indirizzo a questo webhook?",
+      "newAddressBody": "L’indirizzo attuale di {{name}} smette subito di funzionare. Gli strumenti che lo usano ancora riceveranno un errore finché non darai loro quello nuovo.",
+      "deleteQuestion": "Eliminare questo webhook?",
+      "deleteBody": "Gli strumenti che usano {{name}} non potranno più pubblicare qui. I messaggi già pubblicati restano nel canale."
+    }
   },
   "reminders": {
     "title": "Promemoria di controllo",

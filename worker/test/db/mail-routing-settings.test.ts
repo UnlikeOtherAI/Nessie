@@ -106,6 +106,11 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   const context = { prisma, actorContext: actor, channel: { organizationId: org.id, teamId: team.id },
     agentId: pa.id, agentKind: 'personal_assistant' } as BuiltinToolRuntimeContext
   const ref = { accountId: native.id, accountKind: 'provider' }
+  const ungranted = await dispatchMailTool('email_account_actions_read', ref, context, 'read incoming actions')
+  assert.deepEqual(JSON.parse(ungranted!.output).agents, [])
+  await prisma.gmailMailboxAgentAccess.create({ data: {
+    connectionId: native.id, agentId: pa.id, ownerUserId: user.id,
+  } })
   const read = await dispatchMailTool('email_account_actions_read', ref, context, 'read incoming actions')
   assert.equal(read?.success, true, read?.output)
   assert.deepEqual(JSON.parse(read!.output).agents, [{ id: pa.id, name: 'Personal Assistant' }])

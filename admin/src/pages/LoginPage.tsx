@@ -19,7 +19,7 @@ import { useAuthProviders } from '../facades/auth/hooks'
 import { useEnterpriseBrowserEntry } from '../facades/auth/enterprise-browser-entry'
 import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
-import { isReactNativeWebView } from '../lib/native-shell'
+import { isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell'
 import { loadStoredAccountSlot } from '../lib/storage'
 import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
@@ -83,8 +83,10 @@ export const LoginPage = () => {
   const choosingTeam = new URLSearchParams(location.search).get('intent') === TEAM_CHOOSER_INTENT
   // The family website's sign-up, and a new person's "family or work" question
   // (login/FamilyEntrySteps.tsx). Signed in, each replaces the usual redirect.
-  const familySignUp = new URLSearchParams(location.search).get('intent') === FAMILY_SIGN_UP_INTENT
-  const choosingUse = new URLSearchParams(location.search).get('intent') === CHOOSE_USE_INTENT
+  const appInterface = nativeTeamInterface()
+  const familySignUp = appInterface !== 'work'
+    && new URLSearchParams(location.search).get('intent') === FAMILY_SIGN_UP_INTENT
+  const choosingUse = appInterface === null && new URLSearchParams(location.search).get('intent') === CHOOSE_USE_INTENT
   const entryStep = sessionState === 'authenticated' && !addingAccount
     ? familySignUp ? 'family' as const : choosingUse ? 'use' as const : null : null
   const invitation = readInvitationTarget(location.search)

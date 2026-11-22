@@ -9,7 +9,6 @@ import { MailProviderMark } from '../../../components/features/mailbox/MailProvi
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
-  type SidebarMenuChildren,
   type SidebarMenuGroup,
   type SidebarMenuItem,
   type SidebarMenuModel,
@@ -20,6 +19,8 @@ import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { compareClientsNames, mailboxOrderId, orderMailboxes } from './mailbox-order'
 import { outboxMenuGroup, type ClientsMenuOutbox } from './outbox-menu-group'
+import { INBOX_LIFECYCLE_EXPANSION_ID, lifecycleMenu, stageChildren, type ClientsMenuStageState } from './lifecycle-menu'
+export { INBOX_LIFECYCLE_EXPANSION_ID, type ClientsMenuStageState } from './lifecycle-menu'
 import {
   COMMS_NEWSLETTER_ROWS,
   COMMS_OUTREACH_ROWS,
@@ -67,7 +68,6 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 /** Businesses' section id, likewise. */
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
 export const ACCOUNTS_EXPANSION_ID = 'inbox-accounts'
-export const INBOX_LIFECYCLE_EXPANSION_ID = 'inbox-lifecycle'
 /**
  * People's lifecycle fold. Its id is the one Records' fold had, so the choice a
  * reader saved before People replaced All and Records still holds.
@@ -77,13 +77,13 @@ export const PEOPLE_EXPANSION_ID = 'records'
 /** Mailboxes' section id, likewise. */
 export const MAILBOXES_EXPANSION_ID = groupExpansionId('mailboxes')
 
-export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
+export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'> & Partial<Pick<CommsEndpoint, 'teamId' | 'mailboxConnectionId'>>
 
 /**
  * A mailbox connected as the reader. `problem` is why it cannot be read, in the
  * reader's words, so a mailbox that needs reconnecting keeps its doorway to the fix.
  */
-export type ClientsMenuMailbox = Pick<ConnectedMailAccountRecord, 'address' | 'id' | 'label' | 'source'> & {
+export type ClientsMenuMailbox = Pick<ConnectedMailAccountRecord, 'address' | 'id' | 'label' | 'scope' | 'source'> & {
   problem?: string
 }
 
@@ -96,26 +96,10 @@ export type ClientsMenuLifecycle = {
   teamId: string
 }
 
-/**
- * The Inbox's lifecycle stages: the team's CRM stages in its own order, each
- * with the open conversations in it once that read has landed.
- */
+/** Operational sales stages in the team's configured order. */
 export type ClientsMenuInboxStages = {
   stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
-
-export type ClientsMenuStageState =
-  (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean })
-  | { status: 'denied'; message: string }
-
-/** Shared notes can sit beside existing rows when only their refresh failed. */
-const stageChildren = (id: string, items: SidebarMenuItem[], state?: ClientsMenuStageState): SidebarMenuChildren =>
-  state?.status === 'denied' ? { status: 'ready', items: [{
-    id: `${id}:denied`, kind: 'note', tone: 'error', text: state.message,
-  }] } : state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
-    id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
-    action: { label: state.retryLabel, onPress: state.onRetry },
-  }] } : state ?? { status: 'ready', items }
 
 const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={stage} />
 
@@ -142,8 +126,6 @@ export type ClientsMenuInput = {
    * has a CRM; nothing otherwise (inbox.md §2).
    */
   inboxStages?: ClientsMenuInboxStages | null
-  /** Keep the disclosure reachable before its first read, including when folded. */
-  inboxStageDoorway?: boolean
   inboxStageState?: ClientsMenuStageState | undefined
   recordsStageState?: ClientsMenuStageState | undefined
   /** Mailboxes connected as the reader; absent until the read lands. */
@@ -157,6 +139,7 @@ export type ClientsMenuInput = {
    */
   outbox?: ClientsMenuOutbox
   onReorderMailboxes?: (ids: string[]) => void
+  onMailboxSettings?: (mailbox: ClientsMenuMailbox) => void
   onConnectMailbox: () => void
   onCreateContact: () => void
   onCreateList: () => void
@@ -184,7 +167,6 @@ export const buildClientsMenuModel = ({
   counts,
   hasCrm = false,
   inboxStages,
-  inboxStageDoorway,
   inboxStageState,
   recordsStageState,
   lifecycle,
@@ -194,6 +176,7 @@ export const buildClientsMenuModel = ({
   outbox,
   onReorderMailboxes,
   onConnectMailbox,
+  onMailboxSettings,
   onCreateContact,
   onCreateList,
   onDeleteList,
@@ -246,20 +229,64 @@ export const buildClientsMenuModel = ({
     to,
   })
 
-  // Lifecycle stages as queues, as Respond.io's Inbox has them: one row per
-  // stage of the team's CRM, counting the open conversations it opens, under
-  // the accounts. Without an account no conversation can be in a stage, so
-  // the rows would open onto nothing.
-  const hasStageDoorway = inboxStageDoorway || inboxStageState || inboxStages?.stages.length
-  const stageQueues: SidebarMenuItem[] = hasStageDoorway && accounts.length > 0
-    ? [{
-        id: INBOX_LIFECYCLE_EXPANSION_ID, kind: 'fold', label: t.comms('navigation.lifecycle'),
-        indentChildren: true, startsOpen: true,
-        children: stageChildren('inbox-stages', (inboxStages?.stages ?? []).map((stage) =>
-          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
-            stage.count)), inboxStageState),
-      }]
-    : []
+  const stageQueues = lifecycleMenu(INBOX_LIFECYCLE_EXPANSION_ID, t.comms('navigation.lifecycle'),
+    inboxStages?.stages ?? [], inboxStageState, (stage, count) =>
+      queue(`inbox-stage:${stage.key}`, stage.label, undefined, { lifecycle: stage.key, view: 'all' }, count))
+
+  // Each mailbox is its own door, marked with its service. One that cannot be
+  // read stays listed with the reason, so the way to fix it is not hidden.
+  // All opens them side by side, with their states and Connect a mailbox.
+  const byMailbox = new Map(accounts.filter((account) => account.mailboxConnectionId)
+    .map((account) => [account.mailboxConnectionId, account]))
+  const teamHint = (account: ClientsMenuAccount | undefined) => {
+    const team = teams.find((team) => team.id === account?.teamId)
+    return team ? t.comms('menu.sharedMailboxTeam', { team: team.name }) : t.comms('menu.teamMailbox')
+  }
+  const channelRow = (account: ClientsMenuAccount): SidebarMenuRow => ({
+    ...queue(`account:${account.id}`, account.label,
+      account.provider === 'email' ? { icon: 'mail' } : (
+        <CommsProviderMark labelled provider={account.provider} size={16} />
+      ), { endpoint: account.id, view: 'all' }),
+    hint: account.provider === 'email' ? teamHint(account) : undefined,
+    badge: accountAttention?.[account.id] ? {
+      count: accountAttention[account.id]!,
+      label: t.comms('menu.attentionCount', { count: accountAttention[account.id] }),
+    } : undefined,
+  })
+  const linkedChannels = new Set<string>()
+  const mailboxRows: SidebarMenuRow[] = orderMailboxes(mailboxes ?? [], mailboxOrder).map((mailbox) => {
+    const channel = mailbox.scope === 'shared' && mailbox.source === 'mailbox' ? byMailbox.get(mailbox.id) : undefined
+    if (channel) linkedChannels.add(channel.id)
+    const settings = t.comms('accounts.syncHealth.openMailboxSettings')
+    const menu = onMailboxSettings && { label: settings, items: [{
+      id: 'mailbox-settings', icon: 'settings' as const, label: settings, onPress: () => onMailboxSettings(mailbox),
+    }] }
+    if (channel) return { ...channelRow(channel), id: mailboxOrderId(mailbox), menu }
+
+    const to = mailPath({ accountId: mailbox.id, source: mailbox.source })
+    return {
+      id: mailboxOrderId(mailbox),
+      kind: 'row',
+      label: mailbox.label,
+      hint: mailbox.scope === 'personal' ? t.comms('menu.onlyYou') : teamHint(undefined),
+      menu,
+      leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
+      selection: pathname === to || pathname.startsWith(`${to}/`) ? 'current' : undefined,
+      to,
+      trailing: mailbox.problem ? (
+        <span className="text-[color:var(--warning-text)]" title={mailbox.problem}>
+          <Icon name="circleAlert" size="sm" />
+          <span className="sr-only">{mailbox.problem}</span>
+        </span>
+      ) : undefined,
+    }
+  })
+  const hasMailboxes = mailboxRows.length > 0
+
+  const accountRows = [
+    ...sortedAccounts.filter((account) => !linkedChannels.has(account.id)).map(channelRow),
+    ...mailboxRows,
+  ]
 
   const underInbox: SidebarMenuItem[] = [
     ...VIEWS.map((view) =>
@@ -280,47 +307,28 @@ export const buildClientsMenuModel = ({
           ),
         ]
       : []),
-    ...(accounts.length > 0
+    ...(accountRows.length > 0
       ? [{
-          id: ACCOUNTS_EXPANSION_ID, kind: 'fold' as const, label: t.comms('navigation.accounts'),
+          id: ACCOUNTS_EXPANSION_ID, kind: 'fold' as const, label: t.comms('navigation.accounts').toLocaleUpperCase(),
           indentChildren: true, startsOpen: true,
-          children: { status: 'ready' as const, items: sortedAccounts.map((account) => ({
-            ...queue(`account:${account.id}`, account.label,
-              account.provider === 'email' ? { icon: 'mail' } : (
-                <CommsProviderMark labelled provider={account.provider} size={16} />
-              ), { endpoint: account.id, view: 'all' }),
-            badge: accountAttention?.[account.id] ? {
-              count: accountAttention[account.id]!,
-              label: t.comms('menu.attentionCount', { count: accountAttention[account.id] }),
+          children: {
+            status: 'ready' as const,
+            items: accountRows,
+            reorder: onReorderMailboxes && mailboxRows.length > 1 ? {
+              ids: mailboxRows.map((row) => row.id),
+              onReorder: onReorderMailboxes,
+              handleLabel: (label: string) => t.comms('menu.reorderMailbox', { label }),
+              instructions: t.comms('menu.reorderInstructions'),
+              announcement: (label: string, position: number, count: number) =>
+                t.comms('menu.reorderPosition', { label, position, total: count }),
+              cancelled: (label: string) => t.comms('menu.reorderCancelled', { label }),
             } : undefined,
-          })) },
+          },
         }]
       : []),
     // The stage queues come last in the Inbox section, under their own heading.
     ...stageQueues,
   ]
-
-  // Each mailbox is its own door, marked with its service. One that cannot be
-  // read stays listed with the reason, so the way to fix it is not hidden.
-  // All opens them side by side, with their states and Connect a mailbox.
-  const mailboxRows: SidebarMenuRow[] = orderMailboxes(mailboxes ?? [], mailboxOrder).map((mailbox) => {
-    const to = mailPath({ accountId: mailbox.id, source: mailbox.source })
-    return {
-      id: mailboxOrderId(mailbox),
-      kind: 'row',
-      label: mailbox.label,
-      leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
-      selection: pathname === to || pathname.startsWith(`${to}/`) ? 'current' : undefined,
-      to,
-      trailing: mailbox.problem ? (
-        <span className="text-[color:var(--warning-text)]" title={mailbox.problem}>
-          <Icon name="circleAlert" size="sm" />
-          <span className="sr-only">{mailbox.problem}</span>
-        </span>
-      ) : undefined,
-    }
-  })
-  const hasMailboxes = mailboxRows.length > 0
 
   // Contacts' own lists: the people, one team's lifecycle stages of them, the
   // contacts still to be put in the CRM, the team's lists, and the merge
@@ -516,18 +524,8 @@ export const buildClientsMenuModel = ({
           },
           id: 'mailboxes',
           items: {
-            reorder: onReorderMailboxes && mailboxRows.length > 1 ? {
-              ids: mailboxRows.map((row) => row.id),
-              onReorder: onReorderMailboxes,
-              handleLabel: (label: string) => t.comms('menu.reorderMailbox', { label }),
-              instructions: t.comms('menu.reorderInstructions'),
-              announcement: (label: string, position: number, count: number) =>
-                t.comms('menu.reorderPosition', { label, position, total: count }),
-              cancelled: (label: string) => t.comms('menu.reorderCancelled', { label }),
-            } : undefined,
             items: hasMailboxes ? [
               page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
-              ...mailboxRows,
             ] : [{
               id: 'mailboxes:connect-first',
               kind: 'row' as const,

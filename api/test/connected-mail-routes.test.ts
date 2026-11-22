@@ -62,6 +62,8 @@ const makeApp = (input: {
 } = {}) => {
   const seen = { comms: [] as unknown[], mailboxes: [] as unknown[] }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findFirst: async () => ({ teamId: TEAM_ID }) },
     commsConnection: {
       findMany: async (args: unknown) => {
         seen.comms.push(args)

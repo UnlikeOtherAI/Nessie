@@ -8,6 +8,10 @@ exposes a live mail capability. You then choose which agents may use the live
 mailbox and ask them things — *"anything from the bank?"*, *"reply to Petra that
 Thursday works"*.
 
+In **Clients → Inbox → Accounts**, open a private address marked **Only you**
+to read it. Its menu opens **Mailbox settings**. A team channel opens the
+team conversation queue. **Mailboxes → All** opens the mailbox overview.
+
 The `/mail` review surface reads Gmail and SMTP/IMAP accounts live. It lists
 structural threads, opens the complete bounded conversation, and lets an
 entitled person compose or reply. The provider still holds the mail: Nessie
@@ -341,11 +345,17 @@ mobile page) follow [connected mailboxes](standards/connected-mailboxes.md).
 
 ## Transfer a private mailbox
 
-Open **Your settings → Connected accounts → the mailbox → Transfer mailbox**.
-Choose another current member of the selected team in the shared people picker,
-then select **Transfer**. This directly changes the private connection's owner;
-the recipient does not receive an invitation or have to accept it. Shared team
-mailboxes and provider-native Gmail/Microsoft connections do not offer this action.
+Open the mailbox settings from **Clients → Inbox → Accounts**. Choose
+**Transfer mailbox** and select a current team member. For Gmail, the recipient
+accepts the request in their Google settings and signs in to the same Google
+account within 24 hours. The owner can cancel a pending request. When the
+transfer completes, the former owner loses access through Nessie and the new
+owner chooses their own agents. Other Google services on the former
+connection close. Their permissions do not transfer.
+
+For a private SMTP/IMAP mailbox, **Transfer** immediately changes its owner in
+Nessie. The recipient should change the provider password if the previous
+owner knew it. Team mailboxes and Microsoft connections have no transfer action.
 
 In UOA-bound organisations, the picker reads profile fields from UOA's
 organisation directory and filters stable subjects against the live selected-team
@@ -358,6 +368,18 @@ agents from **Agents with access**. The encrypted mail credential stays with the
 connection. This transfers Nessie's access; it does not change the mail provider's
 account or password. An SMTP request already admitted before transfer can still
 finish; its existing receipt keeps the original sender attribution.
+
+## Share a private mailbox with the team
+
+Choose the sharing action in the mailbox settings and check the team and
+address shown. Sharing allows the team's readers to open existing and future
+messages and attachments. Imported conversations and contacts can persist
+after disconnecting. Supply a separate credential for the team connection.
+Gmail requires an app password and a Google account that permits app passwords.
+Once Nessie confirms delivery of its verification email, a current team
+administrator can enable team access in **Admin → Email addresses**. The owner
+can cancel before approval. Team access starts read-only. A team sender is
+enabled separately.
 
 ## Receiving updates
 

@@ -10,8 +10,9 @@ import { FormActions, FormError } from '../../shared/FormActions'
 import { RecipientBar } from '../../shared/RecipientBar'
 
 /** One person picker, followed by the owner's direct transfer action. */
-export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }: {
+export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred, gmail = false }: {
   connectionId: string
+  gmail?: boolean
   address: string
   onTransferred: () => void
 }) => {
@@ -20,7 +21,7 @@ export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }:
   const [open, setOpen] = useState(false)
   const [recipients, setRecipients] = useState<Recipient[]>([])
   const [error, setError] = useState<string | null>(null)
-  const people = usePrivateMailboxRecipients(connectionId, open)
+  const people = usePrivateMailboxRecipients(connectionId, open, gmail)
   const transfer = useTransferPrivateMailbox()
   const users = people.data?.users ?? []
   const selected = users.find((person) => person.id === recipients[0]?.id)
@@ -41,7 +42,8 @@ export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }:
             placeholder={t('mailboxTransfer.search')} recipients={recipients} token={token} users={users} />
         )}
         {selected && identified ? <p className="text-sm text-[color:var(--tx2)]" role="status">
-          {t('mailboxTransfer.consequence', { name: selected.displayName ?? selected.email })}
+          {t(gmail ? 'mailboxTransfer.googleConsequence' : 'mailboxTransfer.consequence',
+            { name: selected.displayName ?? selected.email })}
         </p> : null}
         {selected && !identified ? <FormError>{t('mailboxTransfer.recipientUnavailable')}</FormError> : null}
         <FormError>{error}</FormError>
@@ -53,12 +55,13 @@ export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }:
             onClick={() => {
               if (!selected || !identified) return
               setError(null)
-              transfer.mutate({ connectionId, recipientUserId: selected.id }, {
+              transfer.mutate({ connectionId, recipientUserId: selected.id, gmail }, {
                 onError: () => { setError(t('mailboxTransfer.failed')); void people.refetch() },
                 onSuccess: () => { close(); onTransferred() },
               })
             }} type="button">
-            {t(transfer.isPending ? 'mailboxTransfer.transferring' : 'mailboxTransfer.transfer')}
+            {t(transfer.isPending ? 'mailboxTransfer.transferring'
+              : gmail ? 'mailboxTransfer.request' : 'mailboxTransfer.transfer')}
           </button>
         </FormActions>
       </div>

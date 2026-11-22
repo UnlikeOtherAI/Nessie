@@ -14,6 +14,13 @@
       "Nastavitve za celotno ekipo so pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Shranjeni odgovori</strong> in <strong>Jeziki in prevajanje</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Spremljanje pogovora po prodajnih fazah",
+    "text": [
+      "V razdelku Stranke odprite življenjski cikel v odhodnih ali prejetih sporočilih. Prikazane so le faze s sporočili. Po prvi potrjeni oddaji sporočilo ostane med odhodnimi kot hladen stik. Odgovor stranke premakne celoten pogovor med prejeta sporočila. Tam lahko pripravite naslednje sporočilo za pregled med odhodnimi v trenutni fazi.",
+      "Prejšnje različice najdete v zgodovini pod osnutkom ali poslanim sporočilom. Skrbniki ekipe urejajo faze in navodila v Skrbništvo › Stranke › Kartoteka strank › Prodajni cikel. Jev po teh navodilih razvršča odnose s strankami."
+    ]
+  },
   "before": {
     "title": "Preden začnete",
     "items": [
@@ -189,7 +196,8 @@
       "Skrbniki povezujejo kanale; vsak v ekipi lahko odgovarja, dodeljuje in razrešuje.",
       "Agent pošlje samo omejeno število samodejnih odgovorov na uro in na dan enemu pogovoru, nato se ustavi in to pove.",
       "Facebook in Instagram dovolita odgovor samo v 24 urah po zadnjem sporočilu stranke. Polje za odgovor pove, kdaj se je to okno zaprlo.",
-      "Poštni predali, povezani kot vi, so pod <strong>Poštni predali</strong> v istem meniju. So vaša lastna pošta, ne nabiralnik ekipe."
+      "V razdelku Stranke odprite Prejeto → Računi. Osebni poštni predali so prikazani poleg kanalov ekipe. Nastavitve predala odprete v njegovem meniju.",
+      "V nastavitvah nabiralnika lahko dovolite dostop določenemu agentu, prenesete lastništvo na drugo osebo ali ekipi omogočite branje obstoječih in prihodnjih sporočil ter prilog. Novi lastnik Gmailovega nabiralnika se mora prijaviti. Pošiljanje iz ekipnega nabiralnika se omogoči posebej."
     ]
   }
 }

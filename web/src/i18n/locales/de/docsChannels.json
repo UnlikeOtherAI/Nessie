@@ -16,7 +16,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Einen Kanal hinzuzufügen ist Sache eines Organisationsinhabers oder Administrators.",
+      "Teammitglieder können einen E-Mail-Kanal für eine Adresse hinzufügen, die sie selbst verwalten. Für andere Kanaltypen ist ein Inhaber oder Administrator der Organisation erforderlich.",
       "Für Facebook und Instagram: eine Facebook-Seite, die Sie mit der Aufgabe Nachrichten verwalten, und für Instagram ein Profikonto, das mit dieser Seite verknüpft ist.",
       "Für E-Mail: eine gemeinsame Team-Adresse, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Eine gemeinsame E-Mail-Adresse beantworten",
     "steps": [
+      "Wähle beim Hinzufügen eines Kanals E-Mail aus und verbinde eine Adresse, die du verwaltest. Verwende für Gmail ein App-Passwort. Nur Personen, denen du Zugriff gibst, können den neuen Kanal lesen.",
       "Drücken Sie unter <strong>Kanal hinzufügen</strong> bei <strong>E-Mail</strong> auf <strong>Postfach wählen</strong>, wählen Sie das Team-Postfach und drücken Sie <strong>Postfach hinzufügen</strong>. Alle im Team können dann dessen gemeinsame Nachrichten lesen.",
       "Der Kanal beginnt als <strong>Nur lesen</strong>. Wenn von dieser Adresse nichts anderes mehr antwortet, füllen Sie <strong>Senden aus Nessie beginnen</strong> aus und drücken Sie <strong>Senden aktivieren</strong>.",
       "Wählen Sie unter <strong>Liest eingehende Post als</strong> jemanden, der im Team bleibt; Nessie liest das Postfach mit dessen Zugriff."

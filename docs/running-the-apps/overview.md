@@ -33,7 +33,7 @@ This is the default unless the request explicitly names TestFlight, a store
 release, Metro hot reload, or an Expo development client. The resulting app
 embeds its JavaScript, loads the hosted Nessie service, and does not need the
 developer Mac or its local network after installation. It does still need normal
-internet access for `https://app.nessie.works`.
+internet access for the installed app's hosted service.
 
 The mobile release must use a React version supported by its React Native
 renderer. Nessie's pnpm workspace is hoisted, so changing React requires
@@ -42,9 +42,10 @@ the web workspace's React package drift into an incompatible device bundle.
 
 Apple labels the required direct iOS installation signature **Ad Hoc**. That is
 only the provisioning method: it is a normal standalone app, not the Expo
-development launcher and not TestFlight. The profile pins the hosted
-`https://app.nessie.works` URL into the binary so a phone never needs a local
-server selector. A true Expo debug client is for developer work and requires
+development launcher and not TestFlight. The app variant supplies the hosted
+address. Nessie opens `https://app.nessie.works`. For Nessie Family, set
+`NESSIE_APP_VARIANT=family` during both project generation and bundling so it
+opens `https://family.nessie.works/app`. A true Expo debug client is for developer work and requires
 Metro, so it is not a substitute for this request.
 
 ## Prerequisites

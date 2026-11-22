@@ -50,6 +50,7 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
         ? <ChannelAgentsSection endpoint={endpoint} /> : null}
       <ChannelServicesSection endpoint={endpoint} />
       {endpoint.status === 'read_only' && endpoint.canManage ? <ChannelActivationForm endpointId={endpoint.id} /> : null}
+      {endpoint.status !== 'disconnected' && endpoint.canDisconnect ? <ChannelDisconnectSection endpoint={endpoint} /> : null}
     </>
   )
 }

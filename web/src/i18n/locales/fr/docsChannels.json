@@ -16,7 +16,7 @@
   "before": {
     "title": "Avant de commencer",
     "items": [
-      "Ajouter un canal est réservé à un propriétaire ou administrateur de l’organisation.",
+      "Les membres de l’équipe peuvent ajouter un canal e-mail pour une adresse qu’ils gèrent. Les autres types de canaux nécessitent un propriétaire ou un administrateur de l’organisation.",
       "Pour Facebook et Instagram : une page Facebook que vous gérez avec la tâche Messagerie, et, pour Instagram, un compte professionnel relié à cette page.",
       "Pour l’e-mail : une adresse d’équipe partagée reliée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Répondre à une adresse e-mail partagée",
     "steps": [
+      "Dans Ajouter un canal, choisissez E-mail et connectez une adresse que vous gérez. Pour Gmail, utilisez un mot de passe d’application. Seules les personnes à qui vous donnez accès peuvent lire le nouveau canal.",
       "Dans <strong>Ajouter un canal</strong>, appuyez sur <strong>Choisir la boîte</strong> sous <strong>E-mail</strong>, sélectionnez la boîte de l’équipe et appuyez sur <strong>Ajouter la boîte</strong>. Tous les membres de l’équipe peuvent alors lire ses messages partagés.",
       "Le canal démarre en <strong>Lecture seule</strong>. Lorsque plus rien d’autre ne répond depuis cette adresse, renseignez <strong>Commencer à envoyer depuis Nessie</strong> et appuyez sur <strong>Activer l’envoi</strong>.",
       "Sous <strong>Lit le courrier entrant en tant que</strong>, choisissez une personne qui reste dans l’équipe ; Nessie lit la boîte avec ses accès."

@@ -14,6 +14,13 @@
       "Kogu meeskonna seaded asuvad jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Kanalid</strong>, <strong>Salvestatud vastused</strong> ja <strong>Keeled ja tõlge</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Vestluse jälgimine müügietappides",
+    "text": [
+      "Ava klientide vaates väljund- või sisendkausta elutsükkel. Näed ainult etappe, kus on sõnumeid. Pärast esimest kinnitatud saatmist jääb sõnum väljundkausta külma kontaktina. Kliendi vastus viib kogu vestluse sisendkausta. Seal saad koostada jätkusõnumi ja selle samas etapis väljundkaustas üle vaadata.",
+      "Varasemaid versioone näed mustandi või saadetud sõnumi all versiooniajaloos. Tiimi administraatorid muudavad etappe ja juhiseid jaotises Haldus › Kliendid › Kliendikaardid › Müügitsükkel. Jev liigitab kliendisuhteid nende juhiste alusel."
+    ]
+  },
   "before": {
     "title": "Enne alustamist",
     "items": [
@@ -189,7 +196,8 @@
       "Administraatorid ühendavad kanaleid; kõik meeskonnas saavad vastata, määrata ja lahendada.",
       "Agent saadab ühele vestlusele ainult piiratud arvu automaatseid vastuseid tunnis ja päevas, siis peatub ja ütleb seda.",
       "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuse kast ütleb sulle, millal see aken on sulgunud.",
-      "Postkastid, mille ühendad iseendana, asuvad samas menüüs jaotises <strong>Postkastid</strong>. Need on sinu isiklik post, mitte meeskonna postkast."
+      "Ava jaotises Kliendid postkast ja seejärel kontod. Sinu isiklikud postkastid asuvad meeskonna kanalite kõrval. Postkasti seaded leiad selle menüüst.",
+      "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda postkasti üle teisele inimesele või lubada tiimil lugeda olemasolevaid ja tulevasi kirju koos manustega. Gmaili uus omanik peab sisse logima. Tiimi postkastist saatmine lubatakse eraldi."
     ]
   }
 }

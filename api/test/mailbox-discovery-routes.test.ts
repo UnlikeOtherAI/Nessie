@@ -10,12 +10,13 @@ import { registerMailboxConnectionRoutes } from '../src/routes/mailbox-connectio
 const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
 const TEAM_ID = '33333333-3333-4333-8333-333333333333'
+const OTHER_TEAM_ID = '55555555-5555-4555-8555-555555555555'
 const CONNECTION_ID = '44444444-4444-4444-8444-444444444444'
 
 const actorContext = (role: 'admin' | 'member' | 'owner' = 'owner'): AuthorizedActionContext => ({
   actor: { actorId: USER_ID, actorType: 'user', roles: [role] },
   actionContext: { requestId: 'mailbox-discovery-route-test' },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 })
 
 const makeApp = (input: {
@@ -113,7 +114,7 @@ test('discovery returns only the caller-owned personal or native duplicate hint'
 })
 
 test('a manager sees a duplicate only in the explicitly selected shared-team target', async () => {
-  const { app } = makeApp({ shared: true, role: 'admin' })
+  const { app, seen } = makeApp({ shared: true, role: 'admin' })
   await app.ready()
   try {
     const response = await app.inject({
@@ -124,6 +125,15 @@ test('a manager sees a duplicate only in the explicitly selected shared-team tar
     assert.deepEqual(response.json().data.existingConnection, {
       id: CONNECTION_ID, kind: 'mailbox_connection', scope: 'team',
     })
+    assert.deepEqual(seen.mailboxWhere.at(-1), {
+      address: 'person@fastmail.com', clientsOnly: false, organizationId: ORGANIZATION_ID, teamId: TEAM_ID,
+    })
+    const other = await app.inject({
+      method: 'POST', url: '/api/mailbox-connections/discover',
+      payload: { email: 'person@fastmail.com', scope: 'team', teamId: OTHER_TEAM_ID },
+    })
+    assert.equal(other.statusCode, 200, other.body)
+    assert.equal(other.json().data.existingConnection, undefined)
   } finally {
     await app.close()
   }

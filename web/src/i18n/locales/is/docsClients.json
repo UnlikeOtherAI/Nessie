@@ -14,6 +14,13 @@
       "Stillingar fyrir allt teymið eru undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong>: <strong>Rásir</strong>, <strong>Vistuð svör</strong> og <strong>Tungumál og þýðing</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Fylgstu með samtali á sölustigunum",
+    "text": [
+      "Opnaðu lífsferilinn í úthólfi eða innhólfi undir Viðskiptavinir. Aðeins stig með skilaboðum sjást. Eftir fyrstu staðfestu sendinguna eru skilaboðin áfram í úthólfinu sem köld tenging. Svar viðskiptavinar flytur allt samtalið í innhólfið. Þar geturðu undirbúið framhaldsskilaboð til yfirferðar í úthólfinu á núverandi stigi.",
+      "Eldri útgáfur eru í breytingasögunni undir drögum eða sendum skilaboðum. Stjórnendur teymisins breyta stigum og leiðbeiningum undir Stjórnun › Viðskiptavinir › Viðskiptavinaskrár › Söluferill. Jev notar leiðbeiningarnar til að flokka tengslin."
+    ]
+  },
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
@@ -189,7 +196,8 @@
       "Stjórnendur tengja rásir; allir í teyminu geta svarað, úthlutað og leyst.",
       "Umboðsmaður sendir aðeins takmarkaðan fjölda sjálfvirkra svara á klukkustund og á dag í eitt samtal, og stöðvast þá og segir frá því.",
       "Facebook og Instagram leyfa svar aðeins innan 24 klukkustunda frá síðustu skilaboðum viðskiptavinarins. Svarreiturinn segir þér þegar sá gluggi er lokaður.",
-      "Pósthólf sem þú tengir á eigin reikning eru undir <strong>Pósthólf</strong> í sömu valmynd. Þau eru þinn eigin póstur, ekki pósthólf teymisins."
+      "Undir Viðskiptavinir skaltu opna Innhólf → Reikningar. Persónulegu pósthólfin þín birtast við hlið rása teymisins. Opnaðu stillingar pósthólfs í valmynd þess.",
+      "Í stillingum pósthólfsins geturðu veitt tilteknum aðstoðarmanni aðgang, fært eignarhaldið til annars einstaklings eða leyft teyminu að lesa eldri og nýjan póst ásamt viðhengjum. Nýr eigandi Gmail-hólfs þarf að skrá sig inn. Sending úr pósthólfi teymisins er virkjuð sérstaklega."
     ]
   }
 }

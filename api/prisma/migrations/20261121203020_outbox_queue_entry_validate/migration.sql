@@ -1,0 +1,1 @@
+ALTER TABLE outbox_items VALIDATE CONSTRAINT outbox_queue_entry_present;

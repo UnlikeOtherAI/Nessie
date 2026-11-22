@@ -92,3 +92,38 @@ test('HTTP directory intake preserves signed formatting, refuses invalid deliver
   assert.equal((await inject(wrongDomain, wrongDigest)).statusCode, 403)
   assert.equal(messages.length, 2)
 })
+
+test('the signed app-scope endpoint classifies exact pairs, including a family awaiting local materialization', async (t) => {
+  const { default: Fastify } = await import('fastify')
+  const { registerRawBodyJsonParser } = await import('../src/lib/raw-body-json-parser.js')
+  const { registerUoaDirectoryWebhook } = await import('../src/routes/uoa-directory-webhook.js')
+  const app = Fastify()
+  t.after(() => app.close())
+  registerRawBodyJsonParser(app)
+  const prisma = {
+    scopedSetting: { findMany: async () => [
+      { value: 'family', team: { externalOrgId: 'family-org', externalTeamId: 'family-team' } },
+    ] },
+    auditLog: { findMany: async () => [
+      { resourceId: 'pending-org', metadata: { externalTeamId: 'pending-team', name: 'Private label' } },
+    ] },
+  } as unknown as PrismaClient
+  registerUoaDirectoryWebhook(app, { prisma, realtimeHub: {} as never }, { secret, domain: 'app.example.com' })
+  const teams = [
+    { orgId: 'family-org', teamId: 'family-team' },
+    { orgId: 'pending-org', teamId: 'pending-team' },
+    { orgId: 'pending-org', teamId: 'another-team' },
+    { orgId: 'different-org', teamId: 'family-team' },
+  ]
+  const payload = JSON.stringify({ type: 'team.interfaces', version: 1, domain: 'app.example.com', teams })
+  const timestamp = String(Math.floor(Date.now() / 1_000))
+  const digest = createHmac('sha256', secret).update(timestamp + '.' + payload).digest('hex')
+  const inject = (signed: string) => app.inject({ method: 'POST', url: '/api/auth/uoa/team-interfaces',
+    headers: { 'content-type': 'application/json', 'x-uoa-timestamp': timestamp, 'x-uoa-signature': signed }, payload })
+  assert.equal((await inject('wrong')).statusCode, 403)
+  const response = await inject(digest)
+  assert.equal(response.statusCode, 200)
+  assert.deepEqual(response.json(), { teams: teams.map((team, index) => ({
+    ...team, interface: index < 2 ? 'family' : 'work',
+  })) })
+})

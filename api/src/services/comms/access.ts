@@ -1,4 +1,5 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { isLiveCommsTeamMember, SmsE164, UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
@@ -15,7 +16,7 @@ const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorTy
  * name a team check it against this one.
  */
 export const visibleCommsTeamIds = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
   if (!isHuman(actor)) return []
@@ -33,26 +34,31 @@ export const visibleCommsTeamIds = async (
   return member ? [teamId] : []
 }
 
-/** The Clients accounts a set of already-entitled teams owns. */
-export const commsEndpointsForTeams = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  teamIds: string[],
-): Promise<Array<{ id: string; teamId: string }>> => {
-  if (teamIds.length === 0) return []
-  return prisma.commsEndpoint.findMany({
-    where: { organizationId, teamId: { in: teamIds } },
+/** An endpoint requires both live membership and its own audience admission. */
+export const visibleCommsEndpointWhere = async (
+  prisma: Prisma.TransactionClient,
+  actor: AuthorizedActionContext,
+): Promise<Prisma.CommsEndpointWhereInput> => ({
+  organizationId: actor.tenant.organizationId,
+  teamId: { in: await visibleCommsTeamIds(prisma, actor) },
+  ...commsEndpointAudienceWhere(actor.actor.actorId),
+})
+
+export const visibleCommsEndpoints = async (
+  prisma: Prisma.TransactionClient,
+  actor: AuthorizedActionContext,
+): Promise<Array<{ id: string; teamId: string }>> =>
+  prisma.commsEndpoint.findMany({
+    where: await visibleCommsEndpointWhere(prisma, actor),
     select: { id: true, teamId: true },
     orderBy: { id: 'asc' },
   })
-}
 
 export const visibleCommsEndpointIds = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
 ): Promise<string[]> => {
-  const teamIds = await visibleCommsTeamIds(prisma, actor)
-  const endpoints = await commsEndpointsForTeams(prisma, actor.tenant.organizationId, teamIds)
+  const endpoints = await visibleCommsEndpoints(prisma, actor)
   return endpoints.map((endpoint) => endpoint.id)
 }
 
@@ -106,17 +112,21 @@ export const eligibleCommsResponders = async (
 }
 
 export const loadCommsConversationAccess = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
   conversationId: string,
 ) => {
-  const visibleEndpointIds = new Set(await visibleCommsEndpointIds(prisma, actor))
+  const visible = await visibleCommsEndpointWhere(prisma, actor)
   const conversation = await prisma.commsConversation.findFirst({
-    where: { id: conversationId, organizationId: actor.tenant.organizationId },
+    where: {
+      id: conversationId,
+      organizationId: actor.tenant.organizationId,
+      streams: { some: {}, every: { stream: { endpoint: visible } } },
+    },
     include: {
       streams: { include: { stream: { include: { endpoint: {
         include: {
-          mailboxConnection: { select: { status: true } },
+          mailboxConnection: { select: { status: true, teamId: true, organizationId: true } },
           metaPageConnection: { select: { status: true } },
           smsAllocations: { where: { endedAt: null }, select: { number: {
             select: { status: true, routingReady: true, registrationReady: true },
@@ -126,10 +136,7 @@ export const loadCommsConversationAccess = async (
       } } } } },
     },
   })
-  if (!conversation || conversation.streams.length === 0) return null
-  if (conversation.streams.some((link) => !visibleEndpointIds.has(link.stream.endpointId))) {
-    return null
-  }
+  if (!conversation) return null
   const roles = conversation.streams.map((link) =>
     link.stream.endpoint.grants[0]?.role ?? null)
   const canHandle = roles.every((role) => role === 'responder' || role === 'manager')

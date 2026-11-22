@@ -16,7 +16,7 @@
   "before": {
     "title": "Innan du börjar",
     "items": [
-      "Att lägga till en kanal kräver en ägare eller administratör i organisationen.",
+      "Teammedlemmar kan lägga till en e-postkanal för en adress de kontrollerar. Andra kanaltyper kräver en ägare eller administratör för organisationen.",
       "För Facebook och Instagram: en Facebook-sida som du hanterar med uppgiften Meddelanden, och för Instagram ett professionellt konto kopplat till den sidan.",
       "För e-post: en delad teamadress ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Svara på en delad e-postadress",
     "steps": [
+      "Välj e-post när du lägger till en kanal och anslut en adress du kontrollerar. Använd ett applösenord för Gmail. Bara personer du ger åtkomst kan läsa den nya kanalen.",
       "Under <strong>Lägg till kanal</strong> trycker du på <strong>Välj postlåda</strong> under <strong>E-post</strong>, väljer teamets postlåda och trycker på <strong>Lägg till postlåda</strong>. Alla i teamet kan då läsa dess delade meddelanden.",
       "Kanalen startar som <strong>Endast läsning</strong>. När inget annat längre svarar från den adressen fyller du i <strong>Börja skicka från Nessie</strong> och trycker på <strong>Aktivera sändning</strong>.",
       "Under <strong>Läser inkommande post som</strong> väljer du någon som stannar kvar i teamet; Nessie läser postlådan med deras åtkomst."

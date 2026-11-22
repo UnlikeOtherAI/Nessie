@@ -136,6 +136,7 @@ export const CommsEndpointListResponseSchema = z.object({
   endpoints: z.array(CommsEndpointSchema),
   availableMailboxes: z.array(z.object({
     id: z.string().uuid(),
+    clientsOnly: z.boolean().optional(),
     label: z.string(),
     address: z.string(),
     teamId: z.string().uuid(),
@@ -176,6 +177,7 @@ export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
 
 /** A contact's lifecycle stage, as its team's CRM keys and names it. */
 export const CommsLifecycleStageSchema = CrmOptionStyleSchema.extend({
+  mark: z.enum(['uncontacted', 'cold', 'prospect', 'client', 'rejected', 'cancelled', 'other']).optional(),
   key: z.string().min(1),
   label: z.string().min(1),
 }).strict()
@@ -231,6 +233,7 @@ export const CommsMessageAuthorKindSchema = z.enum(['customer', 'person', 'agent
 export type CommsMessageAuthorKind = z.infer<typeof CommsMessageAuthorKindSchema>
 
 export const CommsMessageSchema = z.object({
+  outboxItemId: z.string().uuid().optional(),
   id: z.string().uuid(),
   streamId: z.string().uuid().nullable(),
   kind: z.enum(['inbound', 'outbound', 'note']),
@@ -266,6 +269,7 @@ export const CommsConversationDetailSchema = z.object({
     sendFenceRevision: z.number().int().positive(),
     permissions: CommsConversationPermissionsSchema,
     streams: z.array(z.object({
+      outboxReplyAnchorId: z.string().uuid().nullable().optional(),
       id: z.string().uuid(),
       endpointId: z.string().uuid(),
       subject: z.string().nullable(),
@@ -331,6 +335,7 @@ export const CommsConversationListQuerySchema = z.object({
   contact: z.string().uuid().optional(),
   /** Only conversations whose contact is in this lifecycle stage of the selected team's CRM. */
   stage: z.string().min(1).max(100).optional(),
+  lifecycle: z.string().min(1).max(64).optional(),
   cursor: z.string().min(1).max(500).optional(),
   groupBy: z.literal('sender').optional(),
 }).strict()

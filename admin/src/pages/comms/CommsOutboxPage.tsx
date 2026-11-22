@@ -18,9 +18,12 @@ import {
   useSendBackOutboxItem, useSendOutboxItem, useSkipOutboxItem, useUnscheduleOutboxItem,
 } from '../../facades/comms/outbox'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { commsReadAccessDenied } from '../../facades/comms/refresh'
+import { salesStageText } from '../../components/features/comms/sales-stage-text'
 
 /** What a refused answer means for the person, in the Outbox's own words. */
 const problemKey = (error: unknown): string => {
+  if (error instanceof Error && error.message === 'OUTBOX_REVISION_CONFLICT') return 'problem.conflict'
   if (!(error instanceof ApiClientError)) return 'problem.generic'
   const details = (error.details ?? {}) as { failure?: unknown; reason?: unknown }
   switch (error.code) {
@@ -43,7 +46,7 @@ const problemKey = (error: unknown): string => {
 const requestsOf = (items: readonly OutboxItem[], waiting: readonly OutboxRequest[]): OutboxRequest[] => {
   const byId = new Map(waiting.map((request) => [request.id, request]))
   for (const item of items) {
-    if (!byId.has(item.requestId)) {
+    if (item.requestId && item.requestTitle && item.agent && !byId.has(item.requestId)) {
       byId.set(item.requestId, { agentName: item.agent.name, id: item.requestId, title: item.requestTitle })
     }
   }
@@ -62,10 +65,14 @@ export const CommsOutboxPage = () => {
   const { itemId } = useParams()
   const { search } = useLocation()
   const criteria = outboxCriteria(search)
-  const list = useOutboxItems({ view: criteria.view, ...(criteria.request ? { request: criteria.request } : {}) })
+  const list = useOutboxItems({ ...(!criteria.allStatuses ? { view: criteria.view } : {}),
+    ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
+    ...(criteria.request ? { request: criteria.request } : {}) })
   const summary = useOutboxSummary()
-  const listed = list.data?.items ?? []
-  const opened = useOutboxItem(itemId && !listed.some((item) => item.id === itemId) ? itemId : undefined)
+  const visibleSummary = commsReadAccessDenied(summary) ? undefined : summary.data
+  const selectedStage = visibleSummary?.lifecycle?.find(stage => stage.key === criteria.lifecycle)
+  const opened = useOutboxItem(itemId)
+  const listed = commsReadAccessDenied(list) ? [] : list.data?.items ?? []
   const send = useSendOutboxItem()
   const schedule = useScheduleOutboxItem()
   const unschedule = useUnscheduleOutboxItem()
@@ -77,15 +84,16 @@ export const CommsOutboxPage = () => {
   const [problem, setProblem] = useState<{ id: string; error: unknown } | null>(null)
   /** A refused save or answer stays on its message, saying why. */
   const refuse = (id: string, error: unknown) => {
-    const key = problemKey(error)
-    // Somebody else changed it: the draft gives way to their version, never merged over it.
-    if (key === 'problem.conflict') drafts.forget(id)
     setProblem({ id, error })
   }
-  const drafts = useOutboxDrafts(refuse)
-  const items = [...listed, ...(opened.data && !listed.some((item) => item.id === opened.data.id)
-    ? [opened.data] : [])].map(drafts.withDraft)
-  const endpoints = useCommsEndpoints(items.some((item) => item.id === itemId && item.channel === 'email'))
+  const drafts = useOutboxDrafts(itemId, refuse)
+  const detailDenied = commsReadAccessDenied(opened) || commsReadAccessDenied(list)
+  const exact = !detailDenied && !opened.isError && opened.data?.id === itemId ? opened.data : undefined
+  const items = listed.filter(item => !detailDenied || item.id !== itemId)
+    .map(item => drafts.withDraft(exact && item.id === exact.id && exact.revision >= item.revision ? exact : item))
+  const selected = exact && drafts.withDraft(exact)
+  const local = exact && drafts.conflict(exact)
+  const endpoints = useCommsEndpoints(selected?.channel === 'email')
   const senders = endpoints.data?.endpoints.filter((endpoint) => endpoint.provider === 'email' && endpoint.canReply)
 
   const advance = (id: string): OutboxItem | null => {
@@ -113,6 +121,11 @@ export const CommsOutboxPage = () => {
   return (
     <OutboxScreen
       actionsFor={(item) => ({
+        ...(local && exact ? { conflict: {
+          message: local,
+          discard: () => { drafts.forget(item.id); setProblem(null) },
+          reapply: drafts.canReapply(exact) ? () => { drafts.reapply(exact); setProblem(null) } : undefined,
+        } } : {}),
         onChange: (message) => drafts.change(item, message),
         onRestore: () => void answer(item, ({ revision }) => restore.mutateAsync({ expectedRevision: revision,
           id: item.id }), () => setJustSent(null)),
@@ -145,24 +158,36 @@ export const CommsOutboxPage = () => {
       })}
       busyId={busy ?? undefined}
       criteria={criteria}
+      stageLabel={selectedStage ? salesStageText(t, selectedStage, 'label') : undefined}
       items={items}
       justSent={justSent && justSent.forId === itemId ? justSent.name : undefined}
       loading={list.isPending}
       media={media}
+      nextPage={list.hasNextPage && !commsReadAccessDenied(list)
+        ? { busy: list.isFetching, open: () => { void list.fetchNextPage() } } : undefined}
+      onListRetry={list.isError ? () => { void list.refetch() } : undefined}
       now={Date.now()}
       onBack={() => void navigate(outboxPath(criteria))}
-      onClearRequest={() => void navigate(outboxPath({ view: criteria.view }))}
+      onClearRequest={() => void navigate(outboxPath({ ...criteria, request: undefined }))}
       problem={problem && problem.id === itemId && !emailMediaProblems(problem.error).length
         ? t(problemKey(problem.error)) : undefined}
-      requests={requestsOf(items, summary.data?.requests ?? [])}
+      requests={requestsOf(items, visibleSummary?.requests ?? [])}
       selectedId={itemId}
       sendError={problem?.id === itemId ? problem?.error : undefined}
+      selectedItem={selected}
+      readerStatus={itemId && !selected ? (opened.isError ? <div>
+        <p role="alert">{t('history.itemFailed')}</p>
+        <button className="admin-button admin-button-secondary" onClick={() => void opened.refetch()} type="button">
+          {t('history.retry')}
+        </button>
+      </div> : <p role="status">{t('history.loading')}</p>) : undefined}
       senders={senders}
       // The person pressing Send signs the email, through the account's mailbox.
       signatureFor={(item) => item.channel === 'email' ? <CommsEndpointSignature
         address={outboxSelectedSender(item, senders)?.address ?? item.from}
         endpointId={item.message.senderEndpointId ?? item.endpointId} /> : null}
-      totalCount={summary.data ? Object.values(summary.data.counts).reduce((sum, count) => sum + count, 0) : undefined}
+      totalCount={visibleSummary
+        ? Object.values(visibleSummary.counts).reduce((sum, count) => sum + count, 0) : undefined}
       truncated={list.data?.truncated === true}
     />
   )

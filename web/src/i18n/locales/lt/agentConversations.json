@@ -37,6 +37,21 @@
       "Kai agentas pažymi jus su <strong>@</strong> arba paskelbia kortelę, kurioje nurodyta, kad atsakyti turite jūs, gaunate įrašą savo varpelyje ir tokį patį pranešimą į savo įrenginius, kaip ir tada, kai jus pažymi žmogus. <strong>Nustatymai › Pranešimai › Paminėjimai</strong> įjungia ar išjungia pranešimą į įrenginius. Jį sustabdo ir kanalo nutildymas; įrašas varpelyje lieka."
     ]
   },
+  "webhooks": {
+    "title": "Įspėjimų siuntimas iš kitų įrankių",
+    "intro": "Suteikite įrankiui, pavyzdžiui, savo stebėsenos sistemai, kompiliavimo serveriui ar scenarijui, atskirą adresą kanale. Viskas, ką jis ten siunčia, kanale rodoma kaip žinutė jūsų pasirinktu vardu.",
+    "steps": [
+      "Atverkite kanalą, paspauskite <strong>Details</strong> ir pasirinkite <strong>Webhooks</strong>.",
+      "Įveskite pavadinimą, pavyzdžiui, Sentry, ir paspauskite <strong>Create webhook</strong>.",
+      "Iškart nukopijuokite <strong>Address</strong>, nes Nessie jį rodo tik šį kartą, ir įklijuokite į kitą įrankį. Šalia esanti bandomoji komanda išsiunčia pirmą žinutę."
+    ],
+    "notes": [
+      "Įrankis siunčia POST užklausą su paprastu tekstu arba JSON, pavyzdžiui, <code>{\"text\": \"Deploy finished\"}</code>. Turinys be lauko <code>text</code> ar <code>content</code> rodomas kaip išsiųstas JSON.",
+      "<strong>New address</strong> iškart sustabdo seną adresą. <strong>Delete</strong> pašalina webhook, bet palieka jo paskelbtas žinutes.",
+      "Kiekvienas, kas gali keisti kanalą, gali pridėti iki dešimties webhook. Kanale, kuriame rašyti gali tik administratoriai, tai gali padaryti tik jie.",
+      "Žinutės iš webhook pažymimos etikete <strong>webhook</strong>, jose niekas nepaminimas ir jos nepaleidžia jokio agento. Agentas, paklaustas apie tokią žinutę, ją skaito kaip informaciją iš įrankio, niekada kaip nurodymą."
+    ]
+  },
   "direct": {
     "title": "Kalbėkitės su bendru agentu atskirai",
     "intro": "Jūsų pačių pokalbis su bendru agentu, atidaromas jo puslapyje paspaudus <strong>Atidaryti pokalbį</strong>, yra privatus jums. Ten agentas gali naudoti tai, ką galėtumėte naudoti patys, jei viskas, ką privataus jis ten perskaitė, atkeliavo iš jūsų.",

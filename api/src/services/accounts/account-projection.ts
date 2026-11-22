@@ -1,3 +1,4 @@
+import { hasGmailMailboxScopes } from '@nessie/team-admin'
 import {
   GoogleCapabilityIdSchema,
   formatAccountId,
@@ -51,6 +52,7 @@ export const COMMS_SERVICE: Record<CommsProviderKey, {
 }
 
 export type CommsAccountInput = {
+  mailboxAgentCount?: number
   createdAt: Date
   /** Locally blocked capability ids, in the connection's own provider catalog. */
   disabledCapabilities: string[]
@@ -109,11 +111,9 @@ export const projectCommsAccount = (input: CommsAccountInput): AccountRecord => 
     // Google's and Microsoft's tools act as the person asking, in their own
     // conversations. No agent tool reads a Slack account: its messages are
     // imported, and what they wake is an automation, not an agent's reach.
-    agents: {
-      canManage: false,
-      count: null,
-      rule: input.provider === 'slack' ? 'not_used' : 'requester',
-    },
+    agents: input.provider === 'google' && hasGmailMailboxScopes(input.grantedScopes)
+      ? { canManage: !off, count: input.mailboxAgentCount ?? 0, rule: 'listed' }
+      : { canManage: false, count: null, rule: input.provider === 'slack' ? 'not_used' : 'requester' },
     capabilities,
     connectedAt: input.createdAt.toISOString(),
     detail: input.provider === 'slack' ? `Workspace ${input.externalTenantId}` : null,

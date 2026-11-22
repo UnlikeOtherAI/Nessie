@@ -22,7 +22,7 @@ export const listManageableMailboxConnectionsForUser = async (
   input: { organizationId: string; actor: ActingMember },
 ): Promise<MailboxConnectionRecord[]> => {
   const sharedWhere: Prisma.MailboxConnectionWhereInput = MANAGER_ROLES.has(input.actor.role)
-    ? { teamId: input.actor.teamId }
+    ? { teamId: input.actor.teamId, clientsOnly: false }
     : { id: { in: [] } }
   const rows = await prisma.mailboxConnection.findMany({
     include: { agentAccess: { select: { agentId: true } } },
@@ -41,6 +41,9 @@ export const loadManageableMailboxConnection = async (
     where: { id: input.connectionId, organizationId: input.organizationId },
   })
   if (!connection) throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
+  if (connection.clientsOnly) {
+    throw new MailboxConnectionError('connection_not_found', 'Manage this address from its Clients channel.')
+  }
   const isOwnPersonal = connection.ownerUserId === input.actor.userId
   if (!isOwnPersonal && connection.teamId !== null && connection.teamId !== input.actor.teamId) {
     throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')

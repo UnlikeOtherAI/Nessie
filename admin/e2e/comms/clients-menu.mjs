@@ -145,12 +145,13 @@ try {
       assert(await businesses.getAttribute('aria-expanded') === 'true', 'Businesses does not start open')
       const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
         rows.map((row) => row.dataset.menuLabel))
-      // The reader's own mailboxes are the last section — All, then one row
-      // each — after Businesses' All and Locations.
-      const mailboxes = ['All', 'Alex work', 'Finance inbox', 'Operations inbox']
-      assert(order.at(-5) === 'Locations' && order.at(-6) === 'All', 'Locations is not the last row under Businesses')
-      assert(JSON.stringify(order.slice(-4)) === JSON.stringify(mailboxes),
-        `Mailboxes does not list the reader's mailboxes last: ${JSON.stringify(order)}`)
+      assert(order.at(-2) === 'Locations' && order.at(-3) === 'All' && order.at(-1) === 'All',
+        'Mailboxes should end with its overview after Businesses')
+      const accountsId = await accounts.getAttribute('aria-controls')
+      const mailboxLabels = await menu.locator(`#${accountsId} [data-sidebar-reorder-id] [data-menu-item="row"]`)
+        .evaluateAll((rows) => rows.map((row) => row.querySelector('[data-menu-part="label"] > :first-child').textContent))
+      assert(JSON.stringify(mailboxLabels) === JSON.stringify(['Alex work', 'Finance inbox', 'Operations inbox']),
+        `Inbox accounts did not list the connected mailboxes: ${JSON.stringify(mailboxLabels)}`)
       assert(await menu.getByRole('button', { name: 'Mailboxes', exact: true }).getAttribute('aria-expanded') === 'true',
         'Mailboxes does not start open')
       assert(await menu.locator('a[href="/mail/gmail/gmail-1"] [data-mail-provider="gmail"]').count() === 1,
@@ -256,7 +257,7 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       const unlinked = menu.locator('a[href="/comms/customers?view=unlinked"]')
       await unlinked.getByText('3', { exact: true }).waitFor()
-      const contactRows = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) => rows.map((row) => row.dataset.menuLabel))
+      const contactRows = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) => rows.map((row) => row.querySelector('[data-menu-part="label"] > :first-child').textContent))
       // After People and the stages folded under it, before the team's lists.
       const waitingAt = contactRows.indexOf('Not in your CRM yet')
       assert(waitingAt > contactRows.indexOf('People') && waitingAt < contactRows.indexOf('Spring newsletter'),

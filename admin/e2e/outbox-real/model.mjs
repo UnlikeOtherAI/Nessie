@@ -82,7 +82,7 @@ const agentStep = (body, rich) => {
       const json = JSON.parse(read.slice(read.indexOf('{'), read.lastIndexOf('}') + 1).split('\n')[0] || '{}')
       const items = json.items ?? []
       return call('clients_message_revise', { messages: items.map((item) => ({
-        body: REWRITE.replace('Dave', item.recipient?.name?.split(' ')[0] ?? 'there'), itemId: item.id })) })
+        body: REWRITE.replace('Dave', item.recipient?.name?.split(' ')[0] ?? 'there'), itemId: item.id, expectedRevision: item.revision })) })
     }
     return { text: 'Rewritten as a tasting invitation. It is back in your Outbox for you to check.' }
   }

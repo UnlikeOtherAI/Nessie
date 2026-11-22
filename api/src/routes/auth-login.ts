@@ -276,8 +276,10 @@ export const registerAuthLoginRoute = (
 
         // Whether this exchange creates the person's account: the admin asks a
         // new person what they will use Nessie for before anything else.
-        const firstSignIn = !recoveryClaims && Boolean(uoaSession) && !await prisma.user.findUnique({
-          where: { uoaSub: uoaSession?.identity.externalSubject ?? '' }, select: { id: true } })
+        const firstSignIn = !recoveryClaims && uoaSession && !uoaSession.teamEntryInterface
+          && !await prisma.user.findUnique({
+            where: { uoaSub: uoaSession.identity.externalSubject }, select: { id: true },
+          })
         let context
         try {
           context = await resolveUoaTeamContext(prisma, {
@@ -330,6 +332,12 @@ export const registerAuthLoginRoute = (
                 }
               : {}),
             team: identity.team,
+            teamEntryInterface: uoaSession?.teamEntryInterface,
+            startingSetLanguage: body.locale,
+            startingSetFamilyName: uoaSession?.teamEntryInterface === 'family'
+              ? uoaSession.teamDirectory?.entries.find((entry) =>
+                  entry.organizationId === verifiedUoaTeam?.organizationId && entry.teamId === verifiedUoaTeam?.teamId,
+                )?.label : undefined,
           })
         } catch (error) {
           if (error instanceof UoaRecoveryAccountLinkError) {

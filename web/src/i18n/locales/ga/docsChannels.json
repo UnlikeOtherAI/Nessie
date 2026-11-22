@@ -16,7 +16,7 @@
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [
-      "Glacann úinéir nó riarthóir na heagraíochta leis cainéal a chur leis.",
+      "Is féidir le baill foirne cainéal ríomhphoist a chur leis do sheoladh atá faoina smacht. Teastaíonn úinéir nó riarthóir na heagraíochta le cineálacha eile cainéil a chur leis.",
       "Le haghaidh Facebook agus Instagram: Leathanach Facebook a bhainistíonn tú leis an tasc Teachtaireacht, agus, le haghaidh Instagram, cuntas gairmiúil nasctha leis an Leathanach sin.",
       "Le haghaidh ríomhphoist: seoladh roinnte foirne a nasctar faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>."
     ]
@@ -60,6 +60,7 @@
   "email": {
     "title": "Freagair seoladh ríomhphoist roinnte",
     "steps": [
+      "Agus cainéal á chur leis, roghnaigh Ríomhphost agus ceangail seoladh atá faoi do smacht. Úsáid pasfhocal aipe do Gmail. Ní féidir ach le daoine a dtugann tú rochtain dóibh an cainéal nua a léamh.",
       "I <strong>Cuir cainéal leis</strong>, brúigh <strong>Roghnaigh bosca poist</strong> ar <strong>Ríomhphost</strong>, roghnaigh bosca poist na foirne agus brúigh <strong>Cuir bosca poist leis</strong>. Is féidir le gach duine san fhoireann ansin a theachtaireachtaí roinnte a léamh.",
       "Tosaíonn an cainéal mar <strong>Léamh amháin</strong>. Nuair nach bhfreagraíonn rud ar bith eile ón seoladh sin a thuilleadh, líon isteach <strong>Tosaigh ag seoladh ó Nessie</strong> agus brúigh <strong>Gníomhachtaigh seoladh</strong>.",
       "Faoi <strong>Léann ríomhphost isteach mar</strong>, roghnaigh duine a fhanann san fhoireann; léann Nessie an bosca poist lena rochtain."

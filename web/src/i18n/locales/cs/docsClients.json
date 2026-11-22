@@ -14,6 +14,13 @@
       "Nastavení pro celý tým je pod <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanály</strong>, <strong>Uložené odpovědi</strong> a <strong>Jazyky a překlady</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Jak sledovat fázi obchodního vztahu",
+    "text": [
+      "V Klientech otevřete Životní cyklus v odchozích nebo příchozích zprávách. Zobrazí se jen fáze se zprávami. Po potvrzení prvního odeslání zůstane zpráva mezi odchozími ve fázi studeného kontaktu. Odpověď zákazníka přesune celé vlákno mezi příchozí. Tam můžete připravit další zprávu ke kontrole ve stávající fázi.",
+      "Starší verze najdete v historii pod konceptem i pod odeslanou zprávou. Správci týmu upravují fáze a jejich popisy v Administraci › Klienti › Záznamy zákazníků › Obchodní cyklus. Podle těchto pokynů Jev zařazuje jednotlivé vztahy."
+    ]
+  },
   "before": {
     "title": "Než začnete",
     "items": [
@@ -189,7 +196,8 @@
       "Kanály připojují správci; každý v týmu může odpovídat, přiřazovat a vyřešit konverzaci.",
       "Agent odešle jen omezený počet automatických odpovědí za hodinu a za den jedné konverzaci, pak se pozastaví a řekne to.",
       "Facebook a Instagram dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka. Pole pro odpověď vám řekne, kdy toto okno skončilo.",
-      "Schránky připojené na váš vlastní účet jsou v menu pod <strong>Schránky</strong>. Jsou to vaše osobní zprávy, ne doručená pošta týmu."
+      "V části Klienti otevřete Doručená pošta → Účty. Své osobní schránky najdete vedle týmových kanálů. Nastavení schránky otevřete z její nabídky.",
+      "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu nebo týmu umožnit čtení dosavadních i budoucích zpráv a příloh. Nový vlastník schránky Gmail se musí přihlásit. Odesílání z týmové schránky se povoluje zvlášť."
     ]
   }
 }

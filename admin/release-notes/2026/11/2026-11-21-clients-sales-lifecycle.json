@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Follow customer conversations by sales stage",
+  "changes": [
+    "Inbox and Outbox share the team's sales stages. A first send stays in Outbox until a customer reply moves the conversation to Inbox.",
+    "Team admins can edit the stage names, colours, faces and instructions Jev uses to classify customer relationships.",
+    "Prepare a follow-up from the conversation and review it in Outbox. Earlier draft versions remain available after sending."
+  ]
+}

@@ -59,7 +59,8 @@ runDatabaseTest('a person’s own accounts, from every store, in one row shape',
   assert.equal(google.status.word, 'connected')
   assert.deepEqual(google.capabilities, ['Read your email'])
   assert.ok(google.actions.includes('open_mail'))
-  assert.equal(google.agents.rule, 'requester')
+  assert.equal(google.agents.rule, 'listed')
+  assert.equal(google.agents.count, 0)
 
   const jira = byId.get(`tickets:${h.ids.tickets}`)!
   assert.equal(jira.purpose, 'tickets')
@@ -220,6 +221,30 @@ runDatabaseTest('agents with access: the mailbox’s own rows, both decisions si
   )
 })
 
+runDatabaseTest('Gmail belongs to the owner until they grant a specific agent access', async (t) => {
+  const prisma = new PrismaClient()
+  const h = await createAccountsHarness(prisma)
+  t.after(async () => {
+    await h.close()
+    await prisma.$disconnect()
+  })
+  const account = `/api/accounts/comms:${h.ids.comms}/agents`
+  const agent = `${account}/${h.ids.agentShared}`
+  h.as('member')
+  const initial = AccountAgentGrantsSchema.parse((await get(h, account)).body.data)
+  assert.equal(initial.canManage, true)
+  assert.ok(initial.agents.every((entry) => entry.allowed === false))
+  assert.equal((await put(h, agent, { allowed: true })).status, 200)
+  const granted = AccountAgentGrantsSchema.parse((await get(h, account)).body.data)
+  assert.deepEqual(granted.agents.filter((entry) => entry.allowed).map((entry) => entry.agentId), [h.ids.agentShared])
+  h.as('admin')
+  assert.equal((await get(h, account)).status, 404)
+  assert.equal((await put(h, agent, { allowed: false })).status, 404)
+  h.as('member')
+  assert.equal((await put(h, agent, { allowed: false })).status, 200)
+  assert.equal(await prisma.gmailMailboxAgentAccess.count({ where: { connectionId: h.ids.comms } }), 0)
+})
+
 runDatabaseTest('every kind without a per-agent switch is refused, saying where its decision lives', async (t) => {
   const prisma = new PrismaClient()
   const h = await createAccountsHarness(prisma)
@@ -229,7 +254,7 @@ runDatabaseTest('every kind without a per-agent switch is refused, saying where 
   })
 
   h.as('member')
-  for (const id of [`ai-plan:${h.ids.plan}`, `tickets:${h.ids.tickets}`, `comms:${h.ids.comms}`]) {
+  for (const id of [`ai-plan:${h.ids.plan}`, `tickets:${h.ids.tickets}`]) {
     const refused = await put(h, `/api/accounts/${id}/agents/${h.ids.agentShared}`, { allowed: true })
     assert.equal(refused.status, 409, id)
     assert.equal(refused.body.error?.code, 'ACCOUNT_NOT_GRANTABLE')

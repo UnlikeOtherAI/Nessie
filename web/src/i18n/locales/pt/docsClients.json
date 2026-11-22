@@ -14,6 +14,13 @@
       "As definições de toda a equipa estão em <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canais</strong>, <strong>Respostas guardadas</strong> e <strong>Idiomas e tradução</strong>."
     ]
   },
+  "salesLifecycle": {
+    "title": "Acompanhar uma conversa pelas etapas de venda",
+    "text": [
+      "Em Clientes, abra o ciclo de vida na caixa de saída ou de entrada. Só aparecem etapas com mensagens. Após a confirmação do primeiro envio, a mensagem fica na caixa de saída como contacto frio. A resposta do cliente move toda a conversa para a caixa de entrada. Aí pode preparar outra mensagem para rever na caixa de saída, na etapa atual.",
+      "O histórico sob o rascunho ou a mensagem enviada mostra as versões anteriores. Os administradores da equipa editam as etapas e as instruções em Administração › Clientes › Fichas de clientes › Ciclo de vendas. Jev segue essas instruções para classificar cada relação."
+    ]
+  },
   "before": {
     "title": "Antes de começar",
     "items": [
@@ -189,7 +196,8 @@
       "Os administradores ligam os canais; qualquer pessoa da equipa pode responder, atribuir e resolver.",
       "Um agente envia apenas um número limitado de respostas automáticas por hora e por dia para uma mesma conversa, depois pára e indica-o.",
       "O Facebook e o Instagram só permitem uma resposta até 24 horas depois da última mensagem do cliente. A caixa de resposta indica quando essa janela fechou.",
-      "As caixas de correio ligadas em seu nome estão em <strong>Caixas de correio</strong>, no mesmo menu. É o seu próprio correio, não a caixa de entrada da equipa."
+      "Em Clientes, abra Caixa de entrada → Contas. As suas caixas de correio pessoais aparecem junto aos canais da equipa. Abra o menu de uma caixa para aceder às definições.",
+      "Nas definições da caixa de correio, pode dar acesso a um agente específico, transferir a propriedade para outra pessoa ou permitir que a equipa leia as mensagens e os anexos existentes e futuros. O novo titular da conta Gmail tem de iniciar sessão. O envio a partir da caixa da equipa é ativado separadamente."
     ]
   }
 }

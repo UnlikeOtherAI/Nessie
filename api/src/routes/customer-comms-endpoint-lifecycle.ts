@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import {
   CommsMetaConnectionError,
+  disconnectClientsEmail,
   disconnectCommsMetaEndpoint,
   setCommsMetaEndpointReplies,
 } from '@nessie/team-admin'
@@ -68,6 +69,14 @@ export const registerCustomerCommsEndpointLifecycleRoutes = (
     if (!params || !input) return reply
     const endpoint = await findManagedCommsEndpoint(prisma, actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    if (endpoint.provider === 'email' && endpoint.grantRequired) {
+      const disconnected = await disconnectClientsEmail(prisma, {
+        endpointId: endpoint.id, organizationId: endpoint.organizationId,
+        teamId: endpoint.teamId, userId: actor.actor.actorId,
+      })
+      return disconnected ? createApiResponse({ disconnected: true })
+        : sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
+    }
     try {
       await disconnectCommsMetaEndpoint(prisma, {
         organizationId: actor.tenant.organizationId,

@@ -15,6 +15,7 @@ import { buildClientsMenuModel } from '../../src/layouts/admin-shell/clients-men
 import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-menu/useClientsMenuExpansion'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { CommsTrackingSettingsPage } from '../../src/pages/comms/CommsTrackingSettingsPage'
+import { CommsSalesLifecyclePage } from '../../src/pages/comms/CommsSalesLifecyclePage'
 import { CommsOutboxPage } from '../../src/pages/comms/CommsOutboxPage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
@@ -42,7 +43,7 @@ const params = new URLSearchParams(window.location.search)
 const state = params.get('state')
 installOutboxApi(state === 'empty' ? [] : state === 'readonly'
   ? ITEMS.map((item) => ({ ...item, canChange: false, canSend: false })) : ITEMS,
-  { changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved' })
+  { changed: state === 'changed', held: state === 'held', unsaved: state === 'unsaved', readonly: state === 'readonly' })
 
 /** The admin's Clients column beside the page, so the Outbox is seen where it lives: above the Inbox. */
 const Shell = ({ children }: { children: ReactNode }) => {
@@ -58,7 +59,7 @@ const Shell = ({ children }: { children: ReactNode }) => {
     onConnectMailbox: () => undefined, onCreateContact: () => undefined, onCreateList: () => undefined,
     onDeleteList: () => undefined,
     outbox: { counts: summary.data?.counts ?? { scheduled: 0, sent: 0, skipped: 0, to_review: 0, with_agent: 0 },
-      requests: summary.data?.requests ?? [], t: outbox },
+      stages: summary.data?.lifecycle ?? [], lifecycleLabel: comms('navigation.lifecycle'), t: outbox },
     pathname, search, t: { comms }, teamOpenCounts: {}, teams: [],
   })
   return (
@@ -76,6 +77,7 @@ const Doorway = ({ children }: { children: ReactNode }) => (
 
 const Fixture = () => (
   <Routes>
+    <Route element={<Shell><CommsSalesLifecyclePage /></Shell>} path="/comms/sales-lifecycle" />
     <Route element={<Shell><CommsTrackingSettingsPage /></Shell>} path="/comms/email-tracking" />
     <Route element={<Shell><CommsOutboxPage /></Shell>} path={OUTBOX_PATH} />
     <Route element={<Shell><CommsOutboxPage /></Shell>} path={`${OUTBOX_PATH}/:itemId`} />

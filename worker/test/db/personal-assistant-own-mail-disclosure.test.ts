@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
+import { seedGrantedGmailMailbox } from './support/gmail-mailbox-fixture.js'
 
 // A person asks their own Personal Assistant, in its DM, about their mail, end
 // to end through the real run executor with only inference pointed at the mock
@@ -51,16 +52,9 @@ const seedPersonalAssistantDm = async (harness: RoomHarness, room: Room): Promis
   })
   await prisma.agentBinding.create({ data: { agentId: assistant.id, channelId: dm.id } })
   const thread = await prisma.thread.create({ data: { channelId: dm.id } })
-  await prisma.commsConnection.create({
-    data: {
-      externalTenantId: 'google',
-      externalUserId: `owner-${room.ownerId}@example.test`,
-      organizationId: room.organizationId,
-      teamId: room.teamId,
-      ownerUserId: room.ownerId,
-      provider: 'google',
-    },
-  })
+  await seedGrantedGmailMailbox(prisma, {
+    agentId: assistant.id, organizationId: room.organizationId, ownerUserId: room.ownerId, teamId: room.teamId,
+  }, [])
   return { ...room, agentId: assistant.id, roomId: dm.id, roomThreadId: thread.id }
 }
 
