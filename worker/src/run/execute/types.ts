@@ -119,7 +119,7 @@ export type ExecutionDependencies = {
   subscriptionSecrets?: SubscriptionSecretStore | null
 }
 
-export type InvestigationCitation = { url: string; label: string; questionId: string; evidenceHash: string }
+export type InvestigationCitation = import('@nessie/schemas').InvestigationReceipt & { url: string; label: string }
 
 export type RunContext = {
   /** Re-admit one settled card in this run's conversation at the time of the read. */
@@ -127,6 +127,8 @@ export type RunContext = {
     messageId: string; threadId: string; viewerUserId: string; consumedSources: ConsumedSourceSink
   }) => Promise<string | null>
   investigationCitations?: InvestigationCitation[]
+  /** Reads the run's current (including steered) selection before a durable content write. */
+  assertInvestigationCurrent?: () => Promise<void>
   cardPreviews?: import('./card-preview.js').CardPreviewRecorder
   /** Server-derived signed Sentry receipt scope; reconstructed on recovery. */
   sentryTriageScope?: import('./sentry-triage-scope.js').SentryTriageScope

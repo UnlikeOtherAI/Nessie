@@ -1,5 +1,4 @@
-import { fileServiceFor } from '../file-service.js'
-import { assertInvestigationStillReadable } from './investigation-note.js'
+import { hasInvestigation, investigationReceipts, revalidateInvestigation } from './investigation-receipts.js'
 import { citeInvestigatedEvidence } from './investigation-citation.js'
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { Prisma } from '@prisma/client'
@@ -66,12 +65,7 @@ export const completeRunExecution = async (
     if (error instanceof ConnectedMailPresentationError && !error.retryable) return null
     throw error
   })
-  for (const citation of context.investigationCitations ?? []) {
-    await assertInvestigationStillReadable(deps.prisma, citation, {
-      threadId: context.run.threadId, channelId: context.channel.id, organizationId: context.channel.organizationId,
-      files: fileServiceFor(deps.prisma), sourceActor: payload.actorContext,
-    })
-  }
+  await revalidateInvestigation(deps, payload, context)
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   await commitSuccessfulRun(
@@ -130,7 +124,7 @@ export const completeRunExecution = async (
           editedAt: fold.editedAt.toISOString(),
           kind: 'watch',
           messageId: fold.messageId,
-          restricted: fold.restricted,
+          restricted: hasInvestigation(context) || fold.restricted,
         }
       } else if (input.concludedQuietly || responseText.trim().length === 0) {
         // Nothing was said, so nothing is posted. An agent that answers with a
@@ -238,7 +232,7 @@ export const completeRunExecution = async (
           createdAt: assistantMessage.createdAt.toISOString(),
           kind: 'message',
           messageId: assistantMessage.id,
-          restricted: assistantMessage.basis.length > 0,
+          restricted: hasInvestigation(context) || assistantMessage.basis.length > 0,
           role: delegatedOwnerId ? 'user' : 'assistant',
           ...(reply
             ? {
@@ -256,6 +250,7 @@ export const completeRunExecution = async (
       const followup = {
         completedAt: completedAt.toISOString(),
         delivery,
+        investigationReceipts: investigationReceipts(context.investigationCitations),
         iterations: input.iterations,
         planId: planContext.planId,
         responseText,

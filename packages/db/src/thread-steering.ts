@@ -242,6 +242,7 @@ export const dropWaitingSteeringInputs = async (
 export const steeredMessageIdsOfRun = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   runId: string,
+  options?: { requireIntactClaims: boolean },
 ): Promise<string[]> => {
   const events = await prisma.taskEvent.findMany({
     where: { eventType: RUN_STEERED_EVENT, task: { runId } },
@@ -251,6 +252,11 @@ export const steeredMessageIdsOfRun = async (
     const messageIds = payload && typeof payload === 'object' && !Array.isArray(payload)
       ? (payload as Record<string, unknown>).messageIds
       : null
+    if (options?.requireIntactClaims && (!Array.isArray(messageIds) || messageIds.length === 0
+      || messageIds.some(id => typeof id !== 'string' || !id)
+      || (payload as Record<string, unknown>).runId !== runId)) {
+      throw new Error('The run has an unreadable steering claim.')
+    }
     return Array.isArray(messageIds)
       ? messageIds.filter((id): id is string => typeof id === 'string')
       : []
