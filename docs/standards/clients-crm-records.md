@@ -607,7 +607,7 @@ Both use fresh human UOA delegation under the selected local team's actual
 external organisation/team. Delete sends `expected_version`; Restore uses the
 native `{ id }` contract. The native policy remains authoritative for permissions,
 relationship restriction/cascade and restore conflicts. Independent notes are
-not erased with their person. No new agent tool or grant is added.
+not erased with their person.
 
 Native continuation tokens bind caller/subject, local scope, native object,
 record version, authority configuration (including external organisation/team),
@@ -628,6 +628,21 @@ Deleted detail reuses the record's typed field renderer in read-only mode,
 including redaction, opening hours and named reference links, without mutation
 controls or raw native reference identifiers.
 
+
+### MCP
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `nessie_clients_crm_record_list` | `clients_read` | List active records by default. Set `recordState: "deleted"` to list deleted records. |
+| `nessie_clients_crm_record_get` | `clients_read` | Read the record and its revisions. Set `includeDeleted: true` to read a deleted record or verify the outcome of a lifecycle change. |
+| `nessie_clients_crm_record_delete` | `clients_write` | Soft-delete an active record with `confirmed: true` and its current authority, schema and record versions. |
+| `nessie_clients_crm_record_restore` | `clients_write` | Restore a deleted record with `confirmed: true` and its current authority, schema and record versions. |
+
+A person can use `nessie_clients_crm_record_confirm` to answer a sealed native
+confirmation. Use `nessie_clients_crm_decision_answer` for a native decision
+returned by `nessie_clients_crm_decision_list`. If the provider only returns a
+blocked approval state, review it in the CRM. For a lost delete or restore
+response, read the record with `includeDeleted: true` to check its state.
 
 ### Human approval limit
 

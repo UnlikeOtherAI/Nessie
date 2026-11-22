@@ -4,9 +4,8 @@ import { publicFormAuthorityNameKeys, type NewsletterScope } from '@nessie/team-
 
 import type { ContactServiceDeps } from '../contacts/deps.js'
 import { contactCrmProvider, contactViewer } from '../contacts/record-reader.js'
-import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
+import { listVisibleCustomerAuthorities, loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import { CustomerImportError } from '../customer-import/errors.js'
-import { requireCustomerImportAuthority } from '../customer-import/store.js'
 
 /**
  * What a public form reads of the team's CRM as the person working on it
@@ -16,14 +15,15 @@ import { requireCustomerImportAuthority } from '../customer-import/store.js'
  */
 
 /**
- * The CRM's properties as this person reads them, through the import's own
- * gate (`requireCustomerImportAuthority`) and the import's own provider: what
- * a form's fields are held to, and where its email field is written.
+ * Read the team's CRM properties as the person managing the form. The form
+ * editor reads the same property catalogue as imports. A form edit only
+ * stores field mappings, so it uses the form editor's membership gate.
  */
 export const publicFormCrmProperties = async (
   contacts: ContactServiceDeps, actor: AuthorizedActionContext, scope: NewsletterScope,
 ): Promise<CommsCustomerImportProperty[]> => {
-  const authority = await requireCustomerImportAuthority(contacts.prisma, actor, scope.teamId)
+  const authority = await loadVisibleCustomerAuthority(contacts.prisma, actor, scope.teamId)
+  if (!authority) throw new CustomerImportError(404, 'CRM_SCOPE_NOT_FOUND', 'CRM scope not found.')
   const provider = await contactCrmProvider(contacts, authority, contactViewer(actor))
   if (!provider.import) {
     throw new CustomerImportError(503, 'IMPORT_PROVIDER_UNAVAILABLE', 'This CRM cannot be written from Nessie.')

@@ -13,6 +13,7 @@ import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFo
 
 import { registerKnowledgeDirectoryRoutes } from './knowledge-directory.js'
 import { registerKnowledgePageCreationRoutes } from './knowledge-page-creations.js'
+import { registerSavedReplyImportRoute } from './comms/saved-reply-import.js'
 import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosure.js'
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
 import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
@@ -37,6 +38,7 @@ export const registerKnowledgeBaseRoutes = (
   const { provider, buildViewer, accessPageSpace, projectPageParent,
     canReadVersion, requirePageOwnerWrite } = access
   registerKnowledgePageCreationRoutes(app, deps, access)
+  registerSavedReplyImportRoute(app, deps, access)
   registerKnowledgeBodyDisclosureRoutes(app, deps)
   registerKnowledgeSpaceRoutes(app, deps, access)
   registerKnowledgePageReadRoutes(app, deps, access)

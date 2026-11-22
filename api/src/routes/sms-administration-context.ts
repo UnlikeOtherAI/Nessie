@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { SmsDomainError } from '@nessie/team-admin'
 import type { SmsActor } from '@nessie/team-admin'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { createSmsActor } from '../services/comms/sms-authority.js'
+import { admitSmsAdministration } from '../services/comms/sms-authority.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
@@ -21,13 +21,13 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
       return null
     }
     if (mutation && !requireMailMutationRequest(request, reply, deps, { emptyBody })) return null
-    const actor = await createSmsActor(deps, context)
-    if (sms?.billingForActor) actor.billing = () => sms.billingForActor!(context)
-    const access = await actor.authorizeAdministration()
-    if (access === 'allowed') return actor
-    sendApiError(reply, access === 'unavailable' ? 503 : 403, 'SMS_ADMIN_UNAVAILABLE',
-      'Phone number administration unavailable')
-    return null
+    try {
+      return await admitSmsAdministration(deps, sms, context)
+    } catch (error) {
+      if (!(error instanceof SmsDomainError) || error.code !== 'SMS_ADMIN_UNAVAILABLE') throw error
+      sendApiError(reply, error.status, error.code, 'Phone number administration unavailable')
+      return null
+    }
   },
   operation: async (reply: FastifyReply, run: (runtime: CommsSmsRuntime) => Promise<unknown>) => {
     if (!sms) return sendApiError(reply, 503, 'SMS_NOT_CONFIGURED', 'SMS provider is not configured')

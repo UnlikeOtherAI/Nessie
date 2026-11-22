@@ -1,5 +1,11 @@
 import { UoaRosterIdentityError } from '@nessie/team-admin'
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { T3CatalogToolServices } from '@nessie/executor-manage'
+import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
+import { McpServer, type RegisteredTool } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { getParseErrorMessage, normalizeObjectSchema, safeParseAsync } from '@modelcontextprotocol/sdk/server/zod-compat.js'
+import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
+import { ErrorCode, ListToolsRequestSchema, McpError, type CallToolResult, type Tool } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 
 import {
   selectConnectionTeam,
@@ -9,115 +15,15 @@ import {
 } from './connection-teams.js'
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
-import { agentTemplateTools } from './tools/agent-templates.js'
-import { agentTools } from './tools/agents.js'
-import { taskAssignmentTools } from './tools/task-assignment.js'
-import { boardTools } from './tools/boards.js'
-import { clientsContactTools } from './tools/clients-contacts.js'
-import { clientsCrmTools } from './tools/clients-crm.js'
-import { clientsFollowupTools } from './tools/clients-followups.js'
-import { clientsCrmProfileTools } from './tools/clients-crm-profiles.js'
-import { clientsCrmDecisionTools } from './tools/clients-crm-decisions.js'
-import { clientsConversationTools } from './tools/clients-conversations.js'
-import { clientsOutboxTools } from './tools/clients-outbox.js'
-import { clientsNewsletterTools } from './tools/clients-newsletter.js'
-import { clientsSendTools } from './tools/clients-send.js'
-import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
-import { clientsOutreachTools } from './tools/clients-outreach.js'
-import { clientsTemplateTools } from './tools/clients-templates.js'
-import { clientsServiceTools } from './tools/clients-services.js'
-import { documentPublishTools } from './tools/document-publish.js'
-import { documentTools } from './tools/documents.js'
-import { documentFileTools } from './tools/document-files.js'
-import { documentPackageTools } from './tools/document-packages.js'
-import { labelTools } from './tools/labels.js'
-import { projectTools } from './tools/projects.js'
-import { spreadsheetTools } from './tools/spreadsheets.js'
-import { tableTools } from './tools/tables.js'
-import { sitePageTools } from './tools/site-pages.js'
-import { codingSessionTools } from './tools/coding-sessions.js'
-import { retainedImportTools } from './tools/retained-import.js'
-import { t3CatalogTools } from './tools/t3-catalog.js'
-import type { T3CatalogToolServices } from '@nessie/executor-manage'
-import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
-import { taskChecklistTools } from './tools/task-checklists.js'
-import { taskActivityTools } from './tools/task-activity.js'
-import { taskTypeTools } from './tools/task-types.js'
-import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
+import { McpImageResult, type McpToolDefinition, type McpToolEffect } from './tool-context.js'
+import { nessieMcpToolSections } from './tool-sections.js'
 
-/**
- * The Nessie MCP server.
- *
- * Built fresh per request rather than kept as a singleton: each call
- * authenticates its own credential and runs as its own person, so there is no
- * cross-request state to hold — which is also what keeps this endpoint safe to
- * run behind more than one replica without pinning a session to one of them.
- */
+export { nessieMcpTools } from './tool-sections.js'
 
-/**
- * Every tool this server can list. `tables: false` leaves out the
- * `nessie_table_*` tools, which a deployment with Tables off does not have;
- * the default lists them, which is what a test of the whole catalogue wants.
- */
-export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
-  catalogServices?: T3CatalogToolServices, features: { tables: boolean } = { tables: true }): McpToolDefinition[] => [
-  ...codingSessionTools(codingSessions),
-  ...t3CatalogTools(catalogServices),
-  ...retainedImportTools(),
-  ...projectTools(),
-  ...boardTools(),
-  ...taskAssignmentTools(),
-  ...taskActivityTools(),
-  ...taskChecklistTools(),
-  ...labelTools(),
-  ...taskTypeTools(),
-  ...documentTools(),
-  ...documentFileTools(),
-  ...documentPackageTools(),
-  ...documentPublishTools(),
-  ...spreadsheetTools(),
-  ...(features.tables ? tableTools() : []),
-  ...clientsConversationTools(),
-  ...clientsSendTools(),
-  ...clientsChannelAgentTools(),
-  ...clientsContactTools(),
-  ...clientsCrmTools(),
-  ...clientsFollowupTools(),
-  ...clientsCrmProfileTools(),
-  ...clientsCrmDecisionTools(),
-  ...clientsNewsletterTools(),
-  ...clientsOutreachTools(),
-  ...clientsOutboxTools(),
-  ...clientsTemplateTools(),
-  ...clientsServiceTools(),
-  ...sitePageTools(),
-  ...agentTools(),
-  ...agentTemplateTools(),
-]
-
-/**
- * Refusals are results, not transport errors.
- *
- * A missing scope or an unreachable project is something the agent should read
- * and act on — ask for the scope, pick another project — so it comes back as
- * content with `isError`, which the protocol defines for exactly this. A thrown
- * exception would instead surface as a JSON-RPC failure the model cannot
- * reason about.
- */
-const toolResult = (payload: unknown, isError?: boolean) => ({
-  content: [{ text: JSON.stringify(payload, null, 2), type: 'text' as const }],
-  // A result carrying `error` IS an error, however it was produced. Tools
-  // return refusals rather than throwing — a denied policy, an unreachable
-  // project, a read-only board — and marking those `isError: false` told the
-  // client the call had succeeded while handing the model an error object to
-  // interpret on its own. Derived here rather than passed by each call site,
-  // so a new tool cannot forget.
-  isError:
-    isError
-    ?? (typeof payload === 'object'
-      && payload !== null
-      && 'error' in payload
-      && (payload as { error?: unknown }).error !== undefined),
+const toolResult = (payload: unknown, isError?: boolean): CallToolResult => ({
+  content: [{ text: JSON.stringify(payload, null, 2), type: 'text' }],
+  // Tools return policy and access refusals as structured errors the client can act on.
+  isError: isError ?? (typeof payload === 'object' && payload !== null && 'error' in payload && payload.error !== undefined),
 })
 
 /** The MCP annotations a declared effect means; see `McpToolEffect`. */
@@ -126,6 +32,72 @@ export const toolAnnotations = (effect: McpToolEffect) =>
     ? { readOnlyHint: true }
     : { destructiveHint: effect === 'delete', readOnlyHint: false }
 
+const runnerName = (effect: McpToolEffect) => `nessie_tool_run_${effect}`
+const runnerTitles = {
+  read: 'Run a read tool',
+  write: 'Run a write tool',
+  delete: 'Run a delete tool',
+} satisfies Record<McpToolEffect, string>
+
+const runnerDescriptions = {
+  read: 'Run a tool that reads data. Use nessie_tool_section_get for the tool name and its input schema.',
+  write: 'Run a tool that creates or changes data. Some tools contact customers or external services. '
+    + 'Use nessie_tool_section_get for the tool name and its input schema.',
+  delete: 'Run a tool that removes data or access. Use nessie_tool_section_get for the tool name and its input schema.',
+} satisfies Record<McpToolEffect, string>
+
+const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
+  const schema = normalizeObjectSchema(tool.inputSchema)
+  return schema
+    ? { ...toJsonSchemaCompat(schema, { strictUnions: true, pipeStrategy: 'input' }), type: 'object' }
+    : { type: 'object', properties: {} }
+}
+
+const runTool = async (connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>) => {
+  const { teamId, ...toolInput } = input
+  const selected = selectConnectionTeam(connection.teams, teamId)
+  if ('error' in selected) return toolResult(selected, true)
+  const resolved = await connection.contextIn(selected.team)
+  if ('error' in resolved) return toolResult(resolved, true)
+  try {
+    const payload = await tool.run(resolved.context, toolInput)
+    if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
+    if (payload instanceof McpImageResult) {
+      const result = toolResult(payload.metadata)
+      return { ...result, content: [...result.content, payload.image] }
+    }
+    return toolResult(payload)
+  } catch (error) {
+    if (error instanceof McpScopeError) {
+      return toolResult({ error: error.message, scope: error.required }, true)
+    }
+    if (error instanceof UoaRosterIdentityError) {
+      return toolResult({ code: 'UOA_SESSION_REQUIRED',
+        error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
+    }
+    // Log the fault locally. An upstream error string can contain another tenant's data.
+    console.error(`[mcp] tool ${tool.name} failed`, error)
+    return toolResult({ error: `The \`${tool.name}\` call failed. The failure was logged.` }, true)
+  }
+}
+
+const unknownTool = (name: string) => toolResult({
+  code: 'MCP_TOOL_NOT_FOUND',
+  name,
+  error: 'That tool is unavailable. Use nessie_tool_section_list to find a tool and nessie_tool_section_get for its effect and input schema.',
+}, true)
+
+const registerTool = (
+  server: McpServer, tool: Omit<McpToolDefinition, 'run'>,
+  run: (input: Record<string, unknown>) => Promise<CallToolResult>,
+) => server.registerTool(tool.name, {
+  annotations: { ...toolAnnotations(tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
+  description: tool.description,
+  inputSchema: tool.inputSchema,
+  title: tool.title,
+}, run)
+
+/** Build a fresh server per request. The credential and selected team belong to the call. */
 export const buildNessieMcpServer = (
   connection: McpConnection, codingSessions?: CodingSessionToolGateway,
   catalogServices?: T3CatalogToolServices,
@@ -140,97 +112,111 @@ export const buildNessieMcpServer = (
       websiteUrl: NESSIE_MCP_SERVER.websiteUrl,
     },
     {
-      instructions:
-        'Nessie work surfaces. Start with nessie_project_list: tickets live on the '
-        + 'boards of a project (nessie_board_list, nessie_board_get), and '
-        + 'documents in knowledge spaces (nessie_space_list). '
-        + 'Boards cover both Nessie-native boards and those '
-        + 'mirrored from Linear, Jira, GitHub and Trello — every task says which '
-        + 'it is and whether writes through Nessie reach the external system. '
-        + 'A task carries a type of its board, labels, Markdown comments and files; an image in a '
-        + 'description or comment is `![alt](/api/attachments/<id>)` after '
-        + 'nessie_task_attachment_add. '
-        + 'Documents are the knowledge base. '
-        + 'nessie_doc_get names each document’s editing tools: native document drafts, nessie_sheet_* spreadsheets, '
-        + 'wireframe package deltas, or original-file source reads and version writes for every uploaded format. '
-        + 'Preserve binary formats with a format-aware editor; never save extracted text over original file bytes. '
-        + 'Clients is the team’s customer side: nessie_clients_conversation_list is its inbox across '
-        + 'email, SMS, Facebook, Instagram and website chat; contacts, contact lists, newsletters '
-        + '(prepared here, sent by a person) and contact forms sit beside it. '
-        + 'Native CRM records and typed fields are available through nessie_clients_crm_catalog_get; '
-        + 'read its model and revisions before creating or editing records with nessie_clients_crm_record_create/update. '
-        + 'Outreach batches, saved message templates and channel service setup are also available: '
-        + 'nessie_clients_outreach_list, nessie_clients_template_list and nessie_clients_service_channels_list. '
-        + 'Review a batch before sending its exact revision; sending or resuming needs clients_send. '
-        + 'Find prepared emails in nessie_clients_outbox_list, choose a mailbox with '
-        + 'nessie_clients_outbox_email_senders_list and edit From, To and Cc with nessie_clients_outbox_email_update. '
-        + 'The reviewed revision can be sent or scheduled with nessie_clients_outbox_email_send. '
-        + 'Messaging a customer (nessie_clients_reply_send) needs its own permission. '
-        + 'Agents are the team’s AI colleagues: nessie_agent_list reads them, nessie_agent_create and '
-        + 'nessie_agent_update shape one, and nessie_agent_team_get shows which sub-agents an agent hands work to. '
-        + 'nessie_agent_sub_agent_hire gives an agent a ready-made sub-agent (a low-cost web researcher) in one step. '
-        + 'Every tool runs as the person who '
-        + 'approved this credential and can reach only what they can reach.'
-        + (multiTeam
-          ? ' This connection reaches several teams (nessie_team_list); every call names one with `teamId`.'
-          : ''),
+      instructions: [
+        'Nessie is a team workspace for projects and tickets, documents, agents, coding sessions, websites and customer work. Tables are available where enabled.',
+        'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
+        'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
+        'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',
+        'Use nessie_team_list to find connected teams.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),
+        'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
+        'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
+        'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
+      ].join('\n'),
     },
   )
 
-  const teamList = teamListTool(connection.teams)
-  server.registerTool(
-    teamList.name,
-    {
-      annotations: toolAnnotations('read'),
-      description: teamList.description,
-      inputSchema: {},
-      title: teamList.title,
-    },
-    async () => toolResult(teamList.run()),
-  )
-
-  const tables = connection.tablesEnabled === true
-  for (const tool of nessieMcpTools(codingSessions, catalogServices, { tables })) {
-    server.registerTool(
-      tool.name,
-      {
-        annotations: { ...toolAnnotations(tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
-        description: tool.description,
-        inputSchema: { ...tool.inputSchema, ...teamIdInput(connection.teams) },
-        title: tool.title,
-      },
-      async (input: Record<string, unknown>) => {
-        const selected = selectConnectionTeam(connection.teams, input.teamId)
-        if ('error' in selected) return toolResult(selected, true)
-        const resolved = await connection.contextIn(selected.team)
-        if ('error' in resolved) return toolResult(resolved, true)
-        const toolInput = { ...input }
-        delete toolInput.teamId
-        try {
-          const payload = await tool.run(resolved.context, toolInput)
-          if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
-          return toolResult(payload)
-        } catch (error) {
-          if (error instanceof McpScopeError) {
-            return toolResult({ error: error.message, scope: error.required }, true)
-          }
-          if (error instanceof UoaRosterIdentityError) {
-            return toolResult({ code: 'UOA_SESSION_REQUIRED',
-              error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
-          }
-          // Anything else is a real fault. Log it server-side and hand the
-          // agent a bounded message: an upstream error string can carry
-          // details of other tenants' data, and a tool result is the one place
-          // that would be read straight into a model's context.
-          console.error(`[mcp] tool ${tool.name} failed`, error)
-          return toolResult(
-            { error: `The \`${tool.name}\` call failed. The failure was logged.` },
-            true,
-          )
-        }
-      },
-    )
+  const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
+  const teamInput = teamIdInput(connection.teams)
+  const sectionTools = new Map<string, { tool: McpToolDefinition; registered: RegisteredTool }>()
+  for (const { tools } of sections) {
+    for (const tool of tools) {
+      const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
+        input => runTool(connection, tool, input))
+      sectionTools.set(tool.name, { tool, registered })
+    }
   }
 
+  const listed: { name: string; registered: RegisteredTool }[] = []
+  const listTool = (
+    tool: Omit<McpToolDefinition, 'run'>, run: (input: Record<string, unknown>) => Promise<CallToolResult>,
+  ) => {
+    listed.push({ name: tool.name, registered: registerTool(server, tool, run) })
+  }
+
+  const teamList = teamListTool(connection.teams)
+  listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamList.run()))
+  listTool({
+    name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read', inputSchema: {},
+    description: 'List Nessie tool sections and the names and titles of their tools. Use nessie_tool_section_get for the schemas you need.',
+  }, async () => toolResult({
+    sections: sections.map(({ tools, ...section }) => ({
+      ...section, tools: tools.map(({ name, title }) => ({ name, title })),
+    })),
+  }))
+  listTool({
+    name: 'nessie_tool_section_get', title: 'Read tool schemas', effect: 'read',
+    description: 'Read the descriptions, effects and input schemas for one section or a list of named tools.',
+    inputSchema: {
+      section: z.string().min(1).optional().describe('A section id from nessie_tool_section_list. Omit tools when passing section.'),
+      tools: z.array(z.string().min(1)).min(1).optional().describe('Tool names from nessie_tool_section_list. Omit section when passing tools.'),
+    },
+  }, async ({ section: sectionId, tools: names }) => {
+    if ((sectionId === undefined) === (names === undefined)) {
+      return toolResult({ code: 'MCP_TOOL_SELECTION_REQUIRED', error: 'Provide either a section id or a list of tool names.' }, true)
+    }
+    const section = sections.find(({ id }) => id === sectionId)
+    if (sectionId !== undefined && !section) {
+      return toolResult({ code: 'MCP_TOOL_SECTION_NOT_FOUND', section: sectionId,
+        error: 'That section is unavailable. Use a section id from nessie_tool_section_list.' }, true)
+    }
+    const selected = section ? section.tools.map(({ name }) => name) : names as string[]
+    const tools = []
+    for (const name of new Set(selected)) {
+      const entry = sectionTools.get(name)
+      if (!entry) return unknownTool(name)
+      const { tool: { title, effect, description }, registered } = entry
+      tools.push({ name, title, effect, description, inputSchema: inputJsonSchema(registered) })
+    }
+    return toolResult({ tools })
+  })
+
+  for (const effect of ['read', 'write', 'delete'] as const) {
+    listTool({
+      name: runnerName(effect), title: runnerTitles[effect], effect, openWorld: true,
+      description: runnerDescriptions[effect],
+      inputSchema: {
+        name: z.string().min(1).describe('A tool name from nessie_tool_section_get.'),
+        arguments: z.record(z.unknown()).describe('The named tool’s inputs. On a multi-team connection, pass teamId on the runner call.'),
+        ...teamInput,
+      },
+    }, async input => {
+      const name = input.name as string
+      const entry = sectionTools.get(name)
+      if (!entry) return unknownTool(name)
+      const { tool, registered } = entry
+      if (tool.effect !== effect) {
+        const runner = runnerName(tool.effect)
+        return toolResult({ code: 'MCP_TOOL_EFFECT_MISMATCH', name, effect: tool.effect, runner,
+          error: `Use ${runner} for ${name}.` }, true)
+      }
+      // Apply the SDK's input parsing to the target before entering the same adapter as a direct call.
+      const args = { ...input.arguments as Record<string, unknown>, ...(multiTeam ? { teamId: input.teamId } : {}) }
+      const parsed = await safeParseAsync(normalizeObjectSchema(registered.inputSchema)!, args)
+      if (!parsed.success) {
+        throw new McpError(ErrorCode.InvalidParams,
+          `Input validation error: Invalid arguments for tool ${name}: ${getParseErrorMessage(parsed.error)}`)
+      }
+      return runTool(connection, tool, parsed.data as Record<string, unknown>)
+    })
+  }
+
+  // Keep the SDK's tools/call handler and all registrations. Only replace its list handler.
+  server.server.registerCapabilities({ tools: { listChanged: false } })
+  server.server.setRequestHandler(ListToolsRequestSchema, () => ({
+    tools: listed.map(({ name, registered }) => ({
+      name, title: registered.title, description: registered.description,
+      annotations: registered.annotations, execution: registered.execution, inputSchema: inputJsonSchema(registered),
+    })),
+  }))
   return server
 }

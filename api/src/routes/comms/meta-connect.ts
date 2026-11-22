@@ -1,37 +1,22 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import type { CommsMetaConnectSession as SessionRow, PrismaClient } from '@prisma/client'
 import { MetaGraphError } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   CommsMetaConnectCompleteInputSchema,
-  CommsMetaConnectCompleteResponseSchema,
-  CommsMetaConnectFailureCodeSchema,
-  CommsMetaConnectSessionSchema,
-  CommsMetaConnectStartResponseSchema,
   CommsMetaStatusSchema,
-  isAdminActor,
-  type AuthorizedActionContext,
   type CommsMetaConnectFailureCode,
-  type CommsMetaConnectSession,
 } from '@nessie/schemas'
-import {
-  commsMetaAccountAvailability,
-  CommsMetaConnectionError,
-  completeCommsMetaConnect,
-  openCommsMetaDiscovery,
-  sealCommsMetaDiscovery,
-} from '@nessie/team-admin'
+import { sealCommsMetaDiscovery } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { PublicOriginConfigError, resolvePublicOrigin } from '../../lib/public-origin.js'
-import { visibleCommsTeamIds } from '../../services/comms/access.js'
+import { createApiResponse, parseInput } from '../../lib/api.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
 import type { CommsMetaRuntime } from './meta-runtime.js'
-import { commsAdminBaseUrl, generateOAuthStateToken } from './oauth-config.js'
+import { commsAdminBaseUrl } from './oauth-config.js'
+import { startMetaConnect, readMetaConnect, finishMetaConnect } from '../../services/comms/meta-connect.js'
+import { sendCommsChannelError } from './channel-error.js'
+import { resolvePublicOrigin } from '../../lib/public-origin.js'
 
-const SESSION_TTL_MS = 15 * 60 * 1000
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const StartInputSchema = z.object({}).strict()
 
@@ -39,44 +24,6 @@ const StartInputSchema = z.object({}).strict()
 const describeFailure = (error: unknown) => error instanceof MetaGraphError
   ? { code: error.code, httpStatus: error.httpStatus, graphCode: error.graphCode, graphSubcode: error.graphSubcode }
   : { name: error instanceof Error ? error.name : typeof error }
-
-/** A connect session as its owner reads it: the accounts and their availability, never a token. */
-const sessionView = async (
-  prisma: PrismaClient,
-  actor: AuthorizedActionContext,
-  session: SessionRow,
-  encryptionSecret: EncryptionKeyRingInput,
-): Promise<CommsMetaConnectSession> => {
-  const open = session.status === 'pending' || session.status === 'authorized'
-  const status = open && session.expiresAt <= new Date() ? 'expired' as const : session.status
-  const discovery = status === 'authorized'
-    ? openCommsMetaDiscovery(encryptionSecret, session.discoveryCiphertext) : null
-  const availability = discovery
-    ? await commsMetaAccountAvailability(prisma, { organizationId: session.organizationId, discovery })
-    : []
-  const teamIds = await visibleCommsTeamIds(prisma, actor)
-  const teams = teamIds.length === 0 ? [] : await prisma.team.findMany({
-    where: { id: { in: teamIds } }, select: { id: true, name: true }, orderBy: { name: 'asc' },
-  })
-  const failureCode = CommsMetaConnectFailureCodeSchema.safeParse(session.failureCode)
-  return CommsMetaConnectSessionSchema.parse({
-    id: session.id,
-    status,
-    failureCode: failureCode.success ? failureCode.data : null,
-    pages: availability.map(({ page, facebook, instagram }) => ({
-      pageId: page.pageId,
-      pageName: page.name,
-      facebook: { available: facebook.available, reason: facebook.reason, endpointId: facebook.endpointId },
-      instagram: instagram && page.instagram ? {
-        available: instagram.available,
-        reason: instagram.reason,
-        endpointId: instagram.endpointId,
-        username: page.instagram.username,
-      } : null,
-    })),
-    teams,
-  })
-}
 
 /**
  * Connecting a Facebook Page and its Instagram account
@@ -93,11 +40,6 @@ export const registerCommsMetaConnectRoutes = (
   const { config, encryptionKeyRing, prisma, requireActorContext, requireUserActor } = deps
   const connectScreen = `${commsAdminBaseUrl(config)}/comms/accounts/connect`
 
-  const ownSession = (actor: AuthorizedActionContext, id: string) =>
-    prisma.commsMetaConnectSession.findFirst({
-      where: { id, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId },
-    })
-
   app.get('/api/comms/meta/status', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
@@ -113,32 +55,11 @@ export const registerCommsMetaConnectRoutes = (
     if (!requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     if (request.body !== undefined && request.body !== null
       && !parseInput(StartInputSchema, request.body, reply)) return reply
-    if (!isAdminActor(actor)) {
-      return sendApiError(reply, 403, 'FORBIDDEN', 'Only an administrator can connect Facebook and Instagram')
-    }
-    if (!meta) {
-      return sendApiError(reply, 503, 'META_NOT_CONFIGURED', 'Facebook and Instagram are not set up on this server')
-    }
-    let redirectUri: string
     try {
-      redirectUri = `${resolvePublicOrigin(request, config)}/api/comms/meta/callback`
+      return createApiResponse(await startMetaConnect(prisma, actor, meta, () => resolvePublicOrigin(request, config)))
     } catch (error) {
-      if (!(error instanceof PublicOriginConfigError)) throw error
-      return sendApiError(reply, 500, 'PUBLIC_ORIGIN_NOT_CONFIGURED',
-        'The server cannot determine its public origin; set NESSIE_API_PUBLIC_URL')
+      return sendCommsChannelError(reply, error)
     }
-    const stateToken = generateOAuthStateToken()
-    const session = await prisma.commsMetaConnectSession.create({ data: {
-      organizationId: actor.tenant.organizationId,
-      userId: actor.actor.actorId,
-      stateToken,
-      redirectUri,
-      expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-    } })
-    return createApiResponse(CommsMetaConnectStartResponseSchema.parse({
-      authorizeUrl: meta.client.buildAuthorizeUrl({ redirectUri, state: stateToken }),
-      sessionId: session.id,
-    }))
   })
 
   app.get('/api/comms/meta/callback', { config: { public: true } }, async (request, reply) => {
@@ -192,10 +113,11 @@ export const registerCommsMetaConnectRoutes = (
     if (!actor || !requireUserActor(actor, reply)) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    // An id must not confirm that somebody else's session exists.
-    const session = await ownSession(actor, params.id)
-    if (!session) return sendApiError(reply, 404, 'NOT_FOUND', 'Connect session not found')
-    return createApiResponse(await sessionView(prisma, actor, session, encryptionKeyRing))
+    try {
+      return createApiResponse(await readMetaConnect(prisma, actor, params.id, encryptionKeyRing))
+    } catch (error) {
+      return sendCommsChannelError(reply, error)
+    }
   })
 
   app.post('/api/comms/meta/connect/:id/complete', async (request, reply) => {
@@ -205,32 +127,10 @@ export const registerCommsMetaConnectRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const input = parseInput(CommsMetaConnectCompleteInputSchema, request.body, reply)
     if (!params || !input) return reply
-    if (!isAdminActor(actor)) {
-      return sendApiError(reply, 403, 'FORBIDDEN', 'Only an administrator can connect Facebook and Instagram')
-    }
-    if (!meta) {
-      return sendApiError(reply, 503, 'META_NOT_CONFIGURED', 'Facebook and Instagram are not set up on this server')
-    }
-    if (!await ownSession(actor, params.id)) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Connect session not found')
-    }
-    if (!(await visibleCommsTeamIds(prisma, actor)).includes(input.teamId)) {
-      return sendApiError(reply, 403, 'TEAM_FORBIDDEN', 'Choose one of your teams', 'teamId')
-    }
     try {
-      const result = await completeCommsMetaConnect(prisma, {
-        organizationId: actor.tenant.organizationId,
-        sessionId: params.id,
-        actorUserId: actor.actor.actorId,
-        teamId: input.teamId,
-        selections: input.selections,
-        repliesEnabled: input.repliesEnabled,
-      }, { encryptionSecret: encryptionKeyRing, client: meta.client })
-      return createApiResponse(CommsMetaConnectCompleteResponseSchema.parse(result))
+      return createApiResponse(await finishMetaConnect(prisma, actor, params.id, input, encryptionKeyRing, meta))
     } catch (error) {
-      if (!(error instanceof CommsMetaConnectionError)) throw error
-      return sendApiError(reply, error.status, error.code, error.message, undefined,
-        error.accounts.length > 0 ? { accounts: error.accounts } : undefined)
+      return sendCommsChannelError(reply, error)
     }
   })
 }

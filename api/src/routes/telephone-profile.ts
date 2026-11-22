@@ -5,13 +5,14 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { CommsSmsSendFailure } from '../services/comms/sms-send.js'
 import { changeTelephoneProfile, readTelephoneProfile, startTelephoneVerification,
-  TelephoneProfileError } from '../services/voice/telephony/phone-profile.js'
-import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+  TelephoneProfileError, TelephoneProfileNumber, TelephoneProfileVisibility,
+} from '../services/voice/telephony/phone-profile.js'
+import { guardTelephoneVerification } from './auth-rate-limit.js'
 import type { RouteDeps } from './types.js'
 
-const NumberBody = z.object({ number: z.string().regex(/^\+[1-9][0-9]{6,14}$/) }).strict()
+const NumberBody = z.object({ number: TelephoneProfileNumber }).strict()
 const CodeBody = z.object({ challengeId: z.string().uuid(), code: z.string().regex(/^[0-9]{6}$/) }).strict()
-const VisibilityBody = z.object({ visibility: z.enum(['private', 'team']) }).strict()
+const VisibilityBody = z.object({ visibility: TelephoneProfileVisibility }).strict()
 
 const profileError = (reply: FastifyReply, error: unknown) => {
   if (error instanceof UoaBillingError) return sendApiError(reply, error.statusCode, error.code, error.message)
@@ -32,11 +33,20 @@ export const registerTelephoneProfileRoutes = (
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
   }
+  const allowVerification = async (actor: NonNullable<ReturnType<typeof actorFor>>,
+    request: Parameters<typeof actorFor>[0], reply: FastifyReply) => {
+    const result = await guardTelephoneVerification(deps.rateLimiter, deps.config, actor,
+      { ip: request.ip, userAgent: request.headers['user-agent'] })
+    if (result.allowed) return true
+    reply.header('retry-after', String(result.retryAfterSeconds))
+    sendApiError(reply, 429, 'RATE_LIMITED', 'Too many requests')
+    return false
+  }
   app.get('/api/voice/telephone/profile', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await readTelephoneProfile(deps.prisma, sms, actor)) }
+    try { return createApiResponse(await readTelephoneProfile(deps, sms, actor)) }
     catch (error) { return profileError(reply, error) }
   })
   app.post('/api/voice/telephone/profile/start', async (request, reply) => {
@@ -44,13 +54,9 @@ export const registerTelephoneProfileRoutes = (
     if (!actor) return reply
     const body = parseInput(NumberBody, request.body, reply)
     if (!body) return reply
-    if (!await guardAuthRequest(deps.rateLimiter,
-      rateLimitFor(deps.config, 'telephoneVerificationIp'), request, reply, {
-        account: rateLimitFor(deps.config, 'telephoneVerificationAccount'),
-        accountIdentity: actor.actor.actorId, auditContext: actor,
-      })) return reply
+    if (!await allowVerification(actor, request, reply)) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await startTelephoneVerification(deps.prisma, sms, actor, body.number)) }
+    try { return createApiResponse(await startTelephoneVerification(deps, sms, actor, body.number)) }
     catch (error) { return profileError(reply, error) }
   })
   app.post('/api/voice/telephone/profile', async (request, reply) => {
@@ -59,7 +65,7 @@ export const registerTelephoneProfileRoutes = (
     const body = parseInput(NumberBody, request.body, reply)
     if (!body) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
+    try { return createApiResponse(await changeTelephoneProfile(deps, actor,
       { action: 'set', number: body.number })) }
     catch (error) { return profileError(reply, error) }
   })
@@ -68,13 +74,9 @@ export const registerTelephoneProfileRoutes = (
     if (!actor) return reply
     const body = parseInput(CodeBody, request.body, reply)
     if (!body) return reply
-    if (!await guardAuthRequest(deps.rateLimiter,
-      rateLimitFor(deps.config, 'telephoneVerificationIp'), request, reply, {
-        account: rateLimitFor(deps.config, 'telephoneVerificationAccount'),
-        accountIdentity: actor.actor.actorId, auditContext: actor,
-      })) return reply
+    if (!await allowVerification(actor, request, reply)) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
+    try { return createApiResponse(await changeTelephoneProfile(deps, actor,
       { action: 'verify', ...body })) }
     catch (error) { return profileError(reply, error) }
   })
@@ -84,7 +86,7 @@ export const registerTelephoneProfileRoutes = (
     const body = parseInput(VisibilityBody, request.body, reply)
     if (!body) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
+    try { return createApiResponse(await changeTelephoneProfile(deps, actor,
       { action: 'visibility', ...body })) }
     catch (error) { return profileError(reply, error) }
   })
@@ -92,7 +94,7 @@ export const registerTelephoneProfileRoutes = (
     const actor = actorFor(request, reply)
     if (!actor) return reply
     reply.header('cache-control', 'private, no-store')
-    try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor, { action: 'remove' })) }
+    try { return createApiResponse(await changeTelephoneProfile(deps, actor, { action: 'remove' })) }
     catch (error) { return profileError(reply, error) }
   })
 }
