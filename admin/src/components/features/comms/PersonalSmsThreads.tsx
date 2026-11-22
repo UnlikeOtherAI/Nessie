@@ -4,7 +4,8 @@ import { SharePhoneChannel } from './SharePhoneChannel'
 import { useSessionTeam } from '../../../facades/projects/hooks'
 import { usePersonalSmsThreads } from '../../../facades/comms/clients-sms'
 
-export const PersonalSmsThreads = ({ number }: { number: { id: string; address: string; endpointId: string; revision: number } }) => {
+export const PersonalSmsThreads = ({ number }: { number: { id: string; address: string; endpointId: string;
+  revision: number } }) => {
   const { t } = useTranslation('comms')
   const team = useSessionTeam()
   const threads = usePersonalSmsThreads(number.endpointId)

@@ -133,7 +133,8 @@ const discoveryKey = (input: {
  * host to a password form on its own.
  */
 export const useMailboxConnection = ({
-  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo, startOpen = false,
+  scope, clientsOnly = false, teamId: namedTeamId, onConnected, onClose, initialProvider, googleReturnTo,
+  startOpen = false,
 }: MailboxConnectionFormProps) => {
   const { t } = useTranslation('mailConnections')
   const connect = useConnectMailbox()

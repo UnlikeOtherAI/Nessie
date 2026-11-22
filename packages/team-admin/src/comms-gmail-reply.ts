@@ -24,25 +24,33 @@ const grants = (scopes: Prisma.JsonValue, blocked: Prisma.JsonValue, capability:
     && capabilityIsGranted(capability, scopes.filter((scope): scope is string => typeof scope === 'string'))
 
 /** A shared Clients reply uses only the named sender's Gmail grant. Its receipt belongs to the conversation. */
-export const sendSharedGmailReply = async (prisma: PrismaClient, input: Input, binding: Binding, deps: ConnectedMailDeps) => {
+export const sendSharedGmailReply = async (
+  prisma: PrismaClient, input: Input, binding: Binding, deps: ConnectedMailDeps,
+) => {
   const refuse = () => new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   const messageId = '<' + input.idempotencyKey + '@' + binding.address.split('@').at(-1) + '>'
   const settle = (deliveryState: 'sent' | 'failed' | 'delivery_unknown', providerMessageId?: string) =>
-    prisma.$transaction(tx => settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState, providerMessageId, rfcMessageId: messageId }))
+    prisma.$transaction(tx => settleCommsReply(tx, {
+      clientRequestId: input.idempotencyKey, deliveryState, providerMessageId, rfcMessageId: messageId,
+    }))
   let dispatched = false
   try {
     const capability = grants(binding.scopes, binding.blocked, 'gmail.send') ? 'gmail.send' : 'gmail.compose'
     const monitor = await prepareCommsEndpointMonitor(prisma, binding.endpointId, input.sourceAuthority ?? {})
     if (!await input.authorize() || await monitor(prisma) !== 'allowed') throw refuse()
-    const credential = await loadUserGoogleCommsCredential(prisma, { organizationId: input.organizationId, teamId: binding.teamId,
+    const credential = await loadUserGoogleCommsCredential(prisma, {
+      organizationId: input.organizationId, teamId: binding.teamId,
       userId: binding.ownerId, connectionId: binding.connectionId, capabilityId: capability,
       requiredScopes: getGoogleCapability(capability).scopes, encryptionSecret: deps.encryptionSecret })
     const inlineImages = await loadSignatureInlineImages(deps.files, { db: prisma, organizationId: input.organizationId,
       html: binding.signed.html, images: binding.signed.inlineImages })
-    const raw = Buffer.from(buildOutboundMime({ messageId, fromAddress: binding.address, to: [binding.recipient, ...(input.additionalTo ?? [])],
+    const raw = Buffer.from(buildOutboundMime({
+      messageId, fromAddress: binding.address, to: [binding.recipient, ...(input.additionalTo ?? [])],
       cc: input.cc, subject: binding.title, text: binding.signed.text, html: binding.signed.html, inlineImages,
       inReplyTo: binding.replyReference, references: binding.replyReference ? [binding.replyReference] : undefined,
-      attachments: input.files?.map(file => ({ filename: file.filename, contentType: file.mime, content: Buffer.from(file.bytes) })),
+      attachments: input.files?.map(file => ({
+        filename: file.filename, contentType: file.mime, content: Buffer.from(file.bytes),
+      })),
       listUnsubscribe: input.listUnsubscribe, ...(input.author.kind === 'agent' ? { autoSubmitted: 'auto-replied' } : {}) })).toString('base64url')
     if (!await input.authorize()) throw refuse()
     await prisma.$transaction(async tx => {
@@ -55,25 +63,37 @@ export const sendSharedGmailReply = async (prisma: PrismaClient, input: Input, b
         authorizationRevision: binding.revision, providerAccountId: binding.subjectId, externalUserId: binding.address,
         sharedClientsEndpoint: { id: binding.endpointId, status: 'active', audience: 'team', monitorUserId: binding.ownerId } },
         select: { grantedScopes: true, disabledCapabilities: true } })
-      const conversation = await tx.commsConversation.findFirst({ where: { id: input.conversationId, organizationId: input.organizationId,
+      const conversation = await tx.commsConversation.findFirst({ where: {
+        id: input.conversationId, organizationId: input.organizationId,
         sendFenceRevision: input.expectedSendFenceRevision, streams: { some: { streamId: input.streamId, stream: {
-          endpointId: binding.endpointId, sendClaimId: input.idempotencyKey, sendClaimFenceRevision: input.expectedSendFenceRevision } } } },
-        select: { assignedUserId: true, automationPausedAt: true } })
+          endpointId: binding.endpointId, sendClaimId: input.idempotencyKey,
+          sendClaimFenceRevision: input.expectedSendFenceRevision,
+        } } },
+      }, select: { assignedUserId: true, automationPausedAt: true } })
       if (!connection || !conversation || !grants(connection.grantedScopes, connection.disabledCapabilities, capability)
-        || !grants(connection.grantedScopes, connection.disabledCapabilities, 'gmail.read') || await monitor(tx) !== 'allowed') throw refuse()
-      if (input.author.kind === 'person' ? !await humanMayDispatchReply(tx, binding.endpointId, input.author.userId, conversation.assignedUserId)
-        : conversation.assignedUserId || conversation.automationPausedAt || !await binding.agentAuthority?.(tx) || !await input.authorizeDraftSend?.(tx)) throw refuse()
+        || !grants(connection.grantedScopes, connection.disabledCapabilities, 'gmail.read')
+        || await monitor(tx) !== 'allowed') throw refuse()
+      const author = input.author
+      const mayDispatch = author.kind === 'person'
+        ? await humanMayDispatchReply(tx, binding.endpointId, author.userId, conversation.assignedUserId)
+        : !conversation.assignedUserId && !conversation.automationPausedAt
+          && Boolean(await binding.agentAuthority?.(tx)) && Boolean(await input.authorizeDraftSend?.(tx))
+      if (!mayDispatch) throw refuse()
       if (input.admitOutboxClaim && !await input.admitOutboxClaim(tx, true)) throw refuse()
       const claimed = await tx.commsMessage.updateMany({ where: { clientRequestId: input.idempotencyKey, deliveryState: 'pending' },
         data: { rfcMessageId: messageId, deliveryState: 'dispatching', dispatchedAt: new Date() } })
       if (!claimed.count) throw refuse()
     })
     dispatched = true
-    const outcome = await sendPreparedGmailMessage(gmailFetch(deps), credential.credential.accessToken, { raw, threadId: binding.threadId })
+    const outcome = await sendPreparedGmailMessage(gmailFetch(deps), credential.credential.accessToken,
+      { raw, threadId: binding.threadId })
     await settle('sent', outcome.messageId)
-    return await prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey }, select: { id: true, deliveryState: true } })
+    return await prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: input.idempotencyKey }, select: { id: true, deliveryState: true },
+    })
   } catch (error) {
-    const uncertain = dispatched && !(error instanceof GmailApiError && error.status >= 400 && error.status < 500 && error.status !== 408)
+    const rejected = error instanceof GmailApiError && error.status >= 400 && error.status < 500 && error.status !== 408
+    const uncertain = dispatched && !rejected
     await settle(uncertain ? 'delivery_unknown' : 'failed')
     if (!dispatched) throw error
     throw new ConnectedMailError(uncertain ? 'DELIVERY_UNKNOWN' : 'DELIVERY_REJECTED')

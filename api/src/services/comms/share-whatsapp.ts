@@ -19,8 +19,10 @@ const publishWhatsAppHistory = async (tx: Prisma.TransactionClient, sourceId: st
       { provider: 'whatsapp', waId: source.externalStreamId, profileName: null }, now)
     const conversation = await tx.commsConversation.create({ data: { organizationId: target.organizationId,
       topic: source.customerAddress, state: 'resolved' } })
-    const stream = await tx.commsStream.create({ data: { endpointId: target.id, externalStreamId: source.externalStreamId,
-      customerAddress: source.customerAddress, identityId: identity?.id, conversations: { create: { conversationId: conversation.id } } } })
+    const stream = await tx.commsStream.create({ data: { endpointId: target.id,
+      externalStreamId: source.externalStreamId,
+      customerAddress: source.customerAddress, identityId: identity?.id,
+        conversations: { create: { conversationId: conversation.id } } } })
     await tx.$executeRaw`INSERT INTO comms_messages
       (id, conversation_id, stream_id, provider_message_id, kind, body, occurred_at, imported_at, delivery_state,
        delivered_at, read_at, attachment_summary, whatsapp_media_id, author_user_id)
@@ -72,7 +74,8 @@ export const shareWhatsAppNumber = async (deps: RouteDeps, actor: AuthorizedActi
     await advanceCommsEndpointFences(tx, source.id)
     await tx.commsEndpoint.update({ where: { id: source.id }, data: { status: 'disconnected',
       externalAccountId: 'archived:' + source.id, monitorAuthorityRevision: { increment: 1 } } })
-    const endpoint = await tx.commsEndpoint.create({ data: { id: targetId, organizationId: scope.organizationId, teamId: scope.teamId,
+    const endpoint = await tx.commsEndpoint.create({ data: { id: targetId, organizationId: scope.organizationId,
+      teamId: scope.teamId,
       label: source.label, address: source.address, provider: 'whatsapp', externalAccountId: binding.phoneId,
       audience: 'team', sharedAt: now, senderActivatedAt: now, senderActivatedByUserId: scope.userId, status: 'active',
       syncHealthCode: 'healthy', monitorUserId: scope.userId, monitorAuthorizationOrigin: await captureCommsSourceAuthority(tx, scope, actor),

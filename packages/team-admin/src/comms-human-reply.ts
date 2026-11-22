@@ -2,7 +2,8 @@ import type { Prisma } from '@prisma/client'
 
 /** The caller has already verified this person's selected-team membership.
  * Only an explicit audience changes the original grant and assignment rules. */
-export const commsHumanResponderWhere = (userId: string, allowAssignedLegacy = true): Prisma.CommsEndpointWhereInput => ({
+export const commsHumanResponderWhere = (userId: string, allowAssignedLegacy =
+  true): Prisma.CommsEndpointWhereInput => ({
   OR: [
     { audience: 'team' },
     { audience: 'personal', personalOwnerUserId: userId },

@@ -133,7 +133,8 @@ export const setCommsEndpointAgentAccess = async (
   const instructions = input.instructions !== undefined
     ? { instructions: normalizeCommsAgentInstructions(input.instructions) } : {}
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
-    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true, gmailConnectionId: true } })
+    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true,
+      gmailConnectionId: true } })
   if (input.mode !== null && channel?.provider === 'email' && (channel.mailboxConnectionId || channel.gmailConnectionId)
     && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId, input.readerAuthority) !== 'allowed') {
     throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
@@ -347,7 +348,8 @@ export const listCommsEndpointAgentCandidates = async (
 ): Promise<CommsEndpointAgentCandidates> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
-    select: { provider: true, status: true, teamId: true, audience: true, monitorUserId: true, gmailProviderAccountId: true,
+    select: { provider: true, status: true, teamId: true, audience: true, monitorUserId: true,
+      gmailProviderAccountId: true,
       gmailConnection: { select: { ownerUserId: true, providerAccountId: true, teamId: true, status: true } },
       mailboxConnection: { select: { teamId: true, status: true } } },
   })

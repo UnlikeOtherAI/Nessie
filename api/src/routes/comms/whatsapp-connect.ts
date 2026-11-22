@@ -13,7 +13,8 @@ import type { RouteDeps } from '../types.js'
 import type { CommsMetaRuntime } from './meta-runtime.js'
 
 const providerId = z.string().regex(/^\d{1,32}$/)
-const previewInput = z.object({ businessId: providerId, phoneId: providerId, attempt: z.string().min(1).max(8192), code: z.string().min(1).max(8192) }).strict()
+const previewInput = z.object({ businessId: providerId, phoneId: providerId, attempt: z.string().min(1).max(8192),
+  code: z.string().min(1).max(8192) }).strict()
 const completeInput = z.object({ proof: z.string().min(1).max(32768), audience: z.enum(['personal', 'team']),
   pin: z.string().regex(/^\d{6}$/).optional() }).strict()
 
@@ -53,7 +54,8 @@ export const registerWhatsAppConnectRoutes = (app: FastifyInstance, deps: RouteD
   app.post('/api/comms/whatsapp/share', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
-    const input = parseInput(z.object({ id: z.string().uuid(), teamId: z.string().uuid(), address: z.string().min(1).max(64) }).strict(), request.body, reply)
+    const input = parseInput(z.object({ id: z.string().uuid(), teamId: z.string().uuid(),
+      address: z.string().min(1).max(64) }).strict(), request.body, reply)
     if (!input) return reply
     return run(reply, () => shareWhatsAppNumber(deps, actor, input))
   })

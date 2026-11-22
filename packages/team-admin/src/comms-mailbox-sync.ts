@@ -1,5 +1,7 @@
-import { randomUUID } from 'node:crypto'
 import { prepareCommsEndpointMonitor, sharedMailboxIsActive } from './comms-endpoint-monitor.js'
+import {
+  claimCommsMailboxSync, CommsMailboxSyncClaimLostError, type CommsMailboxSyncBinding,
+} from './comms-mailbox-sync-claim.js'
 import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -34,20 +36,6 @@ export class CommsMailboxReadUnavailableError extends Error {
     super('COMMS_MONITOR_AUTHORIZATION_UNAVAILABLE')
   }
 }
-
-export class CommsMailboxSyncInProgressError extends Error {
-  constructor() {
-    super('COMMS_ENDPOINT_SYNC_IN_PROGRESS')
-  }
-}
-
-export class CommsMailboxSyncClaimLostError extends Error {
-  constructor() {
-    super('COMMS_ENDPOINT_SYNC_CLAIM_LOST')
-  }
-}
-
-const SYNC_LEASE_MS = 10 * 60 * 1000
 
 type MailDeps = {
   sourceAuthority?: CommsSourceAuthorityDeps
@@ -103,46 +91,18 @@ export const syncCommsMailboxEndpoint = async (
   if (!accountId || (!google && !enrolled.mailboxConnection?.teamId)) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
   if (google && input.folder) throw new Error('COMMS_ENDPOINT_NOT_AVAILABLE')
   const source = google ? 'gmail' : 'mailbox'
-  const binding = google ? { gmailConnectionId: accountId, gmailProviderAccountId: google.providerAccountId }
+  const binding: CommsMailboxSyncBinding = google
+    ? { gmailConnectionId: accountId, gmailProviderAccountId: google.providerAccountId }
     : { mailboxConnectionId: accountId }
   let endpoint = enrolled
   const actor = {
     organizationId: input.organizationId, teamId: enrolled.teamId, userId: google?.ownerUserId ?? input.actorUserId,
   }
-  const claimId = randomUUID()
-  const claimTime = new Date()
-  const claim = await prisma.commsEndpoint.updateMany({
-    where: {
-      id: endpoint.id,
-      status: { in: ['read_only', 'active'] },
-      ...binding,
-      OR: [{ syncClaimId: null }, { syncLeaseUntil: { lt: claimTime } }],
-    },
-    data: {
-      ...(input.reconcile ? { lastReconciledAt: claimTime } : {}),
-      syncClaimId: claimId,
-      syncLeaseUntil: new Date(claimTime.getTime() + SYNC_LEASE_MS),
-      ...(input.monitorOnly || endpoint.monitorUserId === input.actorUserId
-        ? { lastSyncAttemptAt: claimTime } : {}),
-    },
+  const { claimId, renew: renewClaim } = await claimCommsMailboxSync(prisma, {
+    endpointId: endpoint.id, binding, actorUserId: input.actorUserId, monitorOnly: input.monitorOnly,
+    reconcile: input.reconcile,
+    recordAttempt: input.monitorOnly || endpoint.monitorUserId === input.actorUserId,
   })
-  if (claim.count !== 1) throw new CommsMailboxSyncInProgressError()
-  const renewClaim = async (): Promise<void> => {
-    const now = new Date()
-    const renewed = await prisma.commsEndpoint.updateMany({
-      where: {
-        id: endpoint.id,
-        syncClaimId: claimId,
-        syncLeaseUntil: { gt: now },
-        status: { in: ['read_only', 'active'] },
-        ...binding,
-        grants: { some: { userId: input.actorUserId, role: 'manager' } },
-        ...(input.monitorOnly ? { monitorUserId: input.actorUserId } : {}),
-      },
-      data: { syncLeaseUntil: new Date(now.getTime() + SYNC_LEASE_MS) },
-    })
-    if (renewed.count !== 1) throw new CommsMailboxSyncClaimLostError()
-  }
   let consumeGoogleMonitor: Awaited<ReturnType<typeof prepareCommsEndpointMonitor>> | undefined
   const assertGoogleMonitor = async (tx: Prisma.TransactionClient) => {
     if (!consumeGoogleMonitor) return
@@ -164,7 +124,8 @@ export const syncCommsMailboxEndpoint = async (
     },
   }
   try {
-    if (google) consumeGoogleMonitor = await prepareCommsEndpointMonitor(prisma, endpoint.id, deps.sourceAuthority ?? {})
+    if (google) consumeGoogleMonitor = await prepareCommsEndpointMonitor(prisma, endpoint.id,
+      deps.sourceAuthority ?? {})
     const claimedEndpoint = await prisma.commsEndpoint.findFirst({ where: { id: endpoint.id, ...binding }, include })
     if (!claimedEndpoint) throw new CommsMailboxSyncClaimLostError()
     endpoint = claimedEndpoint

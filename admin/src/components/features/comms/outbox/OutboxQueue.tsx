@@ -19,7 +19,8 @@ import {
  * nothing at all means no agent has prepared one yet.
  */
 export const OutboxQueue = ({
-  criteria, firstTime, items, loading = false, nextPage, now, onClearRequest, onToggleMine, onListRetry, requests, resize,
+  criteria, firstTime, items, loading = false, nextPage, now, onClearRequest, onToggleMine, onListRetry, requests,
+    resize,
   selectedId, stageLabel, truncated = false,
 }: {
   criteria: OutboxCriteria

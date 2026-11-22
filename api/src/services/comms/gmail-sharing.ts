@@ -63,7 +63,8 @@ export const shareGoogleMailbox = async (db: PrismaClient, actor: AuthorizedActi
   await tx.gmailDraftAction.updateMany({ where: { connectionId: id, state: 'sending' }, data: {
     state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null, revision: { increment: 1 },
   } })
-  await tx.sendAuthorizationGrant.updateMany({ where: { connectionId: id, revokedAt: null }, data: { revokedAt: new Date() } })
+  await tx.sendAuthorizationGrant.updateMany({ where: { connectionId: id, revokedAt: null },
+    data: { revokedAt: new Date() } })
   const origin = await captureCommsSourceAuthority(tx, scope, actor)
   const endpoint = await tx.commsEndpoint.create({ data: {
     organizationId: scope.organizationId, teamId: scope.teamId, audience: 'team', sharedAt: new Date(), provider: 'email', externalAccountId: 'gmail:' + id,

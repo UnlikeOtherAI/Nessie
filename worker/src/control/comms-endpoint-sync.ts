@@ -151,7 +151,8 @@ export const syncEnrolledCommsEndpoint = async (
       await enqueueQueueJob(deps.prisma, {
         topic: COMMS_ENDPOINT_SYNC_TOPIC,
         payload: payload.folder
-          ? { ...payload, reconcile: false, cursor: result.nextCursor } : { endpointId: endpoint.id, ...(payload.history ? { history: true } : {}) },
+          ? { ...payload, reconcile: false, cursor: result.nextCursor } : { endpointId: endpoint.id,
+            ...(payload.history ? { history: true } : {}) },
         idempotencyKey: `comms-endpoint-sync:${endpoint.id}:continue:${payload.history ? 'history:' : ''}${cursorDigest}`,
       })
     }

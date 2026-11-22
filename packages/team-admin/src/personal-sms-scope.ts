@@ -6,9 +6,11 @@ export const sharedClientsEndpointWhere = {
   smsAllocations: { none: { personalOwnerSub: { not: null }, messagingSharedAt: null } },
 } satisfies Prisma.CommsEndpointWhereInput
 
-/** Compare the provider's creation instant, including a callback received after SMS sharing. Voice ownership is independent. */
+/** Compare the provider's creation instant,
+  including a callback received after SMS sharing. Voice ownership is independent. */
 export const personalSmsOwnerAt = (allocation: { personalOwnerSub: string | null; messagingSharedAt?: Date | null },
-  at: Date): string | null => allocation.messagingSharedAt && at >= allocation.messagingSharedAt ? null : allocation.personalOwnerSub
+  at: Date): string | null =>
+    allocation.messagingSharedAt && at >= allocation.messagingSharedAt ? null : allocation.personalOwnerSub
 
 export const PERSONAL_SMS_REPLY_TOPIC = 'personal.sms.reply'
 
@@ -33,7 +35,8 @@ export const personalSmsOwnerHome = async (tx: Pick<Prisma.TransactionClient, 'u
 export const personalSmsScope = (receipt: {
   senderAdmissionStatus: string | null; senderSubject: string | null; senderTokenVersion: number | null;
   senderAccessScope: string | null; personalOwnerSub: string | null
-}, allocation: { personalOwnerSub: string | null; messagingSharedAt?: Date | null; endedAt: Date | null; endpoint: { status: string } }) => {
+}, allocation: { personalOwnerSub: string | null; messagingSharedAt?: Date | null; endedAt: Date | null;
+  endpoint: { status: string } }) => {
   if (receipt.senderAdmissionStatus !== 'admitted' || !receipt.senderSubject || receipt.senderTokenVersion === null
     || !receipt.personalOwnerSub || receipt.personalOwnerSub !== allocation.personalOwnerSub
     || allocation.messagingSharedAt || allocation.endedAt || allocation.endpoint.status !== 'active') return null

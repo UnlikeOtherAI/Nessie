@@ -80,7 +80,8 @@ export const outboxItemInclude = {
 
 export const readableOutboxEndpointIds = async (db: OutboxDb, scope: OutboxReader): Promise<string[]> =>
   (await db.commsEndpoint.findMany({
-    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...outboxEndpointAudience(scope), ...sharedClientsEndpointWhere },
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, ...outboxEndpointAudience(scope),
+      ...sharedClientsEndpointWhere },
     select: { id: true },
   })).map(row => row.id)
 

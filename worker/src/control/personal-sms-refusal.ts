@@ -32,7 +32,8 @@ export const sendPersonalSmsRefusal = async (prisma: PrismaClient, receiptId: st
   const authorize = async () => {
     const current = await prisma.smsAllocation.findUnique({ where: { id: allocation.id } })
     const access = await prisma.commsEndpointAgentAccess.findUnique({ where: { id: delegate.id } })
-    return current?.endedAt === null && !current.messagingSharedAt && current.personalOwnerSub === allocation.personalOwnerSub
+    return current?.endedAt === null && !current.messagingSharedAt
+      && current.personalOwnerSub === allocation.personalOwnerSub
       && access?.mode === 'auto' && access.updatedAt.getTime() === delegate.updatedAt.getTime()
       && await smsAgentGrantAuthorized(prisma, { endpointId: endpoint.id,
         organizationId: endpoint.organizationId, grantedByUserId: delegate.grantedByUserId })

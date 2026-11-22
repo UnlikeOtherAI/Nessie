@@ -20,7 +20,10 @@ const deliveredReply = (row: HistoryRow, source: Source) => {
   return matches ? { providerMessageId, body: row.replyBody, occurredAt: row.replyAt } : null
 }
 
-/** PA threads stay in their private home. Sharing selects signed outside-sender receipts and confirmed wire replies only. */
+/**
+ * PA threads stay in their private home. Sharing selects signed outside-sender
+ * receipts and confirmed wire replies only.
+ */
 export const publishSmsHistory = async (tx: Prisma.TransactionClient, source: Source, sharedAt: Date) => {
   const { endpoint } = source
   const home = await personalSmsOwnerHome(tx, { ...endpoint, ownerSubject: source.ownerSubject })
@@ -60,8 +63,10 @@ export const publishSmsHistory = async (tx: Prisma.TransactionClient, source: So
   }
   for (const [sender, rows] of grouped) {
     const identity = await resolveContactIdentity(tx, endpoint, { provider: 'sms', number: sender }, sharedAt)
-    const stream = await tx.commsStream.upsert({ where: { endpointId_externalStreamId: { endpointId: endpoint.id, externalStreamId: sender } },
-      update: {}, create: { endpointId: endpoint.id, externalStreamId: sender, customerAddress: sender, identityId: identity?.id,
+    const stream = await tx.commsStream.upsert({ where: { endpointId_externalStreamId: { endpointId: endpoint.id,
+      externalStreamId: sender } },
+      update: {}, create: { endpointId: endpoint.id, externalStreamId: sender, customerAddress: sender,
+        identityId: identity?.id,
         conversations: { create: { conversation: { create: { organizationId: endpoint.organizationId, topic: sender, state: 'resolved' } } } } },
       include: { conversations: { select: { conversationId: true } } } })
     const conversationId = stream.conversations[0]?.conversationId

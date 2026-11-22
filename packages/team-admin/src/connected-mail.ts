@@ -284,7 +284,8 @@ export const listConnectedMailThreads = async (
   if (input.source === 'gmail') {
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
-      const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, { ...input, sharedHistory: deps.sharedGmailHistory === true })
+      const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, { ...input,
+        sharedHistory: deps.sharedGmailHistory === true })
       await gmailCredential(prisma, actor, input.accountId, deps)
       return validatedPage({ ...page, items: mapThreads(page.items) })
     } catch (error) {

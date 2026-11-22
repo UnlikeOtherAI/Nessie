@@ -45,7 +45,8 @@ export const outboxDeliveryName = (item: OutboxItem): string =>
     ?? item.recipient.business ?? item.recipient.name
 
 /** The Outbox's narrowing, all of it in the address. */
-export type OutboxCriteria = { mine?: boolean; request?: string; lifecycle?: string; allStatuses?: boolean; view: OutboxView }
+export type OutboxCriteria = { mine?: boolean; request?: string; lifecycle?: string; allStatuses?: boolean;
+  view: OutboxView }
 
 const isView = (value: string | null): value is OutboxView =>
   OUTBOX_VIEWS.some((view) => view === value)

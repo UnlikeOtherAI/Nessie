@@ -45,7 +45,8 @@ export const shareSmsNumber = async (deps: RouteDeps, actor: AuthorizedActionCon
       endpoint: { ...scope.endpoint, address: input.address, status: 'active' } },
       include: { endpoint: true, number: { select: { accountSid: true } } } })
     if (!current?.personalOwnerSub) throw missing()
-    return { current, owner: current.personalOwnerSub, grant: await responderFunding(db, { ...current, teamId: input.teamId }) }
+    return { current, owner: current.personalOwnerSub, grant: await responderFunding(db, { ...current,
+      teamId: input.teamId }) }
   }
   const { current, grant } = await read(deps.prisma)
   if (!billing) throw fundingRequired()

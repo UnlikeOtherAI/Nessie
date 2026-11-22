@@ -326,7 +326,8 @@ export const sendGmailMessage = async (
   message: OutboundMessage,
   threadId?: string,
 ): Promise<{ messageId: string; threadId?: string }> => {
-  return sendPreparedGmailMessage(fetchImpl, accessToken, { raw: buildRawMessage(message), ...(threadId ? { threadId } : {}) })
+  return sendPreparedGmailMessage(fetchImpl, accessToken, { raw: buildRawMessage(message),
+    ...(threadId ? { threadId } : {}) })
 }
 
 /** A server-generated MIME message can be shared by the SMTP and Gmail Clients transports. */

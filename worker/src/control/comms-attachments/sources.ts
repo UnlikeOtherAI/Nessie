@@ -48,7 +48,8 @@ export type CommsSourceMessage = {
     externalStreamId: string
     endpoint: {
       id: string; provider: string; organizationId: string; monitorUserId: string | null
-      metaPageConnectionId: string | null; mailboxConnectionId: string | null; gmailConnectionId?: string | null; teamId?: string
+      metaPageConnectionId: string | null; mailboxConnectionId: string | null; gmailConnectionId?: string | null;
+        teamId?: string
     }
   } | null
 }
@@ -73,11 +74,13 @@ const whatsAppSource = (deps: CommsSourceDeps, endpointId: string, mediaId: stri
           const binding = await tx.commsWhatsAppConnection.findFirst({ where: { endpointId, subscribedAt: { not: null },
             endpoint: { status: 'active', audience: endpoint.audience, personalOwnerUserId: endpoint.personalOwnerUserId,
               monitorUserId: scope.userId, monitorAuthorityRevision: endpoint.monitorAuthorityRevision } },
-            select: { phoneId: true, tokenCiphertext: true, endpoint: { select: { monitorAuthorizationOrigin: true } } } })
+            select: { phoneId: true, tokenCiphertext: true,
+              endpoint: { select: { monitorAuthorizationOrigin: true } } } })
           if (!binding?.tokenCiphertext) throw gone()
           await consume(tx, binding.endpoint.monitorAuthorizationOrigin)
           return { phoneId: binding.phoneId,
-            token: openSecret(deps.encryptionKeyRing, binding.tokenCiphertext, AT_REST_SECRET_PURPOSE.whatsAppCredential) }
+            token: openSecret(deps.encryptionKeyRing, binding.tokenCiphertext,
+              AT_REST_SECRET_PURPOSE.whatsAppCredential) }
         })
       } catch (error) {
         if (error instanceof CommsSourceAuthorityError) throw error.status === 'denied' ? gone() : unavailable()
@@ -228,7 +231,8 @@ export const commsFileSource = (
   if (provider === 'sms') return smsSource(deps, message)
   if (provider === 'email' && stream.endpoint.gmailConnectionId) return async index => {
     const { endpoint } = stream
-    if (!endpoint.monitorUserId || !endpoint.teamId || !endpoint.gmailConnectionId || !message.providerMessageId) throw gone()
+    if (!endpoint.monitorUserId || !endpoint.teamId || !endpoint.gmailConnectionId
+      || !message.providerMessageId) throw gone()
     const authority = await prepareCommsEndpointMonitor(deps.prisma, endpoint.id,
       { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
     if (await authority(deps.prisma) !== 'allowed') throw unavailable()
