@@ -1,10 +1,11 @@
 /** The body is already sanitized server-side. This policy also fences older stored HTML. */
 export const emailHtmlDocument = (
-  html: string, imagesLoaded: boolean, renderId: ReturnType<Crypto['randomUUID']>,
+  html: string, imagesLoaded: boolean, renderId: ReturnType<Crypto['randomUUID']>, inlineDataImages = false,
 ): string => {
   const content = html.replaceAll('type="text/x-nessie-email"', 'type="text/css"')
+  const imageSources = [imagesLoaded ? 'https: http: blob:' : '', inlineDataImages ? 'data:' : ''].filter(Boolean).join(' ')
   const policy = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; "
-    + `img-src ${imagesLoaded ? 'https: http: blob:' : "'none'"}; `
+    + `img-src ${imageSources || "'none'"}; `
     + "base-uri 'none'; form-action 'none'; frame-src 'none'"
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">

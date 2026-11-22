@@ -1,49 +1,16 @@
 import type { Attachment, PrismaClient } from '@prisma/client'
-import { loadSpaceViewer, resolveKnowledgeFileVersionSource, TaskSetSourceError } from '@nessie/knowledge'
-import { consumeActorHumanAuthority, resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
 import { channelInTeamWhere } from '@nessie/team-admin'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { canAccessAttachment, isRelinkableAttachment } from './attachment-access.js'
-
-const canReadDocumentPicture = async (prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string,
-  attachment: Attachment, versions: { id: string; pageId: string }[],
-): Promise<boolean> => {
-  const { actorType, actorId } = actor.actor
-  const { organizationId } = attachment
-  if (actorType !== 'user') return false
-  const proof = await consumeActorHumanAuthority(prisma, actor)
-  const liveEntitlements = proof.status === 'allowed' ? proof.entitlements
-    : actor.actionContext.uoaIdentity ? undefined
-      : await resolveLiveEntitlements(prisma, { organizationId, userId: actorId })
-  if (!liveEntitlements) return false
-  const [viewer, disclosureViewer] = await Promise.all([
-    loadSpaceViewer(prisma, organizationId, { actorType, actorId }, { teamId, liveEntitlements }),
-    resolveDisclosureViewer(prisma, organizationId, actorId, { teamId, liveEntitlements, sourceActor: actor }),
-  ])
-  if (disclosureViewer.kind !== 'user') return false
-  for (const { id, pageId } of versions) {
-    try {
-      const source = await resolveKnowledgeFileVersionSource({ prisma, organizationId, actorType, viewer,
-        disclosureViewer }, { pageId, versionId: id })
-      if (source.attachmentId === attachment.id) return true
-    } catch (error) {
-      if (!(error instanceof TaskSetSourceError)) throw error
-    }
-  }
-  return false
-}
 
 export const readEmailPictureForPerson = (prisma: PrismaClient, actor: AuthorizedActionContext, teamId: string) =>
   async (attachmentId: string): Promise<Attachment | null> => {
     const organizationId = actor.tenant.organizationId
     const attachment = await prisma.attachment.findFirst({ where: { id: attachmentId, organizationId } })
     if (!attachment) return null
-    const versions = await prisma.knowledgePageVersion.findMany({ where: { attachmentId,
-      page: { organizationId, teamId, deletedAt: null, kind: 'file' } }, select: { id: true, pageId: true } })
-    if (versions.length) return await canReadDocumentPicture(prisma, actor, teamId, attachment, versions)
-      ? attachment : null
     const allowed = await canAccessAttachment(prisma, attachment, {
+      allowDocumentFileVersions: true,
       sourceActor: actor, isOrganizationAdmin: isAdminActor(actor), organizationId, teamId, userId: actor.actor.actorId,
       uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,
     })
