@@ -160,3 +160,36 @@ test('frozen Clients email form shares optional-recipient visibility', () => {
       populated ? 2 : 0)
   }
 })
+
+test('a quick choice has a single answer control per option and no second submit button', () => {
+  const choices = { type: 'choice', key: 'day', label: 'Choose a delivery day', mode: 'single',
+    options: [{ value: 'mon', label: 'Monday', description: 'Next week' }, { value: 'fri', label: 'Friday' }],
+    allowOwnAnswer: true } as const
+  const card: AgentCardPresenter = { ...baseCard, blocks: [{ ...choices, options: [...choices.options] }] }
+  const doc = new JSDOM(render(card)).window.document
+  assert.equal(doc.querySelectorAll('[data-testid^="agent-card-choice-option-day-"]').length, 2)
+  assert.equal(doc.querySelector('[data-testid="agent-card-action-accept"]'), null)
+  assert.ok(doc.querySelector('[data-testid="agent-card-choice-other-day"]'))
+  assert.ok(doc.querySelector('[data-testid="agent-card-choice-send-day"]'))
+  assert.match(doc.body.textContent ?? '', /Next week/)
+  const waiting = new JSDOM(render({ ...card, action: 'none' })).window.document
+  assert.ok(waiting.querySelector('fieldset[disabled]'))
+  assert.equal(waiting.querySelectorAll('.agent-card-footer button').length, 0)
+})
+
+test('conditional fields use the visible binding value and keep the original label and required state on SSR', () => {
+  for (const active of [false, true]) {
+    const doc = new JSDOM(render({ ...baseCard, blocks: [
+      { type: 'input', input: 'checkbox', label: 'Add a note', key: 'add_note', default: active },
+      { type: 'input', input: 'textarea', label: 'Note', key: 'note', required: true,
+        showWhen: { field: 'add_note', equals: true }, maxLength: 27 },
+    ] })).window.document
+    const note = doc.querySelector('textarea')
+    assert.equal(!!note, active)
+    if (note) {
+      assert.equal(note.labels[0]?.textContent?.trim(), 'Note *')
+      assert.equal(note.getAttribute('aria-required'), 'true')
+      assert.equal(note.maxLength, 27)
+    }
+  }
+})
