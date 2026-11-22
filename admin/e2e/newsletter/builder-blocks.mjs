@@ -74,8 +74,7 @@ const stock = async (tab) => {
 /** Closes the phone's settings sheet as a person does: Escape from inside it, else a tap outside it. */
 const closeSheet = async (tab) => {
   const sheet = tab.getByRole('dialog').first()
-  await sheet.getByRole('heading').first().click()
-  await tab.keyboard.press('Escape')
+  await sheet.press('Escape')
   try {
     await sheet.waitFor({ state: 'detached', timeout: 3_000 })
   } catch {
