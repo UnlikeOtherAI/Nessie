@@ -57,7 +57,11 @@ dbTest('a live PA prepares native outreach wording and public MCP reads the same
   t.after(async () => { await client.close(); await server.close() })
   const internalChannels = await execute(request({ action: 'channels_list' }, 'clients_outreach_manage'))
   const publicChannels = await client.callTool({ name: 'nessie_clients_channel_list', arguments: {} })
-  assert.deepEqual(JSON.parse((publicChannels.content as { text: string }[])[0]!.text), internalChannels)
+  const { channels } = JSON.parse((publicChannels.content as { text: string }[])[0]!.text) as {
+    channels: { id: string; address: string; label: string; provider: string; status: string; role: string | null }[]
+  }
+  assert.deepEqual({ channels: channels.map(({ id, address, label, provider, status, role }) =>
+    ({ id, address, label, provider, status, role })) }, internalChannels)
   const list = await prisma.commsContactList.create({ data: { organizationId: seed.organizationId,
     teamId: seed.teamA, name: 'Selected-team discovery', createdByUserId: seed.manager.id } })
   await prisma.commsContactList.create({ data: { organizationId: seed.organizationId,

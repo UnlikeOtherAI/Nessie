@@ -15,6 +15,8 @@ import { FileTooLargeError, PreparedUoaReadExpired, QuotaExceededError, type Fil
   type ModelClient } from '@nessie/runtime'
 import {
   CommsMailboxReplyError,
+  CommsMetaConnectionError,
+  UoaRosterUnavailableError,
   CommsEndpointAgentError,
   CommsEndpointServiceError,
   CommsSourceAuthorityError,
@@ -57,6 +59,8 @@ import { CommsTranslationError } from '../services/comms/translation.js'
 import type { WhatsAppTemplateRuntime } from '../services/comms/whatsapp-templates/client.js'
 import { outboxTrackingSettings } from '../services/comms/outbox-tracking.js'
 import { MessageUploadError } from '../services/message-upload.js'
+import { createChannelSync } from '../services/comms/channels.js'
+import { CommsChannelError } from '../services/comms/channel-error.js'
 import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.js'
 
 /**
@@ -70,6 +74,12 @@ import { createMcpCrmRuntime, type McpCrmRuntime } from './clients-crm-runtime.j
  * keeps the standard 24 hours, as Nessie's own agents do
  * (docs/standards/clients-meta-channels.md).
  */
+export type McpChannelManagement = {
+  deps: Pick<RouteDeps, 'prisma' | 'config' | 'encryptionKeyRing' | 'uoaAssuranceResolver' | 'uoaIdentityDirectory'>
+  meta: CommsMetaRuntime | null
+  sync: ReturnType<typeof createChannelSync>
+}
+
 export type McpClientsRuntime = {
   translation?: ReturnType<typeof createCommsTranslationActions>
   trackingSettings?: (actor: AuthorizedActionContext, enabled?: boolean) =>
@@ -98,6 +108,7 @@ export type McpClientsRuntime = {
   services: ReturnType<typeof createCommsEndpointServiceAccess>
   /** The channel agents service the channel page uses; optional for partial test runtimes. */
   endpointAgents?: CommsEndpointAgentAccess
+  channelManagement?: McpChannelManagement
   whatsapp: WhatsAppTemplateRuntime | null
   modelClient: ModelClient | null
   rateLimiter?: RouteDeps['rateLimiter']
@@ -170,6 +181,7 @@ export const createMcpClientsRuntime = (
   outreach: createOutreachServices(deps, { sms: input.sms, logger: input.logger ?? console }),
   services: createCommsEndpointServiceAccess(deps),
   endpointAgents: createCommsEndpointAgentAccess(deps),
+  channelManagement: { deps, meta: input.meta, sync: createChannelSync(deps) },
   whatsapp: input.whatsapp ?? null,
   send: {
     encryptionSecret: deps.encryptionKeyRing,
@@ -218,6 +230,13 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
   if (error instanceof QuotaExceededError) return { code: 'STORAGE_QUOTA_EXCEEDED', error: error.message }
   if (error instanceof FileTooLargeError) return { code: 'FILE_TOO_LARGE', error: error.message }
   if (error instanceof MailboxSignatureSettingsError) return { code: error.code, error: error.message }
+  if (error instanceof CommsChannelError) {
+    return { code: error.code, error: error.message, ...(error.details ? { details: error.details } : {}) }
+  }
+  if (error instanceof CommsMetaConnectionError) {
+    return { code: error.code, error: error.message,
+      ...(error.accounts.length ? { details: { accounts: error.accounts } } : {}) }
+  }
   if (error instanceof EmailMediaError) {
     return { code: error.code, error: error.message, details: { refusals: error.refusals } }
   }
@@ -251,6 +270,7 @@ export const clientsRefusal = (error: unknown): ClientsRefusal => {
     return { code: 'NOT_FOUND', error: 'Channel or service not found' }
   }
   if (error instanceof CommsSourceAuthorityError || error instanceof PreparedUoaReadExpired
+    || error instanceof UoaRosterUnavailableError
     || error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
     return { code: 'AUTHORIZATION_UNAVAILABLE', error: 'Account authority must be refreshed. Try again.' }
   }
