@@ -1,6 +1,7 @@
 import {
   NEWSLETTER_COLUMN_SIDES,
   newsletterBlocks,
+  newsletterColumnsFor,
   type NewsletterBlock,
   type NewsletterBlockType,
   type NewsletterColumnSide,
@@ -32,7 +33,7 @@ const sameSlot = (one: NewsletterSlot, other: NewsletterSlot): boolean =>
   && (one.container === 'root' || ('id' in other && one.id === other.id))
   && (one.container !== 'column' || ('side' in other && one.side === other.side))
 
-/** The places a block holds others: a Section's one, a Columns block's three. */
+/** The places a block holds others: a Section's one, a Columns block's four. */
 const slotsOf = (entry: NewsletterBlock): Array<{ list: readonly NewsletterBlock[]; slot: NewsletterSlot }> => {
   if (entry.type === 'Section') {
     return [{ list: entry.props.blocks, slot: { container: 'section', id: entry.props.id } }]
@@ -131,12 +132,13 @@ export const moveNewsletterBlock = (
 }
 
 /** What a block holds is changed block by block, never through its settings. */
-const HELD = new Set(['id', 'blocks', 'left', 'middle', 'right'])
+const HELD = new Set(['id', 'blocks', ...NEWSLETTER_COLUMN_SIDES])
 
 /**
- * Changes a block's own settings; its id, its kind and what it holds stay.
- * Columns leaving three for two keep the middle's blocks, at the end of the
- * left column.
+ * Changes a block's own settings; its id, its kind and what it holds stay. A
+ * setting changed to `null` is one nobody chooses any more, and is left out.
+ * Columns going to fewer keep every block: a column no longer shown hands its
+ * blocks to the one before it (`newsletterColumnsFor`).
  */
 export const updateNewsletterBlock = (
   document: NewsletterEmailDocument,
@@ -145,17 +147,25 @@ export const updateNewsletterBlock = (
 ): NewsletterEmailDocument => {
   const where = locateNewsletterBlock(document, id)
   if (!where) return document
-  const changes = Object.fromEntries(Object.entries(patch).filter(([key]) => !HELD.has(key)))
+  const named = Object.entries(patch).filter(([key]) => !HELD.has(key))
+  const changes = Object.fromEntries(named.filter(([, value]) => value !== null))
+  const cleared = new Set(named.filter(([, value]) => value === null).map(([key]) => key))
   const changed = (entry: NewsletterBlock): NewsletterBlock => {
-    const next = { ...entry, props: { ...entry.props, ...changes } } as NewsletterBlock
-    if (next.type !== 'Columns' || next.props.layout === 'thirds' || next.props.middle.length === 0) return next
-    return { ...next, props: { ...next.props, left: [...next.props.left, ...next.props.middle], middle: [] } }
+    const kept = Object.fromEntries(Object.entries(entry.props).filter(([key]) => !cleared.has(key)))
+    const next = { ...entry, props: { ...kept, ...changes } } as NewsletterBlock
+    if (next.type !== 'Columns') return next
+    return { ...next, props: { ...next.props, ...newsletterColumnsFor(next.props.layout, next.props) } }
   }
   const list = listAt(document, where.slot) ?? []
   return withList(document, where.slot, list.map((entry) => (entry.props.id === id ? changed(entry) : entry)))
 }
 
+/** Changes the email's style; a setting changed to `null` goes back to being nobody's choice. */
 export const updateNewsletterStyle = (
   document: NewsletterEmailDocument,
-  patch: Partial<NewsletterEmailStyle>,
-): NewsletterEmailDocument => ({ ...document, root: { props: { ...document.root.props, ...patch } } })
+  patch: { [Key in keyof NewsletterEmailStyle]?: NewsletterEmailStyle[Key] | null },
+): NewsletterEmailDocument => {
+  const props = Object.fromEntries(Object.entries({ ...document.root.props, ...patch })
+    .filter(([, value]) => value !== null && value !== undefined)) as NewsletterEmailStyle
+  return { ...document, root: { props } }
+}

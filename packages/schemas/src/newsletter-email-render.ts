@@ -11,7 +11,24 @@ import {
   type NewsletterEmailDocument,
   type NewsletterEmailStyle,
 } from './newsletter-email.js'
+import {
+  newsletterButtonLook,
+  newsletterCardColor,
+  newsletterDividerLook,
+  newsletterFooterColor,
+  newsletterHeadingType,
+  newsletterLinkColor,
+  newsletterPictureRadius,
+  newsletterSectionSpace,
+  newsletterSocialTone,
+  newsletterSurfaceTextColor,
+} from './newsletter-email-look.js'
+import { NEWSLETTER_FOOTER_WORDS, newsletterSocialName, type NewsletterFooterWords } from './newsletter-email-words.js'
 import { newsletterFontFallback, newsletterFontHref, newsletterFontStack } from './newsletter-fonts.js'
+import { isNewsletterStockId, newsletterSocialIconPath, newsletterStockPath } from './newsletter-stock.js'
+
+export * from './newsletter-email-look.js'
+export * from './newsletter-email-words.js'
 
 /**
  * The email as it is sent: one function from the stored document to the HTML
@@ -21,51 +38,16 @@ import { newsletterFontFallback, newsletterFontHref, newsletterFontStack } from 
  *
  * Layout is tables with inline styles, because that is what mail apps agree
  * on: Outlook lays out with Word, Gmail drops most of a stylesheet. The one
- * stylesheet here only stacks the columns on a narrow screen.
+ * stylesheet here only changes what a narrow screen shows.
  */
 
-/** The footer's words, in the sender's language. `{{team}}` is the team's name. */
-export type NewsletterFooterWords = { because: string; unsubscribe: string; unsubscribeAll: string }
-
-export const NEWSLETTER_FOOTER_WORDS: Record<UiLanguage, NewsletterFooterWords> = {
-  cs: {
-    because: 'Tento e-mail dostáváte, protože jste v seznamu odběratelů {{team}}.',
-    unsubscribe: 'Odhlásit se z tohoto seznamu',
-    unsubscribeAll: 'Odhlásit všechny newslettery od {{team}}',
-  },
-  de: {
-    because: 'Sie erhalten diese E-Mail, weil Sie auf einer Verteilerliste von {{team}} stehen.',
-    unsubscribe: 'Von dieser Liste abmelden',
-    unsubscribeAll: 'Alle Newsletter von {{team}} abbestellen',
-  },
-  'en-GB': {
-    because: 'You are getting this because you are on a mailing list of {{team}}.',
-    unsubscribe: 'Unsubscribe from this list',
-    unsubscribeAll: 'Unsubscribe from every newsletter from {{team}}',
-  },
-  'en-US': {
-    because: 'You are getting this because you are on a mailing list of {{team}}.',
-    unsubscribe: 'Unsubscribe from this list',
-    unsubscribeAll: 'Unsubscribe from every newsletter from {{team}}',
-  },
-  es: {
-    because: 'Recibes este correo porque estás en una lista de correo de {{team}}.',
-    unsubscribe: 'Darse de baja de esta lista',
-    unsubscribeAll: 'Darse de baja de todos los boletines de {{team}}',
-  },
-  fr: {
-    because: 'Vous recevez cet e-mail parce que vous figurez sur une liste de diffusion de {{team}}.',
-    unsubscribe: 'Se désabonner de cette liste',
-    unsubscribeAll: 'Se désabonner de toutes les newsletters de {{team}}',
-  },
-  it: {
-    because: 'Ricevi questa email perché sei in una lista di distribuzione di {{team}}.',
-    unsubscribe: 'Annulla l’iscrizione a questa lista',
-    unsubscribeAll: 'Annulla l’iscrizione a tutte le newsletter di {{team}}',
-  },
-}
-
 export type NewsletterRenderContext = {
+  /**
+   * The admin's public origin, where Nessie's own stock pictures and social
+   * icons are. Without it a stock picture is left out and a Social block is
+   * written as words.
+   */
+  assetOrigin?: string | null
   language: UiLanguage
   /**
    * What stands in for a Picture block with no picture, or none with a public
@@ -80,6 +62,8 @@ export type NewsletterRenderContext = {
   pictureUrl: (pictureId: string) => string | null
   postalAddress: string
   previewText: string
+  /** A preview draws a Social icon whose address is not written yet; a sent email leaves it out. */
+  showUnlinkedSocial?: boolean
   subject: string
   teamName: string
   /** The address a link is sent as: the click-counting one, or itself in a preview. */
@@ -89,55 +73,20 @@ export type NewsletterRenderContext = {
   unsubscribeUrl: string | null
 }
 
-const clampByte = (value: number) => Math.max(0, Math.min(255, Math.round(value)))
-const channels = (hex: string): [number, number, number] => [
-  Number.parseInt(hex.slice(1, 3), 16), Number.parseInt(hex.slice(3, 5), 16), Number.parseInt(hex.slice(5, 7), 16),
-]
-
-/** A colour part of the way from one to another: mail apps do not all honour opacity. */
-const mix = (from: string, to: string, share: number): string =>
-  `#${channels(from).map((value, index) =>
-    clampByte(value + ((channels(to)[index] ?? value) - value) * share).toString(16).padStart(2, '0')).join('')}`
-
-const luminance = (hex: string): number => {
-  const [red, green, blue] = channels(hex).map((value) => {
-    const share = value / 255
-    return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * (red ?? 0) + 0.7152 * (green ?? 0) + 0.0722 * (blue ?? 0)
-}
-
-const contrast = (one: string, other: string): number => {
-  const [light, dark] = [luminance(one), luminance(other)].sort((left, right) => right - left)
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
-}
-
-const LIGHT_TEXT = '#ffffff'
-const DARK_TEXT = '#111827'
-
-/** White on a dark button, near-black on a light one, so the label is always readable. */
-export const newsletterButtonTextColor = (accent: string): string =>
-  (luminance(accent) > 0.45 ? DARK_TEXT : LIGHT_TEXT)
-
-/**
- * The text colour inside a Section: the email's own while it reads on the
- * band, else white or near-black, whichever reads better. Nobody has to pick
- * a second text colour for a dark band.
- */
-export const newsletterBandTextColor = (style: NewsletterEmailStyle, band: string): string => {
-  if (contrast(style.textColor, band) >= 4.5) return style.textColor
-  return contrast(LIGHT_TEXT, band) >= contrast(DARK_TEXT, band) ? LIGHT_TEXT : DARK_TEXT
-}
-
-/** The footer's quieter text: the text colour most of the way to full strength over the page. */
-export const newsletterFooterColor = (style: NewsletterEmailStyle): string =>
-  mix(style.textColor, style.backgroundColor, 0.35)
-
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"'
 const PARAGRAPH_GAP = 12
+const BOX_BORDER = 2
 const isWebLink = (url: string) => /^https?:\/\//i.test(url.trim())
 
-type Draw = { context: NewsletterRenderContext; stack: string; style: NewsletterEmailStyle }
+type Draw = {
+  context: NewsletterRenderContext
+  /** The headings' own family, or null where they are set in the email's. */
+  headingStack: string | null
+  stack: string
+  style: NewsletterEmailStyle
+  /** The colour under the block being drawn: the card, a band, a box, a column drawn as a card. */
+  surface: string
+}
 
 const trackedLink = (url: string, draw: Draw): string =>
   isWebLink(url) ? draw.context.trackLink(url.trim()) : url.trim()
@@ -149,17 +98,23 @@ const linkHref = (url: string, draw: Draw): string => esc(trackedLink(url, draw)
  * The input is the stored rich text, which the server has already reduced to
  * `NEWSLETTER_RICH_TEXT`; this adds, and never trusts it for safety.
  */
-export const newsletterRichTextHtml = (html: string, draw: Draw): string => {
+export const newsletterRichTextHtml = (
+  html: string,
+  draw: Pick<Draw, 'context' | 'style'> & { surface?: string },
+): string => {
   const flow = `margin:${PARAGRAPH_GAP}px 0 0 0;`
+  const link = newsletterLinkColor(draw.style, draw.surface ?? newsletterCardColor(draw.style))
   const styled = html
     .replace(/<p(?:\s+style="\s*text-align:\s*(left|center|right)\s*;?\s*")?\s*>/gi,
       (_whole, align: string | undefined) => `<p style="${flow}${align ? `text-align:${align};` : ''}">`)
     .replace(/<(ul|ol)\s*>/gi, (_whole, tag: string) => `<${tag} style="${flow}padding:0 0 0 24px;">`)
     .replace(/<li\s*>/gi, '<li style="margin:0 0 4px 0;">')
     .replace(/<blockquote\s*>/gi, `<blockquote style="${flow}padding:0 0 0 12px;border-left:3px solid #d1d5db;">`)
-    .replace(/<a\s[^>]*?href="([^"]*)"[^>]*>/gi, (_whole, href: string) =>
-      `<a href="${linkHref(newsletterHtmlToText(href), draw)}" target="_blank" `
-      + `style="color:${draw.style.accentColor};text-decoration:underline;">`)
+    .replace(/<a\s[^>]*?href="([^"]*)"[^>]*>/gi, (_whole, href: string) => {
+      const address = newsletterHtmlToText(href)
+      return `<a href="${esc(isWebLink(address) ? draw.context.trackLink(address.trim()) : address.trim())}" `
+        + `target="_blank" style="color:${link};text-decoration:underline;">`
+    })
     // A list item's own paragraph sits on the bullet's line, not a gap below it.
     .replace(/(<li[^>]*>)\s*<p style="margin:\d+px 0 0 0;/gi, '$1<p style="margin:0;')
   // The first thing in the block starts at its top edge.
@@ -169,7 +124,60 @@ export const newsletterRichTextHtml = (html: string, draw: Draw): string => {
 const aligned = (align: NewsletterAlign, inner: string): string =>
   `<table ${TABLE} width="100%"><tr><td align="${align}">${inner}</td></tr></table>`
 
-const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number): string => {
+const PICTURE_SHARES = { full: '100%', half: '50%', quarter: '25%', third: '33.33%' } as const
+
+type Columns = Extract<NewsletterBlock, { type: 'Columns' }>
+
+/** Columns as cards: each its own surface, the gaps cells of their own so every card is as tall as the tallest. */
+const renderCardColumns = (entry: Columns, draw: Draw, available: number): string => {
+  const { cellBackground, cellBorder, layout, phone, valign } = entry.props
+  const sides = newsletterColumnSides(layout)
+  const widths = NEWSLETTER_COLUMN_WIDTHS[layout]
+  const stack = phone !== 'keep'
+  const surface = cellBackground ?? draw.surface
+  const inside: Draw = { ...draw, surface }
+  const room = available - M.columnGap * (sides.length - 1)
+  const edge = cellBorder ? 2 : 0
+  const cells = sides.map((side, index) => {
+    const share = widths[index] ?? 0
+    const width = Math.round(room * share / 100) - M.cell.padding * 2 - edge
+    return `<td${stack ? ' class="nl-col nl-cell"' : ''} width="${share}%" valign="${valign ?? 'top'}"`
+      + `${cellBackground ? ` bgcolor="${cellBackground}"` : ''} style="width:${share}%;`
+      + `${cellBackground ? `background:${cellBackground};` : ''}${cellBorder ? `border:1px solid ${cellBorder};` : ''}`
+      + `border-radius:${M.cell.radius}px;padding:${M.cell.padding}px;`
+      + `color:${newsletterSurfaceTextColor(draw.style, surface)};">`
+      + `${renderBlocks(entry.props[side], inside, width)}</td>`
+  })
+  const gap = `<td${stack ? ' class="nl-gap"' : ''} width="${M.columnGap}" style="width:${M.columnGap}px;`
+    + 'font-size:0;line-height:0;">&nbsp;</td>'
+  return `<table ${TABLE} width="100%" style="border-collapse:separate;"><tr>${cells.join(gap)}</tr></table>`
+}
+
+const renderSocial = (entry: Extract<NewsletterBlock, { type: 'Social' }>, draw: Draw): string => {
+  const { context } = draw
+  const links = entry.props.links.filter((link) => link.url.trim() || context.showUnlinkedSocial)
+  if (links.length === 0) return ''
+  const size = M.social[entry.props.size ?? 'md']
+  const tone = newsletterSocialTone(entry.props.tone, draw.surface)
+  const href = (url: string) => (url.trim() ? linkHref(url, draw) : '#')
+  if (!context.assetOrigin) {
+    const colour = newsletterLinkColor(draw.style, draw.surface)
+    return aligned(entry.props.align, `<span style="font-size:${M.text.sizes.sm}px;">${links.map((link) =>
+      `<a href="${href(link.url)}" target="_blank" style="color:${colour};text-decoration:underline;">`
+      + `${esc(newsletterSocialName(link.network, context.language))}</a>`).join(' &nbsp;&middot;&nbsp; ')}</span>`)
+  }
+  const half = M.social.gap / 2
+  const cells = links.map((link) => {
+    const src = `${context.assetOrigin}${newsletterSocialIconPath(link.network, tone, entry.props.iconShape ?? 'plain')}`
+    return `<td style="padding:0 ${half}px;"><a href="${href(link.url)}" target="_blank" style="text-decoration:none;">`
+      + `<img src="${esc(src)}" width="${size}" height="${size}" alt="${esc(newsletterSocialName(link.network, context.language))}" `
+      + `style="display:block;width:${size}px;height:${size}px;border:0;"></a></td>`
+  })
+  return aligned(entry.props.align, `<table ${TABLE}><tr>${cells.join('')}</tr></table>`)
+}
+
+/** `flush`: the block fills a band that has no space of its own, so a picture meets the email's edges. */
+const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number, flush = false): string => {
   const { context, style } = draw
   switch (entry.type) {
     case 'Logo': {
@@ -181,56 +189,88 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number): str
       return aligned(entry.props.align, mark)
     }
     case 'Heading': {
-      const type = M.heading[entry.props.level]
-      return `<${entry.props.level} style="margin:0;font-size:${type.fontSize}px;line-height:${type.lineHeight};`
-        + `font-weight:700;text-align:${entry.props.align};">${esc(entry.props.text)}</${entry.props.level}>`
+      const type = newsletterHeadingType(entry.props.level)
+      const family = draw.headingStack ? `font-family:${esc(draw.headingStack)};` : ''
+      return `<${type.tag}${entry.props.level === 'display' ? ' class="nl-display"' : ''} style="margin:0;${family}`
+        + `font-size:${type.fontSize}px;line-height:${type.lineHeight};font-weight:700;`
+        + `${entry.props.color ? `color:${entry.props.color};` : ''}text-align:${entry.props.align};">`
+        + `${esc(entry.props.text)}</${type.tag}>`
     }
     case 'Text':
-      return `<div style="font-size:${M.text.fontSize}px;line-height:${M.text.lineHeight};">`
+      return `<div style="font-size:${M.text.sizes[entry.props.size ?? 'md']}px;line-height:${M.text.lineHeight};`
+        + `${entry.props.color ? `color:${entry.props.color};` : ''}">`
         + `${newsletterRichTextHtml(entry.props.html, draw)}</div>`
     case 'Picture': {
+      const stock = entry.props.stockId && isNewsletterStockId(entry.props.stockId) && context.assetOrigin
+        ? `${context.assetOrigin}${newsletterStockPath(entry.props.stockId)}` : null
       const url = (entry.props.pictureId ? context.pictureUrl(entry.props.pictureId) : null)
-        ?? context.missingPictureUrl ?? null
+        ?? stock ?? context.missingPictureUrl ?? null
       if (!url) return ''
-      const width = Math.round(entry.props.width === 'half' ? available / 2 : available)
-      return aligned(entry.props.align, renderEmailPictureCell({ src: url, width, description: entry.props.alt,
+      const width = Math.round(available * M.picture[entry.props.width])
+      return aligned(entry.props.align, renderEmailPictureCell({
+        description: entry.props.alt,
         href: entry.props.link.trim() ? trackedLink(entry.props.link, draw) : undefined,
-        halfWidth: entry.props.width === 'half' }))
+        radius: newsletterPictureRadius(entry.props.corners, flush && entry.props.width === 'full'),
+        share: PICTURE_SHARES[entry.props.width],
+        src: url,
+        width,
+      }))
     }
     case 'Button': {
-      const text = newsletterButtonTextColor(style.accentColor)
-      const label = `style="display:inline-block;padding:${M.button.paddingY}px ${M.button.paddingX}px;`
-        + `font-family:${esc(draw.stack)};font-size:${M.button.fontSize}px;font-weight:700;line-height:1.2;`
-        + `color:${text};text-decoration:none;"`
+      const look = newsletterButtonLook(style, draw.surface, entry.props)
+      const label = `style="display:${look.full ? 'block' : 'inline-block'};padding:${look.paddingY}px ${look.paddingX}px;`
+        + `font-family:${esc(draw.stack)};font-size:${look.fontSize}px;font-weight:700;line-height:1.2;`
+        + `color:${look.color};text-decoration:none;${look.full ? 'text-align:center;' : ''}"`
       const inner = entry.props.url.trim()
         ? `<a href="${linkHref(entry.props.url, draw)}" target="_blank" ${label}>${esc(entry.props.label)}</a>`
         : `<span ${label}>${esc(entry.props.label)}</span>`
+      const face = look.background
+        ? `bgcolor="${look.background}" style="background:${look.background};border-radius:${look.radius}px;"`
+        : `style="border:2px solid ${look.border ?? look.color};border-radius:${look.radius}px;"`
       return aligned(entry.props.align,
-        `<table ${TABLE}><tr><td bgcolor="${style.accentColor}" style="background:${style.accentColor};`
-        + `border-radius:${M.button.radius}px;">${inner}</td></tr></table>`)
+        `<table ${TABLE}${look.full ? ' width="100%"' : ''}${look.background ? '' : ' style="border-collapse:separate;"'}>`
+        + `<tr><td ${face}>${inner}</td></tr></table>`)
     }
+    case 'Social': return renderSocial(entry, draw)
     case 'Columns': {
+      if (entry.props.cellBackground || entry.props.cellBorder) return renderCardColumns(entry, draw, available)
       const sides = newsletterColumnSides(entry.props.layout)
       const widths = NEWSLETTER_COLUMN_WIDTHS[entry.props.layout]
       const inner = available - M.columnGap * (sides.length - 1)
       const half = M.columnGap / 2
+      const stack = entry.props.phone !== 'keep'
       // On a phone the columns stack, and each but the last keeps a block's gap below it.
       const cells = sides.map((side, index) => {
         const share = widths[index] ?? 0
         const last = index === sides.length - 1
         const padding = `0 ${last ? 0 : half}px 0 ${index === 0 ? 0 : half}px`
-        return `<td class="nl-col${last ? '' : ' nl-col-gap'}" width="${share}%" valign="top" `
-          + `style="width:${share}%;padding:${padding};">`
+        return `<td${stack ? ` class="nl-col${last ? '' : ' nl-col-gap'}"` : ''} width="${share}%" `
+          + `valign="${entry.props.valign ?? 'top'}" style="width:${share}%;padding:${padding};">`
           + `${renderBlocks(entry.props[side], draw, Math.round(inner * share / 100))}</td>`
       })
       return `<table ${TABLE} width="100%"><tr>${cells.join('')}</tr></table>`
     }
-    // The band itself is the card's row (`renderCard`); here is what it holds.
-    case 'Section':
-      return renderBlocks(entry.props.blocks, draw, available)
-    case 'Divider':
-      return `<table ${TABLE} width="100%"><tr><td style="border-top:1px solid #d9dce1;font-size:0;line-height:0;`
+    // A band is the card's own row (`renderCard`); here is what it holds, or the whole of a box.
+    case 'Section': {
+      const space = newsletterSectionSpace(entry.props)
+      const inside: Draw = { ...draw, surface: entry.props.background }
+      if (!space.box) return renderBlocks(entry.props.blocks, inside, available, space.paddingX === 0)
+      const { background, border } = entry.props
+      const room = available - space.paddingX * 2 - (border ? BOX_BORDER * 2 : 0)
+      return `<table ${TABLE} width="100%" style="border-collapse:separate;"><tr>`
+        + `<td${space.paddingX > 0 ? ' class="nl-box"' : ''} bgcolor="${background}" style="background:${background};`
+        + `${border ? `border:${BOX_BORDER}px solid ${border};` : ''}border-radius:${M.box.radius}px;`
+        + `padding:${space.paddingY}px ${space.paddingX}px;color:${newsletterSurfaceTextColor(style, background)};">`
+        + `${renderBlocks(entry.props.blocks, inside, room, space.paddingX === 0)}</td></tr></table>`
+    }
+    case 'Divider': {
+      const look = newsletterDividerLook(entry.props)
+      const whole = look.width === '100%'
+      const line = `<table ${TABLE} width="${look.width.replace('px', '')}"${whole ? '' : ` style="width:${look.width};"`}>`
+        + `<tr><td style="border-top:${look.thickness}px solid ${look.color};font-size:0;line-height:0;`
         + 'height:1px;">&nbsp;</td></tr></table>'
+      return whole ? line : aligned(entry.props.align ?? 'center', line)
+    }
     case 'Spacer': {
       const height = M.spacer[entry.props.height]
       return `<table ${TABLE} width="100%"><tr><td height="${height}" style="height:${height}px;font-size:0;`
@@ -240,37 +280,40 @@ const renderBlock = (entry: NewsletterBlock, draw: Draw, available: number): str
 }
 
 /** Block after block, a gap between them and none after the last. */
-const renderBlocks = (blocks: readonly NewsletterBlock[], draw: Draw, available: number): string => {
-  const drawn = blocks.map((entry) => renderBlock(entry, draw, available)).filter((html) => html.length > 0)
+const renderBlocks = (blocks: readonly NewsletterBlock[], draw: Draw, available: number, flush = false): string => {
+  const drawn = blocks.map((entry) => renderBlock(entry, draw, available, flush)).filter((html) => html.length > 0)
   if (drawn.length === 0) return ''
   return `<table ${TABLE} width="100%">${drawn.map((html, index) =>
     `<tr><td style="padding:0 0 ${index === drawn.length - 1 ? 0 : M.blockGap}px 0;">${html}</td></tr>`).join('')}</table>`
 }
 
 /**
- * The card, row by row. A Section reaches from one side of the card to the
- * other and meets the band beside it with no gap; every other block keeps the
- * card's padding at its sides, the gap between blocks, and the card's padding
- * where it meets a band or the card's edge.
+ * The card, row by row. A band reaches from one side of the card to the other
+ * and meets the band beside it with no gap; every other block — a box among
+ * them — keeps the card's padding at its sides, the gap between blocks, and
+ * the card's padding where it meets a band or the card's edge.
  */
 const renderCard = (blocks: readonly NewsletterBlock[], draw: Draw, available: number): string => {
   const rows = blocks
-    .map((entry) => ({
-      band: entry.type === 'Section' ? entry.props.background : null,
-      html: renderBlock(entry, draw, available),
-    }))
+    .map((entry) => {
+      const band = entry.type === 'Section' && entry.props.shape !== 'box' ? entry : null
+      const space = band ? newsletterSectionSpace(band.props) : null
+      return { band, html: renderBlock(entry, draw, space ? M.width - space.paddingX * 2 : available), space }
+    })
     // An empty band is still a band of colour; an empty picture is nothing.
     .filter((row) => row.band !== null || row.html.length > 0)
   if (rows.length === 0) return `<tr><td style="padding:${M.cardPadding}px;"></td></tr>`
   return rows.map((row, index) => {
     const before = rows[index - 1]
     const after = rows[index + 1]
-    if (row.band !== null) {
+    if (row.band !== null && row.space !== null) {
+      const colour = row.band.props.background
       const top = before ? 0 : M.cardRadius
       const bottom = after ? 0 : M.cardRadius
-      return `<tr><td class="nl-row" bgcolor="${row.band}" style="background:${row.band};`
-        + `color:${newsletterBandTextColor(draw.style, row.band)};padding:${M.band.paddingY}px ${M.cardPadding}px;`
-        + `border-radius:${top}px ${top}px ${bottom}px ${bottom}px;">${row.html}</td></tr>`
+      const edged = row.space.paddingX > 0
+      return `<tr><td${edged ? ' class="nl-row"' : ''} bgcolor="${colour}" style="background:${colour};`
+        + `color:${newsletterSurfaceTextColor(draw.style, colour)};padding:${row.space.paddingY}px ${row.space.paddingX}px;`
+        + `border-radius:${top}px ${top}px ${bottom}px ${bottom}px;${edged ? '' : 'overflow:hidden;'}">${row.html}</td></tr>`
     }
     const atTop = !before || before.band !== null
     const atBottom = !after || after.band !== null
@@ -313,8 +356,11 @@ const renderFooter = (draw: Draw): string => {
 export const renderNewsletterHtml = (document: NewsletterEmailDocument, context: NewsletterRenderContext): string => {
   const style = document.root.props
   const stack = newsletterFontStack(style.fontFamily)
-  const draw: Draw = { context, stack, style }
-  const fontHref = newsletterFontHref(style.fontFamily)
+  const heading = style.headingFontFamily && style.headingFontFamily !== style.fontFamily ? style.headingFontFamily : null
+  const card = newsletterCardColor(style)
+  const draw: Draw = { context, headingStack: heading ? newsletterFontStack(heading) : null, stack, style, surface: card }
+  const fonts = [style.fontFamily, ...(heading ? [heading] : [])]
+    .map((family) => newsletterFontHref(family)).filter((href): href is string => href !== null)
   const inner = M.width - M.cardPadding * 2
   // The line an inbox shows after the subject, then padding so the body's first words do not follow it.
   const preheader = context.previewText.trim()
@@ -329,10 +375,11 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     '<meta name="x-apple-disable-message-reformatting">',
     `<title>${esc(context.subject)}</title>`,
-    fontHref ? `<link rel="stylesheet" href="${esc(fontHref)}">` : '',
+    ...fonts.map((href) => `<link rel="stylesheet" href="${esc(href)}">`),
     // Outlook falls to Times New Roman when a web font leads the stack, so it is told the fallback outright.
     '<!--[if mso]><style>body,table,td,a,p,h1,h2,li,span,div{'
-    + `font-family:${newsletterFontFallback(style.fontFamily)} !important;}</style><![endif]-->`,
+    + `font-family:${newsletterFontFallback(style.fontFamily)} !important;}`
+    + `${heading ? `h1,h2,h3{font-family:${newsletterFontFallback(heading)} !important;}` : ''}</style><![endif]-->`,
     '<style>',
     'body{margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;}',
     'table{border-collapse:collapse;}',
@@ -342,6 +389,10 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
     `.nl-row-bottom{padding-bottom:${M.cardPaddingPhone}px !important;}`,
     '.nl-col{display:block !important;width:100% !important;padding:0 !important;}',
     `.nl-col-gap{padding-bottom:${M.blockGap}px !important;}`,
+    `.nl-cell{box-sizing:border-box;padding:${M.cell.padding}px !important;}`,
+    `.nl-gap{display:block !important;width:100% !important;height:${M.blockGap}px !important;}`,
+    `.nl-box{padding-left:${M.cardPaddingPhone}px !important;padding-right:${M.cardPaddingPhone}px !important;}`,
+    `.nl-display{font-size:${M.heading.displayPhone}px !important;}`,
     '}',
     '</style></head>',
     `<body style="margin:0;padding:0;background:${style.backgroundColor};">`,
@@ -349,7 +400,7 @@ export const renderNewsletterHtml = (document: NewsletterEmailDocument, context:
     `<table ${TABLE} width="100%" bgcolor="${style.backgroundColor}" style="background:${style.backgroundColor};">`,
     `<tr><td align="center" style="padding:${M.pagePadding}px 12px;">`,
     `<table ${TABLE} width="${M.width}" style="width:100%;max-width:${M.width}px;">`,
-    `<tr><td class="nl-card" bgcolor="#ffffff" style="background:#ffffff;border-radius:${M.cardRadius}px;`
+    `<tr><td class="nl-card" bgcolor="${card}" style="background:${card};border-radius:${M.cardRadius}px;`
     + `font-family:${esc(stack)};color:${style.textColor};">`,
     `<table ${TABLE} width="100%">${renderCard(document.content, draw, inner)}</table>`,
     '</td></tr>',
@@ -376,6 +427,8 @@ const textOfBlock = (entry: NewsletterBlock, context: NewsletterRenderContext): 
       return link ? [`${entry.props.alt.trim() || link}: ${tracked(link)}`] : []
     }
     case 'Button': return entry.props.url.trim() ? [`${entry.props.label.trim()}: ${tracked(entry.props.url)}`] : []
+    case 'Social': return entry.props.links.filter((link) => link.url.trim())
+      .map((link) => `${newsletterSocialName(link.network, context.language)}: ${tracked(link.url)}`)
     case 'Columns': return newsletterColumnSides(entry.props.layout)
       .flatMap((side) => entry.props[side]).flatMap((child) => textOfBlock(child, context))
     case 'Section': return entry.props.blocks.flatMap((child) => textOfBlock(child, context))
@@ -407,8 +460,13 @@ export const renderNewsletterText = (document: NewsletterEmailDocument, context:
 
 /** A preview's context: nothing counted, nothing unsubscribed, links as they were written. */
 export const newsletterPreviewContext = (
-  input: Pick<NewsletterRenderContext, 'language' | 'logoUrl' | 'missingPictureUrl' | 'pictureUrl' | 'postalAddress'
-    | 'previewText' | 'subject' | 'teamName'>,
+  input: Pick<NewsletterRenderContext, 'assetOrigin' | 'language' | 'logoUrl' | 'missingPictureUrl' | 'pictureUrl'
+    | 'postalAddress' | 'previewText' | 'subject' | 'teamName'>,
 ): NewsletterRenderContext => ({
-  ...input, openPixelUrl: null, trackLink: (url) => url, unsubscribeAllUrl: null, unsubscribeUrl: null,
+  ...input,
+  openPixelUrl: null,
+  showUnlinkedSocial: true,
+  trackLink: (url) => url,
+  unsubscribeAllUrl: null,
+  unsubscribeUrl: null,
 })
