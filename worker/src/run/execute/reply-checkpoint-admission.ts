@@ -31,8 +31,13 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   if (viewer.kind === 'denied') return
   const staged = { ...context }
   const fields = await deps.prisma.$transaction(async tx => {
-    const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: { status: true } })
-    if (admitted.status !== 'pending') return null
+    const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: {
+      status: true, resumedFromAgentCard: { select: { responseMessageId: true } },
+    } })
+    // A fresh delivery of the card's own answer must never adopt a prior note or working context.
+    if (admitted.status !== 'pending' || admitted.resumedFromAgentCard?.responseMessageId === payload.messageId) {
+      return null
+    }
     const checkpoint = await loadRunCheckpointForRun(tx as PrismaClient, {
       agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
       authorizeInvestigations: receipts => admitNarrativeInvestigations(deps, payload, staged, receipts),

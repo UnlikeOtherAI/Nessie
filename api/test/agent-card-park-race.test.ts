@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { ResumeRollback } from '@nessie/team-admin'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
+import { admitReplyCheckpoint } from '../../worker/src/run/execute/reply-checkpoint-admission.js'
+import { loadClaimedNarrativeCheckpoint } from '../../worker/src/run/execute/checkpoint.js'
 import { AgentCardSpecSchema, RunExecuteJobPayloadSchema, parseOrganizationId } from '@nessie/schemas'
 import { postAgentCard } from '../../worker/src/run/pa-tools/agent-card-post.js'
 import { prepareCardSuspend, suspendRunForCard } from '../../worker/src/run/execute/card-suspend.js'
@@ -186,4 +190,100 @@ dbTest('Stop requested during the note keeps an early answer and starts no conti
   assert.equal(await f.prisma.run.count({ where: { continuationOfRunId: f.run.id } }), 0)
   assert.equal(await f.prisma.message.count({ where: { rootMessageId: f.posted.messageId } }), 1)
   assert.equal((await f.prisma.agentCard.findUniqueOrThrow({ where: { id: f.posted.cardId } })).status, 'resolved')
+})
+
+dbTest('mixed-era ordinary answer drains once as an independent turn after current access is confirmed', async t => {
+  const f = await setup(t, true)
+  const { prisma, run, seed } = f
+  const response = await f.press()
+  assert.equal(response.statusCode, 200, response.body)
+  const cardId = f.posted.cardId
+  const { responseMessageId } = response.json().data
+  const checkpointId = await f.checkpoint()
+  const checkpoint = { id: checkpointId }
+  const legacySources = [{ title: 'Historical source', url: 'https://example.test/old' }]
+  const oldNote = 'Never load this legacy note into the answer run.'
+  await prisma.runCheckpoint.update({ where: checkpoint, data: { sources: legacySources, note: oldNote } })
+  await prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_input',
+    contextView: { legacy: 'Private working state' }, goalBudgetRootRunId: run.id } })
+  await prisma.queueJob.update({ where: { idempotencyKey: 'orchestrate:card:' + cardId }, data: { status: 'done' } })
+  const marker = { actorContext: seed.actorContext, agentId: seed.agent.id, channelId: seed.channel.id,
+    threadId: run.threadId, interactive: true }
+  await prisma.runThreadPendingMessage.createMany({ data: [
+    { ...marker, messageId: responseMessageId }, { ...marker, messageId: run.triggerMessageId! },
+  ] })
+  const remainsParked = async () => {
+    const card = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
+    assert.equal(card.resumedByRunId, null)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'waiting_input')
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: responseMessageId } }), 1)
+  }
+
+  const teamId = seed.team.id
+  const userId = seed.user.id
+  await prisma.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
+  await f.recover()
+  await remainsParked()
+  await prisma.teamMember.create({ data: { teamId, userId } })
+  const origin = { sourceAuthorUserId: userId, sourceChannelId: seed.channel.id, organizationId: seed.organization.id }
+  const anonymous = await prisma.messageDisclosureSource.create({ data: {
+    ...origin, sourceAuthorUserId: null, messageId: f.posted.messageId,
+  } })
+  await f.recover()
+  await remainsParked()
+  await prisma.messageDisclosureSource.delete({ where: { id: anonymous.id } })
+  await prisma.messageDisclosureSource.create({ data: { ...origin, messageId: f.posted.messageId } })
+  await prisma.runCheckpointDisclosureSource.create({ data: { ...origin, checkpointId } })
+  const restricted = await prisma.messageBasisScope.create({ data: { organizationId: seed.organization.id,
+    messageId: f.posted.messageId, scopeType: 'project', scopeId: seed.channel.projectId! } })
+  await f.recover()
+  await remainsParked()
+  await prisma.messageBasisScope.delete({ where: { id: restricted.id } })
+  const answer = await prisma.message.findUniqueOrThrow({ where: { id: responseMessageId } })
+  await prisma.message.update({ where: { id: responseMessageId }, data: { userId: null } })
+  await f.recover()
+  await remainsParked()
+  await prisma.message.update({ where: { id: responseMessageId }, data: { userId: answer.userId } })
+  await prisma.runCheckpoint.update({ where: checkpoint, data: { sources: { version: 1, links: [],
+    investigationReceipts: [{ questionId: seed.cardMessage.id, sourceMessageId: seed.trigger.id,
+      evidenceHash: 'a'.repeat(64) }] } } })
+  await assert.rejects(f.recover, (error: unknown) => error instanceof ResumeRollback
+    && error.reason === 'invalid_resume_state')
+  await remainsParked()
+  await prisma.runCheckpoint.update({ where: checkpoint, data: { sources: legacySources } })
+
+  await Promise.all([f.recover(), f.recover()])
+  await f.recover()
+  const closed = await prisma.agentCard.findUniqueOrThrow({ where: { id: cardId } })
+  assert.ok(closed.resumedByRunId)
+  const successor = await prisma.run.findUniqueOrThrow({ where: { id: closed.resumedByRunId } })
+  assert.equal(successor.triggerMessageId, responseMessageId)
+  assert.equal(successor.continuationOfRunId, null)
+  assert.equal(successor.restartOfRunId, null)
+  assert.equal(successor.contextView, null)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+  assert.equal(await prisma.run.count({ where: { triggerMessageId: responseMessageId } }), 1)
+  assert.equal(await prisma.queueJob.count({ where: { runId: successor.id } }), 1)
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: responseMessageId } }), 0)
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { messageId: run.triggerMessageId! } }), 1)
+  assert.equal(await prisma.message.count({ where: { rootMessageId: f.posted.messageId } }), 1)
+  const job = await prisma.queueJob.findFirstOrThrow({ where: { runId: successor.id, topic: 'run.execute' } })
+  const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+  const { actorContext } = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma), payload.actorContext)
+  assert.ok(actorContext)
+  const context = { run: successor, channel: seed.channel, agent: seed.agent } as unknown as RunContext
+  const deps = { prisma } as ExecutionDependencies
+  // A readable neighbor would normally be adopted by an interactive reply. Redelivery must skip it as well.
+  const neighbor = await prisma.run.create({ data: { threadId: run.threadId, agentId: run.agentId, status: 'completed' } })
+  await prisma.runCheckpoint.create({ data: { runId: neighbor.id, threadId: run.threadId, agentId: run.agentId,
+    reason: 'paused', organizationId: seed.organization.id, note: 'Another note',
+    sources: { version: 1, links: [], investigationReceipts: [] } } })
+  await admitReplyCheckpoint(deps, { ...payload, actorContext }, context)
+  await admitReplyCheckpoint(deps, { ...payload, actorContext }, context)
+  assert.equal(await loadClaimedNarrativeCheckpoint(deps, payload, context), null)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: successor.id } })).continuationOfRunId, null)
+  const untouched = await prisma.runCheckpoint.findUniqueOrThrow({ where: checkpoint })
+  assert.equal(untouched.consumedByRunId, null)
+  assert.equal(untouched.note, oldNote)
+  assert.deepEqual(untouched.sources, legacySources)
 })
