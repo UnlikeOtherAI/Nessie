@@ -317,7 +317,7 @@ export const applyRunStopContinuation = async (
     })
     console.log(runId
       ? `[worker] run ${context.run.id} auto-continued as ${runId}`
-      : `[worker] run ${context.run.id} auto-continuation is waiting for its thread`)
+      : `[worker] run ${context.run.id} did not start an auto-continuation`)
   } catch (error) {
     console.error('[worker] failed to enqueue auto-continuation for run', context.run.id, error)
   }

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { claimCheckpointForRun } from '@nessie/team-admin'
 import { parseRunId } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
 import type { LoopResumeState } from '../loop-resume.js'
 import { prepareApprovalSuspend } from './approval-suspend.js'
-import { buildCheckpointInjection, claimCheckpointForRun, loadClaimedNarrativeCheckpoint } from './checkpoint.js'
+import { buildCheckpointInjection, loadClaimedNarrativeCheckpoint } from './checkpoint.js'
 import { investigationFollowup } from './investigation-followup.js'
 import { investigationReceipts, restoreInvestigations, revalidateInvestigation } from './investigation-receipts.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry, readNarrativeSources } from './narrative-investigation.js'
@@ -37,7 +38,10 @@ test('a steered chart survives Pause, approval and budget handoffs only while it
 
   const continueFrom = async (runId: string) => {
     const parent = context.run.id
-    assert.ok(await claimCheckpointForRun(deps.prisma, { checkpointId: parent, runId }))
+    assert.ok(await claimCheckpointForRun(deps.prisma, h.checkpoints.get(parent)!, runId, async receipts => {
+      await revalidateInvestigation(deps, payload, context, receipts)
+      return true
+    }))
     context.run = { ...context.run, continuationOfRunId: parent, id: runId }
     payload.runId = parseRunId(runId)
     delete context.investigationCitations
