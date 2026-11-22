@@ -47,6 +47,8 @@ export default defineNewsletterDesign({
       reward: '1 month free',
       rewardText: 'For you and for your friend. There is no limit on how many friends you bring.',
       cta: 'Get your link',
+      couponTitle: 'Or give your friend your code',
+      couponNote: 'They enter it when they sign up. It works for anyone joining before 31 March.',
       conditions: '**Conditions.** Your friend must be new to us and stay for at least one full month. The free month is added once their first payment goes through. It cannot be exchanged for cash. The offer runs until 31 March.',
     },
     'en-US': {
@@ -69,6 +71,8 @@ export default defineNewsletterDesign({
       reward: '1 month free',
       rewardText: 'For you and for your friend. There’s no limit on how many friends you bring.',
       cta: 'Get your link',
+      couponTitle: 'Or give your friend your code',
+      couponNote: 'They enter it when they sign up. It works for anyone who joins by March 31.',
       conditions: '**Terms.** Your friend must be new to us and stay for at least one full month. The free month is added once their first payment goes through. It has no cash value. The offer ends March 31.',
     },
     cs: {
@@ -91,6 +95,8 @@ export default defineNewsletterDesign({
       reward: '1 měsíc zdarma',
       rewardText: 'Pro vás i pro vašeho kamaráda. Přátel můžete přivést, kolik chcete.',
       cta: 'Získat odkaz',
+      couponTitle: 'Nebo kamarádovi dejte svůj kód',
+      couponNote: 'Zadá ho při registraci. Platí pro každého, kdo se přidá do 31. března.',
       conditions: '**Podmínky.** Kamarád u nás musí být nový a zůstat alespoň jeden celý měsíc. Měsíc zdarma připíšeme po jeho první platbě. Nelze jej vyměnit za peníze. Nabídka platí do 31. března.',
     },
     de: {
@@ -113,6 +119,8 @@ export default defineNewsletterDesign({
       reward: '1 Monat gratis',
       rewardText: 'Für Sie und für die Person, die Sie mitbringen. Sie können beliebig viele werben.',
       cta: 'Link holen',
+      couponTitle: 'Oder geben Sie Ihren Code weiter',
+      couponNote: 'Er wird bei der Anmeldung eingegeben und gilt für alle, die bis 31. März beitreten.',
       conditions: '**Bedingungen.** Die geworbene Person muss neu bei uns sein und mindestens einen vollen Monat bleiben. Der Gratismonat wird nach ihrer ersten Zahlung gutgeschrieben. Keine Barauszahlung. Das Angebot gilt bis 31. März.',
     },
     fr: {
@@ -135,6 +143,8 @@ export default defineNewsletterDesign({
       reward: '1 mois offert',
       rewardText: 'Pour vous et pour votre ami. Vous pouvez parrainer autant de personnes que vous voulez.',
       cta: 'Obtenir mon lien',
+      couponTitle: 'Ou donnez votre code à votre ami',
+      couponNote: 'Il le saisit à l’inscription. Valable pour toute inscription avant le 31 mars.',
       conditions: '**Conditions.** Votre ami doit être un nouveau client et rester au moins un mois complet. Le mois offert est ajouté après son premier paiement. Il n’est pas échangeable contre de l’argent. Offre valable jusqu’au 31 mars.',
     },
     it: {
@@ -157,6 +167,8 @@ export default defineNewsletterDesign({
       reward: '1 mese gratis',
       rewardText: 'Per te e per il tuo amico. Puoi invitare tutti gli amici che vuoi.',
       cta: 'Ottieni il tuo link',
+      couponTitle: 'Oppure dai il tuo codice al tuo amico',
+      couponNote: 'Lo inserisce quando si iscrive. Vale per chiunque si iscriva entro il 31 marzo.',
       conditions: '**Condizioni.** Il tuo amico deve essere un nuovo cliente e restare almeno un mese intero. Il mese gratis viene aggiunto dopo il suo primo pagamento. Non è convertibile in denaro. Offerta valida fino al 31 marzo.',
     },
     es: {
@@ -179,24 +191,24 @@ export default defineNewsletterDesign({
       reward: '1 mes gratis',
       rewardText: 'Para ti y para tu amigo. Puedes invitar a todos los amigos que quieras.',
       cta: 'Conseguir mi enlace',
+      couponTitle: 'O dale tu código a tu amigo',
+      couponNote: 'Lo introduce al registrarse. Vale para cualquiera que se apunte antes del 31 de marzo.',
       conditions: '**Condiciones.** Tu amigo debe ser cliente nuevo y quedarse al menos un mes completo. El mes gratis se añade tras su primer pago. No se puede canjear por dinero. Oferta válida hasta el 31 de marzo.',
     },
   },
   build: ({ c, picture, social, w }) => {
-    const step = (number: string, title: string, text: string) => [
-      { type: 'Heading' as const, text: number, level: 'display' as const, align: 'center' as const, color: c.accent },
-      { type: 'Heading' as const, text: title, level: 'h3' as const, align: 'center' as const },
-      { type: 'Text' as const, text, align: 'center' as const, size: 'sm' as const },
-    ]
+    const step = (icon: string, title: string, text: string) =>
+      [{ type: 'Feature' as const, icon, title, text, layout: 'stacked' as const, align: 'center' as const }]
     return [
       {
         type: 'Columns', layout: 'equal', valign: 'middle', phone: 'keep',
         left: [{ type: 'Logo', size: 'sm', align: 'left' }],
-        right: [{ type: 'Text', text: w.label, align: 'right', size: 'sm' }],
+        right: [{ type: 'Badge', text: w.label, align: 'right', color: c.accent }],
       },
-      { type: 'Heading', text: w.title, level: 'display', align: 'left' },
-      { type: 'Text', text: w.lead, align: 'left', size: 'lg' },
-      { type: 'Picture', ...picture('hero-1'), alt: w.heroAlt, width: 'full', corners: 'rounded' },
+      {
+        type: 'Hero', ...picture('hero-1'), alt: w.heroAlt, heading: w.title, text: w.lead,
+        align: 'left', position: 'bottom', height: 'lg', shade: 'dark',
+      },
       { type: 'Spacer', height: 'sm' },
       { type: 'Heading', text: w.howTitle, level: 'h2', align: 'center' },
       {
@@ -208,13 +220,14 @@ export default defineNewsletterDesign({
       { type: 'Spacer', height: 'sm' },
       {
         type: 'Section', shape: 'box', background: c.bold, padding: 'lg', blocks: [
-          { type: 'Text', text: w.rewardEyebrow, align: 'center', size: 'sm' },
-          { type: 'Heading', text: w.reward, level: 'display', align: 'center', color: c.pop },
+          { type: 'Badge', text: w.rewardEyebrow, align: 'center', color: c.pop },
+          { type: 'Heading', text: w.reward, level: 'giant', align: 'center', color: c.pop },
           { type: 'Text', text: w.rewardText, align: 'center' },
           { type: 'Button', label: w.cta, align: 'center', size: 'lg', color: c.pop },
         ],
       },
-      { type: 'Text', text: w.conditions, align: 'left', size: 'sm' },
+      { type: 'Coupon', code: 'FRIEND-4821', title: w.couponTitle, note: w.couponNote, align: 'center', background: c.soft },
+      { type: 'Text', text: w.conditions, align: 'left', size: 'sm', quiet: true },
       { type: 'Divider', color: c.line },
       { type: 'Social', links: social, align: 'center', iconShape: 'circle', size: 'sm' },
     ]
