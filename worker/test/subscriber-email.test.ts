@@ -85,7 +85,7 @@ test('a copy shows its pictures from their public address, counts nothing and en
     previewText: 'Alicante first', stopUrl: 'https://family.example.com/app/family/helpers',
     subject: 'Family holiday bargains',
   })
-  assert.match(copy.html, /src="https://api.example.com/api/email-media/images/x"/)
+  assert.match(copy.html, /src="https:\/\/api\.example\.com\/api\/email-media\/images\/x"/)
   assert.doesNotMatch(copy.html, /cid:/)
   assert.match(copy.html, /zapnuli e-maily od Atlas/)
   assert.match(copy.html, /href="https:\/\/family\.example\.com\/app\/family\/helpers"/)
