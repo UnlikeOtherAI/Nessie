@@ -6,8 +6,13 @@ import { NEWSLETTER_DESIGNER_TOOLS, findToolCategory } from '@nessie/schemas'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   EFFECTFUL_BUILTIN_TOOL_IDS,
+  NEWSLETTER_CAMPAIGN_RESEND_TOOL_ID,
+  NEWSLETTER_CONTENT_EDIT_CALLS,
+  NEWSLETTER_CONTENT_EDIT_REFERENCE,
+  NEWSLETTER_CONTENT_EDIT_TOOL_ID,
   NEWSLETTER_CONTENT_SET_TOOL_ID,
   NEWSLETTER_DESIGN_TOOL_IDS,
+  NEWSLETTER_DRAFT_TOOL_IDS,
   NEWSLETTER_FOLLOW_UP_TOOL_IDS,
   NEWSLETTER_RECIPIENTS_READ_TOOL_ID,
   NEWSLETTER_TOOL_IDS,
@@ -24,16 +29,20 @@ const READS = new Set(['newsletter_campaign_list', 'newsletter_campaign_read', '
   'newsletter_recipients_read', 'newsletter_template_list', 'newsletter_design_list', 'newsletter_design_read',
   'newsletter_stock_list', 'newsletter_brand_read'])
 
-test('the family is the fifteen buttons short of Send, designs and brand included, in its own category', () => {
+test('the family is the nineteen buttons short of Send, designs, brand and drafts included, in its own category', () => {
   assert.deepEqual(newsletter.map((tool) => tool.id).sort(), [...NEWSLETTER_TOOL_IDS].sort())
-  assert.equal(new Set(NEWSLETTER_TOOL_IDS).size, 15)
-  for (const id of NEWSLETTER_DESIGN_TOOL_IDS) assert.ok((NEWSLETTER_TOOL_IDS as readonly string[]).includes(id), id)
+  assert.equal(new Set(NEWSLETTER_TOOL_IDS).size, 19)
+  for (const id of [...NEWSLETTER_DESIGN_TOOL_IDS, ...NEWSLETTER_DRAFT_TOOL_IDS]) {
+    assert.ok((NEWSLETTER_TOOL_IDS as readonly string[]).includes(id), id)
+  }
   assert.ok(findToolCategory('newsletter'), 'a category the vocabulary names')
 })
 
-test('no tool sends, schedules, unschedules, tests, resends or deletes', () => {
-  const verbs = /send|schedule|test|resend|delete|audience/
-  assert.deepEqual(newsletter.filter((tool) => verbs.test(tool.id)).map((tool) => tool.id), [])
+test('no tool sends, schedules, unschedules, tests or deletes; a resend is prepared as a draft', () => {
+  const verbs = /send|schedule|test|delete|audience/
+  // Resend's Continue makes a draft (`createNewsletterResend`); a person still sends it.
+  assert.deepEqual(newsletter.filter((tool) => verbs.test(tool.id)).map((tool) => tool.id),
+    [NEWSLETTER_CAMPAIGN_RESEND_TOOL_ID])
   // Nor does any other builtin reach a campaign's send.
   assert.deepEqual(BUILTIN_TOOL_DEFINITIONS.filter((tool) => /newsletter/.test(tool.id)
     && tool.category !== 'newsletter').map((tool) => tool.id), [])
@@ -76,4 +85,17 @@ test('the design and brand tools are lean: their declarations stay small beside 
   assert.ok(declared.length < 6_000, `${declared.length} characters`)
   const use = newsletter.find((tool) => tool.id === 'newsletter_design_use')
   assert.deepEqual(use?.parameters.required, ['campaignId', 'baseRevision', 'designId'])
+})
+
+test('a block at a time: the designer\'s calls but email_set, each described once from the designer\'s own', () => {
+  const edit = newsletter.find((tool) => tool.id === NEWSLETTER_CONTENT_EDIT_TOOL_ID)
+  assert.ok(edit)
+  assert.ok(!(NEWSLETTER_CONTENT_EDIT_CALLS as readonly string[]).includes('email_set'))
+  for (const name of NEWSLETTER_CONTENT_EDIT_CALLS) {
+    const designer = NEWSLETTER_DESIGNER_TOOLS.find((tool) => tool.function.name === name)
+    assert.ok(designer && NEWSLETTER_CONTENT_EDIT_REFERENCE.includes(`- ${name} {`), name)
+    assert.ok(NEWSLETTER_CONTENT_EDIT_REFERENCE.includes(designer.function.description), name)
+  }
+  assert.ok(edit.description.includes(NEWSLETTER_CONTENT_EDIT_REFERENCE))
+  assert.ok(JSON.stringify(edit.parameters).length < 2_000, 'blocks are not restated')
 })
