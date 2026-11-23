@@ -48,11 +48,23 @@ export const saveNewsletterTemplate = async (
     if (kept >= NEWSLETTER_LIMITS.templatesPerTeam) {
       throw new NewsletterError('NEWSLETTER_TEMPLATE_LIMIT', 'This team has as many templates as it can keep')
     }
+    // A name is the team's way to tell its templates apart, so it is taken whatever its case or spacing.
+    const name = input.name.trim()
+    const taken = await tx.newsletterTemplate.findFirst({
+      where: {
+        organizationId: scope.organizationId, teamId: scope.teamId, name: { equals: name, mode: 'insensitive' },
+      },
+      select: { id: true },
+    })
+    if (taken) {
+      throw new NewsletterError('VALIDATION_ERROR', `The team already has a template called ${JSON.stringify(name)}`,
+        { reason: 'NEWSLETTER_TEMPLATE_NAME_TAKEN', templateId: taken.id })
+    }
     return view(await tx.newsletterTemplate.create({
       data: {
         content: content as unknown as Prisma.InputJsonValue,
         createdByUserId: scope.userId,
-        name: input.name,
+        name,
         organizationId: scope.organizationId,
         teamId: scope.teamId,
       },

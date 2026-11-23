@@ -24,7 +24,6 @@ import {
 } from '@nessie/schemas'
 import {
   NewsletterError,
-  listNewsletterPictures,
   readNewsletterCampaign,
   readNewsletterSettings,
   updateNewsletterCampaign,
@@ -37,6 +36,7 @@ import { emitWorkerAuditEvent } from '../execute/policy.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { assertNewsletterWriteDestination, resolveNewsletterPerson, stampNewsletterRead } from './newsletter-access.js'
 import { newsletterNeedsLine } from './newsletter-lines.js'
+import { newsletterPicturesText, readNewsletterPicturesForRun } from './newsletter-pictures.js'
 import { refuseNewsletter } from './newsletter-refusals.js'
 import { result } from './ticket-context.js'
 
@@ -169,8 +169,8 @@ export const runNewsletterBrandReadTool = async (
   z.object({}).strict().parse(input)
   const { scope } = await resolveNewsletterPerson(context)
   stampNewsletterRead(context, scope)
-  const [{ brand, picturesFolder }, pictures] = await Promise.all([
-    readNewsletterSettings(context.prisma, scope), listNewsletterPictures(context.prisma, scope),
+  const [{ brand }, pictures] = await Promise.all([
+    readNewsletterSettings(context.prisma, scope), readNewsletterPicturesForRun(context, scope),
   ])
   const own = Object.entries(brand.ownPictures)
   return result(NEWSLETTER_BRAND_READ_TOOL_ID, 'brand', [
@@ -179,9 +179,7 @@ export const runNewsletterBrandReadTool = async (
       : 'none'}.`,
     `Own pictures: ${own.length > 0 ? own.map(([place, id]) => `${place} ${id}`).join('; ') : 'none'}.`,
     '## Pictures to choose from',
-    !picturesFolder ? 'None: a person names the team\'s pictures folder in Clients › Newsletter › Settings.'
-      : pictures.length > 0 ? pictures.map((picture) => `- ${picture.id}: ${JSON.stringify(picture.name)}`).join('\n')
-        : 'The pictures folder has none yet.',
+    newsletterPicturesText(pictures),
   ].join('\n'))
 }
 
