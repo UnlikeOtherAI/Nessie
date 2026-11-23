@@ -65,15 +65,15 @@ export const readableMailboxForAgent = async (
 export const ensureReadableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer & { baseDomain: string },
   deps: MailboxAuthorityDeps & Pick<NonNullable<Parameters<typeof ensureAgentMailbox>[2]>, 'actorContext'> = {},
-): Promise<MailboxRecord | null> => {
+): Promise<{ mailbox: MailboxRecord; allocated: boolean } | null> => {
   const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
   if (!authority.canRead) return null
-  if (!await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })) {
-    await ensureAgentMailbox(prisma, { agentId: input.agentId, organizationId: input.organizationId,
-      teamId: input.teamId, baseDomain: input.baseDomain, createdByUserId: input.userId,
-      principalUserId: authority.principalUserId }, { actorContext: deps.actorContext })
-  }
-  return readableMailboxForAgent(prisma, input, deps)
+  const existing = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
+  const ensured = existing ? null : await ensureAgentMailbox(prisma, { agentId: input.agentId,
+    organizationId: input.organizationId, teamId: input.teamId, baseDomain: input.baseDomain,
+    createdByUserId: input.userId, principalUserId: authority.principalUserId }, { actorContext: deps.actorContext })
+  const mailbox = await readableMailboxForAgent(prisma, input, deps)
+  return mailbox ? { mailbox, allocated: Boolean(ensured?.allocated) } : null
 }
 export const manageableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},

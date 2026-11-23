@@ -37,6 +37,7 @@ const message = (overrides: Partial<EmailMessageRecord> = {}): EmailMessageRecor
   ccAddresses: [],
   classification: 'normal',
   folder: 'inbox',
+  holdReason: null,
   spamExpiresAt: null,
   deliveryState: 'sent',
   direction: 'inbound',
