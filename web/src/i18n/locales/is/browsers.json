@@ -18,5 +18,23 @@
     "<strong>Allt sem krefst innskráningar en hefur ekkert API.</strong> Fasteignagáttir, opinber þjónusta, bókhaldssíður og gamla stjórnborðið sem enginn vill snerta."
   ] },
   "supplierDemo": { "session": "Innskráning teymis", "steps": ["Opnaði pöntun miðvikudagsins", "Bætti við buffum, skelfiski og grænmeti", "Vistaði til samþykktar hjá Tom"], "chip": "Drög að pöntun tilbúin · bíður Toms" },
-  "connectors": { "title": "Þegar tenging er til staðar", "text": "Vafri er hægari en tenging og vefsvæði geta breyst undir honum. Þar sem kerfi býður upp á fullbúna tengingu — Google Workspace, Xero, HubSpot eða forrit í App Store — nota umboðsmenn hana og halda vafranum fyrir allt annað. Inni í þínum eigin hugbúnaði vinnur <employees>stafrænn starfsmaður</employees> á síðunni við hlið þess sem notar hana.", "see": "Sjáðu hann að störfum á <restaurant>veitingastað</restaurant>, í <escapeRoom>flóttaherbergi</escapeRoom>, á <architects>arkitektastofu</architects> eða í <shop>verslun</shop>.", "cta": "Biðja um boð" }
+  "connectors": { "title": "Þegar tenging er til staðar", "text": "Vafri er hægari en tenging og vefsvæði geta breyst undir honum. Þar sem kerfi býður upp á fullbúna tengingu — Google Workspace, Xero, HubSpot eða forrit í App Store — nota umboðsmenn hana og halda vafranum fyrir allt annað. Inni í þínum eigin hugbúnaði vinnur <employees>stafrænn starfsmaður</employees> á síðunni við hlið þess sem notar hana.", "see": "Sjáðu hann að störfum á <restaurant>veitingastað</restaurant>, í <escapeRoom>flóttaherbergi</escapeRoom>, á <architects>arkitektastofu</architects> eða í <shop>verslun</shop>.", "cta": "Biðja um boð" },
+  "reach": {
+    "label": "Hvaða vefsíðum hvor vafri nær til",
+    "cloud": {
+      "title": "Skýjavafri teymisins",
+      "text": "Umboðsmenn teymisins deila honum og hver hefur sína flipa."
+    },
+    "computer": {
+      "title": "Vafri á tölvunni þinni",
+      "text": "Í gegnum Nessie-forritið sem er sett upp þar."
+    },
+    "sites": {
+      "public": "Opinberar vefsíður",
+      "network": "Kerfi á þínu eigin neti",
+      "address": "Vefsíður sem treysta aðeins netfangi skrifstofunnar"
+    },
+    "yes": "Nær til",
+    "no": "Nær ekki til"
+  }
 }

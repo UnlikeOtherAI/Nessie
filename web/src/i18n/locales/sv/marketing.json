@@ -49,5 +49,25 @@
     "title": "Börja med ett konto",
     "text": "Logga in ett socialt konto i teamets webbläsare, ge en agent webbläsaråtkomst och be den om nästa veckas inlägg. Se hur ett <brewery>bryggeri</brewery>, en <restaurant>restaurang</restaurant> eller en <shop>butik</shop> använder det, eller hur <sales>försäljningen</sales> arbetar med samma kontakter.",
     "cta": "Begär en inbjudan"
+  },
+  "week": {
+    "title": "En marknadsföringsagent, en exempelvecka",
+    "posts": "Inlägg",
+    "drafted": "Utkast av agenten",
+    "approved": "Godkända av dig",
+    "published": "Publicerade",
+    "comments": "Kommentarer, dag för dag",
+    "answered": "Besvarade av agenten",
+    "brought": "Lämnade till dig",
+    "days": [
+      "Mån",
+      "Tis",
+      "Ons",
+      "Tors",
+      "Fre",
+      "Lör",
+      "Sön"
+    ],
+    "note": "Ett exempel, inte en mätning."
   }
 }

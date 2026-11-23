@@ -49,5 +49,25 @@
     "title": "Comença amb un compte",
     "text": "Inicia la sessió d’un compte de xarxa social al navegador de l’equip, dona accés al navegador a un agent i demana-li les publicacions de la setmana vinent. Mira com ho fa servir una <brewery>cerveseria</brewery>, un <restaurant>restaurant</restaurant> o una <shop>botiga</shop>, o com <sales>vendes</sales> treballa amb els mateixos contactes.",
     "cta": "Sol·licita una invitació"
+  },
+  "week": {
+    "title": "Un agent de màrqueting, una setmana d’exemple",
+    "posts": "Publicacions",
+    "drafted": "Esborranys de l’agent",
+    "approved": "Aprovades per tu",
+    "published": "Publicades",
+    "comments": "Comentaris, dia a dia",
+    "answered": "Respostes de l’agent",
+    "brought": "Passades a tu",
+    "days": [
+      "dl.",
+      "dt.",
+      "dc.",
+      "dj.",
+      "dv.",
+      "ds.",
+      "dg."
+    ],
+    "note": "Un exemple, no una mesura."
   }
 }

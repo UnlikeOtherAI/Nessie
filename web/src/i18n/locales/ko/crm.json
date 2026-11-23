@@ -66,5 +66,24 @@
   "close": {
     "see": "<restaurant>레스토랑</restaurant>, <shop>매장</shop>, <hotel>호텔</hotel>, <escapeRoom>방 탈출 카페</escapeRoom>에서 이것이 어떻게 진행되는지 보거나, 같은 채널에서 <sales>영업 부서</sales>가 어떻게 운영되는지 읽어 보세요.",
     "cta": "초대 요청하기"
+  },
+  "channels": {
+    "web": "웹사이트 채팅",
+    "email": "이메일",
+    "text": "문자 메시지",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "모든 채널이 기록하는 하나의 고객 기록",
+    "stage": "고객",
+    "history": "모든 대화를 한곳에",
+    "items": {
+      "web": "배송 시간을 문의함",
+      "email": "제안서를 받음",
+      "instagram": "스토리에 답장함",
+      "text": "미팅을 확정함"
+    }
   }
 }

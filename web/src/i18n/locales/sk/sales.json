@@ -57,5 +57,15 @@
     "title": "Pozrite si to vo svojom odbore",
     "text": "Stránka <brewery>pivovarov</brewery> nasleduje stratégiu najprv cez text naprieč každou pivnicou v krajine; stránky <architects>architektonických ateliérov</architects> a <builders>staviteľov</builders> sledujú obce a tendre; stránka <recruiters>náboru</recruiters> zháňa kandidátov cez noc. Tie isté mechanizmy bežia na <crm>CRM, telefónnych číslach a zdieľaných schránkach</crm>.",
     "cta": "Požiadať o pozvánku"
+  },
+  "day": {
+    "title": "Deň obchodníka",
+    "before": "Bez agentov",
+    "after": "S agentmi",
+    "legwork": "Prípravná práca: zoznamy, prvé správy, nadväzovanie, výskum",
+    "approve": "Schvaľovanie toho, čo agenti posielajú",
+    "talk": "Rozhovory so záujemcami",
+    "hours": "{{count}} h",
+    "note": "Ilustrácia osemhodinového dňa, nie meranie."
   }
 }

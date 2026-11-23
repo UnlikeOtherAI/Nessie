@@ -49,5 +49,25 @@
     "title": "Empieza con una cuenta",
     "text": "Inicia sesión con una cuenta social en el navegador del equipo, da acceso al navegador a un agente y pídele las publicaciones de la semana que viene. Mira cómo lo usa una <brewery>cervecería</brewery>, un <restaurant>restaurante</restaurant> o una <shop>tienda</shop>, o cómo <sales>ventas</sales> trabaja con los mismos contactos.",
     "cta": "Solicita una invitación"
+  },
+  "week": {
+    "title": "Un agente de marketing, una semana de ejemplo",
+    "posts": "Publicaciones",
+    "drafted": "Redactadas por el agente",
+    "approved": "Aprobadas por ti",
+    "published": "Publicadas",
+    "comments": "Comentarios, día a día",
+    "answered": "Respondidos por el agente",
+    "brought": "Pasados a ti",
+    "days": [
+      "Lun",
+      "Mar",
+      "Mié",
+      "Jue",
+      "Vie",
+      "Sáb",
+      "Dom"
+    ],
+    "note": "Un ejemplo, no una medición."
   }
 }

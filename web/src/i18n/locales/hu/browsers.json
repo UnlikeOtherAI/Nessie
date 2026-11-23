@@ -52,5 +52,23 @@
     "text": "A böngésző lassabb a csatlakozónál, és a webhelyek is változhatnak. Ha egy rendszerhez van megfelelő kapcsolat — például Google Workspace, Xero, HubSpot vagy az App Store bármely alkalmazása —, az ügynökök azt használják, a böngészőt pedig meghagyják minden másra. Az Ön szoftverén belül egy <employees>digitális munkatárs</employees> az oldalon, a mellette dolgozó emberrel együtt végzi a munkát.",
     "see": "Nézze meg működés közben egy <restaurant>étteremben</restaurant>, egy <escapeRoom>szabadulószobában</escapeRoom>, egy <architects>építészirodában</architects> vagy egy <shop>üzletben</shop>.",
     "cta": "Meghívó kérése"
+  },
+  "reach": {
+    "label": "Mely weboldalakat éri el az egyes böngészők",
+    "cloud": {
+      "title": "A csapat felhőböngészője",
+      "text": "Az ügynökök közösen használják, mindegyiknek saját lapjai vannak."
+    },
+    "computer": {
+      "title": "Böngésző az Ön számítógépén",
+      "text": "Az oda telepített Nessie alkalmazáson keresztül."
+    },
+    "sites": {
+      "public": "Nyilvános weboldalak",
+      "network": "Az Ön saját hálózatán lévő rendszerek",
+      "address": "Weboldalak, amelyek csak az irodája címében bíznak"
+    },
+    "yes": "Eléri",
+    "no": "Nem éri el"
   }
 }

@@ -66,5 +66,24 @@
   "close": {
     "see": "Sjáðu hvernig þetta gengur fyrir <restaurant>veitingastað</restaurant>, <shop>verslun</shop>, <hotel>hótel</hotel> eða <escapeRoom>flóttaherbergi</escapeRoom>, eða lestu hvernig <sales>söludeildin</sales> starfar á sömu rásum.",
     "cta": "Biðja um boð"
+  },
+  "channels": {
+    "web": "Vefspjall",
+    "email": "Tölvupóstur",
+    "text": "Textaskilaboð",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Ein viðskiptavinaskrá sem allar rásir skrifa í",
+    "stage": "Viðskiptavinur",
+    "history": "Öll samtöl á einum stað",
+    "items": {
+      "web": "Spurði um afhendingartíma",
+      "email": "Fékk tilboðið",
+      "instagram": "Svaraði sögu",
+      "text": "Staðfesti fundinn"
+    }
   }
 }

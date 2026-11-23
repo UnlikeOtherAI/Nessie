@@ -48,5 +48,16 @@
     ],
     "see": "Nézze meg működés közben egy <restaurant>étteremben</restaurant>, egy <shop>üzletben</shop> vagy egy <hotel>szállodában</hotel>, vagy olvasson a <crm>CRM-ről és ügyfélcsatornákról</crm>, amelyekre az ügyfélszolgálat épül.",
     "cta": "Meghívó kérése"
+  },
+  "flow": {
+    "label": "Hogyan kap választ az ügyfél kérdése",
+    "channels": "Ahol az ügyfelek írnak",
+    "inbox": "Egy postafiók",
+    "inboxText": "Minden beszélgetés a Clients-ben landol.",
+    "agent": "Az ügynök",
+    "agentText": "Az Ön által kiválasztott mappákban keres.",
+    "answer": "Az Ön dokumentumaiból válaszol",
+    "handover": "Vagy átadja egy embernek",
+    "handoverText": "Ha a dokumentumokban nincs meg a válasz."
   }
 }

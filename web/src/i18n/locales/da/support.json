@@ -48,5 +48,16 @@
     ],
     "see": "Se den i arbejde i en <restaurant>restaurant</restaurant>, en <shop>butik</shop> eller et <hotel>hotel</hotel>, eller læs om <crm>CRM og de kundekanaler</crm>, som support bygger på.",
     "cta": "Anmod om en invitation"
+  },
+  "flow": {
+    "label": "Sådan bliver en kundes spørgsmål besvaret",
+    "channels": "Hvor kunderne skriver",
+    "inbox": "Én indbakke",
+    "inboxText": "Alle samtaler lander i Clients.",
+    "agent": "Agenten",
+    "agentText": "Søger i de mapper, du har valgt.",
+    "answer": "Svarer ud fra dine dokumenter",
+    "handover": "Eller giver den videre til en person",
+    "handoverText": "Når dokumenterne ikke har svaret."
   }
 }

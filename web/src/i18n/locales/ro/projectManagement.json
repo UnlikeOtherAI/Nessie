@@ -54,5 +54,17 @@
       "alt": "Vederea Listă: fiecare tichet pe o linie, tichetele epicurilor Allergen labels și Menu photography indentate sub ele, fiecare cu coloana, persoana desemnată și termenul.",
       "caption": "Epicurile țin laolaltă bucăți mai mari de muncă."
     }
+  },
+  "holders": {
+    "title": "Cine ține tichetele de pe un panou",
+    "people": "Oameni",
+    "agents": "Agenți",
+    "columns": [
+      "De făcut",
+      "În lucru",
+      "Revizuire",
+      "Gata"
+    ],
+    "note": "Un panou-exemplu, nu o măsurătoare. Tichetul unui agent așteaptă în Revizuire până îl verifică o persoană."
   }
 }

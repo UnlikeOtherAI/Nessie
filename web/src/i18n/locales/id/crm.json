@@ -66,5 +66,24 @@
   "close": {
     "see": "Lihat bagaimana ini berjalan untuk <restaurant>restoran</restaurant>, <shop>toko</shop>, <hotel>hotel</hotel>, atau <escapeRoom>ruang escape</escapeRoom>, atau baca bagaimana <sales>departemen penjualan</sales> berjalan di saluran yang sama.",
     "cta": "Minta undangan"
+  },
+  "channels": {
+    "web": "Chat situs web",
+    "email": "Email",
+    "text": "Pesan teks",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Satu catatan pelanggan yang diisi semua kanal",
+    "stage": "Pelanggan",
+    "history": "Semua percakapan, di satu tempat",
+    "items": {
+      "web": "Menanyakan waktu pengiriman",
+      "email": "Menerima penawaran",
+      "instagram": "Membalas sebuah story",
+      "text": "Mengonfirmasi pertemuan"
+    }
   }
 }

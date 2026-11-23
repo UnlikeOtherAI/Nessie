@@ -48,5 +48,16 @@
     ],
     "see": "Katso sen työtä <restaurant>ravintolassa</restaurant>, <shop>kaupassa</shop> tai <hotel>hotellissa</hotel>, tai lue <crm>CRM:stä ja asiakaskanavista</crm>, joihin tuki perustuu.",
     "cta": "Pyydä kutsu"
+  },
+  "flow": {
+    "label": "Miten asiakkaan kysymykseen vastataan",
+    "channels": "Missä asiakkaat kirjoittavat",
+    "inbox": "Yksi postilaatikko",
+    "inboxText": "Jokainen keskustelu päätyy kohtaan Clients.",
+    "agent": "Agentti",
+    "agentText": "Hakee valitsemistasi kansioista.",
+    "answer": "Vastaa dokumenteistasi",
+    "handover": "Tai antaa asian ihmiselle",
+    "handoverText": "Kun dokumenteista ei löydy vastausta."
   }
 }

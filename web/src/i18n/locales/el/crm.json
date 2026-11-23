@@ -66,5 +66,24 @@
   "close": {
     "see": "Δείτε πώς εξελίσσεται αυτό για ένα <restaurant>εστιατόριο</restaurant>, ένα <shop>κατάστημα</shop>, ένα <hotel>ξενοδοχείο</hotel> ή ένα <escapeRoom>escape room</escapeRoom>, ή διαβάστε πώς λειτουργεί το <sales>τμήμα πωλήσεων</sales> στα ίδια κανάλια.",
     "cta": "Ζητήστε πρόσκληση"
+  },
+  "channels": {
+    "web": "Συνομιλία ιστότοπου",
+    "email": "Email",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Μία καρτέλα πελάτη στην οποία γράφει κάθε κανάλι",
+    "stage": "Πελάτης",
+    "history": "Όλες οι συνομιλίες, σε ένα μέρος",
+    "items": {
+      "web": "Ρώτησε για χρόνους παράδοσης",
+      "email": "Έλαβε την προσφορά",
+      "instagram": "Απάντησε σε ένα story",
+      "text": "Επιβεβαίωσε τη συνάντηση"
+    }
   }
 }

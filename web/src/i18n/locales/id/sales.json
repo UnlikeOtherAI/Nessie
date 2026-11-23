@@ -53,5 +53,15 @@
     "title": "Lihat dalam bidang Anda",
     "text": "Halaman <brewery>kedai bir</brewery> mengikuti strategi pesan teks terlebih dahulu di setiap kedai di negara ini; halaman <architects>studio arsitektur</architects> dan <builders>kontraktor bangunan</builders> memantau dewan dan tender; halaman <recruiters>perekrutan</recruiters> mencari sumber semalaman. Mekanisme yang sama berjalan di <crm>CRM, nomor telepon, dan kotak surat bersama</crm>.",
     "cta": "Minta undangan"
+  },
+  "day": {
+    "title": "Satu hari tenaga penjualan",
+    "before": "Tanpa agen",
+    "after": "Dengan agen",
+    "legwork": "Pekerjaan rutin: daftar, pesan pertama, tindak lanjut, riset",
+    "approve": "Menyetujui apa yang dikirim agen",
+    "talk": "Percakapan dengan calon pembeli yang tertarik",
+    "hours": "{{count}} jam",
+    "note": "Ilustrasi hari kerja delapan jam, bukan hasil pengukuran."
   }
 }

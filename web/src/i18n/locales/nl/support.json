@@ -48,5 +48,16 @@
     ],
     "see": "Zie hem aan het werk in een <restaurant>restaurant</restaurant>, een <shop>winkel</shop> of een <hotel>hotel</hotel>, of lees over het <crm>CRM en de klantkanalen</crm> waarop klantenservice is gebouwd.",
     "cta": "Vraag een uitnodiging aan"
+  },
+  "flow": {
+    "label": "Hoe de vraag van een klant wordt beantwoord",
+    "channels": "Waar klanten schrijven",
+    "inbox": "Eén inbox",
+    "inboxText": "Elk gesprek komt binnen in Clients.",
+    "agent": "De agent",
+    "agentText": "Doorzoekt de mappen die jij hebt gekozen.",
+    "answer": "Antwoordt uit je documenten",
+    "handover": "Of geeft het aan een persoon",
+    "handoverText": "Als het antwoord niet in de documenten staat."
   }
 }

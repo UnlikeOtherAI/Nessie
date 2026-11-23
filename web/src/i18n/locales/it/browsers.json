@@ -52,5 +52,23 @@
     "text": "Un browser è più lento di un’integrazione e il sito può cambiare. Se un sistema offre una connessione dedicata — Google Workspace, Xero, HubSpot o qualsiasi app dell’App Store — gli agenti usano quella e riservano il browser a tutto il resto. Nel tuo software, un <employees>dipendente digitale</employees> lavora sulla pagina accanto alla persona che la sta usando.",
     "see": "Scopri come funziona in un <restaurant>ristorante</restaurant>, una <escapeRoom>escape room</escapeRoom>, uno <architects>studio di architettura</architects> o un <shop>negozio</shop>.",
     "cta": "Richiedi un invito"
+  },
+  "reach": {
+    "label": "Quali siti raggiunge ciascun browser",
+    "cloud": {
+      "title": "Il browser nel cloud del team",
+      "text": "Condiviso dagli agenti del team, ognuno con le sue schede."
+    },
+    "computer": {
+      "title": "Un browser sul tuo computer",
+      "text": "Tramite l’app Nessie installata lì."
+    },
+    "sites": {
+      "public": "Siti web pubblici",
+      "network": "Sistemi sulla tua rete",
+      "address": "Siti che si fidano solo dell’indirizzo del tuo ufficio"
+    },
+    "yes": "Raggiunge",
+    "no": "Non raggiunge"
   }
 }

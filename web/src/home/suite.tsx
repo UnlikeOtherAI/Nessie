@@ -5,9 +5,10 @@ import { useSuiteCopy } from './content'
 
 /**
  * The five areas, straight under the hero: what Nessie does for sales,
- * development, marketing, communication and support. Each card says what the
- * area gets a business, opens the page the area leads with and names the
- * pages behind it. The header's Solutions menu draws the same list.
+ * development, marketing, communication and support. Each card is painted in
+ * its area's colour and opens with a scene of the area at work, says what the
+ * area gets a business, opens the page the area leads with and names the pages
+ * behind it. The header's Solutions menu draws the same list.
  */
 export function Suite() {
   const suiteBand = useSuiteCopy()
@@ -19,8 +20,17 @@ export function Suite() {
         <p className="n-lede">{suiteBand.text}</p>
         <div className="n-areas-grid">
           {suiteBand.cards.map((card) => (
-            <article className="n-area-card" key={card.key}>
-              <span className="n-assistant-icon"><FontAwesomeIcon icon={card.icon} /></span>
+            <article className="n-area-card" data-area={card.key} key={card.key}>
+              {/* Decorative: the card's own words say what the area is. */}
+              <img
+                alt=""
+                className="n-area-art"
+                decoding="async"
+                height={card.art.height}
+                loading="lazy"
+                src={card.art.src}
+                width={card.art.width}
+              />
               <h3>{card.label}</h3>
               <strong>{card.title}</strong>
               <p>{card.text}</p>

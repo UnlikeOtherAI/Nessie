@@ -48,5 +48,16 @@
     ],
     "see": "<restaurant>飲食店</restaurant>、<shop>店舗</shop>、<hotel>ホテル</hotel>での活用例や、その土台となる<crm>CRMと顧客チャンネル</crm>もご覧ください。",
     "cta": "招待をリクエストする"
+  },
+  "flow": {
+    "label": "お客様の質問に答えるまでの流れ",
+    "channels": "お客様が書き込む場所",
+    "inbox": "1つの受信箱",
+    "inboxText": "すべての会話がClientsに届きます。",
+    "agent": "エージェント",
+    "agentText": "選んだフォルダーを検索します。",
+    "answer": "ドキュメントをもとに回答",
+    "handover": "または担当者に引き継ぎ",
+    "handoverText": "ドキュメントに答えがないとき。"
   }
 }

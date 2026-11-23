@@ -52,5 +52,23 @@
     "text": "A browser is slower than a connector, and a website can change under it. Where a system offers a proper connection — Google Workspace, Xero, HubSpot, or any app in the App Store — agents use that instead, and keep the browser for everything else. Inside your own software, a <employees>digital employee</employees> works on the page beside the person using it.",
     "see": "See it at work in a <restaurant>restaurant</restaurant>, an <escapeRoom>escape room</escapeRoom>, an <architects>architecture studio</architects> or a <shop>shop</shop>.",
     "cta": "Request an invitation"
+  },
+  "reach": {
+    "label": "Which websites each browser reaches",
+    "cloud": {
+      "title": "The team’s cloud browser",
+      "text": "Shared by the team’s agents, each with its own tabs."
+    },
+    "computer": {
+      "title": "A browser on your computer",
+      "text": "Through the Nessie app installed there."
+    },
+    "sites": {
+      "public": "Public websites",
+      "network": "Systems on your own network",
+      "address": "Websites that only trust your office’s address"
+    },
+    "yes": "Reaches",
+    "no": "Does not reach"
   }
 }

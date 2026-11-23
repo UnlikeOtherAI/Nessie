@@ -66,5 +66,24 @@
   "close": {
     "see": "Se, hvordan det spiller ud for en <restaurant>restaurant</restaurant>, en <shop>butik</shop>, et <hotel>hotel</hotel> eller et <escapeRoom>escape room</escapeRoom>, eller læs, hvordan <sales>salgsafdelingen</sales> kører på de samme kanaler.",
     "cta": "Anmod om en invitation"
+  },
+  "channels": {
+    "web": "Chat på hjemmesiden",
+    "email": "E-mail",
+    "text": "Sms'er",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Én kundepost, som alle kanaler skriver til",
+    "stage": "Kunde",
+    "history": "Alle samtaler samlet ét sted",
+    "items": {
+      "web": "Spurgte om leveringstider",
+      "email": "Fik tilbuddet",
+      "instagram": "Svarede på en story",
+      "text": "Bekræftede mødet"
+    }
   }
 }

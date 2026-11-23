@@ -55,5 +55,30 @@
     "title": "Commencez par une tâche",
     "text": "Choisissez une tâche que votre équipe répète chaque semaine et confiez-la à un agent. Le <agents>guide des agents</agents>, le guide <conversations>travailler avec un agent</conversations> et le guide <automations>déclencheurs et automatisations</automations> vous accompagnent à chaque étape.",
     "cta": "Demander une invitation"
+  },
+  "reach": {
+    "label": "Ce qu’un agent peut atteindre",
+    "default": {
+      "title": "Par défaut",
+      "text": "Les outils de Nessie, comme la recherche web, les documents et les tickets."
+    },
+    "switches": "Après chaque interrupteur",
+    "apps": {
+      "title": "Applications",
+      "text": "Les applications connectées par votre équipe."
+    },
+    "browser": {
+      "title": "Navigateur dans le cloud",
+      "text": "Sites web dans le navigateur de l’équipe, connectés par une personne."
+    },
+    "computers": {
+      "title": "Ordinateurs",
+      "text": "Les ordinateurs sur lesquels il peut travailler."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Une adresse e-mail à lui."
+    },
+    "note": "Chaque interrupteur est enregistré dès que vous l’actionnez. Un propriétaire ou administrateur de l’organisation active le navigateur dans le cloud."
   }
 }

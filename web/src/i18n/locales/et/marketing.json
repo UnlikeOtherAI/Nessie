@@ -49,5 +49,25 @@
     "title": "Alusta ühest kontost",
     "text": "Logi üks sotsiaalmeedia konto meeskonna brauserisse sisse, anna ühele agendile brauseri ligipääs ja palu tal koostada järgmise nädala postitused. Vaata, kuidas kasutab seda <brewery>pruulikoda</brewery>, <restaurant>restoran</restaurant> või <shop>pood</shop>, või kuidas <sales>müük</sales> töötab samade kontaktidega.",
     "cta": "Taotle kutset"
+  },
+  "week": {
+    "title": "Üks turundusagent, üks näidisnädal",
+    "posts": "Postitused",
+    "drafted": "Agendi kavandatud",
+    "approved": "Sinu kinnitatud",
+    "published": "Avaldatud",
+    "comments": "Kommentaarid päev päevalt",
+    "answered": "Agendi vastatud",
+    "brought": "Sulle edastatud",
+    "days": [
+      "E",
+      "T",
+      "K",
+      "N",
+      "R",
+      "L",
+      "P"
+    ],
+    "note": "Näide, mitte mõõtmine."
   }
 }

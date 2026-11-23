@@ -66,5 +66,24 @@
   "close": {
     "see": "Shihni si shkon kjo për një <restaurant>restorant</restaurant>, një <shop>dyqan</shop>, një <hotel>hotel</hotel> ose një <escapeRoom>dhomë arratisjeje</escapeRoom>, ose lexoni si funksionon <sales>departamenti i shitjeve</sales> në të njëjtat kanale.",
     "cta": "Kërkoni një ftesë"
+  },
+  "channels": {
+    "web": "Biseda në faqe",
+    "email": "Emaili",
+    "text": "Mesazhet tekst",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Një regjistrim klienti ku shkruan çdo kanal",
+    "stage": "Klient",
+    "history": "Çdo bisedë, në një vend",
+    "items": {
+      "web": "Pyetje për afatet e dorëzimit",
+      "email": "Oferta e marrë",
+      "instagram": "Përgjigje ndaj një storie",
+      "text": "Takimi i konfirmuar"
+    }
   }
 }

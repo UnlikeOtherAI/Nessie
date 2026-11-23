@@ -52,5 +52,23 @@
     "text": "Przeglądarka jest wolniejsza niż konektor, a strona może zmienić się pod spodem. Tam, gdzie system oferuje właściwe połączenie — Google Workspace, Xero, HubSpot lub dowolną aplikację z App Store — agenci używają go, a przeglądarki zostawiają na wszystko inne. W twoim własnym oprogramowaniu <employees>cyfrowy pracownik</employees> pracuje na stronie obok osoby, która z niego korzysta.",
     "see": "Zobacz go w działaniu w <restaurant>restauracji</restaurant>, <escapeRoom>escape roomie</escapeRoom>, <architects>pracowni architektonicznej</architects> lub <shop>sklepie</shop>.",
     "cta": "Poproś o zaproszenie"
+  },
+  "reach": {
+    "label": "Do jakich stron dociera każda przeglądarka",
+    "cloud": {
+      "title": "Przeglądarka zespołu w chmurze",
+      "text": "Współdzielona przez agentów zespołu, każdy z własnymi kartami."
+    },
+    "computer": {
+      "title": "Przeglądarka na twoim komputerze",
+      "text": "Przez aplikację Nessie zainstalowaną na nim."
+    },
+    "sites": {
+      "public": "Strony publiczne",
+      "network": "Systemy w twojej własnej sieci",
+      "address": "Strony, które ufają tylko adresowi twojego biura"
+    },
+    "yes": "Dociera",
+    "no": "Nie dociera"
   }
 }

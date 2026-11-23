@@ -55,5 +55,30 @@
     "title": "Comece com um trabalho",
     "text": "Escolha uma tarefa que a sua equipa repete todas as semanas e entregue-a a um agente. O <agents>guia de agentes</agents>, <conversations>trabalhar com um agente</conversations> e <automations>gatilhos e automatizações</automations> mostram cada passo.",
     "cta": "Pedir um convite"
+  },
+  "reach": {
+    "label": "O que um agente pode alcançar",
+    "default": {
+      "title": "Por predefinição",
+      "text": "As ferramentas do próprio Nessie, como pesquisa na web, documentos e tickets."
+    },
+    "switches": "Após cada interruptor",
+    "apps": {
+      "title": "Apps",
+      "text": "As apps que a sua equipa ligou."
+    },
+    "browser": {
+      "title": "Navegador na cloud",
+      "text": "Sites no navegador da equipa, com sessão iniciada por uma pessoa."
+    },
+    "computers": {
+      "title": "Computadores",
+      "text": "Os computadores em que pode trabalhar."
+    },
+    "email": {
+      "title": "Email",
+      "text": "Um endereço de email próprio."
+    },
+    "note": "Cada interruptor guarda-se ao premi-lo. O navegador na cloud é ativado por um proprietário ou administrador da organização."
   }
 }

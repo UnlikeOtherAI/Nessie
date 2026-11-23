@@ -11,5 +11,17 @@
     "board": { "alt": "Verkefnaspjald með fjórum dálkum. Spjöld sýna tegund, merki, fjárhagsáætlun og ábyrga manneskju eða umboðsmann, til dæmis Rithöfundinn og Birgjaleitarann. Verkhlutar flokka verkbeiðnir sínar í hverjum dálki.", "caption": "Fólk og umboðsmenn á sama spjaldi." },
     "ticket": { "alt": "Verkbeiðni sem er úthlutað á Rithöfundar-umboðsmanninn: lýsing hennar, meðfylgjandi PDF og samtal þar sem umboðsmaðurinn spyr tveggja spurninga og manneskja svarar.", "caption": "Umboðsmaðurinn spyr í athugasemdum þegar eitthvað er óljóst." },
     "list": { "alt": "Listayfirlitið: allar verkbeiðnir á einni línu, verkbeiðnir verkhlutanna Ofnæmismerkingar og Matarmyndir inndregnar undir þá, hver með dálk, ábyrgðaraðila og skilafrest.", "caption": "Verkhlutar halda stærri verkefnum saman." }
+  },
+  "holders": {
+    "title": "Hver heldur á verkmiðunum á einu borði",
+    "people": "Fólk",
+    "agents": "Umboðsmenn",
+    "columns": [
+      "Á að gera",
+      "Í vinnslu",
+      "Yfirferð",
+      "Lokið"
+    ],
+    "note": "Dæmi um borð, ekki mæling. Verkmiði umboðsmanns bíður í Yfirferð þar til manneskja fer yfir hann."
   }
 }

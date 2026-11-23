@@ -120,24 +120,79 @@
   margin-top: 48px;
 }
 
+/* Each area has its own colour from the site's palette: a light tint for the
+   card, a stronger one behind its picture and a dark shade for its name and
+   its lead link, dark enough to read on the tint. */
 .n-area-card {
+  --n-area-tint: var(--n-foam);
+  --n-area-line: #d3e1fb;
+  --n-area-art: #bfd5fd;
+  --n-area-accent: var(--n-sea);
   display: flex;
   grid-column: span 2;
   flex-direction: column;
   gap: 10px;
+  overflow: hidden;
   padding: 24px;
-  border: 1px solid var(--n-line);
+  border: 1px solid var(--n-area-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--n-area-tint);
+}
+
+.n-area-card[data-area="sales"] {
+  --n-area-tint: #fff7dc;
+  --n-area-line: #f3e2a6;
+  --n-area-art: #fee5a1;
+  --n-area-accent: #8a5a00;
+}
+
+.n-area-card[data-area="development"] {
+  --n-area-tint: #eef4ff;
+  --n-area-line: #d3e1fb;
+  --n-area-art: #bfd5fd;
+  --n-area-accent: #0052d1;
+}
+
+.n-area-card[data-area="marketing"] {
+  --n-area-tint: #fff0f6;
+  --n-area-line: #f9d3e3;
+  --n-area-art: #fecce1;
+  --n-area-accent: #c0246d;
+}
+
+.n-area-card[data-area="communication"] {
+  --n-area-tint: #e9fbf4;
+  --n-area-line: #bfeedb;
+  --n-area-art: #b7f4e1;
+  --n-area-accent: #0a7a57;
+}
+
+.n-area-card[data-area="support"] {
+  --n-area-tint: #f4f1ff;
+  --n-area-line: #ddd5fb;
+  --n-area-art: #d9cefd;
+  --n-area-accent: #6d28d9;
 }
 
 .n-area-card:nth-child(-n + 2) {
   grid-column: span 3;
 }
 
+/* Each card opens with its scene, edge to edge, at 16:9 on every screen: on a
+   phone it is the full width of the card, not a thumbnail. */
+.n-area-art {
+  display: block;
+  width: calc(100% + 48px);
+  max-width: none;
+  height: auto;
+  margin: -24px -24px 6px;
+  background: var(--n-area-art);
+  aspect-ratio: 16 / 9;
+}
+
 .n-area-card h3 {
   margin: 6px 0 0;
-  color: var(--n-sea);
+  color: var(--n-area-accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -177,14 +232,14 @@
 
 .n-area-links a:hover,
 .n-area-links a:focus-visible {
-  color: var(--n-sea);
+  color: var(--n-area-accent);
 }
 
 .n-area-links .n-area-lead {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  color: var(--n-sea);
+  color: var(--n-area-accent);
   font-size: 15px;
   font-weight: 700;
 }

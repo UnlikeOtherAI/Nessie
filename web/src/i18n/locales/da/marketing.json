@@ -49,5 +49,25 @@
     "title": "Start med én konto",
     "text": "Log én konto på sociale medier ind i teamets browser, giv én agent adgang til browseren, og bed den om næste uges opslag. Se, hvordan et <brewery>bryggeri</brewery>, en <restaurant>restaurant</restaurant> eller en <shop>butik</shop> bruger den, eller hvordan <sales>salg</sales> kører på de samme kontakter.",
     "cta": "Anmod om en invitation"
+  },
+  "week": {
+    "title": "Én marketingagent, én eksempeluge",
+    "posts": "Opslag",
+    "drafted": "Skrevet af agenten",
+    "approved": "Godkendt af dig",
+    "published": "Udgivet",
+    "comments": "Kommentarer, dag for dag",
+    "answered": "Besvaret af agenten",
+    "brought": "Givet videre til dig",
+    "days": [
+      "Man",
+      "Tir",
+      "Ons",
+      "Tor",
+      "Fre",
+      "Lør",
+      "Søn"
+    ],
+    "note": "Et eksempel, ikke en måling."
   }
 }

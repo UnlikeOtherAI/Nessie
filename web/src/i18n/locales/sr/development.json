@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Sesija kodiranja u odeljku Dev u Nessie-ju: Claude Code na build Mac-u traži da pokrene testove projekta, uz dugmad za odobrenje ili odbijanje.",
     "caption": "Claude Code pita pre nego što pokrene komandu. Vlasnik odgovara iz Dev-a."
+  },
+  "flow": {
+    "label": "Od plana do pregledanog koda",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vi opisujete posao."
+      },
+      {
+        "title": "Zadaci",
+        "text": "CTO ih piše na tabli."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ili Codex radi na vašem računaru."
+      },
+      {
+        "title": "Odobrenje",
+        "text": "Na njegova pitanja odgovarate u Dev."
+      },
+      {
+        "title": "Pregled",
+        "text": "Vi proveravate rezultat."
+      }
+    ]
   }
 }

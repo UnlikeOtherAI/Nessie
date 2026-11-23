@@ -49,5 +49,25 @@
     "title": "Tosaigh le cuntas amháin",
     "text": "Sínigh cuntas sóisialta amháin isteach i mbrabhsálaí na foirne, tabhair rochtain brabhsálaí do ghníomhaire amháin, agus iarr air postálacha na seachtaine seo chugainn. Féach conas a úsáideann <brewery>grúdlann</brewery>, <restaurant>bialann</restaurant> nó <shop>siopa</shop> é, nó conas a oibríonn <sales>díolacháin</sales> ar na teagmhálaithe céanna.",
     "cta": "Iarr cuireadh"
+  },
+  "week": {
+    "title": "Gníomhaire margaíochta amháin, seachtain shamplach amháin",
+    "posts": "Poist",
+    "drafted": "Dréachtaithe ag an ngníomhaire",
+    "approved": "Ceadaithe agat",
+    "published": "Foilsithe",
+    "comments": "Nótaí tráchta, lá i ndiaidh lae",
+    "answered": "Freagartha ag an ngníomhaire",
+    "brought": "Tugtha chugat",
+    "days": [
+      "Luan",
+      "Máirt",
+      "Céad",
+      "Déar",
+      "Aoine",
+      "Sath",
+      "Domh"
+    ],
+    "note": "Sampla, ní tomhas."
   }
 }

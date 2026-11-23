@@ -49,5 +49,25 @@
     "title": "Start med én konto",
     "text": "Logg én sosial konto inn i teamets nettleser, gi én agent tilgang til nettleseren og be den om neste ukes innlegg. Se hvordan et <brewery>bryggeri</brewery>, en <restaurant>restaurant</restaurant> eller en <shop>butikk</shop> bruker det, eller hvordan <sales>salg</sales> jobber med de samme kontaktene.",
     "cta": "Be om en invitasjon"
+  },
+  "week": {
+    "title": "Én markedsføringsagent, én eksempeluke",
+    "posts": "Innlegg",
+    "drafted": "Skrevet av agenten",
+    "approved": "Godkjent av deg",
+    "published": "Publisert",
+    "comments": "Kommentarer, dag for dag",
+    "answered": "Besvart av agenten",
+    "brought": "Lagt fram for deg",
+    "days": [
+      "Man",
+      "Tir",
+      "Ons",
+      "Tor",
+      "Fre",
+      "Lør",
+      "Søn"
+    ],
+    "note": "Et eksempel, ikke en måling."
   }
 }

@@ -66,5 +66,24 @@
   "close": {
     "see": "See how this plays out for a <restaurant>restaurant</restaurant>, a <shop>shop</shop>, a <hotel>hotel</hotel> or an <escapeRoom>escape room</escapeRoom>, or read how the <sales>sales department</sales> runs on the same channels.",
     "cta": "Request an invitation"
+  },
+  "channels": {
+    "web": "Website chat",
+    "email": "Email",
+    "text": "Text messages",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "One customer record that every channel writes to",
+    "stage": "Customer",
+    "history": "Every conversation, in one place",
+    "items": {
+      "web": "Asked about delivery times",
+      "email": "Received the offer",
+      "instagram": "Replied to a story",
+      "text": "Confirmed the meeting"
+    }
   }
 }

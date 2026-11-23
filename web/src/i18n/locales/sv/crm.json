@@ -66,5 +66,24 @@
   "close": {
     "see": "Se hur det här går till för en <restaurant>restaurang</restaurant>, en <shop>butik</shop>, ett <hotel>hotell</hotel> eller ett <escapeRoom>escape room</escapeRoom>, eller läs hur <sales>säljavdelningen</sales> fungerar på samma kanaler.",
     "cta": "Begär en inbjudan"
+  },
+  "channels": {
+    "web": "Webbchatt",
+    "email": "E-post",
+    "text": "Sms",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Ett kundkort som alla kanaler skriver till",
+    "stage": "Kund",
+    "history": "Alla konversationer på ett ställe",
+    "items": {
+      "web": "Frågade om leveranstider",
+      "email": "Fick offerten",
+      "instagram": "Svarade på en story",
+      "text": "Bekräftade mötet"
+    }
   }
 }

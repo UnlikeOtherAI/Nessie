@@ -52,5 +52,23 @@
     "text": "Browser huwa itqal minn connector, u websajt jista’ jinbidel taħtu. Fejn sistema toffri konnessjoni xierqa — Google Workspace, Xero, HubSpot, jew kwalunkwe app fl-App Store — l-aġenti jużaw dik, u jżommu l-browser għall-bqija kollu. Fi ħdan is-software tiegħek stess, <employees>impjegat diġitali</employees> jaħdem fuq il-paġna ħdejn il-persuna li qed tużaha.",
     "see": "Araha taħdem f’<restaurant>restorant</restaurant>, f’<escapeRoom>escape room</escapeRoom>, f’<architects>studjo tal-arkitettura</architects> jew f’<shop>ħanut</shop>.",
     "cta": "Itlob stedina"
+  },
+  "reach": {
+    "label": "Liema websajts jilħaq kull browser",
+    "cloud": {
+      "title": "Il-browser tat-tim fuq il-cloud",
+      "text": "Jaqsmuh l-aġenti tat-tim, kull wieħed bit-tabs tiegħu."
+    },
+    "computer": {
+      "title": "Browser fuq il-kompjuter tiegħek",
+      "text": "Permezz tal-app ta’ Nessie installata hemm."
+    },
+    "sites": {
+      "public": "Websajts pubbliċi",
+      "network": "Sistemi fuq in-netwerk tiegħek",
+      "address": "Websajts li jafdaw biss l-indirizz tal-uffiċċju tiegħek"
+    },
+    "yes": "Jilħaq",
+    "no": "Ma jilħaqx"
   }
 }

@@ -54,5 +54,17 @@
       "alt": "Il-vista List: kull biljett fuq linja waħda, bit-tikketti tal-epics Allergen labels u Menu photography indentati taħthom, u kull wieħed bil-kolonna, l-assenjat u d-deadline tiegħu.",
       "caption": "Epics iżommu flimkien biċċiet akbar ta’ xogħol."
     }
+  },
+  "holders": {
+    "title": "Min iżomm il-biljetti fuq bord wieħed",
+    "people": "In-nies",
+    "agents": "Aġenti",
+    "columns": [
+      "Xi jrid isir",
+      "Għaddej",
+      "Reviżjoni",
+      "Lest"
+    ],
+    "note": "Bord ta’ eżempju, mhux kejl. Biljett ta’ aġent jistenna f’Reviżjoni sakemm persuna tiċċekkjah."
   }
 }

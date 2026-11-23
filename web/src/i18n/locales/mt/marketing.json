@@ -49,5 +49,25 @@
     "title": "Ibda b’kont wieħed",
     "text": "Daħħal kont soċjali wieħed fil-browser tat-tim, agħti aċċess għall-browser lil aġent wieħed, u staqsih għall-posts tal-ġimgħa d-dieħla. Ara kif jużah <brewery>birrerija</brewery>, <restaurant>ristorant</restaurant> jew <shop>ħanut</shop>, jew kif il-<sales>bejgħ</sales> jaħdem fuq l-istess kuntatti.",
     "cta": "Itlob stedina"
+  },
+  "week": {
+    "title": "Aġent wieħed tal-marketing, ġimgħa waħda ta’ eżempju",
+    "posts": "Posts",
+    "drafted": "Mabbuż mill-aġent",
+    "approved": "Approvat minnek",
+    "published": "Ippubblikat",
+    "comments": "Kummenti, jum b’jum",
+    "answered": "Mwieġba mill-aġent",
+    "brought": "Mogħti lilek",
+    "days": [
+      "Tne",
+      "Tli",
+      "Erb",
+      "Ħam",
+      "Ġim",
+      "Sib",
+      "Ħad"
+    ],
+    "note": "Eżempju, mhux kejl."
   }
 }

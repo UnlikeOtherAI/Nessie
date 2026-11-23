@@ -66,5 +66,24 @@
   "close": {
     "see": "देखिए कि यह एक <restaurant>रेस्तराँ</restaurant>, एक <shop>दुकान</shop>, एक <hotel>होटल</hotel> या एक <escapeRoom>एस्केप रूम</escapeRoom> के लिए कैसे चलता है, या पढ़िए कि <sales>सेल्स विभाग</sales> उन्हीं चैनलों पर कैसे चलता है।",
     "cta": "आमंत्रण का अनुरोध कीजिए"
+  },
+  "channels": {
+    "web": "वेबसाइट चैट",
+    "email": "ईमेल",
+    "text": "टेक्स्ट संदेश",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "एक ग्राहक रिकॉर्ड, जिसमें हर चैनल लिखता है",
+    "stage": "ग्राहक",
+    "history": "हर बातचीत, एक जगह",
+    "items": {
+      "web": "डिलीवरी के समय के बारे में पूछा",
+      "email": "ऑफ़र मिला",
+      "instagram": "स्टोरी का जवाब दिया",
+      "text": "मीटिंग पक्की की"
+    }
   }
 }

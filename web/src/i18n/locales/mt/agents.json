@@ -55,5 +55,30 @@
     "title": "Ibda b’xogħol wieħed",
     "text": "Agħżel kompitu wieħed li t-tim tiegħek jerġa’ jagħmel kull ġimgħa u agħtih lil aġent. <agents>il-gwida tal-aġenti</agents>, <conversations>taħdem ma’ aġent</conversations> u <automations>triggers u awtomazzjonijiet</automations> juru kull pass.",
     "cta": "Itlob stedina"
+  },
+  "reach": {
+    "label": "X’jista’ jilħaq aġent",
+    "default": {
+      "title": "B’mod awtomatiku",
+      "text": "L-għodod ta’ Nessie stess: tiftix fuq il-web, dokumenti, biljetti."
+    },
+    "switches": "Wara kull switch",
+    "apps": {
+      "title": "Apps",
+      "text": "L-apps li t-tim qabbad."
+    },
+    "browser": {
+      "title": "Browser fuq il-cloud",
+      "text": "Websajts fil-browser tat-tim, imdaħħla minn persuna."
+    },
+    "computers": {
+      "title": "Kompjuters",
+      "text": "Il-kompjuters li jista’ jaħdem fuqhom."
+    },
+    "email": {
+      "title": "Email",
+      "text": "Indirizz tal-email tiegħu stess."
+    },
+    "note": "Kull switch jisejvja hekk kif tagħfsu. Sid jew amministratur tal-organizzazzjoni jixgħel il-browser fuq il-cloud."
   }
 }

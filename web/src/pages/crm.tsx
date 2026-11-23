@@ -3,6 +3,7 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { CrmRecord } from './area-visuals/crm-record'
 import { DocFigure, DocVideo } from './doc-media'
 
 // The Clients side of Nessie as one article: the shared inbox, the CRM, the
@@ -55,6 +56,7 @@ export const CrmPage = () => {
 
       <h2 id="crm">{copy.crm.title}</h2>
       <p>{copy.crm.text}</p>
+      <CrmRecord />
       <p><Rich tags={guide('/docs/crm')} text={copy.crm.guide} /></p>
 
       <h2 id="phone">{copy.phone.title}</h2>

@@ -49,5 +49,25 @@
     "title": "Start with one account",
     "text": "Sign one social account in to the team’s browser, give one agent browser access, and ask it for next week’s posts. See how a <brewery>brewery</brewery>, a <restaurant>restaurant</restaurant> or a <shop>shop</shop> uses it, or how <sales>sales</sales> runs on the same contacts.",
     "cta": "Request an invitation"
+  },
+  "week": {
+    "title": "One marketing agent, one example week",
+    "posts": "Posts",
+    "drafted": "Drafted by the agent",
+    "approved": "Approved by you",
+    "published": "Published",
+    "comments": "Comments, day by day",
+    "answered": "Answered by the agent",
+    "brought": "Brought to you",
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "note": "An example, not a measurement."
   }
 }

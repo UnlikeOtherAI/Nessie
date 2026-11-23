@@ -53,5 +53,15 @@
     "title": "Mira cómo funciona en tu sector",
     "text": "La página de <brewery>cervecería</brewery> sigue una estrategia de texto primero en cada bar del país; las páginas de <architects>estudio de arquitectura</architects> y <builders>constructora</builders> vigilan consejos y licitaciones; la página de <recruiters>reclutamiento</recruiters> busca candidatos durante la noche. Los mismos mecanismos funcionan sobre el <crm>CRM, los números de teléfono y los buzones compartidos</crm>.",
     "cta": "Solicitar una invitación"
+  },
+  "day": {
+    "title": "El día de un comercial",
+    "before": "Sin agentes",
+    "after": "Con agentes",
+    "legwork": "Trabajo de base: listas, primeros mensajes, seguimientos, investigación",
+    "approve": "Aprobar lo que envían los agentes",
+    "talk": "Conversaciones con compradores interesados",
+    "hours": "{{count}} h",
+    "note": "Una ilustración de una jornada de ocho horas, no una medición."
   }
 }

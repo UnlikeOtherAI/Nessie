@@ -66,5 +66,24 @@
   "close": {
     "see": "Vedeți cum se desfășoară acest lucru pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de evadare</escapeRoom> ori citiți cum lucrează <sales>departamentul de vânzări</sales> pe aceleași canale.",
     "cta": "Solicitați o invitație"
+  },
+  "channels": {
+    "web": "Chat pe site",
+    "email": "E-mail",
+    "text": "Mesaje text",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "O singură fișă de client în care scrie fiecare canal",
+    "stage": "Client",
+    "history": "Fiecare conversație, într-un singur loc",
+    "items": {
+      "web": "A întrebat despre termenele de livrare",
+      "email": "A primit oferta",
+      "instagram": "A răspuns la un story",
+      "text": "A confirmat întâlnirea"
+    }
   }
 }

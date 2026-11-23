@@ -52,5 +52,23 @@
     "text": "Prohlížeč je pomalejší než konektor a web se může změnit. Pokud systém nabízí přímé propojení — například Google Workspace, Xero, HubSpot nebo některou aplikaci z App Store — agenti použijí to a prohlížeč si nechají na všechno ostatní. Ve vašem vlastním softwaru pracuje <employees>digitální zaměstnanec</employees> přímo na stránce vedle člověka, který ji používá.",
     "see": "Podívejte se, jak to funguje v <restaurant>restauraci</restaurant>, <escapeRoom>únikové hře</escapeRoom>, <architects>architektonickém studiu</architects> nebo <shop>obchodě</shop>.",
     "cta": "Požádat o pozvánku"
+  },
+  "reach": {
+    "label": "Na které weby se který prohlížeč dostane",
+    "cloud": {
+      "title": "Prohlížeč týmu v cloudu",
+      "text": "Sdílejí ho agenti týmu, každý s vlastními panely."
+    },
+    "computer": {
+      "title": "Prohlížeč na vašem počítači",
+      "text": "Přes aplikaci Nessie, která je tam nainstalovaná."
+    },
+    "sites": {
+      "public": "Veřejné weby",
+      "network": "Systémy ve vaší síti",
+      "address": "Weby, které důvěřují jen adrese vaší kanceláře"
+    },
+    "yes": "Dostane se",
+    "no": "Nedostane se"
   }
 }

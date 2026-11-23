@@ -43,6 +43,14 @@ footer all draw that list. An area's name and one-line promise are
 in the menu; `web/test/industries.test.ts` pins the five and their leading
 pages.
 
+Each area has its own colour (`web/src/home/areas.css`, one `data-area` block)
+and its own scene, `web/public/media/areas/<area>.webp`: the band's card opens
+with it, and so does the area's leading page (`/new-business` keeps its own
+drawing). Drawings carry no words,
+so one file serves every language. A chart or diagram with words is drawn in
+code under `web/src/pages/area-visuals/`, and its words live in the page's
+own catalog like any other copy.
+
 ## Docs search
 
 The build writes `docs-search/<locale>.json` from each language's prerendered

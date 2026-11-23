@@ -52,5 +52,23 @@
     "text": "Naršyklė lėtesnė nei jungtis, o svetainė gali pasikeisti po ja. Kur sistema siūlo tinkamą ryšį — Google Workspace, Xero, HubSpot ar bet kurią programą Programėlių parduotuvėje —, agentai naudoja jį, o naršyklę palieka visam kitam. Jūsų pačių programinėje įrangoje <employees>skaitmeninis darbuotojas</employees> dirba puslapyje šalia žmogaus, kuris jį naudoja.",
     "see": "Pamatykite jį darbe <restaurant>restorane</restaurant>, <escapeRoom>pabėgimo kambaryje</escapeRoom>, <architects>architektų biure</architects> ar <shop>parduotuvėje</shop>.",
     "cta": "Prašyti kvietimo"
+  },
+  "reach": {
+    "label": "Kurias svetaines pasiekia kiekviena naršyklė",
+    "cloud": {
+      "title": "Komandos debesies naršyklė",
+      "text": "Ją bendrai naudoja komandos agentai, kiekvienas su savo skirtukais."
+    },
+    "computer": {
+      "title": "Naršyklė jūsų kompiuteryje",
+      "text": "Per ten įdiegtą Nessie programą."
+    },
+    "sites": {
+      "public": "Viešos svetainės",
+      "network": "Jūsų tinklo sistemos",
+      "address": "Svetainės, kurios pasitiki tik jūsų biuro adresu"
+    },
+    "yes": "Pasiekia",
+    "no": "Nepasiekia"
   }
 }

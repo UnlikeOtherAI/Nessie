@@ -42,5 +42,32 @@
   "figure": {
     "alt": "En kodesession i Nessies Dev-afsnit: Claude Code på en byggemaskine beder om at køre projektets tests, med knapper til at godkende eller afvise.",
     "caption": "Claude Code spørger, før den kører en kommando. Ejeren svarer fra Dev."
+  },
+  "flow": {
+    "label": "Fra en plan til gennemgået kode",
+    "you": "Dig",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver opgaven."
+      },
+      {
+        "title": "Tickets",
+        "text": "CTO’en skriver dem på tavlen."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code eller Codex arbejder på din computer."
+      },
+      {
+        "title": "Godkendelse",
+        "text": "Du besvarer dens spørgsmål fra Dev."
+      },
+      {
+        "title": "Review",
+        "text": "Du tjekker resultatet."
+      }
+    ]
   }
 }

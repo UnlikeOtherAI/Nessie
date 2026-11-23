@@ -48,5 +48,16 @@
     ],
     "see": "Shihni si punon në një <restaurant>restorant</restaurant>, një <shop>dyqan</shop> ose një <hotel>hotel</hotel>, ose lexoni për <crm>CRM-në dhe kanalet e klientëve</crm> mbi të cilat ndërtohet mbështetja.",
     "cta": "Kërkoni ftesë"
+  },
+  "flow": {
+    "label": "Si i përgjigjet pyetjes së një klienti",
+    "channels": "Ku shkruajnë klientët",
+    "inbox": "Një kuti postare",
+    "inboxText": "Çdo bisedë arrin te Klientët.",
+    "agent": "Agjenti",
+    "agentText": "Kërkon në dosjet që keni zgjedhur.",
+    "answer": "Përgjigjet nga dokumentet tuaja",
+    "handover": "Ose ia kalon një personi",
+    "handoverText": "Kur dokumentet nuk e kanë përgjigjen."
   }
 }

@@ -52,5 +52,23 @@
     "text": "Selain on liitintä hitaampi, ja verkkosivusto voi muuttua sen alla. Kun järjestelmään on saatavilla kunnollinen yhteys — Google Workspace, Xero, HubSpot tai mikä tahansa App Storen sovellus — agentit käyttävät sitä ja selainta kaikkeen muuhun. Omassa ohjelmistossasi <employees>digitaalinen työntekijä</employees> työskentelee sivulla sen äärellä olevan henkilön rinnalla.",
     "see": "Katso, miten se toimii <restaurant>ravintolassa</restaurant>, <escapeRoom>pakohuoneessa</escapeRoom>, <architects>arkkitehtitoimistossa</architects> tai <shop>kaupassa</shop>.",
     "cta": "Pyydä kutsua"
+  },
+  "reach": {
+    "label": "Mihin verkkosivuihin kumpikin selain yltää",
+    "cloud": {
+      "title": "Tiimin pilviselain",
+      "text": "Tiimin agentit jakavat sen, ja jokaisella on omat välilehtensä."
+    },
+    "computer": {
+      "title": "Selain tietokoneellasi",
+      "text": "Sinne asennetun Nessie-sovelluksen kautta."
+    },
+    "sites": {
+      "public": "Julkiset verkkosivut",
+      "network": "Oman verkkosi järjestelmät",
+      "address": "Sivut, jotka luottavat vain toimistosi osoitteeseen"
+    },
+    "yes": "Yltää",
+    "no": "Ei yllä"
   }
 }

@@ -4,18 +4,21 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { AreaHero } from './area-visuals/area-hero'
 
 // /communication: the team chat itself, the part of Nessie a team opens every
 // day — channels, threads, direct messages and calls, with agents as members
 // of it. Every claim is something the chat does today: calls run in the
 // team's meeting service (docs/standards/calls.md), the phone apps are not
 // out (the Download page says the same), and there is no Slack import. The
-// agent's side of it is /agents; where the data lives is /eu.
+// agent's side of it is /agents; where the data lives is /eu. The page opens
+// with the Communication card's scene (area-visuals/area-hero.tsx).
 
 export const CommunicationPage = () => {
   const copy = useCopy('communication')
   return (
     <>
+      <AreaHero area="communication" />
       <p>{copy.intro}</p>
 
       <div className="n-prose-demo">

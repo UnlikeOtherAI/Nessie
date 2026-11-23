@@ -66,5 +66,24 @@
   "close": {
     "see": "Féach conas a théann seo i gcrích do <restaurant>bhialann</restaurant>, <shop>siopa</shop>, <hotel>óstán</hotel> nó <escapeRoom>seomra éalaithe</escapeRoom>, nó léigh conas a oibríonn an <sales>roinn díolacháin</sales> ar na cainéil chéanna.",
     "cta": "Iarr cuireadh"
+  },
+  "channels": {
+    "web": "Comhrá an láithreáin",
+    "email": "Ríomhphost",
+    "text": "Téacsteachtaireachtaí",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Taifead custaiméara amháin a scríobhann gach cainéal chuige",
+    "stage": "Custaiméir",
+    "history": "Gach comhrá, in aon áit amháin",
+    "items": {
+      "web": "D’fhiafraigh sé faoi amanna seachadta",
+      "email": "Fuair sé an tairiscint",
+      "instagram": "D’fhreagair sé scéal",
+      "text": "Dheimhnigh sé an cruinniú"
+    }
   }
 }

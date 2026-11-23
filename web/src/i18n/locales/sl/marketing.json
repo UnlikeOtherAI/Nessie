@@ -49,5 +49,25 @@
     "title": "Začnite z enim računom",
     "text": "Prijavite en račun na družbenem omrežju v brskalnik ekipe, enemu agentu dajte dostop do brskalnika in ga prosite za objave za naslednji teden. Oglejte si, kako ga uporablja <brewery>pivovarna</brewery>, <restaurant>restavracija</restaurant> ali <shop>trgovina</shop>, ali kako <sales>prodaja</sales> dela z istimi stiki.",
     "cta": "Zaprosite za povabilo"
+  },
+  "week": {
+    "title": "En agent za trženje, en vzorčni teden",
+    "posts": "Objave",
+    "drafted": "Osnutki agenta",
+    "approved": "Odobrili ste",
+    "published": "Objavljeno",
+    "comments": "Komentarji po dnevih",
+    "answered": "Odgovoril agent",
+    "brought": "Predano vam",
+    "days": [
+      "Pon",
+      "Tor",
+      "Sre",
+      "Čet",
+      "Pet",
+      "Sob",
+      "Ned"
+    ],
+    "note": "Primer, ne meritev."
   }
 }

@@ -49,5 +49,25 @@
     "title": "Filloni me një llogari",
     "text": "Futni një llogari sociale në shfletuesin e ekipit, jepini një agjenti qasje në shfletues dhe kërkojini postimet e javës së ardhshme. Shihni si e përdor një <brewery>birrari</brewery>, një <restaurant>restorant</restaurant> ose një <shop>dyqan</shop>, ose si punojnë <sales>shitjet</sales> mbi të njëjtat kontakte.",
     "cta": "Kërkoni ftesë"
+  },
+  "week": {
+    "title": "Një agjent marketingu, një javë shembull",
+    "posts": "Postimet",
+    "drafted": "Draftuar nga agjenti",
+    "approved": "Miratuar nga ju",
+    "published": "Publikuar",
+    "comments": "Komentet, ditë pas dite",
+    "answered": "Përgjigjur nga agjenti",
+    "brought": "Sjellë te ju",
+    "days": [
+      "Hën",
+      "Mar",
+      "Mër",
+      "Enj",
+      "Pre",
+      "Sht",
+      "Die"
+    ],
+    "note": "Një shembull, jo një matje."
   }
 }

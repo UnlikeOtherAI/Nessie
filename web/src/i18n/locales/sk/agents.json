@@ -55,5 +55,30 @@
     "title": "Začnite jednou úlohou",
     "text": "Vyberte jednu úlohu, ktorú váš tím opakuje každý týždeň, a zverte ju agentovi. <agents>Sprievodca agentmi</agents>, <conversations>práca s agentom</conversations> a <automations>spúšťače a automatizácie</automations> ukazujú každý krok.",
     "cta": "Požiadať o pozvánku"
+  },
+  "reach": {
+    "label": "Čo agent dosiahne",
+    "default": {
+      "title": "Predvolene",
+      "text": "Vlastné nástroje Nessie, napríklad webové vyhľadávanie, dokumenty a tikety."
+    },
+    "switches": "Po každom prepínači",
+    "apps": {
+      "title": "Aplikácie",
+      "text": "Aplikácie, ktoré váš tím pripojil."
+    },
+    "browser": {
+      "title": "Cloudový prehliadač",
+      "text": "Webové stránky v prehliadači tímu, kam sa prihlásil človek."
+    },
+    "computers": {
+      "title": "Počítače",
+      "text": "Počítače, na ktorých smie pracovať."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Vlastná e-mailová adresa."
+    },
+    "note": "Každý prepínač sa uloží hneď, ako ho stlačíte. Cloudový prehliadač zapína vlastník alebo správca organizácie."
   }
 }

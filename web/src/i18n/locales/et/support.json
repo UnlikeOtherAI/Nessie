@@ -48,5 +48,16 @@
     ],
     "see": "Vaata seda tööl <restaurant>restoranis</restaurant>, <shop>poes</shop> või <hotel>hotellis</hotel>, või loe <crm>CRM-ist ja kliendikanalitest</crm>, millele klienditugi toetub.",
     "cta": "Taotle kutset"
+  },
+  "flow": {
+    "label": "Kuidas kliendi küsimusele vastatakse",
+    "channels": "Kus kliendid kirjutavad",
+    "inbox": "Üks postkast",
+    "inboxText": "Iga vestlus jõuab jaotisse Kliendid.",
+    "agent": "Agent",
+    "agentText": "Otsib sinu valitud kaustadest.",
+    "answer": "Vastab sinu dokumentide põhjal",
+    "handover": "Või annab inimesele üle",
+    "handoverText": "Kui dokumentides vastust pole."
   }
 }

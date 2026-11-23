@@ -3,6 +3,8 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { AreaHero } from './area-visuals/area-hero'
+import { SupportFlow } from './area-visuals/support-flow'
 import { GuideFigure } from './guide-section'
 
 // /support: customer support as a buyer meets it — every customer channel in
@@ -11,7 +13,8 @@ import { GuideFigure } from './guide-section'
 // chat names (docs/plans/2026-10-16-website-chat/api.md), email is always a
 // draft a person sends, and a person can take any conversation over. /crm is
 // the whole Clients side; this page is the support argument. The screenshots
-// and their words are the Clients guides'.
+// and their words are the Clients guides'; the flow under the intro is drawn in
+// code (area-visuals/support-flow.tsx).
 
 const crmShot = (name: string) => ({ height: 800, src: `/media/crm/${name}.webp`, width: 1280 })
 
@@ -23,7 +26,9 @@ export const SupportPage = () => {
   const guideChannels = useCopy('docsChannels')
   return (
     <>
+      <AreaHero area="support" />
       <p>{copy.intro}</p>
+      <SupportFlow />
 
       <h2 id="inbox">{copy.inbox.title}</h2>
       <p><Rich text={copy.inbox.text} /></p>
