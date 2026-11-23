@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   describeFlightSearch,
   FlightSearchArgsSchema,
+  kiwiRpcMessage,
   kiwiSearchArguments,
 } from '../src/run/pa-tools/flight-search.js'
 import { sniffPictureMime } from '../src/run/pa-tools/web-picture-save.js'
@@ -48,6 +49,17 @@ test('the answer is one line per itinerary, with its price, times, bags, booking
   assert.match(line!, /book: https:\/\/kiwi\.com\/u\/example/)
   assert.match(line!, /destination picture: https:\/\/images\.kiwi\.com\/photos\/600x600\/alicante_es\.jpg/)
   assert.match(describeFlightSearch({ itineraries: [] }, 8), /^No flights found/)
+})
+
+test('Kiwi.com\'s answer is read whole from its event, and an empty one is never read as no flights', () => {
+  const message = { id: 1, jsonrpc: '2.0', result: { structuredContent: { itineraries: [] } } }
+  const json = JSON.stringify(message, null, 1)
+  const [first, ...rest] = json.split('\n')
+  const event = ['event: message', `data: ${first}`, ...rest.map((line) => `data: ${line}`), '', ''].join('\n')
+  assert.deepEqual(kiwiRpcMessage(event), message, 'an event whose data spans several lines')
+  assert.deepEqual(kiwiRpcMessage(JSON.stringify(message)), message, 'a plain JSON answer')
+  assert.throws(() => kiwiRpcMessage(''), /empty answer/)
+  assert.throws(() => kiwiRpcMessage('event: message\ndata: {"jsonrpc"'), /could not read/)
 })
 
 test('a picture is recognised by its first bytes, whatever its address or content type says', () => {

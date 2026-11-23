@@ -149,21 +149,52 @@ export const describeFlightSearch = (result: KiwiSearchResult, limit: number): s
   ].join('\n')
 }
 
-/** The JSON-RPC answer, whether Kiwi.com streamed it as one event or sent it as JSON. */
-const rpcResult = (body: string): unknown => {
-  const event = body.split('\n').find((line) => line.startsWith('data: '))
-  const parsed = JSON.parse(event ? event.slice('data: '.length) : body) as {
+/** An answer that could not be read: retried once, then reported as a failed search, never as no flights. */
+class KiwiUnreadableAnswer extends Error {}
+
+/** The JSON-RPC message in a body sent as JSON or as server-sent events, whose data may span several lines. */
+export const kiwiRpcMessage = (body: string): unknown => {
+  const trimmed = body.trim()
+  if (!trimmed) throw new KiwiUnreadableAnswer('Kiwi.com sent an empty answer.')
+  if (trimmed.startsWith('{')) {
+    try {
+      return JSON.parse(trimmed)
+    } catch {
+      throw new KiwiUnreadableAnswer('Kiwi.com sent an answer this search could not read.')
+    }
+  }
+  for (const event of trimmed.split(/?
+?
+/)) {
+    const data = event.split(/?
+/).filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice('data:'.length).replace(/^ /, '')).join('
+')
+    if (!data) continue
+    try {
+      const message = JSON.parse(data) as { result?: unknown; error?: unknown }
+      if (message.result !== undefined || message.error !== undefined) return message
+    } catch {
+      // A partial or keep-alive event; the answer is a later one.
+    }
+  }
+  throw new KiwiUnreadableAnswer('Kiwi.com sent an answer this search could not read.')
+}
+
+/** The search's result out of the JSON-RPC message. */
+const rpcResult = (message: unknown): unknown => {
+  const parsed = message as {
     error?: { message?: string }
     result?: { isError?: boolean; structuredContent?: unknown; content?: { text?: string }[] }
   }
   if (parsed.error) throw new Error(`Kiwi.com refused the search: ${parsed.error.message ?? 'no reason given'}.`)
   const result = parsed.result
-  if (!result) throw new Error('Kiwi.com sent no result.')
+  if (!result) throw new KiwiUnreadableAnswer('Kiwi.com sent no result.')
   if (result.isError) throw new Error(`Kiwi.com could not search: ${result.content?.[0]?.text ?? 'no reason given'}.`)
   return result.structuredContent ?? JSON.parse(result.content?.[0]?.text ?? '{}')
 }
 
-export const searchKiwiFlights = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<KiwiSearchResult> => {
+const askKiwi = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<unknown> => {
   const response = await safeFetch(KIWI_MCP_URL, {
     body: JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'tools/call',
       params: { arguments: kiwiSearchArguments(args), name: 'search-flight' } }),
@@ -173,7 +204,20 @@ export const searchKiwiFlights = async (args: FlightSearchArgs, signal?: AbortSi
       : AbortSignal.timeout(KIWI_TIMEOUT_MS),
   })
   if (!response.ok) throw new Error(`Kiwi.com flight search is unavailable (HTTP ${response.status}). Try again later.`)
-  const parsed = SearchResultSchema.safeParse(rpcResult(await response.text()))
+  return rpcResult(kiwiRpcMessage(await response.text()))
+}
+
+export const searchKiwiFlights = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<KiwiSearchResult> => {
+  let answer: unknown
+  try {
+    answer = await askKiwi(args, signal)
+  } catch (error) {
+    // Several searches at once have drawn an empty answer that the same search a moment later did not.
+    if (!(error instanceof KiwiUnreadableAnswer)) throw error
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    answer = await askKiwi(args, signal)
+  }
+  const parsed = SearchResultSchema.safeParse(answer)
   if (!parsed.success) throw new Error('Kiwi.com answered in a form this search does not read.')
   if (parsed.data.error) throw new Error(`Kiwi.com could not search: ${JSON.stringify(parsed.data.error).slice(0, 300)}.`)
   return parsed.data
