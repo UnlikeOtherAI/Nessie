@@ -323,7 +323,8 @@ try {
       await see(tab, 'October hours')
       await press(tab, 'New campaign')
       await tab.getByRole('dialog').getByRole('textbox', { name: 'Name' }).fill('Layout test')
-      await tab.getByRole('dialog').getByText('1:3 columns, banded', { exact: true }).click()
+      // A card choice is its radio, drawn over the whole card.
+      await tab.getByRole('dialog').getByRole('radio', { name: /^1:3 columns, banded/ }).check()
       await tab.getByRole('dialog').getByRole('button', { name: 'Create campaign' }).click()
       await see(tab, 'Check before sending')
       await tab.getByRole('button', { name: 'Edit the email' }).click()
@@ -337,7 +338,7 @@ try {
       await see(tab, 'Still needed')
       await press(tab, 'Write the email')
       await inDialog(tab, 'Start the email')
-      await tab.getByRole('dialog').getByText('Picture beside text', { exact: true }).click()
+      await tab.getByRole('dialog').getByRole('radio', { name: /^Picture beside text/ }).check()
       await tab.getByRole('dialog').getByRole('button', { name: 'Open the builder' }).click()
       await see(tab, 'No subject yet')
       await tab.locator('iframe#preview-frame').contentFrame().getByText('A smaller heading').first().waitFor({ timeout: 60_000 })

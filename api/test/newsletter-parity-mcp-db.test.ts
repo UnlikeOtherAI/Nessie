@@ -64,7 +64,7 @@ dbTest('paired tools start a draft again, edit it a block at a time, and keep th
   assert.match(taken.error, /already has a template called "HOUSE style"/)
   assert.equal((await call('template_save', { name: 'Neither' })).code, 'VALIDATION_ERROR')
   assert.equal((await f.send('POST', `${ROOT}/templates`, { content: sourceContent, name: 'house style' })).statusCode,
-    400, 'the route takes the same rule')
+    409, 'the route takes the same rule')
 
   // Write the email on a draft that exists: a template's, then another campaign's, over the revision read.
   const draft = await call('campaign_create', { name: 'Draft' })
