@@ -205,7 +205,7 @@ test('the tools declare a block once and write every kind and setting in one ref
   for (const type of NEWSLETTER_BLOCK_TYPES) {
     const settings = lineOf(type).slice(`- ${type}: `.length)
     for (const setting of Object.keys(NEWSLETTER_AUTHORED_SETTINGS[type])) {
-      assert.match(settings, new RegExp(`(^|, )${setting}( [(\\[{]|,|$)`), `${type}.${setting} is in the reference`)
+      assert.match(settings, new RegExp(`(^|, )${setting}\\*?( [(\\[{]|,|$)`), `${type}.${setting} is in the reference`)
     }
   }
   // A choice is written with its own values for the kind that has it.

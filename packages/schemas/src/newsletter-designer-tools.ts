@@ -43,8 +43,15 @@ const shapeWords = (field: z.ZodTypeAny): string => {
   return 'words'
 }
 
+/** A setting a block cannot be written without: one with no default and no leave to be left out. */
+const needed = (field: z.ZodTypeAny): boolean => {
+  if (field instanceof z.ZodOptional || field instanceof z.ZodNullable || field instanceof z.ZodDefault) return false
+  return field instanceof z.ZodEffects ? needed(field.innerType() as z.ZodTypeAny) : true
+}
+
 /** A setting as the reference writes it: its name, and its choices or its shape where it is not plain words. */
-function settingWords(key: string, field: z.ZodTypeAny): string {
+function settingWords(name: string, field: z.ZodTypeAny, mark = false): string {
+  const key = mark && needed(field) ? `${name}*` : name
   const inner = bare(field)
   if (inner instanceof z.ZodEnum) return `${key} (${(inner.options as string[]).join('|')})`
   if (inner instanceof z.ZodNumber) return `${key} (number)`
@@ -97,10 +104,11 @@ const NOTES: Record<string, string> = {
  * the reference with it.
  */
 export const NEWSLETTER_DESIGNER_BLOCK_REFERENCE = [
-  'Every block is an object: its "type" and that type\'s settings. Any setting may be left out and takes its default. '
-    + 'The settings of each type, with a setting\'s choices in brackets:',
+  'Every block is an object: its "type" and that type\'s settings. A setting marked * must be given; any other may '
+    + 'be left out and takes its default. The settings of each type, with a setting\'s choices in brackets:',
   ...NEWSLETTER_BLOCK_TYPES.map((type) => {
-    const settings = Object.entries(NEWSLETTER_AUTHORED_SETTINGS[type]).map(([key, field]) => settingWords(key, field))
+    const settings = Object.entries(NEWSLETTER_AUTHORED_SETTINGS[type])
+      .map(([key, field]) => settingWords(key, field, true))
     return `- ${type}: ${settings.join(', ') || 'no settings'}`
   }),
   '',
