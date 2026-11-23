@@ -1,0 +1,52 @@
+{
+  "intro": "La majoritatea întrebărilor de asistență s-a mai răspuns. Programul, politica de retur, unde este comanda: răspunsul este scris undeva, iar cineva trebuie totuși să-l găsească și să-l scrie din nou, la orice oră ar scrie clientul. În Nessie, un agent răspunde la aceste întrebări din documentele dvs., iar oamenii dvs. preiau conversațiile care au nevoie de o persoană.",
+  "inbox": {
+    "title": "Toate canalele pentru clienți într-o singură căsuță de intrare",
+    "text": "Chatul de pe site, e-mailul, mesajele text, WhatsApp, mesajele de pe Facebook și Instagram ajung toate în <strong>Clienți</strong>. Echipa dvs. vede ce nu a luat încă nimeni în lucru, ce este al ei și ce așteaptă răspunsul clientului. Oricine poate atribui o conversație, lăsa o notă colegilor, o poate transforma în tichet sau o poate închide.",
+    "guide": "Cum funcționează căsuța de intrare: <guide>Căsuța de intrare clienți</guide>. Cum conectați fiecare canal: <channels>Canale pentru clienți</channels>."
+  },
+  "answers": {
+    "title": "Răspunsuri din documentele dvs., și numai din ele",
+    "text": "Puneți ce știți în Documente: lista de prețuri, politica de retur, manualul, răspunsurile la cele douăzeci de întrebări pe care le primiți zilnic. Pentru chatul de pe site, alegeți dosarele din care poate răspunde agentul. Le caută după sens, nu doar după cuvintele exacte, și răspunde din ce găsește acolo. Nu poate citi nimic din afara acelor dosare, iar vizitatorii sunt mereu informați că le răspunde o inteligență artificială.",
+    "after": "Când schimbați un document, următorul răspuns folosește textul nou. Nu trebuie reantrenat niciun model AI. <documents>Cum funcționează documentele în Nessie</documents>."
+  },
+  "roles": {
+    "title": "Dvs. alegeți cât face agentul",
+    "text": "Fiecare agent de pe un canal are un singur rol, pe care îl puteți schimba oricând.",
+    "items": [
+      "<strong>Ajută când este cerut.</strong> Agentul rămâne în afara conversației până când unul dintre oamenii dvs. îi cere o ciornă sau o informație.",
+      "<strong>Ciorne pentru aprobare.</strong> Agentul scrie fiecare răspuns, iar o persoană îl citește și îl trimite.",
+      "<strong>Răspunde automat.</strong> Agentul răspunde singur și se oprește când nu e sigur."
+    ],
+    "after": "La e-mail, agentul pregătește mereu răspunsul, iar o persoană apasă Trimite, așa că nimic nu pleacă necitit de la adresa companiei dvs."
+  },
+  "handover": {
+    "title": "O persoană e mereu la o apăsare distanță",
+    "items": [
+      "<strong>Întreabă în loc să ghicească.</strong> Când agentul nu poate răspunde, o spune, predă conversația echipei dvs. și o marchează în căsuța de intrare.",
+      "<strong>Preia.</strong> Oricine din echipă poate apăsa <strong>Preia</strong>, poate răspunde clientului și poate preda conversația înapoi cu <strong>Reia răspunsurile automate</strong>.",
+      "<strong>Alerte pentru ce contează.</strong> Agentul anunță persoana căreia îi este atribuită conversația despre o reclamație sau despre un client gata să cumpere.",
+      "<strong>Limite stabilite de dvs.</strong> Stabiliți câte răspunsuri automate poate trimite un canal pe zi. Un mesaj care încearcă să dea instrucțiuni agentului este marcat, iar răspunsul lui așteaptă ca ciornă."
+    ]
+  },
+  "language": {
+    "title": "În limba clientului",
+    "text": "Un client scrie în japoneză. Citiți mesajul în limba dvs. cu <strong>Traduceți mesajul</strong>, scrieți răspunsul în limba dvs., iar clientul îl primește în a lui. Agentul răspunde în limba în care a scris clientul."
+  },
+  "services": {
+    "title": "Mai mult decât răspunsuri",
+    "text": "Unele întrebări se termină cu muncă: rezervarea unei mese, verificarea unei comenzi. Descrieți fiecare serviciu pe care agentul îl poate oferi pe un canal. Agentul completează o cerere pentru acel serviciu și nimic altceva, iar dvs. hotărâți dacă o persoană aprobă fiecare cerere. Poate sugera și mutarea unui client în etapa următoare din CRM, iar și asta o aprobă o persoană.",
+    "link": "În propriul dvs. software, un <employees>angajat digital</employees> ajută persoana care îl folosește, chiar în pagina în care se află."
+  },
+  "start": {
+    "title": "Începeți cu chatul de pe site",
+    "steps": [
+      "Deschideți <strong>Clienți</strong> și apăsați <strong>Încercați Clienți gratuit o lună</strong>.",
+      "Puneți răspunsurile dvs. într-un dosar din <strong>Documente</strong>.",
+      "Adăugați un <channels>chat pe site</channels>, alegeți agentul și acel dosar și lipiți o linie de cod în site.",
+      "Începeți cu <strong>Ciorne pentru aprobare</strong> și citiți ce scrie agentul. Treceți la <strong>Răspunde automat</strong> când aveți încredere în el."
+    ],
+    "see": "Vedeți-l la lucru într-un <restaurant>restaurant</restaurant>, un <shop>magazin</shop> sau un <hotel>hotel</hotel>, sau citiți despre <crm>CRM și canalele pentru clienți</crm> pe care se sprijină asistența.",
+    "cta": "Solicitați o invitație"
+  }
+}

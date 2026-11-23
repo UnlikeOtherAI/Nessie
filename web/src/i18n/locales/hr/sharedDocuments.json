@@ -1,4 +1,5 @@
 {
+  "area": "Agenti odgovaraju vašim kupcima iz ovih dokumenata. <support>Pogledajte podršku kupcima</support>.",
   "intro": "Većina timova čuva znanje na četiri mjesta istodobno: na zajedničkom disku, u wikiju koji nitko ne ažurira, u spreadsheetima koje kruže e-poštom i u ulaznoj pošti osobe koja je napisala posljednju verziju. Agenti ne mogu pomoći s dokumentima koje ne mogu pronaći. U Nessie se planovi, bilješke, spreadsheeti i datoteke koje vaš tim koristi nalaze na jednom mjestu, a vaši agenti rade na njima uz vas — s istim pristupom kao i svi ostali.",
   "figures": {
     "tree": {

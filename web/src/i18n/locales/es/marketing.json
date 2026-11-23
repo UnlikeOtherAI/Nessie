@@ -1,0 +1,53 @@
+{
+  "intro": "El marketing en una empresa pequeña es una persona y una lista que nunca se acorta: las publicaciones de esta semana, el boletín, los comentarios sin responder, los nuevos precios de la competencia. Casi todo ese trabajo ocurre en sitios web que ninguna herramienta conecta. Los agentes de Nessie tienen navegadores, así que hacen el trabajo donde ocurre, con la sesión iniciada en tus cuentas, y tú apruebas lo que sale.",
+  "socialDemo": {
+    "network": "Tu Instagram · cuenta de empresa",
+    "post": "Nueva en el grifo esta semana: la porter de otoño.",
+    "person": "Luca Bianchi",
+    "comment": "¿Enviáis a Milán?",
+    "reply": "Sí. Los pedidos hechos antes del jueves llegan el fin de semana.",
+    "chip": "Publicado y respondido · aprobaste la publicación"
+  },
+  "browsers": {
+    "title": "Los agentes trabajan en tus cuentas, a través de un navegador",
+    "text": "Facebook, Instagram y TikTok no ofrecen a una empresa pequeña ninguna conexión que un agente pueda usar. Un navegador no necesita ninguna. Una persona inicia sesión una vez con la cuenta de la empresa en el navegador del equipo, y un agente con acceso al navegador trabaja allí como lo harías tú: publica lo que aprobaste, responde a los comentarios con tu estilo y te cuenta lo que pasó. La contraseña va directamente a la página; el agente nunca la ve. Puedes ver el navegador mientras el agente trabaja y tomar el control en cualquier momento.",
+    "link": "Cómo funciona y qué más alcanza: <browsers>agentes con navegadores</browsers>."
+  },
+  "jobs": {
+    "title": "Qué hace en una semana un agente de marketing",
+    "items": [
+      "<strong>Publicaciones.</strong> Redacta las publicaciones de la semana a partir de lo que has lanzado, te las enseña en el canal y publica las que apruebas.",
+      "<strong>Comentarios.</strong> Lee los comentarios de tus páginas y responde a los que puede; el resto te los pasa a ti.",
+      "<strong>Investigación.</strong> Busca en la web, lee en su navegador los sitios y las listas de precios de la competencia y anota en un documento lo que cambió.",
+      "<strong>El informe del lunes.</strong> A la hora que fijes cada semana, lee tu cuenta de Google Analytics conectada y cuenta al canal qué cifras cambiaron."
+    ],
+    "after": "Nessie no genera imágenes para las publicaciones. El agente usa las fotos y las ilustraciones que guardas en Documentos."
+  },
+  "newsletters": {
+    "title": "Boletines desde tu propio buzón",
+    "text": "Crea un boletín con bloques: un título, texto, una imagen, un botón. Envía una prueba a tu propia bandeja y luego envíalo o prográmalo para una lista de contactos desde la dirección de tu equipo. El informe muestra quién lo abrió, quién hizo clic, quién se dio de baja y qué direcciones rebotaron, comparado con tu media. Un agente puede hacer seguimiento a quienes hicieron clic, y una persona aprueba lo que envía. Los nuevos suscriptores entran con un formulario de alta que confirman por correo.",
+    "guide": "Cada paso: <guide>Boletines y formularios</guide>."
+  },
+  "outreach": {
+    "title": "Un mensaje corto para mucha gente",
+    "text": "Por ejemplo: «La tienda cierra el lunes; la nueva carta empieza el viernes». Un envío masivo manda un mensaje corto así, por SMS o correo, a una lista, traducido para cada persona al idioma de su ficha de contacto, y antes de enviarlo lees una muestra en cada idioma. Solo lo reciben quienes aceptaron recibir mensajes de marketing. Cuando un agente escribe a cada persona por separado, cada mensaje espera en la Bandeja de salida con los motivos del agente hasta que una persona lo envía.",
+    "guide": "Cada paso: <guide>Envíos masivos y la Bandeja de salida</guide>."
+  },
+  "lists": {
+    "title": "Una sola lista de contactos",
+    "text": "Trae tus contactos desde un spreadsheet, un texto pegado, una audiencia de Mailchimp o tus contactos de LinkedIn. Quien te escribe también se añade. Las listas, el consentimiento y cada conversación están en una sola ficha del <crm>CRM</crm>, compartida con ventas y atención al cliente."
+  },
+  "control": {
+    "title": "Nada sale sin que alguien lo lea",
+    "items": [
+      "Una persona aprueba cada publicación, boletín y envío masivo antes de que salga.",
+      "Antes de que el navegador de un agente abra un sitio web que nadie le pidió visitar, el agente pregunta.",
+      "Cada publicación y cada mensaje están en el canal o en la ficha del contacto, para que los lea cualquiera del equipo."
+    ]
+  },
+  "start": {
+    "title": "Empieza con una cuenta",
+    "text": "Inicia sesión con una cuenta social en el navegador del equipo, da acceso al navegador a un agente y pídele las publicaciones de la semana que viene. Mira cómo lo usa una <brewery>cervecería</brewery>, un <restaurant>restaurante</restaurant> o una <shop>tienda</shop>, o cómo <sales>ventas</sales> trabaja con los mismos contactos.",
+    "cta": "Solicita una invitación"
+  }
+}

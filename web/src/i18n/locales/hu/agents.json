@@ -1,4 +1,5 @@
 {
+  "area": "A csevegést keresi, amelyet az emberei és az ügynökei közösen használnak? <communication>Nézze meg a csapatchatet</communication>.",
   "intro": "Minden csapatnak vannak egyértelmű, ismétlődő feladatai, amelyeket senki sem szeret: a reggeli ellenőrzés, az első válasz, az összefoglaló, az utánkövetés. A Nessie-ben átadhatja ezeket egy ügynöknek — egy névvel, munkaköri leírással és kizárólag az Ön által megadott hozzáférésekkel rendelkező AI-munkatársnak —, aki ott végzi el őket, ahol a csapat már most is beszélget.",
   "channelDemo": {
     "channel": "operations",

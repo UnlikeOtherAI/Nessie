@@ -1,4 +1,5 @@
 {
+  "area": "Odgovarate kupcima? <support>Pogledajte podršku kupcima</support>. Šaljete objave, biltene i kampanje? <marketing>Pogledajte marketing</marketing>.",
   "intro": "Kupci vam pišu svuda: razgovor na vašem sajtu, Facebook, Instagram, zajedničko sanduče, poruka. Neko mora da prođe kroz sve, odgovori na lakša pitanja, prati teža i zapamti ko je šta rekao. U Nessie-ju to je jedan inbox koji deli vaš tim i vaši agenti, s jednim zapisom za svakog kupca iza njega.",
   "video": {
     "label": "Odlazna pošta Klijenata: osoba otvara poruku koju je agent pripremio, čita zašto je agent izabrao baš tu kafanu, šalje je, a sledeću vraća agentu uz belešku.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Razgovor na sajtu, Facebook, Instagram i tekst",
-    "text": "Postavite balončić za razgovor na svoj sajt za nekoliko minuta: izaberite boju i poruku dobrodošlice, odaberite fascikle iz kojih agent sme da odgovara i nalepite jednu liniju koda. Povežite svoju Facebook stranicu i Instagram nalog, pa njihove privatne poruke stižu u isti inbox. Sopstveni broj mobilnog telefona donosi i tekstualne poruke. WhatsApp je na putu.",
+    "text": "Postavite balončić za razgovor na svoj sajt za nekoliko minuta: izaberite boju i poruku dobrodošlice, odaberite fascikle iz kojih agent sme da odgovara i nalepite jednu liniju koda. Povežite svoju Facebook stranicu i Instagram nalog, pa njihove privatne poruke stižu u isti inbox. Sopstveni broj mobilnog telefona donosi i tekstualne poruke, a WhatsApp Business broj povezuje se preko Mete.",
     "figure": {
       "alt": "Stranica za dizajn razgovora na sajtu, sa koracima levo i pregledom balončića i panela razgovora uživo desno.",
       "caption": "Dizajnirajte razgovor na sajtu i pogledajte ga onako kako će ga posetioci videti, pa kopirajte jednu liniju koda."

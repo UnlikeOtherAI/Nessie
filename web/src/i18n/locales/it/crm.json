@@ -1,4 +1,5 @@
 {
+  "area": "Rispondi ai clienti? <support>Vedi l’assistenza clienti</support>. Invii post, newsletter e campagne? <marketing>Vedi il marketing</marketing>.",
   "intro": "I clienti ti scrivono ovunque: la chat del tuo sito, Facebook, Instagram, la casella condivisa, un SMS. Qualcuno deve leggerli tutti, rispondere alle domande semplici, seguire quelle difficili e ricordare chi ha detto cosa. In Nessie è un’unica casella che il tuo team e i tuoi agenti condividono, con una scheda per ogni cliente dietro di essa.",
   "video": {
     "label": "L’Outbox di Clienti: una persona apre un messaggio preparato da un agente, legge perché l’agente ha scelto quel locale, lo invia, e rimanda il successivo all’agente con una nota.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat del sito, Facebook, Instagram e SMS",
-    "text": "Metti una bolla di chat sul tuo sito in pochi minuti: scegli il suo colore e il messaggio di benvenuto, scegli le cartelle da cui l’agente può rispondere e incolla una riga di codice. Collega la tua pagina Facebook e il tuo account Instagram, e i loro messaggi privati arrivano nella stessa casella. Un numero di cellulare tuo porta nella casella anche i messaggi di testo. WhatsApp è in arrivo.",
+    "text": "Metti una bolla di chat sul tuo sito in pochi minuti: scegli il suo colore e il messaggio di benvenuto, scegli le cartelle da cui l’agente può rispondere e incolla una riga di codice. Collega la tua pagina Facebook e il tuo account Instagram, e i loro messaggi privati arrivano nella stessa casella. Un numero di cellulare tuo porta nella casella anche i messaggi di testo, e un numero WhatsApp Business si collega tramite Meta.",
     "figure": {
       "alt": "La pagina di progettazione della chat del sito, con i passaggi a sinistra e un’anteprima in tempo reale della bolla e del pannello della chat a destra.",
       "caption": "Progetta la chat del sito e vedila come la vedranno i visitatori, poi copia una riga di codice."

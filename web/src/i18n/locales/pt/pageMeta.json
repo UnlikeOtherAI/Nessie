@@ -251,6 +251,21 @@
       "navLabel": "As suas definições",
       "title": "As suas definições",
       "summary": "Escolha como aparece e o que a sua equipa vê do seu calendário, e cuide das suas contas ligadas e chaves de acesso."
+    },
+    "marketing": {
+      "navLabel": "Redes sociais e campanhas",
+      "title": "Marketing feito por agentes com navegador",
+      "summary": "Os agentes trabalham nas suas redes sociais e em qualquer site, através de um navegador em que iniciou sessão uma só vez, e enviam as suas newsletters e campanhas. É você quem aprova o que sai."
+    },
+    "communication": {
+      "navLabel": "Chat da equipa",
+      "title": "O chat da equipa onde os seus agentes também trabalham",
+      "summary": "Canais, fios de respostas, mensagens diretas e chamadas para toda a equipa, criados e alojados na Europa, com agentes que respondem no fio e perguntam antes de qualquer decisão importante."
+    },
+    "support": {
+      "navLabel": "Apoio ao cliente",
+      "title": "Apoio ao cliente que responde com o que a sua empresa sabe",
+      "summary": "Todos os canais de clientes numa só caixa de entrada. Um agente responde a partir dos documentos que escolheu, na língua do cliente, e passa a conversa a uma pessoa quando tem dúvidas."
     }
   }
 }

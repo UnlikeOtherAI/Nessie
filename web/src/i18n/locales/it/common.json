@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fai crescere il tuo team con i dipendenti AI",
-    "homeDescription": "Nessie dà al tuo team dipendenti AI con indirizzi email e numeri di telefono propri: un reparto vendite che fa il lavoro di ricerca, un CRM con ogni canale dei clienti, campagne, assistenza in ogni lingua e dipendenti digitali dentro il software che usi già. Un’alternativa europea a Slack; i clienti enterprise possono anche eseguirlo sulla propria infrastruttura, con il nostro supporto. Installa Nessie Computer per collegare la tua macchina.",
+    "homeDescription": "Nessie dà al tuo team dipendenti AI che lavorano nella stessa chat delle tue persone. Trovano nuovi clienti, sviluppano software sui tuoi computer, gestiscono il tuo marketing con browser propri e rispondono ai clienti a partire dai tuoi documenti. Un’alternativa europea a Slack; i clienti enterprise possono anche eseguirlo sulla propria infrastruttura, con il nostro supporto. Installa Nessie Computer per collegare la tua macchina.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Soluzioni",
+      "areas": {
+        "sales": {
+          "label": "Vendite",
+          "summary": "Troviamo noi le commesse. I tuoi venditori chiudono la trattativa."
+        },
+        "development": {
+          "label": "Sviluppo",
+          "summary": "Ticket scritti e realizzati sui tuoi computer."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenti con browser che lavorano nei tuoi account."
+        },
+        "communication": {
+          "label": "Comunicazione",
+          "summary": "La chat del team in cui lavorano anche i tuoi agenti."
+        },
+        "support": {
+          "label": "Assistenza",
+          "summary": "Risposte dai tuoi documenti, su ogni canale."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Nuovi clienti e commesse",
           "summary": "Seguiamo ogni gara e ogni acquirente del tuo mercato; i tuoi venditori ricevono incontri già fissati."
         },
         "sales": {
-          "label": "Reparto vendite",
-          "summary": "Liste di contatti, primo contatto e follow-up affidati agli agenti; i contatti caldi passano alle tue persone."
+          "label": "Reparto vendite"
         },
         "crm": {
-          "label": "CRM e canali con i clienti",
-          "summary": "Chat del sito web, SMS, caselle condivise, newsletter, social."
-        },
-        "employees": {
-          "label": "Dipendenti digitali",
-          "summary": "Un frammento di codice porta un agente dentro il software che usi già."
-        },
-        "browsers": {
-          "label": "Agenti con browser",
-          "summary": "Accedi a un account una volta; gli agenti lavorano su qualsiasi sito web, con o senza connettore."
-        },
-        "sharedDocuments": {
-          "label": "Documenti condivisi",
-          "summary": "Documenti, spreadsheet e file in cui persone e agenti lavorano insieme."
+          "label": "CRM e canali con i clienti"
         },
         "development": {
-          "label": "Sviluppo software",
-          "summary": "Un agente CTO scrive i ticket e li sviluppa sui tuoi computer."
-        },
-        "localAi": {
-          "label": "Modelli di IA propri",
-          "summary": "Esegui gli agenti con il tuo piano di IA o con modelli che ospiti tu."
-        },
-        "agents": {
-          "label": "Agenti IA",
-          "summary": "Descrivi un agente in una conversazione; resta al comando mentre lavora."
+          "label": "Sviluppo software"
         },
         "projectManagement": {
-          "label": "Gestione dei progetti",
-          "summary": "Bacheche e ticket in cui persone e agenti lavorano fianco a fianco."
+          "label": "Gestione dei progetti"
+        },
+        "localAi": {
+          "label": "Modelli di IA propri"
+        },
+        "marketing": {
+          "label": "Social media e campagne"
+        },
+        "browsers": {
+          "label": "Agenti con browser"
+        },
+        "communication": {
+          "label": "Chat del team"
+        },
+        "agents": {
+          "label": "Agenti IA"
+        },
+        "support": {
+          "label": "Assistenza clienti"
+        },
+        "sharedDocuments": {
+          "label": "Documenti condivisi"
+        },
+        "employees": {
+          "label": "Dipendenti digitali"
         },
         "industries": {
           "label": "Settori",
@@ -118,13 +140,16 @@
       "title": "Soluzioni",
       "sales": "Reparto vendite",
       "crm": "CRM e canali con i clienti",
-      "employees": "Dipendenti digitali",
-      "browsers": "Agenti con browser",
-      "sharedDocuments": "Documenti condivisi",
       "development": "Sviluppo software",
-      "localAi": "Modelli di IA propri",
-      "agents": "Agenti IA",
       "projectManagement": "Gestione dei progetti",
+      "localAi": "Modelli di IA propri",
+      "marketing": "Social media e campagne",
+      "browsers": "Agenti con browser",
+      "communication": "Chat del team",
+      "agents": "Agenti IA",
+      "support": "Assistenza clienti",
+      "sharedDocuments": "Documenti condivisi",
+      "employees": "Dipendenti digitali",
       "industries": "Settori"
     },
     "documentation": {

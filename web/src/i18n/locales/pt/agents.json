@@ -1,4 +1,5 @@
 {
+  "area": "Procura o chat que as suas pessoas e os agentes partilham? <communication>Veja o chat da equipa</communication>.",
   "intro": "Toda a equipa tem trabalho que é claro, repetido e que ninguém gosta de fazer: a verificação da manhã, a primeira resposta, o resumo, o seguimento. No Nessie entrega-o a um agente — um colega de IA com um nome, uma descrição de funções e apenas o acesso que lhe der — e ele faz o trabalho onde a sua equipa já conversa.",
   "channelDemo": {
     "channel": "operações",

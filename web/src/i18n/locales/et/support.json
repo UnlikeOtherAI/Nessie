@@ -1,0 +1,52 @@
+{
+  "intro": "Enamikule klienditoe küsimustele on juba vastatud. Lahtiolekuajad, tagastuspoliitika, kus tellimus on: vastus on kuskile kirja pandud ja inimene peab selle ikkagi üles leidma ja uuesti ära trükkima, ükskõik mis kellaajal klient kirjutab. Nessies vastab agent neile küsimustele sinu enda dokumentidest ja sinu inimesed võtavad vestlused, mis vajavad inimest.",
+  "inbox": {
+    "title": "Kõik kliendikanalid ühes postkastis",
+    "text": "Veebilehe vestlus, e-kiri, tekstisõnumid, WhatsApp, Facebooki ja Instagrami sõnumid jõuavad kõik jaotisse <strong>Kliendid</strong>. Meeskond näeb, mille keegi pole võtnud, mis on nende oma ja mis ootab klienti. Igaüks saab vestluse määrata, jätta kolleegidele märkme, muuta selle tööülesandeks või märkida lahendatuks.",
+    "guide": "Kuidas postkast toimib: <guide>Klientide postkasti juhend</guide>. Kuidas iga kanal ühendada: <channels>Ühenda kliendikanalid</channels>."
+  },
+  "answers": {
+    "title": "Vastused sinu dokumentidest, ja ainult nendest",
+    "text": "Pane oma teadmised jaotisse Dokumendid: hinnakiri, tagastuspoliitika, kasutusjuhend, vastused kahekümnele küsimusele, mida iga päev saad. Veebilehe vestluse jaoks nimetad kaustad, millest agent tohib vastata. Ta otsib neist nii tähenduse kui ka täpsete sõnade järgi ja vastab sellest, mida seal leiab. Ta ei saa lugeda midagi väljaspool neid kaustu ning külastajatele öeldakse alati, et vastab tehisintellekt.",
+    "after": "Kui muudad dokumenti, kasutab järgmine vastus uut teksti. Midagi ei pea uuesti õpetama. <documents>Kuidas dokumendid Nessies toimivad</documents>."
+  },
+  "roles": {
+    "title": "Sina valid, kui palju agent teeb",
+    "text": "Igal kanali agendil on üks roll ja sa saad seda igal ajal muuta.",
+    "items": [
+      "<strong>Aitab, kui palutakse.</strong> Agent hoiab vestlusest eemale, kuni keegi sinu inimestest palub tal mustandit või fakti.",
+      "<strong>Mustandid kinnitamiseks.</strong> Agent kirjutab iga vastuse ja inimene loeb selle läbi ning saadab.",
+      "<strong>Vastab automaatselt.</strong> Agent vastab ise ja peatub, kui ta ei ole kindel."
+    ],
+    "after": "E-kirja puhul koostab agent vastuse alati ette ja inimene vajutab Saada, nii et midagi ei lahku sinu ettevõtte aadressilt lugemata."
+  },
+  "handover": {
+    "title": "Inimene on alati ühe vajutuse kaugusel",
+    "items": [
+      "<strong>Ta küsib, mitte ei oleta.</strong> Kui agent ei oska vastata, ütleb ta seda, annab vestluse meeskonnale ja märgib selle postkastis.",
+      "<strong>Võta üle.</strong> Igaüks meeskonnas saab vajutada <strong>Võta üle</strong>, kliendile vastata ja vestluse tagasi anda nupuga <strong>Jätka automaatseid vastuseid</strong>.",
+      "<strong>Märguanded olulise kohta.</strong> Agent teavitab kaebusest või ostuvalmis kliendist inimest, kellele vestlus on määratud.",
+      "<strong>Sinu seatud piirid.</strong> Sa piirad automaatsete vastuste arvu, mida kanal päevas saadab. Sõnum, mis üritab agendile juhiseid anda, märgitakse ja selle vastus jääb mustandiks ootama."
+    ]
+  },
+  "language": {
+    "title": "Kliendi keeles",
+    "text": "Klient kirjutab jaapani keeles. Sina loed sõnumit oma keeles nupuga <strong>Tõlgi sõnum</strong>, kirjutad vastuse oma keeles ja klient saab selle enda keeles. Agent vastab keeles, milles klient kirjutas."
+  },
+  "services": {
+    "title": "Rohkem kui vastused",
+    "text": "Mõned küsimused lõpevad tööga: laua broneerimine, tellimuse kontrollimine. Sa kirjeldad iga teenuse, mida agent kanalil pakkuda tohib. Agent täidab selle teenuse taotluse ja mitte midagi muud ning sina otsustad, kas inimene kinnitab igaühe. Ta võib ka soovitada viia klient CRM-is järgmisele etapile ja ka selle kinnitab inimene.",
+    "link": "Sinu enda tarkvaras aitab <employees>digitaalne töötaja</employees> seda kasutavat inimest, lehel, kus ta parajasti on."
+  },
+  "start": {
+    "title": "Alusta veebivestlusega",
+    "steps": [
+      "Ava <strong>Kliendid</strong> ja vajuta <strong>Proovi Kliente tasuta kuu aega</strong>.",
+      "Pane oma vastused ühte kausta jaotises <strong>Dokumendid</strong>.",
+      "Lisa <channels>veebivestlus</channels>, vali agent ja see kaust ning kleebi üks koodirida oma lehele.",
+      "Alusta valikuga <strong>Mustandid kinnitamiseks</strong> ja loe, mida agent kirjutab. Lülitu valikule <strong>Vastab automaatselt</strong>, kui sa temas kindel oled."
+    ],
+    "see": "Vaata seda tööl <restaurant>restoranis</restaurant>, <shop>poes</shop> või <hotel>hotellis</hotel>, või loe <crm>CRM-ist ja kliendikanalitest</crm>, millele klienditugi toetub.",
+    "cta": "Taotle kutset"
+  }
+}

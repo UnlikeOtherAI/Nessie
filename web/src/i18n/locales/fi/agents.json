@@ -1,4 +1,5 @@
 {
+  "area": "Etsitkö chattia, jota ihmisesi ja agenttisi käyttävät yhdessä? <communication>Katso tiimin chat</communication>.",
   "intro": "Jokaisella tiimillä on selkeitä, toistuvia tehtäviä, joista kukaan ei erityisemmin pidä: aamun tarkistus, ensimmäinen vastaus, yhteenveto ja seuranta. Nessie-tiimissä voit antaa ne agentille — tekoälykollegalle, jolla on nimi, tehtävänkuva ja vain antamasi käyttöoikeudet. Se tekee työn siellä, missä tiimisi jo keskustelee.",
   "channelDemo": {
     "channel": "operations",

@@ -1,0 +1,52 @@
+{
+  "intro": "La plupart des questions d’assistance ont déjà reçu une réponse. Les horaires, la politique de retour, où en est la commande : la réponse est écrite quelque part, et une personne doit encore la retrouver et la retaper, à l’heure où le client écrit. Dans Nessie, un agent répond à ces questions à partir de vos propres documents, et vos équipes prennent les conversations qui demandent une personne.",
+  "inbox": {
+    "title": "Tous les canaux clients dans une seule boîte de réception",
+    "text": "Le chat de votre site, l’e-mail, les SMS, WhatsApp, les messages Facebook et Instagram arrivent tous dans <strong>Clients</strong>. Votre équipe voit ce que personne n’a pris, ce qui lui revient et ce qui attend le client. Chacun peut attribuer une conversation, laisser une note à ses collègues, en faire un ticket ou la résoudre.",
+    "guide": "Comment fonctionne la boîte de réception : <guide>le guide de la boîte de réception Clients</guide>. Comment connecter chaque canal : <channels>Connecter les canaux clients</channels>."
+  },
+  "answers": {
+    "title": "Des réponses tirées de vos documents, et seulement d’eux",
+    "text": "Placez ce que vous savez dans Documents : la liste de prix, la politique de retour, le mode d’emploi, les réponses aux vingt questions que vous recevez chaque jour. Pour le chat de votre site, vous désignez les dossiers dans lesquels l’agent peut puiser. Il y cherche par le sens autant que par les mots exacts et répond à partir de ce qu’il y trouve. Il ne peut rien lire en dehors de ces dossiers, et les visiteurs savent toujours qu’une IA leur répond.",
+    "after": "Quand vous modifiez un document, la réponse suivante utilise le nouveau texte. Rien n’est à réentraîner. <documents>Comment fonctionnent les documents dans Nessie</documents>."
+  },
+  "roles": {
+    "title": "Vous choisissez ce que fait l’agent",
+    "text": "Chaque agent d’un canal a un seul rôle, que vous pouvez changer à tout moment.",
+    "items": [
+      "<strong>Aide sur demande.</strong> L’agent reste en dehors de la conversation jusqu’à ce que l’une de vos personnes lui demande un brouillon ou une information.",
+      "<strong>Brouillons à approuver.</strong> L’agent rédige chaque réponse, et une personne la relit et l’envoie.",
+      "<strong>Répond automatiquement.</strong> L’agent répond seul et s’arrête dès qu’il a un doute."
+    ],
+    "after": "Par e-mail, l’agent prépare toujours la réponse et une personne appuie sur Envoyer : rien ne part de l’adresse de votre entreprise sans avoir été lu."
+  },
+  "handover": {
+    "title": "Une personne est toujours à un clic",
+    "items": [
+      "<strong>Il demande plutôt que de deviner.</strong> Quand l’agent ne sait pas répondre, il le dit, passe la conversation à votre équipe et la signale dans la boîte de réception.",
+      "<strong>Prendre le relais.</strong> Chacun dans l’équipe peut appuyer sur <strong>Prendre le relais</strong>, répondre au client puis rendre la conversation à l’agent avec <strong>Reprendre les réponses automatiques</strong>.",
+      "<strong>Des alertes pour ce qui compte.</strong> L’agent signale une réclamation ou un prospect prêt à acheter à la personne à qui la conversation est attribuée.",
+      "<strong>Des limites que vous fixez.</strong> Vous plafonnez le nombre de réponses automatiques qu’un canal peut envoyer par jour. Un message qui tente de donner des instructions à l’agent est signalé, et sa réponse attend en brouillon."
+    ]
+  },
+  "language": {
+    "title": "Dans la langue du client",
+    "text": "Un client écrit en japonais. Vous lisez son message dans votre langue avec <strong>Traduire le message</strong>, vous rédigez votre réponse dans votre langue, et le client la reçoit dans la sienne. L’agent répond dans la langue dans laquelle le client a écrit."
+  },
+  "services": {
+    "title": "Plus que des réponses",
+    "text": "Certaines questions débouchent sur un travail : réserver une table, vérifier une commande. Vous décrivez chaque service que l’agent peut proposer sur un canal. L’agent remplit une demande pour ce service, et rien d’autre, et vous décidez si une personne approuve chacune d’elles. Il peut aussi proposer de faire passer un client à l’étape suivante du CRM, et une personne l’approuve aussi.",
+    "link": "Dans votre propre logiciel, un <employees>employé numérique</employees> aide la personne qui l’utilise, sur la page où elle se trouve."
+  },
+  "start": {
+    "title": "Commencez par le chat du site",
+    "steps": [
+      "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Essayer Clients gratuitement pendant un mois</strong>.",
+      "Placez vos réponses dans un dossier de <strong>Documents</strong>.",
+      "Ajoutez un <channels>chat de site web</channels>, choisissez l’agent et ce dossier, puis collez une ligne de code dans votre site.",
+      "Commencez avec <strong>Brouillons à approuver</strong> et lisez ce que l’agent écrit. Passez à <strong>Répond automatiquement</strong> quand vous lui faites confiance."
+    ],
+    "see": "Voyez-le au travail dans un <restaurant>restaurant</restaurant>, un <shop>commerce</shop> ou un <hotel>hôtel</hotel>, ou lisez le <crm>CRM et les canaux clients</crm> sur lesquels repose l’assistance.",
+    "cta": "Demander une invitation"
+  }
+}

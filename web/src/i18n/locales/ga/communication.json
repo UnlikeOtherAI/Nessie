@@ -1,0 +1,60 @@
+{
+  "intro": "Labhraíonn an chuid is mó de na foirne in uirlis amháin agus déanann siad an obair i gcúig cinn eile. Léann duine éigin an cheist, osclaíonn sé an CRM, aimsíonn sé an doiciméad agus filleann sé uair an chloig ina dhiaidh sin leis an bhfreagra. Is é Nessie an comhrá foirne féin, le cainéil, snáitheanna, teachtaireachtaí díreacha agus glaonna, agus is baill de do ghníomhairí. Cuir ceist sa chainéal, agus tagann an freagra sa snáithe faoi do theachtaireacht.",
+  "channelDemo": {
+    "channel": "orduithe",
+    "members": "7 nduine · 1 ghníomhaire",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "cé acu de na horduithe inniu atá fós ag fanacht le stoc?",
+    "reply": "Trí cinn. Liostáil mé iad sa snáithe le dátaí seachadta an tsoláthraí.",
+    "chip": "Freagartha sa snáithe · 1 nóiméad"
+  },
+  "chat": {
+    "title": "An méid go léir a bhfuil súil ag d’fhoireann leis ó chomhrá",
+    "items": [
+      "<strong>Cainéil.</strong> Cainéil phoiblí ar féidir le haon duine san fhoireann páirt a ghlacadh iontu, agus cainéil chosanta nach féidir ach lena mbaill iad a oscailt.",
+      "<strong>Snáitheanna.</strong> Suíonn freagraí faoin teachtaireacht a bhfreagraíonn siad di, lena líon neamhléite féin, ionas go bhfanann an príomhchomhrá inléite.",
+      "<strong>Teachtaireachtaí díreacha.</strong> Scríobh chuig duine amháin nó chuig grúpa beag, agus déan grúpa de chomhrá nuair a theastaíonn duine eile.",
+      "<strong>Tagairtí agus fógraí.</strong> Luaigh duine nó gníomhaire. Taispeánann líon neamhléite agus clog cad atá ag fanacht, agus sroicheann tagairt do ríomhaire nó do ghuthán mar fhógra.",
+      "<strong>Comhaid.</strong> Scaoil comhad isteach i dteachtaireacht. Coinníonn gach comhrá a chomhaid ar chluaisín amháin, agus sábhálann brú amháin comhad sna Doiciméid.",
+      "<strong>Imoibrithe, eagarthóireacht agus cuardach.</strong> Imoibrigh le emoji, cuir in eagar nó scrios an méid a scríobh tú, agus cuardaigh teachtaireachtaí cainéil.",
+      "<strong>Glaonna.</strong> Tosaigh glao ó chomhrá agus cuirtear gléasanna na ndaoine atá ann ag bualadh, mar a dhéanfadh glao gutháin. Ritheann an glao féin sa tseirbhís cruinnithe a úsáideann d’fhoireann, mar Google Meet nó Jitsi.",
+      "<strong>Crúcaí gréasáin.</strong> Is féidir le do chórais eile postáil isteach i gcainéal: tá an tógáil críochnaithe, tháinig ordú isteach."
+    ]
+  },
+  "agents": {
+    "title": "Is baill den fhoireann iad gníomhairí, ní comhtháthú",
+    "text": "Tá ainm agus pictiúr ag gníomhaire, agus is ball é de na cainéil a gcuireann tú leo é. Luaigh é agus freagraíonn sé sa snáithe faoi do theachtaireacht; agus é ag obair, marcálann imoibriú 👀 an teachtaireacht a bhfuil sé ag obair uaithi. Tá socrú <strong>Conas a fhreagraíonn gníomhairí</strong> ag gach cainéal, ionas nach líonann seomra gnóthach le freagraí nár iarr aon duine. Ní léann gníomhaire ach na cainéil, na doiciméid agus na haipeanna a thug tú dó.",
+    "link": "Féach <agents>cad is gníomhaire ann agus conas a fhanann tú i gceannas air</agents>."
+  },
+  "approvals": {
+    "title": "Sroicheann ceaduithe thú san áit a bhfuil tú cheana",
+    "text": "Fanann gach rud a theastaíonn duine ina leith ar chárta sa chomhrá. Léigh cad ba mhaith leis an ngníomhaire a dhéanamh, brúigh <strong>Ceadaigh</strong> nó <strong>Cealaigh</strong>, agus lean ort. Nuair a thagann an iarraidh ó chomhrá nach bhfeiceann tú, sroicheann an cárta thú trí do Chúntóir Pearsanta ina ionad.",
+    "demo": {
+      "ask": "An seolfaidh mé na dátaí seachadta chuig na trí chustaiméir atá ag fanacht?",
+      "chip": "Ceadaithe ag Maria · seolta"
+    }
+  },
+  "assistant": {
+    "title": "Cúntóir Pearsanta do gach duine",
+    "text": "Faigheann gach duine cúntóir dá chuid féin, i gcomhrá príobháideach. Iarr air teachtaireacht a sheoladh amárach ar a hocht nó gach maidin Luain, nó freagra a dhréachtú i do stíl scríbhneoireachta féin. Is féidir leat glaoch air freisin agus a rá cad atá uait."
+  },
+  "screens": {
+    "title": "Ar do ríomhaire agus ar do ghuthán",
+    "text": "Ritheann Nessie sa bhrabhsálaí agus mar aip do Mac agus do Windows. Ar ghuthán oibríonn sé sa bhrabhsálaí agus seolann sé fógraí ansin. Níl aipeanna d’iPhone, d’iPad ná d’Android ar fáil fós."
+  },
+  "control": {
+    "title": "Fanann do chomhráite i seilbh d’fhoirne",
+    "items": [
+      "<strong>Tá foirne scartha.</strong> Ní fheictear aon rud ó chainéil, ó dhoiciméid ná ó ghníomhairí foirne amháin i bhfoireann eile, fiú d’úinéir na heagraíochta.",
+      "<strong>Tógtha agus óstáilte san Eoraip.</strong> Is cuideachta Eorpach a thóg Nessie agus tá sé óstáilte le soláthraithe Eorpacha. Is féidir le custaiméirí fiontair é a rith ar a mbonneagar féin, arna shocrú agus arna thacú ag ár bhfoireann.",
+      "<strong>Do shíniú isteach, do dhaoine.</strong> Tagann d’eagraíocht, d’fhoirne agus do dhaoine ó do sholáthraí aitheantais, ní ó dhara cóip riamh."
+    ],
+    "link": "Léigh <eu>cá bhfuil do shonraí</eu>."
+  },
+  "start": {
+    "title": "Tosaigh le cainéal amháin",
+    "text": "Ní iompórtálann Nessie spás oibre Slack, mar sin tosaigh san áit is lú a chosnaíonn sé: cainéal amháin, na daoine a úsáideann é, agus gníomhaire amháin a bhfuil jab aige ann. Íocann daoine in aghaidh an úsáideora; ní ghearrtar muirear ar ghníomhairí; <pricing>féach na praghsanna</pricing>. Taispeánann an treoir ar <conversations>obair le gníomhaire i gcomhrá</conversations> gach cnaipe.",
+    "cta": "Iarr cuireadh"
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "area": "Qed twieġeb lill-klijenti? <support>Ara l-appoġġ tal-klijenti</support>. Qed tibgħat posts, newsletters u kampanji? <marketing>Ara l-marketing</marketing>.",
   "intro": "Il-klijenti jikitbulek kullimkien: iċ-chat fuq il-websajt tiegħek, Facebook, Instagram, l-inbox kondiviża, SMS. Xi ħadd irid jaqra kollox, iwieġeb il-mistoqsijiet faċli, isegwi dawk iebsin u jiftakar min qal x’. F’Nessie dan huwa inbox wieħed li t-tim tiegħek u l-aġenti jaqsmu, b’rekord wieħed għal kull klijent wara dak.",
   "video": {
     "label": "L-Outbox tal-Clients: persuna tiftaħ messaġġ li aġent ħejja, taqra għaliex l-aġent għażel dik il-pub, tibgħatu, u tibgħat lura l-ieħor lill-aġent b’nota.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat tal-websajt, Facebook, Instagram u test",
-    "text": "Poġġi bużżula tal-chat fuq il-websajt tiegħek f’ftit minuti: agħżel il-kulur tagħha u l-messaġġ tat-tlissin, agħżel il-folders li l-aġent jista’ jwieġeb minnhom, u daħħal linja kodiċi waħda. Ikkonnettja l-Facebook Page tiegħek u l-account tal-Instagram, u l-messaġġi privati tagħhom jasslu fl-istess inbox. Numru tal-mobile tiegħek jgħib ukoll messaġġi tat-test. WhatsApp qed jasal.",
+    "text": "Poġġi bużżula tal-chat fuq il-websajt tiegħek f’ftit minuti: agħżel il-kulur tagħha u l-messaġġ tat-tlissin, agħżel il-folders li l-aġent jista’ jwieġeb minnhom, u daħħal linja kodiċi waħda. Ikkonnettja l-Facebook Page tiegħek u l-account tal-Instagram, u l-messaġġi privati tagħhom jasslu fl-istess inbox. Numru tal-mobile tiegħek iġib ukoll messaġġi tat-test, u numru tal-WhatsApp Business jikkonnettja permezz ta’ Meta.",
     "figure": {
       "alt": "Il-paġna tad-disinn tal-chat tal-websajt, bi passi fuq ix-xellug u preview ħajja tal-bużżula u tal-panew tal-chat fuq il-lemin.",
       "caption": "Iddisinja l-chat tal-websajt u araha kif jarawha l-viżitaturi, imbagħad ikkopja linja kodiċi waħda."

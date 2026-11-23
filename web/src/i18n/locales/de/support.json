@@ -1,0 +1,52 @@
+{
+  "intro": "Die meisten Supportfragen wurden schon einmal beantwortet. Die Öffnungszeiten, die Rückgaberegeln, wo die Bestellung ist: Die Antwort steht irgendwo, und trotzdem muss eine Person sie finden und noch einmal eintippen, zu jeder Uhrzeit, zu der der Kunde schreibt. In Nessie beantwortet ein Agent diese Fragen aus Ihren eigenen Dokumenten, und Ihre Leute übernehmen die Unterhaltungen, die eine Person brauchen.",
+  "inbox": {
+    "title": "Alle Kundenkanäle in einem Posteingang",
+    "text": "Der Chat auf Ihrer Website, E-Mail, SMS, WhatsApp, Facebook- und Instagram-Nachrichten landen alle in <strong>Clients</strong>. Ihr Team sieht, was noch niemand angenommen hat, was ihm gehört und was auf den Kunden wartet. Jede Person kann eine Unterhaltung zuweisen, Kolleginnen und Kollegen eine Notiz hinterlassen, daraus ein Ticket machen oder sie abschließen.",
+    "guide": "So funktioniert der Posteingang: <guide>Anleitung zum Clients-Posteingang</guide>. So verbinden Sie jeden Kanal: <channels>Kundenkanäle verbinden</channels>."
+  },
+  "answers": {
+    "title": "Antworten aus Ihren Dokumenten, und nur aus diesen",
+    "text": "Legen Sie Ihr Wissen in Dokumente: die Preisliste, die Rückgaberegeln, das Handbuch, die Antworten auf die zwanzig Fragen, die Sie jeden Tag bekommen. Für den Chat auf Ihrer Website bestimmen Sie die Ordner, aus denen der Agent antworten darf. Er durchsucht sie nach Bedeutung und nach exakten Wörtern und antwortet aus dem, was er dort findet. Außerhalb dieser Ordner kann er nichts lesen, und Besucher erfahren immer, dass eine KI antwortet.",
+    "after": "Wenn Sie ein Dokument ändern, nutzt die nächste Antwort den neuen Text. Nichts muss neu trainiert werden. <documents>So funktionieren Dokumente in Nessie</documents>."
+  },
+  "roles": {
+    "title": "Sie bestimmen, wie viel der Agent übernimmt",
+    "text": "Jeder Agent auf einem Kanal hat genau eine Rolle, die Sie jederzeit ändern können.",
+    "items": [
+      "<strong>Hilft auf Anfrage.</strong> Der Agent hält sich aus der Unterhaltung heraus, bis eine Ihrer Personen ihn um einen Entwurf oder eine Auskunft bittet.",
+      "<strong>Entwürfe zur Freigabe.</strong> Der Agent schreibt jede Antwort, und eine Person liest sie und sendet sie.",
+      "<strong>Antwortet automatisch.</strong> Der Agent antwortet selbstständig und hört auf, wenn er unsicher ist."
+    ],
+    "after": "Bei E-Mail bereitet der Agent die Antwort immer nur vor, und eine Person drückt auf Senden. So geht nichts ungelesen von Ihrer Firmenadresse hinaus."
+  },
+  "handover": {
+    "title": "Eine Person ist immer einen Klick entfernt",
+    "items": [
+      "<strong>Er fragt, statt zu raten.</strong> Kann der Agent nicht antworten, sagt er das, übergibt die Unterhaltung an Ihr Team und markiert sie im Posteingang.",
+      "<strong>Übernehmen.</strong> Jede Person im Team kann <strong>Übernehmen</strong> drücken, dem Kunden antworten und die Unterhaltung mit <strong>Automatische Antworten fortsetzen</strong> an den Agenten zurückgeben.",
+      "<strong>Hinweise bei Wichtigem.</strong> Der Agent meldet eine Beschwerde oder einen Interessenten, der kaufen möchte, der Person, der die Unterhaltung zugewiesen ist.",
+      "<strong>Grenzen, die Sie setzen.</strong> Sie begrenzen, wie viele automatische Antworten ein Kanal pro Tag senden darf. Eine Nachricht, die dem Agenten Anweisungen geben will, wird markiert, und seine Antwort wartet als Entwurf."
+    ]
+  },
+  "language": {
+    "title": "In der Sprache des Kunden",
+    "text": "Ein Kunde schreibt auf Japanisch. Sie lesen die Nachricht mit <strong>Nachricht übersetzen</strong> in Ihrer Sprache, schreiben Ihre Antwort in Ihrer Sprache, und der Kunde erhält sie in seiner. Der Agent antwortet in der Sprache, in der der Kunde geschrieben hat."
+  },
+  "services": {
+    "title": "Mehr als Antworten",
+    "text": "Manche Fragen enden in Arbeit: einen Tisch reservieren, eine Bestellung prüfen. Sie beschreiben jede Dienstleistung, die der Agent auf einem Kanal anbieten darf. Der Agent füllt für diese Dienstleistung eine Anfrage aus und sonst nichts, und Sie entscheiden, ob eine Person jede genehmigt. Er kann auch vorschlagen, einen Kunden im CRM in die nächste Phase zu verschieben, und auch das genehmigt eine Person.",
+    "link": "In Ihrer eigenen Software hilft ein <employees>digitaler Mitarbeitender</employees> der Person, die sie nutzt, auf der Seite, auf der sie gerade ist."
+  },
+  "start": {
+    "title": "Beginnen Sie mit dem Website-Chat",
+    "steps": [
+      "Öffnen Sie <strong>Clients</strong> und drücken Sie <strong>Clients einen Monat kostenlos testen</strong>.",
+      "Legen Sie Ihre Antworten in einen Ordner unter <strong>Dokumente</strong>.",
+      "Fügen Sie einen <channels>Website-Chat</channels> hinzu, wählen Sie den Agenten und diesen Ordner und fügen Sie eine Zeile Code in Ihre Website ein.",
+      "Beginnen Sie mit <strong>Entwürfe zur Freigabe</strong> und lesen Sie, was der Agent schreibt. Wechseln Sie zu <strong>Antwortet automatisch</strong>, wenn Sie ihm vertrauen."
+    ],
+    "see": "Sehen Sie ihn bei der Arbeit in einem <restaurant>Restaurant</restaurant>, einem <shop>Geschäft</shop> oder einem <hotel>Hotel</hotel>, oder lesen Sie über das <crm>CRM und die Kundenkanäle</crm>, auf denen der Support aufbaut.",
+    "cta": "Einladung anfordern"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "intro": "Pemasaran di perusahaan kecil adalah satu orang dan daftar yang tak pernah memendek: posting minggu ini, buletin, komentar yang belum dijawab siapa pun, harga baru pesaing. Sebagian besar pekerjaan itu terjadi di situs web yang tidak terhubung ke alat apa pun. Agen Nessie punya browser, jadi mereka bekerja di tempat pekerjaan itu berlangsung, sudah masuk ke akun Anda, dan Anda menyetujui apa yang dikirim.",
+  "socialDemo": {
+    "network": "Instagram Anda · akun bisnis",
+    "post": "Baru minggu ini di keran kami: porter musim gugur.",
+    "person": "Luca Bianchi",
+    "comment": "Apakah kalian mengirim ke Milan?",
+    "reply": "Ya, kami kirim ke Milan. Pesanan sebelum hari Kamis tiba di akhir pekan.",
+    "chip": "Diposting dan dijawab · Anda menyetujui posting-nya"
+  },
+  "browsers": {
+    "title": "Agen bekerja di akun Anda lewat browser",
+    "text": "Facebook, Instagram, dan TikTok tidak menyediakan koneksi yang bisa dipakai agen untuk bisnis kecil. Browser tidak memerlukannya. Seseorang memasukkan akun perusahaan ke browser tim sekali saja, lalu agen dengan akses browser bekerja di sana seperti Anda: menerbitkan posting yang Anda setujui, menjawab komentar dengan gaya Anda, dan melaporkan apa yang terjadi. Kata sandi langsung masuk ke halaman; agen tidak pernah melihatnya. Anda dapat menonton browser saat agen bekerja dan mengambil alih kendali kapan saja.",
+    "link": "Cara kerjanya, dan apa lagi yang dijangkaunya: <browsers>agen dengan browser</browsers>."
+  },
+  "jobs": {
+    "title": "Yang dikerjakan agen pemasaran dalam seminggu",
+    "items": [
+      "<strong>Posting.</strong> Ia menyusun draf posting minggu ini dari apa yang perusahaan Anda rilis minggu ini, menunjukkannya kepada Anda di saluran, dan menerbitkan yang Anda setujui.",
+      "<strong>Komentar.</strong> Ia membaca komentar di halaman Anda dan menjawab yang bisa dijawabnya; sisanya ia bawa kepada Anda.",
+      "<strong>Riset.</strong> Ia mencari di web, membaca situs dan daftar harga pesaing di browsernya, lalu menulis apa yang berubah ke dalam dokumen.",
+      "<strong>Laporan hari Senin.</strong> Pada waktu yang Anda tentukan, misalnya setiap Senin pukul sembilan, ia membaca akun Google Analytics yang terhubung dan memberi tahu saluran angka mana yang berubah."
+    ],
+    "after": "Nessie tidak membuat gambar untuk posting. Agen memakai foto dan karya seni yang Anda simpan di Dokumen."
+  },
+  "newsletters": {
+    "title": "Buletin dari kotak surat Anda sendiri",
+    "text": "Susun buletin dari blok: judul, teks, gambar, tombol. Kirim uji coba ke kotak masuk Anda sendiri, lalu kirim atau jadwalkan ke daftar kontak dari alamat tim Anda sendiri. Laporan menunjukkan siapa yang membuka, mengeklik, berhenti berlangganan, atau gagal terkirim, dibandingkan dengan rata-rata Anda. Agen dapat menindaklanjuti orang yang mengeklik, dan seseorang menyetujui apa yang dikirimnya. Pelanggan baru bergabung lewat formulir pendaftaran yang mereka konfirmasi lewat email.",
+    "guide": "Setiap langkah: <guide>Buletin dan formulir</guide>."
+  },
+  "outreach": {
+    "title": "Satu pesan singkat untuk banyak orang",
+    "text": "Misalnya “Toko tutup hari Senin” atau “Menu baru mulai hari Jumat”. Satu batch penjangkauan mengirim satu pesan singkat lewat teks atau email ke sebuah daftar, diterjemahkan untuk setiap orang ke bahasa yang tercatat di data kontaknya, dan Anda membaca contoh di setiap bahasa sebelum dikirim. Hanya orang yang setuju menerima pesan pemasaran yang menerimanya. Bila agen menulis kepada tiap orang secara terpisah, setiap pesan menunggu di Outbox bersama alasan agen sampai seseorang mengirimnya.",
+    "guide": "Setiap langkah: <guide>Penjangkauan dan Outbox</guide>."
+  },
+  "lists": {
+    "title": "Satu daftar kontak",
+    "text": "Bawa kontak Anda dari spreadsheet, teks yang ditempel, audiens Mailchimp, atau koneksi LinkedIn Anda. Setiap orang yang menulis kepada Anda ikut ditambahkan. Daftar, persetujuan, dan setiap percakapan berada di satu catatan di <crm>CRM</crm>, yang dipakai bersama oleh penjualan dan dukungan."
+  },
+  "control": {
+    "title": "Tidak ada yang keluar tanpa dibaca",
+    "items": [
+      "Seseorang menyetujui setiap posting, buletin, dan batch penjangkauan sebelum dikirim.",
+      "Sebelum browser agen berpindah ke situs web yang tidak diminta untuk dipakainya, ia bertanya.",
+      "Setiap posting dan pesan ada di saluran atau di catatan kontak, agar bisa dibaca siapa pun di tim."
+    ]
+  },
+  "start": {
+    "title": "Mulai dengan satu akun",
+    "text": "Masukkan satu akun media sosial ke browser tim, beri satu agen akses browser, dan minta posting minggu depan. Lihat bagaimana <brewery>pabrik bir</brewery>, <restaurant>restoran</restaurant>, atau <shop>toko</shop> memakainya, atau bagaimana <sales>penjualan</sales> berjalan di atas kontak yang sama.",
+    "cta": "Minta undangan"
+  }
+}

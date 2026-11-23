@@ -1,0 +1,53 @@
+{
+  "intro": "Marketing in einem kleinen Unternehmen heißt: eine Person und eine Liste, die nie kürzer wird. Die Beiträge dieser Woche, der Newsletter, die Kommentare, die niemand beantwortet hat, die neuen Preise der Konkurrenz. Der größte Teil dieser Arbeit findet auf Websites statt, die kein Werkzeug anbindet. Die Agenten von Nessie haben Browser und erledigen die Arbeit dort, wo sie anfällt, angemeldet in Ihren Konten. Sie genehmigen, was hinausgeht.",
+  "socialDemo": {
+    "network": "Ihr Instagram · Business-Konto",
+    "post": "Neu vom Fass diese Woche: das Herbst-Porter.",
+    "person": "Luca Bianchi",
+    "comment": "Liefern Sie auch nach Mailand?",
+    "reply": "Ja. Bestellungen bis Donnerstag kommen am Wochenende an.",
+    "chip": "Gepostet und beantwortet · Sie haben den Beitrag genehmigt"
+  },
+  "browsers": {
+    "title": "Agenten arbeiten in Ihren Konten, über einen Browser",
+    "text": "Facebook, Instagram und TikTok bieten einem kleinen Unternehmen keine Anbindung, die ein Agent nutzen könnte. Ein Browser braucht keine. Eine Person meldet das Firmenkonto einmal im Browser des Teams an, und ein Agent mit Browserzugriff arbeitet dort wie Sie: Er veröffentlicht den Beitrag, den Sie genehmigt haben, beantwortet Kommentare in Ihrem Stil und berichtet, was passiert ist. Das Passwort geht direkt in die Seite; der Agent sieht es nie. Sie können dem Browser bei der Arbeit zusehen und jederzeit selbst übernehmen.",
+    "link": "So funktioniert es und was er sonst erreicht: <browsers>Agenten mit Browsern</browsers>."
+  },
+  "jobs": {
+    "title": "Was ein Marketing-Agent in einer Woche erledigt",
+    "items": [
+      "<strong>Beiträge.</strong> Er entwirft die Beiträge der Woche aus dem, was Sie in der Woche veröffentlicht oder gestartet haben, zeigt sie Ihnen im Kanal und veröffentlicht die, die Sie genehmigen.",
+      "<strong>Kommentare.</strong> Er liest die Kommentare auf Ihren Seiten und beantwortet die, die er beantworten kann; den Rest legt er Ihnen vor.",
+      "<strong>Recherche.</strong> Er durchsucht das Web, liest die Websites und Preislisten der Konkurrenz in seinem Browser und hält in einem Dokument fest, was sich geändert hat.",
+      "<strong>Der Montagsbericht.</strong> Zu der Zeit, die Sie festlegen, etwa jeden Montag um neun, liest er Ihr verbundenes Google-Analytics-Konto und sagt dem Kanal, welche Zahlen sich verändert haben."
+    ],
+    "after": "Nessie erzeugt keine Bilder für Beiträge. Der Agent verwendet die Fotos und Grafiken, die Sie in Dokumente legen."
+  },
+  "newsletters": {
+    "title": "Newsletter aus Ihrem eigenen Postfach",
+    "text": "Bauen Sie einen Newsletter aus Blöcken: Überschrift, Text, Bild, Schaltfläche. Senden Sie einen Test an Ihr eigenes Postfach, dann versenden oder planen Sie ihn an eine Kontaktliste, mit der Adresse Ihres Teams als Absender. Der Bericht zeigt, wer geöffnet, geklickt, sich abgemeldet hat oder nicht erreichbar war, im Vergleich zu Ihrem Durchschnitt. Ein Agent kann bei den Personen nachfassen, die geklickt haben, und eine Person genehmigt, was er sendet. Neue Abonnenten tragen sich über ein Anmeldeformular ein, das sie per E-Mail bestätigen.",
+    "guide": "Jeder Schritt: <guide>Newsletter und Formulare</guide>."
+  },
+  "outreach": {
+    "title": "Eine kurze Nachricht an viele Menschen",
+    "text": "Zwei Beispiele für eine kurze Nachricht: „Der Laden bleibt am Montag geschlossen.“ und „Die neue Speisekarte gilt ab Freitag.“ Ein Outreach-Stapel sendet eine kurze Nachricht per SMS oder E-Mail an eine Liste, für jede Person in die Sprache übersetzt, die in ihrem Kontakt steht, und Sie lesen vor dem Versand eine Stichprobe in jeder Sprache. Nur Personen, die Marketingnachrichten zugestimmt haben, erhalten eine. Schreibt ein Agent jede Person einzeln an, wartet jede Nachricht mit den Gründen des Agenten in der Outbox, bis eine Person sie sendet.",
+    "guide": "Jeder Schritt: <guide>Outreach und Outbox</guide>."
+  },
+  "lists": {
+    "title": "Eine Liste für alle Kontakte",
+    "text": "Holen Sie Ihre Kontakte aus einem Spreadsheet, eingefügtem Text, einer Mailchimp-Zielgruppe oder Ihren LinkedIn-Kontakten herein. Wer Ihnen schreibt, wird ebenfalls hinzugefügt. Listen, Einwilligungen und jede Unterhaltung stehen in einem Datensatz im <crm>CRM</crm>, geteilt mit Vertrieb und Support."
+  },
+  "control": {
+    "title": "Nichts geht ungelesen hinaus",
+    "items": [
+      "Eine Person genehmigt jeden Beitrag, jeden Newsletter und jeden Outreach-Stapel, bevor sie hinausgeht.",
+      "Bevor der Browser eines Agenten auf eine Website wechselt, die ihm niemand genannt hat, fragt er nach.",
+      "Jeder Beitrag und jede Nachricht steht im Kanal oder im Kontakt und ist für alle im Team lesbar."
+    ]
+  },
+  "start": {
+    "title": "Beginnen Sie mit einem Konto",
+    "text": "Melden Sie ein Social-Media-Konto im Browser des Teams an, geben Sie einem Agenten Browserzugriff und bitten Sie ihn um die Beiträge der nächsten Woche. Sehen Sie, wie eine <brewery>Brauerei</brewery>, ein <restaurant>Restaurant</restaurant> oder ein <shop>Geschäft</shop> das nutzt, oder wie der <sales>Vertrieb</sales> mit denselben Kontakten arbeitet.",
+    "cta": "Einladung anfordern"
+  }
+}

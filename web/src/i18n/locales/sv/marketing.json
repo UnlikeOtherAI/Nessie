@@ -1,0 +1,53 @@
+{
+  "intro": "Marknadsföring i ett litet företag är en person och en lista som aldrig blir kortare: veckans inlägg, nyhetsbrevet, kommentarerna som ingen har svarat på, konkurrentens nya priser. Det mesta av arbetet sker på webbplatser som inget verktyg är kopplat till. Nessies agenter har webbläsare, så de gör jobbet där det sker, inloggade i dina konton, och du godkänner det som går ut.",
+  "socialDemo": {
+    "network": "Ditt Instagram · företagskonto",
+    "post": "Nytt på fat den här veckan: höstportern.",
+    "person": "Luca Bianchi",
+    "comment": "Skickar ni till Milano?",
+    "reply": "Det gör vi. Beställningar som läggs före torsdag kommer fram till helgen.",
+    "chip": "Publicerat och besvarat · du godkände inlägget"
+  },
+  "browsers": {
+    "title": "Agenter arbetar i dina konton, via en webbläsare",
+    "text": "Facebook, Instagram och TikTok erbjuder ett litet företag ingen koppling som en agent kan använda. En webbläsare behöver ingen. En person loggar in företagskontot i teamets webbläsare en gång, och en agent med webbläsaråtkomst arbetar där som du skulle göra: den publicerar inlägget du godkänt, svarar på kommentarer i din stil och rapporterar vad som hände. Lösenordet går direkt in på sidan; agenten ser det aldrig. Du kan följa webbläsaren medan agenten arbetar och ta över när du vill.",
+    "link": "Så fungerar det, och vad mer den når: <browsers>agenter med webbläsare</browsers>."
+  },
+  "jobs": {
+    "title": "Det här gör en marknadsföringsagent under en vecka",
+    "items": [
+      "<strong>Inlägg.</strong> Den skriver veckans inlägg utifrån det ni har släppt den veckan, visar dem för dig i kanalen och publicerar dem du godkänner.",
+      "<strong>Kommentarer.</strong> Den läser kommentarerna på dina sidor och svarar på dem den kan; resten tar den med till dig.",
+      "<strong>Research.</strong> Den söker på webben, läser konkurrenternas webbplatser och prislistor i sin webbläsare och skriver ner vad som har ändrats i ett dokument.",
+      "<strong>Måndagsrapporten.</strong> Vid den tid du har bestämt, till exempel varje måndag klockan nio, läser den ditt anslutna Google Analytics-konto och berättar i kanalen vilka siffror som har ändrats."
+    ],
+    "after": "Nessie genererar inga bilder till inlägg. Agenten använder de foton och den grafik du har i Dokument."
+  },
+  "newsletters": {
+    "title": "Nyhetsbrev från din egen postlåda",
+    "text": "Bygg ett nyhetsbrev av block: en rubrik, text, en bild, en knapp. Skicka ett test till din egen inkorg och skicka eller schemalägg det sedan till en kontaktlista från teamets egen adress. Rapporten visar vilka som öppnade, klickade, avregistrerade sig eller studsade, jämfört med ditt genomsnitt. En agent kan följa upp dem som klickade, och en person godkänner det den skickar. Nya prenumeranter kommer in via ett anmälningsformulär som de bekräftar med e-post.",
+    "guide": "Varje steg: <guide>Nyhetsbrev och formulär</guide>."
+  },
+  "outreach": {
+    "title": "Ett kort meddelande till många",
+    "text": "Ett utskick är ett kort meddelande som går som sms eller e-post till en lista, till exempel ”Butiken är stängd på måndag” eller ”Den nya menyn börjar på fredag”. Det översätts för varje person till det språk som står på kontaktkortet, och du läser ett prov på varje språk innan det går iväg. Bara personer som har samtyckt till marknadsföring får något. När en agent skriver till varje person för sig väntar varje meddelande i utkorgen, med agentens skäl, tills en person skickar det.",
+    "guide": "Varje steg: <guide>Utskick och utkorg</guide>."
+  },
+  "lists": {
+    "title": "En lista över dina kontakter",
+    "text": "Hämta in dina kontakter från ett spreadsheet, inklistrad text, en Mailchimp-målgrupp eller dina LinkedIn-kontakter. Alla som skriver till dig läggs också till. Listor, samtycken och varje konversation finns på ett kort i <crm>CRM</crm>, delat med försäljning och support."
+  },
+  "control": {
+    "title": "Inget går ut oläst",
+    "items": [
+      "En person godkänner varje inlägg, nyhetsbrev och utskick innan det går ut.",
+      "Innan en agents webbläsare går till en webbplats som ingen har bett den besöka frågar den.",
+      "Varje inlägg och meddelande finns i kanalen eller på kontaktens kort, så att alla i teamet kan läsa det."
+    ]
+  },
+  "start": {
+    "title": "Börja med ett konto",
+    "text": "Logga in ett socialt konto i teamets webbläsare, ge en agent webbläsaråtkomst och be den om nästa veckas inlägg. Se hur ett <brewery>bryggeri</brewery>, en <restaurant>restaurang</restaurant> eller en <shop>butik</shop> använder det, eller hur <sales>försäljningen</sales> arbetar med samma kontakter.",
+    "cta": "Begär en inbjudan"
+  }
+}

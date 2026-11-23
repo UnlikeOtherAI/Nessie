@@ -251,6 +251,21 @@
       "navLabel": "Setările dvs.",
       "title": "Setările dvs.",
       "summary": "Alegeți cum apăreți și ce vede echipa din calendarul dvs. și îngrijiți-vă de conturile conectate și de cheile de acces."
+    },
+    "marketing": {
+      "navLabel": "Rețele sociale și campanii",
+      "title": "Marketing făcut de agenți cu browser",
+      "summary": "Agenții lucrează în rețelele dvs. sociale și pe orice site, printr-un browser în care v-ați autentificat o singură dată, și trimit newsletterele și campaniile dvs. Dvs. aprobați ce pleacă."
+    },
+    "communication": {
+      "navLabel": "Chatul echipei",
+      "title": "Chatul echipei în care lucrează și agenții dvs.",
+      "summary": "Canale, fire de răspunsuri, mesaje directe și apeluri pentru toată echipa, create și găzduite în Europa, cu agenți care răspund în fir și întreabă înainte de orice lucru important."
+    },
+    "support": {
+      "navLabel": "Asistență clienți",
+      "title": "Asistență clienți care răspunde din ceea ce știți",
+      "summary": "Toate canalele pentru clienți într-o singură căsuță de intrare. Un agent răspunde din documentele pe care le-ați ales, în limba clientului, și predă conversația unei persoane când nu e sigur."
     }
   }
 }

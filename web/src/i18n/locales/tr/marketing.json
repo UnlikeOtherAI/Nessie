@@ -1,0 +1,53 @@
+{
+  "intro": "Küçük bir şirkette pazarlama, bir kişi ve hiç kısalmayan bir listedir: bu haftanın paylaşımları, bülten, kimsenin yanıtlamadığı yorumlar, rakibin yeni fiyatları. Bu işin çoğu, hiçbir aracın bağlanmadığı web sitelerinde olur. Nessie’nin ajanlarının tarayıcıları var; bu yüzden işi olduğu yerde, hesaplarınızda oturum açmış olarak yaparlar ve dışarı çıkan her şeyi siz onaylarsınız.",
+  "socialDemo": {
+    "network": "Instagram hesabınız · işletme hesabı",
+    "post": "Bu hafta fıçıda yeni: sonbahar porteri.",
+    "person": "Luca Bianchi",
+    "comment": "Milano’ya gönderim yapıyor musunuz?",
+    "reply": "Yapıyoruz. Perşembeden önce verilen siparişler hafta sonu elinizde.",
+    "chip": "Paylaşıldı ve yanıtlandı · paylaşımı siz onayladınız"
+  },
+  "browsers": {
+    "title": "Ajanlar hesaplarınızda, tarayıcı üzerinden çalışır",
+    "text": "Facebook, Instagram ve TikTok küçük bir işletmeye bir ajanın kullanabileceği hiçbir bağlantı sunmaz. Tarayıcının buna ihtiyacı yoktur. Bir kişi şirket hesabında ekibin tarayıcısında bir kez oturum açar; tarayıcı erişimi olan bir ajan orada sizin gibi çalışır: onayladığınız paylaşımı yayımlar, yorumlara sizin üslubunuzla yanıt verir ve ne olduğunu bildirir. Parola doğrudan sayfaya girer; ajan onu hiç görmez. Ajan çalışırken tarayıcıyı izleyebilir ve istediğiniz an kontrolü devralabilirsiniz.",
+    "link": "Nasıl çalıştığı ve başka nelere ulaştığı: <browsers>tarayıcı kullanan ajanlar</browsers>."
+  },
+  "jobs": {
+    "title": "Bir pazarlama ajanı bir haftada ne yapar",
+    "items": [
+      "<strong>Paylaşımlar.</strong> Şirketinizin o hafta çıkardığı ürünlerden ve duyurulardan haftanın paylaşımlarının taslağını hazırlar, kanalda size gösterir ve onayladıklarınızı yayımlar.",
+      "<strong>Yorumlar.</strong> Sayfalarınızdaki yorumları okur ve yanıtlayabildiklerini yanıtlar; gerisini size getirir.",
+      "<strong>Araştırma.</strong> Web’de arama yapar, tarayıcısında rakiplerin sitelerini ve fiyat listelerini okur ve neyin değiştiğini bir belgeye yazar.",
+      "<strong>Pazartesi raporu.</strong> Belirlediğiniz zamanda, örneğin her pazartesi saat dokuzda, bağlı Google Analytics hesabınızı okur ve hangi rakamların değiştiğini kanala anlatır."
+    ],
+    "after": "Nessie paylaşımlar için görsel üretmez. Ajan, Belgeler’de tuttuğunuz fotoğrafları ve tasarımları kullanır."
+  },
+  "newsletters": {
+    "title": "Kendi posta kutunuzdan bültenler",
+    "text": "Bir bülteni bloklardan oluşturun: bir başlık, metin, bir görsel, bir düğme. Kendi gelen kutunuza bir deneme gönderin, sonra ekibinizin kendi adresinden bir kişi listesine gönderin ya da zamanlayın. Rapor, kimin açtığını, tıkladığını, abonelikten çıktığını ya da iletinin ulaşmadığını ortalamanıza kıyasla gösterir. Bir ajan tıklayan kişilerle yeniden iletişime geçebilir ve gönderdiğini bir kişi onaylar. Yeni aboneler, e-postayla doğruladıkları bir kayıt formu aracılığıyla katılır.",
+    "guide": "Tüm adımlar: <guide>Bültenler ve formlar</guide>."
+  },
+  "outreach": {
+    "title": "Çok kişiye kısa bir mesaj",
+    "text": "Bir işletmenin müşterilerine göndereceği kısa bir mesaj şöyle olabilir: “Dükkân pazartesi kapalı; yeni menü cuma günü başlıyor.” Bir toplu iletişim grubu, böyle kısa bir mesajı kısa mesajla ya da e-postayla bir listeye gönderir; her kişi için kişi kaydındaki dile çevrilir ve gitmeden önce her dilde bir örneği siz okursunuz. Mesajı yalnızca pazarlama iletilerini kabul eden kişiler alır. Bir ajan her kişiye ayrı ayrı yazdığında, her mesaj ajanın gerekçeleriyle birlikte bir kişi gönderene kadar Outbox’ta bekler.",
+    "guide": "Tüm adımlar: <guide>Toplu iletişim ve giden kutusu</guide>."
+  },
+  "lists": {
+    "title": "Tek bir kişi listesi",
+    "text": "Kişilerinizi bir spreadsheet’ten, yapıştırılmış metinden, bir Mailchimp kitlesinden ya da LinkedIn bağlantılarınızdan getirin. Size yazan herkes de eklenir. Listeler, onaylar ve her konuşma, satış ve destekle paylaşılan <crm>CRM</crm>’deki tek bir kayıtta durur."
+  },
+  "control": {
+    "title": "Okunmadan hiçbir şey çıkmaz",
+    "items": [
+      "Her paylaşımı, bülteni ve toplu iletişim grubunu çıkmadan önce bir kişi onaylar.",
+      "Bir ajanın tarayıcısı, kendisinden kullanması hiç istenmemiş bir web sitesine geçmeden önce size sorar.",
+      "Her paylaşım ve mesaj, ekipteki herkesin okuyabilmesi için kanalda ya da kişinin kaydında durur."
+    ]
+  },
+  "start": {
+    "title": "Tek bir hesapla başlayın",
+    "text": "Bir sosyal medya hesabında ekibin tarayıcısında oturum açın, bir ajana tarayıcı erişimi verin ve ondan gelecek haftanın paylaşımlarını isteyin. Bir <brewery>bira fabrikasının</brewery>, bir <restaurant>restoranın</restaurant> ya da bir <shop>mağazanın</shop> bunu nasıl kullandığına ya da <sales>satışın</sales> aynı kişilerle nasıl çalıştığına bakın.",
+    "cta": "Davet isteyin"
+  }
+}

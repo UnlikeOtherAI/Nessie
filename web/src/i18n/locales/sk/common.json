@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozšírte svoj tím s AI zamestnancami",
-    "homeDescription": "Nessie poskytuje vášmu tímu AI zamestnancov s vlastnými e-mailovými adresami a telefónnymi číslami: obchodné oddelenie, ktoré pripraví podklady, CRM so všetkými zákazníckymi kanálmi, kampane, podporu v každom jazyku a digitálnych zamestnancov vo vašom existujúcom softvéri. Európska alternatíva k Slacku; podnikoví zákazníci ju môžu prevádzkovať aj na vlastnej infraštruktúre, s našou podporou. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
+    "homeDescription": "Nessie dáva vášmu tímu AI zamestnancov, ktorí pracujú v tom istom chate ako vaši ľudia. Hľadajú nové zákazky, vyvíjajú softvér na vašich vlastných počítačoch, vedú váš marketing vo svojich prehliadačoch a odpovedajú zákazníkom z vašich dokumentov. Európska alternatíva k Slacku; podnikoví zákazníci ju môžu prevádzkovať aj na vlastnej infraštruktúre, s našou podporou. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Riešenia",
+      "areas": {
+        "sales": {
+          "label": "Predaj",
+          "summary": "My nájdeme zákazky. Vaši obchodníci uzavrú obchod."
+        },
+        "development": {
+          "label": "Vývoj",
+          "summary": "Tikety napísané a spracované na vašich vlastných počítačoch."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agenti s prehliadačmi pracujú vo vašich vlastných účtoch."
+        },
+        "communication": {
+          "label": "Komunikácia",
+          "summary": "Tímový chat, v ktorom pracujú aj vaši agenti."
+        },
+        "support": {
+          "label": "Podpora",
+          "summary": "Odpovede z vašich vlastných dokumentov, na každom kanáli."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Nové zákazky a zákazníci",
           "summary": "Sledujeme každý tender a každého kupujúceho na vašom trhu; vaši obchodníci dostanú dohodnuté stretnutia."
         },
         "sales": {
-          "label": "Obchodné oddelenie",
-          "summary": "Zoznamy potenciálnych zákazníkov, prvý kontakt a nadväzujúce správy riešia agenti; teplé kontakty odovzdajú vašim ľuďom."
+          "label": "Obchodné oddelenie"
         },
         "crm": {
-          "label": "CRM a zákaznícke kanály",
-          "summary": "Chat na webe, text, zdieľané schránky, newslettre, sociálne siete."
-        },
-        "employees": {
-          "label": "Digitálni zamestnanci",
-          "summary": "Jeden fragment kódu umiestni agenta do softvéru, ktorý už používate."
-        },
-        "browsers": {
-          "label": "Agenti s prehliadačmi",
-          "summary": "Raz prihláste účet; agenti pracujú na ktoromkoľvek webe, s konektorom alebo bez."
-        },
-        "sharedDocuments": {
-          "label": "Zdieľané dokumenty",
-          "summary": "Dokumenty, spreadsheety a súbory, na ktorých spolupracujú ľudia a agenti."
+          "label": "CRM a zákaznícke kanály"
         },
         "development": {
-          "label": "Vývoj softvéru",
-          "summary": "Agent CTO napíše tikety a vyvinie ich na vašich vlastných počítačoch."
-        },
-        "localAi": {
-          "label": "Vlastné modely AI",
-          "summary": "Spúšťajte agentov na vlastnom predplatnom AI alebo na modeloch, ktoré sami prevádzkujete."
-        },
-        "agents": {
-          "label": "AI agenti",
-          "summary": "Opíšte agenta v konverzácii; kým pracuje, riaďte vy."
+          "label": "Vývoj softvéru"
         },
         "projectManagement": {
-          "label": "Riadenie projektov",
-          "summary": "Nástenky a tikety, na ktorých ľudia a agenti pracujú bok po boku."
+          "label": "Riadenie projektov"
+        },
+        "localAi": {
+          "label": "Vlastné modely AI"
+        },
+        "marketing": {
+          "label": "Sociálne siete a kampane"
+        },
+        "browsers": {
+          "label": "Agenti s prehliadačmi"
+        },
+        "communication": {
+          "label": "Tímový chat"
+        },
+        "agents": {
+          "label": "AI agenti"
+        },
+        "support": {
+          "label": "Zákaznícka podpora"
+        },
+        "sharedDocuments": {
+          "label": "Zdieľané dokumenty"
+        },
+        "employees": {
+          "label": "Digitálni zamestnanci"
         },
         "industries": {
           "label": "Odvetvia",
@@ -118,13 +140,16 @@
       "title": "Riešenia",
       "sales": "Obchodné oddelenie",
       "crm": "CRM a zákaznícke kanály",
-      "employees": "Digitálni zamestnanci",
-      "browsers": "Agenti s prehliadačmi",
-      "sharedDocuments": "Zdieľané dokumenty",
       "development": "Vývoj softvéru",
-      "localAi": "Vlastné modely AI",
-      "agents": "AI agenti",
       "projectManagement": "Riadenie projektov",
+      "localAi": "Vlastné modely AI",
+      "marketing": "Sociálne siete a kampane",
+      "browsers": "Agenti s prehliadačmi",
+      "communication": "Tímový chat",
+      "agents": "AI agenti",
+      "support": "Zákaznícka podpora",
+      "sharedDocuments": "Zdieľané dokumenty",
+      "employees": "Digitálni zamestnanci",
       "industries": "Odvetvia"
     },
     "documentation": {

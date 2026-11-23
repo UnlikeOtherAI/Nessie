@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Ärikomplekt",
-    "title": "Üks koht kogu ettevõtte jaoks.",
-    "text": "Müük, kliendid, kampaaniad, klienditugi ja tarkvara, mida te juba kasutate — selle eest hoolitsevad agendid, kes istuvad teie kanalites ja küsivad enne, kui midagi loeb.",
+    "kicker": "Mida Nessie teeb",
+    "title": "Viis osa teie ettevõttest. Üks meeskond.",
+    "text": "Teie inimesed ja AI-töötajad töötavad samas kohas. Alustage osast, mis võtab kõige rohkem aega.",
     "cards": {
       "sales": {
-        "title": "Müügiosakond",
-        "text": "Huviliste nimekirjad uuringust, esimene kontakt sõnumi või e-kirjaga, järelkäimised, mis kunagi ei unune. Teie müügimehed võtavad soojad kontaktid.",
-        "cta": "Kuidas jalatöö käib"
+        "title": "Leiame tellimused. Sinu müügiinimesed sõlmivad tehingu.",
+        "text": "Agendid jälgivad iga hanget ja iga ostjat teie turul, võtavad esimesena ühendust, teevad järelkontakte ja panevad kohtumise paika. Müügiinimene tuleb kohtumisele täieliku lühiülevaatega."
       },
-      "crm": {
-        "title": "CRM ja klientide kanalid",
-        "text": "Inimesed ja ettevõtted ühel kaardil, mida jagavad teie meeskond ja agendid, iga vestlus sellel olemas.",
-        "cta": "Vaadake CRM-i"
+      "development": {
+        "title": "Tööülesanded kirjutatakse ja valmivad sinu enda arvutites.",
+        "text": "CTO-agent muudab teie plaani tööülesanneteks ja teeb need ära rakendusega Claude Code või Codex masinatel, mida te ise kontrollite. Iga tema küsimus jõuab teieni, kus te ka ei oleks."
       },
-      "phone": {
-        "title": "Telefoninumbrid, WhatsApp ja sõnumid",
-        "text": "Oma numbriga agent vastab kõnedele, võtab broneeringuid ja teatab püsiklientidele, mis on laos.",
-        "cta": "Numbrid ja kanalid"
+      "marketing": {
+        "title": "Sinu agentidel on brauserid.",
+        "text": "Nad töötavad teie sotsiaalmeedia kontodel ja igal veebilehel, kuhu logisite korra sisse: postitused, kommentaarid, uuringud, uudiskirjad. Teie kinnitate kõik, mis välja läheb."
       },
-      "newsletter": {
-        "title": "Uudiskirjad ja kampaaniad",
-        "text": "Kirjutatud korra, loetud igaühe poolt tema keeles, saadetud inimese poolt, jälgitud agendi poolt.",
-        "cta": "Kampaaniad"
-      },
-      "mailboxes": {
-        "title": "Jagatud postkastid",
-        "text": "sales@, support@ ja bookings@ ühendatud, igaühel selle eest vastutav agent ja inimene, kes otsustab.",
-        "cta": "Postkastid"
+      "communication": {
+        "title": "Vestlus, milles kogu meeskond töötab.",
+        "text": "Kanalid, lõimed, otsesõnumid ja kõned, loodud ja majutatud Euroopas. Teie agendid on samades kanalites ja vastavad lõimes."
       },
       "support": {
-        "title": "Klienditugi",
-        "text": "Vastused teie enda dokumentidest, teie kliendi keeles, inimene on ühe puudutuse kaugusel.",
-        "cta": "Tugi"
-      },
-      "browsers": {
-        "title": "Brauseritega agendid",
-        "text": "Logige konto korra sisse ja agendid töötavad teie broneerimissüsteemis, tarnijaportaalis või sotsiaalmeedia kontodel nagu iga teine.",
-        "cta": "Kuidas brauserid töötavad"
-      },
-      "research": {
-        "title": "Uuringud",
-        "text": "Paluge kõiki riigi omavalitsusi või kõiki pubisid piirkonnas: agent leiab need, rühmitab ja jätkab jälgimist.",
-        "cta": "Uuringud"
-      },
-      "employees": {
-        "title": "Digitaalsed töötajad",
-        "text": "Üks koodilõik toob agendi teie olemasolevasse veebirakendusse või haldusliidesesse, töötama teie inimeste kõrvale.",
-        "cta": "Teie tarkvara sees"
+        "title": "Vastused sellest, mida juba tead.",
+        "text": "Üks postkast veebivestluse, e-kirjade, WhatsAppi ja sotsiaalmeedia sõnumite jaoks. Agent vastab teie valitud dokumentidest ja annab vestluse inimesele, kui ta ei ole kindel."
       }
     }
   },

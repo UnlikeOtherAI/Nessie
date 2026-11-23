@@ -1,0 +1,52 @@
+{
+  "intro": "Na večino vprašanj za podporo je bilo že odgovorjeno. Delovni čas, pravila vračil, kje je naročilo: odgovor je nekje zapisan, oseba pa ga mora vseeno najti in ga znova natipkati, ob kateri koli uri stranka piše. V Nessie na ta vprašanja odgovarja agent iz vaših dokumentov, vaši ljudje pa prevzamejo pogovore, ki potrebujejo osebo.",
+  "inbox": {
+    "title": "Vsi kanali za stranke v enem nabiralniku",
+    "text": "Klepet na vašem spletnem mestu, e-pošta, sporočila SMS, WhatsApp, sporočila na Facebooku in Instagramu – vse prispe v <strong>Clients</strong>. Vaša ekipa vidi, česar še nihče ni prevzel, kaj je njeno in kaj čaka na stranko. Vsak lahko dodeli pogovor, kolegom pusti opombo, ga spremeni v nalogo ali ga zaključi.",
+    "guide": "Kako deluje nabiralnik: <guide>vodnik za nabiralnik Clients</guide>. Kako povezati vsak kanal: <channels>Povežite kanale za stranke</channels>."
+  },
+  "answers": {
+    "title": "Odgovori iz vaših dokumentov in samo iz njih",
+    "text": "Vse, kar veste, dajte v Dokumente: cenik, pravila vračil, priročnik, odgovore na dvajset vprašanj, ki jih dobite vsak dan. Za klepet na spletnem mestu poimenujete mape, iz katerih sme agent odgovarjati. V njih išče po pomenu in ne samo po natančnih besedah ter odgovarja iz tistega, kar tam najde. Zunaj teh map ne more brati ničesar, obiskovalcem pa je vedno povedano, da odgovarja AI.",
+    "after": "Ko spremenite dokument, naslednji odgovor uporabi novo besedilo. Nobenega modela AI ni treba znova učiti. <documents>Kako delujejo dokumenti v Nessie</documents>."
+  },
+  "roles": {
+    "title": "Vi izberete, koliko naredi agent",
+    "text": "Vsak agent na kanalu ima eno vlogo, ki jo lahko kadar koli spremenite.",
+    "items": [
+      "<strong>Pomaga, ko ga kdo prosi.</strong> Agent se ne vmešava v pogovor, dokler ga kdo od vaših ljudi ne zaprosi za osnutek ali podatek.",
+      "<strong>Osnutki za odobritev.</strong> Agent napiše vsak odgovor, oseba pa ga prebere in pošlje.",
+      "<strong>Samodejno odgovarja.</strong> Agent odgovarja sam in se ustavi, kadar ni prepričan."
+    ],
+    "after": "Pri e-pošti agent odgovor vedno pripravi, oseba pa pritisne Pošlji, zato z naslova vašega podjetja nič ne gre ven neprebrano."
+  },
+  "handover": {
+    "title": "Oseba je vedno en pritisk stran",
+    "items": [
+      "<strong>Vpraša, namesto da ugiba.</strong> Kadar agent ne more odgovoriti, to pove, preda pogovor vaši ekipi in ga označi v nabiralniku.",
+      "<strong>Prevzem.</strong> Vsak v ekipi lahko pritisne <strong>Prevzemi</strong>, odgovori stranki in pogovor vrne agentu z <strong>Nadaljuj samodejne odgovore</strong>.",
+      "<strong>Opozorila za pomembno.</strong> Pritožbo ali stranko, pripravljeno na nakup, agent sporoči osebi, ki ji je pogovor dodeljen.",
+      "<strong>Omejitve, ki jih določite.</strong> Omejite število samodejnih odgovorov, ki jih lahko kanal pošlje na dan. Sporočilo, ki poskuša agentu dati navodila, je označeno, njegov odgovor pa počaka kot osnutek."
+    ]
+  },
+  "language": {
+    "title": "V jeziku stranke",
+    "text": "Stranka piše v japonščini. Sporočilo preberete v svojem jeziku s <strong>Prevedi sporočilo</strong>, odgovor napišete v svojem jeziku, stranka pa ga prejme v svojem. Agent odgovarja v jeziku, v katerem je stranka pisala."
+  },
+  "services": {
+    "title": "Več kot odgovori",
+    "text": "Nekatera vprašanja se končajo z delom: rezervacija mize, preverjanje naročila. Vi opišete vsako storitev, ki jo lahko agent ponuja na kanalu. Agent izpolni zahtevek za to storitev in nič drugega, vi pa se odločite, ali vsakega odobri oseba. Lahko tudi predlaga, da stranko premaknete v naslednjo fazo v CRM, tudi to odobri oseba.",
+    "link": "V vaši lastni programski opremi <employees>digitalni zaposleni</employees> pomaga osebi, ki jo uporablja, na strani, na kateri je."
+  },
+  "start": {
+    "title": "Začnite s klepetom na spletnem mestu",
+    "steps": [
+      "Odprite <strong>Clients</strong> in pritisnite <strong>Preizkusite Clients za mesec dni brezplačno</strong>.",
+      "Svoje odgovore dajte v eno mapo v razdelku <strong>Dokumenti</strong>.",
+      "Dodajte <channels>klepet na spletnem mestu</channels>, izberite agenta in to mapo ter prilepite eno vrstico kode na svoje spletno mesto.",
+      "Začnite z <strong>Osnutki za odobritev</strong> in berite, kaj agent piše. Ko mu zaupate, preklopite na <strong>Samodejno odgovarja</strong>."
+    ],
+    "see": "Oglejte si ga na delu v <restaurant>restavraciji</restaurant>, <shop>trgovini</shop> ali <hotel>hotelu</hotel> ali preberite o <crm>CRM in kanalih za stranke</crm>, na katerih podpora temelji.",
+    "cta": "Zaprosite za povabilo"
+  }
+}

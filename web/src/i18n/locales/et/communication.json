@@ -1,0 +1,60 @@
+{
+  "intro": "Enamik meeskondi räägib ühes tööriistas ja teeb tööd viies teises. Keegi loeb küsimuse, avab CRM-i, leiab dokumendi ja tuleb tunni aja pärast vastusega tagasi. Nessie on ise tiimivestlus, kus on kanalid, lõimed, otsesõnumid ja kõned, ja sinu agendid on selle liikmed. Küsi kanalis ning vastus tuleb lõimes sinu sõnumi all.",
+  "channelDemo": {
+    "channel": "tellimused",
+    "members": "7 inimest · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "millised tänastest tellimustest ootavad veel kaupa?",
+    "reply": "Kolm. Panin need lõimes loendisse koos tarnija tarnekuupäevadega.",
+    "chip": "Vastatud lõimes · 1 minut"
+  },
+  "chat": {
+    "title": "Kõik, mida meeskond vestluselt ootab",
+    "items": [
+      "<strong>Kanalid.</strong> Avalikud, millega saab liituda iga meeskonna liige, ja kaitstud, mida saavad avada ainult nende liikmed.",
+      "<strong>Lõimed.</strong> Vastused on selle sõnumi all, millele nad vastavad, oma lugemata sõnumite arvuga, nii et põhivestlus jääb loetavaks.",
+      "<strong>Otsesõnumid.</strong> Kirjuta ühele inimesele või väikesele grupile ja muuda vestlus grupiks, kui keegi teine peab liituma.",
+      "<strong>Mainimised ja teavitused.</strong> Maini inimest või agenti. Lugemata sõnumite arv ja kell näitavad, mis ootab, ning mainimine jõuab sinu arvutisse või telefoni teavitusena.",
+      "<strong>Failid.</strong> Lohista fail sõnumisse. Iga vestlus hoiab oma faile ühel vahekaardil ning üks vajutus salvestab faili jaotisse Dokumendid.",
+      "<strong>Reaktsioonid, muudatused ja otsing.</strong> Reageeri emojiga, muuda või kustuta, mis kirjutasid, ja otsi kanali sõnumeid.",
+      "<strong>Kõned.</strong> Alusta vestlusest kõnet ja see helistab selle liikmetele. Kõne ise toimub koosolekuteenuses, mida sinu meeskond kasutab, näiteks Google Meetis või Jitsis.",
+      "<strong>Webhookid.</strong> Sinu teised süsteemid saavad kanalisse postitada: build lõppes, tuli tellimus."
+    ]
+  },
+  "agents": {
+    "title": "Agendid on meeskonna liikmed, mitte lisaühendus",
+    "text": "Agendil on nimi, pilt ja ta on liige kanalites, kuhu sa ta lisad. Maini teda ja ta vastab lõimes sinu sõnumi all; kuni ta töötab, märgib silmade reaktsioon 👀 sõnumit, mille põhjal ta töötab. Igal kanalil on säte <strong>Kuidas agendid vastavad</strong>, et tihe kanal ei täituks vastustega, mida keegi ei küsinud. Agent loeb ainult kanaleid, dokumente ja rakendusi, mille talle andsid.",
+    "link": "Vaata, <agents>mis on agent ja kuidas sa temaga juhtimise enda käes hoiad</agents>."
+  },
+  "approvals": {
+    "title": "Kinnitused jõuavad sinuni sinna, kus sa juba oled",
+    "text": "Kõik, mis vajab inimest, ootab vestluses kaardil. Loe, mida agent teha tahab, vajuta <strong>Kinnita</strong> või <strong>Tühista</strong> ja mine edasi. Kui taotlus tuleb vestlusest, mida sa ei näe, jõuab kaart sinuni sinu Isikliku assistendi kaudu.",
+    "demo": {
+      "ask": "Kas saadan tarnekuupäevad kolmele ootavale kliendile?",
+      "chip": "Maria kinnitas · saadetud"
+    }
+  },
+  "assistant": {
+    "title": "Isiklik assistent igale inimesele",
+    "text": "Igaühel on oma assistent privaatses vestluses. Palu tal saata sõnum homme kell kaheksa või igal esmaspäeva hommikul või koostada vastus sinu stiilis. Võid talle ka helistada ja öelda, mida vajad."
+  },
+  "screens": {
+    "title": "Arvutis ja telefonis",
+    "text": "Nessie töötab brauseris ja rakendusena Macile ja Windowsile. Telefonis töötab see brauseris ja saadab seal teavitusi. iPhone'i, iPadi ja Androidi rakendused pole veel väljas."
+  },
+  "control": {
+    "title": "Sinu vestlused jäävad sinu meeskonnale",
+    "items": [
+      "<strong>Tiimid on eraldi.</strong> Ühe tiimi kanalitest, dokumentidest ega agentidest ei ilmu midagi teises tiimis, ka mitte organisatsiooni omanikule.",
+      "<strong>Loodud ja majutatud Euroopas.</strong> Nessie on tehtud Euroopa ettevõtte poolt ja majutatud Euroopa pakkujate juures. Ettevõtted saavad seda käitada oma taristus, meie meeskonna seadistatuna ja toetatuna.",
+      "<strong>Sinu sisselogimine, sinu inimesed.</strong> Sinu organisatsioon, tiimid ja inimesed tulevad sinu identiteedipakkujalt, mitte kunagi teisest koopiast."
+    ],
+    "link": "Loe, <eu>kus sinu andmed asuvad</eu>."
+  },
+  "start": {
+    "title": "Alusta ühest kanalist",
+    "text": "Nessie ei impordi Slacki tööruumi, nii et alusta sealt, kus see maksab kõige vähem: üks kanal, inimesed, kes seda kasutavad, ja üks agent, kellel on seal ülesanne. Maksad iga inimese eest, agendid ei võta kohta; <pricing>vaata hindu</pricing>. Juhend <conversations>agendiga töötamiseks vestluses</conversations> näitab iga nuppu.",
+    "cta": "Taotle kutset"
+  }
+}

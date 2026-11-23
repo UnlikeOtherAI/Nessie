@@ -1,0 +1,53 @@
+{
+  "intro": "A marketing egy kisvállalkozásnál egy ember és egy sosem rövidülő lista: a heti bejegyzések, a hírlevél, a megválaszolatlan hozzászólások, a versenytárs új árai. A munka nagy része olyan weboldalakon zajlik, amelyekhez nem csatlakozik semmilyen eszköz. A Nessie ügynökeinek böngészőjük van, így ott dolgoznak, ahol a munka történik, az Ön fiókjaiba bejelentkezve, Ön pedig jóváhagyja, ami kimegy.",
+  "socialDemo": {
+    "network": "Az Ön Instagramja · üzleti fiók",
+    "post": "Újdonság a csapon ezen a héten: az őszi portör.",
+    "person": "Luca Bianchi",
+    "comment": "Szállítanak Milánóba?",
+    "reply": "Igen. A csütörtök előtt leadott rendelések a hétvégén megérkeznek.",
+    "chip": "Közzétéve és megválaszolva · a bejegyzést Ön hagyta jóvá"
+  },
+  "browsers": {
+    "title": "Az ügynökök az Ön fiókjaiban dolgoznak, böngészőn keresztül",
+    "text": "A Facebook, az Instagram és a TikTok kisvállalkozásnak nem kínál olyan csatlakozást, amelyet egy ügynök használhatna. Egy böngészőnek erre nincs szüksége. Egy személy egyszer bejelentkezteti a céges fiókot a csapat böngészőjébe, a böngészőhozzáféréssel rendelkező ügynök pedig úgy dolgozik benne, ahogy Ön tenné: közzéteszi a jóváhagyott bejegyzést, az Ön stílusában válaszol a hozzászólásokra, és beszámol arról, mi történt. A jelszó közvetlenül az oldalra kerül; az ügynök sosem látja. Amíg az ügynök dolgozik, nézheti a böngészőt, és bármikor átveheti az irányítást.",
+    "link": "Hogyan működik, és mi mást ér el: <browsers>böngészőt használó ügynökök</browsers>."
+  },
+  "jobs": {
+    "title": "Mit csinál egy marketingügynök egy hét alatt",
+    "items": [
+      "<strong>Bejegyzések.</strong> Megírja a heti bejegyzések piszkozatát abból, amit a cége kiadott, megmutatja a csatornában, és közzéteszi azokat, amelyeket jóváhagy.",
+      "<strong>Hozzászólások.</strong> Elolvassa az oldalai hozzászólásait, és megválaszolja azokat, amelyeket tud; a többit Önhöz viszi.",
+      "<strong>Kutatás.</strong> Az interneten keres, a böngészőjében elolvassa a versenytársak weboldalait és árlistáit, és egy dokumentumba írja, mi változott.",
+      "<strong>A hétfői jelentés.</strong> Az Ön által megadott időpontban, például minden hétfő reggel kilenckor, elolvassa a csatlakoztatott Google Analytics-fiókot, és elmondja a csatornában, mely számok változtak."
+    ],
+    "after": "A Nessie nem generál képeket a bejegyzésekhez. Az ügynök a Dokumentumokban őrzött fotókat és grafikákat használja."
+  },
+  "newsletters": {
+    "title": "Hírlevelek a saját postafiókjából",
+    "text": "Állítson össze hírlevelet blokkokból: címsor, szöveg, kép, gomb. Küldjön tesztet a saját postafiókjába, majd küldje el vagy ütemezze egy kapcsolati listának a csapata saját címéről. A jelentés megmutatja, ki nyitotta meg, kattintott, iratkozott le, és mely címekre nem érkezett meg, az átlagához viszonyítva. Egy ügynök újra felkeresheti azokat, akik kattintottak, és amit küld, azt egy személy hagyja jóvá. Az új feliratkozók egy feliratkozási űrlapon keresztül csatlakoznak, amelyet e-mailben megerősítenek.",
+    "guide": "Minden lépés: <guide>Hírlevelek és űrlapok</guide>."
+  },
+  "outreach": {
+    "title": "Rövid üzenet sok embernek",
+    "text": "Például: „A bolt hétfőn zárva van; az új étlap pénteken indul.” Egy megkeresési köteg egy rövid üzenetet küld SMS-ben vagy e-mailben egy listának, mindenkinek lefordítva a kapcsolati adatlapján szereplő nyelvre, és minden nyelven elolvashat egy mintát, mielőtt elmegy. Csak azok kapják meg, akik hozzájárultak a marketingüzenetekhez. Ha egy ügynök mindenkinek külön ír, minden üzenet az ügynök indoklásával együtt a Kimenő üzenetekben vár, amíg egy személy el nem küldi.",
+    "guide": "Minden lépés: <guide>Megkeresések és a Kimenő üzenetek</guide>."
+  },
+  "lists": {
+    "title": "Egyetlen kapcsolati lista",
+    "text": "Hozza át a kapcsolatait egy táblázatból, beillesztett szövegből, egy Mailchimp-közönségből vagy a LinkedIn-ismerőseiből. Mindenki, aki ír Önnek, szintén bekerül. A listák, a hozzájárulások és minden beszélgetés egyetlen rekordon van a <crm>CRM</crm>-ben, az értékesítéssel és az ügyfélszolgálattal közösen."
+  },
+  "control": {
+    "title": "Semmi nem megy ki elolvasatlanul",
+    "items": [
+      "Egy személy jóváhagy minden bejegyzést, hírlevelet és megkeresési köteget, mielőtt kimegy.",
+      "Mielőtt az ügynök böngészője olyan weboldalra lépne, amelynek felkeresésére nem kapott megbízást, rákérdez.",
+      "Minden bejegyzés és üzenet a csatornában vagy a kapcsolat rekordján van, hogy a csapat bármely tagja elolvashassa."
+    ]
+  },
+  "start": {
+    "title": "Kezdje egyetlen fiókkal",
+    "text": "Jelentkeztessen be egy közösségi fiókot a csapat böngészőjébe, adjon egy ügynöknek böngészőhozzáférést, és kérje el tőle a jövő heti bejegyzéseket. Nézze meg, hogyan használja egy <brewery>sörfőzde</brewery>, egy <restaurant>étterem</restaurant> vagy egy <shop>üzlet</shop>, vagy hogyan dolgozik az <sales>értékesítés</sales> ugyanezekkel a kapcsolatokkal.",
+    "cta": "Meghívó kérése"
+  }
+}

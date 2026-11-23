@@ -1,4 +1,5 @@
 {
+  "area": "Busques el xat que comparteixen la teva gent i els agents? <communication>Mira el xat d’equip</communication>.",
   "intro": "Tots els equips tenen feina clara i repetitiva que no és la preferida de ningú: la revisió del matí, la primera resposta, el resum, el seguiment. A Nessie la pots encomanar a un agent —un company d'equip d'IA amb nom, una descripció de la feina i només els accessos que li concedeixis—, que la farà allà on ja es comunica el teu equip.",
   "channelDemo": {
     "channel": "operacions",

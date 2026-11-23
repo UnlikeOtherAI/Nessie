@@ -52,5 +52,8 @@
   "development": "development",
   "local-ai": "vlastni-ai",
   "help": "napoveda",
-  "your-settings": "vase-nastaveni"
+  "your-settings": "vase-nastaveni",
+  "marketing": "marketing",
+  "communication": "komunikace",
+  "support": "podpora"
 }

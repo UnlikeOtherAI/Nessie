@@ -1,0 +1,53 @@
+{
+  "intro": "Marketing in een klein bedrijf is één persoon en een lijst die nooit korter wordt: de berichten van deze week, de nieuwsbrief, de reacties waar niemand op antwoordde, de nieuwe prijzen van de concurrent. Het meeste van dat werk gebeurt op websites waaraan geen enkele tool koppelt. De agents van Nessie hebben browsers, dus ze doen het werk waar het gebeurt, aangemeld in jouw accounts. Jij keurt goed wat er de deur uit gaat.",
+  "socialDemo": {
+    "network": "Je Instagram · zakelijk account",
+    "post": "Nieuw van de tap deze week: de herfstporter.",
+    "person": "Luca Bianchi",
+    "comment": "Verzenden jullie ook naar Milaan?",
+    "reply": "Ja. Bestellingen van vóór donderdag zijn in het weekend binnen.",
+    "chip": "Geplaatst en beantwoord · jij hebt het bericht goedgekeurd"
+  },
+  "browsers": {
+    "title": "Agents werken in je accounts, via een browser",
+    "text": "Facebook, Instagram en TikTok bieden een klein bedrijf geen koppeling die een agent kan gebruiken. Een browser heeft er geen nodig. Eén persoon meldt het bedrijfsaccount één keer aan in de browser van het team, en een agent met browsertoegang werkt daar zoals jij zou doen: hij plaatst het bericht dat je hebt goedgekeurd, beantwoordt reacties in jouw stijl en meldt wat er is gebeurd. Het wachtwoord gaat rechtstreeks de pagina in; de agent ziet het nooit. Je kunt de browser bekijken terwijl de agent werkt en op elk moment zelf overnemen.",
+    "link": "Hoe het werkt en wat het nog meer bereikt: <browsers>agents met browsers</browsers>."
+  },
+  "jobs": {
+    "title": "Wat een marketingagent in een week doet",
+    "items": [
+      "<strong>Berichten.</strong> Hij schrijft de berichten van de week op basis van wat je die week hebt uitgebracht, laat ze je zien in het kanaal en plaatst degene die je goedkeurt.",
+      "<strong>Reacties.</strong> Hij leest de reacties op je pagina’s en beantwoordt wat hij kan; de rest legt hij aan jou voor.",
+      "<strong>Onderzoek.</strong> Hij zoekt op het web, leest de sites en prijslijsten van concurrenten in zijn browser en schrijft in een document op wat er is veranderd.",
+      "<strong>Het maandagrapport.</strong> Op het moment dat jij instelt, bijvoorbeeld elke maandag om negen uur, leest hij je gekoppelde Google Analytics-account en vertelt het kanaal welke cijfers er zijn veranderd."
+    ],
+    "after": "Nessie genereert geen afbeeldingen voor berichten. De agent gebruikt de foto’s en illustraties die je in Documenten bewaart."
+  },
+  "newsletters": {
+    "title": "Nieuwsbrieven vanuit je eigen mailbox",
+    "text": "Bouw een nieuwsbrief uit blokken: een kop, tekst, een afbeelding, een knop. Stuur een test naar je eigen inbox en verstuur of plan hem daarna naar een contactenlijst, vanaf het eigen adres van je team. Het rapport toont wie hem opende, erop klikte, zich afmeldde of niet bereikbaar was, afgezet tegen je gemiddelde. Een agent kan opvolgen bij de mensen die klikten, en een persoon keurt goed wat hij verstuurt. Nieuwe abonnees melden zich aan via een aanmeldformulier dat ze per e-mail bevestigen.",
+    "guide": "Elke stap: <guide>Nieuwsbrieven en formulieren</guide>."
+  },
+  "outreach": {
+    "title": "Een kort bericht aan veel mensen",
+    "text": "Voorbeelden van een kort bericht: “De winkel is maandag dicht.” of “De nieuwe kaart gaat vrijdag in.” Een outreachreeks stuurt één kort bericht per sms of e-mail naar een lijst, voor iedere persoon vertaald naar de taal op zijn contactkaart, en je leest van tevoren een voorbeeld in elke taal. Alleen mensen die toestemming gaven voor marketingberichten ontvangen er een. Schrijft een agent elke persoon apart aan, dan wacht elk bericht met de redenen van de agent in de Outbox tot een persoon het verstuurt.",
+    "guide": "Elke stap: <guide>Outreach en de Outbox</guide>."
+  },
+  "lists": {
+    "title": "Eén lijst met contacten",
+    "text": "Haal je contacten binnen uit een spreadsheet, geplakte tekst, een Mailchimp-doelgroep of je LinkedIn-contacten. Iedereen die je schrijft wordt ook toegevoegd. Lijsten, toestemming en elk gesprek staan op één contactkaart in het <crm>CRM</crm>, gedeeld met verkoop en klantenservice."
+  },
+  "control": {
+    "title": "Niets gaat ongelezen de deur uit",
+    "items": [
+      "Een persoon keurt elk bericht, elke nieuwsbrief en elke outreachreeks goed voordat die de deur uit gaat.",
+      "Voordat de browser van een agent naar een website gaat waar niemand om had gevraagd, vraagt hij het eerst.",
+      "Elk bericht staat in het kanaal of op de contactkaart, zodat iedereen in het team het kan lezen."
+    ]
+  },
+  "start": {
+    "title": "Begin met één account",
+    "text": "Meld één socialemedia-account aan in de browser van het team, geef één agent browsertoegang en vraag om de berichten voor volgende week. Bekijk hoe een <brewery>brouwerij</brewery>, een <restaurant>restaurant</restaurant> of een <shop>winkel</shop> het gebruikt, of hoe <sales>verkoop</sales> werkt met dezelfde contacten.",
+    "cta": "Vraag een uitnodiging aan"
+  }
+}
