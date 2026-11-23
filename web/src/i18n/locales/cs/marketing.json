@@ -1,0 +1,53 @@
+{
+  "intro": "Marketing v malé firmě je jeden člověk a seznam, který se nikdy nezkracuje: příspěvky na tento týden, newsletter, komentáře, na které nikdo neodpověděl, nové ceny konkurence. Většina té práce se odehrává na webech, které žádný nástroj nepropojuje. Agenti Nessie mají prohlížeče, takže pracují tam, kde se práce děje, přihlášeni do vašich účtů, a co odejde, schvalujete vy.",
+  "socialDemo": {
+    "network": "Váš Instagram · firemní účet",
+    "post": "Novinka na čepu tento týden: podzimní porter.",
+    "person": "Luca Bianchi",
+    "comment": "Posíláte i do Milána?",
+    "reply": "Posíláme. Objednávky do čtvrtka dorazí o víkendu.",
+    "chip": "Zveřejněno a zodpovězeno · příspěvek jste schválili vy"
+  },
+  "browsers": {
+    "title": "Agenti pracují ve vašich účtech přes prohlížeč",
+    "text": "Facebook, Instagram a TikTok nenabízejí malé firmě žádné propojení, které by agent mohl použít. Prohlížeč žádné nepotřebuje. Člověk jednou přihlásí firemní účet v prohlížeči týmu a agent s přístupem k prohlížeči v něm pracuje jako vy: zveřejní příspěvek, který jste schválili, odpoví na komentáře ve vašem stylu a nahlásí, co se stalo. Heslo jde přímo do stránky, agent ho nikdy neuvidí. Prohlížeč můžete při práci agenta sledovat a kdykoli převzít ovládání.",
+    "link": "Jak to funguje a k čemu dalšímu agenti přístup mají: <browsers>agenti s prohlížeči</browsers>."
+  },
+  "jobs": {
+    "title": "Co dělá marketingový agent během týdne",
+    "items": [
+      "<strong>Příspěvky.</strong> Z toho, co vaše firma ten týden vydala nebo spustila, připraví příspěvky na týden, ukáže je vám v kanálu a zveřejní ty, které schválíte.",
+      "<strong>Komentáře.</strong> Čte komentáře na vašich stránkách a odpovídá na ty, na které umí; ostatní přinese vám.",
+      "<strong>Průzkum.</strong> Hledá na webu, ve svém prohlížeči čte stránky a ceníky konkurence a to, co se změnilo, zapíše do dokumentu.",
+      "<strong>Pondělní report.</strong> V pravidelném čase, který nastavíte (třeba každé pondělí v devět), přečte váš připojený účet Google Analytics a řekne v kanálu, která čísla se změnila."
+    ],
+    "after": "Nessie nevytváří obrázky k příspěvkům. Agent používá fotografie a grafiku, které máte uložené v Dokumentech."
+  },
+  "newsletters": {
+    "title": "Newslettery z vaší vlastní schránky",
+    "text": "Sestavte newsletter z bloků: nadpis, text, obrázek, tlačítko. Pošlete zkoušku do své schránky a pak ho odešlete nebo naplánujte na seznam kontaktů z adresy vašeho týmu. Report ukazuje, kdo ho otevřel, klikl, odhlásil se nebo komu se nedoručil, a porovná to s vaším průměrem. Agent se může ozvat lidem, kteří klikli, a to, co odešle, schvaluje člověk. Noví odběratelé se přihlašují přes formulář, který potvrdí e-mailem.",
+    "guide": "Každý krok: <guide>Newslettery a formuláře</guide>."
+  },
+  "outreach": {
+    "title": "Krátká zpráva pro mnoho lidí",
+    "text": "Například: „V pondělí máme zavřeno; nové menu začíná v pátek.“ Dávka oslovení pošle jednu krátkou zprávu SMS nebo e-mailem na seznam, pro každého přeloženou do jazyka z jeho záznamu kontaktu, a vzorek v každém jazyce si přečtete, než odejde. Dostane ji jen ten, kdo souhlasil s marketingovými zprávami. Když agent píše každému zvlášť, každá zpráva čeká v části K odeslání i s důvody agenta, dokud ji člověk neodešle.",
+    "guide": "Každý krok: <guide>Oslovování a odchozí pošta</guide>."
+  },
+  "lists": {
+    "title": "Jeden seznam kontaktů",
+    "text": "Kontakty přineste ze spreadsheetu, z vloženého textu, z publika v Mailchimpu nebo ze svých kontaktů na LinkedInu. Přidá se i každý, kdo vám napíše. Seznamy, souhlasy i každá konverzace jsou na jednom záznamu v <crm>CRM</crm>, sdíleném s prodejem a podporou."
+  },
+  "control": {
+    "title": "Nic neodejde nepřečtené",
+    "items": [
+      "Každý příspěvek, newsletter i dávku oslovení před odesláním schválí člověk.",
+      "Než se prohlížeč agenta pustí na web, který mu nikdo nezadal, zeptá se.",
+      "Každý příspěvek a každá zpráva je v kanálu nebo na záznamu kontaktu a může si ji přečíst kdokoli z týmu."
+    ]
+  },
+  "start": {
+    "title": "Začněte jedním účtem",
+    "text": "Přihlaste jeden účet na sociální síti v prohlížeči týmu, dejte jednomu agentovi přístup k prohlížeči a požádejte ho o příspěvky na příští týden. Podívejte se, jak to používá <brewery>pivovar</brewery>, <restaurant>restaurace</restaurant> nebo <shop>obchod</shop>, nebo jak na stejných kontaktech běží <sales>prodej</sales>.",
+    "cta": "Požádat o pozvánku"
+  }
+}

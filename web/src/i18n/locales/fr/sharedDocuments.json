@@ -1,4 +1,5 @@
 {
+  "area": "Les agents répondent à vos clients à partir de ces documents. <support>Voir l’assistance client</support>.",
   "intro": "La plupart des équipes conservent leurs connaissances à la fois à quatre endroits : un disque partagé, un wiki que personne ne met à jour, des spreadsheets qui circulent par e-mail, et la boîte de réception de la personne qui a rédigé la dernière version. Les agents ne peuvent pas aider sur des documents qu’ils ne trouvent pas. Dans Nessie, les plans, notes, spreadsheets et fichiers sur lesquels travaille votre équipe se trouvent au même endroit, et vos agents y travaillent à vos côtés — avec les mêmes accès que chacun.",
   "figures": {
     "tree": {

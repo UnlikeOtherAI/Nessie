@@ -1,4 +1,5 @@
 {
+  "area": "Iščete klepet, ki si ga delijo vaši ljudje in agenti? <communication>Oglejte si ekipni klepet</communication>.",
   "intro": "Vsaka ekipa ima delo, ki je jasno, ponavljajoče se in ga nihče ne mara: jutranji pregled, prvi odgovor, povzetek, nadaljnje sporočilo. V Nessie ga predate agentu – AI sodelavcu z imenom, opisom delovnega mesta in le dostopom, ki mu ga dodelite – in opravi delo tam, kjer se vaša ekipa že pogovarja.",
   "channelDemo": {
     "channel": "operacije",

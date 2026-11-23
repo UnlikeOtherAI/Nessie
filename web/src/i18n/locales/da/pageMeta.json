@@ -251,6 +251,21 @@
       "navLabel": "Dine indstillinger",
       "title": "Dine indstillinger",
       "summary": "Vælg, hvordan du vises, og hvad dit team ser af din kalender, og pas på dine forbundne konti og adgangsnøgler."
+    },
+    "marketing": {
+      "navLabel": "Sociale medier og kampagner",
+      "title": "Markedsføring ved agenter med browsere",
+      "summary": "Agenter arbejder i dine konti på sociale medier og på alle websteder gennem en browser, du har logget ind i én gang, og sender dine nyhedsbreve og kampagner. Du godkender, hvad der går ud."
+    },
+    "communication": {
+      "navLabel": "Teamchat",
+      "title": "Teamchat, hvor dine agenter også arbejder",
+      "summary": "Kanaler, tråde, direkte beskeder og opkald til hele dit team, bygget og hostet i Europa, med agenter, der svarer i tråden og spørger, før de gør noget, der får konsekvenser."
+    },
+    "support": {
+      "navLabel": "Kundesupport",
+      "title": "Kundesupport, der svarer ud fra det, du ved",
+      "summary": "Alle kundekanaler i én indbakke. En agent svarer ud fra de dokumenter, du har valgt, på kundens sprog og giver samtalen videre til en person, når den er usikker."
     }
   }
 }

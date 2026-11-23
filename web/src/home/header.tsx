@@ -7,7 +7,7 @@ import { LocalLink } from '../i18n/paths'
 import { Rich } from '../i18n/rich'
 import { pagesInGroup } from '../pages/registry'
 import { useLandingTeams } from '../signed-in-teams/use-landing-teams'
-import { accountUrl, navItems, signInUrl } from './content'
+import { accountUrl, navItems, signInUrl, solutionAreas, solutionsMore } from './content'
 import { DocsMenuPanel, useInsideWindow } from './docs-menu'
 import { readConsent, writeConsent, type Consent } from './cookie-consent'
 import { Button, openCookieEvent } from './ui'
@@ -24,10 +24,12 @@ type MenuEntry = { href: string; label: string; summary: string }
  * component does, and the panel it promises opens on click, on hover, and on
  * keyboard focus, and closes on Escape or a click outside.
  */
-const NavMenu = ({ children, label, wide = false }: {
+const NavMenu = ({ children, label, panelClass, wide = false }: {
   /** The panel's contents; `close` shuts the panel once a link in it is followed. */
   children: (close: () => void) => ReactNode
   label: string
+  /** A wide panel's own layout, beside `n-nav-panel-wide`. */
+  panelClass?: string
   /** A panel wider than its trigger's neighbourhood, nudged back inside the window. */
   wide?: boolean
 }) => {
@@ -53,6 +55,7 @@ const NavMenu = ({ children, label, wide = false }: {
   const panelClasses = ['n-nav-panel']
   if (open) panelClasses.push('n-nav-panel-open')
   if (wide) panelClasses.push('n-nav-panel-wide')
+  if (panelClass) panelClasses.push(panelClass)
   return (
     <div
       className="n-nav-menu"
@@ -97,6 +100,40 @@ const MenuEntries = ({ close, entries, onNavigate }: {
   </>
 )
 
+type AreaEntry = { href: string; label: string }
+type MenuArea = { entries: AreaEntry[]; key: string; label: string; summary: string }
+
+/**
+ * The Solutions menu: the five areas side by side, each with what it gets a
+ * buyer and the pages behind it, leading page first. The industry grid closes
+ * the panel. In the phone drawer the areas stack, each under its name.
+ */
+const AreasPanel = ({ areas, more, onNavigate }: { areas: MenuArea[]; more: MenuEntry; onNavigate: () => void }) => (
+  <div className="n-areas-menu">
+    <ul className="n-areas-menu-grid">
+      {areas.map((area) => (
+        <li className="n-areas-menu-area" key={area.key}>
+          <p className="n-areas-menu-title">{area.label}</p>
+          <p className="n-areas-menu-summary">{area.summary}</p>
+          <ul>
+            {area.entries.map((entry) => (
+              <li key={entry.href}>
+                <LocalLink className="n-areas-menu-link" onClick={onNavigate} to={entry.href}>
+                  {entry.label}
+                </LocalLink>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+    <LocalLink className="n-nav-panel-item n-areas-menu-more" onClick={onNavigate} to={more.href}>
+      <strong>{more.label}</strong>
+      <span>{more.summary}</span>
+    </LocalLink>
+  </div>
+)
+
 /**
  * A menu is either a group of pages from the registry or a hand-written list
  * of places on the homepage. Both render the same; only where they come from
@@ -111,15 +148,28 @@ const useNavigation = () => {
       return { href: page.path, label: copy.navLabel, summary: copy.summary }
     })
   return navItems.map((item) => {
-    if (item.menu === 'team' || item.menu === 'solutions') {
+    if (item.menu === 'solutions') {
+      const { items } = nav.solutions
+      const areas: MenuArea[] = solutionAreas.map((area) => ({
+        ...nav.solutions.areas[area.key],
+        entries: area.items.map((entry) => ({ href: entry.href, label: items[entry.key].label })),
+        key: area.key,
+      }))
+      const more: MenuEntry = { href: solutionsMore.href, ...items.industries }
+      const panel = { areas, more }
+      return { areas: panel, docs: false, entries: null, href: item.href, key: item.key, label: nav.solutions.label }
+    }
+    if (item.menu === 'team') {
       const group: { label: string; items: Record<string, { label: string; summary: string }> } = nav[item.menu]
       const entries = item.items.map((entry) => ({ href: entry.href, ...group.items[entry.key]! }))
-      return { docs: false, entries, href: item.href, key: item.key, label: group.label }
+      return { areas: null, docs: false, entries, href: item.href, key: item.key, label: group.label }
     }
     // The docs are a tree of categories, not a list of pages (`docs-menu.tsx`).
-    if (item.menu === 'resources') return { docs: true, entries: null, href: item.href, key: item.key, label: nav[item.key] }
+    if (item.menu === 'resources') {
+      return { areas: null, docs: true, entries: null, href: item.href, key: item.key, label: nav[item.key] }
+    }
     const entries = item.menu === 'none' ? null : fromRegistry(item.menu)
-    return { docs: false, entries, href: item.href, key: item.key, label: nav[item.key] }
+    return { areas: null, docs: false, entries, href: item.href, key: item.key, label: nav[item.key] }
   })
 }
 
@@ -145,7 +195,14 @@ export function Header() {
                 </NavMenu>
               )
             }
-            const { entries } = item
+            const { areas, entries } = item
+            if (areas) {
+              return (
+                <NavMenu key={item.key} label={item.label} panelClass="n-nav-panel-areas" wide>
+                  {(close) => <AreasPanel {...areas} onNavigate={() => { close(); done() }} />}
+                </NavMenu>
+              )
+            }
             return entries
               ? (
                 <NavMenu key={item.key} label={item.label}>

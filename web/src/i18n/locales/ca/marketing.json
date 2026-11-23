@@ -1,0 +1,53 @@
+{
+  "intro": "En una empresa petita, el màrqueting és una persona i una llista que mai no s’escurça: les publicacions d’aquesta setmana, el butlletí, els comentaris sense resposta, els preus nous de la competència. Gairebé tot això passa en llocs web als quals no es connecta cap eina. Els agents de Nessie tenen navegador, així que treballen on passen les coses, amb la sessió iniciada als teus comptes, i tu aproves el que surt.",
+  "socialDemo": {
+    "network": "El teu Instagram · compte de negoci",
+    "post": "Novetat a l’aixeta aquesta setmana: la porter de tardor.",
+    "person": "Luca Bianchi",
+    "comment": "Envieu a Milà?",
+    "reply": "Sí. Les comandes fetes abans de dijous arriben el cap de setmana.",
+    "chip": "Publicat i respost · vas aprovar la publicació"
+  },
+  "browsers": {
+    "title": "Els agents treballen als teus comptes, amb un navegador",
+    "text": "Facebook, Instagram i TikTok no ofereixen a una empresa petita cap connexió que un agent pugui fer servir. Un navegador no en necessita cap. Una persona inicia una vegada la sessió del compte de l’empresa al navegador de l’equip, i un agent amb accés al navegador hi treballa com ho faries tu: publica el que has aprovat, respon els comentaris amb el teu estil i explica què ha passat. La contrasenya va directament a la pàgina; l’agent no la veu mai. Pots mirar el navegador mentre l’agent treballa i prendre’n el control en qualsevol moment.",
+    "link": "Com funciona i què més abasta: <browsers>agents amb navegador</browsers>."
+  },
+  "jobs": {
+    "title": "Què fa un agent de màrqueting en una setmana",
+    "items": [
+      "<strong>Publicacions.</strong> Redacta les publicacions de la setmana a partir del que has llançat, te les mostra al canal i publica les que aproves.",
+      "<strong>Comentaris.</strong> Llegeix els comentaris de les teves pàgines i respon els que pot; la resta te’ls porta a tu.",
+      "<strong>Recerca.</strong> Cerca a la web, llegeix al navegador els llocs web i les llistes de preus de la competència i escriu en un document què ha canviat.",
+      "<strong>L’informe de dilluns.</strong> A l’hora que programis, llegeix el teu compte connectat de Google Analytics i diu al canal quines xifres han canviat."
+    ],
+    "after": "Nessie no genera imatges per a les publicacions. L’agent fa servir les fotos i les il·lustracions que guardes a Documents."
+  },
+  "newsletters": {
+    "title": "Butlletins des de la teva pròpia bústia",
+    "text": "Munta un butlletí amb blocs: un títol, text, una imatge, un botó. Envia’n una prova a la teva safata d’entrada i després envia’l o programa’l a una llista de contactes des de l’adreça del teu equip. L’informe mostra qui l’ha obert, qui hi ha fet clic, qui s’ha donat de baixa i qui ha rebotat, comparat amb la teva mitjana. Un agent pot tornar a escriure a qui hi ha fet clic, i una persona aprova el que envia. Els nous subscriptors s’hi apunten amb un formulari que confirmen per correu.",
+    "guide": "Tots els passos: <guide>Butlletins i formularis</guide>."
+  },
+  "outreach": {
+    "title": "Un missatge curt per a molta gent",
+    "text": "Per exemple: «La botiga tanca dilluns» o «La carta nova comença divendres». Un enviament massiu envia un missatge curt per SMS o correu a una llista, traduït per a cada persona a l’idioma de la seva fitxa de contacte, i tu llegeixes una mostra en cada idioma abans que surti. Només el reben les persones que han acceptat missatges de màrqueting. Quan un agent escriu a cada persona per separat, cada missatge espera a la Safata de sortida amb els motius de l’agent fins que una persona l’envia.",
+    "guide": "Tots els passos: <guide>Contactes i safata de sortida</guide>."
+  },
+  "lists": {
+    "title": "Una sola llista de contactes",
+    "text": "Porta els teus contactes des d’un full de càlcul, d’un text enganxat, d’una audiència de Mailchimp o de les teves connexions de LinkedIn. Tothom qui t’escriu s’hi afegeix també. Les llistes, el consentiment i totes les converses queden en una sola fitxa al <crm>CRM</crm>, compartida amb vendes i atenció al client."
+  },
+  "control": {
+    "title": "Res no surt sense llegir",
+    "items": [
+      "Una persona aprova cada publicació, butlletí i enviament massiu abans que surti.",
+      "Abans que el navegador d’un agent passi a un lloc web que ningú no li ha demanat de visitar, l’agent pregunta.",
+      "Cada publicació i missatge és al canal o a la fitxa del contacte, perquè qualsevol persona de l’equip el pugui llegir."
+    ]
+  },
+  "start": {
+    "title": "Comença amb un compte",
+    "text": "Inicia la sessió d’un compte de xarxa social al navegador de l’equip, dona accés al navegador a un agent i demana-li les publicacions de la setmana vinent. Mira com ho fa servir una <brewery>cerveseria</brewery>, un <restaurant>restaurant</restaurant> o una <shop>botiga</shop>, o com <sales>vendes</sales> treballa amb els mateixos contactes.",
+    "cta": "Sol·licita una invitació"
+  }
+}

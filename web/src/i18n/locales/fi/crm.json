@@ -1,4 +1,5 @@
 {
+  "area": "Vastaatko asiakkaille? <support>Katso asiakastuki</support>. Lähetätkö julkaisuja, uutiskirjeitä ja kampanjoita? <marketing>Katso markkinointi</marketing>.",
   "intro": "Asiakkaat kirjoittavat sinulle kaikkialla: verkkosivusi chatiin, Facebookiin, Instagramiin, jaettuun postilaatikkoon, tekstiviestillä. Joku on luettava kaikki, vastattava helpoimpiin kysymyksiin, jahdattava vaikeat ja muistettava, kuka sanoi mitä. Nessiessä se on yksi postilaatikko, jonka tiimisi ja agenttisi jakavat, ja jokaista asiakasta kohden on yksi tietue sen takana.",
   "video": {
     "label": "Clientsin lähtevät: henkilö avaa agentin valmisteleman viestin, lukee, miksi agentti valitsi kyseisen baarin, lähettää sen ja lähettää seuraavan takaisin agentille muistion kera.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Verkkosivun chat, Facebook, Instagram ja tekstiviestit",
-    "text": "Lisää chat-kupla verkkosivullesi muutamassa minuutissa: valitse sen väri ja tervetulotoivotus, valitse kansiot, joista agentti saa vastata, ja liitä yksi koodirivi. Yhdistä Facebook-sivusi ja Instagram-tilisi, jolloin niiden yksityiset viestit saapuvat samaan postilaatikkoon. Oma matkapuhelinnumerosi tuo tekstiviestitkin mukaan. WhatsApp on tulossa.",
+    "text": "Lisää chat-kupla verkkosivullesi muutamassa minuutissa: valitse sen väri ja tervetulotoivotus, valitse kansiot, joista agentti saa vastata, ja liitä yksi koodirivi. Yhdistä Facebook-sivusi ja Instagram-tilisi, jolloin niiden yksityiset viestit saapuvat samaan postilaatikkoon. Oma matkapuhelinnumerosi tuo tekstiviestitkin mukaan, ja WhatsApp Business -numero yhdistetään Metan kautta.",
     "figure": {
       "alt": "Verkkosivun chatin suunnittelusivu: vaiheet vasemmalla ja chat-kuplan ja paneelin elävä esikatselu oikealla.",
       "caption": "Suunnittele verkkosivun chat ja näe se, miten kävijät näkevät sen, ja kopioi sitten yksi koodirivi."

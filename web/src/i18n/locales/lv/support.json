@@ -1,0 +1,52 @@
+{
+  "intro": "Lielākajai daļai atbalsta jautājumu jau ir atbildēts. Darba laiks, atgriešanas noteikumi, kur ir pasūtījums: atbilde ir kaut kur pierakstīta, un cilvēkam tā tik un tā jāatrod un jāieraksta vēlreiz, neatkarīgi no tā, cikos klients raksta. Nessie aģents atbild uz šiem jautājumiem no jūsu pašu dokumentiem, un jūsu cilvēki pārņem sarunas, kurām vajadzīga persona.",
+  "inbox": {
+    "title": "Visi klientu kanāli vienā iesūtnē",
+    "text": "Tērzēšana jūsu tīmekļa vietnē, e-pasts, īsziņas, WhatsApp, Facebook un Instagram ziņas nonāk sadaļā <strong>Klienti</strong>. Komanda redz, ko neviens nav paņēmis, kas ir viņu pašu un kas gaida klientu. Ikviens var piešķirt sarunu, atstāt piezīmi kolēģiem, pārvērst to uzdevumā vai atzīmēt kā atrisinātu.",
+    "guide": "Kā darbojas iesūtne: <guide>Klientu iesūtnes ceļvedis</guide>. Kā pievienot katru kanālu: <channels>Pievienojiet klientu kanālus</channels>."
+  },
+  "answers": {
+    "title": "Atbildes no jūsu dokumentiem, un tikai no tiem",
+    "text": "Ievietojiet savas zināšanas sadaļā Dokumenti: cenrādi, atgriešanas noteikumus, rokasgrāmatu, atbildes uz divdesmit jautājumiem, ko saņemat katru dienu. Tīmekļa vietnes tērzēšanai norādāt mapes, no kurām aģents drīkst atbildēt. Tas meklē tajās gan pēc nozīmes, gan pēc precīziem vārdiem un atbild no tā, ko tur atrod. Tas nevar lasīt neko ārpus šīm mapēm, un apmeklētājiem vienmēr tiek pateikts, ka atbild MI.",
+    "after": "Kad mainat dokumentu, nākamā atbilde izmanto jauno tekstu. Nekas nav jāapmāca no jauna. <documents>Kā dokumenti darbojas Nessie</documents>."
+  },
+  "roles": {
+    "title": "Jūs izvēlaties, cik daudz aģents dara",
+    "text": "Katram kanāla aģentam ir viena loma, un jūs to varat mainīt jebkurā laikā.",
+    "items": [
+      "<strong>Palīdz, kad lūgts.</strong> Aģents paliek ārpus sarunas, līdz kāds no jūsu cilvēkiem palūdz melnrakstu vai faktu.",
+      "<strong>Melnraksti apstiprināšanai.</strong> Aģents uzraksta katru atbildi, un persona to izlasa un nosūta.",
+      "<strong>Atbild automātiski.</strong> Aģents atbild pats un apstājas, kad nav pārliecināts."
+    ],
+    "after": "E-pastā aģents atbildi vienmēr sagatavo, bet persona nospiež Sūtīt, tāpēc nekas neaiziet no jūsu uzņēmuma adreses neizlasīts."
+  },
+  "handover": {
+    "title": "Persona vienmēr ir viena nospiediena attālumā",
+    "items": [
+      "<strong>Tas jautā, nevis min.</strong> Kad aģents nevar atbildēt, tas to pasaka, nodod sarunu jūsu komandai un atzīmē to iesūtnē.",
+      "<strong>Pārņemt.</strong> Ikviens komandā var nospiest <strong>Pārņemt</strong>, atbildēt klientam un atdot sarunu atpakaļ ar <strong>Atsākt automātiskās atbildes</strong>.",
+      "<strong>Brīdinājumi par svarīgo.</strong> Aģents paziņo par sūdzību vai klientu, kas gatavs pirkt, personai, kurai saruna piešķirta.",
+      "<strong>Jūsu noteiktie ierobežojumi.</strong> Jūs ierobežojat automātisko atbilžu skaitu, ko kanāls var nosūtīt dienā. Ziņa, kas mēģina dot aģentam norādījumus, tiek atzīmēta, un tās atbilde gaida kā melnraksts."
+    ]
+  },
+  "language": {
+    "title": "Klienta valodā",
+    "text": "Klients raksta japāniski. Jūs lasāt ziņu savā valodā ar <strong>Tulkot ziņu</strong>, rakstāt atbildi savā valodā, un klients to saņem savā. Aģents atbild valodā, kurā klients rakstīja."
+  },
+  "services": {
+    "title": "Vairāk nekā atbildes",
+    "text": "Daži jautājumi beidzas ar darbu: rezervēt galdiņu, pārbaudīt pasūtījumu. Jūs aprakstāt katru pakalpojumu, ko aģents drīkst piedāvāt kanālā. Aģents aizpilda pieprasījumu šim pakalpojumam un neko citu, un jūs izlemjat, vai persona apstiprina katru no tiem. Tas var arī ieteikt klientu pārvietot uz nākamo posmu CRM, un arī to apstiprina persona.",
+    "link": "Jūsu pašu programmatūrā <employees>digitālais darbinieks</employees> palīdz to lietojošajai personai lapā, kurā tā atrodas."
+  },
+  "start": {
+    "title": "Sāciet ar tīmekļa vietnes tērzēšanu",
+    "steps": [
+      "Atveriet <strong>Klienti</strong> un nospiediet <strong>Izmēģiniet Klientus bez maksas uz mēnesi</strong>.",
+      "Ievietojiet savas atbildes vienā mapē sadaļā <strong>Dokumenti</strong>.",
+      "Pievienojiet <channels>tīmekļa vietnes tērzēšanu</channels>, izvēlieties aģentu un šo mapi un ielīmējiet vienu koda rindu savā vietnē.",
+      "Sāciet ar <strong>Melnraksti apstiprināšanai</strong> un lasiet, ko aģents raksta. Pārslēdzieties uz <strong>Atbild automātiski</strong>, kad tam uzticaties."
+    ],
+    "see": "Skatiet to darbībā <restaurant>restorānā</restaurant>, <shop>veikalā</shop> vai <hotel>viesnīcā</hotel>, vai lasiet par <crm>CRM un klientu kanāliem</crm>, uz kuriem balstās atbalsts.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}

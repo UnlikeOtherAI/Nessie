@@ -1,0 +1,52 @@
+{
+  "intro": "Shumica e pyetjeve të mbështetjes janë përgjigjur më parë. Orari, politika e kthimeve, ku është porosia: përgjigjja është shkruar diku, dhe prapë një person duhet ta gjejë dhe ta shkruajë sërish, në çfarëdo ore që shkruan klienti. Në Nessie një agjent u përgjigjet atyre pyetjeve nga dokumentet tuaja dhe njerëzit tuaj marrin bisedat që kërkojnë një person.",
+  "inbox": {
+    "title": "Çdo kanal klientësh në një kuti hyrëse",
+    "text": "Biseda në faqen tuaj, emaili, mesazhet tekst, WhatsApp, mesazhet e Facebook dhe të Instagram arrijnë të gjitha te <strong>Klientët</strong>. Ekipi juaj sheh çfarë nuk e ka marrë askush, çfarë është e tij dhe çfarë pret klientin. Kushdo mund të caktojë një bisedë, të lërë një shënim për kolegët, ta kthejë në një biletë ose ta zgjidhë.",
+    "guide": "Si funksionon kutia hyrëse: <guide>Kutia hyrëse e klientëve</guide>. Si lidhet çdo kanal: <channels>Lidhni kanalet e klientëve</channels>."
+  },
+  "answers": {
+    "title": "Përgjigje nga dokumentet tuaja, dhe vetëm nga ato",
+    "text": "Vendosni ato që dini te Dokumentet: listën e çmimeve, politikën e kthimeve, manualin, përgjigjet për njëzet pyetjet që merrni çdo ditë. Për bisedën në faqen tuaj, ju emërtoni dosjet nga të cilat mund të përgjigjet agjenti. Ai kërkon në to sipas kuptimit si dhe sipas fjalëve të sakta, dhe përgjigjet nga ajo që gjen aty. Nuk mund të lexojë asgjë jashtë atyre dosjeve, dhe vizitorëve u thuhet gjithmonë se po përgjigjet një AI.",
+    "after": "Kur ndryshoni një dokument, përgjigjja tjetër përdor tekstin e ri. Asnjë model nuk duhet ritrajnuar. <documents>Si funksionojnë dokumentet në Nessie</documents>."
+  },
+  "roles": {
+    "title": "Ju zgjidhni sa bën agjenti",
+    "text": "Çdo agjent në një kanal ka një rol, dhe mund ta ndryshoni në çdo kohë.",
+    "items": [
+      "<strong>Ndihmon kur kërkohet.</strong> Agjenti qëndron jashtë bisedës derisa një nga njerëzit tuaj t’i kërkojë një draft ose një fakt.",
+      "<strong>Drafte për miratim.</strong> Agjenti shkruan çdo përgjigje, dhe një person e lexon dhe e dërgon.",
+      "<strong>Përgjigjet automatikisht.</strong> Agjenti përgjigjet vetë dhe ndalon kur nuk është i sigurt."
+    ],
+    "after": "Në email agjenti e përgatit gjithmonë përgjigjen dhe një person shtyp Dërgo, kështu asgjë nuk largohet nga adresa e kompanisë suaj pa u lexuar."
+  },
+  "handover": {
+    "title": "Një person është gjithmonë një shtypje larg",
+    "items": [
+      "<strong>Pyet në vend që të hamendësojë.</strong> Kur agjenti nuk mund të përgjigjet, e thotë, ia kalon bisedën ekipit tuaj dhe e shënon në kutinë hyrëse.",
+      "<strong>Merr përsipër.</strong> Kushdo në ekip mund të shtypë <strong>Merr përsipër</strong>, t’i përgjigjet klientit dhe ta kthejë bisedën me <strong>Rifillo përgjigjet automatike</strong>.",
+      "<strong>Njoftime për atë që ka rëndësi.</strong> Agjenti ia sjell një ankese ose një klienti gati për të blerë personit të cilit i është caktuar biseda.",
+      "<strong>Kufij që i caktoni ju.</strong> Ju vendosni një kufi për përgjigjet automatike që mund të dërgojë një kanal në ditë. Një mesazh që përpiqet t’i japë udhëzime agjentit shënohet, dhe përgjigjja e tij pret si draft."
+    ]
+  },
+  "language": {
+    "title": "Në gjuhën e klientit",
+    "text": "Një klient shkruan në japonisht. Ju e lexoni mesazhin në gjuhën tuaj me <strong>Përkthe mesazhin</strong>, e shkruani përgjigjen në gjuhën tuaj dhe klienti e merr në gjuhën e tij. Agjenti përgjigjet në gjuhën në të cilën ka shkruar klienti."
+  },
+  "services": {
+    "title": "Më shumë se përgjigje",
+    "text": "Disa pyetje përfundojnë në punë: të rezervosh një tavolinë, të kontrollosh një porosi. Ju përshkruani çdo shërbim që mund të ofrojë agjenti në një kanal. Agjenti plotëson një kërkesë për atë shërbim dhe asgjë tjetër, dhe ju vendosni nëse një person e miraton secilën. Ai mund të propozojë edhe ta kalojë një klient në fazën e radhës në CRM, dhe edhe këtë e miraton një person.",
+    "link": "Brenda softuerit tuaj, një <employees>punonjës digjital</employees> ndihmon personin që e përdor, në faqen ku ndodhet."
+  },
+  "start": {
+    "title": "Filloni me bisedën në faqe",
+    "steps": [
+      "Hapni <strong>Klientët</strong> dhe shtypni <strong>Provoni Klientët falas për një muaj</strong>.",
+      "Vendosni përgjigjet tuaja në një dosje te <strong>Dokumentet</strong>.",
+      "Shtoni një <channels>bisedë faqeje</channels>, zgjidhni agjentin dhe atë dosje, dhe ngjitni një rresht kodi në faqen tuaj.",
+      "Filloni me <strong>Drafte për miratim</strong> dhe lexoni çfarë shkruan agjenti. Kaloni te <strong>Përgjigjet automatikisht</strong> kur t’i besoni."
+    ],
+    "see": "Shihni si punon në një <restaurant>restorant</restaurant>, një <shop>dyqan</shop> ose një <hotel>hotel</hotel>, ose lexoni për <crm>CRM-në dhe kanalet e klientëve</crm> mbi të cilat ndërtohet mbështetja.",
+    "cta": "Kërkoni ftesë"
+  }
+}

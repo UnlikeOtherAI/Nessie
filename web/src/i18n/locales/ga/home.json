@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "An tsraith ghnó",
-    "title": "Áit amháin don ghnó ar fad.",
-    "text": "Díolacháin, custaiméirí, feachtais, tacaíocht agus na bogearraí a úsáideann tú cheana — láimhseáilte ag gníomhairí a shuíonn i do chainéil agus a fhiafraíonn sula mbíonn tábhacht le haon rud.",
+    "kicker": "Cad a dhéanann Nessie",
+    "title": "Cúig chuid de do ghnó. Foireann amháin.",
+    "text": "Oibríonn do chuid daoine agus do chuid fostaithe intleachta saorga san áit chéanna. Tosaigh leis an gcuid a chosnaíonn an t-am is mó ort.",
     "cards": {
       "sales": {
-        "title": "Roinn díolacháin",
-        "text": "Liostaí custaiméirí féideartha ó thaighde, an chéad teagmháil le téacs nó ríomhphost, leanúint ar aghaidh nach dtiteann amú. Glacann do dhíoltóirí leis na cinn te.",
-        "cta": "Conas a oibríonn an obair ullmhúcháin"
+        "title": "Faighimid an obair. Dúnann do dhíoltóirí an margadh.",
+        "text": "Déanann gníomhairí faire ar gach tairiscint agus ar gach ceannaitheoir i do mhargadh, téann siad i dteagmháil ar dtús, leanann siad suas agus cuireann siad an cruinniú in áirithe. Tagann do dhíoltóir le hachoimre iomlán."
       },
-      "crm": {
-        "title": "CRM agus cainéil custaiméirí",
-        "text": "Daoine agus gnólachtaí ar thaifead amháin, roinnte ag d’fhoireann agus do ghníomhairí, agus gach comhrá air.",
-        "cta": "Féach ar an CRM"
+      "development": {
+        "title": "Ticéid scríofa, ansin tógtha ar do ríomhairí féin.",
+        "text": "Casann gníomhaire CTO do phlean ina thicéid agus oibríonn sé orthu le Claude Code nó Codex ar mheaisíní atá faoi do smacht. Sroicheann gach ceist a chuireann sé tú, cibé áit a bhfuil tú."
       },
-      "phone": {
-        "title": "Uimhreacha guthán, WhatsApp agus téacs",
-        "text": "Freagraíonn gníomhaire a bhfuil uimhir dá chuid féin aige glaonna, glacann sé le háirithintí agus insíonn sé do do chustaiméirí rialta cad atá i stoc.",
-        "cta": "Uimhreacha agus cainéil"
+      "marketing": {
+        "title": "Tá brabhsálaithe ag do ghníomhairí.",
+        "text": "Oibríonn siad i do chuntais shóisialta agus ar aon suíomh gréasáin ar shínigh tú isteach ann uair amháin: postálacha, tuairimí, taighde, nuachlitreacha. Ceadaíonn tusa gach rud a théann amach."
       },
-      "newsletter": {
-        "title": "Nuachtlitreacha agus feachtais",
-        "text": "Scríofa uair amháin, léite ag gach síntiúsóir ina theanga féin, seolta ag duine, leanta ag gníomhaire.",
-        "cta": "Feachtais"
-      },
-      "mailboxes": {
-        "title": "Boscaí ríomhphoist roinnte",
-        "text": "sales@, support@ agus bookings@ ceangailte, gach ceann acu leis an ngníomhaire atá freagrach as agus duine a chinneann.",
-        "cta": "Boscaí ríomhphoist"
+      "communication": {
+        "title": "An comhrá ina n-oibríonn d’fhoireann ar fad.",
+        "text": "Cainéil, snáitheanna, teachtaireachtaí díreacha agus glaonna, tógtha agus óstáilte san Eoraip. Suíonn do ghníomhairí sna cainéil chéanna agus freagraíonn siad sa snáithe."
       },
       "support": {
-        "title": "Tacaíocht do chustaiméirí",
-        "text": "Freagraí as do dhoiciméid féin, i dteanga do chustaiméara, agus duine ach tapáil amháin uait.",
-        "cta": "Tacaíocht"
-      },
-      "browsers": {
-        "title": "Gníomhairí le brabhsálaithe",
-        "text": "Logáil isteach i gcuntas uair amháin agus oibríonn gníomhairí i do chóras áirithinte, i dtairseach do sholáthróirí nó i do chuntais shóisialta mar a dhéanfadh aon duine eile.",
-        "cta": "Conas a oibríonn brabhsálaithe"
-      },
-      "research": {
-        "title": "Taighde",
-        "text": "Iarr gach comhairle sa tír, nó gach teach tábhairne i réigiún: aimsíonn an gníomhaire iad, mapálann sé iad agus coinníonn sé súil orthu.",
-        "cta": "Taighde"
-      },
-      "employees": {
-        "title": "Fostaithe digiteacha",
-        "text": "Cuireann píosa cóid amháin gníomhaire isteach i d’aip ghréasáin nó i do phainéal riaracháin atá ann cheana, ag obair taobh le do chuid daoine.",
-        "cta": "Laistigh de do bhogearraí"
+        "title": "Freagraí as an méid atá ar eolas agat cheana.",
+        "text": "Bosca isteach amháin do chomhrá ar an suíomh gréasáin, ríomhphost, WhatsApp agus teachtaireachtaí sóisialta. Freagraíonn gníomhaire as na doiciméid a roghnaigh tú agus tugann sé an comhrá do dhuine nuair nach bhfuil sé cinnte."
       }
     }
   },

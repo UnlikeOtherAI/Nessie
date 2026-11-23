@@ -1,4 +1,5 @@
 {
+  "area": "Ieškote pokalbio, kurį dalijasi jūsų žmonės ir agentai? <communication>Žr. komandos pokalbį</communication>.",
   "intro": "Kiekviena komanda turi darbą, kuris aiškus, kartojasi ir niekam nepatinka: rytinė patikra, pirmas atsakymas, santrauka, priminimas. Nessie perduodate jį agentui — DI kolegai su vardu, pareigų aprašymu ir tik tokia prieiga, kokią jam suteikiate — ir jis atlieka darbą ten, kur jūsų komanda jau bendrauja.",
   "channelDemo": {
     "channel": "operacijos",

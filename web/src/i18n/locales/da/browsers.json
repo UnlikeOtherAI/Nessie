@@ -1,4 +1,5 @@
 {
+  "area": "Bruger du en browser til sociale medier og research? <marketing>Se, hvad en marketingagent bruger den til</marketing>.",
   "intro": "Det meste af den software, din virksomhed bruger, er aldrig blevet bygget til agenter. Bookingsystemet, leverandørens bestillingsportal, lagerstyringen, kommunens udbudsportal, ejendomsportalen, virksomhedens Facebook og Instagram: Ingen af dem har en integration, og de fleste får det aldrig. Nessies agenter behøver ikke en. De bruger en browser ligesom alle andre på dit team.",
   "bookingsDemo": {
     "session": "Teamlogin",

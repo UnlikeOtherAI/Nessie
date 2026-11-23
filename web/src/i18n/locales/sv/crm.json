@@ -1,4 +1,5 @@
 {
+  "area": "Svarar du kunder? <support>Se kundsupport</support>. Skickar du inlägg, nyhetsbrev och kampanjer? <marketing>Se marknadsföring</marketing>.",
   "intro": "Kunder skriver till dig överallt: chatten på din webbplats, Facebook, Instagram, den delade inkorgen, ett sms. Någon måste läsa allt, svara på de enkla frågorna, följa upp de svåra och komma ihåg vem som sa vad. I Nessie är det en enda inkorg som ditt team och dina agenter delar, med en post för varje kund bakom den.",
   "video": {
     "label": "Clients-utkorgen: en person öppnar ett meddelande som en agent förberett, läser varför agenten valde den puben, skickar det, och skickar nästa tillbaka till agenten med en notering.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Webbplatschatt, Facebook, Instagram och sms",
-    "text": "Lägg en chattbubbla på din webbplats på några minuter: välj dess färg och välkomstmeddelande, välj de mappar agenten får svara från, och klistra in en rad kod. Anslut din Facebook-sida och ditt Instagram-konto, så kommer deras privata meddelanden till samma inkorg. Ett eget mobilnummer tar också in sms. WhatsApp är på väg.",
+    "text": "Lägg en chattbubbla på din webbplats på några minuter: välj dess färg och välkomstmeddelande, välj de mappar agenten får svara från, och klistra in en rad kod. Anslut din Facebook-sida och ditt Instagram-konto, så kommer deras privata meddelanden till samma inkorg. Ett eget mobilnummer tar också in sms, och ett WhatsApp Business-nummer ansluts via Meta.",
     "figure": {
       "alt": "Designsidan för webbplatschatten, med stegen till vänster och en levande förhandsvisning av chattbubblan och panelen till höger.",
       "caption": "Designa webbplatschatten och se den som besökare gör, och kopiera sedan en rad kod."

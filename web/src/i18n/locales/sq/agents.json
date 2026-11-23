@@ -1,4 +1,5 @@
 {
+  "area": "Kërkoni bisedën që ndajnë njerëzit dhe agjentët tuaj? <communication>Shihni bisedën e ekipit</communication>.",
   "intro": "Çdo ekip ka punë që është e qartë, e përsëritur dhe askujt nuk i pëlqen: kontrolli i mëngjesit, përgjigjja e parë, përmbledhja, ndjekja. Në Nessie ia jepni një agjenti — një koleg AI me emër, përshkrim pune dhe vetëm qasjen që i jepni ju — dhe ai e kryen punën aty ku ekipi juaj tashmë flet.",
   "channelDemo": {
     "channel": "operacionet",

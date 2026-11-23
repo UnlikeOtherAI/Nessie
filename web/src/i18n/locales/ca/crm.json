@@ -1,4 +1,5 @@
 {
+  "area": "Respons clients? <support>Mira l’atenció al client</support>. Envies publicacions, butlletins i campanyes? <marketing>Mira el màrqueting</marketing>.",
   "intro": "Els clients t'escriuen a tot arreu: el xat de la teva web, Facebook, Instagram, la safata compartida, un SMS. Algú ha de llegir-ho tot, respondre les preguntes fàcils, fer el seguiment de les difícils i recordar qui ha dit què. A Nessie, això és una sola safata d'entrada que comparteixen el teu equip i els teus agents, amb un registre per a cada client al darrere.",
   "video": {
     "label": "La Safata de sortida de Clients: una persona obre un missatge que ha preparat un agent, llegeix per què l'agent ha triat aquell bar, l'envia, i torna el següent a l'agent amb una nota.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Xat web, Facebook, Instagram i SMS",
-    "text": "Posa una bombolla de xat a la teva web en pocs minuts: tria'n el color i el missatge de benvinguda, escull les carpetes des de les quals pot respondre l'agent, i enganxa una línia de codi. Connecta la teva pàgina de Facebook i el teu compte d'Instagram, i els seus missatges privats arribaran a la mateixa safata d'entrada. Un número de mòbil propi també hi porta els SMS. WhatsApp està en camí.",
+    "text": "Posa una bombolla de xat a la teva web en pocs minuts: tria’n el color i el missatge de benvinguda, escull les carpetes des de les quals pot respondre l’agent i enganxa una línia de codi. Connecta la teva pàgina de Facebook i el teu compte d’Instagram, i els seus missatges privats arribaran a la mateixa safata d’entrada. Un número de mòbil propi també hi porta els SMS, i un número de WhatsApp Business es connecta a través de Meta.",
     "figure": {
       "alt": "La pàgina de disseny del xat web, amb els passos a l'esquerra i una vista prèvia en directe de la bombolla i el panell del xat a la dreta.",
       "caption": "Dissenya el xat web i veu-l com el veuran els visitants, i després copia una línia de codi."

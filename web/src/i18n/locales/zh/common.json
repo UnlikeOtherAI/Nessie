@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — 用 AI 员工壮大你的团队",
-    "homeDescription": "Nessie 为你的团队配备拥有独立电子邮箱和电话号码的 AI 员工：负责跑腿的销售部门、涵盖所有客户渠道的 CRM、营销活动、多语言客服，以及嵌入你现有软件中的数字员工。这是一款欧洲版 Slack 替代品；企业客户也可在自己的基础设施上运行，并获得我们的支持。安装 Nessie Computer 可连接你自己的设备。",
+    "homeDescription": "Nessie 为你的团队配备与同事在同一个聊天里工作的 AI 员工：寻找新业务，在你自己的电脑上开发软件，用专属浏览器开展营销，并依据你的文档回答客户。这是一款欧洲版 Slack 替代品；企业客户也可在自己的基础设施上运行，并获得我们的支持。安装 Nessie Computer 可连接你自己的设备。",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "解决方案",
+      "areas": {
+        "sales": {
+          "label": "销售",
+          "summary": "我们找到订单，你的销售负责成交。"
+        },
+        "development": {
+          "label": "开发",
+          "summary": "工单的编写与开发，都在你自己的电脑上完成。"
+        },
+        "marketing": {
+          "label": "营销",
+          "summary": "用浏览器的智能体，在你自己的账号里工作。"
+        },
+        "communication": {
+          "label": "沟通",
+          "summary": "智能体也在其中工作的团队聊天。"
+        },
+        "support": {
+          "label": "客户支持",
+          "summary": "依据你自己的文档，在每个渠道作答。"
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "拓展新业务",
           "summary": "我们监控你市场中的每项招标和每位买家；你的销售人员得到已约好的会面。"
         },
         "sales": {
-          "label": "销售部门",
-          "summary": "智能体负责潜在客户名单、首次联系和跟进，热线索转交给你的同事。"
+          "label": "销售部门"
         },
         "crm": {
-          "label": "CRM 与客户渠道",
-          "summary": "网站聊天、短信、共享邮箱、新闻简报、社交。"
-        },
-        "employees": {
-          "label": "数字员工",
-          "summary": "一段代码，让智能体嵌入你已在使用的软件中。"
-        },
-        "browsers": {
-          "label": "带浏览器的智能体",
-          "summary": "登录一次账户；无论有没有连接器，智能体都能在任何网站中工作。"
-        },
-        "sharedDocuments": {
-          "label": "共享文档",
-          "summary": "人与智能体共同处理的文档、spreadsheet 和文件。"
+          "label": "CRM 与客户渠道"
         },
         "development": {
-          "label": "软件开发",
-          "summary": "CTO 代理编写工单，并在您自己的电脑上完成开发。"
-        },
-        "localAi": {
-          "label": "自有 AI 模型",
-          "summary": "用你自己的 AI 套餐或自行托管的模型运行智能体。"
-        },
-        "agents": {
-          "label": "AI 智能体",
-          "summary": "在对话中描述一个智能体，它工作时由你掌控。"
+          "label": "软件开发"
         },
         "projectManagement": {
-          "label": "项目管理",
-          "summary": "人和智能体并肩工作的看板和工单。"
+          "label": "项目管理"
+        },
+        "localAi": {
+          "label": "自有 AI 模型"
+        },
+        "marketing": {
+          "label": "社交媒体与营销活动"
+        },
+        "browsers": {
+          "label": "带浏览器的智能体"
+        },
+        "communication": {
+          "label": "团队聊天"
+        },
+        "agents": {
+          "label": "AI 智能体"
+        },
+        "support": {
+          "label": "客户支持"
+        },
+        "sharedDocuments": {
+          "label": "共享文档"
+        },
+        "employees": {
+          "label": "数字员工"
         },
         "industries": {
           "label": "行业",
@@ -118,13 +140,16 @@
       "title": "解决方案",
       "sales": "销售部门",
       "crm": "CRM 与客户渠道",
-      "employees": "数字员工",
-      "browsers": "带浏览器的智能体",
-      "sharedDocuments": "共享文档",
       "development": "软件开发",
-      "localAi": "自有 AI 模型",
-      "agents": "AI 智能体",
       "projectManagement": "项目管理",
+      "localAi": "自有 AI 模型",
+      "marketing": "社交媒体与营销活动",
+      "browsers": "带浏览器的智能体",
+      "communication": "团队聊天",
+      "agents": "AI 智能体",
+      "support": "客户支持",
+      "sharedDocuments": "共享文档",
+      "employees": "数字员工",
       "industries": "行业"
     },
     "documentation": {

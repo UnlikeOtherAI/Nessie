@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Développez votre équipe avec des employés IA",
-    "homeDescription": "Nessie dote votre équipe d’employés IA avec leur propre adresse e-mail et numéro de téléphone : un service commercial qui prospecte, un CRM avec tous les canaux clients, des campagnes, une assistance dans toutes les langues et des employés numériques intégrés aux logiciels que vous utilisez déjà. Une alternative européenne à Slack ; les entreprises clientes peuvent aussi l’exploiter sur leur propre infrastructure, avec notre accompagnement. Installez Nessie Computer pour connecter votre propre machine.",
+    "homeDescription": "Nessie dote votre équipe d’employés IA qui travaillent dans le même chat que vos collaborateurs. Ils trouvent de nouveaux marchés, développent des logiciels sur vos propres ordinateurs, mènent votre marketing avec des navigateurs à eux et répondent à vos clients à partir de vos documents. Une alternative européenne à Slack ; les entreprises clientes peuvent aussi l’exploiter sur leur propre infrastructure, avec notre accompagnement. Installez Nessie Computer pour connecter votre propre machine.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Solutions",
+      "areas": {
+        "sales": {
+          "label": "Ventes",
+          "summary": "Nous trouvons les marchés. Vos commerciaux concluent la vente."
+        },
+        "development": {
+          "label": "Développement",
+          "summary": "Des tickets rédigés puis réalisés sur vos propres ordinateurs."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Des agents avec navigateur travaillent dans vos propres comptes."
+        },
+        "communication": {
+          "label": "Communication",
+          "summary": "Le chat d’équipe où vos agents travaillent aussi."
+        },
+        "support": {
+          "label": "Assistance",
+          "summary": "Des réponses tirées de vos documents, sur tous les canaux."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Nouvelles affaires",
           "summary": "Nous surveillons chaque appel d’offres et chaque acheteur de votre marché ; vos commerciaux reçoivent des rendez-vous fixés."
         },
         "sales": {
-          "label": "Service commercial",
-          "summary": "Listes de prospects, premier contact et relances assurés par des agents ; les prospects chauds sont confiés à vos commerciaux."
+          "label": "Service commercial"
         },
         "crm": {
-          "label": "CRM et canaux clients",
-          "summary": "Chat de site web, SMS, boîtes mail partagées, newsletters, réseaux sociaux."
-        },
-        "employees": {
-          "label": "Employés numériques",
-          "summary": "Un extrait de code place un agent dans le logiciel que vous utilisez déjà."
-        },
-        "browsers": {
-          "label": "Agents avec navigateurs",
-          "summary": "Connectez un compte une fois ; les agents travaillent sur n’importe quel site web, avec ou sans connecteur."
-        },
-        "sharedDocuments": {
-          "label": "Documents partagés",
-          "summary": "Documents, spreadsheets et fichiers dans lesquels personnes et agents travaillent ensemble."
+          "label": "CRM et canaux clients"
         },
         "development": {
-          "label": "Développement logiciel",
-          "summary": "Un agent CTO rédige les tickets et les réalise sur vos propres ordinateurs."
-        },
-        "localAi": {
-          "label": "Vos propres modèles d’IA",
-          "summary": "Faites tourner vos agents sur votre propre abonnement IA ou sur des modèles que vous hébergez."
-        },
-        "agents": {
-          "label": "Agents IA",
-          "summary": "Décrivez un agent dans une conversation ; gardez la main pendant qu’il travaille."
+          "label": "Développement logiciel"
         },
         "projectManagement": {
-          "label": "Gestion de projet",
-          "summary": "Des tableaux et des tickets où personnes et agents travaillent côte à côte."
+          "label": "Gestion de projet"
+        },
+        "localAi": {
+          "label": "Vos propres modèles d’IA"
+        },
+        "marketing": {
+          "label": "Réseaux sociaux et campagnes"
+        },
+        "browsers": {
+          "label": "Agents avec navigateurs"
+        },
+        "communication": {
+          "label": "Chat d’équipe"
+        },
+        "agents": {
+          "label": "Agents IA"
+        },
+        "support": {
+          "label": "Assistance client"
+        },
+        "sharedDocuments": {
+          "label": "Documents partagés"
+        },
+        "employees": {
+          "label": "Employés numériques"
         },
         "industries": {
           "label": "Secteurs",
@@ -118,13 +140,16 @@
       "title": "Solutions",
       "sales": "Service commercial",
       "crm": "CRM et canaux clients",
-      "employees": "Employés numériques",
-      "browsers": "Agents avec navigateurs",
-      "sharedDocuments": "Documents partagés",
       "development": "Développement logiciel",
-      "localAi": "Vos propres modèles d’IA",
-      "agents": "Agents IA",
       "projectManagement": "Gestion de projet",
+      "localAi": "Vos propres modèles d’IA",
+      "marketing": "Réseaux sociaux et campagnes",
+      "browsers": "Agents avec navigateurs",
+      "communication": "Chat d’équipe",
+      "agents": "Agents IA",
+      "support": "Assistance client",
+      "sharedDocuments": "Documents partagés",
+      "employees": "Employés numériques",
       "industries": "Secteurs"
     },
     "documentation": {

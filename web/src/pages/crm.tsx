@@ -28,6 +28,9 @@ export const CrmPage = () => {
   const copy = useCopy('crm')
   return (
     <>
+      <p className="n-prose-fork">
+        <Rich tags={linkTags({ marketing: '/marketing', support: '/support' })} text={copy.area} />
+      </p>
       <p>{copy.intro}</p>
       <DocVideo
         caption={copy.video.caption}

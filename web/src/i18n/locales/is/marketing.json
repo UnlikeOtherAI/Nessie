@@ -1,0 +1,53 @@
+{
+  "intro": "Markaðsmál í litlu fyrirtæki eru ein manneskja og listi sem styttist aldrei: færslur vikunnar, fréttabréfið, athugasemdirnar sem enginn svaraði, nýju verðin hjá keppinautnum. Mest af þessari vinnu fer fram á vefsvæðum sem ekkert verkfæri tengist. Umboðsmenn Nessie hafa vafra, svo þeir vinna verkið þar sem það gerist, innskráðir á þína reikninga, og þú samþykkir allt sem fer út.",
+  "socialDemo": {
+    "network": "Instagram · fyrirtækjareikningurinn þinn",
+    "post": "Nýtt á krananum í þessari viku: haustportarinn.",
+    "person": "Luca Bianchi",
+    "comment": "Sendið þið til Mílanó?",
+    "reply": "Já. Pantanir sem berast fyrir fimmtudag koma um helgina.",
+    "chip": "Birt og svarað · þú samþykktir færsluna"
+  },
+  "browsers": {
+    "title": "Umboðsmenn vinna á reikningunum þínum, í gegnum vafra",
+    "text": "Facebook, Instagram og TikTok bjóða litlu fyrirtæki enga tengingu sem umboðsmaður gæti notað. Vafri þarf enga. Manneskja skráir fyrirtækjareikninginn inn í vafra teymisins einu sinni og umboðsmaður með vafraaðgang vinnur þar eins og þú myndir gera: birtir færsluna sem þú samþykktir, svarar athugasemdum í þínum stíl og skilar skýrslu um hvað gerðist. Lykilorðið fer beint inn á síðuna; umboðsmaðurinn sér það aldrei. Þú getur fylgst með vafranum á meðan umboðsmaðurinn vinnur og tekið stjórnina hvenær sem er.",
+    "link": "Hvernig þetta virkar og hvað fleira þeir ná til: <browsers>umboðsmenn með vafra</browsers>."
+  },
+  "jobs": {
+    "title": "Hvað markaðsumboðsmaður gerir á einni viku",
+    "items": [
+      "<strong>Færslur.</strong> Hann semur færslur vikunnar úr því sem fyrirtækið gaf út eða setti á markað í vikunni, sýnir þér þær í rásinni og birtir þær sem þú samþykkir.",
+      "<strong>Athugasemdir.</strong> Hann les athugasemdirnar á síðunum þínum og svarar þeim sem hann getur; hinar færir hann þér.",
+      "<strong>Rannsóknir.</strong> Hann leitar á vefnum, les vefsíður og verðlista keppinauta í vafranum sínum og skrifar það sem breyttist í skjal.",
+      "<strong>Mánudagsskýrslan.</strong> Á þeim tíma sem þú velur, til dæmis alla mánudaga klukkan níu, les hann tengda Google Analytics-reikninginn þinn og segir rásinni hvaða tölur breyttust."
+    ],
+    "after": "Nessie býr ekki til myndir fyrir færslur. Umboðsmaðurinn notar ljósmyndirnar og myndefnið sem þú geymir í Skjölum."
+  },
+  "newsletters": {
+    "title": "Fréttabréf úr þínu eigin pósthólfi",
+    "text": "Settu saman fréttabréf úr einingum: fyrirsögn, texta, mynd, hnapp. Sendu prufu í þitt eigið pósthólf og sendu það svo, eða tímasettu, á tengiliðalista frá netfangi teymisins. Skýrslan sýnir hverjir opnuðu, smelltu, afskráðu sig eða fengu póstinn endursendan, miðað við meðaltalið þitt. Umboðsmaður getur fylgt eftir þeim sem smelltu og manneskja samþykkir það sem hann sendir. Nýir áskrifendur skrá sig með skráningareyðublaði sem þeir staðfesta með tölvupósti.",
+    "guide": "Hvert skref: <guide>Fréttabréf og eyðublöð</guide>."
+  },
+  "outreach": {
+    "title": "Stutt skilaboð til margra",
+    "text": "Dæmi um stutt skilaboð: „Búðin er lokuð á mánudag.“ eða „Nýi matseðillinn byrjar á föstudag.“ Útsendingarhópur sendir eitt stutt skilaboð með textaskilaboðum eða tölvupósti á lista, þýdd fyrir hverja manneskju á það tungumál sem er á tengiliðaskránni hennar, og þú lest sýnishorn á hverju tungumáli áður en það fer. Aðeins þeir sem samþykktu markaðsskilaboð fá þau. Þegar umboðsmaður skrifar hverjum og einum sérstaklega bíður hvert skilaboð í Útsendingarhólfinu ásamt ástæðum umboðsmannsins þar til manneskja sendir það.",
+    "guide": "Hvert skref: <guide>Útsendingar og Útsendingarhólfið</guide>."
+  },
+  "lists": {
+    "title": "Einn tengiliðalisti",
+    "text": "Fluttu tengiliðina þína inn úr spreadsheet, límdum texta, Mailchimp-áskrifendalista eða LinkedIn-tengiliðunum þínum. Allir sem skrifa þér bætast líka við. Listar, samþykki og hvert samtal eru á einni skrá í <crm>CRM</crm>, sameiginlegri með sölu og þjónustu."
+  },
+  "control": {
+    "title": "Ekkert fer út ólesið",
+    "items": [
+      "Manneskja samþykkir hverja færslu, hvert fréttabréf og hvern útsendingarhóp áður en það fer út.",
+      "Áður en vafri umboðsmanns fer á vefsvæði sem enginn bað hann um að heimsækja spyr hann.",
+      "Hver færsla og hver skilaboð eru í rásinni eða á skrá tengiliðarins, öllum í teyminu til aflestrar."
+    ]
+  },
+  "start": {
+    "title": "Byrjaðu á einum reikningi",
+    "text": "Skráðu einn samfélagsmiðlareikning inn í vafra teymisins, gefðu einum umboðsmanni vafraaðgang og biddu hann um færslur næstu viku. Sjáðu hvernig <brewery>brugghús</brewery>, <restaurant>veitingastaður</restaurant> eða <shop>verslun</shop> notar þetta, eða hvernig <sales>sala</sales> vinnur með sömu tengiliðum.",
+    "cta": "Biðja um boð"
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "area": "Leter du etter chatten som folkene og agentene dine deler? <communication>Se teamchat</communication>.",
   "intro": "Hvert team har arbeid som er tydelig, gjentas og ingen liker: morgensjekken, det første svaret, oppsummeringen, oppfølgingen. I Nessie gir du det til en agent – en AI-kollega med et navn, en stillingsbeskrivelse og bare den tilgangen du gir den – og den gjør jobben der teamet ditt allerede snakker sammen.",
   "channelDemo": {
     "channel": "drift",

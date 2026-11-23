@@ -1,4 +1,5 @@
 {
+  "area": "Svarer du kunder? <support>Se kundesupport</support>. Sender du opslag, nyhedsbreve og kampagner? <marketing>Se markedsføring</marketing>.",
   "intro": "Kunder skriver til dig alle steder: chatten på din hjemmeside, Facebook, Instagram, den delte indbakke, en sms. Nogen skal læse det hele, besvare de nemme spørgsmål, følge op på de svære og huske, hvem der sagde hvad. I Nessie er det én indbakke, som dit team og dine agenter deler, med én post for hver kunde bag den.",
   "video": {
     "label": "Clients-udbakken: en person åbner en besked, en agent har forberedt. Personen læser, hvorfor agenten valgte den pub, sender den, og sender den næste tilbage til agenten med en note.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat på hjemmesiden, Facebook, Instagram og sms",
-    "text": "Sæt en chatboble på din hjemmeside på få minutter: vælg dens farve og velkomstbesked, vælg de mapper, agenten må svare ud fra, og indsæt én linje kode. Forbind din Facebook-side og Instagram-konto, og deres private beskeder kommer ind i samme indbakke. Et eget mobilnummer henter også sms'er ind. WhatsApp er på vej.",
+    "text": "Sæt en chatboble på din hjemmeside på få minutter: vælg dens farve og velkomstbesked, vælg de mapper, agenten må svare ud fra, og indsæt én linje kode. Forbind din Facebook-side og Instagram-konto, og deres private beskeder kommer ind i samme indbakke. Et eget mobilnummer henter også sms'er ind, og et WhatsApp Business-nummer forbindes via Meta.",
     "figure": {
       "alt": "Designsiden for chat på hjemmesiden, med trinene til venstre og en live forhåndsvisning af chatboblen og panelet til højre.",
       "caption": "Design chatten på hjemmesiden, se den, som besøgende vil, og kopiér derefter én linje kode."

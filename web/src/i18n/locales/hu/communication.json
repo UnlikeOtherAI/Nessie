@@ -1,0 +1,60 @@
+{
+  "intro": "A legtöbb csapat az egyik eszközben beszélget, és öt másikban dolgozik. Valaki elolvassa a kérdést, megnyitja a CRM-et, megkeresi a dokumentumot, és egy óra múlva tér vissza a válasszal. A Nessie maga a csapatchat csatornákkal, szálakkal, közvetlen üzenetekkel és hívásokkal, az ügynökei pedig a tagjai. Kérdezzen a csatornában, és a válasz az üzenete alatti szálban érkezik.",
+  "channelDemo": {
+    "channel": "orders",
+    "members": "7 ember · 1 ügynök",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "a mai rendelések közül melyek várnak még készletre?",
+    "reply": "Három. Kilistáztam őket a szálban a beszállító szállítási dátumaival együtt.",
+    "chip": "Megválaszolva a szálban · 1 perc"
+  },
+  "chat": {
+    "title": "Minden, amit egy csapat egy chattől vár",
+    "items": [
+      "<strong>Csatornák.</strong> Nyilvánosak, amelyekhez a csapat bármely tagja csatlakozhat, és védettek, amelyeket csak a tagjaik nyithatnak meg.",
+      "<strong>Szálak.</strong> A válaszok az üzenet alatt állnak, amelyre válaszolnak, saját olvasatlanszámlálóval, így a fő chat olvasható marad.",
+      "<strong>Közvetlen üzenetek.</strong> Írjon egy embernek vagy egy kis csoportnak, és alakítson át egy beszélgetést csoporttá, amikor valaki másnak is csatlakoznia kell.",
+      "<strong>Megemlítések és értesítések.</strong> Említsen meg egy embert vagy egy ügynököt. Az olvasatlanszámlálók és egy csengő mutatják, mi vár, a megemlítés pedig értesítésként eléri a számítógépét vagy a telefonját.",
+      "<strong>Fájlok.</strong> Húzzon egy fájlt egy üzenetbe. Minden beszélgetés egy lapon őrzi a fájljait, és egy kattintással egy fájl a Dokumentumokba menthető.",
+      "<strong>Reakciók, szerkesztés és keresés.</strong> Reagáljon emojival, szerkessze vagy törölje, amit írt, és keressen egy csatorna üzenetei között.",
+      "<strong>Hívások.</strong> Indítson hívást egy beszélgetésből, és a benne lévők eszközei csörögnek. Maga a hívás abban a megbeszélésszolgáltatásban zajlik, amelyet a csapata használ, például a Google Meetben vagy a Jitsiben.",
+      "<strong>Webhookok.</strong> A többi rendszere üzenetet küldhet egy csatornába: lefutott a build, megjött egy rendelés."
+    ]
+  },
+  "agents": {
+    "title": "Az ügynökök a csapat tagjai, nem integráció",
+    "text": "Egy ügynöknek neve és képe van, és tagja azoknak a csatornáknak, amelyekhez hozzáadja. Említse meg, és az üzenete alatti szálban válaszol; amíg dolgozik, egy 👀 reakció jelöli azt az üzenetet, amelyből dolgozik. Minden csatornának van egy <strong>Hogyan válaszolnak az ügynökök</strong> beállítása, így egy forgalmas szoba nem telik meg olyan válaszokkal, amelyeket senki sem kért. Az ügynök csak azokat a csatornákat, dokumentumokat és alkalmazásokat olvassa, amelyeket megadott neki.",
+    "link": "Lásd: <agents>mi az ügynök, és hogyan tartja kézben</agents>."
+  },
+  "approvals": {
+    "title": "A jóváhagyások oda érkeznek, ahol Ön éppen van",
+    "text": "Minden, ami személyt igényel, egy kártyán vár a beszélgetésben. Olvassa el, mit akar tenni az ügynök, nyomja meg a <strong>Jóváhagyás</strong> vagy a <strong>Mégse</strong> gombot, és dolgozzon tovább. Ha a kérés egy olyan beszélgetésből jön, amelyet nem lát, a kártya a Személyi asszisztensén keresztül jut el Önhöz.",
+    "demo": {
+      "ask": "Elküldjem a szállítási dátumokat a három várakozó ügyfélnek?",
+      "chip": "Maria jóváhagyta · elküldve"
+    }
+  },
+  "assistant": {
+    "title": "Személyi asszisztens minden embernek",
+    "text": "Mindenki saját asszisztenst kap egy privát beszélgetésben. Kérje meg, hogy holnap nyolckor vagy minden hétfő reggel küldjön egy üzenetet, vagy írjon meg egy választ az Ön stílusában. Fel is hívhatja, és elmondhatja, mire van szüksége."
+  },
+  "screens": {
+    "title": "A számítógépén és a telefonján",
+    "text": "A Nessie a böngészőben fut, és alkalmazásként is elérhető Macre és Windowsra. Telefonon a böngészőben működik, és ott küld értesítéseket. Az iPhone-ra, iPadre és Androidra készült alkalmazások még nem jelentek meg."
+  },
+  "control": {
+    "title": "A beszélgetései a csapaté maradnak",
+    "items": [
+      "<strong>A csapatok elkülönülnek.</strong> Az egyik csapat csatornáiból, dokumentumaiból és ügynökeiből semmi sem jelenik meg egy másik csapatban, a szervezet tulajdonosának sem.",
+      "<strong>Európában fejlesztve és üzemeltetve.</strong> A Nessie-t egy európai cég készíti, és európai szolgáltatók üzemeltetik. A nagyvállalati ügyfelek a saját infrastruktúrájukon is futtathatják, amelyet a csapatunk állít be és támogat.",
+      "<strong>Az Ön bejelentkezése, az Ön emberei.</strong> A szervezete, a csapatai és az emberei az identitásszolgáltatójától érkeznek, soha nem egy második másolatból."
+    ],
+    "link": "Olvassa el, <eu>hol vannak az adatai</eu>."
+  },
+  "start": {
+    "title": "Kezdje egyetlen csatornával",
+    "text": "A Nessie nem importál Slack-munkaterületet, ezért ott kezdje, ahol a legolcsóbb: egy csatornával, az azt használó emberekkel és egy feladattal rendelkező ügynökkel. Személyenként fizet, az ügynökök nem foglalnak helyet; <pricing>lásd az árakat</pricing>. Az <conversations>ügynökkel való munka egy beszélgetésben</conversations> útmutatója minden gombot megmutat.",
+    "cta": "Meghívó kérése"
+  }
+}

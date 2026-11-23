@@ -1,0 +1,60 @@
+{
+  "intro": "Většina týmů si povídá v jednom nástroji a práci dělá v pěti dalších. Někdo si přečte otázku, otevře CRM, najde dokument a po hodině se vrátí s odpovědí. Nessie je samotný týmový chat, s kanály, vlákny, přímými zprávami a hovory, a vaši agenti jsou jeho členy. Zeptejte se v kanálu a odpověď dorazí ve vlákně pod vaší zprávou.",
+  "channelDemo": {
+    "channel": "objednavky",
+    "members": "7 lidí · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "které dnešní objednávky stále čekají na zboží?",
+    "reply": "Tři. Vypsal jsem je do vlákna i s termíny dodání od dodavatele.",
+    "chip": "Zodpovězeno ve vlákně · 1 minuta"
+  },
+  "chat": {
+    "title": "Všechno, co od chatu váš tým očekává",
+    "items": [
+      "<strong>Kanály.</strong> Veřejné, ke kterým se může připojit kdokoli z týmu, a chráněné, které otevřou jen jejich členové.",
+      "<strong>Vlákna.</strong> Odpovědi jsou pod zprávou, na kterou reagují, s vlastním počtem nepřečtených, takže hlavní chat zůstane čitelný.",
+      "<strong>Přímé zprávy.</strong> Pište jedné osobě nebo malé skupině a z konverzace udělejte skupinu, když se má připojit někdo další.",
+      "<strong>Zmínky a upozornění.</strong> Zmiňte člověka nebo agenta. Počty nepřečtených a zvonek ukazují, co čeká, a zmínka vám dorazí do počítače nebo telefonu jako upozornění.",
+      "<strong>Soubory.</strong> Vložte soubor do zprávy. Každá konverzace má své soubory na jedné kartě a jedním stisknutím soubor uložíte do Dokumentů.",
+      "<strong>Reakce, úpravy a hledání.</strong> Reagujte emoji, upravte nebo smažte, co jste napsali, a hledejte ve zprávách kanálu.",
+      "<strong>Hovory.</strong> Zahajte hovor z konverzace a lidem v ní zazvoní. Sám hovor běží ve službě pro schůzky, kterou váš tým používá, například Google Meet nebo Jitsi.",
+      "<strong>Webhooky.</strong> Vaše další systémy mohou psát do kanálu: build je hotový, přišla objednávka."
+    ]
+  },
+  "agents": {
+    "title": "Agenti jsou členy týmu, ne integrace",
+    "text": "Agent má jméno, obrázek a je členem kanálů, do kterých ho přidáte. Zmiňte ho a odpoví ve vlákně pod vaší zprávou; zatímco pracuje, zprávu, ze které vychází, označuje reakce 👀. Každý kanál má nastavení <strong>Jak agenti reagují</strong>, takže rušná místnost nebude plná odpovědí, o které nikdo nestál. Agent čte jen kanály, dokumenty a aplikace, které jste mu zpřístupnili.",
+    "link": "Podívejte se, <agents>co agent je a jak ho máte pod kontrolou</agents>."
+  },
+  "approvals": {
+    "title": "Schvalování tam, kde už jste",
+    "text": "Cokoli, co potřebuje člověka, čeká na kartě v konverzaci. Přečtěte si, co chce agent udělat, stiskněte <strong>Schválit</strong> nebo <strong>Zrušit</strong> a pokračujte. Když žádost přichází z konverzace, kterou nevidíte, karta vám místo toho dorazí přes Osobního asistenta.",
+    "demo": {
+      "ask": "Poslat termíny dodání třem zákazníkům, kteří čekají?",
+      "chip": "Schválila Maria · odesláno"
+    }
+  },
+  "assistant": {
+    "title": "Osobní asistent pro každého",
+    "text": "Každý má svého vlastního asistenta v soukromé konverzaci. Požádejte ho, aby zítra v osm nebo každé pondělí ráno poslal zprávu, nebo aby napsal koncept odpovědi ve vašem stylu. Můžete mu také zavolat a říct, co potřebujete."
+  },
+  "screens": {
+    "title": "V počítači i v telefonu",
+    "text": "Nessie běží v prohlížeči i jako aplikace pro Mac a Windows. V telefonu funguje v prohlížeči a posílá tam upozornění. Aplikace pro iPhone, iPad a Android zatím nejsou venku."
+  },
+  "control": {
+    "title": "Vaše konverzace zůstávají týmu",
+    "items": [
+      "<strong>Týmy jsou oddělené.</strong> Nic z kanálů, dokumentů ani agentů jednoho týmu se neobjeví v jiném, ani vlastníkovi organizace.",
+      "<strong>Vytvořeno a provozováno v Evropě.</strong> Nessie vyrábí evropská firma a provozuje ji u evropských poskytovatelů. Firemní zákazníci ji mohou provozovat na vlastní infrastruktuře, kterou náš tým nastaví a podporuje.",
+      "<strong>Vaše přihlášení, vaši lidé.</strong> Vaše organizace, týmy a lidé pocházejí od vašeho poskytovatele identity, nikdy ne z druhé kopie."
+    ],
+    "link": "Přečtěte si, <eu>kde jsou vaše data</eu>."
+  },
+  "start": {
+    "title": "Začněte jedním kanálem",
+    "text": "Nessie neimportuje pracovní prostor Slacku, takže začněte tam, kde to stojí nejméně: jeden kanál, lidé, kteří ho používají, a jeden agent s úkolem v něm. Platíte za uživatele, tedy za člověka; agenti se za uživatele neplatí. <pricing>Podívejte se na ceník</pricing>. Průvodce <conversations>prací s agentem v konverzaci</conversations> ukazuje každé tlačítko.",
+    "cta": "Požádat o pozvánku"
+  }
+}

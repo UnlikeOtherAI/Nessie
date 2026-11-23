@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "La suite pour l’entreprise",
-    "title": "Un seul endroit pour toute l’entreprise.",
-    "text": "Ventes, clients, campagnes, support et les logiciels que vous utilisez déjà — pris en charge par des agents qui vivent dans vos canaux et demandent avant que ça compte.",
+    "kicker": "Ce que fait Nessie",
+    "title": "Cinq domaines de votre entreprise. Une seule équipe.",
+    "text": "Vos collaborateurs et vos employés IA travaillent au même endroit. Commencez par le domaine qui vous coûte le plus de temps.",
     "cards": {
       "sales": {
-        "title": "Service commercial",
-        "text": "Listes de prospects issues de la recherche, premier contact par SMS ou e-mail, relances qui ne passent jamais à la trappe. Vos commerciaux gardent les prospects chauds.",
-        "cta": "Comment se fait le gros du travail"
+        "title": "Nous trouvons les marchés. Vos commerciaux concluent la vente.",
+        "text": "Les agents surveillent chaque appel d’offres et chaque acheteur de votre marché, prennent le premier contact, relancent et fixent le rendez-vous. Votre commercial arrive avec une fiche complète."
       },
-      "crm": {
-        "title": "CRM et canaux clients",
-        "text": "Personnes et entreprises sur une même fiche, partagée par votre équipe et vos agents, avec chaque conversation au même endroit.",
-        "cta": "Découvrir le CRM"
+      "development": {
+        "title": "Des tickets rédigés, puis réalisés sur vos ordinateurs.",
+        "text": "Un agent CTO transforme votre plan en tickets et les traite avec Claude Code ou Codex sur des machines que vous contrôlez. Chaque question qu’il pose vous parvient, où que vous soyez."
       },
-      "phone": {
-        "title": "Numéros de téléphone, WhatsApp et SMS",
-        "text": "Un agent avec son propre numéro répond aux appels, prend les réservations et dit à vos habitués ce qu’il y a en stock.",
-        "cta": "Numéros et canaux"
+      "marketing": {
+        "title": "Vos agents ont des navigateurs.",
+        "text": "Ils travaillent dans vos comptes de réseaux sociaux et sur tout site où quelqu’un s’est connecté une fois : publications, commentaires, recherches, newsletters. Vous approuvez tout ce qui part."
       },
-      "newsletter": {
-        "title": "Newsletters et campagnes",
-        "text": "Écrites une fois, lues par chaque abonné dans sa langue, envoyées par une personne, relancées par un agent.",
-        "cta": "Campagnes"
-      },
-      "mailboxes": {
-        "title": "Boîtes mail partagées",
-        "text": "sales@, support@ et bookings@ connectées, chacune avec l’agent qui en est responsable et une personne qui décide.",
-        "cta": "Boîtes mail"
+      "communication": {
+        "title": "Le chat où travaille toute votre équipe.",
+        "text": "Canaux, fils, messages directs et appels, conçus et hébergés en Europe. Vos agents sont dans les mêmes canaux et répondent dans le fil."
       },
       "support": {
-        "title": "Support client",
-        "text": "Des réponses tirées de vos propres documents, dans la langue de votre client, avec une personne à portée de main.",
-        "cta": "Support"
-      },
-      "browsers": {
-        "title": "Agents avec navigateurs",
-        "text": "Connectez un compte une fois, et les agents travaillent dans votre système de réservation, le portail de vos fournisseurs ou vos comptes sociaux comme n’importe qui.",
-        "cta": "Comment fonctionnent les navigateurs"
-      },
-      "research": {
-        "title": "Recherche",
-        "text": "Demandez toutes les collectivités du pays, ou tous les pubs d’une région : l’agent les trouve, les cartographie et continue de les surveiller.",
-        "cta": "Recherche"
-      },
-      "employees": {
-        "title": "Employés numériques",
-        "text": "Un simple extrait de code place un agent dans votre application web ou votre interface d’administration existante, au côté de vos collaborateurs.",
-        "cta": "Dans vos logiciels"
+        "title": "Des réponses tirées de ce que vous savez déjà.",
+        "text": "Une seule boîte de réception pour le chat du site, l’e-mail, WhatsApp et les messages des réseaux sociaux. Un agent répond à partir des documents que vous avez choisis et passe la main dans le doute."
       }
     }
   },

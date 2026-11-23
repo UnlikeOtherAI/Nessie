@@ -20,6 +20,7 @@ export const AgentsPage = () => {
   const copy = useCopy('agents')
   return (
     <>
+      <p className="n-prose-fork"><Rich tags={linkTags({ communication: '/communication' })} text={copy.area} /></p>
       <p>{copy.intro}</p>
 
       <div className="n-prose-demo">

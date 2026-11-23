@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Bővítsd a csapatodat AI-munkatársakkal",
-    "homeDescription": "A Nessie saját e-mail-címmel és telefonszámmal rendelkező AI-munkatársakat ad a csapatodnak: egy értékesítési osztályt, amely elvégzi az előkészítő munkát, CRM-et minden ügyfélcsatornával, kampányokat, ügyfélszolgálatot minden nyelven és digitális munkatársakat a már használt szoftvereidben. Európai Slack-alternatíva, amelyet a nagyvállalati ügyfelek a saját infrastruktúrájukon is üzemeltethetnek, a mi támogatásunkkal. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
+    "homeDescription": "A Nessie olyan AI-munkatársakat ad a csapatodnak, akik ugyanabban a csevegésben dolgoznak, mint az embereid. Új megrendeléseket találnak, szoftvert építenek a saját számítógépeiden, a saját böngészőikkel viszik a marketinget, és a dokumentumaid alapján válaszolnak az ügyfeleknek. Európai Slack-alternatíva, amelyet a nagyvállalati ügyfelek a saját infrastruktúrájukon is üzemeltethetnek, a mi támogatásunkkal. A saját géped csatlakoztatásához telepítsd a Nessie Computert.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Megoldások",
+      "areas": {
+        "sales": {
+          "label": "Értékesítés",
+          "summary": "Mi megtaláljuk a megrendeléseket. Az Ön értékesítői megkötik az üzletet."
+        },
+        "development": {
+          "label": "Fejlesztés",
+          "summary": "Megírt és megvalósított feladatok a saját számítógépeiden."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Böngészőt használó ügynökök dolgoznak a saját fiókjaidban."
+        },
+        "communication": {
+          "label": "Kommunikáció",
+          "summary": "A csapatchat, amelyben az ügynökeid is dolgoznak."
+        },
+        "support": {
+          "label": "Ügyfélszolgálat",
+          "summary": "Válaszok a saját dokumentumaidból, minden csatornán."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Új megrendelések szerzése",
           "summary": "Figyeljük a piacán minden pályázatot és vevőt; az értékesítői lefoglalt találkozókat kapnak."
         },
         "sales": {
-          "label": "Értékesítési osztály",
-          "summary": "Érdeklődőlisták, első megkeresés és utánkövetés ügynökökkel; a meleg érdeklődőket a munkatársaidnak adják át."
+          "label": "Értékesítési osztály"
         },
         "crm": {
-          "label": "CRM és ügyfélcsatornák",
-          "summary": "Weboldali csevegés, SMS, közös postafiókok, hírlevelek, közösségi média."
-        },
-        "employees": {
-          "label": "Digitális munkatársak",
-          "summary": "Egyetlen kódrészlet ügynököt tesz abba a szoftverbe, amelyet már használsz."
-        },
-        "browsers": {
-          "label": "Böngészőt használó ügynökök",
-          "summary": "Jelentkezz be egyszer egy fiókba; az ügynökök bármely weboldalon dolgoznak, akár van csatlakozó, akár nincs."
-        },
-        "sharedDocuments": {
-          "label": "Megosztott dokumentumok",
-          "summary": "Dokumentumok, spreadsheetek és fájlok, amelyeken az emberek és az ügynökök együtt dolgoznak."
+          "label": "CRM és ügyfélcsatornák"
         },
         "development": {
-          "label": "Szoftverfejlesztés",
-          "summary": "Egy CTO-ügynök megírja a jegyeket, és a saját gépeiden valósítja meg őket."
-        },
-        "localAi": {
-          "label": "Saját MI-modellek",
-          "summary": "Futtassa az ügynököket saját MI-előfizetésén vagy saját üzemeltetésű modelleken."
-        },
-        "agents": {
-          "label": "MI-ügynökök",
-          "summary": "Írj le egy ügynököt egy beszélgetésben; maradj az irányító, amíg dolgozik."
+          "label": "Szoftverfejlesztés"
         },
         "projectManagement": {
-          "label": "Projektmenedzsment",
-          "summary": "Táblák és jegyek, ahol emberek és ügynökök dolgoznak egymás mellett."
+          "label": "Projektmenedzsment"
+        },
+        "localAi": {
+          "label": "Saját MI-modellek"
+        },
+        "marketing": {
+          "label": "Közösségi média és kampányok"
+        },
+        "browsers": {
+          "label": "Böngészőt használó ügynökök"
+        },
+        "communication": {
+          "label": "Csapatchat"
+        },
+        "agents": {
+          "label": "MI-ügynökök"
+        },
+        "support": {
+          "label": "Ügyfélszolgálat"
+        },
+        "sharedDocuments": {
+          "label": "Megosztott dokumentumok"
+        },
+        "employees": {
+          "label": "Digitális munkatársak"
         },
         "industries": {
           "label": "Iparágak",
@@ -118,13 +140,16 @@
       "title": "Megoldások",
       "sales": "Értékesítési osztály",
       "crm": "CRM és ügyfélcsatornák",
-      "employees": "Digitális munkatársak",
-      "browsers": "Böngészőt használó ügynökök",
-      "sharedDocuments": "Megosztott dokumentumok",
       "development": "Szoftverfejlesztés",
-      "localAi": "Saját MI-modellek",
-      "agents": "MI-ügynökök",
       "projectManagement": "Projektmenedzsment",
+      "localAi": "Saját MI-modellek",
+      "marketing": "Közösségi média és kampányok",
+      "browsers": "Böngészőt használó ügynökök",
+      "communication": "Csapatchat",
+      "agents": "MI-ügynökök",
+      "support": "Ügyfélszolgálat",
+      "sharedDocuments": "Megosztott dokumentumok",
+      "employees": "Digitális munkatársak",
       "industries": "Iparágak"
     },
     "documentation": {

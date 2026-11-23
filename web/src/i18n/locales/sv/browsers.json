@@ -1,4 +1,5 @@
 {
+  "area": "Använder du en webbläsare för sociala medier och research? <marketing>Se vad en marknadsföringsagent gör med en</marketing>.",
   "intro": "Det mesta av programvaran som företaget använder byggdes aldrig för agenter. Bokningssystemet, leverantörens beställningsportal, lagersystemet, kommunens upphandlingsportal, bostadsportalen och företagets Facebook och Instagram: inget av dem har en integration, och de flesta kommer aldrig att få någon. Nessies agenter behöver ingen. De använder en webbläsare precis som andra i teamet.",
   "bookingsDemo": { "session": "Teamets inloggning", "steps": ["Öppnade lördagen", "Bokade Faraorummet kl. 14.00", "Bekräftelse skickad"], "chip": "Bokat · Tanaka-familjen informerad" },
   "where": { "title": "En riktig webbläsare, i molnet eller på din dator", "text": "Varje team har en webbläsare i molnet som agenterna delar på, och varje agent har sina egna flikar där. När ett jobb kräver något som bara fungerar från kontoret — ett system i ditt eget nätverk eller en webbplats som bara litar på din adress — använder agenten en webbläsare på en av dina datorer via Nessie-appen som är installerad där." },

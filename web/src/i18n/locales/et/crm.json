@@ -1,4 +1,5 @@
 {
+  "area": "Vastad klientidele? <support>Vaata kliendituge</support>. Saadad postitusi, uudiskirju ja kampaaniaid? <marketing>Vaata turundust</marketing>.",
   "intro": "Kliendid kirjutavad sulle kõikjale: sinu veebilehe vestlusaknasse, Facebooki, Instagrami, jagatud postkasti, SMS-iga. Keegi peab kõik need läbi lugema, lihtsamatele vastama, keerulisemaid jälgima ning meeles pidama, kes mida ütles. Nessies on see üks postkast, mida sinu meeskond ja agendid jagavad, ja iga kliendi kohta üks kirje selle taga.",
   "video": {
     "label": "Klientide väljuv kast: inimene avab agendi ettevalmistatud sõnumi, loeb, miks agent just selle kõrtsi valis, saadab selle ja saadab järgmise agendile tagasi koos märkusega.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Veebivestlus, Facebook, Instagram ja sõnumid",
-    "text": "Pane vestlusmull oma veebilehele paari minutiga: vali selle värv ja tervitussõnum, vali kaustad, millest agent tohib vastata, ja kleebi üks koodirida. Ühenda oma Facebooki leht ja Instagrami konto ning nende privaatsed sõnumid jõuavad samasse postkasti. Oma mobiilinumber toob kaasa ka tekstisõnumid. WhatsApp on tulekul.",
+    "text": "Pane vestlusmull oma veebilehele paari minutiga: vali selle värv ja tervitussõnum, vali kaustad, millest agent tohib vastata, ja kleebi üks koodirida. Ühenda oma Facebooki leht ja Instagrami konto ning nende privaatsed sõnumid jõuavad samasse postkasti. Oma mobiilinumber toob kaasa ka tekstisõnumid ning WhatsApp Businessi number ühendatakse Meta kaudu.",
     "figure": {
       "alt": "Veebivestluse kujundusleht: samm-sammult juhised vasakul ja mulli ning paneeli elav eelvaade paremal.",
       "caption": "Kujunda veebivestlus ja vaata seda nii, nagu külastajad seda näevad, ning kopeeri seejärel üks koodirida."

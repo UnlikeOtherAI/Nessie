@@ -1,4 +1,5 @@
 {
+  "area": "Svararðu viðskiptavinum? <support>Sjá þjónustu við viðskiptavini</support>. Sendirðu færslur, fréttabréf og herferðir? <marketing>Sjá markaðsmál</marketing>.",
   "intro": "Viðskiptavinir skrifa þér alls staðar: spjallið á vefsíðunni þinni, Facebook, Instagram, sameiginlega pósthólfið, textaskilaboð. Einhver þarf að lesa allt þetta, svara auðveldu spurningunum, elta þær erfiðu og muna hver sagði hvað. Í Nessie er það eitt pósthólf sem teymið þitt og umboðsmenn deila, með einni skrá fyrir hvern viðskiptavin þar að baki.",
   "video": {
     "label": "Útsendingarhólf viðskiptavina: manneskja opnar skilaboð sem umboðsmaður útbjó, les hvers vegna hann valdi þann stað, sendir þau, og sendir næstu aftur til umboðsmannsins með athugasemd.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Spjall á vefsíðu, Facebook, Instagram og textaskilaboð",
-    "text": "Settu spjallbólu á vefsíðuna þína á nokkrum mínútum: veldu lit hennar og velkomuskilaboð, veldu möppurnar sem umboðsmaðurinn má svara úr, og límdu inn eina línu af kóða. Tengdu Facebook-síðuna þína og Instagram-reikninginn og einkaskilaboðin þaðan berast í sama pósthólf. Eigið farsímanúmer færir textaskilaboð líka inn. WhatsApp er á leiðinni.",
+    "text": "Settu spjallbólu á vefsíðuna þína á nokkrum mínútum: veldu lit hennar og velkomuskilaboð, veldu möppurnar sem umboðsmaðurinn má svara úr, og límdu inn eina línu af kóða. Tengdu Facebook-síðuna þína og Instagram-reikninginn og einkaskilaboðin þaðan berast í sama pósthólf. Eigið farsímanúmer færir textaskilaboð líka inn og WhatsApp Business-númer tengist í gegnum Meta.",
     "figure": {
       "alt": "Hönnunarsíða spjalls á vefsíðu, með skrefunum vinstra megin og lifandi forskoðun á spjallbólunni og glugganum hægra megin.",
       "caption": "Hannaðu spjall á vefsíðunni og sjáðu það eins og gestir sjá það, og afritaðu síðan eina línu af kóða."

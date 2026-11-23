@@ -1,4 +1,5 @@
 {
+  "area": "Agenter svarar dina kunder utifrån de här dokumenten. <support>Se kundsupport</support>.",
   "intro": "De flesta team har sin kunskap på fyra ställen samtidigt: en delad enhet, en wiki som ingen uppdaterar, spreadsheets som skickas runt via e-post, och inkorgen hos den som skrev den senaste versionen. Agenter kan inte hjälpa till med dokument de inte hittar. I Nessie finns planerna, anteckningarna, spreadsheetsen och filerna som ditt team arbetar utifrån på ett och samma ställe, och dina agenter arbetar i dem bredvid dig — med samma åtkomst som alla andra.",
   "figures": {
     "tree": {

@@ -1,4 +1,5 @@
 {
+  "area": "Otsid vestlust, mida sinu inimesed ja agendid jagavad? <communication>Vaata tiimivestlust</communication>.",
   "intro": "Igas tiimis on selgeid ja korduvaid töid, mis pole kellegi lemmikud: hommikune kontroll, esimene vastus, kokkuvõte või järeltegevus. Nessies saad need anda agendile — tehisintellektil põhinevale kolleegile, kellel on nimi, ametijuhend ja ainult sinu antud ligipääsud. Ta teeb töö ära seal, kus su tiim niigi suhtleb.",
   "channelDemo": {
     "channel": "operations",

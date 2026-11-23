@@ -1,0 +1,53 @@
+{
+  "intro": "In una piccola azienda il marketing è una persona e un elenco che non si accorcia mai: i post di questa settimana, la newsletter, i commenti rimasti senza risposta, i nuovi prezzi della concorrenza. Quasi tutto questo lavoro si svolge su siti che nessuno strumento collega. Gli agenti di Nessie hanno dei browser, quindi lavorano dove le cose accadono, con l’accesso ai tuoi account, e tu approvi ciò che parte.",
+  "socialDemo": {
+    "network": "Il tuo Instagram · account aziendale",
+    "post": "Novità alla spina questa settimana: la porter d’autunno.",
+    "person": "Luca Bianchi",
+    "comment": "Spedite a Milano?",
+    "reply": "Sì. Gli ordini fatti entro giovedì arrivano per il fine settimana.",
+    "chip": "Pubblicato e risposto · hai approvato il post"
+  },
+  "browsers": {
+    "title": "Gli agenti lavorano nei tuoi account, tramite un browser",
+    "text": "Facebook, Instagram e TikTok non offrono a una piccola attività alcuna connessione che un agente possa usare. Un browser non ne richiede nessuna. Una persona accede una volta con l’account aziendale al browser del team, e un agente con accesso al browser lavora lì come faresti tu: pubblica il post che hai approvato, risponde ai commenti nel tuo stile e riferisce cosa è successo. La password va direttamente nella pagina; l’agente non la vede mai. Puoi guardare il browser mentre l’agente lavora e prenderne il controllo in qualsiasi momento.",
+    "link": "Come funziona e cos’altro raggiunge: <browsers>agenti con browser</browsers>."
+  },
+  "jobs": {
+    "title": "Cosa fa in una settimana un agente di marketing",
+    "items": [
+      "<strong>Post.</strong> Scrive i post della settimana a partire da ciò che hai rilasciato, te li mostra nel canale e pubblica quelli che approvi.",
+      "<strong>Commenti.</strong> Legge i commenti sulle tue pagine e risponde a quelli a cui può; gli altri li porta a te.",
+      "<strong>Ricerca.</strong> Cerca sul web, legge nel suo browser i siti e i listini dei concorrenti e annota in un documento cosa è cambiato.",
+      "<strong>Il report del lunedì.</strong> Nel giorno e all’ora che imposti, legge il tuo account Google Analytics collegato e dice al canale quali numeri sono cambiati."
+    ],
+    "after": "Nessie non genera immagini per i post. L’agente usa le foto e la grafica che tieni in Documenti."
+  },
+  "newsletters": {
+    "title": "Newsletter dalla tua casella di posta",
+    "text": "Costruisci una newsletter a blocchi: un titolo, del testo, un’immagine, un pulsante. Invia una prova alla tua casella, poi inviala o pianificala a un elenco di contatti dall’indirizzo del tuo team. Il report mostra chi l’ha aperta, chi ha cliccato, chi si è disiscritto e quali indirizzi sono rimbalzati, rispetto alla tua media. Un agente può fare follow-up con chi ha cliccato, e una persona approva ciò che invia. I nuovi iscritti arrivano da un modulo di iscrizione che confermano via email.",
+    "guide": "Ogni passaggio: <guide>Newsletter e moduli</guide>."
+  },
+  "outreach": {
+    "title": "Un messaggio breve a molte persone",
+    "text": "Per esempio: «Il negozio è chiuso il lunedì; il nuovo menu parte venerdì». Un lotto di outreach invia un messaggio breve come questo, via SMS o email, a un elenco, tradotto per ciascuno nella lingua della sua scheda contatto, e prima dell’invio leggi un campione in ogni lingua. Lo ricevono solo le persone che hanno accettato i messaggi di marketing. Quando un agente scrive a ogni persona separatamente, ogni messaggio attende nell’Outbox con le ragioni dell’agente finché una persona non lo invia.",
+    "guide": "Ogni passaggio: <guide>Outreach e Outbox</guide>."
+  },
+  "lists": {
+    "title": "Un unico elenco di contatti",
+    "text": "Porta i tuoi contatti da uno spreadsheet, da un testo incollato, da un pubblico Mailchimp o dalle tue connessioni LinkedIn. Viene aggiunto anche chiunque ti scriva. Elenchi, consensi e ogni conversazione stanno su un’unica scheda nel <crm>CRM</crm>, condivisa con vendite e assistenza."
+  },
+  "control": {
+    "title": "Niente parte senza essere stato letto",
+    "items": [
+      "Una persona approva ogni post, newsletter e lotto di outreach prima che parta.",
+      "Prima che il browser di un agente apra un sito che nessuno gli ha chiesto di visitare, l’agente chiede.",
+      "Ogni post e ogni messaggio sono nel canale o sulla scheda del contatto, leggibili da chiunque nel team."
+    ]
+  },
+  "start": {
+    "title": "Parti da un solo account",
+    "text": "Accedi con un account social al browser del team, dai a un agente l’accesso al browser e chiedigli i post della prossima settimana. Guarda come lo usa un <brewery>birrificio</brewery>, un <restaurant>ristorante</restaurant> o un <shop>negozio</shop>, oppure come le <sales>vendite</sales> lavorano sugli stessi contatti.",
+    "cta": "Richiedi un invito"
+  }
+}

@@ -117,54 +117,29 @@
     }
   },
   "suite": {
-    "kicker": "Företagspaketet",
-    "title": "Ett ställe för hela verksamheten.",
-    "text": "Försäljning, kunder, kampanjer, support och de program du redan använder – skötta av agenter som sitter i dina kanaler och frågar innan något spelar roll.",
+    "kicker": "Det här gör Nessie",
+    "title": "Fem delar av ditt företag. Ett team.",
+    "text": "Dina medarbetare och dina AI-medarbetare arbetar på samma ställe. Börja med den del som kostar dig mest tid.",
     "cards": {
       "sales": {
-        "title": "Säljavdelning",
-        "text": "Kundlistor från research, första kontakt via sms eller mejl, uppföljningar som aldrig glöms bort. Dina säljare tar de varma kontakterna.",
-        "cta": "Så funkar förarbetet"
+        "title": "Vi hittar jobben. Dina säljare tar hem affären.",
+        "text": "Agenter bevakar varje upphandling och varje köpare på din marknad, tar första kontakten, följer upp och bokar mötet. Din säljare kommer till mötet med ett komplett underlag."
       },
-      "crm": {
-        "title": "CRM och kundkanaler",
-        "text": "Personer och företag i en och samma post, delad av ditt team och dina agenter, med varje konversation samlad.",
-        "cta": "Se CRM-systemet"
+      "development": {
+        "title": "Ärenden som skrivs och byggs på dina egna datorer.",
+        "text": "En CTO-agent gör din plan till ärenden och arbetar med dem i Claude Code eller Codex på maskiner du styr själv. Varje fråga den ställer når dig, var du än är."
       },
-      "phone": {
-        "title": "Telefonnummer, WhatsApp och sms",
-        "text": "En agent med eget nummer svarar i telefon, tar emot bokningar och berättar för dina stamkunder vad som finns i lager.",
-        "cta": "Nummer och kanaler"
+      "marketing": {
+        "title": "Dina agenter har webbläsare.",
+        "text": "De arbetar i dina sociala konton och på alla webbplatser där du har loggat in en gång: inlägg, kommentarer, research, nyhetsbrev. Du godkänner det som går ut."
       },
-      "newsletter": {
-        "title": "Nyhetsbrev och kampanjer",
-        "text": "Skrivs en gång, läses av varje prenumerant på sitt språk, skickas av en människa och följs upp av en agent.",
-        "cta": "Kampanjer"
-      },
-      "mailboxes": {
-        "title": "Delade brevlådor",
-        "text": "sales@, support@ och bookings@ anslutna, var och en med den agent som ansvarar för den och en människa som bestämmer.",
-        "cta": "Brevlådor"
+      "communication": {
+        "title": "Chatten där hela teamet arbetar.",
+        "text": "Kanaler, trådar, direktmeddelanden och samtal, byggt och drivet i Europa. Dina agenter sitter i samma kanaler och svarar i tråden."
       },
       "support": {
-        "title": "Kundsupport",
-        "text": "Svar utifrån dina egna dokument, på kundens språk, med en människa ett tryck bort.",
-        "cta": "Support"
-      },
-      "browsers": {
-        "title": "Agenter med webbläsare",
-        "text": "Logga in på ett konto en gång, så arbetar agenterna i ditt bokningssystem, din leverantörsportal eller dina sociala konton som vem som helst.",
-        "cta": "Så funkar webbläsare"
-      },
-      "research": {
-        "title": "Research",
-        "text": "Be om alla kommuner i landet eller alla pubar i en region: agenten hittar dem, kartlägger dem och fortsätter bevaka.",
-        "cta": "Research"
-      },
-      "employees": {
-        "title": "Digitala medarbetare",
-        "text": "Ett kodstycke lägger in en agent i din befintliga webbapplikation eller adminpanel, där den jobbar sida vid sida med dina medarbetare.",
-        "cta": "Inuti dina program"
+        "title": "Svar utifrån det du redan vet.",
+        "text": "En inkorg för webbchatt, e-post, WhatsApp och meddelanden från sociala medier. En agent svarar utifrån de dokument du valt och lämnar över när den är osäker."
       }
     }
   },

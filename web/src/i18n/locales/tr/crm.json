@@ -1,4 +1,5 @@
 {
+  "area": "Müşterilere mi yanıt veriyorsunuz? <support>Müşteri desteğine bakın</support>. Paylaşım, bülten ve kampanya mı gönderiyorsunuz? <marketing>Pazarlamaya bakın</marketing>.",
   "intro": "Müşterileriniz her yerden size yazar: web sitenizdeki sohbet, Facebook, Instagram, paylaşılan gelen kutusu, bir kısa mesaj. Hepsini birinin okuması, kolay soruları yanıtlaması, zor olanları takip etmesi ve kimin ne dediğini hatırlaması gerekir. Nessie’de bu, ekibinizin ve ajanlarınızın paylaştığı tek bir gelen kutusu ve arkasında her müşteri için tek bir kayıttır.",
   "video": {
     "label": "Clients Outbox: bir kişi, bir ajanın hazırladığı bir iletiyi açar, ajanın o kafeyi neden seçtiğini okur, gönderir ve bir sonrakini bir notla ajana geri gönderir.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Web sitesi sohbeti, Facebook, Instagram ve kısa mesaj",
-    "text": "Web sitenizde birkaç dakikada bir sohbet balonu yerleştirin: rengini ve karşılama mesajını seçin, ajanın yanıt verebileceği klasörleri belirleyin ve tek satırlık bir kodu yapıştırın. Facebook Sayfanızı ve Instagram hesabınızı bağlayın; özel mesajları aynı gelen kutusuna düşer. Kendi cep numaranız da kısa mesajları getirir. WhatsApp yolda.",
+    "text": "Web sitenize birkaç dakikada bir sohbet balonu yerleştirin: rengini ve karşılama mesajını seçin, ajanın yanıt verebileceği klasörleri belirleyin ve tek satırlık bir kodu yapıştırın. Facebook Sayfanızı ve Instagram hesabınızı bağlayın; özel mesajları aynı gelen kutusuna düşer. Kendi cep numaranız da kısa mesajları getirir, bir WhatsApp Business numarası ise Meta üzerinden bağlanır.",
     "figure": {
       "alt": "Web sitesi sohbet tasarım sayfası; solda adımlar, sağda sohbet balonunun ve panelinin canlı önizlemesi.",
       "caption": "Web sitesi sohbetini tasarlayın, ziyaretçilerin göreceği gibi görün, sonra tek satırlık kodu kopyalayın."
