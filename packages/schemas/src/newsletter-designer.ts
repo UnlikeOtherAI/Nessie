@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { UiLanguageSchema } from './identity.js'
 import { NEWSLETTER_LIMITS } from './newsletter.js'
 import {
   AlignSchema,
@@ -473,5 +474,7 @@ export const NewsletterDesignerChatRequestSchema = z.object({
    * email while the designer worked — in the words the model reads.
    */
   notApplied: z.array(z.string().max(500)).max(20).default([]),
+  /** The language the person reads the admin in: what a design's words are written in when nobody names one. */
+  language: UiLanguageSchema.optional(),
 }).strict()
 export type NewsletterDesignerChatRequest = z.input<typeof NewsletterDesignerChatRequestSchema>
