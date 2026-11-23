@@ -4,7 +4,7 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { AT_REST_SECRET_PURPOSE, createUoaAssuranceResolver, createUoaHumanAdmission, encryptWithKeyRing,
-  sealSecret, toEncryptionKeyRing, type QueueHandler } from '@nessie/runtime'
+  sealSecret, toEncryptionKeyRing, type PinnedFetch, type QueueHandler } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference, NEWSLETTER_SEND_TOPIC } from '@nessie/schemas'
 import { newsletterSenderBinding } from '@nessie/team-admin'
 
@@ -63,7 +63,8 @@ runDatabaseTest('a UOA-bound campaign sent through the Clients registration pass
   const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, NEWSLETTER_ENCRYPTION)
   const admission = createUoaHumanAdmission(prisma, { settings, assuranceResolver: uoaAssuranceResolver,
     resolveHost: async () => ['93.184.216.34'],
-    fetchImpl: async (url: URL, init?: RequestInit) => {
+    fetchImpl: (async (input: URL | string, init?: RequestInit) => {
+      const url = new URL(String(input))
       asked.push(url.pathname)
       const body = JSON.parse(String(init?.body ?? '{}')) as { assurance_ref?: string }
       return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
@@ -72,7 +73,7 @@ runDatabaseTest('a UOA-bound campaign sent through the Clients registration pass
         recheck_by: new Date(Date.now() + 60_000).toISOString(),
       } : { org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
         team_roles: { [identity.teamId]: 'member' } } }), { status: 200 })
-    } })
+    }) as PinnedFetch })
 
   const address = `news-${randomUUID()}@acme.test`
   const mailbox = await prisma.mailboxConnection.create({ data: {
