@@ -83,3 +83,6 @@
 
 /* The fields panel sits in the builder's own side panel: its padding and rules are the panel's. */
 .nl-builder-fields form { background: transparent; }
+
+/* The block list: Puck's drawer is one element; its items sit two across so every block is in view at once. */
+.newsletter-block-grid > div { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
