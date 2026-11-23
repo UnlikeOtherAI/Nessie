@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { DEEPCRM_CATALOG_ID, type AuthorizedActionContext } from '@nessie/schemas'
-import { withCustomerAuthorityLock } from '@nessie/team-admin'
-
+import { withCustomerAuthorityLock } from './comms-customer-authority-lock.js'
 
 /** Product-owned CRM references only; UOA remains the organisation/team authority. */
 export const DEEPCRM_CUSTOMER_MAPPING = {
@@ -10,6 +9,8 @@ export const DEEPCRM_CUSTOMER_MAPPING = {
 
 /**
  * Link an entitled team to its existing DeepCRM tenant without a provider choice.
+ * The caller has already established that the actor is a live member of the
+ * team (the API's `visibleCommsTeamIds`, a run's `resolveNewsletterPerson`).
  * Never reinterpret historical HubSpot record IDs as DeepCRM IDs. Those scopes
  * need a reviewed record/link migration; their stored references stay intact.
  */
