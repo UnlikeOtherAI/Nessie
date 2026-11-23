@@ -149,8 +149,19 @@ export type NewsletterDesignerResolved =
 
 class Refusal extends Error {}
 
+/**
+ * A block is one of many shapes, and "none of them fits" tells a model nothing: say what the shape its type
+ * picks out is missing instead, "text: Required" rather than "Invalid input".
+ */
+const plainIssues = (issues: z.ZodIssue[]): z.ZodIssue[] => issues.flatMap((issue) => {
+  if (issue.code !== 'invalid_union') return [issue]
+  const members = issue.unionErrors.map((error) => plainIssues(error.issues))
+  const ofItsType = members.filter((member) => !member.some((entry) => entry.path.at(-1) === 'type'))
+  return ofItsType.sort((one, other) => one.length - other.length)[0] ?? [issue]
+})
+
 const issuesOf = (error: z.ZodError): string =>
-  error.issues.map((issue) => `${issue.path.join('.') || 'arguments'}: ${issue.message}`).join('; ')
+  plainIssues(error.issues).map((issue) => `${issue.path.join('.') || 'arguments'}: ${issue.message}`).join('; ')
 
 const parse = <Schema extends z.ZodTypeAny>(schema: Schema, value: unknown): z.infer<Schema> => {
   const parsed = schema.safeParse(value)

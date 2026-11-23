@@ -372,3 +372,30 @@ test('a change that makes words hard to read says so to the model that made it, 
   // A change that reads well says nothing of it.
   assert.doesNotMatch(made('email_update_block', { id: 'title', color: '#111827' }).note, /Hard to read/)
 })
+
+test('a block is accepted with only the settings the reference marks as needed, and told which one it lacks', () => {
+  const sample: Record<string, unknown> = {
+    text: 'Words', label: 'Go', links: [], items: [], rows: [], pictures: [], value: 50, plans: [],
+  }
+  const lines = NEWSLETTER_DESIGNER_BLOCK_REFERENCE.split('\n')
+  assert.match(lines[0] ?? '', /A setting marked \* must be given/)
+  const needy: string[] = []
+  for (const type of NEWSLETTER_BLOCK_TYPES) {
+    const line = lines.find((entry) => entry.startsWith(`- ${type}: `)) ?? assert.fail(`${type} is not listed`)
+    const needed = [...line.matchAll(/(?:: |, )([A-Za-z]+)\*/g)].map((match) => match[1] ?? '')
+    if (needed.length === 0) {
+      assert.ok(run('email_insert_block', { block: { type } }).ok, `a bare ${type} is accepted`)
+      continue
+    }
+    needy.push(type)
+    // What is missing is named, not "Invalid input".
+    assert.match(refused('email_insert_block', { block: { type } }), new RegExp(`block\\.${needed[0]}: Required`))
+    const given = Object.fromEntries(needed.map((key) => [key, sample[key]]))
+    // Social icons are nothing without one page to lead to.
+    if (type === 'Social') given['links'] = [{ network: 'facebook', url: '' }]
+    made('email_insert_block', { block: { type, ...given } })
+  }
+  assert.deepEqual(needy, [
+    'Heading', 'Text', 'Button', 'Social', 'Menu', 'Steps', 'Table', 'Gallery', 'Progress', 'Faq', 'Pricing', 'Products',
+  ])
+})
