@@ -3,12 +3,10 @@ import test from 'node:test'
 
 import { loadNewsletterDesign } from '@nessie/newsletter-designs'
 import {
-  NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_DEFAULT_STYLE,
   NEWSLETTER_EMPTY_BRAND,
   NewsletterDesignerOperationSchema,
   applyNewsletterDesignerOperation,
-  runNewsletterDesignerCall,
   type NewsletterDesignerState,
 } from '@nessie/schemas'
 
