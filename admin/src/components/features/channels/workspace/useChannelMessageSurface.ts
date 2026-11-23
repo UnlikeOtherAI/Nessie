@@ -13,7 +13,7 @@ import { useThreadMessages, useThreadStream } from '../../../../facades/threads/
 import { selectPendingForRoot } from '../../../../facades/threads/thinking'
 import { useFileDrop } from '../../../../hooks/useFileDrop'
 import { useStickToBottom } from '../../../../hooks/useStickToBottom'
-import { readFocusComposerIntent } from '../../agents/conversations/conversation-intent'
+import { readFocusComposerIntent } from '../../../../facades/agents/conversations/conversation-intent'
 import { readMenuRootHold } from '../../../../navigation/menu-return'
 import {
   type ChannelAgentParticipant,

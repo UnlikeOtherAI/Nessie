@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 import type { AgentStatus } from '@nessie/schemas'
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord } from '../../lib/api-client'
 
 /** Translate the fixed product blueprint name while preserving authored names. */
 export type AgentDisplayIdentity = Pick<AgentRecord, 'name'>

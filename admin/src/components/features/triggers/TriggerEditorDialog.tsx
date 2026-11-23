@@ -47,7 +47,7 @@ import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { TriggerEditorFooter } from './TriggerEditorFooter'
 import { Dialog } from '../../shared/Dialog'
-import { agentDisplayName } from '../agents/agent-display-name'
+import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 
 type TriggerEditorDialogProps = {
   agents: AgentRecord[]

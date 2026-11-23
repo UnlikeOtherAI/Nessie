@@ -12,7 +12,7 @@ import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelAgentGlyph } from './ChannelAgentGlyph'
-import { AgentAvailability } from '../agents/AgentAvailability'
+import { AgentAvailability } from '../../shared/AgentAvailability'
 import { AgentModelChip } from '../model-tiers/AgentModelChip'
 import { ChannelComposer } from './ChannelComposer'
 import {
