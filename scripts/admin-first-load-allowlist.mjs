@@ -69,17 +69,11 @@ const DOORWAY = [
   'admin/src/components/features/channels/workspace/ChannelOverlays.tsx -> admin/src/components/features/channels/VoiceCallDialog.tsx',
   'admin/src/components/features/channels/workspace/ChannelOverlays.tsx -> admin/src/components/features/channels/workspace/ChannelInfoDrawers.tsx',
   // ---- Message cards ----
-  'admin/src/components/features/billing/BillingRecoveryNotice.tsx -> admin/src/components/features/billing/UoaBillingBuyCreditsDialog.tsx',
-  'admin/src/components/features/channels/AgentCardMessage.tsx -> admin/src/components/features/executors/ExecutorReviewDialogs.tsx',
-  'admin/src/components/features/channels/MailSurfaceDoorway.tsx -> admin/src/components/features/connected-mail/ConnectedMailComposeDialog.tsx',
-  'admin/src/components/features/channels/VoiceCallMessage.tsx -> admin/src/components/features/channels/VoiceTranscriptDialog.tsx',
   // ---- Message feed ----
   'admin/src/components/features/channels/ChannelMessageFeed.tsx -> admin/src/components/features/channels/DocumentStreamDialog.tsx',
   'admin/src/components/features/channels/useThoughtProcessDialog.tsx -> admin/src/components/features/channels/ThoughtProcessDialog.tsx',
   // ---- Workspace root ----
-  'admin/src/components/features/channels/TicketDialogOverChat.tsx -> admin/src/components/features/projects/kanban/TaskDialog.tsx',
   'admin/src/components/features/deep-water/ResearchBriefHost.tsx -> admin/src/components/features/deep-water/ResearchBriefDialog.tsx',
-  'admin/src/components/features/projects/kanban/TaskAttachmentsSection.tsx -> admin/src/components/features/projects/kanban/RemoveAttachmentDialog.tsx',
   // ---- Composer ----
   'admin/src/components/features/channels/ChannelComposer.tsx -> admin/src/components/features/channels/SecretCaptureDialog.tsx',
 ]
