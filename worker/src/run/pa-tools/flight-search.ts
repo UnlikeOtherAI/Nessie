@@ -153,7 +153,8 @@ export const describeFlightSearch = (result: KiwiSearchResult, limit: number): s
 const rpcResult = (body: string): unknown => {
   const event = body.split('\n').find((line) => line.startsWith('data: '))
   const parsed = JSON.parse(event ? event.slice('data: '.length) : body) as {
-    error?: { message?: string }; result?: { isError?: boolean; structuredContent?: unknown; content?: { text?: string }[] }
+    error?: { message?: string }
+    result?: { isError?: boolean; structuredContent?: unknown; content?: { text?: string }[] }
   }
   if (parsed.error) throw new Error(`Kiwi.com refused the search: ${parsed.error.message ?? 'no reason given'}.`)
   const result = parsed.result
@@ -168,7 +169,8 @@ export const searchKiwiFlights = async (args: FlightSearchArgs, signal?: AbortSi
       params: { arguments: kiwiSearchArguments(args), name: 'search-flight' } }),
     headers: { accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
     method: 'POST',
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(KIWI_TIMEOUT_MS)]) : AbortSignal.timeout(KIWI_TIMEOUT_MS),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(KIWI_TIMEOUT_MS)])
+      : AbortSignal.timeout(KIWI_TIMEOUT_MS),
   })
   if (!response.ok) throw new Error(`Kiwi.com flight search is unavailable (HTTP ${response.status}). Try again later.`)
   const parsed = SearchResultSchema.safeParse(rpcResult(await response.text()))
