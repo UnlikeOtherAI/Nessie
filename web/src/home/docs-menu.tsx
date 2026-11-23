@@ -4,8 +4,8 @@
 // panel lists the Overview and one row per category; a category's pages open
 // beside it on hover or keyboard focus, with the pages that sit under another
 // indented beneath it. A category row is itself a link, to its section of the
-// docs home. In the phone drawer the pages fold open under their category
-// instead, from the chevron beside it.
+// docs home, and carries that section's drawing, small. In the phone drawer
+// the pages fold open under their category instead, from the chevron beside it.
 
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -15,7 +15,7 @@ import { useLocation } from 'react-router-dom'
 import { fill, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { LocalLink, localizePath } from '../i18n/paths'
-import { docsCategoryCopy, docsCategoryHref, docsHomePage, docsPages, docsTree } from '../pages/docs-tree'
+import { docsCategoryArt, docsCategoryCopy, docsCategoryHref, docsHomePage, docsPages, docsTree } from '../pages/docs-tree'
 import type { DocsCategory } from '../pages/registry'
 
 /** Matches the stylesheet: at this width and below the nav is a stacked drawer, not floating panels. */
@@ -96,6 +96,14 @@ export const DocsMenuPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             >
               <div className="n-docs-menu-row">
                 <LocalLink className="n-nav-panel-item n-docs-menu-category-link" onClick={onNavigate} to={docsCategoryHref(category)}>
+                  <img
+                    alt=""
+                    className="n-docs-menu-art"
+                    height={90}
+                    loading="lazy"
+                    src={docsCategoryArt(category, 'small')}
+                    width={160}
+                  />
                   <strong>
                     {copy.label}
                     <FontAwesomeIcon className="n-docs-menu-arrow" icon={faChevronRight} />

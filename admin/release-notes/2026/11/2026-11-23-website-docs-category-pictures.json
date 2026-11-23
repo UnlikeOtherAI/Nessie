@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "nessie.works: a picture for each documentation category",
+  "changes": [
+    "Each of the six categories on the documentation home now has its own drawing beside its heading: Agents, Projects and boards, Documents, Clients and sales, Computers, and Install and connect.",
+    "The header's Docs menu shows a small version of the same drawing beside each category, on desktop and in the phone menu.",
+    "Nothing changes inside the Nessie app."
+  ]
+}

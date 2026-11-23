@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
 import test from 'node:test'
 
-import { docsPages, docsTree } from '../src/pages/docs-tree'
+import { docsCategoryArt, docsPages, docsTree } from '../src/pages/docs-tree'
 import { DOCS_CATEGORIES, pages } from '../src/pages/registry'
 import { englishCopy } from './support/catalogs'
 
@@ -35,5 +37,14 @@ test('the tree follows the category order, and every category has words', () => 
   for (const category of DOCS_CATEGORIES) {
     const copy = englishCopy('pageMeta').docs.categories[category]
     assert.ok(copy.label && copy.summary, category)
+  }
+})
+
+test('every category has its drawing, large for the docs home and small for the menu', () => {
+  for (const category of DOCS_CATEGORIES) {
+    for (const size of ['large', 'small'] as const) {
+      const file = resolve(import.meta.dirname, '../public', docsCategoryArt(category, size).slice(1))
+      assert.ok(existsSync(file), `${category} has no ${size} drawing at ${file}`)
+    }
   }
 })
