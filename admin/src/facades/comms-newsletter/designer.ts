@@ -6,6 +6,7 @@ import {
   type NewsletterDesignerChatRequest,
   type NewsletterDesignerState,
   type NewsletterEmailDocument,
+  type UiLanguage,
 } from '@nessie/schemas'
 
 import { useChatStream } from '../designer/chat-stream'
@@ -31,6 +32,8 @@ export type NewsletterDesignerChatOptions = {
   applyMeta: (patch: { previewText?: string; subject?: string }) => void
   /** The team's pictures the designer may place. */
   pictures: ReadonlyArray<{ id: string; name: string }>
+  /** The language the person reads the admin in: a design the designer uses is written in it unless told otherwise. */
+  language: UiLanguage
 }
 
 const CHAT_PATH = '/api/comms/newsletter/designer/chat'
@@ -48,6 +51,9 @@ export const applyNewsletterDesignerChange = (
 
 export const useNewsletterDesignerChat = (options: NewsletterDesignerChatOptions) => {
   const { applyDocument, applyMeta, getDocument, getMeta, pictures } = options
+  // Read when a message is sent, so a language changed meanwhile is the one that goes.
+  const language = useRef(options.language)
+  language.current = options.language
   /** What the canvas refused during the answer now streaming, said with the next message. */
   const refused = useRef<string[]>([])
   /** The last email handed to the canvas, and the one the canvas held then. */
@@ -83,6 +89,7 @@ export const useNewsletterDesignerChat = (options: NewsletterDesignerChatOptions
       refused.current = []
       const body: NewsletterDesignerChatRequest = {
         messages, document: getDocument(), ...getMeta(), pictures: [...pictures], notApplied,
+        language: language.current,
       }
       return { path: CHAT_PATH, body }
     },

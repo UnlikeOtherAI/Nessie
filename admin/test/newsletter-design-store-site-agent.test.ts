@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { NewsletterDesign, NewsletterDesignCategory } from '@nessie/schemas'
+import { newsletterDesignSlots, type NewsletterDesign, type NewsletterDesignCategory } from '@nessie/schemas'
 import {
   firstDesignChoice, loadNewsletterDesigns, newsletterDesignListing, newsletterDesignMatches,
   type DesignChoice, type DesignPictures,
@@ -80,6 +80,10 @@ test('the grid inventory is bounded, opaque and narrowed by kind', async () => {
   assert.equal(inventory.total, fixture.catalogue.length)
   const first = inventory.designs![0]!
   assert.notEqual(first.ref, first.id)
+  // Each card says what the design is for, so a design is chosen by more than its name.
+  const listed = first as unknown as { kind: string; summary: string }
+  assert.equal(listed.kind, fixture.catalogue[0]!.category)
+  assert.equal(listed.summary, fixture.catalogue[0]!.copy['en-GB'].summary.slice(0, 300))
   assert.deepEqual(first.colourSchemes, fixture.catalogue[0]!.palettes.map((palette) => palette.id))
   await fixture.invoke('filter', { observation: inventory.observation, kind: 'event' })
   const events = await fixture.observe()
@@ -111,6 +115,13 @@ test('open, choose, width, back and use drive the store state; unknown choices a
     'newsletter_designs_observation_expired')
   inventory = await fixture.observe()
   assert.equal(inventory.step, 'design')
+  const opened = inventory.design as unknown as {
+    picturePlaces: string[]; fontPairs: Array<{ heading: string; body: string }>
+  }
+  assert.deepEqual(opened.picturePlaces, newsletterDesignSlots(design))
+  assert.ok(opened.picturePlaces.length > 0)
+  assert.deepEqual(opened.fontPairs.map(({ heading, body }) => ({ heading, body })),
+    design.fonts.map(({ heading, body }) => ({ heading, body })))
   assert.equal((await fixture.invoke('filter', { observation: inventory.observation, kind: 'event' })).reason,
     'newsletter_designs_back_to_all_first')
   assert.equal((await fixture.invoke('choose', { observation: inventory.observation, palette: 'no-such-scheme' })).reason,

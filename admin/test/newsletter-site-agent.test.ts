@@ -17,7 +17,8 @@ const setup = () => {
   const hidden = newNewsletterBlock('Heading', { ...placeholders, heading: 'OFFSCREEN_PRIVATE_SENTINEL' })
   const document = { ...emptyNewsletterDocument(), content: [heading, text, hidden] }
   const state = { document, selected: null as string | null, visible: [heading.props.id, text.props.id],
-    geometry: 'visible', canEdit: true, available: true, editing: false, permission: true, applied: 0, save: 'saved' }
+    geometry: 'visible', canEdit: true, available: true, editing: false, permission: true, applied: 0, save: 'saved',
+    duplicated: [] as string[] }
   const owner: NewsletterAgentOwner = {
     available: () => state.available, canEdit: () => state.canEdit, editing: () => state.editing,
     read: () => state.document,
@@ -25,6 +26,7 @@ const setup = () => {
     selected: () => state.selected, select: (id) => { state.selected = id; return true },
     permitted: () => state.permission,
     apply: (next) => { state.document = next; state.applied += 1 }, placeholders, saveState: () => state.save,
+    duplicate: (id) => { state.duplicated.push(id); return true },
   }
   const definitions = createNewsletterSiteAgentCapabilities(owner)
   const invoke = async (name: string, input: Record<string, unknown> = {}, signal = new AbortController().signal) =>
@@ -155,27 +157,105 @@ test('newsletter ordering, insertion, removal and style use the shared document 
     changes: { fontFamily: 'Not a registered font' } })).reason, 'newsletter_invalid_change')
 })
 
-test('newsletter containers cannot carry unseen children or move into their own descendants', async () => {
+test('newsletter containers move and go with the children the outline names, never into their own descendants',
+  async () => {
+    const fixture = setup()
+    const section = newNewsletterBlock('Section', placeholders)
+    assert.equal(section.type, 'Section')
+    if (section.type !== 'Section') return
+    section.props.blocks = [fixture.heading as Extract<NewsletterBlock, { type: 'Heading' }>]
+    fixture.state.document.content = [section, fixture.text]
+    fixture.state.visible = [section.props.id, fixture.text.props.id]
+    fixture.state.selected = section.props.id
+    let inventory = await fixture.observe()
+    // The held heading is outlined, by its kind and place, but its words are not read.
+    assert.equal(JSON.stringify(inventory).includes('Visible heading'), false)
+    const outlined = (inventory as unknown as { outline: Array<{ ref: string; type: string; parent: string | null }> })
+      .outline
+    const block = inventory.blocks.find((entry) => entry.type === 'Section')!
+    const child = outlined.find((entry) => entry.type === 'Heading')!
+    assert.equal(child.parent, block.ref)
+    assert.equal((await fixture.invoke('order', { observation: inventory.observation, block: block.ref,
+      target: child.ref, placement: 'before' })).reason, 'newsletter_invalid_destination')
+    assert.equal(fixture.state.applied, 0)
+    inventory = await fixture.observe()
+    assert.equal((await fixture.invoke('remove', { observation: inventory.observation,
+      block: inventory.blocks.find((entry) => entry.type === 'Section')!.ref })).status, 'applied_locally')
+    assert.equal(findNewsletterBlock(fixture.state.document, fixture.heading.props.id), null)
+  })
+
+test('an outlined block out of view is selected to be read, then edited', async () => {
   const fixture = setup()
-  const section = newNewsletterBlock('Section', placeholders)
-  assert.equal(section.type, 'Section')
-  if (section.type !== 'Section') return
-  section.props.blocks = [fixture.heading as Extract<NewsletterBlock, { type: 'Heading' }>]
-  fixture.state.document.content = [section, fixture.text]
-  fixture.state.visible = [section.props.id, fixture.text.props.id]
-  fixture.state.selected = section.props.id
+  type Outlined = Inventory & { outline: Array<{ ref: string; type: string; read?: boolean }> }
+  let inventory = await fixture.observe() as Outlined
+  assert.equal(inventory.outline.length, 3)
+  const unseen = inventory.outline.find((entry) => !entry.read)!
+  assert.equal(unseen.type, 'Heading')
+  assert.equal(JSON.stringify(inventory).includes('OFFSCREEN_PRIVATE_SENTINEL'), false)
+  assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: unseen.ref,
+    changes: { text: 'No' } })).reason, 'newsletter_select_to_read_first')
+  assert.equal((await fixture.invoke('select', { observation: inventory.observation, block: unseen.ref })).status,
+    'selected')
+  assert.equal(fixture.state.selected, fixture.hidden.props.id)
+  // The builder scrolled it into the preview.
+  fixture.state.visible = [fixture.hidden.props.id]
+  inventory = await fixture.observe() as typeof inventory
+  const shown = inventory.blocks.find((entry) => entry.type === 'Heading')!
+  assert.equal(shown.props.text, 'OFFSCREEN_PRIVATE_SENTINEL')
+  assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: shown.ref,
+    changes: { text: 'Found' } })).status, 'applied_locally')
+})
+
+test('duplicate is the selected block\'s Duplicate button, for a read block only', async () => {
+  const fixture = setup()
   let inventory = await fixture.observe()
-  let block = inventory.blocks.find((entry) => entry.type === 'Section')!
-  assert.equal((await fixture.invoke('remove', { observation: inventory.observation, block: block.ref })).reason,
-    'newsletter_children_not_visible')
-  assert.equal(JSON.stringify(inventory).includes('Visible heading'), false)
-  fixture.state.visible.push(fixture.heading.props.id)
-  inventory = await fixture.observe()
-  block = inventory.blocks.find((entry) => entry.type === 'Section')!
-  const child = inventory.blocks.find((entry) => entry.type === 'Heading')!
-  assert.equal((await fixture.invoke('order', { observation: inventory.observation, block: block.ref,
-    target: child.ref, placement: 'before' })).reason, 'newsletter_invalid_destination')
-  assert.equal(fixture.state.applied, 0)
+  const heading = inventory.blocks.find((entry) => entry.type === 'Heading')!
+  assert.equal((await fixture.invoke('duplicate', { observation: inventory.observation, block: heading.ref })).reason,
+    'newsletter_select_block_first')
+  inventory = await fixture.select()
+  fixture.state.permission = false
+  assert.equal((await fixture.invoke('duplicate', { observation: inventory.observation,
+    block: inventory.blocks[0]!.ref })).reason, 'newsletter_operation_not_permitted')
+  fixture.state.permission = true
+  assert.deepEqual(await fixture.invoke('duplicate', { observation: inventory.observation,
+    block: inventory.blocks[0]!.ref }), { status: 'applied_locally', persisted: false })
+  assert.deepEqual(fixture.state.duplicated, [fixture.heading.props.id])
+})
+
+test('a Text edit keeps its alignment, sets it when asked, and markup carries underline and struck words both ways',
+  async () => {
+    const fixture = setup()
+    if (fixture.text.type !== 'Text') return
+    fixture.text.props.html = '<p style="text-align: center">Centred words</p>'
+    let inventory = await fixture.select('Text')
+    let text = inventory.blocks.find((entry) => entry.type === 'Text')!
+    assert.equal(text.props.align, 'center')
+    assert.ok((text as unknown as { editableFields: string[] }).editableFields.includes('align'))
+    assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: text.ref,
+      changes: { markup: 'New __under__ and ~~gone~~ words' } })).status, 'applied_locally')
+    const html = () => {
+      const found = findNewsletterBlock(fixture.state.document, fixture.text.props.id)
+      return found?.type === 'Text' ? found.props.html : ''
+    }
+    assert.ok(html().includes('text-align: center'), html())
+    assert.ok(html().includes('<u>under</u>') && html().includes('<s>gone</s>'), html())
+    inventory = await fixture.observe()
+    text = inventory.blocks.find((entry) => entry.type === 'Text')!
+    assert.equal(text.props.markup, 'New __under__ and ~~gone~~ words')
+    assert.equal((await fixture.invoke('edit', { observation: inventory.observation, block: text.ref,
+      changes: { align: 'right' } })).status, 'applied_locally')
+    assert.ok(html().includes('text-align: right') && html().includes('<u>under</u>'), html())
+  })
+
+test('the style\'s heading font, email colour and button corners go back to their defaults with null', async () => {
+  const fixture = setup()
+  fixture.state.document.root.props = { ...fixture.state.document.root.props, buttonShape: 'pill', cardColor: '#fafafa',
+    headingFontFamily: fixture.state.document.root.props.fontFamily }
+  const inventory = await fixture.observe()
+  assert.equal((await fixture.invoke('style', { observation: inventory.observation,
+    changes: { buttonShape: null, cardColor: null, headingFontFamily: null } })).status, 'applied_locally')
+  const style = fixture.state.document.root.props
+  assert.equal('buttonShape' in style || 'cardColor' in style || 'headingFontFamily' in style, false)
 })
 
 test('newsletter inspection bounds content and reports truncation without altering the document', async () => {

@@ -21,6 +21,16 @@ import {
   changedProps, newsletterChangeProperties, shownSettings,
 } from '../src/components/features/comms/newsletter/builder/newsletter-agent-settings'
 import { settleProps } from '../src/components/features/comms/newsletter/builder/settings-fields'
+import {
+  createNewsletterSiteAgentCapabilities, type NewsletterAgentOwner,
+} from '../src/components/features/comms/newsletter/builder/newsletter-site-agent'
+import {
+  createBrandSiteAgentCapabilities, type BrandAgentOwner,
+} from '../src/components/features/comms/newsletter/designs/brand-site-agent'
+import {
+  createDesignStoreSiteAgentCapabilities, type DesignStoreAgentOwner,
+} from '../src/components/features/comms/newsletter/designs/design-store-site-agent'
+import { siteAgentCapabilitiesFit } from '@nessie/site-agent-browser'
 
 const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
 const placeholders = {
@@ -132,9 +142,18 @@ test('every block, setting, choice and stock picture has words in all seven lang
   }
 })
 
-test('the agent\'s one change schema fits the page-tool limit and covers every kind\'s settings', () => {
+test('every newsletter screen\'s page tools fit the registry\'s own limits, and one change schema covers every kind',
+  () => {
+  // One tool over a limit empties the whole screen's page tools, so each screen is measured whole.
+  const never = new Proxy({}, { get: () => () => { throw new Error('An owner is not called to declare its tools') } })
+  const screens = {
+    builder: createNewsletterSiteAgentCapabilities(never as NewsletterAgentOwner),
+    designStore: createDesignStoreSiteAgentCapabilities(never as DesignStoreAgentOwner),
+    brand: createBrandSiteAgentCapabilities(never as BrandAgentOwner),
+  }
+  for (const [screen, tools] of Object.entries(screens)) assert.equal(siteAgentCapabilitiesFit(tools), 'ready', screen)
+  assert.ok(screens.builder.some((tool) => tool.name === 'newsletter_duplicate'))
   const schema = JSON.stringify(newsletterChangeProperties())
-  assert.ok(new TextEncoder().encode(schema).length < 7_000, `${schema.length} bytes`)
   for (const key of ['level', 'links', 'items', 'plans', 'stars', 'perRow', 'cellBackground', 'markup']) {
     assert.ok(schema.includes(`"${key}"`), key)
   }
@@ -142,7 +161,7 @@ test('the agent\'s one change schema fits the page-tool limit and covers every k
   assert.equal(schema.includes('"stockId"'), false)
 })
 
-test('the agent reads what the canvas shows and a list change keeps each item\'s pictures and links', () => {
+test('the agent reads what the canvas shows and a list change keeps each item\'s pictures and links by its handle', () => {
   const hero = newNewsletterBlock('Hero', placeholders)
   assert.equal(hero.type, 'Hero')
   if (hero.type !== 'Hero') return
@@ -155,13 +174,32 @@ test('the agent reads what the canvas shows and a list change keeps each item\'s
   const products = newNewsletterBlock('Products', placeholders)
   if (products.type !== 'Products') return
   products.props.items[0] = { ...products.props.items[0]!, buttonUrl: 'https://shop.invalid/a', stockId: 'food/item-1' }
-  const changed = changedProps(products, { items: [{ name: 'Renamed' }, { name: 'Second' }, { name: 'Third' }] })
+  products.props.items[1] = { ...products.props.items[1]!, buttonUrl: 'https://shop.invalid/b', stockId: 'food/item-2' }
+  const read = shownSettings(products).items as Array<Record<string, unknown>>
+  assert.deepEqual(read.map((item) => item.item), products.props.items.map((_item, index) => String(index + 1)))
+  assert.equal(JSON.stringify(read).includes('shop.invalid'), false)
+  const changed = changedProps(products, { items: [{ item: '1', name: 'Renamed' }, { name: 'Brand new' }] })!
   const items = changed.items as Array<Record<string, unknown>>
   assert.equal(items[0]!.buttonUrl, 'https://shop.invalid/a')
   assert.equal(items[0]!.stockId, 'food/item-1')
   assert.equal(items[0]!.name, 'Renamed')
-  assert.equal(items[2]!.pictureId, null)
+  assert.equal(items[1]!.pictureId, null)
+  assert.equal(items[1]!.buttonUrl, '')
   assert.ok(NewsletterBlockSchema.safeParse({ ...products, props: { ...products.props, ...changed } }).success)
+  // Removing the first item, by leaving its handle out, moves nothing of it onto the second.
+  const removed = changedProps(products, { items: [{ item: '2' }] })!.items as Array<Record<string, unknown>>
+  assert.equal(removed.length, 1)
+  assert.equal(removed[0]!.stockId, 'food/item-2')
+  assert.equal(removed[0]!.buttonUrl, 'https://shop.invalid/b')
+  // Reordered, each item keeps its own picture and link.
+  const swapped = changedProps(products, { items: [{ item: '2' }, { item: '1' }] })!.items as Array<Record<string, unknown>>
+  assert.deepEqual(swapped.map((item) => item.stockId), ['food/item-2', 'food/item-1'])
+  for (const items of [[{ item: '9' }], [{ item: '1' }, { item: '1' }]]) assert.equal(changedProps(products, { items }), null)
+  // A gallery's pictures are read by their handles though the canvas shows no words for them.
+  const gallery = newNewsletterBlock('Gallery', placeholders)
+  if (gallery.type !== 'Gallery') return
+  assert.deepEqual(shownSettings(gallery).pictures,
+    gallery.props.pictures.map((_item, index) => ({ item: String(index + 1) })))
 })
 
 test('a table header row has both its words or none, and the canvas takes the email\'s own phone rules', () => {
