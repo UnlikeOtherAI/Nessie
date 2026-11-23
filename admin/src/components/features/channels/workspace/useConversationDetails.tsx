@@ -1,13 +1,28 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import type { ReactNode } from 'react'
+import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { channelRoomControls } from '../channel-room-controls'
-import { ConversationDetails } from '../details/ConversationDetails'
 import { detailsPath } from '../details/details-sections'
 import { availableChatTools, type ChatToolId } from '../tool-rail/chat-tools'
+import { lazyDoorway, preloadWhenIdle } from '../../../../hooks/lazy-doorway'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../../lib/api-client'
 import { getConversationRoute, isConversationDetailsRoute } from '../../../../lib/conversation-navigation'
 import { usePhoneLayout } from '../../../../navigation/mobile-shell'
+import { RouteLoading } from '../../../shared/RouteLoading'
+
+// The panel and its seven sections load when Details opens, so a conversation
+// appears without them. The page keeps what decides whether Details is open
+// and where it stands (docs/standards/admin/first-load.md).
+const ConversationDetails = lazyDoorway(() =>
+  import('../details/ConversationDetails').then((module) => module.ConversationDetails))
+
+// The pushed screen while its code loads: the panel's own frame around the
+// shared placeholder, so the slide lands on a loading screen, never a blank.
+const detailsLoading = (
+  <section className="flex h-full min-h-0 w-full flex-col bg-[color:var(--main)] px-[var(--page-gutter)] py-5">
+    <RouteLoading variant="list" />
+  </section>
+)
 
 type ConversationDetailsInput = {
   onClose: () => void
@@ -62,6 +77,25 @@ export const useConversationDetails = ({
   const navigate = useOpenRoute()
   const phoneLayout = usePhoneLayout()
   const canOpen = channelRoomControls({ activeChannel, isPersonalAssistantConversation }).canOpenDetails
+  const route = getConversationRoute(location.pathname)
+  const onDetailsRoute = isConversationDetailsRoute(route)
+  // The panel's own rule: open on a Details route of the conversation it shows.
+  const open = Boolean(activeChannel) && canOpen && onDetailsRoute && route?.channelId === activeChannel?.id
+
+  // Details is the surface a conversation's header opens most, so its code is
+  // fetched once the screen is up, and a press finds it there.
+  useEffect(() => {
+    if (canOpen) preloadWhenIdle(ConversationDetails)
+  }, [canOpen])
+
+  // On `split` the sheet is mounted from its first opening and then stays, as
+  // it always stood beside the conversation: closing it plays out, and
+  // opening it again finds it as it was left.
+  const [sheetOpened, setSheetOpened] = useState(false)
+  const sheetShown = !phoneLayout && open
+  useEffect(() => {
+    if (sheetShown) setSheetOpened(true)
+  }, [sheetShown])
 
   const details = activeChannel && canOpen ? (
     <ConversationDetails
@@ -78,17 +112,20 @@ export const useConversationDetails = ({
       threadId={threadId}
     />
   ) : null
-  const route = getConversationRoute(location.pathname)
-  const onDetailsRoute = isConversationDetailsRoute(route)
+  const openAt = (section: 'general' | 'people') => {
+    if (!activeChannel) return
+    ConversationDetails.preload()
+    void navigate(detailsPath(activeChannel.id, section, location.search, route?.threadId))
+  }
 
   return {
-    openDetails: () => {
-      if (activeChannel) void navigate(detailsPath(activeChannel.id, 'general', location.search, route?.threadId))
-    },
-    openMembers: () => {
-      if (activeChannel) void navigate(detailsPath(activeChannel.id, 'people', location.search, route?.threadId))
-    },
-    screen: phoneLayout && onDetailsRoute ? details : null,
-    sheet: phoneLayout ? null : details,
+    openDetails: () => openAt('general'),
+    openMembers: () => openAt('people'),
+    screen: phoneLayout && onDetailsRoute && details
+      ? <Suspense fallback={open ? detailsLoading : null}>{details}</Suspense>
+      : null,
+    sheet: !phoneLayout && details && (sheetShown || sheetOpened)
+      ? <Suspense fallback={null}>{details}</Suspense>
+      : null,
   }
 }
