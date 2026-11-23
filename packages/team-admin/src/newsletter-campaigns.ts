@@ -219,6 +219,20 @@ export const writeNewsletterContent = async (
   })
 }
 
+/**
+ * A draft's email started again from a saved template or another campaign's
+ * email, as Write the email starts one on a draft that exists: the starting
+ * point New campaign takes, written over the revision read.
+ */
+export const startNewsletterContent = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  id: string,
+  input: { baseRevision: number; start: Extract<NewsletterCampaignStart, { kind: 'template' | 'campaign' }> },
+): Promise<{ contentRevision: number }> => writeNewsletterContent(prisma, scope, id, {
+  baseRevision: input.baseRevision, content: await startingContent(prisma, scope, input.start),
+})
+
 /** A draft goes for good, with whatever audience was worked out for it. */
 export const deleteNewsletterCampaign = async (
   prisma: PrismaClient,

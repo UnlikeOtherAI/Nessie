@@ -32,7 +32,8 @@ export const NEWSLETTER_DESIGN_TOOL_IDS = [
 ] as const
 
 const LANGUAGE = {
-  description: 'The language its words are in, as the email\'s readers read; left out, en-GB.',
+  description: 'The language its words are in, as the email\'s readers read: the one the person writes to you in. '
+    + 'Left out, the language the person you act for reads Nessie in.',
   enum: [...UiLanguageSchema.options], type: 'string',
 }
 const CHOICE = {
@@ -106,7 +107,8 @@ export const NEWSLETTER_DESIGN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'newsletter',
     description: 'Read the team\'s newsletter brand: its trade, its social pages and its own pictures by place, '
-      + 'and the pictures folder\'s pictures to choose from.',
+      + 'and the pictures folder\'s pictures to choose from, newest first. A picture gets into the folder when a '
+      + 'person uploads it in the email builder or in Documents.',
     id: NEWSLETTER_BRAND_READ_TOOL_ID,
     label: 'Read Newsletter Brand',
     parameters: { properties: {}, type: 'object' },
@@ -129,7 +131,8 @@ export const NEWSLETTER_DESIGN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'array',
         },
         ownPictures: {
-          description: `Place → picture id from newsletter_brand_read. Places: ${NEWSLETTER_STOCK_SLOT_IDS.join(', ')}.`,
+          description: `Place → picture id from newsletter_brand_read, which lists the pictures folder's. Places: `
+            + `${NEWSLETTER_STOCK_SLOT_IDS.join(', ')}.`,
           type: 'object',
         },
       },

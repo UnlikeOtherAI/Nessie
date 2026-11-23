@@ -26,6 +26,7 @@ import {
   listNewsletterCampaigns,
   listNewsletterRecipients,
   listNewsletterTemplates,
+  newsletterPictureIdsIn,
   readNewsletterCampaign,
   readNewsletterChoices,
   readNewsletterReport,
@@ -48,14 +49,17 @@ import {
 } from './newsletter-access.js'
 import {
   newsletterCampaignLine,
+  newsletterCampaignMatches,
   newsletterCampaignText,
   newsletterChoicesText,
   newsletterNeedsLine,
   newsletterRecipientsText,
   newsletterReportText,
   newsletterTemplatesText,
+  sortNewsletterCampaignsAsHome,
 } from './newsletter-lines.js'
 import { NEWSLETTER_DESIGN_TOOL_RUNNERS } from './newsletter-design-tools.js'
+import { NEWSLETTER_DRAFT_TOOL_RUNNERS } from './newsletter-draft-tools.js'
 import { newsletterPicturesText, readNewsletterPicturesForRun } from './newsletter-pictures.js'
 import { refuseNewsletter } from './newsletter-refusals.js'
 import { result } from './ticket-context.js'
@@ -73,6 +77,8 @@ const Id = z.string().uuid()
 
 const ListInput = z.object({
   status: z.enum(NEWSLETTER_CAMPAIGN_STATUSES).optional(),
+  q: z.string().max(200).optional(),
+  cursor: z.string().regex(/^\d+$/).optional(),
   limit: z.number().int().min(1).max(100).optional(),
 }).strict()
 const ReadInput = z.object({ campaignId: Id.optional() }).strict()
@@ -123,20 +129,6 @@ const listNamesOf = async (
   select: { id: true, name: true },
 })).map((list) => [list.id, list.name]))
 
-/**
- * Every picture id the authored blocks name, at any depth: the ones the folder
- * is asked about. A picture is any `pictureId` — a Picture's, a Hero's, a
- * Gallery's or a Products grid's items — so a kind that shows one is asked
- * about the day it is added.
- */
-const pictureIdsIn = (value: unknown): string[] => {
-  if (Array.isArray(value)) return value.flatMap(pictureIdsIn)
-  if (!value || typeof value !== 'object') return []
-  const block = value as Record<string, unknown>
-  const own = Id.safeParse(block['pictureId']).success ? [block['pictureId'] as string] : []
-  return [...own, ...Object.values(block).flatMap(pictureIdsIn)]
-}
-
 const startOf = (args: z.infer<typeof CreateInput>): NewsletterCampaignStart => {
   if (args.templateId && args.fromCampaignId) throw new Error('Name one starting point: templateId or fromCampaignId.')
   if (args.templateId) return { kind: 'template', templateId: args.templateId }
@@ -156,14 +148,17 @@ export const runNewsletterCampaignListTool = async (
     readNewsletterChoices(context.prisma, scope),
   ])
   const listNames = new Map(choices.lists.map((list) => [list.id, list.name]))
-  const shown = campaigns.filter((campaign) => !args.status || campaign.status === args.status)
-  const limit = args.limit ?? 25
-  return result(NEWSLETTER_CAMPAIGN_LIST_TOOL_ID, args.status ?? 'all', [
+  // The Home's own order and search: by when it went, is due or was last changed; a name or subject containing q.
+  const shown = sortNewsletterCampaignsAsHome(campaigns.filter((campaign) => (!args.status
+    || campaign.status === args.status) && newsletterCampaignMatches(campaign, args.q ?? '')))
+  const start = Number(args.cursor ?? 0)
+  const page = shown.slice(start, start + (args.limit ?? 25))
+  const next = start + page.length
+  return result(NEWSLETTER_CAMPAIGN_LIST_TOOL_ID, `${args.status ?? 'all'} q=${args.q ?? ''} cursor=${start}`, [
     '## Campaigns',
-    ...(shown.length > 0
-      ? shown.slice(0, limit).map((campaign) => `- ${newsletterCampaignLine(campaign, listNames)}`)
-      : ['None.']),
-    ...(shown.length > limit ? [`…and ${shown.length - limit} older; raise limit to see them.`] : []),
+    ...(page.length > 0 ? page.map((campaign) => `- ${newsletterCampaignLine(campaign, listNames)}`) : ['None.']),
+    ...(next < shown.length
+      ? [`These are ${start + 1}–${next} of ${shown.length}; pass cursor=${next} for the next ones.`] : []),
     newsletterChoicesText(choices),
   ].join('\n'))
 }
@@ -249,7 +244,8 @@ export const runNewsletterContentSetTool = async (
       throw new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed this way')
     }
     // A picture is one of the team's newsletter pictures, asked of the folder, as the builder lists them.
-    const pictures = await findNewsletterPictures(context.prisma, scope, [...new Set(pictureIdsIn(args.blocks))])
+    const pictureIds = [...new Set(newsletterPictureIdsIn(args.blocks))]
+    const pictures = await findNewsletterPictures(context.prisma, scope, pictureIds)
     const made = runNewsletterDesignerCall('email_set', {
       blocks: args.blocks, ...(args.style === undefined ? {} : { style: args.style }),
     }, {
@@ -344,4 +340,5 @@ export const NEWSLETTER_TOOL_RUNNERS: Readonly<Record<
   [NEWSLETTER_TEMPLATE_LIST_TOOL_ID]: runNewsletterTemplateListTool,
   [NEWSLETTER_TEMPLATE_SAVE_TOOL_ID]: runNewsletterTemplateSaveTool,
   ...NEWSLETTER_DESIGN_TOOL_RUNNERS,
+  ...NEWSLETTER_DRAFT_TOOL_RUNNERS,
 }

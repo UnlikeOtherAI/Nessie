@@ -27,7 +27,8 @@ export const NewsletterDesignRequestShape = {
   palette: z.string().min(1).max(80).optional().describe('A colour scheme\'s id; left out, the first.'),
   fonts: z.number().int().min(0).max(20).optional().describe('A font pair\'s index; left out, 0.'),
   pictures: NewsletterDesignPicturesSchema.optional(),
-  language: UiLanguageSchema.optional().describe('The language the email is written in; left out, en-GB.'),
+  language: UiLanguageSchema.optional()
+    .describe('The language the email is written in: pass the one the person writes to you in; left out, en-GB.'),
 }
 export const NewsletterDesignRequestSchema = z.object(NewsletterDesignRequestShape).strict()
 export type NewsletterDesignRequest = z.infer<typeof NewsletterDesignRequestSchema>
@@ -36,7 +37,8 @@ export const NewsletterDesignSearchShape = {
   category: z.enum(NEWSLETTER_DESIGN_CATEGORIES).optional().describe('Only designs of this kind.'),
   query: z.string().max(200).optional()
     .describe('Words of a design\'s name or summary, in any language; small typing slips are forgiven.'),
-  language: UiLanguageSchema.optional().describe('The language names and summaries are shown in; left out, en-GB.'),
+  language: UiLanguageSchema.optional()
+    .describe('The language names and summaries are shown in: pass the one the person writes in; left out, en-GB.'),
 }
 export const NewsletterDesignSearchSchema = z.object(NewsletterDesignSearchShape).strict()
 
