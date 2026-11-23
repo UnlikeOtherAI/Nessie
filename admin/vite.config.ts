@@ -428,6 +428,10 @@ export default defineConfig(({ command, mode }) => {
     // port is configurable now, so strictness costs nothing.
     strictPort: true,
     proxy: apiProxy,
+    // The conversation screen is lazy, so a cold dev server would compile it only
+    // once the browser asked, after the shell. Most sessions land on it, so it is
+    // compiled with the shell when the server starts (docs/standards/admin/first-load.md).
+    warmup: { clientFiles: ['./src/main.tsx', './src/pages/ChannelsPage.tsx'] },
     // Team hostnames in dev. Vite refuses a Host header it does not recognise,
     // and team hosts are created by people rather than listed in config, so the
     // whole `.localhost` tree is allowed rather than enumerated: opening
