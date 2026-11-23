@@ -32,6 +32,7 @@ export {
   type BrowserObservation,
   type ObservedNode,
 } from './browser-actions.js'
+export { pressBrowserKey, type BrowserKey } from './key-press.js'
 
 export {
   claimSessionControl,

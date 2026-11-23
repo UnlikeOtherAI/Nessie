@@ -20,7 +20,11 @@ console is introduced.
 
 Cloud control supports owned tabs (`tabs.list/new/select/close`), bounded page
 snapshots and viewport PNG screenshots, observed-element clicks and appended typing, navigation, the native
-closed key list and vertical scrolling. Select the requested tab before its
+closed key list and vertical scrolling. An agent's key press and a person's
+keystroke in the live view go through one function (`pressBrowserKey` in
+`@nessie/browser-cloud`): Enter and Space go down with the text they produce,
+because Chrome submits a form, breaks a line or types a space only from a key
+event that carries it. Select the requested tab before its
 page operations: an action never silently selects a different tab from the one
 the approval hook judged. Handles always come from Nessie's ownership record,
 never from raw CDP target ids. Snapshots omit input, textarea and contenteditable values (including Chromium AX

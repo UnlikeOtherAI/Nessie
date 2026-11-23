@@ -179,16 +179,36 @@ test('type focuses the node before inserting text', async () => {
   assert.deepEqual(calls[1]?.params, { text: 'hello' })
 })
 
-test('press sends the same key triple the executor transport sends', async () => {
+test('press sends Enter down with its text, so a form submits and a line breaks', async () => {
   const { cdp, calls } = fakeCdp()
 
   await actInBrowser(cdp, { action: 'press', key: 'Enter' })
 
-  assert.equal(calls.length, 2)
+  assert.deepEqual(calls.map((call) => call.params), [
+    { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
+    { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 },
+  ])
+})
+
+test('press sends Space down with its text', async () => {
+  const { cdp, calls } = fakeCdp()
+
+  await actInBrowser(cdp, { action: 'press', key: 'Space' })
+
   assert.deepEqual(calls[0]?.params, {
-    type: 'rawKeyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13,
+    type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ',
   })
-  assert.equal(calls[1]?.params.type, 'keyUp')
+})
+
+test('press sends a key that types nothing as a raw key down', async () => {
+  const { cdp, calls } = fakeCdp()
+
+  await actInBrowser(cdp, { action: 'press', key: 'Tab' })
+
+  assert.deepEqual(calls.map((call) => call.params), [
+    { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+    { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+  ])
 })
 
 test('navigate reports the settled URL', async () => {
