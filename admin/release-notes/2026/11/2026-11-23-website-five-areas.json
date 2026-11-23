@@ -7,5 +7,6 @@
     "Three new pages: Social media and campaigns (/marketing), Team chat (/communication) and Customer support (/support), in all 41 languages.",
     "The CRM page now says a WhatsApp Business number can be connected.",
     "Every existing address still works. This change has no effect inside the app."
-  ]
+  ],
+  "pullRequest": 1873
 }
