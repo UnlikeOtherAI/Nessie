@@ -102,7 +102,8 @@ const ItinerarySchema = z.object({
 }).passthrough()
 const SearchResultSchema = z.object({
   query: z.string().optional(), currency: z.string().optional(), resultsCount: z.number().optional(),
-  itineraries: z.array(ItinerarySchema).default([]), error: z.unknown().optional(),
+  // Required: an answer without its itineraries is a changed or broken answer, never "no flights".
+  itineraries: z.array(ItinerarySchema), error: z.unknown().optional(),
 }).passthrough()
 export type KiwiSearchResult = z.infer<typeof SearchResultSchema>
 
@@ -187,10 +188,25 @@ const rpcResult = (message: unknown): unknown => {
   const result = parsed.result
   if (!result) throw new KiwiUnreadableAnswer('Kiwi.com sent no result.')
   if (result.isError) throw new Error(`Kiwi.com could not search: ${result.content?.[0]?.text ?? 'no reason given'}.`)
-  return result.structuredContent ?? JSON.parse(result.content?.[0]?.text ?? '{}')
+  if (result.structuredContent !== undefined) return result.structuredContent
+  const text = result.content?.[0]?.text
+  if (!text) throw new KiwiUnreadableAnswer('Kiwi.com sent an empty result.')
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw new KiwiUnreadableAnswer('Kiwi.com sent a result it could not read.')
+  }
 }
 
-const askKiwi = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<unknown> => {
+/** A JSON-RPC answer to `search-flight` as the search it reports; anything else is an error, never "no flights". */
+export const readKiwiSearch = (message: unknown): KiwiSearchResult => {
+  const parsed = SearchResultSchema.safeParse(rpcResult(message))
+  if (!parsed.success) throw new Error('Kiwi.com answered in a form this search does not read.')
+  if (parsed.data.error) throw new Error(`Kiwi.com could not search: ${JSON.stringify(parsed.data.error).slice(0, 300)}.`)
+  return parsed.data
+}
+
+const askKiwi = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<KiwiSearchResult> => {
   const response = await safeFetch(KIWI_MCP_URL, {
     body: JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'tools/call',
       params: { arguments: kiwiSearchArguments(args), name: 'search-flight' } }),
@@ -200,23 +216,18 @@ const askKiwi = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<un
       : AbortSignal.timeout(KIWI_TIMEOUT_MS),
   })
   if (!response.ok) throw new Error(`Kiwi.com flight search is unavailable (HTTP ${response.status}). Try again later.`)
-  return rpcResult(kiwiRpcMessage(await response.text()))
+  return readKiwiSearch(kiwiRpcMessage(await response.text()))
 }
 
 export const searchKiwiFlights = async (args: FlightSearchArgs, signal?: AbortSignal): Promise<KiwiSearchResult> => {
-  let answer: unknown
   try {
-    answer = await askKiwi(args, signal)
+    return await askKiwi(args, signal)
   } catch (error) {
     // Several searches at once have drawn an empty answer that the same search a moment later did not.
     if (!(error instanceof KiwiUnreadableAnswer)) throw error
     await new Promise((resolve) => setTimeout(resolve, 1500))
-    answer = await askKiwi(args, signal)
+    return await askKiwi(args, signal)
   }
-  const parsed = SearchResultSchema.safeParse(answer)
-  if (!parsed.success) throw new Error('Kiwi.com answered in a form this search does not read.')
-  if (parsed.data.error) throw new Error(`Kiwi.com could not search: ${JSON.stringify(parsed.data.error).slice(0, 300)}.`)
-  return parsed.data
 }
 
 export const runFlightSearchTool = async (

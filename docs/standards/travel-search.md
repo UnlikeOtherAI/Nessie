@@ -18,8 +18,10 @@ come from Kiwi.com and stays from the cloud browser.
 - **The tool's own names.** Dates are `YYYY-MM-DD` and become Kiwi.com's
   `dd/mm/yyyy`; bags, stops, hours and nights map one to one
   (`kiwiSearchArguments`). The answer is read from `structuredContent` (or the
-  text content) and checked by schema; a refusal or a changed answer is a
-  tool error, never an empty result.
+  text content) and checked by schema (`readKiwiSearch`): the itinerary list
+  is required, so a refusal, a changed answer or one without its itineraries
+  is a tool error, never an empty result. An empty or unreadable result is
+  asked for once more before it fails.
 - **What the model reads.** One line per itinerary, cheapest first
   (`describeFlightSearch`): price for all the travellers and bags searched,
   each leg's times, route, stops and flights, the bags the price includes,

@@ -6,6 +6,7 @@ import {
   FlightSearchArgsSchema,
   kiwiRpcMessage,
   kiwiSearchArguments,
+  readKiwiSearch,
 } from '../src/run/pa-tools/flight-search.js'
 import { sniffPictureMime } from '../src/run/pa-tools/web-picture-save.js'
 
@@ -60,6 +61,16 @@ test('Kiwi.com\'s answer is read whole from its event, and an empty one is never
   assert.deepEqual(kiwiRpcMessage(JSON.stringify(message)), message, 'a plain JSON answer')
   assert.throws(() => kiwiRpcMessage(''), /empty answer/)
   assert.throws(() => kiwiRpcMessage('event: message\ndata: {"jsonrpc"'), /could not read/)
+})
+
+test('only an answer that lists its itineraries is a search; a missing or unreadable result is an error', () => {
+  assert.deepEqual(readKiwiSearch({ result: { structuredContent: { itineraries: [] } } }).itineraries, [],
+    'an empty list is a search that found nothing')
+  assert.throws(() => readKiwiSearch({ result: { content: [] } }), /empty result/)
+  assert.throws(() => readKiwiSearch({ result: { content: [{ text: 'not json' }] } }), /could not read/)
+  assert.throws(() => readKiwiSearch({ result: { structuredContent: {} } }), /does not read/,
+    'a result without its itineraries is a changed answer, never "no flights"')
+  assert.throws(() => readKiwiSearch({ error: { message: 'rate limited' } }), /refused the search: rate limited/)
 })
 
 test('a picture is recognised by its first bytes, whatever its address or content type says', () => {

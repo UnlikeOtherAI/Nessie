@@ -113,7 +113,9 @@ to them alone, a run of this agent wrote it, and an approved send still has its
 consumed approval. Anything else cancels the copy; a roster that cannot be read
 right now defers it. A send's id is derived from its tool call, so a replay queues
 nothing new; at most `AGENT_SUBSCRIBER_EMAILS_PER_DAY` (3) sends per agent in
-24 hours.
+24 hours, counted again for each copy inside the queue's transaction, which
+holds the agent's mailbox row, so two runs in different threads cannot both
+take the last one.
 
 ## Where a person meets it
 

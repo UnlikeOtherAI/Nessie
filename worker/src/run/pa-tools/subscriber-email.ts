@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import {
   AGENT_SUBSCRIBER_EMAILS_PER_DAY,
@@ -59,8 +59,10 @@ const approvedCall = async (context: BuiltinToolRuntimeContext): Promise<string 
 }
 
 /** Distinct sends this agent made to its subscribers in the last day. */
-const sendsToday = async (prisma: PrismaClient, mailboxId: string, agentId: string): Promise<Set<string>> => {
-  const rows = await prisma.emailMessage.findMany({
+const sendsToday = async (
+  db: Pick<Prisma.TransactionClient, 'emailMessage'>, mailboxId: string, agentId: string,
+): Promise<Set<string>> => {
+  const rows = await db.emailMessage.findMany({
     select: { sendContext: true },
     where: { createdAt: { gte: new Date(Date.now() - DAY_MS) }, direction: 'outbound', mailboxId,
       sendContext: { equals: agentId, path: ['subscriberEmail', 'agentId'] } },
@@ -106,11 +108,16 @@ export const runEmailSubscribersSendTool = async (
 
   const sendKey = `${context.run.id}:${context.toolCallId ?? 'call'}`
   const sendId = sendIdOf(sendKey)
-  const sends = await sendsToday(prisma, plan.mailbox.id, context.agentId)
-  if (!sends.has(sendId) && sends.size >= AGENT_SUBSCRIBER_EMAILS_PER_DAY) {
-    throw new Error(`Not sent: you have already sent ${AGENT_SUBSCRIBER_EMAILS_PER_DAY} emails to your subscribers `
-      + 'in the last 24 hours. Send it tomorrow, or say it in chat.')
+  // The day's allowance, read here to refuse before any picture is published, and again for each copy inside the
+  // queue's transaction, which holds the agent's mailbox row: two runs in different threads cannot both take it.
+  const withinAllowance = async (db: Pick<Prisma.TransactionClient, 'emailMessage'>) => {
+    const sends = await sendsToday(db, plan.mailbox.id, context.agentId)
+    if (!sends.has(sendId) && sends.size >= AGENT_SUBSCRIBER_EMAILS_PER_DAY) {
+      throw new Error(`Not sent: you have already sent ${AGENT_SUBSCRIBER_EMAILS_PER_DAY} emails to your `
+        + 'subscribers in the last 24 hours. Send it tomorrow, or say it in chat.')
+    }
   }
+  await withinAllowance(prisma)
 
   const pictures = await prepareSubscriberEmailPictures(context, subscriberEmailPictureIds(document))
   const agent = await prisma.agent.findUnique({ select: { name: true }, where: { id: context.agentId } })
@@ -134,7 +141,7 @@ export const runEmailSubscribersSendTool = async (
       approvalId, conversationId: null, html: copy.html, mailboxId: plan.mailbox.id, organizationId,
       runId: context.run.id, sendKey: `${sendKey}:${recipient.userId}`, subject: args.subject, text: copy.text,
       to: [recipient.email], uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      sendContext: { subscriberEmail: binding },
+      sendContext: { subscriberEmail: binding }, prepare: withinAllowance,
     })
     queued += 1
   }
