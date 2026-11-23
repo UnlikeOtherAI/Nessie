@@ -1,5 +1,7 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
+import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
+import { createMailRuntime } from '../mcp/mail-runtime.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
@@ -89,6 +91,7 @@ export const registerMcpEndpointRoutes = (
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
   const sitePages = createSitePagesRuntime(deps)
+  const mailFor = createMailRuntime(deps, metric => app.log.info(metric, 'Mailbox MCP read'))
   // The Calendar page's own functions; a provider failure is logged by its cause's name only.
   const calendar = createMcpCalendarRuntime(deps, {
     warn: (details, message) => app.log.warn(details, message),
@@ -158,9 +161,24 @@ export const registerMcpEndpointRoutes = (
         humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
         publicOrigin }
       const codingSessions = createT3CodingSessionToolGateway(codingSessionServices)
+      const disconnected = new AbortController()
+      reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        mail: mailFor(teamActor, async () => {
+          const token = request.headers.authorization?.slice('Bearer '.length).trim()
+          if (!token) return null
+          const authority = agentGrantDeps(deps)
+          const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
+          if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
+          const teams = await agentConnectionTeams(prisma, current.credential)
+          const team = teams.find(row => row.teamId === teamActor.tenant.teamId)
+          if (!team) return null
+          const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
+            deps.authorizeUoa, authority)
+          return admitted.ok ? admitted.actorContext : null
+        }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
@@ -234,6 +252,7 @@ export const registerMcpEndpointRoutes = (
       // until the client's own timeout — the worst failure shape available,
       // because it looks like a slow server rather than a broken one.
       reply.hijack()
+      reply.raw.setHeader('Cache-Control', 'private, no-store')
       try {
         await server.connect(transport)
         await transport.handleRequest(request.raw, reply.raw, request.body)

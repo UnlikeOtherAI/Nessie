@@ -268,6 +268,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/voice/capability') return json({ available: false })
     if (pathname === '/api/auth/accounts') return json({ accounts: [] })
     if (pathname === '/api/comms/connections') return json({ connections: [] })
+    if (pathname === '/api/comms/sms/numbers' && method === 'GET') return json([])
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
     if (pathname === '/api/comms/contact-lists') return json({ lists: [] })

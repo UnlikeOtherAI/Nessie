@@ -65,6 +65,10 @@ Wire fixtures, no network:
   pre-provider refusals, the signal reaching Google, `ABORTED` without
   reauthorization for Gmail and IMAP, and read-only IMAP options.
 
-Not verified against a live provider: Gmail's handling of `-in:draft` and
-`after:<epoch>`, and EXAMINE and `UNDRAFT UNDELETED` on real servers (Gmail
-IMAP, Dovecot, Exchange).
+GreenMail 2.1.3 on Maxis returned one delivered quote from an IMAPS inbox
+containing an unread quote, a draft and a deleted message with matching
+subjects. The reader opened the delivered body. A separate IMAP client
+observed identical flags on all three messages before and after. GreenMail
+matched the full sender address in this check. A partial sender search
+returned no results. Gmail's live query semantics and other IMAP servers
+still need individual qualification.

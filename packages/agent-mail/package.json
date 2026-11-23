@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:mcp-mail": "node --test --test-concurrency=1 --import tsx test/mailbox-external-read.test.ts test/mailbox-protocols.test.ts",
     "test:mail-reply": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/mailbox-mail-surface.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-headers.test.ts",
     "test:agent-email": "node --test --test-concurrency=1 --import tsx test/**/*.test.ts",
