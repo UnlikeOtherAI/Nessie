@@ -24,7 +24,7 @@ const recordFor = async (prisma: PrismaClient, endpointId: string, viewerId: str
   commsEndpointRecord(await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
     include: commsEndpointRecordInclude(viewerId) }), { isAdmin })
 
-dbTest('a shared Gmail says when it needs its owner again, and Disconnect unbinds only the Team channel', () =>
+dbTest('a shared Gmail says when it needs its owner again; Disconnect unbinds the Team channel, sharing rebinds it', () =>
   withFixture(async fixture => {
     const { prisma, organizationId, teamId, memberId, outsiderId } = fixture
     await prisma.teamMember.create({ data: { teamId, userId: outsiderId } })
@@ -85,7 +85,25 @@ dbTest('a shared Gmail says when it needs its owner again, and Disconnect unbind
       assert.ok(google.credential)
       const after = await recordFor(prisma, endpointId, memberId)
       assert.deepEqual([after.status, after.connection?.status, after.canReply], ['disconnected', 'disconnected', false])
+
+      // Sharing the same Google account again reconnects this channel in place, with its history and audience.
+      const again = await reviewGoogleMailboxShare(prisma, owner, id)
+      assert.equal(again.endpointId, null)
+      assert.deepEqual(await shareGoogleMailbox(prisma, owner, id, again), { endpointId })
+      const reconnected = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId },
+        include: { streams: { include: { messages: true } }, activities: true } })
+      assert.deepEqual([reconnected.status, reconnected.gmailConnectionId, reconnected.audience], ['active', id, 'team'])
+      assert.equal(reconnected.streams[0]?.messages.length, 1)
+      // Mail that arrived while it was disconnected is history, not new mail to answer.
+      assert.ok(reconnected.senderActivatedAt! > channel.senderActivatedAt!)
+      assert.ok(reconnected.activities.some(row => row.kind === 'endpoint_enrolled'
+        && (row.detail as { reconnected?: boolean }).reconnected === true))
+      assert.equal(await prisma.queueJob.count({ where: {
+        idempotencyKey: { startsWith: `comms-initial-history:${endpointId}` } } }), 2)
+      assert.deepEqual([(await recordFor(prisma, endpointId, memberId)).connection?.status], ['active'])
+      assert.equal((await reviewGoogleMailboxShare(prisma, owner, id)).endpointId, endpointId)
     } finally {
-      await prisma.queueJob.deleteMany({ where: { idempotencyKey: `comms-initial-history:${endpointId}` } })
+      await prisma.queueJob.deleteMany({ where: {
+        idempotencyKey: { startsWith: `comms-initial-history:${endpointId}` } } })
     }
   }))

@@ -61,7 +61,11 @@ initial history sync and turn off the owner's incoming actions for that team.
 Live delivery uses the owner's Google grant: `sharedMailboxIsActive` requires
 the same owner, team and Google subject, so a revoked grant, a transfer or a
 lost membership stops the channel. Personal drafts, labels, mail-run
-conversations, Drive and Calendar stay with the owner.
+conversations, Drive and Calendar stay with the owner. Sharing the same Google
+subject again after Disconnect rebinds that disconnected channel in place,
+keeping its history and audience, and restarts its history sync; mail that
+arrived meanwhile comes in as history. Gmail's `internalDate` is the message's
+`arrivedAt`, so a live delivery after activation counts as new inbound mail.
 
 **SMTP/IMAP** (`mailbox-sharing.ts`). The owner enters a password for the team
 connection. `stageMailboxShare` tests it, then creates a 24-hour

@@ -31,11 +31,18 @@ const readOwnerGoogle = async (db: Db, actor: AuthorizedActionContext, id: strin
   return { row, subject: row.providerAccountId, canShare, consent }
 }
 
+/**
+ * The same Google account shared again reconnects its disconnected Team channel in place, keeping its history and
+ * audience, as a WhatsApp number reconnects onto its own channel.
+ */
+const reconnectable = (existing: { status: string; gmailProviderAccountId: string | null } | null, subject: string) =>
+  existing?.status === 'disconnected' && existing.gmailProviderAccountId === subject
+
 export const reviewGoogleMailboxShare = async (db: Db, actor: AuthorizedActionContext, id: string) => {
-  const { row, canShare, consent } = await readOwnerGoogle(db, actor, id)
+  const { row, subject, canShare, consent } = await readOwnerGoogle(db, actor, id)
   const existing = await existingTeamMailChannel(db, row.teamId, row.externalUserId)
   return { address: row.externalUserId, teamId: row.teamId, revision: row.authorizationRevision,
-    canShare, consent, endpointId: existing?.id ?? null }
+    canShare, consent, endpointId: existing && !reconnectable(existing, subject) ? existing.id : null }
 }
 
 export const shareGoogleMailbox = async (db: PrismaClient, actor: AuthorizedActionContext, id: string,
@@ -49,8 +56,10 @@ export const shareGoogleMailbox = async (db: PrismaClient, actor: AuthorizedActi
   const addressKey = row.teamId + ':' + row.externalUserId.toLowerCase()
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${addressKey}, 0))`
   const existing = await existingTeamMailChannel(tx, row.teamId, row.externalUserId)
-  if (existing) return { endpointId: existing.id }
-  if (await tx.commsEndpoint.count({ where: { organizationId: scope.organizationId, teamId: scope.teamId,
+  const reconnect = existing && reconnectable(existing, subject) ? existing : null
+  if (existing && !reconnect) return { endpointId: existing.id }
+  if (reconnect) await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${reconnect.id}::uuid FOR UPDATE`
+  else if (await tx.commsEndpoint.count({ where: { organizationId: scope.organizationId, teamId: scope.teamId,
     provider: 'email', address: { equals: row.externalUserId, mode: 'insensitive' } } })
     || await tx.mailboxConnection.count({ where: { organizationId: scope.organizationId, teamId: scope.teamId,
       address: { equals: row.externalUserId, mode: 'insensitive' } } })) throw new MailboxShareError('ADDRESS_IN_USE')
@@ -66,17 +75,25 @@ export const shareGoogleMailbox = async (db: PrismaClient, actor: AuthorizedActi
   await tx.sendAuthorizationGrant.updateMany({ where: { connectionId: id, revokedAt: null },
     data: { revokedAt: new Date() } })
   const origin = await captureCommsSourceAuthority(tx, scope, actor)
-  const endpoint = await tx.commsEndpoint.create({ data: {
-    organizationId: scope.organizationId, teamId: scope.teamId, audience: 'team', sharedAt: new Date(), provider: 'email', externalAccountId: 'gmail:' + id,
-    gmailConnectionId: id, gmailProviderAccountId: subject, label: row.externalUserId, address: row.externalUserId,
-    monitorUserId: scope.userId, monitorAuthorizationOrigin: origin, status: 'active',
-    senderActivatedAt: new Date(), senderActivatedByUserId: scope.userId,
-    grants: { create: { userId: scope.userId, grantedByUserId: scope.userId, role: 'manager' } },
-  } })
+  const activatedAt = new Date()
+  // Mail that arrived before this moment, including while the channel was disconnected, comes in as history.
+  const source = { gmailConnectionId: id, monitorUserId: scope.userId, monitorAuthorizationOrigin: origin,
+    status: 'active' as const, senderActivatedAt: activatedAt, senderActivatedByUserId: scope.userId }
+  const manager = { userId: scope.userId, grantedByUserId: scope.userId, role: 'manager' as const }
+  const endpoint = reconnect
+    ? await tx.commsEndpoint.update({ where: { id: reconnect.id }, data: { ...source, syncHealthCode: 'not_synced',
+      liveCursor: null, historyCursor: null, historyCompleteAt: null, historyTruncated: false,
+      grants: { upsert: { where: { endpointId_userId: { endpointId: reconnect.id, userId: scope.userId } },
+        create: manager, update: { role: 'manager' } } } } })
+    : await tx.commsEndpoint.create({ data: {
+      organizationId: scope.organizationId, teamId: scope.teamId, audience: 'team', sharedAt: activatedAt, provider: 'email', externalAccountId: 'gmail:' + id,
+      gmailProviderAccountId: subject, label: row.externalUserId, address: row.externalUserId, ...source,
+      grants: { create: manager },
+    } })
   await enqueueQueueJob(tx, { topic: COMMS_ENDPOINT_SYNC_TOPIC, payload: { endpointId: endpoint.id, history: true },
-    idempotencyKey: 'comms-initial-history:' + endpoint.id })
+    idempotencyKey: 'comms-initial-history:' + endpoint.id + (reconnect ? ':' + activatedAt.toISOString() : '') })
   await disableSharedMailActions(tx, scope, { id, kind: 'gmail' }, row.mailAutomationSettings)
   await tx.commsActivity.create({ data: { organizationId: scope.organizationId, endpointId: endpoint.id,
-    actorUserId: scope.userId, kind: 'endpoint_enrolled', detail: { source: 'gmail' } } })
+    actorUserId: scope.userId, kind: 'endpoint_enrolled', detail: { source: 'gmail', ...(reconnect ? { reconnected: true } : {}) } } })
   return { endpointId: endpoint.id }
 })

@@ -178,6 +178,9 @@ test('team imports never surface a private draft, attachment or snippet from a m
   const thread = await readGmailMailThread(fetch, 'token', 'mixed', true)
   assert.deepEqual(thread.messages.map((message) => message.id), ['delivered', 'reply'])
   assert.deepEqual(thread.messages.map((message) => message.providerSent), [false, true])
+  // Google's acceptance time is the arrival, so a live sync counts the delivery as new mail.
+  assert.deepEqual(thread.messages.map((message) => message.arrivedAt),
+    [new Date(1000).toISOString(), new Date(2000).toISOString()])
   assert.doesNotMatch(JSON.stringify(thread), /private/)
   assert.equal((await readGmailMailThread(fetch, 'token', 'mixed')).messageCount, 3)
 })
