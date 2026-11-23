@@ -98,6 +98,15 @@ test('in a person\'s own assistant DM, reading their mail keeps the reply open',
   assert.equal(runReplyIsRestricted(contextWith(sink)), true)
 })
 
+test('personal mail stays owner-bound in an assistant DM that a supervisor could open later', () => {
+  const sink = createConsumedSourceSink()
+  sink.assembled().add({ scopeType: 'user', scopeId: 'user-owner' })
+  const ownerDm = contextWith(sink, [], 'user-owner')
+  assert.deepEqual(runReplyBasis(ownerDm), [{ scopeType: 'user', scopeId: 'user-owner' }])
+  assert.equal(runReplyIsRestricted(ownerDm), true)
+  assert.equal(runReplyIsRestricted(contextWith(sink)), true)
+})
+
 test('in a person\'s own assistant DM, another person\'s material still restricts', () => {
   const sink = createConsumedSourceSink()
   sink.addAll([

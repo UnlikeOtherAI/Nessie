@@ -155,8 +155,8 @@ export const registerCommsOAuthRoutes = (
         : null
       const saved = stateRow?.provider === provider ? stateRow.payload as CommsOAuthStatePayload | null : null
       const nativeReturn = NativeCommsReturnSchema.safeParse(saved?.nativeReturn).data
-      const finish = (params: Record<string, string>): FastifyReply =>
-        redirectToConnections(reply, params, saved?.returnTo, nativeReturn, request.headers['accept-language'])
+      const finish = (params: Record<string, string>, returnTo = saved?.returnTo): FastifyReply =>
+        redirectToConnections(reply, params, returnTo, nativeReturn, request.headers['accept-language'])
       if (query.error) {
         return finish({
           error: callbackQueryErrorCode(query.error),
@@ -271,6 +271,13 @@ export const registerCommsOAuthRoutes = (
           metadata: { provider },
           requestId: request.id,
         })
+        if (provider === 'google' && saved?.returnTo) {
+          const target = new URL(saved.returnTo)
+          if (target.searchParams.get('reviewChannel') === 'team' && target.pathname.endsWith('/settings/google')) {
+            target.pathname += '/comms:' + encodeURIComponent(connectionId)
+            return finish({ connected: provider }, target.href)
+          }
+        }
         return finish({ connected: provider })
       } catch (error) {
         if (error instanceof GmailTransferError) return finish({ error: error.reason, provider })

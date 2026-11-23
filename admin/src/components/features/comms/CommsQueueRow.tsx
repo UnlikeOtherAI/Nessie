@@ -1,7 +1,7 @@
 import { LifecycleStagePill } from './LifecycleStagePill'
 import { faRobot } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { ArrowDownLeft } from 'lucide-react'
+import { ArrowDownLeft, Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -133,6 +133,12 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
               <span className="truncate">
                 {owner.kind === 'agent_needs_help' ? t('queue.agentNeedsHelp', { agent: owner.name }) : owner.name}
               </span>
+            </span>
+          ) : owner.kind === 'only_you' ? (
+            <span className="comms-audience-pill ml-auto shrink-0" data-testid="queue-row-only-you"
+              title={t('audience.personalHint')}>
+              <Lock aria-hidden className="h-3 w-3" strokeWidth={2} />
+              {t('audience.onlyYou')}
             </span>
           ) : conversation.assignedUserId ? (
             <span className="ml-auto shrink-0" title={t('reader.assignedTo', { name: conversation.assignedUserLabel ?? '' })}>

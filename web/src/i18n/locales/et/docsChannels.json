@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Milleks see on",
     "text": [
-      "Kanal on aadress, kuhu sinu kliendid kirjutavad: veebivestlus sinu veebilehel, sinu Facebooki leht või Instagrami konto, jagatud e-posti aadress või mobiilinumber. Ühenda see üks kord ja selle sõnumid jõuavad Klientide postkasti, kus sinu meeskond ja kanalisse pandud agendid neile vastavad."
+      "Kanal on aadress, kuhu sinu kliendid kirjutavad: veebivestlus sinu veebilehel, sinu Facebooki leht või Instagrami konto, e-posti aadress, mobiilinumber või WhatsAppi Businessi number. Ühenda see üks kord, enda või meeskonna jaoks, ja selle sõnumid jõuavad Klientide postkasti, kus sina, sinu meeskond ja kanalisse pandud agendid neile vastavad."
     ]
   },
   "where": {
     "title": "Kust seda leida",
     "items": [
       "<strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> loetleb kõik kanalid, ülaosas <strong>Lisa kanal</strong>.",
-      "Klientide menüüs on igal kanalil oma rida jaotises <strong>Postkast</strong> › <strong>Kontod</strong>.",
+      "Klientide menüüs on igal kanalil oma rida jaotises <strong>Postkast</strong> › <strong>Kontod</strong> ning sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong>. Nupp + <strong>Postkasti</strong> kõrval avab ka <strong>Lisa kanal</strong>.",
       "Mobiilinumbrid asuvad jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> ja jagatud e-posti aadressid jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Sätete haldamiseks ava meiliaadresside loendis oma aadress. Tiimi meiliaadresse ja telefoninumbreid saavad hallata ainult organisatsiooni omanikud ja administraatorid."
     ]
   },
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Tiimiliikmed saavad lisada e-posti kanali aadressile, mida nad haldavad. Muud tüüpi kanaleid lisab organisatsiooni omanik või administraator.",
+      "Igaüks meeskonnas saab lisada veebivestluse, e-posti aadressi, mobiilinumbri või WhatsAppi numbri. Facebook ja Instagram nõuavad organisatsiooni omanikku või administraatorit.",
       "Facebooki ja Instagrami puhul: Facebooki leht, mida haldad ülesandega Sõnumid, ning Instagrami puhul sellele lehele lingitud professionaalne konto.",
-      "E-posti puhul: jagatud meeskonna aadress, mis on ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>."
+      "E-posti puhul: aadress, millesse saad sisse logida. Organisatsiooni omanikud ja administraatorid saavad lisada ka meeskonna postkasti, mis on ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>.",
+      "Mobiilinumbri puhul: number, mille organisatsiooni omanik või administraator on lisanud jaotisse <strong>Admin</strong> › <strong>Telefoninumbrid</strong>, sinu või sinu meeskonna jaoks.",
+      "WhatsAppi puhul: WhatsApp Businessi number, mille saad kinnitada, kui logid sisse Metaga."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Vasta jagatud e-posti aadressile",
+    "title": "Ühenda e-posti aadress",
     "steps": [
-      "Vali kanali lisamisel e-post ja ühenda aadress, mida haldad. Gmaili jaoks kasuta rakenduse parooli. Uut kanalit saavad lugeda ainult inimesed, kellele annad juurdepääsu.",
-      "Jaotises <strong>Lisa kanal</strong> vajuta <strong>E-posti</strong> juures <strong>Vali postkast</strong>, vali meeskonna postkast ja vajuta <strong>Lisa postkast</strong>. Kõik meeskonnas saavad seejärel lugeda selle jagatud sõnumeid.",
-      "Kanal algab olekuga <strong>Ainult lugemine</strong>. Kui sellelt aadressilt ei vasta enam miski muu, täida <strong>Alusta saatmist Nessiest</strong> ja vajuta <strong>Aktiveeri saatmine</strong>.",
-      "Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga."
+      "Jaotises <strong>Lisa kanal</strong> vajuta <strong>E-posti</strong> juures <strong>Lisa e-posti aadress</strong>.",
+      "Jaotises <strong>Kellele see on?</strong> vali <strong>Isiklik</strong> või <strong>Meeskond</strong> ja vajuta seejärel <strong>Ühenda minu jaoks</strong> või <strong>Ühenda meeskonnale</strong> ja meeskonna nimi.",
+      "Jaotises <strong>Ühenda e-post</strong> sisesta aadress ja vajuta <strong>Jätka</strong>. Gmaili või Google Workspace’i aadress avab Google’i sisselogimise ning valik Google avab selle ilma aadressita. Muu aadressi puhul otsib Nessie üles selle turvalised seaded ja küsib sinu parooli.",
+      "Meeskonna kanali puhul avanevad aadressi seaded pärast seda jaotisega <strong>Jaga</strong> ja meeskonna nimi. Lõpeta seal, nagu kirjeldatud jaotises <share>Kanali jagamine oma meeskonnaga</share>."
     ],
     "after": [
       "E-posti puhul koostab agent vastused ja inimene vajutab alati Saada.",
-      "Valige e-posti ühendamise dialoogis Google, et avada Google’i sisselogimine aadressi sisestamata. Gmaili või tuvastatud Google Workspace’i aadressi puhul avab ka Jätka Google’i sisselogimise."
+      "Kui on meeskonna postkaste, mida saad lisada, näitab valik <strong>Meeskond</strong> neid jaotises <strong>Postkast</strong>. Vali üks ja vajuta <strong>Lisa postkast</strong>, või vajuta <strong>Lisa e-posti aadress</strong>, et ühendada uus.",
+      "Nii lisatud meeskonna postkast algab olekuga <strong>Ainult lugemine</strong>. Kui sellelt aadressilt ei vasta enam miski muu, täida <strong>Alusta saatmist Nessiest</strong> ja vajuta <strong>Aktiveeri saatmine</strong>. Jaotises <strong>Loeb sissetulevat e-posti kui</strong> vali keegi, kes jääb meeskonda; Nessie loeb postkasti selle inimese ligipääsuga.",
+      "Aadress, mille jagad meeskonnaga, võib vastuseid saata kohe."
     ]
   },
   "sms": {
     "title": "Lisa mobiilinumber",
     "text": [
       "Organisatsiooni omanik või administraator lisab numbri jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong> › <strong>Lisa number</strong>: vali ettevõte ja riik, saada riigi taotlus ja oota kinnitust, seejärel vali number ja maksa selle eest kuus. Vali meeskond, mis seda kasutab, ning jaotises <strong>Kuhu sissetulevad sõnumid peaksid minema?</strong> vali <strong>Klientide postkast</strong> või agent.",
-      "Sõnumid makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb leht seda."
+      "Igaüks, kes tohib numbrit kasutada, ühendab selle seejärel Klientides."
+    ],
+    "steps": [
+      "Jaotises <strong>Lisa kanal</strong> vajuta <strong>SMS</strong>i juures <strong>Ühenda</strong>.",
+      "Jaotises <strong>Kellele see on?</strong> vali <strong>Isiklik</strong>, kui number on sulle antud, või <strong>Meeskond</strong>, kui see on meeskonna number.",
+      "Vali see jaotises <strong>Number</strong> ja vajuta <strong>Ühenda minu jaoks</strong> või <strong>Ühenda meeskonnale</strong> ja meeskonna nimi."
+    ],
+    "after": [
+      "Loetletakse ainult numbrid, mida tohid kasutada. Kui neid pole, ütleb dialoog, et organisatsiooni omanik või administraator lisab telefoninumbreid jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong>.",
+      "Isiklik number avab loendi selle vestlustest, märgitud sõnadega <strong>Ainult sina</strong>.",
+      "Meeskonna numbri SMS-id makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb dialoog seda."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Ainult loeb",
         "meaning": "Agent loeb kanali vestlusi, selle sõnumeid väljuvas kastis ja selle väljasaatmisi. Ta ei vasta kunagi, ei koosta mustandeid ega valmista sõnumeid ette."
+      },
+      {
+        "term": "Ainult sina",
+        "meaning": "Isiklik kanal. Ainult kanali ühendanud inimene saab lugeda ja vastata."
+      },
+      {
+        "term": "Seadistuse lõpetamine",
+        "meaning": "Meta pole veel uut WhatsAppi numbrit kinnitanud. Vastused jäävad välja lülitatuks, kuni see juhtub. Vajuta <strong>Proovi uuesti</strong>, et uuesti kontrollida."
       }
     ]
   },
   "good": {
     "title": "Hea teada",
     "items": [
-      "WhatsApp ei ole veel Klientide kanalina saadaval.",
-      "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit.",
+      "Siin ühendatud WhatsAppi number on mõeldud vestlusteks. Seda ei pakuta Outreachi mallidele jaotises <strong>Esita kinnitamiseks</strong>.",
+      "Facebook, Instagram ja WhatsApp lubavad vastata 24 tunni jooksul pärast kliendi viimast sõnumit.",
       "Veebivestluse agent loeb ainult kaustu, mille valisid, olenemata sellest, mida ta mujal näha võib.",
       "Agent saadab ühele vestlusele kuni 8 automaatset vastust tunnis ja 30 päevas.",
-      "Postkastid, mille ühendad iseendana, vajutades jaotises <strong>Postkastid</strong> nuppu <strong>Ühenda postkast</strong>, on sinu isiklik post. Need ei ole meeskonna kanal. Kui loend on tühi, vali <strong>Ühenda oma esimene postkast</strong>."
+      "E-posti aadress, mille ühendad <strong>Isiklikuna</strong>, jääb sinu enda postiks ja on märgitud sõnadega <strong>Ainult sina</strong>. Meeskonna kanaliks saab see ainult siis, kui sa selle jagad."
+    ]
+  },
+  "audience": {
+    "title": "Isiklik või meeskond",
+    "text": [
+      "Kui lisad e-posti aadressi, mobiilinumbri või WhatsAppi numbri, küsib Nessie <strong>Kellele see on?</strong> Vali enne ühendamist."
+    ],
+    "items": [
+      "<strong>Isiklik</strong>, alguses valitud: ainult sina saad lugeda ja vastata. Kanal on märgitud sõnadega <strong>Ainult sina</strong>.",
+      "<strong>Meeskond</strong>: kõik sinu meeskonnas saavad lugeda ja vastata, olenemata sellest, kellele vestlus on määratud. Vestluse määramine näitab, kes seda käsitleb."
+    ],
+    "after": [
+      "Vajuta <strong>Ühenda minu jaoks</strong> või <strong>Ühenda meeskonnale</strong> ja meeskonna nimi. WhatsAppi puhul on nupp <strong>Ühenda</strong>.",
+      "Keegi teine ei saa avada sinu isiklikku kanalit: ei inimene, kellele vestlus on määratud, ega organisatsiooni omanik või administraator. Seda haldad ainult sina.",
+      "Meeskonna kanalit haldab inimene, kes selle ühendas, ning organisatsiooni omanikud ja administraatorid meeskonnas. Nad saavad selle uuesti ühendada või lahti ühendada ning valida selle agendid. Lahtiühendamine peatab uued sõnumid, ent see, mis meeskonnal juba on, jääb meeskonnale.",
+      "Veebivestlused, Facebook ja Instagram kuuluvad alati meeskonnale. Nende ning jaotisest <strong>Admin</strong> › <strong>E-posti aadressid</strong> lisatud meeskonna postkasti puhul vastavad need, kes on jaotises <strong>Kes saavad vastata</strong>.",
+      "Isikliku kanali võid hiljem meeskonnaga jagada. Meeskonna kanal ei saa muutuda isiklikuks. Vaata <share>Kanali jagamine oma meeskonnaga</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Ühenda WhatsApp",
+    "text": [
+      "Vasta klientidele, kes kirjutavad sinu WhatsApp Businessi numbrile. Logid sisse Metaga ja Nessie kontrollib numbrit enne, kui ükski sõnum saabub."
+    ],
+    "steps": [
+      "Jaotises <strong>Lisa kanal</strong> vajuta <strong>WhatsAppi</strong> juures <strong>Ühenda</strong>.",
+      "Jaotises <strong>Kellele see on?</strong> vali <strong>Isiklik</strong> või <strong>Meeskond</strong> ja vajuta <strong>Ühenda minu jaoks</strong> või <strong>Ühenda meeskonnale</strong> ja meeskonna nimi.",
+      "Vajuta <strong>Jätka Metaga</strong> ja järgi Metaga antud samme, et valida oma ettevõte ja number.",
+      "Tagasi Nessies kontrolli numbrit. See kuvatakse kujul <strong>Number lõpuga</strong> ja viimased neli numbrit, kõrval sinu valik <strong>Isiklik</strong> või <strong>Meeskond</strong>.",
+      "Kui Meta nõuab numbri registreerimist, küsib Nessie selle kuuekohalist <strong>WhatsAppi PIN-koodi</strong>. Kui numbril ei ole veel PIN-koodi, vali see nüüd. Lõpetamiseks vajuta nuppu uuesti."
+    ],
+    "after": [
+      "Kanal avaneb ja numbrile saadetud uued sõnumid jõuavad postkasti.",
+      "Kui PIN-kood ei klapi, ütleb Nessie seda ja pakub <strong>Ava WhatsApp Manager</strong>, kus saad selle lähtestada.",
+      "Kui Nessie ütleb <strong>Seadistuse lõpetamine</strong>, vajuta <strong>Proovi uuesti</strong>. Vastused jäävad välja lülitatuks, kuni Meta numbri kinnitab.",
+      "Metaga sisselogimine kehtib 15 minutit. Pärast seda logi uuesti Metaga sisse.",
+      "Võid vastata 24 tunni jooksul pärast kliendi viimast sõnumit, tekstiga kuni 4 096 märki. Pärast seda jääb mustand vastuste kasti, kuid <strong>Saada</strong> on välja lülitatud, kuni klient uuesti kirjutab.",
+      "Kliendi saadetud fotod, häälsõnumid, videod ja failid salvestatakse koos sõnumiga. Vastused on ainult tekst.",
+      "Nessie ei saada kunagi vastust kaks korda. Kui WhatsApp ei kinnita, et vastus jõudis kohale, näitab sõnum <strong>Kohaletoimetamist ei ole kinnitatud</strong>.",
+      "Agendid töötavad ainult WhatsAppi numbril, mis on ühendatud kui <strong>Meeskond</strong>."
+    ]
+  },
+  "share": {
+    "title": "Kanali jagamine oma meeskonnaga",
+    "text": [
+      "Isiklik e-posti aadress, mobiilinumber või WhatsAppi number võib saada meeskonna omaks. Jagamine toimib ainult ühes suunas: kanalit ei saa tagasi isiklikuks muuta."
+    ],
+    "steps": [
+      "Ava kanal. E-posti aadressi puhul ava selle menüü jaotises <strong>Postkast</strong> › <strong>Kontod</strong> ja vali <strong>Ava postkasti seaded</strong>, või ava see jaotisest <strong>Sinu seaded</strong> › <strong>Ühendatud kontod</strong>. Mobiili- või WhatsAppi numbri puhul ava see jaotises <strong>Postkast</strong> › <strong>Kontod</strong>.",
+      "Vajuta <strong>Jaga</strong> ja meeskonna nimi.",
+      "Loe, mida meeskond saab: varasemad ja tulevased sõnumid, nende failid ja kontaktid ning õigus vastata. Sinu varasemad privaatsed märkmed, mustandid ja kinnitused jäävad sinule.",
+      "Kinnitamiseks vajuta uuesti <strong>Jaga</strong> ja meeskonna nimi. <strong>Tühista</strong> jätab kanali isiklikuks."
+    ],
+    "after": [
+      "Gmaili puhul võib Nessie esmalt paluda sul vajutada <strong>Jätka Google’iga</strong>, et lubada kirjade lugemine ja saatmine. Meeskonna kanal töötab siis sinu Google’i ühenduse kaudu. Sinu sildid, vestlused agentidega, Drive ja Kalender jäävad privaatseks.",
+      "Mis tahes muu e-posti aadressi puhul sisesta <strong>Meeskonna ühenduse parool</strong> ja vajuta <strong>Saada kinnituskirjad</strong>. Nessie saadab ühe kirja aadressile ja ühe sellelt aadressilt. Kui mõlemad on saabunud, vajuta <strong>Kontrolli kohaletoimetamist</strong> ja seejärel <strong>Jaga</strong> ja meeskonna nimi.",
+      "Postkasti jagamine lülitab sellel sinu privaatsed sissetulevad toimingud välja.",
+      "Mobiilinumbri jagamine jagab selle SMS-id väliste saatjatega ja sinu assistendi vastuseid neile, sealhulgas kõiki pakutud vabu aegu. Sinu enda vestlused assistendiga jäävad privaatseks. Sellest hetkest maksab vastuste eest meeskond, seega on vaja ettemakstud krediite ja meeskonna agenti, kes numbrile vastab. Kui kumbagi pole, palub dialoog need seadistada jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong>.",
+      "Kui sinu meeskonnal on selle e-posti aadressi jaoks juba kanal, pakub dialoog selle asemel <strong>Ava meeskonna kanal</strong> ja sinu oma koopia jääb privaatseks.",
+      "Kui vastust veel saadetakse, oota, kuni selle olek uueneb, ja jaga siis."
     ]
   }
 }

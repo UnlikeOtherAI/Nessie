@@ -40,6 +40,7 @@ export type CommsEndpointSweepJobPayload = z.infer<typeof CommsEndpointSweepJobP
 export const CommsEndpointSyncJobPayloadSchema = z.object({
   endpointId: z.string().uuid(),
   reconcile: z.boolean().optional(),
+  history: z.literal(true).optional(),
   folder: z.string().min(1).max(500).optional(),
   uidFrom: z.number().int().positive().max(4_294_967_295).optional(),
   uidUntil: z.number().int().positive().max(4_294_967_296).optional(),

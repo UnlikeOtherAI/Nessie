@@ -2,14 +2,14 @@
   "purpose": {
     "title": "K čemu to slouží",
     "text": [
-      "Klienti jsou místem, kde žije každá konverzace se zákazníkem, ať přišla z jakéhokoli kanálu: e-mail, SMS, Facebook, Instagram nebo chat na vašem webu. Váš tým a vaši agenti pracují ve stejné schránce, takže člověk vidí, co agent řekl, může konverzaci převzít a vrátit ji zpět."
+      "Klienti jsou místem, kde žije každá konverzace se zákazníkem, ať přišla z jakéhokoli kanálu: e-mail, SMS, WhatsApp, Facebook, Instagram nebo chat na vašem webu. Váš tým a vaši agenti pracují ve stejné schránce, takže člověk vidí, co agent řekl, může konverzaci převzít a vrátit ji zpět."
     ]
   },
   "where": {
     "title": "Kde to najdete",
     "items": [
       "Stiskněte <strong>Klienti</strong> v hlavní navigaci. Otevře se na <strong>Přehledu</strong>.",
-      "Menu Klientů má <strong>Schránku</strong> s <strong>Všemi</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi pod <strong>Životním cyklem</strong>.",
+      "Menu Klientů má <strong>Doručené</strong> s <strong>Vše</strong>, <strong>Moje</strong> a <strong>Nepřiřazené</strong>, pak jeden řádek na kanál pod <strong>Účty</strong> a jeden na fázi v sekci <strong>Životní cyklus</strong>. Vaše osobní kanály jsou označené <strong>Jen vy</strong> a znaménko + vedle <strong>Doručené</strong> otevře <strong>Přidat kanál</strong>.",
       "<strong>Úkoly</strong> nahoře v menu vypisují navazující kroky, které má tým udělat.",
       "Nastavení pro celý tým je pod <strong>Admin</strong> › <strong>Klienti</strong>: <strong>Kanály</strong>, <strong>Uložené odpovědi</strong> a <strong>Jazyky a překlady</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Než začnete",
     "items": [
       "Když Klienty poprvé otevřete, nabídnou <strong>Vyzkoušet Klienty zdarma na měsíc</strong>. Dokud nezvolíte tarif, nic se neúčtuje.",
-      "Konverzace přicházejí, jakmile je kanál připojen. Správce to udělá jednou; viz <channels>Zákaznické kanály</channels>."
+      "Konverzace přicházejí, jakmile je kanál připojen. Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; viz <channels>Zákaznické kanály</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Moje",
-        "meaning": "Konverzace přiřazené vám."
+        "meaning": "Konverzace na vašich osobních kanálech a týmové konverzace přiřazené vám. V sekci <strong>K odeslání</strong> obsahuje <strong>Moje</strong> zprávy připravené na vašich osobních kanálech, pro vaše vlastní žádosti a v konverzacích přiřazených vám."
       },
       {
         "term": "Nepřiřazené",
@@ -187,17 +187,21 @@
       {
         "term": "Doručení nepotvrzeno",
         "meaning": "Kanál vaši odpověď převzal, ale nikdy neřekl, zda dorazila."
+      },
+      {
+        "term": "Jen vy",
+        "meaning": "Osobní kanál. Nikdo jiný nemůže číst ani odpovídat na jeho konverzace, takže se nikdy nepřiřazují: konverzace ukazuje <strong>Jen vy</strong> tam, kde týmová konverzace ukazuje, kdo ji vyřizuje."
       }
     ]
   },
   "good": {
     "title": "Dobré vědět",
     "items": [
-      "Kanály připojují správci; každý v týmu může odpovídat, přiřazovat a vyřešit konverzaci.",
+      "Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; Facebook a Instagram vyžadují vlastníka nebo správce organizace. U kanálu připojeného jako <strong>Týmový</strong> může odpovídat každý v týmu, bez ohledu na to, komu je konverzace přiřazena.",
       "Agent odešle jen omezený počet automatických odpovědí za hodinu a za den jedné konverzaci, pak se pozastaví a řekne to.",
-      "Facebook a Instagram dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka. Pole pro odpověď vám řekne, kdy toto okno skončilo.",
-      "V části Klienti otevřete Doručená pošta → Účty. Své osobní schránky najdete vedle týmových kanálů. Nastavení schránky otevřete z její nabídky.",
-      "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu nebo týmu umožnit čtení dosavadních i budoucích zpráv a příloh. Nový vlastník schránky Gmail se musí přihlásit. Odesílání z týmové schránky se povoluje zvlášť."
+      "Facebook, Instagram a WhatsApp dovolují odpovědět jen do 24 hodin od poslední zprávy zákazníka. Pole pro odpověď vám řekne, kdy toto okno skončilo.",
+      "V části Klienti otevřete <strong>Doručené</strong> › <strong>Účty</strong>. Své osobní kanály najdete vedle týmových kanálů, označené <strong>Jen vy</strong>. Pro správu otevřete nabídku osobní schránky a zvolte <strong>Otevřít nastavení schránky</strong>.",
+      "V nastavení schránky můžete povolit přístup konkrétnímu agentovi, převést vlastnictví na jinou osobu, nebo schránku sdílet s týmem; viz <share>Sdílení kanálu s týmem</share>. Nový vlastník schránky Gmail se musí přihlásit."
     ]
   }
 }

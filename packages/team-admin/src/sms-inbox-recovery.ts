@@ -21,7 +21,8 @@ export const sweepSmsInboxRecovery = async (prisma: PrismaClient, input: {
     WHERE r.kind = 'inbound' AND r.account_sid = ${input.accountSid}
       AND n.account_sid = r.account_sid AND a.ended_at IS NULL
       AND n.status IN ('setup', 'active', 'paused') AND e.status IN ('active', 'read_only')
-      AND r.personal_owner_sub IS NOT DISTINCT FROM a.personal_owner_sub
+      AND r.personal_owner_sub IS NOT DISTINCT FROM CASE WHEN a.messaging_shared_at IS NOT NULL
+        AND (r.fields->>'nessieOccurredAt')::timestamptz >= a.messaging_shared_at THEN NULL ELSE a.personal_owner_sub END
       AND (r.sender_admission_status IS DISTINCT FROM 'admitted' OR r.fields->>'nessieRecovered' = 'true')
       AND NOT EXISTS (SELECT 1 FROM comms_messages m JOIN comms_streams s ON s.id = m.stream_id
         WHERE s.endpoint_id = e.id AND m.provider_message_id = r.message_sid)

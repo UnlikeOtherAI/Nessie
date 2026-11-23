@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Kam tai skirta",
     "text": [
-      "Klientai yra vieta, kurioje gyvena kiekvienas pokalbis su klientu, nepriklausomai nuo kanalo, kuriuo jis atėjo: el. paštu, SMS, Facebook, Instagram ar svetainės pokalbių langelyje. Jūsų komanda ir agentai dirba toje pačioje gautųjų dėžutėje, todėl žmogus mato, ką pasakė agentas, gali perimti pokalbį ir jį grąžinti."
+      "Klientai yra vieta, kurioje gyvena kiekvienas pokalbis su klientu, nepriklausomai nuo kanalo, kuriuo jis atėjo: el. paštu, SMS, WhatsApp, Facebook, Instagram ar svetainės pokalbių langelyje. Jūsų komanda ir agentai dirba toje pačioje gautųjų dėžutėje, todėl žmogus mato, ką pasakė agentas, gali perimti pokalbį ir jį grąžinti."
     ]
   },
   "where": {
     "title": "Kur tai rasti",
     "items": [
       "Paspauskite <strong>Klientai</strong> pagrindinėje navigacijoje. Atsidaro <strong>Skydelis</strong>.",
-      "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>.",
+      "Klientų meniu yra <strong>Gautieji</strong> su <strong>Visi</strong>, <strong>Mano</strong> ir <strong>Nepriskirti</strong>, tada po vieną eilutę kiekvienam kanalui skiltyje <strong>Paskyros</strong> ir po vieną kiekvienam etapui skiltyje <strong>Gyvavimo ciklas</strong>. Jūsų asmeniniai kanalai pažymėti <strong>Tik jums</strong>, o šalia <strong>Gautieji</strong> esantis + atveria <strong>Pridėti kanalą</strong>.",
       "<strong>Užduotys</strong> meniu viršuje išvardija tolesnius veiksmus, kuriuos jūsų komanda turi atlikti.",
       "Visos komandos nustatymai yra <strong>Administravimas</strong> › <strong>Klientai</strong>: <strong>Kanalai</strong>, <strong>Išsaugoti atsakymai</strong> ir <strong>Kalbos ir vertimas</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Prieš pradedant",
     "items": [
       "Pirmą kartą atvėrus Klientus, siūloma <strong>Išbandyti Klientus nemokamai mėnesį</strong>. Nieko nemokate, kol nepasirenkate plano.",
-      "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai vieną kartą atlieka administratorius; žr. <channels>Klientų kanalai</channels>."
+      "Pokalbiai atkeliauja, kai prijungtas kanalas. Tai gali padaryti bet kas iš komandos, sau ar komandai; žr. <channels>Klientų kanalai</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Mano",
-        "meaning": "Pokalbiai, priskirti jums."
+        "meaning": "Jūsų asmeninių kanalų pokalbiai ir jums priskirti komandos pokalbiai. Skiltyje <strong>Išsiuntimo dėžutė</strong> <strong>Mano</strong> rodo žinutes, paruoštas jūsų asmeniniuose kanaluose, jūsų prašymams ir jums priskirtiems pokalbiams."
       },
       {
         "term": "Nepriskirti",
@@ -187,17 +187,21 @@
       {
         "term": "Pristatymas nepatvirtintas",
         "meaning": "Kanalas priėmė jūsų atsakymą, bet niekada nepasakė, ar jis pasiekė."
+      },
+      {
+        "term": "Tik jums",
+        "meaning": "Asmeninis kanalas. Niekas kitas negali skaityti ar atsakyti į jo pokalbius, todėl jie niekada nepriskiriami: vietoje to, kas tvarko komandos pokalbį, pokalbyje rodoma <strong>Tik jums</strong>."
       }
     ]
   },
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "Administratoriai prijungia kanalus; visi komandos nariai gali atsakyti, priskirti ir išspręsti.",
+      "Bet kas iš komandos gali prijungti kanalą, sau ar komandai; Facebook ir Instagram reikia organizacijos savininko ar administratoriaus. Kanale, prijungtame kaip <strong>Komanda</strong>, visi komandos nariai gali atsakyti, kam bebūtų priskirtas pokalbis.",
       "Agentas siunčia tik ribotą automatinių atsakymų kiekį per valandą ir per dieną vienam pokalbiui, tada sustoja ir apie tai praneša.",
-      "Facebook ir Instagram leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
-      "Skiltyje „Klientai“ atverkite gautuosius laiškus ir pasirinkite „Paskyros“. Jūsų asmeninės pašto dėžutės rodomos šalia komandos kanalų. Dėžutės nustatymus atverkite jos meniu.",
-      "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba leisti komandai skaityti esamus ir būsimus laiškus bei jų priedus. Naujasis „Gmail“ savininkas turi prisijungti. Siuntimas iš komandos pašto dėžutės įjungiamas atskirai."
+      "Facebook, Instagram ir WhatsApp leidžia atsakyti tik per 24 valandas nuo paskutinės kliento žinutės. Atsakymo langelis praneša, kai šis langas uždarytas.",
+      "Skiltyje <strong>Gautieji</strong> › <strong>Paskyros</strong> jūsų asmeniniai kanalai rodomi šalia komandos kanalų, pažymėti <strong>Tik jums</strong>. Atidarykite pašto dėžutės meniu ir pasirinkite <strong>Atidaryti pašto dėžutės nustatymus</strong>, kad ją tvarkytumėte.",
+      "Pašto dėžutės nustatymuose galite suteikti prieigą konkrečiam agentui, perduoti nuosavybę kitam asmeniui arba bendrinti pašto dėžutę su komanda; žr. <share>Kanalo bendrinimas su komanda</share>. Naujasis Gmail savininkas turi prisijungti."
     ]
   }
 }

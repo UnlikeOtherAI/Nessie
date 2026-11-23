@@ -1,5 +1,6 @@
 import { GMAIL_API_BASE, requestJson, type FetchLike } from '../http.js'
 import { getGmailAttachment } from './read.js'
+import { isTeamMailMessage } from './mail-surface.js'
 import { gmailMimeParts } from './mime-parts.js'
 import { GMAIL_MAX_ATTACHMENTS } from './part-limits.js'
 
@@ -15,13 +16,14 @@ type Part = {
 export const readGmailMailAttachment = async (
   fetch: FetchLike,
   accessToken: string,
-  input: { threadId: string; messageId: string; attachmentIndex: number; maxBytes: number },
+  input: { threadId: string; messageId: string; attachmentIndex: number; maxBytes: number; sharedHistory?: boolean },
 ): Promise<{ content: Buffer; filename: string; contentType: string } | null> => {
   const { body } = await requestJson(fetch, 'messages.get',
     `${GMAIL_API_BASE}/messages/${encodeURIComponent(input.messageId)}?format=full`,
     { headers: { authorization: `Bearer ${accessToken}` },
       maxResponseBytes: Math.ceil(input.maxBytes / 3) * 4 + 1024 * 1024 })
   const message = body as { id?: string; threadId?: string; payload?: Part }
+  if (input.sharedHistory && !isTeamMailMessage(message)) return null
   if (message.id !== input.messageId || message.threadId !== input.threadId) return null
   const files = [...gmailMimeParts(message.payload)].filter((part) => part.filename
     && (typeof part.body?.attachmentId === 'string' || typeof part.body?.data === 'string'))

@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [
-      "Kanal huwa indirizz li fih il-klijenti tiegħek jikitbu: bużżula tal-chat fuq il-websajt tiegħek, il-Facebook Page jew l-account tal-Instagram tiegħek, indirizz tal-email kondiviż jew numru tal-mobile. Ikkonnettjah darba u l-messaġġi tiegħu jaslu fl-inbox tal-Clients, fejn it-tim tiegħek u l-aġenti li tqiegħed fuq il-kanal iwieġbuhom."
+      "Kanal huwa indirizz li fih il-klijenti tiegħek jikitbu: bużżula tal-chat fuq il-websajt tiegħek, il-Facebook Page jew l-account tal-Instagram tiegħek, indirizz tal-email, numru tal-mobile jew numru tal-WhatsApp Business. Ikkonnettjah darba, għalik jew għat-tim tiegħek, u l-messaġġi tiegħu jaslu fl-inbox tal-Clients, fejn int, it-tim tiegħek u l-aġenti li tqiegħed fuq il-kanal iwieġbuhom."
     ]
   },
   "where": {
     "title": "Fejn issibu",
     "items": [
       "<strong>Amministrazzjoni</strong> › <strong>Clients</strong> › <strong>Kanali</strong> jelenka kull kanal, b’<strong>Żid kanal</strong> fuq nett.",
-      "Fil-menu tal-Clients, kull kanal għandu r-ringiela tiegħu taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>.",
+      "Fil-menu tal-Clients, kull kanal għandu r-ringiela tiegħu taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>, u l-kanali personali tiegħek huma mmarkati <strong>Tiegħi biss</strong>. Il-+ ħdejn <strong>Inbox</strong> jiftaħ ukoll <strong>Żid kanal</strong>.",
       "In-numri tal-mobile jinsabu taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong>, u l-indirizzi tal-email kondiviżi taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. Iftaħ l-indirizz tiegħek fil-lista tal-indirizzi tal-email biex timmaniġġja s-settings tiegħu. Is-sidien u l-amministraturi tal-organizzazzjoni biss jistgħu jimmaniġġjaw l-indirizzi tal-email tat-tim u n-numri tat-telefon."
     ]
   },
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Il-membri tat-tim jistgħu jżidu kanal tal-email għal indirizz li jikkontrollaw. Tipi oħra ta’ kanali jeħtieġu sid jew amministratur tal-organizzazzjoni.",
+      "Kulħadd fit-tim jista’ jżid chat fuq il-websajt, indirizz tal-email, numru tal-mobile jew numru tal-WhatsApp. Facebook u Instagram jeħtieġu sid jew amministratur tal-organizzazzjoni.",
       "Għall-Facebook u l-Instagram: Facebook Page li tmexxi bit-task tal-Messaging, u, għall-Instagram, account professjonali marbut ma’ dik il-Page.",
-      "Għall-email: indirizz tat-tim kondiviż konness taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>."
+      "Għall-email: indirizz li tista’ tidħol fih. Sidien u amministraturi tal-organizzazzjoni jistgħu jżidu wkoll kaxxa tal-posta tat-tim konnessa taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>.",
+      "Għal numru tal-mobile: numru li sid jew amministratur tal-organizzazzjoni żied taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>, għalik jew għat-tim tiegħek.",
+      "Għal WhatsApp: numru tal-WhatsApp Business li tista’ tivverifika meta tidħol bil-Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Wieġeb għal indirizz tal-email kondiviż",
+    "title": "Ikkonnetti indirizz tal-email",
     "steps": [
-      "Meta żżid kanal, agħżel Email u qabbad indirizz li tikkontrolla. Għal Gmail, uża password tal-app. Il-kanal il-ġdid jistgħu jaqrawh biss il-persuni li tagħtihom aċċess.",
-      "F’<strong>Żid kanal</strong>, agħfas <strong>Agħżel kaxxa tal-posta</strong> fuq <strong>Email</strong>, agħżel il-kaxxa tal-posta tat-tim u agħfas <strong>Żid kaxxa tal-posta</strong>. Kulħadd fit-tim imbagħad jista’ jaqra l-messaġġi kondiviżi tagħha.",
-      "Il-kanal jibda bħala <strong>Qari biss</strong>. Meta ħadd ieħor ma jwieġeb minn dak l-indirizz iktar, imla <strong>Ibda tibgħat minn Nessie</strong> u agħfas <strong>Attiva t-tibgħit</strong>.",
-      "Taħt <strong>Taqra l-posta li tasal bħala</strong>, agħżel xi ħadd li jibqa’ fit-tim; Nessie jaqra l-kaxxa bl-aċċess tiegħu."
+      "F’<strong>Żid kanal</strong>, agħfas <strong>Żid indirizz tal-email</strong> fuq <strong>Email</strong>.",
+      "Taħt <strong>Għal min huwa dan?</strong>, agħżel <strong>Personali</strong> jew <strong>Tat-tim</strong>, imbagħad agħfas <strong>Ikkonnetti għalija</strong> jew <strong>Ikkonnetti għal</strong> u l-isem tat-tim tiegħek.",
+      "F’<strong>Ikkonnetti email</strong>, idħol l-indirizz u agħfas <strong>Kompli</strong>. Indirizz ta’ Gmail jew Google Workspace jiftaħ id-dħul f’Google, u l-għażla ta’ Google tiftaħ id-dħul mingħajr indirizz. Għal kull indirizz ieħor, Nessie tfittex is-settings sigurtà tiegħu u titlob il-password tiegħek.",
+      "Għal kanal tat-tim, is-settings tal-indirizz imbagħad jinfetħu fuq <strong>Aqsam ma’</strong> u l-isem tat-tim tiegħek. Tlesta hemm, kif deskritt f’<share>Aqsam kanal mat-tim tiegħek</share>."
     ],
     "after": [
       "Fuq l-email, aġent iħejji t-tweġibiet u persuna dejjem tagħfas Ibgħat.",
-      "Fid-djalogu biex tqabbad l-email, agħżel Google biex tiftaħ id-dħul f’Google mingħajr ma ddaħħal indirizz. Għal Gmail jew indirizz Google Workspace rikonoxxut, Kompli jiftaħ ukoll id-dħul f’Google."
+      "Jekk hemm kaxxi tal-posta tat-tim li tista’ tiżid, l-għażla ta’ <strong>Tat-tim</strong> ttella’ listi tagħhom taħt <strong>Kaxxa tal-posta</strong>. Agħżel waħda u agħfas <strong>Żid kaxxa tal-posta</strong>, jew agħfas <strong>Żid indirizz tal-email</strong> biex tikkonnettja waħda ġdida.",
+      "Kaxxa tal-posta tat-tim miżjuda b’dan il-mod tibda bħala <strong>Qari biss</strong>. Meta ħadd ieħor ma jwieġeb minn dak l-indirizz iktar, imla <strong>Ibda tibgħat minn Nessie</strong> u agħfas <strong>Attiva t-tibgħit</strong>. Taħt <strong>Taqra l-posta li tasal bħala</strong>, agħżel xi ħadd li jibqa’ fit-tim; Nessie taqra l-kaxxa bl-aċċess tiegħu.",
+      "Indirizz li taqsam mat-tim jista’ jibgħat tweġibiet minnufih."
     ]
   },
   "sms": {
     "title": "Żid numru tal-mobile",
     "text": [
       "Sid tal-organizzazzjoni jew amministratur iżid numru taħt <strong>Amministrazzjoni</strong> › <strong>Numri tal-mobile</strong> › <strong>Żid numru</strong>: agħżel in-negozju u l-pajjiż, ibgħat l-applikazzjoni tal-pajjiż u stenna l-approvazzjoni, imbagħad agħżel numru u ħallsu kull xahar. Agħżel it-tim li jużah, u taħt <strong>Fejn għandhom imorru l-messaġġi li jidħlu?</strong> agħżel <strong>Inbox tal-Clients</strong> jew aġent.",
-      "It-testijiet jitħallsu mill-krediti minn qabel tat-tim. Is-server tiegħek irid ikollu l-messaġġi tat-test imwaqqfa; jekk ma jkollux, il-paġna tgħid hekk."
+      "Min jista’ juża numru jikkonnettjah imbagħad f’Clients."
+    ],
+    "steps": [
+      "F’<strong>Żid kanal</strong>, agħfas <strong>Ikkonnetti</strong> fuq <strong>SMS</strong>.",
+      "Taħt <strong>Għal min huwa dan?</strong>, agħżel <strong>Personali</strong> għal numru mogħti lilek, jew <strong>Tat-tim</strong> għal wieħed min-numri tat-tim.",
+      "Agħżel dan taħt <strong>Numru</strong> u agħfas <strong>Ikkonnetti għalija</strong> jew <strong>Ikkonnetti għal</strong> u l-isem tat-tim tiegħek."
+    ],
+    "after": [
+      "Jidhru biss in-numri li tista’ tuża. Meta ma jkun hemm ħadd, id-djalogu jgħid li sid jew amministratur tal-organizzazzjoni jżid numri tat-telefon taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>.",
+      "Numru personali jiftaħ il-lista tal-konverżazzjonijiet tiegħu, immarkata <strong>Tiegħi biss</strong>.",
+      "It-testijiet fuq numru tat-tim jitħallsu mill-krediti minn qabel tat-tim. Is-server tiegħek irid ikollu l-messaġġi tat-test imwaqqfa; jekk ma jkollux, id-djalogu jgħid hekk."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Qari biss",
         "meaning": "L-aġent jaqra l-konversazzjonijiet tal-kanal, il-messaġġi tiegħu fl-Outbox u l-outreach tiegħu. Qatt ma jwieġeb, jabbozza jew iħejji messaġġi."
+      },
+      {
+        "term": "Tiegħi biss",
+        "meaning": "Kanal personali. Biss il-persuna li kkonnettjaha tista’ taqra u tirrispondi."
+      },
+      {
+        "term": "Qed tlesti l-konfigurazzjoni",
+        "meaning": "Meta ma kkonfermatx għadha numru ġdid tal-WhatsApp. It-tweġibiet jibqgħu mitfija sakemm ikun hekk. Agħfas <strong>Erġa’ pprova</strong> biex tiċċekkja mill-ġdid."
       }
     ]
   },
   "good": {
     "title": "Affarijiet utli li jridu jkunu magħrufa",
     "items": [
-      "WhatsApp għadu mhux disponibbli bħala kanal tal-Clients.",
-      "Facebook u Instagram jippermettu tweġiba biss fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent.",
+      "In-numru tal-WhatsApp li tikkonnetta hawnhekk huwa għall-konverżazzjonijiet. Ma jingħatax għat-template tal-Outreach taħt <strong>Ibgħat għall-approvazzjoni</strong>.",
+      "Facebook, Instagram u WhatsApp jippermettu tweġiba fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent.",
       "Aġent tal-chat tal-websajt jaqra biss il-folders li għażilt, kwalunkwe ħaġa oħra jista’ jaraha f’postijiet oħra.",
       "Aġent jibgħat sa 8 tweġibiet awtomatiċi kull siegħa u 30 kuljum lil konversazzjoni waħda.",
-      "Kaxxi tal-posta li tikkonnetti bħalek innifsek, bi <strong>Ikkonnetti kaxxa tal-posta</strong> taħt <strong>Kaxxi tal-posta</strong>, huma l-posta tiegħek. Mhumiex kanal tat-tim. Jekk il-lista hija vojta, agħżel <strong>Ikkonnetti l-ewwel kaxxa tal-posta tiegħek</strong>."
+      "Indirizz tal-email li tikkonnettja bħala <strong>Personali</strong> jibqa’ l-posta tiegħek stess, immarkat <strong>Tiegħi biss</strong>. Isir kanal tat-tim biss jekk taqsmu."
+    ]
+  },
+  "audience": {
+    "title": "Personali jew tat-tim",
+    "text": [
+      "Meta tiżid indirizz tal-email, numru tal-mobile jew numru tal-WhatsApp, Nessie tistaqsi <strong>Għal min huwa dan?</strong> Agħżel qabel ma tikkonnettja."
+    ],
+    "items": [
+      "<strong>Personali</strong>, magħżul biex tibda: int biss tista’ taqra u tirrispondi. Il-kanal huwa mmarkat <strong>Tiegħi biss</strong>.",
+      "<strong>Tat-tim</strong>: kulħadd fit-tim tiegħek jista’ jaqra u jirrispondi, minkejja min hu assenjat il-konverżazzjoni. L-assenjazzjoni tal-konverżazzjoni turi min qed jittrattaha."
+    ],
+    "after": [
+      "Ikklikkja <strong>Ikkonnetti għalija</strong> jew <strong>Ikkonnetti għal</strong> u l-isem tat-tim tiegħek. Għal WhatsApp, il-buttuna hija <strong>Ikkonnetti</strong>.",
+      "Ħadd ieħor ma jistax jiftaħ il-kanal personali tiegħek: la l-persuna li tiegħu tkun assenjata l-konverżazzjoni, u lanqas sid jew amministratur tal-organizzazzjoni. Int biss timmaniġġjah.",
+      "Kanal tat-tim jiġi mmaniġġjat mill-persuna li tkun ikkonnettjaha u mis-sidien u l-amministraturi tal-organizzazzjoni fit-tim. Huma jistgħu jerġgħu jikkonnettjawh jew jiskonnettjawh u jagħżlu l-aġenti tiegħu. Id-diskonnessjoni twaqqaf messaġġi ġodda, u dak li t-tim diġà għandu jibqa’ mat-tim.",
+      "Chats fuq il-websajt, Facebook u Instagram huma dejjem tat-tim. Fuqhom, u fuq kaxxa tal-posta tat-tim miżjuda minn <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>, jirrispondu n-nies taħt <strong>Min jista’ jwieġeb</strong>.",
+      "Aktar tard tista’ taqsam kanal personali mat-tim. Kanal tat-tim ma jistax isir personali. Ara <share>Aqsam kanal mat-tim tiegħek</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Ikkonnetti WhatsApp",
+    "text": [
+      "Wieġeb lill-klijenti li jibagħtu messaġġi lin-numru tiegħek tal-WhatsApp Business. Tidħol bil-Meta, u Nessie tivverifika n-numru qabel ma jasal kwalunkwe messaġġ."
+    ],
+    "steps": [
+      "F’<strong>Żid kanal</strong>, agħfas <strong>Ikkonnetti</strong> fuq <strong>WhatsApp</strong>.",
+      "Taħt <strong>Għal min huwa dan?</strong>, agħżel <strong>Personali</strong> jew <strong>Tat-tim</strong> u agħfas <strong>Ikkonnetti għalija</strong> jew <strong>Ikkonnetti għal</strong> u l-isem tat-tim tiegħek.",
+      "Agħfas <strong>Kompli ma’ Meta</strong> u segwi l-passi ta’ Meta biex tagħżel in-negozju u n-numru tiegħek.",
+      "Lura f’Nessie, iċċekkja n-numru. Jidher bħala <strong>Numru li jispiċċa b’</strong> u l-aħħar erba’ ċifri tiegħu, b’għażlitek <strong>Personali</strong> jew <strong>Tat-tim</strong> ħdejh.",
+      "Jekk Meta titlob li n-numru jiġi rreġistrat, Nessie titlob il-<strong>WhatsApp PIN</strong> tiegħu ta’ sitt ċifri. Jekk in-numru għadu m’għandux PIN, agħżel wieħed issa. Agħfas il-buttuna mill-ġdid biex tlesti."
+    ],
+    "after": [
+      "Il-kanal jinfetaħ, u messaġġi ġodda lejn in-numru jaslu fl-Inbox.",
+      "Jekk il-PIN ma jaqbilx, Nessie tgħid hekk u toffri <strong>Iftaħ WhatsApp Manager</strong>, fejn tista’ tirrisettjah.",
+      "Jekk Nessie tgħid <strong>Qed tlesti l-konfigurazzjoni</strong>, agħfas <strong>Erġa’ pprova</strong>. It-tweġibiet jibqgħu mitfija sakemm Meta tikkonferma n-numru.",
+      "Id-dħul bil-Meta jdum 15-il minuta. Wara dan, idħol mill-ġdid bil-Meta.",
+      "Tista’ twieġeb fi żmien 24 siegħa mill-aħħar messaġġ tal-klijent, b’test ta’ sa 4,096 karattru. Wara dan, l-abbozz tiegħek jibqa’ fil-kaxxa tat-tweġiba, iżda <strong>Ibgħat</strong> jkun mitfi sakemm il-klijent jerġa’ jikteb.",
+      "Ritratti, messaġġi bil-vuċi, vidjows u fajls li jibagħtu l-klijenti jinżammu mal-messaġġ tagħhom. It-tweġibiet huma test biss.",
+      "Nessie qatt ma tibgħat tweġiba darbtejn. Jekk WhatsApp ma tikkonfermax li t-tweġiba waslet, il-messaġġ juri <strong>Kunsinna mhux ikkonfermata</strong>.",
+      "L-aġenti jaħdmu biss fuq numru tal-WhatsApp konness bħala <strong>Tat-tim</strong>."
+    ]
+  },
+  "share": {
+    "title": "Aqsam kanal mat-tim tiegħek",
+    "text": [
+      "Indirizz tal-email personali, numru tal-mobile jew numru tal-WhatsApp jista’ isir tat-tim. Il-kondiviżjoni taħdem f’direzzjoni waħda: il-kanal ma jistax jerġa’ jsir personali."
+    ],
+    "steps": [
+      "Iftaħ il-kanal. Għal indirizz tal-email, iftaħ il-menu tiegħu taħt <strong>Inbox</strong> › <strong>Kontijiet</strong> u agħżel <strong>Iftaħ settings tal-kaxxa tal-posta</strong>, jew iftaħ it-tali minn <strong>Is-settings tiegħek</strong> › <strong>Kontijiet konnessi</strong>. Għal numru tal-mobile jew tal-WhatsApp, iftaħ taħt <strong>Inbox</strong> › <strong>Kontijiet</strong>.",
+      "Agħfas <strong>Aqsam ma’</strong> u l-isem tat-tim tiegħek.",
+      "Aqra x’se jirċievi t-tim: messaġġi ta’ qabel u ta’ wara, il-fajls u l-kuntatti tagħhom, u d-dritt li jwieġbu. In-noti privati, l-abbozzi u l-approvazzjonijiet preċedenti tiegħek jibqgħu miegħek.",
+      "Agħfas <strong>Aqsam ma’</strong> u l-isem tat-tim mill-ġdid biex tikkonferma. <strong>Ikkanċella</strong> jibqa’ l-kanal personali."
+    ],
+    "after": [
+      "Għal Gmail, Nessie tista’ tistaqsik l-ewwel tagħfas <strong>Kompli ma’ Google</strong> biex tippermetti qari u tibgħat tal-posta. Il-kanal tat-tim imbagħad jaħdem permezz tal-konnessjoni tiegħek ma’ Google. It-tikketti tiegħek, il-konverżazzjonijiet tiegħek mal-aġenti, id-Drive u l-Calendar jibqgħu privati.",
+      "Għal kull indirizz tal-email ieħor, idħol il-<strong>Password għall-konnessjoni tat-tim</strong> u agħfas <strong>Ibgħat email ta’ verifika</strong>. Nessie tibgħat messaġġ wieħed lill-indirizz u wieħed minnu. Meta jaslu t-tnejn, agħfas <strong>Iċċekkja l-kunsinna</strong>, imbagħad <strong>Aqsam ma’</strong> u l-isem tat-tim tiegħek.",
+      "Il-kondiviżjoni ta’ kaxxa tal-posta tgħalaq l-azzjonijiet privati tiegħek tad-dħul fuqha.",
+      "Il-kondiviżjoni ta’ numru tal-mobile tqassam il-messaġġi SMS tiegħu ma’ min jibgħat mill-barra u t-tweġibiet tal-assistent tiegħek lilhom, inklużi kwalunkwe ħinijiet liberi li offra. Il-konverżazzjonijiet tiegħek mal-assistent jibqgħu privati. Minn dakinhar, it-tim iħallas it-tweġibiet, u għalhekk jeħtieġ krediti minn qabel u aġent tat-tim li jwieġeb in-numru. Jekk xi ħaġa minn dawn tkun nieqsa, id-djalogu jistaqsik tistabbilixxiha taħt <strong>Amministrazzjoni</strong> › <strong>Numri tat-telefon</strong>.",
+      "Jekk it-tim tiegħek diġà jkollu kanal għal dak l-indirizz tal-email, id-djalogu minflok joffri <strong>Iftaħ il-kanal tat-tim</strong>, u l-kopja tiegħek tibqa’ privata.",
+      "Jekk tweġiba għadha qed tintbagħat, stenna sakemm jiġi aġġornat l-istatus tagħha, imbagħad aqsam."
     ]
   }
 }

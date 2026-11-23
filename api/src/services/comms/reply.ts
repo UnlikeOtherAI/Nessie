@@ -14,7 +14,7 @@ import {
   recoverCommsReply,
   sendCommsMetaReply,
   sendCommsMailboxReply,
-  CommsMailboxReplyError,
+  CommsMailboxReplyError, sharedMailboxIsActive,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
   CommsWebReplyError,
   sendCommsWebReply,
@@ -34,6 +34,7 @@ import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
 type ReplyInput = z.infer<typeof CommsReplyInputSchema>
 type ReplyDeps = {
   uoaIdentityDirectory?: UoaIdentityDirectory
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   assuranceResolver?: UoaAssuranceResolver
   prisma: PrismaClient
   encryptionSecret: ConnectedMailDeps['encryptionSecret']
@@ -120,6 +121,7 @@ const sendMetaReply = async (
   }
   try {
     return await sendCommsMetaReply(prisma, {
+      sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.assuranceResolver },
       organizationId: actor.tenant.organizationId,
       conversationId,
       streamId: input.streamId,
@@ -284,7 +286,7 @@ export const sendHumanCommsReply = async (
   const endpoint = link?.stream.endpoint
   // An SMS goes out as words: MMS sending needs a public link to the file, which Nessie does not mint.
   // A website visitor's widget shows words only.
-  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web') && input.attachmentIds.length > 0) {
+  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web' || endpoint?.provider === 'whatsapp') && input.attachmentIds.length > 0) {
     throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'This channel sends words only')
   }
   if (link && endpoint?.provider === 'web') {
@@ -292,7 +294,7 @@ export const sendHumanCommsReply = async (
     return rememberTranslationSource(prisma, conversationId, input, result)
   }
   const files = await loadFiles(deps, actor, input)
-  if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
+  if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram' || endpoint.provider === 'whatsapp')) {
     const result = await sendMetaReply(
       deps,
       actor,
@@ -326,13 +328,14 @@ export const sendHumanCommsReply = async (
   }
   if (!link || !endpoint || endpoint.provider !== 'email'
     || endpoint.status !== 'active'
-    || endpoint.mailboxConnection?.status !== 'active'
-    || !endpoint.mailboxConnectionId || endpoint.grants.length === 0) {
+    || !sharedMailboxIsActive(endpoint)
+    || (!endpoint.mailboxConnectionId && !endpoint.gmailConnectionId) || (endpoint.audience !== 'team' && endpoint.grants.length === 0)) {
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {
     await prepareActorEmailMedia(deps, actor, input.body, person)
     const result = await sendCommsMailboxReply(prisma, {
+      sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.assuranceResolver },
       ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,

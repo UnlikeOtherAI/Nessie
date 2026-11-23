@@ -1,3 +1,4 @@
+import { humanMayDispatchReply } from './comms-human-reply.js'
 import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { createHash } from 'node:crypto'
@@ -31,10 +32,7 @@ const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsRep
   authority?: (tx: Prisma.TransactionClient) => Promise<boolean>,
 ): Promise<boolean> => {
   if (input.author.kind === 'person') {
-    const grant = await tx.commsEndpointGrant.findUnique({
-      where: { endpointId_userId: { endpointId, userId: input.author.userId } }, select: { role: true },
-    })
-    return conversation.assignedUserId === input.author.userId && grant !== null
+    return humanMayDispatchReply(tx, endpointId, input.author.userId, conversation.assignedUserId)
   }
   if (conversation.assignedUserId || conversation.automationPausedAt) return false
   return authority ? authority(tx) : false

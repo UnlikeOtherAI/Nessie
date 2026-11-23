@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [
-      "Kanāls ir adrese, uz kuru raksta jūsu klienti: tērzēšanas burbulis jūsu tīmekļa vietnē, jūsu Facebook lapa vai Instagram konts, koplietota e-pasta adrese vai mobilais numurs. Savienojiet to vienreiz, un tā ziņas nonāk Klientu iesūtnē, kur jūsu komanda un aģenti, ko pievienojat kanālam, tās atbild."
+      "Kanāls ir adrese, uz kuru raksta jūsu klienti: tērzēšanas burbulis jūsu tīmekļa vietnē, jūsu Facebook lapa vai Instagram konts, e-pasta adrese, mobilais numurs vai WhatsApp Business numurs. Savienojiet to vienreiz, sev vai savai komandai, un tā ziņas nonāk Klientu iesūtnē, kur jūsu komanda un aģenti, ko pievienojat kanālam, tās atbild."
     ]
   },
   "where": {
     "title": "Kur to atrast",
     "items": [
       "<strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanāli</strong> uzskaita katru kanālu ar <strong>Pievienot kanālu</strong> augšā.",
-      "Klientu izvēlnē katram kanālam ir sava rinda zem <strong>Iesūtne</strong> › <strong>Konti</strong>.",
+      "Klientu izvēlnē katram kanālam ir sava rinda zem <strong>Iesūtne</strong> › <strong>Konti</strong>, un jūsu personīgie kanāli ir atzīmēti ar <strong>Tikai jums</strong>. + blakus <strong>Iesūtne</strong> atver arī <strong>Pievienot kanālu</strong>.",
       "Mobilie numuri atrodas zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong>, bet koplietotās e-pasta adreses — zem <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Lai pārvaldītu iestatījumus, e-pasta adrešu sarakstā atveriet savu adresi. Komandas e-pasta adreses un tālruņa numurus var pārvaldīt tikai organizācijas īpašnieki un administratori."
     ]
   },
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Komandas dalībnieki var pievienot e-pasta kanālu adresei, kuru viņi pārvalda. Citu veidu kanāliem nepieciešams organizācijas īpašnieks vai administrators.",
+      "Ikviens komandā var pievienot tērzēšanu tīmekļa vietnē, e-pasta adresi, mobilo numuru vai WhatsApp numuru. Facebook un Instagram nepieciešams organizācijas īpašnieks vai administrators.",
       "Facebook un Instagram gadījumā: Facebook lapa, ko pārvaldāt ar uzdevumu Messaging, un Instagram gadījumā profesionāls konts, kas saistīts ar šo lapu.",
-      "E-pasta gadījumā: koplietota komandas adrese, kas savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>."
+      "E-pastam: adrese, ko varat pierakstīt. Organizācijas īpašnieki un administratori var pievienot arī komandas pastkasti, kas savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>.",
+      "Mobilajam numuram: numurs, ko organizācijas īpašnieks vai administrators pievienojis sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>, jums vai jūsu komandai.",
+      "WhatsApp: WhatsApp Business numurs, ko varat apstiprināt, pierakstoties ar Meta."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Atbildiet uz koplietotu e-pasta adresi",
+    "title": "Savienojiet e-pasta adresi",
     "steps": [
-      "Pievienojot kanālu, izvēlieties e-pastu un pievienojiet adresi, kuru pārvaldāt. Gmail izmantojiet lietotnes paroli. Jauno kanālu var lasīt tikai personas, kurām piešķirat piekļuvi.",
-      "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Izvēlēties pastkasti</strong> pie <strong>E-pasts</strong>, izvēlieties komandas pastkasti un nospiediet <strong>Pievienot pastkasti</strong>. Tad visi komandā var lasīt tās koplietotās ziņas.",
-      "Kanāls sākas kā <strong>Tikai lasīt</strong>. Kad neviens cits no šīs adreses vairs neatbild, aizpildiet <strong>Sākt sūtīt no Nessie</strong> un nospiediet <strong>Aktivizēt sūtīšanu</strong>.",
-      "Sadaļā <strong>Ienākošo pastu lasa kā</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi."
+      "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Pievienot e-pasta adresi</strong> pie <strong>E-pasts</strong>.",
+      "Sadaļā <strong>Kam tas paredzēts?</strong> izvēlieties <strong>Personīgs</strong> vai <strong>Komanda</strong>, pēc tam nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu.",
+      "Logā <strong>Savienot e-pastu</strong> ievadiet adresi un nospiediet <strong>Turpināt</strong>. Gmail vai Google Workspace adrese atver Google pierakstīšanos, un, izvēloties Google, tā tiek atvērta bez adreses. Jebkurai citai adresei Nessie meklē tās drošos iestatījumus un prasa jūsu paroli.",
+      "Komandas kanāla gadījumā šīs adreses iestatījumi tad atveras sadaļā <strong>Kopīgot ar</strong> un komandas nosaukums. Pabeidziet tur, kā aprakstīts sadaļā <share>Kanāla kopīgošana ar komandu</share>."
     ],
     "after": [
       "E-pastā aģents sagatavo atbildes, un persona vienmēr nospiež Sūtīt.",
-      "E-pasta pievienošanas dialogā izvēlieties Google, lai atvērtu Google pierakstīšanos, neievadot adresi. Gmail vai atpazītas Google Workspace adreses gadījumā arī Turpināt atver Google pierakstīšanos."
+      "Ja ir komandas pastkastes, ko varat pievienot, izvēloties <strong>Komanda</strong>, tās tiek uzskaitītas sadaļā <strong>Pastkaste</strong>. Izvēlieties vienu un nospiediet <strong>Pievienot pastkasti</strong> vai nospiediet <strong>Pievienot e-pasta adresi</strong>, lai savienotu jaunu.",
+      "Tā pievienota komandas pastkaste sākas kā <strong>Tikai lasīt</strong>. Kad neviens cits no šīs adreses vairs neatbild, aizpildiet <strong>Sākt sūtīt no Nessie</strong> un nospiediet <strong>Aktivizēt sūtīšanu</strong>. Sadaļā <strong>Ienākošo pastu lasa kā</strong> izvēlieties kādu, kas paliek komandā; Nessie lasa pastkasti ar viņa piekļuvi.",
+      "Adrese, ko kopīgojat ar komandu, var sūtīt atbildes uzreiz."
     ]
   },
   "sms": {
     "title": "Pievienojiet mobilo numuru",
     "text": [
       "Organizācijas īpašnieks vai administrators pievieno numuru zem <strong>Admin</strong> › <strong>Tālruņa numuri</strong> › <strong>Pievienot numuru</strong>: izvēlas uzņēmumu un valsti, nosūta valsts pieteikumu un gaida apstiprinājumu, pēc tam izvēlas numuru un maksā par to katru mēnesi. Izvēlieties komandu, kas to lieto, un zem <strong>Kur jāiet ienākošajām īsziņām?</strong> izvēlieties <strong>Klientu iesūtne</strong> vai aģentu.",
-      "Īsziņas tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja tā nav, lapa to saka."
+      "Ikviens, kam atļauts izmantot numuru, to pēc tam savieno sadaļā Klienti."
+    ],
+    "steps": [
+      "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Savienot</strong> pie <strong>SMS</strong>.",
+      "Sadaļā <strong>Kam tas paredzēts?</strong> izvēlieties <strong>Personīgs</strong> numuram, kas piešķirts jums, vai <strong>Komanda</strong> vienam no komandas numuriem.",
+      "Izvēlieties to sadaļā <strong>Numurs</strong> un nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu."
+    ],
+    "after": [
+      "Tiek rādīti tikai numuri, ko drīkstat izmantot. Ja tādu nav, dialogā teikts, ka organizācijas īpašnieks vai administrators pievieno tālruņu numurus sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
+      "Personīgs numurs atver tā sarunu sarakstu, atzīmētu ar <strong>Tikai jums</strong>.",
+      "Komandas numura SMS tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja nav, dialogs to saka."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Tikai lasa",
         "meaning": "Aģents lasa kanāla sarunas, tā ziņas Izejošajās ziņās un tā izsūtīšanas. Tas nekad neatbild, negatavo melnrakstus un nesagatavo ziņas."
+      },
+      {
+        "term": "Tikai jums",
+        "meaning": "Personīgs kanāls. Lasīt un atbildēt var tikai persona, kas to savienoja."
+      },
+      {
+        "term": "Pabeidz iestatīšanu",
+        "meaning": "Meta vēl nav apstiprinājis jauno WhatsApp numuru. Līdz tam atbildes ir izslēgtas. Nospiediet <strong>Mēģināt vēlreiz</strong>, lai pārbaudītu vēlreiz."
       }
     ]
   },
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "WhatsApp vēl nav pieejams kā Klientu kanāls.",
-      "Facebook un Instagram ļauj atbildēt 24 stundu laikā pēc klienta pēdējās ziņas.",
+      "Šeit savienotais WhatsApp numurs ir paredzēts sarunām. Tas netiek piedāvāts Outreach veidnēm sadaļā <strong>Iesniegt apstiprināšanai</strong>.",
+      "Facebook, Instagram un WhatsApp ļauj atbildēt 24 stundu laikā pēc klienta pēdējās ziņas.",
       "Tīmekļa vietnes tērzēšanas aģents lasa tikai mapes, ko izvēlējāties, lai gan citur tas varētu redzēt vairāk.",
       "Aģents nosūta ne vairāk kā 8 automātiskas atbildes stundā un 30 dienā vienai sarunai.",
-      "Pastkastes, ko pievienojat kā sevi, ar <strong>Savienot pastkasti</strong> sadaļā <strong>Pastkastes</strong>, ir jūsu pašu pasts. Tās nav komandas kanāls. Ja saraksts ir tukšs, izvēlieties <strong>Savienot pirmo pastkasti</strong>."
+      "E-pasta adrese, ko savienojat kā <strong>Personīgs</strong>, paliek jūsu pašu pasts, atzīmēts ar <strong>Tikai jums</strong>. Tā kļūst par komandas kanālu tikai tad, ja to kopīgojat."
+    ]
+  },
+  "audience": {
+    "title": "Personīgs vai komandas",
+    "text": [
+      "Pievienojot e-pasta adresi, mobilo numuru vai WhatsApp numuru, Nessie jautā <strong>Kam tas paredzēts?</strong> Izvēlieties, pirms savienojat."
+    ],
+    "items": [
+      "<strong>Personīgs</strong>, sākumā atlasīts: tikai jūs varat lasīt un atbildēt. Kanāls ir atzīmēts ar <strong>Tikai jums</strong>.",
+      "<strong>Komanda</strong>: visi jūsu komandas dalībnieki var lasīt un atbildēt neatkarīgi no tā, kam sarunu piešķirts. Piešķirot sarunu, redzams, kas to apstrādā."
+    ],
+    "after": [
+      "Nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu. WhatsApp pogas nosaukums ir <strong>Savienot</strong>.",
+      "Neviens cits nevar atvērt jūsu personīgo kanālu: ne persona, kurai sarunu piešķirts, ne organizācijas īpašnieks vai administrators. To pārvaldāt tikai jūs.",
+      "Komandas kanālu pārvalda persona, kas to savienoja, un organizācijas īpašnieki un administratori komandā. Viņi var to atkal savienot vai atvienot un izvēlēties aģentus. Atvienojot, jaunas ziņas vairs nenonāk, bet tas, ko komanda jau ir, paliek komandai.",
+      "Tērzēšana tīmekļa vietnē, Facebook un Instagram vienmēr pieder komandai. Tajos, kā arī komandas pastkastē, kas pievienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>, atbild cilvēki, kas atrodas sadaļā <strong>Kas var atbildēt</strong>.",
+      "Personīgo kanālu vēlāk var kopīgot ar komandu. Komandas kanālu nevar padarīt personīgu. Skatiet <share>Kanāla kopīgošana ar komandu</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Savienot WhatsApp",
+    "text": [
+      "Atbildiet klientiem, kas raksta uz jūsu WhatsApp Business numuru. Pierakstāties ar Meta, un Nessie pārbauda numuru, pirms jebkura ziņojuma nonāk."
+    ],
+    "steps": [
+      "Sadaļā <strong>Pievienot kanālu</strong> nospiediet <strong>Savienot</strong> pie <strong>WhatsApp</strong>.",
+      "Sadaļā <strong>Kam tas paredzēts?</strong> izvēlieties <strong>Personīgs</strong> vai <strong>Komanda</strong> un nospiediet <strong>Savienot man</strong> vai <strong>Savienot</strong> un komandas nosaukumu.",
+      "Nospiediet <strong>Turpināt ar Meta</strong> un sekojiet Meta soļiem, lai izvēlētos savu uzņēmumu un numuru.",
+      "Atgriezušies Nessie, pārbaudiet numuru. Tas tiek rādīts kā <strong>Numurs beidzas ar</strong> un tā pēdējie četri cipari, blakus redzama jūsu izvēle <strong>Personīgs</strong> vai <strong>Komanda</strong>.",
+      "Ja Meta prasa numura reģistrāciju, Nessie prasa sešciparu <strong>WhatsApp PIN</strong>. Ja numuram vēl nav PIN, izvēlieties to tagad. Lai pabeigtu, nospiediet pogu vēlreiz."
+    ],
+    "after": [
+      "Kanāls atveras, un jaunās ziņas uz šo numuru nonāk iesūtnē.",
+      "Ja PIN nesakrīt, Nessie to saka un piedāvā <strong>Atvērt WhatsApp Manager</strong>, kur to var atiestatīt.",
+      "Ja Nessie rāda <strong>Pabeidz iestatīšanu</strong>, nospiediet <strong>Mēģināt vēlreiz</strong>. Atbildes paliek izslēgtas, līdz Meta apstiprina numuru.",
+      "Meta pierakstīšanās ir derīga 15 minūtes. Pēc tam pierakstieties Meta vēlreiz.",
+      "Varat atbildēt 24 stundu laikā pēc klienta pēdējās ziņas, tekstā līdz 4 096 rakstzīmēm. Pēc tam jūsu melnraksts paliek atbildes laukā, bet <strong>Sūtīt</strong> ir izslēgts, līdz klients atkal raksta.",
+      "Klientu nosūtītās fotogrāfijas, balss ziņas, videoklipi un faili tiek glabāti kopā ar to ziņu. Atbildes ir tikai teksta.",
+      "Nessie nekad nenosūta atbildi divreiz. Ja WhatsApp neapstiprina, ka atbilde ir saņemta, ziņai tiek rādīts <strong>Piegāde nav apstiprināta</strong>.",
+      "Aģenti darbojas tikai ar WhatsApp numuru, kas savienots kā <strong>Komanda</strong>."
+    ]
+  },
+  "share": {
+    "title": "Kanāla kopīgošana ar komandu",
+    "text": [
+      "Personīgo e-pasta adresi, mobilo numuru vai WhatsApp numuru var padarīt par komandas. Kopīgošana darbojas vienā virzienā: kanālu vairs nevar padarīt personīgu."
+    ],
+    "steps": [
+      "Atveriet kanālu. E-pasta adresei atveriet tās izvēlni sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong> un izvēlieties <strong>Atvērt pastkastes iestatījumus</strong>, vai atveriet to no <strong>Jūsu iestatījumi</strong> › <strong>Savienotie konti</strong>. Mobilajam vai WhatsApp numuram atveriet to sadaļā <strong>Iesūtne</strong> › <strong>Konti</strong>.",
+      "Nospiediet <strong>Kopīgot ar</strong> un komandas nosaukumu.",
+      "Izlasiet, ko komanda saņems: iepriekšējās un turpmākās ziņas, to failus un kontaktus, kā arī tiesības atbildēt. Jūsu iepriekšējās privātās piezīmes, melnraksti un apstiprinājumi paliek pie jums.",
+      "Vēlreiz nospiediet <strong>Kopīgot ar</strong> un komandas nosaukumu, lai apstiprinātu. <strong>Atcelt</strong> atstāj kanālu personīgu."
+    ],
+    "after": [
+      "Gmail gadījumā Nessie var vispirms lūgt nospiest <strong>Turpināt ar Google</strong>, lai atļautu lasīt un sūtīt pastu. Komandas kanāls tad darbojas caur jūsu Google savienojumu. Jūsu etiķetes, sarunas ar aģentiem, Drive un Calendar paliek privāti.",
+      "Jebkurai citai e-pasta adresei ievadiet <strong>Komandas savienojuma parole</strong> un nospiediet <strong>Sūtīt apstiprinājuma e-pastus</strong>. Nessie nosūta vienu ziņu uz adresi un vienu no tās. Kad abas ir ieradušās, nospiediet <strong>Pārbaudīt piegādi</strong>, tad <strong>Kopīgot ar</strong> un komandas nosaukumu.",
+      "Pastkastes kopīgošana izslēdz jūsu personiskās ienākošās darbības ar to.",
+      "Mobilā numura kopīgošana dala tā SMS ar ārējiem sūtītājiem un jūsu asistenta atbildēm uz tiem, tostarp visus piedāvātos brīvos laikus. Jūsu sarunas ar asistentu paliek privātas. No tā brīža komanda maksā par atbildēm, tāpēc nepieciešami priekšapmaksātie kredīti un komandas aģents, kas atbild uz šo numuru. Ja kaut kas trūkst, dialogs prasa to iestatīt sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
+      "Ja jūsu komandai šai e-pasta adresei jau ir kanāls, dialogs tā vietā piedāvā <strong>Atvērt komandas kanālu</strong>, un jūsu kopija paliek privāta.",
+      "Ja atbilde vēl tiek nosūtīta, pagaidiet, līdz tiek atjaunināts tās statuss, un tad kopīgojiet."
     ]
   }
 }

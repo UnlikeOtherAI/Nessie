@@ -1,4 +1,52 @@
 {
+  "phoneShare": {
+    "sms": "Všichni v týmu {{team}} budou moci číst nové SMS na čísle {{number}} a odpovídat na ně. Uvidí také starší SMS s ověřenými externími odesílateli a odpovědi asistenta včetně uvedených volných termínů. Odpovědi hradí tým.",
+    "funding": "V části Správa › Telefonní čísla nastavte předplacené kredity a povolte týmu hradit odpovědi agenta. Pak to zkuste znovu.",
+    "action": "Sdílet s týmem {{team}}",
+    "consequence": "Všichni v týmu {{team}} budou moci číst dosavadní i budoucí zprávy WhatsApp na čísle {{number}}, vidět kontakty a soubory a odpovídat. Sdílená historie týmu zůstane.",
+    "private": "Vaše dřívější soukromé poznámky, koncepty a žádosti o schválení zůstanou jen vám.",
+    "sending": "Čeká se na potvrzení odeslané odpovědi. Zkuste to znovu po aktualizaci jejího stavu.",
+    "oneWay": "Potom ho už nemůžete vrátit na osobní."
+  },
+  "smsChannel": {
+    "choose": "Vyberte číslo",
+    "unavailable": "Toto číslo není dostupné.",
+    "privateHistory": "Zprávy, které napíšete v těchto konverzacích, zůstanou v Nessie.",
+    "empty": "Zatím žádné SMS.",
+    "more": "Zobrazit starší konverzace"
+  },
+  "whatsappSetup": {
+    "description": "Přijímejte zprávy a odpovídejte do 24 hodin.",
+    "meta": "Pokračovat přes Meta",
+    "checking": "Ověřujeme vaše číslo pro WhatsApp…",
+    "number": "Číslo končící na {{digits}}",
+    "pin": "PIN pro WhatsApp",
+    "pinHelp": "Zadejte šestimístný PIN čísla. Pokud ho číslo ještě nemá, zvolte si ho nyní.",
+    "pinMismatch": "PIN neodpovídá tomuto číslu. Můžete ho obnovit ve Správci WhatsAppu.",
+    "pinRequired": "Zadejte šestimístný PIN pro registraci čísla.",
+    "manager": "Otevřít Správce WhatsAppu",
+    "limited": "Příliš mnoho pokusů. Zkuste to později.",
+    "finishing": "Dokončujeme nastavení. Zkuste to znovu pro ověření čísla a dokončení připojení.",
+    "expired": "Platnost přihlášení vypršela. Přihlaste se znovu přes Meta.",
+    "duplicate": "Toto číslo už je připojené k Nessie.",
+    "member": "Číslo může připojit pouze stávající člen týmu.",
+    "unavailable": "Číslo se nepodařilo ověřit. Přihlaste se znovu přes Meta.",
+    "retry": "Zkusit znovu"
+  },
+  "audience": {
+    "question": "Pro koho je to?",
+    "personal": "Osobní",
+    "team": "Týmový",
+    "personalHint": "Zprávy můžete číst a odpovídat na ně jen vy.",
+    "teamHint": "Zprávy mohou číst a odpovídat na ně všichni v týmu {{team}}.",
+    "back": "Zpět",
+    "connectPersonal": "Připojit pro mě",
+    "connectTeam": "Připojit pro tým {{team}}",
+    "onlyYou": "Jen vy",
+    "sharedWithTeam": "Sdíleno s týmem {{team}}",
+    "shareTitle": "Sdílet {{address}} s týmem {{team}}?",
+    "cancel": "Zrušit"
+  },
   "navigation": {
     "businesses": "Firmy",
     "locations": "Místa",
@@ -101,7 +149,7 @@
       "metaOpening": "Otevírá se Facebook…",
       "metaFailed": "Facebook se nepodařilo kontaktovat. Zkuste to za chvíli znovu.",
       "mailbox": "E-mail",
-      "mailboxDescription": "E-maily do schránky, kterou váš tým sdílí.",
+      "mailboxDescription": "E-maily na vaši vlastní adresu nebo na adresu, kterou sdílí váš tým.",
       "mailboxUnavailable": "Váš tým zatím nemá žádnou sdílenou e-mailovou adresu.",
       "mailboxLabel": "Schránka",
       "mailboxOption": "{{label}} · {{address}}",
@@ -113,16 +161,18 @@
       "mailboxChoose": "Vybrat schránku",
       "mailboxConnect": "Přidat e-mailovou adresu",
       "sms": "SMS",
-      "smsDescription": "SMS na mobilní číslo, ze kterého váš tým odesílá.",
+      "smsDescription": "SMS na vaše vlastní mobilní číslo nebo na číslo, ze kterého odesílá váš tým.",
       "smsAction": "Telefonní čísla",
       "web": "Webový chat",
       "webDescription": "Chatová bublina na vašem vlastním webu. Návštěvníci vám sem píší; vy odpovídáte ze Schránky, nebo to necháte na agentovi.",
       "webAction": "Přidat webový chat",
-      "webAdminOnly": "Kanály přidává administrátor."
+      "webAdminOnly": "Kanály přidává administrátor.",
+      "metaAdminOnly": "Facebook a Instagram připojuje vlastník nebo administrátor organizace."
     },
     "channelState": {
       "connected": "Připojeno",
       "read_only": "Pouze pro čtení",
+      "finishing_setup": "Dokončuje se nastavení",
       "needs_reconnecting": "Je třeba znovu připojit",
       "disconnected": "Odpojeno"
     },
@@ -130,6 +180,15 @@
       "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto účtu. Nové zprávy nepřicházejí.",
       "askAdministrator": "Požádejte administrátora, aby ho znovu připojil.",
       "reconnect": "Znovu připojit"
+    },
+    "whatsapp": {
+      "finishing": "Nastavení není dokončené. Odpovědi a agenti zůstanou vypnutí, dokud WhatsApp toto číslo nepotvrdí.",
+      "finishSetup": "Dokončit nastavení",
+      "needsReconnecting": "WhatsApp přestal přijímat přístup Nessie k tomuto číslu. Odpovědi jsou pozastavené, dokud ho znovu nepřipojíte."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie nemůže tuto poštu číst ani odesílat, dokud její vlastník znovu nepřipojí účet Google, ze kterého ji sdílel.",
+      "askOwner": "Požádejte toho, kdo ji sdílel, aby ji znovu připojil."
     },
     "metaHealth": {
       "title": "Příchozí zprávy",

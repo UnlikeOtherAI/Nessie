@@ -19,7 +19,8 @@ import {
  * nothing at all means no agent has prepared one yet.
  */
 export const OutboxQueue = ({
-  criteria, firstTime, items, loading = false, nextPage, now, onClearRequest, onListRetry, requests, resize,
+  criteria, firstTime, items, loading = false, nextPage, now, onClearRequest, onToggleMine, onListRetry, requests,
+    resize,
   selectedId, stageLabel, truncated = false,
 }: {
   criteria: OutboxCriteria
@@ -27,6 +28,7 @@ export const OutboxQueue = ({
   firstTime: boolean
   loading?: boolean
   /** Widens the list back to every request. */
+  onToggleMine?: (() => void) | undefined
   onClearRequest: () => void
   items: readonly OutboxItem[]
   now: number
@@ -60,24 +62,33 @@ export const OutboxQueue = ({
           <option value="">{t('sales.all')}</option>
           {OUTBOX_VIEWS.filter(view => view !== 'skipped').map(view => <option key={view} value={view}>{t(`views.${view}`)}</option>)}
         </select> : <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>}
+        {onToggleMine && (
+          <button aria-pressed={Boolean(criteria.mine)} className="admin-button admin-button-secondary admin-button-compact"
+            onClick={onToggleMine} type="button">{comms('views.mine')}</button>
+        )}
         {rows.length > 0 ? (
           <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">
             {t('queue.count', { count: rows.length })}
           </span>
         ) : null}
       </div>
-      {request ? (
+      {request || criteria.mine ? (
         <FilterChipList
-          chips={[{ key: 'request', label: t('queue.requestChip', { request: request.title }) }]}
+          chips={[
+            ...(request ? [{ key: 'request', label: t('queue.requestChip', { request: request.title }) }] : []),
+            ...(criteria.mine ? [{ key: 'mine', label: comms('views.mine') }] : []),
+          ]}
           className="shrink-0 border-b border-[color:var(--sep)] px-3 py-2"
-          onRemove={onClearRequest}
+          onRemove={(key) => key === 'mine' ? onToggleMine?.() : onClearRequest()}
         />
       ) : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         {onListRetry && <p role="alert" className="m-3 text-sm">{t('queue.unavailable')}{' '}
           <button type="button" className="text-[color:var(--lnk)] underline" onClick={onListRetry}>{t('history.retry')}</button>
         </p>}
-        {loading || (onListRetry && !rows.length) ? null : firstTime ? (
+        {loading || (onListRetry && !rows.length) ? null : criteria.mine && rows.length === 0 ? (
+          <EmptyState className="m-3">{t('empty.mine')}</EmptyState>
+        ) : firstTime ? (
           <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState className="m-3">{criteria.lifecycle ? <>

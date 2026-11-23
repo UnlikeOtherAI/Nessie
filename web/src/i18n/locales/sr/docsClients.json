@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Klijenti su mesto na kome živi svaki razgovor sa kupcem, bez obzira na kanal na kome je počeo: imejl, tekstualna poruka, Facebook, Instagram ili razgovor na vašem sajtu. Vaš tim i vaši agenti rade u istom inboxu, pa osoba može da vidi šta je agent rekao, preuzme razgovor i vrati ga."
+      "Klijenti su mesto na kome živi svaki razgovor sa kupcem, bez obzira na kanal na kome je počeo: imejl, tekstualna poruka, WhatsApp, Facebook, Instagram ili razgovor na vašem sajtu. Vaš tim i vaši agenti rade u istom inboxu, pa osoba može da vidi šta je agent rekao, preuzme razgovor i vrati ga."
     ]
   },
   "where": {
     "title": "Gde ga pronaći",
     "items": [
       "Pritisnite <strong>Klijenti</strong> u glavnoj navigaciji. Otvara se na <strong>Kontrolnoj tabli</strong>.",
-      "Meni Klijenti ima <strong>Inbox</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodeljeno</strong>, zatim po jedan red za svaki kanal pod <strong>Nalozi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>.",
+      "Meni Klijenti ima <strong>Inbox</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodeljeno</strong>, zatim po jedan red za svaki kanal pod <strong>Nalozi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Lični kanali označeni su sa <strong>Samo vi</strong>, a znak + pored <strong>Inboxa</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu menija, navodi praćenja koja vaš tim treba da obavi.",
       "Podešavanja za ceo tim su pod <strong>Admin</strong> › <strong>Klijenti</strong>: <strong>Kanali</strong>, <strong>Sačuvani odgovori</strong> i <strong>Jezici i prevođenje</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Pre nego što počnete",
     "items": [
       "Kada prvi put otvorite Klijente, nudi se <strong>Isprobajte Klijente besplatno mesec dana</strong>. Ništa se ne naplaćuje dok ne izaberete plan.",
-      "Razgovori stižu kada je kanal povezan. Administrator to uradi jednom; pogledajte <channels>Kanali za kupce</channels>."
+      "Razgovori stižu kada je kanal povezan. Povezati ga može svako u timu, za sebe ili za tim; pogledajte <channels>Kanali za kupce</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Moje",
-        "meaning": "Razgovori dodeljeni vama."
+        "meaning": "Razgovori na vašim ličnim kanalima i timski razgovori dodeljeni vama. U <strong>Odlaznoj pošti</strong>, <strong>Moje</strong> čuva poruke pripremljene na vašim ličnim kanalima, za vaše sopstvene zahteve i u razgovorima dodeljenim vama."
       },
       {
         "term": "Nedodeljeno",
@@ -187,17 +187,21 @@
       {
         "term": "Isporuka nepotvrđena",
         "meaning": "Kanal je prihvatio vaš odgovor, ali nikada nije potvrdio da je stigao."
+      },
+      {
+        "term": "Samo vi",
+        "meaning": "Lični kanal. Niko drugi ne može da čita ili odgovara na njegove razgovore, pa oni nikada nisu dodeljeni: razgovor ovde prikazuje <strong>Samo vi</strong> tamo gde timski razgovor prikazuje ko ga vodi."
       }
     ]
   },
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Administratori povezuju kanale; svako u timu može da odgovara, dodeljuje i rešava.",
+      "Svako u timu može da poveže kanal, za sebe ili za tim; Facebook i Instagram zahtevaju vlasnika ili administratora organizacije. Na kanalu povezanom kao <strong>Timski</strong>, svako u timu može da odgovara, bez obzira na to kome je razgovor dodeljen.",
       "Agent šalje ograničen broj automatskih odgovora na sat i na dan jednom razgovoru, pa pauzira i to kaže.",
-      "Facebook i Instagram dozvoljavaju odgovor samo u roku od 24 sata od poslednje poruke kupca. Polje za odgovor vam kaže kada je taj rok istekao.",
-      "У одељку Клијенти отворите Примљено → Налози. Ваши лични поштански сандучићи приказују се поред канала тима. Подешавања сандучета отворите из његовог менија.",
-      "У подешавањима поштанског сандучета можете да дате приступ одређеном агенту, пренесете власништво на другу особу или дозволите тиму да чита постојеће и будуће поруке и прилоге. Нови власник Gmail налога мора да се пријави. Слање из тимског сандучета укључује се засебно."
+      "Facebook, Instagram i WhatsApp dozvoljavaju odgovor samo u roku od 24 sata od poslednje poruke kupca. Polje za odgovor vam kaže kada je taj rok istekao.",
+      "Pod <strong>Inbox</strong> › <strong>Nalozi</strong>, vaši lični kanali prikazani su pored timskih, označeni sa <strong>Samo vi</strong>. Otvorite meni ličnog sandučeta i izaberite <strong>Otvori podešavanja sandučeta</strong> da njime upravljate.",
+      "U podešavanjima sandučeta možete da dozvolite pristup određenom agentu, prenesete vlasništvo na drugu osobu ili podelite sanduče sa timom; pogledajte <share>Deljenje kanala sa timom</share>. Novi vlasnik Gmail naloga mora da se prijavi."
     ]
   }
 }

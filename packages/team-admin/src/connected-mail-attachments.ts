@@ -26,7 +26,7 @@ export const readConnectedMailAttachment = async (
       const credential = await gmailCredential(prisma, actor, input.accountId, deps)
       googleConnectionId = credential.id
       const file = await readGmailMailAttachment(gmailFetch(deps), credential.credential.accessToken,
-        { ...input, maxBytes: MESSAGE_UPLOAD_MAX_BYTES })
+        { ...input, maxBytes: MESSAGE_UPLOAD_MAX_BYTES, sharedHistory: deps.sharedGmailHistory })
       if (!file) throw new ConnectedMailError('NOT_FOUND')
       // Revalidate ownership and provider capability after the network boundary.
       await gmailCredential(prisma, actor, input.accountId, deps)

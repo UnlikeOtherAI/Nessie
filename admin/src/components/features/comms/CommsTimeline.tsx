@@ -38,7 +38,7 @@ export const CommsTimeline = ({
 }) => {
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
-  const crmSuggestions = useCommsCrmSuggestions(conversation.id)
+  const crmSuggestions = useCommsCrmSuggestions(conversation.id, conversation.audience !== 'personal')
   const serviceRequests = useCommsConversationServiceRequests(conversation.id)
   const records = useCommsConversationRecords(conversation.id)
   const mutation = useCommsMutation(conversation.id)

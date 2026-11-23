@@ -19,7 +19,7 @@ export const sendPersonalSmsRefusal = async (prisma: PrismaClient, receiptId: st
     include: { allocation: { include: { endpoint: true } } } })
   const allocation = receipt?.allocation
   if (!receipt || receipt.kind !== 'inbound' || receipt.senderAdmissionStatus !== 'denied'
-    || !allocation || receipt.personalOwnerSub !== allocation.personalOwnerSub
+    || !allocation || allocation.messagingSharedAt || receipt.personalOwnerSub !== allocation.personalOwnerSub
     || allocation.endedAt || allocation.endpoint.status !== 'active'
     || Date.now() - receipt.receivedAt.getTime() > 5 * 60_000) return
   const event = SmsInboundWebhook.parse(receipt.fields)
@@ -32,7 +32,8 @@ export const sendPersonalSmsRefusal = async (prisma: PrismaClient, receiptId: st
   const authorize = async () => {
     const current = await prisma.smsAllocation.findUnique({ where: { id: allocation.id } })
     const access = await prisma.commsEndpointAgentAccess.findUnique({ where: { id: delegate.id } })
-    return current?.endedAt === null && current.personalOwnerSub === allocation.personalOwnerSub
+    return current?.endedAt === null && !current.messagingSharedAt
+      && current.personalOwnerSub === allocation.personalOwnerSub
       && access?.mode === 'auto' && access.updatedAt.getTime() === delegate.updatedAt.getTime()
       && await smsAgentGrantAuthorized(prisma, { endpointId: endpoint.id,
         organizationId: endpoint.organizationId, grantedByUserId: delegate.grantedByUserId })

@@ -89,6 +89,8 @@ export const commsAutomationOff = (): CommsAutomation => ({
 })
 
 export const CommsEndpointSchema = z.object({
+  audience: z.enum(['personal', 'team']).nullable().optional(),
+  whatsAppTemplateSender: z.boolean().optional(),
   id: z.string().uuid(),
   label: z.string(),
   address: z.string(),
@@ -192,6 +194,12 @@ export const CommsConversationSummarySchema = z.object({
   endpointCount: z.number().int().positive().optional(),
   state: CommsConversationStateSchema,
   endpointId: z.string().uuid(),
+  /**
+   * `personal` when any of the conversation's channels belongs to one person
+   * (only its owner reads it); `team` when every channel was shared with the
+   * team; null for channels set up before members chose an audience.
+   */
+  audience: z.enum(['personal', 'team']).nullable().default(null),
   /** The network of the conversation's first stream's account. */
   provider: CommsEndpointSchema.shape.provider,
   /** The contact's display name when the stream has one, else the raw address. */

@@ -2,14 +2,14 @@
   "purpose": {
     "title": "A cosa serve",
     "text": [
-      "Clienti è dove vive ogni conversazione con un cliente, da qualsiasi canale sia arrivata: email, messaggio di testo, Facebook, Instagram o la chat del tuo sito. Il tuo team e i tuoi agenti lavorano nella stessa casella, così una persona può vedere cosa ha detto un agente, prendere in carico una conversazione e restituirla."
+      "Clienti è dove vive ogni conversazione con un cliente, da qualsiasi canale sia arrivata: email, messaggio di testo, WhatsApp, Facebook, Instagram o la chat del tuo sito. Il team e gli agenti lavorano nella stessa casella, così una persona può vedere cosa ha detto un agente, prendere in carico una conversazione e restituirla."
     ]
   },
   "where": {
     "title": "Dove trovarlo",
     "items": [
       "Premi <strong>Clienti</strong> nella navigazione principale. Si apre sulla <strong>Dashboard</strong>.",
-      "Il menu Clienti ha <strong>Inbox</strong> con <strong>Tutti</strong>, <strong>I miei</strong> e <strong>Non assegnati</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>.",
+      "Il menu Clienti ha <strong>Posta in arrivo</strong> con <strong>Tutte</strong>, <strong>Mie</strong> e <strong>Non assegnate</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>. I tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>, e il + accanto a <strong>Posta in arrivo</strong> apre <strong>Aggiungi canale</strong>.",
       "<strong>Attività</strong>, in cima al menu, elenca i seguiti che il tuo team deve fare.",
       "Le impostazioni per l’intero team si trovano in <strong>Admin</strong> › <strong>Clienti</strong>: <strong>Canali</strong>, <strong>Risposte salvate</strong> e <strong>Lingue e traduzione</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Prima di iniziare",
     "items": [
       "La prima volta che apri Clienti, propone <strong>Prova Clienti gratis per un mese</strong>. Non viene addebitato nulla finché non scegli un piano.",
-      "Le conversazioni arrivano una volta collegato un canale. Un amministratore lo fa una sola volta; vedi <channels>Canali con i clienti</channels>."
+      "Le conversazioni arrivano una volta collegato un canale. Chiunque nel team può collegarne uno, per sé o per il team; vedi <channels>Canali con i clienti</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "I miei",
-        "meaning": "Conversazioni assegnate a te."
+        "meaning": "Conversazioni sui tuoi canali personali e conversazioni del team assegnate a te. Nella <strong>Outbox</strong>, <strong>Mie</strong> conserva i messaggi preparati sui tuoi canali personali, per le tue richieste e nelle conversazioni assegnate a te."
       },
       {
         "term": "Non assegnati",
@@ -187,17 +187,21 @@
       {
         "term": "Consegna non confermata",
         "meaning": "Il canale ha accettato la tua risposta ma non ha mai detto se è arrivata."
+      },
+      {
+        "term": "Solo tu",
+        "meaning": "Un canale personale. Nessun altro può leggere o rispondere alle sue conversazioni, quindi non vengono mai assegnate: la conversazione mostra <strong>Solo tu</strong> dove una conversazione del team mostra chi se ne occupa."
       }
     ]
   },
   "good": {
     "title": "Da sapere",
     "items": [
-      "Gli amministratori collegano i canali; chiunque nel team può rispondere, assegnare e risolvere.",
+      "Chiunque nel team può collegare un canale, per sé o per il team; Facebook e Instagram richiedono un proprietario o un amministratore dell’organizzazione. Su un canale collegato come <strong>Team</strong>, tutti nel team possono rispondere, a prescindere da chi è assegnata la conversazione.",
       "Un agente invia solo un numero limitato di risposte automatiche all’ora e al giorno a una stessa conversazione, poi si ferma e lo dice.",
-      "Facebook e Instagram consentono una risposta solo entro 24 ore dall’ultimo messaggio del cliente. La casella di risposta ti avvisa quando questa finestra si è chiusa.",
-      "In Clienti, apri Posta in arrivo → Account. Le tue caselle personali compaiono accanto ai canali del team. Apri il menu di una casella per accedere alle impostazioni.",
-      "Nelle impostazioni della casella puoi autorizzare un agente specifico, trasferire la proprietà a un’altra persona o consentire al team di leggere i messaggi e gli allegati già ricevuti e quelli futuri. Il nuovo proprietario della casella Gmail deve effettuare l’accesso. L’invio dalla casella del team si attiva separatamente."
+      "Facebook, Instagram e WhatsApp consentono una risposta solo entro 24 ore dall’ultimo messaggio del cliente. La casella di risposta ti avvisa quando questa finestra si è chiusa.",
+      "In <strong>Posta in arrivo</strong> › <strong>Account</strong>, i tuoi canali personali compaiono accanto ai canali del team, contrassegnati con <strong>Solo tu</strong>. Apri il menu di una casella personale e scegli <strong>Apri impostazioni della casella</strong> per gestirla.",
+      "Nelle impostazioni della casella puoi autorizzare un agente specifico, trasferire la proprietà a un’altra persona o condividere la casella con il team; vedi <share>Condividi un canale con il tuo team</share>. Il nuovo proprietario di una Gmail deve accedere."
     ]
   }
 }

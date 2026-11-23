@@ -1,4 +1,4 @@
-# Facebook and Instagram channels in Clients
+# Facebook, Instagram and WhatsApp channels in Clients
 
 Authoritative standard. [`AGENTS.md`](../../AGENTS.md) carries the one-line
 invariant and points here; **this file is the rule**. The design and its
@@ -10,7 +10,10 @@ Where the plan and the code differ, the code and this file win.
 A Facebook Page's Messenger inbox and the Instagram professional account
 linked to it are Clients channels (`CommsEndpoint.provider` `facebook` and
 `instagram`), beside shared mailboxes. People answer them from the Inbox; an
-agent a manager added answers them too.
+agent a manager added answers them too. A WhatsApp Business number connected
+through Meta's Cloud API is a channel too (`whatsapp`); its own rules are in
+[WhatsApp Business](#whatsapp-business), and everything else here applies to
+Facebook and Instagram.
 
 ## What is built, and what is not
 
@@ -515,6 +518,100 @@ list-only request; see [communication list scope](agent-communication-scope.md).
   person holding the conversation and never for anyone else, and photographs
   the ticks light, dark and in a forced-colors palette.
 
+## WhatsApp Business
+
+Any current member of the selected team connects a WhatsApp Business number
+through Meta Embedded Signup, as **Personal** or **Team**, for one-to-one
+conversations. The product contract is
+[personal and team channels](../plans/2026-11-21-clients-channel-audience.md#whatsapp-business).
+
+- **Outreach keeps its own senders.** Template submission uses only the
+  null-audience WhatsApp endpoints that hold AWS End User Messaging Social phone
+  ids. `submissionChannel` excludes any endpoint with a `CommsWhatsAppConnection`
+  or a personal owner, and the endpoint record's `whatsAppTemplateSender` is
+  false for them, so the admin's Submit for approval picker never offers a
+  Cloud API number.
+- **Setup is bound to the member, team and number.** `start` seals a
+  fifteen-minute attempt (`whatsAppSetupProof`) to the initiating member,
+  organisation and team; the signup frame on the API origin runs Embedded
+  Signup with `NESSIE_WHATSAPP_LOGIN_CONFIG_ID` and posts its result only to
+  the allowed admin origin. `preview` exchanges the single-use code and
+  `verifyWhatsAppPhone` accepts only a `VERIFIED` number returned by the
+  authenticated business account, sealing the token, phone id and address
+  into a proof. `complete` checks that proof against the same member, team and
+  expiry, rechecks live membership (`canShareMailboxInTeam`) before and after
+  each provider call, and serializes on an advisory lock per phone id. An
+  agent credential cannot run setup (`USER_REQUIRED`).
+- **One binding per number.** `CommsWhatsAppConnection.phoneId` is unique,
+  and a live endpoint with that phone id answers `NUMBER_IN_USE` ("This number
+  is already connected to Nessie."). A retry may resume only its own unfinished
+  binding: same business, member, team and audience.
+- **Registration and its PIN.** A Cloud API number that is `CONNECTED`, or a
+  Business app coexistence number, skips registration; only a `PENDING`
+  number registers. The six-digit PIN travels only in the `complete` body,
+  reaches Meta only in the `register` request, is never stored, and is
+  redacted from request logs with the proof (`error-reporting.ts`); the form
+  clears it after each attempt. Meta's `133005` is `PIN_MISMATCH`, which links
+  to WhatsApp Manager; `133016` holds retries for 24 hours (`TRY_LATER`); an
+  uncertain Graph answer holds them for two minutes. Other Graph failures
+  report `SETUP_PENDING`. A retry verifies the number's status again before
+  it registers. The
+  endpoint stays `read_only`, so nothing replies and no agent runs, until the
+  WABA `subscribed_apps` call succeeds and sets `subscribedAt`.
+- **Receiving.** WhatsApp deliveries arrive on the Meta webhook route under
+  the same signature check. The worker normalizes `whatsapp_business_account`
+  `messages` changes (`normalizeWhatsAppWebhook`) and `importWhatsAppEvent`
+  selects the endpoint by phone id and business id, consuming the monitor's
+  captured authority inside the transaction under the endpoint lock. Messages
+  are stored with `skipDuplicates` on the provider message id, so a redelivered
+  webhook stores and wakes nothing twice. A Team endpoint queues the Clients
+  reply run; a Personal endpoint assigns its conversations to the owner,
+  creates no contact identity and wakes no agent. Denied authority on a
+  Personal endpoint disconnects it; an unavailable directory fails the job,
+  which retries, so access is suspended rather than granted.
+- **Sending.** Text only, at most 4,096 characters (`commsReplyLimit`;
+  `sendWhatsAppText` refuses more), within 24 hours of the customer's last
+  verified inbound message. The Human Agent tag never extends WhatsApp. The
+  reply reuses the Meta order above: claim, authorize, then `admitDispatch`
+  rechecks the endpoint, its subscription, the audience (an agent never sends
+  on a Personal number) and the monitor's authority before `dispatching`. The
+  composer keeps an expired WhatsApp draft on its own stream with Send
+  disabled instead of switching to another stream.
+- **Uncertain sends and receipts.** Each send carries its idempotency key as
+  `biz_opaque_callback_data`. An answer without a message id is
+  `DELIVERY_UNKNOWN`: the reply settles `delivery_unknown`, keeps its claim and
+  is never resent. A status webhook finds its attempt by that key or the
+  provider message id and settles it, so a late receipt still settles the
+  original attempt; `failed` is a confirmed failure, and `delivered` and
+  `read` stamp the receipt times.
+- **Files.** An inbound image, audio, video, document or sticker stores a
+  pending attachment and its `whatsAppMediaId`; the attachment job fetches the
+  bytes. It rechecks the endpoint's audience and the monitor's authority, asks
+  Graph for a fresh URL bound to the phone id, accepts only WhatsApp attachment
+  URLs on `lookaside.fbsbx.com`, and downloads through `safeFetch`. Replies
+  carry no files.
+- **Sharing a Personal number.** `shareWhatsAppNumber` requires the owner's
+  live membership, locks the endpoint and refuses `SEND_IN_PROGRESS` while a
+  reply is `dispatching` or `delivery_unknown`. It advances the old endpoint's
+  fences, archives it, moves the binding to a new active Team endpoint, and
+  copies only provider history into new conversations: inbound and sent
+  messages, with the attachment bytes linked to them; unfinished media fetches
+  are requeued. Notes, drafts and approval cards stay on the personal
+  conversations (`promotedToEndpointId`), which only the owner can read.
+- **Disconnect, reconnect and lost access.** The ordinary channel disconnect
+  (`channel-disconnect.ts`) stops a WhatsApp number's delivery, clears its
+  token, subscription and setup lease, removes its agents and advances its
+  send fences; history stays. Reconnecting the same verified number reuses the
+  endpoint, its audience and history; any other conflict is `NUMBER_IN_USE`.
+  When Meta refuses the token on a send or media fetch, the channel moves to
+  needs reconnecting once and alerts its managers once
+  ([capability health](capability-health-alerts.md)); replies and media stop,
+  incoming messages are still stored and wake no agent. The channel page offers
+  **Finish setup** or **Reconnect**, which reopen the same setup form.
+- **Outreach.** An endpoint with a `CommsWhatsAppConnection` is never an
+  Outreach template submitter or batch sender, at creation and at send time;
+  AWS End User Messaging Social senders are unchanged.
+
 ## MCP
 
 A paired agent can start a connection or reconnect and give the consent
@@ -529,7 +626,7 @@ A Page already connected to another team must be managed from that team.
 | `clients_read` | `nessie_clients_meta_connect_get` | Reads your session status and the Pages and Instagram accounts found after consent. |
 | `clients_write` | `nessie_clients_meta_connect_complete` | Connects or reconnects the selected accounts in this team and applies the replies setting. |
 | `clients_write` | `nessie_clients_channel_replies_set` | Enables or disables replies on a Meta channel you manage. |
-| `clients_write` | `nessie_clients_channel_disconnect` | Disconnects a Clients-only email, Facebook or Instagram channel you manage after confirmation. |
+| `clients_write` | `nessie_clients_channel_disconnect` | Disconnects a Clients-only email, shared Gmail, WhatsApp, Facebook or Instagram channel you manage after confirmation. |
 | `clients_read` | `nessie_clients_channel_agents_list` | Reads assigned agents and their modes, instructions and question channels. |
 | `clients_read` | `nessie_clients_channel_agent_candidates_list` | Lists the team agents eligible for a role on the channel. |
 | `clients_write` | `nessie_clients_channel_agent_set` | Sets the agent's role, instructions or question channel. Pass `questionChannelId: null` to clear the channel. |
@@ -560,3 +657,9 @@ not configured. The API reads them once, in `resolveCommsMetaRuntime`, and
 passes the result to the Meta-aware routes; the worker reads them once where
 its Clients subscriptions are registered. Details:
 [configuration](../deployment/configuration.md).
+
+WhatsApp additionally needs `NESSIE_WHATSAPP_LOGIN_CONFIG_ID`, the app's
+Embedded Signup configuration, and the app's **WhatsApp Business Account**
+webhook object subscribed to `messages`. Without the configuration id,
+`/api/comms/whatsapp/status` reports `configured: false` and Add channel shows
+WhatsApp as not available yet.
