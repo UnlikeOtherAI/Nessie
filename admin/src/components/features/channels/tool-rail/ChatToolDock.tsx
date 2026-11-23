@@ -10,7 +10,7 @@ import {
 } from '../../../../facades/browser-cloud/hooks'
 import { useViewport } from '../../../../hooks/useViewport'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
-import { AgentScreenPanel } from '../../browser-cloud/AgentScreenPanel'
+import { LazyAgentScreenPanel, preloadAgentScreenPanel } from '../../browser-cloud/LazyAgentScreenPanel'
 import { AgentConversationsPanel } from '../../agents/conversations/AgentConversationsPanel'
 import { ChatBrowserPip } from './ChatBrowserPip'
 import { ChatToolRail } from './ChatToolRail'
@@ -18,12 +18,13 @@ import {
   anyConversationRunning,
   availableChatTools,
   chatToolAgentsToWatch,
+  chatToolColumnCrowded,
   chatToolDoorway,
   hasOtherRunningConversation,
   type ChatToolId,
 } from './chat-tools'
 
-type ChatToolDockProps = {
+export type ChatToolDockProps = {
   allowCookieImport?: boolean
   /** An owning drawer puts tool doorways in its header and tools fill it. */
   embedded?: boolean
@@ -105,6 +106,11 @@ const ConversationRunWatcher = ({
   return null
 }
 
+/** The Browser column is the one tool whose code is not already here. */
+const preloadChatToolColumn = (tool: ChatToolId) => {
+  if (tool === 'browser') preloadAgentScreenPanel()
+}
+
 /**
  * The tool rail and the column it opens, as two siblings of the conversation.
  *
@@ -149,14 +155,11 @@ export const ChatToolDock = ({
   )
   const browserEnabled = tools.some((tool) => tool.id === 'browser')
   const conversationsEnabled = tools.some((tool) => tool.id === 'conversations')
-  // Two 400px panels plus the shell's own 389px of chrome leave a 1280px
-  // window 91px of conversation, and below `xl` they are not columns at all —
-  // each is a layer over the chat, so a second one means two scrims and a
-  // covered panel. Narrower than `2xl`, then, a thread and a tool cannot both
-  // stand: the rail says so and stays pressable the moment there is room. It
-  // does *not* close the tool, because a window resize is not a decision and
-  // must not erase what the reader chose.
-  const crowded = otherPanelOpen && !atLeast['2xl'] && !routed
+  // A thread and a tool cannot both stand in a narrow window
+  // (`chatToolColumnCrowded`): the rail says so and stays pressable the moment
+  // there is room. It does *not* close the tool, because a window resize is
+  // not a decision and must not erase what the reader chose.
+  const crowded = chatToolColumnCrowded({ otherPanelOpen, roomForBoth: atLeast['2xl'], routed })
   // Full screen covers everything, so it never needs the column's room: a
   // request from the miniature (Take control, or opening it while the column
   // is crowded out) and a full screen already open both hold the panel up.
@@ -190,6 +193,11 @@ export const ChatToolDock = ({
   const ownerAgentId = selfBrowser ? null : selectedAgent?.id
   const liveSessionId =
     sessions.data?.sessions.find((row) => row.agentId === ownerAgentId)?.id ?? null
+  // A live browser is one press from its panel — the miniature's Open and Take
+  // control — so the panel's code is fetched as soon as there is one.
+  useEffect(() => {
+    if (liveSessionId !== null) preloadAgentScreenPanel()
+  }, [liveSessionId])
 
   // "Something is happening *elsewhere*", for every agent the rail names — a
   // room's second agent running a job is exactly what the dot is for. Past
@@ -237,7 +245,7 @@ export const ChatToolDock = ({
         />
       ) : null}
       {browserOpen ? (
-        <AgentScreenPanel
+        <LazyAgentScreenPanel
           allowCookieImport={allowCookieImport}
           embedded={embedded}
           agent={selectedAgent}
@@ -274,6 +282,7 @@ export const ChatToolDock = ({
         <ChatToolRail
           blockedReason={crowded ? t('child.toolRail.crowdedReason') : null}
           liveTools={liveTools}
+          onPreload={preloadChatToolColumn}
           onToggle={onToggle}
           openTool={crowded ? null : openTool}
           tools={tools}

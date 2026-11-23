@@ -1,15 +1,16 @@
 import { Skeleton } from '../../primitives/Skeleton'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAgentBrowser, useResetAgentBrowser } from '../../../facades/browser-cloud/hooks'
+import { useOpenedOnce } from '../../../hooks/useOpenedOnce'
 import { Pill } from '../../primitives/Pill'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
 import { PrivateAgentHomeLink } from '../agents/PrivateAgentHomeLink'
-import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
+import { ChromeCookieImportDialog } from './chrome-cookie-import-doorway'
 
 type AgentBrowserPanelProps = {
   agent: AgentRecord
@@ -42,6 +43,9 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  // In the tree from its first opening onwards: it plays its close motion and
+  // keeps a request under way between two openings.
+  const importOpened = useOpenedOnce(importOpen)
 
   const row = browser.data?.browser ?? null
   // Before the team session exists there is no row to ask; an ordinary team
@@ -147,6 +151,8 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
                 className="admin-button admin-button-secondary admin-button-compact mr-2"
                 disabled={row.inUse}
                 onClick={() => setImportOpen(true)}
+                onFocus={ChromeCookieImportDialog.preload}
+                onPointerEnter={ChromeCookieImportDialog.preload}
                 type="button"
               >
                 {t('agent.importSelected')}
@@ -181,13 +187,15 @@ export const AgentBrowserPanel = ({ agent, heading = true, threadId = null }: Ag
         pending={reset.isPending}
         title={t(teamBrowser ? 'agent.resetTitleTeam' : 'agent.resetTitle')}
       />
-      {threadId ? (
-        <ChromeCookieImportDialog
-          agent={agent}
-          onClose={() => setImportOpen(false)}
-          open={importOpen}
-          threadId={threadId}
-        />
+      {threadId && importOpened ? (
+        <Suspense fallback={null}>
+          <ChromeCookieImportDialog
+            agent={agent}
+            onClose={() => setImportOpen(false)}
+            open={importOpen}
+            threadId={threadId}
+          />
+        </Suspense>
       ) : null}
     </section>
   )

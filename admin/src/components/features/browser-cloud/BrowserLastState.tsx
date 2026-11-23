@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useOpenedOnce } from '../../../hooks/useOpenedOnce'
 
 import type { AgentRecord, DirectBrowserSession } from '../../../lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
@@ -17,7 +18,7 @@ import { FormError } from '../../shared/FormActions'
 import { AgentBrowserPanel } from './AgentBrowserPanel'
 import { browserRestingSurface } from './browser-resting-surface'
 import { browserBillingRecovery } from './browser-billing-recovery'
-import { ChromeCookieImportDialog } from './ChromeCookieImportDialog'
+import { ChromeCookieImportDialog } from './chrome-cookie-import-doorway'
 import { DirectSessionNotes, DirectSessionPicker } from './DirectBrowserSession'
 
 type BrowserLastStateProps = {
@@ -154,6 +155,9 @@ export const BrowserLastState = ({
   const rows = tabs.data?.tabs ?? []
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [importOpen, setImportOpen] = useState(false)
+  // In the tree from its first opening onwards: it plays its close motion and
+  // keeps a request under way between two openings.
+  const importOpened = useOpenedOnce(importOpen)
   // Follow the first tab until the reader picks one, and never point at a tab
   // a fresh capture has since removed.
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0] ?? null
@@ -303,6 +307,8 @@ export const BrowserLastState = ({
               <button
                 className="admin-button admin-button-secondary admin-button-compact"
                 onClick={() => setImportOpen(true)}
+                onFocus={ChromeCookieImportDialog.preload}
+                onPointerEnter={ChromeCookieImportDialog.preload}
                 type="button"
               >
                 {t('agent.importSelected')}
@@ -315,13 +321,15 @@ export const BrowserLastState = ({
           </div>
         )}
       </div>
-      {allowCookieImport && threadId && agent ? (
-        <ChromeCookieImportDialog
-          agent={agent}
-          onClose={() => setImportOpen(false)}
-          open={importOpen}
-          threadId={threadId}
-        />
+      {allowCookieImport && threadId && agent && importOpened ? (
+        <Suspense fallback={null}>
+          <ChromeCookieImportDialog
+            agent={agent}
+            onClose={() => setImportOpen(false)}
+            open={importOpen}
+            threadId={threadId}
+          />
+        </Suspense>
       ) : null}
     </div>
   )
