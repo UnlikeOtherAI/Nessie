@@ -39,11 +39,6 @@ const DOORWAY = [
   // ---- Conversation tabs ----
   'admin/src/components/features/agents/AgentTriggerPanel.tsx -> admin/src/components/features/triggers/TriggerEditorDialog.tsx',
   // ---- Overlays, calls and tool rail ----
-  'admin/src/components/features/browser-cloud/AgentBrowserPanel.tsx -> admin/src/components/features/browser-cloud/ChromeCookieImportDialog.tsx',
-  'admin/src/components/features/browser-cloud/BrowserLastState.tsx -> admin/src/components/features/browser-cloud/ChromeCookieImportDialog.tsx',
-  'admin/src/components/features/channels/workspace/ChannelOverlays.tsx -> admin/src/components/features/channels/CallerCallDialog.tsx',
-  'admin/src/components/features/channels/workspace/ChannelOverlays.tsx -> admin/src/components/features/channels/VoiceCallDialog.tsx',
-  'admin/src/components/features/channels/workspace/ChannelOverlays.tsx -> admin/src/components/features/channels/workspace/ChannelInfoDrawers.tsx',
   // ---- Message cards ----
   'admin/src/components/features/billing/BillingRecoveryNotice.tsx -> admin/src/components/features/billing/UoaBillingBuyCreditsDialog.tsx',
   'admin/src/components/features/channels/AgentCardMessage.tsx -> admin/src/components/features/executors/ExecutorReviewDialogs.tsx',
