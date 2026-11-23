@@ -36,9 +36,14 @@ most 10 MiB), trusts its first bytes rather than its content type
 (PNG, JPEG, GIF or WebP, `sniffPictureMime`), and stores it through the one
 `FileService` as the run's person's upload, exactly as `browser_download`
 does. Its attachment id can go in an email block's `pictureId` or with
-`send_message`. Nothing here makes it public: the email-media pipeline
-publishes a rendition when an email uses it. A run that acts for nobody stores
-a file with no owner, which nothing can then send.
+`send_message`. Beside the file it writes a `web_pictures` row (the source
+address): its bytes are the public internet's, so a run that reads it records
+no disclosure source (`admitAttachmentRead`) and an email that shows it waits
+for nobody's Send. Without the row the file reads as the person's own, which
+only restricts more. Who may read the file is unchanged, and nothing here
+publishes it: the email-media pipeline publishes a rendition when an email
+uses it. A run that acts for nobody stores a file with no owner, which nothing
+can then send.
 
 ## Verification
 

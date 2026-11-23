@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { formatEmailPictureSource, parseEmailPictureSource } from '@nessie/schemas'
+import { parseEmailPictureSource } from '@nessie/schemas'
+import { subscriberEmailPictureBody } from '@nessie/team-admin'
 import { resolveEmailBodyMedia } from '@nessie/team-admin/email-media'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -24,8 +25,7 @@ export const prepareSubscriberEmailPictures = async (
   context: BuiltinToolRuntimeContext, pictureIds: readonly string[],
 ): Promise<ReadonlyMap<string, string>> => {
   if (!pictureIds.length) return new Map()
-  const body = pictureIds.map((attachmentId) =>
-    `![picture](${formatEmailPictureSource({ attachmentId, variant: 'plain' })})`).join('\n\n')
+  const body = subscriberEmailPictureBody(pictureIds)
   const media = agentEmailMedia(context, 'send')
   await media.prepare(body)
   const resolved = await resolveEmailBodyMedia(context.prisma as PrismaClient, {

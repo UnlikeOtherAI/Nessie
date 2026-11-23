@@ -91,7 +91,7 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
 }, deps: MailboxAuthorityDeps = {}): Promise<void> => {
   // An agent's email to the people who switched its emails on carries its own proof.
   const subscriber = subscriberEmailBindingOf(message.sendContext)
-  if (subscriber) return assertSubscriberEmailDelivery(prisma, message, subscriber)
+  if (subscriber) return assertSubscriberEmailDelivery(prisma, message, subscriber, deps)
   const durable = message.sendContext && typeof message.sendContext === 'object' && !Array.isArray(message.sendContext)
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
   if (message.sentByRunId && !durable) throw new Error('An agent email requires a frozen reviewed draft.')
