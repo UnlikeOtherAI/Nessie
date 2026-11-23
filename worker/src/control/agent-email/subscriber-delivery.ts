@@ -17,7 +17,8 @@ import { resolveSubscriberRecipients } from './subscriber-recipients.js'
 export const assertSubscriberEmailDelivery = async (prisma: PrismaClient, message: {
   approvalId: string | null; ccAddresses: unknown; bccAddresses: unknown; mailboxId: string
   sentByRunId: string | null; toAddresses: unknown
-}, binding: SubscriberEmailBinding, deps: { humanAuthorityAdmission?: HumanAuthorityAdmission } = {}): Promise<void> => {
+}, binding: SubscriberEmailBinding,
+deps: { humanAuthorityAdmission?: HumanAuthorityAdmission } = {}): Promise<void> => {
   const list = (value: unknown) => (Array.isArray(value) ? value : [])
   const to = list(message.toAddresses)
   if (!message.sentByRunId || to.length !== 1
