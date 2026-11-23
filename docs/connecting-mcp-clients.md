@@ -187,7 +187,9 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
   `nessie_newsletter_campaign_create` to start a draft or
   `nessie_newsletter_campaign_duplicate` to copy a campaign. You can write the email,
   start it from one of Nessie's designs (`nessie_newsletter_design_list`, then
-  `nessie_newsletter_design_use`), set the team's brand with
+  `nessie_newsletter_design_use`) or from a saved template or another campaign
+  (`nessie_newsletter_content_start`), change it a block at a time
+  (`nessie_newsletter_content_edit`), set the team's brand with
   `nessie_newsletter_settings_update`, choose a follow-up agent, manage templates
   and read reports. Grant **Message
   customers** to allow test sends, Send, Schedule, Resend and Resume under

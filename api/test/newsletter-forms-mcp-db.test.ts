@@ -115,6 +115,9 @@ databaseTest('paired MCP manages newsletter signup forms and queues a pending co
   assert.ok(read.pageUrl.endsWith(NEWSLETTER_SIGNUP_PUBLIC_PATHS.page(form.id)))
   assert.match(read.embedCode, /First name/)
   assert.match(read.embedCode, /newsletter\/subscribe\/post/)
+  // The brief the Embed tab hands a coding assistant, with every field's tag.
+  assert.match(read.assistantBrief, /^# Add the "/)
+  for (const field of FIELDS) assert.ok(read.assistantBrief.includes(`\`${field.tag}\``), field.tag)
   assert.equal((await f.get(`${ROOT}/forms/${form.id}`)).json().data.fields.length, FIELDS.length)
 
   const email = address()
