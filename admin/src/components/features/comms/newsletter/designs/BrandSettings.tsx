@@ -78,7 +78,9 @@ const SocialLinks = ({ pages: { error, rows, save, setRows } }: { pages: PageRow
             <Select aria-label={t('designs.brand.network')}
               onChange={(event) => change(index, { network: event.target.value as NewsletterSocialNetwork }, true)}
               value={row.network}>
-              {NEWSLETTER_SOCIAL_NETWORKS.map((network) => <option key={network} value={network}>{name(network)}</option>)}
+              {NEWSLETTER_SOCIAL_NETWORKS.map((network) => (
+                <option key={network} value={network}>{name(network)}</option>
+              ))}
             </Select>
           </div>
           <div className="min-w-[12rem] flex-1">
