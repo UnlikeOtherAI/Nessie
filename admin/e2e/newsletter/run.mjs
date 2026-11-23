@@ -150,6 +150,8 @@ const press = async (tab, name) => {
 const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
 const seeStatus = (tab, name, timeout = 60_000) => tab.getByRole('status', { name }).first().waitFor({ timeout })
+const seeColumn = (tab, name) =>
+  tab.getByRole('columnheader', { exact: true, name }).first().waitFor({ timeout: 120_000 })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
 // A cold Vite bundles the builder's own dependencies the first time it is opened, which can take minutes once.
 const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 300_000 })
@@ -176,9 +178,7 @@ try {
       } else {
         try {
           if (screen.status) await seeStatus(tab, screen.status, 120_000)
-          else if (screen.column) {
-            await tab.getByRole('columnheader', { exact: true, name: screen.column }).first().waitFor({ timeout: 120_000 })
-          }
+          else if (screen.column) await seeColumn(tab, screen.column)
           else await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
         } catch (error) {
           await shoot(tab, `${screen.name}-failed-${width}.png`, { fullPage: true })
