@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useBrowserControl, useCloudBrowserSession } from '../../../../facades/browser-cloud/hooks'
+import { useBrowserFloat } from '../../../../providers/BrowserFloatContext'
 import { OverlayCard } from '../../../overlays/OverlayCard'
 import { Icon } from '../../../primitives/icons'
 import { BrowserControlBar } from '../BrowserControlBar'
@@ -51,6 +52,7 @@ export const BrowserPip = ({
   agentName, onGone, onOpen, onPopOut, onTakeControl, present, sessionId,
 }: BrowserPipProps) => {
   const { t } = useTranslation('browserCloud')
+  const { preload: preloadWindow } = useBrowserFloat()
   const [preference, setPreference] = useState<BrowserPipPreference>(() => readBrowserPipPreference(sessionId))
   const target: Face | null = !present ? null : preference === 'shown' ? 'card' : preference === 'minimised' ? 'pill' : null
   const [mounted, setMounted] = useState<Record<Face, boolean>>({ card: target === 'card', pill: target === 'pill' })
@@ -122,6 +124,7 @@ export const BrowserPip = ({
               onClose={() => choose('closed')}
               onMinimise={() => choose('minimised')}
               onPopOut={onPopOut}
+              onReach={onPopOut ? preloadWindow : undefined}
             />
             {bar}
           </section>

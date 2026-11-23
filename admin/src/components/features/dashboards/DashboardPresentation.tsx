@@ -17,7 +17,7 @@ import { DashboardPresentationMessageMetadataSchema } from '@nessie/schemas'
 import { useDashboard, type DashboardDetailRecord } from '../../../facades/dashboards/hooks'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { ScaledDashboard } from './ScaledDashboard'
-import { useDashboardRealtime } from './DashboardRealtimeProvider'
+import { useDashboardRealtime } from '../../../providers/DashboardRealtimeProvider'
 
 const PREVIEW_MAX_HEIGHT = 380
 

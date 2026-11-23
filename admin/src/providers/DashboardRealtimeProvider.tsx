@@ -18,8 +18,8 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
-import { useAgentRealtime } from '../../../facades/agents/realtime'
-import type { RealtimeConnectionState } from '../../../facades/agents/realtime-snapshot'
+import { useAgentRealtime } from '../facades/agents/realtime'
+import type { RealtimeConnectionState } from '../facades/agents/realtime-snapshot'
 
 type DashboardRealtimeApi = {
   connectionState: RealtimeConnectionState

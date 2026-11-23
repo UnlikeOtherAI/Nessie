@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { BrowserPip } from '../../browser-cloud/pip/BrowserPip'
-import { useBrowserFloat } from '../../browser-cloud/pip/BrowserFloatProvider'
+import { useBrowserFloat } from '../../../../providers/BrowserFloatContext'
 import { useBrowserNames } from '../../browser-cloud/pip/useBrowserNames'
 
 type ChatBrowserPipProps = {

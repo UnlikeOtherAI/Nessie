@@ -11,7 +11,7 @@ import { SaveStatus } from '../../shared/SaveStatus'
 import { SidePanelShell } from '../../shared/SidePanelShell'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { DashboardCanvas } from './DashboardCanvas'
-import { useDashboardRealtime } from './DashboardRealtimeProvider'
+import { useDashboardRealtime } from '../../../providers/DashboardRealtimeProvider'
 import { useDashboardLayoutAutosave } from './useDashboardLayoutAutosave'
 
 const PANEL_WIDTH_KEY = 'nessie.dashboardWorkspacePanelWidth'
