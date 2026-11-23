@@ -90,6 +90,10 @@ read alike:
 - **`calendars`**: the calendars the reader may read, with their events in the
   range. The page draws the team's and projects' as rows above the people.
 
+`readTeamNessieEvents` reads the team's events in the range whole, a page of
+2,000 at a time. Free time is worked out from them, so a silently dropped
+event would be offered as free.
+
 ## One function each
 
 `api/src/services/nessie-calendars.ts` holds the functions as one person in

@@ -265,24 +265,39 @@ export const removeNessieEvent = async (db: Db, viewer: NessieCalendarViewer, ev
   await db.nessieCalendarEvent.delete({ where: { id: event.id } })
 }
 
+const TEAM_EVENTS_PAGE = 2000
+
+type TeamNessieEvent = EventRow & { calendar: Pick<CalendarRow, 'ownerKind' | 'ownerUserId' | 'projectId'> }
+
 /**
  * Every Nessie event of the team in a range, with what kind of calendar it is
  * on and whose. For the team's week alone, which then decides what each reader
- * may see of each one; never handed to a caller as it is.
+ * may see of each one; never handed to a caller as it is. It reads the range
+ * whole, a page at a time: free time is worked out from it, so a missing event
+ * would be offered as free.
  */
 export const readTeamNessieEvents = async (
   db: Db,
   input: { organizationId: string; teamId: string; from: Date; to: Date },
-): Promise<(EventRow & { calendar: Pick<CalendarRow, 'ownerKind' | 'ownerUserId' | 'projectId'> })[]> =>
-  db.nessieCalendarEvent.findMany({
-    where: {
-      organizationId: input.organizationId, teamId: input.teamId,
-      startsAt: { lt: input.to }, endsAt: { gt: input.from },
-    },
-    orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
-    take: 2000,
-    select: { ...EVENT_FIELDS, calendar: { select: { ownerKind: true, ownerUserId: true, projectId: true } } },
-  })
+): Promise<TeamNessieEvent[]> => {
+  const read: TeamNessieEvent[] = []
+  let after: string | undefined
+  for (;;) {
+    const page = await db.nessieCalendarEvent.findMany({
+      where: {
+        organizationId: input.organizationId, teamId: input.teamId,
+        startsAt: { lt: input.to }, endsAt: { gt: input.from },
+      },
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      take: TEAM_EVENTS_PAGE,
+      ...(after ? { cursor: { id: after }, skip: 1 } : {}),
+      select: { ...EVENT_FIELDS, calendar: { select: { ownerKind: true, ownerUserId: true, projectId: true } } },
+    })
+    read.push(...page)
+    if (page.length < TEAM_EVENTS_PAGE) return read
+    after = page[page.length - 1]!.id
+  }
+}
 
 /** The people of the team who keep a personal calendar in Nessie. */
 export const readNessieCalendarOwners = async (

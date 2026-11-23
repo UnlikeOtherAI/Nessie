@@ -172,6 +172,25 @@ dbTest('the team week through the tool hides exactly what the Calendar page hide
       /people \(user ids from its roster\)/u)
     await assert.rejects(runTeamWeekRead(context, { scope: 'team', timeMin: FROM,
       timeMax: '2027-01-30T00:00:00.000Z' }, fetch), /at most 31 days/u)
+    // A project calendar Tom can open: its name, events and notes reach the answer, so the project's
+    // scope joins the basis, even with no dated ticket in that project.
+    const garden = await prisma.project.create({
+      data: { organizationId: org.id, name: 'Garden', teamId: home.team.id },
+    })
+    await prisma.projectMember.create({ data: { projectId: garden.id, userId: users.tom!.id } })
+    const gardenCalendar = await prisma.nessieCalendar.create({ data: { organizationId: org.id, teamId: home.team.id,
+      ownerKind: 'project', projectId: garden.id, name: 'Garden plan', createdByUserId: users.tom!.id } })
+    await prisma.nessieCalendarEvent.create({ data: { calendarId: gardenCalendar.id, organizationId: org.id,
+      teamId: home.team.id, title: 'Plant bulbs', notes: 'Back bed', createdByUserId: users.tom!.id,
+      startsAt: new Date('2026-11-18T10:00:00Z'), endsAt: new Date('2026-11-18T11:00:00Z'),
+      attendeeUserIds: [users.tom!.id] } })
+    const gardenSources = createConsumedSourceSink()
+    const withCalendar = JSON.parse((await runTeamWeekRead({ ...context, consumedSources: gardenSources },
+      { scope: 'team', timeMin: FROM, timeMax: TO }, fetch)).outputPreview) as TeamCalendarWeek
+    assert.deepEqual(withCalendar.calendars.map((calendar) => calendar.name), ['Garden plan'])
+    assert.ok(gardenSources.list().some((source) => source.scopeType === 'project' && source.scopeId === garden.id),
+      'a project calendar in the answer is that project’s to read')
+
     // Somebody outside the team reads none of it.
     const outsider = { ...context, actorContext: { ...actorContext,
       actor: { actorId: users.outsider!.id, actorType: 'user', roles: ['member'] } } } as BuiltinToolRuntimeContext
