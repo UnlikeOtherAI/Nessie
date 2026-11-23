@@ -2,14 +2,14 @@ import { MailChangedEventSchema } from './mail-events.js'
 import { CommsUpdatedEventSchema, CommsContactsUpdatedEventSchema } from './comms-realtime.js'
 import { ExecutorSessionChangedSchema, ExecutorStatusChangedSchema } from './executor-realtime.js'
 import { FolderSyncRealtimeUpdateSchema } from '@nessie/executor-protocol/executor-folder-sync-person'
-import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
+import { AppConnectionUpdatedEventSchema } from './app-connection-events.js'
 import { TableChangedPayloadSchema } from './team-data/pointers.js'
 import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, TeamIdSchema,
   UserIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentStatusSchema } from './lifecycle.js'
 import { IntegrationProductUpdatedEventSchema, IntegrationRunUpdatedEventSchema } from './integration-run-events.js'
-import { MessageReactionEventSchema } from './realtime-sse.js'
+import { MessageReactionEventSchema } from './message-reactions.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 import { AgentStatusEventSchema, AgentToolStartEventSchema, AgentToolEndEventSchema,

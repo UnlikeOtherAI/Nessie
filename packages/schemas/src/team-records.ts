@@ -18,9 +18,9 @@ import {
 } from '@nessie/executor-protocol/ids'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { AgentSpeakingStyleSchema } from './agent-speech.js'
-import { VoiceNameSchema } from './voice.js'
+import { VoiceNameSchema } from './voice-names.js'
 import { ChannelDecisionPolicySchema } from './channel-decisions.js'
-import { RunCreditLimitSchema } from './jobs.js'
+import { RunCreditLimitSchema } from './run-credit-limit.js'
 import { AgentModelTierSchema } from './model-tier-plan.js'
 import { StoredAgentThinkingSchema } from './agent-thinking.js'
 

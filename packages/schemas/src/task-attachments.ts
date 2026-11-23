@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { BoardSourceProviderSchema } from './board-sources.js'
 import { AgentIdSchema, TaskIdSchema, UserIdSchema } from '@nessie/executor-protocol/ids'
 import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
+import { INLINE_ATTACHMENT_PATH } from './inline-attachment-path.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /**
@@ -98,12 +99,7 @@ export const RemoveTaskAttachmentBodySchema = z
   .strict()
 export type RemoveTaskAttachmentBody = z.infer<typeof RemoveTaskAttachmentBodySchema>
 
-/** The one URL form inline images take; the renderer and editor match it. */
-export const INLINE_ATTACHMENT_PATH = /^\/api\/attachments\/([0-9a-f-]{36})$/
-
-/** The inline-image path for an attachment id — what the editor inserts. */
-export const inlineAttachmentPath = (attachmentId: string): string =>
-  `/api/attachments/${attachmentId}`
+export * from './inline-attachment-path.js'
 
 // Fenced blocks (``` or ~~~, closed by the same fence or the end of the text)
 // and inline code spans render verbatim, so a path inside them is text, not a

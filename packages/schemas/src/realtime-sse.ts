@@ -9,6 +9,9 @@ import {
   type ThreadId,
 } from '@nessie/executor-protocol/ids'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { MessageReactionEventSchema, type MessageReactionEvent } from './message-reactions.js'
+
+export * from './message-reactions.js'
 
 // SSE half of the realtime catalog: chat/thread streaming only. Agent activity
 // and presence belong on the WebSocket (see realtime-ws.ts). Import from
@@ -251,30 +254,6 @@ export const StreamDoneEventSchema = z.object({
   messageId: NonEmptyStringSchema.optional(),
 })
 export type StreamDoneEvent = z.infer<typeof StreamDoneEventSchema>
-export const MessageReactionRecordSchema = z.object({
-  id: NonEmptyStringSchema,
-  messageId: NonEmptyStringSchema,
-  agentId: NonEmptyStringSchema.nullish(),
-  onBehalfOfUserId: z.string().uuid().nullish(),
-  userId: z.string().uuid().nullish(),
-  emoji: z.string(),
-  createdAt: TimestampSchema,
-})
-export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
-
-export const MessageReactionEventSchema = z.object({
-  messageId: NonEmptyStringSchema,
-  agentId: AgentIdSchema.optional(),
-  userId: z.string().uuid().optional(),
-  onBehalfOfUserId: z.string().uuid().optional(),
-  emoji: z.string(),
-  // Older durable events have no mutation and require a fresh authorized read.
-  mutation: z.object({
-    operation: z.enum(['upsert', 'remove']),
-    reaction: MessageReactionRecordSchema,
-  }).optional(),
-})
-export type MessageReactionEvent = z.infer<typeof MessageReactionEventSchema>
 const SessionIdSchema = z.string().uuid()
 
 export const StreamDocumentStartEventSchema = z.object({
