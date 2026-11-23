@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
-import { projectBoardColumnName } from '../board-name-presentation'
+import { projectBoardColumnName } from '../../../../facades/boards/board-name-presentation'
 import { canMoveToBoardColumn } from './managed-board-moves'
 
 type TaskPlacementFieldProps = {

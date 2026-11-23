@@ -6,10 +6,10 @@ import { useProjects } from '../../../facades/projects/hooks'
 import { useTicketWorkThreadGate } from '../../../facades/ticket-work/hooks'
 import { scopedContentStorageKey } from '../../../lib/team-content-context'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
-import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useTranscriptRowRetention, useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { TaskLineButton } from '../projects/kanban/KanbanCard'
 import { ChatCardShell } from '../../shared/ChatCardShell'
+import { TicketRowsSkeleton } from './message-card-fallbacks'
 import { TicketDialogOverChat } from './TicketDialogOverChat'
 import { TicketPriorityControl } from './TicketPriorityControl'
 import { TicketReferenceAction, type TicketMessagePlace } from './TicketReferenceAction'
@@ -92,9 +92,7 @@ const TicketList = ({ taskIds, storageKey, place }: {
         {t('ticketTriage.onlySelected')}
       </label>
     </div>}
-    {query.isPending ? <div aria-busy="true" className="grid gap-1">
-      {ids.slice(0, PAGE_SIZE).map(id => <SkeletonBlock key={id} className="h-11 w-full rounded-lg" />)}
-    </div> : query.isError ? <div role="alert" className="text-xs">
+    {query.isPending ? <TicketRowsSkeleton count={ids.length} /> : query.isError ? <div role="alert" className="text-xs">
       {t('taskList.loadFailed')} <button className="underline" onClick={refresh} type="button">{common('retry')}</button>
     </div> : <>
       {comparing && !rows.length && <p role="status" className="text-sm">{t('ticketTriage.noMatches')}</p>}

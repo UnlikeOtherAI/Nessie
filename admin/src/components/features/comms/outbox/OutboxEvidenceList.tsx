@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { Icon, type IconName } from '../../../primitives/icons'
-import type { OutboxEvidence, OutboxEvidenceKind } from './outbox-model'
+import type { OutboxEvidence, OutboxEvidenceKind } from '../../../../facades/comms/outbox-model'
 
 const KIND_ICONS: Record<OutboxEvidenceKind, IconName> = {
   conversation: 'conversations',

@@ -19,6 +19,7 @@ import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import { postedRunOf, type PostedRun } from './posted-run'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
+import { preloadThoughtProcessDialog } from './useThoughtProcessDialog'
 import {
   isAgentCardResponseMessage,
   isResearchRunRefMessage,
@@ -160,6 +161,9 @@ export const ChannelMessageRow = ({
   const thoughtProcess = postedRun && onOpenThoughtProcess
     ? { label: t('thinking.viewProcess', { name: displayName }), onOpen: () => onOpenThoughtProcess(postedRun) }
     : undefined
+  // The action that opens it is drawn once the row is hovered, focused or
+  // tapped, so the dialog's code starts loading with the first of those.
+  const preloadThoughtProcess = thoughtProcess ? preloadThoughtProcessDialog : undefined
   const canManageOwnMessage = !readOnly && message.role === 'user' && message.userId === meUserId
     && (!channelAdminOnlyPosting || viewerCanConfigureAnnouncements === true)
   // A research card is the server's pointer, not the person's words: editing
@@ -245,8 +249,10 @@ export const ChannelMessageRow = ({
         setActionInteraction((current) => current + 1)
         setActiveActionMessageId(message.id)
       }}
+      onFocus={preloadThoughtProcess}
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
+      onPointerEnter={preloadThoughtProcess}
       onPointerDown={(event) => {
         // A file, link or control owns its tap. Opening the row toolbar here
         // can move that control before pointerup and swallow the intended click.

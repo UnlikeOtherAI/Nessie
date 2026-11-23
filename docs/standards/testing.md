@@ -214,6 +214,15 @@ test task declares `api/prisma/**` as a shared input, independently of imports.
 Turbo still applies configuration and cache hashes when a selected task runs.
 CI orchestration changes run root regression tests without product compilation.
 Each production image follows its own Dockerfile and build-script inputs.
+The admin's first-download size is decided in the Build check, in its
+`Check the admin's size` step, and nowhere else in CI: a branch fails only when
+it is over a budget and larger than `main`'s saved measurement by more than the
+tolerance, `main` reports an overage in a GitHub issue without failing, and the
+admin image only prints its sizes. The rule, the three sizes and the tolerance
+are in [hosted admin delivery](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget);
+`admin/scripts/check-bundle-budget.test.mjs` (in the admin's `test`) and
+`scripts/admin-size.test.mjs` (in the other-packages leg) cover its decisions
+and the workflow wiring that keeps a size from holding a deploy.
 Main compares against a trusted,
 successful push run on an ancestor of the current commit, using the same
 workflow (`ci.yml` for server checks, `desktop-ci.yml` for native checks).

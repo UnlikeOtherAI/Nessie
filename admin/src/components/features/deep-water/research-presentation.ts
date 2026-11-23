@@ -97,9 +97,6 @@ export const reportNoun = (kind: DeepWaterReportKind | null): string =>
 export const downloadReportLabel = (kind: DeepWaterReportKind | null): string =>
   deepWaterText(kind === 'summary' ? 'report.downloadSummary' : 'report.download')
 
-/** The one line a summary carries everywhere it is shown (card, reply, list). */
-export const SUMMARY_NOTE = deepWaterText('report.summaryNote')
-
 export const sourcesLabel = (count: number | null): string | null =>
   count === null ? null : deepWaterText('sources.count', { count })
 

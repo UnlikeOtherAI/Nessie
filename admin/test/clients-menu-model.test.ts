@@ -4,8 +4,8 @@ import test, { before } from 'node:test'
 import * as React from 'react'
 
 import i18n from '../src/i18n/i18n.js'
-import { CommsProviderMark } from '../src/components/features/comms/CommsProviderMark'
-import { MailProviderMark } from '../src/components/features/mailbox/MailProviderMark'
+import { CommsProviderMark } from '../src/components/shared/CommsProviderMark'
+import { MailProviderMark } from '../src/components/shared/MailProviderMark'
 import {
   isSidebarBranch,
   type SidebarMenuGroup,

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useUpdateOutboxItem } from '../../../../facades/comms/outbox'
 import { useTeamContentContext } from '../../../../providers/useTeamContentContext'
 import { OutboxDraftSession } from './outbox-draft-session'
-import type { OutboxItem, OutboxMessage } from './outbox-model'
+import type { OutboxItem, OutboxMessage } from '../../../../facades/comms/outbox-model'
 
 // A failed save survives closing the reader. Scope the in-memory copy to this authenticated client and team.
 const sessions = new WeakMap<object, OutboxDraftSession>()

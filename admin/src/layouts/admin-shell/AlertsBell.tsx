@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Popover } from '../../components/overlays/Popover'
-import { BillingAccessAlert } from '../../components/features/billing/BillingAccessNotice'
+import { BillingAccessAlert } from '../../components/shared/BillingAccessNotice'
 import { AlertRow } from '../../components/shared/AlertRow'
 import { QueryState } from '../../components/shared/QueryState'
 import { SectionLabel } from '../../components/primitives/SectionLabel'

@@ -218,7 +218,7 @@ test('the compose route retains the channel team and hides mobile navigation chr
   const shell = readSource('../src/layouts/AdminShellLayout.tsx')
   const nativeShell = readSource('../../mobile/src/components/NativeShellFrame.tsx')
 
-  assert.match(router, /path: '\/channels',\n        element: <ChannelsPage \/>/)
+  assert.match(router, /path: '\/channels',\n        element: lazyElement\(ChannelsPage, 'feed'\)/)
   // Route-level code splitting (05-pages-routing.md F1): the compose screen
   // is lazy-loaded through the shared `lazyElement` Suspense wrapper rather
   // than a static import, so the element is no longer a bare JSX literal.

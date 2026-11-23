@@ -3,6 +3,7 @@ import { UnreadBadge } from '../../../primitives/UnreadBadge'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { formatRelativeTime } from '../../workflows/presentation'
+import { preloadThreadReplyPanel } from './LazyThreadReplyPanel'
 import type { ThreadParticipant } from './thread-replies'
 
 const MAX_AVATARS = 5
@@ -47,6 +48,8 @@ export const ReplySummaryBar = ({
         event.stopPropagation()
         onOpen()
       }}
+      onFocus={preloadThreadReplyPanel}
+      onPointerEnter={preloadThreadReplyPanel}
       type="button"
     >
       {participants.length > 0 ? (

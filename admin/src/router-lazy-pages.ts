@@ -1,4 +1,22 @@
 import { lazy } from 'react'
+import { earlyLoad } from './hooks/early-load'
+import { registerConversationScreenCode } from './navigation/screen-code'
+
+// The conversation screen is where almost every session lands, and it used to
+// be part of the first download for that reason. It loads on demand like every
+// other screen (docs/standards/admin/first-load.md), so its code is asked for
+// early instead, through `preloadChannelsPage`: by `main.tsx` before the
+// language loads when the document opens in Channels, by a work screen once it
+// is up and the browser is idle (`router.tsx`), and by a prewarmed navigation
+// into Channels (`navigation/prewarm.ts`, through `navigation/screen-code.ts`).
+// Code that has arrived renders without the route's skeleton (`earlyLoad`).
+const conversationScreen = earlyLoad(() =>
+  import('./pages/ChannelsPage').then((m) => ({ default: m.ChannelsPage })))
+export const ChannelsPage = lazy(conversationScreen.load)
+/** Start downloading the conversation screen. The one way to ask for it early. */
+export const preloadChannelsPage = conversationScreen.preload
+registerConversationScreenCode(preloadChannelsPage)
+
 export const CloudBrowserSettingsPage = lazy(() => import('./pages/admin/CloudBrowserSettingsPage').then((m) => ({ default: m.CloudBrowserSettingsPage })))
 export const SuperUsersPage = lazy(() => import('./pages/admin/SuperUsersPage').then((m) => ({ default: m.SuperUsersPage })))
 export const SafeguardingPage = lazy(() =>

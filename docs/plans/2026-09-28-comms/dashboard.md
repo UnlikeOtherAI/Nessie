@@ -146,7 +146,7 @@ never choose colours. Provider marks and other navigation icons retain their
 existing treatment. **As built (inbox rows):** a key outside that list takes
 one of the four colours by hash rather than blue, so a team's own stages read
 apart; the Inbox rows' stage pills and both menus' stage icons share the one
-rule (`components/features/comms/lifecycle-stage.ts`).
+rule (`facades/comms/lifecycle-stage.ts`).
 
 Merge suggestions follows Businesses and Locations and stays in Clients. A
 successful zero open count greys out the row, while it remains clickable to
@@ -491,7 +491,7 @@ section's home, so it is where a team that has set nothing up is met.
 the reader can see no Clients channel at all (`useCommsEndpoints` answers an
 empty list). A chosen CRM alone does not end it, because without a channel
 the Inbox is still empty and the steps are still the page. The decision lives
-in `components/features/comms/setup/clients-setup-state.ts`.
+in `facades/comms/clients-setup-state.ts`.
 
 **The introduction** (`ClientsIntroDialog`, mounted by the shell as
 `ClientsIntroGate` over every `/comms` route, so a deep link meets it as the

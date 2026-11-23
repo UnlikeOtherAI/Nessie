@@ -12,7 +12,7 @@ import { SidePanelShell } from '../../../shared/SidePanelShell'
 import { THREAD_PANEL_WIDTH_STORAGE_KEY } from '../../channels/thread-panel/thread-panel-layout'
 import { AgentConversationList, openListCadence } from './AgentConversationList'
 import { AgentConversationStartButton, useAgentConversationStart } from './AgentConversationStart'
-import { agentDisplayName } from '../agent-display-name'
+import { agentDisplayName } from '../../../../facades/agents/agent-display-name'
 
 /**
  * One width for the column whichever agent it is showing, so switching

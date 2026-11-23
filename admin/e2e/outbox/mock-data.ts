@@ -1,4 +1,4 @@
-import type { OutboxItem, OutboxRequest } from '../../src/components/features/comms/outbox/outbox-model'
+import type { OutboxItem, OutboxRequest } from '../../src/facades/comms/outbox-model'
 
 /**
  * A sales agent at Rush, a local brewery, asked to find the pubs nearby and

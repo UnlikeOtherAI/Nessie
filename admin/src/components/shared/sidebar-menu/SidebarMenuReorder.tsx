@@ -6,10 +6,10 @@ import { CSS } from '@dnd-kit/utilities'
 import type { ReactNode, RefObject } from 'react'
 
 import { Icon } from '../../primitives/icons'
-import type { SidebarMenuReorder as Reorder, SidebarMenuRow } from './model'
+import type { SidebarMenuItem, SidebarMenuReorder as Reorder, SidebarMenuRow } from './model'
 import { useSidebarReorderSiteAgent } from './useSidebarReorderSiteAgent'
 
-export const SidebarMenuReorder = ({
+const SidebarMenuReorder = ({
   children, labels, reorder, root, disabledIds,
 }: { children: ReactNode; labels: Map<string, string>; reorder: Reorder
   root: RefObject<HTMLDivElement | null>; disabledIds: string[] }) => {
@@ -49,7 +49,7 @@ export const SidebarMenuReorder = ({
   )
 }
 
-export const SidebarMenuSortableRow = ({
+const SidebarMenuSortableRow = ({
   children, reorder, row,
 }: { children: (handle: ReactNode) => ReactNode; reorder: Reorder; row: SidebarMenuRow }) => {
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef, transform, transition } =
@@ -76,5 +76,42 @@ export const SidebarMenuSortableRow = ({
         ><Icon name="grip" size="sm" /></button>,
       )}
     </div>
+  )
+}
+
+export type SidebarMenuReorderListProps = {
+  items: SidebarMenuItem[]
+  reorder: Reorder
+  /** The list element the rows are drawn in; the page assistant reads its movable rows from it. */
+  root: RefObject<HTMLDivElement | null>
+  /** A row that stays where it is, and everything that is not a row. */
+  renderItem: (item: SidebarMenuItem) => ReactNode
+  /** A movable row, given the handle it is dragged by. */
+  renderRow: (row: SidebarMenuRow, dragHandle: ReactNode) => ReactNode
+}
+
+/**
+ * A list whose rows can be dragged into another order. It is the only part of
+ * the sidebar that needs the drag library, so `SidebarMenuList` loads it when
+ * a list is movable (docs/standards/admin/first-load.md) and draws the same
+ * rows, not yet movable, until it arrives.
+ */
+export const SidebarMenuReorderList = ({
+  items, reorder, root, renderItem, renderRow,
+}: SidebarMenuReorderListProps) => {
+  const rows = items.filter((item) => item.kind === 'row')
+  return (
+    <SidebarMenuReorder
+      disabledIds={rows.filter((row) => row.disabled).map((row) => row.id)}
+      labels={new Map(rows.map((row) => [row.id, row.label]))}
+      reorder={reorder}
+      root={root}
+    >
+      {items.map((item) => item.kind === 'row' && reorder.ids.includes(item.id) ? (
+        <SidebarMenuSortableRow key={item.id} reorder={reorder} row={item}>
+          {(dragHandle) => renderRow(item, dragHandle)}
+        </SidebarMenuSortableRow>
+      ) : renderItem(item))}
+    </SidebarMenuReorder>
   )
 }

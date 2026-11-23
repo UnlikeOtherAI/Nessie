@@ -18,8 +18,7 @@ import {
   type MessageHistoryStatus,
 } from '../ChannelMessageFeed'
 import { ChannelSearchPanel } from '../ChannelSearchPanel'
-import { ChannelTabBar } from '../ChannelTabBar'
-import { ChannelTabPanels } from '../ChannelTabPanels'
+import { ChannelTabPanels, ChannelTabStrip } from '../ChannelTabPanels'
 import { ExternalAgentIntro } from '../ExternalAgentIntro'
 import { useFeedSteering } from '../useFeedSteering'
 import { AgentSessionHome } from '../../agents/conversations/AgentSessionHome'
@@ -331,7 +330,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {!props.packageEditor && !props.messagesOnly ? <ChannelTabBar
+          {!props.packageEditor && !props.messagesOnly ? <ChannelTabStrip
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
             showAutomationsTab={!isConversationSurface}

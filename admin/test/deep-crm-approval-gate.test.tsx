@@ -7,7 +7,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 import * as React from 'react'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 
@@ -17,6 +16,7 @@ import { approvalKeys } from '../src/facades/approvals/keys.js'
 import { AgentIdentityProvider } from '../src/providers/AgentIdentityProvider.js'
 import { AuthSessionProvider } from '../src/providers/AuthSessionProvider.js'
 import { ToastProvider } from '../src/providers/ToastProvider.js'
+import { renderLoadedMarkup } from './support/render-loaded-markup.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 await initializeLocalization()
@@ -94,9 +94,10 @@ const workerCard = (action: string) => ({
   },
 })
 
-const render = (
+// The gate loads DeepCRM's card when a request is DeepCRM's, so each render is read once the card has arrived.
+const render = async (
   metadata: Record<string, unknown>, approval: ApprovalRequestRecord, projectedReceipt = false,
-): Document => {
+): Promise<Document> => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
@@ -106,7 +107,7 @@ const render = (
   const client = new QueryClient()
   client.setQueryData(approvalKeys.detail(APPROVAL_ID), approval)
   try {
-    const html = renderToStaticMarkup(createElement(I18nextProvider, { i18n },
+    const html = await renderLoadedMarkup(createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
         createElement(MemoryRouter, null,
           createElement(AuthSessionProvider, null,
@@ -122,25 +123,25 @@ const render = (
   }
 }
 
-test('the card the worker posts for a DeepCRM request is DeepCRM\'s, with the role DeepCRM named', () => {
-  const doc = render(workerCard('deepcrm.tool.continue'), row('owner'))
+test('the card the worker posts for a DeepCRM request is DeepCRM\'s, with the role DeepCRM named', async () => {
+  const doc = await render(workerCard('deepcrm.tool.continue'), row('owner'))
   const card = doc.querySelector('[data-deep-crm-kind]')
   assert.ok(card, 'the DeepCRM card, not the generic tool gate')
   assert.equal(card.getAttribute('data-deep-crm-kind'), 'approval')
   assert.match(doc.body.textContent ?? '', /Approve erasing Anna Novak\?/)
   assert.match(doc.body.textContent ?? '', /Only a team owner other than/, 'crm_record_erase is owner-only')
-  assert.match(render(workerCard('deepcrm.tool.continue'), row('admin')).body.textContent ?? '',
+  assert.match((await render(workerCard('deepcrm.tool.continue'), row('admin'))).body.textContent ?? '',
     /A team admin or owner other than/)
 })
 
-test('a card the previous worker stamped tool.invoke still draws as DeepCRM\'s from the request row', () => {
-  const doc = render(workerCard('tool.invoke'), row('owner'))
+test('a card the previous worker stamped tool.invoke still draws as DeepCRM\'s from the request row', async () => {
+  const doc = await render(workerCard('tool.invoke'), row('owner'))
   assert.ok(doc.querySelector('[data-deep-crm-kind="approval"]'))
   assert.match(doc.body.textContent ?? '', /Only a team owner other than/)
 })
 
-test('a projected pending approval shows its live reason and decision status without approval controls', () => {
-  const doc = render(workerCard('deepcrm.tool.continue'), row('owner'), true)
+test('a projected pending approval shows its live reason and decision status without approval controls', async () => {
+  const doc = await render(workerCard('deepcrm.tool.continue'), row('owner'), true)
   const receipt = doc.querySelector('[data-testid="approval-receipt"]')
   assert.match(receipt?.textContent ?? '', /Approve erasing Anna Novak/)
   assert.match(receipt?.textContent ?? '', /Pending/)

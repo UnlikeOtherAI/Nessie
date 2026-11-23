@@ -46,8 +46,9 @@ const readinessReason = (details: unknown, viewerIsOrganizationAdmin: boolean): 
  * No answer came back — the connection dropped, or the request timed out. The
  * request may still have reached Nessie and been recorded, so this never
  * says it did not; trying again reuses its key, so it is never done twice.
+ * Worded at use, in the language the person is reading.
  */
-const NO_ANSWER = deepWaterText('brief.noAnswer')
+const noAnswer = (): string => deepWaterText('brief.noAnswer')
 
 /**
  * `DEEP_WATER_BRIEF_BUSY` means something different for each action: a reply
@@ -70,7 +71,7 @@ export const briefActionFailure = (
   viewerIsOrganizationAdmin: boolean,
 ): BriefActionFailure => {
   if (!(error instanceof ApiClientError)) {
-    return { message: NO_ANSWER, refetch: false, retrySameAction: true }
+    return { message: noAnswer(), refetch: false, retrySameAction: true }
   }
   const refuse = (message: string, refetch = false): BriefActionFailure => ({
     message,

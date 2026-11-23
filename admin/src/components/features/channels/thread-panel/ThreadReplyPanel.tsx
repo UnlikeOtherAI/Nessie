@@ -34,7 +34,7 @@ import { useFeedSteering } from '../useFeedSteering'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
 import { useArrivalComposerFocus } from './useArrivalComposerFocus'
 
-interface ThreadReplyPanelProps {
+export interface ThreadReplyPanelProps {
   activeChannel: ChannelRecord
   agentMap: Map<string, AgentRecord>
   channelUsers: UserRecord[]

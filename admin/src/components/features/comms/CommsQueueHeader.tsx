@@ -6,7 +6,7 @@ import { CommsConversationStateSchema, type CommsConversationSort } from '@nessi
 import { ContextMenu } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { Switch } from '../../primitives/Switch'
-import { COMMS_INBOX_ALL_STATES, type CommsInboxState } from './inbox-criteria'
+import { COMMS_INBOX_ALL_STATES, type CommsInboxState } from '../../../facades/comms/inbox-criteria'
 import { COMMS_INBOX_SORTS } from './inbox-sort'
 
 /** Open first, the states in the order a person works them, then every state. */

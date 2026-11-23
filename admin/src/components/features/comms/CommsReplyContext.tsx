@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { Notice } from '../../primitives/Notice'
-import { customerName } from './provider-names'
+import { customerName } from '../../../facades/comms/provider-names'
 import { describeReplyWindow } from './reply-window'
 import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
 

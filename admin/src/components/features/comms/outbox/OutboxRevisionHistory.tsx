@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useOutboxVersion, useOutboxVersions } from '../../../../facades/comms/outbox'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Disclosure } from '../../../shared/Disclosure'
-import type { OutboxItem } from './outbox-model'
+import type { OutboxItem } from '../../../../facades/comms/outbox-model'
 
 const LoadError = ({ retry }: { retry: () => void }) => {
   const { t } = useTranslation('commsOutbox')

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { customerRecordSeed } from '../customer-avatar'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { channelKey } from './contact-presentation'
