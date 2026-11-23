@@ -8,5 +8,6 @@
     "Write what the agent should do with its mail under When an email arrives, for example open a ticket for each Sentry alert.",
     "Blocked senders, and senders who send too much in an hour, go straight to Spam. People the agent emails after you press Send can answer it.",
     "The inbox is for reading: open whole threads, and ask the agent when something needs a reply. Each email it writes still waits for your Send."
-  ]
+  ],
+  "pullRequest": 1869
 }
