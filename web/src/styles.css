@@ -1796,7 +1796,7 @@ button {
 }
 
 .n-docs-menu {
-  --docs-menu-categories: 290px;
+  --docs-menu-categories: 330px;
   position: relative;
 }
 
@@ -1828,6 +1828,20 @@ button {
 .n-docs-menu-arrow {
   width: 9px;
   color: rgba(255, 255, 255, 0.4);
+}
+
+/* A category row leads with a close-up of its docs-home scene. */
+.n-nav .n-docs-menu-category-link {
+  grid-template-columns: 56px minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+.n-docs-menu-art {
+  grid-row: span 2;
+  align-self: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
 }
 
 .n-nav .n-docs-menu-category-shown .n-docs-menu-category-link {
@@ -1932,6 +1946,18 @@ button {
 
   .n-docs-menu-arrow {
     display: none;
+  }
+
+  .n-nav .n-docs-menu-category-link {
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .n-docs-menu-art {
+    grid-row: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
   }
 
   .n-docs-menu-expand {
