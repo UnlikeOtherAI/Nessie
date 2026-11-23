@@ -108,13 +108,18 @@ export const buildPersonalAssistantMentionEntities = (
     trigger: '@' as const,
   }))
 
-export const buildUserMentionEntities = (users: UserRecord[]): MentionEntity[] =>
-  users.map((user) => ({
-    id: user.id,
-    name: userDisplayLabel(user.displayName),
-    type: 'user' as const,
-    trigger: '@' as const,
-  }))
+export const buildUserMentionEntities = (users: UserRecord[]): MentionEntity[] => {
+  const counts = new Map<string, number>()
+  for (const user of users) {
+    const name = userDisplayLabel(user.displayName).toLowerCase()
+    counts.set(name, (counts.get(name) ?? 0) + 1)
+  }
+  return users.map(user => {
+    const name = userDisplayLabel(user.displayName)
+    return { id: user.id, name, trigger: '@', type: 'user',
+      ...((counts.get(name.toLowerCase()) ?? 0) > 1 ? { detail: user.email || user.id } : {}) }
+  })
+}
 
 function findTokenMatch<T>(
   text: string,

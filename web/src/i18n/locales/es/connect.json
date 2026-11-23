@@ -46,8 +46,9 @@
     "items": [
       "<strong>Tickets:</strong> buscar proyectos y tableros, crear, editar y mover tickets, comentar, adjuntar archivos y gestionar etiquetas, tipos de ticket y listas de comprobación.",
       "<strong>Documentos:</strong> leer tus espacios de conocimiento, redactar y editar documentos y spreadsheets, y pedirte que publiques uno.",
-      "<strong>Clientes:</strong> leer y trabajar la bandeja de clientes en correo, SMS, Facebook, Instagram y chat de la web; mantener contactos y listas de contactos; preparar campañas de boletines, que una persona siempre envía; y leer los envíos de formularios de contacto."
+      "<strong>Clientes:</strong> todo lo que puedes hacer en Clientes: la bandeja de entrada de clientes por correo, SMS, Facebook, Instagram y chat de la web; la bandeja de salida; contactos y fichas de clientes; el contacto con clientes; boletines; formularios; canales; números de teléfono y la firma de correo de la empresa. Algunos pasos siempre los haces tú: iniciar sesión en la página del proveedor, escribir una contraseña, pagar, compartir un documento públicamente y responder a una tarjeta de aprobación."
     ],
+    "phoneVerification": "Para verificar tu número de teléfono, abre el enlace que te da la aplicación e introduce el código del SMS en Nessie.",
     "start": "Inicia una conversación con algo como «enumera mis proyectos de Nessie»."
   },
   "manage": {

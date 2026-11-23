@@ -15,8 +15,7 @@ export const enqueueMessageAgentWake = async (tx: Prisma.TransactionClient, cont
   answeredCard?: boolean
 }): Promise<void> => {
   const { input, message, channelId, channelAgents, agentMentions } = context
-  // Ticket steering and an answered waiting card already enqueue their own work
-  // in this transaction. A broadcast reply copy is never passed to this service.
+  // Ticket steering and the waiting card each own the delivery of their answer.
   if (input.ticketWorkSteer || context.answeredCard || channelAgents.length === 0) return
   if (!input.actorContext) throw new Error('Message agent wake requires its authorizer context')
   await enqueueOrchestrateDecide(tx, {

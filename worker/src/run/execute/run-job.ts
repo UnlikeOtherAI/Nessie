@@ -1,3 +1,5 @@
+import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
+import { revalidateInvestigation } from './investigation-receipts.js'
 import { createWorkerHumanAuthority } from '../human-authority.js'
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
@@ -117,6 +119,8 @@ const runJobUnderFence = async (
     await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
     await assertHumanAuthority()
+    context.assertInvestigationCurrent = () => revalidateInvestigation(deps, payload, context)
+    await admitNarrativeInvestigations(deps, payload, context, await readNarrativeAncestry(deps, context))
     await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload, deps.humanAuthorityAdmission)
     assertGlobalAgentRunPlacement(context)
     await admitContextAgentCore(deps.prisma, payload, context)

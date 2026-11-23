@@ -46,8 +46,9 @@
     "items": [
       "<strong>Uzdevumi:</strong> atrast projektus un dēļus, izveidot, rediģēt un pārvietot uzdevumus, komentēt, pievienot failus un pārvaldīt etiķetes, uzdevumu veidus un kontrolsarakstus.",
       "<strong>Dokumenti:</strong> lasīt jūsu zināšanu telpas, sagatavot un rediģēt dokumentus un spreadsheets un lūgt jums publicēt vienu no tiem.",
-      "<strong>Klienti:</strong> lasīt un apstrādāt klientu iesūtni e-pastā, SMS, Facebook, Instagram un tīmekļa vietnes tērzēšanā; glabāt kontaktus un kontaktu sarakstus; sagatavot jaunumu vēstuļu kampaņas, ko vienmēr nosūta persona; un lasīt kontaktformu iesniegumus."
+      "<strong>Klienti:</strong> viss, ko var darīt Klientos: iesūtne e-pastā, SMS, Facebook, Instagram un tīmekļa vietnes tērzēšanā, Outbox, kontakti un klientu ieraksti, outreach, jaunumu vēstules, veidlapas, kanāli, tālruņa numuri un uzņēmuma e-pasta paraksts. Dažus soļus vienmēr veicat paši: pieteikšanās pakalpojumu sniedzēja lapā, paroles ievadīšana, maksājums, dokumenta publiska kopīgošana un atbilde apstiprinājuma kartei."
     ],
+    "phoneVerification": "Lai apstiprinātu savu tālruņa numuru, atver lietotnes sniegto saiti un ievadi īsziņā saņemto kodu rīkā Nessie.",
     "start": "Sāciet sarunu ar kaut ko līdzīgu “uzskaiti manus Nessie projektus”."
   },
   "manage": {

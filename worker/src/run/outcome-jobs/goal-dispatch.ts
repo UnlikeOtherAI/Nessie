@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { claimCheckpointForRun } from '../execute/checkpoint.js'
+import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
   AuthorizedActionContextSchema, GoalOwnerSchema, RunExecuteJobPayloadSchema,
@@ -8,7 +9,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import {
-  accountGoalTurn, enqueueGoalDispatch, goalView, inheritRunContextFields, loadGoalAssignment,
+  accountGoalTurn, claimCheckpointForRun, enqueueGoalDispatch, goalView, inheritRunContextFields, loadGoalAssignment,
   goalHasPendingHelpers, lockGoal, parseGoalMetadata, readGoalRow, requireGoalOwner, writeGoalMetadata,
 } from '@nessie/team-admin'
 
@@ -67,7 +68,8 @@ const wakeGoalAfterConversationTurn = async (prisma: PrismaClient, threadId: str
 }
 
 /** Queue/owner cursor advance is atomic with the existing run, task and queue unit. */
-export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknown): Promise<string | null> => {
+export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknown,
+  admission?: HumanAuthorityAdmission): Promise<string | null> => {
   const input = Dispatch.parse(raw)
   const { row: rootRow } = await requireGoalOwner(prisma, input.actorContext, input.owner)
   const current = parseGoalMetadata(rootRow.goalMetadata)
@@ -76,6 +78,7 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
   const assignment = await loadGoalAssignment(prisma, input.actorContext, input.owner, input.revision)
   const source = await prisma.run.findUniqueOrThrow({ where: { id: input.sourceRunId } })
   const rootPayload = RunExecuteJobPayloadSchema.parse(parseGoalMetadata(rootRow.goalMetadata)?.admissionPayload)
+  const verify = await prepareCheckpointEvidence(prisma, admission)(source.id, rootPayload.actorContext)
   return prisma.$transaction(async (tx) => {
     await lockGoal(tx, input.owner)
     const row = await readGoalRow(tx, input.owner)
@@ -84,7 +87,7 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       || goalView(input.owner, row.status, goal).state !== 'active') return null
     if (await goalHasPendingHelpers(tx, goal.budgetRootRunId)) return null
     const checkpoint = await tx.runCheckpoint.findUnique({ where: { runId: source.id },
-      select: { id: true, consumedByRunId: true } })
+      select: { id: true, consumedByRunId: true, reason: true, sources: true } })
     if (checkpoint?.consumedByRunId) return null
     if (await tx.run.findFirst({ where: { continuationOfRunId: source.id }, select: { id: true } })) return null
     const slot = { agentId: source.agentId, threadId: source.threadId,
@@ -99,21 +102,22 @@ export const dispatchGoalContinuation = async (prisma: PrismaClient, raw: unknow
       outcomeJobId: input.owner.kind === 'outcome_job' ? input.owner.id : null,
       goalOwnerKind: input.owner.kind, goalOwnerId: input.owner.id, goalRevision: input.revision,
       goalBudgetRootRunId: assignment.budgetRootRunId, status: 'pending' } })
-    if (checkpoint
-      && !await claimCheckpointForRun(tx, { checkpointId: checkpoint.id, runId: run.id })) {
-      throw new Error('CHECKPOINT_ALREADY_CONSUMED')
-    }
     const task = await tx.task.create({ data: { organizationId: row.organizationId,
       agentId: source.agentId, runId: run.id, status: 'inbox', purpose: 'Continue the explicit goal' } })
     const thread = await tx.thread.findUniqueOrThrow({ where: { id: source.threadId }, select: { channelId: true } })
+    const actorContext = withActionContext(rootPayload.actorContext, { agentId: parseAgentId(source.agentId),
+      channelId: parseChannelId(thread.channelId), taskId: parseTaskId(task.id),
+      threadId: parseThreadId(source.threadId) })
+    if (checkpoint && !await claimCheckpointForRun(tx, checkpoint, run.id,
+      receipts => verify(tx, receipts, actorContext))) {
+      throw new Error('CHECKPOINT_ALREADY_CONSUMED')
+    }
     await enqueueRunExecution(tx, { agentId: parseAgentId(source.agentId),
       runId: parseRunId(run.id), taskId: parseTaskId(task.id), threadId: parseThreadId(source.threadId),
       messageId: rootPayload.messageId, interactive: false,
       ...(source.principalUserId ? { principalUserId: source.principalUserId } : {}),
       ...(rootPayload.creditBudgetIntent ? { creditBudgetIntent: rootPayload.creditBudgetIntent } : {}),
-      actorContext: withActionContext(rootPayload.actorContext, { agentId: parseAgentId(source.agentId),
-        channelId: parseChannelId(thread.channelId), taskId: parseTaskId(task.id),
-          threadId: parseThreadId(source.threadId) }),
+      actorContext,
     }, `goal:${input.owner.kind}:${input.owner.id}:${input.revision}:${input.cursor}`)
     goal.cursor += 1
     await writeGoalMetadata(tx, input.owner, goal, row.goalRevision)

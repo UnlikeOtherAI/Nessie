@@ -4,6 +4,7 @@ import type { AuthorizedActionContext, CommsContactDetail, CommsContactMerge } f
 import type { CommsConversationScope } from '../conversation-query.js'
 import { contactStandings, loadVisibleContact } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
+import { loadContactLanguagePolicy } from './language-policy.js'
 import { mergeCrmView } from './merge.js'
 import { loadContactIdentities, loadContactLabels, loadContactSummaries } from './read.js'
 import { loadVisibleSuggestions, suggestionViews } from './suggestion-rows.js'
@@ -84,7 +85,7 @@ export const loadContactDetail = async (
     loadContactIdentities(deps, actor, contact.id),
     loadVisibleSuggestions(deps, actor, { teamIds: [contact.teamId], status: 'open', contactId: contact.id }),
     loadContactMerges(deps, actor, contact.id),
-    deps.prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contact.id } }),
+    loadContactLanguagePolicy(deps.prisma, contact.id),
   ])
   const summary = summaries.get(contact.id)
   if (!summary) return null
@@ -97,18 +98,7 @@ export const loadContactDetail = async (
       identities,
       suggestions: await suggestionViews(deps, actor, scope, suggestions),
       merges,
-      languagePolicy: languagePolicy ? {
-        languages: languagePolicy.languages,
-        preferredLanguage: languagePolicy.preferredLanguage,
-        handling: languagePolicy.handling === 'shared_language_required'
-          ? 'shared_language_required' : 'translation_allowed',
-        revision: languagePolicy.revision,
-      } : {
-        languages: [],
-        preferredLanguage: null,
-        handling: 'translation_allowed',
-        revision: 1,
-      },
+      languagePolicy,
     },
   }
 }

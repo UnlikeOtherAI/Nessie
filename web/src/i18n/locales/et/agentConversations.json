@@ -37,6 +37,16 @@
       "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
     ]
   },
+  "mentionTeammate": {
+    "title": "Maini tiimikaaslast, kes pole kanaliga liitunud",
+    "intro": "Kirjuta kanalipostitusse või lõime vastusesse @, vali tiimikaaslane ja vajuta saatmisnuppu. Kui ta pole kanali liige, näitab Nessie ainult sulle kaarti. See kehtib ka avalikes kanalites. Iga valik postitab algse sõnumi sinna, kuhu selle kirjutasid.",
+    "choices": [
+      "<strong>Postita ja saada otsesõnum</strong> saadab inimesele ka ühe koopia sinu kirjutatud tekstist eravestluses. Ta jääb kanalist välja ning faile ja kanali ajalugu kaasa ei saadeta.",
+      "<strong>Lisa kanalisse ja postita</strong> lisab inimese liikmeks, kui sul on selleks õigus. Seejärel saab ta kanalit lugeda ja mainimist näha.",
+      "<strong>Postita ainult kanalisse</strong> jätab inimese kanalist välja. See valik ei saada otsesõnumit ega lisateavitust @-mainimise kohta. Kohustuslike tiimiteadaannete ja nõutud kinnituste puhul kehtivad eraldi teavitusreeglid."
+    ],
+    "cancel": "Kirjutamise jätkamiseks sulge kaart, vajuta Escape või mine enne valimist tagasi. Mustand ja manused jäävad alles."
+  },
   "webhooks": {
     "title": "Teavituste saatmine teistest tööriistadest",
     "intro": "Anna tööriistale, näiteks oma jälgimissüsteemile, build-serverile või skriptile, kanalis oma aadress. Kõik, mis see sinna saadab, ilmub kanalisse sõnumina sinu valitud nime all.",
@@ -133,11 +143,28 @@
     "title": "Agendi välimuse muutmine",
     "text": "Palu vestluses agendil oma avatari muuta. Portree loomiseks vali stiil või jäta alles vaikeikoon. Oma isikliku assistendi portreed näed ainult sina."
   },
+  "results": {
+    "title": "Tulemuste kasutamine vestluses",
+    "items": [
+      "Vali piletite loendis <strong>Võrdle pileteid</strong>. Filtreeri või sordi loendit ja märgi soovitud piletid. Jaga kaardilt oma valikut või palu agendil võrrelda prioriteete lõimes, kuhu piletite loend postitati. Kui sul on õigus, vali uus prioriteet ja salvesta see.",
+      "Ava Deep Wateri lähteülesandes <strong>Võrdle uurimisplaane</strong>. Vaheta plaane ja muuda nende jaotisi või ajavahemikke. Iga plaan säilitab oma muudatused. Käivita valitud plaan või küsi teistsugust lähenemist.",
+      "Küsi dokumentide, meilide või CRM-i kirjete loendit. Vali rida, et seda vestluse kohal lugeda. Sulge eelvaade, et naasta samale lehele, või ava kogu kirje. Näed üksnes kirjeid, millele sul on juurdepääs.",
+      "Ava veebiotsingu tulemuse küsimuseväli või vali graafikul ajavahemik, kui see valik on olemas. Vahemiku kohta küsimiseks vali lõpp-periood. Kaasata saad kuni seitse järjestikust perioodi. Kirjuta küsimus ja saada see koos valikuga vastuselõime.",
+      "Uue veebiotsingu tulemuste lehe avamine maksab ühe otsingu hinna. Kui küsid selle lehe tulemuse kohta, kontrollib Nessie uuesti sinu juurdepääsu ja agent kasutab vastamiseks valitud tulemust. Küsimuse eest teist otsingutasu ei lisandu.",
+      "Kui tulemuste lehe avamisest on möödunud 15 minutit, tuleb tulemust värskendada. Sinu küsimus jääb tekstiväljale alles. Vali <strong>Värskenda otsingut</strong>, et kinnitada veel üks tasuline otsing. Vaata tulemus ja võimalikud muudatused üle ning vali küsimuse saatmiseks <strong>Kinnita ja küsi</strong>. Kui tulemust enam pole, saad kasutada oma mustandit mõne teise tulemusega."
+    ]
+  },
   "cards": {
     "title": "Kaardid ja turvaline sisestus",
     "items": [
       "Agendid kasutavad kaarte kõige jaoks, mille üle pead otsustama või mida pead täitma: e-kirja mustand, mida saata, valik variantide vahel, plaan kinnitamiseks.",
-      "Kaardi nupu vajutamine kirjutab vestlusse tavalise sõnumi sinu nimel, nii et kõik näevad, mis otsustati ja kes seda tegi.",
+      "Vali vestluses valgel kaardil sobiv vastus. Mõnel kaardil saad valida mitu vastust. Pärast vastuse saatmist on vestluses näha, kes vastas.",
+      "Sinu valik võib avada lisavälja, näiteks ruumi määramiseks kohapealse kohtumise puhul. Kui muudad valikut ja väli kaob, jäetakse sellele väljale sisestatu arvestamata.",
+      "Ava üksikasjad, et vaadata kaardi andmeid ilma agendilt uut sõnumit küsimata.",
+      "Vanemaid sõnumeid saad endiselt teksti järgi otsida, isegi kui nende kaartidel enam nuppe pole.",
+      "Varasema otsuse kohta saad küsida samas vestluses. Agent saab uuesti avada kaardi andmed, millele tal on juurdepääs.",
+      "Sõnumivälja kohal näitab <strong>Ootab sinu vastust</strong> kaarti, millele saad vastata. Vasta seal või ava algne sõnum.",
+      "Kaardi koostamise ajal võid näha selle pealkirja ja väljavõtet. Pärast avaldamist saad kasutada nuppe. Kui kaardi olek viitab selle avaldanud käivitusele, vali see, et näha agendi mõttekäiku vestluses.",
       "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse.",
       "Kui agent ei saa midagi avada, sest selleks on vaja kontot, näiteks linki failile privaatses hoidlas, pakub ta ühendust kaardil. Vali rakendus ja logi sisse otse kaardil; seda saad kasutada ainult sina. Kui sinu soov vajab seda ühendust, jätkab agent kohe, kui ühendus töötab.",
       "Kaart soovitab rakendusi, mille Nessie on teinud või üle vaadanud, sinu organisatsiooni enda rakendusi ja rakendusi, mille oled juba ühendanud. Rakendust, mida Nessie pole üle vaadanud, soovitatakse ainult siis, kui selle avaldab teenuse enda tegija, ja agent ütleb sulle, et Nessie pole seda üle vaadanud.",

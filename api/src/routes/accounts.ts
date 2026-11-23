@@ -1,7 +1,6 @@
-import { isAdminActor } from '@nessie/schemas'
 import { mailConnectionSignatureSettings, MailboxSignatureSettingsError } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
+import { buildVisibleAgentWhere } from '@nessie/db'
 import {
   MailAutomationSettingsInputSchema,
   MailAutomationSettingsSchema,
@@ -22,10 +21,10 @@ import {
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { readRequestTeamName } from '../services/request-team-name.js'
 import { gmailToolsState, mailboxToolsState, readAccountAgentGrants } from '../services/accounts/account-grants-read.js'
 import { listAccounts, loadAccount, viewerTeamIds } from '../services/accounts/account-reads.js'
-import { readCommsAccounts, readMailboxAccounts, type AccountViewer } from '../services/accounts/account-sources.js'
+import { readCommsAccounts, readMailboxAccounts } from '../services/accounts/account-sources.js'
+import { accountViewer } from '../services/accounts/account-viewer.js'
 import { readAccountUsedIn } from '../services/accounts/account-used-in.js'
 import { mailAutomationSettings } from '../services/accounts/mail-automation-settings.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -53,17 +52,7 @@ import type { RouteDeps } from './types.js'
 
 const AgentParams = z.object({ agentId: z.string().uuid() }).strict()
 
-export const accountViewer = (actor: AuthorizedActionContext,
-  deps?: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>): AccountViewer => ({
-  isManager: isAdminActor(actor),
-  isOrganizationAdmin: isAdminActor(actor),
-  organizationId: actor.tenant.organizationId,
-  teamId: selectedTeamIdOf(actor.tenant),
-  userId: actor.actor.actorId,
-  actorContext: actor,
-  ...(deps ? { readTeamName: (teamId: string) => readRequestTeamName(deps.prisma, actor, teamId,
-    { assuranceResolver: deps.uoaAssuranceResolver }) } : {}),
-})
+export { accountViewer } from '../services/accounts/account-viewer.js'
 
 const notFound = (reply: FastifyReply): FastifyReply => {
   sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
@@ -229,7 +218,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
           return reply
         }
         if (!result) return notFound(reply)
-        return createApiResponse(MailboxSignatureSettingsSchema.parse(result))
+        return createApiResponse(MailboxSignatureSettingsSchema.parse(result.settings))
       } catch (error) {
         if (!(error instanceof MailboxSignatureSettingsError)) throw error
         sendApiError(reply, 400, error.code, error.message)

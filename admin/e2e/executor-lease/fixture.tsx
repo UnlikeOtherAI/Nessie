@@ -74,7 +74,7 @@ const FixtureComposer = ({
       hasUnresolvedAttempt={false}
       mentionEntities={[]}
       mentionInvite={{
-        error: null, onCancel: () => {}, onInviteAndSend: () => {}, onSendWithoutInviting: () => {},
+        error: null, onCancel: () => {}, onChoose: () => {},
         pending: false, prompt: null,
       }}
       mentionRef={mentionRef}

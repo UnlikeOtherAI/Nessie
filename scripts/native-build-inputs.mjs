@@ -22,7 +22,8 @@ const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
   'packages/schemas/src/site-agent-chat.ts', 'packages/schemas/src/landing-teams.ts',
   'packages/schemas/src/clients-profile-model.ts', 'packages/schemas/src/crm-journal.ts',
   'packages/schemas/src/crm-record-watch.ts', 'packages/schemas/src/github-ci.ts',
-  'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts'];
+  'packages/schemas/src/sentry-webhooks.ts', 'packages/schemas/src/billing-access.ts',
+  'packages/schemas/src/comms-saved-reply-import.ts'];
 
 const normalized = (text) => text.split(/\r?\n/).filter((line) => line.trim()
   && !line.trimStart().startsWith('#')).join('\n');

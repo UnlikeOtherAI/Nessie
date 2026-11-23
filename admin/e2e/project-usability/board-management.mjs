@@ -76,11 +76,11 @@ const createBoardThroughUi = async ({ adminUrl, onCreated, page, projectId, shot
   assert.ok(await create.isVisible(), 'New board keeps its primary Create board action visible')
   await create.click()
   await dialog.waitFor({ state: 'hidden' })
-  await page.waitForURL(new RegExp(`/projects/${projectId}/boards/[^/]+/settings(?:\\?tab=general)?$`, 'u'))
-  const boardId = new URL(page.url()).pathname.match(new RegExp(`/projects/${projectId}/boards/([^/]+)/settings$`, 'u'))?.[1]
+  await page.waitForURL(url => url.pathname === `/projects/${projectId}/board` && url.searchParams.has('board'))
+  const boardId = new URL(page.url()).searchParams.get('board')
   if (!boardId) throw new Error('new board route did not contain its board id')
-  onCreated(decodeURIComponent(boardId))
-  return decodeURIComponent(boardId)
+  onCreated(boardId)
+  return boardId
 }
 
 /** Drives Settings › Boards, the create dialog and its one-shot doorway, and board settings. */
@@ -107,7 +107,7 @@ export const exerciseBoardManagement = async ({
   const table = page.getByRole('table', { name: 'Project boards' })
   const sourceRow = boardListRow(page, sourceBoard.name)
   await sourceRow.waitFor()
-  assert.match(await sourceRow.first().innerText(), /Kanban|Iterations/u, 'board list names the board style')
+  assert.doesNotMatch(await sourceRow.first().innerText(), /Kanban|Iterations/u, 'board list omits retired board styles')
   assert.match(await sourceRow.first().innerText(), /columns/u, 'board list names the column count')
   assert.match(await sourceRow.first().innerText(), /Default/u, 'board list names the default board')
   assert.ok(await table.getByRole('link', { name: 'Open board' }).count() > 0, 'each board has an Open board doorway')
@@ -125,13 +125,7 @@ export const exerciseBoardManagement = async ({
   })
   const board = await waitForBoard(call, token, projectId, boardName)
   assert.equal(board.id, createdBoardId, 'creation identifies the board it just made')
-  const landedUrl = new URL(page.url())
-  assert.equal(landedUrl.pathname, `/projects/${projectId}/boards/${board.id}/settings`, 'creation lands on the new board settings')
-  assert.ok([null, 'general'].includes(landedUrl.searchParams.get('tab')), 'creation lands on General settings')
-  await page.getByRole('heading', { name: boardName, exact: true }).waitFor()
-  const settingsTabs = page.getByRole('tablist', { name: 'Board settings' })
-  assert.equal(await settingsTabs.getByRole('tab', { name: 'General' }).getAttribute('aria-selected'), 'true', 'general is selected after creation')
-  await shot(page, 'desktop-board-management-general')
+  await page.locator('[data-kanban-board-viewport]').waitFor()
 
   await gotoBoardList(page, adminUrl, projectId)
   await boardListRow(page, boardName).getByRole('link', { name: 'Open board' }).click()
@@ -142,6 +136,10 @@ export const exerciseBoardManagement = async ({
 
   await boardListRow(page, boardName).getByRole('link', { name: 'Settings' }).click()
   await waitForSettings(page, projectId, board.id, 'general')
+  await page.getByRole('heading', { name: boardName, exact: true }).waitFor()
+  const settingsTabs = page.getByRole('tablist', { name: 'Board settings' })
+  assert.equal(await settingsTabs.getByRole('tab', { name: 'General' }).getAttribute('aria-selected'), 'true')
+  await shot(page, 'desktop-board-management-general')
   const nameField = page.getByLabel('Board name')
   await nameField.fill(renamedBoardName)
   await nameField.blur()
@@ -233,7 +231,7 @@ export const exerciseBoardManagementPhone = async ({ adminUrl, board, page, proj
   const openBoard = row.getByRole('link', { name: 'Open board' })
   const settings = row.getByRole('link', { name: 'Settings' })
   const rowText = await row.innerText()
-  assert.match(rowText, /Kanban/u, 'phone board row names its style')
+  assert.doesNotMatch(rowText, /Kanban|Iterations/u, 'phone board row omits retired board styles')
   assert.match(rowText, /Default/u, 'phone board row names the default board')
   assert.match(rowText, /columns/u, 'phone board row names its column count')
   for (const [label, locator] of [['New board', newBoard], ['Open board', openBoard], ['Settings', settings]]) {
@@ -265,13 +263,15 @@ export const exerciseBoardManagementPhone = async ({ adminUrl, board, page, proj
   await page.waitForURL(boardListUrl(projectId))
   await boardListRow(page, board.name).getByRole('link', { name: 'Settings' }).click()
   await waitForSettings(page, projectId, board.id, 'general')
-  const tabs = page.getByRole('tablist', { name: 'Board settings' })
+  const switcher = page.getByRole('button', { name: 'Board settings', exact: true })
+  const box = await switcher.boundingBox()
+  assert.ok(box && box.height >= 44, 'the settings switcher has a 44px phone touch target')
+  await switcher.click()
+  const settingsMenu = page.getByRole('listbox', { name: 'Board settings' })
   for (const name of ['General', 'Columns', 'Watchers']) {
-    const box = await tabs.getByRole('tab', { name }).boundingBox()
-    assert.ok(box, `${name} tab is visible on a phone`)
-    assert.ok(box.height >= 44, `${name} tab keeps a 44px touch target (was ${box.height}px)`)
+    await settingsMenu.getByRole('option', { name, exact: true }).waitFor()
   }
-  await tabs.getByRole('tab', { name: 'Watchers' }).click()
+  await settingsMenu.getByRole('option', { name: 'Watchers', exact: true }).click()
   await waitForSettings(page, projectId, board.id, 'watchers')
   const recipientBox = await page.getByLabel('Tell').boundingBox()
   assert.ok(recipientBox, 'watcher recipient control is visible on a phone')

@@ -77,7 +77,7 @@ export const salesLifecycleSettings = async (
 }
 
 export const conversationSalesStage = async (
-  deps: LifecycleDeps, actor: AuthorizedActionContext, conversationId: string, streamId: string,
+  deps: Pick<LifecycleDeps, 'prisma'>, actor: AuthorizedActionContext, conversationId: string, streamId: string,
   correction?: SalesStageCorrection,
 ) => {
   const { teamId, organizationId } = actor.tenant

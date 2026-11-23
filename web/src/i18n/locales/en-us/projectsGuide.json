@@ -115,7 +115,7 @@
       "Under <strong>Delete project</strong>, choose <strong>Delete project</strong>, then <strong>Delete</strong>."
     ],
     "after": [
-      "Deleting cannot be undone. Nessie refuses while the project still holds documents or has computers shared with it, and links you to each, so nothing is lost by accident. A project that mirrors a team cannot be deleted. When you only want it out of the way, archive it instead."
+      "Deleting cannot be undone. Nessie refuses while the project still holds documents or has computers shared with it, and links you to each, so nothing is lost by accident. A project that mirrors a team cannot be deleted. When you only want it out of the way, archive it instead. After moving or deleting the remaining documents, try deleting the project again."
     ]
   },
   "words": {

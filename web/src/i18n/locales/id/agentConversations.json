@@ -37,6 +37,16 @@
       "Saat agen menyebut Anda dengan <strong>@</strong>, atau mengirim kartu yang menunjuk Anda untuk menjawab, Anda mendapat entri di lonceng Anda dan notifikasi yang sama di perangkat Anda seperti saat seseorang menyebut Anda. <strong>Pengaturan › Notifikasi › Sebutan</strong> menghidupkan atau mematikan notifikasi di perangkat. Membisukan saluran juga menghentikannya; entri di lonceng Anda tetap ada."
     ]
   },
+  "mentionTeammate": {
+    "title": "Menyebut rekan tim yang belum bergabung di kanal",
+    "intro": "Dalam postingan kanal atau balasan utas, ketik @, pilih rekan tim, lalu tekan Kirim. Jika ia bukan anggota kanal, Nessie menampilkan kartu yang hanya dapat Anda lihat, bahkan di kanal publik. Setiap pilihan memposting pesan asli di tempat Anda menulisnya.",
+    "choices": [
+      "<strong>Posting dan kirim pesan langsung</strong> juga mengirim satu salinan teks yang Anda ketik ke percakapan pribadi dengan rekan tersebut. Ia tidak bergabung di kanal, dan file maupun riwayat kanal tidak ikut dikirim.",
+      "<strong>Tambahkan ke kanal dan posting</strong> menambahkan rekan sebagai anggota jika Anda memiliki izin. Ia kemudian dapat membaca kanal dan melihat sebutan Anda.",
+      "<strong>Posting hanya di kanal</strong> membiarkan rekan tetap di luar kanal. Pilihan ini tidak mengirim pesan langsung atau notifikasi tambahan untuk sebutan @. Pengumuman wajib tim dan konfirmasi yang diwajibkan mengikuti aturan notifikasinya masing-masing."
+    ],
+    "cancel": "Untuk melanjutkan penyuntingan, tutup kartu, tekan Escape, atau kembali sebelum memilih. Draf dan lampiran Anda tetap tersimpan."
+  },
   "webhooks": {
     "title": "Kirim peringatan dari alat lain",
     "intro": "Berikan alamat sendiri di sebuah saluran kepada alat seperti sistem pemantauan Anda, server build, atau skrip. Semua yang dikirimnya ke sana muncul di saluran sebagai pesan dengan nama yang Anda pilih.",
@@ -133,11 +143,28 @@
     "title": "Mengubah tampilan agen",
     "text": "Minta agen dalam percakapan untuk mengubah avatarnya. Pilih gaya untuk membuat potret atau pertahankan ikon bawaan. Hanya Anda yang dapat melihat potret asisten pribadi Anda."
   },
+  "results": {
+    "title": "Menggunakan hasil di percakapan",
+    "items": [
+      "Pada daftar tiket, pilih <strong>Bandingkan tiket</strong>. Filter atau urutkan daftar, lalu centang tiket yang Anda inginkan. Bagikan pilihan atau minta agen membandingkan prioritas di utas tempat daftar tiket diposting. Jika diizinkan, pilih prioritas baru lalu simpan.",
+      "Pada ringkasan Deep Water, buka <strong>Bandingkan rencana riset</strong>. Beralihlah dari satu rencana ke rencana lain dan edit bagian atau rentang tanggalnya. Setiap rencana menyimpan perubahannya. Mulai rencana pilihan Anda atau minta pendekatan lain.",
+      "Minta daftar dokumen, email, atau rekaman CRM. Pilih baris untuk membacanya di atas percakapan. Tutup pratinjau untuk kembali ke halaman yang sama atau buka rekaman lengkap. Hanya item yang dapat Anda akses yang ditampilkan.",
+      "Buka kolom pertanyaan pada hasil pencarian web atau pilih periode pada grafik yang mendukungnya. Untuk menanyakan rentang waktu, pilih periode akhir. Anda dapat menyertakan hingga tujuh periode berurutan. Tulis pertanyaan dan kirim bersama pilihan Anda ke utas balasan.",
+      "Membuka halaman baru hasil pencarian web dikenai biaya satu pencarian. Jika Anda bertanya tentang hasil pada halaman itu, Nessie memeriksa kembali akses Anda dan agen menjawab berdasarkan hasil yang dipilih. Pertanyaan itu tidak dikenai biaya pencarian kedua.",
+      "Setelah 15 menit, hasil pada halaman yang Anda buka perlu diperbarui. Pertanyaan Anda tetap tersimpan di kolom. Pilih <strong>Perbarui pencarian</strong> untuk menyetujui satu pencarian berbayar lagi. Periksa hasil yang muncul beserta perubahannya, lalu pilih <strong>Konfirmasi dan tanyakan</strong> untuk mengirim pertanyaan. Jika hasil itu sudah tidak ada, pilih hasil lain untuk menggunakan draf Anda."
+    ]
+  },
   "cards": {
     "title": "Kartu dan entri aman",
     "items": [
       "Agen menggunakan kartu untuk apa pun yang perlu Anda putuskan atau isi: draf email yang akan dikirim, pilihan di antara beberapa opsi, atau rencana untuk disetujui.",
-      "Menekan tombol pada kartu menulis pesan biasa dari Anda ke dalam percakapan, sehingga semua orang dapat melihat apa yang diputuskan dan oleh siapa.",
+      "Pilih salah satu opsi pada kartu putih di percakapan. Beberapa kartu memungkinkan Anda memilih lebih dari satu opsi. Setelah jawaban dikirim, percakapan menampilkan siapa yang menjawab.",
+      "Pilihan Anda dapat memunculkan kolom lain, misalnya nama ruangan untuk pertemuan tatap muka. Jika Anda mengubah pilihan dan kolom itu menghilang, isinya akan diabaikan.",
+      "Buka detail untuk memeriksa data pada kartu tanpa meminta pesan baru dari agen.",
+      "Anda masih dapat mencari teks pesan lama, meskipun tombol pada kartunya sudah tidak tersedia.",
+      "Anda dapat menanyakan keputusan sebelumnya dalam percakapan yang sama. Agen dapat membuka kembali detail kartu yang boleh dibacanya.",
+      "Di atas kotak pesan, <strong>Menunggu jawaban Anda</strong> menampilkan kartu yang dapat Anda jawab. Jawab di sana atau buka pesan aslinya.",
+      "Saat agen menyiapkan kartu, judul dan cuplikannya mungkin sudah terlihat. Gunakan tombol yang tersedia setelah kartu diposting. Jika statusnya tertaut ke proses yang memposting kartu, pilih status itu untuk melihat alur pemikiran agen dalam percakapan.",
       "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan.",
       "Ketika agen tidak bisa membuka sesuatu karena memerlukan akun, misalnya tautan ke file di repositori pribadi, agen menawarkan koneksi dalam sebuah kartu. Pilih aplikasinya dan masuk langsung di dalam kartu; hanya Anda yang bisa menggunakannya. Jika permintaan Anda memerlukan koneksi itu, agen melanjutkan begitu koneksi berfungsi.",
       "Kartu menyarankan aplikasi buatan Nessie atau yang sudah ditinjau Nessie, aplikasi milik organisasi Anda sendiri, dan aplikasi yang sudah Anda hubungkan. Aplikasi yang belum ditinjau Nessie hanya disarankan jika diterbitkan langsung oleh pembuat layanannya, dan agen memberi tahu Anda bahwa Nessie belum meninjaunya.",

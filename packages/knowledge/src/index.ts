@@ -174,6 +174,7 @@ export type { BacklinkRow, ListBacklinksInput } from './native-links-queries.js'
 export {
   KnowledgeConflictError,
   KnowledgeFileVersionConflictError,
+  ProjectDocumentsUnavailableError,
   isKnowledgeConflictError,
   KnowledgeAnnotationError,
   isKnowledgeAnnotationError,

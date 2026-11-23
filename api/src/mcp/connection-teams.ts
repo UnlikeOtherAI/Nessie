@@ -7,7 +7,7 @@ import type { McpToolContext } from './tool-context.js'
  * Which of a connection's teams a tool call runs in.
  *
  * A connection approved in one team behaves exactly as before: its tools take
- * no team. One that reaches several makes every tool take a `teamId`, and a
+ * no team. One that reaches several requires a `teamId` on every workspace call, and a
  * call without one is refused rather than defaulted — a ticket written into
  * the wrong team is worse than a call the model has to repeat, and the
  * refusal names `nessie_team_list`, which says what to pass.
@@ -21,7 +21,7 @@ export type McpConnection = {
    */
   contextIn: (team: AgentConnectionTeam | null) => Promise<{ context: McpToolContext } | McpRefusal>
   teams: AgentConnectionTeam[]
-  /** Tables are on in this deployment (`NESSIE_TEAM_DATA`); off or absent, the table tools are not listed. */
+  /** Whether this deployment enables the Tables section and tools (`NESSIE_TEAM_DATA`). */
   tablesEnabled?: boolean
 }
 
@@ -32,7 +32,7 @@ type TeamSummary = { id: string; name: string }
 const summaries = (teams: AgentConnectionTeam[]): TeamSummary[] =>
   teams.map((team) => ({ id: team.teamId, name: team.name }))
 
-/** The `teamId` every tool takes on a connection that reaches more than one team. */
+/** The `teamId` every workspace call takes on a multi-team connection. */
 export const teamIdInput = (teams: AgentConnectionTeam[]): Record<string, ZodTypeAny> =>
   teams.length > 1
     ? {

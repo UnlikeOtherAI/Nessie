@@ -1,3 +1,4 @@
+import { reconcileParkedCardBestEffort } from '@nessie/worker/parked-card'
 import { resolveHumanMessageMentions } from './message-human-mentions.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
@@ -34,7 +35,7 @@ import {
   replayMessageWithPendingAgentInvites,
   resolveAgentMentionsForSend,
 } from './message-agent-mentions.js'
-import { answerWaitingCardInChat, type ChatAnsweredCard } from './agent-card-chat-answer.js'
+import { answerWaitingCardInChat, prepareWaitingCardChatAnswer, type ChatAnsweredCard } from './agent-card-chat-answer.js'
 import { enqueuePushDispatch } from '../queue/pgqueue.js'
 import type { CreateThreadMessageInput, CreateThreadMessageResult } from './message-create-contract.js'
 import { replayMessageByClientKey, isDuplicateClientKey } from './message-replay.js'
@@ -141,6 +142,11 @@ export const createThreadMessage = async (
     })
   }
   if (!thread) return { kind: 'thread_not_found' }
+  if (input.directTextRecipientId && (thread.agentId || thread.channel.agentBindings.length
+    || thread.channel.type !== 'dm' || thread.channel.members.length !== 2
+    || !thread.channel.members.some(member => member.user.id === input.directTextRecipientId))) {
+    throw new ChannelPostForbiddenError('The direct conversation has changed.')
+  }
   await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
@@ -163,19 +169,35 @@ export const createThreadMessage = async (
   // An agent summoned by name comes from the team the sender stands in, whose
   // rooms are the only ones they reach (docs/standards/team-model.md).
   const mentionTeamId = selectedTeamIdOf(input.actorContext?.tenant)
+  const ticketReference = await input.admitTicketReference?.()
+  if (ticketReference && !input.rootMessageId) return { kind: 'invalid_root' }
+  const target = ticketReference?.target
   const resolvedAgentMentions = await resolveAgentMentionsForSend(prisma, {
     channel: thread.channel,
     content: input.content,
     teamId: mentionTeamId,
     userId: input.userId,
-    agentMentions: input.agentMentions,
+    agentMentions: target ? [target] : input.agentMentions,
   })
   if (resolvedAgentMentions.kind === 'invalid') return { kind: 'invalid_agent_mention' }
-  const { agentMentions, channelAgents: resolvedChannelAgents,
-    mentionedAgentIds } = resolvedAgentMentions
+  const { agentMentions, mentionedAgentIds } = resolvedAgentMentions
+  const resolvedChannelAgents = target
+    ? resolvedAgentMentions.channelAgents.filter(agent =>
+      agent.id === target.agentId && agent.principalUserId === target.principalUserId)
+    : resolvedAgentMentions.channelAgents
+  if (target && resolvedChannelAgents.length !== 1) {
+    return { kind: 'invalid_agent_mention' }
+  }
+
+  if (input.admitInvestigation && (resolvedChannelAgents.length === 0 || agentMentions.some(mention =>
+    !resolvedChannelAgents.some(agent => agent.id === mention.agentId
+      && agent.principalUserId === mention.principalUserId)))) {
+    return { kind: 'invalid_agent_mention' }
+  }
 
   const mentions = await resolveHumanMessageMentions(prisma, {
     channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    channelMentionUserIds: input.directTextRecipientId ? [input.directTextRecipientId] : input.channelMentionUserIds,
     identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
 
@@ -187,9 +209,12 @@ export const createThreadMessage = async (
   // Built here from server-resolved facts only; no client metadata reaches a
   // row, so `authorship` cannot arrive from a request body.
   const authorship = input.authorship === PERSON_MESSAGE_AUTHORSHIP ? { authorship: input.authorship } : {}
+  const investigation = await input.admitInvestigation?.()
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(investigation ? { investigation } : {}),
+    ...(ticketReference ? { ticketReference: ticketReference.intent } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
       ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
@@ -366,6 +391,7 @@ export const createThreadMessage = async (
     broadcastMessage = txResult.broadcast
     replyRoot = { rootMessageId, metadata: txResult.metadata }
   } else {
+    const candidate = await prepareWaitingCardChatAnswer(prisma, input, thread.channel, resolvedChannelAgents)
     // Top-level posts atomically establish a follow and durable mention alerts.
     const txResult = await prisma.$transaction(async (tx) => {
       const channelPolicy = await prepareChannelMessageInsert(tx, {
@@ -440,10 +466,7 @@ export const createThreadMessage = async (
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })
-      const answered = await answerWaitingCardInChat(tx, {
-        channel: thread.channel, channelAgents: resolvedChannelAgents,
-        messageId: created.id, threadId: input.threadId, userId: input.userId,
-      })
+      const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered) })
       return {
@@ -480,15 +503,21 @@ export const createThreadMessage = async (
     alertedUserIds = txResult.alertedUserIds
     conversationTitle = txResult.conversationTitle
     answeredCard = txResult.answered ?? undefined
+    // Parking can commit between the initial card read and the message claim. Both sides
+    // reconcile the same durable answer so whichever commits last can wake the run.
+    if (answeredCard && candidate?.waitingForPark) {
+      await reconcileParkedCardBestEffort(prisma, answeredCard.id, input.humanAuthority)
+    }
   }
 
-  const pendingAgentInvites = await findPendingAgentInvites(prisma, {
-    channel: thread.channel,
-    content: input.content,
-    teamId: mentionTeamId,
-    userId: input.userId,
-    resolved: resolvedAgentMentions,
-  })
+  const pendingAgentInvites = ticketReference || input.directTextRecipientId
+    ? [] : await findPendingAgentInvites(prisma, {
+      channel: thread.channel,
+      content: input.content,
+      teamId: mentionTeamId,
+      userId: input.userId,
+      resolved: resolvedAgentMentions,
+    })
 
   return {
     kind: 'created',

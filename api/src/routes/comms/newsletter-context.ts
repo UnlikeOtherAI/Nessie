@@ -143,6 +143,7 @@ export const createNewsletterRouteContext = (
       }),
       fileService: deps.fileService,
       prisma,
+      uoaAssuranceResolver: deps.uoaAssuranceResolver,
     },
   }
 }

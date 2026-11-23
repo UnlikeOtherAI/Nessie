@@ -2,7 +2,8 @@ import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
-import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
+import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate,
+  OutboxListQuery } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
   loadOutboxItem,
@@ -16,6 +17,7 @@ import {
   requireOutboxStatus,
   outboxSendableEndpoints,
   outboxSenderIdFor,
+  readOutboxPage,
   scheduleOutboxItem,
   sendOutboxClaim,
   settleOutboxSend,
@@ -49,6 +51,19 @@ export type OutboxDeps = Pick<RouteDeps, 'authSecret' | 'encryptionKeyRing' | 'f
 }
 
 type OutboxViewDeps = Pick<OutboxDeps, 'personDisplays' | 'prisma'>
+
+export const readOutboxItems = async (
+  deps: OutboxViewDeps, actor: AuthorizedActionContext, scope: OutboxScope, query: OutboxListQuery,
+) => {
+  if (query.lifecycle && !await deps.prisma.team.count({
+    where: { id: scope.teamId, project: { organizationId: scope.organizationId },
+      salesLifecycleReadyAt: { not: null } },
+  })) return { code: 'LIFECYCLE_UNAVAILABLE', error: 'Lifecycle grouping is unavailable', status: 503 } as const
+  const page = await readOutboxPage(deps.prisma, scope, query)
+  if (!page) return { code: 'VALIDATION_ERROR', error: 'Invalid Outbox cursor', status: 400 } as const
+  const { rows, truncated, nextCursor } = page
+  return { items: await outboxItemViews(deps, actor, scope, rows), truncated, nextCursor }
+}
 
 /** Names are display data from the people directory; one it cannot give is shown as nobody in particular. */
 const personNames = async (

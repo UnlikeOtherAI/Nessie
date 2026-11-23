@@ -8,6 +8,7 @@ import {
   ensureProjectDocumentsSpace,
   mapPage,
   pageInclude,
+  ProjectDocumentsUnavailableError,
   readableKnowledgePageVersionsWhere,
   type KnowledgePageRecord,
 } from '@nessie/knowledge'
@@ -140,9 +141,17 @@ export const registerKnowledgeTaskRoutes = (
       select: { id: true },
     }) : null
     if (mode === 'read' && !existing) return { task, projectId, docsSpaceId: null }
-    const docsSpaceId = existing?.id ?? (await ensureProjectDocumentsSpace(prisma, {
+    const ensured = existing ? { spaceId: existing.id } : await ensureProjectDocumentsSpace(prisma, {
       organizationId: actorContext.tenant.organizationId, projectId, actorId: actorContext.actor.actorId,
-    })).spaceId
+    }).catch((error: unknown) => {
+      if (error instanceof ProjectDocumentsUnavailableError) return null
+      throw error
+    })
+    if (!ensured) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return null
+    }
+    const docsSpaceId = ensured.spaceId
     if (!(await accessSpace(actorContext, docsSpaceId, viewer, mode, reply))) return null
     return { task, projectId, docsSpaceId }
   }

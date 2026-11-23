@@ -29,7 +29,7 @@ const sendOutcomeError = (reply: FastifyReply, error: unknown) => {
 /** Chat and Sub-agents use the same live, viewer-scoped job projection. */
 export const registerOutcomeJobRoutes = (
   app: FastifyInstance,
-  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor'>,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor'> & Partial<Pick<RouteDeps, 'humanAuthority'>>,
 ): void => {
   const readOptions = (context: AuthorizedActionContext) => ({
     canReadAttachment: (id: string) => canReadOutcomeJobAttachment(deps.prisma, context, id),
@@ -94,7 +94,7 @@ export const registerOutcomeJobRoutes = (
     const body = parseInput(EmptyBody, request.body ?? {}, reply)
     if (!params || !body) return reply
     try {
-      await resumeOutcomeJobAccess(deps.prisma, context, params.jobId, params.blockId)
+      await resumeOutcomeJobAccess(deps.prisma, context, params.jobId, params.blockId, deps.humanAuthority)
       return createApiResponse(await record(context, params.jobId))
     } catch (error) { return sendOutcomeError(reply, error) }
   })

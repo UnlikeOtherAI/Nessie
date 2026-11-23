@@ -115,7 +115,7 @@
       "Sub <strong>Ștergeți proiectul</strong>, alegeți <strong>Ștergeți proiectul</strong>, apoi <strong>Șterge</strong>."
     ],
     "after": [
-      "Ștergerea nu poate fi anulată. Nessie refuză cât timp proiectul mai are documente sau computere partajate cu el și vă trimite la fiecare, astfel încât nimic nu se pierde din greșeală. Un proiect care oglindește o echipă nu poate fi șters. Când doriți doar să-l scoateți din cale, arhivați-l."
+      "Ștergerea nu poate fi anulată. Nessie refuză cât timp proiectul mai are documente sau computere partajate cu el și vă trimite la fiecare, astfel încât nimic nu se pierde din greșeală. Un proiect care oglindește o echipă nu poate fi șters. Când doriți doar să-l scoateți din cale, arhivați-l. După ce mutați sau ștergeți documentele rămase, încercați din nou să ștergeți proiectul."
     ]
   },
   "words": {

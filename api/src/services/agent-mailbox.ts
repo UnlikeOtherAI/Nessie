@@ -1,13 +1,26 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { READABLE_EMAIL_FOLDERS } from '@nessie/agent-mail'
 import { buildPage, decodeKeysetCursor, EmailHoldReasonSchema, encodeKeysetCursor, type AgentMailboxFilter,
-  type AgentMailboxRecord,
-  type EmailConversationRecord, type EmailMessageRecord, type MailboxSignatureSettings,
-  type PaginationMeta } from '@nessie/schemas'
+  type AgentMailboxRecord, type AuthorizedActionContext, type EmailConversationRecord, type EmailMessageRecord,
+  type MailboxSignatureSettings, type PaginationMeta, type UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
 import { ensureAgentMailbox, loadAgentMailbox, mailboxSenderName, readMailboxSignatureSettings,
-  resolveMailboxDisplayName, resolveMailboxTeamLabel, type MailboxRecord } from '@nessie/team-admin'
+  resolveMailboxDisplayName, resolveMailboxTeamLabel, writeMailboxSignatureSettings,
+  type MailboxRecord } from '@nessie/team-admin'
 import { queryAgentMailConversations, resolveAgentMailboxAuthority,
   type MailboxViewer, type MailboxAuthorityDeps } from '@nessie/runtime'
+
+export const agentMailboxViewer = (actor: AuthorizedActionContext, agentId: string): MailboxViewer => ({
+  agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
+  userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
+})
+
+/** Update signature settings for a mailbox admitted by manageableMailboxForAgent. */
+export const updateManagedAgentMailboxSignature = (
+  prisma: PrismaClient, viewer: MailboxViewer, mailbox: MailboxRecord, write: UpdateMailboxSignatureSettingsBody,
+) => prisma.$transaction((tx) => writeMailboxSignatureSettings(tx, {
+  organizationId: viewer.organizationId, teamId: viewer.teamId, userId: viewer.userId,
+  kind: 'agent', mailboxId: mailbox.id, write,
+}))
 
 export const presentMailbox = (
   mailbox: MailboxRecord & { senderName?: string | null }, signature: MailboxSignatureSettings,
@@ -47,9 +60,11 @@ export const presentMailboxWithSignature = async (
   return presentMailbox({ ...mailbox, senderName }, signature)
 }
 
+type ReadableMailbox = MailboxRecord & { displayName: string; canManage: boolean }
+
 export const readableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
-): Promise<MailboxRecord | null> => {
+): Promise<ReadableMailbox | null> => {
   const authority = await resolveAgentMailboxAuthority(prisma, input, deps)
   if (!authority.canRead) return null
   const mailbox = await loadAgentMailbox(prisma, { ...input, principalUserId: authority.principalUserId })
@@ -77,7 +92,7 @@ export const ensureReadableMailboxForAgent = async (
 }
 export const manageableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer, deps: MailboxAuthorityDeps = {},
-): Promise<MailboxRecord | null> => {
+): Promise<ReadableMailbox | null> => {
   const mailbox = await readableMailboxForAgent(prisma, input, deps)
   return mailbox?.canManage ? mailbox : null
 }
