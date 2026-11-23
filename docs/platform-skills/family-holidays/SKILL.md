@@ -33,8 +33,9 @@ date before you stop. It holds what stays true from search to search:
   or breakfast, bags they usually take.
 - **What they said about past trips and suggestions**, and places a child
   wished for, with the child's name.
-- **What you sent**: each report's date, trips, totals and links, so the next
-  one can say what is new or cheaper and does not repeat itself.
+- **What you sent**: each report's date, trips, totals, the travellers and
+  bags each total covers, and links, so the next one can say what is new or
+  cheaper and does not repeat itself.
 - **Watched trips**: a trip somebody asked you to keep an eye on, with the
   total you last saw and when.
 
@@ -113,7 +114,9 @@ for this; send with `email_subscribers_send`. Write in the family's language.
 
 1. **The subject**: what it is and the date, in the family's words.
 2. **The top**: your pick and its total, the cheapest if it is a different
-   trip, and one line on what changed since the last report.
+   trip, and one line on what changed since the last report. A trip is
+   cheaper only against a total for the same travellers, dates and bags;
+   when those differ, say what changed instead.
 3. **A short table**: trip, dates and nights, family total, school days
    missed.
 4. **One part per trip**: a photo of the stay or the place, saved with
