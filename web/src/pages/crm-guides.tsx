@@ -11,6 +11,10 @@ import { GuideSections, type GuidePicture, type GuideSectionSpec } from './guide
 const shot = (name: string, width: number, height: number, narrow?: GuidePicture): GuidePicture =>
   ({ height, narrow, src: `/media/crm/${name}.webp`, width })
 
+/** A newsletter screen, 1280 by 900: the design store and the builder. */
+const newsletterShot = (name: string): GuidePicture =>
+  ({ height: 900, src: `/media/newsletters/${name}.webp`, width: 1280 })
+
 /** A screen captured on a phone too: 390 by 844 at twice the density. */
 const phone = (name: string): GuidePicture => shot(`${name}-phone`, 780, 1688)
 
@@ -94,7 +98,13 @@ const newsletterSections: GuideSectionSpec<Keys<'docsNewsletters'>>[] = [
   { id: 'what-it-is-for', key: 'purpose' },
   { id: 'where-to-find-it', key: 'where' },
   { id: 'before-you-start', key: 'before' },
-  { figure: shot('newsletter-builder', 1280, 800), id: 'send-a-campaign', key: 'campaign' },
+  { figure: newsletterShot('design-store'), id: 'start-from-a-design', key: 'designs' },
+  { figure: newsletterShot('design-preview'), id: 'design-colours-and-fonts', key: 'designPreview', level: 3 },
+  { id: 'your-brand', key: 'brand' },
+  { figure: newsletterShot('builder-blocks'), id: 'send-a-campaign', key: 'campaign' },
+  { id: 'builder-blocks', key: 'blocks', level: 3 },
+  { id: 'block-settings', key: 'blockSettings', level: 3 },
+  { id: 'pictures', key: 'pictures', level: 3 },
   { figure: shot('newsletter-report', 1280, 800), id: 'campaign-report', key: 'report' },
   { id: 'follow-up', key: 'followUp' },
   { id: 'signup-forms', key: 'signup' },

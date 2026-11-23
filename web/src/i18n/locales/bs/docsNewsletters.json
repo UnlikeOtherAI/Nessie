@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Newsletter je jedan dizajniran e-mail poslat jednom spisku kontakata, s vašeg vlastitog sandučeta. Sastavljate ga od blokova, provjeravate ga u vlastitom sandučetu, šaljete ili zakazujete, i vidite ko ga je otvorio, šta je kliknuo i ko se odjavio.",
+      "Newsletter je jedan dizajniran e-mail, poslat jednom na jedan spisak kontakata, s vašeg vlastitog sandučeta. Počinjete od jednog od gotovih Nessie dizajna, jednostavnog rasporeda ili vlastitog e-maila, mijenjate ga u alatu za sastavljanje, testirate u svom sandučetu, šaljete ili zakazujete, i vidite ko ga je otvorio, šta je kliknuo i ko se odjavio.",
       "Formulari za prijavu i kontakt formulari su način na koji se ljudi s vaše web stranice dodaju na vaše spiskove. Agent može pripremiti kampanju za vas, ali je pošalje samo osoba."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Klijenti</strong> › <strong>Newsletter</strong> ima četiri reda: <strong>Kampanje</strong>, <strong>Učinak</strong>, <strong>Formulari za prijavu</strong> i <strong>Postavke</strong>.",
+      "Gotovi dizajni otvaraju se iz <strong>Nova kampanja</strong> › <strong>Počni od</strong> › <strong>Dizajni</strong>, i iz <strong>Napiši e-mail</strong> na nacrtu koji još nema e-mail.",
       "<strong>Klijenti</strong> › <strong>Kontakti</strong> › <strong>Kontakt formulari</strong> sadrži formulare kroz koje vam ljudi pišu.",
       "Otvorite spisak kontakata i pritisnite <strong>Pošalji newsletter na ovaj spisak</strong> ili <strong>Formular za prijavu za ovaj spisak</strong>, a spisak je već izabran."
     ]
@@ -22,6 +23,50 @@
       "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog e-maila."
     ]
   },
+  "designs": {
+    "title": "Počnite od dizajna",
+    "text": [
+      "Nessie ima 51 gotov e-mail: newslettere, ponude, pozivnice, dobrodošlice i još mnogo toga. Svaki dolazi sa svojim slikama, bojama i fontovima, a svaku riječ kasnije mijenjate."
+    ],
+    "steps": [
+      "Pritisnite <strong>Nova kampanja</strong>, ili <strong>Napiši e-mail</strong> na nacrtu. Pod <strong>Počni od</strong> izaberite <strong>Dizajni</strong> i pritisnite <strong>Pregledaj 51 dizajn</strong>.",
+      "Na vrhu izaberite granu najbližu vašoj: <strong>Putovanja</strong>, <strong>Hrana i piće</strong>, <strong>Moda</strong> i tako dalje, ili <strong>Miks</strong>. Svaki dizajn se ponovo crta sa slikama te grane. Kad vaš tim ima svoje slike, <strong>Vaši</strong> prikazuje dizajne s njima.",
+      "Suzite spisak s <strong>Vrsta</strong> (<strong>Newsletteri</strong>, <strong>Ponude</strong>, <strong>Događaji</strong> i druge) ili s <strong>Pretraži dizajne</strong>.",
+      "Pritisnite dizajn da ga otvorite na velikom prikazu.",
+      "Pritisnite <strong>Koristi ovaj dizajn</strong>. Vratite se u kampanju i pritisnite <strong>Kreiraj kampanju</strong> ili <strong>Otvori alat za sastavljanje</strong>."
+    ],
+    "after": [
+      "Dizajn postaje e-mail kampanje, sa bojama, fontovima i slikama koje ste izabrali. Donosi i predmet i tekst pregleda, koje mijenjate na stranici kampanje; na nacrtu popunjava samo one koje niste napisali. Da biste ponovo izabrali prije kreiranja kampanje, pritisnite <strong>Izaberi drugi dizajn</strong>."
+    ],
+    "figure": {
+      "alt": "Prozor s dizajnima, s izabranom granom Hrana i piće u redu grana, i četiri dizajna newslettera prikazana sa slikama kafića.",
+      "caption": "Izaberite granu i svaki dizajn se prikazuje sa svojim slikama."
+    }
+  },
+  "designPreview": {
+    "title": "Izaberite boje i fontove",
+    "text": [
+      "Otvoreni dizajn prikazuje parove fontova u redu iznad e-maila, a sheme boja kao kolonu tačkica s desne strane. Pritisnite jednu da vidite promjenu e-maila. <strong>Slike</strong> mijenja granu, a na širokom ekranu <strong>Desktop</strong> i <strong>Telefon</strong> prikazuju e-mail u jednoj od dvije širine. <strong>Svi dizajni</strong> vraća na spisak."
+    ],
+    "figure": {
+      "alt": "Newsletter dizajn otvoren na velikom prikazu, sa četiri parova fontova iznad njega, šest tačkica boja na desnoj ivici i dugmetom Koristi ovaj dizajn.",
+      "caption": "Parovi fontova iznad e-maila, sheme boja s njegove desne strane."
+    }
+  },
+  "brand": {
+    "title": "Vaš brend",
+    "text": [
+      "Idite na <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Vaš brend</strong>. Ono što ovdje podesite nosi svaki dizajn, bez obzira s kojim počinjete."
+    ],
+    "items": [
+      "<strong>Vaša grana</strong>: dizajni se prikazuju sa slikama te grane dok ne počnete koristiti svoje.",
+      "<strong>Vaše stranice</strong>: vaša web stranica, adresa e-pošte i društvene mreže. Ikone društvenih mreža u svakom dizajnu vode ovdje. Pritisnite <strong>Dodaj stranicu</strong> za svaku.",
+      "<strong>Vaše slike</strong>: vaša slika za svako mjesto u dizajnu, kao što su glavna scena, baner ili osoba. Prazno mjesto prikazuje sliku iz vaše grane. Vaše slike dolaze iz fascikle sa slikama, pa prvo izaberite tu fasciklu pod <strong>Postavke</strong> › <strong>Slike</strong>."
+    ],
+    "after": [
+      "U prodavnici dizajna, <strong>Koristi svoje slike i linkove</strong> vodi ovdje."
+    ]
+  },
   "campaign": {
     "title": "Napišite i pošaljite kampanju",
     "steps": [
@@ -29,18 +74,66 @@
       "Dajte joj <strong>Naziv</strong> za vaš tim, izaberite kome da <strong>Pošalje</strong>, izaberite raspored ili dizajn pod <strong>Počni od</strong>, i pritisnite <strong>Kreiraj kampanju</strong>.",
       "Stranica kampanje navodi šta još treba pod <strong>Provjeri prije slanja</strong>. Izaberite adresu <strong>Od</strong> i napišite <strong>Predmet</strong> i <strong>Tekst pregleda</strong>.",
       "Pritisnite <strong>Napiši e-mail</strong>. Otvara se alat za sastavljanje.",
-      "Dodajte blokove — <strong>Naslov</strong>, <strong>Tekst</strong>, <strong>Slika</strong>, <strong>Dugme</strong>, <strong>Kolone</strong> i još — i podesite fontove i boje pod <strong>Stil e-maila</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite.",
+      "Dodajte blokove s liste lijevo i podesite fontove i boje pod <strong>Stil e-maila</strong>. Čuva se dok radite. Pritisnite <strong>Gotovo</strong> da se vratite.",
       "Pritisnite <strong>Pošalji probu u moje sanduče</strong> i pročitajte je kao što će je primalac pročitati.",
       "Pritisnite <strong>Pošalji…</strong>. Nessie čita spisak i kaže vam ko je izostavljen i zašto. Pritisnite <strong>Pošalji … osobama</strong>, ili koristite <strong>Zakaži…</strong> da izaberete vrijeme."
     ],
     "after": [
-      "U alatu za sastavljanje, otvorite <strong>Asistent</strong> u naslovnoj traci ili pod <strong>Više radnji na stranici</strong>. Odaberite <strong>Dizajner newslettera</strong>: zamolite ga da napiše, preraspodijeli ili stilizuje e-mail. <strong>Pomoć</strong> daje pisana uputstva, a <strong>Asistent</strong> nudi opštu pomoć oko stranice. Panel na ovom uređaju pamti je li otvoren ili zatvoren i izbor Pomoći ili Asistenta na svim stranicama. Kad napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani.",
+      "U alatu za sastavljanje, otvorite <strong>Asistent</strong> u naslovnoj traci ili pod <strong>Više radnji na stranici</strong>. Odaberite <strong>Dizajner newslettera</strong>: zamolite ga da napiše, preraspodijeli ili stilizuje e-mail. Zna svaki blok, pa možete tražiti „citat zadovoljnog kupca ispod naslovne slike“ ili „tri plana jedan pored drugog, s istaknutim srednjim“. <strong>Pomoć</strong> daje pisana uputstva, a <strong>Asistent</strong> nudi opštu pomoć oko stranice. Panel na ovom uređaju pamti je li otvoren ili zatvoren i izbor Pomoći ili Asistenta na svim stranicama. Kad napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani.",
       "E-mailovi odlaze oko dvadeset u minuti. Poslati e-mail se ne može vratiti, a poslata kampanja se ne može uređivati; koristite <strong>Dupliraj</strong> da započnete novu iz nje."
     ],
     "figure": {
-      "alt": "Alat za sastavljanje newslettera s e-mailom sačinjenim od naslova, slike, teksta i dugmeta, i spiskom blokova pored njega.",
-      "caption": "Alat za sastavljanje: blokovi lijevo, e-mail onako kako će izgledati u sredini."
+      "alt": "Alat za sastavljanje newslettera s praznim e-mailom, blokovi u grupama lijevo i postavke stila e-maila desno.",
+      "caption": "Alat za sastavljanje: blokovi u grupama lijevo, e-mail u sredini, stil desno."
     }
+  },
+  "blocks": {
+    "title": "Blokovi",
+    "text": [
+      "Alat za sastavljanje ima 31 blok u šest grupa. Prevucite jedan u e-mail ili pritisnite da ga dodate nakon izabranog bloka. Izaberite blok u e-mailu da promijenite njegove riječi i postavke."
+    ],
+    "terms": [
+      {
+        "term": "Pisanje",
+        "meaning": "<strong>Naslov</strong> za naslov ili ime sekcije, <strong>Tekst</strong> za pasus, <strong>Slika</strong>, <strong>Dugme</strong> za link koji se ističe, <strong>Logo tima</strong> za sliku vašeg tima i <strong>Ikone društvenih mreža</strong> koje vode na vaše stranice."
+      },
+      {
+        "term": "Raspored",
+        "meaning": "<strong>Traka</strong>, pruga boje kroz e-mail koja drži blokove; <strong>Kartica</strong>, kutija sopstvene boje koja drži blokove; <strong>Kolone</strong>, do četiri bloka jedan pored drugog; <strong>Razdjelnik</strong>, tanka linija; i <strong>Razmak</strong>."
+      },
+      {
+        "term": "Istaknuto",
+        "meaning": "<strong>Naslovna slika</strong>, slika sa naslovom i dugmetom preko nje; <strong>Galerija</strong> za više slika zajedno; <strong>Video</strong>, kadar iz filma s dugmetom za reprodukciju; <strong>Izdvojeno</strong>, simbol, naslov i red o jednoj stvari; i <strong>Oznaka</strong>, mala etiketa kao Novo ili Akcija."
+      },
+      {
+        "term": "Ljudi i dokazi",
+        "meaning": "<strong>Citat</strong>, šta je neko rekao i ko je to rekao; <strong>Osoba</strong>, portret s imenom i ulogom; <strong>Ocjena</strong>, zvjezdice od pet; i <strong>Broj</strong>, važna brojka i šta broji."
+      },
+      {
+        "term": "Liste i detalji",
+        "meaning": "<strong>Koraci</strong> za stvari po redu; <strong>Tabela</strong> za redove imena i vrijednosti, kao što su cijene; <strong>Pitanja</strong> s odgovorima; <strong>Datum</strong> prikazan kao stranica kalendara uz ono što se dešava; <strong>Napredak</strong> za to koliko je nešto daleko; i <strong>Linkovi</strong>, red linkova kao što su stranice vaše web stranice."
+      },
+      {
+        "term": "Prodavnica",
+        "meaning": "<strong>Proizvod</strong>, jedna stvar na prodaju s cijenom i dugmetom; <strong>Proizvodi</strong>, mreža njih; <strong>Cijena</strong>, koliko košta i koliko je koštalo prije; <strong>Planovi</strong> jedan pored drugog za izbor; i <strong>Vaučer</strong>, kod za korištenje na blagajni."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Postavke koje ljudi traže",
+    "items": [
+      "<strong>Naslovna slika</strong>: <strong>Pozicija teksta</strong> stavlja naslov na vrh, sredinu ili dno slike, a <strong>Veo</strong> zatamnjuje ili posvjetljuje sliku iza riječi.",
+      "<strong>Kolone</strong>: <strong>Širine</strong> postavlja dvije, tri ili četiri kolone. <strong>Na telefonu</strong> odlučuje hoće li ići jedna ispod druge, ostati jedna pored druge ili biti dvije u redu.",
+      "<strong>Stil e-maila</strong> › <strong>Font naslova</strong> daje naslovima vlastiti font; <strong>Isti kao tekst</strong> zadržava jedan font.",
+      "<strong>Stil e-maila</strong> › <strong>Zaobljenost dugmadi</strong>: <strong>Oštro</strong>, <strong>Zaobljeno</strong> ili <strong>Pilula</strong>, za svako dugme u e-mailu.",
+      "<strong>Stil e-maila</strong> › <strong>Boja e-maila</strong> je sam e-mail; <strong>Pozadina</strong> je prostor oko njega."
+    ]
+  },
+  "pictures": {
+    "title": "Slike",
+    "text": [
+      "Pritisnite <strong>Izaberi sliku</strong> na svakom bloku koji ima sliku. <strong>Vaše slike</strong> prikazuje fasciklu sa slikama tima, gdje <strong>Otpremi</strong> dodaje novu. <strong>Nessie slike</strong> su slike iz fundusa koje možete koristiti, grupisane po <strong>Grani</strong>."
+    ]
   },
   "report": {
     "title": "Pogledajte kako je kampanja prošla",
@@ -118,7 +211,8 @@
       "Svaki e-mail nosi podnožje s linkom za odjavu za spisak i za svaki newsletter vašeg tima. Odjava radi odmah.",
       "E-mail se šalje na jeziku na kojem ga pišete. Samo podnožje prati jezik postavljen za pošiljaoca.",
       "Svako u timu može pisati i slati na spiskove tima, s adrese s koje smije slati.",
-      "Slike dolaze iz jedne fascikle u Dokumentima, koju birate pod <strong>Postavke</strong> › <strong>Slike</strong>.",
+      "Vaše slike dolaze iz jedne fascikle u Dokumentima, koju birate pod <strong>Postavke</strong> › <strong>Slike</strong>. Nessie slike iz fundusa ne traže fasciklu.",
+      "Dugmad, linkovi, podnožje i tekst na obojenoj traci ili kartici dobijaju boju koja se može čitati na onome što je iza, osim ako sami ne izaberete boju.",
       "Da zaustavite botove na vašim formularima, dodajte Cloudflare Turnstile ili hCaptcha pod <strong>Postavke</strong> › <strong>Zaštita od spama</strong>."
     ]
   }

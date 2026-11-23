@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Vad det är till för",
     "text": [
-      "Ett nyhetsbrev är ett designat e-postmeddelande som skickas en gång till en kontaktlista, från din egen postlåda. Du bygger det av block, testar det i din egen inkorg, skickar eller schemalägger det, och ser vem som öppnade det, vad de klickade på och vem som avslutade.",
+      "Ett nyhetsbrev är ett designat e-postmeddelande som skickas en gång till en kontaktlista, från din egen postlåda. Du börjar från en av Nessies färdiga designs, en enkel layout eller ett e-postmeddelande du själv gjort, ändrar det i redigeraren, testar det i din egen inkorg, skickar eller schemalägger det och ser vem som öppnade det, vad de klickade på och vem som avregistrerade sig.",
       "Anmälningsformulär och kontaktformulär är hur personer hamnar på dina listor från din webbplats. En agent kan förbereda en kampanj åt dig, men det är bara en person som skickar den."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Clients</strong> › <strong>Nyhetsbrev</strong> har fyra rader: <strong>Kampanjer</strong>, <strong>Resultat</strong>, <strong>Anmälningsformulär</strong> och <strong>Inställningar</strong>.",
+      "Färdiga designs öppnas från <strong>Ny kampanj</strong> › <strong>Börja från</strong> › <strong>Designs</strong>, och från <strong>Skriv e-postmeddelandet</strong> på ett utkast som ännu inte har något e-postmeddelande.",
       "<strong>Clients</strong> › <strong>Kontakter</strong> › <strong>Kontaktformulär</strong> innehåller de formulär som personer skriver till dig genom.",
       "Öppna en kontaktlista och tryck på <strong>Skicka ett nyhetsbrev till den här listan</strong> eller <strong>Anmälningsformulär för den här listan</strong>, så är listan redan vald."
     ]
@@ -22,25 +23,117 @@
       "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande."
     ]
   },
+  "designs": {
+    "title": "Börja från en design",
+    "text": [
+      "Nessie har 51 färdiga e-postmeddelanden: nyhetsbrev, erbjudanden, inbjudningar, välkomstbrev och mer. Varje kommer med egna bilder, färger och typsnitt, och du ändrar varje ord efteråt."
+    ],
+    "steps": [
+      "Tryck på <strong>Ny kampanj</strong>, eller <strong>Skriv e-postmeddelandet</strong> på ett utkast. Under <strong>Börja från</strong> väljer du <strong>Designs</strong> och trycker på <strong>Bläddra bland 51 designs</strong>.",
+      "Välj högst upp den bransch som ligger närmast din: <strong>Resor</strong>, <strong>Mat och dryck</strong>, <strong>Mode</strong> och så vidare, eller <strong>En blandning</strong>. Varje design ritas om med den branschens bilder. När ditt team har egna bilder visar <strong>Egna</strong> designs med dem.",
+      "Begränsa listan med <strong>Typ</strong> (<strong>Nyhetsbrev</strong>, <strong>Erbjudanden</strong>, <strong>Evenemang</strong> och andra) eller med <strong>Sök designs</strong>.",
+      "Tryck på en design för att öppna den i stort format.",
+      "Tryck på <strong>Använd den här designen</strong>. Tillbaka i kampanjen trycker du på <strong>Skapa kampanj</strong> eller <strong>Öppna redigeraren</strong>."
+    ],
+    "after": [
+      "Designen blir kampanjens e-postmeddelande, med de färger, typsnitt och bilder du valt. Den tar också med ett ämne och en förhandsvisningstext, som du ändrar på kampanjsidan; på ett utkast fyller den bara i dem du inte skrivit. Vill du välja om innan du skapar kampanjen trycker du på <strong>Välj en annan design</strong>."
+    ],
+    "figure": {
+      "alt": "Designs-fönstret med Mat och dryck valt på branschraden, och fyra nyhetsbrevsdesigns med bilder från ett kafé.",
+      "caption": "Välj en bransch så visas varje design med dess bilder."
+    }
+  },
+  "designPreview": {
+    "title": "Välj dess färger och typsnitt",
+    "text": [
+      "En öppen design visar sina typsnittspar i en rad ovanför e-postmeddelandet och sina färgscheman som en kolumn av prickar till höger. Tryck på en för att se e-postmeddelandet ändras. <strong>Bilder</strong> byter bransch, och på en bred skärm visar <strong>Dator</strong> och <strong>Telefon</strong> e-postmeddelandet i båda bredderna. <strong>Alla designs</strong> går tillbaka till listan."
+    ],
+    "figure": {
+      "alt": "En nyhetsbrevsdesign öppen i stort format, med fyra typsnittspar ovanför, sex färgprickar vid högerkanten och en knapp för Använd den här designen.",
+      "caption": "Typsnittspar ovanför e-postmeddelandet, färgscheman till höger."
+    }
+  },
+  "brand": {
+    "title": "Ditt varumärke",
+    "text": [
+      "Gå till <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Ditt varumärke</strong>. Det du anger här bärs av varje design, oavsett vilken du börjar från."
+    ],
+    "items": [
+      "<strong>Din bransch</strong>: designs visas med den branschens bilder tills du använder dina egna.",
+      "<strong>Dina sidor</strong>: din webbplats, e-postadress och sociala sidor. Ikonerna för sociala medier i varje design leder hit. Tryck på <strong>Lägg till en sida</strong> för varje.",
+      "<strong>Dina bilder</strong>: din egen bild för varje plats en design har, till exempel en huvudbild, en banderoll eller en person. En tom plats visar en bild från din bransch. Dina bilder kommer från bildmappen, så välj den mappen först under <strong>Inställningar</strong> › <strong>Bilder</strong>."
+    ],
+    "after": [
+      "I designbutiken leder <strong>Använd egna bilder och länkar</strong> hit."
+    ]
+  },
   "campaign": {
     "title": "Skriv och skicka en kampanj",
     "steps": [
       "Gå till <strong>Clients</strong> › <strong>Nyhetsbrev</strong> › <strong>Kampanjer</strong> och tryck på <strong>Ny kampanj</strong>.",
-      "Ge den ett <strong>Namn</strong> för ditt team, välj vem du ska <strong>Skicka till</strong>, välj en layout eller design under <strong>Börja från</strong>, och tryck på <strong>Skapa kampanj</strong>.",
+      "Ge den ett <strong>Namn</strong> för ditt team, välj vem du ska <strong>Skicka till</strong>, och under <strong>Börja från</strong> väljer du en design, en layout, en av dina mallar eller en tidigare kampanj. Tryck på <strong>Skapa kampanj</strong>.",
       "Kampanjsidan listar vad som fortfarande behövs under <strong>Kontrollera före utskick</strong>. Välj <strong>Från</strong>-adressen och skriv <strong>Ämnesraden</strong> och <strong>Förhandsvisningstexten</strong>.",
       "Tryck på <strong>Skriv e-postmeddelandet</strong>. Redigeraren öppnas.",
-      "Lägg till block — <strong>Rubrik</strong>, <strong>Text</strong>, <strong>Bild</strong>, <strong>Knapp</strong>, <strong>Kolumner</strong> och mer — och ställ in typsnitt och färger under <strong>E-poststil</strong>. Den sparas allteftersom. Tryck på <strong>Klar</strong> för att gå tillbaka.",
+      "Lägg till block från listan till vänster och ställ in typsnitt och färger under <strong>E-poststil</strong>. Den sparas allteftersom. Tryck på <strong>Klar</strong> för att gå tillbaka.",
       "Tryck på <strong>Skicka ett test till min inkorg</strong> och läs det så som en mottagare kommer att göra.",
       "Tryck på <strong>Skicka…</strong>. Nessie läser listan och säger vem som lämnats utanför och varför. Tryck på <strong>Skicka till … personer</strong>, eller använd <strong>Schemalägg…</strong> för att välja en tid."
     ],
     "after": [
-      "I redigeraren öppnar du <strong>Assistent</strong> i namnraden eller under <strong>Fler sidåtgärder</strong>. Välj <strong>Nyhetsbrevsdesignern</strong>: be den skriva, ordna om eller formge e-postmeddelandet. <strong>Hjälp</strong> ger skriftlig vägledning och <strong>Assistent</strong> erbjuder allmän sidhjälp. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas.",
+      "I redigeraren öppnar du <strong>Assistent</strong> i namnraden eller under <strong>Fler sidåtgärder</strong>. Välj <strong>Nyhetsbrevsdesignern</strong>: be den skriva, ordna om eller formge e-postmeddelandet. Den känner till varje block, så du kan be om ”ett citat från en nöjd kund under omslagsbilden” eller ”tre planer sida vid sida, med den mittersta markerad”. <strong>Hjälp</strong> ger skriftlig vägledning och <strong>Assistent</strong> erbjuder allmän sidhjälp. På den här enheten minns panelen på alla sidor om den är öppen eller stängd och valet av Hjälp eller Assistent. När du lämnar designern visas den vanliga Assistenten. Samtalet och det ofärdiga meddelandet sparas.",
       "E-post skickas ut med ungefär tjugo i minuten. Ett skickat e-postmeddelande kan inte tas tillbaka, och en skickad kampanj kan inte redigeras; använd <strong>Duplicera</strong> för att börja en ny utifrån den."
     ],
     "figure": {
-      "alt": "Nyhetsbrevsredigeraren med ett e-postmeddelande bestående av en rubrik, en bild, text och en knapp, och listan över block bredvid.",
-      "caption": "Redigeraren: block till vänster, e-postmeddelandet som det kommer att se ut i mitten."
+      "alt": "Nyhetsbrevsredigeraren med ett tomt e-postmeddelande, blocken i grupper till vänster och inställningarna för E-poststil till höger.",
+      "caption": "Redigeraren: block i grupper till vänster, e-postmeddelandet i mitten, dess stil till höger."
     }
+  },
+  "blocks": {
+    "title": "Blocken",
+    "text": [
+      "Redigeraren har 31 block i sex grupper. Dra ett till e-postmeddelandet, eller tryck på det för att lägga till det efter det block du valt. Välj ett block i e-postmeddelandet för att ändra dess ord och inställningar."
+    ],
+    "terms": [
+      {
+        "term": "Skriv",
+        "meaning": "<strong>Rubrik</strong> för en titel eller ett avsnittsnamn, <strong>Text</strong> för ett stycke, <strong>Bild</strong>, <strong>Knapp</strong> för en länk som sticker ut, <strong>Teamlogotyp</strong> för ditt teams bild och <strong>Sociala ikoner</strong> som leder till dina sidor."
+      },
+      {
+        "term": "Ordna",
+        "meaning": "<strong>Band</strong>, en färgremsa över e-postmeddelandet som håller block; <strong>Kort</strong>, en ruta i sin egen färg som håller block; <strong>Kolumner</strong>, upp till fyra block sida vid sida; <strong>Skiljelinje</strong>, en tunn linje; och <strong>Mellanrum</strong>."
+      },
+      {
+        "term": "Visa upp",
+        "meaning": "<strong>Omslagsbild</strong>, en bild med en rubrik och en knapp över sig; <strong>Galleri</strong> för flera bilder tillsammans; <strong>Video</strong>, en stillbild från en film med en uppspelningsknapp; <strong>Funktion</strong>, en symbol, en titel och en rad om en sak; och <strong>Etikett</strong>, en liten tagg som Ny eller Rea."
+      },
+      {
+        "term": "Personer och bevis",
+        "meaning": "<strong>Citat</strong>, vad någon sa och vem som sa det; <strong>Person</strong>, ett porträtt med namn och roll; <strong>Betyg</strong>, stjärnor av fem; och <strong>Siffra</strong>, ett tal som betyder något och vad det räknar."
+      },
+      {
+        "term": "Listor och detaljer",
+        "meaning": "<strong>Steg</strong> för saker i ordning, <strong>Tabell</strong> för rader med namn och värden som priser, <strong>Frågor</strong> med deras svar, <strong>Datum</strong> visat som en kalendersida bredvid det som händer, <strong>Framsteg</strong> för hur långt något har kommit, och <strong>Länkar</strong>, en rad med länkar som din webbplats sidor."
+      },
+      {
+        "term": "Butik",
+        "meaning": "<strong>Produkt</strong>, en sak till salu med pris och en knapp; <strong>Produkter</strong>, ett rutnät av dem; <strong>Pris</strong>, vad det kostar och vad det kostade förut; <strong>Paket</strong> sida vid sida att välja mellan; och <strong>Kupong</strong>, en kod att använda i kassan."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Inställningar som folk letar efter",
+    "items": [
+      "<strong>Omslagsbild</strong>: <strong>Orden placeras</strong> lägger rubriken högst upp, mitt i eller längst ned på bilden, och <strong>Slöja</strong> mörkar eller ljusnar bilden bakom orden.",
+      "<strong>Kolumner</strong>: <strong>Bredder</strong> anger två, tre eller fyra kolumner. <strong>På en telefon</strong> avgör om de går under varandra, stannar sida vid sida eller går två i bredd.",
+      "<strong>E-poststil</strong> › <strong>Rubriktypsnitt</strong> ger rubriker ett eget typsnitt; <strong>Samma som texten</strong> behåller ett typsnitt.",
+      "<strong>E-poststil</strong> › <strong>Knapphörn</strong>: <strong>Kantiga</strong>, <strong>Rundade</strong> eller <strong>Piller</strong>, för varje knapp i e-postmeddelandet.",
+      "<strong>E-poststil</strong> › <strong>E-postens färg</strong> är själva e-postmeddelandet; <strong>Bakgrund</strong> är utrymmet runt det."
+    ]
+  },
+  "pictures": {
+    "title": "Bilder",
+    "text": [
+      "Tryck på <strong>Välj en bild</strong> på varje block som har en. <strong>Dina bilder</strong> visar teamets bildmapp, där <strong>Ladda upp</strong> lägger till en ny. <strong>Nessies bilder</strong> är lagerbilder som du får använda, grupperade efter <strong>Bransch</strong>."
+    ]
   },
   "report": {
     "title": "Se hur en kampanj gick",
@@ -118,7 +211,8 @@
       "Varje e-postmeddelande har en sidfot med en avregistreringslänk för listan och för varje nyhetsbrev från ditt team. Avregistrering fungerar direkt.",
       "E-postmeddelandet skickas på det språk du skriver det på. Bara sidfoten följer språket som angetts för avsändaren.",
       "Vem som helst i teamet kan skriva och skicka till teamets listor, från en postlåda de får skicka från.",
-      "Bilder kommer från en mapp i Dokument, som du väljer under <strong>Inställningar</strong> › <strong>Bilder</strong>.",
+      "Dina bilder kommer från en mapp i Dokument, som du väljer under <strong>Inställningar</strong> › <strong>Bilder</strong>. Nessies lagerbilder behöver ingen mapp.",
+      "Knappar, länkar, sidfoten och text på ett färgat band eller kort får en färg som syns mot det som finns bakom, om du inte väljer en färg själv.",
       "För att stoppa robotar från dina formulär, lägg till Cloudflare Turnstile eller hCaptcha under <strong>Inställningar</strong> › <strong>Skydd mot skräppost</strong>."
     ]
   }

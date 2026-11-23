@@ -2,7 +2,7 @@
   "purpose": {
     "title": "A cosa serve",
     "text": [
-      "Una newsletter è una sola email progettata, inviata una volta a un solo elenco di contatti, dalla tua casella. La costruisci a blocchi, la provi nella tua casella, la invii o la pianifichi, e vedi chi l’ha aperta, cosa ha cliccato e chi si è disiscritto.",
+      "Una newsletter è un’email progettata, inviata una volta a un elenco di contatti, dalla tua casella. Parti da uno dei modelli già pronti di Nessie, da un layout semplice o da un’email tua, la modifichi nell’editor, la provi nella tua casella, la invii o la pianifichi e vedi chi l’ha aperta, su cosa ha cliccato e chi si è disiscritto.",
       "I moduli di iscrizione e i moduli di contatto sono il modo in cui le persone entrano nei tuoi elenchi dal tuo sito. Un agente può preparare una campagna per te, ma la invia solo una persona."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Dove trovarla",
     "items": [
       "<strong>Clienti</strong> › <strong>Newsletter</strong> ha quattro voci: <strong>Campagne</strong>, <strong>Rendimento</strong>, <strong>Moduli di iscrizione</strong> e <strong>Impostazioni</strong>.",
+      "I modelli già pronti si aprono da <strong>Nuova campagna</strong> › <strong>Parti da</strong> › <strong>Modelli</strong> e da <strong>Scrivi l’email</strong> in una bozza che non ha ancora un’email.",
       "<strong>Clienti</strong> › <strong>Contatti</strong> › <strong>Moduli di contatto</strong> contiene i moduli con cui le persone ti scrivono.",
       "Apri un elenco di contatti e premi <strong>Invia una newsletter a questo elenco</strong> oppure <strong>Modulo di iscrizione per questo elenco</strong>, e l’elenco è già selezionato."
     ]
@@ -22,25 +23,117 @@
       "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email."
     ]
   },
+  "designs": {
+    "title": "Parti da un modello",
+    "text": [
+      "Nessie ha 51 email già pronte: newsletter, offerte, inviti, messaggi di benvenuto e altro. Ognuna ha le sue immagini, i suoi colori e i suoi caratteri, e poi cambi ogni parola."
+    ],
+    "steps": [
+      "Premi <strong>Nuova campagna</strong>, oppure <strong>Scrivi l’email</strong> in una bozza. Sotto <strong>Parti da</strong> scegli <strong>Modelli</strong> e premi <strong>Sfoglia 51 modelli</strong>.",
+      "In alto scegli il settore più vicino al tuo: <strong>Viaggi</strong>, <strong>Cibo e bevande</strong>, <strong>Moda</strong> e altri, oppure <strong>Miste</strong>. Ogni modello viene ridisegnato con le immagini di quel settore. Quando il tuo team ha immagini proprie, <strong>Le tue</strong> mostra i modelli con quelle.",
+      "Restringi l’elenco con <strong>Tipo</strong> (<strong>Newsletter</strong>, <strong>Offerte</strong>, <strong>Eventi</strong> e altri) o con <strong>Cerca tra i modelli</strong>.",
+      "Premi un modello per aprirlo in grande.",
+      "Premi <strong>Usa questo modello</strong>. Tornato nella campagna, premi <strong>Crea campagna</strong> o <strong>Apri l’editor</strong>."
+    ],
+    "after": [
+      "Il modello diventa l’email della campagna, con i colori, i caratteri e le immagini che hai scelto. Porta con sé anche un oggetto e un testo di anteprima, che cambi nella pagina della campagna; in una bozza riempie solo quelli che non hai ancora scritto. Per scegliere di nuovo prima di creare la campagna, premi <strong>Scegli un altro modello</strong>."
+    ],
+    "figure": {
+      "alt": "La finestra Modelli con Cibo e bevande scelto nella riga dei settori e quattro modelli di newsletter mostrati con immagini di un caffè.",
+      "caption": "Scegli un settore e ogni modello viene mostrato con le sue immagini."
+    }
+  },
+  "designPreview": {
+    "title": "Scegli colori e caratteri",
+    "text": [
+      "Un modello aperto mostra le sue coppie di caratteri in una riga sopra l’email e le sue combinazioni di colori come una colonna di punti a destra. Premine una per vedere cambiare l’email. <strong>Immagini</strong> cambia il settore e, su uno schermo ampio, <strong>Desktop</strong> e <strong>Telefono</strong> mostrano l’email nell’una o nell’altra larghezza. <strong>Tutti i modelli</strong> torna all’elenco."
+    ],
+    "figure": {
+      "alt": "Un modello di newsletter aperto in grande, con quattro coppie di caratteri sopra, sei punti colorati sul bordo destro e un pulsante Usa questo modello.",
+      "caption": "Coppie di caratteri sopra l’email, combinazioni di colori alla sua destra."
+    }
+  },
+  "brand": {
+    "title": "Il tuo marchio",
+    "text": [
+      "Vai su <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Il tuo marchio</strong>. Ciò che imposti qui lo porta ogni modello, da qualunque tu parta."
+    ],
+    "items": [
+      "<strong>Il tuo settore</strong>: i modelli vengono mostrati con le immagini di questo settore finché non usi le tue.",
+      "<strong>Le tue pagine</strong>: il tuo sito web, il tuo indirizzo email e le tue pagine social. Le icone social di ogni modello portano qui. Premi <strong>Aggiungi una pagina</strong> per ciascuna.",
+      "<strong>Le tue immagini</strong>: la tua immagine per ogni posto che ha un modello, come una scena principale, un banner o una persona. Un posto vuoto mostra un’immagine del tuo settore. Le tue immagini vengono dalla cartella delle immagini, quindi scegli prima quella cartella in <strong>Impostazioni</strong> › <strong>Immagini</strong>."
+    ],
+    "after": [
+      "Nel negozio dei modelli, <strong>Usa le tue immagini e i tuoi link</strong> porta qui."
+    ]
+  },
   "campaign": {
     "title": "Scrivere e inviare una campagna",
     "steps": [
       "Vai su <strong>Clienti</strong> › <strong>Newsletter</strong> › <strong>Campagne</strong> e premi <strong>Nuova campagna</strong>.",
-      "Dalle un <strong>Nome</strong> per il tuo team, scegli a chi <strong>Inviare a</strong>, scegli un layout o un modello in <strong>Parti da</strong>, e premi <strong>Crea campagna</strong>.",
+      "Dalle un <strong>Nome</strong> per il tuo team, scegli a chi <strong>Invia a</strong> e, sotto <strong>Parti da</strong>, scegli un modello, un layout, uno dei tuoi modelli salvati o una campagna passata. Premi <strong>Crea campagna</strong>.",
       "La pagina della campagna elenca ciò che manca ancora in <strong>Verifica prima dell’invio</strong>. Scegli l’indirizzo <strong>Mittente</strong> e scrivi l’<strong>Oggetto</strong> e il <strong>Testo di anteprima</strong>.",
       "Premi <strong>Scrivi l’email</strong>. Si apre l’editor.",
-      "Aggiungi blocchi — <strong>Titolo</strong>, <strong>Testo</strong>, <strong>Immagine</strong>, <strong>Pulsante</strong>, <strong>Colonne</strong> e altri — e imposta caratteri e colori in <strong>Stile email</strong>. Si salva man mano. Premi <strong>Fine</strong> per tornare indietro.",
+      "Aggiungi blocchi dall’elenco a sinistra e imposta caratteri e colori in <strong>Stile dell’email</strong>. Si salva man mano. Premi <strong>Fatto</strong> per tornare indietro.",
       "Premi <strong>Invia una prova alla mia casella</strong> e leggila come la leggerà un destinatario.",
       "Premi <strong>Invia…</strong>. Nessie legge l’elenco e ti dice chi viene escluso e perché. Premi <strong>Invia a … persone</strong>, oppure usa <strong>Pianifica…</strong> per scegliere un orario."
     ],
     "after": [
-      "Nell’editor, apri <strong>Assistente</strong> nella barra del titolo o sotto <strong>Altre azioni della pagina</strong>. Seleziona <strong>Progettista di newsletter</strong>: chiedigli di scrivere, riordinare o dare stile all’email. <strong>Aiuto</strong> offre indicazioni scritte e <strong>Assistente</strong> offre un aiuto generale sulla pagina. Su questo dispositivo, il pannello ricorda in tutte le pagine se è aperto o chiuso e la scelta di Aiuto o Assistente. Uscendo dal designer appare l’Assistente generale. La conversazione e il messaggio incompleto vengono conservati.",
+      "Nell’editor, apri <strong>Assistente</strong> nella barra del titolo o sotto <strong>Altre azioni della pagina</strong>. Seleziona <strong>Designer di newsletter</strong>: chiedigli di scrivere, riordinare o dare stile all’email. Conosce ogni blocco, quindi puoi chiedergli «una citazione di un cliente soddisfatto sotto l’immagine di copertina» o «tre piani affiancati, con quello centrale in evidenza». <strong>Aiuto</strong> offre indicazioni scritte e <strong>Assistente</strong> offre un aiuto generale sulla pagina. Su questo dispositivo, il pannello ricorda in tutte le pagine se è aperto o chiuso e la scelta di Aiuto o Assistente. Uscendo dal designer appare l’Assistente generale. La conversazione e il messaggio incompleto vengono conservati.",
       "Le email partono a una ventina al minuto. Un’email inviata non può essere ritirata, e una campagna inviata non può essere modificata; usa <strong>Duplica</strong> per crearne una nuova a partire da essa."
     ],
     "figure": {
-      "alt": "L’editor della newsletter con un’email composta da un titolo, un’immagine, un testo e un pulsante, e l’elenco dei blocchi accanto.",
-      "caption": "L’editor: i blocchi a sinistra, l’email come apparirà al centro."
+      "alt": "L’editor della newsletter con un’email vuota, i blocchi in gruppi a sinistra e le impostazioni di Stile dell’email a destra.",
+      "caption": "L’editor: i blocchi in gruppi a sinistra, l’email al centro, il suo stile a destra."
     }
+  },
+  "blocks": {
+    "title": "I blocchi",
+    "text": [
+      "L’editor ha 31 blocchi in sei gruppi. Trascinane uno nell’email, oppure premilo per aggiungerlo dopo il blocco selezionato. Seleziona un blocco nell’email per cambiarne il testo e le impostazioni."
+    ],
+    "terms": [
+      {
+        "term": "Scrivere",
+        "meaning": "<strong>Titolo</strong> per un titolo o il nome di una sezione, <strong>Testo</strong> per un paragrafo, <strong>Immagine</strong>, <strong>Pulsante</strong> per un link che risalta, <strong>Logo del team</strong> per l’immagine del tuo team e <strong>Social</strong> che portano alle tue pagine."
+      },
+      {
+        "term": "Disporre",
+        "meaning": "<strong>Fascia</strong>, una striscia di colore a tutta larghezza che contiene blocchi; <strong>Scheda</strong>, un riquadro di colore proprio che contiene blocchi; <strong>Colonne</strong>, fino a quattro blocchi affiancati; <strong>Divisore</strong>, una linea sottile; e <strong>Spazio</strong>."
+      },
+      {
+        "term": "Mettere in mostra",
+        "meaning": "<strong>Immagine di copertina</strong>, un’immagine con un titolo e un pulsante sopra; <strong>Galleria</strong> per più immagini insieme; <strong>Video</strong>, un fotogramma di un filmato con un pulsante di riproduzione; <strong>Vantaggio</strong>, un simbolo, un titolo e una riga su una cosa; ed <strong>Etichetta</strong>, un piccolo cartellino come Novità o Saldi."
+      },
+      {
+        "term": "Persone e prove",
+        "meaning": "<strong>Citazione</strong>, ciò che qualcuno ha detto e chi l’ha detto; <strong>Persona</strong>, un ritratto con un nome e un ruolo; <strong>Valutazione</strong>, stelle su cinque; e <strong>Numero</strong>, una cifra che conta e ciò che misura."
+      },
+      {
+        "term": "Elenchi e dati",
+        "meaning": "<strong>Passaggi</strong> per cose in ordine, <strong>Tabella</strong> per righe di nomi e valori come i prezzi, <strong>Domande</strong> con le loro risposte, <strong>Data</strong> mostrata come una pagina di calendario accanto a ciò che accade, <strong>Avanzamento</strong> per sapere a che punto è qualcosa, e <strong>Link</strong>, una riga di link come le pagine del tuo sito."
+      },
+      {
+        "term": "Negozio",
+        "meaning": "<strong>Prodotto</strong>, una cosa in vendita con il suo prezzo e un pulsante; <strong>Prodotti</strong>, una griglia di prodotti; <strong>Prezzo</strong>, quanto costa e quanto costava prima; <strong>Piani</strong> affiancati tra cui scegliere; e <strong>Buono sconto</strong>, un codice da usare alla cassa."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Le impostazioni che si cercano",
+    "items": [
+      "<strong>Immagine di copertina</strong>: <strong>Posizione del testo</strong> mette il titolo in alto, al centro o in basso sull’immagine, e <strong>Velo</strong> scurisce o schiarisce l’immagine dietro il testo.",
+      "<strong>Colonne</strong>: <strong>Larghezze</strong> imposta due, tre o quattro colonne. <strong>Sul telefono</strong> decide se vanno una sotto l’altra, restano affiancate o vanno a due a due.",
+      "<strong>Stile dell’email</strong> › <strong>Carattere dei titoli</strong> dà ai titoli un carattere proprio; <strong>Come il testo</strong> mantiene un solo carattere.",
+      "<strong>Stile dell’email</strong> › <strong>Angoli dei pulsanti</strong>: <strong>Squadrati</strong>, <strong>Arrotondati</strong> o <strong>Pillola</strong>, per ogni pulsante dell’email.",
+      "<strong>Stile dell’email</strong> › <strong>Colore dell’email</strong> è l’email stessa; <strong>Sfondo</strong> è lo spazio intorno."
+    ]
+  },
+  "pictures": {
+    "title": "Immagini",
+    "text": [
+      "Premi <strong>Scegli un’immagine</strong> su qualunque blocco che ne abbia una. <strong>Le tue immagini</strong> mostra la cartella delle immagini del team, dove <strong>Carica</strong> ne aggiunge una nuova. Le <strong>Immagini di Nessie</strong> sono immagini d’archivio che puoi usare, raggruppate per <strong>Settore</strong>."
+    ]
   },
   "report": {
     "title": "Vedere come è andata una campagna",
@@ -118,7 +211,8 @@
       "Ogni email contiene un piè di pagina con un link per disiscriversi dall’elenco e da ogni newsletter del tuo team. La disiscrizione funziona subito.",
       "L’email viene inviata nella lingua in cui la scrivi. Solo il piè di pagina segue la lingua impostata per il mittente.",
       "Chiunque nel team può scrivere e inviare agli elenchi del team, da una casella da cui ha il permesso di inviare.",
-      "Le immagini provengono da una cartella dei Documenti, che scegli in <strong>Impostazioni</strong> › <strong>Immagini</strong>.",
+      "Le tue immagini provengono da una cartella dei Documenti, che scegli in <strong>Impostazioni</strong> › <strong>Immagini</strong>. Le immagini d’archivio di Nessie non richiedono alcuna cartella.",
+      "Pulsanti, link, piè di pagina e testo su una fascia o una scheda colorata prendono un colore leggibile rispetto a ciò che c’è dietro, a meno che tu non scelga un colore.",
       "Per fermare i bot sui moduli, aggiungi Cloudflare Turnstile o hCaptcha in <strong>Impostazioni</strong> › <strong>Protezione dallo spam</strong>."
     ]
   }

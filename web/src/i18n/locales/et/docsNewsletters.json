@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Milleks see on",
     "text": [
-      "Uudiskiri on üks kujundatud e-kiri, mis saadetakse üks kord ühele kontaktiloendile sinu enda postkastist. Koostad selle plokkidest, testid seda oma postkastis, saadad või ajastad selle ja näed, kes selle avas, mida klõpsas ja kes lahkus.",
+      "Uudiskiri on üks kujundatud e-kiri, mis saadetakse üks kord ühele kontaktiloendile sinu enda postkastist. Alustad ühest Nessie valmis kujundusest, lihtsast paigutusest või oma e-kirjast, muudad seda koostajas, testid oma postkastis, saadad või ajastad selle ning näed, kes selle avas, mida klõpsas ja kes lahkus.",
       "Registreerimisvormid ja kontaktivormid on see, kuidas inimesed sinu veebilehelt sinu loenditesse satuvad. Agent võib sulle kampaania ette valmistada, aga saadab selle ainult inimene."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Kust seda leida",
     "items": [
       "<strong>Kliendid</strong> › <strong>Uudiskiri</strong> on neli rida: <strong>Kampaaniad</strong>, <strong>Tulemused</strong>, <strong>Registreerimisvormid</strong> ja <strong>Seaded</strong>.",
+      "Valmis kujundused avanevad <strong>Uus kampaania</strong> › <strong>Alusta</strong> › <strong>Kujundused</strong> kaudu ja <strong>Kirjuta e-kiri</strong> nupust mustandil, millel ei ole veel e-kirja.",
       "<strong>Kliendid</strong> › <strong>Kontaktid</strong> › <strong>Kontaktivormid</strong> sisaldab vorme, mille kaudu inimesed sulle kirjutavad.",
       "Ava kontaktiloend ja vajuta <strong>Saada sellele loendile uudiskiri</strong> või <strong>Registreerimisvorm sellele loendile</strong>, ning loend on juba valitud."
     ]
@@ -22,25 +23,117 @@
       "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse."
     ]
   },
+  "designs": {
+    "title": "Alusta kujundusest",
+    "text": [
+      "Nessiel on 51 valmis e-kirja: uudiskirjad, pakkumised, kutsed, tervitused ja palju muud. Igaühel on oma pildid, värvid ja fondid ning sa muudad iga sõna hiljem."
+    ],
+    "steps": [
+      "Vajuta <strong>Uus kampaania</strong> või <strong>Kirjuta e-kiri</strong> mustandil. Jaotises <strong>Alusta</strong> vali <strong>Kujundused</strong> ja vajuta <strong>Sirvi 51 kujundust</strong>.",
+      "Ülal vali valdkond, mis on sinu omale kõige lähedasem: <strong>Reisimine</strong>, <strong>Toit ja jook</strong>, <strong>Moe</strong> jne või <strong>Segu</strong>. Iga kujundus joonistatakse uuesti selle valdkonna piltidega. Kui su meeskonnal on oma pildid, näitab <strong>Omad</strong> kujundusi nendega.",
+      "Kitsenda loendit <strong>Liigi</strong> järgi (<strong>Uudiskirjad</strong>, <strong>Pakkumised</strong>, <strong>Üritused</strong> ja teised) või <strong>Otsi kujundusi</strong> abil.",
+      "Vajuta kujundusel, et see suurelt avada.",
+      "Vajuta <strong>Kasuta seda kujundust</strong>. Kampaaniasse tagasi jõudes vajuta <strong>Loo kampaania</strong> või <strong>Ava koostaja</strong>."
+    ],
+    "after": [
+      "Kujundusest saab kampaania e-kiri valitud värvide, fontide ja piltidega. See toob kaasa ka teema ja eelvaatetekstid, mida muudad kampaania lehel; mustandil täidab ainult need, mida sa pole kirjutanud. Enne kampaania loomist uuesti valimiseks vajuta <strong>Vali teine kujundus</strong>."
+    ],
+    "figure": {
+      "alt": "Kujunduste aken, kus valdkondade reas on valitud Toit ja jook ning neli uudiskirja kujundust kohviku piltidega.",
+      "caption": "Vali valdkond ja iga kujundus kuvatakse oma piltidega."
+    }
+  },
+  "designPreview": {
+    "title": "Vali värvid ja fondid",
+    "text": [
+      "Avatud kujundus näitab oma fondipaare reana e-kirja kohal ja värviskeeme punktide veeruna paremal. Vajuta ühele, et näha e-kirja muutumist. <strong>Pildid</strong> muudab valdkonda ja laial ekraanil näitavad <strong>Lauaarvuti</strong> ja <strong>Telefon</strong> e-kirja kummagi laiusega. <strong>Kõik kujundused</strong> viib tagasi loendisse."
+    ],
+    "figure": {
+      "alt": "Uudiskirja kujundus avatud suurelt, selle kohal neli fondipaari, paremal servas kuus värvipunkti ja nupp Kasuta seda kujundust.",
+      "caption": "Fondipaarid e-kirja kohal, värviskeemid selle paremal küljel."
+    }
+  },
+  "brand": {
+    "title": "Sinu bränd",
+    "text": [
+      "Mine <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Sinu bränd</strong>. Siin seatu kandub igasse kujundusse, millest sa ka ei alusta."
+    ],
+    "items": [
+      "<strong>Sinu valdkond</strong>: kujundusi näidatakse selle valdkonna piltidega, kuni kasutad omi.",
+      "<strong>Sinu lehed</strong>: sinu veebileht, e-posti aadress ja sotsiaalmeedia lehed. Iga kujunduse sotsiaalmeedia ikoonid viivad siia. Vajuta <strong>Lisa leht</strong> iga lehe jaoks.",
+      "<strong>Sinu pildid</strong>: sinu enda pilt iga kohta, mis kujundusel on, näiteks peamine stseen, bänner või inimene. Tühi koht näitab pilti sinu valdkonnast. Sinu pildid tulevad pildikaustast, nii et vali see kaust esmalt jaotises <strong>Seaded</strong> › <strong>Pildid</strong>."
+    ],
+    "after": [
+      "Kujunduste poes viib <strong>Kasuta oma pilte ja linke</strong> siia."
+    ]
+  },
   "campaign": {
     "title": "Kirjuta ja saada kampaania",
     "steps": [
       "Mine <strong>Kliendid</strong> › <strong>Uudiskiri</strong> › <strong>Kampaaniad</strong> ja vajuta <strong>Uus kampaania</strong>.",
-      "Anna sellele <strong>Nimi</strong> oma meeskonna jaoks, vali, kellele <strong>Saada</strong>, vali paigutus või kujundus jaotises <strong>Alusta</strong> ning vajuta <strong>Loo kampaania</strong>.",
+      "Anna sellele meeskonnale <strong>Nimi</strong>, vali, kellele <strong>Saada</strong>, ja vali jaotises <strong>Alusta</strong> kujundus, paigutus, üks oma mallidest või varasem kampaania. Vajuta <strong>Loo kampaania</strong>.",
       "Kampaania lehel loetletakse jaotises <strong>Kontrolli enne saatmist</strong>, mis on veel vaja. Vali aadress <strong>Saatja</strong> ning kirjuta <strong>Teema</strong> ja <strong>Eelvaatetekst</strong>.",
       "Vajuta <strong>Kirjuta e-kiri</strong>. Koostaja avaneb.",
-      "Lisa plokke — <strong>Pealkiri</strong>, <strong>Tekst</strong>, <strong>Pilt</strong>, <strong>Nupp</strong>, <strong>Veerud</strong> ja veel — ning määra fondid ja värvid jaotises <strong>E-kirja stiil</strong>. See salvestub töö käigus. Tagasi minemiseks vajuta <strong>Valmis</strong>.",
+      "Lisa plokke vasakpoolsest loendist ja määra fondid ning värvid jaotises <strong>E-kirja stiil</strong>. See salvestub töö käigus. Tagasi minemiseks vajuta <strong>Valmis</strong>.",
       "Vajuta <strong>Saada katsetuskiri minu postkasti</strong> ja loe seda nii, nagu adressaat seda loeb.",
       "Vajuta <strong>Saada…</strong>. Nessie loeb loendi ja ütleb, kes on välja jäetud ja miks. Vajuta <strong>Saada … inimesele</strong> või kasuta <strong>Ajasta…</strong>, et valida aeg."
     ],
     "after": [
-      "Koostajas ava pealkirjaribal või jaotises <strong>Veel lehe toiminguid</strong> <strong>Assistent</strong>. Vali <strong>Uudiskirja kujundaja</strong>: palu tal kirjutada, ümber paigutada või kujundada e-kiri. <strong>Abi</strong> annab kirjalikke juhiseid ja <strong>Assistent</strong> üldist abi lehel. Selles seadmes jätab paneel kõigil lehtedel meelde, kas see on avatud või suletud ning kas valisid Abi või Assistendi. Kujundajast lahkudes kuvatakse üldine Assistent. Vestlus ja pooleli olev sõnum säilivad.",
+      "Koostajas ava pealkirjaribal või jaotises <strong>Veel lehe toiminguid</strong> <strong>Assistent</strong>. Vali <strong>Uudiskirja kujundaja</strong>: palu tal kirjutada, ümber paigutada või kujundada e-kiri. Ta tunneb kõiki plokke, nii et võid paluda «tsitaati õnnelikult kliendilt kaanepildi all» või «kolme paketti kõrvuti, keskmine esile tõstetud». <strong>Abi</strong> annab kirjalikke juhiseid ja <strong>Assistent</strong> üldist abi lehel. Selles seadmes jätab paneel kõigil lehtedel meelde, kas see on avatud või suletud ning kas valisid Abi või Assistendi. Kujundajast lahkudes kuvatakse üldine Assistent. Vestlus ja pooleli olev sõnum säilivad.",
       "E-kirjad lähevad välja umbes kakskümmend minutis. Saadetud e-kirja ei saa tagasi võtta ja saadetud kampaaniat ei saa muuta; uue alustamiseks selle põhjal kasuta <strong>Dubleeri</strong>."
     ],
     "figure": {
-      "alt": "Uudiskirja koostaja e-kirjaga, mis koosneb pealkirjast, pildist, tekstist ja nupust, ning plokkide loend selle kõrval.",
-      "caption": "Koostaja: plokid vasakul, e-kiri keskel nii, nagu see välja näeb."
+      "alt": "Uudiskirja koostaja tühja e-kirjaga, plokid rühmades vasakul ja e-kirja stiili seaded paremal.",
+      "caption": "Koostaja: plokid rühmades vasakul, e-kiri keskel, selle stiil paremal."
     }
+  },
+  "blocks": {
+    "title": "Plokid",
+    "text": [
+      "Koostajas on 31 plokki kuues rühmas. Lohista üks e-kirja või vajuta sellele, et lisada see valitud ploki järele. Vali e-kirjas plokk, et muuta selle sõnu ja seadeid."
+    ],
+    "terms": [
+      {
+        "term": "Kirjuta",
+        "meaning": "<strong>Pealkiri</strong> tiitli või jaotise nime jaoks, <strong>Tekst</strong> lõigu jaoks, <strong>Pilt</strong>, <strong>Nupp</strong> silma torkavale lingile, <strong>Meeskonna logo</strong> sinu meeskonna pildi jaoks ja <strong>Sotsiaalmeedia ikoonid</strong>, mis viivad sinu lehtedele."
+      },
+      {
+        "term": "Korralda",
+        "meaning": "<strong>Riba</strong>, e-kirja üle ulatuv värviriba, mis hoiab plokke; <strong>Kaart</strong>, oma värvi kast, mis hoiab plokke; <strong>Veerud</strong>, kuni neli plokki kõrvuti; <strong>Eraldusjoon</strong>, õhuke joon; ja <strong>Tühik</strong>."
+      },
+      {
+        "term": "Esiletõstmine",
+        "meaning": "<strong>Kaanepilt</strong>, pilt, millel on pealkiri ja nupp; <strong>Galerii</strong> mitme pildi koos näitamiseks; <strong>Video</strong>, filmi kaader esituse nupuga; <strong>Tunnus</strong>, sümbol, pealkiri ja üks rida ühe asja kohta; ja <strong>Silt</strong>, väike märgis nagu Uus või Soodus."
+      },
+      {
+        "term": "Inimesed ja tõendid",
+        "meaning": "<strong>Tsitaat</strong>, mida keegi ütles ja kes seda ütles; <strong>Isik</strong>, portree nime ja rolliga; <strong>Hinnang</strong>, tähed viiest; ja <strong>Number</strong>, oluline arv ja see, mida see loeb."
+      },
+      {
+        "term": "Loendid ja üksikasjad",
+        "meaning": "<strong>Sammud</strong> järjestatud asjade jaoks; <strong>Tabel</strong> nimede ja väärtuste ridade jaoks, näiteks hinnad; <strong>Küsimused</strong> vastustega; <strong>Kuupäev</strong>, mis näitab kalendrilehte koos sündmusega; <strong>Edenemine</strong>, et näidata, kui kaugel miski on; ja <strong>Lingid</strong>, reaviis linkidest nagu sinu veebilehe lehed."
+      },
+      {
+        "term": "Pood",
+        "meaning": "<strong>Toode</strong>, üks müügiks pandud asi koos hinna ja nupuga; <strong>Tooted</strong>, nende ruudustik; <strong>Hind</strong>, mis see maksab ja mis see enne maksis; <strong>Paketid</strong> kõrvuti valimiseks; ja <strong>Kinkekupong</strong>, kood, mida kassas kasutada."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Seaded, mida inimesed otsivad",
+    "items": [
+      "<strong>Kaanepilt</strong>: <strong>Teksti asend</strong> paigutab pealkirja pildi ülaossa, keskele või alla ning <strong>Varjund</strong> tumedustab või heledustab pilti sõnade taga.",
+      "<strong>Veerud</strong>: <strong>Laiused</strong> seab kaks, kolm või neli veergu. <strong>Telefonis</strong> otsustab, kas need asetuvad üksteise alla, jäävad kõrvuti või tulevad kaupa kaks reas.",
+      "<strong>E-kirja stiil</strong> › <strong>Pealkirja font</strong> annab pealkirjadele oma fondi; <strong>Sama mis tekst</strong> hoiab ühe fondi.",
+      "<strong>E-kirja stiil</strong> › <strong>Nuppude nurgad</strong>: <strong>Ruudukas</strong>, <strong>Ümarad</strong> või <strong>Kapsel</strong>, e-kirja kõigile nuppudele.",
+      "<strong>E-kirja stiil</strong> › <strong>E-kirja värv</strong> on e-kiri ise; <strong>Taust</strong> on ruum selle ümber."
+    ]
+  },
+  "pictures": {
+    "title": "Pildid",
+    "text": [
+      "Vajuta <strong>Vali pilt</strong> igal plokil, millel see on. <strong>Sinu pildid</strong> näitab meeskonna pildikausta, kuhu <strong>Laadi üles</strong> lisab uue. <strong>Nessie pildid</strong> on kasutatavad varupildid, grupeeritud <strong>Valdkonna</strong> järgi."
+    ]
   },
   "report": {
     "title": "Vaata, kuidas kampaania läks",
@@ -118,7 +211,8 @@
       "Iga e-kirja jalus on loobumise link selle loendi ja kõigi sinu meeskonna uudiskirjade jaoks. Loobumine toimib kohe.",
       "E-kiri saadetakse keeles, milles sa selle kirjutad. Ainult jalus järgib saatja keelt.",
       "Iga meeskonnaliige saab kirjutada ja saata meeskonna loenditele postkastist, millelt tal on lubatud saata.",
-      "Pildid tulevad ühest dokumentide kaustast, mille valid jaotises <strong>Seaded</strong> › <strong>Pildid</strong>.",
+      "Sinu pildid tulevad ühest dokumentide kaustast, mille valid jaotises <strong>Seaded</strong> › <strong>Pildid</strong>. Nessie varupildid ei vaja kausta.",
+      "Nupud, lingid, jalus ja värvilisel ribal või kaardil olev tekst saavad värvi, mis on loetav selle taustal, kui sa ise värvi ei vali.",
       "Robotite peatamiseks oma vormidel lisa jaotises <strong>Seaded</strong> › <strong>Rämpsposti kaitse</strong> Cloudflare Turnstile või hCaptcha."
     ]
   }

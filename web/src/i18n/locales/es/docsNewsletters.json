@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Para qué sirve",
     "text": [
-      "Un boletín es un correo diseñado que se envía una vez a una lista de contactos, desde tu propio buzón. Lo construyes con bloques, lo pruebas en tu propia bandeja, lo envías o lo programas, y ves quién lo abrió, en qué pulsó y quién se dio de baja.",
+      "Un boletín es un correo diseñado que se envía una vez a una lista de contactos, desde tu propio buzón. Empiezas con uno de los diseños terminados de Nessie, una maqueta sencilla o un correo tuyo, lo cambias en el editor, lo pruebas en tu propia bandeja, lo envías o lo programas y ves quién lo abrió, en qué hizo clic y quién se dio de baja.",
       "Los formularios de suscripción y los formularios de contacto son la forma en que las personas entran en tus listas desde tu web. Un agente puede preparar una campaña por ti, pero solo una persona la envía."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Clientes</strong> › <strong>Boletín</strong> tiene cuatro filas: <strong>Campañas</strong>, <strong>Rendimiento</strong>, <strong>Formularios de suscripción</strong> y <strong>Ajustes</strong>.",
+      "Los diseños terminados se abren desde <strong>Nueva campaña</strong> › <strong>Empezar desde</strong> › <strong>Diseños</strong> y desde <strong>Escribir el correo</strong> en un borrador que aún no tiene correo.",
       "<strong>Clientes</strong> › <strong>Contactos</strong> › <strong>Formularios de contacto</strong> contiene los formularios a través de los que te escriben las personas.",
       "Abre una lista de contactos y pulsa <strong>Enviar un boletín a esta lista</strong> o <strong>Formulario de suscripción para esta lista</strong>, y la lista ya estará elegida."
     ]
@@ -22,25 +23,117 @@
       "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo."
     ]
   },
+  "designs": {
+    "title": "Empieza con un diseño",
+    "text": [
+      "Nessie tiene 51 correos terminados: boletines, ofertas, invitaciones, bienvenidas y más. Cada uno trae sus propias imágenes, colores y fuentes, y después cambias todas las palabras."
+    ],
+    "steps": [
+      "Pulsa <strong>Nueva campaña</strong>, o <strong>Escribir el correo</strong> en un borrador. En <strong>Empezar desde</strong>, elige <strong>Plantillas</strong> y pulsa <strong>Ver 51 diseños</strong>.",
+      "Arriba, elige el sector más parecido al tuyo: <strong>Viajes</strong>, <strong>Comida y bebida</strong>, <strong>Moda</strong> y otros, o <strong>Variadas</strong>. Cada diseño se redibuja con las imágenes de ese sector. Cuando tu equipo tenga sus propias imágenes, <strong>Propias</strong> muestra los diseños con ellas.",
+      "Acota la lista con <strong>Tipo</strong> (<strong>Boletines</strong>, <strong>Ofertas</strong>, <strong>Eventos</strong> y otros) o con <strong>Buscar diseños</strong>.",
+      "Pulsa un diseño para abrirlo en grande.",
+      "Pulsa <strong>Usar este diseño</strong>. De vuelta en la campaña, pulsa <strong>Crear campaña</strong> o <strong>Abrir el editor</strong>."
+    ],
+    "after": [
+      "El diseño se convierte en el correo de la campaña, con los colores, las fuentes y las imágenes que elegiste. También trae un asunto y un texto de vista previa, que cambias en la página de la campaña; en un borrador, solo rellena los que aún no has escrito. Para elegir de nuevo antes de crear la campaña, pulsa <strong>Elegir otro diseño</strong>."
+    ],
+    "figure": {
+      "alt": "La ventana Diseños con Comida y bebida elegido en la fila de sectores y cuatro diseños de boletín con imágenes de una cafetería.",
+      "caption": "Elige un sector y cada diseño se muestra con sus imágenes."
+    }
+  },
+  "designPreview": {
+    "title": "Elige sus colores y fuentes",
+    "text": [
+      "Un diseño abierto muestra sus pares de fuentes en una fila sobre el correo y sus combinaciones de colores como una columna de puntos a la derecha. Pulsa uno para ver cómo cambia el correo. <strong>Imágenes</strong> cambia el sector y, en una pantalla ancha, <strong>Escritorio</strong> y <strong>Teléfono</strong> muestran el correo con uno u otro ancho. <strong>Todos los diseños</strong> vuelve a la lista."
+    ],
+    "figure": {
+      "alt": "Un diseño de boletín abierto en grande, con cuatro pares de fuentes encima, seis puntos de color en su borde derecho y un botón Usar este diseño.",
+      "caption": "Pares de fuentes sobre el correo, combinaciones de colores a su derecha."
+    }
+  },
+  "brand": {
+    "title": "Tu marca",
+    "text": [
+      "Ve a <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Tu marca</strong>. Lo que definas aquí lo llevan todos los diseños, empieces por el que empieces."
+    ],
+    "items": [
+      "<strong>Tu sector</strong>: los diseños se muestran con las imágenes de este sector hasta que uses las tuyas.",
+      "<strong>Tus páginas</strong>: tu sitio web, tu dirección de correo y tus redes sociales. Los iconos de redes sociales de cada diseño llevan aquí. Pulsa <strong>Añadir una página</strong> para cada una.",
+      "<strong>Tus imágenes</strong>: tu propia imagen para cada lugar que tiene un diseño, como una escena principal, un banner o una persona. Un lugar vacío muestra una imagen de tu sector. Tus imágenes salen de la carpeta de imágenes, así que elige primero esa carpeta en <strong>Ajustes</strong> › <strong>Imágenes</strong>."
+    ],
+    "after": [
+      "En la tienda de diseños, <strong>Usar tus propias imágenes y enlaces</strong> lleva aquí."
+    ]
+  },
   "campaign": {
     "title": "Escribe y envía una campaña",
     "steps": [
       "Ve a <strong>Clientes</strong> › <strong>Boletín</strong> › <strong>Campañas</strong> y pulsa <strong>Nueva campaña</strong>.",
-      "Ponle un <strong>Nombre</strong> para tu equipo, elige a quién <strong>Enviar a</strong>, escoge una maqueta o diseño en <strong>Empezar desde</strong> y pulsa <strong>Crear campaña</strong>.",
+      "Ponle un <strong>Nombre</strong> para tu equipo, elige a quién <strong>Enviar a</strong> y, en <strong>Empezar desde</strong>, escoge un diseño, una maqueta, una de tus plantillas o una campaña anterior. Pulsa <strong>Crear campaña</strong>.",
       "La página de la campaña enumera lo que todavía falta en <strong>Revisar antes de enviar</strong>. Elige la dirección <strong>De</strong> y escribe el <strong>Asunto</strong> y el <strong>Texto de vista previa</strong>.",
       "Pulsa <strong>Redactar el correo</strong>. Se abre el editor.",
-      "Añade bloques —<strong>Título</strong>, <strong>Texto</strong>, <strong>Imagen</strong>, <strong>Botón</strong>, <strong>Columnas</strong> y más— y define las fuentes y los colores en <strong>Estilo del correo</strong>. Se guarda a medida que avanzas. Pulsa <strong>Listo</strong> para volver atrás.",
+      "Añade bloques de la lista de la izquierda y define las fuentes y los colores en <strong>Estilo del correo</strong>. Se guarda a medida que avanzas. Pulsa <strong>Listo</strong> para volver atrás.",
       "Pulsa <strong>Enviar una prueba a mi bandeja</strong> y léelo como lo leerá un destinatario.",
       "Pulsa <strong>Enviar…</strong>. Nessie lee la lista y te indica quién queda fuera y por qué. Pulsa <strong>Enviar a … personas</strong>, o usa <strong>Programar…</strong> para elegir una hora."
     ],
     "after": [
-      "En el editor, abre <strong>Asistente</strong> en la barra del título o bajo <strong>Más acciones de la página</strong>. Selecciona <strong>Diseñador de boletines</strong>: pídele que escriba, reordene o dé estilo al correo. <strong>Ayuda</strong> ofrece orientación por escrito y <strong>Asistente</strong> ofrece ayuda general de la página. En este dispositivo, el panel recuerda si está abierto o cerrado y tu elección de Ayuda o Asistente en todas las páginas. Al salir del diseñador, aparece el Asistente general. Se conservan la conversación y el mensaje sin terminar.",
+      "En el editor, abre <strong>Asistente</strong> en la barra del título o bajo <strong>Más acciones de la página</strong>. Selecciona <strong>Diseñador de boletines</strong>: pídele que escriba, reordene o dé estilo al correo. Conoce todos los bloques, así que puedes pedirle «una cita de un cliente satisfecho bajo la imagen de portada» o «tres planes uno al lado del otro, con el del medio destacado». <strong>Ayuda</strong> ofrece orientación por escrito y <strong>Asistente</strong> ofrece ayuda general de la página. En este dispositivo, el panel recuerda si está abierto o cerrado y tu elección de Ayuda o Asistente en todas las páginas. Al salir del diseñador, aparece el Asistente general. Se conservan la conversación y el mensaje sin terminar.",
       "Los correos salen a unos veinte por minuto. Un correo enviado no se puede retirar, y una campaña enviada no se puede editar; usa <strong>Duplicar</strong> para crear una nueva a partir de ella."
     ],
     "figure": {
-      "alt": "El editor de boletines con un correo formado por un título, una imagen, un texto y un botón, y la lista de bloques al lado.",
-      "caption": "El editor: bloques a la izquierda, el correo tal como se verá en el centro."
+      "alt": "El editor de boletines con un correo vacío, los bloques en grupos a la izquierda y los ajustes de Estilo del correo a la derecha.",
+      "caption": "El editor: bloques en grupos a la izquierda, el correo en el centro, su estilo a la derecha."
     }
+  },
+  "blocks": {
+    "title": "Los bloques",
+    "text": [
+      "El editor tiene 31 bloques en seis grupos. Arrastra uno al correo, o púlsalo para añadirlo después del bloque que tengas seleccionado. Selecciona un bloque en el correo para cambiar su texto y sus ajustes."
+    ],
+    "terms": [
+      {
+        "term": "Escribir",
+        "meaning": "<strong>Título</strong> para un encabezado o el nombre de una sección, <strong>Texto</strong> para un párrafo, <strong>Imagen</strong>, <strong>Botón</strong> para un enlace que destaca, <strong>Logo del equipo</strong> para la imagen de tu equipo y <strong>Redes sociales</strong> que llevan a tus páginas."
+      },
+      {
+        "term": "Organizar",
+        "meaning": "<strong>Franja</strong>, una banda de color a lo ancho del correo que contiene bloques; <strong>Tarjeta</strong>, una caja de su propio color que contiene bloques; <strong>Columnas</strong>, hasta cuatro bloques uno al lado de otro; <strong>Separador</strong>, una línea fina; y <strong>Espacio</strong>."
+      },
+      {
+        "term": "Destacar",
+        "meaning": "<strong>Imagen de portada</strong>, una imagen con un titular y un botón encima; <strong>Galería</strong> para varias imágenes juntas; <strong>Vídeo</strong>, un fotograma de una película con un botón de reproducción; <strong>Ventaja</strong>, un símbolo, un título y una línea sobre una cosa; y <strong>Etiqueta</strong>, una marca pequeña como Nuevo u Oferta."
+      },
+      {
+        "term": "Personas y pruebas",
+        "meaning": "<strong>Cita</strong>, lo que alguien dijo y quién lo dijo; <strong>Persona</strong>, un retrato con un nombre y un cargo; <strong>Valoración</strong>, estrellas sobre cinco; y <strong>Cifra</strong>, un dato que importa y lo que cuenta."
+      },
+      {
+        "term": "Listas y datos",
+        "meaning": "<strong>Pasos</strong> para cosas en orden, <strong>Tabla</strong> para filas de nombres y valores como precios, <strong>Preguntas</strong> con sus respuestas, <strong>Fecha</strong> mostrada como una hoja de calendario junto a lo que ocurre, <strong>Progreso</strong> para saber cuánto se ha avanzado y <strong>Enlaces</strong>, una fila de enlaces como las páginas de tu sitio."
+      },
+      {
+        "term": "Tienda",
+        "meaning": "<strong>Producto</strong>, una cosa a la venta con su precio y un botón; <strong>Productos</strong>, una cuadrícula de ellos; <strong>Precio</strong>, lo que cuesta y lo que costaba antes; <strong>Planes</strong> uno al lado de otro para elegir; y <strong>Cupón</strong>, un código para usar al pagar."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Ajustes que la gente busca",
+    "items": [
+      "<strong>Imagen de portada</strong>: <strong>Posición del texto</strong> coloca el titular arriba, en medio o abajo de la imagen, y <strong>Velo</strong> oscurece o aclara la imagen detrás del texto.",
+      "<strong>Columnas</strong>: <strong>Anchos</strong> define dos, tres o cuatro columnas. <strong>En el móvil</strong> decide si van una debajo de otra, siguen lado a lado o van de dos en dos.",
+      "<strong>Estilo del correo</strong> › <strong>Fuente de los títulos</strong> da a los títulos una fuente propia; <strong>La misma que el texto</strong> mantiene una sola fuente.",
+      "<strong>Estilo del correo</strong> › <strong>Esquinas de los botones</strong>: <strong>Rectas</strong>, <strong>Redondeadas</strong> o <strong>Píldora</strong>, para todos los botones del correo.",
+      "<strong>Estilo del correo</strong> › <strong>Color del correo</strong> es el correo en sí; <strong>Fondo</strong> es el espacio a su alrededor."
+    ]
+  },
+  "pictures": {
+    "title": "Imágenes",
+    "text": [
+      "Pulsa <strong>Elegir una imagen</strong> en cualquier bloque que la tenga. <strong>Tus imágenes</strong> muestra la carpeta de imágenes del equipo, donde <strong>Subir</strong> añade una nueva. Las <strong>Imágenes de Nessie</strong> son imágenes de archivo que puedes usar, agrupadas por <strong>Sector</strong>."
+    ]
   },
   "report": {
     "title": "Mira cómo le fue a una campaña",
@@ -118,7 +211,8 @@
       "Cada correo lleva un pie con un enlace para darse de baja de la lista y de cada boletín de tu equipo. La baja funciona de inmediato.",
       "El correo se envía en el idioma en que lo escribes. Solo el pie sigue el idioma configurado para el remitente.",
       "Cualquiera del equipo puede escribir y enviar a las listas del equipo, desde un buzón desde el que tenga permiso para enviar.",
-      "Las imágenes proceden de una carpeta de Documentos que eliges en <strong>Ajustes</strong> › <strong>Imágenes</strong>.",
+      "Tus propias imágenes proceden de una carpeta de Documentos que eliges en <strong>Ajustes</strong> › <strong>Imágenes</strong>. Las imágenes de archivo de Nessie no necesitan carpeta.",
+      "Los botones, los enlaces, el pie y el texto sobre una franja o tarjeta de color toman un color que se lee bien sobre lo que hay detrás, salvo que elijas tú un color.",
       "Para evitar bots en tus formularios, añade Cloudflare Turnstile o hCaptcha en <strong>Ajustes</strong> › <strong>Protección contra spam</strong>."
     ]
   }
