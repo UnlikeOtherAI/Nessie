@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Kam tas paredzēts",
     "text": [
-      "Jaunumu vēstule ir viens noformēts e-pasts, kas nosūtīts vienreiz vienam kontaktu sarakstam no jūsu pašas pastkastes. Jūs to veidojat no blokiem, pārbaudāt savā iesūtnē, nosūtāt vai ieplānojat un redzat, kas to atvēra, uz ko noklikšķināja un kas atteicās.",
+      "Jaunumu vēstule ir viens noformēts e-pasts, kas nosūtīts vienreiz vienam kontaktu sarakstam no jūsu pašas pastkastes. Jūs sākat ar vienu no Nessie gatavajiem dizainiem, vienkāršu izkārtojumu vai savu e-pastu, maināt to redaktorā, pārbaudāt savā iesūtnē, nosūtāt vai ieplānojat un redzat, kas to atvēra, uz ko noklikšķināja un kas atteicās.",
       "Reģistrācijas veidlapas un kontaktveidlapas ir veids, kā cilvēki no jūsu tīmekļa vietnes nonāk jūsu sarakstos. Aģents var sagatavot kampaņu jums, bet nosūta to tikai persona."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> ir četras rindas: <strong>Kampaņas</strong>, <strong>Rezultāti</strong>, <strong>Reģistrācijas veidlapas</strong> un <strong>Iestatījumi</strong>.",
+      "Gatavie dizaini atveras no <strong>Jauna kampaņa</strong> › <strong>Sākt no</strong> › <strong>Dizaini</strong>, un no melnraksta, kuram vēl nav e-pasta, — no <strong>Uzrakstīt e-pastu</strong>.",
       "<strong>Klienti</strong> › <strong>Kontakti</strong> › <strong>Kontaktveidlapas</strong> satur veidlapas, caur kurām cilvēki raksta jums.",
       "Atveriet kontaktu sarakstu un nospiediet <strong>Sūtīt jaunumu vēstuli šim sarakstam</strong> vai <strong>Reģistrācijas veidlapa šim sarakstam</strong>, un saraksts jau ir izvēlēts."
     ]
@@ -22,25 +23,117 @@
       "Jūsu pasta adrese sadaļā <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Sūtīšana</strong>. Tā tiek drukāta katra e-pasta kājenē."
     ]
   },
+  "designs": {
+    "title": "Sāciet ar dizainu",
+    "text": [
+      "Nessie ir 51 gatavs e-pasts: jaunumu vēstules, piedāvājumi, uzaicinājumi, sveicieni un citi. Katram ir savi attēli, krāsas un fonti, un visus vārdus vēlāk mainiet paši."
+    ],
+    "steps": [
+      "Nospiediet <strong>Jauna kampaņa</strong> vai melnrakstā — <strong>Uzrakstīt e-pastu</strong>. Sadaļā <strong>Sākt no</strong> izvēlieties <strong>Dizaini</strong> un nospiediet <strong>Skatīt 51 dizainu</strong>.",
+      "Augšā izvēlieties tuvāko nozari: <strong>Ceļošana</strong>, <strong>Ēdiens un dzērieni</strong>, <strong>Moda</strong> un citas, vai <strong>Jaukts</strong>. Katrs dizains tiek uzzīmēts ar šīs nozares attēliem. Kad jūsu komandai būs savi attēli, <strong>Jūsu</strong> rādīs dizainus ar tiem.",
+      "Sašaurināt sarakstu var ar <strong>Veids</strong> (<strong>Jaunumu vēstules</strong>, <strong>Piedāvājumi</strong>, <strong>Pasākumi</strong> un citi) vai ar <strong>Meklēt dizainus</strong>.",
+      "Nospiediet dizainu, lai to atvērtu lielā formātā.",
+      "Nospiediet <strong>Izmantot šo dizainu</strong>. Atgriezušies kampaņā, nospiediet <strong>Izveidot kampaņu</strong> vai <strong>Atvērt redaktoru</strong>."
+    ],
+    "after": [
+      "Dizains kļūst par kampaņas e-pastu ar jūsu izvēlētajām krāsām, fontiem un attēliem. Tam pievienojas arī tēma un priekšskatījuma teksts, ko mainiet kampaņas lapā; melnrakstā tas aizpilda tikai tos, ko neesat uzrakstījis. Lai izvēlētos vēlreiz pirms kampaņas izveides, nospiediet <strong>Izvēlēties citu dizainu</strong>."
+    ],
+    "figure": {
+      "alt": "Dizainu logs, kur nozares rindā izvēlēta Ēdiens un dzērieni un redzami četri jaunumu vēstuļu dizaini ar kafejnīcas attēliem.",
+      "caption": "Izvēlieties nozari, un katrs dizains tiks rādīts ar tās attēliem."
+    }
+  },
+  "designPreview": {
+    "title": "Izvēlieties tā krāsas un fontus",
+    "text": [
+      "Atvērtais dizains rāda fontu pārus rindā virs e-pasta, un krāsu shēmas kā punktu kolonnu pa labi. Nospiediet vienu, lai redzētu e-pasta maiņu. <strong>Attēli</strong> maina nozari, un platākā ekrānā <strong>Dators</strong> un <strong>Tālrunis</strong> rāda e-pastu vienā no platumiem. <strong>Visi dizaini</strong> atgriež sarakstā."
+    ],
+    "figure": {
+      "alt": "Atvērts jaunumu vēstules dizains: virs tā četri fontu pāri, labajā malā sešas krāsu pogas un poga Izmantot šo dizainu.",
+      "caption": "Fontu pāri virs e-pasta, krāsu shēmas pa labi."
+    }
+  },
+  "brand": {
+    "title": "Jūsu zīmols",
+    "text": [
+      "Dodieties uz <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Jūsu zīmols</strong>. Ko šeit iestatāt, tas attiecas uz katru dizainu neatkarīgi no tā, kuru sākat."
+    ],
+    "items": [
+      "<strong>Jūsu nozare</strong>: dizaini tiek rādīti ar šīs nozares attēliem, līdz izmantojat savus.",
+      "<strong>Jūsu lapas</strong>: jūsu tīmekļa vietne, e-pasta adrese un sociālo tīklu lapas. Sociālo tīklu ikonas katrā dizainā ved šeit. Katrai nospiediet <strong>Pievienot lapu</strong>.",
+      "<strong>Jūsu attēli</strong>: jūsu pašu attēls katrai dizaina vietai, piemēram, galvenajai ainai, baneriem vai personai. Tukša vieta rāda attēlu no jūsu nozares. Attēli nāk no attēlu mapes, tāpēc vispirms izvēlieties to sadaļā <strong>Iestatījumi</strong> › <strong>Attēli</strong>."
+    ],
+    "after": [
+      "Dizainu veikalā <strong>Izmantot savus attēlus un saites</strong> ved šeit."
+    ]
+  },
   "campaign": {
     "title": "Uzrakstiet un nosūtiet kampaņu",
     "steps": [
       "Dodieties uz <strong>Klienti</strong> › <strong>Jaunumu vēstule</strong> › <strong>Kampaņas</strong> un nospiediet <strong>Jauna kampaņa</strong>.",
-      "Dodiet tai <strong>Nosaukumu</strong> savai komandai, izvēlieties, kam <strong>Sūtīt</strong>, izvēlieties izkārtojumu vai dizainu sadaļā <strong>Sākt no</strong> un nospiediet <strong>Izveidot kampaņu</strong>.",
+      "Dodiet <strong>Nosaukumu</strong> savai komandai, izvēlieties, kam <strong>Sūtīt</strong>, un sadaļā <strong>Sākt no</strong> izvēlieties dizainu, izkārtojumu, vienu no savām veidnēm vai iepriekšēju kampaņu. Nospiediet <strong>Izveidot kampaņu</strong>.",
       "Kampaņas lapa uzskaita, kas vēl nepieciešams, sadaļā <strong>Pārbaudīt pirms sūtīšanas</strong>. Izvēlieties adresi <strong>No</strong> un uzrakstiet <strong>Tematu</strong> un <strong>Priekšskatījuma tekstu</strong>.",
       "Nospiediet <strong>Uzrakstīt e-pastu</strong>. Atveras redaktors.",
-      "Pievienojiet blokus — <strong>Virsraksts</strong>, <strong>Teksts</strong>, <strong>Attēls</strong>, <strong>Poga</strong>, <strong>Kolonnas</strong> un citus — un iestatiet fontus un krāsas sadaļā <strong>E-pasta stils</strong>. Tas saglabājas, kamēr strādājat. Nospiediet <strong>Gatavs</strong>, lai atgrieztos.",
+      "Pievienojiet blokus no saraksta kreisajā pusē un iestatiet fontus un krāsas sadaļā <strong>E-pasta stils</strong>. Tas saglabājas, kamēr strādājat. Nospiediet <strong>Gatavs</strong>, lai atgrieztos.",
       "Nospiediet <strong>Sūtīt testu uz manu iesūtni</strong> un izlasiet to kā saņēmējs.",
       "Nospiediet <strong>Sūtīt…</strong>. Nessie nolasa sarakstu un jums pasaka, kas ir izlaists un kāpēc. Nospiediet <strong>Sūtīt … cilvēkiem</strong> vai izmantojiet <strong>Ieplānot…</strong>, lai izvēlētos laiku."
     ],
     "after": [
-      "Redaktorā atveriet <strong>Asistents</strong> virsrakstjoslā vai zem <strong>Vairāk lapas darbību</strong>. Izvēlieties <strong>Jaunumu vēstules dizainers</strong>: lūdziet tam uzrakstīt, pārkārtot vai noformēt e-pastu. <strong>Palīdzība</strong> dod rakstiskas norādes, un <strong>Asistents</strong> piedāvā vispārīgu palīdzību ar lapu. Šajā ierīcē panelis visās lapās atceras, vai tas ir atvērts vai aizvērts, un Palīdzības vai Asistenta izvēli. Izejot no dizainera, parādās vispārīgais Asistents. Saruna un nepabeigtā ziņa saglabājas.",
+      "Redaktorā atveriet <strong>Asistents</strong> virsrakstjoslā vai zem <strong>Vairāk lapas darbību</strong>. Izvēlieties <strong>Jaunumu vēstules dizainers</strong>: lūdziet tam uzrakstīt, pārkārtot vai noformēt e-pastu. Tas zina visus blokus, tāpēc varat lūgt, piemēram, „citātu no apmierināta klienta zem vāka attēla” vai „trīs plānus blakus, vidējais izcelts”. <strong>Palīdzība</strong> dod rakstiskas norādes, un <strong>Asistents</strong> piedāvā vispārīgu palīdzību ar lapu. Šajā ierīcē panelis visās lapās atceras, vai tas ir atvērts vai aizvērts, un Palīdzības vai Asistenta izvēli. Izejot no dizainera, parādās vispārīgais Asistents. Saruna un nepabeigtā ziņa saglabājas.",
       "E-pasti tiek nosūtīti apmēram divdesmit minūtē. Nosūtītu e-pastu nevar atsaukt, un nosūtītu kampaņu nevar rediģēt; izmantojiet <strong>Dublēt</strong>, lai no tās sāktu jaunu."
     ],
     "figure": {
-      "alt": "Jaunumu vēstules redaktors ar e-pastu, kas sastāv no virsraksta, attēla, teksta un pogas, un bloku saraksts blakus tam.",
-      "caption": "Redaktors: bloki pa kreisi, e-pasts tā, kā tas izskatīsies, vidū."
+      "alt": "Jaunumu vēstules redaktors ar tukšu e-pastu, bloki grupās kreisajā pusē un e-pasta stila iestatījumi labajā.",
+      "caption": "Redaktors: bloki grupās pa kreisi, e-pasts vidū, tā stils pa labi."
     }
+  },
+  "blocks": {
+    "title": "Bloki",
+    "text": [
+      "Redaktorā ir 31 bloks sešās grupās. Ievelciet bloku e-pastā vai nospiediet to, lai pievienotu pēc atlasītā bloka. Atlasiet bloku e-pastā, lai mainītu tā vārdus un iestatījumus."
+    ],
+    "terms": [
+      {
+        "term": "Rakstīt",
+        "meaning": "<strong>Virsraksts</strong> nosaukumam vai sadaļas nosaukumam, <strong>Teksts</strong> rindkopai, <strong>Attēls</strong>, <strong>Poga</strong> saitei, kas izceļas, <strong>Komandas logotips</strong> jūsu komandas attēlam un <strong>Sociālo tīklu ikonas</strong>, kas ved uz jūsu lapām."
+      },
+      {
+        "term": "Kārtot",
+        "meaning": "<strong>Josla</strong> — krāsaina e-pasta svītra, kurā ir bloki; <strong>Kartīte</strong> — sava krāsas kaste blokiem; <strong>Kolonnas</strong> — līdz četriem blokiem blakus; <strong>Atdalītājs</strong> — plāna līnija; un <strong>Atstarpe</strong>."
+      },
+      {
+        "term": "Izcelt",
+        "meaning": "<strong>Vāka attēls</strong> — attēls ar virsrakstu un pogu virs tā; <strong>Galerija</strong> — vairāki attēli kopā; <strong>Video</strong> — filmas kadrs ar atskaņošanas pogu; <strong>Īpašība</strong> — simbols, nosaukums un rindiņa par vienu lietu; un <strong>Etiķete</strong> — neliels tagiņš, piemēram, Jauns vai Atlaide."
+      },
+      {
+        "term": "Cilvēki un pierādījumi",
+        "meaning": "<strong>Citāts</strong> — ko kāds teica un kas to teica; <strong>Persona</strong> — portrets ar vārdu un lomu; <strong>Vērtējums</strong> — zvaigznes no piecām; un <strong>Skaitlis</strong> — svarīga vērtība un tas, ko tā skaita."
+      },
+      {
+        "term": "Saraksti un detaļas",
+        "meaning": "<strong>Soļi</strong> lietām secībā; <strong>Tabula</strong> rindām ar nosaukumiem un vērtībām, piemēram, cenām; <strong>Jautājumi</strong> ar atbildēm; <strong>Datums</strong>, kas redzams kā kalendāra lapa blakus notikumam; <strong>Progress</strong>, cik tālu kaut kas ir; un <strong>Saites</strong> — saišu rinda, piemēram, jūsu vietnes lapas."
+      },
+      {
+        "term": "Veikals",
+        "meaning": "<strong>Produkts</strong> — viena pārdodama lieta ar cenu un pogu; <strong>Produkti</strong> — to režģis; <strong>Cena</strong> — cik tā maksā un cik maksāja agrāk; <strong>Plāni</strong> blakus izvēlei; un <strong>Kupons</strong> — kods, ko izmantot norēķinoties."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Iestatījumi, ko cilvēki meklē",
+    "items": [
+      "<strong>Vāka attēls</strong>: <strong>Vārdi atrodas</strong> nosaka, vai virsraksts ir attēla augšā, vidū vai apakšā, un <strong>Aizsegs</strong> padara attēlu aiz vārdiem tumšāku vai gaišāku.",
+      "<strong>Kolonnas</strong>: <strong>Platumi</strong> iestata divas, trīs vai četras kolonnas. <strong>Tālrunī</strong> nosaka, vai tās iet viena zem otras, paliek blakus vai iet pa divām.",
+      "<strong>E-pasta stils</strong> › <strong>Virsraksta fonts</strong> dod virsrakstiem savu fontu; <strong>Tāds pats kā teksts</strong> saglabā vienu fontu.",
+      "<strong>E-pasta stils</strong> › <strong>Pogu stūri</strong>: <strong>Kvadrātveida</strong>, <strong>Noapaļoti</strong> vai <strong>Kapsula</strong>, visām e-pasta pogām.",
+      "<strong>E-pasta stils</strong> › <strong>E-pasta krāsa</strong> ir pats e-pasts; <strong>Fons</strong> ir telpa ap to."
+    ]
+  },
+  "pictures": {
+    "title": "Attēli",
+    "text": [
+      "Nospiediet <strong>Izvēlēties attēlu</strong> jebkurā blokā, kuram tas ir. <strong>Jūsu attēli</strong> rāda komandas attēlu mapi, kur <strong>Augšupielādēt</strong> pievieno jaunu. <strong>Nessie attēli</strong> ir krājuma attēli, ko drīkstat izmantot, grupēti pēc <strong>Nozares</strong>."
+    ]
   },
   "report": {
     "title": "Redziet, kā kampaņa veicās",
@@ -118,7 +211,8 @@
       "Katrs e-pasts ietver kājeni ar atteikšanās saiti sarakstam un katrai jaunumu vēstulei no jūsu komandas. Atteikšanās darbojas uzreiz.",
       "E-pasts tiek sūtīts valodā, kurā to rakstāt. Tikai kājene seko valodai, kas iestatīta sūtītājam.",
       "Ikviens komandā var rakstīt un sūtīt komandas sarakstiem no pastkastes, no kuras drīkst sūtīt.",
-      "Attēli nāk no vienas Dokumentu mapes, ko izvēlaties sadaļā <strong>Iestatījumi</strong> › <strong>Attēli</strong>.",
+      "Jūsu attēli nāk no vienas mapes Dokumentos, ko izvēlaties sadaļā <strong>Iestatījumi</strong> › <strong>Attēli</strong>. Nessie krājuma attēliem mape nav vajadzīga.",
+      "Pogas, saites, kājene un teksts krāsainā joslā vai kartītē iegūst krāsu, kas ir salasāma uz fona, ja vien neizvēlaties krāsu paši.",
       "Lai apturētu robotus jūsu veidlapās, pievienojiet Cloudflare Turnstile vai hCaptcha sadaļā <strong>Iestatījumi</strong> › <strong>Surogātpasta aizsardzība</strong>."
     ]
   }

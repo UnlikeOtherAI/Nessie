@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Waarvoor het dient",
     "text": [
-      "Een nieuwsbrief is één ontworpen e-mail die één keer wordt verstuurd naar één contactlijst, vanuit je eigen postbus. Je bouwt hem op uit blokken, test hem in je eigen inbox, verstuurt of plant hem in, en ziet wie hem heeft geopend, waarop er is geklikt en wie er is afgehaakt.",
+      "Een nieuwsbrief is één ontworpen e-mail die één keer wordt verstuurd naar één contactlijst, vanuit je eigen postbus. Je begint met een van de afgewerkte ontwerpen van Nessie, een eenvoudige opmaak of een eigen e-mail, past die aan in de bouwer, test hem in je eigen inbox, verstuurt of plant hem in, en ziet wie hem heeft geopend, waarop er is geklikt en wie er is afgehaakt.",
       "Aanmeldformulieren en contactformulieren zijn hoe mensen via je website op je lijsten komen. Een agent kan een campagne voor je voorbereiden, maar alleen een persoon verstuurt haar."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Clients</strong> › <strong>Nieuwsbrief</strong> heeft vier rijen: <strong>Campagnes</strong>, <strong>Resultaten</strong>, <strong>Aanmeldformulieren</strong> en <strong>Instellingen</strong>.",
+      "Afgewerkte ontwerpen open je via <strong>Nieuwe campagne</strong> › <strong>Beginnen met</strong> › <strong>Ontwerpen</strong>, en via <strong>De e-mail schrijven</strong> op een concept dat nog geen e-mail heeft.",
       "<strong>Clients</strong> › <strong>Contacten</strong> › <strong>Contactformulieren</strong> bevat de formulieren waarmee mensen je schrijven.",
       "Open een contactlijst en druk op <strong>Nieuwsbrief naar deze lijst sturen</strong> of <strong>Aanmeldformulier voor deze lijst</strong>, dan is de lijst al gekozen."
     ]
@@ -22,25 +23,117 @@
       "Je postadres onder <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Verzenden</strong>. Het wordt afgedrukt in de voettekst van elke e-mail."
     ]
   },
+  "designs": {
+    "title": "Beginnen met een ontwerp",
+    "text": [
+      "Nessie heeft 51 afgewerkte e-mails: nieuwsbrieven, aanbiedingen, uitnodigingen, welkomstmails en meer. Elk komt met eigen afbeeldingen, kleuren en lettertypen, en je past daarna elk woord aan."
+    ],
+    "steps": [
+      "Druk op <strong>Nieuwe campagne</strong>, of op <strong>De e-mail schrijven</strong> bij een concept. Kies onder <strong>Beginnen met</strong> <strong>Ontwerpen</strong> en druk op <strong>51 ontwerpen bekijken</strong>.",
+      "Kies bovenaan de branche die het dichtst bij jou ligt: <strong>Reizen</strong>, <strong>Eten en drinken</strong>, <strong>Mode</strong> enzovoort, of <strong>Een mix</strong>. Elk ontwerp wordt opnieuw getekend met de afbeeldingen van die branche. Zodra je team eigen afbeeldingen heeft, toont <strong>Eigen</strong> de ontwerpen daarmee.",
+      "Beperk de lijst met <strong>Soort</strong> (<strong>Nieuwsbrieven</strong>, <strong>Aanbiedingen</strong>, <strong>Evenementen</strong> en andere) of met <strong>Ontwerpen zoeken</strong>.",
+      "Druk op een ontwerp om het groot te openen.",
+      "Druk op <strong>Dit ontwerp gebruiken</strong>. Terug in de campagne druk je op <strong>Campagne aanmaken</strong> of <strong>De bouwer openen</strong>."
+    ],
+    "after": [
+      "Het ontwerp wordt de e-mail van de campagne, met de kleuren, lettertypen en afbeeldingen die je hebt gekozen. Het brengt ook een onderwerp en voorvertoningstekst mee, die je op de campagnepagina aanpast; op een concept vult het alleen de velden in die je nog niet hebt geschreven. Wil je opnieuw kiezen voordat je de campagne aanmaakt, druk dan op <strong>Ander ontwerp kiezen</strong>."
+    ],
+    "figure": {
+      "alt": "Het venster Ontwerpen met Eten en drinken gekozen in de rij met branches, en vier nieuwsbriefontwerpen met café-afbeeldingen.",
+      "caption": "Kies een branche en elk ontwerp wordt getoond met de afbeeldingen daarvan."
+    }
+  },
+  "designPreview": {
+    "title": "Kies de kleuren en lettertypen",
+    "text": [
+      "Een geopend ontwerp toont de lettertypecombinaties in een rij boven de e-mail en de kleurenschema’s als een kolom stippen rechts. Druk op er een om de e-mail te zien veranderen. <strong>Afbeeldingen</strong> wijzigt de branche, en op een breed scherm tonen <strong>Desktop</strong> en <strong>Telefoon</strong> de e-mail in elke breedte. <strong>Alle ontwerpen</strong> gaat terug naar de lijst."
+    ],
+    "figure": {
+      "alt": "Een nieuwsbriefontwerp groot geopend, met vier lettertypecombinaties erboven, zes kleurstippen aan de rechterrand en een knop Dit ontwerp gebruiken.",
+      "caption": "Lettertypecombinaties boven de e-mail, kleurenschema’s rechts."
+    }
+  },
+  "brand": {
+    "title": "Je merk",
+    "text": [
+      "Ga naar <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Je merk</strong>. Wat je hier instelt, geldt voor elk ontwerp, welk ontwerp je ook kiest."
+    ],
+    "items": [
+      "<strong>Je branche</strong>: de ontwerpen worden getoond met de afbeeldingen van deze branche totdat je je eigen gebruikt.",
+      "<strong>Je pagina’s</strong>: je website, e-mailadres en sociale pagina’s. De sociale pictogrammen in elk ontwerp verwijzen hiernaartoe. Druk voor elke pagina op <strong>Pagina toevoegen</strong>.",
+      "<strong>Je afbeeldingen</strong>: je eigen afbeelding voor elke plek in een ontwerp, zoals een hoofdbeeld, een banner of een persoon. Een lege plek toont een afbeelding uit je branche. Je afbeeldingen komen uit de afbeeldingenmap, dus kies die map eerst onder <strong>Instellingen</strong> › <strong>Afbeeldingen</strong>."
+    ],
+    "after": [
+      "In de ontwerpstore leidt <strong>Gebruik je eigen afbeeldingen en links</strong> hiernaartoe."
+    ]
+  },
   "campaign": {
     "title": "Een campagne schrijven en versturen",
     "steps": [
       "Ga naar <strong>Clients</strong> › <strong>Nieuwsbrief</strong> › <strong>Campagnes</strong> en druk op <strong>Nieuwe campagne</strong>.",
-      "Geef haar een <strong>Naam</strong> voor je team, kies wie je <strong>Verstuurt aan</strong>, kies een opmaak of ontwerp onder <strong>Beginnen met</strong>, en druk op <strong>Campagne aanmaken</strong>.",
+      "Geef hem een <strong>Naam</strong> voor je team, kies wie je <strong>Verstuurt aan</strong>, en kies onder <strong>Beginnen met</strong> een ontwerp, een opmaak, een van je sjablonen of een eerdere campagne. Druk op <strong>Campagne aanmaken</strong>.",
       "De campagnepagina toont onder <strong>Controleren voor verzending</strong> wat nog nodig is. Kies het <strong>Van</strong>-adres en schrijf het <strong>Onderwerp</strong> en de <strong>Voorvertoningstekst</strong>.",
       "Druk op <strong>De e-mail schrijven</strong>. De editor opent.",
-      "Voeg blokken toe — <strong>Kop</strong>, <strong>Tekst</strong>, <strong>Afbeelding</strong>, <strong>Knop</strong>, <strong>Kolommen</strong> en meer — en stel lettertypen en kleuren in onder <strong>E-mailstijl</strong>. Het slaat tijdens het werken op. Druk op <strong>Gereed</strong> om terug te gaan.",
+      "Voeg blokken toe uit de lijst links en stel lettertypen en kleuren in onder <strong>E-mailstijl</strong>. Het slaat tijdens het werken op. Druk op <strong>Gereed</strong> om terug te gaan.",
       "Druk op <strong>Een testmail naar mijn inbox sturen</strong> en lees hem zoals een ontvanger dat doet.",
       "Druk op <strong>Verzenden…</strong>. Nessie leest de lijst en vertelt je wie er is weggelaten en waarom. Druk op <strong>Verzenden naar … personen</strong>, of gebruik <strong>Inplannen…</strong> om een tijdstip te kiezen."
     ],
     "after": [
-      "Bewerk je de e-mail, open dan <strong>Assistent</strong> in de titelbalk of onder <strong>Meer paginacties</strong>. Kies <strong>Nieuwsbriefontwerper</strong>: vraag hem de e-mail te schrijven, te herschikken of op te maken. <strong>Help</strong> geeft geschreven uitleg en <strong>Assistent</strong> biedt algemene hulp bij de pagina. Op dit apparaat onthoudt het paneel op alle pagina’s of het open of gesloten is en je keuze voor Help of Assistent. Als je de ontwerper verlaat, verschijnt de algemene Assistent. Je gesprek en onvoltooide bericht blijven bewaard.",
+      "Bewerk je de e-mail, open dan <strong>Assistent</strong> in de titelbalk of onder <strong>Meer paginacties</strong>. Kies <strong>Nieuwsbriefontwerper</strong>: vraag hem de e-mail te schrijven, te herschikken of op te maken. Hij kent elk blok, dus je kunt om bijvoorbeeld “een citaat van een tevreden klant onder de omslagafbeelding” of “drie abonnementen naast elkaar, met het middelste gemarkeerd” vragen. <strong>Help</strong> geeft geschreven uitleg en <strong>Assistent</strong> biedt algemene hulp bij de pagina. Op dit apparaat onthoudt het paneel op alle pagina’s of het open of gesloten is en je keuze voor Help of Assistent. Als je de ontwerper verlaat, verschijnt de algemene Assistent. Je gesprek en onvoltooide bericht blijven bewaard.",
       "E-mails gaan ongeveer twintig per minuut de deur uit. Een verzonden e-mail kan niet worden teruggehaald, en een verzonden campagne kan niet worden bewerkt; gebruik <strong>Dupliceren</strong> om er een nieuwe van te maken."
     ],
     "figure": {
-      "alt": "De nieuwsbriefeditor met een e-mail die bestaat uit een kop, een afbeelding, tekst en een knop, en de lijst met blokken ernaast.",
-      "caption": "De editor: blokken links, de e-mail zoals hij er in het midden uitziet."
+      "alt": "De nieuwsbriefbouwer met een lege e-mail, de blokken in groepen links en de instellingen van de E-mailstijl rechts.",
+      "caption": "De bouwer: blokken in groepen links, de e-mail in het midden, de stijl rechts."
     }
+  },
+  "blocks": {
+    "title": "De blokken",
+    "text": [
+      "De bouwer heeft 31 blokken in zes groepen. Sleep er een de e-mail in, of druk erop om hem toe te voegen na het geselecteerde blok. Selecteer een blok in de e-mail om zijn tekst en instellingen te wijzigen."
+    ],
+    "terms": [
+      {
+        "term": "Schrijven",
+        "meaning": "<strong>Kop</strong> voor een titel of sectienaam, <strong>Tekst</strong> voor een alinea, <strong>Afbeelding</strong>, <strong>Knop</strong> voor een opvallende link, <strong>Teamlogo</strong> voor de afbeelding van je team, en <strong>Sociale pictogrammen</strong> die naar je pagina’s leiden."
+      },
+      {
+        "term": "Indelen",
+        "meaning": "<strong>Band</strong>, een kleurstrook door de e-mail die blokken bevat; <strong>Kaart</strong>, een vak in een eigen kleur dat blokken bevat; <strong>Kolommen</strong>, tot vier blokken naast elkaar; <strong>Scheidingslijn</strong>, een dunne lijn; en <strong>Ruimte</strong>."
+      },
+      {
+        "term": "Laten zien",
+        "meaning": "<strong>Omslagafbeelding</strong>, een afbeelding met een kop en een knop erover; <strong>Galerij</strong> voor meerdere afbeeldingen samen; <strong>Video</strong>, een stilstaand beeld uit een film met een afspeelknop; <strong>Kenmerk</strong>, een symbool, een titel en een regel over één ding; en <strong>Label</strong>, een klein tagje zoals Nieuw of Sale."
+      },
+      {
+        "term": "Mensen en bewijs",
+        "meaning": "<strong>Citaat</strong>, wat iemand zei en wie dat zei; <strong>Persoon</strong>, een portret met een naam en een rol; <strong>Beoordeling</strong>, sterren uit vijf; en <strong>Getal</strong>, een cijfer dat ertoe doet en wat het telt."
+      },
+      {
+        "term": "Lijsten en details",
+        "meaning": "<strong>Stappen</strong> voor dingen in volgorde; <strong>Tabel</strong> voor rijen met namen en waarden, zoals prijzen; <strong>Vragen</strong> met hun antwoorden; <strong>Datum</strong>, getoond als een kalenderpagina naast wat er gebeurt; <strong>Voortgang</strong> voor hoe ver iets is; en <strong>Links</strong>, een rij links, zoals de pagina’s van je site."
+      },
+      {
+        "term": "Winkel",
+        "meaning": "<strong>Product</strong>, één ding te koop met prijs en een knop; <strong>Producten</strong>, een raster ervan; <strong>Prijs</strong>, wat het kost en wat het eerder kostte; <strong>Plannen</strong> naast elkaar om uit te kiezen; en <strong>Voucher</strong>, een code om bij het afrekenen te gebruiken."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Instellingen die mensen zoeken",
+    "items": [
+      "<strong>Omslagafbeelding</strong>: <strong>Tekst staat</strong> zet de kop bovenaan, in het midden of onderaan de afbeelding, en <strong>Waas</strong> maakt de afbeelding achter de tekst donkerder of lichter.",
+      "<strong>Kolommen</strong>: <strong>Breedtes</strong> stelt twee, drie of vier kolommen in. <strong>Op een telefoon</strong> bepaalt of ze onder elkaar gaan, naast elkaar blijven, of twee aan twee komen.",
+      "<strong>E-mailstijl</strong> › <strong>Koplettertype</strong> geeft koppen een eigen lettertype; <strong>Zelfde als de tekst</strong> houdt één lettertype.",
+      "<strong>E-mailstijl</strong> › <strong>Hoeken van knoppen</strong>: <strong>Vierkant</strong>, <strong>Afgerond</strong> of <strong>Pil</strong>, voor elke knop in de e-mail.",
+      "<strong>E-mailstijl</strong> › <strong>E-mailkleur</strong> is de e-mail zelf; <strong>Achtergrond</strong> is de ruimte eromheen."
+    ]
+  },
+  "pictures": {
+    "title": "Afbeeldingen",
+    "text": [
+      "Druk op <strong>Kies een afbeelding</strong> bij elk blok dat er een heeft. <strong>Jouw afbeeldingen</strong> toont de afbeeldingenmap van het team, waar <strong>Uploaden</strong> een nieuwe toevoegt. <strong>Afbeeldingen van Nessie</strong> zijn stockafbeeldingen die je mag gebruiken, gegroepeerd op <strong>Branche</strong>."
+    ]
   },
   "report": {
     "title": "Zie hoe een campagne het deed",
@@ -118,7 +211,8 @@
       "Elke e-mail bevat een voettekst met een afmeldlink voor de lijst en voor elke nieuwsbrief van je team. Afmelden werkt meteen.",
       "De e-mail wordt verstuurd in de taal waarin je hem schrijft. Alleen de voettekst volgt de taal die voor de afzender is ingesteld.",
       "Iedereen in het team kan schrijven en versturen naar de lijsten van het team, vanuit een postbus waarvandaan hij mag versturen.",
-      "Afbeeldingen komen uit één map in Documenten, die je kiest onder <strong>Instellingen</strong> › <strong>Afbeeldingen</strong>.",
+      "Je eigen afbeeldingen komen uit één map in Documenten, die je kiest onder <strong>Instellingen</strong> › <strong>Afbeeldingen</strong>. Stockafbeeldingen van Nessie hebben geen map nodig.",
+      "Knoppen, links, de voettekst en tekst op een gekleurde band of kaart krijgen een kleur die leesbaar is tegen wat erachter zit, tenzij je zelf een kleur kiest.",
       "Om bots van je formulieren te weren, voeg je Cloudflare Turnstile of hCaptcha toe onder <strong>Instellingen</strong> › <strong>Spambescherming</strong>."
     ]
   }
