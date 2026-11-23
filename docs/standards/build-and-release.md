@@ -242,9 +242,9 @@ the first render, so the entry carries only what every screen needs:
   branch's merge-base whose run saved a measurement (the `admin-bundle-size`
   artifact, fetched by `scripts/admin-size-baseline.mjs`). A `main` run that
   did not build the admin saves none; the commit before it has the same
-  scripts. The hourly artifact purge deletes a measurement after 48 hours, so
-  a branch that left `main` longer ago has nothing to compare with until it
-  merges `main` in.
+  scripts. The hourly artifact purge keeps a `main` measurement for its whole
+  30-day retention (`scripts/purge-artifacts.mjs`), so a branch that left
+  `main` longer ago than that is judged against the budget as it stands.
 
   On `main` the `Admin Size Report` job (`scripts/admin-size-issue.mjs`) keeps
   one issue, "Admin bundle is over its size budget on main": a run over a

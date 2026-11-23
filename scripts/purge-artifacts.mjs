@@ -14,6 +14,9 @@
 //     which is not yet verified by a run of its own;
 //   - any production image younger than its grace period, whose run may still
 //     be going, be rerun, or be about to be merged.
+// Main's admin size measurement stays for its whole retention: it is a few
+// hundred bytes, and a branch that left main weeks ago is judged against it
+// (docs/standards/build-and-release.md).
 // Everything else goes once it is past its window.
 import { appendFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
@@ -33,10 +36,13 @@ export const WINDOWS = {
   // Installers and bundles a later job of the same run downloads, with room
   // for a release waiting on an environment approval.
   otherHours: 48,
+  // Main's admin size measurement, read by every branch's size check.
+  mainBundleSizeHours: 30 * 24,
 }
 
 const isProductionImage = (name) => /^production-image-(app|admin|web)$/.test(name)
 const isBuildRecord = (name) => name.endsWith('.dockerbuild')
+const isBundleSize = (name) => name === 'admin-bundle-size'
 
 /**
  * Sort every unexpired artifact into kept or deleted, from metadata already
@@ -74,6 +80,9 @@ export function decidePurge({
       keep = branchRuns.has(runId)
         ? 'its tree is an unverified commit on main'
         : ageHours < windows.branchImageHours && `younger than ${windows.branchImageHours} h`
+    } else if (isBundleSize(artifact.name) && onMain) {
+      group = 'main admin size measurements'
+      keep = ageHours < windows.mainBundleSizeHours && `younger than ${windows.mainBundleSizeHours / 24} days`
     } else if (isBuildRecord(artifact.name)) {
       group = 'docker build records'
       keep = ageHours < windows.buildRecordHours && `younger than ${windows.buildRecordHours} h`
