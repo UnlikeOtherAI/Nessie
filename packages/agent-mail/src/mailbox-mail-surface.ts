@@ -82,7 +82,12 @@ export type MailboxThreadHeader = MailboxSummary & {
   snippet: string
   hasAttachments: boolean
   unread: boolean
+  /** `\Draft` or `\Deleted`: never shown to an external reader. */
+  draftOrDeleted?: boolean
 }
+
+const hasFlag = (flags: readonly string[], flag: string): boolean =>
+  flags.some((candidate) => candidate.toUpperCase() === flag)
 
 const summarizeThreadHeader = async (
   uid: number,
@@ -103,9 +108,14 @@ const summarizeThreadHeader = async (
     inReplyTo: parsed.inReplyTo,
     references: parsed.references,
     snippet: bounded(parsed.snippet, MAX_ADDRESS_CHARS),
-    unread: !flags.some((flag) => flag.toUpperCase() === '\\SEEN'),
+    unread: !hasFlag(flags, '\\SEEN'),
+    draftOrDeleted: hasFlag(flags, '\\DRAFT') || hasFlag(flags, '\\DELETED'),
   }
 }
+
+/** An external reader's corpus: delivered mail only, filtered before any grouping or projection. */
+const admittedHeaders = (headers: MailboxThreadHeader[], options: MailboxClientOptions): MailboxThreadHeader[] =>
+  options.externalReader ? headers.filter((header) => !header.draftOrDeleted) : headers
 
 const fetchThreadHeaders = async (session: ImapSession, uids: number[]): Promise<MailboxThreadHeader[]> => {
   const headers: MailboxThreadHeader[] = []
@@ -205,6 +215,12 @@ export const listMailboxMailThreads = async (
     pageSize: number
     query?: string
     unreadOnly?: boolean
+    /** RFC 3501 FROM: a server-defined substring match on the From header. */
+    from?: string
+    /** RFC 3501 SUBJECT: a server-defined substring match on the Subject header. */
+    subject?: string
+    /** RFC 3501 SINCE: internal date on or after this calendar day, as the server dates it. */
+    since?: Date
   },
   options: MailboxClientOptions,
 ): Promise<MailboxMailThreadPage> => withImap(endpoints, options, async (session) => {
@@ -215,10 +231,11 @@ export const listMailboxMailThreads = async (
   const { cursor, window, lowerBound } = mailboxMailWindow({ ...input, ...selected, folder })
   if (!window) return { items: [] }
   const criteria = buildCriteria({
-    from: undefined,
+    admittedOnly: options.externalReader === true,
+    from: input.from,
     limit: HEADER_WINDOW_LIMIT,
-    since: undefined,
-    subject: undefined,
+    since: input.since,
+    subject: input.subject,
     text: input.query,
     unseenOnly: input.unreadOnly,
   })
@@ -226,7 +243,10 @@ export const listMailboxMailThreads = async (
   // reappear in an older window, but its root-authenticated token stays safe
   // and the reader says when its bounded view might omit earlier mail.
   const found = await session.searchUids(withinUidWindow(criteria, window))
-  const headers = await fetchThreadHeaders(session, found.filter((uid) => uid >= window.lower && uid <= window.upper))
+  const headers = admittedHeaders(
+    await fetchThreadHeaders(session, found.filter((uid) => uid >= window.lower && uid <= window.upper)),
+    options,
+  )
   const groups = threadHeaders(headers, input.accountId, folder, selected.uidValidity, tokenSecret)
     .sort((left, right) => Math.max(...right.members.map((member) => member.uid))
       - Math.max(...left.members.map((member) => member.uid)))
@@ -347,7 +367,7 @@ export const readMailboxMailConversation = async (
     return null
   }
   if (selected.uidNext === null) return null
-  const [seed] = await fetchThreadHeaders(session, [token.seedUid])
+  const [seed] = admittedHeaders(await fetchThreadHeaders(session, [token.seedUid]), options)
   if (!seed || mailboxThreadRootDigest({
     rootMessageId: seed.references[0] ?? seed.inReplyTo ?? seed.messageId,
     uid: token.seedUid,
@@ -358,7 +378,7 @@ export const readMailboxMailConversation = async (
     ? await discoverRelatedThreadUids(session, rootMessageId, selected.uidNext, input.uidRange)
     : { capped: false, uids: [] }
   const candidateUids = boundedThreadDetailUids([...discovered.uids, token.seedUid], token.seedUid)
-  const headers = await fetchThreadHeaders(session, candidateUids)
+  const headers = admittedHeaders(await fetchThreadHeaders(session, candidateUids), options)
   const validatedMembers = validateMailboxThreadMembers(token, headers, options.threadTokenSecret ?? '')
   if (!validatedMembers) return null
   const messages: MailboxMailConversation['messages'] = []

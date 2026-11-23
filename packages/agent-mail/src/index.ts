@@ -101,7 +101,7 @@ export {
   type MailSecurity,
 } from './dial.js'
 
-export { MailWire, MailWireError, type MailWireOptions } from './wire.js'
+export { MailReadAbortedError, MailWire, MailWireError, type MailWireOptions } from './wire.js'
 export { watchMailboxChanges, readMailboxStatus, type MailboxStatus } from './mailbox-events.js'
 
 export { ImapError, ImapSession, parseThreadReferenceSets, type ImapPart } from './imap.js'
