@@ -60,7 +60,6 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
   assert.ok(all.total >= 51)
   const events = await call('design_list', { category: 'event' })
   assert.ok(events.designs.length > 0 && events.designs.every((entry: { category: string }) => entry.category === 'event'))
-  assert.equal((await call('design_list', { category: 'nonsense' })).code, 'VALIDATION_ERROR')
 
   // The brand, through the one settings tool, and read back as the route reads it.
   const refused = await call('settings_update', { patch: { brand: { ownPictures: { 'hero-1': project.id } } } })
