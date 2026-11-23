@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Cad chuige a bhfuil sé",
     "text": [
-      "Is ríomhphost dearaithe amháin é nuachlitir a sheoltar uair amháin chuig liosta teagmhálaithe amháin, ó do bhosca poist féin. Tógann tú ó bhloic é, tástálann tú i do bhosca isteach féin é, seolann tú nó sceidealaíonn tú é, agus feiceann tú cé a d’oscail é, cad a chliceáil siad agus cé a d’imigh.",
+      "Is ríomhphost dearaithe amháin é nuachlitir a sheoltar uair amháin chuig liosta teagmhálaithe amháin, ó do bhosca poist féin. Tosaíonn tú le dearadh críochnaithe de chuid Nessie, le leagan amach simplí nó le ríomhphost de do chuid féin, athraíonn tú é sa dearthóir, tástálann tú é i do bhosca isteach féin, seolann tú nó sceidealaíonn tú é, agus feiceann tú cé a d’oscail é, cad a chliceáil siad agus cé a d’imigh.",
       "Is iad foirmeacha clárúcháin agus foirmeacha teagmhála an bealach ar fhaigheann daoine ar do liostaí ó do shuíomh gréasáin. Is féidir le gníomhaire feachtas a ullmhú duit, ach ní sheolann duine ach é."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Clients</strong> › <strong>Nuachlitir</strong> le ceithre shraith: <strong>Feachtais</strong>, <strong>Feidhmíocht</strong>, <strong>Foirmeacha clárúcháin</strong> agus <strong>Socruithe</strong>.",
+      "Osclaítear dearaí críochnaithe ó <strong>Feachtas nua</strong> › <strong>Tosaigh ó</strong> › <strong>Dearaí</strong>, agus ó <strong>Scríobh an ríomhphost</strong> ar dhréacht nach bhfuil ríomhphost aici fós.",
       "<strong>Clients</strong> › <strong>Teagmhálaithe</strong> › <strong>Foirmeacha teagmhála</strong> coinníonn na foirmeacha a scríobhann daoine chugat tríd.",
       "Oscail liosta teagmhálaithe agus brúigh <strong>Seol nuachlitir chuig an liosta seo</strong> nó <strong>Foirm clárúcháin don liosta seo</strong>, agus tá an liosta roghnaithe cheana."
     ]
@@ -22,25 +23,117 @@
       "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist."
     ]
   },
+  "designs": {
+    "title": "Tosaigh ó dhearadh",
+    "text": [
+      "Tá 51 ríomhphost críochnaithe ag Nessie: nuachlitreacha, tairiscintí, cuireadh, fáilte agus níos mó. Tagann pictiúir, dathanna agus cló leo féin, agus athraíonn tú gach focal ina dhiaidh sin."
+    ],
+    "steps": [
+      "Brúigh <strong>Feachtas nua</strong>, nó <strong>Scríobh an ríomhphost</strong> ar dhréacht. Faoi <strong>Tosaigh ó</strong>, roghnaigh <strong>Dearaí</strong> agus brúigh <strong>Brabhsáil 51 dearadh</strong>.",
+      "Ar barr an liosta, roghnaigh an ceird is gaire duitse: <strong>Taisteal</strong>, <strong>Bia agus deoch</strong>, <strong>Faisin</strong> agus cinn eile, nó <strong>Meascán</strong>. Athdhéantar gach dearadh le pictiúir na ceirde sin. Nuair a bheidh pictiúir aige féin ag do fhoireann, taispeánann <strong>Do chuid féin</strong> na dearaí leo.",
+      "Cúngaigh an liosta le <strong>Cineál</strong> (<strong>Nuachlitreacha</strong>, <strong>Tairiscintí</strong>, <strong>Imeachtaí</strong> agus cinn eile) nó le <strong>Cuardaigh dearaí</strong>.",
+      "Brúigh dearadh chun é a oscailt mór.",
+      "Brúigh <strong>Úsáid an dearadh seo</strong>. Ar ais sa fheachtas, brúigh <strong>Cruthaigh feachtas</strong> nó <strong>Oscail an dearthóir</strong>."
+    ],
+    "after": [
+      "Éiríonn an dearadh ina ríomhphost feachtais, leis na dathanna, na cló agus na pictiúir a roghnaigh tú. Tugann sé ábhar agus téacs réamhamhairc leis freisin, a athraíonn tú ar leathanach an fheachtais; ar dhréacht, líonann sé ceann ar bith nach bhfuil scríofa agat fós. Chun roghnú arís sula gcruthaíonn tú an feachtas, brúigh <strong>Roghnaigh dearadh eile</strong>."
+    ],
+    "figure": {
+      "alt": "An fhuinneog Dearaí le Bia agus deoch roghnaithe sa sraith ceirdeanna, agus ceithre dhearadh nuachlitreach le pictiúir caifé.",
+      "caption": "Roghnaigh ceird agus taispeántar gach dearadh lena phictiúir."
+    }
+  },
+  "designPreview": {
+    "title": "Roghnaigh a dhathanna agus a chuid cló",
+    "text": [
+      "Taispeánann dearadh oscailte péirí cló i sraith os cionn an ríomhphoist, agus scéimeanna datha mar cholún poncanna ar thaobh na láimhe deise. Brúigh ceann chun an ríomhphost a fheiceáil ag athrú. Athraíonn <strong>Pictiúir</strong> an cheird, agus ar scáileán leathan taispeánann <strong>Deasc</strong> agus <strong>Fón</strong> an ríomhphost sa dá leithead. Téann <strong>Gach dearadh</strong> ar ais chuig an liosta."
+    ],
+    "figure": {
+      "alt": "Nuachlitir dearaithe oscailte mór, le ceithre phéire cló os a cionn, sé phonc dathanna ar a imeall deas, agus cnaipe Úsáid an dearadh seo.",
+      "caption": "Péirí cló os cionn an ríomhphoist, scéimeanna datha ar a thaobh deas."
+    }
+  },
+  "brand": {
+    "title": "Do bhranda",
+    "text": [
+      "Téigh go <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Do bhranda</strong>. Iompraíonn gach dearadh an rud a shocraíonn tú anseo, is cuma cén dearadh a thosaíonn tú leis."
+    ],
+    "items": [
+      "<strong>Do cheird</strong>: taispeántar na dearaí le pictiúir na ceirde seo go dtí go n-úsáideann tú do chuid féin.",
+      "<strong>Do leathanaigh</strong>: do shuíomh gréasáin, do sheoladh ríomhphoist agus do leathanaigh shóisialta. Treoraíonn deilbhíní sóisialta gach dearadh anseo. Brúigh <strong>Cuir leathanach leis</strong> do gach ceann.",
+      "<strong>Do phictiúir</strong>: do phictiúr féin do gach áit a bhfuil pictiúr sa dearadh, mar phríomhradharc, bratach nó duine. Taispeánann áit fholamh pictiúr dá do cheird. Tagann do phictiúir ó fhillteán na bpictiúr, mar sin roghnaigh an fillteán sin ar dtús faoi <strong>Socruithe</strong> › <strong>Pictiúir</strong>."
+    ],
+    "after": [
+      "Sa stór dearaí, treoraíonn <strong>Úsáid do chuid pictiúr agus naisc féin</strong> anseo."
+    ]
+  },
   "campaign": {
     "title": "Scríobh agus seol feachtas",
     "steps": [
       "Téigh go <strong>Clients</strong> › <strong>Nuachlitir</strong> › <strong>Feachtais</strong> agus brúigh <strong>Feachtas nua</strong>.",
-      "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh cé a <strong>Seolfar chuig</strong>, roghnaigh leagan amach nó dearadh faoi <strong>Tosaigh ó</strong>, agus brúigh <strong>Cruthaigh feachtas</strong>.",
+      "Tabhair <strong>Ainm</strong> dó do d’fhoireann, roghnaigh cé a <strong>Seolfar chuig</strong>, agus faoi <strong>Tosaigh ó</strong> roghnaigh dearadh, leagan amach, ceann de do theimpléid nó feachtas roimhe seo. Brúigh <strong>Cruthaigh feachtas</strong>.",
       "Liostálann leathanach an fheachtais an rud atá fós de dhíth faoi <strong>Seiceáil sula seoltar</strong>. Roghnaigh an seoladh <strong>Ó</strong> agus scríobh an <strong>Ábhar</strong> agus an <strong>Téacs réamhamhairc</strong>.",
       "Brúigh <strong>Scríobh an ríomhphost</strong>. Osclaítear an dearthóir.",
-      "Cuir bloic leis — <strong>Ceanntásc</strong>, <strong>Téacs</strong>, <strong>Pictiúr</strong>, <strong>Cnaipe</strong>, <strong>Colúin</strong> agus tuilleadh — agus socraigh cló agus dathanna faoi <strong>Stíl ríomhphoist</strong>. Sábháiltear é de réir mar a oibríonn tú. Brúigh <strong>Déanta</strong> chun dul ar ais.",
+      "Cuir bloic leis ón liosta ar thaobh na láimhe clé agus socraigh cló agus dathanna faoi <strong>Stíl ríomhphoist</strong>. Sábháiltear é de réir mar a oibríonn tú. Brúigh <strong>Déanta</strong> chun dul ar ais.",
       "Brúigh <strong>Seol tástáil chuig mo bhosca isteach</strong> agus léigh é mar a léifidh faighteoir é.",
       "Brúigh <strong>Seol…</strong>. Léann Nessie an liosta agus insíonn sé duit cé a fágadh amach agus cén fáth. Brúigh <strong>Seol chuig … daoine</strong>, nó úsáid <strong>Sceidealaigh…</strong> chun am a roghnú."
     ],
     "after": [
-      "Sa dearthóir, oscail <strong>Cúntóir</strong> sa teideal nó faoi <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong>. Roghnaigh <strong>Dearthóir Nuachlitreacha</strong>: iarr air an ríomhphost a scríobh, a athrangú nó a stíliú. Tugann <strong>Cabhair</strong> treoir scríofa agus tairgeann <strong>Cúntóir</strong> cabhair ghinearálta leis an leathanach. Ar an ngléas seo, cuimhníonn an painéal ar gach leathanach an bhfuil sé oscailte nó dúnta agus ar do rogha Cabhair nó Cúntóir. Nuair a fhágann tú an dearthóir, taispeántar an Cúntóir ginearálta. Coinnítear do chomhrá agus do theachtaireacht neamhchríochnaithe.",
+      "Sa dearthóir, oscail <strong>Cúntóir</strong> sa teideal nó faoi <strong>Tuilleadh gníomhaíochtaí leathanaigh</strong>. Roghnaigh <strong>Dearthóir Nuachlitreacha</strong>: iarr air an ríomhphost a scríobh, a athrangú nó a stíliú. Tuigeann sé gach bloc, mar sin is féidir leat iarraidh “athbhreithniú ó chustaiméir sásta faoin bpictiúr clúdaigh” nó “trí phlean taobh le taobh, an ceann i lár aibhsithe”. Tugann <strong>Cabhair</strong> treoir scríofa agus tairgeann <strong>Cúntóir</strong> cabhair ghinearálta leis an leathanach. Ar an ngléas seo, cuimhníonn an painéal ar gach leathanach an bhfuil sé oscailte nó dúnta agus ar do rogha Cabhair nó Cúntóir. Nuair a fhágann tú an dearthóir, taispeántar an Cúntóir ginearálta. Coinnítear do chomhrá agus do theachtaireacht neamhchríochnaithe.",
       "Téann ríomhphoist amach thart ar fiche sa nóiméad. Ní féidir ríomhphost seolta a tharraingt siar, agus ní féidir feachtas seolta a chur in eagar; úsáid <strong>Dúblaigh</strong> chun ceann nua a thosú uaidh."
     ],
     "figure": {
-      "alt": "Dearthóir na nuachlitreacha le ríomhphost déanta de cheanntásc, pictiúr, téacs agus cnaipe, agus liosta na mbloc in aice leis.",
-      "caption": "An dearthóir: bloic ar thaobh na láimhe clé, an ríomhphost mar a bheidh sé ar lár."
+      "alt": "Dearthóir na nuachlitreacha le ríomhphost folamh, na bloic i ngrúpaí ar thaobh na láimhe clé agus socruithe Stíl ríomhphoist ar thaobh na láimhe deise.",
+      "caption": "An dearthóir: bloic i ngrúpaí ar thaobh na láimhe clé, an ríomhphost sa lár, a stíl ar thaobh na láimhe deise."
     }
+  },
+  "blocks": {
+    "title": "Na bloic",
+    "text": [
+      "Tá 31 bloc sa dearthóir i sé ghrúpa. Tarraing ceann isteach sa ríomhphost, nó brúigh é chun é a chur leis tar éis an bhloic atá roghnaithe agat. Roghnaigh bloc sa ríomhphost chun a fhocail agus a shocruithe a athrú."
+    ],
+    "terms": [
+      {
+        "term": "Scríobh",
+        "meaning": "<strong>Ceanntásc</strong> do theideal nó d’ainm roinne, <strong>Téacs</strong> do mhír, <strong>Pictiúr</strong>, <strong>Cnaipe</strong> do nasc a sheasann amach, <strong>Lógó foirne</strong> do phictiúr d’fhoirne, agus <strong>Deilbhíní sóisialta</strong> a threoraíonn chuig do leathanaigh."
+      },
+      {
+        "term": "Eagraigh",
+        "meaning": "<strong>Stiall</strong>, stiall datha trasna an ríomhphoist a shealbhaíonn bloic; <strong>Cárta</strong>, bosca dá dhath féin a shealbhaíonn bloic; <strong>Colúin</strong>, suas le ceithre bhloc taobh le taobh; <strong>Scaradán</strong>, líne tanaí; agus <strong>Spás</strong>."
+      },
+      {
+        "term": "Taispeáin",
+        "meaning": "<strong>Pictiúr clúdaigh</strong>, pictiúr le ceanntásc agus cnaipe os a chionn; <strong>Gailearaí</strong> do roinnt pictiúr le chéile; <strong>Físeán</strong>, grianghraf de scannán le cnaipe seinnte; <strong>Gné</strong>, siombail, teideal agus líne faoi rud amháin; agus <strong>Lipéad</strong>, clibín beag mar Nua nó Díol."
+      },
+      {
+        "term": "Daoine agus fianaise",
+        "meaning": "<strong>Athfhriotal</strong>, cad a dúirt duine agus cé a dúirt é; <strong>Duine</strong>, portráid le hainm agus ról; <strong>Rátáil</strong>, réaltaí as cúig; agus <strong>Uimhir</strong>, figiúr is tábhachtaí agus cad a chomhaireann sé."
+      },
+      {
+        "term": "Liostaí agus sonraí",
+        "meaning": "<strong>Céimeanna</strong> do rudaí in ord, <strong>Tábla</strong> do shraitheanna ainmneacha agus luachanna cosúil le praghsanna, <strong>Ceisteanna</strong> lena bhfreagraí, <strong>Dáta</strong> ar taispeáint mar leathanach féilire in aice leis an rud a tharlaíonn, <strong>Dul chun cinn</strong> do cé chomh fada is atá rud, agus <strong>Naisc</strong>, sraith naisc cosúil le leathanaigh do shuímh."
+      },
+      {
+        "term": "Siopa",
+        "meaning": "<strong>Táirge</strong>, rud amháin le díol lena phraghas agus cnaipe; <strong>Táirgí</strong>, greille díobh; <strong>Praghas</strong>, cad a chosnaíonn sé agus cad a chosain sé roimhe seo; <strong>Pleananna</strong> taobh le taobh le roghnú astu; agus <strong>Dearbhán</strong>, cód le húsáid ag an tseiceáil amach."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Socruithe a lorgaíonn daoine",
+    "items": [
+      "<strong>Pictiúr clúdaigh</strong>: <strong>Suíonn na focail</strong> cuireann an ceanntásc ag barr, lár nó bun an phictiúir, agus <strong>Scáth</strong> dorchaíonn nó éadromaíonn an pictiúr taobh thiar de na focail.",
+      "<strong>Colúin</strong>: <strong>Leithead</strong> socraíonn dhá cholún, trí cholún nó ceithre cholún. <strong>Ar fhón</strong> cinntíonn sé an bhfanann siad ar a chéile, fanann siad taobh le taobh nó téann siad dhá ar dhá.",
+      "<strong>Stíl ríomhphoist</strong> › <strong>Cló ceanntáisc</strong> tugann cló féin do cheanntásca; <strong>Mar an téacs</strong> coinníonn cló amháin.",
+      "<strong>Stíl ríomhphoist</strong> › <strong>Cúinní cnaipe</strong>: <strong>Cearnach</strong>, <strong>Cruinn</strong> nó <strong>Piolla</strong>, do gach cnaipe sa ríomhphost.",
+      "<strong>Stíl ríomhphoist</strong> › <strong>Dath ríomhphoist</strong> is é an ríomhphost féin; is é <strong>Cúlra</strong> an spás timpeall air."
+    ]
+  },
+  "pictures": {
+    "title": "Pictiúir",
+    "text": [
+      "Brúigh <strong>Roghnaigh pictiúr</strong> ar aon bhloc a bhfuil pictiúr aige. Taispeánann <strong>Do phictiúir</strong> fillteán pictiúr na foirne, a chuireann <strong>Uaslódáil</strong> pictiúr nua leis. Is pictiúir stoc iad <strong>Pictiúir Nessie</strong> ar féidir leat úsáid, grúpáilte de réir <strong>Tionscail</strong>."
+    ]
   },
   "report": {
     "title": "Féach ar an mbealach a d’éirigh le feachtas",
@@ -118,7 +211,8 @@
       "Tá buntéacs le nasc díshuibscríobhta don liosta agus do gach nuachlitir ó d’fhoireann i ngach ríomhphost. Oibríonn díshuibscríobh láithreach.",
       "Seoltar an ríomhphost sa teanga a scríobhann tú é. Ní leanann ach an bunthéacs teanga an seoltóra a socraíodh.",
       "Is féidir le duine ar bith san fhoireann scríobh agus seoladh chuig liostaí na foirne, ó bhosca poist ar féidir leo seoladh uaidh.",
-      "Tagann pictiúir ó fhillteán amháin sna Doiciméid, a roghnaíonn tú faoi <strong>Socruithe</strong> › <strong>Pictiúir</strong>.",
+      "Tagann do phictiúir féin ó fhillteán amháin sna Doiciméid, a roghnaíonn tú faoi <strong>Socruithe</strong> › <strong>Pictiúir</strong>. Ní theastaíonn fillteán ó phictiúir stoc Nessie.",
+      "Glacann cnaipí, naisc, buntéacs agus téacs ar bhanna nó cártaí datha dath is féidir a léamh i gcoinne an rud atá taobh thiar díobh, mura roghnaíonn tú dath duit féin.",
       "Chun botaí a stopadh ar do fhoirmeacha, cuir Cloudflare Turnstile nó hCaptcha leis faoi <strong>Socruithe</strong> › <strong>Cosaint ar spam</strong>."
     ]
   }

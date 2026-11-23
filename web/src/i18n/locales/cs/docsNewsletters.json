@@ -2,7 +2,7 @@
   "purpose": {
     "title": "K čemu to slouží",
     "text": [
-      "Newsletter je jeden navržený e-mail, odeslaný jednou jednomu seznamu kontaktů z vaší vlastní schránky. Sestavíte ho z bloků, otestujete ho ve své doručené poště, odešlete nebo naplánujete a uvidíte, kdo ho otevřel, na co klikl a kdo se odhlásil.",
+      "Newsletter je jeden navržený e-mail, odeslaný jednou jednomu seznamu kontaktů z vaší vlastní schránky. Začnete hotovým návrhem od Nessie, prostým rozvržením nebo vlastním e-mailem, upravíte ho v editoru, otestujete ve své doručené poště, odešlete nebo naplánujete a uvidíte, kdo ho otevřel, na co klikl a kdo se odhlásil.",
       "Registrační formuláře a kontaktní formuláře jsou způsob, jak se lidé z vašeho webu dostávají do vašich seznamů. Agent vám může kampaň připravit, ale odešle ji jen člověk."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Kde to najdete",
     "items": [
       "<strong>Klienti</strong> › <strong>Newsletter</strong> má čtyři řádky: <strong>Kampaně</strong>, <strong>Výsledky</strong>, <strong>Registrační formuláře</strong> a <strong>Nastavení</strong>.",
+      "Hotové návrhy otevřete přes <strong>Nová kampaň</strong> › <strong>Začít z</strong> › <strong>Návrhy</strong> a také přes <strong>Napsat e-mail</strong> u konceptu, který ještě e-mail nemá.",
       "<strong>Klienti</strong> › <strong>Kontakty</strong> › <strong>Kontaktní formuláře</strong> obsahuje formuláře, přes které vám lidé píší.",
       "Otevřete seznam kontaktů a stiskněte <strong>Poslat newsletter tomuto seznamu</strong>, nebo <strong>Registrační formulář pro tento seznam</strong>; seznam je už vybraný."
     ]
@@ -22,25 +23,117 @@
       "Svou poštovní adresu v <strong>Newsletter</strong> › <strong>Nastavení</strong> › <strong>Odesílání</strong>. Vytiskne se v zápatí každého e-mailu."
     ]
   },
+  "designs": {
+    "title": "Začněte z hotového návrhu",
+    "text": [
+      "Nessie nabízí 51 hotových e-mailů: newslettery, nabídky, pozvánky, uvítání a další. Každý má vlastní obrázky, barvy a písma a každé slovo pak můžete změnit."
+    ],
+    "steps": [
+      "Stiskněte <strong>Nová kampaň</strong>, nebo u konceptu <strong>Napsat e-mail</strong>. V části <strong>Začít z</strong> zvolte <strong>Návrhy</strong> a stiskněte <strong>Projít 51 návrhů</strong>.",
+      "Nahoře vyberte obor nejbližší tomu vašemu: <strong>Cestování</strong>, <strong>Jídlo a pití</strong>, <strong>Móda</strong> a další, nebo <strong>Směs</strong>. Každý návrh se překreslí s obrázky tohoto oboru. Jakmile má váš tým vlastní obrázky, <strong>Vlastní</strong> ukáže návrhy s nimi.",
+      "Seznam zúžíte pomocí <strong>Druh</strong> (<strong>Newslettery</strong>, <strong>Nabídky</strong>, <strong>Akce</strong> a další) nebo pomocí <strong>Hledat v návrzích</strong>.",
+      "Stisknutím návrhu ho otevřete ve velkém.",
+      "Stiskněte <strong>Použít tento návrh</strong>. Po návratu do kampaně stiskněte <strong>Vytvořit kampaň</strong> nebo <strong>Otevřít editor</strong>."
+    ],
+    "after": [
+      "Návrh se stane e-mailem kampaně s barvami, písmy a obrázky, které jste zvolili. Přinese také předmět a text náhledu, které změníte na stránce kampaně; u konceptu vyplní jen ty, které jste ještě nenapsali. Chcete-li před vytvořením kampaně vybrat znovu, stiskněte <strong>Vybrat jiný návrh</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Návrhy s oborem Jídlo a pití vybraným v řadě oborů a čtyřmi návrhy newsletterů zobrazenými s obrázky z kavárny.",
+      "caption": "Vyberte obor a každý návrh se ukáže s jeho obrázky."
+    }
+  },
+  "designPreview": {
+    "title": "Zvolte barvy a písma",
+    "text": [
+      "Otevřený návrh ukazuje dvojice písem v řadě nad e-mailem a barevná schémata jako sloupec teček vpravo. Stisknutím jedné z nich uvidíte, jak se e-mail změní. <strong>Obrázky</strong> mění obor a na širokém displeji <strong>Počítač</strong> a <strong>Telefon</strong> ukážou e-mail v obou šířkách. <strong>Všechny návrhy</strong> vás vrátí na seznam."
+    ],
+    "figure": {
+      "alt": "Newsletterový návrh otevřený ve velkém, nad ním čtyři dvojice písem, u pravého okraje šest barevných teček a tlačítko Použít tento návrh.",
+      "caption": "Dvojice písem nad e-mailem, barevná schémata po jeho pravé straně."
+    }
+  },
+  "brand": {
+    "title": "Vaše značka",
+    "text": [
+      "Přejděte na <strong>Newsletter</strong> › <strong>Nastavení</strong> › <strong>Vaše značka</strong>. Co tu nastavíte, nesou všechny návrhy, ať začnete kterým chcete."
+    ],
+    "items": [
+      "<strong>Váš obor</strong>: návrhy se ukazují s obrázky tohoto oboru, dokud nepoužijete vlastní.",
+      "<strong>Vaše stránky</strong>: váš web, e-mailová adresa a sociální sítě. Sociální ikony v každém návrhu vedou sem. U každé stiskněte <strong>Přidat stránku</strong>.",
+      "<strong>Vaše obrázky</strong>: váš vlastní obrázek pro každé místo, které návrh má, třeba hlavní scénu, banner nebo osobu. Prázdné místo ukáže obrázek z vašeho oboru. Vaše obrázky pocházejí ze složky s obrázky, proto nejdřív zvolte tuto složku v části <strong>Nastavení</strong> › <strong>Obrázky</strong>."
+    ],
+    "after": [
+      "V obchodě s návrhy sem vede <strong>Použít vlastní obrázky a odkazy</strong>."
+    ]
+  },
   "campaign": {
     "title": "Napište a odešlete kampaň",
     "steps": [
       "Přejděte na <strong>Klienti</strong> › <strong>Newsletter</strong> › <strong>Kampaně</strong> a stiskněte <strong>Nová kampaň</strong>.",
-      "Dejte jí <strong>Název</strong> pro váš tým, zvolte, komu se má <strong>Odeslat</strong>, vyberte rozvržení nebo návrh v části <strong>Začít z</strong> a stiskněte <strong>Vytvořit kampaň</strong>.",
+      "Dejte jí <strong>Název</strong> pro váš tým, v části <strong>Komu poslat</strong> zvolte příjemce a v části <strong>Začít z</strong> vyberte návrh, rozvržení, jednu ze svých šablon nebo minulou kampaň. Stiskněte <strong>Vytvořit kampaň</strong>.",
       "Stránka kampaně vypisuje, co ještě chybí, v části <strong>Zkontrolovat před odesláním</strong>. Zvolte adresu <strong>Od</strong> a napište <strong>Předmět</strong> a <strong>Text náhledu</strong>.",
       "Stiskněte <strong>Napsat e-mail</strong>. Otevře se editor.",
-      "Přidávejte bloky — <strong>Nadpis</strong>, <strong>Text</strong>, <strong>Obrázek</strong>, <strong>Tlačítko</strong>, <strong>Sloupce</strong> a další — a nastavte písma a barvy v části <strong>Styl e-mailu</strong>. Ukládá se průběžně. Stiskněte <strong>Hotovo</strong>, abyste se vrátili zpět.",
+      "Přidávejte bloky ze seznamu vlevo a nastavte písma a barvy v části <strong>Styl e-mailu</strong>. Ukládá se průběžně. Stiskněte <strong>Hotovo</strong>, abyste se vrátili zpět.",
       "Stiskněte <strong>Poslat test do mé schránky</strong> a přečtěte si ho tak, jak ho uvidí příjemce.",
       "Stiskněte <strong>Odeslat…</strong>. Nessie přečte seznam a řekne vám, kdo je vynechán a proč. Stiskněte <strong>Odeslat … lidem</strong>, nebo použijte <strong>Naplánovat…</strong> a vyberte čas."
     ],
     "after": [
-      "V editoru otevřete v liště nadpisu nebo v části <strong>Další akce stránky</strong> položku <strong>Asistent</strong>. Vyberte <strong>Návrhář newsletterů</strong>: požádejte ho, aby e-mail napsal, přeskládal nebo stylizoval. <strong>Nápověda</strong> dává písemné pokyny a <strong>Asistent</strong> nabízí obecnou pomoc se stránkou. Panel si na tomto zařízení pamatuje otevření či zavření a volbu Nápovědy nebo Asistenta napříč všemi stránkami. Po opuštění návrháře se zobrazí běžný Asistent. Konverzace i rozepsaná zpráva zůstanou zachované.",
+      "V editoru otevřete v liště nadpisu nebo v části <strong>Další akce stránky</strong> položku <strong>Asistent</strong>. Vyberte <strong>Návrhář newsletteru</strong>: požádejte ho, aby e-mail napsal, přeskládal nebo stylizoval. Zná každý blok, takže můžete chtít „citát od spokojeného zákazníka pod úvodním obrázkem“ nebo „tři tarify vedle sebe, prostřední zvýrazněný“. <strong>Nápověda</strong> dává písemné pokyny a <strong>Asistent</strong> nabízí obecnou pomoc se stránkou. Panel si na tomto zařízení pamatuje otevření či zavření a volbu Nápovědy nebo Asistenta napříč všemi stránkami. Po opuštění návrháře se zobrazí běžný Asistent. Konverzace i rozepsaná zpráva zůstanou zachované.",
       "E-maily se odesílají zhruba dvacet za minutu. Odeslaný e-mail nelze vzít zpět a odeslanou kampaň nelze upravit; k vytvoření nové z ní použijte <strong>Duplikovat</strong>."
     ],
     "figure": {
-      "alt": "Editor newsletterů s e-mailem složeným z nadpisu, obrázku, textu a tlačítka a seznamem bloků vedle něj.",
-      "caption": "Editor: bloky vlevo, e-mail tak, jak bude vypadat, uprostřed."
+      "alt": "Editor newsletterů s prázdným e-mailem, bloky ve skupinách vlevo a nastavením Stylu e-mailu vpravo.",
+      "caption": "Editor: bloky ve skupinách vlevo, e-mail uprostřed, jeho styl vpravo."
     }
+  },
+  "blocks": {
+    "title": "Bloky",
+    "text": [
+      "Editor má 31 bloků v šesti skupinách. Přetáhněte blok do e-mailu, nebo ho stiskněte a přidá se za vybraný blok. Stisknutím bloku v e-mailu změníte jeho text a nastavení."
+    ],
+    "terms": [
+      {
+        "term": "Psaní",
+        "meaning": "<strong>Nadpis</strong> pro titulek nebo název oddílu, <strong>Text</strong> pro odstavec, <strong>Obrázek</strong>, <strong>Tlačítko</strong> pro odkaz, který je vidět, <strong>Logo týmu</strong> s obrázkem vašeho týmu a <strong>Sociální sítě</strong>, které vedou na vaše stránky."
+      },
+      {
+        "term": "Uspořádání",
+        "meaning": "<strong>Pruh</strong>, barevný pruh přes celý e-mail, který drží bloky; <strong>Karta</strong>, rámeček vlastní barvy, který drží bloky; <strong>Sloupce</strong>, až čtyři bloky vedle sebe; <strong>Oddělovač</strong>, tenká čára; a <strong>Mezera</strong>."
+      },
+      {
+        "term": "Předvedení",
+        "meaning": "<strong>Úvodní obrázek</strong>, obrázek s titulkem a tlačítkem přes něj; <strong>Galerie</strong> pro několik obrázků pohromadě; <strong>Video</strong>, záběr z videa s tlačítkem pro přehrání; <strong>Výhoda</strong>, symbol, nadpis a řádek o jedné věci; a <strong>Štítek</strong>, malý štítek jako Novinka nebo Sleva."
+      },
+      {
+        "term": "Lidé a reference",
+        "meaning": "<strong>Citát</strong>, co někdo řekl a kdo to řekl; <strong>Osoba</strong>, portrét se jménem a rolí; <strong>Hodnocení</strong>, hvězdičky z pěti; a <strong>Číslo</strong>, důležitý údaj a co počítá."
+      },
+      {
+        "term": "Seznamy a údaje",
+        "meaning": "<strong>Kroky</strong> pro věci popořadě, <strong>Tabulka</strong> pro řádky názvů a hodnot, třeba cen, <strong>Otázky</strong> s odpověďmi, <strong>Datum</strong> zobrazené jako stránka kalendáře vedle toho, co se děje, <strong>Postup</strong> pro to, jak daleko je něco hotové, a <strong>Odkazy</strong>, řada odkazů, třeba na stránky vašeho webu."
+      },
+      {
+        "term": "Obchod",
+        "meaning": "<strong>Produkt</strong>, jedna věc na prodej s cenou a tlačítkem; <strong>Produkty</strong>, jejich mřížka; <strong>Cena</strong>, kolik stojí a kolik stála dřív; <strong>Tarify</strong> vedle sebe k výběru; a <strong>Slevový kód</strong>, kód k použití u pokladny."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Nastavení, která lidé hledají",
+    "items": [
+      "<strong>Úvodní obrázek</strong>: <strong>Umístění textu</strong> dává titulek nahoru, doprostřed nebo dolů na obrázek a <strong>Závoj</strong> ztmaví nebo zesvětlí obrázek za textem.",
+      "<strong>Sloupce</strong>: <strong>Šířky</strong> nastaví dva, tři nebo čtyři sloupce. <strong>Na telefonu</strong> rozhoduje, zda budou pod sebou, zůstanou vedle sebe, nebo po dvou vedle sebe.",
+      "<strong>Styl e-mailu</strong> › <strong>Písmo nadpisů</strong> dává nadpisům vlastní písmo; <strong>Stejné jako text</strong> ponechá jedno písmo.",
+      "<strong>Styl e-mailu</strong> › <strong>Rohy tlačítek</strong>: <strong>Hranaté</strong>, <strong>Zaoblené</strong> nebo <strong>Oblé</strong>, pro každé tlačítko v e-mailu.",
+      "<strong>Styl e-mailu</strong> › <strong>Barva e-mailu</strong> je samotný e-mail; <strong>Pozadí</strong> je prostor kolem něj."
+    ]
+  },
+  "pictures": {
+    "title": "Obrázky",
+    "text": [
+      "Stiskněte <strong>Vybrat obrázek</strong> u kteréhokoli bloku, který ho má. <strong>Vaše obrázky</strong> ukazují složku s obrázky týmu, kam <strong>Nahrát</strong> přidá nový. <strong>Obrázky Nessie</strong> jsou volné obrázky, které smíte použít, seskupené podle části <strong>Obor</strong>."
+    ]
   },
   "report": {
     "title": "Podívejte se, jak kampaň dopadla",
@@ -118,7 +211,8 @@
       "Každý e-mail obsahuje zápatí s odkazem na odhlášení pro seznam a pro každý newsletter vašeho týmu. Odhlášení funguje okamžitě.",
       "E-mail se odesílá v jazyce, ve kterém ho píšete. Jen zápatí se řídí jazykem nastaveným pro odesílatele.",
       "Kdokoli v týmu může psát a odesílat na seznamy týmu z kterékoli schránky, ze které smí odesílat.",
-      "Obrázky pocházejí z jedné složky v Dokumentech, kterou zvolíte v <strong>Nastavení</strong> › <strong>Obrázky</strong>.",
+      "Vlastní obrázky pocházejí z jedné složky v Dokumentech, kterou zvolíte v <strong>Nastavení</strong> › <strong>Obrázky</strong>. Volné obrázky Nessie žádnou složku nepotřebují.",
+      "Tlačítka, odkazy, zápatí a text na barevném pruhu nebo kartě dostanou barvu, která je proti pozadí čitelná, pokud barvu nezvolíte sami.",
       "Abyste zabránili botům ve formulářích, přidejte v <strong>Nastavení</strong> › <strong>Ochrana proti spamu</strong> Cloudflare Turnstile nebo hCaptcha."
     ]
   }

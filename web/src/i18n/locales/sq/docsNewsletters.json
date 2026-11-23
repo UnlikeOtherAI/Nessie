@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Për çfarë shërben",
     "text": [
-      "Një buletin është një email i dizajnuar një herë, i dërguar një herë te një listë kontaktesh, nga kutia juaj postare. E ndërtoni nga blloqe, e provoni në kutinë tuaj hyrëse, e dërgoni ose e programoni, dhe shihni kush e hapi, çfarë klikoi dhe kush u largua.",
+      "Një buletin është një email i dizajnuar që dërgohet një herë te një listë kontaktesh, nga kutia juaj postare. Nisni nga një nga dizajnet e gatshme të Nessie, nga një paraqitje e thjeshtë ose nga një email i juaji, e ndryshoni te ndërtuesi, e provoni në kutinë tuaj hyrëse, e dërgoni ose e programoni, dhe shihni kush e hapi, çfarë klikoi dhe kush u largua.",
       "Formularët e regjistrimit dhe formularët e kontaktit janë mënyra si njerëzit hyjnë në listat tuaja nga faqja juaj. Një agjent mund të përgatitë një fushatë për ju, por vetëm një person e dërgon."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Ku ta gjeni",
     "items": [
       "<strong>Klientët</strong> › <strong>Buletini</strong> ka katër rreshta: <strong>Fushatat</strong>, <strong>Performanca</strong>, <strong>Formularët e regjistrimit</strong> dhe <strong>Cilësimet</strong>.",
+      "Dizajnet e gatshme hapen nga <strong>Fushatë e re</strong> › <strong>Nis nga</strong> › <strong>Dizajnet</strong>, dhe nga <strong>Shkruaj emailin</strong> te një draft që ende nuk ka email.",
       "<strong>Klientët</strong> › <strong>Kontaktet</strong> › <strong>Formularët e kontaktit</strong> mban formularët nëpërmjet të cilëve ju shkruajnë njerëzit.",
       "Hapni një listë kontaktesh dhe shtypni <strong>Dërgo një buletin te kjo listë</strong> ose <strong>Formulari i regjistrimit për këtë listë</strong>, dhe lista është zgjedhur tashmë."
     ]
@@ -22,25 +23,117 @@
       "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili."
     ]
   },
+  "designs": {
+    "title": "Nisni nga një dizajn",
+    "text": [
+      "Nessie ka 51 email të gatshëm: buletine, oferta, ftesa, mirëseardhje dhe të tjera. Secili vjen me fotot, ngjyrat dhe fontet e vetë, dhe ju ndryshoni çdo fjalë më pas."
+    ],
+    "steps": [
+      "Shtypni <strong>Fushatë e re</strong>, ose <strong>Shkruaj emailin</strong> te një draft. Te <strong>Nis nga</strong>, zgjidhni <strong>Dizajnet</strong> dhe shtypni <strong>Shfleto 51 dizajnet</strong>.",
+      "Lart, zgjidhni degën më të afërt me tuajën: <strong>Udhëtim</strong>, <strong>Ushqim dhe pije</strong>, <strong>Modë</strong> e kështu me radhë, ose <strong>Të përzier</strong>. Çdo dizajn rivizatohet me fotot e asaj dege. Kur ekipi juaj të ketë fotot e veta, <strong>Të tuajat</strong> shfaq dizajnet me to.",
+      "Ngushtoni listën me <strong>Lloji</strong> (<strong>Buletine</strong>, <strong>Oferta</strong>, <strong>Ngjarje</strong> dhe të tjera) ose me <strong>Kërko dizajne</strong>.",
+      "Shtypni një dizajn për ta hapur të madh.",
+      "Shtypni <strong>Përdor këtë dizajn</strong>. Kthehuni te fushata dhe shtypni <strong>Krijo fushatën</strong> ose <strong>Hap ndërtuesin</strong>."
+    ],
+    "after": [
+      "Dizajni bëhet email i fushatës, me ngjyrat, fontet dhe fotot që keni zgjedhur. Sjell edhe një temë dhe tekst paraparjeje, që i ndryshoni te faqja e fushatës; te një draft, plotëson vetëm ato që nuk i keni shkruar. Për të zgjedhur sërish përpara se të krijoni fushatën, shtypni <strong>Zgjidhni një dizajn tjetër</strong>."
+    ],
+    "figure": {
+      "alt": "Dritarja e Dizajneve me Ushqim dhe pije të zgjedhur në rreshtin e degëve, dhe katër dizajne buletinesh me foto kafeneje.",
+      "caption": "Zgjidhni një degë dhe çdo dizajn shfaqet me fotot e saj."
+    }
+  },
+  "designPreview": {
+    "title": "Zgjidhni ngjyrat dhe fontet",
+    "text": [
+      "Një dizajn i hapur shfaq çiftet e fontit në një rresht mbi email dhe skemat e ngjyrave si një kolonë pikash në të djathtë. Shtypni një nga to për ta parë emailin të ndryshojë. <strong>Fotot</strong> ndryshon degën, dhe në ekran të gjerë <strong>Desktop</strong> dhe <strong>Telefon</strong> e shfaqin emailin në secilën gjerësi. <strong>Të gjitha dizajnet</strong> kthen te lista."
+    ],
+    "figure": {
+      "alt": "Një dizajn buletini i hapur në madhësi të madhe, me katër çifte fontesh mbi email, gjashtë pika ngjyrash në skajin e djathtë dhe një buton Përdor këtë dizajn.",
+      "caption": "Çiftet e fontit mbi email, skemat e ngjyrave në të djathtë."
+    }
+  },
+  "brand": {
+    "title": "Marka juaj",
+    "text": [
+      "Shkoni te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Marka juaj</strong>. Çfarë vendosni këtu mbart çdo dizajn, pavarësisht nga cilin filloni."
+    ],
+    "items": [
+      "<strong>Dega juaj</strong>: dizajnet shfaqen me fotot e kësaj dege derisa të përdorni tuajat.",
+      "<strong>Faqet tuaja</strong>: faqja juaj e internetit, adresa e emailit dhe faqet në rrjetet sociale. Ikonat sociale në çdo dizajn çojnë këtu. Shtypni <strong>Shto një faqe</strong> për secilën.",
+      "<strong>Fotot tuaja</strong>: fotoja juaj për çdo vend ku ka një dizajn, si një skenë kryesore, një banner ose një person. Një vend i lënë bosh shfaq një foto nga dega juaj. Fotot tuaja vijnë nga dosja e fotove, ndaj zgjidhni atë dosje së pari te <strong>Cilësimet</strong> › <strong>Fotot</strong>."
+    ],
+    "after": [
+      "Në dyqanin e dizajneve, <strong>Përdor fotot dhe lidhjet e tua</strong> të çon këtu."
+    ]
+  },
   "campaign": {
     "title": "Shkruani dhe dërgoni një fushatë",
     "steps": [
       "Shkoni te <strong>Klientët</strong> › <strong>Buletini</strong> › <strong>Fushatat</strong> dhe shtypni <strong>Fushatë e re</strong>.",
-      "Jepini një <strong>Emër</strong> për ekipin tuaj, zgjidhni kujt t’i <strong>Dërgohet</strong>, zgjidhni një paraqitje ose dizajn te <strong>Nis nga</strong>, dhe shtypni <strong>Krijo fushatën</strong>.",
+      "Jepini një <strong>Emër</strong> për ekipin tuaj, zgjidhni kujt t’i <strong>Dërgohet</strong>, dhe te <strong>Nis nga</strong> zgjidhni një dizajn, një paraqitje, një nga shabllonet tuaja ose një fushatë të kaluar. Shtypni <strong>Krijo fushatën</strong>.",
       "Faqja e fushatës liston çfarë mungon akoma te <strong>Kontrollo para dërgimit</strong>. Zgjidhni adresën <strong>Nga</strong> dhe shkruani <strong>Subjektin</strong> dhe <strong>Tekstin e paraparjes</strong>.",
       "Shtypni <strong>Shkruaj emailin</strong>. Hapet ndërtuesi.",
-      "Shtoni blloqe — <strong>Titull</strong>, <strong>Tekst</strong>, <strong>Foto</strong>, <strong>Buton</strong>, <strong>Kolona</strong> dhe të tjera — dhe caktoni shkronjat dhe ngjyrat te <strong>Stili i emailit</strong>. Ruhet ndërsa punoni. Shtypni <strong>Gati</strong> për t’u kthyer.",
+      "Shtoni blloqe nga lista në të majtë dhe caktoni fontet dhe ngjyrat te <strong>Stili i emailit</strong>. Ruhet ndërsa punoni. Shtypni <strong>Gati</strong> për t’u kthyer.",
       "Shtypni <strong>Dërgo një provë te kutia ime</strong> dhe lexojeni ashtu si do ta lexojë një marrës.",
       "Shtypni <strong>Dërgo…</strong>. Nessie lexon listën dhe ju thotë kush është lënë jashtë dhe pse. Shtypni <strong>Dërgo te … persona</strong>, ose përdorni <strong>Programo…</strong> për të zgjedhur një kohë."
     ],
     "after": [
-      "Në ndërtues, hapni <strong>Asistentin</strong> në shiritin e titullit ose nën <strong>Veprimet e tjera të faqes</strong>. Zgjidhni <strong>Dizajnuesi i buletinit</strong>: kërkojini ta shkruajë, rirregullojë ose stilizojë emailin. <strong>Ndihma</strong> jep udhëzime me shkrim dhe <strong>Asistenti</strong> ofron ndihmë të përgjithshme për faqen. Në këtë pajisje, paneli kujton në të gjitha faqet nëse është i hapur apo i mbyllur dhe zgjedhjen Ndihma ose Asistenti. Kur dilni nga dizajnuesi, shfaqet Asistenti i përgjithshëm. Biseda dhe mesazhi i papërfunduar ruhen.",
+      "Në ndërtues, hapni <strong>Asistentin</strong> në shiritin e titullit ose nën <strong>Veprimet e tjera të faqes</strong>. Zgjidhni <strong>Dizajnuesi i buletinit</strong>: kërkojini ta shkruajë, rirregullojë ose stilizojë emailin. Ai njeh çdo bllok, kështu që mund të kërkoni „një citim nga një klient i kënaqur nën foton e kopertinës“ ose „tre plane njëri pranë tjetrit, me të mesmin të theksuar“. <strong>Ndihma</strong> jep udhëzime me shkrim dhe <strong>Asistenti</strong> ofron ndihmë të përgjithshme për faqen. Në këtë pajisje, paneli kujton në të gjitha faqet nëse është i hapur apo i mbyllur dhe zgjedhjen Ndihma ose Asistenti. Kur dilni nga dizajnuesi, shfaqet Asistenti i përgjithshëm. Biseda dhe mesazhi i papërfunduar ruhen.",
       "Emailet dalin rreth njëzet në minutë. Një email i dërguar nuk mund të tërhiqet, dhe një fushatë e dërguar nuk mund të redaktohet; përdorni <strong>Dyfisho</strong> për të nisur një të re prej saj."
     ],
     "figure": {
-      "alt": "Ndërtuesi i buletinit me një email të përbërë nga një titull, një foto, tekst dhe një buton, dhe lista e blloqeve pranë tij.",
-      "caption": "Ndërtuesi: blloqet në të majtë, emaili ashtu si do të duket në mes."
+      "alt": "Ndërtuesi i buletinit me një email bosh, blloqet e grupuara në të majtë dhe cilësimet e Stilit të emailit në të djathtë.",
+      "caption": "Ndërtuesi: blloqet e grupuara në të majtë, emaili në mes, stili i tij në të djathtë."
     }
+  },
+  "blocks": {
+    "title": "Blloqet",
+    "text": [
+      "Ndërtuesi ka 31 blloqe në gjashtë grupe. Tërhiqni një bllok në email, ose shtypeni për ta shtuar pas blokut të zgjedhur. Zgjidhni një bllok në email për të ndryshuar fjalët dhe cilësimet e tij."
+    ],
+    "terms": [
+      {
+        "term": "Shkruaj",
+        "meaning": "<strong>Titull</strong> për një titull ose emër seksioni, <strong>Tekst</strong> për një paragraf, <strong>Foto</strong>, <strong>Buton</strong> për një lidhje që del në pah, <strong>Logo e ekipit</strong> për fotografinë e ekipit tuaj dhe <strong>Ikonat sociale</strong> që çojnë te faqet tuaja."
+      },
+      {
+        "term": "Rregullo",
+        "meaning": "<strong>Brez</strong>, një shirit ngjyre përgjatë emailit që mban blloqe; <strong>Kartelë</strong>, një kuti me ngjyrën e vet që mban blloqe; <strong>Kolona</strong>, deri në katër blloqe pranë njëri-tjetrit; <strong>Ndarës</strong>, një vijë e hollë; dhe <strong>Hapësirë</strong>."
+      },
+      {
+        "term": "Shfaq",
+        "meaning": "<strong>Foto kopertine</strong>, një foto me një titull dhe buton mbi të; <strong>Galeri</strong> për disa foto së bashku; <strong>Video</strong>, një kornizë nga një film me buton luajtjeje; <strong>Veçori</strong>, një simbol, një titull dhe një rresht për një gjë; dhe <strong>Etiketë</strong>, një shenjë e vogël si E re ose Zbritje."
+      },
+      {
+        "term": "Persona dhe dëshmi",
+        "meaning": "<strong>Citim</strong>, çfarë tha dikush dhe kush e tha; <strong>Person</strong>, një portret me emër dhe rol; <strong>Vlerësim</strong>, yje nga pesë; dhe <strong>Numër</strong>, një shifër që ka rëndësi dhe çfarë numëron."
+      },
+      {
+        "term": "Lista dhe detaje",
+        "meaning": "<strong>Hapa</strong> për gjëra në rend, <strong>Tabelë</strong> për rreshta emrash dhe vlerash si çmimet, <strong>Pyetje</strong> me përgjigjet e tyre, <strong>Datë</strong> e shfaqur si faqe kalendari pranë asaj që ndodh, <strong>Progres</strong> për sa larg ka shkuar diçka, dhe <strong>Lidhje</strong>, një rresht lidhjesh si faqet e sajtit tuaj."
+      },
+      {
+        "term": "Dyqan",
+        "meaning": "<strong>Produkt</strong>, një gjë për shitje me çmimin dhe një buton; <strong>Produkte</strong>, një rrjet i tyre; <strong>Çmimi</strong>, sa kushton dhe sa kushtonte më parë; <strong>Plane</strong> pranë njëri-tjetrit për të zgjedhur; dhe <strong>Kupon</strong>, një kod për ta përdorur te arkëtimi."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Cilësimet që kërkojnë njerëzit",
+    "items": [
+      "<strong>Foto kopertine</strong>: <strong>Fjalët qëndrojnë</strong> e vendos titullin lart, në mes ose poshtë fotos, dhe <strong>Veli</strong> e errëson ose e çel fotografinë pas fjalëve.",
+      "<strong>Kolonat</strong>: <strong>Gjerësitë</strong> cakton dy, tre ose katër kolona. <strong>Në telefon</strong> vendos nëse shkojnë njëra nën tjetrën, qëndrojnë njëra pranë tjetrës, ose shkojnë dy nga dy.",
+      "<strong>Stili i emailit</strong> › <strong>Fonti i titujve</strong> u jep titujve një font të vetin; <strong>E njëjta si teksti</strong> mban një font.",
+      "<strong>Stili i emailit</strong> › <strong>Këndet e butonit</strong>: <strong>Të drejta</strong>, <strong>Të rrumbullakosura</strong> ose <strong>Kapsulë</strong>, për çdo buton në email.",
+      "<strong>Stili i emailit</strong> › <strong>Ngjyra e emailit</strong> është vetë emaili; <strong>Sfondi</strong> është hapësira përreth."
+    ]
+  },
+  "pictures": {
+    "title": "Fotot",
+    "text": [
+      "Shtypni <strong>Zgjidhni një foto</strong> te çdo bllok që ka një. <strong>Fotot tuaja</strong> shfaq dosjen e fotove të ekipit, ku <strong>Ngarko</strong> shton një të re. <strong>Fotot e Nessie</strong> janë foto stok që mund t’i përdorni, të grupuara sipas <strong>Industrisë</strong>."
+    ]
   },
   "report": {
     "title": "Shihni si shkoi një fushatë",
@@ -118,7 +211,8 @@
       "Çdo email mban një fund me një lidhje çregjistrimi për listën dhe për çdo buletin nga ekipi juaj. Çregjistrimi funksionon menjëherë.",
       "Emaili dërgohet në gjuhën në të cilën e shkruani. Vetëm fundi ndjek gjuhën e caktuar për dërguesin.",
       "Kushdo në ekip mund të shkruajë dhe të dërgojë te listat e ekipit, nga një kuti postare nga e lejohet të dërgojë.",
-      "Fotot vijnë nga një dosje e vetme te Dokumentet, që zgjidhni te <strong>Cilësimet</strong> › <strong>Fotot</strong>.",
+      "Fotot tuaja vijnë nga një dosje e vetme te Dokumentet, që zgjidhni te <strong>Cilësimet</strong> › <strong>Fotot</strong>. Fotot stok të Nessie nuk kanë nevojë për dosje.",
+      "Butonat, lidhjet, fundi dhe teksti mbi një brez ose kartelë me ngjyrë marrin një ngjyrë që lexohet mbi atë që është pas, përveç nëse zgjidhni vetë një ngjyrë.",
       "Për t’i ndaluar robotët nga formularët tuaj, shtoni Cloudflare Turnstile ose hCaptcha te <strong>Cilësimet</strong> › <strong>Mbrojtja nga spam</strong>."
     ]
   }

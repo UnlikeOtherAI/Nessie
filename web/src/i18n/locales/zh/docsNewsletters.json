@@ -2,7 +2,7 @@
   "purpose": {
     "title": "它的用途",
     "text": [
-      "新闻简报是一封精心设计的电子邮件，从你自己的邮箱发出，一次发送给一个联系人列表。你可以用模块搭建它，先发送到自己的收件箱进行测试，然后发送或安排发送，并查看谁打开了它、点击了什么，以及谁退订了。",
+      "新闻简报是一封精心设计的电子邮件，从你自己的邮箱发出，一次发送给一个联系人列表。你可以从 Nessie 的成品设计、简洁版式或自己的邮件开始，在编辑器中修改，先发到自己的收件箱测试，再发送或安排发送，并查看谁打开了它、点击了什么，以及谁退订了。",
       "注册表单和联系表单是人们从你的网站加入你的列表、或与你联系的途径。智能体可以替你准备营销活动，但只有人才能将其发出。"
     ]
   },
@@ -10,6 +10,7 @@
     "title": "在哪里找到它",
     "items": [
       "<strong>客户</strong> › <strong>新闻简报</strong>下有四行：<strong>营销活动</strong>、<strong>成效</strong>、<strong>注册表单</strong>和<strong>设置</strong>。",
+      "成品设计可从<strong>新建营销活动</strong> › <strong>从以下开始</strong> › <strong>设计</strong>打开，也可以在尚无邮件的草稿上通过<strong>撰写邮件</strong>打开。",
       "<strong>客户</strong> › <strong>联系人</strong> › <strong>联系表单</strong>保存着人们用来与你联系的表单。",
       "打开某个联系人列表，然后按下<strong>向此列表发送新闻简报</strong>或<strong>此列表的注册表单</strong>，该列表已预先选定。"
     ]
@@ -22,25 +23,117 @@
       "在<strong>新闻简报</strong> › <strong>设置</strong> › <strong>发送</strong>下填写你的邮寄地址。它会印在每封电子邮件的页脚中。"
     ]
   },
+  "designs": {
+    "title": "从设计开始",
+    "text": [
+      "Nessie 提供 51 封成品邮件：新闻简报、优惠、邀请、欢迎信等。每封都自带图片、颜色和字体，之后你可以更改每一处文字。"
+    ],
+    "steps": [
+      "按下<strong>新建营销活动</strong>，或在草稿上按下<strong>撰写邮件</strong>。在<strong>从以下开始</strong>下选择<strong>设计</strong>，然后按下<strong>浏览 51 个设计</strong>。",
+      "在顶部选择与你最接近的行业：<strong>旅游</strong>、<strong>餐饮</strong>、<strong>时尚</strong>等，或选择<strong>综合</strong>。每个设计都会用该行业的图片重新绘制。团队有了自己的图片后，<strong>你的</strong>会以这些图片显示设计。",
+      "用<strong>类型</strong>（<strong>新闻简报</strong>、<strong>优惠</strong>、<strong>活动</strong>等）或<strong>搜索设计</strong>缩小列表范围。",
+      "按下某个设计即可将其放大打开。",
+      "按下<strong>使用此设计</strong>。回到营销活动后，按下<strong>创建营销活动</strong>或<strong>打开编辑器</strong>。"
+    ],
+    "after": [
+      "该设计会成为营销活动的邮件，带有你所选的颜色、字体和图片。它还会带来主题和预览文字，你可以在营销活动页面更改；在草稿中，它只会填写你尚未填写的部分。若想在创建营销活动前重新选择，请按下<strong>选择其他设计</strong>。"
+    ],
+    "figure": {
+      "alt": "“设计”窗口，行业一行选中了“餐饮”，下方显示四个配有咖啡馆图片的新闻简报设计。",
+      "caption": "选择一个行业，每个设计都会以该行业的图片显示。"
+    }
+  },
+  "designPreview": {
+    "title": "选择颜色和字体",
+    "text": [
+      "打开的设计会在邮件上方的一行中显示字体组合，并在右侧以一列圆点显示配色方案。按下其中一个即可看到邮件变化。<strong>图片</strong>可更换行业；在宽屏上，<strong>桌面</strong>和<strong>手机</strong>可以分别以两种宽度显示邮件。<strong>所有设计</strong>会返回列表。"
+    ],
+    "figure": {
+      "alt": "放大显示的新闻简报设计，邮件上方有四组字体组合，右侧边缘有六个颜色圆点，以及一个“使用此设计”按钮。",
+      "caption": "邮件上方是字体组合，右侧是配色方案。"
+    }
+  },
+  "brand": {
+    "title": "你的品牌",
+    "text": [
+      "前往<strong>新闻简报</strong> › <strong>设置</strong> › <strong>你的品牌</strong>。这里设置的内容会应用于每个设计，无论你从哪一个开始。"
+    ],
+    "items": [
+      "<strong>你的行业</strong>：在你使用自己的图片之前，设计会以该行业的图片显示。",
+      "<strong>你的页面</strong>：你的网站、电子邮箱和社交页面。每个设计中的社交图标都会指向这里。为每个页面按下<strong>添加页面</strong>。",
+      "<strong>你的图片</strong>：设计中每个位置的你自己的图片，例如主场景、横幅或人物。留空的位置会显示你所在行业的图片。你的图片来自图片文件夹，因此请先在<strong>设置</strong> › <strong>图片</strong>下选择该文件夹。"
+    ],
+    "after": [
+      "在设计商店中，<strong>使用你自己的图片和链接</strong>会引导至此。"
+    ]
+  },
   "campaign": {
     "title": "撰写并发送营销活动",
     "steps": [
       "前往<strong>客户</strong> › <strong>新闻简报</strong> › <strong>营销活动</strong>，然后按下<strong>新建营销活动</strong>。",
-      "为其填写便于团队识别的<strong>名称</strong>，选择<strong>发送给</strong>的对象，在<strong>从以下开始</strong>下选择版式或设计，然后按下<strong>创建营销活动</strong>。",
+      "为其填写便于团队识别的<strong>名称</strong>，选择<strong>发送给</strong>的对象，并在<strong>从以下开始</strong>下选择设计、版式、你的模板之一或过去的营销活动。按下<strong>创建营销活动</strong>。",
       "营销活动页面会在<strong>发送前检查</strong>下列出仍需完成的事项。选择<strong>发件人</strong>地址，并填写<strong>主题</strong>和<strong>预览文字</strong>。",
       "按下<strong>撰写邮件</strong>。编辑器随即打开。",
-      "添加模块——<strong>标题</strong>、<strong>文本</strong>、<strong>图片</strong>、<strong>按钮</strong>、<strong>分栏</strong>等——并在<strong>邮件样式</strong>下设置字体和颜色。编辑内容会自动保存。按下<strong>完成</strong>即可返回。",
+      "从左侧添加模块，并在<strong>邮件样式</strong>下设置字体和颜色。编辑内容会自动保存。按下<strong>完成</strong>即可返回。",
       "按下<strong>将测试邮件发送到我的收件箱</strong>，并以收件人的视角阅读它。",
       "按下<strong>发送…</strong>。Nessie 会读取列表，并告诉你哪些人被排除在外以及原因。按下<strong>发送给 … 人</strong>，或使用<strong>安排…</strong>选择发送时间。"
     ],
     "after": [
-      "在编辑器中，打开标题栏中或<strong>更多页面操作</strong>下的<strong>助手</strong>。 选择 <strong>新闻简报设计师</strong>: 请它撰写、重新排列或设置邮件样式。 <strong>帮助</strong>提供书面指引，<strong>助手</strong>则提供页面的一般帮助。 在此设备上，面板会在所有页面中记住打开或关闭状态以及你选择的帮助或助手。离开设计器时，会显示通用助手。你的对话和未完成的消息会保留。",
+      "在编辑器中，打开标题栏中或<strong>更多页面操作</strong>下的<strong>助手</strong>。 选择 <strong>新闻简报设计师</strong>: 请它撰写、重新排列或设置邮件样式。它了解每一个模块，因此你可以要求“封面图片下方的一条满意客户的引语”，或“三个并排的方案，并突出中间一个”。 <strong>帮助</strong>提供书面指引，<strong>助手</strong>则提供页面的一般帮助。 在此设备上，面板会在所有页面中记住打开或关闭状态以及你选择的帮助或助手。离开设计器时，会显示通用助手。你的对话和未完成的消息会保留。",
       "邮件的发送速度大约为每分钟二十封。已发送的邮件无法撤回，已发送的营销活动也无法再编辑；请使用<strong>复制</strong>，以它为基础新建一个营销活动。"
     ],
     "figure": {
-      "alt": "新闻简报编辑器，其中的邮件由标题、图片、文本和按钮组成，旁边是模块列表。",
-      "caption": "编辑器：左侧是模块，中间是邮件发送后的呈现效果。"
+      "alt": "新闻简报编辑器，邮件为空，左侧按组排列着模块，右侧是邮件样式设置。",
+      "caption": "编辑器：左侧按组排列模块，中间是邮件，右侧是其样式。"
     }
+  },
+  "blocks": {
+    "title": "模块",
+    "text": [
+      "编辑器共有六组 31 个模块。将一个模块拖入邮件，或按下它以添加到所选模块之后。在邮件中选中某个模块即可更改其文字和设置。"
+    ],
+    "terms": [
+      {
+        "term": "撰写",
+        "meaning": "<strong>标题</strong>，用于标题或章节名称；<strong>文本</strong>，用于段落；<strong>图片</strong>；<strong>按钮</strong>，用于醒目的链接；<strong>团队标志</strong>，用于你团队的图片；以及<strong>社交图标</strong>，用于链接到你的页面。"
+      },
+      {
+        "term": "排版",
+        "meaning": "<strong>色带</strong>，横跨邮件的色条，用于容纳模块；<strong>卡片</strong>，使用自身颜色的方框，用于容纳模块；<strong>分栏</strong>，最多四个模块并排；<strong>分隔线</strong>，一条细线；以及<strong>间距</strong>。"
+      },
+      {
+        "term": "展示",
+        "meaning": "<strong>封面图片</strong>，上面带有标题和按钮的图片；<strong>图库</strong>，将多张图片放在一起；<strong>视频</strong>，带播放按钮的影片静帧；<strong>特色</strong>，一个图标、一个标题和一行关于某件事的说明；以及<strong>标签</strong>，例如“新品”或“促销”之类的小标签。"
+      },
+      {
+        "term": "人物与证明",
+        "meaning": "<strong>引语</strong>，某人说过的话及其身份；<strong>人物</strong>，带姓名和职位的肖像；<strong>评分</strong>，五星制星级；以及<strong>数字</strong>，一个重要的数值及其统计对象。"
+      },
+      {
+        "term": "列表与详情",
+        "meaning": "<strong>步骤</strong>，用于有先后顺序的事项；<strong>表格</strong>，用于名称和数值（如价格）的行；<strong>问答</strong>，问题与答案；<strong>日期</strong>，显示为日历页并配合相应事件；<strong>进度</strong>，显示某件事的完成程度；以及<strong>链接</strong>，一行链接，例如你网站的页面。"
+      },
+      {
+        "term": "商店",
+        "meaning": "<strong>商品</strong>，一件带价格和按钮的待售商品；<strong>商品组</strong>，多件商品的网格；<strong>价格</strong>，现价及原价；<strong>套餐</strong>，并排供选择的方案；以及<strong>优惠券</strong>，在结账时使用的代码。"
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "用户常找的设置",
+    "items": [
+      "<strong>封面图片</strong>：<strong>文字位置</strong>将标题置于图片的顶部、中部或底部，<strong>遮罩</strong>则会加深或减淡文字后方的图片。",
+      "<strong>分栏</strong>：<strong>宽度</strong>可设置两栏、三栏或四栏。<strong>在手机上</strong>决定它们是上下排列、保持并排，还是两两一排。",
+      "<strong>邮件样式</strong> › <strong>标题字体</strong>可为标题设置单独字体；<strong>与正文相同</strong>则保持一种字体。",
+      "<strong>邮件样式</strong> › <strong>按钮圆角</strong>：<strong>直角</strong>、<strong>圆角</strong>或<strong>胶囊形</strong>，适用于邮件中的所有按钮。",
+      "<strong>邮件样式</strong> › <strong>邮件颜色</strong>是邮件本身；<strong>背景</strong>是其周围的空白区域。"
+    ]
+  },
+  "pictures": {
+    "title": "图片",
+    "text": [
+      "在任何带图片的模块上按下<strong>选择图片</strong>。<strong>你的图片</strong>显示团队的图片文件夹，在那里按下<strong>上传</strong>可添加新图片。<strong>Nessie 图片</strong>是可供使用的素材图片，按<strong>行业</strong>分组。"
+    ]
   },
   "report": {
     "title": "查看营销活动的成效",
@@ -118,7 +211,8 @@
       "每封邮件的页脚都包含针对该列表以及你团队的每份新闻简报的退订链接。退订会立即生效。",
       "邮件以你撰写时所用的语言发送。只有页脚遵循发件人所设置的语言。",
       "团队中的任何人都可以撰写并发送给团队的列表，只要使用他们获准发送的邮箱。",
-      "图片来自“文档”中的一个文件夹，你可以在<strong>设置</strong> › <strong>图片</strong>下选择该文件夹。",
+      "你的图片来自“文档”中的一个文件夹，你在<strong>设置</strong> › <strong>图片</strong>中选择该文件夹。Nessie 的素材图片无需文件夹。",
+      "按钮、链接、页脚以及彩色色带或卡片上的文字，会采用与其背景可以清楚区分的颜色，除非你自己选择了颜色。",
       "若要阻止机器人提交你的表单，请在<strong>设置</strong> › <strong>垃圾信息防护</strong>下添加 Cloudflare Turnstile 或 hCaptcha。"
     ]
   }

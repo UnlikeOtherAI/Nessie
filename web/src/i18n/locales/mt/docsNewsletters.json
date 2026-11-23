@@ -2,7 +2,7 @@
   "purpose": {
     "title": "Għall-xiex hu",
     "text": [
-      "Newsletter huwa email iddisinjat wieħed, mibgħut darba waħda lil lista ta’ kuntatti waħda, mill-kaxxa tal-posta tiegħek stess. Tibnih minn blokki, tittestjah fl-inbox tiegħek stess, tibgħatu jew tiskedaħ, u tara min fetħu, x’kklikkja u min telaq.",
+      "Newsletter huwa email iddisinjat wieħed, mibgħut darba waħda lil lista ta’ kuntatti waħda, mill-kaxxa tal-posta tiegħek stess. Tibda minn wieħed mid-disinji lesti ta’ Nessie, layout sempliċi jew email tiegħek stess, tibdlu fil-builder, tittestjah fl-inbox tiegħek stess, tibgħatu jew tiskedah, u tara min fetaħ, x’kklikkja u min telaq.",
       "Forms ta’ registrazzjoni u formoli tal-kuntatt huma kif in-nies jidħlu fil-listi tiegħek mill-websajt tiegħek. Aġent jista’ jħejji kampanja għalik, imma persuna biss tibgħatha."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Fejn issibha",
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> għandu erba’ ringieli: <strong>Kampanji</strong>, <strong>Prestazzjoni</strong>, <strong>Formoli ta’ reġistrazzjoni</strong> u <strong>Impostazzjonijiet</strong>.",
+      "Disinji lesti jinfetħu minn <strong>Kampanja ġdida</strong> › <strong>Ibda minn</strong> › <strong>Disinji</strong>, u minn <strong>Ikteb l-email</strong> fuq abbozz li għadu m’għandux email.",
       "<strong>Clients</strong> › <strong>Kuntatti</strong> › <strong>Formoli tal-kuntatt</strong> iżomm il-formoli li bihom in-nies jikitbulek.",
       "Iftaħ lista ta’ kuntatti u agħfas <strong>Ibgħat newsletter lil din il-lista</strong> jew <strong>Formola ta’ reġistrazzjoni għal din il-lista</strong>, u l-lista tkun diġà magħżula."
     ]
@@ -22,25 +23,117 @@
       "L-indirizz postali tiegħek taħt <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> › <strong>Tibgħit</strong>. Jiġi stampat fil-footer ta’ kull email."
     ]
   },
+  "designs": {
+    "title": "Ibda minn disinn",
+    "text": [
+      "Nessie għandu 51 email lesta: newsletters, offerti, inviti, merħbiniet u aktar. Kull wieħed ġej bl-istampi, il-kuluri u l-fonts tiegħu, u inti tbiddel kull kelma wara."
+    ],
+    "steps": [
+      "Agħfas <strong>Kampanja ġdida</strong>, jew <strong>Ikteb l-email</strong> fuq abbozz. Taħt <strong>Ibda minn</strong>, agħżel <strong>Disinji</strong> u agħfas <strong>Ara 51 disinn</strong>.",
+      "Fuq nett, agħżel l-industrija l-eqreb għalik: <strong>Vjaġġi</strong>, <strong>Ikel u xorb</strong>, <strong>Moda</strong> u oħrajn, jew <strong>Taħlita</strong>. Kull disinn jinħadem mill-ġdid bl-istampi ta’ dik l-industrija. Ladarba t-tim tiegħek ikollu l-istampi tiegħu, <strong>Tiegħek</strong> juri d-disinji magħhom.",
+      "Naqqas il-lista b’<strong>Tip</strong> (<strong>Newsletters</strong>, <strong>Offerti</strong>, <strong>Avvenimenti</strong> u oħrajn) jew b’<strong>Fittex disinji</strong>.",
+      "Agħfas disinn biex jinfetaħ kbir.",
+      "Agħfas <strong>Uża dan id-disinn</strong>. Lura fil-kampanja, agħfas <strong>Oħloq kampanja</strong> jew <strong>Iftaħ il-builder</strong>."
+    ],
+    "after": [
+      "Id-disinn isir l-email tal-kampanja, bil-kuluri, il-fonts u l-istampi li għażilt. Iġib ukoll suġġett u test ta’ preview, li tbiddel fuq il-paġna tal-kampanja; fuq abbozz, jimla biss dawk li ma kitibtx. Biex tagħżel mill-ġdid qabel toħloq il-kampanja, agħfas <strong>Agħżel disinn ieħor</strong>."
+    ],
+    "figure": {
+      "alt": "It-tieqa tad-Disinji b’Ikel u xorb magħżul fil-ringiela tal-industriji u erba’ disinji ta’ newsletter b’stampi ta’ kafetterija.",
+      "caption": "Agħżel industrija u kull disinn jintwera bl-istampi tagħha."
+    }
+  },
+  "designPreview": {
+    "title": "Agħżel il-kuluri u l-fonts tiegħu",
+    "text": [
+      "Disinn miftuħ juri pari ta’ fonts f’ringiela fuq l-email, u skemi ta’ kuluri bħala kolonna ta’ tikek fuq il-lemin. Agħfas wieħed biex tara l-email tinbidel. <strong>Stampi</strong> tbiddel l-industrija, u fuq skrin wiesa’ <strong>Desktop</strong> u <strong>Telefon</strong> juru l-email f’kull wisa’. <strong>Id-disinji kollha</strong> tmur lura għal-lista."
+    ],
+    "figure": {
+      "alt": "Disinn ta’ newsletter miftuħ kbir, b’erba’ pari ta’ fonts fuqu, sitt tikek ta’ kuluri fuq it-truf tal-lemin u buttuna Uża dan id-disinn.",
+      "caption": "Pari ta’ fonts fuq l-email, skemi ta’ kuluri fuq il-lemin."
+    }
+  },
+  "brand": {
+    "title": "Il-brand tiegħek",
+    "text": [
+      "Mur għal <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> › <strong>Il-brand tiegħek</strong>. Dak li tistabbilixxi hawn jitgħadda minn kull disinn, minn fejn tibda."
+    ],
+    "items": [
+      "<strong>L-industrija tiegħek</strong>: id-disinji jintwerew bl-istampi ta’ din l-industrija sakemm tuża tiegħek.",
+      "<strong>Il-paġni tiegħek</strong>: il-websajt, l-indirizz tal-email u l-paġni soċjali tiegħek. L-ikoni soċjali f’kull disinn iwasslu hawn. Agħfas <strong>Żid paġna</strong> għal kull waħda.",
+      "<strong>L-istampi tiegħek</strong>: l-istampa tiegħek għal kull post li għandu d-disinn, bħal xena ewlenija, banner jew persuna. Post vojt juri stampa mill-industrija tiegħek. L-istampi tiegħek ġejjin mill-folder tal-istampi, għalhekk agħżel dak il-folder l-ewwel taħt <strong>Impostazzjonijiet</strong> › <strong>Stampi</strong>."
+    ],
+    "after": [
+      "Fil-store tad-disinji, <strong>Uża l-istampi u l-links tiegħek</strong> iwassal hawn."
+    ]
+  },
   "campaign": {
     "title": "Ikteb u ibgħat kampanja",
     "steps": [
       "Mur għal <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Kampanji</strong> u agħfas <strong>Kampanja ġdida</strong>.",
-      "Agħtiha <strong>Isem</strong> għat-tim tiegħek, agħżel lil min tibgħat fuqu taħt <strong>Ibgħat lil</strong>, agħżel layout jew disinn taħt <strong>Ibda minn</strong>, u agħfas <strong>Oħloq kampanja</strong>.",
+      "Agħtiha <strong>Isem</strong> għat-tim tiegħek, agħżel lil min tibgħat taħt <strong>Ibgħat lil</strong>, u taħt <strong>Ibda minn</strong> agħżel disinn, layout, wieħed mit-templates tiegħek jew kampanja passata. Agħfas <strong>Oħloq kampanja</strong>.",
       "Il-paġna tal-kampanja telenka dak li għadu meħtieġ taħt <strong>Iċċekkja qabel ma tibgħat</strong>. Agħżel l-indirizz <strong>Mill-</strong> u ikteb is-<strong>Suġġett</strong> u t-<strong>Test ta’ preview</strong>.",
       "Agħfas <strong>Ikteb l-email</strong>. Il-builder jinfetaħ.",
-      "Żid blokki — <strong>Intestatura</strong>, <strong>Test</strong>, <strong>Stampa</strong>, <strong>Buttuna</strong>, <strong>Kolonni</strong> u aktar — u issettja l-fonts u l-kuluri taħt <strong>Stil tal-email</strong>. Jisejvja waħdu hekk kif taħdem. Agħfas <strong>Lest</strong> biex terġa’ lura.",
+      "Żid blokki mil-lista fuq ix-xellug u issettja l-fonts u l-kuluri taħt <strong>Stil tal-email</strong>. Jisejvja waqt li taħdem. Agħfas <strong>Lest</strong> biex terġa’ lura.",
       "Agħfas <strong>Ibgħat test lill-inbox tiegħi</strong> u aqraha bħalma jaqraha wieħed mill-wieħed.",
       "Agħfas <strong>Ibgħat…</strong>. Nessie jaqra l-lista u jgħidlek min ħalla barra u għaliex. Agħfas <strong>Ibgħat lil … persuna</strong>, jew uża <strong>Skeda…</strong> biex tagħżel ħin."
     ],
     "after": [
-      "Fil-builder, iftaħ <strong>Assistent</strong> fl-intestatura jew taħt <strong>Azzjonijiet oħra tal-paġna</strong>. Agħżel <strong>Disinjatur tan-newsletter</strong>: itlobu jikteb, jerġa’ jqiegħed jew jiddisinjah l-email. <strong>Għajnuna</strong> jagħti gwida bil-miktub u <strong>Assistent</strong> joffri għajnuna ġenerali fil-paġna. Fuq dan l-apparat, il-panel jiftakar fil-paġni kollha jekk huwiex miftuħ jew magħluq u l-għażla tiegħek ta’ Għajnuna jew Assistent. Meta titlaq mid-disinjatur, jidher l-Assistent ġenerali. Il-konversazzjoni u l-messaġġ mhux lest jinżammu.",
+      "Fil-builder, iftaħ <strong>Assistent</strong> fl-intestatura jew taħt <strong>Azzjonijiet oħra tal-paġna</strong>. Agħżel <strong>Disinjatur tan-newsletter</strong>: itlobu jikteb, jerġa’ jqiegħed jew jiddisinjah l-email. Jaf kull blokk, allura tista’ titlob “kwotazzjoni minn klijent kuntent taħt l-istampa tal-kopertina” jew “tliet pjanijiet wieħed ħdejn l-ieħor, bil-wieħed fin-nofs evidenzjat”. <strong>Għajnuna</strong> jagħti gwida bil-miktub u <strong>Assistent</strong> joffri għajnuna ġenerali fil-paġna. Fuq dan l-apparat, il-panel jiftakar fil-paġni kollha jekk huwiex miftuħ jew magħluq u l-għażla tiegħek ta’ Għajnuna jew Assistent. Meta titlaq mid-disinjatur, jidher l-Assistent ġenerali. Il-konversazzjoni u l-messaġġ mhux lest jinżammu.",
       "L-emails joħorġu madwar għoxrin kull minuta. Email mibgħut ma jistax jerġa’ jinxtegħel, u kampanja mibgħuta ma tistax tiġi editjata; uża <strong>Duplicate</strong> biex tibda waħda ġdida minnha."
     ],
     "figure": {
-      "alt": "Il-builder tan-newsletter b’email magħmul minn intestatura, stampa, test u buttuna, u l-lista tal-blokki ħdejh.",
-      "caption": "Il-builder: il-blokki fuq ix-xellug, l-email kif se tidher fin-nofs."
+      "alt": "Il-builder tan-newsletter b’email vojta, il-blokki f’gruppi fuq ix-xellug u l-istil tal-email fuq il-lemin.",
+      "caption": "Il-builder: blokki f’gruppi fuq ix-xellug, l-email fin-nofs, l-istil tagħha fuq il-lemin."
     }
+  },
+  "blocks": {
+    "title": "Il-blokki",
+    "text": [
+      "Il-builder għandu 31 blokk f’sitt gruppi. Iġbedu wieħed fl-email, jew agħfsu biex jiżdied wara l-blokk magħżul. Agħżel blokk fl-email biex tbiddel il-kliem u s-settings tiegħu."
+    ],
+    "terms": [
+      {
+        "term": "Ikteb",
+        "meaning": "<strong>Intestatura</strong> għal titlu jew isem ta’ taqsima, <strong>Test</strong> għal paragrafu, <strong>Stampa</strong>, <strong>Buttuna</strong> għal link li jinqala’, <strong>Logo tat-tim</strong> għall-istampa tat-tim tiegħek, u <strong>Ikoni soċjali</strong> li jwasslu għall-paġni tiegħek."
+      },
+      {
+        "term": "Iddisponi",
+        "meaning": "<strong>Band</strong>, strixxa kulur mal-email li żżomm blokki; <strong>Card</strong>, kaxxa bil-kulur tagħha li żżomm blokki; <strong>Kolonni</strong>, sa erba’ blokki ħdejn xulxin; <strong>Divider</strong>, linja rqiqa; u <strong>Spazju</strong>."
+      },
+      {
+        "term": "Uri",
+        "meaning": "<strong>Stampa tal-kopertina</strong>, stampa b’intestatura u buttuna fuqha; <strong>Gallerija</strong> għal diversi stampi flimkien; <strong>Video</strong>, kadru minn film b’buttuna tal-play; <strong>Karatteristika</strong>, simbolu, titlu u linja dwar ħaġa waħda; u <strong>Tikketta</strong>, tikketta żgħira bħal New jew Sale."
+      },
+      {
+        "term": "Nies u prova",
+        "meaning": "<strong>Kwotazzjoni</strong>, dak li qal xi ħadd u min qalu; <strong>Persuna</strong>, ritratt b’isem u rwol; <strong>Rating</strong>, stilel minn ħamsa; u <strong>Numru</strong>, figura importanti u x’tgħodd."
+      },
+      {
+        "term": "Listi u dettalji",
+        "meaning": "<strong>Passi</strong> għal affarijiet f’sekwenza; <strong>Tabella</strong> għal ringieli ta’ ismijiet u valuri bħall-prezzijiet; <strong>Mistoqsijiet</strong> bit-tweġibiet tagħhom; <strong>Data</strong> murija bħala paġna ta’ kalendarju ħdejn dak li jiġri; <strong>Progress</strong> għal kemm wasal xi ħaġa; u <strong>Links</strong>, ringiela ta’ links bħall-paġni tal-websajt tiegħek."
+      },
+      {
+        "term": "Ħanut",
+        "meaning": "<strong>Prodott</strong>, ħaġa waħda għall-bejgħ bil-prezz u buttuna; <strong>Prodotti</strong>, grid tagħhom; <strong>Prezz</strong>, kemm jiswa u kemm kien qabel; <strong>Pjanijiet</strong> ħdejn xulxin għall-għażla; u <strong>Voucher</strong>, kodiċi biex tuża fil-checkout."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Settings li n-nies ifittxu",
+    "items": [
+      "<strong>Stampa tal-kopertina</strong>: <strong>Il-kliem jinsab</strong> iqiegħed l-intestatura fil-quċċata, f’nofs jew fil-qiegħ tal-istampa, u <strong>Velu</strong> jiskura jew jiddi l-istampa wara l-kliem.",
+      "<strong>Kolonni</strong>: <strong>Wisa’</strong> tissettja tnejn, tlieta jew erba’ kolonni. <strong>Fuq it-telefon</strong> tiddeċiedi jekk jmorru wieħed taħt l-ieħor, jibqgħu ħdejn xulxin, jew jmorru tnejn tnejn.",
+      "<strong>Stil tal-email</strong> › <strong>Font tal-intestaturi</strong> jagħti lill-intestaturi font tagħhom; <strong>L-istess bħat-test</strong> iżomm font wieħed.",
+      "<strong>Stil tal-email</strong> › <strong>Irkejjen tal-buttuni</strong>: <strong>Kwadru</strong>, <strong>Imdawwar</strong> jew <strong>Kapsula</strong>, għall-buttuni kollha fl-email.",
+      "<strong>Stil tal-email</strong> › <strong>Kulur tal-email</strong> huwa l-email innifsu; <strong>Sfond</strong> huwa l-ispazju madwarha."
+    ]
+  },
+  "pictures": {
+    "title": "Stampi",
+    "text": [
+      "Agħfas <strong>Agħżel stampa</strong> fuq kull blokk li jkollu wieħed. <strong>L-istampi tiegħek</strong> juri l-folder tal-istampi tat-tim, fejn <strong>Upload</strong> iżid wieħed ġdid. <strong>L-istampi ta’ Nessie</strong> huma stampi stock li tista’ tuża, magħquda skont l-<strong>Industrija</strong>."
+    ]
   },
   "report": {
     "title": "Ara kif marret kampanja",
@@ -118,7 +211,8 @@
       "Kull email jiġborr footer b’link ta’ unsubscribe għal-lista u għal kull newsletter mit-tim tiegħek. L-unsubscribe jaħdem minnufih.",
       "L-email jintbagħat fil-lingwa li tiktibha biha. Biss il-footer isegwi l-lingwa mwaħħla għall-bgħut.",
       "Kulmin fit-tim jista’ jikteb u jibgħat lil listi tat-tim, minn kaxxa tal-posta li jista’ jibgħat minnha.",
-      "L-istampi ġejjin minn folder wieħed f’Dokumenti, li tagħżel taħt <strong>Impostazzjonijiet</strong> › <strong>Stampi</strong>.",
+      "L-istampi tiegħek ġejjin minn folder wieħed f’Dokumenti, li tagħżel taħt <strong>Impostazzjonijiet</strong> › <strong>Stampi</strong>. L-istampi stock ta’ Nessie ma jeħtieġux folder.",
+      "Buttuni, links, il-footer u t-test fuq band jew kard bil-kulur jieħdu kulur li jinqara’ kontra dak li jkun wara, sakemm ma tagħżilx kulur inti.",
       "Biex tieqaf il-bots mill-formoli tiegħek, żid Cloudflare Turnstile jew hCaptcha taħt <strong>Impostazzjonijiet</strong> › <strong>Protezzjoni mill-ispam</strong>."
     ]
   }
