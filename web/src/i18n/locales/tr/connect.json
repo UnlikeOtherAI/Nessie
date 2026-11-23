@@ -51,6 +51,17 @@
     "phoneVerification": "Telefon numaranızı doğrulamak için bağlı uygulamanın verdiği bağlantıyı açın ve SMS kodunu Nessie’ye girin.",
     "start": "“Nessie projelerimi listele” gibi bir şeyle bir sohbet başlatın."
   },
+  "mail": {
+    "heading": "E-postanız hakkında sormak",
+    "intro": "Bir uygulama, Nessie’ye bağladığınız posta kutularında arama yapıp bunları okuyarak “Düzeltilmiş teklif hangi gelen kutuma geldi?” gibi soruları yanıtlayabilir. <strong>Clients › Posta kutuları</strong> sayfasını açın ve <strong>Yapay zekâ uygulaması bağla</strong>’yı seçin. Siz izin verene kadar uygulama hiçbir e-postayı okumaz:",
+    "items": [
+      "<strong>Her posta kutusunu siz işaretlersiniz.</strong> Onay ekranında <strong>Seçilen posta kutularını oku</strong> seçeneğini, ardından uygulamanın okuyabileceği her posta kutusunu işaretleyin. Her birinin adresini ve sizin mi yoksa ekiple paylaşılan mı olduğunu görürsünüz. Başlangıçta hiçbiri işaretli değildir ve her ek ekip için ayrı seçim yapılır.",
+      "<strong>Sonradan hiçbir şey eklenmez.</strong> Sonradan bağladığınız bir posta kutusu asla dahil edilmez. Listeyi değiştirmek için uygulamayı <strong>Ayarlar › Güvenlik › Nessie MCP</strong> altında iptal edin ve yeniden bağlayın.",
+      "<strong>Yalnızca okur.</strong> Uygulama, seçilen posta kutularında her seferinde size sormadan arama yapabilir. E-posta gönderemez, silemez veya okundu olarak işaretleyemez.",
+      "<strong>Clients e-posta kanalları ayrıdır.</strong> Uygulama bir kanalın konuşmalarını <strong>Clients’ı oku</strong> izniyle okur ve yalnızca Clients’ın aldıklarını görür."
+    ],
+    "retention": "Uygulamanın zaten okuduğu e-postalar, uygulamanın kendi gizlilik ve saklama kurallarına göre onda kalır. İptal etmek sonraki okumaları durdurur ama uygulamanın sakladıklarını silmez."
+  },
   "manage": {
     "heading": "Bağladığınız şeyleri görün ve bağlantısını kesin",
     "body": "Bağlı her uygulama Nessie’de <strong>Ayarlar › Güvenlik › Nessie MCP</strong> altında listelenir; neler yapabildiği, hangi ekiplere eriştiği ve en son ne zaman kullanıldığıyla birlikte. İptal et, bağlantıyı hemen sonlandırır. Bir kuruluş sahibi kuruluştaki her bağlantıyı görür ve <strong>Yönetici › Güvenlik › Nessie MCP</strong> altından bağlanmayı tamamen kapatabilir. Erişim anahtarları Güvenlik bölümünün ilk sekmesindedir."

@@ -51,6 +51,17 @@
     "phoneVerification": "To verify your phone number, open the link your connected app gives you and enter the SMS code in Nessie.",
     "start": "Start a conversation with something like “list my Nessie projects”."
   },
+  "mail": {
+    "heading": "Asking about your mail",
+    "intro": "An app can search and read mailboxes you have connected to Nessie, to answer questions like “Which of my inboxes received the revised quote?”. Open <strong>Clients › Mailboxes</strong> and choose <strong>Connect an AI app</strong>. The app reads no mail until you allow it:",
+    "items": [
+      "<strong>You tick each mailbox.</strong> On the approval screen, tick <strong>Read selected mailboxes</strong>, then each mailbox the app may read. You see each address and whether it is yours or shared with the team. Nothing is ticked to start with, and each further team gets its own choice.",
+      "<strong>Nothing is added later.</strong> A mailbox you connect afterwards is never included. To change the list, revoke the app under <strong>Settings › Security › Nessie MCP</strong> and connect it again.",
+      "<strong>It only reads.</strong> The app can search the chosen mailboxes without asking you each time. It cannot send, delete or mark mail as read.",
+      "<strong>Clients email channels are separate.</strong> The app reads a channel’s conversations with the <strong>Read Clients</strong> permission, and only what Clients has received."
+    ],
+    "retention": "Mail the app has already read stays with that app under its own privacy and retention rules. Revoking stops further reads but does not delete what the app kept."
+  },
   "manage": {
     "heading": "Seeing and disconnecting what you connected",
     "body": "Every connected app is listed in Nessie under <strong>Settings › Security › Nessie MCP</strong>, with what it may do, which teams it reaches and when it was last used. Revoke ends it at once. An organization owner sees every connection in the organization, and can turn connecting off entirely, under <strong>Admin › Security › Nessie MCP</strong>. Access keys are in the first Security tab."

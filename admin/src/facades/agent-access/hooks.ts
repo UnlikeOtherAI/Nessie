@@ -28,6 +28,7 @@ export type AgentAccessScope =
   | 'agents_write'
   | 'calendar_read'
   | 'calendar_write'
+  | 'mail_read'
 
 export type PendingAgentAuthorization = {
   clientName: string
@@ -61,7 +62,26 @@ export type AgentAuthorizationProgress = {
   /** Teams already added, the approving team first. */
   recorded: { id: string; name: string }[]
   remaining: AuthorizationPendingTeam[]
+  /** Whether the approval granted mail reading, so each further team gets its own mailbox choice. */
+  mailRead: boolean
 }
+
+/**
+ * A mailbox the person may let a program read, in the team their session is
+ * in now. `selectionToken` is the only thing a decision sends back: it names
+ * this choice for this person and team, and is worthless anywhere else.
+ */
+export type AgentAccessMailboxChoice = {
+  accountId: string
+  address: string
+  label: string
+  scope: 'personal' | 'shared'
+  selectionToken: string
+  source: 'gmail' | 'mailbox'
+}
+
+/** A mailbox a connected program may read, as its owner sees it in the current team. */
+export type AgentAccessCredentialMailbox = Omit<AgentAccessMailboxChoice, 'selectionToken'>
 
 /** One step of an approval: the browser leaves only once `redirectTo` is set. */
 export type AgentAuthorizationStep = {
@@ -155,6 +175,7 @@ export const useDecideAgentOAuthAuthorization = () => {
     mutationFn: (input: {
       additionalTeams?: AuthorizationPendingTeam[]
       approve: boolean
+      mailboxSelections: string[]
       requestId: string
       scopes: AgentAccessScope[]
     }) => apiClient.post<AgentAuthorizationStep>(
@@ -200,7 +221,7 @@ export const useAgentAuthorizationTeamSteps = () => {
     void queryClient.invalidateQueries({ queryKey: agentAccessKeys.authorizationInProgress })
   }
   const addTeam = useMutation({
-    mutationFn: (input: { requestId: string; skip?: string }) =>
+    mutationFn: (input: { mailboxSelections?: string[]; requestId: string; skip?: string }) =>
       apiClient.post<{ remaining: AuthorizationPendingTeam[] }>(
         '/api/mcp/agent-access/authorization/teams',
         input,
@@ -256,6 +277,7 @@ export const useDecideAgentAuthorization = () => {
   return useMutation({
     mutationFn: (input: {
       approve: boolean
+      mailboxSelections: string[]
       scopes: AgentAccessScope[]
       userCode: string
     }) => apiClient.post('/api/mcp/agent-access/decide', input),
@@ -278,5 +300,47 @@ export const useRevokeAgentAccessCredential = () => {
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.orgCredentials })
     },
+  })
+}
+
+/**
+ * The mailboxes this person may choose for a program, in the team they are in
+ * now. Keyed by that team and by the request being decided, and never kept:
+ * a token belongs to one decision in one team, so a switch or a new request
+ * reads them again rather than reusing old ones.
+ */
+export const useAgentAccessMailboxChoices = (input: {
+  enabled: boolean
+  requestKey: string
+  teamId: string | null
+}) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: input.enabled && Boolean(input.teamId),
+    gcTime: 0,
+    queryFn: () => apiClient.get<AgentAccessMailboxChoice[]>('/api/mcp/agent-access/mailboxes'),
+    queryKey: agentAccessKeys.mailboxChoices(input.teamId ?? '', input.requestKey),
+    retry: false,
+    staleTime: 0,
+  })
+}
+
+/**
+ * The mailboxes one of this person's own programs may read in the current
+ * team. Never asked for in the organisation's list: only the person who
+ * granted them sees which addresses they are.
+ */
+export const useAgentAccessCredentialMailboxes = (input: {
+  credentialId: string
+  enabled: boolean
+  teamId: string | null
+}) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: input.enabled && Boolean(input.teamId),
+    queryFn: () => apiClient.get<AgentAccessCredentialMailbox[]>(
+      `/api/mcp/agent-access/credentials/${encodeURIComponent(input.credentialId)}/mailboxes`,
+    ),
+    queryKey: agentAccessKeys.credentialMailboxes(input.credentialId, input.teamId ?? ''),
   })
 }

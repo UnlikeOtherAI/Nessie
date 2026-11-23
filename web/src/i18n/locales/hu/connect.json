@@ -51,6 +51,17 @@
     "phoneVerification": "A telefonszámod ellenőrzéséhez nyisd meg az alkalmazástól kapott hivatkozást, és írd be az SMS-kódot a Nessie-ben.",
     "start": "Kezdjen beszélgetést valami ilyesmivel: „sorold fel a Nessie-projektjeimet”."
   },
+  "mail": {
+    "heading": "Kérdések a leveleidről",
+    "intro": "Egy alkalmazás kereshet és olvashat a Nessie-hez csatlakoztatott postafiókjaidban, hogy megválaszolja például: „Melyik postafiókomba érkezett meg a módosított árajánlat?”. Nyisd meg a <strong>Clients › Postafiókok</strong> oldalt, és válaszd a <strong>MI-alkalmazás csatlakoztatása</strong> lehetőséget. Az alkalmazás nem olvas leveleket, amíg nem engedélyezed:",
+    "items": [
+      "<strong>Minden postafiókot te jelölsz be.</strong> A jóváhagyó képernyőn jelöld be a <strong>Kiválasztott postafiókok olvasása</strong> lehetőséget, majd minden postafiókot, amelyet az alkalmazás olvashat. Látod mindegyik címét, és azt, hogy a tiéd vagy a csapattal megosztott. Kezdetben semmi sincs bejelölve, és minden további csapat külön választást kap.",
+      "<strong>Később semmi nem kerül hozzá.</strong> Az utóbb csatlakoztatott postafiók soha nem kerül bele. A lista módosításához vond vissza az alkalmazást itt: <strong>Beállítások › Biztonság › Nessie MCP</strong>, majd csatlakoztasd újra.",
+      "<strong>Csak olvas.</strong> Az alkalmazás anélkül kereshet a kiválasztott postafiókokban, hogy minden alkalommal megkérdezne. Leveleket nem küldhet, nem törölhet, és nem jelölhet olvasottnak.",
+      "<strong>A Clients e-mail-csatornái külön vannak.</strong> Az alkalmazás egy csatorna beszélgetéseit a <strong>Clients olvasása</strong> engedéllyel olvassa, és csak azt, amit a Clients megkapott."
+    ],
+    "retention": "Az alkalmazás által már elolvasott levelek az alkalmazásnál maradnak, annak saját adatvédelmi és megőrzési szabályai szerint. A visszavonás leállítja a további olvasást, de nem törli, amit az alkalmazás megtartott."
+  },
   "manage": {
     "heading": "Az Ön által csatlakoztatott dolgok megtekintése és bontása",
     "body": "Minden csatlakoztatott alkalmazás szerepel a Nessie-ben a <strong>Beállítások › Biztonság › Nessie MCP</strong> alatt, megmutatva, mit tehet, mely csapatokat éri el, és mikor használták utoljára. A Visszavonás azonnal megszünteti. A szervezet tulajdonosa a szervezet minden kapcsolatát látja, és az <strong>Admin › Biztonság › Nessie MCP</strong> alatt teljesen kikapcsolhatja a csatlakozást. A hozzáférési kulcsok a Biztonság első lapján találhatók."

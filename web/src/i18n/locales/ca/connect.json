@@ -51,6 +51,17 @@
     "phoneVerification": "Per verificar el teu número de telèfon, obre l’enllaç que et dona l’aplicació i introdueix el codi de l’SMS a Nessie.",
     "start": "Comença una conversa amb alguna cosa com «llista els meus projectes de Nessie»."
   },
+  "mail": {
+    "heading": "Preguntar pel teu correu",
+    "intro": "Una aplicació pot cercar i llegir les bústies que has connectat a Nessie, per respondre preguntes com «Quina de les meves bústies va rebre el pressupost revisat?». Obre <strong>Clients › Bústies</strong> i tria <strong>Connecta una aplicació d’IA</strong>. L’aplicació no llegeix cap correu fins que ho permets:",
+    "items": [
+      "<strong>Tu marques cada bústia.</strong> A la pantalla d’aprovació, marca <strong>Llegir les bústies escollides</strong> i després cada bústia que l’aplicació pot llegir. Veus l’adreça de cadascuna i si és teva o compartida amb l’equip. Al principi no n’hi ha cap de marcada, i cada equip addicional té la seva pròpia elecció.",
+      "<strong>No s’hi afegeix res més tard.</strong> Una bústia que connectis després no s’hi inclou mai. Per canviar la llista, revoca l’aplicació a <strong>Configuració › Seguretat › Nessie MCP</strong> i torna-la a connectar.",
+      "<strong>Només llegeix.</strong> L’aplicació pot cercar a les bústies escollides sense preguntar-te cada vegada. No pot enviar, esborrar ni marcar correu com a llegit.",
+      "<strong>Els canals de correu de Clients són a part.</strong> L’aplicació llegeix les converses d’un canal amb el permís <strong>Llegir Clients</strong>, i només el que Clients ha rebut."
+    ],
+    "retention": "El correu que l’aplicació ja ha llegit es queda en aquesta aplicació segons les seves pròpies normes de privadesa i conservació. Revocar atura les lectures següents, però no esborra el que ha guardat."
+  },
   "manage": {
     "heading": "Veure i desconnectar el que has connectat",
     "body": "Cada aplicació connectada apareix a Nessie sota <strong>Configuració › Seguretat › Nessie MCP</strong>, amb el que pot fer, a quins equips arriba i quan es va fer servir per última vegada. Revocar-la la finalitza a l'instant. Un propietari de l'organització veu totes les connexions de l'organització, i pot desactivar completament la connexió, a <strong>Admin › Seguretat › Nessie MCP</strong>. Les claus d’accés són a la primera pestanya de Seguretat."

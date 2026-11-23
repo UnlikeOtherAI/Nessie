@@ -17,6 +17,7 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'clients_read',
   'clients_write',
   'clients_send',
+  'mail_read',
   'website_tools',
   'coding_sessions_read',
   'coding_sessions_execute',
@@ -27,13 +28,13 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
 ]
 
 /**
- * Customer messages, website operations, coding conversation access, creating
- * or changing agents, and changing a calendar (a meeting invites its guests)
- * require the person to choose each permission. Reading and directing work
- * are separate.
+ * Customer messages, reading live mailboxes, website operations, coding
+ * conversation access, creating or changing agents, and changing a calendar
+ * (a meeting invites its guests) require the person to choose each
+ * permission. Reading and directing work are separate.
  */
 export const UNTICKED_SCOPES: readonly AgentAccessScope[] = [
-  'clients_send', 'website_tools', 'coding_sessions_read', 'coding_sessions_execute', 'agents_write',
+  'clients_send', 'mail_read', 'website_tools', 'coding_sessions_read', 'coding_sessions_execute', 'agents_write',
   'calendar_write',
 ]
 
@@ -103,6 +104,7 @@ export const describeScopes = (
       ? t('pairedAgents.scopeSummary.clientsRead')
       : null
   const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
+  const mail = scopes.includes('mail_read') ? t('pairedAgents.scopeSummary.mailRead') : null
   const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
   const codingRead = scopes.includes('coding_sessions_read') ? t('pairedAgents.scopeSummary.codingSessionsRead') : null
   const codingExecute = scopes.includes('coding_sessions_execute') ? t('pairedAgents.scopeSummary.codingSessionsExecute') : null
@@ -116,7 +118,7 @@ export const describeScopes = (
     : scopes.includes('calendar_read')
       ? t('pairedAgents.scopeSummary.calendarRead')
       : null
-  const labels = [boards, documents, clients, send, website, codingRead, codingExecute, agents, calendar]
+  const labels = [boards, documents, clients, send, mail, website, codingRead, codingExecute, agents, calendar]
     .filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')

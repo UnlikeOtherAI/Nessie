@@ -51,6 +51,17 @@
     "phoneVerification": "Telefonní číslo ověříte tak, že otevřete odkaz z aplikace a v Nessie zadáte kód z SMS.",
     "start": "Začněte konverzaci něčím jako „vypiš mé projekty v Nessie“."
   },
+  "mail": {
+    "heading": "Dotazy na vaši poštu",
+    "intro": "Aplikace může prohledávat a číst schránky, které jste připojili k Nessie, a odpovídat na otázky typu „Která z mých schránek přijala upravenou nabídku?“. Otevřete <strong>Klienti › Poštovní schránky</strong> a zvolte <strong>Připojit AI aplikaci</strong>. Aplikace nečte žádnou poštu, dokud jí to nepovolíte:",
+    "items": [
+      "<strong>Každou schránku zaškrtáváte sami.</strong> Na obrazovce schválení zaškrtněte <strong>Číst vybrané schránky</strong> a pak každou schránku, kterou aplikace smí číst. U každé vidíte adresu a zda je vaše, nebo sdílená s týmem. Na začátku není zaškrtnutá žádná a každý další tým má vlastní volbu.",
+      "<strong>Později se nic nepřidá.</strong> Schránka, kterou připojíte potom, se nikdy nezahrne. Chcete-li seznam změnit, odvolejte aplikaci v <strong>Nastavení › Zabezpečení › Nessie MCP</strong> a připojte ji znovu.",
+      "<strong>Jen čte.</strong> Aplikace může vybrané schránky prohledávat, aniž by se vás pokaždé ptala. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou.",
+      "<strong>E-mailové kanály Klientů jsou zvlášť.</strong> Konverzace kanálu aplikace čte s oprávněním <strong>Číst Klienty</strong>, a jen to, co Klienti přijali."
+    ],
+    "retention": "Pošta, kterou aplikace už přečetla, u ní zůstává podle jejích vlastních pravidel ochrany soukromí a uchovávání. Odvoláním zastavíte další čtení, ale neodstraníte, co si aplikace ponechala."
+  },
   "manage": {
     "heading": "Přehled a odpojení toho, co jste připojili",
     "body": "Každá připojená aplikace je v Nessie uvedena v <strong>Nastavení › Zabezpečení › Nessie MCP</strong>, s tím, co smí dělat, které týmy dosáhne a kdy byla naposledy použita. Odvolat ji lze okamžitě a skončí. Vlastník organizace vidí každé připojení v organizaci a může připojování úplně vypnout v <strong>Admin › Zabezpečení › Nessie MCP</strong>. Přístupové klíče najdete na první kartě v části Zabezpečení."

@@ -51,6 +51,17 @@
     "phoneVerification": "Bekræft dit telefonnummer ved at åbne linket fra appen og indtaste sms-koden i Nessie.",
     "start": "Start en samtale med noget som „vis mine Nessie-projekter“."
   },
+  "mail": {
+    "heading": "Spørg om din mail",
+    "intro": "En app kan søge i og læse de postkasser, du har forbundet til Nessie, så den kan svare på spørgsmål som “Hvilken af mine indbakker modtog det reviderede tilbud?”. Åbn <strong>Clients › Postkasser</strong>, og vælg <strong>Forbind en AI-app</strong>. Appen læser ingen mail, før du tillader det:",
+    "items": [
+      "<strong>Du vælger hver postkasse.</strong> På godkendelsesskærmen sætter du flueben ved <strong>Læs valgte postkasser</strong> og derefter ved hver postkasse, appen må læse. Du ser hver adresse, og om den er din eller delt med teamet. Ingen er valgt fra start, og hvert ekstra team får sit eget valg.",
+      "<strong>Intet tilføjes senere.</strong> En postkasse, du forbinder bagefter, kommer aldrig med. For at ændre listen skal du tilbagekalde appen under <strong>Indstillinger › Sikkerhed › Nessie MCP</strong> og forbinde den igen.",
+      "<strong>Den læser kun.</strong> Appen kan søge i de valgte postkasser uden at spørge dig hver gang. Den kan ikke sende, slette eller markere mail som læst.",
+      "<strong>Mailkanaler i Clients er adskilt.</strong> Appen læser en kanals samtaler med tilladelsen <strong>Læs Clients</strong>, og kun det, Clients har modtaget."
+    ],
+    "retention": "Mail, som appen allerede har læst, bliver hos appen under dens egne regler for privatliv og opbevaring. Tilbagekaldelse stopper yderligere læsning, men sletter ikke det, appen har gemt."
+  },
   "manage": {
     "heading": "Se og afbryd det, du har forbundet",
     "body": "Hver forbundet app står opført i Nessie under <strong>Indstillinger › Sikkerhed › Nessie MCP</strong>, med hvad den må, hvilke teams den når, og hvornår den sidst blev brugt. Tilbagekald afslutter den med det samme. En organisationsejer ser hver forbindelse i organisationen og kan slå forbindelser helt fra under <strong>Admin › Sikkerhed › Nessie MCP</strong>. Adgangsnøgler findes på den første fane under Sikkerhed."
