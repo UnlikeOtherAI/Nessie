@@ -61,6 +61,9 @@ const fixture = async (multipleTeams = false) => {
     },
     teamMember: { findUnique: async () => null },
     projectMember: { findUnique: async () => null },
+    // These teams hold session proofs, resolved through the instance custody fake below; a team
+    // holding a UOA agent grant is covered in mcp-agent-team-grant.test.ts.
+    uoaAssuranceCredential: { findUnique: async () => ({ kind: 'session' }) },
   } as unknown as PrismaClient
   const actor: AuthorizedActionContext = {
     actionContext: { requestId: 'mcp-admission', agentCredentialId: 'credential', uoaIdentity: identityFor(HOME) },
