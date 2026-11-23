@@ -14,6 +14,7 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { readDesktopPlatform } from './desktop'
+import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
   projectShortcuts?: boolean
@@ -55,9 +56,7 @@ export const isReactNativeWebView = (): boolean =>
 export const publishNativeLanguage = (language: string): void => {
   if (readDesktopPlatform() === 'macos') {
     // Older installed wrappers can still load this admin; their standard menu stays usable.
-    void import('@tauri-apps/api/core')
-      .then(({ invoke }) => invoke('desktop_set_menu_language', { language }))
-      .catch(() => undefined)
+    void invokeDesktop('desktop_set_menu_language', { language }).catch(() => undefined)
   }
   if (!isReactNativeWebView()) return
   ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(

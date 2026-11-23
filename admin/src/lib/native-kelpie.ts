@@ -1,6 +1,6 @@
-import { invoke } from '@tauri-apps/api/core'
 import { NativeKelpieCapabilitySchema, type KelpieHostSession, type NativeKelpieMessage } from '@nessie/schemas'
 import { isDesktopApp } from './desktop'
+import { invokeDesktop } from './desktop-invoke'
 import { isReactNativeWebView } from './native-shell'
 
 type KelpieWindow = Window & {
@@ -38,7 +38,7 @@ export const nativeKelpieSupportsLocalBrowser = (): boolean => {
 /** Acknowledgement means the native controller/window was actually presented. */
 export const sendNativeKelpie = async (message: NativeKelpieMessage): Promise<void> => {
   if (message.nonce !== nativeKelpieNonce()) throw new Error('Native browser unavailable')
-  if (isDesktopApp()) { await invoke('desktop_kelpie', { message }); return }
+  if (isDesktopApp()) { await invokeDesktop('desktop_kelpie', { message }); return }
   const target = (window as KelpieWindow).ReactNativeWebView
   if (!target) throw new Error('Native browser unavailable')
   await new Promise<void>((resolve, reject) => {
