@@ -77,7 +77,7 @@ const sendVerification = async (config: AgentMailConfig, address: string, id: st
 /** A duplicate may take the reader only to an existing team-wide channel in their current team. */
 export const existingTeamMailChannel = (db: Db, teamId: string, address: string) =>
   db.commsEndpoint.findFirst({ where: { teamId, provider: 'email', grantRequired: false, personalOwnerUserId: null,
-    address: { equals: address, mode: 'insensitive' } }, select: { id: true } })
+    address: { equals: address, mode: 'insensitive' } }, select: { id: true, status: true, gmailProviderAccountId: true } })
 
 export const reviewImapMailboxShare = async (db: Db, actor: AuthorizedActionContext, id: string) => {
   if (!await canShareMailboxInTeam(db, actor)) throw new MailboxShareError('SOURCE_UNAVAILABLE')

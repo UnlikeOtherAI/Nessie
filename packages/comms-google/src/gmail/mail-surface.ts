@@ -49,6 +49,8 @@ export type GmailMailConversation = {
     replyTo?: string | null
     subject: string
     receivedAt: string | null
+    /** When Google accepted the message (`internalDate`), the arrival a sync orders live mail by. */
+    arrivedAt: string | null
     body: string
     bodyFormat: 'text' | 'html'
     blockedRemoteContent: boolean
@@ -169,6 +171,7 @@ const toMessage = (
     inReplyTo: optionalHeader(normalizeMessageId(header(message.payload?.headers, 'In-Reply-To')) ?? ''),
     messageId: optionalHeader(normalizeMessageId(header(message.payload?.headers, 'Message-ID')) ?? ''),
     receivedAt: date(message.internalDate),
+    arrivedAt: date(message.internalDate),
     subject: bounded(header(message.payload?.headers, 'Subject') || '(no subject)', MAX_HEADER_CHARS),
     threadId: typeof message.threadId === 'string' ? message.threadId : fallbackThreadId,
     to: recipients(header(message.payload?.headers, 'To')),
