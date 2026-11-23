@@ -58,7 +58,8 @@ const tools = createPageTools({ document, roots: () => siteAgentHostRoots(docume
   onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); registrations += 1 } })
 Object.assign(window, { __newsletterSiteAgentFixture: {
   inspect: () => tools.inspect(), execute: (input: unknown) => tools.execute('page_tool_execute', input),
-  act: (name: string, args: Record<string, unknown>) => tools.execute(name as Parameters<typeof tools.execute>[0], args),
+  act: (name: string, args: Record<string, unknown>) =>
+    tools.execute(name as Parameters<typeof tools.execute>[0], args),
   document: () => content, persisted: () => persisted, writes: () => writes,
   registrations: () => registrations,
   conflict: () => { conflict = true },

@@ -115,7 +115,9 @@ test('open, choose, width, back and use drive the store state; unknown choices a
     'newsletter_designs_observation_expired')
   inventory = await fixture.observe()
   assert.equal(inventory.step, 'design')
-  const opened = inventory.design as unknown as { picturePlaces: string[]; fontPairs: Array<{ heading: string; body: string }> }
+  const opened = inventory.design as unknown as {
+    picturePlaces: string[]; fontPairs: Array<{ heading: string; body: string }>
+  }
   assert.deepEqual(opened.picturePlaces, newsletterDesignSlots(design))
   assert.ok(opened.picturePlaces.length > 0)
   assert.deepEqual(opened.fontPairs.map(({ heading, body }) => ({ heading, body })),

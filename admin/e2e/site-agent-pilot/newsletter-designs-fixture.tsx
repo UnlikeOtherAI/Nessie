@@ -72,7 +72,8 @@ const pastCampaigns = ['Spring news', 'Summer news'].map((name, index) => ({
 })) as unknown as NewsletterCampaignSummary[]
 Object.assign(window, { __newsletterDesignsFixture: {
   inspect: () => tools.inspect(), execute: (input: unknown) => tools.execute('page_tool_execute', input),
-  act: (name: string, args: Record<string, unknown>) => tools.execute(name as Parameters<typeof tools.execute>[0], args),
+  act: (name: string, args: Record<string, unknown>) =>
+    tools.execute(name as Parameters<typeof tools.execute>[0], args),
   choices: () => ({ ...choices }),
   writes: () => structuredClone(writes), used: () => structuredClone(used), settings: () => structuredClone(settings),
   show: (view: View) => show(view),

@@ -198,7 +198,8 @@ test('the agent reads what the canvas shows and a list change keeps each item\'s
   // A gallery's pictures are read by their handles though the canvas shows no words for them.
   const gallery = newNewsletterBlock('Gallery', placeholders)
   if (gallery.type !== 'Gallery') return
-  assert.deepEqual(shownSettings(gallery).pictures, gallery.props.pictures.map((_item, index) => ({ item: String(index + 1) })))
+  assert.deepEqual(shownSettings(gallery).pictures,
+    gallery.props.pictures.map((_item, index) => ({ item: String(index + 1) })))
 })
 
 test('a table header row has both its words or none, and the canvas takes the email\'s own phone rules', () => {

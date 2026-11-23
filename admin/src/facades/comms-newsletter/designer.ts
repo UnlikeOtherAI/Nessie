@@ -32,7 +32,7 @@ export type NewsletterDesignerChatOptions = {
   applyMeta: (patch: { previewText?: string; subject?: string }) => void
   /** The team's pictures the designer may place. */
   pictures: ReadonlyArray<{ id: string; name: string }>
-  /** The language the person reads the admin in: a design the designer uses is written in it unless they say otherwise. */
+  /** The language the person reads the admin in: a design the designer uses is written in it unless told otherwise. */
   language: UiLanguage
 }
 
