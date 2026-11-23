@@ -29,7 +29,7 @@ const catalog = (locale) => JSON.parse(readFileSync(
   resolve(ADMIN_ROOT, 'src', 'i18n', 'locales', locale, 'family-helpers.json'), 'utf8'))
 const en = catalog('en-GB')
 const cs = catalog('cs')
-const FAMILY_KEYS = ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip']
+const FAMILY_KEYS = ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas']
 
 const checks = []
 const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
@@ -54,7 +54,7 @@ try {
   }
   const listed = (await request('/api/recruits')).recruits.map((recruit) => recruit.key)
   assert.deepEqual(listed, FAMILY_KEYS, 'a family is offered the family helpers, and not the work recruit')
-  check('the family shelf lists the eight helpers and no work recruit')
+  check('the family shelf lists the nine helpers and no work recruit')
 
   const open = async ({ width, as = 'parent', language }) => {
     const context = await browser.newContext({

@@ -30,5 +30,9 @@ export const recruitAccessWords = (access: NessieRecruitAccess, t: TFunction<'re
       ask: t('access.emailRead.ask'), done: t('access.emailRead.done'),
       offer: t('access.emailRead.offer'), todo: t('access.emailRead.todo'),
     }
+    case 'email_subscribers': return {
+      ask: t('access.emailSubscribers.ask'), done: t('access.emailSubscribers.done'),
+      offer: t('access.emailSubscribers.offer'), todo: t('access.emailSubscribers.todo'),
+    }
   }
 }

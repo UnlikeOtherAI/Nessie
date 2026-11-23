@@ -14,4 +14,6 @@ export const agentMailboxKeys = {
     ['agent-email', 'conversations', agentId, filter, cursor ?? null] as const,
   draft: (approvalId: string | undefined) => ['agent-email', 'draft', approvalId] as const,
   mailbox: (agentId: string | undefined) => ['agent-email', 'mailbox', agentId] as const,
+  /** The reader's own switch for the agent's emails to the people who asked for them. */
+  subscription: (agentId: string | undefined) => ['agent-email', 'subscription', agentId] as const,
 }

@@ -1,3 +1,4 @@
+import { agentMessageDisplayText } from '../../i18n/agent-failure-notice'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 
 /**
@@ -18,6 +19,9 @@ export const plainLine = (content: string): string => {
     .trim()
 }
 
+/** A message as its conversation shows it, as one line: a server notice in words, never its key. */
+export const messageLine = (message: ThreadMessageRecord): string => plainLine(agentMessageDisplayText(message))
+
 export const chatLastLine = (input: {
   agents: readonly AgentRecord[]
   messages: readonly ThreadMessageRecord[]
@@ -25,7 +29,7 @@ export const chatLastLine = (input: {
 }): ChatLastLine => {
   const newest = [...input.messages].reverse().find((message) => message.role !== 'system' && !message.rootMessageId)
   if (!newest || newest.deletedAt || newest.restricted) return null
-  const text = plainLine(newest.content)
+  const text = messageLine(newest)
   if (!text && !newest.attachmentCount) return null
   const mine = !newest.agentId && (newest.userId ?? newest.author?.id) === input.meUserId
   const name = newest.agentId

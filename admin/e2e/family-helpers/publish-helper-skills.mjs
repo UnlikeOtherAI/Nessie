@@ -10,7 +10,7 @@ import { REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
 
 export const HELPER_SKILL_SLUGS = [
   'maths-tutor', 'languages-tutor', 'science-tutor', 'history-tutor', 'study-coach',
-  'meals-and-shopping', 'calendar-keeper', 'household-paperwork',
+  'meals-and-shopping', 'calendar-keeper', 'household-paperwork', 'family-holidays',
 ]
 
 export const publishHelperSkills = async () => {

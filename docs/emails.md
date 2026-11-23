@@ -321,7 +321,8 @@ team-member sender screen, Jev prompt-injection screening before indexing, the
 shared Inbox/Sent/Quarantine/Spam surface, extraction and chunk embeddings,
 entitled search and `email_search`, durable Jev admission and seven-day
 retention. Provider outages retry automatically. New mailboxes use `approval`. Every agent-authored email requires an
-exact human approval, including mailboxes retaining older `auto_reply` or `auto`
+exact human approval (except an email to team members who switched the agent's
+emails on, under [agent email subscribers](standards/agent-email-subscribers.md)), including mailboxes retaining older `auto_reply` or `auto`
 values. Jev admission authorizes useful draft preparation, never sending. Queueing
 and SES independently refuse agent sends without their consumed frozen approval.
 A genuine direct-human Send retains its existing path without a second approval.

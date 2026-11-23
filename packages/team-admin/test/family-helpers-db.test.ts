@@ -26,7 +26,7 @@ import { agentStoreTestDeps, dbTest, withPublisher, type PublisherSeed } from '.
  * its setup list is the access its job needs, which the hire never grants.
  */
 
-const FAMILY_KEYS = ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip']
+const FAMILY_KEYS = ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas']
 const EXPLICIT = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresExplicitGrant).map((tool) => tool.id))
 
 const refused = (code: string) => (error: unknown) => error instanceof NessieRecruitError && error.code === code

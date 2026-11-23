@@ -109,6 +109,12 @@
       "todo": "Let it read the email of the person who asks",
       "done": "Reads the email of the person who asks",
       "ask": "Ask a team owner or admin to let it read email"
+    },
+    "emailSubscribers": {
+      "offer": "Email the people in the team who switch its emails on",
+      "todo": "Let it email the people who switch its emails on",
+      "done": "Emails the people who switched its emails on",
+      "ask": "Ask a team owner or admin to let it send emails"
     }
   }
 }

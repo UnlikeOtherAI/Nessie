@@ -7,7 +7,7 @@ export const familyAsset = (path: string): string => `${basePath().replace(/\/?$
 
 /** The family helpers that have a portrait in `public/family/helpers/`. */
 export const FAMILY_HELPERS = [
-  'nessie', 'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip',
+  'nessie', 'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip', 'atlas',
 ] as const
 
 export type FamilyHelperName = (typeof FAMILY_HELPERS)[number]
