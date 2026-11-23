@@ -26,6 +26,40 @@ import { connect } from './newsletter-mcp-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
+/** One block of each kind, in the designer's form, with the settings each kind needs. */
+const EVERY_KIND = [
+  { type: 'Logo' },
+  { type: 'Heading', text: 'Every kind' },
+  { type: 'Text', text: 'Each **kind** once.' },
+  { type: 'Picture', stockId: 'food/hero-1', alt: 'A table' },
+  { type: 'Button', label: 'Open' },
+  { type: 'Social', links: [{ network: 'instagram', url: 'https://instagram.com/acme' }] },
+  { type: 'Divider' },
+  { type: 'Spacer' },
+  { type: 'Hero', stockId: 'food/hero-2', alt: 'A room', heading: 'Over a picture' },
+  { type: 'Quote', text: 'It came early.', name: 'Name Surname' },
+  { type: 'Person', name: 'Name Surname', role: 'Head of something' },
+  { type: 'Stat', value: '12k', label: 'orders sent' },
+  { type: 'Badge', text: 'New' },
+  { type: 'Menu', links: [{ label: 'Shop' }, { label: 'About' }] },
+  { type: 'Steps', items: [{ title: 'A step', text: 'What happens' }] },
+  { type: 'Table', rows: [{ label: 'Cut and finish', value: '45' }] },
+  { type: 'Coupon', code: 'WELCOME10', title: 'Ten per cent off' },
+  { type: 'Rating', stars: 4, text: '4.8 out of 5' },
+  { type: 'Event', month: 'May', day: '24', title: 'Open evening' },
+  { type: 'Gallery', pictures: [{ stockId: 'food/item-1', alt: 'A dish' }, { stockId: 'food/item-2', alt: 'A cup' }] },
+  { type: 'Video', stockId: 'food/hero-1', alt: 'A kitchen', caption: 'How it is made' },
+  { type: 'Feature', icon: '✓', title: 'Free delivery', text: 'On every order over 40.' },
+  { type: 'Progress', label: 'Raised so far', value: 64 },
+  { type: 'Faq', items: [{ question: 'How long?', answer: 'Two days.' }] },
+  { type: 'Price', amount: '29' },
+  { type: 'Pricing', plans: [{ name: 'Starter', price: '9', features: 'One thing', buttonLabel: 'Choose' }] },
+  { type: 'Product', stockId: 'food/item-3', alt: 'A thing', name: 'A thing', price: '49' },
+  { type: 'Products', items: [{ stockId: 'food/item-4', alt: 'A thing', name: 'A thing', price: '18' }] },
+  { type: 'Section', blocks: [{ type: 'Columns', left: [{ type: 'Card', blocks: [{ type: 'Heading', text: 'In a card' }] }],
+    right: [{ type: 'Text', text: 'Beside it.' }] }] },
+]
+
 test('the newsletter tools declare blocks once, in words, and stay small', () => {
   for (const tool of clientsNewsletterTools()) {
     const schema = JSON.stringify(toJsonSchemaCompat(z.object(tool.inputSchema), { strictUnions: true, pipeStrategy: 'input' }))
@@ -97,9 +131,10 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
   assert.equal((await acrossTeam('design_use', { campaignId: created.id, baseRevision: used.contentRevision,
     designId: 'plain-note' })).code, 'NEWSLETTER_CAMPAIGN_NOT_FOUND')
 
-  // Every one of the thirty-one kinds, written in the designer's form (each setting left to its default) and
-  // saved as a template as it was stored.
-  const authored = NEWSLETTER_BLOCK_TYPES.map((type) => ({ type }))
+  // Every one of the thirty-one kinds, written in the designer's form and saved as a template as it was stored.
+  const authored = EVERY_KIND
+  assert.deepEqual([...new Set(JSON.stringify(EVERY_KIND).match(/"type":"[A-Za-z]+"/g))].map((entry) => entry.slice(8, -1))
+    .sort(), [...NEWSLETTER_BLOCK_TYPES].sort(), 'the fixture names every kind')
   const written = await call('content_set', { campaignId: created.id, baseRevision: used.contentRevision, blocks: authored })
   assert.equal(written.contentRevision, used.contentRevision + 1, JSON.stringify(written).slice(0, 400))
   const document = (await f.get(`${ROOT}/campaigns/${created.id}`)).json().data.content as NewsletterEmailDocument

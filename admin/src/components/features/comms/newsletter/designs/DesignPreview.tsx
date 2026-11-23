@@ -87,7 +87,7 @@ export const DesignPreview = ({
                 : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
             ].join(' ')} key={`${pair.heading}/${pair.body}`} onClick={() => onChoice({ ...choice, fonts: index })}
             role="radio" type="button">
-              <span className="text-lg leading-none text-[color:var(--tx)]"
+              <span aria-hidden="true" className="text-lg leading-none text-[color:var(--tx)]"
                 style={{ fontFamily: hostedFontHref(pair.heading) ? `"${pair.heading}"` : undefined }}>Aa</span>
               <span className="text-xs text-[color:var(--tx2)]">
                 {pair.heading === pair.body ? pair.heading : `${pair.heading} · ${pair.body}`}

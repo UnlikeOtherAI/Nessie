@@ -3,10 +3,12 @@ import test from 'node:test'
 
 import { loadNewsletterDesign } from '@nessie/newsletter-designs'
 import {
+  NEWSLETTER_BLOCK_TYPES,
   NEWSLETTER_DEFAULT_STYLE,
   NEWSLETTER_EMPTY_BRAND,
   NewsletterDesignerOperationSchema,
   applyNewsletterDesignerOperation,
+  runNewsletterDesignerCall,
   type NewsletterDesignerState,
 } from '@nessie/schemas'
 
@@ -71,4 +73,15 @@ test('a design, a scheme or pictures that are not there are refused with why', a
     const refused = await runNewsletterDesignerDesignCall('email_use_design', args, state(), NEWSLETTER_EMPTY_BRAND)
     assert.ok(refused && !refused.ok && refused.reason.includes(says), JSON.stringify(refused))
   }
+})
+
+// A fault of the contract, reported rather than redesigned here: the block reference says "Any setting may be left
+// out and takes its default", but a bare Social, Menu, Steps, Table, Gallery, Faq, Pricing or Products block — and
+// some others — is refused for a missing setting. Either the reference or the defaults should change.
+test('every kind can be written with every setting left out, as the block reference says', {
+  todo: 'the contract owner decides whether the reference or the defaults change',
+}, () => {
+  const made = runNewsletterDesignerCall('email_set', { blocks: NEWSLETTER_BLOCK_TYPES.map((type) => ({ type })) },
+    state(), { pictureIds: new Set() })
+  assert.ok(made.ok, made.ok ? '' : made.reason)
 })
