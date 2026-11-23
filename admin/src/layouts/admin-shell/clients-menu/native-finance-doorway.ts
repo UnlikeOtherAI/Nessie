@@ -1,4 +1,4 @@
-import type { SidebarMenuModel } from '../../shared/sidebar-menu/model'
+import type { SidebarMenuModel } from '../../../components/shared/sidebar-menu/model'
 
 /** Installed phone wrappers have fixed tabs; Clients owns their Finance doorway. */
 export const withNativeFinanceDoorway = (

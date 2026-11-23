@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Popover } from '../../overlays/Popover'
 import { Input } from '../../shared/FormControls'
-import { LifecycleStageMark, type StageAppearance } from './LifecycleStageMark'
+import { LifecycleStageMark, type StageAppearance } from '../../shared/LifecycleStageMark'
 
 /**
  * One stage, one row: its mark (which opens the icon choices), its name

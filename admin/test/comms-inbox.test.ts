@@ -8,7 +8,7 @@ import {
   commsInboxListFilters,
   commsInboxPath,
   readInboxState,
-} from '../src/components/features/comms/inbox-criteria.js'
+} from '../src/facades/comms/inbox-criteria.js'
 import { formatWaitShort } from '../src/components/features/comms/inbox-format.js'
 import {
   COMMS_INBOX_SORT_KEY,

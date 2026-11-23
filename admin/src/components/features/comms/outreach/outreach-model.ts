@@ -14,33 +14,16 @@ import { formatCount, formatHour, formatMoment } from '../newsletter/newsletter-
 /**
  * What the Outreach pages work out from the contract's own types
  * (`@nessie/schemas` `outreach.ts`), kept pure so the pages, the fixture and
- * the tests read the same answer. Nothing here is fetched.
+ * the tests read the same answer. Nothing here is fetched. Outreach's
+ * addresses are in `facades/comms/outreach-paths.ts`, where the Clients menu
+ * reads them too.
  */
-
-export const OUTREACH_HOME_PATH = '/comms/outreach'
 
 /**
  * A field as a person types it, for sentences that show one. It travels as a
  * value because a catalogue's own `{{…}}` is i18next's placeholder.
  */
 export const FIELD_EXAMPLE = { field: '{{first_name}}' } as const
-
-/**
- * The home's tabs, one `tab` param, and the Outreach section's rows in the
- * Clients menu: the batches, and the team's message templates.
- */
-export const OUTREACH_HOME_TABS = ['batches', 'templates'] as const
-export type OutreachHomeTab = (typeof OUTREACH_HOME_TABS)[number]
-
-export const outreachHomePath = (tab: OutreachHomeTab): string =>
-  tab === 'batches' ? OUTREACH_HOME_PATH : `${OUTREACH_HOME_PATH}?tab=${tab}`
-
-/** One batch's page: its setup until it is sent, its delivery after. */
-export const outreachBatchPath = (id: string): string => `${OUTREACH_HOME_PATH}/batches/${encodeURIComponent(id)}`
-
-/** A list's "Message this list…" door: New batch, with that list chosen. */
-export const outreachNewBatchForListPath = (listId: string): string =>
-  `${OUTREACH_HOME_PATH}?new=1&list=${encodeURIComponent(listId)}`
 
 export const STATUS_TONE: Record<OutreachBatchStatus, PillTone> = {
   approved: 'info', cancelled: 'muted', draft: 'muted', paused: 'warning', proposed: 'accent', rejected: 'muted',

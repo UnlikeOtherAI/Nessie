@@ -1,4 +1,4 @@
-import type { OutboxItem, OutboxMessage } from './outbox-model'
+import type { OutboxItem, OutboxMessage } from '../../../../facades/comms/outbox-model'
 
 type Save = (input: {
   id: string; expectedRevision: number; editSession: string; idempotencyKey: string; message: OutboxMessage

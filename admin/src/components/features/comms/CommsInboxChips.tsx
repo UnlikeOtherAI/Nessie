@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint, CommsOverviewTeamMember } from '@nessie/schemas'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import { FilterChipList } from './FilterChipList'
-import { COMMS_INBOX_ALL_STATES, type CommsInboxCriteria, type CommsInboxCriterion } from './inbox-criteria'
+import { COMMS_INBOX_ALL_STATES, type CommsInboxCriteria, type CommsInboxCriterion } from '../../../facades/comms/inbox-criteria'
 
 type ChipSources = {
   /** The filtered contact's name, read off the rows it narrowed the queue to. */

@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 
 import { Row, RowList } from '../../../shared/RowList'
 import { Section } from '../../../shared/PageBody'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { channelKey, contactPath } from './contact-presentation'
 

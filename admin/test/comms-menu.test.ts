@@ -15,7 +15,7 @@ import { customerCommsKeys } from '../src/facades/comms/keys.js'
 import { connectedMailKeys } from '../src/facades/mail/keys.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { CommsSidebarNav } from '../src/layouts/admin-shell/CommsSidebarNav.js'
-import { commsInboxPath } from '../src/components/features/comms/inbox-criteria.js'
+import { commsInboxPath } from '../src/facades/comms/inbox-criteria.js'
 import {
   commsContactsPath,
   commsContactsView,

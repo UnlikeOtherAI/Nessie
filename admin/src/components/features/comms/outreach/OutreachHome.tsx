@@ -16,7 +16,8 @@ import { BatchesTable } from './BatchesTable'
 import { NewBatchDialog } from './NewBatchDialog'
 import { OutreachHelpRail } from './OutreachHelpRail'
 import { OutreachTemplatesTab } from '../outreach-templates/OutreachTemplatesTab'
-import { OUTREACH_HOME_TABS, sendableEndpoints, type OutreachHomeTab } from './outreach-model'
+import { OUTREACH_HOME_TABS, type OutreachHomeTab } from '../../../../facades/comms/outreach-paths'
+import { sendableEndpoints } from './outreach-model'
 
 /** A list's "Message this list…" arrives as `?new=1&list=<id>`, once. */
 const NEW_INTENT = ['new', 'list'] as const

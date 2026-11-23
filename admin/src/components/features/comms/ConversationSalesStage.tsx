@@ -2,8 +2,8 @@ import type { CommsConversationDetail } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConversationSalesStage } from '../../../facades/comms/outbox'
-import { LifecycleStageMark } from './LifecycleStageMark'
-import { salesStageText } from './sales-stage-text'
+import { LifecycleStageMark } from '../../shared/LifecycleStageMark'
+import { salesStageText } from '../../../facades/comms/sales-stage-text'
 
 type Stream = CommsConversationDetail['conversation']['streams'][number]
 

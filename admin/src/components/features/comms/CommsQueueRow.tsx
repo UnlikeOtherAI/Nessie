@@ -9,11 +9,11 @@ import type { CommsConversation } from '../../../facades/comms/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { CommsDeliveryTicks } from './CommsDeliveryTicks'
-import { CommsProviderMark } from './CommsProviderMark'
+import { CommsProviderMark } from '../../shared/CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort, fullDateLabel, queueDateLabel, unreadBadgeLabel } from './inbox-format'
 import { latestMessagePreview } from './latest-preview'
-import { customerName } from './provider-names'
+import { customerName } from '../../../facades/comms/provider-names'
 import { queueRowOwner } from './queue-row-owner'
 
 /**
