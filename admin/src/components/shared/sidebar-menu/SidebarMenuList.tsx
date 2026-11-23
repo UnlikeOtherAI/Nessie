@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useState, type ReactNode } from 'react'
 
-import { lazyDoorway } from '../../../hooks/lazy-doorway'
+import { lazyDoorway, preloadWhenIdle } from '../../../hooks/lazy-doorway'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -19,6 +19,12 @@ import { SidebarMenuRowShell } from './SidebarMenuRow'
 // list does (docs/standards/admin/first-load.md).
 const SidebarMenuReorderList = lazyDoorway(() =>
   import('./SidebarMenuReorder').then((module) => module.SidebarMenuReorderList))
+
+/**
+ * A movable list is drawn without a press, when its menu is. Asking for the
+ * drag library once a menu is up has it there before a person reaches one.
+ */
+export const preloadSidebarMenuReorder = (): void => preloadWhenIdle(SidebarMenuReorderList)
 
 const domId = (menuId: string, id: string): string =>
   `sidebar-menu-${menuId}-${id.replace(/[^a-zA-Z0-9_-]/gu, '-')}`
