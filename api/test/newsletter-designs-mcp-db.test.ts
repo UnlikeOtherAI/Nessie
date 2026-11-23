@@ -4,11 +4,8 @@ import test from 'node:test'
 import { loadNewsletterDesign } from '@nessie/newsletter-designs'
 import {
   NEWSLETTER_BLOCK_TYPES,
-  NEWSLETTER_DESIGN_SOCIAL,
   NEWSLETTER_DESIGNER_BLOCK_REFERENCE,
-  instantiateNewsletterDesign,
   newsletterBlocks,
-  newsletterStockId,
   type NewsletterEmailDocument,
 } from '@nessie/schemas'
 import { toJsonSchemaCompat } from '@modelcontextprotocol/sdk/server/zod-json-schema-compat.js'
@@ -100,18 +97,14 @@ dbTest('paired tools list and read designs, start an email from one, keep the br
   assert.equal((await acrossTeam('design_use', { campaignId: created.id, baseRevision: used.contentRevision,
     designId: 'plain-note' })).code, 'NEWSLETTER_CAMPAIGN_NOT_FOUND')
 
-  // Every one of the thirty-one kinds, written in the designer's form and saved as a template as stored.
-  const full = await loadNewsletterDesign('full-edition')
-  assert.ok(full)
-  const palette = full.palettes[0]!
-  const authored = full.build({ c: palette, social: NEWSLETTER_DESIGN_SOCIAL, w: full.copy['en-GB'],
-    picture: (slot) => ({ pictureId: null, stockId: newsletterStockId('food', slot) }) })
+  // Every one of the thirty-one kinds, written in the designer's form (each setting left to its default) and
+  // saved as a template as it was stored.
+  const authored = NEWSLETTER_BLOCK_TYPES.map((type) => ({ type }))
   const written = await call('content_set', { campaignId: created.id, baseRevision: used.contentRevision, blocks: authored })
   assert.equal(written.contentRevision, used.contentRevision + 1, JSON.stringify(written).slice(0, 400))
-  const everything = (await f.get(`${ROOT}/campaigns/${created.id}`)).json().data.content as NewsletterEmailDocument
-  assert.deepEqual([...new Set(newsletterBlocks(everything).map((block) => block.type))].sort(),
+  const document = (await f.get(`${ROOT}/campaigns/${created.id}`)).json().data.content as NewsletterEmailDocument
+  assert.deepEqual([...new Set(newsletterBlocks(document).map((block) => block.type))].sort(),
     [...NEWSLETTER_BLOCK_TYPES].sort())
-  const document = instantiateNewsletterDesign(full, { industry: 'food', language: 'en-GB' }).document
   const template = await call('template_save', { name: 'Every block', content: document })
   assert.ok(template.id, JSON.stringify(template).slice(0, 400))
   const saved = (await call('templates_list')).templates.find((entry: { id: string }) => entry.id === template.id)
