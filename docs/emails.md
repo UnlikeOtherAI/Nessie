@@ -1,68 +1,83 @@
 # Agent email
 
-Product contract agreed on 2026-10-13. The final section records the implementation,
-verification requirements and external rollout dependencies separately.
-The transport and disclosure rules in [the email standard](standards/agent-email.md)
+Product contract agreed on 2026-10-13 and revised on 2026-11-23: every agent
+has an id-based address, receiving is team-only by default, and Jev screens all
+received mail before anything reads it. The final section records the
+implementation, verification requirements and external rollout dependencies
+separately. The transport and disclosure rules in [the email standard](standards/agent-email.md)
 still apply. Deployment instructions live in [agent-email.md](agent-email.md).
 
-## Who can have an address
+## Who has an address
 
-Every persistent agent a person can use in Nessie can have email: team agents,
-person-owned agents, private agents, built-in specialists and Personal Assistants.
-An externally backed agent can have an inbox too; receiving mail must use its
-supported execution path and must never silently substitute a different model.
-Temporary workers created for one delegated task use their parent’s authorised
-mail work; they do not acquire independent, lasting public addresses.
+Every persistent agent a person can use in Nessie has an email address: team
+agents, person-owned agents, private agents, built-in specialists and Personal
+Assistants. An externally backed agent has one once its external account is
+connected in the team; receiving mail must use its supported execution path and
+must never silently substitute a different model. Temporary workers created for
+one delegated task use their parent’s authorised mail work; they do not acquire
+independent, lasting public addresses.
 
-Email is opt-in. An agent’s **Access** tab has two separate switches, each
-saved when it is pressed:
+The address is allocated the first time somebody entitled to the agent opens it
+(its Access tab, its details or its inbox). An address is a routing record, not
+a grant: a new address receives nothing. An agent’s **Access** tab holds its
+email settings, each saved when it is changed:
 
 | Control | Meaning | Initial value |
 | --- | --- | --- |
-| **Email address** | Allocate its address and enable incoming mail. Show the address and an **Open inbox** link here. | Off |
-| **Can write emails for you to send** | Permit the agent to prepare email when its instructions authorise doing so; help: “You press Send on each one.” | Off |
+| **Receive email** | Mail from the team and the allowed senders reaches the agent. | Off |
+| **Can write emails for you to send** | Permit the agent to prepare email; help: “You press Send on each one.” Requires receiving. | Off |
+| **When an email arrives** | What the agent does with its mail, in the manager’s own words. | Empty |
+| **Allowed senders** | Exact addresses, or `@domain` for a domain and its subdomains, besides the team. | Empty |
+| **Blocked senders** | Addresses or domains whose mail goes straight to Spam. | Empty |
 
-Before the address exists, one field shows it as `[research]@design.acme.nessie.works`:
-the proposed name is editable and the same address check that proposes it says
-**Available** or **Taken** as the person types (a taken name comes back numbered).
-A Personal Assistant's address follows its person's name and is shown, not typed.
-The sending switch requires email to be enabled. Neither switch is an
-instruction to reply. Turning sending off revokes queued, unsubmitted sends too.
-Turning email off stops new delivery and sending, preserves readable history and
-reserves the address. Turning it on again resumes the same mailbox. Deleting an
-agent retires its address permanently; a new agent cannot inherit its old mail.
+The section shows the address, the name it sends as and an **Open inbox** link.
+Neither switch is an instruction to reply. Turning sending off revokes queued,
+unsubmitted sends too. Turning receiving off stops new delivery and sending,
+preserves readable history and keeps the address. Turning it on again resumes
+the same mailbox. Deleting an agent retires its address permanently; a new
+agent cannot inherit its old mail.
 
-The home is the existing agent mailbox page. Its doorways are the agent’s Access
-tab and its email/address link in the agent’s details. Built-in agents use these
-same components. Use the existing Mail list and conversation components, the
-navigation framework and shared controls; do not build a second mail client.
+The home is the agent mailbox page. Its doorways are the agent’s Access tab and
+its email/address link in the agent’s details. Built-in agents use these same
+components. The page reuses the shared Mail list and conversation components
+that Clients mail uses, the navigation framework and shared controls; it is not
+a second mail client. People read every message and whole threads there but
+never write from it: they ask the agent, and every email the agent writes
+waits for a person’s **Send**.
 
 ## Address format and identity
 
-The confirmed base domain is **nessie.works**.
+An address is the mailbox’s own id under the agent subdomain of the
+deployment’s mail domain: `{mailboxId}@agent.nessie.works`. The root domain’s
+MX stays with people’s own mailboxes. The id never changes and is never reused,
+so renaming an agent, its team or its organisation cannot re-point an address,
+and no label is allocated, checked for collisions or read from UnlikeOtherAI
+first. SMTP addresses are stored and compared in lowercase.
 
-| Agent | Address example | Sender display name example |
-| --- | --- | --- |
-| Ordinary agent named Research | `research@design.acme.nessie.works` | `Research` |
-| Private agent named Scout | `scout@design.acme.nessie.works` | `Scout` |
-| Built-in team specialist | `agent-designer@design.acme.nessie.works` | `Agent Designer` |
-| Jane Smith’s Personal Assistant | `jane.smith.pa@design.acme.nessie.works` | `Jane Smith.PA` |
-| A second Jane Smith in Acme | `jane.smith.2.pa@design.acme.nessie.works` | `Jane Smith.PA (2)` |
+The From name recipients see is `{agent name} - {team name}`, or the
+organisation’s name when the team has none:
 
-The shape is always `local-part@team.org.nessie.works`, including an organisation
-with only one team. An address must identify a team independently of who opens
-it. A PA identifies the person it represents and visibly includes `.PA`; it
-does not impersonate that person’s human mailbox. SMTP addresses are stored and
-compared in lowercase; display names preserve the person’s spelling.
+| Agent | Sender display name example |
+| --- | --- |
+| Ordinary agent named Research in the Design team | `Research - Design` |
+| Built-in team specialist | `Agent Designer - Design` |
+| Jane Smith’s Personal Assistant | `Jane Smith.PA - Design` |
 
-UOA remains the sole authority for people, profiles, organisations, teams and
-their slugs. Read names and labels through UOA’s existing APIs. Do not copy
-profiles, invent local password accounts, or add local organisation/team slugs.
-Persist only stable UOA references and product-owned mailbox assignments,
-reserved addresses and collision numbers. An allocated email address is a mail
-routing record, never an alternative human identity or organisation directory.
+A PA identifies the person it represents and visibly includes `.PA`; it does not
+impersonate that person’s human mailbox. Both names are read at send time:
+UnlikeOtherAI owns people, profiles, organisations, teams and their names, and
+Nessie stores none of them for mail. When UnlikeOtherAI cannot return the
+team's name at send time, the reviewed email goes out under the agent's own
+name; a Personal Assistant's person name is required, as before. An allocated email address is a mail routing record, never an alternative
+human identity or organisation directory.
 
-### Names and collisions
+The PA mailbox key is the person, team and PA identity, not the singleton agent
+row alone. Shared built-ins also have one mailbox per selected team, not one
+mailbox spanning their organisation-wide blueprint row. Any provider integration
+whose execution belongs to one person must retain that principal in its mailbox
+and execution binding.
+
+### Names
 
 Ordinary persistent agent names are unique within the selected team, not across
 the whole deployment or every team in the organisation. Compare names without
@@ -73,47 +88,12 @@ Do not reveal the owner or name of an inaccessible private agent in a collision
 error. Existing duplicate names require explicit remediation. On 2026-10-13 the
 owner approved keeping each oldest row and adding `(2)` to the newer duplicate,
 increasing the suffix only when already reserved. The migration records every
-old/new name in `agent_name_remediations`; it does not reuse a retired address.
-
-An agent’s address local part is generated from its name, with a reviewable
-preview before enablement. Normalize accents and separators for interoperable
-ASCII addresses; retain the original display name. Distinct names can normalize
-to the same local part, so address uniqueness is checked separately. Offer a
-stable numbered suffix in that case. Names that cannot produce a usable ASCII
-local part need a user-chosen address label. Reject invalid labels, overlong
-addresses and reserved infrastructure addresses in the authoritative writer.
-
-Personal Assistants are the deliberate naming exception: the underlying PA
-blueprint is shared, but each person’s mailbox is separate. Allocate the PA
-base label and collision number **within the organisation**, using the stable
-person reference, so the same person keeps `jane.smith.2.pa` across its teams.
-The first assignment has no number; subsequent collisions use `.2`, `.3`, etc.
-before `.pa`. Allocate and reserve in one database transaction. Existing
-assignments and retired addresses participate in collision detection. Never
-renumber an existing person when someone leaves or joins, and never reuse a
-departed person’s number for someone else. Two organisations may independently
-have `jane.smith.pa`; their domains keep them separate.
-
-The PA mailbox key is the person, team and PA identity, not the singleton agent
-row alone. Shared built-ins also need one mailbox per selected team, not one
-mailbox spanning their organisation-wide blueprint row. Any provider integration
-whose execution belongs to one person must retain that principal in its mailbox
-and execution binding.
+old/new name in `agent_name_remediations`.
 
 ### Renames, moves and departures
 
-A name change does not silently break an address. The allocated address remains
-reserved for the same stable identity; displaying a new profile name is a UOA
-read. A deliberate address change may add a new canonical address with an alias
-to the same mailbox, but it cannot reassign the old address to another person.
-
-Team/organisation labels are also UOA-owned and may change. Incoming addresses
-must remain bound to stable tenant ids, never be reinterpreted as whichever team
-later claims a label. Maintain product-owned address reservations; reconcile a
-new canonical domain with UOA before exposing it. Never rebuild routing ownership
-from sender headers or mutable names. A transfer to another team is a separate
-mailbox/address decision, not a move of historical mail into a new audience.
-
+A name change never touches an address. A transfer to another team is a
+separate mailbox decision, not a move of historical mail into a new audience.
 Revocation of membership or ownership must remove access and stop unauthorised
 work immediately. A PA’s mail remains private to its person; organisation admin
 standing does not grant another person’s PA inbox.
@@ -126,67 +106,104 @@ including to organisation owners/admins. A private agent’s owner-only rule als
 protects its inbox. Seeing a shared PA blueprint never grants access to any
 other person’s PA mail.
 
-Mailbox lifecycle and sending permissions use the agent’s existing edit authority.
-A PA owner manages their own PA mailbox; shared built-in team addresses are
-managed by organisation owners/admins. Inbox actions such as marking Spam or
-restoring mail require that mailbox’s management authority. A read grant is not
-an implicit permission to change its trusted senders or sending behaviour.
+Mailbox lifecycle, sending permissions, instructions and both sender lists use
+the agent’s existing edit authority. A PA owner manages their own PA mailbox;
+shared built-in team addresses are managed by organisation owners/admins. Inbox
+actions — Mark as Spam, Block sender, Restore to Inbox and Release to Inbox —
+require that mailbox’s management authority. A read grant is not an implicit
+permission to see or change its sender lists or sending behaviour.
 
 The same live gate protects list, detail, counts, snippets, search, attachments,
 operations threads, run reports and realtime events. Do not make a mailbox’s
-backing channel public merely to make the inbox reachable. Agent tools stamp
-the consumed conversation’s disclosure scope; search is also a content read.
+backing channel public merely to make the inbox reachable; a shared agent’s
+operations room starts without members and the person who turns receiving or
+sending on joins it. Agent tools stamp the consumed conversation’s disclosure
+scope; search is also a content read.
 
-## When an agent replies
+## When an agent acts on mail
 
-Sending requires all of the following:
+Waking the agent for a received message requires all of the following:
 
-1. Email enabled and **Can write emails for you to send** enabled for the exact mailbox.
-2. A current instruction from an authorised person, either a direct request or
-   the agent’s saved operating instructions.
-3. For an incoming message, a positive Jev decision against those instructions.
-4. A person reviews the exact frozen recipients, subject, body and attachments,
-   then chooses **Send**. **Cancel** ends the waiting action without another LLM run.
-5. The existing recipient, disclosure, suppression and rate gates.
+1. **Receive email** on for the exact mailbox, and the message admitted by the
+   sender and Jev screens below. A delivery report never wakes an agent.
+2. A current instruction from an authorised person: the mailbox’s **When an
+   email arrives** text, the agent’s saved operating instructions, or both. With
+   neither, the message stays readable and searchable and no Jev call is spent.
+3. A positive Jev decision that those instructions call for the agent to act on
+   this message — to answer it, or to do the work the instructions describe for
+   mail like it (“open a ticket for each Sentry alert”). Automated mail, such as
+   alerts from an allowed sender, can be acted on.
+
+Sending additionally requires **Can write emails for you to send**, a person’s
+review of the exact frozen recipients, subject, body and attachments followed by
+**Send** (**Cancel** ends the waiting action without another LLM run), and the
+existing recipient, disclosure, suppression and rate gates. The people an
+approved email went to are added to the mailbox’s allowed senders so they can
+answer; a blocked sender stays blocked.
 
 Instructions can say “reply to enquiries”, “reply only if you have something
-valuable to contribute”, or “reply only when someone specifically asks you”.
-These are natural-language instructions, not three hard-coded modes. Jev judges
-the meaning, including non-English messages, slang and misspellings. Never use
-keyword lists, question-mark checks or regexes to infer whether a reply is wanted.
+valuable to contribute”, “reply only when someone specifically asks you” or
+“file Sentry alerts on the Bugs board”. These are natural-language instructions,
+not hard-coded modes. Jev judges the meaning, including non-English messages,
+slang and misspellings. Never use keyword lists, question-mark checks or regexes
+to infer whether action is wanted.
 
-An incoming sender is untrusted. Their message can satisfy the conditions of a
-rule the owner wrote, but cannot enable sending, rewrite the rule or grant access
-to private material. A sender’s `From` address is not a Nessie user credential.
+An incoming sender is untrusted, a team member included. Their message can
+satisfy the conditions of a rule the owner wrote, but cannot enable sending,
+rewrite the rule, add an allowed sender or grant access to private material. A
+sender’s `From` address is not a Nessie user credential.
 
 Jev runs **before the main agent LLM**. It receives the new message, bounded
-relevant thread context, applicable agent instructions and the exact current
+relevant thread context, the authorized instructions and the exact current
 mailbox capabilities. Its structured result records whether to wake the agent,
-the instruction it applied and a reason. A no-reply decision keeps the email
+the instruction it applied and a reason. A no-action decision keeps the email
 readable and searchable and creates no main-agent run. A failed Jev call stays
-pending for bounded durable retry; it must not silently become permission to reply.
+pending for bounded durable retry; it must not silently become permission to act.
+The woken run reads the mailbox’s instructions beside the conversation.
 
-The main agent is woken at most once per admitted receipt decision. Sending
-rechecks current permissions immediately before submission, so a revoked grant
-cannot be bypassed by a queued draft. Jev approval is not disclosure approval:
-using information beyond the correspondent’s permitted context still goes
-through the existing send gate. Retries retain the existing send idempotency key;
-an uncertain provider outcome remains `delivery_unknown`, never an automatic resend.
+The main agent is woken at most once per admitted receipt decision. An edit to
+either instruction, turning receiving off or renewing consent revokes an
+admitted wake that has not started. Sending rechecks current permissions
+immediately before submission, so a revoked grant cannot be bypassed by a
+queued draft. Jev approval is not disclosure approval: using information beyond
+the correspondent’s permitted context still goes through the existing send
+gate. Retries retain the existing send idempotency key; an uncertain provider
+outcome remains `delivery_unknown`, never an automatic resend.
 
-## Receiving, extracting and searching
+## Receiving, screening, extracting and searching
 
 Use the existing SES → raw MIME storage → verified notification → worker pipeline.
 Route from the SES receipt envelope, including Bcc recipients, never MIME To/Cc.
-Claim each receipt/mailbox delivery once. Preserve the original message and safe
-rendering while deriving a separate searchable text projection.
+Mail to a mailbox that is not receiving is dropped like mail to an unknown
+address, with no bounce. Claim each receipt/mailbox delivery once. Message
+bodies live in the database; attachments are files in the deployment’s object
+storage through `FileService`. Preserve the original message and safe rendering
+while deriving a separate searchable text projection.
 
 The order is:
 
 1. Verify delivery and tenant routing; parse MIME with bounded resources.
-2. Apply spam, malware, authentication, loop and trusted-sender checks.
-3. Put spam in **Spam**; stop before embeddings, Jev or the main agent.
-4. For admitted mail, extract the actual new message text and queue embeddings.
-5. Independently evaluate response eligibility through Jev when sending is enabled.
+2. At receipt, with no provider call: SES malware, authentication and spam
+   verdicts; the mailbox’s **Blocked senders**; and the receiving rate limits
+   (20 messages per sender per hour, 300 per mailbox per hour). Anything refused
+   goes to **Spam**. Past 1,000 per mailbox per hour a flood is not stored at
+   all. Everything else waits in a `screening` state that no list, search,
+   tool or run reads.
+3. **Sender screen.** The From address must be DMARC-proven and either a current
+   member of the mailbox’s team or on its **Allowed senders**. Team membership
+   is read live from UnlikeOtherAI as the person who turned receiving on (an
+   unbound install asks its own membership); no team roster or member address
+   is copied into Nessie. Anyone else goes to Spam with a reason, before any
+   provider call.
+4. **Jev screen.** Jev reads the whole message, in bounded windows, for prompt
+   injection: text that tries to override or reveal the agent’s instructions,
+   to make it act for the sender beyond an ordinary request, impersonates its
+   operator, the system or a tool, or hides instructions. Flagged mail goes to
+   **Quarantine**; mail too long to read whole is quarantined too. A failed or
+   missing Jev answer is never a pass: the message stays in screening and
+   retries on its own.
+5. Screened mail enters the **Inbox**: extract the actual new message text and
+   queue embeddings, then evaluate whether to act through Jev (above).
 
 Decode MIME, charsets and HTML alternatives. Keep the original readable; omit
 tracking markup, repeated quoted history and signatures from the search projection
@@ -195,12 +212,12 @@ quoted excerpts. Extraction must not invent or silently discard the only message
 body. Attachments remain files governed by the same mailbox access rules; future
 attachment-text extraction must use the existing file pipeline and its limits.
 
-All admitted incoming mail is indexed even when the agent does not reply.
+All Inbox mail is indexed even when the agent does nothing with it.
 Use the existing embedding model client, configured model and
 `EMBEDDING_DIMENSIONS`; no separate provider credentials or hard-coded width.
 Rows identify the canonical message, extraction version, source hash and model.
-Embedding work is durable, deduplicated and rechecks that the message still
-exists outside Spam before calling the provider and before saving results.
+Embedding work is durable, deduplicated and rechecks that the message is still
+in the Inbox before calling the provider and before saving results.
 Provider failure leaves mail readable and retryable; it does not lose delivery.
 
 Search combines semantic and lexical retrieval under the mailbox’s live access
@@ -210,42 +227,48 @@ Email content remains untrusted source material when retrieved into an agent run
 This contract concerns Nessie-hosted incoming agent mail; it does not silently
 copy every connected Gmail/IMAP account into a new permanent store.
 
-## Spam, trusted senders and retention
+## Spam, Quarantine, sender lists and retention
 
-The mailbox has **Inbox**, **Sent** and **Spam** views using the same shared
-mail components. Spam is excluded from ordinary inbox counts, notifications,
-search and agent context. A bulk/newsletter header alone does not prove spam;
+The mailbox has **Inbox**, **Sent**, **Quarantine** and **Spam** views using the
+same shared mail components. Spam and Quarantine are excluded from ordinary
+inbox counts, notifications, search and agent context, and each held message
+shows why it is held. A bulk/newsletter header alone does not prove spam;
 legitimate subscriptions must remain recoverable and must not start reply loops.
-Malware and authentication failures retain their distinct reasons.
 
-**Nothing in Spam gets embeddings.** Spam filtering happens before any embedding
-job is admitted. It also skips Jev and main-agent spending. Moving indexed mail
-to Spam removes its vectors and cancels/fences pending indexing. A concurrent
-classification change cannot resurrect a vector after the move; an already
-submitted provider request cannot be unspent, so both admission and write fences
-are required. Do not re-embed Spam during backfills or model upgrades.
+**Nothing in Spam or Quarantine gets embeddings.** Holding happens before any
+embedding job is admitted and skips main-agent spending; Spam also skips Jev.
+Moving indexed mail to Spam removes its vectors and cancels/fences pending
+indexing and any run it started. A concurrent classification change cannot
+resurrect a vector after the move; an already submitted provider request cannot
+be unspent, so both admission and write fences are required. Do not re-embed
+held mail during backfills or model upgrades.
 
-**Restore to inbox** is one durable operation: remove the spam mark and expiry,
-trust the sender for this mailbox, and queue message extraction/embedding.
-Restored mail receives an embedding even when no agent reply follows. Restoration
-is not itself an instruction to send email.
+A manager decides about one received message:
 
-Trust is per mailbox and exact normalized sender address, not a blanket domain
-or organisation allowlist. Future authenticated mail from that sender bypasses
-spam classification for that mailbox. The rule does not trust a forged From
-header, bypass malware checks, or authorise replies. Users can revoke a trusted
-sender; explicitly marking subsequent mail from that sender as Spam removes
-that trust. Rechecking an already restored message must not return it to Spam
-under a stale automated verdict.
+- **Mark as Spam** holds it and withdraws its sender’s exact allowance.
+- **Block sender** also adds the exact address to Blocked senders.
+- **Restore to Inbox** (from Spam) allows the exact sender and sends the message
+  back through Jev’s screen, because nothing screened it on the way in.
+- **Release to Inbox** (from Quarantine) overrules Jev for that one message: it
+  is indexed and offered to the agent under its instructions.
 
-Spam has a **rolling seven-day retention** measured from when it entered Spam.
-It is not a weekly wipe of messages that arrived yesterday. A bounded recurring
-cleanup permanently removes messages whose seven days have elapsed, their
-search projections and exclusively owned attachment/raw-staging bytes through
-the normal file lifecycle. Preserve shared files and content-free audit facts.
-The sweep works across replicas, retries after interruptions and continues when
-an agent is disabled. Its conditional delete must lose to a committed restore,
-so a restore racing cleanup cannot leave an inbox row pointing at deleted bytes.
+None of these is an instruction to send email. Allowed and Blocked senders are
+per mailbox: an exact normalized address, or `@domain` for that domain and its
+subdomains. A rule is on at most one list. An allowed sender still needs a
+DMARC-proven From — the rule does not trust a forged header — and still passes
+Jev; it never bypasses malware checks or authorises replies. Rechecking an
+already restored message must not return it to Spam under a stale automated
+verdict.
+
+Spam and Quarantine have a **rolling seven-day retention** measured from when
+the message was placed there. It is not a weekly wipe of messages that arrived
+yesterday. A bounded recurring cleanup permanently removes messages whose seven
+days have elapsed, their search projections and exclusively owned
+attachment/raw-staging bytes through the normal file lifecycle. Preserve shared
+files and content-free audit facts. The sweep works across replicas, retries
+after interruptions and continues when an agent is disabled. Its conditional
+delete must lose to a committed restore or release, so one racing cleanup
+cannot leave a message pointing at deleted bytes.
 
 ## Existing components and filtering candidates
 
@@ -291,12 +314,13 @@ approval. Runtime credentials are scoped and stored outside Git and logs.
 
 ## Delivery status and acceptance
 
-The implementation includes team/principal mailbox identity, PA collision
-assignments, live access gates, independent receiving/sending controls, the shared
-Inbox/Sent/Spam surface, extraction and chunk embeddings, entitled search and
-`email_search`, durable Jev admission, sender trust and seven-day retention.
-Provider outages retry automatically; Spam restoration indexes without waking
-a reply. New mailbox creation uses `approval`. Every agent-authored email requires an
+The implementation includes id-based team/principal mailbox identity allocated
+on first read, live access gates, receiving/sending controls, per-mailbox
+instructions, allowed and blocked senders, receiving rate limits, the live
+team-member sender screen, Jev prompt-injection screening before indexing, the
+shared Inbox/Sent/Quarantine/Spam surface, extraction and chunk embeddings,
+entitled search and `email_search`, durable Jev admission and seven-day
+retention. Provider outages retry automatically. New mailboxes use `approval`. Every agent-authored email requires an
 exact human approval, including mailboxes retaining older `auto_reply` or `auto`
 values. Jev admission authorizes useful draft preparation, never sending. Queueing
 and SES independently refuse agent sends without their consumed frozen approval.
@@ -328,14 +352,19 @@ test follow the verified application deployment.
 
 Work is complete only after proving:
 
-- Name/address collisions and concurrent enablement, including two identically
-  named people and reuse across teams, cannot misroute or disclose mail.
-- Every supported persistent agent has the two independent controls and a working
+- Concurrent first reads allocate one id-based address per person, team and
+  agent; an address is never reused; nothing is received until
+  receiving is on.
+- Every supported persistent agent has its address, settings and a working
   inbox doorway; PA and private access stays personal.
+- Only team members and allowed senders with DMARC-proven From reach Jev;
+  blocked senders and rate-limited floods are held without provider calls.
+- Jev-flagged mail is quarantined unindexed; release indexes it; a failed Jev
+  screen never passes mail.
 - “Can send” alone never sends; instruction-sensitive Jev decisions are tested
   with multiple languages and main-agent runs happen only after admission.
-- Normal mail is extracted/indexed once; Spam makes zero embedding calls;
-  restoring queues indexing and persists sender trust.
+- Normal mail is extracted/indexed once; Spam and Quarantine make zero embedding
+  calls; restoring allows the sender and screens again.
 - Revocation, move-to-Spam, restore, seven-day cleanup, retries and worker death
   remain safe under concurrency; no stuck item needs manual deletion.
 - Inbox/search/attachments/operations/realtime share the selected-team and live

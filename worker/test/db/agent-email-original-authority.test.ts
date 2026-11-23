@@ -32,6 +32,8 @@ runDatabaseTest('bound mailbox without a usable original proof preserves indexin
     })
     await sweepEmailProcessing(deps, 1)
     const state = await prisma.emailMessageProcessing.findUniqueOrThrow({ where: { messageId: message.id } })
+    assert.equal(state.screenState, 'pending', 'nothing is screened without the authorizer’s proof')
+    assert.equal(state.screenAttempts, 0)
     assert.equal(state.indexState, 'pending')
     assert.equal(state.indexAttempts, 0)
     assert.equal(state.indexCursor, 0)

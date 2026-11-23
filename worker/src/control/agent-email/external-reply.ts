@@ -65,7 +65,7 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
   for (const source of [...binding.sources].sort((a, b) => a.id.localeCompare(b.id))) {
     const locked = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
       SELECT id FROM email_messages WHERE id = ${source.id}::uuid
-        AND folder <> 'spam' AND deleted_at IS NULL FOR UPDATE
+        AND folder IN ('inbox', 'sent') AND deleted_at IS NULL FOR UPDATE
     `)
     const current = locked.length ? await tx.emailMessage.findUnique({ where: { id: source.id },
       select: { mailboxId: true, subject: true, textBody: true, processingVersion: true } }) : null

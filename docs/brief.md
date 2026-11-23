@@ -19,15 +19,16 @@ independent approval and authorship evidence. Its operating contract is
 [public catalog](standards/mcp-public-catalog.md); the other repository-improvement
 tracks remain research proposals.
 
-## Agent email direction (2026-10-13)
+## Agent email direction (2026-10-13, revised 2026-11-23)
 
-Every persistent agent can opt into a team/organisation-scoped email address.
-Personal Assistants use their person's name with a `.pa` suffix and stable
-organisation-scoped collision numbers. Receiving and permission to send are
-separate; Jev applies user-authored instructions before an incoming email wakes
-the main agent. Admitted message text is searchable through embeddings. Spam
-has no embeddings, expires after seven days, and restoration trusts that sender
-for the mailbox and queues indexing. [Email](emails.md) owns the complete
+Every persistent agent has its own address, `{mailboxId}@agent.nessie.works`,
+sending as `{agent name} - {team name}`. Receiving is off until a manager turns
+it on and then admits only the team and the senders the mailbox allows; Jev
+screens every received message for prompt injection before anything reads it,
+and holds flagged mail in Quarantine. Permission to send is separate, and every
+agent email waits for a person's Send. Jev applies user-authored instructions
+before an incoming email wakes the main agent. Inbox text is searchable through
+embeddings. Spam and Quarantine have no embeddings and expire after seven days. [Email](emails.md) owns the complete
 contract, infrastructure decisions and delivery status.
 
 ## Personal Kelpie research direction (2026-10-11)

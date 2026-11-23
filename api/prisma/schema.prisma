@@ -12454,7 +12454,11 @@ model AgentMailbox {
   statusReason    String?                @map("status_reason")
   retiredAt       DateTime?              @map("retired_at")
   sendPolicy      AgentMailboxSendPolicy @default(approval) @map("send_policy")
+  /// Optional sender-name override; null follows the agent's current name.
   displayName     String?                @map("display_name")
+  /// What the agent does with incoming mail, written by the people who manage
+  /// it. Jev reads it to decide whether a received message wakes the agent.
+  incomingInstructions String?           @map("incoming_instructions")
   createdByUserId String?                @map("created_by_user_id") @db.Uuid
   createdAt       DateTime               @default(now()) @map("created_at")
   updatedAt       DateTime               @updatedAt @map("updated_at")
@@ -12475,21 +12479,6 @@ model AgentMailbox {
   @@index([organizationId, status])
   @@index([agentId, teamId, principalUserId])
   @@map("agent_mailboxes")
-}
-
-/// Mail-routing assignment only: names and profile data remain UOA-owned.
-/// Retained forever so a departing person's collision number is never reused.
-model PersonalAssistantMailAssignment {
-  id             String @id @default(uuid()) @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  principalRef   String @map("principal_ref")
-  baseLabel      String @map("base_label")
-  collision      Int
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  @@unique([organizationId, principalRef])
-  @@unique([organizationId, baseLabel, collision])
-  @@map("personal_assistant_mail_assignments")
 }
 
 /// Exact record of the user-approved historical agent-name remediation.
@@ -12627,6 +12616,8 @@ model EmailMessage {
   // conversation, not drop or mis-merge a message.
   @@index([mailboxId, rfcMessageId])
   @@index([mailboxId, deliveryState])
+  @@index([mailboxId, fromAddress, createdAt])
+  @@index([mailboxId, createdAt])
   @@map("email_messages")
 }
 
@@ -17001,6 +16992,10 @@ model EmailMessageProcessing {
   chunks EmailMessageChunk[]
   indexState String @default("pending") @map("index_state")
   indexAttempts Int @default(0) @map("index_attempts")
+  /// Jev's prompt-injection screen runs before indexing and admission.
+  screenState String @default("pending") @map("screen_state")
+  screenAttempts Int @default(0) @map("screen_attempts")
+  screenDecision Json? @map("screen_decision")
   admissionState String @default("pending") @map("admission_state")
   admissionAttempts Int @default(0) @map("admission_attempts")
   authorizationOrigin Json? @map("authorization_origin")
@@ -17017,10 +17012,20 @@ model EmailMessageProcessing {
 /// Product-owned correspondence trust; no human identity/profile authority.
 model EmailTrustedSender {
   mailboxId String @map("mailbox_id") @db.Uuid
+  /// An exact lowercased address, or `@domain` for every address at a domain.
   address String
   createdAt DateTime @default(now()) @map("created_at")
   @@id([mailboxId, address])
   @@map("email_trusted_senders")
+}
+
+/// Senders a mailbox never accepts: an exact lowercased address or `@domain`.
+model EmailBlockedSender {
+  mailboxId String @map("mailbox_id") @db.Uuid
+  address String
+  createdAt DateTime @default(now()) @map("created_at")
+  @@id([mailboxId, address])
+  @@map("email_blocked_senders")
 }
 
 /// Bounded tokenizer chunks, owned by the canonical message processing generation.

@@ -133,7 +133,7 @@ export const runEmailReadTool = async (
       toAddresses: true,
     },
     take: 50,
-    where: { conversationId: conversation.id, folder: { not: 'spam' }, deletedAt: null },
+    where: { conversationId: conversation.id, folder: { in: ['inbox', 'sent'] }, deletedAt: null },
   })
 
   // This conversation's own scope, never the mailbox's: a run answering

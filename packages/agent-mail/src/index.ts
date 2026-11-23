@@ -8,20 +8,26 @@ export {
 } from './readiness.js'
 
 export {
-  MAX_LOCAL_PART_LENGTH,
-  MIN_LOCAL_PART_LENGTH,
-  RESERVED_LOCAL_PARTS,
   addressDomain,
-  buildAddress,
-  localPartRejectionMessage,
   normalizeAddress,
   normalizeOutboundAddress,
   normalizeMessageId,
   parseReferences,
-  suggestLocalParts,
-  validateLocalPart,
-  type LocalPartRejection,
 } from './address.js'
+
+export {
+  AGENT_MAIL_SUBDOMAIN,
+  INBOUND_MAILBOX_HOURLY_HARD_CAP,
+  INBOUND_MAILBOX_HOURLY_LIMIT,
+  INBOUND_SENDER_HOURLY_LIMIT,
+  READABLE_EMAIL_FOLDERS,
+  agentMailAddress,
+  agentMailDomain,
+  normalizeSenderRule,
+  senderMatchesAnyRule,
+  senderMatchesRule,
+  senderRuleCandidates,
+} from './agent-address.js'
 
 export {
   classifyInboundEmail,

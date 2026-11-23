@@ -170,12 +170,14 @@
     "figureCaption": "Prieiga: kiekvienas jungiklis išsaugomas, kai jį paspaudžiate."
   },
   "email": {
-    "title": "Suteikite jam el. pašto adresą",
+    "title": "Jo el. pašto adresas",
     "steps": [
-      "Atidarykite agento skirtuką <strong>Išplėstinė</strong>, pasirinkite <strong>Prieiga</strong> ir eikite į <strong>El. paštas</strong>.",
-      "Įveskite <strong>Vardą prieš @</strong>. Nessie parodo, ar jis <strong>Laisvas</strong>, ar <strong>Užimtas</strong>.",
-      "Įjunkite <strong>Gali rašyti laiškus, kad jūs išsiųstumėte</strong>, jei jis turėtų rengti atsakymų juodraščius. Kiekvieną išsiunčiate paspausdami <strong>Siųsti</strong>.",
-      "Jo paštą skaitykite iš el. pašto adreso, esančio skiltyje <strong>Kur jis dirba</strong> skirtuke <strong>Apie</strong>, arba paspauskite <strong>Atidaryti gautuosius</strong>. Laiškai, perkelti į <strong>Šlamštą</strong>, ištrinami po septynių dienų; <strong>Grąžinti į gautuosius</strong> vieną laišką grąžina."
+      "Kiekvienas agentas turi savo adresą. Atidarykite agento skirtuką <strong>Išplėstinė</strong>, pasirinkite <strong>Prieiga</strong> ir eikite į <strong>El. paštas</strong>, kad pamatytumėte adresą ir vardą, kuriuo jis siunčia laiškus: agento vardą ir jūsų komandos pavadinimą.",
+      "Įjunkite <strong>Gauti el. laiškus</strong>. Tada jūsų komandos nariai galės jam rašyti. Jev patikrina kiekvieną laišką, o visus, kurie bando perimti agentą, sulaiko skiltyje <strong>Karantinas</strong>.",
+      "Skiltyje <strong>Kai ateina laiškas</strong> aprašykite, ką jis turi daryti su savo laiškais, pavyzdžiui, kiekvienam Sentry įspėjimui atidaryti užduotį, ir paspauskite <strong>Išsaugoti nurodymus</strong>. Be nurodymų jis laiškus palieka gautuosiuose ir su jais nieko nedaro.",
+      "Jei norite, kad laišką galėtų rašyti žmogus iš už komandos ribų, įtraukite jį į <strong>Leidžiamus siuntėjus</strong>: adresą arba @ ir domeną, jei leidžiama visiems iš to domeno. Žmonės, kuriems agentas parašo po to, kai paspaudžiate <strong>Siųsti</strong>, įtraukiami automatiškai. Laiškai iš <strong>Blokuotų siuntėjų</strong> keliauja tiesiai į <strong>Šlamštas</strong>.",
+      "Jei agentas turi rašyti laiškus, įjunkite <strong>Gali rašyti laiškus, kad jūs išsiųstumėte</strong>. Kiekvieną laišką išsiunčiate paspausdami <strong>Siųsti</strong>.",
+      "<strong>Atidaryti gautuosius</strong> — čia galite skaityti jo laiškus ir visas gijas. Rašyti iš čia negalima; prašykite agento. Laiškai, esantys <strong>Šlamšte</strong> arba <strong>Karantine</strong>, ištrinami po septynių dienų. <strong>Grąžinti į gautuosius</strong> arba <strong>Išleisti į gautuosius</strong> grąžina laišką, o <strong>Blokuoti siuntėją</strong> visam laikui sustabdo tam žmogui."
     ],
     "note": "El. paštas priklauso nuo to, kaip nustatytas jūsų Nessie. Ten, kur jo nėra, Prieigoje rodoma <strong>El. paštas čia dar nepasiekiamas.</strong>"
   },
