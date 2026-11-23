@@ -2,7 +2,7 @@
   "purpose": {
     "title": "What it is for",
     "text": [
-      "A newsletter is one designed email sent once to one contact list, from your own mailbox. You build it from blocks, test it in your own inbox, send or schedule it, and see who opened it, what they clicked and who left.",
+      "A newsletter is one designed email sent once to one contact list, from your own mailbox. You start from one of Nessie's finished designs, a plain layout or an email of your own, change it in the builder, test it in your own inbox, send or schedule it, and see who opened it, what they clicked and who left.",
       "Signup forms and contact forms are how people get onto your lists from your website. An agent can prepare a campaign for you, but only a person sends it."
     ]
   },
@@ -10,6 +10,7 @@
     "title": "Where to find it",
     "items": [
       "<strong>Clients</strong> › <strong>Newsletter</strong> has four rows: <strong>Campaigns</strong>, <strong>Performance</strong>, <strong>Signup forms</strong> and <strong>Settings</strong>.",
+      "Finished designs open from <strong>New campaign</strong> › <strong>Start from</strong> › <strong>Designs</strong>, and from <strong>Write the email</strong> on a draft that has no email yet.",
       "<strong>Clients</strong> › <strong>Contacts</strong> › <strong>Contact forms</strong> holds the forms people write to you through.",
       "Open a contact list and press <strong>Send a newsletter to this list</strong> or <strong>Signup form for this list</strong>, and the list is already chosen."
     ]
@@ -22,25 +23,117 @@
       "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email."
     ]
   },
+  "designs": {
+    "title": "Start from a design",
+    "text": [
+      "Nessie has 51 finished emails: newsletters, offers, invitations, welcomes and more. Each comes with its own pictures, colors and fonts, and you change every word afterwards."
+    ],
+    "steps": [
+      "Press <strong>New campaign</strong>, or <strong>Write the email</strong> on a draft. Under <strong>Start from</strong>, choose <strong>Designs</strong> and press <strong>Browse 51 designs</strong>.",
+      "Along the top, pick the industry nearest yours: <strong>Travel</strong>, <strong>Food and drink</strong>, <strong>Fashion</strong> and so on, or <strong>A mix</strong>. Every design is redrawn with that industry's pictures. Once your team has its own pictures, <strong>Your own</strong> shows the designs with them.",
+      "Narrow the list with <strong>Kind</strong> (<strong>Newsletters</strong>, <strong>Offers</strong>, <strong>Events</strong> and others) or <strong>Search designs</strong>.",
+      "Press a design to open it large.",
+      "Press <strong>Use this design</strong>. Back in the campaign, press <strong>Create campaign</strong> or <strong>Open the builder</strong>."
+    ],
+    "after": [
+      "The design becomes the campaign's email, with the colors, fonts and pictures you chose. It also brings a subject and preview text, which you change on the campaign page; on a draft, it fills only the ones you have not written. To pick again before you create the campaign, press <strong>Choose another design</strong>."
+    ],
+    "figure": {
+      "alt": "The Designs window with Food and drink picked in the row of industries, and four newsletter designs shown with café pictures.",
+      "caption": "Pick an industry and every design is shown with its pictures."
+    }
+  },
+  "designPreview": {
+    "title": "Choose its colors and fonts",
+    "text": [
+      "An open design shows its font pairs in a row above the email and its color schemes as a column of dots at the right. Press one to see the email change. <strong>Pictures</strong> changes the industry, and on a wide screen <strong>Desktop</strong> and <strong>Phone</strong> show the email at either width. <strong>All designs</strong> goes back to the list."
+    ],
+    "figure": {
+      "alt": "A newsletter design opened large, with four font pairs above it, six color dots at its right edge, and a Use this design button.",
+      "caption": "Font pairs above the email, color schemes at its right."
+    }
+  },
+  "brand": {
+    "title": "Your brand",
+    "text": [
+      "Go to <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Your brand</strong>. What you set here is carried by every design, whichever one you start from."
+    ],
+    "items": [
+      "<strong>Your industry</strong>: the designs are shown with this industry's pictures until you use your own.",
+      "<strong>Your pages</strong>: your website, email address and social pages. The social icons in every design lead here. Press <strong>Add a page</strong> for each one.",
+      "<strong>Your pictures</strong>: your own picture for each place a design has, such as a main scene, a banner or a person. A place left empty shows a picture from your industry. Your pictures come from the pictures folder, so choose that folder first under <strong>Settings</strong> › <strong>Pictures</strong>."
+    ],
+    "after": [
+      "In the design store, <strong>Use your own pictures and links</strong> leads here."
+    ]
+  },
   "campaign": {
     "title": "Write and send a campaign",
     "steps": [
       "Go to <strong>Clients</strong> › <strong>Newsletter</strong> › <strong>Campaigns</strong> and press <strong>New campaign</strong>.",
-      "Give it a <strong>Name</strong> for your team, choose who to <strong>Send to</strong>, pick a layout or design under <strong>Start from</strong>, and press <strong>Create campaign</strong>.",
+      "Give it a <strong>Name</strong> for your team, choose who to <strong>Send to</strong>, and under <strong>Start from</strong> pick a design, a layout, one of your templates or a past campaign. Press <strong>Create campaign</strong>.",
       "The campaign page lists what is still needed under <strong>Check before sending</strong>. Choose the <strong>From</strong> address and write the <strong>Subject</strong> and <strong>Preview text</strong>.",
       "Press <strong>Write the email</strong>. The builder opens.",
-      "Add blocks — <strong>Heading</strong>, <strong>Text</strong>, <strong>Picture</strong>, <strong>Button</strong>, <strong>Columns</strong> and more — and set fonts and colors under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back.",
+      "Add blocks from the list on the left and set fonts and colors under <strong>Email style</strong>. It saves as you go. Press <strong>Done</strong> to go back.",
       "Press <strong>Send a test to my inbox</strong> and read it as a recipient will.",
       "Press <strong>Send…</strong>. Nessie reads the list and tells you who is left out and why. Press <strong>Send to … people</strong>, or use <strong>Schedule…</strong> to pick a time."
     ],
     "after": [
-      "In the builder, open <strong>Assistant</strong> in the title bar or under <strong>More page actions</strong>. Select <strong>Newsletter designer</strong>: ask it to write, rearrange or style the email. <strong>Help</strong> gives written guidance and <strong>Assistant</strong> offers general page help. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept.",
+      "In the builder, open <strong>Assistant</strong> in the title bar or under <strong>More page actions</strong>. Select <strong>Newsletter designer</strong>: ask it to write, rearrange or style the email. It knows every block, so you can ask for “a quotation from a happy customer under the cover picture” or “three plans side by side, with the middle one highlighted”. <strong>Help</strong> gives written guidance and <strong>Assistant</strong> offers general page help. On this device, the panel remembers whether it is open or closed and your Help or Assistant choice across all pages. Leaving a designer shows the general Assistant. Your conversation and unfinished message are kept.",
       "Emails go out about twenty a minute. A sent email cannot be taken back, and a sent campaign cannot be edited; use <strong>Duplicate</strong> to start a new one from it."
     ],
     "figure": {
-      "alt": "The newsletter builder with an email made of a heading, a picture, text and a button, and the list of blocks beside it.",
-      "caption": "The builder: blocks on the left, the email as it will look in the middle."
+      "alt": "The newsletter builder with an empty email, the blocks in groups on the left and the Email style settings on the right.",
+      "caption": "The builder: blocks in groups on the left, the email in the middle, its style on the right."
     }
+  },
+  "blocks": {
+    "title": "The blocks",
+    "text": [
+      "The builder has 31 blocks in six groups. Drag one into the email, or press it to add it after the block you have selected. Select a block in the email to change its words and settings."
+    ],
+    "terms": [
+      {
+        "term": "Write",
+        "meaning": "<strong>Heading</strong> for a title or a section name, <strong>Text</strong> for a paragraph, <strong>Picture</strong>, <strong>Button</strong> for a link that stands out, <strong>Team logo</strong> for your team's picture, and <strong>Social icons</strong> that lead to your pages."
+      },
+      {
+        "term": "Arrange",
+        "meaning": "<strong>Band</strong>, a strip of color across the email that holds blocks; <strong>Card</strong>, a box of its own color that holds blocks; <strong>Columns</strong>, up to four blocks side by side; <strong>Divider</strong>, a thin line; and <strong>Space</strong>."
+      },
+      {
+        "term": "Show off",
+        "meaning": "<strong>Cover picture</strong>, a picture with a headline and a button over it; <strong>Gallery</strong> for several pictures together; <strong>Video</strong>, a still from a film with a play button; <strong>Feature</strong>, a symbol, a title and a line about one thing; and <strong>Label</strong>, a small tag such as New or Sale."
+      },
+      {
+        "term": "People and proof",
+        "meaning": "<strong>Quotation</strong>, what somebody said and who said it; <strong>Person</strong>, a portrait with a name and a role; <strong>Rating</strong>, stars out of five; and <strong>Number</strong>, a figure that matters and what it counts."
+      },
+      {
+        "term": "Lists and details",
+        "meaning": "<strong>Steps</strong> for things in order, <strong>Table</strong> for rows of names and values such as prices, <strong>Questions</strong> with their answers, <strong>Date</strong> shown as a calendar page beside what happens, <strong>Progress</strong> for how far along something is, and <strong>Links</strong>, a row of links such as your site's pages."
+      },
+      {
+        "term": "Shop",
+        "meaning": "<strong>Product</strong>, one thing for sale with its price and a button; <strong>Products</strong>, a grid of them; <strong>Price</strong>, what it costs and what it cost before; <strong>Plans</strong> side by side to choose from; and <strong>Voucher</strong>, a code to use at the checkout."
+      }
+    ]
+  },
+  "blockSettings": {
+    "title": "Settings people look for",
+    "items": [
+      "<strong>Cover picture</strong>: <strong>Words sit</strong> puts the headline at the top, middle or bottom of the picture, and <strong>Veil</strong> darkens or lightens the picture behind the words.",
+      "<strong>Columns</strong>: <strong>Widths</strong> sets two, three or four columns. <strong>On a phone</strong> decides whether they go one under another, stay side by side, or go two across.",
+      "<strong>Email style</strong> › <strong>Heading font</strong> gives headings a font of their own; <strong>Same as the text</strong> keeps one font.",
+      "<strong>Email style</strong> › <strong>Button corners</strong>: <strong>Square</strong>, <strong>Rounded</strong> or <strong>Pill</strong>, for every button in the email.",
+      "<strong>Email style</strong> › <strong>Email color</strong> is the email itself; <strong>Background</strong> is the space around it."
+    ]
+  },
+  "pictures": {
+    "title": "Pictures",
+    "text": [
+      "Press <strong>Choose a picture</strong> on any block that has one. <strong>Your pictures</strong> shows the team's pictures folder, where <strong>Upload</strong> adds a new one. <strong>Nessie’s pictures</strong> are stock pictures you may use, grouped by <strong>Industry</strong>."
+    ]
   },
   "report": {
     "title": "See how a campaign did",
@@ -118,7 +211,8 @@
       "Every email carries a footer with an unsubscribe link for the list and for every newsletter from your team. Unsubscribing works at once.",
       "The email is sent in the language you write it in. Only the footer follows the language set for the sender.",
       "Anyone in the team can write and send to the team's lists, from a mailbox they may send from.",
-      "Pictures come from one folder in Documents, which you choose under <strong>Settings</strong> › <strong>Pictures</strong>.",
+      "Your own pictures come from one folder in Documents, which you choose under <strong>Settings</strong> › <strong>Pictures</strong>. Nessie's stock pictures need no folder.",
+      "Buttons, links, the footer and text on a colored band or card take a color that can be read against what is behind them, unless you choose a color yourself.",
       "To stop bots on your forms, add Cloudflare Turnstile or hCaptcha under <strong>Settings</strong> › <strong>Spam protection</strong>."
     ]
   }
