@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Newsletters send again in organisations that sign in through UOA",
+  "changes": [
+    "Newsletters and other Clients work (Facebook and Instagram messages, SMS replies, received files, automatic replies and service requests) were held on a permission check in organisations that sign in through UOA, and now go ahead.",
+    "Phone notifications for Clients alerts, such as a channel that needs reconnecting or an agent asking for help, reach people in those organisations again.",
+    "A newsletter already paused with \"Sending is paused because the original permission is no longer available\" stays paused until someone presses Resume and confirms it once."
+  ]
+}

@@ -1,6 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointListResponse } from '@nessie/schemas'
 import { CommsProviderMark } from './CommsProviderMark'
@@ -9,20 +8,26 @@ import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { useEnrollCommsEndpoint } from '../../../facades/comms/management'
 import { useMetaConnectFlow } from './useMetaConnectFlow'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useWhatsAppStatus } from '../../../facades/comms/whatsapp'
+import { WhatsAppConnectForm } from './WhatsAppConnectForm'
 import { useSmsStatus } from '../../../facades/sms/hooks'
-import { smsChannelDoorway } from '../../../facades/sms/display'
-import { ADD_CLIENTS_EMAIL_ADDRESS_PATH } from '../email-addresses/email-address-paths'
+import { SmsConnectForm } from './SmsConnectForm'
+import { ChannelAudiencePicker, type ClientsChannelAudience } from './ChannelAudiencePicker'
+import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
+import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
+import { useSessionTeam } from '../../../facades/projects/hooks'
+import { appDocumentPath } from '../../../lib/team-path'
 import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
-
-const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
 
 /**
  * One network in the catalogue: its mark, its name, what it brings into the
  * Inbox, and the one way to connect it — or the sentence saying why not yet.
  */
-const ChannelCard = ({ action, body, marks, note, testId, title }: {
+const ChannelCard = ({ action, badge, body, marks, note, testId, title }: {
   action?: ReactNode
-  body: string
+  /** Who can read the channel when only one audience is possible: Shared with the team. */
+  badge?: string
+  body?: string
   marks: ReactNode
   note?: string
   testId: string
@@ -36,7 +41,8 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
       <span className="flex items-center gap-1">{marks}</span>
       <span className="text-sm font-semibold text-[color:var(--tx)]">{title}</span>
     </div>
-    <p className="flex-1 text-sm text-[color:var(--tx2)]">{body}</p>
+    {badge ? <span className="comms-audience-pill self-start">{badge}</span> : null}
+    {body && <p className="flex-1 text-sm text-[color:var(--tx2)]">{body}</p>}
     {note ? <p className="text-xs text-[color:var(--tx3)]">{note}</p> : null}
     {action ? <div className="flex items-center gap-2">{action}</div> : null}
   </div>
@@ -67,12 +73,17 @@ export const AddChannelDialog = ({
   const { t: smsT } = useTranslation('sms')
   const navigate = useOpenRoute()
   const status = useCommsMetaStatus(open)
+  const whatsAppStatus = useWhatsAppStatus(open)
+  const [whatsAppOpen, setWhatsAppOpen] = useState(false)
   const smsStatus = useSmsStatus(open)
   const canManageNumbers = useIsOrganizationAdmin()
-  const smsDoorway = smsChannelDoorway({ configured: smsStatus.data?.configured, canManage: canManageNumbers })
+  const [smsOpen, setSmsOpen] = useState(false)
   const connect = useMetaConnectFlow()
   const enroll = useEnrollCommsEndpoint()
-  const [mailboxOpen, setMailboxOpen] = useState(false)
+  const team = useSessionTeam()
+  const teamOnly = team ? t('audience.sharedWithTeam', { team: team.name }) : undefined
+  const [emailStep, setEmailStep] = useState<'audience' | 'existing' | ClientsChannelAudience | null>(null)
+  const close = () => { setEmailStep(null); setWhatsAppOpen(false); setSmsOpen(false); setWebOpen(false); setMailboxId(''); onClose() }
   const [webOpen, setWebOpen] = useState(false)
   const [mailboxId, setMailboxId] = useState('')
   const selected = availableMailboxes.find((mailbox) => mailbox.id === mailboxId)
@@ -85,17 +96,34 @@ export const AddChannelDialog = ({
     try {
       const { id } = await enroll.mutateAsync(selected.id)
       setMailboxId('')
-      setMailboxOpen(false)
-      onClose()
+      close()
       void navigate(`/comms/accounts/${encodeURIComponent(id)}`)
     } catch {
       // The mutation's error state renders under the form.
     }
   }
 
+  if (open && (emailStep === 'personal' || emailStep === 'team')) {
+    return <MailboxConnectionForm scope="user" startOpen onClose={close}
+      googleReturnTo={emailStep === 'team' ? new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href : undefined}
+      onConnected={(account) => {
+        const settings = connectedMailSettingsPath({ id: account.id, scope: 'personal', source: 'mailbox' })
+        void navigate(emailStep === 'team' ? settings + '?reviewChannel=team' : settings)
+      }} />
+  }
+  const openChannel = (id: string) => { close(); void navigate(`/comms/accounts/${encodeURIComponent(id)}`) }
+  const title = smsOpen ? 'accounts.add.sms' : whatsAppOpen ? 'accounts.add.whatsapp'
+    : emailStep ? 'accounts.add.mailbox' : 'accounts.add.title'
   return (
-    <Dialog description={t('accounts.add.lead')} onClose={onClose} open={open} size="lg" title={t('accounts.add.title')}>
-      {webOpen ? (
+    <Dialog description={title === 'accounts.add.title' && !webOpen ? t('accounts.add.lead') : undefined}
+      onClose={close} open={open} size="lg" title={t(title)}>
+      {smsOpen && team ? <SmsConnectForm team={team.name} onBack={() => setSmsOpen(false)} onConnected={openChannel} />
+        : whatsAppOpen && team ? (
+          <WhatsAppConnectForm team={team.name} onBack={() => setWhatsAppOpen(false)} onConnected={openChannel} />
+        ) : emailStep === 'audience' && team ? (
+        <ChannelAudiencePicker team={team.name} onBack={() => setEmailStep(null)}
+          onContinue={(audience) => setEmailStep(audience === 'team' && hasMailboxes ? 'existing' : audience)} />
+      ) : emailStep === 'existing' ? null : webOpen ? (
         <WebsiteChatCreateForm
           onBack={() => setWebOpen(false)}
           onCreated={(endpointId) => {
@@ -107,7 +135,7 @@ export const AddChannelDialog = ({
       ) : (
       <div className="grid gap-3 py-1 sm:grid-cols-2">
         <ChannelCard
-          action={canManageNumbers ? (
+          action={(
             <button
               aria-expanded={webOpen}
               className="admin-button admin-button-primary admin-button-compact"
@@ -117,17 +145,18 @@ export const AddChannelDialog = ({
             >
               {t('accounts.add.webAction')}
             </button>
-          ) : undefined}
+          )}
+          badge={teamOnly}
           body={t('accounts.add.webDescription')}
           marks={<CommsProviderMark provider="web" size={20} />}
-          note={canManageNumbers ? undefined : t('accounts.add.webAdminOnly')}
           testId="add-channel-web-card"
           title={t('accounts.add.web')}
         />
         <ChannelCard
-          body={t('accounts.add.whatsappDescription')}
           marks={<CommsProviderMark provider="whatsapp" size={20} />}
-          note={t('accounts.add.whatsappUnavailable')}
+          action={team && whatsAppStatus.data?.configured && <button className="admin-button admin-button-secondary admin-button-compact"
+            type="button" onClick={() => setWhatsAppOpen(true)}>{t('accounts.add.connect')}</button>}
+          note={whatsAppStatus.data?.configured ? t('whatsappSetup.description') : t('accounts.add.whatsappUnavailable')}
           testId="add-channel-whatsapp"
           title={t('accounts.add.whatsapp')}
         />
@@ -143,53 +172,37 @@ export const AddChannelDialog = ({
               {connect.busy ? t('accounts.add.metaOpening') : t('accounts.add.connect')}
             </button>
           )}
+          badge={teamOnly}
           body={t('accounts.add.metaDescription')}
           marks={<><CommsProviderMark provider="facebook" size={20} /><CommsProviderMark provider="instagram" size={20} /></>}
           note={metaUnavailable ? t('accounts.add.metaNotConfigured')
-            : connect.error === 'failed' ? t('accounts.add.metaFailed') : undefined}
+            : !canManageNumbers ? t('accounts.add.metaAdminOnly')
+              : connect.error === 'failed' ? t('accounts.add.metaFailed') : undefined}
           testId="add-channel-meta-card"
           title={t('accounts.add.meta')}
         />
         <ChannelCard
-          action={hasMailboxes ? (
-            <button
-              aria-expanded={mailboxOpen}
-              className="admin-button admin-button-primary admin-button-compact"
-              data-testid="add-channel-mailbox"
-              onClick={() => setMailboxOpen((current) => !current)}
-              type="button"
-            >
-              {t('accounts.add.mailboxChoose')}
-            </button>
-          ) : (
-            <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-mailbox"
-              onClick={onClose} to={ADD_CLIENTS_EMAIL_ADDRESS_PATH}>
-              {t('accounts.add.mailboxConnect')}
-            </Link>
-          )}
+          action={<button className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-mailbox"
+            disabled={!team} onClick={() => setEmailStep('audience')} type="button">{t('accounts.add.mailboxConnect')}</button>}
           body={t('accounts.add.mailboxDescription')}
           marks={<CommsProviderMark provider="email" size={20} />}
-          note={hasMailboxes ? undefined : t('accounts.add.mailboxUnavailable')}
           testId="add-channel-email"
           title={t('accounts.add.mailbox')}
         />
         <ChannelCard
-          action={smsDoorway === 'open' ? (
-            <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-sms"
-              onClick={onClose} to={PHONE_NUMBERS_PATH}>
-              {t('accounts.add.smsAction')}
-            </Link>
+          action={team && smsStatus.data?.configured ? (
+            <button className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-sms"
+              type="button" onClick={() => setSmsOpen(true)}>{t('accounts.add.connect')}</button>
           ) : undefined}
           body={t('accounts.add.smsDescription')}
           marks={<CommsProviderMark provider="sms" size={20} />}
-          note={smsDoorway === 'notConfigured' ? smsT('channel.notConfigured')
-            : smsDoorway === 'adminOnly' ? smsT('channel.adminOnly') : undefined}
+          note={smsStatus.data?.configured === false ? smsT('channel.notConfigured') : undefined}
           testId="add-channel-sms-card"
           title={t('accounts.add.sms')}
         />
       </div>
       )}
-      {mailboxOpen && hasMailboxes && !webOpen ? (
+      {emailStep === 'existing' && hasMailboxes ? (
         <form className="mt-3 space-y-2 rounded-lg border border-[color:var(--sep)] p-3" onSubmit={(event) => void enrollMailbox(event)}>
           <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-add-mailbox">
             {t('accounts.add.mailboxLabel')}
@@ -210,10 +223,9 @@ export const AddChannelDialog = ({
           <p className="text-xs text-[color:var(--tx3)]">{selected?.clientsOnly
             ? connectionsT('emailAddresses.wizard.restrictedClientsLead', { address: selected.address })
             : t('accounts.enrollConsequence')}</p>
-          <div className="flex justify-end gap-2 pt-1">
-            <Link className="admin-button admin-button-secondary" onClick={onClose} to={ADD_CLIENTS_EMAIL_ADDRESS_PATH}>
-              {t('accounts.add.mailboxConnect')}
-            </Link>
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <button className="admin-button admin-button-secondary" onClick={() => setEmailStep('team')}
+              type="button">{t('accounts.add.mailboxConnect')}</button>
             <button className="admin-button admin-button-primary" disabled={!selected || enroll.isPending} type="submit">
               {t('accounts.enroll')}
             </button>

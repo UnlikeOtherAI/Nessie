@@ -332,9 +332,7 @@ export const deliverCreatedMessage = async (
   // (`createThreadMessage`'s `ticketWorkSteer`); nothing else wakes an agent here.
   if (input.ticketWorkThread) return
 
-  // The message answered the room agent's waiting card and resumed its run in
-  // the send's own transaction. That run is its answer: orchestrating it too
-  // would queue a second reply (`resolveCardResponseDecisions` reads the card).
+  // The card owns this answer, including when the worker is still writing its checkpoint.
   if (result.answeredCard) {
     await announceClosedAgentCards(deps, [result.answeredCard])
     return

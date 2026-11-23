@@ -63,6 +63,8 @@ export type ConsumedSourceSink = {
   /** Every source consumed so far, de-duplicated. Order is insertion order. */
   list: () => BasisScope[]
   size: () => number
+  /** Personal material assembled into the run keeps its user basis even in the owner's own agent DM. */
+  retainsOwnerScope: (userId: string) => boolean
   /** Human authors whose private conversation material entered this run. */
   privateConversationSources: () => PrivateConversationSource[]
   /** Records one human turn from a non-public conversation. */
@@ -168,6 +170,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   // Everything recorded before the asker's turn opened, and what came after.
   let asker: RequestedReadAsker | null = null
   const assembled = new Set<string>()
+  const ownerScopes = new Set<string>()
   const requested = new Set<string>()
 
   // `chosen`: a read the run made itself, which counts as the asker's request
@@ -177,6 +180,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       return
     }
     const key = scopeKey(scope)
+    if (!chosen && sharedBy === null && scope.scopeType === 'user') ownerScopes.add(scope.scopeId)
     if (ownedMemoryUserId) ownedMemoryReads.set(key, ownedMemoryUserId)
     else ordinaryReads.add(key)
     if (!seen.has(key)) {
@@ -218,6 +222,7 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       },
       list: () => [...seen.values()],
       size: () => seen.size,
+      retainsOwnerScope: userId => ownerScopes.has(userId),
       privateConversationSources: () => [...privateConversationSources.values()],
       addPrivateConversationSource: (source) => recordPrivateSource(source, null, chosen),
       addOwnedOrphanMemorySource: (source, userId) => {

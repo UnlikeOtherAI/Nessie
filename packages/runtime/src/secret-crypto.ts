@@ -77,6 +77,8 @@ export const AT_REST_SECRET_PURPOSE = {
   commsCredential: 'comms.credential',
   // A Facebook Page's access token, shared by the Page's two Clients channels.
   commsMetaCredential: 'comms.meta.credential',
+  whatsAppSetupProof: 'comms.whatsapp.setup',
+  whatsAppCredential: 'comms.whatsapp.credential',
   // A connect session's discovered Pages and their tokens, until the person confirms.
   commsMetaDiscovery: 'comms.meta.discovery',
   dashboardCredential: 'dashboard.credential',

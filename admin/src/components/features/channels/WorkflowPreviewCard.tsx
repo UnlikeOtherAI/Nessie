@@ -1,12 +1,15 @@
 import { useTranslation } from 'react-i18next'
 import { WorkflowPreviewMessageMetadataSchema } from '@nessie/schemas'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 
 import { useWorkflowTemplate } from '../../../facades/workflows/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { Dialog } from '../../shared/Dialog'
 import { useWorkflowDesignerAvailable } from '../workflow-designer/designer-availability'
-import { WorkflowTemplatePreviewCanvas } from '../workflows/WorkflowTemplatePreviewCanvas'
+
+const WorkflowTemplatePreviewCanvas = lazy(() => import('../workflows/WorkflowTemplatePreviewCanvas')
+  .then(module => ({ default: module.WorkflowTemplatePreviewCanvas })))
 
 /**
  * A message carries only a template pointer; the viewer fetches the live graph
@@ -78,7 +81,9 @@ export const WorkflowPreviewCard = ({
           }}
           type="button"
         >
-          <WorkflowTemplatePreviewCanvas compact template={template.data} />
+          <Suspense fallback={<SkeletonBlock className="h-44 w-full" />}>
+            <WorkflowTemplatePreviewCanvas compact template={template.data} />
+          </Suspense>
         </button>
       </section>
       <Dialog
@@ -90,7 +95,9 @@ export const WorkflowPreviewCard = ({
       >
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <div className="min-h-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--line)]">
-            <WorkflowTemplatePreviewCanvas template={template.data} />
+            <Suspense fallback={<SkeletonBlock className="h-full w-full" />}>
+              <WorkflowTemplatePreviewCanvas template={template.data} />
+            </Suspense>
           </div>
           {designerAvailable ? (
             <a

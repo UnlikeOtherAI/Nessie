@@ -38,6 +38,14 @@ const single = spec({ mode: 'single' })
 const multiple = spec({ mode: 'multiple' })
 const closed = spec({ allowOwnAnswer: false, mode: 'single' })
 
+test('a choice titled with its question has one question and keeps its instructions in plain text', () => {
+  const question = 'Which are business expenses?'
+  const text = renderAgentCardPlainText({ ...multiple, title: question, message: 'Review the receipts.' })
+  assert.equal(text.split(question).length - 1, 1)
+  assert.ok(text.startsWith('Review the receipts.\n\n' + question))
+  assert.match(text, /Choose any\nA\) Makita drill/)
+})
+
 const submit = (
   card: AgentCardSpec,
   values: Record<string, unknown>,

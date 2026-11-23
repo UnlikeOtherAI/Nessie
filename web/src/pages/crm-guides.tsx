@@ -29,6 +29,7 @@ const tags = linkTags({
   newsletters: '/docs/newsletters',
   outreach: '/docs/outreach',
   salesAgent: '/docs/sales-agent',
+  share: '/docs/customer-channels#share-with-team',
 })
 
 type Keys<N extends 'docsChannels' | 'docsClients' | 'docsCrm' | 'docsNewsletters' | 'docsOutreach'> =
@@ -79,10 +80,13 @@ const channelSections: GuideSectionSpec<Keys<'docsChannels'>>[] = [
   { id: 'what-it-is-for', key: 'purpose' },
   { id: 'where-to-find-it', key: 'where' },
   { id: 'before-you-start', key: 'before' },
+  { id: 'personal-or-team', key: 'audience' },
   { figure: shot('website-chat', 1280, 800), id: 'website-chat', key: 'websiteChat' },
   { id: 'facebook-and-instagram', key: 'meta' },
   { id: 'shared-email', key: 'email' },
   { id: 'mobile-number', key: 'sms' },
+  { id: 'whatsapp', key: 'whatsapp' },
+  { id: 'share-with-team', key: 'share' },
   { figure: shot('channel-agents', 1280, 800), id: 'who-answers', key: 'agents' },
   { id: 'channel-instructions', key: 'instructions' },
   { id: 'services', key: 'services' },

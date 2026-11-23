@@ -1,4 +1,3 @@
-import { ShareMailbox } from '../../components/features/mailbox-connections/ShareMailbox'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 import { useState } from 'react'
@@ -108,7 +107,6 @@ export const EmailAddressesPage = ({ addingTeamAddress = false }: { addingTeamAd
         {addingTeamAddress && !canManageTeam ? (
           <p>{t(isAdmin ? 'emailAddresses.chooseTeam' : 'emailAddresses.adminRequired')}</p>
         ) : null}
-        {tab === 'addresses' && <ShareMailbox />}
         {tab === 'signature' ? <CompanySignaturePanel />
           : (
             <QueryState

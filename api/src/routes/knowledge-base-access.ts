@@ -350,23 +350,23 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     page: KnowledgePageRecord,
     viewer: SpaceViewer,
     mode: 'read' | 'write',
-    reply: FastifyReply,
+    reply: FastifyReply | null,
     publishedProjection = false,
   ): Promise<KnowledgeSpaceRecord | false> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
     if (!space) {
-      sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
+      if (reply) sendApiError(reply, 404, 'KNOWLEDGE_SPACE_NOT_FOUND', 'Space not found')
       return false
     }
     // A page of another team answers exactly as a missing page does, before
     // any share is consulted.
     if (!isSpaceInViewerTeam(space, viewer)) {
-      sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
+      if (reply) sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
       return false
     }
     const spaceAllows = mode === 'read' ? canReadSpace(space, viewer) : canWriteSpace(space, viewer)
     if (!spaceAllows && !(await pageShareAllows(actorContext, page, viewer, mode))) {
-      denyAccess(reply, mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED')
+      if (reply) denyAccess(reply, mode === 'read' ? 'NOT_A_SPACE_MEMBER' : 'WRITE_NOT_PERMITTED')
       return false
     }
 
@@ -379,7 +379,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     if (await canReadPageVersion(viewer, page)) return space
     if (mode === 'read' && publishedProjection
       && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return space
-    denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
+    if (reply) denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }
 

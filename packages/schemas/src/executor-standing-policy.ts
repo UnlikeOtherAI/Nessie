@@ -150,8 +150,7 @@ export type StandingPolicyHostProfile = z.infer<typeof StandingPolicyHostProfile
 export const STANDING_POLICY_ANY_COMMAND_OPTION = 'Let the coding agent run any command without asking.'
 
 /**
- * What `executor_standing_policy_prepare` and the trigger's Machine access
- * section send: the trigger, one or two machines, the host profile choices and
+ * The trigger's Machine access section sends the trigger, one or two machines, the host profile choices and
  * the policy's limits. The trigger's own `wakesPerTicket` and `startsPerDay`
  * stay on the trigger.
  */

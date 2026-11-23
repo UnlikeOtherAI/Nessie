@@ -90,7 +90,7 @@ Two scopes, and the difference matters:
 
 | | **Your mailbox** | **A team's shared mailbox** |
 |---|---|---|
-| Where | **Admin → Email addresses → Connect personal email**, **Your settings → Connected accounts → Mail and calendar**, or **Clients → Mailboxes** (the first connection button or the plus) | Admin › **Email addresses** → *Add address* (`/admin/email-addresses`), for the team you are working in; also `/admin/connections` → *Shared mailboxes* |
+| Where | **Admin → Email addresses → Connect personal email**, **Your settings → Connected accounts → Mail and calendar**, or **Clients → Inbox → Add channel → Email → Personal** | Admin › **Email addresses** → *Add address* (`/admin/email-addresses`), for the team you are working in; also `/admin/connections` → *Shared mailboxes* |
 | Who can connect it | Anybody | An owner or an admin |
 | Which runs reach it | Only ones acting **as you** — you asking directly, or a schedule you set up under your own account | Any run by an agent you gave access to |
 | Who can manage it | You. Not your org owner, not an admin | An owner or an admin |
@@ -371,15 +371,21 @@ finish; its existing receipt keeps the original sender attribution.
 
 ## Share a private mailbox with the team
 
-Choose the sharing action in the mailbox settings and check the team and
-address shown. Sharing allows the team's readers to open existing and future
-messages and attachments. Imported conversations and contacts can persist
-after disconnecting. Supply a separate credential for the team connection.
-Gmail requires an app password and a Google account that permits app passwords.
-Once Nessie confirms delivery of its verification email, a current team
-administrator can enable team access in **Admin → Email addresses**. The owner
-can cancel before approval. Team access starts read-only. A team sender is
-enabled separately.
+The owner presses **Share with {team}** in the mailbox's settings: **Your
+settings → Connected accounts**, or **Open mailbox settings** from its row under
+**Clients → Inbox → Accounts**. The dialog names the team and address. Everyone
+in the team can then read received and sent mail and attachments, including
+earlier mail, and reply from the address. Shared mail and contacts stay with
+the team after disconnection; the owner's private notes, drafts and approvals
+stay theirs, and their private incoming actions are turned off. Sharing is
+one-way and needs no administrator approval; the owner must be a current team
+member. Gmail shares through the owner's Google connection, after **Continue
+with Google** when read or send consent is missing; labels, conversations with
+agents, Drive and Calendar stay private. Other providers need a password for
+the team connection: Nessie sends one verification email to the address and one
+from it through that SMTP login, and **Check delivery** must find both before
+the channel is created. A shared mailbox can send at once. The rules are in
+[Clients mailbox enrollment](standards/clients-mailbox-enrollment.md).
 
 ## Receiving updates
 

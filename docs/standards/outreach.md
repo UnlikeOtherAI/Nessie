@@ -3,7 +3,10 @@
 Clients › Outreach sends one short message to many people on one Clients
 channel — SMS, email or WhatsApp — after one person approves it once. Each
 recipient gets an ordinary Clients conversation message, so a reply lands in
-the inbox like every other reply. This file is the standard for the tables,
+the inbox like every other reply. WhatsApp outreach sends only from AWS End
+User Messaging Social senders; a number connected through Meta's Cloud API for
+two-way Clients conversations is never a template submitter or batch sender
+([WhatsApp Business](clients-meta-channels.md#whatsapp-business)). This file is the standard for the tables,
 the shared functions, the worker's delivery and the agent tools. The design and
 its decisions are in
 [the completed plan](../done/2026-11-03-outreach-batches-and-templates.md). The contract

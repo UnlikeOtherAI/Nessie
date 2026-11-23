@@ -38,11 +38,11 @@ export const prepareCommsAgentEndpointAuthority = async (
 ): Promise<(tx: Prisma.TransactionClient) => Promise<boolean>> => {
   const [endpoint, role] = await Promise.all([
     prisma.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
-      organizationId: true, teamId: true, provider: true, status: true, grantRequired: true,
+      organizationId: true, teamId: true, provider: true, status: true, grantRequired: true, audience: true,
     } }),
     findAgentChannelRole(prisma, input),
   ])
-  if (!endpoint || !role || !commsAgentRoleAllows(role.mode, input.access)
+  if (!endpoint || (endpoint.provider === 'whatsapp' && (endpoint.audience !== 'team' || endpoint.status !== 'active')) || !role || !commsAgentRoleAllows(role.mode, input.access)
     || (endpoint.grantRequired && !input.expectedBinding)
     || endpoint.organizationId !== input.organizationId || endpoint.teamId !== input.teamId
     || endpoint.status === 'disconnected' || !await commsEndpointAuthorityBindingAllowed(prisma, input)) return deny
@@ -57,7 +57,7 @@ export const prepareCommsAgentEndpointAuthority = async (
   return async (tx) => {
     const [currentEndpoint, currentRole, agent] = await Promise.all([
       tx.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
-        organizationId: true, teamId: true, provider: true, status: true,
+        organizationId: true, teamId: true, provider: true, status: true, audience: true,
       } }),
       findAgentChannelRole(tx, input),
       tx.agent.findUnique({ where: { id: input.agentId }, select: {
@@ -67,6 +67,7 @@ export const prepareCommsAgentEndpointAuthority = async (
     ])
     if (!currentEndpoint || currentEndpoint.organizationId !== input.organizationId
       || currentEndpoint.teamId !== input.teamId || currentEndpoint.provider !== endpoint.provider
+      || (currentEndpoint.provider === 'whatsapp' && (currentEndpoint.audience !== 'team' || currentEndpoint.status !== 'active'))
       || currentEndpoint.status === 'disconnected' || !currentRole
       || !commsAgentRoleAllows(currentRole.mode, input.access)
       || currentRole.grantorUserId !== grantorUserId || currentRole.mode !== role.mode

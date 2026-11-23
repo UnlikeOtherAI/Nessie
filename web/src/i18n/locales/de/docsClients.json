@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Wofür es da ist",
     "text": [
-      "In Clients lebt jede Unterhaltung mit einem Kunden, über welchen Kanal sie auch hereinkam: E-Mail, SMS, Facebook, Instagram oder der Chat auf Ihrer Website. Ihr Team und Ihre Agenten arbeiten im selben Posteingang, sodass eine Person sehen kann, was ein Agent gesagt hat, eine Unterhaltung übernehmen und zurückgeben kann."
+      "Clients ist der Ort, an dem jede Unterhaltung mit einem Kunden liegt, über welchen Kanal sie auch hereinkam: E-Mail, SMS, WhatsApp, Facebook, Instagram oder der Chat auf Ihrer Website. Ihr Team und Ihre Agenten arbeiten im selben Posteingang, sodass eine Person sehen kann, was ein Agent gesagt hat, eine Unterhaltung übernehmen und zurückgeben kann."
     ]
   },
   "where": {
     "title": "Wo Sie es finden",
     "items": [
       "Drücken Sie in der Hauptnavigation auf <strong>Clients</strong>. Es öffnet sich auf dem <strong>Dashboard</strong>.",
-      "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>.",
+      "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert, und das + neben <strong>Posteingang</strong> öffnet <strong>Kanal hinzufügen</strong>.",
       "<strong>Aufgaben</strong>, oben im Menü, listet die Nachfassaktionen auf, die Ihr Team erledigen muss.",
       "Einstellungen für das ganze Team finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong> und <strong>Sprachen & Übersetzung</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Bevor Sie beginnen",
     "items": [
       "Beim ersten Öffnen von Clients wird <strong>Clients einen Monat kostenlos testen</strong> angeboten. Bis Sie einen Tarif wählen, wird nichts berechnet.",
-      "Unterhaltungen kommen an, sobald ein Kanal verbunden ist. Ein Administrator erledigt das einmal; siehe <channels>Kundenkanäle</channels>."
+      "Unterhaltungen kommen an, sobald ein Kanal verbunden ist. Jede Person im Team kann einen verbinden, für sich selbst oder für das Team. Siehe <channels>Kundenkanäle</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Meine",
-        "meaning": "Unterhaltungen, die Ihnen zugewiesen sind."
+        "meaning": "Unterhaltungen auf Ihren persönlichen Kanälen und Team-Unterhaltungen, die Ihnen zugewiesen sind. Im <strong>Postausgang</strong> enthält <strong>Meine</strong> die auf Ihren persönlichen Kanälen vorbereiteten Nachrichten, für Ihre eigenen Anfragen und in Ihnen zugewiesenen Unterhaltungen."
       },
       {
         "term": "Nicht zugewiesen",
@@ -187,17 +187,21 @@
       {
         "term": "Zustellung unbestätigt",
         "meaning": "Der Kanal hat Ihre Antwort angenommen, hat aber nie gemeldet, ob sie angekommen ist."
+      },
+      {
+        "term": "Nur Sie",
+        "meaning": "Ein persönlicher Kanal. Niemand sonst kann seine Unterhaltungen lesen oder beantworten, daher werden sie nie zugewiesen. Bei einer Team-Unterhaltung zeigt die Unterhaltung, wer sie bearbeitet; bei einer persönlichen steht dort <strong>Nur Sie</strong>."
       }
     ]
   },
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Administratoren verbinden Kanäle; jede Person im Team kann antworten, zuweisen und lösen.",
+      "Jede Person im Team kann einen Kanal verbinden, für sich selbst oder für das Team. Facebook und Instagram erfordern einen Inhaber oder Administrator der Organisation. Bei einem als <strong>Team</strong> verbundenen Kanal kann jede Person im Team antworten, unabhängig davon, wem die Unterhaltung zugewiesen ist.",
       "Ein Agent sendet pro Stunde und pro Tag nur eine begrenzte Anzahl automatischer Antworten an eine Unterhaltung, pausiert dann und sagt das.",
-      "Facebook und Instagram erlauben eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Das Antwortfeld zeigt Ihnen, wann dieses Fenster geschlossen ist.",
-      "Öffne unter Kunden den Posteingang und dann Konten. Deine persönlichen Postfächer stehen neben den Teamkanälen. Die Einstellungen eines Postfachs erreichst du über sein Menü.",
-      "In den Postfacheinstellungen kannst du einem bestimmten Agenten Zugriff geben, das Postfach einer anderen Person übertragen oder dem Team Zugriff auf bisherige und künftige Nachrichten und Anhänge geben. Wer ein Gmail-Postfach übernimmt, muss sich bei Google anmelden. Der Versand aus dem Teampostfach wird separat aktiviert."
+      "Facebook, Instagram und WhatsApp erlauben eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Das Antwortfeld zeigt Ihnen, wann dieses Fenster geschlossen ist.",
+      "Unter <strong>Posteingang</strong> › <strong>Konten</strong> erscheinen Ihre persönlichen Kanäle neben den Team-Kanälen, markiert mit <strong>Nur Sie</strong>. Öffnen Sie das Menü eines persönlichen Postfachs und wählen Sie <strong>Postfacheinstellungen öffnen</strong>, um es zu verwalten.",
+      "In den Postfacheinstellungen können Sie einem bestimmten Agenten Zugriff geben, die Inhaberschaft an eine andere Person übertragen oder das Postfach mit dem Team teilen. Siehe <share>Einen Kanal mit Ihrem Team teilen</share>. Ein neuer Gmail-Inhaber muss sich anmelden."
     ]
   }
 }

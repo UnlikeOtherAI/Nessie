@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { persistRunCheckpoint } from './execute/checkpoint.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { extendGenericWorkerAssignment } from './generic-worker-continuation.js'
 import { runWorkerReportTool } from './generic-worker-result.js'
@@ -45,7 +46,8 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     await prisma.thread.update({ where: { id: thread.id }, data: { title: 'Připraveno' } })
     await prisma.toolCall.update({ where: { id: call.id }, data: { endedAt: new Date(), success: true,
       outputPreview: JSON.stringify({ threadId: thread.id, title: 'Připraveno' }) } })
-    const context = { prisma, agentId: worker.id, channel, consumedSources: createConsumedSourceSink(),
+    const consumedSources = createConsumedSourceSink()
+    const context = { prisma, agentId: worker.id, channel, consumedSources,
       run: { id: child.id, threadId: thread.id, messageId: randomUUID() } } as unknown as BuiltinToolRuntimeContext
     await runWorkerReportTool(context, { version: 1, state: 'complete', summary: 'Title persisted: Připraveno.',
       evidence: [{ kind: 'tool_call', id: call.id }] })
@@ -69,8 +71,14 @@ dbTest('worker receipt records exact persisted fixture effects and rejects anoth
     assert.deepEqual(request.pendingInput, { workerAssignmentId: assignment.id })
     await prisma.run.update({ where: { id: child.id }, data: { status: 'waiting_input' } })
     await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'awaiting_input' } })
-    await prisma.runCheckpoint.create({ data: { organizationId, runId: child.id, agentId: worker.id,
-      threadId: thread.id, reason: 'needs_capability', note: 'Same assignment working state.' } })
+    const task = await prisma.task.create({ data: { organizationId, projectId: project.id,
+      agentId: worker.id, runId: child.id, title: 'Rename fixture thread' } })
+    await persistRunCheckpoint(prisma, {
+      organizationId, runId: child.id, agentId: worker.id, taskId: task.id, threadId: thread.id,
+      reason: 'capability_required', generation: 1, rootMessageId: null, note: 'Same assignment working state.',
+      sources: [], investigation: {}, basis: consumedSources.list(),
+      disclosureSources: consumedSources.privateConversationSources(),
+    })
     const owner = await prisma.user.create({ data: { email: `worker-browser-${randomUUID()}@example.test`,
       displayName: 'Unbound local fixture owner' } })
     browserOwnerId = owner.id

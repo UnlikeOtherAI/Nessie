@@ -1,6 +1,7 @@
+import { humanMayDispatchReply } from './comms-human-reply.js'
 import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
 import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
-import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
+import { CommsSourceAuthorityError, prepareCommsSourceAuthority, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   MetaGraphError,
@@ -9,7 +10,7 @@ import {
   type MetaGraphClient,
   type MetaProvider,
 } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { AT_REST_SECRET_PURPOSE, openSecret, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { commsAttachmentKindOfMime } from '@nessie/schemas'
 
 import {
@@ -99,12 +100,13 @@ export type CommsMetaReplyDeps = {
 }
 
 type Result = { messageId: string; deliveryState: 'sent' | 'delivery_unknown' }
+type MessagingProvider = MetaProvider | 'whatsapp'
 type Client = PrismaClient | Prisma.TransactionClient
 
 const windowFor = async (
   client: Client,
   input: CommsMetaReplyInput,
-  context: { provider: MetaProvider; humanAgentTag: boolean; now: Date },
+  context: { provider: MessagingProvider; humanAgentTag: boolean; now: Date },
 ) => {
   const latest = await client.commsMessage.findFirst({
     where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound' },
@@ -135,18 +137,15 @@ const authorStillSends = async (
   authority?: (tx: Prisma.TransactionClient) => Promise<boolean>,
 ): Promise<boolean> => {
   if (input.author.kind === 'person') {
-    const grant = await tx.commsEndpointGrant.findUnique({
-      where: { endpointId_userId: { endpointId, userId: input.author.userId } },
-      select: { role: true },
-    })
-    return conversation.assignedUserId === input.author.userId && grant !== null
+    return humanMayDispatchReply(tx, endpointId, input.author.userId, conversation.assignedUserId)
   }
   // A person always wins: an assigned or paused conversation accepts no agent send.
   if (conversation.assignedUserId !== null || conversation.automationPausedAt !== null) return false
   return authority ? authority(tx) : false
 }
 
-type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAgent: boolean }
+type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAgent: boolean;
+  whatsAppCredential?: string }
 
 /**
  * Re-read everything the send depends on under the endpoint and stream locks
@@ -156,7 +155,8 @@ type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAg
 const admitDispatch = (
   prisma: PrismaClient,
   input: CommsMetaReplyInput,
-  context: { endpointId: string; provider: MetaProvider; humanAgentTag: boolean; now: Date;
+  context: { endpointId: string; provider: MessagingProvider; humanAgentTag: boolean; now: Date;
+    source?: Awaited<ReturnType<typeof prepareCommsSourceAuthority>>; sourceRevision?: number;
     authority?: (tx: Prisma.TransactionClient) => Promise<boolean> },
 ): Promise<Admission> => prisma.$transaction(async (tx): Promise<Admission> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${context.endpointId}))`
@@ -165,7 +165,10 @@ const admitDispatch = (
   const [endpoint, stream, conversation, message] = await Promise.all([
     tx.commsEndpoint.findUnique({
       where: { id: context.endpointId },
-      select: { status: true, metaPageConnection: { select: { status: true } } },
+      select: { status: true, provider: true, audience: true, monitorAuthorizationOrigin: true,
+        monitorAuthorityRevision: true,
+        metaPageConnection: { select: { status: true } }, whatsAppConnection: { select: { tokenCiphertext: true,
+          subscribedAt: true } } },
     }),
     tx.commsStream.findFirst({
       where: {
@@ -193,9 +196,16 @@ const admitDispatch = (
     await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'failed' })
     return { refused }
   }
-  if (endpoint?.status !== 'active' || endpoint.metaPageConnection?.status !== 'active') {
-    return refuse('REPLY_UNAVAILABLE')
-  }
+  if (endpoint?.status !== 'active' || endpoint.provider !== context.provider) return refuse('REPLY_UNAVAILABLE')
+  if (context.provider === 'whatsapp') {
+    if (!endpoint.whatsAppConnection?.subscribedAt || !endpoint.whatsAppConnection.tokenCiphertext
+      || !endpoint.audience || (endpoint.audience === 'personal' && input.author.kind === 'agent')
+      || !context.source || endpoint.monitorAuthorityRevision !== context.sourceRevision) return refuse('REPLY_UNAVAILABLE')
+    try { await context.source(tx, endpoint.monitorAuthorizationOrigin) } catch (error) {
+      if (error instanceof CommsSourceAuthorityError) return refuse('REPLY_UNAVAILABLE')
+      throw error
+    }
+  } else if (endpoint.metaPageConnection?.status !== 'active') return refuse('REPLY_UNAVAILABLE')
   if (!stream || !conversation || message?.deliveryState !== 'pending') return refuse('CONVERSATION_CHANGED')
   if (!await authorStillSends(tx, input, context.endpointId, conversation, context.authority)) return refuse('REPLY_UNAVAILABLE')
   const window = await windowFor(tx, input, context)
@@ -204,7 +214,8 @@ const admitDispatch = (
     where: { clientRequestId: input.idempotencyKey },
     data: { deliveryState: 'dispatching', dispatchedAt: context.now },
   })
-  return { refused: null, humanAgent: window.extended }
+  return { refused: null, humanAgent: window.extended,
+    whatsAppCredential: endpoint.whatsAppConnection?.tokenCiphertext ?? undefined }
 })
 
 /** The send key was used before: report what happened to it, and never send it again. */
@@ -309,18 +320,22 @@ export const sendCommsMetaReply = async (
       endpoint: { organizationId: input.organizationId },
     },
     select: {
-      customerAddress: true,
+      customerAddress: true, externalStreamId: true,
       endpoint: { select: {
-        id: true, provider: true, status: true,
+        id: true, provider: true, status: true, teamId: true, audience: true, monitorUserId: true,
+        monitorAuthorizationOrigin: true, monitorAuthorityRevision: true,
+        whatsAppConnection: { select: { phoneId: true, subscribedAt: true } },
         metaPageConnection: { select: { id: true, status: true, pageId: true } },
       } },
     },
   })
   const endpoint = stream?.endpoint
   const connection = endpoint?.metaPageConnection
-  const provider = endpoint?.provider === 'facebook' || endpoint?.provider === 'instagram'
+  const provider: MessagingProvider | null = endpoint?.provider === 'facebook' || endpoint?.provider === 'instagram' || endpoint?.provider === 'whatsapp'
     ? endpoint.provider : null
-  if (!stream || !endpoint || !provider || endpoint.status !== 'active' || connection?.status !== 'active') {
+  if (!stream || !endpoint || !provider || endpoint.status !== 'active' || (provider === 'whatsapp'
+    ? !endpoint.whatsAppConnection?.subscribedAt || !deps.client.sendWhatsAppText || !endpoint.monitorUserId
+      || !endpoint.audience || (endpoint.audience === 'personal' && input.author.kind === 'agent') : connection?.status !== 'active')) {
     throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
   }
   if (commsReplyLength(provider, input.body) > commsReplyLimit(provider)!.max) {
@@ -330,7 +345,12 @@ export const sendCommsMetaReply = async (
   if (files.length > 0 && provider !== 'facebook') throw new CommsMetaReplyError('ATTACHMENTS_UNSUPPORTED')
   if (!input.body && files.length === 0) throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
   const authority = await prepareCommsReplyAgentAuthority(prisma, input)
-  const context = { endpointId: endpoint.id, provider, humanAgentTag: deps.humanAgentTag, authority }
+  const source = provider === 'whatsapp' && endpoint.monitorUserId
+    ? await prepareCommsSourceAuthority(prisma, { organizationId: input.organizationId, teamId: endpoint.teamId,
+      userId: endpoint.monitorUserId }, endpoint.monitorAuthorizationOrigin, input.sourceAuthority ?? {}) : undefined
+  const context = { endpointId: endpoint.id, provider: provider as MessagingProvider,
+    humanAgentTag: deps.humanAgentTag, authority,
+    source, sourceRevision: endpoint.monitorAuthorityRevision }
   if ((await windowFor(prisma, input, { ...context, now: now() })).state !== 'open') {
     throw new CommsMetaReplyError('REPLY_WINDOW_CLOSED')
   }
@@ -356,8 +376,34 @@ export const sendCommsMetaReply = async (
     await settle(prisma, input.idempotencyKey, { deliveryState: 'failed' })
     throw error
   }
-  const pageToken = authorized
-    ? await openCommsMetaPageToken(prisma, { connectionId: connection.id }, deps) : null
+  if (provider === 'whatsapp' && authorized && endpoint.whatsAppConnection && deps.client.sendWhatsAppText) {
+    const admission = await admitDispatch(prisma, input, { ...context, now: now() })
+    if (admission.refused) throw new CommsMetaReplyError(admission.refused)
+    const token = openSecret(deps.encryptionSecret, admission.whatsAppCredential!,
+      AT_REST_SECRET_PURPOSE.whatsAppCredential)
+    let providerId: string
+    try {
+      providerId = await deps.client.sendWhatsAppText({ phoneId: endpoint.whatsAppConnection.phoneId, token,
+        customerId: stream.externalStreamId, sendKey: input.idempotencyKey, body: input.body })
+    } catch (error) {
+      return settleFailedCall(prisma, input, { endpointId: endpoint.id, messageId: claimed.id }, error)
+    }
+    const accepted = await prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
+      const row = await tx.commsMessage.findUniqueOrThrow({ where: { id: claimed.id },
+        select: { deliveryState: true } })
+      if (row.deliveryState === 'failed') return false
+      await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'sent', providerMessageId: providerId })
+      return true
+    })
+    if (!accepted) throw new CommsMetaReplyError('PROVIDER_REJECTED')
+    return { messageId: claimed.id, deliveryState: 'sent' }
+  }
+  if (!authorized || !connection || provider === 'whatsapp') {
+    await settle(prisma, input.idempotencyKey, { deliveryState: 'failed' })
+    throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
+  }
+  const pageToken = await openCommsMetaPageToken(prisma, { connectionId: connection.id }, deps)
   if (!pageToken) {
     await settle(prisma, input.idempotencyKey, { deliveryState: 'failed' })
     throw new CommsMetaReplyError('REPLY_UNAVAILABLE')

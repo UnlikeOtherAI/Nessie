@@ -127,7 +127,8 @@
     "with_agent": "Keine Nachricht liegt bei einem Agenten. Eine Nachricht, die Sie mit einer Notiz zurückschicken, wartet hier, bis der Agent sie neu schreibt.",
     "sent": "Aus dem Postausgang wurde noch nichts gesendet.",
     "skipped": "Es wurden keine Nachrichten übersprungen.",
-    "scheduled": "Nichts ist geplant. Eine geplante Nachricht wartet hier, bis sie hinausgeht."
+    "scheduled": "Nichts ist geplant. Eine geplante Nachricht wartet hier, bis sie hinausgeht.",
+    "mine": "In dieser Liste gibt es keine Nachrichten für dich."
   },
   "row": {
     "rewritten": "Neu geschrieben",

@@ -1,4 +1,52 @@
 {
+  "phoneShare": {
+    "sms": "Todos en {{team}} podrán leer los nuevos SMS de {{number}} y responder. También verán los mensajes anteriores de remitentes externos verificados y las respuestas del asistente, incluidos los horarios disponibles que haya compartido. El equipo pagará las respuestas.",
+    "funding": "Configura los créditos de prepago y autoriza el gasto del agente que responde por el equipo en Administración › Números de teléfono. Después, vuelve a intentarlo.",
+    "action": "Compartir con {{team}}",
+    "consequence": "Todos los miembros de {{team}} podrán leer los mensajes de WhatsApp anteriores y futuros de {{number}}, ver sus contactos y archivos y responder. El historial compartido permanecerá en el equipo.",
+    "private": "Tus notas privadas, borradores y aprobaciones anteriores seguirán siendo privados.",
+    "sending": "Hay una respuesta pendiente de confirmación de entrega. Vuelve a intentarlo cuando se actualice su estado.",
+    "oneWay": "Después no podrás volver a hacerlo personal."
+  },
+  "smsChannel": {
+    "choose": "Elige un número",
+    "unavailable": "Este número no está disponible.",
+    "privateHistory": "Los mensajes que escribas en estas conversaciones permanecerán en Nessie.",
+    "empty": "Todavía no hay mensajes de texto.",
+    "more": "Mostrar conversaciones anteriores"
+  },
+  "whatsappSetup": {
+    "description": "Recibe mensajes y responde en un plazo de 24 horas.",
+    "meta": "Continuar con Meta",
+    "checking": "Comprobando tu número de WhatsApp…",
+    "number": "Número terminado en {{digits}}",
+    "pin": "PIN de WhatsApp",
+    "pinHelp": "Introduce el PIN de seis cifras de tu número. Si aún no tiene uno, elígelo ahora.",
+    "pinMismatch": "El PIN no corresponde a este número. Puedes restablecerlo en el Administrador de WhatsApp.",
+    "pinRequired": "Introduce el PIN de seis cifras para registrar este número.",
+    "manager": "Abrir el Administrador de WhatsApp",
+    "limited": "Demasiados intentos. Vuelve a intentarlo más tarde.",
+    "finishing": "Finalizando la configuración. Reintenta para comprobar el número y terminar de conectarlo.",
+    "expired": "La sesión ha caducado. Vuelve a iniciar sesión con Meta.",
+    "duplicate": "Este número ya está conectado a Nessie.",
+    "member": "Solo los miembros actuales del equipo pueden conectar este número.",
+    "unavailable": "No se pudo verificar el número. Vuelve a iniciar sesión con Meta.",
+    "retry": "Reintentar"
+  },
+  "audience": {
+    "question": "¿Para quién es?",
+    "personal": "Personal",
+    "team": "Equipo",
+    "personalHint": "Solo tú puedes leer los mensajes y responder.",
+    "teamHint": "Todos los miembros de {{team}} pueden leer los mensajes y responder.",
+    "back": "Atrás",
+    "connectPersonal": "Conectar para mí",
+    "connectTeam": "Conectar para {{team}}",
+    "onlyYou": "Solo tú",
+    "sharedWithTeam": "Compartido con {{team}}",
+    "shareTitle": "¿Compartir {{address}} con {{team}}?",
+    "cancel": "Cancelar"
+  },
   "navigation": {
     "businesses": "Empresas",
     "locations": "Ubicaciones",
@@ -101,7 +149,7 @@
       "metaOpening": "Abriendo Facebook…",
       "metaFailed": "No se pudo contactar con Facebook. Inténtalo de nuevo en un momento.",
       "mailbox": "Correo",
-      "mailboxDescription": "Correo enviado a un buzón que comparte tu equipo.",
+      "mailboxDescription": "Correo enviado a tu propia dirección o a una que comparte tu equipo.",
       "mailboxUnavailable": "Tu equipo aún no tiene una dirección de correo compartida.",
       "mailboxLabel": "Buzón",
       "mailboxOption": "{{label}} · {{address}}",
@@ -113,16 +161,18 @@
       "mailboxChoose": "Elegir buzón",
       "mailboxConnect": "Añadir dirección de correo",
       "sms": "SMS",
-      "smsDescription": "SMS a un número móvil desde el que envía tu equipo.",
+      "smsDescription": "SMS a tu propio número móvil o a uno desde el que envía tu equipo.",
       "smsAction": "Números de teléfono",
       "web": "Chat web",
       "webDescription": "Una burbuja de chat en tu propia web. Los visitantes te escriben aquí; respondes desde la bandeja de entrada o dejas que lo haga un agente.",
       "webAction": "Añadir chat web",
-      "webAdminOnly": "Los canales los añade un administrador."
+      "webAdminOnly": "Los canales los añade un administrador.",
+      "metaAdminOnly": "Facebook e Instagram los conecta un propietario o administrador de la organización."
     },
     "channelState": {
       "connected": "Conectado",
       "read_only": "Solo lectura",
+      "finishing_setup": "Terminando la configuración",
       "needs_reconnecting": "Hay que reconectar",
       "disconnected": "Desconectado"
     },
@@ -130,6 +180,15 @@
       "needsReconnecting": "Facebook ya no acepta el acceso de Nessie a esta cuenta. No están llegando mensajes nuevos.",
       "askAdministrator": "Pide a un administrador que lo vuelva a conectar.",
       "reconnect": "Reconectar"
+    },
+    "whatsapp": {
+      "finishing": "La configuración no ha terminado. Las respuestas y los agentes siguen desactivados hasta que WhatsApp confirme este número.",
+      "finishSetup": "Terminar la configuración",
+      "needsReconnecting": "WhatsApp ha dejado de aceptar el acceso de Nessie a este número. Las respuestas están en pausa hasta que se vuelva a conectar."
+    },
+    "sharedMail": {
+      "needsReconnecting": "Nessie no puede leer ni enviar este correo hasta que su propietario vuelva a conectar la cuenta de Google desde la que lo compartió.",
+      "askOwner": "Pide a la persona que lo compartió que lo vuelva a conectar."
     },
     "metaHealth": {
       "title": "Mensajes entrantes",

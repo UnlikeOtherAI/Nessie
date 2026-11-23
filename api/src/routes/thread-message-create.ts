@@ -1,3 +1,5 @@
+import { admitTicketReference, TicketReferenceUnavailable } from './ticket-reference.js'
+import { admitInvestigation, InvestigationRefused } from './message-investigation.js'
 import { admitWireframeMessageContext } from './wireframe-message-context.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -6,6 +8,9 @@ import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runt
 import {
   CHAT_MESSAGE_MAX_CHARS,
   detectSecrets,
+  readInvestigation,
+  readTicketReference,
+  ticketWorkThreadRefOf,
   isAdminActor,
   parseAgentId,
   parseUserId,
@@ -15,11 +20,13 @@ import {
 import {
   canPostInTicketWorkThread,
   findTicketWorkThread,
+  loadTicketWorkThreadGate,
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { CreateThreadMessageBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { projectMessageAuthors } from '../services/message-author-display.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { canSendDirectText } from '../services/direct-text-recipient.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
@@ -110,6 +117,10 @@ export const registerCreateThreadMessageRoute = (
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
+    if (body.directTextRecipientId
+      && !await canSendDirectText(prisma, actorContext, thread.id, body.directTextRecipientId)) {
+      return sendApiError(reply, 403, 'DIRECT_TEXT_UNAVAILABLE', 'This direct conversation is unavailable.')
+    }
     if (body.wireframeContext) {
       if (body.rootMessageId || body.alsoSendToChannel || body.attachmentIds?.length) {
         sendApiError(reply, 400, 'PACKAGE_AUTHORING_CONTEXT_INVALID', 'Send package edits directly in the editor conversation.')
@@ -143,12 +154,13 @@ export const registerCreateThreadMessageRoute = (
         'Set goal requires a signed-in person posting to an agent conversation.')
       return reply
     }
-    if (workThread && !(await canPostInTicketWorkThread(prisma, {
-      thread: workThread,
-      userId: actorContext.actor.actorId,
-      // The request's own UOA-verified role, not a local row that may lag it.
-      isOrganizationAdmin: isAdminActor(actorContext),
-    }))) {
+    const workViewer = { userId: actorContext.actor.actorId, isOrganizationAdmin: isAdminActor(actorContext) }
+    const workReferenceGate = workThread && body.ticketReference ? await loadTicketWorkThreadGate(prisma, {
+      ...workViewer, threadId, organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }) : null
+    if (workThread && !(body.ticketReference ? workReferenceGate?.viewerCanPost
+      : await canPostInTicketWorkThread(prisma, { ...workViewer, thread: workThread }))) {
       sendApiError(reply, 403, 'TICKET_WORK_THREAD_READ_ONLY', TICKET_WORK_THREAD_READ_ONLY_SENTENCE)
       return reply
     }
@@ -176,21 +188,56 @@ export const registerCreateThreadMessageRoute = (
         ? headerKey.trim().slice(0, 200)
         : undefined)
 
+    if (body.investigation && (!body.content?.trim() || body.content.length > 1000
+      || body.alsoSendToChannel || body.attachmentIds?.length || body.wireframeContext || body.explicitGoalIntent
+      || body.requiresConfirmation || actorContext.actor.actorType !== 'user')) {
+      sendApiError(reply, 400, 'INVALID_INVESTIGATION', 'Ask a question about one item in its reply thread.')
+      return reply
+    }
+    const ticketReference = body.ticketReference
+    // Old ticket cards posted a plain top-level message with this reserved send-key
+    // format. Fail closed during rollout instead of answering an unrelated parked card.
+    if (!ticketReference && /^ticket:[a-f0-9]{64}$/.test(clientMessageId ?? '')) {
+      return sendApiError(reply, 409, 'TICKET_REFERENCE_REQUIRED', 'Refresh the conversation before sending these tickets.')
+    }
+    if (ticketReference && (!body.rootMessageId || !clientMessageId || !body.content?.trim()
+      || actorContext.actor.actorType !== 'user' || body.agentMentions?.length || body.attachmentIds?.length
+      || body.alsoSendToChannel || body.requiresConfirmation || body.investigation || body.creditBudgetIntent
+      || body.explicitGoalIntent || body.wireframeContext || body.kelpieDeviceId || body.nativeBrowserClientId)) {
+      return sendApiError(reply, 400, 'INVALID_TICKET_REFERENCE', 'Send the selected tickets in their original reply thread.')
+    }
+    if (ticketReference && !workThread && ticketWorkThreadRefOf(thread.metadata)) {
+      return sendApiError(reply, 409, 'TICKET_REFERENCE_UNAVAILABLE', 'The selected tickets are no longer available in this conversation.')
+    }
+    const ticketWorkSteer = Boolean(workThread)
+    const selection = body.investigation
+    const admitEvidence = selection ? () => admitInvestigation(deps, actorContext, {
+      selection, channelId: thread.channel.id, threadId: thread.id,
+      rootMessageId: body.rootMessageId, pagedEvidence: body.pagedEvidence,
+    }, reply) : undefined
+
     let result
     try {
       result = await createThreadMessage(prisma, {
         identityDirectory:deps.uoaIdentityDirectory,
+        humanAuthority: deps.humanAuthority,
       // A signed-in session's composer send — the web admin, the desktop shell
       // and the iOS/Android WebView all post here. Session tokens only: agent
       // and voice credentials are refused on this route by the auth hook.
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+      ...(admitEvidence ? { admitInvestigation: admitEvidence } : {}),
+      ...(ticketReference ? { admitTicketReference: () => admitTicketReference(deps, actorContext, {
+        intent: ticketReference, channelId: thread.channel.id, threadId, rootMessageId: body.rootMessageId,
+        ...(workThread ? { work: { agentId: workThread.agentId, projectId: workThread.projectId,
+          wakes: workReferenceGate?.messageOutcome === 'wakes' } } : {}),
+      }) } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(body.wireframeContext ? { wireframeContext: body.wireframeContext } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
       ...(body.nativeBrowserClientId ? { nativeBrowserClientId: body.nativeBrowserClientId } : {}),
-      ...(workThread ? { ticketWorkSteer: true as const } : {}),
+      ...(ticketWorkSteer ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
       threadId: thread.id,
@@ -199,6 +246,8 @@ export const registerCreateThreadMessageRoute = (
       rootMessageId: body.rootMessageId,
       alsoSendToChannel: body.alsoSendToChannel,
       requiresConfirmation: body.requiresConfirmation,
+      directTextRecipientId: body.directTextRecipientId,
+      channelMentionUserIds: body.channelMentionUserIds,
       agentMentions: body.agentMentions?.map((mention) => ({
         agentId: parseAgentId(mention.agentId),
         ...(mention.principalUserId
@@ -206,9 +255,13 @@ export const registerCreateThreadMessageRoute = (
           : {}),
         type: mention.type,
       })),
-      embedding: messageEmbeddingForSender(sharedModelClient, actorContext),
+      embedding: body.directTextRecipientId ? undefined : messageEmbeddingForSender(sharedModelClient, actorContext),
       })
     } catch (error) {
+      if (error instanceof TicketReferenceUnavailable) {
+        return sendApiError(reply, 409, 'TICKET_REFERENCE_UNAVAILABLE', 'The selected tickets are no longer available in this conversation.')
+      }
+      if (error instanceof InvestigationRefused) return reply
       if (error instanceof ChannelPostForbiddenError) {
         sendApiError(reply, 403, 'CHANNEL_READ_ONLY', error.message)
         return reply
@@ -240,6 +293,17 @@ export const registerCreateThreadMessageRoute = (
         return reply
       }
       const originalMetadata = result.message.metadata
+      if (JSON.stringify(readTicketReference(originalMetadata)) !== JSON.stringify(ticketReference)
+        || (ticketReference && result.message.rootMessageId !== body.rootMessageId)) {
+        return sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send refers to a different ticket selection.')
+      }
+      const originalEvidence = readInvestigation(originalMetadata)
+      const samePage = !body.pagedEvidence
+        || JSON.stringify(originalEvidence?.pagedResult) === JSON.stringify(body.pagedEvidence.result)
+      if (!samePage || JSON.stringify(originalEvidence?.selection) !== JSON.stringify(body.investigation)) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send refers to different evidence.')
+        return reply
+      }
       const originalKelpieDevice = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata) ? originalMetadata.kelpieDeviceId : undefined
       const originalBrowserClient = typeof originalMetadata === 'object' && originalMetadata !== null
@@ -303,7 +367,7 @@ export const registerCreateThreadMessageRoute = (
     await deliverCreatedMessage(
       { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub },
       { actorContext, log: request.log, result, thread,
-        ticketWorkThread: workThread !== null },
+        ticketWorkThread: ticketWorkSteer },
     )
 
     return reply.code(201).send(

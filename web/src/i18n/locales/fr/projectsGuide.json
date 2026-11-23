@@ -115,7 +115,7 @@
       "Sous <strong>Supprimer le projet</strong>, choisissez <strong>Supprimer le projet</strong>, puis <strong>Supprimer</strong>."
     ],
     "after": [
-      "La suppression est irréversible. Nessie la refuse tant que le projet contient encore des documents ou que des ordinateurs sont partagés avec lui, et vous renvoie vers chacun d’eux, afin que rien ne soit perdu par inadvertance. Un projet reflétant une équipe ne peut pas être supprimé. Si vous voulez simplement le mettre de côté, archivez-le plutôt."
+      "La suppression est irréversible. Nessie la refuse tant que le projet contient encore des documents ou que des ordinateurs sont partagés avec lui, et vous renvoie vers chacun d’eux, afin que rien ne soit perdu par inadvertance. Un projet reflétant une équipe ne peut pas être supprimé. Si vous voulez simplement le mettre de côté, archivez-le plutôt. Une fois les documents restants déplacés ou supprimés, réessayez de supprimer le projet."
     ]
   },
   "words": {

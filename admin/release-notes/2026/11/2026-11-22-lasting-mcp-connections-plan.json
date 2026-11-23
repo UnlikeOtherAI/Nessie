@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Plan for MCP connections that last while they are used",
+  "changes": [
+    "Internal planning document only; nothing changes in Nessie yet. It describes how connected AI programs will stay connected until revoked or unused for 90 days."
+  ]
+}

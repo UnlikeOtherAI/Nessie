@@ -34,6 +34,7 @@ runDatabaseTest('parallel context evidence reads retain both spans and settle bo
       await controller.prepare([cover({ role: 'user', content: 'Keep both original sources.' }, 'direct_prompt')])
       const receipt = currentContextSourceReceipt(context)
       const refs = await Promise.all(['first', 'second'].map(label => retainContextEvidence({
+        investigations: [],
         prisma: pipeline.prisma, runId: seeded.runId, payload: { label, text: `${label} evidence` },
         sourceReceipts: [receipt],
       })))
@@ -51,7 +52,7 @@ runDatabaseTest('parallel context evidence reads retain both spans and settle bo
       assert.equal(budget.reservations.filter(row => row.state === 'confirmed').length, 2)
       assert.equal(budget.reservations.reduce((sum, row) => sum + row.toolCalls, 0), 2)
 
-      const expiredRef = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+      const expiredRef = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
         payload: { label: 'expired', text: 'This must remain out of the view.' }, sourceReceipts: [receipt] })
       const leading = controller.execute({ action: 'inspect' }, 'queue-leading-inspect')
       const cancellation = new AbortController()

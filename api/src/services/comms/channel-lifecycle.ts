@@ -5,6 +5,7 @@ import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { MetaGraphClient } from '@nessie/comms-meta'
 import { CommsChannelError } from './channel-error.js'
 import { requireManagedChannel } from './channel-access.js'
+import { disconnectClientsWhatsApp, disconnectSharedGmail } from './channel-disconnect.js'
 
 export const setChannelReplies = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, endpointId: string, enabled: boolean,
@@ -22,7 +23,13 @@ export const disconnectChannel = async (
   deps: { encryptionSecret: EncryptionKeyRingInput; client: MetaGraphClient | null },
 ) => {
   const endpoint = await requireManagedChannel(prisma, actor, endpointId)
-  if (endpoint.provider === 'email' && endpoint.grantRequired) {
+  // A direct WhatsApp number and a shared Gmail let go of their source; their history stays with the audience.
+  if (endpoint.provider === 'whatsapp' || (endpoint.provider === 'email' && endpoint.gmailProviderAccountId)) {
+    const target = { endpointId: endpoint.id, organizationId: endpoint.organizationId, userId: actor.actor.actorId }
+    const disconnected = endpoint.provider === 'whatsapp'
+      ? await disconnectClientsWhatsApp(prisma, target) : await disconnectSharedGmail(prisma, target)
+    if (!disconnected) throw new CommsChannelError(404, 'NOT_FOUND', 'Endpoint not found')
+  } else if (endpoint.provider === 'email' && endpoint.grantRequired) {
     const disconnected = await disconnectClientsEmail(prisma, {
       endpointId: endpoint.id, organizationId: endpoint.organizationId,
       teamId: endpoint.teamId, userId: actor.actor.actorId,

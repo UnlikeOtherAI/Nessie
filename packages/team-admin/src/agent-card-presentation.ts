@@ -22,7 +22,7 @@ const formatValue = (value: AgentCardValue): string => {
   return Array.isArray(value) ? value.join(', ') : String(value)
 }
 
-const blockLines = (block: AgentCardBlock): string[] => {
+const blockLines = (block: AgentCardBlock, title: string): string[] => {
   switch (block.type) {
     case 'text':
       return [block.markdown]
@@ -45,19 +45,21 @@ const blockLines = (block: AgentCardBlock): string[] => {
     // would make an agent's approved tool list unreadable everywhere but the
     // one client that can expand it.
     case 'details':
-      return [`${block.summary}:`, ...block.blocks.flatMap(blockLines)]
+      return [`${block.summary}:`, ...block.blocks.flatMap(child => blockLines(child, title))]
     case 'image':
       return [block.caption ? `[image: ${block.alt} — ${block.caption}]` : `[image: ${block.alt}]`]
     case 'link':
       return [`${block.label}: ${block.href}`]
     // The question and its lettered options: a person may answer "B" in the
     // chat, and whoever reads this text has to know what B was.
-    case 'choice':
+    case 'choice': {
+      const instruction = block.mode === 'single' ? 'Choose one' : 'Choose any'
       return [
-        `${block.label} (${block.mode === 'single' ? 'choose one' : 'choose any'})`,
+        block.label === title ? instruction : `${block.label} (${instruction.toLowerCase()})`,
         ...block.options.map((option, index) =>
           `${choiceOptionLetter(index)}) ${option.label}${option.description ? ` — ${option.description}` : ''}`),
       ]
+    }
     case 'input':
     case 'portrait':
     case 'secret':
@@ -93,7 +95,7 @@ export const renderAgentCardPlainText = (spec: AgentCardSpec): string => {
   lines.push(spec.service ? `${spec.service.label} — ${spec.title}` : spec.title)
   if (spec.subtitle) lines.push(spec.subtitle)
 
-  const body = spec.blocks.flatMap(blockLines)
+  const body = spec.blocks.flatMap(block => blockLines(block, spec.title))
   if (body.length > 0) lines.push('', ...body)
 
   const asks = inputLabels(spec)
@@ -213,16 +215,17 @@ export type AgentCardNoteState = {
  * without anybody rewriting the message.
  */
 export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
-  const buttons = state.spec.actions.map((action) => {
-    const tool = state.preparedTools?.[action.key]
-    return tool ? `${action.label} (runs ${tool})` : action.label
-  }).join(', ')
-  const parts = [`card "${state.spec.title}"`, `buttons: ${buttons}`]
+  const parts = [`card "${state.spec.title}"`]
   const choices = state.spec.blocks.flatMap((block) => (block.type === 'choice' ? [block] : []))
   const who = state.resolvedByName ?? 'someone'
   const when = state.resolvedAtLabel ? ` ${state.resolvedAtLabel}` : ''
 
   if (state.status === 'open') {
+    const buttons = state.spec.actions.map(action => {
+      const tool = state.preparedTools?.[action.key]
+      return tool ? `${action.label} (runs ${tool})` : action.label
+    })
+    parts.push(`buttons: ${buttons.join(', ')}`)
     parts.push(
       state.waitingForNames.length > 0
         ? `open, waiting for ${state.waitingForNames.join(', ')}`
@@ -256,9 +259,15 @@ export const buildAgentCardStateNote = (state: AgentCardNoteState): string => {
         : state.preparedOutcome === 'running'
         ? `${tool} started as prepared`
         : `${tool} did not finish as prepared; the agent took over`)
+    } else if (tool) {
+      parts.push(`selected prepared call ${tool}; execution not yet recorded`)
     }
   } else {
     parts.push(state.status)
+    if (state.resolvedActionKey) {
+      const selected = state.spec.actions.find(action => action.key === state.resolvedActionKey)
+      parts.push(`selected ${selected?.label ?? state.resolvedActionKey} by ${who}${when}`)
+    }
   }
 
   return `[${parts.join(' · ')}]`

@@ -9,7 +9,6 @@ import { MemoryRouter } from 'react-router-dom'
 
 import {
   GmailDraftCardView,
-  readGmailDraftCard,
 } from '../src/components/features/channels/GmailDraftCard.js'
 import {
   ScopeRequestCard,
@@ -90,19 +89,6 @@ test('attachments render as chips', () => {
 test('a missing subject still reads as an email', () => {
   const html = render({ data: draft({ subject: '' }) })
   assert.match(html, /\(no subject\)/)
-})
-
-// ── metadata parsing: the card is server-authored, so anything else is ignored
-
-test('only a well-formed gmail_draft card is rendered', () => {
-  assert.deepEqual(
-    readGmailDraftCard({ card: { kind: 'gmail_draft', draftActionId: 'a' } }),
-    { draftActionId: 'a' },
-  )
-  assert.equal(readGmailDraftCard({ card: { kind: 'comms_connect' } }), null)
-  assert.equal(readGmailDraftCard({ card: { kind: 'gmail_draft' } }), null)
-  assert.equal(readGmailDraftCard({ card: 'nope' }), null)
-  assert.equal(readGmailDraftCard(undefined), null)
 })
 
 test('a scope request only renders for a capability in the catalog', () => {

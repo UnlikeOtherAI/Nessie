@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Čemu služi",
     "text": [
-      "Kanal je adresa na koju vam kupci pišu: balončić chata na vašoj web-stranici, vaša Facebook stranica ili Instagram račun, zajednička adresa e-pošte ili broj mobitela. Povežete ga jednom i njegove poruke stižu u sandučić Clients, gdje ih vaš tim i agenti koje stavite na kanal odgovaraju."
+      "Kanal je adresa na koju vam kupci pišu: balončić chata na vašoj web-stranici, vaša Facebook stranica ili Instagram račun, adresa e-pošte, broj mobitela ili WhatsApp Business broj. Povežete ga jednom, za sebe ili za svoj tim, i njegove poruke stižu u sandučić Clients, gdje na njih odgovaraju vi, vaš tim i agenti koje stavite na kanal."
     ]
   },
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
       "<strong>Administracija</strong> › <strong>Clients</strong> › <strong>Kanali</strong> prikazuje svaki kanal, s <strong>Dodaj kanal</strong> na vrhu.",
-      "U izborniku Clients svaki kanal ima svoj redak pod <strong>Sandučić</strong> › <strong>Računi</strong>.",
+      "U izborniku Clients svaki kanal ima svoj redak pod <strong>Sandučić</strong> › <strong>Računi</strong>, a vaši osobni kanali označeni su s <strong>Samo vi</strong>. Gumb + pored <strong>Sandučić</strong> također otvara <strong>Dodaj kanal</strong>.",
       "Brojevi mobitela nalaze se pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong>, a zajedničke adrese e-pošte pod <strong>Administracija</strong> › <strong>Adrese e-pošte</strong>. Otvorite svoju adresu na popisu adresa e-pošte kako biste uredili njezine postavke. Samo vlasnici i administratori organizacije mogu upravljati adresama e-pošte tima i telefonskim brojevima."
     ]
   },
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Članovi tima mogu dodati kanal e-pošte za adresu kojom upravljaju. Za druge vrste kanala potreban je vlasnik ili administrator organizacije.",
+      "Svatko iz tima može dodati chat na web-stranici, adresu e-pošte, broj mobitela ili WhatsApp broj. Facebook i Instagram zahtijevaju vlasnika ili administratora organizacije.",
       "Za Facebook i Instagram: Facebook stranica kojom upravljate putem zadatka Messaging i, za Instagram, poslovni račun povezan s tom stranicom.",
-      "Za e-poštu: zajednička adresa tima povezana pod <strong>Administracija</strong> › <strong>Adrese e-pošte</strong>."
+      "Za e-poštu: adresa na koju se možete prijaviti. Vlasnici i administratori organizacije mogu dodati i zajednički sandučić tima povezan pod <strong>Administracija</strong> › <strong>Adrese e-pošte</strong>.",
+      "Za broj mobitela: broj koji je vlasnik ili administrator organizacije dodao pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong>, za vas ili za vaš tim.",
+      "Za WhatsApp: WhatsApp Business broj koji možete potvrditi kad se prijavite preko Mete."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Odgovarajte na zajedničku adresu e-pošte",
+    "title": "Povežite adresu e-pošte",
     "steps": [
-      "Pri dodavanju kanala odaberite e-poštu i povežite adresu kojom upravljate. Za Gmail koristite zaporku aplikacije. Novi kanal mogu čitati samo osobe kojima date pristup.",
-      "U <strong>Dodaj kanal</strong> pritisnite <strong>Odaberi sandučić</strong> pod <strong>E-pošta</strong>, odaberite sandučić tima i pritisnite <strong>Dodaj sandučić</strong>. Svi u timu tada mogu čitati njegove zajedničke poruke.",
-      "Kanal počinje kao <strong>Samo čitanje</strong>. Kad drugo više ništa ne odgovara s te adrese, popunite <strong>Počni slati iz Nessieja</strong> i pritisnite <strong>Aktiviraj slanje</strong>.",
-      "Pod <strong>Čita dolaznu poštu kao</strong> odaberite nekoga tko ostaje u timu; Nessie čita sandučić s njegovim pristupom."
+      "U <strong>Dodaj kanal</strong> pritisnite <strong>Dodaj adresu e-pošte</strong> pod <strong>E-pošta</strong>.",
+      "Pod <strong>Za koga je ovo?</strong> odaberite <strong>Osobni</strong> ili <strong>Tim</strong>, zatim pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i naziv vašeg tima.",
+      "U <strong>Poveži e-poštu</strong> unesite adresu i pritisnite <strong>Nastavi</strong>. Adresa Gmail ili Google Workspace otvara prijavu na Google, a odabir Googlea otvara je bez adrese. Za bilo koju drugu adresu Nessie traži sigurne postavke te adrese i pita za lozinku.",
+      "Za timski kanal postavke adrese tada se otvaraju na <strong>Podijeli s</strong> i naziv vašeg tima. Završite tamo, kako je opisano u <share>Podijelite kanal s timom</share>."
     ],
     "after": [
       "Kod e-pošte agent priprema odgovore, a osoba uvijek pritisne Pošalji.",
-      "U dijalogu za povezivanje e-pošte odaberite Google kako biste otvorili prijavu na Google bez unosa adrese. Za Gmail ili prepoznatu adresu Google Workspace, Nastavi također otvara prijavu na Google."
+      "Ako postoje timski sandučići koje možete dodati, odabir <strong>Tim</strong> ih navodi pod <strong>Sandučić</strong>. Odaberite jedan i pritisnite <strong>Dodaj sandučić</strong>, ili pritisnite <strong>Dodaj adresu e-pošte</strong> da povežete novu.",
+      "Timski sandučić dodan na taj način počinje kao <strong>Samo čitanje</strong>. Kad drugo više ništa ne odgovara s te adrese, popunite <strong>Počni slati iz Nessieja</strong> i pritisnite <strong>Aktiviraj slanje</strong>. Pod <strong>Čita dolaznu poštu kao</strong> odaberite nekoga tko ostaje u timu; Nessie čita sandučić s njegovim pristupom.",
+      "Adresa koju podijelite s timom može odmah slati odgovore."
     ]
   },
   "sms": {
     "title": "Dodajte broj mobitela",
     "text": [
       "Vlasnik ili administrator organizacije dodaje broj pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong> › <strong>Dodaj broj</strong>: odaberite tvrtku i državu, pošaljite prijavu za tu državu i pričekajte odobrenje, zatim odaberite broj i platite ga mjesečno. Odaberite tim koji ga koristi i pod <strong>Kamo idu dolazne poruke?</strong> odaberite <strong>Clients sandučić</strong> ili agenta.",
-      "Tekstualne poruke plaćaju se iz unaprijed uplaćenih kredita tima. Vaš poslužitelj mora imati postavljeno slanje tekstualnih poruka; ako nema, stranica to kaže."
+      "Svatko tko smije koristiti broj zatim ga povezuje u Clientsu."
+    ],
+    "steps": [
+      "U <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pod <strong>SMS</strong>.",
+      "Pod <strong>Za koga je ovo?</strong> odaberite <strong>Osobni</strong> za broj koji vam je dodijeljen ili <strong>Tim</strong> za jedan od brojeva tima.",
+      "Odaberite ga pod <strong>Broj</strong> i pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i naziv vašeg tima."
+    ],
+    "after": [
+      "Navode se samo brojevi koje smijete koristiti. Kad ih nema, dijalog kaže da vlasnik ili administrator organizacije dodaje telefonske brojeve pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong>.",
+      "Osobni broj otvara popis svojih razgovora, označen s <strong>Samo vi</strong>.",
+      "Poruke na timskom broju plaćaju se iz unaprijed uplaćenih kredita tima. Vaš poslužitelj mora imati postavljeno slanje tekstualnih poruka; ako nema, dijalog to kaže."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Samo čita",
         "meaning": "Agent čita razgovore kanala, njegove poruke u odlaznoj pošti i njegovu izlaznu komunikaciju. Nikad ne odgovara niti priprema nacrte ili poruke."
+      },
+      {
+        "term": "Samo vi",
+        "meaning": "Osobni kanal. Samo osoba koja ga je povezala može čitati i odgovarati."
+      },
+      {
+        "term": "Završavanje postavljanja",
+        "meaning": "Meta još nije potvrdila novi WhatsApp broj. Odgovori ostaju isključeni dok ga ne potvrdi. Pritisnite <strong>Pokušaj ponovo</strong> za novu provjeru."
       }
     ]
   },
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "WhatsApp još nije dostupan kao kanal Clientsa.",
-      "Facebook i Instagram dopuštaju odgovor unutar 24 sata od zadnje poruke kupca.",
+      "WhatsApp broj koji ovdje povežete služi za razgovore. Ne nudi se za Outreach predloške pod <strong>Pošalji na odobrenje</strong>.",
+      "Facebook, Instagram i WhatsApp dopuštaju odgovor unutar 24 sata od posljednje poruke kupca.",
       "Agent chata na web-stranici čita samo mape koje ste odabrali, bez obzira na to što drugdje smije vidjeti.",
       "Agent šalje najviše 8 automatskih odgovora na sat i 30 dnevno jednom razgovoru.",
-      "Sandučići koje povežete kao sebe, s <strong>Poveži sandučić</strong> pod <strong>Sandučići</strong>, vaša su osobna pošta. Nisu kanal tima. Ako je popis prazan, odaberite <strong>Poveži svoj prvi sandučić</strong>."
+      "Adresa e-pošte koju povežete kao <strong>Osobni</strong> ostaje vaša pošta, označena s <strong>Samo vi</strong>. Postaje timski kanal tek ako je podijelite."
+    ]
+  },
+  "audience": {
+    "title": "Osobni ili timski",
+    "text": [
+      "Kad dodate adresu e-pošte, broj mobitela ili WhatsApp broj, Nessie pita <strong>Za koga je ovo?</strong> Odaberite prije povezivanja."
+    ],
+    "items": [
+      "<strong>Osobni</strong>, odabran na početku: samo vi možete čitati i odgovarati. Kanal je označen s <strong>Samo vi</strong>.",
+      "<strong>Tim</strong>: svi u vašem timu mogu čitati i odgovarati, bez obzira kome je razgovor dodijeljen. Dodjela pokazuje tko ga vodi."
+    ],
+    "after": [
+      "Pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i naziv vašeg tima. Za WhatsApp gumb je <strong>Poveži</strong>.",
+      "Nitko drugi ne može otvoriti vaš osobni kanal: ni osoba kojoj je razgovor dodijeljen, ni vlasnik ili administrator organizacije. Njime upravljate samo vi.",
+      "Timskim kanalom upravlja osoba koja ga je povezala te vlasnici i administratori organizacije u timu. Mogu ga ponovno povezati ili odspojiti i odabrati njegove agente. Odspajanje zaustavlja nove poruke, a ono što tim već ima ostaje timu.",
+      "Chatovi na web-stranici, Facebook i Instagram uvijek pripadaju timu. Na njima, i na zajedničkom sandučiću tima dodanom iz <strong>Administracija</strong> › <strong>Adrese e-pošte</strong>, odgovaraju osobe pod <strong>Tko može odgovoriti</strong>.",
+      "Osobni kanal s timom možete podijeliti kasnije. Timski kanal ne može postati osobni. Pogledajte <share>Podijelite kanal s timom</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "Povežite WhatsApp",
+    "text": [
+      "Odgovarajte kupcima koji pišu na vaš WhatsApp Business broj. Prijavljujete se preko Mete, a Nessie provjerava broj prije nego što stigne ijedna poruka."
+    ],
+    "steps": [
+      "U <strong>Dodaj kanal</strong> pritisnite <strong>Poveži</strong> pod <strong>WhatsApp</strong>.",
+      "Pod <strong>Za koga je ovo?</strong> odaberite <strong>Osobni</strong> ili <strong>Tim</strong> i pritisnite <strong>Poveži za mene</strong> ili <strong>Poveži za</strong> i naziv vašeg tima.",
+      "Pritisnite <strong>Nastavi s Metom</strong> i slijedite Metine korake da odaberete svoju tvrtku i broj.",
+      "Natrag u Nessieju provjerite broj. Prikazuje se kao <strong>Broj koji završava na</strong> i zadnje četiri znamenke, uz vaš izbor <strong>Osobni</strong> ili <strong>Tim</strong> pored.",
+      "Ako Meta traži da se broj registrira, Nessie traži njegov šesteroznamenkasti <strong>WhatsApp PIN</strong>. Ako broj još nema PIN, odaberite ga sada. Ponovno pritisnite gumb za završetak."
+    ],
+    "after": [
+      "Kanal se otvara, a nove poruke na broj stižu u Sandučić.",
+      "Ako se PIN ne podudara, Nessie to kaže i nudi <strong>Otvori WhatsApp Manager</strong>, gdje ga možete resetirati.",
+      "Ako Nessie kaže <strong>Završavanje postavljanja</strong>, pritisnite <strong>Pokušaj ponovo</strong>. Odgovori ostaju isključeni dok Meta ne potvrdi broj.",
+      "Prijava u Metu traje 15 minuta. Nakon toga se ponovno prijavite u Metu.",
+      "Možete odgovoriti unutar 24 sata od posljednje poruke kupca, tekstom do 4.096 znakova. Nakon toga vaš nacrt ostaje u polju za odgovor, ali je <strong>Pošalji</strong> isključeno dok kupac ponovno ne napiše.",
+      "Fotografije, glasovne poruke, videozapisi i datoteke koje kupci šalju čuvaju se uz njihovu poruku. Odgovori su samo tekst.",
+      "Nessie nikad ne šalje odgovor dvaput. Ako WhatsApp ne potvrdi da je odgovor stigao, poruka prikazuje <strong>Isporuka nije potvrđena</strong>.",
+      "Agenti rade samo na WhatsApp broju povezanom kao <strong>Tim</strong>."
+    ]
+  },
+  "share": {
+    "title": "Podijelite kanal s timom",
+    "text": [
+      "Osobna adresa e-pošte, broj mobitela ili WhatsApp broj može postati timski. Dijeljenje radi samo u jednom smjeru: kanal se više ne može učiniti osobnim."
+    ],
+    "steps": [
+      "Otvorite kanal. Za adresu e-pošte otvorite njezin izbornik pod <strong>Sandučić</strong> › <strong>Računi</strong> i odaberite <strong>Otvori postavke sandučića</strong>, ili ga otvorite iz <strong>Vaše postavke</strong> › <strong>Povezani računi</strong>. Za broj mobitela ili WhatsApp otvorite ga pod <strong>Sandučić</strong> › <strong>Računi</strong>.",
+      "Pritisnite <strong>Podijeli s</strong> i naziv vašeg tima.",
+      "Pročitajte što tim dobiva: ranije i buduće poruke, njihove datoteke i kontakte te pravo odgovaranja. Vaše ranije privatne bilješke, nacrti i odobrenja ostaju kod vas.",
+      "Ponovno pritisnite <strong>Podijeli s</strong> i naziv vašeg tima za potvrdu. <strong>Odustani</strong> zadržava kanal osobnim."
+    ],
+    "after": [
+      "Za Gmail vas Nessie može prvo zamoliti da pritisnete <strong>Nastavi s Googleom</strong> kako biste dopustili čitanje i slanje pošte. Timski kanal tada radi preko vaše Google veze. Vaše oznake, razgovori s agentima, Drive i Kalendar ostaju privatni.",
+      "Za bilo koju drugu adresu e-pošte unesite <strong>Lozinka za vezu tima</strong> i pritisnite <strong>Pošalji poruke za provjeru</strong>. Nessie šalje jednu poruku na adresu i jednu s nje. Kad obje stignu, pritisnite <strong>Provjeri isporuku</strong>, zatim <strong>Podijeli s</strong> i naziv vašeg tima.",
+      "Dijeljenje sandučića isključuje vaše osobne radnje za dolazne poruke na njemu.",
+      "Dijeljenje broja mobitela dijeli njegove tekstualne poruke s vanjskim pošiljateljima i odgovore vašeg asistenta njima, uključujući slobodne termine koje je ponudio. Vaši vlastiti razgovori s asistentom ostaju privatni. Od tada tim plaća odgovore, pa su potrebni unaprijed uplaćeni krediti i timski agent koji odgovara na broj. Ako nešto od toga nedostaje, dijalog traži da to postavite pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong>.",
+      "Ako vaš tim već ima kanal za tu adresu e-pošte, dijalog umjesto toga nudi <strong>Otvori kanal tima</strong>, a vaša vlastita kopija ostaje privatna.",
+      "Ako se odgovor još šalje, pričekajte da se njegov status ažurira, pa podijelite."
     ]
   }
 }

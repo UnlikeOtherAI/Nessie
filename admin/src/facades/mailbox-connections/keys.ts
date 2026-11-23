@@ -8,5 +8,6 @@ export const mailboxConnectionKeys = {
   recipients: (connectionId: string, source = 'mailbox') =>
     ['mailbox-connections', connectionId, 'transfer-recipients', source] as const,
   transfers: ['mailbox-connections', 'gmail-transfers'] as const,
+  shareReview: (kind: string, id: string) => ['mailbox-connections', 'shares', kind, id] as const,
   shares: ['mailbox-connections', 'shares'] as const,
 }

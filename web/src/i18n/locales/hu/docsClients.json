@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Mire való",
     "text": [
-      "A Clients az a hely, ahol minden ügyféllel folytatott beszélgetés él, bármelyik csatornán érkezett is: e-mailen, SMS-ben, Facebookon, Instagramon vagy a weboldalán lévő csevegésben. A csapata és az ügynökei ugyanabban a postafiókban dolgoznak, így egy személy láthatja, mit mondott egy ügynök, átveheti a beszélgetést, és visszaadhatja."
+      "A Clients az a hely, ahol minden ügyféllel folytatott beszélgetés él, bármelyik csatornán érkezett is: e-mailen, SMS-ben, WhatsAppon, Facebookon, Instagramon vagy a weboldalán lévő csevegésben. A csapata és az ügynökei ugyanabban a postafiókban dolgoznak, így egy személy láthatja, mit mondott egy ügynök, átveheti a beszélgetést, és visszaadhatja."
     ]
   },
   "where": {
     "title": "Hol találja",
     "items": [
       "Nyomja meg a <strong>Clients</strong> gombot a fő navigációban. Az <strong>Irányítópulton</strong> nyílik meg.",
-      "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy.",
+      "A Clients menüben a <strong>Postafiók</strong> alatt az <strong>Összes</strong>, a <strong>Saját</strong> és a <strong>Hozzárendelés nélküli</strong> lehetőség van; utána a <strong>Fiókok</strong> alatt csatornánként egy sor, az <strong>Életciklus</strong> alatt pedig szakaszonként egy. A személyes csatornák <strong>Csak Ön</strong> jelzéssel vannak megjelölve, a <strong>Postafiók</strong> melletti + gombbal pedig megnyílik a <strong>Csatorna hozzáadása</strong>.",
       "A <strong>Feladatok</strong>, a menü tetején, a csapat által elvégzendő utánkövetéseket sorolja fel.",
       "A teljes csapat beállításai az <strong>Admin</strong> › <strong>Clients</strong> alatt vannak: <strong>Csatornák</strong>, <strong>Mentett válaszok</strong> és <strong>Nyelvek és fordítás</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Mielőtt elkezdi",
     "items": [
       "Először, amikor megnyitja a Clients-et, a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot ajánlja. Csomag kiválasztásáig semmi nem terhelődik.",
-      "A beszélgetések akkor érkeznek, ha a csatorna már csatlakoztatva van. Ezt egy adminisztrátor egyszer elvégzi; lásd: <channels>Ügyfélcsatornák</channels>."
+      "A beszélgetések akkor érkeznek, ha a csatorna már csatlakoztatva van. Bárki a csapatban csatlakoztathat egyet, magának vagy a csapatnak; lásd: <channels>Ügyfélcsatornák</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Saját",
-        "meaning": "Az Önhöz rendelt beszélgetések."
+        "meaning": "A személyes csatornáin lévő beszélgetések, valamint az Önhöz rendelt csapatbeszélgetések. A <strong>Kimenő üzenetek</strong> mappában a <strong>Saját</strong> lehetőség a személyes csatornáin előkészített üzeneteket tartja meg, az Ön kéréseihez és az Önhöz rendelt beszélgetésekhez."
       },
       {
         "term": "Hozzárendelés nélküli",
@@ -187,17 +187,21 @@
       {
         "term": "Kézbesítés nincs megerősítve",
         "meaning": "A csatorna elfogadta a válaszát, de soha nem mondta meg, megérkezett-e."
+      },
+      {
+        "term": "Csak Ön",
+        "meaning": "Személyes csatorna. Senki más nem olvashatja vagy válaszolhat a beszélgetéseire, ezért azokat soha nem rendelik hozzá senkihez: a beszélgetésnél a <strong>Csak Ön</strong> látszik ott, ahol egy csapatbeszélgetésnél az látszik, ki kezeli."
       }
     ]
   },
   "good": {
     "title": "Jó tudni",
     "items": [
-      "Csatornákat az adminisztrátorok csatlakoztatnak; a csapat bármely tagja válaszolhat, hozzárendelhet és lezárhat.",
+      "Bárki a csapatban csatlakoztathat csatornát, magának vagy a csapatnak; a Facebookhoz és az Instagramhoz a szervezet tulajdonosa vagy adminisztrátora szükséges. A <strong>Csapat</strong>ként csatlakoztatott csatornán bárki a csapatból válaszolhat, függetlenül attól, kihez van rendelve a beszélgetés.",
       "Egy ügynök egy beszélgetésbe csak korlátozott számú automatikus választ küld óránként és naponta, majd szünetel, és ezt megmondja.",
-      "A Facebook és az Instagram csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
-      "Az Ügyfelek alatt nyissa meg a Beérkezett üzenetek → Fiókok menüt. Saját postafiókjai a csapat csatornái mellett jelennek meg. A postafiók beállításait a menüjéből érheti el.",
-      "A postafiók beállításaiban hozzáférést adhatsz egy adott ügynöknek, átadhatod a tulajdonjogot másnak, vagy engedélyezheted a csapatnak a meglévő és a jövőbeli üzenetek és mellékletek olvasását. A Gmail-fiók új tulajdonosának be kell jelentkeznie. A csapat postafiókjából való küldést külön kell engedélyezni."
+      "A Facebook, az Instagram és a WhatsApp csak az ügyfél utolsó üzenetétől számított 24 órán belül engedi a választ. A válaszmező megmondja, mikor zárult le ez az időszak.",
+      "A <strong>Postafiók</strong> › <strong>Fiókok</strong> alatt a személyes csatornái a csapatcsatornák mellett jelennek meg, <strong>Csak Ön</strong> jelzéssel. Nyissa meg egy személyes postafiók menüjét, és válassza a <strong>Postafiók beállításainak megnyitása</strong> lehetőséget a kezeléséhez.",
+      "A postafiók beállításaiban egy adott ügynöknek hozzáférést adhat, a tulajdonjogot átadhatja másnak, vagy megoszthatja a postafiókot a csapattal; lásd: <share>Csatorna megosztása a csapatával</share>. Egy új Gmail-tulajdonosnak be kell jelentkeznie."
     ]
   }
 }

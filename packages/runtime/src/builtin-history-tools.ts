@@ -9,8 +9,8 @@ export const HISTORY_LOOKUP_TOOL_ID = 'history_lookup'
  * `message_search` can only confirm a phrase somebody already guessed: every
  * term must match, stop words are dropped, and it never lists what was said.
  * This is the other half — a page of the conversation as it happened. It
- * returns nothing a search could not: same channels, same unrestricted rows,
- * same provenance on the read.
+ * pages the same unrestricted rows as search. A settled-card reference reopens
+ * one message through the current thread's full conversation admission.
  *
  * Spec: docs/plans/2026-09-27-history-lookup-and-cache-stable-context.md.
  */
@@ -20,25 +20,26 @@ export const MESSAGE_HISTORY_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Read a conversation\'s messages in order, a page at a time.',
   label: 'Message History',
   description:
-    'Read the messages of a conversation in order, newest first, with each one\'s time, author, '
-    + 'link and text. Pass threadId from agent_conversations_list to read that exact conversation. Omit channelId to read the conversation you are in. Pass the returned '
-    + '`nextBefore` as `before` to read the page before it. Set `mine` to list only what you '
-    + 'posted. For more than a page or two, use history_lookup instead so the transcript stays '
-    + 'out of this conversation.',
+    'Read messages newest first with time, author, link and text. Defaults to this conversation. '
+    + 'Use history_lookup for more than two pages.',
   parameters: {
     type: 'object',
     properties: {
       channelId: {
         type: 'string',
-        description: 'Optional channel ID. Defaults to the conversation you are in.',
+        description: 'Channel to read.',
       },
       threadId: {
         type: 'string',
-        description: 'Optional exact conversation id from agent_conversations_list, checked for the current requester.',
+        description: 'Exact conversation from agent_conversations_list.',
+      },
+      cardRef: {
+        type: 'string',
+        description: 'Use alone to expand this chat’s cardRef or nextCardRef.',
       },
       before: {
         type: 'string',
-        description: 'Optional cursor: the `nextBefore` value from the previous page.',
+        description: 'Previous page’s nextBefore.',
       },
       limit: {
         type: 'integer',

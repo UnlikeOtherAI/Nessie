@@ -2,14 +2,14 @@
   "purpose": {
     "title": "Milleks see on",
     "text": [
-      "Kliendid on koht, kus elavad kõik vestlused kliendiga, olenemata sellest kanalist, kust need tulid: e-post, tekstisõnum, Facebook, Instagram või sinu veebilehe vestlusaken. Sinu meeskond ja sinu agendid töötavad samas postkastis, nii et inimene näeb, mida agent ütles, võib vestluse enda kätte võtta ja tagasi anda."
+      "Kliendid on koht, kus elavad kõik vestlused kliendiga, olenemata sellest, millisest kanalist need tulid: e-post, tekstisõnum, WhatsApp, Facebook, Instagram või sinu veebilehe vestlusaken. Sinu meeskond ja sinu agendid töötavad samas postkastis, nii et inimene näeb, mida agent ütles, võib vestluse enda kätte võtta ja tagasi anda."
     ]
   },
   "where": {
     "title": "Kust seda leida",
     "items": [
       "Vajuta põhinavigatsioonis <strong>Kliendid</strong>. See avaneb vahekaardil <strong>Ülevaade</strong>.",
-      "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>.",
+      "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
       "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",
       "Kogu meeskonna seaded asuvad jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Kanalid</strong>, <strong>Salvestatud vastused</strong> ja <strong>Keeled ja tõlge</strong>."
     ]
@@ -25,7 +25,7 @@
     "title": "Enne alustamist",
     "items": [
       "Esimesel Klientide avamisel pakutakse <strong>Proovi Kliente tasuta kuu aega</strong>. Midagi ei arvestata enne, kui valid paketi.",
-      "Vestlused saabuvad, kui kanal on ühendatud. Administraator teeb seda üks kord; vaata <channels>Kliendikanaleid</channels>."
+      "Vestlused saabuvad, kui kanal on ühendatud. Igaüks meeskonnas saab ühendada kanali, nii enda kui ka meeskonna jaoks; vaata <channels>Kliendikanaleid</channels>."
     ]
   },
   "dashboard": {
@@ -158,7 +158,7 @@
     "terms": [
       {
         "term": "Minu",
-        "meaning": "Sulle määratud vestlused."
+        "meaning": "Vestlused sinu isiklikel kanalitel ning sulle määratud meeskonnavestlused. Jaotises <strong>Väljuv kast</strong> hoiab <strong>Minu</strong> sinu isiklikel kanalitel ettevalmistatud sõnumeid, sinu enda taotluste jaoks ja sulle määratud vestlustes."
       },
       {
         "term": "Määramata",
@@ -187,17 +187,21 @@
       {
         "term": "Kohaletoimetamine kinnitamata",
         "meaning": "Kanal võttis sinu vastuse vastu, kuid ei öelnud kunagi, kas see jõudis kohale."
+      },
+      {
+        "term": "Ainult sina",
+        "meaning": "Isiklik kanal. Keegi teine ei saa selle vestlusi lugeda ega neile vastata, seega neid ei määrata kellelegi: vestluses on <strong>Ainult sina</strong> seal, kus meeskonnavestlus näitab, kes seda käsitleb."
       }
     ]
   },
   "good": {
     "title": "Hea teada",
     "items": [
-      "Administraatorid ühendavad kanaleid; kõik meeskonnas saavad vastata, määrata ja lahendada.",
+      "Igaüks meeskonnas saab kanali ühendada, nii enda kui meeskonna jaoks; Facebook ja Instagram nõuavad organisatsiooni omanikku või administraatorit. Kanalil, mis on ühendatud kui <strong>Meeskond</strong>, saavad kõik meeskonnas vastata, olenemata sellest, kellele vestlus on määratud.",
       "Agent saadab ühele vestlusele ainult piiratud arvu automaatseid vastuseid tunnis ja päevas, siis peatub ja ütleb seda.",
-      "Facebook ja Instagram lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuse kast ütleb sulle, millal see aken on sulgunud.",
-      "Ava jaotises Kliendid postkast ja seejärel kontod. Sinu isiklikud postkastid asuvad meeskonna kanalite kõrval. Postkasti seaded leiad selle menüüst.",
-      "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda postkasti üle teisele inimesele või lubada tiimil lugeda olemasolevaid ja tulevasi kirju koos manustega. Gmaili uus omanik peab sisse logima. Tiimi postkastist saatmine lubatakse eraldi."
+      "Facebook, Instagram ja WhatsApp lubavad vastata ainult 24 tunni jooksul pärast kliendi viimast sõnumit. Vastuse kast ütleb sulle, millal see aken on sulgunud.",
+      "Jaotises <strong>Postkast</strong> › <strong>Kontod</strong> on sinu isiklikud kanalid meeskonna kanalite kõrval, märgitud sõnadega <strong>Ainult sina</strong>. Ava isikliku postkasti menüü ja vali <strong>Ava postkasti seaded</strong>, et seda hallata.",
+      "Postkasti seadetes saad anda kindlale agendile juurdepääsu, anda üle omandiõiguse teisele inimesele või jagada postkasti oma meeskonnaga; vaata <share>Kanali jagamine oma meeskonnaga</share>. Gmaili uus omanik peab sisse logima."
     ]
   }
 }

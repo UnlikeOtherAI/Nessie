@@ -1,4 +1,4 @@
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import {
   OutboxItemListSchema,
   OutboxItemSchema,
@@ -91,10 +91,12 @@ export const useOutboxVersion = (id: string, version: number) => {
 const MOVING_POLL_MS = 4_000
 const POLL_MS = 30_000
 
-export type OutboxListFilter = { view?: OutboxView; request?: string; conversationId?: string; lifecycle?: string }
+export type OutboxListFilter = { mine?: boolean; view?: OutboxView; request?: string; conversationId?: string;
+  lifecycle?: string }
 
 const filterQuery = (filter: OutboxListFilter): string => {
   const params = new URLSearchParams()
+  if (filter.mine) params.set('mine', 'true')
   if (filter.view) params.set('view', filter.view)
   if (filter.request) params.set('request', filter.request)
   if (filter.lifecycle) params.set('lifecycle', filter.lifecycle)
@@ -103,14 +105,13 @@ const filterQuery = (filter: OutboxListFilter): string => {
 }
 
 /** The menu's counts and the requests with messages waiting. */
-export const useOutboxSummary = (enabled = true) => {
+export const useOutboxSummary = (enabled = true, mine = false) => {
   const api = useApiClient()
   return useQuery({
     enabled,
-    queryKey: customerCommsKeys.outboxSummary,
-    placeholderData: keepPreviousData,
+    queryKey: mine ? [...customerCommsKeys.outboxSummary, 'mine'] : customerCommsKeys.outboxSummary,
     refetchInterval: POLL_MS,
-    queryFn: async () => OutboxSummarySchema.parse(await api.get(`${ROOT}/summary`)),
+    queryFn: async () => OutboxSummarySchema.parse(await api.get(`${ROOT}/summary${mine ? '?mine=true' : ''}`)),
   })
 }
 

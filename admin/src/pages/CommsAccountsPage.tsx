@@ -11,6 +11,8 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
 import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
 import { useWebsiteChannels } from '../components/features/comms/newsletter/signup/WebsiteChannels'
 import { isWebsiteChatProvider } from '../components/features/comms/provider-names'
+import { useClientsSmsNumbers } from '../facades/comms/clients-sms'
+import { PersonalSmsThreads } from '../components/features/comms/PersonalSmsThreads'
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
 import { WebsiteChatPage } from './comms/WebsiteChatPage'
@@ -26,6 +28,8 @@ export const CommsAccountsPage = () => {
   const layout = useNavigationLayout()
   const canAdd = Boolean(useAuthSession().me?.context.teamId)
   const endpoints = useCommsEndpoints()
+  const privateNumbers = useClientsSmsNumbers('personal')
+  const personalSms = privateNumbers.isError ? undefined : privateNumbers.data?.find(number => number.endpointId === id)
   const websites = useWebsiteChannels()
   const [adding, setAdding] = useState(false)
   const showList = !id || layout === 'split'
@@ -56,7 +60,7 @@ export const CommsAccountsPage = () => {
             {showList ? (
               <ChannelList onAdd={canAdd ? () => setAdding(true) : undefined} selectedId={id} wide={none} />
             ) : null}
-            {id ? <ChannelDetail id={id} key={id} /> : layout === 'split' && !none ? (
+            {id && personalSms ? <PersonalSmsThreads number={personalSms} key={id} /> : id ? <ChannelDetail id={id} key={id} /> : layout === 'split' && !none ? (
               <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('accounts.select')}</div>
             ) : null}
           </div>

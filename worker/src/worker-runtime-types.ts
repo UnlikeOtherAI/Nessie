@@ -31,8 +31,11 @@ export type WorkerCoreSubscriptionDeps = {
   deepSignalMcpIdentity: ReturnType<typeof createDeepSignalMcpIdentityServiceFromEnv>
   deepCrm: DeepCrmConnection
   uoaAssuranceResolver?: UoaAssuranceResolver
-  humanAuthorityAdmission?: HumanAuthorityAdmission
-  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
+  // Required: built once in `startWorker` and handed to every registration. Left
+  // optional, a registration that was not given it re-admitted every saved UOA
+  // source with nothing and paused it as `required` (Clients, 2026-11-23).
+  humanAuthorityAdmission: HumanAuthorityAdmission
+  personDisplays: import('@nessie/team-admin').LivePersonDisplayResolver
   encryptionKeyRing: EncryptionKeyRingInput
   fileService: ReturnType<typeof createFileService>
   ledgerIdentity: ReturnType<typeof createLedgerIdentityServiceFromEnv>

@@ -4142,10 +4142,23 @@ form.fb-address {
   overflow: hidden;
 }
 
-.sidebar-menu-hint {
+/*
+ * The label wins the row: it keeps its full width (up to the row's) and a long
+ * hint, such as Shared with a long team name, takes what is left.
+ */
+.sidebar-menu-label:has(> .sidebar-menu-hint) > .truncate {
+  max-width: 100%;
   flex-shrink: 0;
+}
+
+.sidebar-menu-hint {
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
   color: var(--tx3);
   font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-menu-count {
@@ -5666,8 +5679,8 @@ form.fb-address {
 .admin-compose[data-expanded='false'] .mention-editor {
   min-height: var(--compose-line);
   max-height: var(--compose-line);
-  padding: calc((var(--compose-line) - 1.25rem) / 2) var(--compose-send-clearance)
-    calc((var(--compose-line) - 1.25rem) / 2) 16px;
+  padding: calc((var(--compose-line) - 1lh) / 2) var(--compose-send-clearance)
+    calc((var(--compose-line) - 1lh) / 2) 16px;
 }
 
 /* The thought-process dialog's composer is the editor and Send alone. No
@@ -5676,8 +5689,8 @@ form.fb-address {
 .admin-compose-bare .mention-editor,
 .admin-compose-bare[data-expanded='false'] .mention-editor {
   min-height: var(--compose-line);
-  padding: calc((var(--compose-line) - 1.25rem) / 2) var(--compose-send-clearance)
-    calc((var(--compose-line) - 1.25rem) / 2) 16px;
+  padding: calc((var(--compose-line) - 1lh) / 2) var(--compose-send-clearance)
+    calc((var(--compose-line) - 1lh) / 2) 16px;
 }
 
 /* A person's live executor lease, beside Run on executor
@@ -5960,9 +5973,17 @@ button.reaction-pill-active:focus-visible {
   border-color: var(--accent);
 }
 
-/* Structured messages are compact sheets inside the chat stream, rather than
-   miniature settings forms. `--panel` is the semantic paper surface: it is
-   white in light themes and remains legible in dark/high-contrast themes. */
+/* Cards keep a light reading surface inside every conversation theme. Empty
+   or unauthorized presenters must not leave a visible box in the transcript. */
+.chat-surface-part:not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  background-color: var(--panel);
+  color: var(--tx);
+  border-radius: var(--radius-lg);
+}
+.chat-surface-part:empty { display: none; }
+
 .chat-card {
   max-width: 42rem;
   margin-top: 8px;
@@ -6379,15 +6400,12 @@ button.reaction-pill-active:focus-visible {
 .agent-card-choice-answer {
   display: grid;
   gap: 2px;
+  color: var(--tx);
 }
 
-.agent-card-choice-answer > span:first-child {
+.agent-card-choice-answer-label {
   color: var(--tx3);
   font-size: 11px;
-}
-
-.agent-card-choice-answer > span + span {
-  color: var(--tx);
 }
 
 @media (pointer: coarse) {
@@ -9460,6 +9478,20 @@ textarea.email-composer-plain {
   color: var(--tx2);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* Who can read a conversation or message: Only you, or Shared with the team. */
+.comms-audience-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: var(--overlay);
+  padding: 1px 8px;
+  color: var(--tx2);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 /* The contact's lifecycle stage on a queue row, in its stage's tone. */

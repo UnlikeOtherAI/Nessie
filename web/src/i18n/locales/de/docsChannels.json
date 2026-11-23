@@ -2,23 +2,25 @@
   "purpose": {
     "title": "Wofür es da ist",
     "text": [
-      "Ein Kanal ist eine Adresse, an die Ihre Kunden schreiben: eine Chatblase auf Ihrer Website, Ihre Facebook-Seite oder Ihr Instagram-Konto, eine gemeinsame E-Mail-Adresse oder eine Mobilnummer. Sie verbinden ihn einmal, dann landen seine Nachrichten im Clients-Posteingang, wo Ihr Team und die Agenten, die Sie dem Kanal zugeordnet haben, sie beantworten."
+      "Ein Kanal ist eine Adresse, an die Ihre Kunden schreiben: eine Chatblase auf Ihrer Website, Ihre Facebook-Seite oder Ihr Instagram-Konto, eine E-Mail-Adresse, eine Mobilnummer oder eine WhatsApp-Business-Nummer. Verbinden Sie ihn einmal, für sich selbst oder für Ihr Team. Seine Nachrichten landen dann im Clients-Posteingang, wo Sie, Ihr Team und die Agenten, die Sie dem Kanal zugeordnet haben, sie beantworten."
     ]
   },
   "where": {
     "title": "Wo Sie es finden",
     "items": [
       "<strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> listet jeden Kanal auf, oben mit <strong>Kanal hinzufügen</strong>.",
-      "Im Menü Clients hat jeder Kanal unter <strong>Posteingang</strong> › <strong>Konten</strong> seine eigene Zeile.",
+      "Im Menü Clients hat jeder Kanal unter <strong>Posteingang</strong> › <strong>Konten</strong> seine eigene Zeile. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert. Das + neben <strong>Posteingang</strong> öffnet außerdem <strong>Kanal hinzufügen</strong>.",
       "Mobilnummern finden Sie unter <strong>Admin</strong> › <strong>Telefonnummern</strong>, gemeinsame E-Mail-Adressen unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Öffnen Sie in der Liste der E-Mail-Adressen Ihre eigene Adresse, um ihre Einstellungen zu ändern. Nur Inhaber und Admins der Organisation können Team-E-Mail-Adressen und Telefonnummern verwalten."
     ]
   },
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Teammitglieder können einen E-Mail-Kanal für eine Adresse hinzufügen, die sie selbst verwalten. Für andere Kanaltypen ist ein Inhaber oder Administrator der Organisation erforderlich.",
+      "Jedes Teammitglied kann einen Website-Chat, eine E-Mail-Adresse, eine Mobilnummer oder eine WhatsApp-Nummer hinzufügen. Facebook und Instagram erfordern einen Inhaber oder Administrator der Organisation.",
       "Für Facebook und Instagram: eine Facebook-Seite, die Sie mit der Aufgabe Nachrichten verwalten, und für Instagram ein Profikonto, das mit dieser Seite verknüpft ist.",
-      "Für E-Mail: eine gemeinsame Team-Adresse, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>."
+      "Für E-Mail: eine E-Mail-Adresse, bei der Sie sich anmelden können. Inhaber und Administratoren der Organisation können außerdem ein Team-Postfach hinzufügen, das unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> verbunden wird.",
+      "Für eine Mobilnummer: eine Nummer, die ein Inhaber oder Administrator der Organisation unter <strong>Admin</strong> › <strong>Telefonnummern</strong> hinzugefügt hat, für Sie oder für Ihr Team.",
+      "Für WhatsApp: eine WhatsApp-Business-Nummer, die Sie bei der Anmeldung bei Meta bestätigen können."
     ]
   },
   "websiteChat": {
@@ -58,23 +60,35 @@
     ]
   },
   "email": {
-    "title": "Eine gemeinsame E-Mail-Adresse beantworten",
+    "title": "E-Mail-Adresse verbinden",
     "steps": [
-      "Wähle beim Hinzufügen eines Kanals E-Mail aus und verbinde eine Adresse, die du verwaltest. Verwende für Gmail ein App-Passwort. Nur Personen, denen du Zugriff gibst, können den neuen Kanal lesen.",
-      "Drücken Sie unter <strong>Kanal hinzufügen</strong> bei <strong>E-Mail</strong> auf <strong>Postfach wählen</strong>, wählen Sie das Team-Postfach und drücken Sie <strong>Postfach hinzufügen</strong>. Alle im Team können dann dessen gemeinsame Nachrichten lesen.",
-      "Der Kanal beginnt als <strong>Nur lesen</strong>. Wenn von dieser Adresse nichts anderes mehr antwortet, füllen Sie <strong>Senden aus Nessie beginnen</strong> aus und drücken Sie <strong>Senden aktivieren</strong>.",
-      "Wählen Sie unter <strong>Liest eingehende Post als</strong> jemanden, der im Team bleibt; Nessie liest das Postfach mit dessen Zugriff."
+      "Drücken Sie unter <strong>Kanal hinzufügen</strong> bei <strong>E-Mail</strong> auf <strong>E-Mail-Adresse hinzufügen</strong>.",
+      "Wählen Sie unter <strong>Für wen ist das?</strong> <strong>Persönlich</strong> oder <strong>Team</strong> und drücken Sie dann <strong>Für mich verbinden</strong> oder <strong>Verbinden für</strong> und den Namen Ihres Teams.",
+      "Geben Sie unter <strong>E-Mail verbinden</strong> die Adresse ein und drücken Sie <strong>Weiter</strong>. Eine Gmail- oder Google-Workspace-Adresse öffnet die Google-Anmeldung; wählen Sie Google, öffnet sie sich auch ohne Adresse. Bei jeder anderen Adresse sucht Nessie die sicheren Einstellungen und fragt nach Ihrem Passwort.",
+      "Bei einem Team-Kanal öffnen sich die Einstellungen der Adresse danach bei <strong>Teilen mit</strong> und dem Namen Ihres Teams. Schließen Sie dort ab, wie unter <share>Einen Kanal mit Ihrem Team teilen</share> beschrieben."
     ],
     "after": [
       "Bei E-Mail bereitet ein Agent Antworten vor, und eine Person drückt immer auf Senden.",
-      "Wähle unter E-Mail verbinden Google, um die Google-Anmeldung ohne Eingabe einer Adresse zu öffnen. Bei Gmail oder einer erkannten Google-Workspace-Adresse öffnet auch Weiter die Google-Anmeldung."
+      "Wenn es Team-Postfächer gibt, die Sie hinzufügen können, listet die Auswahl <strong>Team</strong> sie unter <strong>Postfach</strong> auf. Wählen Sie eines und drücken Sie <strong>Postfach hinzufügen</strong>, oder drücken Sie <strong>E-Mail-Adresse hinzufügen</strong>, um ein neues zu verbinden.",
+      "Ein so hinzugefügtes Team-Postfach beginnt als <strong>Schreibgeschützt</strong>. Wenn von dieser Adresse nichts anderes mehr antwortet, füllen Sie <strong>Senden über Nessie starten</strong> aus und drücken Sie <strong>Senden aktivieren</strong>. Wählen Sie unter <strong>Eingehende Mail lesen als</strong> jemanden, der im Team bleibt; Nessie liest das Postfach mit dessen Zugriff.",
+      "Eine Adresse, die Sie mit dem Team teilen, kann sofort antworten."
     ]
   },
   "sms": {
     "title": "Eine Mobilnummer hinzufügen",
     "text": [
       "Ein Organisationsinhaber oder Administrator fügt eine Nummer unter <strong>Admin</strong> › <strong>Telefonnummern</strong> › <strong>Nummer hinzufügen</strong> hinzu: Wählen Sie Unternehmen und Land, senden Sie den Antrag des Landes und warten Sie auf die Genehmigung, dann wählen Sie eine Nummer und bezahlen sie monatlich. Wählen Sie das Team, das sie nutzt, und wählen Sie unter <strong>Wohin sollen eingehende Textnachrichten?</strong> den <strong>Clients-Posteingang</strong> oder einen Agenten.",
-      "Textnachrichten werden aus dem Prepaid-Guthaben des Teams bezahlt. Auf Ihrem Server muss das Versenden von Textnachrichten eingerichtet sein; ist es nicht eingerichtet, sagt die Seite das."
+      "Wer eine Nummer verwenden darf, verbindet sie anschließend in Clients."
+    ],
+    "steps": [
+      "Drücken Sie in <strong>Kanal hinzufügen</strong> bei <strong>SMS</strong> auf <strong>Verbinden</strong>.",
+      "Wählen Sie unter <strong>Für wen ist das?</strong> <strong>Persönlich</strong> für eine Ihnen zugewiesene Nummer oder <strong>Team</strong> für eine Nummer des Teams.",
+      "Wählen Sie sie unter <strong>Nummer</strong> aus und drücken Sie <strong>Für mich verbinden</strong> oder <strong>Verbinden für</strong> und den Namen Ihres Teams."
+    ],
+    "after": [
+      "Es werden nur Nummern aufgelistet, die Sie verwenden dürfen. Gibt es keine, weist der Dialog darauf hin, dass ein Inhaber oder Administrator der Organisation Telefonnummern unter <strong>Admin</strong> › <strong>Telefonnummern</strong> hinzufügt.",
+      "Eine persönliche Nummer öffnet eine Liste ihrer Unterhaltungen, markiert mit <strong>Nur Sie</strong>.",
+      "Textnachrichten über eine Team-Nummer werden aus dem Prepaid-Guthaben des Teams bezahlt. Auf Ihrem Server muss das Versenden von Textnachrichten eingerichtet sein; ist es nicht eingerichtet, weist der Dialog darauf hin."
     ]
   },
   "agents": {
@@ -142,17 +156,85 @@
       {
         "term": "Nur lesen",
         "meaning": "Der Agent liest die Unterhaltungen des Kanals, seine Outbox-Nachrichten und sein Outreach. Er antwortet nie, entwirft nie und bereitet keine Nachrichten vor."
+      },
+      {
+        "term": "Nur Sie",
+        "meaning": "Ein persönlicher Kanal. Nur die Person, die ihn verbunden hat, kann lesen und antworten."
+      },
+      {
+        "term": "Einrichtung wird abgeschlossen",
+        "meaning": "Meta hat eine neue WhatsApp-Nummer noch nicht bestätigt. Antworten bleiben aus, bis es geschieht. Drücken Sie <strong>Erneut versuchen</strong>, um erneut zu prüfen."
       }
     ]
   },
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "WhatsApp ist als Clients-Kanal noch nicht verfügbar.",
-      "Facebook und Instagram erlauben eine Antwort innerhalb von 24 Stunden nach der letzten Nachricht des Kunden.",
+      "Eine WhatsApp-Nummer, die Sie hier verbinden, dient Unterhaltungen. Sie wird nicht für Outreach-Vorlagen unter <strong>Zur Genehmigung einreichen</strong> angeboten.",
+      "Facebook, Instagram und WhatsApp erlauben eine Antwort innerhalb von 24 Stunden nach der letzten Nachricht des Kunden.",
       "Ein Agent des Website-Chats liest nur die Ordner, die Sie gewählt haben, was er anderswo auch sehen dürfte.",
       "Ein Agent sendet höchstens 8 automatische Antworten pro Stunde und 30 pro Tag an eine Unterhaltung.",
-      "Postfächer, die Sie selbst verbinden – mit <strong>Postfach verbinden</strong> unter <strong>Postfächer</strong> –, sind Ihre eigene Post. Sie sind kein Team-Kanal. Wenn die Liste leer ist, wählen Sie <strong>Erstes Postfach verbinden</strong>."
+      "Eine E-Mail-Adresse, die Sie als <strong>Persönlich</strong> verbinden, bleibt Ihre eigene Post und ist mit <strong>Nur Sie</strong> markiert. Sie wird nur dann zu einem Team-Kanal, wenn Sie sie teilen."
+    ]
+  },
+  "audience": {
+    "title": "Persönlich oder Team",
+    "text": [
+      "Wenn Sie eine E-Mail-Adresse, eine Mobilnummer oder eine WhatsApp-Nummer hinzufügen, fragt Nessie <strong>Für wen ist das?</strong> Wählen Sie, bevor Sie sie verbinden."
+    ],
+    "items": [
+      "<strong>Persönlich</strong>, zunächst ausgewählt: Nur Sie können lesen und antworten. Der Kanal ist mit <strong>Nur Sie</strong> markiert.",
+      "<strong>Team</strong>: Alle im Team können lesen und antworten, unabhängig davon, wem die Unterhaltung zugewiesen ist. Die Zuweisung einer Unterhaltung zeigt, wer sie bearbeitet."
+    ],
+    "after": [
+      "Drücken Sie <strong>Für mich verbinden</strong> oder <strong>Verbinden für</strong> und den Namen Ihres Teams. Bei WhatsApp lautet die Schaltfläche <strong>Verbinden</strong>.",
+      "Niemand sonst kann Ihren persönlichen Kanal öffnen: weder die Person, der eine Unterhaltung zugewiesen ist, noch ein Inhaber oder Administrator der Organisation. Nur Sie verwalten ihn.",
+      "Ein Team-Kanal wird von der Person verwaltet, die ihn verbunden hat, sowie von Inhabern und Administratoren des Teams. Sie können ihn neu verbinden oder trennen und seine Agenten auswählen. Wenn Sie ihn trennen, kommen keine neuen Nachrichten mehr an. Was das Team bereits hat, bleibt beim Team.",
+      "Website-Chats, Facebook und Instagram gehören immer dem Team. Bei diesen sowie bei einem Team-Postfach, das unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong> hinzugefügt wurde, antworten die Personen unter <strong>Wer antworten darf</strong>.",
+      "Einen persönlichen Kanal können Sie später mit dem Team teilen. Ein Team-Kanal kann nicht persönlich werden. Siehe <share>Einen Kanal mit Ihrem Team teilen</share>."
+    ]
+  },
+  "whatsapp": {
+    "title": "WhatsApp verbinden",
+    "text": [
+      "Beantworten Sie Kundennachrichten, die an Ihre WhatsApp-Business-Nummer gesendet werden. Sie melden sich bei Meta an, und Nessie prüft die Nummer, bevor eine Nachricht ankommt."
+    ],
+    "steps": [
+      "Drücken Sie in <strong>Kanal hinzufügen</strong> bei <strong>WhatsApp</strong> auf <strong>Verbinden</strong>.",
+      "Wählen Sie unter <strong>Für wen ist das?</strong> <strong>Persönlich</strong> oder <strong>Team</strong> und drücken Sie <strong>Für mich verbinden</strong> oder <strong>Verbinden für</strong> und den Namen Ihres Teams.",
+      "Drücken Sie <strong>Mit Meta fortfahren</strong> und folgen Sie den Schritten von Meta, um Ihr Unternehmen und Ihre Nummer auszuwählen.",
+      "Zurück in Nessie prüfen Sie die Nummer. Sie wird als <strong>Nummer endet auf</strong> mit ihren letzten vier Ziffern angezeigt, daneben Ihre Auswahl <strong>Persönlich</strong> oder <strong>Team</strong>.",
+      "Wenn Meta eine Registrierung der Nummer verlangt, fragt Nessie nach der sechsstelligen <strong>WhatsApp-PIN</strong>. Hat die Nummer noch keine PIN, wählen Sie jetzt eine. Drücken Sie die Schaltfläche erneut, um die Einrichtung abzuschließen."
+    ],
+    "after": [
+      "Der Kanal öffnet sich, und neue Nachrichten an die Nummer erscheinen im Posteingang.",
+      "Wenn die PIN nicht übereinstimmt, sagt Nessie das und bietet <strong>WhatsApp Manager öffnen</strong> an, wo Sie sie zurücksetzen können.",
+      "Zeigt Nessie <strong>Einrichtung wird abgeschlossen</strong> an, drücken Sie <strong>Erneut versuchen</strong>. Antworten bleiben aus, bis Meta die Nummer bestätigt.",
+      "Die Anmeldung bei Meta gilt 15 Minuten. Danach melden Sie sich erneut bei Meta an.",
+      "Sie können innerhalb von 24 Stunden nach der letzten Nachricht des Kunden antworten, mit Text von bis zu 4.096 Zeichen. Danach bleibt Ihr Entwurf im Antwortfeld, aber <strong>Senden</strong> ist deaktiviert, bis der Kunde wieder schreibt.",
+      "Fotos, Sprachnachrichten, Videos und Dateien, die Kunden senden, werden mit der Nachricht gespeichert. Antworten sind nur als Text möglich.",
+      "Nessie sendet eine Antwort nie zweimal. Wenn WhatsApp nicht bestätigt, dass eine Antwort angekommen ist, zeigt die Nachricht <strong>Zustellung unbestätigt</strong> an.",
+      "Agenten arbeiten nur mit einer WhatsApp-Nummer, die als <strong>Team</strong> verbunden ist."
+    ]
+  },
+  "share": {
+    "title": "Einen Kanal mit Ihrem Team teilen",
+    "text": [
+      "Eine persönliche E-Mail-Adresse, Mobilnummer oder WhatsApp-Nummer kann zur Nummer des Teams werden. Das Teilen funktioniert nur in eine Richtung: Der Kanal kann danach nicht wieder persönlich werden."
+    ],
+    "steps": [
+      "Öffnen Sie den Kanal. Bei einer E-Mail-Adresse öffnen Sie ihr Menü unter <strong>Posteingang</strong> › <strong>Konten</strong> und wählen <strong>Postfacheinstellungen öffnen</strong>, oder Sie öffnen sie über <strong>Ihre Einstellungen</strong> › <strong>Verbundene Konten</strong>. Bei einer Mobil- oder WhatsApp-Nummer öffnen Sie sie unter <strong>Posteingang</strong> › <strong>Konten</strong>.",
+      "Drücken Sie <strong>Teilen mit</strong> und den Namen Ihres Teams.",
+      "Lesen Sie, was das Team erhält: frühere und künftige Nachrichten, deren Dateien und Kontakte sowie das Recht zu antworten. Ihre früheren privaten Notizen, Entwürfe und Freigaben bleiben bei Ihnen.",
+      "Drücken Sie <strong>Teilen mit</strong> und den Namen Ihres Teams noch einmal zur Bestätigung. <strong>Abbrechen</strong> lässt den Kanal persönlich."
+    ],
+    "after": [
+      "Bei Gmail bittet Nessie Sie möglicherweise zuerst, <strong>Mit Google fortfahren</strong> zu drücken, um das Lesen und Senden von E-Mails zu erlauben. Der Team-Kanal arbeitet dann über Ihre Google-Verbindung. Ihre Labels, Unterhaltungen mit Agenten, Drive und Kalender bleiben privat.",
+      "Bei jeder anderen E-Mail-Adresse geben Sie das <strong>Passwort für die Teamverbindung</strong> ein und drücken <strong>Bestätigungsmails senden</strong>. Nessie sendet eine Nachricht an die Adresse und eine von ihr. Sobald beide angekommen sind, drücken Sie <strong>Zustellung prüfen</strong> und dann <strong>Teilen mit</strong> und den Namen Ihres Teams.",
+      "Das Teilen eines Postfachs schaltet Ihre privaten eingehenden Aktionen darauf aus.",
+      "Das Teilen einer Mobilnummer teilt ihre Textnachrichten mit externen Absendern sowie die Antworten Ihres Assistenten an sie, einschließlich etwaiger angebotener freier Termine. Ihre eigenen Unterhaltungen mit Ihrem Assistenten bleiben privat. Ab dann bezahlt das Team die Antworten, daher braucht es Prepaid-Guthaben und einen Team-Agenten, der die Nummer beantwortet. Fehlt eines davon, fordert der Dialog Sie auf, beides unter <strong>Admin</strong> › <strong>Telefonnummern</strong> einzurichten.",
+      "Hat Ihr Team bereits einen Kanal für diese E-Mail-Adresse, bietet der Dialog stattdessen <strong>Teamkanal öffnen</strong> an; Ihre eigene Kopie bleibt privat.",
+      "Wird noch eine Antwort gesendet, warten Sie, bis ihr Status aktualisiert ist, und teilen Sie dann."
     ]
   }
 }

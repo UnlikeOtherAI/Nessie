@@ -3,7 +3,6 @@ import { openViewportContext } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 const boardPath = (projectId) => `/api/projects/${projectId}/boards`
-const spacePath = '/api/knowledge-base/spaces'
 
 const serverFailure = (route) => route.fulfill({
   body: JSON.stringify({ error: { code: 'TEST_FAILURE', message: 'fixture failure' } }),
@@ -33,19 +32,20 @@ export const exerciseProjectLoadFailures = async ({
     token,
   })
   let failBoards = false
-  let failSpaces = false
-  let holdDestinationBoards = false
+  let failProjectDocs = false
+  // Navigation prewarms sidebar projects, so hold even the first destination read.
   let releaseDestinationBoards
+  const destinationGate = new Promise((resolve) => { releaseDestinationBoards = resolve })
   const routeRequest = async (route) => {
     const request = new URL(route.request().url())
     if (failBoards && request.pathname === boardPath(project.id)) return serverFailure(route)
     if (
-      failSpaces
-      && request.pathname === spacePath
-      && request.searchParams.get('projectId') === project.id
+      failProjectDocs
+      && route.request().method() === 'POST'
+      && request.pathname === `/api/knowledge-base/projects/${project.id}/documents`
     ) return serverFailure(route)
-    if (holdDestinationBoards && request.pathname === boardPath(destinationProject.id)) {
-      await new Promise((resolve) => { releaseDestinationBoards = resolve })
+    if (request.pathname === boardPath(destinationProject.id)) {
+      await destinationGate
     }
     return route.continue()
   }
@@ -56,9 +56,9 @@ export const exerciseProjectLoadFailures = async ({
   try {
     failBoards = true
     await page.goto(`${adminUrl}/projects/${project.id}/board`, { waitUntil: 'domcontentloaded' })
-    const boardFailure = page.getByText('Failed to load boards.')
+    const boardFailure = page.getByText("Couldn't load boards.").filter({ has: page.getByRole('button', { name: 'Retry', exact: true }) })
     await boardFailure.waitFor()
-    await page.getByText("Couldn't load boards.").waitFor()
+    await page.getByText('Could not load boards.', { exact: true }).waitFor()
     assert.equal(
       await page.getByText('There are no boards yet.', { exact: true }).count(),
       0,
@@ -72,11 +72,8 @@ export const exerciseProjectLoadFailures = async ({
     await page.getByText(sourceTask.title, { exact: true }).waitFor()
     await shot(page, 'desktop-project-board-load-recovered')
 
-    // Documents is a Finder now: the project tab starts inside the project's
-    // own folder, so a failed spaces read is reported by the column itself.
-    // The rule is unchanged — an empty folder and a dead server must never
-    // look the same, which is exactly what "Nothing here yet" would claim.
-    failSpaces = true
+    // The Docs tab resolves its canonical folder before loading its contents.
+    failProjectDocs = true
     await page.goto(`${adminUrl}/projects/${project.id}/docs`, { waitUntil: 'domcontentloaded' })
     const docsFailure = page.getByText('Couldn’t load these documents.')
     await docsFailure.waitFor()
@@ -87,7 +84,7 @@ export const exerciseProjectLoadFailures = async ({
     )
     await docsFailure.getByRole('button', { name: 'Retry', exact: true }).waitFor()
     await shot(page, 'desktop-project-docs-load-failure')
-    failSpaces = false
+    failProjectDocs = false
     await docsFailure.getByRole('button', { name: 'Retry', exact: true }).click()
     // Recovered means the failure is gone and the browser is on screen — not
     // any particular folder contents, which depend on what this project
@@ -98,12 +95,11 @@ export const exerciseProjectLoadFailures = async ({
 
     await page.goto(`${adminUrl}/projects/${project.id}/board?board=${sourceBoard.id}`, { waitUntil: 'domcontentloaded' })
     await page.getByText(sourceTask.title, { exact: true }).waitFor()
-    holdDestinationBoards = true
     await page.getByRole('button', { name: `Expand ${destinationProject.name} sections` }).click()
     const destinationSections = page.locator(`[id$="-${destinationProject.id}-sections"]`)
     await destinationSections.waitFor()
     // The section list's Boards opens the project's working board.
-    await destinationSections.locator(`a[href="/projects/${destinationProject.id}/board"]`).click()
+    await destinationSections.getByRole('link', { name: 'Boards', exact: true }).click()
     await page.waitForFunction(
       (projectId) => window.location.pathname === `/projects/${projectId}/board`,
       destinationProject.id,
@@ -124,11 +120,10 @@ export const exerciseProjectLoadFailures = async ({
       'the active destination does not retain a prior project board during its own read',
     )
     await shot(page, 'desktop-project-destination-load-pending')
-    releaseDestinationBoards?.()
+    releaseDestinationBoards()
     await destinationLayer.locator('[data-kanban-board-viewport]').waitFor()
-    holdDestinationBoards = false
   } finally {
-    releaseDestinationBoards?.()
+    releaseDestinationBoards()
     await target.close()
     await context.close()
   }

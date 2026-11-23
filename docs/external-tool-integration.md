@@ -448,6 +448,18 @@ acknowledgement produces an explicit update-required failure, never silent
 coverage. Deploy upstream support before deploying this sender. Other external
 products must implement the same contract before they can complete a chat.
 
+The chat call advertises the supported A2UI profile in
+`params._meta["nessie.works/a2ui"]`. Return a plain-text `reply` and, optionally,
+complete v1.0 Basic `createSurface` envelopes in `cards[]`. Each turn can display
+four distinct surfaces, each with up to 64 components and 16,384 characters of
+literal and model text. Supported components are Column, Row, Card, Text and
+Divider. Use component IDs of up to 64 ASCII letters, digits or underscores.
+Start each ID with a letter or underscore. Text can bind to a single string key
+in the envelope's data model. Other components, actions, function calls and
+per-component catalog overrides cause Nessie to skip that surface.
+Activity records stay in `activities[]`. Older flat result cards can coexist
+with Basic envelopes in order. Conversation history uses the same representation.
+
 Some first-party products (e.g. **DeepSignal**) are surfaced not as a *toolset
 inside* an agent run but as a **peer conversation** — a per-user DM channel whose
 bound agent has `executionMode = external_mcp`. Nessie runs **no inference** for
