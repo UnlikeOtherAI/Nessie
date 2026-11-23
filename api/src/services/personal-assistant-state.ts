@@ -3,6 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { parseAgentId, parseChannelId, parseOrganizationId, parseProjectId,
   parseRunId, parseTeamId, parseThreadId, personalAssistantHomeKey,
   type AuthorizedActionContext } from '@nessie/schemas'
+import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import { ensureDefaultThread, loadLastMessageAtByThread, readAgentVoiceName } from '@nessie/team-admin'
 import { PersonalAssistantStateResponseSchema } from '../contracts/agents.js'
 import { ThreadRecordSchema } from '../contracts/messaging.js'
@@ -193,6 +194,10 @@ export const loadPersonalAssistantStateRecord = async (
           // always with the caller's own assistant, resolved here.
           voiceName: readAgentVoiceName(agent.voiceName),
           speakingStyle: agent.speakingStyle,
+          // The conversation's Browser doorway and miniature read this, as
+          // they do for every other agent (`mapAgentRecord`). Left out here,
+          // a person could not watch or take over their assistant's browser.
+          browserEnabled: agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID),
         }
       : null,
     channel: {

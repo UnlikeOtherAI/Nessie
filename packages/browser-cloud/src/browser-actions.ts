@@ -2,6 +2,7 @@ import type { ExecutorBrowserActArguments } from '@nessie/schemas'
 
 import type { BrowserPageClient } from './target-page.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
+import { isBrowserKey, pressBrowserKey } from './key-press.js'
 import type { SecureEntryScrub } from './secure-entry.js'
 import { accessibilitySnapshotMetadata, type AccessibilitySnapshotMetadata } from './accessibility-snapshot.js'
 
@@ -49,23 +50,6 @@ const boundedText = (value: unknown): string => {
 const readAxText = (node: Record<string, unknown>, key: string): string => {
   const holder = node[key] as { value?: unknown } | undefined
   return typeof holder?.value === 'string' ? holder.value : ''
-}
-
-const KEY_DETAILS: Record<string, { key: string; code: string; keyCode: number }> = {
-  Enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
-  Escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
-  Tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
-  ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
-  ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
-  ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
-  ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
-  Backspace: { key: 'Backspace', code: 'Backspace', keyCode: 8 },
-  Delete: { key: 'Delete', code: 'Delete', keyCode: 46 },
-  Home: { key: 'Home', code: 'Home', keyCode: 36 },
-  End: { key: 'End', code: 'End', keyCode: 35 },
-  PageUp: { key: 'PageUp', code: 'PageUp', keyCode: 33 },
-  PageDown: { key: 'PageDown', code: 'PageDown', keyCode: 34 },
-  Space: { key: 'Space', code: ' ', keyCode: 32 },
 }
 
 const nodeCenter = async (
@@ -193,20 +177,13 @@ export const actInBrowser = async (
       return { status: 'acted' }
     }
     case 'press': {
-      const details = KEY_DETAILS[action.key]
-      if (!details) {
+      if (!isBrowserKey(action.key)) {
         throw new CloudBrowserError(
           CLOUD_BROWSER_ERROR_CODES.COMMAND_FAILED,
           `Unsupported key: ${action.key}`,
         )
       }
-      const payload = {
-        key: details.key,
-        code: details.code,
-        windowsVirtualKeyCode: details.keyCode,
-      }
-      await cdp.call('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...payload })
-      await cdp.call('Input.dispatchKeyEvent', { type: 'keyUp', ...payload })
+      await pressBrowserKey(cdp, action.key)
       return { status: 'acted' }
     }
     case 'scroll': {
