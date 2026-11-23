@@ -4,6 +4,7 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { BrowserReach } from './area-visuals/browser-reach'
 import { DocVideo } from './doc-media'
 
 // Agents use a browser like anyone else. Most of the software a business runs
@@ -18,6 +19,7 @@ export const BrowsersPage = () => {
   const guide = useCopy('browsersGuide')
   return (
     <>
+      <p className="n-prose-fork"><Rich tags={linkTags({ marketing: '/marketing' })} text={copy.area} /></p>
       <p>{copy.intro}</p>
 
       <div className="n-prose-demo">
@@ -26,6 +28,7 @@ export const BrowsersPage = () => {
 
       <h2 id="where">{copy.where.title}</h2>
       <p>{copy.where.text}</p>
+      <BrowserReach />
 
       <h2 id="sign-in">{copy.signIn.title}</h2>
       <ul>

@@ -1,4 +1,5 @@
 {
+  "area": "Koristite pregledač za društvene mreže i istraživanje? <marketing>Pogledajte šta marketinški agent radi s njim</marketing>.",
   "intro": "Većina softvera na kome posluje vaša firma nikada nije napravljena za agente. Sistem za rezervacije, portal dobavljača za naručivanje, sistem zaliha, portal javnih nabavki opštine, portal za nekretnine, vaš Facebook i Instagram nalog firme: nijedan nema konektor, a većina ga nikada neće ni dobiti. Nessie-jevi agenti ne treba da ga imaju. Koriste pregledač, kao i bilo ko u vašem timu.",
   "bookingsDemo": {
     "session": "Prijava za tim",
@@ -51,5 +52,23 @@
     "text": "Pregledač je sporiji od konektora, a sajt se može promeniti pod njim. Tamo gde sistem nudi pravu vezu — Google Workspace, Xero, HubSpot ili bilo koju aplikaciju iz App Store-a — agenti koriste nju, a pregledač čuvaju za sve ostalo. U vašem sopstvenom softveru, <employees>digitalni zaposleni</employees> radi na stranici pored osobe koja je koristi.",
     "see": "Pogledajte ga na delu u <restaurant>restoranu</restaurant>, <escapeRoom>sobi za bekstvo</escapeRoom>, <architects>arhitektonskom studiju</architects> ili <shop>prodavnici</shop>.",
     "cta": "Zatražite pozivnicu"
+  },
+  "reach": {
+    "label": "Do kojih sajtova dopire svaki pregledač",
+    "cloud": {
+      "title": "Pregledač tima u oblaku",
+      "text": "Dele ga agenti tima, svaki sa svojim karticama."
+    },
+    "computer": {
+      "title": "Pregledač na vašem računaru",
+      "text": "Preko aplikacije Nessie instalirane na njemu."
+    },
+    "sites": {
+      "public": "Javni sajtovi",
+      "network": "Sistemi na vašoj mreži",
+      "address": "Sajtovi koji veruju samo adresi vaše kancelarije"
+    },
+    "yes": "Dopire",
+    "no": "Ne dopire"
   }
 }

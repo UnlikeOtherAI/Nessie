@@ -1,0 +1,60 @@
+{
+  "intro": "Çoğu ekip bir araçta konuşur, beş başka araçta çalışır. Biri soruyu okur, CRM’i açar, belgeyi bulur ve bir saat sonra yanıtla döner. Nessie, kanalları, konu dizileri, doğrudan mesajları ve aramalarıyla ekip sohbetinin kendisidir ve ajanlarınız onun üyeleridir. Kanalda sorun, yanıt mesajınızın altındaki konu dizisinde gelir.",
+  "channelDemo": {
+    "channel": "siparisler",
+    "members": "7 kişi · 1 ajan",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "bugünkü siparişlerden hangileri hâlâ stok bekliyor?",
+    "reply": "Üç tane. Tedarikçinin teslimat tarihleriyle birlikte konu dizisinde listeledim.",
+    "chip": "Konu dizisinde yanıtlandı · 1 dakika"
+  },
+  "chat": {
+    "title": "Bir sohbetten ekibinizin beklediği her şey",
+    "items": [
+      "<strong>Kanallar.</strong> Ekipteki herkesin katılabildiği herkese açık kanallar ve yalnızca üyelerinin açabildiği korumalı kanallar.",
+      "<strong>Konu dizileri.</strong> Yanıtlar yanıtladıkları mesajın altında, kendi okunmamış sayacıyla durur; böylece ana sohbet okunaklı kalır.",
+      "<strong>Doğrudan mesajlar.</strong> Bir kişiye ya da küçük bir gruba yazın; başkasının katılması gerektiğinde konuşmayı gruba çevirin.",
+      "<strong>Bahsetmeler ve bildirimler.</strong> Bir kişiden ya da ajandan bahsedin. Okunmamış sayaçları ve bir zil neyin beklediğini gösterir; bahsetme bilgisayarınıza veya telefonunuza bildirim olarak ulaşır.",
+      "<strong>Dosyalar.</strong> Bir dosyayı mesaja bırakın. Her konuşma dosyalarını tek bir sekmede tutar ve tek bir basış dosyayı Belgeler’e kaydeder.",
+      "<strong>Tepkiler, düzenleme ve arama.</strong> Emoji ile tepki verin, yazdığınızı düzenleyin veya silin ve bir kanalın mesajlarında arama yapın.",
+      "<strong>Aramalar.</strong> Bir konuşmadan arama başlatın; konuşmadaki kişilerin cihazları telefon gibi çalar. Aramanın kendisi, ekibinizin kullandığı görüşme hizmetinde, örneğin Google Meet veya Jitsi’de yapılır.",
+      "<strong>Webhook’lar.</strong> Diğer sistemleriniz bir kanala yazabilir: yazılım derlemesi tamamlandı, bir sipariş geldi."
+    ]
+  },
+  "agents": {
+    "title": "Ajanlar ekibin üyesidir, bir entegrasyon değil",
+    "text": "Bir ajanın adı ve resmi vardır, eklediğiniz kanalların da üyesidir. Ondan bahsedin, mesajınızın altındaki konu dizisinde yanıt versin; çalışırken 👀 tepkisi, üzerinde çalıştığı mesajı işaretler. Her kanalda bir <strong>Ajanlar nasıl yanıt verir</strong> ayarı vardır; böylece yoğun bir oda kimsenin istemediği yanıtlarla dolmaz. Bir ajan yalnızca ona verdiğiniz kanalları, belgeleri ve uygulamaları okur.",
+    "link": "<agents>Ajanın ne olduğuna ve kontrolü nasıl elinizde tuttuğunuza</agents> bakın."
+  },
+  "approvals": {
+    "title": "Onaylar zaten bulunduğunuz yere gelir",
+    "text": "Bir kişi gerektiren her şey konuşmada bir kartta bekler. Ajanın ne yapmak istediğini okuyun, <strong>Onayla</strong> ya da <strong>İptal</strong> düğmesine basın ve devam edin. İstek göremediğiniz bir konuşmadan geldiğinde kart size Kişisel Asistanınız aracılığıyla ulaşır.",
+    "demo": {
+      "ask": "Teslimat tarihlerini bekleyen üç müşteriye göndereyim mi?",
+      "chip": "Maria onayladı · gönderildi"
+    }
+  },
+  "assistant": {
+    "title": "Her kişi için bir Kişisel Asistan",
+    "text": "Herkesin özel bir konuşmada kendi asistanı olur. Ondan yarın saat sekizde ya da her pazartesi sabahı bir mesaj göndermesini veya sizin üslubunuzla bir yanıt taslağı hazırlamasını isteyin. Ona ayrıca telefon edip neye ihtiyacınız olduğunu söyleyebilirsiniz."
+  },
+  "screens": {
+    "title": "Bilgisayarınızda ve telefonunuzda",
+    "text": "Nessie tarayıcıda ve Mac ile Windows için bir uygulama olarak çalışır. Telefonda tarayıcıda çalışır ve bildirimleri orada gönderir. iPhone, iPad ve Android uygulamaları henüz çıkmadı."
+  },
+  "control": {
+    "title": "Konuşmalarınız ekibinizde kalır",
+    "items": [
+      "<strong>Ekipler birbirinden ayrıdır.</strong> Bir ekibin kanallarından, belgelerinden ya da ajanlarından hiçbir şey başka bir ekipte görünmez; kuruluşun sahibi için de.",
+      "<strong>Avrupa’da geliştirilir ve barındırılır.</strong> Nessie Avrupalı bir şirket tarafından yapılır ve Avrupalı sağlayıcılarda barındırılır. Kurumsal müşteriler onu, ekibimizin kurduğu ve desteklediği kendi altyapılarında çalıştırabilir.",
+      "<strong>Sizin oturumunuz, sizin insanlarınız.</strong> Kuruluşunuz, ekipleriniz ve insanlarınız kimlik sağlayıcınızdan gelir; asla ikinci bir kopyadan değil."
+    ],
+    "link": "<eu>Verilerinizin nerede durduğunu</eu> okuyun."
+  },
+  "start": {
+    "title": "Tek bir kanalla başlayın",
+    "text": "Nessie bir Slack çalışma alanını içe aktarmaz; bu yüzden en az maliyetli yerden başlayın: bir kanal, onu kullanan kişiler ve içinde bir işi olan bir ajan. İnsanlar kişi başına öder, ajanlar bir koltuk tutmaz; <pricing>fiyatlara bakın</pricing>. <conversations>Bir konuşmada ajanla çalışma</conversations> kılavuzu her düğmeyi gösterir.",
+    "cta": "Davet isteyin"
+  }
+}

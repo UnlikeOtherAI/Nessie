@@ -1,0 +1,73 @@
+{
+  "intro": "Markedsføring i en liten bedrift er én person og en liste som aldri blir kortere: ukens innlegg, nyhetsbrevet, kommentarene ingen har svart på, konkurrentens nye priser. Mesteparten av arbeidet skjer på nettsteder som ingen verktøy er koblet til. Nessies agenter har nettleser, så de gjør jobben der den skjer, innlogget i kontoene dine, og du godkjenner det som går ut.",
+  "socialDemo": {
+    "network": "Din Instagram · bedriftskonto",
+    "post": "Nytt på fat denne uken: høstportereren.",
+    "person": "Luca Bianchi",
+    "comment": "Sender dere til Milano?",
+    "reply": "Det gjør vi. Bestillinger lagt inn før torsdag kommer fram i helgen.",
+    "chip": "Publisert og besvart · du godkjente innlegget"
+  },
+  "browsers": {
+    "title": "Agenter jobber i kontoene dine, gjennom en nettleser",
+    "text": "Facebook, Instagram og TikTok gir en liten bedrift ingen kobling en agent kan bruke. En nettleser trenger ingen. En person logger bedriftskontoen inn i teamets nettleser én gang, og en agent med tilgang til nettleseren jobber der som du ville gjort: den publiserer innlegget du har godkjent, svarer på kommentarer i din stil og rapporterer hva som skjedde. Passordet går rett inn på siden; agenten ser det aldri. Du kan følge med i nettleseren mens agenten jobber, og ta over når som helst.",
+    "link": "Slik fungerer det, og hva mer den når: <browsers>agenter med nettleser</browsers>."
+  },
+  "jobs": {
+    "title": "Hva en markedsføringsagent gjør i løpet av en uke",
+    "items": [
+      "<strong>Innlegg.</strong> Den skriver ukens innlegg ut fra det dere har lansert den uken, viser dem til deg i kanalen og publiserer de du godkjenner.",
+      "<strong>Kommentarer.</strong> Den leser kommentarene på sidene dine og svarer på de den kan; resten tar den med til deg.",
+      "<strong>Research.</strong> Den søker på nettet, leser konkurrentenes nettsteder og prislister i nettleseren sin og skriver ned hva som har endret seg i et dokument.",
+      "<strong>Mandagsrapporten.</strong> Til det tidspunktet du har valgt, for eksempel hver mandag klokka ni, leser den den tilkoblede Google Analytics-kontoen din og forteller i kanalen hvilke tall som har endret seg."
+    ],
+    "after": "Nessie lager ikke bilder til innlegg. Agenten bruker bildene og grafikken du har i Dokumenter."
+  },
+  "newsletters": {
+    "title": "Nyhetsbrev fra din egen postboks",
+    "text": "Bygg et nyhetsbrev av blokker: en overskrift, tekst, et bilde, en knapp. Send en test til din egen innboks, og send eller planlegg det deretter til en kontaktliste fra teamets egen adresse. Rapporten viser hvem som åpnet, klikket, meldte seg av eller ikke ble levert, sammenlignet med gjennomsnittet ditt. En agent kan følge opp de som klikket, og en person godkjenner det den sender. Nye abonnenter melder seg på med et skjema de bekrefter på e-post.",
+    "guide": "Hvert steg: <guide>Nyhetsbrev og skjemaer</guide>."
+  },
+  "outreach": {
+    "title": "En kort melding til mange",
+    "text": "En utsendelse er én kort melding som går som tekstmelding eller e-post til en liste, for eksempel «Butikken er stengt på mandag» eller «Den nye menyen starter på fredag». Den oversettes for hver person til språket som står på kontaktkortet, og du leser et utvalg på hvert språk før den går ut. Bare folk som har samtykket til markedsføring får noe. Når en agent skriver til hver person for seg, venter hver melding i Utboksen med agentens begrunnelse til en person sender den.",
+    "guide": "Hvert steg: <guide>Oppsøkende kontakt og utboks</guide>."
+  },
+  "lists": {
+    "title": "Én liste over kontaktene dine",
+    "text": "Ta med kontaktene dine fra et spreadsheet, innlimt tekst, en Mailchimp-målgruppe eller LinkedIn-kontaktene dine. Alle som skriver til deg, legges også til. Lister, samtykker og hver samtale ligger på ett kort i <crm>CRM</crm>, delt med salg og kundestøtte."
+  },
+  "control": {
+    "title": "Ingenting går ut uleset",
+    "items": [
+      "En person godkjenner hvert innlegg, nyhetsbrev og hver utsendelse før det går ut.",
+      "Før en agents nettleser går til et nettsted ingen har bedt den besøke, spør den.",
+      "Hvert innlegg og hver melding finnes i kanalen eller på kontaktens kort, så alle i teamet kan lese det."
+    ]
+  },
+  "start": {
+    "title": "Start med én konto",
+    "text": "Logg én sosial konto inn i teamets nettleser, gi én agent tilgang til nettleseren og be den om neste ukes innlegg. Se hvordan et <brewery>bryggeri</brewery>, en <restaurant>restaurant</restaurant> eller en <shop>butikk</shop> bruker det, eller hvordan <sales>salg</sales> jobber med de samme kontaktene.",
+    "cta": "Be om en invitasjon"
+  },
+  "week": {
+    "title": "Én markedsføringsagent, én eksempeluke",
+    "posts": "Innlegg",
+    "drafted": "Skrevet av agenten",
+    "approved": "Godkjent av deg",
+    "published": "Publisert",
+    "comments": "Kommentarer, dag for dag",
+    "answered": "Besvart av agenten",
+    "brought": "Lagt fram for deg",
+    "days": [
+      "Man",
+      "Tir",
+      "Ons",
+      "Tor",
+      "Fre",
+      "Lør",
+      "Søn"
+    ],
+    "note": "Et eksempel, ikke en måling."
+  }
+}

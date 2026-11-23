@@ -50,5 +50,22 @@
     "title": "Configure-o",
     "text": "O guia passo a passo, com os endereços exatos que funcionam e o significado de cada estado, está em <guide>Modelos de IA nos seus próprios computadores</guide>. A instalação da aplicação está em <setup>Configurar o Nessie Computer</setup>.",
     "cta": "Pedir um convite"
+  },
+  "routes": {
+    "label": "Para onde vai o pedido",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "O seu computador ou rede do escritório",
+    "plan": {
+      "title": "O seu próprio plano de IA",
+      "program": "Codex ou Claude Code",
+      "provider": "OpenAI ou Anthropic",
+      "note": "O modelo corre na cloud do fornecedor."
+    },
+    "hosted": {
+      "title": "Um modelo que aloja",
+      "server": "O seu servidor de modelos",
+      "note": "O pedido não vai além da sua rede."
+    }
   }
 }

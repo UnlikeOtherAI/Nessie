@@ -50,5 +50,22 @@
     "title": "Beállítás",
     "text": "A lépésről lépésre vezető útmutató, benne a működő pontos címekkel és az összes állapot jelentésével: <guide>AI-modellek a saját számítógépeken</guide>. Az alkalmazás telepítéséről a <setup>Nessie Computer beállítása</setup> szól.",
     "cta": "Meghívó kérése"
+  },
+  "routes": {
+    "label": "Hová megy a kérés",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Az Ön számítógépe vagy irodai hálózata",
+    "plan": {
+      "title": "Saját AI-előfizetés",
+      "program": "Codex vagy Claude Code",
+      "provider": "OpenAI vagy Anthropic",
+      "note": "A modell a szolgáltató felhőjében fut."
+    },
+    "hosted": {
+      "title": "Az Ön által üzemeltetett modell",
+      "server": "Az Ön modellszervere",
+      "note": "A kérés nem hagyja el a hálózatát."
+    }
   }
 }

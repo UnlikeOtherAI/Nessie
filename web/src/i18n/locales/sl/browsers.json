@@ -1,4 +1,5 @@
 {
+  "area": "Uporabljate brskalnik za družbena omrežja in raziskave? <marketing>Oglejte si, kaj z njim naredi agent za trženje</marketing>.",
   "intro": "Večina programske opreme, na kateri deluje vaše podjetje, ni bila narejena za agente. Sistem za rezervacije, naročilno stran dobavitelja, skladiščni sistem, portal za javna naročila občine, portal nepremičnin, Facebook in Instagram vašega podjetja: nobeden nima konektorja, večina ga nikoli ne bo imela. Nessiejevim agentom ni treba. Uporabljajo brskalnik, kot vsak drug v vaši ekipi.",
   "bookingsDemo": {
     "session": "Prijava ekipe",
@@ -51,5 +52,23 @@
     "text": "Brskalnik je počasnejši od konektorja, spletno mesto pa se lahko pod njim spremeni. Kjer sistem ponuja pravo povezavo – Google Workspace, Xero, HubSpot ali katero koli aplikacijo iz App Store –, agenti uporabijo to in brskalnik ohranijo za vse drugo. Znotraj lastne programske opreme <employees>digitalni zaposleni</employees> dela na strani ob osebi, ki jo uporablja.",
     "see": "Oglejte si ga pri delu v <restaurant>restavraciji</restaurant>, <escapeRoom>sobi za pobeg</escapeRoom>, <architects>arhitekturnem studiu</architects> ali <shop>trgovini</shop>.",
     "cta": "Zahtevajte povabilo"
+  },
+  "reach": {
+    "label": "Do katerih spletnih mest doseže posamezen brskalnik",
+    "cloud": {
+      "title": "Brskalnik ekipe v oblaku",
+      "text": "Delijo ga agenti ekipe, vsak z lastnimi zavihki."
+    },
+    "computer": {
+      "title": "Brskalnik na vašem računalniku",
+      "text": "Prek tam nameščene aplikacije Nessie."
+    },
+    "sites": {
+      "public": "Javna spletna mesta",
+      "network": "Sistemi v vašem omrežju",
+      "address": "Spletna mesta, ki zaupajo samo naslovu vaše pisarne"
+    },
+    "yes": "Doseže",
+    "no": "Ne doseže"
   }
 }

@@ -1,4 +1,5 @@
 {
+  "area": "Sie beantworten Kundenanfragen? <support>Zum Kundensupport</support>. Sie versenden Beiträge, Newsletter und Kampagnen? <marketing>Zum Marketing</marketing>.",
   "intro": "Kunden schreiben Ihnen überall: über den Chat auf Ihrer Website, Facebook, Instagram, das gemeinsame Postfach oder eine SMS. Irgendjemand muss all das lesen, die einfachen Fragen beantworten, bei den schwierigen nachfassen und sich merken, wer was gesagt hat. In Nessie ist das ein Posteingang, den Ihr Team und Ihre Agenten gemeinsam nutzen, mit einem Datensatz für jeden dahinterstehenden Kunden.",
   "video": {
     "label": "Die Clients-Outbox: Eine Person öffnet eine Nachricht, die ein Agent vorbereitet hat, liest, warum der Agent dieses Lokal gewählt hat, sendet sie und schickt die nächste mit einer Notiz an den Agenten zurück.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Website-Chat, Facebook, Instagram und SMS",
-    "text": "Richten Sie in wenigen Minuten eine Chatblase auf Ihrer Website ein: Wählen Sie Farbe und Begrüßungstext, bestimmen Sie die Ordner, aus denen der Agent antworten darf, und fügen Sie eine Zeile Code ein. Verbinden Sie Ihre Facebook-Seite und Ihr Instagram-Konto, dann kommen deren private Nachrichten im selben Posteingang an. Eine eigene Mobilnummer bringt außerdem SMS herein. WhatsApp ist in Vorbereitung.",
+    "text": "Richten Sie in wenigen Minuten eine Chatblase auf Ihrer Website ein: Wählen Sie Farbe und Begrüßungstext, bestimmen Sie die Ordner, aus denen der Agent antworten darf, und fügen Sie eine Zeile Code ein. Verbinden Sie Ihre Facebook-Seite und Ihr Instagram-Konto, dann kommen deren private Nachrichten im selben Posteingang an. Eine eigene Mobilnummer bringt außerdem SMS herein, und eine WhatsApp-Business-Nummer wird über Meta verbunden.",
     "figure": {
       "alt": "Die Gestaltungsseite des Website-Chats mit den Schritten links und einer Live-Vorschau der Chatblase und des Fensters rechts.",
       "caption": "Gestalten Sie den Website-Chat und sehen Sie ihn so, wie Besucher ihn sehen; kopieren Sie danach eine Zeile Code."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Sehen Sie, wie das für ein <restaurant>Restaurant</restaurant>, einen <shop>Laden</shop>, ein <hotel>Hotel</hotel> oder einen <escapeRoom>Escape Room</escapeRoom> aussieht, oder lesen Sie, wie die <sales>Vertriebsabteilung</sales> über dieselben Kanäle arbeitet.",
     "cta": "Einladung anfordern"
+  },
+  "channels": {
+    "web": "Website-Chat",
+    "email": "E-Mail",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Eine Kundenakte, in die jeder Kanal schreibt",
+    "stage": "Kunde",
+    "history": "Jede Unterhaltung an einem Ort",
+    "items": {
+      "web": "Fragte nach Lieferzeiten",
+      "email": "Bekam das Angebot",
+      "instagram": "Antwortete auf eine Story",
+      "text": "Bestätigte den Termin"
+    }
   }
 }

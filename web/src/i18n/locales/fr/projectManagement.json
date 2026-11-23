@@ -54,5 +54,17 @@
       "alt": "La vue Liste : chaque tâche apparaît sur une ligne. Les tâches des épopées Étiquettes allergènes et Photos du menu sont indentées sous leur épopée, avec leur colonne, leur responsable et leur échéance.",
       "caption": "Les épopées regroupent les travaux d’envergure."
     }
+  },
+  "holders": {
+    "title": "Qui détient les tickets d’un tableau",
+    "people": "Personnes",
+    "agents": "Agents",
+    "columns": [
+      "À faire",
+      "En cours",
+      "À vérifier",
+      "Terminé"
+    ],
+    "note": "Un tableau d’exemple, pas une mesure. Le ticket d’un agent attend dans À vérifier qu’une personne le contrôle."
   }
 }

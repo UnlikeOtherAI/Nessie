@@ -1,4 +1,5 @@
 {
+  "area": "Atbildat klientiem? <support>Skatiet klientu atbalstu</support>. Sūtāt ierakstus, jaunumu vēstules un kampaņas? <marketing>Skatiet mārketingu</marketing>.",
   "intro": "Klienti raksta jums visur: tērzēšanā jūsu tīmekļa vietnē, Facebook, Instagram, koplietotajā iesūtnē, īsziņā. Kādam tas viss jāizlasa, jāatbild uz vienkāršiem jautājumiem, jāseko sarežģītajiem un jāatceras, kas ko teica. Nessie tā ir viena iesūtne, ko koplieto jūsu komanda un aģenti, ar vienu ierakstu katram klientam aiz tās.",
   "video": {
     "label": "Klientu izejošās ziņas: persona atver ziņu, ko sagatavoja aģents, izlasa, kāpēc aģents izvēlējās šo krogu, nosūta to un nosūta nākamo atpakaļ aģentam ar piezīmi.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Tīmekļa vietnes tērzēšana, Facebook, Instagram un īsziņas",
-    "text": "Ievietojiet tērzēšanas burbuli savā tīmekļa vietnē dažās minūtēs: izvēlieties tā krāsu un sveiciena ziņu, izvēlieties mapes, no kurām aģents drīkst atbildēt, un ielīmējiet vienu koda rindu. Pievienojiet savu Facebook lapu un Instagram kontu, un to privātās ziņas nonāk tajā pašā iesūtnē. Savs mobilais numurs atnes arī īsziņas. WhatsApp ir ceļā.",
+    "text": "Ievietojiet tērzēšanas burbuli savā tīmekļa vietnē dažās minūtēs: izvēlieties tā krāsu un sveiciena ziņu, izvēlieties mapes, no kurām aģents drīkst atbildēt, un ielīmējiet vienu koda rindu. Pievienojiet savu Facebook lapu un Instagram kontu, un to privātās ziņas nonāk tajā pašā iesūtnē. Savs mobilais numurs atnes arī īsziņas, un WhatsApp Business numuru pievieno, izmantojot Meta.",
     "figure": {
       "alt": "Tīmekļa vietnes tērzēšanas dizaina lapa: soļi kreisajā pusē un tiešraides priekšskatījums tērzēšanas burbulim un panelim labajā pusē.",
       "caption": "Veidojiet tīmekļa vietnes tērzēšanu un redziet to tā, kā to redzēs apmeklētāji, pēc tam nokopējiet vienu koda rindu."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Skatiet, kā tas izskatās <restaurant>restorānam</restaurant>, <shop>veikalam</shop>, <hotel>viesnīcai</hotel> vai <escapeRoom>izbēgšanas istabai</escapeRoom>, vai lasiet, kā <sales>pārdošanas nodaļa</sales> darbojas tajos pašos kanālos.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "channels": {
+    "web": "Tērzēšana vietnē",
+    "email": "E-pasts",
+    "text": "Īsziņas",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Viens klienta ieraksts, kurā raksta katrs kanāls",
+    "stage": "Klients",
+    "history": "Visas sarunas vienuviet",
+    "items": {
+      "web": "Jautāja par piegādes laiku",
+      "email": "Saņēma piedāvājumu",
+      "instagram": "Atbildēja uz stāstu",
+      "text": "Apstiprināja tikšanos"
+    }
   }
 }

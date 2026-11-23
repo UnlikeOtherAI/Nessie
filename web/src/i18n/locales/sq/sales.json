@@ -53,5 +53,15 @@
     "title": "Shikojeni në fushën tuaj",
     "text": "Faqja e <brewery>birrarisë</brewery> ndjek një strategji që fillon me tekst në çdo lokal në vend; faqet e <architects>studios së arkitekturës</architects> dhe të <builders>ndërtuesit</builders> ndjekin këshillat dhe tenderët; faqja e <recruiters>rekrutimit</recruiters> furnizohet gjatë natës. Të njëjtat mekanizma punojnë mbi <crm>CRM-në, numrat e telefonit dhe kutitë e përbashkëta postare</crm>.",
     "cta": "Kërkoni një ftesë"
+  },
+  "day": {
+    "title": "Dita e një shitësi",
+    "before": "Pa agjentë",
+    "after": "Me agjentë",
+    "legwork": "Puna përgatitore: lista, mesazhet e para, ndjekjet, kërkimi",
+    "approve": "Miratimi i asaj që dërgojnë agjentët",
+    "talk": "Bisedat me blerësit e interesuar",
+    "hours": "{{count}} h",
+    "note": "Një ilustrim i një dite tetëorëshe, jo një matje."
   }
 }

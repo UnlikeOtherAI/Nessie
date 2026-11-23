@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Programerska sesija u odjeljku Dev u Nessie sistemu: Claude Code na razvojnom Macu traži dozvolu da pokrene testove projekta, uz dugmad za odobravanje ili odbijanje.",
     "caption": "Claude Code traži dozvolu prije pokretanja naredbe. Vlasnik odgovara u odjeljku Dev."
+  },
+  "flow": {
+    "label": "Od plana do pregledanog koda",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vi opisujete posao."
+      },
+      {
+        "title": "Tiketi",
+        "text": "CTO ih piše na ploču."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ili Codex radi na vašem računaru."
+      },
+      {
+        "title": "Odobrenje",
+        "text": "Na njegova pitanja odgovarate u Dev."
+      },
+      {
+        "title": "Review",
+        "text": "Vi provjeravate rezultat."
+      }
+    ]
   }
 }

@@ -42,5 +42,32 @@
   "figure": {
     "alt": "En kodsession i Nessies avsnitt Dev: Claude Code på en Mac för bygget frågar om att köra projektets tester, med knappar för att godkänna eller neka.",
     "caption": "Claude Code frågar innan den kör ett kommando. Ägaren svarar från Dev."
+  },
+  "flow": {
+    "label": "Från en plan till granskad kod",
+    "you": "Du",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver arbetet."
+      },
+      {
+        "title": "Ärenden",
+        "text": "CTO:n skriver dem på tavlan."
+      },
+      {
+        "title": "Session",
+        "text": "Claude Code eller Codex arbetar på din dator."
+      },
+      {
+        "title": "Godkännande",
+        "text": "Du svarar på dess frågor från Dev."
+      },
+      {
+        "title": "Granskning",
+        "text": "Du kontrollerar resultatet."
+      }
+    ]
   }
 }

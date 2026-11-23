@@ -1,4 +1,5 @@
 {
+  "area": "Ieškote pokalbio, kurį dalijasi jūsų žmonės ir agentai? <communication>Žr. komandos pokalbį</communication>.",
   "intro": "Kiekviena komanda turi darbą, kuris aiškus, kartojasi ir niekam nepatinka: rytinė patikra, pirmas atsakymas, santrauka, priminimas. Nessie perduodate jį agentui — DI kolegai su vardu, pareigų aprašymu ir tik tokia prieiga, kokią jam suteikiate — ir jis atlieka darbą ten, kur jūsų komanda jau bendrauja.",
   "channelDemo": {
     "channel": "operacijos",
@@ -54,5 +55,30 @@
     "title": "Pradėkite nuo vieno darbo",
     "text": "Pasirinkite vieną užduotį, kurią jūsų komanda kartoja kiekvieną savaitę, ir perduokite ją agentui. <agents>Agentų vadovas</agents>, <conversations>darbas su agentu</conversations> ir <automations>paleidikliai ir automatizavimas</automations> parodo kiekvieną žingsnį.",
     "cta": "Prašyti kvietimo"
+  },
+  "reach": {
+    "label": "Ką agentas gali pasiekti",
+    "default": {
+      "title": "Pagal numatymą",
+      "text": "Paties Nessie įrankiai: žiniatinklio paieška, dokumentai, užduotys."
+    },
+    "switches": "Įjungus kiekvieną jungiklį",
+    "apps": {
+      "title": "Programėlės",
+      "text": "Komandos prijungtos programėlės."
+    },
+    "browser": {
+      "title": "Debesies naršyklė",
+      "text": "Svetainės komandos naršyklėje, kuriose prisijungė žmogus."
+    },
+    "computers": {
+      "title": "Kompiuteriai",
+      "text": "Kompiuteriai, kuriuose jis gali dirbti."
+    },
+    "email": {
+      "title": "El. paštas",
+      "text": "Jo paties el. pašto adresas."
+    },
+    "note": "Kiekvienas jungiklis išsaugomas, kai jį paspaudžiate. Debesies naršyklę įjungia organizacijos savininkas ar administratorius."
   }
 }

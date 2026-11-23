@@ -53,5 +53,15 @@
     "title": "Sektörünüzde görün",
     "text": "<brewery>Bira fabrikası</brewery> sayfası, ülkedeki her pub boyunca kısa mesaj öncelikli bir strateji izler; <architects>mimarlık stüdyosu</architects> ve <builders>inşaat</builders> sayfaları belediyeleri ve ihaleleri izler; <recruiters>işe alım</recruiters> sayfası gece boyunca kaynak bulur. Aynı mekanizmalar <crm>CRM, telefon numaraları ve paylaşılan posta kutularında</crm> çalışır.",
     "cta": "Davet isteyin"
+  },
+  "day": {
+    "title": "Bir satışçının günü",
+    "before": "Ajanlar olmadan",
+    "after": "Ajanlarla",
+    "legwork": "Ayak işi: listeler, ilk mesajlar, takipler, araştırma",
+    "approve": "Ajanların gönderdiklerini onaylama",
+    "talk": "İlgilenen alıcılarla görüşmeler",
+    "hours": "{{count}} sa",
+    "note": "Sekiz saatlik bir günün örneğidir, ölçüm değildir."
   }
 }

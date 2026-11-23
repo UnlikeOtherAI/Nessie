@@ -1,4 +1,5 @@
 {
+  "area": "Ügyfeleknek válaszol? <support>Nézze meg az ügyfélszolgálatot</support>. Bejegyzéseket, hírleveleket és kampányokat küld? <marketing>Nézze meg a marketinget</marketing>.",
   "intro": "Az ügyfelek mindenhol írnak Önnek: a weboldalán lévő csevegésben, a Facebookon, az Instagramon, a közös postafiókban, SMS-ben. Valakinek el kell olvasnia mindegyiket, meg kell válaszolnia a könnyű kérdéseket, utána kell járnia a nehezebbeknek, és meg kell jegyeznie, ki mit mondott. A Nessie-ben ez egy közös postafiók, amelyet a csapata és az ügynökei használnak, minden ügyfélhez mögötte egy saját nyilvántartással.",
   "video": {
     "label": "A Clients kimenő üzenetei: valaki megnyit egy ügynök által előkészített üzenetet, elolvassa, miért ezt a kocsmát választotta az ügynök, elküldi, a következőt pedig egy megjegyzéssel visszaküldi az ügynöknek.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Weboldali csevegés, Facebook, Instagram és SMS",
-    "text": "Néhány perc alatt csevegőbuborékot helyezhet a weboldalára: válassza ki a színét és az üdvözlő üzenetét, válassza ki azokat a mappákat, ahonnan az ügynök válaszolhat, és illesszen be egy kódsort. Csatlakoztassa a Facebook-oldalát és az Instagram-fiókját, és a privát üzeneteik ugyanabba a postafiókba érkeznek. Saját mobilszám esetén az SMS-ek is ide érkeznek. A WhatsApp hamarosan érkezik.",
+    "text": "Néhány perc alatt csevegőbuborékot helyezhet a weboldalára: válassza ki a színét és az üdvözlő üzenetét, válassza ki azokat a mappákat, ahonnan az ügynök válaszolhat, és illesszen be egy kódsort. Csatlakoztassa a Facebook-oldalát és az Instagram-fiókját, és a privát üzeneteik ugyanabba a postafiókba érkeznek. Saját mobilszám esetén az SMS-ek is ide érkeznek, a WhatsApp Business-szám pedig a Metán keresztül csatlakozik.",
     "figure": {
       "alt": "A weboldali csevegés tervezőoldala: a lépések a bal oldalon, a csevegőbuborék és a panel élő előnézete a jobb oldalon.",
       "caption": "Tervezze meg a weboldali csevegést, és nézze meg úgy, ahogy a látogatók látják, majd másoljon egy kódsort."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Nézze meg, hogyan működik ez egy <restaurant>étteremnél</restaurant>, egy <shop>üzletben</shop>, egy <hotel>szállodában</hotel> vagy egy <escapeRoom>szabadulószobában</escapeRoom>, vagy olvassa el, hogyan működik az <sales>értékesítési osztály</sales> ugyanezeken a csatornákon.",
     "cta": "Meghívó kérése"
+  },
+  "channels": {
+    "web": "Weboldal-chat",
+    "email": "E-mail",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Egy ügyfélrekord, amelybe minden csatorna ír",
+    "stage": "Ügyfél",
+    "history": "Minden beszélgetés egy helyen",
+    "items": {
+      "web": "Rákérdezett a szállítási időkre",
+      "email": "Megkapta az ajánlatot",
+      "instagram": "Válaszolt egy történetre",
+      "text": "Visszaigazolta a találkozót"
+    }
   }
 }

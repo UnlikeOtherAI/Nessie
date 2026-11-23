@@ -1,0 +1,60 @@
+{
+  "intro": "Većina timova razgovara u jednom alatu, a posao obavlja u pet drugih. Neko pročita pitanje, otvori CRM, nađe dokument i vrati se sat poslije s odgovorom. Nessie je sam timski chat, s kanalima, nitima, direktnim porukama i pozivima, a vaši agenti su njegovi članovi. Pitajte u kanalu i odgovor stiže u niti ispod vaše poruke.",
+  "channelDemo": {
+    "channel": "narudzbe",
+    "members": "7 osoba · 1 agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "koje današnje narudžbe još čekaju robu?",
+    "reply": "Tri. Naveo sam ih u niti zajedno s datumima isporuke dobavljača.",
+    "chip": "Odgovoreno u niti · 1 minut"
+  },
+  "chat": {
+    "title": "Sve što vaš tim očekuje od chata",
+    "items": [
+      "<strong>Kanali.</strong> Javni kojima se može pridružiti svako u timu i zaštićeni koje mogu otvoriti samo njihovi članovi.",
+      "<strong>Niti.</strong> Odgovori stoje ispod poruke na koju odgovaraju, s vlastitim brojačem nepročitanog, pa glavni chat ostaje čitljiv.",
+      "<strong>Direktne poruke.</strong> Pišite jednoj osobi ili maloj grupi, a razgovor pretvorite u grupu kad se neko drugi treba pridružiti.",
+      "<strong>Spominjanja i obavještenja.</strong> Spomenite osobu ili agenta. Brojači nepročitanog i zvonce pokazuju šta čeka, a spominjanje do vas stiže kao obavještenje na računaru ili telefonu.",
+      "<strong>Fajlovi.</strong> Ubacite fajl u poruku. Svaki razgovor čuva svoje fajlove na jednoj kartici, a jednim pritiskom fajl spremate u Dokumente.",
+      "<strong>Reakcije, uređivanje i pretraga.</strong> Reagujte emotikonom, uređujte ili brišite šta ste napisali i pretražujte poruke kanala.",
+      "<strong>Pozivi.</strong> Pokrenite poziv iz razgovora i svima u njemu zazvonit će uređaj, kao kod telefonskog poziva. Sam poziv odvija se u servisu za sastanke koji vaš tim koristi, na primjer Google Meet ili Jitsi.",
+      "<strong>Webhookovi.</strong> Vaši drugi sistemi mogu objavljivati u kanal: build je završen, stigla je narudžba."
+    ]
+  },
+  "agents": {
+    "title": "Agenti su članovi tima, a ne integracija",
+    "text": "Agent ima ime, sliku i članstvo u kanalima u koje ga dodate. Spomenite ga i odgovorit će u niti ispod vaše poruke; dok radi, reakcija 👀 označava poruku iz koje radi. Svaki kanal ima postavku <strong>Kako agenti odgovaraju</strong>, pa se prometna soba ne puni odgovorima koje niko nije tražio. Agent čita samo kanale, dokumente i aplikacije koje ste mu dali.",
+    "link": "Pogledajte <agents>šta je agent i kako ga držite pod kontrolom</agents>."
+  },
+  "approvals": {
+    "title": "Odobrenja stižu tamo gdje već radite",
+    "text": "Sve što treba osobu čeka na kartici u razgovoru. Pročitajte šta agent želi uraditi, pritisnite <strong>Odobri</strong> ili <strong>Otkaži</strong> i nastavite dalje. Kad zahtjev stigne iz razgovora koji ne vidite, kartica do vas stiže preko vašeg Personal Assistanta.",
+    "demo": {
+      "ask": "Poslati datume isporuke trima kupcima koji čekaju?",
+      "chip": "Odobrila je Maria · poslano"
+    }
+  },
+  "assistant": {
+    "title": "Personal Assistant za svaku osobu",
+    "text": "Svako dobija vlastitog asistenta u privatnom razgovoru. Zatražite od njega da sutra u osam ili svakog ponedjeljka ujutro pošalje poruku ili da sastavi odgovor u vašem stilu. Možete ga i nazvati i reći šta trebate."
+  },
+  "screens": {
+    "title": "Na računaru i na telefonu",
+    "text": "Nessie radi u pregledniku i kao aplikacija za Mac i Windows. Na telefonu radi u pregledniku i tamo šalje obavještenja. Aplikacije za iPhone, iPad i Android još nisu izašle."
+  },
+  "control": {
+    "title": "Vaši razgovori ostaju vašeg tima",
+    "items": [
+      "<strong>Timovi su odvojeni.</strong> Ništa iz kanala, dokumenata ili agenata jednog tima ne pojavljuje se u drugom timu, ni za vlasnika organizacije.",
+      "<strong>Napravljeno i hostovano u Evropi.</strong> Nessie pravi evropska firma, a hostuje se kod evropskih pružalaca usluga. Poslovni korisnici ga mogu pokrenuti na vlastitoj infrastrukturi, koju postavlja i podržava naš tim.",
+      "<strong>Vaša prijava, vaši ljudi.</strong> Vaša organizacija, timovi i ljudi dolaze od vašeg pružaoca identiteta, nikad kao druga kopija."
+    ],
+    "link": "Pročitajte <eu>gdje žive vaši podaci</eu>."
+  },
+  "start": {
+    "title": "Počnite s jednim kanalom",
+    "text": "Nessie ne uvozi Slack radni prostor, pa počnite tamo gdje je najjeftinije: jedan kanal, ljudi koji ga koriste i jedan agent s poslom u njemu. Plaćate po osobi, a za agente nema naknade po korisniku; <pricing>pogledajte cijene</pricing>. Vodič za <conversations>rad s agentom u razgovoru</conversations> prikazuje svako dugme.",
+    "cta": "Zatražite pozivnicu"
+  }
+}

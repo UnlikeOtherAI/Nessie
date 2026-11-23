@@ -54,5 +54,17 @@
       "alt": "Listanézet: minden jegy egy sorban látható. Az Allergen labels és Menu photography epicek jegyei alattuk behúzva jelennek meg, az oszloppal, felelőssel és határidővel együtt.",
       "caption": "Az epicek összefogják a nagyobb munkákat."
     }
+  },
+  "holders": {
+    "title": "Kinél vannak a jegyek egy táblán",
+    "people": "Emberek",
+    "agents": "Ügynökök",
+    "columns": [
+      "Teendő",
+      "Folyamatban",
+      "Ellenőrzés",
+      "Kész"
+    ],
+    "note": "Példatábla, nem mérés. Az ügynök jegye Ellenőrzésben vár, amíg egy ember át nem nézi."
   }
 }

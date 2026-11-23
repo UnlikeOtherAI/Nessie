@@ -1,4 +1,5 @@
 {
+  "area": "Agents answer your customers from these documents. <support>See customer support</support>.",
   "intro": "Most teams keep their knowledge in four places at once: a shared drive, a wiki nobody updates, spreadsheets passed around by email, and the inbox of whoever wrote the last version. Agents cannot help with documents they cannot find. In Nessie, the plans, notes, spreadsheets and files your team works from live in one place, and your agents work in them beside you — with the same access as everyone else.",
   "figures": {
     "tree": {

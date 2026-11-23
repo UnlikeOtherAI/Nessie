@@ -1,4 +1,5 @@
 {
+  "area": "Svarer du kunder? <support>Se kundestøtte</support>. Sender du innlegg, nyhetsbrev og kampanjer? <marketing>Se markedsføring</marketing>.",
   "intro": "Kunder skriver til deg overalt: chatten på nettsiden din, Facebook, Instagram, den delte innboksen, en tekstmelding. Noen må lese alt, svare på de enkle spørsmålene, følge opp de vanskelige og huske hvem som sa hva. I Nessie er det én innboks som teamet og agentene deler, med én post for hver kunde bak den.",
   "video": {
     "label": "Utboksen i Clients: en person åpner en melding en agent forberedte, leser hvorfor agenten valgte den puben, sender den, og sender den neste tilbake til agenten med en merknad.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat på nettsiden, Facebook, Instagram og tekst",
-    "text": "Legg en chatboble på nettsiden din på noen få minutter: velg farge og velkomstmelding, velg mappene agenten kan svare fra, og lim inn én kodelinje. Koble til din Facebook-side og Instagram-konto, så kommer de private meldingene inn i samme innboks. Et eget mobilnummer tar også inn tekstmeldinger. WhatsApp er på vei.",
+    "text": "Legg en chatboble på nettsiden din på noen få minutter: velg farge og velkomstmelding, velg mappene agenten kan svare fra, og lim inn én kodelinje. Koble til din Facebook-side og Instagram-konto, så kommer de private meldingene inn i samme innboks. Et eget mobilnummer tar også inn tekstmeldinger, og et WhatsApp Business-nummer kobles til via Meta.",
     "figure": {
       "alt": "Designsiden for chat på nettsiden, med stegene til venstre og en levende forhåndsvisning av chatboblen og panelet til høyre.",
       "caption": "Design chatten på nettsiden og se den slik besøkende ser den, og kopier deretter én kodelinje."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Se hvordan dette fungerer for en <restaurant>restaurant</restaurant>, en <shop>butikk</shop>, et <hotel>hotell</hotel> eller et <escapeRoom>rømningsrom</escapeRoom>, eller les hvordan <sales>salgsavdelingen</sales> kjører på de samme kanalene.",
     "cta": "Be om en invitasjon"
+  },
+  "channels": {
+    "web": "Chat på nettsiden",
+    "email": "E-post",
+    "text": "Tekstmeldinger",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Én kundepost som alle kanaler skriver til",
+    "stage": "Kunde",
+    "history": "Hver samtale, på ett sted",
+    "items": {
+      "web": "Spurte om leveringstider",
+      "email": "Fikk tilbudet",
+      "instagram": "Svarte på en story",
+      "text": "Bekreftet møtet"
+    }
   }
 }

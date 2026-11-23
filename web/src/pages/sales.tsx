@@ -6,6 +6,7 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { SceneCopy } from '../i18n/scene-copy'
+import { SalesDay } from './area-visuals/sales-day'
 import { GuideFigure } from './guide-section'
 
 // The sales department: the argument that agents doing the legwork does not
@@ -26,6 +27,7 @@ export const SalesPage = () => {
         <Rich tags={linkTags({ newBusiness: '/new-business' })} text={copy.managed} />
       </p>
       {copy.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      <SalesDay />
 
       <h2 id="legwork">{copy.legwork.title}</h2>
       <ul>

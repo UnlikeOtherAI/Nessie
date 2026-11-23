@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Låt ditt team växa med AI-medarbetare",
-    "homeDescription": "Nessie ger ditt team AI-medarbetare med egna e-postadresser och telefonnummer: en säljavdelning som sköter grovjobbet, ett CRM med alla kundkanaler, kampanjer, support på alla språk och digitala medarbetare i programvaran du redan använder. Ett europeiskt alternativ till Slack. Företagskunder kan också köra plattformen på sin egen infrastruktur, med vår support. Installera Nessie Computer för att ansluta din egen dator.",
+    "homeDescription": "Nessie ger ditt team AI-medarbetare som arbetar i samma chatt som dina kollegor. De hittar nya affärer, bygger programvara på dina egna datorer, driver din marknadsföring i egna webbläsare och svarar kunderna utifrån dina dokument. Ett europeiskt alternativ till Slack. Företagskunder kan också köra plattformen på sin egen infrastruktur, med vår support. Installera Nessie Computer för att ansluta din egen dator.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Lösningar",
+      "areas": {
+        "sales": {
+          "label": "Försäljning",
+          "summary": "Vi hittar jobben. Dina säljare tar hem affären."
+        },
+        "development": {
+          "label": "Utveckling",
+          "summary": "Ärenden som skrivs och byggs på dina egna datorer."
+        },
+        "marketing": {
+          "label": "Marknadsföring",
+          "summary": "Agenter med webbläsare arbetar i dina egna konton."
+        },
+        "communication": {
+          "label": "Kommunikation",
+          "summary": "Teamchatten som dina agenter också arbetar i."
+        },
+        "support": {
+          "label": "Support",
+          "summary": "Svar från dina egna dokument, i alla kanaler."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Nya affärer",
           "summary": "Vi bevakar varje upphandling och köpare på din marknad; dina säljare får bokade möten."
         },
         "sales": {
-          "label": "Säljavdelning",
-          "summary": "Kundlistor, första kontakt och uppföljning av agenter; varma leads till dina medarbetare."
+          "label": "Säljavdelning"
         },
         "crm": {
-          "label": "CRM och kundkanaler",
-          "summary": "Webbplatschatt, sms, delade postlådor, nyhetsbrev, sociala medier."
-        },
-        "employees": {
-          "label": "Digitala medarbetare",
-          "summary": "En kodsnutt placerar en agent i programvaran du redan använder."
-        },
-        "browsers": {
-          "label": "Agenter med webbläsare",
-          "summary": "Logga in på ett konto en gång; agenterna arbetar på vilken webbplats som helst, med eller utan koppling."
-        },
-        "sharedDocuments": {
-          "label": "Delade dokument",
-          "summary": "Dokument, spreadsheets och filer som personer och agenter arbetar i tillsammans."
+          "label": "CRM och kundkanaler"
         },
         "development": {
-          "label": "Mjukvaruutveckling",
-          "summary": "En CTO-agent skriver ärendena och bygger dem på era egna datorer."
-        },
-        "localAi": {
-          "label": "Egna AI-modeller",
-          "summary": "Kör agenter på ert eget AI-abonnemang eller på modeller ni själva driftar."
-        },
-        "agents": {
-          "label": "AI-agenter",
-          "summary": "Beskriv en agent i en konversation och behåll kontrollen medan den arbetar."
+          "label": "Mjukvaruutveckling"
         },
         "projectManagement": {
-          "label": "Projektledning",
-          "summary": "Tavlor och ärenden där människor och agenter arbetar sida vid sida."
+          "label": "Projektledning"
+        },
+        "localAi": {
+          "label": "Egna AI-modeller"
+        },
+        "marketing": {
+          "label": "Sociala medier och kampanjer"
+        },
+        "browsers": {
+          "label": "Agenter med webbläsare"
+        },
+        "communication": {
+          "label": "Teamchatt"
+        },
+        "agents": {
+          "label": "AI-agenter"
+        },
+        "support": {
+          "label": "Kundsupport"
+        },
+        "sharedDocuments": {
+          "label": "Delade dokument"
+        },
+        "employees": {
+          "label": "Digitala medarbetare"
         },
         "industries": {
           "label": "Branscher",
@@ -118,13 +140,16 @@
       "title": "Lösningar",
       "sales": "Säljavdelning",
       "crm": "CRM och kundkanaler",
-      "employees": "Digitala medarbetare",
-      "browsers": "Agenter med webbläsare",
-      "sharedDocuments": "Delade dokument",
       "development": "Mjukvaruutveckling",
-      "localAi": "Egna AI-modeller",
-      "agents": "AI-agenter",
       "projectManagement": "Projektledning",
+      "localAi": "Egna AI-modeller",
+      "marketing": "Sociala medier och kampanjer",
+      "browsers": "Agenter med webbläsare",
+      "communication": "Teamchatt",
+      "agents": "AI-agenter",
+      "support": "Kundsupport",
+      "sharedDocuments": "Delade dokument",
+      "employees": "Digitala medarbetare",
       "industries": "Branscher"
     },
     "documentation": {

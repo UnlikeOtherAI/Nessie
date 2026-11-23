@@ -1,4 +1,5 @@
 {
+  "area": "Klanten beantwoorden? <support>Bekijk klantenservice</support>. Berichten, nieuwsbrieven en campagnes versturen? <marketing>Bekijk marketing</marketing>.",
   "intro": "Klanten schrijven je overal: de chat op je website, Facebook, Instagram, de gedeelde inbox, een sms. Iemand moet al dat werk lezen, de makkelijke vragen beantwoorden, de moeilijke opvolgen en onthouden wie wat zei. In Nessie is dat één inbox die je team en je agents delen, met één record per klant erachter.",
   "video": {
     "label": "De Clients Outbox: een persoon opent een bericht dat een agent heeft voorbereid, leest waarom de agent die kroeg koos, verstuurt het, en stuurt het volgende met een notitie terug naar de agent.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Websitechat, Facebook, Instagram en sms",
-    "text": "Zet in een paar minuten een chatbubbel op je website: kies de kleur en het welkomstbericht, kies de mappen waaruit de agent mag antwoorden, en plak één regel code. Koppel je Facebook-pagina en Instagram-account, en hun privéberichten komen in dezelfde inbox terecht. Een eigen mobiel nummer brengt ook sms-berichten binnen. WhatsApp komt eraan.",
+    "text": "Zet in een paar minuten een chatbubbel op je website: kies de kleur en het welkomstbericht, kies de mappen waaruit de agent mag antwoorden, en plak één regel code. Koppel je Facebook-pagina en Instagram-account, en hun privéberichten komen in dezelfde inbox terecht. Een eigen mobiel nummer brengt ook sms-berichten binnen, en een WhatsApp Business-nummer koppel je via Meta.",
     "figure": {
       "alt": "De ontwerppagina van de websitechat, met de stappen links en een live voorbeeld van de chatbubbel en het paneel rechts.",
       "caption": "Ontwerp de websitechat en bekijk hem zoals bezoekers hem zien, kopieer daarna één regel code."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Bekijk hoe dit werkt voor een <restaurant>restaurant</restaurant>, een <shop>winkel</shop>, een <hotel>hotel</hotel> of een <escapeRoom>escape room</escapeRoom>, of lees hoe de <sales>verkoopafdeling</sales> draait op dezelfde kanalen.",
     "cta": "Vraag een uitnodiging aan"
+  },
+  "channels": {
+    "web": "Chat op de website",
+    "email": "E-mail",
+    "text": "Sms-berichten",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Eén klantdossier waar elk kanaal in schrijft",
+    "stage": "Klant",
+    "history": "Elk gesprek, op één plek",
+    "items": {
+      "web": "Vroeg naar levertijden",
+      "email": "Kreeg de offerte",
+      "instagram": "Reageerde op een story",
+      "text": "Bevestigde de afspraak"
+    }
   }
 }

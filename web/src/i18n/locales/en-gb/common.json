@@ -1,7 +1,7 @@
 {
   "meta": {
     "homeTitle": "Nessie — Grow your team with AI employees",
-    "homeDescription": "Nessie gives your team AI employees with their own email addresses and phone numbers: a sales department that does the legwork, a CRM with every customer channel, campaigns, support in every language, and digital employees inside the software you already run. A European Slack alternative; enterprise customers can also run it on their own infrastructure, with our support. Install Nessie Computer to connect your own machine.",
+    "homeDescription": "Nessie gives your team AI employees who work in the same chat as your people. They find new business, build software on your own computers, run your marketing through browsers of their own and answer customers from your documents. A European Slack alternative; enterprise customers can also run it on their own infrastructure, with our support. Install Nessie Computer to connect your own machine.",
     "pageTitle": "{{title}} — Nessie"
   },
   "nav": {
@@ -29,46 +29,68 @@
     },
     "solutions": {
       "label": "Solutions",
+      "areas": {
+        "sales": {
+          "label": "Sales",
+          "summary": "We find the work. Your salespeople close the deal."
+        },
+        "development": {
+          "label": "Development",
+          "summary": "Tickets written and built on your own computers."
+        },
+        "marketing": {
+          "label": "Marketing",
+          "summary": "Agents with browsers work in your own accounts."
+        },
+        "communication": {
+          "label": "Communication",
+          "summary": "The team chat your agents work in too."
+        },
+        "support": {
+          "label": "Support",
+          "summary": "Answers from your own documents, on every channel."
+        }
+      },
       "items": {
         "newBusiness": {
           "label": "Winning new business",
           "summary": "We watch every tender and buyer in your market; your salespeople get booked meetings."
         },
         "sales": {
-          "label": "Sales department",
-          "summary": "Lead lists, first contact and follow-ups by agents; warm leads to your people."
+          "label": "Sales department"
         },
         "crm": {
-          "label": "CRM and customer channels",
-          "summary": "Website chat, text, shared mailboxes, newsletters, social."
-        },
-        "employees": {
-          "label": "Digital employees",
-          "summary": "One snippet puts an agent inside the software you already use."
-        },
-        "browsers": {
-          "label": "Agents with browsers",
-          "summary": "Sign an account in once; agents work in any website, connector or not."
+          "label": "CRM and customer channels"
         },
         "development": {
-          "label": "Software development",
-          "summary": "A CTO agent writes the tickets and builds them on your own computers."
-        },
-        "localAi": {
-          "label": "Your own AI models",
-          "summary": "Run agents on your own AI plan or on models you host."
-        },
-        "sharedDocuments": {
-          "label": "Shared documents",
-          "summary": "Documents, spreadsheets and files that people and agents work in together."
-        },
-        "agents": {
-          "label": "AI agents",
-          "summary": "Describe an agent in a conversation; stay in charge while it works."
+          "label": "Software development"
         },
         "projectManagement": {
-          "label": "Project management",
-          "summary": "Boards and tickets where people and agents work side by side."
+          "label": "Project management"
+        },
+        "localAi": {
+          "label": "Your own AI models"
+        },
+        "marketing": {
+          "label": "Social media and campaigns"
+        },
+        "browsers": {
+          "label": "Agents with browsers"
+        },
+        "communication": {
+          "label": "Team chat"
+        },
+        "agents": {
+          "label": "AI agents"
+        },
+        "support": {
+          "label": "Customer support"
+        },
+        "sharedDocuments": {
+          "label": "Shared documents"
+        },
+        "employees": {
+          "label": "Digital employees"
         },
         "industries": {
           "label": "Industries",
@@ -118,13 +140,16 @@
       "title": "Solutions",
       "sales": "Sales department",
       "crm": "CRM and customer channels",
-      "employees": "Digital employees",
-      "browsers": "Agents with browsers",
       "development": "Software development",
-      "localAi": "Your own AI models",
-      "sharedDocuments": "Shared documents",
-      "agents": "AI agents",
       "projectManagement": "Project management",
+      "localAi": "Your own AI models",
+      "marketing": "Social media and campaigns",
+      "browsers": "Agents with browsers",
+      "communication": "Team chat",
+      "agents": "AI agents",
+      "support": "Customer support",
+      "sharedDocuments": "Shared documents",
+      "employees": "Digital employees",
       "industries": "Industries"
     },
     "documentation": {

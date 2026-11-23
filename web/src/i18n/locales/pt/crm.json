@@ -1,4 +1,5 @@
 {
+  "area": "Responde a clientes? <support>Veja o apoio ao cliente</support>. Envia publicações, newsletters e campanhas? <marketing>Veja o marketing</marketing>.",
   "intro": "Os clientes escrevem-lhe em todo o lado: no chat do seu site, no Facebook, no Instagram, na caixa partilhada, numa mensagem de texto. Alguém tem de ler tudo, responder às perguntas simples, acompanhar as difíceis e lembrar-se de quem disse o quê. No Nessie, isso é uma só caixa de entrada que a sua equipa e os seus agentes partilham, com um registo para cada cliente por trás.",
   "video": {
     "label": "A Caixa de saída de Clientes: uma pessoa abre uma mensagem que um agente preparou, lê porque é que o agente escolheu aquele pub, envia-a e devolve a seguinte ao agente com uma nota.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat do site, Facebook, Instagram e texto",
-    "text": "Coloque um balão de chat no seu site em poucos minutos: escolha a cor e a mensagem de boas-vindas, escolha as pastas em que o agente pode responder e cole uma linha de código. Ligue a sua Página de Facebook e a conta de Instagram, e as mensagens privadas chegam à mesma caixa de entrada. Um número de telemóvel próprio também traz as mensagens de texto. O WhatsApp está a caminho.",
+    "text": "Coloque um balão de chat no seu site em poucos minutos: escolha a cor e a mensagem de boas-vindas, escolha as pastas em que o agente pode responder e cole uma linha de código. Ligue a sua Página de Facebook e a conta de Instagram, e as mensagens privadas chegam à mesma caixa de entrada. Um número de telemóvel próprio também traz as mensagens de texto, e um número do WhatsApp Business liga-se através da Meta.",
     "figure": {
       "alt": "A página de design do chat do site, com os passos à esquerda e uma pré-visualização em direto do balão e do painel de chat à direita.",
       "caption": "Desenhe o chat do site e veja-o como os visitantes o verão; depois copie uma linha de código."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Veja como isto funciona para um <restaurant>restaurante</restaurant>, uma <shop>loja</shop>, um <hotel>hotel</hotel> ou uma <escapeRoom>sala de escape</escapeRoom>, ou leia como o <sales>departamento comercial</sales> funciona nos mesmos canais.",
     "cta": "Pedir um convite"
+  },
+  "channels": {
+    "web": "Chat do site",
+    "email": "Email",
+    "text": "Mensagens de texto",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Uma ficha de cliente onde todos os canais escrevem",
+    "stage": "Cliente",
+    "history": "Todas as conversas, num só lugar",
+    "items": {
+      "web": "Perguntou pelos prazos de entrega",
+      "email": "Recebeu a proposta",
+      "instagram": "Respondeu a um story",
+      "text": "Confirmou a reunião"
+    }
   }
 }

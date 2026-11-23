@@ -54,5 +54,17 @@
       "alt": "Zobrazení Seznam: každý úkol na jednom řádku, úkoly epiců Alergeny a Fotografie jídelníčku odsazené pod nimi, každý se svým sloupcem, přiřazením a termínem.",
       "caption": "Epicy drží pohromadě větší části práce."
     }
+  },
+  "holders": {
+    "title": "Kdo drží úkoly na jedné nástěnce",
+    "people": "Lidé",
+    "agents": "Agenti",
+    "columns": [
+      "K vyřízení",
+      "Probíhá",
+      "Kontrola",
+      "Hotovo"
+    ],
+    "note": "Ukázková nástěnka, ne měření. Úkol agenta čeká v Kontrole, dokud ho člověk neověří."
   }
 }

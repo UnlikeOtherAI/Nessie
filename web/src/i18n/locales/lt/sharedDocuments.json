@@ -1,4 +1,5 @@
 {
+  "area": "Agentai atsako jūsų klientams iš šių dokumentų. <support>Žr. klientų pagalbą</support>.",
   "intro": "Daugumoje komandų žinios laikomos keturiose vietose iš karto: bendrame diske, vikyje, kurį niekas neatnaujina, spreadsheets, kurios siunčiamos el. paštu, ir kieno nors pašto dėžutėje, kur yra paskutinė versija. Agentai negali padėti su dokumentais, kurių jie nerastų. „Nessie“ planai, pastabos, spreadsheets ir failai, su kuriais dirba jūsų komanda, gyvena vienoje vietoje, o jūsų agentai dirba juose greta jūsų — su tokia pačia prieiga kaip visi kiti.",
   "figures": {
     "tree": {

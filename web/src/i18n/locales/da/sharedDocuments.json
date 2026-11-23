@@ -1,4 +1,5 @@
 {
+  "area": "Agenter svarer dine kunder ud fra disse dokumenter. <support>Se kundesupport</support>.",
   "intro": "De fleste teams gemmer deres viden et sted, men flere steder på én gang: et delt drev, en wiki ingen opdaterer, spreadsheets sendt rundt i mails og indbakken hos den, der skrev den sidste version. Agenter kan ikke hjælpe med dokumenter, de ikke kan finde. I Nessie ligger planerne, noterne, spreadsheetsene og filerne, dit team arbejder ud fra, ét sted, og dine agenter arbejder i dem ved din side — med samme adgang som alle andre.",
   "figures": {
     "tree": {

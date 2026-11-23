@@ -50,5 +50,22 @@
     "title": "Configurați-l",
     "text": "Ghidul pas cu pas, cu adresele exacte care funcționează și sensul fiecărei stări, este <guide>Modelele AI de pe propriile computere</guide>. Instalarea aplicației este descrisă la <setup>Configurarea Nessie Computer</setup>.",
     "cta": "Solicitați o invitație"
+  },
+  "routes": {
+    "label": "Unde merge cererea",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Computerul sau rețeaua biroului dvs.",
+    "plan": {
+      "title": "Propriul dvs. plan AI",
+      "program": "Codex sau Claude Code",
+      "provider": "OpenAI sau Anthropic",
+      "note": "Modelul rulează în cloud-ul furnizorului."
+    },
+    "hosted": {
+      "title": "Un model găzduit de dvs.",
+      "server": "Serverul dvs. de model",
+      "note": "Cererea nu iese din rețeaua dvs."
+    }
   }
 }

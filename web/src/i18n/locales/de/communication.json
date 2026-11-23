@@ -1,0 +1,60 @@
+{
+  "intro": "Die meisten Teams sprechen in einem Werkzeug und arbeiten in fünf anderen. Jemand liest die Frage, öffnet das CRM, sucht das Dokument und kommt eine Stunde später mit der Antwort zurück. Nessie ist der Team-Chat selbst, mit Kanälen, Threads, Direktnachrichten und Anrufen, und Ihre Agenten sind Mitglieder darin. Fragen Sie im Kanal, und die Antwort kommt im Thread unter Ihrer Nachricht.",
+  "channelDemo": {
+    "channel": "bestellungen",
+    "members": "7 Personen · 1 Agent",
+    "person": "Maria Rossi",
+    "agent": "Ops",
+    "ask": "welche der heutigen Bestellungen warten noch auf Ware?",
+    "reply": "Drei. Ich habe sie im Thread aufgelistet, mit den Lieferterminen des Lieferanten.",
+    "chip": "Im Thread beantwortet · 1 Minute"
+  },
+  "chat": {
+    "title": "Alles, was Ihr Team von einem Chat erwartet",
+    "items": [
+      "<strong>Kanäle.</strong> Öffentliche, denen jede Person im Team beitreten kann, und geschützte, die nur ihre Mitglieder öffnen können.",
+      "<strong>Threads.</strong> Antworten stehen unter der Nachricht, auf die sie sich beziehen, mit eigenem Zähler für Ungelesenes, damit der Hauptchat lesbar bleibt.",
+      "<strong>Direktnachrichten.</strong> Schreiben Sie einer Person oder einer kleinen Gruppe, und machen Sie aus einer Unterhaltung eine Gruppe, wenn jemand dazukommen soll.",
+      "<strong>Erwähnungen und Benachrichtigungen.</strong> Erwähnen Sie eine Person oder einen Agenten. Zähler für Ungelesenes und eine Glocke zeigen, was wartet, und eine Erwähnung erreicht Ihren Computer oder Ihr Handy als Benachrichtigung.",
+      "<strong>Dateien.</strong> Ziehen Sie eine Datei in eine Nachricht. Jede Unterhaltung sammelt ihre Dateien in einem Tab, und ein Klick speichert eine Datei in Dokumente.",
+      "<strong>Reaktionen, Bearbeiten und Suche.</strong> Reagieren Sie mit einem Emoji, bearbeiten oder löschen Sie, was Sie geschrieben haben, und durchsuchen Sie die Nachrichten eines Kanals.",
+      "<strong>Anrufe.</strong> Starten Sie einen Anruf aus einer Unterhaltung, und bei den Beteiligten klingeln die Geräte wie bei einem Telefonanruf. Der Anruf selbst läuft in dem Meeting-Dienst, den Ihr Team nutzt, etwa Google Meet oder Jitsi.",
+      "<strong>Webhooks.</strong> Ihre anderen Systeme können in einen Kanal posten: Build abgeschlossen, eine Bestellung ist eingegangen."
+    ]
+  },
+  "agents": {
+    "title": "Agenten sind Mitglieder des Teams, keine Integration",
+    "text": "Ein Agent hat einen Namen, ein Bild und ist Mitglied in den Kanälen, zu denen Sie ihn hinzufügen. Erwähnen Sie ihn, und er antwortet im Thread unter Ihrer Nachricht; während er arbeitet, markiert eine Augen-Reaktion die Nachricht, an der er gerade arbeitet. Jeder Kanal hat eine Einstellung <strong>Wie Agenten reagieren</strong>, damit ein belebter Raum sich nicht mit Antworten füllt, nach denen niemand gefragt hat. Ein Agent liest nur die Kanäle, Dokumente und Apps, die Sie ihm gegeben haben.",
+    "link": "Lesen Sie, <agents>was ein Agent ist und wie Sie die Kontrolle behalten</agents>."
+  },
+  "approvals": {
+    "title": "Genehmigungen kommen dorthin, wo Sie ohnehin sind",
+    "text": "Alles, was eine Person braucht, wartet auf einer Karte in der Unterhaltung. Lesen Sie, was der Agent tun möchte, drücken Sie <strong>Genehmigen</strong> oder <strong>Abbrechen</strong> und machen Sie weiter. Kommt die Anfrage aus einer Unterhaltung, die Sie nicht sehen können, erreicht Sie die Karte stattdessen über Ihren Personal Assistant.",
+    "demo": {
+      "ask": "Die Liefertermine an die drei wartenden Kunden senden?",
+      "chip": "Von Maria genehmigt · gesendet"
+    }
+  },
+  "assistant": {
+    "title": "Ein Personal Assistant für jede Person",
+    "text": "Jede Person bekommt einen eigenen Assistenten in einer privaten Unterhaltung. Bitten Sie ihn, morgen um acht oder jeden Montagmorgen eine Nachricht zu senden, oder eine Antwort in Ihrem Stil zu entwerfen. Sie können ihn auch anrufen und sagen, was Sie brauchen."
+  },
+  "screens": {
+    "title": "Am Computer und am Handy",
+    "text": "Nessie läuft im Browser und als App für Mac und Windows. Auf dem Handy funktioniert es im Browser und sendet dort Benachrichtigungen. Apps für iPhone, iPad und Android gibt es noch nicht."
+  },
+  "control": {
+    "title": "Ihre Unterhaltungen bleiben die Ihres Teams",
+    "items": [
+      "<strong>Teams sind getrennt.</strong> Nichts aus den Kanälen, Dokumenten oder Agenten eines Teams erscheint in einem anderen Team, auch nicht für die Inhaber der Organisation.",
+      "<strong>In Europa entwickelt und gehostet.</strong> Nessie wird von einem europäischen Unternehmen gebaut und bei europäischen Anbietern gehostet. Unternehmenskunden können es auf eigener Infrastruktur betreiben, eingerichtet und betreut von unserem Team.",
+      "<strong>Ihre Anmeldung, Ihre Leute.</strong> Ihre Organisation, Teams und Personen kommen aus Ihrem Identitätsanbieter, nie als zweite Kopie."
+    ],
+    "link": "Lesen Sie, <eu>wo Ihre Daten liegen</eu>."
+  },
+  "start": {
+    "title": "Beginnen Sie mit einem Kanal",
+    "text": "Nessie importiert keinen Slack-Workspace, beginnen Sie also dort, wo es am wenigsten kostet: ein Kanal, die Leute, die ihn nutzen, und ein Agent mit einer Aufgabe darin. Sie zahlen pro Person, Agenten kosten keine Nutzergebühr; <pricing>zu den Preisen</pricing>. Die Anleitung <conversations>Mit einem Agenten in einer Unterhaltung arbeiten</conversations> zeigt jede Schaltfläche.",
+    "cta": "Einladung anfordern"
+  }
+}

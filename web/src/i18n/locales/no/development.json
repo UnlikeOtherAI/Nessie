@@ -42,5 +42,32 @@
   "figure": {
     "alt": "En kodeøkt i Nessies Dev-seksjon: Claude Code på en bygg-Mac ber om å kjøre prosjektets tester, med knapper for å godkjenne eller avslå.",
     "caption": "Claude Code spør før den kjører en kommando. Eieren svarer fra Dev."
+  },
+  "flow": {
+    "label": "Fra en plan til gjennomgått kode",
+    "you": "Du",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Du beskriver arbeidet."
+      },
+      {
+        "title": "Saker",
+        "text": "CTO-en skriver dem på tavlen."
+      },
+      {
+        "title": "Økt",
+        "text": "Claude Code eller Codex jobber på datamaskinen din."
+      },
+      {
+        "title": "Godkjenning",
+        "text": "Du svarer på spørsmålene fra Dev."
+      },
+      {
+        "title": "Gjennomgang",
+        "text": "Du sjekker resultatet."
+      }
+    ]
   }
 }

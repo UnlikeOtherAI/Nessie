@@ -1,4 +1,5 @@
 {
+  "area": "Răspundeți clienților? <support>Vedeți asistența clienți</support>. Trimiteți postări, newslettere și campanii? <marketing>Vedeți marketingul</marketing>.",
   "intro": "Clienții vă scriu peste tot: chatul de pe site, Facebook, Instagram, căsuța comună de intrare, un SMS. Cineva trebuie să citească tot, să răspundă la întrebările simple, să urmărească pe cele grele și să țină minte cine a spus ce. În Nessie, aceasta este o singură căsuță de intrare, comună echipei dvs. și agenților, cu o singură fișă pentru fiecare client în spatele ei.",
   "video": {
     "label": "Cutia de ieșire-ul Clienți: o persoană deschide un mesaj pregătit de un agent, citește de ce agentul a ales acea berărie, îl trimite, iar pe următorul îl trimite înapoi agentului, cu o notă.",
@@ -20,7 +21,7 @@
   },
   "phone": {
     "title": "Chat pe site, Facebook, Instagram și SMS",
-    "text": "Puneți un balon de chat pe site în câteva minute: alegeți culoarea și mesajul de bun venit, selectați dosarele din care poate răspunde agentul și lipiți o linie de cod. Conectați pagina dvs. de Facebook și contul de Instagram, iar mesajele lor private ajung în aceeași căsuță de intrare. Un număr de mobil propriu aduce și mesajele SMS. WhatsApp este în pregătire.",
+    "text": "Puneți un balon de chat pe site în câteva minute: alegeți culoarea și mesajul de bun venit, selectați dosarele din care poate răspunde agentul și lipiți o linie de cod. Conectați pagina dvs. de Facebook și contul de Instagram, iar mesajele lor private ajung în aceeași căsuță de intrare. Un număr de mobil propriu aduce și mesajele SMS, iar un număr WhatsApp Business se conectează prin Meta.",
     "figure": {
       "alt": "Pagina de design a chatului de pe site, cu pașii în stânga și o previzualizare live a balonului și a panoului de chat în dreapta.",
       "caption": "Proiectați chatul de pe site și vedeți-l așa cum îl vor vedea vizitatorii, apoi copiați o linie de cod."
@@ -65,5 +66,24 @@
   "close": {
     "see": "Vedeți cum se desfășoară acest lucru pentru un <restaurant>restaurant</restaurant>, un <shop>magazin</shop>, un <hotel>hotel</hotel> sau o <escapeRoom>cameră de evadare</escapeRoom> ori citiți cum lucrează <sales>departamentul de vânzări</sales> pe aceleași canale.",
     "cta": "Solicitați o invitație"
+  },
+  "channels": {
+    "web": "Chat pe site",
+    "email": "E-mail",
+    "text": "Mesaje text",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "O singură fișă de client în care scrie fiecare canal",
+    "stage": "Client",
+    "history": "Fiecare conversație, într-un singur loc",
+    "items": {
+      "web": "A întrebat despre termenele de livrare",
+      "email": "A primit oferta",
+      "instagram": "A răspuns la un story",
+      "text": "A confirmat întâlnirea"
+    }
   }
 }

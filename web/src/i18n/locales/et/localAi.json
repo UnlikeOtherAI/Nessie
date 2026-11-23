@@ -50,5 +50,22 @@
     "title": "Seadista",
     "text": "Samm-sammuline juhend, kus on kirjas täpsed töötavad aadressid ja iga oleku tähendus: <guide>tehisintellekti mudelid sinu arvutites</guide>. Rakenduse paigaldamist kirjeldab <setup>Nessie Computeri seadistamine</setup>.",
     "cta": "Taotle kutset"
+  },
+  "routes": {
+    "label": "Kuhu päring läheb",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Sinu arvuti või kontorivõrk",
+    "plan": {
+      "title": "Sinu enda tehisintellekti pakett",
+      "program": "Codex või Claude Code",
+      "provider": "OpenAI või Anthropic",
+      "note": "Mudel töötab pakkuja pilves."
+    },
+    "hosted": {
+      "title": "Mudel, mida sa ise majutad",
+      "server": "Sinu mudeliserver",
+      "note": "Päring ei lahku sinu võrgust."
+    }
   }
 }

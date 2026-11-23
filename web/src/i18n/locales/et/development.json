@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Kodeerimise seanss Nessie Dev-jaotises: Claude Code ehitamise Macis palub käivitada projekti testid, kinnitamise ja keeldumise nuppudega.",
     "caption": "Claude Code küsib luba enne käsu käivitamist. Omanik vastab Dev'ist."
+  },
+  "flow": {
+    "label": "Plaanist üle vaadatud koodini",
+    "you": "Sina",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plaan",
+        "text": "Sa kirjeldad töö."
+      },
+      {
+        "title": "Piletid",
+        "text": "CTO kirjutab need tahvlile."
+      },
+      {
+        "title": "Seanss",
+        "text": "Claude Code või Codex töötab sinu arvutis."
+      },
+      {
+        "title": "Kinnitus",
+        "text": "Sa vastad tema küsimustele Dev-is."
+      },
+      {
+        "title": "Ülevaatus",
+        "text": "Sa kontrollid tulemust."
+      }
+    ]
   }
 }

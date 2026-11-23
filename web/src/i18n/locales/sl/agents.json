@@ -1,4 +1,5 @@
 {
+  "area": "Iščete klepet, ki si ga delijo vaši ljudje in agenti? <communication>Oglejte si ekipni klepet</communication>.",
   "intro": "Vsaka ekipa ima delo, ki je jasno, ponavljajoče se in ga nihče ne mara: jutranji pregled, prvi odgovor, povzetek, nadaljnje sporočilo. V Nessie ga predate agentu – AI sodelavcu z imenom, opisom delovnega mesta in le dostopom, ki mu ga dodelite – in opravi delo tam, kjer se vaša ekipa že pogovarja.",
   "channelDemo": {
     "channel": "operacije",
@@ -54,5 +55,30 @@
     "title": "Začnite z enim delom",
     "text": "Izberite eno nalogo, ki jo vaša ekipa ponavlja vsak teden, in jo dajte agentu. <agents>Vodnik za agente</agents>, <conversations>delo z agentom</conversations> in <automations>sprožilci in avtomatizacije</automations> prikažejo vsak korak.",
     "cta": "Zahtevajte povabilo"
+  },
+  "reach": {
+    "label": "Kaj agent doseže",
+    "default": {
+      "title": "Privzeto",
+      "text": "Nessiejeva lastna orodja, na primer spletno iskanje, dokumenti in naloge."
+    },
+    "switches": "Po vsakem stikalu",
+    "apps": {
+      "title": "Aplikacije",
+      "text": "Aplikacije, ki jih je povezala vaša ekipa."
+    },
+    "browser": {
+      "title": "Brskalnik v oblaku",
+      "text": "Spletna mesta v brskalniku ekipe, kamor se je prijavila oseba."
+    },
+    "computers": {
+      "title": "Računalniki",
+      "text": "Računalniki, na katerih sme delati."
+    },
+    "email": {
+      "title": "E-pošta",
+      "text": "Lasten e-poštni naslov."
+    },
+    "note": "Vsako stikalo se shrani, ko ga pritisnete. Brskalnik v oblaku vklopi lastnik ali skrbnik organizacije."
   }
 }

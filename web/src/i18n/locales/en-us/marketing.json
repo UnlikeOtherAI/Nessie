@@ -1,0 +1,73 @@
+{
+  "intro": "Marketing in a small company is one person and a list that never gets shorter: this week’s posts, the newsletter, the comments nobody answered, the competitor’s new prices. Most of that work happens on websites that no tool connects to. Nessie’s agents have browsers, so they do the work where it happens, signed in to your accounts, and you approve what goes out.",
+  "socialDemo": {
+    "network": "Your Instagram · business account",
+    "post": "New on tap this week: the autumn porter.",
+    "person": "Luca Bianchi",
+    "comment": "Do you ship to Milan?",
+    "reply": "We do. Orders placed before Thursday arrive at the weekend.",
+    "chip": "Posted and answered · you approved the post"
+  },
+  "browsers": {
+    "title": "Agents work in your accounts, through a browser",
+    "text": "Facebook, Instagram and TikTok offer a small business no connection an agent could use. A browser needs none. A person signs the company account in to the team’s browser once, and an agent with browser access works there as you would: it publishes the post you approved, answers comments in your voice and reports what happened. The password goes straight into the page; the agent never sees it. You can watch the browser while the agent works and take control at any moment.",
+    "link": "How it works, and what else it reaches: <browsers>agents with browsers</browsers>."
+  },
+  "jobs": {
+    "title": "What a marketing agent does in a week",
+    "items": [
+      "<strong>Posts.</strong> It drafts the week’s posts from what you shipped, shows them to you in the channel, and publishes the ones you approve.",
+      "<strong>Comments.</strong> It reads the comments on your pages and answers the ones it can; the rest it brings to you.",
+      "<strong>Research.</strong> It searches the web, reads competitors’ sites and price lists in its browser, and writes what changed into a document.",
+      "<strong>The Monday report.</strong> On the schedule you set, it reads your connected Google Analytics account and tells the channel what moved."
+    ],
+    "after": "Nessie does not generate pictures for posts. The agent uses the photos and artwork you keep in Documents."
+  },
+  "newsletters": {
+    "title": "Newsletters from your own mailbox",
+    "text": "Build a newsletter from blocks: a heading, text, a picture, a button. Send a test to your own inbox, then send or schedule it to a contact list from your team’s own address. The report shows who opened, clicked, unsubscribed or bounced, against your average. An agent can follow up with the people who clicked, and a person approves what it sends. New subscribers join through a signup form they confirm by email.",
+    "guide": "Every step: <guide>Newsletters and forms</guide>."
+  },
+  "outreach": {
+    "title": "A short message to many people",
+    "text": "“We are closed on Monday.” “The new menu starts on Friday.” An outreach batch sends one short message like these by text or email to a list, translated for each person into the language on their contact record, and you read a sample in every language before it goes. Only people who agreed to marketing messages receive one. When an agent writes to each person separately, every message waits in the Outbox with the agent’s reasons until a person sends it.",
+    "guide": "Every step: <guide>Outreach and the Outbox</guide>."
+  },
+  "lists": {
+    "title": "One list of contacts",
+    "text": "Bring your contacts in from a spreadsheet, pasted text, a Mailchimp audience or your LinkedIn connections. Everyone who writes to you is added as well. Lists, consent and every conversation sit on one record in the <crm>CRM</crm>, shared with sales and support."
+  },
+  "control": {
+    "title": "Nothing goes out unread",
+    "items": [
+      "A person approves every post, newsletter and outreach batch before it goes out.",
+      "Before an agent’s browser moves to a website it was not asked to use, it asks.",
+      "Every post and message is in the channel or on the contact’s record, for anyone on the team to read."
+    ]
+  },
+  "start": {
+    "title": "Start with one account",
+    "text": "Sign one social account in to the team’s browser, give one agent browser access, and ask it for next week’s posts. See how a <brewery>brewery</brewery>, a <restaurant>restaurant</restaurant> or a <shop>shop</shop> uses it, or how <sales>sales</sales> runs on the same contacts.",
+    "cta": "Request an invitation"
+  },
+  "week": {
+    "title": "One marketing agent, one example week",
+    "posts": "Posts",
+    "drafted": "Drafted by the agent",
+    "approved": "Approved by you",
+    "published": "Published",
+    "comments": "Comments, day by day",
+    "answered": "Answered by the agent",
+    "brought": "Brought to you",
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "note": "An example, not a measurement."
+  }
+}

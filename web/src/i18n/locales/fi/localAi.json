@@ -50,5 +50,22 @@
     "title": "Ota käyttöön",
     "text": "Vaiheittainen opas, jossa kerrotaan toimivat osoitteet ja kunkin tilan merkitys, löytyy sivulta <guide>Tekoälymallit omilla tietokoneilla</guide>. Sovelluksen asennusohje on sivulla <setup>Näin otat Nessie Computerin käyttöön</setup>.",
     "cta": "Pyydä kutsua"
+  },
+  "routes": {
+    "label": "Minne pyyntö menee",
+    "nessie": "Nessie",
+    "computer": "Nessie Computer",
+    "network": "Sinun tietokoneesi tai toimistosi verkko",
+    "plan": {
+      "title": "Oma tekoälypaketti",
+      "program": "Codex tai Claude Code",
+      "provider": "OpenAI tai Anthropic",
+      "note": "Malli toimii palveluntarjoajan pilvessä."
+    },
+    "hosted": {
+      "title": "Itse ylläpitämäsi malli",
+      "server": "Oma mallipalvelimesi",
+      "note": "Pyyntö ei kulje verkkoasi pidemmälle."
+    }
   }
 }
