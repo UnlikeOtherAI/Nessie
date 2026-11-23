@@ -111,6 +111,10 @@ export const walkInContext = async (browser, width, shoot) => {
     assert.equal(new URL(tab.url()).search, '', 'the instruction is consumed: Back and a reload land on the page alone')
     await shoot(tab, `list-door-new-campaign-${width}.png`)
     assert.deepEqual(errors, [], `page errors at ${width}px`)
+  } catch (error) {
+    // What the page showed when a step did not find what it waited for.
+    await shoot(tab, `in-context-failed-${width}.png`, { fullPage: true, settled: false }).catch(() => {})
+    throw error
   } finally {
     await context.close()
   }
