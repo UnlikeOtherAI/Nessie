@@ -75,7 +75,10 @@ export const GuideSection = ({ children, copy, id, level = 2, tags = {} }: {
   )
 }
 
-/** One entry of a listed guide: the heading's id, the catalog key of its words, its picture, and `level: 3` under the section before. */
+/**
+ * One entry of a listed guide: the heading's id, the catalog key of its words,
+ * its picture, and `level: 3` for a subsection of the entry before it.
+ */
 export type GuideSectionSpec<K extends string> = { figure?: GuidePicture; id: string; key: K; level?: 2 | 3 }
 
 /** Every section of a guide, in the order listed; a section's picture takes its words from the section's `figure`. */
