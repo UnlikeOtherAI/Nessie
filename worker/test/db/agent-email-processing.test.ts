@@ -157,7 +157,7 @@ for (const executionMode of ['inference', 'external_mcp'] as const) {
       await sweepEmailProcessing(deps)
       assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 1)
       assert.equal(judged, 1)
-      await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { enabled: false } })
+      await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: { enabled: false, canSend: false } })
       assert.deepEqual(await processInboundReceipt(deps, receipt(seed)), [{ status: 'no_mailbox' }])
       await sweepEmailProcessing(deps)
       assert.equal(judged, 1)
@@ -255,7 +255,7 @@ runDatabaseTest('turning receiving off or renewing consent while Jev is in fligh
       const deciding = sweepEmailProcessing(deps, 1)
       await held.arrived
       await prisma.agentMailbox.update({ where: { id: seed.mailbox.id }, data: transition === 'revoke'
-        ? { enabled: false } : { inferenceOrigin: { userId: seed.user.id, consentId: 'renewed-during-request' } } })
+        ? { enabled: false, canSend: false } : { inferenceOrigin: { userId: seed.user.id, consentId: 'renewed-during-request' } } })
       held.release()
       await deciding
       assert.equal(await prisma.run.count({ where: { agentId: seed.agent.id } }), 0)
