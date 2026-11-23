@@ -72,7 +72,8 @@ const campaignMoment = (campaign: NewsletterCampaignSummary): string =>
 
 export const sortNewsletterCampaignsAsHome = <Campaign extends NewsletterCampaignSummary>(
   campaigns: readonly Campaign[],
-): Campaign[] => [...campaigns].sort((a, b) => campaignMoment(b).localeCompare(campaignMoment(a)) || a.id.localeCompare(b.id))
+): Campaign[] => [...campaigns]
+  .sort((a, b) => campaignMoment(b).localeCompare(campaignMoment(a)) || a.id.localeCompare(b.id))
 
 /** The home's search: a plain contains match over the name and the subject. */
 export const newsletterCampaignMatches = (campaign: NewsletterCampaignSummary, query: string): boolean => {
