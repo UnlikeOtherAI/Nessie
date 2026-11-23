@@ -7,6 +7,6 @@
     "Each person has their own switch for a helper's or an agent's emails: on a family helper's card, and on an agent's Access tab at work.",
     "An agent's email to the people who switched its emails on goes without a Send only when everything it read is something each of them may read in the team; otherwise the agent's owner sees the whole email in the conversation and presses Send first. At most three such sends a day.",
     "Agents can search live flight prices on Kiwi.com, with the travellers, dates and bags, and save a picture from a public web address to use in an email.",
-    "In a family chat, a helper that asks for approval is named on its card, and the chat list shows the request in words rather than a code."
+    "In a family chat, a request for approval no longer shows an agent id, and the chat list shows it in words rather than a code."
   ]
 }

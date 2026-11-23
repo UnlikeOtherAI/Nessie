@@ -200,10 +200,10 @@ export const ApprovalGate = ({
       && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
         && readyFiles.ids.includes(file.id))))
   // Which agent is asking. The same resolution the audit trail uses, for the
-  // same reason: an id answers nothing about whether to say yes.
-  const asker = approval.data?.agentId
-    ? resolveActor('agent', approval.data.agentId)
-    : null
+  // same reason: an id answers nothing about whether to say yes, so an agent the
+  // surface cannot name (a family chat has no agent directory) is left out.
+  const resolvedAsker = approval.data?.agentId ? resolveActor('agent', approval.data.agentId) : null
+  const asker = resolvedAsker?.named ? resolvedAsker : null
   const submit = (resolution: Resolution) => {
     resolve.mutate(
       { id: gate.approvalId, resolution },
