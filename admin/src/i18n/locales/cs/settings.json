@@ -873,6 +873,7 @@
     "refused": "Odmítnuto. Agent dostal pokyn, aby už nežádal.",
     "invalidCode": "Kód není platný. Platnost možná vypršela nebo už byl použit — požádejte agenta o nový.",
     "wantsToWorkUntil": " chce pracovat jako vy do {{date}}.",
+    "wantsToWorkWhileUsed": " chce pracovat jako vy, dokud mu přístup neodeberete nebo dokud nezůstane 90 dní nevyužitý.",
     "ableTo": "Bude mít možnost",
     "verifyClient": "Povolte to pouze tehdy, pokud jste právě spustili nástroj, který tento kód zobrazil. Název výše si nástroj zvolil sám a není ověřený.",
     "authorizeTitle": "Připojit program",

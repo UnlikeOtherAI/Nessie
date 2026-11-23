@@ -873,6 +873,7 @@
     "refused": "Refused. The agent was told to stop asking.",
     "invalidCode": "That code is not valid. It may have expired, or already been used — ask the agent for a new one.",
     "wantsToWorkUntil": " wants to work as you until {{date}}.",
+    "wantsToWorkWhileUsed": " wants to work as you until you revoke it, or until it goes 90 days without being used.",
     "ableTo": "It will be able to",
     "verifyClient": "Only allow this if you just ran a tool that printed this code. The name above is whatever that tool calls itself, and nothing checks it.",
     "authorizeTitle": "Connect a program",

@@ -78,6 +78,9 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     return createApiResponse({
       clientName: pending.clientName,
       credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),
+      // OAuth clients refresh, so a UOA-bound connection lives on a grant its own use keeps alive.
+      lastsWhileUsed: Boolean(actorContext.actionContext.uoaIdentity?.assuranceCredentialId
+        && deps.config.api.publicUrl),
       // Present only while this person's approval is stepping through teams.
       ...(progress ? { progress } : {}),
       // Where the person's browser goes next. The host is the one fact on this

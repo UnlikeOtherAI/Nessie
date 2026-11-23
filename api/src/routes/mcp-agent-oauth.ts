@@ -1,4 +1,5 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
+import { agentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { mcpResourceOrigins, resolvePublicOrigin } from '../lib/public-origin.js'
@@ -116,7 +117,7 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
             redirectUri: body.redirect_uri,
             resource: body.resource,
             resourceOrigins: mcpResourceOrigins(request, config),
-          }, authorizeUoa)
+          }, authorizeUoa, agentGrantDeps(deps))
           if (exchanged.kind !== 'issued') {
             return oauthError(reply, exchanged.kind === 'temporarily_unavailable' ? 503 : 400,
               exchanged.kind, exchanged.description)
@@ -132,7 +133,7 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
             client,
             refreshToken: body.refresh_token,
             scope: body.scope,
-          }, authorizeUoa)
+          }, authorizeUoa, agentGrantDeps(deps))
           if (refreshed.kind !== 'issued') {
             return oauthError(
               reply,
@@ -173,7 +174,7 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
         if (typeof body.token !== 'string' || body.token.length === 0) {
           return oauthError(reply, 400, 'invalid_request', 'token is required.')
         }
-        await revokeAgentOAuthToken(prisma, { client, token: body.token })
+        await revokeAgentOAuthToken(prisma, { client, token: body.token }, agentGrantDeps(deps))
         return reply.code(200).send({})
       },
     )

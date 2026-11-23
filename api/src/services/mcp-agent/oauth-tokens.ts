@@ -10,6 +10,8 @@ import {
 } from './agent-credential.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
+import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
+import { answerRetiredRefreshToken, sealSuccessor } from './refresh-replay.js'
 
 /**
  * The token endpoint's two answers after the code exchange: a refresh, and a
@@ -50,14 +52,18 @@ export type RefreshResult =
  */
 export const refreshAgentAccessCredential = async (
   prisma: PrismaClient,
-  input: { client: AgentOAuthClient; refreshToken: string; scope: unknown },
+  /** `client` for an OAuth client; absent for a refreshing device-grant client. */
+  input: { client?: AgentOAuthClient; refreshToken: string; scope: unknown },
   authorize = authorizeUoaRequest,
+  grantDeps?: AgentGrantDeps,
 ): Promise<RefreshResult> => {
   const presentedHash = hashAgentCredential(input.refreshToken)
+  const clientId = input.client?.id ?? null
   const credential = await prisma.agentAccessCredential.findUnique({
     where: { refreshTokenHash: presentedHash },
   })
-  if (!credential || credential.oauthClientId !== input.client.id) return { kind: 'invalid_grant' }
+  if (!credential) return answerRetiredRefreshToken(prisma, grantDeps, presentedHash, clientId)
+  if (credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
   if (credential.revokedAt || credential.expiresAt.getTime() <= Date.now()) {
     return { kind: 'invalid_grant' }
   }
@@ -70,36 +76,48 @@ export const refreshAgentAccessCredential = async (
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
+    ...(grantDeps ? { grant: { deps: grantDeps, touch: true } } : {}),
   }, authorize)
   if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
   if (authority.status !== 'allowed') return { kind: 'invalid_grant' }
+  // A refresh is the program's own use: a grant-backed deadline slides to UOA's answer.
+  const expiresAt = authority.expiresAt && authority.expiresAt.getTime() > credential.expiresAt.getTime()
+    ? authority.expiresAt : credential.expiresAt
 
   const token = generateAgentCredentialToken()
   const refreshToken = generateAgentRefreshToken()
-  const accessExpiresAt = agentAccessExpiry(credential.expiresAt)
-  const rotated = await prisma.agentAccessCredential.updateMany({
-    data: {
-      accessExpiresAt,
-      refreshTokenHash: hashAgentCredential(refreshToken),
-      tokenHash: hashAgentCredential(token),
-      tokenPrefix: agentCredentialTokenPrefix(token),
-    },
-    where: { id: credential.id, refreshTokenHash: presentedHash, revokedAt: null },
-  })
-  if (rotated.count !== 1) return { kind: 'invalid_grant' }
-
-  return {
-    credential: {
-      credential: {
-        ...credential,
+  const accessExpiresAt = agentAccessExpiry(expiresAt)
+  // Serialised per credential: a refresh that loses the race on another replica finds the token
+  // already retired and gets the same successor back inside the leeway.
+  return prisma.$transaction(async (tx): Promise<RefreshResult> => {
+    await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credential.id}::uuid FOR UPDATE`
+    const rotated = await tx.agentAccessCredential.updateMany({
+      data: {
         accessExpiresAt,
+        expiresAt,
+        refreshTokenHash: hashAgentCredential(refreshToken),
+        tokenHash: hashAgentCredential(token),
         tokenPrefix: agentCredentialTokenPrefix(token),
       },
-      refreshToken,
-      token,
-    },
-    kind: 'issued',
-  }
+      where: { id: credential.id, refreshTokenHash: presentedHash, revokedAt: null },
+    })
+    if (rotated.count !== 1) return answerRetiredRefreshToken(tx, grantDeps, presentedHash, clientId)
+    await tx.agentRefreshTokenRetirement.create({ data: { hash: presentedHash, credentialId: credential.id,
+      ...sealSuccessor(grantDeps, { token, refreshToken }) } })
+    return {
+      credential: {
+        credential: {
+          ...credential,
+          accessExpiresAt,
+          expiresAt,
+          tokenPrefix: agentCredentialTokenPrefix(token),
+        },
+        refreshToken,
+        token,
+      },
+      kind: 'issued',
+    }
+  })
 }
 
 /**
@@ -113,14 +131,12 @@ export const refreshAgentAccessCredential = async (
 export const revokeAgentOAuthToken = async (
   prisma: PrismaClient,
   input: { client: AgentOAuthClient; token: string },
+  grantDeps?: AgentGrantDeps,
 ): Promise<void> => {
   const hash = hashAgentCredential(input.token)
-  await prisma.agentAccessCredential.updateMany({
-    data: { revokedAt: new Date() },
-    where: {
-      OR: [{ tokenHash: hash }, { refreshTokenHash: hash }],
-      oauthClientId: input.client.id,
-      revokedAt: null,
-    },
-  })
+  const where = { OR: [{ tokenHash: hash }, { refreshTokenHash: hash }], oauthClientId: input.client.id,
+    revokedAt: null }
+  const ids = (await prisma.agentAccessCredential.findMany({ where, select: { id: true } })).map((row) => row.id)
+  await prisma.agentAccessCredential.updateMany({ data: { revokedAt: new Date() }, where })
+  await endAgentCredentialGrants(prisma, grantDeps, ids)
 }

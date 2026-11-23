@@ -39,7 +39,7 @@
       "<strong>Wat hij mag doen.</strong> Borden lezen en wijzigen, documenten lezen en als concepten schrijven, Clients lezen, in Clients werken, klanten berichten sturen, de website van je team bedienen, je agents lezen, en agents aanmaken en wijzigen. Klanten berichten sturen, de website bedienen en agents aanmaken en wijzigen staan uit tenzij je ze aanzet. Het publiceren van een document is nooit een recht: de app kan alleen vragen, en jij keurt elk document goed.",
       "<strong>Welke teams.</strong> Het team waarin je zit, en elk ander team van je organisatie dat je aanvinkt. De app werkt in één team tegelijk en verplaatst nooit iets tussen teams."
     ],
-    "lifetime": "Een verbinding duurt 90 dagen. Daarna verbind je de app opnieuw."
+    "lifetime": "Een verbinding duurt tot je haar intrekt, of tot de app 90 dagen niet gebruikt wordt. Elke keer dat de app haar gebruikt, begint de periode van 90 dagen opnieuw."
   },
   "can": {
     "heading": "Wat het kan doen",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Als er iets misgaat",
     "items": [
-      "<strong>„Verbind Nessie opnieuw.”</strong> De 90 dagen zijn voorbij, de verbinding is ingetrokken, of je hebt overal afgemeld. Verwijder Nessie uit de app en voeg het opnieuw toe.",
+      "<strong>“Verbind Nessie opnieuw.”</strong> De app heeft de verbinding 90 dagen niet gebruikt, de verbinding is ingetrokken, of je hebt overal afgemeld. Verwijder Nessie uit de app en voeg het opnieuw toe.",
       "<strong>„Dit koppelingsverzoek is verlopen of al beantwoord.”</strong> Het goedkeuringsscherm wacht tien minuten. Begin het koppelen opnieuw vanuit de app.",
       "<strong>Een tool zegt dat een recht ontbreekt.</strong> Je hebt het niet aangevinkt toen je de app toestond. Trek de verbinding in en verbind opnieuw, met het vinkje aan.",
       "<strong>„Deze verbinding kan het team niet meer bereiken…”</strong> Je hebt dat team verlaten. De andere teams van de verbinding blijven werken; verbind opnieuw om het weer toe te voegen.",

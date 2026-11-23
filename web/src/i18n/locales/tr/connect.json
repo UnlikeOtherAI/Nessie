@@ -39,7 +39,7 @@
       "<strong>Neler yapabilir.</strong> Panoları okuyup değiştirmek, belgeleri okuyup taslak olarak yazmak, Clients’ı okuyup üzerinde çalışmak, müşterilere mesaj göndermek, ekibinizin web sitesini yönetmek, ajanlarınızı okumak ve ajan oluşturup değiştirmek. Müşterilere mesaj göndermek, web sitesini yönetmek ile ajan oluşturup değiştirmek, siz açmadıkça kapalıdır. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
       "<strong>Hangi ekipler.</strong> İçinde bulunduğunuz ekip ve işaretlediğiniz kuruluşunuzun diğer ekipleri. Uygulama aynı anda yalnızca bir ekiple çalışır ve ekipler arasında hiçbir şeyi taşımaz."
     ],
-    "lifetime": "Bir bağlantı 90 gün sürer. Bundan sonra uygulamayı yeniden bağlayın."
+    "lifetime": "Bir bağlantı, siz iptal edene kadar ya da uygulama onu 90 gün kullanmazsa sona erene kadar geçerlidir. Uygulama her kullandığında 90 gün yeniden başlar."
   },
   "can": {
     "heading": "Neler yapabilir",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Bir şey ters giderse",
     "items": [
-      "<strong>“Nessie’yi yeniden bağlayın.”</strong> 90 gün doldu, bağlantı iptal edildi ya da her yerden oturumunuzu kapattınız. Uygulamadan Nessie’yi kaldırın ve yeniden ekleyin.",
+      "<strong>“Nessie’yi yeniden bağlayın.”</strong> Uygulama bağlantıyı 90 gün kullanmadı, bağlantı iptal edildi ya da her yerden oturumunuzu kapattınız. Uygulamadan Nessie’yi kaldırın ve yeniden ekleyin.",
       "<strong>“Bu bağlantı isteğinin süresi doldu ya da zaten yanıtlandı.”</strong> Onay ekranı on dakika bekler. Uygulamadan yeniden bağlanmaya başlayın.",
       "<strong>Bir araç bir iznin eksik olduğunu söyler.</strong> Uygulamaya izin verdiğinizde onu işaretlemediniz. Bağlantıyı iptal edin ve onu işaretleyerek yeniden bağlanın.",
       "<strong>“Bu bağlantı artık ekibe ulaşamıyor…”</strong> O ekipten ayrıldınız. Bağlantının diğer ekipleri çalışmaya devam eder; geri eklemek için yeniden bağlanın.",
