@@ -1,6 +1,7 @@
 import {
   NEWSLETTER_DESIGN_CATEGORIES,
   NEWSLETTER_STOCK_INDUSTRIES,
+  newsletterDesignSlots,
   type NewsletterDesign,
   type NewsletterDesignCategory,
   type UiLanguage,
@@ -108,8 +109,9 @@ export const createDesignStoreSiteAgentCapabilities = (
   })
   return [
     tool('inspect', 'Inspect the newsletter design store: the open step, kind, search, whose pictures, and the '
-      + 'designs it shows (bounded; narrow with a kind or search) or the open design\'s colour schemes, font pairs '
-      + 'and preview widths. References expire when the store changes.', false, () => {
+      + 'designs it shows, each with its kind and one-line summary (bounded; narrow with a kind or search), or the '
+      + 'open design\'s colour schemes, font pairs, the places its pictures fill and preview widths. References '
+      + 'expire when the store changes.', false, () => {
       const view = owner.view()
       const offered = PICTURES.filter((value) => value !== 'own' || view.ownOffered)
       const common = { kind: view.kind, kinds: ['all', ...NEWSLETTER_DESIGN_CATEGORIES], search: view.search,
@@ -132,6 +134,8 @@ export const createDesignStoreSiteAgentCapabilities = (
           colourSchemes: open.palettes.map((palette) => ({ id: palette.id, selected: palette.id === choice.palette })),
           fontPairs: open.fonts.map((pair, index) => ({ index, heading: pair.heading, body: pair.body,
             selected: index === choice.fonts })),
+          // The places its pictures fill, in reading order: what "whose pictures" and the team's own pictures fill.
+          picturePlaces: newsletterDesignSlots(open),
           width: view.widths.length ? view.width : 'phone', widths: view.widths }, observation: lease.issue(refs) }
       }
       const designs = view.shown.slice(0, LISTED).map((design) => ({ ...card(design),
