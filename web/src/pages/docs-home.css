@@ -1,0 +1,59 @@
+/* The docs home (pages/docs-home.tsx): one panel per docs category, tinted in
+   the category's colour, with its scene across the top and its heading,
+   summary and cards below. Each tint is exactly its scene's background, so the
+   scene sits straight on the panel. On a phone the panel runs edge to edge. */
+
+.n-docs-category {
+  --docs-tint: var(--n-foam);
+  margin: 0 0 28px;
+  padding: 0 28px 28px;
+  border-radius: 20px;
+  background: var(--docs-tint);
+}
+
+.n-docs-category-agents { --docs-tint: #eee8ff; }
+.n-docs-category-projects { --docs-tint: #fff3d7; }
+.n-docs-category-documents { --docs-tint: #f5ede7; }
+.n-docs-category-clients { --docs-tint: #fde5f2; }
+.n-docs-category-computers { --docs-tint: #e4effe; }
+.n-docs-category-connect { --docs-tint: #dcfbf3; }
+
+.n-prose .n-docs-category-art {
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  height: auto;
+  margin: 0 -28px 4px;
+  border-radius: 20px 20px 0 0;
+}
+
+.n-prose .n-docs-category h2 {
+  margin: 0;
+}
+
+.n-prose .n-docs-category .n-docs-cards {
+  margin: 18px 0 0;
+}
+
+.n-prose .n-docs-category a.n-docs-card {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgb(11 23 42 / 0.06);
+}
+
+.n-prose .n-docs-category a.n-docs-card:hover {
+  border-color: var(--n-sea);
+}
+
+@media (max-width: 600px) {
+  .n-docs-category {
+    margin-inline: -24px;
+    padding: 0 24px 24px;
+    border-radius: 0;
+  }
+
+  .n-prose .n-docs-category-art {
+    width: calc(100% + 48px);
+    margin-inline: -24px;
+    border-radius: 0;
+  }
+}
