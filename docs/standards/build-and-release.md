@@ -179,10 +179,15 @@ the first render, so the entry carries only what every screen needs:
 
   `VITE_API_BASE_URL` remains a constant in the scripts. CI's Build check
   builds with the address the image bakes in (`https://api.nessie.works`;
-  `scripts/admin-size.test.mjs` fails if the two drift apart). A build
-  without the variable, as on your machine, has an entry 96 bytes larger and
-  different chunk names; set the variable to reproduce CI's number. Stamping
-  adds about ten seconds to a build.
+  `scripts/admin-size.test.mjs` fails if the two drift apart). On the first
+  commit built this way the Build check and the image, which had the real
+  DSN, commit and upload token, both wrote `index-DPZ3h_kL.js`: 4,325,341
+  bytes raw, 1,317,503 gzip, 1,036,802 Brotli. A build without the variable,
+  as on your machine, has an entry 96 bytes larger and different chunk names;
+  set the variable to reproduce CI's number. A Windows build then measures
+  the same raw bytes, and its compressed entry differs by about ten bytes
+  because a few lazy chunks are named differently there. Stamping adds about
+  ten seconds to a build.
 - **Text assets are compressed once, at build time.**
   `admin/scripts/precompress-dist.mjs` writes a Brotli (quality 11) and a gzip
   (level 9) copy of every `.js`, `.mjs`, `.css`, `.svg`, `.json` and `.wasm`
