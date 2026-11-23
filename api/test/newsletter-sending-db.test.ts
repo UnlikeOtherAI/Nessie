@@ -7,6 +7,7 @@ import {
   NewsletterCampaignSchema,
   NewsletterSendContextSchema,
   emptyNewsletterSkipped,
+  type NewsletterEmailDocument,
 } from '@nessie/schemas'
 
 import { CustomerProviderError } from '@nessie/team-admin'
@@ -296,6 +297,42 @@ dbTest('pictures and the logo are copied when a send is admitted, and a sent ema
     const refused = await f.app.inject({ method: 'GET', url: `/api/newsletter/assets/${token}` })
     assert.equal(refused.statusCode, 404); assert.equal(refused.body, '')
   }
+})
+
+dbTest('an element\'s picture is copied as a Picture\'s, wherever it sits; a stock picture needs no copy', async (t) => {
+  const f = await newsletterWorld(t)
+  const { list, sender } = await ready(f)
+  const documents = await picturesFolder(f)
+  const chosen = await f.send('PUT', `${ROOT}/settings`, { picturesFolder: { pageId: documents.folder.id, spaceId: documents.space.id } })
+  assert.equal(chosen.statusCode, 200, chosen.body)
+  // A hero in a card in a column, and a gallery of Nessie's own pictures.
+  const content = (pictureId: string): NewsletterEmailDocument => ({
+    ...email(),
+    content: [
+      ...email().content,
+      { type: 'Columns', props: { id: 'cols', layout: 'equal', middle: [], middleRight: [], right: [], left: [{ type: 'Card', props: {
+        id: 'card', blocks: [{ type: 'Hero', props: { id: 'hero', align: 'center', alt: 'The shop', buttonLabel: '', buttonUrl: '',
+          heading: 'Open late', height: 'md', pictureId, shade: 'dark', text: '' } }],
+      } }] } },
+      { type: 'Gallery', props: { id: 'gallery', layout: 'row', pictures: [{ alt: 'A cup', link: '', pictureId: null, stockId: 'food/item-1' }] } },
+    ],
+  })
+  const admit = async (pictureId: string) => {
+    const draft = await f.draft({ content: content(pictureId), listId: list.id, senderId: sender.id })
+    await f.audience(draft.id)
+    return f.send('POST', `${ROOT}/campaigns/${draft.id}/schedule`, { at: future(), language: 'en-GB' })
+  }
+  const admitted = await admit(documents.picture.pageId)
+  assert.equal(admitted.statusCode, 200, admitted.body)
+  const context = NewsletterSendContextSchema.parse(admitted.json().data.sendContext)
+  assert.deepEqual(Object.keys(context.pictures), [documents.picture.pageId])
+  assert.ok(context.pictures[documents.picture.pageId]?.startsWith(`${API_ORIGIN}/api/newsletter/assets/`))
+  assert.equal(await f.prisma.newsletterAsset.count({ where: { teamId: f.seed.teamA } }), 1)
+  // A hero whose picture is not in the folder holds the whole send back.
+  const elsewhere = '6f0f3f0e-0000-4000-8000-000000000001'
+  const refused = await admit(elsewhere)
+  assert.equal(refused.statusCode, 409, refused.body); assert.equal(refused.json().error.code, 'NEWSLETTER_PICTURE_UNAVAILABLE')
+  assert.deepEqual(refused.json().error.details, { pictureIds: [elsewhere] })
 })
 
 dbTest('a copy is made once per version of a picture, and a picture the team may not send refuses the send', async (t) => {

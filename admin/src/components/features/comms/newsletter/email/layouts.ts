@@ -13,6 +13,8 @@ import {
   type NewsletterSectionChild,
 } from '@nessie/schemas'
 
+import { newsletterPlaceholders } from './placeholders'
+
 /**
  * Nessie's layouts: the shape of an email with nothing of the team's in it
  * yet, for a person who knows what they will say and wants it arranged. Each
@@ -30,7 +32,7 @@ export const LAYOUT_IDS = [
 export type LayoutId = (typeof LAYOUT_IDS)[number]
 
 /** The words a layout's blocks start with: the builder's placeholders and the two a row's items need. */
-export type LayoutWords = NewsletterBlockPlaceholders & { caption: string; itemHeading: string }
+export type LayoutWords = NewsletterBlockPlaceholders & { itemCaption: string; itemHeading: string }
 
 const paragraph = (text: string, align?: 'center'): string =>
   `<p${align ? ` style="text-align: ${align};"` : ''}>${escapeNewsletterHtml(text)}</p>`
@@ -48,7 +50,7 @@ export const layoutDocument = (id: LayoutId, words: LayoutWords): NewsletterEmai
   const picture = () => fresh<Leaf<'Picture'>>('Picture')
   const button = (align: 'center' | 'left' = 'center') => fresh<Leaf<'Button'>>('Button', { align })
   const itemHeading = () => fresh<Leaf<'Heading'>>('Heading', { level: 'h2', text: words.itemHeading })
-  const caption = () => fresh<Leaf<'Text'>>('Text', { html: paragraph(words.caption) })
+  const caption = () => fresh<Leaf<'Text'>>('Text', { html: paragraph(words.itemCaption) })
   /** One item of a row: a picture over its words. */
   const item = (withButton: boolean): NewsletterLeafBlock[] =>
     [picture(), itemHeading(), caption(), ...(withButton ? [button('left')] : [])]
@@ -98,11 +100,9 @@ export const useNewsletterLayouts = (): NewsletterLayout[] => {
   const { i18n, t } = useTranslation('commsNewsletter')
   return useMemo(() => {
     const words: LayoutWords = {
-      button: t('builder.placeholders.button'),
-      caption: t('layouts.copy.caption'),
-      heading: t('builder.placeholders.heading'),
+      ...newsletterPlaceholders(t),
+      itemCaption: t('layouts.copy.caption'),
       itemHeading: t('layouts.copy.itemHeading'),
-      text: t('builder.placeholders.text'),
     }
     return LAYOUT_IDS.map((id) => ({ content: layoutDocument(id, words), id, name: t(`layouts.names.${id}`) }))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `i18n.language` names the catalog `t` reads.

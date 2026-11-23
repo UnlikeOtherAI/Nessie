@@ -17298,6 +17298,8 @@ model NewsletterSettings {
   challengeSiteKey     String?  @map("challenge_site_key")
   /// The provider's secret, by reference into the sealed secret store; never read back to anybody.
   challengeSecretRef   String?  @map("challenge_secret_ref")
+  /// The team's brand for its newsletters (`NewsletterBrandSchema`); `{}` until somebody sets a part of it.
+  brand                Json     @default("{}")
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
 

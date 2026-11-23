@@ -27,11 +27,6 @@ export type NewsletterPictureSource = {
   sourceKey: string
 }
 
-/** As many pictures as a designer is told of: the most its chat request carries. */
-export const NEWSLETTER_PICTURES_LISTED = 200
-
-type NewsletterPicture = NewsletterPictureSource & { name: string }
-
 /**
  * The pictures in the folder the team keeps newsletter pictures in: files
  * directly in it, each at its current version, whose bytes are a picture a
@@ -42,30 +37,28 @@ type NewsletterPicture = NewsletterPictureSource & { name: string }
 const picturesInFolder = async (
   db: NewsletterDb,
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
-  pages: { ids: readonly string[] } | { take: number },
-): Promise<NewsletterPicture[]> => {
+  pageIds: readonly string[],
+): Promise<NewsletterPictureSource[]> => {
   const folder = await readNewsletterPicturesFolder(db, scope)
   if (!folder) return []
   const rows = await db.knowledgePage.findMany({
     where: {
       deletedAt: null,
-      ...('ids' in pages ? { id: { in: [...pages.ids] } } : {}),
+      id: { in: [...pageIds] },
       kind: 'file',
       organizationId: scope.organizationId,
       parentPageId: folder.pageId,
       spaceId: folder.spaceId,
     },
-    ...('take' in pages ? { orderBy: [{ title: 'asc' as const }, { id: 'asc' as const }], take: pages.take } : {}),
     select: {
       id: true,
-      title: true,
       versions: { orderBy: { versionNumber: 'desc' }, select: { attachmentId: true, id: true }, take: 1 },
     },
   })
   const current = rows.flatMap((page) => {
     const version = page.versions[0]
     return version?.attachmentId
-      ? [{ attachmentId: version.attachmentId, name: page.title, pageId: page.id, versionId: version.id }]
+      ? [{ attachmentId: version.attachmentId, pageId: page.id, versionId: version.id }]
       : []
   })
   const attachments = new Map((await db.attachment.findMany({
@@ -78,7 +71,6 @@ const picturesInFolder = async (
     return [{
       attachmentId: entry.attachmentId,
       mime,
-      name: entry.name,
       pageId: entry.pageId,
       sourceKey: `page:${entry.pageId}:${entry.versionId}`,
     }]
@@ -95,19 +87,41 @@ export const findNewsletterPictures = async (
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
   pageIds: readonly string[],
 ): Promise<Map<string, NewsletterPictureSource>> => {
-  const found = pageIds.length > 0 ? await picturesInFolder(db, scope, { ids: pageIds }) : []
-  return new Map(found.map((picture) => [picture.pageId, {
-    attachmentId: picture.attachmentId, mime: picture.mime, pageId: picture.pageId, sourceKey: picture.sourceKey,
-  }]))
+  const found = pageIds.length > 0 ? await picturesInFolder(db, scope, pageIds) : []
+  return new Map(found.map((picture) => [picture.pageId, picture]))
 }
 
-/** The pictures a designer may place, by page id and name, as the builder lists the folder. */
+/** A Documents page as one person's own listing of a space shows it (`listPageSummaries` with their viewer). */
+export type NewsletterListedPage = {
+  createdAt: string
+  id: string
+  kind: string
+  latestVersion: unknown
+  parentPageId: string | null
+  title: string
+}
+
+/**
+ * The pictures a person may place, as the builder's picker lists them for
+ * that person: the files directly in the team's pictures folder that their
+ * own listing of its space shows — read with their disclosure viewer, so a
+ * page they may not read is not here and a restricted version's name never
+ * is — whose current version is a picture a mail app shows. Every one of
+ * them, newest first, as the picker shows them.
+ */
 export const listNewsletterPictures = async (
   db: NewsletterDb,
   scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
-): Promise<Array<{ id: string; name: string }>> =>
-  (await picturesInFolder(db, scope, { take: NEWSLETTER_PICTURES_LISTED }))
-    .map((picture) => ({ id: picture.pageId, name: picture.name }))
+  folder: { pageId: string },
+  listed: readonly NewsletterListedPage[],
+): Promise<Array<{ addedAt: string; id: string; name: string }>> => {
+  const candidates = listed.filter((page) => page.parentPageId === folder.pageId && page.kind === 'file'
+    && page.latestVersion)
+  const showable = await findNewsletterPictures(db, scope, candidates.map((page) => page.id))
+  return candidates.filter((page) => showable.has(page.id))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+    .map((page) => ({ addedAt: page.createdAt, id: page.id, name: page.title }))
+}
 
 export const findNewsletterAsset = (
   db: NewsletterDb,

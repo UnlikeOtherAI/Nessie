@@ -402,8 +402,8 @@ conversation note, claim and update routes and tools share
   own agents do ([`clients-meta-channels.md`](clients-meta-channels.md)).
   Reading tells a customer nothing: no read receipt, no typing bubble, and a
   program's read does not mark the conversation read for the person.
-- **Newsletter** tools draft emails, configure follow-up, review audiences and
-  read delivery. Test send, Send, Schedule, Resend and Resume require
+- **Newsletter** tools draft emails, start them from Nessie's designs, keep the
+  team's brand, configure follow-up, review audiences and read delivery. Test send, Send, Schedule, Resend and Resume require
   `clients_send` and the same authority as in Clients › Newsletter.
   See the [paired newsletter tools](newsletter.md#paired-mcp-programs).
 - [Clients conversations](clients-conversations.md#mcp) covers Inbox filters,

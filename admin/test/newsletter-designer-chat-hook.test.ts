@@ -82,6 +82,7 @@ test('one answer\'s changes land on the canvas in order, and what it refused is 
         Object.assign(meta, patch)
       },
       pictures: [{ id: '11111111-1111-4111-8111-111111111111', name: 'roastery.jpg' }],
+      language: 'cs' as const,
     }
     const render = () => { if (waiting) { shown = waiting; waiting = null } }
 
@@ -111,7 +112,8 @@ test('one answer\'s changes land on the canvas in order, and what it refused is 
       await settle(act)
       render()
 
-      // The send carried the conversation, the email as the canvas held it, its two lines and the pictures.
+      // The send carried the conversation, the email as the canvas held it, its two lines, the pictures and the
+      // reader's language, which a design the designer uses is written in.
       assert.equal(posted.length, 1)
       assert.match(posted[0]?.url ?? '', /\/api\/comms\/newsletter\/designer\/chat$/)
       assert.equal(posted[0]?.headers['Authorization'], 'Bearer session-token')
@@ -122,6 +124,7 @@ test('one answer\'s changes land on the canvas in order, and what it refused is 
         previewText: '',
         pictures: canvas.pictures,
         notApplied: [],
+        language: 'cs',
       })
       // Both changes of the email landed, though the canvas had not shown the first when the second came.
       assert.equal(handed.length, 2)

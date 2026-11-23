@@ -34,7 +34,7 @@ and current-page read/edit/format/selection boundaries under the production
 script CSP. These journeys never run in CI. Record exact source revisions and
 whether model/authentication/native-browser behavior was controlled.
 Run `test:e2e:site-agent-editors`, `test:e2e:site-agent-gestures`,
-`test:e2e:site-agent-newsletter`, `test:e2e:site-agent-readers` and
+`test:e2e:site-agent-newsletter`, `test:e2e:site-agent-newsletter-designs`, `test:e2e:site-agent-readers` and
 `test:e2e:site-agent-message-actions` locally for their changed shared owners.
 The combined frame journey includes workbook, newsletter and message-action
 cases; standalone commands isolate failures without recompiling unrelated flows.

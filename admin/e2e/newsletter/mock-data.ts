@@ -1,5 +1,6 @@
 import {
   NEWSLETTER_DEFAULT_STYLE,
+  NEWSLETTER_EMPTY_BRAND,
   NEWSLETTER_UNSUBSCRIBE_REASONS,
   emptyNewsletterDocument,
   emptyNewsletterSkipped,
@@ -71,6 +72,7 @@ export const SENDERS: NewsletterSender[] = [
 ]
 
 export const SETTINGS: NewsletterSettings = {
+  brand: NEWSLETTER_EMPTY_BRAND,
   challenge: null,
   followUp: { byList: { [LIST.alumni]: AGENT.mia }, defaultAgentId: AGENT.scout },
   picturesFolder: {
@@ -148,6 +150,7 @@ const everyBlock = (): NewsletterEmailDocument => ({
         layout: 'equal',
         left: [{ props: { align: 'left', id: 'Heading-gift-2', level: 'h2', text: 'Order by 15 December' }, type: 'Heading' }],
         middle: [],
+        middleRight: [],
         right: [{
           props: { align: 'left', id: 'Button-gift-2', label: 'Order a box', url: 'https://acmecoffee.cz/shop/gift-boxes' },
           type: 'Button',
