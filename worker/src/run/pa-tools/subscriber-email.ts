@@ -8,7 +8,14 @@ import {
   type SubscriberEmailBinding,
 } from '@nessie/schemas'
 import { EMAIL_SUBSCRIBERS_SEND_TOOL_ID } from '@nessie/runtime'
-import { newsletterOrigins, readTeamInterface } from '@nessie/team-admin'
+import {
+  buildSubscriberEmailDocument,
+  newsletterOrigins,
+  renderSubscriberEmail,
+  subscriberEmailPictureIds,
+  SubscriberEmailArgsSchema,
+  subscriberEmailStopUrl,
+} from '@nessie/team-admin'
 
 import { queueOutboundEmail } from '../../control/agent-email/outbound.js'
 import { planSubscriberEmail, type SubscriberEmailScope } from '../execute/subscriber-email-gate.js'
@@ -17,13 +24,7 @@ import { personUiLanguage } from '../person-ui-language.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { agentMailDeployment } from './agent-email-context.js'
-import {
-  buildSubscriberEmailDocument,
-  prepareSubscriberEmailPictures,
-  renderSubscriberEmail,
-  subscriberEmailPictureIds,
-  SubscriberEmailArgsSchema,
-} from './subscriber-email-content.js'
+import { prepareSubscriberEmailPictures } from './subscriber-email-content.js'
 
 /*
  * `email_subscribers_send` (docs/standards/agent-email-subscribers.md): one
@@ -70,14 +71,6 @@ const sendsToday = async (prisma: PrismaClient, mailboxId: string, agentId: stri
   }))
 }
 
-/** Where a reader switches the emails off: the family's Helpers page, or the agent's page at work. */
-const stopUrlFor = async (prisma: PrismaClient, input: { agentId: string; teamId: string; admin: string }) => {
-  if (await readTeamInterface(prisma, input.teamId) !== 'family') return `${input.admin}/admin/agents/${input.agentId}`
-  const family = process.env.NESSIE_FAMILY_ORIGIN?.trim().replace(/\/+$/, '')
-  const app = family && URL.canParse(family) && new URL(family).origin === family ? `${family}/app` : input.admin
-  return `${app}/family/helpers`
-}
-
 export const runEmailSubscribersSendTool = async (
   context: BuiltinToolRuntimeContext,
   raw: Record<string, unknown>,
@@ -122,7 +115,8 @@ export const runEmailSubscribersSendTool = async (
   const pictures = await prepareSubscriberEmailPictures(context, subscriberEmailPictureIds(document))
   const agent = await prisma.agent.findUnique({ select: { name: true }, where: { id: context.agentId } })
   const origins = newsletterOrigins(loadConfig())
-  const stopUrl = await stopUrlFor(prisma, { admin: origins.admin, agentId: context.agentId, teamId })
+  const stopUrl = await subscriberEmailStopUrl(prisma, { admin: origins.admin, agentId: context.agentId,
+    familyOrigin: process.env.NESSIE_FAMILY_ORIGIN, teamId })
   const files = fileServiceFor(prisma)
   const deployment = agentMailDeployment()
   const rendered = new Map<string, ReturnType<typeof renderSubscriberEmail>>()
@@ -130,8 +124,8 @@ export const runEmailSubscribersSendTool = async (
   for (const recipient of plan.recipients) {
     const language = await personUiLanguage(prisma, recipient.userId)
     const copy = rendered.get(language) ?? renderSubscriberEmail({ agentName: agent?.name ?? 'Nessie',
-      assetOrigin: origins.admin, document, language, pictures, previewText: args.previewText ?? '', stopUrl,
-      subject: args.subject })
+      assetOrigin: origins.admin, document, language, pictureUrl: (id) => pictures.get(id) ?? null,
+      previewText: args.previewText ?? '', stopUrl, subject: args.subject })
     rendered.set(language, copy)
     const binding: SubscriberEmailBinding = { agentId: context.agentId, approvalId, sendId,
       subscriptionId: recipient.subscriptionId, userId: recipient.userId, version: 1 }

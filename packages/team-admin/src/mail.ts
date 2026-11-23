@@ -2,6 +2,7 @@ export * from './agent-mailbox-display.js'
 export { disconnectClientsEmail } from './comms-email-disconnect.js'
 export * from './agent-mailbox-senders.js'
 export * from './agent-email-subscriptions.js'
+export * from './agent-email-subscriber-content.js'
 export { readUoaTeamNames, type TeamNameDeps } from './uoa-team-names.js'
 export {
   AgentMailboxError,

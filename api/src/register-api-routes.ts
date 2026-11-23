@@ -127,6 +127,7 @@ import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js
 import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerAgentEmailSubscriptionRoutes } from './routes/agent-email-subscription.js'
+import { registerAgentEmailSubscriberPreviewRoutes } from './routes/agent-email-subscriber-preview.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
 import { registerEmailMediaRoutes } from './routes/email-media.js'
@@ -383,6 +384,7 @@ export const registerApiRoutes = (
   registerTicketPublicationPreviewRoutes(app, deps)
   registerAgentMailboxRoutes(app, deps)
   registerAgentEmailSubscriptionRoutes(app, deps)
+  registerAgentEmailSubscriberPreviewRoutes(app, deps)
   registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
