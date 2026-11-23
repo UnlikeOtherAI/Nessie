@@ -62,6 +62,27 @@ export const reloadForStaleBuild = (now = Date.now(), page: StaleBuildPage = bro
   return true
 }
 
+/**
+ * A background load that fails reads the same whether a deploy removed the
+ * file or the connection dropped for a moment, and code is now fetched ahead
+ * of a press on every screen. Only a new build is cured by a reload, so ask
+ * the server which build is current first. A screen that needed the code and
+ * could not render reloads through its error page instead.
+ */
+export const reloadIfBuildChanged = async (
+  current: string,
+  latest: () => Promise<string | null>,
+  reload: () => boolean = reloadForStaleBuild,
+): Promise<boolean> => {
+  try {
+    const signature = await latest()
+    return signature !== null && signature !== current ? reload() : false
+  } catch {
+    // No answer is a connection problem, which a reload would not cure.
+    return false
+  }
+}
+
 const assetSelector = 'script[src], link[rel="stylesheet"][href]'
 
 type FreshnessWindow = Window & {
@@ -118,11 +139,12 @@ export const installBuildFreshnessCheck = () => {
   freshnessWindow.__nessieBuildFreshnessInstalled = true
 
   // Vite's preload helper raises this for every lazy import that fails,
-  // including the import itself. The event is left uncancelled so the error
-  // still reaches the route's error screen, which says what is happening
-  // while the page reloads — or offers Reload if the guard held it back.
+  // including the import itself and every load started ahead of a press. The
+  // event is left uncancelled so the error still reaches the route's error
+  // screen, which reloads for the screen that could not render.
   window.addEventListener('vite:preloadError', (event) => {
-    if (isStaleBuildError((event as Event & { payload?: unknown }).payload)) reloadForStaleBuild()
+    if (!isStaleBuildError((event as Event & { payload?: unknown }).payload)) return
+    void reloadIfBuildChanged(currentSignature, fetchLatestAssetSignature)
   })
 
   let checking = false
