@@ -85,8 +85,9 @@ export const mailActorOf = (actor: AuthorizedActionContext): MailActor | null =>
 export const readableMailboxBindings = async (
   prisma: PrismaClient,
   actor: MailActor,
+  selection?: { id: string; source: MailboxSourceKind }[],
 ): Promise<MailboxSourceBinding[]> => {
-  const accounts = (await listConnectedMailAccounts(prisma, actor))
+  const accounts = (await listConnectedMailAccounts(prisma, actor, selection))
     .filter((account) => account.canRead && account.status === 'active')
   const gmailIds = accounts.filter((account) => account.source === 'gmail').map((account) => account.id)
   const mailboxIds = accounts.filter((account) => account.source === 'mailbox').map((account) => account.id)

@@ -123,7 +123,7 @@ try {
     await dialog.getByRole('button', { name: 'Done', exact: true }).click()
     // An ordinary input has no code-input click handler: native pointer focus
     // must work through the shared dialog's focus recovery on its own.
-    await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=security`)
+    await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=security&tab=devices`)
     await page.getByRole('button', { name: 'Change password', exact: true }).click()
     const passwords = page.getByRole('dialog').locator('input[type="password"]')
     await passwords.first().click()

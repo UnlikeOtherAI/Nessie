@@ -121,6 +121,23 @@ const tokensFor = async (f: Fixture, accountIds: string[]) => {
   return accountIds.map((id) => listed.find((mailbox) => mailbox.accountId === id)!.selectionToken)
 }
 
+dbTest('after binding a team to UOA, only fresh roles for that exact team admit shared mail', async t => {
+  const f = await fixture(t)
+  const issued = await pairDevice(f, { approved: ['mail_read'], requested: ['mail_read'],
+    tokens: await tokensFor(f, [f.shared.id]) })
+  const program = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
+  const externalOrgId = randomUUID()
+  const externalTeamId = randomUUID()
+  await f.prisma.organization.update({ where: { id: f.organization.id }, data: { externalOrgId } })
+  await f.prisma.team.update({ where: { id: f.team.id }, data: { externalOrgId, externalTeamId } })
+  assert.deepEqual(await listGrantedMailboxes(f.prisma, program), [])
+  program.actionContext.uoaTeamRoles = { [randomUUID()]: 'owner' }
+  assert.deepEqual(await listGrantedMailboxes(f.prisma, program), [])
+  program.actionContext.uoaTeamRoles = { [externalTeamId]: 'member' }
+  const live = await listGrantedMailboxes(f.prisma, program)
+  assert.deepEqual(live.map(row => row.accountId), [f.shared.id])
+})
+
 dbTest('the picker offers only the person\'s readable, pinnable sources in the selected team', async (t) => {
   const f = await fixture(t)
   const listed = await listSelectableMailboxes(f.prisma, f.actorIn(f.owner.id, f.team.id, f.project.id), SECRET)

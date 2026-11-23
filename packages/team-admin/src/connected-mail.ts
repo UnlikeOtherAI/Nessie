@@ -191,13 +191,16 @@ export const gmailCredential = async (
 export const listConnectedMailAccounts = async (
   prisma: PrismaClient,
   actor: Actor,
-  changed?: { id: string; source: ConnectedMailSource },
+  selection?: { id: string; source: ConnectedMailSource } | { id: string; source: ConnectedMailSource }[],
 ): Promise<ConnectedMailAccountRecord[]> => {
-  const canReadTeam = changed?.source !== 'gmail' && await isLiveCommsTeamMember(prisma, actor)
+  const selected = Array.isArray(selection) ? selection : selection && [selection]
+  const gmailIds = selected?.filter(account => account.source === 'gmail').map(account => account.id)
+  const mailboxIds = selected?.filter(account => account.source === 'mailbox').map(account => account.id)
+  const canReadTeam = mailboxIds?.length !== 0 && await isLiveCommsTeamMember(prisma, actor)
   const [gmail, mailboxes] = await Promise.all([
-    changed?.source === 'mailbox' ? Promise.resolve([]) : prisma.commsConnection.findMany({
+    gmailIds?.length === 0 ? [] : prisma.commsConnection.findMany({
       where: {
-        ...(changed ? { id: changed.id } : {}),
+        ...(gmailIds ? { id: { in: gmailIds } } : {}),
         organizationId: actor.organizationId,
         ownerUserId: actor.userId,
         teamId: actor.teamId,
@@ -215,9 +218,9 @@ export const listConnectedMailAccounts = async (
         status: true,
       },
     }),
-    changed?.source === 'gmail' ? Promise.resolve([]) : prisma.mailboxConnection.findMany({
+    mailboxIds?.length === 0 ? [] : prisma.mailboxConnection.findMany({
       where: {
-        ...(changed ? { id: changed.id } : {}),
+        ...(mailboxIds ? { id: { in: mailboxIds } } : {}),
         organizationId: actor.organizationId,
         OR: [
           { ownerUserId: actor.userId, teamId: null },

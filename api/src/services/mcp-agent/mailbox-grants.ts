@@ -72,7 +72,11 @@ const liveGrants = async (
     where: { credentialId: input.credentialId, teamId: input.teamId },
   })
   if (grants.length === 0) return []
-  const live = new Map((await readableMailboxBindings(prisma, input.actor))
+  const selection = grants.flatMap(grant => {
+    const id = sourceIdOf(grant)
+    return id ? [{ id, source: grant.source }] : []
+  })
+  const live = new Map((await readableMailboxBindings(prisma, input.actor, selection))
     .map((binding) => [`${binding.source}:${binding.accountId}`, binding]))
   return grants.flatMap((grant) => {
     const binding = live.get(`${grant.source}:${sourceIdOf(grant)}`)

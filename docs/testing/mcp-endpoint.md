@@ -19,3 +19,10 @@ the real API as a connected program, use the
 [device grant](../standards/paired-agents.md#rfc-8628-device-authorization-grant--cli-agents-with-no-browser)
 from a local team, check its consent decision, and call `POST /mcp` with the
 credential as a bearer token.
+
+Run `pnpm exec turbo run test:mcp-mail --concurrency=1` with an exclusive
+migrated `DATABASE_URL` for the IMAP wire, Gmail transport, connected-mail
+service and MCP adapter checks. The Mail section exercises multi-account search, partial provider failure,
+cursor binding, bounded message projection and final grant checks in
+`api/test/mcp-mail.test.ts`. The [mailbox design](../plans/2026-11-23-mailbox-mcp.md)
+lists the provider, consent and external-client journeys required for release.

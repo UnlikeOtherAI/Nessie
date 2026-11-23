@@ -569,6 +569,11 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
 client against Postgres; the focused gate is `test:sub-agent-templates`
 ([focused gates](../testing/focused-gates.md)).
 
+## Mail
+
+See the [mailbox MCP contract](connected-mailboxes/mcp.md) for the separate
+Mail section, per-program mailbox selection, search coverage and read limits.
+
 ## Calendar
 
 Two scopes reach the team calendar ([the team calendar](team-calendar.md)):
@@ -637,7 +642,7 @@ A connected app sees six tools in `tools/list`.
    runner to use.
 
 The sections are Projects and tickets, Documents, Tables (when enabled),
-Agents, Calendar, Coding sessions, Website, Clients · Inbox, Clients · Outbox and email,
+Agents, Calendar, Coding sessions, Website, Mail, Clients · Inbox, Clients · Outbox and email,
 Clients · People and CRM, Clients · Campaigns, Clients · Channels, and
 Clients · Phone. Document sharing is in Documents.
 

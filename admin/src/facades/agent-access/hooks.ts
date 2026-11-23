@@ -1,8 +1,15 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentAccessKeys } from './keys'
+
+const refreshChangedMailboxes = (client: QueryClient, error: unknown) => {
+  if (error instanceof ApiClientError && error.code === 'MAILBOX_SELECTION_INVALID') {
+    void client.invalidateQueries({ queryKey: agentAccessKeys.mailboxChoicesAll })
+  }
+}
 
 /**
  * Pairing an agent with your account, and managing what that produced.
@@ -182,6 +189,7 @@ export const useDecideAgentOAuthAuthorization = () => {
       '/api/mcp/agent-access/authorization/decide',
       input,
     ),
+    onError: error => refreshChangedMailboxes(queryClient, error),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.authorizationAll })
@@ -221,6 +229,7 @@ export const useAgentAuthorizationTeamSteps = () => {
     void queryClient.invalidateQueries({ queryKey: agentAccessKeys.authorizationInProgress })
   }
   const addTeam = useMutation({
+    onError: error => refreshChangedMailboxes(queryClient, error),
     mutationFn: (input: { mailboxSelections?: string[]; requestId: string; skip?: string }) =>
       apiClient.post<{ remaining: AuthorizationPendingTeam[] }>(
         '/api/mcp/agent-access/authorization/teams',
@@ -281,6 +290,7 @@ export const useDecideAgentAuthorization = () => {
       scopes: AgentAccessScope[]
       userCode: string
     }) => apiClient.post('/api/mcp/agent-access/decide', input),
+    onError: error => refreshChangedMailboxes(queryClient, error),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
       void queryClient.invalidateQueries({ queryKey: agentAccessKeys.pendingAll })
@@ -320,6 +330,9 @@ export const useAgentAccessMailboxChoices = (input: {
     gcTime: 0,
     queryFn: () => apiClient.get<AgentAccessMailboxChoice[]>('/api/mcp/agent-access/mailboxes'),
     queryKey: agentAccessKeys.mailboxChoices(input.teamId ?? '', input.requestKey),
+    // A renewed proof gets a fresh token. Background refetches would untick the person's choices.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     retry: false,
     staleTime: 0,
   })

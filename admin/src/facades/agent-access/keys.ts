@@ -18,6 +18,7 @@ export const agentAccessKeys = {
   credentialMailboxes: (credentialId: string, teamId: string) =>
     ['agent-access', 'credentials', credentialId, 'mailboxes', teamId] as const,
   // The mailboxes a person may choose for one decision in one team.
+  mailboxChoicesAll: ['agent-access', 'mailboxes'] as const,
   mailboxChoices: (teamId: string, requestKey: string) =>
     ['agent-access', 'mailboxes', teamId, requestKey] as const,
   // The organisation-wide list is a different question with a different

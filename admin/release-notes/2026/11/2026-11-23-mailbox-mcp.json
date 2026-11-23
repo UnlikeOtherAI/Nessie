@@ -1,5 +1,8 @@
 {
   "schema": 1,
-  "title": "Design for asking an AI app about connected mail",
-  "changes": ["The design describes choosing which mailboxes an external AI app may search and how answers identify incomplete results. This design adds no mail access."]
+  "title": "Ask your AI app about selected mailboxes",
+  "changes": [
+    "Open Programs from Clients › Mailboxes and choose the Gmail or IMAP accounts your AI app may read in this team.",
+    "Search several selected mailboxes together, see which inboxes answered, and open the original conversation in Nessie."
+  ]
 }
