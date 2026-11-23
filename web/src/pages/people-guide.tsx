@@ -18,12 +18,12 @@ const sections: GuideSection[] = [
   { id: 'everyone-in-the-organisation', key: 'organisation' },
   { id: 'show-inactive-people', key: 'inactive' },
   {
-    figures: [{ height: 626, key: 'calendar', src: '/media/people/team-calendar.webp', width: 1280 }],
+    figures: [{ height: 552, key: 'calendar', src: '/media/people/team-calendar.webp', width: 1280 }],
     id: 'team-calendar',
     key: 'calendar',
   },
   {
-    figures: [{ height: 676, key: 'nessieCalendars', src: '/media/people/team-calendar-nessie.webp', width: 1280 }],
+    figures: [{ height: 596, key: 'nessieCalendars', src: '/media/people/team-calendar-nessie.webp', width: 1280 }],
     id: 'calendars-kept-in-nessie',
     key: 'nessieCalendars',
   },
