@@ -477,7 +477,11 @@ test('a call that writes blocks forgives a slip: a list sent as JSON text is rea
     refused('email_insert_block', { block: { type: 'Section', blocks: [{ level: 'h2', text: 'From the blog' }] } }),
     'block.blocks.0: not a block that goes here: its type is missing, unknown, or one this place does not hold',
   )
-  // Text that is not JSON stays what it is, and a change to one block is as strict as before.
-  assert.equal(refused('email_set', { blocks: '[{"type": "Heading"' }), 'blocks: Expected array, received string')
+  // JSON text that does not parse is refused in words that say so; a change to one block is as strict as before.
+  assert.match(
+    refused('email_set', { blocks: '[{"type": "Heading", "text": "Hi"}}]' }),
+    /^blocks: sent as text that is not valid JSON; send the list or object itself\. It breaks after ".*"text\\": \\"Hi\\"}"\.$/,
+  )
+  assert.equal(refused('email_insert_block', { block: 'a heading please' }), 'block: Expected object, received string')
   assert.match(refused('email_update_block', { id: 'title', url: 'https://x.example' }), /A Heading block takes: text, level, align, color\.$/)
 })

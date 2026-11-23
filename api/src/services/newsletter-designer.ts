@@ -62,7 +62,8 @@ const RULES = [
   '- To take a choice back, so the block looks as it would had nobody set it, name that setting null.',
   '- A tool result that ends "Hard to read now" names colours your change made hard to read: put them right '
     + 'before you finish.',
-  '- Then say in a sentence or two what you changed, in the language the person writes in.',
+  '- Then say in a sentence or two what you changed. Write to the person in the language of their own last '
+    + 'message, whatever language the email, these rules or your earlier work are in.',
 ].join('\n')
 
 /** A fence longer than any run of backticks inside it, so nothing the email holds can close it early. */
