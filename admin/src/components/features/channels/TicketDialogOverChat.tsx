@@ -1,9 +1,19 @@
+import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 
 import { usePresentedTask } from '../../../facades/tasks/hooks'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { Notice } from '../../primitives/Notice'
-import { TaskDialog } from '../projects/kanban/TaskDialog'
+
+// The board's dialog is the largest surface a conversation can open, and a
+// conversation shows without it: its code loads beside the ticket's own read,
+// which the dialog waits for either way (docs/standards/admin/first-load.md).
+const TaskDialog = lazyDoorway(() =>
+  import('../projects/kanban/TaskDialog').then((module) => module.TaskDialog))
+
+/** Starts loading the ticket dialog, for the pointer-enter and focus of a row that opens one. */
+export const preloadTicketDialog = TaskDialog.preload
 
 /**
  * A ticket opened from a conversation, over the conversation.
@@ -48,14 +58,16 @@ export const TicketDialogOverChat = ({
   }
 
   return (
-    <TaskDialog
-      readOnly={readOnly}
-      boardId={task?.boardPlacement?.boardId}
-      onClose={onClose}
-      open={task !== null}
-      projectId={task?.projectId ?? undefined}
-      task={task}
-      taskColumnId={task?.boardPlacement?.columnId}
-    />
+    <Suspense fallback={null}>
+      <TaskDialog
+        readOnly={readOnly}
+        boardId={task?.boardPlacement?.boardId}
+        onClose={onClose}
+        open={task !== null}
+        projectId={task?.projectId ?? undefined}
+        task={task}
+        taskColumnId={task?.boardPlacement?.columnId}
+      />
+    </Suspense>
   )
 }

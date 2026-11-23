@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 
 import type { AppDetailRecord } from '@nessie/schemas'
 import { useProjectBoards } from '../../../facades/boards/hooks'
-import { projectBoardName } from '../projects/board-name-presentation'
+import { projectBoardName } from '../../../facades/boards/board-name-presentation'
 import { useTranslation } from 'react-i18next'
 import { useCanModifyProject } from '../../../facades/projects/administration'
 import { useProjects } from '../../../facades/projects/hooks'

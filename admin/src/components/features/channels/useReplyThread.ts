@@ -16,7 +16,7 @@ import { usePhoneNavigation } from '../../../navigation/PhoneNavigationContext'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import { channelConversationPath } from '../../../lib/channel-route'
-import { focusComposerState } from '../agents/conversations/conversation-intent'
+import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
 
 /**
  * What an opening carries besides its root: the caret in the reply composer on

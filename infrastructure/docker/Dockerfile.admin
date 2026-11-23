@@ -71,10 +71,22 @@ RUN pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma
 # exports, so every package it depends on must be built before the Vite bundle.
 # Build the admin's full dependency graph via turbo so the order is resolved
 # automatically and adding a new workspace dep never silently breaks the image.
+#
+# The admin itself is built by its `build:image` script: the same bundle as
+# `build`, with its first-download size measured and printed and never failed
+# on. Size is decided in CI's Build check, where a branch is compared with
+# main; an image that failed on size stopped every deploy for weight the commit
+# had not added (23 November 2026). The script still fails on a locale chunk
+# that would deadlock the first render, which is a broken page.
+#
+# Turbo therefore builds the admin's dependencies and not the admin: the two
+# filters together are `@nessie/admin^...`, spelled without the caret that
+# cmd.exe swallows when the command is tried on Windows.
 RUN --mount=type=secret,id=sentry_auth_token \
     pnpm exec turbo run lint --filter=@nessie/admin \
+  && pnpm exec turbo run build --filter=@nessie/admin... --filter=!@nessie/admin --concurrency=2 \
   && SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
-    pnpm exec turbo run build --filter=@nessie/admin --concurrency=2
+    pnpm --filter @nessie/admin run build:image
 
 FROM nginx:alpine
 

@@ -1,12 +1,15 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 
 
-import { ClientsIntroDialog } from '../../components/features/comms/setup/ClientsIntroDialog'
-import { rememberTrialStarted, shouldIntroduce } from '../../components/features/comms/setup/clients-setup-state'
+import { rememberTrialStarted, shouldIntroduce, trialStarted } from '../../facades/comms/clients-setup-state'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+
+const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/comms/setup/ClientsIntroDialog')
+  .then((module) => module.ClientsIntroDialog))
 
 /**
  * The one door into Clients while nothing is set up and the trial has not
@@ -24,22 +27,33 @@ export const ClientsIntroGate = () => {
   const navigation = usePhoneNavigation()
   const endpointsQuery = useCommsEndpoints()
   const { endpoints, isLoading: teamsLoading } = useCommsTeams()
-  const [open, setOpen] = useState<boolean | null>(null)
+  // Undecided until the reads land; then the introduction stands, or was never
+  // needed. Once it has stood it stays mounted, so Start still plays its exit.
+  const [intro, setIntro] = useState<'undecided' | 'unneeded' | 'standing' | 'started'>('undecided')
   const loaded = !teamsLoading && endpointsQuery.isSuccess
+  // No press opens the introduction, so its code is asked for on arrival,
+  // while the reads that decide it are on their way — and only in a browser
+  // that has not started the trial, the one place it can stand.
+  useEffect(() => { if (!trialStarted()) ClientsIntroDialog.preload() }, [])
   useEffect(() => {
-    if (open !== null || !loaded) return
-    setOpen(shouldIntroduce({ channels: endpoints, loaded, recordsProvider: null }))
+    if (intro !== 'undecided' || !loaded) return
+    setIntro(shouldIntroduce({ channels: endpoints, loaded, recordsProvider: null }) ? 'standing' : 'unneeded')
     // Decided once, when the reads first land.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, loaded])
+  }, [intro, loaded])
 
   const start = () => {
     rememberTrialStarted()
-    setOpen(false)
+    setIntro('started')
   }
   const back = () => {
     if (navigation?.hasBack()) navigation.performRouteBack()
     else void navigate('/')
   }
-  return <ClientsIntroDialog onBack={back} onStart={start} open={open === true} />
+  if (intro === 'undecided' || intro === 'unneeded') return null
+  return (
+    <Suspense fallback={null}>
+      <ClientsIntroDialog onBack={back} onStart={start} open={intro === 'standing'} />
+    </Suspense>
+  )
 }

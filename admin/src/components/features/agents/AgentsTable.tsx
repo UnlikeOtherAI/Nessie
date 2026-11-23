@@ -8,9 +8,9 @@ import { SharedActionButton } from '../../shared/ActionToolbar'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
 import { AgentOwnerCell } from './AgentOwnerCell'
-import { AgentAvailability } from './AgentAvailability'
+import { AgentAvailability } from '../../shared/AgentAvailability'
 import { useCanDeleteAgent } from './agent-edit-authority'
-import { agentDisplayName, agentDisplayRole } from './agent-display-name'
+import { agentDisplayName, agentDisplayRole } from '../../../facades/agents/agent-display-name'
 
 type Props = {
   agents: AgentRecord[]; emptyMessage: string; isLoading: boolean

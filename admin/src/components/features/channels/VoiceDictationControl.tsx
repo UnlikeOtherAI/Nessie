@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { VoiceDictationResponse } from '@nessie/schemas'
 
 import { encodePcmFrame, startVoiceCapture, type VoiceCapture } from '../../../facades/voice/voice-audio'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import {
   appendBoundedVoiceFrame,
@@ -14,7 +15,12 @@ import {
 import type { VoiceSegmenter } from './voice-dictation-segmenter'
 
 import { hasLocalDictation, localDictationRequest, readLocalDictation } from '../../../facades/voice/local-dictation'
-import { LocalDictationSetup } from './LocalDictationSetup'
+
+// Shown only when dictation still has to be set up on this device. A press on
+// the microphone asks the device and the server first, so the dialog's code
+// loads beside those questions rather than with every composer.
+const LocalDictationSetup = lazyDoorway(() =>
+  import('./LocalDictationSetup').then((module) => module.LocalDictationSetup))
 
 let activeOwner: symbol | null = null
 
@@ -151,6 +157,7 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
     if (starting.current) return
     starting.current = true
     setError(null)
+    LocalDictationSetup.preload()
     let continuous: typeof import('./voice-dictation-session')
     try {
       if (useConfigured) configuredChosen.current = true
@@ -298,8 +305,12 @@ export const VoiceDictationControl = ({ disabled = false, onInsertTranscript, on
       <button aria-label={t('child.voice.recordMessage')} className="voice-dictation-button" disabled={disabled} onClick={() => void start()} title={t('child.voice.recordMessage')} type="button">
         <svg aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect height="11" rx="5.5" width="7" x="8.5" y="2" /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" strokeLinecap="round" /></svg>
       </button>
-      {setupOpen ? <LocalDictationSetup open onClose={() => setSetupOpen(false)}
-        onUseConfigured={configuredAvailable ? () => { setSetupOpen(false); void start(true) } : undefined} /> : null}
+      {setupOpen ? (
+        <Suspense fallback={null}>
+          <LocalDictationSetup open onClose={() => setSetupOpen(false)}
+            onUseConfigured={configuredAvailable ? () => { setSetupOpen(false); void start(true) } : undefined} />
+        </Suspense>
+      ) : null}
       {error ? <span className="voice-dictation-error" role="alert">{error}</span> : null}
     </span>
   )

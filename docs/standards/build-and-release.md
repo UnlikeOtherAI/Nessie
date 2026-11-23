@@ -125,10 +125,15 @@ the first render, so the entry carries only what every screen needs:
   blocking the shell, then loads its task lookup when an event needs it. The
   composer loads the Computer run dialog only after its launcher is pressed.
   The conversation feed loads the table card, and the Tables hooks behind it,
-  only for a message that carries one. Tables' wire schemas are marked free of
-  side effects in `admin/vite.config.ts`, so they ride with the chunks that
-  use them and the entry keeps only `team-data/pointers` (the realtime hint
-  and the card's pointer).
+  only for a message that carries one. `@nessie/schemas`,
+  `@nessie/executor-protocol` and `@nessie/client-core` are marked free of
+  side effects in `admin/vite.config.ts` (`DEFINITION_ONLY_PACKAGES`), so each
+  of their modules rides with the chunks that use it and the entry keeps only
+  what the shell reads. A module in those packages stays a definition: no
+  registry filled at import, no global zod setting, no polyfill. One that
+  needs an import-time effect is excluded from the pattern by path, with the
+  reason beside it; otherwise the build drops it wherever nothing reads one of
+  its exports.
   A message loads the provider permission card (with its product marks and
   both permission catalogs) only when it carries a card, and Connect a mailbox
   loads Google's sign-in and permission picker only when Gmail is chosen.
@@ -142,8 +147,6 @@ the first render, so the entry carries only what every screen needs:
   dialog read them, and the index keeps only a package's key.
   Rollup keeps a module in one chunk, so a catalog reachable from the index
   would sit in the entry even when only a lazy page uses it.
-  Production-size checks must enable `VITE_SENTRY_DSN`
-  and include Sentry debug metadata so the measured assets match the hosted image.
 - **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`
   puts React, React DOM, React Router, React Query, i18next/react-i18next and
   zod (with their small dependencies and Rollup's CommonJS helpers) into
@@ -151,6 +154,45 @@ the first render, so the entry carries only what every screen needs:
   other chunk, so its hash changes only when those packages change or the
   admin starts using a part of them it did not use before; an ordinary merge
   leaves it cached. Add a package there only if the entry already loads it.
+- **The same source builds the same scripts everywhere.** A build on your
+  machine, CI's Build check and the hosted image produce the same
+  `admin-assets` scripts for the same source and the same `VITE_API_BASE_URL`,
+  so there is one size to measure. On 23 November 2026 the image's entry was
+  83,943 bytes larger than the one the Build check had passed (4,325,445
+  against 4,241,502): 83,487 for the DSN, 415 for the Sentry plugin's stamp
+  and 41 for the API address. `admin/vite.build-plugins.ts` removes the first
+  two causes, and the Build check is given the image's API address:
+  - *The DSN and the release are on the entry document, not in the scripts.*
+    The build writes `VITE_SENTRY_DSN` and `VITE_SENTRY_RELEASE` onto
+    `index.html` (`<html data-nessie-sentry-dsn="…" data-nessie-sentry-release="…">`)
+    and compiles `import.meta.env.VITE_SENTRY_DSN` and `…_RELEASE` to reads of
+    those attributes. A build with no DSN used to see an empty constant, and
+    the bundler dropped 135 modules of the reporting SDK from the entry; every
+    build now carries the SDK, and a document with no DSN turns reporting off
+    when the page starts. Two builds of one commit, with and without a DSN,
+    now write the same 490 scripts byte for byte and differ only in
+    `index.html`.
+  - *Every production build is stamped.* The Sentry plugin writes each chunk's
+    debug ID, a hash of that chunk, into it. It used to run only with the
+    upload token, so only the image's chunks had the stamp. It now runs in
+    every production build; without the token it creates no release, uploads
+    nothing and sends no telemetry.
+  - *The release is not injected.* The plugin also wrote the commit into every
+    first-load chunk, the vendor chunk included, which therefore changed on
+    every deploy. The SDK takes the release from the entry document instead,
+    so a deploy that changes no admin code leaves every cached script valid.
+
+  `VITE_API_BASE_URL` remains a constant in the scripts. CI's Build check
+  builds with the address the image bakes in (`https://api.nessie.works`;
+  `scripts/admin-size.test.mjs` fails if the two drift apart). On the first
+  commit built this way the Build check and the image, which had the real
+  DSN, commit and upload token, both wrote `index-DPZ3h_kL.js`: 4,325,341
+  bytes raw, 1,317,503 gzip, 1,036,802 Brotli. A build without the variable,
+  as on your machine, has an entry 96 bytes larger and different chunk names;
+  set the variable to reproduce CI's number. A Windows build then measures
+  the same raw bytes, and its compressed entry differs by about ten bytes
+  because a few lazy chunks are named differently there. Stamping adds about
+  ten seconds to a build.
 - **Text assets are compressed once, at build time.**
   `admin/scripts/precompress-dist.mjs` writes a Brotli (quality 11) and a gzip
   (level 9) copy of every `.js`, `.mjs`, `.css`, `.svg`, `.json` and `.wasm`
@@ -164,18 +206,61 @@ the first render, so the entry carries only what every screen needs:
   and one `Cache-Control: public, max-age=31536000, immutable`; an `expires`
   directive beside `add_header` used to send that header twice. The Caddy edge
   passes an already encoded response through unchanged.
-- **A size budget fails the build.** `admin/scripts/check-bundle-budget.mjs`
-  runs last in `pnpm --filter @nessie/admin build`, so CI's required Build
-  check (and the admin Production Image) fail when the entry script, or the
-  entry plus the chunks `index.html` preloads, exceeds its raw or gzip budget.
-  It prints all sizes, Brotli included, on every build. The same check fails
-  when a `locale-<code>` chunk imports the entry: `main.tsx` awaits the
-  starting language before rendering, so that import is a deadlock and a blank
-  page, not a slow one. Vite's chunking keeps en-GB namespaces that helpers
-  import directly in `i18n-en-GB-<namespace>` chunks for that reason. The budgets sit about
-  ten per cent above the sizes measured when they were set. Raise one only in
-  the change that needs the room, saying why; never to make a build pass
-  unseen.
+- **Three sizes are measured, and a change fails only for the weight it
+  adds.** `admin/scripts/check-bundle-budget.mjs` measures the files as they
+  are served (raw, gzip and Brotli) and prints them on every build:
+
+  | Size | What it counts |
+  | --- | --- |
+  | `entry` | The script `index.html` loads. |
+  | `initial` | The entry and every chunk `index.html` preloads beside it. |
+  | `landing` | Everything a conversation needs to appear: `initial`, and the chunk that holds `src/pages/ChannelsPage.tsx` with that chunk's static imports, read from Vite's manifest. |
+
+  The starting language's catalog and every page loaded on demand are not
+  counted. The check writes its measurement to
+  `admin/build/dist/bundle-size.json`, beside Vite's manifest
+  (`vite-manifest.json`). Neither file is in `dist`, where everything is
+  served and enters the native release inventory.
+
+  What an over-budget size does depends on where the build runs:
+
+  | Build | Over budget |
+  | --- | --- |
+  | `pnpm --filter @nessie/admin build` on your machine | Fails. There is no measurement of `main` to compare with, so the budget applies as it stands. |
+  | CI's Build check on a branch | Fails only when the size is also larger than `main`'s by more than the tolerance: 1,024 raw bytes or 512 gzip bytes. Over budget but no larger than `main` passes and says `main` is over. With no measurement of `main` to be had, the budget applies as it stands, and the check says so. |
+  | CI's Build check on `main` | Never fails. The run saves its measurement and reports the overage in one GitHub issue. |
+  | The admin image | Never fails. It builds with `build:image`, which prints the sizes. |
+
+  A size can therefore not stop a deploy, and a pull request is not failed for
+  weight it did not add: on 23 November 2026 every branch failed
+  `Production Image admin` for 15 kB that two earlier merges had added between
+  them.
+
+  CI's Build check decides in a step of its own, `Check the admin's size`,
+  after `pnpm build`; under CI the build's own run of the script only reports.
+  On a branch the step compares with the newest `main` commit at or before the
+  branch's merge-base whose run saved a measurement (the `admin-bundle-size`
+  artifact, fetched by `scripts/admin-size-baseline.mjs`). A `main` run that
+  did not build the admin saves none; the commit before it has the same
+  scripts. The hourly artifact purge keeps a `main` measurement for its whole
+  30-day retention (`scripts/purge-artifacts.mjs`), so a branch that left
+  `main` longer ago than that is judged against the budget as it stands.
+
+  On `main` the `Admin Size Report` job (`scripts/admin-size-issue.mjs`) keeps
+  one issue, "Admin bundle is over its size budget on main": a run over a
+  budget opens it or rewrites it with the current sizes and commit, and the
+  run that measures `main` back under closes it. A run does nothing once a
+  newer `main` run has saved a measurement, because runs finish out of order.
+  The job alone holds `issues: write`, and it cannot fail the run.
+
+  One check fails everywhere, the image and `main` included: a
+  `locale-<code>` chunk that imports the entry. `main.tsx` awaits the starting
+  language before rendering, so that import is a deadlock and a blank page,
+  not a slow one. Vite's chunking keeps en-GB namespaces that helpers import
+  directly in `i18n-en-GB-<namespace>` chunks for that reason.
+
+  Raise a budget only in the change that needs the room, saying why; never to
+  make a build pass unseen.
 
 ## Android signing
 

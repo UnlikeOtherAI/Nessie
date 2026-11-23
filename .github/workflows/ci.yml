@@ -29,7 +29,9 @@ concurrency:
 # lint failure hide whether the tests passed at all. Both are still REQUIRED
 # status checks on main, so nothing merges without them — only the ordering is
 # gone, not the gate. Root `pnpm build` also keeps its own internal lint gate.
-# The one `needs` is `Test`, the required check standing for its legs.
+# The one `needs` among the checks is `Test`, the required check standing for
+# its legs. `Admin Size Report` also waits, for Build's measurement; it runs on
+# main only, is not a check anything requires, and cannot fail the run.
 #
 # The Linux Desktop Bundle and Windows Native checks live in Desktop CI
 # (desktop-ci.yml): they are required on every pull request as before, but a
@@ -170,6 +172,10 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    outputs:
+      # `over` or `under` when this run saved a measurement of the admin's
+      # first download (main only); empty otherwise.
+      admin_size: ${{ steps.admin-size-saved.outcome == 'success' && steps.admin-size.outputs.state || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -178,7 +184,8 @@ jobs:
           # Full history, same as the lint job: `pnpm build` is lint-gated and
           # runs `pnpm lint:migrations`, which needs a merge-base against the
           # base branch. A shallow branch checkout has no `origin/main` to
-          # resolve, so every feature-branch build died before compiling.
+          # resolve, so every feature-branch build died before compiling. The
+          # admin size check also walks main's history to its merge-base.
           fetch-depth: 0
 
       - name: Determine CI scope
@@ -210,6 +217,17 @@ jobs:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
+      # A branch's admin is compared with main as it was when the branch left
+      # it: the newest main commit at or before the merge-base whose run saved
+      # a measurement. Never fails; with nothing to compare with, the size
+      # check below applies the budget as it stands and says so.
+      - name: Fetch main's admin size
+        if: steps.scope.outputs.code == '1' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ADMIN_SIZE_MERGE_BASE: ${{ steps.scope.outputs.base }}
+        run: node scripts/admin-size-baseline.mjs "$RUNNER_TEMP/admin-size/main.json"
+
       # Still the lint-gated root build, per AGENTS.md — the gate is inside
       # `pnpm build` and must not be swapped for a raw turbo invocation.
       # Keep Vite chunk rendering separate from other large compilers on a cold
@@ -222,10 +240,80 @@ jobs:
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: 1
+          # The address the hosted admin image bakes in (the `images` matrix
+          # below), so this check measures the files that image ships.
+          VITE_API_BASE_URL: https://api.nessie.works
+
+      # The admin's size is decided here, not in the build and not in the
+      # image. A branch fails only when it is over a budget and larger than
+      # main's measurement by more than the tolerance; main itself reports and
+      # never fails on size, so a size cannot hold a deploy. A locale chunk
+      # that would deadlock the first render fails either way. Runs on what the
+      # build left in admin/dist, so a build replayed from Turbo's cache is
+      # judged against today's main too. A run that did not build the admin
+      # has nothing to measure.
+      - name: Check the admin's size
+        id: admin-size
+        if: steps.scope.outputs.code == '1' && hashFiles('admin/dist/index.html') != ''
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            node admin/scripts/check-bundle-budget.mjs admin/dist --report \
+              --out "$RUNNER_TEMP/admin-size/bundle-size.json"
+          else
+            node admin/scripts/check-bundle-budget.mjs admin/dist --enforce \
+              --baseline "$RUNNER_TEMP/admin-size/main.json" --out "$RUNNER_TEMP/admin-size/bundle-size.json"
+          fi
+
+      # What branches are compared with (scripts/admin-size-baseline.mjs).
+      - name: Save main's admin size
+        id: admin-size-saved
+        if: github.ref == 'refs/heads/main' && steps.admin-size.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-bundle-size
+          path: ${{ runner.temp }}/admin-size/bundle-size.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Report skip
         if: steps.scope.outputs.code != '1'
         run: echo "No code changed."
+
+  # Main's admin size is reported, never enforced. A main run over a budget
+  # opens or rewrites one issue with the sizes and the commit; the run that is
+  # back under closes it (scripts/admin-size-issue.mjs). It is a job of its own
+  # so that the token which can write issues is given to this script and not to
+  # the build, and `continue-on-error` keeps a failure here from failing the
+  # run: Deploy promotes only a commit whose CI run succeeded.
+  admin-size-report:
+    name: Admin Size Report
+    needs: build
+    if: always() && github.ref == 'refs/heads/main' && needs.build.outputs.admin_size != ''
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - name: Checkout the report script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            admin/scripts
+
+      - name: Download this run's measurement
+        uses: actions/download-artifact@v4
+        with:
+          name: admin-bundle-size
+          path: ${{ runner.temp }}/admin-size
+
+      - name: Open, update or close the size issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/admin-size-issue.mjs "$RUNNER_TEMP/admin-size/bundle-size.json"
 
   # The production images, built exactly as Deploy builds them — same
   # Dockerfiles, same build args, same private-package secret. Main saves the
@@ -265,7 +353,9 @@ jobs:
             build-args: ""
           - name: admin
             dockerfile: infrastructure/docker/Dockerfile.admin
-            # Must match Deploy's arg: the value is baked into the bundle.
+            # Must match Deploy's arg: the value is baked into the bundle. The
+            # Build job builds with the same address, which is why its size
+            # check measures this image's files (scripts/admin-size.test.mjs).
             build-args: VITE_API_BASE_URL=https://api.nessie.works
           - name: web
             dockerfile: infrastructure/docker/Dockerfile.web
@@ -448,6 +538,7 @@ jobs:
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
+          scripts/admin-size.test.mjs
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
           scripts/apple-dictation-profile.test.mjs
 

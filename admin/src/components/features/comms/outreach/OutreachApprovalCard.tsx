@@ -7,7 +7,7 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { OutreachPreviewBlocks, OutreachReviewReading } from './OutreachPreviewBlocks'
 import { useOutreachRefusal } from './outreach-errors'
-import { outreachBatchPath } from './outreach-model'
+import { outreachBatchPath } from '../../../../facades/comms/outreach-paths'
 import { useOutreachReview } from './useOutreachReview'
 
 /** The same review as the batch page, performed as the viewer before Send becomes available. */

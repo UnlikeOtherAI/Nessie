@@ -79,6 +79,16 @@ test('other artifacts go after their own windows, on any branch', () => {
   ])
 })
 
+test("main's admin size measurement stays for its retention; a branch's goes with other artifacts", () => {
+  const { kept, deleted } = decide([
+    artifact('admin-bundle-size', { hours: 29 * 24, run: 21 }),
+    artifact('admin-bundle-size', { hours: 31 * 24, run: 22 }),
+    artifact('admin-bundle-size', { branch: 't3/feature', hours: 49, run: 23 }),
+  ])
+  assert.deepEqual(names(kept), ['admin-bundle-size@21'])
+  assert.deepEqual(names(deleted).sort(), ['admin-bundle-size@22', 'admin-bundle-size@23'])
+})
+
 test('skips expired artifacts and deletes the largest first', () => {
   const { kept, deleted } = decide([
     { ...artifact('production-image-web', { run: 1 }), expired: true },

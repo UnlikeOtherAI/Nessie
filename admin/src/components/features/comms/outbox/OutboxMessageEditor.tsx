@@ -12,7 +12,7 @@ import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
   messageEdited, outboxAddressFields, outboxSelectedSender, SMS_SEGMENT,
   type OutboxEmailSender, type OutboxItem, type OutboxMessage,
-} from './outbox-model'
+} from '../../../../facades/comms/outbox-model'
 import { OutboxFromAudiencePill, useOutboxFromAudience } from './OutboxFromAudience'
 
 /**

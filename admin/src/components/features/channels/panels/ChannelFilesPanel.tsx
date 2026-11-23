@@ -7,35 +7,12 @@ import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Icon } from '../../../primitives/icons'
-import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { useAttachmentViewer } from '../../../shared/AttachmentViewer'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
 import { agentDocumentsPath, hasDocumentsHome } from './channel-files-doorway'
 import { ChannelFileTile } from './ChannelFileTile'
-
-/**
- * Tiles the width of a desktop icon: thirteen across a 2000 px window, seven
- * at 1280 px, three on a 390 px phone. The track is the tile's own minimum, so
- * the count follows the room the conversation has, not the window.
- */
-const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2'
-
-/** As many placeholders as fill the first screen on a wide window. */
-const SKELETON_TILES = 26
-
-const FilesSkeleton = ({ label }: { label: string }) => (
-  <div aria-busy="true" aria-label={label} data-testid="channel-files-loading" role="status">
-    <div aria-hidden="true" className={GRID}>
-      {Array.from({ length: SKELETON_TILES }, (_, index) => (
-        <div className="flex flex-col gap-1.5 p-1.5" key={index}>
-          <SkeletonBlock className="aspect-square w-full rounded-[var(--radius-sm)]" />
-          <SkeletonBlock className="mx-auto h-3 w-3/4" />
-        </div>
-      ))}
-    </div>
-  </div>
-)
+import { ChannelFilesSkeleton, FILES_GRID, FILES_PANE } from './ChannelFilesSkeleton'
 
 /** The way to the agent's documents: a link in name and behaviour, opened through the navigation framework. */
 const AgentDocumentsLink = ({ label, to }: { label: string; to: string }) => {
@@ -107,7 +84,7 @@ export const ChannelFilesPanel = ({
   return (
     <section
       aria-label={t('tabs.files')}
-      className="px-[var(--page-gutter)] pb-5 pt-2"
+      className={FILES_PANE}
       data-testid="channel-files-panel"
       ref={top}
     >
@@ -126,7 +103,7 @@ export const ChannelFilesPanel = ({
         </div>
       ) : null}
 
-      {loading ? <FilesSkeleton label={common('loading')} /> : (
+      {loading ? <ChannelFilesSkeleton label={common('loading')} /> : (
         <QueryState
           emptyLabel={withAgentAlone && agent ? t('files.emptyWithAgent', { name: agent.name }) : t('files.empty')}
           errorLabel={t('files.loadError')}
@@ -136,7 +113,7 @@ export const ChannelFilesPanel = ({
         >
           {() => (
             <>
-              <ul className={GRID} data-testid="channel-files-grid">
+              <ul className={FILES_GRID} data-testid="channel-files-grid">
                 {files.items.map((file) => (
                   <li className="min-w-0" key={file.id}>
                     <ChannelFileTile file={file} onOpen={viewer.openAttachment} token={token} />

@@ -1,14 +1,18 @@
-import { useRef, useState } from 'react'
-import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
+import { Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import { useUoaOrganisationBilling } from '../../../facades/billing/organisation'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { rememberBillingReturn } from '../../../navigation/billing-return'
 import { isAppStoreApp } from '../../../lib/app-store-app'
 import { Notice } from '../../primitives/Notice'
 import { BillingFundingRequest } from './BillingFundingRequest'
 import { BillingSupportLink } from './BillingSupportLink'
+
+// The purchase dialog loads when Add credits is pressed, not with every notice.
+const UoaBillingBuyCreditsDialog = lazyDoorway(() => import('./UoaBillingBuyCreditsDialog')
+  .then((module) => module.UoaBillingBuyCreditsDialog))
 
 const CreditLoadFailure = ({ retry, fetching, message }: {
   retry: () => void; fetching: boolean; message?: string
@@ -51,8 +55,13 @@ const EmbeddedFunding = () => {
   const data = funding.data
   return <>
     {data.capabilities.can_top_up ? <button className="admin-button admin-button-primary min-h-11" type="button"
-      onClick={() => setOpen(true)}>{t('recovery.addCredits')}</button> : <p>{t('buy.noAvailableOffers')}</p>}
-    <UoaBillingBuyCreditsDialog credits={data} onClose={() => setOpen(false)} open={open} checkoutWindow={checkout} />
+      onClick={() => setOpen(true)} onFocus={UoaBillingBuyCreditsDialog.preload}
+      onPointerEnter={UoaBillingBuyCreditsDialog.preload}>{t('recovery.addCredits')}</button>
+      : <p>{t('buy.noAvailableOffers')}</p>}
+    {/* Drawn only while open: the dialog keeps nothing while closed, its offer choice starts afresh each time. */}
+    {open ? <Suspense fallback={null}>
+      <UoaBillingBuyCreditsDialog credits={data} onClose={() => setOpen(false)} open checkoutWindow={checkout} />
+    </Suspense> : null}
   </>
 }
 

@@ -13,7 +13,7 @@ import { OutreachApprovalCard } from '../../src/components/features/comms/outrea
 import { ClientsSetupGuide } from '../../src/components/features/comms/setup/ClientsSetupGuide'
 import { useApprovalRequest } from '../../src/facades/approvals/hooks'
 import { CommsOutreachTemplatePage } from '../../src/pages/comms/CommsOutreachTemplatePage'
-import { OUTREACH_HOME_PATH, outreachBatchPath } from '../../src/components/features/comms/outreach/outreach-model'
+import { OUTREACH_HOME_PATH, outreachBatchPath } from '../../src/facades/comms/outreach-paths'
 import { PageBody } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { SidebarMenu } from '../../src/components/shared/sidebar-menu'

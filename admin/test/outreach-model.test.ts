@@ -15,11 +15,10 @@ import { deliveryShare } from '../src/components/features/comms/delivery/Deliver
 import { messageProblem } from '../src/components/features/comms/outreach/MessageFields.js'
 import {
   isCancellable,
-  outreachBatchPath,
-  outreachNewBatchForListPath,
   sendableEndpoints,
   statusSentence,
 } from '../src/components/features/comms/outreach/outreach-model.js'
+import { outreachBatchPath, outreachNewBatchForListPath } from '../src/facades/comms/outreach-paths.js'
 import { recipientDestination } from '../src/components/features/comms/outreach/OutreachRecipientsTab.js'
 import { draftMatches, draftOf, messagePatch } from '../src/components/features/comms/outreach/useBatchDraft.js'
 import { isCommsOutreachRowActive } from '../src/layouts/admin-shell/comms-menu.js'

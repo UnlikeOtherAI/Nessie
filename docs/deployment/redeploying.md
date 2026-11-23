@@ -240,9 +240,20 @@ Deploy waits for main CI to save all three built or reused artifacts. Nothing fr
 registry. Only main refreshes the per-image `type=gha` build cache.
 
 The admin image receives `NESSIE_SENTRY_DSN` from the repository Actions secret
-as `VITE_SENTRY_DSN` during both CI and the legacy Deploy build. Vite embeds the
-public ingestion DSN into the hosted JavaScript bundle. An absent value leaves
-error reporting off; it must not be replaced with a Kilomayo project key.
+as `VITE_SENTRY_DSN` during both CI and the legacy Deploy build. The build
+writes the public ingestion DSN and the release onto the entry document
+(`index.html`), where the scripts read them; the scripts themselves hold
+neither. An absent value leaves error reporting off; it must not be replaced
+with a Kilomayo project key.
+
+The admin image measures its first download and prints it, and never fails on
+its size: the Dockerfile builds the admin with `build:image`. Size is decided
+in CI's Build check, where a branch is compared with `main`, and a `main` run
+over its budget reports in a GitHub issue instead of failing. An image that
+failed on size held every deploy on 23 November 2026 for 15 kB the commits
+being built had not added. The image still fails on a locale chunk that would
+deadlock the first render. See
+[hosted admin delivery](../standards/build-and-release.md#hosted-admin-delivery-and-the-bundle-budget).
 
 Deploy's `build` job downloads from the **selected trusted successful CI run
 ID**, which can differ from the event that woke Deploy. It loads each image,

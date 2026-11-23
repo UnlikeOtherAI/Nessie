@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { Icon } from '../../../primitives/icons'
-import { CommsProviderMark } from '../CommsProviderMark'
+import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { fullDateLabel, queueDateLabel } from '../inbox-format'
-import { messageEdited, outboxViewOf, type OutboxItem } from './outbox-model'
+import { messageEdited, outboxViewOf, type OutboxItem } from '../../../../facades/comms/outbox-model'
 
 /**
  * One Outbox row, drawn as an Inbox row so the two read as one product: who

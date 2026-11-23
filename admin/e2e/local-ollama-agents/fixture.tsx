@@ -10,7 +10,7 @@ import { SidebarMenu, nothingFolds } from '../../src/components/shared/sidebar-m
 import { channelsMenuRows } from '../../src/layouts/admin-shell/channels-menu/rows'
 import { useFixtureMenuInput } from './fixture-menu'
 import type { AgentRecord } from '../../src/lib/api-client'
-import { AgentAvailability } from '../../src/components/features/agents/AgentAvailability'
+import { AgentAvailability } from '../../src/components/shared/AgentAvailability'
 import { AgentModelField } from '../../src/components/features/agents/designer/AgentModelField'
 import { LocalInferenceEnablement } from '../../src/components/features/local-inference/LocalInferenceEnablement'
 import { LocalInferenceHostStatus } from '../../src/components/features/local-inference/LocalInferenceHostStatus'

@@ -1,9 +1,9 @@
 import { SALES_MARKS, SalesStageListSchema, type SalesStage } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LifecycleStageMark } from './LifecycleStageMark'
+import { LifecycleStageMark } from '../../shared/LifecycleStageMark'
 import { LifecycleStageRow } from './LifecycleStageRow'
-import { salesStageText } from './sales-stage-text'
+import { salesStageText } from '../../../facades/comms/sales-stage-text'
 import type { useSalesLifecycleSettings } from '../../../facades/comms/outbox'
 
 type Rules = { stages: SalesStage[]; version: number; canManage: boolean }

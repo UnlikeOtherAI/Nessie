@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import type { CommsTeam } from '../../../../facades/comms/teams'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
-import { commsInboxPath } from '../inbox-criteria'
+import { commsInboxPath } from '../../../../facades/comms/inbox-criteria'
 import { contactPath } from './contact-presentation'
 import { ProviderMarks } from './ProviderMarks'
 
