@@ -54,6 +54,10 @@ const argumentsFor = (campaignId: string): Record<string, Record<string, unknown
   newsletter_stock_list: {},
   newsletter_brand_read: {},
   newsletter_brand_update: { industry: 'food' },
+  newsletter_content_start: { campaignId, baseRevision: 0, templateId: campaignId },
+  newsletter_content_edit: { campaignId, baseRevision: 0, calls: [{ name: 'email_remove_block', arguments: { id: 'x' } }] },
+  newsletter_campaign_duplicate: { campaignId, name: 'Copy' },
+  newsletter_campaign_resend: { campaignId, unopened: true, newPeople: false, subject: 'Again' },
 })
 
 runDatabaseTest('a person\'s agent prepares a draft: start it, address it, write its email, keep it as a template', async (t) => {
@@ -357,7 +361,8 @@ test('a shared agent that read a private conversation writes nothing into a news
     })
   }
   for (const tool of ['newsletter_campaign_create', 'newsletter_campaign_update', 'newsletter_content_set',
-    'newsletter_template_save', 'newsletter_design_use', 'newsletter_brand_update']) {
+    'newsletter_template_save', 'newsletter_design_use', 'newsletter_brand_update', 'newsletter_content_start',
+    'newsletter_content_edit', 'newsletter_campaign_duplicate', 'newsletter_campaign_resend']) {
     assert.equal(gate(tool, 'shared'), true, tool)
     // The Personal Assistant writes as its person, in that person's own conversation.
     assert.equal(gate(tool, 'personal_assistant'), false, tool)
@@ -366,7 +371,7 @@ test('a shared agent that read a private conversation writes nothing into a news
     'newsletter_recipients_read', 'newsletter_template_list']) assert.equal(gate(tool, 'shared'), false, tool)
 })
 
-test('who is offered the tools: a person all fifteen, a follow-up wake its reads, a customer\'s wake none', () => {
+test('who is offered the tools: a person all nineteen, a follow-up wake its reads, a customer\'s wake none', () => {
   const base = { clientsChannels: true, isHandoffTurn: false, todosEnabled: false }
   const offered = (withheld: ReadonlySet<string>) => NEWSLETTER_TOOL_IDS.filter((id) => !withheld.has(id)).sort()
   assert.deepEqual(offered(resolveWithheldRunToolIds({ ...base, newsletterAccess: 'person' })), [...NEWSLETTER_TOOL_IDS].sort())
@@ -377,7 +382,7 @@ test('who is offered the tools: a person all fifteen, a follow-up wake its reads
   // A stranger's message wakes a run that holds every Clients tool: the newsletter is not one of them.
   assert.deepEqual(offered(resolveWithheldRunToolIds({ ...base, clientsReply: true, newsletterAccess: 'person' })), [])
   assert.deepEqual(Object.keys(NEWSLETTER_TOOL_RUNNERS).sort(), [...NEWSLETTER_TOOL_IDS].sort(),
-    'nothing is dispatched that sends, schedules, tests, resends or deletes')
+    'nothing is dispatched that sends, schedules, tests or deletes')
   // Found through `tool_catalog` like every builtin: one capability, its brief and its guide.
   const operations = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
     .filter((operation) => operation.capabilityId === 'newsletter')
