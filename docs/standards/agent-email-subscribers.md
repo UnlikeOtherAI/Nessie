@@ -56,9 +56,15 @@ material, another room, mail, a closed project) is a restriction.
   beside `email_send`'s in the loop's `composeStructuralGates`) lets the call
   through, and the email goes without a Send.
 - **A restriction**: the gate escalates, with the scopes on the card, to the
-  agent's steward (`resolveEmailApprover`), as `email_send` does. The approved
-  continuation re-runs the call; the handler accepts it only with that
-  consumed approval (`approvedCall`) and records its id on every copy.
+  agent's steward (`resolveEmailApprover`), as `email_send` does. The card
+  in the run's conversation shows the email whole, as the reviewer would get
+  it, with Send and Cancel: `GET /api/agent-email/approvals/:approvalId/subscriber-email`
+  (`api/src/routes/agent-email-subscriber-preview.ts`) draws it from the frozen
+  call, checked against the approval's argument hash, with the send's own
+  builder, only for the pinned reviewer in the approval's team; a picture the
+  reviewer may not read is left out of the preview. The approved continuation
+  re-runs the call; the handler accepts it only with that consumed approval
+  (`approvedCall`) and records its id on every copy.
 
 So Atlas's weekly report scheduled in the family chat goes straight out; the
 same report started in one parent's private chat with Atlas waits for that
@@ -68,7 +74,9 @@ parent's Send before it reaches the other.
 
 The model writes the newsletter builder's blocks, as `email_set` takes them
 (it may start from a design's blocks, `newsletter_design_read`). The handler
-(`worker/src/run/pa-tools/subscriber-email.ts`, `subscriber-email-content.ts`):
+(`worker/src/run/pa-tools/subscriber-email.ts`) builds and draws it with
+`packages/team-admin/src/agent-email-subscriber-content.ts`, which the review
+preview uses too, and publishes its pictures with `subscriber-email-content.ts`:
 
 1. Builds the builder's document with `runNewsletterDesignerCall('email_set')`
    on an empty email and reduces it with `prepareNewsletterContent`, as a
@@ -116,6 +124,8 @@ nothing new; at most `AGENT_SUBSCRIBER_EMAILS_PER_DAY` (3) sends per agent in
 - `pnpm --filter @nessie/worker exec node --test --import tsx test/subscriber-email.test.ts test/atlas-travel-tools.test.ts`:
   the gate's implied scopes and the room rule, the email builder and its
   footer, and the delivery check.
+- `api/test/agent-email-subscription-db.test.ts` (with `DATABASE_URL`): the
+  switch, the grant, and the review preview for the reviewer alone.
 - `pnpm --filter @nessie/schemas test`: the subscriber footer in every language.
 - The family helpers gates ([family helpers](../testing/focused-gates/family-helpers.md)).
 - Live delivery needs SES production access; while the account is sandboxed

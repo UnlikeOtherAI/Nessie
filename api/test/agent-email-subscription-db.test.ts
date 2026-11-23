@@ -4,10 +4,11 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import { createUoaHumanAdmission, isExplicitToolGranted, prepareActorHumanAuthority } from '@nessie/runtime'
+import { createUoaHumanAdmission, hashJsonValue, isExplicitToolGranted, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { listAgentEmailSubscriptions, NessieRecruitError } from '@nessie/team-admin'
 
+import { registerAgentEmailSubscriberPreviewRoutes } from '../src/routes/agent-email-subscriber-preview.js'
 import { registerAgentEmailSubscriptionRoutes } from '../src/routes/agent-email-subscription.js'
 import { setNessieRecruitAccess } from '../src/services/nessie-recruit-access.js'
 
@@ -16,7 +17,8 @@ import { setNessieRecruitAccess } from '../src/services/nessie-recruit-access.js
  * them, which turns Atlas's own mailbox on to send as that parent; without
  * email on the server nothing changes. Each person then switches the emails on
  * or off for themselves alone, only while the agent may send them, and only
- * for an agent of the team they stand in.
+ * for an agent of the team they stand in. An email that waits for a person's
+ * Send is shown whole to that person and to nobody else.
  */
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -40,7 +42,7 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
       await prisma.project.update({ data: { teamId: team.id }, where: { id: project.id } })
       return team
     }
-    const home = await makeTeam('Rafajs')
+    const home = await makeTeam('The Fernhills')
     const other = await makeTeam('Elsewhere')
     const person = async (role: 'admin' | 'member', teamIds: string[]) => {
       const user = await prisma.user.create({ data: { displayName: role, email: `${randomUUID()}@example.test` } })
@@ -131,6 +133,37 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
     assert.equal((await press(false)).statusCode, 200)
     assert.equal(await prisma.agentEmailSubscription.count({ where: { agentId: atlas.id } }), 0)
     await app.close()
+
+    // An email that waits for the parent's Send: the parent reads the email that would go, the child nothing.
+    const args = { blocks: [{ text: 'Alicante, **£892** for all four.', type: 'Text' }],
+      previewText: 'Alicante first', subject: 'Family holiday bargains' }
+    const approval = await prisma.approvalRequest.create({ data: {
+      action: 'tool.invoke', agentId: atlas.id, argsHash: hashJsonValue(args), channelId: familyChat.id,
+      context: { externalDisclosureSources: [`user:${parent.id}`] }, continuationToken: randomUUID(),
+      expiresAt: new Date(Date.now() + 60 * 60_000), organizationId, reason: 'Review', requesterId: atlas.id,
+      requiredApproverUserId: parent.id, resumeState: { args }, teamId: home.id, toolName: 'email_subscribers_send',
+    } })
+    const preview = Fastify({ logger: false })
+    registerAgentEmailSubscriberPreviewRoutes(preview, { config: { api: { port: 5454 }, email: READY_EMAIL,
+      mode: 'local' }, prisma, requireActorContext: () => state.actor } as never)
+    const look = () => preview.inject({ method: 'GET',
+      url: `/api/agent-email/approvals/${approval.id}/subscriber-email` })
+    state.actor = parentActor
+    const shown = await look()
+    assert.equal(shown.statusCode, 200)
+    const draft = shown.json().data
+    assert.equal(draft.subject, 'Family holiday bargains')
+    assert.equal(draft.mailboxAddress, mailbox.address)
+    assert.match(draft.html, /£892/)
+    assert.match(draft.html, /switched on emails from Atlas/)
+    assert.deepEqual(draft.externalDisclosureSources, [`user:${parent.id}`])
+    state.actor = await actorFor(child.id, 'member')
+    assert.equal((await look()).statusCode, 404, 'only the reviewer reads the email')
+    await prisma.approvalRequest.update({ data: { resumeState: { args: { ...args, subject: 'Changed' } } },
+      where: { id: approval.id } })
+    state.actor = parentActor
+    assert.equal((await look()).statusCode, 409, 'a call that no longer matches what was asked is not shown')
+    await preview.close()
   } finally {
     await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
     await prisma.user.deleteMany({ where: { id: { in: userIds } } })

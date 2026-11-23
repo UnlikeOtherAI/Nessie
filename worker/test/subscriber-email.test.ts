@@ -10,7 +10,7 @@ import {
   buildSubscriberEmailDocument,
   renderSubscriberEmail,
   subscriberEmailPictureIds,
-} from '../src/run/pa-tools/subscriber-email-content.js'
+} from '@nessie/team-admin'
 
 /*
  * An agent's email to the people who switched its emails on
@@ -80,7 +80,8 @@ test('a copy shows its pictures from their public address, counts nothing and en
   const document = buildSubscriberEmailDocument({ blocks: BLOCKS, subject: 'Family holiday bargains' })
   const copy = renderSubscriberEmail({
     agentName: 'Atlas', assetOrigin: 'https://app.example.com', document, language: 'cs',
-    pictures: { sources: new Map([['00000000-0000-4000-8000-0000000000aa', 'https://api.example.com/api/email-media/images/x']]) },
+    pictureUrl: (id) => (id === '00000000-0000-4000-8000-0000000000aa'
+      ? 'https://api.example.com/api/email-media/images/x' : null),
     previewText: 'Alicante first', stopUrl: 'https://family.example.com/app/family/helpers',
     subject: 'Family holiday bargains',
   })
@@ -93,7 +94,7 @@ test('a copy shows its pictures from their public address, counts nothing and en
 })
 
 const queued = { approvalId: null, bccAddresses: [], ccAddresses: [], mailboxId: 'mailbox',
-  sentByRunId: 'run', toAddresses: ['katerina@example.com'] }
+  sentByRunId: 'run', toAddresses: ['parent@example.com'] }
 const binding = { agentId: AGENT, approvalId: null, sendId: '00000000-0000-4000-8000-00000000b001',
   subscriptionId: '00000000-0000-4000-8000-00000000b002', userId: OTHER_PARENT, version: 1 as const }
 const deliveryDb = (subscription: object | null) => ({
