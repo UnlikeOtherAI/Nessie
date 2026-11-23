@@ -45,7 +45,8 @@ dbTest('paired tools start a draft again, edit it a block at a time, and keep th
 
   // Every picture of the folder the person may read, newest first, as the picker lists them.
   const later = await file('a-later.png', 'image/png', PNG)
-  await f.prisma.knowledgePage.update({ where: { id: later.pageId }, data: { createdAt: new Date(Date.now() + 60_000) } })
+  await f.prisma.knowledgePage.update({ where: { id: later.pageId },
+    data: { createdAt: new Date(Date.now() + 60_000) } })
   assert.deepEqual((await call('pictures_list')).pictures,
     [{ id: later.pageId, name: 'a-later.png' }, { id: picture.pageId, name: 'cup.png' }])
 

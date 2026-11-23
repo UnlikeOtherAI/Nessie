@@ -174,7 +174,8 @@ runDatabaseTest('duplicate and resend make drafts; the list reads in the home\'s
     ['comms.newsletter.campaign_created'])
 
   // The home's order: by when it went, is due or was last changed — not when it was made.
-  await prisma.newsletterCampaign.update({ where: { id: resendId }, data: { updatedAt: new Date(Date.now() + 3_600_000) } })
+  await prisma.newsletterCampaign.update({ where: { id: resendId },
+    data: { updatedAt: new Date(Date.now() + 3_600_000) } })
   const listed = await call(context, 'newsletter_campaign_list', { limit: 2 })
   const ids = [...listed.matchAll(/\(campaignId=([0-9a-f-]{36})\)/g)].map((match) => match[1])
   assert.deepEqual(ids, [resendId, copy], listed)
