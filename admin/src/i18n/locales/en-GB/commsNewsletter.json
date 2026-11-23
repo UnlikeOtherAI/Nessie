@@ -292,6 +292,7 @@
     "deliveredValue_other": "{{count, number}} of {{total, number}}",
     "firstDay": "The first 24 hours",
     "firstDayHelp": "When people opened it, counted from the moment it went out.",
+    "afterSending": "After sending",
     "hourTick": "+{{count, number}} h",
     "hourTick_one": "+{{count, number}} h",
     "hourTick_other": "+{{count, number}} h",

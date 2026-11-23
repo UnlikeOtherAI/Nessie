@@ -309,6 +309,7 @@
     "deliveredValue_other": "{{count, number}} z {{total, number}}",
     "firstDay": "Prvních 24 hodin",
     "firstDayHelp": "Kdy lidé e-mail otevírali, počítáno od chvíle odeslání.",
+    "afterSending": "Od odeslání",
     "hourTick": "+{{count, number}} h",
     "hourTick_one": "+{{count, number}} h",
     "hourTick_few": "+{{count, number}} h",

@@ -62,8 +62,8 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     assert.ok(value.observation, JSON.stringify(value))
     return value
   }
-  const screenshot = (name) => page.screenshot({ path: resolve(directory, `newsletter-designs-${name}-${width}.png`),
-    animations: 'disabled' })
+  const screenshot = (name, options = {}) => page.screenshot({
+    path: resolve(directory, `newsletter-designs-${name}-${width}.png`), animations: 'disabled', ...options })
   const waitForWrite = (expected) => page.waitForFunction((expected) => window.__newsletterDesignsFixture.writes()
     .some((write) => JSON.stringify(write) === expected), JSON.stringify(expected))
   try {
@@ -173,6 +173,43 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     assert.equal((await capabilities()).some((name) => name === 'newsletter_brand_trade'), false)
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({ state: 'detached' })
+
+    // Card choices — a label drawn around a visually hidden radio — pressed through the generic page tools as an
+    // agent presses them: New campaign's starting points, and a signup form's look.
+    await fixture('show', 'choices')
+    await page.getByRole('radio', { name: 'Classic' }).waitFor({ state: 'attached' })
+    await page.waitForTimeout(300)
+    await screenshot('choices-unpressed', { fullPage: true })
+    const press = (name) => page.evaluate(async (name) => {
+      const fixture = window.__newsletterDesignsFixture
+      const seen = await fixture.act('page_inspect', {})
+      const control = seen.value?.controls?.find((entry) => entry.name.includes(name))
+      if (!control) return { status: 'missing', names: seen.value?.controls?.map((entry) => entry.name) }
+      return { ...await fixture.act('page_click', { ref: control.ref }), role: control.role }
+    }, name)
+    const chooseFrom = (name, value) => page.evaluate(async ({ name, value }) => {
+      const fixture = window.__newsletterDesignsFixture
+      const seen = await fixture.act('page_inspect', {})
+      const control = seen.value?.controls?.find((entry) => entry.name === name)
+      if (!control) return { status: 'missing', names: seen.value?.controls?.map((entry) => entry.name) }
+      return fixture.act('page_select', { ref: control.ref, value })
+    }, { name, value })
+    let pressed = await press('1:2 columns')
+    assert.equal(pressed.status, 'dispatched', JSON.stringify(pressed))
+    assert.equal(pressed.role, 'radio', JSON.stringify(pressed))
+    await page.waitForFunction(() => window.__newsletterDesignsFixture.choices().chosen === 'layout:oneTwo')
+    await page.waitForTimeout(300)
+    await screenshot('choices', { fullPage: true })
+    pressed = await press('Horizontal')
+    assert.equal(pressed.status, 'dispatched', JSON.stringify(pressed))
+    await page.waitForFunction(() => window.__newsletterDesignsFixture.choices().look === 'horizontal')
+    // The campaign already in the picker is chosen by picking it, as a person picking it again does.
+    assert.equal((await press('Past')).status, 'dispatched')
+    await page.getByRole('combobox', { name: 'Which campaign' }).waitFor()
+    const first = (await fixture('choices')).pastId
+    const picked = await chooseFrom('Which campaign', first)
+    assert.equal(picked.status, 'dispatched', JSON.stringify(picked))
+    await page.waitForFunction(() => window.__newsletterDesignsFixture.choices().chosen === 'past')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.deepEqual(errors, [])
   } catch (error) {

@@ -10,6 +10,7 @@ import {
 
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
+import { CardRadio } from '../../../shared/ChoiceGroup'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { DeleteTemplateDialog } from './CampaignDialogs'
@@ -26,7 +27,7 @@ export const layoutKey = (id: string) => `layout:${id}`
 export const designKey = (id: string) => `design:${id}`
 export const templateKey = (id: string) => `template:${id}`
 
-/** One starting point, drawn small: a label over a hidden radio, so the card is what a person presses. */
+/** One starting point, drawn small: a label around a radio laid over it, so the card is what a person presses. */
 const StartCard = ({ action, name, onSelect, picture, selected, value }: {
   /** A control that belongs to the card but is not the choice: a saved template's Delete. */
   action?: ReactNode
@@ -39,12 +40,12 @@ const StartCard = ({ action, name, onSelect, picture, selected, value }: {
   <div className="relative">
     <label
       className={[
-        'grid cursor-pointer justify-items-center gap-2 rounded-md border p-2 transition-colors',
+        'relative isolate grid cursor-pointer justify-items-center gap-2 rounded-md border p-2 transition-colors',
         selected ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft)]'
           : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
       ].join(' ')}
     >
-      <input checked={selected} className="sr-only" name="start" onChange={onSelect} type="radio" value={value} />
+      <CardRadio checked={selected} name="start" onChange={onSelect} value={value} />
       {picture}
       <span className={`max-w-full truncate text-sm text-[color:var(--tx)] ${action ? 'px-8' : ''}`}>{name}</span>
     </label>
