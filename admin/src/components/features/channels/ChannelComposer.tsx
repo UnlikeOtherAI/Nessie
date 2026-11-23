@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
+import { Suspense, useEffect, useState, useRef, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { faBullseye, faPaperclip } from '@fortawesome/free-solid-svg-icons'
@@ -12,10 +12,10 @@ import {
 import type { ChannelPendingAgentInvite } from '../../../facades/messages/hooks'
 import type { ResearchComposerButton } from '../deep-water/useResearchComposerButton'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { toolbarButtonClass } from './channel-presentation'
 import { ComposerAttachments } from './ComposerAttachments'
 import { ComposerEmojiButton } from './ComposerEmojiButton'
-import { SecretCaptureDialog } from './SecretCaptureDialog'
 import type { SecretCapture } from './useSecretCapture'
 import type { MentionInviteController } from './useMentionInviteGate'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
@@ -24,8 +24,18 @@ import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { useComposerPolicy } from './composer-policy'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
-const MentionInviteDialog = lazy(() => import('./MentionInviteDialog')
-  .then(module => ({ default: module.MentionInviteDialog })))
+// Neither has a press of its own: a send opens the credential form when the
+// text carries one, and the audience question when a mention reaches somebody
+// outside the room. Their code starts loading when the composer is first
+// entered, so the send that is held for an answer never also waits for a file.
+const SecretCaptureDialog = lazyDoorway(() => import('./SecretCaptureDialog')
+  .then(module => module.SecretCaptureDialog))
+const MentionInviteDialog = lazyDoorway(() => import('./MentionInviteDialog')
+  .then(module => module.MentionInviteDialog))
+const preloadSendDialogs = () => {
+  SecretCaptureDialog.preload()
+  MentionInviteDialog.preload()
+}
 
 interface ChannelComposerProps {
   /** The editor and Send only — the thought-process dialog's way to steer a run. */
@@ -152,6 +162,8 @@ export const ChannelComposer = ({
     // (`--nessie-native-home-clearance`); it is unset everywhere else.
     <div
       className={bare ? 'flex-shrink-0' : 'flex-shrink-0 px-5'}
+      onFocus={preloadSendDialogs}
+      onPointerEnter={preloadSendDialogs}
       style={bare ? undefined : {
         paddingBottom:
           'calc(max(14px, var(--nessie-native-home-clearance, 0px)) + var(--nessie-native-dock-clearance, 0px))',
@@ -387,11 +399,13 @@ export const ChannelComposer = ({
         </div>
       </ComposerShell>
       {secretCapture ? (
-        <SecretCaptureDialog
-          capture={secretCapture}
-          onClose={onDismissSecretCapture}
-          onSaved={onConfirmSecretCapture}
-        />
+        <Suspense fallback={null}>
+          <SecretCaptureDialog
+            capture={secretCapture}
+            onClose={onDismissSecretCapture}
+            onSaved={onConfirmSecretCapture}
+          />
+        </Suspense>
       ) : null}
       {mentionInvite.prompt ? (
         <Suspense fallback={null}><MentionInviteDialog controller={mentionInvite} /></Suspense>
