@@ -14,6 +14,10 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
   })
   const page = await context.newPage()
   const errors = []
+  const navigations = []
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame() && navigations.length < 20) navigations.push(frame.url().slice(0, 300))
+  })
   page.on('pageerror', (error) => { if (errors.length < 20) errors.push(error.message.slice(0, 500)) })
   page.on('console', (message) => {
     if (message.type() === 'error' && errors.length < 20) errors.push(message.text().slice(0, 500))
@@ -161,7 +165,7 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     assert.deepEqual(errors, [])
   } catch (error) {
     await screenshot('failure').catch(() => undefined)
-    const diagnostics = { width, failure: error.message.slice(0, 1500), errors }
+    const diagnostics = { width, failure: error.message.slice(0, 1500), errors, navigations, url: page.url() }
     await writeFile(resolve(directory, `newsletter-designs-diagnostics-${width}.json`),
       JSON.stringify(diagnostics, null, 2)).catch(() => undefined)
     console.error(`Newsletter designs fixture failed: ${JSON.stringify(diagnostics)}`)
