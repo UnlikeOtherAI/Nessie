@@ -214,7 +214,7 @@ the first render, so the entry carries only what every screen needs:
   | --- | --- |
   | `entry` | The script `index.html` loads. |
   | `initial` | The entry and every chunk `index.html` preloads beside it. |
-  | `landing` | Everything a conversation needs to appear: `initial`, and the chunk that holds `src/pages/ChannelsPage.tsx` with that chunk's static imports, read from Vite's manifest. While that screen is part of the entry, `landing` equals `initial`. It has no budget yet. |
+  | `landing` | Everything a conversation needs to appear: `initial`, and the chunk that holds `src/pages/ChannelsPage.tsx` with that chunk's static imports, read from Vite's manifest. |
 
   The starting language's catalog and every page loaded on demand are not
   counted. The check writes its measurement to

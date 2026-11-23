@@ -60,11 +60,15 @@ export const BUDGETS = {
   // (email media, document links, signature design) join what every screen loads. The insert dialogs and the
   // shared-document page are lazy. The hosted image measured entry 4,260,486 raw / 1,297,139 gzip and initial
   // 4,935,129 raw / 1,504,349 gzip, 0.1 per cent over, so every budget moves by about 1.2 per cent.
-  entry: { raw: 4_310_000, gzip: 1_312_000 },
-  initial: { raw: 4_995_000, gzip: 1_522_000 },
-  // Measured and reported. It has no budget until the conversation screen is a chunk of its own and its
-  // size is known; a size without a budget never fails.
-  landing: null,
+  // 2026-11-23: the shell stopped importing feature code (docs/standards/admin/first-load.md): the
+  // conversation screen became a chunk of its own, dialogs, panels and cards load when they open, and the
+  // schema packages ride with the code that uses them. A build of that tree measured entry 1,509,390 raw /
+  // 462,836 gzip, initial 1,986,283 raw / 610,431 gzip and landing 3,111,871 raw / 1,005,950 gzip (130 files),
+  // against 4,325,445 / 1,317,672 and 5,000,432 / 1,525,009 the day before, when landing was the same as
+  // initial. Each budget is set about ten per cent above its measurement.
+  entry: { raw: 1_660_000, gzip: 510_000 },
+  initial: { raw: 2_185_000, gzip: 672_000 },
+  landing: { raw: 3_425_000, gzip: 1_107_000 },
 }
 
 /**

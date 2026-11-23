@@ -150,7 +150,9 @@ test('a size without a budget never fails, and a reporting build fails on nothin
 
 test('the stated tolerance and budgets are what the decision uses by default', () => {
   assert.deepEqual(BASELINE_TOLERANCE, { raw: 1024, gzip: 512 })
-  assert.equal(BUDGETS.landing, null)
+  for (const kind of ['raw', 'gzip']) {
+    assert.ok(BUDGETS.entry[kind] < BUDGETS.initial[kind] && BUDGETS.initial[kind] < BUDGETS.landing[kind], kind)
+  }
   const entry = size(BUDGETS.entry.raw + 2000, 1000)
   const at = (added) => main(size(entry.raw - added, 1000), size(entry.raw - added, 1000))
   assert.deepEqual(judgeSizes({ sizes: sizes(entry), baseline: at(1024), enforce: true }).failures, [])
@@ -217,6 +219,8 @@ test('a baseline is a measurement another build wrote, or a stated reason', asyn
 
 test('the command fails a local build over its budget, reports under CI, and decides against main when told to', async () => {
   const over = BUDGETS.entry.raw + 15_445
+  // The words are checked against whatever the budget is today.
+  const written = (bytes) => bytes.toLocaleString('en-US')
   const { root, dist } = await writeDist({ files: { 'index-a.js': over, 'vendor-b.js': 300 } })
   // Main's files, compressed as this fixture's are: a third of their raw size.
   const baselineAt = async (entryRaw) => {
@@ -228,7 +232,8 @@ test('the command fails a local build over its budget, reports under CI, and dec
   try {
     const local = check(dist)
     assert.equal(local.status, 1)
-    assert.match(local.stderr, /Admin bundle check failed:\n {2}entry raw 4,325,445 bytes is 15,445 over its budget of 4,310,000\. There is no measurement of main/)
+    assert.ok(local.stderr.includes(`Admin bundle check failed:\n  entry raw ${written(over)} bytes is 15,445 over its budget of `
+      + `${written(BUDGETS.entry.raw)}. There is no measurement of main`), local.stderr)
     const record = JSON.parse(await readFile(join(recordDirectory(dist), 'bundle-size.json'), 'utf8'))
     assert.equal(record.sizes.entry.raw, over)
     assert.equal(record.over.length, 2, 'entry gzip is over too')
@@ -247,11 +252,13 @@ test('the command fails a local build over its budget, reports under CI, and dec
 
     const same = check(dist, ['--enforce', '--baseline', await baselineAt(over)], { CI: 'true' })
     assert.equal(same.status, 0, same.stderr)
-    assert.match(same.stdout, /main is over: this build is no larger than main's 4,325,445 at a1b2c3d4e5\./)
+    assert.ok(same.stdout.includes(`main is over: this build is no larger than main's ${written(over)} at a1b2c3d4e5.`), same.stdout)
 
     const heavier = check(dist, ['--enforce', '--baseline', await baselineAt(over - 5000)], { CI: 'true' })
     assert.equal(heavier.status, 1)
-    assert.match(heavier.stderr, /and 5,000 bytes larger than main's 4,320,445 at a1b2c3d4e5: more than the 1,024 bytes allowed/)
+    assert.ok(heavier.stderr.includes(
+      `and 5,000 bytes larger than main's ${written(over - 5000)} at a1b2c3d4e5: more than the 1,024 bytes allowed`,
+    ), heavier.stderr)
 
     const missing = check(dist, ['--enforce', '--baseline', join(root, 'none.json')], { CI: 'true' })
     assert.equal(missing.status, 1)
