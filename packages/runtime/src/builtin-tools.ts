@@ -64,7 +64,8 @@ export { TABLE_TOOL_DEFINITIONS } from './builtin-table-tools.js'
 export { queryParameter as TABLE_QUERY_DOCUMENT_SCHEMA } from './builtin-table-tool-parameters.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
 import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
-import { WEB_FETCH_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
+import { TRAVEL_TOOL_DEFINITIONS } from './builtin-travel-tools.js'
+import { WEB_FETCH_TOOL_DEFINITION, WEB_PICTURE_SAVE_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
 
 export { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from './builtin-kb-tools.js'
 export { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
@@ -303,6 +304,8 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   AGENT_PEER_DELEGATE_TOOL_DEFINITION,
   WEB_SEARCH_TOOL_DEFINITION,
   WEB_FETCH_TOOL_DEFINITION,
+  WEB_PICTURE_SAVE_TOOL_DEFINITION,
+  ...TRAVEL_TOOL_DEFINITIONS,
   HTTP_FETCH_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
   FILE_WRITE_TOOL_DEFINITION,

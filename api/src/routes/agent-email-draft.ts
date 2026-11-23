@@ -9,6 +9,7 @@ import { hashJsonValue } from '@nessie/runtime'
 import { signOutgoingMail } from '@nessie/team-admin'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { registerAgentEmailSubscriberPreviewRoutes } from './agent-email-subscriber-preview.js'
 
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
@@ -94,6 +95,8 @@ const sendDraftPreview = (
 
 export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
+  // The email an agent sends its subscribers, shown to the person who must approve it.
+  registerAgentEmailSubscriberPreviewRoutes(app, deps)
 
   app.get('/api/agent-email/approvals/:approvalId/draft', async (request, reply) => {
     privateNoStore(reply)

@@ -68,7 +68,7 @@ try {
     const { context, page } = await open(1280)
     await page.goto(origin, { waitUntil: 'networkidle' })
     await assert.doesNotReject(page.getByRole('heading', { level: 1, name: /group chat, with helpers in it/ }).waitFor())
-    assert.equal(await page.locator('.f-helper-card').count(), 9, 'nine helpers are introduced')
+    assert.equal(await page.locator('.f-helper-card').count(), 10, 'ten helpers are introduced')
     assert.ok(await fits(page), 'the page does not scroll sideways at 1280')
     await shot(page, 'home-desktop-top')
     await shot(page, 'home-desktop-full', { fullPage: true })

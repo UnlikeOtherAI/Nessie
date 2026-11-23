@@ -13,13 +13,15 @@ import {
 import { useSignatureOverview } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { MailboxSignatureSection } from '../email-signatures/MailboxSignatureSection'
+import { AgentEmailSubscriptionRow } from './AgentEmailSubscriptionRow'
 import { MailboxSenderList } from './MailboxSenderList'
 
 /**
  * The same email doorway for team, private, built-in and personal agents.
  * Every agent has an address; the people who manage it decide whether mail
  * reaches it, who may send it, what it does with what arrives and whether it
- * may write emails for a person to send.
+ * may write emails for a person to send. Everyone who can open the agent also
+ * has their own switch for the emails it sends the people who ask for them.
  */
 export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation('agents')
@@ -58,6 +60,8 @@ export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
   return (
     <QueryState errorLabel={t('email.loadFailed')} loadingLabel={t('email.loading')} query={config}>
       {() => !config.data?.available ? <Notice tone="info">{t('email.unavailable')}</Notice> : (
+        <div className="grid min-w-0 gap-4">
+        <AgentEmailSubscriptionRow agentId={agentId} />
         <QueryState errorLabel={t('email.loadFailed')} loadingLabel={t('email.loading')} query={mailboxQuery}>
           {() => !mailbox ? <p className="text-sm text-[color:var(--tx3)]">{t('email.noAccess')}</p> : (
             <div className="grid min-w-0 gap-4" data-testid="agent-email-controls">
@@ -113,6 +117,7 @@ export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
             </div>
           )}
         </QueryState>
+        </div>
       )}
     </QueryState>
   )

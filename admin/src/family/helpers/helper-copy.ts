@@ -32,6 +32,7 @@ export const helperCopy = (key: FamilyRecruitKey, t: TFunction<'family-helpers'>
     case 'basil': return { about: t('helper.basil.about'), job: t('helper.basil.job') }
     case 'tick': return { about: t('helper.tick.about'), job: t('helper.tick.job') }
     case 'clip': return { about: t('helper.clip.about'), job: t('helper.clip.job') }
+    case 'atlas': return { about: t('helper.atlas.about'), job: t('helper.atlas.job') }
   }
 }
 

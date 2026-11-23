@@ -13,6 +13,7 @@ import { newsletterFooterWordsFor, newsletterSocialName } from './newsletter-ema
 /** What the footer says and links to; an outreach email's plain-text footer is made from the same. */
 export type NewsletterFooterContext = Pick<NewsletterRenderContext,
   'language' | 'postalAddress' | 'teamName' | 'unsubscribeAllUrl' | 'unsubscribeUrl'>
+  & Pick<Partial<NewsletterRenderContext>, 'subscriberFooter'>
 
 const textOfBlock = (entry: NewsletterBlock, context: NewsletterRenderContext): string[] => {
   const tracked = (url: string) => (isWebLink(url) ? context.trackLink(url.trim()) : url.trim())
@@ -43,6 +44,11 @@ const textOfBlock = (entry: NewsletterBlock, context: NewsletterRenderContext): 
 
 /** The footer as plain text, one paragraph a line: why the reader gets it, how to leave, the team's address. */
 export const newsletterFooterLines = (context: NewsletterFooterContext): string[] => {
+  const subscriber = context.subscriberFooter
+  if (subscriber) {
+    return [subscriber.because, `${subscriber.stop}: ${subscriber.stopUrl}`, context.postalAddress.trim()]
+      .filter((line) => line.length > 0)
+  }
   const words = newsletterFooterWordsFor(context.language, context.teamName)
   return [
     words.because,

@@ -346,6 +346,12 @@ const renderFooter = (draw: Draw): string => {
     `<a href="${url ? esc(url) : '#'}" style="color:${color};text-decoration:underline;">${esc(label)}</a>`
   const address = context.postalAddress.trim()
     ? `<div>${context.postalAddress.trim().split(/\r?\n/).map((line) => esc(line)).join('<br>')}</div>` : ''
+  const subscriber = context.subscriberFooter
+  if (subscriber) {
+    return `<tr><td align="center" style="padding:${M.pagePadding}px 16px 0 16px;font-family:${esc(draw.stack)};`
+      + `font-size:${M.footer.fontSize}px;line-height:${M.footer.lineHeight};color:${color};">`
+      + `<div>${esc(subscriber.because)}</div><div>${link(subscriber.stopUrl, subscriber.stop)}</div>${address}</td></tr>`
+  }
   return `<tr><td align="center" style="padding:${M.pagePadding}px 16px 0 16px;font-family:${esc(draw.stack)};`
     + `font-size:${M.footer.fontSize}px;line-height:${M.footer.lineHeight};color:${color};">`
     + `<div>${esc(words.because)}</div>`

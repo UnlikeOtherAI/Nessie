@@ -49,6 +49,12 @@ export type NewsletterRenderContext = {
   /** Null in a preview and a test, where the links lead nowhere. */
   unsubscribeAllUrl: string | null
   unsubscribeUrl: string | null
+  /**
+   * An agent's email to the people who switched its emails on: the footer
+   * says so in these words and links only to where the reader switches them
+   * off, in place of a mailing list's two unsubscribe links.
+   */
+  subscriberFooter?: { because: string; stop: string; stopUrl: string }
 }
 
 export type NewsletterDraw = {
