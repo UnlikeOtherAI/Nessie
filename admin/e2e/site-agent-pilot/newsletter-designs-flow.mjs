@@ -178,6 +178,8 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     // agent presses them: New campaign's starting points, and a signup form's look.
     await fixture('show', 'choices')
     await page.getByRole('radio', { name: 'Classic' }).waitFor({ state: 'attached' })
+    await page.waitForTimeout(300)
+    await screenshot('choices-unpressed')
     const press = (name) => page.evaluate(async (name) => {
       const fixture = window.__newsletterDesignsFixture
       const seen = await fixture.act('page_inspect', {})
