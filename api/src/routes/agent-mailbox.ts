@@ -31,10 +31,12 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!actor) return reply
     const { agentId } = request.params as { agentId: string }
     const state = readiness()
-    if (!state.ready) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     try {
-      const read = await ensureReadableMailboxForAgent(prisma, { ...viewer(actor, agentId),
+      // A server without email configured allocates nothing, but a mailbox it already has stays readable.
+      const read = state.ready ? await ensureReadableMailboxForAgent(prisma, { ...viewer(actor, agentId),
         baseDomain: state.config.domain }, authorityDeps(actor))
+        : await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
+          .then((mailbox) => mailbox && { mailbox, allocated: false })
       if (!read) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       if (read.allocated) await emitAuditEvent(prisma, { action: 'email.mailbox.created', actorContext: actor,
         metadata: { address: read.mailbox.address, agentId }, outcome: 'success', resourceId: read.mailbox.id,
