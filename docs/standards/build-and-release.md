@@ -130,8 +130,12 @@ the first render, so the entry carries only what every screen needs:
   use them and the entry keeps only `team-data/pointers` (the realtime hint
   and the card's pointer).
   A message loads the provider permission card (with its product marks and
-  both permission catalogs) only when it carries a card, and Connect a mailbox
+  both permission catalogs) and the email account card (with the mailbox
+  connection form) only when it carries one, and Connect a mailbox
   loads Google's sign-in and permission picker only when Gmail is chosen.
+  The Clients menu loads Add a channel, with every connect form behind it,
+  on the first press of the Inbox's +, and keeps it mounted after that so
+  closing still animates.
   Server-only `@nessie/schemas` modules, such as the owned catalogue wire and
   remote addresses, and the labelled Google and Microsoft capability catalogs
   (`@nessie/schemas/google-capabilities`, `@nessie/schemas/microsoft-capabilities`)

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "The admin's first load no longer carries the add-a-channel and email account forms",
+  "changes": [
+    "The Clients menu now loads the Add a channel dialog, with its WhatsApp, SMS, website chat and mailbox forms, the first time its + is pressed. Before, every screen downloaded it at startup.",
+    "A conversation now loads the email account card, with the mailbox connection form it opens, only for a message that carries one.",
+    "The admin's startup script is about 55 kB smaller (14.5 kB compressed). Nothing changes in how either dialog or the card looks or behaves."
+  ]
+}

@@ -13,7 +13,6 @@ import { AgentHandoffDoorway } from './AgentHandoffDoorway'
 import { AllowedByRuleCard } from './AllowedByRuleCard'
 import { CommsConnectCard } from './CommsConnectCard'
 import { ConversationCard } from './ConversationCard'
-import { EmailAccountConnectCard } from './EmailAccountConnectCard'
 import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MessageRefChip } from './MessageRefChip'
 import { MessageUiCards } from './MessageUiCards'
@@ -40,6 +39,9 @@ const TableCard = lazy(() => import('../tables/card/TableCard')
 // Nor the provider permission card, with its product marks and both permission catalogs.
 const ScopeRequestCard = lazy(() => import('./ScopeRequestCard')
   .then(module => ({ default: module.ScopeRequestCard })))
+// Nor the email account card, with the whole mailbox connection form it opens.
+const EmailAccountConnectCard = lazy(() => import('./EmailAccountConnectCard')
+  .then(module => ({ default: module.EmailAccountConnectCard })))
 
 
 interface ChatSurfaceProps {
@@ -109,7 +111,8 @@ export function ChatMessageSurface({
         rootMessageId={message.rootMessageId ?? undefined} projectedReceipt={projectedReceipt} readOnly={readOnly} />
       case 'RecordList': return hasRecords && <ReferenceListPresentation messageId={id} metadata={metadata} />
       case 'ConnectComms': return !projectedReceipt && <CommsConnectCard metadata={metadata} />
-      case 'ConnectEmail': return !projectedReceipt && <EmailAccountConnectCard metadata={metadata} />
+      case 'ConnectEmail': return !projectedReceipt
+        && <Suspense fallback={null}><EmailAccountConnectCard metadata={metadata} /></Suspense>
       case 'Mail': return mailPreview && <MailSurfaceDoorwayChip projectedReceipt={projectedReceipt} messageId={id} metadata={metadata} />
       case 'Permissions': return !projectedReceipt && <Suspense fallback={null}><ScopeRequestCard metadata={metadata} /></Suspense>
       case 'RuleReceipt': return <AllowedByRuleCard metadata={metadata} />

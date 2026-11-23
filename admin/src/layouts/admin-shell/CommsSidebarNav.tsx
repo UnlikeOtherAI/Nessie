@@ -1,11 +1,10 @@
 import { useSectionFeatures } from '../../providers/useSectionFeatures'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
 import { DeleteListDialog, NewListDialog } from '../../components/features/comms/contacts/ContactListDialogs'
-import { AddChannelDialog } from '../../components/features/comms/AddChannelDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactLists } from '../../facades/comms-contact-lists/hooks'
@@ -30,6 +29,10 @@ import { commsContactsPath } from './comms-menu'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { withNativeFinanceDoorway } from '../../components/features/finance/native-menu'
 
+// The channel catalogue and every connect form behind it load on the first press of the Inbox's +.
+const AddChannelDialog = lazy(() => import('../../components/features/comms/AddChannelDialog')
+  .then((module) => ({ default: module.AddChannelDialog })))
+
 /**
  * The Clients menu: what the section knows, handed to the one sidebar menu as
  * a model. On a phone this menu is the Clients tab's page, and its scroller
@@ -48,6 +51,8 @@ export const CommsSidebarNav = () => {
   // Which list dialog is open: a new list, or one of the team's being deleted. A list is renamed on its page.
   const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' } | null>(null)
   const [addingChannel, setAddingChannel] = useState(false)
+  // Stays mounted once loaded, so closing still plays the dialog's exit.
+  const [channelDialogLoaded, setChannelDialogLoaded] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
   const { t: finance } = useTranslation('finance')
@@ -150,7 +155,7 @@ export const CommsSidebarNav = () => {
           mailboxOrder: mailboxOrder.order,
           onReorderMailboxes: mailboxOrder.reorder,
           onMailboxSettings: openMailboxSettings,
-          onAddChannel: () => setAddingChannel(true),
+          onAddChannel: () => { setChannelDialogLoaded(true); setAddingChannel(true) },
           lists: lists.data,
           onCreateContact: addContacts,
           onCreateList: () => setListDialog({ kind: 'new' }),
@@ -183,8 +188,12 @@ export const CommsSidebarNav = () => {
           // The list on screen is gone: its page would say so, so go to everyone instead.
           onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
       ) : null}
-      <AddChannelDialog availableMailboxes={channelOptions.data?.availableMailboxes ?? []}
-        onClose={() => setAddingChannel(false)} open={addingChannel} />
+      {channelDialogLoaded ? (
+        <Suspense fallback={null}>
+          <AddChannelDialog availableMailboxes={channelOptions.data?.availableMailboxes ?? []}
+            onClose={() => setAddingChannel(false)} open={addingChannel} />
+        </Suspense>
+      ) : null}
     </>
   )
 }
