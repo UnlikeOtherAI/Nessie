@@ -42,5 +42,32 @@
   "figure": {
     "alt": "Programska sesija u Nessieinu odjeljku Dev: Claude Code na Macu za izradu traži dopuštenje za pokretanje testova projekta, a prikazani su gumbi za odobravanje ili odbijanje.",
     "caption": "Claude Code pita prije pokretanja naredbe. Vlasnik odgovara u odjeljku Dev."
+  },
+  "flow": {
+    "label": "Od plana do pregledanog koda",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vi opisujete posao."
+      },
+      {
+        "title": "Zadaci",
+        "text": "CTO ih upisuje na ploču."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ili Codex radi na vašem računalu."
+      },
+      {
+        "title": "Odobrenje",
+        "text": "Na njegova pitanja odgovarate iz Deva."
+      },
+      {
+        "title": "Pregled",
+        "text": "Provjeravate rezultat."
+      }
+    ]
   }
 }

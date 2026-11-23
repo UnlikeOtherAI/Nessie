@@ -52,5 +52,23 @@
     "text": "Preglednik je sporiji od konektora i web-stranica se može promijeniti. Kada sistem nudi pravu integraciju — Google Workspace, Xero, HubSpot ili bilo koja aplikacija u App Storeu — agenti koriste nju, a preglednik ostavljaju za ostalo. Unutar vašeg softvera, <employees>digitalni zaposlenik</employees> radi na stranici uz osobu koja je koristi.",
     "see": "Pogledajte kako radi u <restaurant>restoranu</restaurant>, <escapeRoom>sobi za bijeg</escapeRoom>, <architects>arhitektonskom studiju</architects> ili <shop>prodavnici</shop>.",
     "cta": "Zatražite pozivnicu"
+  },
+  "reach": {
+    "label": "Do kojih stranica doseže koji preglednik",
+    "cloud": {
+      "title": "Preglednik tima u oblaku",
+      "text": "Dijele ga agenti tima, svaki sa svojim karticama."
+    },
+    "computer": {
+      "title": "Preglednik na vašem računaru",
+      "text": "Preko aplikacije Nessie instalirane na njemu."
+    },
+    "sites": {
+      "public": "Javne web-stranice",
+      "network": "Sistemi u vašoj mreži",
+      "address": "Stranice koje vjeruju samo adresi vaše kancelarije"
+    },
+    "yes": "Doseže",
+    "no": "Ne doseže"
   }
 }

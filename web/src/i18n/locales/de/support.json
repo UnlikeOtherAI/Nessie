@@ -48,5 +48,16 @@
     ],
     "see": "Sehen Sie ihn bei der Arbeit in einem <restaurant>Restaurant</restaurant>, einem <shop>Geschäft</shop> oder einem <hotel>Hotel</hotel>, oder lesen Sie über das <crm>CRM und die Kundenkanäle</crm>, auf denen der Support aufbaut.",
     "cta": "Einladung anfordern"
+  },
+  "flow": {
+    "label": "Wie die Frage einer Kundin oder eines Kunden beantwortet wird",
+    "channels": "Wo Kunden schreiben",
+    "inbox": "Ein Posteingang",
+    "inboxText": "Jede Unterhaltung landet in Clients.",
+    "agent": "Der Agent",
+    "agentText": "Durchsucht die Ordner, die Sie gewählt haben.",
+    "answer": "Antwortet aus Ihren Dokumenten",
+    "handover": "Oder übergibt an eine Person",
+    "handoverText": "Wenn die Dokumente keine Antwort haben."
   }
 }

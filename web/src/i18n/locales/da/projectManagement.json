@@ -54,5 +54,17 @@
       "alt": "Listevisningen: hver opgave på sin egen linje. Opgaverne under epicsene Allergimærker og Menufotografering er rykket ind, hver med sin kolonne, ansvarlige og deadline.",
       "caption": "Epics samler større opgaver."
     }
+  },
+  "holders": {
+    "title": "Hvem har ticketsene på én tavle",
+    "people": "Personer",
+    "agents": "Agenter",
+    "columns": [
+      "At gøre",
+      "I gang",
+      "Review",
+      "Færdig"
+    ],
+    "note": "En eksempeltavle, ikke en måling. En agents ticket venter i Review, til en person har tjekket den."
   }
 }

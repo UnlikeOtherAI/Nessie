@@ -55,5 +55,30 @@
     "title": "Kezdje egy feladattal",
     "text": "Válasszon egy hetente ismétlődő feladatot, és bízza egy ügynökre. Az <agents>ügynökökről</agents>, az <conversations>ügynökkel végzett munkáról</conversations> és az <automations>indítókról és automatizálásokról</automations> szóló útmutatók minden lépést bemutatnak.",
     "cta": "Meghívó kérése"
+  },
+  "reach": {
+    "label": "Mit érhet el egy ügynök",
+    "default": {
+      "title": "Alapból",
+      "text": "A Nessie saját eszközei, például webes keresés, dokumentumok és jegyek."
+    },
+    "switches": "Az egyes kapcsolók bekapcsolása után",
+    "apps": {
+      "title": "Alkalmazások",
+      "text": "A csapata által csatlakoztatott alkalmazások."
+    },
+    "browser": {
+      "title": "Felhőböngésző",
+      "text": "Weboldalak a csapat böngészőjében, amelyekbe egy ember jelentkezett be."
+    },
+    "computers": {
+      "title": "Számítógépek",
+      "text": "A számítógépek, amelyeken dolgozhat."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Saját e-mail-cím."
+    },
+    "note": "Minden kapcsoló a megnyomásakor mentődik. A felhőböngészőt szervezeti tulajdonos vagy adminisztrátor kapcsolja be."
   }
 }

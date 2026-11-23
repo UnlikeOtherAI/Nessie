@@ -54,5 +54,17 @@
       "alt": "De weergave Lijst: elk ticket op één regel, de tickets van de epics Allergenenlabels en Menufotografie ingesprongen eronder, elk met zijn kolom, toegewezen persoon en deadline.",
       "caption": "Epics houden grotere stukken werk bij elkaar."
     }
+  },
+  "holders": {
+    "title": "Wie de tickets op één bord heeft",
+    "people": "Mensen",
+    "agents": "Agents",
+    "columns": [
+      "Te doen",
+      "Bezig",
+      "Controleren",
+      "Klaar"
+    ],
+    "note": "Een voorbeeldbord, geen meting. Het ticket van een agent wacht in Controleren tot een persoon het bekijkt."
   }
 }

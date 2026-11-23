@@ -54,5 +54,17 @@
       "alt": "La vista Elenco: ogni ticket occupa una riga; i ticket delle epic Etichette allergeni e Fotografia del menu sono rientrati sotto le rispettive epic e mostrano colonna, assegnatario e scadenza.",
       "caption": "Le epic raccolgono le attività più ampie."
     }
+  },
+  "holders": {
+    "title": "Chi ha i ticket su una bacheca",
+    "people": "Persone",
+    "agents": "Agenti",
+    "columns": [
+      "Da fare",
+      "In corso",
+      "Revisione",
+      "Completato"
+    ],
+    "note": "Una bacheca di esempio, non una misurazione. Il ticket di un agente resta in Revisione finché una persona non lo controlla."
   }
 }

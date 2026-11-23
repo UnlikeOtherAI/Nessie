@@ -66,5 +66,24 @@
   "close": {
     "see": "Nézze meg, hogyan működik ez egy <restaurant>étteremnél</restaurant>, egy <shop>üzletben</shop>, egy <hotel>szállodában</hotel> vagy egy <escapeRoom>szabadulószobában</escapeRoom>, vagy olvassa el, hogyan működik az <sales>értékesítési osztály</sales> ugyanezeken a csatornákon.",
     "cta": "Meghívó kérése"
+  },
+  "channels": {
+    "web": "Weboldal-chat",
+    "email": "E-mail",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Egy ügyfélrekord, amelybe minden csatorna ír",
+    "stage": "Ügyfél",
+    "history": "Minden beszélgetés egy helyen",
+    "items": {
+      "web": "Rákérdezett a szállítási időkre",
+      "email": "Megkapta az ajánlatot",
+      "instagram": "Válaszolt egy történetre",
+      "text": "Visszaigazolta a találkozót"
+    }
   }
 }

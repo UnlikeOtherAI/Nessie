@@ -54,5 +54,17 @@
       "alt": "Listevisningen: hver sak på én linje, sakene til epicene Allergenetiketter og Menyfotografering innrykket under dem, hver med sin kolonne, ansvarlig og frist.",
       "caption": "Epics holder større arbeid samlet."
     }
+  },
+  "holders": {
+    "title": "Hvem som har sakene på én tavle",
+    "people": "Folk",
+    "agents": "Agenter",
+    "columns": [
+      "Å gjøre",
+      "Pågår",
+      "Gjennomgang",
+      "Ferdig"
+    ],
+    "note": "En eksempeltavle, ikke en måling. En agents sak venter i Gjennomgang til en person sjekker den."
   }
 }

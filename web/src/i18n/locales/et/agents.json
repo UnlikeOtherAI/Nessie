@@ -55,5 +55,30 @@
     "title": "Alusta ühest ülesandest",
     "text": "Vali üks ülesanne, mida su tiim igal nädalal kordab, ja anna see agendile. <agents>Agentide juhend</agents>, <conversations>agendiga töötamine</conversations> ning <automations>käivitajad ja automatiseerimine</automations> näitavad kõiki samme.",
     "cta": "Taotle kutset"
+  },
+  "reach": {
+    "label": "Mida agent kätte saab",
+    "default": {
+      "title": "Vaikimisi",
+      "text": "Nessie enda tööriistad, nagu veebiotsing, dokumendid ja piletid."
+    },
+    "switches": "Pärast iga lülitit",
+    "apps": {
+      "title": "Rakendused",
+      "text": "Rakendused, mille sinu tiim on ühendanud."
+    },
+    "browser": {
+      "title": "Pilvebrauser",
+      "text": "Veebilehed tiimi brauseris, kuhu inimene on sisse logitud."
+    },
+    "computers": {
+      "title": "Arvutid",
+      "text": "Arvutid, millel ta tohib töötada."
+    },
+    "email": {
+      "title": "E-post",
+      "text": "Oma e-posti aadress."
+    },
+    "note": "Iga lüliti salvestub, kui vajutad. Pilvebrauseri lülitab sisse organisatsiooni omanik või administraator."
   }
 }

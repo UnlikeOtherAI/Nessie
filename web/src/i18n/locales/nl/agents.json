@@ -9,5 +9,30 @@
   "automations": { "title": "De agent gaat door als niemand aanwezig is", "text": "Geef een agent een planning of laat die starten wanneer er een e-mail binnenkomt, een ticket wordt verplaatst of een document wordt opgeslagen. Je kunt ook gewoon zeggen: „Controleer elke werkdag om negen uur de gedeelde inbox en vertel me wat mijn aandacht nodig heeft.” Is er niets nieuws, dan werkt de agent de eigen statusregel bij in plaats van het kanaal vol te zetten.", "link": "Lees meer over <guide>triggers en automatiseringen</guide>." },
   "approvalDemo": { "ask": "De vier excuses sturen naar de klanten met een te late levering van gisteren?", "chip": "Goedgekeurd door Jana · verstuurd" },
   "team": { "title": "Een team specialisten in plaats van één agent die alles doet", "text": "Een coördinerende agent kan delen van een taak doorgeven aan specialisten, bijvoorbeeld voor onderzoek, controle of schrijven. Elke specialist heeft een eigen model, instructies en toegangsrechten. De Agent Designer kan samen met jou het hele team ontwerpen en vóór het opslaan als diagram laten zien. Agents leren ook tijdens het werk. Je kunt bekijken wat ze onthouden, het corrigeren of laten vergeten.", "link": "Lees meer over <guide>teams met specialisten</guide> en <memories>wat de agent onthoudt</memories>." },
-  "start": { "title": "Begin met één taak", "text": "Kies een taak die je team elke week opnieuw doet en draag die over aan een agent. De <agents>agentgids</agents>, de gids over <conversations>samenwerken met een agent</conversations> en de uitleg over <automations>triggers en automatiseringen</automations> beschrijven alle stappen.", "cta": "Vraag een uitnodiging aan" }
+  "start": { "title": "Begin met één taak", "text": "Kies een taak die je team elke week opnieuw doet en draag die over aan een agent. De <agents>agentgids</agents>, de gids over <conversations>samenwerken met een agent</conversations> en de uitleg over <automations>triggers en automatiseringen</automations> beschrijven alle stappen.", "cta": "Vraag een uitnodiging aan" },
+  "reach": {
+    "label": "Wat een agent kan bereiken",
+    "default": {
+      "title": "Standaard",
+      "text": "De eigen tools van Nessie, zoals webzoeken, documenten en tickets."
+    },
+    "switches": "Na elke schakelaar",
+    "apps": {
+      "title": "Apps",
+      "text": "De apps die je team heeft gekoppeld."
+    },
+    "browser": {
+      "title": "Cloudbrowser",
+      "text": "Websites in de browser van het team, ingelogd door een persoon."
+    },
+    "computers": {
+      "title": "Computers",
+      "text": "De computers waarop hij mag werken."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Een eigen e-mailadres."
+    },
+    "note": "Elke schakelaar slaat op zodra je erop drukt. De cloudbrowser zet een organisatie-eigenaar of beheerder aan."
+  }
 }

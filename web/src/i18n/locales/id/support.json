@@ -48,5 +48,16 @@
     ],
     "see": "Lihat cara kerjanya di <restaurant>restoran</restaurant>, <shop>toko</shop>, atau <hotel>hotel</hotel>, atau baca tentang <crm>CRM dan saluran pelanggan</crm> yang menjadi dasarnya.",
     "cta": "Minta undangan"
+  },
+  "flow": {
+    "label": "Bagaimana pertanyaan pelanggan dijawab",
+    "channels": "Tempat pelanggan menulis",
+    "inbox": "Satu kotak masuk",
+    "inboxText": "Setiap percakapan masuk ke Klien.",
+    "agent": "Agen",
+    "agentText": "Mencari di folder yang Anda pilih.",
+    "answer": "Menjawab dari dokumen Anda",
+    "handover": "Atau menyerahkannya ke orang",
+    "handoverText": "Jika dokumen tidak memuat jawabannya."
   }
 }

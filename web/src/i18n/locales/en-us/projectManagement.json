@@ -54,5 +54,17 @@
       "alt": "The List view: every ticket on one line, the tickets of the epics Allergen labels and Menu photography indented under them, each with its column, assignee and deadline.",
       "caption": "Epics keep larger pieces of work together."
     }
+  },
+  "holders": {
+    "title": "Who holds the tickets on one board",
+    "people": "People",
+    "agents": "Agents",
+    "columns": [
+      "To do",
+      "In progress",
+      "Review",
+      "Done"
+    ],
+    "note": "An example board, not a measurement. An agent’s ticket waits in Review until a person checks it."
   }
 }

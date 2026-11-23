@@ -49,5 +49,25 @@
     "title": "Byrjaðu á einum reikningi",
     "text": "Skráðu einn samfélagsmiðlareikning inn í vafra teymisins, gefðu einum umboðsmanni vafraaðgang og biddu hann um færslur næstu viku. Sjáðu hvernig <brewery>brugghús</brewery>, <restaurant>veitingastaður</restaurant> eða <shop>verslun</shop> notar þetta, eða hvernig <sales>sala</sales> vinnur með sömu tengiliðum.",
     "cta": "Biðja um boð"
+  },
+  "week": {
+    "title": "Einn markaðsumboðsmaður, ein dæmivika",
+    "posts": "Færslur",
+    "drafted": "Skrifað af umboðsmanni",
+    "approved": "Samþykkt af þér",
+    "published": "Birt",
+    "comments": "Athugasemdir, dag fyrir dag",
+    "answered": "Svarað af umboðsmanni",
+    "brought": "Komið til þín",
+    "days": [
+      "Mán",
+      "Þri",
+      "Mið",
+      "Fim",
+      "Fös",
+      "Lau",
+      "Sun"
+    ],
+    "note": "Dæmi, ekki mæling."
   }
 }

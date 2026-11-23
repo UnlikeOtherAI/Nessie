@@ -49,5 +49,25 @@
     "title": "Aloita yhdestä tilistä",
     "text": "Kirjaa yksi some-tili tiimin selaimeen, anna yhdelle agentille pääsy selaimeen ja pyydä siltä ensi viikon julkaisut. Katso, miten <brewery>panimo</brewery>, <restaurant>ravintola</restaurant> tai <shop>kauppa</shop> käyttää sitä, tai miten <sales>myynti</sales> työskentelee samojen kontaktien parissa.",
     "cta": "Pyydä kutsu"
+  },
+  "week": {
+    "title": "Yksi markkinointiagentti, yksi esimerkkiviikko",
+    "posts": "Julkaisut",
+    "drafted": "Agentin luonnostelemat",
+    "approved": "Sinun hyväksymäsi",
+    "published": "Julkaistu",
+    "comments": "Kommentit päivittäin",
+    "answered": "Agentin vastaamat",
+    "brought": "Tuotu sinulle",
+    "days": [
+      "Ma",
+      "Ti",
+      "Ke",
+      "To",
+      "Pe",
+      "La",
+      "Su"
+    ],
+    "note": "Esimerkki, ei mittaustulos."
   }
 }

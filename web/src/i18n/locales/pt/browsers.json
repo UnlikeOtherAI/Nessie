@@ -52,5 +52,23 @@
     "text": "Um navegador é mais lento do que um conector, e um site pode mudar por baixo dele. Quando um sistema oferece uma ligação adequada — Google Workspace, Xero, HubSpot, ou qualquer app da App Store —, os agentes usam essa e reservam o navegador para tudo o resto. Dentro do seu próprio software, um <employees>colaborador digital</employees> trabalha na página ao lado da pessoa que o usa.",
     "see": "Veja-o em funcionamento num <restaurant>restaurante</restaurant>, numa <escapeRoom>sala de escape</escapeRoom>, num <architects>atelier de arquitetura</architects> ou numa <shop>loja</shop>.",
     "cta": "Pedir um convite"
+  },
+  "reach": {
+    "label": "Que sites cada navegador alcança",
+    "cloud": {
+      "title": "O navegador na cloud da equipa",
+      "text": "Partilhado pelos agentes da equipa, cada um com os seus separadores."
+    },
+    "computer": {
+      "title": "Um navegador no seu computador",
+      "text": "Através da aplicação Nessie instalada nele."
+    },
+    "sites": {
+      "public": "Sites públicos",
+      "network": "Sistemas na sua própria rede",
+      "address": "Sites que só confiam no endereço do seu escritório"
+    },
+    "yes": "Alcança",
+    "no": "Não alcança"
   }
 }

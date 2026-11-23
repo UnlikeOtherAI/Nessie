@@ -48,5 +48,16 @@
     ],
     "see": "<restaurant>음식점</restaurant>, <shop>상점</shop>, <hotel>호텔</hotel>에서 어떻게 쓰이는지 보거나, 그 바탕이 되는 <crm>CRM과 고객 채널</crm>을 읽어 보세요.",
     "cta": "초대 요청하기"
+  },
+  "flow": {
+    "label": "고객 질문에 답하는 과정",
+    "channels": "고객이 글을 쓰는 곳",
+    "inbox": "하나의 받은편지함",
+    "inboxText": "모든 대화는 Clients에 도착합니다.",
+    "agent": "에이전트",
+    "agentText": "선택한 폴더를 검색합니다.",
+    "answer": "문서를 바탕으로 답변",
+    "handover": "아니면 사람에게 넘김",
+    "handoverText": "문서에 답이 없을 때."
   }
 }

@@ -48,5 +48,16 @@
     ],
     "see": "Ara kif jaħdem f’<restaurant>ristorant</restaurant>, f’<shop>ħanut</shop> jew f’<hotel>lukanda</hotel>, jew aqra dwar is-<crm>CRM u l-kanali tal-klijenti</crm> li fuqhom jinbena l-appoġġ.",
     "cta": "Itlob stedina"
+  },
+  "flow": {
+    "label": "Kif tiġi mwieġba mistoqsija ta’ klijent",
+    "channels": "Fejn jikteb il-klijenti",
+    "inbox": "Inbox wieħed",
+    "inboxText": "Kull konversazzjoni tasal f’Clients.",
+    "agent": "L-aġent",
+    "agentText": "Ifittex fil-folders li għażilt.",
+    "answer": "Iwieġeb mid-dokumenti tiegħek",
+    "handover": "Jew jgħaddiha lil persuna",
+    "handoverText": "Meta d-dokumenti ma jkollhomx it-tweġiba."
   }
 }

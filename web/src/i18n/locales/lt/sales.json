@@ -53,5 +53,15 @@
     "title": "Pažiūrėkite savo srityje",
     "text": "<brewery>Alaus daryklos</brewery> puslapyje laikomasi strategijos, pirmiausia per SMS, visoms šalies smuklėms; <architects>architektūros studijos</architects> ir <builders>statybininkų</builders> puslapiuose stebimos savivaldybės ir pirkimai; <recruiters>įdarbinimo</recruiters> puslapyje šaltiniai ieškomi per naktį. Tie patys mechanizmai veikia per <crm>CRM, telefono numerius ir bendras pašto dėžutes</crm>.",
     "cta": "Prašyti kvietimo"
+  },
+  "day": {
+    "title": "Pardavėjo diena",
+    "before": "Be agentų",
+    "after": "Su agentais",
+    "legwork": "Rutininis darbas: sąrašai, pirmos žinutės, tolesni kontaktai, tyrimai",
+    "approve": "Agentų siunčiamo turinio tvirtinimas",
+    "talk": "Pokalbiai su besidominčiais pirkėjais",
+    "hours": "{{count}} val.",
+    "note": "Aštuonių valandų dienos iliustracija, o ne matavimas."
   }
 }

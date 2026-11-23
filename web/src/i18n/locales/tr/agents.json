@@ -55,5 +55,30 @@
     "title": "Tek bir işle başlayın",
     "text": "Ekibinizin her hafta tekrar ettiği bir görevi seçin ve bir ajana verin. <agents>ajanlar rehberi</agents>, <conversations>bir ajanla çalışmak</conversations> ve <automations>tetikleyiciler ve otomasyonlar</automations> her adımı gösterir.",
     "cta": "Davet isteyin"
+  },
+  "reach": {
+    "label": "Bir ajanın erişebildikleri",
+    "default": {
+      "title": "Varsayılan olarak",
+      "text": "Nessie’nin kendi araçları: web araması, belgeler ve görevler."
+    },
+    "switches": "Her anahtardan sonra",
+    "apps": {
+      "title": "Uygulamalar",
+      "text": "Ekibinizin bağladığı uygulamalar."
+    },
+    "browser": {
+      "title": "Bulut tarayıcısı",
+      "text": "Ekibin tarayıcısındaki siteler, bir kişi giriş yapmış olarak."
+    },
+    "computers": {
+      "title": "Bilgisayarlar",
+      "text": "Üzerinde çalışabileceği bilgisayarlar."
+    },
+    "email": {
+      "title": "E-posta",
+      "text": "Kendine ait bir e-posta adresi."
+    },
+    "note": "Her anahtar, basıldığı anda kaydedilir. Bulut tarayıcısını kuruluş sahibi veya yönetici açar."
   }
 }

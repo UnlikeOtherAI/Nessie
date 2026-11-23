@@ -66,5 +66,24 @@
   "close": {
     "see": "Mira com es desenvolupa això per a un <restaurant>restaurant</restaurant>, una <shop>botiga</shop>, un <hotel>hotel</hotel> o una <escapeRoom>sala d'escapada</escapeRoom>, o llegeix com funciona el <sales>departament de vendes</sales> pels mateixos canals.",
     "cta": "Sol·licita una invitació"
+  },
+  "channels": {
+    "web": "Xat del web",
+    "email": "Correu",
+    "text": "Missatges de text",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Una sola fitxa de client on escriuen tots els canals",
+    "stage": "Client",
+    "history": "Totes les converses en un sol lloc",
+    "items": {
+      "web": "Va preguntar pels terminis d’entrega",
+      "email": "Va rebre l’oferta",
+      "instagram": "Va respondre a una història",
+      "text": "Va confirmar la reunió"
+    }
   }
 }

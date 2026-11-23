@@ -55,5 +55,30 @@
     "title": "Start with one job",
     "text": "Pick one task your team repeats every week and give it to an agent. The <agents>agents guide</agents>, <conversations>working with an agent</conversations> and <automations>triggers and automations</automations> show every step.",
     "cta": "Request an invitation"
+  },
+  "reach": {
+    "label": "What an agent can reach",
+    "default": {
+      "title": "By default",
+      "text": "Nessie’s own tools, such as web search, documents and tickets."
+    },
+    "switches": "After each switch",
+    "apps": {
+      "title": "Apps",
+      "text": "The apps your team has connected."
+    },
+    "browser": {
+      "title": "Cloud browser",
+      "text": "Websites in the team’s browser, signed in by a person."
+    },
+    "computers": {
+      "title": "Computers",
+      "text": "The computers it may work on."
+    },
+    "email": {
+      "title": "Email",
+      "text": "An email address of its own."
+    },
+    "note": "Each switch saves as you press it. An organisation owner or admin switches on the cloud browser."
   }
 }

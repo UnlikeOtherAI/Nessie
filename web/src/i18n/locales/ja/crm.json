@@ -66,5 +66,24 @@
   "close": {
     "see": "同じチャンネルを使って、<restaurant>レストラン</restaurant>、<shop>店舗</shop>、<hotel>ホテル</hotel>、<escapeRoom>脱出ゲーム</escapeRoom>でどのように運用されるかをご覧ください。または、<sales>営業部門</sales>が同じチャンネルでどのように動くかをお読みください。",
     "cta": "招待をリクエストする"
+  },
+  "channels": {
+    "web": "ウェブチャット",
+    "email": "メール",
+    "text": "テキストメッセージ",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "すべてのチャネルが書き込む1つの顧客記録",
+    "stage": "顧客",
+    "history": "すべての会話を1か所に",
+    "items": {
+      "web": "配達時間について質問",
+      "email": "オファーを受信",
+      "instagram": "ストーリーに返信",
+      "text": "打ち合わせを確認"
+    }
   }
 }

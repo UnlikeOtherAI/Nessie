@@ -48,5 +48,16 @@
     ],
     "see": "Skatiet to darbībā <restaurant>restorānā</restaurant>, <shop>veikalā</shop> vai <hotel>viesnīcā</hotel>, vai lasiet par <crm>CRM un klientu kanāliem</crm>, uz kuriem balstās atbalsts.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "flow": {
+    "label": "Kā atbild uz klienta jautājumu",
+    "channels": "Kur raksta klienti",
+    "inbox": "Viena iesūtne",
+    "inboxText": "Katra saruna nonāk sadaļā Klienti.",
+    "agent": "Aģents",
+    "agentText": "Meklē jūsu izvēlētajās mapēs.",
+    "answer": "Atbild no jūsu dokumentiem",
+    "handover": "Vai nodod cilvēkam",
+    "handoverText": "Ja dokumentos atbildes nav."
   }
 }

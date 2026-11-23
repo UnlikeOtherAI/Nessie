@@ -66,5 +66,24 @@
   "close": {
     "see": "Ara kif dan jaħdem għal <restaurant>restorant</restaurant>, <shop>ħanut</shop>, <hotel>lukanda</hotel> jew <escapeRoom>escape room</escapeRoom>, jew aqra kif id-<sales>dipartiment tal-bejgħ</sales> jaħdem fuq l-istess kanali.",
     "cta": "Itlob stedina"
+  },
+  "channels": {
+    "web": "Chat tal-websajt",
+    "email": "Email",
+    "text": "Messaġġi tat-test",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Rekord wieħed tal-klijent li jikteb fih kull kanal",
+    "stage": "Klijent",
+    "history": "Kull konversazzjoni, f’post wieħed",
+    "items": {
+      "web": "Staqsa dwar iż-żminijiet tal-kunsinna",
+      "email": "Irċieva l-offerta",
+      "instagram": "Wieġeb għal story",
+      "text": "Ikkonferma l-laqgħa"
+    }
   }
 }

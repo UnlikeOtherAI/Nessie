@@ -48,5 +48,16 @@
     ],
     "see": "Bir <restaurant>restoranda</restaurant>, bir <shop>mağazada</shop> ya da bir <hotel>otelde</hotel> iş başında görün; ya da bu desteğin dayandığı <crm>CRM ve müşteri kanalları</crm> hakkında okuyun.",
     "cta": "Davet isteyin"
+  },
+  "flow": {
+    "label": "Bir müşterinin sorusu nasıl yanıtlanır",
+    "channels": "Müşterilerin yazdığı yerler",
+    "inbox": "Tek gelen kutusu",
+    "inboxText": "Her konuşma Clients’a düşer.",
+    "agent": "Ajan",
+    "agentText": "Seçtiğiniz klasörlerde arar.",
+    "answer": "Belgelerinizden yanıtlar",
+    "handover": "Ya da bir kişiye devreder",
+    "handoverText": "Belgelerde yanıt yoksa."
   }
 }

@@ -5,6 +5,7 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { agentMedia, RichItems } from './agent-docs'
+import { AgentReach } from './area-visuals/agent-reach'
 import { DocFigure, DocVideo } from './doc-media'
 
 // /agents: what an agent does for a team and how a person stays in charge of
@@ -40,6 +41,7 @@ export const AgentsPage = () => {
 
       <h2 id="access">{copy.access.title}</h2>
       <p><Rich text={copy.access.text} /></p>
+      <AgentReach />
       <DocFigure alt={copy.access.figureAlt} {...agentMedia.access} />
       <p>
         <Rich

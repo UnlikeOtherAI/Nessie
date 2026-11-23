@@ -66,5 +66,24 @@
   "close": {
     "see": "Découvrez comment cela se déroule pour un <restaurant>restaurant</restaurant>, une <shop>boutique</shop>, un <hotel>hôtel</hotel> ou une <escapeRoom>salle d’évasion</escapeRoom>, ou lisez comment le <sales>service commercial</sales> fonctionne sur les mêmes canaux.",
     "cta": "Demander une invitation"
+  },
+  "channels": {
+    "web": "Chat du site",
+    "email": "E-mail",
+    "text": "SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Une fiche client où écrit chaque canal",
+    "stage": "Client",
+    "history": "Toutes les conversations, au même endroit",
+    "items": {
+      "web": "A demandé les délais de livraison",
+      "email": "A reçu l’offre",
+      "instagram": "A répondu à une story",
+      "text": "A confirmé le rendez-vous"
+    }
   }
 }

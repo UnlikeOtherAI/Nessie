@@ -55,5 +55,30 @@
     "title": "Zacznij od jednego zadania",
     "text": "Wybierz jedno zadanie, które twój zespół powtarza co tydzień, i przekaż je agentowi. <agents>Przewodnik po agentach</agents>, <conversations>praca z agentem</conversations> i <automations>wyzwalacze i automatyzacje</automations> pokazują każdy krok.",
     "cta": "Poproś o zaproszenie"
+  },
+  "reach": {
+    "label": "Do czego agent ma dostęp",
+    "default": {
+      "title": "Domyślnie",
+      "text": "Własne narzędzia Nessie, jak wyszukiwanie w sieci, dokumenty i zgłoszenia."
+    },
+    "switches": "Po każdym przełączniku",
+    "apps": {
+      "title": "Aplikacje",
+      "text": "Aplikacje połączone przez twój zespół."
+    },
+    "browser": {
+      "title": "Przeglądarka w chmurze",
+      "text": "Strony w przeglądarce zespołu, zalogowane przez człowieka."
+    },
+    "computers": {
+      "title": "Komputery",
+      "text": "Komputery, na których może pracować."
+    },
+    "email": {
+      "title": "E-mail",
+      "text": "Własny adres e-mail."
+    },
+    "note": "Każdy przełącznik zapisuje się od razu po naciśnięciu. Przeglądarkę w chmurze włącza właściciel lub administrator organizacji."
   }
 }

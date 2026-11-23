@@ -66,5 +66,24 @@
   "close": {
     "see": "Zobacz, jak to wygląda w <restaurant>restauracji</restaurant>, <shop>sklepie</shop>, <hotel>hotelu</hotel> albo <escapeRoom>escape roomie</escapeRoom>, lub przeczytaj, jak działa <sales>dział sprzedaży</sales> na tych samych kanałach.",
     "cta": "Poproś o zaproszenie"
+  },
+  "channels": {
+    "web": "Czat na stronie",
+    "email": "E-mail",
+    "text": "SMS-y",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jedna karta klienta, do której piszą wszystkie kanały",
+    "stage": "Klient",
+    "history": "Każda rozmowa w jednym miejscu",
+    "items": {
+      "web": "Pytał o czas dostawy",
+      "email": "Dostał ofertę",
+      "instagram": "Odpowiedział na relację",
+      "text": "Potwierdził spotkanie"
+    }
   }
 }

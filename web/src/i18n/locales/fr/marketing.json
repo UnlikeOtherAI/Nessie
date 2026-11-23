@@ -49,5 +49,25 @@
     "title": "Commencez avec un seul compte",
     "text": "Connectez un compte de réseau social au navigateur de l’équipe, donnez à un agent l’accès au navigateur et demandez-lui les publications de la semaine prochaine. Voyez comment une <brewery>brasserie</brewery>, un <restaurant>restaurant</restaurant> ou un <shop>commerce</shop> l’utilise, ou comment les <sales>ventes</sales> s’appuient sur les mêmes contacts.",
     "cta": "Demander une invitation"
+  },
+  "week": {
+    "title": "Un agent marketing, une semaine type",
+    "posts": "Publications",
+    "drafted": "Rédigées par l’agent",
+    "approved": "Approuvées par vous",
+    "published": "Publiées",
+    "comments": "Commentaires, jour par jour",
+    "answered": "Traités par l’agent",
+    "brought": "Transmis à vous",
+    "days": [
+      "Lun",
+      "Mar",
+      "Mer",
+      "Jeu",
+      "Ven",
+      "Sam",
+      "Dim"
+    ],
+    "note": "Un exemple, pas une mesure."
   }
 }

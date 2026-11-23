@@ -52,5 +52,23 @@
     "text": "Bir tarayıcı, bir bağlayıcıdan daha yavaştır ve altındaki bir web sitesi değişebilir. Bir sistem düzgün bir bağlantı sunduğunda — Google Workspace, Xero, HubSpot ya da App Store’daki herhangi bir uygulama — ajanlar onu kullanır ve diğer her şey için tarayıcıyı saklar. Kendi yazılımınızın içinde, <employees>dijital bir çalışan</employees>, onu kullanan kişinin yanında sayfa üzerinde çalışır.",
     "see": "Bir <restaurant>restoranda</restaurant>, bir <escapeRoom>kaçış odasında</escapeRoom>, bir <architects>mimarlık stüdyosunda</architects> ya da bir <shop>dükkânda</shop> çalışırken görün.",
     "cta": "Davet isteyin"
+  },
+  "reach": {
+    "label": "Her tarayıcının eriştiği web siteleri",
+    "cloud": {
+      "title": "Ekibin bulut tarayıcısı",
+      "text": "Ekibin ajanları paylaşır, her birinin kendi sekmeleri vardır."
+    },
+    "computer": {
+      "title": "Bilgisayarınızdaki tarayıcı",
+      "text": "Orada kurulu Nessie uygulaması üzerinden."
+    },
+    "sites": {
+      "public": "Herkese açık web siteleri",
+      "network": "Kendi ağınızdaki sistemler",
+      "address": "Yalnızca ofisinizin adresine güvenen siteler"
+    },
+    "yes": "Erişir",
+    "no": "Erişemez"
   }
 }

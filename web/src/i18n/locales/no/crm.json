@@ -66,5 +66,24 @@
   "close": {
     "see": "Se hvordan dette fungerer for en <restaurant>restaurant</restaurant>, en <shop>butikk</shop>, et <hotel>hotell</hotel> eller et <escapeRoom>rømningsrom</escapeRoom>, eller les hvordan <sales>salgsavdelingen</sales> kjører på de samme kanalene.",
     "cta": "Be om en invitasjon"
+  },
+  "channels": {
+    "web": "Chat på nettsiden",
+    "email": "E-post",
+    "text": "Tekstmeldinger",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Én kundepost som alle kanaler skriver til",
+    "stage": "Kunde",
+    "history": "Hver samtale, på ett sted",
+    "items": {
+      "web": "Spurte om leveringstider",
+      "email": "Fikk tilbudet",
+      "instagram": "Svarte på en story",
+      "text": "Bekreftet møtet"
+    }
   }
 }

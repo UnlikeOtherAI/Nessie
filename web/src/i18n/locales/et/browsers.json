@@ -52,5 +52,23 @@
     "text": "Brauser on ühendusest aeglasem ja veebisait võib muutuda. Kui süsteem pakub korralikku ühendust — näiteks Google Workspace, Xero, HubSpot või mõni App Store’i rakendus — kasutavad agendid seda ning jätavad brauseri kõige muu jaoks. Sinu enda tarkvaras töötab <employees>digitaalne töötaja</employees> samal lehel selle kasutaja kõrval.",
     "see": "Vaata, kuidas see toimib <restaurant>restoranis</restaurant>, <escapeRoom>põgenemistoas</escapeRoom>, <architects>arhitektuuribüroos</architects> või <shop>poes</shop>.",
     "cta": "Taotle kutset"
+  },
+  "reach": {
+    "label": "Milliseid veebilehti kumbki brauser kätte saab",
+    "cloud": {
+      "title": "Tiimi pilvebrauser",
+      "text": "Tiimi agendid kasutavad seda ühiselt, igaühel on oma vahelehed."
+    },
+    "computer": {
+      "title": "Brauser sinu arvutis",
+      "text": "Seal oleva Nessie rakenduse kaudu."
+    },
+    "sites": {
+      "public": "Avalikud veebilehed",
+      "network": "Süsteemid sinu enda võrgus",
+      "address": "Veebilehed, mis usaldavad ainult sinu kontori aadressi"
+    },
+    "yes": "Saab kätte",
+    "no": "Ei saa kätte"
   }
 }

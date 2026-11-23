@@ -66,5 +66,24 @@
   "close": {
     "see": "Podívejte se, jak to vypadá u <restaurant>restaurace</restaurant>, <shop>obchodu</shop>, <hotel>hotelu</hotel> nebo <escapeRoom>únikové místnosti</escapeRoom>, nebo si přečtěte, jak oddělení <sales>prodeje</sales> běží na stejných kanálech.",
     "cta": "Požádat o pozvánku"
+  },
+  "channels": {
+    "web": "Chat na webu",
+    "email": "E-mail",
+    "text": "Textové zprávy",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jedna karta zákazníka, do které píšou všechny kanály",
+    "stage": "Zákazník",
+    "history": "Všechny konverzace na jednom místě",
+    "items": {
+      "web": "Ptal se na dodací lhůty",
+      "email": "Dostal nabídku",
+      "instagram": "Odpověděl na story",
+      "text": "Potvrdil schůzku"
+    }
   }
 }

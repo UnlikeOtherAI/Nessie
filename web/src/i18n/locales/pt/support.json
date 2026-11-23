@@ -48,5 +48,16 @@
     ],
     "see": "Veja-o em ação num <restaurant>restaurante</restaurant>, numa <shop>loja</shop> ou num <hotel>hotel</hotel>, ou leia sobre o <crm>CRM e os canais de clientes</crm> em que o apoio assenta.",
     "cta": "Pedir um convite"
+  },
+  "flow": {
+    "label": "Como se responde à pergunta de um cliente",
+    "channels": "Onde os clientes escrevem",
+    "inbox": "Uma só caixa de entrada",
+    "inboxText": "Cada conversa chega a Clientes.",
+    "agent": "O agente",
+    "agentText": "Pesquisa as pastas que escolheu.",
+    "answer": "Responde com os seus documentos",
+    "handover": "Ou passa a uma pessoa",
+    "handoverText": "Quando os documentos não têm a resposta."
   }
 }

@@ -54,5 +54,17 @@
       "alt": "Prikaz liste: svaki zadatak u jednom redu, zadaci epika Oznake alergena i Fotografija jelovnika uvučeni ispod njih, svaki sa svojom kolonom, zaduženim i rokom.",
       "caption": "Epici drže veće delove posla zajedno."
     }
+  },
+  "holders": {
+    "title": "Ko drži zadatke na jednoj tabli",
+    "people": "Ljudi",
+    "agents": "Agenti",
+    "columns": [
+      "Za rad",
+      "U toku",
+      "Pregled",
+      "Završeno"
+    ],
+    "note": "Primer table, a ne merenje. Zadatak agenta čeka u Pregledu dok ga osoba ne proveri."
   }
 }

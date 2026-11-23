@@ -48,5 +48,16 @@
     ],
     "see": "Pažiūrėkite, kaip tai veikia <restaurant>restorane</restaurant>, <shop>parduotuvėje</shop> ar <hotel>viešbutyje</hotel>, arba skaitykite apie <crm>CRM ir klientų kanalus</crm>, kuriais remiasi pagalba.",
     "cta": "Prašyti kvietimo"
+  },
+  "flow": {
+    "label": "Kaip atsakoma į kliento klausimą",
+    "channels": "Kur rašo klientai",
+    "inbox": "Vieni gautieji",
+    "inboxText": "Visi pokalbiai patenka į Klientus.",
+    "agent": "Agentas",
+    "agentText": "Ieško jūsų pasirinktuose aplankuose.",
+    "answer": "Atsako iš jūsų dokumentų",
+    "handover": "Arba perduoda žmogui",
+    "handoverText": "Kai dokumentuose atsakymo nėra."
   }
 }

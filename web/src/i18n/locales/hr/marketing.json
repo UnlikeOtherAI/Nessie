@@ -49,5 +49,25 @@
     "title": "Počnite s jednim računom",
     "text": "Prijavite jedan račun društvene mreže u preglednik tima, dajte jednom agentu pristup pregledniku i zatražite od njega objave za sljedeći tjedan. Pogledajte kako ga koristi <brewery>pivovara</brewery>, <restaurant>restoran</restaurant> ili <shop>trgovina</shop>, ili kako <sales>prodaja</sales> radi na istim kontaktima.",
     "cta": "Zatražite pozivnicu"
+  },
+  "week": {
+    "title": "Jedan marketinški agent, jedan primjer tjedna",
+    "posts": "Objave",
+    "drafted": "Napisao agent",
+    "approved": "Odobrili ste vi",
+    "published": "Objavljeno",
+    "comments": "Komentari, dan po dan",
+    "answered": "Odgovorio agent",
+    "brought": "Proslijeđeno vama",
+    "days": [
+      "Pon",
+      "Uto",
+      "Sri",
+      "Čet",
+      "Pet",
+      "Sub",
+      "Ned"
+    ],
+    "note": "Primjer, a ne mjerenje."
   }
 }

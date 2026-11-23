@@ -49,5 +49,25 @@
     "title": "Parti da un solo account",
     "text": "Accedi con un account social al browser del team, dai a un agente l’accesso al browser e chiedigli i post della prossima settimana. Guarda come lo usa un <brewery>birrificio</brewery>, un <restaurant>ristorante</restaurant> o un <shop>negozio</shop>, oppure come le <sales>vendite</sales> lavorano sugli stessi contatti.",
     "cta": "Richiedi un invito"
+  },
+  "week": {
+    "title": "Un agente di marketing, una settimana di esempio",
+    "posts": "Post",
+    "drafted": "Scritti dall’agente",
+    "approved": "Approvati da te",
+    "published": "Pubblicati",
+    "comments": "Commenti, giorno per giorno",
+    "answered": "Risposti dall’agente",
+    "brought": "Passati a te",
+    "days": [
+      "Lun",
+      "Mar",
+      "Mer",
+      "Gio",
+      "Ven",
+      "Sab",
+      "Dom"
+    ],
+    "note": "Un esempio, non una misurazione."
   }
 }

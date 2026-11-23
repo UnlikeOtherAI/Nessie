@@ -52,5 +52,23 @@
     "text": "Prehliadač je pomalší než konektor a webová stránka sa môže pod ním zmeniť. Tam, kde systém ponúka riadne pripojenie — Google Workspace, Xero, HubSpot alebo ľubovoľnú aplikáciu z App Store —, agenti použijú to a prehliadač nechajú na všetko ostatné. Vo vašom vlastnom softvéri <employees>digitálny zamestnanec</employees> pracuje na stránke vedľa človeka, ktorý ju používa.",
     "see": "Pozrite si ho v práci v <restaurant>reštaurácii</restaurant>, v <escapeRoom>únikovej miestnosti</escapeRoom>, v <architects>architektonickom ateliéri</architects> alebo v <shop>obchode</shop>.",
     "cta": "Požiadať o pozvánku"
+  },
+  "reach": {
+    "label": "Ktoré webové stránky každý prehliadač dosiahne",
+    "cloud": {
+      "title": "Cloudový prehliadač tímu",
+      "text": "Zdieľajú ho agenti tímu, každý s vlastnými kartami."
+    },
+    "computer": {
+      "title": "Prehliadač na vašom počítači",
+      "text": "Cez aplikáciu Nessie nainštalovanú tam."
+    },
+    "sites": {
+      "public": "Verejné webové stránky",
+      "network": "Systémy vo vašej sieti",
+      "address": "Stránky, ktoré dôverujú iba adrese vašej kancelárie"
+    },
+    "yes": "Dosiahne",
+    "no": "Nedosiahne"
   }
 }

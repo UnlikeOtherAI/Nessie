@@ -66,5 +66,24 @@
   "close": {
     "see": "Pozrite si, ako to funguje pre <restaurant>reštauráciu</restaurant>, <shop>obchod</shop>, <hotel>hotel</hotel> alebo <escapeRoom>únikovú miestnosť</escapeRoom>, alebo si prečítajte, ako <sales>obchodné oddelenie</sales> funguje na tých istých kanáloch.",
     "cta": "Požiadať o pozvánku"
+  },
+  "channels": {
+    "web": "Chat na webe",
+    "email": "E-mail",
+    "text": "Textové správy",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Jeden záznam zákazníka, do ktorého píše každý kanál",
+    "stage": "Zákazník",
+    "history": "Každý rozhovor na jednom mieste",
+    "items": {
+      "web": "Otázka na dodacie lehoty",
+      "email": "Prijatá ponuka",
+      "instagram": "Odpoveď na príbeh",
+      "text": "Potvrdené stretnutie"
+    }
   }
 }

@@ -52,5 +52,23 @@
     "text": "Un navegador es más lento que una integración y un sitio web puede cambiar. Si un sistema ofrece una conexión adecuada —Google Workspace, Xero, HubSpot o cualquier aplicación de la App Store—, los agentes usan esa conexión y reservan el navegador para todo lo demás. Dentro de tu propio software, un <employees>empleado digital</employees> trabaja en la página junto a la persona que la está usando.",
     "see": "Míralo en acción en un <restaurant>restaurante</restaurant>, una <escapeRoom>sala de escape</escapeRoom>, un <architects>estudio de arquitectura</architects> o una <shop>tienda</shop>.",
     "cta": "Solicita una invitación"
+  },
+  "reach": {
+    "label": "Qué sitios web alcanza cada navegador",
+    "cloud": {
+      "title": "El navegador en la nube del equipo",
+      "text": "Lo comparten los agentes del equipo, cada uno con sus pestañas."
+    },
+    "computer": {
+      "title": "Un navegador en tu ordenador",
+      "text": "Mediante la aplicación Nessie instalada allí."
+    },
+    "sites": {
+      "public": "Sitios web públicos",
+      "network": "Sistemas de tu propia red",
+      "address": "Sitios web que solo confían en la dirección de tu oficina"
+    },
+    "yes": "Alcanza",
+    "no": "No alcanza"
   }
 }

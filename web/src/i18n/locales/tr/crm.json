@@ -66,5 +66,24 @@
   "close": {
     "see": "Bunun bir <restaurant>restoranda</restaurant>, bir <shop>dükkânda</shop>, bir <hotel>otelde</hotel> ya da bir <escapeRoom>kaçış odasında</escapeRoom> nasıl işlediğini görün ya da <sales>satış departmanının</sales> aynı kanallarda nasıl çalıştığını okuyun.",
     "cta": "Davet isteyin"
+  },
+  "channels": {
+    "web": "Web sitesi sohbeti",
+    "email": "E-posta",
+    "text": "Kısa mesaj",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "Her kanalın yazdığı tek müşteri kaydı",
+    "stage": "Müşteri",
+    "history": "Tüm konuşmalar tek yerde",
+    "items": {
+      "web": "Teslimat sürelerini sordu",
+      "email": "Teklifi aldı",
+      "instagram": "Bir hikâyeye yanıt verdi",
+      "text": "Toplantıyı onayladı"
+    }
   }
 }

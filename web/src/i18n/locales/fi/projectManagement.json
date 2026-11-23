@@ -54,5 +54,17 @@
       "alt": "Lista-näkymä: jokainen tiketti yhdellä rivillä, epicien Allergeenit-tunnisteen ja Menu photography -epicin tiketit sisennettynä niiden alle, kukin sarakkeensa, vastuuhenkilönsä ja määräaikansa kanssa.",
       "caption": "Epicit pitävät suuremmat työkokonaisuudet yhdessä."
     }
+  },
+  "holders": {
+    "title": "Kenellä tiketit ovat yhdellä taululla",
+    "people": "Ihmiset",
+    "agents": "Agentit",
+    "columns": [
+      "Tehtävänä",
+      "Työn alla",
+      "Tarkistus",
+      "Valmis"
+    ],
+    "note": "Esimerkkitaulu, ei mittaustulos. Agentin tiketti odottaa Tarkistus-sarakkeessa, kunnes ihminen tarkistaa sen."
   }
 }

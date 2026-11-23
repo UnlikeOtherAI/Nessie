@@ -52,5 +52,23 @@
     "text": "En browser er langsommere end en integration, og et website kan ændre sig, så browseren ikke længere virker. Når et system tilbyder en ordentlig integration — Google Workspace, Xero, HubSpot eller en app i App Store — bruger agenterne den i stedet og gemmer browseren til alt det andet. I din egen software arbejder en <employees>digital medarbejder</employees> på siden sammen med personen, der bruger den.",
     "see": "Se den i brug på en <restaurant>restaurant</restaurant>, i et <escapeRoom>escape room</escapeRoom>, på et <architects>arkitektkontor</architects> eller i en <shop>butik</shop>.",
     "cta": "Bed om en invitation"
+  },
+  "reach": {
+    "label": "Hvilke websites hver browser kan nå",
+    "cloud": {
+      "title": "Teamets cloudbrowser",
+      "text": "Deles af teamets agenter, som hver har sine egne faner."
+    },
+    "computer": {
+      "title": "En browser på din computer",
+      "text": "Via Nessie-appen, der er installeret dér."
+    },
+    "sites": {
+      "public": "Offentlige websites",
+      "network": "Systemer på dit eget netværk",
+      "address": "Websites, der kun har tillid til dit kontors adresse"
+    },
+    "yes": "Kan nå",
+    "no": "Kan ikke nå"
   }
 }

@@ -66,5 +66,24 @@
   "close": {
     "see": "Oglejte si, kako to poteka za <restaurant>restavracijo</restaurant>, <shop>trgovino</shop>, <hotel>hotel</hotel> ali <escapeRoom>sobo za pobeg</escapeRoom>, ali preberite, kako prodajni oddelek deluje na istih kanalih: <sales>prodajni oddelek</sales>.",
     "cta": "Zahtevajte povabilo"
+  },
+  "channels": {
+    "web": "Klepet na spletnem mestu",
+    "email": "E-pošta",
+    "text": "Sporočila SMS",
+    "whatsapp": "WhatsApp",
+    "facebook": "Facebook",
+    "instagram": "Instagram"
+  },
+  "record": {
+    "label": "En zapis o stranki, v katerega piše vsak kanal",
+    "stage": "Stranka",
+    "history": "Vsak pogovor na enem mestu",
+    "items": {
+      "web": "Vprašanje o dobavnih rokih",
+      "email": "Prejeta ponudba",
+      "instagram": "Odgovor na zgodbo",
+      "text": "Potrjen sestanek"
+    }
   }
 }

@@ -49,5 +49,25 @@
     "title": "Mulai dengan satu akun",
     "text": "Masukkan satu akun media sosial ke browser tim, beri satu agen akses browser, dan minta posting minggu depan. Lihat bagaimana <brewery>pabrik bir</brewery>, <restaurant>restoran</restaurant>, atau <shop>toko</shop> memakainya, atau bagaimana <sales>penjualan</sales> berjalan di atas kontak yang sama.",
     "cta": "Minta undangan"
+  },
+  "week": {
+    "title": "Satu agen pemasaran, satu minggu contoh",
+    "posts": "Posting",
+    "drafted": "Disusun agen",
+    "approved": "Disetujui Anda",
+    "published": "Terbit",
+    "comments": "Komentar, hari demi hari",
+    "answered": "Dijawab agen",
+    "brought": "Diteruskan ke Anda",
+    "days": [
+      "Sen",
+      "Sel",
+      "Rab",
+      "Kam",
+      "Jum",
+      "Sab",
+      "Min"
+    ],
+    "note": "Contoh, bukan hasil pengukuran."
   }
 }

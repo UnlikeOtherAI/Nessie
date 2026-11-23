@@ -53,5 +53,15 @@
     "title": "Sjáðu hvernig þetta nýtist í þinni atvinnugrein",
     "text": "<brewery>Brugghússíðan</brewery> fylgir stefnu þar sem textaskilaboð eru send fyrst til allra kráa á landinu; <architects>arkitektastofu-</architects> og <builders>byggingarfyrirtækjasíðurnar</builders> fylgjast með sveitarfélögum og útboðum; <recruiters>ráðningarsíðan</recruiters> finnur umsækjendur yfir nótt. Sömu aðferðir virka með <crm>CRM-kerfinu, símanúmerum og sameiginlegum pósthólfum</crm>.",
     "cta": "Biðja um boð"
+  },
+  "day": {
+    "title": "Dagur sölumanns",
+    "before": "Án umboðsmanna",
+    "after": "Með umboðsmönnum",
+    "legwork": "Handavinna: listar, fyrstu skilaboð, eftirfylgni, rannsóknir",
+    "approve": "Samþykkja það sem umboðsmennirnir senda",
+    "talk": "Samtöl við áhugasama kaupendur",
+    "hours": "{{count}} klst.",
+    "note": "Dæmi um átta tíma dag, ekki mæling."
   }
 }

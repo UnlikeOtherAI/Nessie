@@ -53,5 +53,15 @@
     "title": "Guardalo nel tuo settore",
     "text": "La pagina <brewery>birrificio</brewery> segue una strategia basata sul testo in ogni pub del paese; le pagine <architects>studio di architettura</architects> e <builders>impresa edile</builders> monitorano consigli e gare; la pagina <recruiters>reclutamento</recruiters> cerca candidati durante la notte. Gli stessi meccanismi girano su <crm>CRM, numeri di telefono e caselle condivise</crm>.",
     "cta": "Richiedi un invito"
+  },
+  "day": {
+    "title": "La giornata di un venditore",
+    "before": "Senza agenti",
+    "after": "Con gli agenti",
+    "legwork": "Lavoro di base: elenchi, primi messaggi, follow-up, ricerche",
+    "approve": "Approvare ciò che inviano gli agenti",
+    "talk": "Conversazioni con acquirenti interessati",
+    "hours": "{{count}} h",
+    "note": "Un’illustrazione di una giornata di otto ore, non una misurazione."
   }
 }

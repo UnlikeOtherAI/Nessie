@@ -18,5 +18,23 @@
     "<strong>Allt som kräver inloggning men saknar API.</strong> Bostadsportaler, myndighetstjänster, bokföringssajter och den gamla adminpanelen som ingen vill röra."
   ] },
   "supplierDemo": { "session": "Teamets inloggning", "steps": ["Öppnade onsdagens beställning", "La till biffar, skaldjur och grönsaker", "Sparade för Toms godkännande"], "chip": "Beställningsutkast klart · väntar på Tom" },
-  "connectors": { "title": "När en integration finns", "text": "En webbläsare är långsammare än en integration, och en webbplats kan ändras under tiden. När ett system erbjuder en riktig anslutning — Google Workspace, Xero, HubSpot eller en app i App Store — använder agenterna den och sparar webbläsaren till allt annat. I din egen programvara arbetar en <employees>digital medarbetare</employees> på sidan bredvid personen som använder den.", "see": "Se den arbeta på en <restaurant>restaurang</restaurant>, ett <escapeRoom>escape room</escapeRoom>, en <architects>arkitektstudio</architects> eller i en <shop>butik</shop>.", "cta": "Be om en inbjudan" }
+  "connectors": { "title": "När en integration finns", "text": "En webbläsare är långsammare än en integration, och en webbplats kan ändras under tiden. När ett system erbjuder en riktig anslutning — Google Workspace, Xero, HubSpot eller en app i App Store — använder agenterna den och sparar webbläsaren till allt annat. I din egen programvara arbetar en <employees>digital medarbetare</employees> på sidan bredvid personen som använder den.", "see": "Se den arbeta på en <restaurant>restaurang</restaurant>, ett <escapeRoom>escape room</escapeRoom>, en <architects>arkitektstudio</architects> eller i en <shop>butik</shop>.", "cta": "Be om en inbjudan" },
+  "reach": {
+    "label": "Vilka webbplatser varje webbläsare når",
+    "cloud": {
+      "title": "Teamets molnwebbläsare",
+      "text": "Delas av teamets agenter, var och en med egna flikar."
+    },
+    "computer": {
+      "title": "En webbläsare på din dator",
+      "text": "Via Nessie-appen som är installerad där."
+    },
+    "sites": {
+      "public": "Offentliga webbplatser",
+      "network": "System på ditt eget nätverk",
+      "address": "Webbplatser som bara litar på kontorets adress"
+    },
+    "yes": "Når",
+    "no": "Når inte"
+  }
 }

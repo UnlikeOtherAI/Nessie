@@ -53,5 +53,15 @@
     "title": "在你的行业中看看它的效果",
     "text": "<brewery>酿酒厂</brewery>页面针对全国每一家酒馆，采用以短信为先的策略；<architects>建筑设计工作室</architects>和<builders>建筑商</builders>页面则监控各市议会和招标；<recruiters>招聘</recruiters>页面在夜间进行人才搜寻。同样的机制也运行在<crm>CRM、电话号码和共享邮箱</crm>之上。",
     "cta": "申请邀请"
+  },
+  "day": {
+    "title": "销售人员的一天",
+    "before": "没有智能体",
+    "after": "有智能体",
+    "legwork": "跑腿活：名单、首条消息、跟进、调研",
+    "approve": "批准智能体发出的内容",
+    "talk": "与有意向的买家交谈",
+    "hours": "{{count}} 小时",
+    "note": "八小时工作日的示意，并非实测数据。"
   }
 }

@@ -4,6 +4,8 @@ import { Button } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
+import { AreaHero } from './area-visuals/area-hero'
+import { MarketingWeek } from './area-visuals/marketing-week'
 import { GuideFigure } from './guide-section'
 
 // /marketing: the point is that agents have browsers, so they work in the
@@ -11,7 +13,8 @@ import { GuideFigure } from './guide-section'
 // mechanics). Beside it, what Clients sends: newsletters, outreach batches
 // and the Outbox. What it does not do is said on the page: there is no native
 // social connector or post scheduler, and Nessie generates no pictures. The
-// screenshots and their words are the Clients guides'.
+// screenshots and their words are the Clients guides'; the example week under
+// the jobs list is drawn in code (area-visuals/marketing-week.tsx).
 
 const crmShot = (name: string, height = 800) => ({ height, src: `/media/crm/${name}.webp`, width: 1280 })
 
@@ -23,6 +26,7 @@ export const MarketingPage = () => {
   const outreach = useCopy('docsOutreach')
   return (
     <>
+      <AreaHero area="marketing" />
       <p>{copy.intro}</p>
 
       <div className="n-prose-demo">
@@ -37,11 +41,12 @@ export const MarketingPage = () => {
       <ul>
         {copy.jobs.items.map((item) => <li key={item}><Rich text={item} /></li>)}
       </ul>
+      <MarketingWeek />
       <p>{copy.jobs.after}</p>
 
       <h2 id="newsletters">{copy.newsletters.title}</h2>
       <p>{copy.newsletters.text}</p>
-      <GuideFigure copy={newsletters.campaign.figure} picture={crmShot('newsletter-builder')} />
+      <GuideFigure copy={newsletters.report.figure} picture={crmShot('newsletter-report')} />
       <p><Rich tags={guide('/docs/newsletters')} text={copy.newsletters.guide} /></p>
 
       <h2 id="outreach">{copy.outreach.title}</h2>

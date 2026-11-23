@@ -49,5 +49,25 @@
     "title": "Sāciet ar vienu kontu",
     "text": "Piesakieties komandas pārlūkprogrammā vienā sociālo tīklu kontā, dodiet vienam aģentam piekļuvi pārlūkprogrammai un palūdziet nākamās nedēļas ierakstus. Skatiet, kā to izmanto <brewery>alus darītava</brewery>, <restaurant>restorāns</restaurant> vai <shop>veikals</shop>, vai kā ar tiem pašiem kontaktiem strādā <sales>pārdošana</sales>.",
     "cta": "Pieprasīt uzaicinājumu"
+  },
+  "week": {
+    "title": "Viens mārketinga aģents, viena parauga nedēļa",
+    "posts": "Ieraksti",
+    "drafted": "Sagatavoja aģents",
+    "approved": "Apstiprinājāt jūs",
+    "published": "Publicēts",
+    "comments": "Komentāri pa dienām",
+    "answered": "Atbildēja aģents",
+    "brought": "Nodots jums",
+    "days": [
+      "Pr",
+      "Ot",
+      "Tr",
+      "Ce",
+      "Pk",
+      "Se",
+      "Sv"
+    ],
+    "note": "Piemērs, nevis mērījums."
   }
 }
