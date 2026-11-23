@@ -9,7 +9,7 @@ import {
 } from '../src/components/features/connected-mail/ConnectedMailCompose.js'
 import { mailPath } from '../src/facades/mail/hooks.js'
 import { matchSurface } from '../src/navigation/surfaces.js'
-import { readMailSurfaceDoorway } from '../src/components/features/channels/MailSurfaceDoorway.js'
+import { readMailSurfaceDoorway } from '../src/components/features/channels/mail-surface-doorway.js'
 import { assertTranslationCall } from './support/localization-assertions.js'
 
 const source = (relativePath: string): string =>
@@ -93,10 +93,14 @@ test('mail doorway metadata accepts only identifiers and never content', () => {
 
 test('the chat doorway uses session-only offer state and shared dialog navigation', () => {
   const doorway = source('../src/components/features/channels/MailSurfaceDoorway.tsx')
+  // The message feed reads a doorway without loading the mail screens, so its
+  // reader lives beside the card rather than in it.
+  const reader = source('../src/components/features/channels/mail-surface-doorway.ts')
   assert.match(doorway, /sessionStorage/)
   assert.match(doorway, /<Dialog/)
   assert.match(doorway, /useConnectedMailAccounts/)
-  assert.match(doorway, /MailSurfaceDoorwayMetadataSchema/)
+  assert.match(reader, /MailSurfaceDoorwayMetadataSchema/)
+  assert.match(doorway, /readMailSurfaceDoorway\(metadata\)/)
   assert.match(doorway, /open && Boolean\(account\)/)
   // The entitlement recheck goes through the accounts query's throwing refetch,
   // held as a stable handle so the offer effect is not restarted by every
