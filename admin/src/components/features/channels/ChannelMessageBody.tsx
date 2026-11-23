@@ -1,12 +1,13 @@
 import { resolveMessageSurface } from './resolve-message-surface'
 import { ChatMessageSurface } from './ChatMessageSurface'
 import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
-import { useMemo, type ReactNode } from 'react'
+import { Suspense, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
-import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
+import { SkeletonBlock } from '../../primitives/Skeleton'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
 import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
 import { MarkdownEditInput } from './MarkdownEditInput'
@@ -17,6 +18,13 @@ import { RestrictedMessageCard, type DisclosureDuration } from './RestrictedMess
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
 import { AnnouncementConfirmationControl } from './AnnouncementConfirmationControl'
 import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/thread-replies'
+
+// The out-of-credits notice, and the billing reads behind it, load with the
+// first message an agent could not answer for lack of credits.
+const BillingRecoveryNotice = lazyDoorway(() => import('../billing/BillingRecoveryNotice')
+  .then((module) => module.BillingRecoveryNotice))
+/** The notice's first shape: one sentence in its banner. What it offers appears below once billing has been read. */
+const billingNoticeFallback = <SkeletonBlock className="h-10 w-full rounded-md" />
 
 interface ChannelMessageBodyProps {
   /** A historical reader can inspect this message without acting on its resources. */
@@ -148,7 +156,7 @@ export const ChannelMessageBody = ({
         />
       ) : (
         <>
-          {creditRefusal ? <BillingRecoveryNotice /> : null}
+          {creditRefusal ? <Suspense fallback={billingNoticeFallback}><BillingRecoveryNotice /></Suspense> : null}
           <ChatMessageSurface
             message={message}
             components={surface.components}

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -12,12 +11,14 @@ import { ToastProvider } from '../src/providers/ToastProvider.js'
 import { approvalKeys } from '../src/facades/approvals/keys.js'
 import { customerCommsKeys } from '../src/facades/comms/keys.js'
 import i18n from '../src/i18n/i18n.js'
+import { renderLoadedMarkup } from './support/render-loaded-markup.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
 const endpointId = '22222222-2222-4222-8222-222222222222'
 const conversationId = '33333333-3333-4333-8333-333333333333'
 const api = {} as ApiClient
-const render = (provider: string | null, status = 'pending', failed = false,
+// The gate loads the email form when a request needs it, so each render is read once the form has arrived.
+const render = async (provider: string | null, status = 'pending', failed = false,
   identity: 'exact' | 'previous' | 'failed' = 'exact') => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
   client.setQueryData(approvalKeys.detail(id), { id: identity === 'previous' ? conversationId : id,
@@ -36,7 +37,7 @@ const render = (provider: string | null, status = 'pending', failed = false,
     status: 'error', error: new Error('Access removed'), fetchStatus: 'idle',
   })
   try {
-    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client },
+    const html = await renderLoadedMarkup(createElement(QueryClientProvider, { client },
       createElement(ApiClientProvider, { client: api }, createElement(MemoryRouter, null,
         createElement(AuthSessionContext.Provider, { value: { token: null } as unknown as AuthSessionContextValue },
           createElement(ToastProvider, null, createElement(ApprovalGate, {
@@ -49,8 +50,8 @@ const render = (provider: string | null, status = 'pending', failed = false,
 const button = (document: Document, label: string) => [...document.querySelectorAll('button')]
   .find(node => node.textContent === label)
 
-test('email pending and resolved reloads use one quiet frozen review without technical prose', () => {
-  const pending = render('email')
+test('email pending and resolved reloads use one quiet frozen review without technical prose', async () => {
+  const pending = await render('email')
   assert.doesNotMatch(pending.body.textContent ?? '', /PREAMBLE|clients_reply/)
   const forms = pending.querySelectorAll('[data-testid="mail-draft-form"]')
   assert.equal(forms.length, 1)
@@ -61,22 +62,22 @@ test('email pending and resolved reloads use one quiet frozen review without tec
   assert.ok(button(pending, i18n.t('sender.openConversation', { ns: 'comms' })))
   assert.equal(button(pending, i18n.t('compose.send', { ns: 'mailConnections' }))?.disabled, false)
   for (const status of ['rejected', 'approved']) {
-    const resolved = render('email', status)
+    const resolved = await render('email', status)
     assert.equal(resolved.body.textContent, '')
     assert.equal(resolved.querySelector('button'), null)
   }
 })
 
-test('failed email preview remains quiet and hides retained data while Cancel and source remain usable', () => {
-  const document = render('email', 'pending', true)
+test('failed email preview remains quiet and hides retained data while Cancel and source remain usable', async () => {
+  const document = await render('email', 'pending', true)
   assert.doesNotMatch(document.body.textContent ?? '', /PREAMBLE|clients_reply|Exact reviewed|customer@example/)
   assert.equal(button(document, i18n.t('compose.send', { ns: 'mailConnections' }))?.disabled, true)
   assert.equal(button(document, i18n.t('cancel', { ns: 'common' }))?.disabled, false)
   assert.ok(button(document, i18n.t('sender.openConversation', { ns: 'comms' })))
 })
 
-test('non-email Clients retain generic approval; unknown provider refuses approval without exposing raw prose', () => {
-  const other = render('facebook')
+test('non-email Clients retain generic approval; unknown provider refuses approval without exposing raw prose', async () => {
+  const other = await render('facebook')
   assert.match(other.body.textContent ?? '', /PREAMBLE clients_reply/)
   assert.ok(other.querySelector('[data-testid="approval-gate"]'))
   assert.equal(other.querySelector('textarea'), null)
@@ -85,17 +86,17 @@ test('non-email Clients retain generic approval; unknown provider refuses approv
   assert.equal(other.querySelector('[data-testid="approval-gate-approve"]')?.textContent, 'Approve')
   assert.equal(other.querySelector('[data-testid="approval-gate-cancel"]')?.textContent, 'Cancel')
   assert.equal(other.querySelector('[role="radiogroup"]'), null)
-  assert.match(render('facebook', 'rejected').body.textContent ?? '', /PREAMBLE clients_reply/)
-  const unknown = render(null)
+  assert.match((await render('facebook', 'rejected')).body.textContent ?? '', /PREAMBLE clients_reply/)
+  const unknown = await render(null)
   assert.doesNotMatch(unknown.body.textContent ?? '', /PREAMBLE|clients_reply/)
   assert.equal(unknown.querySelector('textarea'), null)
   assert.equal(button(unknown, i18n.t('compose.send', { ns: 'mailConnections' })), undefined)
   assert.equal(unknown.querySelector<HTMLButtonElement>('[data-testid="approval-gate-approve"]')?.disabled, true)
 })
 
-test('a previous or failed approval read cannot paint retained private context or open its source', () => {
+test('a previous or failed approval read cannot paint retained private context or open its source', async () => {
   for (const identity of ['previous', 'failed'] as const) {
-    const document = render('email', 'pending', false, identity)
+    const document = await render('email', 'pending', false, identity)
     assert.doesNotMatch(document.body.textContent ?? '', /PRIVATE|Exact reviewed|customer@example|PREAMBLE/)
     assert.equal(document.querySelector('textarea'), null)
     assert.equal(button(document, i18n.t('sender.openConversation', { ns: 'comms' })), undefined)
