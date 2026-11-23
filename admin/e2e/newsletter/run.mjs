@@ -71,7 +71,8 @@ const SCREENS = [
   { headline: 'Still needed', name: 'draft-incomplete', query: page(BLANK) },
   { dialog: 'Start the email', name: 'dialog-start-email', open: 'Write the email', query: page(BLANK) },
   { headline: 'No mailbox is connected yet', name: 'draft-no-mailbox', query: page(BLANK, 'state=no-senders') },
-  { headline: 'Loading the campaign', name: 'campaign-loading', query: page(DRAFT, 'state=loading') },
+  // A loading screen is a skeleton whose words are its accessible name, never visible text.
+  { name: 'campaign-loading', query: page(DRAFT, 'state=loading'), status: 'Loading the campaign' },
   { headline: 'The campaign could not be loaded', name: 'campaign-failed', query: page(DRAFT, 'state=failing') },
   { headline: 'does not exist any more', name: 'campaign-gone', query: page(campaign(999)) },
   { headline: 'Unschedule', name: 'scheduled', query: page(SCHEDULED) },
@@ -145,6 +146,8 @@ const press = async (tab, name) => {
 /** A table folds a value into its first cell below 48rem and hides it above, so only a visible match counts. */
 const see = (tab, text, timeout = 60_000) =>
   tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
+const seeStatus = (tab, name, timeout = 60_000) =>
+  tab.locator('main').getByRole('status', { name }).first().waitFor({ timeout })
 const inDialog = (tab, text) => tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
 const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
 
@@ -169,7 +172,8 @@ try {
         if (screen.tab) await tab.getByRole('dialog').getByRole('tab', { exact: true, name: screen.tab }).click()
       } else {
         try {
-          await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
+          if (screen.status) await seeStatus(tab, screen.status, 120_000)
+          else await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
         } catch (error) {
           await shoot(tab, `${screen.name}-failed-${width}.png`, { fullPage: true })
           throw error
