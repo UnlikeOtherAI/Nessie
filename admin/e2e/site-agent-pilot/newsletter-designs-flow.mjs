@@ -62,8 +62,8 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     assert.ok(value.observation, JSON.stringify(value))
     return value
   }
-  const screenshot = (name) => page.screenshot({ path: resolve(directory, `newsletter-designs-${name}-${width}.png`),
-    animations: 'disabled' })
+  const screenshot = (name, options = {}) => page.screenshot({
+    path: resolve(directory, `newsletter-designs-${name}-${width}.png`), animations: 'disabled', ...options })
   const waitForWrite = (expected) => page.waitForFunction((expected) => window.__newsletterDesignsFixture.writes()
     .some((write) => JSON.stringify(write) === expected), JSON.stringify(expected))
   try {
@@ -179,7 +179,7 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     await fixture('show', 'choices')
     await page.getByRole('radio', { name: 'Classic' }).waitFor({ state: 'attached' })
     await page.waitForTimeout(300)
-    await screenshot('choices-unpressed')
+    await screenshot('choices-unpressed', { fullPage: true })
     const press = (name) => page.evaluate(async (name) => {
       const fixture = window.__newsletterDesignsFixture
       const seen = await fixture.act('page_inspect', {})
@@ -199,7 +199,7 @@ export const verifyNewsletterDesignsFlow = async ({ browser, directory, width, o
     assert.equal(pressed.role, 'radio', JSON.stringify(pressed))
     await page.waitForFunction(() => window.__newsletterDesignsFixture.choices().chosen === 'layout:oneTwo')
     await page.waitForTimeout(300)
-    await screenshot('choices')
+    await screenshot('choices', { fullPage: true })
     pressed = await press('Horizontal')
     assert.equal(pressed.status, 'dispatched', JSON.stringify(pressed))
     await page.waitForFunction(() => window.__newsletterDesignsFixture.choices().look === 'horizontal')
