@@ -49,8 +49,8 @@ const SCREENS = [
   { headline: 'A delivery is still finishing.', name: 'permission-inflight',
     query: page(GOING_OUT, 'state=sending,permission-inflight') },
   { headline: 'Send your first newsletter', name: 'home-first-time', query: page(HOME, 'state=empty') },
-  // A loading screen is a skeleton whose words are its accessible name; a phone shows no help beside it.
-  { name: 'home-loading', query: page(HOME, 'state=loading'), status: 'Loading campaigns' },
+  // Rows arrive in the table's own frame, so its heading is what shows; a phone has no help beside it.
+  { column: 'Campaign', name: 'home-loading', query: page(HOME, 'state=loading') },
   { headline: 'The campaigns could not be loaded', name: 'home-failed', query: page(HOME, 'state=failing') },
   { headline: 'October hours', name: 'home-campaigns', query: page(HOME) },
   { headline: 'October hours', name: 'home-campaigns-no-help', query: page(HOME, 'help=0') },
@@ -176,6 +176,9 @@ try {
       } else {
         try {
           if (screen.status) await seeStatus(tab, screen.status, 120_000)
+          else if (screen.column) {
+            await tab.getByRole('columnheader', { exact: true, name: screen.column }).first().waitFor({ timeout: 120_000 })
+          }
           else await see(tab, screen.headline, screen.name.startsWith('subscriber-') ? 30_000 : 120_000)
         } catch (error) {
           await shoot(tab, `${screen.name}-failed-${width}.png`, { fullPage: true })
