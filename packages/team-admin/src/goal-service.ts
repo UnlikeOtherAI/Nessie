@@ -14,7 +14,7 @@ import { goalBudgetBlocker, admitInitialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 import { cancelAgentDelegations } from './agent-delegation-cancel.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
-import { resumeGoalPausedHelpers } from './run-resume-core.js'
+import { resumeGoalPausedHelpers, type PrepareCheckpointEvidence } from './run-resume-core.js'
 
 export const lockGoal = (tx: Prisma.TransactionClient, owner: GoalOwner) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:${owner.kind}:${owner.id}`}, 0))`
@@ -151,7 +151,7 @@ const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
 
 export const updateGoal = async (prisma: PrismaClient, context: AuthorizedActionContext, owner: GoalOwner,
   raw: z.infer<typeof UpdateGoalSchema>, mode: 'user' | 'model' = 'user',
-    executingRunId?: string): Promise<GoalView> => {
+    executingRunId?: string, prepareEvidence?: PrepareCheckpointEvidence): Promise<GoalView> => {
   const input = UpdateGoalSchema.parse(raw)
   if (mode === 'user' && context.actor.actorType !== 'user') {
     throw new OutcomeJobError('GOAL_USER_CONTROL_REQUIRED', 'A person authorizes goal controls', 403)
@@ -282,7 +282,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     const current = await readGoalRow(prisma, owner)
     const goal = parseGoalMetadata(current.goalMetadata)
     if (goal) await resumeGoalPausedHelpers(prisma, {
-      goalBudgetRootRunId: goal.budgetRootRunId, actorContext: context })
+      goalBudgetRootRunId: goal.budgetRootRunId, actorContext: context, prepareEvidence })
   }
   return getGoal(prisma, context, owner)
 }

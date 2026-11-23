@@ -12,7 +12,7 @@ import {
   type ThoughtSteeringCandidate,
 } from '@nessie/db'
 import { isOneOnOneAgentRoom, type ProviderMessage } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { readInvestigation, type AuthorizedActionContext, type RunExecuteJobPayload } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
 import { redactMessageContent } from '../message-redaction.js'
@@ -21,7 +21,7 @@ import { createConsumedSourceSink, type ConsumedSourceSink } from './disclosure-
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { renderSteeringTurns } from './prompt.js'
 import { toPersonTurn } from './prompt-conversation.js'
-import type { ExecutionDependencies, RunContext } from './types.js'
+import type { ExecutionDependencies, InvestigationCitation, RunContext } from './types.js'
 import { publishReactionChanged, setAgentReaction, WORKING_EMOJI } from './working-marker.js'
 
 /**
@@ -78,6 +78,7 @@ export const STEERING_INSTRUCTION = 'The person wrote while you worked; their me
 
 /** A steer the run will take: the lineage a chat steer adds, when it arrived, and its turn. */
 export type Steer = {
+  investigationCitation?: InvestigationCitation
   at: Date
   candidate: SteeringCandidate
   lineage: ConsumedSourceSink | null
@@ -132,6 +133,7 @@ const admittedLineage = async (
   const lineage = createConsumedSourceSink()
   try {
     await admitTriggerMessageLineage(prisma, lineage, candidate.message)
+    if (readInvestigation(candidate.message.metadata)) lineage.add({ scopeType: 'channel', scopeId: context.channel.id })
   } catch {
     return null
   }
@@ -140,6 +142,7 @@ const admittedLineage = async (
 
 export const adoptLineage = (sink: ConsumedSourceSink, lineage: ConsumedSourceSink): void => {
   sink.addAll(lineage.list())
+  for (const source of lineage.admittedVersions?.() ?? []) sink.recordAdmittedVersion?.(source)
   for (const source of lineage.privateConversationSources()) sink.addPrivateConversationSource(source)
 }
 
@@ -198,18 +201,24 @@ export const findSteers = async (
   context: RunContext,
   slot: SteeringSlot,
   readPeople?: WorkerPersonReader,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<Steer[]> => {
   const admitted = await admitSteers(deps, context, slot)
   const chat = admitted.flatMap(({ candidate }) =>
     candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId, metadata: candidate.message.metadata }] : [])
+  const citations = new Map<string, InvestigationCitation>()
   const rendered = chat.length === 0 ? new Map<string, ProviderMessage>() : await renderSteeringTurns(deps.prisma, {
     files: fileServiceFor(deps.prisma),
-    messages: chat,
+    messages: chat, citations,
+    lineages: new Map(admitted.flatMap(steer => steer.candidate.kind === 'chat' && steer.lineage
+      ? [[steer.candidate.messageId, steer.lineage] as const] : [])),
+    investigationContext: { threadId: context.run.threadId, channelId: context.channel.id, sourceActor },
     readPeople,
     organizationId: context.channel.organizationId,
   })
   return admitted.map((steer) => ({
     ...steer,
+    investigationCitation: steer.candidate.kind === 'chat' ? citations.get(steer.candidate.messageId) : undefined,
     turn: steer.candidate.kind === 'chat' ? rendered.get(steer.candidate.messageId)! : thoughtTurn(steer.candidate),
   }))
 }

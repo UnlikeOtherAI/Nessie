@@ -1,6 +1,7 @@
 import type { DeepWaterBriefView, DeepWaterResearchRunView } from '@nessie/schemas'
 import { NO_EDITS, hasLocalEdits, layerEdits, reviveBriefEdits, subtractEdits, type BriefEdits } from './brief-edits'
 import { reviveHeldActionId, type HeldActionId } from './intent-action-ids'
+import { briefPlans, reviveBriefPlans, type BriefPlans, type PlanId } from './brief-plans'
 
 /**
  * What a person's brief draft remembers about the action they last sent, and
@@ -45,6 +46,8 @@ export type SentBriefAction = {
 export type HeldBriefActionIds = { reply: HeldActionId | null; start: HeldActionId | null }
 
 export type BriefDraft = {
+  plans?: BriefPlans
+  publish: boolean
   outputTier: DeepWaterResearchRunView['outputTier']
   edits: BriefEdits
   held: HeldBriefActionIds
@@ -57,14 +60,23 @@ export type BriefDraft = {
 export const NO_HELD_ACTION_IDS: HeldBriefActionIds = { reply: null, start: null }
 
 export const EMPTY_BRIEF_DRAFT: BriefDraft = {
+  publish: false,
   outputTier: 'full',
   edits: NO_EDITS, held: NO_HELD_ACTION_IDS, message: '', sent: null, unanswered: null,
+}
+
+export const selectBriefPlan = (brief: DeepWaterBriefView, draft: BriefDraft, selected: PlanId): BriefDraft => {
+  const plans = briefPlans(brief, draft.edits, draft.plans)
+  if (!plans || plans.selected === selected) return draft
+  return { ...draft, plans: { ...plans, selected }, edits: plans.options[selected] }
 }
 
 export const isBriefDraftEmpty = (draft: BriefDraft): boolean =>
   draft.message.trim() === '' && !hasLocalEdits(draft.edits) && draft.sent === null && draft.unanswered === null
   && draft.held.reply === null && draft.held.start === null
   && draft.outputTier === 'full'
+  && !draft.plans
+  && !draft.publish
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -86,7 +98,10 @@ const reviveHeld = (stored: unknown): HeldBriefActionIds =>
 /** Storage is untrusted input: keep only the known fields, in their known shapes. */
 export const reviveBriefDraft = (stored: unknown): BriefDraft | null => {
   if (!isRecord(stored)) return null
+  const plans = reviveBriefPlans(stored.plans)
   return {
+    ...(plans ? { plans } : {}),
+    publish: stored.publish === true,
     outputTier: stored.outputTier === 'summary' ? 'summary' : 'full',
     edits: reviveBriefEdits(stored.edits),
     held: reviveHeld(stored.held),
@@ -118,9 +133,8 @@ export const answerShowsInFlight = (
  * held until the brief says how it ended.
  */
 export const draftAfterSend = (draft: BriefDraft, sent: SentBriefAction): BriefDraft => ({
-  outputTier: draft.outputTier,
+  ...draft,
   edits: subtractEdits(draft.edits, sent.edits),
-  held: draft.held,
   message: sent.typed && draft.message.trim() === sent.message ? '' : draft.message,
   sent,
   // A new reply is a new attempt; Start does not answer the planner.

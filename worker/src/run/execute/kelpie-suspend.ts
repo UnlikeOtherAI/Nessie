@@ -1,6 +1,6 @@
 import type { InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
+import { createKelpieResumeHook } from '../../checkpoint-admission.js'
 import type { LoopResult } from '../agentic-loop.js'
 import type { RunInference } from './run-inference.js'
 import { applySuspendedState, persistSuspensionCheckpoint } from './run-suspend.js'

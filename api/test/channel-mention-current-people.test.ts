@@ -25,7 +25,7 @@ test('private-room invite candidates use current selected-team people and the or
     return [{ userId: 'current-person' }]
   })
   assert.deepEqual(result, { kind: 'resolved', audience: {
-    outsiderUserIds: ['current-person'], viewerCanAddMembers: true,
+    outsiderUserIds: ['current-person'], viewerCanAddMembers: true, unavailable: true,
   } })
 })
 

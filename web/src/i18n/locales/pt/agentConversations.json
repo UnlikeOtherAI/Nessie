@@ -37,6 +37,16 @@
       "Quando um agente o menciona com <strong>@</strong>, ou publica um cartão que o indica para responder, recebe uma entrada no seu sino e a mesma notificação nos seus dispositivos que quando uma pessoa o menciona. <strong>Definições › Notificações › Menções</strong> ativa ou desativa a notificação nos dispositivos. Silenciar o canal também a interrompe; a entrada no seu sino mantém-se."
     ]
   },
+  "mentionTeammate": {
+    "title": "Mencionar alguém da equipa que não pertence ao canal",
+    "intro": "Numa publicação no canal ou numa resposta num tópico, escreva @, selecione a pessoa e prima Enviar. Se não for membro do canal, o Nessie apresenta um cartão que só o remetente vê, mesmo num canal público. Todas as opções publicam a mensagem original no local onde foi escrita.",
+    "choices": [
+      "<strong>Publicar e enviar uma mensagem direta</strong> também envia à pessoa uma cópia do texto que escreveu numa conversa individual. A pessoa continua fora do canal e a mensagem direta não inclui ficheiros nem o histórico do canal.",
+      "<strong>Adicionar ao canal e publicar</strong> adiciona a pessoa como membro se tiver permissão. Assim, poderá ler o canal e ver a menção.",
+      "<strong>Publicar apenas no canal</strong> mantém a pessoa fora do canal. Esta opção não envia uma mensagem direta nem um aviso adicional pela menção com @. Os avisos obrigatórios da equipa e as confirmações exigidas seguem as suas próprias regras de notificação."
+    ],
+    "cancel": "Para continuar a escrever, feche o cartão, prima Escape ou volte atrás antes de escolher. O rascunho e os anexos são preservados."
+  },
   "webhooks": {
     "title": "Enviar alertas a partir de outras ferramentas",
     "intro": "Dê a uma ferramenta, como o seu sistema de monitorização, um servidor de compilação ou um script, um endereço próprio num canal. Tudo o que ela enviar para lá aparece no canal como uma mensagem com o nome que escolheu.",
@@ -133,11 +143,28 @@
     "title": "Alterar a aparência de um agente",
     "text": "Pede ao agente, numa conversa, que altere o avatar. Escolhe um estilo para gerar um retrato ou mantém o ícone predefinido. Só tu podes ver o retrato do teu assistente pessoal."
   },
+  "results": {
+    "title": "Trabalhar com resultados na conversa",
+    "items": [
+      "Numa lista de tickets, escolha <strong>Comparar tickets</strong>. Filtre ou ordene a lista e assinale os tickets que lhe interessam. Partilhe a seleção ou peça ao agente para comparar as prioridades no tópico onde a lista de tickets foi publicada. Se tiver permissão, escolha uma nova prioridade e guarde-a.",
+      "No plano preliminar do Deep Water, abra <strong>Comparar planos de investigação</strong>. Alterne entre planos e edite as secções ou os intervalos de datas. Cada plano conserva as respetivas alterações. Inicie o plano escolhido ou peça outra abordagem.",
+      "Peça uma lista de documentos, e-mails ou registos do CRM. Selecione uma linha para a consultar sobre a conversa. Feche a pré-visualização para voltar à mesma página ou abra o registo completo. Só vê os elementos a que tem acesso.",
+      "Abra o campo de pergunta num resultado de pesquisa na Web ou selecione um período num gráfico que o permita. Para perguntar por um intervalo, escolha o último período. Pode incluir até sete períodos consecutivos. Escreva a pergunta e envie-a com a seleção para o tópico de respostas.",
+      "Abrir uma nova página de resultados da Web conta como uma pesquisa paga. Se perguntar por um resultado dessa página, o Nessie verifica novamente o seu acesso e o agente usa o resultado selecionado para responder. A pergunta não dá origem a uma segunda cobrança pela pesquisa.",
+      "Passados 15 minutos desde que abriu a página, é preciso atualizar o resultado antes de fazer uma pergunta. A pergunta mantém-se no campo de texto. Escolha <strong>Atualizar pesquisa</strong> para autorizar mais uma pesquisa paga. Reveja o resultado e as eventuais alterações e escolha <strong>Confirmar e perguntar</strong> para enviar a pergunta. Se o resultado já não aparecer, pode usar o rascunho com outro resultado."
+    ]
+  },
   "cards": {
     "title": "Cartões e entrada segura",
     "items": [
       "Os agentes usam cartões para tudo o que deve decidir ou preencher: um rascunho de email para enviar, uma escolha entre opções, um plano para aprovar.",
-      "Carregar num botão de um cartão escreve na conversa uma mensagem normal da sua parte, para que todos vejam o que foi decidido e por quem.",
+      "Escolha uma opção no cartão branco da conversa. Alguns cartões permitem escolher várias opções. Depois de enviar a resposta, a conversa mostra quem respondeu.",
+      "A sua escolha pode fazer aparecer outro campo, como o da sala para uma reunião presencial. Se mudar de opção e o campo desaparecer, o que tiver escrito nesse campo é ignorado.",
+      "Expanda os detalhes para consultar os dados do cartão sem pedir outra mensagem ao agente.",
+      "Pode continuar a pesquisar o texto de mensagens antigas, mesmo que os botões dos respetivos cartões já não estejam disponíveis.",
+      "Pode perguntar por uma decisão anterior na mesma conversa. O agente pode voltar a abrir os detalhes do cartão que tem permissão para ler.",
+      "Acima da caixa de mensagem, <strong>A aguardar a sua resposta</strong> mostra um cartão a que pode responder. Responda ali ou vá à mensagem original.",
+      "Enquanto o agente prepara um cartão, pode ver o título e um excerto. Utilize os botões após a publicação. Se o estado remeter para a execução que publicou o cartão, selecione-o para consultar o raciocínio do agente na conversa.",
       "Quando um site ou um serviço precisa de uma palavra-passe ou de um código, o agente publica um cartão de entrada segura. O que escrever segue diretamente para onde é necessário; o agente nunca o vê e nunca aparece na conversa.",
       "Quando um agente não consegue abrir algo porque é preciso uma conta, como uma ligação para um ficheiro num repositório privado, propõe a ligação num cartão. Escolha a aplicação e inicie sessão dentro do próprio cartão; só você o pode usar. Se o seu pedido precisar dessa ligação, o agente continua assim que ela funcionar.",
       "O cartão sugere aplicações criadas ou revistas pela Nessie, as aplicações da sua própria organização e as que já ligou. Uma aplicação que a Nessie não reviu só é sugerida quando é publicada pelo próprio criador do serviço, e o agente indica-lhe que a Nessie não a reviu.",

@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { ContextDurabilityError, readContextEvidence, readContextView,
-  type ContextSourceReceipt } from './context-state-store.js'
+  type ContextSourceReceipt, type EvidenceInvestigationReader } from './context-state-store.js'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
 import { listContextEvidencePage } from './context-evidence-directory.js'
 import type { ContextScope } from '@deep/agent'
@@ -38,6 +38,7 @@ const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: s
 }
 
 type Input = { prisma: PrismaClient; runId: string; contextKey: string; scope: ContextScope;
+  authorizeInvestigations?: EvidenceInvestigationReader
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void> }
 
 /** Return the validated physical origin alongside its immutable payload for nested receipt resolution. */
@@ -47,7 +48,7 @@ export const readInheritedContextEvidenceEnvelope = async (input: Input & { evid
     select: { runId: true, contextKey: true } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this admitted predecessor lineage')
   const evidence = await readContextEvidence({ prisma: input.prisma, ...row,
-    evidenceId: input.evidenceId, authorize: input.authorize })
+    evidenceId: input.evidenceId, authorizeInvestigations: input.authorizeInvestigations, authorize: input.authorize })
   return { ...row, evidence }
 }
 

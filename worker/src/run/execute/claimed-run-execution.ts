@@ -1,3 +1,7 @@
+import { restoreInvestigations } from './investigation-receipts.js'
+import { readContextView } from './context-state-store.js'
+import { assertSnapshotIncludesView, inheritedInvestigationsForRun } from './context-investigations.js'
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -59,6 +63,15 @@ export const executeClaimedRun = async (
     steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
   })
+
+  if (resumeState || recoverDurableView) {
+    const view = await readContextView(deps.prisma, context.run.id)
+    if (view) {
+      assertSnapshotIncludesView(view, resumeState?.investigationReceipts ?? [])
+      await admitNarrativeInvestigations(deps, payload, context, inheritedInvestigationsForRun(view))
+    }
+    await restoreInvestigations(deps, payload, context, resumeState ?? undefined)
+  }
 
   // A global agent's authority is generated, never written: the design
   // catalogue renders from the live tool definitions, this organisation's
