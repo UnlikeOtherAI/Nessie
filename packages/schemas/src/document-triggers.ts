@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import type { DocumentReviewThreadRef } from './conversation-thread-refs.js'
+
 /**
  * What a `document_changed` trigger watches and what its dispatch writes
  * (docs/plans/2026-09-23-ticket-driven-agents/triggers.md, "`document_changed`";
@@ -258,15 +260,7 @@ export const DocumentTriggerThreadMetadataSchema = z
   .strict()
 export type DocumentTriggerThreadMetadata = z.infer<typeof DocumentTriggerThreadMetadataSchema>
 
-/**
- * A conversation that is a document's review thread, named on the
- * conversation record from the thread's own metadata, so the conversation
- * list folds review threads under Documents as it folds work threads under
- * Tickets. The page's id only: the thread's own title already says as much
- * of the page as its channel may hear.
- */
-export const DocumentReviewThreadRefSchema = z.object({ pageId: uuid })
-export type DocumentReviewThreadRef = z.infer<typeof DocumentReviewThreadRefSchema>
+export { DocumentReviewThreadRefSchema, type DocumentReviewThreadRef } from './conversation-thread-refs.js'
 
 /** `{ pageId, triggerId }` on `Thread.metadata`, as `ensureDocumentReviewThread` writes it. */
 export const documentReviewThreadRefOf = (metadata: unknown): DocumentReviewThreadRef | null => {

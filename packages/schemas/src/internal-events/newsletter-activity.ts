@@ -1,12 +1,8 @@
 import { z } from 'zod'
 
 import { defineInternalEvent } from '../internal-event-definition.js'
-import {
-  NEWSLETTER_ACTIVITY_EVENT as NEWSLETTER_ACTIVITY_EVENT_NAME,
-  NEWSLETTER_LIMITS,
-  NewsletterUnsubscribeReasonSchema,
-  NewsletterUnsubscribeScopeSchema,
-} from '../newsletter.js'
+import { NEWSLETTER_ACTIVITY_EVENT as NEWSLETTER_ACTIVITY_EVENT_NAME, NEWSLETTER_LIMITS } from '../newsletter-limits.js'
+import { NewsletterUnsubscribeReasonSchema, NewsletterUnsubscribeScopeSchema } from '../newsletter-recipient.js'
 
 /**
  * What a campaign's recipients did since its follow-up agent was last told

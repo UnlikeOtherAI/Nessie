@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { INLINE_ATTACHMENT_PATH, inlineAttachmentPath } from './task-attachments.js'
+import { INLINE_ATTACHMENT_PATH, inlineAttachmentPath } from './inline-attachment-path.js'
 
 export const EMAIL_MEDIA_LIMITS = {
   pictures: 10,

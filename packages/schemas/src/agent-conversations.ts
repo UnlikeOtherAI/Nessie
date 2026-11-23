@@ -10,8 +10,7 @@ import {
 } from '@nessie/executor-protocol/ids'
 import { RunStatusSchema, SystemChannelTypeSchema } from './lifecycle.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
-import { DocumentReviewThreadRefSchema } from './document-triggers.js'
-import { TicketWorkThreadRefSchema } from './ticket-work-view.js'
+import { DocumentReviewThreadRefSchema, TicketWorkThreadRefSchema } from './conversation-thread-refs.js'
 
 /**
  * A conversation with an agent, on the wire.

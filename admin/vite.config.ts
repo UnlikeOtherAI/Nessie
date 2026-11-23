@@ -79,13 +79,21 @@ const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | 
   return vendorChunk(id)
 }
 
-// The entry imports the whole `@nessie/schemas` barrel, and a schema module
-// is kept wherever it is imported unless Rollup knows it has no side effects.
-// Tables' wire schemas are plain definitions, so say that: they then ride in
-// the chunks that use them (the Tables section, the conversation card) and
-// the entry keeps only `team-data/pointers`, which it reads itself.
-const TEAM_DATA_SCHEMAS = /[\\/]packages[\\/]schemas[\\/](?:dist|src)[\\/]team-data(?:\.|[\\/])/
-const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !TEAM_DATA_SCHEMAS.test(id) }
+// The entry imports the `@nessie/schemas`, `@nessie/executor-protocol` and
+// `@nessie/client-core` barrels, and Rollup keeps every module a barrel
+// re-exports, in the entry, unless it knows the module has no side effects.
+// These three packages are definitions only: no module of theirs registers,
+// patches or configures anything when it is imported, nor is one imported for
+// that. Saying so lets a module ride in the chunks that use it, so the entry
+// keeps only what the shell reads itself.
+//
+// A module that gains an import-time effect another module relies on (a
+// registry filled at import, a global zod setting, a polyfill) must be
+// excluded here by path, with the reason beside it. Without that the build
+// drops it wherever nothing reads one of its exports.
+const DEFINITION_ONLY_PACKAGES =
+  /[\\/](?:packages[\\/](?:schemas|client-core)|executor[\\/]packages[\\/]protocol)[\\/](?:dist|src)[\\/]/
+const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !DEFINITION_ONLY_PACKAGES.test(id) }
 
 const bundleOutput = {
   manualChunks: bundleChunk,

@@ -4,6 +4,7 @@ import { AgentIdSchema, ChannelIdSchema, TaskIdSchema, ThreadIdSchema } from '@n
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { TICKET_WORK_ACTIVITY_EVENT_TYPES } from './task-events.js'
 import { TicketTriggerSkipReasonSchema } from './ticket-triggers.js'
+import { TicketWorkThreadRefSchema, type TicketWorkThreadRef } from './conversation-thread-refs.js'
 import { DelegatedTicketCardSchema, DelegatedTicketOwnerSchema, DelegatedTicketWorkSchema } from './delegated-ticket.js'
 import {
   StandingPolicyBindRefusalReasonSchema,
@@ -241,13 +242,7 @@ export const TicketWorkThreadGateSchema = z.object({
 })
 export type TicketWorkThreadGate = z.infer<typeof TicketWorkThreadGateSchema>
 
-/**
- * A conversation that is a ticket's work thread, named on the conversation
- * record from the thread's own metadata, so the conversation list can fold
- * ticket threads under their agent instead of flooding it.
- */
-export const TicketWorkThreadRefSchema = z.object({ taskId: TaskIdSchema })
-export type TicketWorkThreadRef = z.infer<typeof TicketWorkThreadRefSchema>
+export { TicketWorkThreadRefSchema, type TicketWorkThreadRef } from './conversation-thread-refs.js'
 
 /** `{ taskId, triggerId }` on `Thread.metadata`, as `ensureTicketWorkThread` writes it. */
 export const ticketWorkThreadRefOf = (metadata: unknown): TicketWorkThreadRef | null => {
