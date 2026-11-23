@@ -163,13 +163,9 @@ export const kiwiRpcMessage = (body: string): unknown => {
       throw new KiwiUnreadableAnswer('Kiwi.com sent an answer this search could not read.')
     }
   }
-  for (const event of trimmed.split(/?
-?
-/)) {
-    const data = event.split(/?
-/).filter((line) => line.startsWith('data:'))
-      .map((line) => line.slice('data:'.length).replace(/^ /, '')).join('
-')
+  for (const event of trimmed.split(/\r?\n\r?\n/)) {
+    const data = event.split(/\r?\n/).filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice('data:'.length).replace(/^ /, '')).join('\n')
     if (!data) continue
     try {
       const message = JSON.parse(data) as { result?: unknown; error?: unknown }
