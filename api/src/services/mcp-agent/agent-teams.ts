@@ -7,6 +7,8 @@ import {
 
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
+import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
+import type { AgentGrantDeps } from './agent-connection-grant.js'
 import { replayableUoaIdentity } from './agent-credential.js'
 
 /**
@@ -80,11 +82,29 @@ const revoked = (team: AgentConnectionTeam): AgentTeamAdmission => ({
   ok: false,
 })
 
+/** A further team's grant, renewed with UOA as this call's own use; shaped like a roster answer. */
+const grantAuthorization = async (
+  prisma: PrismaClient,
+  input: { userId: string; organizationId: string; teamId: string; identity: { teamId: string } },
+  grantDeps: AgentGrantDeps | undefined,
+): Promise<Awaited<ReturnType<typeof authorizeUoaRequest>>> => {
+  if (!grantDeps) return { status: 'forbidden' }
+  const authority = await readDelegatedCredentialAuthority(prisma, { ...input,
+    grant: { deps: grantDeps, touch: true } })
+  if (authority.status === 'unavailable') return { status: 'unavailable' }
+  if (authority.status !== 'allowed') return { status: 'forbidden' }
+  // The renewal already admitted exactly this team (readDelegatedCredentialAuthority checks it).
+  return { status: 'allowed', role: authority.role, teamRoles: authority.teamRoles,
+    externalTeamIds: [input.identity.teamId] }
+}
+
 /** The person's context in one of the connection's teams, if they may still act there. */
 export const admitAgentTeam = async (
   prisma: PrismaClient,
   input: { base: AuthorizedActionContext; team: AgentConnectionTeam },
   authorize = authorizeUoaRequest,
+  /** Renews a further team's own grant on this call, so its idle clock follows that team's use. */
+  grantDeps?: AgentGrantDeps,
 ): Promise<AgentTeamAdmission> => {
   const { base, team } = input
   const userId = base.actor.actorId
@@ -117,7 +137,12 @@ export const admitAgentTeam = async (
       || identity?.organizationId !== organization.externalOrgId
       || identity.teamId !== row.externalTeamId
     ) return revoked(team)
-    const authorization = await authorize(organization.externalOrgId, identity)
+    const custody = identity.assuranceCredentialId ? await prisma.uoaAssuranceCredential.findUnique({
+      where: { id: identity.assuranceCredentialId }, select: { kind: true } }) : null
+    const authorization = custody?.kind === 'agent_grant'
+      ? await grantAuthorization(prisma, { userId, organizationId: base.tenant.organizationId,
+        teamId: team.teamId, identity }, grantDeps)
+      : await authorize(organization.externalOrgId, identity)
     if (authorization.status === 'unavailable') {
       return {
         code: 'UOA_AUTHORIZATION_UNAVAILABLE',
