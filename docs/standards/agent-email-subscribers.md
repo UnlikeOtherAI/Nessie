@@ -22,7 +22,9 @@ while everything the run read is something each of them may read in the team.
   granting it (`turnAgentMailboxSendingOn`, `api/src/services/agent-mailbox-consent.ts`),
   with the same consent origin the Access tab's switches write. Without email
   on the server the access is refused with `409 RECRUIT_ACCESS_UNAVAILABLE`
-  and nothing changes.
+  and nothing changes. Taking the access away removes the tool and leaves the
+  mailbox's own switches as they are; with sending still on, the agent can only
+  write emails for a person's Send (`email_send`).
 - **Each person switches it for themselves.** `agent_email_subscriptions` holds
   one row per agent and person: who, in which team, since when. Nothing else,
   and never an address. `GET|PUT /api/agents/:agentId/email-subscription`

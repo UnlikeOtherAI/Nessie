@@ -55,13 +55,20 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
       name: 'Atlas', organizationId, ownerUserId: parent.id, recruitKey: 'atlas', teamId: home.id,
       toolPolicy: {}, visibility: 'team',
     } })
+    // In the family chat, so every member of the family can reach it.
+    const familyChat = await prisma.channel.create({ data: {
+      label: 'Family', organizationId, projectId: home.projectId, slug: `family-${randomUUID()}`, teamId: home.id,
+      type: 'standard', visibility: 'public',
+    } })
+    await prisma.agentBinding.create({ data: { agentId: atlas.id, channelId: familyChat.id } })
 
     const admission = createUoaHumanAdmission(prisma)
     const actorFor = async (userId: string, role: string, teamId = home.id): Promise<AuthorizedActionContext> => {
       const actor = {
         actionContext: { requestId: randomUUID() },
         actor: { actorId: userId, actorType: 'user', roles: [role] },
-        tenant: { organizationId, projectId: null, teamId },
+        // As a request carries it: a session tenant names no project.
+        tenant: { organizationId, teamId },
       } as AuthorizedActionContext
       const prepared = await prepareActorHumanAuthority(admission, actor)
       assert.equal(prepared.decision.status, 'allowed')
@@ -117,7 +124,9 @@ dbTest('a parent allows Atlas\'s emails and each person switches them for themse
       { access: 'email_subscribers', agentId: atlas.id, enabled: false })
     assert.deepEqual((await read()).json().data, { subscribed: true, unavailable: 'not_granted' })
     state.actor = await actorFor(child.id, 'member')
-    assert.equal((await press(true)).json().error?.code ?? (await press(true)).statusCode, 'AGENT_EMAIL_UNAVAILABLE')
+    const refused = await press(true)
+    assert.equal(refused.statusCode, 409)
+    assert.equal(refused.json().error?.code, 'AGENT_EMAIL_UNAVAILABLE')
     state.actor = parentActor
     assert.equal((await press(false)).statusCode, 200)
     assert.equal(await prisma.agentEmailSubscription.count({ where: { agentId: atlas.id } }), 0)
