@@ -76,7 +76,9 @@ export const resolveNewsletterPerson = async (
     userId: member.userId,
   })
   if (!live) throw new Error(NEWSLETTER_NOT_IN_TEAM)
-  return { member, scope: { organizationId: member.organizationId, teamId: member.teamId, userId: member.userId } }
+  // The run's own actor goes with the scope, as a route's request actor does: a mailbox is read under its authority.
+  return { member, scope: { actorContext: context.actorContext, organizationId: member.organizationId,
+    teamId: member.teamId, userId: member.userId } }
 }
 
 /** The campaign a follow-up wake is about, while the run's agent still follows it up; null otherwise. */
