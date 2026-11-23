@@ -22,7 +22,6 @@ const DOORWAY = [
   'admin/src/components/features/channels/ChannelMessageFeed.tsx -> admin/src/components/features/channels/DocumentStreamDialog.tsx',
   'admin/src/components/features/channels/useThoughtProcessDialog.tsx -> admin/src/components/features/channels/ThoughtProcessDialog.tsx',
   // ---- Workspace root ----
-  'admin/src/components/features/deep-water/ResearchBriefHost.tsx -> admin/src/components/features/deep-water/ResearchBriefDialog.tsx',
   // ---- Composer ----
   'admin/src/components/features/channels/ChannelComposer.tsx -> admin/src/components/features/channels/SecretCaptureDialog.tsx',
 ]
