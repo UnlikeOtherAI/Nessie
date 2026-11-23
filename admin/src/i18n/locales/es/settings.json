@@ -873,6 +873,7 @@
     "refused": "Solicitud rechazada. Se indicó al agente que no vuelva a intentarlo.",
     "invalidCode": "El código no es válido. Puede haber caducado o ya haberse usado. Pide otro al agente.",
     "wantsToWorkUntil": " quiere trabajar como tú hasta {{date}}.",
+    "wantsToWorkWhileUsed": " quiere trabajar como tú hasta que revoques el acceso o hasta que pasen 90 días sin usarse.",
     "ableTo": "Podrá",
     "verifyClient": "Permite esto solo si acabas de ejecutar una herramienta que mostró este código. El nombre anterior lo elige la herramienta y no se verifica.",
     "authorizeTitle": "Conectar un programa",

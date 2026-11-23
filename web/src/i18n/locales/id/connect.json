@@ -39,7 +39,7 @@
       "<strong>Apa yang boleh dilakukannya.</strong> Membaca dan mengubah papan, membaca dokumen dan menuliskannya sebagai draf, membaca Klien, bekerja di Klien, mengirim pesan kepada pelanggan, mengoperasikan situs web tim Anda, membaca agen Anda, serta membuat dan mengubah agen. Mengirim pesan kepada pelanggan, mengoperasikan situs web, serta membuat dan mengubah agen dimatikan kecuali Anda mengaktifkannya. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap dokumen.",
       "<strong>Tim mana.</strong> Tim tempat Anda berada, dan tim lain dalam organisasi Anda yang Anda centang. Aplikasi bekerja di satu tim pada satu waktu dan tidak pernah memindahkan apa pun di antara mereka."
     ],
-    "lifetime": "Sebuah koneksi berlaku selama 90 hari. Setelah itu, hubungkan aplikasi lagi."
+    "lifetime": "Koneksi berlaku sampai Anda mencabutnya, atau sampai aplikasi tidak menggunakannya selama 90 hari. Setiap kali aplikasi menggunakannya, hitungan 90 hari dimulai lagi."
   },
   "can": {
     "heading": "Yang dapat dilakukannya",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Jika ada yang salah",
     "items": [
-      "<strong>“Hubungkan Nessie lagi.”</strong> Masa 90 hari sudah habis, koneksinya dicabut, atau Anda keluar di semua tempat. Hapus Nessie dari aplikasi dan tambahkan lagi.",
+      "<strong>“Hubungkan Nessie lagi.”</strong> Aplikasi tidak menggunakan koneksi selama 90 hari, koneksinya dicabut, atau Anda keluar di semua tempat. Hapus Nessie dari aplikasi dan tambahkan lagi.",
       "<strong>“Permintaan koneksi ini sudah kedaluwarsa atau sudah dijawab.”</strong> Layar persetujuan menunggu sepuluh menit. Mulai menghubungkan lagi dari aplikasi.",
       "<strong>Sebuah alat menyebutkan izin tidak ada.</strong> Anda tidak mencentangnya saat mengizinkan aplikasi. Cabut koneksi dan hubungkan lagi, dengan mencentangnya.",
       "<strong>“Koneksi ini tidak lagi dapat menjangkau tim…”</strong> Anda sudah keluar dari tim itu. Tim lain dalam koneksi tetap berfungsi; hubungkan lagi untuk menambahkannya kembali.",

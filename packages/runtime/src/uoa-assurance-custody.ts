@@ -1,6 +1,7 @@
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { decryptWithKeyRing, type EncryptionKeyRingInput, toEncryptionKeyRing } from './secret-crypto.js'
+import { agentGrantReference } from './uoa-proof-claims.js'
 
 export type UoaAssuranceScope = {
   subject: string; organizationId: string; teamId: string; tokenVersion: number
@@ -27,11 +28,14 @@ export const createUoaAssuranceResolver = (
     || (scope.clientDomain !== undefined && row.clientDomain !== scope.clientDomain)) {
     throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403, 'SSO_TEAM_REAUTH_REQUIRED')
   }
+  let plaintext: string
   try {
-    return decryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', {
+    plaintext = decryptWithKeyRing(toEncryptionKeyRing(encryption), 'uoa.assurance', {
       ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag,
     }).plaintext
   } catch { throw new UoaAssuranceUnavailableError('UOA_ASSURANCE_CUSTODY_INVALID') }
+  // A connected program's grant resolves to a reference only `uoaProofClaims` turns into a claim.
+  return row.kind === 'agent_grant' ? agentGrantReference(plaintext) : plaintext
 }
 
 

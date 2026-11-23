@@ -39,7 +39,7 @@
       "<strong>Šta sme da radi.</strong> Čita i menja table, čita dokumente i piše ih kao nacrte, čita Klijente, radi u Klijentima, piše kupcima, upravlja sajtom vašeg tima, čita vaše agente i pravi i menja agente. Slanje poruka kupcima, upravljanje sajtom i pravljenje i menjanje agenata isključeni su dok ih ne uključite. Objavljivanje dokumenta nikada nije dozvola: aplikacija može samo da pita, a vi odobravate svaki.",
       "<strong>Koji timovi.</strong> Tim u kome ste i svaki drugi tim vaše organizacije koji označite. Aplikacija radi u jednom timu u isto vreme i nikada ništa ne premešta između njih."
     ],
-    "lifetime": "Veza traje 90 dana. Posle toga ponovo povežite aplikaciju."
+    "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija ne bude koristila vezu 90 dana. Svako korišćenje ponovo pokreće 90 dana."
   },
   "can": {
     "heading": "Šta može da radi",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Ako nešto pođe po zlu",
     "items": [
-      "<strong>„Ponovo povežite Nessie.“</strong> Prošlo je 90 dana, veza je opozvana ili ste se odjavili svuda. Uklonite Nessie iz aplikacije i dodajte ga ponovo.",
+      "<strong>„Ponovo povežite Nessie.“</strong> Aplikacija 90 dana nije koristila vezu, veza je opozvana ili ste se odjavili svuda. Uklonite Nessie iz aplikacije i dodajte ga ponovo.",
       "<strong>„Ovaj zahtev za povezivanje je istekao ili je već odgovoreno.“</strong> Ekran za odobrenje čeka deset minuta. Ponovo počnite povezivanje iz aplikacije.",
       "<strong>Alat kaže da dozvola nedostaje.</strong> Niste je označili kada ste aplikaciji dozvolili pristup. Opozovite vezu i povežite se ponovo, označivši je.",
       "<strong>„Ova veza više ne može da dođe do tima…“</strong> Napustili ste taj tim. Ostali timovi u vezi i dalje rade; povežite se ponovo da ga vratite.",

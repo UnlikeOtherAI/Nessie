@@ -4,6 +4,8 @@ import { AgentAccessScope, type AgentOAuthClient, type PrismaClient } from '@pri
 import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { DelegatedCredentialAuthorityError } from '../uoa-delegated-credential-authority.js'
+import { UoaSessionIdentitySchema } from '@nessie/schemas'
+import { endAgentCredentialGrants, issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 import { hashAuthorizationCode } from './authorization-decision.js'
 
 /**
@@ -248,6 +250,7 @@ export const exchangeAuthorizationCode = async (
     resourceOrigins: readonly string[]
   },
   authorize = authorizeUoaRequest,
+  grantDeps?: AgentGrantDeps,
 ): Promise<CodeExchangeResult> => {
   const invalid = (description: string): CodeExchangeResult => ({ description, kind: 'invalid_grant' })
 
@@ -266,6 +269,7 @@ export const exchangeAuthorizationCode = async (
         data: { revokedAt: new Date() },
         where: { id: request.credentialId, revokedAt: null },
       })
+      await endAgentCredentialGrants(prisma, grantDeps, [request.credentialId])
     }
     return invalid('The authorization code was already used.')
   }
@@ -313,6 +317,7 @@ export const exchangeAuthorizationCode = async (
         teamId: request.approvedTeamId,
         uoaIdentity: request.approvedUoaIdentity,
         userId: grant.userId,
+        ...(grantDeps ? { grant: { deps: grantDeps, approvalId: request.id } } : {}),
       }, authorize)
       await tx.agentAuthorizationRequest.update({
         data: { credentialId: credential.credential.id },
@@ -321,13 +326,21 @@ export const exchangeAuthorizationCode = async (
       // The further teams the approver recorded, each with its own project and
       // UOA identity, become the credential's.
       const teams = await tx.agentAuthorizationTeam.findMany({ where: { requestId: request.id } })
+      // Each further team holds its own grant, issued from the session recorded in that team.
+      const teamIdentities = await Promise.all(teams.map(async (team) => {
+        const identity = UoaSessionIdentitySchema.safeParse(team.uoaIdentity)
+        if (!grantDeps || !identity.success) return team.uoaIdentity
+        const granted = await issueAgentConnectionGrant(tx, grantDeps, { identity: identity.data,
+          approvalId: request.id, connectionId: credential.credential.id })
+        return granted?.identity ?? team.uoaIdentity
+      }))
       if (teams.length > 0) {
         await tx.agentAccessCredentialTeam.createMany({
-          data: teams.map((team) => ({
+          data: teams.map((team, index) => ({
             credentialId: credential.credential.id,
             projectId: team.projectId,
             teamId: team.teamId,
-            ...(team.uoaIdentity === null ? {} : { uoaIdentity: team.uoaIdentity as never }),
+            ...(teamIdentities[index] === null ? {} : { uoaIdentity: teamIdentities[index] as never }),
           })),
           skipDuplicates: true,
         })

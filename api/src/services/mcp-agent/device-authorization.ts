@@ -1,3 +1,4 @@
+import type { AgentGrantDeps } from './agent-connection-grant.js'
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 
@@ -56,7 +57,7 @@ export type StartedDeviceAuthorization = {
 
 export const startDeviceAuthorization = async (
   prisma: PrismaClient,
-  input: { clientName: string; scopes: AgentAccessScope[] },
+  input: { clientName: string; scopes: AgentAccessScope[]; refresh?: boolean },
 ): Promise<StartedDeviceAuthorization> => {
   const deviceCode = randomBytes(32).toString('base64url')
 
@@ -72,6 +73,7 @@ export const startDeviceAuthorization = async (
           deviceCodeHash: hashDeviceCode(deviceCode),
           expiresAt: new Date(Date.now() + DEVICE_CODE_TTL_MS),
           requestedScopes: input.scopes,
+          refreshTokens: input.refresh === true,
           userCode,
         },
       })
@@ -110,6 +112,7 @@ export const loadPendingAuthorization = async (
   | {
       clientName: string
       id: string
+      refreshTokens: boolean
       requestedScopes: AgentAccessScope[]
     }
 > => {
@@ -118,6 +121,7 @@ export const loadPendingAuthorization = async (
       clientName: true,
       expiresAt: true,
       id: true,
+      refreshTokens: true,
       requestedScopes: true,
       status: true,
     },
@@ -128,6 +132,7 @@ export const loadPendingAuthorization = async (
   return {
     clientName: request.clientName,
     id: request.id,
+    refreshTokens: request.refreshTokens,
     requestedScopes: request.requestedScopes,
   }
 }
@@ -159,6 +164,7 @@ export const redeemDeviceAuthorization = async (
   prisma: PrismaClient,
   input: { deviceCode: string; label?: string },
   authorize = authorizeUoaRequest,
+  grantDeps?: AgentGrantDeps,
 ): Promise<DeviceTokenResult> => {
   const request = await prisma.agentAuthorizationRequest.findUnique({
     where: { deviceCodeHash: hashDeviceCode(input.deviceCode) },
@@ -198,7 +204,9 @@ export const redeemDeviceAuthorization = async (
   const grant = { label: input.label?.trim() || request.clientName,
     organizationId: request.approvedOrganizationId, projectId: request.approvedProjectId,
     scopes: request.approvedScopes, teamId: request.approvedTeamId,
-    uoaIdentity: request.approvedUoaIdentity, userId: request.approvedByUserId }
+    uoaIdentity: request.approvedUoaIdentity, userId: request.approvedByUserId,
+    refreshable: request.refreshTokens,
+    ...(grantDeps ? { grant: { deps: grantDeps, approvalId: request.id } } : {}) }
   try {
     // A transient authority failure rolls back the claim and keeps this same
     // approved request recoverable. Concurrent polls still mint only once.

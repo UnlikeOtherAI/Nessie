@@ -39,7 +39,7 @@
       "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel boards, jaqra dokumenti u jikteb fihom bħala abbozzi, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, jaħdem il-websajt tat-tim tiegħek, jaqra l-aġenti tiegħek, u joħloq u jbiddel aġenti. Il-messaġġi lill-klijenti, il-ħidma fuq il-websajt, u l-ħolqien u t-tibdil tal-aġenti huma mitfija sakemm int ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
       "<strong>Liema timijiet.</strong> It-tim li int fih, u kwalunkwe tim ieħor tal-organizzazzjoni tiegħek li tagħżel. L-app taħdem f’tim wieħed fil-ħin u qatt ma tmexxi xejn bejn timijiet."
     ],
-    "lifetime": "Konnessjoni tdum 90 ġurnata. Wara dan, erġa’ ikkonnettja l-app."
+    "lifetime": "Konnessjoni tibqa’ sakemm titwarrab, jew sakemm l-app tmur 90 ġurnata mingħajr ma tużah. Kull darba li l-app tuża l-konnessjoni, it-90 ġurnata jerġgħu jibdew."
   },
   "can": {
     "heading": "X’jista’ jagħmel",
@@ -58,7 +58,7 @@
   "trouble": {
     "heading": "Jekk xi ħaġa tmur ħażin",
     "items": [
-      "<strong>“Erġa’ ikkonnettja Nessie.”</strong> It-90 ġurnata għaddew, il-konnessjoni ġiet revokata, jew ħriġt minn kollox. Neħħi Nessie mill-app u żidu mill-ġdid.",
+      "<strong>“Erġa’ ikkonnettja Nessie.”</strong> L-app mxiet 90 ġurnata mingħajr ma użat il-konnessjoni, il-konnessjoni ġiet revokata, jew ħriġt minn kollox. Neħħi Nessie mill-app u żidu mill-ġdid.",
       "<strong>“Din it-talba ta’ konnessjoni skadiet jew diġà ġiet imwieġba.”</strong> L-iskrin tal-approvazzjoni jistenna għaxar minuti. Erġa’ ibda l-konnessjoni mill-app.",
       "<strong>Għodda tgħid li permess huwa nieqes.</strong> Ma ġġeġġitx meta approvajt l-app. Revoke il-konnessjoni u ikkonnettja mill-ġdid, billi tiġġeġġi dak il-permess.",
       "<strong>“Din il-konnessjoni m’għadhiex tilħaq it-tim…”</strong> Ħriġt minn dak it-tim. It-timijiet l-oħra tal-konnessjoni jibqgħu jaħdmu; ikkonnettja mill-ġdid biex iżżid lura dak it-tim.",
