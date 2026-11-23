@@ -1,17 +1,18 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt } from './context-state-store.js'
+import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt, type EvidenceInvestigationReader } from './context-state-store.js'
 import { ContextEvidenceRetiredError } from './context-evidence-retirement.js'
 
 /** Page metadata describes only validated rows. A full page permits a probe, never promises another row. */
 export const listContextEvidencePage = async (input: {
   prisma: PrismaClient; where: Prisma.RunContextEvidenceWhereInput; cursor?: string; limit: number;
+  authorizeInvestigations?: EvidenceInvestigationReader
   authorize: (receipts: ContextSourceReceipt[]) => Promise<void>;
 }) => {
   const limit = z.number().int().min(1).max(16).parse(input.limit)
   const read = (row: { id: string; runId: string; contextKey: string }) => readContextEvidence({
     prisma: input.prisma, runId: row.runId, contextKey: row.contextKey,
-    evidenceId: row.id, authorize: input.authorize,
+    evidenceId: row.id, authorizeInvestigations: input.authorizeInvestigations, authorize: input.authorize,
   })
   if (input.cursor) {
     const cursor = await input.prisma.runContextEvidence.findFirst({ where: { AND: [input.where,

@@ -224,6 +224,7 @@ export const runSecretRequest = async (
       actions: [{ key: 'send', label: 'Send', style: 'primary', submits: true }],
     }
     const created = await postAgentCard(context, runContext, {
+      wait: true,
       card,
       expiresAt: new Date(Date.now() + SECURE_ENTRY_TTL_MS),
       respondentUserIds: [requesterId],

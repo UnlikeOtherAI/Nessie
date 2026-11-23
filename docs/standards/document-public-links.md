@@ -31,6 +31,22 @@ Keep the token out of logs, telemetry and error reports. The API redacts it from
 - **Security › Document sharing** holds the organisation and team settings and lists the selected team's unrevoked links with who shared them and when. The list gives the reason a link is unavailable in `notOpening` (`policy`, `sensitivity` or `owner`). **Stop sharing** revokes the token from this list. The list response omits public URLs.
 - The management routes are `GET`, `POST` and `DELETE /api/knowledge-base/pages/:pageId/public-link` plus the administrator's `GET /api/knowledge-base/public-links`. The row badge uses `sharedByLink`. Composer sharing notices use the live [email media check](email-media.md#live-check-and-link-preview).
 
+## Paired programs
+
+Paired programs can read a document's sharing state and existing address with
+`nessie_doc_public_link_get` and list the selected team's entries with
+`nessie_doc_public_link_list` (`documents_read`). The list requires live
+organisation owner or admin access and omits the URLs.
+`nessie_doc_public_link_revoke` (`documents_write`) stops sharing under the
+same document and administrator rules as the browser route. The MCP call
+authenticates with the paired credential. The browser route still checks origin.
+
+`nessie_doc_public_links_policy_get` (`documents_read`) and
+`nessie_doc_public_links_policy_set` (`documents_write`) use the same
+organisation and selected-team settings as **Security › Document sharing**.
+Both require live organisation owner or admin access. A team write under an
+organisation lock returns `SETTING_LOCKED_ABOVE`.
+
 ## Email adapter
 
 `EmailDocumentLinks` keeps document sharing authority in `document-public-links.ts`. `describe` reports what Send would do for the selected-team reader and changes nothing. `findActive` is a read-only lookup of live public addresses and card metadata. `ensureForPerson` requires the request's own `AuthorizedActionContext` and can create a missing link outside the send transaction. The permitted browser Send or Schedule paths can call this operation. Agent tools and MCP can use an existing link through their respective send authority. The API composes the full adapter. The scheduled Outbox job and sweep compose its read-only methods.

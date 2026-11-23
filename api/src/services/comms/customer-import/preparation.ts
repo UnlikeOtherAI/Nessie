@@ -23,7 +23,8 @@ const importProviderFor = async (
 export const createCustomerImport = async (
   deps: CustomerImportDeps, actor: AuthorizedActionContext, input: CommsCustomerImportCreate,
 ) => {
-  const authority = await requireCustomerImportAuthority(deps.prisma, actor, input.teamId)
+  const authority = await requireCustomerImportAuthority(deps.prisma, actor, input.teamId,
+    deps.source.allowPairedAccess)
   const source = await stageImportSource(deps, actor, input)
   const id = randomUUID(), now = importNow(deps)
   const stage: CustomerImportStaging = { workbook: source.workbook, selection: null, properties: [], mappings: [],

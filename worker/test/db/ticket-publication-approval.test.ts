@@ -93,7 +93,8 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
     actionContext: { requestId: randomUUID() } })
   const tooEarly = await resolveApprovalRequest(s.prisma, approval.id, owner, 'approved')
   assert.equal(tooEarly && 'error' in tooEarly ? tooEarly.error : null, 'RUN_NOT_WAITING')
-  await persistRunCheckpoint(s.prisma, { agentId: s.agent.id, organizationId: s.org.id,
+  await persistRunCheckpoint(s.prisma, { investigation: {},
+    agentId: s.agent.id, organizationId: s.org.id,
     runId: s.run.id, taskId: s.task.id, threadId: s.thread.id, basis: s.input.basis,
     disclosureSources: s.input.privateSources, generation: 1, note: 'Private working notes',
     reason: 'token_limit', rootMessageId: null, sources: [] })

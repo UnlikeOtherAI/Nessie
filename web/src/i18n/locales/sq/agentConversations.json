@@ -37,6 +37,16 @@
       "Kur një agjent ju përmend me <strong>@</strong>, ose poston një kartelë që ju cakton juve për t’u përgjigjur, merrni një hyrje në zilen tuaj dhe të njëjtin njoftim në pajisjet tuaja si kur ju përmend një person. <strong>Cilësimet › Njoftimet › Përmendjet</strong> e ndez ose e fik njoftimin në pajisje. Edhe heshtja e kanalit e ndalon; hyrja në zilen tuaj mbetet."
     ]
   },
+  "mentionTeammate": {
+    "title": "Përmendni një koleg që nuk është anëtar i kanalit",
+    "intro": "Në një postim të kanalit ose në një përgjigje brenda një vargu, shkruani @, zgjidhni kolegun dhe shtypni Dërgo. Nëse nuk është anëtar i kanalit, Nessie shfaq një kartelë që e shihni vetëm ju, edhe në një kanal publik. Çdo zgjedhje publikon mesazhin fillestar aty ku e keni shkruar.",
+    "choices": [
+      "<strong>Publiko dhe dërgo një mesazh të drejtpërdrejtë</strong> i dërgon kolegut edhe një kopje të tekstit që keni shkruar në një bisedë private. Ai mbetet jashtë kanalit dhe nuk i dërgohen skedarë apo historiku i kanalit.",
+      "<strong>Shto në kanal dhe publiko</strong> e shton kolegun si anëtar nëse keni leje. Kështu ai mund ta lexojë kanalin dhe të shohë përmendjen.",
+      "<strong>Publiko vetëm në kanal</strong> e lë kolegun jashtë kanalit. Kjo zgjedhje nuk dërgon mesazh të drejtpërdrejtë apo njoftim shtesë për përmendjen me @. Njoftimet e detyrueshme të ekipit dhe konfirmimet e kërkuara kanë rregullat e tyre të njoftimit."
+    ],
+    "cancel": "Për të vazhduar shkrimin, mbyllni kartelën, shtypni Escape ose kthehuni pas përpara se të zgjidhni. Drafti dhe bashkëngjitjet ruhen."
+  },
   "webhooks": {
     "title": "Dërgoni sinjalizime nga mjete të tjera",
     "intro": "Jepini një mjeti, si sistemi juaj i monitorimit, një server ndërtimi ose një skript, adresën e vet në një kanal. Çdo gjë që dërgon atje shfaqet në kanal si mesazh me emrin që keni zgjedhur.",
@@ -133,11 +143,28 @@
     "title": "Ndryshimi i pamjes së një agjenti",
     "text": "Kërkoji agjentit në një bisedë të ndryshojë avatarin. Zgjidh një stil për të krijuar një portret ose mbaj ikonën e parazgjedhur. Vetëm ti mund ta shohësh portretin e asistentit tënd personal."
   },
+  "results": {
+    "title": "Puna me rezultatet në bisedë",
+    "items": [
+      "Në listën e kërkesave zgjidhni <strong>Krahasoni kërkesat</strong>. Filtroni ose renditni listën dhe shënoni ato që ju interesojnë. Ndajeni përzgjedhjen ose kërkojini agjentit t’i krahasojë përparësitë në vargun ku u publikua lista e kërkesave. Nëse keni leje, zgjidhni një përparësi të re dhe ruajeni.",
+      "Te përmbledhja e Deep Water hapni <strong>Krahasoni planet e kërkimit</strong>. Kaloni nga një plan në tjetrin dhe ndryshoni seksionet ose periudhën. Çdo plan ruan ndryshimet e veta. Nisni planin e zgjedhur ose kërkoni një qasje tjetër.",
+      "Kërkoni listën e dokumenteve, të emaileve ose të regjistrimeve CRM. Zgjidhni një rresht për ta parë mbi bisedë. Mbyllni pamjen për t’u kthyer në të njëjtën faqe ose hapni regjistrimin e plotë. Shihni vetëm elementet ku keni qasje.",
+      "Hapni fushën e pyetjes te një rezultat kërkimi në internet ose zgjidhni periudhën në një grafik që e lejon këtë. Për të pyetur për një interval, zgjidhni periudhën e fundit. Mund të përfshini deri në shtatë periudha radhazi. Shkruani pyetjen dhe dërgojeni bashkë me përzgjedhjen te vargu i përgjigjeve.",
+      "Hapja e një faqeje të re me rezultate në internet llogaritet si një kërkim me pagesë. Nëse pyesni për një rezultat nga ajo faqe, Nessie kontrollon sërish qasjen tuaj dhe agjenti përgjigjet duke përdorur rezultatin e zgjedhur. Për pyetjen nuk ka një tarifë të dytë kërkimi.",
+      "Pasi kalojnë 15 minuta nga hapja e faqes së rezultateve, duhet ta rifreskoni rezultatin para se të pyesni për të. Pyetja mbetet në kutinë e tekstit. Zgjidhni <strong>Rifresko kërkimin</strong> për të miratuar edhe një kërkim me pagesë. Kontrolloni rezultatin dhe ndryshimet e mundshme, pastaj zgjidhni <strong>Konfirmo dhe pyet</strong> për ta dërguar pyetjen. Nëse rezultati nuk shfaqet më, mund ta përdorni pyetjen e shkruar për një rezultat tjetër."
+    ]
+  },
   "cards": {
     "title": "Kartelat dhe hyrja e sigurt",
     "items": [
       "Agjentët përdorin kartela për çdo gjë që duhet ta vendosni ose plotësoni ju: një draft emaili për ta dërguar, një zgjedhje midis opsionesh, një plan për ta miratuar.",
-      "Shtypja e një butoni në një kartelë shkruan një mesazh të zakonshëm nga ju në bisedë, që të gjithë ta shohin çfarë u vendos dhe nga kush.",
+      "Zgjidhni një mundësi në kartelën e bardhë në bisedë. Disa kartela ju lejojnë të zgjidhni disa mundësi. Pasi të dërgoni përgjigjen, në bisedë shfaqet se kush u përgjigj.",
+      "Në varësi të zgjedhjes suaj mund të shfaqet një fushë tjetër, për shembull për sallën e një takimi me prani fizike. Nëse ndryshoni zgjedhjen dhe fusha zhduket, përgjigjja që keni shkruar atje shpërfillet.",
+      "Hapni hollësitë për të parë të dhënat në kartelë pa i kërkuar agjentit një mesazh tjetër.",
+      "Mund të vazhdoni të kërkoni në tekstin e mesazheve të vjetra edhe kur butonat në kartelat e tyre nuk shfaqen më.",
+      "Mund të pyesni për një vendim të mëparshëm në të njëjtën bisedë. Agjenti mund të rihapë hollësitë e kartelës që ka leje të lexojë.",
+      "Sipër kutisë së mesazhit, <strong>Në pritje të përgjigjes suaj</strong> shfaq një kartelë së cilës mund t’i përgjigjeni. Përgjigjuni aty ose hapni mesazhin fillestar.",
+      "Ndërsa agjenti përgatit kartelën, mund të shihni titullin dhe një fragment. Përdorni butonat pasi të publikohet. Nëse statusi lidhet me detyrën që publikoi kartelën, zgjidheni për të parë arsyetimin e agjentit në bisedë.",
       "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë.",
       "Kur një agjent nuk mund të hapë diçka sepse i duhet një llogari, për shembull një lidhje te një skedar në një depo private, ai ofron lidhjen në një kartelë. Zgjidhni aplikacionin dhe hyni drejtpërdrejt te kartela; vetëm ju mund ta përdorni. Nëse kërkesa juaj ka nevojë për këtë lidhje, agjenti vazhdon sapo ajo të funksionojë.",
       "Kartela sugjeron aplikacione të krijuara ose të shqyrtuara nga Nessie, aplikacionet e vetë organizatës suaj dhe aplikacione që i keni lidhur tashmë. Një aplikacion që Nessie nuk e ka shqyrtuar sugjerohet vetëm kur e publikon vetë krijuesi i shërbimit, dhe agjenti ju thotë se Nessie nuk e ka shqyrtuar.",

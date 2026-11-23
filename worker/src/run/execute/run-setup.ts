@@ -1,3 +1,6 @@
+import { mergeInvestigationCitations } from './investigation-receipts.js'
+import { investigationsForRun } from './context-investigations.js'
+import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
 import { WIREFRAME_DESIGNER_SLUG } from '@nessie/team-admin'
 import { readContextView } from './context-state-store.js'
@@ -28,7 +31,7 @@ import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import {
   admitRunCheckpoint,
   buildCheckpointInjection,
-  loadRunCheckpointForRun,
+  loadClaimedNarrativeCheckpoint,
 } from './checkpoint.js'
 import {
   buildMemoryContext,
@@ -38,6 +41,7 @@ import {
 } from './memory.js'
 import { addedReplyRestriction } from './agent-message.js'
 import type { ConversationReader } from './conversation-arrivals.js'
+import { readSettledCard } from './prompt-conversation.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
 import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { measurePromptSections } from './run-timing-stages.js'
@@ -126,7 +130,13 @@ export const prepareRunExecution = async (
   // Stays after every toolset: which turns add a restriction is judged against
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
+  // Integrated rooms use their resource-specific access reader. The history
+  // tool can expand cards only in ordinary viewer-readable conversations.
+  const compactSettledCards = resolvedToolIds.has('message_history') && viewer.kind === 'user'
+    && !context.channel.dashboardId && context.channel.systemChannelType !== 'client_channel'
   const reader: ConversationReader = {
+    compactSettledCards,
+    triggerMessageId: payload.messageId,
     sourceActor: payload.actorContext,
     readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
       organizationId: context.channel.organizationId,
@@ -145,8 +155,16 @@ export const prepareRunExecution = async (
       : {}),
     viewer,
   }
+  context.readSettledCard = compactSettledCards ? async ({ messageId, threadId, viewerUserId, consumedSources }) => {
+    if (threadId !== reader.threadId) return null
+    const { viewer } = await resolveRunReader(deps, payload, context)
+    if (viewer.kind !== 'user' || viewer.userId !== viewerUserId) return null
+    return readSettledCard(deps.prisma, { ...reader, consumedSources, viewer }, messageId)
+  } : undefined
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
+  const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
+  if (citation) context.investigationCitations = mergeInvestigationCitations(context, [citation])
   // Every kickoff is built from the ticket: the run has read its project, so
   // what it writes outside that project's audience carries the project's basis.
   if (ticketWork) context.consumedSources.add({ scopeId: ticketWork.projectId, scopeType: 'project' })
@@ -231,14 +249,7 @@ export const prepareRunExecution = async (
     // prompts remain byte-identical and exclude generic checkpoint injection.
     input.isHandoffTurn || context.emailTriggerReply
       ? Promise.resolve(null)
-      : loadRunCheckpointForRun(deps.prisma, {
-        agentId: context.agent.id,
-        principalUserId: context.run.principalUserId ?? null,
-        resumer: null,
-        rootMessageId: context.replyRootMessageId ?? null,
-        runId: context.run.id,
-        threadId: context.run.threadId,
-      }),
+      : loadClaimedNarrativeCheckpoint(deps, payload, context),
     // Tool names are structural registry ids, not model-provided prose. The
     // continuation still replans through the model, but this durable fact makes
     // it deliberately re-issue the one call the human approved.
@@ -300,6 +311,7 @@ export const prepareRunExecution = async (
     if (!prior) checkpoint = null
     else {
       try {
+        await admitNarrativeInvestigations(deps, payload, context, investigationsForRun(prior))
         await authorizeContextSources(deps, payload, context, prior.sourceReceipts)
         for (const receipt of prior.sourceReceipts) for (const version of receipt.versions) {
           context.consumedSources.recordAdmittedVersion?.(version)

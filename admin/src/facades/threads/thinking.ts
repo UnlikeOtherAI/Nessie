@@ -2,7 +2,7 @@
 // pure merge, dedupe and tail-extraction helpers used by the thread stream hook
 // and the channel feed. Deliberately React-free so it is unit-testable.
 
-import type { ToolCallAttachment } from '@nessie/schemas'
+import type { StreamCardPreviewEvent, ToolCallAttachment } from '@nessie/schemas'
 import type { RunSteeringInputView } from '../runs/steering'
 import { readableThinking, readableToolProgress } from './thinking-presentation'
 
@@ -31,6 +31,7 @@ export type ThinkingEntry = {
 // thought process, anchored where the reply will land (`rootMessageId` null =
 // top level in the channel).
 export type PendingStreamMessage = {
+  cardPreviews?: StreamCardPreviewEvent[]
   agentId: string
   content: string
   rootMessageId: string | null
@@ -61,6 +62,8 @@ export type ThinkingLogEntry = {
 // GET /api/threads/:threadId/thinking — the live runs of a thread with a tail
 // of their thought process, for a client that missed the (never replayed) SSE.
 export type ThreadThinkingRun = {
+  cardPreviewWatermark?: string
+  cardPreviews?: StreamCardPreviewEvent[]
   agentId: string
   entries: ThinkingLogEntry[]
   lastChunkId: string | null
@@ -312,6 +315,7 @@ export const reconcileThreadThinking = (
     unmatched.delete(pending.runId)
     reconciled.push({
       ...pending,
+      cardPreviews: bootstrap.cardPreviews,
       // The bootstrap reads the stored column, so its answer stands when it gives one.
       ...(bootstrap.steeringRequesterUserId !== undefined
         ? { steeringRequesterUserId: bootstrap.steeringRequesterUserId }
@@ -327,6 +331,7 @@ export const reconcileThreadThinking = (
     reconciled.push({
       agentId: run.agentId,
       content: '',
+      cardPreviews: run.cardPreviews,
       rootMessageId: run.rootMessageId,
       runId: run.runId,
       seededFromBootstrap: true,

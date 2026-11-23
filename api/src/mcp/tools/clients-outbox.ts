@@ -1,17 +1,18 @@
 import { ConnectedMailComposeInputSchema, OutboxListQuerySchema } from '@nessie/schemas'
 import {
-  listOutboxEmailSenders, readOutboxPage, readOutboxToolHistory, loadOutboxItem,
-    OutboxError, outboxReadableWhere, outboxTrackingDisabledBy,
+  listOutboxEmailSenders, loadOutboxItem, OutboxError, outboxTrackingDisabledBy,
   updateOutboxItemMessage, type OutboxScope,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { emitAuditEvent } from '../../services/audit.js'
+import { OutboxVersionNumberSchema, readOutboxVersion, readOutboxVersions } from '../../services/comms/outbox-history.js'
 import {
-  outboxItemViews, readOutboxItem, scheduleOutboxItemSend, sendOutboxItemNow,
+  readOutboxItem, readOutboxItems, scheduleOutboxItemSend, sendOutboxItemNow,
 } from '../../services/comms/outbox.js'
 import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
 import { withOutreach } from './clients-outreach-runtime.js'
+import { admitClientsPerson } from './clients-person.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
@@ -37,8 +38,8 @@ const sendEmail = z.object({
   sendAt: z.string().datetime({ offset: true }).optional().describe('ISO timestamp to schedule. Omit to send now.'),
 })
 
-const withEmail = async <T>(
-  context: McpToolContext, itemId: string,
+const withItem = async <T>(
+  context: McpToolContext, itemId: string, channel: 'email' | 'sms',
   run: (input: {
     scope: OutboxScope
     item: Awaited<ReturnType<typeof readOutboxItem>>
@@ -51,8 +52,36 @@ const withEmail = async <T>(
     const scope = await newsletterScope(prisma, actorContext)
     if (!scope) return NOT_IN_CLIENTS
     const item = await readOutboxItem({ personDisplays, prisma }, actorContext, scope, itemId)
-    if (item.channel !== 'email') throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'This draft is not an email')
+    if (item.channel !== channel) throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED',
+      channel === 'email' ? 'This draft is not an email' : 'This draft is not an SMS')
     return run({ item, personDisplays, scope })
+  })
+}
+
+const sendReviewedOutboxItem = async (context: McpToolContext, input: Record<string, unknown>,
+  channel: 'email' | 'sms') => {
+  requireScope(context.scopes, 'clients_send')
+  const clients = context.clients
+  if (!clients?.outbox) return CLIENTS_UNAVAILABLE
+  const { outbox, send } = clients
+  const { itemId, expectedRevision, sendAt } = sendEmail.parse(input)
+  return withItem(context, itemId, channel, async ({ item, personDisplays, scope }) => {
+    const admitted = await admitClientsPerson(context, channel === 'email' ? item.message.body : '')
+    if ('error' in admitted) return admitted
+    const { actor: actorContext } = admitted
+    const { prisma } = context
+    const deps = { ...outbox, personDisplays, prisma, sms: send.sms,
+      authSecret: send.threadTokenSecret, encryptionKeyRing: send.encryptionSecret, fileService: send.fileService }
+    const reviewed = { expectedRevision, message: item.message }
+    const result = sendAt
+      ? await scheduleOutboxItemSend(deps, actorContext, scope, itemId, { ...reviewed, sendAt })
+      : await sendOutboxItemNow(deps, actorContext, scope, itemId, reviewed)
+    await emitAuditEvent(prisma, {
+      action: sendAt ? 'comms.customer_message.scheduled' : 'comms.customer_message.sent', actorContext,
+      metadata: { endpointId: result.endpointId, kind: channel }, outcome: 'success', resourceId: result.id,
+      resourceType: 'outbox_item',
+    })
+    return result
   })
 }
 
@@ -100,8 +129,8 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
     inputSchema: {
       ...OutboxListQuerySchema.shape,
       itemId: z.string().uuid().optional(), history: z.boolean().optional(),
-      beforeVersion: z.number().int().positive().max(2147483647).optional(),
-        version: z.number().int().positive().max(2147483647).optional(),
+      beforeVersion: OutboxVersionNumberSchema.optional(),
+      version: OutboxVersionNumberSchema.optional(),
     },
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -111,23 +140,25 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
         const scope = await newsletterScope(context.prisma, context.actorContext)
         if (!scope) return NOT_IN_CLIENTS
         const { itemId, history, beforeVersion, version, ...filters } = input
+        const deps = { personDisplays, prisma: context.prisma }
+        const actor = context.actorContext
         if (itemId !== undefined) {
           if (Object.values(filters).some(value => value !== undefined) || (history && version !== undefined)
-              || (beforeVersion !== undefined && !history)) throw new Error('Read either a list, one item, or its history')
-          const id = z.string().uuid().parse(itemId)
-          if (history || version !== undefined) {
-            const limits = z.object({ beforeVersion: z.number().int().positive().max(2147483647).optional(),
-              version: z.number().int().positive().max(2147483647).optional() }).parse({ beforeVersion, version })
-            return readOutboxToolHistory(context.prisma, id, outboxReadableWhere(scope), limits)
+              || (beforeVersion !== undefined && !history)) return {
+            code: 'VALIDATION_ERROR', error: 'Read either a list, one item, or its history',
           }
-          return readOutboxItem({ personDisplays, prisma: context.prisma }, context.actorContext, scope, id)
+          const id = z.string().uuid().parse(itemId)
+          if (history) return readOutboxVersions(deps, actor, scope, id,
+            OutboxVersionNumberSchema.optional().parse(beforeVersion))
+          if (version !== undefined) return readOutboxVersion(deps, actor, scope, id,
+            OutboxVersionNumberSchema.parse(version))
+          return readOutboxItem(deps, actor, scope, id)
         }
-        if (history || beforeVersion !== undefined || version !== undefined) throw new Error('History requires an itemId')
-        const page = await readOutboxPage(context.prisma, scope, OutboxListQuerySchema.parse(filters))
-        if (!page) throw new Error('This cursor belongs to another list. Start again without it.')
-        const { rows, truncated, nextCursor } = page
-        return { items: await outboxItemViews({ personDisplays, prisma: context.prisma }, context.actorContext, scope,
-          rows), truncated, nextCursor }
+        if (history || beforeVersion !== undefined || version !== undefined) {
+          return { code: 'VALIDATION_ERROR', error: 'History requires an itemId' }
+        }
+        const page = await readOutboxItems(deps, actor, scope, OutboxListQuerySchema.parse(filters))
+        return page.error !== undefined ? { code: page.code, error: page.error } : page
       })
     },
   },
@@ -150,7 +181,7 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
       const { itemId, expectedRevision, endpointId, to, cc } = updateEmail.parse(input)
-      return withEmail(context, itemId, async ({ item, personDisplays, scope }) => {
+      return withItem(context, itemId, 'email', async ({ item, personDisplays, scope }) => {
         const message = { ...item.message, ...(endpointId ? { senderEndpointId: endpointId } : {}),
           ...(to ? { to: to.join(', ') } : {}), ...(cc ? { cc: cc.join(', ') } : {}) }
         await context.prisma.$transaction((tx) => updateOutboxItemMessage(tx, scope, itemId,
@@ -164,29 +195,17 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
     openWorld: true,
     description: 'Send the reviewed Outbox email using its saved From, To and Cc. '
       + 'Set sendAt to schedule it instead. Confirm the saved addresses and get the current revision from '
-      + 'nessie_clients_outbox_list first. Requires clients_send and permission to send from the selected mailbox.',
+      + 'nessie_clients_outbox_item_get first. Linked documents must already be shared. '
+      + 'A person can send an email with an unshared document from the Outbox.',
     inputSchema: sendEmail.shape,
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_send')
-      const clients = context.clients
-      if (!clients?.outbox) return CLIENTS_UNAVAILABLE
-      const { outbox, send } = clients
-      const { itemId, expectedRevision, sendAt } = sendEmail.parse(input)
-      return withEmail(context, itemId, async ({ item, personDisplays, scope }) => {
-        const { actorContext, prisma } = context
-        const deps = { ...outbox, personDisplays, prisma, sms: null,
-          authSecret: send.threadTokenSecret, encryptionKeyRing: send.encryptionSecret, fileService: send.fileService }
-        const reviewed = { expectedRevision, message: item.message }
-        const result = sendAt
-          ? await scheduleOutboxItemSend(deps, actorContext, scope, itemId, { ...reviewed, sendAt })
-          : await sendOutboxItemNow(deps, actorContext, scope, itemId, reviewed)
-        await emitAuditEvent(prisma, {
-          action: sendAt ? 'comms.customer_message.scheduled' : 'comms.customer_message.sent', actorContext,
-          metadata: { endpointId: result.endpointId, kind: 'email' }, outcome: 'success', resourceId: result.id,
-          resourceType: 'outbox_item',
-        })
-        return result
-      })
-    },
+    run: (context, input) => sendReviewedOutboxItem(context, input, 'email'),
+  },
+  {
+    name: 'nessie_clients_outbox_sms_send', title: 'Send or schedule an Outbox text', effect: 'write',
+    openWorld: true,
+    description: 'Send the reviewed Outbox text to its saved number, or set sendAt to schedule it. '
+      + 'Confirm the number and read the revision with nessie_clients_outbox_item_get first.',
+    inputSchema: sendEmail.shape,
+    run: (context, input) => sendReviewedOutboxItem(context, input, 'sms'),
   },
 ]

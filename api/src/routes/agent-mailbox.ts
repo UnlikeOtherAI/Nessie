@@ -3,21 +3,18 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { resolveAgentMailReadiness } from '@nessie/agent-mail'
 import { AgentMailboxFilterSchema, UpdateAgentMailboxBodySchema } from '@nessie/schemas'
-import { AgentMailboxError, MailboxSignatureSettingsError, updateAgentMailbox,
-  writeMailboxSignatureSettings } from '@nessie/team-admin'
+import { AgentMailboxError, MailboxSignatureSettingsError, updateAgentMailbox } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { ensureReadableMailboxForAgent, listMailboxConversations, listConversationMessages,
-  presentMailboxWithSignature, readableMailboxForAgent, manageableMailboxForAgent } from '../services/agent-mailbox.js'
+import { agentMailboxViewer, ensureReadableMailboxForAgent, listMailboxConversations, listConversationMessages,
+  presentMailboxWithSignature, readableMailboxForAgent, manageableMailboxForAgent,
+  updateManagedAgentMailboxSignature } from '../services/agent-mailbox.js'
 import type { RouteDeps } from './types.js'
 
 export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
   const readiness = () => resolveAgentMailReadiness(deps.config.email)
-  const viewer = (actor: NonNullable<ReturnType<typeof requireActorContext>>, agentId: string) => ({
-    agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
-    userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
-  })
+  const viewer = agentMailboxViewer
   const authorityDeps = (actorContext: NonNullable<ReturnType<typeof requireActorContext>>) =>
     ({ actorContext, assuranceResolver: deps.uoaAssuranceResolver })
   const inferenceOrigin = (actor: NonNullable<ReturnType<typeof requireActorContext>>): Prisma.InputJsonValue => ({
@@ -75,9 +72,7 @@ export const registerAgentMailboxRoutes = (app: FastifyInstance, deps: RouteDeps
           instructionsChanged: fields.incomingInstructions !== undefined },
         outcome: 'success', resourceId: updated.id, resourceType: 'agent_mailbox' })
       // Signature settings are merged by the same manager who may change the mailbox.
-      if (signature) await prisma.$transaction((tx) => writeMailboxSignatureSettings(tx, {
-        organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
-        userId: actor.actor.actorId, kind: 'agent', mailboxId: existing.id, write: signature }))
+      if (signature) await updateManagedAgentMailboxSignature(prisma, viewer(actor, agentId), existing, signature)
       const readable = await readableMailboxForAgent(prisma, viewer(actor, agentId), authorityDeps(actor))
       return readable ? reply.send(createApiResponse(await presentMailboxWithSignature(
         prisma, readable, viewer(actor, agentId), authorityDeps(actor))))

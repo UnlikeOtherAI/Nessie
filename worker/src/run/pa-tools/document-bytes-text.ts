@@ -36,13 +36,13 @@ export const documentReadKind = (filename: string, mime: string): DocumentReadKi
 
 /** Read already-loaded bytes as content lines: PDF by page, the rest by character range. */
 export const readDocumentBytesAsText = async (
-  context: BuiltinToolRuntimeContext,
+  context: BuiltinToolRuntimeContext | undefined,
   input: { bytes: Buffer; filename: string; mime: string },
   range: ReturnType<typeof parseAttachmentTextRange>,
 ): Promise<string[]> => {
   const kind = documentReadKind(input.filename, input.mime)
   if (kind === 'binary') return ['content=(binary file; metadata only)']
-  if (kind === 'pdf') return readPdfContent(input.bytes, toolDocumentOcr(context))
+  if (kind === 'pdf') return readPdfContent(input.bytes, context ? toolDocumentOcr(context) : undefined)
   const text = kind === 'document'
     ? await extractOfficeText(input.bytes, input.filename, input.mime)
     : input.bytes

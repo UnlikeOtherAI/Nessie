@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { DocumentStreamErrorReasonSchema } from './realtime-sse.js'
-import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 // REST contract for live document composition. Shared so the API validates and
 // the admin consumes one definition rather than two drifting copies.
@@ -73,18 +73,3 @@ export const DocumentStreamRetargetResponseSchema = z.object({
 export type DocumentStreamRetargetResponse = z.infer<
   typeof DocumentStreamRetargetResponseSchema
 >
-
-/**
- * Server-authored reference stamped on the run's final chat message so a saved
- * document stays reachable after the popup closes — the durable doorway the
- * popup's own "Open document" button cannot provide (`metadata.runStop` is the
- * precedent). Never written from model output.
- */
-export const DocumentRefMetadataSchema = z.object({
-  pageId: z.string().uuid(),
-  published: z.boolean(),
-  sessionId: z.string().uuid(),
-  spaceId: z.string().uuid(),
-  title: NonEmptyStringSchema,
-})
-export type DocumentRefMetadata = z.infer<typeof DocumentRefMetadataSchema>

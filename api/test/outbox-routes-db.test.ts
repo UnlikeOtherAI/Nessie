@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { registerOutboxPixelRoute } from '../src/routes/newsletter-public.js'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { buildNessieMcpServer } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { outboxTrackingSettings } from '../src/services/comms/outbox-tracking.js'
 import Fastify from 'fastify'
@@ -194,8 +194,7 @@ databaseTest('MCP and HTTP share tracking permissions, revision checks and perma
   await server.connect(service)
   await client.connect(caller)
   t.after(async () => { await client.close(); await server.close() })
-  const tools = await client.listTools()
-  assert.ok(tools.tools.some((tool) => tool.name === 'nessie_clients_outbox_tracking_set'))
+  assert.ok(nessieMcpTools().some(tool => tool.name === 'nessie_clients_outbox_tracking_set'))
   const call = async (suffix: string, input: Record<string, unknown>) => {
     const result = await client.callTool({ name: 'nessie_clients_outbox_' + suffix, arguments: input })
     return JSON.parse((result.content as { text: string }[])[0]!.text)

@@ -81,10 +81,10 @@ export type TicketWorkThread = {
 export const findTicketWorkThread = async (
   prisma: Pick<PrismaClient, 'agentTicketWork'>,
   threadId: string,
-): Promise<TicketWorkThread | null> => prisma.agentTicketWork.findFirst({
+): Promise<(TicketWorkThread & { agentId: string }) | null> => prisma.agentTicketWork.findFirst({
   where: { threadId },
   orderBy: { startedAt: 'desc' },
-  select: { organizationId: true, projectId: true, taskId: true },
+  select: { organizationId: true, projectId: true, taskId: true, agentId: true },
 })
 
 /**

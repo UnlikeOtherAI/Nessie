@@ -115,7 +115,7 @@
       "Under <strong>Ta bort projekt</strong> väljer du <strong>Ta bort projekt</strong>, och sedan <strong>Ta bort</strong>."
     ],
     "after": [
-      "Borttagning kan inte ångras. Nessie vägrar så länge projektet fortfarande innehåller dokument eller har datorer delade med sig, och länkar dig till vart och ett, så att inget går förlorat av misstag. Ett projekt som speglar ett team kan inte tas bort. Om du bara vill få det ur vägen, arkivera det i stället."
+      "Borttagning kan inte ångras. Nessie vägrar så länge projektet fortfarande innehåller dokument eller har datorer delade med sig, och länkar dig till vart och ett, så att inget går förlorat av misstag. Ett projekt som speglar ett team kan inte tas bort. Om du bara vill få det ur vägen, arkivera det i stället. Försök att radera projektet igen när du har flyttat eller raderat de återstående dokumenten."
     ]
   },
   "words": {

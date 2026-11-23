@@ -115,7 +115,7 @@
       "<strong>Projeyi sil</strong> altında <strong>Projeyi sil</strong>’i, ardından <strong>Sil</strong>’i seçin."
     ],
     "after": [
-      "Silme geri alınamaz. Proje hâlâ belge tutuyorsa ya da onunla paylaşılmış bilgisayarlar varsa Nessie reddeder ve her birine bağlantı verir; böylece hiçbir şey yanlışlıkla kaybolmaz. Bir ekibi yansıtan bir proje silinemez. Yalnızca yolun dışında olmasını istiyorsanız, onun yerine arşivleyin."
+      "Silme geri alınamaz. Proje hâlâ belge tutuyorsa ya da onunla paylaşılmış bilgisayarlar varsa Nessie reddeder ve her birine bağlantı verir; böylece hiçbir şey yanlışlıkla kaybolmaz. Bir ekibi yansıtan bir proje silinemez. Yalnızca yolun dışında olmasını istiyorsanız, onun yerine arşivleyin. Kalan belgeleri taşıdıktan veya sildikten sonra projeyi silmeyi tekrar deneyin."
     ]
   },
   "words": {

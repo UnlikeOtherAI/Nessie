@@ -26,7 +26,9 @@ export type EndedCardRun = {
 export const endRunWaitingOnExpiredCard = async (
   tx: Prisma.TransactionClient,
   card: { id: string; organizationId: string; spec: Prisma.JsonValue; waitRunId: string },
+  reason: 'expired' | 'cancelled' = 'expired',
 ): Promise<EndedCardRun | null> => {
+  const status = reason === 'cancelled' ? 'cancelled' : 'failed'
   const runId = card.waitRunId
   const run = await tx.run.findFirst({
     where: { id: runId, thread: { channel: { organizationId: card.organizationId } } },
@@ -35,7 +37,7 @@ export const endRunWaitingOnExpiredCard = async (
   if (!run) return null
   const ended = await tx.run.updateMany({
     where: { id: runId, status: 'waiting_input' },
-    data: { finishedAt: new Date(), status: 'failed' },
+    data: { finishedAt: new Date(), status },
   })
   if (ended.count !== 1) return null
 
@@ -50,7 +52,11 @@ export const endRunWaitingOnExpiredCard = async (
   const noticeInput = {
     agentId: run.agentId,
     basisScopes,
-    content: `${question} expired before anyone answered, so I stopped here. Reply to carry on.`,
+    ...(reason === 'cancelled' ? {
+      metadata: { runStop: { notice: { version: 1, key: 'cancelled', partial: false } } },
+    } : {}),
+    content: reason === 'cancelled' ? 'cancelled'
+      : `${question} expired before anyone answered, so I stopped here. Reply to carry on.`,
     followedByUserIds: [],
     onBehalfOfUserId: run.principalUserId,
     role: 'assistant' as const,
@@ -64,11 +70,12 @@ export const endRunWaitingOnExpiredCard = async (
     })).message
     : await createSystemAuthoredMessage(tx, noticeInput)
 
-  await tx.task.updateMany({ where: { runId }, data: { status: 'failed' } })
+  await tx.task.updateMany({ where: { runId }, data: { status } })
   const task = await tx.task.findFirst({ where: { runId }, select: { id: true } })
   if (task) {
     await tx.taskEvent.create({
-      data: { eventType: 'run.card_expired', payload: { cardId: card.id, runId }, taskId: task.id },
+      data: { eventType: reason === 'cancelled' ? 'run.card_cancelled' : 'run.card_expired',
+        payload: { cardId: card.id, runId }, taskId: task.id },
     })
   }
   await tx.agent.updateMany({
@@ -77,6 +84,6 @@ export const endRunWaitingOnExpiredCard = async (
   })
   return {
     ...run,
-    notice: { content: notice.content, id: notice.id, restricted: basisScopes.length > 0 },
+    notice: { content: reason === 'cancelled' ? '' : notice.content, id: notice.id, restricted: basisScopes.length > 0 },
   }
 }

@@ -82,6 +82,7 @@ const checkpointInput = (fixture: Fixture, runId: string, disclosureSources: Arr
   sourceChannelId: string
 }>) => ({
   agentId: fixture.agentId,
+  investigation: {},
   basis: [{ scopeId: fixture.channelId, scopeType: 'channel' }],
   disclosureSources,
   generation: 1,
@@ -111,6 +112,7 @@ runDatabaseTest('checkpoints preserve known authors, fail closed for legacy rows
   }]))
   // Author B keeps going in the room the notes came from, and may read them.
   const replyOfB = () => ({
+    authorizeInvestigations: async () => {},
     agentId: fixture.agentId,
     principalUserId: null,
     resumer: {
@@ -134,8 +136,8 @@ runDatabaseTest('checkpoints preserve known authors, fail closed for legacy rows
     sourceChannelId: fixture.channelId,
   }])
 
-  // A historical checkpoint has only RunBasisScope. It must keep the explicit
-  // unknown marker even though another modern checkpoint in this room named B.
+  // A checkpoint with no recorded private author must keep that author unknown,
+  // even when its investigation provenance is known and another note named B.
   const legacyRun = await prisma.run.create({
     data: { agentId: fixture.agentId, status: 'pending', threadId: fixture.threadId },
   })
@@ -143,7 +145,8 @@ runDatabaseTest('checkpoints preserve known authors, fail closed for legacy rows
     data: {
       agentId: fixture.agentId,
       generation: 1,
-      note: 'legacy private checkpoint note',
+      note: 'private checkpoint note with no known author',
+      sources: { version: 1, links: [], investigationReceipts: [] },
       organizationId: fixture.organizationId,
       reason: 'token_limit',
       runId: legacyRun.id,

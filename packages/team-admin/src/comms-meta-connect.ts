@@ -106,7 +106,7 @@ const INSTAGRAM_MESSAGING = 'instagram_manage_messages'
  */
 export const commsMetaAccountAvailability = async (
   prisma: PrismaClient,
-  input: { organizationId: string; discovery: CommsMetaDiscovery },
+  input: { organizationId: string; teamId?: string; discovery: CommsMetaDiscovery },
 ): Promise<CommsMetaPageAvailability[]> => {
   const { pages, grantedScopes } = input.discovery
   const keys = pages.flatMap((page) => [
@@ -116,25 +116,34 @@ export const commsMetaAccountAvailability = async (
   ])
   const endpoints = keys.length === 0 ? [] : await prisma.commsEndpoint.findMany({
     where: { OR: keys },
-    select: { id: true, organizationId: true, provider: true, externalAccountId: true, status: true },
+    select: { id: true, organizationId: true, teamId: true, provider: true, externalAccountId: true, status: true },
   })
-  const account = (provider: MetaProvider, externalAccountId: string, scopes: string[], tasks: string[]) => {
+  const otherTeamPages = input.teamId && pages.length ? await prisma.commsMetaPageConnection.findMany({
+    where: { organizationId: input.organizationId, teamId: { not: input.teamId },
+      pageId: { in: pages.map(page => page.pageId) } },
+    select: { pageId: true },
+  }) : []
+  const otherTeamPageIds = new Set(otherTeamPages.map(row => row.pageId))
+  const account = (page: MetaPage, provider: MetaProvider, externalAccountId: string, scopes: string[]) => {
     const matching = endpoints.filter((endpoint) =>
       endpoint.provider === provider && endpoint.externalAccountId === externalAccountId)
-    const here = matching.find((endpoint) => endpoint.organizationId === input.organizationId)
-    const elsewhere = matching.some((endpoint) =>
-      endpoint.organizationId !== input.organizationId && endpoint.status !== 'disconnected')
+    const here = matching.find((endpoint) => endpoint.organizationId === input.organizationId
+      && (!input.teamId || endpoint.teamId === input.teamId))
+    const elsewhere = otherTeamPageIds.has(page.pageId) || matching.some((endpoint) =>
+      endpoint.organizationId !== input.organizationId
+        ? endpoint.status !== 'disconnected'
+        : input.teamId !== undefined && endpoint.teamId !== input.teamId)
     const reason: CommsMetaUnavailableReason | null =
       !scopes.every((scope) => grantedScopes.includes(scope)) ? 'missing_permission'
-        : !tasks.includes(MESSAGING_TASK) ? 'missing_page_task'
+        : !page.tasks.includes(MESSAGING_TASK) ? 'missing_page_task'
           : elsewhere ? 'connected_elsewhere' : null
     return { available: reason === null, reason, endpointId: here?.id ?? null }
   }
   return pages.map((page) => ({
     page,
-    facebook: account('facebook', page.pageId, [PAGE_MESSAGING], page.tasks),
+    facebook: account(page, 'facebook', page.pageId, [PAGE_MESSAGING]),
     instagram: page.instagram
-      ? account('instagram', page.instagram.accountId, [PAGE_MESSAGING, INSTAGRAM_MESSAGING], page.tasks)
+      ? account(page, 'instagram', page.instagram.accountId, [PAGE_MESSAGING, INSTAGRAM_MESSAGING])
       : null,
   }))
 }
@@ -225,8 +234,14 @@ const writeConnection = async (
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`comms-meta-page:${page.pageId}`}))`
   const known = await tx.commsMetaPageConnection.findUnique({
     where: { organizationId_pageId: { organizationId: input.organizationId, pageId: page.pageId } },
-    select: { id: true },
+    select: { id: true, teamId: true },
   })
+  if (known && known.teamId !== input.teamId) {
+    throw new CommsMetaConnectionError(
+      'ACCOUNT_CONNECTED_ELSEWHERE', 409, 'This Page is connected to another team',
+      chosen.providers.map(provider => ({ pageId: page.pageId, provider })),
+    )
+  }
   if (known) await lockCommsMetaConnection(tx, known.id)
   const facts = {
     pageName: page.name,
@@ -277,8 +292,14 @@ const writeEndpoint = async (
       provider: target.provider,
       externalAccountId: facts.externalAccountId,
     } },
-    select: { id: true, status: true, monitorUserId: true },
+    select: { id: true, teamId: true, status: true, monitorUserId: true },
   })
+  if (existing && existing.teamId !== input.teamId) {
+    throw new CommsMetaConnectionError(
+      'ACCOUNT_CONNECTED_ELSEWHERE', 409, 'This account is connected to another team',
+      [{ pageId: target.page.pageId, provider: target.provider }],
+    )
+  }
   const activated = status === 'active' && existing?.status !== 'active'
   const shared = {
     label: facts.label,
@@ -413,7 +434,7 @@ export const completeCommsMetaConnect = async (
     throw new CommsMetaConnectionError('SESSION_NOT_READY', 409, 'This connect attempt cannot be completed')
   }
   const availability = await commsMetaAccountAvailability(prisma, {
-    organizationId: input.organizationId, discovery,
+    organizationId: input.organizationId, teamId: input.teamId, discovery,
   })
   const chosen = choosePages(availability, input.selections)
   let endpoints: CreatedEndpoint[]
@@ -442,7 +463,7 @@ export const completeCommsMetaConnect = async (
     // Another organisation connected an account between the read above and
     // this write; the partial unique index refused it. Name which.
     const current = await commsMetaAccountAvailability(prisma, {
-      organizationId: input.organizationId, discovery,
+      organizationId: input.organizationId, teamId: input.teamId, discovery,
     })
     throw new CommsMetaConnectionError(
       'ACCOUNT_CONNECTED_ELSEWHERE', 409, 'An account is already connected to another workspace',

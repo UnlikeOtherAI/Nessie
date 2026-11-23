@@ -1,3 +1,4 @@
+import { buildWebsiteChatSnippet } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -13,7 +14,6 @@ import { SettingsRow } from '../../../shared/SettingsRows'
 import { SetupStep } from '../../../shared/SetupStep'
 import {
   buildWebsiteChatInstallPrompt,
-  buildWebsiteChatSnippet,
   describeMomentAgo,
   hostnameOfOrigin,
   websiteChatApiOrigin,

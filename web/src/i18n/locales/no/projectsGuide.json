@@ -115,7 +115,7 @@
       "Under <strong>Slett prosjekt</strong> velger du <strong>Slett prosjekt</strong>, og deretter <strong>Slett</strong>."
     ],
     "after": [
-      "Sletting kan ikke angres. Nessie nekter så lenge prosjektet fortsatt har dokumenter eller maskiner delt med det, og lenker deg til hver av dem, slik at ingenting går tapt ved et uhell. Et prosjekt som speiler et team, kan ikke slettes. Når du bare vil ha det ute av veien, arkiver det i stedet."
+      "Sletting kan ikke angres. Nessie nekter så lenge prosjektet fortsatt har dokumenter eller maskiner delt med det, og lenker deg til hver av dem, slik at ingenting går tapt ved et uhell. Et prosjekt som speiler et team, kan ikke slettes. Når du bare vil ha det ute av veien, arkiver det i stedet. Prøv å slette prosjektet på nytt når du har flyttet eller slettet de gjenstående dokumentene."
     ]
   },
   "words": {

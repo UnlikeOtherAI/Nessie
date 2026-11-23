@@ -265,7 +265,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:mcp-clients-stages": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:mcp-sections": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:mcp-team-admission": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:newsletter-forms-mcp": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-oauth": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-ticket-operations": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:mcp-crm": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -373,6 +376,7 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/api#test:email-signatures": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/team-admin#test:email-signatures": { "dependsOn": ["^build"], "cache": false },
     "@nessie/api#test:email-attachments": {
       "dependsOn": ["^build", "@nessie/worker#test:email-attachments"], "cache": false,
@@ -1219,6 +1223,11 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/api#test:newsletter-mcp": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:newsletter": {
       "dependsOn": ["^build"],
       "cache": false,
@@ -1336,7 +1345,9 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/plans/2026-11-17-supported-apps/services.json"]
     },
     "@nessie/worker#test": {
-      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      // Database tests enter the API's approval and ticket routes, which load
+      // the worker's published checkpoint-admission and parked-card modules.
+      "dependsOn": ["build", "@nessie/local-inference-host#build"],
       "outputs": [],
       "cache": false,
       "env": [

@@ -1,4 +1,18 @@
 {
+  "waitingCard": {
+    "label": "À vous de répondre",
+    "answer": "Répondre ici",
+    "collapse": "Masquer le formulaire",
+    "jump": "Aller au message"
+  },
+  "referenceList": {
+    "documents": "Documents",
+    "email": "E-mails",
+    "crm": "Fiches CRM",
+    "empty": "Aucune fiche à afficher.",
+    "unavailable": "Ces informations sont indisponibles.",
+    "untitled": "Sans titre"
+  },
   "compose": {
     "close": "Fermer le nouveau message",
     "chooseRecipient": "Choisissez au moins un destinataire.",
@@ -266,6 +280,7 @@
     "restart": "Redémarrer"
   },
   "thinking": {
+    "preparingCard": "Préparation de la carte…",
     "status": {
       "checking_completion": "Vérification que la réponse est complète…",
       "continuing": "Poursuite du travail demandé…"
@@ -319,6 +334,33 @@
     "loadFailed": "Impossible de charger ce ticket.",
     "retry": "Réessayer",
     "dismiss": "Fermer"
+  },
+  "ticketTriage": {
+    "priorityFor": "Priorité de {{title}}",
+    "changed": "Priorité actuelle : {{current}}. Votre choix : {{intended}}.",
+    "applyLatest": "Appliquer au ticket mis à jour",
+    "saveFailed": "Impossible d’enregistrer la priorité. Réessayez.",
+    "sent": "Envoyé",
+    "sendFailed": "Impossible d’envoyer les tickets. Vérifiez la liste et réessayez.",
+    "compareTickets": "Comparer les tickets",
+    "filter": "Filtrer par titre",
+    "sort": "Trier les tickets",
+    "original": "Ordre initial",
+    "byTitle": "Titre",
+    "onlySelected": "Ma sélection uniquement",
+    "noMatches": "Aucun ticket ne correspond.",
+    "select": "Sélectionner {{title}}",
+    "selected": "Sélection : {{count}}",
+    "action": {
+      "explain": "Expliquer la priorité",
+      "compare": "Comparer les priorités",
+      "send": "Envoyer la sélection"
+    },
+    "message": {
+      "explain": "Pourquoi le ticket {{ids}} a-t-il cette priorité ?",
+      "compare": "Comment se comparent les priorités de ces tickets ? {{ids}}",
+      "send": "Ma sélection : {{ids}}"
+    }
   },
   "taskList": {
     "title": "Tickets",
@@ -530,6 +572,8 @@
       "actionError": "Impossible de modifier l’appel."
     },
     "agentCard": {
+      "loadFailed": "Impossible de charger cette carte.",
+      "unavailable": "Cette carte est indisponible.",
       "portrait": {
         "selfQuestion": "À quoi veux-tu que je ressemble ?",
         "agentQuestion": "À quoi devrait ressembler {{name}} ?",
@@ -832,6 +876,25 @@
       "retry": "Réessayer",
       "loadingDraft": "Chargement du brouillon…"
     },
+    "investigate": {
+      "refreshCost": "Ces résultats ont expiré. Les actualiser lance une nouvelle recherche web payante.",
+      "refreshSearch": "Actualiser la recherche",
+      "resultConfirmed": "Ce résultat figure toujours sur la page.",
+      "resultChanged": "Ce résultat a changé. Vérifiez-le avant d’envoyer votre question.",
+      "resultGone": "« {{title}} » ne figure plus sur cette page. Choisissez un autre résultat pour poser votre question.",
+      "confirmAsk": "Confirmer et poser la question",
+      "refreshFailed": "Impossible d’actualiser les résultats. Votre question est toujours là.",
+      "about": "Poser une question sur ce résultat",
+      "aboutTitle": "Poser une question sur « {{title}} »",
+      "question": "Votre question",
+      "why": "Pourquoi ce choix ?",
+      "ask": "Demander",
+      "sent": "Question envoyée dans le fil.",
+      "failed": "Impossible d’envoyer votre question. Rouvrez la source et réessayez.",
+      "period": "Poser une question sur une période du graphique",
+      "through": "Jusqu’à",
+      "selectedPeriod": "Période du graphique : {{period}}"
+    },
     "webSearch": {
       "searchNoResults": "Aucun résultat sur cette page.",
       "related": "Associées",
@@ -967,20 +1030,23 @@
     "shareThisReply": "Partager cette réponse",
     "alwaysAllowHere": "Toujours autoriser ici",
     "mentionInvite": {
-      "title_one": "Inviter {{names}} dans #{{channel}} ?",
-      "title_other": "Les inviter dans #{{channel}} ?",
-      "body_one": "{{names}} ne fait pas partie de #{{channel}} et ne peut pas le voir. L’invitation lui donnera accès au canal et à son historique.",
-      "body_other": "{{names}} ne font pas partie de #{{channel}} et ne peuvent pas le voir. L’invitation leur donnera accès au canal et à son historique.",
-      "withoutInvite": "Si vous envoyez sans inviter, ces personnes ne seront pas averties et ne verront pas le message.",
-      "refusal": "Vous ne pouvez pas ajouter de personnes à ce canal. Demandez à un membre de les inviter.",
+      "title": "Destinataires du message",
+      "question": "Comment transmettre cette mention ?",
+      "membership": "Hors du canal #{{channel}} : {{names}}",
+      "direct": "Publier et envoyer un message privé",
+      "directDetail": "Publiez ici et envoyez uniquement le texte à chaque personne par message privé. Les fichiers restent ici et les accès au canal sont inchangés.",
+      "invite": "Ajouter au canal et publier",
+      "inviteDetail": "Donnez aux personnes mentionnées accès à l’historique du canal, puis publiez ici et informez-les.",
+      "channel": "Publier uniquement dans le canal",
+      "channelDetail": "Publiez ici sans ajouter de membres. Les personnes hors du canal ne recevront pas de notification de mention.",
       "cancel": "Annuler",
-      "sendWithout": "Envoyer sans inviter",
-      "inviting": "Invitation…",
-      "inviteAndSend": "Inviter et envoyer",
-      "checkError": "Impossible de vérifier qui peut voir cette conversation. Réessayez.",
-      "addFailed": "Impossible d’ajouter {{names}}. Réessayez ou envoyez sans inviter.",
-      "title_few": "Inviter {{names}} dans #{{channel}} ?",
-      "body_few": "{{names}} ne font pas partie de #{{channel}} et ne peuvent pas le voir. L’invitation leur donnera accès au canal et à son historique."
+      "ambiguous": "Sélectionnez la personne dans le menu @. Plusieurs membres de l’équipe portent ce nom.",
+      "checkError": "Impossible de vérifier les membres du canal. Réessayez.",
+      "addFailed": "Le message n’a pas été publié. Il reste à ajouter : {{names}}. Choisissez à nouveau « Ajouter au canal et publier ».",
+      "unavailable": "Une personne mentionnée n’est plus disponible dans cette équipe. Modifiez la mention avant l’envoi.",
+      "announcement": "Toute l’équipe recevra aussi une notification d’annonce du canal.",
+      "stopRetrying": "Arrêter les tentatives d’envoi privé",
+      "directFailed": "Le message est publié ici. La remise du message privé reste à confirmer. Réessayez pour terminer l’envoi sans publier de doublon."
     },
     "documentRef": {
       "open": "Ouvrir le document",

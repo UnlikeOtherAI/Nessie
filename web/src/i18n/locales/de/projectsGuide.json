@@ -115,7 +115,7 @@
       "Wählen Sie unter <strong>Projekt löschen</strong> zuerst <strong>Projekt löschen</strong> und dann <strong>Löschen</strong>."
     ],
     "after": [
-      "Löschen lässt sich nicht rückgängig machen. Nessie verweigert das, solange das Projekt noch Dokumente enthält oder Computer mit ihm geteilt sind, und verlinkt Sie zu jedem davon, damit nichts versehentlich verloren geht. Ein Projekt, das ein Team spiegelt, lässt sich nicht löschen. Wenn Sie es nur aus dem Weg haben möchten, archivieren Sie es stattdessen."
+      "Löschen lässt sich nicht rückgängig machen. Nessie verweigert das, solange das Projekt noch Dokumente enthält oder Computer mit ihm geteilt sind, und verlinkt Sie zu jedem davon, damit nichts versehentlich verloren geht. Ein Projekt, das ein Team spiegelt, lässt sich nicht löschen. Wenn Sie es nur aus dem Weg haben möchten, archivieren Sie es stattdessen. Verschieben oder löschen Sie die übrigen Dokumente und versuchen Sie dann erneut, das Projekt zu löschen."
     ]
   },
   "words": {

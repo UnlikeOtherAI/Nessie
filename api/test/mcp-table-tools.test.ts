@@ -113,7 +113,7 @@ runDatabaseTest('a paired person creates a table, writes rows and queries them, 
   assert.equal((refused as { code: string }).code, 'not_available')
 })
 
-test('with Tables off, the table tools are not in the MCP tool list', async () => {
+test('the Tables section and tools are available only with Tables enabled', async () => {
   const listed = async (tablesEnabled: boolean | undefined) => {
     const server = buildNessieMcpServer({ teams: [], tablesEnabled,
       contextIn: async () => ({ context: { scopes: [] } as unknown as McpToolContext }) })
@@ -122,7 +122,20 @@ test('with Tables off, the table tools are not in the MCP tool list', async () =
     await server.connect(service)
     await client.connect(caller)
     try {
-      return (await client.listTools()).tools.map((entry) => entry.name).filter((name) => name.startsWith('nessie_table_'))
+      const result = await client.callTool({ name: 'nessie_tool_section_list', arguments: {} })
+      const { sections } = JSON.parse((result.content as { text: string }[])[0]!.text) as {
+        sections: { id: string; tools: { name: string }[] }[]
+      }
+      const section = sections.find(({ id }) => id === 'tables')
+      if (!section) {
+        const args = { table: 'disabled' }
+        const direct = await client.callTool({ name: 'nessie_table_describe', arguments: args })
+        const runner = await client.callTool({ name: 'nessie_tool_run_read',
+          arguments: { name: 'nessie_table_describe', arguments: args } })
+        assert.match(JSON.stringify(direct), /not found/)
+        assert.match(JSON.stringify(runner), /MCP_TOOL_NOT_FOUND/)
+      }
+      return section?.tools.map(({ name }) => name) ?? []
     } finally {
       await client.close()
       await server.close()
