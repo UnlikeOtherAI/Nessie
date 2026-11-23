@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { useBanner } from '../../../facades/announcements/hooks'
-import { useShellEnvironment } from '../../../providers/ShellEnvironmentProvider'
+import { useBanner } from '../../facades/announcements/hooks'
+import { useShellEnvironment } from '../../providers/ShellEnvironmentProvider'
 
 const DISMISSED_BANNER_KEY = 'nessie.announcement.dismissedRevision'
 

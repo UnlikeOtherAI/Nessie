@@ -1,7 +1,6 @@
 import {
-  createContext,
+  Suspense,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -9,35 +8,20 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
-import { isDesktopApp } from '../../../../lib/desktop'
-import { onBrowserWindowClosed, openBrowserWindow } from '../../../../lib/browser-window'
-import { adoptDocumentAppearance, documentPictureInPicture } from './document-pip'
-import { FloatingBrowser } from './FloatingBrowser'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
+import { isDesktopApp } from '../../lib/desktop'
+import { onBrowserWindowClosed, openBrowserWindow } from '../../lib/browser-window'
+import { adoptDocumentAppearance, documentPictureInPicture } from '../../lib/document-pip'
+import { BrowserFloatContext, type BrowserFloat } from '../../providers/BrowserFloatContext'
+
+// The window's contents load when a browser is first popped out; the shell
+// keeps only who is floating and the window itself (docs/standards/admin/first-load.md).
+const FloatingBrowser = lazyDoorway(() =>
+  import('../../components/features/browser-cloud/pip/FloatingBrowser').then((module) => module.FloatingBrowser))
 
 /** The size a browser first floats at: enough to read, small enough to keep beside work. */
 const FLOAT_WIDTH = 480
 const FLOAT_HEIGHT = 320
-
-type BrowserFloat = {
-  /** This device can put a browser in a window of its own. */
-  available: boolean
-  /** Sessions that are in a window of their own right now. */
-  floating: ReadonlySet<string>
-  /**
-   * Put a browser in a window of its own, or bring its window forward.
-   * Called from the press itself: a browser only opens a picture-in-picture
-   * window for a person's gesture. False when no window could be made.
-   */
-  open: (sessionId: string, title: string) => Promise<boolean>
-}
-
-const BrowserFloatContext = createContext<BrowserFloat>({
-  available: false,
-  floating: new Set(),
-  open: async () => false,
-})
-
-export const useBrowserFloat = (): BrowserFloat => useContext(BrowserFloatContext)
 
 type PipWindow = { root: HTMLElement; sessionId: string; window: Window }
 
@@ -85,6 +69,8 @@ export const BrowserFloatProvider = ({ children }: PropsWithChildren) => {
   const openPip = useCallback(async (sessionId: string, title: string): Promise<boolean> => {
     const api = documentPictureInPicture()
     if (!api) return false
+    // A touch screen has no hover to preload from: the contents load beside the window.
+    FloatingBrowser.preload()
     // One picture-in-picture window per page: a second browser takes its place.
     if (pip && !pip.window.closed) {
       pip.window.document.title = title
@@ -117,19 +103,22 @@ export const BrowserFloatProvider = ({ children }: PropsWithChildren) => {
     available,
     floating: pip ? new Set([...desktopFloating, pip.sessionId]) : desktopFloating,
     open,
+    preload: FloatingBrowser.preload,
   }), [available, desktopFloating, open, pip])
 
   return (
     <BrowserFloatContext.Provider value={value}>
       {children}
       {pip ? createPortal(
-        <FloatingBrowser
-          frame={{ kind: 'pip' }}
-          key={pip.sessionId}
-          onEnded={() => pip.window.close()}
-          sessionId={pip.sessionId}
-          visibilityDocument={pip.window.document}
-        />,
+        <Suspense fallback={null}>
+          <FloatingBrowser
+            frame={{ kind: 'pip' }}
+            key={pip.sessionId}
+            onEnded={() => pip.window.close()}
+            sessionId={pip.sessionId}
+            visibilityDocument={pip.window.document}
+          />
+        </Suspense>,
         pip.root,
       ) : null}
     </BrowserFloatContext.Provider>

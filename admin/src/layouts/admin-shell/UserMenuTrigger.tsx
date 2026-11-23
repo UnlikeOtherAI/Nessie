@@ -1,13 +1,14 @@
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
 import { Dialog } from '../../components/shared/Dialog'
 import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
-import { NewsContent } from '../../components/features/announcements/NewsContent'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { useNews } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { useAfterIdle } from '../../hooks/useAfterIdle'
 import { useDataUrl } from '../../hooks/useDataUrl'
 import { useMyAvatarRevision } from '../../facades/auth/hooks'
@@ -19,6 +20,11 @@ import { useUserPresence } from '../../providers/PresenceProvider'
 import { UserMenuPopover, type UserMenuPopoverPlacement } from './UserMenuPopover'
 import { useTransientMenu } from './TransientMenuContext'
 import { useTranslation } from 'react-i18next'
+
+// News opens from the menu, so its code loads when the menu is reached
+// (docs/standards/admin/first-load.md).
+const NewsContent = lazyDoorway(() =>
+  import('../../components/features/announcements/NewsContent').then((module) => module.NewsContent))
 
 type UserMenuTriggerProps = {
   className?: string
@@ -82,6 +88,11 @@ export const UserMenuTrigger = ({
     else setNewsOpen(true)
   }
 
+  // The native shells open the menu through their bridge, with no pointer or
+  // focus on the button: the open menu itself is the notice that News may follow.
+  useEffect(() => {
+    if (menuOpen) NewsContent.preload()
+  }, [menuOpen])
 
   useEffect(() => {
     if (!nativeShellBridge || !isReactNativeWebView()) return undefined
@@ -137,6 +148,8 @@ export const UserMenuTrigger = ({
             : 'hover:ring-2 hover:ring-[color:var(--overlay)]',
         ].join(' ')}
         onClick={toggle}
+        onFocus={NewsContent.preload}
+        onPointerEnter={NewsContent.preload}
         ref={avatarButtonRef}
         title={userDisplayLabel(me.user.displayName)}
         type="button"
@@ -173,7 +186,8 @@ export const UserMenuTrigger = ({
       {me.user.superAdmin ? <SessionDebugCode open={debugOpen} onClose={() => setDebugOpen(false)} /> : null}
       {newsOpen ? (
         <Dialog onClose={() => setNewsOpen(false)} open size="lg" title={t('overhaul.news', { ns: 'accountMenu' })}>
-          <NewsContent />
+          {/* The shape NewsContent itself waits in, so the dialog does not change size. */}
+          <Suspense fallback={<Skeleton className="py-8" variant="feed" />}><NewsContent /></Suspense>
         </Dialog>
       ) : null}
     </>
